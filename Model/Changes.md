@@ -3,7 +3,7 @@
 # Maintain - Changes
 
 revision: `working-tree`
-digest: `78bbcea6c578d7f1bd85bce4d477a4e7144584d1300f2436703fc42e1f9339a8`
+digest: `a52c3124962b05f2a7ed6c785186cd00550b2e7c761357a273b5e7674e274129`
 
 | Id | Subject | Predicate | Status | Gate |
 |---|---|---|---|---|
@@ -17,6 +17,7 @@ digest: `78bbcea6c578d7f1bd85bce4d477a4e7144584d1300f2436703fc42e1f9339a8`
 | ac85e77e56a3 | Element/Maintain/Model/Changes.md | SPIKE-PerElementChanges slice 1: Recipe::Changes filters Change rows by Element/<X>/ prefix; per-Element Model/Changes.md projected for Cocoon/Maintain/Mountain/Sky/Wind; Receipts recipe added (fixes Rest Receipts.md) | landed | cargo test -p Store --test Model && cargo test -p Build |
 | cdf7d4323f8e | Element/Maintain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | d102722048c8 | Element/Maintain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
+| d96a8cb621f0 | Element/Maintain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 10fe93df86bc | Element/Maintain/Model/Features.md | Type-powered features follow-up: Test/Model seeds Feature defaults only when empty so derived rows survive; Features.md projections regenerated from derived rows | landed | cargo test -p Build |
 | 3bee270eac16 | Element/Maintain/Model/Features.md | Feature::Derive alias priority (Window -> IWindowsMainService) + Maintain projections refreshed after Feature::Derive/Keys::Collect reductions | landed | cargo test -p Build |
 | 7c089089ef77 | Element/Maintain/Model/Features.md | Maintain projections refreshed after Feature::Derive #3 (Window -> IWindowsMainService) | landed | cargo test -p Build |
@@ -59,6 +60,7 @@ digest: `78bbcea6c578d7f1bd85bce4d477a4e7144584d1300f2436703fc42e1f9339a8`
 | 45aee361a467 | Element/Maintain/Source/REPL.rs | Tuple: Store::Projector::Fn (one projector for Store binary + REPL; Store branch renders Store Model projections; receipt per run) + REPL project <Element> | landed | cargo test -p Build |
 | 46b0881e307e | Element/Maintain/Source/REPL.rs | SPIKE-EnvAudit slice 1: Store::Env family + Derive over the 22 .env.Land* files (91 keys: Key, Profiles, Value); Env.md projection; REPL env [filter] | landed | cargo test -p Store --test Model && cargo test -p Build |
 | 4b470d0b147c | Element/Maintain/Source/REPL.rs | REPL: shared telemetry crate (OTLP traces+logs, session span, error detail, flush, endpoint, counters) + REPL rename/telemetry toggle + separate REPL compose stack | landed | cargo test -p Store --test Model (3 passed); cargo build -p REPL -p Maintain |
+| 4bd3d29d4775 | Element/Maintain/Source/REPL.rs | SPIKE-ModelCatalog slice 2: REPL references [family] and reference <id> | landed | cargo test -p Store --test Model && cargo test -p Build |
 | 522d070f98e8 | Element/Maintain/Source/REPL.rs | SPIKE-LoopVerb slice 2: Round::Advance (input over keys, state over family counts, Round excluded so it can settle), Every_Round_Names_Input_And_State check, REPL explore/rounds (round 4 settled=true); Neil_Deltas_Applied check+requirement removed from Land | landed | cargo test -p Store --test Model && cargo test -p Build |
 | 5f735ec695db | Element/Maintain/Source/REPL.rs | SPIKE-AutoLand slice 1: REPL land <path> [note] records a landed edit via Change::Landed (After computed from the file) | landed | cargo test -p Store --test Model && cargo test -p Build |
 | 6096d315fee0 | Element/Maintain/Source/REPL.rs | Tuple: Store::Verifier::Fn (artefact gate shared by store verify and REPL; writes manifest:verify receipt; returns clean+report) + REPL verify <composition> <binary> | landed | cargo test -p Build |
