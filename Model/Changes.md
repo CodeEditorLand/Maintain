@@ -3,7 +3,7 @@
 # Maintain - Changes
 
 revision: `working-tree`
-digest: `4e153f267714df4a9d3f2617516a17fffcaccfef695cec194b6835eaac5a91c8`
+digest: `b891bc45b257defa7f8f807f1e400c609f25d55189e05689eb03d833bc6e9124`
 
 | Id | Subject | Predicate | Status | Gate |
 |---|---|---|---|---|
@@ -17,6 +17,7 @@ digest: `4e153f267714df4a9d3f2617516a17fffcaccfef695cec194b6835eaac5a91c8`
 | 92a2a58aca0a | Element/Maintain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | a5c933170ba6 | Element/Maintain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | ac85e77e56a3 | Element/Maintain/Model/Changes.md | SPIKE-PerElementChanges slice 1: Recipe::Changes filters Change rows by Element/<X>/ prefix; per-Element Model/Changes.md projected for Cocoon/Maintain/Mountain/Sky/Wind; Receipts recipe added (fixes Rest Receipts.md) | landed | cargo test -p Store --test Model && cargo test -p Build |
+| c2d14747d215 | Element/Maintain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | cdf7d4323f8e | Element/Maintain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | d102722048c8 | Element/Maintain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | d96a8cb621f0 | Element/Maintain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
@@ -78,6 +79,7 @@ digest: `4e153f267714df4a9d3f2617516a17fffcaccfef695cec194b6835eaac5a91c8`
 | 9989be7c7e8c | Element/Maintain/Source/REPL.rs | Tuple: Store::Cascade fixed-point driver (Rail::Reduce -> Manifest::Derive_From_Rails -> Check::Run, max 4 passes, steps named) + REPL cascade command | landed | cargo build -p Store -p Maintain |
 | 9bf6e631e0c6 | Element/Maintain/Source/REPL.rs | Shield as emergent property: remove Store::Shield module/Classify gate; refusal is the exhaustive dispatch fallback; Help generated from ReplCommands! table | landed | cargo test -p Build |
 | a228f3a76a81 | Element/Maintain/Source/REPL.rs | Tuple: Cascade includes Feature::Derive (Rail::Reduce -> Manifest -> Feature::Derive -> Check::Run) + REPL type <Name> command | landed | cargo build -p Store -p Maintain |
+| a25d9f41dd9e | Element/Maintain/Source/REPL.rs | SPIKE-FactFamilies slice 1: REPL family <Name> descriptor + families list (Family::All: name, schema, title, check, keys mode, rows, fields, reads, message) | landed | cargo test -p Store --test Model && cargo test -p Build |
 | b14be33d0bad | Element/Maintain/Source/REPL.rs | Meaning-aware Feature.Type aliases + Rows! macro for Reducer/Check Defaults + REPL aliases | landed | cargo test -p Build |
 | b45e348c0c72 | Element/Maintain/Source/REPL.rs | Position observer: position command (derived vs implemented per family) | landed | cargo test -p Build |
 | b5567768030d | Element/Maintain/Source/REPL.rs | Remove literal quine module/command: the loop is the development process (source -> parse -> AST -> graph -> macros -> crates -> REPL -> land/project -> source), not a code artifact; keep StoreNotice::Source! macro as mechanism | landed | cargo test -p Build |
