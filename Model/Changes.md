@@ -3,7 +3,7 @@
 # Maintain - Changes
 
 revision: `working-tree`
-digest: `83e53adf519aef1b2a5e8cb23f46462e185f7d6db2f2c2e2440e64ca01d56e8a`
+digest: `4e153f267714df4a9d3f2617516a17fffcaccfef695cec194b6835eaac5a91c8`
 
 | Id | Subject | Predicate | Status | Gate |
 |---|---|---|---|---|
@@ -11,6 +11,7 @@ digest: `83e53adf519aef1b2a5e8cb23f46462e185f7d6db2f2c2e2440e64ca01d56e8a`
 | 60500ab49e5c | Element/Maintain/Cargo.toml | Emergent! Closed_Forms for REPL; StoreNotice Verify_Ast generated in private mod Shield; Deny_Arm takes Item/At args (macro hygiene); Extern_Block | landed | cargo test -p Build |
 | 800e8c7d6e7e | Element/Maintain/Cargo.toml | REPL: shared telemetry crate (OTLP traces+logs, session span, error detail, flush, endpoint, counters) + REPL rename/telemetry toggle + separate REPL compose stack | landed | cargo test -p Store --test Model (3 passed); cargo build -p REPL -p Maintain |
 | 0271bdb70088 | Element/Maintain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
+| 2d830d632c8c | Element/Maintain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 3b213a09509b | Element/Maintain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 6f5e96281463 | Element/Maintain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 92a2a58aca0a | Element/Maintain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
@@ -54,6 +55,7 @@ digest: `83e53adf519aef1b2a5e8cb23f46462e185f7d6db2f2c2e2440e64ca01d56e8a`
 | 31ec46f1fd3f | Element/Maintain/Source/REPL.rs | Tuple: Feature rows for DocumentService and Window (Mountain, Rail::Reduce, Mountain/Macro, Rails_Current, Capability rails) + REPL features [filter] | landed | cargo test -p Build |
 | 34b473a177b1 | Element/Maintain/Source/REPL.rs | Tuple: store keys <store> [family] verb + REPL key <needle> lookup + reduce help line fix; Maintain Reductions.md refreshed after Keys::Collect reduction | landed | cargo test -p Build |
 | 3653c9545701 | Element/Maintain/Source/REPL.rs | Tuple: Cocoon Model/Services.md projection (store project Cocoon; cocoon_services_current gate) + REPL walk <Name> command (meaning walk over Store::Schema) | landed | cargo test -p Build |
+| 384f688480e3 | Element/Maintain/Source/REPL.rs | SPIKE-StoreStyle slice 1: Digest_Rows canonical SHA-256 (sorted key \0 bytes \n), Metadata/<Family>/digest written on every Write_Rows, Family::Table_Digest, REPL digest <Family> | landed | cargo test -p Store --test Model && cargo test -p Build |
 | 396bd996283c | Element/Maintain/Source/REPL.rs | SPIKE-NoticeChain slice 3: REPL notice [Element] + chain commands (parses Notice! blocks, polls readiness) | landed | cargo test -p Build |
 | 40c6d8b4d76d | Element/Maintain/Source/REPL.rs | SPIKE-PerElementChanges slice 3: REPL changes [path prefix] filter | landed | cargo test -p Build |
 | 423dfa18a7c6 | Element/Maintain/Source/REPL.rs | Tuple: Store::Projector 'All' projects every Element in one call (+ per-element receipt) + REPL project <Element\|all> | landed | cargo test -p Build |
