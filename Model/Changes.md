@@ -3,7 +3,7 @@
 # Maintain - Changes
 
 revision: `working-tree`
-digest: `71bb286b6c751736c686607cd28b51611bf83e85eb28fd27ad04c9d025960735`
+digest: `78bbcea6c578d7f1bd85bce4d477a4e7144584d1300f2436703fc42e1f9339a8`
 
 | Id | Subject | Predicate | Status | Gate |
 |---|---|---|---|---|
@@ -16,6 +16,7 @@ digest: `71bb286b6c751736c686607cd28b51611bf83e85eb28fd27ad04c9d025960735`
 | 92a2a58aca0a | Element/Maintain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | ac85e77e56a3 | Element/Maintain/Model/Changes.md | SPIKE-PerElementChanges slice 1: Recipe::Changes filters Change rows by Element/<X>/ prefix; per-Element Model/Changes.md projected for Cocoon/Maintain/Mountain/Sky/Wind; Receipts recipe added (fixes Rest Receipts.md) | landed | cargo test -p Store --test Model && cargo test -p Build |
 | cdf7d4323f8e | Element/Maintain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
+| d102722048c8 | Element/Maintain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 10fe93df86bc | Element/Maintain/Model/Features.md | Type-powered features follow-up: Test/Model seeds Feature defaults only when empty so derived rows survive; Features.md projections regenerated from derived rows | landed | cargo test -p Build |
 | 3bee270eac16 | Element/Maintain/Model/Features.md | Feature::Derive alias priority (Window -> IWindowsMainService) + Maintain projections refreshed after Feature::Derive/Keys::Collect reductions | landed | cargo test -p Build |
 | 7c089089ef77 | Element/Maintain/Model/Features.md | Maintain projections refreshed after Feature::Derive #3 (Window -> IWindowsMainService) | landed | cargo test -p Build |
