@@ -3,13 +3,14 @@
 # Maintain - Changes
 
 revision: `working-tree`
-digest: `2f07976febcbd11e3842e7bee466302e4347c7881304a19f8d178142ab0bb731`
+digest: `dec2b0c87faaecebb2ba49b835c215f1edcd45e27c95edbbe7c2a126e75a6b03`
 
 | Id | Subject | Predicate | Status | Gate |
 |---|---|---|---|---|
 | 3cb4d9fe5d2c | Element/Maintain/Cargo.toml | Remove literal quine module/command: the loop is the development process (source -> parse -> AST -> graph -> macros -> crates -> REPL -> land/project -> source), not a code artifact; keep StoreNotice::Source! macro as mechanism | landed | cargo test -p Build |
 | 60500ab49e5c | Element/Maintain/Cargo.toml | Emergent! Closed_Forms for REPL; StoreNotice Verify_Ast generated in private mod Shield; Deny_Arm takes Item/At args (macro hygiene); Extern_Block | landed | cargo test -p Build |
 | 800e8c7d6e7e | Element/Maintain/Cargo.toml | REPL: shared telemetry crate (OTLP traces+logs, session span, error detail, flush, endpoint, counters) + REPL rename/telemetry toggle + separate REPL compose stack | landed | cargo test -p Store --test Model (3 passed); cargo build -p REPL -p Maintain |
+| 0271bdb70088 | Element/Maintain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 6f5e96281463 | Element/Maintain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 92a2a58aca0a | Element/Maintain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | ac85e77e56a3 | Element/Maintain/Model/Changes.md | SPIKE-PerElementChanges slice 1: Recipe::Changes filters Change rows by Element/<X>/ prefix; per-Element Model/Changes.md projected for Cocoon/Maintain/Mountain/Sky/Wind; Receipts recipe added (fixes Rest Receipts.md) | landed | cargo test -p Store --test Model && cargo test -p Build |
@@ -57,6 +58,7 @@ digest: `2f07976febcbd11e3842e7bee466302e4347c7881304a19f8d178142ab0bb731`
 | 46b0881e307e | Element/Maintain/Source/REPL.rs | SPIKE-EnvAudit slice 1: Store::Env family + Derive over the 22 .env.Land* files (91 keys: Key, Profiles, Value); Env.md projection; REPL env [filter] | landed | cargo test -p Store --test Model && cargo test -p Build |
 | 4b470d0b147c | Element/Maintain/Source/REPL.rs | REPL: shared telemetry crate (OTLP traces+logs, session span, error detail, flush, endpoint, counters) + REPL rename/telemetry toggle + separate REPL compose stack | landed | cargo test -p Store --test Model (3 passed); cargo build -p REPL -p Maintain |
 | 522d070f98e8 | Element/Maintain/Source/REPL.rs | SPIKE-LoopVerb slice 2: Round::Advance (input over keys, state over family counts, Round excluded so it can settle), Every_Round_Names_Input_And_State check, REPL explore/rounds (round 4 settled=true); Neil_Deltas_Applied check+requirement removed from Land | landed | cargo test -p Store --test Model && cargo test -p Build |
+| 5f735ec695db | Element/Maintain/Source/REPL.rs | SPIKE-AutoLand slice 1: REPL land <path> [note] records a landed edit via Change::Landed (After computed from the file) | landed | cargo test -p Store --test Model && cargo test -p Build |
 | 6096d315fee0 | Element/Maintain/Source/REPL.rs | Tuple: Store::Verifier::Fn (artefact gate shared by store verify and REPL; writes manifest:verify receipt; returns clean+report) + REPL verify <composition> <binary> | landed | cargo test -p Build |
 | 640840097fc5 | Element/Maintain/Source/REPL.rs | Tuple: store project records a Receipt per run (Element, project:<digest12>, store:project, projected, digest of written files) + REPL receipts [filter] | landed | cargo test -p Build |
 | 64e2587652ab | Element/Maintain/Source/REPL.rs | Tuple: Build requirements written to Requirement table (Shared/Build Requirements_Test writes Records + asserts Build row) + REPL requirements [filter] | landed | cargo test -p Build |
