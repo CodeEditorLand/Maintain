@@ -3,7 +3,7 @@
 # Maintain - Changes
 
 revision: `working-tree`
-digest: `fecb30eedc5ec3681a81bb662a30157950079f99fc180ce5547f5071d041cd1e`
+digest: `ac7ac9cc0fbd7959b65a0eb622f25bc9c8af486d2f80aea14b67268336ceb5f2`
 
 | Id | Subject | Predicate | Status | Gate |
 |---|---|---|---|---|
@@ -20,6 +20,7 @@ digest: `fecb30eedc5ec3681a81bb662a30157950079f99fc180ce5547f5071d041cd1e`
 | 92a2a58aca0a | Element/Maintain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | a5c933170ba6 | Element/Maintain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | ac85e77e56a3 | Element/Maintain/Model/Changes.md | SPIKE-PerElementChanges slice 1: Recipe::Changes filters Change rows by Element/<X>/ prefix; per-Element Model/Changes.md projected for Cocoon/Maintain/Mountain/Sky/Wind; Receipts recipe added (fixes Rest Receipts.md) | landed | cargo test -p Store --test Model && cargo test -p Build |
+| accf550c2351 | Element/Maintain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | aea84608e3c1 | Element/Maintain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | bc19b4b40766 | Element/Maintain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | c2d14747d215 | Element/Maintain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
