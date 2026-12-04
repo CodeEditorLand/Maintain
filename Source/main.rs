@@ -1,9 +1,10 @@
 //! Maintain binary entry point
 //!
 //! This is the sole entry point for the Maintain orchestrator. It owns CLI
-//! dispatch (policy / repository / run / build / eliminate / legacy), so
-//! target holds only the orchestration and maintenance modules and cannot
-//! drift from the binary's argument handling.
+//! dispatch (policy / scopes / repository / update / run / build /
+//! eliminate / legacy), so target holds only the orchestration and
+//! maintenance modules and cannot drift from the binary's argument
+//! handling.
 
 #![allow(non_snake_case)]
 
@@ -40,6 +41,33 @@ enum Verb {
 		#[arg(long = "dry-run")]
 		DryRun:bool,
 	},
+
+	/// Plan, apply or inspect the dependency update of the tree.
+	Update {
+		/// The update operation to run, or `apply` when it is omitted.
+		#[arg(value_enum)]
+		Operation:Option<Interface::Update::Verb::Verb>,
+
+		/// Which authority wins when the manifests disagree.
+		#[arg(long = "mode", value_enum)]
+		Mode:Option<Interface::Policy::Mode::Mode>,
+
+		/// Which ecosystem the plan covers, or all of them.
+		#[arg(long = "ecosystem", value_enum)]
+		Ecosystem:Option<Interface::Manifest::Kind::Kind>,
+
+		/// Print the plan and change nothing.
+		#[arg(long = "dry-run")]
+		DryRun:bool,
+
+		/// Let the plan write inside the vendored fork roots.
+		#[arg(long = "dangerous")]
+		Dangerous:bool,
+
+		/// Install every tool the inventory names and this tree lacks.
+		#[arg(long = "install")]
+		Install:bool,
+	},
 }
 
 /// Resolve the policy and print its one-line summary.
@@ -63,7 +91,7 @@ fn scopes() -> Result<(), String> {
 	let Resolved = Function::Policy::Load(&LandRoot)
 		.map_err(|Cause| Cause.to_string())?;
 
-	Function::Scope::Show(&LandRoot, &Resolved)
+	Function::Scope::Show(&LandRoot, &Resolved, None)
 		.map_err(|Cause| Cause.to_string())
 }
 
@@ -77,6 +105,48 @@ fn repository(
 
 	Function::Git::Run::Fn(&LandRoot, Operation, DryRun)
 		.map_err(|Cause| Cause.to_string())
+}
+
+/// Plan, apply or inspect the dependency update of the tree.
+fn update(
+	Operation:Option<Interface::Update::Verb::Verb>,
+	Mode:Option<Interface::Policy::Mode::Mode>,
+	Ecosystem:Option<Interface::Manifest::Kind::Kind>,
+	DryRun:bool,
+	Dangerous:bool,
+	Install:bool,
+) -> Result<(), String> {
+	let LandRoot =
+		Function::Root::Fn().map_err(|Cause| Cause.to_string())?;
+
+	let mut Resolved = Function::Policy::Load(&LandRoot)
+		.map_err(|Cause| Cause.to_string())?;
+
+	match Mode {
+		Some(Chosen) => Resolved.Mode = Chosen,
+
+		None => {}
+	}
+
+	if Dangerous {
+		Resolved.Dangerous.Dependents = true;
+	}
+
+	let Operation = match Operation {
+		Some(Chosen) => Chosen,
+
+		None => Interface::Update::Verb::Verb::Apply,
+	};
+
+	Function::Update::Run::Fn(
+		&LandRoot,
+		&Resolved,
+		Operation,
+		Ecosystem,
+		DryRun,
+		Install,
+	)
+	.map_err(|Cause| Cause.to_string())
 }
 
 /// The primary dispatch routine for the Maintain Orchestrator binary.
@@ -130,6 +200,7 @@ fn dispatch() {
 	if first_arg == "policy"
 		|| first_arg == "repository"
 		|| first_arg == "scopes"
+		|| first_arg == "update"
 	{
 		match Maintenance::try_parse_from(&args) {
 			Ok(Parsed) => {
@@ -142,6 +213,22 @@ fn dispatch() {
 						Operation,
 						DryRun,
 					}) => repository(Operation, DryRun),
+
+					Some(Verb::Update {
+						Operation,
+						Mode,
+						Ecosystem,
+						DryRun,
+						Dangerous,
+						Install,
+					}) => update(
+						Operation,
+						Mode,
+						Ecosystem,
+						DryRun,
+						Dangerous,
+						Install,
+					),
 
 					None => Ok(()),
 				};

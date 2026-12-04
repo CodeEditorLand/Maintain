@@ -45,6 +45,8 @@ use crate::Interface::{
 	Policy::Policy,
 };
 
+use super::Update::Ecosystem;
+
 /// The names a manifest can have, and the ecosystem each one belongs to.
 const Names:[(&str, Kind); 3] = [
 	("Cargo.toml", Kind::Cargo),
@@ -92,9 +94,13 @@ pub fn Fn(LandRoot:&Path, Resolved:&Policy) -> Result<Vec<Manifest>> {
 	Ok(Found)
 }
 
-/// Print the manifest table, one line per manifest, and its total.
-pub fn Show(LandRoot:&Path, Resolved:&Policy) -> Result<()> {
-	let Found = Fn(LandRoot, Resolved)?;
+/// Print the manifest table one ecosystem covers, and its total.
+pub fn Show(
+	LandRoot:&Path,
+	Resolved:&Policy,
+	Only:Option<Kind>,
+) -> Result<()> {
+	let Found = Ecosystem::Fn(&Fn(LandRoot, Resolved)?, Only);
 
 	for Each in &Found {
 		println!(

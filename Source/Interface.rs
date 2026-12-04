@@ -39,3 +39,12 @@ pub mod Git;
 /// One declared dependency file and the entries it holds.
 pub mod Manifest;
 
+/// What one update run decided, and everything it refused.
+pub mod Plan;
+
+/// The tooling the update pass cannot work without.
+pub mod Require;
+
+/// The verbs the `update` command dispatches.
+pub mod Update;
+

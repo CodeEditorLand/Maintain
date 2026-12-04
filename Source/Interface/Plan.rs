@@ -34,6 +34,9 @@ use crate::Interface::Policy::Mode::Mode;
 /// One command or write an update run performs.
 pub mod Action;
 
+/// Which pass a plan serves.
+pub mod Intent;
+
 /// Everything a reader is owed that is not an action.
 pub mod Note;
 

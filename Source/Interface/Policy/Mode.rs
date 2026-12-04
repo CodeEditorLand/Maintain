@@ -16,15 +16,19 @@
 // WHAT IT REFUSES:
 // ================
 //
-// - An unknown mode: serde rejects it, so a typo is a policy error rather
-//   than a silent fallback to the default pass.
-// - A free-form string: the three spellings live in `Display` alone.
+// - An unknown mode: serde and the parser both reject it, so a typo is a
+//   policy error rather than a silent fallback to the default pass.
+// - A free-form string: the three spellings live in `Display` alone, and
+//   the parser derives the same three from the variant names.
 //=============================================================================//
 
+use clap::ValueEnum;
 use serde::{Deserialize, Serialize};
 
 /// Which authority wins when the manifests and the policy disagree.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[derive(
+	Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize, ValueEnum,
+)]
 #[serde(rename_all = "lowercase")]
 pub enum Mode {
 	/// The manifests win; the pass only refreshes what they already allow.

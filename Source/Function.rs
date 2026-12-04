@@ -47,3 +47,6 @@ pub mod Root;
 
 /// The manifests the policy lets the update pass see.
 pub mod Scope;
+
+/// Decide and carry out the dependency update of the tree.
+pub mod Update;

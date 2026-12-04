@@ -22,11 +22,14 @@
 // - A catch-all: there is no `Other`, so an unclassified file never becomes
 //   a manifest and never reaches the writer.
 // - Behaviour: the word a report prints is decided where the report is
-//   printed, not here.
+//   printed, not here. Only the parser's spelling is derived from the
+//   variant names.
 //=============================================================================//
 
+use clap::ValueEnum;
+
 /// Which ecosystem owns one manifest.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum Kind {
 	/// A `Cargo.toml`, whose entries live in dependency sections.
 	Cargo,

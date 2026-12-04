@@ -30,14 +30,26 @@
 /// Carry out the commands of a plan, then its writes.
 pub mod Apply;
 
+/// Which ecosystem one run covers.
+pub mod Ecosystem;
+
 /// Build the plan one mode decides, without touching the disk.
 pub mod Plan;
 
 /// Decide whether one write is refused, and say why.
 pub mod Refuse;
 
+/// The `update` verb: one intent over the whole tree.
+pub mod Run;
+
 /// Render a plan as the lines the verb prints.
 pub mod Show;
+
+/// Read the tooling inventory, probe it, install what is absent.
+pub mod Tools;
+
+/// Run the policy's resolution check, under its deadline.
+pub mod Verify;
 
 /// Report which manifests own a Cargo workspace.
 pub mod Workspace;
