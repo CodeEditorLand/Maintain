@@ -68,6 +68,17 @@ enum Verb {
 		#[arg(long = "install")]
 		Install:bool,
 	},
+
+	/// Format the tree: line endings, Markdown tables and four programs.
+	Format {
+		/// The passes to run, or every pass when it is omitted.
+		#[arg(long = "only", value_enum, value_delimiter = ',')]
+		Only:Option<Vec<Interface::Format::Kind::Kind>>,
+
+		/// Print the per-pass target counts and change nothing.
+		#[arg(long = "dry-run")]
+		DryRun:bool,
+	},
 }
 
 /// Resolve the policy and print its one-line summary.
@@ -149,6 +160,18 @@ fn update(
 	.map_err(|Cause| Cause.to_string())
 }
 
+/// Format the tree, or print what the pass would cover.
+fn format(
+	Only:Option<Vec<Interface::Format::Kind::Kind>>,
+	DryRun:bool,
+) -> Result<(), String> {
+	let LandRoot =
+		Function::Root::Fn().map_err(|Cause| Cause.to_string())?;
+
+	Function::Format::Run::Fn(&LandRoot, Only, DryRun)
+		.map_err(|Cause| Cause.to_string())
+}
+
 /// The primary dispatch routine for the Maintain Orchestrator binary.
 ///
 /// Supports three modes:
@@ -201,6 +224,7 @@ fn dispatch() {
 		|| first_arg == "repository"
 		|| first_arg == "scopes"
 		|| first_arg == "update"
+		|| first_arg == "format"
 	{
 		match Maintenance::try_parse_from(&args) {
 			Ok(Parsed) => {
@@ -229,6 +253,10 @@ fn dispatch() {
 						Dangerous,
 						Install,
 					),
+
+					Some(Verb::Format { Only, DryRun }) => {
+						format(Only, DryRun)
+					}
 
 					None => Ok(()),
 				};

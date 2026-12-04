@@ -45,6 +45,9 @@ pub mod Plan;
 /// The tooling the update pass cannot work without.
 pub mod Require;
 
+/// The formatting pass: what it reads and what it reports.
+pub mod Format;
+
 /// The verbs the `update` command dispatches.
 pub mod Update;
 

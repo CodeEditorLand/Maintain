@@ -33,6 +33,9 @@ pub mod Command;
 /// Render the one-line summary the `policy` verb prints.
 pub mod Describe;
 
+/// The formatting pass, one question per file.
+pub mod Format;
+
 /// Every git operation the maintenance pass needs.
 pub mod Git;
 
