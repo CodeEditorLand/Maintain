@@ -1,8 +1,8 @@
 //! Maintain binary entry point
 //!
 //! This is the sole entry point for the Maintain orchestrator. It owns CLI
-//! dispatch (run / build / eliminate / legacy), so the library target holds
-//! only the `Build`, `Run`, `Eliminate` and `Architecture` modules and cannot
+//! dispatch (policy / run / build / eliminate / legacy), so the library
+//! target holds only the orchestration and maintenance modules and cannot
 //! drift from the binary's argument handling.
 
 #![allow(non_snake_case)]

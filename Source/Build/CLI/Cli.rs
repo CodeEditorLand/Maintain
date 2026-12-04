@@ -827,8 +827,6 @@ fn execute_build_command(
 
 	build_args:&[String],
 ) -> Result<(), String> {
-	use std::process::Command as StdCommand;
-
 	// Get the build command from config
 	let build_command = get_build_command(profile_name, config);
 
@@ -870,33 +868,42 @@ fn execute_build_command(
 	let maintain_binary = find_maintain_binary();
 
 	// Execute the Maintain binary with merged environment variables
-	let mut cmd = StdCommand::new(&maintain_binary);
-
-	cmd.args(&maintain_args);
+	let SeamArgs:Vec<&str> =
+		maintain_args.iter().map(|Item| Item.as_str()).collect();
 
 	// Pass ALL resolved environment variables to the Maintain binary
 	// This is critical for the dual-path merge to work
-	cmd.envs(env_vars.iter());
+	let mut SeamEnvironment:Vec<(&str, &str)> = env_vars
+		.iter()
+		.map(|(Key, Value)| (Key.as_str(), Value.as_str()))
+		.collect();
 
 	// Also set the MERGED_ENV_INDICATOR to show that env was merged
-	cmd.env("MAINTAIN_CLI_MERGED", "true");
+	SeamEnvironment.push(("MAINTAIN_CLI_MERGED", "true"));
 
-	cmd.stderr(std::process::Stdio::inherit())
-		.stdout(std::process::Stdio::inherit());
+	let SeamCwd = std::env::current_dir()
+		.map_err(|e| format!("No working directory: {}", e))?;
 
-	let status = cmd.status().map_err(|e| {
+	// Execute the Maintain binary through the one seam
+	let Code = crate::Function::Command::Stream(
+		maintain_binary.as_str(),
+		&SeamArgs,
+		&SeamCwd,
+		&SeamEnvironment,
+	)
+	.map_err(|e| {
 		format!(
 			"Failed to execute Maintain binary ({}): {}",
 			maintain_binary, e
 		)
 	})?;
 
-	if status.success() {
+	if Code == 0 {
 		println!("\n{}", "Build completed successfully!".green());
 
 		Ok(())
 	} else {
-		Err(format!("Build failed with exit code: {:?}", status.code()))
+		Err(format!("Build failed with exit code: {}", Code))
 	}
 }
 

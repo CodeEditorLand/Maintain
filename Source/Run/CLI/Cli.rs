@@ -742,8 +742,6 @@ fn execute_run_command(
 
 	run_args:&[String],
 ) -> Result<(), String> {
-	use std::process::Command as StdCommand;
-
 	// Determine if this is a debug run
 	let is_debug = profile_name.starts_with("debug");
 
@@ -772,28 +770,35 @@ fn execute_run_command(
 	// Parse command into shell command and arguments
 	let (shell_cmd, args) = cmd_args.split_first().ok_or("Empty command")?;
 
-	// Execute the command with merged environment variables
-	let mut cmd = StdCommand::new(shell_cmd);
+	let SeamArgs:Vec<&str> = args.iter().map(|Item| Item.as_str()).collect();
 
-	cmd.args(args);
+	// Set the run mode indicator beside the merged environment
+	let mut SeamEnvironment:Vec<(&str, &str)> = env_vars
+		.iter()
+		.map(|(Key, Value)| (Key.as_str(), Value.as_str()))
+		.collect();
 
-	cmd.envs(env_vars.iter());
+	SeamEnvironment.push(("MAINTAIN_RUN_MODE", "true"));
 
-	// Set the run mode indicator
-	cmd.env("MAINTAIN_RUN_MODE", "true");
+	let SeamCwd = std::env::current_dir()
+		.map_err(|e| format!("No working directory: {}", e))?;
 
-	cmd.stderr(std::process::Stdio::inherit())
-		.stdout(std::process::Stdio::inherit());
-
-	let status = cmd.status().map_err(|e| {
+	// Execute the command through the one seam
+	let Code = crate::Function::Command::Stream(
+		shell_cmd.as_str(),
+		&SeamArgs,
+		&SeamCwd,
+		&SeamEnvironment,
+	)
+	.map_err(|e| {
 		format!("Failed to execute run command ({}): {}", shell_cmd, e)
 	})?;
 
-	if status.success() {
+	if Code == 0 {
 		println!("\n{}", "Run completed successfully!".green());
 
 		Ok(())
 	} else {
-		Err(format!("Run failed with exit code: {:?}", status.code()))
+		Err(format!("Run failed with exit code: {}", Code))
 	}
 }

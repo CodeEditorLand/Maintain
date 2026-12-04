@@ -28,8 +28,9 @@
 // - An error for a non-zero exit: the code is returned as data. Only a
 //   program that could not be started is an error.
 //
-// Implementation detail: `Run` is the seam; `Has` and `Version` are the
-// two questions every verb asks before it calls `Run`.
+// Implementation detail: `Run` is the seam for captured work; `Stream` is
+// the seam for a program that owns the console; `Has` and `Version` are the
+// two questions every verb asks before it calls either.
 //=============================================================================//
 
 use std::path::{Path, PathBuf};
@@ -56,6 +57,33 @@ pub fn Run(Program:&str, Args:&[&str], Cwd:&Path) -> Result<Output> {
 		Stdout: String::from_utf8_lossy(&Done.stdout).into_owned(),
 		Stderr: String::from_utf8_lossy(&Done.stderr).into_owned(),
 	})
+}
+
+/// Run a program that owns the console, and return its exit code.
+///
+/// `Run` captures output because a verb reads it. This function inherits
+/// both streams and standard input instead, because the programs it starts
+/// are a development server and a nested build that write to the terminal
+/// and must keep it until they exit. The environment is explicit because
+/// these programs are started with a merged one.
+pub fn Stream(
+	Program:&str,
+	Args:&[&str],
+	Cwd:&Path,
+	Environment:&[(&str, &str)],
+) -> Result<i32> {
+	let Status = std::process::Command::new(Program)
+		.args(Args)
+		.current_dir(Cwd)
+		.envs(Environment.iter().copied())
+		.stdout(Stdio::inherit())
+		.stderr(Stdio::inherit())
+		.status()
+		.map_err(|Cause| {
+			Error::Command(format!("{}: {}", Program, Cause))
+		})?;
+
+	Ok(Status.code().unwrap_or(-1))
 }
 
 /// Report whether a program can be found on the search path.
