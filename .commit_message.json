@@ -1,3 +1,0 @@
-{
-	"Message": "chore(Maintain): Stage generated commit message artifact\n\nAdd the generated .commit_message.json file produced by the commit message generation pipeline. This artifact captures the formatted commit message from the previous style(refactor) operation and is intended for downstream automation or review workflows.\n\nNo behavioural changes — pure housekeeping."
-}
