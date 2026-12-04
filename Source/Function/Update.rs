@@ -13,8 +13,10 @@
 // touching the disk), whether one particular write is allowed (one refusal
 // rule, asked by the plan), and what actually happened (the apply, which
 // runs every command before it writes anything). The children below are
-// those three answers plus the two facts they need - which manifests own a
-// workspace, and how a plan is printed.
+// those three answers plus the facts and the verbs they need - which
+// manifests own a workspace, how a plan is printed, which ecosystem a run
+// covers, what the tooling inventory requires, the resolution check the
+// policy names, and the dispatch that ties one intent to all of them.
 //
 // WHAT IT REFUSES:
 // ================

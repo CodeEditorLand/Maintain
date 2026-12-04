@@ -31,11 +31,11 @@
 // - An install the caller did not ask for: without `--install` nothing is
 //   run, whatever is missing.
 //
-// Implementation detail: `Probe`, `Preset`, `Head` and `Launch` are the four
-// questions one entry raises - is the program there, which installer belongs
-// to this platform, which argument names the program, and how is one
-// installer run - and they stay private because no other module may probe or
-// install a tool of its own.
+// Implementation detail: `Install` is the one installer; `Probe`, `Preset`,
+// `Head` and `Launch` are the four questions it asks - is the program there,
+// which installer belongs to this platform, which argument names the program,
+// and how is one installer run. All five stay private because no other module
+// may probe or install a tool of its own.
 //=============================================================================//
 
 use std::{collections::BTreeMap, path::Path};
@@ -90,12 +90,12 @@ pub fn Inspect(Require:&Require) -> Vec<Status> {
 }
 
 /// The `tools` verb: install what was asked for, then report every entry.
-pub fn Fn(LandRoot:&Path, Install:bool, DryRun:bool) -> Result<()> {
+pub fn Fn(LandRoot:&Path, Provision:bool, DryRun:bool) -> Result<()> {
 	let Require = Load(LandRoot)?;
 
-	if Install {
+	if Provision {
 		for Each in &Require.Packages {
-			let Present = Add(Each, LandRoot, DryRun)?;
+			let Present = Install(Each, LandRoot, DryRun)?;
 
 			println!(
 				"\t{}\t{}@{}",
@@ -164,7 +164,7 @@ fn Empty() -> Require {
 }
 
 /// Install one package if it is missing, and report whether it is present.
-fn Add(Package:&Package, LandRoot:&Path, DryRun:bool) -> Result<bool> {
+fn Install(Package:&Package, LandRoot:&Path, DryRun:bool) -> Result<bool> {
 	let Program = Head(&Package.Probe);
 
 	if Command::Has(Program) {
