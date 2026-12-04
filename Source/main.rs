@@ -1,20 +1,20 @@
 //! Maintain binary entry point
 //!
 //! This is the sole entry point for the Maintain orchestrator. It owns CLI
-//! dispatch (policy / run / build / eliminate / legacy), so the library
+//! dispatch (policy / repository / run / build / eliminate / legacy), so
 //! target holds only the orchestration and maintenance modules and cannot
 //! drift from the binary's argument handling.
 
 #![allow(non_snake_case)]
 
 use clap::{Parser, Subcommand};
-use Maintain::{Build, Eliminate, Function, Run};
+use Maintain::{Build, Eliminate, Function, Interface, Run};
 
 /// The maintenance verbs, one command seam at a time.
 #[derive(Parser, Debug)]
 #[command(
 	name = "Maintain",
-	about = "Land maintenance: the policy file and the command seam"
+	about = "Land maintenance: the policy file, the seam and the repositories"
 )]
 struct Maintenance {
 	#[command(subcommand)]
@@ -26,6 +26,20 @@ struct Maintenance {
 enum Verb {
 	/// Print the resolved policy: mode, scope roots and chain length.
 	Policy,
+
+	/// List every manifest the policy lets the update pass see.
+	Scopes,
+
+	/// Inspect or repair the git repositories of the tree.
+	Repository {
+		/// The repository operation to run.
+		#[arg(value_enum)]
+		Operation:Interface::Git::Verb::Verb,
+
+		/// Print the plan and change nothing.
+		#[arg(long = "dry-run")]
+		DryRun:bool,
+	},
 }
 
 /// Resolve the policy and print its one-line summary.
@@ -39,6 +53,30 @@ fn policy() -> Result<(), String> {
 	println!("{}", Function::Describe::Fn(&Resolved));
 
 	Ok(())
+}
+
+/// Resolve the policy and print every manifest it lets the pass see.
+fn scopes() -> Result<(), String> {
+	let LandRoot =
+		Function::Root::Fn().map_err(|Cause| Cause.to_string())?;
+
+	let Resolved = Function::Policy::Load(&LandRoot)
+		.map_err(|Cause| Cause.to_string())?;
+
+	Function::Scope::Show(&LandRoot, &Resolved)
+		.map_err(|Cause| Cause.to_string())
+}
+
+/// Resolve the root and run one repository operation over the tree.
+fn repository(
+	Operation:Interface::Git::Verb::Verb,
+	DryRun:bool,
+) -> Result<(), String> {
+	let LandRoot =
+		Function::Root::Fn().map_err(|Cause| Cause.to_string())?;
+
+	Function::Git::Run::Fn(&LandRoot, Operation, DryRun)
+		.map_err(|Cause| Cause.to_string())
 }
 
 /// The primary dispatch routine for the Maintain Orchestrator binary.
@@ -88,16 +126,30 @@ fn dispatch() {
 	// Check if first arg after binary is a run-specific flag or subcommand
 	let first_arg = args.get(1).map(|s| s.as_str()).unwrap_or("");
 
-	// The maintenance verbs own their parser: one seam, one verb today.
-	if first_arg == "policy" {
+	// The maintenance verbs own their parser: one branch per verb.
+	if first_arg == "policy"
+		|| first_arg == "repository"
+		|| first_arg == "scopes"
+	{
 		match Maintenance::try_parse_from(&args) {
 			Ok(Parsed) => {
-				if let Some(Verb::Policy) = Parsed.Verb {
-					if let Err(Cause) = policy() {
-						eprintln!("Error: {}", Cause);
+				let Outcome = match Parsed.Verb {
+					Some(Verb::Policy) => policy(),
 
-						std::process::exit(1);
-					}
+					Some(Verb::Scopes) => scopes(),
+
+					Some(Verb::Repository {
+						Operation,
+						DryRun,
+					}) => repository(Operation, DryRun),
+
+					None => Ok(()),
+				};
+
+				if let Err(Cause) = Outcome {
+					eprintln!("Error: {}", Cause);
+
+					std::process::exit(1);
 				}
 			}
 

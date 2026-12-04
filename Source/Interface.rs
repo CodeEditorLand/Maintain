@@ -32,3 +32,10 @@ pub mod Command;
 
 /// The resolved dependency policy and the types it is built from.
 pub mod Policy;
+
+/// What a repository reports about itself.
+pub mod Git;
+
+/// One declared dependency file and the entries it holds.
+pub mod Manifest;
+

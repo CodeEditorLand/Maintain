@@ -33,8 +33,17 @@ pub mod Command;
 /// Render the one-line summary the `policy` verb prints.
 pub mod Describe;
 
+/// Every git operation the maintenance pass needs.
+pub mod Git;
+
+/// Read and rewrite the versions a manifest declares.
+pub mod Manifest;
+
 /// Read `Policy.json` and resolve it into a complete policy.
 pub mod Policy;
 
 /// Resolve the Land root that every path is relative to.
 pub mod Root;
+
+/// The manifests the policy lets the update pass see.
+pub mod Scope;
