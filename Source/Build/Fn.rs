@@ -85,7 +85,7 @@ use crate::Build::{
 /// - `Build` - General build orchestration messages
 /// - `Build::Guard` - File backup and restoration
 /// - `Build::Toml` - TOML editing operations
-/// - `Build::Json` - JavaScriptObjectNotation editing operations
+/// - `Build::JSON` - JavaScriptObjectNotation editing operations
 /// - `Build::Exec` - Command execution
 ///
 /// Control log verbosity with `RUST_LOG`:

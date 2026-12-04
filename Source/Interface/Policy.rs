@@ -34,7 +34,7 @@ use serde::{Deserialize, Serialize};
 pub mod Cargo;
 pub mod Dangerous;
 pub mod Mode;
-pub mod Npm;
+pub mod NPM;
 pub mod Python;
 pub mod Registry;
 pub mod Scope;
@@ -69,7 +69,8 @@ pub struct Policy {
 	pub Cargo:Cargo::Cargo,
 
 	/// How npm versions are written.
-	pub Npm:Npm::Npm,
+	#[serde(rename = "npm")]
+	pub NPM:NPM::NPM,
 
 	/// How Python requirements are treated.
 	pub Python:Python::Python,

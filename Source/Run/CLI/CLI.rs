@@ -1,5 +1,5 @@
 //=============================================================================//
-// File Path: Element/Maintain/Source/Run/CLI/Cli.rs
+// File Path: Element/Maintain/Source/Run/CLI/CLI.rs
 //=============================================================================//
 
 use std::{collections::HashMap, path::PathBuf};
@@ -26,7 +26,7 @@ use crate::Build::Rhai::ConfigLoader::{LandConfig, Profile, load_config};
 	              scripts. Reads configuration from .vscode/land-config.json \
 	              and supports multiple run profiles with hot-reload support."
 )]
-pub struct Cli {
+pub struct CLI {
 	#[clap(subcommand)]
 	pub command:Option<Commands>,
 
@@ -91,7 +91,7 @@ pub struct Cli {
 // CLI Implementation
 //=============================================================================
 
-impl Cli {
+impl CLI {
 	/// Execute the CLI command
 	pub fn execute(&self) -> Result<(), String> {
 		let config_path = self

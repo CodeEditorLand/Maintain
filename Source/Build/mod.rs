@@ -17,7 +17,7 @@
 //! | [`crate::Build::Error`] | Comprehensive error types |
 //! | [`crate::Build::Fn`] | Main entry point |
 //! | [`crate::Build::GetTauriTargetTriple`] | Tauri target triple detection |
-//! | [`crate::Build::JsonEdit`] | JSON/JSON5 file editing |
+//! | [`crate::Build::JSONEdit`] | JSON/JSON5 file editing |
 //! | [`crate::Build::Logger`] | Colored logging initialization |
 //! | [`crate::Build::Pascalize`] | PascalCase string conversion |
 //! | [`crate::Build::PlistEdit`] | Apple Info.plist editing |
@@ -48,7 +48,7 @@ pub mod Fn;
 
 pub mod GetTauriTargetTriple;
 
-pub mod JsonEdit;
+pub mod JSONEdit;
 
 pub mod Logger;
 

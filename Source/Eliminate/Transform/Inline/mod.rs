@@ -491,7 +491,7 @@ mod Tests {
 	// --- Macro substitution tests -------------------------------------------
 
 	#[test]
-	fn InlineIntoJsonMacro() {
+	fn InlineIntoJSONMacro() {
 		AssertEliminates(
 			r#"fn f() {
                 let DataString = compute_data();

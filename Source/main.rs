@@ -118,7 +118,7 @@ fn dispatch() {
 
 	if args.len() == 1 {
 		// No arguments - show build help (default)
-		let _ = Build::CLI::Cli::Cli::try_parse();
+		let _ = Build::CLI::CLI::CLI::try_parse();
 
 		return;
 	}
@@ -226,7 +226,7 @@ fn dispatch() {
 		// Use Run mode (development workflow)
 		// Use try_parse_from with our modified args, not try_parse() which
 		// reads from env::args()
-		match Run::CLI::Cli::Cli::try_parse_from(args) {
+		match Run::CLI::CLI::CLI::try_parse_from(args) {
 			Ok(cli) => {
 				if let Err(e) = cli.execute() {
 					eprintln!("Error: {}", e);
@@ -248,7 +248,7 @@ fn dispatch() {
 		args.remove(1);
 
 		// Use try_parse_from with our modified args
-		match Build::CLI::Cli::Cli::try_parse_from(args) {
+		match Build::CLI::CLI::CLI::try_parse_from(args) {
 			Ok(cli) => {
 				if let Err(e) = cli.execute() {
 					eprintln!("Error: {}", e);
@@ -265,7 +265,7 @@ fn dispatch() {
 		}
 	} else if is_build_cli_mode {
 		// Use Build CLI mode (configuration based)
-		match Build::CLI::Cli::Cli::try_parse() {
+		match Build::CLI::CLI::CLI::try_parse() {
 			Ok(cli) => {
 				if let Err(e) = cli.execute() {
 					eprintln!("Error: {}", e);
@@ -286,9 +286,9 @@ fn dispatch() {
 		// Inline single-use Rust let-bindings across a file or directory tree.
 		args.remove(1);
 
-		match Eliminate::CLI::Cli::try_parse_from(args) {
-			Ok(Cli) => {
-				if let Err(E) = Cli.execute() {
+		match Eliminate::CLI::CLI::try_parse_from(args) {
+			Ok(CLI) => {
+				if let Err(E) = CLI.execute() {
 					eprintln!("Error: {}", E);
 
 					std::process::exit(1);

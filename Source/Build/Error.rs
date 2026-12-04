@@ -103,8 +103,8 @@ use thiserror::Error;
 /// - `io::Error` → `Error::Io`
 /// - `toml_edit::TomlError` → `Error::Edit`
 /// - `toml::de::Error` → `Error::Parse`
-/// - `serde_json::Error` → `Error::Json`
-/// - `json5::Error` → `Error::Jsonfive`
+/// - `serde_json::Error` → `Error::JSON`
+/// - `json5::Error` → `Error::JSONFive`
 /// - `std::string::FromUtf8Error` → `Error::Utf`
 #[derive(Error, Debug)]
 pub enum Error {
@@ -134,15 +134,15 @@ pub enum Error {
 	///
 	/// This variant wraps errors that occur when parsing or validating
 	/// standard JSON files using the `serde_json` library.
-	#[error("Json: {0}")]
-	Json(#[from] serde_json::Error),
+	#[error("JSON: {0}")]
+	JSON(#[from] serde_json::Error),
 
 	/// JSON5 parsing/error.
 	///
 	/// This variant wraps errors that occur when parsing or validating
 	/// JSON5 files (a more flexible JSON format) using the `json5` library.
-	#[error("Json5: {0}")]
-	Jsonfive(#[from] json5::Error),
+	#[error("JSON5: {0}")]
+	JSONFive(#[from] json5::Error),
 
 	/// Missing directory error.
 	///

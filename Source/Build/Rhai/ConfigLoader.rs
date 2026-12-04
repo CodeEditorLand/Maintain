@@ -63,12 +63,12 @@ pub struct LandConfig {
 	pub environment_variables:Option<EnvironmentVariableInventory>,
 
 	/// CLI configuration
-	pub cli:Option<CliConfig>,
+	pub cli:Option<CLIConfig>,
 }
 
 /// CLI configuration settings
 #[derive(Debug, Deserialize, Clone)]
-pub struct CliConfig {
+pub struct CLIConfig {
 	/// Default profile to use
 	#[serde(rename = "default_profile")]
 	pub default_profile:Option<String>,

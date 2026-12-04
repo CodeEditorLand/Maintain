@@ -8,9 +8,9 @@ use super::{CLI, Logger};
 pub fn Fn() {
 	Logger::Logger();
 
-	match CLI::Cli::try_parse() {
-		Ok(Cli) => {
-			if let Err(E) = Cli.execute() {
+	match CLI::CLI::try_parse() {
+		Ok(CLI) => {
+			if let Err(E) = CLI.execute() {
 				eprintln!("eliminate: error: {}", E);
 
 				std::process::exit(1);

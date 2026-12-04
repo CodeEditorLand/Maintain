@@ -1,5 +1,5 @@
 //=============================================================================//
-// File Path: Element/Maintain/Source/Build/CLI/Cli.rs
+// File Path: Element/Maintain/Source/Build/CLI/CLI.rs
 //=============================================================================//
 
 use std::{collections::HashMap, path::PathBuf};
@@ -22,7 +22,7 @@ use super::Commands::Commands;
 	              configuration from .vscode/land-config.json and supports \
 	              multiple build profiles."
 )]
-pub struct Cli {
+pub struct CLI {
 	#[clap(subcommand)]
 	pub command:Option<Commands>,
 
@@ -75,7 +75,7 @@ pub struct Cli {
 // CLI Implementation
 //=============================================================================//
 
-impl Cli {
+impl CLI {
 	/// Execute the CLI command
 	pub fn execute(&self) -> Result<(), String> {
 		let config_path = self

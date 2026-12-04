@@ -58,7 +58,7 @@
 // ====================
 //
 // The plist crate provides a proper parse-modify-serialize pipeline, the same
-// pattern JsonEdit uses via serde_json. The output is canonically formatted
+// pattern JSONEdit uses via serde_json. The output is canonically formatted
 // XML with consistent indentation and sorted keys, so the file written to
 // disk is deterministic -- identical content produces identical bytes.
 // This avoids the string-manipulation pitfalls of the prior implementation

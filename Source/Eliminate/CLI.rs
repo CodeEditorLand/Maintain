@@ -17,7 +17,7 @@ use super::{Constant, Definition, Error, Process};
 	about = "Inline single-use Rust let-bindings (non-mutated, \
 	         non-closure-captured)"
 )]
-pub struct Cli {
+pub struct CLI {
 	/// File or directory to process.
 	#[clap(long, short = 'p', default_value = ".")]
 	pub Path:PathBuf,
@@ -51,7 +51,7 @@ pub struct Cli {
 	pub Reformat:bool,
 }
 
-impl Cli {
+impl CLI {
 	pub fn execute(&self) -> Error::Result<()> {
 		let Options = Definition::Options {
 			MaxSize:self.MaxSize,

@@ -1,7 +1,7 @@
 //=============================================================================//
-// File Path: Element/Maintain/Source/Build/JsonEdit.rs
+// File Path: Element/Maintain/Source/Build/JSONEdit.rs
 //=============================================================================//
-// Module: JsonEdit
+// Module: JSONEdit
 //
 // Brief Description: Implements JSON/JSON5 file editing for Tauri
 // configuration.
@@ -52,7 +52,7 @@
 // - Interior mutability considerations: None
 //
 // Error Handling:
-// - Error types returned: BuildError (Json, Jsonfive, Io types)
+// - Error types returned: BuildError (JSON, JSONFive, Io types)
 // - Recovery strategies: Propagate error up; Guard restores original file
 //
 // EXAMPLES:
@@ -63,12 +63,12 @@ use std::{fs, path::Path};
 
 use log::{debug, info};
 use serde::Serialize;
-use serde_json::Value as JsonValue;
+use serde_json::Value as JSONValue;
 
 /// ```rust
-/// use crate::Maintain::Source::Build::JsonEdit;
+/// use crate::Maintain::Source::Build::JSONEdit;
 /// let config_path = PathBuf::from("tauri.conf.json");
-/// let modified = JsonEdit(
+/// let modified = JSONEdit(
 /// 	&config_path,
 /// 	"Debug_Mountain",
 /// 	"land.editor.binary.debug.mountain",
@@ -78,8 +78,8 @@ use serde_json::Value as JsonValue;
 /// ```
 // Example 2: Version and identifier update only
 /// ```rust
-/// use crate::Maintain::Source::Build::JsonEdit;
-/// let modified = JsonEdit(
+/// use crate::Maintain::Source::Build::JSONEdit;
+/// let modified = JSONEdit(
 /// 	&config_path,
 /// 	"Mountain",
 /// 	"land.editor.binary.mountain",
@@ -123,8 +123,8 @@ use crate::Build::Error::Error as BuildError;
 /// # Errors
 ///
 /// * `BuildError::Io` - If the file cannot be read or written
-/// * `BuildError::Json` - If JSON parsing or serialization fails
-/// * `BuildError::Jsonfive` - If JSON5 parsing fails
+/// * `BuildError::JSON` - If JSON parsing or serialization fails
+/// * `BuildError::JSONFive` - If JSON5 parsing fails
 /// * `BuildError::Utf` - If UTF-8 conversion fails
 ///
 /// # Behavior
@@ -148,9 +148,9 @@ use crate::Build::Error::Error as BuildError;
 /// # Example
 ///
 /// ```no_run
-/// use crate::Maintain::Source::Build::JsonEdit;
+/// use crate::Maintain::Source::Build::JSONEdit;
 /// let path = PathBuf::from("tauri.conf.json");
-/// let modified = JsonEdit(
+/// let modified = JSONEdit(
 /// 	&path,
 /// 	"Debug_Mountain",
 /// 	"land.editor.binary.debug.mountain",
@@ -158,7 +158,7 @@ use crate::Build::Error::Error as BuildError;
 /// 	Some("Binary/node"),
 /// )?;
 /// ```
-pub fn JsonEdit(
+pub fn JSONEdit(
 	File:&Path,
 
 	Product:&str,
@@ -169,11 +169,15 @@ pub fn JsonEdit(
 
 	SidecarPath:Option<&str>,
 ) -> Result<bool, BuildError> {
-	debug!(target: "Build::Json", "Attempting to modify JSON file: {}", File.display());
+	debug!(
+		target: "Build::JSON",
+		"Attempting to modify JSON file: {}",
+		File.display()
+	);
 
 	let Data = fs::read_to_string(File)?;
 
-	let mut Parsed:JsonValue =
+	let mut Parsed:JSONValue =
 		if File.extension().and_then(|s| s.to_str()) == Some("json5") {
 			json5::from_str(&Data)?
 		} else {
@@ -190,30 +194,30 @@ pub fn JsonEdit(
 	})?;
 
 	// Update version
-	if Root.get("version").and_then(JsonValue::as_str) != Some(Version) {
+	if Root.get("version").and_then(JSONValue::as_str) != Some(Version) {
 		Root.insert(
 			"version".to_string(),
-			JsonValue::String(Version.to_string()),
+			JSONValue::String(Version.to_string()),
 		);
 
 		Modified = true;
 	}
 
 	// Update productName
-	if Root.get("productName").and_then(JsonValue::as_str) != Some(Product) {
+	if Root.get("productName").and_then(JSONValue::as_str) != Some(Product) {
 		Root.insert(
 			"productName".to_string(),
-			JsonValue::String(Product.to_string()),
+			JSONValue::String(Product.to_string()),
 		);
 
 		Modified = true;
 	}
 
 	// Update identifier
-	if Root.get("identifier").and_then(JsonValue::as_str) != Some(Id) {
+	if Root.get("identifier").and_then(JSONValue::as_str) != Some(Id) {
 		Root.insert(
 			"identifier".to_string(),
-			JsonValue::String(Id.to_string()),
+			JSONValue::String(Id.to_string()),
 		);
 
 		Modified = true;
@@ -223,13 +227,13 @@ pub fn JsonEdit(
 	if let Some(Path) = SidecarPath {
 		let Bundle = Root
 			.entry("bundle")
-			.or_insert_with(|| JsonValue::Object(Default::default()))
+			.or_insert_with(|| JSONValue::Object(Default::default()))
 			.as_object_mut()
 			.unwrap();
 
 		let Bins = Bundle
 			.entry("externalBin")
-			.or_insert_with(|| JsonValue::Array(Default::default()))
+			.or_insert_with(|| JSONValue::Array(Default::default()))
 			.as_array_mut()
 			.unwrap();
 
@@ -237,7 +241,7 @@ pub fn JsonEdit(
 			Bins.iter().any(|Entry| Entry.as_str() == Some(Path));
 
 		if !AlreadyPresent {
-			Bins.push(JsonValue::String(Path.to_string()));
+			Bins.push(JSONValue::String(Path.to_string()));
 
 			Modified = true;
 		}
@@ -246,7 +250,7 @@ pub fn JsonEdit(
 	// Recursively dedupe every array in the document. Order is preserved
 	// (first occurrence wins). Catches duplicates introduced upstream as
 	// well as anything left over from prior runs.
-	if DedupeJson(&mut Parsed) {
+	if DedupeJSON(&mut Parsed) {
 		Modified = true;
 	}
 
@@ -263,7 +267,7 @@ pub fn JsonEdit(
 
 		fs::write(File, String::from_utf8(Buffer)?)?;
 
-		info!(target: "Build::Json", "Dynamically configured {}", File.display());
+		info!(target: "Build::JSON", "Dynamically configured {}", File.display());
 	}
 
 	Ok(Modified)
@@ -271,20 +275,20 @@ pub fn JsonEdit(
 
 /// Recursively dedupe arrays within a JSON tree. Returns `true` if any
 /// duplicates were removed. Equality is structural (compares whole
-/// `JsonValue`s), order is preserved, first occurrence wins. Object keys are
+/// `JSONValue`s), order is preserved, first occurrence wins. Object keys are
 /// already unique by JSON semantics, so we only descend into them.
-fn DedupeJson(Value:&mut JsonValue) -> bool {
+fn DedupeJSON(Value:&mut JSONValue) -> bool {
 	match Value {
-		JsonValue::Array(Items) => {
+		JSONValue::Array(Items) => {
 			let mut Changed = false;
 
 			for Item in Items.iter_mut() {
-				if DedupeJson(Item) {
+				if DedupeJSON(Item) {
 					Changed = true;
 				}
 			}
 
-			let mut Seen:Vec<JsonValue> = Vec::with_capacity(Items.len());
+			let mut Seen:Vec<JSONValue> = Vec::with_capacity(Items.len());
 
 			let mut Index = 0;
 
@@ -303,11 +307,11 @@ fn DedupeJson(Value:&mut JsonValue) -> bool {
 			Changed
 		},
 
-		JsonValue::Object(Map) => {
+		JSONValue::Object(Map) => {
 			let mut Changed = false;
 
 			for (_Key, Child) in Map.iter_mut() {
-				if DedupeJson(Child) {
+				if DedupeJSON(Child) {
 					Changed = true;
 				}
 			}

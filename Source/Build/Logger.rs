@@ -149,7 +149,7 @@ use crate::Build::Constant::LogEnv;
 /// - `Build` - General build orchestration messages
 /// - `Build::Guard` - File backup and restoration messages
 /// - `Build::Toml` - TOML editing messages
-/// - `Build::Json` - JavaScriptObjectNotation editing messages
+/// - `Build::JSON` - JavaScriptObjectNotation editing messages
 /// - `Build::Exec` - Command execution messages
 ///
 /// You can set different log levels for each target:

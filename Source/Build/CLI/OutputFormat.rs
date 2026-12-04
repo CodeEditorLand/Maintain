@@ -9,7 +9,7 @@ use clap::ValueEnum;
 pub enum OutputFormat {
 	Table,
 
-	Json,
+	JSON,
 
 	Env,
 }
@@ -19,7 +19,7 @@ impl std::fmt::Display for OutputFormat {
 		match self {
 			OutputFormat::Table => write!(f, "table"),
 
-			OutputFormat::Json => write!(f, "json"),
+			OutputFormat::JSON => write!(f, "json"),
 
 			OutputFormat::Env => write!(f, "env"),
 		}

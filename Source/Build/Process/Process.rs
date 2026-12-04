@@ -19,8 +19,8 @@ use crate::Build::{
 		CargoFile,
 		CocoonEsbuildDefineEnv,
 		IdDelimiter,
-		JsonFile,
-		JsonfiveFile,
+		JSONFile,
+		JSONFiveFile,
 		LandDisableEnv,
 		LandInspectEnv,
 		LandRecordEnv,
@@ -31,7 +31,7 @@ use crate::Build::{
 	Definition::{Argument, Guard, Manifest},
 	Error::Error as BuildError,
 	GetTauriTargetTriple::GetTauriTargetTriple,
-	JsonEdit::JsonEdit,
+	JSONEdit::JSONEdit,
 	Pascalize::Pascalize,
 	PlistEdit::PlistEdit,
 	TomlEdit::TomlEdit,
@@ -69,7 +69,7 @@ use super::BuildPlistEnvironment::Fn as BuildPlistEnvironment;
 /// * `BuildError::Exists` - If a backup file already exists
 /// * `BuildError::Io` - For file operation failures
 /// * `BuildError::Edit` - For TOML editing failures
-/// * `BuildError::Json` / `BuildError::Jsonfive` - For JSON/JSON5 parsing
+/// * `BuildError::JSON` / `BuildError::JSONFive` - For JSON/JSON5 parsing
 ///   failures
 /// * `BuildError::Parse` - For TOML parsing failures
 /// * `BuildError::Shell` - If the build command fails
@@ -122,9 +122,9 @@ pub fn Fn(Argument:&Argument) -> Result<(), BuildError> {
 	let CargoPath = ProjectDir.join(CargoFile);
 
 	let ConfigPath = {
-		let Jsonfive = ProjectDir.join(JsonfiveFile);
+		let JSONFive = ProjectDir.join(JSONFiveFile);
 
-		if Jsonfive.exists() { Jsonfive } else { ProjectDir.join(JsonFile) }
+		if JSONFive.exists() { JSONFive } else { ProjectDir.join(JSONFile) }
 	};
 
 	if !ConfigPath.exists() {
@@ -306,7 +306,7 @@ pub fn Fn(Argument:&Argument) -> Result<(), BuildError> {
 			.to_string();
 
 	// Update Tauri configuration and optionally bundle Node.js sidecar
-	JsonEdit(
+	JSONEdit(
 		&ConfigPath,
 		&FinalName,
 		&FinalId,

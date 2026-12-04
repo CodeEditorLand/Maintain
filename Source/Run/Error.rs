@@ -75,7 +75,7 @@ pub enum Error {
 
 	/// Error when JSON parsing fails.
 	#[error("JSON parsing error: {0}")]
-	Json(#[from] serde_json::Error),
+	JSON(#[from] serde_json::Error),
 
 	/// Error when a process fails to start.
 	#[error("Failed to start process: {0}")]

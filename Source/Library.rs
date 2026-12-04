@@ -65,7 +65,7 @@
 /// - **Error**: Comprehensive error types for build operations
 /// - **Fn**: Main build orchestration function
 /// - **GetTauriTargetTriple**: Target triple detection
-/// - **JsonEdit**: JSON configuration editing
+/// - **JSONEdit**: JSON configuration editing
 /// - **Logger**: Logging utilities
 /// - **Pascalize**: PascalCase conversion utilities
 /// - **Process**: Process management

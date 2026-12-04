@@ -80,9 +80,9 @@
 // File path constants
 pub const CargoFile:&str = "Cargo.toml";
 
-pub const JsonFile:&str = "tauri.conf.json";
+pub const JSONFile:&str = "tauri.conf.json";
 
-pub const JsonfiveFile:&str = "tauri.conf.json5";
+pub const JSONFiveFile:&str = "tauri.conf.json5";
 
 pub const PlistFile:&str = "Info.plist";
 

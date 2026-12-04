@@ -38,7 +38,7 @@ use crate::{
 		Policy::{
 			Cargo::Cargo,
 			Dangerous::Dangerous,
-			Npm::Npm,
+			NPM::NPM,
 			Policy,
 			Python::Python,
 			Registry::Registry,
@@ -131,7 +131,7 @@ fn Base() -> Policy {
 			Reject: Vec::new(),
 			Allow: Vec::new(),
 		},
-		Npm: Npm {
+		NPM: NPM {
 			DepGroups: Gather(&Default::DepGroups),
 			Concurrency: Default::Concurrency,
 			Target: Default::Target.to_string(),

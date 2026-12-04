@@ -1,7 +1,7 @@
 //=============================================================================//
-// File Path: Element/Maintain/Source/Interface/Policy/Npm.rs
+// File Path: Element/Maintain/Source/Interface/Policy/NPM.rs
 //=============================================================================//
-// Module: Npm
+// Module: NPM
 //
 // Brief Description: How npm versions are written and which are refused.
 //
@@ -29,7 +29,7 @@ use serde::{Deserialize, Serialize};
 /// How npm versions are written and which are refused.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Npm {
+pub struct NPM {
 	/// The dependency blocks of a `package.json` the pass visits.
 	#[serde(default)]
 	pub DepGroups:Vec<String>,
