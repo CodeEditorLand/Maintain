@@ -25,6 +25,9 @@
 //
 // - A TOML round-trip: the document is never parsed as a whole, so nothing
 //   can be reordered or reformatted.
+// - A continuation line: while an inline table is still open, no line is
+//   read as a declaration, so a `version = "..."` inside a multi-line table
+//   is never mistaken for a dependency of that name.
 // - A guessed line: a version that sits on a continuation line of a
 //   multi-line table is refused, because the recorded line does not hold
 //   the token the write would replace.
@@ -59,9 +62,16 @@ pub fn Read(At:&Path) -> Result<CargoFile> {
 
 	let mut Entries:Vec<CargoEntry> = Vec::new();
 	let mut Section = String::new();
+	let mut Open = 0i32;
 
 	for (Index, Line) in Lines.iter().enumerate() {
 		let Trimmed = Line.trim();
+
+		if Open > 0 {
+			Open = (Open + Braces(Trimmed)).max(0);
+
+			continue;
+		}
 
 		match Header(Trimmed) {
 			Some(Name) => {
@@ -92,6 +102,8 @@ pub fn Read(At:&Path) -> Result<CargoFile> {
 
 			None => {}
 		}
+
+		Open = Braces(Rest).max(0);
 	}
 
 	Ok(CargoFile {
@@ -171,6 +183,51 @@ fn Dependency(Section:&str) -> bool {
 		|| Section.ends_with(".dependencies")
 		|| Section.ends_with(".dev-dependencies")
 		|| Section.ends_with(".build-dependencies")
+}
+
+/// The inline tables a line opens and does not close.
+///
+/// Braces inside a quoted string do not count, and neither does an escaped
+/// quote, so a feature name carrying either cannot be mistaken for the end
+/// of the table that declares it.
+fn Braces(Line:&str) -> i32 {
+	let mut Depth = 0i32;
+	let mut Quoted = false;
+	let mut Escaped = false;
+
+	for Each in Line.chars() {
+		if Escaped {
+			Escaped = false;
+
+			continue;
+		}
+
+		match Each {
+			'\\' => {
+				if Quoted {
+					Escaped = true;
+				}
+			}
+
+			'"' => Quoted = !Quoted,
+
+			'{' => {
+				if !Quoted {
+					Depth += 1;
+				}
+			}
+
+			'}' => {
+				if !Quoted {
+					Depth -= 1;
+				}
+			}
+
+			_ => {}
+		}
+	}
+
+	Depth
 }
 
 /// Split a `key = value` line at its first `=`.

@@ -97,9 +97,10 @@ pub fn SetVersion(
 	Name:&str,
 	Version:&str,
 ) -> bool {
-	let Some(serde_json::Value::Object(Block)) = File.Data.get_mut(Group)
-	else {
-		return false;
+	let Block = match File.Data.get_mut(Group) {
+		Some(serde_json::Value::Object(Block)) => Block,
+
+		_ => return false,
 	};
 
 	match Block.get_mut(Name) {

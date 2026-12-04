@@ -14,7 +14,7 @@ use Maintain::{Build, Eliminate, Function, Interface, Run};
 #[derive(Parser, Debug)]
 #[command(
 	name = "Maintain",
-	about = "Land maintenance: the policy file, the seam and the repositories"
+	about = "Land maintenance: the policy, the repositories and the manifests"
 )]
 struct Maintenance {
 	#[command(subcommand)]

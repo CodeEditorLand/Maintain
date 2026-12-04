@@ -234,8 +234,15 @@ fn Cleaned(Resolved:&Policy) -> Vec<String> {
 	Out
 }
 
-/// A policy root with its leading `./` and trailing slashes removed.
+/// A policy root with its `./` prefix and trailing slashes removed.
+///
+/// `.` names the Land root itself, so it becomes the empty prefix every
+/// path is under; leaving it as a literal dot would match nothing.
 fn Clean(Root:&str) -> String {
+	if Root == "." {
+		return String::new();
+	}
+
 	let Rest = match Root.strip_prefix("./") {
 		Some(Rest) => Rest,
 

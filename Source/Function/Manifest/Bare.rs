@@ -29,9 +29,10 @@
 pub fn Fn(Version:&str) -> Option<String> {
 	let Trimmed = Version.trim();
 
-	let Rest = match Trimmed.starts_with(['=', '~', '^']) {
-		true => &Trimmed[1..],
-		false => Trimmed,
+	let Rest = match Trimmed.chars().next() {
+		Some('=') | Some('~') | Some('^') => &Trimmed[1..],
+
+		_ => Trimmed,
 	};
 
 	let Body = match Rest.strip_prefix('v') {
