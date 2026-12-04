@@ -5,8 +5,41 @@
 //! only the `Build`, `Run`, `Eliminate` and `Architecture` modules and cannot
 //! drift from the binary's argument handling.
 
-use clap::Parser;
-use Maintain::{Build, Eliminate, Run};
+#![allow(non_snake_case)]
+
+use clap::{Parser, Subcommand};
+use Maintain::{Build, Eliminate, Function, Run};
+
+/// The maintenance verbs, one command seam at a time.
+#[derive(Parser, Debug)]
+#[command(
+	name = "Maintain",
+	about = "Land maintenance: the policy file and the command seam"
+)]
+struct Maintenance {
+	#[command(subcommand)]
+	Verb:Option<Verb>,
+}
+
+/// The maintenance verbs this binary understands.
+#[derive(Subcommand, Debug)]
+enum Verb {
+	/// Print the resolved policy: mode, scope roots and chain length.
+	Policy,
+}
+
+/// Resolve the policy and print its one-line summary.
+fn policy() -> Result<(), String> {
+	let LandRoot =
+		Function::Root::Fn().map_err(|Cause| Cause.to_string())?;
+
+	let Resolved = Function::Policy::Load(&LandRoot)
+		.map_err(|Cause| Cause.to_string())?;
+
+	println!("{}", Function::Describe::Fn(&Resolved));
+
+	Ok(())
+}
 
 /// The primary dispatch routine for the Maintain Orchestrator binary.
 ///
@@ -54,6 +87,29 @@ fn dispatch() {
 
 	// Check if first arg after binary is a run-specific flag or subcommand
 	let first_arg = args.get(1).map(|s| s.as_str()).unwrap_or("");
+
+	// The maintenance verbs own their parser: one seam, one verb today.
+	if first_arg == "policy" {
+		match Maintenance::try_parse_from(&args) {
+			Ok(Parsed) => {
+				if let Some(Verb::Policy) = Parsed.Verb {
+					if let Err(Cause) = policy() {
+						eprintln!("Error: {}", Cause);
+
+						std::process::exit(1);
+					}
+				}
+			}
+
+			Err(Cause) => {
+				Cause.print().expect("Failed to print error");
+
+				std::process::exit(Cause.exit_code());
+			}
+		}
+
+		return;
+	}
 
 	// Check if we're in legacy mode (-- followed by a command)
 	let is_legacy_mode = first_arg == "--";

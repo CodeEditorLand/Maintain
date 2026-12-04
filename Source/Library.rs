@@ -40,9 +40,16 @@
 //!
 //! ## Binary target
 //!
-//! CLI dispatch (run / build / eliminate / legacy) lives in `Source/main.rs`,
-//! the only entry point. Keeping dispatch in the binary means this library
-//! exposes only orchestration modules and cannot drift from argument parsing.
+//! CLI dispatch (run / build / eliminate / policy / legacy) lives in
+//! `Source/main.rs`, the only entry point. Keeping dispatch in the binary
+//! means this library exposes only orchestration modules and cannot drift
+//! from argument parsing.
+//!
+//! The maintenance vocabulary sits beside the orchestration modules:
+//!
+//! - [`Interface`]: the value types every maintenance verb shares
+//! - [`Variable`]: the values Land assumes before it reads any file
+//! - [`Function`]: the behaviour behind each maintenance verb
 
 // =============================================================================
 // MODULE DECLARATIONS
@@ -102,3 +109,12 @@ pub mod Run;
 pub mod Eliminate;
 
 pub mod Architecture;
+
+/// The value types every maintenance verb shares.
+pub mod Interface;
+
+/// The values Land assumes before it reads any file.
+pub mod Variable;
+
+/// The behaviour behind each maintenance verb.
+pub mod Function;

@@ -1,0 +1,34 @@
+//=============================================================================//
+// File Path: Element/Maintain/Source/Interface.rs
+//=============================================================================//
+// Module: Interface
+//
+// Brief Description: The value types every maintenance verb shares.
+//
+// WHY THIS EXISTS:
+// ================
+//
+// A verb decides nothing about what a policy, a command result or a report
+// looks like. Those shapes are data, they outlive any one verb, and every
+// verb in this crate reads or writes them. Keeping them in one place means
+// a later verb adds behaviour without adding a type.
+//
+// WHAT IT REFUSES:
+// ================
+//
+// - Behaviour: no function, no process spawn and no file read lives here.
+// - Defaults: a type states a shape, never the value Land ships with.
+// - Vocabulary beyond the policy file: a field exists because the policy
+//   file or a command result needs it, not because a verb found it handy.
+//
+// Schema index: this file declares its children and holds no definition.
+//=============================================================================//
+
+/// The one error type and the crate-wide result alias.
+pub mod Error;
+
+/// The captured result of one external command.
+pub mod Command;
+
+/// The resolved dependency policy and the types it is built from.
+pub mod Policy;
