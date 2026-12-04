@@ -22,7 +22,13 @@ use super::{Definition, Error, Transform};
 /// `prettyplease` after inlining (the previous unconditional behaviour).
 ///
 /// Returns aggregate [`Definition::Stats`] describing what was processed.
-pub fn Process(Root:&Path, Pattern:&str, Options:&Definition::Options) -> Error::Result<Definition::Stats> {
+pub fn Process(
+	Root:&Path,
+
+	Pattern:&str,
+
+	Options:&Definition::Options,
+) -> Error::Result<Definition::Stats> {
 	let mut Stats = Definition::Stats::default();
 
 	let GlobMatcher = BuildGlobSet(Pattern)?;
@@ -61,7 +67,8 @@ fn CollectFiles(Root:&Path, GlobMatcher:&GlobSet) -> Vec<PathBuf> {
 		.filter_map(|Entry| Entry.ok())
 		.filter(|Entry| Entry.file_type().is_file())
 		.filter(|Entry| {
-			let RelativePath = Entry.path().strip_prefix(Root).unwrap_or(Entry.path());
+			let RelativePath =
+				Entry.path().strip_prefix(Root).unwrap_or(Entry.path());
 
 			GlobMatcher.is_match(RelativePath)
 		})
@@ -69,7 +76,13 @@ fn CollectFiles(Root:&Path, GlobMatcher:&GlobSet) -> Vec<PathBuf> {
 		.collect()
 }
 
-fn ProcessFile(FilePath:&Path, Options:&Definition::Options, Stats:&mut Definition::Stats) -> Error::Result<()> {
+fn ProcessFile(
+	FilePath:&Path,
+
+	Options:&Definition::Options,
+
+	Stats:&mut Definition::Stats,
+) -> Error::Result<()> {
 	let Source = fs::read_to_string(FilePath)?;
 
 	// Choose the transform path based on Options.Reformat.
@@ -82,7 +95,10 @@ fn ProcessFile(FilePath:&Path, Options:&Definition::Options, Stats:&mut Definiti
 	}
 	.map_err(|E| {
 		if let Error::Error::Parse { Source: Src, .. } = E {
-			Error::Error::Parse { Path:FilePath.display().to_string(), Source:Src }
+			Error::Error::Parse {
+				Path:FilePath.display().to_string(),
+				Source:Src,
+			}
 		} else {
 			E
 		}
@@ -95,18 +111,30 @@ fn ProcessFile(FilePath:&Path, Options:&Definition::Options, Stats:&mut Definiti
 	Stats.FilesModified += 1;
 
 	// Count bindings inlined: count how many fewer `let ` lines the output has.
-	let Before = Source.lines().filter(|L| L.trim_start().starts_with("let ")).count();
+	let Before =
+		Source.lines().filter(|L| L.trim_start().starts_with("let ")).count();
 
-	let After = Transformed.lines().filter(|L| L.trim_start().starts_with("let ")).count();
+	let After = Transformed
+		.lines()
+		.filter(|L| L.trim_start().starts_with("let "))
+		.count();
 
 	Stats.BindingsInlined += Before.saturating_sub(After);
 
 	if Options.Verbose {
-		log::info!("{}: {} binding(s) inlined", FilePath.display(), Before.saturating_sub(After));
+		log::info!(
+			"{}: {} binding(s) inlined",
+			FilePath.display(),
+			Before.saturating_sub(After)
+		);
 	}
 
 	if Options.DryRun {
-		log::info!("--- {} (dry-run, not written) ---\n{}", FilePath.display(), Transformed);
+		log::info!(
+			"--- {} (dry-run, not written) ---\n{}",
+			FilePath.display(),
+			Transformed
+		);
 	} else {
 		fs::write(FilePath, Transformed)?;
 	}

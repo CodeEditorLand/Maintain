@@ -70,7 +70,13 @@ pub struct ScriptContext {
 /// # Returns
 ///
 /// Result containing the script execution results
-pub fn ExecuteProfileScript(engine:&Engine, script_path:&str, context:&ScriptContext) -> Result<ScriptResult, String> {
+pub fn ExecuteProfileScript(
+	engine:&Engine,
+
+	script_path:&str,
+
+	context:&ScriptContext,
+) -> Result<ScriptResult, String> {
 	let Ast = LoadScript(engine, script_path)?;
 
 	let mut Scope = CreateScope(context);
@@ -108,22 +114,29 @@ pub fn ExecuteProfileScript(engine:&Engine, script_path:&str, context:&ScriptCon
 	}
 
 	// Extract feature flags if the function exists
-	if let Ok(FeatureMap) = engine.call_fn(&mut Scope, &Ast, "get_features", ()) {
+	if let Ok(FeatureMap) = engine.call_fn(&mut Scope, &Ast, "get_features", ())
+	{
 		Result.features = ExtractFeatureMap(FeatureMap);
 	}
 
 	// Extract workbench type if the function exists
-	if let Ok(Workbench) = engine.call_fn::<String>(&mut Scope, &Ast, "get_workbench", ()) {
+	if let Ok(Workbench) =
+		engine.call_fn::<String>(&mut Scope, &Ast, "get_workbench", ())
+	{
 		Result.workbench = Some(Workbench);
 	}
 
 	// Check if pre-build should continue
-	if let Ok(ContinueResult) = engine.call_fn::<bool>(&mut Scope, &Ast, "pre_build_continue", ()) {
+	if let Ok(ContinueResult) =
+		engine.call_fn::<bool>(&mut Scope, &Ast, "pre_build_continue", ())
+	{
 		Result.pre_build_continue = ContinueResult;
 	}
 
 	// Get post-build output if available
-	if let Ok(Output) = engine.call_fn::<String>(&mut Scope, &Ast, "post_build_output", ()) {
+	if let Ok(Output) =
+		engine.call_fn::<String>(&mut Scope, &Ast, "post_build_output", ())
+	{
 		Result.post_build_output = Some(Output);
 	}
 
@@ -145,7 +158,8 @@ pub fn LoadScript(engine:&Engine, script_path:&str) -> Result<AST, String> {
 		return Err(format!("Script file not found: {}", script_path));
 	}
 
-	let Content = std::fs::read_to_string(script_path).map_err(|Error| format!("Failed to read script: {}", Error))?;
+	let Content = std::fs::read_to_string(script_path)
+		.map_err(|Error| format!("Failed to read script: {}", Error))?;
 
 	let Ast = engine
 		.compile(&Content)
@@ -163,7 +177,9 @@ pub fn CreateEngine() -> Engine {
 	let mut Engine = Engine::new();
 
 	// Register custom functions for build scripts
-	Engine.register_fn("env", |name:&str| -> String { std::env::var(name).unwrap_or_default() });
+	Engine.register_fn("env", |name:&str| -> String {
+		std::env::var(name).unwrap_or_default()
+	});
 
 	Engine.register_fn("env_or", |name:&str, default:&str| -> String {
 		std::env::var(name).unwrap_or_else(|_| default.to_string())
@@ -196,7 +212,9 @@ pub fn CreateEngine() -> Engine {
 		Path::new(base).join(suffix).to_string_lossy().to_string()
 	});
 
-	Engine.register_fn("path_exists", |path:&str| -> bool { Path::new(path).exists() });
+	Engine.register_fn("path_exists", |path:&str| -> bool {
+		Path::new(path).exists()
+	});
 
 	// String utilities
 	Engine.register_fn("to_uppercase", |s:&str| -> String { s.to_uppercase() });
@@ -220,9 +238,15 @@ fn CreateScope(context:&ScriptContext) -> Scope<'_> {
 
 	Scope.push("manifest_dir", context.manifest_dir.clone());
 
-	Scope.push("target_triple", context.target_triple.clone().unwrap_or_default());
+	Scope.push(
+		"target_triple",
+		context.target_triple.clone().unwrap_or_default(),
+	);
 
-	Scope.push("workbench_type", context.workbench_type.clone().unwrap_or_default());
+	Scope.push(
+		"workbench_type",
+		context.workbench_type.clone().unwrap_or_default(),
+	);
 
 	// Add features as a map
 	let mut FeaturesMap = rhai::Map::new();
@@ -245,9 +269,15 @@ fn ExtractEnvMap(Dynamic:Dynamic) -> HashMap<String, String> {
 			if Value.is_string() {
 				EnvMap.insert(Key.to_string(), Value.to_string());
 			} else if Value.is_int() {
-				EnvMap.insert(Key.to_string(), Value.as_int().unwrap_or(0).to_string());
+				EnvMap.insert(
+					Key.to_string(),
+					Value.as_int().unwrap_or(0).to_string(),
+				);
 			} else if Value.is_bool() {
-				EnvMap.insert(Key.to_string(), Value.as_bool().unwrap_or(false).to_string());
+				EnvMap.insert(
+					Key.to_string(),
+					Value.as_bool().unwrap_or(false).to_string(),
+				);
 			} else {
 				EnvMap.insert(Key.to_string(), Value.to_string());
 			}
@@ -264,7 +294,8 @@ fn ExtractFeatureMap(Dynamic:Dynamic) -> HashMap<String, bool> {
 	if let Some(Map) = Dynamic.try_cast::<rhai::Map>() {
 		for (Key, Value) in Map {
 			if Value.is_bool() {
-				FeatureMap.insert(Key.to_string(), Value.as_bool().unwrap_or(false));
+				FeatureMap
+					.insert(Key.to_string(), Value.as_bool().unwrap_or(false));
 			}
 		}
 	}

@@ -117,7 +117,11 @@ use crate::Build::Error::Error as BuildError;
 /// env.insert("Record".to_string(), "1".to_string());
 /// let modified = PlistEdit(&path, &env)?;
 /// ```
-pub fn PlistEdit(File:&Path, EnvVars:&BTreeMap<String, String>) -> Result<bool, BuildError> {
+pub fn PlistEdit(
+	File:&Path,
+
+	EnvVars:&BTreeMap<String, String>,
+) -> Result<bool, BuildError> {
 	debug!(target: "Build::Plist", "Attempting to modify plist: {}", File.display());
 
 	let Data = fs::read(File)?;

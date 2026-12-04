@@ -61,7 +61,11 @@
 use std::{fs, path::Path};
 
 use log::{debug, info, warn};
-use toml_edit::{DocumentMut as TomlDocument, Item as TomlItem, Value as TomlValue};
+use toml_edit::{
+	DocumentMut as TomlDocument,
+	Item as TomlItem,
+	Value as TomlValue,
+};
 
 /// ```rust
 /// use crate::Maintain::Source::Build::TomlEdit;
@@ -132,7 +136,13 @@ use crate::Build::Error::Error as BuildError;
 /// 	println!("Successfully updated Cargo.toml");
 /// }
 /// ```
-pub fn TomlEdit(File:&Path, Old:&str, Current:&str) -> Result<bool, BuildError> {
+pub fn TomlEdit(
+	File:&Path,
+
+	Old:&str,
+
+	Current:&str,
+) -> Result<bool, BuildError> {
 	debug!(target: "Build::Toml", "Attempting to modify TOML file: {}", File.display());
 
 	let Data = fs::read_to_string(File)?;
@@ -166,10 +176,14 @@ pub fn TomlEdit(File:&Path, Old:&str, Current:&str) -> Result<bool, BuildError> 
 	let mut DefaultChange = false;
 
 	// Update package.name
-	if let Some(PackageTable) = Parsed.get_mut("package").and_then(|Item| Item.as_table_mut()) {
+	if let Some(PackageTable) =
+		Parsed.get_mut("package").and_then(|Item| Item.as_table_mut())
+	{
 		if let Some(NameItem) = PackageTable.get_mut("name") {
 			if NameItem.as_str() == Some(Old) {
-				*NameItem = TomlItem::Value(TomlValue::String(toml_edit::Formatted::new(Current.to_string())));
+				*NameItem = TomlItem::Value(TomlValue::String(
+					toml_edit::Formatted::new(Current.to_string()),
+				));
 
 				PackageChange = true;
 
@@ -180,7 +194,9 @@ pub fn TomlEdit(File:&Path, Old:&str, Current:&str) -> Result<bool, BuildError> 
 		// Update package.default-run
 		if let Some(RunItem) = PackageTable.get_mut("default-run") {
 			if RunItem.as_str() == Some(Old) {
-				*RunItem = TomlItem::Value(TomlValue::String(toml_edit::Formatted::new(Current.to_string())));
+				*RunItem = TomlItem::Value(TomlValue::String(
+					toml_edit::Formatted::new(Current.to_string()),
+				));
 
 				DefaultChange = true;
 
@@ -190,10 +206,14 @@ pub fn TomlEdit(File:&Path, Old:&str, Current:&str) -> Result<bool, BuildError> 
 	}
 
 	// Update lib.name
-	if let Some(LibraryTable) = Parsed.get_mut("lib").and_then(|Item| Item.as_table_mut()) {
+	if let Some(LibraryTable) =
+		Parsed.get_mut("lib").and_then(|Item| Item.as_table_mut())
+	{
 		if let Some(NameItem) = LibraryTable.get_mut("name") {
 			if NameItem.as_str() == Some(Old) {
-				*NameItem = TomlItem::Value(TomlValue::String(toml_edit::Formatted::new(Current.to_string())));
+				*NameItem = TomlItem::Value(TomlValue::String(
+					toml_edit::Formatted::new(Current.to_string()),
+				));
 
 				LibraryChange = true;
 
@@ -203,11 +223,15 @@ pub fn TomlEdit(File:&Path, Old:&str, Current:&str) -> Result<bool, BuildError> 
 	}
 
 	// Update bin.name (first occurrence)
-	if let Some(BinArray) = Parsed.get_mut("bin").and_then(|Item| Item.as_array_of_tables_mut()) {
+	if let Some(BinArray) =
+		Parsed.get_mut("bin").and_then(|Item| Item.as_array_of_tables_mut())
+	{
 		for Table in BinArray.iter_mut() {
 			if let Some(NameItem) = Table.get_mut("name") {
 				if NameItem.as_str() == Some(Old) {
-					*NameItem = TomlItem::Value(TomlValue::String(toml_edit::Formatted::new(Current.to_string())));
+					*NameItem = TomlItem::Value(TomlValue::String(
+						toml_edit::Formatted::new(Current.to_string()),
+					));
 
 					BinaryChange = true;
 

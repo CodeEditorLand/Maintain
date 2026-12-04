@@ -30,9 +30,14 @@ mod Tests {
 	fn AssertUnchanged(Input:&str) {
 		let Opts = crate::Eliminate::Definition::Options::default();
 
-		let Result = crate::Eliminate::Transform::Run::Fn(Input, &Opts).expect("transform");
+		let Result = crate::Eliminate::Transform::Run::Fn(Input, &Opts)
+			.expect("transform");
 
-		assert!(Result.is_none(), "expected no change but got:\n{}", Result.unwrap());
+		assert!(
+			Result.is_none(),
+			"expected no change but got:\n{}",
+			Result.unwrap()
+		);
 	}
 
 	// --- Simple inline tests ------------------------------------------------
@@ -46,21 +51,36 @@ mod Tests {
 	}
 
 	#[test]
-	fn ChainInline() { AssertEliminates("fn f() { let A = 1; let B = A + 1; g(B); }", "fn f() { g(1 + 1); }"); }
-
-	#[test]
-	fn BinaryExprParens() {
-		AssertEliminates("fn f() { let X = A + B; let _ = Y * X; }", "fn f() { let _ = Y * (A + B); }");
+	fn ChainInline() {
+		AssertEliminates(
+			"fn f() { let A = 1; let B = A + 1; g(B); }",
+			"fn f() { g(1 + 1); }",
+		);
 	}
 
 	#[test]
-	fn BinaryExprNoParensInFnArg() { AssertEliminates("fn f() { let X = A + B; foo(X); }", "fn f() { foo(A + B); }"); }
+	fn BinaryExprParens() {
+		AssertEliminates(
+			"fn f() { let X = A + B; let _ = Y * X; }",
+			"fn f() { let _ = Y * (A + B); }",
+		);
+	}
+
+	#[test]
+	fn BinaryExprNoParensInFnArg() {
+		AssertEliminates(
+			"fn f() { let X = A + B; foo(X); }",
+			"fn f() { foo(A + B); }",
+		);
+	}
 
 	#[test]
 	fn QuestionMarkInlined() {
 		AssertEliminates(
-			"async fn f() -> Result<(), E> { let X = foo().map_err(|e| e)?; bar(X); Ok(()) }",
-			"async fn f() -> Result<(), E> { bar(foo().map_err(|e| e)?); Ok(()) }",
+			"async fn f() -> Result<(), E> { let X = foo().map_err(|e| e)?; \
+			 bar(X); Ok(()) }",
+			"async fn f() -> Result<(), E> { bar(foo().map_err(|e| e)?); \
+			 Ok(()) }",
 		);
 	}
 
@@ -139,7 +159,10 @@ mod Tests {
 	/// A binding used outside any loop must still be inlined normally.
 	#[test]
 	fn OutsideLoopStillInlined() {
-		AssertEliminates("fn f() { let X = compute(); g(X); }", "fn f() { g(compute()); }");
+		AssertEliminates(
+			"fn f() { let X = compute(); g(X); }",
+			"fn f() { g(compute()); }",
+		);
 	}
 
 	// --- Free-variable move-safety tests (regression for #56) ---------------
@@ -271,7 +294,9 @@ mod Tests {
 	// --- Kept-as-is tests ---------------------------------------------------
 
 	#[test]
-	fn MultiUseKept() { AssertUnchanged("fn f() { let X = foo(); bar(X); baz(X); }"); }
+	fn MultiUseKept() {
+		AssertUnchanged("fn f() { let X = foo(); bar(X); baz(X); }");
+	}
 
 	#[test]
 	fn MutKept() { AssertUnchanged("fn f() { let mut X = 5; X += 1; g(X); }"); }
@@ -296,7 +321,8 @@ mod Tests {
 			.unwrap()
 			.expect("first pass should change");
 
-		let Second = crate::Eliminate::Transform::Run::Fn(&First, &Opts).unwrap();
+		let Second =
+			crate::Eliminate::Transform::Run::Fn(&First, &Opts).unwrap();
 
 		assert!(Second.is_none(), "second pass must be a no-op:\n{}", First);
 	}

@@ -31,11 +31,14 @@ pub struct Eliminator<'a> {
 }
 
 impl<'a> Eliminator<'a> {
-	pub fn new(Options:&'a crate::Eliminate::Definition::Options) -> Self { Self { Changed:false, Options } }
+	pub fn new(Options:&'a crate::Eliminate::Definition::Options) -> Self {
+		Self { Changed:false, Options }
+	}
 
 	fn EliminateBlock(&mut self, Block:&mut syn::Block) {
 		loop {
-			let Candidates = Collect::Collect(Block, self.Options.InlineComments);
+			let Candidates =
+				Collect::Collect(Block, self.Options.InlineComments);
 
 			let mut DidChange = false;
 
@@ -46,7 +49,8 @@ impl<'a> Eliminator<'a> {
 
 				let StmtsAfter = &Block.stmts[Candidate.StmtIndex + 1..];
 
-				let (RefCount, InClosure, InLoop) = Count::CountReferences(&Candidate.Ident, StmtsAfter);
+				let (RefCount, InClosure, InLoop) =
+					Count::CountReferences(&Candidate.Ident, StmtsAfter);
 
 				if RefCount != 1 || InClosure || InLoop {
 					continue;
@@ -56,7 +60,8 @@ impl<'a> Eliminator<'a> {
 				// (the first statement that contains a reference to Candidate).
 				// We need the slice of statements that come BEFORE that site
 				// to check whether any free variable in Init is moved there.
-				let SubstSiteOffset = FindSubstSite(StmtsAfter, &Candidate.Ident);
+				let SubstSiteOffset =
+					FindSubstSite(StmtsAfter, &Candidate.Ident);
 
 				let StmtsBetween = &StmtsAfter[..SubstSiteOffset];
 
@@ -64,8 +69,11 @@ impl<'a> Eliminator<'a> {
 					continue;
 				}
 
-				let Substituted =
-					SubstituteRef(&mut Block.stmts[Candidate.StmtIndex + 1..], &Candidate.Ident, &Candidate.Init);
+				let Substituted = SubstituteRef(
+					&mut Block.stmts[Candidate.StmtIndex + 1..],
+					&Candidate.Ident,
+					&Candidate.Init,
+				);
 
 				if Substituted {
 					Block.stmts.remove(Candidate.StmtIndex);
@@ -101,8 +109,22 @@ impl<'a> VisitMut for Eliminator<'a> {
 /// Replace the first occurrence of Target (as a plain identifier expression
 /// OR as an identifier token inside a macro's token stream) in Stmts with
 /// Replacement. Returns true when the substitution was performed.
-pub fn SubstituteRef(Stmts:&mut [Stmt], Target:&str, Replacement:&Expr) -> bool {
-	let mut Sub = Substitutor { Target, Replacement, Substituted:false, InBinaryOperandPosition:false };
+pub fn SubstituteRef(
+	Stmts:&mut [Stmt],
+
+	Target:&str,
+
+	Replacement:&Expr,
+) -> bool {
+	let mut Sub = Substitutor {
+		Target,
+
+		Replacement,
+
+		Substituted:false,
+
+		InBinaryOperandPosition:false,
+	};
 
 	for Stmt in Stmts.iter_mut() {
 		if Sub.Substituted {
@@ -125,7 +147,8 @@ pub fn SubstituteRef(Stmts:&mut [Stmt], Target:&str, Replacement:&Expr) -> bool 
 /// choice.
 pub fn FindSubstSite(Stmts:&[Stmt], Target:&str) -> usize {
 	for (I, Stmt) in Stmts.iter().enumerate() {
-		let (Count, ..) = Count::CountReferences(Target, std::slice::from_ref(Stmt));
+		let (Count, ..) =
+			Count::CountReferences(Target, std::slice::from_ref(Stmt));
 
 		if Count > 0 {
 			return I;
@@ -158,7 +181,8 @@ impl<'a> VisitMut for Substitutor<'a> {
 		}
 
 		if IsTargetIdent(Node, self.Target) {
-			let NeedsWrapping = self.InBinaryOperandPosition && NeedsParen(self.Replacement);
+			let NeedsWrapping =
+				self.InBinaryOperandPosition && NeedsParen(self.Replacement);
 
 			*Node = if NeedsWrapping {
 				Expr::Paren(syn::ExprParen {
@@ -222,7 +246,11 @@ impl<'a> VisitMut for Substitutor<'a> {
 
 		let ReplacementTokens = ExprToTokenStream(self.Replacement);
 
-		let (NewTokens, Found) = SubstituteInTokenStream(Node.mac.tokens.clone(), self.Target, &ReplacementTokens);
+		let (NewTokens, Found) = SubstituteInTokenStream(
+			Node.mac.tokens.clone(),
+			self.Target,
+			&ReplacementTokens,
+		);
 
 		if Found {
 			Node.mac.tokens = NewTokens;
@@ -241,7 +269,11 @@ impl<'a> VisitMut for Substitutor<'a> {
 
 		let ReplacementTokens = ExprToTokenStream(self.Replacement);
 
-		let (NewTokens, Found) = SubstituteInTokenStream(Node.mac.tokens.clone(), self.Target, &ReplacementTokens);
+		let (NewTokens, Found) = SubstituteInTokenStream(
+			Node.mac.tokens.clone(),
+			self.Target,
+			&ReplacementTokens,
+		);
 
 		if Found {
 			Node.mac.tokens = NewTokens;
@@ -281,7 +313,13 @@ fn ExprToTokenStream(E:&Expr) -> TokenStream {
 	Tokens
 }
 
-fn SubstituteInTokenStream(Tokens:TokenStream, Target:&str, Replacement:&TokenStream) -> (TokenStream, bool) {
+fn SubstituteInTokenStream(
+	Tokens:TokenStream,
+
+	Target:&str,
+
+	Replacement:&TokenStream,
+) -> (TokenStream, bool) {
 	let mut Result:Vec<TokenTree> = Vec::new();
 
 	let mut Found = false;
@@ -301,13 +339,17 @@ fn SubstituteInTokenStream(Tokens:TokenStream, Target:&str, Replacement:&TokenSt
 			},
 
 			TokenTree::Group(G) => {
-				let (NewStream, F) = SubstituteInTokenStream(G.stream(), Target, Replacement);
+				let (NewStream, F) =
+					SubstituteInTokenStream(G.stream(), Target, Replacement);
 
 				if F {
 					Found = true;
 				}
 
-				Result.push(TokenTree::Group(Group::new(G.delimiter(), NewStream)));
+				Result.push(TokenTree::Group(Group::new(
+					G.delimiter(),
+					NewStream,
+				)));
 			},
 
 			Other => Result.push(Other),
@@ -333,7 +375,12 @@ fn IsTargetIdent(E:&Expr, Target:&str) -> bool {
 	false
 }
 
-fn NeedsParen(E:&Expr) -> bool { matches!(E, Expr::Binary(_) | Expr::Range(_) | Expr::Closure(_) | Expr::Cast(_)) }
+fn NeedsParen(E:&Expr) -> bool {
+	matches!(
+		E,
+		Expr::Binary(_) | Expr::Range(_) | Expr::Closure(_) | Expr::Cast(_)
+	)
+}
 
 fn BlockShadowsTarget(Stmts:&[Stmt], Target:&str) -> bool {
 	Stmts.iter().any(|S| {
@@ -348,10 +395,9 @@ fn BlockShadowsTarget(Stmts:&[Stmt], Target:&str) -> bool {
 }
 
 fn ClosureParamShadows(Closure:&syn::ExprClosure, Target:&str) -> bool {
-	Closure
-		.inputs
-		.iter()
-		.any(|P| if let syn::Pat::Ident(P) = P { P.ident == Target } else { false })
+	Closure.inputs.iter().any(|P| {
+		if let syn::Pat::Ident(P) = P { P.ident == Target } else { false }
+	})
 }
 
 // ---------------------------------------------------------------------------
@@ -388,9 +434,14 @@ mod Tests {
 	fn AssertUnchanged(Input:&str) {
 		let Opts = crate::Eliminate::Definition::Options::default();
 
-		let Result = crate::Eliminate::Transform::Run::Fn(Input, &Opts).expect("transform");
+		let Result = crate::Eliminate::Transform::Run::Fn(Input, &Opts)
+			.expect("transform");
 
-		assert!(Result.is_none(), "expected no change but got:\n{}", Result.unwrap());
+		assert!(
+			Result.is_none(),
+			"expected no change but got:\n{}",
+			Result.unwrap()
+		);
 	}
 
 	// --- Simple inline tests ------------------------------------------------
@@ -404,21 +455,36 @@ mod Tests {
 	}
 
 	#[test]
-	fn ChainInline() { AssertEliminates("fn f() { let A = 1; let B = A + 1; g(B); }", "fn f() { g(1 + 1); }"); }
-
-	#[test]
-	fn BinaryExprParens() {
-		AssertEliminates("fn f() { let X = A + B; let _ = Y * X; }", "fn f() { let _ = Y * (A + B); }");
+	fn ChainInline() {
+		AssertEliminates(
+			"fn f() { let A = 1; let B = A + 1; g(B); }",
+			"fn f() { g(1 + 1); }",
+		);
 	}
 
 	#[test]
-	fn BinaryExprNoParensInFnArg() { AssertEliminates("fn f() { let X = A + B; foo(X); }", "fn f() { foo(A + B); }"); }
+	fn BinaryExprParens() {
+		AssertEliminates(
+			"fn f() { let X = A + B; let _ = Y * X; }",
+			"fn f() { let _ = Y * (A + B); }",
+		);
+	}
+
+	#[test]
+	fn BinaryExprNoParensInFnArg() {
+		AssertEliminates(
+			"fn f() { let X = A + B; foo(X); }",
+			"fn f() { foo(A + B); }",
+		);
+	}
 
 	#[test]
 	fn QuestionMarkInlined() {
 		AssertEliminates(
-			"async fn f() -> Result<(), E> { let X = foo().map_err(|e| e)?; bar(X); Ok(()) }",
-			"async fn f() -> Result<(), E> { bar(foo().map_err(|e| e)?); Ok(()) }",
+			"async fn f() -> Result<(), E> { let X = foo().map_err(|e| e)?; \
+			 bar(X); Ok(()) }",
+			"async fn f() -> Result<(), E> { bar(foo().map_err(|e| e)?); \
+			 Ok(()) }",
 		);
 	}
 
@@ -497,7 +563,10 @@ mod Tests {
 	/// A binding used outside any loop must still be inlined normally.
 	#[test]
 	fn OutsideLoopStillInlined() {
-		AssertEliminates("fn f() { let X = compute(); g(X); }", "fn f() { g(compute()); }");
+		AssertEliminates(
+			"fn f() { let X = compute(); g(X); }",
+			"fn f() { g(compute()); }",
+		);
 	}
 
 	// --- Free-variable move-safety tests (regression for #56) ---------------
@@ -629,7 +698,9 @@ mod Tests {
 	// --- Kept-as-is tests ---------------------------------------------------
 
 	#[test]
-	fn MultiUseKept() { AssertUnchanged("fn f() { let X = foo(); bar(X); baz(X); }"); }
+	fn MultiUseKept() {
+		AssertUnchanged("fn f() { let X = foo(); bar(X); baz(X); }");
+	}
 
 	#[test]
 	fn MutKept() { AssertUnchanged("fn f() { let mut X = 5; X += 1; g(X); }"); }
@@ -654,7 +725,8 @@ mod Tests {
 			.unwrap()
 			.expect("first pass should change");
 
-		let Second = crate::Eliminate::Transform::Run::Fn(&First, &Opts).unwrap();
+		let Second =
+			crate::Eliminate::Transform::Run::Fn(&First, &Opts).unwrap();
 
 		assert!(Second.is_none(), "second pass must be a no-op:\n{}", First);
 	}

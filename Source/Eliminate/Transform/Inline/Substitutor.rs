@@ -40,7 +40,8 @@ impl<'a> VisitMut for Substitutor<'a> {
 		}
 
 		if IsTargetIdent(Node, self.Target) {
-			let NeedsWrapping = self.InBinaryOperandPosition && NeedsParen(self.Replacement);
+			let NeedsWrapping =
+				self.InBinaryOperandPosition && NeedsParen(self.Replacement);
 
 			*Node = if NeedsWrapping {
 				Expr::Paren(syn::ExprParen {
@@ -104,7 +105,11 @@ impl<'a> VisitMut for Substitutor<'a> {
 
 		let ReplacementTokens = ExprToTokenStream(self.Replacement);
 
-		let (NewTokens, Found) = SubstituteInTokenStream(Node.mac.tokens.clone(), self.Target, &ReplacementTokens);
+		let (NewTokens, Found) = SubstituteInTokenStream(
+			Node.mac.tokens.clone(),
+			self.Target,
+			&ReplacementTokens,
+		);
 
 		if Found {
 			Node.mac.tokens = NewTokens;
@@ -123,7 +128,11 @@ impl<'a> VisitMut for Substitutor<'a> {
 
 		let ReplacementTokens = ExprToTokenStream(self.Replacement);
 
-		let (NewTokens, Found) = SubstituteInTokenStream(Node.mac.tokens.clone(), self.Target, &ReplacementTokens);
+		let (NewTokens, Found) = SubstituteInTokenStream(
+			Node.mac.tokens.clone(),
+			self.Target,
+			&ReplacementTokens,
+		);
 
 		if Found {
 			Node.mac.tokens = NewTokens;

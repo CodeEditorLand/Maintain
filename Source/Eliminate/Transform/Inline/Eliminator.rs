@@ -12,7 +12,13 @@
 
 use syn::visit_mut::{VisitMut, visit_block_mut};
 
-use super::{Collect::Collect, Count::CountReferences, FindSubstSite, Safe, SubstituteRef};
+use super::{
+	Collect::Collect,
+	Count::CountReferences,
+	FindSubstSite,
+	Safe,
+	SubstituteRef,
+};
 
 // ---------------------------------------------------------------------------
 // Public: Eliminator
@@ -25,7 +31,9 @@ pub struct Eliminator<'a> {
 }
 
 impl<'a> Eliminator<'a> {
-	pub fn new(Options:&'a crate::Eliminate::Definition::Options) -> Self { Self { Changed:false, Options } }
+	pub fn new(Options:&'a crate::Eliminate::Definition::Options) -> Self {
+		Self { Changed:false, Options }
+	}
 
 	fn EliminateBlock(&mut self, Block:&mut syn::Block) {
 		loop {
@@ -40,7 +48,8 @@ impl<'a> Eliminator<'a> {
 
 				let StmtsAfter = &Block.stmts[Candidate.StmtIndex + 1..];
 
-				let (RefCount, InClosure, InLoop) = CountReferences(&Candidate.Ident, StmtsAfter);
+				let (RefCount, InClosure, InLoop) =
+					CountReferences(&Candidate.Ident, StmtsAfter);
 
 				if RefCount != 1 || InClosure || InLoop {
 					continue;
@@ -50,7 +59,8 @@ impl<'a> Eliminator<'a> {
 				// (the first statement that contains a reference to Candidate).
 				// We need the slice of statements that come BEFORE that site
 				// to check whether any free variable in Init is moved there.
-				let SubstSiteOffset = FindSubstSite(StmtsAfter, &Candidate.Ident);
+				let SubstSiteOffset =
+					FindSubstSite(StmtsAfter, &Candidate.Ident);
 
 				let StmtsBetween = &StmtsAfter[..SubstSiteOffset];
 
@@ -58,8 +68,11 @@ impl<'a> Eliminator<'a> {
 					continue;
 				}
 
-				let Substituted =
-					SubstituteRef(&mut Block.stmts[Candidate.StmtIndex + 1..], &Candidate.Ident, &Candidate.Init);
+				let Substituted = SubstituteRef(
+					&mut Block.stmts[Candidate.StmtIndex + 1..],
+					&Candidate.Ident,
+					&Candidate.Init,
+				);
 
 				if Substituted {
 					Block.stmts.remove(Candidate.StmtIndex);

@@ -13,7 +13,12 @@ use std::{collections::BTreeMap, env, fs, path::PathBuf};
 
 use log::info;
 
-use crate::Build::Constant::{LandDisableEnv, LandInspectEnv, LandRecordEnv, LandTraceEnv};
+use crate::Build::Constant::{
+	LandDisableEnv,
+	LandInspectEnv,
+	LandRecordEnv,
+	LandTraceEnv,
+};
 
 /// Collects environment variable entries suitable for LSEnvironment injection.
 ///
@@ -46,14 +51,18 @@ pub fn Fn() -> BTreeMap<String, String> {
 					if let Some((Key, Value)) = Trimmed.split_once('=') {
 						let CleanKey = Key.trim();
 
-						let CleanValue = Value.trim().trim_matches('"').trim_matches('\'');
+						let CleanValue =
+							Value.trim().trim_matches('"').trim_matches('\'');
 
 						// Skip build-time-only keys.
 						if SkipKeys.contains(&CleanKey) {
 							continue;
 						}
 
-						EnvVars.insert(CleanKey.to_string(), CleanValue.to_string());
+						EnvVars.insert(
+							CleanKey.to_string(),
+							CleanValue.to_string(),
+						);
 					}
 				}
 			}

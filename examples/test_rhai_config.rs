@@ -47,7 +47,9 @@ struct Templates {
 }
 
 // Expected environment variables for each profile
-fn get_expected_env_vars(profile_name:&str) -> Vec<(&'static str, &'static str)> {
+fn get_expected_env_vars(
+	profile_name:&str,
+) -> Vec<(&'static str, &'static str)> {
 	match profile_name {
 		"debug" => {
 			vec![
@@ -104,29 +106,40 @@ fn get_expected_env_vars(profile_name:&str) -> Vec<(&'static str, &'static str)>
 }
 
 fn load_config(workspace_root:&str) -> Result<LandConfig, String> {
-	let config_path = Path::new(workspace_root).join(".vscode").join("land-config.json");
+	let config_path =
+		Path::new(workspace_root).join(".vscode").join("land-config.json");
 
 	println!("Loading config from: {}", config_path.display());
 
 	if !config_path.exists() {
-		return Err(format!("Configuration file not found: {}", config_path.display()));
+		return Err(format!(
+			"Configuration file not found: {}",
+			config_path.display()
+		));
 	}
 
-	let content = std::fs::read_to_string(&config_path).map_err(|e| format!("Failed to read config file: {}", e))?;
+	let content = std::fs::read_to_string(&config_path)
+		.map_err(|e| format!("Failed to read config file: {}", e))?;
 
-	let config:LandConfig = json5::from_str(&content).map_err(|e| format!("Failed to parse config JSON: {}", e))?;
+	let config:LandConfig = json5::from_str(&content)
+		.map_err(|e| format!("Failed to parse config JSON: {}", e))?;
 
 	Ok(config)
 }
 
-fn load_and_compile_script(engine:&Engine, script_path:&str) -> Result<AST, String> {
+fn load_and_compile_script(
+	engine:&Engine,
+
+	script_path:&str,
+) -> Result<AST, String> {
 	println!("  Loading script: {}", script_path);
 
 	if !Path::new(script_path).exists() {
 		return Err(format!("Script file not found: {}", script_path));
 	}
 
-	let content = std::fs::read_to_string(script_path).map_err(|e| format!("Failed to read script: {}", e))?;
+	let content = std::fs::read_to_string(script_path)
+		.map_err(|e| format!("Failed to read script: {}", e))?;
 
 	let ast = engine
 		.compile(&content)
@@ -137,7 +150,11 @@ fn load_and_compile_script(engine:&Engine, script_path:&str) -> Result<AST, Stri
 	Ok(ast)
 }
 
-fn execute_get_env_vars(engine:&Engine, ast:&AST) -> Result<HashMap<String, String>, String> {
+fn execute_get_env_vars(
+	engine:&Engine,
+
+	ast:&AST,
+) -> Result<HashMap<String, String>, String> {
 	let scope = Scope::new();
 
 	let result = engine.call_fn(scope, ast, "get_env_vars", ());
@@ -192,7 +209,10 @@ fn validate_expected_vars(
 			},
 
 			Some(actual_val) => {
-				let msg = format!("  ⚠️  {} = \"{}\" (expected \"{}\")", key, actual_val, expected_val);
+				let msg = format!(
+					"  ⚠️  {} = \"{}\" (expected \"{}\")",
+					key, actual_val, expected_val
+				);
 
 				println!("{}", msg);
 
@@ -200,7 +220,10 @@ fn validate_expected_vars(
 			},
 
 			None => {
-				let msg = format!("  ❌ {} is missing (expected \"{}\")", key, expected_val);
+				let msg = format!(
+					"  ❌ {} is missing (expected \"{}\")",
+					key, expected_val
+				);
 
 				println!("{}", msg);
 
@@ -242,11 +265,15 @@ fn run_tests() {
 	];
 
 	// Step 1: Load configuration
-	println!("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+	println!(
+		"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+	);
 
 	println!("Step 1: Loading Configuration");
 
-	println!("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+	println!(
+		"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+	);
 
 	println!();
 
@@ -273,11 +300,15 @@ fn run_tests() {
 	};
 
 	// Step 2: Validate profiles in config
-	println!("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+	println!(
+		"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+	);
 
 	println!("Step 2: Validating Profile Definitions");
 
-	println!("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+	println!(
+		"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+	);
 
 	println!();
 
@@ -299,12 +330,17 @@ fn run_tests() {
 				}
 
 				if let Some(script_path) = &profile.rhai_script {
-					let full_path = Path::new(workspace_root).join(".vscode").join(script_path);
+					let full_path = Path::new(workspace_root)
+						.join(".vscode")
+						.join(script_path);
 
 					if full_path.exists() {
 						println!("   Script path: {} [OK]", script_path);
 					} else {
-						println!("   Script path: {} [ERROR] (not found)", script_path);
+						println!(
+							"   Script path: {} [ERROR] (not found)",
+							script_path
+						);
 
 						missing_scripts.push(profile_name.to_string());
 					}
@@ -326,11 +362,15 @@ fn run_tests() {
 	}
 
 	// Step 3: Test Rhai scripts
-	println!("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+	println!(
+		"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+	);
 
 	println!("Step 3: Testing Rhai Script Compilation and Execution");
 
-	println!("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+	println!(
+		"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+	);
 
 	println!();
 
@@ -350,10 +390,14 @@ fn run_tests() {
 		let profile = config.profiles.get(*profile_name).unwrap();
 
 		if let Some(script_path) = &profile.rhai_script {
-			let full_path = Path::new(workspace_root).join(".vscode").join(script_path);
+			let full_path =
+				Path::new(workspace_root).join(".vscode").join(script_path);
 
 			if !full_path.exists() {
-				println!("  Skipping - script file not found at: {}", script_path);
+				println!(
+					"  Skipping - script file not found at: {}",
+					script_path
+				);
 
 				println!();
 
@@ -361,7 +405,8 @@ fn run_tests() {
 			}
 
 			// Load and compile script
-			match load_and_compile_script(&engine, full_path.to_str().unwrap()) {
+			match load_and_compile_script(&engine, full_path.to_str().unwrap())
+			{
 				Ok(ast) => {
 					// Execute get_env_vars
 					match execute_get_env_vars(&engine, &ast) {
@@ -370,15 +415,27 @@ fn run_tests() {
 							let expected = get_expected_env_vars(profile_name);
 
 							if !expected.is_empty() {
-								let issues = validate_expected_vars(&env_vars, &expected, profile_name);
+								let issues = validate_expected_vars(
+									&env_vars,
+									&expected,
+									profile_name,
+								);
 
 								if issues.is_empty() {
-									println!("  [OK] All expected variables match");
+									println!(
+										"  [OK] All expected variables match"
+									);
 								} else {
-									println!("  [WARN] {} issue(s) found", issues.len());
+									println!(
+										"  [WARN] {} issue(s) found",
+										issues.len()
+									);
 								}
 							} else {
-								println!("  No validation rules defined for this profile");
+								println!(
+									"  No validation rules defined for this \
+									 profile"
+								);
 							}
 						},
 
@@ -400,11 +457,15 @@ fn run_tests() {
 	}
 
 	// Test summary
-	println!("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+	println!(
+		"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+	);
 
 	println!("Test Summary");
 
-	println!("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+	println!(
+		"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+	);
 
 	println!();
 
@@ -430,7 +491,11 @@ fn run_tests() {
 		})
 		.collect();
 
-	println!("Scripts available: {}/{}", scripts_available.len(), profiles_count);
+	println!(
+		"Scripts available: {}/{}",
+		scripts_available.len(),
+		profiles_count
+	);
 
 	for (name, _) in &scripts_available {
 		println!("   [OK] {}", name);
@@ -448,11 +513,15 @@ fn run_tests() {
 
 	println!();
 
-	println!("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+	println!(
+		"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+	);
 
 	println!("Test suite completed!");
 
-	println!("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+	println!(
+		"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+	);
 }
 
 fn main() { run_tests(); }

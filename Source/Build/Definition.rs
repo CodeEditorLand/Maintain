@@ -366,7 +366,11 @@ impl Guard {
 	///
 	/// The Guard ensures that the original file is restored even in the
 	/// presence of panics, providing exception safety.
-	pub fn New(OriginalPath:PathBuf, Description:String) -> Result<Self, crate::Build::Error::Error> {
+	pub fn New(
+		OriginalPath:PathBuf,
+
+		Description:String,
+	) -> Result<Self, crate::Build::Error::Error> {
 		let BackupPath = OriginalPath.with_extension(format!(
 			"{}{}",
 			OriginalPath.extension().unwrap_or_default().to_str().unwrap_or(""),

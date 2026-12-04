@@ -14,7 +14,8 @@ use super::{Constant, Definition, Error, Process};
 #[derive(Parser, Debug, Clone)]
 #[clap(
 	name = "eliminate",
-	about = "Inline single-use Rust let-bindings (non-mutated, non-closure-captured)"
+	about = "Inline single-use Rust let-bindings (non-mutated, \
+	         non-closure-captured)"
 )]
 pub struct Cli {
 	/// File or directory to process.
@@ -68,7 +69,8 @@ impl Cli {
 
 		if self.Verbose || self.DryRun {
 			println!(
-				"Eliminate: {} file(s) scanned, {} modified, {} binding(s) inlined{}",
+				"Eliminate: {} file(s) scanned, {} modified, {} binding(s) \
+				 inlined{}",
 				Stats.FilesProcessed,
 				Stats.FilesModified,
 				Stats.BindingsInlined,

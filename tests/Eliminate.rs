@@ -30,11 +30,13 @@ use Maintain::Eliminate::{Definition::Options, Transform};
 fn transform(Src:&str) -> String { transform_with(Src, Options::default()) }
 
 fn transform_with(Src:&str, Opts:Options) -> String {
-	Transform::Run::Fn(Src, &Opts).expect("transform failed").unwrap_or_else(|| {
-		let Ast:syn::File = syn::parse_str(Src).unwrap();
+	Transform::Run::Fn(Src, &Opts).expect("transform failed").unwrap_or_else(
+		|| {
+			let Ast:syn::File = syn::parse_str(Src).unwrap();
 
-		prettyplease::unparse(&Ast)
-	})
+			prettyplease::unparse(&Ast)
+		},
+	)
 }
 
 /// Normalise `Src` through prettyplease so whitespace differences are ignored.
@@ -53,7 +55,11 @@ fn assert_unchanged(Input:&str) {
 
 	let Result = Transform::Run::Fn(Input, &Opts).expect("transform");
 
-	assert!(Result.is_none(), "expected no change but got:\n{}", Result.unwrap());
+	assert!(
+		Result.is_none(),
+		"expected no change but got:\n{}",
+		Result.unwrap()
+	);
 }
 
 // ---------------------------------------------------------------------------
@@ -71,30 +77,47 @@ fn SimpleInline() {
 
 /// (2) Chained single-use bindings collapse over two passes.
 #[test]
-fn ChainInline() { assert_eliminates("fn f() { let A = 1; let B = A + 1; g(B); }", "fn f() { g(1 + 1); }"); }
+fn ChainInline() {
+	assert_eliminates(
+		"fn f() { let A = 1; let B = A + 1; g(B); }",
+		"fn f() { g(1 + 1); }",
+	);
+}
 
 /// (7) Shadow: first binding used once before the shadow; second used once
 ///     after.  Both should be inlined independently.
 #[test]
 fn ShadowFirstThenInline() {
-	assert_eliminates("fn f() { let X = 1; f(X); let X = 2; g(X); }", "fn f() { f(1); g(2); }");
+	assert_eliminates(
+		"fn f() { let X = 1; f(X); let X = 2; g(X); }",
+		"fn f() { f(1); g(2); }",
+	);
 }
 
 /// (9) Binary expression gets parentheses when placed as a binary operand.
 #[test]
 fn BinaryExprParens() {
-	assert_eliminates("fn f() { let X = A + B; let _ = Y * X; }", "fn f() { let _ = Y * (A + B); }");
+	assert_eliminates(
+		"fn f() { let X = A + B; let _ = Y * X; }",
+		"fn f() { let _ = Y * (A + B); }",
+	);
 }
 
 /// Function-argument position does NOT get extra parentheses.
 #[test]
-fn BinaryExprNoParensInFnArg() { assert_eliminates("fn f() { let X = A + B; foo(X); }", "fn f() { foo(A + B); }"); }
+fn BinaryExprNoParensInFnArg() {
+	assert_eliminates(
+		"fn f() { let X = A + B; foo(X); }",
+		"fn f() { foo(A + B); }",
+	);
+}
 
 /// (10) The `?` operator in the initialiser is safely inlined.
 #[test]
 fn QuestionMarkInlined() {
 	assert_eliminates(
-		"async fn f() -> Result<(), E> { let X = foo().map_err(|e| e)?; bar(X); Ok(()) }",
+		"async fn f() -> Result<(), E> { let X = foo().map_err(|e| e)?; \
+		 bar(X); Ok(()) }",
 		"async fn f() -> Result<(), E> { bar(foo().map_err(|e| e)?); Ok(()) }",
 	);
 }
@@ -180,12 +203,19 @@ fn MatchExprInlined() {
 
 /// (15) Block expression initialiser is inlined.
 #[test]
-fn BlockExprInlined() { assert_eliminates("fn f() { let V = { compute() }; g(V); }", "fn f() { g({ compute() }); }"); }
+fn BlockExprInlined() {
+	assert_eliminates(
+		"fn f() { let V = { compute() }; g(V); }",
+		"fn f() { g({ compute() }); }",
+	);
+}
 
 /// (16) Type annotation on the let binding is dropped when inlined (the
 ///      compiler infers the type at the use site).
 #[test]
-fn TypeAnnotationDropped() { assert_eliminates("fn f() { let X: i32 = 5; g(X); }", "fn f() { g(5); }"); }
+fn TypeAnnotationDropped() {
+	assert_eliminates("fn f() { let X: i32 = 5; g(X); }", "fn f() { g(5); }");
+}
 
 /// (19) Both inner and outer single-use bindings are eliminated: Inner in the
 ///      nested block, Outer in the outer scope.
@@ -210,7 +240,12 @@ fn NestedScopeInlined() {
 
 /// (20) Borrow (`&expr`) initialiser is inlined.
 #[test]
-fn BorrowInlined() { assert_eliminates("fn f() { let X = &foo; bar(X); }", "fn f() { bar(&foo); }"); }
+fn BorrowInlined() {
+	assert_eliminates(
+		"fn f() { let X = &foo; bar(X); }",
+		"fn f() { bar(&foo); }",
+	);
+}
 
 /// (21) Both `DocURI` and `PositionDTO_` are single-use - both are eliminated.
 #[test]
@@ -235,7 +270,9 @@ fn PositionDtoInlined() {
 
 /// (3) Multi-use binding is kept.
 #[test]
-fn MultiUseKept() { assert_unchanged("fn f() { let X = foo(); bar(X); baz(X); }"); }
+fn MultiUseKept() {
+	assert_unchanged("fn f() { let X = foo(); bar(X); baz(X); }");
+}
 
 /// (4) Mutable binding is kept.
 #[test]
@@ -243,7 +280,9 @@ fn MutKept() { assert_unchanged("fn f() { let mut X = 5; X += 1; g(X); }"); }
 
 /// (5) Destructuring pattern is kept.
 #[test]
-fn DestructuringKept() { assert_unchanged("fn f() { let (A, B) = pair; g(A); }"); }
+fn DestructuringKept() {
+	assert_unchanged("fn f() { let (A, B) = pair; g(A); }");
+}
 
 /// (6) Identifier referenced inside a macro at a second site is kept.
 #[test]
@@ -271,7 +310,8 @@ fn ClosureCaptureKept() {
 #[test]
 fn SizeThresholdKept() {
 	// Build a source with a very large initialiser (> 5 nodes) and MaxSize=5.
-	let Input = "fn f() { let X = a + b + c + d + e + f + g + h + i + j; use_x(X); }";
+	let Input =
+		"fn f() { let X = a + b + c + d + e + f + g + h + i + j; use_x(X); }";
 
 	let Opts = Options { MaxSize:5, ..Options::default() };
 
@@ -282,7 +322,9 @@ fn SizeThresholdKept() {
 
 /// (23) Binding whose initialiser is `unsafe { … }` is kept.
 #[test]
-fn UnsafeNotInlined() { assert_unchanged("fn f() { let X = unsafe { *ptr }; g(X); }"); }
+fn UnsafeNotInlined() {
+	assert_unchanged("fn f() { let X = unsafe { *ptr }; g(X); }");
+}
 
 /// (24) `let … = … else { … }` (diverging let) is kept.
 #[test]
@@ -322,7 +364,9 @@ fn Idempotent() {
 
 	let Src = r#"fn f() { let X = 5; println!("{}", X); }"#;
 
-	let First = Transform::Run::Fn(Src, &Opts).unwrap().expect("first pass should change");
+	let First = Transform::Run::Fn(Src, &Opts)
+		.unwrap()
+		.expect("first pass should change");
 
 	let Second = Transform::Run::Fn(&First, &Opts).unwrap();
 
@@ -360,7 +404,10 @@ fn AttributedLetKeptByDefault() {
 
 	let Result = Transform::Run::Fn(Input, &Opts).unwrap();
 
-	assert!(Result.is_none(), "attributed let should not be inlined by default");
+	assert!(
+		Result.is_none(),
+		"attributed let should not be inlined by default"
+	);
 }
 
 // ---------------------------------------------------------------------------
@@ -826,12 +873,16 @@ fn TwoMacroUsesKept() {
 /// Two uses of X as arguments to the same function call: `bar(X, X)` - count =
 /// 2, kept.
 #[test]
-fn TwoUsesInSameCallKept() { assert_unchanged("fn f() { let X = foo(); bar(X, X); }"); }
+fn TwoUsesInSameCallKept() {
+	assert_unchanged("fn f() { let X = foo(); bar(X, X); }");
+}
 
 /// `let mut X = 5; g(X)` - mut binding, conservatively kept even though X is
 /// never actually mutated.
 #[test]
-fn MutNeverMutatedKept() { assert_unchanged("fn f() { let mut X = 5; g(X); }"); }
+fn MutNeverMutatedKept() {
+	assert_unchanged("fn f() { let mut X = 5; g(X); }");
+}
 
 /// A `for` loop iteration variable is not a `let` binding - the loop body is
 /// unchanged regardless of how often the var appears.
@@ -1226,7 +1277,9 @@ fn MountainDecryptUnboundKeyMatchReturn() {
 /// Re-running on already-minimal code containing `{X}` format strings must
 /// return None (no change).
 #[test]
-fn IdempotentWithImplicitCapture() { assert_unchanged(r#"fn f() { let X = 5; println!("{X}"); }"#); }
+fn IdempotentWithImplicitCapture() {
+	assert_unchanged(r#"fn f() { let X = 5; println!("{X}"); }"#);
+}
 
 // ===========================================================================
 // [BATCH-2] cast · deref · negated-bool · double-let-in-json · match-scrutinee

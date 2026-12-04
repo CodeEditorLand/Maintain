@@ -19,7 +19,9 @@ use syn::{
 
 /// Returns true when E is safe to substitute at its single use site,
 /// considering only the expression itself (size and unsafe).
-pub fn IsSafe(E:&Expr, MaxSize:usize) -> bool { NodeCount(E) <= MaxSize && !ContainsUnsafe(E) }
+pub fn IsSafe(E:&Expr, MaxSize:usize) -> bool {
+	NodeCount(E) <= MaxSize && !ContainsUnsafe(E)
+}
 
 /// Returns true when every plain-identifier free variable inside Init remains
 /// live (not moved by value) in the statements that appear between the
@@ -181,7 +183,9 @@ struct UnsafeDetector {
 }
 
 impl<'ast> Visit<'ast> for UnsafeDetector {
-	fn visit_expr_unsafe(&mut self, _Node:&'ast syn::ExprUnsafe) { self.Found = true; }
+	fn visit_expr_unsafe(&mut self, _Node:&'ast syn::ExprUnsafe) {
+		self.Found = true;
+	}
 }
 
 pub fn ContainsUnsafe(E:&Expr) -> bool {
@@ -201,7 +205,9 @@ mod Tests {
 
 	use super::*;
 
-	fn ParseExpr(Src:&str) -> Expr { syn::parse_str(Src).expect("parse expression") }
+	fn ParseExpr(Src:&str) -> Expr {
+		syn::parse_str(Src).expect("parse expression")
+	}
 
 	fn ParseStmts(Src:&str) -> Vec<Stmt> {
 		let File:syn::File = syn::parse_str(Src).expect("parse");

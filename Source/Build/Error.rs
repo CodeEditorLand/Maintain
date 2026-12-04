@@ -63,7 +63,9 @@
 /// use std::fs;
 ///
 /// use crate::Maintain::Source::Build::Error;
-/// fn read_file(path:&Path) -> Result<String, Error> { fs::read_to_string(path)? }
+/// fn read_file(path:&Path) -> Result<String, Error> {
+/// 	fs::read_to_string(path)?
+/// }
 /// ```
 // Example 2: Handling errors
 /// ```rust

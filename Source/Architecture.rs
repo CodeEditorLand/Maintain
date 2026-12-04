@@ -95,6 +95,12 @@ impl TargetArchitecture {
 			all(target_arch = "x86_64", target_os = "linux"),
 			all(target_arch = "x86_64", target_os = "windows"),
 		)))]
-		return Self { Triple:"unknown".to_string(), Name:"Unknown".to_string(), IsSupported:false };
+		return Self {
+			Triple:"unknown".to_string(),
+
+			Name:"Unknown".to_string(),
+
+			IsSupported:false,
+		};
 	}
 }

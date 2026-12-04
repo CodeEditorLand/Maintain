@@ -10,7 +10,11 @@
 use crate::Eliminate::{Constant, Definition, Error};
 use super::PreservePass;
 
-pub fn Fn(Source:&str, Options:&Definition::Options) -> Error::Result<Option<String>> {
+pub fn Fn(
+	Source:&str,
+
+	Options:&Definition::Options,
+) -> Error::Result<Option<String>> {
 	let mut Working = Source.to_owned();
 
 	let mut AnyChanged = false;

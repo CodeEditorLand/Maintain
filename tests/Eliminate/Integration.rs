@@ -109,11 +109,13 @@ mod TypeAnnotation;
 pub fn transform(Src:&str) -> String { transform_with(Src, Options::default()) }
 
 pub fn transform_with(Src:&str, Opts:Options) -> String {
-	Transform::Run::Fn(Src, &Opts).expect("transform failed").unwrap_or_else(|| {
-		let Ast:syn::File = syn::parse_str(Src).unwrap();
+	Transform::Run::Fn(Src, &Opts).expect("transform failed").unwrap_or_else(
+		|| {
+			let Ast:syn::File = syn::parse_str(Src).unwrap();
 
-		prettyplease::unparse(&Ast)
-	})
+			prettyplease::unparse(&Ast)
+		},
+	)
 }
 
 /// Normalise `Src` through prettyplease so whitespace differences are ignored.
@@ -134,7 +136,11 @@ pub fn assert_unchanged(Input:&str) {
 
 	let Result = Transform::Run::Fn(Input, &Opts).expect("transform");
 
-	assert!(Result.is_none(), "expected no change but got:\n{}", Result.unwrap());
+	assert!(
+		Result.is_none(),
+		"expected no change but got:\n{}",
+		Result.unwrap()
+	);
 }
 
 /// Write `Code` to a temp file and invoke
@@ -157,11 +163,13 @@ pub fn compile(Code:&str, Label:&str) {
 	let SrcPath = TmpDir.join(format!("eliminate_integ_{}.rs", Label));
 
 	{
-		let mut F =
-			std::fs::File::create(&SrcPath).unwrap_or_else(|E| panic!("create temp file {}: {}", SrcPath.display(), E));
+		let mut F = std::fs::File::create(&SrcPath).unwrap_or_else(|E| {
+			panic!("create temp file {}: {}", SrcPath.display(), E)
+		});
 
-		F.write_all(Code.as_bytes())
-			.unwrap_or_else(|E| panic!("write temp file {}: {}", SrcPath.display(), E));
+		F.write_all(Code.as_bytes()).unwrap_or_else(|E| {
+			panic!("write temp file {}: {}", SrcPath.display(), E)
+		});
 	}
 
 	let Out = std::process::Command::new("rustc")
@@ -174,7 +182,8 @@ pub fn compile(Code:&str, Label:&str) {
 		.output()
 		.unwrap_or_else(|E| {
 			panic!(
-				"failed to launch rustc - ensure rustc is in PATH (or set SKIP_COMPILE=1): {}",
+				"failed to launch rustc - ensure rustc is in PATH (or set \
+				 SKIP_COMPILE=1): {}",
 				E
 			)
 		});
@@ -183,7 +192,8 @@ pub fn compile(Code:&str, Label:&str) {
 
 	assert!(
 		Out.status.success(),
-		"transformed code did not compile for {}:\n\nSOURCE:\n{}\n\nSTDERR:\n{}",
+		"transformed code did not compile for \
+		 {}:\n\nSOURCE:\n{}\n\nSTDERR:\n{}",
 		Label,
 		Code,
 		String::from_utf8_lossy(&Out.stderr),
@@ -195,13 +205,22 @@ pub fn compile(Code:&str, Label:&str) {
 ///
 /// `Preamble` is prepended to the transformed source before compilation
 /// (use it to define mock types/functions referenced by the snippet).
-pub fn assert_eliminates_and_compiles(Input:&str, Expected:&str, Preamble:&str, Label:&str) {
+pub fn assert_eliminates_and_compiles(
+	Input:&str,
+
+	Expected:&str,
+
+	Preamble:&str,
+
+	Label:&str,
+) {
 	assert_eliminates(Input, Expected);
 
 	let Transformed = transform(Input);
 
 	let FullCode = format!(
-		"#![allow(unused, dead_code, non_snake_case, non_camel_case_types)]\n{}\n{}",
+		"#![allow(unused, dead_code, non_snake_case, \
+		 non_camel_case_types)]\n{}\n{}",
 		Preamble, Transformed
 	);
 
@@ -213,7 +232,8 @@ pub fn assert_unchanged_and_compiles(Input:&str, Preamble:&str, Label:&str) {
 	assert_unchanged(Input);
 
 	let FullCode = format!(
-		"#![allow(unused, dead_code, non_snake_case, non_camel_case_types)]\n{}\n{}",
+		"#![allow(unused, dead_code, non_snake_case, \
+		 non_camel_case_types)]\n{}\n{}",
 		Preamble,
 		norm(Input)
 	);

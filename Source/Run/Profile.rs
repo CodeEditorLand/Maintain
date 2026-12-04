@@ -55,16 +55,21 @@ use crate::Run::{
 ///
 /// A HashMap of profile names to Profile instances
 pub fn load_profiles(config_path:&Path) -> Result<HashMap<String, Profile>> {
-	let content =
-		std::fs::read_to_string(config_path).map_err(|_e| Error::ConfigNotFound(config_path.to_path_buf()))?;
+	let content = std::fs::read_to_string(config_path)
+		.map_err(|_e| Error::ConfigNotFound(config_path.to_path_buf()))?;
 
-	let config:serde_json::Value = serde_json::from_str(&content).map_err(|e| Error::ConfigParse(e.to_string()))?;
+	let config:serde_json::Value = serde_json::from_str(&content)
+		.map_err(|e| Error::ConfigParse(e.to_string()))?;
 
 	let mut profiles = HashMap::new();
 
-	if let Some(profiles_obj) = config.get("profiles").and_then(|v| v.as_object()) {
+	if let Some(profiles_obj) =
+		config.get("profiles").and_then(|v| v.as_object())
+	{
 		for (name, value) in profiles_obj {
-			if let Ok(profile) = serde_json::from_value::<Profile>(value.clone()) {
+			if let Ok(profile) =
+				serde_json::from_value::<Profile>(value.clone())
+			{
 				profiles.insert(name.clone(), profile);
 			}
 		}
@@ -120,7 +125,8 @@ pub fn validate(profile:&Profile) -> (Vec<String>, Vec<String>) {
 
 	// Check environment variables
 	if profile.env.is_none() || profile.env.as_ref().unwrap().is_empty() {
-		warnings.push("Profile has no environment variables defined".to_string());
+		warnings
+			.push("Profile has no environment variables defined".to_string());
 	}
 
 	// Check run_config if present
@@ -147,9 +153,15 @@ pub fn merge(base:&Profile, override_profile:&Profile) -> Profile {
 	Profile {
 		name:base.name.clone(),
 
-		description:override_profile.description.clone().or_else(|| base.description.clone()),
+		description:override_profile
+			.description
+			.clone()
+			.or_else(|| base.description.clone()),
 
-		workbench:override_profile.workbench.clone().or_else(|| base.workbench.clone()),
+		workbench:override_profile
+			.workbench
+			.clone()
+			.or_else(|| base.workbench.clone()),
 
 		env:{
 			let mut env = base.env.clone().unwrap_or_default();
@@ -163,7 +175,10 @@ pub fn merge(base:&Profile, override_profile:&Profile) -> Profile {
 			if env.is_empty() { None } else { Some(env) }
 		},
 
-		run_config:override_profile.run_config.clone().or_else(|| base.run_config.clone()),
+		run_config:override_profile
+			.run_config
+			.clone()
+			.or_else(|| base.run_config.clone()),
 	}
 }
 
@@ -201,8 +216,12 @@ pub fn from_env(name:&str, env_vars:HashMap<String, String>) -> Profile {
 ///
 /// The run configuration, or default if not specified
 pub fn get_run_config(profile:&Profile) -> RunProfileConfig {
-	profile
-		.run_config
-		.clone()
-		.unwrap_or_else(|| RunProfileConfig { hot_reload:true, watch:true, live_reload_port:3001, features:None })
+	profile.run_config.clone().unwrap_or_else(|| {
+		RunProfileConfig {
+			hot_reload:true,
+			watch:true,
+			live_reload_port:3001,
+			features:None,
+		}
+	})
 }

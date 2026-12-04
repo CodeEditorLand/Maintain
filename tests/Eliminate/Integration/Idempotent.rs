@@ -18,7 +18,8 @@ fn Idempotent() {
 	assert!(Second.is_none(), "second pass must be a no-op:\n{}", First);
 
 	// Compile the first-pass output to prove it is valid Rust.
-	let Code = format!("#![allow(unused, dead_code, non_snake_case)]\n{}", First);
+	let Code =
+		format!("#![allow(unused, dead_code, non_snake_case)]\n{}", First);
 
 	super::compile(&Code, "Idempotent__Idempotent");
 }

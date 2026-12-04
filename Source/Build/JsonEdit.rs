@@ -79,8 +79,13 @@ use serde_json::Value as JsonValue;
 // Example 2: Version and identifier update only
 /// ```rust
 /// use crate::Maintain::Source::Build::JsonEdit;
-/// let modified =
-/// 	JsonEdit(&config_path, "Mountain", "land.editor.binary.mountain", "1.0.0", None)?;
+/// let modified = JsonEdit(
+/// 	&config_path,
+/// 	"Mountain",
+/// 	"land.editor.binary.mountain",
+/// 	"1.0.0",
+/// 	None,
+/// )?;
 /// ```
 //
 //=============================================================================//
@@ -153,16 +158,27 @@ use crate::Build::Error::Error as BuildError;
 /// 	Some("Binary/node"),
 /// )?;
 /// ```
-pub fn JsonEdit(File:&Path, Product:&str, Id:&str, Version:&str, SidecarPath:Option<&str>) -> Result<bool, BuildError> {
+pub fn JsonEdit(
+	File:&Path,
+
+	Product:&str,
+
+	Id:&str,
+
+	Version:&str,
+
+	SidecarPath:Option<&str>,
+) -> Result<bool, BuildError> {
 	debug!(target: "Build::Json", "Attempting to modify JSON file: {}", File.display());
 
 	let Data = fs::read_to_string(File)?;
 
-	let mut Parsed:JsonValue = if File.extension().and_then(|s| s.to_str()) == Some("json5") {
-		json5::from_str(&Data)?
-	} else {
-		serde_json::from_str(&Data)?
-	};
+	let mut Parsed:JsonValue =
+		if File.extension().and_then(|s| s.to_str()) == Some("json5") {
+			json5::from_str(&Data)?
+		} else {
+			serde_json::from_str(&Data)?
+		};
 
 	let mut Modified = false;
 
@@ -175,21 +191,30 @@ pub fn JsonEdit(File:&Path, Product:&str, Id:&str, Version:&str, SidecarPath:Opt
 
 	// Update version
 	if Root.get("version").and_then(JsonValue::as_str) != Some(Version) {
-		Root.insert("version".to_string(), JsonValue::String(Version.to_string()));
+		Root.insert(
+			"version".to_string(),
+			JsonValue::String(Version.to_string()),
+		);
 
 		Modified = true;
 	}
 
 	// Update productName
 	if Root.get("productName").and_then(JsonValue::as_str) != Some(Product) {
-		Root.insert("productName".to_string(), JsonValue::String(Product.to_string()));
+		Root.insert(
+			"productName".to_string(),
+			JsonValue::String(Product.to_string()),
+		);
 
 		Modified = true;
 	}
 
 	// Update identifier
 	if Root.get("identifier").and_then(JsonValue::as_str) != Some(Id) {
-		Root.insert("identifier".to_string(), JsonValue::String(Id.to_string()));
+		Root.insert(
+			"identifier".to_string(),
+			JsonValue::String(Id.to_string()),
+		);
 
 		Modified = true;
 	}
@@ -208,7 +233,8 @@ pub fn JsonEdit(File:&Path, Product:&str, Id:&str, Version:&str, SidecarPath:Opt
 			.as_array_mut()
 			.unwrap();
 
-		let AlreadyPresent = Bins.iter().any(|Entry| Entry.as_str() == Some(Path));
+		let AlreadyPresent =
+			Bins.iter().any(|Entry| Entry.as_str() == Some(Path));
 
 		if !AlreadyPresent {
 			Bins.push(JsonValue::String(Path.to_string()));
@@ -230,7 +256,8 @@ pub fn JsonEdit(File:&Path, Product:&str, Id:&str, Version:&str, SidecarPath:Opt
 
 		let Formatter = serde_json::ser::PrettyFormatter::with_indent(b"	");
 
-		let mut Serializer = serde_json::Serializer::with_formatter(&mut Buffer, Formatter);
+		let mut Serializer =
+			serde_json::Serializer::with_formatter(&mut Buffer, Formatter);
 
 		Parsed.serialize(&mut Serializer)?;
 

@@ -84,7 +84,9 @@ pub fn Process(Arg:&Argument) -> Result<()> {
 			error!("Environment validation: {}", Error);
 		}
 
-		return Err(Error::InvalidConfig("Environment validation failed".to_string()));
+		return Err(Error::InvalidConfig(
+			"Environment validation failed".to_string(),
+		));
 	}
 
 	// Create run configuration
@@ -130,7 +132,10 @@ fn LogRunHeader(config:&RunConfig) {
 		info!("Workbench: {}", Workbench);
 	}
 
-	info!("Hot-reload: {}", if config.hot_reload { "enabled" } else { "disabled" });
+	info!(
+		"Hot-reload: {}",
+		if config.hot_reload { "enabled" } else { "disabled" }
+	);
 
 	info!("Watch mode: {}", if config.watch { "enabled" } else { "disabled" });
 }
@@ -168,7 +173,11 @@ fn DetermineRunCommand(config:&RunConfig) -> Vec<String> {
 /// # Returns
 ///
 /// Result indicating success or failure
-fn ExecuteRun(Command:&[String], EnvVars:&std::collections::HashMap<String, String>) -> Result<()> {
+fn ExecuteRun(
+	Command:&[String],
+
+	EnvVars:&std::collections::HashMap<String, String>,
+) -> Result<()> {
 	if Command.is_empty() {
 		return Err(Error::ProcessStart("Empty command".to_string()));
 	}
@@ -198,9 +207,9 @@ fn ExecuteRun(Command:&[String], EnvVars:&std::collections::HashMap<String, Stri
 	Cmd.env("MAINTAIN_RUN_MODE", "true");
 
 	// Execute the command
-	let Status = Cmd
-		.status()
-		.map_err(|Error| Error::ProcessStart(format!("Failed to start {}: {}", Program, Error)))?;
+	let Status = Cmd.status().map_err(|Error| {
+		Error::ProcessStart(format!("Failed to start {}: {}", Program, Error))
+	})?;
 
 	if Status.success() {
 		LogRunComplete(true);
@@ -225,7 +234,11 @@ fn ExecuteRun(Command:&[String], EnvVars:&std::collections::HashMap<String, Stri
 /// # Returns
 ///
 /// Result indicating success or failure
-fn start_hot_reload_watcher(watch_dirs:&[String], _callback:impl Fn() + Send + 'static) -> Result<()> {
+fn start_hot_reload_watcher(
+	watch_dirs:&[String],
+
+	_callback:impl Fn() + Send + 'static,
+) -> Result<()> {
 	// Placeholder for hot-reload watcher implementation
 	// In a full implementation, this would use the `notify` crate
 	// to watch for file changes and trigger reloads

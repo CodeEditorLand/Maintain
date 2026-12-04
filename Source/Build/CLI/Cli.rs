@@ -17,9 +17,10 @@ use super::Commands::Commands;
 	author,
 	version,
 	about = "Land Build System - Configuration-based builds",
-	long_about = "A configuration-driven build system that enables triggering builds directly with Cargo instead of \
-	              shell scripts. Reads configuration from .vscode/land-config.json and supports multiple build \
-	              profiles."
+	long_about = "A configuration-driven build system that enables triggering \
+	              builds directly with Cargo instead of shell scripts. Reads \
+	              configuration from .vscode/land-config.json and supports \
+	              multiple build profiles."
 )]
 pub struct Cli {
 	#[clap(subcommand)]
@@ -77,10 +78,14 @@ pub struct Cli {
 impl Cli {
 	/// Execute the CLI command
 	pub fn execute(&self) -> Result<(), String> {
-		let config_path = self.config.clone().unwrap_or_else(|| PathBuf::from(".vscode/land-config.json"));
+		let config_path = self
+			.config
+			.clone()
+			.unwrap_or_else(|| PathBuf::from(".vscode/land-config.json"));
 
 		// Load configuration
-		let config = load_config(&config_path).map_err(|e| format!("Failed to load configuration: {}", e))?;
+		let config = load_config(&config_path)
+			.map_err(|e| format!("Failed to load configuration: {}", e))?;
 
 		// Handle subcommands
 		if let Some(command) = &self.command {
@@ -93,43 +98,80 @@ impl Cli {
 		}
 
 		// Default: show help
-		Err("No command specified. Use --profile <name> to build or --help for usage.".to_string())
+		Err("No command specified. Use --profile <name> to build or --help \
+		     for usage."
+			.to_string())
 	}
 
 	/// Execute a subcommand
-	fn execute_command(&self, command:&Commands, config:&LandConfig) -> Result<(), String> {
+	fn execute_command(
+		&self,
+
+		command:&Commands,
+
+		config:&LandConfig,
+	) -> Result<(), String> {
 		match command {
-			Commands::Build { profile, dry_run } => self.execute_build(profile, config, *dry_run),
+			Commands::Build { profile, dry_run } => {
+				self.execute_build(profile, config, *dry_run)
+			},
 
-			Commands::ListProfiles { verbose } => self.execute_list_profiles(config, *verbose),
+			Commands::ListProfiles { verbose } => {
+				self.execute_list_profiles(config, *verbose)
+			},
 
-			Commands::ShowProfile { profile } => self.execute_show_profile(profile, config),
+			Commands::ShowProfile { profile } => {
+				self.execute_show_profile(profile, config)
+			},
 
-			Commands::ValidateProfile { profile } => self.execute_validate_profile(profile, config),
+			Commands::ValidateProfile { profile } => {
+				self.execute_validate_profile(profile, config)
+			},
 
-			Commands::Resolve { profile, format } => self.execute_resolve(profile, config, Some(format.to_string())),
+			Commands::Resolve { profile, format } => {
+				self.execute_resolve(profile, config, Some(format.to_string()))
+			},
 		}
 	}
 
 	/// Execute a build with the specified profile
-	fn execute_build(&self, profile_name:&str, config:&LandConfig, dry_run:bool) -> Result<(), String> {
+	fn execute_build(
+		&self,
+
+		profile_name:&str,
+
+		config:&LandConfig,
+
+		dry_run:bool,
+	) -> Result<(), String> {
 		// Resolve profile name (handle aliases)
 		let resolved_profile = resolve_profile_name(profile_name, config);
 
 		// Get profile from config
-		let profile = config.profiles.get(&resolved_profile).ok_or_else(|| {
-			format!(
-				"Profile '{}' not found. Available profiles: {}",
-				resolved_profile,
-				config.profiles.keys().cloned().collect::<Vec<_>>().join(", ")
-			)
-		})?;
+		let profile =
+			config.profiles.get(&resolved_profile).ok_or_else(|| {
+				format!(
+					"Profile '{}' not found. Available profiles: {}",
+					resolved_profile,
+					config
+						.profiles
+						.keys()
+						.cloned()
+						.collect::<Vec<_>>()
+						.join(", ")
+				)
+			})?;
 
 		// Print build header
 		print_build_header(&resolved_profile, profile);
 
 		// Resolve environment variables with dual-path merge
-		let env_vars = resolve_environment_dual_path(profile, config, self.merge_env, &self.env_override);
+		let env_vars = resolve_environment_dual_path(
+			profile,
+			config,
+			self.merge_env,
+			&self.env_override,
+		);
 
 		// Apply CLI overrides for explicit flags
 		let env_vars = apply_overrides(
@@ -153,28 +195,49 @@ impl Cli {
 		}
 
 		// Execute build
-		execute_build_command(&resolved_profile, config, &env_vars, &self.build_args)
+		execute_build_command(
+			&resolved_profile,
+			config,
+			&env_vars,
+			&self.build_args,
+		)
 	}
 
 	/// List all available profiles
-	fn execute_list_profiles(&self, config:&LandConfig, verbose:bool) -> Result<(), String> {
+	fn execute_list_profiles(
+		&self,
+
+		config:&LandConfig,
+
+		verbose:bool,
+	) -> Result<(), String> {
 		println!("\n{}", "Land Build System - Available Profiles");
 
 		println!("{}\n", "=".repeat(50));
 
 		// Group profiles by type
-		let mut debug_profiles:Vec<_> = config.profiles.iter().filter(|(k, _)| k.starts_with("debug")).collect();
+		let mut debug_profiles:Vec<_> = config
+			.profiles
+			.iter()
+			.filter(|(k, _)| k.starts_with("debug"))
+			.collect();
 
 		let mut release_profiles:Vec<_> = config
 			.profiles
 			.iter()
-			.filter(|(k, _)| k.starts_with("production") || k.starts_with("release") || k.starts_with("web"))
+			.filter(|(k, _)| {
+				k.starts_with("production")
+					|| k.starts_with("release")
+					|| k.starts_with("web")
+			})
 			.collect();
 
 		let mut bundler_profiles:Vec<_> = config
 			.profiles
 			.iter()
-			.filter(|(k, _)| k.contains("bundler") || k.contains("swc") || k.contains("oxc"))
+			.filter(|(k, _)| {
+				k.contains("bundler") || k.contains("swc") || k.contains("oxc")
+			})
 			.collect();
 
 		// Sort profiles
@@ -204,7 +267,11 @@ impl Cli {
 			println!(
 				"  {:<20} - {}{}",
 				name.green(),
-				profile.description.as_ref().map(|d| d.as_str()).unwrap_or("No description"),
+				profile
+					.description
+					.as_ref()
+					.map(|d| d.as_str())
+					.unwrap_or("No description"),
 				marker.bright_magenta()
 			);
 
@@ -217,7 +284,12 @@ impl Cli {
 					for (feature, enabled) in features {
 						let status = if *enabled { "[X]" } else { "[ ]" };
 
-						println!("    {:>20} {} = {}", feature.cyan(), status, enabled);
+						println!(
+							"    {:>20} {} = {}",
+							feature.cyan(),
+							status,
+							enabled
+						);
 					}
 				}
 			}
@@ -230,7 +302,11 @@ impl Cli {
 			println!(
 				"  {:<20} - {}",
 				name.green(),
-				profile.description.as_ref().map(|d| d.as_str()).unwrap_or("No description")
+				profile
+					.description
+					.as_ref()
+					.map(|d| d.as_str())
+					.unwrap_or("No description")
 			);
 
 			if verbose {
@@ -248,7 +324,11 @@ impl Cli {
 				println!(
 					"  {:<20} - {}",
 					name.green(),
-					profile.description.as_ref().map(|d| d.as_str()).unwrap_or("No description")
+					profile
+						.description
+						.as_ref()
+						.map(|d| d.as_str())
+						.unwrap_or("No description")
 				);
 			}
 		}
@@ -270,13 +350,19 @@ impl Cli {
 	}
 
 	/// Show details for a specific profile
-	fn execute_show_profile(&self, profile_name:&str, config:&LandConfig) -> Result<(), String> {
+	fn execute_show_profile(
+		&self,
+
+		profile_name:&str,
+
+		config:&LandConfig,
+	) -> Result<(), String> {
 		let resolved_profile = resolve_profile_name(profile_name, config);
 
-		let profile = config
-			.profiles
-			.get(&resolved_profile)
-			.ok_or_else(|| format!("Profile '{}' not found.", resolved_profile))?;
+		let profile =
+			config.profiles.get(&resolved_profile).ok_or_else(|| {
+				format!("Profile '{}' not found.", resolved_profile)
+			})?;
 
 		println!("\n{}: {}", "Profile:", resolved_profile.green());
 
@@ -339,7 +425,8 @@ impl Cli {
 
 			println!("\n  Enabled:");
 
-			let mut sorted_features:Vec<_> = features.iter().filter(|(_, enabled)| **enabled).collect();
+			let mut sorted_features:Vec<_> =
+				features.iter().filter(|(_, enabled)| **enabled).collect();
 
 			sorted_features.sort_by_key(|(k, _)| k.as_str());
 
@@ -364,13 +451,19 @@ impl Cli {
 	}
 
 	/// Validate a profile's configuration
-	fn execute_validate_profile(&self, profile_name:&str, config:&LandConfig) -> Result<(), String> {
+	fn execute_validate_profile(
+		&self,
+
+		profile_name:&str,
+
+		config:&LandConfig,
+	) -> Result<(), String> {
 		let resolved_profile = resolve_profile_name(profile_name, config);
 
-		let profile = config
-			.profiles
-			.get(&resolved_profile)
-			.ok_or_else(|| format!("Profile '{}' not found.", resolved_profile))?;
+		let profile =
+			config.profiles.get(&resolved_profile).ok_or_else(|| {
+				format!("Profile '{}' not found.", resolved_profile)
+			})?;
 
 		println!("\n{}: {}", "Validating Profile:", resolved_profile.green());
 
@@ -392,7 +485,11 @@ impl Cli {
 			if let Some(wb_config) = &config.workbench {
 				if let Some(available) = &wb_config.available {
 					if !available.contains(workbench) {
-						issues.push(format!("Workbench '{}' not defined in workbench configuration", workbench));
+						issues.push(format!(
+							"Workbench '{}' not defined in workbench \
+							 configuration",
+							workbench
+						));
 					}
 				}
 			}
@@ -400,7 +497,9 @@ impl Cli {
 
 		// Check environment variables
 		if profile.env.is_none() || profile.env.as_ref().unwrap().is_empty() {
-			warnings.push("Profile has no environment variables defined".to_string());
+			warnings.push(
+				"Profile has no environment variables defined".to_string(),
+			);
 		}
 
 		// Display results
@@ -430,13 +529,21 @@ impl Cli {
 	}
 
 	/// Resolve a profile to its resolved configuration
-	fn execute_resolve(&self, profile_name:&str, config:&LandConfig, _format:Option<String>) -> Result<(), String> {
+	fn execute_resolve(
+		&self,
+
+		profile_name:&str,
+
+		config:&LandConfig,
+
+		_format:Option<String>,
+	) -> Result<(), String> {
 		let resolved_profile = resolve_profile_name(profile_name, config);
 
-		let profile = config
-			.profiles
-			.get(&resolved_profile)
-			.ok_or_else(|| format!("Profile '{}' not found.", resolved_profile))?;
+		let profile =
+			config.profiles.get(&resolved_profile).ok_or_else(|| {
+				format!("Profile '{}' not found.", resolved_profile)
+			})?;
 
 		println!("\n{}: {}", "Resolved Profile:", resolved_profile.green());
 
@@ -777,9 +884,12 @@ fn execute_build_command(
 	cmd.stderr(std::process::Stdio::inherit())
 		.stdout(std::process::Stdio::inherit());
 
-	let status = cmd
-		.status()
-		.map_err(|e| format!("Failed to execute Maintain binary ({}): {}", maintain_binary, e))?;
+	let status = cmd.status().map_err(|e| {
+		format!(
+			"Failed to execute Maintain binary ({}): {}",
+			maintain_binary, e
+		)
+	})?;
 
 	if status.success() {
 		println!("\n{}", "Build completed successfully!".green());

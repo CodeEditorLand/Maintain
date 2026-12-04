@@ -74,7 +74,9 @@ where
 	V: std::str::FromStr,
 	K::Err: std::fmt::Display,
 	V::Err: std::fmt::Display, {
-	let pos = s.find('=').ok_or_else(|| format!("invalid KEY=value: no `=` found in `{s}`"))?;
+	let pos = s
+		.find('=')
+		.ok_or_else(|| format!("invalid KEY=value: no `=` found in `{s}`"))?;
 
 	Ok((
 		s[..pos].parse().map_err(|e| format!("key parse error: {e}"))?,

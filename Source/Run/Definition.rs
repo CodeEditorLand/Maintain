@@ -54,7 +54,11 @@ use crate::Run::Constant::*;
 /// automatically parses command-line arguments and environment variables into
 /// a strongly-typed configuration object.
 #[derive(Parser, Debug, Clone)]
-#[clap(author, version, about = "Development run orchestrator with hot-reload support.")]
+#[clap(
+	author,
+	version,
+	about = "Development run orchestrator with hot-reload support."
+)]
 pub struct Argument {
 	/// The working directory for the run process.
 	///
@@ -211,18 +215,40 @@ impl RunConfig {
 	}
 
 	/// Checks if this is a debug run.
-	pub fn is_debug(&self) -> bool { self.env_vars.get(DebugEnv).map(|s| s == "true").unwrap_or(false) }
+	pub fn is_debug(&self) -> bool {
+		self.env_vars.get(DebugEnv).map(|s| s == "true").unwrap_or(false)
+	}
 
 	/// Gets the workbench type from environment or config.
 	pub fn get_workbench(&self) -> Option<String> {
 		self.workbench.clone().or_else(|| {
-			if self.env_vars.get(BrowserEnv).map(|s| s == "true").unwrap_or(false) {
+			if self
+				.env_vars
+				.get(BrowserEnv)
+				.map(|s| s == "true")
+				.unwrap_or(false)
+			{
 				Some("Browser".to_string())
-			} else if self.env_vars.get(WindEnv).map(|s| s == "true").unwrap_or(false) {
+			} else if self
+				.env_vars
+				.get(WindEnv)
+				.map(|s| s == "true")
+				.unwrap_or(false)
+			{
 				Some("Wind".to_string())
-			} else if self.env_vars.get(MountainEnv).map(|s| s == "true").unwrap_or(false) {
+			} else if self
+				.env_vars
+				.get(MountainEnv)
+				.map(|s| s == "true")
+				.unwrap_or(false)
+			{
 				Some("Mountain".to_string())
-			} else if self.env_vars.get(ElectronEnv).map(|s| s == "true").unwrap_or(false) {
+			} else if self
+				.env_vars
+				.get(ElectronEnv)
+				.map(|s| s == "true")
+				.unwrap_or(false)
+			{
 				Some("Electron".to_string())
 			} else {
 				None
@@ -292,7 +318,9 @@ where
 	V: std::str::FromStr,
 	K::Err: std::fmt::Display,
 	V::Err: std::fmt::Display, {
-	let pos = s.find('=').ok_or_else(|| format!("invalid KEY=value: no `=` found in `{s}`"))?;
+	let pos = s
+		.find('=')
+		.ok_or_else(|| format!("invalid KEY=value: no `=` found in `{s}`"))?;
 
 	Ok((
 		s[..pos].parse().map_err(|e| format!("key parse error: {e}"))?,

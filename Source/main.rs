@@ -6,7 +6,6 @@
 //! drift from the binary's argument handling.
 
 use clap::Parser;
-
 use Maintain::{Build, Eliminate, Run};
 
 /// The primary dispatch routine for the Maintain Orchestrator binary.
@@ -60,10 +59,12 @@ fn dispatch() {
 	let is_legacy_mode = first_arg == "--";
 
 	// Check for eliminate mode
-	let is_eliminate_mode = first_arg == "eliminate" || first_arg == "--eliminate";
+	let is_eliminate_mode =
+		first_arg == "eliminate" || first_arg == "--eliminate";
 
 	// Check for run mode indicators
-	let is_run_flag = first_arg == "--run" || first_arg == "--dev" || first_arg == "-r";
+	let is_run_flag =
+		first_arg == "--run" || first_arg == "--dev" || first_arg == "-r";
 
 	let is_run_subcommand = first_arg == "run";
 
@@ -90,11 +91,14 @@ fn dispatch() {
 	];
 
 	// Check if first arg is a build CLI flag
-	let is_build_cli_mode = if !is_run_mode && !is_legacy_mode && !is_build_subcommand && !is_eliminate_mode {
-		build_cli_flags
-			.iter()
-			.any(|flag| first_arg == *flag || first_arg.starts_with(&format!("{}=", flag)))
-			|| (!first_arg.starts_with('-') && !is_build_subcommand)
+	let is_build_cli_mode = if !is_run_mode
+		&& !is_legacy_mode
+		&& !is_build_subcommand
+		&& !is_eliminate_mode
+	{
+		build_cli_flags.iter().any(|flag| {
+			first_arg == *flag || first_arg.starts_with(&format!("{}=", flag))
+		}) || (!first_arg.starts_with('-') && !is_build_subcommand)
 	} else {
 		false
 	};
@@ -196,6 +200,4 @@ fn dispatch() {
 	}
 }
 
-fn main() {
-	dispatch();
-}
+fn main() { dispatch(); }

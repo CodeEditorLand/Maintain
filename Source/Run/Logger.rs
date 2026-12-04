@@ -84,7 +84,13 @@ pub fn Logger() {
 
 			let module = target.split("::").last().unwrap_or("Run");
 
-			writeln!(buf, "{} [{}] {}", level_str, module.white().bold(), record.args())
+			writeln!(
+				buf,
+				"{} [{}] {}",
+				level_str,
+				module.white().bold(),
+				record.args()
+			)
 		})
 		.filter(None, LevelFilter::Info)
 		.init();
@@ -121,7 +127,8 @@ pub fn LogEnvironment(Env:&std::collections::HashMap<String, String>) {
 	debug!("Resolved environment variables:");
 
 	for (Key, Value) in Env {
-		let DisplayValue = if Value.is_empty() { "(empty)" } else { Value.as_str() };
+		let DisplayValue =
+			if Value.is_empty() { "(empty)" } else { Value.as_str() };
 
 		debug!(" {} = {}", Key, DisplayValue);
 	}

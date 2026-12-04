@@ -31,10 +31,14 @@ pub fn Fn(engine:&mut Engine) {
 	engine.register_fn("get_family", || std::env::consts::FAMILY.to_string());
 
 	// Environment access (read-only for safety)
-	engine.register_fn("get_env", |name:&str| -> String { std::env::var(name).unwrap_or_default() });
+	engine.register_fn("get_env", |name:&str| -> String {
+		std::env::var(name).unwrap_or_default()
+	});
 
 	// File system utilities
-	engine.register_fn("path_exists", |path:&str| -> bool { std::path::Path::new(path).exists() });
+	engine.register_fn("path_exists", |path:&str| -> bool {
+		std::path::Path::new(path).exists()
+	});
 
 	// Time utilities
 	engine.register_fn("timestamp", || -> i64 {

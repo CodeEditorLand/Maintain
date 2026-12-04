@@ -134,8 +134,10 @@ use std::env;
 /// let version = "22";
 ///
 /// # #[cfg(target_os = "windows")]
-/// let node_path =
-/// 	PathBuf::from(format!("./Element/SideCar/{}/NODE/{}/node.exe", triple, version));
+/// let node_path = PathBuf::from(format!(
+/// 	"./Element/SideCar/{}/NODE/{}/node.exe",
+/// 	triple, version
+/// ));
 /// # #[cfg(not(target_os = "windows"))]
 /// # let node_path = PathBuf::from(format!(
 /// # "./Element/SideCar/{}/NODE/{}/bin/node",

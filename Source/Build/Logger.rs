@@ -173,7 +173,8 @@ use crate::Build::Constant::LogEnv;
 pub fn Logger() {
 	let LevelText = env::var(LogEnv).unwrap_or_else(|_| "info".to_string());
 
-	let LogLevel = LevelText.parse::<LevelFilter>().unwrap_or(LevelFilter::Info);
+	let LogLevel =
+		LevelText.parse::<LevelFilter>().unwrap_or(LevelFilter::Info);
 
 	Builder::new()
 		.filter_level(LogLevel)
@@ -190,7 +191,13 @@ pub fn Logger() {
 				log::Level::Trace => "TRACE".magenta(),
 			};
 
-			writeln!(Buffer, "[{}] [{}]: {}", "Build".red(), LevelStyle, Record.args())
+			writeln!(
+				Buffer,
+				"[{}] [{}]: {}",
+				"Build".red(),
+				LevelStyle,
+				Record.args()
+			)
 		})
 		.parse_default_env()
 		.init();

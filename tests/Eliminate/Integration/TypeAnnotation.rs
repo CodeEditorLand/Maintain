@@ -18,7 +18,8 @@ fn TypeAnnotatedArrayInlined() {
 	// Type annotation with a non-trivial type ([u8; 12]) is dropped; the
 	// compiler infers from the use site.
 	super::assert_eliminates_and_compiles(
-		"fn f(B: &[u8]) { let Nonce: [u8; 4] = B[..4].try_into().unwrap(); use_nonce(Nonce); }",
+		"fn f(B: &[u8]) { let Nonce: [u8; 4] = B[..4].try_into().unwrap(); \
+		 use_nonce(Nonce); }",
 		"fn f(B: &[u8]) { use_nonce(B[..4].try_into().unwrap()); }",
 		"fn use_nonce(_: [u8; 4]) {}",
 		"TypeAnnotation__TypeAnnotatedArrayInlined",

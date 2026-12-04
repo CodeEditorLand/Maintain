@@ -10,8 +10,13 @@
 use crate::Eliminate::{Constant, Definition, Error};
 use super::{Inline, TryPatchSource};
 
-pub fn Fn(Source:&str, Options:&Definition::Options) -> Error::Result<Option<String>> {
-	let mut Ast:syn::File = syn::parse_str(Source).map_err(|E| Error::Error::Parse { Path:String::new(), Source:E })?;
+pub fn Fn(
+	Source:&str,
+
+	Options:&Definition::Options,
+) -> Error::Result<Option<String>> {
+	let mut Ast:syn::File = syn::parse_str(Source)
+		.map_err(|E| Error::Error::Parse { Path:String::new(), Source:E })?;
 
 	let mut AnyChanged = false;
 

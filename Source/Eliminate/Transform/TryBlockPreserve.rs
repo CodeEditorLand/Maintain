@@ -2,9 +2,23 @@
 //! applying the text edit, and returning `Some(new_text)`.
 
 use crate::Eliminate::{Definition, Error};
-use super::{Collect, Count, Inline, Safe, StmtNestedBlock, StmtToText, TryBlockPreserve};
+use super::{
+	Collect,
+	Count,
+	Inline,
+	Safe,
+	StmtNestedBlock,
+	StmtToText,
+	TryBlockPreserve,
+};
 
-pub fn Fn(Block:&syn::Block, Working:&str, Options:&Definition::Options) -> Error::Result<Option<String>> {
+pub fn Fn(
+	Block:&syn::Block,
+
+	Working:&str,
+
+	Options:&Definition::Options,
+) -> Error::Result<Option<String>> {
 	let Candidates = Collect::Collect(Block, Options.InlineComments);
 
 	for Candidate in &Candidates {
@@ -12,8 +26,10 @@ pub fn Fn(Block:&syn::Block, Working:&str, Options:&Definition::Options) -> Erro
 			continue;
 		}
 
-		let (RefCount, InClosure, InLoop) =
-			Count::CountReferences(&Candidate.Ident, &Block.stmts[Candidate.StmtIndex + 1..]);
+		let (RefCount, InClosure, InLoop) = Count::CountReferences(
+			&Candidate.Ident,
+			&Block.stmts[Candidate.StmtIndex + 1..],
+		);
 
 		if RefCount != 1 || InClosure || InLoop {
 			continue;
@@ -21,16 +37,23 @@ pub fn Fn(Block:&syn::Block, Working:&str, Options:&Definition::Options) -> Erro
 
 		let StmtsAfter = &Block.stmts[Candidate.StmtIndex + 1..];
 
-		let SubstSiteOffset = Inline::FindSubstSite(StmtsAfter, &Candidate.Ident);
+		let SubstSiteOffset =
+			Inline::FindSubstSite(StmtsAfter, &Candidate.Ident);
 
-		if !Safe::IsFreeVarSafe(&Candidate.Init, &StmtsAfter[..SubstSiteOffset]) {
+		if !Safe::IsFreeVarSafe(&Candidate.Init, &StmtsAfter[..SubstSiteOffset])
+		{
 			continue;
 		}
 
 		// Clone downstream statements; substitute in-memory.
-		let mut UseStmts:Vec<syn::Stmt> = Block.stmts[Candidate.StmtIndex + 1..].to_vec();
+		let mut UseStmts:Vec<syn::Stmt> =
+			Block.stmts[Candidate.StmtIndex + 1..].to_vec();
 
-		if !Inline::SubstituteRef(&mut UseStmts, &Candidate.Ident, &Candidate.Init) {
+		if !Inline::SubstituteRef(
+			&mut UseStmts,
+			&Candidate.Ident,
+			&Candidate.Init,
+		) {
 			continue;
 		}
 
@@ -38,7 +61,9 @@ pub fn Fn(Block:&syn::Block, Working:&str, Options:&Definition::Options) -> Erro
 		// can locate them in `Working` by plain string search.
 		let LetText = StmtToText::Fn(&Block.stmts[Candidate.StmtIndex]);
 
-		let UseOrigText = StmtToText::Fn(&Block.stmts[Candidate.StmtIndex + 1 + SubstSiteOffset]);
+		let UseOrigText = StmtToText::Fn(
+			&Block.stmts[Candidate.StmtIndex + 1 + SubstSiteOffset],
+		);
 
 		let UseNewText = StmtToText::Fn(&UseStmts[SubstSiteOffset]);
 
@@ -66,11 +91,12 @@ pub fn Fn(Block:&syn::Block, Working:&str, Options:&Definition::Options) -> Erro
 		// 2. Remove the let-stmt line (expand to include trailing newline).
 		let LetEnd = LetPos + LetText.len();
 
-		let ExpandedLetEnd = if LetEnd < Out.len() && Out.as_bytes()[LetEnd] == b'\n' {
-			LetEnd + 1
-		} else {
-			LetEnd
-		};
+		let ExpandedLetEnd =
+			if LetEnd < Out.len() && Out.as_bytes()[LetEnd] == b'\n' {
+				LetEnd + 1
+			} else {
+				LetEnd
+			};
 
 		Out.replace_range(LetPos..ExpandedLetEnd, "");
 

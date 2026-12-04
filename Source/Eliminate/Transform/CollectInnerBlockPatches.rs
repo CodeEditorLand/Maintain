@@ -3,7 +3,13 @@
 
 use super::Patch;
 
-pub fn Fn(Stmt:&syn::Stmt, Source:&str, Patches:&mut Vec<Patch::Patch>) -> Option<()> {
+pub fn Fn(
+	Stmt:&syn::Stmt,
+
+	Source:&str,
+
+	Patches:&mut Vec<Patch::Patch>,
+) -> Option<()> {
 	use syn::{Expr, Stmt as S};
 
 	match Stmt {

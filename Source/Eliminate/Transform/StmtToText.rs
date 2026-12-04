@@ -17,7 +17,11 @@ pub fn Fn(Stmt:&syn::Stmt) -> String {
 
 		return Inner
 			.lines()
-			.map(|L| L.strip_prefix('\t').or_else(|| L.strip_prefix("    ")).unwrap_or(L))
+			.map(|L| {
+				L.strip_prefix('\t')
+					.or_else(|| L.strip_prefix("    "))
+					.unwrap_or(L)
+			})
 			.collect::<Vec<_>>()
 			.join("\n");
 	}

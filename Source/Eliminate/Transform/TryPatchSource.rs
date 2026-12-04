@@ -8,9 +8,18 @@ pub fn Fn(Source:&str, MutatedAst:&syn::File) -> Option<String> {
 
 	let mut Patches:Vec<Patch::Patch> = Vec::new();
 
-	for (OrigItem, MutItem) in OriginalAst.items.iter().zip(MutatedAst.items.iter()) {
-		if let (syn::Item::Fn(OrigFn), syn::Item::Fn(MutFn)) = (OrigItem, MutItem) {
-			CollectBlockPatches::Fn(&OrigFn.block, &MutFn.block, Source, &mut Patches)?;
+	for (OrigItem, MutItem) in
+		OriginalAst.items.iter().zip(MutatedAst.items.iter())
+	{
+		if let (syn::Item::Fn(OrigFn), syn::Item::Fn(MutFn)) =
+			(OrigItem, MutItem)
+		{
+			CollectBlockPatches::Fn(
+				&OrigFn.block,
+				&MutFn.block,
+				Source,
+				&mut Patches,
+			)?;
 		}
 	}
 

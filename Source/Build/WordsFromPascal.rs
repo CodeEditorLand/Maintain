@@ -115,7 +115,10 @@
 /// assert_eq!(WordsFromPascal("Hello"), vec!["hello"]);
 /// assert_eq!(WordsFromPascal("HelloWorld"), vec!["hello", "world"]);
 /// assert_eq!(WordsFromPascal("NodeEnvironment"), vec!["node", "environment"]);
-/// assert_eq!(WordsFromPascal("TauriAppsTauri"), vec!["tauri", "apps", "tauri"]);
+/// assert_eq!(
+/// 	WordsFromPascal("TauriAppsTauri"),
+/// 	vec!["tauri", "apps", "tauri"]
+/// );
 /// assert_eq!(WordsFromPascal(""), Vec::<String>::new());
 /// ```
 ///
@@ -192,14 +195,23 @@ mod tests {
 	fn test_two_words() {
 		assert_eq!(WordsFromPascal("HelloWorld"), vec!["hello", "world"]);
 
-		assert_eq!(WordsFromPascal("NodeEnvironment"), vec!["node", "environment"]);
+		assert_eq!(
+			WordsFromPascal("NodeEnvironment"),
+			vec!["node", "environment"]
+		);
 	}
 
 	#[test]
 	fn test_multiple_words() {
-		assert_eq!(WordsFromPascal("TauriAppsTauri"), vec!["tauri", "apps", "tauri"]);
+		assert_eq!(
+			WordsFromPascal("TauriAppsTauri"),
+			vec!["tauri", "apps", "tauri"]
+		);
 
-		assert_eq!(WordsFromPascal("MyAwesomeAppName"), vec!["my", "awesome", "app", "name"]);
+		assert_eq!(
+			WordsFromPascal("MyAwesomeAppName"),
+			vec!["my", "awesome", "app", "name"]
+		);
 	}
 
 	#[test]

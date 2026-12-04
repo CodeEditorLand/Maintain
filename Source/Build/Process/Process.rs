@@ -101,11 +101,15 @@ pub fn Fn(Argument:&Argument) -> Result<(), BuildError> {
 	log::debug!(target: "Build", "Argument: {:?}", Argument);
 
 	// Tier fan-out observability.
-	if let Some(Features) = Argument.CargoFeatures.as_deref().filter(|v| !v.is_empty()) {
+	if let Some(Features) =
+		Argument.CargoFeatures.as_deref().filter(|v| !v.is_empty())
+	{
 		info!(target: "Build", "Cargo features: {}", Features);
 	}
 
-	if let Some(Defines) = Argument.CocoonEsbuildDefine.as_deref().filter(|v| !v.is_empty()) {
+	if let Some(Defines) =
+		Argument.CocoonEsbuildDefine.as_deref().filter(|v| !v.is_empty())
+	{
 		info!(target: "Build", "Cocoon esbuild defines: {}", Defines);
 	}
 
@@ -128,9 +132,11 @@ pub fn Fn(Argument:&Argument) -> Result<(), BuildError> {
 	}
 
 	// Create guards for file backup and restoration
-	let mut CargoGuard = Guard::New(CargoPath.clone(), "Cargo.toml".to_string())?;
+	let mut CargoGuard =
+		Guard::New(CargoPath.clone(), "Cargo.toml".to_string())?;
 
-	let mut ConfigGuard = Guard::New(ConfigPath.clone(), "Tauri config".to_string())?;
+	let mut ConfigGuard =
+		Guard::New(ConfigPath.clone(), "Tauri config".to_string())?;
 
 	let mut NamePartsForProductName = Vec::new();
 
@@ -142,7 +148,8 @@ pub fn Fn(Argument:&Argument) -> Result<(), BuildError> {
 			let PascalEnv = Pascalize(NodeValue);
 
 			if !PascalEnv.is_empty() {
-				NamePartsForProductName.push(format!("{}NodeEnvironment", PascalEnv));
+				NamePartsForProductName
+					.push(format!("{}NodeEnvironment", PascalEnv));
 
 				NamePartsForId.extend(WordsFromPascal(&PascalEnv));
 
@@ -156,7 +163,9 @@ pub fn Fn(Argument:&Argument) -> Result<(), BuildError> {
 	// Include dependency information in product name
 	if let Some(DependencyValue) = &Argument.Dependency {
 		if !DependencyValue.is_empty() {
-			let (PascalDepBase, IdDepWords) = if DependencyValue.eq_ignore_ascii_case("true") {
+			let (PascalDepBase, IdDepWords) = if DependencyValue
+				.eq_ignore_ascii_case("true")
+			{
 				("Generic".to_string(), vec!["generic".to_string()])
 			} else if let Some((Org, Repo)) = DependencyValue.split_once('/') {
 				(format!("{}{}", Pascalize(Org), Pascalize(Repo)), {
@@ -167,11 +176,15 @@ pub fn Fn(Argument:&Argument) -> Result<(), BuildError> {
 					w
 				})
 			} else {
-				(Pascalize(DependencyValue), WordsFromPascal(&Pascalize(DependencyValue)))
+				(
+					Pascalize(DependencyValue),
+					WordsFromPascal(&Pascalize(DependencyValue)),
+				)
 			};
 
 			if !PascalDepBase.is_empty() {
-				NamePartsForProductName.push(format!("{}Dependency", PascalDepBase));
+				NamePartsForProductName
+					.push(format!("{}Dependency", PascalDepBase));
 
 				NamePartsForId.extend(IdDepWords);
 
@@ -247,7 +260,8 @@ pub fn Fn(Argument:&Argument) -> Result<(), BuildError> {
 			let PascalCompiler = Pascalize(Variant);
 
 			if !PascalCompiler.is_empty() {
-				NamePartsForProductName.push(format!("{}Compiler", PascalCompiler));
+				NamePartsForProductName
+					.push(format!("{}Compiler", PascalCompiler));
 
 				NamePartsForId.extend(WordsFromPascal(&PascalCompiler));
 
@@ -286,9 +300,10 @@ pub fn Fn(Argument:&Argument) -> Result<(), BuildError> {
 	}
 
 	// Get version from Cargo.toml
-	let AppVersion = toml::from_str::<Manifest>(&fs::read_to_string(&CargoPath)?)?
-		.get_version()
-		.to_string();
+	let AppVersion =
+		toml::from_str::<Manifest>(&fs::read_to_string(&CargoPath)?)?
+			.get_version()
+			.to_string();
 
 	// Update Tauri configuration and optionally bundle Node.js sidecar
 	JsonEdit(
@@ -303,9 +318,15 @@ pub fn Fn(Argument:&Argument) -> Result<(), BuildError> {
 
 			// Path to the pre-downloaded Node executable
 			let Executable = if cfg!(target_os = "windows") {
-				PathBuf::from(format!("./Element/SideCar/{}/NODE/{}/node.exe", Triple, version))
+				PathBuf::from(format!(
+					"./Element/SideCar/{}/NODE/{}/node.exe",
+					Triple, version
+				))
 			} else {
-				PathBuf::from(format!("./Element/SideCar/{}/NODE/{}/bin/node", Triple, version))
+				PathBuf::from(format!(
+					"./Element/SideCar/{}/NODE/{}/bin/node",
+					Triple, version
+				))
 			};
 
 			// Define a consistent, temporary directory for the staged binary
@@ -338,7 +359,8 @@ pub fn Fn(Argument:&Argument) -> Result<(), BuildError> {
 			{
 				use std::os::unix::fs::PermissionsExt;
 
-				let mut Permission = fs::metadata(&PathExecutableDestination)?.permissions();
+				let mut Permission =
+					fs::metadata(&PathExecutableDestination)?.permissions();
 
 				// rwxr-xr-x
 				Permission.set_mode(0o755);
@@ -364,7 +386,8 @@ pub fn Fn(Argument:&Argument) -> Result<(), BuildError> {
 			let PlistEnvVars = BuildPlistEnvironment();
 
 			if !PlistEnvVars.is_empty() {
-				let mut PlistGuard = Guard::New(PlistPath.clone(), "Info.plist".to_string())?;
+				let mut PlistGuard =
+					Guard::New(PlistPath.clone(), "Info.plist".to_string())?;
 
 				let _ = PlistEdit(&PlistPath, &PlistEnvVars);
 
@@ -386,8 +409,11 @@ pub fn Fn(Argument:&Argument) -> Result<(), BuildError> {
 		&& CommandArguments[2] == "build";
 
 	if IsTauriBuild {
-		if let Some(Features) = Argument.CargoFeatures.as_deref().filter(|v| !v.is_empty()) {
-			let AlreadyPresent = CommandArguments.iter().any(|a| a == "--features" || a == "-f");
+		if let Some(Features) =
+			Argument.CargoFeatures.as_deref().filter(|v| !v.is_empty())
+		{
+			let AlreadyPresent =
+				CommandArguments.iter().any(|a| a == "--features" || a == "-f");
 
 			if !AlreadyPresent {
 				info!(
@@ -419,7 +445,9 @@ pub fn Fn(Argument:&Argument) -> Result<(), BuildError> {
 		Command
 	};
 
-	if let Some(Defines) = Argument.CocoonEsbuildDefine.as_deref().filter(|v| !v.is_empty()) {
+	if let Some(Defines) =
+		Argument.CocoonEsbuildDefine.as_deref().filter(|v| !v.is_empty())
+	{
 		ShellCommand.env(CocoonEsbuildDefineEnv, Defines);
 	}
 

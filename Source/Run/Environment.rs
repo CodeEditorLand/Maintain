@@ -58,7 +58,13 @@ use crate::Run::{Constant::*, Definition::Profile, Error::Result};
 /// # Returns
 ///
 /// A HashMap of resolved environment variables
-pub fn Resolve(Profile:&Profile, MergeShell:bool, Overrides:&[(String, String)]) -> Result<HashMap<String, String>> {
+pub fn Resolve(
+	Profile:&Profile,
+
+	MergeShell:bool,
+
+	Overrides:&[(String, String)],
+) -> Result<HashMap<String, String>> {
 	let mut env = HashMap::new();
 
 	// Layer 1: Template defaults
@@ -162,7 +168,8 @@ pub fn Validate(Env:&HashMap<String, String>) -> Vec<String> {
 
 	// Check NODE_VERSION is set
 	if !Env.contains_key("NODE_VERSION") {
-		Errors.push("NODE_VERSION environment variable is required".to_string());
+		Errors
+			.push("NODE_VERSION environment variable is required".to_string());
 	}
 
 	// Check NODE_ENV is set
@@ -173,10 +180,16 @@ pub fn Validate(Env:&HashMap<String, String>) -> Vec<String> {
 	// Check at least one workbench is enabled
 	let Workbenches = ["Browser", "Wind", "Mountain", "Electron"];
 
-	let HasWorkbench = Workbenches.iter().any(|W| Env.get(*W).map(|V| V == "true").unwrap_or(false));
+	let HasWorkbench = Workbenches
+		.iter()
+		.any(|W| Env.get(*W).map(|V| V == "true").unwrap_or(false));
 
 	if !HasWorkbench {
-		Errors.push("At least one workbench must be enabled (Browser, Wind, Mountain, or Electron)".to_string());
+		Errors.push(
+			"At least one workbench must be enabled (Browser, Wind, Mountain, \
+			 or Electron)"
+				.to_string(),
+		);
 	}
 
 	// Check LIVE_RELOAD_PORT is valid
@@ -186,7 +199,9 @@ pub fn Validate(Env:&HashMap<String, String>) -> Vec<String> {
 				Errors.push("LIVE_RELOAD_PORT cannot be 0".to_string());
 			}
 		} else {
-			Errors.push("LIVE_RELOAD_PORT must be a valid port number".to_string());
+			Errors.push(
+				"LIVE_RELOAD_PORT must be a valid port number".to_string(),
+			);
 		}
 	}
 
@@ -228,7 +243,9 @@ pub fn get_workbench(env:&HashMap<String, String>) -> Option<String> {
 /// # Returns
 ///
 /// True if debug mode is enabled
-pub fn is_debug(env:&HashMap<String, String>) -> bool { env.get(DebugEnv).map(|v| v == "true").unwrap_or(false) }
+pub fn is_debug(env:&HashMap<String, String>) -> bool {
+	env.get(DebugEnv).map(|v| v == "true").unwrap_or(false)
+}
 
 /// Checks if hot-reload is enabled.
 ///
@@ -252,7 +269,9 @@ pub fn is_hot_reload_enabled(env:&HashMap<String, String>) -> bool {
 /// # Returns
 ///
 /// True if watch mode is enabled
-pub fn is_watch_enabled(env:&HashMap<String, String>) -> bool { env.get(WatchEnv).map(|v| v == "true").unwrap_or(true) }
+pub fn is_watch_enabled(env:&HashMap<String, String>) -> bool {
+	env.get(WatchEnv).map(|v| v == "true").unwrap_or(true)
+}
 
 /// Formats environment variables for display.
 ///
@@ -267,7 +286,8 @@ pub fn format_for_display(env:&HashMap<String, String>) -> String {
 	let mut lines:Vec<String> = env
 		.iter()
 		.map(|(k, v)| {
-			let display_value = if v.is_empty() { "(empty)".to_string() } else { v.clone() };
+			let display_value =
+				if v.is_empty() { "(empty)".to_string() } else { v.clone() };
 
 			format!("  {} = {}", k, display_value)
 		})
@@ -287,7 +307,9 @@ pub fn format_for_display(env:&HashMap<String, String>) -> String {
 /// # Returns
 ///
 /// A filtered HashMap with only run-related variables
-pub fn filter_run_vars(env:&HashMap<String, String>) -> HashMap<String, String> {
+pub fn filter_run_vars(
+	env:&HashMap<String, String>,
+) -> HashMap<String, String> {
 	let run_prefixes = [
 		"NODE_",
 		"HOT_",
@@ -308,7 +330,9 @@ pub fn filter_run_vars(env:&HashMap<String, String>) -> HashMap<String, String> 
 	];
 
 	env.iter()
-		.filter(|(k, _)| run_prefixes.iter().any(|prefix| k.starts_with(prefix)))
+		.filter(|(k, _)| {
+			run_prefixes.iter().any(|prefix| k.starts_with(prefix))
+		})
 		.map(|(k, v)| (k.clone(), v.clone()))
 		.collect()
 }

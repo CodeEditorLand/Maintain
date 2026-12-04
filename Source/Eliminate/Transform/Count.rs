@@ -15,7 +15,14 @@ use proc_macro2::{TokenStream, TokenTree};
 use syn::{
 	Pat,
 	Stmt,
-	visit::{Visit, visit_block, visit_expr_closure, visit_expr_for_loop, visit_expr_loop, visit_expr_while},
+	visit::{
+		Visit,
+		visit_block,
+		visit_expr_closure,
+		visit_expr_for_loop,
+		visit_expr_loop,
+		visit_expr_while,
+	},
 };
 
 // ---------------------------------------------------------------------------
@@ -46,7 +53,17 @@ pub fn CountReferences(Target:&str, Stmts:&[Stmt]) -> (usize, bool, bool) {
 			break;
 		}
 
-		let mut Counter = ExprCounter { Target, Count:0, InClosure:false, InLoop:false, InsideLoop:false };
+		let mut Counter = ExprCounter {
+			Target,
+
+			Count:0,
+
+			InClosure:false,
+
+			InLoop:false,
+
+			InsideLoop:false,
+		};
 
 		Counter.visit_stmt(Stmt);
 
@@ -193,9 +210,13 @@ pub fn CountIdentsInTokenStream(Tokens:&TokenStream, Target:&str) -> usize {
 		match Tree {
 			TokenTree::Ident(I) if I.to_string() == Target => Count += 1,
 
-			TokenTree::Group(G) => Count += CountIdentsInTokenStream(&G.stream(), Target),
+			TokenTree::Group(G) => {
+				Count += CountIdentsInTokenStream(&G.stream(), Target)
+			},
 
-			TokenTree::Literal(Lit) => Count += CountIdentInFormatLiteral(&Lit.to_string(), Target),
+			TokenTree::Literal(Lit) => {
+				Count += CountIdentInFormatLiteral(&Lit.to_string(), Target)
+			},
 
 			_ => {},
 		}
@@ -209,7 +230,11 @@ pub fn CountIdentInFormatLiteral(Lit:&str, Target:&str) -> usize {
 		return 0;
 	}
 
-	let Inner:&str = if Lit.starts_with('"') { &Lit[1..Lit.len().saturating_sub(1)] } else { Lit };
+	let Inner:&str = if Lit.starts_with('"') {
+		&Lit[1..Lit.len().saturating_sub(1)]
+	} else {
+		Lit
+	};
 
 	let SearchFor = format!("{{{Target}");
 
@@ -228,7 +253,10 @@ pub fn CountIdentInFormatLiteral(Lit:&str, Target:&str) -> usize {
 			if !IsEscaped {
 				let After = &Bytes[Pos + PatBytes.len()..];
 
-				if After.first().map_or(false, |&B| B == b'}' || B == b':' || B == b'!') {
+				if After
+					.first()
+					.map_or(false, |&B| B == b'}' || B == b':' || B == b'!')
+				{
 					Count += 1;
 				}
 			}
@@ -240,13 +268,14 @@ pub fn CountIdentInFormatLiteral(Lit:&str, Target:&str) -> usize {
 	Count
 }
 
-fn BlockShadowsTarget(Stmts:&[Stmt], Target:&str) -> bool { Stmts.iter().any(|S| IsTopLevelShadow(S, Target)) }
+fn BlockShadowsTarget(Stmts:&[Stmt], Target:&str) -> bool {
+	Stmts.iter().any(|S| IsTopLevelShadow(S, Target))
+}
 
 fn ClosureParamShadows(Closure:&syn::ExprClosure, Target:&str) -> bool {
-	Closure
-		.inputs
-		.iter()
-		.any(|P| if let Pat::Ident(PIdent) = P { PIdent.ident == Target } else { false })
+	Closure.inputs.iter().any(|P| {
+		if let Pat::Ident(PIdent) = P { PIdent.ident == Target } else { false }
+	})
 }
 
 // ---------------------------------------------------------------------------
@@ -362,7 +391,8 @@ mod Tests {
 
 	#[test]
 	fn ClosureCaptureDetected() {
-		let S = Stmts("fn f() { let X = heavy(); let F = move || X; call(F); }");
+		let S =
+			Stmts("fn f() { let X = heavy(); let F = move || X; call(F); }");
 
 		let (Count, InClosure, _) = CountReferences("X", &S[1..]);
 

@@ -16,7 +16,9 @@ use std::collections::HashMap;
 //=============================================================================
 
 /// Expected environment variables for each profile
-fn get_expected_env_vars(profile_name:&str) -> Vec<(&'static str, &'static str)> {
+fn get_expected_env_vars(
+	profile_name:&str,
+) -> Vec<(&'static str, &'static str)> {
 	match profile_name {
 		"debug" => {
 			vec![
@@ -108,9 +110,15 @@ fn test_config_loader_load() {
 	let config = result.unwrap();
 
 	// Verify basic properties
-	assert_eq!(config.version, "1.0.0", "Configuration version should be 1.0.0");
+	assert_eq!(
+		config.version, "1.0.0",
+		"Configuration version should be 1.0.0"
+	);
 
-	assert!(!config.profiles.is_empty(), "Configuration should have at least one profile");
+	assert!(
+		!config.profiles.is_empty(),
+		"Configuration should have at least one profile"
+	);
 
 	// Verify expected profiles exist
 	let expected_profiles = vec!["debug", "production", "release"];
@@ -124,7 +132,10 @@ fn test_config_loader_load() {
 	}
 
 	// Verify templates exist
-	assert!(config.templates.is_some(), "Configuration should have templates defined");
+	assert!(
+		config.templates.is_some(),
+		"Configuration should have templates defined"
+	);
 
 	let templates = config.templates.as_ref().unwrap();
 
@@ -150,7 +161,10 @@ fn test_config_loader_get_profile_debug() {
 
 	let debug_profile = profile.unwrap();
 
-	assert!(debug_profile.description.is_some(), "Debug profile should have a description");
+	assert!(
+		debug_profile.description.is_some(),
+		"Debug profile should have a description"
+	);
 
 	assert!(
 		debug_profile.env.is_some(),
@@ -180,7 +194,10 @@ fn test_config_loader_get_profile_production() {
 
 	let profile = get_profile(&config, "production");
 
-	assert!(profile.is_some(), "Production profile should exist in configuration");
+	assert!(
+		profile.is_some(),
+		"Production profile should exist in configuration"
+	);
 
 	let prod_profile = profile.unwrap();
 
@@ -289,12 +306,17 @@ fn test_execute_profile_script_debug() {
 
 	let config = load(".").expect("Failed to load configuration");
 
-	let profile = get_profile(&config, "debug").expect("Profile 'debug' not found");
+	let profile =
+		get_profile(&config, "debug").expect("Profile 'debug' not found");
 
-	let script_path = profile.rhai_script.as_ref().expect("No Rhai script defined for debug profile");
+	let script_path = profile
+		.rhai_script
+		.as_ref()
+		.expect("No Rhai script defined for debug profile");
 
 	// Construct full script path
-	let full_script_path = std::path::Path::new(".").join(".vscode").join(script_path);
+	let full_script_path =
+		std::path::Path::new(".").join(".vscode").join(script_path);
 
 	if !full_script_path.exists() {
 		panic!("Script file not found: {}", full_script_path.display());
@@ -312,7 +334,11 @@ fn test_execute_profile_script_debug() {
 		target_triple:None,
 	};
 
-	let result = execute_profile_script(&engine, full_script_path.to_str().unwrap(), &context);
+	let result = execute_profile_script(
+		&engine,
+		full_script_path.to_str().unwrap(),
+		&context,
+	);
 
 	assert!(
 		result.is_ok(),
@@ -330,7 +356,10 @@ fn test_execute_profile_script_debug() {
 		script_result.error
 	);
 
-	assert!(!script_result.env_vars.is_empty(), "Script should return environment variables");
+	assert!(
+		!script_result.env_vars.is_empty(),
+		"Script should return environment variables"
+	);
 
 	// Verify expected environment variables
 	let expected = get_expected_env_vars("debug");
@@ -359,14 +388,16 @@ fn test_execute_profile_script_production() {
 
 	let config = load(".").expect("Failed to load configuration");
 
-	let profile = get_profile(&config, "production").expect("Profile 'production' not found");
+	let profile = get_profile(&config, "production")
+		.expect("Profile 'production' not found");
 
 	let script_path = profile
 		.rhai_script
 		.as_ref()
 		.expect("No Rhai script defined for production profile");
 
-	let full_script_path = std::path::Path::new(".").join(".vscode").join(script_path);
+	let full_script_path =
+		std::path::Path::new(".").join(".vscode").join(script_path);
 
 	if !full_script_path.exists() {
 		panic!("Script file not found: {}", full_script_path.display());
@@ -384,7 +415,11 @@ fn test_execute_profile_script_production() {
 		target_triple:None,
 	};
 
-	let result = execute_profile_script(&engine, full_script_path.to_str().unwrap(), &context);
+	let result = execute_profile_script(
+		&engine,
+		full_script_path.to_str().unwrap(),
+		&context,
+	);
 
 	assert!(
 		result.is_ok(),
@@ -396,7 +431,10 @@ fn test_execute_profile_script_production() {
 
 	assert!(script_result.success, "Script execution should report success");
 
-	assert!(script_result.error.is_none(), "Script execution should not have errors");
+	assert!(
+		script_result.error.is_none(),
+		"Script execution should not have errors"
+	);
 
 	// Verify expected environment variables
 	let expected = get_expected_env_vars("production");
@@ -425,14 +463,16 @@ fn test_execute_profile_script_release() {
 
 	let config = load(".").expect("Failed to load configuration");
 
-	let profile = get_profile(&config, "release").expect("Profile 'release' not found");
+	let profile =
+		get_profile(&config, "release").expect("Profile 'release' not found");
 
 	let script_path = profile
 		.rhai_script
 		.as_ref()
 		.expect("No Rhai script defined for release profile");
 
-	let full_script_path = std::path::Path::new(".").join(".vscode").join(script_path);
+	let full_script_path =
+		std::path::Path::new(".").join(".vscode").join(script_path);
 
 	if !full_script_path.exists() {
 		panic!("Script file not found: {}", full_script_path.display());
@@ -450,7 +490,11 @@ fn test_execute_profile_script_release() {
 		target_triple:None,
 	};
 
-	let result = execute_profile_script(&engine, full_script_path.to_str().unwrap(), &context);
+	let result = execute_profile_script(
+		&engine,
+		full_script_path.to_str().unwrap(),
+		&context,
+	);
 
 	assert!(
 		result.is_ok(),
@@ -462,7 +506,10 @@ fn test_execute_profile_script_release() {
 
 	assert!(script_result.success, "Script execution should report success");
 
-	assert!(script_result.error.is_none(), "Script execution should not have errors");
+	assert!(
+		script_result.error.is_none(),
+		"Script execution should not have errors"
+	);
 
 	// Verify expected environment variables
 	let expected = get_expected_env_vars("release");
@@ -499,31 +546,41 @@ fn test_env_var_structure_has_required_keys() {
 
 	let engine = create_engine();
 
-	let required_function_names = vec!["get_env_vars", "pre_build_hook", "post_build_hook"];
+	let required_function_names =
+		vec!["get_env_vars", "pre_build_hook", "post_build_hook"];
 
 	for profile_name in &["debug", "production", "release"] {
-		let profile = get_profile(&config, profile_name).expect(&format!("Profile '{}' not found", profile_name));
+		let profile = get_profile(&config, profile_name)
+			.expect(&format!("Profile '{}' not found", profile_name));
 
 		let script_path = profile
 			.rhai_script
 			.as_ref()
 			.expect(&format!("No Rhai script defined for {}", profile_name));
 
-		let full_script_path = std::path::Path::new(".").join(".vscode").join(script_path);
+		let full_script_path =
+			std::path::Path::new(".").join(".vscode").join(script_path);
 
 		if !full_script_path.exists() {
 			panic!("Script file not found: {}", full_script_path.display());
 		}
 
 		let ast = load_script(&engine, full_script_path.to_str().unwrap())
-			.expect(&format!("Failed to load script for profile '{}'", profile_name));
+			.expect(&format!(
+				"Failed to load script for profile '{}'",
+				profile_name
+			));
 
 		// Verify that get_env_vars can be called directly
 		let scope = Scope::new();
 
 		let result = engine.call_fn(scope, &ast, "get_env_vars", ());
 
-		assert!(result.is_ok(), "get_env_vars should be callable in profile '{}'", profile_name);
+		assert!(
+			result.is_ok(),
+			"get_env_vars should be callable in profile '{}'",
+			profile_name
+		);
 
 		// Verify the function returns a map
 		let dynamic = result.unwrap();
@@ -557,14 +614,16 @@ fn test_env_vars_match_static_config() {
 	let config = load(".").expect("Failed to load configuration");
 
 	for profile_name in &["debug", "production", "release"] {
-		let profile = get_profile(&config, profile_name).expect(&format!("Profile '{}' not found", profile_name));
+		let profile = get_profile(&config, profile_name)
+			.expect(&format!("Profile '{}' not found", profile_name));
 
 		let script_path = profile
 			.rhai_script
 			.as_ref()
 			.expect(&format!("No Rhai script defined for {}", profile_name));
 
-		let full_script_path = std::path::Path::new(".").join(".vscode").join(script_path);
+		let full_script_path =
+			std::path::Path::new(".").join(".vscode").join(script_path);
 
 		if !full_script_path.exists() {
 			continue;
@@ -582,8 +641,15 @@ fn test_env_vars_match_static_config() {
 			target_triple:None,
 		};
 
-		let script_result = execute_profile_script(&engine, full_script_path.to_str().unwrap(), &context)
-			.expect(&format!("Failed to execute script for profile '{}'", profile_name));
+		let script_result = execute_profile_script(
+			&engine,
+			full_script_path.to_str().unwrap(),
+			&context,
+		)
+		.expect(&format!(
+			"Failed to execute script for profile '{}'",
+			profile_name
+		));
 
 		let static_env = resolve_profile_env(&config, profile_name);
 
@@ -595,7 +661,8 @@ fn test_env_vars_match_static_config() {
 			assert_eq!(
 				dynamic_debug,
 				Some(static_debug),
-				"Debug value should match between static config and Rhai script for profile '{}'",
+				"Debug value should match between static config and Rhai \
+				 script for profile '{}'",
 				profile_name
 			);
 		}
@@ -606,7 +673,8 @@ fn test_env_vars_match_static_config() {
 			assert_eq!(
 				dynamic_node_env,
 				Some(static_node_env),
-				"NODE_ENV value should match between static config and Rhai script for profile '{}'",
+				"NODE_ENV value should match between static config and Rhai \
+				 script for profile '{}'",
 				profile_name
 			);
 		}

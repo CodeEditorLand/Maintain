@@ -389,7 +389,8 @@ pub struct Templates {
 /// let debug_profile = config.profiles.get("debug");
 /// ```
 pub fn load(workspace_root:&str) -> Result<LandConfig, String> {
-	let config_path = Path::new(workspace_root).join(".vscode").join("land-config.json");
+	let config_path =
+		Path::new(workspace_root).join(".vscode").join("land-config.json");
 
 	load_config(&config_path)
 }
@@ -413,13 +414,18 @@ pub fn load(workspace_root:&str) -> Result<LandConfig, String> {
 /// ```
 pub fn load_config(config_path:&Path) -> Result<LandConfig, String> {
 	if !config_path.exists() {
-		return Err(format!("Configuration file not found: {}", config_path.display()));
+		return Err(format!(
+			"Configuration file not found: {}",
+			config_path.display()
+		));
 	}
 
-	let content = std::fs::read_to_string(config_path).map_err(|e| format!("Failed to read config file: {}", e))?;
+	let content = std::fs::read_to_string(config_path)
+		.map_err(|e| format!("Failed to read config file: {}", e))?;
 
 	// Parse JSON5 (using json5 crate for comment support)
-	let config:LandConfig = json5::from_str(&content).map_err(|e| format!("Failed to parse config JSON: {}", e))?;
+	let config:LandConfig = json5::from_str(&content)
+		.map_err(|e| format!("Failed to parse config JSON: {}", e))?;
 
 	Ok(config)
 }
@@ -434,7 +440,11 @@ pub fn load_config(config_path:&Path) -> Result<LandConfig, String> {
 /// # Returns
 ///
 /// Option containing the profile if found
-pub fn get_profile<'a>(config:&'a LandConfig, profile_name:&str) -> Option<&'a Profile> {
+pub fn get_profile<'a>(
+	config:&'a LandConfig,
+
+	profile_name:&str,
+) -> Option<&'a Profile> {
 	config.profiles.get(profile_name)
 }
 
@@ -476,7 +486,11 @@ pub fn get_workbench_type(config:&LandConfig, profile_name:&str) -> String {
 /// # Returns
 ///
 /// Option containing the workbench features if found
-pub fn get_workbench_features<'a>(config:&'a LandConfig, workbench_type:&str) -> Option<&'a WorkbenchFeatures> {
+pub fn get_workbench_features<'a>(
+	config:&'a LandConfig,
+
+	workbench_type:&str,
+) -> Option<&'a WorkbenchFeatures> {
 	if let Some(workbench_config) = &config.workbench {
 		if let Some(features) = &workbench_config.features {
 			return features.get(workbench_type);
@@ -499,7 +513,11 @@ pub fn get_workbench_features<'a>(config:&'a LandConfig, workbench_type:&str) ->
 /// # Returns
 ///
 /// HashMap of all environment variables for the profile
-pub fn resolve_profile_env(config:&LandConfig, profile_name:&str) -> HashMap<String, String> {
+pub fn resolve_profile_env(
+	config:&LandConfig,
+
+	profile_name:&str,
+) -> HashMap<String, String> {
 	let mut env_vars = HashMap::new();
 
 	// Start with template values
@@ -538,7 +556,11 @@ pub fn resolve_profile_env(config:&LandConfig, profile_name:&str) -> HashMap<Str
 /// # Returns
 ///
 /// HashMap of all feature flags for the profile
-pub fn resolve_profile_features(config:&LandConfig, profile_name:&str) -> HashMap<String, bool> {
+pub fn resolve_profile_features(
+	config:&LandConfig,
+
+	profile_name:&str,
+) -> HashMap<String, bool> {
 	let mut features = HashMap::new();
 
 	// Start with default feature values
@@ -571,11 +593,14 @@ pub fn resolve_profile_features(config:&LandConfig, profile_name:&str) -> HashMa
 /// # Returns
 ///
 /// HashMap of FEATURE_* environment variables
-pub fn features_to_env(features:&HashMap<String, bool>) -> HashMap<String, String> {
+pub fn features_to_env(
+	features:&HashMap<String, bool>,
+) -> HashMap<String, String> {
 	let mut env_vars = HashMap::new();
 
 	for (name, value) in features {
-		let env_key = format!("FEATURE_{}", name.to_uppercase().replace("-", "_"));
+		let env_key =
+			format!("FEATURE_{}", name.to_uppercase().replace("-", "_"));
 
 		env_vars.insert(env_key, value.to_string());
 	}
@@ -593,7 +618,11 @@ pub fn features_to_env(features:&HashMap<String, bool>) -> HashMap<String, Strin
 /// # Returns
 ///
 /// Option containing the build command if found
-pub fn get_build_command(config:&LandConfig, profile_name:&str) -> Option<String> {
+pub fn get_build_command(
+	config:&LandConfig,
+
+	profile_name:&str,
+) -> Option<String> {
 	config.build_commands.as_ref()?.get(profile_name).cloned()
 }
 
@@ -625,6 +654,9 @@ mod tests {
 
 		assert_eq!(env.get("FEATURE_TAURI_IPC"), Some(&"true".to_string()));
 
-		assert_eq!(env.get("FEATURE_WIND_SERVICES"), Some(&"false".to_string()));
+		assert_eq!(
+			env.get("FEATURE_WIND_SERVICES"),
+			Some(&"false".to_string())
+		);
 	}
 }

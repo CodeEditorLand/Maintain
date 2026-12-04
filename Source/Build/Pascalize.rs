@@ -125,8 +125,9 @@ pub fn Pascalize(Text:&str) -> String {
 		.map(|s| {
 			let mut c = s.chars();
 
-			c.next()
-				.map_or(String::new(), |f| f.to_uppercase().collect::<String>() + c.as_str())
+			c.next().map_or(String::new(), |f| {
+				f.to_uppercase().collect::<String>() + c.as_str()
+			})
 		})
 		.collect()
 }

@@ -66,8 +66,9 @@ use std::collections::HashMap;
 ///
 /// let script = HashMap::from([("RUST_LOG", "debug".to_string())]);
 ///
-/// let final_env =
-/// 	EnvironmentResolver::resolve_full(templates, profile, workbench, features, script, true);
+/// let final_env = EnvironmentResolver::resolve_full(
+/// 	templates, profile, workbench, features, script, true,
+/// );
 /// ```
 pub fn ResolveFull(
 	template_env:HashMap<String, String>,
@@ -87,7 +88,9 @@ pub fn ResolveFull(
 	// Start with current environment if requested
 	if preserve_current {
 		for (key, value) in std::env::vars_os() {
-			if let (Ok(key_str), Ok(value_str)) = (key.into_string(), value.into_string()) {
+			if let (Ok(key_str), Ok(value_str)) =
+				(key.into_string(), value.into_string())
+			{
 				resolved.insert(key_str, value_str);
 			}
 		}
@@ -224,7 +227,11 @@ pub fn format_env(env_vars:&HashMap<String, String>) -> String {
 /// # Returns
 ///
 /// Result indicating success or list of missing variables
-pub fn validate_required(env_vars:&HashMap<String, String>, required:&[&str]) -> Result<(), Vec<String>> {
+pub fn validate_required(
+	env_vars:&HashMap<String, String>,
+
+	required:&[&str],
+) -> Result<(), Vec<String>> {
 	let missing:Vec<String> = required
 		.iter()
 		.filter(|var| !env_vars.contains_key(&var.to_string()))
@@ -264,11 +271,14 @@ pub fn generate_workbench_env(workbench_type:&str) -> HashMap<String, String> {
 /// # Returns
 ///
 /// HashMap of FEATURE_* environment variables
-pub fn generate_feature_env(features:&HashMap<String, bool>) -> HashMap<String, String> {
+pub fn generate_feature_env(
+	features:&HashMap<String, bool>,
+) -> HashMap<String, String> {
 	features
 		.iter()
 		.map(|(name, value)| {
-			let env_key = format!("FEATURE_{}", name.to_uppercase().replace('-', "_"));
+			let env_key =
+				format!("FEATURE_{}", name.to_uppercase().replace('-', "_"));
 
 			(env_key, value.to_string())
 		})
@@ -315,7 +325,10 @@ fn ExpandVariables(env_vars:&mut HashMap<String, String>) {
 				let VarName = &Expanded[AbsOpen + 2..AbsOpen + Close];
 
 				if let Some(Replacement) = Original.get(VarName) {
-					Expanded.replace_range(AbsOpen..AbsOpen + Close + 1, Replacement);
+					Expanded.replace_range(
+						AbsOpen..AbsOpen + Close + 1,
+						Replacement,
+					);
 
 					// Continue from after the replacement
 					Start = AbsOpen + Replacement.len();
@@ -343,9 +356,15 @@ mod tests {
 
 	#[test]
 	fn test_resolve() {
-		let template = HashMap::from([(String::from("A"), "1".to_string()), (String::from("B"), "2".to_string())]);
+		let template = HashMap::from([
+			(String::from("A"), "1".to_string()),
+			(String::from("B"), "2".to_string()),
+		]);
 
-		let profile = HashMap::from([(String::from("B"), "3".to_string()), (String::from("C"), "4".to_string())]);
+		let profile = HashMap::from([
+			(String::from("B"), "3".to_string()),
+			(String::from("C"), "4".to_string()),
+		]);
 
 		let script = HashMap::from([(String::from("C"), "5".to_string())]);
 
@@ -379,12 +398,18 @@ mod tests {
 
 		assert_eq!(env.get("FEATURE_TAURI_IPC"), Some(&"true".to_string()));
 
-		assert_eq!(env.get("FEATURE_WIND_SERVICES"), Some(&"false".to_string()));
+		assert_eq!(
+			env.get("FEATURE_WIND_SERVICES"),
+			Some(&"false".to_string())
+		);
 	}
 
 	#[test]
 	fn test_validate_required() {
-		let env = HashMap::from([("A".to_string(), "1".to_string()), ("B".to_string(), "2".to_string())]);
+		let env = HashMap::from([
+			("A".to_string(), "1".to_string()),
+			("B".to_string(), "2".to_string()),
+		]);
 
 		assert!(validate_required(&env, &["A", "B"]).is_ok());
 
