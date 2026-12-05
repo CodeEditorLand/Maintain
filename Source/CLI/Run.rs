@@ -235,9 +235,37 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Legacy { Command }) => {
-			crate::Build::Run::Fn();
+			let LandRoot = Resolve::Fn()?;
 
-			Ok(())
+			let (Program, Args) = match Command.split_first() {
+				Some((Program, Args)) => (Program, Args),
+
+				None => {
+					return Err(crate::Runtime::Error::Enum::Refused(
+						"legacy: name a command after `--`".to_string(),
+					));
+				},
+			};
+
+			let Borrowed:Vec<&str> =
+				Args.iter().map(|Each| Each.as_str()).collect();
+
+			let Done = crate::Runtime::Command::Run::Fn(
+				Program, &Borrowed, &LandRoot,
+			)?;
+
+			print!("{}{}", Done.Stdout, Done.Stderr);
+
+			match Done.Code {
+				0 => Ok(()),
+
+				Code => {
+					Err(crate::Runtime::Error::Enum::Refused(format!(
+						"legacy: {} exited {}",
+						Program, Code
+					)))
+				},
+			}
 		},
 
 		None => Ok(()),

@@ -3,7 +3,8 @@
 //! ## What this is
 //!
 //! One sweep over the tree's repositories: stage every change, commit it
-//! with the caller's `git ecommit` alias when that exists, push, then pull.
+//! with the same command the caller's `ecommit` alias names, push, then
+//! pull.
 //!
 //! ## Why it exists
 //!
@@ -13,22 +14,24 @@
 //! once, and a repository that fails is reported and skipped rather than
 //! ending the pass.
 //!
-//! `git ecommit` is the caller's convenience alias, not a git builtin. It is
-//! detected once, before the sweep, so a machine without it degrades to
-//! add/push/pull with one warning instead of one warning per repository.
+//! The commit is this crate's own, not a call to `git ecommit`: that alias
+//! lives in one machine's `~/.gitconfig`, and a sweep that depends on it
+//! commits nothing anywhere else. The command it names -
+//! `git commit -a --allow-empty-message -m ""` - is written here once, so
+//! every checkout commits the same way.
 //!
 //! ## What it refuses
 //!
-//! - A missing alias as a failure: the commit step is skipped, and the rest of
-//!   the sweep still runs.
+//! - A missing alias as a dependency: the commit command is built here, so
+//!   no `.gitconfig` is required.
 //! - A failure that ends the sweep: a repository whose push is rejected is
 //!   reported and the next repository is still saved.
 //! - A write on `--DryRun`: the repository list is printed and nothing runs.
 //! - A guessed repository: the list comes from `Repository::Tree`, so the sweep
 //!   and `repository status` see the same tree.
 //!
-//! Implementation detail: `Has`, `Step`, `Ecommit` and `Word` are the
-//! sweep's own, used only by `Fn`.
+//! Implementation detail: `Step` and `Commit` are the sweep's own, used only
+//! by `Fn`.
 
 use std::path::Path;
 
@@ -41,12 +44,9 @@ use crate::Runtime::{
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	let Tree = crate::Repository::Tree::Fn(LandRoot)?;
 
-	let Ecommit = Ecommit(LandRoot);
-
 	println!(
-		"repository\tsave\t{}\trepositories\tecommit\t{}",
-		Tree.len(),
-		Ecommit
+		"repository	save	{}	repositories	commit	programmatic",
+		Tree.len()
 	);
 
 	let mut Saved = 0usize;
@@ -62,9 +62,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 		Step(&Target.Path, &["add", "."], "add");
 
-		if Ecommit {
-			Step(&Target.Path, &["ecommit"], "ecommit");
-		}
+		Commit(&Target.Path);
 
 		Step(&Target.Path, &["push"], "push");
 
@@ -78,22 +76,44 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	Ok(())
 }
 
-/// Whether the caller's `git ecommit` alias or binary exists.
-fn Ecommit(LandRoot:&Path) -> bool {
-	if Has(LandRoot, "git", &["config", "--get", "alias.ecommit"]) {
-		return true;
-	}
+/// Commit every staged change with the empty message the alias allows.
+///
+/// The command is the one the caller's `ecommit` alias names. A repository
+/// with nothing staged exits non-zero with "nothing to commit", which is a
+/// normal state of a sweep rather than a failure, so it is not warned about.
+fn Commit(At:&Path) {
+	match Command::Run::Fn(
+		"git",
+		&["commit", "-a", "--allow-empty-message", "-m", ""],
+		At,
+	) {
+		Ok(Done) => {
+			match Done.Code {
+				0 => {},
 
-	!crate::Runtime::Command::Version::Fn("git-ecommit", &["--version"])
-		.is_empty()
-}
+				_ => {
+					let Quiet = Done.Stdout.contains("nothing to commit")
+						|| Done.Stderr.contains("nothing to commit")
+						|| Done.Stdout.contains("no changes added");
 
-/// Whether one command exits zero.
-fn Has(Cwd:&Path, Program:&str, Args:&[&str]) -> bool {
-	match Command::Run::Fn(Program, Args, Cwd) {
-		Ok(Done) => Done.Code == 0,
+					match Quiet {
+						true => {},
 
-		Err(_) => false,
+						false => {
+							eprintln!(
+								"  warn	{}	commit	exited {}",
+								At.display(),
+								Done.Code
+							);
+						},
+					}
+				},
+			}
+		},
+
+		Err(Cause) => {
+			eprintln!("  warn	{}	commit	{}", At.display(), Cause);
+		},
 	}
 }
 
