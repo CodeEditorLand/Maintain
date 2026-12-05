@@ -116,7 +116,7 @@ sequenceDiagram
 
 | Connecting Element | Direction     | Mechanism                            | Description                                                         |
 | :----------------- | :------------ | :----------------------------------- | :------------------------------------------------------------------ |
-| **Mountain**       | Build target  | `cargo build` subprocess             | Maintain compiles Mountain as part of the debug/release build group |
+| **Mountain**       | Build target  | `cargo build` subprocess             | Maintain compiles Mountain as part of the Build profiles |
 | **Air**            | Build target  | `cargo build` subprocess             | Air daemon compiled alongside Mountain                              |
 | **Echo**           | Build target  | `cargo build` subprocess             | Echo scheduler compiled as a dependency of Mountain                 |
 | **Rest**           | Build target  | `cargo build` subprocess             | Rest compiler binary built for use by Output                        |

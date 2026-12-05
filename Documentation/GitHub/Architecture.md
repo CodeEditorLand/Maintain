@@ -159,36 +159,36 @@ flowchart LR
 
 | Subcommand         | Arguments                                                                 | Purpose                                      |
 | ------------------ | ------------------------------------------------------------------------- | -------------------------------------------- |
-| `build`            | `--profile <name>` (short `-p`), `--dry-run`                              | Execute a build with the specified profile   |
-| `list-profiles`    | `--verbose` (short `-v`)                                                  | List all available build profiles            |
-| `show-profile`     | `<profile>`                                                               | Show details for a specific profile          |
-| `validate-profile` | `<profile>`                                                               | Validate a build profile                     |
-| `resolve`          | `--profile <name>` (short `-p`), `--format` (short `-f`, default `table`) | Show current environment variable resolution |
+| `Build`           | `--Profile <name>` (short `-p`), `--DryRun`                               | Execute a build with the specified profile   |
+| `ListProfiles`    | `--Verbose` (short `-v`)                                                  | List all available build profiles            |
+| `ShowProfile`     | `<profile>`                                                               | Show details for a specific profile          |
+| `ValidateProfile` | `<profile>`                                                               | Validate a build profile                     |
+| `Resolve`         | `--Profile <name>` (short `-p`), `--Format` (short `-f`, default `Table`) | Show current environment variable resolution |
 
 Profile names are trimmed, lowercased, and rejected when empty or containing
-spaces. `OutputFormat` accepts `table`, `json`, and `env`.
+spaces. `OutputFormat` accepts `Table` and `JSON`.
 
 ### Run CLI 💻
 
 | Subcommand         | Arguments                                                                     | Purpose                                              |
 | ------------------ | ----------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `run`              | `--profile <name>` (short `-p`), `--hot-reload` (default `true`), `--dry-run` | Execute a development run with the specified profile |
-| `list-profiles`    | `--verbose` (short `-v`)                                                      | List all available run profiles                      |
-| `show-profile`     | `<profile>`                                                                   | Show details for a specific profile                  |
-| `validate-profile` | `<profile>`                                                                   | Validate a run profile                               |
-| `resolve`          | `--profile <name>` (short `-p`), `--format` (short `-f`, default `table`)     | Show current environment variable resolution         |
+| `Run`              | `--Profile <name>` (short `-p`), `--HotReload` (default `true`), `--DryRun` | Execute a development run with the specified profile |
+| `ListProfiles`     | `--Verbose` (short `-v`)                                                    | List all available run profiles                      |
+| `ShowProfile`      | `<profile>`                                                                 | Show details for a specific profile                  |
+| `ValidateProfile`  | `<profile>`                                                                 | Validate a run profile                               |
+| `Resolve`          | `--Profile <name>` (short `-p`), `--Format` (short `-f`, default `Table`)   | Show current environment variable resolution         |
 
 ### Eliminate CLI 💻
 
 | Flag                     | Default                  | Purpose                                                       |
 | ------------------------ | ------------------------ | ------------------------------------------------------------- |
-| `--path` (short `-p`)    | `.`                      | File or directory to process                                  |
-| `--glob` (short `-g`)    | `**/*.rs`                | Glob pattern relative to `--path`                             |
-| `--dry-run` (short `-d`) | `false`                  | Preview changes without writing files                         |
-| `--max-size`             | `DefaultMaxSize` (`100`) | Maximum `AST` node count for an inlinable initialiser         |
-| `--inline-comments`      | `false`                  | Inline bindings that carry leading doc-comments or attributes |
-| `--verbose` (short `-v`) | `false`                  | Print a line for every binding that is inlined                |
-| `--reformat`             | `false`                  | Reformat the entire file with `prettyplease` after inlining   |
+| `--Path` (short `-p`)         | `.`                      | File or directory to process                                  |
+| `--Glob` (short `-g`)         | `**/*.rs`                | Glob pattern relative to `--Path`                             |
+| `--DryRun` (short `-d`)       | `false`                  | Preview changes without writing files                         |
+| `--MaxSize`                   | `DefaultMaxSize` (`100`) | Maximum `AST` node count for an inlinable initialiser         |
+| `--InlineComments`            | `false`                  | Inline bindings that carry leading doc-comments or attributes |
+| `--Verbose` (short `-v`)      | `false`                  | Print a line for every binding that is inlined                |
+| `--Reformat`                  | `false`                  | Reformat the entire file with `prettyplease` after inlining   |
 
 ---
 
@@ -435,7 +435,7 @@ and lists targets `x86_64-unknown-linux-gnu`, `x86_64-apple-darwin`, and
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | Deterministic builds         | Explicit environment variable declarations - no implicit tool versions or undeclared dependencies                           |
 | `AST` transformation         | `Eliminate/Transform/Safe` enforces strict safety checks: no mutation, no closure captures, single-use only before inlining |
-| Dry-run mode                 | `--dry-run` flag previews all elimination changes without writing files                                                     |
+| Dry-run mode                 | `--DryRun` flag previews all elimination changes without writing files                                                     |
 | Type safety                  | Compile-time checked configuration editing via `toml_edit`, `json5`, and `plist`                                            |
 | CI reproducibility           | Same commit produces the same output on every machine - guaranteed by design                                                |
 | Read-only `Rhai` environment | `get_env` exposes read-only environment access; expression depth and operation limits are set to `0` (unlimited) by design  |
