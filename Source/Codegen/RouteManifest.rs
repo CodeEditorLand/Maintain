@@ -293,7 +293,7 @@ fn RenderManifest(Routes:&[Route::Struct], Stamp:&str) -> String {
 		"// GENERATED FILE - do NOT edit by hand.\n",
 		"//\n",
 		"// Module:       Generated/RouteManifest\n",
-		"// Regenerated:  Maintain codegen route\n",
+		"// Regenerated:  Maintain Codegen Route\n",
 		"// Purpose:      three sets of method / function names ",
 		"representing the\n",
 		"//               four-tier routing hierarchy:\n",

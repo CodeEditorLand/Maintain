@@ -198,7 +198,7 @@ a version.
   `Policy.cargo.reject` / `Policy.npm.reject` decide.
 
 Bumping the Tauri family is one edit to `effectiveLatest`, then
-`Maintain update pin`. `pin` writes `=x.y.z` into `[workspace.dependencies]`
+`Maintain Update Pin`. `pin` writes `=x.y.z` into `[workspace.dependencies]`
 and `[patch.crates-io]` (or a bare `x.y.z` when `cargo.pinStyle` is
 `"caret"`), and expands unfinished ranges (`1` or `1.2`) from `Cargo.lock`.
 
@@ -267,9 +267,9 @@ flowchart LR
 
 | Path                      | Module                                                    | Use Case                                                                  |
 | ------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `Maintain build`          | `Build/CLI` -> `Build/Rhai/ConfigLoader` -> `Build/Fn`    | Orchestrate deterministic builds from `.vscode/land-config.json` profiles |
-| `Maintain eliminate`      | `Eliminate/CLI` -> `Eliminate/Fn` -> `Transform` pipeline | Inline single-use `let` bindings across `Rust` source files               |
-| `Maintain run`            | `Run/CLI` -> `Run/Process` -> `Run/Profile`               | Launch dev server with hot-reload and profile config                      |
+| `Maintain Build`          | `Build/CLI` -> `Build/Rhai/ConfigLoader` -> `Build/Fn`    | Orchestrate deterministic builds from `.vscode/land-config.json` profiles |
+| `Maintain Eliminate`      | `Eliminate/CLI` -> `Eliminate/Fn` -> `Transform` pipeline | Inline single-use `let` bindings across `Rust` source files               |
+| `Maintain Run`            | `Run/CLI` -> `Run/Process` -> `Run/Profile`               | Launch dev server with hot-reload and profile config                      |
 | `Build/Fn` -> `TomlEdit`  | `toml_edit` crate                                         | Edit `Cargo.toml` with type-safe version bumps and dependency updates     |
 | `Build/Fn` -> `JsonEdit`  | `json5` crate                                             | Edit `JSON5` configuration files (e.g. `land-config.json`)                |
 | `Build/Fn` -> `PlistEdit` | `plist` crate                                             | Edit `Info.plist` and `Entitlements.plist`                                |
@@ -540,16 +540,16 @@ build itself:
 
 ```sh
 # Debug build (profile-aware, auto-signs the .app afterward)
-Element/Maintain/Target/release/Maintain build --profile debug-electron
+Element/Maintain/Target/release/Maintain Build --Profile debug-electron
 
 # Development runner with hot reload
-Element/Maintain/Target/release/Maintain run
+Element/Maintain/Target/release/Maintain Run
 
 # Release build
-Element/Maintain/Target/release/Maintain build --profile production
+Element/Maintain/Target/release/Maintain Build --Profile production
 
 # Ad-hoc re-sign of an already-built .app
-BundleLevel=debug Element/Maintain/Target/release/Maintain script sign
+BundleLevel=debug Element/Maintain/Target/release/Maintain Script Sign
 ```
 
 As a binary with subcommands (config-driven build/run, resolved from
@@ -557,17 +557,17 @@ As a binary with subcommands (config-driven build/run, resolved from
 
 ```sh
 # Build operations
-cargo run --bin Maintain -- build --profile debug-mountain
+cargo run --bin Maintain -- build --Profile debug-mountain
 cargo run --bin Maintain -- list-profiles --verbose
 cargo run --bin Maintain -- show-profile debug-mountain
-cargo run --bin Maintain -- resolve --profile debug-mountain --format table
+cargo run --bin Maintain -- resolve --Profile debug-mountain --format table
 
 # Dead-code elimination
 cargo run --bin Maintain -- eliminate --path ./Source --glob "**/*.rs"
-cargo run --bin Maintain -- eliminate --path ./Source/Foo.rs --dry-run
+cargo run --bin Maintain -- eliminate --path ./Source/Foo.rs --DryRun
 
 # Development runner
-cargo run --bin Maintain -- run --profile debug-mountain --hot-reload
+cargo run --bin Maintain -- run --Profile debug-mountain --hot-reload
 ```
 
 ### Key Dependencies 🧩

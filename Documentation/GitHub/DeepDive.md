@@ -39,13 +39,13 @@ graph TB
     end
 
     subgraph "Shell Scripts"
-        DebugSh["Maintain build\nDebug build entry"]
+        DebugSh["Maintain Build\nDebug build entry"]
         DevMountain["Dev-Mountain.sh\nMountain development mode"]
-        ReleaseSh["Maintain build\nRelease build entry"]
-        ProfileSh["Maintain script profile\nPerformance profiling"]
+        ReleaseSh["Maintain Build\nRelease build entry"]
+        ProfileSh["Maintain Script Profile\nPerformance profiling"]
         DebugAll["Debug/All.sh"]
-        DebugBuild["Maintain build"]
-        DebugRun["Maintain run"]
+        DebugBuild["Maintain Build"]
+        DebugRun["Maintain Run"]
         DebugWind["Debug/Wind.sh"]
     end
 
@@ -97,7 +97,7 @@ sequenceDiagram
     participant Process as Process Manager
     participant Config as Config Editor
 
-    Developer->>CLI: Maintain build --target aarch64-apple-darwin
+    Developer->>CLI: Maintain Build --target aarch64-apple-darwin
     CLI->>Rhai: Load build configuration script
     Rhai->>CLI: Build group definition
     CLI->>Config: Read Cargo.toml / package.json
@@ -140,10 +140,10 @@ sequenceDiagram
 
 | Script            | Purpose                                      |
 | :---------------- | :------------------------------------------- |
-| `Maintain build`        | Full debug build of all elements             |
+| `Maintain Build`        | Full debug build of all elements             |
 | `Dev-Mountain.sh` | Hot-reload development mode for Mountain     |
-| `Maintain build`      | Optimized release build with all elements    |
-| `Maintain script profile`      | Release build with profiling instrumentation |
+| `Maintain Build`      | Optimized release build with all elements    |
+| `Maintain Script Profile`      | Release build with profiling instrumentation |
 | `Debug/All.sh`    | Debug all components including frontend      |
 | `Debug/Wind.sh`   | Debug Wind TypeScript service layer only     |
 

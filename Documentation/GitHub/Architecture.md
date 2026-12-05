@@ -265,15 +265,15 @@ registers:
 
 | Script                 | Purpose                                      |
 | ---------------------- | -------------------------------------------- |
-| `Maintain build`             | Full debug build of all elements             |
+| `Maintain Build`             | Full debug build of all elements             |
 | `Dev-Mountain.sh`      | Hot-reload development mode for `Mountain`   |
-| `Maintain build`           | Optimized release build with all elements    |
-| `Maintain script profile`           | Release build with profiling instrumentation |
+| `Maintain Build`           | Optimized release build with all elements    |
+| `Maintain Script Profile`           | Release build with profiling instrumentation |
 | `Debug/All.sh`         | Debug all components including frontend      |
 | `Debug/Wind.sh`        | Debug `Wind` `TypeScript` service layer only |
-| `Maintain build`       | Profile-aware debug build                    |
-| `Maintain run`         | Hot-reload dev server                        |
-| `Maintain script sign` | Ad-hoc codesign + entitlements               |
+| `Maintain Build`       | Profile-aware debug build                    |
+| `Maintain Run`         | Hot-reload dev server                        |
+| `Maintain Script Sign` | Ad-hoc codesign + entitlements               |
 
 ---
 
@@ -287,7 +287,7 @@ sequenceDiagram
     participant Config as Config Editor
     participant Process as Process Manager
 
-    Developer->>CLI: Maintain build --target aarch64-apple-darwin
+    Developer->>CLI: Maintain Build --target aarch64-apple-darwin
     CLI->>Rhai: Load build configuration script
     Rhai->>CLI: Build group definition
     CLI->>Config: Read Cargo.toml and package.json
