@@ -8,8 +8,8 @@
 // WHY THIS EXISTS:
 // ================
 //
-// This module replaces `Land/Maintain/Script/TierEnvironment.sh`, the shell
-// every build sourced before it ran. The shell snapshotted the caller's
+// This module replaces the `TierEnvironment` shell helper, which every
+// build sourced before it ran. The shell snapshotted the caller's
 // variables, sourced `.env.Land` and its overlays, re-applied the snapshot,
 // derived `CargoFeatures` and the Cocoon `define` blob, and then invoked the
 // product merge. A child process cannot export a variable to its parent, so

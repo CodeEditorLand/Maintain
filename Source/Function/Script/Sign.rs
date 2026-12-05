@@ -8,9 +8,9 @@
 // WHY THIS EXISTS:
 // ================
 //
-// This module replaces `Land/Maintain/Script/SignBundle.sh`, the helper the
-// debug and release builds ran after the Tauri bundle was produced. Tauri's
-// ad-hoc signature does not bind the entitlements in `Entitlements.plist`,
+// This module replaces the `SignBundle` shell helper, which the debug and
+// release builds ran after the Tauri bundle was produced. Tauri's ad-hoc
+// signature does not bind the entitlements in `Entitlements.plist`,
 // so Cocoon's V8 crashes and the file pickers never get a TCC prompt. The
 // shell bundled the optional Air daemon, stripped extended attributes and
 // re-signed the bundle with an ad-hoc identity. Those are file copies and

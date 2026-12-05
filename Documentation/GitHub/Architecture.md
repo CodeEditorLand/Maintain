@@ -265,15 +265,15 @@ registers:
 
 | Script                 | Purpose                                      |
 | ---------------------- | -------------------------------------------- |
-| `Debug.sh`             | Full debug build of all elements             |
+| `Maintain build`             | Full debug build of all elements             |
 | `Dev-Mountain.sh`      | Hot-reload development mode for `Mountain`   |
-| `Release.sh`           | Optimized release build with all elements    |
-| `Profile.sh`           | Release build with profiling instrumentation |
+| `Maintain build`           | Optimized release build with all elements    |
+| `Maintain script profile`           | Release build with profiling instrumentation |
 | `Debug/All.sh`         | Debug all components including frontend      |
 | `Debug/Wind.sh`        | Debug `Wind` `TypeScript` service layer only |
-| `Debug/Build.sh`       | Profile-aware debug build                    |
-| `Debug/Run.sh`         | Hot-reload dev server                        |
-| `Script/SignBundle.sh` | Ad-hoc codesign + entitlements               |
+| `Maintain build`       | Profile-aware debug build                    |
+| `Maintain run`         | Hot-reload dev server                        |
+| `Maintain script sign` | Ad-hoc codesign + entitlements               |
 
 ---
 
@@ -282,14 +282,12 @@ registers:
 ```mermaid
 sequenceDiagram
     participant Developer as Developer / CI
-    participant Shell as Shell Script
     participant CLI as Maintain CLI
     participant Rhai as Rhai Engine
     participant Config as Config Editor
     participant Process as Process Manager
 
-    Developer->>Shell: ./Maintain/Release.sh
-    Shell->>CLI: Maintain release --target aarch64-apple-darwin
+    Developer->>CLI: Maintain build --target aarch64-apple-darwin
     CLI->>Rhai: Load build configuration script
     Rhai->>CLI: Build group definition
     CLI->>Config: Read Cargo.toml and package.json

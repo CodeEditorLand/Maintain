@@ -546,7 +546,7 @@ fn Governed(
 
 	Out.Notes.push(Note {
 		Text: format!(
-			"{} {} -> {} pending (Update.sh pin)",
+			"{} {} -> {} pending (update pin)",
 			Entry.Name, Version, To
 		),
 	});

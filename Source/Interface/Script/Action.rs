@@ -8,11 +8,11 @@
 // WHY THIS EXISTS:
 // ================
 //
-// `Profile.sh` is the one script in this family that takes a second word:
+// The `profile` script is the one in this family that takes a second word:
 // it lists the profiles, shows one, validates one, and lists the
 // workbenches and the features. Naming the five as variants means the
-// parser accepts exactly the words the script handled, and the dispatcher
-// matches them exhaustively instead of comparing strings.
+// parser accepts exactly those words, and the dispatcher matches them
+// exhaustively instead of comparing strings.
 //
 // WHAT IT REFUSES:
 // ================

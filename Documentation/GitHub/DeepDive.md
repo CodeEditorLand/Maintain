@@ -39,13 +39,13 @@ graph TB
     end
 
     subgraph "Shell Scripts"
-        DebugSh["Debug.sh\nDebug build entry"]
+        DebugSh["Maintain build\nDebug build entry"]
         DevMountain["Dev-Mountain.sh\nMountain development mode"]
-        ReleaseSh["Release.sh\nRelease build entry"]
-        ProfileSh["Profile.sh\nPerformance profiling"]
+        ReleaseSh["Maintain build\nRelease build entry"]
+        ProfileSh["Maintain script profile\nPerformance profiling"]
         DebugAll["Debug/All.sh"]
-        DebugBuild["Debug/Build.sh"]
-        DebugRun["Debug/Run.sh"]
+        DebugBuild["Maintain build"]
+        DebugRun["Maintain run"]
         DebugWind["Debug/Wind.sh"]
     end
 
@@ -92,14 +92,12 @@ graph TB
 ```mermaid
 sequenceDiagram
     participant Developer as Developer / CI
-    participant ShellScript as Shell Script
     participant CLI as Maintain CLI
     participant Rhai as Rhai Engine
     participant Process as Process Manager
     participant Config as Config Editor
 
-    Developer->>ShellScript: ./Maintain/Release.sh
-    ShellScript->>CLI: Maintain release --target aarch64-apple-darwin
+    Developer->>CLI: Maintain build --target aarch64-apple-darwin
     CLI->>Rhai: Load build configuration script
     Rhai->>CLI: Build group definition
     CLI->>Config: Read Cargo.toml / package.json
@@ -142,10 +140,10 @@ sequenceDiagram
 
 | Script            | Purpose                                      |
 | :---------------- | :------------------------------------------- |
-| `Debug.sh`        | Full debug build of all elements             |
+| `Maintain build`        | Full debug build of all elements             |
 | `Dev-Mountain.sh` | Hot-reload development mode for Mountain     |
-| `Release.sh`      | Optimized release build with all elements    |
-| `Profile.sh`      | Release build with profiling instrumentation |
+| `Maintain build`      | Optimized release build with all elements    |
+| `Maintain script profile`      | Release build with profiling instrumentation |
 | `Debug/All.sh`    | Debug all components including frontend      |
 | `Debug/Wind.sh`   | Debug Wind TypeScript service layer only     |
 

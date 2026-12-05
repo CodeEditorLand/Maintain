@@ -216,7 +216,7 @@ pub struct Argument {
 	pub Compiler:Option<String>,
 
 	/// Comma-joined Cargo features derived from `.env.Land` tier selections
-	/// by `Maintain/Script/TierEnvironment.sh`. When present and the build
+	/// by `Maintain script environment`. When present and the build
 	/// command is `pnpm tauri build [--debug]`, these are forwarded to Cargo
 	/// via `-- --features "<list>"` so tier-gated Rust code compiles in.
 	/// Example: "TierRemoteProcedureCallSharedMemory,TierLoggerRing".
@@ -224,7 +224,7 @@ pub struct Argument {
 	pub CargoFeatures:Option<String>,
 
 	/// JSON blob of `__LandTier_<Capability>__` replacement tokens produced
-	/// by `Maintain/Script/TierEnvironment.sh`. Cocoon's `TargetConfig.ts`
+	/// by `Maintain script environment`. Cocoon's `TargetConfig.ts`
 	/// merges it into its esbuild `define` options so tier constants compile
 	/// into the Cocoon bundle. Maintain only needs to pass it through to
 	/// the child process environment - no parsing happens here.

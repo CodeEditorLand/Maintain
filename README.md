@@ -161,6 +161,67 @@ operations:
 
 ---
 
+## Verbs
+
+`Maintain` is the only maintenance entry point in `Land`. From the repository
+root the binary is `Element/Maintain/Target/release/Maintain`; every command
+below writes `Maintain` for it. `policy`, `scopes`, `repository`, `update`,
+`format`, `codegen`, `script`, `release`, `integration`, `list`, `test`,
+`transfer` and `debug` each dispatch one family, and every family that can
+write also takes `--dry-run`.
+
+### Update modes
+
+`update` answers one question first: which authority wins when the manifests,
+the policy and the registry disagree. `Policy.json` names the default;
+`--mode` overrides it.
+
+| Mode                | Authority          | Cargo                                                | npm       | First install                                            |
+| ------------------- | ------------------ | ---------------------------------------------------- | --------- | -------------------------------------------------------- |
+| `defined` (default) | the manifests      | `cargo update` within declared ranges                | untouched | `pnpm install`                                           |
+| `outdated`          | the committed tree | nothing                                              | nothing   | `pnpm install --frozen-lockfile`, `cargo fetch --locked` |
+| `latest`            | the registry       | `cargo upgrade --incompatible --ignore-rust-version` | `ncu -u`  | after rewrite                                            |
+
+`outdated` is the "use the repository as shipped" answer for a fresh clone:
+the vendored, possibly stale, `Dependency` pins stay exactly as committed.
+`latest` is the "override it all" answer, and it is the only mode that writes
+a version.
+
+### Chain versus public
+
+`Policy.json`'s `registry` block splits every dependency in two:
+
+- **chain** - patched or vendored (`tauri*`, `wry`, `tao`, `muda`,
+  `tray-icon`). Land decides their version; the only legal value is
+  `effectiveLatest[name]`. The availability layer never sees them.
+- **public** - everything else. `cargo upgrade` / `ncu` propose, and
+  `Policy.cargo.reject` / `Policy.npm.reject` decide.
+
+Bumping the Tauri family is one edit to `effectiveLatest`, then
+`Maintain update pin`. `pin` writes `=x.y.z` into `[workspace.dependencies]`
+and `[patch.crates-io]` (or a bare `x.y.z` when `cargo.pinStyle` is
+`"caret"`), and expands unfinished ranges (`1` or `1.2`) from `Cargo.lock`.
+
+### The `Dependency` fence
+
+The update pass runs at the repository root but assumes no manifest belongs
+to a fork:
+
+- `Dependency/` is a **vendored fork tree** (a submodule). Its Tauri crates
+  are redirected into Land's graph by `[patch.crates-io]` in
+  `Land/Cargo.toml`. Bumping them from here would fight the patches.
+- `Element/` is a set of submodules whose crates are workspace members, so
+  `cargo update` at the root already covers them.
+- `pnpm-workspace.yaml` lists `Dependency/*/NPM/**`, so `ncu` at the root
+  would rewrite vendored `package.json` files.
+
+The boundary is explicit: `Dependency/<Vendor>/` is a wrapper this repo owns;
+the fork below `Dependency/<Vendor>/Dependency/` is not ours to update unless
+`--dangerous` asks for it. Nothing is ever committed, staged or
+submodule-bumped by this pass.
+
+---
+
 ## Core Architecture Principles 🏗️
 
 | Principle                    | Description                                                                                                                   | Key Components                                                                          |
@@ -188,7 +249,7 @@ flowchart LR
     ElimMod["Eliminate/CLI + Fn + Process<br/>batch processing"]:::maintain
     Transform["Eliminate/Transform<br/>AST inlining"]:::maintain
     RunMod["Run/CLI + Process + Profile<br/>dev runner"]:::maintain
-    Scripts["Land/Maintain shell scripts<br/>Build.sh + SignBundle.sh + Run.sh"]:::script
+    Scripts["Maintain verbs<br/>build + script sign + run"]:::script
     Outputs["Mountain binary and app bundle<br/>Cargo.toml and Info.plist"]:::artifact
 
     BuildCLI --> BuildFn
@@ -196,7 +257,7 @@ flowchart LR
     BuildCLI --> RunMod
     BuildCLI --> ElimMod
     BuildFn --> Editors
-    BuildCLI -.invokes.-> Scripts
+    BuildCLI -.dispatches.-> Scripts
     Scripts --> Outputs
     Editors --> Outputs
     ElimMod --> Transform
@@ -438,8 +499,7 @@ carries:
 - `features`
 - `environment variables`
 
-The sibling shell scripts under `Land/Maintain/` (`Debug/Build.sh`,
-`Release/Build.sh`, `Script/SignBundle.sh`) compile and code-sign the `Mountain`
+The `build` and `script sign` verbs compile and code-sign the `Mountain`
 binary. The embedded `Rhai` engine backs the config loader and environment
 resolver - it is not a user-facing scripting surface. Configuration editors
 modify `Cargo.toml` (version bumps, dependency updates), `JSON5` configs, and
@@ -475,21 +535,21 @@ cargo install Maintain
 
 ### Usage 💻
 
-At the Land monorepo root, `Maintain` is invoked through shell scripts that live
-in `Land/Maintain/` (outside this crate) and read `.vscode/land-config.json`:
+From the Land root, `Maintain` reads `.vscode/land-config.json` and runs the
+build itself:
 
 ```sh
 # Debug build (profile-aware, auto-signs the .app afterward)
-sh Maintain/Debug/Build.sh --profile debug-electron
+Element/Maintain/Target/release/Maintain build --profile debug-electron
 
 # Development runner with hot reload
-sh Maintain/Debug/Run.sh
+Element/Maintain/Target/release/Maintain run
 
 # Release build
-sh Maintain/Release/Build.sh
+Element/Maintain/Target/release/Maintain build --profile production
 
 # Ad-hoc re-sign of an already-built .app
-BundleLevel=debug sh Maintain/Script/SignBundle.sh
+BundleLevel=debug Element/Maintain/Target/release/Maintain script sign
 ```
 
 As a binary with subcommands (config-driven build/run, resolved from
@@ -583,7 +643,7 @@ flowchart LR
 | **`Mountain`**        | Builds and code-signs the `Mountain` native desktop shell binary                                                       |
 | **All Land Elements** | `Eliminate` operates on any `Rust` source tree in the Land Code Editor monorepo                                        |
 | **CI Pipelines**      | Unified CLI with subcommands for build, eliminate, and run - suitable for GitHub Actions and other CI systems          |
-| **Shell Scripts**     | Invoked by the sibling shell scripts under `Land/Maintain/` for platform-specific build steps (code signing, bundling) |
+| **`Maintain` Verbs**  | The `build`, `run` and `script sign` verbs do the platform-specific steps (code signing, bundling)                   |
 | **JSON5 Ecosystem**   | Reads standard `.vscode/land-config.json` (`JSON5`) for profile, workbench, and feature configuration                  |
 
 ---

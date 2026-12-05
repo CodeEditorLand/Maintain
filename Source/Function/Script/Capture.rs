@@ -8,8 +8,8 @@
 // WHY THIS EXISTS:
 // ================
 //
-// This module replaces `Land/Maintain/Script/PostHogCapture.sh`, the helper
-// the build sourced to mark a milestone in PostHog. The shell built a JSON
+// This module replaces the `PostHogCapture` shell helper, which the build
+// sourced to mark a milestone in PostHog. The shell built a JSON
 // payload from positional key/value pairs and posted it with `curl`. The
 // payload builder is native here; the transport is not, because this crate
 // has no HTTP client and adding one is a dependency decision this module

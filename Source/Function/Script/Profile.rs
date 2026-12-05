@@ -8,8 +8,8 @@
 // WHY THIS EXISTS:
 // ================
 //
-// This module replaces `Land/Maintain/Profile.sh`, the shell helper that
-// printed the profile table, one profile's environment and feature set, the
+// This module replaces the `Profile` shell helper, which printed the
+// profile table, one profile's environment and feature set, the
 // workbench table and the feature table. The shell kept the text in a
 // `case` statement and the validation list in a second one, so the two
 // could disagree. Here the profile is one value the list, the show and the

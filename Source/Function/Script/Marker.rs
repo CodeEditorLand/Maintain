@@ -8,9 +8,9 @@
 // WHY THIS EXISTS:
 // ================
 //
-// This module replaces `Land/Maintain/Script/ProfileMarker.sh`, the helper
-// the debug and release builds sourced after they resolved `$PROFILE`. The
-// shell compared the new profile with the marker the last build wrote and
+// This module replaces the `ProfileMarker` shell helper, which the debug
+// and release builds sourced after they resolved `$PROFILE`. The shell
+// compared the new profile with the marker the last build wrote and
 // wiped the output cache when the two differed, so the next build
 // regenerated the right entry point instead of reusing the other
 // workbench's. The belt-and-braces check is kept: an Electron build with no

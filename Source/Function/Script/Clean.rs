@@ -8,8 +8,8 @@
 // WHY THIS EXISTS:
 // ================
 //
-// This module replaces `Land/Maintain/Script/CleanGenerated.sh`, the helper
-// a build sourced when `Clean=true`. The shell wiped the TypeScript
+// This module replaces the `CleanGenerated` shell helper, which a build
+// sourced when `Clean=true`. The shell wiped the TypeScript
 // generated trees, recovered the Rust generated directories `tonic-prost`
 // needs to exist, bumped every `.proto` mtime so `cargo` reruns each
 // `build.rs`, and wiped the Output and Sky trees that would otherwise keep
