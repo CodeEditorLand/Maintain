@@ -8,6 +8,8 @@
 
 #![allow(non_snake_case)]
 
+use std::path::Path;
+
 use clap::{Parser, Subcommand};
 use Maintain::{Build, Eliminate, Function, Interface, Run};
 
@@ -117,6 +119,72 @@ enum Verb {
 		#[arg(long = "dry-run")]
 		DryRun:bool,
 	},
+
+	/// Plan or write a release: the version, its crates and its notes.
+	Release {
+		/// The version to write into every manifest that states one.
+		#[arg(long = "version")]
+		Version:String,
+
+		/// The revision the changelog starts after.
+		#[arg(long = "from")]
+		From:Option<String>,
+
+		/// The revision the changelog ends at, or `HEAD`.
+		#[arg(long = "to")]
+		To:Option<String>,
+
+		/// Print the plan and change nothing.
+		#[arg(long = "dry-run")]
+		DryRun:bool,
+
+		/// Write the version into every manifest that declares one.
+		#[arg(long = "apply")]
+		Apply:bool,
+	},
+
+	/// Print the branch state every integration decision reads.
+	Integration {
+		/// Ask for a merge: refused, because merges stay the owner's.
+		#[arg(long = "apply")]
+		Apply:bool,
+	},
+
+	/// List every crate and package with its name and version.
+	List,
+
+	/// Run the crate's tests, or check it, through cargo.
+	Test {
+		/// Run `cargo check` instead of `cargo test`.
+		#[arg(long = "check")]
+		Check:bool,
+
+		/// Print the command and run nothing.
+		#[arg(long = "dry-run")]
+		DryRun:bool,
+	},
+
+	/// Copy one tree into another, and only the files that differ.
+	Transfer {
+		/// The tree to copy from.
+		#[arg(long = "source")]
+		Source:String,
+
+		/// The tree to copy into.
+		#[arg(long = "destination")]
+		Destination:String,
+
+		/// Print the plan and change nothing.
+		#[arg(long = "dry-run")]
+		DryRun:bool,
+
+		/// Copy the files whose bytes differ.
+		#[arg(long = "apply")]
+		Apply:bool,
+	},
+
+	/// Print the resolved policy, the repositories and the manifests.
+	Debug,
 }
 
 /// Resolve the policy and print its one-line summary.
@@ -246,6 +314,83 @@ fn script(
 	.map_err(|Cause| Cause.to_string())
 }
 
+/// Plan or write one release over the tree.
+fn release(
+	Version:String,
+	From:Option<String>,
+	To:Option<String>,
+	DryRun:bool,
+	Apply:bool,
+) -> Result<(), String> {
+	let LandRoot =
+		Function::Root::Fn().map_err(|Cause| Cause.to_string())?;
+
+	Function::Release::Plan::Fn(
+		&LandRoot,
+		&Version,
+		From.as_deref(),
+		To.as_deref(),
+		DryRun,
+		Apply,
+	)
+	.map_err(|Cause| Cause.to_string())
+}
+
+/// Print the branch state of every repository in the tree.
+fn integration(Apply:bool) -> Result<(), String> {
+	let LandRoot =
+		Function::Root::Fn().map_err(|Cause| Cause.to_string())?;
+
+	Function::Integration::Plan::Fn(&LandRoot, Apply)
+		.map_err(|Cause| Cause.to_string())
+}
+
+/// Print the inventory of every manifest the policy lets see.
+fn list() -> Result<(), String> {
+	let LandRoot =
+		Function::Root::Fn().map_err(|Cause| Cause.to_string())?;
+
+	let Resolved = Function::Policy::Load(&LandRoot)
+		.map_err(|Cause| Cause.to_string())?;
+
+	Function::List::Manifests::Fn(&LandRoot, &Resolved)
+		.map_err(|Cause| Cause.to_string())
+}
+
+/// Run the crate's tests, or check it, through cargo.
+fn test(Check:bool, DryRun:bool) -> Result<(), String> {
+	let LandRoot =
+		Function::Root::Fn().map_err(|Cause| Cause.to_string())?;
+
+	Function::Test::Run::Fn(&LandRoot, Check, DryRun)
+		.map_err(|Cause| Cause.to_string())
+}
+
+/// Copy one tree into another, and only the files that differ.
+fn transfer(
+	Source:String,
+	Destination:String,
+	DryRun:bool,
+	Apply:bool,
+) -> Result<(), String> {
+	Function::Transfer::Copy::Fn(
+		Path::new(&Source),
+		Path::new(&Destination),
+		DryRun,
+		Apply,
+	)
+	.map_err(|Cause| Cause.to_string())
+}
+
+/// Print the resolved policy, the repositories and the manifests.
+fn debug() -> Result<(), String> {
+	let LandRoot =
+		Function::Root::Fn().map_err(|Cause| Cause.to_string())?;
+
+	Function::Debug::Dump::Fn(&LandRoot)
+		.map_err(|Cause| Cause.to_string())
+}
+
 /// The primary dispatch routine for the Maintain Orchestrator binary.
 ///
 /// Supports three modes:
@@ -301,6 +446,12 @@ fn dispatch() {
 		|| first_arg == "format"
 		|| first_arg == "codegen"
 		|| first_arg == "script"
+		|| first_arg == "release"
+		|| first_arg == "integration"
+		|| first_arg == "list"
+		|| first_arg == "test"
+		|| first_arg == "transfer"
+		|| first_arg == "debug"
 	{
 		match Maintenance::try_parse_from(&args) {
 			Ok(Parsed) => {
@@ -353,6 +504,33 @@ fn dispatch() {
 						Property,
 						DryRun,
 					),
+
+					Some(Verb::Release {
+						Version,
+						From,
+						To,
+						DryRun,
+						Apply,
+					}) => release(Version, From, To, DryRun, Apply),
+
+					Some(Verb::Integration { Apply }) => {
+						integration(Apply)
+					}
+
+					Some(Verb::List) => list(),
+
+					Some(Verb::Test { Check, DryRun }) => {
+						test(Check, DryRun)
+					}
+
+					Some(Verb::Transfer {
+						Source,
+						Destination,
+						DryRun,
+						Apply,
+					}) => transfer(Source, Destination, DryRun, Apply),
+
+					Some(Verb::Debug) => debug(),
 
 					None => Ok(()),
 				};
