@@ -115,8 +115,12 @@ fn Write(At:&Path, Text:&str, DryRun:bool) -> Result<()> {
 		true => Ok(()),
 
 		false => {
-			if let Some(Parent) = At.parent() {
-				fs::create_dir_all(Parent)?;
+			match At.parent() {
+				Some(Parent) => {
+					fs::create_dir_all(Parent)?;
+				}
+
+				None => {}
 			}
 
 			fs::write(At, Text).map_err(Error::Io)

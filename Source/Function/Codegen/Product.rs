@@ -105,26 +105,42 @@ const Caller:&[&str] = &[
 pub fn Env(LandRoot:&Path) -> Result<BTreeMap<String, String>> {
 	let mut Resolved:BTreeMap<String, String> = BTreeMap::new();
 
-	if let Some(At) = RootFile(LandRoot) {
-		Apply(&mut Resolved, &At)?;
+	match RootFile(LandRoot) {
+		Some(At) => {
+			Apply(&mut Resolved, &At)?;
+		}
+
+		None => {}
 	}
 
 	let Production = Production();
 
 	if Production {
-		if let Some(At) = ProductionFile(LandRoot, "") {
-			Apply(&mut Resolved, &At)?;
+		match ProductionFile(LandRoot, "") {
+			Some(At) => {
+				Apply(&mut Resolved, &At)?;
+			}
+
+			None => {}
 		}
 	}
 
 	for Each in Overlay {
-		if let Some(At) = OverlayFile(LandRoot, Each) {
-			Apply(&mut Resolved, &At)?;
+		match OverlayFile(LandRoot, Each) {
+			Some(At) => {
+				Apply(&mut Resolved, &At)?;
+			}
+
+			None => {}
 		}
 
 		if Production {
-			if let Some(At) = ProductionFile(LandRoot, Each) {
-				Apply(&mut Resolved, &At)?;
+			match ProductionFile(LandRoot, Each) {
+				Some(At) => {
+					Apply(&mut Resolved, &At)?;
+				}
+
+				None => {}
 			}
 		}
 	}
@@ -263,8 +279,12 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<Emit> {
 		true => {}
 		false => {
 			if Changed {
-				if let Some(Parent) = At.parent() {
-					fs::create_dir_all(Parent)?;
+				match At.parent() {
+					Some(Parent) => {
+						fs::create_dir_all(Parent)?;
+					}
+
+					None => {}
 				}
 
 				fs::write(&At, &Next)?;
@@ -389,50 +409,58 @@ fn Parse(
 fn Literal(At:&Path, Line:usize, Key:&str, Raw:&str) -> Result<String> {
 	let Where = format!("{}:{}", At.display(), Line);
 
-	if let Some(Rest) = Raw.strip_prefix('"') {
-		let (Body, Tail) = match Rest.rsplit_once('"') {
-			Some(Pair) => Pair,
-			None => {
+	match Raw.strip_prefix('"') {
+		Some(Rest) => {
+			let (Body, Tail) = match Rest.rsplit_once('"') {
+				Some(Pair) => Pair,
+				None => {
+					return Err(Error::Refused(format!(
+						"{}: unterminated double quote in `{}`",
+						Where, Key
+					)))
+				}
+			};
+
+			let Tail = Tail.trim();
+
+			if !Tail.is_empty() && !Tail.starts_with('#') {
 				return Err(Error::Refused(format!(
-					"{}: unterminated double quote in `{}`",
+					"{}: trailing text after `{}`",
 					Where, Key
-				)))
+				)));
 			}
-		};
 
-		let Tail = Tail.trim();
-
-		if !Tail.is_empty() && !Tail.starts_with('#') {
-			return Err(Error::Refused(format!(
-				"{}: trailing text after `{}`",
-				Where, Key
-			)));
+			return Unescape(&Where, Key, Body);
 		}
 
-		return Unescape(&Where, Key, Body);
+		None => {}
 	}
 
-	if let Some(Rest) = Raw.strip_prefix('\'') {
-		let (Body, Tail) = match Rest.rsplit_once('\'') {
-			Some(Pair) => Pair,
-			None => {
+	match Raw.strip_prefix('\'') {
+		Some(Rest) => {
+			let (Body, Tail) = match Rest.rsplit_once('\'') {
+				Some(Pair) => Pair,
+				None => {
+					return Err(Error::Refused(format!(
+						"{}: unterminated single quote in `{}`",
+						Where, Key
+					)))
+				}
+			};
+
+			let Tail = Tail.trim();
+
+			if !Tail.is_empty() && !Tail.starts_with('#') {
 				return Err(Error::Refused(format!(
-					"{}: unterminated single quote in `{}`",
+					"{}: trailing text after `{}`",
 					Where, Key
-				)))
+				)));
 			}
-		};
 
-		let Tail = Tail.trim();
-
-		if !Tail.is_empty() && !Tail.starts_with('#') {
-			return Err(Error::Refused(format!(
-				"{}: trailing text after `{}`",
-				Where, Key
-			)));
+			return Ok(Body.to_string());
 		}
 
-		return Ok(Body.to_string());
+		None => {}
 	}
 
 	let Value = match Raw.find(" #") {

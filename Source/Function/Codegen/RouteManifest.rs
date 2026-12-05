@@ -468,8 +468,12 @@ fn Write(At:&Path, Content:&str) -> Result<bool> {
 		return Ok(false);
 	}
 
-	if let Some(Parent) = At.parent() {
-		fs::create_dir_all(Parent)?;
+	match At.parent() {
+		Some(Parent) => {
+			fs::create_dir_all(Parent)?;
+		}
+
+		None => {}
 	}
 
 	fs::write(At, Content)?;

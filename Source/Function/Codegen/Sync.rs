@@ -253,9 +253,13 @@ fn Wire(Function:&str) -> String {
 
 		let mut Chars = Segment.chars();
 
-		if let Some(First) = Chars.next() {
-			Out.push(First.to_ascii_uppercase());
-			Out.push_str(Chars.as_str());
+		match Chars.next() {
+			Some(First) => {
+				Out.push(First.to_ascii_uppercase());
+				Out.push_str(Chars.as_str());
+			}
+
+			None => {}
 		}
 	}
 
@@ -451,8 +455,12 @@ fn Write(At:&Path, Content:&str) -> Result<bool> {
 		return Ok(false);
 	}
 
-	if let Some(Parent) = At.parent() {
-		fs::create_dir_all(Parent)?;
+	match At.parent() {
+		Some(Parent) => {
+			fs::create_dir_all(Parent)?;
+		}
+
+		None => {}
 	}
 
 	fs::write(At, Content)?;

@@ -142,8 +142,12 @@ fn Token(Key:&str) -> Option<String> {
 		("Product", "Product"),
 		("Network", "Network"),
 	] {
-		if let Some(Rest) = Key.strip_prefix(Source) {
-			return Some(format!("__Land{}_{}__", Name, Rest));
+		match Key.strip_prefix(Source) {
+			Some(Rest) => {
+				return Some(format!("__Land{}_{}__", Name, Rest));
+			}
+
+			None => {}
 		}
 	}
 

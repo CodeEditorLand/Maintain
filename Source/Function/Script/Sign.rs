@@ -238,8 +238,12 @@ fn Copy(From:&Path, To:&Path, DryRun:bool) -> Result<()> {
 		true => Ok(()),
 
 		false => {
-			if let Some(Parent) = To.parent() {
-				fs::create_dir_all(Parent)?;
+			match To.parent() {
+				Some(Parent) => {
+					fs::create_dir_all(Parent)?;
+				}
+
+				None => {}
 			}
 
 			fs::copy(From, To).map(|_| ()).map_err(Error::Io)

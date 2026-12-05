@@ -209,12 +209,17 @@ fn Render(Identity:&Identity) -> Result<String> {
 		&Identity.Commit,
 	)?);
 
-	if let Some(Quality) = &Identity.Quality {
-		Out.push_str(&Constant(
-			"Release quality (\"stable\" | \"insider\" | \"development\")",
-			"ProductQuality",
-			Quality,
-		)?);
+	match &Identity.Quality {
+		Some(Quality) => {
+			Out.push_str(&Constant(
+				"Release quality (\"stable\" | \"insider\" | \
+				 \"development\")",
+				"ProductQuality",
+				Quality,
+			)?);
+		}
+
+		None => {}
 	}
 
 	Out.push_str(&Constant(
@@ -228,54 +233,79 @@ fn Render(Identity:&Identity) -> Result<String> {
 		&Identity.ServerApplicationName,
 	)?);
 
-	if let Some(Embedder) = &Identity.EmbedderIdentifier {
-		Out.push_str(&Constant(
-			"Embedder identifier (e.g. \"fiddee-desktop\")",
-			"ProductEmbedderIdentifier",
-			Embedder,
-		)?);
+	match &Identity.EmbedderIdentifier {
+		Some(Embedder) => {
+			Out.push_str(&Constant(
+				"Embedder identifier (e.g. \"fiddee-desktop\")",
+				"ProductEmbedderIdentifier",
+				Embedder,
+			)?);
+		}
+
+		None => {}
 	}
 
-	if let Some(Bundle) = &Identity.DarwinBundleIdentifier {
-		Out.push_str(&Constant(
-			"macOS bundle identifier (e.g. \"fiddee.editor\")",
-			"ProductDarwinBundleIdentifier",
-			Bundle,
-		)?);
+	match &Identity.DarwinBundleIdentifier {
+		Some(Bundle) => {
+			Out.push_str(&Constant(
+				"macOS bundle identifier (e.g. \"fiddee.editor\")",
+				"ProductDarwinBundleIdentifier",
+				Bundle,
+			)?);
+		}
+
+		None => {}
 	}
 
-	if let Some(License) = &Identity.LicenseURL {
-		Out.push_str(&Constant(
-			"License URL",
-			"ProductLicenseUrl",
-			License,
-		)?);
+	match &Identity.LicenseURL {
+		Some(License) => {
+			Out.push_str(&Constant(
+				"License URL",
+				"ProductLicenseUrl",
+				License,
+			)?);
+		}
+
+		None => {}
 	}
 
-	if let Some(Report) = &Identity.ReportIssueURL {
-		Out.push_str(&Constant(
-			"Issue reporting URL",
-			"ProductReportIssueUrl",
-			Report,
-		)?);
+	match &Identity.ReportIssueURL {
+		Some(Report) => {
+			Out.push_str(&Constant(
+				"Issue reporting URL",
+				"ProductReportIssueUrl",
+				Report,
+			)?);
+		}
+
+		None => {}
 	}
 
-	if let Some(Server) = &Identity.ServerDataFolderName {
-		Out.push_str(&Constant(
-			"Server data folder name (e.g. \".land-server\")",
-			"ProductServerDataFolderName",
-			Server,
-		)?);
+	match &Identity.ServerDataFolderName {
+		Some(Server) => {
+			Out.push_str(&Constant(
+				"Server data folder name (e.g. \".land-server\")",
+				"ProductServerDataFolderName",
+				Server,
+			)?);
+		}
+
+		None => {}
 	}
 
-	if let Some(Gallery) = &Identity.ExtensionsGallery {
-		Out.push_str(concat!(
-			"/** Extension gallery configuration */\n\n",
-		));
-		Out.push_str(&format!(
-			"export const ProductExtensionsGallery = {} as const;\n\n",
-			Pretty(Gallery)?
-		));
+	match &Identity.ExtensionsGallery {
+		Some(Gallery) => {
+			Out.push_str(concat!(
+				"/** Extension gallery configuration */\n\n",
+			));
+			Out.push_str(&format!(
+				"export const ProductExtensionsGallery = {} \
+				 as const;\n\n",
+				Pretty(Gallery)?
+			));
+		}
+
+		None => {}
 	}
 
 	Out.push_str(concat!(
@@ -329,8 +359,12 @@ fn Write(At:&Path, Content:&str) -> Result<bool> {
 		return Ok(false);
 	}
 
-	if let Some(Parent) = At.parent() {
-		fs::create_dir_all(Parent)?;
+	match At.parent() {
+		Some(Parent) => {
+			fs::create_dir_all(Parent)?;
+		}
+
+		None => {}
 	}
 
 	fs::write(At, Content)?;
@@ -348,8 +382,12 @@ fn Copy(From:&Path, To:&Path) -> Result<bool> {
 		return Ok(false);
 	}
 
-	if let Some(Parent) = To.parent() {
-		fs::create_dir_all(Parent)?;
+	match To.parent() {
+		Some(Parent) => {
+			fs::create_dir_all(Parent)?;
+		}
+
+		None => {}
 	}
 
 	fs::write(To, &Bytes)?;

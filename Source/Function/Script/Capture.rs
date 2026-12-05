@@ -151,10 +151,14 @@ fn DistinctID(Env:&BTreeMap<String, String>) -> String {
 fn TraceID() -> String {
 	let mut Bytes = [0u8; 16];
 
-	if let Ok(mut File) = fs::File::open("/dev/urandom") {
-		if File.read_exact(&mut Bytes).is_ok() {
-			return Hex(&Bytes);
+	match fs::File::open("/dev/urandom") {
+		Ok(mut File) => {
+			if File.read_exact(&mut Bytes).is_ok() {
+				return Hex(&Bytes);
+			}
 		}
+
+		Err(_) => {}
 	}
 
 	let Seed = format!(
