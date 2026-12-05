@@ -233,7 +233,7 @@ fn SubstituteInTokenStream(
 		}
 
 		match Tree {
-			TokenTree::Ident(ref Ident) if Ident.to_string() == Target => {
+			TokenTree::Ident(ref Ident) if Ident == Target => {
 				Result.extend(Replacement.clone());
 
 				Found = true;

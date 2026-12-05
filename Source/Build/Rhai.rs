@@ -51,7 +51,7 @@ mod Tests {
 					("Clean", "true"),
 					("Compile", "false"),
 					("NODE_ENV", "development"),
-					("NODE_VERSION", "24"),
+					("NODE_VERSION", "22"),
 					("NODE_OPTIONS", "--max-old-space-size=16384"),
 					("RUST_LOG", "debug"),
 					("AIR_LOG_JSON", "false"),
@@ -68,7 +68,7 @@ mod Tests {
 					("Clean", "true"),
 					("Compile", "true"),
 					("NODE_ENV", "production"),
-					("NODE_VERSION", "24"),
+					("NODE_VERSION", "22"),
 					("NODE_OPTIONS", "--max-old-space-size=8192"),
 					("RUST_LOG", "info"),
 					("AIR_LOG_JSON", "false"),
@@ -84,7 +84,7 @@ mod Tests {
 					("Clean", "true"),
 					("Compile", "true"),
 					("NODE_ENV", "production"),
-					("NODE_VERSION", "24"),
+					("NODE_VERSION", "22"),
 					("NODE_OPTIONS", "--max-old-space-size=8192"),
 					("RUST_LOG", "warn"),
 					("AIR_LOG_JSON", "false"),
@@ -154,7 +154,7 @@ mod Tests {
 
 		let Config = Loaded.unwrap();
 
-		assert_eq!(Config.Version, "1.0.0", "Configuration version");
+		assert_eq!(Config.Version, "1.2.0", "Configuration version");
 
 		assert!(
 			!Config.Profiles.is_empty(),

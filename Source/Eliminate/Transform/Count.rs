@@ -242,7 +242,7 @@ fn CountIdentsInTokenStream(Tokens:&TokenStream, Target:&str) -> usize {
 
 	for Tree in Tokens.clone() {
 		match Tree {
-			TokenTree::Ident(Ident) if Ident.to_string() == Target => {
+			TokenTree::Ident(Ident) if Ident == Target => {
 				Count += 1;
 			},
 
@@ -326,13 +326,7 @@ fn CountIdentInFormatLiteral(Literal:&str, Target:&str) -> usize {
 
 /// Whether any statement re-declares `Target`.
 fn BlockShadowsTarget(Stmts:&[Stmt], Target:&str) -> bool {
-	Stmts.iter().any(|Statement| {
-		match IsTopLevelShadow(Statement, Target) {
-			true => true,
-
-			false => false,
-		}
-	})
+	Stmts.iter().any(|Statement| IsTopLevelShadow(Statement, Target))
 }
 
 /// Whether a closure parameter re-declares `Target`.

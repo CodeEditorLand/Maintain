@@ -72,9 +72,9 @@ const Owned:[(&str, Kind::Enum); 27] = [
 
 /// The pass that owns `At`, or none when no formatter claims it.
 pub fn Fn(At:&Path) -> Option<Kind::Enum> {
-	let Extension = match At.extension() {
-		Some(Extension) => Extension.to_str()?.to_ascii_lowercase(),
-		None => return None,
+	let Extension = {
+		let Extension = At.extension()?;
+		Extension.to_str()?.to_ascii_lowercase()
 	};
 
 	for (Name, Pass) in Owned {

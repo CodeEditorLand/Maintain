@@ -143,7 +143,7 @@ fn Build(
 	// A dry run stops here.
 	match DryRun {
 		true => {
-			println!("\n{}", "Dry run complete. No changes made.");
+			println!("\nDry run complete. No changes made.");
 
 			return Ok(());
 		},
@@ -157,7 +157,7 @@ fn Build(
 
 /// List every profile the configuration declares.
 fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
-	println!("\n{}", "Land Build System - Available Profiles");
+	println!("\nLand Build System - Available Profiles");
 
 	println!("{}\n", "=".repeat(50));
 
@@ -218,11 +218,7 @@ fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
 		println!(
 			"  {:<20} - {}{}",
 			Name.green(),
-			Entry
-				.Description
-				.as_ref()
-				.map(|Text| Text.as_str())
-				.unwrap_or("No description"),
+			Entry.Description.as_deref().unwrap_or("No description"),
 			Marker.bright_magenta()
 		);
 
@@ -259,17 +255,13 @@ fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
 	}
 
 	// Print the release profiles.
-	println!("\n{}:", "Release Profiles");
+	println!("\nRelease Profiles:");
 
 	for (Name, Entry) in &ReleaseProfiles {
 		println!(
 			"  {:<20} - {}",
 			Name.green(),
-			Entry
-				.Description
-				.as_ref()
-				.map(|Text| Text.as_str())
-				.unwrap_or("No description")
+			Entry.Description.as_deref().unwrap_or("No description")
 		);
 
 		if Verbose {
@@ -288,17 +280,13 @@ fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
 		true => {},
 
 		false => {
-			println!("\n{}:", "Bundler Profiles");
+			println!("\nBundler Profiles:");
 
 			for (Name, Entry) in &BundlerProfiles {
 				println!(
 					"  {:<20} - {}",
 					Name.green(),
-					Entry
-						.Description
-						.as_ref()
-						.map(|Text| Text.as_str())
-						.unwrap_or("No description")
+					Entry.Description.as_deref().unwrap_or("No description")
 				);
 			}
 		},
@@ -311,7 +299,7 @@ fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
 				true => {},
 
 				false => {
-					println!("\n{}:", "Profile Aliases");
+					println!("\nProfile Aliases:");
 
 					for (AliasName, Target) in &CliConfig.ProfileAliases {
 						println!("  {:<10} -> {}", AliasName.cyan(), Target);
@@ -343,7 +331,7 @@ fn Show(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 		},
 	};
 
-	println!("\n{}: {}", "Profile:", Resolved.green());
+	println!("\nProfile:: {}", Resolved.green());
 
 	println!("{}\n", "=".repeat(50));
 
@@ -501,7 +489,7 @@ fn Validate(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 		},
 	};
 
-	println!("\n{}: {}", "Validating Profile:", Resolved.green());
+	println!("\nValidating Profile:: {}", Resolved.green());
 
 	println!("{}\n", "=".repeat(50));
 
@@ -625,7 +613,7 @@ fn Resolve(
 		},
 	};
 
-	println!("\n{}: {}", "Resolved Profile:", Resolved.green());
+	println!("\nResolved Profile:: {}", Resolved.green());
 
 	println!("{}\n", "=".repeat(50));
 
@@ -685,7 +673,7 @@ fn Resolve(
 
 /// Print the header of one build.
 fn Header(Name:&str, Entry:&Profile) {
-	println!("\n{}", "========================================");
+	println!("\n========================================");
 
 	println!("Land Build: {}", Name);
 

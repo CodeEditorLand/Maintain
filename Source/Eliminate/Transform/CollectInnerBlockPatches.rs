@@ -20,6 +20,9 @@
 use super::Patch;
 
 /// Recurse into the block a statement's expression owns.
+// The recursion is the whole body; the parameters are forwarded so a
+// future inner-block pass can use them.
+#[allow(clippy::only_used_in_recursion)]
 pub fn Fn(
 	Stmt:&syn::Stmt,
 

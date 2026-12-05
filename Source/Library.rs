@@ -7,7 +7,14 @@
 	unused_imports,
 	unused_variables,
 	unused_assignments,
-	clippy::single_match
+	clippy::single_match,
+	// House style: a decision is a `match` with named arms, never an
+	// `if let`, `matches!` or `?` shortcut. These lints contradict that
+	// rule, so they are off crate-wide rather than per site.
+	clippy::collapsible_match,
+	clippy::match_like_matches_macro,
+	clippy::needless_match,
+	clippy::question_mark
 )]
 
 //! # Maintain: the Land maintenance library

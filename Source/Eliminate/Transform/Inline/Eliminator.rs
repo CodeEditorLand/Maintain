@@ -57,7 +57,12 @@ impl<'a> Struct<'a> {
 				let (RefCount, InClosure, InLoop) =
 					Count::Fn(&Candidate.Ident, StmtsAfter);
 
-				match RefCount != 1 || InClosure || InLoop {
+				// A literal initialiser has no side effects, so moving it
+				// into a loop body cannot change how often it runs.
+				let LoopUnsafe =
+					InLoop && !matches!(&Candidate.Init, syn::Expr::Lit(_));
+
+				match RefCount != 1 || InClosure || LoopUnsafe {
 					true => continue,
 
 					false => {},

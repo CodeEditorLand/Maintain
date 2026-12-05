@@ -294,9 +294,7 @@ fn Render(Identity:&Struct) -> Type<String> {
 
 	match &Identity.ExtensionsGallery {
 		Some(Gallery) => {
-			Out.push_str(
-				concat!("/** Extension gallery configuration */\n\n",),
-			);
+			Out.push_str("/** Extension gallery configuration */\n\n");
 			Out.push_str(&format!(
 				"export const ProductExtensionsGallery = {} as const;\n\n",
 				Pretty(Gallery)?
@@ -306,7 +304,7 @@ fn Render(Identity:&Struct) -> Type<String> {
 		None => {},
 	}
 
-	Out.push_str(concat!("/** Complete product configuration object */\n\n",));
+	Out.push_str("/** Complete product configuration object */\n\n");
 	Out.push_str(&format!(
 		"export const ProductConfiguration = {} as const;\n\n",
 		Pretty(&Identity.Configuration)?

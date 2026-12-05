@@ -323,6 +323,15 @@ mod Tests {
 	}
 
 	#[test]
+	fn test_engine_map_support() {
+		let Engine = crate::Build::Rhai::Engine::Fn();
+
+		let Result = Engine.eval::<rhai::Map>("let m = #{}; m[\"a\"] = 1; m");
+
+		assert!(Result.is_ok(), "{:?}", Result.err());
+	}
+
+	#[test]
 	fn test_extract_env_map() {
 		let mut Map = rhai::Map::new();
 

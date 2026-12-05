@@ -121,15 +121,7 @@ fn ExpandVariables(EnvVars:&mut HashMap<String, String>) {
 
 		let mut Start = 0;
 
-		loop {
-			let Open = match Expanded[Start..].find("${") {
-				Some(Found) => Found,
-
-				None => {
-					break;
-				},
-			};
-
+		while let Some(Open) = Expanded[Start..].find("${") {
 			let AbsOpen = Start + Open;
 
 			let Close = match Expanded[AbsOpen..].find('}') {

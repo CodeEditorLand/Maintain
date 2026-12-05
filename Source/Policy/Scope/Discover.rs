@@ -298,11 +298,7 @@ fn Descend(Rel:&str, Resolved:&crate::Policy::Struct) -> bool {
 
 /// Which ecosystem owns the manifest named by `Rel`.
 fn Classify(Rel:&str) -> Option<Kind::Enum> {
-	let Name = match Rel.rsplit('/').next() {
-		Some(Name) => Name,
-
-		None => return None,
-	};
+	let Name = Rel.rsplit('/').next()?;
 
 	for (Candidate, Ecosystem) in Names {
 		if Candidate == Name {

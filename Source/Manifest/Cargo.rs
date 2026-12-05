@@ -172,10 +172,8 @@ fn Braces(Line:&str) -> i32 {
 				}
 			},
 
-			'}' => {
-				if !Quoted {
-					Depth -= 1;
-				}
+			'}' if !Quoted => {
+				Depth -= 1;
 			},
 
 			_ => {},

@@ -248,31 +248,31 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 	}
 
 	// Include the build flags in the product name.
-	if Argument.Bundle.as_ref().map_or(false, |Value| Value == "true") {
+	if Argument.Bundle.as_ref().is_some_and(|Value| Value == "true") {
 		NamePartsForProductName.push("Bundle".to_string());
 
 		NamePartsForID.push("bundle".to_string());
 	}
 
-	if Argument.Clean.as_ref().map_or(false, |Value| Value == "true") {
+	if Argument.Clean.as_ref().is_some_and(|Value| Value == "true") {
 		NamePartsForProductName.push("Clean".to_string());
 
 		NamePartsForID.push("clean".to_string());
 	}
 
-	if Argument.Browser.as_ref().map_or(false, |Value| Value == "true") {
+	if Argument.Browser.as_ref().is_some_and(|Value| Value == "true") {
 		NamePartsForProductName.push("Browser".to_string());
 
 		NamePartsForID.push("browser".to_string());
 	}
 
-	if Argument.Compile.as_ref().map_or(false, |Value| Value == "true") {
+	if Argument.Compile.as_ref().is_some_and(|Value| Value == "true") {
 		NamePartsForProductName.push("Compile".to_string());
 
 		NamePartsForID.push("compile".to_string());
 	}
 
-	if Argument.Debug.as_ref().map_or(false, |Value| Value == "true")
+	if Argument.Debug.as_ref().is_some_and(|Value| Value == "true")
 		|| Argument.Command.iter().any(|Item| Item.contains("--debug"))
 	{
 		NamePartsForProductName.push("Debug".to_string());
@@ -280,7 +280,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 		NamePartsForID.push("debug".to_string());
 	}
 
-	if Argument.Mountain.as_ref().map_or(false, |Value| Value == "true") {
+	if Argument.Mountain.as_ref().is_some_and(|Value| Value == "true") {
 		NamePartsForProductName.push("MountainProfile".to_string());
 
 		NamePartsForID.push("mountain".to_string());
@@ -288,7 +288,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 		NamePartsForID.push("profile".to_string());
 	}
 
-	if Argument.Electron.as_ref().map_or(false, |Value| Value == "true") {
+	if Argument.Electron.as_ref().is_some_and(|Value| Value == "true") {
 		NamePartsForProductName.push("ElectronProfile".to_string());
 
 		NamePartsForID.push("electron".to_string());

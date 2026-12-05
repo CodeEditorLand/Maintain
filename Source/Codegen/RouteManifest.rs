@@ -340,9 +340,7 @@ fn RenderManifest(Routes:&[Route::Struct], Stamp:&str) -> String {
 		"export const StockLiftExports: ReadonlySet<string> = {};\n\n",
 		Set(&Stock)
 	));
-	Out.push_str(concat!(
-		"/** Cocoon bespoke Node fallback exports (tier 3). */\n",
-	));
+	Out.push_str("/** Cocoon bespoke Node fallback exports (tier 3). */\n");
 	Out.push_str(&format!(
 		"export const BespokeCocoonMethods: ReadonlySet<string> = {};\n\n",
 		Set(&Bespoke)

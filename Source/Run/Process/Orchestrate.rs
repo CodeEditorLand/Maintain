@@ -166,7 +166,7 @@ fn Execute(Command:&[String], EnvVars:&HashMap<String, String>) -> Type<()> {
 		.stdin(Stdio::inherit())
 		.stdout(Stdio::inherit())
 		.stderr(Stdio::inherit())
-		.envs(EnvVars.iter().map(|(Key, Value)| (Key, Value)))
+		.envs(EnvVars.iter())
 		.env("MAINTAIN_RUN_MODE", "true")
 		.status()
 		.map_err(|Cause| {

@@ -23,7 +23,7 @@
 
 /// Convert delimiter-separated text to PascalCase.
 pub fn Fn(Text:&str) -> String {
-	Text.split(|Character:char| Character == '-' || Character == '_')
+	Text.split(['-', '_'])
 		.filter(|Segment| !Segment.is_empty())
 		.map(|Segment| {
 			let mut Characters = Segment.chars();

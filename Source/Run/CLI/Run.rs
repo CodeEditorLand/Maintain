@@ -143,7 +143,7 @@ fn Run(
 	// A dry run stops here.
 	match DryRun {
 		true => {
-			println!("\n{}", "Dry run complete. No changes made.");
+			println!("\nDry run complete. No changes made.");
 
 			return Ok(());
 		},
@@ -157,7 +157,7 @@ fn Run(
 
 /// List every profile the configuration declares.
 fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
-	println!("\n{}", "Land Run System - Available Profiles");
+	println!("\nLand Run System - Available Profiles");
 
 	println!("{}\n", "=".repeat(50));
 
@@ -206,11 +206,7 @@ fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
 		println!(
 			" {:<20} - {}{}",
 			Name.green(),
-			Entry
-				.Description
-				.as_ref()
-				.map(|Text| Text.as_str())
-				.unwrap_or("No description"),
+			Entry.Description.as_deref().unwrap_or("No description"),
 			Marker.bright_magenta()
 		);
 
@@ -257,11 +253,7 @@ fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
 		println!(
 			" {:<20} - {}",
 			Name.green(),
-			Entry
-				.Description
-				.as_ref()
-				.map(|Text| Text.as_str())
-				.unwrap_or("No description")
+			Entry.Description.as_deref().unwrap_or("No description")
 		);
 
 		match Verbose {
@@ -286,7 +278,7 @@ fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
 				true => {},
 
 				false => {
-					println!("\n{}:", "Profile Aliases");
+					println!("\nProfile Aliases:");
 
 					for (AliasName, Target) in &Settings.ProfileAliases {
 						println!(" {:<10} -> {}", AliasName.cyan(), Target);
@@ -318,7 +310,7 @@ fn Show(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 		},
 	};
 
-	println!("\n{}: {}", "Profile:", Resolved.green());
+	println!("\nProfile:: {}", Resolved.green());
 
 	println!("{}\n", "=".repeat(50));
 
@@ -408,7 +400,7 @@ fn Validate(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 		},
 	};
 
-	println!("\n{}: {}", "Validating Profile:", Resolved.green());
+	println!("\nValidating Profile:: {}", Resolved.green());
 
 	println!("{}\n", "=".repeat(50));
 
@@ -511,7 +503,7 @@ fn Resolve(
 		},
 	};
 
-	println!("\n{}: {}", "Resolved Profile:", Resolved.green());
+	println!("\nResolved Profile:: {}", Resolved.green());
 
 	println!("{}\n", "=".repeat(50));
 
@@ -571,7 +563,7 @@ fn Resolve(
 
 /// Print the header of one run.
 fn Header(Name:&str, Entry:&Profile) {
-	println!("\n{}", "========================================");
+	println!("\n========================================");
 
 	println!("Land Run: {}", Name);
 

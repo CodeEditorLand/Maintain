@@ -114,11 +114,7 @@ fn Newer(Left:&str, Right:&str) -> bool {
 fn Numbers(Version:&str) -> [u64; 3] {
 	let mut Out = [0u64; 3];
 
-	for (Index, Part) in Version
-		.split(|Each:char| Each == '.' || Each == '-' || Each == '+')
-		.take(3)
-		.enumerate()
-	{
+	for (Index, Part) in Version.split(['.', '-', '+']).take(3).enumerate() {
 		Out[Index] = Part.parse::<u64>().unwrap_or(0);
 	}
 
