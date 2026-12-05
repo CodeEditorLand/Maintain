@@ -1,17 +1,18 @@
-//! # Test: run the crate's own test suite through cargo
+//! # Test: the crate's own suite, and the tree-shake check over built output
 //!
 //! ## What this is
 //!
-//! The one wrapper around `cargo test` and `cargo check`: build the command
-//! line, send it through the process seam, and report what it said.
+//! Two checks: the one wrapper around `cargo test` and `cargo check`, and the
+//! forbidden-symbol scan over the release output already on disk.
 //!
 //! ## Why it exists
 //!
 //! A maintenance pass that changes a manifest or a source tree has one cheap
-//! proof that it did not break the tree: the crate's own tests. Running them
-//! is not a maintenance verb of its own - it is a call to the toolchain the
-//! tree already uses - so the family exists to hold the one wrapper and the
-//! one command line it builds.
+//! proof that it did not break the tree: the crate's own tests. A release
+//! build has a second proof: that the telemetry symbols the tier removed are
+//! actually gone from the bytes. Both are calls to something the tree already
+//! uses - the toolchain, and the output of the build before this one - so the
+//! family holds the two wrappers and no third mechanism.
 //!
 //! ## What it refuses
 //!
@@ -23,3 +24,5 @@
 //! Schema index: this file declares its children and holds no definition.
 
 pub mod Run;
+
+pub mod Telemetry;

@@ -170,34 +170,54 @@ pub enum Enum {
 		DryRun:bool,
 	},
 
-	/// Run the crate's tests, or check it, through cargo.
+	/// Run the crate's tests, or scan built output for telemetry.
 	#[command(name = "Test")]
 	Test {
 		/// Run `cargo check` instead of `cargo test`.
 		#[arg(long = "Check")]
 		Check:bool,
 
+		/// Scan the release output for forbidden telemetry symbols.
+		#[arg(long = "Telemetry")]
+		Telemetry:bool,
+
+		/// A consumer to scan, or every consumer when omitted.
+		#[arg(long = "Target")]
+		Target:Vec<String>,
+
 		/// Print the command and run nothing.
 		#[arg(long = "DryRun")]
 		DryRun:bool,
 	},
 
-	/// Copy one tree into another, and only the files that differ.
+	/// Copy a tree, or move a repository between organisations.
 	#[command(name = "Transfer")]
 	Transfer {
 		/// The tree to copy from.
 		#[arg(long = "Source")]
-		Source:String,
+		Source:Option<String>,
 
 		/// The tree to copy into.
 		#[arg(long = "Destination")]
-		Destination:String,
+		Destination:Option<String>,
+
+		/// A repository to move between organisations (repeatable).
+		#[arg(long = "Repo")]
+		Repo:Vec<String>,
+
+		/// The organisation a moved repository leaves.
+		#[arg(long = "SourceOrg", default_value = "CodeEditorLand")]
+		SourceOrg:String,
+
+		/// The organisation a moved repository joins.
+		#[arg(long = "DestinationOrg")]
+		DestinationOrg:Option<String>,
 
 		/// Print the plan and change nothing.
 		#[arg(long = "DryRun")]
 		DryRun:bool,
 
-		/// Copy the files whose bytes differ.
+		/// Perform the copy or the move.
 		#[arg(long = "Apply")]
 		Apply:bool,
 	},

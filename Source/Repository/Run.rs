@@ -41,6 +41,14 @@ use crate::{
 
 /// Run one repository operation over every repository of the tree.
 pub fn Fn(Root:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<()> {
+	match Operation {
+		Verb::Enum::Save => {
+			return crate::Repository::Save::Fn(Root, DryRun);
+		},
+
+		_ => {},
+	}
+
 	let Tree = crate::Repository::Tree::Fn(Root)?;
 
 	if DryRun {
@@ -116,6 +124,8 @@ fn Block(
 				&crate::Repository::PruneRemote::Fn(Target, DryRun)?,
 			)
 		},
+
+		Verb::Enum::Save => {},
 	}
 
 	Ok(Out)

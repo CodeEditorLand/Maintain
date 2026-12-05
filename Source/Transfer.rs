@@ -1,19 +1,19 @@
-//! # Transfer: one tree copied into another, and what would change
+//! # Transfer: a tree copied into another, or a repository moved
 //!
 //! ## What this is
 //!
-//! A transfer is decided before it is performed: which files the source
-//! holds, and which of them the destination does not already carry byte for
-//! byte. Holding both trees and the file list together means the plan that
-//! is printed is the set of copies the next command makes, so a dry run and
-//! the run it describes cannot disagree.
+//! Two operations behind one family: a tree copied into another, decided
+//! file by file before it is performed, and a repository moved between
+//! GitHub organisations, decided by three checks before the API call.
 //!
 //! ## Why it exists
 //!
-//! Moving documentation between trees is a copy that is safe to repeat: the
-//! second run finds every file already equal and writes nothing. That only
-//! holds if sameness is decided by content, so the family reads both sides,
-//! compares bytes, and copies the files that actually differ.
+//! A documentation transfer is a copy that is safe to repeat: the second run
+//! finds every file already equal and writes nothing. That only holds if
+//! sameness is decided by content, so the family reads both sides, compares
+//! bytes, and copies the files that actually differ. A repository move is
+//! the opposite - it is not repeatable - so it is guarded by "does the
+//! source exist" and "does the destination already hold the name".
 //!
 //! ## What it refuses
 //!
@@ -34,6 +34,8 @@ use std::path::PathBuf;
 pub mod Copy;
 
 pub mod File;
+
+pub mod Repo;
 
 /// One tree copied into another, and what would change.
 #[derive(Debug, Clone)]

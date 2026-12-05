@@ -55,4 +55,8 @@ pub enum Enum {
 	/// Drop remote-tracking references the remote no longer has.
 	#[value(name = "PruneRemote")]
 	PruneRemote,
+
+	/// Stage, commit, push and pull every repository.
+	#[value(name = "Save")]
+	Save,
 }

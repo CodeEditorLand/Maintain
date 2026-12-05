@@ -47,6 +47,8 @@ pub mod PruneRemote;
 
 pub mod Report;
 
+pub mod Save;
+
 pub mod Run;
 
 pub mod Status;

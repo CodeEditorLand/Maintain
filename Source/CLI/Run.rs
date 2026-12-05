@@ -151,19 +151,53 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			}
 		},
 
-		Some(Enum::Test { Check, DryRun }) => {
+		Some(Enum::Test { Check, DryRun, Telemetry, Target }) => {
 			let LandRoot = Resolve::Fn()?;
 
-			crate::Test::Run::Fn(&LandRoot, Check, DryRun)
+			match Telemetry {
+				true => crate::Test::Telemetry::Fn(&LandRoot, &Target, DryRun),
+
+				false => crate::Test::Run::Fn(&LandRoot, Check, DryRun),
+			}
 		},
 
-		Some(Enum::Transfer { Source, Destination, DryRun, Apply }) => {
-			crate::Transfer::Copy::Fn(
-				std::path::Path::new(&Source),
-				std::path::Path::new(&Destination),
-				DryRun,
-				Apply,
-			)
+		Some(Enum::Transfer {
+			Source,
+			Destination,
+			Repo,
+			SourceOrg,
+			DestinationOrg,
+			DryRun,
+			Apply,
+		}) => {
+			let LandRoot = Resolve::Fn()?;
+
+			match Repo.is_empty() {
+				false => {
+					let DestinationOrg = DestinationOrg.unwrap_or_default();
+
+					crate::Transfer::Repo::Fn(
+						&LandRoot,
+						&SourceOrg,
+						&DestinationOrg,
+						&Repo,
+						DryRun || !Apply,
+					)
+				},
+
+				true => {
+					let Source = Source.unwrap_or_default();
+
+					let Destination = Destination.unwrap_or_default();
+
+					crate::Transfer::Copy::Fn(
+						std::path::Path::new(&Source),
+						std::path::Path::new(&Destination),
+						DryRun,
+						Apply,
+					)
+				},
+			}
 		},
 
 		Some(Enum::Debug) => {
