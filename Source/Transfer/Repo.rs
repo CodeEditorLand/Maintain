@@ -33,6 +33,7 @@ use std::path::Path;
 use crate::Runtime::{
 	Command,
 	Error::{Enum, Result::Type},
+	Report::{self, Word},
 };
 
 /// Move every named repository from `SourceOrg` to `DestinationOrg`.
@@ -53,7 +54,7 @@ pub fn Fn(
 		));
 	}
 
-	println!("transfer\t{}\t{}", SourceOrg, DestinationOrg);
+	Report::Line(Word::Transfer, &[SourceOrg, DestinationOrg]);
 
 	let mut Moved = 0usize;
 
@@ -70,7 +71,7 @@ pub fn Fn(
 			true => {},
 
 			false => {
-				println!("  missing\t{}", Source);
+				Report::Detail(Word::Missing, &[&Source]);
 
 				Missing += 1;
 
@@ -80,7 +81,10 @@ pub fn Fn(
 
 		match View(LandRoot, &Destination) {
 			true => {
-				println!("  skip\t{}\talready in {}", Repo, DestinationOrg);
+				Report::Detail(
+					Word::Skip,
+					&[Repo, &format!("already in {}", DestinationOrg)],
+				);
 
 				Skipped += 1;
 
@@ -111,25 +115,30 @@ pub fn Fn(
 
 		match Done.Code {
 			0 => {
-				println!("  moved\t{}", Repo);
+				Report::Detail(Word::Moved, &[Repo]);
 
 				Moved += 1;
 			},
 
 			Code => {
-				println!(
-					"  fail\t{}\texited {}\t{}",
-					Repo,
-					Code,
-					Done.Stderr.trim()
+				Report::Detail(
+					Word::Fail,
+					&[Repo, &format!("exited {}", Code), Done.Stderr.trim()],
 				);
 			},
 		}
 	}
 
-	println!(
-		"  done\tmoved\t{}\tskipped\t{}\tmissing\t{}",
-		Moved, Skipped, Missing
+	Report::Detail(
+		Word::Done,
+		&[
+			"moved",
+			&Moved.to_string(),
+			"skipped",
+			&Skipped.to_string(),
+			"missing",
+			&Missing.to_string(),
+		],
 	);
 
 	Ok(())
@@ -146,8 +155,11 @@ fn View(Cwd:&Path, Full:&str) -> bool {
 
 /// Print the call a dry run would make.
 fn Plan(Source:&str, DestinationOrg:&str) {
-	println!(
-		"  plan\tgh api --method POST repos/{}/transfer -f new_owner={}",
-		Source, DestinationOrg
+	Report::Detail(
+		Word::Plan,
+		&[&format!(
+			"gh api --method POST repos/{}/transfer -f new_owner={}",
+			Source, DestinationOrg
+		)],
 	);
 }

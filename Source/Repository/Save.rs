@@ -37,19 +37,23 @@ use std::path::Path;
 
 use crate::Runtime::{
 	Command,
-	Error::{Enum, Result::Type},
+	Error::Result::Type,
+	Report::{self, Word},
 };
 
 /// Save every repository of the tree.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	let Tree = crate::Repository::Tree::Fn(LandRoot)?;
 
-	println!("repository	save	{}	repositories	commit	programmatic", Tree.len());
+	Report::Line(
+		Word::Save,
+		&["repositories", &Tree.len().to_string(), "commit", "programmatic"],
+	);
 
 	let mut Saved = 0usize;
 
 	for Target in &Tree {
-		println!("  repo\t{}", Target.Path.display());
+		Report::Detail(Word::Repo, &[&Target.Path.display().to_string()]);
 
 		if DryRun {
 			Saved += 1;
@@ -68,7 +72,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		Saved += 1;
 	}
 
-	println!("  done\t{}\tprocessed", Saved);
+	Report::Detail(Word::Done, &[&Saved.to_string(), "processed"]);
 
 	Ok(())
 }
@@ -97,10 +101,10 @@ fn Commit(At:&Path) {
 						true => {},
 
 						false => {
-							eprintln!(
-								"  warn	{}	commit	exited {}",
-								At.display(),
-								Done.Code
+							Report::Warn(
+								&At.display().to_string(),
+								Word::Commit,
+								&format!("exited {}", Done.Code),
 							);
 						},
 					}
@@ -109,31 +113,38 @@ fn Commit(At:&Path) {
 		},
 
 		Err(Cause) => {
-			eprintln!("  warn	{}	commit	{}", At.display(), Cause);
+			Report::Warn(
+				&At.display().to_string(),
+				Word::Commit,
+				&Cause.to_string(),
+			);
 		},
 	}
 }
 
 /// Run one git step in one repository, reporting a failure and continuing.
-fn Step(At:&Path, Args:&[&str], Word:&str) {
+fn Step(At:&Path, Args:&[&str], Name:&str) {
 	match Command::Run::Fn("git", Args, At) {
 		Ok(Done) => {
 			match Done.Code {
 				0 => {},
 
 				Code => {
-					eprintln!(
-						"  warn\t{}\t{}\texited {}",
-						At.display(),
-						Word,
-						Code
+					Report::Warn(
+						&At.display().to_string(),
+						Word::Repository,
+						&format!("{} exited {}", Name, Code),
 					);
 				},
 			}
 		},
 
 		Err(Cause) => {
-			eprintln!("  warn	{}	{}	{}", At.display(), Word, Cause);
+			Report::Warn(
+				&At.display().to_string(),
+				Word::Repository,
+				&format!("{}: {}", Name, Cause),
+			);
 		},
 	}
 }

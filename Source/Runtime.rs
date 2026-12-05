@@ -29,4 +29,6 @@ pub mod Error;
 
 pub mod Pool;
 
+pub mod Report;
+
 pub mod Root;
