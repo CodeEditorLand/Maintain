@@ -1,4 +1,3 @@
-
 //! # Eliminate::Transform::TryPatchSource: splice the changed ranges
 //!
 //! ## What this is
@@ -40,14 +39,14 @@ pub fn Fn(Source:&str, MutatedAST:&syn::File) -> Option<String> {
 				)?;
 			},
 
-			_ => {}
+			_ => {},
 		}
 	}
 
 	match Patches.is_empty() {
 		true => return None,
 
-		false => {}
+		false => {},
 	}
 
 	Patches.sort_by_key(|Patch| Patch.Start);

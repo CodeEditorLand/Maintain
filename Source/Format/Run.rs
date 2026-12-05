@@ -1,4 +1,3 @@
-
 //! # Format::Run: the `Format` verb, one pass over the whole tree
 //!
 //! ## What this is
@@ -29,13 +28,12 @@
 //!
 //! ## What it refuses
 //!
-//! - Its own root: the caller resolves it, so every pass reads the same
-//!   one.
-//! - A pass that aborts the run: a program that dislikes one file reports
-//!   it and the remaining passes still run, because a formatter that stops
-//!   at the first unparsable file formats nothing at all.
-//! - A dry run that writes: the branch that would run a pass is the branch
-//!   that prints the list and returns.
+//! - Its own root: the caller resolves it, so every pass reads the same one.
+//! - A pass that aborts the run: a program that dislikes one file reports it
+//!   and the remaining passes still run, because a formatter that stops at the
+//!   first unparsable file formats nothing at all.
+//! - A dry run that writes: the branch that would run a pass is the branch that
+//!   prints the list and returns.
 //! - A second spawn site: every program below reaches `Runtime::Command`.
 //!
 //! Implementation detail: `Filter`, `Native`, `External` and `Collect` are
@@ -43,11 +41,23 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::Format::{
-	Kind, LineEnding, Markdown, Outcome, Python, Report, Rust, Shell, Show,
-	Target, Tree, TypeScript,
+use crate::{
+	Format::{
+		Kind,
+		LineEnding,
+		Markdown,
+		Outcome,
+		Python,
+		Report,
+		Rust,
+		Shell,
+		Show,
+		Target,
+		Tree,
+		TypeScript,
+	},
+	Runtime::Error::Result::Type,
 };
-use crate::Runtime::Error::Result::Type;
 
 /// Format one tree, or print what a run would cover.
 pub fn Fn(
@@ -59,17 +69,14 @@ pub fn Fn(
 
 	Filter(&mut Targets, Only.as_deref());
 
-	let mut Report = Report::Struct {
-		Targets,
-		Outcomes: Vec::new(),
-	};
+	let mut Report = Report::Struct { Targets, Outcomes:Vec::new() };
 
 	match DryRun {
 		true => {
 			Show::Fn(&Report);
 
 			Ok(())
-		}
+		},
 
 		false => {
 			let Outcomes = Native(&Report.Targets)?;
@@ -81,7 +88,7 @@ pub fn Fn(
 			Show::Fn(&Report);
 
 			Ok(())
-		}
+		},
 	}
 }
 

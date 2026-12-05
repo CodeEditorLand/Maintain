@@ -1,4 +1,3 @@
-
 //! # Eliminate::Log: the coloured logger an inlining run writes to
 //!
 //! ## What this is

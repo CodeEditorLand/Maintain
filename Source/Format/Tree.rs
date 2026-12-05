@@ -1,4 +1,3 @@
-
 //! # Format::Tree: the files of one tree, each paired with its pass
 //!
 //! ## What this is
@@ -32,16 +31,16 @@
 //! ## What it refuses
 //!
 //! - The policy's exclude list: `Policy::Fallback` prunes `Dependency` and
-//!   `Documentation` wholesale, which is right for a version pass and wrong
-//!   for this one, because the wrapper manifests and the hand-written
-//!   prose are ours to format.
-//! - A hidden-file rule: the walk reads dotfiles, because `.editorconfig`
-//!   and `.prettierrc` are files this pass formats.
+//!   `Documentation` wholesale, which is right for a version pass and wrong for
+//!   this one, because the wrapper manifests and the hand-written prose are
+//!   ours to format.
+//! - A hidden-file rule: the walk reads dotfiles, because `.editorconfig` and
+//!   `.prettierrc` are files this pass formats.
 //! - A symlink: the walk does not follow one, so a link that points at an
 //!   ancestor cannot become an endless tree.
-//! - An abort on one unreadable directory: the entry is skipped and the
-//!   walk continues, because a formatter that stops at the first unreadable
-//!   path formats nothing at all.
+//! - An abort on one unreadable directory: the entry is skipped and the walk
+//!   continues, because a formatter that stops at the first unreadable path
+//!   formats nothing at all.
 //!
 //! Implementation detail: `Prune`, `Suffix`, `Keep`, `Suffixed` and
 //! `Vendored` are the walk's fences, used only by `Fn`.
@@ -50,8 +49,10 @@ use std::path::{Component, Path};
 
 use ignore::WalkBuilder;
 
-use crate::Format::{Dispatch, Kind, Target};
-use crate::Runtime::Error::Result::Type;
+use crate::{
+	Format::{Dispatch, Kind, Target},
+	Runtime::Error::Result::Type,
+};
 
 /// The directory names the walk never enters, at any depth.
 const Prune:[&str; 21] = [
@@ -115,24 +116,23 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Target::Struct>> {
 		};
 
 		match File {
-			true => {}
+			true => {},
 			false => continue,
 		}
 
 		let At = Entry.path();
 
 		match Dispatch::Fn(At) {
-			Some(Pass) => Found.push(Target::Struct {
-				Path: At.to_path_buf(),
-				Kind: Pass,
-			}),
+			Some(Pass) => {
+				Found.push(Target::Struct { Path:At.to_path_buf(), Kind:Pass })
+			},
 
-			None => {}
+			None => {},
 		}
 
 		Found.push(Target::Struct {
-			Path: At.to_path_buf(),
-			Kind: Kind::Enum::Dos2Unix,
+			Path:At.to_path_buf(),
+			Kind:Kind::Enum::Dos2Unix,
 		});
 	}
 
@@ -151,12 +151,14 @@ fn Keep(Base:&Path, At:&Path) -> bool {
 
 	let Parts:Vec<String> = Rest
 		.components()
-		.filter_map(|Each| match Each {
-			Component::Normal(Name) => {
-				Some(Name.to_string_lossy().into_owned())
-			}
+		.filter_map(|Each| {
+			match Each {
+				Component::Normal(Name) => {
+					Some(Name.to_string_lossy().into_owned())
+				},
 
-			_ => None,
+				_ => None,
+			}
 		})
 		.collect();
 
@@ -186,13 +188,14 @@ fn Suffixed(Parts:&[String]) -> bool {
 
 		let Start = Parts.len() - Each.len();
 
-		let Matches = Each.iter().enumerate().all(|(Index, Name)| {
-			Parts[Start + Index] == *Name
-		});
+		let Matches = Each
+			.iter()
+			.enumerate()
+			.all(|(Index, Name)| Parts[Start + Index] == *Name);
 
 		match Matches {
 			true => return true,
-			false => {}
+			false => {},
 		}
 	}
 

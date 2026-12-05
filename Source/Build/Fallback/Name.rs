@@ -1,4 +1,3 @@
-
 //! # Build::Fallback::Name: the base product name
 //!
 //! ## What this is

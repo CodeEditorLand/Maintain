@@ -1,4 +1,3 @@
-
 //! # Policy::Scope::Show: print the manifest table
 //!
 //! ## What this is
@@ -22,8 +21,7 @@
 
 use std::path::Path;
 
-use crate::Manifest::Kind;
-use crate::Runtime::Error::Result::Type;
+use crate::{Manifest::Kind, Runtime::Error::Result::Type};
 
 /// Print the manifest table one ecosystem covers, and its total.
 ///

@@ -1,4 +1,3 @@
-
 //! # Format::Report: everything one run found and everything it did
 //!
 //! ## What this is
@@ -22,10 +21,10 @@
 //!
 //! ## What it refuses
 //!
-//! - A summary string: the renderer derives every line from the two lists,
-//!   so a summary cannot drift from them.
-//! - A total: counting is the renderer's business, because a total without
-//!   the rows it counts hides the work.
+//! - A summary string: the renderer derives every line from the two lists, so a
+//!   summary cannot drift from them.
+//! - A total: counting is the renderer's business, because a total without the
+//!   rows it counts hides the work.
 //! - Behaviour: this file states the shape of a run, never the run.
 
 /// Everything one run found and everything it did.

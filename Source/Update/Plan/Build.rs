@@ -1,4 +1,3 @@
-
 //! # Update::Plan::Build: build the plan one mode decides
 //!
 //! ## What this is
@@ -32,14 +31,13 @@
 //!
 //! ## What it refuses
 //!
-//! - A write while planning: a plan names the writes, it never performs
-//!   one.
-//! - A silent skip: every entry the pass sees and leaves alone is asked
-//!   about once, and a refusal is recorded with the reason it was refused.
-//! - A second mode list: the three modes come from `Mode`, never from a
-//!   string this file invents.
-//! - A chain version from the registry: a chained dependency takes its
-//!   version from `registry.effectiveLatest` or it does not move at all.
+//! - A write while planning: a plan names the writes, it never performs one.
+//! - A silent skip: every entry the pass sees and leaves alone is asked about
+//!   once, and a refusal is recorded with the reason it was refused.
+//! - A second mode list: the three modes come from `Mode`, never from a string
+//!   this file invents.
+//! - A chain version from the registry: a chained dependency takes its version
+//!   from `registry.effectiveLatest` or it does not move at all.
 //!
 //! Implementation detail: `cargo upgrade` has no exclude flag on older
 //! cargo-edit, and the comma form is ignored on every version, so a
@@ -56,11 +54,17 @@
 
 use std::{collections::BTreeMap, path::Path};
 
-use crate::Manifest::{Bare, Cargo, CargoEntry, Kind, Lock, NPM};
-use crate::Policy::Mode;
-use crate::Runtime::Error::{Enum, Result::Type};
-use crate::Update::Plan::{Action, Intent, Note, Struct};
-use crate::Update::{Ecosystem, Refuse, Workspace};
+use crate::{
+	Manifest::{Bare, Cargo, CargoEntry, Kind, Lock, NPM},
+	Policy::Mode,
+	Runtime::Error::{Enum, Result::Type},
+	Update::{
+		Ecosystem,
+		Plan::{Action, Intent, Note, Struct},
+		Refuse,
+		Workspace,
+	},
+};
 
 /// Build the plan one mode and one intent decide, reading the manifests.
 pub fn Fn(
@@ -71,46 +75,44 @@ pub fn Fn(
 	Intent:Intent::Enum,
 ) -> Type<Struct> {
 	let mut Out = Struct {
-		Mode: Resolved.Mode,
-		Summary: String::new(),
-		Actions: Vec::new(),
-		Refusals: Vec::new(),
-		Notes: Vec::new(),
+		Mode:Resolved.Mode,
+		Summary:String::new(),
+		Actions:Vec::new(),
+		Refusals:Vec::new(),
+		Notes:Vec::new(),
 	};
 
 	match Intent {
 		Intent::Enum::Install => {
-			return Ok(Install(Resolved, Targets, Ecosystem, LandRoot, Out))
-		}
+			return Ok(Install(Resolved, Targets, Ecosystem, LandRoot, Out));
+		},
 
 		Intent::Enum::Pin => {
-			return Pinned(Resolved, Targets, Ecosystem, LandRoot, Out)
-		}
+			return Pinned(Resolved, Targets, Ecosystem, LandRoot, Out);
+		},
 
-		Intent::Enum::Update => {}
+		Intent::Enum::Update => {},
 	}
 
 	let Locked = Lock::Fn(LandRoot)?;
 
 	match Resolved.Mode {
 		Mode::Enum::Outdated => {
-			Out.Summary =
-				"outdated: committed tree wins - nothing is updated"
-					.to_string();
+			Out.Summary = "outdated: committed tree wins - nothing is updated"
+				.to_string();
 
 			Out.Notes.push(Note::Struct {
-				Text: "mode outdated: install the committed tree before updating anything"
+				Text:"mode outdated: install the committed tree before \
+				      updating anything"
 					.to_string(),
 			});
 
 			return Ok(Out);
-		}
+		},
 
 		Mode::Enum::Defined => Refresh(Targets, Ecosystem, &mut Out),
 
-		Mode::Enum::Latest => {
-			Rewrite(Resolved, Targets, Ecosystem, &mut Out)
-		}
+		Mode::Enum::Latest => Rewrite(Resolved, Targets, Ecosystem, &mut Out),
 	}
 
 	Writes(Resolved, Targets, &Locked, Ecosystem, &mut Out);
@@ -141,11 +143,11 @@ fn Refresh(
 
 	for Target in Owners(Targets) {
 		Out.Actions.push(Action::Enum::Command {
-			Ecosystem: Kind::Enum::Cargo,
-			Label: "cargo update (within declared ranges)".to_string(),
-			Program: "cargo".to_string(),
-			Args: vec!["update".to_string()],
-			Cwd: Target.Dir.clone(),
+			Ecosystem:Kind::Enum::Cargo,
+			Label:"cargo update (within declared ranges)".to_string(),
+			Program:"cargo".to_string(),
+			Args:vec!["update".to_string()],
+			Cwd:Target.Dir.clone(),
 		});
 	}
 }
@@ -164,11 +166,11 @@ fn Rewrite(
 			// `cargo upgrade` rewrites the manifest only. Without this
 			// the lock file stays stale and a `--locked` build fails.
 			Out.Actions.push(Action::Enum::Command {
-				Ecosystem: Kind::Enum::Cargo,
-				Label: "cargo update (lockfile)".to_string(),
-				Program: "cargo".to_string(),
-				Args: vec!["update".to_string()],
-				Cwd: Target.Dir.clone(),
+				Ecosystem:Kind::Enum::Cargo,
+				Label:"cargo update (lockfile)".to_string(),
+				Program:"cargo".to_string(),
+				Args:vec!["update".to_string()],
+				Cwd:Target.Dir.clone(),
 			});
 		}
 	}
@@ -213,11 +215,11 @@ fn Upgrade(
 	}
 
 	Action::Enum::Command {
-		Ecosystem: Kind::Enum::Cargo,
-		Label: format!("cargo {}", Args.join(" ")),
-		Program: "cargo".to_string(),
+		Ecosystem:Kind::Enum::Cargo,
+		Label:format!("cargo {}", Args.join(" ")),
+		Program:"cargo".to_string(),
 		Args,
-		Cwd: Target.Dir.clone(),
+		Cwd:Target.Dir.clone(),
 	}
 }
 
@@ -244,11 +246,11 @@ fn Ncu(
 	}
 
 	Action::Enum::Command {
-		Ecosystem: Kind::Enum::NPM,
-		Label: format!("ncu {}", Target.Scope),
-		Program: "ncu".to_string(),
+		Ecosystem:Kind::Enum::NPM,
+		Label:format!("ncu {}", Target.Scope),
+		Program:"ncu".to_string(),
 		Args,
-		Cwd: Target.Dir.clone(),
+		Cwd:Target.Dir.clone(),
 	}
 }
 
@@ -270,7 +272,7 @@ fn Writes(
 
 	if !Rewrite {
 		Out.Notes.push(Note::Struct {
-			Text: concat!(
+			Text:concat!(
 				"mode defined: npm is untouched - ",
 				"`--mode latest` is the only path to a rewrite"
 			)
@@ -315,20 +317,19 @@ fn Install(
 
 	if Ecosystem::Keep::Fn(Kind::Enum::NPM, Ecosystem) {
 		let Args = match Frozen {
-			true => vec![
-				"install".to_string(),
-				"--frozen-lockfile".to_string(),
-			],
+			true => {
+				vec!["install".to_string(), "--frozen-lockfile".to_string()]
+			},
 
 			false => vec!["install".to_string()],
 		};
 
 		Out.Actions.push(Action::Enum::Command {
-			Ecosystem: Kind::Enum::NPM,
-			Label: format!("pnpm {}", Args.join(" ")),
-			Program: "pnpm".to_string(),
+			Ecosystem:Kind::Enum::NPM,
+			Label:format!("pnpm {}", Args.join(" ")),
+			Program:"pnpm".to_string(),
 			Args,
-			Cwd: LandRoot.to_path_buf(),
+			Cwd:LandRoot.to_path_buf(),
 		});
 	}
 
@@ -342,17 +343,18 @@ fn Install(
 		};
 
 		Out.Actions.push(Action::Enum::Command {
-			Ecosystem: Kind::Enum::Cargo,
-			Label: format!("cargo {}", Args.join(" ")),
-			Program: "cargo".to_string(),
+			Ecosystem:Kind::Enum::Cargo,
+			Label:format!("cargo {}", Args.join(" ")),
+			Program:"cargo".to_string(),
 			Args,
-			Cwd: LandRoot.to_path_buf(),
+			Cwd:LandRoot.to_path_buf(),
 		});
 	}
 
 	Out.Summary = match Frozen {
-		true => "install the committed tree exactly (frozen lockfiles)"
-			.to_string(),
+		true => {
+			"install the committed tree exactly (frozen lockfiles)".to_string()
+		},
 
 		false => "install what the manifests declare".to_string(),
 	};
@@ -379,9 +381,9 @@ fn Pinned(
 
 	CargoSide(Resolved, Targets, &Locked, Ecosystem, true, &mut Out);
 
-	Out.Summary =
-		"pin: write the registry pins and expand the unfinished ranges"
-			.to_string();
+	Out.Summary = "pin: write the registry pins and expand the unfinished \
+	               ranges"
+		.to_string();
 
 	Ok(Out)
 }
@@ -401,7 +403,7 @@ fn CargoWrites(
 			Record(Resolved, Target, "*", false, Out);
 
 			return;
-		}
+		},
 	};
 
 	for Entry in &File.Entries {
@@ -421,17 +423,17 @@ fn CargoWrites(
 				};
 
 				Out.Actions.push(Action::Enum::Write {
-					Ecosystem: Kind::Enum::Cargo,
-					Label: format!(
+					Ecosystem:Kind::Enum::Cargo,
+					Label:format!(
 						"{} {} (restore rejected)",
 						Entry.Name, Version
 					),
-					File: Target.Path.clone(),
-					Section: Entry.Section.clone(),
-					Name: Entry.Name.clone(),
-					From: Version.to_string(),
-					To: Restored,
-					Exact: Entry.Exact,
+					File:Target.Path.clone(),
+					Section:Entry.Section.clone(),
+					Name:Entry.Name.clone(),
+					From:Version.to_string(),
+					To:Restored,
+					Exact:Entry.Exact,
 				});
 			}
 
@@ -478,14 +480,14 @@ fn Pin(
 	}
 
 	Out.Actions.push(Action::Enum::Write {
-		Ecosystem: Kind::Enum::Cargo,
-		Label: format!("{} {} -> {} (expand)", Entry.Name, Version, Locked),
-		File: Target.Path.clone(),
-		Section: Entry.Section.clone(),
-		Name: Entry.Name.clone(),
-		From: Version.to_string(),
-		To: Locked.clone(),
-		Exact: false,
+		Ecosystem:Kind::Enum::Cargo,
+		Label:format!("{} {} -> {} (expand)", Entry.Name, Version, Locked),
+		File:Target.Path.clone(),
+		Section:Entry.Section.clone(),
+		Name:Entry.Name.clone(),
+		From:Version.to_string(),
+		To:Locked.clone(),
+		Exact:false,
 	});
 }
 
@@ -503,14 +505,15 @@ fn Governed(
 
 		None => {
 			Out.Notes.push(Note::Struct {
-				Text: format!(
-					"{}: chain dependency with no effectiveLatest - manifest value stands",
+				Text:format!(
+					"{}: chain dependency with no effectiveLatest - manifest \
+					 value stands",
 					Entry.Name
 				),
 			});
 
 			return;
-		}
+		},
 	};
 
 	if Bare::Fn(Version).as_deref() == Some(Latest.as_str()) {
@@ -529,16 +532,13 @@ fn Governed(
 
 	if Rewrite {
 		Out.Actions.push(Action::Enum::Write {
-			Ecosystem: Kind::Enum::Cargo,
-			Label: format!(
-				"{} {} -> {} (registry)",
-				Entry.Name, Version, To
-			),
-			File: Target.Path.clone(),
-			Section: Entry.Section.clone(),
-			Name: Entry.Name.clone(),
-			From: Version.to_string(),
-			To: Latest.clone(),
+			Ecosystem:Kind::Enum::Cargo,
+			Label:format!("{} {} -> {} (registry)", Entry.Name, Version, To),
+			File:Target.Path.clone(),
+			Section:Entry.Section.clone(),
+			Name:Entry.Name.clone(),
+			From:Version.to_string(),
+			To:Latest.clone(),
 			Exact,
 		});
 
@@ -546,7 +546,7 @@ fn Governed(
 	}
 
 	Out.Notes.push(Note::Struct {
-		Text: format!(
+		Text:format!(
 			"{} {} -> {} pending (update pin)",
 			Entry.Name, Version, To
 		),
@@ -594,11 +594,11 @@ fn Python(
 
 	if Resolved.Python.Manager == "uv" {
 		Out.Actions.push(Action::Enum::Command {
-			Ecosystem: Kind::Enum::Python,
-			Label: "uv lock --upgrade".to_string(),
-			Program: "uv".to_string(),
-			Args: vec!["lock".to_string(), "--upgrade".to_string()],
-			Cwd: LandRoot.to_path_buf(),
+			Ecosystem:Kind::Enum::Python,
+			Label:"uv lock --upgrade".to_string(),
+			Program:"uv".to_string(),
+			Args:vec!["lock".to_string(), "--upgrade".to_string()],
+			Cwd:LandRoot.to_path_buf(),
 		});
 
 		return;
@@ -609,7 +609,7 @@ fn Python(
 	}
 
 	Out.Notes.push(Note::Struct {
-		Text: concat!(
+		Text:concat!(
 			"python: requirements.txt has no lockfile - ",
 			"report only (set Policy.python.manager)"
 		)
@@ -635,18 +635,16 @@ fn Verify(
 	}
 
 	Out.Actions.push(Action::Enum::Command {
-		Ecosystem: Kind::Enum::NPM,
-		Label: format!("verify: {}", Resolved.Verify.Command),
-		Program: "/bin/sh".to_string(),
-		Args: vec!["-c".to_string(), Resolved.Verify.Command.clone()],
-		Cwd: LandRoot.to_path_buf(),
+		Ecosystem:Kind::Enum::NPM,
+		Label:format!("verify: {}", Resolved.Verify.Command),
+		Program:"/bin/sh".to_string(),
+		Args:vec!["-c".to_string(), Resolved.Verify.Command.clone()],
+		Cwd:LandRoot.to_path_buf(),
 	});
 }
 
 /// Every Cargo manifest that owns a workspace, in discovery order.
-fn Owners(
-	Targets:&[crate::Manifest::Struct],
-) -> Vec<&crate::Manifest::Struct> {
+fn Owners(Targets:&[crate::Manifest::Struct]) -> Vec<&crate::Manifest::Struct> {
 	Of(Targets, Kind::Enum::Cargo)
 		.into_iter()
 		.filter(|Target| Workspace::Fn(&Target.Path))
@@ -658,10 +656,7 @@ fn Of(
 	Targets:&[crate::Manifest::Struct],
 	Ecosystem:Kind::Enum,
 ) -> Vec<&crate::Manifest::Struct> {
-	Targets
-		.iter()
-		.filter(|Target| Target.Kind == Ecosystem)
-		.collect()
+	Targets.iter().filter(|Target| Target.Kind == Ecosystem).collect()
 }
 
 /// Record the refusal a write raises, if any, and report whether it did.
@@ -677,7 +672,7 @@ fn Record(
 			Out.Refusals.push(Refusal);
 
 			true
-		}
+		},
 
 		None => false,
 	}

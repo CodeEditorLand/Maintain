@@ -1,4 +1,3 @@
-
 //! # Format::Shell: format every shell script in one tree with `shfmt`
 //!
 //! ## What this is
@@ -22,22 +21,19 @@
 //!
 //! ## What it refuses
 //!
-//! - A per-file call: a spawn per script over this tree is minutes instead
-//!   of seconds, so the paths arrive in batches and one call carries each
-//!   batch.
-//! - A failure that aborts the run: a script `shfmt` cannot parse is
-//!   reported and the next batch still runs, which is what the ported
-//!   script did and why one broken file never costs a whole formatting
-//!   pass.
-//! - An argument string: the paths stay a list, so no path is re-parsed by
-//!   a shell and a name with a space is still one argument.
+//! - A per-file call: a spawn per script over this tree is minutes instead of
+//!   seconds, so the paths arrive in batches and one call carries each batch.
+//! - A failure that aborts the run: a script `shfmt` cannot parse is reported
+//!   and the next batch still runs, which is what the ported script did and why
+//!   one broken file never costs a whole formatting pass.
+//! - An argument string: the paths stay a list, so no path is re-parsed by a
+//!   shell and a name with a space is still one argument.
 //!
 //! Implementation detail: `Batch` is the chunk size, used only by `Fn`.
 
 use std::path::{Path, PathBuf};
 
-use crate::Runtime::Command;
-use crate::Runtime::Error::Result::Type;
+use crate::Runtime::{Command, Error::Result::Type};
 
 /// How many files one `shfmt` call receives.
 const Batch:usize = 50;
@@ -51,19 +47,18 @@ pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
 			Args.push(At.display().to_string());
 		}
 
-		let Borrowed:Vec<&str> =
-			Args.iter().map(|Arg| Arg.as_str()).collect();
+		let Borrowed:Vec<&str> = Args.iter().map(|Arg| Arg.as_str()).collect();
 
 		let Done = Command::Run::Fn("shfmt", &Borrowed, LandRoot)?;
 
 		match Done.Code {
-			0 => {}
+			0 => {},
 
 			_ => {
 				for Line in Done.Stderr.lines() {
 					eprintln!("shfmt\t{}", Line);
 				}
-			}
+			},
 		}
 	}
 

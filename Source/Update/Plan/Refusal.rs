@@ -1,4 +1,3 @@
-
 //! # Update::Plan::Refusal: one entry the pass saw and did not touch
 //!
 //! ## What this is

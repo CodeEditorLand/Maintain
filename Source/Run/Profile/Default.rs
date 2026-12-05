@@ -1,4 +1,3 @@
-
 //! # Run::Profile::Default: the default profile name
 //!
 //! ## What this is
@@ -12,6 +11,4 @@
 use crate::Run::Fallback::ProfileDefault::Const as ProfileDefault;
 
 /// The default profile name.
-pub fn Fn() -> String {
-	ProfileDefault.to_string()
-}
+pub fn Fn() -> String { ProfileDefault.to_string() }

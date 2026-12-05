@@ -1,4 +1,3 @@
-
 //! # Eliminate::Stats: what one inlining run did
 //!
 //! ## What this is

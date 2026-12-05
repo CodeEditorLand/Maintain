@@ -1,4 +1,3 @@
-
 //! # Eliminate::Transform::PreservePass: one binding, one pass
 //!
 //! ## What this is
@@ -20,7 +19,6 @@
 //! - A silent change: `None` means no binding was eligible.
 
 use crate::Eliminate::{Error, Result};
-
 use super::TryItemPreserve;
 
 /// Apply one binding's text edit, or report that none was eligible.
@@ -29,12 +27,9 @@ pub fn Fn(
 
 	Options:&crate::Eliminate::Options::Struct,
 ) -> Result::Type<Option<String>> {
-	let AST:syn::File = syn::parse_str(Working)
-		.map_err(|Cause| Error::Enum::Parse {
-			Path:String::new(),
-
-			Source:Cause,
-		})?;
+	let AST:syn::File = syn::parse_str(Working).map_err(|Cause| {
+		Error::Enum::Parse { Path:String::new(), Source:Cause }
+	})?;
 
 	for Item in &AST.items {
 		let Found = TryItemPreserve::Fn(Item, Working, Options)?;
@@ -42,7 +37,7 @@ pub fn Fn(
 		match Found {
 			Some(Next) => return Ok(Some(Next)),
 
-			None => {}
+			None => {},
 		}
 	}
 

@@ -1,4 +1,3 @@
-
 //! # Build::Guard: restore one file on drop
 //!
 //! ## What this is
@@ -58,25 +57,18 @@ impl Struct {
 	pub fn New(OriginalPath:PathBuf, Description:String) -> Result<Self, Enum> {
 		let BackupPath = OriginalPath.with_extension(format!(
 			"{}{}",
-			OriginalPath
-				.extension()
-				.unwrap_or_default()
-				.to_str()
-				.unwrap_or(""),
+			OriginalPath.extension().unwrap_or_default().to_str().unwrap_or(""),
 			BackupSuffix
 		));
 
 		match BackupPath.exists() {
 			true => {
-				error!(
-					"Backup file {} already exists.",
-					BackupPath.display()
-				);
+				error!("Backup file {} already exists.", BackupPath.display());
 
 				return Err(Enum::Exists(BackupPath));
-			}
+			},
 
-			false => {}
+			false => {},
 		}
 
 		let mut BackupMade = false;
@@ -93,9 +85,9 @@ impl Struct {
 				);
 
 				BackupMade = true;
-			}
+			},
 
-			false => {}
+			false => {},
 		}
 
 		Ok(Self {
@@ -120,9 +112,9 @@ impl Struct {
 		match self.Active && self.Store.exists() {
 			true => {
 				let _ = fs::remove_file(&self.Store);
-			}
+			},
 
-			false => {}
+			false => {},
 		}
 	}
 }
@@ -145,7 +137,7 @@ impl Drop for Struct {
 						info!(target: "Build::Guard", "Restore successful.");
 
 						match fs::remove_file(&self.Store) {
-							Ok(_) => {}
+							Ok(_) => {},
 
 							Err(Cause) => {
 								error!(
@@ -156,7 +148,7 @@ impl Drop for Struct {
 								);
 							},
 						}
-					}
+					},
 
 					Err(Cause) => {
 						error!(
@@ -170,9 +162,9 @@ impl Drop for Struct {
 						);
 					},
 				}
-			}
+			},
 
-			false => {}
+			false => {},
 		}
 	}
 }

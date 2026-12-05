@@ -1,4 +1,3 @@
-
 //! # Configuration::Environment: the inventory of environment variables
 //!
 //! ## What this is

@@ -1,4 +1,3 @@
-
 //! # Eliminate::Transform::Run: parse, eliminate, splice
 //!
 //! ## What this is
@@ -20,9 +19,7 @@
 //! - An unbounded loop: the pass ceiling is `Fallback::Const`.
 //! - A false change: `Ok(None)` means no binding was removed.
 
-use crate::Eliminate::Fallback::Const as MaxIterations;
-use crate::Eliminate::{Error, Result};
-
+use crate::Eliminate::{Error, Fallback::Const as MaxIterations, Result};
 use super::{Inline, TryPatchSource};
 
 /// Inline single-use bindings and splice the changed ranges.
@@ -31,12 +28,9 @@ pub fn Fn(
 
 	Options:&crate::Eliminate::Options::Struct,
 ) -> Result::Type<Option<String>> {
-	let mut AST:syn::File = syn::parse_str(Source)
-		.map_err(|Cause| Error::Enum::Parse {
-			Path:String::new(),
-
-			Source:Cause,
-		})?;
+	let mut AST:syn::File = syn::parse_str(Source).map_err(|Cause| {
+		Error::Enum::Parse { Path:String::new(), Source:Cause }
+	})?;
 
 	let mut AnyChanged = false;
 
@@ -53,7 +47,7 @@ pub fn Fn(
 	}
 
 	match AnyChanged {
-		true => {}
+		true => {},
 
 		false => return Ok(None),
 	}
@@ -61,7 +55,7 @@ pub fn Fn(
 	match TryPatchSource::Fn(Source, &AST) {
 		Some(Patched) => return Ok(Some(Patched)),
 
-		None => {}
+		None => {},
 	}
 
 	Ok(Some(prettyplease::unparse(&AST)))

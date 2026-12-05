@@ -1,4 +1,3 @@
-
 //! # Codegen::Sync: emit the handler registry and the channel mirror
 //!
 //! ## What this is
@@ -19,10 +18,10 @@
 //!
 //! ## What it refuses
 //!
-//! - A second vocabulary: the wire name and the channel name are derived
-//!   here, once, and both artefacts read the same scan.
-//! - A silent orphan: a channel with emitters and no listener, or the other
-//!   way round, is printed as a warning instead of being dropped.
+//! - A second vocabulary: the wire name and the channel name are derived here,
+//!   once, and both artefacts read the same scan.
+//! - A silent orphan: a channel with emitters and no listener, or the other way
+//!   round, is printed as a warning instead of being dropped.
 //! - A write in a dry run: the flag prints the two artefacts and touches
 //!   nothing.
 //!
@@ -41,9 +40,10 @@ use regex::Regex;
 use serde::Serialize;
 use walkdir::WalkDir;
 
-use crate::Codegen::Emit;
-use crate::Runtime::Error::{Enum, Result::Type};
-
+use crate::{
+	Codegen::Emit,
+	Runtime::Error::{Enum, Result::Type},
+};
 use super::Show;
 
 /// The directory the IPC handlers live in.
@@ -60,8 +60,7 @@ const Registry:&str =
 	"Element/Mountain/Source/IPC/Generated/HandlerRegistry.json";
 
 /// The generated Sky channel mirror.
-const Channels:&str =
-	"Element/Sky/Source/Function/Generated/SkyChannels.ts";
+const Channels:&str = "Element/Sky/Source/Function/Generated/SkyChannels.ts";
 
 /// One `handle_*` symbol the IPC codegen will pick up.
 #[derive(Debug, Clone, Serialize)]
@@ -92,8 +91,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	let Found = ScanHandlers(LandRoot)?;
 	let Named = ScanChannels(LandRoot)?;
 
-	let Stamp = chrono::Utc::now()
-		.to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
+	let Stamp =
+		chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
 
 	let RegistryText = RenderRegistry(&Found, &Stamp)?;
 	let ChannelText = RenderChannels(&Named)?;
@@ -102,21 +101,21 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	let ChannelAt = LandRoot.join(Channels);
 
 	let RegistryEmit = Emit::Struct {
-		Path: RegistryAt.clone(),
-		Changed: Differs(&RegistryAt, RegistryText.as_bytes())?,
+		Path:RegistryAt.clone(),
+		Changed:Differs(&RegistryAt, RegistryText.as_bytes())?,
 	};
 
 	let ChannelEmit = Emit::Struct {
-		Path: ChannelAt.clone(),
-		Changed: Differs(&ChannelAt, ChannelText.as_bytes())?,
+		Path:ChannelAt.clone(),
+		Changed:Differs(&ChannelAt, ChannelText.as_bytes())?,
 	};
 
 	match DryRun {
-		true => {}
+		true => {},
 		false => {
 			Write(&RegistryAt, &RegistryText)?;
 			Write(&ChannelAt, &ChannelText)?;
-		}
+		},
 	}
 
 	Show::Fn("sync-handlers", &[RegistryEmit]);
@@ -131,15 +130,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 fn ScanHandlers(LandRoot:&Path) -> Type<Vec<Handler>> {
 	let Dir = LandRoot.join(Handlers);
 
-	let Pattern = Compile(
-		r"pub\s+async\s+fn\s+(handle_[a-zA-Z0-9_]+)\s*\(",
-	)?;
+	let Pattern = Compile(r"pub\s+async\s+fn\s+(handle_[a-zA-Z0-9_]+)\s*\(")?;
 
 	let mut Out:Vec<Handler> = Vec::new();
 
 	for At in Walk(&Dir) {
 		match At.extension().and_then(|Each| Each.to_str()) {
-			Some("rs") => {}
+			Some("rs") => {},
 			_ => continue,
 		}
 
@@ -152,9 +149,9 @@ fn ScanHandlers(LandRoot:&Path) -> Type<Vec<Handler>> {
 			let Function = Capture[1].to_string();
 
 			Out.push(Handler {
-				WireName: Wire(&Function),
-				FunctionName: Function,
-				File: Relative(LandRoot, &At),
+				WireName:Wire(&Function),
+				FunctionName:Function,
+				File:Relative(LandRoot, &At),
 			});
 		}
 	}
@@ -166,9 +163,8 @@ fn ScanHandlers(LandRoot:&Path) -> Type<Vec<Handler>> {
 
 /// Every `sky://` channel and the sides that use it.
 fn ScanChannels(LandRoot:&Path) -> Type<Vec<Channel>> {
-	let Emitted = Compile(
-		r#"(?:Emit|emit_str|emit)\s*\(\s*\x22(sky://[^\x22]+)\x22"#,
-	)?;
+	let Emitted =
+		Compile(r#"(?:Emit|emit_str|emit)\s*\(\s*\x22(sky://[^\x22]+)\x22"#)?;
 
 	let Listen = Compile(r#"listen\s*\(\s*\x22(sky://[^\x22]+)\x22"#)?;
 
@@ -176,7 +172,7 @@ fn ScanChannels(LandRoot:&Path) -> Type<Vec<Channel>> {
 
 	for At in Walk(&LandRoot.join(Mountain)) {
 		match At.extension().and_then(|Each| Each.to_str()) {
-			Some("rs") => {}
+			Some("rs") => {},
 			_ => continue,
 		}
 
@@ -190,8 +186,8 @@ fn ScanChannels(LandRoot:&Path) -> Type<Vec<Channel>> {
 
 			let Entry = Found.entry(Name.clone()).or_insert(Channel {
 				Name,
-				EmittedFrom: Vec::new(),
-				ListenedFromSky: false,
+				EmittedFrom:Vec::new(),
+				ListenedFromSky:false,
 			});
 
 			Entry.EmittedFrom.push(Relative(LandRoot, &At));
@@ -200,7 +196,7 @@ fn ScanChannels(LandRoot:&Path) -> Type<Vec<Channel>> {
 
 	for At in Walk(&LandRoot.join(Sky)) {
 		match At.extension().and_then(|Each| Each.to_str()) {
-			Some("ts") | Some("tsx") => {}
+			Some("ts") | Some("tsx") => {},
 			_ => continue,
 		}
 
@@ -214,8 +210,8 @@ fn ScanChannels(LandRoot:&Path) -> Type<Vec<Channel>> {
 
 			let Entry = Found.entry(Name.clone()).or_insert(Channel {
 				Name,
-				EmittedFrom: Vec::new(),
-				ListenedFromSky: false,
+				EmittedFrom:Vec::new(),
+				ListenedFromSky:false,
 			});
 
 			Entry.ListenedFromSky = true;
@@ -256,9 +252,9 @@ fn Wire(Function:&str) -> String {
 			Some(First) => {
 				Out.push(First.to_ascii_uppercase());
 				Out.push_str(Chars.as_str());
-			}
+			},
 
-			None => {}
+			None => {},
 		}
 	}
 
@@ -296,11 +292,8 @@ fn Keep(Name:&str) -> bool {
 
 /// Render the handler registry as tab-indented JSON.
 fn RenderRegistry(Found:&[Handler], Stamp:&str) -> Type<String> {
-	let Document = Catalog {
-		Generated: Stamp,
-		Total: Found.len(),
-		Handlers: Found,
-	};
+	let Document =
+		Catalog { Generated:Stamp, Total:Found.len(), Handlers:Found };
 
 	let mut Out:Vec<u8> = Vec::new();
 
@@ -343,7 +336,7 @@ fn RenderChannels(Found:&[Channel]) -> Type<String> {
 			}
 
 			Out.push_str(";\n\n");
-		}
+		},
 	}
 
 	Out.push_str("export const SkyChannels: ReadonlyArray<{\n");
@@ -368,10 +361,7 @@ fn RenderChannels(Found:&[Channel]) -> Type<String> {
 
 	Out.push_str(&Text);
 	Out.push_str(" as const;\n\n");
-	Out.push_str(&format!(
-		"export const SkyChannelCount = {};\n",
-		Found.len()
-	));
+	Out.push_str(&format!("export const SkyChannelCount = {};\n", Found.len()));
 
 	Ok(Out)
 }
@@ -390,7 +380,8 @@ fn Warn(Found:&[Channel]) {
 
 	if !EmitterOnly.is_empty() {
 		println!(
-			"codegen	warn	{} sky:// channels have emitters but no Sky listener:",
+			"codegen	warn	{} sky:// channels have emitters but no Sky \
+			 listener:",
 			EmitterOnly.len()
 		);
 
@@ -437,10 +428,12 @@ fn Differs(At:&Path, Bytes:&[u8]) -> Type<bool> {
 	let Existing = match fs::read(At) {
 		Ok(Existing) => Existing,
 
-		Err(Cause) => match Cause.kind() {
-			std::io::ErrorKind::NotFound => Vec::new(),
+		Err(Cause) => {
+			match Cause.kind() {
+				std::io::ErrorKind::NotFound => Vec::new(),
 
-			_ => return Err(Enum::IO(Cause)),
+				_ => return Err(Enum::IO(Cause)),
+			}
 		},
 	};
 
@@ -458,9 +451,9 @@ fn Write(At:&Path, Content:&str) -> Type<bool> {
 	match At.parent() {
 		Some(Parent) => {
 			fs::create_dir_all(Parent)?;
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	fs::write(At, Content)?;

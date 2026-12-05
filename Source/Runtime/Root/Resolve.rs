@@ -1,4 +1,3 @@
-
 //! # Runtime::Root::Resolve: find the Land root
 //!
 //! ## What this is
@@ -16,12 +15,12 @@
 //!
 //! ## What it refuses
 //!
-//! - A working-directory assumption: the crate's own location is tried
-//!   first, and the working directory only when that is unknown.
+//! - A working-directory assumption: the crate's own location is tried first,
+//!   and the working directory only when that is unknown.
 //! - A partial match: the walk stops at the first directory that holds the
 //!   policy file, and the root is that directory, never its parent.
-//! - A silent fallback: reaching the file system root without the marker is
-//!   a refusal, not the current directory.
+//! - A silent fallback: reaching the file system root without the marker is a
+//!   refusal, not the current directory.
 //!
 //! Implementation detail: `Marker` names the file whose presence marks the
 //! root, and `Fn` is its only reader.
@@ -59,7 +58,7 @@ pub fn Fn() -> Type<PathBuf> {
 					Marker,
 					Start.display()
 				)));
-			}
+			},
 		}
 	}
 }

@@ -1,4 +1,3 @@
-
 //! # Configuration::Profile::Get: one profile by name
 //!
 //! ## What this is

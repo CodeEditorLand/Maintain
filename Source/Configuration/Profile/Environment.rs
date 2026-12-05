@@ -1,4 +1,3 @@
-
 //! # Configuration::Profile::Environment: the environment a profile resolves to
 //!
 //! ## What this is
@@ -32,23 +31,25 @@ pub fn Fn(Config:&Struct, Name:&str) -> HashMap<String, String> {
 			for (Key, Value) in &Templates.Env {
 				Vars.insert(Key.clone(), Value.clone());
 			}
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	match Config.Profiles.get(Name) {
-		Some(Found) => match &Found.Env {
-			Some(Values) => {
-				for (Key, Value) in Values {
-					Vars.insert(Key.clone(), Value.clone());
-				}
-			}
+		Some(Found) => {
+			match &Found.Env {
+				Some(Values) => {
+					for (Key, Value) in Values {
+						Vars.insert(Key.clone(), Value.clone());
+					}
+				},
 
-			None => {}
+				None => {},
+			}
 		},
 
-		None => {}
+		None => {},
 	}
 
 	let Workbench = crate::Configuration::Workbench::Default::Fn(Config, Name);

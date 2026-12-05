@@ -1,4 +1,3 @@
-
 //! # Configuration::Build: the build command of one profile
 //!
 //! ## What this is

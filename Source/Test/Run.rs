@@ -18,8 +18,8 @@
 //! ## What it refuses
 //!
 //! - A second spawn site: the command goes through the process seam.
-//! - A hidden suite: the command is the crate's own `cargo test` or
-//!   `cargo check`, never a list of tests this crate maintains.
+//! - A hidden suite: the command is the crate's own `cargo test` or `cargo
+//!   check`, never a list of tests this crate maintains.
 //! - A silent pass: a non-zero exit is reported and the verb fails.
 //! - A run in the wrong place: the command runs from the Land root, so the
 //!   workspace it resolves is the tree the caller named.
@@ -49,9 +49,8 @@ pub fn Fn(LandRoot:&Path, Check:bool, DryRun:bool) -> Type<()> {
 	match Done.Code {
 		0 => Ok(()),
 
-		Code => Err(Enum::Refused(format!(
-			"cargo {} exited {}",
-			Args[0], Code
-		))),
+		Code => {
+			Err(Enum::Refused(format!("cargo {} exited {}", Args[0], Code)))
+		},
 	}
 }

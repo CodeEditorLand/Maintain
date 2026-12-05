@@ -1,4 +1,3 @@
-
 //! # Repository::Sync: copy `.gitmodules` URLs into the repository config
 //!
 //! ## What this is
@@ -16,10 +15,10 @@
 //!
 //! ## What it refuses
 //!
-//! - A URL of its own: the declaration is the authority, and this module
-//!   never rewrites `.gitmodules`.
-//! - An empty URL: a declaration with no remote is skipped rather than
-//!   written as an empty string.
+//! - A URL of its own: the declaration is the authority, and this module never
+//!   rewrites `.gitmodules`.
+//! - An empty URL: a declaration with no remote is skipped rather than written
+//!   as an empty string.
 //! - A write on a plan: `DryRun` reports the count and returns.
 
 use crate::Runtime::Error::{Enum, Result::Type};
@@ -32,10 +31,8 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 		return Ok("no submodules".to_string());
 	}
 
-	let Named:Vec<&crate::Repository::Submodule::Struct> = Declared
-		.iter()
-		.filter(|Each| !Each.URL.is_empty())
-		.collect();
+	let Named:Vec<&crate::Repository::Submodule::Struct> =
+		Declared.iter().filter(|Each| !Each.URL.is_empty()).collect();
 
 	if Named.is_empty() {
 		return Ok("no submodule URLs to write".to_string());
@@ -58,9 +55,9 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 	for Each in Named {
 		let Key = format!("submodule.{}.url", Each.Name);
 
-		Settings.set_str(&Key, &Each.URL).map_err(|Cause| {
-			Enum::Git(format!("set {}: {}", Key, Cause))
-		})?;
+		Settings
+			.set_str(&Key, &Each.URL)
+			.map_err(|Cause| Enum::Git(format!("set {}: {}", Key, Cause)))?;
 	}
 
 	Ok(format!("wrote {} submodule URLs", Count))

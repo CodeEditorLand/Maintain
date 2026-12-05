@@ -1,4 +1,3 @@
-
 //! # Configuration::Binary::Sign::Linux: the Linux signing settings
 //!
 //! ## What this is
@@ -15,8 +14,8 @@
 //! ## What it refuses
 //!
 //! - A passphrase: only the variable that carries it is named.
-//! - A derived key: every field pins the shipped spelling, including
-//!   `gpg_key` and `gpg_passphrase_env`.
+//! - A derived key: every field pins the shipped spelling, including `gpg_key`
+//!   and `gpg_passphrase_env`.
 //! - A default key: an absent key is `None`.
 
 use serde::Deserialize;

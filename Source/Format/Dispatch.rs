@@ -1,4 +1,3 @@
-
 //! # Format::Dispatch: which pass owns one file, from its extension
 //!
 //! ## What this is
@@ -20,13 +19,13 @@
 //!
 //! ## What it refuses
 //!
-//! - A content read: an extension is a name, so this module never opens
-//!   the file; whether a file is text is decided where it is read, and
-//!   that is why a pass can report a skip.
-//! - A second table: the shell script, the Prettier glob and this table
-//!   name the same set, and this is the one the Rust pass reads.
-//! - A fallback: a file with no extension or an unclaimed one is not
-//!   handed to a formatter that would guess.
+//! - A content read: an extension is a name, so this module never opens the
+//!   file; whether a file is text is decided where it is read, and that is why
+//!   a pass can report a skip.
+//! - A second table: the shell script, the Prettier glob and this table name
+//!   the same set, and this is the one the Rust pass reads.
+//! - A fallback: a file with no extension or an unclaimed one is not handed to
+//!   a formatter that would guess.
 //!
 //! Implementation detail: `Owned` is the table, used only by `Fn`.
 

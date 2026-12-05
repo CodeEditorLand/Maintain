@@ -1,4 +1,3 @@
-
 //! # Build::Process: the build transaction
 //!
 //! ## What this is

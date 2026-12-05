@@ -1,4 +1,3 @@
-
 //! # Run::CLI::Run: the configuration-driven run
 //!
 //! ## What this is
@@ -30,12 +29,15 @@ use std::{collections::HashMap, path::PathBuf};
 
 use colored::Colorize;
 
-use crate::CLI::Run::Argument::Struct;
-use crate::CLI::Run::Verb::Enum as Verb;
-use crate::Configuration;
-use crate::Configuration::Profile::Struct as Profile;
-use crate::Runtime::Command::Stream;
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::{
+	CLI::Run::{Argument::Struct, Verb::Enum as Verb},
+	Configuration,
+	Configuration::Profile::Struct as Profile,
+	Runtime::{
+		Command::Stream,
+		Error::{Enum, Result::Type},
+	},
+};
 
 /// Run one configuration-driven development run, or one of its subcommands.
 pub fn Fn(Argument:&Struct, Subcommand:Option<Verb>) -> Type<()> {
@@ -51,17 +53,17 @@ pub fn Fn(Argument:&Struct, Subcommand:Option<Verb>) -> Type<()> {
 	match &Subcommand {
 		Some(Command) => {
 			return Dispatch(Argument, Command, &Config);
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	match &Argument.Profile {
 		Some(Name) => {
 			return Run(Argument, Name, &Config, Argument.DryRun);
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	Err(Enum::Refused(
@@ -80,11 +82,9 @@ fn Dispatch(
 	Config:&Configuration::Struct,
 ) -> Type<()> {
 	match Command {
-		Verb::Run {
-			Profile,
-			HotReload:_HotReload,
-			DryRun,
-		} => Run(Argument, Profile, Config, *DryRun),
+		Verb::Run { Profile, HotReload: _HotReload, DryRun } => {
+			Run(Argument, Profile, Config, *DryRun)
+		},
 
 		Verb::ListProfiles { Verbose } => List(Config, *Verbose),
 
@@ -94,7 +94,7 @@ fn Dispatch(
 
 		Verb::Resolve { Profile, Format } => {
 			Resolve(Profile, Config, Some(Format.to_string()))
-		}
+		},
 	}
 }
 
@@ -115,14 +115,9 @@ fn Run(
 			return Err(Enum::Refused(format!(
 				"Profile '{}' not found. Available profiles: {}",
 				Resolved,
-				Config
-					.Profiles
-					.keys()
-					.cloned()
-					.collect::<Vec<_>>()
-					.join(", ")
+				Config.Profiles.keys().cloned().collect::<Vec<_>>().join(", ")
 			)));
-		}
+		},
 	};
 
 	// Print the run header.
@@ -151,9 +146,9 @@ fn Run(
 			println!("\n{}", "Dry run complete. No changes made.");
 
 			return Ok(());
-		}
+		},
 
-		false => {}
+		false => {},
 	}
 
 	// Execute the run.
@@ -224,9 +219,9 @@ fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
 				match &Entry.Workbench {
 					Some(Workbench) => {
 						println!(" Workbench: {}", Workbench);
-					}
+					},
 
-					None => {}
+					None => {},
 				}
 
 				match &Entry.Features {
@@ -245,13 +240,13 @@ fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
 								Enabled
 							);
 						}
-					}
+					},
 
-					None => {}
+					None => {},
 				}
-			}
+			},
 
-			false => {}
+			false => {},
 		}
 	}
 
@@ -274,13 +269,13 @@ fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
 				match &Entry.Workbench {
 					Some(Workbench) => {
 						println!(" Workbench: {}", Workbench);
-					}
+					},
 
-					None => {}
+					None => {},
 				}
-			}
+			},
 
-			false => {}
+			false => {},
 		}
 	}
 
@@ -288,7 +283,7 @@ fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
 	match &Config.CLI {
 		Some(Settings) => {
 			match Settings.ProfileAliases.is_empty() {
-				true => {}
+				true => {},
 
 				false => {
 					println!("\n{}:", "Profile Aliases");
@@ -296,11 +291,11 @@ fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
 					for (AliasName, Target) in &Settings.ProfileAliases {
 						println!(" {:<10} -> {}", AliasName.cyan(), Target);
 					}
-				}
+				},
 			}
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	println!();
@@ -320,7 +315,7 @@ fn Show(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 				"Profile '{}' not found.",
 				Resolved
 			)));
-		}
+		},
 	};
 
 	println!("\n{}: {}", "Profile:", Resolved.green());
@@ -331,9 +326,9 @@ fn Show(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 	match &Entry.Description {
 		Some(Description) => {
 			println!("Description: {}", Description);
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	// Workbench.
@@ -342,9 +337,9 @@ fn Show(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 			println!("\nWorkbench:");
 
 			println!(" Type: {}", Workbench);
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	// Environment variables.
@@ -359,9 +354,9 @@ fn Show(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 			for (Key, Value) in SortedEnv {
 				println!(" {:<25} = {}", Key, Value);
 			}
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	// Features.
@@ -379,18 +374,18 @@ fn Show(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 			for (Feature, _) in &SortedFeatures {
 				println!(" {:<30}", Feature.green());
 			}
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	// Rhai script.
 	match &Entry.RhaiScript {
 		Some(Script) => {
 			println!("\nRhai Script: {}", Script);
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	println!();
@@ -410,7 +405,7 @@ fn Validate(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 				"Profile '{}' not found.",
 				Resolved
 			)));
-		}
+		},
 	};
 
 	println!("\n{}: {}", "Validating Profile:", Resolved.green());
@@ -425,18 +420,18 @@ fn Validate(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 	match Entry.Description.is_none() {
 		true => {
 			Warnings.push("Profile has no description".to_string());
-		}
+		},
 
-		false => {}
+		false => {},
 	}
 
 	// Workbench.
 	match Entry.Workbench.is_none() {
 		true => {
 			Issues.push("Profile has no workbench type specified".to_string());
-		}
+		},
 
-		false => {}
+		false => {},
 	}
 
 	// Environment variables.
@@ -451,20 +446,20 @@ fn Validate(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 			Warnings.push(
 				"Profile has no environment variables defined".to_string(),
 			);
-		}
+		},
 
-		false => {}
+		false => {},
 	}
 
 	// Display the result.
 	match Issues.is_empty() && Warnings.is_empty() {
 		true => {
 			println!("{}", "Profile is valid!".green());
-		}
+		},
 
 		false => {
 			match Warnings.is_empty() {
-				true => {}
+				true => {},
 
 				false => {
 					println!(
@@ -475,11 +470,11 @@ fn Validate(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 					for Warning in &Warnings {
 						println!(" - {}", Warning.yellow());
 					}
-				}
+				},
 			}
 
 			match Issues.is_empty() {
-				true => {}
+				true => {},
 
 				false => {
 					println!("\n{} Issues:", Issues.len().to_string().red());
@@ -487,9 +482,9 @@ fn Validate(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 					for Issue in &Issues {
 						println!(" - {}", Issue.red());
 					}
-				}
+				},
 			}
-		}
+		},
 	}
 
 	println!();
@@ -513,7 +508,7 @@ fn Resolve(
 				"Profile '{}' not found.",
 				Resolved
 			)));
-		}
+		},
 	};
 
 	println!("\n{}: {}", "Resolved Profile:", Resolved.green());
@@ -524,17 +519,17 @@ fn Resolve(
 	match &Entry.Description {
 		Some(Description) => {
 			println!("Description: {}", Description);
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	match &Entry.Workbench {
 		Some(Workbench) => {
 			println!("Workbench: {}", Workbench);
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	// Environment variables.
@@ -545,9 +540,9 @@ fn Resolve(
 			for (Key, Value) in Env {
 				println!(" {} = {}", Key.green(), Value);
 			}
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	// Features.
@@ -564,9 +559,9 @@ fn Resolve(
 
 				println!(" {} {}", Status, Feature);
 			}
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	println!();
@@ -585,17 +580,17 @@ fn Header(Name:&str, Entry:&Profile) {
 	match &Entry.Description {
 		Some(Description) => {
 			println!("Description: {}", Description);
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	match &Entry.Workbench {
 		Some(Workbench) => {
 			println!("Workbench: {}", Workbench);
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 }
 
@@ -625,13 +620,13 @@ fn Alias(Name:&str, Config:&Configuration::Struct) -> String {
 			match Settings.ProfileAliases.get(Name) {
 				Some(Resolved) => {
 					return Resolved.clone();
-				}
+				},
 
-				None => {}
+				None => {},
 			}
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	Name.to_string()
@@ -652,9 +647,9 @@ fn Dual(
 			for (Key, Value) in &Templates.Env {
 				Env.insert(Key.clone(), Value.clone());
 			}
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	// Layer 2: merge the shell environment, when it was asked for.
@@ -664,14 +659,14 @@ fn Dual(
 				match Relevant(&Key) {
 					true => {
 						Env.insert(Key, Value);
-					}
+					},
 
-					false => {}
+					false => {},
 				}
 			}
-		}
+		},
 
-		false => {}
+		false => {},
 	}
 
 	// Layer 3: the profile environment overrides the shell.
@@ -680,9 +675,9 @@ fn Dual(
 			for (Key, Value) in ProfileEnv {
 				Env.insert(Key.clone(), Value.clone());
 			}
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	// Layer 4: the CLI overrides are the highest priority.
@@ -743,33 +738,33 @@ fn Overrides(
 			Env.remove("BrowserProxy");
 
 			Env.insert(Chosen.clone(), "true".to_string());
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	match NodeVersion {
 		Some(Version) => {
 			Env.insert("NODE_VERSION".to_string(), Version.clone());
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	match Environment {
 		Some(Value) => {
 			Env.insert("NODE_ENV".to_string(), Value.clone());
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	match Dependency {
 		Some(Value) => {
 			Env.insert("Dependency".to_string(), Value.clone());
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	Env
@@ -792,10 +787,8 @@ fn Execute(
 		false => "pnpm dev",
 	};
 
-	let mut CommandArgs:Vec<String> = RunCommand
-		.split_whitespace()
-		.map(|Item| Item.to_string())
-		.collect();
+	let mut CommandArgs:Vec<String> =
+		RunCommand.split_whitespace().map(|Item| Item.to_string()).collect();
 
 	CommandArgs.extend(RunArgs.iter().cloned());
 
@@ -810,9 +803,9 @@ fn Execute(
 	match EnvVars.len() > 10 {
 		true => {
 			println!(" ... and {} more", EnvVars.len() - 10);
-		}
+		},
 
-		false => {}
+		false => {},
 	}
 
 	let (ShellCommand, Args) = CommandArgs
@@ -852,11 +845,10 @@ fn Execute(
 			println!("\n{}", "Run completed successfully!".green());
 
 			Ok(())
-		}
+		},
 
-		false => Err(Enum::Command(format!(
-			"Run failed with exit code: {}",
-			Code
-		))),
+		false => {
+			Err(Enum::Command(format!("Run failed with exit code: {}", Code)))
+		},
 	}
 }

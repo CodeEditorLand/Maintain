@@ -1,4 +1,3 @@
-
 //! # Update::Plan::Action: one thing an update run will do
 //!
 //! ## What this is

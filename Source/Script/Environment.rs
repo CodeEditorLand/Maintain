@@ -20,20 +20,22 @@
 //! ## What it refuses
 //!
 //! - A second environment reader: the `.env.Land*` parse lives in
-//!   `Codegen::Product`, so this module and the product merge cannot
-//!   disagree about a value.
-//! - An exported variable: the verb prints the resolved set, because a
-//!   child cannot change its parent's environment.
-//! - A write in a dry run: the flag prints the set and the product plan,
-//!   and touches nothing.
+//!   `Codegen::Product`, so this module and the product merge cannot disagree
+//!   about a value.
+//! - An exported variable: the verb prints the resolved set, because a child
+//!   cannot change its parent's environment.
+//! - A write in a dry run: the flag prints the set and the product plan, and
+//!   touches nothing.
 //!
 //! Implementation detail: `Show`, `Features`, `Define` and `Token` are the
 //! four renderers, used by `Fn` alone.
 
 use std::{collections::BTreeMap, path::Path};
 
-use crate::Codegen::Product;
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::{
+	Codegen::Product,
+	Runtime::Error::{Enum, Result::Type},
+};
 
 /// Resolve the tier environment and merge the product identity.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
@@ -64,12 +66,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 fn Show(Env:&BTreeMap<String, String>, Prefix:&str) {
 	for (Key, Value) in Env {
 		if Key.starts_with(Prefix) {
-			println!(
-				"{}\t{}\t{}",
-				Prefix.to_ascii_lowercase(),
-				Key,
-				Value
-			);
+			println!("{}\t{}\t{}", Prefix.to_ascii_lowercase(), Key, Value);
 		}
 	}
 }
@@ -136,17 +133,15 @@ fn Define(Env:&BTreeMap<String, String>) -> Type<String> {
 
 /// The `__Land<Section>_<Key>__` token one variable becomes.
 fn Token(Key:&str) -> Option<String> {
-	for (Source, Name) in [
-		("Tier", "Tier"),
-		("Product", "Product"),
-		("Network", "Network"),
-	] {
+	for (Source, Name) in
+		[("Tier", "Tier"), ("Product", "Product"), ("Network", "Network")]
+	{
 		match Key.strip_prefix(Source) {
 			Some(Rest) => {
 				return Some(format!("__Land{}_{}__", Name, Rest));
-			}
+			},
 
-			None => {}
+			None => {},
 		}
 	}
 

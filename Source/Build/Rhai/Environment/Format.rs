@@ -1,4 +1,3 @@
-
 //! # Build::Rhai::Environment::Format: the map as printable lines
 //!
 //! ## What this is

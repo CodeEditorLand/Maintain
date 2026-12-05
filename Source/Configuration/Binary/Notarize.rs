@@ -1,4 +1,3 @@
-
 //! # Configuration::Binary::Notarize: how the product is notarized
 //!
 //! ## What this is

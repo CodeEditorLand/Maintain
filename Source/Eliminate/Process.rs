@@ -1,4 +1,3 @@
-
 //! # Eliminate::Process: file discovery and per-file rewriting
 //!
 //! ## What this is

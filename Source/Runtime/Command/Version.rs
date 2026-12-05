@@ -1,4 +1,3 @@
-
 //! # Runtime::Command::Version: the first line of a program's version
 //!
 //! ## What this is
@@ -29,13 +28,9 @@ pub fn Fn(Program:&str, Args:&[&str]) -> String {
 	};
 
 	match crate::Runtime::Command::Run::Fn(Program, Args, &Cwd) {
-		Ok(Done) if Done.Code == 0 => Done
-			.Stdout
-			.lines()
-			.next()
-			.unwrap_or("")
-			.trim()
-			.to_string(),
+		Ok(Done) if Done.Code == 0 => {
+			Done.Stdout.lines().next().unwrap_or("").trim().to_string()
+		},
 
 		_ => String::new(),
 	}

@@ -1,4 +1,3 @@
-
 //! # Configuration: the Land configuration file
 //!
 //! ## What this is

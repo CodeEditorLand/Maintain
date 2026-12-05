@@ -27,7 +27,9 @@ use Maintain::Eliminate::{Options, Transform};
 
 /// Run the elimination transform and return the output (or the pretty-printed
 /// original if nothing changed).
-fn transform(Src:&str) -> String { transform_with(Src, Options::Struct::Default()) }
+fn transform(Src:&str) -> String {
+	transform_with(Src, Options::Struct::Default())
+}
 
 fn transform_with(Src:&str, Opts:Options::Struct) -> String {
 	Transform::Run::Fn(Src, &Opts).expect("transform failed").unwrap_or_else(
@@ -384,7 +386,8 @@ fn AttributedLetInlinedWhenOptIn() {
 
 	let Expected = "fn f() { g(5); }";
 
-	let Opts = Options::Struct { InlineComments:true, ..Options::Struct::Default() };
+	let Opts =
+		Options::Struct { InlineComments:true, ..Options::Struct::Default() };
 
 	assert_eq!(transform_with(Input, Opts), norm(Expected));
 }

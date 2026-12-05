@@ -1,4 +1,3 @@
-
 //! # Policy::Verify: what runs after a write
 //!
 //! ## What this is

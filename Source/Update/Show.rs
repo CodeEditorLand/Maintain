@@ -1,4 +1,3 @@
-
 //! # Update::Show: render a plan as the lines the verb prints
 //!
 //! ## What this is
@@ -18,17 +17,19 @@
 //!
 //! ## What it refuses
 //!
-//! - A count instead of the work: every action and every refusal is
-//!   printed, so a summary can never hide one.
-//! - A second ordering: the lines follow the plan, which is the order the
-//!   apply will use.
+//! - A count instead of the work: every action and every refusal is printed, so
+//!   a summary can never hide one.
+//! - A second ordering: the lines follow the plan, which is the order the apply
+//!   will use.
 //! - A judgement: the rendering reports the plan, it never re-decides it.
 //!
 //! Implementation detail: `Word` is used by `Fn` alone, and it is the one
 //! place an ecosystem's printed spelling lives.
 
-use crate::Manifest::Kind;
-use crate::Update::Plan::{Action, Struct};
+use crate::{
+	Manifest::Kind,
+	Update::Plan::{Action, Struct},
+};
 
 /// Render one plan as the lines the verb prints.
 pub fn Fn(Plan:&Struct) {
@@ -36,29 +37,23 @@ pub fn Fn(Plan:&Struct) {
 
 	for Each in &Plan.Actions {
 		match Each {
-			Action::Enum::Command {
-				Ecosystem,
-				Label,
-				Cwd,
-				..
-			} => println!(
-				"  {}\tcommand\t{}\t{}",
-				Word(Ecosystem),
-				Label,
-				Cwd.display()
-			),
+			Action::Enum::Command { Ecosystem, Label, Cwd, .. } => {
+				println!(
+					"  {}\tcommand\t{}\t{}",
+					Word(Ecosystem),
+					Label,
+					Cwd.display()
+				)
+			},
 
-			Action::Enum::Write {
-				Ecosystem,
-				Label,
-				File,
-				..
-			} => println!(
-				"  {}\twrite\t{}\t{}",
-				Word(Ecosystem),
-				Label,
-				File.display()
-			),
+			Action::Enum::Write { Ecosystem, Label, File, .. } => {
+				println!(
+					"  {}\twrite\t{}\t{}",
+					Word(Ecosystem),
+					Label,
+					File.display()
+				)
+			},
 		}
 	}
 

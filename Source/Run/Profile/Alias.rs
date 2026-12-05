@@ -1,4 +1,3 @@
-
 //! # Run::Profile::Alias: the alias resolution
 //!
 //! ## What this is
@@ -15,8 +14,5 @@ use std::collections::HashMap;
 
 /// Resolve a profile name through the alias table.
 pub fn Fn(Name:&str, Aliases:&HashMap<String, String>) -> String {
-	Aliases
-		.get(Name)
-		.cloned()
-		.unwrap_or_else(|| Name.to_string())
+	Aliases.get(Name).cloned().unwrap_or_else(|| Name.to_string())
 }

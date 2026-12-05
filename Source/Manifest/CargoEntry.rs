@@ -1,4 +1,3 @@
-
 //! # Manifest::CargoEntry: one dependency declaration of a `Cargo.toml`
 //!
 //! ## What this is
@@ -17,8 +16,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A rewritten file: `Line` points at a line, so a write replaces one
-//!   token instead of re-serialising a document.
+//! - A rewritten file: `Line` points at a line, so a write replaces one token
+//!   instead of re-serialising a document.
 //! - A guessed version: `Version` is empty when the declaration carries no
 //!   `version` key, and a write refuses rather than inventing one.
 //! - A semantic version: the value is the string the file holds, marker and

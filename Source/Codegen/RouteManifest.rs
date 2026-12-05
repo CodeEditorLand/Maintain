@@ -1,4 +1,3 @@
-
 //! # Codegen::RouteManifest: emit the three-tier route manifest
 //!
 //! ## What this is
@@ -19,10 +18,10 @@
 //!
 //! ## What it refuses
 //!
-//! - A fourth tier: tier four is the absence of all three, so it is computed
-//!   by the router and never written here.
-//! - A name table: the three sets are grouped from one scan, so a name
-//!   cannot appear in a tier its source did not name.
+//! - A fourth tier: tier four is the absence of all three, so it is computed by
+//!   the router and never written here.
+//! - A name table: the three sets are grouped from one scan, so a name cannot
+//!   appear in a tier its source did not name.
 //! - A write in a dry run: the flag prints the two artefacts and touches
 //!   nothing.
 //!
@@ -31,18 +30,15 @@
 //! `PushList`, `Compile`, `Relative`, `Differs` and `Write` are used by `Fn`
 //! alone.
 
-use std::{
-	collections::BTreeSet,
-	fs,
-	path::Path,
-};
+use std::{collections::BTreeSet, fs, path::Path};
 
 use regex::Regex;
 use walkdir::WalkDir;
 
-use crate::Codegen::{Emit, Route};
-use crate::Runtime::Error::{Enum, Result::Type};
-
+use crate::{
+	Codegen::{Emit, Route},
+	Runtime::Error::{Enum, Result::Type},
+};
 use super::Show;
 
 /// The directory Mountain's request arms live in.
@@ -60,16 +56,13 @@ const Fallback:&str = "Element/Cocoon/Source/Services/Handler/VscodeAPI";
 const Manifest:&str = "Element/Cocoon/Source/Generated/RouteManifest.ts";
 
 /// The generated coverage report.
-const Report:&str =
-	"Element/Cocoon/Source/Generated/RouteManifest.Report.md";
+const Report:&str = "Element/Cocoon/Source/Generated/RouteManifest.Report.md";
 
 /// Emit the route manifest and its coverage report.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	let Routes = Scan(LandRoot)?;
 
-	let Stamp = chrono::Utc::now()
-		.format("%Y-%m-%dT%H:%M:%SZ")
-		.to_string();
+	let Stamp = chrono::Utc::now().format("%Y-%m-%dT%H:%M:%SZ").to_string();
 
 	let ManifestText = RenderManifest(&Routes, &Stamp);
 	let ReportText = RenderReport(&Routes, &Stamp);
@@ -78,21 +71,21 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	let ReportAt = LandRoot.join(Report);
 
 	let ManifestEmit = Emit::Struct {
-		Path: ManifestAt.clone(),
-		Changed: Differs(&ManifestAt, ManifestText.as_bytes())?,
+		Path:ManifestAt.clone(),
+		Changed:Differs(&ManifestAt, ManifestText.as_bytes())?,
 	};
 
 	let ReportEmit = Emit::Struct {
-		Path: ReportAt.clone(),
-		Changed: Differs(&ReportAt, ReportText.as_bytes())?,
+		Path:ReportAt.clone(),
+		Changed:Differs(&ReportAt, ReportText.as_bytes())?,
 	};
 
 	match DryRun {
-		true => {}
+		true => {},
 		false => {
 			Write(&ManifestAt, &ManifestText)?;
 			Write(&ReportAt, &ReportText)?;
-		}
+		},
 	}
 
 	Show::Fn("route-manifest", &[ManifestEmit]);
@@ -122,9 +115,8 @@ fn Scan(LandRoot:&Path) -> Type<Vec<Route::Struct>> {
 fn MountainRoutes(LandRoot:&Path) -> Type<Vec<Route::Struct>> {
 	let Dir = LandRoot.join(Mountain);
 
-	let Line = Compile(
-		r#"^\s*"[A-Za-z$._:]+"(\s*\|\s*"[A-Za-z$._:]+")*\s*=>"#,
-	)?;
+	let Line =
+		Compile(r#"^\s*"[A-Za-z$._:]+"(\s*\|\s*"[A-Za-z$._:]+")*\s*=>"#)?;
 
 	let Name = Compile(r#""([A-Za-z$._:]+)""#)?;
 
@@ -144,7 +136,7 @@ fn MountainRoutes(LandRoot:&Path) -> Type<Vec<Route::Struct>> {
 		let At = Entry.path();
 
 		match At.extension().and_then(|Each| Each.to_str()) {
-			Some("rs") => {}
+			Some("rs") => {},
 			_ => continue,
 		}
 
@@ -160,9 +152,9 @@ fn MountainRoutes(LandRoot:&Path) -> Type<Vec<Route::Struct>> {
 
 			for Capture in Name.captures_iter(Each) {
 				Out.push(Route::Struct {
-					Name: Capture[1].to_string(),
-					Path: Relative(LandRoot, &At),
-					Component: "Mountain".to_string(),
+					Name:Capture[1].to_string(),
+					Path:Relative(LandRoot, &At),
+					Component:"Mountain".to_string(),
 				});
 			}
 		}
@@ -192,25 +184,25 @@ fn StockRoutes(LandRoot:&Path) -> Type<Vec<Route::Struct>> {
 	for Each in Text.lines() {
 		for Capture in Direct.captures_iter(Each) {
 			Out.push(Route::Struct {
-				Name: Capture[1].to_string(),
-				Path: Relative(LandRoot, &At),
-				Component: "StockLift".to_string(),
+				Name:Capture[1].to_string(),
+				Path:Relative(LandRoot, &At),
+				Component:"StockLift".to_string(),
 			});
 		}
 
 		for Capture in Aliased.captures_iter(Each) {
 			Out.push(Route::Struct {
-				Name: Capture[1].to_string(),
-				Path: Relative(LandRoot, &At),
-				Component: "StockLift".to_string(),
+				Name:Capture[1].to_string(),
+				Path:Relative(LandRoot, &At),
+				Component:"StockLift".to_string(),
 			});
 		}
 
 		for Capture in Named.captures_iter(Each) {
 			Out.push(Route::Struct {
-				Name: Capture[1].to_string(),
-				Path: Relative(LandRoot, &At),
-				Component: "StockLift".to_string(),
+				Name:Capture[1].to_string(),
+				Path:Relative(LandRoot, &At),
+				Component:"StockLift".to_string(),
 			});
 		}
 	}
@@ -253,9 +245,9 @@ fn FallbackRoutes(LandRoot:&Path) -> Type<Vec<Route::Struct>> {
 		for Each in Text.lines() {
 			for Capture in Export.captures_iter(Each) {
 				Out.push(Route::Struct {
-					Name: Capture[1].to_string(),
-					Path: Relative(LandRoot, At),
-					Component: "Cocoon".to_string(),
+					Name:Capture[1].to_string(),
+					Path:Relative(LandRoot, At),
+					Component:"Cocoon".to_string(),
 				});
 			}
 		}
@@ -283,17 +275,15 @@ fn Set(Names:&BTreeSet<String>) -> String {
 		return "new Set<string>()".to_string();
 	}
 
-	let Values:Vec<String> = Names
-		.iter()
-		.map(|Each| format!("\"{}\"", Each))
-		.collect();
+	let Values:Vec<String> =
+		Names.iter().map(|Each| format!("\"{}\"", Each)).collect();
 
 	format!("new Set<string>([{}])", Values.join(","))
 }
 
 /// Render the TypeScript manifest.
 fn RenderManifest(Routes:&[Route::Struct], Stamp:&str) -> String {
-	let Mountain = Names(Routes, "Mountain");
+	let MountainNames = Names(Routes, "Mountain");
 	let Stock = Names(Routes, "StockLift");
 	let Bespoke = Names(Routes, "Cocoon");
 
@@ -343,7 +333,7 @@ fn RenderManifest(Routes:&[Route::Struct], Stamp:&str) -> String {
 	));
 	Out.push_str(&format!(
 		"export const MountainMethods: ReadonlySet<string> = {};\n\n",
-		Set(&Mountain)
+		Set(&MountainNames)
 	));
 	Out.push_str("/** StockLift exports (tier 2). */\n");
 	Out.push_str(&format!(
@@ -362,7 +352,7 @@ fn RenderManifest(Routes:&[Route::Struct], Stamp:&str) -> String {
 		"*/\n",
 	));
 	Out.push_str("export const RouteManifestSummary = {\n");
-	Out.push_str(&format!("\tmountain: {},\n", Mountain.len()));
+	Out.push_str(&format!("\tmountain: {},\n", MountainNames.len()));
 	Out.push_str(&format!("\tstockLift: {},\n", Stock.len()));
 	Out.push_str(&format!("\tbespoke: {},\n", Bespoke.len()));
 	Out.push_str(&format!("\tgeneratedAt: \"{}\",\n", Stamp));
@@ -373,7 +363,7 @@ fn RenderManifest(Routes:&[Route::Struct], Stamp:&str) -> String {
 
 /// Render the human-readable coverage report.
 fn RenderReport(Routes:&[Route::Struct], Stamp:&str) -> String {
-	let Mountain = Names(Routes, "Mountain");
+	let MountainNames = Names(Routes, "Mountain");
 	let Stock = Names(Routes, "StockLift");
 	let Bespoke = Names(Routes, "Cocoon");
 
@@ -389,7 +379,7 @@ fn RenderReport(Routes:&[Route::Struct], Stamp:&str) -> String {
 			"| 1 - Mountain (Rust) | {} | `Track/Effect/",
 			"CreateEffectForRequest/*.rs` |\n"
 		),
-		Mountain.len()
+		MountainNames.len()
 	));
 	Out.push_str(&format!(
 		"| 2 - Stock VS Code | {} | `StockLift.ts` |\n",
@@ -401,7 +391,7 @@ fn RenderReport(Routes:&[Route::Struct], Stamp:&str) -> String {
 	));
 
 	Out.push_str("## Tier 1 methods (Mountain-handled)\n\n");
-	PushList(&mut Out, &Mountain, "");
+	PushList(&mut Out, &MountainNames, "");
 	Out.push_str("\n## Tier 2 exports (stock VS Code lifted)\n\n");
 	PushList(&mut Out, &Stock, "StockLift.");
 	Out.push_str("\n## Tier 3 exports (Cocoon bespoke Node)\n\n");
@@ -454,10 +444,12 @@ fn Differs(At:&Path, Bytes:&[u8]) -> Type<bool> {
 	let Existing = match fs::read(At) {
 		Ok(Existing) => Existing,
 
-		Err(Cause) => match Cause.kind() {
-			std::io::ErrorKind::NotFound => Vec::new(),
+		Err(Cause) => {
+			match Cause.kind() {
+				std::io::ErrorKind::NotFound => Vec::new(),
 
-			_ => return Err(Enum::IO(Cause)),
+				_ => return Err(Enum::IO(Cause)),
+			}
 		},
 	};
 
@@ -475,9 +467,9 @@ fn Write(At:&Path, Content:&str) -> Type<bool> {
 	match At.parent() {
 		Some(Parent) => {
 			fs::create_dir_all(Parent)?;
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	fs::write(At, Content)?;

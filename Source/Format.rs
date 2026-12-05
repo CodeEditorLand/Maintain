@@ -1,4 +1,3 @@
-
 //! # Format: the formatting pass and the values it decides
 //!
 //! ## What this is
@@ -21,11 +20,11 @@
 //!
 //! - A second spawn site: every program below reaches the process seam in
 //!   `Runtime::Command`, so one subtree in this crate starts a process.
-//! - A per-file call: each program receives a batch, because a spawn per
-//!   file over this tree is the difference between seconds and minutes.
-//! - A formatter written here: the two passes that are Rust are the ones
-//!   whose behaviour is a rule (`LineEnding`, `Markdown`); the four that
-//!   belong to a program stay a program, and each module says so.
+//! - A per-file call: each program receives a batch, because a spawn per file
+//!   over this tree is the difference between seconds and minutes.
+//! - A formatter written here: the two passes that are Rust are the ones whose
+//!   behaviour is a rule (`LineEnding`, `Markdown`); the four that belong to a
+//!   program stay a program, and each module says so.
 //!
 //! Schema index: `Format` declares the format context of the crate.
 

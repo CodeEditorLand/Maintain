@@ -1,4 +1,3 @@
-
 //! # Runtime::Command::Output: the captured result of one command
 //!
 //! ## What this is
@@ -13,10 +12,10 @@
 //!
 //! ## What it refuses
 //!
-//! - Interpretation: a non-zero code is a fact, not an error. `Command` in
-//!   the error enum means the program could not be started, nothing else.
-//! - Streaming: output is captured whole. A verb that needs a live stream
-//!   uses the streaming seam, not a flag on this type.
+//! - Interpretation: a non-zero code is a fact, not an error. `Command` in the
+//!   error enum means the program could not be started, nothing else.
+//! - Streaming: output is captured whole. A verb that needs a live stream uses
+//!   the streaming seam, not a flag on this type.
 //! - A command line: this type holds a result, never the program it ran.
 
 /// The exit code and both streams of one finished command.

@@ -1,4 +1,3 @@
-
 //! # Build::Fallback::Prefix: the bundle identifier prefix
 //!
 //! ## What this is

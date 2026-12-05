@@ -1,4 +1,3 @@
-
 //! # Eliminate::Error: every way an inlining pass fails
 //!
 //! ## What this is

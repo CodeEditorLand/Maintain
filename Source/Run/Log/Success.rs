@@ -1,4 +1,3 @@
-
 //! # Run::Log::Success: the success line
 //!
 //! ## What this is

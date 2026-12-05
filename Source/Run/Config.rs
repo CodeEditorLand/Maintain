@@ -1,4 +1,3 @@
-
 //! # Run::Config: the resolved run configuration
 //!
 //! ## What this is
@@ -25,13 +24,14 @@
 //! `ElectronEnv` are the four workbench flags this struct's own query reads,
 //! and no other definition reads them.
 
-use std::collections::HashMap;
-use std::path::PathBuf;
+use std::{collections::HashMap, path::PathBuf};
 
 use serde::{Deserialize, Serialize};
 
-use crate::Run::Argument::Struct as Argument;
-use crate::Run::Fallback::DebugEnv::Const as DebugEnv;
+use crate::Run::{
+	Argument::Struct as Argument,
+	Fallback::DebugEnv::Const as DebugEnv,
+};
 
 /// The variable enabling the browser workbench.
 const BrowserEnv:&str = "Browser";
@@ -98,10 +98,7 @@ impl Struct {
 
 	/// Whether the resolved environment marks this run as a debug run.
 	pub fn IsDebug(&self) -> bool {
-		self.EnvVars
-			.get(DebugEnv)
-			.map(|Value| Value == "true")
-			.unwrap_or(false)
+		self.EnvVars.get(DebugEnv).map(|Value| Value == "true").unwrap_or(false)
 	}
 
 	/// The workbench the explicit flag names, or the first one enabled.
@@ -116,9 +113,9 @@ impl Struct {
 		match self.Workbench.clone() {
 			Some(Chosen) => {
 				return Some(Chosen);
-			}
+			},
 
-			None => {}
+			None => {},
 		}
 
 		for (Variable, Name) in Candidates {
@@ -131,9 +128,9 @@ impl Struct {
 			match Enabled {
 				true => {
 					return Some(Name.to_string());
-				}
+				},
 
-				false => {}
+				false => {},
 			}
 		}
 

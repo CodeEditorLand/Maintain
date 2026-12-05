@@ -1,4 +1,3 @@
-
 //! # Run::Environment::Workbench: the enabled workbench
 //!
 //! ## What this is
@@ -23,17 +22,15 @@ pub fn Fn(Env:&HashMap<String, String>) -> Option<String> {
 	];
 
 	for (Variable, Name) in Workbenches {
-		let Enabled = Env
-			.get(Variable)
-			.map(|Value| Value == "true")
-			.unwrap_or(false);
+		let Enabled =
+			Env.get(Variable).map(|Value| Value == "true").unwrap_or(false);
 
 		match Enabled {
 			true => {
 				return Some(Name.to_string());
-			}
+			},
 
-			false => {}
+			false => {},
 		}
 	}
 

@@ -1,4 +1,3 @@
-
 //! # Build::Rhai::Register: the functions a script may call
 //!
 //! ## What this is

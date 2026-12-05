@@ -1,4 +1,3 @@
-
 //! # Update::Require::Status: what one entry reports when probed
 //!
 //! ## What this is

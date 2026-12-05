@@ -1,4 +1,3 @@
-
 //! # Run::Profile::Settings: the run settings of a profile
 //!
 //! ## What this is
@@ -18,13 +17,15 @@ use crate::Run::Profile::{
 
 /// The run settings of one profile, or the defaults.
 pub fn Fn(Profile:&Profile) -> RunProfileConfig {
-	Profile.RunConfig.clone().unwrap_or_else(|| RunProfileConfig {
-		HotReload:true,
+	Profile.RunConfig.clone().unwrap_or_else(|| {
+		RunProfileConfig {
+			HotReload:true,
 
-		Watch:true,
+			Watch:true,
 
-		LiveReloadPort:3001,
+			LiveReloadPort:3001,
 
-		Features:None,
+			Features:None,
+		}
 	})
 }

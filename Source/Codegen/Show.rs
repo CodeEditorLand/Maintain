@@ -1,4 +1,3 @@
-
 //! # Codegen::Show: render the artefacts a generator wrote or would write
 //!
 //! ## What this is

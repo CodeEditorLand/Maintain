@@ -1,4 +1,3 @@
-
 //! # Update::Require::Package: one pinned package and its version
 //!
 //! ## What this is
@@ -19,10 +18,8 @@
 //! ## What it refuses
 //!
 //! - A range: the version is the version the installer is given.
-//! - A shell: the probe is a program and its arguments, never a command
-//!   line.
-//! - A silent absence: an installer that is empty is printed as a manual
-//!   step.
+//! - A shell: the probe is a program and its arguments, never a command line.
+//! - A silent absence: an installer that is empty is printed as a manual step.
 
 use std::collections::BTreeMap;
 

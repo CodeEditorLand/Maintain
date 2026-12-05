@@ -1,4 +1,3 @@
-
 //! # Eliminate::Transform::Live: does every free variable survive
 //!
 //! ## What this is
@@ -20,17 +19,13 @@
 //! - A qualified path: `a::b` is not tracked.
 //! - A method receiver: `.foo()` is treated as a borrow.
 //! - A reference: `&x` borrows, so it does not consume.
-//! - A false inline: one move anywhere between the two sites keeps the
-//!   binding.
+//! - A false inline: one move anywhere between the two sites keeps the binding.
 //!
 //! Implementation detail: `FreeIdentCollector`, `CollectFreeIdents`,
 //! `IsMovedInStmts` and `MoveDetector` are the two walks this file alone
 //! performs.
 
-use syn::{
-	Expr, Stmt,
-	visit::Visit,
-};
+use syn::{Expr, Stmt, visit::Visit};
 
 /// Whether every free variable of the initialiser survives to the use site.
 pub fn Fn(Init:&Expr, StmtsBetween:&[Stmt]) -> bool {
@@ -39,14 +34,14 @@ pub fn Fn(Init:&Expr, StmtsBetween:&[Stmt]) -> bool {
 	match FreeVars.is_empty() || StmtsBetween.is_empty() {
 		true => return true,
 
-		false => {}
+		false => {},
 	}
 
 	for Name in &FreeVars {
 		match IsMovedInStmts(Name, StmtsBetween) {
 			true => return false,
 
-			false => {}
+			false => {},
 		}
 	}
 
@@ -61,21 +56,23 @@ struct FreeIdentCollector {
 impl<'ast> Visit<'ast> for FreeIdentCollector {
 	fn visit_expr_path(&mut self, Node:&'ast syn::ExprPath) {
 		match Node.qself.is_none() {
-			true => match Node.path.get_ident() {
-				Some(Ident) => {
-					let Name = Ident.to_string();
+			true => {
+				match Node.path.get_ident() {
+					Some(Ident) => {
+						let Name = Ident.to_string();
 
-					match self.Idents.contains(&Name) {
-						true => {}
+						match self.Idents.contains(&Name) {
+							true => {},
 
-						false => self.Idents.push(Name),
-					}
-				},
+							false => self.Idents.push(Name),
+						}
+					},
 
-				None => {}
+					None => {},
+				}
 			},
 
-			false => {}
+			false => {},
 		}
 	}
 }
@@ -95,18 +92,14 @@ fn CollectFreeIdents(E:&Expr) -> Vec<String> {
 /// element, a return value or a `let` right-hand side transfers ownership.
 fn IsMovedInStmts(Target:&str, Stmts:&[Stmt]) -> bool {
 	for Statement in Stmts {
-		let mut Detector = MoveDetector {
-			Target,
-
-			Found:false,
-		};
+		let mut Detector = MoveDetector { Target, Found:false };
 
 		Detector.visit_stmt(Statement);
 
 		match Detector.Found {
 			true => return true,
 
-			false => {}
+			false => {},
 		}
 	}
 
@@ -123,20 +116,26 @@ struct MoveDetector<'a> {
 impl<'ast> Visit<'ast> for MoveDetector<'ast> {
 	fn visit_expr_path(&mut self, Node:&'ast syn::ExprPath) {
 		match self.Found {
-			true => {}
+			true => {},
 
-			false => match Node.qself.is_none() {
-				true => match Node.path.get_ident() {
-					Some(Ident) => match Ident == self.Target {
-						true => self.Found = true,
+			false => {
+				match Node.qself.is_none() {
+					true => {
+						match Node.path.get_ident() {
+							Some(Ident) => {
+								match Ident == self.Target {
+									true => self.Found = true,
 
-						false => {}
+									false => {},
+								}
+							},
+
+							None => {},
+						}
 					},
 
-					None => {}
-				},
-
-				false => {}
+					false => {},
+				}
 			},
 		}
 	}
@@ -148,13 +147,13 @@ impl<'ast> Visit<'ast> for MoveDetector<'ast> {
 	// skipped; the arguments are still visited by the default walk.
 	fn visit_expr_method_call(&mut self, Node:&'ast syn::ExprMethodCall) {
 		match self.Found {
-			true => {}
+			true => {},
 
 			false => {
 				for Argument in &Node.args {
 					self.visit_expr(Argument);
 				}
-			}
+			},
 		}
 	}
 }

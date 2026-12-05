@@ -1,4 +1,3 @@
-
 //! # Build::Rhai::Run::Context: what a script sees
 //!
 //! ## What this is

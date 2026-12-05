@@ -1,4 +1,3 @@
-
 //! # Policy::Load: read `Policy.json` and resolve it
 //!
 //! ## What this is
@@ -15,10 +14,10 @@
 //!
 //! ## What it refuses
 //!
-//! - An unknown top-level key: a misspelt `scope` would otherwise be
-//!   silently ignored and the pass would run on defaults.
-//! - A partial result: the merge starts from a complete default policy, so
-//!   an absent field keeps its default at every depth.
+//! - An unknown top-level key: a misspelt `scope` would otherwise be silently
+//!   ignored and the pass would run on defaults.
+//! - A partial result: the merge starts from a complete default policy, so an
+//!   absent field keeps its default at every depth.
 //! - A malformed value: a bad mode, a string where a list belongs, or a top
 //!   level that is not an object is a policy error, never a fallback.
 //! - A second reader: no other module opens `Policy.json`.
@@ -27,18 +26,32 @@
 //! the top level may carry, and `Base`, `Gather` and `Merge` are used by `Fn`
 //! alone.
 
-use std::collections::BTreeMap;
-use std::fs;
-use std::path::Path;
+use std::{collections::BTreeMap, fs, path::Path};
 
 use serde_json::Value;
 
-use crate::Policy::Fallback::{
-	Concurrency, DepGroups, Exclude, ExpandVersions, IgnoreRustVersion,
-	Incompatible, Lookup, Manager, Mode, PinStyle, ProtoOrdinate, Providers,
-	Roots, Target, VerifyCommand, VerifyTimeout, Version,
+use crate::{
+	Policy::Fallback::{
+		Concurrency,
+		DepGroups,
+		Exclude,
+		ExpandVersions,
+		IgnoreRustVersion,
+		Incompatible,
+		Lookup,
+		Manager,
+		Mode,
+		PinStyle,
+		ProtoOrdinate,
+		Providers,
+		Roots,
+		Target,
+		VerifyCommand,
+		VerifyTimeout,
+		Version,
+	},
+	Runtime::Error::{Enum, Result::Type},
 };
-use crate::Runtime::Error::{Enum, Result::Type};
 
 /// The file the policy lives in, relative to the Land root.
 const PolicyFile:&str = "Policy.json";
@@ -77,7 +90,7 @@ pub fn Fn(LandRoot:&Path) -> Type<crate::Policy::Struct> {
 
 	for Key in Object.keys() {
 		match Known.contains(&Key.as_str()) {
-			true => {}
+			true => {},
 
 			false => {
 				return Err(Enum::Policy(format!(
@@ -85,7 +98,7 @@ pub fn Fn(LandRoot:&Path) -> Type<crate::Policy::Struct> {
 					Path.display(),
 					Key
 				)));
-			}
+			},
 		}
 	}
 
@@ -94,98 +107,97 @@ pub fn Fn(LandRoot:&Path) -> Type<crate::Policy::Struct> {
 
 	Merge(&mut Resolved, &Source);
 
-	serde_json::from_value(Resolved).map_err(|Cause| {
-		Enum::Policy(format!("{}: {}", Path.display(), Cause))
-	})
+	serde_json::from_value(Resolved)
+		.map_err(|Cause| Enum::Policy(format!("{}: {}", Path.display(), Cause)))
 }
 
 /// The policy a file with no keys at all would resolve to.
 fn Base() -> crate::Policy::Struct {
 	crate::Policy::Struct {
-		Schema: None,
+		Schema:None,
 
-		Comment: None,
+		Comment:None,
 
-		Version: Version::Const,
+		Version:Version::Const,
 
-		Mode: Mode::Const,
+		Mode:Mode::Const,
 
-		Scope: crate::Policy::Scope::Struct {
-			Roots: Gather(&Roots::Const),
+		Scope:crate::Policy::Scope::Struct {
+			Roots:Gather(&Roots::Const),
 
-			Extra: Vec::new(),
+			Extra:Vec::new(),
 
-			Exclude: Gather(&Exclude::Const),
+			Exclude:Gather(&Exclude::Const),
 
-			Comment: None,
+			Comment:None,
 		},
 
-		Dangerous: crate::Policy::Dangerous::Struct {
-			Dependents: false,
+		Dangerous:crate::Policy::Dangerous::Struct {
+			Dependents:false,
 
-			Allow: Vec::new(),
+			Allow:Vec::new(),
 
-			Repos: Vec::new(),
+			Repos:Vec::new(),
 
-			Comment: None,
+			Comment:None,
 		},
 
-		Cargo: crate::Policy::Cargo::Struct {
-			Incompatible: Incompatible::Const,
+		Cargo:crate::Policy::Cargo::Struct {
+			Incompatible:Incompatible::Const,
 
-			IgnoreRustVersion: IgnoreRustVersion::Const,
+			IgnoreRustVersion:IgnoreRustVersion::Const,
 
-			ExpandVersions: ExpandVersions::Const,
+			ExpandVersions:ExpandVersions::Const,
 
-			PinStyle: PinStyle::Const.to_string(),
+			PinStyle:PinStyle::Const.to_string(),
 
-			Reject: Vec::new(),
+			Reject:Vec::new(),
 
-			Allow: Vec::new(),
+			Allow:Vec::new(),
 		},
 
-		NPM: crate::Policy::NPM::Struct {
-			DepGroups: Gather(&DepGroups::Const),
+		NPM:crate::Policy::NPM::Struct {
+			DepGroups:Gather(&DepGroups::Const),
 
-			Concurrency: Concurrency::Const,
+			Concurrency:Concurrency::Const,
 
-			Target: Target::Const.to_string(),
+			Target:Target::Const.to_string(),
 
-			Reject: Vec::new(),
+			Reject:Vec::new(),
 
-			Allow: Vec::new(),
+			Allow:Vec::new(),
 		},
 
-		Python: crate::Policy::Python::Struct {
-			Manager: Manager::Const.to_string(),
+		Python:crate::Policy::Python::Struct {
+			Manager:Manager::Const.to_string(),
 
-			Reject: Vec::new(),
+			Reject:Vec::new(),
 
-			Allow: Vec::new(),
+			Allow:Vec::new(),
 
-			Comment: None,
+			Comment:None,
 		},
 
-		Verify: crate::Policy::Verify::Struct {
-			Command: VerifyCommand::Const.to_string(),
+		Verify:crate::Policy::Verify::Struct {
+			Command:VerifyCommand::Const.to_string(),
 
-			Timeout: VerifyTimeout::Const,
+			Timeout:VerifyTimeout::Const,
 
-			Comment: None,
+			Comment:None,
 		},
 
-		Registry: crate::Policy::Registry::Struct {
-			ProtoOrdinate: ProtoOrdinate::Const.to_string(),
+		Registry:crate::Policy::Registry::Struct {
+			ProtoOrdinate:ProtoOrdinate::Const.to_string(),
 
-			Providers: Gather(&Providers::Const),
+			Providers:Gather(&Providers::Const),
 
-			Chain: Vec::new(),
+			Chain:Vec::new(),
 
-			EffectiveLatest: BTreeMap::new(),
+			EffectiveLatest:BTreeMap::new(),
 
-			Fallback: Lookup::Const.to_string(),
+			Fallback:Lookup::Const.to_string(),
 
-			Comment: None,
+			Comment:None,
 		},
 	}
 }
@@ -205,13 +217,13 @@ fn Merge(Target:&mut Value, Source:&Value) {
 
 					None => {
 						Slots.insert(Key.clone(), Item.clone());
-					}
+					},
 				}
 			}
-		}
+		},
 
 		(Target, Source) => {
 			*Target = Source.clone();
-		}
+		},
 	}
 }

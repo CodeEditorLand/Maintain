@@ -24,10 +24,10 @@
 //!
 //! - Behaviour: the root holds declarations, so no script body lives here.
 //! - A second list: the dispatcher matches both enums exhaustively.
-//! - A dry run that writes: every arm receives the flag and decides with
-//!   it, and the arm that would write returns before the write.
-//! - A second spawn site: the arms reach programs through their own
-//!   modules, which reach `Runtime::Command`.
+//! - A dry run that writes: every arm receives the flag and decides with it,
+//!   and the arm that would write returns before the write.
+//! - A second spawn site: the arms reach programs through their own modules,
+//!   which reach `Runtime::Command`.
 //!
 //! Schema index: `Script` declares the script context of the crate.
 

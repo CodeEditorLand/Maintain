@@ -1,4 +1,3 @@
-
 //! # Repository: one git repository and what a pass reports about it
 //!
 //! ## What this is
@@ -18,12 +17,12 @@
 //!
 //! ## What it refuses
 //!
-//! - A handle: no `git2` type crosses this boundary, so a walk can collect
-//!   one value without keeping a repository open.
-//! - A `.git` path: a repository is addressed by the work tree a person
-//!   edits, never by the directory inside it.
-//! - A rendering: a kind is a closed set of variants, so the verb that
-//!   prints one decides how it reads.
+//! - A handle: no `git2` type crosses this boundary, so a walk can collect one
+//!   value without keeping a repository open.
+//! - A `.git` path: a repository is addressed by the work tree a person edits,
+//!   never by the directory inside it.
+//! - A rendering: a kind is a closed set of variants, so the verb that prints
+//!   one decides how it reads.
 //! - Behaviour: no function, no file read and no process spawn live here.
 //!
 //! Exports: `Struct`, the entry shape; its relations are the child modules.

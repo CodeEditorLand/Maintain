@@ -1,4 +1,3 @@
-
 //! # Run: one development run
 //!
 //! ## What this is
@@ -18,8 +17,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A second resolution: the environment is merged once, in the stated
-//!   order, then applied.
+//! - A second resolution: the environment is merged once, in the stated order,
+//!   then applied.
 //! - A renamed contract: the development command, the environment variable
 //!   names, the hot-reload flags and every printed line keep their spelling.
 //! - A silent dry run: `--DryRun` stops before the child process.

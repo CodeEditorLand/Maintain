@@ -1,4 +1,3 @@
-
 //! # Update::Plan::Outcome: the record of carrying one plan out
 //!
 //! ## What this is
@@ -18,8 +17,8 @@
 //!
 //! ## What it refuses
 //!
-//! - An error for a non-zero exit: the code is a fact to report, so the
-//!   run ends with a name in `Failed`, not with a lost report.
+//! - An error for a non-zero exit: the code is a fact to report, so the run
+//!   ends with a name in `Failed`, not with a lost report.
 //! - A silent skip: a write that could not land is named with its reason.
 //! - A count without its names: every list holds the lines themselves.
 

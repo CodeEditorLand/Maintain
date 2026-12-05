@@ -1,4 +1,3 @@
-
 //! # Runtime::Command::Run: run a program and capture its result
 //!
 //! ## What this is
@@ -17,11 +16,12 @@
 //! - Inherited streams: both are captured whole.
 //! - A non-zero exit as an error: only a program that will not start is.
 
-use std::path::Path;
-use std::process::Stdio;
+use std::{path::Path, process::Stdio};
 
-use crate::Runtime::Command::Output::Struct;
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::Runtime::{
+	Command::Output::Struct,
+	Error::{Enum, Result::Type},
+};
 
 /// Run a program to completion and capture its exit code and streams.
 pub fn Fn(Program:&str, Args:&[&str], Cwd:&Path) -> Type<Struct> {
@@ -30,15 +30,13 @@ pub fn Fn(Program:&str, Args:&[&str], Cwd:&Path) -> Type<Struct> {
 		.current_dir(Cwd)
 		.stdin(Stdio::null())
 		.output()
-		.map_err(|Cause| {
-			Enum::Command(format!("{}: {}", Program, Cause))
-		})?;
+		.map_err(|Cause| Enum::Command(format!("{}: {}", Program, Cause)))?;
 
 	Ok(Struct {
-		Code: Done.status.code().unwrap_or(-1),
+		Code:Done.status.code().unwrap_or(-1),
 
-		Stdout: String::from_utf8_lossy(&Done.stdout).into_owned(),
+		Stdout:String::from_utf8_lossy(&Done.stdout).into_owned(),
 
-		Stderr: String::from_utf8_lossy(&Done.stderr).into_owned(),
+		Stderr:String::from_utf8_lossy(&Done.stderr).into_owned(),
 	})
 }

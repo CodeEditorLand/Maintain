@@ -1,4 +1,3 @@
-
 //! # Codegen::Emit: one artefact a generator wrote, or would write
 //!
 //! ## What this is
@@ -17,8 +16,8 @@
 //! ## What it refuses
 //!
 //! - A count: one emit is one file, so the tally is the renderer's.
-//! - A message: the reason a file did not change is the generator's
-//!   business, and a free-form string here would become a second log.
+//! - A message: the reason a file did not change is the generator's business,
+//!   and a free-form string here would become a second log.
 //! - Behaviour: this file states one artefact, never how it was written.
 
 use std::path::PathBuf;

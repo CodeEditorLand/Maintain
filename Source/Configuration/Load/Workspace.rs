@@ -1,4 +1,3 @@
-
 //! # Configuration::Load::Workspace: load from a workspace root
 //!
 //! ## What this is

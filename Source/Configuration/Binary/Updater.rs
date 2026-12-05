@@ -1,4 +1,3 @@
-
 //! # Configuration::Binary::Updater: the in-app updater settings
 //!
 //! ## What this is

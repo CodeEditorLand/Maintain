@@ -1,4 +1,3 @@
-
 //! # Eliminate::Transform::Inline: the AST rewriter
 //!
 //! ## What this is

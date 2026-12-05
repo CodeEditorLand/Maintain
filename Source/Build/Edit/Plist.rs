@@ -1,4 +1,3 @@
-
 //! # Build::Edit::Plist: inject `LSEnvironment` into `Info.plist`
 //!
 //! ## What this is
@@ -64,13 +63,13 @@ pub fn Fn(File:&Path, EnvVars:&BTreeMap<String, String>) -> Result<bool, Enum> {
 					);
 
 					return Ok(false);
-				}
+				},
 
-				false => {}
+				false => {},
 			}
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	// Insert or replace.
@@ -85,9 +84,9 @@ pub fn Fn(File:&Path, EnvVars:&BTreeMap<String, String>) -> Result<bool, Enum> {
 				"Updated LSEnvironment in {}",
 				File.display()
 			);
-		}
+		},
 
-		false => {}
+		false => {},
 	}
 
 	Ok(Written)
@@ -115,7 +114,7 @@ fn WritePlist(File:&Path, Root:&Value) -> Result<bool, Enum> {
 
 	// The writer adds no trailing newline; the template has one.
 	match Buffer.ends_with(b"\n") {
-		true => {}
+		true => {},
 
 		false => {
 			Buffer.push(b'\n');
@@ -128,9 +127,9 @@ fn WritePlist(File:&Path, Root:&Value) -> Result<bool, Enum> {
 	match Existing.as_ref() == Some(&Buffer) {
 		true => {
 			return Ok(false);
-		}
+		},
 
-		false => {}
+		false => {},
 	}
 
 	fs::write(File, &Buffer)?;

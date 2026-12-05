@@ -29,10 +29,10 @@
 //!
 //! ## What it refuses
 //!
-//! - A re-export: nothing is re-exported at any visibility, so the path
-//!   stays the name.
-//! - A definition: the root is a schema index, and a definition here would
-//!   have no address.
+//! - A re-export: nothing is re-exported at any visibility, so the path stays
+//!   the name.
+//! - A definition: the root is a schema index, and a definition here would have
+//!   no address.
 //! - Lowercase identifiers: the house style is PascalCase on every surface,
 //!   which is why the crate-wide allows above exist.
 //!

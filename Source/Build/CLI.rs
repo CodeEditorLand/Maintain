@@ -1,4 +1,3 @@
-
 //! # Build::CLI: the configuration-driven build sub-CLI
 //!
 //! ## What this is

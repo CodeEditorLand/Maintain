@@ -1,4 +1,3 @@
-
 //! # Format::Show: render a run as the lines the verb prints
 //!
 //! ## What this is
@@ -22,8 +21,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A summary instead of the rows: every rewritten file is named, so a
-//!   total can never hide one.
+//! - A summary instead of the rows: every rewritten file is named, so a total
+//!   can never hide one.
 //! - A second name table: the word a line prints for a pass is the word
 //!   `--Only` accepts, so the two cannot drift apart.
 //! - A judgement: the rendering reports the run, it never re-decides it.
@@ -52,14 +51,14 @@ pub fn Fn(Report:&Report::Struct) {
 	}
 
 	match Report.Outcomes.is_empty() {
-		true => {}
+		true => {},
 
 		false => {
 			for Each in &Report.Outcomes {
 				match Each.Changed {
 					true => println!("write\t{}", Each.Path.display()),
 
-					false => {}
+					false => {},
 				}
 			}
 
@@ -71,7 +70,7 @@ pub fn Fn(Report:&Report::Struct) {
 
 			println!("changed\t{}", Changed);
 			println!("skipped\t{}", Skipped);
-		}
+		},
 	}
 }
 
@@ -81,10 +80,10 @@ fn Tally(Targets:&[Target::Struct], Pass:Kind::Enum) -> usize {
 }
 
 /// The word a line prints for one pass: the word `--Only` accepts.
-fn Name(Pass:&Kind::Enum) -> &'static str {
+fn Name(Pass:&Kind::Enum) -> String {
 	match Pass.to_possible_value() {
-		Some(Each) => Each.get_name(),
+		Some(Each) => Each.get_name().to_string(),
 
-		None => "",
+		None => String::new(),
 	}
 }

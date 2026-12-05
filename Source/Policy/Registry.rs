@@ -1,4 +1,3 @@
-
 //! # Policy::Registry: where a chained dependency's version comes from
 //!
 //! ## What this is
@@ -15,8 +14,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A version outside the chain: a name not in `Chain` is public and goes
-//!   to the availability layer.
+//! - A version outside the chain: a name not in `Chain` is public and goes to
+//!   the availability layer.
 //! - A chain entry with no decision: a missing `EffectiveLatest` entry means
 //!   the pass may not write that name.
 //! - A guessed provider: `Providers` names organisations, not a URL a verb

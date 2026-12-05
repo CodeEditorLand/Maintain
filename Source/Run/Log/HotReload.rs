@@ -1,4 +1,3 @@
-
 //! # Run::Log::HotReload: the hot-reload status line
 //!
 //! ## What this is
@@ -18,10 +17,10 @@ pub fn Fn(Enabled:bool, Port:u16) {
 	match Enabled {
 		true => {
 			info!("Hot-reload enabled on port {}", Port.to_string().cyan());
-		}
+		},
 
 		false => {
 			info!("Hot-reload disabled");
-		}
+		},
 	}
 }

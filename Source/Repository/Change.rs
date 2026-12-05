@@ -1,4 +1,3 @@
-
 //! # Repository::Change: one path a repository reports as different
 //!
 //! ## What this is
@@ -18,10 +17,8 @@
 //! - An absolute path: the path is relative to the work tree, so one report
 //!   reads the same whichever directory the verb was started from.
 //! - A bitmask: libgit2 describes a path with several bits at once, and a
-//!   report needs one answer, so the choice is made before the value
-//!   exists.
-//! - A message: a change is data, and the verb that prints it owns the
-//!   wording.
+//!   report needs one answer, so the choice is made before the value exists.
+//! - A message: a change is data, and the verb that prints it owns the wording.
 
 use std::path::PathBuf;
 

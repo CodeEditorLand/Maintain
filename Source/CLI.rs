@@ -1,4 +1,3 @@
-
 //! # CLI: the one PascalCase parser and its dispatch
 //!
 //! ## What this is
@@ -17,8 +16,8 @@
 //! ## What it refuses
 //!
 //! - A kebab-case or snake_case spelling on the command surface.
-//! - `rename_all`: the explicit `#[command(name = ...)]`, `#[arg(long =
-//!   ...)]` and `#[value(name = ...)]` forms are the only ones used.
+//! - `rename_all`: the explicit `#[command(name = ...)]`, `#[arg(long = ...)]`
+//!   and `#[value(name = ...)]` forms are the only ones used.
 //! - A second dispatcher beside `Run`.
 //!
 //! Schema index: `CLI` declares the verb surface and its dispatch.

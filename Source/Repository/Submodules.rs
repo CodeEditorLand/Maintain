@@ -1,4 +1,3 @@
-
 //! # Repository::Submodules: what one repository declares as a submodule
 //!
 //! ## What this is
@@ -17,12 +16,12 @@
 //!
 //! ## What it refuses
 //!
-//! - A failure for an uninitialised submodule: it is reported as declared
-//!   and not initialised, which is the fact a person needs to act on.
-//! - A guessed name: a submodule with no section name is skipped rather
-//!   than reported under an empty one.
-//! - A configuration read for its own sake: `.gitmodules` is consulted only
-//!   for a submodule libgit2 already reports.
+//! - A failure for an uninitialised submodule: it is reported as declared and
+//!   not initialised, which is the fact a person needs to act on.
+//! - A guessed name: a submodule with no section name is skipped rather than
+//!   reported under an empty one.
+//! - A configuration read for its own sake: `.gitmodules` is consulted only for
+//!   a submodule libgit2 already reports.
 //!
 //! Implementation detail: `Read`, `Remote` and `Rule` are used by `Fn`
 //! alone.
@@ -40,11 +39,7 @@ pub fn Fn(
 	})?;
 
 	let Listed = Handle.submodules().map_err(|Cause| {
-		Enum::Git(format!(
-			"submodules {}: {}",
-			Target.Path.display(),
-			Cause
-		))
+		Enum::Git(format!("submodules {}: {}", Target.Path.display(), Cause))
 	})?;
 
 	let Declared = Read(&Target.Path);
@@ -66,10 +61,10 @@ pub fn Fn(
 
 		Found.push(crate::Repository::Submodule::Struct {
 			Name,
-			Path: Each.path().to_path_buf(),
+			Path:Each.path().to_path_buf(),
 			URL,
 			Ignored,
-			Initialised: Each.open().is_ok(),
+			Initialised:Each.open().is_ok(),
 		});
 	}
 
@@ -89,10 +84,7 @@ fn Read(At:&Path) -> Option<git2::Config> {
 
 /// The URL the declaration names for `Name`.
 fn Remote(Settings:&Option<git2::Config>, Name:&str) -> Option<String> {
-	Settings
-		.as_ref()?
-		.get_string(&format!("submodule.{}.url", Name))
-		.ok()
+	Settings.as_ref()?.get_string(&format!("submodule.{}.url", Name)).ok()
 }
 
 /// Whether the declaration asks git to ignore `Name`'s changes.
@@ -100,9 +92,7 @@ fn Rule(Settings:&Option<git2::Config>, Name:&str) -> bool {
 	Settings
 		.as_ref()
 		.and_then(|Found| {
-			Found
-				.get_string(&format!("submodule.{}.ignore", Name))
-				.ok()
+			Found.get_string(&format!("submodule.{}.ignore", Name)).ok()
 		})
 		.is_some_and(|Value| Value != "none")
 }

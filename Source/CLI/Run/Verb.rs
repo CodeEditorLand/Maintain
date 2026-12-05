@@ -1,4 +1,3 @@
-
 //! # CLI::Run::Verb: the run subcommands
 //!
 //! ## What this is
@@ -20,8 +19,7 @@
 
 use clap::Subcommand;
 
-use crate::Configuration::Output::Format;
-use crate::Configuration::Parse::Profile;
+use crate::Configuration::{Output::Format, Parse::Profile};
 
 /// The development-run subcommands.
 #[derive(Subcommand, Debug, Clone)]
@@ -31,15 +29,15 @@ pub enum Enum {
 	Run {
 		/// The run profile to use.
 		#[arg(long = "Profile", short = 'p', value_parser = Profile::Fn)]
-		Profile: String,
+		Profile:String,
 
 		/// Rebuild and restart the development server on a change.
 		#[arg(long = "HotReload", default_value = "true")]
-		HotReload: bool,
+		HotReload:bool,
 
 		/// Print the resolved configuration and run nothing.
 		#[arg(long = "DryRun")]
-		DryRun: bool,
+		DryRun:bool,
 	},
 
 	/// List every available run profile.
@@ -47,21 +45,21 @@ pub enum Enum {
 	ListProfiles {
 		/// Show detailed information for each profile.
 		#[arg(long = "Verbose", short = 'v')]
-		Verbose: bool,
+		Verbose:bool,
 	},
 
 	/// Show the details of one run profile.
 	#[command(name = "ShowProfile")]
 	ShowProfile {
 		/// The profile to show.
-		Profile: String,
+		Profile:String,
 	},
 
 	/// Validate one run profile.
 	#[command(name = "ValidateProfile")]
 	ValidateProfile {
 		/// The profile to validate.
-		Profile: String,
+		Profile:String,
 	},
 
 	/// Show the environment resolution of one profile.
@@ -69,10 +67,10 @@ pub enum Enum {
 	Resolve {
 		/// The profile to resolve.
 		#[arg(long = "Profile", short = 'p')]
-		Profile: String,
+		Profile:String,
 
 		/// The output format.
 		#[arg(long = "Format", short = 'f', default_value = "Table")]
-		Format: Format::Enum,
+		Format:Format::Enum,
 	},
 }

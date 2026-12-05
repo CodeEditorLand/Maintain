@@ -1,4 +1,3 @@
-
 //! # Eliminate::Options: the knobs of one inlining pass
 //!
 //! ## What this is

@@ -1,4 +1,3 @@
-
 //! # Configuration::Workbench: the workbench settings
 //!
 //! ## What this is

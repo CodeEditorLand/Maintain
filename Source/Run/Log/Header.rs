@@ -1,4 +1,3 @@
-
 //! # Run::Log::Header: the run banner
 //!
 //! ## What this is
@@ -23,8 +22,8 @@ pub fn Fn(Profile:&str, Workbench:Option<&str>) {
 	match Workbench {
 		Some(Chosen) => {
 			info!("Workbench: {}", Chosen);
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 }

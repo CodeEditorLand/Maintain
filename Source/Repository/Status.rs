@@ -1,4 +1,3 @@
-
 //! # Repository::Status: every path one repository reports as different
 //!
 //! ## What this is
@@ -16,19 +15,21 @@
 //!
 //! ## What it refuses
 //!
-//! - Ignored paths: a report is about work in progress, not about build
-//!   output, so ignored files are excluded and untracked directories are
-//!   recursed instead of collapsed.
+//! - Ignored paths: a report is about work in progress, not about build output,
+//!   so ignored files are excluded and untracked directories are recursed
+//!   instead of collapsed.
 //! - A second bit: the first matching class wins, so a path appears once.
-//! - An order from libgit2: the result is sorted by path, because the
-//!   object store decides the raw order.
+//! - An order from libgit2: the result is sorted by path, because the object
+//!   store decides the raw order.
 //!
 //! Implementation detail: `Classify` is used by `Fn` alone.
 
 use std::path::PathBuf;
 
-use crate::Repository::Change::Kind;
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::{
+	Repository::Change::Kind,
+	Runtime::Error::{Enum, Result::Type},
+};
 
 /// Collect every change one repository reports, sorted by path.
 pub fn Fn(
@@ -57,8 +58,8 @@ pub fn Fn(
 		};
 
 		Changes.push(crate::Repository::Change::Struct {
-			Path: PathBuf::from(At),
-			Kind: Classify(Each.status()),
+			Path:PathBuf::from(At),
+			Kind:Classify(Each.status()),
 		});
 	}
 
@@ -73,15 +74,11 @@ fn Classify(Bits:git2::Status) -> Kind::Enum {
 		return Kind::Enum::Conflicted;
 	}
 
-	if Bits.intersects(
-		git2::Status::INDEX_RENAMED | git2::Status::WT_RENAMED,
-	) {
+	if Bits.intersects(git2::Status::INDEX_RENAMED | git2::Status::WT_RENAMED) {
 		return Kind::Enum::Renamed;
 	}
 
-	if Bits.intersects(
-		git2::Status::INDEX_DELETED | git2::Status::WT_DELETED,
-	) {
+	if Bits.intersects(git2::Status::INDEX_DELETED | git2::Status::WT_DELETED) {
 		return Kind::Enum::Deleted;
 	}
 

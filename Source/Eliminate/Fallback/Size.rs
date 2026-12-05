@@ -1,4 +1,3 @@
-
 //! # Eliminate::Fallback::Size: the default initialiser ceiling
 //!
 //! ## What this is

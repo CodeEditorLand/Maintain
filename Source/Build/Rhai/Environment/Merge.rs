@@ -1,4 +1,3 @@
-
 //! # Build::Rhai::Environment::Merge: the four-layer merge
 //!
 //! ## What this is

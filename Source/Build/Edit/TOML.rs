@@ -1,4 +1,3 @@
-
 //! # Build::Edit::TOML: rename the product in `Cargo.toml`
 //!
 //! ## What this is
@@ -55,9 +54,9 @@ pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 			);
 
 			return Ok(false);
-		}
+		},
 
-		false => {}
+		false => {},
 	}
 
 	debug!(
@@ -84,12 +83,9 @@ pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 				Some(NameItem) => {
 					match NameItem.as_str() == Some(Old) {
 						true => {
-							*NameItem =
-								TomlItem::Value(TomlValue::String(
-									toml_edit::Formatted::new(
-										Current.to_string(),
-									),
-								));
+							*NameItem = TomlItem::Value(TomlValue::String(
+								toml_edit::Formatted::new(Current.to_string()),
+							));
 
 							PackageChange = true;
 
@@ -97,25 +93,22 @@ pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 								target: "Build::Toml",
 								"Changed package.name"
 							);
-						}
+						},
 
-						false => {}
+						false => {},
 					}
-				}
+				},
 
-				None => {}
+				None => {},
 			}
 
 			match PackageTable.get_mut("default-run") {
 				Some(RunItem) => {
 					match RunItem.as_str() == Some(Old) {
 						true => {
-							*RunItem =
-								TomlItem::Value(TomlValue::String(
-									toml_edit::Formatted::new(
-										Current.to_string(),
-									),
-								));
+							*RunItem = TomlItem::Value(TomlValue::String(
+								toml_edit::Formatted::new(Current.to_string()),
+							));
 
 							DefaultChange = true;
 
@@ -123,17 +116,17 @@ pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 								target: "Build::Toml",
 								"Changed package.default-run"
 							);
-						}
+						},
 
-						false => {}
+						false => {},
 					}
-				}
+				},
 
-				None => {}
+				None => {},
 			}
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	// Update lib.name.
@@ -143,12 +136,9 @@ pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 				Some(NameItem) => {
 					match NameItem.as_str() == Some(Old) {
 						true => {
-							*NameItem =
-								TomlItem::Value(TomlValue::String(
-									toml_edit::Formatted::new(
-										Current.to_string(),
-									),
-								));
+							*NameItem = TomlItem::Value(TomlValue::String(
+								toml_edit::Formatted::new(Current.to_string()),
+							));
 
 							LibraryChange = true;
 
@@ -156,36 +146,32 @@ pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 								target: "Build::Toml",
 								"Changed lib.name"
 							);
-						}
+						},
 
-						false => {}
+						false => {},
 					}
-				}
+				},
 
-				None => {}
+				None => {},
 			}
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	// Update bin.name (first occurrence).
-	match Parsed
-		.get_mut("bin")
-		.and_then(|Item| Item.as_array_of_tables_mut())
-	{
+	match Parsed.get_mut("bin").and_then(|Item| Item.as_array_of_tables_mut()) {
 		Some(BinArray) => {
 			for Table in BinArray.iter_mut() {
 				match Table.get_mut("name") {
 					Some(NameItem) => {
 						match NameItem.as_str() == Some(Old) {
 							true => {
-								*NameItem =
-									TomlItem::Value(TomlValue::String(
-										toml_edit::Formatted::new(
-											Current.to_string(),
-										),
-									));
+								*NameItem = TomlItem::Value(TomlValue::String(
+									toml_edit::Formatted::new(
+										Current.to_string(),
+									),
+								));
 
 								BinaryChange = true;
 
@@ -196,18 +182,18 @@ pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 								);
 
 								break;
-							}
+							},
 
-							false => {}
+							false => {},
 						}
-					}
+					},
 
-					None => {}
+					None => {},
 				}
 			}
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	match PackageChange || LibraryChange || BinaryChange || DefaultChange {
@@ -221,33 +207,33 @@ pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 			match PackageChange {
 				true => {
 					ModifiedItems.push("package.name");
-				}
+				},
 
-				false => {}
+				false => {},
 			}
 
 			match DefaultChange {
 				true => {
 					ModifiedItems.push("package.default-run");
-				}
+				},
 
-				false => {}
+				false => {},
 			}
 
 			match LibraryChange {
 				true => {
 					ModifiedItems.push("lib.name");
-				}
+				},
 
-				false => {}
+				false => {},
 			}
 
 			match BinaryChange {
 				true => {
 					ModifiedItems.push("bin.name");
-				}
+				},
 
-				false => {}
+				false => {},
 			}
 
 			info!(
@@ -259,7 +245,7 @@ pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 			);
 
 			Ok(true)
-		}
+		},
 
 		false => {
 			warn!(

@@ -1,4 +1,3 @@
-
 //! # Build::Rhai::Environment::Feature: the feature-flag variables
 //!
 //! ## What this is

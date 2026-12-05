@@ -1,4 +1,3 @@
-
 //! # Configuration::Templates: the values every profile starts from
 //!
 //! ## What this is

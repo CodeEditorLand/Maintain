@@ -1,4 +1,3 @@
-
 //! # Build::Edit::JSON: rewrite the Tauri configuration
 //!
 //! ## What this is
@@ -90,7 +89,10 @@ pub fn Fn(
 
 	// Update identifier.
 	if Root.get("identifier").and_then(JSONValue::as_str) != Some(ID) {
-		Root.insert("identifier".to_string(), JSONValue::String(ID.to_string()));
+		Root.insert(
+			"identifier".to_string(),
+			JSONValue::String(ID.to_string()),
+		);
 
 		Modified = true;
 	}
@@ -114,7 +116,7 @@ pub fn Fn(
 				Bins.iter().any(|Entry| Entry.as_str() == Some(Where));
 
 			match AlreadyPresent {
-				true => {}
+				true => {},
 
 				false => {
 					Bins.push(JSONValue::String(Where.to_string()));
@@ -122,9 +124,9 @@ pub fn Fn(
 					Modified = true;
 				},
 			}
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	// Dedupe every array in the document. Order is preserved (first
@@ -133,9 +135,9 @@ pub fn Fn(
 	match DedupeJSON(&mut Parsed) {
 		true => {
 			Modified = true;
-		}
+		},
 
-		false => {}
+		false => {},
 	}
 
 	// Write the file if any change was made.
@@ -158,9 +160,9 @@ pub fn Fn(
 				"Dynamically configured {}",
 				File.display()
 			);
-		}
+		},
 
-		false => {}
+		false => {},
 	}
 
 	Ok(Modified)
@@ -176,9 +178,9 @@ fn DedupeJSON(Value:&mut JSONValue) -> bool {
 				match DedupeJSON(Item) {
 					true => {
 						Changed = true;
-					}
+					},
 
-					false => {}
+					false => {},
 				}
 			}
 
@@ -192,7 +194,7 @@ fn DedupeJSON(Value:&mut JSONValue) -> bool {
 						Items.remove(Index);
 
 						Changed = true;
-					}
+					},
 
 					false => {
 						Seen.push(Items[Index].clone());
@@ -203,7 +205,7 @@ fn DedupeJSON(Value:&mut JSONValue) -> bool {
 			}
 
 			Changed
-		}
+		},
 
 		JSONValue::Object(Map) => {
 			let mut Changed = false;
@@ -212,14 +214,14 @@ fn DedupeJSON(Value:&mut JSONValue) -> bool {
 				match DedupeJSON(Child) {
 					true => {
 						Changed = true;
-					}
+					},
 
-					false => {}
+					false => {},
 				}
 			}
 
 			Changed
-		}
+		},
 
 		_ => false,
 	}

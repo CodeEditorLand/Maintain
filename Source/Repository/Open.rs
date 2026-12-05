@@ -1,4 +1,3 @@
-
 //! # Repository::Open: find the repository that owns a directory
 //!
 //! ## What this is
@@ -14,11 +13,11 @@
 //!
 //! ## What it refuses
 //!
-//! - The `.git` directory: the address is the work tree, because that is
-//!   what a person edits and what every later path is relative to.
+//! - The `.git` directory: the address is the work tree, because that is what a
+//!   person edits and what every later path is relative to.
 //! - A working-directory guess: the caller says where to look.
-//! - A borrowed handle: the result is a value, so a walk can collect it and
-//!   a verb can re-open it later.
+//! - A borrowed handle: the result is a value, so a walk can collect it and a
+//!   verb can re-open it later.
 //!
 //! Implementation detail: `Toplevel` and `Name` are used by `Fn` alone.
 
@@ -43,10 +42,7 @@ fn Toplevel(Handle:&git2::Repository) -> Type<crate::Repository::Struct> {
 
 	let Root = Work.canonicalize().map_err(Enum::IO)?;
 
-	Ok(crate::Repository::Struct {
-		Name: Name(&Root),
-		Path: Root,
-	})
+	Ok(crate::Repository::Struct { Name:Name(&Root), Path:Root })
 }
 
 /// The directory name a report prints for a work tree.

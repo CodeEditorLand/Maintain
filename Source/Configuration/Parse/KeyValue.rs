@@ -1,4 +1,3 @@
-
 //! # Configuration::Parse::KeyValue: parse one `KEY=VALUE` pair
 //!
 //! ## What this is
@@ -24,11 +23,10 @@ where
 	K: std::str::FromStr,
 	V: std::str::FromStr,
 	K::Err: std::fmt::Display,
-	V::Err: std::fmt::Display,
-{
-	let At = Text
-		.find('=')
-		.ok_or_else(|| format!("invalid KEY=value: no `=` found in `{Text}`"))?;
+	V::Err: std::fmt::Display, {
+	let At = Text.find('=').ok_or_else(|| {
+		format!("invalid KEY=value: no `=` found in `{Text}`")
+	})?;
 
 	Ok((
 		Text[..At]

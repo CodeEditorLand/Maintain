@@ -1,4 +1,3 @@
-
 //! # Run::Process::Orchestrate: the development run itself
 //!
 //! ## What this is
@@ -24,17 +23,18 @@
 //! Implementation detail: `Header`, `Determine`, `Execute` and `Watch` are
 //! the private steps `Fn` performs, and no other definition calls them.
 
-use std::collections::HashMap;
-use std::process::Stdio;
+use std::{collections::HashMap, process::Stdio};
 
 use log::{debug, error, info};
 
-use crate::Run::Argument::Struct as Argument;
-use crate::Run::Config::Struct as RunConfig;
-use crate::Run::Environment::{Resolve, Validate};
-use crate::Run::Error::{Enum, Result::Type};
-use crate::Run::Log::{Complete, HotReload, Start, Watch};
-use crate::Run::Profile::Entry::Struct as Profile;
+use crate::Run::{
+	Argument::Struct as Argument,
+	Config::Struct as RunConfig,
+	Environment::{Resolve, Validate},
+	Error::{Enum, Result::Type},
+	Log::{Complete, HotReload, Start, Watch},
+	Profile::Entry::Struct as Profile,
+};
 
 /// Resolve the environment, validate it, and run the development server.
 pub fn Fn(Arg:&Argument) -> Type<()> {
@@ -53,7 +53,7 @@ pub fn Fn(Arg:&Argument) -> Type<()> {
 	let ValidationErrors = Validate::Fn(&EnvVars);
 
 	match ValidationErrors.is_empty() {
-		true => {}
+		true => {},
 
 		false => {
 			for Message in ValidationErrors {
@@ -63,7 +63,7 @@ pub fn Fn(Arg:&Argument) -> Type<()> {
 			return Err(Enum::InvalidConfig(
 				"Environment validation failed".to_string(),
 			));
-		}
+		},
 	}
 
 	let Config = RunConfig::New(Arg, EnvVars.clone());
@@ -81,9 +81,9 @@ pub fn Fn(Arg:&Argument) -> Type<()> {
 			debug!("Configuration: {:?}", Config);
 
 			return Ok(());
-		}
+		},
 
-		false => {}
+		false => {},
 	}
 
 	let Command = Determine(&Config);
@@ -102,9 +102,9 @@ fn Header(Config:&RunConfig) {
 	match Config.Selected() {
 		Some(Workbench) => {
 			info!("Workbench: {}", Workbench);
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	let HotReloadText = match Config.HotReload {
@@ -129,14 +129,18 @@ fn Determine(Config:&RunConfig) -> Vec<String> {
 	match Config.Command.is_empty() {
 		false => Config.Command.clone(),
 
-		true => match Config.IsDebug() {
-			true => vec![
-				"pnpm".to_string(),
-				"tauri".to_string(),
-				"dev".to_string(),
-			],
+		true => {
+			match Config.IsDebug() {
+				true => {
+					vec![
+						"pnpm".to_string(),
+						"tauri".to_string(),
+						"dev".to_string(),
+					]
+				},
 
-			false => vec!["pnpm".to_string(), "dev".to_string()],
+				false => vec!["pnpm".to_string(), "dev".to_string()],
+			}
 		},
 	}
 }
@@ -146,9 +150,9 @@ fn Execute(Command:&[String], EnvVars:&HashMap<String, String>) -> Type<()> {
 	match Command.is_empty() {
 		true => {
 			return Err(Enum::ProcessStart("Empty command".to_string()));
-		}
+		},
 
-		false => {}
+		false => {},
 	}
 
 	let (Program, Args) = Command.split_first().unwrap();
@@ -177,7 +181,7 @@ fn Execute(Command:&[String], EnvVars:&HashMap<String, String>) -> Type<()> {
 			Complete::Fn(true);
 
 			Ok(())
-		}
+		},
 
 		false => {
 			let Code = Status.code().unwrap_or(-1);
@@ -185,7 +189,7 @@ fn Execute(Command:&[String], EnvVars:&HashMap<String, String>) -> Type<()> {
 			Complete::Fn(false);
 
 			Err(Enum::ProcessExit(Code))
-		}
+		},
 	}
 }
 

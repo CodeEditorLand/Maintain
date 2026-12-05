@@ -1,4 +1,3 @@
-
 //! # Update::Refuse: decide whether one write is refused, and say why
 //!
 //! ## What this is
@@ -22,18 +21,20 @@
 //!
 //! ## What it refuses
 //!
-//! - Silence: the answer is a refusal with a reason, or nothing, and
-//!   nothing means every rule was satisfied.
-//! - A second opinion: the plan asks here and does not re-derive the
-//!   boundary or the reject list itself.
-//! - A guess at intent: a name the policy allows is allowed, even when the
-//!   same list also rejects it.
+//! - Silence: the answer is a refusal with a reason, or nothing, and nothing
+//!   means every rule was satisfied.
+//! - A second opinion: the plan asks here and does not re-derive the boundary
+//!   or the reject list itself.
+//! - A guess at intent: a name the policy allows is allowed, even when the same
+//!   list also rejects it.
 //!
 //! Implementation detail: `Unreadable`, `Rejected` and `Permits` are used by
 //! `Fn` alone, and each names one of the three rules.
 
-use crate::Manifest::{Kind, Struct};
-use crate::Update::Plan::Refusal;
+use crate::{
+	Manifest::{Kind, Struct},
+	Update::Plan::Refusal,
+};
 
 /// Decide whether one write to one entry is refused, and why.
 ///
@@ -48,26 +49,26 @@ pub fn Fn(
 ) -> Option<Refusal::Struct> {
 	if Target.Dependent && !Resolved.Dangerous.Dependents {
 		return Some(Refusal::Struct {
-			File: Target.Path.clone(),
-			Name: Name.to_string(),
-			Reason: "inside Dependency/ - needs dangerous.dependents"
+			File:Target.Path.clone(),
+			Name:Name.to_string(),
+			Reason:"inside Dependency/ - needs dangerous.dependents"
 				.to_string(),
 		});
 	}
 
 	if !Parsed {
 		return Some(Refusal::Struct {
-			File: Target.Path.clone(),
-			Name: Name.to_string(),
-			Reason: Unreadable(&Target.Kind).to_string(),
+			File:Target.Path.clone(),
+			Name:Name.to_string(),
+			Reason:Unreadable(&Target.Kind).to_string(),
 		});
 	}
 
 	if !Permits(Resolved, &Target.Kind, Name) {
 		return Some(Refusal::Struct {
-			File: Target.Path.clone(),
-			Name: Name.to_string(),
-			Reason: format!("rejected by {}", Rejected(&Target.Kind)),
+			File:Target.Path.clone(),
+			Name:Name.to_string(),
+			Reason:format!("rejected by {}", Rejected(&Target.Kind)),
 		});
 	}
 
@@ -107,9 +108,7 @@ fn Permits(
 
 		Kind::Enum::NPM => (&Resolved.NPM.Allow, &Resolved.NPM.Reject),
 
-		Kind::Enum::Python => {
-			(&Resolved.Python.Allow, &Resolved.Python.Reject)
-		}
+		Kind::Enum::Python => (&Resolved.Python.Allow, &Resolved.Python.Reject),
 	};
 
 	Allow.iter().any(|Each| Each.as_str() == Name)

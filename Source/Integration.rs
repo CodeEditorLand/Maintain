@@ -19,9 +19,9 @@
 //! - A merge: the plan names the state and never moves a reference, so the
 //!   decision stays the owner's.
 //! - A push: nothing here writes to a remote.
-//! - A second walk: the repositories come from the repository context, so
-//!   this family cannot disagree with `repository status` about what the
-//!   tree contains.
+//! - A second walk: the repositories come from the repository context, so this
+//!   family cannot disagree with `repository status` about what the tree
+//!   contains.
 //!
 //! Schema index: this file declares its children and holds no definition.
 

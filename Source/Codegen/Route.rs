@@ -1,4 +1,3 @@
-
 //! # Codegen::Route: one method a routing tier knows how to handle
 //!
 //! ## What this is
@@ -15,10 +14,10 @@
 //!
 //! ## What it refuses
 //!
-//! - A fourth tier: the manifest has three tiers, and tier four is the
-//!   absence of all three.
-//! - A path spelling: the path is relative to the Land root and is recorded
-//!   as the scan found it.
+//! - A fourth tier: the manifest has three tiers, and tier four is the absence
+//!   of all three.
+//! - A path spelling: the path is relative to the Land root and is recorded as
+//!   the scan found it.
 //! - Behaviour: this file states one route, never how the manifest is built.
 
 /// One method a routing tier knows how to handle.

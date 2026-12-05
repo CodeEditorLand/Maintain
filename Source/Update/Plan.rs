@@ -1,4 +1,3 @@
-
 //! # Update::Plan: everything one update run decided, before it moves
 //!
 //! ## What this is
@@ -20,10 +19,10 @@
 //!
 //! ## What it refuses
 //!
-//! - Behaviour: building a plan reads manifests, the lock file and the
-//!   policy, and that lives in `Build`; this file states the shape.
-//! - An unnamed refusal: an entry the pass saw and left alone is a
-//!   `Refusal` carrying a reason, never an absence.
+//! - Behaviour: building a plan reads manifests, the lock file and the policy,
+//!   and that lives in `Build`; this file states the shape.
+//! - An unnamed refusal: an entry the pass saw and left alone is a `Refusal`
+//!   carrying a reason, never an absence.
 //! - A second mode list: `Mode` is the only place the three modes exist.
 //!
 //! Exports: `Struct`, the entry shape; its relations are the child

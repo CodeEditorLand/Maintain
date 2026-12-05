@@ -1,4 +1,3 @@
-
 //! # Build::Log: the build's logger
 //!
 //! ## What this is

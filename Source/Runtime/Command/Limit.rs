@@ -1,4 +1,3 @@
-
 //! # Runtime::Command::Limit: run a program under a deadline
 //!
 //! ## What this is
@@ -17,27 +16,23 @@
 //!
 //! - An unbounded wait: a deadline of zero means no deadline, which is a
 //!   decision the caller states, not a default.
-//! - A deadlock: both streams are drained on their own threads while the
-//!   child runs.
+//! - A deadlock: both streams are drained on their own threads while the child
+//!   runs.
 //! - A leaked child: a timed-out child is killed and reaped.
 //!
 //! Implementation detail: `Wait` waits for the child and enforces the
 //! deadline; `Drain` reads one captured stream to its end. Both are used by
 //! `Fn` alone.
 
-use std::path::Path;
-use std::process::Stdio;
+use std::{path::Path, process::Stdio};
 
-use crate::Runtime::Command::Output::Struct;
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::Runtime::{
+	Command::Output::Struct,
+	Error::{Enum, Result::Type},
+};
 
 /// Run a program under a deadline and capture its exit code and streams.
-pub fn Fn(
-	Program:&str,
-	Args:&[&str],
-	Cwd:&Path,
-	Seconds:u64,
-) -> Type<Struct> {
+pub fn Fn(Program:&str, Args:&[&str], Cwd:&Path, Seconds:u64) -> Type<Struct> {
 	let mut Child = std::process::Command::new(Program)
 		.args(Args)
 		.current_dir(Cwd)
@@ -45,9 +40,7 @@ pub fn Fn(
 		.stdout(Stdio::piped())
 		.stderr(Stdio::piped())
 		.spawn()
-		.map_err(|Cause| {
-			Enum::Command(format!("{}: {}", Program, Cause))
-		})?;
+		.map_err(|Cause| Enum::Command(format!("{}: {}", Program, Cause)))?;
 
 	let OutStream = Child.stdout.take();
 
@@ -62,13 +55,7 @@ pub fn Fn(
 
 	let [Stdout, Stderr] = Reads.map(|Each| Each.join().unwrap_or_default());
 
-	Ok(Struct {
-		Code: Done?,
-
-		Stdout,
-
-		Stderr,
-	})
+	Ok(Struct { Code:Done?, Stdout, Stderr })
 }
 
 /// Wait for one child, killing it once the deadline passes.
@@ -92,14 +79,11 @@ fn Wait(
 		match Child.try_wait() {
 			Ok(Some(Status)) => return Ok(Status.code().unwrap_or(-1)),
 
-			Ok(None) => {}
+			Ok(None) => {},
 
 			Err(Cause) => {
-				return Err(Enum::Command(format!(
-					"{}: {}",
-					Program, Cause
-				)))
-			}
+				return Err(Enum::Command(format!("{}: {}", Program, Cause)));
+			},
 		}
 
 		if std::time::Instant::now() >= Deadline {
@@ -118,15 +102,15 @@ fn Wait(
 }
 
 /// Read one captured stream to its end.
-fn Drain<T: std::io::Read>(Stream:Option<T>) -> String {
+fn Drain<T:std::io::Read>(Stream:Option<T>) -> String {
 	let mut Buffer = String::new();
 
 	match Stream {
 		Some(mut Each) => {
 			let _ = Each.read_to_string(&mut Buffer);
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	Buffer

@@ -1,4 +1,3 @@
-
 //! # Build::Rhai::Environment::Validate: which required variables are absent
 //!
 //! ## What this is

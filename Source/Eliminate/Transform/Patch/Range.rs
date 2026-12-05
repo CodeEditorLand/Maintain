@@ -1,4 +1,3 @@
-
 //! # Eliminate::Transform::Patch::Range: a statement's whole line
 //!
 //! ## What this is
@@ -42,7 +41,7 @@ pub fn Fn(Stmt:&Stmt, Source:&str) -> Option<(usize, usize)> {
 	match LineEnd < Bytes.len() && Bytes[LineEnd] == b'\n' {
 		true => LineEnd += 1,
 
-		false => {}
+		false => {},
 	}
 
 	let mut LineStart = Start;
@@ -65,7 +64,7 @@ fn StmtSpan(Stmt:&Stmt) -> Option<Span> {
 	match Trees.is_empty() {
 		true => return None,
 
-		false => {}
+		false => {},
 	}
 
 	let First = Trees.first()?.span();

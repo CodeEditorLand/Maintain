@@ -1,4 +1,3 @@
-
 //! # Eliminate::Transform::Candidate: a binding worth considering
 //!
 //! ## What this is

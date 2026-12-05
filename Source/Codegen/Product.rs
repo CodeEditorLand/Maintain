@@ -1,4 +1,3 @@
-
 //! # Codegen::Product: the product document and the merge that fills it
 //!
 //! ## What this is
@@ -25,11 +24,11 @@
 //!
 //! ## What it refuses
 //!
-//! - A typed schema: the document is a generic value, so a field Land does
-//!   not model is still written back.
+//! - A typed schema: the document is a generic value, so a field Land does not
+//!   model is still written back.
 //! - A lenient parse: the value is strict JSON, so a file with comments is
-//!   reported as unreadable instead of being rewritten into a form its
-//!   author never wrote.
+//!   reported as unreadable instead of being rewritten into a form its author
+//!   never wrote.
 //! - A collision: the value and the producers never share one file.
 
 pub mod Env;

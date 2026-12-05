@@ -1,4 +1,3 @@
-
 //! # Format::Kind: the closed set of formatting passes
 //!
 //! ## What this is
@@ -19,11 +18,11 @@
 //!
 //! ## What it refuses
 //!
-//! - A catch-all: there is no `Other`, so a file this pass does not
-//!   understand is never a target.
-//! - A second vocabulary: the two variants whose word is a tool's name
-//!   declare that spelling here, so a report line and a command line
-//!   cannot disagree about what a pass is called.
+//! - A catch-all: there is no `Other`, so a file this pass does not understand
+//!   is never a target.
+//! - A second vocabulary: the two variants whose word is a tool's name declare
+//!   that spelling here, so a report line and a command line cannot disagree
+//!   about what a pass is called.
 //! - Behaviour: a variant names a pass, never how it runs.
 
 use clap::ValueEnum;

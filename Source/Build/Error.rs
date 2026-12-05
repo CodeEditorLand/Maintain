@@ -1,4 +1,3 @@
-
 //! # Build::Error: every way a build fails
 //!
 //! ## What this is

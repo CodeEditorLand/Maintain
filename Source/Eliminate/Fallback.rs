@@ -1,4 +1,3 @@
-
 //! # Eliminate::Fallback: the values an inlining pass falls back to
 //!
 //! ## What this is

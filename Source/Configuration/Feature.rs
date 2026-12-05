@@ -1,4 +1,3 @@
-
 //! # Configuration::Feature: one declared feature flag
 //!
 //! ## What this is

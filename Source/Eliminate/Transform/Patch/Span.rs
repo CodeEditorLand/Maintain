@@ -45,7 +45,7 @@ fn LineColToByte(Source:&str, Line:usize, Col:usize) -> Option<usize> {
 	match Line {
 		0 => return None,
 
-		_ => {}
+		_ => {},
 	}
 
 	let mut CurrentLine = 1usize;
@@ -58,20 +58,20 @@ fn LineColToByte(Source:&str, Line:usize, Col:usize) -> Option<usize> {
 				LineStart = ByteIdx;
 
 				break;
-			}
+			},
 
-			false => {}
+			false => {},
 		}
 
 		match Character == '\n' {
 			true => CurrentLine += 1,
 
-			false => {}
+			false => {},
 		}
 	}
 
 	match CurrentLine == Line {
-		true => {}
+		true => {},
 
 		false => return None,
 	}
@@ -83,7 +83,7 @@ fn LineColToByte(Source:&str, Line:usize, Col:usize) -> Option<usize> {
 		match ByteOffset >= Source.len() {
 			true => return None,
 
-			false => {}
+			false => {},
 		}
 
 		let Character = Source[ByteOffset..].chars().next()?;

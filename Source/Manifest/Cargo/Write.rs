@@ -1,4 +1,3 @@
-
 //! # Manifest::Cargo::Write: put the edited lines back on disk
 //!
 //! ## What this is
@@ -15,15 +14,17 @@
 //! ## What it refuses
 //!
 //! - A blind write: identical text is not written, and the answer says so.
-//! - A swallowed failure: a write error is a manifest error carrying the
-//!   path, never a silent success.
-//! - A second renderer: the text comes from the lines, so the bytes on disk
-//!   are the bytes the editor produced.
+//! - A swallowed failure: a write error is a manifest error carrying the path,
+//!   never a silent success.
+//! - A second renderer: the text comes from the lines, so the bytes on disk are
+//!   the bytes the editor produced.
 
 use std::fs;
 
-use crate::Manifest::CargoFile;
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::{
+	Manifest::CargoFile,
+	Runtime::Error::{Enum, Result::Type},
+};
 
 /// Write the file back, and report whether the text changed.
 pub fn Fn(File:&CargoFile::Struct, Original:&str) -> Type<bool> {

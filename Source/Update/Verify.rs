@@ -1,4 +1,3 @@
-
 //! # Update::Verify: run the policy's resolution check
 //!
 //! ## What this is
@@ -28,8 +27,10 @@
 
 use std::path::Path;
 
-use crate::Runtime::Command;
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::Runtime::{
+	Command,
+	Error::{Enum, Result::Type},
+};
 
 /// Run the policy's resolution check, or report that there is none.
 pub fn Fn(

@@ -1,4 +1,3 @@
-
 //! # Run::Fallback::WatchEnv: the watch-mode switch
 //!
 //! ## What this is

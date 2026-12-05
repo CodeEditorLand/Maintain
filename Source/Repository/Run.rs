@@ -1,4 +1,3 @@
-
 //! # Repository::Run: the `Repository` command, one operation over the tree
 //!
 //! ## What this is
@@ -15,21 +14,22 @@
 //!
 //! ## What it refuses
 //!
-//! - Its own root: the caller resolves it, so this verb reads the same root
-//!   as every other verb in the binary.
+//! - Its own root: the caller resolves it, so this verb reads the same root as
+//!   every other verb in the binary.
 //! - A private walk: the repositories come from `Tree`, never from a second
 //!   enumeration here.
-//! - Output without an address: every line names the repository it is
-//!   about, because one run covers many.
+//! - Output without an address: every line names the repository it is about,
+//!   because one run covers many.
 //!
 //! Implementation detail: `Show`, `Line`, `Label` and `State` are used by
 //! `Fn` alone.
 
 use std::path::Path;
 
-use crate::Repository::Change::Kind;
-use crate::Repository::Verb;
-use crate::Runtime::Error::Result::Type;
+use crate::{
+	Repository::{Change::Kind, Verb},
+	Runtime::Error::Result::Type,
+};
 
 /// Run one repository operation over every repository of the tree.
 pub fn Fn(Root:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<()> {
@@ -43,35 +43,35 @@ pub fn Fn(Root:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<()> {
 		match Operation {
 			Verb::Enum::Status => Show(Target)?,
 
-			Verb::Enum::Hooks => Line(
-				Target,
-				&crate::Repository::Hooks::Fn(Target, DryRun)?,
-			),
+			Verb::Enum::Hooks => {
+				Line(Target, &crate::Repository::Hooks::Fn(Target, DryRun)?)
+			},
 
-			Verb::Enum::Sync => Line(
-				Target,
-				&crate::Repository::Sync::Fn(Target, DryRun)?,
-			),
+			Verb::Enum::Sync => {
+				Line(Target, &crate::Repository::Sync::Fn(Target, DryRun)?)
+			},
 
-			Verb::Enum::Absorb => Line(
-				Target,
-				&crate::Repository::Absorb::Fn(Target, DryRun)?,
-			),
+			Verb::Enum::Absorb => {
+				Line(Target, &crate::Repository::Absorb::Fn(Target, DryRun)?)
+			},
 
-			Verb::Enum::Garbage => Line(
-				Target,
-				&crate::Repository::Garbage::Fn(Target, DryRun)?,
-			),
+			Verb::Enum::Garbage => {
+				Line(Target, &crate::Repository::Garbage::Fn(Target, DryRun)?)
+			},
 
-			Verb::Enum::CommitGraph => Line(
-				Target,
-				&crate::Repository::CommitGraph::Fn(Target, DryRun)?,
-			),
+			Verb::Enum::CommitGraph => {
+				Line(
+					Target,
+					&crate::Repository::CommitGraph::Fn(Target, DryRun)?,
+				)
+			},
 
-			Verb::Enum::PruneRemote => Line(
-				Target,
-				&crate::Repository::PruneRemote::Fn(Target, DryRun)?,
-			),
+			Verb::Enum::PruneRemote => {
+				Line(
+					Target,
+					&crate::Repository::PruneRemote::Fn(Target, DryRun)?,
+				)
+			},
 		}
 	}
 
@@ -81,9 +81,9 @@ pub fn Fn(Root:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<()> {
 /// Print one repository's report: a summary, its changes, its submodules.
 fn Show(Target:&crate::Repository::Struct) -> Type<()> {
 	let Summary = crate::Repository::Report::Struct {
-		Repository: Target.clone(),
-		Changes: crate::Repository::Status::Fn(Target)?,
-		Submodules: crate::Repository::Submodules::Fn(Target)?,
+		Repository:Target.clone(),
+		Changes:crate::Repository::Status::Fn(Target)?,
+		Submodules:crate::Repository::Submodules::Fn(Target)?,
 	};
 
 	println!(

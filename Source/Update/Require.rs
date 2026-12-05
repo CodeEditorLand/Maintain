@@ -1,4 +1,3 @@
-
 //! # Update::Require: the tooling the update pass cannot work without
 //!
 //! ## What this is
@@ -21,8 +20,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A command line: an entry names a program, its probe and its installer,
-//!   and the seam that runs one lives under `Runtime`.
+//! - A command line: an entry names a program, its probe and its installer, and
+//!   the seam that runs one lives under `Runtime`.
 //! - A guessed version: a pinned package states its version in the file.
 //! - Behaviour: no probe, no install and no file read lives here.
 //!

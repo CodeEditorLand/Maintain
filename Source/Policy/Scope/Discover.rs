@@ -1,4 +1,3 @@
-
 //! # Policy::Scope::Discover: the manifests the policy lets a pass see
 //!
 //! ## What this is
@@ -34,11 +33,15 @@
 //! Implementation detail: `Names`, `Files`, `Relative`, `Push`, `Cleaned`,
 //! `Clean`, `UnderRoots`, `Descend` and `Classify` are used by `Fn` alone.
 
-use std::collections::BTreeSet;
-use std::path::{Component, Path, PathBuf};
+use std::{
+	collections::BTreeSet,
+	path::{Component, Path, PathBuf},
+};
 
-use crate::Manifest::{Kind, Struct};
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::{
+	Manifest::{Kind, Struct},
+	Runtime::Error::{Enum, Result::Type},
+};
 
 /// The names a manifest can have, and the ecosystem each one belongs to.
 const Names:[(&str, Kind::Enum); 3] = [
@@ -66,7 +69,7 @@ pub fn Fn(
 		match !At.is_empty() && !Descend(&At, Resolved) {
 			true => continue,
 
-			false => {}
+			false => {},
 		}
 
 		for File in Files(&Target.Path)? {
@@ -79,7 +82,7 @@ pub fn Fn(
 			match !UnderRoots(&Rel, &Roots) || !Descend(&Rel, Resolved) {
 				true => continue,
 
-				false => {}
+				false => {},
 			}
 
 			let Some(Ecosystem) = Classify(&Rel) else {
@@ -111,7 +114,7 @@ fn Files(At:&Path) -> Type<Vec<String>> {
 		match std::str::from_utf8(&Each.path) {
 			Ok(Found) => Out.push(Found.to_string()),
 
-			Err(_) => {}
+			Err(_) => {},
 		}
 	}
 
@@ -128,13 +131,15 @@ fn Files(At:&Path) -> Type<Vec<String>> {
 
 	for Each in Listed.iter() {
 		match Each.status().contains(git2::Status::WT_NEW) {
-			true => match Each.path() {
-				Ok(Found) => Out.push(Found.to_string()),
+			true => {
+				match Each.path() {
+					Ok(Found) => Out.push(Found.to_string()),
 
-				Err(_) => {}
+					Err(_) => {},
+				}
 			},
 
-			false => {}
+			false => {},
 		}
 	}
 
@@ -151,9 +156,9 @@ fn Relative(Base:&Path, At:&Path) -> Option<String> {
 		match Each {
 			Component::Normal(Name) => {
 				Parts.push(Name.to_string_lossy().into_owned())
-			}
+			},
 
-			_ => {}
+			_ => {},
 		}
 	}
 
@@ -181,7 +186,7 @@ fn Push(
 	{
 		true => return,
 
-		false => {}
+		false => {},
 	}
 
 	let Ok(Real) = Full.canonicalize() else {
@@ -189,7 +194,7 @@ fn Push(
 	};
 
 	match Seen.insert(Real) {
-		true => {}
+		true => {},
 
 		false => return,
 	}
@@ -201,15 +206,15 @@ fn Push(
 	};
 
 	Found.push(Struct {
-		Path: Full,
+		Path:Full,
 
 		Dir,
 
 		Scope,
 
-		Kind: Ecosystem,
+		Kind:Ecosystem,
 
-		Dependent: Rel.starts_with("Dependency/"),
+		Dependent:Rel.starts_with("Dependency/"),
 	});
 }
 
@@ -217,12 +222,7 @@ fn Push(
 fn Cleaned(Resolved:&crate::Policy::Struct) -> Vec<String> {
 	let mut Out:Vec<String> = Vec::new();
 
-	for Root in Resolved
-		.Scope
-		.Roots
-		.iter()
-		.chain(Resolved.Scope.Extra.iter())
-	{
+	for Root in Resolved.Scope.Roots.iter().chain(Resolved.Scope.Extra.iter()) {
 		Out.push(Clean(Root));
 	}
 

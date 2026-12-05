@@ -1,4 +1,3 @@
-
 //! # Update::Verb: the closed set of update operations
 //!
 //! ## What this is
@@ -19,8 +18,8 @@
 //!
 //! - A free-form name: the parser accepts only these variants.
 //! - A second list: the dispatcher matches this enum exhaustively.
-//! - A lowercase command value: every variant states its
-//!   `#[value(name)]`, so the command surface is PascalCase.
+//! - A lowercase command value: every variant states its `#[value(name)]`, so
+//!   the command surface is PascalCase.
 //! - Behaviour: an operation names what to do, never how.
 
 use clap::ValueEnum;

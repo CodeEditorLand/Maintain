@@ -1,4 +1,3 @@
-
 //! # Manifest::NPMFile: a `package.json` as text and as parsed data
 //!
 //! ## What this is
@@ -18,10 +17,10 @@
 //! ## What it refuses
 //!
 //! - A lenient parse: the value is strict JSON. A JSON5 manifest - comments,
-//!   trailing commas - is refused by the reader instead of being rewritten
-//!   into something the repository never wrote.
-//! - A typed schema: the document is a generic value, so a key this crate
-//!   does not know survives the round trip untouched.
+//!   trailing commas - is refused by the reader instead of being rewritten into
+//!   something the repository never wrote.
+//! - A typed schema: the document is a generic value, so a key this crate does
+//!   not know survives the round trip untouched.
 //! - An owner: the file does not know which blocks are dependency blocks,
 //!   because that vocabulary belongs to the reader.
 

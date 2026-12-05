@@ -1,4 +1,3 @@
-
 //! # Build::Run: the environment-driven build entry point
 //!
 //! ## What this is
@@ -26,9 +25,11 @@
 use clap::Parser;
 use log::{error, info};
 
-use crate::Build::Argument::Struct;
-use crate::Build::Log::Fn as Log;
-use crate::Build::Process::Run::Fn as Process;
+use crate::Build::{
+	Argument::Struct,
+	Log::Fn as Log,
+	Process::Run::Fn as Process,
+};
 
 /// Parse the environment-driven arguments and run one build.
 pub fn Fn() {

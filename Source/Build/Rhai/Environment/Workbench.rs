@@ -1,4 +1,3 @@
-
 //! # Build::Rhai::Environment::Workbench: the workbench variables
 //!
 //! ## What this is

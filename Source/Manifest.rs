@@ -1,4 +1,3 @@
-
 //! # Manifest: one declared dependency file and the entries it holds
 //!
 //! ## What this is
@@ -20,12 +19,12 @@
 //!
 //! - A relative path: `Path` is absolute, so a verb can open it from any
 //!   working directory.
-//! - A scope spelling: `Scope` is the directory relative to the Land root
-//!   with forward slashes, decided once at discovery, never re-derived.
-//! - A guess at the boundary: `Dependent` is recorded by discovery, so no
-//!   later verb decides for itself whether a path is vendored.
-//! - A fourth kind: `Kind::Enum` names every ecosystem the pass understands,
-//!   so a file it cannot classify never becomes a manifest.
+//! - A scope spelling: `Scope` is the directory relative to the Land root with
+//!   forward slashes, decided once at discovery, never re-derived.
+//! - A guess at the boundary: `Dependent` is recorded by discovery, so no later
+//!   verb decides for itself whether a path is vendored.
+//! - A fourth kind: `Kind::Enum` names every ecosystem the pass understands, so
+//!   a file it cannot classify never becomes a manifest.
 //!
 //! Exports: `Struct`, the entry shape; its relations are the child modules.
 

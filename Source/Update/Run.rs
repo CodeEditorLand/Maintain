@@ -1,4 +1,3 @@
-
 //! # Update::Run: the `Update` verb, one intent over the whole tree
 //!
 //! ## What this is
@@ -24,10 +23,10 @@
 //!
 //! - Its own root: the caller resolves it, so every operation reads the same
 //!   root.
-//! - A private discovery: the manifests come from `Policy::Scope`, never
-//!   from a second enumeration here.
-//! - A dry run that runs: every arm that would change something prints the
-//!   plan and stops when `--DryRun` is set.
+//! - A private discovery: the manifests come from `Policy::Scope`, never from a
+//!   second enumeration here.
+//! - A dry run that runs: every arm that would change something prints the plan
+//!   and stops when `--DryRun` is set.
 //! - A second spawn site: the arms reach programs through their own modules,
 //!   which reach `Runtime::Command`.
 //!
@@ -36,10 +35,11 @@
 
 use std::path::Path;
 
-use crate::Manifest::Kind;
-use crate::Runtime::Error::Result::Type;
-use crate::Update::Plan::Intent;
-use crate::Update::{Apply, Plan, Show, Tools, Verb, Verify};
+use crate::{
+	Manifest::Kind,
+	Runtime::Error::Result::Type,
+	Update::{Apply, Plan, Plan::Intent, Show, Tools, Verb, Verify},
+};
 
 /// Run one update operation over the tree.
 pub fn Fn(
@@ -57,35 +57,23 @@ pub fn Fn(
 
 		Verb::Enum::Scopes => {
 			crate::Policy::Scope::Show::Fn(LandRoot, Resolved, Ecosystem)
-		}
+		},
 
 		Verb::Enum::Plan => {
 			Print(LandRoot, Resolved, Ecosystem, Intent::Enum::Update)
-		}
+		},
 
-		Verb::Enum::Apply => Carry(
-			LandRoot,
-			Resolved,
-			Ecosystem,
-			Intent::Enum::Update,
-			DryRun,
-		),
+		Verb::Enum::Apply => {
+			Carry(LandRoot, Resolved, Ecosystem, Intent::Enum::Update, DryRun)
+		},
 
-		Verb::Enum::Install => Carry(
-			LandRoot,
-			Resolved,
-			Ecosystem,
-			Intent::Enum::Install,
-			DryRun,
-		),
+		Verb::Enum::Install => {
+			Carry(LandRoot, Resolved, Ecosystem, Intent::Enum::Install, DryRun)
+		},
 
-		Verb::Enum::Pin => Carry(
-			LandRoot,
-			Resolved,
-			Ecosystem,
-			Intent::Enum::Pin,
-			DryRun,
-		),
+		Verb::Enum::Pin => {
+			Carry(LandRoot, Resolved, Ecosystem, Intent::Enum::Pin, DryRun)
+		},
 	}
 }
 
@@ -120,7 +108,7 @@ fn Carry(
 			let _ = Apply::Fn(&Decided)?;
 
 			Ok(())
-		}
+		},
 	}
 }
 

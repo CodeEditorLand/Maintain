@@ -1,4 +1,3 @@
-
 //! # Eliminate::Run: one inlining pass, start to finish
 //!
 //! ## What this is
@@ -16,8 +15,8 @@
 //! ## What it refuses
 //!
 //! - A second parse: the options are resolved by `CLI::Eliminate`.
-//! - A process exit: the dispatcher decides the status from the returned
-//!   error, so a caller can inline a file without losing the process.
+//! - A process exit: the dispatcher decides the status from the returned error,
+//!   so a caller can inline a file without losing the process.
 //! - A renamed total line: the printed sentence is the contract.
 
 /// Run one inlining pass over the tree the options name.
@@ -26,17 +25,20 @@ pub fn Fn(
 ) -> crate::Runtime::Error::Result::Type<()> {
 	crate::Eliminate::Log::Fn();
 
-	let Stats =
-		crate::Eliminate::Process::Run::Fn(&Options.Path, &Options.Glob, Options)
-			.map_err(|Cause| match Cause {
-				crate::Eliminate::Error::Enum::IO(Inner) => {
-					crate::Runtime::Error::Enum::IO(Inner)
-				}
+	let Stats = crate::Eliminate::Process::Run::Fn(
+		&Options.Path,
+		&Options.Glob,
+		Options,
+	)
+	.map_err(|Cause| {
+		match Cause {
+			crate::Eliminate::Error::Enum::IO(Inner) => {
+				crate::Runtime::Error::Enum::IO(Inner)
+			},
 
-				Other => {
-					crate::Runtime::Error::Enum::Refused(Other.to_string())
-				},
-			})?;
+			Other => crate::Runtime::Error::Enum::Refused(Other.to_string()),
+		}
+	})?;
 
 	match Options.Verbose || Options.DryRun {
 		true => {
@@ -53,9 +55,9 @@ pub fn Fn(
 					false => "",
 				}
 			);
-		}
+		},
 
-		false => {}
+		false => {},
 	}
 
 	Ok(())

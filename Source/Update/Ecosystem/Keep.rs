@@ -1,4 +1,3 @@
-
 //! # Update::Ecosystem::Keep: whether one ecosystem is in scope
 //!
 //! ## What this is

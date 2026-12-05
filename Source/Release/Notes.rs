@@ -14,10 +14,10 @@
 //!
 //! ## What it refuses
 //!
-//! - A tag lookup: the range is the two revisions the caller named, so the
-//!   note cannot silently describe a different range than the one asked for.
-//! - An unbounded list: a range with no start is capped, and the cap is
-//!   printed as its own entry instead of being applied in silence.
+//! - A tag lookup: the range is the two revisions the caller named, so the note
+//!   cannot silently describe a different range than the one asked for.
+//! - An unbounded list: a range with no start is capped, and the cap is printed
+//!   as its own entry instead of being applied in silence.
 //! - A body: one line per commit, because a changelog is a list of changes.
 //!
 //! Implementation detail: `Cap` is the length the list stops at, and
@@ -31,11 +31,7 @@ use crate::Runtime::Error::{Enum, Result::Type};
 const Cap:usize = 100;
 
 /// The changelog entries between two revisions, newest first.
-pub fn Fn(
-	LandRoot:&Path,
-	From:Option<&str>,
-	To:&str,
-) -> Type<Vec<String>> {
+pub fn Fn(LandRoot:&Path, From:Option<&str>, To:&str) -> Type<Vec<String>> {
 	let Handle = git2::Repository::open(LandRoot).map_err(|Cause| {
 		Enum::Git(format!("open {}: {}", LandRoot.display(), Cause))
 	})?;
@@ -46,9 +42,8 @@ pub fn Fn(
 		Enum::Git(format!("revwalk {}: {}", LandRoot.display(), Cause))
 	})?;
 
-	Walk.push(Tip).map_err(|Cause| {
-		Enum::Git(format!("push {}: {}", To, Cause))
-	})?;
+	Walk.push(Tip)
+		.map_err(|Cause| Enum::Git(format!("push {}: {}", To, Cause)))?;
 
 	match From {
 		Some(From) => {
@@ -57,9 +52,9 @@ pub fn Fn(
 			Walk.hide(Stop).map_err(|Cause| {
 				Enum::Git(format!("hide {}: {}", From, Cause))
 			})?;
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	let mut Found:Vec<String> = Vec::new();
@@ -69,9 +64,7 @@ pub fn Fn(
 		let Oid = match Each {
 			Ok(Oid) => Oid,
 
-			Err(Cause) => {
-				return Err(Enum::Git(format!("walk: {}", Cause)))
-			}
+			Err(Cause) => return Err(Enum::Git(format!("walk: {}", Cause))),
 		};
 
 		if Found.len() >= Cap {
@@ -80,11 +73,11 @@ pub fn Fn(
 			continue;
 		}
 
-		let Commit = Handle.find_commit(Oid).map_err(|Cause| {
-			Enum::Git(format!("commit {}: {}", Oid, Cause))
-		})?;
+		let Commit = Handle
+			.find_commit(Oid)
+			.map_err(|Cause| Enum::Git(format!("commit {}: {}", Oid, Cause)))?;
 
-		let Summary = Commit.summary().unwrap_or("(no summary)");
+		let Summary = Commit.summary().ok().flatten().unwrap_or("(no summary)");
 
 		Found.push(format!("{} {}", Short(&Oid), Summary));
 	}
@@ -98,13 +91,13 @@ pub fn Fn(
 
 /// The commit one revision names.
 fn Resolve(Handle:&git2::Repository, Rev:&str) -> Type<git2::Oid> {
-	let Object = Handle.revparse_single(Rev).map_err(|Cause| {
-		Enum::Git(format!("{}: {}", Rev, Cause))
-	})?;
+	let Object = Handle
+		.revparse_single(Rev)
+		.map_err(|Cause| Enum::Git(format!("{}: {}", Rev, Cause)))?;
 
-	let Commit = Object.peel_to_commit().map_err(|Cause| {
-		Enum::Git(format!("{}: {}", Rev, Cause))
-	})?;
+	let Commit = Object
+		.peel_to_commit()
+		.map_err(|Cause| Enum::Git(format!("{}: {}", Rev, Cause)))?;
 
 	Ok(Commit.id())
 }

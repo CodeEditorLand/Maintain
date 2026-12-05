@@ -1,4 +1,3 @@
-
 //! # Manifest::Lock: what a `Cargo.lock` resolved, one version per name
 //!
 //! ## What this is
@@ -17,12 +16,12 @@
 //!
 //! ## What it refuses
 //!
-//! - A missing file: a tree with no lock file yields an empty map, because
-//!   an unresolved workspace is a state the caller reports, not an error.
-//! - A duplicate: the highest version wins, decided by numeric release
-//!   order, so the answer does not depend on which block came first.
-//! - A parsed document: the file is scanned line by line, because the
-//!   format's own `[[package]]` blocks are the only structure that matters.
+//! - A missing file: a tree with no lock file yields an empty map, because an
+//!   unresolved workspace is a state the caller reports, not an error.
+//! - A duplicate: the highest version wins, decided by numeric release order,
+//!   so the answer does not depend on which block came first.
+//! - A parsed document: the file is scanned line by line, because the format's
+//!   own `[[package]]` blocks are the only structure that matters.
 //!
 //! Implementation detail: `LockFile`, `Field`, `Newer` and `Numbers` are
 //! used by `Fn` alone.
@@ -57,9 +56,9 @@ pub fn Fn(LandRoot:&Path) -> Type<BTreeMap<String, String>> {
 				Name = Found;
 
 				continue;
-			}
+			},
 
-			None => {}
+			None => {},
 		}
 
 		match Field(Trimmed, "version = \"") {
@@ -79,9 +78,9 @@ pub fn Fn(LandRoot:&Path) -> Type<BTreeMap<String, String>> {
 				}
 
 				Name.clear();
-			}
+			},
 
-			None => {}
+			None => {},
 		}
 	}
 

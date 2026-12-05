@@ -1,4 +1,3 @@
-
 //! # Configuration::Workbench::Default: the workbench a profile builds
 //!
 //! ## What this is
@@ -20,23 +19,27 @@
 /// The workbench type a profile builds.
 pub fn Fn(Configuration:&crate::Configuration::Struct, Name:&str) -> String {
 	match Configuration.Profiles.get(Name) {
-		Some(Found) => match &Found.Workbench {
-			Some(Choice) => return Choice.clone(),
+		Some(Found) => {
+			match &Found.Workbench {
+				Some(Choice) => return Choice.clone(),
 
-			None => {}
+				None => {},
+			}
 		},
 
-		None => {}
+		None => {},
 	}
 
 	match &Configuration.Workbench {
-		Some(Block) => match &Block.Default {
-			Some(Declared) => return Declared.clone(),
+		Some(Block) => {
+			match &Block.Default {
+				Some(Declared) => return Declared.clone(),
 
-			None => {}
+				None => {},
+			}
 		},
 
-		None => {}
+		None => {},
 	}
 
 	"Browser".to_string()

@@ -1,4 +1,3 @@
-
 //! # Run::Profile::Load: the profile loader
 //!
 //! ## What this is
@@ -18,22 +17,20 @@
 //! - A fatal entry: an unparsable profile is skipped, not fatal.
 //! - A renamed key: the block is `profiles`.
 
-use std::collections::HashMap;
-use std::path::Path;
+use std::{collections::HashMap, path::Path};
 
-use crate::Run::Error::{Enum, Result::Type};
-use crate::Run::Profile::Entry::Struct as Profile;
+use crate::Run::{
+	Error::{Enum, Result::Type},
+	Profile::Entry::Struct as Profile,
+};
 
 /// Load every profile a configuration file declares.
 pub fn Fn(ConfigPath:&Path) -> Type<HashMap<String, Profile>> {
-	let Content = std::fs::read_to_string(ConfigPath).map_err(|_Cause| {
-		Enum::ConfigNotFound(ConfigPath.to_path_buf())
-	})?;
+	let Content = std::fs::read_to_string(ConfigPath)
+		.map_err(|_Cause| Enum::ConfigNotFound(ConfigPath.to_path_buf()))?;
 
-	let Config:serde_json::Value =
-		serde_json::from_str(&Content).map_err(|Cause| {
-			Enum::ConfigParse(Cause.to_string())
-		})?;
+	let Config:serde_json::Value = serde_json::from_str(&Content)
+		.map_err(|Cause| Enum::ConfigParse(Cause.to_string()))?;
 
 	let mut Profiles = HashMap::new();
 
@@ -43,14 +40,14 @@ pub fn Fn(ConfigPath:&Path) -> Type<HashMap<String, Profile>> {
 				match serde_json::from_value::<Profile>(Value.clone()) {
 					Ok(Found) => {
 						Profiles.insert(Name.clone(), Found);
-					}
+					},
 
-					Err(_Cause) => {}
+					Err(_Cause) => {},
 				}
 			}
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	Ok(Profiles)

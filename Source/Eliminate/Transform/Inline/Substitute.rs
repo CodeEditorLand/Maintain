@@ -1,4 +1,3 @@
-
 //! # Eliminate::Transform::Inline::Substitute: replace the one read
 //!
 //! ## What this is
@@ -24,13 +23,7 @@ use syn::{Expr, Stmt, visit_mut::VisitMut};
 use super::Substitutor;
 
 /// Substitute the first read of `Target` in `Stmts` with `Replacement`.
-pub fn Fn(
-	Stmts:&mut [Stmt],
-
-	Target:&str,
-
-	Replacement:&Expr,
-) -> bool {
+pub fn Fn(Stmts:&mut [Stmt], Target:&str, Replacement:&Expr) -> bool {
 	let mut Visitor = Substitutor::Struct {
 		Target,
 
@@ -45,7 +38,7 @@ pub fn Fn(
 		match Visitor.Substituted {
 			true => break,
 
-			false => {}
+			false => {},
 		}
 
 		Visitor.visit_stmt_mut(Statement);

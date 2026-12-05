@@ -1,4 +1,3 @@
-
 //! # Build::Rhai::Run::Outcome: what a script produced
 //!
 //! ## What this is

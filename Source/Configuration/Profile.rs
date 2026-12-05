@@ -1,4 +1,3 @@
-
 //! # Configuration::Profile: one build or run profile
 //!
 //! ## What this is
@@ -14,8 +13,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A build command: the command is derived from the profile kind, not
-//!   stored per profile.
+//! - A build command: the command is derived from the profile kind, not stored
+//!   per profile.
 //! - A derived key: every field pins the shipped spelling, including
 //!   `rhai_script`.
 //! - A second alias table: aliases live in `Configuration::CLI`.

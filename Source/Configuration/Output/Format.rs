@@ -1,4 +1,3 @@
-
 //! # Configuration::Output::Format: how a resolution is printed
 //!
 //! ## What this is

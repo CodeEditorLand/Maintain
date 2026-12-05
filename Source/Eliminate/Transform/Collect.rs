@@ -1,4 +1,3 @@
-
 //! # Eliminate::Transform::Collect: the structural filter
 //!
 //! ## What this is
@@ -26,11 +25,7 @@ use syn::{Block, Pat, Stmt};
 use super::Candidate;
 
 /// Every structurally eligible `let` binding in the block.
-pub fn Fn(
-	Block:&Block,
-
-	InlineComments:bool,
-) -> Vec<Candidate::Struct> {
+pub fn Fn(Block:&Block, InlineComments:bool) -> Vec<Candidate::Struct> {
 	let Len = Block.stmts.len();
 
 	Block
@@ -48,7 +43,7 @@ pub fn Fn(
 			match !InlineComments && !Local.attrs.is_empty() {
 				true => return None,
 
-				false => {}
+				false => {},
 			}
 
 			// It must have an initialiser.
@@ -60,17 +55,19 @@ pub fn Fn(
 			match Init.diverge.is_some() {
 				true => return None,
 
-				false => {}
+				false => {},
 			}
 
 			// The pattern must be a plain identifier, optionally typed.
 			let Pattern = match &Local.pat {
 				Pat::Ident(Ident) => Ident,
 
-				Pat::Type(syn::PatType { pat, .. }) => match pat.as_ref() {
-					Pat::Ident(Ident) => Ident,
+				Pat::Type(syn::PatType { pat, .. }) => {
+					match pat.as_ref() {
+						Pat::Ident(Ident) => Ident,
 
-					_ => return None,
+						_ => return None,
+					}
 				},
 
 				_ => return None,
@@ -83,7 +80,7 @@ pub fn Fn(
 			match Qualified {
 				true => return None,
 
-				false => {}
+				false => {},
 			}
 
 			Some(Candidate::Struct {
@@ -109,7 +106,7 @@ mod Tests {
 			match Item {
 				syn::Item::Fn(Found) => return Fn(&Found.block, false),
 
-				_ => {}
+				_ => {},
 			}
 		}
 

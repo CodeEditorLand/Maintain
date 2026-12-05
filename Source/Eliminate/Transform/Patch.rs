@@ -1,4 +1,3 @@
-
 //! # Eliminate::Transform::Patch: one byte-range replacement
 //!
 //! ## What this is
@@ -21,7 +20,6 @@
 //! Implementation detail: `SpanCollector` walks an expression for every span
 //! of one identifier; no other definition in the tree reads it.
 
-use proc_macro2::Span;
 use syn::visit::Visit;
 
 /// A single byte-range replacement in the original source text.
@@ -43,23 +41,27 @@ struct SpanCollector<'a> {
 	Target:&'a str,
 
 	/// Every span the identifier appears at, in visit order.
-	Spans:Vec<Span>,
+	Spans:Vec<proc_macro2::Span>,
 }
 
 impl<'a, 'ast> Visit<'ast> for SpanCollector<'a> {
 	fn visit_expr_path(&mut self, Node:&'ast syn::ExprPath) {
 		match Node.qself.is_none() {
-			true => match Node.path.get_ident() {
-				Some(Ident) => match Ident == self.Target {
-					true => self.Spans.push(Ident.span()),
+			true => {
+				match Node.path.get_ident() {
+					Some(Ident) => {
+						match Ident == self.Target {
+							true => self.Spans.push(Ident.span()),
 
-					false => {}
-				},
+							false => {},
+						}
+					},
 
-				None => {}
+					None => {},
+				}
 			},
 
-			false => {}
+			false => {},
 		}
 	}
 }

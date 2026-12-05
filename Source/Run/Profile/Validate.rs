@@ -1,4 +1,3 @@
-
 //! # Run::Profile::Validate: the profile validator
 //!
 //! ## What this is
@@ -22,17 +21,17 @@ pub fn Fn(Profile:&Profile) -> (Vec<String>, Vec<String>) {
 	match Profile.Description.is_none() {
 		true => {
 			Warnings.push("Profile has no description".to_string());
-		}
+		},
 
-		false => {}
+		false => {},
 	}
 
 	match Profile.Workbench.is_none() {
 		true => {
 			Issues.push("Profile has no workbench type specified".to_string());
-		}
+		},
 
-		false => {}
+		false => {},
 	}
 
 	let NoEnvironment = match &Profile.Env {
@@ -46,9 +45,9 @@ pub fn Fn(Profile:&Profile) -> (Vec<String>, Vec<String>) {
 			Warnings.push(
 				"Profile has no environment variables defined".to_string(),
 			);
-		}
+		},
 
-		false => {}
+		false => {},
 	}
 
 	match &Profile.RunConfig {
@@ -56,13 +55,13 @@ pub fn Fn(Profile:&Profile) -> (Vec<String>, Vec<String>) {
 			match Settings.LiveReloadPort == 0 {
 				true => {
 					Issues.push("Live-reload port cannot be 0".to_string());
-				}
+				},
 
-				false => {}
+				false => {},
 			}
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	(Warnings, Issues)

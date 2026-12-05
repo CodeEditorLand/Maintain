@@ -1,4 +1,3 @@
-
 //! # Manifest::Cargo::SetVersion: write one version into one entry
 //!
 //! ## What this is
@@ -16,12 +15,12 @@
 //!
 //! ## What it refuses
 //!
-//! - A guessed line: when the recorded line no longer holds the quoted
-//!   version, the answer is a refusal, never a search elsewhere.
+//! - A guessed line: when the recorded line no longer holds the quoted version,
+//!   the answer is a refusal, never a search elsewhere.
 //! - An invented version: an entry with no version is refused, so a write
 //!   cannot add one.
-//! - A silent success: the caller learns from the answer whether the token
-//!   was replaced.
+//! - A silent success: the caller learns from the answer whether the token was
+//!   replaced.
 
 use crate::Manifest::{CargoEntry, CargoFile};
 

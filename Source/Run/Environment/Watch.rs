@@ -1,4 +1,3 @@
-
 //! # Run::Environment::Watch: the watch-mode switch
 //!
 //! ## What this is
@@ -16,7 +15,5 @@ use crate::Run::Fallback::WatchEnv::Const as WatchEnv;
 
 /// Whether the environment enables watch mode.
 pub fn Fn(Env:&HashMap<String, String>) -> bool {
-	Env.get(WatchEnv)
-		.map(|Value| Value == "true")
-		.unwrap_or(true)
+	Env.get(WatchEnv).map(|Value| Value == "true").unwrap_or(true)
 }

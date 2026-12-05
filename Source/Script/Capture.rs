@@ -19,8 +19,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A second transport: every post goes through `Runtime::Command`, so
-//!   `curl` is the one place the network is touched.
+//! - A second transport: every post goes through `Runtime::Command`, so `curl`
+//!   is the one place the network is touched.
 //! - A guessed switch: `Capture` and `Report` are read from the resolved
 //!   environment, and a disabled pipe prints why it was skipped.
 //! - A write in a dry run: the flag prints the command and the payload, and
@@ -29,18 +29,17 @@
 //! Implementation detail: `Allowed`, `DistinctID`, `TraceID`, `Hex`,
 //! `JSONProperties`, `Quote` and `Post` are used by `Fn` alone.
 
-use std::{
-	collections::BTreeMap,
-	fs,
-	io::Read,
-	path::Path,
-};
+use std::{collections::BTreeMap, fs, io::Read, path::Path};
 
 use chrono::Utc;
 
-use crate::Codegen::Product;
-use crate::Runtime::Command;
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::{
+	Codegen::Product,
+	Runtime::{
+		Command,
+		Error::{Enum, Result::Type},
+	},
+};
 
 /// Record one telemetry event over HTTP.
 pub fn Fn(
@@ -52,11 +51,7 @@ pub fn Fn(
 	let Event = match Event {
 		Some(Event) if !Event.is_empty() => Event,
 
-		_ => {
-			return Err(Enum::Refused(
-				"capture needs --event".to_string(),
-			))
-		}
+		_ => return Err(Enum::Refused("capture needs --event".to_string())),
 	};
 
 	let Env = Product::Env::Fn(LandRoot)?;
@@ -83,9 +78,7 @@ pub fn Fn(
 
 	let Distinct = DistinctID(&Env);
 
-	let Timestamp = Utc::now()
-		.format("%Y-%m-%dT%H:%M:%SZ")
-		.to_string();
+	let Timestamp = Utc::now().format("%Y-%m-%dT%H:%M:%SZ").to_string();
 
 	let Trace = TraceID();
 
@@ -116,7 +109,7 @@ pub fn Fn(
 			println!("capture\tpayload\t{}", Payload);
 
 			Ok(())
-		}
+		},
 
 		false => Post(LandRoot, &URL, &Payload),
 	}
@@ -137,15 +130,15 @@ fn DistinctID(Env:&BTreeMap<String, String>) -> String {
 		Some(Brand) if !Brand.is_empty() => Brand.clone(),
 
 		_ => {
-			let User = std::env::var("USER")
-				.unwrap_or_else(|_| "unknown".to_string());
+			let User =
+				std::env::var("USER").unwrap_or_else(|_| "unknown".to_string());
 
 			let Host = std::env::var("HOSTNAME")
 				.or_else(|_| std::env::var("HOST"))
 				.unwrap_or_else(|_| "host".to_string());
 
 			format!("land-dev-{}-{}", User, Host)
-		}
+		},
 	}
 }
 
@@ -158,9 +151,9 @@ fn TraceID() -> String {
 			if File.read_exact(&mut Bytes).is_ok() {
 				return Hex(&Bytes);
 			}
-		}
+		},
 
-		Err(_) => {}
+		Err(_) => {},
 	}
 
 	let Seed = format!(
@@ -202,8 +195,8 @@ fn JSONProperties(Properties:&[String]) -> Type<String> {
 				return Err(Enum::Refused(format!(
 					"property `{}` is not key=value",
 					Each
-				)))
-			}
+				)));
+			},
 		};
 
 		Out.push(',');
@@ -245,9 +238,6 @@ fn Post(LandRoot:&Path, URL:&str, Payload:&str) -> Type<()> {
 	match Done.Code {
 		0 => Ok(()),
 
-		_ => Err(Enum::Command(format!(
-			"curl: {}",
-			Done.Stderr.trim()
-		))),
+		_ => Err(Enum::Command(format!("curl: {}", Done.Stderr.trim()))),
 	}
 }

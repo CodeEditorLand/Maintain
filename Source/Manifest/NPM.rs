@@ -1,4 +1,3 @@
-
 //! # Manifest::NPM: parse and rewrite the entries of a `package.json`
 //!
 //! ## What this is
@@ -18,18 +17,20 @@
 //!
 //! ## What it refuses
 //!
-//! - A lenient parse: strict JSON only. A JSON5 manifest is answered with
-//!   none, so a file carrying comments is reported as unreadable instead of
-//!   being rewritten into a form its author never wrote.
+//! - A lenient parse: strict JSON only. A JSON5 manifest is answered with none,
+//!   so a file carrying comments is reported as unreadable instead of being
+//!   rewritten into a form its author never wrote.
 //! - A new declaration: an entry is written only where the block already
 //!   declares the package, so a rewrite cannot add a dependency.
-//! - A blind write: the file is written only when the text actually
-//!   changed, so a pass that decided nothing leaves the tree untouched.
+//! - A blind write: the file is written only when the text actually changed, so
+//!   a pass that decided nothing leaves the tree untouched.
 
 use std::{fs, path::Path};
 
-use crate::Manifest::NPMFile;
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::{
+	Manifest::NPMFile,
+	Runtime::Error::{Enum, Result::Type},
+};
 
 pub mod Entries;
 pub mod SetVersion;
@@ -42,11 +43,9 @@ pub fn Fn(At:&Path) -> Type<Option<NPMFile::Struct>> {
 	})?;
 
 	match serde_json::from_str::<serde_json::Value>(&Text) {
-		Ok(Data) => Ok(Some(NPMFile::Struct {
-			Path: At.to_path_buf(),
-			Text,
-			Data,
-		})),
+		Ok(Data) => {
+			Ok(Some(NPMFile::Struct { Path:At.to_path_buf(), Text, Data }))
+		},
 
 		Err(_) => Ok(None),
 	}

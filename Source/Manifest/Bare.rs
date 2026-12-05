@@ -1,4 +1,3 @@
-
 //! # Manifest::Bare: the plain version a requirement names
 //!
 //! ## What this is
@@ -16,12 +15,12 @@
 //!
 //! ## What it refuses
 //!
-//! - A range: `>=1.2.3`, `1.2.x`, `*` and `latest` name no single version,
-//!   so the answer is none rather than the first number found.
+//! - A range: `>=1.2.3`, `1.2.x`, `*` and `latest` name no single version, so
+//!   the answer is none rather than the first number found.
 //! - A partial version: `1.2` is not a release, and treating it as one would
 //!   compare unequal things.
-//! - A guess: an unparseable string yields none, so a caller reports it
-//!   instead of writing something the manifest never meant.
+//! - A guess: an unparseable string yields none, so a caller reports it instead
+//!   of writing something the manifest never meant.
 //!
 //! Implementation detail: `Numeric`, `Digits` and `Release` are used by `Fn`
 //! alone.
@@ -62,7 +61,7 @@ fn Numeric(Text:&str) -> bool {
 				if !Digits(Part) {
 					return false;
 				}
-			}
+			},
 
 			None => return false,
 		}

@@ -1,4 +1,3 @@
-
 //! # Configuration::Profile::All: every profile name
 //!
 //! ## What this is

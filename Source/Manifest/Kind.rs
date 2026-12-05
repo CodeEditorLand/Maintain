@@ -1,4 +1,3 @@
-
 //! # Manifest::Kind: which ecosystem owns one manifest
 //!
 //! ## What this is
@@ -18,11 +17,11 @@
 //!
 //! - A string: a caller that typed `"cargo"` would be a second vocabulary
 //!   beside this one.
-//! - A catch-all: there is no `Other`, so an unclassified file never becomes
-//!   a manifest and never reaches the writer.
-//! - A lowercase command value: the parser spells `Cargo`, `NPM` and
-//!   `Python` through the explicit value names, so the acronym is fully
-//!   cased on the command line as it is in the file name.
+//! - A catch-all: there is no `Other`, so an unclassified file never becomes a
+//!   manifest and never reaches the writer.
+//! - A lowercase command value: the parser spells `Cargo`, `NPM` and `Python`
+//!   through the explicit value names, so the acronym is fully cased on the
+//!   command line as it is in the file name.
 
 use clap::ValueEnum;
 

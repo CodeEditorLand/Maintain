@@ -1,4 +1,3 @@
-
 //! # Format::TypeScript: format every file Prettier owns with `prettier`
 //!
 //! ## What this is
@@ -24,11 +23,10 @@
 //! ## What it refuses
 //!
 //! - A per-file call: a spawn per file over this tree is minutes instead of
-//!   seconds, so the paths arrive in batches and one call carries each
-//!   batch.
-//! - A failure that aborts the run: a file with a plugin error is reported
-//!   and the next batch still runs, because the ported script kept going
-//!   for exactly that reason - Rust and Python still had to be formatted.
+//!   seconds, so the paths arrive in batches and one call carries each batch.
+//! - A failure that aborts the run: a file with a plugin error is reported and
+//!   the next batch still runs, because the ported script kept going for
+//!   exactly that reason - Rust and Python still had to be formatted.
 //! - A resolution ladder: the ported script fell back to
 //!   `node_modules/prettier/bin/prettier.cjs` when the `.bin` shim was not
 //!   executable. This pass runs `prettier` from the search path, so a tree
@@ -38,8 +36,7 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::Runtime::Command;
-use crate::Runtime::Error::Result::Type;
+use crate::Runtime::{Command, Error::Result::Type};
 
 /// How many files one `prettier` call receives.
 const Batch:usize = 100;
@@ -53,19 +50,18 @@ pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
 			Args.push(At.display().to_string());
 		}
 
-		let Borrowed:Vec<&str> =
-			Args.iter().map(|Arg| Arg.as_str()).collect();
+		let Borrowed:Vec<&str> = Args.iter().map(|Arg| Arg.as_str()).collect();
 
 		let Done = Command::Run::Fn("prettier", &Borrowed, LandRoot)?;
 
 		match Done.Code {
-			0 => {}
+			0 => {},
 
 			_ => {
 				for Line in Done.Stderr.lines() {
 					eprintln!("prettier\t{}", Line);
 				}
-			}
+			},
 		}
 	}
 

@@ -1,4 +1,3 @@
-
 //! # Eliminate::Transform::Patch::Apply: apply the range list
 //!
 //! ## What this is
@@ -25,7 +24,7 @@ pub fn Fn(Source:&str, Patches:&[Struct]) -> Option<String> {
 	match Patches.is_empty() {
 		true => return Some(Source.to_string()),
 
-		false => {}
+		false => {},
 	}
 
 	let Bytes = Source.as_bytes();
@@ -38,13 +37,13 @@ pub fn Fn(Source:&str, Patches:&[Struct]) -> Option<String> {
 		match Edit.Start > Edit.End || Edit.End > Bytes.len() {
 			true => return None,
 
-			false => {}
+			false => {},
 		}
 
 		match Edit.Start < Cursor {
 			true => return None,
 
-			false => {}
+			false => {},
 		}
 
 		// Copy the bytes this range does not touch.

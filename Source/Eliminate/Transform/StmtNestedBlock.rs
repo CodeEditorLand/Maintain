@@ -1,4 +1,3 @@
-
 //! # Eliminate::Transform::StmtNestedBlock: the block a statement owns
 //!
 //! ## What this is
@@ -21,20 +20,22 @@
 /// The block a statement's expression owns, when it owns one.
 pub fn Fn(Stmt:&syn::Stmt) -> Option<&syn::Block> {
 	match Stmt {
-		syn::Stmt::Expr(Expr, _) => match Expr {
-			syn::Expr::Block(Block) => Some(&Block.block),
+		syn::Stmt::Expr(Expr, _) => {
+			match Expr {
+				syn::Expr::Block(Block) => Some(&Block.block),
 
-			syn::Expr::If(Branch) => Some(&Branch.then_branch),
+				syn::Expr::If(Branch) => Some(&Branch.then_branch),
 
-			syn::Expr::Loop(Loop) => Some(&Loop.body),
+				syn::Expr::Loop(Loop) => Some(&Loop.body),
 
-			syn::Expr::While(While) => Some(&While.body),
+				syn::Expr::While(While) => Some(&While.body),
 
-			syn::Expr::ForLoop(Loop) => Some(&Loop.body),
+				syn::Expr::ForLoop(Loop) => Some(&Loop.body),
 
-			syn::Expr::Unsafe(Unsafe) => Some(&Unsafe.block),
+				syn::Expr::Unsafe(Unsafe) => Some(&Unsafe.block),
 
-			_ => None,
+				_ => None,
+			}
 		},
 
 		_ => None,

@@ -1,4 +1,3 @@
-
 //! # Build::CLI::Run: the configuration-driven build
 //!
 //! ## What this is
@@ -30,12 +29,15 @@ use std::{collections::HashMap, path::PathBuf};
 
 use colored::Colorize;
 
-use crate::CLI::Build::Struct;
-use crate::CLI::Build::Verb::Enum as Verb;
-use crate::Configuration;
-use crate::Configuration::Profile::Struct as Profile;
-use crate::Runtime::Command::Stream;
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::{
+	CLI::Build::{Struct, Verb::Enum as Verb},
+	Configuration,
+	Configuration::Profile::Struct as Profile,
+	Runtime::{
+		Command::Stream,
+		Error::{Enum, Result::Type},
+	},
+};
 
 /// Run one configuration-driven build, or one of its subcommands.
 pub fn Fn(Argument:&Struct, Subcommand:Option<Verb>) -> Type<()> {
@@ -45,26 +47,23 @@ pub fn Fn(Argument:&Struct, Subcommand:Option<Verb>) -> Type<()> {
 		.unwrap_or_else(|| PathBuf::from(".vscode/land-config.json"));
 
 	let Config = Configuration::Load::Fn(&ConfigPath).map_err(|Cause| {
-		Enum::Refused(format!(
-			"Failed to load configuration: {}",
-			Cause
-		))
+		Enum::Refused(format!("Failed to load configuration: {}", Cause))
 	})?;
 
 	match &Subcommand {
 		Some(Command) => {
 			return Dispatch(Argument, Command, &Config);
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	match &Argument.Profile {
 		Some(Name) => {
 			return Build(Argument, Name, &Config, Argument.DryRun);
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	Err(Enum::Refused(
@@ -85,7 +84,7 @@ fn Dispatch(
 	match Command {
 		Verb::Build { Profile, DryRun } => {
 			Build(Argument, Profile, Config, *DryRun)
-		}
+		},
 
 		Verb::ListProfiles { Verbose } => List(Config, *Verbose),
 
@@ -116,12 +115,7 @@ fn Build(
 			return Err(Enum::Refused(format!(
 				"Profile '{}' not found. Available profiles: {}",
 				Resolved,
-				Config
-					.Profiles
-					.keys()
-					.cloned()
-					.collect::<Vec<_>>()
-					.join(", ")
+				Config.Profiles.keys().cloned().collect::<Vec<_>>().join(", ")
 			)));
 		},
 	};
@@ -130,8 +124,7 @@ fn Build(
 	Header(&Resolved, Entry);
 
 	// Resolve the environment with the dual-path merge.
-	let EnvVars =
-		Dual(Entry, Config, Argument.MergeEnv, &Argument.Env);
+	let EnvVars = Dual(Entry, Config, Argument.MergeEnv, &Argument.Env);
 
 	// Apply the explicit flag overrides.
 	let EnvVars = Overrides(
@@ -153,9 +146,9 @@ fn Build(
 			println!("\n{}", "Dry run complete. No changes made.");
 
 			return Ok(());
-		}
+		},
 
-		false => {}
+		false => {},
 	}
 
 	// Execute the build.
@@ -189,7 +182,9 @@ fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
 		.Profiles
 		.iter()
 		.filter(|(Key, _)| {
-			Key.contains("bundler") || Key.contains("swc") || Key.contains("oxc")
+			Key.contains("bundler")
+				|| Key.contains("swc")
+				|| Key.contains("oxc")
 		})
 		.collect();
 
@@ -235,9 +230,9 @@ fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
 			match &Entry.Workbench {
 				Some(Workbench) => {
 					println!("    Workbench: {}", Workbench);
-				}
+				},
 
-				None => {}
+				None => {},
 			}
 
 			match &Entry.Features {
@@ -256,9 +251,9 @@ fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
 							Enabled
 						);
 					}
-				}
+				},
 
-				None => {}
+				None => {},
 			}
 		}
 	}
@@ -281,16 +276,16 @@ fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
 			match &Entry.Workbench {
 				Some(Workbench) => {
 					println!("    Workbench: {}", Workbench);
-				}
+				},
 
-				None => {}
+				None => {},
 			}
 		}
 	}
 
 	// Print the bundler profiles.
 	match BundlerProfiles.is_empty() {
-		true => {}
+		true => {},
 
 		false => {
 			println!("\n{}:", "Bundler Profiles");
@@ -313,25 +308,19 @@ fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
 	match &Config.CLI {
 		Some(CliConfig) => {
 			match CliConfig.ProfileAliases.is_empty() {
-				true => {}
+				true => {},
 
 				false => {
 					println!("\n{}:", "Profile Aliases");
 
-					for (AliasName, Target) in
-						&CliConfig.ProfileAliases
-					{
-						println!(
-							"  {:<10} -> {}",
-							AliasName.cyan(),
-							Target
-						);
+					for (AliasName, Target) in &CliConfig.ProfileAliases {
+						println!("  {:<10} -> {}", AliasName.cyan(), Target);
 					}
 				},
 			}
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	println!();
@@ -362,9 +351,9 @@ fn Show(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 	match &Entry.Description {
 		Some(Description) => {
 			println!("Description: {}", Description);
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	// Workbench.
@@ -381,21 +370,21 @@ fn Show(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 							match Features.get(Workbench) {
 								Some(Found) => {
 									PrintWorkbench(Found);
-								}
+								},
 
-								None => {}
+								None => {},
 							}
-						}
+						},
 
-						None => {}
+						None => {},
 					}
-				}
+				},
 
-				None => {}
+				None => {},
 			}
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	// Environment variables.
@@ -410,9 +399,9 @@ fn Show(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 			for (Key, Value) in SortedEnv {
 				println!("  {:<25} = {}", Key, Value);
 			}
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	// Features.
@@ -430,9 +419,9 @@ fn Show(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 			for (Feature, _) in &SortedFeatures {
 				println!("  {:<30}", Feature.green());
 			}
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	// Build command.
@@ -444,9 +433,9 @@ fn Show(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 	match &Entry.RhaiScript {
 		Some(Script) => {
 			println!("\nRhai Script: {}", Script);
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	println!();
@@ -459,41 +448,41 @@ fn PrintWorkbench(Found:&crate::Configuration::Workbench::Features::Struct) {
 	match &Found.Coverage {
 		Some(Coverage) => {
 			println!("  Coverage: {}", Coverage);
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	match &Found.Complexity {
 		Some(Complexity) => {
 			println!("  Complexity: {}", Complexity);
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	match Found.Polyfills.unwrap_or(false) {
 		true => {
 			println!("  Polyfills: enabled");
-		}
+		},
 
-		false => {}
+		false => {},
 	}
 
 	match Found.MountainProviders.unwrap_or(false) {
 		true => {
 			println!("  Mountain Providers: enabled");
-		}
+		},
 
-		false => {}
+		false => {},
 	}
 
 	match Found.WindServices.unwrap_or(false) {
 		true => {
 			println!("  Wind Services: enabled");
-		}
+		},
 
-		false => {}
+		false => {},
 	}
 }
 
@@ -524,9 +513,9 @@ fn Validate(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 	match Entry.Description.is_none() {
 		true => {
 			Warnings.push("Profile has no description".to_string());
-		}
+		},
 
-		false => {}
+		false => {},
 	}
 
 	// Workbench.
@@ -546,24 +535,22 @@ fn Validate(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 										),
 										Workbench
 									));
-								}
+								},
 
-								false => {}
+								false => {},
 							}
-						}
+						},
 
-						None => {}
+						None => {},
 					}
-				}
+				},
 
-				None => {}
+				None => {},
 			}
-		}
+		},
 
 		None => {
-			Issues.push(
-				"Profile has no workbench type specified".to_string(),
-			);
+			Issues.push("Profile has no workbench type specified".to_string());
 		},
 	}
 
@@ -573,20 +560,20 @@ fn Validate(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 			Warnings.push(
 				"Profile has no environment variables defined".to_string(),
 			);
-		}
+		},
 
-		false => {}
+		false => {},
 	}
 
 	// Display the result.
 	match Issues.is_empty() && Warnings.is_empty() {
 		true => {
 			println!("{}", "Profile is valid!".green());
-		}
+		},
 
 		false => {
 			match Warnings.is_empty() {
-				true => {}
+				true => {},
 
 				false => {
 					println!(
@@ -601,13 +588,10 @@ fn Validate(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 			}
 
 			match Issues.is_empty() {
-				true => {}
+				true => {},
 
 				false => {
-					println!(
-						"\n{} Issues:",
-						Issues.len().to_string().red()
-					);
+					println!("\n{} Issues:", Issues.len().to_string().red());
 
 					for Issue in &Issues {
 						println!("  - {}", Issue.red());
@@ -649,17 +633,17 @@ fn Resolve(
 	match &Entry.Description {
 		Some(Description) => {
 			println!("Description: {}", Description);
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	match &Entry.Workbench {
 		Some(Workbench) => {
 			println!("Workbench: {}", Workbench);
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	// Environment variables.
@@ -670,9 +654,9 @@ fn Resolve(
 			for (Key, Value) in Env {
 				println!("  {} = {}", Key.green(), Value);
 			}
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	// Features.
@@ -689,9 +673,9 @@ fn Resolve(
 
 				println!("  {} {}", Status, Feature);
 			}
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	println!();
@@ -710,17 +694,17 @@ fn Header(Name:&str, Entry:&Profile) {
 	match &Entry.Description {
 		Some(Description) => {
 			println!("Description: {}", Description);
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	match &Entry.Workbench {
 		Some(Workbench) => {
 			println!("Workbench: {}", Workbench);
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 }
 
@@ -750,13 +734,13 @@ fn Alias(Name:&str, Config:&Configuration::Struct) -> String {
 			match CliConfig.ProfileAliases.get(Name) {
 				Some(Resolved) => {
 					return Resolved.clone();
-				}
+				},
 
-				None => {}
+				None => {},
 			}
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	Name.to_string()
@@ -788,7 +772,7 @@ fn Command(Name:&str, Config:&Configuration::Struct) -> String {
 				.get(CommandKey)
 				.cloned()
 				.unwrap_or_else(|| Fallback(CommandKey))
-		}
+		},
 
 		None => Fallback(CommandKey),
 	}
@@ -809,9 +793,9 @@ fn Dual(
 			for (Key, Value) in &Templates.Env {
 				Env.insert(Key.clone(), Value.clone());
 			}
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	// Layer 2: merge the shell environment, when it was asked for.
@@ -821,14 +805,14 @@ fn Dual(
 				match Relevant(&Key) {
 					true => {
 						Env.insert(Key, Value);
-					}
+					},
 
-					false => {}
+					false => {},
 				}
 			}
-		}
+		},
 
-		false => {}
+		false => {},
 	}
 
 	// Layer 3: the profile environment overrides the shell.
@@ -837,9 +821,9 @@ fn Dual(
 			for (Key, Value) in ProfileEnv {
 				Env.insert(Key.clone(), Value.clone());
 			}
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	// Layer 4: the CLI overrides are the highest priority.
@@ -900,33 +884,33 @@ fn Overrides(
 			Env.remove("BrowserProxy");
 
 			Env.insert(Chosen.clone(), "true".to_string());
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	match NodeVersion {
 		Some(Version) => {
 			Env.insert("NODE_VERSION".to_string(), Version.clone());
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	match Environment {
 		Some(Value) => {
 			Env.insert("NODE_ENV".to_string(), Value.clone());
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	match Dependency {
 		Some(Value) => {
 			Env.insert("Dependency".to_string(), Value.clone());
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	Env
@@ -957,9 +941,9 @@ fn Execute(
 	match IsDebug {
 		true => {
 			MaintainArgs.push("--debug".to_string());
-		}
+		},
 
-		false => {}
+		false => {},
 	}
 
 	MaintainArgs.extend(BuildArgs.iter().cloned());
@@ -975,9 +959,9 @@ fn Execute(
 	match EnvVars.len() > 10 {
 		true => {
 			println!("  ... and {} more", EnvVars.len() - 10);
-		}
+		},
 
-		false => {}
+		false => {},
 	}
 
 	// The path to the Maintain binary.
@@ -995,8 +979,9 @@ fn Execute(
 	// Mark that the environment was merged.
 	SeamEnvironment.push(("MAINTAIN_CLI_MERGED", "true"));
 
-	let SeamCwd = std::env::current_dir()
-		.map_err(|Cause| Enum::Refused(format!("No working directory: {}", Cause)))?;
+	let SeamCwd = std::env::current_dir().map_err(|Cause| {
+		Enum::Refused(format!("No working directory: {}", Cause))
+	})?;
 
 	let Code = Stream::Fn(
 		MaintainBinary.as_str(),
@@ -1016,12 +1001,11 @@ fn Execute(
 			println!("\n{}", "Build completed successfully!".green());
 
 			Ok(())
-		}
+		},
 
-		false => Err(Enum::Command(format!(
-			"Build failed with exit code: {}",
-			Code
-		))),
+		false => {
+			Err(Enum::Command(format!("Build failed with exit code: {}", Code)))
+		},
 	}
 }
 
@@ -1035,9 +1019,9 @@ fn Binary() -> String {
 	match Path::new(ReleasePath).exists() {
 		true => {
 			return ReleasePath.to_string();
-		}
+		},
 
-		false => {}
+		false => {},
 	}
 
 	// Then a debug build.
@@ -1046,9 +1030,9 @@ fn Binary() -> String {
 	match Path::new(DebugPath).exists() {
 		true => {
 			return DebugPath.to_string();
-		}
+		},
 
-		false => {}
+		false => {},
 	}
 
 	// Then whatever is on the path.

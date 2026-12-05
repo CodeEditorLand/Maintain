@@ -1,4 +1,3 @@
-
 //! # Run::Environment::HotReload: the hot-reload switch
 //!
 //! ## What this is
@@ -16,7 +15,5 @@ use crate::Run::Fallback::HotReloadEnv::Const as HotReloadEnv;
 
 /// Whether the environment enables hot reload.
 pub fn Fn(Env:&HashMap<String, String>) -> bool {
-	Env.get(HotReloadEnv)
-		.map(|Value| Value == "true")
-		.unwrap_or(true)
+	Env.get(HotReloadEnv).map(|Value| Value == "true").unwrap_or(true)
 }

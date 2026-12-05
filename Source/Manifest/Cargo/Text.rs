@@ -1,4 +1,3 @@
-
 //! # Manifest::Cargo::Text: the text a `Cargo.toml` holds right now
 //!
 //! ## What this is
@@ -14,10 +13,10 @@
 //!
 //! ## What it refuses
 //!
-//! - A re-rendering: the lines are joined, not serialised, so the answer is
-//!   the bytes the file holds.
-//! - A cached copy: the answer is computed from the lines as they stand
-//!   now, so an edit made since the read is included.
+//! - A re-rendering: the lines are joined, not serialised, so the answer is the
+//!   bytes the file holds.
+//! - A cached copy: the answer is computed from the lines as they stand now, so
+//!   an edit made since the read is included.
 
 use crate::Manifest::CargoFile;
 

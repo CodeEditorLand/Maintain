@@ -1,4 +1,3 @@
-
 //! # Runtime::Command: the one process seam
 //!
 //! ## What this is
@@ -22,10 +21,10 @@
 //!
 //! - A shell: the program and its arguments are passed as a list, so no
 //!   argument is ever re-parsed by a shell.
-//! - Inheritance by default: the captured seam closes standard input, so a
-//!   verb cannot block on a prompt.
-//! - An error for a non-zero exit: the code is returned as data. Only a
-//!   program that could not be started is an error.
+//! - Inheritance by default: the captured seam closes standard input, so a verb
+//!   cannot block on a prompt.
+//! - An error for a non-zero exit: the code is returned as data. Only a program
+//!   that could not be started is an error.
 //!
 //! Schema index: `Command` declares the one process seam.
 

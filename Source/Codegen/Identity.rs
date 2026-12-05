@@ -1,4 +1,3 @@
-
 //! # Codegen::Identity: the typed identity a product document yields
 //!
 //! ## What this is
@@ -26,8 +25,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A second parse: the generator resolves this value once and every
-//!   constant reads it.
+//! - A second parse: the generator resolves this value once and every constant
+//!   reads it.
 //! - An optional required field: the six fields every consumer needs are
 //!   strings, and a document missing one is refused rather than emitted as
 //!   `undefined`.

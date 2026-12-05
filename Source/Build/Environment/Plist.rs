@@ -1,4 +1,3 @@
-
 //! # Build::Environment::Plist: collect the bundle's variables
 //!
 //! ## What this is
@@ -16,8 +15,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A build-time flag in the bundle: `CargoFeatures`,
-//!   `CocoonEsbuildDefine` and `NODE_ENV` are dropped.
+//! - A build-time flag in the bundle: `CargoFeatures`, `CocoonEsbuildDefine`
+//!   and `NODE_ENV` are dropped.
 //! - A later file winning: the first file that exists is the source.
 //! - A comment as a variable: `#` lines are skipped.
 //!
@@ -65,14 +64,13 @@ pub fn Fn() -> BTreeMap<String, String> {
 						for Line in Content.lines() {
 							let Trimmed = Line.trim();
 
-							match Trimmed.is_empty()
-								|| Trimmed.starts_with('#')
+							match Trimmed.is_empty() || Trimmed.starts_with('#')
 							{
 								true => {
 									continue;
-								}
+								},
 
-								false => {}
+								false => {},
 							}
 
 							match Trimmed.split_once('=') {
@@ -84,33 +82,32 @@ pub fn Fn() -> BTreeMap<String, String> {
 										.trim_matches('"')
 										.trim_matches('\'');
 
-									match SkipKeys.contains(&CleanKey)
-									{
+									match SkipKeys.contains(&CleanKey) {
 										true => {
 											continue;
-										}
+										},
 
-										false => {}
+										false => {},
 									}
 
 									EnvVars.insert(
 										CleanKey.to_string(),
 										CleanValue.to_string(),
 									);
-								}
+								},
 
-								None => {}
+								None => {},
 							}
 						}
-					}
+					},
 
-					Err(_) => {}
+					Err(_) => {},
 				}
 
 				break;
-			}
+			},
 
-			false => {}
+			false => {},
 		}
 	}
 
@@ -118,15 +115,15 @@ pub fn Fn() -> BTreeMap<String, String> {
 	// before invoking Maintain. Only add a key `.env.Land` did not carry.
 	for Key in [LandTraceEnv, LandRecordEnv, LandInspectEnv, LandDisableEnv] {
 		match EnvVars.contains_key(Key) {
-			true => {}
+			true => {},
 
 			false => {
 				match env::var(Key) {
 					Ok(Value) => {
 						EnvVars.insert(Key.to_string(), Value);
-					}
+					},
 
-					Err(_) => {}
+					Err(_) => {},
 				}
 			},
 		}

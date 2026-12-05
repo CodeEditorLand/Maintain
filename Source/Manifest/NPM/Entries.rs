@@ -1,4 +1,3 @@
-
 //! # Manifest::NPM::Entries: every declared dependency of one package
 //!
 //! ## What this is
@@ -15,10 +14,10 @@
 //!
 //! ## What it refuses
 //!
-//! - A fifth block: the four names are the complete set a `package.json`
-//!   may declare, and a key outside them is not read.
-//! - A non-string value: a nested object or a number is skipped, because it
-//!   is not a specifier the writer could replace.
+//! - A fifth block: the four names are the complete set a `package.json` may
+//!   declare, and a key outside them is not read.
+//! - A non-string value: a nested object or a number is skipped, because it is
+//!   not a specifier the writer could replace.
 //! - A merged name: two blocks may declare the same package, and both are
 //!   reported.
 //!
@@ -49,13 +48,15 @@ pub fn Fn(File:&NPMFile::Struct) -> Vec<NPMEntry::Struct> {
 
 		for (Name, Version) in Block {
 			match Version.as_str() {
-				Some(Version) => Out.push(NPMEntry::Struct {
-					Group: Group.to_string(),
-					Name: Name.clone(),
-					Version: Version.to_string(),
-				}),
+				Some(Version) => {
+					Out.push(NPMEntry::Struct {
+						Group:Group.to_string(),
+						Name:Name.clone(),
+						Version:Version.to_string(),
+					})
+				},
 
-				None => {}
+				None => {},
 			}
 		}
 	}

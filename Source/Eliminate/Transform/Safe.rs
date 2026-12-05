@@ -1,4 +1,3 @@
-
 //! # Eliminate::Transform::Safe: is this initialiser small and sound
 //!
 //! ## What this is
@@ -22,7 +21,8 @@
 //! `ContainsUnsafe` are the two walks this file alone performs.
 
 use syn::{
-	Expr, Stmt,
+	Expr,
+	Stmt,
 	visit::{Visit, visit_expr},
 };
 

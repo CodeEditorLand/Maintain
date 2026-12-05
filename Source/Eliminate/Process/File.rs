@@ -1,4 +1,3 @@
-
 //! # Eliminate::Process::File: one file, read, transformed, written
 //!
 //! ## What this is
@@ -37,16 +36,18 @@ pub(super) fn Fn(
 
 		false => crate::Eliminate::Transform::RunPreserve::Fn(&Source, Options),
 	}
-	.map_err(|Cause| match Cause {
-		crate::Eliminate::Error::Enum::Parse { Source: Src, .. } => {
-			crate::Eliminate::Error::Enum::Parse {
-				Path:FilePath.display().to_string(),
+	.map_err(|Cause| {
+		match Cause {
+			crate::Eliminate::Error::Enum::Parse { Source: Src, .. } => {
+				crate::Eliminate::Error::Enum::Parse {
+					Path:FilePath.display().to_string(),
 
-				Source:Src,
-			}
+					Source:Src,
+				}
+			},
+
+			Other => Other,
 		}
-
-		Other => Other,
 	})?;
 
 	let Some(Rewritten) = Transformed else {
@@ -76,9 +77,9 @@ pub(super) fn Fn(
 				FilePath.display(),
 				Removed
 			);
-		}
+		},
 
-		false => {}
+		false => {},
 	}
 
 	match Options.DryRun {
@@ -88,11 +89,11 @@ pub(super) fn Fn(
 				FilePath.display(),
 				Rewritten
 			);
-		}
+		},
 
 		false => {
 			fs::write(FilePath, Rewritten)?;
-		}
+		},
 	}
 
 	Ok(())

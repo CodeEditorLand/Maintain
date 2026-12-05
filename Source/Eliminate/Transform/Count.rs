@@ -1,4 +1,3 @@
-
 //! # Eliminate::Transform::Count: how often a name is read
 //!
 //! ## What this is
@@ -17,8 +16,7 @@
 //! ## What it refuses
 //!
 //! - A shadowed read: counting stops at the re-declaration.
-//! - A closure capture: a read inside a closure is reported, not counted
-//!   away.
+//! - A closure capture: a read inside a closure is reported, not counted away.
 //! - A loop body: a read there is reported so the caller keeps the binding.
 //! - A literal miss: a format string's implicit `{X}` is scanned as a read.
 //!
@@ -32,8 +30,12 @@ use syn::{
 	Pat,
 	Stmt,
 	visit::{
-		Visit, visit_block, visit_expr_closure, visit_expr_for_loop,
-		visit_expr_loop, visit_expr_while,
+		Visit,
+		visit_block,
+		visit_expr_closure,
+		visit_expr_for_loop,
+		visit_expr_loop,
+		visit_expr_while,
 	},
 };
 
@@ -52,7 +54,7 @@ pub fn Fn(Target:&str, Stmts:&[Stmt]) -> (usize, bool, bool) {
 		match IsTopLevelShadow(Statement, Target) {
 			true => break,
 
-			false => {}
+			false => {},
 		}
 
 		let mut Counter = ExprCounter {
@@ -74,13 +76,13 @@ pub fn Fn(Target:&str, Stmts:&[Stmt]) -> (usize, bool, bool) {
 		match Counter.InClosure {
 			true => InClosure = true,
 
-			false => {}
+			false => {},
 		}
 
 		match Counter.InLoop {
 			true => InLoop = true,
 
-			false => {}
+			false => {},
 		}
 	}
 
@@ -90,10 +92,12 @@ pub fn Fn(Target:&str, Stmts:&[Stmt]) -> (usize, bool, bool) {
 /// Whether the statement re-declares `Target` at this scope depth.
 fn IsTopLevelShadow(Stmt:&Stmt, Target:&str) -> bool {
 	match Stmt {
-		Stmt::Local(Local) => match &Local.pat {
-			Pat::Ident(Ident) => Ident.ident == Target,
+		Stmt::Local(Local) => {
+			match &Local.pat {
+				Pat::Ident(Ident) => Ident.ident == Target,
 
-			_ => false,
+				_ => false,
+			}
 		},
 
 		_ => false,
@@ -119,21 +123,23 @@ struct ExprCounter<'a> {
 impl<'ast> Visit<'ast> for ExprCounter<'ast> {
 	fn visit_expr_path(&mut self, Node:&'ast syn::ExprPath) {
 		match Node.path.get_ident() {
-			Some(Ident) => match Ident == self.Target {
-				true => {
-					self.Count += 1;
+			Some(Ident) => {
+				match Ident == self.Target {
+					true => {
+						self.Count += 1;
 
-					match self.InsideLoop {
-						true => self.InLoop = true,
+						match self.InsideLoop {
+							true => self.InLoop = true,
 
-						false => {}
-					}
-				},
+							false => {},
+						}
+					},
 
-				false => {}
+					false => {},
+				}
 			},
 
-			None => {}
+			None => {},
 		}
 	}
 
@@ -147,11 +153,11 @@ impl<'ast> Visit<'ast> for ExprCounter<'ast> {
 				match self.InsideLoop {
 					true => self.InLoop = true,
 
-					false => {}
+					false => {},
 				}
-			}
+			},
 
-			false => {}
+			false => {},
 		}
 	}
 
@@ -165,17 +171,17 @@ impl<'ast> Visit<'ast> for ExprCounter<'ast> {
 				match self.InsideLoop {
 					true => self.InLoop = true,
 
-					false => {}
+					false => {},
 				}
-			}
+			},
 
-			false => {}
+			false => {},
 		}
 	}
 
 	fn visit_block(&mut self, Node:&'ast syn::Block) {
 		match BlockShadowsTarget(&Node.stmts, self.Target) {
-			true => {}
+			true => {},
 
 			false => visit_block(self, Node),
 		}
@@ -183,7 +189,7 @@ impl<'ast> Visit<'ast> for ExprCounter<'ast> {
 
 	fn visit_expr_closure(&mut self, Node:&'ast syn::ExprClosure) {
 		match ClosureParamShadows(Node, self.Target) {
-			true => {}
+			true => {},
 
 			false => {
 				let Before = self.Count;
@@ -193,9 +199,9 @@ impl<'ast> Visit<'ast> for ExprCounter<'ast> {
 				match self.Count > Before {
 					true => self.InClosure = true,
 
-					false => {}
+					false => {},
 				}
-			}
+			},
 		}
 	}
 
@@ -249,7 +255,7 @@ fn CountIdentsInTokenStream(Tokens:&TokenStream, Target:&str) -> usize {
 					CountIdentInFormatLiteral(&Literal.to_string(), Target);
 			},
 
-			_ => {}
+			_ => {},
 		}
 	}
 
@@ -259,7 +265,7 @@ fn CountIdentsInTokenStream(Tokens:&TokenStream, Target:&str) -> usize {
 /// Count the implicit `{Target}` captures inside one format literal.
 fn CountIdentInFormatLiteral(Literal:&str, Target:&str) -> usize {
 	match Literal.starts_with('"') || Literal.starts_with('r') {
-		true => {}
+		true => {},
 
 		false => return 0,
 	}
@@ -286,28 +292,30 @@ fn CountIdentInFormatLiteral(Literal:&str, Target:&str) -> usize {
 				let IsEscaped = Pos > 0 && Bytes[Pos - 1] == b'{';
 
 				match IsEscaped {
-					true => {}
+					true => {},
 
 					false => {
 						let After = &Bytes[Pos + Pattern.len()..];
 
 						match After.first() {
-							Some(Next) => match *Next == b'}'
-								|| *Next == b':'
-								|| *Next == b'!'
-							{
-								true => Count += 1,
+							Some(Next) => {
+								match *Next == b'}'
+									|| *Next == b':'
+									|| *Next == b'!'
+								{
+									true => Count += 1,
 
-								false => {}
+									false => {},
+								}
 							},
 
-							None => {}
+							None => {},
 						}
-					}
+					},
 				}
-			}
+			},
 
-			false => {}
+			false => {},
 		}
 
 		Pos += 1;
@@ -329,10 +337,12 @@ fn BlockShadowsTarget(Stmts:&[Stmt], Target:&str) -> bool {
 
 /// Whether a closure parameter re-declares `Target`.
 fn ClosureParamShadows(Closure:&syn::ExprClosure, Target:&str) -> bool {
-	Closure.inputs.iter().any(|Input| match Input {
-		Pat::Ident(Ident) => Ident.ident == Target,
+	Closure.inputs.iter().any(|Input| {
+		match Input {
+			Pat::Ident(Ident) => Ident.ident == Target,
 
-		_ => false,
+			_ => false,
+		}
 	})
 }
 
@@ -444,7 +454,8 @@ mod Tests {
 
 	#[test]
 	fn ClosureCaptureDetected() {
-		let S = Stmts("fn f() { let X = heavy(); let F = move || X; call(F); }");
+		let S =
+			Stmts("fn f() { let X = heavy(); let F = move || X; call(F); }");
 
 		let (Count, InClosure, _) = Fn("X", &S[1..]);
 
@@ -593,7 +604,7 @@ mod Tests {
 
 		let (Count, ..) = Fn("X", &S[1..]);
 
-		assert_eq!(Count, 1, "implicit capture {X} counts as one use");
+		assert_eq!(Count, 1, "implicit capture {{X}} counts as one use");
 	}
 
 	#[test]

@@ -1,4 +1,3 @@
-
 //! # Run::Log: the run's logger
 //!
 //! ## What this is
@@ -17,8 +16,7 @@
 //! ## What it refuses
 //!
 //! - A second initialiser: the global logger is set exactly once.
-//! - A rewritten line: the prefix, the padding and the colour are the
-//!   contract.
+//! - A rewritten line: the prefix, the padding and the colour are the contract.
 //! - A silent level: an unparsable `RUST_LOG` falls back to `info`.
 //!
 //! Implementation detail: `LogEnv` is the variable this file's own

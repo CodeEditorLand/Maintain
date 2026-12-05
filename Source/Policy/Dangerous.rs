@@ -1,4 +1,3 @@
-
 //! # Policy::Dangerous: which writes Land refuses
 //!
 //! ## What this is
@@ -15,8 +14,8 @@
 //! ## What it refuses
 //!
 //! - An implicit yes: `Dependents` is false unless the file says otherwise.
-//! - A path pattern: the allow and repo lists are directory names relative
-//!   to the Land root, not globs a verb has to interpret.
+//! - A path pattern: the allow and repo lists are directory names relative to
+//!   the Land root, not globs a verb has to interpret.
 
 use serde::{Deserialize, Serialize};
 

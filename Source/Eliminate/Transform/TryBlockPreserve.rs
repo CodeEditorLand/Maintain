@@ -1,4 +1,3 @@
-
 //! # Eliminate::Transform::TryBlockPreserve: one block, one text edit
 //!
 //! ## What this is
@@ -16,15 +15,20 @@
 //! ## What it refuses
 //!
 //! - A second use: the count must be exactly one.
-//! - A loop body: moving the initialiser into a loop changes how often it
-//!   runs, so the binding stays.
+//! - A loop body: moving the initialiser into a loop changes how often it runs,
+//!   so the binding stays.
 //! - A moved free variable: the initialiser stays where it is.
 //! - A missing range: an unlocatable statement skips the candidate.
 
 use crate::Eliminate::Result;
-
 use super::{
-	Collect, Count, Inline, Live, Safe, StmtNestedBlock, StmtToText,
+	Collect,
+	Count,
+	Inline,
+	Live,
+	Safe,
+	StmtNestedBlock,
+	StmtToText,
 	TryBlockPreserve,
 };
 
@@ -40,7 +44,7 @@ pub fn Fn(
 
 	for Candidate in &Candidates {
 		match Safe::Fn(&Candidate.Init, Options.MaxSize) {
-			true => {}
+			true => {},
 
 			false => continue,
 		}
@@ -53,7 +57,7 @@ pub fn Fn(
 		match RefCount != 1 || InClosure || InLoop {
 			true => continue,
 
-			false => {}
+			false => {},
 		}
 
 		let StmtsAfter = &Block.stmts[Candidate.StmtIndex + 1..];
@@ -61,7 +65,7 @@ pub fn Fn(
 		let Site = Inline::Site::Fn(StmtsAfter, &Candidate.Ident);
 
 		match Live::Fn(&Candidate.Init, &StmtsAfter[..Site]) {
-			true => {}
+			true => {},
 
 			false => continue,
 		}
@@ -75,7 +79,7 @@ pub fn Fn(
 			&Candidate.Ident,
 			&Candidate.Init,
 		) {
-			true => {}
+			true => {},
 
 			false => continue,
 		}
@@ -114,10 +118,12 @@ pub fn Fn(
 		let LetEnd = LetPos + LetText.len();
 
 		let ExpandedLetEnd = match Out.as_bytes().get(LetEnd) {
-			Some(Byte) => match *Byte == b'\n' {
-				true => LetEnd + 1,
+			Some(Byte) => {
+				match *Byte == b'\n' {
+					true => LetEnd + 1,
 
-				false => LetEnd,
+					false => LetEnd,
+				}
 			},
 
 			None => LetEnd,
@@ -141,7 +147,7 @@ pub fn Fn(
 		match Deeper {
 			Some(Next) => return Ok(Some(Next)),
 
-			None => {}
+			None => {},
 		}
 	}
 

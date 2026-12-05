@@ -1,4 +1,3 @@
-
 //! # Run::Profile::Entry: one run profile
 //!
 //! ## What this is

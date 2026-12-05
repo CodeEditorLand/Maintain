@@ -1,4 +1,3 @@
-
 //! # Codegen::Run: the `Codegen` verb, one generator over the tree
 //!
 //! ## What this is
@@ -17,24 +16,21 @@
 //!
 //! ## What it refuses
 //!
-//! - Its own root: the caller resolves it, so every generator reads the
-//!   same one.
+//! - Its own root: the caller resolves it, so every generator reads the same
+//!   one.
 //! - A private dry run: every arm receives the flag and decides with it.
-//! - A second spawn site: the arms reach programs through their own
-//!   modules, which reach `Runtime::Command`.
+//! - A second spawn site: the arms reach programs through their own modules,
+//!   which reach `Runtime::Command`.
 
 use std::path::Path;
 
 use crate::Runtime::Error::Result::Type;
-
 use super::{Identity, Product, RouteManifest, Sync, Verb};
 
 /// Run one code-generation operation over the tree.
 pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<()> {
 	match Operation {
-		Verb::Enum::Product => {
-			Product::Merge::Fn(LandRoot, DryRun).map(|_| ())
-		}
+		Verb::Enum::Product => Product::Merge::Fn(LandRoot, DryRun).map(|_| ()),
 
 		Verb::Enum::Identity => Identity::Generate::Fn(LandRoot, DryRun),
 

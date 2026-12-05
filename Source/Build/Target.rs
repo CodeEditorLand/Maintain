@@ -1,4 +1,3 @@
-
 //! # Build::Target: the platform a build targets
 //!
 //! ## What this is

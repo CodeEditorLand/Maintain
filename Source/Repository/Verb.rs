@@ -1,4 +1,3 @@
-
 //! # Repository::Verb: the closed set of repository operations
 //!
 //! ## What this is
@@ -18,10 +17,10 @@
 //!
 //! - A free-form name: the parser accepts only these variants, so a typo is
 //!   refused before any repository is opened.
-//! - A second list: the help text and the dispatcher read this set, so
-//!   there is no parallel table to fall out of step.
-//! - A lowercase command value: every variant states its `#[value(name)]`,
-//!   so the command surface is PascalCase like the rest of `Maintain`.
+//! - A second list: the help text and the dispatcher read this set, so there is
+//!   no parallel table to fall out of step.
+//! - A lowercase command value: every variant states its `#[value(name)]`, so
+//!   the command surface is PascalCase like the rest of `Maintain`.
 //! - Behaviour: an operation names what to do, never how.
 
 use clap::ValueEnum;

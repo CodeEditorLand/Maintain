@@ -19,12 +19,12 @@
 //!
 //! ## What it refuses
 //!
-//! - A write in a dry run: the flag prints every removal, creation and
-//!   marker write, and touches nothing.
+//! - A write in a dry run: the flag prints every removal, creation and marker
+//!   write, and touches nothing.
 //! - A guessed profile: the current profile is the `PROFILE` the caller
 //!   exported, which is what the shell required.
-//! - A missing marker: an absent marker reads as an empty profile, so the
-//!   first build cleans exactly once.
+//! - A missing marker: an absent marker reads as an empty profile, so the first
+//!   build cleans exactly once.
 //!
 //! Implementation detail: `Remove`, `Create` and `Write` are the three file
 //! steps, used by `Fn` alone.
@@ -48,17 +48,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		println!("marker\tprofile\t{} -> {}", Last, Current);
 
 		Remove(&LandRoot.join("Element/Output/Configuration"), DryRun)?;
-		Remove(
-			&LandRoot.join("Element/Output/Target/Microsoft"),
-			DryRun,
-		)?;
+		Remove(&LandRoot.join("Element/Output/Target/Microsoft"), DryRun)?;
 		Create(&LandRoot.join("Element/Output/Target"), DryRun)?;
 		Write(&Marker, &Current, DryRun)?;
 	}
 
-	let Electron = std::env::var("Electron")
-		.map(|Each| Each == "true")
-		.unwrap_or(false);
+	let Electron =
+		std::env::var("Electron").map(|Each| Each == "true").unwrap_or(false);
 
 	if Electron {
 		let Workbench = LandRoot.join(concat!(
@@ -69,14 +65,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		if !Workbench.is_file() {
 			println!("marker\telectron\tdesktop workbench missing");
 
-			Remove(
-				&LandRoot.join("Element/Output/Configuration"),
-				DryRun,
-			)?;
-			Remove(
-				&LandRoot.join("Element/Output/Target/Microsoft"),
-				DryRun,
-			)?;
+			Remove(&LandRoot.join("Element/Output/Configuration"), DryRun)?;
+			Remove(&LandRoot.join("Element/Output/Target/Microsoft"), DryRun)?;
 		}
 	}
 
@@ -120,12 +110,12 @@ fn Write(At:&Path, Text:&str, DryRun:bool) -> Type<()> {
 			match At.parent() {
 				Some(Parent) => {
 					fs::create_dir_all(Parent)?;
-				}
+				},
 
-				None => {}
+				None => {},
 			}
 
 			fs::write(At, Text).map_err(Enum::IO)
-		}
+		},
 	}
 }

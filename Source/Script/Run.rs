@@ -21,16 +21,14 @@
 //!
 //! ## What it refuses
 //!
-//! - Its own root: the caller resolves it, so every script reads the same
-//!   one.
+//! - Its own root: the caller resolves it, so every script reads the same one.
 //! - A private dry run: every arm receives the flag and decides with it.
-//! - A second spawn site: the arms reach programs through their own
-//!   modules, which reach `Runtime::Command`.
+//! - A second spawn site: the arms reach programs through their own modules,
+//!   which reach `Runtime::Command`.
 
 use std::path::Path;
 
 use crate::Runtime::Error::Result::Type;
-
 use super::{Action, Capture, Clean, Environment, Marker, Profile, Sign, Verb};
 
 /// Run one script operation over the tree.
@@ -44,16 +42,18 @@ pub fn Fn(
 	DryRun:bool,
 ) -> Type<()> {
 	match Operation {
-		Verb::Enum::Profile => Profile::Fn(
-			LandRoot,
-			match Chosen {
-				Some(Picked) => Picked,
+		Verb::Enum::Profile => {
+			Profile::Fn(
+				LandRoot,
+				match Chosen {
+					Some(Picked) => Picked,
 
-				None => Action::Enum::List,
-			},
-			Name,
-			DryRun,
-		),
+					None => Action::Enum::List,
+				},
+				Name,
+				DryRun,
+			)
+		},
 
 		Verb::Enum::Environment => Environment::Fn(LandRoot, DryRun),
 

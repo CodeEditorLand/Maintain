@@ -1,4 +1,3 @@
-
 //! # Policy::Scope: where Land looks for manifests
 //!
 //! ## What this is
@@ -13,8 +12,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A manifest list: the walk finds manifests, the scope does not name
-//!   them, and a hand-written list would go stale on the first new crate.
+//! - A manifest list: the walk finds manifests, the scope does not name them,
+//!   and a hand-written list would go stale on the first new crate.
 //! - A depth limit: the walk is bounded by the roots and the exclusions.
 
 use serde::{Deserialize, Serialize};

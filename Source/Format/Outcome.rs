@@ -1,4 +1,3 @@
-
 //! # Format::Outcome: the record of one pass over one file
 //!
 //! ## What this is
@@ -19,10 +18,10 @@
 //!
 //! ## What it refuses
 //!
-//! - A message: the reason a file was skipped is the pass's business, and
-//!   a free-form string here would become a second log.
-//! - A duration: a formatter is measured by what it wrote, not by how long
-//!   it took.
+//! - A message: the reason a file was skipped is the pass's business, and a
+//!   free-form string here would become a second log.
+//! - A duration: a formatter is measured by what it wrote, not by how long it
+//!   took.
 //! - A count: one outcome is one file, so the tally is the caller's.
 
 use std::path::PathBuf;

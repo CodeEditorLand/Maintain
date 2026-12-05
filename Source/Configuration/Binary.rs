@@ -1,4 +1,3 @@
-
 //! # Configuration::Binary: how the product is named and shipped
 //!
 //! ## What this is

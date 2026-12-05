@@ -1,4 +1,3 @@
-
 //! # Update::Tools: probe the inventory and install what is absent
 //!
 //! ## What this is
@@ -23,12 +22,12 @@
 //!
 //! - A second spawn site: every probe and every installer goes through
 //!   `Runtime::Command`.
-//! - A silent pass: an absent entry is printed as missing with the command
-//!   that fixes it, and the verb exits non-zero.
+//! - A silent pass: an absent entry is printed as missing with the command that
+//!   fixes it, and the verb exits non-zero.
 //! - A blind install: an entry that is already present is never touched, so
 //!   re-running the verb is safe.
-//! - An install the caller did not ask for: without `--Install` nothing is
-//!   run, whatever is missing.
+//! - An install the caller did not ask for: without `--Install` nothing is run,
+//!   whatever is missing.
 //!
 //! Implementation detail: `Load`, `Inspect`, `Read`, `Empty`, `Install`,
 //! `Launch`, `Probe`, `Head`, `Preset`, `Platform` and `Word` are used by
@@ -37,9 +36,13 @@
 
 use std::{collections::BTreeMap, path::Path};
 
-use crate::Runtime::Command;
-use crate::Runtime::Error::{Enum, Result::Type};
-use crate::Update::Require::{Kind, Package, Status, Struct};
+use crate::{
+	Runtime::{
+		Command,
+		Error::{Enum, Result::Type},
+	},
+	Update::Require::{Kind, Package, Status, Struct},
+};
 
 /// The `Tools` operation: install what was asked for, then report.
 pub fn Fn(LandRoot:&Path, Provision:bool, DryRun:bool) -> Type<()> {
@@ -49,12 +52,7 @@ pub fn Fn(LandRoot:&Path, Provision:bool, DryRun:bool) -> Type<()> {
 		for Each in &Require.Packages {
 			let Present = Install(Each, LandRoot, DryRun)?;
 
-			println!(
-				"\t{}\t{}@{}",
-				Word(Present),
-				Each.Name,
-				Each.Version
-			);
+			println!("\t{}\t{}@{}", Word(Present), Each.Name, Each.Version);
 		}
 	}
 
@@ -95,10 +93,7 @@ fn Load(LandRoot:&Path) -> Type<Struct> {
 
 	let Packages = Read(&Base.join("Packages.json"))?;
 
-	Ok(Struct {
-		Binaries: Binaries.Binaries,
-		Packages: Packages.Packages,
-	})
+	Ok(Struct { Binaries:Binaries.Binaries, Packages:Packages.Packages })
 }
 
 /// Probe every entry of one requirement, in inventory order.
@@ -106,12 +101,7 @@ fn Inspect(Require:&Struct) -> Vec<Status::Struct> {
 	let mut Out:Vec<Status::Struct> = Vec::new();
 
 	for Each in &Require.Binaries {
-		Out.push(Probe(
-			&Each.Name,
-			&Each.Probe,
-			&Each.Why,
-			&Each.Installers,
-		));
+		Out.push(Probe(&Each.Name, &Each.Probe, &Each.Why, &Each.Installers));
 	}
 
 	for Each in &Require.Packages {
@@ -131,25 +121,21 @@ fn Read(At:&Path) -> Type<Struct> {
 	let Text = match std::fs::read_to_string(At) {
 		Ok(Text) => Text,
 
-		Err(Cause) => match Cause.kind() {
-			std::io::ErrorKind::NotFound => return Ok(Empty()),
+		Err(Cause) => {
+			match Cause.kind() {
+				std::io::ErrorKind::NotFound => return Ok(Empty()),
 
-			_ => return Err(Enum::IO(Cause)),
+				_ => return Err(Enum::IO(Cause)),
+			}
 		},
 	};
 
-	serde_json::from_str(&Text).map_err(|Cause| {
-		Enum::Manifest(format!("{}: {}", At.display(), Cause))
-	})
+	serde_json::from_str(&Text)
+		.map_err(|Cause| Enum::Manifest(format!("{}: {}", At.display(), Cause)))
 }
 
 /// An inventory with nothing in it.
-fn Empty() -> Struct {
-	Struct {
-		Binaries: Vec::new(),
-		Packages: Vec::new(),
-	}
-}
+fn Empty() -> Struct { Struct { Binaries:Vec::new(), Packages:Vec::new() } }
 
 /// Install one package if it is missing, and report whether it is present.
 fn Install(
@@ -166,13 +152,7 @@ fn Install(
 	let Line = Preset(&Package.Installers);
 
 	if !Line.is_empty() {
-		return Launch(
-			"/bin/sh",
-			&["-c", Line],
-			LandRoot,
-			Program,
-			DryRun,
-		);
+		return Launch("/bin/sh", &["-c", Line], LandRoot, Program, DryRun);
 	}
 
 	match Package.Kind {
@@ -186,21 +166,23 @@ fn Install(
 				Program,
 				DryRun,
 			)
-		}
+		},
 
-		Kind::Enum::Cargo => Launch(
-			"cargo",
-			&[
-				"install",
-				"--locked",
-				Package.Name.as_str(),
-				"--version",
-				Package.Version.as_str(),
-			],
-			LandRoot,
-			Program,
-			DryRun,
-		),
+		Kind::Enum::Cargo => {
+			Launch(
+				"cargo",
+				&[
+					"install",
+					"--locked",
+					Package.Name.as_str(),
+					"--version",
+					Package.Version.as_str(),
+				],
+				LandRoot,
+				Program,
+				DryRun,
+			)
+		},
 
 		Kind::Enum::System => Ok(false),
 	}
@@ -238,11 +220,8 @@ fn Probe(
 ) -> Status::Struct {
 	let Program = Head(Args);
 
-	let Rest:Vec<&str> = Args
-		.iter()
-		.skip(1)
-		.map(|Each| Each.as_str())
-		.collect();
+	let Rest:Vec<&str> =
+		Args.iter().skip(1).map(|Each| Each.as_str()).collect();
 
 	let Present = Command::Has::Fn(Program);
 
@@ -253,11 +232,11 @@ fn Probe(
 	};
 
 	Status::Struct {
-		Name: Name.to_string(),
+		Name:Name.to_string(),
 		Version,
 		Present,
-		Why: Why.to_string(),
-		Install: Preset(Installers).to_string(),
+		Why:Why.to_string(),
+		Install:Preset(Installers).to_string(),
 	}
 }
 
@@ -280,9 +259,7 @@ fn Preset(Installers:&BTreeMap<String, String>) -> &str {
 }
 
 /// The word the inventory files use for this platform.
-fn Platform() -> &'static str {
-	std::env::consts::OS
-}
+fn Platform() -> &'static str { std::env::consts::OS }
 
 /// The word the report prints for one finding.
 fn Word(Present:bool) -> &'static str {

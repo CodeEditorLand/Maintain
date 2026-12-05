@@ -1,4 +1,3 @@
-
 //! # Run::Environment::Validate: the environment validator
 //!
 //! ## What this is
@@ -25,34 +24,32 @@ pub fn Fn(Env:&HashMap<String, String>) -> Vec<String> {
 	let mut Errors = Vec::new();
 
 	match Env.contains_key("NODE_VERSION") {
-		true => {}
+		true => {},
 
 		false => {
 			Errors.push(
 				"NODE_VERSION environment variable is required".to_string(),
 			);
-		}
+		},
 	}
 
 	match Env.contains_key("NODE_ENV") {
-		true => {}
+		true => {},
 
 		false => {
 			Errors
 				.push("NODE_ENV environment variable is required".to_string());
-		}
+		},
 	}
 
 	let Workbenches = ["Browser", "Wind", "Mountain", "Electron"];
 
 	let HasWorkbench = Workbenches.iter().any(|Name| {
-		Env.get(*Name)
-			.map(|Value| Value == "true")
-			.unwrap_or(false)
+		Env.get(*Name).map(|Value| Value == "true").unwrap_or(false)
 	});
 
 	match HasWorkbench {
-		true => {}
+		true => {},
 
 		false => {
 			Errors.push(
@@ -62,7 +59,7 @@ pub fn Fn(Env:&HashMap<String, String>) -> Vec<String> {
 				)
 				.to_string(),
 			);
-		}
+		},
 	}
 
 	match Env.get("LIVE_RELOAD_PORT") {
@@ -74,22 +71,22 @@ pub fn Fn(Env:&HashMap<String, String>) -> Vec<String> {
 							Errors.push(
 								"LIVE_RELOAD_PORT cannot be 0".to_string(),
 							);
-						}
+						},
 
-						false => {}
+						false => {},
 					}
-				}
+				},
 
 				Err(_Cause) => {
 					Errors.push(
 						"LIVE_RELOAD_PORT must be a valid port number"
 							.to_string(),
 					);
-				}
+				},
 			}
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	Errors

@@ -1,4 +1,3 @@
-
 //! # Format::Rust: format every Rust file in one tree with `rustfmt`
 //!
 //! ## What this is
@@ -28,21 +27,19 @@
 //!
 //! ## What it refuses
 //!
-//! - A per-file call: `rustfmt` pays a startup cost per process, so the
-//!   paths arrive in batches and one call carries each batch.
+//! - A per-file call: `rustfmt` pays a startup cost per process, so the paths
+//!   arrive in batches and one call carries each batch.
 //! - A failure that aborts the run: a file whose `mod` declarations do not
 //!   resolve is reported and the next batch still runs, because the ported
 //!   script kept formatting after exactly that failure.
 //! - A configuration argument: `rustfmt` finds `rustfmt.toml` by walking up
-//!   from each file, so naming it here would be a second copy of the
-//!   search.
+//!   from each file, so naming it here would be a second copy of the search.
 //!
 //! Implementation detail: `Batch` is the chunk size, used only by `Fn`.
 
 use std::path::{Path, PathBuf};
 
-use crate::Runtime::Command;
-use crate::Runtime::Error::Result::Type;
+use crate::Runtime::{Command, Error::Result::Type};
 
 /// How many files one `rustfmt` call receives.
 const Batch:usize = 25;
@@ -50,28 +47,25 @@ const Batch:usize = 25;
 /// Format every Rust file in one tree.
 pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
 	for Each in Paths.chunks(Batch) {
-		let mut Args:Vec<String> = vec![
-			"--edition".to_string(),
-			"2024".to_string(),
-		];
+		let mut Args:Vec<String> =
+			vec!["--edition".to_string(), "2024".to_string()];
 
 		for At in Each {
 			Args.push(At.display().to_string());
 		}
 
-		let Borrowed:Vec<&str> =
-			Args.iter().map(|Arg| Arg.as_str()).collect();
+		let Borrowed:Vec<&str> = Args.iter().map(|Arg| Arg.as_str()).collect();
 
 		let Done = Command::Run::Fn("rustfmt", &Borrowed, LandRoot)?;
 
 		match Done.Code {
-			0 => {}
+			0 => {},
 
 			_ => {
 				for Line in Done.Stderr.lines() {
 					eprintln!("rustfmt\t{}", Line);
 				}
-			}
+			},
 		}
 	}
 

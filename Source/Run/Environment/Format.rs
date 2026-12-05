@@ -1,4 +1,3 @@
-
 //! # Run::Environment::Format: the display rendering
 //!
 //! ## What this is

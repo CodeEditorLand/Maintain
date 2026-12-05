@@ -1,4 +1,3 @@
-
 //! # Policy::Python: how Python requirements are treated
 //!
 //! ## What this is
@@ -16,8 +15,8 @@
 //!
 //! - An invented manager: `none` is a real value and means the pass is
 //!   report-only.
-//! - A write without a manager: a verb must check this field before it
-//!   touches `requirements.txt`.
+//! - A write without a manager: a verb must check this field before it touches
+//!   `requirements.txt`.
 //! - A silent skip: `Reject` names a package the pass must leave alone.
 
 use serde::{Deserialize, Serialize};

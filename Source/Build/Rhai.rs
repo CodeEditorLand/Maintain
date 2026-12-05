@@ -1,4 +1,3 @@
-
 //! # Build::Rhai: dynamic configuration by script
 //!
 //! ## What this is
@@ -31,10 +30,15 @@ pub mod Run;
 mod Tests {
 	use std::collections::HashMap;
 
-	use crate::Build::Rhai::Engine;
-	use crate::Build::Rhai::Run;
-	use crate::Build::Rhai::Run::Outcome;
-	use crate::Configuration;
+	use crate::{
+		Build::Rhai::{Engine, Run, Run::Outcome},
+		Configuration,
+	};
+
+	/// The Land workspace root, two levels above the crate manifest.
+	fn LandRoot() -> String {
+		concat!(env!("CARGO_MANIFEST_DIR"), "/../..").to_string()
+	}
 
 	/// The variables each profile's script must produce.
 	fn ExpectedEnvVars(Name:&str) -> Vec<(&'static str, &'static str)> {
@@ -54,7 +58,7 @@ mod Tests {
 					("AIR_LOG_FILE", ""),
 					("Dependency", "Microsoft/VSCode"),
 				]
-			}
+			},
 
 			"production" => {
 				vec![
@@ -70,7 +74,7 @@ mod Tests {
 					("AIR_LOG_JSON", "false"),
 					("Dependency", "Microsoft/VSCode"),
 				]
-			}
+			},
 
 			"release" => {
 				vec![
@@ -86,7 +90,7 @@ mod Tests {
 					("AIR_LOG_JSON", "false"),
 					("Dependency", "Microsoft/VSCode"),
 				]
-			}
+			},
 
 			_ => vec![],
 		}
@@ -94,7 +98,7 @@ mod Tests {
 
 	/// Load the configuration, resolve one profile's script, and run it.
 	fn ProfileScript(Name:&str) -> Option<Outcome::Struct> {
-		let Config = Configuration::Load::Workspace::Fn(".")
+		let Config = Configuration::Load::Workspace::Fn(&LandRoot())
 			.expect("Failed to load configuration");
 
 		let Profile = Configuration::Profile::Get::Fn(&Config, Name)
@@ -106,10 +110,10 @@ mod Tests {
 			.expect("No Rhai script defined for the profile");
 
 		let FullPath =
-			std::path::Path::new(".").join(".vscode").join(ScriptPath);
+			std::path::Path::new(&LandRoot()).join(".vscode").join(ScriptPath);
 
 		match FullPath.exists() {
-			true => {}
+			true => {},
 
 			false => {
 				return None;
@@ -140,7 +144,7 @@ mod Tests {
 
 	#[test]
 	fn test_config_loader_load() {
-		let Loaded = Configuration::Load::Workspace::Fn(".");
+		let Loaded = Configuration::Load::Workspace::Fn(&LandRoot());
 
 		assert!(
 			Loaded.is_ok(),
@@ -164,10 +168,7 @@ mod Tests {
 			"Production profile"
 		);
 
-		assert!(
-			Config.Profiles.contains_key("release"),
-			"Release profile"
-		);
+		assert!(Config.Profiles.contains_key("release"), "Release profile");
 
 		assert!(
 			Config.Templates.is_some(),
@@ -177,7 +178,7 @@ mod Tests {
 
 	#[test]
 	fn test_config_loader_get_profile_debug() {
-		let Config = Configuration::Load::Workspace::Fn(".")
+		let Config = Configuration::Load::Workspace::Fn(&LandRoot())
 			.expect("Failed to load configuration");
 
 		let Profile = Configuration::Profile::Get::Fn(&Config, "debug");
@@ -205,28 +206,21 @@ mod Tests {
 
 		assert_eq!(DebugEnv.get("Debug"), Some(&"true".to_string()));
 
-		assert_eq!(
-			DebugEnv.get("NODE_ENV"),
-			Some(&"development".to_string())
-		);
+		assert_eq!(DebugEnv.get("NODE_ENV"), Some(&"development".to_string()));
 
 		assert_eq!(DebugEnv.get("RUST_LOG"), Some(&"debug".to_string()));
 	}
 
 	#[test]
 	fn test_resolve_profile_env_debug() {
-		let Config = Configuration::Load::Workspace::Fn(".")
+		let Config = Configuration::Load::Workspace::Fn(&LandRoot())
 			.expect("Failed to load configuration");
 
-		let EnvVars =
-			Configuration::Profile::Environment::Fn(&Config, "debug");
+		let EnvVars = Configuration::Profile::Environment::Fn(&Config, "debug");
 
 		assert_eq!(EnvVars.get("Debug"), Some(&"true".to_string()));
 
-		assert_eq!(
-			EnvVars.get("NODE_ENV"),
-			Some(&"development".to_string())
-		);
+		assert_eq!(EnvVars.get("NODE_ENV"), Some(&"development".to_string()));
 
 		assert!(
 			EnvVars.contains_key("MOUNTAIN_DIR"),
@@ -286,8 +280,7 @@ mod Tests {
 
 	#[test]
 	fn test_execute_profile_script_release() {
-		let Outcome =
-			ProfileScript("release").expect("Script file not found");
+		let Outcome = ProfileScript("release").expect("Script file not found");
 
 		assert!(Outcome.Success, "Script execution should report success");
 
@@ -399,7 +392,7 @@ mod Tests {
 
 	#[test]
 	fn test_env_vars_match_static_config() {
-		let Config = Configuration::Load::Workspace::Fn(".")
+		let Config = Configuration::Load::Workspace::Fn(&LandRoot())
 			.expect("Failed to load configuration");
 
 		for Name in &["debug", "production", "release"] {
@@ -413,8 +406,7 @@ mod Tests {
 				},
 			};
 
-			let Static =
-				Configuration::Profile::Environment::Fn(&Config, Name);
+			let Static = Configuration::Profile::Environment::Fn(&Config, Name);
 
 			match Static.get("Debug") {
 				Some(Expected) => {
@@ -427,9 +419,9 @@ mod Tests {
 						),
 						Name
 					);
-				}
+				},
 
-				None => {}
+				None => {},
 			}
 		}
 	}

@@ -1,4 +1,3 @@
-
 //! # Codegen::Identity::Generate: emit the identity and fan it out
 //!
 //! ## What this is
@@ -27,8 +26,8 @@
 //!
 //! - A second source: every constant and every copy reads the one
 //!   `product.json` the caller resolved.
-//! - A missing required field: the six fields every consumer needs are
-//!   refused when absent instead of being emitted as `undefined`.
+//! - A missing required field: the six fields every consumer needs are refused
+//!   when absent instead of being emitted as `undefined`.
 //! - A write in a dry run: the flag turns the write into the comparison it
 //!   would have made, and the list is printed instead.
 //!
@@ -36,14 +35,12 @@
 //! `Constant`, `Pretty`, `Differs`, `Write` and `Copy` are used by `Fn`
 //! alone.
 
-use std::{
-	fs,
-	path::Path,
+use std::{fs, path::Path};
+
+use crate::{
+	Codegen::{Emit, Product, Show},
+	Runtime::Error::{Enum, Result::Type},
 };
-
-use crate::Codegen::{Emit, Product, Show};
-use crate::Runtime::Error::{Enum, Result::Type};
-
 use super::Struct;
 
 /// The one generated TypeScript module.
@@ -72,8 +69,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	let Bytes = fs::read(&Document.Path)?;
 
 	let TypesEmit = Emit::Struct {
-		Path: At.clone(),
-		Changed: Differs(&At, Content.as_bytes())?,
+		Path:At.clone(),
+		Changed:Differs(&At, Content.as_bytes())?,
 	};
 
 	let mut Copies:Vec<Emit::Struct> = Vec::new();
@@ -82,20 +79,20 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		let To = LandRoot.join(Each);
 
 		Copies.push(Emit::Struct {
-			Path: To.clone(),
-			Changed: Differs(&To, &Bytes)?,
+			Path:To.clone(),
+			Changed:Differs(&To, &Bytes)?,
 		});
 	}
 
 	match DryRun {
-		true => {}
+		true => {},
 		false => {
 			Write(&At, &Content)?;
 
 			for Each in &Copies {
 				Copy(&Document.Path, &Each.Path)?;
 			}
-		}
+		},
 	}
 
 	Show::Fn("identity-types", &[TypesEmit]);
@@ -111,27 +108,27 @@ fn Resolve(Data:&serde_json::Value) -> Type<Struct> {
 		None => {
 			return Err(Enum::Manifest(
 				"product.json is not an object".to_string(),
-			))
-		}
+			));
+		},
 	};
 
 	Ok(Struct {
-		NameShort: Required(Object, "nameShort")?,
-		NameLong: Required(Object, "nameLong")?,
-		ApplicationName: Required(Object, "applicationName")?,
-		DataFolderName: Required(Object, "dataFolderName")?,
-		Version: Required(Object, "version")?,
-		Commit: Required(Object, "commit")?,
-		Quality: Optional(Object, "quality"),
-		URLProtocol: Required(Object, "urlProtocol")?,
-		ServerApplicationName: Required(Object, "serverApplicationName")?,
-		EmbedderIdentifier: Optional(Object, "embedderIdentifier"),
-		DarwinBundleIdentifier: Optional(Object, "darwinBundleIdentifier"),
-		LicenseURL: Optional(Object, "licenseUrl"),
-		ReportIssueURL: Optional(Object, "reportIssueUrl"),
-		ServerDataFolderName: Optional(Object, "serverDataFolderName"),
-		ExtensionsGallery: Object.get("extensionsGallery").cloned(),
-		Configuration: Data.clone(),
+		NameShort:Required(Object, "nameShort")?,
+		NameLong:Required(Object, "nameLong")?,
+		ApplicationName:Required(Object, "applicationName")?,
+		DataFolderName:Required(Object, "dataFolderName")?,
+		Version:Required(Object, "version")?,
+		Commit:Required(Object, "commit")?,
+		Quality:Optional(Object, "quality"),
+		URLProtocol:Required(Object, "urlProtocol")?,
+		ServerApplicationName:Required(Object, "serverApplicationName")?,
+		EmbedderIdentifier:Optional(Object, "embedderIdentifier"),
+		DarwinBundleIdentifier:Optional(Object, "darwinBundleIdentifier"),
+		LicenseURL:Optional(Object, "licenseUrl"),
+		ReportIssueURL:Optional(Object, "reportIssueUrl"),
+		ServerDataFolderName:Optional(Object, "serverDataFolderName"),
+		ExtensionsGallery:Object.get("extensionsGallery").cloned(),
+		Configuration:Data.clone(),
 	})
 }
 
@@ -143,10 +140,12 @@ fn Required(
 	match Object.get(Key) {
 		Some(serde_json::Value::String(Value)) => Ok(Value.clone()),
 
-		_ => Err(Enum::Manifest(format!(
-			"product.json: `{}` is missing or not a string",
-			Key
-		))),
+		_ => {
+			Err(Enum::Manifest(format!(
+				"product.json: `{}` is missing or not a string",
+				Key
+			)))
+		},
 	}
 }
 
@@ -217,9 +216,9 @@ fn Render(Identity:&Struct) -> Type<String> {
 				"ProductQuality",
 				Quality,
 			)?);
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	Out.push_str(&Constant(
@@ -240,9 +239,9 @@ fn Render(Identity:&Struct) -> Type<String> {
 				"ProductEmbedderIdentifier",
 				Embedder,
 			)?);
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	match &Identity.DarwinBundleIdentifier {
@@ -252,9 +251,9 @@ fn Render(Identity:&Struct) -> Type<String> {
 				"ProductDarwinBundleIdentifier",
 				Bundle,
 			)?);
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	match &Identity.LicenseURL {
@@ -264,9 +263,9 @@ fn Render(Identity:&Struct) -> Type<String> {
 				"ProductLicenseUrl",
 				License,
 			)?);
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	match &Identity.ReportIssueURL {
@@ -276,9 +275,9 @@ fn Render(Identity:&Struct) -> Type<String> {
 				"ProductReportIssueUrl",
 				Report,
 			)?);
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	match &Identity.ServerDataFolderName {
@@ -288,28 +287,26 @@ fn Render(Identity:&Struct) -> Type<String> {
 				"ProductServerDataFolderName",
 				Server,
 			)?);
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	match &Identity.ExtensionsGallery {
 		Some(Gallery) => {
-			Out.push_str(concat!(
-				"/** Extension gallery configuration */\n\n",
-			));
+			Out.push_str(
+				concat!("/** Extension gallery configuration */\n\n",),
+			);
 			Out.push_str(&format!(
 				"export const ProductExtensionsGallery = {} as const;\n\n",
 				Pretty(Gallery)?
 			));
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
-	Out.push_str(concat!(
-		"/** Complete product configuration object */\n\n",
-	));
+	Out.push_str(concat!("/** Complete product configuration object */\n\n",));
 	Out.push_str(&format!(
 		"export const ProductConfiguration = {} as const;\n\n",
 		Pretty(&Identity.Configuration)?
@@ -340,10 +337,12 @@ fn Differs(At:&Path, Bytes:&[u8]) -> Type<bool> {
 	let Existing = match fs::read(At) {
 		Ok(Existing) => Existing,
 
-		Err(Cause) => match Cause.kind() {
-			std::io::ErrorKind::NotFound => Vec::new(),
+		Err(Cause) => {
+			match Cause.kind() {
+				std::io::ErrorKind::NotFound => Vec::new(),
 
-			_ => return Err(Enum::IO(Cause)),
+				_ => return Err(Enum::IO(Cause)),
+			}
 		},
 	};
 
@@ -361,9 +360,9 @@ fn Write(At:&Path, Content:&str) -> Type<bool> {
 	match At.parent() {
 		Some(Parent) => {
 			fs::create_dir_all(Parent)?;
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	fs::write(At, Content)?;
@@ -384,9 +383,9 @@ fn Copy(From:&Path, To:&Path) -> Type<bool> {
 	match To.parent() {
 		Some(Parent) => {
 			fs::create_dir_all(Parent)?;
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	fs::write(To, &Bytes)?;

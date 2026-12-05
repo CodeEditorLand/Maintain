@@ -1,4 +1,3 @@
-
 //! # Format::Target: one file and the one pass that owns it
 //!
 //! ## What this is
@@ -16,10 +15,10 @@
 //!
 //! ## What it refuses
 //!
-//! - A relative path: the walk resolves it once, so a pass never guesses a
-//!   root and never joins a spelling of its own.
-//! - A second kind: a target names one pass, so a batch handed to a
-//!   program cannot mix languages.
+//! - A relative path: the walk resolves it once, so a pass never guesses a root
+//!   and never joins a spelling of its own.
+//! - A second kind: a target names one pass, so a batch handed to a program
+//!   cannot mix languages.
 //! - A status: whether the file changed is the outcome's business, not the
 //!   target's.
 

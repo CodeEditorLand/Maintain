@@ -22,25 +22,24 @@
 //!
 //! - A deletion: the destination is written, never pruned, so a copy cannot
 //!   remove work the source does not know about.
-//! - A timestamp: a file is copied because its bytes differ, not because
-//!   its date does.
-//! - A write without `--apply`: the plan is printed and the refusal says
-//!   what would unlock it.
-//! - Two contradictory flags: `--dry-run` and `--apply` together is an
-//!   error, because one of them has to be wrong.
+//! - A timestamp: a file is copied because its bytes differ, not because its
+//!   date does.
+//! - A write without `--apply`: the plan is printed and the refusal says what
+//!   would unlock it.
+//! - Two contradictory flags: `--dry-run` and `--apply` together is an error,
+//!   because one of them has to be wrong.
 //!
 //! Implementation detail: `Build`, `Same`, `Carry`, `Differing` and `Show`
 //! are the five steps of that one operation.
 
-use std::{
-	fs, io,
-	path::Path,
-};
+use std::{fs, io, path::Path};
 
 use ignore::WalkBuilder;
 
-use crate::Runtime::Error::{Enum, Result::Type};
-use crate::Transfer::{File, Struct};
+use crate::{
+	Runtime::Error::{Enum, Result::Type},
+	Transfer::{File, Struct},
+};
 
 /// Print the plan, then copy the files that differ only on request.
 pub fn Fn(
@@ -73,7 +72,7 @@ pub fn Fn(
 			println!("  written\t{}", Written);
 
 			Ok(())
-		}
+		},
 
 		false => {
 			println!("  refuse\twriting requires --apply");
@@ -81,16 +80,14 @@ pub fn Fn(
 			println!("  note\t{} files differ", Differing(&Plan));
 
 			Ok(())
-		}
+		},
 	}
 }
 
 /// Read both trees and record which files differ.
 fn Build(Source:&Path, Destination:&Path) -> Type<Struct> {
-	let Walk = WalkBuilder::new(Source)
-		.hidden(false)
-		.follow_links(false)
-		.build();
+	let Walk =
+		WalkBuilder::new(Source).hidden(false).follow_links(false).build();
 
 	let mut Files:Vec<File::Struct> = Vec::new();
 
@@ -108,7 +105,7 @@ fn Build(Source:&Path, Destination:&Path) -> Type<Struct> {
 		};
 
 		match IsFile {
-			true => {}
+			true => {},
 
 			false => continue,
 		};
@@ -124,17 +121,17 @@ fn Build(Source:&Path, Destination:&Path) -> Type<Struct> {
 		let Equal = Same(At, &Destination.join(&Relative))?;
 
 		Files.push(File::Struct {
-			Path: At.to_path_buf(),
+			Path:At.to_path_buf(),
 			Relative,
-			Same: Equal,
+			Same:Equal,
 		});
 	}
 
 	Files.sort_by(|Left, Right| Left.Relative.cmp(&Right.Relative));
 
 	Ok(Struct {
-		Source: Source.to_path_buf(),
-		Destination: Destination.to_path_buf(),
+		Source:Source.to_path_buf(),
+		Destination:Destination.to_path_buf(),
 		Files,
 	})
 }
@@ -146,10 +143,12 @@ fn Same(Left:&Path, Right:&Path) -> Type<bool> {
 	let Target = match fs::read(Right) {
 		Ok(Each) => Each,
 
-		Err(Cause) => match Cause.kind() {
-			io::ErrorKind::NotFound => return Ok(false),
+		Err(Cause) => {
+			match Cause.kind() {
+				io::ErrorKind::NotFound => return Ok(false),
 
-			_ => return Err(Enum::IO(Cause)),
+				_ => return Err(Enum::IO(Cause)),
+			}
 		},
 	};
 
@@ -170,9 +169,9 @@ fn Carry(Plan:&Struct) -> Type<usize> {
 		match At.parent() {
 			Some(Parent) => {
 				fs::create_dir_all(Parent).map_err(Enum::IO)?;
-			}
+			},
 
-			None => {}
+			None => {},
 		}
 
 		fs::copy(&Each.Path, &At).map_err(Enum::IO)?;
@@ -189,7 +188,7 @@ fn Differing(Plan:&Struct) -> usize {
 
 	for Each in &Plan.Files {
 		match Each.Same {
-			true => {}
+			true => {},
 
 			false => Count += 1,
 		}

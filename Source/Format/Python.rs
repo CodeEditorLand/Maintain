@@ -1,4 +1,3 @@
-
 //! # Format::Python: format every Python file in one tree with `ruff`
 //!
 //! ## What this is
@@ -20,21 +19,18 @@
 //!
 //! ## What it refuses
 //!
-//! - A per-file call: a spawn per file over this tree is minutes instead
-//!   of seconds, so the paths arrive in batches and one call carries each
-//!   batch.
-//! - A failure that aborts the run: a file `ruff` cannot parse is reported
-//!   and the next batch still runs, because the ported script tolerated it.
-//! - A second exclude list: `pyproject.toml` names the trees to skip, so
-//!   this module does not repeat them and cannot disagree with the
-//!   configuration.
+//! - A per-file call: a spawn per file over this tree is minutes instead of
+//!   seconds, so the paths arrive in batches and one call carries each batch.
+//! - A failure that aborts the run: a file `ruff` cannot parse is reported and
+//!   the next batch still runs, because the ported script tolerated it.
+//! - A second exclude list: `pyproject.toml` names the trees to skip, so this
+//!   module does not repeat them and cannot disagree with the configuration.
 //!
 //! Implementation detail: `Batch` is the chunk size, used only by `Fn`.
 
 use std::path::{Path, PathBuf};
 
-use crate::Runtime::Command;
-use crate::Runtime::Error::Result::Type;
+use crate::Runtime::{Command, Error::Result::Type};
 
 /// How many files one `ruff` call receives.
 const Batch:usize = 100;
@@ -48,19 +44,18 @@ pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
 			Args.push(At.display().to_string());
 		}
 
-		let Borrowed:Vec<&str> =
-			Args.iter().map(|Arg| Arg.as_str()).collect();
+		let Borrowed:Vec<&str> = Args.iter().map(|Arg| Arg.as_str()).collect();
 
 		let Done = Command::Run::Fn("ruff", &Borrowed, LandRoot)?;
 
 		match Done.Code {
-			0 => {}
+			0 => {},
 
 			_ => {
 				for Line in Done.Stderr.lines() {
 					eprintln!("ruff\t{}", Line);
 				}
-			}
+			},
 		}
 	}
 

@@ -1,4 +1,3 @@
-
 //! # Format::LineEnding: normalise a text file's endings and last newline
 //!
 //! ## What this is
@@ -23,24 +22,26 @@
 //!
 //! ## What it refuses
 //!
-//! - A seam call: this is a byte rule over a file the pass already opened,
-//!   so it never spawns a program and never depends on one being installed.
-//! - A binary file: the first eight kilobytes are inspected for a null
-//!   byte, which is the test the ported tool applied, so an image or an
-//!   archive is skipped and reported rather than rewritten.
+//! - A seam call: this is a byte rule over a file the pass already opened, so
+//!   it never spawns a program and never depends on one being installed.
+//! - A binary file: the first eight kilobytes are inspected for a null byte,
+//!   which is the test the ported tool applied, so an image or an archive is
+//!   skipped and reported rather than rewritten.
 //! - A byte-order mark: the pass rewrites line endings only, so a file that
-//!   opens with one keeps it. Stripping it is a separate decision and not
-//!   this rule.
-//! - A write that changes nothing: a file already ending its lines with
-//!   `\n` is left untouched, so a run over a clean tree touches no inode.
+//!   opens with one keeps it. Stripping it is a separate decision and not this
+//!   rule.
+//! - A write that changes nothing: a file already ending its lines with `\n` is
+//!   left untouched, so a run over a clean tree touches no inode.
 //!
 //! Implementation detail: `Span`, `Skipped`, `Binary` and `Normalise` are
 //! the rule's own, used only by `Fn`.
 
 use std::fs;
 
-use crate::Format::{Outcome, Target};
-use crate::Runtime::Error::Result::Type;
+use crate::{
+	Format::{Outcome, Target},
+	Runtime::Error::Result::Type,
+};
 
 /// How many leading bytes are inspected before a file is called binary.
 const Span:usize = 8000;
@@ -63,30 +64,30 @@ pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
 
 	if Normalised == Text {
 		return Ok(Outcome::Struct {
-			Path: Target.Path.clone(),
-			Kind: Target.Kind,
-			Changed: false,
-			Skipped: false,
+			Path:Target.Path.clone(),
+			Kind:Target.Kind,
+			Changed:false,
+			Skipped:false,
 		});
 	}
 
 	fs::write(&Target.Path, Normalised.as_bytes())?;
 
 	Ok(Outcome::Struct {
-		Path: Target.Path.clone(),
-		Kind: Target.Kind,
-		Changed: true,
-		Skipped: false,
+		Path:Target.Path.clone(),
+		Kind:Target.Kind,
+		Changed:true,
+		Skipped:false,
 	})
 }
 
 /// The outcome of a file this pass will not rewrite.
 fn Skipped(Target:&Target::Struct) -> Outcome::Struct {
 	Outcome::Struct {
-		Path: Target.Path.clone(),
-		Kind: Target.Kind,
-		Changed: false,
-		Skipped: true,
+		Path:Target.Path.clone(),
+		Kind:Target.Kind,
+		Changed:false,
+		Skipped:true,
 	}
 }
 

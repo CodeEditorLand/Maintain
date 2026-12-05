@@ -1,4 +1,3 @@
-
 //! # Manifest::NPMEntry: one dependency declaration of a `package.json`
 //!
 //! ## What this is
@@ -16,12 +15,12 @@
 //!
 //! ## What it refuses
 //!
-//! - A flattened name: two blocks may declare the same package, and a map
-//!   keyed by name would silently keep one of them.
+//! - A flattened name: two blocks may declare the same package, and a map keyed
+//!   by name would silently keep one of them.
 //! - A range: the value is the string the file holds, so the caller decides
 //!   what a specifier means.
-//! - A line: JSON is parsed and re-serialised, so there is no line to point
-//!   at and none is offered.
+//! - A line: JSON is parsed and re-serialised, so there is no line to point at
+//!   and none is offered.
 
 /// One dependency declaration of a `package.json`.
 #[derive(Debug, Clone)]

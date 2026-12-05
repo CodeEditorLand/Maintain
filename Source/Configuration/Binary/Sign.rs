@@ -1,4 +1,3 @@
-
 //! # Configuration::Binary::Sign: how each platform is signed
 //!
 //! ## What this is

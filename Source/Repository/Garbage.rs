@@ -1,4 +1,3 @@
-
 //! # Repository::Garbage: pack loose objects and expire unreachable ones
 //!
 //! ## What this is
@@ -22,10 +21,10 @@
 //!
 //! ## What it refuses
 //!
-//! - A silent shell-out: the seam call is the whole body, and this doc
-//!   names what would retire it.
-//! - A failure that stops the tree: a non-zero exit is reported per
-//!   repository, because one locked index must not end the pass.
+//! - A silent shell-out: the seam call is the whole body, and this doc names
+//!   what would retire it.
+//! - A failure that stops the tree: a non-zero exit is reported per repository,
+//!   because one locked index must not end the pass.
 //! - A write on a plan: `DryRun` returns before the seam is reached.
 
 use crate::Runtime::Error::Result::Type;

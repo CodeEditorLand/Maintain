@@ -1,4 +1,3 @@
-
 //! # CLI::Build::Verb: the build subcommands
 //!
 //! ## What this is
@@ -20,8 +19,7 @@
 
 use clap::Subcommand;
 
-use crate::Configuration::Output::Format;
-use crate::Configuration::Parse::Profile;
+use crate::Configuration::{Output::Format, Parse::Profile};
 
 /// The build subcommands.
 #[derive(Subcommand, Debug, Clone)]
@@ -31,11 +29,11 @@ pub enum Enum {
 	Build {
 		/// The build profile to use.
 		#[arg(long = "Profile", short = 'p', value_parser = Profile::Fn)]
-		Profile: String,
+		Profile:String,
 
 		/// Print the resolved configuration and build nothing.
 		#[arg(long = "DryRun")]
-		DryRun: bool,
+		DryRun:bool,
 	},
 
 	/// List every available build profile.
@@ -43,21 +41,21 @@ pub enum Enum {
 	ListProfiles {
 		/// Show detailed information for each profile.
 		#[arg(long = "Verbose", short = 'v')]
-		Verbose: bool,
+		Verbose:bool,
 	},
 
 	/// Show the details of one build profile.
 	#[command(name = "ShowProfile")]
 	ShowProfile {
 		/// The profile to show.
-		Profile: String,
+		Profile:String,
 	},
 
 	/// Validate one build profile.
 	#[command(name = "ValidateProfile")]
 	ValidateProfile {
 		/// The profile to validate.
-		Profile: String,
+		Profile:String,
 	},
 
 	/// Show the environment resolution of one profile.
@@ -65,10 +63,10 @@ pub enum Enum {
 	Resolve {
 		/// The profile to resolve.
 		#[arg(long = "Profile", short = 'p')]
-		Profile: String,
+		Profile:String,
 
 		/// The output format.
 		#[arg(long = "Format", short = 'f', default_value = "Table")]
-		Format: Format::Enum,
+		Format:Format::Enum,
 	},
 }

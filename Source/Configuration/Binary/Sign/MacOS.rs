@@ -1,4 +1,3 @@
-
 //! # Configuration::Binary::Sign::MacOS: the macOS signing settings
 //!
 //! ## What this is
@@ -15,8 +14,7 @@
 //!
 //! ## What it refuses
 //!
-//! - A secret: the identity is a name, and the material stays in the
-//!   keychain.
+//! - A secret: the identity is a name, and the material stays in the keychain.
 //! - A derived key: `hardenedRuntime` keeps the file's camel spelling while
 //!   every other key is pinned too.
 //! - A default: an absent switch is `None`.

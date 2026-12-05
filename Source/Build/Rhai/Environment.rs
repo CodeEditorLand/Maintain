@@ -1,4 +1,3 @@
-
 //! # Build::Rhai::Environment: merge the environment layers
 //!
 //! ## What this is
@@ -54,14 +53,14 @@ pub fn Fn(
 				match (Key.into_string(), Value.into_string()) {
 					(Ok(KeyText), Ok(ValueText)) => {
 						Resolved.insert(KeyText, ValueText);
-					}
+					},
 
-					_ => {}
+					_ => {},
 				}
 			}
-		}
+		},
 
-		false => {}
+		false => {},
 	}
 
 	// Template values are the lowest priority.
@@ -141,8 +140,7 @@ fn ExpandVariables(EnvVars:&mut HashMap<String, String>) {
 				},
 			};
 
-			let VarName =
-				Expanded[AbsOpen + 2..AbsOpen + Close].to_string();
+			let VarName = Expanded[AbsOpen + 2..AbsOpen + Close].to_string();
 
 			match Original.get(&VarName) {
 				Some(Replacement) => {
@@ -153,7 +151,7 @@ fn ExpandVariables(EnvVars:&mut HashMap<String, String>) {
 
 					// Continue from after the replacement.
 					Start = AbsOpen + Replacement.len();
-				}
+				},
 
 				None => {
 					// Not a known variable: skip past the reference.

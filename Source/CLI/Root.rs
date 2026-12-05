@@ -1,4 +1,3 @@
-
 //! # CLI::Root: the parser that owns the verb
 //!
 //! ## What this is
@@ -31,5 +30,5 @@ use clap::Parser;
 pub struct Struct {
 	/// The verb to run, or none when the binary was started bare.
 	#[command(subcommand)]
-	pub Verb: Option<crate::CLI::Verb::Enum>,
+	pub Verb:Option<crate::CLI::Verb::Enum>,
 }

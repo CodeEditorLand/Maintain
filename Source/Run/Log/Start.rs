@@ -1,4 +1,3 @@
-
 //! # Run::Log::Start: the start line
 //!
 //! ## What this is

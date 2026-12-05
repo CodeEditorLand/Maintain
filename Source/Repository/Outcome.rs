@@ -1,4 +1,3 @@
-
 //! # Repository::Outcome: turn a seam result into the one line a verb prints
 //!
 //! ## What this is
@@ -18,18 +17,15 @@
 //!
 //! ## What it refuses
 //!
-//! - An error for a non-zero exit: a submodule mid-fetch is a fact to
-//!   report, not a reason to abandon the rest of the tree.
+//! - An error for a non-zero exit: a submodule mid-fetch is a fact to report,
+//!   not a reason to abandon the rest of the tree.
 //! - A whole stream: only the first line of standard error is quoted, so a
 //!   verbose program cannot bury the report it is part of.
-//! - A verdict without a name: the caller says what ran, so the line says
-//!   which operation failed.
+//! - A verdict without a name: the caller says what ran, so the line says which
+//!   operation failed.
 
 /// Render one seam result as the line a repository verb prints.
-pub fn Fn(
-	What:&str,
-	Done:&crate::Runtime::Command::Output::Struct,
-) -> String {
+pub fn Fn(What:&str, Done:&crate::Runtime::Command::Output::Struct) -> String {
 	if Done.Code == 0 {
 		return format!("{} ok", What);
 	}

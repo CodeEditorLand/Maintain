@@ -1,4 +1,3 @@
-
 //! # Manifest::Cargo: scan and rewrite the entries of a `Cargo.toml`
 //!
 //! ## What this is
@@ -23,14 +22,14 @@
 //!
 //! ## What it refuses
 //!
-//! - A TOML round-trip: the document is never parsed as a whole, so nothing
-//!   can be reordered or reformatted.
-//! - A continuation line: while an inline table is still open, no line is
-//!   read as a declaration, so a `version = "..."` inside a multi-line
-//!   table is never mistaken for a dependency of that name.
-//! - A guessed line: a version that sits on a continuation line of a
-//!   multi-line table is refused, because the recorded line does not hold
-//!   the token the write would replace.
+//! - A TOML round-trip: the document is never parsed as a whole, so nothing can
+//!   be reordered or reformatted.
+//! - A continuation line: while an inline table is still open, no line is read
+//!   as a declaration, so a `version = "..."` inside a multi-line table is
+//!   never mistaken for a dependency of that name.
+//! - A guessed line: a version that sits on a continuation line of a multi-line
+//!   table is refused, because the recorded line does not hold the token the
+//!   write would replace.
 //!
 //! Implementation detail: `Sections`, `Quote`, `Header`, `Dependency`,
 //! `Braces`, `Split`, `Key`, `Value`, `Quoted` and `Inline` are used by `Fn`
@@ -38,8 +37,10 @@
 
 use std::{fs, path::Path};
 
-use crate::Manifest::{CargoEntry, CargoFile};
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::{
+	Manifest::{CargoEntry, CargoFile},
+	Runtime::Error::{Enum, Result::Type},
+};
 
 pub mod SetVersion;
 pub mod Text;
@@ -86,9 +87,9 @@ pub fn Fn(At:&Path) -> Type<CargoFile::Struct> {
 				Section = Name;
 
 				continue;
-			}
+			},
 
-			None => {}
+			None => {},
 		}
 
 		if !Dependency(&Section) || Trimmed.starts_with('#') {
@@ -100,25 +101,23 @@ pub fn Fn(At:&Path) -> Type<CargoFile::Struct> {
 		};
 
 		match Value(Rest) {
-			Some((Version, Exact)) => Entries.push(CargoEntry::Struct {
-				Name: Name.to_string(),
-				Section: Section.clone(),
-				Version: Some(Version),
-				Exact,
-				Line: Index,
-			}),
+			Some((Version, Exact)) => {
+				Entries.push(CargoEntry::Struct {
+					Name:Name.to_string(),
+					Section:Section.clone(),
+					Version:Some(Version),
+					Exact,
+					Line:Index,
+				})
+			},
 
-			None => {}
+			None => {},
 		}
 
 		Open = Braces(Rest).max(0);
 	}
 
-	Ok(CargoFile::Struct {
-		Path: At.to_path_buf(),
-		Lines,
-		Entries,
-	})
+	Ok(CargoFile::Struct { Path:At.to_path_buf(), Lines, Entries })
 }
 
 /// The section name a `[header]` line declares.
@@ -163,7 +162,7 @@ fn Braces(Line:&str) -> i32 {
 				if Quoted {
 					Escaped = true;
 				}
-			}
+			},
 
 			Quote => Quoted = !Quoted,
 
@@ -171,15 +170,15 @@ fn Braces(Line:&str) -> i32 {
 				if !Quoted {
 					Depth += 1;
 				}
-			}
+			},
 
 			'}' => {
 				if !Quoted {
 					Depth -= 1;
 				}
-			}
+			},
 
-			_ => {}
+			_ => {},
 		}
 	}
 

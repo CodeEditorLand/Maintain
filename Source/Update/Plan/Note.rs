@@ -1,4 +1,3 @@
-
 //! # Update::Plan::Note: something a reader is owed that is not an action
 //!
 //! ## What this is

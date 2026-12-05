@@ -1,4 +1,3 @@
-
 //! # Run::Profile::Merge: the profile merge
 //!
 //! ## What this is
@@ -23,12 +22,9 @@ pub fn Fn(Base:&Profile, Override:&Profile) -> Profile {
 			.clone()
 			.or_else(|| Base.Description.clone()),
 
-		Workbench:Override
-			.Workbench
-			.clone()
-			.or_else(|| Base.Workbench.clone()),
+		Workbench:Override.Workbench.clone().or_else(|| Base.Workbench.clone()),
 
-		Env: {
+		Env:{
 			let mut Env = Base.Env.clone().unwrap_or_default();
 
 			match &Override.Env {
@@ -36,9 +32,9 @@ pub fn Fn(Base:&Profile, Override:&Profile) -> Profile {
 					for (Key, Value) in OverrideEnv {
 						Env.insert(Key.clone(), Value.clone());
 					}
-				}
+				},
 
-				None => {}
+				None => {},
 			}
 
 			match Env.is_empty() {
@@ -48,9 +44,6 @@ pub fn Fn(Base:&Profile, Override:&Profile) -> Profile {
 			}
 		},
 
-		RunConfig:Override
-			.RunConfig
-			.clone()
-			.or_else(|| Base.RunConfig.clone()),
+		RunConfig:Override.RunConfig.clone().or_else(|| Base.RunConfig.clone()),
 	}
 }

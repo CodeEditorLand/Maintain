@@ -1,4 +1,3 @@
-
 //! # Eliminate::Transform::StmtTokensMatch: two statements, same tokens
 //!
 //! ## What this is

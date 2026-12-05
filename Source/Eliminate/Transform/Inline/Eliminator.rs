@@ -1,4 +1,3 @@
-
 //! # Eliminate::Transform::Inline::Eliminator: remove, bottom-up
 //!
 //! ## What this is
@@ -23,7 +22,6 @@
 use syn::visit_mut::{VisitMut, visit_block_mut};
 
 use crate::Eliminate::Transform::{Collect, Count, Live, Safe};
-
 use super::{Site, Substitute};
 
 /// The transformer that removes single-use bindings.
@@ -37,11 +35,7 @@ pub struct Struct<'a> {
 impl<'a> Struct<'a> {
 	/// A transformer for one pass over one tree.
 	pub fn New(Options:&'a crate::Eliminate::Options::Struct) -> Self {
-		Self {
-			Changed:false,
-
-			Options,
-		}
+		Self { Changed:false, Options }
 	}
 
 	/// Remove bindings from one block until none is eligible.
@@ -53,7 +47,7 @@ impl<'a> Struct<'a> {
 
 			for Candidate in &Candidates {
 				match Safe::Fn(&Candidate.Init, self.Options.MaxSize) {
-					true => {}
+					true => {},
 
 					false => continue,
 				}
@@ -66,7 +60,7 @@ impl<'a> Struct<'a> {
 				match RefCount != 1 || InClosure || InLoop {
 					true => continue,
 
-					false => {}
+					false => {},
 				}
 
 				// The statements between the declaration and the use site
@@ -74,7 +68,7 @@ impl<'a> Struct<'a> {
 				let SiteIndex = Site::Fn(StmtsAfter, &Candidate.Ident);
 
 				match Live::Fn(&Candidate.Init, &StmtsAfter[..SiteIndex]) {
-					true => {}
+					true => {},
 
 					false => continue,
 				}
@@ -94,14 +88,14 @@ impl<'a> Struct<'a> {
 						DidChange = true;
 
 						break;
-					}
+					},
 
-					false => {}
+					false => {},
 				}
 			}
 
 			match DidChange {
-				true => {}
+				true => {},
 
 				false => break,
 			}

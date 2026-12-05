@@ -1,4 +1,3 @@
-
 //! # Update::Require::Binary: one program the pass needs, and its proof
 //!
 //! ## What this is
@@ -23,10 +22,8 @@
 //! ## What it refuses
 //!
 //! - A version: a program reports its own, so the entry never pins one.
-//! - A shell: the probe is a program and its arguments, never a command
-//!   line.
-//! - A silent absence: an installer that is empty is printed as a manual
-//!   step.
+//! - A shell: the probe is a program and its arguments, never a command line.
+//! - A silent absence: an installer that is empty is printed as a manual step.
 
 use std::collections::BTreeMap;
 

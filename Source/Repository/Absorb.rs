@@ -1,4 +1,3 @@
-
 //! # Repository::Absorb: move an embedded `.git` into `.git/modules`
 //!
 //! ## What this is
@@ -25,11 +24,11 @@
 //!
 //! ## What it refuses
 //!
-//! - A silent shell-out: the seam call is the whole body, and this doc
-//!   names what would retire it.
+//! - A silent shell-out: the seam call is the whole body, and this doc names
+//!   what would retire it.
 //! - A write on a plan: `DryRun` returns before the seam is reached.
-//! - A failure that stops the tree: a non-zero exit is reported per
-//!   repository, because one odd checkout must not end the pass.
+//! - A failure that stops the tree: a non-zero exit is reported per repository,
+//!   because one odd checkout must not end the pass.
 
 use crate::Runtime::Error::Result::Type;
 
@@ -45,8 +44,5 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 		&Target.Path,
 	)?;
 
-	Ok(crate::Repository::Outcome::Fn(
-		"submodule absorbgitdirs",
-		&Done,
-	))
+	Ok(crate::Repository::Outcome::Fn("submodule absorbgitdirs", &Done))
 }

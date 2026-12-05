@@ -1,4 +1,3 @@
-
 //! # Eliminate::Transform::RunPreserve: preserve every untouched byte
 //!
 //! ## What this is
@@ -19,9 +18,7 @@
 //! - An unbounded loop: the pass ceiling is `Fallback::Const`.
 //! - A false change: `Ok(None)` means no binding was removed.
 
-use crate::Eliminate::Fallback::Const as MaxIterations;
-use crate::Eliminate::Result;
-
+use crate::Eliminate::{Fallback::Const as MaxIterations, Result};
 use super::PreservePass;
 
 /// Inline single-use bindings without reformatting the file.

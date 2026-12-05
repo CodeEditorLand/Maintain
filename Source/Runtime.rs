@@ -1,4 +1,3 @@
-
 //! # Runtime: the error type, the process seam and the root resolver
 //!
 //! ## What this is

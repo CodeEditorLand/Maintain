@@ -1,4 +1,3 @@
-
 //! # Runtime::Command::Stream: run a program that owns the console
 //!
 //! ## What this is
@@ -19,8 +18,7 @@
 //! - An implicit environment: the caller states every variable it merges.
 //! - A non-zero exit as an error: the code is returned as data.
 
-use std::path::Path;
-use std::process::Stdio;
+use std::{path::Path, process::Stdio};
 
 use crate::Runtime::Error::{Enum, Result::Type};
 
@@ -38,9 +36,7 @@ pub fn Fn(
 		.stdout(Stdio::inherit())
 		.stderr(Stdio::inherit())
 		.status()
-		.map_err(|Cause| {
-			Enum::Command(format!("{}: {}", Program, Cause))
-		})?;
+		.map_err(|Cause| Enum::Command(format!("{}: {}", Program, Cause)))?;
 
 	Ok(Status.code().unwrap_or(-1))
 }

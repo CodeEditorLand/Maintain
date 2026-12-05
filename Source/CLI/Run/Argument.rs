@@ -1,4 +1,3 @@
-
 //! # CLI::Run::Argument: the run command's argument set
 //!
 //! ## What this is
@@ -17,12 +16,15 @@
 //! - A lowercase flag: every long name is PascalCase.
 //! - A private default: the profile validator and the `KEY=VALUE` parser are
 //!   the shared ones in `Configuration::Parse`.
-//! - A duplicated argument: a flag the build also takes is spelled the same
-//!   way here.
+//! - A duplicated argument: a flag the build also takes is spelled the same way
+//!   here.
 
 use clap::Parser;
 
-use crate::Configuration::Parse::{KeyValue, Profile};
+use crate::{
+	CLI::Run::Verb,
+	Configuration::Parse::{KeyValue, Profile},
+};
 
 /// The argument set of one configuration-driven development run.
 #[derive(Parser, Debug, Clone)]
@@ -41,31 +43,31 @@ use crate::Configuration::Parse::{KeyValue, Profile};
 pub struct Struct {
 	/// The run subcommand, or the profile shortcut when it is omitted.
 	#[command(subcommand)]
-	pub Command: Option<Verb::Enum>,
+	pub Command:Option<Verb::Enum>,
 
 	/// The run profile to use.
 	#[arg(long = "Profile", short = 'p', value_parser = Profile::Fn)]
-	pub Profile: Option<String>,
+	pub Profile:Option<String>,
 
 	/// The configuration file the run reads.
 	#[arg(long = "Config", short = 'c', global = true)]
-	pub Config: Option<std::path::PathBuf>,
+	pub Config:Option<std::path::PathBuf>,
 
 	/// Override the workbench type.
 	#[arg(long = "Workbench", short = 'w', global = true)]
-	pub Workbench: Option<String>,
+	pub Workbench:Option<String>,
 
 	/// Override the Node.js version.
 	#[arg(long = "NodeVersion", short = 'n', global = true)]
-	pub NodeVersion: Option<String>,
+	pub NodeVersion:Option<String>,
 
 	/// Override the Node.js environment.
 	#[arg(long = "Environment", short = 'e', global = true)]
-	pub Environment: Option<String>,
+	pub Environment:Option<String>,
 
 	/// Override the dependency source.
 	#[arg(long = "Dependency", short = 'd', global = true)]
-	pub Dependency: Option<String>,
+	pub Dependency:Option<String>,
 
 	/// Override environment variables as `KEY=VALUE`; repeatable.
 	#[arg(
@@ -74,33 +76,33 @@ pub struct Struct {
 		global = true,
 		action = clap::ArgAction::Append
 	)]
-	pub Env: Vec<(String, String)>,
+	pub Env:Vec<(String, String)>,
 
 	/// Rebuild and restart the development server on a change.
 	#[arg(long = "HotReload", default_value = "true", global = true)]
-	pub HotReload: bool,
+	pub HotReload:bool,
 
 	/// Watch the tree while the development server runs.
 	#[arg(long = "Watch", default_value = "true", global = true)]
-	pub Watch: bool,
+	pub Watch:bool,
 
 	/// The port the live-reload client connects to.
 	#[arg(long = "LiveReloadPort", default_value = "3001", global = true)]
-	pub LiveReloadPort: u16,
+	pub LiveReloadPort:u16,
 
 	/// Print the resolved configuration and run nothing.
 	#[arg(long = "DryRun", global = true)]
-	pub DryRun: bool,
+	pub DryRun:bool,
 
 	/// Print every resolved value.
 	#[arg(long = "Verbose", short = 'v', global = true)]
-	pub Verbose: bool,
+	pub Verbose:bool,
 
 	/// Merge the shell environment with the profile environment.
 	#[arg(long = "MergeEnv", default_value = "true", global = true)]
-	pub MergeEnv: bool,
+	pub MergeEnv:bool,
 
 	/// Arguments passed through to the run command.
 	#[arg(last = true)]
-	pub RunArgs: Vec<String>,
+	pub RunArgs:Vec<String>,
 }

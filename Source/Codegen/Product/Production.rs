@@ -1,4 +1,3 @@
-
 //! # Codegen::Product::Production: whether this run is a release
 //!
 //! ## What this is
@@ -15,10 +14,10 @@
 //!
 //! ## What it refuses
 //!
-//! - A second reading: every caller asks this function, never the
-//!   environment directly.
-//! - A guess: an unset variable is the non-production answer, which is what
-//!   the shell's `[ -n "$NODE_ENV" ]` test decided.
+//! - A second reading: every caller asks this function, never the environment
+//!   directly.
+//! - A guess: an unset variable is the non-production answer, which is what the
+//!   shell's `[ -n "$NODE_ENV" ]` test decided.
 
 /// Whether the caller asked for a production build.
 pub fn Fn() -> bool {

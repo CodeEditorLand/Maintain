@@ -106,7 +106,9 @@ mod TypeAnnotation;
 
 /// Run the elimination transform and return the normalised output.
 /// Returns the normalised *original* when no transformation was applied.
-pub fn transform(Src:&str) -> String { transform_with(Src, Options::Struct::Default()) }
+pub fn transform(Src:&str) -> String {
+	transform_with(Src, Options::Struct::Default())
+}
 
 pub fn transform_with(Src:&str, Opts:Options::Struct) -> String {
 	Transform::Run::Fn(Src, &Opts).expect("transform failed").unwrap_or_else(

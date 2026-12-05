@@ -1,4 +1,3 @@
-
 //! # Eliminate::Transform::CollectBlockPatches: the deleted statements
 //!
 //! ## What this is
@@ -16,8 +15,8 @@
 //! ## What it refuses
 //!
 //! - An inserted statement: only deletions are patched.
-//! - A guessed range: a statement whose span does not resolve aborts the
-//!   splice and forces the fallback.
+//! - A guessed range: a statement whose span does not resolve aborts the splice
+//!   and forces the fallback.
 //! - A nested miss: every surviving statement is recursed into.
 
 use super::{CollectInnerBlockPatches, Patch, StmtTokensMatch};
@@ -43,7 +42,16 @@ pub fn Fn(
 			match StmtTokensMatch::Fn(OrigStmt, MutStmt) {
 				true => break,
 
-				false => {}
+				false => {},
+			}
+
+			// The splice only deletes `let` bindings. A changed non-`let`
+			// statement is a substitution the splice cannot represent, so
+			// abort and let the `prettyplease` fallback rewrite the file.
+			match OrigStmt {
+				syn::Stmt::Local(_) => {},
+
+				_ => return None,
 			}
 
 			let (Start, End) = Patch::Range::Fn(OrigStmt, Source)?;
@@ -63,7 +71,7 @@ pub fn Fn(
 			match NextIsSurvivor {
 				true => break,
 
-				false => {}
+				false => {},
 			}
 		}
 

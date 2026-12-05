@@ -1,4 +1,3 @@
-
 //! # Build: one Land build transaction
 //!
 //! ## What this is
@@ -20,9 +19,8 @@
 //! ## What it refuses
 //!
 //! - A second editor: each configuration file has exactly one writer.
-//! - A renamed contract: the build command, the environment variable names,
-//!   the generated product name and the configuration keys keep their
-//!   spelling.
+//! - A renamed contract: the build command, the environment variable names, the
+//!   generated product name and the configuration keys keep their spelling.
 //! - A leaked temporary file: the guard restores on drop.
 //!
 //! Schema index: `Build` declares the pieces of one build transaction.

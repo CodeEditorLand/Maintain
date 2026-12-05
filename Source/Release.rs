@@ -20,13 +20,13 @@
 //!
 //! ## What it refuses
 //!
-//! - A write without a decision: every module here takes the flag and the
-//!   verb refuses the write when the flag is absent.
+//! - A write without a decision: every module here takes the flag and the verb
+//!   refuses the write when the flag is absent.
 //! - A second spawn site: no module below starts a program; the version is
 //!   computed and written in process.
 //! - A guessed version: the version arrives from the caller.
-//! - Behaviour: reading a manifest, walking a log and writing a version
-//!   live under the child modules, so the value here touches no disk.
+//! - Behaviour: reading a manifest, walking a log and writing a version live
+//!   under the child modules, so the value here touches no disk.
 //!
 //! Exports: `Struct`, the entry shape; its relations are the child modules.
 

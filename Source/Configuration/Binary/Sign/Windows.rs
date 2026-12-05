@@ -1,4 +1,3 @@
-
 //! # Configuration::Binary::Sign::Windows: the Windows signing settings
 //!
 //! ## What this is

@@ -1,4 +1,3 @@
-
 //! # Run::Log::Watch: the watch-mode status line
 //!
 //! ## What this is
@@ -17,10 +16,10 @@ pub fn Fn(Enabled:bool) {
 	match Enabled {
 		true => {
 			info!("Watch mode {}", "enabled".green());
-		}
+		},
 
 		false => {
 			info!("Watch mode disabled");
-		}
+		},
 	}
 }

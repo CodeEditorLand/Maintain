@@ -1,4 +1,3 @@
-
 //! # Run::Log::Warning: the warning line
 //!
 //! ## What this is

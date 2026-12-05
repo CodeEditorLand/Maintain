@@ -1,4 +1,3 @@
-
 //! # Eliminate::Transform::StmtToText: a statement's canonical text
 //!
 //! ## What this is

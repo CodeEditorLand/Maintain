@@ -1,4 +1,3 @@
-
 //! # Repository::Hooks: point a repository at its tracked `.githooks`
 //!
 //! ## What this is
@@ -16,10 +15,10 @@
 //!
 //! ## What it refuses
 //!
-//! - A repository without `.githooks`: it is left alone, so a repository
-//!   that keeps its hooks in `.git/hooks` keeps working.
-//! - A dropped mode bit: a clone can lose the executable bit, so the
-//!   tracked hooks are marked executable in the same pass.
+//! - A repository without `.githooks`: it is left alone, so a repository that
+//!   keeps its hooks in `.git/hooks` keeps working.
+//! - A dropped mode bit: a clone can lose the executable bit, so the tracked
+//!   hooks are marked executable in the same pass.
 //! - A write on a plan: `DryRun` names the key it would set and returns.
 //!
 //! Implementation detail: `Key` and `Tracked` are used by `Fn` alone.
@@ -54,16 +53,13 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 		Enum::Git(format!("config {}: {}", Target.Path.display(), Cause))
 	})?;
 
-	Settings.set_str(Key, Tracked).map_err(|Cause| {
-		Enum::Git(format!("set {}: {}", Key, Cause))
-	})?;
+	Settings
+		.set_str(Key, Tracked)
+		.map_err(|Cause| Enum::Git(format!("set {}: {}", Key, Cause)))?;
 
 	let Marked = Mark(&Folder);
 
-	Ok(format!(
-		"set {}={}, {} hooks marked executable",
-		Key, Tracked, Marked
-	))
+	Ok(format!("set {}={}, {} hooks marked executable", Key, Tracked, Marked))
 }
 
 /// Mark every file in `Folder` executable and report how many changed.

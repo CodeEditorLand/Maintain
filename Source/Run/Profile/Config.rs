@@ -1,4 +1,3 @@
-
 //! # Run::Profile::Config: the run settings of a profile
 //!
 //! ## What this is
@@ -41,11 +40,7 @@ pub struct Struct {
 }
 
 /// The default of the two switches: enabled.
-fn True() -> bool {
-	true
-}
+fn True() -> bool { true }
 
 /// The default live-reload port.
-fn ReloadPort() -> u16 {
-	DefaultLiveReloadPort
-}
+fn ReloadPort() -> u16 { DefaultLiveReloadPort }

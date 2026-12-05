@@ -1,4 +1,3 @@
-
 //! # Policy::Mode: which authority wins when the sources disagree
 //!
 //! ## What this is
@@ -16,10 +15,10 @@
 //!
 //! - An unknown mode: serde and the parser both reject it, so a typo is a
 //!   policy error rather than a silent fallback to the default pass.
-//! - A free-form string: the file spelling is carried by serde and the
-//!   command spelling by the explicit value names.
-//! - A lowercase command value: `Policy.json` keeps `defined`, `outdated`
-//!   and `latest`, while the CLI spells `Defined`, `Outdated` and `Latest`.
+//! - A free-form string: the file spelling is carried by serde and the command
+//!   spelling by the explicit value names.
+//! - A lowercase command value: `Policy.json` keeps `defined`, `outdated` and
+//!   `latest`, while the CLI spells `Defined`, `Outdated` and `Latest`.
 
 use clap::ValueEnum;
 use serde::{Deserialize, Serialize};

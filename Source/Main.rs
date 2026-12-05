@@ -26,24 +26,23 @@
 //! ## What it refuses
 //!
 //! - A second dispatcher: every verb is matched in `CLI::Run::Fn`.
-//! - A silent failure: an error is printed to standard error and the
-//!   process exits non-zero.
+//! - A silent failure: an error is printed to standard error and the process
+//!   exits non-zero.
 //! - A swallowed exit code: the dispatch result decides the status.
 
 use clap::Parser;
-
 use Maintain::CLI;
 
 fn main() {
 	let Parsed = CLI::Root::Struct::parse();
 
 	match CLI::Run::Fn(Parsed.Verb) {
-		Ok(()) => {}
+		Ok(()) => {},
 
 		Err(Cause) => {
 			eprintln!("Error: {}", Cause);
 
 			std::process::exit(1);
-		}
+		},
 	}
 }

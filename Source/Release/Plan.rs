@@ -16,22 +16,23 @@
 //!
 //! ## What it refuses
 //!
-//! - A write without `--apply`: the plan is printed and the refusal says
-//!   what would unlock it.
-//! - Two contradictory flags: `--dry-run` and `--apply` together is an
-//!   error, because one of them has to be wrong.
-//! - A count instead of the work: every manifest and every entry is
-//!   printed, so a summary can never hide one.
-//! - Its own root: the caller resolves it, so every reader sees the same
-//!   tree.
+//! - A write without `--apply`: the plan is printed and the refusal says what
+//!   would unlock it.
+//! - Two contradictory flags: `--dry-run` and `--apply` together is an error,
+//!   because one of them has to be wrong.
+//! - A count instead of the work: every manifest and every entry is printed, so
+//!   a summary can never hide one.
+//! - Its own root: the caller resolves it, so every reader sees the same tree.
 //!
 //! Implementation detail: `Head` is the revision read when no end is named,
 //! and `Show` is used by `Fn` alone.
 
 use std::path::Path;
 
-use crate::Release::{Bump, Notes, Struct};
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::{
+	Release::{Bump, Notes, Struct},
+	Runtime::Error::{Enum, Result::Type},
+};
 
 /// The revision a release reads when no end is named.
 const Head:&str = "HEAD";
@@ -58,18 +59,15 @@ pub fn Fn(
 	};
 
 	let Plan = Struct {
-		Version: Version.to_string(),
-		Crates: Bump::Fn(LandRoot, Version, false)?,
-		Notes: Notes::Fn(LandRoot, From, To)?,
+		Version:Version.to_string(),
+		Crates:Bump::Fn(LandRoot, Version, false)?,
+		Notes:Notes::Fn(LandRoot, From, To)?,
 	};
 
 	Show(&Plan);
 
-	let Changed = Plan
-		.Crates
-		.iter()
-		.filter(|Each| Each.Version != Plan.Version)
-		.count();
+	let Changed =
+		Plan.Crates.iter().filter(|Each| Each.Version != Plan.Version).count();
 
 	match Apply {
 		true => {
@@ -78,7 +76,7 @@ pub fn Fn(
 			println!("  written\t{}\tmanifests", Changed);
 
 			Ok(())
-		}
+		},
 
 		false => {
 			println!("  refuse\twriting requires --apply");
@@ -86,7 +84,7 @@ pub fn Fn(
 			println!("  note\t{} manifests would change", Changed);
 
 			Ok(())
-		}
+		},
 	}
 }
 

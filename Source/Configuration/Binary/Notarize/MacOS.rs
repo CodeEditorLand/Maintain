@@ -1,4 +1,3 @@
-
 //! # Configuration::Binary::Notarize::MacOS: the macOS notarization settings
 //!
 //! ## What this is

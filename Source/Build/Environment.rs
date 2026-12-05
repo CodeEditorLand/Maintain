@@ -1,4 +1,3 @@
-
 //! # Build::Environment: the variables a bundle carries
 //!
 //! ## What this is
@@ -14,8 +13,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A build-time flag in the bundle: the collector drops the ones that
-//!   mean nothing at runtime.
+//! - A build-time flag in the bundle: the collector drops the ones that mean
+//!   nothing at runtime.
 //! - A second name: each variable is spelled once.
 //! - A renamed variable: the names are the shipped contract.
 //!

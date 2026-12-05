@@ -1,4 +1,3 @@
-
 //! # Policy::Cargo: how Cargo versions are written
 //!
 //! ## What this is
@@ -17,8 +16,8 @@
 //! - A per-verb pin style: `PinStyle` is the only spelling a write may use.
 //! - A silent skip: `Reject` names a crate the pass must leave alone, and a
 //!   verb that ignores it is wrong rather than lenient.
-//! - A toolchain decision: `IgnoreRustVersion` says whether the pass may
-//!   cross a `rust-version` bound, not what the toolchain is.
+//! - A toolchain decision: `IgnoreRustVersion` says whether the pass may cross
+//!   a `rust-version` bound, not what the toolchain is.
 
 use serde::{Deserialize, Serialize};
 

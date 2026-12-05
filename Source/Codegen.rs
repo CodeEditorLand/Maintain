@@ -1,4 +1,3 @@
-
 //! # Codegen: the four generators over the Land tree
 //!
 //! ## What this is
@@ -18,11 +17,11 @@
 //!
 //! ## What it refuses
 //!
-//! - Its own root: the caller resolves it, so every generator reads the
-//!   same one.
+//! - Its own root: the caller resolves it, so every generator reads the same
+//!   one.
 //! - A private dry run: every arm receives the flag and decides with it.
-//! - A second spawn site: the arms reach programs through their own
-//!   modules, which reach `Runtime::Command`.
+//! - A second spawn site: the arms reach programs through their own modules,
+//!   which reach `Runtime::Command`.
 //!
 //! Schema index: `Codegen` declares the codegen context of the crate.
 

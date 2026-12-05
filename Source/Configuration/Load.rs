@@ -1,4 +1,3 @@
-
 //! # Configuration::Load: read `land-config.json`
 //!
 //! ## What this is
@@ -28,14 +27,14 @@ pub mod Workspace;
 /// Load the configuration file at `ConfigPath`.
 pub fn Fn(ConfigPath:&Path) -> Result<crate::Configuration::Struct, String> {
 	match ConfigPath.exists() {
-		true => {}
+		true => {},
 
 		false => {
 			return Err(format!(
 				"Configuration file not found: {}",
 				ConfigPath.display()
 			));
-		}
+		},
 	}
 
 	let Content = std::fs::read_to_string(ConfigPath)

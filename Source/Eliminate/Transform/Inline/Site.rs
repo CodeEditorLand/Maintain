@@ -1,4 +1,3 @@
-
 //! # Eliminate::Transform::Inline::Site: where the one read happens
 //!
 //! ## What this is
@@ -27,13 +26,12 @@ use crate::Eliminate::Transform::Count;
 /// The index of the first statement that reads `Target`.
 pub fn Fn(Stmts:&[Stmt], Target:&str) -> usize {
 	for (Index, Statement) in Stmts.iter().enumerate() {
-		let (Refs, ..) =
-			Count::Fn(Target, std::slice::from_ref(Statement));
+		let (Refs, ..) = Count::Fn(Target, std::slice::from_ref(Statement));
 
 		match Refs > 0 {
 			true => return Index,
 
-			false => {}
+			false => {},
 		}
 	}
 

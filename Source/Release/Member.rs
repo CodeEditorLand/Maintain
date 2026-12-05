@@ -14,8 +14,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A resolution: the version is the one the manifest holds now, not the
-//!   one a registry or the workspace would prefer.
+//! - A resolution: the version is the one the manifest holds now, not the one a
+//!   registry or the workspace would prefer.
 //! - A directory: the path is the manifest, because that is what is written.
 //! - A count: the member is one row, and the caller counts the rows.
 

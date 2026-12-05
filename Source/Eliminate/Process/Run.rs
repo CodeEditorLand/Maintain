@@ -1,4 +1,3 @@
-
 //! # Eliminate::Process::Run: walk the tree and rewrite it
 //!
 //! ## What this is

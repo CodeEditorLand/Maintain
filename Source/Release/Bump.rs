@@ -23,12 +23,12 @@
 //!
 //! - A round trip: `toml_edit` keeps comments, ordering and whitespace, so a
 //!   write that changes one value leaves the rest of the file byte for byte.
-//! - A guessed version: the version is the caller's, never one derived from
-//!   the value a file holds now.
-//! - A blind write: every manifest is read before the first one is written,
-//!   so a file that cannot be parsed stops the run before anything changes.
-//! - A silent inheritance: a member that inherits the workspace version is
-//!   not edited, and it does not appear in the returned list.
+//! - A guessed version: the version is the caller's, never one derived from the
+//!   value a file holds now.
+//! - A blind write: every manifest is read before the first one is written, so
+//!   a file that cannot be parsed stops the run before anything changes.
+//! - A silent inheritance: a member that inherits the workspace version is not
+//!   edited, and it does not appear in the returned list.
 //!
 //! Implementation detail: `Manifest`, `Version` and `Name` are the three
 //! keys the scanner reads, and `Read`, `Parse`, `Members`, `Rooted`,
@@ -42,8 +42,10 @@ use std::{
 
 use toml_edit::{DocumentMut, Item, Table, Value, value};
 
-use crate::Release::Member::Struct;
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::{
+	Release::Member::Struct,
+	Runtime::Error::{Enum, Result::Type},
+};
 
 /// The file every manifest is declared in.
 const Manifest:&str = "Cargo.toml";
@@ -63,8 +65,7 @@ pub fn Fn(LandRoot:&Path, Target:&str, Apply:bool) -> Type<Vec<Struct>> {
 	Rooted(&mut Document, Target)?;
 
 	let Listed = Members(&Document);
-	let mut Pending:Vec<(PathBuf, String, DocumentMut, Struct)> =
-		Vec::new();
+	let mut Pending:Vec<(PathBuf, String, DocumentMut, Struct)> = Vec::new();
 
 	for Each in Listed {
 		let At = LandRoot.join(&Each).join(Manifest);
@@ -87,11 +88,7 @@ pub fn Fn(LandRoot:&Path, Target:&str, Apply:bool) -> Type<Vec<Struct>> {
 			At.clone(),
 			Text,
 			Next,
-			Struct {
-				Path: At,
-				Name: Title,
-				Version: Current,
-			},
+			Struct { Path:At, Name:Title, Version:Current },
 		));
 	}
 
@@ -114,16 +111,14 @@ pub fn Fn(LandRoot:&Path, Target:&str, Apply:bool) -> Type<Vec<Struct>> {
 
 /// Read one manifest as text.
 fn Read(At:&Path) -> Type<String> {
-	fs::read_to_string(At).map_err(|Cause| {
-		Enum::Manifest(format!("{}: {}", At.display(), Cause))
-	})
+	fs::read_to_string(At)
+		.map_err(|Cause| Enum::Manifest(format!("{}: {}", At.display(), Cause)))
 }
 
 /// Parse one manifest as a document that keeps its comments and order.
 fn Parse(Text:&str, At:&Path) -> Type<DocumentMut> {
-	Text.parse::<DocumentMut>().map_err(|Cause| {
-		Enum::Manifest(format!("{}: {}", At.display(), Cause))
-	})
+	Text.parse::<DocumentMut>()
+		.map_err(|Cause| Enum::Manifest(format!("{}: {}", At.display(), Cause)))
 }
 
 /// The member directories the root declares, in the order it declares them.
@@ -144,9 +139,9 @@ fn Members(Document:&DocumentMut) -> Vec<String> {
 
 	for Each in Listed.iter() {
 		match Each.as_str() {
-			Some(Name) => Found.push(Name.to_string()),
+			Some(Matched) => Found.push(Matched.to_string()),
 
-			None => {}
+			None => {},
 		}
 	}
 
@@ -167,8 +162,8 @@ fn Rooted(Document:&mut DocumentMut, Target:&str) -> Type<()> {
 		_ => {
 			return Err(Enum::Manifest(
 				"[workspace] is not a table".to_string(),
-			))
-		}
+			));
+		},
 	};
 
 	if !Workspace.contains_key("package") {
@@ -181,8 +176,8 @@ fn Rooted(Document:&mut DocumentMut, Target:&str) -> Type<()> {
 		_ => {
 			return Err(Enum::Manifest(
 				"[workspace.package] is not a table".to_string(),
-			))
-		}
+			));
+		},
 	};
 
 	Package.insert(Version, value(Target));
@@ -220,7 +215,7 @@ fn Named(Document:&DocumentMut) -> Option<String> {
 	match Package.get(Name) {
 		Some(Item::Value(Value::String(Each))) => {
 			Some(Each.value().to_string())
-		}
+		},
 
 		_ => None,
 	}

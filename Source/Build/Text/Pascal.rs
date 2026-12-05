@@ -1,4 +1,3 @@
-
 //! # Build::Text::Pascal: delimiter-separated text to PascalCase
 //!
 //! ## What this is

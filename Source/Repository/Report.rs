@@ -1,4 +1,3 @@
-
 //! # Repository::Report: everything one repository reports about itself
 //!
 //! ## What this is
@@ -16,10 +15,10 @@
 //!
 //! ## What it refuses
 //!
-//! - A tree-wide shape: this is one repository's report, so a caller can
-//!   print it as soon as it is complete.
-//! - A total: counting is the caller's business, because a count without
-//!   the rows it counts is not a report.
+//! - A tree-wide shape: this is one repository's report, so a caller can print
+//!   it as soon as it is complete.
+//! - A total: counting is the caller's business, because a count without the
+//!   rows it counts is not a report.
 //! - A handle: every field is a value the walk already produced.
 
 /// Everything one repository reports about itself.

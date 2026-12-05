@@ -26,8 +26,8 @@
 //! - A second spawn site: every program goes through `Runtime::Command`.
 //! - A signature without entitlements: a missing or unparsable plist is a
 //!   refusal, not a bundle signed with the wrong rights.
-//! - A write in a dry run: the flag prints every copy and every command,
-//!   and starts nothing.
+//! - A write in a dry run: the flag prints every copy and every command, and
+//!   starts nothing.
 //!
 //! Implementation detail: `Desktop`, `Strip`, `Sign`, `Find`, `Copy`,
 //! `CopyTree`, `CopyEach`, `Executable`, `Run` and `Setting` are the steps,
@@ -38,8 +38,10 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use crate::Runtime::Command;
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::Runtime::{
+	Command,
+	Error::{Enum, Result::Type},
+};
 
 /// Sign the Tauri bundle with the Mountain entitlements.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
@@ -49,8 +51,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		));
 	}
 
-	let Mountain =
-		LandRoot.join(Setting("MountainDir", "Element/Mountain"));
+	let Mountain = LandRoot.join(Setting("MountainDir", "Element/Mountain"));
 
 	let Level = Setting("BundleLevel", "debug");
 
@@ -66,33 +67,27 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	let EntitlementsText = fs::read(&Entitlements).map_err(Enum::IO)?;
 
 	match plist::from_bytes::<plist::Value>(&EntitlementsText) {
-		Ok(_) => {}
+		Ok(_) => {},
 
 		Err(Cause) => {
 			return Err(Enum::Refused(format!(
 				"{} failed to parse: {}",
 				Entitlements.display(),
 				Cause
-			)))
-		}
+			)));
+		},
 	}
 
-	let Bundle = Mountain
-		.join("Target")
-		.join(&Level)
-		.join("bundle/macos");
+	let Bundle = Mountain.join("Target").join(&Level).join("bundle/macos");
 
 	let App = match Find(&Bundle)? {
 		Some(App) => App,
 
 		None => {
-			println!(
-				"sign\tskipped\tno .app in {}",
-				Bundle.display()
-			);
+			println!("sign\tskipped\tno .app in {}", Bundle.display());
 
 			return Ok(());
-		}
+		},
 	};
 
 	let AppName = match App.file_name() {
@@ -101,10 +96,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		None => "App.app".to_string(),
 	};
 
-	let Air = LandRoot
-		.join("Element/Air/Target")
-		.join(&Level)
-		.join("Air");
+	let Air = LandRoot.join("Element/Air/Target").join(&Level).join("Air");
 
 	if Air.is_file() {
 		println!("sign\tair\t{}", Air.display());
@@ -146,13 +138,13 @@ fn Desktop(
 
 	if !DryRun {
 		match fs::remove_dir_all(&At) {
-			Ok(()) => {}
+			Ok(()) => {},
 
 			Err(Cause) => {
 				if Cause.kind() != std::io::ErrorKind::NotFound {
 					return Err(Enum::IO(Cause));
 				}
-			}
+			},
 		}
 	}
 
@@ -161,11 +153,11 @@ fn Desktop(
 	Strip(LandRoot, &At, DryRun)?;
 
 	match Sign(LandRoot, Entitlements, &At, DryRun) {
-		Ok(()) => {}
+		Ok(()) => {},
 
 		Err(_) => {
 			println!("sign\tdesktop\twarning: re-sign failed");
-		}
+		},
 	}
 
 	Ok(())
@@ -240,13 +232,13 @@ fn Copy(From:&Path, To:&Path, DryRun:bool) -> Type<()> {
 			match To.parent() {
 				Some(Parent) => {
 					fs::create_dir_all(Parent)?;
-				}
+				},
 
-				None => {}
+				None => {},
 			}
 
 			fs::copy(From, To).map(|_| ()).map_err(Enum::IO)
-		}
+		},
 	}
 }
 
@@ -292,8 +284,7 @@ fn Executable(At:&Path, DryRun:bool) -> Type<()> {
 	{
 		use std::os::unix::fs::PermissionsExt;
 
-		let mut Permissions =
-			fs::metadata(At).map_err(Enum::IO)?.permissions();
+		let mut Permissions = fs::metadata(At).map_err(Enum::IO)?.permissions();
 
 		Permissions.set_mode(0o755);
 
@@ -304,14 +295,8 @@ fn Executable(At:&Path, DryRun:bool) -> Type<()> {
 }
 
 /// Run one program through the command seam, or print it in a dry run.
-fn Run(
-	LandRoot:&Path,
-	Program:&str,
-	Args:&[String],
-	DryRun:bool,
-) -> Type<()> {
-	let Borrowed:Vec<&str> =
-		Args.iter().map(|Each| Each.as_str()).collect();
+fn Run(LandRoot:&Path, Program:&str, Args:&[String], DryRun:bool) -> Type<()> {
+	let Borrowed:Vec<&str> = Args.iter().map(|Each| Each.as_str()).collect();
 
 	println!("{}\t{}", Program, Borrowed.join(" "));
 
@@ -324,13 +309,15 @@ fn Run(
 			match Done.Code {
 				0 => Ok(()),
 
-				_ => Err(Enum::Command(format!(
-					"{}: {}",
-					Program,
-					Done.Stderr.trim()
-				))),
+				_ => {
+					Err(Enum::Command(format!(
+						"{}: {}",
+						Program,
+						Done.Stderr.trim()
+					)))
+				},
 			}
-		}
+		},
 	}
 }
 

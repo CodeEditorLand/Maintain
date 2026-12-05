@@ -1,4 +1,3 @@
-
 //! # Update: the dependency update pass and the values it decides
 //!
 //! ## What this is
@@ -22,8 +21,8 @@
 //!
 //! - A second spawn site: every program a plan names runs through
 //!   `Runtime::Command`, never from here.
-//! - A plan that writes: building one reads manifests, the lock file and
-//!   the policy, and nothing else.
+//! - A plan that writes: building one reads manifests, the lock file and the
+//!   policy, and nothing else.
 //! - A silent skip: every entry a run saw and left alone is a `Refusal`
 //!   carrying the reason it was left alone.
 //!

@@ -17,10 +17,10 @@
 //!
 //! - A second walk: the manifests come from the policy's scope, so the
 //!   inventory sees exactly what the update pass sees.
-//! - A second scanner: dependency entries belong to the manifest context;
-//!   this reads only `package` and `project`, never a dependency block.
-//! - An invented name: a manifest that declares none carries none, and the
-//!   row prints a dash.
+//! - A second scanner: dependency entries belong to the manifest context; this
+//!   reads only `package` and `project`, never a dependency block.
+//! - An invented name: a manifest that declares none carries none, and the row
+//!   prints a dash.
 //! - A write: the inventory reads and prints.
 //!
 //! Implementation detail: `Identity`, `NPM`, `Field`, `Document`, `Found`,
@@ -30,8 +30,10 @@ use std::{fs, path::Path};
 
 use toml_edit::{DocumentMut, Item, TableLike, Value};
 
-use crate::Manifest::Kind;
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::{
+	Manifest::Kind,
+	Runtime::Error::{Enum, Result::Type},
+};
 
 /// Print every manifest the policy lets the pass see, with its identity.
 pub fn Fn(LandRoot:&Path, Resolved:&crate::Policy::Struct) -> Type<()> {
@@ -66,11 +68,8 @@ fn Identity(
 		Kind::Enum::Cargo => {
 			let Document = Document(&Target.Path)?;
 
-			(
-				Key(&Document, "package", "name"),
-				Carried(&Document, Inherited),
-			)
-		}
+			(Key(&Document, "package", "name"), Carried(&Document, Inherited))
+		},
 
 		Kind::Enum::Python => {
 			let Document = Document(&Target.Path)?;
@@ -79,12 +78,12 @@ fn Identity(
 				Key(&Document, "project", "name"),
 				Key(&Document, "project", "version"),
 			)
-		}
+		},
 	};
 
 	Ok(crate::Inventory::Row::Struct {
-		Kind: Target.Kind,
-		Path: Target.Path.clone(),
+		Kind:Target.Kind,
+		Path:Target.Path.clone(),
 		Name,
 		Version,
 	})
@@ -118,9 +117,8 @@ fn Document(At:&Path) -> Type<DocumentMut> {
 		Enum::Manifest(format!("{}: {}", At.display(), Cause))
 	})?;
 
-	Text.parse::<DocumentMut>().map_err(|Cause| {
-		Enum::Manifest(format!("{}: {}", At.display(), Cause))
-	})
+	Text.parse::<DocumentMut>()
+		.map_err(|Cause| Enum::Manifest(format!("{}: {}", At.display(), Cause)))
 }
 
 /// One table of a document, when it is a table.
@@ -136,17 +134,13 @@ fn Found<'A>(
 }
 
 /// One string value under one table of a document.
-fn Key(
-	Document:&DocumentMut,
-	Section:&str,
-	Name:&str,
-) -> Option<String> {
+fn Key(Document:&DocumentMut, Section:&str, Name:&str) -> Option<String> {
 	let Table = Found(Document, Section)?;
 
 	match Table.get(Name) {
 		Some(Item::Value(Value::String(Each))) => {
 			Some(Each.value().to_string())
-		}
+		},
 
 		_ => None,
 	}
@@ -159,19 +153,21 @@ fn Carried(Document:&DocumentMut, Inherited:Option<&str>) -> Option<String> {
 	match Package.get("version") {
 		Some(Item::Value(Value::String(Each))) => {
 			Some(Each.value().to_string())
-		}
+		},
 
 		Some(Item::Value(Value::InlineTable(Each))) => {
 			match Each.get("workspace") {
-				Some(Value::Boolean(Flag)) => match *Flag.value() {
-					true => Inherited.map(str::to_string),
+				Some(Value::Boolean(Flag)) => {
+					match *Flag.value() {
+						true => Inherited.map(str::to_string),
 
-					false => None,
+						false => None,
+					}
 				},
 
 				_ => None,
 			}
-		}
+		},
 
 		_ => None,
 	}
@@ -192,7 +188,7 @@ fn Workspace(LandRoot:&Path) -> Option<String> {
 	match Package.get("version") {
 		Some(Item::Value(Value::String(Each))) => {
 			Some(Each.value().to_string())
-		}
+		},
 
 		_ => None,
 	}

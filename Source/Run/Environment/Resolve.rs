@@ -1,4 +1,3 @@
-
 //! # Run::Environment::Resolve: the four-layer merge
 //!
 //! ## What this is
@@ -24,9 +23,11 @@
 
 use std::collections::HashMap;
 
-use crate::Run::Error::Result::Type;
-use crate::Run::Fallback::DefaultLiveReloadPort::Const as DefaultLiveReloadPort;
-use crate::Run::Profile::Entry::Struct as Profile;
+use crate::Run::{
+	Error::Result::Type,
+	Fallback::DefaultLiveReloadPort::Const as DefaultLiveReloadPort,
+	Profile::Entry::Struct as Profile,
+};
 
 /// Merge the environment from the template, the shell, the profile and the
 /// command line, in that order.
@@ -42,9 +43,9 @@ pub fn Fn(
 	match MergeShell {
 		true => {
 			MergeShellEnv(&mut Env);
-		}
+		},
 
-		false => {}
+		false => {},
 	}
 
 	match &Profile.Env {
@@ -52,9 +53,9 @@ pub fn Fn(
 			for (Key, Value) in ProfileEnvironment {
 				Env.insert(Key.clone(), Value.clone());
 			}
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	for (Key, Value) in Overrides {
@@ -66,25 +67,21 @@ pub fn Fn(
 
 /// Populate the template defaults, the lowest-priority layer.
 fn ApplyTemplateDefaults(Env:&mut HashMap<String, String>) {
-	Env.entry("NODE_VERSION".to_string())
-		.or_insert("22".to_string());
+	Env.entry("NODE_VERSION".to_string()).or_insert("22".to_string());
 
 	Env.entry("NODE_OPTIONS".to_string())
 		.or_insert("--max-old-space-size=16384".to_string());
 
-	Env.entry("HOT_RELOAD".to_string())
-		.or_insert("true".to_string());
+	Env.entry("HOT_RELOAD".to_string()).or_insert("true".to_string());
 
 	Env.entry("WATCH".to_string()).or_insert("true".to_string());
 
 	Env.entry("LIVE_RELOAD_PORT".to_string())
 		.or_insert(DefaultLiveReloadPort.to_string());
 
-	Env.entry("Level".to_string())
-		.or_insert("silent".to_string());
+	Env.entry("Level".to_string()).or_insert("silent".to_string());
 
-	Env.entry("RUST_LOG".to_string())
-		.or_insert("info".to_string());
+	Env.entry("RUST_LOG".to_string()).or_insert("info".to_string());
 }
 
 /// Merge the shell variables the build system owns, the second layer.
@@ -116,9 +113,9 @@ fn MergeShellEnv(Env:&mut HashMap<String, String>) {
 		match std::env::var(Variable) {
 			Ok(Value) => {
 				Env.insert(Variable.to_string(), Value);
-			}
+			},
 
-			Err(_Cause) => {}
+			Err(_Cause) => {},
 		}
 	}
 }

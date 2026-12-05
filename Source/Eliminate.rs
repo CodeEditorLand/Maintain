@@ -1,4 +1,3 @@
-
 //! # Eliminate: inline single-use Rust `let` bindings
 //!
 //! ## What this is

@@ -1,4 +1,3 @@
-
 //! # Runtime::Command::Has: is a program on the search path
 //!
 //! ## What this is

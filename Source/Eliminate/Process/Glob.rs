@@ -1,4 +1,3 @@
-
 //! # Eliminate::Process::Glob: the compiled file matcher
 //!
 //! ## What this is

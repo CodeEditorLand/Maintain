@@ -1,4 +1,3 @@
-
 //! # Eliminate::Transform::CollectInnerBlockPatches: inner scopes
 //!
 //! ## What this is
@@ -37,7 +36,7 @@ pub fn Fn(
 			}
 		},
 
-		_ => {}
+		_ => {},
 	}
 
 	Some(())

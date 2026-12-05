@@ -1,4 +1,3 @@
-
 //! # Run::Environment::Debug: the debug flag
 //!
 //! ## What this is
@@ -16,7 +15,5 @@ use crate::Run::Fallback::DebugEnv::Const as DebugEnv;
 
 /// Whether the environment marks the run as a debug run.
 pub fn Fn(Env:&HashMap<String, String>) -> bool {
-	Env.get(DebugEnv)
-		.map(|Value| Value == "true")
-		.unwrap_or(false)
+	Env.get(DebugEnv).map(|Value| Value == "true").unwrap_or(false)
 }

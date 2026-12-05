@@ -1,4 +1,3 @@
-
 //! # Run::Fallback::LogFile: the run log file
 //!
 //! ## What this is

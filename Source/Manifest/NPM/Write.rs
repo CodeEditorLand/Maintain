@@ -1,4 +1,3 @@
-
 //! # Manifest::NPM::Write: serialise the document back to disk
 //!
 //! ## What this is
@@ -16,8 +15,8 @@
 //! ## What it refuses
 //!
 //! - A blind write: identical text is not written, and the answer says so.
-//! - A swallowed failure: a serialisation or write error is a manifest
-//!   error, never a silent success.
+//! - A swallowed failure: a serialisation or write error is a manifest error,
+//!   never a silent success.
 //! - A different indentation: the tab is the form this tree emits, and no
 //!   caller may choose another.
 //!
@@ -27,8 +26,10 @@ use std::fs;
 
 use serde::Serialize;
 
-use crate::Manifest::NPMFile;
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::{
+	Manifest::NPMFile,
+	Runtime::Error::{Enum, Result::Type},
+};
 
 /// Write the file back, and report whether the text changed.
 pub fn Fn(File:&NPMFile::Struct) -> Type<bool> {

@@ -31,8 +31,7 @@
 
 use std::path::Path;
 
-use crate::Manifest::Kind;
-use crate::Runtime::Error::Result::Type;
+use crate::{Manifest::Kind, Runtime::Error::Result::Type};
 
 /// Print the policy, the root, the repositories and the manifest counts.
 pub fn Fn(LandRoot:&Path) -> Type<()> {

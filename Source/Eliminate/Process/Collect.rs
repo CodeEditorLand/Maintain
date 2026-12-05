@@ -1,4 +1,3 @@
-
 //! # Eliminate::Process::Collect: the files the matcher selects
 //!
 //! ## What this is
@@ -29,7 +28,7 @@ pub(super) fn Fn(Root:&Path, Matcher:&GlobSet) -> Vec<PathBuf> {
 	match Root.is_file() {
 		true => return vec![Root.to_path_buf()],
 
-		false => {}
+		false => {},
 	}
 
 	WalkDir::new(Root)

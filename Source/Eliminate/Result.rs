@@ -1,4 +1,3 @@
-
 //! # Eliminate::Result: the alias every inlining pass returns
 //!
 //! ## What this is

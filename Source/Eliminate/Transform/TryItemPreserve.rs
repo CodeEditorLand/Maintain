@@ -1,4 +1,3 @@
-
 //! # Eliminate::Transform::TryItemPreserve: one item's blocks
 //!
 //! ## What this is
@@ -19,7 +18,6 @@
 //! - A partial walk: every method body is tried in order.
 
 use crate::Eliminate::Result;
-
 use super::TryBlockPreserve;
 
 /// Try every block the item owns, in order.
@@ -48,11 +46,11 @@ pub fn Fn(
 						match Next {
 							Some(Edited) => return Ok(Some(Edited)),
 
-							None => {}
+							None => {},
 						}
 					},
 
-					_ => {}
+					_ => {},
 				}
 			}
 

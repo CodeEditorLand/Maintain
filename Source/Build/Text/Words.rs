@@ -1,4 +1,3 @@
-
 //! # Build::Text::Words: a PascalCase name to its lowercase words
 //!
 //! ## What this is
@@ -26,9 +25,9 @@ pub fn Fn(Text:&str) -> Vec<String> {
 	match Text.is_empty() {
 		true => {
 			return Vec::new();
-		}
+		},
 
-		false => {}
+		false => {},
 	}
 
 	let mut Words = Vec::new();
@@ -45,15 +44,15 @@ pub fn Fn(Text:&str) -> Vec<String> {
 						Words.push(CurrentWord.to_ascii_lowercase());
 
 						CurrentWord.clear();
-					}
+					},
 
-					false => {}
+					false => {},
 				}
 
 				CurrentWord.push(Character);
 
 				LastCharWasUppercase = true;
-			}
+			},
 
 			false => {
 				CurrentWord.push(Character);
@@ -64,7 +63,7 @@ pub fn Fn(Text:&str) -> Vec<String> {
 	}
 
 	match CurrentWord.is_empty() {
-		true => {}
+		true => {},
 
 		false => {
 			Words.push(CurrentWord.to_ascii_lowercase());

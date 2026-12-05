@@ -1,4 +1,3 @@
-
 //! # Manifest::CargoFile: a `Cargo.toml` split into lines and its entries
 //!
 //! ## What this is
@@ -17,12 +16,12 @@
 //!
 //! ## What it refuses
 //!
-//! - A parsed tree: a TOML round-trip would reorder and reformat, which is
-//!   the one thing a version write may not do.
-//! - A detached entry list: every entry indexes into `Lines`, so a write
-//!   cannot point at a line the file does not have.
-//! - An owner: the file does not know whether it is a workspace root, a
-//!   member or neither, because that is a question about the tree.
+//! - A parsed tree: a TOML round-trip would reorder and reformat, which is the
+//!   one thing a version write may not do.
+//! - A detached entry list: every entry indexes into `Lines`, so a write cannot
+//!   point at a line the file does not have.
+//! - An owner: the file does not know whether it is a workspace root, a member
+//!   or neither, because that is a question about the tree.
 
 use std::path::PathBuf;
 

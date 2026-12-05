@@ -1,4 +1,3 @@
-
 //! # Repository::Tree: the repositories of one tree, root first
 //!
 //! ## What this is
@@ -18,14 +17,16 @@
 //!   because the guard is the resolved work tree, not the spelling.
 //! - An unbounded descent: the walk stops after a fixed depth, so a
 //!   pathological layout cannot become an endless one.
-//! - A declared but absent submodule: a submodule with no repository of its
-//!   own is reported by `Submodules` and skipped here, because there is
-//!   nothing to open.
+//! - A declared but absent submodule: a submodule with no repository of its own
+//!   is reported by `Submodules` and skipped here, because there is nothing to
+//!   open.
 //!
 //! Implementation detail: `Cap` is used by `Fn` alone.
 
-use std::collections::{BTreeSet, VecDeque};
-use std::path::{Path, PathBuf};
+use std::{
+	collections::{BTreeSet, VecDeque},
+	path::{Path, PathBuf},
+};
 
 use crate::Runtime::Error::Result::Type;
 

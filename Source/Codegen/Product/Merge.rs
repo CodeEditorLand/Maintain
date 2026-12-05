@@ -1,4 +1,3 @@
-
 //! # Codegen::Product::Merge: merge the `Product*` variables in
 //!
 //! ## What this is
@@ -21,26 +20,23 @@
 //!
 //! ## What it refuses
 //!
-//! - A blind write: the file is written only when the merged text differs,
-//!   so a pass that decided nothing leaves the tree untouched.
-//! - A typed schema: every key the document already holds survives, because
-//!   the overlay mutates the parsed value instead of rebuilding it.
-//! - A second environment: the values come from `Product::Env`, never from
-//!   a second scan of the same files.
+//! - A blind write: the file is written only when the merged text differs, so a
+//!   pass that decided nothing leaves the tree untouched.
+//! - A typed schema: every key the document already holds survives, because the
+//!   overlay mutates the parsed value instead of rebuilding it.
+//! - A second environment: the values come from `Product::Env`, never from a
+//!   second scan of the same files.
 //!
 //! Implementation detail: `Pick` and `Render` are used by `Fn` alone.
 
-use std::{
-	collections::BTreeMap,
-	fs,
-	path::Path,
-};
+use std::{collections::BTreeMap, fs, path::Path};
 
 use serde::Serialize;
 
-use crate::Codegen::Emit;
-use crate::Runtime::Error::{Enum, Result::Type};
-
+use crate::{
+	Codegen::Emit,
+	Runtime::Error::{Enum, Result::Type},
+};
 use super::Env;
 
 /// Merge the `Product*` variables into `product.json`.
@@ -51,11 +47,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
 
 	let Current = fs::read_to_string(&At).unwrap_or_default();
 
-	let mut Data =
-		match serde_json::from_str::<serde_json::Value>(&Current) {
-			Ok(Data) => Data,
-			Err(_) => serde_json::json!({}),
-		};
+	let mut Data = match serde_json::from_str::<serde_json::Value>(&Current) {
+		Ok(Data) => Data,
+		Err(_) => serde_json::json!({}),
+	};
 
 	if !Data.is_object() {
 		Data = serde_json::json!({});
@@ -67,8 +62,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
 			return Err(Enum::Manifest(format!(
 				"{}: not an object",
 				At.display()
-			)))
-		}
+			)));
+		},
 	};
 
 	let Short = Pick(&Values, "ProductNameShort", "FIDDEE");
@@ -85,10 +80,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
 
 	Object.insert("nameShort".into(), serde_json::json!(Short));
 	Object.insert("nameLong".into(), serde_json::json!(Long));
-	Object.insert(
-		"applicationName".into(),
-		serde_json::json!(Application),
-	);
+	Object.insert("applicationName".into(), serde_json::json!(Application));
 	Object.insert(
 		"dataFolderName".into(),
 		serde_json::json!(match UseLong {
@@ -135,20 +127,20 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
 	let Changed = Next != Current;
 
 	match DryRun {
-		true => {}
+		true => {},
 		false => {
 			if Changed {
 				match At.parent() {
 					Some(Parent) => {
 						fs::create_dir_all(Parent)?;
-					}
+					},
 
-					None => {}
+					None => {},
 				}
 
 				fs::write(&At, &Next)?;
 			}
-		}
+		},
 	}
 
 	println!(
@@ -160,10 +152,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
 		}
 	);
 
-	Ok(Emit::Struct {
-		Path: At,
-		Changed,
-	})
+	Ok(Emit::Struct { Path:At, Changed })
 }
 
 /// One value from the resolved environment, or the fallback.

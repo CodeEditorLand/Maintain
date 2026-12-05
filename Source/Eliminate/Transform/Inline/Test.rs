@@ -1,4 +1,3 @@
-
 //! # Eliminate::Transform::Inline::Test: what the rewriter must produce
 //!
 //! ## What this is
@@ -47,8 +46,8 @@ fn AssertEliminates(Input:&str, Expected:&str) {
 fn AssertUnchanged(Input:&str) {
 	let Opts = Options::Struct::Default();
 
-	let Result = crate::Eliminate::Transform::Run::Fn(Input, &Opts)
-		.expect("transform");
+	let Result =
+		crate::Eliminate::Transform::Run::Fn(Input, &Opts).expect("transform");
 
 	assert!(
 		Result.is_none(),
@@ -325,9 +324,7 @@ fn MultiUseKept() {
 }
 
 #[test]
-fn MutKept() {
-	AssertUnchanged("fn f() { let mut X = 5; X += 1; g(X); }");
-}
+fn MutKept() { AssertUnchanged("fn f() { let mut X = 5; X += 1; g(X); }"); }
 
 #[test]
 fn ClosureCaptureKept() {

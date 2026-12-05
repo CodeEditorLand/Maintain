@@ -1,4 +1,3 @@
-
 //! # Configuration::CLI: the CLI settings of the configuration file
 //!
 //! ## What this is

@@ -1,4 +1,3 @@
-
 //! # Build::Edit: the three configuration editors
 //!
 //! ## What this is

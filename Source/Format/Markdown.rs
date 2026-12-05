@@ -1,4 +1,3 @@
-
 //! # Format::Markdown: normalise the tables of a Markdown file
 //!
 //! ## What this is
@@ -33,17 +32,17 @@
 //!
 //! ## What it refuses
 //!
-//! - A seam call: both shapes are text, so the pass reads and writes the
-//!   file itself and depends on no program being installed.
-//! - A character reference: the ported script decoded every entity in a
-//!   cell and re-emitted the decoded text, which turned `&amp;` into a
-//!   bare ampersand. A reference is left exactly as the author wrote it,
-//!   so the only one this pass writes is the em quad.
-//! - A ragged pipe table: a row whose cell count differs from the header
-//!   ends the table and is left as authored, because re-padding a row this
-//!   pass cannot align would move text it does not understand.
-//! - A line-ending rewrite: that is `LineEnding`'s rule and it runs first,
-//!   so this pass never has to think about a carriage return.
+//! - A seam call: both shapes are text, so the pass reads and writes the file
+//!   itself and depends on no program being installed.
+//! - A character reference: the ported script decoded every entity in a cell
+//!   and re-emitted the decoded text, which turned `&amp;` into a bare
+//!   ampersand. A reference is left exactly as the author wrote it, so the only
+//!   one this pass writes is the em quad.
+//! - A ragged pipe table: a row whose cell count differs from the header ends
+//!   the table and is left as authored, because re-padding a row this pass
+//!   cannot align would move text it does not understand.
+//! - A line-ending rewrite: that is `LineEnding`'s rule and it runs first, so
+//!   this pass never has to think about a carriage return.
 //!
 //! Implementation detail: `Double`, `Single`, `Quad` and `Entity` are the
 //! bytes and strings both halves share; `Node`, `Element`, `End`, `Append`,
@@ -53,8 +52,10 @@
 
 use std::fs;
 
-use crate::Format::{Outcome, Target};
-use crate::Runtime::Error::Result::Type;
+use crate::{
+	Format::{Outcome, Target},
+	Runtime::Error::Result::Type,
+};
 
 /// Normalise every table of one Markdown file.
 pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
@@ -80,17 +81,15 @@ pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
 /// The outcome of one file.
 fn Done(Target:&Target::Struct, Changed:bool, Skipped:bool) -> Outcome::Struct {
 	Outcome::Struct {
-		Path: Target.Path.clone(),
-		Kind: Target.Kind,
+		Path:Target.Path.clone(),
+		Kind:Target.Kind,
 		Changed,
 		Skipped,
 	}
 }
 
 /// The text with every pipe table aligned and every markup table rendered.
-fn Tables(Text:&str) -> String {
-	Blocks(&Pipes(Text))
-}
+fn Tables(Text:&str) -> String { Blocks(&Pipes(Text)) }
 
 //=============================================================================//
 // Pipe tables
@@ -235,7 +234,7 @@ fn Ruler(Marker:&[Align], Widths:&[usize]) -> String {
 
 			Align::Center => {
 				format!(":{}:", "-".repeat(Wide - 2))
-			}
+			},
 		};
 
 		Out.push(' ');
@@ -282,10 +281,12 @@ fn Cells(Line:&str) -> Option<Vec<String>> {
 			match Fence {
 				0 => Fence = Run,
 
-				_ => match Run == Fence {
-					true => Fence = 0,
+				_ => {
+					match Run == Fence {
+						true => Fence = 0,
 
-					false => {}
+						false => {},
+					}
 				},
 			}
 
@@ -396,9 +397,7 @@ fn Blocks(Text:&str) -> String {
 		let After = Start + 6;
 
 		let Named = match Text[After..].chars().next() {
-			Some(Each) => {
-				!(Each.is_alphanumeric() || Each == '_')
-			}
+			Some(Each) => !(Each.is_alphanumeric() || Each == '_'),
 
 			None => true,
 		};
@@ -422,7 +421,7 @@ fn Blocks(Text:&str) -> String {
 		match Parse(&Text[Start..Stop]) {
 			Some(Root) => {
 				Out.push_str(&Render(&Root, 0).join("\n"));
-			}
+			},
 
 			None => Out.push_str(&Text[Start..Stop]),
 		}
@@ -499,9 +498,7 @@ fn Parse(Source:&str) -> Option<Node> {
 		};
 
 		if Source[At..].starts_with("</") {
-			let Name = Source[At + 2..Stop]
-				.trim()
-				.to_ascii_lowercase();
+			let Name = Source[At + 2..Stop].trim().to_ascii_lowercase();
 
 			let Matches = match Stack.last() {
 				Some(Top) => Top.Name == Name,
@@ -531,11 +528,11 @@ fn Parse(Source:&str) -> Option<Node> {
 /// One text node.
 fn Literal(Text:String) -> Node {
 	Node {
-		Name: String::new(),
-		Attrs: Vec::new(),
-		SelfClosing: false,
-		Children: Vec::new(),
-		Text: Some(Text),
+		Name:String::new(),
+		Attrs:Vec::new(),
+		SelfClosing:false,
+		Children:Vec::new(),
+		Text:Some(Text),
 	}
 }
 
@@ -664,11 +661,11 @@ fn Element(Body:&str) -> Node {
 	}
 
 	Node {
-		SelfClosing: SelfClosing || Void(&Name),
+		SelfClosing:SelfClosing || Void(&Name),
 		Name,
 		Attrs,
-		Children: Vec::new(),
-		Text: None,
+		Children:Vec::new(),
+		Text:None,
 	}
 }
 
@@ -685,10 +682,12 @@ fn Void(Name:&str) -> bool {
 /// Add one node to the tree the stack is building.
 fn Append(Root:&mut Option<Node>, Stack:&mut Vec<Node>, Node:Node) {
 	match Node.SelfClosing || Node.Text.is_some() {
-		true => match Stack.last_mut() {
-			Some(Parent) => Parent.Children.push(Node),
+		true => {
+			match Stack.last_mut() {
+				Some(Parent) => Parent.Children.push(Node),
 
-			None => *Root = Some(Node),
+				None => *Root = Some(Node),
+			}
 		},
 
 		false => Stack.push(Node),
@@ -722,9 +721,9 @@ fn Render(Node:&Node, Depth:usize) -> Vec<String> {
 			}
 
 			return Lines;
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	match Node.SelfClosing {
@@ -737,24 +736,19 @@ fn Render(Node:&Node, Depth:usize) -> Vec<String> {
 			));
 
 			return Lines;
-		}
+		},
 
-		false => {}
+		false => {},
 	}
 
-	let Single = Node.Children.len() == 1
-		&& Node.Children[0].Text.is_some();
+	let Only = Node.Children.len() == 1 && Node.Children[0].Text.is_some();
 
-	match Single {
+	match Only {
 		true => {
 			let Child = Node.Children[0].Text.as_deref().unwrap_or("");
 			let Stripped = Strip(Child);
-			let Open = format!(
-				"{}<{}{}>",
-				Indent,
-				Node.Name,
-				Attributes(&Node.Attrs)
-			);
+			let Open =
+				format!("{}<{}{}>", Indent, Node.Name, Attributes(&Node.Attrs));
 
 			match Stripped.is_empty() {
 				true => Lines.push(Open),
@@ -763,9 +757,9 @@ fn Render(Node:&Node, Depth:usize) -> Vec<String> {
 					Lines.push(Open);
 					Lines.push(format!("{}\t{}", Indent, Emit(&Stripped)));
 					Lines.push(format!("{}</{}>", Indent, Node.Name));
-				}
+				},
 			}
-		}
+		},
 
 		false => {
 			Lines.push(format!(
@@ -780,7 +774,7 @@ fn Render(Node:&Node, Depth:usize) -> Vec<String> {
 			}
 
 			Lines.push(format!("{}</{}>", Indent, Node.Name));
-		}
+		},
 	}
 
 	Lines
@@ -799,12 +793,8 @@ fn Attributes(Attrs:&[(String, String)]) -> String {
 
 /// The text without the whitespace around it, keeping the em quad.
 fn Strip(Text:&str) -> String {
-	Text
-		.trim_matches(|Each: char| Each.is_ascii_whitespace())
-		.to_string()
+	Text.trim_matches(|Each:char| Each.is_ascii_whitespace()).to_string()
 }
 
 /// The text with the em quad written as the entity the source carries.
-fn Emit(Text:&str) -> String {
-	Text.replace(Quad, Entity)
-}
+fn Emit(Text:&str) -> String { Text.replace(Quad, Entity) }

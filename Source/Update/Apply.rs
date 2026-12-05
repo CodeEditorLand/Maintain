@@ -1,4 +1,3 @@
-
 //! # Update::Apply: carry out a plan, in order, once
 //!
 //! ## What this is
@@ -21,10 +20,10 @@
 //!
 //! ## What it refuses
 //!
-//! - A second order: the plan's order is the run's order, so a printed plan
-//!   and an applied plan cannot disagree.
-//! - A stale copy: each write re-reads its file, so a command that changed
-//!   the manifest is seen rather than overwritten.
+//! - A second order: the plan's order is the run's order, so a printed plan and
+//!   an applied plan cannot disagree.
+//! - A stale copy: each write re-reads its file, so a command that changed the
+//!   manifest is seen rather than overwritten.
 //! - A silent skip: a write that could not land is named with its reason.
 //! - A blind write: a file whose text did not change is never touched.
 //!
@@ -33,37 +32,32 @@
 
 use std::path::Path;
 
-use crate::Manifest::{Cargo, Kind, NPM};
-use crate::Runtime::Command::Output;
-use crate::Runtime::Error::Result::Type;
-use crate::Update::Plan::{Action, Outcome, Struct};
+use crate::{
+	Manifest::{Cargo, Kind, NPM},
+	Runtime::{Command::Output, Error::Result::Type},
+	Update::Plan::{Action, Outcome, Struct},
+};
 
 /// Run every command of a plan, then every write.
 pub fn Fn(Plan:&Struct) -> Type<Outcome::Struct> {
 	let mut Out = Outcome::Struct {
-		Ran: Vec::new(),
-		Written: Vec::new(),
-		Skipped: Vec::new(),
-		Failed: None,
+		Ran:Vec::new(),
+		Written:Vec::new(),
+		Skipped:Vec::new(),
+		Failed:None,
 	};
 
 	for Each in &Plan.Actions {
 		match Each {
-			Action::Enum::Command {
-				Label,
-				Program,
-				Args,
-				Cwd,
-				..
-			} => {
+			Action::Enum::Command { Label, Program, Args, Cwd, .. } => {
 				if !Run(Label, Program, Args, Cwd, &mut Out)? {
 					Report(&Out);
 
 					return Ok(Out);
 				}
-			}
+			},
 
-			Action::Enum::Write { .. } => {}
+			Action::Enum::Write { .. } => {},
 		}
 	}
 
@@ -77,17 +71,9 @@ pub fn Fn(Plan:&Struct) -> Type<Outcome::Struct> {
 				To,
 				Exact,
 				..
-			} => Write(
-				Ecosystem,
-				File,
-				Section,
-				Name,
-				To,
-				*Exact,
-				&mut Out,
-			)?,
+			} => Write(Ecosystem, File, Section, Name, To, *Exact, &mut Out)?,
 
-			Action::Enum::Command { .. } => {}
+			Action::Enum::Command { .. } => {},
 		}
 	}
 
@@ -104,8 +90,7 @@ fn Run(
 	Cwd:&Path,
 	Out:&mut Outcome::Struct,
 ) -> Type<bool> {
-	let Borrowed:Vec<&str> =
-		Args.iter().map(|Each| Each.as_str()).collect();
+	let Borrowed:Vec<&str> = Args.iter().map(|Each| Each.as_str()).collect();
 
 	let Done = crate::Runtime::Command::Run::Fn(Program, &Borrowed, Cwd)?;
 
@@ -148,12 +133,11 @@ fn Write(
 					));
 
 					return Ok(());
-				}
+				},
 			};
 
 			let Entry = match Manifest.Entries.iter().find(|Entry| {
-				Entry.Name.as_str() == Name
-					&& Entry.Section.as_str() == Section
+				Entry.Name.as_str() == Name && Entry.Section.as_str() == Section
 			}) {
 				Some(Entry) => Entry.clone(),
 
@@ -165,7 +149,7 @@ fn Write(
 					));
 
 					return Ok(());
-				}
+				},
 			};
 
 			let Original = Cargo::Text::Fn(&Manifest);
@@ -190,7 +174,7 @@ fn Write(
 			}
 
 			Ok(())
-		}
+		},
 
 		Kind::Enum::NPM => {
 			let mut Package = match NPM::Fn(File)? {
@@ -203,7 +187,7 @@ fn Write(
 					));
 
 					return Ok(());
-				}
+				},
 			};
 
 			if !NPM::SetVersion::Fn(&mut Package, Section, Name, To) {
@@ -226,7 +210,7 @@ fn Write(
 			}
 
 			Ok(())
-		}
+		},
 
 		Kind::Enum::Python => {
 			Out.Skipped.push(format!(
@@ -235,7 +219,7 @@ fn Write(
 			));
 
 			Ok(())
-		}
+		},
 	}
 }
 

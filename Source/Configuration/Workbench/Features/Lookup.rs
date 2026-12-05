@@ -1,4 +1,3 @@
-
 //! # Configuration::Workbench::Features::Lookup: one workbench's features
 //!
 //! ## What this is
@@ -22,13 +21,15 @@ pub fn Fn<'a>(
 	Name:&str,
 ) -> Option<&'a crate::Configuration::Workbench::Features::Struct> {
 	match &Configuration.Workbench {
-		Some(Block) => match &Block.Features {
-			Some(Declared) => return Declared.get(Name),
+		Some(Block) => {
+			match &Block.Features {
+				Some(Declared) => return Declared.get(Name),
 
-			None => {}
+				None => {},
+			}
 		},
 
-		None => {}
+		None => {},
 	}
 
 	None

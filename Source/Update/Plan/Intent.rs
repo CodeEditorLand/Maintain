@@ -1,4 +1,3 @@
-
 //! # Update::Plan::Intent: which pass a plan serves
 //!
 //! ## What this is
@@ -22,10 +21,9 @@
 //!
 //! - A string: the three passes are a closed set, so a fourth cannot be
 //!   invented at a call site.
-//! - Behaviour: an intent names what the plan is for, never how to build
-//!   it.
-//! - A mode: the mode says who decides a version, the intent says what the
-//!   run is doing; they are separate questions.
+//! - Behaviour: an intent names what the plan is for, never how to build it.
+//! - A mode: the mode says who decides a version, the intent says what the run
+//!   is doing; they are separate questions.
 
 /// Which pass a plan serves.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -1,4 +1,3 @@
-
 //! # Configuration::Environment::Inventory: the variables by layer
 //!
 //! ## What this is

@@ -1,4 +1,3 @@
-
 //! # Build::Rhai::Environment::Apply: write the map into the process
 //!
 //! ## What this is

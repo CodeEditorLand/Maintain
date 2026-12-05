@@ -1,4 +1,3 @@
-
 //! # Codegen::Product::Read: read `product.json`, or refuse it
 //!
 //! ## What this is
@@ -17,16 +16,12 @@
 //!
 //! - A lenient parse: the value is strict JSON, so a file with comments is
 //!   refused instead of being rewritten into a form its author never wrote.
-//! - A silent default: a missing or unreadable file is an error that names
-//!   the path, never an empty document.
+//! - A silent default: a missing or unreadable file is an error that names the
+//!   path, never an empty document.
 
-use std::{
-	fs,
-	path::Path,
-};
+use std::{fs, path::Path};
 
 use crate::Runtime::Error::{Enum, Result::Type};
-
 use super::Struct;
 
 /// Read `product.json`, or refuse when it is not strict JSON.
@@ -41,9 +36,5 @@ pub fn Fn(LandRoot:&Path) -> Type<Struct> {
 		Enum::Manifest(format!("{}: {}", At.display(), Cause))
 	})?;
 
-	Ok(Struct {
-		Path: At,
-		Text,
-		Data,
-	})
+	Ok(Struct { Path:At, Text, Data })
 }

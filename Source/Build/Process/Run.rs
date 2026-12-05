@@ -1,4 +1,3 @@
-
 //! # Build::Process::Run: prepare, build, restore
 //!
 //! ## What this is
@@ -27,22 +26,25 @@
 //! separators this orchestration alone reads.
 
 use std::{
-	env, fs,
+	env,
+	fs,
 	path::PathBuf,
 	process::{Command as ProcessCommand, Stdio},
 };
 
 use log::info;
 
-use crate::Build::Argument::Struct;
-use crate::Build::Edit;
-use crate::Build::Environment;
-use crate::Build::Environment::Cocoon::Const as CocoonEsbuildDefineEnv;
-use crate::Build::Error::Enum;
-use crate::Build::Guard::Struct as Guard;
-use crate::Build::Manifest;
-use crate::Build::Target::Detect;
-use crate::Build::Text::{Pascal, Words};
+use crate::Build::{
+	Argument::Struct,
+	Edit,
+	Environment,
+	Environment::Cocoon::Const as CocoonEsbuildDefineEnv,
+	Error::Enum,
+	Guard::Struct as Guard,
+	Manifest,
+	Target::Detect,
+	Text::{Pascal, Words},
+};
 
 /// The manifest a build renames.
 const CargoFile:&str = "Cargo.toml";
@@ -72,9 +74,9 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 	match Argument.CargoFeatures.as_deref().filter(|Value| !Value.is_empty()) {
 		Some(Features) => {
 			info!(target: "Build", "Cargo features: {}", Features);
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	match Argument
@@ -84,15 +86,15 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 	{
 		Some(Defines) => {
 			info!(target: "Build", "Cocoon esbuild defines: {}", Defines);
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	let ProjectDir = PathBuf::from(&Argument.Directory);
 
 	match ProjectDir.is_dir() {
-		true => {}
+		true => {},
 
 		false => {
 			return Err(Enum::Missing(ProjectDir));
@@ -112,7 +114,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 	};
 
 	match ConfigPath.exists() {
-		true => {}
+		true => {},
 
 		false => {
 			return Err(Enum::Config);
@@ -120,10 +122,9 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 	}
 
 	// Create guards for file backup and restoration.
-	let mut CargoGuard =
-		Guard::New(CargoPath.clone(), "Cargo.toml".to_string())?;
+	let CargoGuard = Guard::New(CargoPath.clone(), "Cargo.toml".to_string())?;
 
-	let mut ConfigGuard =
+	let ConfigGuard =
 		Guard::New(ConfigPath.clone(), "Tauri config".to_string())?;
 
 	let mut NamePartsForProductName = Vec::new();
@@ -134,19 +135,17 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 	match &Argument.Environment {
 		Some(NodeValue) => {
 			match NodeValue.is_empty() {
-				true => {}
+				true => {},
 
 				false => {
 					let PascalEnv = Pascal::Fn(NodeValue);
 
 					match PascalEnv.is_empty() {
-						true => {}
+						true => {},
 
 						false => {
-							NamePartsForProductName.push(format!(
-								"{}NodeEnvironment",
-								PascalEnv
-							));
+							NamePartsForProductName
+								.push(format!("{}NodeEnvironment", PascalEnv));
 
 							NamePartsForID.extend(Words::Fn(&PascalEnv));
 
@@ -157,63 +156,63 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 					}
 				},
 			}
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	// Include the dependency information in the product name.
 	match &Argument.Dependency {
 		Some(DependencyValue) => {
 			match DependencyValue.is_empty() {
-				true => {}
+				true => {},
 
 				false => {
-					let (PascalDepBase, IDDepWords) =
-						match DependencyValue.eq_ignore_ascii_case("true")
-						{
-							true => (
-								"Generic".to_string(),
-								vec!["generic".to_string()],
-							),
-
-							false => match DependencyValue.split_once('/')
-							{
-								Some((Org, Repo)) => (
-									format!(
-										"{}{}",
-										Pascal::Fn(Org),
-										Pascal::Fn(Repo)
-									),
-									{
-										let mut Collected =
-											Words::Fn(&Pascal::Fn(Org));
-
-										Collected.extend(Words::Fn(
-											&Pascal::Fn(Repo),
-										));
-
-										Collected
-									},
-								),
-
-								None => (
-									Pascal::Fn(DependencyValue),
-									Words::Fn(&Pascal::Fn(
-										DependencyValue,
-									)),
-								),
-							},
-						};
-
-					match PascalDepBase.is_empty() {
-						true => {}
+					let (PascalDepBase, IDDepWords) = match DependencyValue
+						.eq_ignore_ascii_case("true")
+					{
+						true => {
+							("Generic".to_string(), vec!["generic".to_string()])
+						},
 
 						false => {
-							NamePartsForProductName.push(format!(
-								"{}Dependency",
-								PascalDepBase
-							));
+							match DependencyValue.split_once('/') {
+								Some((Org, Repo)) => {
+									(
+										format!(
+											"{}{}",
+											Pascal::Fn(Org),
+											Pascal::Fn(Repo)
+										),
+										{
+											let mut Collected =
+												Words::Fn(&Pascal::Fn(Org));
+
+											Collected.extend(Words::Fn(
+												&Pascal::Fn(Repo),
+											));
+
+											Collected
+										},
+									)
+								},
+
+								None => {
+									(
+										Pascal::Fn(DependencyValue),
+										Words::Fn(&Pascal::Fn(DependencyValue)),
+									)
+								},
+							}
+						},
+					};
+
+					match PascalDepBase.is_empty() {
+						true => {},
+
+						false => {
+							NamePartsForProductName
+								.push(format!("{}Dependency", PascalDepBase));
 
 							NamePartsForID.extend(IDDepWords);
 
@@ -222,20 +221,19 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 					}
 				},
 			}
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	// Include the Node.js version in the product name.
 	match &Argument.NodeVersion {
 		Some(Version) => {
 			match Version.is_empty() {
-				true => {}
+				true => {},
 
 				false => {
-					let PascalVersion =
-						format!("{}NodeVersion", Version);
+					let PascalVersion = format!("{}NodeVersion", Version);
 
 					NamePartsForProductName.push(PascalVersion.clone());
 
@@ -244,9 +242,9 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 					NamePartsForID.push(Version.to_string());
 				},
 			}
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	// Include the build flags in the product name.
@@ -301,31 +299,28 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 	match &Argument.Compiler {
 		Some(Variant) => {
 			match Variant.is_empty() {
-				true => {}
+				true => {},
 
 				false => {
 					let PascalCompiler = Pascal::Fn(Variant);
 
 					match PascalCompiler.is_empty() {
-						true => {}
+						true => {},
 
 						false => {
-							NamePartsForProductName.push(format!(
-								"{}Compiler",
-								PascalCompiler
-							));
+							NamePartsForProductName
+								.push(format!("{}Compiler", PascalCompiler));
 
-							NamePartsForID
-								.extend(Words::Fn(&PascalCompiler));
+							NamePartsForID.extend(Words::Fn(&PascalCompiler));
 
 							NamePartsForID.push("compiler".to_string());
 						},
 					}
 				},
 			}
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	// Generate the final product name.
@@ -335,10 +330,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 		true => Argument.Name.clone(),
 
 		false => {
-			format!(
-				"{}{}{}",
-				ProductNamePrefix, NameDelimiter, Argument.Name
-			)
+			format!("{}{}{}", ProductNamePrefix, NameDelimiter, Argument.Name)
 		},
 	};
 
@@ -369,9 +361,9 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 	match FinalName != Argument.Name {
 		true => {
 			Edit::TOML::Fn(&CargoPath, &Argument.Name, &FinalName)?;
-		}
+		},
 
-		false => {}
+		false => {},
 	}
 
 	// Read the version the renamed manifest states.
@@ -406,8 +398,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 
 			// The name Tauri will bundle the binary under.
 			let PathExecutableDestination = if cfg!(target_os = "windows") {
-				DirectorySideCarTemporary
-					.join(format!("node-{}.exe", Triple))
+				DirectorySideCarTemporary.join(format!("node-{}.exe", Triple))
 			} else {
 				DirectorySideCarTemporary.join(format!("node-{}", Triple))
 			};
@@ -426,22 +417,17 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 			{
 				use std::os::unix::fs::PermissionsExt;
 
-				let mut Permission = fs::metadata(
-					&PathExecutableDestination,
-				)?
-				.permissions();
+				let mut Permission =
+					fs::metadata(&PathExecutableDestination)?.permissions();
 
 				// rwxr-xr-x
 				Permission.set_mode(0o755);
 
-				fs::set_permissions(
-					&PathExecutableDestination,
-					Permission,
-				)?;
+				fs::set_permissions(&PathExecutableDestination, Permission)?;
 			}
 
 			Some("Binary/node".to_string())
-		}
+		},
 
 		None => {
 			info!(
@@ -472,7 +458,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 				let PlistEnvVars = Environment::Plist::Fn();
 
 				match PlistEnvVars.is_empty() {
-					true => {}
+					true => {},
 
 					false => {
 						let mut PlistGuard = Guard::New(
@@ -485,9 +471,9 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 						PlistGuard.Disarm();
 					},
 				}
-			}
+			},
 
-			false => {}
+			false => {},
 		}
 	}
 
@@ -495,9 +481,9 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 	match Argument.Command.is_empty() {
 		true => {
 			return Err(Enum::NoCommand);
-		}
+		},
 
-		false => {}
+		false => {},
 	}
 
 	let mut CommandArguments:Vec<String> = Argument.Command.clone();
@@ -515,12 +501,12 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 				.filter(|Value| !Value.is_empty())
 			{
 				Some(Features) => {
-					let AlreadyPresent = CommandArguments.iter().any(
-						|Item| Item == "--features" || Item == "-f",
-					);
+					let AlreadyPresent = CommandArguments
+						.iter()
+						.any(|Item| Item == "--features" || Item == "-f");
 
 					match AlreadyPresent {
-						true => {}
+						true => {},
 
 						false => {
 							info!(
@@ -532,19 +518,18 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 								Features
 							);
 
-							CommandArguments
-								.push("--features".to_string());
+							CommandArguments.push("--features".to_string());
 
 							CommandArguments.push(Features.to_string());
 						},
 					}
-				}
+				},
 
-				None => {}
+				None => {},
 			}
-		}
+		},
 
-		false => {}
+		false => {},
 	}
 
 	let mut ShellCommand = if cfg!(target_os = "windows") {
@@ -568,9 +553,9 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 	{
 		Some(Defines) => {
 			ShellCommand.env(CocoonEsbuildDefineEnv, Defines);
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	info!(
@@ -587,7 +572,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 
 	// Handle a failed build.
 	match Status.success() {
-		true => {}
+		true => {},
 
 		false => {
 			let TemporarySidecarDir = ProjectDir.join("bin");
@@ -595,9 +580,9 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 			match TemporarySidecarDir.exists() {
 				true => {
 					let _ = fs::remove_dir_all(&TemporarySidecarDir);
-				}
+				},
 
-				false => {}
+				false => {},
 			}
 
 			return Err(Enum::Shell(Status));
@@ -615,9 +600,9 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 				target: "Build",
 				"Cleaned up temporary sidecar directory."
 			);
-		}
+		},
 
-		false => {}
+		false => {},
 	}
 
 	// The guards drop here, restoring `Cargo.toml` and the Tauri

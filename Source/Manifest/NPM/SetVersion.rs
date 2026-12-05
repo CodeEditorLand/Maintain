@@ -1,4 +1,3 @@
-
 //! # Manifest::NPM::SetVersion: write one specifier into one declaration
 //!
 //! ## What this is
@@ -41,7 +40,7 @@ pub fn Fn(
 			*Slot = serde_json::Value::String(Version.to_string());
 
 			true
-		}
+		},
 
 		None => false,
 	}

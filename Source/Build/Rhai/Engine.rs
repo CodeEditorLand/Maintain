@@ -1,4 +1,3 @@
-
 //! # Build::Rhai::Engine: the configured script engine
 //!
 //! ## What this is

@@ -18,8 +18,8 @@
 //!
 //! - A timestamp: modification times do not prove two files hold the same
 //!   bytes, so they are never consulted.
-//! - A size: two files of equal length can still differ, so the comparison
-//!   is the whole content.
+//! - A size: two files of equal length can still differ, so the comparison is
+//!   the whole content.
 //! - A decision: the file is described, and the caller decides what to do.
 
 use std::path::PathBuf;

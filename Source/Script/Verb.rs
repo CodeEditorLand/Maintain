@@ -19,8 +19,8 @@
 //!
 //! - A free-form name: the parser accepts only these variants.
 //! - A second list: the dispatcher matches this enum exhaustively.
-//! - A lowercase command value: every variant states its `#[value(name)]`,
-//!   so the command surface is PascalCase like the rest of `Maintain`.
+//! - A lowercase command value: every variant states its `#[value(name)]`, so
+//!   the command surface is PascalCase like the rest of `Maintain`.
 //! - Behaviour: an operation names what to run, never how.
 
 use clap::ValueEnum;

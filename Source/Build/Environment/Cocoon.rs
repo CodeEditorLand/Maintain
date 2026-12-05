@@ -1,4 +1,3 @@
-
 //! # Build::Environment::Cocoon: the esbuild-define variable
 //!
 //! ## What this is

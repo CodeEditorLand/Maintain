@@ -1,4 +1,3 @@
-
 //! # Policy::NPM: how npm versions are written
 //!
 //! ## What this is
@@ -14,8 +13,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A guessed block: `DepGroups` is the complete list, and a block outside
-//!   it is not read.
+//! - A guessed block: `DepGroups` is the complete list, and a block outside it
+//!   is not read.
 //! - Unbounded work: `Concurrency` is always a number.
 //! - A silent skip: `Reject` names a package the pass must leave alone.
 

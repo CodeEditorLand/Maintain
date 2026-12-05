@@ -1,4 +1,3 @@
-
 //! # Run::Log::Complete: the completion line
 //!
 //! ## What this is
@@ -18,10 +17,10 @@ pub fn Fn(Success:bool) {
 	match Success {
 		true => {
 			info!("{}", "Run completed successfully".green());
-		}
+		},
 
 		false => {
 			info!("{}", "Run completed with errors".red());
-		}
+		},
 	}
 }

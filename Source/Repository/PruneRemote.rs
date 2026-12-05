@@ -1,4 +1,3 @@
-
 //! # Repository::PruneRemote: drop stale remote-tracking references
 //!
 //! ## What this is
@@ -19,8 +18,7 @@
 //!   there is no default remote to prune.
 //! - A failure that stops the tree: an unreachable remote is reported per
 //!   repository, so one offline submodule does not end the pass.
-//! - A network call on a plan: `DryRun` returns before the remote is
-//!   contacted.
+//! - A network call on a plan: `DryRun` returns before the remote is contacted.
 //!
 //! Implementation detail: `Origin` is used by `Fn` alone.
 
@@ -40,11 +38,11 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 
 		Err(Cause) if Cause.code() == git2::ErrorCode::NotFound => {
 			return Ok(format!("no {} remote, left alone", Origin));
-		}
+		},
 
 		Err(Cause) => {
 			return Err(Enum::Git(format!("remote {}: {}", Origin, Cause)));
-		}
+		},
 	};
 
 	if DryRun {

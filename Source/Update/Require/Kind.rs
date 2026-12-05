@@ -1,4 +1,3 @@
-
 //! # Update::Require::Kind: how one package is installed
 //!
 //! ## What this is
@@ -17,10 +16,10 @@
 //!
 //! ## What it refuses
 //!
-//! - A string: the file's three spellings are declared here, once, beside
-//!   the variants they name.
-//! - A catch-all: an unknown kind fails to parse instead of becoming a
-//!   package nothing can install.
+//! - A string: the file's three spellings are declared here, once, beside the
+//!   variants they name.
+//! - A catch-all: an unknown kind fails to parse instead of becoming a package
+//!   nothing can install.
 //! - Behaviour: the command a kind implies is chosen where it is run.
 
 use serde::{Deserialize, Serialize};

@@ -1,4 +1,3 @@
-
 //! # Run::Error::Result: the alias every fallible run step returns
 //!
 //! ## What this is

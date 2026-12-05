@@ -1,4 +1,3 @@
-
 //! # Codegen::Verb: the closed set of code-generation operations
 //!
 //! ## What this is

@@ -1,4 +1,3 @@
-
 //! # Eliminate::Transform: the AST inlining pipeline
 //!
 //! ## What this is

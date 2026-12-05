@@ -1,4 +1,3 @@
-
 //! # Build::Rhai::Run: execute one profile's script
 //!
 //! ## What this is
@@ -63,7 +62,7 @@ pub fn Fn(
 	};
 
 	match Execution {
-		Ok(_) => {}
+		Ok(_) => {},
 
 		Err(Cause) => {
 			Result.Error = Some(Cause.to_string());
@@ -78,41 +77,37 @@ pub fn Fn(
 	match Engine.call_fn(&mut Scope, &Program, "get_env_vars", ()) {
 		Ok(EnvMap) => {
 			Result.EnvVars = ExtractEnvMap(EnvMap);
-		}
+		},
 
-		Err(_) => {}
+		Err(_) => {},
 	}
 
 	// Extract the feature flags, when the function exists.
 	match Engine.call_fn(&mut Scope, &Program, "get_features", ()) {
 		Ok(FeatureMap) => {
 			Result.Features = ExtractFeatureMap(FeatureMap);
-		}
+		},
 
-		Err(_) => {}
+		Err(_) => {},
 	}
 
 	// Extract the workbench type, when the function exists.
 	match Engine.call_fn::<String>(&mut Scope, &Program, "get_workbench", ()) {
 		Ok(Workbench) => {
 			Result.Workbench = Some(Workbench);
-		}
+		},
 
-		Err(_) => {}
+		Err(_) => {},
 	}
 
 	// Read whether the pre-build steps should continue.
-	match Engine.call_fn::<bool>(
-		&mut Scope,
-		&Program,
-		"pre_build_continue",
-		(),
-	) {
+	match Engine.call_fn::<bool>(&mut Scope, &Program, "pre_build_continue", ())
+	{
 		Ok(Continue) => {
 			Result.PreBuildContinue = Continue;
-		}
+		},
 
-		Err(_) => {}
+		Err(_) => {},
 	}
 
 	// Read the post-build output, when the function exists.
@@ -124,9 +119,9 @@ pub fn Fn(
 	) {
 		Ok(Output) => {
 			Result.PostBuildOutput = Some(Output);
-		}
+		},
 
-		Err(_) => {}
+		Err(_) => {},
 	}
 
 	Ok(Result)
@@ -135,7 +130,7 @@ pub fn Fn(
 /// Load and compile a Rhai script.
 fn LoadScript(Engine:&Engine, ScriptPath:&str) -> Result<AST, String> {
 	match Path::new(ScriptPath).exists() {
-		true => {}
+		true => {},
 
 		false => {
 			return Err(format!("Script file not found: {}", ScriptPath));
@@ -246,47 +241,45 @@ fn ExtractEnvMap(Dynamic:Dynamic) -> HashMap<String, String> {
 			for (Key, Value) in Map {
 				match Value.is_string() {
 					true => {
-						EnvMap.insert(
-							Key.to_string(),
-							Value.to_string(),
-						);
-					}
+						EnvMap.insert(Key.to_string(), Value.to_string());
+					},
 
-					false => match Value.is_int() {
-						true => {
-							EnvMap.insert(
-								Key.to_string(),
-								Value
-									.as_int()
-									.unwrap_or(0)
-									.to_string(),
-							);
-						}
-
-						false => match Value.is_bool() {
+					false => {
+						match Value.is_int() {
 							true => {
 								EnvMap.insert(
 									Key.to_string(),
-									Value
-										.as_bool()
-										.unwrap_or(false)
-										.to_string(),
-								);
-							}
-
-							false => {
-								EnvMap.insert(
-									Key.to_string(),
-									Value.to_string(),
+									Value.as_int().unwrap_or(0).to_string(),
 								);
 							},
-						},
+
+							false => {
+								match Value.is_bool() {
+									true => {
+										EnvMap.insert(
+											Key.to_string(),
+											Value
+												.as_bool()
+												.unwrap_or(false)
+												.to_string(),
+										);
+									},
+
+									false => {
+										EnvMap.insert(
+											Key.to_string(),
+											Value.to_string(),
+										);
+									},
+								}
+							},
+						}
 					},
 				}
 			}
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	EnvMap
@@ -305,14 +298,14 @@ fn ExtractFeatureMap(Dynamic:Dynamic) -> HashMap<String, bool> {
 							Key.to_string(),
 							Value.as_bool().unwrap_or(false),
 						);
-					}
+					},
 
-					false => {}
+					false => {},
 				}
 			}
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	FeatureMap

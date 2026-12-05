@@ -18,8 +18,8 @@
 //! - A catch-all: there is no `Other`, so an unknown word is a parse error.
 //! - A second vocabulary: the dispatcher matches this enum, so the set is
 //!   stated once.
-//! - A lowercase command value: every variant states its `#[value(name)]`,
-//!   so the command surface is PascalCase like the rest of `Maintain`.
+//! - A lowercase command value: every variant states its `#[value(name)]`, so
+//!   the command surface is PascalCase like the rest of `Maintain`.
 //! - Behaviour: an action names what to print, never how.
 
 use clap::ValueEnum;

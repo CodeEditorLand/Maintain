@@ -21,18 +21,20 @@
 //!
 //! - A second list: the validation set is the profile table, so a profile
 //!   cannot be valid without being shown.
-//! - A write: every action prints, and `--DryRun` is therefore the same
-//!   pass with the same output.
-//! - A guessed configuration: the list refuses when the configuration file
-//!   is absent, which is what the shell did.
+//! - A write: every action prints, and `--DryRun` is therefore the same pass
+//!   with the same output.
+//! - A guessed configuration: the list refuses when the configuration file is
+//!   absent, which is what the shell did.
 //!
 //! Implementation detail: `List`, `Show`, `Validate`, `Workbenches`,
 //! `Features` and `Header` are the six renderers, used by `Fn` alone.
 
 use std::path::Path;
 
-use crate::Runtime::Error::{Enum, Result::Type};
-use crate::Script::Action;
+use crate::{
+	Runtime::Error::{Enum, Result::Type},
+	Script::Action,
+};
 
 /// Run one `profile` action.
 pub fn Fn(
@@ -52,13 +54,13 @@ pub fn Fn(
 			Workbenches();
 
 			Ok(())
-		}
+		},
 
 		Action::Enum::Features => {
 			Features();
 
 			Ok(())
-		}
+		},
 	}
 }
 
@@ -119,8 +121,8 @@ fn Show(Name:Option<&str>) -> Type<()> {
 		None => {
 			return Err(Enum::Refused(
 				"profile name required for show".to_string(),
-			))
-		}
+			));
+		},
 	};
 
 	Header(&format!("Profile: {}", Name));
@@ -140,7 +142,7 @@ fn Show(Name:Option<&str>) -> Type<()> {
 			println!("  tauri_ipc: true");
 			println!("  wind_services: false");
 			println!("  mountain_providers: false");
-		}
+		},
 
 		"debug-mountain" => {
 			println!(concat!(
@@ -159,7 +161,7 @@ fn Show(Name:Option<&str>) -> Type<()> {
 			println!("  tauri_ipc: true");
 			println!("  wind_services: true");
 			println!("  mountain_providers: true");
-		}
+		},
 
 		"debug-electron" => {
 			println!("Description: Debug build with Electron workbench");
@@ -175,7 +177,7 @@ fn Show(Name:Option<&str>) -> Type<()> {
 			println!("  tauri_ipc: true");
 			println!("  electron_polyfills: true");
 			println!("  wind_services: true");
-		}
+		},
 
 		"debug-electron-compiled" => {
 			println!(concat!(
@@ -216,7 +218,7 @@ fn Show(Name:Option<&str>) -> Type<()> {
 				"full debug",
 			));
 			println!("  diagnostic surface.");
-		}
+		},
 
 		"debug-mountain-compiled" => {
 			println!(concat!(
@@ -248,7 +250,7 @@ fn Show(Name:Option<&str>) -> Type<()> {
 				"  debug artifact that still ships the full Sky ",
 				"tree.",
 			));
-		}
+		},
 
 		"production" => {
 			println!(concat!(
@@ -261,7 +263,7 @@ fn Show(Name:Option<&str>) -> Type<()> {
 			println!("Environment Variables:");
 			println!("  Debug=false, Mountain=true, Compile=true");
 			println!("  NODE_ENV=production");
-		}
+		},
 
 		"release" => {
 			println!("Description: Full release with packaging and signing");
@@ -271,18 +273,15 @@ fn Show(Name:Option<&str>) -> Type<()> {
 			println!("  Debug=false, Mountain=true, Compile=true");
 			println!("  NODE_ENV=production");
 			println!("  RUST_LOG=warn");
-		}
+		},
 
 		_ => {
-			println!(
-				"Profile '{}' not found in predefined list",
-				Name
-			);
+			println!("Profile '{}' not found in predefined list", Name);
 			println!(concat!(
 				"Check .vscode/land-config.json for custom ",
 				"profiles",
 			));
-		}
+		},
 	}
 
 	Ok(())
@@ -296,8 +295,8 @@ fn Validate(Name:Option<&str>) -> Type<()> {
 		None => {
 			return Err(Enum::Refused(
 				"profile name required for validate".to_string(),
-			))
-		}
+			));
+		},
 	};
 
 	Header(&format!("Validating Profile: {}", Name));
@@ -318,7 +317,7 @@ fn Validate(Name:Option<&str>) -> Type<()> {
 			println!();
 
 			Show(Some(Name))
-		}
+		},
 
 		_ => {
 			println!("Profile '{}' is not recognized", Name);
@@ -330,11 +329,8 @@ fn Validate(Name:Option<&str>) -> Type<()> {
 				"swc-bundle oxc-bundle",
 			));
 
-			Err(Enum::Refused(format!(
-				"unknown profile: {}",
-				Name
-			)))
-		}
+			Err(Enum::Refused(format!("unknown profile: {}", Name)))
+		},
 	}
 }
 

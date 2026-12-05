@@ -1,4 +1,3 @@
-
 //! # Update::Workspace: does a manifest own a Cargo workspace
 //!
 //! ## What this is
@@ -18,8 +17,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A path pattern: the answer comes from the text, not from where the
-//!   file sits, because a member may sit anywhere below its root.
+//! - A path pattern: the answer comes from the text, not from where the file
+//!   sits, because a member may sit anywhere below its root.
 //! - A missing file: an unreadable manifest owns nothing, so a caller never
 //!   runs a command in a directory it could not read.
 //! - A second header list: `[workspace]` is the only spelling that makes an

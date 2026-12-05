@@ -1,4 +1,3 @@
-
 //! # Run::Process::Shutdown: the shutdown path
 //!
 //! ## What this is

@@ -1,4 +1,3 @@
-
 //! # Policy::Describe: the one-line summary of a resolved policy
 //!
 //! ## What this is
@@ -13,8 +12,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A dump: the whole policy is not printed here; a verb that needs it
-//!   writes a file, not a paragraph.
+//! - A dump: the whole policy is not printed here; a verb that needs it writes
+//!   a file, not a paragraph.
 //! - A count without a subject: the line names what it counts.
 //! - A decision: the summary reports the policy, it never judges it.
 

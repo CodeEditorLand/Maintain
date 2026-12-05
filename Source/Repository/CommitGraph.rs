@@ -1,4 +1,3 @@
-
 //! # Repository::CommitGraph: write the commit-graph cache
 //!
 //! ## What this is
@@ -23,8 +22,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A silent shell-out: the seam call is the whole body, and this doc
-//!   names what would retire it.
+//! - A silent shell-out: the seam call is the whole body, and this doc names
+//!   what would retire it.
 //! - A failure that stops the tree: a submodule with no pack file yet is
 //!   reported per repository, not fatal.
 //! - A write on a plan: `DryRun` returns before the seam is reached.
@@ -34,19 +33,12 @@ use crate::Runtime::Error::Result::Type;
 /// Write the commit graph of `Target`.
 pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 	if DryRun {
-		return Ok(
-			"would run git commit-graph write --reachable".to_string()
-		);
+		return Ok("would run git commit-graph write --reachable".to_string());
 	}
 
 	let Done = crate::Runtime::Command::Run::Fn(
 		"git",
-		&[
-			"commit-graph",
-			"write",
-			"--reachable",
-			"--changed-paths",
-		],
+		&["commit-graph", "write", "--reachable", "--changed-paths"],
 		&Target.Path,
 	)?;
 

@@ -22,23 +22,24 @@
 //! - A push: nothing here reaches a remote.
 //! - `--apply`: asking for a write is refused with the reason, because this
 //!   verb has no write to offer.
-//! - A second walk: the repositories come from the repository context, so
-//!   this cannot disagree with `repository status` about the tree.
+//! - A second walk: the repositories come from the repository context, so this
+//!   cannot disagree with `repository status` about the tree.
 //!
 //! Implementation detail: `Line`, `Head`, `Tracked`, `Distance`, `Target`
 //! and `Shown` are the six steps of that one report.
 
 use std::path::Path;
 
-use crate::Repository::{Status, Tree};
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::{
+	Repository::{Status, Tree},
+	Runtime::Error::{Enum, Result::Type},
+};
 
 /// Print the branch state of every repository, and never merge.
 pub fn Fn(LandRoot:&Path, Apply:bool) -> Type<()> {
 	if Apply {
 		return Err(Enum::Refused(
-			"merges stay the owner's action: this verb plans only"
-				.to_string(),
+			"merges stay the owner's action: this verb plans only".to_string(),
 		));
 	}
 
@@ -85,9 +86,9 @@ fn Head(Handle:&git2::Repository) -> String {
 	};
 
 	match Reference.shorthand() {
-		Some(Name) => Name.to_string(),
+		Ok(Name) => Name.to_string(),
 
-		None => "detached".to_string(),
+		Err(_) => "detached".to_string(),
 	}
 }
 

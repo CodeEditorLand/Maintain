@@ -1,4 +1,3 @@
-
 //! # Run::Log::Failure: the error line
 //!
 //! ## What this is

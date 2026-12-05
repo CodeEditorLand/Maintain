@@ -1,4 +1,3 @@
-
 //! # Configuration::Parse::Profile: validate a profile name
 //!
 //! ## What this is
@@ -25,13 +24,13 @@ pub(crate) fn Fn(Text:&str) -> Result<String, String> {
 	match Name.is_empty() {
 		true => return Err("Profile name cannot be empty".to_string()),
 
-		false => {}
+		false => {},
 	}
 
 	match Name.contains(' ') {
 		true => return Err("Profile name cannot contain spaces".to_string()),
 
-		false => {}
+		false => {},
 	}
 
 	Ok(Name)

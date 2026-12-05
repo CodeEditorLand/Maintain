@@ -1,4 +1,3 @@
-
 //! # Configuration::Profile::Features: the feature flags a profile resolves to
 //!
 //! ## What this is
@@ -31,23 +30,25 @@ pub fn Fn(Config:&Struct, Name:&str) -> HashMap<String, bool> {
 			for (Key, Value) in Declared {
 				Flags.insert(Key.clone(), Value.Default.unwrap_or(false));
 			}
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	match Config.Profiles.get(Name) {
-		Some(Found) => match &Found.Features {
-			Some(Values) => {
-				for (Key, Value) in Values {
-					Flags.insert(Key.clone(), *Value);
-				}
-			}
+		Some(Found) => {
+			match &Found.Features {
+				Some(Values) => {
+					for (Key, Value) in Values {
+						Flags.insert(Key.clone(), *Value);
+					}
+				},
 
-			None => {}
+				None => {},
+			}
 		},
 
-		None => {}
+		None => {},
 	}
 
 	Flags

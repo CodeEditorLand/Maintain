@@ -1,4 +1,3 @@
-
 //! # Codegen::Product::Env: resolve the `.env.Land*` environment
 //!
 //! ## What this is
@@ -24,8 +23,8 @@
 //!
 //! - A shell: no value is re-parsed, so a `$` or a backtick outside single
 //!   quotes is a refusal rather than an empty expansion.
-//! - A guessed order: the files are read in the order the shell sourced
-//!   them, so a later overlay still wins.
+//! - A guessed order: the files are read in the order the shell sourced them,
+//!   so a later overlay still wins.
 //! - A silent skip: a line that is not `key=value` names its file and line.
 //!
 //! Implementation detail: `RootFile`, `OverlayFile`, `ProductionFile`,
@@ -39,21 +38,14 @@ use std::{
 };
 
 use crate::Runtime::Error::{Enum, Result::Type};
-
 use super::Production;
 
 /// The root environment file, in the order the shell looked for it.
 const Root:[&str; 2] = [".env.Land", ".env.Land.Sample"];
 
 /// The domain overlays, in the order the shell sourced them.
-const Overlay:[&str; 6] = [
-	".Node",
-	".Extensions",
-	".PostHog",
-	".Diagnostics",
-	".Bundled",
-	".Shim",
-];
+const Overlay:[&str; 6] =
+	[".Node", ".Extensions", ".PostHog", ".Diagnostics", ".Bundled", ".Shim"];
 
 /// The caller variables the shell re-applied after every file.
 const Caller:&[&str] = &[
@@ -108,9 +100,9 @@ pub fn Fn(LandRoot:&Path) -> Type<BTreeMap<String, String>> {
 	match RootFile(LandRoot) {
 		Some(At) => {
 			Apply(&mut Resolved, &At)?;
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	let Release = Production::Fn();
@@ -119,9 +111,9 @@ pub fn Fn(LandRoot:&Path) -> Type<BTreeMap<String, String>> {
 		match ProductionFile(LandRoot, "") {
 			Some(At) => {
 				Apply(&mut Resolved, &At)?;
-			}
+			},
 
-			None => {}
+			None => {},
 		}
 	}
 
@@ -129,18 +121,18 @@ pub fn Fn(LandRoot:&Path) -> Type<BTreeMap<String, String>> {
 		match OverlayFile(LandRoot, Each) {
 			Some(At) => {
 				Apply(&mut Resolved, &At)?;
-			}
+			},
 
-			None => {}
+			None => {},
 		}
 
 		if Release {
 			match ProductionFile(LandRoot, Each) {
 				Some(At) => {
 					Apply(&mut Resolved, &At)?;
-				}
+				},
 
-				None => {}
+				None => {},
 			}
 		}
 	}
@@ -230,8 +222,8 @@ fn Parse(
 				"{}:{}: not a key=value line",
 				At.display(),
 				Line
-			)))
-		}
+			)));
+		},
 	};
 
 	let Key = Key.trim();
@@ -264,8 +256,8 @@ fn Literal(At:&Path, Line:usize, Key:&str, Raw:&str) -> Type<String> {
 					return Err(Enum::Refused(format!(
 						"{}: unterminated double quote in `{}`",
 						Where, Key
-					)))
-				}
+					)));
+				},
 			};
 
 			let Tail = Tail.trim();
@@ -278,9 +270,9 @@ fn Literal(At:&Path, Line:usize, Key:&str, Raw:&str) -> Type<String> {
 			}
 
 			return Unescape(&Where, Key, Body);
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	match Raw.strip_prefix('\'') {
@@ -291,8 +283,8 @@ fn Literal(At:&Path, Line:usize, Key:&str, Raw:&str) -> Type<String> {
 					return Err(Enum::Refused(format!(
 						"{}: unterminated single quote in `{}`",
 						Where, Key
-					)))
-				}
+					)));
+				},
 			};
 
 			let Tail = Tail.trim();
@@ -305,9 +297,9 @@ fn Literal(At:&Path, Line:usize, Key:&str, Raw:&str) -> Type<String> {
 			}
 
 			return Ok(Body.to_string());
-		}
+		},
 
-		None => {}
+		None => {},
 	}
 
 	let Value = match Raw.find(" #") {
@@ -335,31 +327,34 @@ fn Unescape(Where:&str, Key:&str, Body:&str) -> Type<String> {
 
 	while let Some(Ch) = Chars.next() {
 		match Ch {
-			'\\' => match Chars.next() {
-				Some('n') => Out.push('\n'),
-				Some('t') => Out.push('\t'),
-				Some('r') => Out.push('\r'),
-				Some(Quote) => Out.push(Quote),
-				Some('\\') => Out.push('\\'),
-				Some('$') => Out.push('$'),
-				Some('`') => Out.push('`'),
-				Some(Other) => {
-					Out.push('\\');
-					Out.push(Other);
-				}
-				None => {
-					return Err(Enum::Refused(format!(
-						"{}: trailing backslash in `{}`",
-						Where, Key
-					)))
+			'\\' => {
+				match Chars.next() {
+					Some('n') => Out.push('\n'),
+					Some('t') => Out.push('\t'),
+					Some('r') => Out.push('\r'),
+					Some(Quote) => Out.push(Quote),
+					Some('\\') => Out.push('\\'),
+					Some('$') => Out.push('$'),
+					Some('`') => Out.push('`'),
+					Some(Other) => {
+						Out.push('\\');
+						Out.push(Other);
+					},
+					None => {
+						return Err(Enum::Refused(format!(
+							"{}: trailing backslash in `{}`",
+							Where, Key
+						)));
+					},
 				}
 			},
 			'$' | '`' => {
 				return Err(Enum::Refused(format!(
-					"{}: `{}` needs shell expansion; escape it or use single quotes",
+					"{}: `{}` needs shell expansion; escape it or use single \
+					 quotes",
 					Where, Key
-				)))
-			}
+				)));
+			},
 			Other => Out.push(Other),
 		}
 	}
@@ -372,7 +367,7 @@ fn ValidKey(Key:&str) -> bool {
 	let mut Chars = Key.chars();
 
 	match Chars.next() {
-		Some(First) if First.is_ascii_alphabetic() || First == '_' => {}
+		Some(First) if First.is_ascii_alphabetic() || First == '_' => {},
 		_ => return false,
 	}
 

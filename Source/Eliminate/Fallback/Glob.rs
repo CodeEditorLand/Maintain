@@ -1,4 +1,3 @@
-
 //! # Eliminate::Fallback::Glob: the default file pattern
 //!
 //! ## What this is

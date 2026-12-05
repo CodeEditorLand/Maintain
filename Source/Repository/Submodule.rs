@@ -1,4 +1,3 @@
-
 //! # Repository::Submodule: one submodule a repository declares
 //!
 //! ## What this is
@@ -17,12 +16,12 @@
 //!
 //! ## What it refuses
 //!
-//! - A single presence flag: `Initialised` says whether there is a
-//!   repository on disk, and a declaration without one is still reported.
-//! - An absent URL: a declared submodule always names a remote, so the URL
-//!   is a string and never an option at this boundary.
-//! - A resolved path: the path stays relative to the work tree that
-//!   declares it, because that is how `.gitmodules` states it.
+//! - A single presence flag: `Initialised` says whether there is a repository
+//!   on disk, and a declaration without one is still reported.
+//! - An absent URL: a declared submodule always names a remote, so the URL is a
+//!   string and never an option at this boundary.
+//! - A resolved path: the path stays relative to the work tree that declares
+//!   it, because that is how `.gitmodules` states it.
 
 use std::path::PathBuf;
 

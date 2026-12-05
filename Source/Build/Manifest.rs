@@ -1,4 +1,3 @@
-
 //! # Build::Manifest: the `[package]` section a build reads
 //!
 //! ## What this is

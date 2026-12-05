@@ -1,4 +1,3 @@
-
 //! # Configuration::Environment::Info: one declared variable
 //!
 //! ## What this is

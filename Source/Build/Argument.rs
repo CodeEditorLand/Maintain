@@ -1,4 +1,3 @@
-
 //! # Build::Argument: the environment-driven argument set
 //!
 //! ## What this is
@@ -29,10 +28,14 @@
 
 use clap::Parser;
 
-use crate::Build::Environment::Cocoon::Const as CocoonEsbuildDefineEnv;
-use crate::Build::Fallback::Const as DirectoryDefault;
-use crate::Build::Fallback::Name::Const as NameDefault;
-use crate::Build::Fallback::Prefix::Const as PrefixDefault;
+use crate::Build::{
+	Environment::Cocoon::Const as CocoonEsbuildDefineEnv,
+	Fallback::{
+		Const as DirectoryDefault,
+		Name::Const as NameDefault,
+		Prefix::Const as PrefixDefault,
+	},
+};
 
 /// The variable naming the project directory.
 const DirEnv:&str = "MOUNTAIN_DIR";

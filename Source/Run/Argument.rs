@@ -1,4 +1,3 @@
-
 //! # Run::Argument: the environment-driven run switches
 //!
 //! ## What this is
@@ -19,8 +18,7 @@
 //!
 //! - A renamed variable: every `env` name is the shipped literal.
 //! - A derived flag name: each long name is written out in PascalCase.
-//! - A default outside `Fallback`: a value with a second consumer lives
-//!   there.
+//! - A default outside `Fallback`: a value with a second consumer lives there.
 //!
 //! Implementation detail: `DirEnv`, `ProfileEnv`, `LiveReloadPortEnv`,
 //! `WorkbenchEnv`, `LevelEnv`, `NodeEnv`, `NodeVersionEnv` and
@@ -31,12 +29,16 @@ use std::path::PathBuf;
 
 use clap::Parser;
 
-use crate::Configuration::Parse::KeyValue;
-use crate::Run::Fallback::Const as DirectoryDefault;
-use crate::Run::Fallback::DebugEnv::Const as DebugEnv;
-use crate::Run::Fallback::HotReloadEnv::Const as HotReloadEnv;
-use crate::Run::Fallback::ProfileDefault::Const as ProfileDefault;
-use crate::Run::Fallback::WatchEnv::Const as WatchEnv;
+use crate::{
+	Configuration::Parse::KeyValue,
+	Run::Fallback::{
+		Const as DirectoryDefault,
+		DebugEnv::Const as DebugEnv,
+		HotReloadEnv::Const as HotReloadEnv,
+		ProfileDefault::Const as ProfileDefault,
+		WatchEnv::Const as WatchEnv,
+	},
+};
 
 /// The variable naming the working directory.
 const DirEnv:&str = "RUN_DIR";

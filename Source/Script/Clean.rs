@@ -19,13 +19,12 @@
 //!
 //! ## What it refuses
 //!
-//! - A write when `Clean` is not `true`: the helper is a no-op, which is
-//!   what the shell did when the variable was unset.
-//! - A blind wipe of the Rust generated trees: they hold a tracked
-//!   `mod.rs`, so the shell only recreated them and bumped the protos
-//!   instead.
-//! - A write in a dry run: the flag prints every removal, creation and
-//!   touch, and touches nothing.
+//! - A write when `Clean` is not `true`: the helper is a no-op, which is what
+//!   the shell did when the variable was unset.
+//! - A blind wipe of the Rust generated trees: they hold a tracked `mod.rs`, so
+//!   the shell only recreated them and bumped the protos instead.
+//! - A write in a dry run: the flag prints every removal, creation and touch,
+//!   and touches nothing.
 //!
 //! Implementation detail: `Types`, `Rust`, `Scripts` and `Output` are the
 //! four path lists, and `Bridges`, `Protos`, `Keep`, `Remove`, `RemoveFile`,
@@ -62,16 +61,13 @@ const Scripts:[&str; 2] = [
 ];
 
 /// The Output and Sky trees the shell wiped.
-const Output:[&str; 2] = [
-	"Element/Output/Target",
-	"Element/Sky/Target/Static/Application/vs",
-];
+const Output:[&str; 2] =
+	["Element/Output/Target", "Element/Sky/Target/Static/Application/vs"];
 
 /// Wipe every generated artefact before a clean build.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
-	let Enabled = std::env::var("Clean")
-		.map(|Each| Each == "true")
-		.unwrap_or(false);
+	let Enabled =
+		std::env::var("Clean").map(|Each| Each == "true").unwrap_or(false);
 
 	if !Enabled {
 		println!("clean\tskipped\tClean is not true");
@@ -169,12 +165,14 @@ fn Keep(At:&Path, LandRoot:&Path) -> bool {
 
 	let Parts:Vec<String> = Rest
 		.components()
-		.filter_map(|Each| match Each {
-			Component::Normal(Name) => {
-				Some(Name.to_string_lossy().into_owned())
-			}
+		.filter_map(|Each| {
+			match Each {
+				Component::Normal(Name) => {
+					Some(Name.to_string_lossy().into_owned())
+				},
 
-			_ => None,
+				_ => None,
+			}
 		})
 		.collect();
 
@@ -240,8 +238,7 @@ fn Touch(At:&Path, DryRun:bool) -> Type<()> {
 				.open(At)
 				.map_err(Enum::IO)?;
 
-			File.set_modified(std::time::SystemTime::now())
-				.map_err(Enum::IO)
-		}
+			File.set_modified(std::time::SystemTime::now()).map_err(Enum::IO)
+		},
 	}
 }
