@@ -1,0 +1,132 @@
+
+//! # Repository::Run: the `Repository` command, one operation over the tree
+//!
+//! ## What this is
+//!
+//! The dispatch: resolve the tree, then do one thing to each repository and
+//! print what happened.
+//!
+//! ## Why it exists
+//!
+//! Every operation below has the same shape, so putting it in one place
+//! means a new operation is a match arm rather than a second traversal, and
+//! it means `DryRun` is honoured once for every operation instead of being
+//! re-implemented in each verb.
+//!
+//! ## What it refuses
+//!
+//! - Its own root: the caller resolves it, so this verb reads the same root
+//!   as every other verb in the binary.
+//! - A private walk: the repositories come from `Tree`, never from a second
+//!   enumeration here.
+//! - Output without an address: every line names the repository it is
+//!   about, because one run covers many.
+//!
+//! Implementation detail: `Show`, `Line`, `Label` and `State` are used by
+//! `Fn` alone.
+
+use std::path::Path;
+
+use crate::Repository::Change::Kind;
+use crate::Repository::Verb;
+use crate::Runtime::Error::Result::Type;
+
+/// Run one repository operation over every repository of the tree.
+pub fn Fn(Root:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<()> {
+	let Tree = crate::Repository::Tree::Fn(Root)?;
+
+	if DryRun {
+		println!("[dry-run] {} repositories", Tree.len());
+	}
+
+	for Target in &Tree {
+		match Operation {
+			Verb::Enum::Status => Show(Target)?,
+
+			Verb::Enum::Hooks => Line(
+				Target,
+				&crate::Repository::Hooks::Fn(Target, DryRun)?,
+			),
+
+			Verb::Enum::Sync => Line(
+				Target,
+				&crate::Repository::Sync::Fn(Target, DryRun)?,
+			),
+
+			Verb::Enum::Absorb => Line(
+				Target,
+				&crate::Repository::Absorb::Fn(Target, DryRun)?,
+			),
+
+			Verb::Enum::Garbage => Line(
+				Target,
+				&crate::Repository::Garbage::Fn(Target, DryRun)?,
+			),
+
+			Verb::Enum::CommitGraph => Line(
+				Target,
+				&crate::Repository::CommitGraph::Fn(Target, DryRun)?,
+			),
+
+			Verb::Enum::PruneRemote => Line(
+				Target,
+				&crate::Repository::PruneRemote::Fn(Target, DryRun)?,
+			),
+		}
+	}
+
+	Ok(())
+}
+
+/// Print one repository's report: a summary, its changes, its submodules.
+fn Show(Target:&crate::Repository::Struct) -> Type<()> {
+	let Summary = crate::Repository::Report::Struct {
+		Repository: Target.clone(),
+		Changes: crate::Repository::Status::Fn(Target)?,
+		Submodules: crate::Repository::Submodules::Fn(Target)?,
+	};
+
+	println!(
+		"{}\t{} changes\t{} submodules",
+		Summary.Repository.Path.display(),
+		Summary.Changes.len(),
+		Summary.Submodules.len()
+	);
+
+	for Each in &Summary.Changes {
+		println!("\t{}\t{}", Label(&Each.Kind), Each.Path.display());
+	}
+
+	for Each in &Summary.Submodules {
+		println!(
+			"\tsubmodule\t{}\t{}\t{}",
+			Each.Name,
+			Each.Path.display(),
+			State(Each.Initialised)
+		);
+	}
+
+	Ok(())
+}
+
+/// Print one line for one repository and the message its verb returned.
+fn Line(Target:&crate::Repository::Struct, Message:&str) {
+	println!("{}\t{}", Target.Path.display(), Message);
+}
+
+/// The word a report uses for a change.
+fn Label(Kind:&Kind::Enum) -> &'static str {
+	match Kind {
+		Kind::Enum::Added => "added",
+		Kind::Enum::Modified => "modified",
+		Kind::Enum::Deleted => "deleted",
+		Kind::Enum::Renamed => "renamed",
+		Kind::Enum::Untracked => "untracked",
+		Kind::Enum::Conflicted => "conflicted",
+	}
+}
+
+/// The word a report uses for a submodule's presence on disk.
+fn State(Initialised:bool) -> &'static str {
+	if Initialised { "initialised" } else { "declared" }
+}

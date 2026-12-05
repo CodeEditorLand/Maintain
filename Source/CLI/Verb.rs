@@ -1,0 +1,229 @@
+
+//! # CLI::Verb: every verb the binary understands
+//!
+//! ## What this is
+//!
+//! The one enum behind the command surface. Every variant states its
+//! command spelling and every flag states its long spelling, so the
+//! PascalCase surface survives a clap upgrade.
+//!
+//! ## Why it exists
+//!
+//! One enum means a verb cannot be added to the parser and forgotten by the
+//! dispatcher: `CLI::Run::Fn` matches this type exhaustively.
+//!
+//! ## What it refuses
+//!
+//! - `rename_all` and a derived spelling: the name is written out.
+//! - A lowercase flag: every `#[arg(long = ...)]` is PascalCase.
+//! - A second verb list: `Run` matches this enum and invents nothing.
+
+use clap::Subcommand;
+
+/// The maintenance verbs, one command seam at a time.
+#[derive(Subcommand, Debug, Clone)]
+pub enum Enum {
+	/// Print the resolved policy: mode, scope roots and chain length.
+	#[command(name = "Policy")]
+	Policy,
+
+	/// List every manifest the policy lets the update pass see.
+	#[command(name = "Scopes")]
+	Scopes,
+
+	/// Inspect or repair the git repositories of the tree.
+	#[command(name = "Repository")]
+	Repository {
+		/// The repository operation to run.
+		#[arg(value_enum)]
+		Operation: crate::Repository::Verb::Enum,
+
+		/// Print the plan and change nothing.
+		#[arg(long = "DryRun")]
+		DryRun: bool,
+	},
+
+	/// Plan, apply or inspect the dependency update of the tree.
+	#[command(name = "Update")]
+	Update {
+		/// The update operation to run, or `Apply` when it is omitted.
+		#[arg(value_enum)]
+		Operation: Option<crate::Update::Verb::Enum>,
+
+		/// Which authority wins when the manifests disagree.
+		#[arg(long = "Mode", value_enum)]
+		Mode: Option<crate::Policy::Mode::Enum>,
+
+		/// Which ecosystem the plan covers, or all of them.
+		#[arg(long = "Ecosystem", value_enum)]
+		Ecosystem: Option<crate::Manifest::Kind::Enum>,
+
+		/// Print the plan and change nothing.
+		#[arg(long = "DryRun")]
+		DryRun: bool,
+
+		/// Let the plan write inside the vendored fork roots.
+		#[arg(long = "Dangerous")]
+		Dangerous: bool,
+
+		/// Install every tool the inventory names and this tree lacks.
+		#[arg(long = "Install")]
+		Install: bool,
+	},
+
+	/// Format the tree: line endings, Markdown tables and four programs.
+	#[command(name = "Format")]
+	Format {
+		/// The passes to run, or every pass when it is omitted.
+		#[arg(long = "Only", value_enum, value_delimiter = ',')]
+		Only: Option<Vec<crate::Format::Kind::Enum>>,
+
+		/// Print the per-pass target counts and change nothing.
+		#[arg(long = "DryRun")]
+		DryRun: bool,
+	},
+
+	/// Run one code generator over the tree.
+	#[command(name = "Codegen")]
+	Codegen {
+		/// The generator to run.
+		#[arg(value_enum)]
+		Operation: crate::Codegen::Verb::Enum,
+
+		/// Print what the generator would write and change nothing.
+		#[arg(long = "DryRun")]
+		DryRun: bool,
+	},
+
+	/// Run one environment or release script over the tree.
+	#[command(name = "Script")]
+	Script {
+		/// The script to run.
+		#[arg(value_enum)]
+		Operation: crate::Script::Verb::Enum,
+
+		/// The `Profile` action to run, or `List` when it is omitted.
+		#[arg(value_enum)]
+		Action: Option<crate::Script::Action::Enum>,
+
+		/// The profile name `Show` and `Validate` read.
+		#[arg(long = "Name")]
+		Name: Option<String>,
+
+		/// The event `Capture` records.
+		#[arg(long = "Event")]
+		Event: Option<String>,
+
+		/// One `KEY=VALUE` property `Capture` records; repeatable.
+		#[arg(long = "Property", value_name = "KEY=VALUE")]
+		Property: Vec<String>,
+
+		/// Print what the script would do and change nothing.
+		#[arg(long = "DryRun")]
+		DryRun: bool,
+	},
+
+	/// Plan or write a release: the version, its crates and its notes.
+	#[command(name = "Release")]
+	Release {
+		/// The version to write into every manifest that states one.
+		#[arg(long = "Version")]
+		Version: String,
+
+		/// The revision the changelog starts after.
+		#[arg(long = "From")]
+		From: Option<String>,
+
+		/// The revision the changelog ends at, or `HEAD`.
+		#[arg(long = "To")]
+		To: Option<String>,
+
+		/// Print the plan and change nothing.
+		#[arg(long = "DryRun")]
+		DryRun: bool,
+
+		/// Write the version into every manifest that declares one.
+		#[arg(long = "Apply")]
+		Apply: bool,
+	},
+
+	/// Print the branch state every integration decision reads.
+	#[command(name = "Integration")]
+	Integration {
+		/// Ask for a merge: refused, because merges stay the owner's.
+		#[arg(long = "Apply")]
+		Apply: bool,
+	},
+
+	/// List every crate and package with its name and version.
+	#[command(name = "List")]
+	List,
+
+	/// Run the crate's tests, or check it, through cargo.
+	#[command(name = "Test")]
+	Test {
+		/// Run `cargo check` instead of `cargo test`.
+		#[arg(long = "Check")]
+		Check: bool,
+
+		/// Print the command and run nothing.
+		#[arg(long = "DryRun")]
+		DryRun: bool,
+	},
+
+	/// Copy one tree into another, and only the files that differ.
+	#[command(name = "Transfer")]
+	Transfer {
+		/// The tree to copy from.
+		#[arg(long = "Source")]
+		Source: String,
+
+		/// The tree to copy into.
+		#[arg(long = "Destination")]
+		Destination: String,
+
+		/// Print the plan and change nothing.
+		#[arg(long = "DryRun")]
+		DryRun: bool,
+
+		/// Copy the files whose bytes differ.
+		#[arg(long = "Apply")]
+		Apply: bool,
+	},
+
+	/// Print the resolved policy, the repositories and the manifests.
+	#[command(name = "Debug")]
+	Debug,
+
+	/// Build Land from a named profile, or from the configuration CLI.
+	#[command(name = "Build")]
+	Build {
+		/// The build arguments, in the order the build parser declares them.
+		#[command(flatten)]
+		Argument: crate::CLI::Build::Struct,
+	},
+
+	/// Start the development server, or run its configuration CLI.
+	#[command(name = "Run")]
+	Run {
+		/// The run arguments, in the order the run parser declares them.
+		#[command(flatten)]
+		Argument: crate::CLI::Run::Argument::Struct,
+	},
+
+	/// Inline single-use Rust `let` bindings across a tree.
+	#[command(name = "Eliminate")]
+	Eliminate {
+		/// The eliminate arguments, in the order the parser declares them.
+		#[command(flatten)]
+		Argument: crate::CLI::Eliminate::Struct,
+	},
+
+	/// Run the environment-driven legacy build path.
+	#[command(name = "Legacy")]
+	Legacy {
+		/// The external command to pass through; every word after `--`.
+		#[arg(last = true)]
+		Command: Vec<String>,
+	},
+}

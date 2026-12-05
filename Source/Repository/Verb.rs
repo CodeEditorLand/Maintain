@@ -1,0 +1,59 @@
+
+//! # Repository::Verb: the closed set of repository operations
+//!
+//! ## What this is
+//!
+//! The seven operations the `Repository` command dispatches: status, hooks,
+//! sync, absorb, garbage, commit graph and prune remote.
+//!
+//! ## Why it exists
+//!
+//! The `Repository` command takes one operation and runs it over the whole
+//! tree. Spelling that operation as a variant rather than a string means
+//! the dispatcher cannot reach a branch that does not exist, the help text
+//! lists exactly what is available, and adding an operation is one variant
+//! plus one match arm that the compiler insists on.
+//!
+//! ## What it refuses
+//!
+//! - A free-form name: the parser accepts only these variants, so a typo is
+//!   refused before any repository is opened.
+//! - A second list: the help text and the dispatcher read this set, so
+//!   there is no parallel table to fall out of step.
+//! - A lowercase command value: every variant states its `#[value(name)]`,
+//!   so the command surface is PascalCase like the rest of `Maintain`.
+//! - Behaviour: an operation names what to do, never how.
+
+use clap::ValueEnum;
+
+/// One repository operation the `Repository` command dispatches.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub enum Enum {
+	/// Report every changed path and every submodule.
+	#[value(name = "Status")]
+	Status,
+
+	/// Point each repository at its tracked `.githooks`.
+	#[value(name = "Hooks")]
+	Hooks,
+
+	/// Copy each `.gitmodules` URL into the repository configuration.
+	#[value(name = "Sync")]
+	Sync,
+
+	/// Move an embedded `.git` directory into `.git/modules`.
+	#[value(name = "Absorb")]
+	Absorb,
+
+	/// Pack loose objects and expire unreachable ones.
+	#[value(name = "Garbage")]
+	Garbage,
+
+	/// Write the commit-graph cache.
+	#[value(name = "CommitGraph")]
+	CommitGraph,
+
+	/// Drop remote-tracking references the remote no longer has.
+	#[value(name = "PruneRemote")]
+	PruneRemote,
+}

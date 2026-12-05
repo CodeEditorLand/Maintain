@@ -1,0 +1,64 @@
+
+//! # Manifest::NPM::Entries: every declared dependency of one package
+//!
+//! ## What this is
+//!
+//! The four dependency blocks of a `package.json` flattened into one list of
+//! declarations, each carrying the block it came from.
+//!
+//! ## Why it exists
+//!
+//! A pass has to visit every declaration the file makes, not only the
+//! runtime ones, and it has to remember which block each came from because
+//! moving a package between blocks changes the install graph. Flattening
+//! here means the caller iterates one list instead of four maps.
+//!
+//! ## What it refuses
+//!
+//! - A fifth block: the four names are the complete set a `package.json`
+//!   may declare, and a key outside them is not read.
+//! - A non-string value: a nested object or a number is skipped, because it
+//!   is not a specifier the writer could replace.
+//! - A merged name: two blocks may declare the same package, and both are
+//!   reported.
+//!
+//! Implementation detail: `Groups` is used by `Fn` alone.
+
+use crate::Manifest::{NPMEntry, NPMFile};
+
+/// The dependency blocks a `package.json` may declare.
+const Groups:[&str; 4] = [
+	"dependencies",
+	"devDependencies",
+	"optionalDependencies",
+	"peerDependencies",
+];
+
+/// Every declared dependency of one package, flattened.
+pub fn Fn(File:&NPMFile::Struct) -> Vec<NPMEntry::Struct> {
+	let mut Out:Vec<NPMEntry::Struct> = Vec::new();
+
+	for Group in Groups {
+		let Some(Block) = File.Data.get(Group) else {
+			continue;
+		};
+
+		let Some(Block) = Block.as_object() else {
+			continue;
+		};
+
+		for (Name, Version) in Block {
+			match Version.as_str() {
+				Some(Version) => Out.push(NPMEntry::Struct {
+					Group: Group.to_string(),
+					Name: Name.clone(),
+					Version: Version.to_string(),
+				}),
+
+				None => {}
+			}
+		}
+	}
+
+	Out
+}

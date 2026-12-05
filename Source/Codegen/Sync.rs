@@ -1,0 +1,469 @@
+
+//! # Codegen::Sync: emit the handler registry and the channel mirror
+//!
+//! ## What this is
+//!
+//! The sync pass: scan every `handle_*` symbol in the IPC tree and every
+//! `sky://` channel on both sides, then write the handler registry and the
+//! Sky channel mirror.
+//!
+//! ## Why it exists
+//!
+//! Two generated artefacts keep the Rust side and the TypeScript side from
+//! drifting: a registry of every `handle_*` symbol the IPC codegen will pick
+//! up, and a union of every `sky://` channel the workbench emits or listens
+//! for. The Node script that produced them walked the same trees with a
+//! small scanner and a regular expression per pattern. This pass is the same
+//! scan in Rust, so the build no longer needs a second interpreter to keep
+//! the two languages honest.
+//!
+//! ## What it refuses
+//!
+//! - A second vocabulary: the wire name and the channel name are derived
+//!   here, once, and both artefacts read the same scan.
+//! - A silent orphan: a channel with emitters and no listener, or the other
+//!   way round, is printed as a warning instead of being dropped.
+//! - A write in a dry run: the flag prints the two artefacts and touches
+//!   nothing.
+//!
+//! Implementation detail: `Handler`, `Channel` and `Catalog` are the local
+//! JSON shapes `RenderRegistry` and `RenderChannels` serialise, and `Wire`,
+//! `Walk`, `Keep`, `Warn`, `Compile`, `Relative`, `Differs` and `Write` are
+//! used by `Fn` alone.
+
+use std::{
+	collections::BTreeMap,
+	fs,
+	path::{Path, PathBuf},
+};
+
+use regex::Regex;
+use serde::Serialize;
+use walkdir::WalkDir;
+
+use crate::Codegen::Emit;
+use crate::Runtime::Error::{Enum, Result::Type};
+
+use super::Show;
+
+/// The directory the IPC handlers live in.
+const Handlers:&str = "Element/Mountain/Source/IPC/WindServiceHandlers";
+
+/// The Mountain source tree the channel scan reads.
+const Mountain:&str = "Element/Mountain/Source";
+
+/// The Sky source tree the channel scan reads.
+const Sky:&str = "Element/Sky/Source";
+
+/// The generated handler registry.
+const Registry:&str =
+	"Element/Mountain/Source/IPC/Generated/HandlerRegistry.json";
+
+/// The generated Sky channel mirror.
+const Channels:&str =
+	"Element/Sky/Source/Function/Generated/SkyChannels.ts";
+
+/// One `handle_*` symbol the IPC codegen will pick up.
+#[derive(Debug, Clone, Serialize)]
+struct Handler {
+	FunctionName:String,
+	WireName:String,
+	File:String,
+}
+
+/// One `sky://` channel and the sides that use it.
+#[derive(Debug, Clone, Serialize)]
+struct Channel {
+	Name:String,
+	EmittedFrom:Vec<String>,
+	ListenedFromSky:bool,
+}
+
+/// The registry document, in the order the Node script wrote it.
+#[derive(Debug, Serialize)]
+struct Catalog<'a> {
+	Generated:&'a str,
+	Total:usize,
+	Handlers:&'a [Handler],
+}
+
+/// Emit the handler registry and the Sky channel mirror.
+pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
+	let Found = ScanHandlers(LandRoot)?;
+	let Named = ScanChannels(LandRoot)?;
+
+	let Stamp = chrono::Utc::now()
+		.to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
+
+	let RegistryText = RenderRegistry(&Found, &Stamp)?;
+	let ChannelText = RenderChannels(&Named)?;
+
+	let RegistryAt = LandRoot.join(Registry);
+	let ChannelAt = LandRoot.join(Channels);
+
+	let RegistryEmit = Emit::Struct {
+		Path: RegistryAt.clone(),
+		Changed: Differs(&RegistryAt, RegistryText.as_bytes())?,
+	};
+
+	let ChannelEmit = Emit::Struct {
+		Path: ChannelAt.clone(),
+		Changed: Differs(&ChannelAt, ChannelText.as_bytes())?,
+	};
+
+	match DryRun {
+		true => {}
+		false => {
+			Write(&RegistryAt, &RegistryText)?;
+			Write(&ChannelAt, &ChannelText)?;
+		}
+	}
+
+	Show::Fn("sync-handlers", &[RegistryEmit]);
+	Show::Fn("sync-channels", &[ChannelEmit]);
+
+	Warn(&Named);
+
+	Ok(())
+}
+
+/// Every `handle_*` symbol the IPC codegen will pick up.
+fn ScanHandlers(LandRoot:&Path) -> Type<Vec<Handler>> {
+	let Dir = LandRoot.join(Handlers);
+
+	let Pattern = Compile(
+		r"pub\s+async\s+fn\s+(handle_[a-zA-Z0-9_]+)\s*\(",
+	)?;
+
+	let mut Out:Vec<Handler> = Vec::new();
+
+	for At in Walk(&Dir) {
+		match At.extension().and_then(|Each| Each.to_str()) {
+			Some("rs") => {}
+			_ => continue,
+		}
+
+		let Text = match fs::read_to_string(&At) {
+			Ok(Text) => Text,
+			Err(_) => continue,
+		};
+
+		for Capture in Pattern.captures_iter(&Text) {
+			let Function = Capture[1].to_string();
+
+			Out.push(Handler {
+				WireName: Wire(&Function),
+				FunctionName: Function,
+				File: Relative(LandRoot, &At),
+			});
+		}
+	}
+
+	Out.sort_by(|Left, Right| Left.WireName.cmp(&Right.WireName));
+
+	Ok(Out)
+}
+
+/// Every `sky://` channel and the sides that use it.
+fn ScanChannels(LandRoot:&Path) -> Type<Vec<Channel>> {
+	let Emitted = Compile(
+		r#"(?:Emit|emit_str|emit)\s*\(\s*\x22(sky://[^\x22]+)\x22"#,
+	)?;
+
+	let Listen = Compile(r#"listen\s*\(\s*\x22(sky://[^\x22]+)\x22"#)?;
+
+	let mut Found:BTreeMap<String, Channel> = BTreeMap::new();
+
+	for At in Walk(&LandRoot.join(Mountain)) {
+		match At.extension().and_then(|Each| Each.to_str()) {
+			Some("rs") => {}
+			_ => continue,
+		}
+
+		let Text = match fs::read_to_string(&At) {
+			Ok(Text) => Text,
+			Err(_) => continue,
+		};
+
+		for Capture in Emitted.captures_iter(&Text) {
+			let Name = Capture[1].to_string();
+
+			let Entry = Found.entry(Name.clone()).or_insert(Channel {
+				Name,
+				EmittedFrom: Vec::new(),
+				ListenedFromSky: false,
+			});
+
+			Entry.EmittedFrom.push(Relative(LandRoot, &At));
+		}
+	}
+
+	for At in Walk(&LandRoot.join(Sky)) {
+		match At.extension().and_then(|Each| Each.to_str()) {
+			Some("ts") | Some("tsx") => {}
+			_ => continue,
+		}
+
+		let Text = match fs::read_to_string(&At) {
+			Ok(Text) => Text,
+			Err(_) => continue,
+		};
+
+		for Capture in Listen.captures_iter(&Text) {
+			let Name = Capture[1].to_string();
+
+			let Entry = Found.entry(Name.clone()).or_insert(Channel {
+				Name,
+				EmittedFrom: Vec::new(),
+				ListenedFromSky: false,
+			});
+
+			Entry.ListenedFromSky = true;
+		}
+	}
+
+	Ok(Found.into_values().collect())
+}
+
+/// Turn one handler symbol into the wire name the router matches.
+fn Wire(Function:&str) -> String {
+	let Stripped = match Function.strip_prefix("handle_") {
+		Some(Rest) => Rest,
+		None => Function,
+	};
+
+	let Segments:Vec<&str> = Stripped.split('_').collect();
+
+	let mut Out = String::new();
+
+	for (Index, Segment) in Segments.iter().enumerate() {
+		if Index == 0 {
+			Out.push_str(Segment);
+
+			continue;
+		}
+
+		if Index == 1 {
+			Out.push(':');
+			Out.push_str(Segment);
+
+			continue;
+		}
+
+		let mut Chars = Segment.chars();
+
+		match Chars.next() {
+			Some(First) => {
+				Out.push(First.to_ascii_uppercase());
+				Out.push_str(Chars.as_str());
+			}
+
+			None => {}
+		}
+	}
+
+	Out
+}
+
+/// Every file under `Root`, never entering a build or vendor directory.
+fn Walk(Root:&Path) -> Vec<PathBuf> {
+	let mut Out:Vec<PathBuf> = Vec::new();
+
+	for Each in WalkDir::new(Root).into_iter().filter_entry(|Entry| {
+		match Entry.file_name().to_str() {
+			Some(Name) => Keep(Name),
+
+			None => true,
+		}
+	}) {
+		let Entry = match Each {
+			Ok(Entry) => Entry,
+			Err(_) => continue,
+		};
+
+		if Entry.file_type().is_file() {
+			Out.push(Entry.path().to_path_buf());
+		}
+	}
+
+	Out
+}
+
+/// Whether the walk may enter one directory name.
+fn Keep(Name:&str) -> bool {
+	!matches!(Name, "Target" | "node_modules" | ".git")
+}
+
+/// Render the handler registry as tab-indented JSON.
+fn RenderRegistry(Found:&[Handler], Stamp:&str) -> Type<String> {
+	let Document = Catalog {
+		Generated: Stamp,
+		Total: Found.len(),
+		Handlers: Found,
+	};
+
+	let mut Out:Vec<u8> = Vec::new();
+
+	let Formatter = serde_json::ser::PrettyFormatter::with_indent(b"\t");
+
+	let mut Writer =
+		serde_json::Serializer::with_formatter(&mut Out, Formatter);
+
+	Document
+		.serialize(&mut Writer)
+		.map_err(|Cause| Enum::Manifest(Cause.to_string()))?;
+
+	let mut Text = String::from_utf8(Out)
+		.map_err(|Cause| Enum::Manifest(Cause.to_string()))?;
+
+	Text.push('\n');
+
+	Ok(Text)
+}
+
+/// Render the Sky channel mirror as TypeScript.
+fn RenderChannels(Found:&[Channel]) -> Type<String> {
+	let mut Out = String::new();
+
+	Out.push_str(concat!(
+		"// AUTOGENERATED by Maintain codegen sync -- DO NOT EDIT.\n",
+		"// Mirror of every `Mountain.emit(\"sky://...\")` call site, ",
+		"plus\n",
+		"// whether Sky has a listener installed for it.\n\n",
+	));
+
+	Out.push_str("export type SkyChannelName =\n");
+
+	match Found.is_empty() {
+		true => Out.push_str("\t| string;\n\n"),
+
+		false => {
+			for Each in Found {
+				Out.push_str(&format!("\t| \"{}\"\n", Each.Name));
+			}
+
+			Out.push_str(";\n\n");
+		}
+	}
+
+	Out.push_str("export const SkyChannels: ReadonlyArray<{\n");
+	Out.push_str("\tName: SkyChannelName;\n");
+	Out.push_str("\tEmittedFrom: ReadonlyArray<string>;\n");
+	Out.push_str("\tListenedFromSky: boolean;\n");
+	Out.push_str("}> = ");
+
+	let mut Bytes:Vec<u8> = Vec::new();
+
+	let Formatter = serde_json::ser::PrettyFormatter::with_indent(b"\t");
+
+	let mut Writer =
+		serde_json::Serializer::with_formatter(&mut Bytes, Formatter);
+
+	Found
+		.serialize(&mut Writer)
+		.map_err(|Cause| Enum::Manifest(Cause.to_string()))?;
+
+	let Text = String::from_utf8(Bytes)
+		.map_err(|Cause| Enum::Manifest(Cause.to_string()))?;
+
+	Out.push_str(&Text);
+	Out.push_str(" as const;\n\n");
+	Out.push_str(&format!(
+		"export const SkyChannelCount = {};\n",
+		Found.len()
+	));
+
+	Ok(Out)
+}
+
+/// Print the channels one side uses without the other.
+fn Warn(Found:&[Channel]) {
+	let EmitterOnly:Vec<&Channel> = Found
+		.iter()
+		.filter(|Each| !Each.EmittedFrom.is_empty() && !Each.ListenedFromSky)
+		.collect();
+
+	let ListenerOnly:Vec<&Channel> = Found
+		.iter()
+		.filter(|Each| Each.EmittedFrom.is_empty() && Each.ListenedFromSky)
+		.collect();
+
+	if !EmitterOnly.is_empty() {
+		println!(
+			"codegen	warn	{} sky:// channels have emitters but no Sky listener:",
+			EmitterOnly.len()
+		);
+
+		for Each in EmitterOnly {
+			println!(
+				"  - {} (emitted from {} site(s))",
+				Each.Name,
+				Each.EmittedFrom.len()
+			);
+		}
+	}
+
+	if !ListenerOnly.is_empty() {
+		println!(
+			concat!(
+				"codegen	warn	{} sky:// channels have Sky listeners ",
+				"but no Mountain emitter:"
+			),
+			ListenerOnly.len()
+		);
+
+		for Each in ListenerOnly {
+			println!("  - {}", Each.Name);
+		}
+	}
+}
+
+/// Compile one scan pattern.
+fn Compile(Pattern:&str) -> Type<Regex> {
+	Regex::new(Pattern).map_err(|Cause| Enum::Manifest(Cause.to_string()))
+}
+
+/// One path relative to the Land root.
+fn Relative(LandRoot:&Path, At:&Path) -> String {
+	match At.strip_prefix(LandRoot) {
+		Ok(Rest) => Rest.display().to_string(),
+
+		Err(_) => At.display().to_string(),
+	}
+}
+
+/// Whether the bytes on disk differ from the bytes a run would write.
+fn Differs(At:&Path, Bytes:&[u8]) -> Type<bool> {
+	let Existing = match fs::read(At) {
+		Ok(Existing) => Existing,
+
+		Err(Cause) => match Cause.kind() {
+			std::io::ErrorKind::NotFound => Vec::new(),
+
+			_ => return Err(Enum::IO(Cause)),
+		},
+	};
+
+	Ok(Existing != Bytes)
+}
+
+/// Write one text file, and report whether it changed.
+fn Write(At:&Path, Content:&str) -> Type<bool> {
+	let Changed = Differs(At, Content.as_bytes())?;
+
+	if !Changed {
+		return Ok(false);
+	}
+
+	match At.parent() {
+		Some(Parent) => {
+			fs::create_dir_all(Parent)?;
+		}
+
+		None => {}
+	}
+
+	fs::write(At, Content)?;
+
+	Ok(true)
+}

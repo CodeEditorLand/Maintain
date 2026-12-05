@@ -1,0 +1,221 @@
+
+//! # CLI::Run: the one dispatcher
+//!
+//! ## What this is
+//!
+//! One `match` over the verb enum, one arm per verb, each arm calling the
+//! function the context that owns the verb exposes.
+//!
+//! ## Why it exists
+//!
+//! The dispatcher is exhaustive over `CLI::Verb::Enum`, so a new verb
+//! cannot be parsed and then silently ignored. The arms hold no logic: they
+//! resolve the Land root, load the policy where the verb reads one, and
+//! hand the parsed values on.
+//!
+//! ## What it refuses
+//!
+//! - A second copy of a verb body: the work belongs to the context.
+//! - An `if let`: a decision is a `match`, with a named `None` arm.
+//! - A swallowed error: every arm returns `Runtime::Error::Result::Type`.
+
+use crate::CLI::Verb::Enum;
+use crate::Runtime::Error::Result::Type;
+use crate::Runtime::Root::Resolve;
+
+/// Dispatch one parsed verb to the context that owns it.
+pub fn Fn(Verb: Option<Enum>) -> Type<()> {
+	match Verb {
+		Some(Enum::Policy) => {
+			let LandRoot = Resolve::Fn()?;
+
+			println!("{}", crate::Policy::Describe::Fn(&LandRoot));
+
+			Ok(())
+		}
+
+		Some(Enum::Scopes) => {
+			let LandRoot = Resolve::Fn()?;
+
+			let Resolved = crate::Policy::Load::Fn(&LandRoot)?;
+
+			crate::Policy::Scope::Show::Fn(&LandRoot, &Resolved)
+		}
+
+		Some(Enum::Repository { Operation, DryRun }) => {
+			let LandRoot = Resolve::Fn()?;
+
+			crate::Repository::Run::Fn(&LandRoot, Operation, DryRun)
+		}
+
+		Some(Enum::Update {
+			Operation,
+			Mode,
+			Ecosystem,
+			DryRun,
+			Dangerous,
+			Install,
+		}) => {
+			let LandRoot = Resolve::Fn()?;
+
+			let mut Resolved = crate::Policy::Load::Fn(&LandRoot)?;
+
+			match Mode {
+				Some(Chosen) => Resolved.Mode = Chosen,
+
+				None => {}
+			}
+
+			match Dangerous {
+				true => Resolved.Dangerous.Dependents = true,
+
+				false => {}
+			}
+
+			let Operation = match Operation {
+				Some(Chosen) => Chosen,
+
+				None => crate::Update::Verb::Enum::Apply,
+			};
+
+			crate::Update::Run::Fn(
+				&LandRoot,
+				&Resolved,
+				Operation,
+				Ecosystem,
+				DryRun,
+				Install,
+			)
+		}
+
+		Some(Enum::Format { Only, DryRun }) => {
+			let LandRoot = Resolve::Fn()?;
+
+			crate::Format::Run::Fn(&LandRoot, Only, DryRun)
+		}
+
+		Some(Enum::Codegen { Operation, DryRun }) => {
+			let LandRoot = Resolve::Fn()?;
+
+			crate::Codegen::Run::Fn(&LandRoot, Operation, DryRun)
+		}
+
+		Some(Enum::Script {
+			Operation,
+			Action,
+			Name,
+			Event,
+			Property,
+			DryRun,
+		}) => {
+			let LandRoot = Resolve::Fn()?;
+
+			crate::Script::Run::Fn(
+				&LandRoot,
+				Operation,
+				Action,
+				Name.as_deref(),
+				Event.as_deref(),
+				&Property,
+				DryRun,
+			)
+		}
+
+		Some(Enum::Release {
+			Version,
+			From,
+			To,
+			DryRun,
+			Apply,
+		}) => {
+			let LandRoot = Resolve::Fn()?;
+
+			crate::Release::Plan::Fn(
+				&LandRoot,
+				&Version,
+				From.as_deref(),
+				To.as_deref(),
+				DryRun,
+				Apply,
+			)
+		}
+
+		Some(Enum::Integration { Apply }) => {
+			let LandRoot = Resolve::Fn()?;
+
+			crate::Integration::Plan::Fn(&LandRoot, Apply)
+		}
+
+		Some(Enum::List) => {
+			let LandRoot = Resolve::Fn()?;
+
+			let Resolved = crate::Policy::Load::Fn(&LandRoot)?;
+
+			crate::Inventory::Manifests::Fn(&LandRoot, &Resolved)
+		}
+
+		Some(Enum::Test { Check, DryRun }) => {
+			let LandRoot = Resolve::Fn()?;
+
+			crate::Test::Run::Fn(&LandRoot, Check, DryRun)
+		}
+
+		Some(Enum::Transfer {
+			Source,
+			Destination,
+			DryRun,
+			Apply,
+		}) => crate::Transfer::Copy::Fn(
+			std::path::Path::new(&Source),
+			std::path::Path::new(&Destination),
+			DryRun,
+			Apply,
+		),
+
+		Some(Enum::Debug) => {
+			let LandRoot = Resolve::Fn()?;
+
+			crate::Debug::Dump::Fn(&LandRoot)
+		}
+
+		Some(Enum::Build { Argument }) => {
+			crate::Build::CLI::Run::Fn(&Argument, Argument.Command.clone())
+		}
+
+		Some(Enum::Run { Argument }) => {
+			crate::Run::CLI::Run::Fn(&Argument, Argument.Command.clone())
+		}
+
+		Some(Enum::Eliminate { Argument }) => {
+			let Options = crate::Eliminate::Options::Struct {
+				Path: Argument.Path,
+
+				Glob: Argument.Glob,
+
+				MaxSize: Argument.MaxSize,
+
+				InlineComments: Argument.InlineComments,
+
+				DryRun: Argument.DryRun,
+
+				Verbose: Argument.Verbose,
+
+				Reformat: Argument.Reformat,
+			};
+
+			crate::Eliminate::Run::Fn(&Options)
+		}
+
+		Some(Enum::Legacy { Command }) => {
+			crate::Build::Run::Fn();
+
+			Ok(())
+		}
+
+		None => Ok(()),
+	}
+}
+
+pub mod Argument;
+
+pub mod Verb;

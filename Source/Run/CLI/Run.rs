@@ -1,0 +1,862 @@
+
+//! # Run::CLI::Run: the configuration-driven run
+//!
+//! ## What this is
+//!
+//! The one driver of `Maintain Run`: it loads the configuration, then
+//! dispatches to the five subcommands, resolves a profile's environment,
+//! prints what a dry run would do, and starts the development command with
+//! that environment.
+//!
+//! ## Why it exists
+//!
+//! A profile is a named set of run decisions, and the driver is what turns
+//! those decisions into one child process. Keeping the whole path in one
+//! file means the printed header, the merged environment and the command
+//! that runs cannot disagree about what was resolved.
+//!
+//! ## What it refuses
+//!
+//! - A second resolution: the environment is merged once, then applied.
+//! - A run that ignores `--DryRun`: a dry run stops before the child.
+//! - A renamed printed line: the header and the summary are the contract.
+//!
+//! Implementation detail: `Dispatch`, `Run`, `List`, `Show`, `Validate`,
+//! `Resolve`, `Header`, `Print`, `Alias`, `Dual`, `Relevant`, `Overrides`
+//! and `Execute` are the private steps `Fn` performs, and no other
+//! definition calls them.
+
+use std::{collections::HashMap, path::PathBuf};
+
+use colored::Colorize;
+
+use crate::CLI::Run::Argument::Struct;
+use crate::CLI::Run::Verb::Enum as Verb;
+use crate::Configuration;
+use crate::Configuration::Profile::Struct as Profile;
+use crate::Runtime::Command::Stream;
+use crate::Runtime::Error::{Enum, Result::Type};
+
+/// Run one configuration-driven development run, or one of its subcommands.
+pub fn Fn(Argument:&Struct, Subcommand:Option<Verb>) -> Type<()> {
+	let ConfigPath = Argument
+		.Config
+		.clone()
+		.unwrap_or_else(|| PathBuf::from(".vscode/land-config.json"));
+
+	let Config = Configuration::Load::Fn(&ConfigPath).map_err(|Cause| {
+		Enum::Refused(format!("Failed to load configuration: {}", Cause))
+	})?;
+
+	match &Subcommand {
+		Some(Command) => {
+			return Dispatch(Argument, Command, &Config);
+		}
+
+		None => {}
+	}
+
+	match &Argument.Profile {
+		Some(Name) => {
+			return Run(Argument, Name, &Config, Argument.DryRun);
+		}
+
+		None => {}
+	}
+
+	Err(Enum::Refused(
+		concat!(
+			"No command specified. Use --Profile <name> to run or ",
+			"--help for usage."
+		)
+		.to_string(),
+	))
+}
+
+/// Dispatch one run subcommand.
+fn Dispatch(
+	Argument:&Struct,
+	Command:&Verb,
+	Config:&Configuration::Struct,
+) -> Type<()> {
+	match Command {
+		Verb::Run {
+			Profile,
+			HotReload:_HotReload,
+			DryRun,
+		} => Run(Argument, Profile, Config, *DryRun),
+
+		Verb::ListProfiles { Verbose } => List(Config, *Verbose),
+
+		Verb::ShowProfile { Profile } => Show(Profile, Config),
+
+		Verb::ValidateProfile { Profile } => Validate(Profile, Config),
+
+		Verb::Resolve { Profile, Format } => {
+			Resolve(Profile, Config, Some(Format.to_string()))
+		}
+	}
+}
+
+/// Run one profile.
+fn Run(
+	Argument:&Struct,
+	Name:&str,
+	Config:&Configuration::Struct,
+	DryRun:bool,
+) -> Type<()> {
+	// Resolve the profile name, following an alias when the file has one.
+	let Resolved = Alias(Name, Config);
+
+	let Entry = match Config.Profiles.get(&Resolved) {
+		Some(Found) => Found,
+
+		None => {
+			return Err(Enum::Refused(format!(
+				"Profile '{}' not found. Available profiles: {}",
+				Resolved,
+				Config
+					.Profiles
+					.keys()
+					.cloned()
+					.collect::<Vec<_>>()
+					.join(", ")
+			)));
+		}
+	};
+
+	// Print the run header.
+	Header(&Resolved, Entry);
+
+	// Resolve the environment with the dual-path merge.
+	let EnvVars = Dual(Entry, Config, Argument.MergeEnv, &Argument.Env);
+
+	// Apply the explicit flag overrides.
+	let EnvVars = Overrides(
+		EnvVars,
+		&Argument.Workbench,
+		&Argument.NodeVersion,
+		&Argument.Environment,
+		&Argument.Dependency,
+	);
+
+	// Print the resolved configuration.
+	if Argument.Verbose || DryRun {
+		Print(&EnvVars);
+	}
+
+	// A dry run stops here.
+	match DryRun {
+		true => {
+			println!("\n{}", "Dry run complete. No changes made.");
+
+			return Ok(());
+		}
+
+		false => {}
+	}
+
+	// Execute the run.
+	Execute(&Resolved, Config, &EnvVars, &Argument.RunArgs)
+}
+
+/// List every profile the configuration declares.
+fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
+	println!("\n{}", "Land Run System - Available Profiles");
+
+	println!("{}\n", "=".repeat(50));
+
+	// Group the profiles by kind.
+	let mut DebugProfiles:Vec<_> = Config
+		.Profiles
+		.iter()
+		.filter(|(Key, _)| Key.starts_with("debug"))
+		.collect();
+
+	let mut ReleaseProfiles:Vec<_> = Config
+		.Profiles
+		.iter()
+		.filter(|(Key, _)| {
+			Key.starts_with("production")
+				|| Key.starts_with("release")
+				|| Key.starts_with("web")
+		})
+		.collect();
+
+	DebugProfiles.sort_by_key(|(Key, _)| Key.as_str());
+
+	ReleaseProfiles.sort_by_key(|(Key, _)| Key.as_str());
+
+	// Print the debug profiles.
+	println!("{}:", "Debug Profiles".yellow());
+
+	println!();
+
+	for (Name, Entry) in &DebugProfiles {
+		let DefaultProfile = Config
+			.CLI
+			.as_ref()
+			.and_then(|Settings| Settings.DefaultProfile.as_ref())
+			.map(|Text| Text.as_str())
+			.unwrap_or("");
+
+		let Recommended = DefaultProfile == Name.as_str();
+
+		let Marker = match Recommended {
+			true => " [RECOMMENDED]",
+
+			false => "",
+		};
+
+		println!(
+			" {:<20} - {}{}",
+			Name.green(),
+			Entry
+				.Description
+				.as_ref()
+				.map(|Text| Text.as_str())
+				.unwrap_or("No description"),
+			Marker.bright_magenta()
+		);
+
+		match Verbose {
+			true => {
+				match &Entry.Workbench {
+					Some(Workbench) => {
+						println!(" Workbench: {}", Workbench);
+					}
+
+					None => {}
+				}
+
+				match &Entry.Features {
+					Some(Features) => {
+						for (Feature, Enabled) in Features {
+							let Status = match *Enabled {
+								true => "[X]",
+
+								false => "[ ]",
+							};
+
+							println!(
+								" {:>20} {} = {}",
+								Feature.cyan(),
+								Status,
+								Enabled
+							);
+						}
+					}
+
+					None => {}
+				}
+			}
+
+			false => {}
+		}
+	}
+
+	// Print the release profiles.
+	println!("\n{}:", "Release Profiles".yellow());
+
+	for (Name, Entry) in &ReleaseProfiles {
+		println!(
+			" {:<20} - {}",
+			Name.green(),
+			Entry
+				.Description
+				.as_ref()
+				.map(|Text| Text.as_str())
+				.unwrap_or("No description")
+		);
+
+		match Verbose {
+			true => {
+				match &Entry.Workbench {
+					Some(Workbench) => {
+						println!(" Workbench: {}", Workbench);
+					}
+
+					None => {}
+				}
+			}
+
+			false => {}
+		}
+	}
+
+	// Print the CLI aliases, when the file declares any.
+	match &Config.CLI {
+		Some(Settings) => {
+			match Settings.ProfileAliases.is_empty() {
+				true => {}
+
+				false => {
+					println!("\n{}:", "Profile Aliases");
+
+					for (AliasName, Target) in &Settings.ProfileAliases {
+						println!(" {:<10} -> {}", AliasName.cyan(), Target);
+					}
+				}
+			}
+		}
+
+		None => {}
+	}
+
+	println!();
+
+	Ok(())
+}
+
+/// Show the details of one profile.
+fn Show(Name:&str, Config:&Configuration::Struct) -> Type<()> {
+	let Resolved = Alias(Name, Config);
+
+	let Entry = match Config.Profiles.get(&Resolved) {
+		Some(Found) => Found,
+
+		None => {
+			return Err(Enum::Refused(format!(
+				"Profile '{}' not found.",
+				Resolved
+			)));
+		}
+	};
+
+	println!("\n{}: {}", "Profile:", Resolved.green());
+
+	println!("{}\n", "=".repeat(50));
+
+	// Description.
+	match &Entry.Description {
+		Some(Description) => {
+			println!("Description: {}", Description);
+		}
+
+		None => {}
+	}
+
+	// Workbench.
+	match &Entry.Workbench {
+		Some(Workbench) => {
+			println!("\nWorkbench:");
+
+			println!(" Type: {}", Workbench);
+		}
+
+		None => {}
+	}
+
+	// Environment variables.
+	println!("\nEnvironment Variables:");
+
+	match &Entry.Env {
+		Some(Env) => {
+			let mut SortedEnv:Vec<_> = Env.iter().collect();
+
+			SortedEnv.sort_by_key(|(Key, _)| Key.as_str());
+
+			for (Key, Value) in SortedEnv {
+				println!(" {:<25} = {}", Key, Value);
+			}
+		}
+
+		None => {}
+	}
+
+	// Features.
+	match &Entry.Features {
+		Some(Features) => {
+			println!("\nFeatures:");
+
+			println!("\n Enabled:");
+
+			let mut SortedFeatures:Vec<_> =
+				Features.iter().filter(|(_, Enabled)| **Enabled).collect();
+
+			SortedFeatures.sort_by_key(|(Key, _)| Key.as_str());
+
+			for (Feature, _) in &SortedFeatures {
+				println!(" {:<30}", Feature.green());
+			}
+		}
+
+		None => {}
+	}
+
+	// Rhai script.
+	match &Entry.RhaiScript {
+		Some(Script) => {
+			println!("\nRhai Script: {}", Script);
+		}
+
+		None => {}
+	}
+
+	println!();
+
+	Ok(())
+}
+
+/// Validate one profile's configuration.
+fn Validate(Name:&str, Config:&Configuration::Struct) -> Type<()> {
+	let Resolved = Alias(Name, Config);
+
+	let Entry = match Config.Profiles.get(&Resolved) {
+		Some(Found) => Found,
+
+		None => {
+			return Err(Enum::Refused(format!(
+				"Profile '{}' not found.",
+				Resolved
+			)));
+		}
+	};
+
+	println!("\n{}: {}", "Validating Profile:", Resolved.green());
+
+	println!("{}\n", "=".repeat(50));
+
+	let mut Issues = Vec::new();
+
+	let mut Warnings = Vec::new();
+
+	// Description.
+	match Entry.Description.is_none() {
+		true => {
+			Warnings.push("Profile has no description".to_string());
+		}
+
+		false => {}
+	}
+
+	// Workbench.
+	match Entry.Workbench.is_none() {
+		true => {
+			Issues.push("Profile has no workbench type specified".to_string());
+		}
+
+		false => {}
+	}
+
+	// Environment variables.
+	let NoEnvironment = match &Entry.Env {
+		Some(Env) => Env.is_empty(),
+
+		None => true,
+	};
+
+	match NoEnvironment {
+		true => {
+			Warnings.push(
+				"Profile has no environment variables defined".to_string(),
+			);
+		}
+
+		false => {}
+	}
+
+	// Display the result.
+	match Issues.is_empty() && Warnings.is_empty() {
+		true => {
+			println!("{}", "Profile is valid!".green());
+		}
+
+		false => {
+			match Warnings.is_empty() {
+				true => {}
+
+				false => {
+					println!(
+						"\n{} Warnings:",
+						Warnings.len().to_string().yellow()
+					);
+
+					for Warning in &Warnings {
+						println!(" - {}", Warning.yellow());
+					}
+				}
+			}
+
+			match Issues.is_empty() {
+				true => {}
+
+				false => {
+					println!("\n{} Issues:", Issues.len().to_string().red());
+
+					for Issue in &Issues {
+						println!(" - {}", Issue.red());
+					}
+				}
+			}
+		}
+	}
+
+	println!();
+
+	Ok(())
+}
+
+/// Show the environment resolution of one profile.
+fn Resolve(
+	Name:&str,
+	Config:&Configuration::Struct,
+	_Format:Option<String>,
+) -> Type<()> {
+	let Resolved = Alias(Name, Config);
+
+	let Entry = match Config.Profiles.get(&Resolved) {
+		Some(Found) => Found,
+
+		None => {
+			return Err(Enum::Refused(format!(
+				"Profile '{}' not found.",
+				Resolved
+			)));
+		}
+	};
+
+	println!("\n{}: {}", "Resolved Profile:", Resolved.green());
+
+	println!("{}\n", "=".repeat(50));
+
+	// Profile information.
+	match &Entry.Description {
+		Some(Description) => {
+			println!("Description: {}", Description);
+		}
+
+		None => {}
+	}
+
+	match &Entry.Workbench {
+		Some(Workbench) => {
+			println!("Workbench: {}", Workbench);
+		}
+
+		None => {}
+	}
+
+	// Environment variables.
+	match &Entry.Env {
+		Some(Env) => {
+			println!("\nEnvironment Variables ({}):", Env.len());
+
+			for (Key, Value) in Env {
+				println!(" {} = {}", Key.green(), Value);
+			}
+		}
+
+		None => {}
+	}
+
+	// Features.
+	match &Entry.Features {
+		Some(Features) => {
+			println!("\nFeatures ({}):", Features.len());
+
+			for (Feature, Enabled) in Features {
+				let Status = match *Enabled {
+					true => "[X]",
+
+					false => "[ ]",
+				};
+
+				println!(" {} {}", Status, Feature);
+			}
+		}
+
+		None => {}
+	}
+
+	println!();
+
+	Ok(())
+}
+
+/// Print the header of one run.
+fn Header(Name:&str, Entry:&Profile) {
+	println!("\n{}", "========================================");
+
+	println!("Land Run: {}", Name);
+
+	println!("========================================");
+
+	match &Entry.Description {
+		Some(Description) => {
+			println!("Description: {}", Description);
+		}
+
+		None => {}
+	}
+
+	match &Entry.Workbench {
+		Some(Workbench) => {
+			println!("Workbench: {}", Workbench);
+		}
+
+		None => {}
+	}
+}
+
+/// Print a resolved environment map.
+fn Print(EnvVars:&HashMap<String, String>) {
+	println!("\nResolved Environment:");
+
+	let mut SortedEnv:Vec<_> = EnvVars.iter().collect();
+
+	SortedEnv.sort_by_key(|(Key, _)| Key.as_str());
+
+	for (Key, Value) in SortedEnv {
+		let DisplayValue = match Value.is_empty() {
+			true => "(empty)",
+
+			false => Value,
+		};
+
+		println!(" {:<25} = {}", Key, DisplayValue);
+	}
+}
+
+/// Resolve a profile name, following an alias when the file has one.
+fn Alias(Name:&str, Config:&Configuration::Struct) -> String {
+	match &Config.CLI {
+		Some(Settings) => {
+			match Settings.ProfileAliases.get(Name) {
+				Some(Resolved) => {
+					return Resolved.clone();
+				}
+
+				None => {}
+			}
+		}
+
+		None => {}
+	}
+
+	Name.to_string()
+}
+
+/// Merge the environment with the dual-path rule.
+fn Dual(
+	Entry:&Profile,
+	Config:&Configuration::Struct,
+	MergeEnv:bool,
+	Overrides:&[(String, String)],
+) -> HashMap<String, String> {
+	let mut Env = HashMap::new();
+
+	// Layer 1: the template defaults are the lowest priority.
+	match &Config.Templates {
+		Some(Templates) => {
+			for (Key, Value) in &Templates.Env {
+				Env.insert(Key.clone(), Value.clone());
+			}
+		}
+
+		None => {}
+	}
+
+	// Layer 2: merge the shell environment, when it was asked for.
+	match MergeEnv {
+		true => {
+			for (Key, Value) in std::env::vars() {
+				match Relevant(&Key) {
+					true => {
+						Env.insert(Key, Value);
+					}
+
+					false => {}
+				}
+			}
+		}
+
+		false => {}
+	}
+
+	// Layer 3: the profile environment overrides the shell.
+	match &Entry.Env {
+		Some(ProfileEnv) => {
+			for (Key, Value) in ProfileEnv {
+				Env.insert(Key.clone(), Value.clone());
+			}
+		}
+
+		None => {}
+	}
+
+	// Layer 4: the CLI overrides are the highest priority.
+	for (Key, Value) in Overrides {
+		Env.insert(Key.clone(), Value.clone());
+	}
+
+	Env
+}
+
+/// Whether a variable belongs to the run system.
+fn Relevant(Key:&str) -> bool {
+	matches!(
+		Key,
+		"Browser"
+			| "Bundle"
+			| "Clean"
+			| "Compile"
+			| "Debug"
+			| "Dependency"
+			| "Mountain"
+			| "Wind"
+			| "Electron"
+			| "BrowserProxy"
+			| "NODE_ENV"
+			| "NODE_VERSION"
+			| "NODE_OPTIONS"
+			| "RUST_LOG"
+			| "AIR_LOG_JSON"
+			| "AIR_LOG_FILE"
+			| "Level"
+			| "Name"
+			| "Prefix"
+			| "HOT_RELOAD"
+			| "WATCH"
+	)
+}
+
+/// Apply the explicit flag overrides to a resolved environment.
+fn Overrides(
+	mut Env:HashMap<String, String>,
+	Workbench:&Option<String>,
+	NodeVersion:&Option<String>,
+	Environment:&Option<String>,
+	Dependency:&Option<String>,
+) -> HashMap<String, String> {
+	match Workbench {
+		Some(Chosen) => {
+			// Clear every workbench flag, then set the chosen one.
+			Env.remove("Browser");
+
+			Env.remove("Wind");
+
+			Env.remove("Mountain");
+
+			Env.remove("Electron");
+
+			Env.remove("BrowserProxy");
+
+			Env.insert(Chosen.clone(), "true".to_string());
+		}
+
+		None => {}
+	}
+
+	match NodeVersion {
+		Some(Version) => {
+			Env.insert("NODE_VERSION".to_string(), Version.clone());
+		}
+
+		None => {}
+	}
+
+	match Environment {
+		Some(Value) => {
+			Env.insert("NODE_ENV".to_string(), Value.clone());
+		}
+
+		None => {}
+	}
+
+	match Dependency {
+		Some(Value) => {
+			Env.insert("Dependency".to_string(), Value.clone());
+		}
+
+		None => {}
+	}
+
+	Env
+}
+
+/// Start the development command with the resolved environment.
+fn Execute(
+	Name:&str,
+	_Config:&Configuration::Struct,
+	EnvVars:&HashMap<String, String>,
+	RunArgs:&[String],
+) -> Type<()> {
+	// Whether the profile kind is a debug run.
+	let IsDebug = Name.starts_with("debug");
+
+	// The command a development run starts.
+	let RunCommand = match IsDebug {
+		true => "pnpm tauri dev",
+
+		false => "pnpm dev",
+	};
+
+	let mut CommandArgs:Vec<String> = RunCommand
+		.split_whitespace()
+		.map(|Item| Item.to_string())
+		.collect();
+
+	CommandArgs.extend(RunArgs.iter().cloned());
+
+	println!("Executing: {}", CommandArgs.join(" "));
+
+	println!("With environment variables:");
+
+	for (Key, Value) in EnvVars.iter().take(10) {
+		println!(" {}={}", Key, Value);
+	}
+
+	match EnvVars.len() > 10 {
+		true => {
+			println!(" ... and {} more", EnvVars.len() - 10);
+		}
+
+		false => {}
+	}
+
+	let (ShellCommand, Args) = CommandArgs
+		.split_first()
+		.ok_or_else(|| Enum::Refused("Empty command".to_string()))?;
+
+	let SeamArgs:Vec<&str> = Args.iter().map(|Item| Item.as_str()).collect();
+
+	// Pass every resolved variable to the child.
+	let mut SeamEnvironment:Vec<(&str, &str)> = EnvVars
+		.iter()
+		.map(|(Key, Value)| (Key.as_str(), Value.as_str()))
+		.collect();
+
+	// Mark that the environment was merged.
+	SeamEnvironment.push(("MAINTAIN_RUN_MODE", "true"));
+
+	let SeamCwd = std::env::current_dir().map_err(|Cause| {
+		Enum::Refused(format!("No working directory: {}", Cause))
+	})?;
+
+	let Code = Stream::Fn(
+		ShellCommand.as_str(),
+		&SeamArgs,
+		&SeamCwd,
+		&SeamEnvironment,
+	)
+	.map_err(|Cause| {
+		Enum::Command(format!(
+			"Failed to execute run command ({}): {}",
+			ShellCommand, Cause
+		))
+	})?;
+
+	match Code == 0 {
+		true => {
+			println!("\n{}", "Run completed successfully!".green());
+
+			Ok(())
+		}
+
+		false => Err(Enum::Command(format!(
+			"Run failed with exit code: {}",
+			Code
+		))),
+	}
+}

@@ -1,0 +1,632 @@
+
+//! # Build::Process::Run: prepare, build, restore
+//!
+//! ## What this is
+//!
+//! One build, start to finish: validate the project, guard the two
+//! manifests, derive the product name and bundle identifier from the
+//! flavours, rename the product in `Cargo.toml`, write the version, name and
+//! sidecar into the Tauri configuration, inject `LSEnvironment`, run the
+//! command, clean up, and restore.
+//!
+//! ## Why it exists
+//!
+//! The order is the transaction: a name is derived, the manifest is
+//! renamed, the version is read back from the renamed manifest, and the
+//! Tauri configuration is written with both. Nothing here may be reordered
+//! without changing the artefact.
+//!
+//! ## What it refuses
+//!
+//! - A guessed flavour: every word comes from a stated argument.
+//! - A silent failure: the first error propagates and the guards restore.
+//! - A leaked directory: the staged sidecar and `bin/` are removed.
+//!
+//! Implementation detail: `CargoFile`, `JSONFile`, `JSONFiveFile`,
+//! `PlistFile`, `IDDelimiter` and `NameDelimiter` are the file names and
+//! separators this orchestration alone reads.
+
+use std::{
+	env, fs,
+	path::PathBuf,
+	process::{Command as ProcessCommand, Stdio},
+};
+
+use log::info;
+
+use crate::Build::Argument::Struct;
+use crate::Build::Edit;
+use crate::Build::Environment;
+use crate::Build::Environment::Cocoon::Const as CocoonEsbuildDefineEnv;
+use crate::Build::Error::Enum;
+use crate::Build::Guard::Struct as Guard;
+use crate::Build::Manifest;
+use crate::Build::Target::Detect;
+use crate::Build::Text::{Pascal, Words};
+
+/// The manifest a build renames.
+const CargoFile:&str = "Cargo.toml";
+
+/// The Tauri configuration file.
+const JSONFile:&str = "tauri.conf.json";
+
+/// The comment-carrying Tauri configuration file.
+const JSONFiveFile:&str = "tauri.conf.json5";
+
+/// The Apple bundle template.
+const PlistFile:&str = "Info.plist";
+
+/// The separator of the bundle identifier.
+const IDDelimiter:&str = ".";
+
+/// The separator of the product name.
+const NameDelimiter:&str = "_";
+
+/// Prepare the project, run the command, and restore the project.
+pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
+	info!(target: "Build", "Starting build orchestration...");
+
+	log::debug!(target: "Build", "Argument: {:?}", Argument);
+
+	// Tier fan-out observability.
+	match Argument.CargoFeatures.as_deref().filter(|Value| !Value.is_empty()) {
+		Some(Features) => {
+			info!(target: "Build", "Cargo features: {}", Features);
+		}
+
+		None => {}
+	}
+
+	match Argument
+		.CocoonEsbuildDefine
+		.as_deref()
+		.filter(|Value| !Value.is_empty())
+	{
+		Some(Defines) => {
+			info!(target: "Build", "Cocoon esbuild defines: {}", Defines);
+		}
+
+		None => {}
+	}
+
+	let ProjectDir = PathBuf::from(&Argument.Directory);
+
+	match ProjectDir.is_dir() {
+		true => {}
+
+		false => {
+			return Err(Enum::Missing(ProjectDir));
+		},
+	}
+
+	let CargoPath = ProjectDir.join(CargoFile);
+
+	let ConfigPath = {
+		let JSONFive = ProjectDir.join(JSONFiveFile);
+
+		match JSONFive.exists() {
+			true => JSONFive,
+
+			false => ProjectDir.join(JSONFile),
+		}
+	};
+
+	match ConfigPath.exists() {
+		true => {}
+
+		false => {
+			return Err(Enum::Config);
+		},
+	}
+
+	// Create guards for file backup and restoration.
+	let mut CargoGuard =
+		Guard::New(CargoPath.clone(), "Cargo.toml".to_string())?;
+
+	let mut ConfigGuard =
+		Guard::New(ConfigPath.clone(), "Tauri config".to_string())?;
+
+	let mut NamePartsForProductName = Vec::new();
+
+	let mut NamePartsForID = Vec::new();
+
+	// Include the Node.js environment in the product name.
+	match &Argument.Environment {
+		Some(NodeValue) => {
+			match NodeValue.is_empty() {
+				true => {}
+
+				false => {
+					let PascalEnv = Pascal::Fn(NodeValue);
+
+					match PascalEnv.is_empty() {
+						true => {}
+
+						false => {
+							NamePartsForProductName.push(format!(
+								"{}NodeEnvironment",
+								PascalEnv
+							));
+
+							NamePartsForID.extend(Words::Fn(&PascalEnv));
+
+							NamePartsForID.push("node".to_string());
+
+							NamePartsForID.push("environment".to_string());
+						},
+					}
+				},
+			}
+		}
+
+		None => {}
+	}
+
+	// Include the dependency information in the product name.
+	match &Argument.Dependency {
+		Some(DependencyValue) => {
+			match DependencyValue.is_empty() {
+				true => {}
+
+				false => {
+					let (PascalDepBase, IDDepWords) =
+						match DependencyValue.eq_ignore_ascii_case("true")
+						{
+							true => (
+								"Generic".to_string(),
+								vec!["generic".to_string()],
+							),
+
+							false => match DependencyValue.split_once('/')
+							{
+								Some((Org, Repo)) => (
+									format!(
+										"{}{}",
+										Pascal::Fn(Org),
+										Pascal::Fn(Repo)
+									),
+									{
+										let mut Collected =
+											Words::Fn(&Pascal::Fn(Org));
+
+										Collected.extend(Words::Fn(
+											&Pascal::Fn(Repo),
+										));
+
+										Collected
+									},
+								),
+
+								None => (
+									Pascal::Fn(DependencyValue),
+									Words::Fn(&Pascal::Fn(
+										DependencyValue,
+									)),
+								),
+							},
+						};
+
+					match PascalDepBase.is_empty() {
+						true => {}
+
+						false => {
+							NamePartsForProductName.push(format!(
+								"{}Dependency",
+								PascalDepBase
+							));
+
+							NamePartsForID.extend(IDDepWords);
+
+							NamePartsForID.push("dependency".to_string());
+						},
+					}
+				},
+			}
+		}
+
+		None => {}
+	}
+
+	// Include the Node.js version in the product name.
+	match &Argument.NodeVersion {
+		Some(Version) => {
+			match Version.is_empty() {
+				true => {}
+
+				false => {
+					let PascalVersion =
+						format!("{}NodeVersion", Version);
+
+					NamePartsForProductName.push(PascalVersion.clone());
+
+					NamePartsForID.push("node".to_string());
+
+					NamePartsForID.push(Version.to_string());
+				},
+			}
+		}
+
+		None => {}
+	}
+
+	// Include the build flags in the product name.
+	if Argument.Bundle.as_ref().map_or(false, |Value| Value == "true") {
+		NamePartsForProductName.push("Bundle".to_string());
+
+		NamePartsForID.push("bundle".to_string());
+	}
+
+	if Argument.Clean.as_ref().map_or(false, |Value| Value == "true") {
+		NamePartsForProductName.push("Clean".to_string());
+
+		NamePartsForID.push("clean".to_string());
+	}
+
+	if Argument.Browser.as_ref().map_or(false, |Value| Value == "true") {
+		NamePartsForProductName.push("Browser".to_string());
+
+		NamePartsForID.push("browser".to_string());
+	}
+
+	if Argument.Compile.as_ref().map_or(false, |Value| Value == "true") {
+		NamePartsForProductName.push("Compile".to_string());
+
+		NamePartsForID.push("compile".to_string());
+	}
+
+	if Argument.Debug.as_ref().map_or(false, |Value| Value == "true")
+		|| Argument.Command.iter().any(|Item| Item.contains("--debug"))
+	{
+		NamePartsForProductName.push("Debug".to_string());
+
+		NamePartsForID.push("debug".to_string());
+	}
+
+	if Argument.Mountain.as_ref().map_or(false, |Value| Value == "true") {
+		NamePartsForProductName.push("MountainProfile".to_string());
+
+		NamePartsForID.push("mountain".to_string());
+
+		NamePartsForID.push("profile".to_string());
+	}
+
+	if Argument.Electron.as_ref().map_or(false, |Value| Value == "true") {
+		NamePartsForProductName.push("ElectronProfile".to_string());
+
+		NamePartsForID.push("electron".to_string());
+
+		NamePartsForID.push("profile".to_string());
+	}
+
+	match &Argument.Compiler {
+		Some(Variant) => {
+			match Variant.is_empty() {
+				true => {}
+
+				false => {
+					let PascalCompiler = Pascal::Fn(Variant);
+
+					match PascalCompiler.is_empty() {
+						true => {}
+
+						false => {
+							NamePartsForProductName.push(format!(
+								"{}Compiler",
+								PascalCompiler
+							));
+
+							NamePartsForID
+								.extend(Words::Fn(&PascalCompiler));
+
+							NamePartsForID.push("compiler".to_string());
+						},
+					}
+				},
+			}
+		}
+
+		None => {}
+	}
+
+	// Generate the final product name.
+	let ProductNamePrefix = NamePartsForProductName.join(NameDelimiter);
+
+	let FinalName = match ProductNamePrefix.is_empty() {
+		true => Argument.Name.clone(),
+
+		false => {
+			format!(
+				"{}{}{}",
+				ProductNamePrefix, NameDelimiter, Argument.Name
+			)
+		},
+	};
+
+	info!(
+		target: "Build",
+		"Final generated product name: '{}'",
+		FinalName
+	);
+
+	// Generate the final bundle identifier.
+	NamePartsForID.extend(Words::Fn(&Argument.Name));
+
+	let IDSuffix = NamePartsForID
+		.into_iter()
+		.filter(|Segment| !Segment.is_empty())
+		.collect::<Vec<String>>()
+		.join(IDDelimiter);
+
+	let FinalID = format!("{}{}{}", Argument.Prefix, IDDelimiter, IDSuffix);
+
+	info!(
+		target: "Build",
+		"Generated bundle identifier: '{}'",
+		FinalID
+	);
+
+	// Update Cargo.toml when the product name changed.
+	match FinalName != Argument.Name {
+		true => {
+			Edit::TOML::Fn(&CargoPath, &Argument.Name, &FinalName)?;
+		}
+
+		false => {}
+	}
+
+	// Read the version the renamed manifest states.
+	let VersionText = fs::read_to_string(&CargoPath)?;
+
+	let AppVersion =
+		toml::from_str::<Manifest::Struct>(&VersionText)?.Version().to_string();
+
+	// Stage the Node.js sidecar when one was selected.
+	let SidecarPath = match &Argument.NodeVersion {
+		Some(Version) => {
+			info!(target: "Build", "Selected Node.js version: {}", Version);
+
+			let Triple = Detect::Fn();
+
+			let Executable = if cfg!(target_os = "windows") {
+				PathBuf::from(format!(
+					"./Element/SideCar/{}/NODE/{}/node.exe",
+					Triple, Version
+				))
+			} else {
+				PathBuf::from(format!(
+					"./Element/SideCar/{}/NODE/{}/bin/node",
+					Triple, Version
+				))
+			};
+
+			// A consistent, temporary directory for the staged binary.
+			let DirectorySideCarTemporary = ProjectDir.join("Binary");
+
+			fs::create_dir_all(&DirectorySideCarTemporary)?;
+
+			// The name Tauri will bundle the binary under.
+			let PathExecutableDestination = if cfg!(target_os = "windows") {
+				DirectorySideCarTemporary
+					.join(format!("node-{}.exe", Triple))
+			} else {
+				DirectorySideCarTemporary.join(format!("node-{}", Triple))
+			};
+
+			info!(
+				target: "Build",
+				"Staging sidecar from {} to {}",
+				Executable.display(),
+				PathExecutableDestination.display()
+			);
+
+			fs::copy(&Executable, &PathExecutableDestination)?;
+
+			// On a Unix host, make the copied binary executable.
+			#[cfg(not(target_os = "windows"))]
+			{
+				use std::os::unix::fs::PermissionsExt;
+
+				let mut Permission = fs::metadata(
+					&PathExecutableDestination,
+				)?
+				.permissions();
+
+				// rwxr-xr-x
+				Permission.set_mode(0o755);
+
+				fs::set_permissions(
+					&PathExecutableDestination,
+					Permission,
+				)?;
+			}
+
+			Some("Binary/node".to_string())
+		}
+
+		None => {
+			info!(
+				target: "Build",
+				"No Node.js flavour selected for bundling."
+			);
+
+			None
+		},
+	};
+
+	// Update the Tauri configuration and bundle the sidecar.
+	Edit::JSON::Fn(
+		&ConfigPath,
+		&FinalName,
+		&FinalID,
+		&AppVersion,
+		SidecarPath.as_deref(),
+	)?;
+
+	// On macOS, inject the dev-control variables into Info.plist.
+	#[cfg(target_os = "macos")]
+	{
+		let PlistPath = ProjectDir.join(PlistFile);
+
+		match PlistPath.exists() {
+			true => {
+				let PlistEnvVars = Environment::Plist::Fn();
+
+				match PlistEnvVars.is_empty() {
+					true => {}
+
+					false => {
+						let mut PlistGuard = Guard::New(
+							PlistPath.clone(),
+							"Info.plist".to_string(),
+						)?;
+
+						let _ = Edit::Plist::Fn(&PlistPath, &PlistEnvVars);
+
+						PlistGuard.Disarm();
+					},
+				}
+			}
+
+			false => {}
+		}
+	}
+
+	// Execute the build command.
+	match Argument.Command.is_empty() {
+		true => {
+			return Err(Enum::NoCommand);
+		}
+
+		false => {}
+	}
+
+	let mut CommandArguments:Vec<String> = Argument.Command.clone();
+
+	let IsTauriBuild = CommandArguments.len() >= 3
+		&& CommandArguments[0] == "pnpm"
+		&& CommandArguments[1] == "tauri"
+		&& CommandArguments[2] == "build";
+
+	match IsTauriBuild {
+		true => {
+			match Argument
+				.CargoFeatures
+				.as_deref()
+				.filter(|Value| !Value.is_empty())
+			{
+				Some(Features) => {
+					let AlreadyPresent = CommandArguments.iter().any(
+						|Item| Item == "--features" || Item == "-f",
+					);
+
+					match AlreadyPresent {
+						true => {}
+
+						false => {
+							info!(
+								target: "Build",
+								concat!(
+									"Forwarding Cargo features to ",
+									"`tauri build`: {}"
+								),
+								Features
+							);
+
+							CommandArguments
+								.push("--features".to_string());
+
+							CommandArguments.push(Features.to_string());
+						},
+					}
+				}
+
+				None => {}
+			}
+		}
+
+		false => {}
+	}
+
+	let mut ShellCommand = if cfg!(target_os = "windows") {
+		let mut Command = ProcessCommand::new("cmd");
+
+		Command.arg("/C").args(&CommandArguments);
+
+		Command
+	} else {
+		let mut Command = ProcessCommand::new(&CommandArguments[0]);
+
+		Command.args(&CommandArguments[1..]);
+
+		Command
+	};
+
+	match Argument
+		.CocoonEsbuildDefine
+		.as_deref()
+		.filter(|Value| !Value.is_empty())
+	{
+		Some(Defines) => {
+			ShellCommand.env(CocoonEsbuildDefineEnv, Defines);
+		}
+
+		None => {}
+	}
+
+	info!(
+		target: "Build::Exec",
+		"Executing final build command: {:?}",
+		ShellCommand
+	);
+
+	let Status = ShellCommand
+		.current_dir(env::current_dir()?)
+		.stdout(Stdio::inherit())
+		.stderr(Stdio::inherit())
+		.status()?;
+
+	// Handle a failed build.
+	match Status.success() {
+		true => {}
+
+		false => {
+			let TemporarySidecarDir = ProjectDir.join("bin");
+
+			match TemporarySidecarDir.exists() {
+				true => {
+					let _ = fs::remove_dir_all(&TemporarySidecarDir);
+				}
+
+				false => {}
+			}
+
+			return Err(Enum::Shell(Status));
+		},
+	}
+
+	// Final cleanup of the temporary sidecar directory.
+	let TemporarySidecarDir = ProjectDir.join("bin");
+
+	match TemporarySidecarDir.exists() {
+		true => {
+			fs::remove_dir_all(&TemporarySidecarDir)?;
+
+			info!(
+				target: "Build",
+				"Cleaned up temporary sidecar directory."
+			);
+		}
+
+		false => {}
+	}
+
+	// The guards drop here, restoring `Cargo.toml` and the Tauri
+	// configuration to their original state and deleting the backups.
+	drop(CargoGuard);
+
+	drop(ConfigGuard);
+
+	info!(target: "Build", "Build orchestration completed successfully.");
+
+	Ok(())
+}

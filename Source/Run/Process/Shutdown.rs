@@ -1,0 +1,18 @@
+
+//! # Run::Process::Shutdown: the shutdown path
+//!
+//! ## What this is
+//!
+//! The one place a run says it is stopping, and where a child-process
+//! cleanup would go.
+//!
+//! ## What it refuses
+//!
+//! - A rewritten text: the sentence is the contract.
+
+use log::info;
+
+/// Clean up and stop the development run.
+pub fn Fn() {
+	info!("Shutting down run process...");
+}

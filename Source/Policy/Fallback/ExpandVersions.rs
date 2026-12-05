@@ -1,0 +1,20 @@
+//! # Policy::Fallback::ExpandVersions
+//!
+//! ## What this is
+//!
+//! The default Land uses for whether a requirement is widened first.
+//!
+//! ## Why it exists
+//!
+//! `Policy.json` is allowed to be partial, so every key it omits must still
+//! resolve to the value Land has always behaved with. One file per default
+//! keeps the value and the reason beside each other.
+//!
+//! ## What it refuses
+//!
+//! - A second default site: a verb that writes the value itself has moved a
+//!   default out of this family.
+//! - A dependency version: a version is a decision, never a default.
+
+/// Whether a requirement is widened before it is rewritten.
+pub const Const:bool = true;

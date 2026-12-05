@@ -1,0 +1,43 @@
+
+//! # Run::Environment::Filter: the run-variable filter
+//!
+//! ## What this is
+//!
+//! The subset of an environment a run owns: the Node.js, hot-reload, watch,
+//! live-reload, logging, workbench and flavour variables, by prefix.
+//!
+//! ## What it refuses
+//!
+//! - A renamed prefix: every prefix is the shipped spelling.
+//! - A dropped workbench: the five workbench flags are named.
+
+use std::collections::HashMap;
+
+/// Keep only the variables a run owns.
+pub fn Fn(Env:&HashMap<String, String>) -> HashMap<String, String> {
+	let RunPrefixes = [
+		"NODE_",
+		"HOT_",
+		"WATCH",
+		"LIVE_",
+		"AIR_",
+		"RUST_",
+		"Browser",
+		"Bundle",
+		"Clean",
+		"Compile",
+		"Debug",
+		"Dependency",
+		"Mountain",
+		"Wind",
+		"Electron",
+		"Level",
+	];
+
+	Env.iter()
+		.filter(|(Key, _)| {
+			RunPrefixes.iter().any(|Prefix| Key.starts_with(Prefix))
+		})
+		.map(|(Key, Value)| (Key.clone(), Value.clone()))
+		.collect()
+}
