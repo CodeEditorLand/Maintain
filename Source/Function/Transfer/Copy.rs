@@ -40,7 +40,7 @@ use ignore::WalkBuilder;
 
 use crate::Interface::{
 	Error::{Error, Result},
-	Transfer::{File::File, TransferPlan::TransferPlan},
+	Transfer::{File::File, TransferPlan},
 };
 
 /// Print the plan, then copy the files that differ only on request.
@@ -122,12 +122,12 @@ fn Build(Source:&Path, Destination:&Path) -> Result<TransferPlan> {
 			Err(_) => continue,
 		};
 
-		let Same = Same(At, &Destination.join(&Relative))?;
+		let Equal = Same(At, &Destination.join(&Relative))?;
 
 		Files.push(File {
 			Path: At.to_path_buf(),
 			Relative,
-			Same,
+			Same: Equal,
 		});
 	}
 

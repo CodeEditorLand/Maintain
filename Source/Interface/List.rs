@@ -18,8 +18,8 @@
 //
 // - A default name: a manifest that declares no name or no version carries
 //   none, so the row prints a dash instead of an invented word.
-// - A resolved version: the row reports what the file says, never what a
-//   registry or a workspace would supply.
+// - A registry answer: the row reports what the manifest declares, or the
+//   workspace version it inherits, never what a registry would supply.
 // - Behaviour: reading and classifying live under `Function`.
 //=============================================================================//
 

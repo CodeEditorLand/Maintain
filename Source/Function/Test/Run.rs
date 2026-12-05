@@ -8,7 +8,7 @@
 // WHY THIS EXISTS:
 // ================
 //
-// Placeholder - no in-process Rust test runner exists; this wraps cargo.
+// Placeholder — no in-process Rust test runner exists; this wraps cargo.
 //
 // The maintenance pass changes manifests and source trees, and the cheap
 // proof that it did not break the crate is the crate's own suite. Running

@@ -32,7 +32,7 @@ use toml_edit::{DocumentMut, Item, TableLike, Value};
 
 use crate::Interface::{
 	Error::{Error, Result},
-	List::ListRow::ListRow,
+	List::ListRow,
 	Manifest::{Kind::Kind, Manifest::Manifest},
 	Policy::Policy,
 };

@@ -32,7 +32,7 @@ use std::path::Path;
 
 use crate::Interface::{
 	Error::{Error, Result},
-	Release::ReleasePlan::ReleasePlan,
+	Release::ReleasePlan,
 };
 
 use super::{Bump, Notes};
@@ -69,22 +69,25 @@ pub fn Fn(
 
 	Show(&Plan);
 
+	let Changed = Plan
+		.Crates
+		.iter()
+		.filter(|Each| Each.Version != Plan.Version)
+		.count();
+
 	match Apply {
 		true => {
-			let Written = Bump::Fn(LandRoot, Version, true)?;
+			Bump::Fn(LandRoot, Version, true)?;
 
-			println!("  written\t{}\tmanifests", Written.len());
+			println!("  written	{}	manifests", Changed);
 
 			Ok(())
 		}
 
 		false => {
-			println!("  refuse\twriting requires --apply");
+			println!("  refuse	writing requires --apply");
 
-			println!(
-				"  note\t{} manifests would change",
-				Plan.Crates.len()
-			);
+			println!("  note	{} manifests would change", Changed);
 
 			Ok(())
 		}
