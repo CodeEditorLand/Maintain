@@ -37,8 +37,9 @@ use crate::Format::Kind;
 ///
 /// The Prettier rows are the set its configuration and ignore file already
 /// cover: the markup and template extensions, the styles, the JSON family,
-/// TOML, YAML and the two Markdown extensions. The native `Markdown` table
-/// pass remains available through `--Only Markdown`.
+/// TOML, YAML and the two Markdown extensions. A Markdown file also
+/// receives the native table pass, which `Tree` adds beside this one so the
+/// tables are normalised before Prettier reads the prose.
 const Owned:[(&str, Kind::Enum); 27] = [
 	("sh", Kind::Enum::Shell),
 	("bash", Kind::Enum::Shell),

@@ -33,6 +33,11 @@
 //! markup a reader opens - and a formatter that stopped at the submodule
 //! boundary would leave every one of them unformatted.
 //!
+//! A Markdown file is the one path with two targets: the native table
+//! normaliser and Prettier, in that order. A table is a rule this crate
+//! states and the prose is Prettier's, so both passes run on the same file
+//! and neither one owns the whole extension.
+//!
 //! ## What it refuses
 //!
 //! - The policy's exclude list: `Policy::Fallback` prunes `Dependency` and
@@ -132,7 +137,24 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Target::Struct>> {
 
 		match Dispatch::Fn(At) {
 			Some(Pass) => {
-				Found.push(Target::Struct { Path:At.to_path_buf(), Kind:Pass })
+				Found.push(Target::Struct { Path:At.to_path_buf(), Kind:Pass });
+
+				match Pass {
+					Kind::Enum::Prettier => {
+						match At.extension().and_then(|Each| Each.to_str()) {
+							Some("md") | Some("markdown") => {
+								Found.push(Target::Struct {
+									Path:At.to_path_buf(),
+									Kind:Kind::Enum::Markdown,
+								});
+							},
+
+							_ => {},
+						}
+					},
+
+					_ => {},
+				}
 			},
 
 			None => {},

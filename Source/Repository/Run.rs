@@ -2,8 +2,8 @@
 //!
 //! ## What this is
 //!
-//! The dispatch: resolve the tree, then do one thing to each repository and
-//! print what happened.
+//! The dispatch: resolve the tree, run one operation over every repository
+//! in parallel, and print each repository's block in walk order.
 //!
 //! ## Why it exists
 //!
@@ -12,23 +12,31 @@
 //! it means `DryRun` is honoured once for every operation instead of being
 //! re-implemented in each verb.
 //!
+//! A repository operation is one git call or one status read, and the
+//! repositories of this tree do not depend on each other. The pass
+//! therefore runs through `Runtime::Pool`: each repository renders its own
+//! block, the blocks are printed in tree order, and the output is the same
+//! as a sequential run while the git work is spread over the machine.
+//!
 //! ## What it refuses
 //!
 //! - Its own root: the caller resolves it, so this verb reads the same root as
 //!   every other verb in the binary.
 //! - A private walk: the repositories come from `Tree`, never from a second
 //!   enumeration here.
+//! - Interleaved output: a worker builds a block and returns it, so one
+//!   repository's lines never land inside another's.
 //! - Output without an address: every line names the repository it is about,
 //!   because one run covers many.
 //!
-//! Implementation detail: `Show`, `Line`, `Label` and `State` are used by
-//! `Fn` alone.
+//! Implementation detail: `Block`, `Show`, `Line`, `Label` and `State` are
+//! used by `Fn` alone.
 
-use std::path::Path;
+use std::{fmt::Write as _, path::Path};
 
 use crate::{
 	Repository::{Change::Kind, Verb},
-	Runtime::Error::Result::Type,
+	Runtime::{Error::Result::Type, Pool},
 };
 
 /// Run one repository operation over every repository of the tree.
@@ -39,47 +47,82 @@ pub fn Fn(Root:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<()> {
 		println!("[dry-run] {} repositories", Tree.len());
 	}
 
-	for Target in &Tree {
-		match Operation {
-			Verb::Enum::Status => Show(Target)?,
+	let Blocks = Pool::Fn(&Tree, |Target| Block(Target, Operation, DryRun))?;
 
-			Verb::Enum::Hooks => {
-				Line(Target, &crate::Repository::Hooks::Fn(Target, DryRun)?)
-			},
-
-			Verb::Enum::Sync => {
-				Line(Target, &crate::Repository::Sync::Fn(Target, DryRun)?)
-			},
-
-			Verb::Enum::Absorb => {
-				Line(Target, &crate::Repository::Absorb::Fn(Target, DryRun)?)
-			},
-
-			Verb::Enum::Garbage => {
-				Line(Target, &crate::Repository::Garbage::Fn(Target, DryRun)?)
-			},
-
-			Verb::Enum::CommitGraph => {
-				Line(
-					Target,
-					&crate::Repository::CommitGraph::Fn(Target, DryRun)?,
-				)
-			},
-
-			Verb::Enum::PruneRemote => {
-				Line(
-					Target,
-					&crate::Repository::PruneRemote::Fn(Target, DryRun)?,
-				)
-			},
-		}
+	for Each in Blocks {
+		print!("{}", Each);
 	}
 
 	Ok(())
 }
 
-/// Print one repository's report: a summary, its changes, its submodules.
-fn Show(Target:&crate::Repository::Struct) -> Type<()> {
+/// The report one repository produces for one operation.
+fn Block(
+	Target:&crate::Repository::Struct,
+
+	Operation:Verb::Enum,
+
+	DryRun:bool,
+) -> Type<String> {
+	let mut Out = String::new();
+
+	match Operation {
+		Verb::Enum::Status => Show(&mut Out, Target)?,
+
+		Verb::Enum::Hooks => {
+			Line(
+				&mut Out,
+				Target,
+				&crate::Repository::Hooks::Fn(Target, DryRun)?,
+			)
+		},
+
+		Verb::Enum::Sync => {
+			Line(
+				&mut Out,
+				Target,
+				&crate::Repository::Sync::Fn(Target, DryRun)?,
+			)
+		},
+
+		Verb::Enum::Absorb => {
+			Line(
+				&mut Out,
+				Target,
+				&crate::Repository::Absorb::Fn(Target, DryRun)?,
+			)
+		},
+
+		Verb::Enum::Garbage => {
+			Line(
+				&mut Out,
+				Target,
+				&crate::Repository::Garbage::Fn(Target, DryRun)?,
+			)
+		},
+
+		Verb::Enum::CommitGraph => {
+			Line(
+				&mut Out,
+				Target,
+				&crate::Repository::CommitGraph::Fn(Target, DryRun)?,
+			)
+		},
+
+		Verb::Enum::PruneRemote => {
+			Line(
+				&mut Out,
+				Target,
+				&crate::Repository::PruneRemote::Fn(Target, DryRun)?,
+			)
+		},
+	}
+
+	Ok(Out)
+}
+
+/// Render one repository's report: a summary, its changes, its submodules.
+fn Show(Out:&mut String, Target:&crate::Repository::Struct) -> Type<()> {
 	let Summary = crate::Repository::Report::Struct {
 		Repository:Target.clone(),
 
@@ -88,7 +131,8 @@ fn Show(Target:&crate::Repository::Struct) -> Type<()> {
 		Submodules:crate::Repository::Submodules::Fn(Target)?,
 	};
 
-	println!(
+	let _ = writeln!(
+		Out,
 		"{}\t{} changes\t{} submodules",
 		Summary.Repository.Path.display(),
 		Summary.Changes.len(),
@@ -96,11 +140,13 @@ fn Show(Target:&crate::Repository::Struct) -> Type<()> {
 	);
 
 	for Each in &Summary.Changes {
-		println!("\t{}\t{}", Label(&Each.Kind), Each.Path.display());
+		let _ =
+			writeln!(Out, "\t{}\t{}", Label(&Each.Kind), Each.Path.display());
 	}
 
 	for Each in &Summary.Submodules {
-		println!(
+		let _ = writeln!(
+			Out,
 			"\tsubmodule\t{}\t{}\t{}",
 			Each.Name,
 			Each.Path.display(),
@@ -111,9 +157,9 @@ fn Show(Target:&crate::Repository::Struct) -> Type<()> {
 	Ok(())
 }
 
-/// Print one line for one repository and the message its verb returned.
-fn Line(Target:&crate::Repository::Struct, Message:&str) {
-	println!("{}\t{}", Target.Path.display(), Message);
+/// Render one line for one repository and the message its verb returned.
+fn Line(Out:&mut String, Target:&crate::Repository::Struct, Message:&str) {
+	let _ = writeln!(Out, "{}\t{}", Target.Path.display(), Message);
 }
 
 /// The word a report uses for a change.
