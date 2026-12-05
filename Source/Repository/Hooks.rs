@@ -17,13 +17,16 @@
 //!
 //! - A repository without `.githooks`: it is left alone, so a repository that
 //!   keeps its hooks in `.git/hooks` keeps working.
+//! - A vendored fork: `Dependency/<Vendor>/Dependency/**` is upstream's tree,
+//!   not ours, so its hooks are neither pointed at nor marked.
 //! - A dropped mode bit: a clone can lose the executable bit, so the tracked
 //!   hooks are marked executable in the same pass.
 //! - A write on a plan: `DryRun` names the key it would set and returns.
 //!
-//! Implementation detail: `Key` and `Tracked` are used by `Fn` alone.
+//! Implementation detail: `Key`, `Tracked`, `Vendored` and `Mark` are used by
+//! `Fn` alone.
 
-use std::path::Path;
+use std::path::{Component, Path};
 
 use crate::Runtime::Error::{Enum, Result::Type};
 
@@ -35,6 +38,10 @@ const Tracked:&str = ".githooks";
 
 /// Point `Target` at its tracked hooks, or report what it would do.
 pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
+	if Vendored(&Target.Path) {
+		return Ok("vendored tree, left alone".to_string());
+	}
+
 	let Folder = Target.Path.join(Tracked);
 
 	if !Folder.is_dir() {
@@ -60,6 +67,33 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 	let Marked = Mark(&Folder);
 
 	Ok(format!("set {}={}, {} hooks marked executable", Key, Tracked, Marked))
+}
+
+/// Whether `At` is inside `Dependency/<Vendor>/Dependency/<Fork>`.
+fn Vendored(At:&Path) -> bool {
+	let mut Seen = 0usize;
+
+	for Each in At.components() {
+		match Each {
+			Component::Normal(Name) => {
+				match Name.to_string_lossy().as_ref() {
+					"Dependency" => {
+						Seen += 1;
+
+						if Seen == 2 {
+							return true;
+						}
+					},
+
+					_ => {},
+				}
+			},
+
+			_ => {},
+		}
+	}
+
+	false
 }
 
 /// Mark every file in `Folder` executable and report how many changed.
