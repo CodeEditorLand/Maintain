@@ -37,9 +37,8 @@ use crate::Format::Kind;
 ///
 /// The Prettier rows are the set its configuration and ignore file already
 /// cover: the markup and template extensions, the styles, the JSON family,
-/// TOML and YAML. `md` and `markdown` are the two Markdown extensions, and
-/// they belong to the native table pass rather than to Prettier, which is
-/// why no `.md` row appears under it.
+/// TOML, YAML and the two Markdown extensions. The native `Markdown` table
+/// pass remains available through `--Only Markdown`.
 const Owned:[(&str, Kind::Enum); 27] = [
 	("sh", Kind::Enum::Shell),
 	("bash", Kind::Enum::Shell),
@@ -66,8 +65,8 @@ const Owned:[(&str, Kind::Enum); 27] = [
 	("yaml", Kind::Enum::Prettier),
 	("mdx", Kind::Enum::Prettier),
 	("py", Kind::Enum::Python),
-	("md", Kind::Enum::Markdown),
-	("markdown", Kind::Enum::Markdown),
+	("md", Kind::Enum::Prettier),
+	("markdown", Kind::Enum::Prettier),
 ];
 
 /// The pass that owns `At`, or none when no formatter claims it.

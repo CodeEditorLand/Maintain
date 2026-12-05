@@ -55,7 +55,7 @@ use crate::{
 };
 
 /// The directory names the walk never enters, at any depth.
-const Prune:[&str; 21] = [
+const Prune:[&str; 22] = [
 	"node_modules",
 	".git",
 	"Target",
@@ -77,6 +77,7 @@ const Prune:[&str; 21] = [
 	"incremental",
 	"deps",
 	"NODE",
+	"Element",
 ];
 
 /// The directory suffixes the walk never enters.
@@ -85,7 +86,8 @@ const Prune:[&str; 21] = [
 /// ordinary words, and only the rustdoc tree and the Tauri codegen cache
 /// are generated output. `tauri-codegen-assets` is a whole directory name,
 /// so it is listed as a one-segment suffix.
-const Suffix:[&[&str]; 4] = [
+const Suffix:[&[&str]; 5] = [
+	&["Documentation", "Rust"],
 	&["Documentation", "Rust", "doc"],
 	&["Documentation", "Rust", "debug"],
 	&["Documentation", "Rust", "release"],
