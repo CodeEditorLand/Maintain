@@ -156,7 +156,19 @@ pub enum Enum {
 
 	/// List every crate and package with its name and version.
 	#[command(name = "List")]
-	List,
+	List {
+		/// List the organisation's live forks as a `REPOS_EXTRA` array.
+		#[arg(long = "Fork")]
+		Fork:bool,
+
+		/// The organisation to list forks from.
+		#[arg(long = "Org", default_value = "CodeEditorLand")]
+		Org:String,
+
+		/// Print the query and change nothing.
+		#[arg(long = "DryRun")]
+		DryRun:bool,
+	},
 
 	/// Run the crate's tests, or check it, through cargo.
 	#[command(name = "Test")]

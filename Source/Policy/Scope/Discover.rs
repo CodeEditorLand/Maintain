@@ -40,7 +40,10 @@ use std::{
 
 use crate::{
 	Manifest::{Kind, Struct},
-	Runtime::Error::{Enum, Result::Type},
+	Runtime::{
+		Error::{Enum, Result::Type},
+		Pool,
+	},
 };
 
 /// The names a manifest can have, and the ecosystem each one belongs to.
@@ -58,43 +61,79 @@ pub fn Fn(
 ) -> Type<Vec<Struct>> {
 	let Roots = Cleaned(Resolved);
 
+	let Tree = crate::Repository::Tree::Fn(LandRoot)?;
+
+	let Groups =
+		Pool::Fn(&Tree, |Target| Repo(LandRoot, Target, &Roots, Resolved))?;
+
 	let mut Found:Vec<Struct> = Vec::new();
 
 	let mut Seen:BTreeSet<PathBuf> = BTreeSet::new();
 
-	for Target in crate::Repository::Tree::Fn(LandRoot)? {
-		let Some(At) = Relative(LandRoot, &Target.Path) else {
-			continue;
+	for Group in Groups {
+		for Each in Group {
+			match Each.Path.canonicalize() {
+				Ok(Real) => {
+					match Seen.insert(Real) {
+						true => Found.push(Each),
+
+						false => {},
+					}
+				},
+
+				Err(_) => Found.push(Each),
+			}
+		}
+	}
+
+	Found.sort_by(|Left, Right| Left.Path.cmp(&Right.Path));
+
+	Ok(Found)
+}
+
+/// The manifests one repository contributes.
+fn Repo(
+	LandRoot:&Path,
+
+	Target:&crate::Repository::Struct,
+
+	Roots:&[String],
+
+	Resolved:&crate::Policy::Struct,
+) -> Type<Vec<Struct>> {
+	let mut Found:Vec<Struct> = Vec::new();
+
+	let mut Seen:BTreeSet<PathBuf> = BTreeSet::new();
+
+	let Some(At) = Relative(LandRoot, &Target.Path) else {
+		return Ok(Found);
+	};
+
+	match !At.is_empty() && !Descend(&At, Resolved) {
+		true => return Ok(Found),
+
+		false => {},
+	}
+
+	for File in Files(&Target.Path)? {
+		let Rel = match At.is_empty() {
+			true => File,
+
+			false => format!("{}/{}", At, File),
 		};
 
-		match !At.is_empty() && !Descend(&At, Resolved) {
+		match !UnderRoots(&Rel, Roots) || !Descend(&Rel, Resolved) {
 			true => continue,
 
 			false => {},
 		}
 
-		for File in Files(&Target.Path)? {
-			let Rel = match At.is_empty() {
-				true => File,
+		let Some(Ecosystem) = Classify(&Rel) else {
+			continue;
+		};
 
-				false => format!("{}/{}", At, File),
-			};
-
-			match !UnderRoots(&Rel, &Roots) || !Descend(&Rel, Resolved) {
-				true => continue,
-
-				false => {},
-			}
-
-			let Some(Ecosystem) = Classify(&Rel) else {
-				continue;
-			};
-
-			Push(LandRoot, &Rel, Ecosystem, &mut Found, &mut Seen);
-		}
+		Push(LandRoot, &Rel, Ecosystem, &mut Found, &mut Seen);
 	}
-
-	Found.sort_by(|Left, Right| Left.Path.cmp(&Right.Path));
 
 	Ok(Found)
 }

@@ -28,11 +28,14 @@
 //! Implementation detail: `Line`, `Head`, `Tracked`, `Distance`, `Target`
 //! and `Shown` are the six steps of that one report.
 
-use std::path::Path;
+use std::{fmt::Write as _, path::Path};
 
 use crate::{
 	Repository::{Status, Tree},
-	Runtime::Error::{Enum, Result::Type},
+	Runtime::{
+		Error::{Enum, Result::Type},
+		Pool,
+	},
 };
 
 /// Print the branch state of every repository, and never merge.
@@ -43,17 +46,23 @@ pub fn Fn(LandRoot:&Path, Apply:bool) -> Type<()> {
 		));
 	}
 
-	for Each in Tree::Fn(LandRoot)? {
-		Line(&Each)?;
+	let Tree = Tree::Fn(LandRoot)?;
+
+	let Blocks = Pool::Fn(&Tree, |Target| Block(Target))?;
+
+	for Each in Blocks {
+		print!("{}", Each);
 	}
 
-	println!("  note\tmerges stay the owner's action; nothing was written");
+	println!("  note	merges stay the owner's action; nothing was written");
 
 	Ok(())
 }
 
-/// Print one repository's branch, its upstream and the distance to it.
-fn Line(Target:&crate::Repository::Struct) -> Type<()> {
+/// Render one repository's branch, its upstream and the distance to it.
+fn Block(Target:&crate::Repository::Struct) -> Type<String> {
+	let mut Out = String::new();
+
 	let Handle = git2::Repository::open(&Target.Path).map_err(|Cause| {
 		Enum::Git(format!("open {}: {}", Target.Path.display(), Cause))
 	})?;
@@ -66,10 +75,11 @@ fn Line(Target:&crate::Repository::Struct) -> Type<()> {
 
 	let Changes = Status::Fn(Target)?.len();
 
-	println!("  repo\t{}\t{}", Target.Name, Target.Path.display());
+	let _ = writeln!(Out, "  repo	{}	{}", Target.Name, Target.Path.display());
 
-	println!(
-		"  branch\t{}\tupstream\t{}\tahead\t{}\tbehind\t{}\tchanges\t{}",
+	let _ = writeln!(
+		Out,
+		"  branch	{}	upstream	{}	ahead	{}	behind	{}	changes	{}",
 		Branch,
 		Shown(Upstream.as_deref()),
 		Ahead,
@@ -77,7 +87,7 @@ fn Line(Target:&crate::Repository::Struct) -> Type<()> {
 		Changes
 	);
 
-	Ok(())
+	Ok(Out)
 }
 
 /// The branch the repository's head names, or a word when it names none.

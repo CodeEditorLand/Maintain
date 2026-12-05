@@ -37,7 +37,10 @@ use std::{fs, io, path::Path};
 use ignore::WalkBuilder;
 
 use crate::{
-	Runtime::Error::{Enum, Result::Type},
+	Runtime::{
+		Error::{Enum, Result::Type},
+		Pool,
+	},
 	Transfer::{File, Struct},
 };
 
@@ -92,7 +95,7 @@ fn Build(Source:&Path, Destination:&Path) -> Type<Struct> {
 	let Walk =
 		WalkBuilder::new(Source).hidden(false).follow_links(false).build();
 
-	let mut Files:Vec<File::Struct> = Vec::new();
+	let mut Paths:Vec<(std::path::PathBuf, std::path::PathBuf)> = Vec::new();
 
 	for Each in Walk {
 		let Entry = match Each {
@@ -111,7 +114,7 @@ fn Build(Source:&Path, Destination:&Path) -> Type<Struct> {
 			true => {},
 
 			false => continue,
-		};
+		}
 
 		let At = Entry.path();
 
@@ -121,13 +124,17 @@ fn Build(Source:&Path, Destination:&Path) -> Type<Struct> {
 			Err(_) => continue,
 		};
 
-		let Equal = Same(At, &Destination.join(&Relative))?;
+		Paths.push((At.to_path_buf(), Relative));
+	}
 
-		Files.push(File::Struct {
-			Path:At.to_path_buf(),
-			Relative,
-			Same:Equal,
-		});
+	let Equal = Pool::Fn(&Paths, |(At, Relative)| {
+		Same(At, &Destination.join(Relative))
+	})?;
+
+	let mut Files:Vec<File::Struct> = Vec::with_capacity(Paths.len());
+
+	for ((At, Relative), Same) in Paths.into_iter().zip(Equal) {
+		Files.push(File::Struct { Path:At, Relative, Same });
 	}
 
 	Files.sort_by(|Left, Right| Left.Relative.cmp(&Right.Relative));
@@ -160,12 +167,12 @@ fn Same(Left:&Path, Right:&Path) -> Type<bool> {
 
 /// Copy every file whose bytes differ, and report how many moved.
 fn Carry(Plan:&Struct) -> Type<usize> {
-	let mut Written = 0usize;
+	let Differing:Vec<usize> = (0..Plan.Files.len())
+		.filter(|Index| !Plan.Files[*Index].Same)
+		.collect();
 
-	for Each in &Plan.Files {
-		if Each.Same {
-			continue;
-		}
+	let Done = Pool::Fn(&Differing, |Index| -> Type<usize> {
+		let Each = &Plan.Files[*Index];
 
 		let At = Plan.Destination.join(&Each.Relative);
 
@@ -179,10 +186,10 @@ fn Carry(Plan:&Struct) -> Type<usize> {
 
 		fs::copy(&Each.Path, &At).map_err(Enum::IO)?;
 
-		Written += 1;
-	}
+		Ok(1)
+	})?;
 
-	Ok(Written)
+	Ok(Done.iter().sum())
 }
 
 /// How many files the destination does not already hold.

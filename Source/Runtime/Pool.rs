@@ -25,16 +25,18 @@
 //! - A thread per item: the workers are bounded, the items are not.
 //! - An unordered result: the output keeps the input's order, so a parallel
 //!   pass and a sequential one print the same report.
-//! - A lost failure: the first error is returned after the workers join,
-//!   rather than being folded into the successes.
-//! - An unbounded default: `Limit` reads `MAINTAIN_WORKERS`, else the
-//!   machine's parallelism, else one.
+//! - A lost failure: the first error is returned after the workers join, rather
+//!   than being folded into the successes.
+//! - An unbounded default: `Limit` reads `MAINTAIN_WORKERS`, else the machine's
+//!   parallelism, else one.
 //!
 //! Implementation detail: `Limit`, `Machine`, `Rayon` and `Runtime` are the
 //! executors' own, used only by `Fn` and `Async`.
 
 use std::sync::{
-	Arc, Mutex, OnceLock,
+	Arc,
+	Mutex,
+	OnceLock,
 	atomic::{AtomicUsize, Ordering},
 };
 
@@ -48,11 +50,9 @@ pub fn Fn<Item, Out, Work>(Items:&[Item], Work:Work) -> Type<Vec<Out>>
 where
 	Item: Sync,
 	Out: Send,
-	Work: Fn(&Item) -> Type<Out> + Sync,
-{
-	let Done:Vec<Type<Out>> = Rayon().install(|| {
-		Items.par_iter().map(|Each| Work(Each)).collect()
-	});
+	Work: Fn(&Item) -> Type<Out> + Sync, {
+	let Done:Vec<Type<Out>> =
+		Rayon().install(|| Items.par_iter().map(|Each| Work(Each)).collect());
 
 	let mut Out:Vec<Out> = Vec::with_capacity(Done.len());
 
@@ -67,12 +67,15 @@ where
 ///
 /// The items are owned because a `spawn_blocking` task must be `'static`;
 /// a caller hands over the batches it already built, not a borrowed slice.
-pub fn Async<Item, Out, Work>(Items:Vec<Item>, Work:Arc<Work>) -> Type<Vec<Out>>
+pub fn Async<Item, Out, Work>(
+	Items:Vec<Item>,
+
+	Work:Arc<Work>,
+) -> Type<Vec<Out>>
 where
-	Item: Send + Clone + 'static,
+	Item: Send + Sync + Clone + 'static,
 	Out: Send + 'static,
-	Work: Fn(&Item) -> Type<Out> + Send + Sync + 'static,
-{
+	Work: Fn(&Item) -> Type<Out> + Send + Sync + 'static, {
 	if Items.is_empty() {
 		return Ok(Vec::new());
 	}
@@ -120,19 +123,18 @@ where
 
 					let Task = Arc::clone(&Work);
 
-					let Done = match tokio::task::spawn_blocking(move || {
-						Task(&Item)
-					})
-					.await
-					{
-						Ok(Done) => Done,
+					let Done =
+						match tokio::task::spawn_blocking(move || Task(&Item))
+							.await
+						{
+							Ok(Done) => Done,
 
-						Err(_) => {
-							Err(Enum::Refused(
-								"pool: a worker panicked".to_string(),
-							))
-						},
-					};
+							Err(_) => {
+								Err(Enum::Refused(
+									"pool: a worker panicked".to_string(),
+								))
+							},
+						};
 
 					match Done {
 						Ok(Value) => {

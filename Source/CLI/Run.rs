@@ -137,12 +137,18 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			crate::Integration::Plan::Fn(&LandRoot, Apply)
 		},
 
-		Some(Enum::List) => {
+		Some(Enum::List { Fork, Org, DryRun }) => {
 			let LandRoot = Resolve::Fn()?;
 
-			let Resolved = crate::Policy::Load::Fn(&LandRoot)?;
+			match Fork {
+				true => crate::Inventory::Fork::Fn(&LandRoot, &Org, DryRun),
 
-			crate::Inventory::Manifests::Fn(&LandRoot, &Resolved)
+				false => {
+					let Resolved = crate::Policy::Load::Fn(&LandRoot)?;
+
+					crate::Inventory::Manifests::Fn(&LandRoot, &Resolved)
+				},
+			}
 		},
 
 		Some(Enum::Test { Check, DryRun }) => {
