@@ -180,6 +180,7 @@ fn ProductionFile(LandRoot:&Path, Suffix:&str) -> Option<PathBuf> {
 
 	match At.is_file() {
 		true => Some(At),
+
 		false => None,
 	}
 }
@@ -200,8 +201,11 @@ fn Apply(Resolved:&mut BTreeMap<String, String>, At:&Path) -> Type<()> {
 /// Parse one line of a `.env.Land*` file.
 fn Parse(
 	Resolved:&mut BTreeMap<String, String>,
+
 	At:&Path,
+
 	Line:usize,
+
 	Raw:&str,
 ) -> Type<()> {
 	let Trimmed = Raw.trim();
@@ -212,11 +216,13 @@ fn Parse(
 
 	let Trimmed = match Trimmed.strip_prefix("export ") {
 		Some(Rest) => Rest.trim_start(),
+
 		None => Trimmed,
 	};
 
 	let (Key, Value) = match Trimmed.split_once('=') {
 		Some(Pair) => Pair,
+
 		None => {
 			return Err(Enum::Refused(format!(
 				"{}:{}: not a key=value line",
@@ -252,6 +258,7 @@ fn Literal(At:&Path, Line:usize, Key:&str, Raw:&str) -> Type<String> {
 		Some(Rest) => {
 			let (Body, Tail) = match Rest.rsplit_once(Quote) {
 				Some(Pair) => Pair,
+
 				None => {
 					return Err(Enum::Refused(format!(
 						"{}: unterminated double quote in `{}`",
@@ -279,6 +286,7 @@ fn Literal(At:&Path, Line:usize, Key:&str, Raw:&str) -> Type<String> {
 		Some(Rest) => {
 			let (Body, Tail) = match Rest.rsplit_once('\'') {
 				Some(Pair) => Pair,
+
 				None => {
 					return Err(Enum::Refused(format!(
 						"{}: unterminated single quote in `{}`",
@@ -304,6 +312,7 @@ fn Literal(At:&Path, Line:usize, Key:&str, Raw:&str) -> Type<String> {
 
 	let Value = match Raw.find(" #") {
 		Some(Index) => &Raw[..Index],
+
 		None => Raw,
 	};
 
@@ -330,16 +339,25 @@ fn Unescape(Where:&str, Key:&str, Body:&str) -> Type<String> {
 			'\\' => {
 				match Chars.next() {
 					Some('n') => Out.push('\n'),
+
 					Some('t') => Out.push('\t'),
+
 					Some('r') => Out.push('\r'),
+
 					Some(Quote) => Out.push(Quote),
+
 					Some('\\') => Out.push('\\'),
+
 					Some('$') => Out.push('$'),
+
 					Some('`') => Out.push('`'),
+
 					Some(Other) => {
 						Out.push('\\');
+
 						Out.push(Other);
 					},
+
 					None => {
 						return Err(Enum::Refused(format!(
 							"{}: trailing backslash in `{}`",
@@ -348,6 +366,7 @@ fn Unescape(Where:&str, Key:&str, Body:&str) -> Type<String> {
 					},
 				}
 			},
+
 			'$' | '`' => {
 				return Err(Enum::Refused(format!(
 					"{}: `{}` needs shell expansion; escape it or use single \
@@ -355,6 +374,7 @@ fn Unescape(Where:&str, Key:&str, Body:&str) -> Type<String> {
 					Where, Key
 				)));
 			},
+
 			Other => Out.push(Other),
 		}
 	}
@@ -368,6 +388,7 @@ fn ValidKey(Key:&str) -> bool {
 
 	match Chars.next() {
 		Some(First) if First.is_ascii_alphabetic() || First == '_' => {},
+
 		_ => return false,
 	}
 

@@ -66,7 +66,9 @@ const Channels:&str = "Element/Sky/Source/Function/Generated/SkyChannels.ts";
 #[derive(Debug, Clone, Serialize)]
 struct Handler {
 	FunctionName:String,
+
 	WireName:String,
+
 	File:String,
 }
 
@@ -74,7 +76,9 @@ struct Handler {
 #[derive(Debug, Clone, Serialize)]
 struct Channel {
 	Name:String,
+
 	EmittedFrom:Vec<String>,
+
 	ListenedFromSky:bool,
 }
 
@@ -82,43 +86,53 @@ struct Channel {
 #[derive(Debug, Serialize)]
 struct Catalog<'a> {
 	Generated:&'a str,
+
 	Total:usize,
+
 	Handlers:&'a [Handler],
 }
 
 /// Emit the handler registry and the Sky channel mirror.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	let Found = ScanHandlers(LandRoot)?;
+
 	let Named = ScanChannels(LandRoot)?;
 
 	let Stamp =
 		chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
 
 	let RegistryText = RenderRegistry(&Found, &Stamp)?;
+
 	let ChannelText = RenderChannels(&Named)?;
 
 	let RegistryAt = LandRoot.join(Registry);
+
 	let ChannelAt = LandRoot.join(Channels);
 
 	let RegistryEmit = Emit::Struct {
 		Path:RegistryAt.clone(),
+
 		Changed:Differs(&RegistryAt, RegistryText.as_bytes())?,
 	};
 
 	let ChannelEmit = Emit::Struct {
 		Path:ChannelAt.clone(),
+
 		Changed:Differs(&ChannelAt, ChannelText.as_bytes())?,
 	};
 
 	match DryRun {
 		true => {},
+
 		false => {
 			Write(&RegistryAt, &RegistryText)?;
+
 			Write(&ChannelAt, &ChannelText)?;
 		},
 	}
 
 	Show::Fn("sync-handlers", &[RegistryEmit]);
+
 	Show::Fn("sync-channels", &[ChannelEmit]);
 
 	Warn(&Named);
@@ -137,11 +151,13 @@ fn ScanHandlers(LandRoot:&Path) -> Type<Vec<Handler>> {
 	for At in Walk(&Dir) {
 		match At.extension().and_then(|Each| Each.to_str()) {
 			Some("rs") => {},
+
 			_ => continue,
 		}
 
 		let Text = match fs::read_to_string(&At) {
 			Ok(Text) => Text,
+
 			Err(_) => continue,
 		};
 
@@ -173,11 +189,13 @@ fn ScanChannels(LandRoot:&Path) -> Type<Vec<Channel>> {
 	for At in Walk(&LandRoot.join(Mountain)) {
 		match At.extension().and_then(|Each| Each.to_str()) {
 			Some("rs") => {},
+
 			_ => continue,
 		}
 
 		let Text = match fs::read_to_string(&At) {
 			Ok(Text) => Text,
+
 			Err(_) => continue,
 		};
 
@@ -197,11 +215,13 @@ fn ScanChannels(LandRoot:&Path) -> Type<Vec<Channel>> {
 	for At in Walk(&LandRoot.join(Sky)) {
 		match At.extension().and_then(|Each| Each.to_str()) {
 			Some("ts") | Some("tsx") => {},
+
 			_ => continue,
 		}
 
 		let Text = match fs::read_to_string(&At) {
 			Ok(Text) => Text,
+
 			Err(_) => continue,
 		};
 
@@ -225,6 +245,7 @@ fn ScanChannels(LandRoot:&Path) -> Type<Vec<Channel>> {
 fn Wire(Function:&str) -> String {
 	let Stripped = match Function.strip_prefix("handle_") {
 		Some(Rest) => Rest,
+
 		None => Function,
 	};
 
@@ -241,6 +262,7 @@ fn Wire(Function:&str) -> String {
 
 		if Index == 1 {
 			Out.push(':');
+
 			Out.push_str(Segment);
 
 			continue;
@@ -251,6 +273,7 @@ fn Wire(Function:&str) -> String {
 		match Chars.next() {
 			Some(First) => {
 				Out.push(First.to_ascii_uppercase());
+
 				Out.push_str(Chars.as_str());
 			},
 
@@ -274,6 +297,7 @@ fn Walk(Root:&Path) -> Vec<PathBuf> {
 	}) {
 		let Entry = match Each {
 			Ok(Entry) => Entry,
+
 			Err(_) => continue,
 		};
 
@@ -340,9 +364,13 @@ fn RenderChannels(Found:&[Channel]) -> Type<String> {
 	}
 
 	Out.push_str("export const SkyChannels: ReadonlyArray<{\n");
+
 	Out.push_str("\tName: SkyChannelName;\n");
+
 	Out.push_str("\tEmittedFrom: ReadonlyArray<string>;\n");
+
 	Out.push_str("\tListenedFromSky: boolean;\n");
+
 	Out.push_str("}> = ");
 
 	let mut Bytes:Vec<u8> = Vec::new();
@@ -360,7 +388,9 @@ fn RenderChannels(Found:&[Channel]) -> Type<String> {
 		.map_err(|Cause| Enum::Manifest(Cause.to_string()))?;
 
 	Out.push_str(&Text);
+
 	Out.push_str(" as const;\n\n");
+
 	Out.push_str(&format!("export const SkyChannelCount = {};\n", Found.len()));
 
 	Ok(Out)

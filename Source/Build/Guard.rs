@@ -79,8 +79,11 @@ impl Struct {
 
 				info!(
 					target: "Build::Guard",
+
 					"Backed {} to {}",
+
 					OriginalPath.display(),
+
 					BackupPath.display()
 				);
 
@@ -127,8 +130,11 @@ impl Drop for Struct {
 			true => {
 				info!(
 					target: "Build::Guard",
+
 					"Restoring {} from {}...",
+
 					self.Path.display(),
+
 					self.Store.display()
 				);
 
@@ -142,8 +148,11 @@ impl Drop for Struct {
 							Err(Cause) => {
 								error!(
 									target: "Build::Guard",
+
 									"Failed to delete backup {}: {}",
+
 									self.Store.display(),
+
 									Cause
 								);
 							},
@@ -153,11 +162,15 @@ impl Drop for Struct {
 					Err(Cause) => {
 						error!(
 							target: "Build::Guard",
+
 							concat!(
 								"Restore FAILED: {}. {} is now ",
+
 								"inconsistent."
 							),
+
 							Cause,
+
 							self.Path.display()
 						);
 					},

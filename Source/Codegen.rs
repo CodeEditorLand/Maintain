@@ -26,11 +26,19 @@
 //! Schema index: `Codegen` declares the codegen context of the crate.
 
 pub mod Emit;
+
 pub mod Identity;
+
 pub mod Product;
+
 pub mod Route;
+
 pub mod RouteManifest;
+
 pub mod Run;
+
 pub mod Show;
+
 pub mod Sync;
+
 pub mod Verb;

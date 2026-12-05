@@ -184,6 +184,7 @@ fn DisplayCloneKeptWhenOriginalMovedFirst() {
 		r#"
 			pub async fn get_file_info(
 				request_id: String,
+
 				path: String,
 			) -> Result<(), E> {
 				let path_display = path.clone();
@@ -209,6 +210,7 @@ fn SectionDisplayCloneKeptWhenOriginalMovedFirst() {
 		r#"
 			pub async fn get_configuration(
 				request_id: String,
+
 				section: String,
 			) -> Result<(), E> {
 				let section_display = section.clone();
@@ -274,10 +276,12 @@ fn UrlPatternInlined() {
 
 				Err(Error) => Err(Status::internal(format!(
 					"Code lenses failed: {}",
+
 					Error
 				))),
 			}
 		}
+
 	"#;
 
 	let Expected = r#"
@@ -305,10 +309,12 @@ fn UrlPatternInlined() {
 
 				Err(Error) => Err(Status::internal(format!(
 					"Code lenses failed: {}",
+
 					Error
 				))),
 			}
 		}
+
 	"#;
 
 	let Got = Transform(Input);

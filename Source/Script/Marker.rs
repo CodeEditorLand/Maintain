@@ -39,6 +39,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 	let Last = match fs::read_to_string(&Marker) {
 		Ok(Text) => Text.trim().to_string(),
+
 		Err(_) => String::new(),
 	};
 
@@ -48,8 +49,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		println!("marker\tprofile\t{} -> {}", Last, Current);
 
 		Remove(&LandRoot.join("Element/Output/Configuration"), DryRun)?;
+
 		Remove(&LandRoot.join("Element/Output/Target/Microsoft"), DryRun)?;
+
 		Create(&LandRoot.join("Element/Output/Target"), DryRun)?;
+
 		Write(&Marker, &Current, DryRun)?;
 	}
 
@@ -66,6 +70,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 			println!("marker\telectron\tdesktop workbench missing");
 
 			Remove(&LandRoot.join("Element/Output/Configuration"), DryRun)?;
+
 			Remove(&LandRoot.join("Element/Output/Target/Microsoft"), DryRun)?;
 		}
 	}

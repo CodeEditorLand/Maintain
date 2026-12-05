@@ -19,6 +19,7 @@
 /// One profile, borrowed from the configuration.
 pub fn Fn<'a>(
 	Configuration:&'a crate::Configuration::Struct,
+
 	Name:&str,
 ) -> Option<&'a crate::Configuration::Profile::Struct> {
 	Configuration.Profiles.get(Name)

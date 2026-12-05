@@ -20,6 +20,9 @@
 //! Schema index: `Target` declares the triple and the platform table.
 
 pub mod Architecture;
+
 pub mod Current;
+
 pub mod Detect;
+
 pub mod Supported;

@@ -82,7 +82,9 @@ pub fn Fn(Root:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<()> {
 fn Show(Target:&crate::Repository::Struct) -> Type<()> {
 	let Summary = crate::Repository::Report::Struct {
 		Repository:Target.clone(),
+
 		Changes:crate::Repository::Status::Fn(Target)?,
+
 		Submodules:crate::Repository::Submodules::Fn(Target)?,
 	};
 
@@ -118,10 +120,15 @@ fn Line(Target:&crate::Repository::Struct, Message:&str) {
 fn Label(Kind:&Kind::Enum) -> &'static str {
 	match Kind {
 		Kind::Enum::Added => "added",
+
 		Kind::Enum::Modified => "modified",
+
 		Kind::Enum::Deleted => "deleted",
+
 		Kind::Enum::Renamed => "renamed",
+
 		Kind::Enum::Untracked => "untracked",
+
 		Kind::Enum::Conflicted => "conflicted",
 	}
 }

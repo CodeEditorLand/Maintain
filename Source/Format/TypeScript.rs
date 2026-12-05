@@ -14,6 +14,11 @@
 //! for one program and the extension table is the only place the set is
 //! written down.
 //!
+//! The ignore file is named explicitly. Prettier can resolve an ignore file
+//! of its own, but the tree's exclusion set is `.prettierignore` and the
+//! editor pins the same file, so the command line names it rather than
+//! trusting a default that a future version may change.
+//!
 //! Placeholder: the formatting itself is `prettier`'s, not this crate's.
 //! The module retires the day the tree wants a formatter written in Rust
 //! for this set; that is a parser per language plus the plugin surface the
@@ -36,17 +41,23 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::Runtime::{Command, Error::Result::Type};
+use crate::Runtime::{Command, Error::Result::Type, Pool};
 
 /// How many files one `prettier` call receives.
 const Batch:usize = 100;
 
 /// Format every file Prettier owns in one tree.
 pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
-	for Each in Paths.chunks(Batch) {
-		let mut Args:Vec<String> = vec!["--write".to_string()];
+	let Batches:Vec<&[PathBuf]> = Paths.chunks(Batch).collect();
 
-		for At in Each {
+	Pool::Fn(&Batches, |Each| {
+		let mut Args:Vec<String> = vec![
+			"--write".to_string(),
+			"--ignore-path".to_string(),
+			".prettierignore".to_string(),
+		];
+
+		for At in Each.iter() {
 			Args.push(At.display().to_string());
 		}
 
@@ -59,11 +70,13 @@ pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
 
 			_ => {
 				for Line in Done.Stderr.lines() {
-					eprintln!("prettier\t{}", Line);
+					eprintln!("prettier	{}", Line);
 				}
 			},
 		}
-	}
+
+		Ok(())
+	})?;
 
 	Ok(())
 }

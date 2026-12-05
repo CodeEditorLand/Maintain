@@ -26,16 +26,29 @@
 //! Schema index: `Build` declares the pieces of one build transaction.
 
 pub mod Argument;
+
 pub mod CLI;
+
 pub mod Edit;
+
 pub mod Environment;
+
 pub mod Error;
+
 pub mod Fallback;
+
 pub mod Guard;
+
 pub mod Log;
+
 pub mod Manifest;
+
 pub mod Process;
+
 pub mod Rhai;
+
 pub mod Run;
+
 pub mod Target;
+
 pub mod Text;

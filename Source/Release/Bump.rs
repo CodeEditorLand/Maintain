@@ -59,17 +59,22 @@ const Name:&str = "name";
 /// Read every manifest that states a version, and write the new one.
 pub fn Fn(LandRoot:&Path, Target:&str, Apply:bool) -> Type<Vec<Struct>> {
 	let Root = LandRoot.join(Manifest);
+
 	let Before = Read(&Root)?;
+
 	let mut Document = Parse(&Before, &Root)?;
 
 	Rooted(&mut Document, Target)?;
 
 	let Listed = Members(&Document);
+
 	let mut Pending:Vec<(PathBuf, String, DocumentMut, Struct)> = Vec::new();
 
 	for Each in Listed {
 		let At = LandRoot.join(&Each).join(Manifest);
+
 		let Text = Read(&At)?;
+
 		let mut Next = Parse(&Text, &At)?;
 
 		let Current = match Stamped(&mut Next, Target) {

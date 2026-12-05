@@ -29,7 +29,9 @@ use crate::{Manifest::Kind, Runtime::Error::Result::Type};
 /// a combinator would obscure the order the table is printed in.
 pub fn Fn(
 	LandRoot:&Path,
+
 	Resolved:&crate::Policy::Struct,
+
 	Only:Option<Kind::Enum>,
 ) -> Type<()> {
 	let Found = crate::Update::Ecosystem::Fn(

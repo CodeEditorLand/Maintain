@@ -34,11 +34,17 @@ use super::{Action, Capture, Clean, Environment, Marker, Profile, Sign, Verb};
 /// Run one script operation over the tree.
 pub fn Fn(
 	LandRoot:&Path,
+
 	Operation:Verb::Enum,
+
 	Chosen:Option<Action::Enum>,
+
 	Name:Option<&str>,
+
 	Event:Option<&str>,
+
 	Property:&[String],
+
 	DryRun:bool,
 ) -> Type<()> {
 	match Operation {

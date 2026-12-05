@@ -21,4 +21,5 @@
 //! Schema index: `Environment` declares the variable inventory.
 
 pub mod Info;
+
 pub mod Inventory;

@@ -85,8 +85,11 @@ pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
 fn Skipped(Target:&Target::Struct) -> Outcome::Struct {
 	Outcome::Struct {
 		Path:Target.Path.clone(),
+
 		Kind:Target.Kind,
+
 		Changed:false,
+
 		Skipped:true,
 	}
 }

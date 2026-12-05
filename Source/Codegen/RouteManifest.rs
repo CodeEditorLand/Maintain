@@ -65,30 +65,37 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	let Stamp = chrono::Utc::now().format("%Y-%m-%dT%H:%M:%SZ").to_string();
 
 	let ManifestText = RenderManifest(&Routes, &Stamp);
+
 	let ReportText = RenderReport(&Routes, &Stamp);
 
 	let ManifestAt = LandRoot.join(Manifest);
+
 	let ReportAt = LandRoot.join(Report);
 
 	let ManifestEmit = Emit::Struct {
 		Path:ManifestAt.clone(),
+
 		Changed:Differs(&ManifestAt, ManifestText.as_bytes())?,
 	};
 
 	let ReportEmit = Emit::Struct {
 		Path:ReportAt.clone(),
+
 		Changed:Differs(&ReportAt, ReportText.as_bytes())?,
 	};
 
 	match DryRun {
 		true => {},
+
 		false => {
 			Write(&ManifestAt, &ManifestText)?;
+
 			Write(&ReportAt, &ReportText)?;
 		},
 	}
 
 	Show::Fn("route-manifest", &[ManifestEmit]);
+
 	Show::Fn("route-report", &[ReportEmit]);
 
 	Ok(())
@@ -99,7 +106,9 @@ fn Scan(LandRoot:&Path) -> Type<Vec<Route::Struct>> {
 	let mut Routes:Vec<Route::Struct> = Vec::new();
 
 	Routes.extend(MountainRoutes(LandRoot)?);
+
 	Routes.extend(StockRoutes(LandRoot)?);
+
 	Routes.extend(FallbackRoutes(LandRoot)?);
 
 	Routes.sort_by(|Left, Right| {
@@ -124,12 +133,14 @@ fn MountainRoutes(LandRoot:&Path) -> Type<Vec<Route::Struct>> {
 
 	let Entries = match fs::read_dir(&Dir) {
 		Ok(Entries) => Entries,
+
 		Err(_) => return Ok(Out),
 	};
 
 	for Each in Entries {
 		let Entry = match Each {
 			Ok(Entry) => Entry,
+
 			Err(_) => continue,
 		};
 
@@ -137,11 +148,13 @@ fn MountainRoutes(LandRoot:&Path) -> Type<Vec<Route::Struct>> {
 
 		match At.extension().and_then(|Each| Each.to_str()) {
 			Some("rs") => {},
+
 			_ => continue,
 		}
 
 		let Text = match fs::read_to_string(&At) {
 			Ok(Text) => Text,
+
 			Err(_) => continue,
 		};
 
@@ -169,6 +182,7 @@ fn StockRoutes(LandRoot:&Path) -> Type<Vec<Route::Struct>> {
 
 	let Text = match fs::read_to_string(&At) {
 		Ok(Text) => Text,
+
 		Err(_) => return Ok(Vec::new()),
 	};
 
@@ -222,6 +236,7 @@ fn FallbackRoutes(LandRoot:&Path) -> Type<Vec<Route::Struct>> {
 	for Each in WalkDir::new(&Dir) {
 		let Entry = match Each {
 			Ok(Entry) => Entry,
+
 			Err(_) => continue,
 		};
 
@@ -239,6 +254,7 @@ fn FallbackRoutes(LandRoot:&Path) -> Type<Vec<Route::Struct>> {
 
 		let Text = match fs::read_to_string(At) {
 			Ok(Text) => Text,
+
 			Err(_) => continue,
 		};
 
@@ -284,7 +300,9 @@ fn Set(Names:&BTreeSet<String>) -> String {
 /// Render the TypeScript manifest.
 fn RenderManifest(Routes:&[Route::Struct], Stamp:&str) -> String {
 	let MountainNames = Names(Routes, "Mountain");
+
 	let Stock = Names(Routes, "StockLift");
+
 	let Bespoke = Names(Routes, "Cocoon");
 
 	let mut Out = String::new();
@@ -325,35 +343,48 @@ fn RenderManifest(Routes:&[Route::Struct], Stamp:&str) -> String {
 		"// on first emission).\n",
 		"//\n",
 	));
+
 	Out.push_str(&format!("// Generated: {}\n\n", Stamp));
 
 	Out.push_str(concat!(
 		"/** Mountain-side RPC method names known to have a Rust ",
 		"handler. */\n",
 	));
+
 	Out.push_str(&format!(
 		"export const MountainMethods: ReadonlySet<string> = {};\n\n",
 		Set(&MountainNames)
 	));
+
 	Out.push_str("/** StockLift exports (tier 2). */\n");
+
 	Out.push_str(&format!(
 		"export const StockLiftExports: ReadonlySet<string> = {};\n\n",
 		Set(&Stock)
 	));
+
 	Out.push_str("/** Cocoon bespoke Node fallback exports (tier 3). */\n");
+
 	Out.push_str(&format!(
 		"export const BespokeCocoonMethods: ReadonlySet<string> = {};\n\n",
 		Set(&Bespoke)
 	));
+
 	Out.push_str(concat!(
 		"/** Summary counts - used by DualTrack for boot-time banner. ",
 		"*/\n",
 	));
+
 	Out.push_str("export const RouteManifestSummary = {\n");
+
 	Out.push_str(&format!("\tmountain: {},\n", MountainNames.len()));
+
 	Out.push_str(&format!("\tstockLift: {},\n", Stock.len()));
+
 	Out.push_str(&format!("\tbespoke: {},\n", Bespoke.len()));
+
 	Out.push_str(&format!("\tgeneratedAt: \"{}\",\n", Stamp));
+
 	Out.push_str("} as const;\n");
 
 	Out
@@ -362,16 +393,23 @@ fn RenderManifest(Routes:&[Route::Struct], Stamp:&str) -> String {
 /// Render the human-readable coverage report.
 fn RenderReport(Routes:&[Route::Struct], Stamp:&str) -> String {
 	let MountainNames = Names(Routes, "Mountain");
+
 	let Stock = Names(Routes, "StockLift");
+
 	let Bespoke = Names(Routes, "Cocoon");
 
 	let mut Out = String::new();
 
 	Out.push_str("# Route Manifest - coverage report\n\n");
+
 	Out.push_str(&format!("_Generated {}_\n\n", Stamp));
+
 	Out.push_str("## Totals\n\n");
+
 	Out.push_str("| Tier | Count | Source |\n");
+
 	Out.push_str("|---|---:|---|\n");
+
 	Out.push_str(&format!(
 		concat!(
 			"| 1 - Mountain (Rust) | {} | `Track/Effect/",
@@ -379,22 +417,31 @@ fn RenderReport(Routes:&[Route::Struct], Stamp:&str) -> String {
 		),
 		MountainNames.len()
 	));
+
 	Out.push_str(&format!(
 		"| 2 - Stock VS Code | {} | `StockLift.ts` |\n",
 		Stock.len()
 	));
+
 	Out.push_str(&format!(
 		"| 3 - Cocoon bespoke | {} | `*Fallback.ts` |\n\n",
 		Bespoke.len()
 	));
 
 	Out.push_str("## Tier 1 methods (Mountain-handled)\n\n");
+
 	PushList(&mut Out, &MountainNames, "");
+
 	Out.push_str("\n## Tier 2 exports (stock VS Code lifted)\n\n");
+
 	PushList(&mut Out, &Stock, "StockLift.");
+
 	Out.push_str("\n## Tier 3 exports (Cocoon bespoke Node)\n\n");
+
 	PushList(&mut Out, &Bespoke, "");
+
 	Out.push_str("\n## Progressive migration hint\n\n");
+
 	Out.push_str(concat!(
 		"- Methods that appear in tiers 2 or 3 but NOT in tier 1 are\n",
 		"  candidates to re-implement in Mountain Rust for performance.\n",

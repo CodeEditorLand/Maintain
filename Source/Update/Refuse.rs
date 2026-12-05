@@ -43,8 +43,11 @@ use crate::{
 /// whole file is refused under the name `*`.
 pub fn Fn(
 	Resolved:&crate::Policy::Struct,
+
 	Target:&Struct,
+
 	Name:&str,
+
 	Parsed:bool,
 ) -> Option<Refusal::Struct> {
 	if Target.Dependent && !Resolved.Dangerous.Dependents {
@@ -100,7 +103,9 @@ fn Rejected(Kind:&Kind::Enum) -> &'static str {
 /// Whether the policy lets a pass move `Name` in this ecosystem.
 fn Permits(
 	Resolved:&crate::Policy::Struct,
+
 	Kind:&Kind::Enum,
+
 	Name:&str,
 ) -> bool {
 	let (Allow, Reject) = match Kind {

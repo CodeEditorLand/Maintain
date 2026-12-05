@@ -109,6 +109,7 @@ fn Bridges(Dir:&Path) -> Vec<PathBuf> {
 	for Each in WalkDir::new(Dir) {
 		let Entry = match Each {
 			Ok(Entry) => Entry,
+
 			Err(_) => continue,
 		};
 
@@ -138,6 +139,7 @@ fn Protos(LandRoot:&Path) -> Vec<PathBuf> {
 	{
 		let Entry = match Each {
 			Ok(Entry) => Entry,
+
 			Err(_) => continue,
 		};
 

@@ -29,8 +29,13 @@
 //! Schema index: `Command` declares the one process seam.
 
 pub mod Has;
+
 pub mod Limit;
+
 pub mod Output;
+
 pub mod Run;
+
 pub mod Stream;
+
 pub mod Version;

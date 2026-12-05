@@ -342,6 +342,7 @@ fn ClosureParamShadows(Closure:&syn::ExprClosure, Target:&str) -> bool {
 
 #[cfg(test)]
 mod Tests {
+
 	use super::*;
 
 	fn Stmts(Src:&str) -> Vec<Stmt> {

@@ -20,7 +20,9 @@
 use serde::Deserialize;
 
 pub mod Linux;
+
 pub mod MacOS;
+
 pub mod Windows;
 
 /// The signing settings of each platform.

@@ -78,7 +78,9 @@ pub fn Fn(Argument:&Struct, Subcommand:Option<Verb>) -> Type<()> {
 /// Dispatch one run subcommand.
 fn Dispatch(
 	Argument:&Struct,
+
 	Command:&Verb,
+
 	Config:&Configuration::Struct,
 ) -> Type<()> {
 	match Command {
@@ -101,8 +103,11 @@ fn Dispatch(
 /// Run one profile.
 fn Run(
 	Argument:&Struct,
+
 	Name:&str,
+
 	Config:&Configuration::Struct,
+
 	DryRun:bool,
 ) -> Type<()> {
 	// Resolve the profile name, following an alias when the file has one.
@@ -487,7 +492,9 @@ fn Validate(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 /// Show the environment resolution of one profile.
 fn Resolve(
 	Name:&str,
+
 	Config:&Configuration::Struct,
+
 	_Format:Option<String>,
 ) -> Type<()> {
 	let Resolved = Alias(Name, Config);
@@ -627,8 +634,11 @@ fn Alias(Name:&str, Config:&Configuration::Struct) -> String {
 /// Merge the environment with the dual-path rule.
 fn Dual(
 	Entry:&Profile,
+
 	Config:&Configuration::Struct,
+
 	MergeEnv:bool,
+
 	Overrides:&[(String, String)],
 ) -> HashMap<String, String> {
 	let mut Env = HashMap::new();
@@ -711,9 +721,13 @@ fn Relevant(Key:&str) -> bool {
 /// Apply the explicit flag overrides to a resolved environment.
 fn Overrides(
 	mut Env:HashMap<String, String>,
+
 	Workbench:&Option<String>,
+
 	NodeVersion:&Option<String>,
+
 	Environment:&Option<String>,
+
 	Dependency:&Option<String>,
 ) -> HashMap<String, String> {
 	match Workbench {
@@ -765,8 +779,11 @@ fn Overrides(
 /// Start the development command with the resolved environment.
 fn Execute(
 	Name:&str,
+
 	_Config:&Configuration::Struct,
+
 	EnvVars:&HashMap<String, String>,
+
 	RunArgs:&[String],
 ) -> Type<()> {
 	// Whether the profile kind is a debug run.

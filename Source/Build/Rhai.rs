@@ -22,12 +22,16 @@
 //! Schema index: `Rhai` declares the script engine and its runner.
 
 pub mod Engine;
+
 pub mod Environment;
+
 pub mod Register;
+
 pub mod Run;
 
 #[cfg(test)]
 mod Tests {
+
 	use std::collections::HashMap;
 
 	use crate::{

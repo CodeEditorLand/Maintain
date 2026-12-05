@@ -82,8 +82,11 @@ pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
 fn Done(Target:&Target::Struct, Changed:bool, Skipped:bool) -> Outcome::Struct {
 	Outcome::Struct {
 		Path:Target.Path.clone(),
+
 		Kind:Target.Kind,
+
 		Changed,
+
 		Skipped,
 	}
 }
@@ -114,7 +117,9 @@ enum Align {
 /// The text with every pipe table padded and its delimiter rows rebuilt.
 fn Pipes(Text:&str) -> String {
 	let Lines:Vec<&str> = Text.split('\n').collect();
+
 	let mut Out:Vec<String> = Vec::new();
+
 	let mut At = 0usize;
 
 	while At < Lines.len() {
@@ -127,6 +132,7 @@ fn Pipes(Text:&str) -> String {
 		}
 
 		let Header = Cells(Lines[At]);
+
 		let Marker = Marks(Lines[At + 1]);
 
 		let (Some(Header), Some(Marker)) = (Header, Marker) else {
@@ -146,6 +152,7 @@ fn Pipes(Text:&str) -> String {
 		}
 
 		let mut Rows:Vec<Vec<String>> = vec![Header];
+
 		let mut Stop = At + 2;
 
 		while Stop < Lines.len() {
@@ -189,6 +196,7 @@ fn Reflow(Rows:&[Vec<String>], Marker:&[Align]) -> Vec<String> {
 	let mut Lines:Vec<String> = Vec::new();
 
 	Lines.push(Pad(&Rows[0], &Widths));
+
 	Lines.push(Ruler(Marker, &Widths));
 
 	for Row in Rows.iter().skip(1) {
@@ -206,6 +214,7 @@ fn Pad(Row:&[String], Widths:&[usize]) -> String {
 		let Fill = Widths[Index].saturating_sub(Cell.chars().count());
 
 		Out.push(' ');
+
 		Out.push_str(Cell);
 
 		for _ in 0..Fill {
@@ -238,7 +247,9 @@ fn Ruler(Marker:&[Align], Widths:&[usize]) -> String {
 		};
 
 		Out.push(' ');
+
 		Out.push_str(&Dashes);
+
 		Out.push_str(" |");
 	}
 
@@ -253,10 +264,15 @@ fn Ruler(Marker:&[Align], Widths:&[usize]) -> String {
 /// place and silently rewritten.
 fn Cells(Line:&str) -> Option<Vec<String>> {
 	let Chars:Vec<char> = Line.chars().collect();
+
 	let mut Found:Vec<String> = Vec::new();
+
 	let mut Cell = String::new();
+
 	let mut Bars = 0usize;
+
 	let mut Fence = 0usize;
+
 	let mut At = 0usize;
 
 	while At < Chars.len() {
@@ -264,6 +280,7 @@ fn Cells(Line:&str) -> Option<Vec<String>> {
 
 		if Each == '\\' && At + 1 < Chars.len() && Chars[At + 1] == '|' {
 			Cell.push('\\');
+
 			Cell.push('|');
 
 			At += 2;
@@ -352,8 +369,11 @@ fn Marks(Line:&str) -> Option<Vec<Align>> {
 
 	for Each in &Found {
 		let Mark = Each.as_str();
+
 		let Left = Mark.starts_with(':');
+
 		let Right = Mark.ends_with(':');
+
 		let Body = Mark.trim_matches(':');
 
 		if Body.is_empty() || !Body.chars().all(|Each| Each == '-') {
@@ -380,6 +400,7 @@ fn Marks(Line:&str) -> Option<Vec<Align>> {
 
 /// The em quad a table uses as a spacer, and the entity it is written as.
 const Quad:&str = "\u{2001}";
+
 const Entity:&str = "&#x2001;";
 
 /// The double quote byte, spelled numerically so no bare quote is written.
@@ -391,6 +412,7 @@ const Single:u8 = 0x27;
 /// The text with every `<table>` block re-rendered.
 fn Blocks(Text:&str) -> String {
 	let mut Out = String::with_capacity(Text.len());
+
 	let mut At = 0usize;
 
 	while let Some(Start) = Find(Text, At, "<table") {
@@ -442,16 +464,22 @@ fn Find(Text:&str, From:usize, Pattern:&str) -> Option<usize> {
 /// One element or text node of a markup table.
 struct Node {
 	Name:String,
+
 	Attrs:Vec<(String, String)>,
+
 	SelfClosing:bool,
+
 	Children:Vec<Node>,
+
 	Text:Option<String>,
 }
 
 /// The tree one `<table>` block parses into, or none when it has no root.
 fn Parse(Source:&str) -> Option<Node> {
 	let mut Root:Option<Node> = None;
+
 	let mut Stack:Vec<Node> = Vec::new();
+
 	let mut At = 0usize;
 
 	while At < Source.len() {
@@ -529,9 +557,13 @@ fn Parse(Source:&str) -> Option<Node> {
 fn Literal(Text:String) -> Node {
 	Node {
 		Name:String::new(),
+
 		Attrs:Vec::new(),
+
 		SelfClosing:false,
+
 		Children:Vec::new(),
+
 		Text:Some(Text),
 	}
 }
@@ -542,7 +574,9 @@ fn Literal(Text:String) -> Node {
 /// markup and is not the end of the tag.
 fn End(Source:&str, At:usize) -> Option<usize> {
 	let Bytes = Source.as_bytes();
+
 	let mut At = At;
+
 	let mut Quote = 0u8;
 
 	while At < Bytes.len() {
@@ -567,6 +601,7 @@ fn End(Source:&str, At:usize) -> Option<usize> {
 /// The element one start tag opens.
 fn Element(Body:&str) -> Node {
 	let Bytes = Body.as_bytes();
+
 	let mut At = 0usize;
 
 	while At < Bytes.len()
@@ -577,7 +612,9 @@ fn Element(Body:&str) -> Node {
 	}
 
 	let Name = Body[..At].to_ascii_lowercase();
+
 	let mut SelfClosing = false;
+
 	let mut Attrs:Vec<(String, String)> = Vec::new();
 
 	while At < Bytes.len() {
@@ -662,9 +699,13 @@ fn Element(Body:&str) -> Node {
 
 	Node {
 		SelfClosing:SelfClosing || Void(&Name),
+
 		Name,
+
 		Attrs,
+
 		Children:Vec::new(),
+
 		Text:None,
 	}
 }
@@ -710,6 +751,7 @@ fn Shut(Root:&mut Option<Node>, Stack:&mut Vec<Node>) {
 /// The lines one node renders as, one tab per level of depth.
 fn Render(Node:&Node, Depth:usize) -> Vec<String> {
 	let mut Lines:Vec<String> = Vec::new();
+
 	let Indent = "\t".repeat(Depth);
 
 	match &Node.Text {
@@ -746,7 +788,9 @@ fn Render(Node:&Node, Depth:usize) -> Vec<String> {
 	match Only {
 		true => {
 			let Child = Node.Children[0].Text.as_deref().unwrap_or("");
+
 			let Stripped = Strip(Child);
+
 			let Open =
 				format!("{}<{}{}>", Indent, Node.Name, Attributes(&Node.Attrs));
 
@@ -755,7 +799,9 @@ fn Render(Node:&Node, Depth:usize) -> Vec<String> {
 
 				false => {
 					Lines.push(Open);
+
 					Lines.push(format!("{}\t{}", Indent, Emit(&Stripped)));
+
 					Lines.push(format!("{}</{}>", Indent, Node.Name));
 				},
 			}

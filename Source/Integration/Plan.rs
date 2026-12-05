@@ -59,8 +59,11 @@ fn Line(Target:&crate::Repository::Struct) -> Type<()> {
 	})?;
 
 	let Branch = Head(&Handle);
+
 	let Upstream = Tracked(&Handle, &Branch);
+
 	let (Ahead, Behind) = Distance(&Handle, &Branch, Upstream.as_deref());
+
 	let Changes = Status::Fn(Target)?.len();
 
 	println!("  repo\t{}\t{}", Target.Name, Target.Path.display());
@@ -112,7 +115,9 @@ fn Tracked(Handle:&git2::Repository, Branch:&str) -> Option<String> {
 /// How far a local branch is ahead of and behind its upstream.
 fn Distance(
 	Handle:&git2::Repository,
+
 	Branch:&str,
+
 	Upstream:Option<&str>,
 ) -> (usize, usize) {
 	let Upstream = match Upstream {

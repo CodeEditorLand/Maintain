@@ -24,20 +24,37 @@
 //! Schema index: `Transform` declares the inlining pipeline.
 
 pub mod Candidate;
+
 pub mod Collect;
+
 pub mod CollectBlockPatches;
+
 pub mod CollectInnerBlockPatches;
+
 pub mod Count;
+
 pub mod Inline;
+
 pub mod Live;
+
 pub mod Patch;
+
 pub mod PreservePass;
+
 pub mod Run;
+
 pub mod RunPreserve;
+
 pub mod Safe;
+
 pub mod StmtNestedBlock;
+
 pub mod StmtToText;
+
 pub mod StmtTokensMatch;
+
 pub mod TryBlockPreserve;
+
 pub mod TryItemPreserve;
+
 pub mod TryPatchSource;

@@ -7,14 +7,15 @@
 //!
 //! ## Why it exists
 //!
-//! The tree is formatted by four programs and by two rules that are not
+//! The tree is formatted by four programs and by three rules that are not
 //! programs at all: the line ending and the final newline belong to the
-//! repository, and a table inside a Markdown file is text a pass can read,
-//! so both are normalised in Rust while each language is handed to the
-//! program that already owns it. Naming all six as one closed set is what
-//! lets `--Only` select from the same vocabulary the report counts, and it
-//! is why a file is the target of exactly one formatter plus the
-//! line-ending rule rather than of a list of strings.
+//! repository, the blank line belongs to the tree's style, and a table
+//! inside a Markdown file is text a pass can read, so all three are
+//! normalised in Rust while each language is handed to the program that
+//! already owns it. Naming all six as one closed set is what lets `--Only`
+//! select from the same vocabulary the report counts, and it is why a file
+//! is the target of exactly one formatter plus the line-ending rule rather
+//! than of a list of strings.
 //!
 //! ## What it refuses
 //!

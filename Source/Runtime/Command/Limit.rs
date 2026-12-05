@@ -61,7 +61,9 @@ pub fn Fn(Program:&str, Args:&[&str], Cwd:&Path, Seconds:u64) -> Type<Struct> {
 /// Wait for one child, killing it once the deadline passes.
 fn Wait(
 	Child:&mut std::process::Child,
+
 	Program:&str,
+
 	Seconds:u64,
 ) -> Type<i32> {
 	if Seconds == 0 {

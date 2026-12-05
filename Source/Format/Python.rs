@@ -2,7 +2,8 @@
 //!
 //! ## What this is
 //!
-//! The batch call to `ruff format`, and the exit code it returned.
+//! The batch call to `ruff format`, the tree-wide `ruff check --fix`, and
+//! the exit codes both returned.
 //!
 //! ## Why it exists
 //!
@@ -30,17 +31,19 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::Runtime::{Command, Error::Result::Type};
+use crate::Runtime::{Command, Error::Result::Type, Pool};
 
 /// How many files one `ruff` call receives.
 const Batch:usize = 100;
 
 /// Format every Python file in one tree.
 pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
-	for Each in Paths.chunks(Batch) {
+	let Batches:Vec<&[PathBuf]> = Paths.chunks(Batch).collect();
+
+	Pool::Fn(&Batches, |Each| {
 		let mut Args:Vec<String> = vec!["format".to_string()];
 
-		for At in Each {
+		for At in Each.iter() {
 			Args.push(At.display().to_string());
 		}
 
@@ -53,10 +56,24 @@ pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
 
 			_ => {
 				for Line in Done.Stderr.lines() {
-					eprintln!("ruff\t{}", Line);
+					eprintln!("ruff	{}", Line);
 				}
 			},
 		}
+
+		Ok(())
+	})?;
+
+	let Done = Command::Run::Fn("ruff", &["check", "--fix", "."], LandRoot)?;
+
+	match Done.Code {
+		0 => {},
+
+		_ => {
+			for Line in Done.Stderr.lines() {
+				eprintln!("ruff	{}", Line);
+			}
+		},
 	}
 
 	Ok(())

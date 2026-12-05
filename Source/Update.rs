@@ -29,13 +29,23 @@
 //! Schema index: `Update` declares the update context of the crate.
 
 pub mod Apply;
+
 pub mod Ecosystem;
+
 pub mod Plan;
+
 pub mod Refuse;
+
 pub mod Require;
+
 pub mod Run;
+
 pub mod Show;
+
 pub mod Tools;
+
 pub mod Verb;
+
 pub mod Verify;
+
 pub mod Workspace;

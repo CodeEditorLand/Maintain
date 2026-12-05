@@ -42,8 +42,11 @@ use crate::{
 pub fn Fn(Plan:&Struct) -> Type<Outcome::Struct> {
 	let mut Out = Outcome::Struct {
 		Ran:Vec::new(),
+
 		Written:Vec::new(),
+
 		Skipped:Vec::new(),
+
 		Failed:None,
 	};
 
@@ -65,10 +68,15 @@ pub fn Fn(Plan:&Struct) -> Type<Outcome::Struct> {
 		match Each {
 			Action::Enum::Write {
 				Ecosystem,
+
 				File,
+
 				Section,
+
 				Name,
+
 				To,
+
 				Exact,
 				..
 			} => Write(Ecosystem, File, Section, Name, To, *Exact, &mut Out)?,
@@ -85,9 +93,13 @@ pub fn Fn(Plan:&Struct) -> Type<Outcome::Struct> {
 /// Run one command and record what it did, or that it stopped the run.
 fn Run(
 	Label:&str,
+
 	Program:&str,
+
 	Args:&[String],
+
 	Cwd:&Path,
+
 	Out:&mut Outcome::Struct,
 ) -> Type<bool> {
 	let Borrowed:Vec<&str> = Args.iter().map(|Each| Each.as_str()).collect();
@@ -114,11 +126,17 @@ fn Run(
 /// Apply one write, or record why it could not land.
 fn Write(
 	Ecosystem:&Kind::Enum,
+
 	File:&Path,
+
 	Section:&str,
+
 	Name:&str,
+
 	To:&str,
+
 	Exact:bool,
+
 	Out:&mut Outcome::Struct,
 ) -> Type<()> {
 	match Ecosystem {

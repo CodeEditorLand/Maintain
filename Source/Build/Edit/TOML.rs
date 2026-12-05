@@ -34,7 +34,9 @@ use crate::Build::Error::Enum;
 pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 	debug!(
 		target: "Build::Toml",
+
 		"Attempting to modify TOML file: {}",
+
 		File.display()
 	);
 
@@ -44,12 +46,17 @@ pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 		true => {
 			info!(
 				target: "Build::Toml",
+
 				concat!(
 					"Old name '{}' is the same as current name '{}'. ",
+
 					"No changes needed for {}."
 				),
+
 				Old,
+
 				Current,
+
 				File.display()
 			);
 
@@ -61,8 +68,11 @@ pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 
 	debug!(
 		target: "Build::Toml",
+
 		"Old name: '{}', Current name: '{}'",
+
 		Old,
+
 		Current
 	);
 
@@ -91,6 +101,7 @@ pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 
 							debug!(
 								target: "Build::Toml",
+
 								"Changed package.name"
 							);
 						},
@@ -114,6 +125,7 @@ pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 
 							debug!(
 								target: "Build::Toml",
+
 								"Changed package.default-run"
 							);
 						},
@@ -144,6 +156,7 @@ pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 
 							debug!(
 								target: "Build::Toml",
+
 								"Changed lib.name"
 							);
 						},
@@ -177,7 +190,9 @@ pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 
 								debug!(
 									target: "Build::Toml",
+
 									"Changed a bin.name entry to '{}'",
+
 									Current
 								);
 
@@ -238,9 +253,13 @@ pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 
 			info!(
 				target: "Build::Toml",
+
 				"Temporarily changed {} in {} to: {}",
+
 				ModifiedItems.join(", "),
+
 				File.display(),
+
 				Current
 			);
 
@@ -250,11 +269,15 @@ pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 		false => {
 			warn!(
 				target: "Build::Toml",
+
 				concat!(
 					"Name '{}' not found in relevant sections of {}. ",
+
 					"No changes made to file."
 				),
+
 				Old,
+
 				File.display()
 			);
 

@@ -27,8 +27,11 @@ use crate::Manifest::{CargoEntry, CargoFile};
 /// Write one version into one entry, or refuse when the line disagrees.
 pub fn Fn(
 	File:&mut CargoFile::Struct,
+
 	Entry:&CargoEntry::Struct,
+
 	Version:&str,
+
 	Exact:bool,
 ) -> bool {
 	let Some(Current) = Entry.Version.as_deref() else {
@@ -37,6 +40,7 @@ pub fn Fn(
 
 	let Desired = match Exact || Entry.Exact {
 		true => format!("={}", Version),
+
 		false => Version.to_string(),
 	};
 

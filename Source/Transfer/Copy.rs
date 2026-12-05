@@ -44,8 +44,11 @@ use crate::{
 /// Print the plan, then copy the files that differ only on request.
 pub fn Fn(
 	Source:&Path,
+
 	Destination:&Path,
+
 	DryRun:bool,
+
 	Apply:bool,
 ) -> Type<()> {
 	if DryRun && Apply {

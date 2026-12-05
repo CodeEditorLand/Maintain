@@ -33,7 +33,9 @@ use crate::{
 };
 
 pub mod Entries;
+
 pub mod SetVersion;
+
 pub mod Write;
 
 /// Read one `package.json`, or none when it is not strict JSON.

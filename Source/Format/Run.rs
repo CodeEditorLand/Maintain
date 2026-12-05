@@ -2,14 +2,14 @@
 //!
 //! ## What this is
 //!
-//! The dispatcher: the walk, the `--Only` filter, the two native passes,
-//! the four programs, and the renderer, in the order they run.
+//! The dispatcher: the walk, the `--Only` filter, the native passes, the
+//! four programs, and the renderer, in the order they run.
 //!
 //! ## Why it exists
 //!
 //! The pass is five questions asked of the same list: which files are
-//! there, which pass owns each one, what the two rules written in Rust do
-//! to them, what the four programs do to them, and what the run reports.
+//! there, which pass owns each one, what the rules written in Rust do to
+//! them, what the four programs do to them, and what the run reports.
 //! Putting the order in one place means `--DryRun` and `--Only` are
 //! honoured once for every pass instead of being re-implemented per pass,
 //! and it means a new formatter is one module and one table row rather than
@@ -17,9 +17,11 @@
 //!
 //! The order is the ported one, and it is not arbitrary. The line ending is
 //! normalised first, because a program that reads a file with a carriage
-//! return may write it back. Markdown tables follow, before Prettier sees a
-//! Markdown file's prose. The four programs run last, each over the files
-//! it owns, so no program is handed a language it does not own.
+//! return may write it back. The blank-line pass follows, because a
+//! boundary it inserts is one the program then folds into its own layout.
+//! Markdown tables follow, before Prettier sees a Markdown file's prose.
+//! The four programs run last, each over the files it owns, so no program
+//! is handed a language it does not own.
 //!
 //! The targets are built once and filtered once. `--Only` therefore
 //! selects from a finished list rather than re-walking the tree, which is
@@ -43,6 +45,7 @@ use std::path::{Path, PathBuf};
 
 use crate::{
 	Format::{
+		Blank,
 		Kind,
 		LineEnding,
 		Markdown,
@@ -56,15 +59,18 @@ use crate::{
 		Tree,
 		TypeScript,
 	},
-	Runtime::Error::Result::Type,
+	Runtime::{Error::Result::Type, Pool},
 };
 
 /// Format one tree, or print what a run would cover.
 pub fn Fn(
 	LandRoot:&Path,
+
 	Only:Option<Vec<Kind::Enum>>,
+
 	DryRun:bool,
 ) -> Type<()> {
+
 	let mut Targets = Tree::Fn(LandRoot)?;
 
 	Filter(&mut Targets, Only.as_deref());
@@ -94,6 +100,7 @@ pub fn Fn(
 
 /// Keep only the passes `--Only` names, or every pass when it names none.
 fn Filter(Targets:&mut Vec<Target::Struct>, Only:Option<&[Kind::Enum]>) {
+
 	let Some(Only) = Only else {
 		return;
 	};
@@ -101,34 +108,58 @@ fn Filter(Targets:&mut Vec<Target::Struct>, Only:Option<&[Kind::Enum]>) {
 	Targets.retain(|Each| Only.contains(&Each.Kind));
 }
 
-/// Run the two passes that write in Rust, one file at a time.
+/// Run every pass that writes in Rust, one file at a time.
+///
+/// The line endings go first over the whole list, so a pass that inserts a
+/// line never has to think about a carriage return the normaliser has not
+/// seen yet. Both loops go through `Runtime::Pool`, so the work is spread
+/// over the machine and the outcomes still arrive in walk order.
 fn Native(Targets:&[Target::Struct]) -> Type<Vec<Outcome::Struct>> {
-	let mut Outcomes:Vec<Outcome::Struct> = Vec::new();
+	let Ends:Vec<usize> = (0..Targets.len())
+		.filter(|Index| Targets[*Index].Kind == Kind::Enum::Dos2Unix)
+		.collect();
 
-	for Each in Targets {
-		let Done = match Each.Kind {
-			Kind::Enum::Dos2Unix => LineEnding::Fn(Each)?,
+	let mut Outcomes =
+		Pool::Fn(&Ends, |Index| LineEnding::Fn(&Targets[*Index]))?;
 
-			Kind::Enum::Markdown => Markdown::Fn(Each)?,
+	let Language:Vec<usize> = (0..Targets.len())
+		.filter(|Index| Targets[*Index].Kind != Kind::Enum::Dos2Unix)
+		.collect();
 
-			_ => continue,
-		};
+	let Done = Pool::Fn(&Language, |Index| {
+		let Each = &Targets[*Index];
 
-		Outcomes.push(Done);
-	}
+		match Each.Kind {
+			Kind::Enum::Markdown => Ok(Some(Markdown::Fn(Each)?)),
+
+			Kind::Enum::Rust => Ok(Some(Blank::Rust::Fn(Each)?)),
+
+			Kind::Enum::Prettier => Blank::TypeScript::Fn(Each),
+
+			_ => Ok(None),
+		}
+	})?;
+
+	Outcomes.extend(Done.into_iter().flatten());
 
 	Ok(Outcomes)
 }
 
 /// Hand each file to the program that owns its language.
 fn External(LandRoot:&Path, Targets:&[Target::Struct]) -> Type<()> {
+
 	let Shells = Collect(Targets, Kind::Enum::Shell);
+
 	let Scripts = Collect(Targets, Kind::Enum::Prettier);
+
 	let Pythons = Collect(Targets, Kind::Enum::Python);
+
 	let Crates = Collect(Targets, Kind::Enum::Rust);
 
 	Shell::Fn(LandRoot, &Shells)?;
+
 	TypeScript::Fn(LandRoot, &Scripts)?;
+
 	Python::Fn(LandRoot, &Pythons)?;
 
 	Rust::Fn(LandRoot, &Crates)
@@ -136,6 +167,7 @@ fn External(LandRoot:&Path, Targets:&[Target::Struct]) -> Type<()> {
 
 /// The paths of one pass, in walk order.
 fn Collect(Targets:&[Target::Struct], Pass:Kind::Enum) -> Vec<PathBuf> {
+
 	let mut Out:Vec<PathBuf> = Vec::new();
 
 	for Each in Targets {

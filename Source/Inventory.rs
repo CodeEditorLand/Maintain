@@ -24,4 +24,5 @@
 //! Schema index: this file declares its children and holds no definition.
 
 pub mod Manifests;
+
 pub mod Row;

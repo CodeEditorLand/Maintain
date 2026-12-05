@@ -22,11 +22,19 @@
 //! Schema index: `Profile` declares the run-profile surface.
 
 pub mod Alias;
+
 pub mod Config;
+
 pub mod Default;
+
 pub mod Entry;
+
 pub mod Environment;
+
 pub mod Load;
+
 pub mod Merge;
+
 pub mod Settings;
+
 pub mod Validate;

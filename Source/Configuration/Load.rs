@@ -48,6 +48,7 @@ pub fn Fn(ConfigPath:&Path) -> Result<crate::Configuration::Struct, String> {
 
 #[cfg(test)]
 mod Tests {
+
 	use super::*;
 
 	#[test]

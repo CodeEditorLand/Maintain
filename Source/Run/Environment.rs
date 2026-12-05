@@ -22,10 +22,17 @@
 //! Schema index: `Environment` declares the run's environment surface.
 
 pub mod Debug;
+
 pub mod Filter;
+
 pub mod Format;
+
 pub mod HotReload;
+
 pub mod Resolve;
+
 pub mod Validate;
+
 pub mod Watch;
+
 pub mod Workbench;

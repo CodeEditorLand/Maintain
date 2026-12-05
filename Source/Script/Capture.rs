@@ -44,8 +44,11 @@ use crate::{
 /// Record one telemetry event over HTTP.
 pub fn Fn(
 	LandRoot:&Path,
+
 	Event:Option<&str>,
+
 	Properties:&[String],
+
 	DryRun:bool,
 ) -> Type<()> {
 	let Event = match Event {
@@ -102,6 +105,7 @@ pub fn Fn(
 	let URL = format!("{}/capture/", Host);
 
 	println!("capture\tevent\t{}", Event);
+
 	println!("capture\turl\t{}", URL);
 
 	match DryRun {
@@ -200,8 +204,11 @@ fn JSONProperties(Properties:&[String]) -> Type<String> {
 		};
 
 		Out.push(',');
+
 		Out.push_str(&Quote(Key));
+
 		Out.push(':');
+
 		Out.push_str(&Quote(Value));
 	}
 

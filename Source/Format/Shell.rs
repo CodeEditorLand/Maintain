@@ -33,17 +33,19 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::Runtime::{Command, Error::Result::Type};
+use crate::Runtime::{Command, Error::Result::Type, Pool};
 
 /// How many files one `shfmt` call receives.
 const Batch:usize = 50;
 
 /// Format every shell script in one tree.
 pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
-	for Each in Paths.chunks(Batch) {
+	let Batches:Vec<&[PathBuf]> = Paths.chunks(Batch).collect();
+
+	Pool::Fn(&Batches, |Each| {
 		let mut Args:Vec<String> = vec!["-w".to_string()];
 
-		for At in Each {
+		for At in Each.iter() {
 			Args.push(At.display().to_string());
 		}
 
@@ -56,11 +58,13 @@ pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
 
 			_ => {
 				for Line in Done.Stderr.lines() {
-					eprintln!("shfmt\t{}", Line);
+					eprintln!("shfmt	{}", Line);
 				}
 			},
 		}
-	}
+
+		Ok(())
+	})?;
 
 	Ok(())
 }

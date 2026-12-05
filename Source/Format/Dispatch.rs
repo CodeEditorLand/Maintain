@@ -73,6 +73,7 @@ const Owned:[(&str, Kind::Enum); 27] = [
 pub fn Fn(At:&Path) -> Option<Kind::Enum> {
 	let Extension = {
 		let Extension = At.extension()?;
+
 		Extension.to_str()?.to_ascii_lowercase()
 	};
 

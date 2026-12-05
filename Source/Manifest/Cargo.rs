@@ -43,7 +43,9 @@ use crate::{
 };
 
 pub mod SetVersion;
+
 pub mod Text;
+
 pub mod Write;
 
 /// The section headers whose entries are dependency declarations.
@@ -70,7 +72,9 @@ pub fn Fn(At:&Path) -> Type<CargoFile::Struct> {
 		Text.split('\n').map(|Line| Line.to_string()).collect();
 
 	let mut Entries:Vec<CargoEntry::Struct> = Vec::new();
+
 	let mut Section = String::new();
+
 	let mut Open = 0i32;
 
 	for (Index, Line) in Lines.iter().enumerate() {
@@ -147,7 +151,9 @@ fn Dependency(Section:&str) -> bool {
 /// of the table that declares it.
 fn Braces(Line:&str) -> i32 {
 	let mut Depth = 0i32;
+
 	let mut Quoted = false;
+
 	let mut Escaped = false;
 
 	for Each in Line.chars() {
@@ -188,10 +194,12 @@ fn Split(Line:&str) -> Option<(&str, &str)> {
 	let At = Line.find('=')?;
 
 	let Name = Line[..At].trim_end();
+
 	let Rest = Line[At + 1..].trim_start();
 
 	match Key(Name) {
 		true => Some((Name, Rest)),
+
 		false => None,
 	}
 }

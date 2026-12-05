@@ -86,12 +86,19 @@ impl Struct {
 	pub fn New(Argument:&Argument, EnvVars:HashMap<String, String>) -> Self {
 		Self {
 			ProfileName:Argument.Profile.clone(),
+
 			Workbench:Argument.Workbench.clone(),
+
 			EnvVars,
+
 			HotReload:Argument.HotReload,
+
 			Watch:Argument.Watch,
+
 			LiveReloadPort:Argument.LiveReloadPort,
+
 			Command:Argument.Command.clone(),
+
 			WorkingDir:Argument.Directory.clone(),
 		}
 	}

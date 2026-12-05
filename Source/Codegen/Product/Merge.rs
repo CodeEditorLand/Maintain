@@ -49,6 +49,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
 
 	let mut Data = match serde_json::from_str::<serde_json::Value>(&Current) {
 		Ok(Data) => Data,
+
 		Err(_) => serde_json::json!({}),
 	};
 
@@ -58,6 +59,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
 
 	let Object = match Data.as_object_mut() {
 		Some(Object) => Object,
+
 		None => {
 			return Err(Enum::Manifest(format!(
 				"{}: not an object",
@@ -67,20 +69,27 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
 	};
 
 	let Short = Pick(&Values, "ProductNameShort", "FIDDEE");
+
 	let Long = Pick(&Values, "ProductNameLong", "FIDDEE");
+
 	let Flavor = Pick(&Values, "ProductFlavor", "IWTNMMMMMM");
+
 	let Fallback = Pick(&Values, "ProductFlavor", "F8");
 
 	let UseLong = Pick(&Values, "ProductFlavorLong", "false") == "true";
 
 	let Application = match UseLong {
 		true => format!("fiddee-{}", Fallback),
+
 		false => format!("fiddee-{}", Flavor),
 	};
 
 	Object.insert("nameShort".into(), serde_json::json!(Short));
+
 	Object.insert("nameLong".into(), serde_json::json!(Long));
+
 	Object.insert("applicationName".into(), serde_json::json!(Application));
+
 	Object.insert(
 		"dataFolderName".into(),
 		serde_json::json!(match UseLong {
@@ -88,6 +97,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
 			false => format!(".fiddee-{}", Flavor),
 		}),
 	);
+
 	Object.insert(
 		"urlProtocol".into(),
 		serde_json::json!(match UseLong {
@@ -95,6 +105,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
 			false => format!("fiddee-{}", Flavor),
 		}),
 	);
+
 	Object.insert(
 		"serverApplicationName".into(),
 		serde_json::json!(match UseLong {
@@ -102,6 +113,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
 			false => format!("fiddee-{}-server", Flavor),
 		}),
 	);
+
 	Object.insert(
 		"embedderIdentifier".into(),
 		serde_json::json!(match UseLong {
@@ -109,14 +121,17 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
 			false => format!("fiddee-{}-desktop", Flavor),
 		}),
 	);
+
 	Object.insert(
 		"version".into(),
 		serde_json::json!(Pick(&Values, "ProductVersion", "1.118.0")),
 	);
+
 	Object.insert(
 		"commit".into(),
 		serde_json::json!(Pick(&Values, "ProductCommit", "dev")),
 	);
+
 	Object.insert(
 		"quality".into(),
 		serde_json::json!(Pick(&Values, "ProductQuality", "development")),
@@ -128,6 +143,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
 
 	match DryRun {
 		true => {},
+
 		false => {
 			if Changed {
 				match At.parent() {
@@ -158,11 +174,14 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
 /// One value from the resolved environment, or the fallback.
 fn Pick<'a>(
 	Env:&'a BTreeMap<String, String>,
+
 	Key:&str,
+
 	Fallback:&'a str,
 ) -> &'a str {
 	match Env.get(Key) {
 		Some(Value) if !Value.is_empty() => Value.as_str(),
+
 		_ => Fallback,
 	}
 }

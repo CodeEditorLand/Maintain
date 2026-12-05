@@ -196,6 +196,7 @@ fn Execute(Command:&[String], EnvVars:&HashMap<String, String>) -> Type<()> {
 /// Watch a set of directories for the changes a reload would follow.
 fn Watcher(
 	WatchDirs:&[String],
+
 	_Callback:impl Fn() + Send + 'static,
 ) -> Type<()> {
 	info!("Hot-reload watcher would watch: {:?}", WatchDirs);

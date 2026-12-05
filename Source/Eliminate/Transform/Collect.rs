@@ -96,6 +96,7 @@ pub fn Fn(Block:&Block, InlineComments:bool) -> Vec<Candidate::Struct> {
 
 #[cfg(test)]
 mod Tests {
+
 	use super::*;
 
 	fn CollectFrom(Src:&str) -> Vec<Candidate::Struct> {

@@ -53,6 +53,7 @@ const Names:[(&str, Kind::Enum); 3] = [
 /// Every manifest the policy lets the pass see, sorted by path.
 pub fn Fn(
 	LandRoot:&Path,
+
 	Resolved:&crate::Policy::Struct,
 ) -> Type<Vec<Struct>> {
 	let Roots = Cleaned(Resolved);
@@ -168,9 +169,13 @@ fn Relative(Base:&Path, At:&Path) -> Option<String> {
 /// Record one manifest, once, by its resolved path.
 fn Push(
 	LandRoot:&Path,
+
 	Rel:&str,
+
 	Ecosystem:Kind::Enum,
+
 	Found:&mut Vec<Struct>,
+
 	Seen:&mut BTreeSet<PathBuf>,
 ) {
 	let Full = LandRoot.join(Rel);

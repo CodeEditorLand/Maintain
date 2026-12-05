@@ -22,11 +22,19 @@
 //! Schema index: `Eliminate` declares the single-use inliner.
 
 pub mod Error;
+
 pub mod Fallback;
+
 pub mod Log;
+
 pub mod Options;
+
 pub mod Process;
+
 pub mod Result;
+
 pub mod Run;
+
 pub mod Stats;
+
 pub mod Transform;

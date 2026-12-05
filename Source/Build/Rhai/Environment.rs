@@ -24,10 +24,15 @@
 use std::collections::HashMap;
 
 pub mod Apply;
+
 pub mod Feature;
+
 pub mod Format;
+
 pub mod Merge;
+
 pub mod Validate;
+
 pub mod Workbench;
 
 /// Merge every environment layer into one map.

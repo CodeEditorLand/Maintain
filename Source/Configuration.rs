@@ -26,17 +26,27 @@ use std::collections::HashMap;
 use serde::Deserialize;
 
 pub mod Binary;
+
 pub mod Build;
+
 pub mod CLI;
+
 pub mod Environment;
+
 pub mod Feature;
+
 pub mod Load;
+
 pub mod Parse;
+
 pub mod Profile;
+
 pub mod Templates;
+
 pub mod Workbench;
 
 pub mod Output {
+
 	pub mod Format;
 }
 

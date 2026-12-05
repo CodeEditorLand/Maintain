@@ -45,7 +45,9 @@ pub fn Fn(
 ) -> Result<bool, Enum> {
 	debug!(
 		target: "Build::JSON",
+
 		"Attempting to modify JSON file: {}",
+
 		File.display()
 	);
 
@@ -157,7 +159,9 @@ pub fn Fn(
 
 			info!(
 				target: "Build::JSON",
+
 				"Dynamically configured {}",
+
 				File.display()
 			);
 		},

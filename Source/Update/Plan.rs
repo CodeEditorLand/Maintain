@@ -31,10 +31,15 @@
 use crate::Policy::Mode;
 
 pub mod Action;
+
 pub mod Build;
+
 pub mod Intent;
+
 pub mod Note;
+
 pub mod Outcome;
+
 pub mod Refusal;
 
 /// Everything one update run decided, in the order it decided it.

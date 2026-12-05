@@ -37,11 +37,13 @@ pub fn Fn(Version:&str) -> Option<String> {
 
 	let Body = match Rest.strip_prefix('v') {
 		Some(Stripped) => Stripped,
+
 		None => Rest,
 	};
 
 	match Numeric(Body) {
 		true => Some(Body.to_string()),
+
 		false => None,
 	}
 }
@@ -50,6 +52,7 @@ pub fn Fn(Version:&str) -> Option<String> {
 fn Numeric(Text:&str) -> bool {
 	let (Core, Tail) = match Text.split_once('-') {
 		Some((Core, Tail)) => (Core, Some(Tail)),
+
 		None => (Text, None),
 	};
 
@@ -73,6 +76,7 @@ fn Numeric(Text:&str) -> bool {
 
 	match Tail {
 		Some(Tail) => !Tail.is_empty() && Tail.chars().all(Release),
+
 		None => true,
 	}
 }

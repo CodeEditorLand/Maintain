@@ -70,6 +70,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 	let TypesEmit = Emit::Struct {
 		Path:At.clone(),
+
 		Changed:Differs(&At, Content.as_bytes())?,
 	};
 
@@ -86,6 +87,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 	match DryRun {
 		true => {},
+
 		false => {
 			Write(&At, &Content)?;
 
@@ -96,6 +98,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	}
 
 	Show::Fn("identity-types", &[TypesEmit]);
+
 	Show::Fn("identity-copy", &Copies);
 
 	Ok(())
@@ -105,6 +108,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 fn Resolve(Data:&serde_json::Value) -> Type<Struct> {
 	let Object = match Data.as_object() {
 		Some(Object) => Object,
+
 		None => {
 			return Err(Enum::Manifest(
 				"product.json is not an object".to_string(),
@@ -135,6 +139,7 @@ fn Resolve(Data:&serde_json::Value) -> Type<Struct> {
 /// One required string field.
 fn Required(
 	Object:&serde_json::Map<String, serde_json::Value>,
+
 	Key:&str,
 ) -> Type<String> {
 	match Object.get(Key) {
@@ -152,6 +157,7 @@ fn Required(
 /// One optional string field.
 fn Optional(
 	Object:&serde_json::Map<String, serde_json::Value>,
+
 	Key:&str,
 ) -> Option<String> {
 	match Object.get(Key) {
@@ -183,26 +189,31 @@ fn Render(Identity:&Struct) -> Type<String> {
 		"ProductNameShort",
 		&Identity.NameShort,
 	)?);
+
 	Out.push_str(&Constant(
 		"Long display name (e.g. \"FIDDEE\")",
 		"ProductNameLong",
 		&Identity.NameLong,
 	)?);
+
 	Out.push_str(&Constant(
 		"Filesystem-safe app name (e.g. \"fiddee\")",
 		"ProductApplicationName",
 		&Identity.ApplicationName,
 	)?);
+
 	Out.push_str(&Constant(
 		"User data folder name (e.g. \".fiddee\")",
 		"ProductDataFolderName",
 		&Identity.DataFolderName,
 	)?);
+
 	Out.push_str(&Constant(
 		"Semver version string (e.g. \"1.118.0\")",
 		"ProductVersion",
 		&Identity.Version,
 	)?);
+
 	Out.push_str(&Constant(
 		"Build commit hash (e.g. \"dev\" or a SHA)",
 		"ProductCommit",
@@ -226,6 +237,7 @@ fn Render(Identity:&Struct) -> Type<String> {
 		"ProductUrlProtocol",
 		&Identity.URLProtocol,
 	)?);
+
 	Out.push_str(&Constant(
 		"Server application name (e.g. \"fiddee-server\")",
 		"ProductServerApplicationName",
@@ -295,6 +307,7 @@ fn Render(Identity:&Struct) -> Type<String> {
 	match &Identity.ExtensionsGallery {
 		Some(Gallery) => {
 			Out.push_str("/** Extension gallery configuration */\n\n");
+
 			Out.push_str(&format!(
 				"export const ProductExtensionsGallery = {} as const;\n\n",
 				Pretty(Gallery)?
@@ -305,6 +318,7 @@ fn Render(Identity:&Struct) -> Type<String> {
 	}
 
 	Out.push_str("/** Complete product configuration object */\n\n");
+
 	Out.push_str(&format!(
 		"export const ProductConfiguration = {} as const;\n\n",
 		Pretty(&Identity.Configuration)?

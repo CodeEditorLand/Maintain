@@ -36,6 +36,7 @@ pub mod Keep;
 /// The manifests one scope covers, in discovery order.
 pub fn Fn(
 	Targets:&[crate::Manifest::Struct],
+
 	Scope:Option<Kind::Enum>,
 ) -> Vec<crate::Manifest::Struct> {
 	let mut Out:Vec<crate::Manifest::Struct> = Vec::new();

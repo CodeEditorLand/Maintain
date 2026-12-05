@@ -57,7 +57,9 @@ pub fn Fn() -> BTreeMap<String, String> {
 					Ok(Content) => {
 						info!(
 							target: "Build::Plist",
+
 							"Loading LSEnvironment vars from {}",
+
 							Source
 						);
 

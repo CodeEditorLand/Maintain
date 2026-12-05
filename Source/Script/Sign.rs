@@ -104,6 +104,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		let At = App.join("Contents/Resources/Air");
 
 		Copy(&Air, &At, DryRun)?;
+
 		Executable(&At, DryRun)?;
 	} else {
 		println!("sign\tair\tmissing {}", Air.display());
@@ -125,9 +126,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 /// The desktop copy the shell made when `CopyToDesktop` was set.
 fn Desktop(
 	LandRoot:&Path,
+
 	Entitlements:&Path,
+
 	App:&Path,
+
 	AppName:&str,
+
 	DryRun:bool,
 ) -> Type<()> {
 	let Home = std::env::var("HOME").unwrap_or_default();
@@ -176,8 +181,11 @@ fn Strip(LandRoot:&Path, App:&Path, DryRun:bool) -> Type<()> {
 /// The `codesign` step the shell ran.
 fn Sign(
 	LandRoot:&Path,
+
 	Entitlements:&Path,
+
 	App:&Path,
+
 	DryRun:bool,
 ) -> Type<()> {
 	Run(

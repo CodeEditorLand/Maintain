@@ -38,6 +38,7 @@ use crate::{
 /// Print every manifest the policy lets the pass see, with its identity.
 pub fn Fn(LandRoot:&Path, Resolved:&crate::Policy::Struct) -> Type<()> {
 	let Found = crate::Policy::Scope::Discover::Fn(LandRoot, Resolved)?;
+
 	let Inherited = Workspace(LandRoot);
 
 	for Each in &Found {
@@ -60,6 +61,7 @@ pub fn Fn(LandRoot:&Path, Resolved:&crate::Policy::Struct) -> Type<()> {
 /// The row one manifest contributes to the inventory.
 fn Identity(
 	Target:&crate::Manifest::Struct,
+
 	Inherited:Option<&str>,
 ) -> Type<crate::Inventory::Row::Struct> {
 	let (Name, Version) = match Target.Kind {
@@ -124,6 +126,7 @@ fn Document(At:&Path) -> Type<DocumentMut> {
 /// One table of a document, when it is a table.
 fn Found<'A>(
 	Document:&'A DocumentMut,
+
 	Section:&str,
 ) -> Option<&'A dyn TableLike> {
 	match Document.as_table().get(Section) {

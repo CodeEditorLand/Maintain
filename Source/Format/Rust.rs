@@ -19,6 +19,12 @@
 //! exactly those orphans, which is why the list comes from the walk rather
 //! than from a crate graph.
 //!
+//! Two calls, not one. `cargo fmt --all` formats each crate through its own
+//! root, which is the module-aware pass and the one that reads the crate
+//! graph; the direct `rustfmt` batch follows and reaches every file the
+//! graph does not declare. Either pass alone leaves a class of file
+//! unformatted, so the module runs both in the ported order.
+//!
 //! Placeholder: the formatting itself is `rustfmt`'s, not this crate's. A
 //! Rust rewrite of `rustfmt` is out of scope - it is the reference
 //! implementation of a language's style, it tracks the compiler's syntax,
@@ -39,18 +45,36 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::Runtime::{Command, Error::Result::Type};
+use crate::Runtime::{Command, Error::Result::Type, Pool};
 
 /// How many files one `rustfmt` call receives.
 const Batch:usize = 25;
 
 /// Format every Rust file in one tree.
 pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
-	for Each in Paths.chunks(Batch) {
+	if Paths.is_empty() {
+		return Ok(());
+	}
+
+	let Done = Command::Run::Fn("cargo", &["fmt", "--all"], LandRoot)?;
+
+	match Done.Code {
+		0 => {},
+
+		_ => {
+			for Line in Done.Stderr.lines() {
+				eprintln!("cargo fmt	{}", Line);
+			}
+		},
+	}
+
+	let Batches:Vec<&[PathBuf]> = Paths.chunks(Batch).collect();
+
+	Pool::Fn(&Batches, |Each| {
 		let mut Args:Vec<String> =
 			vec!["--edition".to_string(), "2024".to_string()];
 
-		for At in Each {
+		for At in Each.iter() {
 			Args.push(At.display().to_string());
 		}
 
@@ -63,11 +87,13 @@ pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
 
 			_ => {
 				for Line in Done.Stderr.lines() {
-					eprintln!("rustfmt\t{}", Line);
+					eprintln!("rustfmt	{}", Line);
 				}
 			},
 		}
-	}
+
+		Ok(())
+	})?;
 
 	Ok(())
 }

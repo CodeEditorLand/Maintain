@@ -69,6 +69,7 @@ pub fn Fn(Report:&Report::Struct) {
 				Report.Outcomes.iter().filter(|Each| Each.Skipped).count();
 
 			println!("changed\t{}", Changed);
+
 			println!("skipped\t{}", Skipped);
 		},
 	}

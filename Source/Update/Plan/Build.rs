@@ -69,16 +69,24 @@ use crate::{
 /// Build the plan one mode and one intent decide, reading the manifests.
 pub fn Fn(
 	LandRoot:&Path,
+
 	Resolved:&crate::Policy::Struct,
+
 	Targets:&[crate::Manifest::Struct],
+
 	Ecosystem:Option<Kind::Enum>,
+
 	Intent:Intent::Enum,
 ) -> Type<Struct> {
 	let mut Out = Struct {
 		Mode:Resolved.Mode,
+
 		Summary:String::new(),
+
 		Actions:Vec::new(),
+
 		Refusals:Vec::new(),
+
 		Notes:Vec::new(),
 	};
 
@@ -134,7 +142,9 @@ pub fn Fn(
 /// Plan the lock file refresh the `defined` mode allows.
 fn Refresh(
 	Targets:&[crate::Manifest::Struct],
+
 	Ecosystem:Option<Kind::Enum>,
+
 	Out:&mut Struct,
 ) {
 	if !Ecosystem::Keep::Fn(Kind::Enum::Cargo, Ecosystem) {
@@ -155,8 +165,11 @@ fn Refresh(
 /// Plan every command the `latest` mode runs.
 fn Rewrite(
 	Resolved:&crate::Policy::Struct,
+
 	Targets:&[crate::Manifest::Struct],
+
 	Ecosystem:Option<Kind::Enum>,
+
 	Out:&mut Struct,
 ) {
 	if Ecosystem::Keep::Fn(Kind::Enum::Cargo, Ecosystem) {
@@ -195,6 +208,7 @@ fn Rewrite(
 /// The one command that asks Cargo to move every dependency.
 fn Upgrade(
 	Resolved:&crate::Policy::Struct,
+
 	Target:&crate::Manifest::Struct,
 ) -> Action::Enum {
 	let mut Args:Vec<String> = vec!["upgrade".to_string()];
@@ -211,14 +225,19 @@ fn Upgrade(
 	// silently ignored.
 	for Name in &Resolved.Cargo.Reject {
 		Args.push("--exclude".to_string());
+
 		Args.push(Name.clone());
 	}
 
 	Action::Enum::Command {
 		Ecosystem:Kind::Enum::Cargo,
+
 		Label:format!("cargo {}", Args.join(" ")),
+
 		Program:"cargo".to_string(),
+
 		Args,
+
 		Cwd:Target.Dir.clone(),
 	}
 }
@@ -226,6 +245,7 @@ fn Upgrade(
 /// The one command that asks npm to move every package.
 fn Ncu(
 	Resolved:&crate::Policy::Struct,
+
 	Target:&crate::Manifest::Struct,
 ) -> Action::Enum {
 	let mut Args:Vec<String> = vec![
@@ -242,14 +262,19 @@ fn Ncu(
 
 	if !Resolved.NPM.Reject.is_empty() {
 		Args.push("--reject".to_string());
+
 		Args.push(Resolved.NPM.Reject.join(","));
 	}
 
 	Action::Enum::Command {
 		Ecosystem:Kind::Enum::NPM,
+
 		Label:format!("ncu {}", Target.Scope),
+
 		Program:"ncu".to_string(),
+
 		Args,
+
 		Cwd:Target.Dir.clone(),
 	}
 }
@@ -257,9 +282,13 @@ fn Ncu(
 /// Plan every write Land performs itself.
 fn Writes(
 	Resolved:&crate::Policy::Struct,
+
 	Targets:&[crate::Manifest::Struct],
+
 	Locked:&BTreeMap<String, String>,
+
 	Ecosystem:Option<Kind::Enum>,
+
 	Out:&mut Struct,
 ) {
 	let Rewrite = Resolved.Mode == Mode::Enum::Latest;
@@ -290,10 +319,15 @@ fn Writes(
 /// Plan the Cargo half of the writes one intent performs.
 fn CargoSide(
 	Resolved:&crate::Policy::Struct,
+
 	Targets:&[crate::Manifest::Struct],
+
 	Locked:&BTreeMap<String, String>,
+
 	Ecosystem:Option<Kind::Enum>,
+
 	Write:bool,
+
 	Out:&mut Struct,
 ) {
 	if !Ecosystem::Keep::Fn(Kind::Enum::Cargo, Ecosystem) {
@@ -308,9 +342,13 @@ fn CargoSide(
 /// Plan the install the committed tree or the manifests decide.
 fn Install(
 	Resolved:&crate::Policy::Struct,
+
 	Targets:&[crate::Manifest::Struct],
+
 	Ecosystem:Option<Kind::Enum>,
+
 	LandRoot:&Path,
+
 	mut Out:Struct,
 ) -> Struct {
 	let Frozen = Resolved.Mode == Mode::Enum::Outdated;
@@ -365,9 +403,13 @@ fn Install(
 /// Plan only the writes Land performs itself, and refuse under `outdated`.
 fn Pinned(
 	Resolved:&crate::Policy::Struct,
+
 	Targets:&[crate::Manifest::Struct],
+
 	Ecosystem:Option<Kind::Enum>,
+
 	LandRoot:&Path,
+
 	mut Out:Struct,
 ) -> Type<Struct> {
 	if Resolved.Mode == Mode::Enum::Outdated {
@@ -391,9 +433,13 @@ fn Pinned(
 /// Plan every write one `Cargo.toml` needs.
 fn CargoWrites(
 	Resolved:&crate::Policy::Struct,
+
 	Target:&crate::Manifest::Struct,
+
 	Locked:&BTreeMap<String, String>,
+
 	Rewrite:bool,
+
 	Out:&mut Struct,
 ) {
 	let File = match Cargo::Fn(&Target.Path) {
@@ -447,11 +493,17 @@ fn CargoWrites(
 /// Plan the registry pin or the range expansion one entry needs.
 fn Pin(
 	Resolved:&crate::Policy::Struct,
+
 	Target:&crate::Manifest::Struct,
+
 	Entry:&CargoEntry::Struct,
+
 	Version:&str,
+
 	Versions:&BTreeMap<String, String>,
+
 	Rewrite:bool,
+
 	Out:&mut Struct,
 ) {
 	if Resolved
@@ -494,10 +546,15 @@ fn Pin(
 /// Plan the pin a chained dependency takes from the policy.
 fn Governed(
 	Resolved:&crate::Policy::Struct,
+
 	Target:&crate::Manifest::Struct,
+
 	Entry:&CargoEntry::Struct,
+
 	Version:&str,
+
 	Rewrite:bool,
+
 	Out:&mut Struct,
 ) {
 	let Latest = match Resolved.Registry.EffectiveLatest.get(&Entry.Name) {
@@ -556,7 +613,9 @@ fn Governed(
 /// Plan every write one `package.json` needs.
 fn NpmWrites(
 	Resolved:&crate::Policy::Struct,
+
 	Target:&crate::Manifest::Struct,
+
 	Out:&mut Struct,
 ) {
 	let Package = match NPM::Fn(&Target.Path) {
@@ -583,9 +642,13 @@ fn NpmWrites(
 /// Plan the Python half, which reports rather than writes.
 fn Python(
 	Resolved:&crate::Policy::Struct,
+
 	Targets:&[crate::Manifest::Struct],
+
 	Ecosystem:Option<Kind::Enum>,
+
 	LandRoot:&Path,
+
 	Out:&mut Struct,
 ) {
 	if !Ecosystem::Keep::Fn(Kind::Enum::Python, Ecosystem) {
@@ -620,8 +683,11 @@ fn Python(
 /// Plan the resolution check that follows a rewrite.
 fn Verify(
 	Resolved:&crate::Policy::Struct,
+
 	Ecosystem:Option<Kind::Enum>,
+
 	LandRoot:&Path,
+
 	Out:&mut Struct,
 ) {
 	if Resolved.Mode != Mode::Enum::Latest
@@ -654,6 +720,7 @@ fn Owners(Targets:&[crate::Manifest::Struct]) -> Vec<&crate::Manifest::Struct> {
 /// Every manifest of one ecosystem, in discovery order.
 fn Of(
 	Targets:&[crate::Manifest::Struct],
+
 	Ecosystem:Kind::Enum,
 ) -> Vec<&crate::Manifest::Struct> {
 	Targets.iter().filter(|Target| Target.Kind == Ecosystem).collect()
@@ -662,9 +729,13 @@ fn Of(
 /// Record the refusal a write raises, if any, and report whether it did.
 fn Record(
 	Resolved:&crate::Policy::Struct,
+
 	Target:&crate::Manifest::Struct,
+
 	Name:&str,
+
 	Parsed:bool,
+
 	Out:&mut Struct,
 ) -> bool {
 	match Refuse::Fn(Resolved, Target, Name, Parsed) {

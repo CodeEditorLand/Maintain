@@ -140,7 +140,9 @@ fn Empty() -> Struct { Struct { Binaries:Vec::new(), Packages:Vec::new() } }
 /// Install one package if it is missing, and report whether it is present.
 fn Install(
 	Package:&Package::Struct,
+
 	LandRoot:&Path,
+
 	DryRun:bool,
 ) -> Type<bool> {
 	let Program = Head(&Package.Probe);
@@ -191,9 +193,13 @@ fn Install(
 /// Run one installer through the seam, or print it under `--DryRun`.
 fn Launch(
 	Program:&str,
+
 	Args:&[&str],
+
 	Cwd:&Path,
+
 	Probe:&str,
+
 	DryRun:bool,
 ) -> Type<bool> {
 	println!("\t$ {} {}", Program, Args.join(" "));
@@ -214,8 +220,11 @@ fn Launch(
 /// One entry's presence, version and installer, asked of the seam.
 fn Probe(
 	Name:&str,
+
 	Args:&[String],
+
 	Why:&str,
+
 	Installers:&BTreeMap<String, String>,
 ) -> Status::Struct {
 	let Program = Head(Args);
@@ -233,9 +242,13 @@ fn Probe(
 
 	Status::Struct {
 		Name:Name.to_string(),
+
 		Version,
+
 		Present,
+
 		Why:Why.to_string(),
+
 		Install:Preset(Installers).to_string(),
 	}
 }

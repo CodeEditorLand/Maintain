@@ -51,6 +51,7 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 
 	match Remote.prune(None) {
 		Ok(()) => Ok(format!("pruned {}", Origin)),
+
 		Err(Cause) => Ok(format!("prune {} failed: {}", Origin, Cause)),
 	}
 }

@@ -44,10 +44,15 @@ use crate::{
 /// Run one update operation over the tree.
 pub fn Fn(
 	LandRoot:&Path,
+
 	Resolved:&crate::Policy::Struct,
+
 	Operation:Verb::Enum,
+
 	Ecosystem:Option<Kind::Enum>,
+
 	DryRun:bool,
+
 	Install:bool,
 ) -> Type<()> {
 	match Operation {
@@ -80,8 +85,11 @@ pub fn Fn(
 /// Print the plan one intent decides.
 fn Print(
 	LandRoot:&Path,
+
 	Resolved:&crate::Policy::Struct,
+
 	Ecosystem:Option<Kind::Enum>,
+
 	Intent:Intent::Enum,
 ) -> Type<()> {
 	Show::Fn(&Build(LandRoot, Resolved, Ecosystem, Intent)?);
@@ -92,9 +100,13 @@ fn Print(
 /// Print the plan one intent decides, then carry it out unless dry.
 fn Carry(
 	LandRoot:&Path,
+
 	Resolved:&crate::Policy::Struct,
+
 	Ecosystem:Option<Kind::Enum>,
+
 	Intent:Intent::Enum,
+
 	DryRun:bool,
 ) -> Type<()> {
 	let Decided = Build(LandRoot, Resolved, Ecosystem, Intent)?;
@@ -115,8 +127,11 @@ fn Carry(
 /// Build the plan one intent decides over the manifests the policy allows.
 fn Build(
 	LandRoot:&Path,
+
 	Resolved:&crate::Policy::Struct,
+
 	Ecosystem:Option<Kind::Enum>,
+
 	Intent:Intent::Enum,
 ) -> Type<Plan::Struct> {
 	let Targets = crate::Policy::Scope::Discover::Fn(LandRoot, Resolved)?;

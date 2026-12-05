@@ -33,7 +33,9 @@ use crate::Build::Error::Enum;
 pub fn Fn(File:&Path, EnvVars:&BTreeMap<String, String>) -> Result<bool, Enum> {
 	debug!(
 		target: "Build::Plist",
+
 		"Attempting to modify plist: {}",
+
 		File.display()
 	);
 
@@ -58,7 +60,9 @@ pub fn Fn(File:&Path, EnvVars:&BTreeMap<String, String>) -> Result<bool, Enum> {
 				true => {
 					debug!(
 						target: "Build::Plist",
+
 						"LSEnvironment already up-to-date in {}",
+
 						File.display()
 					);
 
@@ -81,7 +85,9 @@ pub fn Fn(File:&Path, EnvVars:&BTreeMap<String, String>) -> Result<bool, Enum> {
 		true => {
 			info!(
 				target: "Build::Plist",
+
 				"Updated LSEnvironment in {}",
+
 				File.display()
 			);
 		},

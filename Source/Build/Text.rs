@@ -21,4 +21,5 @@
 //! Schema index: `Text` declares the two name transforms.
 
 pub mod Pascal;
+
 pub mod Words;

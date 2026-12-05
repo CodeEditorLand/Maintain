@@ -46,6 +46,7 @@ pub fn Fn(LandRoot:&Path) -> Type<BTreeMap<String, String>> {
 	})?;
 
 	let mut Out:BTreeMap<String, String> = BTreeMap::new();
+
 	let mut Name = String::new();
 
 	for Line in Text.lines() {
@@ -99,6 +100,7 @@ fn Field(Line:&str, Prefix:&str) -> Option<String> {
 /// Whether `Left` names a higher release than `Right`.
 fn Newer(Left:&str, Right:&str) -> bool {
 	let A = Numbers(Left);
+
 	let B = Numbers(Right);
 
 	for Index in 0..3 {

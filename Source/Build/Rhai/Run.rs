@@ -313,6 +313,7 @@ fn ExtractFeatureMap(Dynamic:Dynamic) -> HashMap<String, bool> {
 
 #[cfg(test)]
 mod Tests {
+
 	use super::*;
 
 	#[test]

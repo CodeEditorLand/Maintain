@@ -30,20 +30,35 @@
 use std::path::PathBuf;
 
 pub mod Absorb;
+
 pub mod Change;
+
 pub mod CommitGraph;
+
 pub mod Garbage;
+
 pub mod Hooks;
+
 pub mod Open;
+
 pub mod Outcome;
+
 pub mod PruneRemote;
+
 pub mod Report;
+
 pub mod Run;
+
 pub mod Status;
+
 pub mod Submodule;
+
 pub mod Submodules;
+
 pub mod Sync;
+
 pub mod Tree;
+
 pub mod Verb;
 
 /// The work tree of one repository and the name a report prints.

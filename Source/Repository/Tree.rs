@@ -36,7 +36,9 @@ const Cap:usize = 8;
 /// Every repository of the tree rooted at `Root`, the root first.
 pub fn Fn(Root:&Path) -> Type<Vec<crate::Repository::Struct>> {
 	let mut Seen:BTreeSet<PathBuf> = BTreeSet::new();
+
 	let mut Pending:VecDeque<(PathBuf, usize)> = VecDeque::new();
+
 	let mut Found:Vec<crate::Repository::Struct> = Vec::new();
 
 	Pending.push_back((Root.to_path_buf(), 0));
@@ -53,6 +55,7 @@ pub fn Fn(Root:&Path) -> Type<Vec<crate::Repository::Struct>> {
 		}
 
 		let Base = Opened.Path.clone();
+
 		let Nested = crate::Repository::Submodules::Fn(&Opened)?;
 
 		Found.push(Opened);

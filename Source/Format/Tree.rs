@@ -20,6 +20,19 @@
 //! measured on this tree that is most of the walk, so the directory itself
 //! is refused and its children are never seen.
 //!
+//! `Dependency/` is deliberately not pruned by name. The wrapper files at
+//! `Dependency/<Vendor>/` - the README, the changelog, the licence - are
+//! this repository's own and are formatted. Only the fork below the second
+//! `Dependency` segment is vendored, and that shape is positional: the fork
+//! directories are named after the projects they contain, so no name list
+//! can express it. `Vendored` states that rule once, and it is the only
+//! place in the crate that knows the shape.
+//!
+//! `Element/` is walked like any other source directory. It holds the
+//! crates and packages this repository owns - the Rust, TypeScript and
+//! markup a reader opens - and a formatter that stopped at the submodule
+//! boundary would leave every one of them unformatted.
+//!
 //! ## What it refuses
 //!
 //! - The policy's exclude list: `Policy::Fallback` prunes `Dependency` and
@@ -34,8 +47,8 @@
 //!   continues, because a formatter that stops at the first unreadable path
 //!   formats nothing at all.
 //!
-//! Implementation detail: `Prune`, `Suffix`, `Keep` and `Suffixed` are the
-//! walk's fences, used only by `Fn`.
+//! Implementation detail: `Prune`, `Suffix`, `Keep`, `Suffixed` and
+//! `Vendored` are the walk's fences, used only by `Fn`.
 
 use std::path::{Component, Path};
 
@@ -47,7 +60,7 @@ use crate::{
 };
 
 /// The directory names the walk never enters, at any depth.
-const Prune:[&str; 23] = [
+const Prune:[&str; 21] = [
 	"node_modules",
 	".git",
 	"Target",
@@ -69,8 +82,6 @@ const Prune:[&str; 23] = [
 	"incremental",
 	"deps",
 	"NODE",
-	"Element",
-	"Dependency",
 ];
 
 /// The directory suffixes the walk never enters.
@@ -79,8 +90,7 @@ const Prune:[&str; 23] = [
 /// ordinary words, and only the rustdoc tree and the Tauri codegen cache
 /// are generated output. `tauri-codegen-assets` is a whole directory name,
 /// so it is listed as a one-segment suffix.
-const Suffix:[&[&str]; 5] = [
-	&["Documentation", "Rust"],
+const Suffix:[&[&str]; 4] = [
 	&["Documentation", "Rust", "doc"],
 	&["Documentation", "Rust", "debug"],
 	&["Documentation", "Rust", "release"],
@@ -102,16 +112,19 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Target::Struct>> {
 	for Each in Walk {
 		let Entry = match Each {
 			Ok(Entry) => Entry,
+
 			Err(_) => continue,
 		};
 
 		let File = match Entry.file_type() {
 			Some(Each) => Each.is_file(),
+
 			None => false,
 		};
 
 		match File {
 			true => {},
+
 			false => continue,
 		}
 
@@ -171,7 +184,7 @@ fn Keep(Base:&Path, At:&Path) -> bool {
 		return false;
 	}
 
-	true
+	!Vendored(&Parts)
 }
 
 /// Whether `Parts` ends with one of the generated suffixes.
@@ -190,7 +203,34 @@ fn Suffixed(Parts:&[String]) -> bool {
 
 		match Matches {
 			true => return true,
+
 			false => {},
+		}
+	}
+
+	false
+}
+
+/// Whether `Parts` is inside `Dependency/<Vendor>/Dependency/<Fork>`.
+///
+/// The rule is positional, not a name list: the first segment called
+/// `Dependency` is the wrapper, the second opens the vendored fork, and a
+/// path that continues past the second is inside it. A file sitting at the
+/// second segment itself is still the repository's own, so it is kept.
+fn Vendored(Parts:&[String]) -> bool {
+	let mut Seen = 0usize;
+
+	for (Index, Name) in Parts.iter().enumerate() {
+		match Name.as_str() {
+			"Dependency" => {
+				Seen += 1;
+
+				if Seen == 2 {
+					return Index + 1 < Parts.len();
+				}
+			},
+
+			_ => {},
 		}
 	}
 

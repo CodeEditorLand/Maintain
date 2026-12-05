@@ -20,5 +20,7 @@
 //! Schema index: `Edit` declares the three configuration editors.
 
 pub mod JSON;
+
 pub mod Plist;
+
 pub mod TOML;

@@ -19,6 +19,7 @@
 use serde::{Deserialize, Serialize};
 
 pub mod Discover;
+
 pub mod Show;
 
 /// Where Land looks for manifests and what it walks past.

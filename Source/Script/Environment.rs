@@ -46,7 +46,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	println!("environment\tproduction\t{}", Production);
 
 	Show(&Env, "Tier");
+
 	Show(&Env, "Product");
+
 	Show(&Env, "Network");
 
 	let Features = Features(&Env);

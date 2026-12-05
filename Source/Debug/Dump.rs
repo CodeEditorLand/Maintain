@@ -38,11 +38,13 @@ pub fn Fn(LandRoot:&Path) -> Type<()> {
 	let Resolved = crate::Policy::Load::Fn(LandRoot)?;
 
 	println!("root\t{}", LandRoot.display());
+
 	println!("policy\t{}", crate::Policy::Describe::Fn(&Resolved));
 
 	Words(&Resolved);
 
 	Repositories(LandRoot)?;
+
 	Manifests(LandRoot, &Resolved)?;
 
 	Ok(())
@@ -51,12 +53,19 @@ pub fn Fn(LandRoot:&Path) -> Type<()> {
 /// Print the policy fields a reader checks first.
 fn Words(Resolved:&crate::Policy::Struct) {
 	println!("scope.roots\t{}", Resolved.Scope.Roots.join(", "));
+
 	println!("scope.extra\t{}", Resolved.Scope.Extra.join(", "));
+
 	println!("scope.exclude\t{}", Resolved.Scope.Exclude.join(", "));
+
 	println!("dangerous.dependents\t{}", Resolved.Dangerous.Dependents);
+
 	println!("dangerous.repos\t{}", Resolved.Dangerous.Repos.join(", "));
+
 	println!("verify.command\t{}", Resolved.Verify.Command);
+
 	println!("verify.timeout\t{}", Resolved.Verify.Timeout);
+
 	println!("registry.chain\t{}", Resolved.Registry.Chain.len());
 }
 

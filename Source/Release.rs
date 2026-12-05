@@ -31,8 +31,11 @@
 //! Exports: `Struct`, the entry shape; its relations are the child modules.
 
 pub mod Bump;
+
 pub mod Member;
+
 pub mod Notes;
+
 pub mod Plan;
 
 /// One release: the version, the crates that carry it, the notes.

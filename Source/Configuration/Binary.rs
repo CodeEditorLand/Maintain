@@ -20,7 +20,9 @@
 use serde::Deserialize;
 
 pub mod Notarize;
+
 pub mod Sign;
+
 pub mod Updater;
 
 /// The naming and shipping settings of the product.

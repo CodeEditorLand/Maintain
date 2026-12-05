@@ -31,13 +31,21 @@
 use std::path::PathBuf;
 
 pub mod Bare;
+
 pub mod Cargo;
+
 pub mod CargoEntry;
+
 pub mod CargoFile;
+
 pub mod Kind;
+
 pub mod Lock;
+
 pub mod NPM;
+
 pub mod NPMEntry;
+
 pub mod NPMFile;
 
 /// One manifest the policy lets the pass see.

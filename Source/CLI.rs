@@ -23,7 +23,11 @@
 //! Schema index: `CLI` declares the verb surface and its dispatch.
 
 pub mod Build;
+
 pub mod Eliminate;
+
 pub mod Root;
+
 pub mod Run;
+
 pub mod Verb;

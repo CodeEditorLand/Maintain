@@ -40,10 +40,15 @@ const Head:&str = "HEAD";
 /// Print the plan, then write it only when the caller asked for a write.
 pub fn Fn(
 	LandRoot:&Path,
+
 	Version:&str,
+
 	From:Option<&str>,
+
 	To:Option<&str>,
+
 	DryRun:bool,
+
 	Apply:bool,
 ) -> Type<()> {
 	if DryRun && Apply {
@@ -60,7 +65,9 @@ pub fn Fn(
 
 	let Plan = Struct {
 		Version:Version.to_string(),
+
 		Crates:Bump::Fn(LandRoot, Version, false)?,
+
 		Notes:Notes::Fn(LandRoot, From, To)?,
 	};
 

@@ -336,7 +336,9 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 
 	info!(
 		target: "Build",
+
 		"Final generated product name: '{}'",
+
 		FinalName
 	);
 
@@ -353,7 +355,9 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 
 	info!(
 		target: "Build",
+
 		"Generated bundle identifier: '{}'",
+
 		FinalID
 	);
 
@@ -405,8 +409,11 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 
 			info!(
 				target: "Build",
+
 				"Staging sidecar from {} to {}",
+
 				Executable.display(),
+
 				PathExecutableDestination.display()
 			);
 
@@ -432,6 +439,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 		None => {
 			info!(
 				target: "Build",
+
 				"No Node.js flavour selected for bundling."
 			);
 
@@ -511,10 +519,13 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 						false => {
 							info!(
 								target: "Build",
+
 								concat!(
 									"Forwarding Cargo features to ",
+
 									"`tauri build`: {}"
 								),
+
 								Features
 							);
 
@@ -560,7 +571,9 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 
 	info!(
 		target: "Build::Exec",
+
 		"Executing final build command: {:?}",
+
 		ShellCommand
 	);
 
@@ -598,6 +611,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 
 			info!(
 				target: "Build",
+
 				"Cleaned up temporary sidecar directory."
 			);
 		},

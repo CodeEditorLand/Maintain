@@ -35,7 +35,9 @@ use crate::Runtime::{
 /// Run the policy's resolution check, or report that there is none.
 pub fn Fn(
 	Resolved:&crate::Policy::Struct,
+
 	LandRoot:&Path,
+
 	DryRun:bool,
 ) -> Type<()> {
 	if Resolved.Verify.Command.is_empty() {

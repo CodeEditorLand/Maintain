@@ -24,5 +24,9 @@
 //! root resolver.
 
 pub mod Command;
+
 pub mod Error;
+
+pub mod Pool;
+
 pub mod Root;

@@ -32,11 +32,19 @@
 //! Schema index: `Script` declares the script context of the crate.
 
 pub mod Action;
+
 pub mod Capture;
+
 pub mod Clean;
+
 pub mod Environment;
+
 pub mod Marker;
+
 pub mod Profile;
+
 pub mod Run;
+
 pub mod Sign;
+
 pub mod Verb;

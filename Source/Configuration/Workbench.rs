@@ -22,6 +22,7 @@ use std::collections::HashMap;
 use serde::Deserialize;
 
 pub mod Default;
+
 pub mod Features;
 
 /// The workbench settings of the configuration file.

@@ -21,8 +21,11 @@
 //! Schema index: `Inline` declares the AST rewriter.
 
 pub mod Eliminator;
+
 pub mod Site;
+
 pub mod Substitute;
+
 pub mod Substitutor;
 
 #[cfg(test)]
