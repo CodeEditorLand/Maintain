@@ -22,8 +22,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A missing alias as a dependency: the commit command is built here, so
-//!   no `.gitconfig` is required.
+//! - A missing alias as a dependency: the commit command is built here, so no
+//!   `.gitconfig` is required.
 //! - A failure that ends the sweep: a repository whose push is rejected is
 //!   reported and the next repository is still saved.
 //! - A write on `--DryRun`: the repository list is printed and nothing runs.
@@ -44,10 +44,7 @@ use crate::Runtime::{
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	let Tree = crate::Repository::Tree::Fn(LandRoot)?;
 
-	println!(
-		"repository	save	{}	repositories	commit	programmatic",
-		Tree.len()
-	);
+	println!("repository	save	{}	repositories	commit	programmatic", Tree.len());
 
 	let mut Saved = 0usize;
 

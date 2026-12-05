@@ -28,12 +28,14 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
 pub enum Enum {
 	/// A global npm package, installed with `pnpm add -g`.
-	#[serde(rename = "npm-global")]
+	#[serde(rename = "npm-global", alias = "NPMGlobal")]
 	NPMGlobal,
 
 	/// A Rust binary, installed with `cargo install --locked`.
+	#[serde(rename = "cargo", alias = "Cargo")]
 	Cargo,
 
 	/// A package the platform's own package manager owns.
+	#[serde(rename = "system", alias = "System")]
 	System,
 }

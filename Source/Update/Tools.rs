@@ -40,6 +40,7 @@ use crate::{
 	Runtime::{
 		Command,
 		Error::{Enum, Result::Type},
+		Pool,
 	},
 	Update::Require::{Kind, Package, Status, Struct},
 };
@@ -56,7 +57,7 @@ pub fn Fn(LandRoot:&Path, Provision:bool, DryRun:bool) -> Type<()> {
 		}
 	}
 
-	let Found = Inspect(&Require);
+	let Found = Inspect(&Require)?;
 
 	let mut Missing = 0;
 
@@ -97,23 +98,35 @@ fn Load(LandRoot:&Path) -> Type<Struct> {
 }
 
 /// Probe every entry of one requirement, in inventory order.
-fn Inspect(Require:&Struct) -> Vec<Status::Struct> {
-	let mut Out:Vec<Status::Struct> = Vec::new();
+fn Inspect(Require:&Struct) -> Type<Vec<Status::Struct>> {
+	let mut Probes:Vec<(
+		String,
+		Vec<String>,
+		String,
+		std::collections::BTreeMap<String, String>,
+	)> = Vec::new();
 
 	for Each in &Require.Binaries {
-		Out.push(Probe(&Each.Name, &Each.Probe, &Each.Why, &Each.Installers));
-	}
-
-	for Each in &Require.Packages {
-		Out.push(Probe(
-			&format!("{}@{}", Each.Name, Each.Version),
-			&Each.Probe,
-			&Each.Why,
-			&Each.Installers,
+		Probes.push((
+			Each.Name.clone(),
+			Each.Probe.clone(),
+			Each.Why.clone(),
+			Each.Installers.clone(),
 		));
 	}
 
-	Out
+	for Each in &Require.Packages {
+		Probes.push((
+			format!("{}@{}", Each.Name, Each.Version),
+			Each.Probe.clone(),
+			Each.Why.clone(),
+			Each.Installers.clone(),
+		));
+	}
+
+	Pool::Fn(&Probes, |(Name, Args, Why, Installers)| {
+		Ok(Probe(Name, Args, Why, Installers))
+	})
 }
 
 /// Read one inventory file, or an empty inventory when it is absent.
