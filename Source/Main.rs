@@ -40,6 +40,15 @@
 use clap::Parser;
 use Maintain::CLI;
 
+/// The allocator every pass runs under.
+///
+/// The tree passes allocate one string per file and one argument vector per
+/// batch, and they free them across a bounded pool of threads. mimalloc
+/// keeps a per-thread free list, so a worker's allocation is not handed to
+/// another thread's arena on the next file.
+#[global_allocator]
+static Allocator:mimalloc::MiMalloc = mimalloc::MiMalloc;
+
 fn main() {
 	let Parsed = CLI::Root::Struct::parse();
 

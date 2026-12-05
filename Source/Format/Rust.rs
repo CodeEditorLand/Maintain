@@ -25,6 +25,15 @@
 //! graph does not declare. Either pass alone leaves a class of file
 //! unformatted, so the module runs both in the ported order.
 //!
+//! The direct batch passes `skip_children=true`, and that is not an
+//! optimisation of the output - the output is identical either way. Without
+//! it, `rustfmt` on a crate root formats every module below it, so a batch
+//! that contains `Library.rs` formats the whole crate, and the next batch
+//! formats it again through the next root. The pass would do the tree N
+//! times over and, with several workers, format the same file from several
+//! processes at once. With the flag each file is exactly one unit of work,
+//! which is what the batch size and the pool assume.
+//!
 //! Placeholder: the formatting itself is `rustfmt`'s, not this crate's. A
 //! Rust rewrite of `rustfmt` is out of scope - it is the reference
 //! implementation of a language's style, it tracks the compiler's syntax,
@@ -38,8 +47,10 @@
 //! - A failure that aborts the run: a file whose `mod` declarations do not
 //!   resolve is reported and the next batch still runs, because the ported
 //!   script kept formatting after exactly that failure.
-//! - A configuration argument: `rustfmt` finds `rustfmt.toml` by walking up
-//!   from each file, so naming it here would be a second copy of the search.
+//! - A configuration path: `rustfmt` finds `rustfmt.toml` by walking up from
+//!   each file, so naming the file here would be a second copy of the search.
+//!   The one `--config` key this pass sets is `skip_children`, which is a
+//!   unit-of-work choice rather than a second search.
 //!
 //! Implementation detail: `Batch` is the chunk size, used only by `Fn`.
 
@@ -48,7 +59,12 @@ use std::path::{Path, PathBuf};
 use crate::Runtime::{Command, Error::Result::Type, Pool};
 
 /// How many files one `rustfmt` call receives.
-const Batch:usize = 25;
+///
+/// `rustfmt` is one process per call, and its startup is most of the cost on
+/// a tree this size: 2 580 files at 25 per call is 104 spawns. A larger
+/// batch is the same output - rustfmt formats each file independently - and
+/// a fifth of the processes.
+const Batch:usize = 200;
 
 /// Format every Rust file in one tree.
 pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
@@ -71,8 +87,12 @@ pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
 	let Batches:Vec<&[PathBuf]> = Paths.chunks(Batch).collect();
 
 	Pool::Fn(&Batches, |Each| {
-		let mut Args:Vec<String> =
-			vec!["--edition".to_string(), "2024".to_string()];
+		let mut Args:Vec<String> = vec![
+			"--edition".to_string(),
+			"2024".to_string(),
+			"--config".to_string(),
+			"skip_children=true".to_string(),
+		];
 
 		for At in Each.iter() {
 			Args.push(At.display().to_string());

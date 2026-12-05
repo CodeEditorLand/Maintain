@@ -24,6 +24,7 @@ globset = { workspace = true }
 ignore = { workspace = true }
 json5 = { workspace = true }
 log = { workspace = true }
+mimalloc = { workspace = true }
 plist = { workspace = true }
 prettyplease = { workspace = true }
 proc-macro2 = { workspace = true }
