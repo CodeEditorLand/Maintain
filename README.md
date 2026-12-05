@@ -18,12 +18,8 @@ eliminate passes.
 
 The source tree is an **ARRT**: one independent definition per file, addressed by
 `Source/[Context]/[Operation]/[Relation...]/Subject.rs`, with the kind named by
-the export (`Fn`, `Struct`, `Enum`, `Const`, `Trait`, `Type`). The architecture,
-naming doctrine, audit gates and the card programme live in `.hermes/arrt/`:
-
-- `.hermes/arrt/MAINTAIN.md` — the pilot brief, the context map and the ledger summary.
-- `.hermes/arrt/MAINTAIN-LEDGER.md` — every legacy file mapped to its target.
-- `.hermes/arrt/TAXONOMY.md`, `NAMING.md`, `HOUSE-STYLE.md`, `AUDIT.md`.
+the export (`Fn`, `Struct`, `Enum`, `Const`, `Trait`, `Type`). Every file's `//!` doc states its contract, so the path grammar and the
+module docs are the architecture.
 
 ## CLI ⌨️
 

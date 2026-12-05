@@ -32,7 +32,7 @@
 //! Every context is reached by one canonical path, so a caller names the
 //! leaf (`Policy::Load::Fn`) instead of importing a facade. The root holds
 //! only declarations, which keeps the module graph readable as the address
-//! grammar in `.hermes/arrt/TAXONOMY.md` describes it.
+//! grammar this tree implements.
 //!
 //! ## What it refuses
 //!
