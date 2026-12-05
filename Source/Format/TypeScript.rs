@@ -39,7 +39,10 @@
 //!
 //! Implementation detail: `Batch` is the chunk size, used only by `Fn`.
 
-use std::path::{Path, PathBuf};
+use std::{
+	path::{Path, PathBuf},
+	sync::Arc,
+};
 
 use crate::Runtime::{Command, Error::Result::Type, Pool};
 
@@ -48,9 +51,12 @@ const Batch:usize = 100;
 
 /// Format every file Prettier owns in one tree.
 pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
-	let Batches:Vec<&[PathBuf]> = Paths.chunks(Batch).collect();
+	let Batches:Vec<Vec<PathBuf>> =
+		Paths.chunks(Batch).map(|Each| Each.to_vec()).collect();
 
-	Pool::Fn(&Batches, |Each| {
+	let Root = LandRoot.to_path_buf();
+
+	let Work = Arc::new(move |Each:&Vec<PathBuf>| -> Type<()> {
 		let mut Args:Vec<String> = vec![
 			"--write".to_string(),
 			"--ignore-path".to_string(),
@@ -63,7 +69,7 @@ pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
 
 		let Borrowed:Vec<&str> = Args.iter().map(|Arg| Arg.as_str()).collect();
 
-		let Done = Command::Run::Fn("prettier", &Borrowed, LandRoot)?;
+		let Done = Command::Run::Fn("prettier", &Borrowed, &Root)?;
 
 		match Done.Code {
 			0 => {},
@@ -76,7 +82,9 @@ pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
 		}
 
 		Ok(())
-	})?;
+	});
+
+	Pool::Async(Batches, Work)?;
 
 	Ok(())
 }

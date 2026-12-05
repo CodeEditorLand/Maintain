@@ -1,82 +1,140 @@
-//! # Runtime::Pool: the bounded work queue every parallel pass shares
+//! # Runtime::Pool: the two executors every parallel pass shares
 //!
 //! ## What this is
 //!
-//! One work queue: a slice, a closure, and a fixed set of workers that take
-//! the next index until the slice is spent.
+//! Two executors over the same contract: a slice of work, a closure, and a
+//! result in the input's order. `Fn` runs CPU and file work on rayon's
+//! work-stealing pool; `Async` runs blocking work - a child process, a git
+//! call - on the tokio runtime with one `spawn_blocking` per item.
 //!
 //! ## Why it exists
 //!
 //! The tree passes are thousands of independent files and batches. Running
 //! them one at a time leaves every core but one idle, and a pool per pass
-//! would oversubscribe the machine. One queue, sized once from the machine,
-//! is the shape every pass reuses.
+//! would oversubscribe the machine. One executor, sized once from the
+//! machine, is the shape every pass reuses.
 //!
-//! The unit of work is the batch a program already receives, or the file a
-//! native pass already reads. Nothing here knows what a formatter is: a
-//! caller hands over the items and the closure, and the result keeps the
-//! input's order.
+//! The split is the kind of work, not the kind of pass. A pass that reads
+//! and rewrites a file is CPU and page-cache work and belongs on rayon; a
+//! pass that waits on a child or on libgit2 is blocking IO and belongs on
+//! the runtime's blocking pool, so a waiting worker does not hold a rayon
+//! thread. Nothing here knows what a formatter is.
 //!
 //! ## What it refuses
 //!
 //! - A thread per item: the workers are bounded, the items are not.
 //! - An unordered result: the output keeps the input's order, so a parallel
 //!   pass and a sequential one print the same report.
-//! - A lost failure: the first error stops new work and is returned after the
-//!   workers join, rather than being folded into the successes.
-//! - An unbounded default: `Limit` reads `MAINTAIN_WORKERS`, else the machine's
-//!   parallelism, else one.
+//! - A lost failure: the first error is returned after the workers join,
+//!   rather than being folded into the successes.
+//! - An unbounded default: `Limit` reads `MAINTAIN_WORKERS`, else the
+//!   machine's parallelism, else one.
 //!
-//! Implementation detail: `Limit` and `Machine` are the queue's own, used
-//! only by `Fn`.
+//! Implementation detail: `Limit`, `Machine`, `Rayon` and `Runtime` are the
+//! executors' own, used only by `Fn` and `Async`.
 
 use std::sync::{
-	Mutex,
+	Arc, Mutex, OnceLock,
 	atomic::{AtomicUsize, Ordering},
 };
 
+use crossbeam_queue::ArrayQueue;
+use rayon::prelude::*;
+
 use crate::Runtime::Error::{Enum, Result::Type};
 
-/// Run `Work` over every item, preserving the input order.
+/// Run CPU or file work over every item, preserving the input order.
 pub fn Fn<Item, Out, Work>(Items:&[Item], Work:Work) -> Type<Vec<Out>>
 where
 	Item: Sync,
 	Out: Send,
-	Work: Fn(&Item) -> Type<Out> + Sync, {
+	Work: Fn(&Item) -> Type<Out> + Sync,
+{
+	let Done:Vec<Type<Out>> = Rayon().install(|| {
+		Items.par_iter().map(|Each| Work(Each)).collect()
+	});
+
+	let mut Out:Vec<Out> = Vec::with_capacity(Done.len());
+
+	for Each in Done {
+		Out.push(Each?);
+	}
+
+	Ok(Out)
+}
+
+/// Run blocking work over owned items on the async runtime.
+///
+/// The items are owned because a `spawn_blocking` task must be `'static`;
+/// a caller hands over the batches it already built, not a borrowed slice.
+pub fn Async<Item, Out, Work>(Items:Vec<Item>, Work:Arc<Work>) -> Type<Vec<Out>>
+where
+	Item: Send + Clone + 'static,
+	Out: Send + 'static,
+	Work: Fn(&Item) -> Type<Out> + Send + Sync + 'static,
+{
 	if Items.is_empty() {
 		return Ok(Vec::new());
 	}
 
-	let Workers = Limit().min(Items.len());
+	let Count = Items.len();
 
-	let Next = AtomicUsize::new(0);
+	let Workers = Limit().min(Count);
 
-	let Failure:Mutex<Option<Enum>> = Mutex::new(None);
+	let Items = Arc::new(Items);
 
-	let Slots:Vec<Mutex<Option<Out>>> =
-		(0..Items.len()).map(|_| Mutex::new(None)).collect();
+	let Queue:Arc<ArrayQueue<usize>> = Arc::new(ArrayQueue::new(Count));
 
-	std::thread::scope(|Scope| {
+	for Index in 0..Count {
+		let _ = Queue.push(Index);
+	}
+
+	let Slots:Arc<Vec<Mutex<Option<Out>>>> =
+		Arc::new((0..Count).map(|_| Mutex::new(None)).collect());
+
+	let Failure:Arc<Mutex<Option<Enum>>> = Arc::new(Mutex::new(None));
+
+	Runtime().block_on(async {
+		let mut Handles = Vec::with_capacity(Workers);
+
 		for _ in 0..Workers {
-			Scope.spawn(|| {
+			let Items = Arc::clone(&Items);
+
+			let Queue = Arc::clone(&Queue);
+
+			let Slots = Arc::clone(&Slots);
+
+			let Failure = Arc::clone(&Failure);
+
+			let Work = Arc::clone(&Work);
+
+			Handles.push(tokio::spawn(async move {
 				loop {
-					let Index = Next.fetch_add(1, Ordering::Relaxed);
+					let Index = match Queue.pop() {
+						Some(Index) => Index,
 
-					if Index >= Items.len() {
-						break;
-					}
+						None => break,
+					};
 
-					match Failure.lock() {
-						Ok(Guard) => {
-							if Guard.is_some() {
-								break;
-							}
+					let Item = Items[Index].clone();
+
+					let Task = Arc::clone(&Work);
+
+					let Done = match tokio::task::spawn_blocking(move || {
+						Task(&Item)
+					})
+					.await
+					{
+						Ok(Done) => Done,
+
+						Err(_) => {
+							Err(Enum::Refused(
+								"pool: a worker panicked".to_string(),
+							))
 						},
+					};
 
-						Err(_) => break,
-					}
-
-					match Work(&Items[Index]) {
+					match Done {
 						Ok(Value) => {
 							match Slots[Index].lock() {
 								Ok(mut Slot) => {
@@ -95,25 +153,21 @@ where
 
 								Err(_) => {},
 							}
+
+							break;
 						},
 					}
-
-					let Stop = match Failure.lock() {
-						Ok(Guard) => Guard.is_some(),
-
-						Err(_) => true,
-					};
-
-					if Stop {
-						break;
-					}
 				}
-			});
+			}));
+		}
+
+		for Each in Handles {
+			let _ = Each.await;
 		}
 	});
 
-	let Cause = match Failure.into_inner() {
-		Ok(Cause) => Cause,
+	let Cause = match Failure.lock() {
+		Ok(mut Guard) => Guard.take(),
 
 		Err(_) => None,
 	};
@@ -122,16 +176,20 @@ where
 		return Err(Cause);
 	}
 
-	let mut Done:Vec<Out> = Vec::with_capacity(Items.len());
+	let mut Done:Vec<Out> = Vec::with_capacity(Count);
 
-	for Slot in Slots {
-		match Slot.into_inner() {
-			Ok(Some(Value)) => Done.push(Value),
+	for Slot in Slots.iter() {
+		match Slot.lock() {
+			Ok(mut Slot) => {
+				match Slot.take() {
+					Some(Value) => Done.push(Value),
 
-			Ok(None) => {
-				return Err(Enum::Refused(
-					"pool: an item was not run".to_string(),
-				));
+					None => {
+						return Err(Enum::Refused(
+							"pool: an item was not run".to_string(),
+						));
+					},
+				}
 			},
 
 			Err(_) => {
@@ -173,4 +231,30 @@ fn Machine() -> usize {
 
 		Err(_) => 1,
 	}
+}
+
+/// The rayon pool, sized once from `Limit`.
+fn Rayon() -> &'static rayon::ThreadPool {
+	static POOL:OnceLock<rayon::ThreadPool> = OnceLock::new();
+
+	POOL.get_or_init(|| {
+		rayon::ThreadPoolBuilder::new()
+			.num_threads(Limit())
+			.build()
+			.expect("rayon: a pool of at least one thread")
+	})
+}
+
+/// The tokio runtime, sized once from `Limit`.
+fn Runtime() -> &'static tokio::runtime::Runtime {
+	static RUNTIME:OnceLock<tokio::runtime::Runtime> = OnceLock::new();
+
+	RUNTIME.get_or_init(|| {
+		tokio::runtime::Builder::new_multi_thread()
+			.worker_threads(Limit())
+			.max_blocking_threads(Limit())
+			.enable_all()
+			.build()
+			.expect("tokio: a runtime of at least one thread")
+	})
 }
