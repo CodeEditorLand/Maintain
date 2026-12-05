@@ -39,6 +39,7 @@
 //! Schema index: `Library` declares the bounded contexts of the crate.
 
 pub mod CLI;
+pub mod Codegen;
 pub mod Configuration;
 pub mod Format;
 pub mod Manifest;
