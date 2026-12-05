@@ -1,25 +1,40 @@
-//! Identify inlinable bindings via the same AST pipeline as `Run`, but apply
-//! the substitutions as targeted text edits so that every character outside
-//! the affected `let` binding and its single use-site is preserved verbatim.
-//!
-//! Uses no `proc_macro2` span APIs; works on stable Rust with the dependency
-//! set already declared in `Cargo.toml`.
-//!
-//! Returns `Ok(None)` when no bindings were eliminated.
 
-use crate::Eliminate::{Constant, Definition, Error};
+//! # Eliminate::Transform::RunPreserve: preserve every untouched byte
+//!
+//! ## What this is
+//!
+//! The default path: repeat one preserve pass until it reports no change, or
+//! until the pass ceiling is reached.
+//!
+//! ## Why it exists
+//!
+//! A source file is mostly text the AST does not model - comments, section
+//! banners, alignment. Rewriting only the binding and its use site is what
+//! makes the tool safe to run over a live tree, and a repeated pass is what
+//! collapses a chain of bindings.
+//!
+//! ## What it refuses
+//!
+//! - A span API: this path needs no `proc_macro2` location data.
+//! - An unbounded loop: the pass ceiling is `Fallback::Const`.
+//! - A false change: `Ok(None)` means no binding was removed.
+
+use crate::Eliminate::Fallback::Const as MaxIterations;
+use crate::Eliminate::Result;
+
 use super::PreservePass;
 
+/// Inline single-use bindings without reformatting the file.
 pub fn Fn(
 	Source:&str,
 
-	Options:&Definition::Options,
-) -> Error::Result<Option<String>> {
+	Options:&crate::Eliminate::Options::Struct,
+) -> Result::Type<Option<String>> {
 	let mut Working = Source.to_owned();
 
 	let mut AnyChanged = false;
 
-	for _ in 0..Constant::MaxIterations {
+	for _ in 0..MaxIterations {
 		match PreservePass::Fn(&Working, Options)? {
 			Some(Next) => {
 				Working = Next;
@@ -31,5 +46,9 @@ pub fn Fn(
 		}
 	}
 
-	if AnyChanged { Ok(Some(Working)) } else { Ok(None) }
+	match AnyChanged {
+		true => Ok(Some(Working)),
+
+		false => Ok(None),
+	}
 }

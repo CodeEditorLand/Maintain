@@ -1,43 +1,67 @@
-//! Parse `Source`, run up to `MaxIterations` elimination passes, then return
-//! the patched source text.
-//!
-//! Preferred path: span-based text patching via `TryPatchSource` preserves
-//! inline comments and blank lines. Falls back to `prettyplease::unparse`
-//! when span-location data is unavailable.
-//!
-//! Returns `Ok(None)` when no bindings were eliminated.
 
-use crate::Eliminate::{Constant, Definition, Error};
+//! # Eliminate::Transform::Run: parse, eliminate, splice
+//!
+//! ## What this is
+//!
+//! The reformatting path: parse the source, run up to the pass ceiling of
+//! `VisitMut` eliminations, then rebuild the text by splicing only the
+//! ranges that changed. When span data is unavailable the whole file is
+//! unparsed through `prettyplease`.
+//!
+//! ## Why it exists
+//!
+//! Splicing keeps the comments, blank lines and indentation the AST does not
+//! carry, and the `prettyplease` fallback is the only correct answer when
+//! the compiler was built without span locations.
+//!
+//! ## What it refuses
+//!
+//! - A silent reformat: the fallback is the last resort, not the default.
+//! - An unbounded loop: the pass ceiling is `Fallback::Const`.
+//! - A false change: `Ok(None)` means no binding was removed.
+
+use crate::Eliminate::Fallback::Const as MaxIterations;
+use crate::Eliminate::{Error, Result};
+
 use super::{Inline, TryPatchSource};
 
+/// Inline single-use bindings and splice the changed ranges.
 pub fn Fn(
 	Source:&str,
 
-	Options:&Definition::Options,
-) -> Error::Result<Option<String>> {
+	Options:&crate::Eliminate::Options::Struct,
+) -> Result::Type<Option<String>> {
 	let mut Ast:syn::File = syn::parse_str(Source)
-		.map_err(|E| Error::Error::Parse { Path:String::new(), Source:E })?;
+		.map_err(|Cause| Error::Enum::Parse {
+			Path:String::new(),
+
+			Source:Cause,
+		})?;
 
 	let mut AnyChanged = false;
 
-	for _ in 0..Constant::MaxIterations {
-		let mut Eliminator = Inline::Eliminator::new(Options);
+	for _ in 0..MaxIterations {
+		let mut Eliminator = Inline::Eliminator::Struct::new(Options);
 
 		syn::visit_mut::visit_file_mut(&mut Eliminator, &mut Ast);
 
-		if Eliminator.Changed {
-			AnyChanged = true;
-		} else {
-			break;
+		match Eliminator.Changed {
+			true => AnyChanged = true,
+
+			false => break,
 		}
 	}
 
-	if !AnyChanged {
-		return Ok(None);
+	match AnyChanged {
+		true => {}
+
+		false => return Ok(None),
 	}
 
-	if let Some(Patched) = TryPatchSource::Fn(Source, &Ast) {
-		return Ok(Some(Patched));
+	match TryPatchSource::Fn(Source, &Ast) {
+		Some(Patched) => return Ok(Some(Patched)),
+
+		None => {}
 	}
 
 	Ok(Some(prettyplease::unparse(&Ast)))

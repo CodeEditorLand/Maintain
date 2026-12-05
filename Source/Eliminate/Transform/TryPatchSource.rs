@@ -1,33 +1,56 @@
-//! Attempt to reconstruct the output by splicing only the changed ranges.
-//! Returns None on any span resolution failure, triggering the fallback.
+
+//! # Eliminate::Transform::TryPatchSource: splice the changed ranges
+//!
+//! ## What this is
+//!
+//! Re-parse the original source, pair its items with the mutated ones, and
+//! splice only the statements that disappeared.
+//!
+//! ## Why it exists
+//!
+//! The mutated AST carries no usable positions, so the original text is
+//! parsed a second time and the two are compared statement by statement.
+//! Every failure returns `None`, which is what selects the `prettyplease`
+//! fallback instead of writing a half-spliced file.
+//!
+//! ## What it refuses
+//!
+//! - A partial splice: any unresolved range falls back to a full unparse.
+//! - An empty patch list: nothing changed, so nothing is written.
+//! - An unsorted patch list: patches are ordered by start offset first.
 
 use super::{CollectBlockPatches, Patch};
 
+/// Splice the changed ranges, or report that the fallback must run.
 pub fn Fn(Source:&str, MutatedAst:&syn::File) -> Option<String> {
 	let OriginalAst:syn::File = syn::parse_str(Source).ok()?;
 
-	let mut Patches:Vec<Patch::Patch> = Vec::new();
+	let mut Patches:Vec<Patch::Struct> = Vec::new();
 
 	for (OrigItem, MutItem) in
 		OriginalAst.items.iter().zip(MutatedAst.items.iter())
 	{
-		if let (syn::Item::Fn(OrigFn), syn::Item::Fn(MutFn)) =
-			(OrigItem, MutItem)
-		{
-			CollectBlockPatches::Fn(
-				&OrigFn.block,
-				&MutFn.block,
-				Source,
-				&mut Patches,
-			)?;
+		match (OrigItem, MutItem) {
+			(syn::Item::Fn(OrigFn), syn::Item::Fn(MutFn)) => {
+				CollectBlockPatches::Fn(
+					&OrigFn.block,
+					&MutFn.block,
+					Source,
+					&mut Patches,
+				)?;
+			},
+
+			_ => {}
 		}
 	}
 
-	if Patches.is_empty() {
-		return None;
+	match Patches.is_empty() {
+		true => return None,
+
+		false => {}
 	}
 
-	Patches.sort_by_key(|P| P.Start);
+	Patches.sort_by_key(|Patch| Patch.Start);
 
-	Patch::ApplyPatches(Source, &Patches)
+	Patch::Apply::Fn(Source, &Patches)
 }

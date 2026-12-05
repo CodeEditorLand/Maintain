@@ -1,125 +1,99 @@
-//=============================================================================//
-// File Path: Element/Maintain/Source/Run/Error.rs
-//=============================================================================//
-// Module: Error
-//
-// Brief Description: Error types for the Run module.
-//
-// RESPONSIBILITIES:
-// ================
-//
-// Primary:
-// - Define comprehensive error types for run operations
-// - Provide error conversion and display implementations
-// - Enable proper error propagation throughout the run module
-//
-// Secondary:
-// - Support error context and chaining
-// - Provide user-friendly error messages
-//
-// ARCHITECTURAL ROLE:
-// ===================
-//
-// Position:
-// - Infrastructure/Error handling layer
-// - Error type definitions
-//
-// Dependencies (What this module requires):
-// - External crates: thiserror, std
-// - Internal modules: None
-// - Traits implemented: Display, Error, From
-//
-// Dependents (What depends on this module):
-// - Run orchestration functions
-// - Process management
-// - Profile resolution
-//
-//=============================================================================//
-// IMPLEMENTATION
-//=============================================================================//
+
+//! # Run::Error: the ways a development run fails
+//!
+//! ## What this is
+//!
+//! A closed enum of the ways a run fails: the configuration file, the
+//! profile, the environment, the file system, the JSON, the child process,
+//! the port, the hot-reload and watch setup, the dependency, and the
+//! arguments.
+//!
+//! ## Why it exists
+//!
+//! One enum keeps the list closed, so a new failure adds a variant rather
+//! than a string. `IO` and `JSON` carry the underlying error rather than its
+//! rendering, so the cause stays inspectable.
+//!
+//! ## What it refuses
+//!
+//! - A panicking run: a failure is a value, never a process abort.
+//! - A rendered cause: the two wrapped errors keep their type.
+//! - A swallowed message: every variant names the layer that failed.
 
 use std::{io, path::PathBuf};
 
-use thiserror::Error as ThisError;
+use thiserror::Error;
 
-/// Comprehensive error type for run operations.
-///
-/// This enum represents all possible errors that can occur during
-/// the development run process. Each variant provides context-specific
-/// information for debugging and error recovery.
-#[derive(Debug, ThisError)]
-pub enum Error {
-	/// Error when a configuration file is not found or cannot be read.
+/// Every way a development run can fail.
+#[derive(Debug, Error)]
+pub enum Enum {
+	/// The configuration file is missing or unreadable.
 	#[error("Configuration file not found or unreadable: {0}")]
 	ConfigNotFound(PathBuf),
 
-	/// Error when parsing configuration fails.
+	/// The configuration could not be parsed.
 	#[error("Failed to parse configuration: {0}")]
 	ConfigParse(String),
 
-	/// Error when a profile is not found in the configuration.
+	/// The named profile is not in the configuration.
 	#[error("Profile '{0}' not found. Available profiles: {1}")]
 	ProfileNotFound(String, String),
 
-	/// Error when environment variable resolution fails.
+	/// The environment could not be resolved.
 	#[error("Failed to resolve environment variables: {0}")]
 	EnvResolve(String),
 
-	/// Error when a required environment variable is missing.
+	/// A required environment variable is absent.
 	#[error("Required environment variable '{0}' is not set")]
 	EnvMissing(String),
 
-	/// Error when file system operations fail.
+	/// The file system refused an operation.
 	#[error("File system error: {0}")]
-	Io(#[from] io::Error),
+	IO(#[from] io::Error),
 
-	/// Error when JSON parsing fails.
+	/// The configuration is not valid JSON.
 	#[error("JSON parsing error: {0}")]
 	JSON(#[from] serde_json::Error),
 
-	/// Error when a process fails to start.
+	/// The child process could not be started.
 	#[error("Failed to start process: {0}")]
 	ProcessStart(String),
 
-	/// Error when a process exits with a non-zero status.
+	/// The child process exited non-zero.
 	#[error("Process exited with code: {0}")]
 	ProcessExit(i32),
 
-	/// Error when a process is terminated by a signal.
+	/// The child process was terminated by a signal.
 	#[error("Process terminated by signal: {0}")]
 	ProcessSignal(String),
 
-	/// Error when port binding fails.
+	/// The live-reload port could not be bound.
 	#[error("Failed to bind to port {0}: {1}")]
 	PortBind(u16, String),
 
-	/// Error when hot-reload setup fails.
+	/// The hot-reload setup failed.
 	#[error("Hot-reload setup failed: {0}")]
 	HotReload(String),
 
-	/// Error when watch mode setup fails.
+	/// The watch-mode setup failed.
 	#[error("Watch mode setup failed: {0}")]
 	WatchMode(String),
 
-	/// Error when a dependency is not found.
+	/// The named dependency was not found.
 	#[error("Dependency not found: {0}")]
 	DependencyNotFound(String),
 
-	/// Error when an invalid argument is provided.
+	/// An argument is not valid.
 	#[error("Invalid argument: {0}")]
 	InvalidArgument(String),
 
-	/// Error when run configuration is invalid.
+	/// The resolved run configuration is not valid.
 	#[error("Invalid run configuration: {0}")]
 	InvalidConfig(String),
 
-	/// Error when multiple conflicting options are provided.
+	/// Two options contradict each other.
 	#[error("Conflicting options: {0}")]
 	ConflictingOptions(String),
 }
 
-/// Result type alias for run operations.
-///
-/// This type alias simplifies function signatures by providing
-/// a shorthand for `Result<T, Error>`.
-pub type Result<T> = std::result::Result<T, Error>;
+pub mod Result;

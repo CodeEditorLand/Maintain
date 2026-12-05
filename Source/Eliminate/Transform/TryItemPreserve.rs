@@ -1,26 +1,58 @@
-//! Try to preserve a single item by walking its block(s).
 
-use crate::Eliminate::{Definition, Error};
+//! # Eliminate::Transform::TryItemPreserve: one item's blocks
+//!
+//! ## What this is
+//!
+//! Walk the blocks an item owns - the body of a free function, or the bodies
+//! of the methods in an inherent impl - and try each one.
+//!
+//! ## Why it exists
+//!
+//! The preserve path edits text, so it needs a block whose statements can be
+//! located in the original source. A free function and an impl method are
+//! the two places a `let` binding lives at item level.
+//!
+//! ## What it refuses
+//!
+//! - A trait impl: its items are not edited by this path.
+//! - A guess: an item with no body is `Ok(None)`, not an error.
+//! - A partial walk: every method body is tried in order.
+
+use crate::Eliminate::Result;
+
 use super::TryBlockPreserve;
 
+/// Try every block the item owns, in order.
 pub fn Fn(
 	Item:&syn::Item,
 
 	Working:&str,
 
-	Options:&Definition::Options,
-) -> Error::Result<Option<String>> {
+	Options:&crate::Eliminate::Options::Struct,
+) -> Result::Type<Option<String>> {
 	match Item {
-		syn::Item::Fn(F) => TryBlockPreserve::Fn(&F.block, Working, Options),
+		syn::Item::Fn(Found) => {
+			TryBlockPreserve::Fn(&Found.block, Working, Options)
+		},
 
-		syn::Item::Impl(I) => {
-			for ImplItem in &I.items {
-				if let syn::ImplItem::Fn(M) = ImplItem {
-					if let Some(R) =
-						TryBlockPreserve::Fn(&M.block, Working, Options)?
-					{
-						return Ok(Some(R));
-					}
+		syn::Item::Impl(Impl) => {
+			for ImplItem in &Impl.items {
+				match ImplItem {
+					syn::ImplItem::Fn(Method) => {
+						let Next = TryBlockPreserve::Fn(
+							&Method.block,
+							Working,
+							Options,
+						)?;
+
+						match Next {
+							Some(Edited) => return Ok(Some(Edited)),
+
+							None => {}
+						}
+					},
+
+					_ => {}
 				}
 			}
 
