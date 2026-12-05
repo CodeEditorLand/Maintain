@@ -20,14 +20,6 @@
 //! measured on this tree that is most of the walk, so the directory itself
 //! is refused and its children are never seen.
 //!
-//! `Dependency/` is deliberately not pruned by name. The wrapper files at
-//! `Dependency/<Vendor>/` - the README, the changelog, the licence - are
-//! this repository's own and are formatted. Only the fork below the second
-//! `Dependency` segment is vendored, and that shape is positional: the fork
-//! directories are named after the projects they contain, so no name list
-//! can express it. `Vendored` states that rule once, and it is the only
-//! place in the crate that knows the shape.
-//!
 //! ## What it refuses
 //!
 //! - The policy's exclude list: `Policy::Fallback` prunes `Dependency` and
@@ -42,8 +34,8 @@
 //!   continues, because a formatter that stops at the first unreadable path
 //!   formats nothing at all.
 //!
-//! Implementation detail: `Prune`, `Suffix`, `Keep`, `Suffixed` and
-//! `Vendored` are the walk's fences, used only by `Fn`.
+//! Implementation detail: `Prune`, `Suffix`, `Keep` and `Suffixed` are the
+//! walk's fences, used only by `Fn`.
 
 use std::path::{Component, Path};
 
@@ -55,7 +47,7 @@ use crate::{
 };
 
 /// The directory names the walk never enters, at any depth.
-const Prune:[&str; 22] = [
+const Prune:[&str; 23] = [
 	"node_modules",
 	".git",
 	"Target",
@@ -78,6 +70,7 @@ const Prune:[&str; 22] = [
 	"deps",
 	"NODE",
 	"Element",
+	"Dependency",
 ];
 
 /// The directory suffixes the walk never enters.
@@ -178,7 +171,7 @@ fn Keep(Base:&Path, At:&Path) -> bool {
 		return false;
 	}
 
-	!Vendored(&Parts)
+	true
 }
 
 /// Whether `Parts` ends with one of the generated suffixes.
@@ -198,31 +191,6 @@ fn Suffixed(Parts:&[String]) -> bool {
 		match Matches {
 			true => return true,
 			false => {},
-		}
-	}
-
-	false
-}
-
-/// Whether `Parts` sits below the fork root of a vendored dependency.
-///
-/// The shape is `Dependency/<Vendor>/Dependency/<Fork>/...`, so two
-/// components named `Dependency` with exactly one between them identify the
-/// fork, and only a path that continues past the second one is inside it.
-/// The wrapper directory itself is still walked, which is what keeps
-/// `Dependency/<Vendor>/README.md` a file this pass formats.
-fn Vendored(Parts:&[String]) -> bool {
-	for Index in 0..Parts.len() {
-		if Parts[Index] != "Dependency" {
-			continue;
-		}
-
-		if Index + 3 >= Parts.len() {
-			continue;
-		}
-
-		if Parts[Index + 2] == "Dependency" {
-			return true;
 		}
 	}
 
