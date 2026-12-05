@@ -1,0 +1,247 @@
+//=============================================================================//
+// File Path: Element/Maintain/Source/Function/Script/Capture.rs
+//=============================================================================//
+// Module: Capture
+//
+// Brief Description: Record one telemetry event over HTTP.
+//
+// WHY THIS EXISTS:
+// ================
+//
+// This module replaces `Land/Maintain/Script/PostHogCapture.sh`, the helper
+// the build sourced to mark a milestone in PostHog. The shell built a JSON
+// payload from positional key/value pairs and posted it with `curl`. The
+// payload builder is native here; the transport is not, because this crate
+// has no HTTP client and adding one is a dependency decision this module
+// must not make.
+//
+// Placeholder - retire with a native HTTP client when the crate gains one.
+//
+// WHAT IT REFUSES:
+// ================
+//
+// - A second transport: every post goes through `Function::Command`, so
+//   `curl` is the one place the network is touched.
+// - A guessed switch: `Capture` and `Report` are read from the resolved
+//   environment, and a disabled pipe prints why it was skipped.
+// - A write in a dry run: the flag prints the command and the payload, and
+//   starts nothing.
+//=============================================================================//
+
+use std::{
+	collections::BTreeMap,
+	fs,
+	io::Read,
+	path::Path,
+};
+
+use chrono::Utc;
+
+use crate::{
+	Function::{Codegen::Product, Command},
+	Interface::Error::{Error, Result},
+};
+
+/// Record one telemetry event over HTTP.
+pub fn Fn(
+	LandRoot:&Path,
+	Event:Option<&str>,
+	Properties:&[String],
+	DryRun:bool,
+) -> Result<()> {
+	let Event = match Event {
+		Some(Event) if !Event.is_empty() => Event,
+
+		_ => {
+			return Err(Error::Refused(
+				"capture needs --event".to_string(),
+			))
+		}
+	};
+
+	let Env = Product::Env(LandRoot)?;
+
+	if !Allowed(&Env) {
+		println!("capture\tskipped\tCapture is off");
+
+		return Ok(());
+	}
+
+	if Env.get("Report").map(|Each| Each.as_str()) == Some("false") {
+		println!("capture\tskipped\tReport is off");
+
+		return Ok(());
+	}
+
+	let Key = Env.get("Authorize").cloned().unwrap_or_default();
+
+	let Host = match Env.get("Beam") {
+		Some(Beam) if !Beam.is_empty() => Beam.clone(),
+
+		_ => "https://eu.i.posthog.com".to_string(),
+	};
+
+	let Distinct = DistinctID(&Env);
+
+	let Timestamp = Utc::now()
+		.format("%Y-%m-%dT%H:%M:%SZ")
+		.to_string();
+
+	let Trace = TraceID();
+
+	let Extra = JsonProperties(Properties)?;
+
+	let Payload = format!(
+		"{{\"api_key\":{},\"event\":{},\"timestamp\":{},\
+		 \"distinct_id\":{},\"properties\":{{\"$app\":\"land-editor\",\
+		 \"$component\":\"build\",\"$tier\":\"build\",\
+		 \"$lib\":\"maintain-telemetry\",\"$trace_id\":{}{}}}}}",
+		Quote(&Key),
+		Quote(Event),
+		Quote(&Timestamp),
+		Quote(&Distinct),
+		Quote(&Trace),
+		Extra
+	);
+
+	let Url = format!("{}/capture/", Host);
+
+	println!("capture\tevent\t{}", Event);
+	println!("capture\turl\t{}", Url);
+
+	match DryRun {
+		true => {
+			println!("capture\tpayload\t{}", Payload);
+
+			Ok(())
+		}
+
+		false => Post(LandRoot, &Url, &Payload),
+	}
+}
+
+/// Whether the master telemetry switch allows a capture.
+fn Allowed(Env:&BTreeMap<String, String>) -> bool {
+	match Env.get("Capture").map(|Each| Each.as_str()) {
+		Some("false") | Some("0") | Some("off") => false,
+
+		_ => true,
+	}
+}
+
+/// The distinct id the shell derived, or the brand the caller set.
+fn DistinctID(Env:&BTreeMap<String, String>) -> String {
+	match Env.get("Brand") {
+		Some(Brand) if !Brand.is_empty() => Brand.clone(),
+
+		_ => {
+			let User = std::env::var("USER")
+				.unwrap_or_else(|_| "unknown".to_string());
+
+			let Host = std::env::var("HOSTNAME")
+				.or_else(|_| std::env::var("HOST"))
+				.unwrap_or_else(|_| "host".to_string());
+
+			format!("land-dev-{}-{}", User, Host)
+		}
+	}
+}
+
+/// A per-run trace id: sixteen random bytes as thirty-two hex digits.
+fn TraceID() -> String {
+	let mut Bytes = [0u8; 16];
+
+	if let Ok(mut File) = fs::File::open("/dev/urandom") {
+		if File.read_exact(&mut Bytes).is_ok() {
+			return Hex(&Bytes);
+		}
+	}
+
+	let Seed = format!(
+		"{}{}",
+		std::process::id(),
+		std::time::SystemTime::now()
+			.duration_since(std::time::UNIX_EPOCH)
+			.map(|Each| Each.as_nanos())
+			.unwrap_or(0)
+	);
+
+	Hex(Seed.as_bytes())
+}
+
+/// One byte slice as lowercase hex, cut to thirty-two digits.
+fn Hex(Bytes:&[u8]) -> String {
+	let mut Out = String::new();
+
+	for Each in Bytes {
+		Out.push_str(&format!("{:02x}", Each));
+	}
+
+	match Out.len() >= 32 {
+		true => Out[..32].to_string(),
+
+		false => Out,
+	}
+}
+
+/// The positional `key=value` pairs as a JSON property suffix.
+fn JsonProperties(Properties:&[String]) -> Result<String> {
+	let mut Out = String::new();
+
+	for Each in Properties {
+		let (Key, Value) = match Each.split_once('=') {
+			Some(Pair) => Pair,
+
+			None => {
+				return Err(Error::Refused(format!(
+					"property `{}` is not key=value",
+					Each
+				)))
+			}
+		};
+
+		Out.push(',');
+		Out.push_str(&Quote(Key));
+		Out.push(':');
+		Out.push_str(&Quote(Value));
+	}
+
+	Ok(Out)
+}
+
+/// One string as a JSON string literal.
+fn Quote(Value:&str) -> String {
+	match serde_json::to_string(Value) {
+		Ok(Quoted) => Quoted,
+
+		Err(_) => "\"\"".to_string(),
+	}
+}
+
+/// Post one payload with `curl`, through the one command seam.
+fn Post(LandRoot:&Path, Url:&str, Payload:&str) -> Result<()> {
+	let Done = Command::Run(
+		"curl",
+		&[
+			"--silent",
+			"--show-error",
+			"--max-time",
+			"3",
+			"-H",
+			"Content-Type: application/json",
+			"-d",
+			Payload,
+			Url,
+		],
+		LandRoot,
+	)?;
+
+	match Done.Code {
+		0 => Ok(()),
+
+		_ => Err(Error::Command(format!(
+			"curl: {}",
+			Done.Stderr.trim()
+		))),
+	}
+}

@@ -48,6 +48,12 @@ pub mod Require;
 /// The formatting pass: what it reads and what it reports.
 pub mod Format;
 
+/// The values the code generators read and write.
+pub mod Codegen;
+
+/// The values the environment and release scripts share.
+pub mod Script;
+
 /// The verbs the `update` command dispatches.
 pub mod Update;
 

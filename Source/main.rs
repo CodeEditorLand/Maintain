@@ -79,6 +79,44 @@ enum Verb {
 		#[arg(long = "dry-run")]
 		DryRun:bool,
 	},
+
+	/// Run one code generator over the tree.
+	Codegen {
+		/// The generator to run.
+		#[arg(value_enum)]
+		Operation:Interface::Codegen::Verb::Verb,
+
+		/// Print what the generator would write and change nothing.
+		#[arg(long = "dry-run")]
+		DryRun:bool,
+	},
+
+	/// Run one environment or release script over the tree.
+	Script {
+		/// The script to run.
+		#[arg(value_enum)]
+		Operation:Interface::Script::Verb::Verb,
+
+		/// The `profile` action to run, or `list` when it is omitted.
+		#[arg(value_enum)]
+		Action:Option<Interface::Script::Action::Action>,
+
+		/// The profile name `show` and `validate` read.
+		#[arg(long = "name")]
+		Name:Option<String>,
+
+		/// The event `capture` records.
+		#[arg(long = "event")]
+		Event:Option<String>,
+
+		/// One `key=value` property `capture` records; repeatable.
+		#[arg(long = "property", value_name = "KEY=VALUE")]
+		Property:Vec<String>,
+
+		/// Print what the script would do and change nothing.
+		#[arg(long = "dry-run")]
+		DryRun:bool,
+	},
 }
 
 /// Resolve the policy and print its one-line summary.
@@ -172,6 +210,42 @@ fn format(
 		.map_err(|Cause| Cause.to_string())
 }
 
+/// Run one code generator over the tree.
+fn codegen(
+	Operation:Interface::Codegen::Verb::Verb,
+	DryRun:bool,
+) -> Result<(), String> {
+	let LandRoot =
+		Function::Root::Fn().map_err(|Cause| Cause.to_string())?;
+
+	Function::Codegen::Run::Fn(&LandRoot, Operation, DryRun)
+		.map_err(|Cause| Cause.to_string())
+}
+
+/// Run one environment or release script over the tree.
+fn script(
+	Operation:Interface::Script::Verb::Verb,
+	Action:Option<Interface::Script::Action::Action>,
+	Name:Option<String>,
+	Event:Option<String>,
+	Property:Vec<String>,
+	DryRun:bool,
+) -> Result<(), String> {
+	let LandRoot =
+		Function::Root::Fn().map_err(|Cause| Cause.to_string())?;
+
+	Function::Script::Run::Fn(
+		&LandRoot,
+		Operation,
+		Action,
+		Name.as_deref(),
+		Event.as_deref(),
+		&Property,
+		DryRun,
+	)
+	.map_err(|Cause| Cause.to_string())
+}
+
 /// The primary dispatch routine for the Maintain Orchestrator binary.
 ///
 /// Supports three modes:
@@ -225,6 +299,8 @@ fn dispatch() {
 		|| first_arg == "scopes"
 		|| first_arg == "update"
 		|| first_arg == "format"
+		|| first_arg == "codegen"
+		|| first_arg == "script"
 	{
 		match Maintenance::try_parse_from(&args) {
 			Ok(Parsed) => {
@@ -257,6 +333,26 @@ fn dispatch() {
 					Some(Verb::Format { Only, DryRun }) => {
 						format(Only, DryRun)
 					}
+
+					Some(Verb::Codegen { Operation, DryRun }) => {
+						codegen(Operation, DryRun)
+					}
+
+					Some(Verb::Script {
+						Operation,
+						Action,
+						Name,
+						Event,
+						Property,
+						DryRun,
+					}) => script(
+						Operation,
+						Action,
+						Name,
+						Event,
+						Property,
+						DryRun,
+					),
 
 					None => Ok(()),
 				};

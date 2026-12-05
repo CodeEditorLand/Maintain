@@ -36,6 +36,12 @@ pub mod Describe;
 /// The formatting pass, one question per file.
 pub mod Format;
 
+/// The behaviour behind each code-generation verb.
+pub mod Codegen;
+
+/// The behaviour behind each environment and release verb.
+pub mod Script;
+
 /// Every git operation the maintenance pass needs.
 pub mod Git;
 
