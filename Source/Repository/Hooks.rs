@@ -69,7 +69,7 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 	Ok(format!("set {}={}, {} hooks marked executable", Key, Tracked, Marked))
 }
 
-/// Whether `At` is inside `Dependency/<Vendor>/Dependency/<Fork>`.
+/// Whether `At` is inside `Dependency/<Vendor>/Dependency`, the vendored fork.
 fn Vendored(At:&Path) -> bool {
 	let mut Seen = 0usize;
 
