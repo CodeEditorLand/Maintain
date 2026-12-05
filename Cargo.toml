@@ -1,6 +1,6 @@
 [[bin]]
 name = "Maintain"
-path = "Source/main.rs"
+path = "Source/Main.rs"
 
 [[test]]
 name = "Syntactic"
