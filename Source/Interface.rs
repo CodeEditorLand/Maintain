@@ -54,6 +54,15 @@ pub mod Codegen;
 /// The values the environment and release scripts share.
 pub mod Script;
 
+/// One release: the version, its crates and its notes.
+pub mod Release;
+
+/// One manifest as the inventory reports it.
+pub mod List;
+
+/// One tree copied into another, and what would change.
+pub mod Transfer;
+
 /// The verbs the `update` command dispatches.
 pub mod Update;
 

@@ -42,6 +42,24 @@ pub mod Codegen;
 /// The behaviour behind each environment and release verb.
 pub mod Script;
 
+/// The behaviour behind the release verb.
+pub mod Release;
+
+/// The behaviour behind the integration plan.
+pub mod Integration;
+
+/// The behaviour behind the manifest inventory.
+pub mod List;
+
+/// The behaviour behind the test wrapper.
+pub mod Test;
+
+/// The behaviour behind the tree transfer.
+pub mod Transfer;
+
+/// The behaviour behind the diagnostic dump.
+pub mod Debug;
+
 /// Every git operation the maintenance pass needs.
 pub mod Git;
 

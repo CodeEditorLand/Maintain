@@ -33,7 +33,7 @@
 
 use std::{
 	fs, io,
-	path::{Path, PathBuf},
+	path::Path,
 };
 
 use ignore::WalkBuilder;
@@ -217,10 +217,5 @@ fn Show(Plan:&TransferPlan) {
 		println!("  {}\t{}", Word, Each.Relative.display());
 	}
 
-	println!("total\t{}", Plan.Files.len());
-}
-
-/// The path a destination file is written to, for a caller that prints it.
-fn Target(Plan:&TransferPlan, Each:&File) -> PathBuf {
-	Plan.Destination.join(&Each.Relative)
+	println!("total	{}", Plan.Files.len());
 }
