@@ -25,24 +25,24 @@ module docs are the architecture.
 
 Every command, long flag and value-enum spelling is **PascalCase**.
 
-| Verb | What it does |
-| --- | --- |
-| `Policy` | Print the resolved policy. |
-| `Scopes` | List the manifests the policy lets the pass see. |
-| `Repository <Operation>` | Inspect or repair the tree's git repositories (`Status`, `Hooks`, `Sync`, `Absorb`, `Garbage`, `CommitGraph`, `PruneRemote`). |
-| `Update [Operation]` | Plan, apply or inspect the dependency update (`Plan`, `Apply`, `Install`, `Pin`, `Verify`, `Tools`, `Scopes`). |
-| `Format [--Only]` | Format the tree: line endings, Markdown tables and the four language passes (`Shell`, `Rust`, `Prettier`, `Python`, `Markdown`, `Dos2Unix`). |
-| `Codegen <Operation>` | Run a generator (`Product`, `Identity`, `Route`, `Sync`). |
-| `Script <Operation> [Action]` | Run an environment or release script (`Profile`, `Environment`, `Marker`, `Clean`, `Capture`, `Sign`). |
-| `Release --Version` | Plan or write a release. |
-| `Integration [--Apply]` | Print the branch state every integration decision reads. |
-| `List` | List every crate and package. |
-| `Test [--Check]` | Run the crate's tests, or check it, through cargo. |
-| `Transfer --Source --Destination` | Copy one tree into another, only the files that differ. |
-| `Debug` | Print the resolved policy, the repositories and the manifests. |
-| `Build <Command>` | Run the configuration-driven build (`Build`, `ListProfiles`, `ShowProfile`, `ValidateProfile`, `Resolve`). |
-| `Run <Command>` | Run the configuration-driven development server. |
-| `Eliminate` | Inline single-use Rust `let` bindings across a file or tree. |
+| Verb                              | What it does                                                                                                                                 |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Policy`                          | Print the resolved policy.                                                                                                                   |
+| `Scopes`                          | List the manifests the policy lets the pass see.                                                                                             |
+| `Repository <Operation>`          | Inspect or repair the tree's git repositories (`Status`, `Hooks`, `Sync`, `Absorb`, `Garbage`, `CommitGraph`, `PruneRemote`).                |
+| `Update [Operation]`              | Plan, apply or inspect the dependency update (`Plan`, `Apply`, `Install`, `Pin`, `Verify`, `Tools`, `Scopes`).                               |
+| `Format [--Only]`                 | Format the tree: line endings, Markdown tables and the four language passes (`Shell`, `Rust`, `Prettier`, `Python`, `Markdown`, `Dos2Unix`). |
+| `Codegen <Operation>`             | Run a generator (`Product`, `Identity`, `Route`, `Sync`).                                                                                    |
+| `Script <Operation> [Action]`     | Run an environment or release script (`Profile`, `Environment`, `Marker`, `Clean`, `Capture`, `Sign`).                                       |
+| `Release --Version`               | Plan or write a release.                                                                                                                     |
+| `Integration [--Apply]`           | Print the branch state every integration decision reads.                                                                                     |
+| `List`                            | List every crate and package.                                                                                                                |
+| `Test [--Check]`                  | Run the crate's tests, or check it, through cargo.                                                                                           |
+| `Transfer --Source --Destination` | Copy one tree into another, only the files that differ.                                                                                      |
+| `Debug`                           | Print the resolved policy, the repositories and the manifests.                                                                               |
+| `Build <Command>`                 | Run the configuration-driven build (`Build`, `ListProfiles`, `ShowProfile`, `ValidateProfile`, `Resolve`).                                   |
+| `Run <Command>`                   | Run the configuration-driven development server.                                                                                             |
+| `Eliminate`                       | Inline single-use Rust `let` bindings across a file or tree.                                                                                 |
 
 ```bash
 # Format the tree; print the per-pass counts and change nothing.
@@ -74,26 +74,26 @@ The `Land/package.json` scripts `Format` and `Update` call `Maintain Format` and
 `Integration`, `Inventory`, `Manifest`, `Policy`, `Release`, `Repository`,
 `Run`, `Runtime`, `Script`, `Test`, `Transfer`, `Update`.
 
-| Context | Role |
-| --- | --- |
-| `Source/Build/` | The configuration-driven build: profiles, Tauri invocation, TOML/JSON/plist editing, the Rhai engine, target detection. |
-| `Source/Run/` | The development run: the dev server, environment merge, profile resolution, process handling. |
-| `Source/Eliminate/` | The AST inliner: `syn` + `prettyplease`, the span-splice path and the safety predicates. |
-| `Source/Configuration/` | `.vscode/land-config.json`: the profile, workbench, feature and environment model. |
-| `Source/Policy/` | `Policy.json`: the resolved policy and its sections. |
-| `Source/Update/` | The plan/apply/refuse decision and the tooling inventory. |
-| `Source/Repository/` | The git operations: status, hooks, sync, absorb, garbage, commit-graph, prune. |
-| `Source/Format/` | The six formatting passes. |
-| `Source/Codegen/` | The four generators. |
-| `Source/Script/` | The six environment and release scripts. |
-| `Source/Release/` | The version, the members and the notes. |
-| `Source/Integration/` | The branch-state plan. |
-| `Source/Inventory/` | The manifest inventory. |
-| `Source/Test/` | The cargo test/check wrapper. |
-| `Source/Transfer/` | The tree copy. |
-| `Source/Debug/` | The diagnostic dump. |
-| `Source/Runtime/` | The `Error` enum, the one process seam (`Command`), `Root/Resolve`. |
-| `Source/CLI/` | The one PascalCase parser and dispatch. |
+| Context                 | Role                                                                                                                    |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `Source/Build/`         | The configuration-driven build: profiles, Tauri invocation, TOML/JSON/plist editing, the Rhai engine, target detection. |
+| `Source/Run/`           | The development run: the dev server, environment merge, profile resolution, process handling.                           |
+| `Source/Eliminate/`     | The AST inliner: `syn` + `prettyplease`, the span-splice path and the safety predicates.                                |
+| `Source/Configuration/` | `.vscode/land-config.json`: the profile, workbench, feature and environment model.                                      |
+| `Source/Policy/`        | `Policy.json`: the resolved policy and its sections.                                                                    |
+| `Source/Update/`        | The plan/apply/refuse decision and the tooling inventory.                                                               |
+| `Source/Repository/`    | The git operations: status, hooks, sync, absorb, garbage, commit-graph, prune.                                          |
+| `Source/Format/`        | The six formatting passes.                                                                                              |
+| `Source/Codegen/`       | The four generators.                                                                                                    |
+| `Source/Script/`        | The six environment and release scripts.                                                                                |
+| `Source/Release/`       | The version, the members and the notes.                                                                                 |
+| `Source/Integration/`   | The branch-state plan.                                                                                                  |
+| `Source/Inventory/`     | The manifest inventory.                                                                                                 |
+| `Source/Test/`          | The cargo test/check wrapper.                                                                                           |
+| `Source/Transfer/`      | The tree copy.                                                                                                          |
+| `Source/Debug/`         | The diagnostic dump.                                                                                                    |
+| `Source/Runtime/`       | The `Error` enum, the one process seam (`Command`), `Root/Resolve`.                                                     |
+| `Source/CLI/`           | The one PascalCase parser and dispatch.                                                                                 |
 
 External contracts are pinned, not renamed: `Policy.json` keys, environment
 variables, external tool arguments and file paths keep their shipped spelling.

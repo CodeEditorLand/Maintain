@@ -298,11 +298,13 @@ fn test_resolve_profile_env_production() {
 
 #[test]
 fn test_execute_profile_script_debug() {
-	use Maintain::Configuration::{get_profile, load};
-
-	use Maintain::Build::Rhai::Run::{ScriptContext, execute_profile_script};
-
-	use Maintain::Build::Rhai::Engine::create_engine;
+	use Maintain::{
+		Build::Rhai::{
+			Engine::create_engine,
+			Run::{ScriptContext, execute_profile_script},
+		},
+		Configuration::{get_profile, load},
+	};
 
 	let config = load(".").expect("Failed to load configuration");
 
@@ -380,11 +382,13 @@ fn test_execute_profile_script_debug() {
 
 #[test]
 fn test_execute_profile_script_production() {
-	use Maintain::Configuration::{get_profile, load};
-
-	use Maintain::Build::Rhai::Run::{ScriptContext, execute_profile_script};
-
-	use Maintain::Build::Rhai::Engine::create_engine;
+	use Maintain::{
+		Build::Rhai::{
+			Engine::create_engine,
+			Run::{ScriptContext, execute_profile_script},
+		},
+		Configuration::{get_profile, load},
+	};
 
 	let config = load(".").expect("Failed to load configuration");
 
@@ -455,11 +459,13 @@ fn test_execute_profile_script_production() {
 
 #[test]
 fn test_execute_profile_script_release() {
-	use Maintain::Configuration::{get_profile, load};
-
-	use Maintain::Build::Rhai::Run::{ScriptContext, execute_profile_script};
-
-	use Maintain::Build::Rhai::Engine::create_engine;
+	use Maintain::{
+		Build::Rhai::{
+			Engine::create_engine,
+			Run::{ScriptContext, execute_profile_script},
+		},
+		Configuration::{get_profile, load},
+	};
 
 	let config = load(".").expect("Failed to load configuration");
 
@@ -535,12 +541,13 @@ fn test_execute_profile_script_release() {
 #[test]
 fn test_env_var_structure_has_required_keys() {
 	use rhai::Scope;
-
-	use Maintain::Configuration::{get_profile, load};
-
-	use Maintain::Build::Rhai::Run::{ScriptContext, execute_profile_script, load_script};
-
-	use Maintain::Build::Rhai::Engine::create_engine;
+	use Maintain::{
+		Build::Rhai::{
+			Engine::create_engine,
+			Run::{ScriptContext, execute_profile_script, load_script},
+		},
+		Configuration::{get_profile, load},
+	};
 
 	let config = load(".").expect("Failed to load configuration");
 
@@ -605,11 +612,13 @@ fn test_env_var_structure_has_required_keys() {
 
 #[test]
 fn test_env_vars_match_static_config() {
-	use Maintain::Configuration::{get_profile, load, resolve_profile_env};
-
-	use Maintain::Build::Rhai::Run::{ScriptContext, execute_profile_script};
-
-	use Maintain::Build::Rhai::Engine::create_engine;
+	use Maintain::{
+		Build::Rhai::{
+			Engine::create_engine,
+			Run::{ScriptContext, execute_profile_script},
+		},
+		Configuration::{get_profile, load, resolve_profile_env},
+	};
 
 	let config = load(".").expect("Failed to load configuration");
 

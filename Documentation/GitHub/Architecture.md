@@ -157,8 +157,8 @@ flowchart LR
 
 ### Build CLI 💻
 
-| Subcommand         | Arguments                                                                 | Purpose                                      |
-| ------------------ | ------------------------------------------------------------------------- | -------------------------------------------- |
+| Subcommand        | Arguments                                                                 | Purpose                                      |
+| ----------------- | ------------------------------------------------------------------------- | -------------------------------------------- |
 | `Build`           | `--Profile <name>` (short `-p`), `--DryRun`                               | Execute a build with the specified profile   |
 | `ListProfiles`    | `--Verbose` (short `-v`)                                                  | List all available build profiles            |
 | `ShowProfile`     | `<profile>`                                                               | Show details for a specific profile          |
@@ -170,25 +170,25 @@ spaces. `OutputFormat` accepts `Table` and `JSON`.
 
 ### Run CLI 💻
 
-| Subcommand         | Arguments                                                                     | Purpose                                              |
-| ------------------ | ----------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `Run`              | `--Profile <name>` (short `-p`), `--HotReload` (default `true`), `--DryRun` | Execute a development run with the specified profile |
-| `ListProfiles`     | `--Verbose` (short `-v`)                                                    | List all available run profiles                      |
-| `ShowProfile`      | `<profile>`                                                                 | Show details for a specific profile                  |
-| `ValidateProfile`  | `<profile>`                                                                 | Validate a run profile                               |
-| `Resolve`          | `--Profile <name>` (short `-p`), `--Format` (short `-f`, default `Table`)   | Show current environment variable resolution         |
+| Subcommand        | Arguments                                                                   | Purpose                                              |
+| ----------------- | --------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `Run`             | `--Profile <name>` (short `-p`), `--HotReload` (default `true`), `--DryRun` | Execute a development run with the specified profile |
+| `ListProfiles`    | `--Verbose` (short `-v`)                                                    | List all available run profiles                      |
+| `ShowProfile`     | `<profile>`                                                                 | Show details for a specific profile                  |
+| `ValidateProfile` | `<profile>`                                                                 | Validate a run profile                               |
+| `Resolve`         | `--Profile <name>` (short `-p`), `--Format` (short `-f`, default `Table`)   | Show current environment variable resolution         |
 
 ### Eliminate CLI 💻
 
 | Flag                     | Default                  | Purpose                                                       |
 | ------------------------ | ------------------------ | ------------------------------------------------------------- |
-| `--Path` (short `-p`)         | `.`                      | File or directory to process                                  |
-| `--Glob` (short `-g`)         | `**/*.rs`                | Glob pattern relative to `--Path`                             |
-| `--DryRun` (short `-d`)       | `false`                  | Preview changes without writing files                         |
-| `--MaxSize`                   | `DefaultMaxSize` (`100`) | Maximum `AST` node count for an inlinable initialiser         |
-| `--InlineComments`            | `false`                  | Inline bindings that carry leading doc-comments or attributes |
-| `--Verbose` (short `-v`)      | `false`                  | Print a line for every binding that is inlined                |
-| `--Reformat`                  | `false`                  | Reformat the entire file with `prettyplease` after inlining   |
+| `--Path` (short `-p`)    | `.`                      | File or directory to process                                  |
+| `--Glob` (short `-g`)    | `**/*.rs`                | Glob pattern relative to `--Path`                             |
+| `--DryRun` (short `-d`)  | `false`                  | Preview changes without writing files                         |
+| `--MaxSize`              | `DefaultMaxSize` (`100`) | Maximum `AST` node count for an inlinable initialiser         |
+| `--InlineComments`       | `false`                  | Inline bindings that carry leading doc-comments or attributes |
+| `--Verbose` (short `-v`) | `false`                  | Print a line for every binding that is inlined                |
+| `--Reformat`             | `false`                  | Reformat the entire file with `prettyplease` after inlining   |
 
 ---
 
@@ -263,17 +263,17 @@ registers:
 
 **Shell script entry points:**
 
-| Script                 | Purpose                                      |
-| ---------------------- | -------------------------------------------- |
-| `Maintain Build`             | Full debug build of all elements             |
-| `Dev-Mountain.sh`      | Hot-reload development mode for `Mountain`   |
-| `Maintain Build`           | Optimized release build with all elements    |
-| `Maintain Script Profile`           | Release build with profiling instrumentation |
-| `Debug/All.sh`         | Debug all components including frontend      |
-| `Debug/Wind.sh`        | Debug `Wind` `TypeScript` service layer only |
-| `Maintain Build`       | Profile-aware debug build                    |
-| `Maintain Run`         | Hot-reload dev server                        |
-| `Maintain Script Sign` | Ad-hoc codesign + entitlements               |
+| Script                    | Purpose                                      |
+| ------------------------- | -------------------------------------------- |
+| `Maintain Build`          | Full debug build of all elements             |
+| `Dev-Mountain.sh`         | Hot-reload development mode for `Mountain`   |
+| `Maintain Build`          | Optimized release build with all elements    |
+| `Maintain Script Profile` | Release build with profiling instrumentation |
+| `Debug/All.sh`            | Debug all components including frontend      |
+| `Debug/Wind.sh`           | Debug `Wind` `TypeScript` service layer only |
+| `Maintain Build`          | Profile-aware debug build                    |
+| `Maintain Run`            | Hot-reload dev server                        |
+| `Maintain Script Sign`    | Ad-hoc codesign + entitlements               |
 
 ---
 
@@ -435,7 +435,7 @@ and lists targets `x86_64-unknown-linux-gnu`, `x86_64-apple-darwin`, and
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | Deterministic builds         | Explicit environment variable declarations - no implicit tool versions or undeclared dependencies                           |
 | `AST` transformation         | `Eliminate/Transform/Safe` enforces strict safety checks: no mutation, no closure captures, single-use only before inlining |
-| Dry-run mode                 | `--DryRun` flag previews all elimination changes without writing files                                                     |
+| Dry-run mode                 | `--DryRun` flag previews all elimination changes without writing files                                                      |
 | Type safety                  | Compile-time checked configuration editing via `toml_edit`, `json5`, and `plist`                                            |
 | CI reproducibility           | Same commit produces the same output on every machine - guaranteed by design                                                |
 | Read-only `Rhai` environment | `get_env` exposes read-only environment access; expression depth and operation limits are set to `0` (unlimited) by design  |

@@ -114,15 +114,15 @@ sequenceDiagram
 
 ## Integration Points
 
-| Connecting Element | Direction     | Mechanism                            | Description                                                         |
-| :----------------- | :------------ | :----------------------------------- | :------------------------------------------------------------------ |
+| Connecting Element | Direction     | Mechanism                            | Description                                              |
+| :----------------- | :------------ | :----------------------------------- | :------------------------------------------------------- |
 | **Mountain**       | Build target  | `cargo build` subprocess             | Maintain compiles Mountain as part of the Build profiles |
-| **Air**            | Build target  | `cargo build` subprocess             | Air daemon compiled alongside Mountain                              |
-| **Echo**           | Build target  | `cargo build` subprocess             | Echo scheduler compiled as a dependency of Mountain                 |
-| **Rest**           | Build target  | `cargo build` subprocess             | Rest compiler binary built for use by Output                        |
-| **SideCar**        | Build target  | `cargo build` subprocess             | SideCar Download tool compiled and run as part of setup             |
-| **Output**         | Build trigger | `pnpm run prepublishOnly` subprocess | Maintain triggers TypeScript builds via pnpm                        |
-| **Wind / Sky**     | Build trigger | `pnpm run prepublishOnly` subprocess | Frontend packages built through Turborepo via Maintain              |
+| **Air**            | Build target  | `cargo build` subprocess             | Air daemon compiled alongside Mountain                   |
+| **Echo**           | Build target  | `cargo build` subprocess             | Echo scheduler compiled as a dependency of Mountain      |
+| **Rest**           | Build target  | `cargo build` subprocess             | Rest compiler binary built for use by Output             |
+| **SideCar**        | Build target  | `cargo build` subprocess             | SideCar Download tool compiled and run as part of setup  |
+| **Output**         | Build trigger | `pnpm run prepublishOnly` subprocess | Maintain triggers TypeScript builds via pnpm             |
+| **Wind / Sky**     | Build trigger | `pnpm run prepublishOnly` subprocess | Frontend packages built through Turborepo via Maintain   |
 
 ---
 
@@ -138,14 +138,14 @@ sequenceDiagram
 
 **Shell script entry points:**
 
-| Script            | Purpose                                      |
-| :---------------- | :------------------------------------------- |
-| `Maintain Build`        | Full debug build of all elements             |
-| `Dev-Mountain.sh` | Hot-reload development mode for Mountain     |
-| `Maintain Build`      | Optimized release build with all elements    |
-| `Maintain Script Profile`      | Release build with profiling instrumentation |
-| `Debug/All.sh`    | Debug all components including frontend      |
-| `Debug/Wind.sh`   | Debug Wind TypeScript service layer only     |
+| Script                    | Purpose                                      |
+| :------------------------ | :------------------------------------------- |
+| `Maintain Build`          | Full debug build of all elements             |
+| `Dev-Mountain.sh`         | Hot-reload development mode for Mountain     |
+| `Maintain Build`          | Optimized release build with all elements    |
+| `Maintain Script Profile` | Release build with profiling instrumentation |
+| `Debug/All.sh`            | Debug all components including frontend      |
+| `Debug/Wind.sh`           | Debug Wind TypeScript service layer only     |
 
 ---
 
