@@ -22,13 +22,13 @@
 use super::{CollectBlockPatches, Patch};
 
 /// Splice the changed ranges, or report that the fallback must run.
-pub fn Fn(Source:&str, MutatedAst:&syn::File) -> Option<String> {
-	let OriginalAst:syn::File = syn::parse_str(Source).ok()?;
+pub fn Fn(Source:&str, MutatedAST:&syn::File) -> Option<String> {
+	let OriginalAST:syn::File = syn::parse_str(Source).ok()?;
 
 	let mut Patches:Vec<Patch::Struct> = Vec::new();
 
 	for (OrigItem, MutItem) in
-		OriginalAst.items.iter().zip(MutatedAst.items.iter())
+		OriginalAST.items.iter().zip(MutatedAST.items.iter())
 	{
 		match (OrigItem, MutItem) {
 			(syn::Item::Fn(OrigFn), syn::Item::Fn(MutFn)) => {

@@ -1,8 +1,25 @@
-//! Render a single `syn::Stmt` to its canonical text representation by
-//! wrapping it in a dummy function body and extracting the inner line(s).
-//! The wrapper indentation (one tab or 4 spaces from prettyplease) is
-//! stripped so the result is indentation-relative.
 
+//! # Eliminate::Transform::StmtToText: a statement's canonical text
+//!
+//! ## What this is
+//!
+//! Render one statement by wrapping it in a dummy function body, unparsing
+//! that file with `prettyplease`, and stripping the wrapper's indentation.
+//!
+//! ## Why it exists
+//!
+//! The preserve path locates a statement in the original text by searching
+//! for its canonical spelling, so both the old and the new form must be
+//! rendered the same way. The wrapper is what gives `prettyplease` a legal
+//! file to print.
+//!
+//! ## What it refuses
+//!
+//! - A reindented result: one leading tab or four spaces is stripped.
+//! - A guessed delimiter: the text between the first `{` and the last `}`.
+//! - A panic: an unparsable statement falls back to the whole rendering.
+
+/// The canonical text of one statement, relative to its own indentation.
 pub fn Fn(Stmt:&syn::Stmt) -> String {
 	use quote::quote;
 
@@ -10,21 +27,22 @@ pub fn Fn(Stmt:&syn::Stmt) -> String {
 
 	let Full = prettyplease::unparse(&Wrapped);
 
-	// Full looks like "fn __d() {\n    <stmt>\n}\n".
-	// Extract between first '{' and last '}'.
-	if let (Some(Open), Some(Close)) = (Full.find('{'), Full.rfind('}')) {
-		let Inner = Full[Open + 1..Close].trim_matches('\n');
+	// The rendering is `fn __d() {` then the statement, then `}`.
+	match (Full.find('{'), Full.rfind('}')) {
+		(Some(Open), Some(Close)) => {
+			let Inner = Full[Open + 1..Close].trim_matches('\n');
 
-		return Inner
-			.lines()
-			.map(|L| {
-				L.strip_prefix('\t')
-					.or_else(|| L.strip_prefix("    "))
-					.unwrap_or(L)
-			})
-			.collect::<Vec<_>>()
-			.join("\n");
+			Inner
+				.lines()
+				.map(|Line| {
+					Line.strip_prefix('\t')
+						.or_else(|| Line.strip_prefix("    "))
+						.unwrap_or(Line)
+				})
+				.collect::<Vec<_>>()
+				.join("\n")
+		},
+
+		_ => Full,
 	}
-
-	Full
 }

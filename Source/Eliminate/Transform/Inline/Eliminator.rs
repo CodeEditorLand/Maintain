@@ -1,100 +1,117 @@
-//! VisitMut transformer that eliminates single-use bindings - Eliminator.
+
+//! # Eliminate::Transform::Inline::Eliminator: remove, bottom-up
 //!
-//! Algorithm (per block, bottom-up):
-//! 1. Collect structurally eligible let-binding candidates.
-//! 2. For each candidate (in declaration order): count references, skip if
-//!    count != 1, used-in-closure, used-in-loop-body, or initialiser is
-//!    unsafe/large.
-//! 3. Substitute the single reference with the initialiser.
-//! 4. Remove the let statement.
-//! 5. Wrap substituted expressions in parentheses when needed (precedence
-//!    safety).
+//! ## What this is
+//!
+//! The `VisitMut` transformer: for every block, innermost first, collect the
+//! candidates, keep the first one that is safe, read once and not captured,
+//! substitute it, and remove its declaration. Repeat until a block yields
+//! nothing.
+//!
+//! ## Why it exists
+//!
+//! Removing one binding can make the next one single-use, so a block has to
+//! be revisited after every removal. Processing inner blocks first is what
+//! lets an inner removal expose an outer one.
+//!
+//! ## What it refuses
+//!
+//! - A top-down visit: the inner block is processed first.
+//! - A second substitute: the visitor stops at its first replacement.
+//! - A silent success: `Changed` is the only signal that anything moved.
 
 use syn::visit_mut::{VisitMut, visit_block_mut};
 
-use super::{
-	Collect::Collect,
-	Count::CountReferences,
-	FindSubstSite,
-	Safe,
-	SubstituteRef,
-};
+use crate::Eliminate::Transform::{Collect, Count, Live, Safe};
 
-// ---------------------------------------------------------------------------
-// Public: Eliminator
-// ---------------------------------------------------------------------------
+use super::{Site, Substitute};
 
-pub struct Eliminator<'a> {
+/// The transformer that removes single-use bindings.
+pub struct Struct<'a> {
+	/// True when at least one binding was removed.
 	pub Changed:bool,
 
-	Options:&'a crate::Eliminate::Definition::Options,
+	Options:&'a crate::Eliminate::Options::Struct,
 }
 
-impl<'a> Eliminator<'a> {
-	pub fn new(Options:&'a crate::Eliminate::Definition::Options) -> Self {
-		Self { Changed:false, Options }
+impl<'a> Struct<'a> {
+	/// A transformer for one pass over one tree.
+	pub fn New(Options:&'a crate::Eliminate::Options::Struct) -> Self {
+		Self {
+			Changed:false,
+
+			Options,
+		}
 	}
 
+	/// Remove bindings from one block until none is eligible.
 	fn EliminateBlock(&mut self, Block:&mut syn::Block) {
 		loop {
-			let Candidates = Collect(Block, self.Options.InlineComments);
+			let Candidates = Collect::Fn(Block, self.Options.InlineComments);
 
 			let mut DidChange = false;
 
 			for Candidate in &Candidates {
-				if !Safe::IsSafe(&Candidate.Init, self.Options.MaxSize) {
-					continue;
+				match Safe::Fn(&Candidate.Init, self.Options.MaxSize) {
+					true => {}
+
+					false => continue,
 				}
 
 				let StmtsAfter = &Block.stmts[Candidate.StmtIndex + 1..];
 
 				let (RefCount, InClosure, InLoop) =
-					CountReferences(&Candidate.Ident, StmtsAfter);
+					Count::Fn(&Candidate.Ident, StmtsAfter);
 
-				if RefCount != 1 || InClosure || InLoop {
-					continue;
+				match RefCount != 1 || InClosure || InLoop {
+					true => continue,
+
+					false => {}
 				}
 
-				// Find the index of the substitution site within StmtsAfter
-				// (the first statement that contains a reference to Candidate).
-				// We need the slice of statements that come BEFORE that site
-				// to check whether any free variable in Init is moved there.
-				let SubstSiteOffset =
-					FindSubstSite(StmtsAfter, &Candidate.Ident);
+				// The statements between the declaration and the use site
+				// are what the free-variable check reads.
+				let SiteIndex = Site::Fn(StmtsAfter, &Candidate.Ident);
 
-				let StmtsBetween = &StmtsAfter[..SubstSiteOffset];
+				match Live::Fn(&Candidate.Init, &StmtsAfter[..SiteIndex]) {
+					true => {}
 
-				if !Safe::IsFreeVarSafe(&Candidate.Init, StmtsBetween) {
-					continue;
+					false => continue,
 				}
 
-				let Substituted = SubstituteRef(
+				let Substituted = Substitute::Fn(
 					&mut Block.stmts[Candidate.StmtIndex + 1..],
 					&Candidate.Ident,
 					&Candidate.Init,
 				);
 
-				if Substituted {
-					Block.stmts.remove(Candidate.StmtIndex);
+				match Substituted {
+					true => {
+						Block.stmts.remove(Candidate.StmtIndex);
 
-					self.Changed = true;
+						self.Changed = true;
 
-					DidChange = true;
+						DidChange = true;
 
-					break;
+						break;
+					}
+
+					false => {}
 				}
 			}
 
-			if !DidChange {
-				break;
+			match DidChange {
+				true => {}
+
+				false => break,
 			}
 		}
 	}
 }
 
-impl<'a> VisitMut for Eliminator<'a> {
+impl<'a> VisitMut for Struct<'a> {
 	fn visit_block_mut(&mut self, Block:&mut syn::Block) {
-		// Bottom-up: process inner blocks before this one.
+		// Bottom-up: the inner blocks are processed before this one.
 		visit_block_mut(self, Block);
 
 		self.EliminateBlock(Block);

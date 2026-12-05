@@ -1,11 +1,11 @@
 //! Integration test: running the transform twice produces no further change,
 //! and the first-pass output compiles.
 
-use Maintain::Eliminate::{Definition::Options, Transform};
+use Maintain::Eliminate::{Options, Transform};
 
 #[test]
 fn Idempotent() {
-	let Opts = Options::default();
+	let Opts = Options::Struct::Default();
 
 	let Src = r#"fn f() { let X = 5i32; println!("{}", X); }"#;
 

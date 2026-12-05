@@ -19,7 +19,7 @@
 //   [SPECIAL]   - edge cases, options, or behavioural contracts.
 //=============================================================================//
 
-use Maintain::Eliminate::{Definition::Options, Transform};
+use Maintain::Eliminate::{Options, Transform};
 
 // ---------------------------------------------------------------------------
 // Test helpers
@@ -27,9 +27,9 @@ use Maintain::Eliminate::{Definition::Options, Transform};
 
 /// Run the elimination transform and return the output (or the pretty-printed
 /// original if nothing changed).
-fn transform(Src:&str) -> String { transform_with(Src, Options::default()) }
+fn transform(Src:&str) -> String { transform_with(Src, Options::Struct::Default()) }
 
-fn transform_with(Src:&str, Opts:Options) -> String {
+fn transform_with(Src:&str, Opts:Options::Struct) -> String {
 	Transform::Run::Fn(Src, &Opts).expect("transform failed").unwrap_or_else(
 		|| {
 			let Ast:syn::File = syn::parse_str(Src).unwrap();
@@ -51,7 +51,7 @@ fn assert_eliminates(Input:&str, Expected:&str) {
 }
 
 fn assert_unchanged(Input:&str) {
-	let Opts = Options::default();
+	let Opts = Options::Struct::Default();
 
 	let Result = Transform::Run::Fn(Input, &Opts).expect("transform");
 
@@ -313,20 +313,20 @@ fn SizeThresholdKept() {
 	let Input =
 		"fn f() { let X = a + b + c + d + e + f + g + h + i + j; use_x(X); }";
 
-	let Opts = Options { MaxSize:5, ..Options::default() };
+	let Opts = Options::Struct { MaxSize:5, ..Options::Struct::Default() };
 
 	let Result = Transform::Run::Fn(Input, &Opts).expect("transform");
 
 	assert!(Result.is_none(), "oversized initialiser should not be inlined");
 }
 
-/// (23) Binding whose initialiser is `unsafe { … }` is kept.
+/// (23) Binding whose initialiser is `unsafe { ... }` is kept.
 #[test]
 fn UnsafeNotInlined() {
 	assert_unchanged("fn f() { let X = unsafe { *ptr }; g(X); }");
 }
 
-/// (24) `let … = … else { … }` (diverging let) is kept.
+/// (24) `let ... = ... else { ... }` (diverging let) is kept.
 #[test]
 fn LetElseKept() {
 	assert_unchanged(
@@ -344,7 +344,7 @@ fn LetElseKept() {
 /// (17) A file with no single-use variables returns `None` (no write needed).
 #[test]
 fn AlreadyMinimalReturnsNone() {
-	let Opts = Options::default();
+	let Opts = Options::Struct::Default();
 
 	let Src = "fn f() { let X = foo(); bar(X); baz(X); }";
 
@@ -360,7 +360,7 @@ fn EmptyFnNoCrash() { assert_unchanged("fn foo() {}"); }
 /// (25) Applying the transform twice produces the same output (idempotent).
 #[test]
 fn Idempotent() {
-	let Opts = Options::default();
+	let Opts = Options::Struct::Default();
 
 	let Src = r#"fn f() { let X = 5; println!("{}", X); }"#;
 
@@ -385,7 +385,7 @@ fn AttributedLetInlinedWhenOptIn() {
 
 	let Expected = "fn f() { g(5); }";
 
-	let Opts = Options { InlineComments:true, ..Options::default() };
+	let Opts = Options::Struct { InlineComments:true, ..Options::Struct::Default() };
 
 	assert_eq!(transform_with(Input, Opts), norm(Expected));
 }
@@ -400,7 +400,7 @@ fn AttributedLetKeptByDefault() {
         g(X);
     }"#;
 
-	let Opts = Options::default();
+	let Opts = Options::Struct::Default();
 
 	let Result = Transform::Run::Fn(Input, &Opts).unwrap();
 
@@ -961,7 +961,7 @@ fn IfExprAsInitInlined() {
 	);
 }
 
-/// Match expression as initialiser: `let R = match x { … }; consume(R)`.
+/// Match expression as initialiser: `let R = match x { ... }; consume(R)`.
 #[test]
 fn MatchExprAsInitInlined() {
 	assert_eliminates(
@@ -1045,7 +1045,7 @@ fn AsMethodOnInlineTemporaryInlined() {
 // [EDGE-CASES] - ? and .await in inline position
 // ===========================================================================
 
-/// `let Status = cmd.status()?; if Status.success() { … }` - inlined into the
+/// `let Status = cmd.status()?; if Status.success() { ... }` - inlined into the
 /// `if` condition.
 #[test]
 fn InlineIntoIfGuard() {
@@ -1072,7 +1072,7 @@ fn InlineIntoIfGuard() {
 // [MOUNTAIN] - additional patterns from Key.rs / TerminalProvider.rs
 // ===========================================================================
 
-/// Key.rs pattern: `Input = format!(…)` → inlined into
+/// Key.rs pattern: `Input = format!(...)` → inlined into
 /// `digest(Input.as_bytes())`, then `Hash` → inlined into
 /// `Key.copy_from_slice(Hash.as_ref())`.
 #[test]
@@ -1150,7 +1150,7 @@ fn MountainDocumentSymbolsChain() {
 	);
 }
 
-/// ProvideSignatureHelp.rs: `ContextDTO = json!({…})` inlined alongside
+/// ProvideSignatureHelp.rs: `ContextDTO = json!({...})` inlined alongside
 /// `DocumentURI` and `PositionDTO_`.
 #[test]
 fn MountainSignatureHelpContextDto() {
@@ -1319,7 +1319,7 @@ fn DerefOnceLockIntoJsonMacro() {
 	);
 }
 
-/// Negated bool guard: `let Allowed = set.contains(&x); if !Allowed { … }`.
+/// Negated bool guard: `let Allowed = set.contains(&x); if !Allowed { ... }`.
 #[test]
 fn NegatedBoolGuardInlined() {
 	assert_eliminates(
@@ -1353,7 +1353,7 @@ fn TwoSeparateJsonFieldsInlined() {
 	);
 }
 
-/// `let Opt = expr; match Opt { Some(x) if … => …, _ => … }` - binding inlined
+/// `let Opt = expr; match Opt { Some(x) if ... => ..., _ => ... }` - binding inlined
 /// as the match scrutinee.
 #[test]
 fn OptionBindingIntoMatchScrutinee() {
@@ -1414,7 +1414,7 @@ fn ChainIntoMatchDiscriminant() {
 // ===========================================================================
 
 /// Async result inlined into a struct-literal field:
-/// `let Content = fs::read(p).await?; Ok(Response { content: Content, … })`.
+/// `let Content = fs::read(p).await?; Ok(Response { content: Content, ... })`.
 #[test]
 fn AsyncResultIntoStructField() {
 	assert_eliminates(
@@ -1485,7 +1485,7 @@ fn MtimeChainIntoStructField() {
 // [BATCH-2] closure-local bindings inlined inside map()
 // ===========================================================================
 
-/// Inside a `.map(|Item| { let Handle = …; let Label = …; Struct { Handle,
+/// Inside a `.map(|Item| { let Handle = ...; let Label = ...; Struct { Handle,
 /// Label } })` closure, `Handle` and `Label` are each single-use.  The tool
 /// inlines them in two passes, collapsing the closure to a struct expression.
 #[test]
@@ -1545,7 +1545,7 @@ fn UrlEncodedPathInlined() {
 	);
 }
 
-/// `Name = path.file_name()…unwrap_or_else(display)` inlined as argument to
+/// `Name = path.file_name()...unwrap_or_else(display)` inlined as argument to
 /// a struct constructor (PickFolder.rs pattern).
 #[test]
 fn CanonicalFileNameInlined() {

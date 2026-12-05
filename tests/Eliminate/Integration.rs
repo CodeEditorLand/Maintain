@@ -31,7 +31,7 @@
 //   cargo test            # runs both because both are declared in Cargo.toml
 //=============================================================================//
 
-use Maintain::Eliminate::{Definition::Options, Transform};
+use Maintain::Eliminate::{Options, Transform};
 
 // ---------------------------------------------------------------------------
 // Sub-module declarations - one file per test or closely related test group
@@ -101,14 +101,14 @@ mod StructLiteral;
 mod TypeAnnotation;
 
 // ---------------------------------------------------------------------------
-// Shared helpers (accessed from sub-modules as `super::function_name(…)`)
+// Shared helpers (accessed from sub-modules as `super::function_name(...)`)
 // ---------------------------------------------------------------------------
 
 /// Run the elimination transform and return the normalised output.
 /// Returns the normalised *original* when no transformation was applied.
-pub fn transform(Src:&str) -> String { transform_with(Src, Options::default()) }
+pub fn transform(Src:&str) -> String { transform_with(Src, Options::Struct::Default()) }
 
-pub fn transform_with(Src:&str, Opts:Options) -> String {
+pub fn transform_with(Src:&str, Opts:Options::Struct) -> String {
 	Transform::Run::Fn(Src, &Opts).expect("transform failed").unwrap_or_else(
 		|| {
 			let Ast:syn::File = syn::parse_str(Src).unwrap();
@@ -132,7 +132,7 @@ pub fn assert_eliminates(Input:&str, Expected:&str) {
 
 /// Assert the input is not changed by the transform.
 pub fn assert_unchanged(Input:&str) {
-	let Opts = Options::default();
+	let Opts = Options::Struct::Default();
 
 	let Result = Transform::Run::Fn(Input, &Opts).expect("transform");
 

@@ -43,6 +43,7 @@ pub mod CLI;
 pub mod Codegen;
 pub mod Configuration;
 pub mod Debug;
+pub mod Eliminate;
 pub mod Format;
 pub mod Integration;
 pub mod Inventory;

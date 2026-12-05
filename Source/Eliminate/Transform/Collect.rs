@@ -1,116 +1,115 @@
-//! Candidate let-binding discovery.
+
+//! # Eliminate::Transform::Collect: the structural filter
 //!
-//! Scans a block's statement list for `let` bindings that are structurally
-//! eligible for inlining: simple (non-destructured) identifier pattern, no
-//! `mut` / `ref` qualifiers, has an initialiser, and no `else` branch.
+//! ## What this is
+//!
+//! Scan a block's statement list and return every `let` binding that is
+//! structurally eligible: a plain identifier pattern, no `mut` or `ref`, an
+//! initialiser, no `else` branch, and at least one statement after it.
+//!
+//! ## Why it exists
+//!
+//! Structure alone decides whether a binding may be considered; how often it
+//! is read is a later question. Keeping the two apart means the count can be
+//! wrong for a reason the reader can see.
+//!
+//! ## What it refuses
+//!
+//! - A destructured pattern: a tuple or struct pattern has no one name.
+//! - A `mut` or `ref` binding: the qualifier would be lost.
+//! - A diverging `let ... else`: the pattern is not plain.
+//! - An attributed binding: skipped unless `InlineComments` is set.
+//! - The last statement: there is nothing after it to inline into.
 
 use syn::{Block, Pat, Stmt};
 
-/// A `let` binding that may be inlinable.
-#[derive(Debug, Clone)]
-pub struct Candidate {
-	/// The identifier name (e.g. `"URI"`).
-	pub Ident:String,
+use super::Candidate;
 
-	/// Index of this `Stmt::Local` within `block.stmts`.
-	pub StmtIndex:usize,
+/// Every structurally eligible `let` binding in the block.
+pub fn Fn(
+	Block:&Block,
 
-	/// Cloned copy of the initialiser expression.
-	/// Stored here so that we can borrow the expression independently while
-	/// mutating `block.stmts`.
-	pub Init:syn::Expr,
-}
-
-/// Collect all structurally eligible `let` bindings in `Block`.
-///
-/// Bindings are excluded when:
-/// - The pattern is not a plain identifier (destructuring, tuple, …).
-/// - The binding is `let mut` or `let ref`.
-/// - The binding has a `@ subpat`.
-/// - There is no initialiser (`let x;`).
-/// - There is a diverging `else` branch (`let … = … else { … }`).
-/// - The let statement carries attributes AND `InlineComments` is `false`.
-/// - The binding is the last statement in the block (nothing to substitute
-///   into).
-pub fn Collect(Block:&Block, InlineComments:bool) -> Vec<Candidate> {
+	InlineComments:bool,
+) -> Vec<Candidate::Struct> {
 	let Len = Block.stmts.len();
 
 	Block
 		.stmts
 		.iter()
 		.enumerate()
-		// Must have at least one subsequent statement to substitute into.
+		// A candidate needs at least one statement after it.
 		.filter(|(Index, _)| *Index + 1 < Len)
-		.filter_map(|(Index, Stmt)| {
-			let Stmt::Local(Local) = Stmt else {
+		.filter_map(|(Index, Statement)| {
+			let Stmt::Local(Local) = Statement else {
 				return None;
 			};
 
-			// Skip attributed lets (doc-comments / derive-like attrs) unless
-			// the caller explicitly opts in.
-			if !InlineComments && !Local.attrs.is_empty() {
-				return None;
+			// Skip an attributed let unless the caller opted in.
+			match !InlineComments && !Local.attrs.is_empty() {
+				true => return None,
+
+				false => {}
 			}
 
-			// Must have an initialiser.
+			// It must have an initialiser.
 			let Some(Init) = &Local.init else {
 				return None;
 			};
 
-			// No `let … = … else { … }` (diverging pattern).
-			if Init.diverge.is_some() {
-				return None;
+			// A diverging pattern is never inlined.
+			match Init.diverge.is_some() {
+				true => return None,
+
+				false => {}
 			}
 
-			// Pattern must be a plain identifier (optionally with a type
-			// annotation).  `let X: i32 = 5` has Pat::Type(Pat::Ident).
-			// No destructuring, no `mut`, no `ref`, no `@ subpat`.
-			let PatIdent = match &Local.pat {
-				Pat::Ident(P) => P,
+			// The pattern must be a plain identifier, optionally typed.
+			let Pattern = match &Local.pat {
+				Pat::Ident(Ident) => Ident,
 
-				Pat::Type(syn::PatType { pat, .. }) => {
-					if let Pat::Ident(P) = pat.as_ref() {
-						P
-					} else {
-						return None;
-					}
+				Pat::Type(syn::PatType { pat, .. }) => match pat.as_ref() {
+					Pat::Ident(Ident) => Ident,
+
+					_ => return None,
 				},
 
 				_ => return None,
 			};
 
-			if PatIdent.by_ref.is_some()
-				|| PatIdent.mutability.is_some()
-				|| PatIdent.subpat.is_some()
-			{
-				return None;
+			let Qualified = Pattern.by_ref.is_some()
+				|| Pattern.mutability.is_some()
+				|| Pattern.subpat.is_some();
+
+			match Qualified {
+				true => return None,
+
+				false => {}
 			}
 
-			Some(Candidate {
-				Ident:PatIdent.ident.to_string(),
+			Some(Candidate::Struct {
+				Ident:Pattern.ident.to_string(),
+
 				StmtIndex:Index,
+
 				Init:*Init.expr.clone(),
 			})
 		})
 		.collect()
 }
 
-// ---------------------------------------------------------------------------
-// Unit tests
-// ---------------------------------------------------------------------------
-
 #[cfg(test)]
 mod Tests {
-
 	use super::*;
 
-	fn CollectFrom(Src:&str) -> Vec<Candidate> {
+	fn CollectFrom(Src:&str) -> Vec<Candidate::Struct> {
 		let File:syn::File = syn::parse_str(Src).expect("parse");
 
-		// Grab the first function body.
+		// The first function body is the one under test.
 		for Item in &File.items {
-			if let syn::Item::Fn(F) = Item {
-				return Collect(&F.block, false);
+			match Item {
+				syn::Item::Fn(Found) => return Fn(&Found.block, false),
+
+				_ => {}
 			}
 		}
 
@@ -149,7 +148,7 @@ mod Tests {
 
 	#[test]
 	fn LastStmtExcluded() {
-		// X is the last statement - nothing to substitute into.
+		// X is the last statement: nothing follows to inline into.
 		let Candidates = CollectFrom("fn f() { f(1); let X = 5; }");
 
 		assert!(Candidates.is_empty());
@@ -209,12 +208,12 @@ mod Tests {
 		.unwrap();
 
 		let Block = match &File.items[0] {
-			syn::Item::Fn(F) => &F.block,
+			syn::Item::Fn(Found) => &Found.block,
 
 			_ => panic!(),
 		};
 
-		let Candidates = Collect(Block, true);
+		let Candidates = Fn(Block, true);
 
 		assert_eq!(Candidates.len(), 1);
 	}

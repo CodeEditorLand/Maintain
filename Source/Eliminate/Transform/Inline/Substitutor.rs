@@ -1,88 +1,115 @@
-//! Internal Substitutor visitor for replacing identifier references.
+
+//! # Eliminate::Transform::Inline::Substitutor: the replacement visitor
+//!
+//! ## What this is
+//!
+//! The `VisitMut` visitor that swaps one identifier for one expression,
+//! wraps the expression in parentheses when it lands in a binary operand
+//! position, and stops after the first swap.
+//!
+//! ## Why it exists
+//!
+//! `Y * X` with `X = A + B` must become `Y * (A + B)`, not `Y * A + B`.
+//! Precedence is the reason the position is tracked, and the single stop is
+//! the reason the caller's count of one is enough. A macro's token stream is
+//! visited too, because `json!({ "k": X })` reads `X` without an expression
+//! node.
+//!
+//! ## What it refuses
+//!
+//! - A second swap: the visitor returns once `Substituted` is set.
+//! - A missed macro statement: `StmtMacro` is visited as well.
+//! - A shadowed read: an inner block or closure that re-declares the name is
+//!   skipped.
+//! - A precedence bug: a binary, range, closure or cast operand is wrapped.
+//!
+//! Implementation detail: `IsTargetIdent`, `NeedsParen`,
+//! `ExprToTokenStream`, `SubstituteInTokenStream`, `BlockShadowsTarget` and
+//! `ClosureParamShadows` are the checks this visitor alone calls.
 
 use proc_macro2::{Group, TokenStream, TokenTree};
 use quote::ToTokens;
 use syn::{
-	Expr,
-	Stmt,
+	Expr, Stmt,
 	visit_mut::{VisitMut, visit_expr_mut},
 };
 
-use super::{
-	BlockShadowsTarget,
-	ClosureParamShadows,
-	ExprToTokenStream,
-	IsTargetIdent,
-	NeedsParen,
-	SubstituteInTokenStream,
-};
+/// The visitor that replaces one identifier with one expression.
+pub(super) struct Struct<'a> {
+	/// The identifier to replace.
+	pub(super) Target:&'a str,
 
-// ---------------------------------------------------------------------------
-// Internal: Substitutor
-// ---------------------------------------------------------------------------
+	/// The expression that replaces it.
+	pub(super) Replacement:&'a Expr,
 
-pub struct Substitutor<'a> {
-	pub Target:&'a str,
+	/// True once the replacement has happened.
+	pub(super) Substituted:bool,
 
-	pub Replacement:&'a Expr,
-
-	pub Substituted:bool,
-
-	/// True when the current AST position is a direct operand of a binary or
-	/// unary expression - used to decide whether to wrap Replacement.
-	pub InBinaryOperandPosition:bool,
+	/// True when the current position is a direct operand of a binary or
+	/// unary expression, which decides whether the replacement is wrapped.
+	pub(super) InBinaryOperandPosition:bool,
 }
 
-impl<'a> VisitMut for Substitutor<'a> {
+impl<'a> VisitMut for Struct<'a> {
 	fn visit_expr_mut(&mut self, Node:&mut Expr) {
-		if self.Substituted {
-			return;
+		match self.Substituted {
+			true => return,
+
+			false => {}
 		}
 
-		if IsTargetIdent(Node, self.Target) {
-			let NeedsWrapping =
-				self.InBinaryOperandPosition && NeedsParen(self.Replacement);
+		match IsTargetIdent(Node, self.Target) {
+			true => {
+				let NeedsWrapping = self.InBinaryOperandPosition
+					&& NeedsParen(self.Replacement);
 
-			*Node = if NeedsWrapping {
-				Expr::Paren(syn::ExprParen {
-					attrs:vec![],
-					paren_token:Default::default(),
-					expr:Box::new(self.Replacement.clone()),
-				})
-			} else {
-				self.Replacement.clone()
-			};
+				*Node = match NeedsWrapping {
+					true => Expr::Paren(syn::ExprParen {
+						attrs:vec![],
 
-			self.Substituted = true;
+						paren_token:Default::default(),
 
-			return;
+						expr:Box::new(self.Replacement.clone()),
+					}),
+
+					false => self.Replacement.clone(),
+				};
+
+				self.Substituted = true;
+
+				return;
+			}
+
+			false => {}
 		}
 
-		// Propagate binary-operand context for children.
+		// Propagate the binary-operand context to the children.
 		match Node {
-			Expr::Binary(B) => {
+			Expr::Binary(Binary) => {
 				let Saved = self.InBinaryOperandPosition;
 
 				self.InBinaryOperandPosition = true;
 
-				self.visit_expr_mut(&mut B.left);
+				self.visit_expr_mut(&mut Binary.left);
 
-				if !self.Substituted {
-					self.visit_expr_mut(&mut B.right);
+				match self.Substituted {
+					true => {}
+
+					false => self.visit_expr_mut(&mut Binary.right),
 				}
 
 				self.InBinaryOperandPosition = Saved;
-			},
+			}
 
-			Expr::Unary(U) => {
+			Expr::Unary(Unary) => {
 				let Saved = self.InBinaryOperandPosition;
 
 				self.InBinaryOperandPosition = true;
 
-				self.visit_expr_mut(&mut U.expr);
+				self.visit_expr_mut(&mut Unary.expr);
 
 				self.InBinaryOperandPosition = Saved;
-			},
+			}
 
 			_ => {
 				let Saved = self.InBinaryOperandPosition;
@@ -92,70 +119,184 @@ impl<'a> VisitMut for Substitutor<'a> {
 				visit_expr_mut(self, Node);
 
 				self.InBinaryOperandPosition = Saved;
-			},
+			}
 		}
 	}
 
-	/// Substitute inside macro token streams (e.g. json!(), dev_log!()).
-	/// The default VisitMut does NOT recurse into Macro::tokens.
+	/// Substitute inside a macro's token stream. The default visit does not
+	/// descend into `Macro::tokens`.
 	fn visit_expr_macro_mut(&mut self, Node:&mut syn::ExprMacro) {
-		if self.Substituted {
-			return;
+		match self.Substituted {
+			true => return,
+
+			false => {}
 		}
 
-		let ReplacementTokens = ExprToTokenStream(self.Replacement);
+		let Replacement = ExprToTokenStream(self.Replacement);
 
-		let (NewTokens, Found) = SubstituteInTokenStream(
-			Node.mac.tokens.clone(),
-			self.Target,
-			&ReplacementTokens,
-		);
+		let (Tokens, Found) =
+			SubstituteInTokenStream(Node.mac.tokens.clone(), self.Target, &Replacement);
 
-		if Found {
-			Node.mac.tokens = NewTokens;
+		match Found {
+			true => {
+				Node.mac.tokens = Tokens;
 
-			self.Substituted = true;
+				self.Substituted = true;
+			}
+
+			false => {}
 		}
 	}
 
-	/// syn v2 separates top-level macro statements (dev_log!("{}", X);) into
-	/// Stmt::Macro(StmtMacro), which is never routed through
-	/// visit_expr_macro_mut. Mirror the same substitution here.
+	/// A top-level macro statement is never routed through the expression
+	/// visitor, so the same substitution is mirrored here.
 	fn visit_stmt_macro_mut(&mut self, Node:&mut syn::StmtMacro) {
-		if self.Substituted {
-			return;
+		match self.Substituted {
+			true => return,
+
+			false => {}
 		}
 
-		let ReplacementTokens = ExprToTokenStream(self.Replacement);
+		let Replacement = ExprToTokenStream(self.Replacement);
 
-		let (NewTokens, Found) = SubstituteInTokenStream(
-			Node.mac.tokens.clone(),
-			self.Target,
-			&ReplacementTokens,
-		);
+		let (Tokens, Found) =
+			SubstituteInTokenStream(Node.mac.tokens.clone(), self.Target, &Replacement);
 
-		if Found {
-			Node.mac.tokens = NewTokens;
+		match Found {
+			true => {
+				Node.mac.tokens = Tokens;
 
-			self.Substituted = true;
+				self.Substituted = true;
+			}
+
+			false => {}
 		}
 	}
 
-	// Skip inner blocks that shadow Target - mirrors Count logic.
+	// Skip an inner block that shadows the target, mirroring the count.
 	fn visit_block_mut(&mut self, Block:&mut syn::Block) {
-		if BlockShadowsTarget(&Block.stmts, self.Target) {
-			return;
-		}
+		match BlockShadowsTarget(&Block.stmts, self.Target) {
+			true => {}
 
-		syn::visit_mut::visit_block_mut(self, Block);
+			false => syn::visit_mut::visit_block_mut(self, Block),
+		}
 	}
 
-	// Skip closures whose parameter shadows Target.
+	// Skip a closure whose parameter shadows the target.
 	fn visit_expr_closure_mut(&mut self, Node:&mut syn::ExprClosure) {
-		if ClosureParamShadows(Node, self.Target) {
-			return;
+		match ClosureParamShadows(Node, self.Target) {
+			true => {}
+
+			false => syn::visit_mut::visit_expr_closure_mut(self, Node),
+		}
+	}
+}
+
+/// The token stream an expression renders to.
+fn ExprToTokenStream(E:&Expr) -> TokenStream {
+	let mut Tokens = TokenStream::new();
+
+	E.to_tokens(&mut Tokens);
+
+	Tokens
+}
+
+/// Replace the first matching identifier token, descending into groups.
+fn SubstituteInTokenStream(
+	Tokens:TokenStream,
+
+	Target:&str,
+
+	Replacement:&TokenStream,
+) -> (TokenStream, bool) {
+	let mut Result:Vec<TokenTree> = Vec::new();
+
+	let mut Found = false;
+
+	for Tree in Tokens {
+		match Found {
+			true => {
+				Result.push(Tree);
+
+				continue;
+			}
+
+			false => {}
 		}
 
-		syn::visit_mut::visit_expr_closure_mut(self, Node);
+		match Tree {
+			TokenTree::Ident(ref Ident) if Ident.to_string() == Target => {
+				Result.extend(Replacement.clone());
+
+				Found = true;
+			},
+
+			TokenTree::Group(Group) => {
+				let (Stream, Inner) =
+					SubstituteInTokenStream(Group.stream(), Target, Replacement);
+
+				match Inner {
+					true => Found = true,
+
+					false => {}
+				}
+
+				Result.push(TokenTree::Group(proc_macro2::Group::new(
+					Group.delimiter(),
+					Stream,
+				)));
+			},
+
+			Other => Result.push(Other),
+		}
 	}
+
+	(Result.into_iter().collect(), Found)
+}
+
+/// Whether the expression is a bare path naming the target.
+fn IsTargetIdent(E:&Expr, Target:&str) -> bool {
+	match E {
+		Expr::Path(Path) => match Path.qself.is_none() {
+			true => match Path.path.get_ident() {
+				Some(Ident) => Ident == Target,
+
+				None => false,
+			},
+
+			false => false,
+		},
+
+		_ => false,
+	}
+}
+
+/// Whether the expression must be wrapped when it becomes an operand.
+fn NeedsParen(E:&Expr) -> bool {
+	matches!(
+		E,
+		Expr::Binary(_) | Expr::Range(_) | Expr::Closure(_) | Expr::Cast(_)
+	)
+}
+
+/// Whether any statement re-declares the target.
+fn BlockShadowsTarget(Stmts:&[Stmt], Target:&str) -> bool {
+	Stmts.iter().any(|Statement| match Statement {
+		Stmt::Local(Local) => match &Local.pat {
+			syn::Pat::Ident(Ident) => Ident.ident == Target,
+
+			_ => false,
+		},
+
+		_ => false,
+	})
+}
+
+/// Whether a closure parameter re-declares the target.
+fn ClosureParamShadows(Closure:&syn::ExprClosure, Target:&str) -> bool {
+	Closure.inputs.iter().any(|Input| match Input {
+		syn::Pat::Ident(Ident) => Ident.ident == Target,
+
+		_ => false,
+	})
 }

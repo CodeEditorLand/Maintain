@@ -19,7 +19,7 @@
 //   [SPECIAL]   - edge cases, options, or behavioural contracts.
 //=============================================================================//
 
-use Maintain::Eliminate::{Definition::Options, Transform};
+use Maintain::Eliminate::{Options, Transform};
 
 // ---------------------------------------------------------------------------
 // Test helpers
@@ -27,9 +27,9 @@ use Maintain::Eliminate::{Definition::Options, Transform};
 
 /// Run the elimination transform and return the output (or the pretty-printed
 /// original if nothing changed).
-fn transform(Src:&str) -> String { transform_with(Src, Options::default()) }
+fn transform(Src:&str) -> String { transform_with(Src, Options::Struct::Default()) }
 
-fn transform_with(Src:&str, Opts:Options) -> String {
+fn transform_with(Src:&str, Opts:Options::Struct) -> String {
 	Transform::Run::Fn(Src, &Opts).expect("transform failed").unwrap_or_else(
 		|| {
 			let Ast:syn::File = syn::parse_str(Src).unwrap();
@@ -51,7 +51,7 @@ fn assert_eliminates(Input:&str, Expected:&str) {
 }
 
 fn assert_unchanged(Input:&str) {
-	let Opts = Options::default();
+	let Opts = Options::Struct::Default();
 
 	let Result = Transform::Run::Fn(Input, &Opts).expect("transform");
 
@@ -312,7 +312,7 @@ fn SizeThresholdKept() {
 	let Input =
 		"fn f() { let X = a + b + c + d + e + f + g + h + i + j; use_x(X); }";
 
-	let Opts = Options { MaxSize:5, ..Options::default() };
+	let Opts = Options::Struct { MaxSize:5, ..Options::Struct::Default() };
 
 	let Result = Transform::Run::Fn(Input, &Opts).expect("transform");
 
@@ -343,7 +343,7 @@ fn LetElseKept() {
 /// (17) A file with no single-use variables returns `None` (no write needed).
 #[test]
 fn AlreadyMinimalReturnsNone() {
-	let Opts = Options::default();
+	let Opts = Options::Struct::Default();
 
 	let Src = "fn f() { let X = foo(); bar(X); baz(X); }";
 
@@ -359,7 +359,7 @@ fn EmptyFnNoCrash() { assert_unchanged("fn foo() {}"); }
 /// (25) Applying the transform twice produces the same output (idempotent).
 #[test]
 fn Idempotent() {
-	let Opts = Options::default();
+	let Opts = Options::Struct::Default();
 
 	let Src = r#"fn f() { let X = 5; println!("{}", X); }"#;
 
@@ -384,7 +384,7 @@ fn AttributedLetInlinedWhenOptIn() {
 
 	let Expected = "fn f() { g(5); }";
 
-	let Opts = Options { InlineComments:true, ..Options::default() };
+	let Opts = Options::Struct { InlineComments:true, ..Options::Struct::Default() };
 
 	assert_eq!(transform_with(Input, Opts), norm(Expected));
 }
@@ -399,7 +399,7 @@ fn AttributedLetKeptByDefault() {
         g(X);
     }"#;
 
-	let Opts = Options::default();
+	let Opts = Options::Struct::Default();
 
 	let Result = Transform::Run::Fn(Input, &Opts).unwrap();
 

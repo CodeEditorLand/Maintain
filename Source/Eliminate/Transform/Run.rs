@@ -31,7 +31,7 @@ pub fn Fn(
 
 	Options:&crate::Eliminate::Options::Struct,
 ) -> Result::Type<Option<String>> {
-	let mut Ast:syn::File = syn::parse_str(Source)
+	let mut AST:syn::File = syn::parse_str(Source)
 		.map_err(|Cause| Error::Enum::Parse {
 			Path:String::new(),
 
@@ -41,9 +41,9 @@ pub fn Fn(
 	let mut AnyChanged = false;
 
 	for _ in 0..MaxIterations {
-		let mut Eliminator = Inline::Eliminator::Struct::new(Options);
+		let mut Eliminator = Inline::Eliminator::Struct::New(Options);
 
-		syn::visit_mut::visit_file_mut(&mut Eliminator, &mut Ast);
+		syn::visit_mut::visit_file_mut(&mut Eliminator, &mut AST);
 
 		match Eliminator.Changed {
 			true => AnyChanged = true,
@@ -58,11 +58,11 @@ pub fn Fn(
 		false => return Ok(None),
 	}
 
-	match TryPatchSource::Fn(Source, &Ast) {
+	match TryPatchSource::Fn(Source, &AST) {
 		Some(Patched) => return Ok(Some(Patched)),
 
 		None => {}
 	}
 
-	Ok(Some(prettyplease::unparse(&Ast)))
+	Ok(Some(prettyplease::unparse(&AST)))
 }

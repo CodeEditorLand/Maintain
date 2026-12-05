@@ -1,56 +1,58 @@
-//! Reference counting for let-binding candidates.
+
+//! # Eliminate::Transform::Count: how often a name is read
 //!
-//! Counts how many times a named identifier is referenced in a slice of
-//! statements, respecting:
-//! - Top-level shadowing: a second `let <target> = ...` at the same scope depth
-//!   stops the count.
-//! - Inner-block shadowing: if an inner block re-introduces the name, all
-//!   references inside that block are excluded (conservative).
-//! - Macro token streams: identifiers inside json!(), dev_log!(), and other
-//!   macro invocations are counted via raw token-tree scanning.
-//! - Closure captures: references inside a closure body set InClosure.
-//! - Loop bodies: references inside for/while/loop bodies set InLoop.
+//! ## What this is
+//!
+//! The reference count of one identifier across a slice of statements, plus
+//! the two facts that make a count of one unsafe: the name is read inside a
+//! closure body, or inside a loop body.
+//!
+//! ## Why it exists
+//!
+//! A single read is the whole premise of inlining. Counting stops at a
+//! shadow, skips an inner block that re-declares the name, and scans macro
+//! token streams, because `dev_log!("{}", X)` reads `X` just as plainly as
+//! an expression does.
+//!
+//! ## What it refuses
+//!
+//! - A shadowed read: counting stops at the re-declaration.
+//! - A closure capture: a read inside a closure is reported, not counted
+//!   away.
+//! - A loop body: a read there is reported so the caller keeps the binding.
+//! - A literal miss: a format string's implicit `{X}` is scanned as a read.
+//!
+//! Implementation detail: `IsTopLevelShadow`, `ExprCounter`,
+//! `CountIdentsInTokenStream`, `CountIdentInFormatLiteral`,
+//! `BlockShadowsTarget` and `ClosureParamShadows` are the walk this file
+//! alone performs.
 
 use proc_macro2::{TokenStream, TokenTree};
 use syn::{
 	Pat,
 	Stmt,
 	visit::{
-		Visit,
-		visit_block,
-		visit_expr_closure,
-		visit_expr_for_loop,
-		visit_expr_loop,
-		visit_expr_while,
+		Visit, visit_block, visit_expr_closure, visit_expr_for_loop,
+		visit_expr_loop, visit_expr_while,
 	},
 };
 
-// ---------------------------------------------------------------------------
-// Public API
-// ---------------------------------------------------------------------------
-
-/// Count references to Target in Stmts.
+/// Count the reads of `Target` in `Stmts`.
 ///
-/// Returns (count, in_closure, in_loop).
-///
-/// - count      : number of times the identifier is referenced (plain
-///   expressions and macro token streams).
-/// - in_closure : true when at least one reference occurs inside a closure body
-///   (even if count == 1).
-/// - in_loop    : true when at least one reference occurs inside the body of a
-///   for, while, or loop expression (even if count == 1).
-///
-/// Counting stops when a top-level `let <target> = ...` shadow is encountered.
-pub fn CountReferences(Target:&str, Stmts:&[Stmt]) -> (usize, bool, bool) {
-	let mut TotalCount = 0usize;
+/// Returns the count, whether a read sits inside a closure body, and whether
+/// a read sits inside a loop body.
+pub fn Fn(Target:&str, Stmts:&[Stmt]) -> (usize, bool, bool) {
+	let mut Total = 0usize;
 
 	let mut InClosure = false;
 
 	let mut InLoop = false;
 
-	for Stmt in Stmts {
-		if IsTopLevelShadow(Stmt, Target) {
-			break;
+	for Statement in Stmts {
+		match IsTopLevelShadow(Statement, Target) {
+			true => break,
+
+			false => {}
 		}
 
 		let mut Counter = ExprCounter {
@@ -65,112 +67,137 @@ pub fn CountReferences(Target:&str, Stmts:&[Stmt]) -> (usize, bool, bool) {
 			InsideLoop:false,
 		};
 
-		Counter.visit_stmt(Stmt);
+		Counter.visit_stmt(Statement);
 
-		TotalCount += Counter.Count;
+		Total += Counter.Count;
 
-		if Counter.InClosure {
-			InClosure = true;
+		match Counter.InClosure {
+			true => InClosure = true,
+
+			false => {}
 		}
 
-		if Counter.InLoop {
-			InLoop = true;
+		match Counter.InLoop {
+			true => InLoop = true,
+
+			false => {}
 		}
 	}
 
-	(TotalCount, InClosure, InLoop)
+	(Total, InClosure, InLoop)
 }
 
-// ---------------------------------------------------------------------------
-// Internals
-// ---------------------------------------------------------------------------
-
+/// Whether the statement re-declares `Target` at this scope depth.
 fn IsTopLevelShadow(Stmt:&Stmt, Target:&str) -> bool {
-	if let Stmt::Local(Local) = Stmt {
-		if let Pat::Ident(P) = &Local.pat {
-			return P.ident == Target;
-		}
-	}
+	match Stmt {
+		Stmt::Local(Local) => match &Local.pat {
+			Pat::Ident(Ident) => Ident.ident == Target,
 
-	false
+			_ => false,
+		},
+
+		_ => false,
+	}
 }
 
+/// The visitor that counts one identifier.
 struct ExprCounter<'a> {
 	Target:&'a str,
 
 	Count:usize,
 
-	/// True when a reference to Target was found inside a closure body.
+	/// True when a read of the target sits inside a closure body.
 	InClosure:bool,
 
-	/// True when a reference to Target was found inside a loop body.
+	/// True when a read of the target sits inside a loop body.
 	InLoop:bool,
 
-	/// Internal flag: true when the visitor is currently descending inside
-	/// a for/while/loop body.
+	/// True while the visitor is descending inside a loop body.
 	InsideLoop:bool,
 }
 
 impl<'ast> Visit<'ast> for ExprCounter<'ast> {
 	fn visit_expr_path(&mut self, Node:&'ast syn::ExprPath) {
-		if let Some(Ident) = Node.path.get_ident() {
-			if Ident == self.Target {
-				self.Count += 1;
+		match Node.path.get_ident() {
+			Some(Ident) => match Ident == self.Target {
+				true => {
+					self.Count += 1;
 
-				if self.InsideLoop {
-					self.InLoop = true;
-				}
-			}
+					match self.InsideLoop {
+						true => self.InLoop = true,
+
+						false => {}
+					}
+				},
+
+				false => {}
+			},
+
+			None => {}
 		}
 	}
 
 	fn visit_expr_macro(&mut self, Node:&'ast syn::ExprMacro) {
 		let Found = CountIdentsInTokenStream(&Node.mac.tokens, self.Target);
 
-		if Found > 0 {
-			self.Count += Found;
+		match Found > 0 {
+			true => {
+				self.Count += Found;
 
-			if self.InsideLoop {
-				self.InLoop = true;
+				match self.InsideLoop {
+					true => self.InLoop = true,
+
+					false => {}
+				}
 			}
+
+			false => {}
 		}
 	}
 
 	fn visit_stmt_macro(&mut self, Node:&'ast syn::StmtMacro) {
 		let Found = CountIdentsInTokenStream(&Node.mac.tokens, self.Target);
 
-		if Found > 0 {
-			self.Count += Found;
+		match Found > 0 {
+			true => {
+				self.Count += Found;
 
-			if self.InsideLoop {
-				self.InLoop = true;
+				match self.InsideLoop {
+					true => self.InLoop = true,
+
+					false => {}
+				}
 			}
+
+			false => {}
 		}
 	}
 
 	fn visit_block(&mut self, Node:&'ast syn::Block) {
-		if BlockShadowsTarget(&Node.stmts, self.Target) {
-			return;
-		}
+		match BlockShadowsTarget(&Node.stmts, self.Target) {
+			true => {}
 
-		visit_block(self, Node);
+			false => visit_block(self, Node),
+		}
 	}
 
 	fn visit_expr_closure(&mut self, Node:&'ast syn::ExprClosure) {
-		if ClosureParamShadows(Node, self.Target) {
-			return;
-		}
+		match ClosureParamShadows(Node, self.Target) {
+			true => {}
 
-		let CountBefore = self.Count;
+			false => {
+				let Before = self.Count;
 
-		visit_expr_closure(self, Node);
+				visit_expr_closure(self, Node);
 
-		if self.Count > CountBefore {
-			self.InClosure = true;
+				match self.Count > Before {
+					true => self.InClosure = true,
+
+					false => {}
+				}
+			}
 		}
 	}
-
-	// Set InsideLoop before descending into the three loop-body variants.
 
 	fn visit_expr_for_loop(&mut self, Node:&'ast syn::ExprForLoop) {
 		let Saved = self.InsideLoop;
@@ -203,37 +230,44 @@ impl<'ast> Visit<'ast> for ExprCounter<'ast> {
 	}
 }
 
-pub fn CountIdentsInTokenStream(Tokens:&TokenStream, Target:&str) -> usize {
+/// Count the identifiers in a macro's token stream, descending into groups.
+fn CountIdentsInTokenStream(Tokens:&TokenStream, Target:&str) -> usize {
 	let mut Count = 0;
 
 	for Tree in Tokens.clone() {
 		match Tree {
-			TokenTree::Ident(I) if I.to_string() == Target => Count += 1,
-
-			TokenTree::Group(G) => {
-				Count += CountIdentsInTokenStream(&G.stream(), Target)
+			TokenTree::Ident(Ident) if Ident.to_string() == Target => {
+				Count += 1;
 			},
 
-			TokenTree::Literal(Lit) => {
-				Count += CountIdentInFormatLiteral(&Lit.to_string(), Target)
+			TokenTree::Group(Group) => {
+				Count += CountIdentsInTokenStream(&Group.stream(), Target);
 			},
 
-			_ => {},
+			TokenTree::Literal(Literal) => {
+				Count +=
+					CountIdentInFormatLiteral(&Literal.to_string(), Target);
+			},
+
+			_ => {}
 		}
 	}
 
 	Count
 }
 
-pub fn CountIdentInFormatLiteral(Lit:&str, Target:&str) -> usize {
-	if !Lit.starts_with('"') && !Lit.starts_with('r') {
-		return 0;
+/// Count the implicit `{Target}` captures inside one format literal.
+fn CountIdentInFormatLiteral(Literal:&str, Target:&str) -> usize {
+	match Literal.starts_with('"') || Literal.starts_with('r') {
+		true => {}
+
+		false => return 0,
 	}
 
-	let Inner:&str = if Lit.starts_with('"') {
-		&Lit[1..Lit.len().saturating_sub(1)]
-	} else {
-		Lit
+	let Inner:&str = match Literal.starts_with('"') {
+		true => &Literal[1..Literal.len().saturating_sub(1)],
+
+		false => Literal,
 	};
 
 	let SearchFor = format!("{{{Target}");
@@ -242,24 +276,38 @@ pub fn CountIdentInFormatLiteral(Lit:&str, Target:&str) -> usize {
 
 	let Bytes = Inner.as_bytes();
 
-	let PatBytes = SearchFor.as_bytes();
+	let Pattern = SearchFor.as_bytes();
 
 	let mut Pos = 0usize;
 
-	while Pos + PatBytes.len() <= Bytes.len() {
-		if Bytes[Pos..].starts_with(PatBytes) {
-			let IsEscaped = Pos > 0 && Bytes[Pos - 1] == b'{';
+	while Pos + Pattern.len() <= Bytes.len() {
+		match Bytes[Pos..].starts_with(Pattern) {
+			true => {
+				let IsEscaped = Pos > 0 && Bytes[Pos - 1] == b'{';
 
-			if !IsEscaped {
-				let After = &Bytes[Pos + PatBytes.len()..];
+				match IsEscaped {
+					true => {}
 
-				if After
-					.first()
-					.map_or(false, |&B| B == b'}' || B == b':' || B == b'!')
-				{
-					Count += 1;
+					false => {
+						let After = &Bytes[Pos + Pattern.len()..];
+
+						match After.first() {
+							Some(Next) => match *Next == b'}'
+								|| *Next == b':'
+								|| *Next == b'!'
+							{
+								true => Count += 1,
+
+								false => {}
+							},
+
+							None => {}
+						}
+					}
 				}
 			}
+
+			false => {}
 		}
 
 		Pos += 1;
@@ -268,40 +316,45 @@ pub fn CountIdentInFormatLiteral(Lit:&str, Target:&str) -> usize {
 	Count
 }
 
+/// Whether any statement re-declares `Target`.
 fn BlockShadowsTarget(Stmts:&[Stmt], Target:&str) -> bool {
-	Stmts.iter().any(|S| IsTopLevelShadow(S, Target))
-}
+	Stmts.iter().any(|Statement| {
+		match IsTopLevelShadow(Statement, Target) {
+			true => true,
 
-fn ClosureParamShadows(Closure:&syn::ExprClosure, Target:&str) -> bool {
-	Closure.inputs.iter().any(|P| {
-		if let Pat::Ident(PIdent) = P { PIdent.ident == Target } else { false }
+			false => false,
+		}
 	})
 }
 
-// ---------------------------------------------------------------------------
-// Unit tests
-// ---------------------------------------------------------------------------
+/// Whether a closure parameter re-declares `Target`.
+fn ClosureParamShadows(Closure:&syn::ExprClosure, Target:&str) -> bool {
+	Closure.inputs.iter().any(|Input| match Input {
+		Pat::Ident(Ident) => Ident.ident == Target,
+
+		_ => false,
+	})
+}
 
 #[cfg(test)]
 mod Tests {
-
 	use super::*;
 
 	fn Stmts(Src:&str) -> Vec<Stmt> {
 		let File:syn::File = syn::parse_str(Src).expect("parse");
 
-		if let syn::Item::Fn(F) = &File.items[0] {
-			return F.block.stmts.clone();
-		}
+		match &File.items[0] {
+			syn::Item::Fn(Found) => Found.block.stmts.clone(),
 
-		vec![]
+			_ => vec![],
+		}
 	}
 
 	#[test]
 	fn SingleUse() {
 		let S = Stmts("fn f() { let X = 1; g(X); }");
 
-		let (Count, InClosure, InLoop) = CountReferences("X", &S[1..]);
+		let (Count, InClosure, InLoop) = Fn("X", &S[1..]);
 
 		assert_eq!(Count, 1);
 
@@ -314,7 +367,7 @@ mod Tests {
 	fn MultiUse() {
 		let S = Stmts("fn f() { let X = foo(); bar(X); baz(X); }");
 
-		let (Count, ..) = CountReferences("X", &S[1..]);
+		let (Count, ..) = Fn("X", &S[1..]);
 
 		assert_eq!(Count, 2);
 	}
@@ -323,7 +376,7 @@ mod Tests {
 	fn ZeroUse() {
 		let S = Stmts("fn f() { let X = 1; g(1); }");
 
-		let (Count, ..) = CountReferences("X", &S[1..]);
+		let (Count, ..) = Fn("X", &S[1..]);
 
 		assert_eq!(Count, 0);
 	}
@@ -332,7 +385,7 @@ mod Tests {
 	fn ShadowStops() {
 		let S = Stmts("fn f() { let X = 1; f(X); let X = 2; g(X); }");
 
-		let (Count, ..) = CountReferences("X", &S[1..]);
+		let (Count, ..) = Fn("X", &S[1..]);
 
 		assert_eq!(Count, 1);
 	}
@@ -341,7 +394,7 @@ mod Tests {
 	fn MacroCountsAsUse() {
 		let S = Stmts(r#"fn f() { let URI = "x"; dev_log!("{}", URI); }"#);
 
-		let (Count, ..) = CountReferences("URI", &S[1..]);
+		let (Count, ..) = Fn("URI", &S[1..]);
 
 		assert_eq!(Count, 1);
 	}
@@ -356,9 +409,9 @@ mod Tests {
             }"#,
 		);
 
-		let (Count, ..) = CountReferences("URI", &S[1..]);
+		let (Count, ..) = Fn("URI", &S[1..]);
 
-		assert_eq!(Count, 2, "URI used in macro + expression must count as 2");
+		assert_eq!(Count, 2, "URI used in macro + expression counts as 2");
 	}
 
 	#[test]
@@ -370,7 +423,7 @@ mod Tests {
             }"#,
 		);
 
-		let (Count, ..) = CountReferences("DataString", &S[1..]);
+		let (Count, ..) = Fn("DataString", &S[1..]);
 
 		assert_eq!(Count, 1);
 	}
@@ -384,21 +437,20 @@ mod Tests {
             }"#,
 		);
 
-		let (Count, ..) = CountReferences("X", &S[1..]);
+		let (Count, ..) = Fn("X", &S[1..]);
 
 		assert_eq!(Count, 2);
 	}
 
 	#[test]
 	fn ClosureCaptureDetected() {
-		let S =
-			Stmts("fn f() { let X = heavy(); let F = move || X; call(F); }");
+		let S = Stmts("fn f() { let X = heavy(); let F = move || X; call(F); }");
 
-		let (Count, InClosure, _) = CountReferences("X", &S[1..]);
+		let (Count, InClosure, _) = Fn("X", &S[1..]);
 
 		assert_eq!(Count, 1);
 
-		assert!(InClosure, "X used inside closure should set InClosure");
+		assert!(InClosure, "X used inside closure sets InClosure");
 	}
 
 	#[test]
@@ -410,7 +462,7 @@ mod Tests {
             }"#,
 		);
 
-		let (Count, ..) = CountReferences("X", &S[1..]);
+		let (Count, ..) = Fn("X", &S[1..]);
 
 		assert_eq!(Count, 0);
 	}
@@ -419,18 +471,13 @@ mod Tests {
 	fn ClosureParamShadowSkipped() {
 		let S = Stmts("fn f() { let X = 5; let _ = |X| X + 1; g(0); }");
 
-		let (Count, InClosure, _) = CountReferences("X", &S[1..]);
+		let (Count, InClosure, _) = Fn("X", &S[1..]);
 
 		assert_eq!(Count, 0);
 
 		assert!(!InClosure);
 	}
 
-	// Loop-body tests
-
-	/// X used only inside a for loop body: count=1 but InLoop=true.
-	/// The binding must not be inlined because that would move the initialiser
-	/// expression inside the loop, changing evaluation semantics.
 	#[test]
 	fn LoopBodySetsInLoop() {
 		let S = Stmts(
@@ -440,11 +487,11 @@ mod Tests {
             }"#,
 		);
 
-		let (Count, _, InLoop) = CountReferences("X", &S[1..]);
+		let (Count, _, InLoop) = Fn("X", &S[1..]);
 
 		assert_eq!(Count, 1);
 
-		assert!(InLoop, "X used inside for body must set InLoop");
+		assert!(InLoop, "X used inside for body sets InLoop");
 	}
 
 	#[test]
@@ -456,11 +503,11 @@ mod Tests {
             }"#,
 		);
 
-		let (Count, _, InLoop) = CountReferences("X", &S[1..]);
+		let (Count, _, InLoop) = Fn("X", &S[1..]);
 
 		assert_eq!(Count, 1);
 
-		assert!(InLoop, "X used inside while body must set InLoop");
+		assert!(InLoop, "X used inside while body sets InLoop");
 	}
 
 	#[test]
@@ -472,25 +519,22 @@ mod Tests {
             }"#,
 		);
 
-		let (Count, _, InLoop) = CountReferences("X", &S[1..]);
+		let (Count, _, InLoop) = Fn("X", &S[1..]);
 
 		assert_eq!(Count, 1);
 
-		assert!(InLoop, "X used inside loop body must set InLoop");
+		assert!(InLoop, "X used inside loop body sets InLoop");
 	}
 
-	/// X used outside any loop: InLoop must be false.
 	#[test]
 	fn OutsideLoopNotFlagged() {
 		let S = Stmts("fn f() { let X = 1; g(X); }");
 
-		let (_, _, InLoop) = CountReferences("X", &S[1..]);
+		let (_, _, InLoop) = Fn("X", &S[1..]);
 
 		assert!(!InLoop);
 	}
 
-	/// X used both inside and outside a loop: count=2, InLoop=true.
-	/// Still ineligible (count != 1).
 	#[test]
 	fn UsedInsideAndOutsideLoop() {
 		let S = Stmts(
@@ -501,14 +545,12 @@ mod Tests {
             }"#,
 		);
 
-		let (Count, _, InLoop) = CountReferences("X", &S[1..]);
+		let (Count, _, InLoop) = Fn("X", &S[1..]);
 
 		assert_eq!(Count, 2);
 
 		assert!(InLoop);
 	}
-
-	// Format literal tests (unchanged)
 
 	#[test]
 	fn FormatLiteralBasicCapture() {
@@ -549,9 +591,9 @@ mod Tests {
 	fn ImplicitCaptureSingleUse() {
 		let S = Stmts(r#"fn f() { let X = 5; println!("{X}"); }"#);
 
-		let (Count, ..) = CountReferences("X", &S[1..]);
+		let (Count, ..) = Fn("X", &S[1..]);
 
-		assert_eq!(Count, 1, "implicit capture {X} must count as one use");
+		assert_eq!(Count, 1, "implicit capture {X} counts as one use");
 	}
 
 	#[test]
@@ -564,9 +606,9 @@ mod Tests {
             }"#,
 		);
 
-		let (Count, ..) = CountReferences("X", &S[1..]);
+		let (Count, ..) = Fn("X", &S[1..]);
 
-		assert_eq!(Count, 2, "old-style + implicit capture must count as 2");
+		assert_eq!(Count, 2, "old-style + implicit capture counts as 2");
 	}
 
 	#[test]
@@ -579,7 +621,7 @@ mod Tests {
             }"#,
 		);
 
-		let (Count, ..) = CountReferences("X", &S[1..]);
+		let (Count, ..) = Fn("X", &S[1..]);
 
 		assert_eq!(Count, 2);
 	}
@@ -594,7 +636,7 @@ mod Tests {
             }"#,
 		);
 
-		let (Count, ..) = CountReferences("URI", &S[1..]);
+		let (Count, ..) = Fn("URI", &S[1..]);
 
 		assert_eq!(Count, 2);
 	}
@@ -603,7 +645,7 @@ mod Tests {
 	fn TwoSeparateStmtsMultiUse() {
 		let S = Stmts("fn f() { let X = foo(); bar(X); baz(X); }");
 
-		let (Count, ..) = CountReferences("X", &S[1..]);
+		let (Count, ..) = Fn("X", &S[1..]);
 
 		assert_eq!(Count, 2);
 	}
@@ -612,7 +654,7 @@ mod Tests {
 	fn TwoUsesInSameCall() {
 		let S = Stmts("fn f() { let X = foo(); bar(X, X); }");
 
-		let (Count, ..) = CountReferences("X", &S[1..]);
+		let (Count, ..) = Fn("X", &S[1..]);
 
 		assert_eq!(Count, 2);
 	}

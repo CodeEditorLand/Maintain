@@ -1,23 +1,42 @@
-//! Extract a directly nested `Block` from a statement for recursion.
 
+//! # Eliminate::Transform::StmtNestedBlock: the block a statement owns
+//!
+//! ## What this is
+//!
+//! Return the block a statement's expression carries, for the six expression
+//! forms that own one: block, `if`, `loop`, `while`, `for` and `unsafe`.
+//!
+//! ## Why it exists
+//!
+//! The preserve path rewrites text, so a binding inside a nested block has
+//! to be found by descending. This is the one place that knows which
+//! expressions are worth descending into.
+//!
+//! ## What it refuses
+//!
+//! - A match arm: its bodies are not returned.
+//! - A closure body: a captured binding is not a candidate.
+//! - A panic: an expression with no block is `None`.
+
+/// The block a statement's expression owns, when it owns one.
 pub fn Fn(Stmt:&syn::Stmt) -> Option<&syn::Block> {
-	if let syn::Stmt::Expr(Expr, _) = Stmt {
-		match Expr {
-			syn::Expr::Block(B) => return Some(&B.block),
+	match Stmt {
+		syn::Stmt::Expr(Expr, _) => match Expr {
+			syn::Expr::Block(Block) => Some(&Block.block),
 
-			syn::Expr::If(I) => return Some(&I.then_branch),
+			syn::Expr::If(Branch) => Some(&Branch.then_branch),
 
-			syn::Expr::Loop(L) => return Some(&L.body),
+			syn::Expr::Loop(Loop) => Some(&Loop.body),
 
-			syn::Expr::While(W) => return Some(&W.body),
+			syn::Expr::While(While) => Some(&While.body),
 
-			syn::Expr::ForLoop(F) => return Some(&F.body),
+			syn::Expr::ForLoop(Loop) => Some(&Loop.body),
 
-			syn::Expr::Unsafe(U) => return Some(&U.block),
+			syn::Expr::Unsafe(Unsafe) => Some(&Unsafe.block),
 
-			_ => {},
-		}
+			_ => None,
+		},
+
+		_ => None,
 	}
-
-	None
 }

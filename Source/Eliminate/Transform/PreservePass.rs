@@ -29,14 +29,14 @@ pub fn Fn(
 
 	Options:&crate::Eliminate::Options::Struct,
 ) -> Result::Type<Option<String>> {
-	let Ast:syn::File = syn::parse_str(Working)
+	let AST:syn::File = syn::parse_str(Working)
 		.map_err(|Cause| Error::Enum::Parse {
 			Path:String::new(),
 
 			Source:Cause,
 		})?;
 
-	for Item in &Ast.items {
+	for Item in &AST.items {
 		let Found = TryItemPreserve::Fn(Item, Working, Options)?;
 
 		match Found {
