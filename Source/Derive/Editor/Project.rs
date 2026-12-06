@@ -30,12 +30,12 @@
 //!   domain `Extract` declared, and that declaration is recorded in
 //!   `Diagnostic::Note`.
 //!
-//! Schema index: `Project` declares `Neil.BehaviouralIR/0`.
+//! Schema index: `Project` declares `Land.BehaviouralIR/0`.
 
 use serde::{Deserialize, Serialize};
 
 /// The schema version this module declares.
-pub const SCHEMA:&str = "Neil.BehaviouralIR/0";
+pub const SCHEMA:&str = "Land.BehaviouralIR/0";
 
 /// One selected source module, projected.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]

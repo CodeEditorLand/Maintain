@@ -233,7 +233,7 @@ fn SubstituteInTokenStream(
 		}
 
 		match Tree {
-			TokenTree::Identifier(ref Identifier) if Identifier == Target => {
+			TokenTree::Ident(ref Identifier) if Identifier == Target => {
 				Result.extend(Replacement.clone());
 
 				Found = true;
@@ -300,7 +300,7 @@ fn BlockShadowsTarget(Stmts:&[Stmt], Target:&str) -> bool {
 		match Statement {
 			Stmt::Local(Local) => {
 				match &Local.pat {
-					syn::Pat::Identifier(Identifier) => Identifier.ident == Target,
+					syn::Pat::Ident(Identifier) => Identifier.ident == Target,
 
 					_ => false,
 				}
@@ -315,7 +315,7 @@ fn BlockShadowsTarget(Stmts:&[Stmt], Target:&str) -> bool {
 fn ClosureParamShadows(Closure:&syn::ExprClosure, Target:&str) -> bool {
 	Closure.inputs.iter().any(|Input| {
 		match Input {
-			syn::Pat::Identifier(Identifier) => Identifier.ident == Target,
+			syn::Pat::Ident(Identifier) => Identifier.ident == Target,
 
 			_ => false,
 		}

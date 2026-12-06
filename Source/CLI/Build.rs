@@ -75,7 +75,7 @@ pub struct Struct {
 		global = true,
 		action = clap::ArgAction::Append
 	)]
-	pub Environment:Vec<(String, String)>,
+	pub EnvironmentOverride:Vec<(String, String)>,
 
 	/// Print the resolved configuration and build nothing.
 	#[arg(long = "DryRun", global = true)]

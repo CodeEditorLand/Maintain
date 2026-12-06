@@ -129,7 +129,7 @@ fn Run(
 	Header(&Resolved, Entry);
 
 	// Resolve the environment with the dual-path merge.
-	let EnvironmentVariables = Dual(Entry, Config, Argument.MergeEnvironment, &Argument.Environment);
+	let EnvironmentVariables = Dual(Entry, Config, Argument.MergeEnvironment, &Argument.EnvironmentOverride);
 
 	// Apply the explicit flag overrides.
 	let EnvironmentVariables = Overrides(
@@ -726,7 +726,7 @@ fn Overrides(
 
 	NodeVersion:&Option<String>,
 
-	Environment:&Option<String>,
+	EnvironmentName:&Option<String>,
 
 	Dependency:&Option<String>,
 ) -> HashMap<String, String> {
@@ -757,7 +757,7 @@ fn Overrides(
 		None => {},
 	}
 
-	match Environment {
+	match EnvironmentName {
 		Some(Value) => {
 			Environment.insert("NODE_ENV".to_string(), Value.clone());
 		},

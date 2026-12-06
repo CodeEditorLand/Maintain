@@ -76,7 +76,7 @@ pub struct Struct {
 		global = true,
 		action = clap::ArgAction::Append
 	)]
-	pub Environment:Vec<(String, String)>,
+	pub EnvironmentOverride:Vec<(String, String)>,
 
 	/// Rebuild and restart the development server on a change.
 	#[arg(long = "HotReload", default_value = "true", global = true)]

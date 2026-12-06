@@ -60,11 +60,11 @@ pub fn Fn(Block:&Block, InlineComments:bool) -> Vec<Candidate::Struct> {
 
 			// The pattern must be a plain identifier, optionally typed.
 			let Pattern = match &Local.pat {
-				Pat::Identifier(Identifier) => Identifier,
+				Pat::Ident(Identifier) => Identifier,
 
 				Pat::Type(syn::PatType { pat, .. }) => {
 					match pat.as_ref() {
-						Pat::Identifier(Identifier) => Identifier,
+						Pat::Ident(Identifier) => Identifier,
 
 						_ => return None,
 					}

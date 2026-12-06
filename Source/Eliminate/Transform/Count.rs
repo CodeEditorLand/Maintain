@@ -94,7 +94,7 @@ fn IsTopLevelShadow(Stmt:&Stmt, Target:&str) -> bool {
 	match Stmt {
 		Stmt::Local(Local) => {
 			match &Local.pat {
-				Pat::Identifier(Identifier) => Identifier.ident == Target,
+				Pat::Ident(Identifier) => Identifier.ident == Target,
 
 				_ => false,
 			}
@@ -242,7 +242,7 @@ fn CountIdentifiersInTokenStream(Tokens:&TokenStream, Target:&str) -> usize {
 
 	for Tree in Tokens.clone() {
 		match Tree {
-			TokenTree::Identifier(Identifier) if Identifier == Target => {
+			TokenTree::Ident(Identifier) if Identifier == Target => {
 				Count += 1;
 			},
 
@@ -333,7 +333,7 @@ fn BlockShadowsTarget(Stmts:&[Stmt], Target:&str) -> bool {
 fn ClosureParamShadows(Closure:&syn::ExprClosure, Target:&str) -> bool {
 	Closure.inputs.iter().any(|Input| {
 		match Input {
-			Pat::Identifier(Identifier) => Identifier.ident == Target,
+			Pat::Ident(Identifier) => Identifier.ident == Target,
 
 			_ => false,
 		}
