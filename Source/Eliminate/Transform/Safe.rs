@@ -78,12 +78,12 @@ mod Tests {
 
 	use super::*;
 
-	fn ParseExpr(Src:&str) -> Expr {
-		syn::parse_str(Src).expect("parse expression")
+	fn ParseExpr(Source:&str) -> Expr {
+		syn::parse_str(Source).expect("parse expression")
 	}
 
-	fn ParseStmts(Src:&str) -> Vec<Stmt> {
-		let File:syn::File = syn::parse_str(Src).expect("parse");
+	fn ParseStmts(Source:&str) -> Vec<Stmt> {
+		let File:syn::File = syn::parse_str(Source).expect("parse");
 
 		match &File.items[0] {
 			syn::Item::Fn(Found) => Found.block.stmts.clone(),
@@ -203,7 +203,7 @@ mod Tests {
 	}
 
 	#[test]
-	fn FreeVarUnsafeWhenMovedIntoRpcRequest() {
+	fn FreeVarUnsafeWhenMovedIntoRPCRequest() {
 		// The request struct moves `path` before the log line reads it.
 		let Between = ParseStmts(
 			r#"fn f() {

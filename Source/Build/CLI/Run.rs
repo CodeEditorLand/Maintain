@@ -129,11 +129,11 @@ fn Build(
 	Header(&Resolved, Entry);
 
 	// Resolve the environment with the dual-path merge.
-	let EnvVars = Dual(Entry, Config, Argument.MergeEnv, &Argument.Env);
+	let EnvironmentVariables = Dual(Entry, Config, Argument.MergeEnvironment, &Argument.Environment);
 
 	// Apply the explicit flag overrides.
-	let EnvVars = Overrides(
-		EnvVars,
+	let EnvironmentVariables = Overrides(
+		EnvironmentVariables,
 		&Argument.Workbench,
 		&Argument.NodeVersion,
 		&Argument.Environment,
@@ -142,7 +142,7 @@ fn Build(
 
 	// Print the resolved configuration.
 	if Argument.Verbose || DryRun {
-		Print(&EnvVars);
+		Print(&EnvironmentVariables);
 	}
 
 	// A dry run stops here.
@@ -157,7 +157,7 @@ fn Build(
 	}
 
 	// Execute the build.
-	Execute(&Resolved, Config, &EnvVars, &Argument.BuildArgs)
+	Execute(&Resolved, Config, &EnvironmentVariables, &Argument.BuildArgs)
 }
 
 /// List every profile the configuration declares.
@@ -383,13 +383,13 @@ fn Show(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 	// Environment variables.
 	println!("\nEnvironment Variables:");
 
-	match &Entry.Env {
-		Some(Env) => {
-			let mut SortedEnv:Vec<_> = Env.iter().collect();
+	match &Entry.Environment {
+		Some(Environment) => {
+			let mut SortedEnvironment:Vec<_> = Environment.iter().collect();
 
-			SortedEnv.sort_by_key(|(Key, _)| Key.as_str());
+			SortedEnvironment.sort_by_key(|(Key, _)| Key.as_str());
 
-			for (Key, Value) in SortedEnv {
+			for (Key, Value) in SortedEnvironment {
 				println!("  {:<25} = {}", Key, Value);
 			}
 		},
@@ -548,7 +548,7 @@ fn Validate(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 	}
 
 	// Environment variables.
-	match Entry.Env.is_none() || Entry.Env.as_ref().unwrap().is_empty() {
+	match Entry.Environment.is_none() || Entry.Environment.as_ref().unwrap().is_empty() {
 		true => {
 			Warnings.push(
 				"Profile has no environment variables defined".to_string(),
@@ -642,11 +642,11 @@ fn Resolve(
 	}
 
 	// Environment variables.
-	match &Entry.Env {
-		Some(Env) => {
-			println!("\nEnvironment Variables ({}):", Env.len());
+	match &Entry.Environment {
+		Some(Environment) => {
+			println!("\nEnvironment Variables ({}):", Environment.len());
 
-			for (Key, Value) in Env {
+			for (Key, Value) in Environment {
 				println!("  {} = {}", Key.green(), Value);
 			}
 		},
@@ -704,14 +704,14 @@ fn Header(Name:&str, Entry:&Profile) {
 }
 
 /// Print a resolved environment map.
-fn Print(EnvVars:&HashMap<String, String>) {
+fn Print(EnvironmentVariables:&HashMap<String, String>) {
 	println!("\nResolved Environment:");
 
-	let mut SortedEnv:Vec<_> = EnvVars.iter().collect();
+	let mut SortedEnvironment:Vec<_> = EnvironmentVariables.iter().collect();
 
-	SortedEnv.sort_by_key(|(Key, _)| Key.as_str());
+	SortedEnvironment.sort_by_key(|(Key, _)| Key.as_str());
 
-	for (Key, Value) in SortedEnv {
+	for (Key, Value) in SortedEnvironment {
 		let DisplayValue = match Value.is_empty() {
 			true => "(empty)",
 
@@ -779,17 +779,17 @@ fn Dual(
 
 	Config:&Configuration::Struct,
 
-	MergeEnv:bool,
+	MergeEnvironment:bool,
 
 	Overrides:&[(String, String)],
 ) -> HashMap<String, String> {
-	let mut Env = HashMap::new();
+	let mut Environment = HashMap::new();
 
 	// Layer 1: the template defaults are the lowest priority.
 	match &Config.Templates {
 		Some(Templates) => {
-			for (Key, Value) in &Templates.Env {
-				Env.insert(Key.clone(), Value.clone());
+			for (Key, Value) in &Templates.Environment {
+				Environment.insert(Key.clone(), Value.clone());
 			}
 		},
 
@@ -797,12 +797,12 @@ fn Dual(
 	}
 
 	// Layer 2: merge the shell environment, when it was asked for.
-	match MergeEnv {
+	match MergeEnvironment {
 		true => {
 			for (Key, Value) in std::env::vars() {
 				match Relevant(&Key) {
 					true => {
-						Env.insert(Key, Value);
+						Environment.insert(Key, Value);
 					},
 
 					false => {},
@@ -814,10 +814,10 @@ fn Dual(
 	}
 
 	// Layer 3: the profile environment overrides the shell.
-	match &Entry.Env {
-		Some(ProfileEnv) => {
-			for (Key, Value) in ProfileEnv {
-				Env.insert(Key.clone(), Value.clone());
+	match &Entry.Environment {
+		Some(ProfileEnvironment) => {
+			for (Key, Value) in ProfileEnvironment {
+				Environment.insert(Key.clone(), Value.clone());
 			}
 		},
 
@@ -826,10 +826,10 @@ fn Dual(
 
 	// Layer 4: the CLI overrides are the highest priority.
 	for (Key, Value) in Overrides {
-		Env.insert(Key.clone(), Value.clone());
+		Environment.insert(Key.clone(), Value.clone());
 	}
 
-	Env
+	Environment
 }
 
 /// Whether a variable belongs to the build system.
@@ -862,7 +862,7 @@ fn Relevant(Key:&str) -> bool {
 
 /// Apply the explicit flag overrides to a resolved environment.
 fn Overrides(
-	mut Env:HashMap<String, String>,
+	mut Environment:HashMap<String, String>,
 
 	Workbench:&Option<String>,
 
@@ -875,17 +875,17 @@ fn Overrides(
 	match Workbench {
 		Some(Chosen) => {
 			// Clear every workbench flag, then set the chosen one.
-			Env.remove("Browser");
+			Environment.remove("Browser");
 
-			Env.remove("Wind");
+			Environment.remove("Wind");
 
-			Env.remove("Mountain");
+			Environment.remove("Mountain");
 
-			Env.remove("Electron");
+			Environment.remove("Electron");
 
-			Env.remove("BrowserProxy");
+			Environment.remove("BrowserProxy");
 
-			Env.insert(Chosen.clone(), "true".to_string());
+			Environment.insert(Chosen.clone(), "true".to_string());
 		},
 
 		None => {},
@@ -893,7 +893,7 @@ fn Overrides(
 
 	match NodeVersion {
 		Some(Version) => {
-			Env.insert("NODE_VERSION".to_string(), Version.clone());
+			Environment.insert("NODE_VERSION".to_string(), Version.clone());
 		},
 
 		None => {},
@@ -901,7 +901,7 @@ fn Overrides(
 
 	match Environment {
 		Some(Value) => {
-			Env.insert("NODE_ENV".to_string(), Value.clone());
+			Environment.insert("NODE_ENV".to_string(), Value.clone());
 		},
 
 		None => {},
@@ -909,13 +909,13 @@ fn Overrides(
 
 	match Dependency {
 		Some(Value) => {
-			Env.insert("Dependency".to_string(), Value.clone());
+			Environment.insert("Dependency".to_string(), Value.clone());
 		},
 
 		None => {},
 	}
 
-	Env
+	Environment
 }
 
 /// Start the Maintain binary in legacy mode with the resolved environment.
@@ -924,7 +924,7 @@ fn Execute(
 
 	Config:&Configuration::Struct,
 
-	EnvVars:&HashMap<String, String>,
+	EnvironmentVariables:&HashMap<String, String>,
 
 	BuildArgs:&[String],
 ) -> Type<()> {
@@ -957,13 +957,13 @@ fn Execute(
 
 	println!("With environment variables:");
 
-	for (Key, Value) in EnvVars.iter().take(10) {
+	for (Key, Value) in EnvironmentVariables.iter().take(10) {
 		println!("  {}={}", Key, Value);
 	}
 
-	match EnvVars.len() > 10 {
+	match EnvironmentVariables.len() > 10 {
 		true => {
-			println!("  ... and {} more", EnvVars.len() - 10);
+			println!("  ... and {} more", EnvironmentVariables.len() - 10);
 		},
 
 		false => {},
@@ -976,7 +976,7 @@ fn Execute(
 		MaintainArgs.iter().map(|Item| Item.as_str()).collect();
 
 	// Pass every resolved variable to the child.
-	let mut SeamEnvironment:Vec<(&str, &str)> = EnvVars
+	let mut SeamEnvironment:Vec<(&str, &str)> = EnvironmentVariables
 		.iter()
 		.map(|(Key, Value)| (Key.as_str(), Value.as_str()))
 		.collect();

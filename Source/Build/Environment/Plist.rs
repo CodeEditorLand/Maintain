@@ -20,8 +20,8 @@
 //! - A later file winning: the first file that exists is the source.
 //! - A comment as a variable: `#` lines are skipped.
 //!
-//! Implementation detail: `LandTraceEnv`, `LandRecordEnv`, `LandInspectEnv`
-//! and `LandDisableEnv` are the four switch names this collector alone
+//! Implementation detail: `LandTraceEnvironmentVariable`, `LandRecordEnvironmentVariable`, `LandInspectEnvironmentVariable`
+//! and `LandDisableEnvironmentVariable` are the four switch names this collector alone
 //! reads.
 
 use std::{collections::BTreeMap, env, fs, path::PathBuf};
@@ -29,20 +29,20 @@ use std::{collections::BTreeMap, env, fs, path::PathBuf};
 use log::info;
 
 /// The variable carrying the trace switch.
-const LandTraceEnv:&str = "Trace";
+const LandTraceEnvironmentVariable:&str = "Trace";
 
 /// The variable carrying the record switch.
-const LandRecordEnv:&str = "Record";
+const LandRecordEnvironmentVariable:&str = "Record";
 
 /// The variable carrying the inspect switch.
-const LandInspectEnv:&str = "Inspect";
+const LandInspectEnvironmentVariable:&str = "Inspect";
 
 /// The variable carrying the disable switch.
-const LandDisableEnv:&str = "Disable";
+const LandDisableEnvironmentVariable:&str = "Disable";
 
 /// Collect the environment entries suitable for `LSEnvironment`.
 pub fn Fn() -> BTreeMap<String, String> {
-	let mut EnvVars = BTreeMap::new();
+	let mut EnvironmentVariables = BTreeMap::new();
 
 	// Build-time keys that must not leak into the bundle.
 	let SkipKeys = ["CargoFeatures", "CocoonEsbuildDefine", "NODE_ENV"];
@@ -92,7 +92,7 @@ pub fn Fn() -> BTreeMap<String, String> {
 										false => {},
 									}
 
-									EnvVars.insert(
+									EnvironmentVariables.insert(
 										CleanKey.to_string(),
 										CleanValue.to_string(),
 									);
@@ -115,14 +115,14 @@ pub fn Fn() -> BTreeMap<String, String> {
 
 	// Supplement the dev-control switches the user may have overridden
 	// before invoking Maintain. Only add a key `.env.Land` did not carry.
-	for Key in [LandTraceEnv, LandRecordEnv, LandInspectEnv, LandDisableEnv] {
-		match EnvVars.contains_key(Key) {
+	for Key in [LandTraceEnvironmentVariable, LandRecordEnvironmentVariable, LandInspectEnvironmentVariable, LandDisableEnvironmentVariable] {
+		match EnvironmentVariables.contains_key(Key) {
 			true => {},
 
 			false => {
 				match env::var(Key) {
 					Ok(Value) => {
-						EnvVars.insert(Key.to_string(), Value);
+						EnvironmentVariables.insert(Key.to_string(), Value);
 					},
 
 					Err(_) => {},
@@ -131,5 +131,5 @@ pub fn Fn() -> BTreeMap<String, String> {
 		}
 	}
 
-	EnvVars
+	EnvironmentVariables
 }

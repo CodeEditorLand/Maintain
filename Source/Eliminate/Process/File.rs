@@ -38,11 +38,11 @@ pub(super) fn Fn(
 	}
 	.map_err(|Cause| {
 		match Cause {
-			crate::Eliminate::Error::Enum::Parse { Source: Src, .. } => {
+			crate::Eliminate::Error::Enum::Parse { Source, .. } => {
 				crate::Eliminate::Error::Enum::Parse {
 					Path:FilePath.display().to_string(),
 
-					Source:Src,
+					Source:Source,
 				}
 			},
 

@@ -29,5 +29,5 @@ pub struct Struct {
 
 	/// The environment variable that carries the key's passphrase.
 	#[serde(rename = "gpg_passphrase_env")]
-	pub GPGPassphraseEnv:Option<String>,
+	pub GPGPassphraseEnvironmentVariable:Option<String>,
 }

@@ -1,4 +1,4 @@
-//! # Codegen::Product::Env: resolve the `.env.Land*` environment
+//! # Codegen::Product::Environment: resolve the `.env.Land*` environment
 //!
 //! ## What this is
 //!

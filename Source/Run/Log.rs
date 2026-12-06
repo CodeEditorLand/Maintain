@@ -19,7 +19,7 @@
 //! - A rewritten line: the prefix, the padding and the colour are the contract.
 //! - A silent level: an unparsable `RUST_LOG` falls back to `info`.
 //!
-//! Implementation detail: `LogEnv` is the variable this file's own
+//! Implementation detail: `LogEnvironmentVariable` is the variable this file's own
 //! initialiser reads, and no other definition reads it.
 
 use std::io::Write;
@@ -28,11 +28,11 @@ use env_logger::Builder;
 use log::LevelFilter;
 
 /// The variable that sets the log level.
-const LogEnv:&str = "RUST_LOG";
+const LogEnvironmentVariable:&str = "RUST_LOG";
 
 /// Initialise the global logger with coloured, prefixed output.
 pub fn Fn() {
-	Builder::from_env(LogEnv)
+	Builder::from_env(LogEnvironmentVariable)
 		.format(|Buffer, Record| {
 			use colored::Colorize;
 

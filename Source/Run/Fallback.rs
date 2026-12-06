@@ -23,26 +23,26 @@
 /// The working directory a run falls back to.
 pub const Const:&str = ".";
 
-pub mod BundleEnv;
+pub mod BundleEnvironmentVariable;
 
-pub mod CleanEnv;
+pub mod CleanEnvironmentVariable;
 
-pub mod CompileEnv;
+pub mod CompileEnvironmentVariable;
 
 pub mod ConfigFile;
 
-pub mod DebugEnv;
+pub mod DebugEnvironmentVariable;
 
 pub mod DefaultDevServerPort;
 
 pub mod DefaultLiveReloadPort;
 
-pub mod HotReloadEnv;
+pub mod HotReloadEnvironmentVariable;
 
 pub mod LogFile;
 
 pub mod ProfileDefault;
 
-pub mod WatchEnv;
+pub mod WatchEnvironmentVariable;
 
 pub mod WorkbenchDelimiter;

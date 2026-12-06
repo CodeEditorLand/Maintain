@@ -18,9 +18,9 @@
 
 use std::collections::HashMap;
 
-/// Render `EnvVars` as sorted, indented `KEY=VALUE` lines.
-pub fn Fn(EnvVars:&HashMap<String, String>) -> String {
-	let mut Entries:Vec<_> = EnvVars.iter().collect();
+/// Render `EnvironmentVariables` as sorted, indented `KEY=VALUE` lines.
+pub fn Fn(EnvironmentVariables:&HashMap<String, String>) -> String {
+	let mut Entries:Vec<_> = EnvironmentVariables.iter().collect();
 
 	Entries.sort_by_key(|(Key, _)| *Key);
 

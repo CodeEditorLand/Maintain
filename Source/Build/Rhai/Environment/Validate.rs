@@ -19,15 +19,15 @@
 
 use std::collections::HashMap;
 
-/// The names in `Required` that `EnvVars` does not carry.
+/// The names in `Required` that `EnvironmentVariables` does not carry.
 pub fn Fn(
-	EnvVars:&HashMap<String, String>,
+	EnvironmentVariables:&HashMap<String, String>,
 
 	Required:&[&str],
 ) -> Result<(), Vec<String>> {
 	let Missing:Vec<String> = Required
 		.iter()
-		.filter(|Name| !EnvVars.contains_key(&Name.to_string()))
+		.filter(|Name| !EnvironmentVariables.contains_key(&Name.to_string()))
 		.map(|Name| Name.to_string())
 		.collect();
 

@@ -37,15 +37,15 @@ pub mod Workbench;
 
 /// Merge every environment layer into one map.
 pub fn Fn(
-	TemplateEnv:HashMap<String, String>,
+	TemplateEnvironment:HashMap<String, String>,
 
-	ProfileEnv:HashMap<String, String>,
+	ProfileEnvironment:HashMap<String, String>,
 
-	WorkbenchEnv:HashMap<String, String>,
+	WorkbenchEnvironment:HashMap<String, String>,
 
-	FeatureEnv:HashMap<String, String>,
+	FeatureEnvironment:HashMap<String, String>,
 
-	ScriptEnv:HashMap<String, String>,
+	ScriptEnvironment:HashMap<String, String>,
 
 	PreserveCurrent:bool,
 ) -> HashMap<String, String> {
@@ -69,27 +69,27 @@ pub fn Fn(
 	}
 
 	// Template values are the lowest priority.
-	for (Key, Value) in TemplateEnv {
+	for (Key, Value) in TemplateEnvironment {
 		Resolved.insert(Key, Value);
 	}
 
 	// Profile values override the template.
-	for (Key, Value) in ProfileEnv {
+	for (Key, Value) in ProfileEnvironment {
 		Resolved.insert(Key, Value);
 	}
 
 	// Workbench values override the profile.
-	for (Key, Value) in WorkbenchEnv {
+	for (Key, Value) in WorkbenchEnvironment {
 		Resolved.insert(Key, Value);
 	}
 
 	// Feature flags.
-	for (Key, Value) in FeatureEnv {
+	for (Key, Value) in FeatureEnvironment {
 		Resolved.insert(Key, Value);
 	}
 
 	// Script values are the highest priority.
-	for (Key, Value) in ScriptEnv {
+	for (Key, Value) in ScriptEnvironment {
 		Resolved.insert(Key, Value);
 	}
 
@@ -103,7 +103,7 @@ pub fn Fn(
 }
 
 /// Apply the environment variable prefix of each crate.
-fn ApplyPrefixes(_EnvVars:&mut HashMap<String, String>) {
+fn ApplyPrefixes(_EnvironmentVariables:&mut HashMap<String, String>) {
 	// The known crate prefixes. This is a no-op today: the prefixes are
 	// applied by the configuration, and a future pass could derive them.
 	let Prefixes = [
@@ -117,11 +117,11 @@ fn ApplyPrefixes(_EnvVars:&mut HashMap<String, String>) {
 }
 
 /// Expand `${NAME}` references inside the values.
-fn ExpandVariables(EnvVars:&mut HashMap<String, String>) {
+fn ExpandVariables(EnvironmentVariables:&mut HashMap<String, String>) {
 	// Snapshot the values so a reference reads the pre-expansion state.
-	let Original:HashMap<String, String> = EnvVars.clone();
+	let Original:HashMap<String, String> = EnvironmentVariables.clone();
 
-	for Value in EnvVars.values_mut() {
+	for Value in EnvironmentVariables.values_mut() {
 		let mut Expanded = Value.clone();
 
 		let mut Start = 0;

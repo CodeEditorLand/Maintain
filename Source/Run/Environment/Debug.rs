@@ -11,9 +11,9 @@
 
 use std::collections::HashMap;
 
-use crate::Run::Fallback::DebugEnv::Const as DebugEnv;
+use crate::Run::Fallback::DebugEnvironmentVariable::Const as DebugEnvironmentVariable;
 
 /// Whether the environment marks the run as a debug run.
-pub fn Fn(Env:&HashMap<String, String>) -> bool {
-	Env.get(DebugEnv).map(|Value| Value == "true").unwrap_or(false)
+pub fn Fn(Environment:&HashMap<String, String>) -> bool {
+	Environment.get(DebugEnvironmentVariable).map(|Value| Value == "true").unwrap_or(false)
 }

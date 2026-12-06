@@ -24,7 +24,7 @@
 //!   pass that decided nothing leaves the tree untouched.
 //! - A typed schema: every key the document already holds survives, because the
 //!   overlay mutates the parsed value instead of rebuilding it.
-//! - A second environment: the values come from `Product::Env`, never from a
+//! - A second environment: the values come from `Product::Environment`, never from a
 //!   second scan of the same files.
 //!
 //! Implementation detail: `Pick` and `Render` are used by `Fn` alone.
@@ -37,11 +37,11 @@ use crate::{
 	Codegen::Emit,
 	Runtime::Error::{Enum, Result::Type},
 };
-use super::Env;
+use super::Environment;
 
 /// Merge the `Product*` variables into `product.json`.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
-	let Values = Env::Fn(LandRoot)?;
+	let Values = Environment::Fn(LandRoot)?;
 
 	let At = LandRoot.join("Element/Sky/Public/product.json");
 
@@ -173,13 +173,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
 
 /// One value from the resolved environment, or the fallback.
 fn Pick<'a>(
-	Env:&'a BTreeMap<String, String>,
+	Environment:&'a BTreeMap<String, String>,
 
 	Key:&str,
 
 	Fallback:&'a str,
 ) -> &'a str {
-	match Env.get(Key) {
+	match Environment.get(Key) {
 		Some(Value) if !Value.is_empty() => Value.as_str(),
 
 		_ => Fallback,

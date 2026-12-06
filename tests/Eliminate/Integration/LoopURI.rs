@@ -2,7 +2,7 @@
 //! Uses std::str::strip_prefix (same structural pattern as url::Url::parse).
 
 #[test]
-fn LoopUriIntoIfLetParse() {
+fn LoopURIIntoIfLetParse() {
 	super::assert_eliminates_and_compiles(
 		r#"fn f(additions: &[String], folders: &mut Vec<String>) {
             for addition in additions {

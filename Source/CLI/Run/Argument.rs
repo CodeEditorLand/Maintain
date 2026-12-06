@@ -76,7 +76,7 @@ pub struct Struct {
 		global = true,
 		action = clap::ArgAction::Append
 	)]
-	pub Env:Vec<(String, String)>,
+	pub Environment:Vec<(String, String)>,
 
 	/// Rebuild and restart the development server on a change.
 	#[arg(long = "HotReload", default_value = "true", global = true)]
@@ -100,7 +100,7 @@ pub struct Struct {
 
 	/// Merge the shell environment with the profile environment.
 	#[arg(long = "MergeEnv", default_value = "true", global = true)]
-	pub MergeEnv:bool,
+	pub MergeEnvironment:bool,
 
 	/// Arguments passed through to the run command.
 	#[arg(last = true)]

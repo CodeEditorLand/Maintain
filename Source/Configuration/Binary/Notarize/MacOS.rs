@@ -25,13 +25,13 @@ use serde::Deserialize;
 pub struct Struct {
 	/// The Apple ID the notarization runs as.
 	#[serde(rename = "apple_id")]
-	pub AppleId:Option<String>,
+	pub AppleID:Option<String>,
 
 	/// The environment variable that carries the Apple ID password.
 	#[serde(rename = "password_env")]
-	pub PasswordEnv:Option<String>,
+	pub PasswordEnvironmentVariable:Option<String>,
 
 	/// The team identifier the product belongs to.
 	#[serde(rename = "team_id")]
-	pub TeamId:Option<String>,
+	pub TeamID:Option<String>,
 }

@@ -20,8 +20,8 @@
 //! - A guessed workbench: an absent flag reads the environment in one fixed
 //!   order.
 //!
-//! Implementation detail: `BrowserEnv`, `WindEnv`, `MountainEnv` and
-//! `ElectronEnv` are the four workbench flags this struct's own query reads,
+//! Implementation detail: `BrowserEnvironmentVariable`, `WindEnvironmentVariable`, `MountainEnvironmentVariable` and
+//! `ElectronEnvironmentVariable` are the four workbench flags this struct's own query reads,
 //! and no other definition reads them.
 
 use std::{collections::HashMap, path::PathBuf};
@@ -30,20 +30,20 @@ use serde::{Deserialize, Serialize};
 
 use crate::Run::{
 	Argument::Struct as Argument,
-	Fallback::DebugEnv::Const as DebugEnv,
+	Fallback::DebugEnvironmentVariable::Const as DebugEnvironmentVariable,
 };
 
 /// The variable enabling the browser workbench.
-const BrowserEnv:&str = "Browser";
+const BrowserEnvironmentVariable:&str = "Browser";
 
 /// The variable enabling the Wind workbench.
-const WindEnv:&str = "Wind";
+const WindEnvironmentVariable:&str = "Wind";
 
 /// The variable enabling the Mountain workbench.
-const MountainEnv:&str = "Mountain";
+const MountainEnvironmentVariable:&str = "Mountain";
 
 /// The variable enabling the Electron workbench.
-const ElectronEnv:&str = "Electron";
+const ElectronEnvironmentVariable:&str = "Electron";
 
 /// The resolved configuration of one development run.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -58,7 +58,7 @@ pub struct Struct {
 
 	/// The environment the run resolved.
 	#[serde(rename = "env_vars")]
-	pub EnvVars:HashMap<String, String>,
+	pub EnvironmentVariables:HashMap<String, String>,
 
 	/// Whether hot reload is enabled.
 	#[serde(rename = "hot_reload")]
@@ -83,13 +83,13 @@ pub struct Struct {
 
 impl Struct {
 	/// Build one configuration from the switches and a resolved environment.
-	pub fn New(Argument:&Argument, EnvVars:HashMap<String, String>) -> Self {
+	pub fn New(Argument:&Argument, EnvironmentVariables:HashMap<String, String>) -> Self {
 		Self {
 			ProfileName:Argument.Profile.clone(),
 
 			Workbench:Argument.Workbench.clone(),
 
-			EnvVars,
+			EnvironmentVariables,
 
 			HotReload:Argument.HotReload,
 
@@ -105,16 +105,16 @@ impl Struct {
 
 	/// Whether the resolved environment marks this run as a debug run.
 	pub fn IsDebug(&self) -> bool {
-		self.EnvVars.get(DebugEnv).map(|Value| Value == "true").unwrap_or(false)
+		self.EnvironmentVariables.get(DebugEnvironmentVariable).map(|Value| Value == "true").unwrap_or(false)
 	}
 
 	/// The workbench the explicit flag names, or the first one enabled.
 	pub fn Selected(&self) -> Option<String> {
 		let Candidates = [
-			(BrowserEnv, "Browser"),
-			(WindEnv, "Wind"),
-			(MountainEnv, "Mountain"),
-			(ElectronEnv, "Electron"),
+			(BrowserEnvironmentVariable, "Browser"),
+			(WindEnvironmentVariable, "Wind"),
+			(MountainEnvironmentVariable, "Mountain"),
+			(ElectronEnvironmentVariable, "Electron"),
 		];
 
 		match self.Workbench.clone() {
@@ -127,7 +127,7 @@ impl Struct {
 
 		for (Variable, Name) in Candidates {
 			let Enabled = self
-				.EnvVars
+				.EnvironmentVariables
 				.get(Variable)
 				.map(|Value| Value == "true")
 				.unwrap_or(false);

@@ -122,7 +122,7 @@ fn Scan(LandRoot:&Path) -> Type<Vec<Route::Struct>> {
 
 /// The tier-1 methods a Mountain request arm handles.
 fn MountainRoutes(LandRoot:&Path) -> Type<Vec<Route::Struct>> {
-	let Dir = LandRoot.join(Mountain);
+	let Directory = LandRoot.join(Mountain);
 
 	let Line =
 		Compile(r#"^\s*"[A-Za-z$._:]+"(\s*\|\s*"[A-Za-z$._:]+")*\s*=>"#)?;
@@ -131,7 +131,7 @@ fn MountainRoutes(LandRoot:&Path) -> Type<Vec<Route::Struct>> {
 
 	let mut Out:Vec<Route::Struct> = Vec::new();
 
-	let Entries = match fs::read_dir(&Dir) {
+	let Entries = match fs::read_dir(&Directory) {
 		Ok(Entries) => Entries,
 
 		Err(_) => return Ok(Out),
@@ -226,14 +226,14 @@ fn StockRoutes(LandRoot:&Path) -> Type<Vec<Route::Struct>> {
 
 /// The tier-3 exports the bespoke fallback files declare.
 fn FallbackRoutes(LandRoot:&Path) -> Type<Vec<Route::Struct>> {
-	let Dir = LandRoot.join(Fallback);
+	let Directory = LandRoot.join(Fallback);
 
 	let Export =
 		Compile(r"^export (?:async function|function) ([A-Za-z][A-Za-z0-9]+)")?;
 
 	let mut Out:Vec<Route::Struct> = Vec::new();
 
-	for Each in WalkDir::new(&Dir) {
+	for Each in WalkDir::new(&Directory) {
 		let Entry = match Each {
 			Ok(Entry) => Entry,
 

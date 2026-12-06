@@ -27,25 +27,25 @@ use Maintain::Eliminate::{Options, Transform};
 
 /// Run the elimination transform and return the output (or the pretty-printed
 /// original if nothing changed).
-fn transform(Src:&str) -> String {
-	transform_with(Src, Options::Struct::Default())
+fn transform(Source:&str) -> String {
+	transform_with(Source, Options::Struct::Default())
 }
 
-fn transform_with(Src:&str, Opts:Options::Struct) -> String {
-	Transform::Run::Fn(Src, &Opts).expect("transform failed").unwrap_or_else(
+fn transform_with(Source:&str, ResolvedOptions:Options::Struct) -> String {
+	Transform::Run::Fn(Source, &ResolvedOptions).expect("transform failed").unwrap_or_else(
 		|| {
-			let Ast:syn::File = syn::parse_str(Src).unwrap();
+			let Program:syn::File = syn::parse_str(Source).unwrap();
 
-			prettyplease::unparse(&Ast)
+			prettyplease::unparse(&Program)
 		},
 	)
 }
 
-/// Normalise `Src` through prettyplease so whitespace differences are ignored.
-fn norm(Src:&str) -> String {
-	let Ast:syn::File = syn::parse_str(Src).unwrap();
+/// Normalise `Source` through prettyplease so whitespace differences are ignored.
+fn norm(Source:&str) -> String {
+	let Program:syn::File = syn::parse_str(Source).unwrap();
 
-	prettyplease::unparse(&Ast)
+	prettyplease::unparse(&Program)
 }
 
 fn assert_eliminates(Input:&str, Expected:&str) {
@@ -53,9 +53,9 @@ fn assert_eliminates(Input:&str, Expected:&str) {
 }
 
 fn assert_unchanged(Input:&str) {
-	let Opts = Options::Struct::Default();
+	let ResolvedOptions = Options::Struct::Default();
 
-	let Result = Transform::Run::Fn(Input, &Opts).expect("transform");
+	let Result = Transform::Run::Fn(Input, &ResolvedOptions).expect("transform");
 
 	assert!(
 		Result.is_none(),
@@ -135,7 +135,7 @@ fn StructInlined() {
 
 /// (12) `json!` macro call is inlined.
 #[test]
-fn JsonMacroInlined() {
+fn JSONMacroInlined() {
 	assert_eliminates(
 		r#"fn f() { let Dto = json!({ "k": val }); call(Dto); }"#,
 		r#"fn f() { call(json!({ "k": val })); }"#,
@@ -146,7 +146,7 @@ fn JsonMacroInlined() {
 ///      Pass 1: URI (str) → inlined into Url::parse.
 ///      Pass 2: DocumentURI (Url) → inlined into ProvideCodeLenses call.
 #[test]
-fn UrlPatternInlined() {
+fn URLPatternInlined() {
 	let Input = r#"
         pub async fn Fn(
             Service: &CocoonServiceImpl,
@@ -315,9 +315,9 @@ fn SizeThresholdKept() {
 	let Input =
 		"fn f() { let X = a + b + c + d + e + f + g + h + i + j; use_x(X); }";
 
-	let Opts = Options::Struct { MaxSize:5, ..Options::Struct::Default() };
+	let ResolvedOptions = Options::Struct { MaxSize:5, ..Options::Struct::Default() };
 
-	let Result = Transform::Run::Fn(Input, &Opts).expect("transform");
+	let Result = Transform::Run::Fn(Input, &ResolvedOptions).expect("transform");
 
 	assert!(Result.is_none(), "oversized initialiser should not be inlined");
 }
@@ -346,11 +346,11 @@ fn LetElseKept() {
 /// (17) A file with no single-use variables returns `None` (no write needed).
 #[test]
 fn AlreadyMinimalReturnsNone() {
-	let Opts = Options::Struct::Default();
+	let ResolvedOptions = Options::Struct::Default();
 
-	let Src = "fn f() { let X = foo(); bar(X); baz(X); }";
+	let Source = "fn f() { let X = foo(); bar(X); baz(X); }";
 
-	let Result = Transform::Run::Fn(Src, &Opts).unwrap();
+	let Result = Transform::Run::Fn(Source, &ResolvedOptions).unwrap();
 
 	assert!(Result.is_none());
 }
@@ -362,15 +362,15 @@ fn EmptyFnNoCrash() { assert_unchanged("fn foo() {}"); }
 /// (25) Applying the transform twice produces the same output (idempotent).
 #[test]
 fn Idempotent() {
-	let Opts = Options::Struct::Default();
+	let ResolvedOptions = Options::Struct::Default();
 
-	let Src = r#"fn f() { let X = 5; println!("{}", X); }"#;
+	let Source = r#"fn f() { let X = 5; println!("{}", X); }"#;
 
-	let First = Transform::Run::Fn(Src, &Opts)
+	let First = Transform::Run::Fn(Source, &ResolvedOptions)
 		.unwrap()
 		.expect("first pass should change");
 
-	let Second = Transform::Run::Fn(&First, &Opts).unwrap();
+	let Second = Transform::Run::Fn(&First, &ResolvedOptions).unwrap();
 
 	assert!(Second.is_none(), "second pass must be a no-op:\n{}", First);
 }
@@ -387,10 +387,10 @@ fn AttributedLetInlinedWhenOptIn() {
 
 	let Expected = "fn f() { g(5); }";
 
-	let Opts =
+	let ResolvedOptions =
 		Options::Struct { InlineComments:true, ..Options::Struct::Default() };
 
-	assert_eq!(transform_with(Input, Opts), norm(Expected));
+	assert_eq!(transform_with(Input, ResolvedOptions), norm(Expected));
 }
 
 /// `InlineComments = false` (default) keeps a binding with an attribute.
@@ -403,9 +403,9 @@ fn AttributedLetKeptByDefault() {
         g(X);
     }"#;
 
-	let Opts = Options::Struct::Default();
+	let ResolvedOptions = Options::Struct::Default();
 
-	let Result = Transform::Run::Fn(Input, &Opts).unwrap();
+	let Result = Transform::Run::Fn(Input, &ResolvedOptions).unwrap();
 
 	assert!(
 		Result.is_none(),
@@ -420,7 +420,7 @@ fn AttributedLetKeptByDefault() {
 /// AcceptTerminalProcessData.rs: `DataString` is used only inside a `json!`
 /// macro - must be inlined into the macro token stream.
 #[test]
-fn MountainDataStringIntoJsonMacro() {
+fn MountainDataStringIntoJSONMacro() {
 	assert_eliminates(
 		r#"pub async fn Fn(
             Service: &CocoonServiceImpl,
@@ -623,7 +623,7 @@ fn MountainStdoutStringInlined() {
 
 /// UpdateScmGroup.rs: `ResourceStates` Vec inlined into a `json!` macro arg.
 #[test]
-fn MountainResourceStatesIntoJsonMacro() {
+fn MountainResourceStatesIntoJSONMacro() {
 	assert_eliminates(
 		r#"pub async fn Fn(
             Service: &CocoonServiceImpl,
@@ -667,7 +667,7 @@ fn MountainResourceStatesIntoJsonMacro() {
 /// ProvideHover.rs: `URI` is multi-use (dev_log! + Url::parse), so it stays.
 /// `DocumentURI` is single-use and is inlined into `drop(...)`.
 #[test]
-fn MountainUriDoubleUseKept() {
+fn MountainURIDoubleUseKept() {
 	assert_eliminates(
 		r#"pub async fn Fn(
             Service: &CocoonServiceImpl,
@@ -841,9 +841,9 @@ fn MountainContextDtoWithKeptRangeDto() {
 /// string-literal content; removing the let would leave {X} undefined.
 #[test]
 fn ImplicitFormatCaptureKept() {
-	// X appears only in a format-string literal (no bare Ident token).
+	// X appears only in a format-string literal (no bare Identifier token).
 	// Count = 1 (found by format-literal scanner), but SubstituteRef finds no
-	// TokenTree::Ident(X) to replace, so Substituted = false and the let stays.
+	// TokenTree::Identifier(X) to replace, so Substituted = false and the let stays.
 	assert_unchanged(r#"fn f() { let X = 5; println!("{X}"); }"#);
 }
 
@@ -1018,8 +1018,8 @@ fn MatchArmWithEarlyReturnInlined() {
 fn BorrowOfInlineExprInlined() {
 	assert_eliminates(
 		r#"pub fn Fn(Base: &PathBuf) -> std::io::Result<()> {
-            let Dir = Base.join("window1");
-            std::fs::create_dir_all(&Dir)?;
+            let Directory = Base.join("window1");
+            std::fs::create_dir_all(&Directory)?;
             Ok(())
         }"#,
 		r#"pub fn Fn(Base: &PathBuf) -> std::io::Result<()> {
@@ -1082,7 +1082,7 @@ fn InlineIntoIfGuard() {
 fn MountainKeyDerivationChain() {
 	assert_eliminates(
 		r#"fn derive_key(MachineId: &str) -> [u8; 32] {
-            let Input = format!("Land-Encryption-v1{}", MachineId);
+            let Input = format!("Land-Encryption-v1{}", MachineID);
             let Hash = digest(&SHA256, Input.as_bytes());
             let mut Key = [0u8; 32];
             Key.copy_from_slice(Hash.as_ref());
@@ -1091,7 +1091,7 @@ fn MountainKeyDerivationChain() {
 		r#"fn derive_key(MachineId: &str) -> [u8; 32] {
             let mut Key = [0u8; 32];
             Key.copy_from_slice(
-                digest(&SHA256, format!("Land-Encryption-v1{}", MachineId).as_bytes()).as_ref(),
+                digest(&SHA256, format!("Land-Encryption-v1{}", MachineID).as_bytes()).as_ref(),
             );
             Key
         }"#,
@@ -1101,7 +1101,7 @@ fn MountainKeyDerivationChain() {
 /// TerminalProvider.rs: `Payload = json!([Term, Data.clone()])` - single-use
 /// json! array literal inlined into a function call.
 #[test]
-fn MountainJsonArrayPayloadInlined() {
+fn MountainJSONArrayPayloadInlined() {
 	assert_eliminates(
 		r#"async fn f(Term: u32, Data: String) -> Result<(), E> {
             let Payload = json!([Term, Data.clone()]);
@@ -1198,7 +1198,7 @@ fn MountainSignatureHelpContextDto() {
 /// URI/Line/Character are multi-use (dev_log! + method call), kept.
 /// DocumentURI and PositionDTO_ are single-use, inlined.
 #[test]
-fn MountainUriAndLineMultiUseKept() {
+fn MountainURIAndLineMultiUseKept() {
 	assert_eliminates(
 		r#"pub async fn Fn(
             Service: &CocoonServiceImpl,
@@ -1310,7 +1310,7 @@ fn CastExprNeedsParen() {
 
 /// `*deref` of an OnceLock result inlined into a `json!` macro argument.
 #[test]
-fn DerefOnceLockIntoJsonMacro() {
+fn DerefOnceLockIntoJSONMacro() {
 	assert_eliminates(
 		r#"fn f() {
             let Dark = *DARK_MODE.get_or_init(detect_dark_mode);
@@ -1343,7 +1343,7 @@ fn NegatedBoolGuardInlined() {
 /// Two separate single-use bindings that both feed into the same `json!` macro
 /// are inlined in two passes.
 #[test]
-fn TwoSeparateJsonFieldsInlined() {
+fn TwoSeparateJSONFieldsInlined() {
 	assert_eliminates(
 		r#"fn f(Sys: &System) -> Value {
             let TotalMem = Sys.total_memory();
@@ -1362,15 +1362,15 @@ fn TwoSeparateJsonFieldsInlined() {
 fn OptionBindingIntoMatchScrutinee() {
 	assert_eliminates(
 		r#"fn f(Response: &Value) -> Result<u64, String> {
-            let TermId = Response.get("id").and_then(Value::as_u64);
-            match TermId {
-                Some(Id) if Id > 0 => Ok(Id),
+            let TermID = Response.get("id").and_then(Value::as_u64);
+            match TermID {
+                Some(ID) if ID > 0 => Ok(ID),
                 _ => Err("invalid id".into()),
             }
         }"#,
 		r#"fn f(Response: &Value) -> Result<u64, String> {
             match Response.get("id").and_then(Value::as_u64) {
-                Some(Id) if Id > 0 => Ok(Id),
+                Some(ID) if ID > 0 => Ok(ID),
                 _ => Err("invalid id".into()),
             }
         }"#,
@@ -1526,7 +1526,7 @@ fn ClosureLocalBindingsInlined() {
 
 /// `EncodedPath` builder chain inlined into `format!` argument.
 #[test]
-fn UrlEncodedPathInlined() {
+fn URLEncodedPathInlined() {
 	assert_eliminates(
 		r#"fn f(Origin: &str, PathStr: &str) -> String {
             let EncodedPath = url::form_urlencoded::Serializer::new(String::new())
@@ -1559,11 +1559,11 @@ fn CanonicalFileNameInlined() {
                 .and_then(|N| N.to_str())
                 .map(str::to_string)
                 .unwrap_or_else(|| Canonical.display().to_string());
-            Some(WorkspaceFolder::new(Uri, Name, 0))
+            Some(WorkspaceFolder::new(URI, Name, 0))
         }"#,
 		r#"fn f(Canonical: &PathBuf, Uri: Url) -> Option<WorkspaceFolder> {
             Some(WorkspaceFolder::new(
-                Uri,
+                URI,
 
                 Canonical
                     .file_name()
@@ -1592,18 +1592,18 @@ fn RemovalUrisClosureCaptureKept() {
 	);
 }
 
-/// `ExternalUri` optional chain inlined into `unwrap_or_else`
+/// `ExternalURI` optional chain inlined into `unwrap_or_else`
 /// (FileWriteNative.rs).
 #[test]
-fn ExternalUriChainInlined() {
+fn ExternalURIChainInlined() {
 	assert_eliminates(
 		r#"fn build_uri(Resource: &Value, Path: &str) -> String {
-            let ExternalUri = Resource
+            let ExternalURI = Resource
                 .as_object()
                 .and_then(|O| O.get("external"))
                 .and_then(|V| V.as_str())
                 .map(|S| S.to_string());
-            ExternalUri.unwrap_or_else(|| format!("file://{}", Path))
+            ExternalURI.unwrap_or_else(|| format!("file://{}", Path))
         }"#,
 		r#"fn build_uri(Resource: &Value, Path: &str) -> String {
             Resource
@@ -1619,7 +1619,7 @@ fn ExternalUriChainInlined() {
 /// `URI` binding (loop body) inlined into `Url::parse` inside an `if let`
 /// guard (UpdateWorkspaceFolders.rs loop pattern).
 #[test]
-fn LoopUriIntoIfLetParse() {
+fn LoopURIIntoIfLetParse() {
 	assert_eliminates(
 		r#"fn f(Additions: &[Addition], Folders: &mut Vec<Folder>) {
             for Addition in Additions {
@@ -1676,7 +1676,7 @@ fn BlockExprIntoIfLetScrutinee() {
 
 /// `EditsJSON` type-annotated collect into `json!` macro (ApplyEdit.rs).
 #[test]
-fn TypeAnnotatedCollectIntoJsonMacro() {
+fn TypeAnnotatedCollectIntoJSONMacro() {
 	assert_eliminates(
 		r#"async fn f(Request: ApplyEditRequest, URI: &str, Handle: &AppHandle) {
             let EditsJSON: Vec<serde_json::Value> = Request
@@ -1817,7 +1817,7 @@ fn MultiUseCloneKept() {
 
 /// `Handle` fed into both `dev_log!` AND `json!` - two uses, kept.
 #[test]
-fn HandleUsedInLogAndJsonKept() {
+fn HandleUsedInLogAndJSONKept() {
 	assert_unchanged(
 		r#"fn f() {
             let Handle = WATCH_SEQ.fetch_add(1, Ordering::Relaxed).to_string();

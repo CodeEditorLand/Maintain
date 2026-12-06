@@ -18,7 +18,7 @@
 //! - A renamed variable: the shell filter names the shipped literals.
 //! - A silent override: the last layer is the caller's own list.
 //!
-//! Implementation detail: `ApplyTemplateDefaults` and `MergeShellEnv` are
+//! Implementation detail: `ApplyTemplateDefaults` and `MergeShellEnvironment` are
 //! the two private layers `Fn` applies, and no other definition calls them.
 
 use std::collections::HashMap;
@@ -38,22 +38,22 @@ pub fn Fn(
 
 	Overrides:&[(String, String)],
 ) -> Type<HashMap<String, String>> {
-	let mut Env = HashMap::new();
+	let mut Environment = HashMap::new();
 
-	ApplyTemplateDefaults(&mut Env);
+	ApplyTemplateDefaults(&mut Environment);
 
 	match MergeShell {
 		true => {
-			MergeShellEnv(&mut Env);
+			MergeShellEnvironment(&mut Environment);
 		},
 
 		false => {},
 	}
 
-	match &Profile.Env {
+	match &Profile.Environment {
 		Some(ProfileEnvironment) => {
 			for (Key, Value) in ProfileEnvironment {
-				Env.insert(Key.clone(), Value.clone());
+				Environment.insert(Key.clone(), Value.clone());
 			}
 		},
 
@@ -61,33 +61,33 @@ pub fn Fn(
 	}
 
 	for (Key, Value) in Overrides {
-		Env.insert(Key.clone(), Value.clone());
+		Environment.insert(Key.clone(), Value.clone());
 	}
 
-	Ok(Env)
+	Ok(Environment)
 }
 
 /// Populate the template defaults, the lowest-priority layer.
-fn ApplyTemplateDefaults(Env:&mut HashMap<String, String>) {
-	Env.entry("NODE_VERSION".to_string()).or_insert("22".to_string());
+fn ApplyTemplateDefaults(Environment:&mut HashMap<String, String>) {
+	Environment.entry("NODE_VERSION".to_string()).or_insert("22".to_string());
 
-	Env.entry("NODE_OPTIONS".to_string())
+	Environment.entry("NODE_OPTIONS".to_string())
 		.or_insert("--max-old-space-size=16384".to_string());
 
-	Env.entry("HOT_RELOAD".to_string()).or_insert("true".to_string());
+	Environment.entry("HOT_RELOAD".to_string()).or_insert("true".to_string());
 
-	Env.entry("WATCH".to_string()).or_insert("true".to_string());
+	Environment.entry("WATCH".to_string()).or_insert("true".to_string());
 
-	Env.entry("LIVE_RELOAD_PORT".to_string())
+	Environment.entry("LIVE_RELOAD_PORT".to_string())
 		.or_insert(DefaultLiveReloadPort.to_string());
 
-	Env.entry("Level".to_string()).or_insert("silent".to_string());
+	Environment.entry("Level".to_string()).or_insert("silent".to_string());
 
-	Env.entry("RUST_LOG".to_string()).or_insert("info".to_string());
+	Environment.entry("RUST_LOG".to_string()).or_insert("info".to_string());
 }
 
 /// Merge the shell variables the build system owns, the second layer.
-fn MergeShellEnv(Env:&mut HashMap<String, String>) {
+fn MergeShellEnvironment(Environment:&mut HashMap<String, String>) {
 	let RelevantVars = [
 		"Browser",
 		"Bundle",
@@ -114,7 +114,7 @@ fn MergeShellEnv(Env:&mut HashMap<String, String>) {
 	for Variable in RelevantVars {
 		match std::env::var(Variable) {
 			Ok(Value) => {
-				Env.insert(Variable.to_string(), Value);
+				Environment.insert(Variable.to_string(), Value);
 			},
 
 			Err(_Cause) => {},

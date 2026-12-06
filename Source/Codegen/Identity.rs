@@ -20,7 +20,7 @@
 //! the files.
 //!
 //! The emitted constant names are the existing TypeScript contract
-//! (`ProductLicenseUrl`, not `ProductLicenseURL`), so this value keeps the
+//! (`ProductLicenseURL`, not `ProductLicenseURL`), so this value keeps the
 //! spelling a consumer already imports.
 //!
 //! ## What it refuses

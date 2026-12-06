@@ -75,7 +75,7 @@ pub struct Struct {
 		global = true,
 		action = clap::ArgAction::Append
 	)]
-	pub Env:Vec<(String, String)>,
+	pub Environment:Vec<(String, String)>,
 
 	/// Print the resolved configuration and build nothing.
 	#[arg(long = "DryRun", global = true)]
@@ -87,7 +87,7 @@ pub struct Struct {
 
 	/// Merge the shell environment with the profile environment.
 	#[arg(long = "MergeEnv", default_value = "true", global = true)]
-	pub MergeEnv:bool,
+	pub MergeEnvironment:bool,
 
 	/// Arguments passed through to the build command.
 	#[arg(last = true)]

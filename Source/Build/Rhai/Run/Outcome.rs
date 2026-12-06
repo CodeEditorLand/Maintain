@@ -24,7 +24,7 @@ use std::collections::HashMap;
 #[derive(Debug, Clone)]
 pub struct Struct {
 	/// The environment variables the script generated.
-	pub EnvVars:HashMap<String, String>,
+	pub EnvironmentVariables:HashMap<String, String>,
 
 	/// Whether the script executed successfully.
 	pub Success:bool,

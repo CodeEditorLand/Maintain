@@ -33,5 +33,5 @@ pub struct Struct {
 
 	/// The URLs the timestamp authority may reach.
 	#[serde(rename = "tsa_can_only_access_urls")]
-	pub TsaCanOnlyAccessUrls:Option<Vec<String>>,
+	pub TsaCanOnlyAccessURLs:Option<Vec<String>>,
 }

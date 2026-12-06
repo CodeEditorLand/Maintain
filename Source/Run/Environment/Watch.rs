@@ -11,9 +11,9 @@
 
 use std::collections::HashMap;
 
-use crate::Run::Fallback::WatchEnv::Const as WatchEnv;
+use crate::Run::Fallback::WatchEnvironmentVariable::Const as WatchEnvironmentVariable;
 
 /// Whether the environment enables watch mode.
-pub fn Fn(Env:&HashMap<String, String>) -> bool {
-	Env.get(WatchEnv).map(|Value| Value == "true").unwrap_or(true)
+pub fn Fn(Environment:&HashMap<String, String>) -> bool {
+	Environment.get(WatchEnvironmentVariable).map(|Value| Value == "true").unwrap_or(true)
 }

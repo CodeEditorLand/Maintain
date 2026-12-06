@@ -1,4 +1,4 @@
-//! # Run::Fallback::CompileEnv: the compile flavour switch
+//! # Run::Fallback::CompileEnvironmentVariable: the compile flavour switch
 //!
 //! ## What this is
 //!

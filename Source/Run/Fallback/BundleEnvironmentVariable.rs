@@ -1,4 +1,4 @@
-//! # Run::Fallback::BundleEnv: the bundle flavour switch
+//! # Run::Fallback::BundleEnvironmentVariable: the bundle flavour switch
 //!
 //! ## What this is
 //!

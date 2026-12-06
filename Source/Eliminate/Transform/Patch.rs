@@ -49,9 +49,9 @@ impl<'a, 'ast> Visit<'ast> for SpanCollector<'a> {
 		match Node.qself.is_none() {
 			true => {
 				match Node.path.get_ident() {
-					Some(Ident) => {
-						match Ident == self.Target {
-							true => self.Spans.push(Ident.span()),
+					Some(Identifier) => {
+						match Identifier == self.Target {
+							true => self.Spans.push(Identifier.span()),
 
 							false => {},
 						}

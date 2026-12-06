@@ -203,7 +203,7 @@ pub enum Enum {
 
 		/// A repository to move between organisations (repeatable).
 		#[arg(long = "Repo")]
-		Repo:Vec<String>,
+		Repository:Vec<String>,
 
 		/// The organisation a moved repository leaves.
 		#[arg(long = "SourceOrg", default_value = "CodeEditorLand")]

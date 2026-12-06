@@ -49,12 +49,12 @@ mod Tests {
 
 		Features.insert("wind_services".to_string(), false);
 
-		let Env = Fn(&Features);
+		let Environment = Fn(&Features);
 
-		assert_eq!(Env.get("FEATURE_TAURI_IPC"), Some(&"true".to_string()));
+		assert_eq!(Environment.get("FEATURE_TAURI_IPC"), Some(&"true".to_string()));
 
 		assert_eq!(
-			Env.get("FEATURE_WIND_SERVICES"),
+			Environment.get("FEATURE_WIND_SERVICES"),
 			Some(&"false".to_string())
 		);
 	}

@@ -19,7 +19,7 @@
 //! - A string edit: the document is parsed, so nesting cannot drift.
 //! - A duplicate block: the dictionary is replaced, never appended.
 //!
-//! Implementation detail: `BuildEnvDict` and `WritePlist` are the two
+//! Implementation detail: `BuildEnvironmentDict` and `WritePlist` are the two
 //! steps `Fn` performs, and no other definition calls them.
 
 use std::{collections::BTreeMap, fs, path::Path};
@@ -30,7 +30,7 @@ use plist::{Dictionary, Value, XmlWriteOptions};
 use crate::Build::Error::Enum;
 
 /// Replace `LSEnvironment` in an `Info.plist` and report whether it changed.
-pub fn Fn(File:&Path, EnvVars:&BTreeMap<String, String>) -> Result<bool, Enum> {
+pub fn Fn(File:&Path, EnvironmentVariables:&BTreeMap<String, String>) -> Result<bool, Enum> {
 	debug!(
 		target: "Build::Plist",
 
@@ -51,12 +51,12 @@ pub fn Fn(File:&Path, EnvVars:&BTreeMap<String, String>) -> Result<bool, Enum> {
 	})?;
 
 	// Build the new LSEnvironment dictionary as a plist value.
-	let EnvDict = Value::Dictionary(BuildEnvDict(EnvVars));
+	let EnvironmentDict = Value::Dictionary(BuildEnvironmentDict(EnvironmentVariables));
 
 	// Return early when the existing value already matches exactly.
 	match Dict.get("LSEnvironment") {
 		Some(Existing) => {
-			match *Existing == EnvDict {
+			match *Existing == EnvironmentDict {
 				true => {
 					debug!(
 						target: "Build::Plist",
@@ -77,7 +77,7 @@ pub fn Fn(File:&Path, EnvVars:&BTreeMap<String, String>) -> Result<bool, Enum> {
 	}
 
 	// Insert or replace.
-	Dict.insert("LSEnvironment".to_string(), EnvDict);
+	Dict.insert("LSEnvironment".to_string(), EnvironmentDict);
 
 	let Written = WritePlist(File, &Root)?;
 
@@ -99,10 +99,10 @@ pub fn Fn(File:&Path, EnvVars:&BTreeMap<String, String>) -> Result<bool, Enum> {
 }
 
 /// Build a plist dictionary from environment variable pairs.
-fn BuildEnvDict(EnvVars:&BTreeMap<String, String>) -> Dictionary {
+fn BuildEnvironmentDict(EnvironmentVariables:&BTreeMap<String, String>) -> Dictionary {
 	let mut Dict = Dictionary::new();
 
-	for (Key, Item) in EnvVars {
+	for (Key, Item) in EnvironmentVariables {
 		Dict.insert(Key.clone(), Value::String(Item.clone()));
 	}
 

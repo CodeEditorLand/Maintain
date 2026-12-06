@@ -164,7 +164,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		Some(Enum::Transfer {
 			Source,
 			Destination,
-			Repo,
+			Repository,
 			SourceOrg,
 			DestinationOrg,
 			DryRun,
@@ -172,15 +172,15 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		}) => {
 			let LandRoot = Resolve::Fn()?;
 
-			match Repo.is_empty() {
+			match Repository.is_empty() {
 				false => {
 					let DestinationOrg = DestinationOrg.unwrap_or_default();
 
-					crate::Transfer::Repo::Fn(
+					crate::Transfer::Repository::Fn(
 						&LandRoot,
 						&SourceOrg,
 						&DestinationOrg,
-						&Repo,
+						&Repository,
 						DryRun || !Apply,
 					)
 				},

@@ -20,7 +20,7 @@
 //! - A hidden function: each script-facing name is stated once.
 //!
 //! Implementation detail: `LoadScript`, `CreateEngine`, `CreateScope`,
-//! `ExtractEnvMap` and `ExtractFeatureMap` are the steps `Fn` performs and
+//! `ExtractEnvironmentMap` and `ExtractFeatureMap` are the steps `Fn` performs and
 //! its own test calls, and no other definition calls them.
 
 use std::{collections::HashMap, path::Path};
@@ -46,7 +46,7 @@ pub fn Fn(
 	let Execution = Engine.run_ast_with_scope(&mut Scope, &Program);
 
 	let mut Result = Outcome::Struct {
-		EnvVars:HashMap::new(),
+		EnvironmentVariables:HashMap::new(),
 
 		Success:Execution.is_ok(),
 
@@ -75,8 +75,8 @@ pub fn Fn(
 
 	// Extract the environment variables the script returned.
 	match Engine.call_fn(&mut Scope, &Program, "get_env_vars", ()) {
-		Ok(EnvMap) => {
-			Result.EnvVars = ExtractEnvMap(EnvMap);
+		Ok(EnvironmentMap) => {
+			Result.EnvironmentVariables = ExtractEnvironmentMap(EnvironmentMap);
 		},
 
 		Err(_) => {},
@@ -233,21 +233,21 @@ fn CreateScope(Context:&Context::Struct) -> Scope<'_> {
 }
 
 /// Extract environment variables from a Rhai dynamic value.
-fn ExtractEnvMap(Dynamic:Dynamic) -> HashMap<String, String> {
-	let mut EnvMap = HashMap::new();
+fn ExtractEnvironmentMap(Dynamic:Dynamic) -> HashMap<String, String> {
+	let mut EnvironmentMap = HashMap::new();
 
 	match Dynamic.try_cast::<rhai::Map>() {
 		Some(Map) => {
 			for (Key, Value) in Map {
 				match Value.is_string() {
 					true => {
-						EnvMap.insert(Key.to_string(), Value.to_string());
+						EnvironmentMap.insert(Key.to_string(), Value.to_string());
 					},
 
 					false => {
 						match Value.is_int() {
 							true => {
-								EnvMap.insert(
+								EnvironmentMap.insert(
 									Key.to_string(),
 									Value.as_int().unwrap_or(0).to_string(),
 								);
@@ -256,7 +256,7 @@ fn ExtractEnvMap(Dynamic:Dynamic) -> HashMap<String, String> {
 							false => {
 								match Value.is_bool() {
 									true => {
-										EnvMap.insert(
+										EnvironmentMap.insert(
 											Key.to_string(),
 											Value
 												.as_bool()
@@ -266,7 +266,7 @@ fn ExtractEnvMap(Dynamic:Dynamic) -> HashMap<String, String> {
 									},
 
 									false => {
-										EnvMap.insert(
+										EnvironmentMap.insert(
 											Key.to_string(),
 											Value.to_string(),
 										);
@@ -282,7 +282,7 @@ fn ExtractEnvMap(Dynamic:Dynamic) -> HashMap<String, String> {
 		None => {},
 	}
 
-	EnvMap
+	EnvironmentMap
 }
 
 /// Extract feature flags from a Rhai dynamic value.
@@ -344,13 +344,13 @@ mod Tests {
 
 		let Value = Dynamic::from(Map);
 
-		let Env = ExtractEnvMap(Value);
+		let Environment = ExtractEnvironmentMap(Value);
 
-		assert_eq!(Env.get("KEY1"), Some(&"value1".to_string()));
+		assert_eq!(Environment.get("KEY1"), Some(&"value1".to_string()));
 
-		assert_eq!(Env.get("KEY2"), Some(&"42".to_string()));
+		assert_eq!(Environment.get("KEY2"), Some(&"42".to_string()));
 
-		assert_eq!(Env.get("KEY3"), Some(&"true".to_string()));
+		assert_eq!(Environment.get("KEY3"), Some(&"true".to_string()));
 	}
 
 	#[test]

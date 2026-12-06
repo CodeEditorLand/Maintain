@@ -57,29 +57,29 @@ pub fn Fn(
 		_ => return Err(Enum::Refused("capture needs --event".to_string())),
 	};
 
-	let Env = Product::Env::Fn(LandRoot)?;
+	let Environment = Product::Environment::Fn(LandRoot)?;
 
-	if !Allowed(&Env) {
+	if !Allowed(&Environment) {
 		println!("capture\tskipped\tCapture is off");
 
 		return Ok(());
 	}
 
-	if Env.get("Report").map(|Each| Each.as_str()) == Some("false") {
+	if Environment.get("Report").map(|Each| Each.as_str()) == Some("false") {
 		println!("capture\tskipped\tReport is off");
 
 		return Ok(());
 	}
 
-	let Key = Env.get("Authorize").cloned().unwrap_or_default();
+	let Key = Environment.get("Authorize").cloned().unwrap_or_default();
 
-	let Host = match Env.get("Beam") {
+	let Host = match Environment.get("Beam") {
 		Some(Beam) if !Beam.is_empty() => Beam.clone(),
 
 		_ => concat!("https:", "/", "/eu.i.posthog.com").to_string(),
 	};
 
-	let Distinct = DistinctID(&Env);
+	let Distinct = DistinctID(&Environment);
 
 	let Timestamp = Utc::now().format("%Y-%m-%dT%H:%M:%SZ").to_string();
 
@@ -120,8 +120,8 @@ pub fn Fn(
 }
 
 /// Whether the master telemetry switch allows a capture.
-fn Allowed(Env:&BTreeMap<String, String>) -> bool {
-	match Env.get("Capture").map(|Each| Each.as_str()) {
+fn Allowed(Environment:&BTreeMap<String, String>) -> bool {
+	match Environment.get("Capture").map(|Each| Each.as_str()) {
 		Some("false") | Some("0") | Some("off") => false,
 
 		_ => true,
@@ -129,8 +129,8 @@ fn Allowed(Env:&BTreeMap<String, String>) -> bool {
 }
 
 /// The distinct id the shell derived, or the brand the caller set.
-fn DistinctID(Env:&BTreeMap<String, String>) -> String {
-	match Env.get("Brand") {
+fn DistinctID(Environment:&BTreeMap<String, String>) -> String {
+	match Environment.get("Brand") {
 		Some(Brand) if !Brand.is_empty() => Brand.clone(),
 
 		_ => {

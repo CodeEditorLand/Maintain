@@ -24,7 +24,7 @@ pub fn Fn() {
 	env_logger::Builder::from_env(
 		env_logger::Env::default().default_filter_or("info"),
 	)
-	.format(|Buf, Record| {
+	.format(|Buffer, Record| {
 		use std::io::Write;
 
 		let Level = match Record.level() {
@@ -39,7 +39,7 @@ pub fn Fn() {
 			log::Level::Trace => "TRACE".dimmed().to_string(),
 		};
 
-		writeln!(Buf, "[{}] {}", Level, Record.args())
+		writeln!(Buffer, "[{}] {}", Level, Record.args())
 	})
 	.init();
 }

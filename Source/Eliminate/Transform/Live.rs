@@ -21,15 +21,15 @@
 //! - A reference: `&x` borrows, so it does not consume.
 //! - A false inline: one move anywhere between the two sites keeps the binding.
 //!
-//! Implementation detail: `FreeIdentCollector`, `CollectFreeIdents`,
+//! Implementation detail: `FreeIdentifierCollector`, `CollectFreeIdentifiers`,
 //! `IsMovedInStmts` and `MoveDetector` are the two walks this file alone
 //! performs.
 
 use syn::{Expr, Stmt, visit::Visit};
 
 /// Whether every free variable of the initialiser survives to the use site.
-pub fn Fn(Init:&Expr, StmtsBetween:&[Stmt]) -> bool {
-	let FreeVars = CollectFreeIdents(Init);
+pub fn Fn(Initializer:&Expr, StmtsBetween:&[Stmt]) -> bool {
+	let FreeVars = CollectFreeIdentifiers(Initializer);
 
 	match FreeVars.is_empty() || StmtsBetween.is_empty() {
 		true => return true,
@@ -49,22 +49,22 @@ pub fn Fn(Init:&Expr, StmtsBetween:&[Stmt]) -> bool {
 }
 
 /// The visitor that collects the bare identifiers an expression reads.
-struct FreeIdentCollector {
-	Idents:Vec<String>,
+struct FreeIdentifierCollector {
+	Identifiers:Vec<String>,
 }
 
-impl<'ast> Visit<'ast> for FreeIdentCollector {
+impl<'ast> Visit<'ast> for FreeIdentifierCollector {
 	fn visit_expr_path(&mut self, Node:&'ast syn::ExprPath) {
 		match Node.qself.is_none() {
 			true => {
 				match Node.path.get_ident() {
-					Some(Ident) => {
-						let Name = Ident.to_string();
+					Some(Identifier) => {
+						let Name = Identifier.to_string();
 
-						match self.Idents.contains(&Name) {
+						match self.Identifiers.contains(&Name) {
 							true => {},
 
-							false => self.Idents.push(Name),
+							false => self.Identifiers.push(Name),
 						}
 					},
 
@@ -78,12 +78,12 @@ impl<'ast> Visit<'ast> for FreeIdentCollector {
 }
 
 /// Every bare identifier the expression reads, in visit order.
-fn CollectFreeIdents(E:&Expr) -> Vec<String> {
-	let mut Collector = FreeIdentCollector { Idents:vec![] };
+fn CollectFreeIdentifiers(E:&Expr) -> Vec<String> {
+	let mut Collector = FreeIdentifierCollector { Identifiers:vec![] };
 
 	Collector.visit_expr(E);
 
-	Collector.Idents
+	Collector.Identifiers
 }
 
 /// Whether `Target` is consumed by value in any of the statements.
@@ -122,8 +122,8 @@ impl<'ast> Visit<'ast> for MoveDetector<'ast> {
 				match Node.qself.is_none() {
 					true => {
 						match Node.path.get_ident() {
-							Some(Ident) => {
-								match Ident == self.Target {
+							Some(Identifier) => {
+								match Identifier == self.Target {
 									true => self.Found = true,
 
 									false => {},

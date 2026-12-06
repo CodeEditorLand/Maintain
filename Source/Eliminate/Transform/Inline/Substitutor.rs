@@ -22,7 +22,7 @@
 //!   skipped.
 //! - A precedence bug: a binary, range, closure or cast operand is wrapped.
 //!
-//! Implementation detail: `IsTargetIdent`, `NeedsParen`,
+//! Implementation detail: `IsTargetIdentifier`, `NeedsParen`,
 //! `ExprToTokenStream`, `SubstituteInTokenStream`, `BlockShadowsTarget` and
 //! `ClosureParamShadows` are the checks this visitor alone calls.
 
@@ -58,7 +58,7 @@ impl<'a> VisitMut for Struct<'a> {
 			false => {},
 		}
 
-		match IsTargetIdent(Node, self.Target) {
+		match IsTargetIdentifier(Node, self.Target) {
 			true => {
 				let NeedsWrapping = self.InBinaryOperandPosition
 					&& NeedsParen(self.Replacement);
@@ -233,7 +233,7 @@ fn SubstituteInTokenStream(
 		}
 
 		match Tree {
-			TokenTree::Ident(ref Ident) if Ident == Target => {
+			TokenTree::Identifier(ref Identifier) if Identifier == Target => {
 				Result.extend(Replacement.clone());
 
 				Found = true;
@@ -266,13 +266,13 @@ fn SubstituteInTokenStream(
 }
 
 /// Whether the expression is a bare path naming the target.
-fn IsTargetIdent(E:&Expr, Target:&str) -> bool {
+fn IsTargetIdentifier(E:&Expr, Target:&str) -> bool {
 	match E {
 		Expr::Path(Path) => {
 			match Path.qself.is_none() {
 				true => {
 					match Path.path.get_ident() {
-						Some(Ident) => Ident == Target,
+						Some(Identifier) => Identifier == Target,
 
 						None => false,
 					}
@@ -300,7 +300,7 @@ fn BlockShadowsTarget(Stmts:&[Stmt], Target:&str) -> bool {
 		match Statement {
 			Stmt::Local(Local) => {
 				match &Local.pat {
-					syn::Pat::Ident(Ident) => Ident.ident == Target,
+					syn::Pat::Identifier(Identifier) => Identifier.ident == Target,
 
 					_ => false,
 				}
@@ -315,7 +315,7 @@ fn BlockShadowsTarget(Stmts:&[Stmt], Target:&str) -> bool {
 fn ClosureParamShadows(Closure:&syn::ExprClosure, Target:&str) -> bool {
 	Closure.inputs.iter().any(|Input| {
 		match Input {
-			syn::Pat::Ident(Ident) => Ident.ident == Target,
+			syn::Pat::Identifier(Identifier) => Identifier.ident == Target,
 
 			_ => false,
 		}

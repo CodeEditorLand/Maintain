@@ -53,7 +53,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	let mut Saved = 0usize;
 
 	for Target in &Tree {
-		Report::Detail(Word::Repo, &[&Target.Path.display().to_string()]);
+		Report::Detail(Word::Repository, &[&Target.Path.display().to_string()]);
 
 		if DryRun {
 			Saved += 1;

@@ -13,8 +13,8 @@
 use std::collections::HashMap;
 
 /// Render a resolved environment for display.
-pub fn Fn(Env:&HashMap<String, String>) -> String {
-	let mut Lines:Vec<String> = Env
+pub fn Fn(Environment:&HashMap<String, String>) -> String {
+	let mut Lines:Vec<String> = Environment
 		.iter()
 		.map(|(Key, Value)| {
 			let DisplayValue = match Value.is_empty() {

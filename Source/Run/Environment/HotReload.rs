@@ -11,9 +11,9 @@
 
 use std::collections::HashMap;
 
-use crate::Run::Fallback::HotReloadEnv::Const as HotReloadEnv;
+use crate::Run::Fallback::HotReloadEnvironmentVariable::Const as HotReloadEnvironmentVariable;
 
 /// Whether the environment enables hot reload.
-pub fn Fn(Env:&HashMap<String, String>) -> bool {
-	Env.get(HotReloadEnv).map(|Value| Value == "true").unwrap_or(true)
+pub fn Fn(Environment:&HashMap<String, String>) -> bool {
+	Environment.get(HotReloadEnvironmentVariable).map(|Value| Value == "true").unwrap_or(true)
 }

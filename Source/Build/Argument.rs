@@ -20,16 +20,16 @@
 //! - A derived flag name: each long name is written out in PascalCase.
 //! - A default outside `Fallback`: the three defaults live in one place.
 //!
-//! Implementation detail: `DirEnv`, `NameEnv`, `PrefixEnv`, `BrowserEnv`,
-//! `BundleEnv`, `CompileEnv`, `CleanEnv`, `DebugEnv`, `MountainEnv`,
-//! `ElectronEnv`, `CompilerEnv`, `CargoFeaturesEnv`, `DependencyEnv`,
-//! `NodeEnv` and `NodeVersionEnv` are the variable names this struct's own
+//! Implementation detail: `DirEnvironmentVariable`, `NameEnvironmentVariable`, `PrefixEnvironmentVariable`, `BrowserEnvironmentVariable`,
+//! `BundleEnvironmentVariable`, `CompileEnvironmentVariable`, `CleanEnvironmentVariable`, `DebugEnvironmentVariable`, `MountainEnvironmentVariable`,
+//! `ElectronEnvironmentVariable`, `CompilerEnvironmentVariable`, `CargoFeaturesEnvironmentVariable`, `DependencyEnvironmentVariable`,
+//! `NodeEnvironmentVariable` and `NodeVersionEnvironmentVariable` are the variable names this struct's own
 //! attributes read, and no other definition reads them.
 
 use clap::Parser;
 
 use crate::Build::{
-	Environment::Cocoon::Const as CocoonEsbuildDefineEnv,
+	Environment::Cocoon::Const as CocoonEsbuildDefineEnvironmentVariable,
 	Fallback::{
 		Const as DirectoryDefault,
 		Name::Const as NameDefault,
@@ -38,49 +38,49 @@ use crate::Build::{
 };
 
 /// The variable naming the project directory.
-const DirEnv:&str = "MOUNTAIN_DIR";
+const DirEnvironmentVariable:&str = "MOUNTAIN_DIR";
 
 /// The variable naming the base product name.
-const NameEnv:&str = "MOUNTAIN_ORIGINAL_BASE_NAME";
+const NameEnvironmentVariable:&str = "MOUNTAIN_ORIGINAL_BASE_NAME";
 
 /// The variable naming the bundle identifier prefix.
-const PrefixEnv:&str = "MOUNTAIN_BUNDLE_ID_PREFIX";
+const PrefixEnvironmentVariable:&str = "MOUNTAIN_BUNDLE_ID_PREFIX";
 
 /// The variable enabling the browser flavour.
-const BrowserEnv:&str = "Browser";
+const BrowserEnvironmentVariable:&str = "Browser";
 
 /// The variable enabling the bundle flavour.
-const BundleEnv:&str = "Bundle";
+const BundleEnvironmentVariable:&str = "Bundle";
 
 /// The variable enabling the compile flavour.
-const CompileEnv:&str = "Compile";
+const CompileEnvironmentVariable:&str = "Compile";
 
 /// The variable enabling the clean flavour.
-const CleanEnv:&str = "Clean";
+const CleanEnvironmentVariable:&str = "Clean";
 
 /// The variable enabling the debug flavour.
-const DebugEnv:&str = "Debug";
+const DebugEnvironmentVariable:&str = "Debug";
 
 /// The variable selecting the Mountain workbench.
-const MountainEnv:&str = "Mountain";
+const MountainEnvironmentVariable:&str = "Mountain";
 
 /// The variable selecting the Electron workbench.
-const ElectronEnv:&str = "Electron";
+const ElectronEnvironmentVariable:&str = "Electron";
 
 /// The variable naming the compiler variant.
-const CompilerEnv:&str = "Compiler";
+const CompilerEnvironmentVariable:&str = "Compiler";
 
 /// The variable carrying the Cargo feature list.
-const CargoFeaturesEnv:&str = "CargoFeatures";
+const CargoFeaturesEnvironmentVariable:&str = "CargoFeatures";
 
 /// The variable carrying the dependency source.
-const DependencyEnv:&str = "Dependency";
+const DependencyEnvironmentVariable:&str = "Dependency";
 
 /// The variable naming the Node.js environment.
-const NodeEnv:&str = "NODE_ENV";
+const NodeEnvironmentVariable:&str = "NODE_ENV";
 
 /// The variable naming the Node.js sidecar version.
-const NodeVersionEnv:&str = "NODE_VERSION";
+const NodeVersionEnvironmentVariable:&str = "NODE_VERSION";
 
 /// The environment-driven argument set of one build.
 #[derive(Parser, Debug, Clone)]
@@ -91,67 +91,67 @@ const NodeVersionEnv:&str = "NODE_VERSION";
 )]
 pub struct Struct {
 	/// The project directory that holds the manifests.
-	#[arg(long = "Directory", env = DirEnv, default_value = DirectoryDefault)]
+	#[arg(long = "Directory", env = DirEnvironmentVariable, default_value = DirectoryDefault)]
 	pub Directory:String,
 
 	/// The original base name of the project.
-	#[arg(long = "Name", env = NameEnv, default_value = NameDefault)]
+	#[arg(long = "Name", env = NameEnvironmentVariable, default_value = NameDefault)]
 	pub Name:String,
 
 	/// The reverse-domain prefix of the bundle identifier.
-	#[arg(long = "Prefix", env = PrefixEnv, default_value = PrefixDefault)]
+	#[arg(long = "Prefix", env = PrefixEnvironmentVariable, default_value = PrefixDefault)]
 	pub Prefix:String,
 
 	/// A browser-specific build flavour.
-	#[arg(long = "Browser", env = BrowserEnv)]
+	#[arg(long = "Browser", env = BrowserEnvironmentVariable)]
 	pub Browser:Option<String>,
 
 	/// A bundling-specific build flavour.
-	#[arg(long = "Bundle", env = BundleEnv)]
+	#[arg(long = "Bundle", env = BundleEnvironmentVariable)]
 	pub Bundle:Option<String>,
 
 	/// A compile-specific build flavour.
-	#[arg(long = "Compile", env = CompileEnv)]
+	#[arg(long = "Compile", env = CompileEnvironmentVariable)]
 	pub Compile:Option<String>,
 
 	/// A clean-specific build flavour.
-	#[arg(long = "Clean", env = CleanEnv)]
+	#[arg(long = "Clean", env = CleanEnvironmentVariable)]
 	pub Clean:Option<String>,
 
 	/// A debug-specific build flavour.
-	#[arg(long = "Debug", env = DebugEnv)]
+	#[arg(long = "Debug", env = DebugEnvironmentVariable)]
 	pub Debug:Option<String>,
 
 	/// The Mountain workbench profile.
-	#[arg(long = "Mountain", env = MountainEnv)]
+	#[arg(long = "Mountain", env = MountainEnvironmentVariable)]
 	pub Mountain:Option<String>,
 
 	/// The Electron workbench profile.
-	#[arg(long = "Electron", env = ElectronEnv)]
+	#[arg(long = "Electron", env = ElectronEnvironmentVariable)]
 	pub Electron:Option<String>,
 
 	/// The compiler variant, when one is selected.
-	#[arg(long = "Compiler", env = CompilerEnv)]
+	#[arg(long = "Compiler", env = CompilerEnvironmentVariable)]
 	pub Compiler:Option<String>,
 
 	/// The Cargo features the tier selection produced.
-	#[arg(long = "CargoFeatures", env = CargoFeaturesEnv)]
+	#[arg(long = "CargoFeatures", env = CargoFeaturesEnvironmentVariable)]
 	pub CargoFeatures:Option<String>,
 
 	/// The Cocoon esbuild defines the tier selection produced.
-	#[arg(long = "CocoonEsbuildDefine", env = CocoonEsbuildDefineEnv)]
+	#[arg(long = "CocoonEsbuildDefine", env = CocoonEsbuildDefineEnvironmentVariable)]
 	pub CocoonEsbuildDefine:Option<String>,
 
 	/// The dependency source, as `org/repo`, `true`, or free text.
-	#[arg(long = "Dependency", env = DependencyEnv)]
+	#[arg(long = "Dependency", env = DependencyEnvironmentVariable)]
 	pub Dependency:Option<String>,
 
 	/// The Node.js environment.
-	#[arg(long = "Environment", env = NodeEnv)]
+	#[arg(long = "Environment", env = NodeEnvironmentVariable)]
 	pub Environment:Option<String>,
 
 	/// The Node.js sidecar version to bundle.
-	#[arg(long = "NodeVersion", env = NodeVersionEnv)]
+	#[arg(long = "NodeVersion", env = NodeVersionEnvironmentVariable)]
 	pub NodeVersion:Option<String>,
 
 	/// The build command and its arguments.

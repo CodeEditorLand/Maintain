@@ -28,7 +28,7 @@ pub fn Fn(Config:&Struct, Name:&str) -> HashMap<String, String> {
 
 	match &Config.Templates {
 		Some(Templates) => {
-			for (Key, Value) in &Templates.Env {
+			for (Key, Value) in &Templates.Environment {
 				Vars.insert(Key.clone(), Value.clone());
 			}
 		},
@@ -38,7 +38,7 @@ pub fn Fn(Config:&Struct, Name:&str) -> HashMap<String, String> {
 
 	match Config.Profiles.get(Name) {
 		Some(Found) => {
-			match &Found.Env {
+			match &Found.Environment {
 				Some(Values) => {
 					for (Key, Value) in Values {
 						Vars.insert(Key.clone(), Value.clone());

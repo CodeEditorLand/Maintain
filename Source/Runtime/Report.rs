@@ -40,7 +40,7 @@ pub enum Word {
 
 	Skipped,
 
-	Repo,
+	Repository,
 
 	Branch,
 
@@ -105,7 +105,7 @@ impl Word {
 
 			Word::Skipped => "skipped",
 
-			Word::Repo => "repo",
+			Word::Repository => "repo",
 
 			Word::Branch => "branch",
 

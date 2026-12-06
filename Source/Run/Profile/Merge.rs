@@ -24,23 +24,23 @@ pub fn Fn(Base:&Profile, Override:&Profile) -> Profile {
 
 		Workbench:Override.Workbench.clone().or_else(|| Base.Workbench.clone()),
 
-		Env:{
-			let mut Env = Base.Env.clone().unwrap_or_default();
+		Environment:{
+			let mut Environment = Base.Environment.clone().unwrap_or_default();
 
-			match &Override.Env {
-				Some(OverrideEnv) => {
-					for (Key, Value) in OverrideEnv {
-						Env.insert(Key.clone(), Value.clone());
+			match &Override.Environment {
+				Some(OverrideEnvironment) => {
+					for (Key, Value) in OverrideEnvironment {
+						Environment.insert(Key.clone(), Value.clone());
 					}
 				},
 
 				None => {},
 			}
 
-			match Env.is_empty() {
+			match Environment.is_empty() {
 				true => None,
 
-				false => Some(Env),
+				false => Some(Environment),
 			}
 		},
 

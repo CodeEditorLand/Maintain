@@ -46,7 +46,7 @@ impl<'a> Struct<'a> {
 			let mut DidChange = false;
 
 			for Candidate in &Candidates {
-				match Safe::Fn(&Candidate.Init, self.Options.MaxSize) {
+				match Safe::Fn(&Candidate.Initializer, self.Options.MaxSize) {
 					true => {},
 
 					false => continue,
@@ -55,12 +55,12 @@ impl<'a> Struct<'a> {
 				let StmtsAfter = &Block.stmts[Candidate.StmtIndex + 1..];
 
 				let (RefCount, InClosure, InLoop) =
-					Count::Fn(&Candidate.Ident, StmtsAfter);
+					Count::Fn(&Candidate.Identifier, StmtsAfter);
 
 				// A literal initialiser has no side effects, so moving it
 				// into a loop body cannot change how often it runs.
 				let LoopUnsafe =
-					InLoop && !matches!(&Candidate.Init, syn::Expr::Lit(_));
+					InLoop && !matches!(&Candidate.Initializer, syn::Expr::Lit(_));
 
 				match RefCount != 1 || InClosure || LoopUnsafe {
 					true => continue,
@@ -70,9 +70,9 @@ impl<'a> Struct<'a> {
 
 				// The statements between the declaration and the use site
 				// are what the free-variable check reads.
-				let SiteIndex = Site::Fn(StmtsAfter, &Candidate.Ident);
+				let SiteIndex = Site::Fn(StmtsAfter, &Candidate.Identifier);
 
-				match Live::Fn(&Candidate.Init, &StmtsAfter[..SiteIndex]) {
+				match Live::Fn(&Candidate.Initializer, &StmtsAfter[..SiteIndex]) {
 					true => {},
 
 					false => continue,
@@ -80,8 +80,8 @@ impl<'a> Struct<'a> {
 
 				let Substituted = Substitute::Fn(
 					&mut Block.stmts[Candidate.StmtIndex + 1..],
-					&Candidate.Ident,
-					&Candidate.Init,
+					&Candidate.Identifier,
+					&Candidate.Initializer,
 				);
 
 				match Substituted {

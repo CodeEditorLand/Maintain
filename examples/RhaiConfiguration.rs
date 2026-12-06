@@ -5,7 +5,7 @@
 // 1. Loading the .vscode/land-config.json file using ConfigLoader
 // 2. Validating the profile definitions (debug, production, release, etc.)
 // 3. Testing each Rhai script compilation by loading them
-// 4. Executing GetEnvVars() function from each script
+// 4. Executing GetEnvironmentVariables() function from each script
 // 5. Verifying the returned environment variables match expectations
 //
 //=============================================================================//

@@ -1,4 +1,4 @@
-//! # Run::Fallback::DebugEnv: the debug switch
+//! # Run::Fallback::DebugEnvironmentVariable: the debug switch
 //!
 //! ## What this is
 //!

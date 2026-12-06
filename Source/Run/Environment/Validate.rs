@@ -20,10 +20,10 @@
 use std::collections::HashMap;
 
 /// Validate a resolved environment, returning every problem it found.
-pub fn Fn(Env:&HashMap<String, String>) -> Vec<String> {
+pub fn Fn(Environment:&HashMap<String, String>) -> Vec<String> {
 	let mut Errors = Vec::new();
 
-	match Env.contains_key("NODE_VERSION") {
+	match Environment.contains_key("NODE_VERSION") {
 		true => {},
 
 		false => {
@@ -33,7 +33,7 @@ pub fn Fn(Env:&HashMap<String, String>) -> Vec<String> {
 		},
 	}
 
-	match Env.contains_key("NODE_ENV") {
+	match Environment.contains_key("NODE_ENV") {
 		true => {},
 
 		false => {
@@ -45,7 +45,7 @@ pub fn Fn(Env:&HashMap<String, String>) -> Vec<String> {
 	let Workbenches = ["Browser", "Wind", "Mountain", "Electron"];
 
 	let HasWorkbench = Workbenches.iter().any(|Name| {
-		Env.get(*Name).map(|Value| Value == "true").unwrap_or(false)
+		Environment.get(*Name).map(|Value| Value == "true").unwrap_or(false)
 	});
 
 	match HasWorkbench {
@@ -62,7 +62,7 @@ pub fn Fn(Env:&HashMap<String, String>) -> Vec<String> {
 		},
 	}
 
-	match Env.get("LIVE_RELOAD_PORT") {
+	match Environment.get("LIVE_RELOAD_PORT") {
 		Some(PortText) => {
 			match PortText.parse::<u16>() {
 				Ok(Port) => {

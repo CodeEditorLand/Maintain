@@ -26,14 +26,14 @@ use super::Candidate;
 
 /// Every structurally eligible `let` binding in the block.
 pub fn Fn(Block:&Block, InlineComments:bool) -> Vec<Candidate::Struct> {
-	let Len = Block.stmts.len();
+	let Length = Block.stmts.len();
 
 	Block
 		.stmts
 		.iter()
 		.enumerate()
 		// A candidate needs at least one statement after it.
-		.filter(|(Index, _)| *Index + 1 < Len)
+		.filter(|(Index, _)| *Index + 1 < Length)
 		.filter_map(|(Index, Statement)| {
 			let Stmt::Local(Local) = Statement else {
 				return None;
@@ -47,12 +47,12 @@ pub fn Fn(Block:&Block, InlineComments:bool) -> Vec<Candidate::Struct> {
 			}
 
 			// It must have an initialiser.
-			let Some(Init) = &Local.init else {
+			let Some(Initializer) = &Local.init else {
 				return None;
 			};
 
 			// A diverging pattern is never inlined.
-			match Init.diverge.is_some() {
+			match Initializer.diverge.is_some() {
 				true => return None,
 
 				false => {},
@@ -60,11 +60,11 @@ pub fn Fn(Block:&Block, InlineComments:bool) -> Vec<Candidate::Struct> {
 
 			// The pattern must be a plain identifier, optionally typed.
 			let Pattern = match &Local.pat {
-				Pat::Ident(Ident) => Ident,
+				Pat::Identifier(Identifier) => Identifier,
 
 				Pat::Type(syn::PatType { pat, .. }) => {
 					match pat.as_ref() {
-						Pat::Ident(Ident) => Ident,
+						Pat::Identifier(Identifier) => Identifier,
 
 						_ => return None,
 					}
@@ -84,11 +84,11 @@ pub fn Fn(Block:&Block, InlineComments:bool) -> Vec<Candidate::Struct> {
 			}
 
 			Some(Candidate::Struct {
-				Ident:Pattern.ident.to_string(),
+				Identifier:Pattern.ident.to_string(),
 
 				StmtIndex:Index,
 
-				Init:*Init.expr.clone(),
+				Initializer:*Initializer.expr.clone(),
 			})
 		})
 		.collect()
@@ -99,8 +99,8 @@ mod Tests {
 
 	use super::*;
 
-	fn CollectFrom(Src:&str) -> Vec<Candidate::Struct> {
-		let File:syn::File = syn::parse_str(Src).expect("parse");
+	fn CollectFrom(Source:&str) -> Vec<Candidate::Struct> {
+		let File:syn::File = syn::parse_str(Source).expect("parse");
 
 		// The first function body is the one under test.
 		for Item in &File.items {
@@ -120,7 +120,7 @@ mod Tests {
 
 		assert_eq!(Candidates.len(), 1);
 
-		assert_eq!(Candidates[0].Ident, "X");
+		assert_eq!(Candidates[0].Identifier, "X");
 	}
 
 	#[test]
@@ -176,9 +176,9 @@ mod Tests {
 
 		assert_eq!(Candidates.len(), 2);
 
-		assert_eq!(Candidates[0].Ident, "A");
+		assert_eq!(Candidates[0].Identifier, "A");
 
-		assert_eq!(Candidates[1].Ident, "B");
+		assert_eq!(Candidates[1].Identifier, "B");
 	}
 
 	#[test]

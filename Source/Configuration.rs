@@ -79,7 +79,7 @@ pub struct Struct {
 
 	/// The environment variable prefix of each crate.
 	#[serde(rename = "env_prefixes")]
-	pub EnvPrefixes:Option<HashMap<String, String>>,
+	pub EnvironmentPrefixes:Option<HashMap<String, String>>,
 
 	/// The build command templates, by profile kind.
 	#[serde(rename = "build_commands")]

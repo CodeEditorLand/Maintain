@@ -16,15 +16,15 @@ use std::collections::HashMap;
 use crate::Run::Profile::Entry::Struct as Profile;
 
 /// Build a profile from an environment map.
-pub fn Fn(Name:&str, EnvVars:HashMap<String, String>) -> Profile {
+pub fn Fn(Name:&str, EnvironmentVariables:HashMap<String, String>) -> Profile {
 	Profile {
 		Name:Name.to_string(),
 
 		Description:Some("Environment-based profile".to_string()),
 
-		Workbench:EnvVars.get("Workbench").cloned(),
+		Workbench:EnvironmentVariables.get("Workbench").cloned(),
 
-		Env:Some(EnvVars),
+		Environment:Some(EnvironmentVariables),
 
 		RunConfig:None,
 	}

@@ -38,7 +38,7 @@ use crate::Build::{
 	Argument::Struct,
 	Edit,
 	Environment,
-	Environment::Cocoon::Const as CocoonEsbuildDefineEnv,
+	Environment::Cocoon::Const as CocoonEsbuildDefineEnvironmentVariable,
 	Error::Enum,
 	Guard::Struct as Guard,
 	Manifest,
@@ -138,16 +138,16 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 				true => {},
 
 				false => {
-					let PascalEnv = Pascal::Fn(NodeValue);
+					let PascalEnvironment = Pascal::Fn(NodeValue);
 
-					match PascalEnv.is_empty() {
+					match PascalEnvironment.is_empty() {
 						true => {},
 
 						false => {
 							NamePartsForProductName
-								.push(format!("{}NodeEnvironment", PascalEnv));
+								.push(format!("{}NodeEnvironment", PascalEnvironment));
 
-							NamePartsForID.extend(Words::Fn(&PascalEnv));
+							NamePartsForID.extend(Words::Fn(&PascalEnvironment));
 
 							NamePartsForID.push("node".to_string());
 
@@ -177,19 +177,19 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 
 						false => {
 							match DependencyValue.split_once('/') {
-								Some((Org, Repo)) => {
+								Some((Org, Repository)) => {
 									(
 										format!(
 											"{}{}",
 											Pascal::Fn(Org),
-											Pascal::Fn(Repo)
+											Pascal::Fn(Repository)
 										),
 										{
 											let mut Collected =
 												Words::Fn(&Pascal::Fn(Org));
 
 											Collected.extend(Words::Fn(
-												&Pascal::Fn(Repo),
+												&Pascal::Fn(Repository),
 											));
 
 											Collected
@@ -463,9 +463,9 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 
 		match PlistPath.exists() {
 			true => {
-				let PlistEnvVars = Environment::Plist::Fn();
+				let PlistEnvironmentVariables = Environment::Plist::Fn();
 
-				match PlistEnvVars.is_empty() {
+				match PlistEnvironmentVariables.is_empty() {
 					true => {},
 
 					false => {
@@ -474,7 +474,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 							"Info.plist".to_string(),
 						)?;
 
-						let _ = Edit::Plist::Fn(&PlistPath, &PlistEnvVars);
+						let _ = Edit::Plist::Fn(&PlistPath, &PlistEnvironmentVariables);
 
 						PlistGuard.Disarm();
 					},
@@ -563,7 +563,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 		.filter(|Value| !Value.is_empty())
 	{
 		Some(Defines) => {
-			ShellCommand.env(CocoonEsbuildDefineEnv, Defines);
+			ShellCommand.env(CocoonEsbuildDefineEnvironmentVariable, Defines);
 		},
 
 		None => {},

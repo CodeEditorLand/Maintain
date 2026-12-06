@@ -1,4 +1,4 @@
-//! # Run::Fallback::CleanEnv: the clean flavour switch
+//! # Run::Fallback::CleanEnvironmentVariable: the clean flavour switch
 //!
 //! ## What this is
 //!

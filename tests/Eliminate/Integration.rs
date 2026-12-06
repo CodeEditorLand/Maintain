@@ -67,8 +67,8 @@ mod Idempotent;
 #[path = "Integration/IfGuard.rs"]
 mod IfGuard;
 
-#[path = "Integration/LoopUri.rs"]
-mod LoopUri;
+#[path = "Integration/LoopURI.rs"]
+mod LoopURI;
 
 #[path = "Integration/MatchScrutinee.rs"]
 mod MatchScrutinee;
@@ -106,25 +106,25 @@ mod TypeAnnotation;
 
 /// Run the elimination transform and return the normalised output.
 /// Returns the normalised *original* when no transformation was applied.
-pub fn transform(Src:&str) -> String {
-	transform_with(Src, Options::Struct::Default())
+pub fn transform(Source:&str) -> String {
+	transform_with(Source, Options::Struct::Default())
 }
 
-pub fn transform_with(Src:&str, Opts:Options::Struct) -> String {
-	Transform::Run::Fn(Src, &Opts).expect("transform failed").unwrap_or_else(
+pub fn transform_with(Source:&str, ResolvedOptions:Options::Struct) -> String {
+	Transform::Run::Fn(Source, &ResolvedOptions).expect("transform failed").unwrap_or_else(
 		|| {
-			let Ast:syn::File = syn::parse_str(Src).unwrap();
+			let Program:syn::File = syn::parse_str(Source).unwrap();
 
-			prettyplease::unparse(&Ast)
+			prettyplease::unparse(&Program)
 		},
 	)
 }
 
-/// Normalise `Src` through prettyplease so whitespace differences are ignored.
-pub fn norm(Src:&str) -> String {
-	let Ast:syn::File = syn::parse_str(Src).unwrap();
+/// Normalise `Source` through prettyplease so whitespace differences are ignored.
+pub fn norm(Source:&str) -> String {
+	let Program:syn::File = syn::parse_str(Source).unwrap();
 
-	prettyplease::unparse(&Ast)
+	prettyplease::unparse(&Program)
 }
 
 /// Assert the transformation output matches `Expected`.
@@ -134,9 +134,9 @@ pub fn assert_eliminates(Input:&str, Expected:&str) {
 
 /// Assert the input is not changed by the transform.
 pub fn assert_unchanged(Input:&str) {
-	let Opts = Options::Struct::Default();
+	let ResolvedOptions = Options::Struct::Default();
 
-	let Result = Transform::Run::Fn(Input, &Opts).expect("transform");
+	let Result = Transform::Run::Fn(Input, &ResolvedOptions).expect("transform");
 
 	assert!(
 		Result.is_none(),

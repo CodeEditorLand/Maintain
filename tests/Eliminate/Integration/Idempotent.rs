@@ -5,15 +5,15 @@ use Maintain::Eliminate::{Options, Transform};
 
 #[test]
 fn Idempotent() {
-	let Opts = Options::Struct::Default();
+	let ResolvedOptions = Options::Struct::Default();
 
-	let Src = r#"fn f() { let X = 5i32; println!("{}", X); }"#;
+	let Source = r#"fn f() { let X = 5i32; println!("{}", X); }"#;
 
-	let First = Transform::Run::Fn(Src, &Opts)
+	let First = Transform::Run::Fn(Source, &ResolvedOptions)
 		.unwrap()
 		.expect("first pass should produce a change");
 
-	let Second = Transform::Run::Fn(&First, &Opts).unwrap();
+	let Second = Transform::Run::Fn(&First, &ResolvedOptions).unwrap();
 
 	assert!(Second.is_none(), "second pass must be a no-op:\n{}", First);
 

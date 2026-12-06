@@ -55,7 +55,7 @@ pub struct Struct {
 	pub Path:PathBuf,
 
 	/// The absolute directory that owns the manifest.
-	pub Dir:PathBuf,
+	pub Directory:PathBuf,
 
 	/// The directory relative to the Land root, with forward slashes.
 	pub Scope:String,

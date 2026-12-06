@@ -13,12 +13,12 @@
 use std::collections::HashMap;
 
 /// Log every resolved environment variable.
-pub fn Fn(Env:&HashMap<String, String>) {
+pub fn Fn(Environment:&HashMap<String, String>) {
 	use log::debug;
 
 	debug!("Resolved environment variables:");
 
-	for (Key, Value) in Env {
+	for (Key, Value) in Environment {
 		let DisplayValue = match Value.is_empty() {
 			true => "(empty)",
 

@@ -40,11 +40,11 @@ pub enum Enum {
 
 	/// The environment could not be resolved.
 	#[error("Failed to resolve environment variables: {0}")]
-	EnvResolve(String),
+	EnvironmentResolve(String),
 
 	/// A required environment variable is absent.
 	#[error("Required environment variable '{0}' is not set")]
-	EnvMissing(String),
+	EnvironmentMissing(String),
 
 	/// The file system refused an operation.
 	#[error("File system error: {0}")]

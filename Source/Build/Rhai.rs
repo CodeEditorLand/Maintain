@@ -45,7 +45,7 @@ mod Tests {
 	}
 
 	/// The variables each profile's script must produce.
-	fn ExpectedEnvVars(Name:&str) -> Vec<(&'static str, &'static str)> {
+	fn ExpectedEnvironmentVariables(Name:&str) -> Vec<(&'static str, &'static str)> {
 		match Name {
 			"debug" => {
 				vec![
@@ -197,7 +197,7 @@ mod Tests {
 		);
 
 		assert!(
-			DebugProfile.Env.is_some(),
+			DebugProfile.Environment.is_some(),
 			"Debug profile should define environment variables"
 		);
 
@@ -206,13 +206,13 @@ mod Tests {
 			"Debug profile should define a Rhai script"
 		);
 
-		let DebugEnv = DebugProfile.Env.as_ref().unwrap();
+		let DebugEnvironmentVariable = DebugProfile.Environment.as_ref().unwrap();
 
-		assert_eq!(DebugEnv.get("Debug"), Some(&"true".to_string()));
+		assert_eq!(DebugEnvironmentVariable.get("Debug"), Some(&"true".to_string()));
 
-		assert_eq!(DebugEnv.get("NODE_ENV"), Some(&"development".to_string()));
+		assert_eq!(DebugEnvironmentVariable.get("NODE_ENV"), Some(&"development".to_string()));
 
-		assert_eq!(DebugEnv.get("RUST_LOG"), Some(&"debug".to_string()));
+		assert_eq!(DebugEnvironmentVariable.get("RUST_LOG"), Some(&"debug".to_string()));
 	}
 
 	#[test]
@@ -220,14 +220,14 @@ mod Tests {
 		let Config = Configuration::Load::Workspace::Fn(&LandRoot())
 			.expect("Failed to load configuration");
 
-		let EnvVars = Configuration::Profile::Environment::Fn(&Config, "debug");
+		let EnvironmentVariables = Configuration::Profile::Environment::Fn(&Config, "debug");
 
-		assert_eq!(EnvVars.get("Debug"), Some(&"true".to_string()));
+		assert_eq!(EnvironmentVariables.get("Debug"), Some(&"true".to_string()));
 
-		assert_eq!(EnvVars.get("NODE_ENV"), Some(&"development".to_string()));
+		assert_eq!(EnvironmentVariables.get("NODE_ENV"), Some(&"development".to_string()));
 
 		assert!(
-			EnvVars.contains_key("MOUNTAIN_DIR"),
+			EnvironmentVariables.contains_key("MOUNTAIN_DIR"),
 			"Template variable should be present"
 		);
 	}
@@ -241,12 +241,12 @@ mod Tests {
 		assert!(Outcome.Error.is_none(), "Script should not report an error");
 
 		assert!(
-			!Outcome.EnvVars.is_empty(),
+			!Outcome.EnvironmentVariables.is_empty(),
 			"Script should return environment variables"
 		);
 
-		for (Key, Expected) in ExpectedEnvVars("debug") {
-			let Actual = Outcome.EnvVars.get(Key).map(|Value| Value.as_str());
+		for (Key, Expected) in ExpectedEnvironmentVariables("debug") {
+			let Actual = Outcome.EnvironmentVariables.get(Key).map(|Value| Value.as_str());
 
 			assert_eq!(
 				Actual,
@@ -268,8 +268,8 @@ mod Tests {
 
 		assert!(Outcome.Error.is_none(), "Script should not report an error");
 
-		for (Key, Expected) in ExpectedEnvVars("production") {
-			let Actual = Outcome.EnvVars.get(Key).map(|Value| Value.as_str());
+		for (Key, Expected) in ExpectedEnvironmentVariables("production") {
+			let Actual = Outcome.EnvironmentVariables.get(Key).map(|Value| Value.as_str());
 
 			assert_eq!(
 				Actual,
@@ -290,8 +290,8 @@ mod Tests {
 
 		assert!(Outcome.Error.is_none(), "Script should not report an error");
 
-		for (Key, Expected) in ExpectedEnvVars("release") {
-			let Actual = Outcome.EnvVars.get(Key).map(|Value| Value.as_str());
+		for (Key, Expected) in ExpectedEnvironmentVariables("release") {
+			let Actual = Outcome.EnvironmentVariables.get(Key).map(|Value| Value.as_str());
 
 			assert_eq!(
 				Actual,
@@ -319,17 +319,17 @@ mod Tests {
 		assert!(Outcome.Success, "Script execution should report success");
 
 		assert!(
-			!Outcome.EnvVars.is_empty(),
+			!Outcome.EnvironmentVariables.is_empty(),
 			"Script should return environment variables"
 		);
 
 		assert_eq!(
-			Outcome.EnvVars.get("BUNDLER_TYPE"),
+			Outcome.EnvironmentVariables.get("BUNDLER_TYPE"),
 			Some(&"swc".to_string())
 		);
 
 		assert_eq!(
-			Outcome.EnvVars.get("SWC_TARGET"),
+			Outcome.EnvironmentVariables.get("SWC_TARGET"),
 			Some(&"esnext".to_string())
 		);
 	}
@@ -349,17 +349,17 @@ mod Tests {
 		assert!(Outcome.Success, "Script execution should report success");
 
 		assert!(
-			!Outcome.EnvVars.is_empty(),
+			!Outcome.EnvironmentVariables.is_empty(),
 			"Script should return environment variables"
 		);
 
 		assert_eq!(
-			Outcome.EnvVars.get("BUNDLER_TYPE"),
+			Outcome.EnvironmentVariables.get("BUNDLER_TYPE"),
 			Some(&"swc".to_string())
 		);
 
 		assert_eq!(
-			Outcome.EnvVars.get("NODE_ENV"),
+			Outcome.EnvironmentVariables.get("NODE_ENV"),
 			Some(&"production".to_string())
 		);
 	}
@@ -379,17 +379,17 @@ mod Tests {
 		assert!(Outcome.Success, "Script execution should report success");
 
 		assert!(
-			!Outcome.EnvVars.is_empty(),
+			!Outcome.EnvironmentVariables.is_empty(),
 			"Script should return environment variables"
 		);
 
 		assert_eq!(
-			Outcome.EnvVars.get("BUNDLER_TYPE"),
+			Outcome.EnvironmentVariables.get("BUNDLER_TYPE"),
 			Some(&"oxc".to_string())
 		);
 
 		assert_eq!(
-			Outcome.EnvVars.get("NODE_ENV"),
+			Outcome.EnvironmentVariables.get("NODE_ENV"),
 			Some(&"production".to_string())
 		);
 	}
@@ -415,7 +415,7 @@ mod Tests {
 			match Static.get("Debug") {
 				Some(Expected) => {
 					assert_eq!(
-						Outcome.EnvVars.get("Debug"),
+						Outcome.EnvironmentVariables.get("Debug"),
 						Some(Expected),
 						concat!(
 							"Debug should match between the static ",

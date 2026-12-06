@@ -21,11 +21,11 @@
 #[derive(Debug, Clone)]
 pub struct Struct {
 	/// The identifier name, e.g. `URI`.
-	pub Ident:String,
+	pub Identifier:String,
 
 	/// Index of this `Stmt::Local` within the block's statements.
 	pub StmtIndex:usize,
 
 	/// A clone of the initialiser expression.
-	pub Init:syn::Expr,
+	pub Initializer:syn::Expr,
 }

@@ -35,7 +35,7 @@ pub mod Copy;
 
 pub mod File;
 
-pub mod Repo;
+pub mod Repository;
 
 /// One tree copied into another, and what would change.
 #[derive(Debug, Clone)]

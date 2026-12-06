@@ -20,13 +20,13 @@ use std::collections::HashMap;
 
 /// The environment variables one workbench contributes.
 pub fn Fn(WorkbenchType:&str) -> HashMap<String, String> {
-	let mut Env = HashMap::new();
+	let mut Environment = HashMap::new();
 
 	// The workbench type as a flag.
-	Env.insert(WorkbenchType.to_string(), "true".to_string());
+	Environment.insert(WorkbenchType.to_string(), "true".to_string());
 
 	// The workbench type as a value.
-	Env.insert("WORKBENCH_TYPE".to_string(), WorkbenchType.to_string());
+	Environment.insert("WORKBENCH_TYPE".to_string(), WorkbenchType.to_string());
 
-	Env
+	Environment
 }

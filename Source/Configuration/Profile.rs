@@ -44,7 +44,7 @@ pub struct Struct {
 
 	/// The environment variables the profile sets.
 	#[serde(rename = "env")]
-	pub Env:Option<HashMap<String, String>>,
+	pub Environment:Option<HashMap<String, String>>,
 
 	/// The feature flags the profile turns on or off.
 	#[serde(rename = "features")]

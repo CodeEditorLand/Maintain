@@ -47,7 +47,7 @@
 //!
 //! Implementation detail: `Refresh`, `Rewrite`, `Upgrade`, `Ncu`,
 //! `Writes`, `CargoSide`, `Install`, `Pinned`, `CargoWrites`, `Pin`,
-//! `Governed`, `NpmWrites`, `Python`, `Verify`, `Owners`, `Of`, `Record`
+//! `Governed`, `NPMWrites`, `Python`, `Verify`, `Owners`, `Of`, `Record`
 //! and `Needs` are the arms of one decision - which writes Land performs
 //! itself - and each is named for the question it answers instead of being
 //! exported, because no other module may plan a write of its own.
@@ -157,7 +157,7 @@ fn Refresh(
 			Label:"cargo update (within declared ranges)".to_string(),
 			Program:"cargo".to_string(),
 			Args:vec!["update".to_string()],
-			Cwd:Target.Dir.clone(),
+			Cwd:Target.Directory.clone(),
 		});
 	}
 }
@@ -183,7 +183,7 @@ fn Rewrite(
 				Label:"cargo update (lockfile)".to_string(),
 				Program:"cargo".to_string(),
 				Args:vec!["update".to_string()],
-				Cwd:Target.Dir.clone(),
+				Cwd:Target.Directory.clone(),
 			});
 		}
 	}
@@ -238,7 +238,7 @@ fn Upgrade(
 
 		Args,
 
-		Cwd:Target.Dir.clone(),
+		Cwd:Target.Directory.clone(),
 	}
 }
 
@@ -275,7 +275,7 @@ fn Ncu(
 
 		Args,
 
-		Cwd:Target.Dir.clone(),
+		Cwd:Target.Directory.clone(),
 	}
 }
 
@@ -312,7 +312,7 @@ fn Writes(
 	}
 
 	for Target in Of(Targets, Kind::Enum::NPM) {
-		NpmWrites(Resolved, Target, Out);
+		NPMWrites(Resolved, Target, Out);
 	}
 }
 
@@ -611,7 +611,7 @@ fn Governed(
 }
 
 /// Plan every write one `package.json` needs.
-fn NpmWrites(
+fn NPMWrites(
 	Resolved:&crate::Policy::Struct,
 
 	Target:&crate::Manifest::Struct,

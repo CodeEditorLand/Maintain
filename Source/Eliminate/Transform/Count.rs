@@ -21,7 +21,7 @@
 //! - A literal miss: a format string's implicit `{X}` is scanned as a read.
 //!
 //! Implementation detail: `IsTopLevelShadow`, `ExprCounter`,
-//! `CountIdentsInTokenStream`, `CountIdentInFormatLiteral`,
+//! `CountIdentifiersInTokenStream`, `CountIdentifierInFormatLiteral`,
 //! `BlockShadowsTarget` and `ClosureParamShadows` are the walk this file
 //! alone performs.
 
@@ -94,7 +94,7 @@ fn IsTopLevelShadow(Stmt:&Stmt, Target:&str) -> bool {
 	match Stmt {
 		Stmt::Local(Local) => {
 			match &Local.pat {
-				Pat::Ident(Ident) => Ident.ident == Target,
+				Pat::Identifier(Identifier) => Identifier.ident == Target,
 
 				_ => false,
 			}
@@ -123,8 +123,8 @@ struct ExprCounter<'a> {
 impl<'ast> Visit<'ast> for ExprCounter<'ast> {
 	fn visit_expr_path(&mut self, Node:&'ast syn::ExprPath) {
 		match Node.path.get_ident() {
-			Some(Ident) => {
-				match Ident == self.Target {
+			Some(Identifier) => {
+				match Identifier == self.Target {
 					true => {
 						self.Count += 1;
 
@@ -144,7 +144,7 @@ impl<'ast> Visit<'ast> for ExprCounter<'ast> {
 	}
 
 	fn visit_expr_macro(&mut self, Node:&'ast syn::ExprMacro) {
-		let Found = CountIdentsInTokenStream(&Node.mac.tokens, self.Target);
+		let Found = CountIdentifiersInTokenStream(&Node.mac.tokens, self.Target);
 
 		match Found > 0 {
 			true => {
@@ -162,7 +162,7 @@ impl<'ast> Visit<'ast> for ExprCounter<'ast> {
 	}
 
 	fn visit_stmt_macro(&mut self, Node:&'ast syn::StmtMacro) {
-		let Found = CountIdentsInTokenStream(&Node.mac.tokens, self.Target);
+		let Found = CountIdentifiersInTokenStream(&Node.mac.tokens, self.Target);
 
 		match Found > 0 {
 			true => {
@@ -237,22 +237,22 @@ impl<'ast> Visit<'ast> for ExprCounter<'ast> {
 }
 
 /// Count the identifiers in a macro's token stream, descending into groups.
-fn CountIdentsInTokenStream(Tokens:&TokenStream, Target:&str) -> usize {
+fn CountIdentifiersInTokenStream(Tokens:&TokenStream, Target:&str) -> usize {
 	let mut Count = 0;
 
 	for Tree in Tokens.clone() {
 		match Tree {
-			TokenTree::Ident(Ident) if Ident == Target => {
+			TokenTree::Identifier(Identifier) if Identifier == Target => {
 				Count += 1;
 			},
 
 			TokenTree::Group(Group) => {
-				Count += CountIdentsInTokenStream(&Group.stream(), Target);
+				Count += CountIdentifiersInTokenStream(&Group.stream(), Target);
 			},
 
 			TokenTree::Literal(Literal) => {
 				Count +=
-					CountIdentInFormatLiteral(&Literal.to_string(), Target);
+					CountIdentifierInFormatLiteral(&Literal.to_string(), Target);
 			},
 
 			_ => {},
@@ -263,7 +263,7 @@ fn CountIdentsInTokenStream(Tokens:&TokenStream, Target:&str) -> usize {
 }
 
 /// Count the implicit `{Target}` captures inside one format literal.
-fn CountIdentInFormatLiteral(Literal:&str, Target:&str) -> usize {
+fn CountIdentifierInFormatLiteral(Literal:&str, Target:&str) -> usize {
 	match Literal.starts_with('"') || Literal.starts_with('r') {
 		true => {},
 
@@ -284,18 +284,18 @@ fn CountIdentInFormatLiteral(Literal:&str, Target:&str) -> usize {
 
 	let Pattern = SearchFor.as_bytes();
 
-	let mut Pos = 0usize;
+	let mut Position = 0usize;
 
-	while Pos + Pattern.len() <= Bytes.len() {
-		match Bytes[Pos..].starts_with(Pattern) {
+	while Position + Pattern.len() <= Bytes.len() {
+		match Bytes[Position..].starts_with(Pattern) {
 			true => {
-				let IsEscaped = Pos > 0 && Bytes[Pos - 1] == b'{';
+				let IsEscaped = Position > 0 && Bytes[Position - 1] == b'{';
 
 				match IsEscaped {
 					true => {},
 
 					false => {
-						let After = &Bytes[Pos + Pattern.len()..];
+						let After = &Bytes[Position + Pattern.len()..];
 
 						match After.first() {
 							Some(Next) => {
@@ -318,7 +318,7 @@ fn CountIdentInFormatLiteral(Literal:&str, Target:&str) -> usize {
 			false => {},
 		}
 
-		Pos += 1;
+		Position += 1;
 	}
 
 	Count
@@ -333,7 +333,7 @@ fn BlockShadowsTarget(Stmts:&[Stmt], Target:&str) -> bool {
 fn ClosureParamShadows(Closure:&syn::ExprClosure, Target:&str) -> bool {
 	Closure.inputs.iter().any(|Input| {
 		match Input {
-			Pat::Ident(Ident) => Ident.ident == Target,
+			Pat::Identifier(Identifier) => Identifier.ident == Target,
 
 			_ => false,
 		}
@@ -345,8 +345,8 @@ mod Tests {
 
 	use super::*;
 
-	fn Stmts(Src:&str) -> Vec<Stmt> {
-		let File:syn::File = syn::parse_str(Src).expect("parse");
+	fn Stmts(Source:&str) -> Vec<Stmt> {
+		let File:syn::File = syn::parse_str(Source).expect("parse");
 
 		match &File.items[0] {
 			syn::Item::Fn(Found) => Found.block.stmts.clone(),
@@ -560,37 +560,37 @@ mod Tests {
 
 	#[test]
 	fn FormatLiteralBasicCapture() {
-		assert_eq!(CountIdentInFormatLiteral("\"{X}\"", "X"), 1);
+		assert_eq!(CountIdentifierInFormatLiteral("\"{X}\"", "X"), 1);
 	}
 
 	#[test]
 	fn FormatLiteralWithSpec() {
-		assert_eq!(CountIdentInFormatLiteral("\"{X:.2}\"", "X"), 1);
+		assert_eq!(CountIdentifierInFormatLiteral("\"{X:.2}\"", "X"), 1);
 	}
 
 	#[test]
 	fn FormatLiteralWithAlt() {
-		assert_eq!(CountIdentInFormatLiteral("\"{X!r:}\"", "X"), 1);
+		assert_eq!(CountIdentifierInFormatLiteral("\"{X!r:}\"", "X"), 1);
 	}
 
 	#[test]
 	fn FormatLiteralTwoCaptures() {
-		assert_eq!(CountIdentInFormatLiteral("\"{X} and {X}\"", "X"), 2);
+		assert_eq!(CountIdentifierInFormatLiteral("\"{X} and {X}\"", "X"), 2);
 	}
 
 	#[test]
 	fn FormatLiteralEscapedBraceNotCounted() {
-		assert_eq!(CountIdentInFormatLiteral("\"{{X}}\"", "X"), 0);
+		assert_eq!(CountIdentifierInFormatLiteral("\"{{X}}\"", "X"), 0);
 	}
 
 	#[test]
 	fn FormatLiteralNumericNotCounted() {
-		assert_eq!(CountIdentInFormatLiteral("42", "X"), 0);
+		assert_eq!(CountIdentifierInFormatLiteral("42", "X"), 0);
 	}
 
 	#[test]
 	fn FormatLiteralSubstringNotCounted() {
-		assert_eq!(CountIdentInFormatLiteral("\"{XY}\"", "X"), 0);
+		assert_eq!(CountIdentifierInFormatLiteral("\"{XY}\"", "X"), 0);
 	}
 
 	#[test]

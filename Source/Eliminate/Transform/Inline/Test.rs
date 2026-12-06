@@ -21,20 +21,20 @@
 
 use crate::Eliminate::Options;
 
-fn Transform(Src:&str) -> String {
-	let Opts = Options::Struct::Default();
+fn Transform(Source:&str) -> String {
+	let ResolvedOptions = Options::Struct::Default();
 
-	crate::Eliminate::Transform::Run::Fn(Src, &Opts)
+	crate::Eliminate::Transform::Run::Fn(Source, &ResolvedOptions)
 		.expect("transform failed")
 		.unwrap_or_else(|| {
-			let AST:syn::File = syn::parse_str(Src).unwrap();
+			let AST:syn::File = syn::parse_str(Source).unwrap();
 
 			prettyplease::unparse(&AST)
 		})
 }
 
-fn Normalise(Src:&str) -> String {
-	let AST:syn::File = syn::parse_str(Src).unwrap();
+fn Normalise(Source:&str) -> String {
+	let AST:syn::File = syn::parse_str(Source).unwrap();
 
 	prettyplease::unparse(&AST)
 }
@@ -44,10 +44,10 @@ fn AssertEliminates(Input:&str, Expected:&str) {
 }
 
 fn AssertUnchanged(Input:&str) {
-	let Opts = Options::Struct::Default();
+	let ResolvedOptions = Options::Struct::Default();
 
 	let Result =
-		crate::Eliminate::Transform::Run::Fn(Input, &Opts).expect("transform");
+		crate::Eliminate::Transform::Run::Fn(Input, &ResolvedOptions).expect("transform");
 
 	assert!(
 		Result.is_none(),
@@ -254,7 +254,7 @@ fn DisplayCloneInlinedWhenOriginalNotMoved() {
 }
 
 #[test]
-fn UrlPatternInlined() {
+fn URLPatternInlined() {
 	let Input = r#"
 		pub async fn Fn(
 			Service: &CocoonServiceImpl,
@@ -342,15 +342,15 @@ fn ClosureCaptureKept() {
 
 #[test]
 fn Idempotent() {
-	let Opts = Options::Struct::Default();
+	let ResolvedOptions = Options::Struct::Default();
 
-	let Src = r#"fn f() { let X = 5; println!("{}", X); }"#;
+	let Source = r#"fn f() { let X = 5; println!("{}", X); }"#;
 
-	let First = crate::Eliminate::Transform::Run::Fn(Src, &Opts)
+	let First = crate::Eliminate::Transform::Run::Fn(Source, &ResolvedOptions)
 		.unwrap()
 		.expect("first pass should change");
 
-	let Second = crate::Eliminate::Transform::Run::Fn(&First, &Opts).unwrap();
+	let Second = crate::Eliminate::Transform::Run::Fn(&First, &ResolvedOptions).unwrap();
 
 	assert!(Second.is_none(), "second pass must be a no-op:\n{}", First);
 }

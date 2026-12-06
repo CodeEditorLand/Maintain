@@ -43,14 +43,14 @@ pub fn Fn(
 	let Candidates = Collect::Fn(Block, Options.InlineComments);
 
 	for Candidate in &Candidates {
-		match Safe::Fn(&Candidate.Init, Options.MaxSize) {
+		match Safe::Fn(&Candidate.Initializer, Options.MaxSize) {
 			true => {},
 
 			false => continue,
 		}
 
 		let (RefCount, InClosure, InLoop) = Count::Fn(
-			&Candidate.Ident,
+			&Candidate.Identifier,
 			&Block.stmts[Candidate.StmtIndex + 1..],
 		);
 
@@ -62,9 +62,9 @@ pub fn Fn(
 
 		let StmtsAfter = &Block.stmts[Candidate.StmtIndex + 1..];
 
-		let Site = Inline::Site::Fn(StmtsAfter, &Candidate.Ident);
+		let Site = Inline::Site::Fn(StmtsAfter, &Candidate.Identifier);
 
-		match Live::Fn(&Candidate.Init, &StmtsAfter[..Site]) {
+		match Live::Fn(&Candidate.Initializer, &StmtsAfter[..Site]) {
 			true => {},
 
 			false => continue,
@@ -76,8 +76,8 @@ pub fn Fn(
 
 		match Inline::Substitute::Fn(
 			&mut UseStmts,
-			&Candidate.Ident,
-			&Candidate.Init,
+			&Candidate.Identifier,
+			&Candidate.Initializer,
 		) {
 			true => {},
 

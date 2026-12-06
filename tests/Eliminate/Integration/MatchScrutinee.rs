@@ -4,15 +4,15 @@
 fn OptionBindingIntoMatchScrutinee() {
 	super::assert_eliminates_and_compiles(
 		r#"fn f(items: &[u64]) -> Result<u64, String> {
-            let TermId = items.iter().copied().find(|x| *x > 0);
-            match TermId {
-                Some(Id) if Id > 0 => Ok(Id),
+            let TermID = items.iter().copied().find(|x| *x > 0);
+            match TermID {
+                Some(ID) if ID > 0 => Ok(ID),
                 _ => Err("invalid id".into()),
             }
         }"#,
 		r#"fn f(items: &[u64]) -> Result<u64, String> {
             match items.iter().copied().find(|x| *x > 0) {
-                Some(Id) if Id > 0 => Ok(Id),
+                Some(ID) if ID > 0 => Ok(ID),
                 _ => Err("invalid id".into()),
             }
         }"#,

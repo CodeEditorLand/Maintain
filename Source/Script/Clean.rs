@@ -103,10 +103,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 }
 
 /// The stale bridge-shape files the shell removed one by one.
-fn Bridges(Dir:&Path) -> Vec<PathBuf> {
+fn Bridges(Directory:&Path) -> Vec<PathBuf> {
 	let mut Out:Vec<PathBuf> = Vec::new();
 
-	for Each in WalkDir::new(Dir) {
+	for Each in WalkDir::new(Directory) {
 		let Entry = match Each {
 			Ok(Entry) => Entry,
 

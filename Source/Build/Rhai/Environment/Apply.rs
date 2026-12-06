@@ -17,9 +17,9 @@
 
 use std::collections::HashMap;
 
-/// Apply every entry of `EnvVars` to the current process.
-pub fn Fn(EnvVars:&HashMap<String, String>) {
-	for (Key, Value) in EnvVars {
+/// Apply every entry of `EnvironmentVariables` to the current process.
+pub fn Fn(EnvironmentVariables:&HashMap<String, String>) {
+	for (Key, Value) in EnvironmentVariables {
 		// Safety: setting a variable during build orchestration only
 		// modifies the process environment map, which does not violate
 		// memory safety.

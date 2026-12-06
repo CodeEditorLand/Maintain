@@ -35,7 +35,7 @@ pub struct Struct {
 
 	/// The environment variables the profile sets.
 	#[serde(rename = "env", default)]
-	pub Env:Option<HashMap<String, String>>,
+	pub Environment:Option<HashMap<String, String>>,
 
 	/// The run settings the profile overrides.
 	#[serde(rename = "run_config", default)]

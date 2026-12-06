@@ -1,4 +1,4 @@
-//! # Run::Fallback::HotReloadEnv: the hot-reload switch
+//! # Run::Fallback::HotReloadEnvironmentVariable: the hot-reload switch
 //!
 //! ## What this is
 //!

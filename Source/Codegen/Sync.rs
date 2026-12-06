@@ -142,13 +142,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 /// Every `handle_*` symbol the IPC codegen will pick up.
 fn ScanHandlers(LandRoot:&Path) -> Type<Vec<Handler>> {
-	let Dir = LandRoot.join(Handlers);
+	let Directory = LandRoot.join(Handlers);
 
 	let Pattern = Compile(r"pub\s+async\s+fn\s+(handle_[a-zA-Z0-9_]+)\s*\(")?;
 
 	let mut Out:Vec<Handler> = Vec::new();
 
-	for At in Walk(&Dir) {
+	for At in Walk(&Directory) {
 		match At.extension().and_then(|Each| Each.to_str()) {
 			Some("rs") => {},
 

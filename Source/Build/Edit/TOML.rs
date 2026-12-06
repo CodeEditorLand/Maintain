@@ -23,9 +23,9 @@ use std::{fs, path::Path};
 
 use log::{debug, info, warn};
 use toml_edit::{
-	DocumentMut as TomlDocument,
-	Item as TomlItem,
-	Value as TomlValue,
+	DocumentMut as TOMLDocument,
+	Item as TOMLItem,
+	Value as TOMLValue,
 };
 
 use crate::Build::Error::Enum;
@@ -76,7 +76,7 @@ pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 		Current
 	);
 
-	let mut Parsed:TomlDocument = Data.parse()?;
+	let mut Parsed:TOMLDocument = Data.parse()?;
 
 	let mut PackageChange = false;
 
@@ -93,7 +93,7 @@ pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 				Some(NameItem) => {
 					match NameItem.as_str() == Some(Old) {
 						true => {
-							*NameItem = TomlItem::Value(TomlValue::String(
+							*NameItem = TOMLItem::Value(TOMLValue::String(
 								toml_edit::Formatted::new(Current.to_string()),
 							));
 
@@ -117,7 +117,7 @@ pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 				Some(RunItem) => {
 					match RunItem.as_str() == Some(Old) {
 						true => {
-							*RunItem = TomlItem::Value(TomlValue::String(
+							*RunItem = TOMLItem::Value(TOMLValue::String(
 								toml_edit::Formatted::new(Current.to_string()),
 							));
 
@@ -148,7 +148,7 @@ pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 				Some(NameItem) => {
 					match NameItem.as_str() == Some(Old) {
 						true => {
-							*NameItem = TomlItem::Value(TomlValue::String(
+							*NameItem = TOMLItem::Value(TOMLValue::String(
 								toml_edit::Formatted::new(Current.to_string()),
 							));
 
@@ -180,7 +180,7 @@ pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 					Some(NameItem) => {
 						match NameItem.as_str() == Some(Old) {
 							true => {
-								*NameItem = TomlItem::Value(TomlValue::String(
+								*NameItem = TOMLItem::Value(TOMLValue::String(
 									toml_edit::Formatted::new(
 										Current.to_string(),
 									),

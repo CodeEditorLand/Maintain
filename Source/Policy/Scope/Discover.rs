@@ -64,7 +64,7 @@ pub fn Fn(
 	let Tree = crate::Repository::Tree::Fn(LandRoot)?;
 
 	let Groups =
-		Pool::Fn(&Tree, |Target| Repo(LandRoot, Target, &Roots, Resolved))?;
+		Pool::Fn(&Tree, |Target| Repository(LandRoot, Target, &Roots, Resolved))?;
 
 	let mut Found:Vec<Struct> = Vec::new();
 
@@ -92,7 +92,7 @@ pub fn Fn(
 }
 
 /// The manifests one repository contributes.
-fn Repo(
+fn Repository(
 	LandRoot:&Path,
 
 	Target:&crate::Repository::Struct,
@@ -219,14 +219,14 @@ fn Push(
 ) {
 	let Full = LandRoot.join(Rel);
 
-	let Dir = match Full.parent() {
-		Some(Dir) => Dir.to_path_buf(),
+	let Directory = match Full.parent() {
+		Some(Directory) => Directory.to_path_buf(),
 
 		None => return,
 	};
 
 	match Ecosystem == Kind::Enum::Python
-		&& !Dir.join("requirements.txt").is_file()
+		&& !Directory.join("requirements.txt").is_file()
 	{
 		true => return,
 
@@ -252,7 +252,7 @@ fn Push(
 	Found.push(Struct {
 		Path:Full,
 
-		Dir,
+		Directory,
 
 		Scope,
 
@@ -333,10 +333,10 @@ fn Descend(Rel:&str, Resolved:&crate::Policy::Struct) -> bool {
 		return !Segments.contains(&"Dependency");
 	}
 
-	Resolved.Dangerous.Repos.iter().any(|Repo| {
-		Rel == Repo
-			|| Rel.starts_with(&format!("{}/", Repo))
-			|| Repo.starts_with(&format!("{}/", Rel))
+	Resolved.Dangerous.Repos.iter().any(|Repository| {
+		Rel == Repository
+			|| Rel.starts_with(&format!("{}/", Repository))
+			|| Repository.starts_with(&format!("{}/", Rel))
 	})
 }
 

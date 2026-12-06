@@ -1,4 +1,4 @@
-//! # Run::Fallback::WatchEnv: the watch-mode switch
+//! # Run::Fallback::WatchEnvironmentVariable: the watch-mode switch
 //!
 //! ## What this is
 //!

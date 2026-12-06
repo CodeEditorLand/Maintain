@@ -32,7 +32,7 @@ pub enum Enum {
 
 	/// One `KEY=VALUE` line per value, for a shell.
 	#[value(name = "Env")]
-	Env,
+	Environment,
 }
 
 impl std::fmt::Display for Enum {
@@ -42,7 +42,7 @@ impl std::fmt::Display for Enum {
 
 			Enum::JSON => write!(Formatter, "json"),
 
-			Enum::Env => write!(Formatter, "env"),
+			Enum::Environment => write!(Formatter, "env"),
 		}
 	}
 }

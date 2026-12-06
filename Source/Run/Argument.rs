@@ -20,9 +20,9 @@
 //! - A derived flag name: each long name is written out in PascalCase.
 //! - A default outside `Fallback`: a value with a second consumer lives there.
 //!
-//! Implementation detail: `DirEnv`, `ProfileEnv`, `LiveReloadPortEnv`,
-//! `WorkbenchEnv`, `LevelEnv`, `NodeEnv`, `NodeVersionEnv` and
-//! `DependencyEnv` are the variable names this struct's own attributes read,
+//! Implementation detail: `DirEnvironmentVariable`, `ProfileEnvironmentVariable`, `LiveReloadPortEnvironmentVariable`,
+//! `WorkbenchEnvironmentVariable`, `LevelEnvironmentVariable`, `NodeEnvironmentVariable`, `NodeVersionEnvironmentVariable` and
+//! `DependencyEnvironmentVariable` are the variable names this struct's own attributes read,
 //! and no other definition reads them.
 
 use std::path::PathBuf;
@@ -33,36 +33,36 @@ use crate::{
 	Configuration::Parse::KeyValue,
 	Run::Fallback::{
 		Const as DirectoryDefault,
-		DebugEnv::Const as DebugEnv,
-		HotReloadEnv::Const as HotReloadEnv,
+		DebugEnvironmentVariable::Const as DebugEnvironmentVariable,
+		HotReloadEnvironmentVariable::Const as HotReloadEnvironmentVariable,
 		ProfileDefault::Const as ProfileDefault,
-		WatchEnv::Const as WatchEnv,
+		WatchEnvironmentVariable::Const as WatchEnvironmentVariable,
 	},
 };
 
 /// The variable naming the working directory.
-const DirEnv:&str = "RUN_DIR";
+const DirEnvironmentVariable:&str = "RUN_DIR";
 
 /// The variable naming the profile.
-const ProfileEnv:&str = "RUN_PROFILE";
+const ProfileEnvironmentVariable:&str = "RUN_PROFILE";
 
 /// The variable naming the live-reload port.
-const LiveReloadPortEnv:&str = "LIVE_RELOAD_PORT";
+const LiveReloadPortEnvironmentVariable:&str = "LIVE_RELOAD_PORT";
 
 /// The variable overriding the workbench.
-const WorkbenchEnv:&str = "Workbench";
+const WorkbenchEnvironmentVariable:&str = "Workbench";
 
 /// The variable setting the log level.
-const LevelEnv:&str = "Level";
+const LevelEnvironmentVariable:&str = "Level";
 
 /// The variable naming the Node.js environment.
-const NodeEnv:&str = "NODE_ENV";
+const NodeEnvironmentVariable:&str = "NODE_ENV";
 
 /// The variable naming the Node.js version.
-const NodeVersionEnv:&str = "NODE_VERSION";
+const NodeVersionEnvironmentVariable:&str = "NODE_VERSION";
 
 /// The variable naming the dependency source.
-const DependencyEnv:&str = "Dependency";
+const DependencyEnvironmentVariable:&str = "Dependency";
 
 /// The environment-driven switch set of one standalone run.
 #[derive(Parser, Debug, Clone)]
@@ -73,49 +73,49 @@ const DependencyEnv:&str = "Dependency";
 )]
 pub struct Struct {
 	/// The working directory the development server starts in.
-	#[arg(long = "Directory", env = DirEnv, default_value = DirectoryDefault)]
+	#[arg(long = "Directory", env = DirEnvironmentVariable, default_value = DirectoryDefault)]
 	pub Directory:PathBuf,
 
 	/// The build profile the run resolves.
-	#[arg(long = "Profile", short = 'p', env = ProfileEnv,
+	#[arg(long = "Profile", short = 'p', env = ProfileEnvironmentVariable,
 		default_value = ProfileDefault)]
 	pub Profile:String,
 
 	/// Rebuild and restart the development server on a change.
-	#[arg(long = "HotReload", env = HotReloadEnv, default_value = "true")]
+	#[arg(long = "HotReload", env = HotReloadEnvironmentVariable, default_value = "true")]
 	pub HotReload:bool,
 
 	/// Watch the tree while the development server runs.
-	#[arg(long = "Watch", env = WatchEnv, default_value = "true")]
+	#[arg(long = "Watch", env = WatchEnvironmentVariable, default_value = "true")]
 	pub Watch:bool,
 
 	/// The port the live-reload client connects to.
-	#[arg(long = "LiveReloadPort", env = LiveReloadPortEnv,
+	#[arg(long = "LiveReloadPort", env = LiveReloadPortEnvironmentVariable,
 		default_value = "3001")]
 	pub LiveReloadPort:u16,
 
 	/// Override the workbench type.
-	#[arg(long = "Workbench", short = 'w', env = WorkbenchEnv)]
+	#[arg(long = "Workbench", short = 'w', env = WorkbenchEnvironmentVariable)]
 	pub Workbench:Option<String>,
 
 	/// Run in debug mode with the additional logging it implies.
-	#[arg(long = "Debug", env = DebugEnv)]
+	#[arg(long = "Debug", env = DebugEnvironmentVariable)]
 	pub Debug:Option<String>,
 
 	/// The log level of the run.
-	#[arg(long = "Level", short = 'l', env = LevelEnv)]
+	#[arg(long = "Level", short = 'l', env = LevelEnvironmentVariable)]
 	pub Level:Option<String>,
 
 	/// The Node.js environment, development or production.
-	#[arg(long = "NodeEnvironment", env = NodeEnv)]
+	#[arg(long = "NodeEnvironment", env = NodeEnvironmentVariable)]
 	pub NodeEnvironment:Option<String>,
 
 	/// The Node.js version to use.
-	#[arg(long = "NodeVersion", env = NodeVersionEnv)]
+	#[arg(long = "NodeVersion", env = NodeVersionEnvironmentVariable)]
 	pub NodeVersion:Option<String>,
 
 	/// The dependency source.
-	#[arg(long = "Dependency", env = DependencyEnv)]
+	#[arg(long = "Dependency", env = DependencyEnvironmentVariable)]
 	pub Dependency:Option<String>,
 
 	/// Override environment variables as `KEY=VALUE`; repeatable.
@@ -124,7 +124,7 @@ pub struct Struct {
 		value_parser = KeyValue::Fn::<String, String>,
 		action = clap::ArgAction::Append
 	)]
-	pub Env:Vec<(String, String)>,
+	pub Environment:Vec<(String, String)>,
 
 	/// Print every resolved value.
 	#[arg(long = "Verbose", short = 'v')]

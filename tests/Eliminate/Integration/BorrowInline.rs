@@ -22,9 +22,9 @@ fn BorrowOfInlineExprCompiles() {
 		r#"
             use std::path::PathBuf;
             pub fn Fn(Base: &PathBuf) -> std::io::Result<()> {
-                let Dir = Base.join("window1");
+                let Directory = Base.join("window1");
 
-                std::fs::create_dir_all(&Dir)?;
+                std::fs::create_dir_all(&Directory)?;
 
                 Ok(())
             }

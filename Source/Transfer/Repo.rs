@@ -1,4 +1,4 @@
-//! # Transfer::Repo: move a repository between GitHub organisations
+//! # Transfer::Repository: move a repository between GitHub organisations
 //!
 //! ## What this is
 //!
@@ -62,10 +62,10 @@ pub fn Fn(
 
 	let mut Missing = 0usize;
 
-	for Repo in Repos {
-		let Source = format!("{}/{}", SourceOrg, Repo);
+	for Repository in Repos {
+		let Source = format!("{}/{}", SourceOrg, Repository);
 
-		let Destination = format!("{}/{}", DestinationOrg, Repo);
+		let Destination = format!("{}/{}", DestinationOrg, Repository);
 
 		match View(LandRoot, &Source) {
 			true => {},
@@ -83,7 +83,7 @@ pub fn Fn(
 			true => {
 				Report::Detail(
 					Word::Skip,
-					&[Repo, &format!("already in {}", DestinationOrg)],
+					&[Repository, &format!("already in {}", DestinationOrg)],
 				);
 
 				Skipped += 1;
@@ -115,7 +115,7 @@ pub fn Fn(
 
 		match Done.Code {
 			0 => {
-				Report::Detail(Word::Moved, &[Repo]);
+				Report::Detail(Word::Moved, &[Repository]);
 
 				Moved += 1;
 			},
@@ -123,7 +123,7 @@ pub fn Fn(
 			Code => {
 				Report::Detail(
 					Word::Fail,
-					&[Repo, &format!("exited {}", Code), Done.Stderr.trim()],
+					&[Repository, &format!("exited {}", Code), Done.Stderr.trim()],
 				);
 			},
 		}

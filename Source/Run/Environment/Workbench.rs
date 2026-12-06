@@ -13,7 +13,7 @@
 use std::collections::HashMap;
 
 /// The name of the first workbench the environment enables.
-pub fn Fn(Env:&HashMap<String, String>) -> Option<String> {
+pub fn Fn(Environment:&HashMap<String, String>) -> Option<String> {
 	let Workbenches = [
 		("Browser", "Browser"),
 		("Wind", "Wind"),
@@ -23,7 +23,7 @@ pub fn Fn(Env:&HashMap<String, String>) -> Option<String> {
 
 	for (Variable, Name) in Workbenches {
 		let Enabled =
-			Env.get(Variable).map(|Value| Value == "true").unwrap_or(false);
+			Environment.get(Variable).map(|Value| Value == "true").unwrap_or(false);
 
 		match Enabled {
 			true => {

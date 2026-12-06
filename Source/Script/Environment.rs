@@ -39,23 +39,23 @@ use crate::{
 
 /// Resolve the tier environment and merge the product identity.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
-	let Env = Product::Env::Fn(LandRoot)?;
+	let Environment = Product::Environment::Fn(LandRoot)?;
 
 	let Production = Product::Production::Fn();
 
 	println!("environment\tproduction\t{}", Production);
 
-	Show(&Env, "Tier");
+	Show(&Environment, "Tier");
 
-	Show(&Env, "Product");
+	Show(&Environment, "Product");
 
-	Show(&Env, "Network");
+	Show(&Environment, "Network");
 
-	let Features = Features(&Env);
+	let Features = Features(&Environment);
 
 	println!("environment\tCargoFeatures\t{}", Features);
 
-	let Define = Define(&Env)?;
+	let Define = Define(&Environment)?;
 
 	println!("environment\tCocoonEsbuildDefine\t{}", Define);
 
@@ -65,8 +65,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 }
 
 /// Print one prefix of the resolved environment, sorted by key.
-fn Show(Env:&BTreeMap<String, String>, Prefix:&str) {
-	for (Key, Value) in Env {
+fn Show(Environment:&BTreeMap<String, String>, Prefix:&str) {
+	for (Key, Value) in Environment {
 		if Key.starts_with(Prefix) {
 			println!("{}\t{}\t{}", Prefix.to_ascii_lowercase(), Key, Value);
 		}
@@ -74,7 +74,7 @@ fn Show(Env:&BTreeMap<String, String>, Prefix:&str) {
 }
 
 /// The Rust features the resolved tiers select.
-fn Features(Env:&BTreeMap<String, String>) -> String {
+fn Features(Environment:&BTreeMap<String, String>) -> String {
 	let Pairs:[(&str, &str, &str); 12] = [
 		(
 			"TierRemoteProcedureCall",
@@ -97,12 +97,12 @@ fn Features(Env:&BTreeMap<String, String>) -> String {
 	let mut Out:Vec<&str> = Vec::new();
 
 	for (Key, Value, Feature) in Pairs {
-		if Env.get(Key).map(|Each| Each.as_str()) == Some(Value) {
+		if Environment.get(Key).map(|Each| Each.as_str()) == Some(Value) {
 			Out.push(Feature);
 		}
 	}
 
-	if Env.get("TierExtensionScan").map(|Each| Each.as_str())
+	if Environment.get("TierExtensionScan").map(|Each| Each.as_str())
 		== Some("Parallel")
 	{
 		Out.push("TierExtensionScanParallel");
@@ -112,11 +112,11 @@ fn Features(Env:&BTreeMap<String, String>) -> String {
 }
 
 /// The Cocoon `define` blob the resolved environment produces.
-fn Define(Env:&BTreeMap<String, String>) -> Type<String> {
+fn Define(Environment:&BTreeMap<String, String>) -> Type<String> {
 	let mut Out:serde_json::Map<String, serde_json::Value> =
 		serde_json::Map::new();
 
-	for (Key, Value) in Env {
+	for (Key, Value) in Environment {
 		let Token = match Token(Key) {
 			Some(Token) => Token,
 

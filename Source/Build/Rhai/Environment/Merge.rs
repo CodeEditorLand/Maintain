@@ -20,20 +20,20 @@ use std::collections::HashMap;
 
 /// Merge templates, the profile, the script, and the process environment.
 pub fn Fn(
-	TemplateEnv:HashMap<String, String>,
+	TemplateEnvironment:HashMap<String, String>,
 
-	ProfileEnv:HashMap<String, String>,
+	ProfileEnvironment:HashMap<String, String>,
 
-	ScriptEnv:HashMap<String, String>,
+	ScriptEnvironment:HashMap<String, String>,
 
 	PreserveCurrent:bool,
 ) -> HashMap<String, String> {
 	crate::Build::Rhai::Environment::Fn(
-		TemplateEnv,
-		ProfileEnv,
+		TemplateEnvironment,
+		ProfileEnvironment,
 		HashMap::new(),
 		HashMap::new(),
-		ScriptEnv,
+		ScriptEnvironment,
 		PreserveCurrent,
 	)
 }

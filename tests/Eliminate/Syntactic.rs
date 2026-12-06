@@ -27,25 +27,25 @@ use Maintain::Eliminate::{Options, Transform};
 
 /// Run the elimination transform and return the output (or the pretty-printed
 /// original if nothing changed).
-fn transform(Src:&str) -> String {
-	transform_with(Src, Options::Struct::Default())
+fn transform(Source:&str) -> String {
+	transform_with(Source, Options::Struct::Default())
 }
 
-fn transform_with(Src:&str, Opts:Options::Struct) -> String {
-	Transform::Run::Fn(Src, &Opts).expect("transform failed").unwrap_or_else(
+fn transform_with(Source:&str, ResolvedOptions:Options::Struct) -> String {
+	Transform::Run::Fn(Source, &ResolvedOptions).expect("transform failed").unwrap_or_else(
 		|| {
-			let Ast:syn::File = syn::parse_str(Src).unwrap();
+			let Program:syn::File = syn::parse_str(Source).unwrap();
 
-			prettyplease::unparse(&Ast)
+			prettyplease::unparse(&Program)
 		},
 	)
 }
 
-/// Normalise `Src` through prettyplease so whitespace differences are ignored.
-fn norm(Src:&str) -> String {
-	let Ast:syn::File = syn::parse_str(Src).unwrap();
+/// Normalise `Source` through prettyplease so whitespace differences are ignored.
+fn norm(Source:&str) -> String {
+	let Program:syn::File = syn::parse_str(Source).unwrap();
 
-	prettyplease::unparse(&Ast)
+	prettyplease::unparse(&Program)
 }
 
 fn assert_eliminates(Input:&str, Expected:&str) {
@@ -53,9 +53,9 @@ fn assert_eliminates(Input:&str, Expected:&str) {
 }
 
 fn assert_unchanged(Input:&str) {
-	let Opts = Options::Struct::Default();
+	let ResolvedOptions = Options::Struct::Default();
 
-	let Result = Transform::Run::Fn(Input, &Opts).expect("transform");
+	let Result = Transform::Run::Fn(Input, &ResolvedOptions).expect("transform");
 
 	assert!(
 		Result.is_none(),
@@ -135,7 +135,7 @@ fn StructInlined() {
 
 /// (12) `json!` macro call is inlined.
 #[test]
-fn JsonMacroInlined() {
+fn JSONMacroInlined() {
 	assert_eliminates(
 		r#"fn f() { let Dto = json!({ "k": val }); call(Dto); }"#,
 		r#"fn f() { call(json!({ "k": val })); }"#,
@@ -146,7 +146,7 @@ fn JsonMacroInlined() {
 ///      Pass 1: URI (str) -> inlined into Url::parse.
 ///      Pass 2: DocumentURI (Url) -> inlined into ProvideCodeLenses call.
 #[test]
-fn UrlPatternInlined() {
+fn URLPatternInlined() {
 	let Input = r#"
         pub async fn Fn(
             Service: &CocoonServiceImpl,
@@ -314,9 +314,9 @@ fn SizeThresholdKept() {
 	let Input =
 		"fn f() { let X = a + b + c + d + e + f + g + h + i + j; use_x(X); }";
 
-	let Opts = Options::Struct { MaxSize:5, ..Options::Struct::Default() };
+	let ResolvedOptions = Options::Struct { MaxSize:5, ..Options::Struct::Default() };
 
-	let Result = Transform::Run::Fn(Input, &Opts).expect("transform");
+	let Result = Transform::Run::Fn(Input, &ResolvedOptions).expect("transform");
 
 	assert!(Result.is_none(), "oversized initialiser should not be inlined");
 }
@@ -345,11 +345,11 @@ fn LetElseKept() {
 /// (17) A file with no single-use variables returns `None` (no write needed).
 #[test]
 fn AlreadyMinimalReturnsNone() {
-	let Opts = Options::Struct::Default();
+	let ResolvedOptions = Options::Struct::Default();
 
-	let Src = "fn f() { let X = foo(); bar(X); baz(X); }";
+	let Source = "fn f() { let X = foo(); bar(X); baz(X); }";
 
-	let Result = Transform::Run::Fn(Src, &Opts).unwrap();
+	let Result = Transform::Run::Fn(Source, &ResolvedOptions).unwrap();
 
 	assert!(Result.is_none());
 }
@@ -361,15 +361,15 @@ fn EmptyFnNoCrash() { assert_unchanged("fn foo() {}"); }
 /// (25) Applying the transform twice produces the same output (idempotent).
 #[test]
 fn Idempotent() {
-	let Opts = Options::Struct::Default();
+	let ResolvedOptions = Options::Struct::Default();
 
-	let Src = r#"fn f() { let X = 5; println!("{}", X); }"#;
+	let Source = r#"fn f() { let X = 5; println!("{}", X); }"#;
 
-	let First = Transform::Run::Fn(Src, &Opts)
+	let First = Transform::Run::Fn(Source, &ResolvedOptions)
 		.unwrap()
 		.expect("first pass should change");
 
-	let Second = Transform::Run::Fn(&First, &Opts).unwrap();
+	let Second = Transform::Run::Fn(&First, &ResolvedOptions).unwrap();
 
 	assert!(Second.is_none(), "second pass must be a no-op:\n{}", First);
 }
@@ -386,10 +386,10 @@ fn AttributedLetInlinedWhenOptIn() {
 
 	let Expected = "fn f() { g(5); }";
 
-	let Opts =
+	let ResolvedOptions =
 		Options::Struct { InlineComments:true, ..Options::Struct::Default() };
 
-	assert_eq!(transform_with(Input, Opts), norm(Expected));
+	assert_eq!(transform_with(Input, ResolvedOptions), norm(Expected));
 }
 
 /// `InlineComments = false` (default) keeps a binding with an attribute.
@@ -402,9 +402,9 @@ fn AttributedLetKeptByDefault() {
         g(X);
     }"#;
 
-	let Opts = Options::Struct::Default();
+	let ResolvedOptions = Options::Struct::Default();
 
-	let Result = Transform::Run::Fn(Input, &Opts).unwrap();
+	let Result = Transform::Run::Fn(Input, &ResolvedOptions).unwrap();
 
 	assert!(
 		Result.is_none(),
@@ -417,7 +417,7 @@ fn AttributedLetKeptByDefault() {
 // ---------------------------------------------------------------------------
 
 #[test]
-fn MountainDataStringIntoJsonMacro() {
+fn MountainDataStringIntoJSONMacro() {
 	assert_eliminates(
 		r#"pub async fn Fn(
             Service: &CocoonServiceImpl,
@@ -505,7 +505,7 @@ fn CastExprNeedsParen() {
 }
 
 #[test]
-fn DerefOnceLockIntoJsonMacro() {
+fn DerefOnceLockIntoJSONMacro() {
 	assert_eliminates(
 		r#"fn f() {
             let Dark = *DARK_MODE.get_or_init(detect_dark_mode);
@@ -538,15 +538,15 @@ fn NegatedBoolGuardInlined() {
 fn OptionBindingIntoMatchScrutinee() {
 	assert_eliminates(
 		r#"fn f(Response: &Value) -> Result<u64, String> {
-            let TermId = Response.get("id").and_then(Value::as_u64);
-            match TermId {
-                Some(Id) if Id > 0 => Ok(Id),
+            let TermID = Response.get("id").and_then(Value::as_u64);
+            match TermID {
+                Some(ID) if ID > 0 => Ok(ID),
                 _ => Err("invalid id".into()),
             }
         }"#,
 		r#"fn f(Response: &Value) -> Result<u64, String> {
             match Response.get("id").and_then(Value::as_u64) {
-                Some(Id) if Id > 0 => Ok(Id),
+                Some(ID) if ID > 0 => Ok(ID),
                 _ => Err("invalid id".into()),
             }
         }"#,

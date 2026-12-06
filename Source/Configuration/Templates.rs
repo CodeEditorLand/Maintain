@@ -26,5 +26,5 @@ use serde::Deserialize;
 pub struct Struct {
 	/// The environment variables every profile inherits.
 	#[serde(rename = "env")]
-	pub Env:HashMap<String, String>,
+	pub Environment:HashMap<String, String>,
 }

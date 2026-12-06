@@ -37,20 +37,20 @@ use crate::Run::{
 };
 
 /// Resolve the environment, validate it, and run the development server.
-pub fn Fn(Arg:&Argument) -> Type<()> {
-	let EnvVars = Resolve::Fn(
+pub fn Fn(Argument:&Argument) -> Type<()> {
+	let EnvironmentVariables = Resolve::Fn(
 		&Profile {
-			Name:Arg.Profile.clone(),
+			Name:Argument.Profile.clone(),
 			Description:None,
-			Workbench:Arg.Workbench.clone(),
-			Env:None,
+			Workbench:Argument.Workbench.clone(),
+			Environment:None,
 			RunConfig:None,
 		},
 		true,
-		&Arg.Env,
+		&Argument.Environment,
 	)?;
 
-	let ValidationErrors = Validate::Fn(&EnvVars);
+	let ValidationErrors = Validate::Fn(&EnvironmentVariables);
 
 	match ValidationErrors.is_empty() {
 		true => {},
@@ -66,7 +66,7 @@ pub fn Fn(Arg:&Argument) -> Type<()> {
 		},
 	}
 
-	let Config = RunConfig::New(Arg, EnvVars.clone());
+	let Config = RunConfig::New(Argument, EnvironmentVariables.clone());
 
 	Header(&Config);
 
@@ -74,7 +74,7 @@ pub fn Fn(Arg:&Argument) -> Type<()> {
 
 	Watch::Fn(Config.Watch);
 
-	match Arg.DryRun {
+	match Argument.DryRun {
 		true => {
 			info!("Dry run mode - showing configuration without executing");
 
@@ -88,7 +88,7 @@ pub fn Fn(Arg:&Argument) -> Type<()> {
 
 	let Command = Determine(&Config);
 
-	Execute(&Command, &EnvVars)
+	Execute(&Command, &EnvironmentVariables)
 }
 
 /// Print the header of one run.
@@ -146,7 +146,7 @@ fn Determine(Config:&RunConfig) -> Vec<String> {
 }
 
 /// Start the command with the resolved environment and report its exit.
-fn Execute(Command:&[String], EnvVars:&HashMap<String, String>) -> Type<()> {
+fn Execute(Command:&[String], EnvironmentVariables:&HashMap<String, String>) -> Type<()> {
 	match Command.is_empty() {
 		true => {
 			return Err(Enum::ProcessStart("Empty command".to_string()));
@@ -166,7 +166,7 @@ fn Execute(Command:&[String], EnvVars:&HashMap<String, String>) -> Type<()> {
 		.stdin(Stdio::inherit())
 		.stdout(Stdio::inherit())
 		.stderr(Stdio::inherit())
-		.envs(EnvVars.iter())
+		.envs(EnvironmentVariables.iter())
 		.env("MAINTAIN_RUN_MODE", "true")
 		.status()
 		.map_err(|Cause| {

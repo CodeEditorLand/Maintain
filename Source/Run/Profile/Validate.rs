@@ -34,7 +34,7 @@ pub fn Fn(Profile:&Profile) -> (Vec<String>, Vec<String>) {
 		false => {},
 	}
 
-	let NoEnvironment = match &Profile.Env {
+	let NoEnvironment = match &Profile.Environment {
 		Some(Declared) => Declared.is_empty(),
 
 		None => true,

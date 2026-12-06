@@ -207,15 +207,15 @@ fn Probe(At:&Path, DryRun:bool) -> Type<Option<Vec<String>>> {
 }
 
 /// Scan every JavaScript file of one bundle, and report one result.
-fn Bundle(Name:&str, Dir:&Path, DryRun:bool) -> Type<(usize, usize)> {
-	if !Dir.is_dir() {
-		println!("  skip\t{}\tnot built\t{}", Name, Dir.display());
+fn Bundle(Name:&str, Directory:&Path, DryRun:bool) -> Type<(usize, usize)> {
+	if !Directory.is_dir() {
+		println!("  skip\t{}\tnot built\t{}", Name, Directory.display());
 
 		return Ok((0, 0));
 	}
 
 	if DryRun {
-		println!("  plan\tinspect\t{}", Dir.display());
+		println!("  plan\tinspect\t{}", Directory.display());
 
 		return Ok((0, 0));
 	}
@@ -224,7 +224,7 @@ fn Bundle(Name:&str, Dir:&Path, DryRun:bool) -> Type<(usize, usize)> {
 
 	let mut Offenders:Vec<PathBuf> = Vec::new();
 
-	for Entry in WalkDir::new(Dir).into_iter().filter_map(|Each| Each.ok()) {
+	for Entry in WalkDir::new(Directory).into_iter().filter_map(|Each| Each.ok()) {
 		if !Entry.file_type().is_file() {
 			continue;
 		}
