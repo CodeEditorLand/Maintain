@@ -33,7 +33,7 @@ pub enum Enum {
 
 	/// A TOML document could not be edited.
 	#[error("Toml Editing: {0}")]
-	Edit(#[from] toml_edit::TOMLError),
+	Edit(#[from] toml_edit::TomlError),
 
 	/// A TOML file could not be deserialised.
 	#[error("Toml Parsing: {0}")]
