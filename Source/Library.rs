@@ -50,6 +50,9 @@ pub mod CLI;
 pub mod Codegen;
 pub mod Configuration;
 pub mod Debug;
+
+pub mod Derive;
+
 pub mod Eliminate;
 pub mod Format;
 pub mod Integration;
