@@ -94,6 +94,30 @@ pub enum Enum {
 		DryRun:bool,
 	},
 
+	/// Project one upstream module into the behavioural IR a consumer reads.
+	#[command(name = "Derive")]
+	Derive {
+		/// The source text to project, relative to the Land root.
+		#[arg(long = "Source")]
+		Source:String,
+
+		/// The plan file to write, relative to the Land root.
+		#[arg(long = "Out")]
+		Out:String,
+
+		/// The upstream revision to record, or `unknown`.
+		#[arg(long = "Revision")]
+		Revision:Option<String>,
+
+		/// The class to project.
+		#[arg(long = "Type", default_value = "Position")]
+		Type:String,
+
+		/// Print the projection and write nothing.
+		#[arg(long = "DryRun")]
+		DryRun:bool,
+	},
+
 	/// Run one environment or release script over the tree.
 	#[command(name = "Script")]
 	Script {

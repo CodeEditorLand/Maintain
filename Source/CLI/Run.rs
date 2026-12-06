@@ -97,6 +97,19 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			crate::Codegen::Run::Fn(&LandRoot, Operation, DryRun)
 		},
 
+		Some(Enum::Derive { Source, Out, Revision, Type, DryRun }) => {
+			let LandRoot = Resolve::Fn()?;
+
+			crate::Derive::Run::Fn(
+				&LandRoot,
+				&Source,
+				&Out,
+				Revision.as_deref(),
+				&Type,
+				DryRun,
+			)
+		},
+
 		Some(Enum::Script {
 			Operation,
 			Action,
