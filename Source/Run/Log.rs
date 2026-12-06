@@ -19,8 +19,8 @@
 //! - A rewritten line: the prefix, the padding and the colour are the contract.
 //! - A silent level: an unparsable `RUST_LOG` falls back to `info`.
 //!
-//! Implementation detail: `LogEnvironmentVariable` is the variable this file's own
-//! initialiser reads, and no other definition reads it.
+//! Implementation detail: `LogEnvironmentVariable` is the variable this file's
+//! own initialiser reads, and no other definition reads it.
 
 use std::io::Write;
 

@@ -20,9 +20,10 @@
 //! - A later file winning: the first file that exists is the source.
 //! - A comment as a variable: `#` lines are skipped.
 //!
-//! Implementation detail: `LandTraceEnvironmentVariable`, `LandRecordEnvironmentVariable`, `LandInspectEnvironmentVariable`
-//! and `LandDisableEnvironmentVariable` are the four switch names this collector alone
-//! reads.
+//! Implementation detail: `LandTraceEnvironmentVariable`,
+//! `LandRecordEnvironmentVariable`, `LandInspectEnvironmentVariable`
+//! and `LandDisableEnvironmentVariable` are the four switch names this
+//! collector alone reads.
 
 use std::{collections::BTreeMap, env, fs, path::PathBuf};
 
@@ -115,7 +116,12 @@ pub fn Fn() -> BTreeMap<String, String> {
 
 	// Supplement the dev-control switches the user may have overridden
 	// before invoking Maintain. Only add a key `.env.Land` did not carry.
-	for Key in [LandTraceEnvironmentVariable, LandRecordEnvironmentVariable, LandInspectEnvironmentVariable, LandDisableEnvironmentVariable] {
+	for Key in [
+		LandTraceEnvironmentVariable,
+		LandRecordEnvironmentVariable,
+		LandInspectEnvironmentVariable,
+		LandDisableEnvironmentVariable,
+	] {
 		match EnvironmentVariables.contains_key(Key) {
 			true => {},
 

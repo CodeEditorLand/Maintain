@@ -63,8 +63,9 @@ pub fn Fn(
 
 	let Tree = crate::Repository::Tree::Fn(LandRoot)?;
 
-	let Groups =
-		Pool::Fn(&Tree, |Target| Repository(LandRoot, Target, &Roots, Resolved))?;
+	let Groups = Pool::Fn(&Tree, |Target| {
+		Repository(LandRoot, Target, &Roots, Resolved)
+	})?;
 
 	let mut Found:Vec<Struct> = Vec::new();
 

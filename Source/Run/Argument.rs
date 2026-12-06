@@ -20,10 +20,12 @@
 //! - A derived flag name: each long name is written out in PascalCase.
 //! - A default outside `Fallback`: a value with a second consumer lives there.
 //!
-//! Implementation detail: `DirEnvironmentVariable`, `ProfileEnvironmentVariable`, `LiveReloadPortEnvironmentVariable`,
-//! `WorkbenchEnvironmentVariable`, `LevelEnvironmentVariable`, `NodeEnvironmentVariable`, `NodeVersionEnvironmentVariable` and
-//! `DependencyEnvironmentVariable` are the variable names this struct's own attributes read,
-//! and no other definition reads them.
+//! Implementation detail: `DirEnvironmentVariable`,
+//! `ProfileEnvironmentVariable`, `LiveReloadPortEnvironmentVariable`,
+//! `WorkbenchEnvironmentVariable`, `LevelEnvironmentVariable`,
+//! `NodeEnvironmentVariable`, `NodeVersionEnvironmentVariable` and
+//! `DependencyEnvironmentVariable` are the variable names this struct's own
+//! attributes read, and no other definition reads them.
 
 use std::path::PathBuf;
 

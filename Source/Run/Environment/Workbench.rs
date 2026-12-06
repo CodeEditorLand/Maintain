@@ -22,8 +22,10 @@ pub fn Fn(Environment:&HashMap<String, String>) -> Option<String> {
 	];
 
 	for (Variable, Name) in Workbenches {
-		let Enabled =
-			Environment.get(Variable).map(|Value| Value == "true").unwrap_or(false);
+		let Enabled = Environment
+			.get(Variable)
+			.map(|Value| Value == "true")
+			.unwrap_or(false);
 
 		match Enabled {
 			true => {

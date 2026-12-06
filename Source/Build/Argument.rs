@@ -20,10 +20,14 @@
 //! - A derived flag name: each long name is written out in PascalCase.
 //! - A default outside `Fallback`: the three defaults live in one place.
 //!
-//! Implementation detail: `DirEnvironmentVariable`, `NameEnvironmentVariable`, `PrefixEnvironmentVariable`, `BrowserEnvironmentVariable`,
-//! `BundleEnvironmentVariable`, `CompileEnvironmentVariable`, `CleanEnvironmentVariable`, `DebugEnvironmentVariable`, `MountainEnvironmentVariable`,
-//! `ElectronEnvironmentVariable`, `CompilerEnvironmentVariable`, `CargoFeaturesEnvironmentVariable`, `DependencyEnvironmentVariable`,
-//! `NodeEnvironmentVariable` and `NodeVersionEnvironmentVariable` are the variable names this struct's own
+//! Implementation detail: `DirEnvironmentVariable`, `NameEnvironmentVariable`,
+//! `PrefixEnvironmentVariable`, `BrowserEnvironmentVariable`,
+//! `BundleEnvironmentVariable`, `CompileEnvironmentVariable`,
+//! `CleanEnvironmentVariable`, `DebugEnvironmentVariable`,
+//! `MountainEnvironmentVariable`, `ElectronEnvironmentVariable`,
+//! `CompilerEnvironmentVariable`, `CargoFeaturesEnvironmentVariable`,
+//! `DependencyEnvironmentVariable`, `NodeEnvironmentVariable` and
+//! `NodeVersionEnvironmentVariable` are the variable names this struct's own
 //! attributes read, and no other definition reads them.
 
 use clap::Parser;

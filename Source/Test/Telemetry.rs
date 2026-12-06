@@ -224,7 +224,9 @@ fn Bundle(Name:&str, Directory:&Path, DryRun:bool) -> Type<(usize, usize)> {
 
 	let mut Offenders:Vec<PathBuf> = Vec::new();
 
-	for Entry in WalkDir::new(Directory).into_iter().filter_map(|Each| Each.ok()) {
+	for Entry in
+		WalkDir::new(Directory).into_iter().filter_map(|Each| Each.ok())
+	{
 		if !Entry.file_type().is_file() {
 			continue;
 		}

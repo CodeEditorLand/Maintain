@@ -144,7 +144,8 @@ impl<'ast> Visit<'ast> for ExprCounter<'ast> {
 	}
 
 	fn visit_expr_macro(&mut self, Node:&'ast syn::ExprMacro) {
-		let Found = CountIdentifiersInTokenStream(&Node.mac.tokens, self.Target);
+		let Found =
+			CountIdentifiersInTokenStream(&Node.mac.tokens, self.Target);
 
 		match Found > 0 {
 			true => {
@@ -162,7 +163,8 @@ impl<'ast> Visit<'ast> for ExprCounter<'ast> {
 	}
 
 	fn visit_stmt_macro(&mut self, Node:&'ast syn::StmtMacro) {
-		let Found = CountIdentifiersInTokenStream(&Node.mac.tokens, self.Target);
+		let Found =
+			CountIdentifiersInTokenStream(&Node.mac.tokens, self.Target);
 
 		match Found > 0 {
 			true => {
@@ -251,8 +253,10 @@ fn CountIdentifiersInTokenStream(Tokens:&TokenStream, Target:&str) -> usize {
 			},
 
 			TokenTree::Literal(Literal) => {
-				Count +=
-					CountIdentifierInFormatLiteral(&Literal.to_string(), Target);
+				Count += CountIdentifierInFormatLiteral(
+					&Literal.to_string(),
+					Target,
+				);
 			},
 
 			_ => {},

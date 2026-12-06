@@ -46,8 +46,8 @@ fn AssertEliminates(Input:&str, Expected:&str) {
 fn AssertUnchanged(Input:&str) {
 	let ResolvedOptions = Options::Struct::Default();
 
-	let Result =
-		crate::Eliminate::Transform::Run::Fn(Input, &ResolvedOptions).expect("transform");
+	let Result = crate::Eliminate::Transform::Run::Fn(Input, &ResolvedOptions)
+		.expect("transform");
 
 	assert!(
 		Result.is_none(),
@@ -350,7 +350,8 @@ fn Idempotent() {
 		.unwrap()
 		.expect("first pass should change");
 
-	let Second = crate::Eliminate::Transform::Run::Fn(&First, &ResolvedOptions).unwrap();
+	let Second =
+		crate::Eliminate::Transform::Run::Fn(&First, &ResolvedOptions).unwrap();
 
 	assert!(Second.is_none(), "second pass must be a no-op:\n{}", First);
 }

@@ -20,9 +20,10 @@
 //! - A guessed workbench: an absent flag reads the environment in one fixed
 //!   order.
 //!
-//! Implementation detail: `BrowserEnvironmentVariable`, `WindEnvironmentVariable`, `MountainEnvironmentVariable` and
-//! `ElectronEnvironmentVariable` are the four workbench flags this struct's own query reads,
-//! and no other definition reads them.
+//! Implementation detail: `BrowserEnvironmentVariable`,
+//! `WindEnvironmentVariable`, `MountainEnvironmentVariable` and
+//! `ElectronEnvironmentVariable` are the four workbench flags this struct's own
+//! query reads, and no other definition reads them.
 
 use std::{collections::HashMap, path::PathBuf};
 
@@ -83,7 +84,11 @@ pub struct Struct {
 
 impl Struct {
 	/// Build one configuration from the switches and a resolved environment.
-	pub fn New(Argument:&Argument, EnvironmentVariables:HashMap<String, String>) -> Self {
+	pub fn New(
+		Argument:&Argument,
+
+		EnvironmentVariables:HashMap<String, String>,
+	) -> Self {
 		Self {
 			ProfileName:Argument.Profile.clone(),
 
@@ -105,7 +110,10 @@ impl Struct {
 
 	/// Whether the resolved environment marks this run as a debug run.
 	pub fn IsDebug(&self) -> bool {
-		self.EnvironmentVariables.get(DebugEnvironmentVariable).map(|Value| Value == "true").unwrap_or(false)
+		self.EnvironmentVariables
+			.get(DebugEnvironmentVariable)
+			.map(|Value| Value == "true")
+			.unwrap_or(false)
 	}
 
 	/// The workbench the explicit flag names, or the first one enabled.

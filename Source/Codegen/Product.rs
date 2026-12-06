@@ -19,8 +19,8 @@
 //!
 //! `Product` is a noun, so the value keeps the family name and each producer
 //! takes a verb or its own subject: this file states the shape,
-//! `Product::Merge` writes it back, and `Environment`, `Production` and `Read` stand
-//! beside the merge because `Script` calls them without merging anything.
+//! `Product::Merge` writes it back, and `Environment`, `Production` and `Read`
+//! stand beside the merge because `Script` calls them without merging anything.
 //!
 //! ## What it refuses
 //!

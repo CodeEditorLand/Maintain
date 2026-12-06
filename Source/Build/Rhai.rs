@@ -45,7 +45,9 @@ mod Tests {
 	}
 
 	/// The variables each profile's script must produce.
-	fn ExpectedEnvironmentVariables(Name:&str) -> Vec<(&'static str, &'static str)> {
+	fn ExpectedEnvironmentVariables(
+		Name:&str,
+	) -> Vec<(&'static str, &'static str)> {
 		match Name {
 			"debug" => {
 				vec![
@@ -206,13 +208,23 @@ mod Tests {
 			"Debug profile should define a Rhai script"
 		);
 
-		let DebugEnvironmentVariable = DebugProfile.Environment.as_ref().unwrap();
+		let DebugEnvironmentVariable =
+			DebugProfile.Environment.as_ref().unwrap();
 
-		assert_eq!(DebugEnvironmentVariable.get("Debug"), Some(&"true".to_string()));
+		assert_eq!(
+			DebugEnvironmentVariable.get("Debug"),
+			Some(&"true".to_string())
+		);
 
-		assert_eq!(DebugEnvironmentVariable.get("NODE_ENV"), Some(&"development".to_string()));
+		assert_eq!(
+			DebugEnvironmentVariable.get("NODE_ENV"),
+			Some(&"development".to_string())
+		);
 
-		assert_eq!(DebugEnvironmentVariable.get("RUST_LOG"), Some(&"debug".to_string()));
+		assert_eq!(
+			DebugEnvironmentVariable.get("RUST_LOG"),
+			Some(&"debug".to_string())
+		);
 	}
 
 	#[test]
@@ -220,11 +232,18 @@ mod Tests {
 		let Config = Configuration::Load::Workspace::Fn(&LandRoot())
 			.expect("Failed to load configuration");
 
-		let EnvironmentVariables = Configuration::Profile::Environment::Fn(&Config, "debug");
+		let EnvironmentVariables =
+			Configuration::Profile::Environment::Fn(&Config, "debug");
 
-		assert_eq!(EnvironmentVariables.get("Debug"), Some(&"true".to_string()));
+		assert_eq!(
+			EnvironmentVariables.get("Debug"),
+			Some(&"true".to_string())
+		);
 
-		assert_eq!(EnvironmentVariables.get("NODE_ENV"), Some(&"development".to_string()));
+		assert_eq!(
+			EnvironmentVariables.get("NODE_ENV"),
+			Some(&"development".to_string())
+		);
 
 		assert!(
 			EnvironmentVariables.contains_key("MOUNTAIN_DIR"),
@@ -246,7 +265,10 @@ mod Tests {
 		);
 
 		for (Key, Expected) in ExpectedEnvironmentVariables("debug") {
-			let Actual = Outcome.EnvironmentVariables.get(Key).map(|Value| Value.as_str());
+			let Actual = Outcome
+				.EnvironmentVariables
+				.get(Key)
+				.map(|Value| Value.as_str());
 
 			assert_eq!(
 				Actual,
@@ -269,7 +291,10 @@ mod Tests {
 		assert!(Outcome.Error.is_none(), "Script should not report an error");
 
 		for (Key, Expected) in ExpectedEnvironmentVariables("production") {
-			let Actual = Outcome.EnvironmentVariables.get(Key).map(|Value| Value.as_str());
+			let Actual = Outcome
+				.EnvironmentVariables
+				.get(Key)
+				.map(|Value| Value.as_str());
 
 			assert_eq!(
 				Actual,
@@ -291,7 +316,10 @@ mod Tests {
 		assert!(Outcome.Error.is_none(), "Script should not report an error");
 
 		for (Key, Expected) in ExpectedEnvironmentVariables("release") {
-			let Actual = Outcome.EnvironmentVariables.get(Key).map(|Value| Value.as_str());
+			let Actual = Outcome
+				.EnvironmentVariables
+				.get(Key)
+				.map(|Value| Value.as_str());
 
 			assert_eq!(
 				Actual,

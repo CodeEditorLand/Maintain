@@ -32,16 +32,17 @@ fn transform(Source:&str) -> String {
 }
 
 fn transform_with(Source:&str, ResolvedOptions:Options::Struct) -> String {
-	Transform::Run::Fn(Source, &ResolvedOptions).expect("transform failed").unwrap_or_else(
-		|| {
+	Transform::Run::Fn(Source, &ResolvedOptions)
+		.expect("transform failed")
+		.unwrap_or_else(|| {
 			let Program:syn::File = syn::parse_str(Source).unwrap();
 
 			prettyplease::unparse(&Program)
-		},
-	)
+		})
 }
 
-/// Normalise `Source` through prettyplease so whitespace differences are ignored.
+/// Normalise `Source` through prettyplease so whitespace differences are
+/// ignored.
 fn norm(Source:&str) -> String {
 	let Program:syn::File = syn::parse_str(Source).unwrap();
 
@@ -55,7 +56,8 @@ fn assert_eliminates(Input:&str, Expected:&str) {
 fn assert_unchanged(Input:&str) {
 	let ResolvedOptions = Options::Struct::Default();
 
-	let Result = Transform::Run::Fn(Input, &ResolvedOptions).expect("transform");
+	let Result =
+		Transform::Run::Fn(Input, &ResolvedOptions).expect("transform");
 
 	assert!(
 		Result.is_none(),
@@ -315,9 +317,11 @@ fn SizeThresholdKept() {
 	let Input =
 		"fn f() { let X = a + b + c + d + e + f + g + h + i + j; use_x(X); }";
 
-	let ResolvedOptions = Options::Struct { MaxSize:5, ..Options::Struct::Default() };
+	let ResolvedOptions =
+		Options::Struct { MaxSize:5, ..Options::Struct::Default() };
 
-	let Result = Transform::Run::Fn(Input, &ResolvedOptions).expect("transform");
+	let Result =
+		Transform::Run::Fn(Input, &ResolvedOptions).expect("transform");
 
 	assert!(Result.is_none(), "oversized initialiser should not be inlined");
 }
@@ -843,7 +847,8 @@ fn MountainContextDtoWithKeptRangeDto() {
 fn ImplicitFormatCaptureKept() {
 	// X appears only in a format-string literal (no bare Identifier token).
 	// Count = 1 (found by format-literal scanner), but SubstituteRef finds no
-	// TokenTree::Identifier(X) to replace, so Substituted = false and the let stays.
+	// TokenTree::Identifier(X) to replace, so Substituted = false and the let
+	// stays.
 	assert_unchanged(r#"fn f() { let X = 5; println!("{X}"); }"#);
 }
 

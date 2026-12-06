@@ -24,8 +24,8 @@
 //!   pass that decided nothing leaves the tree untouched.
 //! - A typed schema: every key the document already holds survives, because the
 //!   overlay mutates the parsed value instead of rebuilding it.
-//! - A second environment: the values come from `Product::Environment`, never from a
-//!   second scan of the same files.
+//! - A second environment: the values come from `Product::Environment`, never
+//!   from a second scan of the same files.
 //!
 //! Implementation detail: `Pick` and `Render` are used by `Fn` alone.
 

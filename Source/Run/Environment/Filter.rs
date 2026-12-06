@@ -33,7 +33,8 @@ pub fn Fn(Environment:&HashMap<String, String>) -> HashMap<String, String> {
 		"Level",
 	];
 
-	Environment.iter()
+	Environment
+		.iter()
 		.filter(|(Key, _)| {
 			RunPrefixes.iter().any(|Prefix| Key.starts_with(Prefix))
 		})

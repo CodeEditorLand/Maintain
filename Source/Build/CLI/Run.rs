@@ -129,7 +129,12 @@ fn Build(
 	Header(&Resolved, Entry);
 
 	// Resolve the environment with the dual-path merge.
-	let EnvironmentVariables = Dual(Entry, Config, Argument.MergeEnvironment, &Argument.EnvironmentOverride);
+	let EnvironmentVariables = Dual(
+		Entry,
+		Config,
+		Argument.MergeEnvironment,
+		&Argument.EnvironmentOverride,
+	);
 
 	// Apply the explicit flag overrides.
 	let EnvironmentVariables = Overrides(
@@ -548,7 +553,9 @@ fn Validate(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 	}
 
 	// Environment variables.
-	match Entry.Environment.is_none() || Entry.Environment.as_ref().unwrap().is_empty() {
+	match Entry.Environment.is_none()
+		|| Entry.Environment.as_ref().unwrap().is_empty()
+	{
 		true => {
 			Warnings.push(
 				"Profile has no environment variables defined".to_string(),

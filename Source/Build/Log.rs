@@ -28,7 +28,8 @@ const LogEnvironmentVariable:&str = "RUST_LOG";
 
 /// Initialise the global logger with coloured, prefixed output.
 pub fn Fn() {
-	let LevelText = env::var(LogEnvironmentVariable).unwrap_or_else(|_| "info".to_string());
+	let LevelText =
+		env::var(LogEnvironmentVariable).unwrap_or_else(|_| "info".to_string());
 
 	let LogLevel =
 		LevelText.parse::<LevelFilter>().unwrap_or(LevelFilter::Info);

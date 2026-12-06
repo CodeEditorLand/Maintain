@@ -129,7 +129,12 @@ fn Run(
 	Header(&Resolved, Entry);
 
 	// Resolve the environment with the dual-path merge.
-	let EnvironmentVariables = Dual(Entry, Config, Argument.MergeEnvironment, &Argument.EnvironmentOverride);
+	let EnvironmentVariables = Dual(
+		Entry,
+		Config,
+		Argument.MergeEnvironment,
+		&Argument.EnvironmentOverride,
+	);
 
 	// Apply the explicit flag overrides.
 	let EnvironmentVariables = Overrides(

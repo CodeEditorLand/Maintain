@@ -84,7 +84,6 @@ pub enum Word {
 
 	Forks,
 
-
 	Save,
 
 	Commit,

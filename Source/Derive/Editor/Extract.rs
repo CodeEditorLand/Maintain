@@ -410,6 +410,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 /// Lower one member's body, or name why not.
 fn Attempt(
 	Definition:&Pending<'_>,
+
 	Realised:&BTreeSet<String>,
 ) -> (Option<Vec<Instruction>>, Option<String>) {
 	let Body = match Definition.Body {
@@ -438,6 +439,7 @@ fn Attempt(
 /// The projected type one TypeScript annotation names.
 fn TypeName(
 	Annotated:Option<&ast::TSTypeAnnotation<'_>>,
+
 	Selected:&str,
 ) -> String {
 	let Annotated = match Annotated {

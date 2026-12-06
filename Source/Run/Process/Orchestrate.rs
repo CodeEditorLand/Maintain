@@ -146,7 +146,11 @@ fn Determine(Config:&RunConfig) -> Vec<String> {
 }
 
 /// Start the command with the resolved environment and report its exit.
-fn Execute(Command:&[String], EnvironmentVariables:&HashMap<String, String>) -> Type<()> {
+fn Execute(
+	Command:&[String],
+
+	EnvironmentVariables:&HashMap<String, String>,
+) -> Type<()> {
 	match Command.is_empty() {
 		true => {
 			return Err(Enum::ProcessStart("Empty command".to_string()));

@@ -51,7 +51,10 @@ mod Tests {
 
 		let Environment = Fn(&Features);
 
-		assert_eq!(Environment.get("FEATURE_TAURI_IPC"), Some(&"true".to_string()));
+		assert_eq!(
+			Environment.get("FEATURE_TAURI_IPC"),
+			Some(&"true".to_string())
+		);
 
 		assert_eq!(
 			Environment.get("FEATURE_WIND_SERVICES"),

@@ -55,7 +55,8 @@ pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
 			Args.push(At.display().to_string());
 		}
 
-		let Borrowed:Vec<&str> = Args.iter().map(|Argument| Argument.as_str()).collect();
+		let Borrowed:Vec<&str> =
+			Args.iter().map(|Argument| Argument.as_str()).collect();
 
 		let Done = Command::Run::Fn("shfmt", &Borrowed, &Root)?;
 

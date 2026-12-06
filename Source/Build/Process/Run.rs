@@ -144,10 +144,13 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 						true => {},
 
 						false => {
-							NamePartsForProductName
-								.push(format!("{}NodeEnvironment", PascalEnvironment));
+							NamePartsForProductName.push(format!(
+								"{}NodeEnvironment",
+								PascalEnvironment
+							));
 
-							NamePartsForID.extend(Words::Fn(&PascalEnvironment));
+							NamePartsForID
+								.extend(Words::Fn(&PascalEnvironment));
 
 							NamePartsForID.push("node".to_string());
 
@@ -474,7 +477,10 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 							"Info.plist".to_string(),
 						)?;
 
-						let _ = Edit::Plist::Fn(&PlistPath, &PlistEnvironmentVariables);
+						let _ = Edit::Plist::Fn(
+							&PlistPath,
+							&PlistEnvironmentVariables,
+						);
 
 						PlistGuard.Disarm();
 					},

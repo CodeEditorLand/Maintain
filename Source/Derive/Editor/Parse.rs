@@ -45,7 +45,9 @@ pub trait Visit<Out> {
 /// Parse one source text and hand the program to `Visitor`.
 pub fn Fn<Out, Visitor:Visit<Out>>(
 	Text:&str,
+
 	FilePath:&str,
+
 	Visitor:Visitor,
 ) -> Result<Out, Vec<String>> {
 	let Allocator = Allocator::default();

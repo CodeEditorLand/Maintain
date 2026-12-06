@@ -18,8 +18,8 @@
 //! - A renamed variable: the shell filter names the shipped literals.
 //! - A silent override: the last layer is the caller's own list.
 //!
-//! Implementation detail: `ApplyTemplateDefaults` and `MergeShellEnvironment` are
-//! the two private layers `Fn` applies, and no other definition calls them.
+//! Implementation detail: `ApplyTemplateDefaults` and `MergeShellEnvironment`
+//! are the two private layers `Fn` applies, and no other definition calls them.
 
 use std::collections::HashMap;
 
@@ -71,14 +71,16 @@ pub fn Fn(
 fn ApplyTemplateDefaults(Environment:&mut HashMap<String, String>) {
 	Environment.entry("NODE_VERSION".to_string()).or_insert("22".to_string());
 
-	Environment.entry("NODE_OPTIONS".to_string())
+	Environment
+		.entry("NODE_OPTIONS".to_string())
 		.or_insert("--max-old-space-size=16384".to_string());
 
 	Environment.entry("HOT_RELOAD".to_string()).or_insert("true".to_string());
 
 	Environment.entry("WATCH".to_string()).or_insert("true".to_string());
 
-	Environment.entry("LIVE_RELOAD_PORT".to_string())
+	Environment
+		.entry("LIVE_RELOAD_PORT".to_string())
 		.or_insert(DefaultLiveReloadPort.to_string());
 
 	Environment.entry("Level".to_string()).or_insert("silent".to_string());

@@ -59,8 +59,8 @@ impl<'a> Struct<'a> {
 
 				// A literal initialiser has no side effects, so moving it
 				// into a loop body cannot change how often it runs.
-				let LoopUnsafe =
-					InLoop && !matches!(&Candidate.Initializer, syn::Expr::Lit(_));
+				let LoopUnsafe = InLoop
+					&& !matches!(&Candidate.Initializer, syn::Expr::Lit(_));
 
 				match RefCount != 1 || InClosure || LoopUnsafe {
 					true => continue,
@@ -72,7 +72,8 @@ impl<'a> Struct<'a> {
 				// are what the free-variable check reads.
 				let SiteIndex = Site::Fn(StmtsAfter, &Candidate.Identifier);
 
-				match Live::Fn(&Candidate.Initializer, &StmtsAfter[..SiteIndex]) {
+				match Live::Fn(&Candidate.Initializer, &StmtsAfter[..SiteIndex])
+				{
 					true => {},
 
 					false => continue,

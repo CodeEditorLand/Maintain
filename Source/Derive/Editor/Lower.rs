@@ -70,6 +70,7 @@ pub struct Scope {
 /// Lower a statement list, in order.
 pub fn Block(
 	Nodes:&[ast::Statement<'_>],
+
 	Scope:&Scope,
 ) -> Result<Vec<Instruction>, Refusal> {
 	let mut Out = Vec::with_capacity(Nodes.len());
@@ -84,6 +85,7 @@ pub fn Block(
 /// Lower one statement into zero or more instructions.
 pub fn One(
 	Node:&ast::Statement<'_>,
+
 	Scope:&Scope,
 ) -> Result<Vec<Instruction>, Refusal> {
 	match Node {
@@ -118,6 +120,7 @@ pub fn One(
 /// Lower one `if`, including both arms.
 fn Conditional(
 	If:&ast::IfStatement<'_>,
+
 	Scope:&Scope,
 ) -> Result<Instruction, Refusal> {
 	let Condition = Value_(&If.test, Scope)?;
@@ -144,6 +147,7 @@ fn Conditional(
 /// Lower one expression.
 pub fn Value_(
 	Node:&ast::Expression<'_>,
+
 	Scope:&Scope,
 ) -> Result<Expression, Refusal> {
 	match Node {
@@ -214,6 +218,7 @@ pub fn Value_(
 /// Lower one call to a realised operation of this projection.
 fn Call_(
 	Call:&ast::CallExpression<'_>,
+
 	Scope:&Scope,
 ) -> Result<Expression, Refusal> {
 	let (Target, Method) = match &Call.callee {

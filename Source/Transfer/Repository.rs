@@ -123,7 +123,11 @@ pub fn Fn(
 			Code => {
 				Report::Detail(
 					Word::Fail,
-					&[Repository, &format!("exited {}", Code), Done.Stderr.trim()],
+					&[
+						Repository,
+						&format!("exited {}", Code),
+						Done.Stderr.trim(),
+					],
 				);
 			},
 		}

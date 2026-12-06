@@ -20,8 +20,8 @@
 //! - A hidden function: each script-facing name is stated once.
 //!
 //! Implementation detail: `LoadScript`, `CreateEngine`, `CreateScope`,
-//! `ExtractEnvironmentMap` and `ExtractFeatureMap` are the steps `Fn` performs and
-//! its own test calls, and no other definition calls them.
+//! `ExtractEnvironmentMap` and `ExtractFeatureMap` are the steps `Fn` performs
+//! and its own test calls, and no other definition calls them.
 
 use std::{collections::HashMap, path::Path};
 
@@ -241,7 +241,8 @@ fn ExtractEnvironmentMap(Dynamic:Dynamic) -> HashMap<String, String> {
 			for (Key, Value) in Map {
 				match Value.is_string() {
 					true => {
-						EnvironmentMap.insert(Key.to_string(), Value.to_string());
+						EnvironmentMap
+							.insert(Key.to_string(), Value.to_string());
 					},
 
 					false => {
