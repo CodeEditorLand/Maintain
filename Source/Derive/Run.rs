@@ -18,9 +18,9 @@
 //! - A guessed root: the caller resolves the Land root and passes it.
 //! - A partial write: the plan file is written only after the projection
 //!   succeeded, and never during a dry run.
-//! - An absolute path in the projection: the recorded path is relative to
-//!   the Land root whenever the source is inside it, so a projection is
-//!   portable between checkouts.
+//! - An absolute path in the projection: the recorded path is relative to the
+//!   Land root whenever the source is inside it, so a projection is portable
+//!   between checkouts.
 
 use std::path::{Path, PathBuf};
 
@@ -92,11 +92,17 @@ pub fn Fn(
 		))
 	})?;
 
-	let Text = String::from_utf8(Serializer.into_inner()).map_err(|Error| {
-		crate::Runtime::Error::Enum::Refused(format!(
-			"Derive: cannot encode the projection: {Error}"
-		))
-	})?;
+	let mut Text =
+		String::from_utf8(Serializer.into_inner()).map_err(|Error| {
+			crate::Runtime::Error::Enum::Refused(format!(
+				"Derive: cannot encode the projection: {Error}"
+			))
+		})?;
+
+	// `.editorconfig` requires a final newline and serde writes none, so the
+	// plan file states the requirement instead of inheriting whatever the
+	// last writer happened to leave.
+	Text.push('\n');
 
 	match DryRun {
 		true => {

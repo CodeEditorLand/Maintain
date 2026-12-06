@@ -16,12 +16,12 @@
 //!
 //! ## What it refuses
 //!
-//! - A `'static` program: `Parse` hands the program to a visitor and
-//!   returns owned data, so no lifetime is fabricated.
-//! - A fallback arm in the lowering table: every unsupported construct is
-//!   named rather than approximated.
-//! - A second schema: `Project` is the only description of the wire format
-//!   on this side of the boundary.
+//! - A `'static` program: `Parse` hands the program to a visitor and returns
+//!   owned data, so no lifetime is fabricated.
+//! - A fallback arm in the lowering table: every unsupported construct is named
+//!   rather than approximated.
+//! - A second schema: `Project` is the only description of the wire format on
+//!   this side of the boundary.
 //!
 //! Schema index: `Editor` declares the editor projection context.
 

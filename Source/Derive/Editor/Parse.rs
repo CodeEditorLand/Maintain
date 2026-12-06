@@ -20,8 +20,8 @@
 //!
 //! - A parse with errors: the diagnostics are returned as strings and no
 //!   partial program is offered.
-//! - A `'static` program: the arena never outlives this function, so a
-//!   caller cannot smuggle a borrow out of it.
+//! - A `'static` program: the arena never outlives this function, so a caller
+//!   cannot smuggle a borrow out of it.
 //! - A guessed language: the extension names the `SourceType`.
 //!
 //! Implementation detail: `Kind` maps a file extension to the source type,
@@ -50,7 +50,8 @@ pub fn Fn<Out, Visitor:Visit<Out>>(
 ) -> Result<Out, Vec<String>> {
 	let Allocator = Allocator::default();
 
-	let Return:ParserReturn = Parser::new(&Allocator, Text, Kind(FilePath)).parse();
+	let Return:ParserReturn =
+		Parser::new(&Allocator, Text, Kind(FilePath)).parse();
 
 	let Errors:Vec<String> =
 		Return.errors.iter().map(|Each| Each.to_string()).collect();

@@ -21,8 +21,8 @@
 //! - A borrowed fact: the projection is owned, so no arena escapes.
 //! - A guessed lowering: a construct outside the vocabulary refuses with a
 //!   reason, and the member keeps its place in the projection.
-//! - A silent success: every projection carries counts and notes, so a
-//!   reader can see how much of the module was actually realised.
+//! - A silent success: every projection carries counts and notes, so a reader
+//!   can see how much of the module was actually realised.
 //!
 //! Schema index: `Derive` declares the projection context of the crate.
 

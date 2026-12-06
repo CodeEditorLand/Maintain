@@ -18,12 +18,12 @@
 //!
 //! ## What it refuses
 //!
-//! - A missing type: a module without the selected class is an error, not
-//!   an empty projection.
-//! - A dropped member: every member either carries a body or carries the
-//!   reason it has none.
-//! - A silent type mapping: the `number` → `U32` decision and the
-//!   interface → struct collapse are recorded in `Diagnostic::Note`.
+//! - A missing type: a module without the selected class is an error, not an
+//!   empty projection.
+//! - A dropped member: every member either carries a body or carries the reason
+//!   it has none.
+//! - A silent type mapping: the `number` → `U32` decision and the interface →
+//!   struct collapse are recorded in `Diagnostic::Note`.
 //!
 //! Implementation detail: `Attempt` is the one place a body is lowered,
 //! and `TypeName` is the one place a TypeScript annotation is resolved.
@@ -32,12 +32,22 @@ use std::collections::BTreeSet;
 
 use oxc_ast::ast;
 
-use super::Project::{
-	Diagnostic, Field, Instruction, Module, Operation, OperationKind, Parameter,
-	Projection, SourceIdentity, Type,
+use super::{
+	Lower,
+	Parse,
+	Project::{
+		Diagnostic,
+		Field,
+		Instruction,
+		Module,
+		Operation,
+		OperationKind,
+		Parameter,
+		Projection,
+		SourceIdentity,
+		Type,
+	},
 };
-
-use super::{Lower, Parse};
 
 /// What one extraction run is asked for.
 pub struct Request<'a> {
@@ -125,7 +135,9 @@ impl Parse::Visit<Found> for Extractor<'_> {
 			match Each {
 				ast::Statement::ExportNamedDeclaration(Export) => {
 					match &Export.declaration {
-						Some(ast::Declaration::ClassDeclaration(Declaration)) => {
+						Some(ast::Declaration::ClassDeclaration(
+							Declaration,
+						)) => {
 							let Name = match &Declaration.id {
 								Some(Identifier) => {
 									Identifier.name.as_str().to_string()
@@ -139,17 +151,21 @@ impl Parse::Visit<Found> for Extractor<'_> {
 									Class = Some(&**Declaration);
 								},
 
-								false => Note.push(format!(
-									"class `{Name}` is outside the selected scope and was not projected"
-								)),
+								false => {
+									Note.push(format!(
+										"class `{Name}` is outside the \
+										 selected scope and was not projected"
+									))
+								},
 							}
 						},
 
 						Some(ast::Declaration::TSInterfaceDeclaration(
 							Declaration,
 						)) => {
-							Interface
-								.insert(Declaration.id.name.as_str().to_string());
+							Interface.insert(
+								Declaration.id.name.as_str().to_string(),
+							);
 						},
 
 						_ => {},
@@ -173,13 +189,18 @@ impl Parse::Visit<Found> for Extractor<'_> {
 
 		for Each in &Interface {
 			Note.push(format!(
-				"interface `{Each}` is projected as the selected type `{}`: the consumer emits one owned struct, so the interface and the class collapse",
+				"interface `{Each}` is projected as the selected type `{}`: \
+				 the consumer emits one owned struct, so the interface and \
+				 the class collapse",
 				self.Type
 			));
 		}
 
 		Note.push(
-			"TypeScript `number` is projected as `U32`: every coordinate in the selected module is 1-based and non-negative, and the consumer validates that domain".to_string(),
+			"TypeScript `number` is projected as `U32`: every coordinate in \
+			 the selected module is 1-based and non-negative, and the \
+			 consumer validates that domain"
+				.to_string(),
 		);
 
 		let mut Fields:Vec<Field> = Vec::new();
@@ -225,7 +246,9 @@ impl Parse::Visit<Found> for Extractor<'_> {
 					match Method.kind {
 						ast::MethodDefinitionKind::Constructor => {
 							Note.push(format!(
-								"`{Name}` is a constructor: struct construction belongs to the consumer, so it is not lowered"
+								"`{Name}` is a constructor: struct \
+								 construction belongs to the consumer, so it \
+								 is not lowered"
 							));
 
 							continue;
@@ -413,7 +436,10 @@ fn Attempt(
 }
 
 /// The projected type one TypeScript annotation names.
-fn TypeName(Annotated:Option<&ast::TSTypeAnnotation<'_>>, Selected:&str) -> String {
+fn TypeName(
+	Annotated:Option<&ast::TSTypeAnnotation<'_>>,
+	Selected:&str,
+) -> String {
 	let Annotated = match Annotated {
 		Some(Each) => Each,
 
@@ -437,18 +463,20 @@ fn TypeName(Annotated:Option<&ast::TSTypeAnnotation<'_>>, Selected:&str) -> Stri
 
 		ast::TSType::TSNullKeyword(_) => "Null".to_string(),
 
-		ast::TSType::TSTypeReference(Reference) => match &Reference.type_name {
-			ast::TSTypeName::IdentifierReference(Identifier) => {
-				let Name = Identifier.name.as_str();
+		ast::TSType::TSTypeReference(Reference) => {
+			match &Reference.type_name {
+				ast::TSTypeName::IdentifierReference(Identifier) => {
+					let Name = Identifier.name.as_str();
 
-				match Name == format!("I{Selected}") {
-					true => Selected.to_string(),
+					match Name == format!("I{Selected}") {
+						true => Selected.to_string(),
 
-					false => Name.to_string(),
-				}
-			},
+						false => Name.to_string(),
+					}
+				},
 
-			_ => "Unsupported".to_string(),
+				_ => "Unsupported".to_string(),
+			}
 		},
 
 		_ => "Unsupported".to_string(),

@@ -17,11 +17,11 @@
 //!
 //! ## What it refuses
 //!
-//! - An unknown identifier: a name that is not a parameter of the member
-//!   being lowered is refused, rather than becoming a free variable the
-//!   consumer would have to resolve.
-//! - An unknown callee: a call is lowered only when its target is an
-//!   operation this projection actually realised.
+//! - An unknown identifier: a name that is not a parameter of the member being
+//!   lowered is refused, rather than becoming a free variable the consumer
+//!   would have to resolve.
+//! - An unknown callee: a call is lowered only when its target is an operation
+//!   this projection actually realised.
 //! - Any node outside the table above, with its construct named.
 //!
 //! Implementation detail: `Block`, `One`, `Value`, `Compare`, `Logic_` and
@@ -93,7 +93,8 @@ pub fn One(
 
 				None => {
 					return Err(Refusal::New(
-						"`return` without a value: the consumer has no unit-returning operation in P0",
+						"`return` without a value: the consumer has no \
+						 unit-returning operation in P0",
 					));
 				},
 			};
@@ -105,9 +106,12 @@ pub fn One(
 
 		ast::Statement::BlockStatement(Inner) => Block(&Inner.body, Scope),
 
-		_ => Err(Refusal::New(
-			"a statement other than `return`, `if` or a block is outside the P0 vocabulary",
-		)),
+		_ => {
+			Err(Refusal::New(
+				"a statement other than `return`, `if` or a block is outside \
+				 the P0 vocabulary",
+			))
+		},
 	}
 }
 
@@ -125,7 +129,9 @@ fn Conditional(
 	};
 
 	let Otherwise = match &If.alternate {
-		Some(ast::Statement::BlockStatement(Inner)) => Block(&Inner.body, Scope)?,
+		Some(ast::Statement::BlockStatement(Inner)) => {
+			Block(&Inner.body, Scope)?
+		},
 
 		Some(Other) => One(Other, Scope)?,
 
@@ -145,11 +151,13 @@ pub fn Value_(
 			Value_(&Parenthesized.expression, Scope)
 		},
 
-		ast::Expression::StaticMemberExpression(Member) => Ok(Expression::Member {
-			Target:Box::new(Value_(&Member.object, Scope)?),
+		ast::Expression::StaticMemberExpression(Member) => {
+			Ok(Expression::Member {
+				Target:Box::new(Value_(&Member.object, Scope)?),
 
-			Name:Member.property.name.as_str().to_string(),
-		}),
+				Name:Member.property.name.as_str().to_string(),
+			})
+		},
 
 		ast::Expression::Identifier(Identifier) => {
 			let Name = Identifier.name.as_str();
@@ -157,9 +165,11 @@ pub fn Value_(
 			match Scope.Parameter.contains(Name) {
 				true => Ok(Expression::Local { Name:Name.to_string() }),
 
-				false => Err(Refusal::New(format!(
-					"`{Name}` is not a parameter of this operation"
-				))),
+				false => {
+					Err(Refusal::New(format!(
+						"`{Name}` is not a parameter of this operation"
+					)))
+				},
 			}
 		},
 
@@ -169,27 +179,35 @@ pub fn Value_(
 			Ok(Expression::Boolean { Value:Value.value })
 		},
 
-		ast::Expression::BinaryExpression(Binary) => Ok(Expression::Compare {
-			Operator:Compare(Binary.operator)?,
+		ast::Expression::BinaryExpression(Binary) => {
+			Ok(Expression::Compare {
+				Operator:Compare(Binary.operator)?,
 
-			Left:Box::new(Value_(&Binary.left, Scope)?),
+				Left:Box::new(Value_(&Binary.left, Scope)?),
 
-			Right:Box::new(Value_(&Binary.right, Scope)?),
-		}),
+				Right:Box::new(Value_(&Binary.right, Scope)?),
+			})
+		},
 
-		ast::Expression::LogicalExpression(Logical) => Ok(Expression::Logic {
-			Operator:Logic_(Logical.operator)?,
+		ast::Expression::LogicalExpression(Logical) => {
+			Ok(Expression::Logic {
+				Operator:Logic_(Logical.operator)?,
 
-			Left:Box::new(Value_(&Logical.left, Scope)?),
+				Left:Box::new(Value_(&Logical.left, Scope)?),
 
-			Right:Box::new(Value_(&Logical.right, Scope)?),
-		}),
+				Right:Box::new(Value_(&Logical.right, Scope)?),
+			})
+		},
 
 		ast::Expression::CallExpression(Call) => Call_(Call, Scope),
 
-		_ => Err(Refusal::New(
-			"an expression other than a member, parameter, `this`, boolean, comparison, connective or realised call is outside the P0 vocabulary",
-		)),
+		_ => {
+			Err(Refusal::New(
+				"an expression other than a member, parameter, `this`, \
+				 boolean, comparison, connective or realised call is outside \
+				 the P0 vocabulary",
+			))
+		},
 	}
 }
 
@@ -207,7 +225,8 @@ fn Call_(
 
 				_ => {
 					return Err(Refusal::New(
-						"a call target that is not a named type is outside the P0 vocabulary",
+						"a call target that is not a named type is outside \
+						 the P0 vocabulary",
 					));
 				},
 			};
@@ -217,7 +236,8 @@ fn Call_(
 
 		_ => {
 			return Err(Refusal::New(
-				"a call that is not `Type.operation(...)` is outside the P0 vocabulary",
+				"a call that is not `Type.operation(...)` is outside the P0 \
+				 vocabulary",
 			));
 		},
 	};
@@ -227,7 +247,8 @@ fn Call_(
 
 		false => {
 			return Err(Refusal::New(format!(
-				"`{Target}.{Method}` is not an operation this projection realised"
+				"`{Target}.{Method}` is not an operation this projection \
+				 realised"
 			)));
 		},
 	}
@@ -254,7 +275,8 @@ fn Call_(
 
 			_ => {
 				return Err(Refusal::New(
-					"a call argument other than `this` or a parameter is outside the P0 vocabulary",
+					"a call argument other than `this` or a parameter is \
+					 outside the P0 vocabulary",
 				));
 			},
 		});
@@ -284,9 +306,12 @@ fn Compare(Operator:ast::BinaryOperator) -> Result<Comparison, Refusal> {
 
 		ast::BinaryOperator::Inequality => Ok(Comparison::NotEqual),
 
-		_ => Err(Refusal::New(
-			"a binary operator other than a comparison is outside the P0 vocabulary",
-		)),
+		_ => {
+			Err(Refusal::New(
+				"a binary operator other than a comparison is outside the P0 \
+				 vocabulary",
+			))
+		},
 	}
 }
 
@@ -297,8 +322,11 @@ fn Logic_(Operator:ast::LogicalOperator) -> Result<Logic, Refusal> {
 
 		ast::LogicalOperator::Or => Ok(Logic::Or),
 
-		_ => Err(Refusal::New(
-			"a logical operator other than `&&` or `||` is outside the P0 vocabulary",
-		)),
+		_ => {
+			Err(Refusal::New(
+				"a logical operator other than `&&` or `||` is outside the P0 \
+				 vocabulary",
+			))
+		},
 	}
 }

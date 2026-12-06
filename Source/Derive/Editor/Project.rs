@@ -22,12 +22,12 @@
 //!
 //! ## What it refuses
 //!
-//! - A borrowed field: every `String` here is owned, so a projection
-//!   outlives the parse.
-//! - A silent omission: a member that could not be lowered keeps its place
-//!   with `Unsupported` set to the reason.
-//! - A guessed type: a TypeScript `number` reaches the projection as the
-//!   domain `Extract` declared, and that declaration is recorded in
+//! - A borrowed field: every `String` here is owned, so a projection outlives
+//!   the parse.
+//! - A silent omission: a member that could not be lowered keeps its place with
+//!   `Unsupported` set to the reason.
+//! - A guessed type: a TypeScript `number` reaches the projection as the domain
+//!   `Extract` declared, and that declaration is recorded in
 //!   `Diagnostic::Note`.
 //!
 //! Schema index: `Project` declares `Land.BehaviouralIR/0`.
