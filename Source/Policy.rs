@@ -41,12 +41,18 @@ pub mod Python;
 
 pub mod Registry;
 
+pub mod Run;
+
+pub mod Schema;
+
 pub mod Scope;
+
+pub mod Verb;
 
 pub mod Verify;
 
 /// The complete, resolved dependency policy of Land.
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, Deserialize, Serialize, schemars::JsonSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
 	/// The schema the file declares for an editor.
