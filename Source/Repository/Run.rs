@@ -46,6 +46,12 @@ pub fn Fn(Root:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<()> {
 			return crate::Repository::Save::Fn(Root, DryRun);
 		},
 
+		// `Init` cannot use `Tree`: that walk only follows initialised
+		// submodules, and this is the operation that makes them so.
+		Verb::Enum::Init => {
+			return crate::Repository::Init::Fn(Root, DryRun);
+		},
+
 		_ => {},
 	}
 
@@ -126,6 +132,8 @@ fn Block(
 		},
 
 		Verb::Enum::Save => {},
+
+		Verb::Enum::Init => {},
 	}
 
 	Ok(Out)

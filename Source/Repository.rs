@@ -39,6 +39,8 @@ pub mod Garbage;
 
 pub mod Hooks;
 
+pub mod Init;
+
 pub mod Open;
 
 pub mod Outcome;

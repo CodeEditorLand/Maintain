@@ -36,6 +36,10 @@ pub enum Enum {
 	#[value(name = "Hooks")]
 	Hooks,
 
+	/// Clone and check out every declared submodule, recursively.
+	#[value(name = "Init")]
+	Init,
+
 	/// Copy each `.gitmodules` URL into the repository configuration.
 	#[value(name = "Sync")]
 	Sync,
