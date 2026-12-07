@@ -20,7 +20,8 @@
 use serde::{Deserialize, Serialize};
 
 /// Which writes Land refuses unless the policy allows them.
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, Deserialize, Serialize, schemars::JsonSchema)]
+#[schemars(rename = "Dangerous")]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
 	/// Whether a write may touch a dependent of a protected root.

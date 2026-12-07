@@ -22,7 +22,8 @@
 use serde::{Deserialize, Serialize};
 
 /// How Python requirements are treated.
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, Deserialize, Serialize, schemars::JsonSchema)]
+#[schemars(rename = "Python")]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
 	/// The manager that owns the requirements, or `none` for report-only.

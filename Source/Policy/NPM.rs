@@ -21,7 +21,8 @@
 use serde::{Deserialize, Serialize};
 
 /// How npm versions are written and which are refused.
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, Deserialize, Serialize, schemars::JsonSchema)]
+#[schemars(rename = "NPM")]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
 	/// The dependency blocks of a `package.json` the pass visits.

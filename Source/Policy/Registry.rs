@@ -26,7 +26,8 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 
 /// Where each chained dependency's version comes from.
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, Deserialize, Serialize, schemars::JsonSchema)]
+#[schemars(rename = "Registry")]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
 	/// The workspace package that names the protocol Land targets.

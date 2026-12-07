@@ -22,7 +22,8 @@
 use serde::{Deserialize, Serialize};
 
 /// How Cargo versions are written and which are refused.
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, Deserialize, Serialize, schemars::JsonSchema)]
+#[schemars(rename = "Cargo")]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
 	/// Whether a pass may move across an incompatible version bound.

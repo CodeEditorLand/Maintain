@@ -25,8 +25,17 @@ use serde::{Deserialize, Serialize};
 
 /// Which authority wins when the manifests and the policy disagree.
 #[derive(
-	Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize, ValueEnum,
+	Debug,
+	Clone,
+	Copy,
+	PartialEq,
+	Eq,
+	Deserialize,
+	Serialize,
+	schemars::JsonSchema,
+	ValueEnum,
 )]
+#[schemars(rename = "Mode")]
 #[serde(rename_all = "lowercase")]
 pub enum Enum {
 	/// The manifests win; the pass only refreshes what they already allow.

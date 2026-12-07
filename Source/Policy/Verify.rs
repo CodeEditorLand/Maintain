@@ -21,7 +21,8 @@
 use serde::{Deserialize, Serialize};
 
 /// What runs after a write and how long it may take.
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, Deserialize, Serialize, schemars::JsonSchema)]
+#[schemars(rename = "Verify")]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
 	/// The command a writing verb runs, or empty to disable verification.

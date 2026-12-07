@@ -23,7 +23,8 @@ pub mod Discover;
 pub mod Show;
 
 /// Where Land looks for manifests and what it walks past.
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, Deserialize, Serialize, schemars::JsonSchema)]
+#[schemars(rename = "Scope")]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
 	/// Directories to start from, relative to the Land root.
