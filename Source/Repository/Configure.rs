@@ -178,7 +178,10 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 
 				if !DryRun {
 					Handle.remote("Parent", &Url).map_err(|Cause| {
-						Enum::Git(format!("add Parent {}: {}", Target.Name, Cause))
+						Enum::Git(format!(
+							"add Parent {}: {}",
+							Target.Name, Cause
+						))
 					})?;
 				}
 			}

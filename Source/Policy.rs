@@ -25,6 +25,8 @@ use serde::{Deserialize, Serialize};
 
 pub mod Cargo;
 
+pub mod Check;
+
 pub mod Dangerous;
 
 pub mod Describe;

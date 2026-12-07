@@ -57,19 +57,10 @@ use crate::{
 const PolicyFile:&str = "Policy.json";
 
 /// Every key the policy file may carry at its top level.
-const Known:[&str; 11] = [
-	"$schema",
-	"comment",
-	"version",
-	"mode",
-	"scope",
-	"dangerous",
-	"cargo",
-	"npm",
-	"python",
-	"verify",
-	"registry",
-];
+///
+/// Retired: the generated schema says which keys exist and that every object
+/// is closed, so `Check` enforces the shape at every depth instead of eleven
+/// names at the top one.
 
 /// Read the policy file below `LandRoot` and resolve it.
 pub fn Fn(LandRoot:&Path) -> Type<crate::Policy::Struct> {
@@ -81,26 +72,9 @@ pub fn Fn(LandRoot:&Path) -> Type<crate::Policy::Struct> {
 		Enum::Policy(format!("{}: {}", Path.display(), Cause))
 	})?;
 
-	let Object = Source.as_object().ok_or_else(|| {
-		Enum::Policy(format!(
-			"{}: the top level must be an object",
-			Path.display()
-		))
-	})?;
-
-	for Key in Object.keys() {
-		match Known.contains(&Key.as_str()) {
-			true => {},
-
-			false => {
-				return Err(Enum::Policy(format!(
-					"{}: unknown key '{}'",
-					Path.display(),
-					Key
-				)));
-			},
-		}
-	}
+	// The schema is the authority for the file's shape: unknown keys, wrong
+	// types and values outside an enum fail here, at any depth.
+	crate::Policy::Check::Fn(&Source)?;
 
 	let mut Resolved = serde_json::to_value(Base())
 		.map_err(|Cause| Enum::Policy(Cause.to_string()))?;

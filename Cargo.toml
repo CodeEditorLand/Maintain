@@ -10,6 +10,10 @@ path = "tests/Eliminate/Syntactic.rs"
 name = "Integration"
 path = "tests/Eliminate/Integration.rs"
 
+[[test]]
+name = "Repository"
+path = "tests/Repository/Save.rs"
+
 [build-dependencies]
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
