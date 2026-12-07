@@ -39,9 +39,12 @@ mod Tests {
 		Configuration,
 	};
 
-	/// The Land workspace root, two levels above the crate manifest.
+	/// The Land workspace root, resolved exactly as the binary resolves it.
 	fn LandRoot() -> String {
-		concat!(env!("CARGO_MANIFEST_DIR"), "/../..").to_string()
+		crate::Runtime::Root::Resolve::Fn()
+			.expect("the workspace root")
+			.display()
+			.to_string()
 	}
 
 	/// The variables each profile's script must produce.
