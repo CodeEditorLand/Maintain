@@ -27,7 +27,8 @@
 //!   `println!` of its own.
 //!
 //! Implementation detail: `Name`, `Clean` and `Join` are the vocabulary's
-//! own, used by the three print functions.
+//! own, used by `Text`, `Nested` and `Refused`, which `Line`, `Detail` and
+//! `Warn` print.
 
 /// Every record a verb may print.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -156,25 +157,43 @@ impl Word {
 	}
 }
 
-/// Print one record.
-pub fn Line(Record:Word, Fields:&[&str]) {
-	println!("{}", Join(Record.Name(), Fields));
+/// Render one record as the line `Line` prints.
+///
+/// A parallel pass builds its block in a worker and prints it in tree order, so
+/// the join has to be reachable as a value, not only as a side effect.
+pub fn Text(Record:Word, Fields:&[&str]) -> String {
+	Join(Record.Name(), Fields)
 }
 
-/// Print one indented record: a detail of the record above it.
-pub fn Detail(Record:Word, Fields:&[&str]) {
-	println!("\t{}", Join(Record.Name(), Fields));
+/// Render one indented record as the line `Detail` prints.
+pub fn Nested(Record:Word, Fields:&[&str]) -> String {
+	format!("	{}", Join(Record.Name(), Fields))
 }
 
-/// Print a non-fatal failure on standard error.
-pub fn Warn(Subject:&str, Record:Word, Detail:&str) {
-	eprintln!(
-		"{}\t{}\t{}\t{}",
+/// Render a non-fatal failure as the line `Warn` prints.
+pub fn Refused(Subject:&str, Record:Word, Detail:&str) -> String {
+	format!(
+		"{}	{}	{}	{}",
 		Word::Warn.Name(),
 		Clean(Subject),
 		Record.Name(),
 		Clean(Detail)
-	);
+	)
+}
+
+/// Print one record.
+pub fn Line(Record:Word, Fields:&[&str]) {
+	println!("{}", Text(Record, Fields));
+}
+
+/// Print one indented record: a detail of the record above it.
+pub fn Detail(Record:Word, Fields:&[&str]) {
+	println!("{}", Nested(Record, Fields));
+}
+
+/// Print a non-fatal failure on standard error.
+pub fn Warn(Subject:&str, Record:Word, Detail:&str) {
+	eprintln!("{}", Refused(Subject, Record, Detail));
 }
 
 /// Join a record and its fields with tabs.

@@ -13,6 +13,12 @@
 //! other ones - so one pass over the tree puts every repository on the spelling
 //! that is recognised, and a tree that is already right is untouched.
 //!
+//! A repository operation is one open, one walk and a handful of renames, and
+//! the repositories of this tree do not depend on each other, so the pass runs
+//! through `Runtime::Pool` like every other repository verb: each repository
+//! renders its own block, the blocks are printed in tree order, and the output
+//! is the same as a sequential run while the work is spread over the machine.
+//!
 //! ## What it refuses
 //!
 //! - A build tree: `node_modules`, `.git`, `Target`, `target`, `dist` and
@@ -25,7 +31,8 @@
 //! The walk is `prun`'s: one worker pool for every pass in this crate, and a
 //! refused directory is never opened rather than filtered after the fact.
 //!
-//! Implementation detail: `Prune` and `Wanted` are used by `Fn` alone.
+//! Implementation detail: `Rename`, `Prune` and `Wanted` are used by `Fn`
+//! alone.
 
 use std::path::Path;
 
@@ -33,6 +40,7 @@ use prun::Crawl::{self, Entry::Struct as Entry, Request::Struct as Request};
 
 use crate::Runtime::{
 	Error::{Enum, Result::Type},
+	Pool,
 	Report::{self, Word},
 };
 
@@ -45,74 +53,22 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 
 	Report::Line(Word::Repository, &["license", "rename"]);
 
+	let Blocks = Pool::Fn(&Tree, |Target| Rename(Target, DryRun))?;
+
 	let mut Moved = 0usize;
 
 	let mut Refused = 0usize;
 
-	for Target in &Tree {
-		// A repository with a `Parent` remote is a vendored fork: `Current`
-		// is a byte-exact mirror of upstream, so a rename here would put our
-		// convention into somebody else's tree.
-		let Vendored = match git2::Repository::open(&Target.Path) {
-			Ok(Handle) => Handle.find_remote("Parent").is_ok(),
+	for (Block, Warnings, Renamed, Kept) in Blocks {
+		print!("{Block}");
 
-			Err(_) => false,
-		};
-
-		if Vendored {
-			continue;
+		for Warning in Warnings {
+			eprintln!("{Warning}");
 		}
 
-		let Here = Target.Path.clone();
+		Moved += Renamed;
 
-		let Found = Crawl::Fn(
-			&Request::Fn(Here.clone()),
-			|Entry:&Entry| !Prune(Entry.Path, &Here),
-			|Entry:&Entry| Entry.File && Wanted(Entry.Path),
-		);
-
-		for At in &Found.Paths {
-			let Directory = match At.parent() {
-				Some(Found) => Found,
-
-				None => continue,
-			};
-
-			let Target_ = Directory.join(Canonical);
-
-			if Target_.exists() {
-				Refused += 1;
-
-				Report::Warn(
-					&At.display().to_string(),
-					Word::Skip,
-					&format!("{} already exists", Canonical),
-				);
-
-				continue;
-			}
-
-			Moved += 1;
-
-			Report::Detail(
-				Word::Moved,
-				&[
-					&At.display().to_string(),
-					&Target_.display().to_string(),
-					match DryRun {
-						true => "would rename",
-
-						false => "renamed",
-					},
-				],
-			);
-
-			if DryRun {
-				continue;
-			}
-
-			std::fs::rename(At, &Target_).map_err(Enum::IO)?;
-		}
+		Refused += Kept;
 	}
 
 	Report::Detail(
@@ -130,6 +86,89 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 	);
 
 	Ok(())
+}
+
+/// One repository's renames, as the block it contributes to the report.
+fn Rename(
+	Target:&crate::Repository::Struct,
+
+	DryRun:bool,
+) -> Type<(String, Vec<String>, usize, usize)> {
+	let mut Block = String::new();
+
+	let mut Warnings:Vec<String> = Vec::new();
+
+	let mut Moved = 0usize;
+
+	let mut Refused = 0usize;
+
+	// A repository with a `Parent` remote is a vendored fork: `Current`
+	// is a byte-exact mirror of upstream, so a rename here would put our
+	// convention into somebody else's tree.
+	let Vendored = match git2::Repository::open(&Target.Path) {
+		Ok(Handle) => Handle.find_remote("Parent").is_ok(),
+
+		Err(_) => false,
+	};
+
+	if Vendored {
+		return Ok((Block, Warnings, Moved, Refused));
+	}
+
+	let Here = Target.Path.clone();
+
+	let Found = Crawl::Fn(
+		&Request::Fn(Here.clone()),
+		|Entry:&Entry| !Prune(Entry.Path, &Here),
+		|Entry:&Entry| Entry.File && Wanted(Entry.Path),
+	);
+
+	for At in &Found.Paths {
+		let Directory = match At.parent() {
+			Some(Found) => Found,
+
+			None => continue,
+		};
+
+		let Destination = Directory.join(Canonical);
+
+		if Destination.exists() {
+			Refused += 1;
+
+			Warnings.push(Report::Refused(
+				&At.display().to_string(),
+				Word::Skip,
+				&format!("{} already exists", Canonical),
+			));
+
+			continue;
+		}
+
+		Moved += 1;
+
+		Block.push_str(&Report::Nested(
+			Word::Moved,
+			&[
+				&At.display().to_string(),
+				&Destination.display().to_string(),
+				match DryRun {
+					true => "would rename",
+
+					false => "renamed",
+				},
+			],
+		));
+
+		Block.push('\n');
+
+		if DryRun {
+			continue;
+		}
+
+		std::fs::rename(At, &Destination).map_err(Enum::IO)?;
+	}
+
+	Ok((Block, Warnings, Moved, Refused))
 }
 
 /// Whether a path carries one of the spellings this pass renames.
