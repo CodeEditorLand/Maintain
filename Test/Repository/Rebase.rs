@@ -55,9 +55,13 @@ fn Opened(At:&Path) -> git2::Repository {
 /// Write one file, stage it, and commit it on `HEAD`.
 fn Commit(
 	At:&Path,
+
 	Handle:&git2::Repository,
+
 	File:&str,
+
 	Body:&str,
+
 	Message:&str,
 ) -> git2::Oid {
 	fs::write(At.join(File), Body).expect("write");

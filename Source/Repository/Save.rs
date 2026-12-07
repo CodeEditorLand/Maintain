@@ -145,6 +145,7 @@ fn Open(Target:&crate::Repository::Struct) -> Type<git2::Repository> {
 /// Every path the index reports as staged, sorted and deduplicated.
 fn Staged(
 	Handle:&git2::Repository,
+
 	Target:&crate::Repository::Struct,
 ) -> Type<Vec<String>> {
 	let mut Options = git2::StatusOptions::new();
@@ -217,7 +218,9 @@ fn Depth(Directory:&str) -> usize {
 /// hold is a deletion. The copy is removed before returning.
 fn Sparse(
 	Handle:&git2::Repository,
+
 	Files:&[String],
+
 	Group:usize,
 ) -> Type<git2::Oid> {
 	let Head = HeadTree(Handle).ok();
@@ -252,9 +255,13 @@ fn Sparse(
 /// fresh repository commits exactly its staged entries.
 fn TreeOf(
 	Copy:&Path,
+
 	Real:&git2::Index,
+
 	Head:Option<&git2::Tree<'_>>,
+
 	Files:&[String],
+
 	Handle:&git2::Repository,
 ) -> Type<git2::Oid> {
 	let mut Temp = git2::Index::open(Copy).map_err(|Cause| {
@@ -296,7 +303,9 @@ fn TreeOf(
 /// The commit one group's tree becomes, and the move of the branch over it.
 fn Commit(
 	Handle:&git2::Repository,
+
 	Tree:git2::Oid,
+
 	Message:&str,
 ) -> Type<git2::Oid> {
 	let Object = Handle

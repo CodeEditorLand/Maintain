@@ -40,8 +40,11 @@ pub fn Fn(Document:&Value) -> Type<()> {
 /// Walk one value against one schema node, returning the first violation.
 fn Walk(
 	Document:&Value,
+
 	Schema:&Value,
+
 	Root:&Value,
+
 	At:&str,
 ) -> Result<(), String> {
 	if let Some(Reference) = Schema.get("$ref").and_then(|Each| Each.as_str()) {

@@ -281,6 +281,7 @@ fn Conflicts(Index:&git2::Index) -> usize {
 /// The signature a merge commit is written with.
 fn Signature(
 	Handle:&git2::Repository,
+
 	Target:&crate::Repository::Struct,
 ) -> Type<git2::Signature<'static>> {
 	Handle

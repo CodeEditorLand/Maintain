@@ -243,7 +243,9 @@ fn Here(Handle:&git2::Repository) -> Option<String> {
 /// Point `Patch` at `Tip`, carrying the work tree along when it stands there.
 fn Move(
 	Handle:&git2::Repository,
+
 	Target:&crate::Repository::Struct,
+
 	Tip:git2::Oid,
 ) -> Result<(), String> {
 	let Standing = Here(Handle).as_deref() == Some(Patch);
@@ -282,8 +284,11 @@ fn Move(
 /// Rebuild `Patch` on top of `Onto` commit by commit, then move it there.
 fn Replay(
 	Handle:&git2::Repository,
+
 	Target:&crate::Repository::Struct,
+
 	From:git2::Oid,
+
 	Onto:git2::Oid,
 ) -> Result<(), String> {
 	let Signature = Handle
@@ -360,7 +365,9 @@ fn Replay(
 /// The commits `Patch` carries that `Mirror` does not, oldest first.
 fn Walk(
 	Handle:&git2::Repository,
+
 	From:git2::Oid,
+
 	Onto:git2::Oid,
 ) -> Result<Vec<git2::Oid>, String> {
 	let mut Walk =
