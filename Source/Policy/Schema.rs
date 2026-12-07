@@ -3,17 +3,24 @@
 //! ## What this is
 //!
 //! The schema of `Policy.json`, generated from the `Policy` structs by
-//! `schemars` instead of maintained beside them, plus the tracked copy of it
-//! that is compiled into this binary.
+//! `schemars` instead of maintained beside them, the canonical copy of it
+//! inside the crate, the deployed copy the policy file points at, and the
+//! copy compiled into this binary.
 //!
 //! ## Why it exists
 //!
 //! The schema is what an editor, a CI step or a deployed tool reads to learn
 //! the file's shape, and a hand-written copy drifts from the types the moment
 //! a field is added. Deriving it makes the structs the only authority:
-//! `Maintain Policy Schema --Write` regenerates the tracked artifact,
-//! `--Check` proves it current, and `--Out` provisions a copy for whatever
-//! consumes it.
+//! `Maintain Policy Schema --Write` regenerates both copies, `--Check` proves
+//! them current, and `--Out` provisions a copy for whatever consumes it.
+//!
+//! Two copies exist because a schema path has two readers. The crate owns the
+//! canonical one, versioned beside the types it describes; the policy file
+//! points at a deployed one under `Land/Maintain/`, because `Element` is a
+//! submodule and an editor resolves `$schema` through the document's own URI
+//! scheme - a path inside a submodule is served by that submodule's SCM view,
+//! not by Land's, so the reference has to land on a path Land tracks.
 //!
 //! ## What it refuses
 //!
@@ -23,12 +30,15 @@
 //!   so no property is required and a fragment of the file stays valid.
 //! - An open object: every object that carries named properties is closed, so a
 //!   misspelled key is an error rather than a silently ignored one.
-//! - A binary older than the artifact: `--Check` fails until the crate is
-//!   rebuilt, so a shipped binary never carries a schema the tree no longer
-//!   has.
+//! - A binary older than the types: `--Check` fails until the crate is rebuilt,
+//!   so a shipped binary never carries a schema the tree has moved past.
+//! - A copy that disagrees: both copies are written from one rendering and both
+//!   are checked against it, so the canonical and deployed files cannot drift
+//!   apart.
 //!
-//! Implementation detail: `Text`, `Tighten`, `Tab` and `Target` are used by
-//! `Fn` alone; `POLICY` is the embedded copy the binary prints.
+//! Implementation detail: `Text`, `Tighten`, `Pin`, `Tab`, `Place`, `Current`
+//! and `Target` are used by `Fn` alone; `POLICY` is the embedded copy the
+//! binary prints.
 
 use std::{
 	fs,
@@ -39,8 +49,11 @@ use serde_json::json;
 
 use crate::Runtime::Error::{Enum, Result::Type};
 
-/// The tracked artifact, relative to the Land root.
+/// The canonical artifact, relative to the Land root.
 const Artifact:&str = "Element/Maintain/Schema/Policy.schema.json";
+
+/// The deployed copy `Policy.json` points at, relative to the Land root.
+const Deployed:&str = "Maintain/Update/Policy.schema.json";
 
 /// The prose the artifact carries for a human reader.
 const Description:&str = concat!(
@@ -50,57 +63,55 @@ const Description:&str = concat!(
 	"over the defaults before a verb sees it."
 );
 
-/// The tracked artifact, compiled into the binary.
+/// The canonical artifact, compiled into the binary.
 pub const POLICY:&str = include_str!("../../Schema/Policy.schema.json");
 
 /// Print, write or check the schema of `Policy.json`.
 pub fn Fn(
 	LandRoot:&Path,
+
 	Write:bool,
+
 	Out:Option<&Path>,
+
 	Check:bool,
 ) -> Type<()> {
-	let Chosen = Out.map(Path::to_path_buf).unwrap_or_else(|| Target(LandRoot));
+	if let Some(Chosen) = Out {
+		return match Check {
+			true => Current(Chosen),
+
+			false => {
+				let Generated = Text()?;
+
+				Place(Chosen, &Generated)
+			},
+		};
+	}
 
 	if Check {
-		let Current = fs::read_to_string(&Chosen).map_err(Enum::IO)?;
-
-		let Generated = Text()?;
-
-		if Current != Generated {
-			return Err(Enum::Refused(format!(
-				"schema artifact is stale: {} differs from the generated \
-				 schema - run `Maintain Policy Schema --Write`",
-				Chosen.display()
-			)));
+		// The binary's copy is the artifact as of the last build, so a
+		// mismatch here means the types moved and the crate was not rebuilt.
+		if POLICY != Text()? {
+			return Err(Enum::Refused(
+				"schema types are newer than this binary - rebuild before \
+				 shipping it"
+					.to_string(),
+			));
 		}
 
-		// `POLICY` is the copy this binary was built with, so a mismatch means
-		// the artifact moved after the build and the shipped binary is older
-		// than the tree.
-		if Out.is_none() && POLICY != Current {
-			return Err(Enum::Refused(format!(
-				"schema artifact is newer than this binary: {} changed after \
-				 the build - rebuild before shipping it",
-				Chosen.display()
-			)));
-		}
+		Current(&Target(LandRoot, Artifact))?;
 
-		println!("  current {}", Chosen.display());
+		Current(&Target(LandRoot, Deployed))?;
 
 		return Ok(());
 	}
 
-	if Write || Out.is_some() {
+	if Write {
 		let Generated = Text()?;
 
-		if let Some(Parent) = Chosen.parent() {
-			fs::create_dir_all(Parent).map_err(Enum::IO)?;
-		}
+		Place(&Target(LandRoot, Artifact), &Generated)?;
 
-		fs::write(&Chosen, &Generated).map_err(Enum::IO)?;
-
-		println!("  wrote {}", Chosen.display());
+		Place(&Target(LandRoot, Deployed), &Generated)?;
 
 		return Ok(());
 	}
@@ -110,7 +121,7 @@ pub fn Fn(
 	Ok(())
 }
 
-/// The schema of `Policy.json`, rendered for the tracked artifact.
+/// The schema of `Policy.json`, rendered for both copies.
 pub fn Text() -> Type<String> {
 	let Root = schemars::schema_for!(crate::Policy::Struct);
 
@@ -129,10 +140,37 @@ pub fn Text() -> Type<String> {
 
 	Pin(&mut Value);
 
-	let Pretty = serde_json::to_string_pretty(&Value)
-		.map_err(|Cause| Enum::Policy(Cause.to_string()))?;
+	Ok(Render(&Value))
+}
 
-	Ok(Tab(&Pretty))
+/// Write one rendering to one path.
+fn Place(At:&Path, Generated:&str) -> Type<()> {
+	if let Some(Parent) = At.parent() {
+		fs::create_dir_all(Parent).map_err(Enum::IO)?;
+	}
+
+	fs::write(At, Generated).map_err(Enum::IO)?;
+
+	println!("  wrote {}", At.display());
+
+	Ok(())
+}
+
+/// Fail unless `At` already holds the generated schema.
+fn Current(At:&Path) -> Type<()> {
+	let Held = fs::read_to_string(At).map_err(Enum::IO)?;
+
+	if Held != Text()? {
+		return Err(Enum::Refused(format!(
+			"schema artifact is stale: {} differs from the generated schema - \
+			 run `Maintain Policy Schema --Write`",
+			At.display()
+		)));
+	}
+
+	println!("  current {}", At.display());
+
+	Ok(())
 }
 
 /// Close every object that names properties and drop every `required` list.
@@ -194,24 +232,107 @@ fn Pin(Value:&mut serde_json::Value) {
 	);
 }
 
-/// Re-indent the pretty rendering with the tabs this tree writes.
-fn Tab(Text:&str) -> String {
-	let mut Out = String::with_capacity(Text.len() + Text.len() / 8);
+/// Render the schema the way this tree writes JSON: tabs, a trailing newline,
+/// and a short array of scalars on one line.
+///
+/// The rendering has to be byte-stable under both formatters that can touch
+/// the file - `dum Format` (Prettier, which owns `json` here) and an editor's
+/// format-on-save (VS Code's own JSON formatter). Prettier preserves the
+/// line breaks it is given, so the fixed point is VS Code's: it collapses a
+/// short array of scalars to one line and leaves everything else alone, so a
+/// file written this way survives either pass unchanged.
+fn Render(Value:&serde_json::Value) -> String {
+	let mut Out = String::new();
 
-	for Line in Text.lines() {
-		let Width = Line.len() - Line.trim_start_matches(' ').len();
+	Write(Value, "", 0, &mut Out);
 
-		for _ in 0..Width / 2 {
-			Out.push('\t');
-		}
-
-		Out.push_str(&Line[Width..]);
-
-		Out.push('\n');
-	}
+	Out.push('\n');
 
 	Out
 }
 
-/// The tracked artifact's path under `LandRoot`.
-fn Target(LandRoot:&Path) -> PathBuf { LandRoot.join(Artifact) }
+/// Write one value at `Indent`, with `Column` characters already on the line.
+fn Write(Value:&serde_json::Value, Indent:&str, Column:usize, Out:&mut String) {
+	match Value {
+		serde_json::Value::Object(Map) if !Map.is_empty() => {
+			Out.push_str("{\n");
+
+			let Inner = format!("{}	", Indent);
+
+			let Last = Map.len();
+
+			for (Index, (Key, Each)) in Map.iter().enumerate() {
+				Out.push_str(&Inner);
+
+				let Quoted = serde_json::to_string(Key).unwrap_or_default();
+
+				Out.push_str(&Quoted);
+
+				Out.push_str(": ");
+
+				Write(Each, &Inner, Inner.len() + Quoted.len() + 2, Out);
+
+				if Index + 1 < Last {
+					Out.push(',');
+				}
+
+				Out.push('\n');
+			}
+
+			Out.push_str(Indent);
+
+			Out.push('}');
+		}
+
+		serde_json::Value::Object(_) => Out.push_str("{}"),
+
+		serde_json::Value::Array(Items) if !Items.is_empty() => {
+			let Scalar = Items
+				.iter()
+				.all(|Each| !Each.is_object() && !Each.is_array());
+
+			let Inline = Items
+				.iter()
+				.map(|Each| serde_json::to_string(Each).unwrap_or_default())
+				.collect::<Vec<_>>()
+				.join(", ");
+
+			let Inline = format!("[{}]", Inline);
+
+			if Scalar && Column + Inline.len() <= 80 {
+				Out.push_str(&Inline);
+
+				return;
+			}
+
+			Out.push_str("[\n");
+
+			let Inner = format!("{}	", Indent);
+
+			let Last = Items.len();
+
+			for (Index, Each) in Items.iter().enumerate() {
+				Out.push_str(&Inner);
+
+				Write(Each, &Inner, Inner.len(), Out);
+
+				if Index + 1 < Last {
+					Out.push(',');
+				}
+
+				Out.push('\n');
+			}
+
+			Out.push_str(Indent);
+
+			Out.push(']');
+		}
+
+		serde_json::Value::Array(_) => Out.push_str("[]"),
+
+		_ => Out.push_str(&serde_json::to_string(Value).unwrap_or_default()),
+	}
+}
+
+/// One copy's path under `LandRoot`.
+fn Target(LandRoot:&Path, Relative:&str) -> PathBuf { LandRoot.join(Relative) }

@@ -58,10 +58,7 @@
 				"comment": {
 					"default": null,
 					"description": "The prose the file carries for a human reader.",
-					"type": [
-						"string",
-						"null"
-					]
+					"type": ["string", "null"]
 				},
 				"dependents": {
 					"default": false,
@@ -157,10 +154,7 @@
 				"comment": {
 					"default": null,
 					"description": "The prose the file carries for a human reader.",
-					"type": [
-						"string",
-						"null"
-					]
+					"type": ["string", "null"]
 				},
 				"manager": {
 					"default": "",
@@ -193,10 +187,7 @@
 				"comment": {
 					"default": null,
 					"description": "The prose the file carries for a human reader.",
-					"type": [
-						"string",
-						"null"
-					]
+					"type": ["string", "null"]
 				},
 				"effectiveLatest": {
 					"additionalProperties": {
@@ -234,10 +225,7 @@
 				"comment": {
 					"default": null,
 					"description": "The prose the file carries for a human reader.",
-					"type": [
-						"string",
-						"null"
-					]
+					"type": ["string", "null"]
 				},
 				"exclude": {
 					"default": [],
@@ -278,10 +266,7 @@
 				"comment": {
 					"default": null,
 					"description": "The prose the file carries for a human reader.",
-					"type": [
-						"string",
-						"null"
-					]
+					"type": ["string", "null"]
 				},
 				"timeout": {
 					"default": 0,
@@ -301,10 +286,7 @@
 		"$schema": {
 			"default": null,
 			"description": "The schema the file declares for an editor.",
-			"type": [
-				"string",
-				"null"
-			]
+			"type": ["string", "null"]
 		},
 		"cargo": {
 			"$ref": "#/$defs/Cargo",
@@ -313,10 +295,7 @@
 		"comment": {
 			"default": null,
 			"description": "The prose the file carries for a human reader.",
-			"type": [
-				"string",
-				"null"
-			]
+			"type": ["string", "null"]
 		},
 		"dangerous": {
 			"$ref": "#/$defs/Dangerous",
