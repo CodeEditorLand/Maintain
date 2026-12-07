@@ -145,6 +145,18 @@ fn Walk(At:&Path, Depth:usize, DryRun:bool, Tally:&mut Counts) -> Type<()> {
 
 			Report::Detail(Word::Submodule, &[&Name, "would clone"]);
 		} else {
+			// `git2` refuses to clone into a directory that already exists,
+			// even an empty one left behind by an interrupted run - plain
+			// `git submodule update --init` clears it, so do the same.
+			let Empty = Where.is_dir()
+				&& std::fs::read_dir(&Where)
+					.map(|mut Entries| Entries.next().is_none())
+					.unwrap_or(false);
+
+			if Empty {
+				let _ = std::fs::remove_dir(&Where);
+			}
+
 			match Each.update(true, None) {
 				Ok(()) => {
 					Tally.Cloned += 1;
