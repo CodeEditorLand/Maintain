@@ -36,11 +36,7 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use prun::Crawl::{
-	self,
-	Entry::Struct as Entry,
-	Request::Struct as Request,
-};
+use prun::Crawl::{self, Entry::Struct as Entry, Request::Struct as Request};
 use regex::Regex;
 use serde::Serialize;
 

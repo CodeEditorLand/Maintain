@@ -125,8 +125,9 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Target::Struct>> {
 
 	let Walk = Crawl::Fn(
 		&Request,
-		// `Keep` is asked about the file as well as the directory: a file named
-		// `bin` or `target` is as much a build artefact as a directory is.
+		// `Keep` is asked about the file as well as the directory: a file
+		// named `bin` or `target` is as much a build artefact as a directory
+		// is.
 		|Entry:&Entry| Keep(&Base, Entry.Path),
 		|Entry:&Entry| Entry.File && Keep(&Base, Entry.Path),
 	);

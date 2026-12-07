@@ -35,11 +35,7 @@ use std::{
 	path::{Component, Path, PathBuf},
 };
 
-use prun::Crawl::{
-	self,
-	Entry::Struct as Entry,
-	Request::Struct as Request,
-};
+use prun::Crawl::{self, Entry::Struct as Entry, Request::Struct as Request};
 
 use crate::Runtime::Error::{Enum, Result::Type};
 

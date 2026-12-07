@@ -32,11 +32,7 @@
 
 use std::{collections::BTreeSet, fs, path::Path};
 
-use prun::Crawl::{
-	self,
-	Entry::Struct as Entry,
-	Request::Struct as Request,
-};
+use prun::Crawl::{self, Entry::Struct as Entry, Request::Struct as Request};
 use regex::Regex;
 
 use crate::{

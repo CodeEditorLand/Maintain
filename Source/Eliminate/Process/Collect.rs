@@ -23,11 +23,7 @@
 use std::path::{Path, PathBuf};
 
 use globset::GlobSet;
-use prun::Crawl::{
-	self,
-	Entry::Struct as Entry,
-	Request::Struct as Request,
-};
+use prun::Crawl::{self, Entry::Struct as Entry, Request::Struct as Request};
 
 /// Every file under `Root` that the matcher selects.
 pub(super) fn Fn(Root:&Path, Matcher:&GlobSet) -> Vec<PathBuf> {

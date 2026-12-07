@@ -104,8 +104,7 @@ fn Build(Source:&Path, Destination:&Path) -> Type<Struct> {
 	// reads the source's own ignore rules.
 	Request.Respect = Respect::Ignore;
 
-	let Found =
-		Crawl::Fn(&Request, |_:&Entry| true, |Entry:&Entry| Entry.File);
+	let Found = Crawl::Fn(&Request, |_:&Entry| true, |Entry:&Entry| Entry.File);
 
 	let mut Paths:Vec<(std::path::PathBuf, std::path::PathBuf)> =
 		Vec::with_capacity(Found.Paths.len());
