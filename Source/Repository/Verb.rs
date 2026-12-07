@@ -56,7 +56,7 @@ pub enum Enum {
 	#[value(name = "PruneRemote")]
 	PruneRemote,
 
-	/// Stage, commit, push and pull every repository.
+	/// Commit every staged path, then push and pull every repository.
 	#[value(name = "Save")]
 	Save,
 }

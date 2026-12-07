@@ -220,7 +220,7 @@ fn Sparse(
 	Files:&[String],
 	Group:usize,
 ) -> Type<git2::Oid> {
-	let Head = HeadTree(Handle)?;
+	let Head = HeadTree(Handle).ok();
 
 	let Real = Handle
 		.index()
@@ -238,7 +238,7 @@ fn Sparse(
 
 	fs::copy(Source, &Copy).map_err(Enum::IO)?;
 
-	let Written = TreeOf(&Copy, &Real, &Head, Files, Handle);
+	let Written = TreeOf(&Copy, &Real, Head.as_ref(), Files, Handle);
 
 	let _ = fs::remove_file(&Copy);
 
@@ -246,10 +246,14 @@ fn Sparse(
 }
 
 /// The body of the tree build, so the copy is removed on every path.
+///
+/// `Head` is `None` for a repository with no commits yet: the copy is cleared
+/// instead of filled from a tree that does not exist, so the first save of a
+/// fresh repository commits exactly its staged entries.
 fn TreeOf(
 	Copy:&Path,
 	Real:&git2::Index,
-	Head:&git2::Tree<'_>,
+	Head:Option<&git2::Tree<'_>>,
 	Files:&[String],
 	Handle:&git2::Repository,
 ) -> Type<git2::Oid> {
@@ -257,8 +261,17 @@ fn TreeOf(
 		Enum::Git(format!("open {}: {}", Copy.display(), Cause))
 	})?;
 
-	Temp.read_tree(Head)
-		.map_err(|Cause| Enum::Git(format!("read-tree: {}", Cause)))?;
+	match Head {
+		Some(Found) => {
+			Temp.read_tree(Found)
+				.map_err(|Cause| Enum::Git(format!("read-tree: {}", Cause)))?;
+		},
+
+		None => {
+			Temp.clear()
+				.map_err(|Cause| Enum::Git(format!("clear: {}", Cause)))?;
+		},
+	}
 
 	for Each in Files {
 		let At = Path::new(Each);
@@ -295,10 +308,34 @@ fn Commit(
 		.or_else(|_| git2::Signature::now("Maintain", "Maintain@Editor.Land"))
 		.map_err(|Cause| Enum::Git(format!("signature: {}", Cause)))?;
 
-	let mut Current =
-		Handle.head().map_err(|Cause| Enum::Git(format!("head: {}", Cause)))?;
+	let (Parent, Name) = match Handle.head() {
+		Ok(Current) => {
+			let Parent = Current.peel_to_commit().ok();
 
-	let Parent = Current.peel_to_commit().ok();
+			let Name = Current
+				.name()
+				.map_err(|Cause| Enum::Git(format!("head name: {}", Cause)))?
+				.to_string();
+
+			(Parent, Name)
+		},
+
+		// An unborn HEAD is a repository with no commits yet: the branch to
+		// create is the one HEAD points at, and the commit has no parent.
+		Err(_) => {
+			let Symbolic = Handle
+				.find_reference("HEAD")
+				.map_err(|Cause| Enum::Git(format!("HEAD: {}", Cause)))?;
+
+			let Name = Symbolic
+				.symbolic_target()
+				.map_err(|Cause| Enum::Git(format!("HEAD: {}", Cause)))?
+				.ok_or_else(|| Enum::Git("HEAD is not symbolic".to_string()))?
+				.to_string();
+
+			(None, Name)
+		},
+	};
 
 	let Parents:Vec<&git2::Commit> = Parent.iter().collect();
 
@@ -306,13 +343,9 @@ fn Commit(
 		.commit(None, &Signature, &Signature, Message, &Object, &Parents)
 		.map_err(|Cause| Enum::Git(format!("commit: {}", Cause)))?;
 
-	Current.set_target(Oid, "Save").map_err(|Cause| {
-		Enum::Git(format!(
-			"move {}: {}",
-			Current.name().unwrap_or("HEAD"),
-			Cause
-		))
-	})?;
+	Handle
+		.reference(&Name, Oid, true, "Save")
+		.map_err(|Cause| Enum::Git(format!("move {}: {}", Name, Cause)))?;
 
 	Ok(Oid)
 }
