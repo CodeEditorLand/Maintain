@@ -15,7 +15,7 @@ policy, the repositories, the manifests, the dependency update, format, codegen,
 script, release, integration, inventory, test, transfer, debug, build, run and
 eliminate passes.
 
-The source tree is an **ARRT**: one independent definition per file, addressed
+The source tree is **atomic**: one independent definition per file, addressed
 by `Source/[Context]/[Operation]/[Relation...]/Subject.rs`, with the kind named
 by the export (`Fn`, `Struct`, `Enum`, `Const`, `Trait`, `Type`). Every file's
 `//!` doc states its contract, so the path grammar and the module docs are the
