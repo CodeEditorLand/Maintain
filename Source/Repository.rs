@@ -59,6 +59,8 @@ pub mod Open;
 
 pub mod Outcome;
 
+pub mod Pin;
+
 pub mod PruneRemote;
 
 pub mod Rebase;

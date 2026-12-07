@@ -68,6 +68,10 @@ pub enum Enum {
 	#[value(name = "Rebase")]
 	Rebase,
 
+	/// Rewrite every moved submodule gitlink in every index.
+	#[value(name = "Pin")]
+	Pin,
+
 	/// Point every repository's default branch at one name.
 	#[value(name = "Default")]
 	Default,

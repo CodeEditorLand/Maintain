@@ -114,6 +114,11 @@ pub fn Fn(
 			return crate::Repository::Rebase::Fn(Root, DryRun);
 		},
 
+		// `Pin` records every moved submodule gitlink, one index at a time.
+		Verb::Enum::Pin => {
+			return crate::Repository::Pin::Fn(Root, DryRun);
+		},
+
 		// `Default` sets the remote default branch of every repository.
 		Verb::Enum::Default => {
 			return crate::Repository::Default::Fn(
@@ -228,6 +233,8 @@ fn Block(
 		Verb::Enum::Merge => {},
 
 		Verb::Enum::Rebase => {},
+
+		Verb::Enum::Pin => {},
 
 		Verb::Enum::Default => {},
 
