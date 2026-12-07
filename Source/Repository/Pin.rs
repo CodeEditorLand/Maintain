@@ -2,10 +2,16 @@
 //!
 //! ## What this is
 //!
-//! The `Pin` operation: for every repository of the tree, every initialised
-//! submodule whose `HEAD` differs from the gitlink the repository records gets
-//! that gitlink rewritten to the submodule's own commit - but only when the
-//! submodule's remote can serve that commit.
+//! The `Pin` operation: for the repository that owns the root, every
+//! initialised submodule whose `HEAD` differs from the gitlink that repository
+//! records gets that gitlink rewritten to the submodule's own commit - but only
+//! when the submodule's remote can serve that commit.
+//!
+//! One repository, not the tree below it. An index belongs to the repository
+//! that owns it, and a pass that walked the tree would write Element's index
+//! while a commit was being made in Land - so the pins appeared in the wrong
+//! repository, and a parent's commit staged a child's work. Each hook pins its
+//! own children; the chain advances one repository at a time.
 //!
 //! ## Why it exists
 //!
@@ -33,6 +39,8 @@
 //!   directly - no `git ls-remote`, no `git update-index`.
 //! - A write on `--DryRun`: the plan is printed and no index is touched.
 //! - A repository with no submodules: counted and skipped.
+//! - A tree: the pass touches the index of the repository that owns `Root`,
+//!   never the index of a repository below it.
 //!
 //! Implementation detail: `Source`, `Served` and `Short` are used by `Fn`
 //! alone.
@@ -47,9 +55,11 @@ use crate::Runtime::{
 /// The mode every gitlink entry carries.
 const Link:u32 = 0o160000;
 
-/// Rewrite every moved submodule gitlink in every repository's index.
+/// Rewrite the moved submodule gitlinks this repository's index records.
 pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
-	let Tree = crate::Repository::Tree::Fn(Root)?;
+	// The repository that owns the root, and nothing below it: a tree-wide
+	// pass writes an index that belongs to another repository.
+	let Tree = [crate::Repository::Open::Fn(Root)?];
 
 	Report::Line(Word::Submodule, &["pin"]);
 

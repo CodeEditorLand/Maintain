@@ -68,7 +68,7 @@ pub enum Enum {
 	#[value(name = "Rebase")]
 	Rebase,
 
-	/// Rewrite every moved submodule gitlink in every index.
+	/// Rewrite the moved submodule gitlinks this repository records.
 	#[value(name = "Pin")]
 	Pin,
 

@@ -114,7 +114,7 @@ pub fn Fn(
 			return crate::Repository::Rebase::Fn(Root, DryRun);
 		},
 
-		// `Pin` records every moved submodule gitlink, one index at a time.
+		// `Pin` records the moved gitlinks of this repository's own index.
 		Verb::Enum::Pin => {
 			return crate::Repository::Pin::Fn(Root, DryRun);
 		},
