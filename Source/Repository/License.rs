@@ -205,3 +205,92 @@ fn Prune(At:&Path, Root:&Path) -> bool {
 
 	At != Root && At.join(".git").exists()
 }
+
+#[cfg(test)]
+mod Tests {
+	use std::{fs, path::PathBuf};
+
+	use super::Rename;
+
+	/// A repository with a nested `license.txt`, and the target `Rename` takes.
+	fn Repository(Label:&str) -> (PathBuf, crate::Repository::Struct) {
+		let Root = std::env::temp_dir().join(format!(
+			"maintain_license_test_{}_{}",
+			Label,
+			std::process::id()
+		));
+
+		let _ = fs::remove_dir_all(&Root);
+
+		fs::create_dir_all(Root.join("Nested")).expect("Nested");
+
+		git2::Repository::init(&Root).expect("init");
+
+		fs::write(Root.join("Nested").join("license.txt"), b"")
+			.expect("license.txt");
+
+		(
+			Root.clone(),
+			crate::Repository::Struct { Path:Root, Name:"Test".to_string() },
+		)
+	}
+
+	#[test]
+	fn Renames_The_File_And_Reports_It() {
+		let (Root, Target) = Repository("rename");
+
+		let (Block, Warnings, Moved, Refused) =
+			Rename(&Target, false).expect("rename");
+
+		assert_eq!(Moved, 1);
+
+		assert_eq!(Refused, 0);
+
+		assert!(Warnings.is_empty());
+
+		assert!(Block.contains("renamed"));
+
+		assert!(Root.join("Nested").join("LICENSE").is_file());
+
+		assert!(!Root.join("Nested").join("license.txt").exists());
+
+		let _ = fs::remove_dir_all(&Root);
+	}
+
+	#[test]
+	fn Dry_Run_Reports_Without_Moving() {
+		let (Root, Target) = Repository("dry");
+
+		let (Block, _, Moved, _) = Rename(&Target, true).expect("plan");
+
+		assert_eq!(Moved, 1);
+
+		assert!(Block.contains("would rename"));
+
+		assert!(Root.join("Nested").join("license.txt").is_file());
+
+		let _ = fs::remove_dir_all(&Root);
+	}
+
+	#[test]
+	fn Keeps_A_Directory_That_Already_Has_A_Licence() {
+		let (Root, Target) = Repository("kept");
+
+		fs::write(Root.join("Nested").join("LICENSE"), b"").expect("LICENSE");
+
+		let (Block, Warnings, Moved, Refused) =
+			Rename(&Target, true).expect("plan");
+
+		assert_eq!(Moved, 0);
+
+		assert_eq!(Refused, 1);
+
+		assert_eq!(Warnings.len(), 1);
+
+		assert!(Block.is_empty());
+
+		assert!(Root.join("Nested").join("license.txt").is_file());
+
+		let _ = fs::remove_dir_all(&Root);
+	}
+}
