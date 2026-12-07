@@ -147,8 +147,6 @@ impl Word {
 
 			Word::Forks => "forks",
 
-			Word::Repository => "repository",
-
 			Word::Save => "save",
 
 			Word::Commit => "commit",
