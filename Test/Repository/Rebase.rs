@@ -1,0 +1,283 @@
+//! # Repository::Rebase: the patch is replayed, the work tree is not switched
+//!
+//! ## What this is
+//!
+//! A scratch repository with a `Current` that has moved and an `Integration`
+//! that carries one patch, and the assertion that `Rebase` rebuilds the patch
+//! on the new mirror - in memory, without checking anything out and without
+//! touching `Current`.
+//!
+//! ## Why it exists
+//!
+//! The verb's whole claim is that a replay needs no checkout: it merges trees
+//! into an index that only exists in memory and moves one reference at the end.
+//! That cannot be proved by reading the code, because the failure it guards
+//! against - a work tree left on the old bytes, or a branch half-rebased after
+//! a conflict - only shows up as state after the run. So it is proved here.
+
+#![allow(non_snake_case)]
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+/// A fresh scratch directory for one test.
+fn Scratch(Name:&str) -> PathBuf {
+	let At = std::env::temp_dir().join(format!(
+		"maintain-{}-{}",
+		Name,
+		std::process::id()
+	));
+
+	let _ = fs::remove_dir_all(&At);
+
+	fs::create_dir_all(&At).expect("scratch");
+
+	At
+}
+
+/// A repository with a committer identity and no upstream.
+fn Opened(At:&Path) -> git2::Repository {
+	let Handle = git2::Repository::init(At).expect("init");
+
+	{
+		let mut Config = Handle.config().expect("config");
+
+		Config.set_str("user.name", "Test").expect("name");
+
+		Config.set_str("user.email", "test@example.com").expect("email");
+	}
+
+	Handle
+}
+
+/// Write one file, stage it, and commit it on `HEAD`.
+fn Commit(
+	At:&Path,
+	Handle:&git2::Repository,
+	File:&str,
+	Body:&str,
+	Message:&str,
+) -> git2::Oid {
+	fs::write(At.join(File), Body).expect("write");
+
+	{
+		let mut Index = Handle.index().expect("index");
+
+		Index.add_path(Path::new(File)).expect("add");
+
+		Index.write().expect("write index");
+	}
+
+	let Tree = Handle.index().expect("index").write_tree().expect("tree");
+
+	let Object = Handle.find_tree(Tree).expect("find tree");
+
+	let Signature = Handle.signature().expect("signature");
+
+	let Parent = Handle.head().ok().and_then(|Each| Each.peel_to_commit().ok());
+
+	let Parents:Vec<&git2::Commit> = Parent.iter().collect();
+
+	Handle
+		.commit(
+			Some("HEAD"),
+			&Signature,
+			&Signature,
+			Message,
+			&Object,
+			&Parents,
+		)
+		.expect("commit")
+}
+
+/// Put the repository on `Name`, creating it at `HEAD` when it is absent.
+fn Branch(Handle:&git2::Repository, Name:&str) {
+	// The branch a fresh repository starts on is whatever `init.defaultBranch`
+	// names, and this workspace names it `Current`, so a branch that is already
+	// there is checked out rather than created.
+	if Handle.find_branch(Name, git2::BranchType::Local).is_err() {
+		let Head =
+			Handle.head().and_then(|Each| Each.peel_to_commit()).expect("head");
+
+		Handle.branch(Name, &Head, false).expect("branch");
+	}
+
+	Handle.set_head(&format!("refs/heads/{}", Name)).expect("set head");
+
+	let mut Options = git2::build::CheckoutBuilder::new();
+
+	Options.force();
+
+	Handle.checkout_head(Some(&mut Options)).expect("checkout");
+}
+
+/// The commit one local branch names.
+fn Tip(Handle:&git2::Repository, Name:&str) -> git2::Oid {
+	Handle
+		.find_branch(Name, git2::BranchType::Local)
+		.expect("branch")
+		.get()
+		.peel_to_commit()
+		.expect("commit")
+		.id()
+}
+
+/// Whether the tree at `Commit` carries `File`.
+fn Has(Handle:&git2::Repository, Commit:git2::Oid, File:&str) -> bool {
+	Handle
+		.find_commit(Commit)
+		.expect("commit")
+		.tree()
+		.expect("tree")
+		.get_path(Path::new(File))
+		.is_ok()
+}
+
+#[test]
+fn replays_the_patch_onto_the_moved_mirror() {
+	let At = Scratch("rebase-replay");
+
+	let Handle = Opened(&At);
+
+	Commit(&At, &Handle, "A.txt", "a\n", "base");
+
+	Branch(&Handle, "Integration");
+
+	let Patch = Commit(&At, &Handle, "B.txt", "b\n", "patch");
+
+	Branch(&Handle, "Current");
+
+	let Mirror = Commit(&At, &Handle, "C.txt", "c\n", "mirror moved");
+
+	let Before = Tip(&Handle, "Current");
+
+	Maintain::Repository::Rebase::Fn(&At, false).expect("rebase");
+
+	let After = Tip(&Handle, "Integration");
+
+	assert_ne!(After, Patch, "the patch commit was replayed, not reused");
+
+	assert_eq!(
+		Handle
+			.find_commit(After)
+			.expect("commit")
+			.parent_id(0)
+			.expect("parent"),
+		Mirror,
+		"the replayed patch sits on the moved mirror"
+	);
+
+	assert!(Has(&Handle, After, "A.txt"), "base file kept");
+
+	assert!(Has(&Handle, After, "B.txt"), "patch file kept");
+
+	assert!(Has(&Handle, After, "C.txt"), "mirror file arrived");
+
+	assert_eq!(Tip(&Handle, "Current"), Before, "Current is never written");
+
+	assert_eq!(
+		Handle.head().expect("head").shorthand().expect("name"),
+		"Current",
+		"the repository was not switched"
+	);
+
+	assert!(
+		!At.join("B.txt").exists(),
+		"the work tree was not checked out onto the patch"
+	);
+}
+
+#[test]
+fn fast_forwards_a_branch_with_nothing_to_replay() {
+	let At = Scratch("rebase-forward");
+
+	let Handle = Opened(&At);
+
+	Commit(&At, &Handle, "A.txt", "a\n", "base");
+
+	Branch(&Handle, "Integration");
+
+	Branch(&Handle, "Current");
+
+	Commit(&At, &Handle, "C.txt", "c\n", "mirror moved");
+
+	Maintain::Repository::Rebase::Fn(&At, false).expect("rebase");
+
+	assert_eq!(
+		Tip(&Handle, "Integration"),
+		Tip(&Handle, "Current"),
+		"an empty patch set is moved, not replayed"
+	);
+}
+
+#[test]
+fn carries_the_work_tree_when_the_branch_is_standing() {
+	let At = Scratch("rebase-standing");
+
+	let Handle = Opened(&At);
+
+	Commit(&At, &Handle, "A.txt", "a\n", "base");
+
+	Branch(&Handle, "Integration");
+
+	Branch(&Handle, "Current");
+
+	Commit(&At, &Handle, "C.txt", "c\n", "mirror moved");
+
+	Branch(&Handle, "Integration");
+
+	Maintain::Repository::Rebase::Fn(&At, false).expect("rebase");
+
+	assert_eq!(
+		Handle.head().expect("head").shorthand().expect("name"),
+		"Integration",
+		"the branch the repository stands on is kept"
+	);
+
+	assert_eq!(
+		Tip(&Handle, "Integration"),
+		Tip(&Handle, "Current"),
+		"the standing branch caught up"
+	);
+
+	assert!(
+		At.join("C.txt").exists(),
+		"the work tree followed the branch it stands on"
+	);
+}
+
+#[test]
+fn leaves_the_branch_alone_when_the_replay_conflicts() {
+	let At = Scratch("rebase-conflict");
+
+	let Handle = Opened(&At);
+
+	Commit(&At, &Handle, "A.txt", "a\n", "base");
+
+	Branch(&Handle, "Integration");
+
+	Commit(&At, &Handle, "A.txt", "ours\n", "our patch");
+
+	let Patch = Tip(&Handle, "Integration");
+
+	Branch(&Handle, "Current");
+
+	Commit(&At, &Handle, "A.txt", "theirs\n", "their change");
+
+	Maintain::Repository::Rebase::Fn(&At, false).expect("rebase");
+
+	assert_eq!(
+		Tip(&Handle, "Integration"),
+		Patch,
+		"a conflict writes nothing and leaves the branch where it was"
+	);
+
+	assert!(
+		matches!(Handle.state(), git2::RepositoryState::Clean),
+		"no rebase state is left behind"
+	);
+
+	let _ = fs::remove_dir_all(&At);
+}

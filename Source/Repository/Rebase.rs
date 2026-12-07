@@ -1,11 +1,11 @@
-//! # Repository::Rebase: every `Integration` brought up to its `Current`
+//! # Repository::Rebase: every `Integration` replayed onto its `Current`
 //!
 //! ## What this is
 //!
 //! The `Rebase` operation: for every repository that carries an `Integration`
-//! branch, that branch made to contain everything `Current` carries - moved
-//! forward when it has nothing of its own, replayed onto `Current` when it has
-//! patches, left alone when it already contains it.
+//! branch, that branch rebuilt to sit on `Current` - moved forward when it has
+//! nothing of ours, replayed commit by commit when it has patches, left alone
+//! when it already contains the mirror.
 //!
 //! ## Why it exists
 //!
@@ -18,20 +18,30 @@
 //! bytes. One verb answers "does `Integration` have everything `Current` has"
 //! for the whole tree, and does the repair.
 //!
+//! The replay is a tree operation and not a checkout: each of our commits is
+//! applied to the growing base with a three-way merge of trees into an index
+//! that exists only in memory, so no branch is switched, no `git` process runs,
+//! and a repository standing on some third branch keeps its work tree
+//! untouched. Only the reference moves, and only after the whole replay has
+//! succeeded.
+//!
 //! ## What it refuses
 //!
 //! - A write to `Current`: the mirror is somebody else's bytes and is only ever
 //!   read here, so the branch that receives work is `Integration`.
-//! - A force: the replay is `git rebase Current Integration`, which refuses on
-//!   a dirty work tree and leaves the repository exactly where it was.
-//! - A silent conflict: a replay that stops is aborted and reported, so a
-//!   half-rebased branch is never left behind for the next verb to trip over.
+//! - A process: the replay is libgit2's own tree merge, so nothing depends on a
+//!   work tree being in a state a command line would accept.
+//! - A conflict: a merge that conflicts stops the replay before any reference
+//!   moves, so the branch is never left half-rebased.
+//! - A moved ref over a modified work tree: a repository standing on
+//!   `Integration` is only moved when its tracked files are clean, because its
+//!   files have to follow the branch; untracked paths do not block a replay.
 //! - A write on `--DryRun`: the plan is printed and no reference moves.
 //! - A repository with no `Integration`: counted as skipped, because a mirror
 //!   with no patch branch has nothing to bring forward.
 //!
-//! Implementation detail: `Distance`, `Here`, `Forward`, `Replay` and `First`
-//! are used by `Fn` alone.
+//! Implementation detail: `Distance`, `Measure`, `Tip`, `Here`, `Move`,
+//! `Replay`, `Walk`, `Empty`, `Dirty` and `Conflicts` are used by `Fn` alone.
 
 use std::path::Path;
 
@@ -45,6 +55,21 @@ const Mirror:&str = "Current";
 
 /// The branch that receives the work: our patches, replayed onto `Mirror`.
 const Patch:&str = "Integration";
+
+/// How far one repository's two branches sit apart, and the commits they name.
+struct Distance {
+	/// Commits `Patch` carries that `Mirror` does not.
+	Ahead:usize,
+
+	/// Commits `Mirror` carries that `Patch` does not.
+	Behind:usize,
+
+	/// The commit `Patch` names.
+	From:git2::Oid,
+
+	/// The commit `Mirror` names.
+	Onto:git2::Oid,
+}
 
 /// Bring every `Integration` up to its `Current`, and never touch `Current`.
 pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
@@ -77,7 +102,7 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 			continue;
 		}
 
-		let Some((Ahead, Behind)) = Distance(&Handle) else {
+		let Some(Distance) = Measure(&Handle) else {
 			Missing += 1;
 
 			Report::Warn(
@@ -89,7 +114,7 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 			continue;
 		};
 
-		if Behind == 0 {
+		if Distance.Behind == 0 {
 			Already += 1;
 
 			continue;
@@ -97,7 +122,7 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 
 		// Nothing of ours to replay: the branch is a strict ancestor of the
 		// mirror, so the repair is a move and not a rewrite.
-		if Ahead == 0 {
+		if Distance.Ahead == 0 {
 			Moved += 1;
 
 			Report::Detail(
@@ -105,7 +130,7 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 				&[
 					&Each.Name,
 					Patch,
-					&format!("fast-forward {} commit(s)", Behind),
+					&format!("fast-forward {} commit(s)", Distance.Behind),
 					match DryRun {
 						true => "planned",
 
@@ -118,8 +143,14 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 				continue;
 			}
 
-			if !Forward(&Handle, Each)? {
+			if let Err(Why) = Move(&Handle, Each, Distance.Onto) {
 				Failed += 1;
+
+				Report::Warn(
+					&Each.Path.display().to_string(),
+					Word::Branch,
+					&Why,
+				);
 			}
 
 			continue;
@@ -132,10 +163,7 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 			&[
 				&Each.Name,
 				Patch,
-				&format!(
-					"replay {} commit(s) onto {} commit(s)",
-					Ahead, Behind
-				),
+				&format!("replay {} commit(s) onto {}", Distance.Ahead, Mirror),
 				match DryRun {
 					true => "planned",
 
@@ -148,8 +176,10 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 			continue;
 		}
 
-		if !Replay(Each)? {
+		if let Err(Why) = Replay(&Handle, Each, Distance.From, Distance.Onto) {
 			Failed += 1;
+
+			Report::Warn(&Each.Path.display().to_string(), Word::Branch, &Why);
 		}
 	}
 
@@ -182,14 +212,15 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 	Ok(())
 }
 
-/// How far `Integration` sits from `Current`: its own commits, then the
-/// mirror's.
-fn Distance(Handle:&git2::Repository) -> Option<(usize, usize)> {
+/// How far `Patch` sits from `Mirror`, or `None` when either is absent.
+fn Measure(Handle:&git2::Repository) -> Option<Distance> {
 	let Onto = Tip(Handle, Mirror)?;
 
 	let From = Tip(Handle, Patch)?;
 
-	Handle.graph_ahead_behind(From, Onto).ok()
+	let (Ahead, Behind) = Handle.graph_ahead_behind(From, Onto).ok()?;
+
+	Some(Distance { Ahead, Behind, From, Onto })
 }
 
 /// The commit one local branch names.
@@ -209,108 +240,163 @@ fn Here(Handle:&git2::Repository) -> Option<String> {
 		.and_then(|Each| Each.shorthand().ok().map(str::to_string))
 }
 
-/// Move `Integration` to `Current` when there is nothing of ours to replay.
-fn Forward(
+/// Point `Patch` at `Tip`, carrying the work tree along when it stands there.
+fn Move(
 	Handle:&git2::Repository,
-	Each:&crate::Repository::Struct,
-) -> Type<bool> {
-	let Here = Here(Handle);
+	Target:&crate::Repository::Struct,
+	Tip:git2::Oid,
+) -> Result<(), String> {
+	let Standing = Here(Handle).as_deref() == Some(Patch);
 
-	// `git branch -f` refuses to move the branch a work tree stands on, and a
-	// fork's work tree stands on `Integration` - there the move is a
-	// fast-forward merge, which is the same reference update.
-	let Done = if Here.as_deref() == Some(Patch) {
-		crate::Runtime::Command::Run::Fn(
-			"git",
-			&["merge", "--ff-only", Mirror],
-			&Each.Path,
-		)?
-	} else {
-		crate::Runtime::Command::Run::Fn(
-			"git",
-			&["branch", "-f", Patch, Mirror],
-			&Each.Path,
-		)?
-	};
+	if Standing {
+		// The files have to follow the branch, so the tree is checked out
+		// before the reference moves: `HEAD` is still the old tip here, which
+		// is what makes libgit2 see a difference to write. A checkout that
+		// refuses returns with the reference untouched.
+		if Dirty(Target).map_err(|Cause| format!("status: {}", Cause))? {
+			return Err(
+				"standing on Integration with a modified work tree".to_string()
+			);
+		}
 
-	if Done.Code == 0 {
-		return Ok(true);
+		let Object = Handle
+			.find_object(Tip, None)
+			.map_err(|Cause| format!("object {}: {}", Tip, Cause))?;
+
+		let mut Options = git2::build::CheckoutBuilder::new();
+
+		Options.safe();
+
+		Handle
+			.checkout_tree(&Object, Some(&mut Options))
+			.map_err(|Cause| format!("checkout: {}", Cause))?;
 	}
 
-	Report::Warn(
-		&Each.Path.display().to_string(),
-		Word::Branch,
-		&format!("fast-forward: {}", First(&Done.Stderr)),
-	);
+	Handle
+		.reference("refs/heads/Integration", Tip, true, "Rebase")
+		.map_err(|Cause| format!("move {}: {}", Patch, Cause))?;
 
-	Ok(false)
+	Ok(())
 }
 
-/// Replay `Integration` onto `Current`, aborting the replay when it stops.
-fn Replay(Each:&crate::Repository::Struct) -> Type<bool> {
-	let Done = crate::Runtime::Command::Run::Fn(
-		"git",
-		&["rebase", Mirror, Patch],
-		&Each.Path,
-	)?;
+/// Rebuild `Patch` on top of `Onto` commit by commit, then move it there.
+fn Replay(
+	Handle:&git2::Repository,
+	Target:&crate::Repository::Struct,
+	From:git2::Oid,
+	Onto:git2::Oid,
+) -> Result<(), String> {
+	let Signature = Handle
+		.signature()
+		.or_else(|_| git2::Signature::now("Maintain", "Maintain@Editor.Land"))
+		.map_err(|Cause| format!("signature: {}", Cause))?;
 
-	if Done.Code == 0 {
-		return Ok(true);
+	let mut Base = Onto;
+
+	for Each in Walk(Handle, From, Onto)? {
+		let Commit = Handle
+			.find_commit(Each)
+			.map_err(|Cause| format!("commit {}: {}", Each, Cause))?;
+
+		// A root commit has no parent to be the merge base, so the empty tree
+		// stands in for it and every path reads as an addition.
+		let Ancestor = match Commit.parent(0) {
+			Ok(Parent) => {
+				Parent.tree().map_err(|Cause| {
+					format!("tree {}: {}", Parent.id(), Cause)
+				})?
+			},
+
+			Err(_) => Empty(Handle)?,
+		};
+
+		let Parent = Handle
+			.find_commit(Base)
+			.map_err(|Cause| format!("commit {}: {}", Base, Cause))?;
+
+		let Ours = Parent
+			.tree()
+			.map_err(|Cause| format!("tree {}: {}", Parent.id(), Cause))?;
+
+		let Theirs = Commit
+			.tree()
+			.map_err(|Cause| format!("tree {}: {}", Commit.id(), Cause))?;
+
+		let mut Index = Handle
+			.merge_trees(&Ancestor, &Ours, &Theirs, None)
+			.map_err(|Cause| format!("merge {}: {}", Commit.id(), Cause))?;
+
+		if Index.has_conflicts() {
+			return Err(format!(
+				"{} conflicted path(s) replaying {}",
+				Conflicts(&Index),
+				&Commit.id().to_string()[..7]
+			));
+		}
+
+		let Written = Index
+			.write_tree_to(Handle)
+			.map_err(|Cause| format!("write-tree: {}", Cause))?;
+
+		let Object = Handle
+			.find_tree(Written)
+			.map_err(|Cause| format!("tree {}: {}", Written, Cause))?;
+
+		Base = Handle
+			.commit(
+				None,
+				&Commit.author(),
+				&Signature,
+				Commit.message().unwrap_or_default(),
+				&Object,
+				&[&Parent],
+			)
+			.map_err(|Cause| format!("commit: {}", Cause))?;
 	}
 
-	// A replay that stopped holds the repository in a rebase state. Reading
-	// the state from a fresh handle is what separates "the rebase conflicted"
-	// from "the rebase refused to start", because only the first leaves
-	// anything to abort.
-	let State = git2::Repository::open(&Each.Path)
-		.map(|Handle| Handle.state())
-		.unwrap_or(git2::RepositoryState::Clean);
-
-	let Stopped = matches!(
-		State,
-		git2::RepositoryState::Rebase
-			| git2::RepositoryState::RebaseInteractive
-			| git2::RepositoryState::RebaseMerge
-	);
-
-	let Aborted = match Stopped {
-		true => {
-			crate::Runtime::Command::Run::Fn(
-				"git",
-				&["rebase", "--abort"],
-				&Each.Path,
-			)?
-		},
-
-		false => crate::Runtime::Command::Output::Struct::default(),
-	};
-
-	Report::Warn(
-		&Each.Path.display().to_string(),
-		Word::Branch,
-		&match (Stopped, Aborted.Code) {
-			(true, 0) => {
-				format!("replay stopped, aborted: {}", First(&Done.Stderr))
-			},
-
-			(true, _) => {
-				format!(
-					"replay stopped, abort failed: {}",
-					First(&Aborted.Stderr)
-				)
-			},
-
-			(false, _) => format!("replay refused: {}", First(&Done.Stderr)),
-		},
-	);
-
-	Ok(false)
+	Move(Handle, Target, Base)
 }
 
-/// The first line of a program's complaint, or a word when it made none.
-fn First(Text:&str) -> String {
-	Text.lines()
-		.find(|Each| !Each.trim().is_empty())
-		.map(|Each| Each.trim().to_string())
-		.unwrap_or_else(|| "no message".to_string())
+/// The commits `Patch` carries that `Mirror` does not, oldest first.
+fn Walk(
+	Handle:&git2::Repository,
+	From:git2::Oid,
+	Onto:git2::Oid,
+) -> Result<Vec<git2::Oid>, String> {
+	let mut Walk =
+		Handle.revwalk().map_err(|Cause| format!("revwalk: {}", Cause))?;
+
+	Walk.push(From).map_err(|Cause| format!("walk {}: {}", From, Cause))?;
+
+	Walk.hide(Onto).map_err(|Cause| format!("walk {}: {}", Onto, Cause))?;
+
+	let mut Found:Vec<git2::Oid> = Walk.filter_map(|Each| Each.ok()).collect();
+
+	Found.reverse();
+
+	Ok(Found)
+}
+
+/// The tree with no entries, for a commit that has no parent.
+fn Empty(Handle:&git2::Repository) -> Result<git2::Tree<'_>, String> {
+	let Written = Handle
+		.treebuilder(None)
+		.and_then(|Builder| Builder.write())
+		.map_err(|Cause| format!("empty tree: {}", Cause))?;
+
+	Handle.find_tree(Written).map_err(|Cause| format!("empty tree: {}", Cause))
+}
+
+/// Whether the work tree holds a tracked change a checkout would overwrite.
+fn Dirty(Target:&crate::Repository::Struct) -> Type<bool> {
+	let Changes = crate::Repository::Status::Fn(Target)?;
+
+	Ok(Changes.iter().any(|Each| {
+		!matches!(Each.Kind, crate::Repository::Change::Kind::Enum::Untracked)
+	}))
+}
+
+/// How many paths the index reports as conflicted.
+fn Conflicts(Index:&git2::Index) -> usize {
+	Index.conflicts().map(|Each| Each.flatten().count()).unwrap_or(0)
 }
