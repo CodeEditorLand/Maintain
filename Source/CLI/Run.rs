@@ -26,12 +26,7 @@ use crate::{
 /// Dispatch one parsed verb to the context that owns it.
 pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 	match Verb {
-		Some(Enum::Policy {
-			Operation,
-			Write,
-			Out,
-			Check,
-		}) => {
+		Some(Enum::Policy { Operation, Write, Out, Check }) => {
 			let LandRoot = Resolve::Fn()?;
 
 			let Operation = match Operation {
