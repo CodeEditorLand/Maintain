@@ -52,10 +52,9 @@ pub fn Fn(Root:&Path, Name:&str, DryRun:bool) -> Type<()> {
 			Err(_) => continue,
 		};
 
-		let Here = Handle
-			.head()
-			.ok()
-			.and_then(|Each| Each.shorthand().map(|Each| Each.to_string()));
+		let Here = Handle.head().ok().and_then(|Each| {
+			Each.shorthand().ok().map(|Each| Each.to_string())
+		});
 
 		if Here.as_deref() == Some(Name) {
 			Already += 1;

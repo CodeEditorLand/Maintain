@@ -80,6 +80,20 @@ pub fn Fn(
 			);
 		},
 
+		// `License` renames files across every repository, one walk.
+		Verb::Enum::License => {
+			return crate::Repository::License::Fn(Root, DryRun);
+		},
+
+		// `Reset` moves every mirror, so it walks the tree once.
+		Verb::Enum::Reset => {
+			return crate::Repository::Reset::Fn(
+				Root,
+				Name.unwrap_or("Current"),
+				DryRun,
+			);
+		},
+
 		_ => {},
 	}
 
@@ -168,6 +182,10 @@ fn Block(
 		Verb::Enum::Configure => {},
 
 		Verb::Enum::Branch => {},
+
+		Verb::Enum::License => {},
+
+		Verb::Enum::Reset => {},
 	}
 
 	Ok(Out)

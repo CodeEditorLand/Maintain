@@ -44,6 +44,14 @@ pub enum Enum {
 	#[value(name = "Modules")]
 	Modules,
 
+	/// Rename every `license.txt` and `license.md` to `LICENSE`.
+	#[value(name = "License")]
+	License,
+
+	/// Move every mirror onto its `Parent` tip and publish it.
+	#[value(name = "Reset")]
+	Reset,
+
 	/// Copy each `.gitmodules` URL into the repository configuration.
 	#[value(name = "Sync")]
 	Sync,

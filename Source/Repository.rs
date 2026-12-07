@@ -45,6 +45,8 @@ pub mod Hooks;
 
 pub mod Init;
 
+pub mod License;
+
 pub mod Modules;
 
 pub mod Open;
@@ -54,6 +56,8 @@ pub mod Outcome;
 pub mod PruneRemote;
 
 pub mod Report;
+
+pub mod Reset;
 
 pub mod Save;
 
