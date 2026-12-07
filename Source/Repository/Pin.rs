@@ -261,7 +261,9 @@ fn Source(Handle:&git2::Repository) -> Option<String> {
 /// Whether the remote serves `Wanted` on any branch.
 fn Served(
 	Handle:&git2::Repository,
+
 	Url:&str,
+
 	Wanted:git2::Oid,
 ) -> Result<bool, String> {
 	let mut Remote =
