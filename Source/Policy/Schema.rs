@@ -282,14 +282,13 @@ fn Write(Value:&serde_json::Value, Indent:&str, Column:usize, Out:&mut String) {
 			Out.push_str(Indent);
 
 			Out.push('}');
-		}
+		},
 
 		serde_json::Value::Object(_) => Out.push_str("{}"),
 
 		serde_json::Value::Array(Items) if !Items.is_empty() => {
-			let Scalar = Items
-				.iter()
-				.all(|Each| !Each.is_object() && !Each.is_array());
+			let Scalar =
+				Items.iter().all(|Each| !Each.is_object() && !Each.is_array());
 
 			let Inline = Items
 				.iter()
@@ -326,7 +325,7 @@ fn Write(Value:&serde_json::Value, Indent:&str, Column:usize, Out:&mut String) {
 			Out.push_str(Indent);
 
 			Out.push(']');
-		}
+		},
 
 		serde_json::Value::Array(_) => Out.push_str("[]"),
 
