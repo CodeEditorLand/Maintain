@@ -43,7 +43,7 @@ fn main() {
 	// so the build refuses it here instead of at the consumer.
 	serde_json::from_str::<serde_json::Value>(
 		&std::fs::read_to_string("Schema/Policy.schema.json")
-			.expect("Cannot Schema/Policy.schema.json.")
+			.expect("Cannot Schema/Policy.schema.json."),
 	)
 	.expect("Cannot json.");
 }
