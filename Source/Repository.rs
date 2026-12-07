@@ -43,6 +43,8 @@ pub mod Garbage;
 
 pub mod Hooks;
 
+pub mod Identity;
+
 pub mod Init;
 
 pub mod License;

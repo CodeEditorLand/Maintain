@@ -52,6 +52,10 @@ pub enum Enum {
 	#[value(name = "Reset")]
 	Reset,
 
+	/// Cache each remote's owner and name in git config.
+	#[value(name = "Identity")]
+	Identity,
+
 	/// Copy each `.gitmodules` URL into the repository configuration.
 	#[value(name = "Sync")]
 	Sync,

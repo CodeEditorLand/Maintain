@@ -94,6 +94,11 @@ pub fn Fn(
 			);
 		},
 
+		// `Identity` caches config keys for every repository, one walk.
+		Verb::Enum::Identity => {
+			return crate::Repository::Identity::Fn(Root, DryRun);
+		},
+
 		_ => {},
 	}
 
@@ -186,6 +191,8 @@ fn Block(
 		Verb::Enum::License => {},
 
 		Verb::Enum::Reset => {},
+
+		Verb::Enum::Identity => {},
 	}
 
 	Ok(Out)
