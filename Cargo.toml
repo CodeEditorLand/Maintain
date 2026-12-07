@@ -4,15 +4,15 @@ path = "Source/Main.rs"
 
 [[test]]
 name = "Syntactic"
-path = "tests/Eliminate/Syntactic.rs"
+path = "Test/Eliminate/Syntactic.rs"
 
 [[test]]
 name = "Integration"
-path = "tests/Eliminate/Integration.rs"
+path = "Test/Eliminate/Integration.rs"
 
 [[test]]
 name = "Repository"
-path = "tests/Repository/Save.rs"
+path = "Test/Repository/Save.rs"
 
 [build-dependencies]
 serde = { workspace = true, features = ["derive"] }
