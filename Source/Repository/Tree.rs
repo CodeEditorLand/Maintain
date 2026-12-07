@@ -17,9 +17,10 @@
 //!   because the guard is the resolved work tree, not the spelling.
 //! - An unbounded descent: the walk stops after a fixed depth, so a
 //!   pathological layout cannot become an endless one.
-//! - A declared but absent submodule: a submodule with no repository of its own
-//!   is reported by `Submodules` and skipped here, because there is nothing to
-//!   open.
+//! - A declared but absent submodule: a submodule with no repository of its
+//!   own, or one whose repository cannot be opened, is reported by `Submodules`
+//!   and skipped here, because there is nothing to open. Only the root's
+//!   failure ends the pass.
 //!
 //! Implementation detail: `Cap` is used by `Fn` alone.
 
@@ -48,7 +49,16 @@ pub fn Fn(Root:&Path) -> Type<Vec<crate::Repository::Struct>> {
 			continue;
 		}
 
-		let Opened = crate::Repository::Open::Fn(&At)?;
+		// The root must open: a failure there is the caller's error. A
+		// submodule that cannot be opened is already reported by `Submodules`
+		// on its parent, and one broken checkout must not end the pass.
+		let Opened = match crate::Repository::Open::Fn(&At) {
+			Ok(Opened) => Opened,
+
+			Err(_) if Depth > 0 => continue,
+
+			Err(Error) => return Err(Error),
+		};
 
 		if !Seen.insert(Opened.Path.clone()) {
 			continue;
