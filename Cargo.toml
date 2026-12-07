@@ -18,6 +18,10 @@ path = "Test/Repository/Save.rs"
 name = "Rebase"
 path = "Test/Repository/Rebase.rs"
 
+[[test]]
+name = "Absorb"
+path = "Test/Repository/Absorb.rs"
+
 [build-dependencies]
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }

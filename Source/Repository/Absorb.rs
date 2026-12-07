@@ -2,47 +2,154 @@
 //!
 //! ## What this is
 //!
-//! `git submodule absorbgitdirs`, run once per repository through the
-//! command seam.
+//! `git submodule absorbgitdirs`, done here: every initialised submodule whose
+//! `.git` is a real directory gets that directory moved into the parent's
+//! module store, a `gitdir:` pointer left in its place, and its `core.worktree`
+//! written so the moved store still knows where it is checked out.
 //!
 //! ## Why it exists
 //!
 //! A submodule checked out as a full repository carries a real `.git`
 //! directory instead of the `.git` file that points into the parent's
-//! `.git/modules` tree. The canonical layout is the pointer, and tooling
-//! that walks the parent's module store misses a submodule that keeps its
-//! own. Relocating the directory restores the layout in place.
+//! `.git/modules` tree. The canonical layout is the pointer, and tooling that
+//! walks the parent's module store misses a submodule that keeps its own.
+//! Relocating the directory restores the layout in place.
 //!
-//! Placeholder: replaced when libgit2 exposes absorbgitdirs.
-//!
-//! libgit2 has no such call. `git_submodule_open` reads a submodule whose
-//! `.git` directory is embedded, but nothing in the library relocates one:
-//! the operation is a directory move plus a `gitdir:` pointer rewrite that
-//! git performs in its own frontend. Until a libgit2 function exists, this
-//! module reaches the command seam, and says so here rather than pretending
-//! the call is native.
+//! This used to be a `git` process because the doc claimed libgit2 has no such
+//! call. It still has none - but the operation is not a libgit2 one: it is a
+//! directory move, one line of pointer text, and one configuration key, all of
+//! which are available without a process. So the seam call is retired rather
+//! than documented, and the module now names the three steps instead of a
+//! command line.
 //!
 //! ## What it refuses
 //!
-//! - A silent shell-out: the seam call is the whole body, and this doc names
-//!   what would retire it.
-//! - A write on a plan: `DryRun` returns before the seam is reached.
-//! - A failure that stops the tree: a non-zero exit is reported per repository,
-//!   because one odd checkout must not end the pass.
+//! - A process: nothing here spawns `git`.
+//! - A second store: a module directory that already exists is reported and
+//!   left alone, because two stores for one submodule is a state to inspect and
+//!   not one to guess at.
+//! - A submodule that already points: a `.git` that is a file is the canonical
+//!   layout and is counted as already absorbed.
+//! - A write on a plan: `DryRun` counts and returns before anything moves.
+//! - A lost pointer: the move happens first and the pointer is written second,
+//!   so a failure to write leaves the store in place and reports, instead of
+//!   deleting the only pointer to it.
+//!
+//! Implementation detail: `Relative` is used by `Fn` alone.
 
-use crate::Runtime::Error::Result::Type;
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use crate::Runtime::Error::{Enum, Result::Type};
 
 /// Absorb the submodule git directories of `Target`.
 pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
-	if DryRun {
-		return Ok("would run git submodule absorbgitdirs".to_string());
+	let Declared = crate::Repository::Submodules::Fn(Target)?;
+
+	let Handle = git2::Repository::open(&Target.Path).map_err(|Cause| {
+		Enum::Git(format!("open {}: {}", Target.Path.display(), Cause))
+	})?;
+
+	let mut Absorbed = 0usize;
+
+	let mut Already = 0usize;
+
+	let mut Refused = 0usize;
+
+	for Each in Declared.iter().filter(|Each| Each.Initialised) {
+		let Work = Target.Path.join(&Each.Path);
+
+		let Embedded = Work.join(".git");
+
+		if !Embedded.is_dir() {
+			Already += 1;
+
+			continue;
+		}
+
+		let Store = Handle.path().join("modules").join(&Each.Name);
+
+		if Store.exists() {
+			Refused += 1;
+
+			continue;
+		}
+
+		Absorbed += 1;
+
+		if DryRun {
+			continue;
+		}
+
+		if let Some(Above) = Store.parent() {
+			fs::create_dir_all(Above).map_err(Enum::IO)?;
+		}
+
+		fs::rename(&Embedded, &Store).map_err(Enum::IO)?;
+
+		// The pointer is relative, so a parent tree that is moved or cloned
+		// keeps working; it is written after the move, because until the store
+		// is in place there is nothing to point at.
+		let Pointer = Relative(&Work, &Store);
+
+		fs::write(&Embedded, format!("gitdir: {}\n", Pointer.display()))
+			.map_err(Enum::IO)?;
+
+		// A moved store no longer sits inside its own work tree, so the path
+		// back has to be stated or every command run there reads the module
+		// directory as bare.
+		let mut Settings =
+			git2::Config::open(&Store.join("config")).map_err(|Cause| {
+				Enum::Git(format!("config {}: {}", Store.display(), Cause))
+			})?;
+
+		let Back = Relative(&Store, &Work);
+
+		Settings
+			.set_str("core.worktree", &Back.display().to_string())
+			.map_err(|Cause| Enum::Git(format!("core.worktree: {}", Cause)))?;
 	}
 
-	let Done = crate::Runtime::Command::Run::Fn(
-		"git",
-		&["submodule", "absorbgitdirs"],
-		&Target.Path,
-	)?;
+	Ok(match DryRun {
+		true => {
+			format!(
+				"would absorb {} submodule git dir(s), {} already, {} refused",
+				Absorbed, Already, Refused
+			)
+		},
 
-	Ok(crate::Repository::Outcome::Fn("submodule absorbgitdirs", &Done))
+		false => {
+			format!(
+				"absorbed {} submodule git dir(s), {} already, {} refused",
+				Absorbed, Already, Refused
+			)
+		},
+	})
+}
+
+/// The path from one directory to another, both absolute.
+fn Relative(From:&Path, To:&Path) -> PathBuf {
+	let Left:Vec<_> = From.components().collect();
+
+	let Right:Vec<_> = To.components().collect();
+
+	let Common = Left
+		.iter()
+		.zip(Right.iter())
+		.take_while(|(One, Other)| One == Other)
+		.count();
+
+	let mut Out = PathBuf::new();
+
+	for _ in Common..Left.len() {
+		Out.push("..");
+	}
+
+	for Each in &Right[Common..] {
+		Out.push(Each);
+	}
+
+	Out
 }
