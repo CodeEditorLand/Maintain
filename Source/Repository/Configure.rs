@@ -148,6 +148,41 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 				})?;
 			},
 		}
+
+		// The shell assembled `Parent` from its cached `$OwnerParent` /
+		// `$NameParent` pair, which `Repository Identity` now caches as
+		// `Parent.Owner` and `Parent.Name`. A fork with no `Parent` remote can
+		// therefore be given one instead of being reported as unparented.
+		if Handle.find_remote("Parent").is_err() {
+			let Cached = Handle.config().ok().and_then(|Each| {
+				let Owner = Each.get_string("Parent.Owner").ok()?;
+
+				let Name = Each.get_string("Parent.Name").ok()?;
+
+				Some(format!("ssh://git@github.com/{}/{}.git", Owner, Name))
+			});
+
+			if let Some(Url) = Cached {
+				Report::Detail(
+					Word::Upstream,
+					&[
+						&Target.Name,
+						&Url,
+						match DryRun {
+							true => "would add Parent",
+
+							false => "added Parent",
+						},
+					],
+				);
+
+				if !DryRun {
+					Handle.remote("Parent", &Url).map_err(|Cause| {
+						Enum::Git(format!("add Parent {}: {}", Target.Name, Cause))
+					})?;
+				}
+			}
+		}
 	}
 
 	Report::Detail(
