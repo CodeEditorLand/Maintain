@@ -60,6 +60,10 @@ pub enum Enum {
 		/// The branch an operation that takes one should use.
 		#[arg(long = "Name")]
 		Name:Option<String>,
+
+		/// Act on every repository below the Land root, not just this one.
+		#[arg(long = "Tree")]
+		Tree:bool,
 	},
 
 	/// Plan, apply or inspect the dependency update of the tree.

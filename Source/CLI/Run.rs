@@ -52,11 +52,27 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			crate::Policy::Scope::Show::Fn(&LandRoot, &Resolved, None)
 		},
 
-		Some(Enum::Repository { Operation, DryRun, Name }) => {
+		Some(Enum::Repository { Operation, DryRun, Name, Tree }) => {
 			let LandRoot = Resolve::Fn()?;
 
+			// The operation acts on the repository the working directory is
+			// in, unless `--Tree` asks for every repository below the root.
+			// The policy is read from the Land root either way.
+			let Scope = match Tree {
+				true => LandRoot.clone(),
+
+				false => {
+					crate::Repository::Open::Fn(
+						&std::env::current_dir()
+							.map_err(crate::Runtime::Error::Enum::IO)?,
+					)?
+					.Path
+				},
+			};
+
 			crate::Repository::Run::Fn(
-				&LandRoot,
+				&Scope,
+				Tree,
 				Operation,
 				DryRun,
 				Name.as_deref(),

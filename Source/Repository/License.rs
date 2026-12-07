@@ -48,8 +48,8 @@ use crate::Runtime::{
 const Canonical:&str = "LICENSE";
 
 /// Rename every `license.txt` and `license.md` in the tree to `LICENSE`.
-pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
-	let Tree = crate::Repository::Tree::Fn(Root)?;
+pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
+	let Tree = crate::Repository::Scope::Fn(Root, Whole)?;
 
 	Report::Line(Word::Repository, &["license", "rename"]);
 

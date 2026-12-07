@@ -38,8 +38,8 @@ use crate::Runtime::{
 };
 
 /// Merge every repository's parent branch into its current one.
-pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
-	let Tree = crate::Repository::Tree::Fn(Root)?;
+pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
+	let Tree = crate::Repository::Scope::Fn(Root, Whole)?;
 
 	Report::Line(Word::Upstream, &["merge"]);
 

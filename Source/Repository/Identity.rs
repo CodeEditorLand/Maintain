@@ -37,8 +37,8 @@ use crate::Runtime::{
 };
 
 /// Cache the owner and name of every remote of the tree.
-pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
-	let Tree = crate::Repository::Tree::Fn(Root)?;
+pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
+	let Tree = crate::Repository::Scope::Fn(Root, Whole)?;
 
 	Report::Line(Word::Repository, &["identity", "cache"]);
 

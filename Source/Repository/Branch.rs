@@ -34,8 +34,8 @@ use crate::Runtime::{
 };
 
 /// Put every repository of the tree on `Name`, creating it when absent.
-pub fn Fn(Root:&Path, Name:&str, DryRun:bool) -> Type<()> {
-	let Tree = crate::Repository::Tree::Fn(Root)?;
+pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
+	let Tree = crate::Repository::Scope::Fn(Root, Whole)?;
 
 	Report::Line(Word::Branch, &[Name]);
 

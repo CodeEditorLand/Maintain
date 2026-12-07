@@ -35,8 +35,8 @@ use crate::Runtime::{
 };
 
 /// Rename every repository of the tree into the house spelling.
-pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
-	let Tree = crate::Repository::Tree::Fn(Root)?;
+pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
+	let Tree = crate::Repository::Scope::Fn(Root, Whole)?;
 
 	Report::Line(Word::Repository, &["rename"]);
 

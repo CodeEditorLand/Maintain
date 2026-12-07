@@ -73,7 +73,7 @@ fn commits_the_index_and_keeps_it() {
 	// The work tree now disagrees with the index: only the staged bytes count.
 	fs::write(At.join("Both.txt"), "unstaged edit\n").expect("write");
 
-	Maintain::Repository::Save::Fn(&At, false).expect("save");
+	Maintain::Repository::Save::Fn(&At, true, false).expect("save");
 
 	let Head = Handle.head().expect("head").peel_to_commit().expect("commit");
 
@@ -122,7 +122,7 @@ fn a_clean_repository_is_left_alone() {
 			.expect("commit");
 	}
 
-	Maintain::Repository::Save::Fn(&At, false).expect("save");
+	Maintain::Repository::Save::Fn(&At, true, false).expect("save");
 
 	let Count = Handle
 		.head()

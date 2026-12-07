@@ -39,8 +39,8 @@ use crate::Runtime::{
 };
 
 /// Rewrite every repository's fork remote into the canonical `Source`.
-pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
-	let Tree = crate::Repository::Tree::Fn(Root)?;
+pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
+	let Tree = crate::Repository::Scope::Fn(Root, Whole)?;
 
 	Report::Line(Word::Repository, &["configure", "remotes"]);
 

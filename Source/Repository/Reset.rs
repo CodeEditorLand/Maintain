@@ -37,8 +37,8 @@ use crate::Runtime::{
 };
 
 /// Reset every mirror of the tree onto its parent.
-pub fn Fn(Root:&Path, Name:&str, DryRun:bool) -> Type<()> {
-	let Tree = crate::Repository::Tree::Fn(Root)?;
+pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
+	let Tree = crate::Repository::Scope::Fn(Root, Whole)?;
 
 	Report::Line(Word::Upstream, &["reset", Name]);
 

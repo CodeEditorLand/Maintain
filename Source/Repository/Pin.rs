@@ -56,10 +56,10 @@ use crate::Runtime::{
 const Link:u32 = 0o160000;
 
 /// Rewrite the moved submodule gitlinks this repository's index records.
-pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
+pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	// The repository that owns the root, and nothing below it: a tree-wide
 	// pass writes an index that belongs to another repository.
-	let Tree = [crate::Repository::Open::Fn(Root)?];
+	let Tree = crate::Repository::Scope::Fn(Root, Whole)?;
 
 	Report::Line(Word::Submodule, &["pin"]);
 

@@ -48,8 +48,8 @@ use crate::Runtime::{
 };
 
 /// Save every repository of the tree.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
-	let Tree = crate::Repository::Tree::Fn(LandRoot)?;
+pub fn Fn(LandRoot:&Path, Whole:bool, DryRun:bool) -> Type<()> {
+	let Tree = crate::Repository::Scope::Fn(LandRoot, Whole)?;
 
 	Report::Line(
 		Word::Save,

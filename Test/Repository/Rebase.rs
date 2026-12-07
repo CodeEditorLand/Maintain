@@ -157,7 +157,7 @@ fn replays_the_patch_onto_the_moved_mirror() {
 
 	let Before = Tip(&Handle, "Current");
 
-	Maintain::Repository::Rebase::Fn(&At, false).expect("rebase");
+	Maintain::Repository::Rebase::Fn(&At, true, false).expect("rebase");
 
 	let After = Tip(&Handle, "Integration");
 
@@ -207,7 +207,7 @@ fn fast_forwards_a_branch_with_nothing_to_replay() {
 
 	Commit(&At, &Handle, "C.txt", "c\n", "mirror moved");
 
-	Maintain::Repository::Rebase::Fn(&At, false).expect("rebase");
+	Maintain::Repository::Rebase::Fn(&At, true, false).expect("rebase");
 
 	assert_eq!(
 		Tip(&Handle, "Integration"),
@@ -232,7 +232,7 @@ fn carries_the_work_tree_when_the_branch_is_standing() {
 
 	Branch(&Handle, "Integration");
 
-	Maintain::Repository::Rebase::Fn(&At, false).expect("rebase");
+	Maintain::Repository::Rebase::Fn(&At, true, false).expect("rebase");
 
 	assert_eq!(
 		Handle.head().expect("head").shorthand().expect("name"),
@@ -270,7 +270,7 @@ fn leaves_the_branch_alone_when_the_replay_conflicts() {
 
 	Commit(&At, &Handle, "A.txt", "theirs\n", "their change");
 
-	Maintain::Repository::Rebase::Fn(&At, false).expect("rebase");
+	Maintain::Repository::Rebase::Fn(&At, true, false).expect("rebase");
 
 	assert_eq!(
 		Tip(&Handle, "Integration"),
