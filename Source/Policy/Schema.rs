@@ -21,8 +21,11 @@
 //!   a document kept beside it.
 //! - A required key: the file may be partial and is merged over the defaults,
 //!   so no property is required and a fragment of the file stays valid.
-//! - An open object: every object that carries named properties is closed, so
-//!   a misspelled key is an error rather than a silently ignored one.
+//! - An open object: every object that carries named properties is closed, so a
+//!   misspelled key is an error rather than a silently ignored one.
+//! - A binary older than the artifact: `--Check` fails until the crate is
+//!   rebuilt, so a shipped binary never carries a schema the tree no longer
+//!   has.
 //!
 //! Implementation detail: `Text`, `Tighten`, `Tab` and `Target` are used by
 //! `Fn` alone; `POLICY` is the embedded copy the binary prints.
@@ -51,7 +54,12 @@ const Description:&str = concat!(
 pub const POLICY:&str = include_str!("../../Schema/Policy.schema.json");
 
 /// Print, write or check the schema of `Policy.json`.
-pub fn Fn(LandRoot:&Path, Write:bool, Out:Option<&Path>, Check:bool) -> Type<()> {
+pub fn Fn(
+	LandRoot:&Path,
+	Write:bool,
+	Out:Option<&Path>,
+	Check:bool,
+) -> Type<()> {
 	let Chosen = Out.map(Path::to_path_buf).unwrap_or_else(|| Target(LandRoot));
 
 	if Check {
@@ -63,6 +71,17 @@ pub fn Fn(LandRoot:&Path, Write:bool, Out:Option<&Path>, Check:bool) -> Type<()>
 			return Err(Enum::Refused(format!(
 				"schema artifact is stale: {} differs from the generated \
 				 schema - run `Maintain Policy Schema --Write`",
+				Chosen.display()
+			)));
+		}
+
+		// `POLICY` is the copy this binary was built with, so a mismatch means
+		// the artifact moved after the build and the shipped binary is older
+		// than the tree.
+		if Out.is_none() && POLICY != Current {
+			return Err(Enum::Refused(format!(
+				"schema artifact is newer than this binary: {} changed after \
+				 the build - rebuild before shipping it",
 				Chosen.display()
 			)));
 		}
@@ -95,8 +114,8 @@ pub fn Fn(LandRoot:&Path, Write:bool, Out:Option<&Path>, Check:bool) -> Type<()>
 pub fn Text() -> Type<String> {
 	let Root = schemars::schema_for!(crate::Policy::Struct);
 
-	let mut Value =
-		serde_json::to_value(&Root).map_err(|Cause| Enum::Policy(Cause.to_string()))?;
+	let mut Value = serde_json::to_value(&Root)
+		.map_err(|Cause| Enum::Policy(Cause.to_string()))?;
 
 	let Object = Value.as_object_mut().ok_or_else(|| {
 		Enum::Policy("the generated schema is not an object".to_string())
@@ -134,27 +153,32 @@ fn Tighten(Value:&mut serde_json::Value) {
 					serde_json::Value::Bool(false),
 				);
 			}
-		}
+		},
 
 		serde_json::Value::Array(Items) => {
 			for Each in Items {
 				Tighten(Each);
 			}
-		}
+		},
 
-		_ => {}
+		_ => {},
 	}
 }
 
 /// Pin the format version to the one this build understands.
 fn Pin(Value:&mut serde_json::Value) {
-	let Properties = match Value.get_mut("properties").and_then(|Each| Each.as_object_mut()) {
-		Some(Found) => Found,
+	let Properties =
+		match Value.get_mut("properties").and_then(|Each| Each.as_object_mut())
+		{
+			Some(Found) => Found,
 
-		None => return,
-	};
+			None => return,
+		};
 
-	let Version = match Properties.get_mut("version").and_then(|Each| Each.as_object_mut()) {
+	let Version = match Properties
+		.get_mut("version")
+		.and_then(|Each| Each.as_object_mut())
+	{
 		Some(Found) => Found,
 
 		None => return,
@@ -190,6 +214,4 @@ fn Tab(Text:&str) -> String {
 }
 
 /// The tracked artifact's path under `LandRoot`.
-fn Target(LandRoot:&Path) -> PathBuf {
-	LandRoot.join(Artifact)
-}
+fn Target(LandRoot:&Path) -> PathBuf { LandRoot.join(Artifact) }

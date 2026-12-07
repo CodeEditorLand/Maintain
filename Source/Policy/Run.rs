@@ -15,7 +15,8 @@
 //! ## What it refuses
 //!
 //! - A second root: the caller resolves it, so every arm reads the same one.
-//! - A schema that needs the file: `Schema` reads the types, never `Policy.json`.
+//! - A schema that needs the file: `Schema` reads the types, never
+//!   `Policy.json`.
 //! - A silent write: the arm that writes prints the path it wrote.
 
 use std::path::Path;
@@ -44,7 +45,7 @@ pub fn Fn(
 			println!("{}", crate::Policy::Describe::Fn(&Resolved));
 
 			Ok(())
-		}
+		},
 
 		Verb::Enum::Schema => Schema::Fn(LandRoot, Write, Out, Check),
 	}
