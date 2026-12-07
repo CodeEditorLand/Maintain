@@ -36,9 +36,13 @@ use std::{
 	path::{Path, PathBuf},
 };
 
+use prun::Crawl::{
+	self,
+	Entry::Struct as Entry,
+	Request::Struct as Request,
+};
 use regex::Regex;
 use serde::Serialize;
-use walkdir::WalkDir;
 
 use crate::{
 	Codegen::Emit,
@@ -286,27 +290,18 @@ fn Wire(Function:&str) -> String {
 
 /// Every file under `Root`, never entering a build or vendor directory.
 fn Walk(Root:&Path) -> Vec<PathBuf> {
-	let mut Out:Vec<PathBuf> = Vec::new();
+	Crawl::Fn(
+		&Request::Fn(Root.to_path_buf()),
+		|Entry:&Entry| {
+			match Entry.Name.to_str() {
+				Some(Name) => Keep(Name),
 
-	for Each in WalkDir::new(Root).into_iter().filter_entry(|Entry| {
-		match Entry.file_name().to_str() {
-			Some(Name) => Keep(Name),
-
-			None => true,
-		}
-	}) {
-		let Entry = match Each {
-			Ok(Entry) => Entry,
-
-			Err(_) => continue,
-		};
-
-		if Entry.file_type().is_file() {
-			Out.push(Entry.path().to_path_buf());
-		}
-	}
-
-	Out
+				None => true,
+			}
+		},
+		|Entry:&Entry| Entry.File,
+	)
+	.Paths
 }
 
 /// Whether the walk may enter one directory name.

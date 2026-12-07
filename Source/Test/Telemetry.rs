@@ -37,7 +37,11 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use walkdir::WalkDir;
+use prun::Crawl::{
+	self,
+	Entry::Struct as Entry,
+	Request::Struct as Request,
+};
 
 use crate::Runtime::Error::{Enum, Result::Type};
 
@@ -220,32 +224,25 @@ fn Bundle(Name:&str, Directory:&Path, DryRun:bool) -> Type<(usize, usize)> {
 		return Ok((0, 0));
 	}
 
+	let Found = Crawl::Fn(
+		&Request::Fn(Directory.to_path_buf()),
+		// The two trees are pruned at the directory rather than filtered by
+		// path after every entry has already been paid for.
+		|Entry:&Entry| {
+			Entry.Name != "node_modules" && Entry.Name != "Documentation"
+		},
+		|Entry:&Entry| {
+			Entry.File
+				&& Entry.Path.extension().and_then(|Each| Each.to_str())
+					== Some("js")
+		},
+	);
+
 	let mut Files = 0usize;
 
 	let mut Offenders:Vec<PathBuf> = Vec::new();
 
-	for Entry in
-		WalkDir::new(Directory).into_iter().filter_map(|Each| Each.ok())
-	{
-		if !Entry.file_type().is_file() {
-			continue;
-		}
-
-		let At = Entry.path();
-
-		let Shown = At.to_string_lossy();
-
-		if Shown.contains("/node_modules/") || Shown.contains("/Documentation/")
-		{
-			continue;
-		}
-
-		match At.extension().and_then(|Each| Each.to_str()) {
-			Some("js") => {},
-
-			_ => continue,
-		}
-
+	for At in &Found.Paths {
 		Files += 1;
 
 		let Bytes = fs::read(At).map_err(Enum::IO)?;
@@ -253,7 +250,7 @@ fn Bundle(Name:&str, Directory:&Path, DryRun:bool) -> Type<(usize, usize)> {
 		match Hits(&Bytes).is_empty() {
 			true => {},
 
-			false => Offenders.push(At.to_path_buf()),
+			false => Offenders.push(At.clone()),
 		}
 	}
 

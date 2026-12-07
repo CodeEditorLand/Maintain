@@ -35,7 +35,11 @@ use std::{
 	path::{Component, Path, PathBuf},
 };
 
-use walkdir::WalkDir;
+use prun::Crawl::{
+	self,
+	Entry::Struct as Entry,
+	Request::Struct as Request,
+};
 
 use crate::Runtime::Error::{Enum, Result::Type};
 
@@ -104,57 +108,32 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 /// The stale bridge-shape files the shell removed one by one.
 fn Bridges(Directory:&Path) -> Vec<PathBuf> {
-	let mut Out:Vec<PathBuf> = Vec::new();
-
-	for Each in WalkDir::new(Directory) {
-		let Entry = match Each {
-			Ok(Entry) => Entry,
-
-			Err(_) => continue,
-		};
-
-		if !Entry.file_type().is_file() {
-			continue;
-		}
-
-		if Entry
-			.file_name()
-			.to_string_lossy()
-			.ends_with("BridgeShapeGenerated.ts")
-		{
-			Out.push(Entry.path().to_path_buf());
-		}
-	}
-
-	Out
+	Crawl::Fn(
+		&Request::Fn(Directory.to_path_buf()),
+		|_:&Entry| true,
+		|Entry:&Entry| {
+			Entry.File
+				&& Entry
+					.Name
+					.to_string_lossy()
+					.ends_with("BridgeShapeGenerated.ts")
+		},
+	)
+	.Paths
 }
 
 /// Every `.proto` file the shell bumped, outside a vendor or build tree.
 fn Protos(LandRoot:&Path) -> Vec<PathBuf> {
-	let mut Out:Vec<PathBuf> = Vec::new();
-
-	for Each in WalkDir::new(LandRoot.join("Element"))
-		.into_iter()
-		.filter_entry(|Entry| Keep(Entry.path(), LandRoot))
-	{
-		let Entry = match Each {
-			Ok(Entry) => Entry,
-
-			Err(_) => continue,
-		};
-
-		if !Entry.file_type().is_file() {
-			continue;
-		}
-
-		if Entry.path().extension().and_then(|Each| Each.to_str())
-			== Some("proto")
-		{
-			Out.push(Entry.path().to_path_buf());
-		}
-	}
-
-	Out
+	Crawl::Fn(
+		&Request::Fn(LandRoot.join("Element")),
+		|Entry:&Entry| Keep(Entry.Path, LandRoot),
+		|Entry:&Entry| {
+			Entry.File
+				&& Entry.Path.extension().and_then(|Each| Each.to_str())
+					== Some("proto")
+		},
+	)
+	.Paths
 }
 
 /// Whether the walk may enter one path.

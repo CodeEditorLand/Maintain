@@ -20,6 +20,10 @@
 //! measured on this tree that is most of the walk, so the directory itself
 //! is refused and its children are never seen.
 //!
+//! The engine is `prun`'s ignore-backed walk, shared with every other pass in
+//! this crate: one parallel worker pool, the tree's own ignore files read
+//! before `Keep` is asked, and no second walker to drift from this one.
+//!
 //! `Dependency/` is deliberately not pruned by name. The wrapper files at
 //! `Dependency/<Vendor>/` - the README, the changelog, the licence - are
 //! this repository's own and are formatted. Only the fork below the second
@@ -57,7 +61,11 @@
 
 use std::path::{Component, Path};
 
-use ignore::WalkBuilder;
+use prun::Crawl::{
+	self,
+	Entry::Struct as Entry,
+	Request::{Respect, Struct as Request},
+};
 
 use crate::{
 	Format::{Dispatch, Kind, Target},
@@ -106,35 +114,26 @@ const Suffix:[&[&str]; 4] = [
 pub fn Fn(LandRoot:&Path) -> Type<Vec<Target::Struct>> {
 	let Base = LandRoot.to_path_buf();
 
-	let Walk = WalkBuilder::new(LandRoot)
-		.hidden(false)
-		.follow_links(false)
-		.filter_entry(move |Entry| Keep(&Base, Entry.path()))
-		.build();
+	let mut Request = Request::Fn(Base.clone());
+
+	// The tree's own ignore files are one of this pass's two fences, so the
+	// walk reads them; the other is `Keep`, which is asked per directory.
+	Request.Respect = Respect::Ignore;
+
+	// The answer is sorted below, so the walk does not pay for a second sort.
+	Request.Sorted = false;
+
+	let Walk = Crawl::Fn(
+		&Request,
+		// `Keep` is asked about the file as well as the directory: a file named
+		// `bin` or `target` is as much a build artefact as a directory is.
+		|Entry:&Entry| Keep(&Base, Entry.Path),
+		|Entry:&Entry| Entry.File && Keep(&Base, Entry.Path),
+	);
 
 	let mut Found:Vec<Target::Struct> = Vec::new();
 
-	for Each in Walk {
-		let Entry = match Each {
-			Ok(Entry) => Entry,
-
-			Err(_) => continue,
-		};
-
-		let File = match Entry.file_type() {
-			Some(Each) => Each.is_file(),
-
-			None => false,
-		};
-
-		match File {
-			true => {},
-
-			false => continue,
-		}
-
-		let At = Entry.path();
-
+	for At in &Walk.Paths {
 		match Dispatch::Fn(At) {
 			Some(Pass) => {
 				Found.push(Target::Struct { Path:At.to_path_buf(), Kind:Pass });

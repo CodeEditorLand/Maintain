@@ -16,7 +16,9 @@
 //!
 //! The walk is the tree's own ignore rules, because build output and
 //! installed dependencies are not documentation. A file the source tree
-//! hides from itself is a file the transfer does not carry.
+//! hides from itself is a file the transfer does not carry. The engine is
+//! `prun`'s ignore mode, so the transfer reads a tree exactly as the format
+//! pass does.
 //!
 //! ## What it refuses
 //!
@@ -34,7 +36,11 @@
 
 use std::{fs, io, path::Path};
 
-use ignore::WalkBuilder;
+use prun::Crawl::{
+	self,
+	Entry::Struct as Entry,
+	Request::{Respect, Struct as Request},
+};
 
 use crate::{
 	Runtime::{
@@ -92,39 +98,26 @@ pub fn Fn(
 
 /// Read both trees and record which files differ.
 fn Build(Source:&Path, Destination:&Path) -> Type<Struct> {
-	let Walk =
-		WalkBuilder::new(Source).hidden(false).follow_links(false).build();
+	let mut Request = Request::Fn(Source.to_path_buf());
 
-	let mut Paths:Vec<(std::path::PathBuf, std::path::PathBuf)> = Vec::new();
+	// The transfer carries what the source tree shows of itself, so the walk
+	// reads the source's own ignore rules.
+	Request.Respect = Respect::Ignore;
 
-	for Each in Walk {
-		let Entry = match Each {
-			Ok(Entry) => Entry,
+	let Found =
+		Crawl::Fn(&Request, |_:&Entry| true, |Entry:&Entry| Entry.File);
 
-			Err(_) => continue,
-		};
+	let mut Paths:Vec<(std::path::PathBuf, std::path::PathBuf)> =
+		Vec::with_capacity(Found.Paths.len());
 
-		let IsFile = match Entry.file_type() {
-			Some(Kind) => Kind.is_file(),
-
-			None => false,
-		};
-
-		match IsFile {
-			true => {},
-
-			false => continue,
-		}
-
-		let At = Entry.path();
-
+	for At in Found.Paths {
 		let Relative = match At.strip_prefix(Source) {
 			Ok(Each) => Each.to_path_buf(),
 
 			Err(_) => continue,
 		};
 
-		Paths.push((At.to_path_buf(), Relative));
+		Paths.push((At, Relative));
 	}
 
 	let Equal = Pool::Fn(&Paths, |(At, Relative)| {

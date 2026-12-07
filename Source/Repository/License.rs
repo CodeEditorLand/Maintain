@@ -22,9 +22,18 @@
 //!   left alone rather than losing one of the two files.
 //! - A write on `--DryRun`: the renames are listed and nothing moves.
 //!
+//! The walk is `prun`'s: one worker pool for every pass in this crate, and a
+//! refused directory is never opened rather than filtered after the fact.
+//!
 //! Implementation detail: `Prune` and `Wanted` are used by `Fn` alone.
 
 use std::path::Path;
+
+use prun::Crawl::{
+	self,
+	Entry::Struct as Entry,
+	Request::Struct as Request,
+};
 
 use crate::Runtime::{
 	Error::{Enum, Result::Type},
@@ -58,28 +67,16 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 			continue;
 		}
 
-		// `filter_entry` takes a `'static` closure, so the walk's own root is
-		// carried by value rather than borrowed from the tree.
 		let Here = Target.Path.clone();
 
-		let Stop = Here.clone();
+		let Found = Crawl::Fn(
+			&Request::Fn(Here.clone()),
+			|Entry:&Entry| !Prune(Entry.Path, &Here),
+			|Entry:&Entry| Entry.File && Wanted(Entry.Path),
+		);
 
-		let Walk = ignore::WalkBuilder::new(&Here)
-			.hidden(false)
-			.git_ignore(false)
-			.filter_entry(move |Each| !Prune(Each.path(), &Stop))
-			.build();
-
-		for Entry in Walk.flatten() {
-			if !Entry.file_type().map(|Each| Each.is_file()).unwrap_or(false) {
-				continue;
-			}
-
-			if !Wanted(Entry.path()) {
-				continue;
-			}
-
-			let Directory = match Entry.path().parent() {
+		for At in &Found.Paths {
+			let Directory = match At.parent() {
 				Some(Found) => Found,
 
 				None => continue,
@@ -91,7 +88,7 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 				Refused += 1;
 
 				Report::Warn(
-					&Entry.path().display().to_string(),
+					&At.display().to_string(),
 					Word::Skip,
 					&format!("{} already exists", Canonical),
 				);
@@ -104,7 +101,7 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 			Report::Detail(
 				Word::Moved,
 				&[
-					&Entry.path().display().to_string(),
+					&At.display().to_string(),
 					&Target_.display().to_string(),
 					match DryRun {
 						true => "would rename",
@@ -118,7 +115,7 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 				continue;
 			}
 
-			std::fs::rename(Entry.path(), &Target_).map_err(Enum::IO)?;
+			std::fs::rename(At, &Target_).map_err(Enum::IO)?;
 		}
 	}
 

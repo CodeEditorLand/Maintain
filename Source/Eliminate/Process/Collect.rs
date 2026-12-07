@@ -8,9 +8,11 @@
 //!
 //! ## Why it exists
 //!
-//! The relative path is what the glob is written against, so the strip is
-//! the whole rule. Symlinks are not followed because a linked tree can be
-//! walked twice or cycle.
+//! The relative path is what the glob is written against, and the walk hands
+//! every entry one, so the match needs no strip of its own. The engine is
+//! `prun`'s: one walker for every pass in this crate, parallel, and pruned at
+//! the directory rather than filtered after the fact. Symlinks are not
+//! followed because a linked tree can be walked twice or cycle.
 //!
 //! ## What it refuses
 //!
@@ -21,7 +23,11 @@
 use std::path::{Path, PathBuf};
 
 use globset::GlobSet;
-use walkdir::WalkDir;
+use prun::Crawl::{
+	self,
+	Entry::Struct as Entry,
+	Request::Struct as Request,
+};
 
 /// Every file under `Root` that the matcher selects.
 pub(super) fn Fn(Root:&Path, Matcher:&GlobSet) -> Vec<PathBuf> {
@@ -31,17 +37,10 @@ pub(super) fn Fn(Root:&Path, Matcher:&GlobSet) -> Vec<PathBuf> {
 		false => {},
 	}
 
-	WalkDir::new(Root)
-		.follow_links(false)
-		.into_iter()
-		.filter_map(|Entry| Entry.ok())
-		.filter(|Entry| Entry.file_type().is_file())
-		.filter(|Entry| {
-			let RelativePath =
-				Entry.path().strip_prefix(Root).unwrap_or(Entry.path());
-
-			Matcher.is_match(RelativePath)
-		})
-		.map(|Entry| Entry.path().to_path_buf())
-		.collect()
+	Crawl::Fn(
+		&Request::Fn(Root.to_path_buf()),
+		|_:&Entry| true,
+		|Entry:&Entry| Entry.File && Matcher.is_match(Entry.Relative),
+	)
+	.Paths
 }

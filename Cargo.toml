@@ -35,7 +35,6 @@ chrono = { workspace = true }
 env_logger = { workspace = true }
 git2 = { workspace = true }
 globset = { workspace = true }
-ignore = { workspace = true }
 json5 = { workspace = true }
 log = { workspace = true }
 mimalloc = { workspace = true }
@@ -46,6 +45,14 @@ oxc_span = { workspace = true }
 plist = { workspace = true }
 prettyplease = { workspace = true }
 proc-macro2 = { workspace = true }
+# The directory walk. `prun` is PlayForm/Run, which is a published crate and a
+# sibling checkout: this path is the working-tree copy, and it becomes a
+# registry pin once the library half is published. `Binary` is off because a
+# walk needs none of the command runner or its TUI; `Ignore` is on because two
+# of the passes must obey a tree's own `.gitignore`.
+prun = { path = "../../../../PlayForm/Cargo/Run", default-features = false, features = [
+	"Ignore",
+] }
 quote = { workspace = true }
 rayon = { workspace = true }
 regex = { workspace = true }
@@ -64,7 +71,6 @@ thiserror = { workspace = true }
 tokio = { workspace = true }
 toml = { workspace = true }
 toml_edit = { workspace = true }
-walkdir = { workspace = true }
 
 [lib]
 path = "Source/Library.rs"

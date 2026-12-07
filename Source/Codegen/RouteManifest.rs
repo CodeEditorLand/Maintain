@@ -32,8 +32,12 @@
 
 use std::{collections::BTreeSet, fs, path::Path};
 
+use prun::Crawl::{
+	self,
+	Entry::Struct as Entry,
+	Request::Struct as Request,
+};
 use regex::Regex;
-use walkdir::WalkDir;
 
 use crate::{
 	Codegen::{Emit, Route},
@@ -233,25 +237,15 @@ fn FallbackRoutes(LandRoot:&Path) -> Type<Vec<Route::Struct>> {
 
 	let mut Out:Vec<Route::Struct> = Vec::new();
 
-	for Each in WalkDir::new(&Directory) {
-		let Entry = match Each {
-			Ok(Entry) => Entry,
+	let Found = Crawl::Fn(
+		&Request::Fn(Directory),
+		|_:&Entry| true,
+		|Entry:&Entry| {
+			Entry.File && Entry.Name.to_string_lossy().ends_with("Fallback.ts")
+		},
+	);
 
-			Err(_) => continue,
-		};
-
-		if !Entry.file_type().is_file() {
-			continue;
-		}
-
-		let Name = Entry.file_name().to_string_lossy();
-
-		if !Name.ends_with("Fallback.ts") {
-			continue;
-		}
-
-		let At = Entry.path();
-
+	for At in &Found.Paths {
 		let Text = match fs::read_to_string(At) {
 			Ok(Text) => Text,
 
