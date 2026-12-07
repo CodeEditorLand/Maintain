@@ -39,6 +39,8 @@ pub mod CommitGraph;
 
 pub mod Configure;
 
+pub mod Default;
+
 pub mod Garbage;
 
 pub mod Hooks;
@@ -49,6 +51,8 @@ pub mod Init;
 
 pub mod License;
 
+pub mod Merge;
+
 pub mod Modules;
 
 pub mod Open;
@@ -58,6 +62,8 @@ pub mod Outcome;
 pub mod PruneRemote;
 
 pub mod Report;
+
+pub mod Rename;
 
 pub mod Reset;
 

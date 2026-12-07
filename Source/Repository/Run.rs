@@ -104,6 +104,25 @@ pub fn Fn(
 			return crate::Repository::Setting::Fn(Root, DryRun);
 		},
 
+		// `Merge` brings the parent's branch into every repository.
+		Verb::Enum::Merge => {
+			return crate::Repository::Merge::Fn(Root, DryRun);
+		},
+
+		// `Default` sets the remote default branch of every repository.
+		Verb::Enum::Default => {
+			return crate::Repository::Default::Fn(
+				Root,
+				Name.unwrap_or("Current"),
+				DryRun,
+			);
+		},
+
+		// `Rename` rewrites the GitHub name of every repository.
+		Verb::Enum::Rename => {
+			return crate::Repository::Rename::Fn(Root, DryRun);
+		},
+
 		_ => {},
 	}
 
@@ -200,6 +219,12 @@ fn Block(
 		Verb::Enum::Identity => {},
 
 		Verb::Enum::Setting => {},
+
+		Verb::Enum::Merge => {},
+
+		Verb::Enum::Default => {},
+
+		Verb::Enum::Rename => {},
 	}
 
 	Ok(Out)

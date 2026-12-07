@@ -60,6 +60,18 @@ pub enum Enum {
 	#[value(name = "Setting")]
 	Setting,
 
+	/// Merge each repository's `Parent` branch into its current one.
+	#[value(name = "Merge")]
+	Merge,
+
+	/// Point every repository's default branch at one name.
+	#[value(name = "Default")]
+	Default,
+
+	/// Rewrite every repository's GitHub name into the house spelling.
+	#[value(name = "Rename")]
+	Rename,
+
 	/// Copy each `.gitmodules` URL into the repository configuration.
 	#[value(name = "Sync")]
 	Sync,
