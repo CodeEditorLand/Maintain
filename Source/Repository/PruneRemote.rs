@@ -1,57 +1,77 @@
-//! # Repository::PruneRemote: drop stale remote-tracking references
+//! # Repository::PruneRemote: drop the tracking references a remote no longer has
 //!
 //! ## What this is
 //!
-//! `origin` pruned through `git_remote_prune`, run once per repository.
+//! Every remote this tree declares, pruned through `git_remote_prune`, run
+//! once per repository.
 //!
 //! ## Why it exists
 //!
 //! Remote-tracking references accumulate: a branch merged and deleted
-//! upstream leaves `refs/remotes/origin/<branch>` behind, and that clutter
-//! reaches every branch listing a person reads. Pruning asks the remote
-//! which references still exist and removes the rest, which libgit2 can do
-//! through `git_remote_prune`, so this module needs no `git` process.
+//! upstream leaves a reference behind, and that clutter reaches every branch
+//! listing a person reads. Pruning asks the remote which references still
+//! exist and removes the rest, which libgit2 can do through
+//! `git_remote_prune`, so this module needs no `git` process.
+//!
+//! The pass covers every remote rather than one named default: this tree
+//! carries two by convention - `Source`, the fork, and `Parent`, the upstream
+//! it mirrors - and a pass that pruned only the first would leave the second
+//! to rot.
 //!
 //! ## What it refuses
 //!
-//! - A repository without `origin`: it is reported and left alone, because
-//!   there is no default remote to prune.
+//! - A repository with no remotes: it is reported and left alone.
 //! - A failure that stops the tree: an unreachable remote is reported per
 //!   repository, so one offline submodule does not end the pass.
-//! - A network call on a plan: `DryRun` returns before the remote is contacted.
+//! - A network call on a plan: `DryRun` returns before any remote is contacted.
 //!
-//! Implementation detail: `Origin` is used by `Fn` alone.
+//! Implementation detail: `Names` is used by `Fn` alone.
 
 use crate::Runtime::Error::{Enum, Result::Type};
 
-/// The remote whose stale references are pruned.
-const Origin:&str = "origin";
-
-/// Prune the stale tracking references of `Target`.
+/// Prune the stale tracking references of every remote of `Target`.
 pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 	let Handle = git2::Repository::open(&Target.Path).map_err(|Cause| {
 		Enum::Git(format!("open {}: {}", Target.Path.display(), Cause))
 	})?;
 
-	let mut Remote = match Handle.find_remote(Origin) {
-		Ok(Remote) => Remote,
+	let Declared = Handle.remotes().map_err(|Cause| {
+		Enum::Git(format!("remotes {}: {}", Target.Path.display(), Cause))
+	})?;
 
-		Err(Cause) if Cause.code() == git2::ErrorCode::NotFound => {
-			return Ok(format!("no {} remote, left alone", Origin));
-		},
+	let Names:Vec<String> = Declared
+		.iter()
+		.filter_map(|Each| Each.ok().flatten())
+		.map(|Name| Name.to_string())
+		.collect();
 
-		Err(Cause) => {
-			return Err(Enum::Git(format!("remote {}: {}", Origin, Cause)));
-		},
-	};
+	if Names.is_empty() {
+		return Ok("no remotes, left alone".to_string());
+	}
 
 	if DryRun {
-		return Ok(format!("would prune {}", Origin));
+		return Ok(format!("would prune {}", Names.join(", ")));
 	}
 
-	match Remote.prune(None) {
-		Ok(()) => Ok(format!("pruned {}", Origin)),
+	let mut Done:Vec<String> = Vec::new();
 
-		Err(Cause) => Ok(format!("prune {} failed: {}", Origin, Cause)),
+	for Name in Names {
+		let mut Remote = match Handle.find_remote(&Name) {
+			Ok(Found) => Found,
+
+			Err(Cause) => {
+				Done.push(format!("{}: {}", Name, Cause));
+
+				continue;
+			},
+		};
+
+		match Remote.prune(None) {
+			Ok(()) => Done.push(format!("{} pruned", Name)),
+
+			Err(Cause) => Done.push(format!("{} failed: {}", Name, Cause)),
+		}
 	}
+
+	Ok(Done.join("; "))
 }

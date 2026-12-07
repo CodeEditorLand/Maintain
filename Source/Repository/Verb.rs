@@ -40,9 +40,17 @@ pub enum Enum {
 	#[value(name = "Init")]
 	Init,
 
+	/// Rewrite every `.gitmodules` of the tree in one canonical shape.
+	#[value(name = "Modules")]
+	Modules,
+
 	/// Copy each `.gitmodules` URL into the repository configuration.
 	#[value(name = "Sync")]
 	Sync,
+
+	/// Resolve every fork remote into the canonical `Source`.
+	#[value(name = "Configure")]
+	Configure,
 
 	/// Move an embedded `.git` directory into `.git/modules`.
 	#[value(name = "Absorb")]

@@ -52,6 +52,17 @@ pub fn Fn(Root:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<()> {
 			return crate::Repository::Init::Fn(Root, DryRun);
 		},
 
+		// `Modules` reads every `.gitmodules` once, so it walks the tree
+		// itself instead of rendering one block per repository.
+		Verb::Enum::Modules => {
+			return crate::Repository::Modules::Fn(Root, DryRun);
+		},
+
+		// `Configure` edits every repository's remotes, one pass over the tree.
+		Verb::Enum::Configure => {
+			return crate::Repository::Configure::Fn(Root, DryRun);
+		},
+
 		_ => {},
 	}
 
@@ -134,6 +145,10 @@ fn Block(
 		Verb::Enum::Save => {},
 
 		Verb::Enum::Init => {},
+
+		Verb::Enum::Modules => {},
+
+		Verb::Enum::Configure => {},
 	}
 
 	Ok(Out)

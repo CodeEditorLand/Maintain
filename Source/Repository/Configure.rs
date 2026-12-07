@@ -1,0 +1,227 @@
+//! # Repository::Configure: the `Source` remote, spelled one way
+//!
+//! ## What this is
+//!
+//! The `Configure` operation: every repository's fork remote resolved,
+//! normalised to `ssh://git@github.com/<owner>/<repo>.git`, and registered as
+//! `Source` - with a stray `origin` removed, since `origin` is not a name this
+//! tree uses.
+//!
+//! ## Why it exists
+//!
+//! Port of `Maintain/Fn/Configure/Remote.sh`. The script resolved the fork URL
+//! from `Source` or `origin`, rewrote the scp-style `git@github.com:` spelling
+//! into the `ssh://` one, deleted `origin`, and re-added `Source`. Doing it in
+//! the crate means the same normalisation runs over the whole tree from one
+//! verb, and a repository that is already correct is reported rather than
+//! rewritten.
+//!
+//! ## What it refuses
+//!
+//! - An invented upstream: `Parent` is a fact about a fork's parent, and this
+//!   verb does not guess it. A `Parent` that exists is reported, one that does
+//!   not is reported as absent - the mapping that would supply it is a cache
+//!   this crate does not have yet.
+//! - A repository with neither remote: reported and skipped, because there is
+//!   nothing to resolve a fork URL from.
+//! - A write on `--DryRun`: the plan is printed and nothing changes.
+//! - A silent rewrite: a repository whose `Source` already holds the canonical
+//!   URL and which has no `origin` is counted as clean and never touched.
+//!
+//! Implementation detail: `Wanted`, `Held` and `Normalise` are used by `Fn`
+//! alone.
+
+use std::path::Path;
+
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Report::{self, Word},
+};
+
+/// Rewrite every repository's fork remote into the canonical `Source`.
+pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
+	let Tree = crate::Repository::Tree::Fn(Root)?;
+
+	Report::Line(Word::Repository, &["configure", "remotes"]);
+
+	let mut Written = 0usize;
+
+	let mut Clean = 0usize;
+
+	let mut Missing = 0usize;
+
+	let mut Parents = 0usize;
+
+	for Target in &Tree {
+		let Handle = match git2::Repository::open(&Target.Path) {
+			Ok(Found) => Found,
+
+			Err(_) => continue,
+		};
+
+		if Handle.find_remote("Parent").is_ok() {
+			Parents += 1;
+		}
+
+		let Held = Held(&Handle);
+
+		let Some(Url) = Held else {
+			Missing += 1;
+
+			Report::Detail(Word::Skip, &[&Target.Name, "no Source or origin"]);
+
+			continue;
+		};
+
+		let Wanted = Normalise(&Url);
+
+		// `Source` is our fork, `Parent` is somebody else's repository. The
+		// script this ports renamed `origin` to `Source` unconditionally,
+		// which mislabels a vendored upstream (`rollup/rollup`,
+		// `tc39/test262`) as ours - so the owner decides the name.
+		let Name = match Owns(&Wanted) {
+			true => "Source",
+
+			false => "Parent",
+		};
+
+		let Canonical = Handle
+			.find_remote(Name)
+			.ok()
+			.and_then(|Each| Each.url().ok().map(|Each| Each == Wanted))
+			.unwrap_or(false);
+
+		let HasOrigin = Handle.find_remote("origin").is_ok();
+
+		if Canonical && !HasOrigin {
+			Clean += 1;
+
+			continue;
+		}
+
+		Written += 1;
+
+		Report::Detail(
+			Word::Write,
+			&[
+				&Target.Name,
+				&Wanted,
+				&format!(
+					"{}{}",
+					Name,
+					match (HasOrigin, DryRun) {
+						(true, true) => " would drop origin",
+
+						(true, false) => " dropped origin",
+
+						(false, true) => " would set",
+
+						(false, false) => " set",
+					}
+				),
+			],
+		);
+
+		if DryRun {
+			continue;
+		}
+
+		if HasOrigin {
+			Handle.remote_delete("origin").map_err(|Cause| {
+				Enum::Git(format!("delete origin {}: {}", Target.Name, Cause))
+			})?;
+		}
+
+		match Handle.find_remote(Name) {
+			Ok(_) => {
+				Handle.remote_set_url(Name, &Wanted).map_err(|Cause| {
+					Enum::Git(format!("set-url {}: {}", Target.Name, Cause))
+				})?;
+			},
+
+			Err(_) => {
+				Handle.remote(Name, &Wanted).map_err(|Cause| {
+					Enum::Git(format!(
+						"add {} {}: {}",
+						Name, Target.Name, Cause
+					))
+				})?;
+			},
+		}
+	}
+
+	Report::Detail(
+		Word::Done,
+		&[
+			&Written.to_string(),
+			match DryRun {
+				true => "to configure",
+
+				false => "configured",
+			},
+			&Clean.to_string(),
+			"already",
+			&Missing.to_string(),
+			"without a remote",
+			&Parents.to_string(),
+			"with a Parent",
+		],
+	);
+
+	Ok(())
+}
+
+/// The URL the fork remote currently holds, from `Source` or `origin`.
+fn Held(Handle:&git2::Repository) -> Option<String> {
+	for Name in ["Source", "origin"] {
+		if let Ok(Each) = Handle.find_remote(Name) {
+			if let Ok(Url) = Each.url() {
+				return Some(Url.to_string());
+			}
+		}
+	}
+
+	None
+}
+
+/// Whether a canonical URL points at one of our own organisations.
+fn Owns(Url:&str) -> bool {
+	let Body = match Url.strip_prefix("ssh://git@github.com/") {
+		Some(Found) => Found,
+
+		None => return false,
+	};
+
+	let Owner = Body.split('/').next().unwrap_or("");
+
+	// Every organisation of ours is spelled `<Something>CodeEditorLand`:
+	// `CodeEditorLand`, `DependencyCodeEditorLand`,
+	// `DocumentationCodeEditorLand`. A vendored upstream (`rollup`,
+	// `tc39`) never matches.
+	Owner.ends_with("CodeEditorLand")
+}
+
+/// Rewrite a GitHub URL into the one spelling this tree uses.
+fn Normalise(Url:&str) -> String {
+	let Trimmed = Url.trim();
+
+	let Body = if let Some(Rest) = Trimmed.strip_prefix("git@github.com:") {
+		Rest.to_string()
+	} else if let Some(Rest) = Trimmed.strip_prefix("https://github.com/") {
+		Rest.to_string()
+	} else if let Some(Rest) = Trimmed.strip_prefix("ssh://git@github.com/") {
+		Rest.to_string()
+	} else {
+		return Trimmed.to_string();
+	};
+
+	let Body = Body.trim_end_matches('/');
+
+	let Body = match Body.ends_with(".git") {
+		true => Body.to_string(),
+
+		false => format!("{}.git", Body),
+	};
+
+	format!("ssh://git@github.com/{}", Body)
+}

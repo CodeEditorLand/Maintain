@@ -35,11 +35,15 @@ pub mod Change;
 
 pub mod CommitGraph;
 
+pub mod Configure;
+
 pub mod Garbage;
 
 pub mod Hooks;
 
 pub mod Init;
+
+pub mod Modules;
 
 pub mod Open;
 
