@@ -56,6 +56,10 @@ pub enum Enum {
 		/// Print the plan and change nothing.
 		#[arg(long = "DryRun")]
 		DryRun:bool,
+
+		/// The branch an operation that takes one should use.
+		#[arg(long = "Name")]
+		Name:Option<String>,
 	},
 
 	/// Plan, apply or inspect the dependency update of the tree.

@@ -52,10 +52,15 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			crate::Policy::Scope::Show::Fn(&LandRoot, &Resolved, None)
 		},
 
-		Some(Enum::Repository { Operation, DryRun }) => {
+		Some(Enum::Repository { Operation, DryRun, Name }) => {
 			let LandRoot = Resolve::Fn()?;
 
-			crate::Repository::Run::Fn(&LandRoot, Operation, DryRun)
+			crate::Repository::Run::Fn(
+				&LandRoot,
+				Operation,
+				DryRun,
+				Name.as_deref(),
+			)
 		},
 
 		Some(Enum::Update {

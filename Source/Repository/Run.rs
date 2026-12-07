@@ -40,7 +40,15 @@ use crate::{
 };
 
 /// Run one repository operation over every repository of the tree.
-pub fn Fn(Root:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<()> {
+pub fn Fn(
+	Root:&Path,
+
+	Operation:Verb::Enum,
+
+	DryRun:bool,
+
+	Name:Option<&str>,
+) -> Type<()> {
 	match Operation {
 		Verb::Enum::Save => {
 			return crate::Repository::Save::Fn(Root, DryRun);
@@ -61,6 +69,15 @@ pub fn Fn(Root:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<()> {
 		// `Configure` edits every repository's remotes, one pass over the tree.
 		Verb::Enum::Configure => {
 			return crate::Repository::Configure::Fn(Root, DryRun);
+		},
+
+		// `Branch` moves every repository, so it walks the tree once.
+		Verb::Enum::Branch => {
+			return crate::Repository::Branch::Fn(
+				Root,
+				Name.unwrap_or("Current"),
+				DryRun,
+			);
 		},
 
 		_ => {},
@@ -149,6 +166,8 @@ fn Block(
 		Verb::Enum::Modules => {},
 
 		Verb::Enum::Configure => {},
+
+		Verb::Enum::Branch => {},
 	}
 
 	Ok(Out)

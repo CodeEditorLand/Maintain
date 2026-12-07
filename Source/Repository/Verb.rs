@@ -52,6 +52,10 @@ pub enum Enum {
 	#[value(name = "Configure")]
 	Configure,
 
+	/// Put every repository on one branch, creating it when absent.
+	#[value(name = "Branch")]
+	Branch,
+
 	/// Move an embedded `.git` directory into `.git/modules`.
 	#[value(name = "Absorb")]
 	Absorb,
