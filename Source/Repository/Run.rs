@@ -109,6 +109,11 @@ pub fn Fn(
 			return crate::Repository::Merge::Fn(Root, DryRun);
 		},
 
+		// `Rebase` brings every `Integration` up to its `Current`.
+		Verb::Enum::Rebase => {
+			return crate::Repository::Rebase::Fn(Root, DryRun);
+		},
+
 		// `Default` sets the remote default branch of every repository.
 		Verb::Enum::Default => {
 			return crate::Repository::Default::Fn(
@@ -221,6 +226,8 @@ fn Block(
 		Verb::Enum::Setting => {},
 
 		Verb::Enum::Merge => {},
+
+		Verb::Enum::Rebase => {},
 
 		Verb::Enum::Default => {},
 

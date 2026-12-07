@@ -61,6 +61,8 @@ pub mod Outcome;
 
 pub mod PruneRemote;
 
+pub mod Rebase;
+
 pub mod Report;
 
 pub mod Rename;

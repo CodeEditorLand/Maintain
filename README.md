@@ -30,7 +30,7 @@ Every command, long flag and value-enum spelling is **PascalCase**.
 | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Policy`                          | Print the resolved policy.                                                                                                                   |
 | `Scopes`                          | List the manifests the policy lets the pass see.                                                                                             |
-| `Repository <Operation>`          | Inspect or repair the tree's git repositories (`Status`, `Hooks`, `Sync`, `Absorb`, `Garbage`, `CommitGraph`, `PruneRemote`).                |
+| `Repository <Operation>`          | Inspect or repair the tree's git repositories (see below).                                                                                   |
 | `Update [Operation]`              | Plan, apply or inspect the dependency update (`Plan`, `Apply`, `Install`, `Pin`, `Verify`, `Tools`, `Scopes`).                               |
 | `Format [--Only]`                 | Format the tree: line endings, Markdown tables and the four language passes (`Shell`, `Rust`, `Prettier`, `Python`, `Markdown`, `Dos2Unix`). |
 | `Codegen <Operation>`             | Run a generator (`Product`, `Identity`, `Route`, `Sync`).                                                                                    |
@@ -44,6 +44,13 @@ Every command, long flag and value-enum spelling is **PascalCase**.
 | `Build <Command>`                 | Run the configuration-driven build (`Build`, `ListProfiles`, `ShowProfile`, `ValidateProfile`, `Resolve`).                                   |
 | `Run <Command>`                   | Run the configuration-driven development server.                                                                                             |
 | `Eliminate`                       | Inline single-use Rust `let` bindings across a file or tree.                                                                                 |
+
+`Repository` dispatches one operation over the whole tree. The closed set is
+`Status`, `Init`, `Branch`, `Merge`, `Rebase`, `Sync`, `Configure`, `Modules`,
+`License`, `Reset`, `Identity`, `Setting`, `Default`, `Rename`, `Absorb`,
+`Garbage`, `CommitGraph`, `PruneRemote`, `Hooks` and `Save`. `Rebase` brings
+every `Integration` up to its `Current`: a strict ancestor is fast-forwarded, a
+patch set is replayed onto `Current`, and `Current` itself is never written.
 
 ```bash
 # Format the tree; print the per-pass counts and change nothing.

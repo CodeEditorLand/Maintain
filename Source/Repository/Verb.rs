@@ -64,6 +64,10 @@ pub enum Enum {
 	#[value(name = "Merge")]
 	Merge,
 
+	/// Bring every `Integration` up to its `Current`.
+	#[value(name = "Rebase")]
+	Rebase,
+
 	/// Point every repository's default branch at one name.
 	#[value(name = "Default")]
 	Default,
