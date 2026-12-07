@@ -18,8 +18,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A silent skip: every call is reported with its repository and its
-//!   outcome, and a failure does not stop the next repository.
+//! - A silent skip: every call is reported with its repository and its outcome,
+//!   and a failure does not stop the next repository.
 //! - A guessed slug: it comes from the `Source` remote, and a repository
 //!   without one is reported and skipped.
 //! - A network call on `--DryRun`: the six calls are printed and nothing runs.
@@ -49,20 +49,8 @@ struct Call {
 
 /// The six calls one repository receives, in the order the shell issued them.
 const Calls:[Call; 6] = [
-	Call {
-		Method:"DELETE",
-
-		Path:"branches/Current/protection",
-
-		Fields:&[],
-	},
-	Call {
-		Method:"DELETE",
-
-		Path:"branches/Previous/protection",
-
-		Fields:&[],
-	},
+	Call { Method:"DELETE", Path:"branches/Current/protection", Fields:&[] },
+	Call { Method:"DELETE", Path:"branches/Previous/protection", Fields:&[] },
 	Call {
 		Method:"PUT",
 
@@ -70,13 +58,7 @@ const Calls:[Call; 6] = [
 
 		Fields:&[("access_level", "organization")],
 	},
-	Call {
-		Method:"PUT",
-
-		Path:"",
-
-		Fields:&[],
-	},
+	Call { Method:"PUT", Path:"", Fields:&[] },
 	Call {
 		Method:"PUT",
 
@@ -135,6 +117,8 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 			let Label = format!("{} {}", Each.Method, Path);
 
 			if DryRun {
+				Done += 1;
+
 				Report::Detail(Word::Plan, &[&Target.Name, &Label]);
 
 				continue;
@@ -143,7 +127,7 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 			match Api(&Path, Each) {
 				Ok(()) => {
 					Done += 1;
-				}
+				},
 
 				Err(Cause) => {
 					Failed += 1;
@@ -153,7 +137,7 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 						Word::Repository,
 						&format!("{}: {}", Label, Cause),
 					);
-				}
+				},
 			}
 		}
 	}

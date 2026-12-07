@@ -65,6 +65,8 @@ pub mod Save;
 
 pub mod Run;
 
+pub mod Setting;
+
 pub mod Status;
 
 pub mod Submodule;

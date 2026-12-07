@@ -56,6 +56,10 @@ pub enum Enum {
 	#[value(name = "Identity")]
 	Identity,
 
+	/// Apply the GitHub settings every fork of ours carries.
+	#[value(name = "Setting")]
+	Setting,
+
 	/// Copy each `.gitmodules` URL into the repository configuration.
 	#[value(name = "Sync")]
 	Sync,

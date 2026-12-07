@@ -99,6 +99,11 @@ pub fn Fn(
 			return crate::Repository::Identity::Fn(Root, DryRun);
 		},
 
+		// `Setting` issues six `gh api` calls per repository.
+		Verb::Enum::Setting => {
+			return crate::Repository::Setting::Fn(Root, DryRun);
+		},
+
 		_ => {},
 	}
 
@@ -193,6 +198,8 @@ fn Block(
 		Verb::Enum::Reset => {},
 
 		Verb::Enum::Identity => {},
+
+		Verb::Enum::Setting => {},
 	}
 
 	Ok(Out)
