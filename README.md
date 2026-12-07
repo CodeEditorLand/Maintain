@@ -1,7 +1,6 @@
 # **Maintain**
 
-The Rust maintenance toolkit for Land: an **Atomic Reverse-Relational Taxonomy**
-(ARRT) source tree and a **PascalCase** CLI for policy, update, format, codegen,
+The Rust maintenance toolkit for Land - CLI for policy, update, format, codegen,
 release, build, run and eliminate.
 
 [![License: CC0-1.0](https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg)](https://github.com/CodeEditorLand/Maintain/tree/Current/LICENSE)
@@ -48,9 +47,10 @@ Every command, long flag and value-enum spelling is **PascalCase**.
 `Repository` dispatches one operation over the whole tree. The closed set is
 `Status`, `Init`, `Branch`, `Merge`, `Rebase`, `Sync`, `Configure`, `Modules`,
 `License`, `Reset`, `Identity`, `Setting`, `Default`, `Rename`, `Absorb`,
-`Garbage`, `CommitGraph`, `PruneRemote`, `Hooks` and `Save`. `Rebase` brings
-every `Integration` up to its `Current`: a strict ancestor is fast-forwarded, a
-patch set is replayed onto `Current`, and `Current` itself is never written.
+`Garbage`, `CommitGraph`, `Pin`, `PruneRemote`, `Hooks` and `Save`. `Rebase`
+brings every `Integration` up to its `Current`: a strict ancestor is
+fast-forwarded, a patch set is replayed onto `Current`, and `Current` itself is
+never written.
 
 ```bash
 # Format the tree; print the per-pass counts and change nothing.
