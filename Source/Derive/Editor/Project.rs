@@ -193,6 +193,32 @@ pub struct Type {
 	/// kind to keep in step with the declaration it came from.
 	#[serde(default)]
 	pub Variant:Vec<Variant>,
+
+	/// The service, when the declaration is a `createDecorator` binding rather
+	/// than a type.
+	///
+	/// A service is an identity, not a shape: `createDecorator<ICommandService>`
+	/// names the contract, and the string is the key the dependency graph looks
+	/// up. Emitting it as a struct would lose the identity; emitting it as
+	/// nothing would lose the contract.
+	#[serde(default)]
+	pub Service:Option<Service>,
+}
+
+/// One service identity.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Service {
+	/// The exported name, e.g. `ICommandService`.
+	pub Name:String,
+
+	/// The identity string, e.g. `commandService`.
+	///
+	/// This is the value that crosses the dependency graph, so it is kept
+	/// exactly as written.
+	pub Identity:String,
+
+	/// The contract the decorator was parameterised with, e.g. `ICommandService`.
+	pub Contract:String,
 }
 
 /// Three digests over one projection, so invalidation can be scoped.

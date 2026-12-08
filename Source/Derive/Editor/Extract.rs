@@ -53,6 +53,7 @@ use super::{
 		Projection,
 		SourceIdentity,
 		Span,
+		Service,
 		Type,
 		Variant,
 	},
@@ -225,6 +226,58 @@ impl Parse::Visit<Found> for Extractor<'_> {
 							}
 						},
 
+						Some(ast::Declaration::VariableDeclaration(
+							Declaration,
+						)) => {
+							for Each in &Declaration.declarations {
+								let Declared = match Decorator(Each) {
+									Some(Declared) => Declared,
+
+									None => continue,
+								};
+
+								match Declared.Name == self.Type {
+									true => {
+										let Symbol = 1usize;
+
+										return Ok(Found {
+											Module:Module {
+												Type:vec![Type {
+													Name:self.Type.to_string(),
+
+													Span:SpanOf(Each.span),
+
+													Extends:None,
+
+													Field:Vec::new(),
+
+													Operation:Vec::new(),
+
+													Fingerprint:Fingerprint::default(),
+
+													Variant:Vec::new(),
+
+													Service:Some(Declared),
+												}],
+											},
+
+											Diagnostic:Diagnostic {
+												Symbol,
+
+												Supported:Symbol,
+
+												Unsupported:0,
+
+												Note,
+											},
+										});
+									},
+
+									false => {},
+								}
+							}
+						},
+
 						_ => {},
 					}
 				},
@@ -311,6 +364,8 @@ impl Parse::Visit<Found> for Extractor<'_> {
 								Fingerprint:Fingerprint::default(),
 
 								Variant,
+
+								Service:None,
 							}],
 						},
 
@@ -755,6 +810,8 @@ impl Parse::Visit<Found> for Extractor<'_> {
 					Fingerprint:Fingerprint::default(),
 
 					Variant:Vec::new(),
+
+					Service:None,
 				}],
 			},
 
@@ -1169,6 +1226,66 @@ impl Parse::Visit<bool> for Probe<'_> {
 /// One byte range, in the projection's own spelling.
 fn SpanOf(Each:oxc_span::Span) -> Span {
 	Span { Start:Each.start, End:Each.end }
+}
+
+/// The service one exported binding declares, when it declares one.
+///
+/// `export const ICommandService = createDecorator<ICommandService>('commandService')`
+/// is three facts at once: a name, a contract and an identity. All three are
+/// kept, because the identity is the value the dependency graph looks up and the
+/// contract is the only thing that says what the service offers.
+///
+/// Anything that is not that exact shape returns nothing rather than a partial
+/// service: a binding that merely mentions `createDecorator` is not one.
+fn Decorator(Each:&ast::VariableDeclarator<'_>) -> Option<Service> {
+	let Name = match &Each.id {
+		ast::BindingPattern::BindingIdentifier(Identifier) => {
+			Identifier.name.as_str().to_string()
+		},
+
+		_ => return None,
+	};
+
+	let Call = match &Each.init {
+		Some(ast::Expression::CallExpression(Call)) => Call,
+
+		_ => return None,
+	};
+
+	match &Call.callee {
+		ast::Expression::Identifier(Identifier)
+			if Identifier.name.as_str() == "createDecorator" => {},
+
+		_ => return None,
+	}
+
+	let Contract = match Call
+		.type_arguments
+		.as_ref()
+		.and_then(|Each| Each.params.first())
+	{
+		Some(ast::TSType::TSTypeReference(Reference)) => {
+			match &Reference.type_name {
+				ast::TSTypeName::IdentifierReference(Identifier) => {
+					Identifier.name.as_str().to_string()
+				},
+
+				_ => return None,
+			}
+		},
+
+		_ => return None,
+	};
+
+	let Identity = match Call.arguments.first() {
+		Some(ast::Argument::StringLiteral(Text)) => {
+			Text.value.as_str().to_string()
+		},
+
+		_ => return None,
+	};
+
+	Some(Service { Name, Identity, Contract })
 }
 
 /// The carried type one reference name denotes, applying the interface collapse.
