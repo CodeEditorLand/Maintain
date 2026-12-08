@@ -7,9 +7,9 @@
 //!
 //! ## Why it exists
 //!
-//! This is the listener half of a bindback. The emitter side names a variant and
-//! the table gives its wire string; this side says which DOM event that string
-//! becomes. Without it, a channel looks emitted and unheard.
+//! This is the listener half of a bindback. The emitter side names a variant
+//! and the table gives its wire string; this side says which DOM event that
+//! string becomes. Without it, a channel looks emitted and unheard.
 //!
 //! ## What it refuses
 //!

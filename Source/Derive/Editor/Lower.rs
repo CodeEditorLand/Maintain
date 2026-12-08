@@ -238,6 +238,25 @@ impl Scope {
 			Expression::Compare { .. } | Expression::Logic { .. } => {
 				Some("Boolean".to_string())
 			},
+
+			// A closure's projected type is the callback type its consumer
+			// expects, `Fn~<parameter>~<result>`. An unstated parameter type is
+			// `Any`, matching the scope the body was lowered in, and the body
+			// is typed against a scope that knows the parameter.
+			Expression::Lambda { Parameter, Type, Body } => {
+				let ParameterType =
+					Type.clone().unwrap_or_else(|| "Any".to_string());
+
+				let mut Working = self.clone();
+
+				Working
+					.Parameter
+					.insert(Parameter.clone(), ParameterType.clone());
+
+				let Product = Working.TypeOf(Body)?;
+
+				Some(format!("Fn~{ParameterType}~{Product}"))
+			},
 		}
 	}
 }
@@ -398,8 +417,12 @@ pub fn One(
 		ast::Statement::ExpressionStatement(Expression) => {
 			// `target.push(value);` is an instruction, not an assignment: the
 			// source discards the returned length and mutates the array.
-			if let ast::Expression::CallExpression(Call) = &Expression.expression {
-				if let ast::Expression::StaticMemberExpression(Member) = &Call.callee {
+			if let ast::Expression::CallExpression(Call) =
+				&Expression.expression
+			{
+				if let ast::Expression::StaticMemberExpression(Member) =
+					&Call.callee
+				{
 					if Member.property.name.as_str() == "push" {
 						let Target = Value_(&Member.object, Scope)?;
 
@@ -814,11 +837,11 @@ pub fn Value_(
 
 		ast::Expression::CallExpression(Call) => Call_(Call, Scope),
 
-		// A lambda is a value: the consumer boxes it, matching the `Box<dyn Fn>`
-		// a callback parameter already has. Its parameter is scoped for the body
-		// only, and its type comes from the annotation when the source states
-		// one - a body that reads the parameter without one refuses, because
-		// nothing in the source says what it is.
+		// A lambda is a value: the consumer boxes it, matching the `Box<dyn
+		// Fn>` a callback parameter already has. Its parameter is scoped for
+		// the body only, and its type comes from the annotation when the source
+		// states one - a body that reads the parameter without one refuses,
+		// because nothing in the source says what it is.
 		ast::Expression::ArrowFunctionExpression(Arrow) => {
 			let (Parameter, Type) = match Arrow.params.items.first() {
 				Some(Each) => {
@@ -836,27 +859,29 @@ pub fn Value_(
 						},
 					};
 
-					let Type = Each.type_annotation.as_deref().and_then(|Each| {
-						match &Each.type_annotation {
-							ast::TSType::TSNumberKeyword(_) => {
-								Some("U32".to_string())
-							},
+					let Type =
+						Each.type_annotation.as_deref().and_then(|Each| {
+							match &Each.type_annotation {
+								ast::TSType::TSNumberKeyword(_) => {
+									Some("U32".to_string())
+								},
 
-							ast::TSType::TSBooleanKeyword(_) => {
-								Some("Boolean".to_string())
-							},
+								ast::TSType::TSBooleanKeyword(_) => {
+									Some("Boolean".to_string())
+								},
 
-							ast::TSType::TSStringKeyword(_) => {
-								Some("String".to_string())
-							},
+								ast::TSType::TSStringKeyword(_) => {
+									Some("String".to_string())
+								},
 
-							// A named or generic annotation is not resolved
-							// here: the lowering pass has no type graph, and
-							// guessing one is how a wrong type gets in. The
-							// body then refuses if it reads the parameter.
-							_ => None,
-						}
-					});
+								// A named or generic annotation is not resolved
+								// here: the lowering pass has no type graph,
+								// and guessing one is how a wrong type gets in.
+								// The body then refuses if it reads the
+								// parameter.
+								_ => None,
+							}
+						});
 
 					(Name, Type)
 				},
@@ -891,13 +916,7 @@ pub fn Value_(
 				},
 			};
 
-			Ok(Expression::Lambda {
-				Parameter,
-
-				Type,
-
-				Body:Box::new(Body),
-			})
+			Ok(Expression::Lambda { Parameter, Type, Body:Box::new(Body) })
 		},
 
 		ast::Expression::TemplateLiteral(Template) => {

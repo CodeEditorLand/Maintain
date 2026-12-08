@@ -86,10 +86,12 @@ pub fn Compare(Domains:&[Domain::Struct]) -> Vec<Selection::Struct> {
 		let Claimed:Vec<String> = Domain
 			.Predicate
 			.iter()
-			.filter_map(|Each| match Each {
-				Predicate::Enum::Exact(Text) => Some(Text.clone()),
+			.filter_map(|Each| {
+				match Each {
+					Predicate::Enum::Exact(Text) => Some(Text.clone()),
 
-				_ => None,
+					_ => None,
+				}
 			})
 			.collect();
 
@@ -103,7 +105,9 @@ pub fn Compare(Domains:&[Domain::Struct]) -> Vec<Selection::Struct> {
 
 		let Unclaimed:Vec<String> = Implemented
 			.iter()
-			.filter(|Text| !Domain.Predicate.iter().any(|Form| Accepts(Form, Text)))
+			.filter(|Text| {
+				!Domain.Predicate.iter().any(|Form| Accepts(Form, Text))
+			})
 			.cloned()
 			.collect();
 
@@ -159,7 +163,9 @@ fn Order(Source:&File) -> Result<Vec<String>, Vec<String>> {
 		Some(Each) => Each,
 
 		None => {
-			return Err(vec!["the dispatcher has no `Fn` function".to_string()]);
+			return Err(vec![
+				"the dispatcher has no `Fn` function".to_string(),
+			]);
 		},
 	};
 
@@ -167,16 +173,22 @@ fn Order(Source:&File) -> Result<Vec<String>, Vec<String>> {
 
 	for Each in &Function.block.stmts {
 		match Each {
-			Stmt::Macro(Value) => match Value.mac.path.is_ident("Try") {
-				true => match Value.mac.parse_body::<syn::Ident>() {
-					Ok(Ident) => Names.push(Ident.to_string()),
+			Stmt::Macro(Value) => {
+				match Value.mac.path.is_ident("Try") {
+					true => {
+						match Value.mac.parse_body::<syn::Ident>() {
+							Ok(Ident) => Names.push(Ident.to_string()),
 
-					Err(Each) => {
-						return Err(vec![format!("`Try!` body: {Each}")]);
+							Err(Each) => {
+								return Err(vec![format!(
+									"`Try!` body: {Each}"
+								)]);
+							},
+						}
 					},
-				},
 
-				false => {},
+					false => {},
+				}
 			},
 
 			_ => {},
@@ -194,10 +206,12 @@ fn Order(Source:&File) -> Result<Vec<String>, Vec<String>> {
 fn Function<'a>(Source:&'a File, Name:&str) -> Option<&'a syn::ItemFn> {
 	for Each in &Source.items {
 		match Each {
-			Item::Fn(Value) => match Value.sig.ident.to_string() == Name {
-				true => return Some(Value),
+			Item::Fn(Value) => {
+				match Value.sig.ident.to_string() == Name {
+					true => return Some(Value),
 
-				false => {},
+					false => {},
+				}
 			},
 
 			_ => {},
@@ -211,10 +225,12 @@ fn Function<'a>(Source:&'a File, Name:&str) -> Option<&'a syn::ItemFn> {
 fn Find<'a>(Statements:&'a [Stmt]) -> Option<&'a syn::ExprMatch> {
 	for Each in Statements {
 		match Each {
-			Stmt::Expr(Expr::Match(Value), _) => match IsMethod(&Value.scrutinee, "MethodName") {
-				true => return Some(Value),
+			Stmt::Expr(Expr::Match(Value), _) => {
+				match IsMethod(&Value.expr, "MethodName") {
+					true => return Some(Value),
 
-				false => {},
+					false => {},
+				}
 			},
 
 			_ => {},
@@ -231,19 +247,25 @@ fn Forms(Statements:&[Stmt]) -> Vec<Predicate::Enum> {
 			let mut Forms:Vec<Predicate::Enum> = Vec::new();
 
 			for Arm in &Value.arms {
-				match &Arm.body {
-					Expr::Lit(Value) => match &Value.lit {
-						Lit::Bool(Bool) => match Bool.value {
-							true => Forms.extend(
-								Patterns(&Arm.pat)
-									.into_iter()
-									.map(Predicate::Enum::Exact),
-							),
+				match &*Arm.body {
+					Expr::Lit(Value) => {
+						match &Value.lit {
+							Lit::Bool(Bool) => {
+								match Bool.value {
+									true => {
+										Forms.extend(
+											Patterns(&Arm.pat)
+												.into_iter()
+												.map(Predicate::Enum::Exact),
+										)
+									},
 
-							false => {},
-						},
+									false => {},
+								}
+							},
 
-						_ => {},
+							_ => {},
+						}
 					},
 
 					_ => {},
@@ -253,55 +275,84 @@ fn Forms(Statements:&[Stmt]) -> Vec<Predicate::Enum> {
 			Forms
 		},
 
-		None => match Statements.last() {
-			Some(Stmt::Expr(Value, _)) => ExprForms(Value),
+		None => {
+			match Statements.last() {
+				Some(Stmt::Expr(Value, _)) => ExprForms(Value),
 
-			_ => vec![Predicate::Enum::Other("no predicate".to_string())],
+				_ => vec![Predicate::Enum::Other("no predicate".to_string())],
+			}
 		},
 	}
 }
 
-/// The predicate forms one expression states, when the predicate is not a match.
+/// The predicate forms one expression states, when the predicate is not a
+/// match.
 fn ExprForms(Expression:&Expr) -> Vec<Predicate::Enum> {
 	match Expression {
 		Expr::Paren(Each) => ExprForms(&Each.expr),
 
-		Expr::Binary(Each) => match Each.op {
-			syn::BinOp::Or(_) => {
-				let mut Forms = ExprForms(&Each.left);
+		Expr::Binary(Each) => {
+			match Each.op {
+				syn::BinOp::Or(_) => {
+					let mut Forms = ExprForms(&Each.left);
 
-				Forms.extend(ExprForms(&Each.right));
+					Forms.extend(ExprForms(&Each.right));
 
-				Forms
-			},
-
-			syn::BinOp::Eq(_) => match (IsMethod(&Each.left, "MethodName"), Literal(&Each.right)) {
-				(true, Some(Text)) => vec![Predicate::Enum::Exact(Text)],
-
-				_ => match (IsMethod(&Each.right, "MethodName"), Literal(&Each.left)) {
-					(true, Some(Text)) => vec![Predicate::Enum::Exact(Text)],
-
-					_ => vec![Predicate::Enum::Other(Text(Expression))],
+					Forms
 				},
-			},
 
-			_ => vec![Predicate::Enum::Other(Text(Expression))],
+				syn::BinOp::Eq(_) => {
+					match (
+						IsMethod(&Each.left, "MethodName"),
+						Literal(&Each.right),
+					) {
+						(true, Some(Text)) => {
+							vec![Predicate::Enum::Exact(Text)]
+						},
+
+						_ => {
+							match (
+								IsMethod(&Each.right, "MethodName"),
+								Literal(&Each.left),
+							) {
+								(true, Some(Text)) => {
+									vec![Predicate::Enum::Exact(Text)]
+								},
+
+								_ => {
+									vec![Predicate::Enum::Other(Text(
+										Expression,
+									))]
+								},
+							}
+						},
+					}
+				},
+
+				_ => vec![Predicate::Enum::Other(Text(Expression))],
+			}
 		},
 
-		Expr::MethodCall(Each) => match (Each.method.to_string().as_str(), Each.args.first()) {
-			("starts_with", Some(Value)) => match Literal(Value) {
-				Some(Text) => vec![Predicate::Enum::Prefix(Text)],
+		Expr::MethodCall(Each) => {
+			match (Each.method.to_string().as_str(), Each.args.first()) {
+				("starts_with", Some(Value)) => {
+					match Literal(Value) {
+						Some(Text) => vec![Predicate::Enum::Prefix(Text)],
 
-				None => vec![Predicate::Enum::Other(Text(Expression))],
-			},
+						None => vec![Predicate::Enum::Other(Text(Expression))],
+					}
+				},
 
-			("ends_with", Some(Value)) => match Literal(Value) {
-				Some(Text) => vec![Predicate::Enum::Suffix(Text)],
+				("ends_with", Some(Value)) => {
+					match Literal(Value) {
+						Some(Text) => vec![Predicate::Enum::Suffix(Text)],
 
-				None => vec![Predicate::Enum::Other(Text(Expression))],
-			},
+						None => vec![Predicate::Enum::Other(Text(Expression))],
+					}
+				},
 
-			_ => vec![Predicate::Enum::Other(Text(Expression))],
+				_ => vec![Predicate::Enum::Other(Text(Expression))],
+			}
 		},
 
 		_ => vec![Predicate::Enum::Other(Text(Expression))],
@@ -328,10 +379,12 @@ fn Arms(Statements:&[Stmt]) -> Vec<String> {
 /// The string literals one pattern names.
 fn Patterns(Pattern:&Pat) -> Vec<String> {
 	match Pattern {
-		Pat::Lit(Each) => match &Each.lit {
-			Lit::Str(Value) => vec![Value.value()],
+		Pat::Lit(Each) => {
+			match &Each.lit {
+				Lit::Str(Value) => vec![Value.value()],
 
-			_ => Vec::new(),
+				_ => Vec::new(),
+			}
 		},
 
 		Pat::Or(Each) => Each.cases.iter().flat_map(Patterns).collect(),
@@ -345,10 +398,12 @@ fn Patterns(Pattern:&Pat) -> Vec<String> {
 /// Whether an expression is the named binding.
 fn IsMethod(Expression:&Expr, Name:&str) -> bool {
 	match Expression {
-		Expr::Path(Each) => match Each.path.segments.last() {
-			Some(Value) => Value.ident.to_string() == Name,
+		Expr::Path(Each) => {
+			match Each.path.segments.last() {
+				Some(Value) => Value.ident.to_string() == Name,
 
-			None => false,
+				None => false,
+			}
 		},
 
 		_ => false,
@@ -358,10 +413,12 @@ fn IsMethod(Expression:&Expr, Name:&str) -> bool {
 /// The string literal an expression is, when it is one.
 fn Literal(Expression:&Expr) -> Option<String> {
 	match Expression {
-		Expr::Lit(Each) => match &Each.lit {
-			Lit::Str(Value) => Some(Value.value()),
+		Expr::Lit(Each) => {
+			match &Each.lit {
+				Lit::Str(Value) => Some(Value.value()),
 
-			_ => None,
+				_ => None,
+			}
 		},
 
 		_ => None,

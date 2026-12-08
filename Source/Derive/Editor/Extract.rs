@@ -1109,9 +1109,9 @@ fn Attempt(
 
 /// Collect every name the body appends to or assigns.
 ///
-/// Used only to decide which parameters need a `mut` binding. The consumer never
-/// sees the body, and a parameter that is never written must not be declared
-/// mutable - a warning the source does not earn.
+/// Used only to decide which parameters need a `mut` binding. The consumer
+/// never sees the body, and a parameter that is never written must not be
+/// declared mutable - a warning the source does not earn.
 fn Mutated(Instructions:&[Instruction], Into:&mut BTreeSet<String>) {
 	for Each in Instructions {
 		match Each {
@@ -1201,6 +1201,10 @@ fn ContainsThis(Value:&Expression) -> bool {
 		Expression::Invoke { Callee, Argument } => {
 			ContainsThis(Callee) || Argument.iter().any(ContainsThis)
 		},
+
+		// A closure captures its receiver lexically, so a body that reads
+		// `this` makes the value holding the closure a receiver read too.
+		Expression::Lambda { Body, .. } => ContainsThis(Body),
 
 		Expression::Call { Argument, .. }
 		| Expression::Method { Argument, .. }

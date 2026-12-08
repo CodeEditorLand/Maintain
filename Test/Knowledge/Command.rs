@@ -9,9 +9,9 @@
 //! ## Why it exists
 //!
 //! The existing catalogue takes the first string literal in the argument list.
-//! In this file the menu entry's `group` precedes its `command.id`, so that rule
-//! reports `z_ConfirmClose` as a command. Reading the object by property name is
-//! the fix, and this test is the counterexample the research cited.
+//! In this file the menu entry's `group` precedes its `command.id`, so that
+//! rule reports `z_ConfirmClose` as a command. Reading the object by property
+//! name is the fix, and this test is the counterexample the research cited.
 //!
 //! ## What it refuses
 //!
@@ -27,12 +27,15 @@ use Maintain::Derive::Command::Extract;
 #[test]
 fn Registration() {
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
-		"../../Dependency/Microsoft/Dependency/Editor/src/vs/workbench/browser/actions/windowActions.ts",
+		"../../Dependency/Microsoft/Dependency/Editor/src/vs/workbench/\
+		 browser/actions/windowActions.ts",
 	);
 
-	let Text = std::fs::read_to_string(&Root).expect("the pinned module is readable");
+	let Text =
+		std::fs::read_to_string(&Root).expect("the pinned module is readable");
 
-	let Found = Extract::Fn(&Text, "windowActions.ts").expect("the module is extracted");
+	let Found = Extract::Fn(&Text, "windowActions.ts")
+		.expect("the module is extracted");
 
 	let Command = "workbench.action.toggleConfirmBeforeClose";
 
@@ -54,10 +57,7 @@ fn Registration() {
 	);
 
 	assert!(
-		Found
-			.Contribution
-			.iter()
-			.all(|Each| Each.Command != "z_ConfirmClose"),
+		Found.Contribution.iter().all(|Each| Each.Command != "z_ConfirmClose"),
 		"a group name is never read as a command"
 	);
 }

@@ -2,9 +2,9 @@
 //!
 //! ## What this is
 //!
-//! The extraction witness: Mountain's real dispatcher and its domain modules are
-//! parsed, the `Try!` order is asserted, one domain's predicate and operations
-//! are compared, and the known discrepancies are counted.
+//! The extraction witness: Mountain's real dispatcher and its domain modules
+//! are parsed, the `Try!` order is asserted, one domain's predicate and
+//! operations are compared, and the known discrepancies are counted.
 //!
 //! ## Why it exists
 //!
@@ -20,8 +20,7 @@
 
 use std::path::PathBuf;
 
-use Maintain::Derive::Track::Extract;
-use Maintain::Derive::Track::Project::Predicate;
+use Maintain::Derive::Track::{Extract, Project::Predicate};
 
 /// Read the real dispatcher and assert what it states.
 #[test]
@@ -50,9 +49,9 @@ fn Dispatcher() {
 		"Keybinding.GetResolved".to_string()
 	)));
 
-	assert!(Keybinding
-		.Operation
-		.contains(&"Keybinding.GetResolved".to_string()));
+	assert!(
+		Keybinding.Operation.contains(&"Keybinding.GetResolved".to_string())
+	);
 
 	let FileWatcher = Domains
 		.iter()

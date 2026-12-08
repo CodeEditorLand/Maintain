@@ -27,10 +27,11 @@ fn Table() {
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("../../Common/Source/IPC/SkyEvent.rs");
 
-	let Text = std::fs::read_to_string(&Root).expect("the event table is readable");
+	let Text =
+		std::fs::read_to_string(&Root).expect("the event table is readable");
 
-	let Events =
-		Extract::Fn(&Text, "SkyEvent.rs", "DefineSkyEvents").expect("the table is extracted");
+	let Events = Extract::Fn(&Text, "SkyEvent.rs", "DefineSkyEvents")
+		.expect("the table is extracted");
 
 	assert!(
 		Events.len() > 20,
@@ -39,31 +40,32 @@ fn Table() {
 
 	assert!(
 		Events.iter().any(|Each| {
-			Each.Variant == "InputBoxShow" && Each.Wire == "sky://input-box/show"
+			Each.Variant == "InputBoxShow"
+				&& Each.Wire == "sky://input-box/show"
 		}),
 		"the input-box channel is derived from its variant"
 	);
 
 	assert!(
-		Events
-			.iter()
-			.any(|Each| Each.Variant == "UIShowMessageRequest"),
+		Events.iter().any(|Each| Each.Variant == "UIShowMessageRequest"),
 		"the request variants are in the same table"
 	);
 
 	let Provider = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("../../Mountain/Source/Environment/UserInterfaceProvider.rs");
 
-	let Source = std::fs::read_to_string(&Provider).expect("the provider is readable");
+	let Source =
+		std::fs::read_to_string(&Provider).expect("the provider is readable");
 
 	let Calls = Extract::Call(&Source, "UserInterfaceProvider.rs")
 		.expect("the call sites are extracted");
 
 	assert!(
-		Calls
-			.iter()
-			.any(|Each| Each.Variant == "InputBoxShow" && Each.Function == "ShowInputBox"),
-		"the emitter names the variant, and the enclosing function is the owner"
+		Calls.iter().any(|Each| {
+			Each.Variant == "InputBoxShow" && Each.Function == "ShowInputBox"
+		}),
+		"the emitter names the variant, and the enclosing function is the \
+		 owner"
 	);
 
 	let Routes = Extract::Closure(&Events, &Calls);
@@ -80,15 +82,16 @@ fn Table() {
 	let RelayPath = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("../../Sky/Source/Function/Sky/Bridge/InstallSimpleRelays.ts");
 
-	let RelayText =
-		std::fs::read_to_string(&RelayPath).expect("the relay table is readable");
+	let RelayText = std::fs::read_to_string(&RelayPath)
+		.expect("the relay table is readable");
 
 	let Pairs = Extract::Relay(&RelayText, "InstallSimpleRelays.ts")
 		.expect("the relays are extracted");
 
 	assert!(
 		Pairs.iter().any(|Each| {
-			Each.Source == "sky://input-box/show" && Each.Target == "cel:input-box:show"
+			Each.Source == "sky://input-box/show"
+				&& Each.Target == "cel:input-box:show"
 		}),
 		"the listener side forwards the emitted channel to a DOM event"
 	);

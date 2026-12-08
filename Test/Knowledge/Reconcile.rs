@@ -20,11 +20,13 @@
 
 use std::path::{Path, PathBuf};
 
-use Maintain::Identity::Profile;
-use Maintain::Knowledge::{Database, Export, Reconcile, Record, Scope, Table};
+use Maintain::{
+	Identity::Profile,
+	Knowledge::{Database, Export, Reconcile, Record, Scope, Table},
+};
 
 /// One record's canonical bytes.
-fn Bytes(Identity: &str) -> Vec<u8> {
+fn Bytes(Identity:&str) -> Vec<u8> {
 	serde_json::to_vec(&serde_json::json!({
 		"Schema": "Land.Protocol.Operation/0",
 		"Identity": Identity,
@@ -33,32 +35,34 @@ fn Bytes(Identity: &str) -> Vec<u8> {
 }
 
 /// Write a Plan holding these operation identities.
-fn Plan(Root: &Path, Identities: &[&str]) {
+fn Plan(Root:&Path, Identities:&[&str]) {
 	let Directory = Root.join("Target/Knowledge/Plan");
 
 	std::fs::create_dir_all(&Directory).expect("the plan directory is created");
 
-	let Store = Database::Type::Fn(&Directory.join("IPC.redb")).expect("the plan opens");
+	let Store = Database::Type::Fn(&Directory.join("IPC.redb"))
+		.expect("the plan opens");
 
 	let Metadata = Record::Metadata::Type {
-		Schema: Record::SCHEMA.to_string(),
+		Schema:Record::SCHEMA.to_string(),
 
-		Scope: Scope::Enum::Plan.Text().to_string(),
+		Scope:Scope::Enum::Plan.Text().to_string(),
 
-		Derivation: "Test".to_string(),
+		Derivation:"Test".to_string(),
 
-		Projection: "IPC".to_string(),
+		Projection:"IPC".to_string(),
 	};
 
-	let MetadataBytes = serde_json::to_vec(&Metadata).expect("the metadata serialises");
+	let MetadataBytes =
+		serde_json::to_vec(&Metadata).expect("the metadata serialises");
 
-	let mut Entries: Vec<(
+	let mut Entries:Vec<(
 		redb::TableDefinition<'static, &'static str, &'static [u8]>,
 		&str,
 		&[u8],
 	)> = vec![(Table::Metadata, Table::MetadataKey, &MetadataBytes)];
 
-	let Values: Vec<(String, Vec<u8>)> = Identities
+	let Values:Vec<(String, Vec<u8>)> = Identities
 		.iter()
 		.map(|Each| (format!("key:{Each}"), Bytes(Each)))
 		.collect();
@@ -71,26 +75,26 @@ fn Plan(Root: &Path, Identities: &[&str]) {
 }
 
 /// Write an Export holding receipts for these operation identities.
-fn Receipt(Root: &Path, Identities: &[&str]) {
+fn Receipt(Root:&Path, Identities:&[&str]) {
 	for Each in Identities {
 		let Value = Record::Receipt::Type {
-			Schema: Record::RECEIPT_SCHEMA.to_string(),
+			Schema:Record::RECEIPT_SCHEMA.to_string(),
 
-			Attempt: "attempt".to_string(),
+			Attempt:"attempt".to_string(),
 
-			Element: "Test".to_string(),
+			Element:"Test".to_string(),
 
-			Projection: "IPC".to_string(),
+			Projection:"IPC".to_string(),
 
-			Operation: Each.to_string(),
+			Operation:Each.to_string(),
 
-			Artifact: "Target/Knowledge/Plan/IPCStat.ts".to_string(),
+			Artifact:"Target/Knowledge/Plan/IPCStat.ts".to_string(),
 
-			Bytes: 0,
+			Bytes:0,
 
-			Status: "Generated".to_string(),
+			Status:"Generated".to_string(),
 
-			Evidence: "Test".to_string(),
+			Evidence:"Test".to_string(),
 		};
 
 		Export::Fn(Root, &Value).expect("the receipt is written");
@@ -98,36 +102,34 @@ fn Receipt(Root: &Path, Identities: &[&str]) {
 }
 
 /// Write a receipt whose status is not a success status.
-fn WriteFailedReceipt(Root: &Path, Identity: &str) {
+fn WriteFailedReceipt(Root:&Path, Identity:&str) {
 	let Value = Record::Receipt::Type {
-		Schema: Record::RECEIPT_SCHEMA.to_string(),
+		Schema:Record::RECEIPT_SCHEMA.to_string(),
 
-		Attempt: "attempt".to_string(),
+		Attempt:"attempt".to_string(),
 
-		Element: "Test".to_string(),
+		Element:"Test".to_string(),
 
-		Projection: "IPC".to_string(),
+		Projection:"IPC".to_string(),
 
-		Operation: Identity.to_string(),
+		Operation:Identity.to_string(),
 
-		Artifact: "Target/Knowledge/Plan/IPCStat.ts".to_string(),
+		Artifact:"Target/Knowledge/Plan/IPCStat.ts".to_string(),
 
-		Bytes: 0,
+		Bytes:0,
 
-		Status: "Failed".to_string(),
+		Status:"Failed".to_string(),
 
-		Evidence: "Test".to_string(),
+		Evidence:"Test".to_string(),
 	};
 
 	Export::Fn(Root, &Value).expect("the receipt is written");
 }
 
 /// A unique root for one test run.
-fn Root(Name: &str) -> PathBuf {
-	std::env::temp_dir().join(format!(
-		"Maintain-Reconcile-{}-{Name}",
-		std::process::id()
-	))
+fn Root(Name:&str) -> PathBuf {
+	std::env::temp_dir()
+		.join(format!("Maintain-Reconcile-{}-{Name}", std::process::id()))
 }
 
 /// A matching pair reports no difference.

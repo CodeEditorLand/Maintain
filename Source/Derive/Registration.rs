@@ -9,8 +9,8 @@
 //!
 //! R11 established that Microsoft already supplies the boundaries Land was
 //! reconstructing. A registration is one of them, and it is addressable without
-//! interpreting the implementation behind it - which is exactly the kind of fact
-//! a materializer can intervene at and a qualification can check.
+//! interpreting the implementation behind it - which is exactly the kind of
+//! fact a materializer can intervene at and a qualification can check.
 //!
 //! ## What it refuses
 //!

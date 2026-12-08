@@ -25,7 +25,11 @@ use syn::parse::{Parse, ParseStream};
 use super::Project::{Call, Event, Relay, Route};
 
 /// Read one event table.
-pub fn Fn(Text:&str, Path:&str, Macro:&str) -> Result<Vec<Event::Struct>, Vec<String>> {
+pub fn Fn(
+	Text:&str,
+	Path:&str,
+	Macro:&str,
+) -> Result<Vec<Event::Struct>, Vec<String>> {
 	let Source = match syn::parse_file(Text) {
 		Ok(Each) => Each,
 
@@ -36,24 +40,28 @@ pub fn Fn(Text:&str, Path:&str, Macro:&str) -> Result<Vec<Event::Struct>, Vec<St
 
 	for Each in &Source.items {
 		match Each {
-			syn::Item::Macro(Value) => match Value.mac.path.is_ident(Macro) {
-				true => {
-					let Table = match Value.mac.parse_body::<Table>() {
-						Ok(Each) => Each,
+			syn::Item::Macro(Value) => {
+				match Value.mac.path.is_ident(Macro) {
+					true => {
+						let Table = match Value.mac.parse_body::<Table>() {
+							Ok(Each) => Each,
 
-						Err(Each) => {
-							return Err(vec![format!("{Path}: {Each}")]);
-						},
-					};
+							Err(Each) => {
+								return Err(vec![format!("{Path}: {Each}")]);
+							},
+						};
 
-					return Ok(Table
-						.Pair
-						.into_iter()
-						.map(|(Variant, Wire)| Event::Struct { Variant, Wire })
-						.collect());
-				},
+						return Ok(Table
+							.Pair
+							.into_iter()
+							.map(|(Variant, Wire)| {
+								Event::Struct { Variant, Wire }
+							})
+							.collect());
+					},
 
-				false => {},
+					false => {},
+				}
 			},
 
 			_ => {},
@@ -109,9 +117,12 @@ pub fn Relay(Text:&str, Path:&str) -> Result<Vec<Relay::Struct>, Vec<String>> {
 /// The relay selection pass.
 struct RelayExtractor;
 
-impl crate::Derive::Editor::Parse::Visit<Vec<Relay::Struct>> for RelayExtractor {
+impl crate::Derive::Editor::Parse::Visit<Vec<Relay::Struct>>
+	for RelayExtractor
+{
 	fn Fn(
 		&self,
+
 		Program:&oxc_ast::ast::Program<'_>,
 	) -> Result<Vec<Relay::Struct>, Vec<String>> {
 		let mut Pairs:Vec<Relay::Struct> = Vec::new();
@@ -121,9 +132,11 @@ impl crate::Derive::Editor::Parse::Visit<Vec<Relay::Struct>> for RelayExtractor 
 				oxc_ast::ast::Statement::VariableDeclaration(Value) => {
 					for Declarator in &Value.declarations {
 						match &Declarator.init {
-							Some(oxc_ast::ast::Expression::ArrayExpression(Array)) => {
-								Collect(&Array.elements, &mut Pairs)
-							},
+							Some(
+								oxc_ast::ast::Expression::ArrayExpression(
+									Array,
+								),
+							) => Collect(&Array.elements, &mut Pairs),
 
 							_ => {},
 						}
@@ -141,25 +154,30 @@ impl crate::Derive::Editor::Parse::Visit<Vec<Relay::Struct>> for RelayExtractor 
 /// Collect the relay pairs from one array of arrays.
 fn Collect<'a>(
 	Elements:&'a [oxc_ast::ast::ArrayExpressionElement<'a>],
+
 	Pairs:&mut Vec<Relay::Struct>,
 ) {
 	for Each in Elements {
 		let Inner = match Each {
-			oxc_ast::ast::ArrayExpressionElement::ArrayExpression(Value) => Value,
-
-			_ => continue,
-		};
-
-		let Source = match Inner.elements.first() {
-			Some(oxc_ast::ast::ArrayExpressionElement::StringLiteral(Value)) => {
-				Value.value.as_str().to_string()
+			oxc_ast::ast::ArrayExpressionElement::ArrayExpression(Value) => {
+				Value
 			},
 
 			_ => continue,
 		};
 
+		let Source = match Inner.elements.first() {
+			Some(oxc_ast::ast::ArrayExpressionElement::StringLiteral(
+				Value,
+			)) => Value.value.as_str().to_string(),
+
+			_ => continue,
+		};
+
 		let Target = match Inner.elements.get(1) {
-			Some(oxc_ast::ast::ArrayExpressionElement::CallExpression(Value)) => {
+			Some(oxc_ast::ast::ArrayExpressionElement::CallExpression(
+				Value,
+			)) => {
 				match Value.arguments.first().and_then(Channel) {
 					Some(Each) => Each.to_string(),
 
@@ -177,7 +195,9 @@ fn Collect<'a>(
 /// The string literal an argument is, when it is one.
 fn Channel<'a>(Argument:&'a oxc_ast::ast::Argument<'a>) -> Option<&'a str> {
 	match Argument {
-		oxc_ast::ast::Argument::StringLiteral(Value) => Some(Value.value.as_str()),
+		oxc_ast::ast::Argument::StringLiteral(Value) => {
+			Some(Value.value.as_str())
+		},
 
 		_ => None,
 	}
@@ -187,15 +207,19 @@ fn Channel<'a>(Argument:&'a oxc_ast::ast::Argument<'a>) -> Option<&'a str> {
 ///
 /// A call whose variant the table does not state yields no route: the join is
 /// the fact, and half a fact is not one.
-pub fn Closure(Events:&[Event::Struct], Calls:&[Call::Struct]) -> Vec<Route::Struct> {
+pub fn Closure(
+	Events:&[Event::Struct],
+	Calls:&[Call::Struct],
+) -> Vec<Route::Struct> {
 	let mut Routes:Vec<Route::Struct> = Vec::new();
 
 	for Each in Calls {
-		let Wire = match Events.iter().find(|Value| Value.Variant == Each.Variant) {
-			Some(Value) => Value.Wire.clone(),
+		let Wire =
+			match Events.iter().find(|Value| Value.Variant == Each.Variant) {
+				Some(Value) => Value.Wire.clone(),
 
-			None => continue,
-		};
+				None => continue,
+			};
 
 		Routes.push(Route::Struct {
 			Variant:Each.Variant.clone(),
@@ -238,10 +262,12 @@ pub fn Call(Text:&str, Path:&str) -> Result<Vec<Call::Struct>, Vec<String>> {
 fn Walk(Block:&syn::Block, Function:&str, Calls:&mut Vec<Call::Struct>) {
 	for Each in &Block.stmts {
 		match Each {
-			syn::Stmt::Local(Value) => match &Value.init {
-				Some(Value) => Visit(&Value.expr, Function, Calls),
+			syn::Stmt::Local(Value) => {
+				match &Value.init {
+					Some(Value) => Visit(&Value.expr, Function, Calls),
 
-				None => {},
+					None => {},
+				}
 			},
 
 			syn::Stmt::Expr(Value, _) => Visit(Value, Function, Calls),
@@ -256,14 +282,18 @@ fn Visit(Expression:&syn::Expr, Function:&str, Calls:&mut Vec<Call::Struct>) {
 	match Expression {
 		syn::Expr::MethodCall(Value) => {
 			match Value.method.to_string().as_str() {
-				"AsStr" => match Variant(&Value.receiver) {
-					Some(Name) => Calls.push(Call::Struct {
-						Variant:Name,
+				"AsStr" => {
+					match Variant(&Value.receiver) {
+						Some(Name) => {
+							Calls.push(Call::Struct {
+								Variant:Name,
 
-						Function:Function.to_string(),
-					}),
+								Function:Function.to_string(),
+							})
+						},
 
-					None => {},
+						None => {},
+					}
 				},
 
 				_ => {},
@@ -307,7 +337,8 @@ fn Variant(Expression:&syn::Expr) -> Option<String> {
 				.map(|Each| Each.ident.to_string())
 				.collect();
 
-			match Segments.len() >= 3 && Segments[Segments.len() - 2] == "Enum" {
+			match Segments.len() >= 3 && Segments[Segments.len() - 2] == "Enum"
+			{
 				true => Some(Segments[Segments.len() - 1].clone()),
 
 				false => None,

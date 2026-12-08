@@ -13,7 +13,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A digest claim: the cache records a version string, not an artifact digest.
+//! - A digest claim: the cache records a version string, not an artifact
+//!   digest.
 //! - A "latest" reading: the entry is what is on disk, not what is available.
 
 use serde::{Deserialize, Serialize};

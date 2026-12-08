@@ -7,9 +7,9 @@
 //!
 //! ## Why it exists
 //!
-//! The extraction is only useful if it reads the form Microsoft actually writes.
-//! A fixture written against a remembered shape would pass while the real file
-//! produced nothing.
+//! The extraction is only useful if it reads the form Microsoft actually
+//! writes. A fixture written against a remembered shape would pass while the
+//! real file produced nothing.
 //!
 //! ## What it refuses
 //!
@@ -24,7 +24,8 @@ use Maintain::Derive::Registration::Extract;
 #[test]
 fn ReadsUpstreamRegistrations() {
 	let Path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
-		"../../Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.common.services.ts",
+		"../../Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/\
+		 common/extHost.common.services.ts",
 	);
 
 	let Text = std::fs::read_to_string(&Path).expect("the module is readable");
@@ -48,8 +49,5 @@ fn ReadsUpstreamRegistrations() {
 		"a delayed registration keeps its lifecycle"
 	);
 
-	assert!(
-		Records.len() >= 30,
-		"the module registers many services, not one"
-	);
+	assert!(Records.len() >= 30, "the module registers many services, not one");
 }

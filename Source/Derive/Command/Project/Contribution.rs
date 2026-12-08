@@ -7,8 +7,8 @@
 //! ## Why it exists
 //!
 //! A menu contribution is not a command implementation. The pinned source
-//! contains an entry whose `group` is `z_ConfirmClose` and whose `command.id` is
-//! `workbench.action.toggleConfirmBeforeClose`; a text-based extractor that
+//! contains an entry whose `group` is `z_ConfirmClose` and whose `command.id`
+//! is `workbench.action.toggleConfirmBeforeClose`; a text-based extractor that
 //! takes the first literal reports the group as the command.
 //!
 //! ## What it refuses

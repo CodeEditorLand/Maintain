@@ -8,8 +8,8 @@
 //! ## Why it exists
 //!
 //! The dependency-injection graph is the boundary Land wants to intervene at.
-//! A registration is the edge: a contract, the implementation that satisfies it,
-//! and when the container creates it. None of that requires reading the
+//! A registration is the edge: a contract, the implementation that satisfies
+//! it, and when the container creates it. None of that requires reading the
 //! implementation's behaviour.
 //!
 //! ## What it refuses

@@ -7,9 +7,10 @@
 //!
 //! ## Why it exists
 //!
-//! This is the R23 finding as an executable check. The cache holds a newer patch
-//! under the same major directory, so "Node 24 is vendored" is true while "Node
-//! 24.22.3 is vendored" is false - and only a resolution can tell the two apart.
+//! This is the R23 finding as an executable check. The cache holds a newer
+//! patch under the same major directory, so "Node 24 is vendored" is true while
+//! "Node 24.22.3 is vendored" is false - and only a resolution can tell the two
+//! apart.
 //!
 //! ## What it refuses
 //!
@@ -28,22 +29,20 @@ fn ResolvesPinnedRuntime() {
 
 	let Text = std::fs::read_to_string(&Path).expect("the cache is readable");
 
-	let Entries = Extract::Fn(&Text, "Cache.json").expect("the cache is parsed");
+	let Entries =
+		Extract::Fn(&Text, "Cache.json").expect("the cache is parsed");
 
 	assert!(
-		Entries
-			.iter()
-			.any(|Each| Each.Arch == "aarch64-apple-darwin" && Each.Major == 24),
+		Entries.iter().any(|Each| {
+			Each.Arch == "aarch64-apple-darwin" && Each.Major == 24
+		}),
 		"the local architecture has a v24 entry"
 	);
 
 	let Pinned = Resolve::Fn(&Entries, "24.22.3", "aarch64-apple-darwin")
 		.expect("the requirement resolves");
 
-	assert!(
-		!Pinned.Satisfied,
-		"a newer patch does not satisfy an exact pin"
-	);
+	assert!(!Pinned.Satisfied, "a newer patch does not satisfy an exact pin");
 
 	assert_eq!(
 		Pinned.Actual.as_deref(),
@@ -52,8 +51,10 @@ fn ResolvesPinnedRuntime() {
 	);
 
 	let Held = match Pinned.Actual.as_deref() {
-		Some(Each) => Resolve::Fn(&Entries, Each, "aarch64-apple-darwin")
-			.expect("the held version resolves"),
+		Some(Each) => {
+			Resolve::Fn(&Entries, Each, "aarch64-apple-darwin")
+				.expect("the held version resolves")
+		},
 
 		None => panic!("a v24 entry exists"),
 	};

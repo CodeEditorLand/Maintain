@@ -2,8 +2,8 @@
 //!
 //! ## What this is
 //!
-//! Reads SideCar's `Cache.json` into runtime entries: `<arch>/NODE/<major>` keys
-//! and `v<full>` values.
+//! Reads SideCar's `Cache.json` into runtime entries: `<arch>/NODE/<major>`
+//! keys and `v<full>` values.
 //!
 //! ## Why it exists
 //!
@@ -68,9 +68,7 @@ pub fn Fn(Text:&str, Path:&str) -> Type<Vec<Entry::Struct>> {
 	}
 
 	Out.sort_by(|Left, Right| {
-		Left.Arch
-			.cmp(&Right.Arch)
-			.then(Left.Major.cmp(&Right.Major))
+		Left.Arch.cmp(&Right.Arch).then(Left.Major.cmp(&Right.Major))
 	});
 
 	Ok(Out)

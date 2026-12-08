@@ -25,7 +25,15 @@
 use std::path::Path;
 
 use crate::Runtime::Error::Result::Type;
-use super::{Contract, Identity, Product, Reconcile, RouteManifest, Sync, Verb};
+use super::{
+	Contract,
+	Identity,
+	Product,
+	Reconcile,
+	RouteManifest,
+	Sync,
+	Verb,
+};
 
 /// Run one code-generation operation over the tree.
 ///

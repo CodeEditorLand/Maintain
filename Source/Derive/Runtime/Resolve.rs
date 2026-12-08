@@ -2,15 +2,15 @@
 //!
 //! ## What this is
 //!
-//! Answers one question: does this architecture's cache hold exactly the version
-//! a construction requires?
+//! Answers one question: does this architecture's cache hold exactly the
+//! version a construction requires?
 //!
 //! ## Why it exists
 //!
 //! The cache is keyed by major and its values move with every patch bump. A
 //! construction that recorded "Node 24" would be reproducible in name only; the
-//! resolution makes the difference between the pin and the artifact a value that
-//! can be asserted, printed and stored.
+//! resolution makes the difference between the pin and the artifact a value
+//! that can be asserted, printed and stored.
 //!
 //! ## What it refuses
 //!
@@ -23,7 +23,9 @@ use crate::Runtime::Error::{Enum, Result::Type};
 /// Check one exact requirement against one architecture.
 pub fn Fn(
 	Entries:&[Entry::Struct],
+
 	Requirement:&str,
+
 	Arch:&str,
 ) -> Type<Resolution::Struct> {
 	let Requirement = Requirement.trim_start_matches('v').to_string();

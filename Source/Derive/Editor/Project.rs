@@ -309,9 +309,9 @@ pub struct Parameter {
 
 	/// Whether the body writes to it, so the binding must be `mut`.
 	///
-	/// The consumer never sees the body, so it cannot decide this itself - and a
-	/// parameter that is never written must not be declared mutable, which would
-	/// be a warning the source does not earn.
+	/// The consumer never sees the body, so it cannot decide this itself - and
+	/// a parameter that is never written must not be declared mutable, which
+	/// would be a warning the source does not earn.
 	#[serde(default)]
 	pub Mutable:bool,
 }
@@ -618,9 +618,9 @@ pub enum Expression {
 	/// A closure value: `(v) => body`.
 	///
 	/// The consumer spells it `Box::new(move |v| body)`, matching the
-	/// `Box<dyn Fn>` representation a callback parameter already has. A lambda is
-	/// a value, so it must be storable and returnable - which is why it is boxed
-	/// rather than left as a bare closure.
+	/// `Box<dyn Fn>` representation a callback parameter already has. A lambda
+	/// is a value, so it must be storable and returnable - which is why it is
+	/// boxed rather than left as a bare closure.
 	Lambda {
 		/// The parameter name, in upstream spelling.
 		Parameter:String,

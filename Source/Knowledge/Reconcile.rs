@@ -20,8 +20,7 @@
 //! - A guessed operation: the join is the `Identity` and `Operation` fields,
 //!   read from the records themselves.
 
-use std::collections::HashSet;
-use std::path::Path;
+use std::{collections::HashSet, path::Path};
 
 use super::{Reader, Record, Scope, Table};
 use crate::Runtime::Error::{Enum, Result::Type};
@@ -93,16 +92,11 @@ pub fn Fn(LandRoot:&Path) -> Type<Record::Reconciliation::Type> {
 		.cloned()
 		.collect();
 
-	let Stale:Vec<String> = Names
-		.iter()
-		.filter(|Each| !Carried.contains(*Each))
-		.cloned()
-		.collect();
+	let Stale:Vec<String> =
+		Names.iter().filter(|Each| !Carried.contains(*Each)).cloned().collect();
 
-	let Failed:Vec<String> = Failed
-		.into_iter()
-		.filter(|Each| Carried.contains(Each))
-		.collect();
+	let Failed:Vec<String> =
+		Failed.into_iter().filter(|Each| Carried.contains(Each)).collect();
 
 	Ok(Record::Reconciliation::Type {
 		Plan:PlanPath.display().to_string(),
@@ -127,15 +121,17 @@ fn Field(Bytes:&[u8], Name:&str) -> Type<String> {
 		Ok(Each) => Each,
 
 		Err(Each) => {
-			return Err(Enum::Refused(format!("a record does not decode: {Each}")));
+			return Err(Enum::Refused(format!(
+				"a record does not decode: {Each}"
+			)));
 		},
 	};
 
 	match Value.get(Name).and_then(|Each| Each.as_str()) {
 		Some(Each) => Ok(Each.to_string()),
 
-		None => Err(Enum::Refused(format!(
-			"a record has no string field `{Name}`"
-		))),
+		None => {
+			Err(Enum::Refused(format!("a record has no string field `{Name}`")))
+		},
 	}
 }

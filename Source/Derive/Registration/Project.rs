@@ -6,9 +6,10 @@
 //!
 //! ## Why it exists
 //!
-//! A registration is a durable architectural fact about the upstream, not a fact
-//! about one construction: it survives a rebuild and can be compared across
-//! revisions, which is what makes an intervention at this boundary checkable.
+//! A registration is a durable architectural fact about the upstream, not a
+//! fact about one construction: it survives a rebuild and can be compared
+//! across revisions, which is what makes an intervention at this boundary
+//! checkable.
 //!
 //! ## What it refuses
 //!

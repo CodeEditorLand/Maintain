@@ -21,12 +21,12 @@
 //!   unresolved unless it is a string literal.
 //! - A guessed property: `command.id` is read by name, not by position.
 //!
-//! Implementation detail: `Ident`, `Text` and `Property` are used by `Fn` alone.
+//! Implementation detail: `Ident`, `Text` and `Property` are used by `Fn`
+//! alone.
 
 use oxc_ast::ast;
 
 use crate::Derive::Editor::Parse;
-
 use super::Project::{Contribution, Extraction, Registration};
 
 /// Read one module's registration facts.
@@ -38,7 +38,11 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Extraction::Struct, Vec<String>> {
 struct Extractor;
 
 impl Parse::Visit<Extraction::Struct> for Extractor {
-	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Extraction::Struct, Vec<String>> {
+	fn Fn(
+		&self,
+
+		Program:&ast::Program<'_>,
+	) -> Result<Extraction::Struct, Vec<String>> {
 		let mut Registration:Vec<Registration::Struct> = Vec::new();
 
 		let mut Contribution:Vec<Contribution::Struct> = Vec::new();
@@ -47,18 +51,20 @@ impl Parse::Visit<Extraction::Struct> for Extractor {
 
 		for Each in &Program.body {
 			match Each {
-				ast::Statement::ExpressionStatement(Value) => {
-					let Call = match &Value.expression {
+				ast::Statement::ExpressionStatement(Statement) => {
+					let Call = match &Statement.expression {
 						ast::Expression::CallExpression(Call) => Call,
 
 						_ => continue,
 					};
 
 					let (Object, Called) = match &Call.callee {
-						ast::Expression::StaticMemberExpression(Member) => (
-							Ident(&Member.object).unwrap_or_default(),
-							Member.property.name.as_str().to_string(),
-						),
+						ast::Expression::StaticMemberExpression(Member) => {
+							(
+								Ident(&Member.object).unwrap_or_default(),
+								Member.property.name.as_str().to_string(),
+							)
+						},
 
 						_ => continue,
 					};
@@ -66,17 +72,22 @@ impl Parse::Visit<Extraction::Struct> for Extractor {
 					match (Object.as_str(), Called.as_str()) {
 						("CommandsRegistry", "registerCommand") => {
 							match Call.arguments.first().and_then(Text) {
-								Some(Command) => Registration.push(Registration::Struct {
-									Kind:"Command".to_string(),
+								Some(Command) => {
+									Registration.push(Registration::Struct {
+										Kind:"Command".to_string(),
 
-									Command:Command.to_string(),
+										Command:Command.to_string(),
 
-									Detail:None,
-								}),
+										Detail:None,
+									})
+								},
 
-								None => Unresolved.push(format!(
-									"{Object}.{Called}: command id is not a string literal"
-								)),
+								None => {
+									Unresolved.push(format!(
+										"{Object}.{Called}: command id is not \
+										 a string literal"
+									))
+								},
 							}
 						},
 
@@ -95,21 +106,27 @@ impl Parse::Visit<Extraction::Struct> for Extractor {
 									})
 								},
 
-								_ => Unresolved.push(format!(
-									"{Object}.{Called}: alias is not two string literals"
-								)),
+								_ => {
+									Unresolved.push(format!(
+										"{Object}.{Called}: alias is not two \
+										 string literals"
+									))
+								},
 							}
 						},
 
 						("MenuRegistry", "appendMenuItem") => {
 							let Menu = match Call.arguments.first() {
-								Some(ast::Argument::StaticMemberExpression(Member)) => {
-									Member.property.name.as_str().to_string()
-								},
+								Some(
+									ast::Argument::StaticMemberExpression(
+										Member,
+									),
+								) => Member.property.name.as_str().to_string(),
 
 								_ => {
 									Unresolved.push(format!(
-										"{Object}.{Called}: menu identity is not a member expression"
+										"{Object}.{Called}: menu identity is \
+										 not a member expression"
 									));
 
 									continue;
@@ -117,23 +134,31 @@ impl Parse::Visit<Extraction::Struct> for Extractor {
 							};
 
 							let Body = match Call.arguments.get(1) {
-								Some(ast::Argument::ObjectExpression(Body)) => Body,
+								Some(ast::Argument::ObjectExpression(Body)) => {
+									Body
+								},
 
 								_ => {
 									Unresolved.push(format!(
-										"{Object}.{Called}: entry is not an object literal"
+										"{Object}.{Called}: entry is not an \
+										 object literal"
 									));
 
 									continue;
 								},
 							};
 
-							let Group =
-								Property(Body, "group").and_then(Value).map(str::to_string);
+							let Group = Property(Body, "group")
+								.and_then(Value)
+								.map(str::to_string);
 
 							let Command = match Property(Body, "command") {
-								Some(ast::Expression::ObjectExpression(Inner)) => {
-									Property(Inner, "id").and_then(Value).map(str::to_string)
+								Some(ast::Expression::ObjectExpression(
+									Inner,
+								)) => {
+									Property(Inner, "id")
+										.and_then(Value)
+										.map(str::to_string)
 								},
 
 								_ => None,
@@ -150,9 +175,12 @@ impl Parse::Visit<Extraction::Struct> for Extractor {
 									})
 								},
 
-								None => Unresolved.push(format!(
-									"{Object}.{Called}: entry has no resolvable command id"
-								)),
+								None => {
+									Unresolved.push(format!(
+										"{Object}.{Called}: entry has no \
+										 resolvable command id"
+									))
+								},
 							}
 						},
 
@@ -164,20 +192,16 @@ impl Parse::Visit<Extraction::Struct> for Extractor {
 			}
 		}
 
-		Ok(Extraction::Struct {
-			Registration,
-
-			Contribution,
-
-			Unresolved,
-		})
+		Ok(Extraction::Struct { Registration, Contribution, Unresolved })
 	}
 }
 
 /// The identifier an expression is, when it is a bare one.
 fn Ident(Expression:&ast::Expression<'_>) -> Option<String> {
 	match Expression {
-		ast::Expression::Identifier(Value) => Some(Value.name.as_str().to_string()),
+		ast::Expression::Identifier(Value) => {
+			Some(Value.name.as_str().to_string())
+		},
 
 		_ => None,
 	}
@@ -211,12 +235,16 @@ fn Property<'a>(
 		match Each {
 			ast::ObjectPropertyKind::ObjectProperty(Value) => {
 				let Key = match &Value.key {
-					ast::PropertyKey::StaticIdentifier(Ident) => Ident.name.as_str(),
+					ast::PropertyKey::StaticIdentifier(Ident) => {
+						Ident.name.as_str()
+					},
 
 					// `PropertyKey` inherits the expression variants, so a
 					// quoted key is a `StringLiteral` and not a separate
 					// static variant.
-					ast::PropertyKey::StringLiteral(Text) => Text.value.as_str(),
+					ast::PropertyKey::StringLiteral(Text) => {
+						Text.value.as_str()
+					},
 
 					_ => continue,
 				};

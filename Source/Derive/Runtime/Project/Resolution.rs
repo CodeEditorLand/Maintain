@@ -7,9 +7,9 @@
 //!
 //! ## Why it exists
 //!
-//! "Node 24 is vendored" and "Node 24.22.3 is vendored" are different facts. The
-//! difference is the whole of R23, and it is invisible while the cache is read
-//! by directory name.
+//! "Node 24 is vendored" and "Node 24.22.3 is vendored" are different facts.
+//! The difference is the whole of R23, and it is invisible while the cache is
+//! read by directory name.
 //!
 //! ## What it refuses
 //!

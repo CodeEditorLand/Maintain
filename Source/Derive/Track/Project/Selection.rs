@@ -8,10 +8,10 @@
 //!
 //! ## Why it exists
 //!
-//! The dispatcher returns an error when a predicate matches and the handler does
-//! not - so a claim without a handler is a reachable failure, and a handler
-//! without a claim is dead code. Both are findings, and neither is visible from
-//! either file alone.
+//! The dispatcher returns an error when a predicate matches and the handler
+//! does not - so a claim without a handler is a reachable failure, and a
+//! handler without a claim is dead code. Both are findings, and neither is
+//! visible from either file alone.
 //!
 //! ## What it refuses
 //!

@@ -34,6 +34,7 @@ struct Extractor;
 impl Parse::Visit<Vec<Service::Struct>> for Extractor {
 	fn Fn(
 		&self,
+
 		Program:&ast::Program<'_>,
 	) -> Result<Vec<Service::Struct>, Vec<String>> {
 		let mut Out:Vec<Service::Struct> = Vec::new();
@@ -87,26 +88,22 @@ fn Record(Each:&ast::CallExpression<'_>, Out:&mut Vec<Service::Struct>) {
 	};
 
 	let Lifecycle = match Each.arguments.get(2).and_then(Name) {
-		Some(Each) => match Each.rsplit('.').next() {
-			Some(Each) => Each.to_string(),
+		Some(Each) => {
+			match Each.rsplit('.').next() {
+				Some(Each) => Each.to_string(),
 
-			None => return,
+				None => return,
+			}
 		},
 
 		None => return,
 	};
 
-	Out.push(Service::Struct {
-		Service,
-
-		Implementation,
-
-		Lifecycle,
-	});
+	Out.push(Service::Struct { Service, Implementation, Lifecycle });
 }
 
 /// The name a callee expression denotes.
-fn Callee(Value:&ast::Expression<'_>) -> Option<&str> {
+fn Callee<'a>(Value:&'a ast::Expression<'a>) -> Option<&'a str> {
 	match Value {
 		ast::Expression::Identifier(Each) => Some(Each.name.as_str()),
 

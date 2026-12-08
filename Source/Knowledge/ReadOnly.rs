@@ -64,9 +64,8 @@ impl Type {
 			.open_table(Table)
 			.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
 
-		let Range = Each
-			.iter()
-			.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
+		let Range =
+			Each.iter().map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
 
 		let mut Pairs:Vec<(String, Vec<u8>)> = Vec::new();
 

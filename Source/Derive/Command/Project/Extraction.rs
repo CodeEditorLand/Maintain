@@ -14,7 +14,8 @@
 //! ## What it refuses
 //!
 //! - A silent omission: every unclassified call is listed.
-//! - A total: the record does not claim the module's registrations are complete.
+//! - A total: the record does not claim the module's registrations are
+//!   complete.
 
 use serde::{Deserialize, Serialize};
 
