@@ -25,7 +25,7 @@
 use std::path::Path;
 
 use crate::Runtime::Error::Result::Type;
-use super::{Identity, Product, RouteManifest, Sync, Verb};
+use super::{Contract, Identity, Product, RouteManifest, Sync, Verb};
 
 /// Run one code-generation operation over the tree.
 ///
@@ -44,5 +44,7 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
 		Verb::Enum::Route => RouteManifest::Fn(LandRoot, DryRun),
 
 		Verb::Enum::Sync => Sync::Fn(LandRoot, DryRun),
+
+		Verb::Enum::Contract => Contract::Fn(LandRoot, DryRun),
 	}
 }

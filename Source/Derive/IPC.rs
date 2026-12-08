@@ -26,4 +26,6 @@
 
 pub mod Extract;
 
+pub mod Identity;
+
 pub mod Project;

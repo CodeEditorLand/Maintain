@@ -40,4 +40,8 @@ pub enum Enum {
 	/// Emit the handler registry and the Sky channel mirror.
 	#[value(name = "Sync")]
 	Sync,
+
+	/// Extract one upstream operation and write its Plan.
+	#[value(name = "Contract")]
+	Contract,
 }

@@ -50,3 +50,7 @@ pub struct Operation {
 	/// A classification, when a declared policy states one.
 	pub Effect:Option<String>,
 }
+
+impl crate::Identity::Canonical::sealed::Sealed for Operation {}
+
+impl crate::Identity::Canonical::Value for Operation {}
