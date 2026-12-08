@@ -162,9 +162,14 @@ fn Record(
 			}
 		},
 
-		// A `services.set` call states no lifecycle; the instance already
-		// exists.
-		None => "Instance".to_string(),
+		// A `services.set` call states no lifecycle because the instance already
+		// exists; a `registerSingleton` with no third argument does not state one
+		// either, and conflating the two would invent a fact.
+		None => match Kind {
+			"Collection" => "Instance".to_string(),
+
+			_ => "Unspecified".to_string(),
+		},
 	};
 
 	Out.push(Service::Struct {
