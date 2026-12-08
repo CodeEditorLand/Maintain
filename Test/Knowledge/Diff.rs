@@ -61,10 +61,7 @@ fn ReadsSelectableBackends() {
 		"coverage is counted at the member level: four members exist"
 	);
 
-	assert_eq!(
-		Receipt.Recognized, 4,
-		"all four members are read"
-	);
+	assert_eq!(Receipt.Recognized, 4, "all four members are read");
 
 	assert_eq!(
 		Receipt.Unsupported, 0,

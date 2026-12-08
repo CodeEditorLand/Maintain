@@ -61,11 +61,7 @@ struct Extractor;
 
 impl Parse::Visit<Found> for Extractor {
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Found, Vec<String>> {
-		let mut Out = Found {
-			Records:Vec::new(),
-
-			Candidate:0,
-		};
+		let mut Out = Found { Records:Vec::new(), Candidate:0 };
 
 		for Each in &Program.body {
 			Statement(Each, &mut Out);

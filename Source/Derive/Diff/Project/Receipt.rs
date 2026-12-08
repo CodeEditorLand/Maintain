@@ -8,9 +8,9 @@
 //! ## Why it exists
 //!
 //! This extractor once matched neither the export wrapper nor the `satisfies`
-//! expression and returned **nothing** while the test that should have caught it
-//! asserted four names it never reached. A receipt makes that failure loud: one
-//! candidate, zero recognized.
+//! expression and returned **nothing** while the test that should have caught
+//! it asserted four names it never reached. A receipt makes that failure loud:
+//! one candidate, zero recognized.
 //!
 //! ## What it refuses
 //!
