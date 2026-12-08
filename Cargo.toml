@@ -51,6 +51,10 @@ path = "Test/Knowledge/Extraction.rs"
 name = "Track"
 path = "Test/Knowledge/Track.rs"
 
+[[test]]
+name = "Command"
+path = "Test/Knowledge/Command.rs"
+
 [build-dependencies]
 git2 = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
