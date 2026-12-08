@@ -84,7 +84,7 @@ pub mod Snapshot;
 /// move the bytes must not be in the record at all.
 ///
 /// The order of the fields below is the canonical order: `Canonical` serialises
-/// exactly this sequence under the `Identity` profile, so a field moved in this
+/// exactly this sequence under the `Declared` profile, so a field moved in this
 /// declaration moves every published vector.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {

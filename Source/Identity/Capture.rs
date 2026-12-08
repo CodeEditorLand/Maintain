@@ -36,7 +36,7 @@
 //!   there is no second authority to drift.
 //! - A timestamp: nothing here reads the clock.
 //! - A schema or profile the caller chooses: a capture writes `Schema::CURRENT`
-//!   under the `Identity` profile, so one binary states one contract.
+//!   under the `Declared` profile, so one binary states one contract.
 //!
 //! Implementation detail: `Schema`, `Profile` and `Lock` are used by `Fn`
 //! alone.
@@ -54,7 +54,7 @@ pub fn Fn<Lookup:Fn(&str) -> Option<String>>(
 
 	let Schema = super::Schema::Type::CURRENT;
 
-	let Profile = super::Profile::Enum::Identity;
+	let Profile = super::Profile::Enum::Declared;
 
 	let Lock = Inventory.Lock.clone();
 

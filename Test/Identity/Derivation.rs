@@ -12,12 +12,12 @@
 //! existed, and the shell reproduced one of them byte for byte. A digest over a
 //! hand-assembled string drifts silently - both sides still produce 64
 //! characters - so the only useful assertion is the one a second language can
-//! also make. Rest, Sky, Wind, Cocoon and a future NEIL implementation read the
-//! same file; this test is the Rust side of that agreement, not a private unit
-//! test that happens to agree with itself.
+//! also make. An independent implementation reads the same file; this test is
+//! the Rust side of that agreement, not a private unit test that happens to
+//! agree with itself.
 //!
 //! The file states schema 1, and schema 1 is the frozen contract: the
-//! `Identity` profile under the `Land.Identity.*.v1` domains. This file never
+//! `Declared` profile under the `Land.Identity.*.v1` domains. This file never
 //! writes the vectors, so a change in the derivation fails the test instead of
 //! editing the answer.
 //!
@@ -29,7 +29,7 @@
 //!   a case this test runs.
 //! - A tolerance: the comparison is string equality on the canonical bytes and
 //!   on the key, because a fingerprint has no margin.
-//! - A second profile: these vectors are the `Identity` contract, and the
+//! - A second profile: these vectors are the `Declared` contract, and the
 //!   schema-2 vectors under both profiles live in `Fixture/Cases-v2.json`.
 
 #![allow(non_snake_case)]
@@ -127,7 +127,7 @@ fn Record() -> Maintain::Identity::Struct {
 fn CanonicalIsTheVectorBytes() {
 	for Each in Cases() {
 		assert_eq!(
-			Canonical::Fn(Profile::Enum::Identity, &Each.Identity),
+			Canonical::Fn(Profile::Enum::Declared, &Each.Identity),
 			Each.Canonical,
 			"canonical bytes of {}",
 			Each.Name

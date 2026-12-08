@@ -1,6 +1,6 @@
 {
 	"Vector": 2,
-	"Note": "Schema-2 vectors: declaration-order Identity profile and sorted-key Neil profile.",
+	"Note": "Schema-2 vectors: declaration-order Declared profile and sorted-key Sorted profile.",
 	"Cases": [
 		{
 			"Name": "Minimal",
@@ -26,12 +26,12 @@
 				}
 			},
 			"Canonical": {
-				"Identity": "{\"Schema\":2,\"Product\":\"Maintain\",\"Version\":\"0.0.1\",\"Revision\":{\"Digest\":\"bc1fafb66b38e7099166b200aed76d483b6c1f7460c06d7402380aa24b768e36\",\"Coverage\":\"Complete\"},\"Dependency\":{\"Digest\":\"e245ec96540e3c90a7ed9944835f518302284e22e405ebce93e74b6be05af054\",\"Coverage\":\"Complete\"},\"Composition\":{\"Digest\":\"f79ba8334cfc5347f664ad68a397614a37b0e2ed60717af348044fedf263d842\",\"Coverage\":\"Complete\"},\"Configuration\":{\"Digest\":\"87060c95fcab78e24677ceafe12c3627a2ce1a6d5c7b0217a7c1575030c208d1\",\"Coverage\":\"Complete\"}}",
-				"Neil": "{\"Composition\":{\"Coverage\":\"Complete\",\"Digest\":\"f79ba8334cfc5347f664ad68a397614a37b0e2ed60717af348044fedf263d842\"},\"Configuration\":{\"Coverage\":\"Complete\",\"Digest\":\"87060c95fcab78e24677ceafe12c3627a2ce1a6d5c7b0217a7c1575030c208d1\"},\"Dependency\":{\"Coverage\":\"Complete\",\"Digest\":\"e245ec96540e3c90a7ed9944835f518302284e22e405ebce93e74b6be05af054\"},\"Product\":\"Maintain\",\"Revision\":{\"Coverage\":\"Complete\",\"Digest\":\"bc1fafb66b38e7099166b200aed76d483b6c1f7460c06d7402380aa24b768e36\"},\"Schema\":2,\"Version\":\"0.0.1\"}"
+				"Declared": "{\"Schema\":2,\"Product\":\"Maintain\",\"Version\":\"0.0.1\",\"Revision\":{\"Digest\":\"bc1fafb66b38e7099166b200aed76d483b6c1f7460c06d7402380aa24b768e36\",\"Coverage\":\"Complete\"},\"Dependency\":{\"Digest\":\"e245ec96540e3c90a7ed9944835f518302284e22e405ebce93e74b6be05af054\",\"Coverage\":\"Complete\"},\"Composition\":{\"Digest\":\"f79ba8334cfc5347f664ad68a397614a37b0e2ed60717af348044fedf263d842\",\"Coverage\":\"Complete\"},\"Configuration\":{\"Digest\":\"87060c95fcab78e24677ceafe12c3627a2ce1a6d5c7b0217a7c1575030c208d1\",\"Coverage\":\"Complete\"}}",
+				"Sorted": "{\"Composition\":{\"Coverage\":\"Complete\",\"Digest\":\"f79ba8334cfc5347f664ad68a397614a37b0e2ed60717af348044fedf263d842\"},\"Configuration\":{\"Coverage\":\"Complete\",\"Digest\":\"87060c95fcab78e24677ceafe12c3627a2ce1a6d5c7b0217a7c1575030c208d1\"},\"Dependency\":{\"Coverage\":\"Complete\",\"Digest\":\"e245ec96540e3c90a7ed9944835f518302284e22e405ebce93e74b6be05af054\"},\"Product\":\"Maintain\",\"Revision\":{\"Coverage\":\"Complete\",\"Digest\":\"bc1fafb66b38e7099166b200aed76d483b6c1f7460c06d7402380aa24b768e36\"},\"Schema\":2,\"Version\":\"0.0.1\"}"
 			},
 			"Build": {
-				"Identity": "a36a5f7f3b7847495f50c707dee66ad6ff67157971b4885d2c816b6268573d09",
-				"Neil": "24c69641c0ab14906a6f2abca0cd2f3ab2fcd06e9dd89faf1017d2d24aaf3dc2"
+				"Declared": "1b091907570c2086cb65999dc7a8dc1e8e271e0bc033d0b8424df93a07bc9ef8",
+				"Sorted": "575369cc6810f46f7b4b2a4ef1b638f1785aa7f940a90d0afbc49f78a54cbfb1"
 			}
 		},
 		{
@@ -58,12 +58,12 @@
 				}
 			},
 			"Canonical": {
-				"Identity": "{\"Schema\":2,\"Product\":\"Maintain\",\"Version\":\"0.0.1\",\"Revision\":{\"Digest\":\"1ec40a4acca7110ff9de4ec42dd5d94d7ade3cc80a83da2688f0669e4d3e4ca7\",\"Coverage\":\"Complete\"},\"Dependency\":{\"Digest\":\"e245ec96540e3c90a7ed9944835f518302284e22e405ebce93e74b6be05af054\",\"Coverage\":\"Complete\"},\"Composition\":{\"Digest\":\"f79ba8334cfc5347f664ad68a397614a37b0e2ed60717af348044fedf263d842\",\"Coverage\":\"Complete\"},\"Configuration\":{\"Digest\":\"87060c95fcab78e24677ceafe12c3627a2ce1a6d5c7b0217a7c1575030c208d1\",\"Coverage\":\"Complete\"}}",
-				"Neil": "{\"Composition\":{\"Coverage\":\"Complete\",\"Digest\":\"f79ba8334cfc5347f664ad68a397614a37b0e2ed60717af348044fedf263d842\"},\"Configuration\":{\"Coverage\":\"Complete\",\"Digest\":\"87060c95fcab78e24677ceafe12c3627a2ce1a6d5c7b0217a7c1575030c208d1\"},\"Dependency\":{\"Coverage\":\"Complete\",\"Digest\":\"e245ec96540e3c90a7ed9944835f518302284e22e405ebce93e74b6be05af054\"},\"Product\":\"Maintain\",\"Revision\":{\"Coverage\":\"Complete\",\"Digest\":\"1ec40a4acca7110ff9de4ec42dd5d94d7ade3cc80a83da2688f0669e4d3e4ca7\"},\"Schema\":2,\"Version\":\"0.0.1\"}"
+				"Declared": "{\"Schema\":2,\"Product\":\"Maintain\",\"Version\":\"0.0.1\",\"Revision\":{\"Digest\":\"1ec40a4acca7110ff9de4ec42dd5d94d7ade3cc80a83da2688f0669e4d3e4ca7\",\"Coverage\":\"Complete\"},\"Dependency\":{\"Digest\":\"e245ec96540e3c90a7ed9944835f518302284e22e405ebce93e74b6be05af054\",\"Coverage\":\"Complete\"},\"Composition\":{\"Digest\":\"f79ba8334cfc5347f664ad68a397614a37b0e2ed60717af348044fedf263d842\",\"Coverage\":\"Complete\"},\"Configuration\":{\"Digest\":\"87060c95fcab78e24677ceafe12c3627a2ce1a6d5c7b0217a7c1575030c208d1\",\"Coverage\":\"Complete\"}}",
+				"Sorted": "{\"Composition\":{\"Coverage\":\"Complete\",\"Digest\":\"f79ba8334cfc5347f664ad68a397614a37b0e2ed60717af348044fedf263d842\"},\"Configuration\":{\"Coverage\":\"Complete\",\"Digest\":\"87060c95fcab78e24677ceafe12c3627a2ce1a6d5c7b0217a7c1575030c208d1\"},\"Dependency\":{\"Coverage\":\"Complete\",\"Digest\":\"e245ec96540e3c90a7ed9944835f518302284e22e405ebce93e74b6be05af054\"},\"Product\":\"Maintain\",\"Revision\":{\"Coverage\":\"Complete\",\"Digest\":\"1ec40a4acca7110ff9de4ec42dd5d94d7ade3cc80a83da2688f0669e4d3e4ca7\"},\"Schema\":2,\"Version\":\"0.0.1\"}"
 			},
 			"Build": {
-				"Identity": "4989a8b952b0595a6a1375ab6f9ea89981b9bb78ef1e3e308710b6581330ec47",
-				"Neil": "a8c6cb51f6c3a85650391daacb18e5fd52cdb2b26ef27ed652c1cae732b6989b"
+				"Declared": "13ff343bc4f2b65b50083b7940f7af5ea77109217e0982af4f64b31fc7cc48a2",
+				"Sorted": "1b68d522489ccfde3c506ca127e34ca86be2509579be36c3e509d99e80720ba7"
 			}
 		},
 		{
@@ -90,12 +90,12 @@
 				}
 			},
 			"Canonical": {
-				"Identity": "{\"Schema\":2,\"Product\":\"Maintain\",\"Version\":\"0.0.1\",\"Revision\":{\"Digest\":\"bc1fafb66b38e7099166b200aed76d483b6c1f7460c06d7402380aa24b768e36\",\"Coverage\":\"Complete\"},\"Dependency\":{\"Digest\":\"e245ec96540e3c90a7ed9944835f518302284e22e405ebce93e74b6be05af054\",\"Coverage\":\"Complete\"},\"Composition\":{\"Digest\":\"f79ba8334cfc5347f664ad68a397614a37b0e2ed60717af348044fedf263d842\",\"Coverage\":\"Complete\"},\"Configuration\":{\"Digest\":\"3054d3cb1218157c592b7ddcd9c70399ccee60c9b60f5278bcbcbc6ffbd9bf78\",\"Coverage\":\"Complete\"}}",
-				"Neil": "{\"Composition\":{\"Coverage\":\"Complete\",\"Digest\":\"f79ba8334cfc5347f664ad68a397614a37b0e2ed60717af348044fedf263d842\"},\"Configuration\":{\"Coverage\":\"Complete\",\"Digest\":\"3054d3cb1218157c592b7ddcd9c70399ccee60c9b60f5278bcbcbc6ffbd9bf78\"},\"Dependency\":{\"Coverage\":\"Complete\",\"Digest\":\"e245ec96540e3c90a7ed9944835f518302284e22e405ebce93e74b6be05af054\"},\"Product\":\"Maintain\",\"Revision\":{\"Coverage\":\"Complete\",\"Digest\":\"bc1fafb66b38e7099166b200aed76d483b6c1f7460c06d7402380aa24b768e36\"},\"Schema\":2,\"Version\":\"0.0.1\"}"
+				"Declared": "{\"Schema\":2,\"Product\":\"Maintain\",\"Version\":\"0.0.1\",\"Revision\":{\"Digest\":\"bc1fafb66b38e7099166b200aed76d483b6c1f7460c06d7402380aa24b768e36\",\"Coverage\":\"Complete\"},\"Dependency\":{\"Digest\":\"e245ec96540e3c90a7ed9944835f518302284e22e405ebce93e74b6be05af054\",\"Coverage\":\"Complete\"},\"Composition\":{\"Digest\":\"f79ba8334cfc5347f664ad68a397614a37b0e2ed60717af348044fedf263d842\",\"Coverage\":\"Complete\"},\"Configuration\":{\"Digest\":\"3054d3cb1218157c592b7ddcd9c70399ccee60c9b60f5278bcbcbc6ffbd9bf78\",\"Coverage\":\"Complete\"}}",
+				"Sorted": "{\"Composition\":{\"Coverage\":\"Complete\",\"Digest\":\"f79ba8334cfc5347f664ad68a397614a37b0e2ed60717af348044fedf263d842\"},\"Configuration\":{\"Coverage\":\"Complete\",\"Digest\":\"3054d3cb1218157c592b7ddcd9c70399ccee60c9b60f5278bcbcbc6ffbd9bf78\"},\"Dependency\":{\"Coverage\":\"Complete\",\"Digest\":\"e245ec96540e3c90a7ed9944835f518302284e22e405ebce93e74b6be05af054\"},\"Product\":\"Maintain\",\"Revision\":{\"Coverage\":\"Complete\",\"Digest\":\"bc1fafb66b38e7099166b200aed76d483b6c1f7460c06d7402380aa24b768e36\"},\"Schema\":2,\"Version\":\"0.0.1\"}"
 			},
 			"Build": {
-				"Identity": "42c5cd438f5e67ad3407213ebe1921895c6e0a0240c6a0e959749c10f291289d",
-				"Neil": "610325bd240013cc60e982400eaf0751b04ef2db7d726b907bd07af5c7f9256c"
+				"Declared": "97f1521e857004e07eebd0dd1890a65cc5941b95794a6900645bec75850137ec",
+				"Sorted": "e8ad158c315c5d91a72dd4812cfb4bc97ca9ab42d34bd9833b76ad6b3ca650b2"
 			}
 		},
 		{
@@ -122,12 +122,12 @@
 				}
 			},
 			"Canonical": {
-				"Identity": "{\"Schema\":2,\"Product\":\"Maintain\",\"Version\":\"0.0.1\",\"Revision\":{\"Digest\":\"bc1fafb66b38e7099166b200aed76d483b6c1f7460c06d7402380aa24b768e36\",\"Coverage\":\"Complete\"},\"Dependency\":{\"Digest\":\"e245ec96540e3c90a7ed9944835f518302284e22e405ebce93e74b6be05af054\",\"Coverage\":\"Complete\"},\"Composition\":{\"Digest\":\"254ea18b72901e9fe3bebcf457b1317a7cdcb0bb12ec54b788c580d661777c16\",\"Coverage\":\"Complete\"},\"Configuration\":{\"Digest\":\"87060c95fcab78e24677ceafe12c3627a2ce1a6d5c7b0217a7c1575030c208d1\",\"Coverage\":\"Complete\"}}",
-				"Neil": "{\"Composition\":{\"Coverage\":\"Complete\",\"Digest\":\"254ea18b72901e9fe3bebcf457b1317a7cdcb0bb12ec54b788c580d661777c16\"},\"Configuration\":{\"Coverage\":\"Complete\",\"Digest\":\"87060c95fcab78e24677ceafe12c3627a2ce1a6d5c7b0217a7c1575030c208d1\"},\"Dependency\":{\"Coverage\":\"Complete\",\"Digest\":\"e245ec96540e3c90a7ed9944835f518302284e22e405ebce93e74b6be05af054\"},\"Product\":\"Maintain\",\"Revision\":{\"Coverage\":\"Complete\",\"Digest\":\"bc1fafb66b38e7099166b200aed76d483b6c1f7460c06d7402380aa24b768e36\"},\"Schema\":2,\"Version\":\"0.0.1\"}"
+				"Declared": "{\"Schema\":2,\"Product\":\"Maintain\",\"Version\":\"0.0.1\",\"Revision\":{\"Digest\":\"bc1fafb66b38e7099166b200aed76d483b6c1f7460c06d7402380aa24b768e36\",\"Coverage\":\"Complete\"},\"Dependency\":{\"Digest\":\"e245ec96540e3c90a7ed9944835f518302284e22e405ebce93e74b6be05af054\",\"Coverage\":\"Complete\"},\"Composition\":{\"Digest\":\"254ea18b72901e9fe3bebcf457b1317a7cdcb0bb12ec54b788c580d661777c16\",\"Coverage\":\"Complete\"},\"Configuration\":{\"Digest\":\"87060c95fcab78e24677ceafe12c3627a2ce1a6d5c7b0217a7c1575030c208d1\",\"Coverage\":\"Complete\"}}",
+				"Sorted": "{\"Composition\":{\"Coverage\":\"Complete\",\"Digest\":\"254ea18b72901e9fe3bebcf457b1317a7cdcb0bb12ec54b788c580d661777c16\"},\"Configuration\":{\"Coverage\":\"Complete\",\"Digest\":\"87060c95fcab78e24677ceafe12c3627a2ce1a6d5c7b0217a7c1575030c208d1\"},\"Dependency\":{\"Coverage\":\"Complete\",\"Digest\":\"e245ec96540e3c90a7ed9944835f518302284e22e405ebce93e74b6be05af054\"},\"Product\":\"Maintain\",\"Revision\":{\"Coverage\":\"Complete\",\"Digest\":\"bc1fafb66b38e7099166b200aed76d483b6c1f7460c06d7402380aa24b768e36\"},\"Schema\":2,\"Version\":\"0.0.1\"}"
 			},
 			"Build": {
-				"Identity": "428d0343d68c8b7d3683e5b7a7aba37afa17b0690cd68296e8e9cccf951e83f7",
-				"Neil": "f7049bb603b3e32944ac62f1f02556e36f5497d1e23f6963626dbbd72660a1ac"
+				"Declared": "ce3da00977d7e5087e31fe9e97821ec1764dacb7c7b46ffd06e45be907ee626b",
+				"Sorted": "1efdd0526bee70ddfe0bfb07e8af0736816b394fa37da8beacf755b9fe2eae0f"
 			}
 		},
 		{
@@ -154,12 +154,12 @@
 				}
 			},
 			"Canonical": {
-				"Identity": "{\"Schema\":2,\"Product\":\"Maintain\",\"Version\":\"0.0.1\",\"Revision\":{\"Digest\":\"bc1fafb66b38e7099166b200aed76d483b6c1f7460c06d7402380aa24b768e36\",\"Coverage\":\"Complete\"},\"Dependency\":{\"Digest\":\"430bb68c9657793ee90ba068e1df21611a219c15e6629504dfea30b017d0f1c1\",\"Coverage\":\"Complete\"},\"Composition\":{\"Digest\":\"f79ba8334cfc5347f664ad68a397614a37b0e2ed60717af348044fedf263d842\",\"Coverage\":\"Complete\"},\"Configuration\":{\"Digest\":\"87060c95fcab78e24677ceafe12c3627a2ce1a6d5c7b0217a7c1575030c208d1\",\"Coverage\":\"Complete\"}}",
-				"Neil": "{\"Composition\":{\"Coverage\":\"Complete\",\"Digest\":\"f79ba8334cfc5347f664ad68a397614a37b0e2ed60717af348044fedf263d842\"},\"Configuration\":{\"Coverage\":\"Complete\",\"Digest\":\"87060c95fcab78e24677ceafe12c3627a2ce1a6d5c7b0217a7c1575030c208d1\"},\"Dependency\":{\"Coverage\":\"Complete\",\"Digest\":\"430bb68c9657793ee90ba068e1df21611a219c15e6629504dfea30b017d0f1c1\"},\"Product\":\"Maintain\",\"Revision\":{\"Coverage\":\"Complete\",\"Digest\":\"bc1fafb66b38e7099166b200aed76d483b6c1f7460c06d7402380aa24b768e36\"},\"Schema\":2,\"Version\":\"0.0.1\"}"
+				"Declared": "{\"Schema\":2,\"Product\":\"Maintain\",\"Version\":\"0.0.1\",\"Revision\":{\"Digest\":\"bc1fafb66b38e7099166b200aed76d483b6c1f7460c06d7402380aa24b768e36\",\"Coverage\":\"Complete\"},\"Dependency\":{\"Digest\":\"430bb68c9657793ee90ba068e1df21611a219c15e6629504dfea30b017d0f1c1\",\"Coverage\":\"Complete\"},\"Composition\":{\"Digest\":\"f79ba8334cfc5347f664ad68a397614a37b0e2ed60717af348044fedf263d842\",\"Coverage\":\"Complete\"},\"Configuration\":{\"Digest\":\"87060c95fcab78e24677ceafe12c3627a2ce1a6d5c7b0217a7c1575030c208d1\",\"Coverage\":\"Complete\"}}",
+				"Sorted": "{\"Composition\":{\"Coverage\":\"Complete\",\"Digest\":\"f79ba8334cfc5347f664ad68a397614a37b0e2ed60717af348044fedf263d842\"},\"Configuration\":{\"Coverage\":\"Complete\",\"Digest\":\"87060c95fcab78e24677ceafe12c3627a2ce1a6d5c7b0217a7c1575030c208d1\"},\"Dependency\":{\"Coverage\":\"Complete\",\"Digest\":\"430bb68c9657793ee90ba068e1df21611a219c15e6629504dfea30b017d0f1c1\"},\"Product\":\"Maintain\",\"Revision\":{\"Coverage\":\"Complete\",\"Digest\":\"bc1fafb66b38e7099166b200aed76d483b6c1f7460c06d7402380aa24b768e36\"},\"Schema\":2,\"Version\":\"0.0.1\"}"
 			},
 			"Build": {
-				"Identity": "134186650c38f3b602b43b14ee69286e2f1d3cc539ed49fa1a09b3f945829ee0",
-				"Neil": "788faa21e148fa673043543877f4a85ae126e040b8fdfb1ebc6eeb3ccb3673a5"
+				"Declared": "0ddee372d6e242f4eb934747b4e07ca759fda69b5f8548c7f4951d02f4f3a4d0",
+				"Sorted": "cb42309c67857ee7443be496ad4c5e8bc8be62849bb6c30c4e61d997ea487148"
 			}
 		},
 		{
@@ -186,12 +186,12 @@
 				}
 			},
 			"Canonical": {
-				"Identity": "{\"Schema\":2,\"Product\":\"Maintain\",\"Version\":\"0.0.2\",\"Revision\":{\"Digest\":\"bc1fafb66b38e7099166b200aed76d483b6c1f7460c06d7402380aa24b768e36\",\"Coverage\":\"Complete\"},\"Dependency\":{\"Digest\":\"e245ec96540e3c90a7ed9944835f518302284e22e405ebce93e74b6be05af054\",\"Coverage\":\"Complete\"},\"Composition\":{\"Digest\":\"f79ba8334cfc5347f664ad68a397614a37b0e2ed60717af348044fedf263d842\",\"Coverage\":\"Complete\"},\"Configuration\":{\"Digest\":\"87060c95fcab78e24677ceafe12c3627a2ce1a6d5c7b0217a7c1575030c208d1\",\"Coverage\":\"Complete\"}}",
-				"Neil": "{\"Composition\":{\"Coverage\":\"Complete\",\"Digest\":\"f79ba8334cfc5347f664ad68a397614a37b0e2ed60717af348044fedf263d842\"},\"Configuration\":{\"Coverage\":\"Complete\",\"Digest\":\"87060c95fcab78e24677ceafe12c3627a2ce1a6d5c7b0217a7c1575030c208d1\"},\"Dependency\":{\"Coverage\":\"Complete\",\"Digest\":\"e245ec96540e3c90a7ed9944835f518302284e22e405ebce93e74b6be05af054\"},\"Product\":\"Maintain\",\"Revision\":{\"Coverage\":\"Complete\",\"Digest\":\"bc1fafb66b38e7099166b200aed76d483b6c1f7460c06d7402380aa24b768e36\"},\"Schema\":2,\"Version\":\"0.0.2\"}"
+				"Declared": "{\"Schema\":2,\"Product\":\"Maintain\",\"Version\":\"0.0.2\",\"Revision\":{\"Digest\":\"bc1fafb66b38e7099166b200aed76d483b6c1f7460c06d7402380aa24b768e36\",\"Coverage\":\"Complete\"},\"Dependency\":{\"Digest\":\"e245ec96540e3c90a7ed9944835f518302284e22e405ebce93e74b6be05af054\",\"Coverage\":\"Complete\"},\"Composition\":{\"Digest\":\"f79ba8334cfc5347f664ad68a397614a37b0e2ed60717af348044fedf263d842\",\"Coverage\":\"Complete\"},\"Configuration\":{\"Digest\":\"87060c95fcab78e24677ceafe12c3627a2ce1a6d5c7b0217a7c1575030c208d1\",\"Coverage\":\"Complete\"}}",
+				"Sorted": "{\"Composition\":{\"Coverage\":\"Complete\",\"Digest\":\"f79ba8334cfc5347f664ad68a397614a37b0e2ed60717af348044fedf263d842\"},\"Configuration\":{\"Coverage\":\"Complete\",\"Digest\":\"87060c95fcab78e24677ceafe12c3627a2ce1a6d5c7b0217a7c1575030c208d1\"},\"Dependency\":{\"Coverage\":\"Complete\",\"Digest\":\"e245ec96540e3c90a7ed9944835f518302284e22e405ebce93e74b6be05af054\"},\"Product\":\"Maintain\",\"Revision\":{\"Coverage\":\"Complete\",\"Digest\":\"bc1fafb66b38e7099166b200aed76d483b6c1f7460c06d7402380aa24b768e36\"},\"Schema\":2,\"Version\":\"0.0.2\"}"
 			},
 			"Build": {
-				"Identity": "78c84255f53640f7e22287c52938f148fa18694f5a9b8fa9600d95adfae1ab6d",
-				"Neil": "5311a606d2d53f6a86d0c64f429a1e82e6b1817ec466e6a867ea4ce3960093e1"
+				"Declared": "69da242c9cbbd707cd73a557b8a70f12efe1d0f1a34a10a25dc348e7948ccc3a",
+				"Sorted": "44a4c9a6014f5a1f8684efcf086bc5acce4037e25920f23cf6bc37c47fc649d0"
 			}
 		},
 		{
@@ -218,12 +218,12 @@
 				}
 			},
 			"Canonical": {
-				"Identity": "{\"Schema\":2,\"Product\":\"Maintain\",\"Version\":\"0.0.1\",\"Revision\":{\"Digest\":\"bc1fafb66b38e7099166b200aed76d483b6c1f7460c06d7402380aa24b768e36\",\"Coverage\":\"Complete\"},\"Dependency\":{\"Digest\":\"e245ec96540e3c90a7ed9944835f518302284e22e405ebce93e74b6be05af054\",\"Coverage\":\"Complete\"},\"Composition\":{\"Digest\":\"f79ba8334cfc5347f664ad68a397614a37b0e2ed60717af348044fedf263d842\",\"Coverage\":\"Partial\"},\"Configuration\":{\"Digest\":\"87060c95fcab78e24677ceafe12c3627a2ce1a6d5c7b0217a7c1575030c208d1\",\"Coverage\":\"Partial\"}}",
-				"Neil": "{\"Composition\":{\"Coverage\":\"Partial\",\"Digest\":\"f79ba8334cfc5347f664ad68a397614a37b0e2ed60717af348044fedf263d842\"},\"Configuration\":{\"Coverage\":\"Partial\",\"Digest\":\"87060c95fcab78e24677ceafe12c3627a2ce1a6d5c7b0217a7c1575030c208d1\"},\"Dependency\":{\"Coverage\":\"Complete\",\"Digest\":\"e245ec96540e3c90a7ed9944835f518302284e22e405ebce93e74b6be05af054\"},\"Product\":\"Maintain\",\"Revision\":{\"Coverage\":\"Complete\",\"Digest\":\"bc1fafb66b38e7099166b200aed76d483b6c1f7460c06d7402380aa24b768e36\"},\"Schema\":2,\"Version\":\"0.0.1\"}"
+				"Declared": "{\"Schema\":2,\"Product\":\"Maintain\",\"Version\":\"0.0.1\",\"Revision\":{\"Digest\":\"bc1fafb66b38e7099166b200aed76d483b6c1f7460c06d7402380aa24b768e36\",\"Coverage\":\"Complete\"},\"Dependency\":{\"Digest\":\"e245ec96540e3c90a7ed9944835f518302284e22e405ebce93e74b6be05af054\",\"Coverage\":\"Complete\"},\"Composition\":{\"Digest\":\"f79ba8334cfc5347f664ad68a397614a37b0e2ed60717af348044fedf263d842\",\"Coverage\":\"Partial\"},\"Configuration\":{\"Digest\":\"87060c95fcab78e24677ceafe12c3627a2ce1a6d5c7b0217a7c1575030c208d1\",\"Coverage\":\"Partial\"}}",
+				"Sorted": "{\"Composition\":{\"Coverage\":\"Partial\",\"Digest\":\"f79ba8334cfc5347f664ad68a397614a37b0e2ed60717af348044fedf263d842\"},\"Configuration\":{\"Coverage\":\"Partial\",\"Digest\":\"87060c95fcab78e24677ceafe12c3627a2ce1a6d5c7b0217a7c1575030c208d1\"},\"Dependency\":{\"Coverage\":\"Complete\",\"Digest\":\"e245ec96540e3c90a7ed9944835f518302284e22e405ebce93e74b6be05af054\"},\"Product\":\"Maintain\",\"Revision\":{\"Coverage\":\"Complete\",\"Digest\":\"bc1fafb66b38e7099166b200aed76d483b6c1f7460c06d7402380aa24b768e36\"},\"Schema\":2,\"Version\":\"0.0.1\"}"
 			},
 			"Build": {
-				"Identity": "c159d0f93f37d95448c96df78b34634efb0db2c5097198ba27b0bc7d88ffb156",
-				"Neil": "b74a537759732a9d744f8005183715d3e746adf03f2adfd3b34b4ab4ebc467da"
+				"Declared": "9252e87f6f847ee9f1a2786f1a6c22907e79db6e4b1ad7ede89685f324cdbb93",
+				"Sorted": "5ad801d7e78e5c053c224fa23513018eda4f31cf3e92bab2944335bf493e641b"
 			}
 		},
 		{
@@ -250,17 +250,17 @@
 				}
 			},
 			"Canonical": {
-				"Identity": "{\"Schema\":2,\"Product\":\"Maintain\",\"Version\":\"0.0.1\",\"Revision\":{\"Digest\":\"bc1fafb66b38e7099166b200aed76d483b6c1f7460c06d7402380aa24b768e36\",\"Coverage\":\"Complete\"},\"Dependency\":{\"Digest\":\"e245ec96540e3c90a7ed9944835f518302284e22e405ebce93e74b6be05af054\",\"Coverage\":\"Complete\"},\"Composition\":{\"Digest\":\"\",\"Coverage\":\"Unresolved\"},\"Configuration\":{\"Digest\":\"87060c95fcab78e24677ceafe12c3627a2ce1a6d5c7b0217a7c1575030c208d1\",\"Coverage\":\"Complete\"}}",
-				"Neil": "{\"Composition\":{\"Coverage\":\"Unresolved\",\"Digest\":\"\"},\"Configuration\":{\"Coverage\":\"Complete\",\"Digest\":\"87060c95fcab78e24677ceafe12c3627a2ce1a6d5c7b0217a7c1575030c208d1\"},\"Dependency\":{\"Coverage\":\"Complete\",\"Digest\":\"e245ec96540e3c90a7ed9944835f518302284e22e405ebce93e74b6be05af054\"},\"Product\":\"Maintain\",\"Revision\":{\"Coverage\":\"Complete\",\"Digest\":\"bc1fafb66b38e7099166b200aed76d483b6c1f7460c06d7402380aa24b768e36\"},\"Schema\":2,\"Version\":\"0.0.1\"}"
+				"Declared": "{\"Schema\":2,\"Product\":\"Maintain\",\"Version\":\"0.0.1\",\"Revision\":{\"Digest\":\"bc1fafb66b38e7099166b200aed76d483b6c1f7460c06d7402380aa24b768e36\",\"Coverage\":\"Complete\"},\"Dependency\":{\"Digest\":\"e245ec96540e3c90a7ed9944835f518302284e22e405ebce93e74b6be05af054\",\"Coverage\":\"Complete\"},\"Composition\":{\"Digest\":\"\",\"Coverage\":\"Unresolved\"},\"Configuration\":{\"Digest\":\"87060c95fcab78e24677ceafe12c3627a2ce1a6d5c7b0217a7c1575030c208d1\",\"Coverage\":\"Complete\"}}",
+				"Sorted": "{\"Composition\":{\"Coverage\":\"Unresolved\",\"Digest\":\"\"},\"Configuration\":{\"Coverage\":\"Complete\",\"Digest\":\"87060c95fcab78e24677ceafe12c3627a2ce1a6d5c7b0217a7c1575030c208d1\"},\"Dependency\":{\"Coverage\":\"Complete\",\"Digest\":\"e245ec96540e3c90a7ed9944835f518302284e22e405ebce93e74b6be05af054\"},\"Product\":\"Maintain\",\"Revision\":{\"Coverage\":\"Complete\",\"Digest\":\"bc1fafb66b38e7099166b200aed76d483b6c1f7460c06d7402380aa24b768e36\"},\"Schema\":2,\"Version\":\"0.0.1\"}"
 			},
 			"Build": {
-				"Identity": "5cf6eb46d1137e81d6742c15dfd34446a746f40d0e54bfc1d39666f7828dc0bb",
-				"Neil": "0342671e9248fb9b301b81002afdb23512392cdf783705e66b69bd76a0b820e0"
+				"Declared": "a647edd14229b2b8c7f2568f92761320c345f9c49799fa29db40ac391d27b382",
+				"Sorted": "f7f0c9bade7d40b6ea8bdba460c8b7dad778b70cbee381a90b5f7599e2087801"
 			}
 		}
 	],
-	"Neil": {
-		"Source": "NEIL Batch 04 recorded vectors, replayed through the Neil profile.",
+	"Sorted": {
+		"Source": "The recorded vectors, replayed through the Sorted profile.",
 		"Vectors": [
 			{
 				"Name": "Composition",

@@ -118,7 +118,7 @@ fn TheEvidenceIsReturned() {
 		Record.Revision.Digest().expect("a revision digest"),
 		&Maintain::Identity::Snapshot::Digest::Fn(
 			Record.Schema,
-			Profile::Enum::Identity,
+			Profile::Enum::Declared,
 			&Snapshot
 		)
 	);
@@ -127,7 +127,7 @@ fn TheEvidenceIsReturned() {
 		Record.Configuration.Digest().expect("a configuration digest"),
 		&Maintain::Identity::Configuration::Digest::Fn(
 			Record.Schema,
-			Profile::Enum::Identity,
+			Profile::Enum::Declared,
 			&Configuration
 		)
 	);
@@ -165,7 +165,7 @@ fn TheEnvironmentNamesAreOneList() {
 
 	let _ = Maintain::Identity::Configuration::Read::Fn(
 		Schema::Type::CURRENT,
-		Profile::Enum::Identity,
+		Profile::Enum::Declared,
 		|Name| {
 			Asked.borrow_mut().push(Name.to_string());
 

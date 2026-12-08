@@ -9,7 +9,7 @@
 //! ## Why it exists
 //!
 //! The v1 vectors publish `Land.Identity.Build.v1`, so schema 1 under the
-//! Identity profile has exactly one spelling and it must not move. A schema-2
+//! Declared profile has exactly one spelling and it must not move. A schema-2
 //! record may be sealed under either profile, and the two must never be
 //! confused, so from schema 2 on the namespace names both the schema and the
 //! profile - the profile is part of the sealed bytes rather than a note beside
@@ -22,7 +22,7 @@
 //! - A schema-2 name without its profile: two profiles over one record are two
 //!   different answers, so a namespace that did not name the profile would let
 //!   one stand in for the other.
-//! - A renamed v1 namespace: schema 1 under the Identity profile is the
+//! - A renamed v1 namespace: schema 1 under the Declared profile is the
 //!   published contract, and its spelling is frozen.
 //!
 //! Implementation detail: `Type` is read by `Seal` and `Name` alone.
@@ -40,7 +40,7 @@ pub fn Fn(
 	Profile:Profile::Enum,
 ) -> Type {
 	let Name = match (Schema.Value(), Profile) {
-		(1, Profile::Enum::Identity) => {
+		(1, Profile::Enum::Declared) => {
 			format!("Land.Identity.{}.v1", Question.Text())
 		},
 

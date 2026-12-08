@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! The build key: the seal over the whole record, under the `Build` question,
-//! the record's own schema and the `Identity` profile, as a `Digest`.
+//! the record's own schema and the `Declared` profile, as a `Digest`.
 //!
 //! ## Why it exists
 //!
@@ -41,7 +41,7 @@ pub mod Under;
 
 use super::{Digest, Profile};
 
-/// The full build key of one record, under the `Identity` profile.
+/// The full build key of one record, under the `Declared` profile.
 pub fn Fn(Identity:&super::Struct) -> Digest::Type {
-	Under::Fn(Profile::Enum::Identity, Identity)
+	Under::Fn(Profile::Enum::Declared, Identity)
 }

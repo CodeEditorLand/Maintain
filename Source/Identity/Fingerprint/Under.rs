@@ -9,9 +9,9 @@
 //!
 //! A schema-2 record may be sealed under either published profile, and the two
 //! answers must be distinguishable after the fact. The namespace
-//! `Land.Identity.Build.v<Schema>.<Profile>` is what makes them so: a Neil key
-//! and an Identity key over one record are different questions, and neither can
-//! be read as the other.
+//! `Land.Identity.Build.v<Schema>.<Profile>` is what makes them so: a Sorted
+//! key and a Declared key over one record are different questions, and neither
+//! can be read as the other.
 //!
 //! ## What it refuses
 //!

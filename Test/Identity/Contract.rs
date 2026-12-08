@@ -6,7 +6,7 @@
 //! non-digest, a coverage that cannot be completed without one, a schema that
 //! cannot hold an undefined version, a profile that names the namespace it
 //! seals under, and the schema-2 vectors replayed under both profiles - plus
-//! the recorded NEIL vectors the Neil profile must reproduce.
+//! the recorded sorted vectors the Sorted profile must reproduce.
 //!
 //! ## Why it exists
 //!
@@ -17,17 +17,17 @@
 //! comment said they were refused. These tests make the refusal a fact of the
 //! code and of the decoding boundary.
 //!
-//! The schema-2 vectors were produced by `Fixture/Generate-v2.py`, reproduced
-//! byte for byte by `shasum -a 256` in the shell, and only then replayed here -
-//! the same three-implementation discipline the v1 vectors used. The NEIL
-//! vectors are the Batch 04 recorded digests, replayed through the Neil
-//! profile's own canonicalisation and separator.
+//! The schema-2 vectors were produced by an independent implementation,
+//! reproduced byte for byte by `shasum -a 256` in the shell, and only then
+//! replayed here - the same three-implementation discipline the v1 vectors
+//! used. The recorded sorted vectors are replayed through the Sorted profile's
+//! own canonicalisation and separator.
 //!
 //! ## What it refuses
 //!
 //! - A regenerated expectation: nothing here writes either vector file.
 //! - A doc-comment refusal: every claim below is an assertion, not a sentence.
-//! - A guessed profile: the Neil vectors are the recorded NEIL digests, and the
+//! - A guessed profile: the sorted vectors are the recorded digests, and the
 //!   test compares against them rather than against a value it just produced.
 
 #![allow(non_snake_case)]
@@ -62,21 +62,21 @@ struct Case {
 /// One pair of canonical byte strings.
 #[derive(Deserialize)]
 struct Text {
-	/// The `Identity` profile's bytes.
-	Identity:String,
+	/// The `Declared` profile's bytes.
+	Declared:String,
 
-	/// The `Neil` profile's bytes.
-	Neil:String,
+	/// The `Sorted` profile's bytes.
+	Sorted:String,
 }
 
 /// One pair of build keys.
 #[derive(Deserialize)]
 struct Key {
-	/// The `Identity` profile's key.
-	Identity:Digest::Type,
+	/// The `Declared` profile's key.
+	Declared:Digest::Type,
 
-	/// The `Neil` profile's key.
-	Neil:Digest::Type,
+	/// The `Sorted` profile's key.
+	Sorted:Digest::Type,
 }
 
 /// The schema-2 vector file.
@@ -85,11 +85,11 @@ struct Vector {
 	/// Every schema-2 case.
 	Cases:Vec<Case>,
 
-	/// The recorded NEIL vectors.
-	Neil:Recorded,
+	/// The recorded sorted vectors.
+	Sorted:Recorded,
 }
 
-/// The recorded NEIL vectors.
+/// The recorded sorted vectors.
 #[derive(Deserialize)]
 struct Recorded {
 	/// Every recorded vector.
@@ -102,10 +102,10 @@ struct Contract {
 	/// The vector's name, used only in a failure message.
 	Name:String,
 
-	/// The domain string the NEIL pack seals under.
+	/// The domain string the recorded vector seals under.
 	Domain:String,
 
-	/// The value, already in the form the NEIL functions leave it.
+	/// The value, already in the form the recorded functions leave it.
 	Value:serde_json::Value,
 
 	/// The recorded digest.
@@ -288,7 +288,7 @@ fn TheNamespaceNamesTheSchemaAndTheProfile() {
 		Domain::Name::Fn(
 			Domain::Question::Enum::Build,
 			&First,
-			Profile::Enum::Identity
+			Profile::Enum::Declared
 		)
 		.Text(),
 		"Land.Identity.Build.v1"
@@ -298,20 +298,20 @@ fn TheNamespaceNamesTheSchemaAndTheProfile() {
 		Domain::Name::Fn(
 			Domain::Question::Enum::Build,
 			&Second,
-			Profile::Enum::Identity
+			Profile::Enum::Declared
 		)
 		.Text(),
-		"Land.Identity.Build.v2.Identity"
+		"Land.Identity.Build.v2.Declared"
 	);
 
 	assert_eq!(
 		Domain::Name::Fn(
 			Domain::Question::Enum::Build,
 			&Second,
-			Profile::Enum::Neil
+			Profile::Enum::Sorted
 		)
 		.Text(),
-		"Land.Identity.Build.v2.Neil"
+		"Land.Identity.Build.v2.Sorted"
 	);
 }
 
@@ -321,9 +321,9 @@ fn AProfileChangesTheKeyOfOneRecord() {
 
 	let Default = Fingerprint::Fn(&Identity);
 
-	let Named = Fingerprint::Under::Fn(Profile::Enum::Identity, &Identity);
+	let Named = Fingerprint::Under::Fn(Profile::Enum::Declared, &Identity);
 
-	let Other = Fingerprint::Under::Fn(Profile::Enum::Neil, &Identity);
+	let Other = Fingerprint::Under::Fn(Profile::Enum::Sorted, &Identity);
 
 	assert_eq!(Default, Named);
 
@@ -342,43 +342,43 @@ fn TheSchemaTwoVectorsReplay() {
 
 	for Each in Vectors.Cases {
 		assert_eq!(
-			Canonical::Fn(Profile::Enum::Identity, &Each.Identity),
-			Each.Canonical.Identity,
+			Canonical::Fn(Profile::Enum::Declared, &Each.Identity),
+			Each.Canonical.Declared,
 			"Identity canonical bytes of {}",
 			Each.Name
 		);
 
 		assert_eq!(
-			Canonical::Fn(Profile::Enum::Neil, &Each.Identity),
-			Each.Canonical.Neil,
-			"Neil canonical bytes of {}",
+			Canonical::Fn(Profile::Enum::Sorted, &Each.Identity),
+			Each.Canonical.Sorted,
+			"Sorted canonical bytes of {}",
 			Each.Name
 		);
 
 		assert_eq!(
-			Fingerprint::Under::Fn(Profile::Enum::Identity, &Each.Identity),
-			Each.Build.Identity,
+			Fingerprint::Under::Fn(Profile::Enum::Declared, &Each.Identity),
+			Each.Build.Declared,
 			"Identity key of {}",
 			Each.Name
 		);
 
 		assert_eq!(
-			Fingerprint::Under::Fn(Profile::Enum::Neil, &Each.Identity),
-			Each.Build.Neil,
-			"Neil key of {}",
+			Fingerprint::Under::Fn(Profile::Enum::Sorted, &Each.Identity),
+			Each.Build.Sorted,
+			"Sorted key of {}",
 			Each.Name
 		);
 	}
 }
 
 #[test]
-fn TheNeilProfileReproducesTheRecordedVectors() {
+fn TheSortedProfileReproducesTheRecordedVectors() {
 	let Vectors = Vectors();
 
-	assert_eq!(Vectors.Neil.Vectors.len(), 3, "the recorded NEIL vectors");
+	assert_eq!(Vectors.Sorted.Vectors.len(), 3, "the recorded sorted vectors");
 
-	for Each in Vectors.Neil.Vectors {
-		let Observed = Profile::Enum::Neil
+	for Each in Vectors.Sorted.Vectors {
+		let Observed = Profile::Enum::Sorted
 			.Contract(&Each.Domain, &Each.Value)
 			.expect("the recorded value is canonical");
 

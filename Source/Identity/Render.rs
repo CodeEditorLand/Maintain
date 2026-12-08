@@ -31,7 +31,7 @@
 //! - A date: the standard says a date is not an identity, so no projection
 //!   invents one.
 //! - A second canonical form in the envelope: `Json` embeds the record under
-//!   the `Identity` profile, which is the shape the v1 vectors publish.
+//!   the `Declared` profile, which is the shape the v1 vectors publish.
 //!
 //! Implementation detail: `Short` is used by every projection that shows a key.
 
@@ -62,7 +62,7 @@ pub fn Fn(
 		Projection::Enum::Json => {
 			format!(
 				"{{\"Identity\":{},\"Build\":\"{}\"}}",
-				super::Canonical::Fn(super::Profile::Enum::Identity, Identity),
+				super::Canonical::Fn(super::Profile::Enum::Declared, Identity),
 				Build.Text()
 			)
 		},

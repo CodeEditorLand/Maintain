@@ -55,12 +55,12 @@ pub fn Fn<Each:Value + ?Sized>(
 	Value:&Each,
 ) -> String {
 	match Profile {
-		super::Profile::Enum::Identity => {
+		super::Profile::Enum::Declared => {
 			serde_json::to_string(Value)
 				.expect("Identity::Canonical: the value is serialisable")
 		},
 
-		super::Profile::Enum::Neil => {
+		super::Profile::Enum::Sorted => {
 			let Tree = serde_json::to_value(Value)
 				.expect("Identity::Canonical: the value is a JSON tree");
 
