@@ -147,12 +147,49 @@ pub fn assert_unchanged(Input:&str) {
 	);
 }
 
+/// A scratch directory owned by a single `compile` invocation.
+///
+/// The directory is removed when the guard drops, so the source file and
+/// rustc's metadata output live and die together.  Two tests - or two
+/// concurrent runs of this test binary - therefore never share a path, which
+/// is what made a fixed name in the process-wide temp directory racy.
+struct ScratchDir(std::path::PathBuf);
+
+impl ScratchDir {
+	fn New(Label:&str) -> Self {
+		use std::sync::atomic::{AtomicU64, Ordering};
+
+		static Next:AtomicU64 = AtomicU64::new(0);
+
+		let At = std::env::temp_dir().join(format!(
+			"Maintain-eliminate-{}-{}-{}",
+			std::process::id(),
+			Next.fetch_add(1, Ordering::Relaxed),
+			Label
+		));
+
+		let _ = std::fs::remove_dir_all(&At);
+
+		std::fs::create_dir_all(&At).unwrap_or_else(|E| {
+			panic!("create temp dir {}: {}", At.display(), E)
+		});
+
+		Self(At)
+	}
+
+	fn At(&self) -> &std::path::Path { &self.0 }
+}
+
+impl Drop for ScratchDir {
+	fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.0); }
+}
+
 /// Write `Code` to a temp file and invoke
 /// `rustc --edition=2024 --crate-type=lib` on it.  Panics when rustc exits
 /// non-zero.
 ///
-/// `Label` identifies the test (e.g. `"Simple__SimpleInline"`) and is used as
-/// the temp filename so concurrent tests do not collide.
+/// `Label` identifies the test (e.g. `"Simple__SimpleInline"`) and is used for
+/// the scratch directory and source filename.
 ///
 /// Set `SKIP_COMPILE=1` to bypass the compile step.
 pub fn compile(Code:&str, Label:&str) {
@@ -162,9 +199,9 @@ pub fn compile(Code:&str, Label:&str) {
 
 	use std::io::Write;
 
-	let TmpDir = std::env::temp_dir();
+	let Scratch = ScratchDir::New(Label);
 
-	let SrcPath = TmpDir.join(format!("eliminate_integ_{}.rs", Label));
+	let SrcPath = Scratch.At().join(format!("eliminate_integ_{}.rs", Label));
 
 	{
 		let mut F = std::fs::File::create(&SrcPath).unwrap_or_else(|E| {
@@ -181,7 +218,7 @@ pub fn compile(Code:&str, Label:&str) {
 		.arg("--crate-type=lib")
 		.arg("--emit=metadata")
 		.arg("--out-dir")
-		.arg(&TmpDir)
+		.arg(Scratch.At())
 		.arg(&SrcPath)
 		.output()
 		.unwrap_or_else(|E| {
@@ -192,16 +229,22 @@ pub fn compile(Code:&str, Label:&str) {
 			)
 		});
 
-	std::fs::remove_file(&SrcPath).ok();
+	if !Out.status.success() {
+		// Keep the scratch tree so the exact source rustc saw survives the
+		// panic for inspection.
+		let Kept = Scratch.At().to_path_buf();
 
-	assert!(
-		Out.status.success(),
-		"transformed code did not compile for \
-		 {}:\n\nSOURCE:\n{}\n\nSTDERR:\n{}",
-		Label,
-		Code,
-		String::from_utf8_lossy(&Out.stderr),
-	);
+		std::mem::forget(Scratch);
+
+		panic!(
+			"transformed code did not compile for {} (scratch kept at \
+			 {}):\n\nSOURCE:\n{}\n\nSTDERR:\n{}",
+			Label,
+			Kept.display(),
+			Code,
+			String::from_utf8_lossy(&Out.stderr),
+		);
+	}
 }
 
 /// Run the full assertion: (a) transform output matches `Expected`, and
