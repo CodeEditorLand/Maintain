@@ -267,15 +267,23 @@ impl Parse::Visit<Found> for Extractor<'_> {
 							},
 						};
 
-						let Value = match &Each.initializer {
+						// A string enum states its value as text, and a numeric
+						// one as a number. Both are kept exactly as written:
+						// these values cross a wire.
+						let (Value, Text) = match &Each.initializer {
 							Some(ast::Expression::NumericLiteral(Number)) => {
-								Number.value as i64
+								(Number.value as i64, None)
 							},
+
+							Some(ast::Expression::StringLiteral(Text)) => (
+								0,
+								Some(Text.value.as_str().to_string()),
+							),
 
 							_ => {
 								return Err(vec![format!(
-									"variant `{Name}` has no numeric \
-									 initialiser: an enum whose numbering the \
+									"variant `{Name}` has no literal \
+									 initialiser: an enum whose values the \
 									 source does not state is not projected"
 								)]);
 							},
@@ -283,7 +291,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 
 						Symbol += 1;
 
-						Variant.push(Variant { Name, Value });
+						Variant.push(Variant { Name, Value, Text });
 					}
 
 					return Ok(Found {
