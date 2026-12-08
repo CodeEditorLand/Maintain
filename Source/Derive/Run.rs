@@ -60,6 +60,11 @@ pub fn Fn(
 
 	let Identity = Record(LandRoot, &SourcePath);
 
+	// A selected type names types from the modules it imports. Those imports
+	// are the projection's dependencies, so the graph is read from the source
+	// rather than restated on the command line.
+	let Auto = Imported(LandRoot, &SourcePath, &Text)?;
+
 	// A selected type may name a type from another module - `Range` names
 	// `Position` - and a consumer cannot emit a struct whose field type it has
 	// never seen. Dependencies are projected first, because the primary's own
@@ -77,7 +82,15 @@ pub fn Fn(
 
 	let mut Unsupported = 0usize;
 
-	for Each in Dependency {
+	let mut Combined:Vec<String> = Dependency.to_vec();
+
+	for Each in Auto {
+		if !Combined.contains(&Each) {
+			Combined.push(Each);
+		}
+	}
+
+	for Each in &Combined {
 		let (Written, Type) = Split(Each)?;
 
 		let Path = Resolve(LandRoot, &Written);
@@ -100,7 +113,11 @@ pub fn Fn(
 
 			Type:&Type,
 
-			Known:&[],
+			// A dependency is extracted with everything already carried, so a
+			// type it names from a module the primary also imports resolves.
+			// Without this, `Range` keeps its own `IPosition` parameters and
+			// the merged plan refuses them.
+			Known:&Known,
 		})
 		.map_err(|Errors| {
 			crate::Runtime::Error::Enum::Refused(format!(
@@ -232,6 +249,76 @@ fn Resolve(LandRoot:&Path, Written:&str) -> PathBuf {
 
 		false => LandRoot.join(Candidate),
 	}
+}
+
+/// The class imports of one module, resolved against its own directory.
+///
+/// A relative specifier is the only one this resolves: a package import names
+/// something outside the pinned tree, and inventing a resolution for it would
+/// be a guess. A name that resolves to an interface, a constant or a function
+/// is skipped - only a class can be projected.
+fn Imported(
+	LandRoot:&Path,
+
+	Source:&Path,
+
+	Text:&str,
+) -> crate::Runtime::Error::Result::Type<Vec<String>> {
+	let Identity = Record(LandRoot, Source);
+
+	let Dir = Source.parent().unwrap_or(LandRoot);
+
+	let mut Out:Vec<String> = Vec::new();
+
+	for Each in Extract::Import(Text, &Identity).map_err(|Errors| {
+		crate::Runtime::Error::Enum::Refused(format!(
+			"Derive: {Identity} did not parse:\n{}",
+			Errors.join("\n")
+		))
+	})? {
+		match Each.From.starts_with('.') {
+			true => {},
+
+			false => continue,
+		}
+
+		let Base = Dir.join(&Each.From);
+
+		let Candidate = [Base.with_extension("ts"), Base.join("index.ts")]
+			.into_iter()
+			.find(|Each| Each.exists());
+
+		let File = match Candidate {
+			Some(File) => File,
+
+			None => continue,
+		};
+
+		let Declared = std::fs::read_to_string(&File).map_err(|Error| {
+			crate::Runtime::Error::Enum::Refused(format!(
+				"Derive: cannot read `{}`: {Error}",
+				File.display()
+			))
+		})?;
+
+		let Relative = Record(LandRoot, &File);
+
+		let Found =
+			Extract::Has(&Declared, &Relative, &Each.Name).map_err(|Errors| {
+				crate::Runtime::Error::Enum::Refused(format!(
+					"Derive: {Relative} did not parse:\n{}",
+					Errors.join("\n")
+				))
+			})?;
+
+		match Found {
+			true => Out.push(format!("{Relative}:{}", Each.Name)),
+
+			false => {},
+		}
+	}
+
+	Ok(Out)
 }
 
 /// Split one `path:Type` dependency argument.

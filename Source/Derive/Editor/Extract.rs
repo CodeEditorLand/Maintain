@@ -43,6 +43,7 @@ use super::{
 		Diagnostic,
 		Expression,
 		Field,
+		GeneratorIdentity,
 		Instruction,
 		Module,
 		Operation,
@@ -105,6 +106,8 @@ pub fn Fn(Request:&Request<'_>) -> Result<Projection, Vec<String>> {
 		Module:Found.Module,
 
 		Diagnostic:Found.Diagnostic,
+
+		Generator:GeneratorIdentity::Current(),
 	})
 }
 
@@ -223,6 +226,24 @@ impl Parse::Visit<Found> for Extractor<'_> {
 			},
 		};
 
+		let Extends = match &Declaration.super_class {
+			Some(ast::Expression::Identifier(Identifier)) => {
+				Some(Identifier.name.as_str().to_string())
+			},
+
+			_ => None,
+		};
+
+		match &Extends {
+			Some(Base) => Note.push(format!(
+				"`{}` extends `{Base}`: its fields are flattened into this \
+				 type, base first; inherited operations are not projected",
+				self.Type
+			)),
+
+			None => {},
+		}
+
 		for Each in &Interface {
 			Note.push(format!(
 				"interface `{Each}` is projected as the selected type `{}`: \
@@ -269,6 +290,8 @@ impl Parse::Visit<Found> for Extractor<'_> {
 							Site::Field,
 							self.Known,
 						),
+
+						Inherited:false,
 					});
 				},
 
@@ -354,6 +377,31 @@ impl Parse::Visit<Found> for Extractor<'_> {
 			}
 		}
 
+		// A subclass carries its base's state. The native representation
+		// flattens it rather than nesting: every inherited field becomes an own
+		// field, base first, which is the order `super(..)` assigns them. The
+		// struct then needs no base field and no delegation for field access,
+		// and `Inherited` still lets a reader tell the two apart.
+		if let Some(Base) = &Extends {
+			if let Some(Found) = self.Known.iter().find(|Each| Each.Name == *Base) {
+				let mut Inherited:Vec<Field> = Found
+					.Field
+					.iter()
+					.map(|Each| Field {
+						Name:Each.Name.clone(),
+
+						Type:Each.Type.clone(),
+
+						Inherited:true,
+					})
+					.collect();
+
+				Inherited.append(&mut Fields);
+
+				Fields = Inherited;
+			}
+		}
+
 		let mut Slot:Vec<Option<Operation>> =
 			(0..Pending.len()).map(|_| None).collect();
 
@@ -414,6 +462,8 @@ impl Parse::Visit<Found> for Extractor<'_> {
 
 				Body,
 
+				Delegate:None,
+
 				Unsupported,
 			});
 		}
@@ -460,11 +510,54 @@ impl Parse::Visit<Found> for Extractor<'_> {
 
 				Body,
 
+				Delegate:None,
+
 				Unsupported,
 			});
 		}
 
-		let Operations:Vec<Operation> = Slot.into_iter().flatten().collect();
+		let mut Operations:Vec<Operation> = Slot.into_iter().flatten().collect();
+
+		// An inherited instance operation is forwarded, not copied. Statics are
+		// already free functions in the consumer's scope, so only instance
+		// methods need a receiver-adapting wrapper; an operation the subclass
+		// overrides keeps the subclass's own realisation.
+		if let Some(Base) = &Extends {
+			if let Some(Found) =
+				self.Known.iter().find(|Each| Each.Name == *Base)
+			{
+				let Inherited:Vec<Operation> = Found
+					.Operation
+					.iter()
+					.filter(|Each| {
+						Each.Unsupported.is_none()
+							&& matches!(Each.Kind, OperationKind::Instance)
+							&& !Operations
+								.iter()
+								.any(|One| One.Name == Each.Name)
+					})
+					.map(|Each| Operation {
+						Name:Each.Name.clone(),
+
+						Span:Each.Span,
+
+						Kind:OperationKind::Instance,
+
+						Parameter:Each.Parameter.clone(),
+
+						Return:Each.Return.clone(),
+
+						Body:None,
+
+						Delegate:Some(Base.clone()),
+
+						Unsupported:None,
+					})
+					.collect();
+
+				Operations.extend(Inherited);
+			}
+		}
 
 		let Supported =
 			Operations.iter().filter(|Each| Each.Unsupported.is_none()).count();
@@ -477,6 +570,8 @@ impl Parse::Visit<Found> for Extractor<'_> {
 					Name:self.Type.to_string(),
 
 					Span:SpanOf(Declaration.span),
+
+					Extends,
 
 					Field:Fields,
 
@@ -664,6 +759,125 @@ fn ContainsThis(Value:&Expression) -> bool {
 		| Expression::Method { Argument, .. }
 		| Expression::Intrinsic { Argument, .. }
 		| Expression::Construct { Argument, .. } => Argument.iter().any(ContainsThis),
+	}
+}
+
+/// One named import from another module.
+pub struct Import {
+	/// The specifier as written, e.g. `./position`.
+	pub From:String,
+
+	/// The imported name, e.g. `Position`.
+	pub Name:String,
+}
+
+/// The named imports of one module.
+///
+/// Only named imports are reported: a default or namespace import names no
+/// type this producer could project, and guessing that the module's single
+/// class is the default export would be exactly the kind of assumption the
+/// refusal table exists to avoid.
+pub fn Import(Text:&str, Path:&str) -> Result<Vec<Import>, Vec<String>> {
+	Parse::Fn(Text, Path, Imports)
+}
+
+/// The import scan.
+struct Imports;
+
+impl Parse::Visit<Vec<Import>> for Imports {
+	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Vec<Import>, Vec<String>> {
+		let mut Out:Vec<Import> = Vec::new();
+
+		for Each in &Program.body {
+			let Declaration = match Each {
+				ast::Statement::ImportDeclaration(Declaration) => Declaration,
+
+				_ => continue,
+			};
+
+			let From = Declaration.source.value.to_string();
+
+			let Specifiers = match &Declaration.specifiers {
+				Some(Specifiers) => Specifiers,
+
+				None => continue,
+			};
+
+			for Each in Specifiers {
+				let Specifier = match Each {
+					ast::ImportDeclarationSpecifier::ImportSpecifier(
+						Specifier,
+					) => Specifier,
+
+					_ => continue,
+				};
+
+				let Name = match &Specifier.imported {
+					ast::ModuleExportName::IdentifierName(Identifier) => {
+						Identifier.name.as_str()
+					},
+
+					ast::ModuleExportName::IdentifierReference(
+						Identifier,
+					) => Identifier.name.as_str(),
+
+					ast::ModuleExportName::StringLiteral(Literal) => {
+						Literal.value.as_str()
+					},
+				};
+
+				Out.push(Import { From:From.clone(), Name:Name.to_string() });
+			}
+		}
+
+		Ok(Out)
+	}
+}
+
+/// Whether one module declares a class with this name.
+///
+/// An import may name an interface, a constant or a function. Only a class can
+/// be projected, and this answers that question without making a failed
+/// projection look like a broken module.
+pub fn Has(Text:&str, Path:&str, Type:&str) -> Result<bool, Vec<String>> {
+	Parse::Fn(Text, Path, Probe { Type })
+}
+
+/// The declaration probe.
+struct Probe<'a> {
+	/// The class name to look for.
+	Type:&'a str,
+}
+
+impl Parse::Visit<bool> for Probe<'_> {
+	fn Fn(&self, Program:&ast::Program<'_>) -> Result<bool, Vec<String>> {
+		for Each in &Program.body {
+			let Export = match Each {
+				ast::Statement::ExportNamedDeclaration(Export) => Export,
+
+				_ => continue,
+			};
+
+			let Declaration = match &Export.declaration {
+				Some(ast::Declaration::ClassDeclaration(Declaration)) => {
+					Declaration
+				},
+
+				_ => continue,
+			};
+
+			match &Declaration.id {
+				Some(Identifier)
+					if Identifier.name.as_str() == self.Type =>
+				{
+					return Ok(true);
+				},
+
+				_ => {},
+			}
+		}
+
+		Ok(false)
 	}
 }
 

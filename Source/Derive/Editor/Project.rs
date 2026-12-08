@@ -51,6 +51,60 @@ pub struct Projection {
 
 	/// What the producer could and could not do.
 	pub Diagnostic:Diagnostic,
+
+	/// What produced this projection.
+	///
+	/// Without this the plan records what it was derived from but not what
+	/// derived it, so a change to a lowering rule invalidates every downstream
+	/// artifact with nothing in the plan to explain why. `Deterministic-
+	/// Computation` rule 4 requires the implementation to be identified
+	/// separately from its input; this is that identity.
+	#[serde(default)]
+	pub Generator:GeneratorIdentity,
+}
+
+/// The identity of the program that wrote a projection.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct GeneratorIdentity {
+	/// The producer's crate name.
+	pub Name:String,
+
+	/// The producer's crate version.
+	pub Version:String,
+
+	/// The producer's build identity: a digest over its own declared inputs.
+	///
+	/// `unrecorded` is a value, not an absence: a plan that could not name its
+	/// generator must not be treated as reusable evidence.
+	pub Build:String,
+}
+
+impl Default for GeneratorIdentity {
+	/// A plan that predates this field names no generator, and says so.
+	fn default() -> Self {
+		Self {
+			Name:"unrecorded".to_string(),
+
+			Version:"unrecorded".to_string(),
+
+			Build:"unrecorded".to_string(),
+		}
+	}
+}
+
+impl GeneratorIdentity {
+	/// The identity of the running producer.
+	pub fn Current() -> Self {
+		Self {
+			Name:env!("CARGO_PKG_NAME").to_string(),
+
+			Version:env!("CARGO_PKG_VERSION").to_string(),
+
+			Build:option_env!("LAND_BUILD_IDENTITY")
+				.unwrap_or("unrecorded")
+				.to_string(),
+		}
+	}
 }
 
 /// One byte range in the source that was parsed.
@@ -113,6 +167,14 @@ pub struct Type {
 	/// Where the declaration sits in its source.
 	pub Span:Span,
 
+	/// The upstream superclass, when the class declares one.
+	///
+	/// Inheritance is not modelled yet: a subclass is projected with its own
+	/// members only. Recording the superclass is what makes that visible to a
+	/// reader instead of leaving a struct that looks complete and is not.
+	#[serde(default)]
+	pub Extends:Option<String>,
+
 	/// The owned fields, in source order.
 	pub Field:Vec<Field>,
 
@@ -129,6 +191,15 @@ pub struct Field {
 	/// The projected type, resolved by `Extract`, never guessed by the
 	/// consumer.
 	pub Type:String,
+
+	/// Whether the field comes from a superclass.
+	///
+	/// A subclass's state is flattened into one struct, base fields first,
+	/// because that is the order `super(..)` assigns them. The flag is what
+	/// lets a reader tell inherited state from declared state without
+	/// consulting the base.
+	#[serde(default)]
+	pub Inherited:bool,
 }
 
 /// One operation parameter.
@@ -180,6 +251,15 @@ pub struct Operation {
 
 	/// The lowered body, or `None` when `Unsupported` says why not.
 	pub Body:Option<Vec<Instruction>>,
+
+	/// The base type this operation is inherited from, when it is.
+	///
+	/// An inherited instance operation is not copied: the consumer emits one
+	/// forwarding function that builds the base value from the flattened fields
+	/// and calls the base's own realisation. A copy would duplicate behaviour
+	/// and let the two drift.
+	#[serde(default)]
+	pub Delegate:Option<String>,
 
 	/// Why this member was not lowered. Never set beside a body.
 	pub Unsupported:Option<String>,
