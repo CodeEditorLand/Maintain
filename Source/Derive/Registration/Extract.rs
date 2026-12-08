@@ -3,13 +3,15 @@
 //! ## What this is
 //!
 //! Walks a TypeScript module for `registerSingleton(Service, Implementation,
-//! InstantiationType.X)` and records each as a service registration.
+//! InstantiationType.X)` and `services.set(Service, Instance)`, recording each
+//! as a service registration, and counting the sites it could not read.
 //!
 //! ## Why it exists
 //!
 //! The container's registrations are the seams an intervention can use. Reading
 //! them from source gives Maintain a boundary inventory without interpreting a
-//! single implementation.
+//! single implementation - and the count is what distinguishes "no
+//! registrations here" from "these registrations were not understood".
 //!
 //! ## What it refuses
 //!
@@ -17,126 +19,53 @@
 //!   would resolve them.
 //! - A guessed record: a call whose first two arguments are not names yields
 //!   nothing rather than a partial row.
+//! - A second traversal: one parse produces both the records and the counts, so
+//!   they cannot disagree.
 
 use oxc_ast::ast;
 
-use super::Project::Service;
+use super::Project::{Receipt, Service};
 use crate::Derive::Editor::Parse;
+
+/// What one pass produced.
+pub struct Found {
+	/// The registrations it understood.
+	pub Records:Vec<Service::Struct>,
+
+	/// Every call site whose callee names a registration function.
+	pub Candidate:u32,
+}
 
 /// Read every service registration in one module.
 pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Service::Struct>, Vec<String>> {
-	Parse::Fn(Text, Path, Extractor)
+	Parse::Fn(Text, Path, Extractor).map(|Each| Each.Records)
 }
 
 /// Count what one pass saw, read, and could not read.
-pub fn Receipt(
-	Text:&str,
+pub fn Receipt(Text:&str, Path:&str) -> Result<Receipt::Struct, Vec<String>> {
+	let Each = Parse::Fn(Text, Path, Extractor)?;
 
-	Path:&str,
-) -> Result<super::Project::Receipt::Struct, Vec<String>> {
-	let Candidate = Parse::Fn(Text, Path, Counter)?;
+	let Recognized = Each.Records.len() as u32;
 
-	let Recognized = Fn(Text, Path)?.len() as u32;
-
-	let Candidate = Candidate as u32;
-
-	Ok(super::Project::Receipt::Struct {
-		Candidate,
+	Ok(Receipt::Struct {
+		Candidate:Each.Candidate,
 
 		Recognized,
 
-		Unsupported:Candidate.saturating_sub(Recognized),
+		Unsupported:Each.Candidate.saturating_sub(Recognized),
 	})
-}
-
-/// The candidate-counting pass.
-struct Counter;
-
-impl Parse::Visit<usize> for Counter {
-	fn Fn(&self, Program:&ast::Program<'_>) -> Result<usize, Vec<String>> {
-		let mut Total = 0usize;
-
-		for Each in &Program.body {
-			CountStatement(Each, &mut Total);
-		}
-
-		Ok(Total)
-	}
-}
-
-/// Count candidates in one statement.
-fn CountStatement(Value:&ast::Statement<'_>, Total:&mut usize) {
-	match Value {
-		ast::Statement::ExpressionStatement(Each) => {
-			CountExpression(&Each.expression, Total)
-		},
-
-		ast::Statement::FunctionDeclaration(Each) => CountBody(Each, Total),
-
-		ast::Statement::ExportNamedDeclaration(Each) => {
-			match &Each.declaration {
-				Some(ast::Declaration::FunctionDeclaration(Value)) => {
-					CountBody(Value, Total)
-				},
-
-				_ => {},
-			}
-		},
-
-		_ => {},
-	}
-}
-
-/// Count candidates in one function body.
-fn CountBody(Value:&ast::Function<'_>, Total:&mut usize) {
-	let Block = match &Value.body {
-		Some(Each) => Each,
-
-		None => return,
-	};
-
-	for Each in &Block.statements {
-		CountStatement(Each, Total);
-	}
-}
-
-/// Count candidates in one expression.
-fn CountExpression(Value:&ast::Expression<'_>, Total:&mut usize) {
-	let Call = match Value {
-		ast::Expression::CallExpression(Each) => Each,
-
-		_ => return,
-	};
-
-	match Callee(&Call.callee) {
-		Some("registerSingleton") => {
-			*Total += 1;
-		},
-
-		Some("set") => {
-			match Member(&Call.callee) {
-				Some("services") => {
-					*Total += 1;
-				},
-
-				_ => {},
-			}
-		},
-
-		_ => {},
-	}
 }
 
 /// The registration selection pass.
 struct Extractor;
 
-impl Parse::Visit<Vec<Service::Struct>> for Extractor {
-	fn Fn(
-		&self,
+impl Parse::Visit<Found> for Extractor {
+	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Found, Vec<String>> {
+		let mut Out = Found {
+			Records:Vec::new(),
 
-		Program:&ast::Program<'_>,
-	) -> Result<Vec<Service::Struct>, Vec<String>> {
-		let mut Out:Vec<Service::Struct> = Vec::new();
+			Candidate:0,
+		};
 
 		for Each in &Program.body {
 			Statement(Each, &mut Out);
@@ -147,7 +76,7 @@ impl Parse::Visit<Vec<Service::Struct>> for Extractor {
 }
 
 /// Walk one statement.
-fn Statement(Value:&ast::Statement<'_>, Out:&mut Vec<Service::Struct>) {
+fn Statement(Value:&ast::Statement<'_>, Out:&mut Found) {
 	match Value {
 		ast::Statement::ExpressionStatement(Each) => {
 			Expression(&Each.expression, Out)
@@ -171,7 +100,7 @@ fn Statement(Value:&ast::Statement<'_>, Out:&mut Vec<Service::Struct>) {
 }
 
 /// Walk one function body.
-fn Body(Value:&ast::Function<'_>, Out:&mut Vec<Service::Struct>) {
+fn Body(Value:&ast::Function<'_>, Out:&mut Found) {
 	let Block = match &Value.body {
 		Some(Each) => Each,
 
@@ -184,13 +113,15 @@ fn Body(Value:&ast::Function<'_>, Out:&mut Vec<Service::Struct>) {
 }
 
 /// Walk one expression, recording registrations.
-fn Expression(Value:&ast::Expression<'_>, Out:&mut Vec<Service::Struct>) {
+fn Expression(Value:&ast::Expression<'_>, Out:&mut Found) {
 	match Value {
 		ast::Expression::CallExpression(Each) => {
 			match Callee(&Each.callee) {
 				// `registerSingleton(Service, Implementation,
 				// InstantiationType.X)`
 				Some(Name) if Name == "registerSingleton" => {
+					Out.Candidate += 1;
+
 					Record(Each, Out, "Singleton")
 				},
 
@@ -200,6 +131,8 @@ fn Expression(Value:&ast::Expression<'_>, Out:&mut Vec<Service::Struct>) {
 				Some(Name) if Name == "set" => {
 					match Member(&Each.callee) {
 						Some(Object) if Object == "services" => {
+							Out.Candidate += 1;
+
 							Record(Each, Out, "Collection")
 						},
 
@@ -233,13 +166,7 @@ fn Member<'a>(Value:&'a ast::Expression<'a>) -> Option<&'a str> {
 }
 
 /// Record one registration call.
-fn Record(
-	Each:&ast::CallExpression<'_>,
-
-	Out:&mut Vec<Service::Struct>,
-
-	Kind:&str,
-) {
+fn Record(Each:&ast::CallExpression<'_>, Out:&mut Found, Kind:&str) {
 	let Service = match Each.arguments.first().and_then(Name) {
 		Some(Each) => Each,
 
@@ -273,7 +200,7 @@ fn Record(
 		},
 	};
 
-	Out.push(Service::Struct {
+	Out.Records.push(Service::Struct {
 		Service,
 
 		Implementation,
