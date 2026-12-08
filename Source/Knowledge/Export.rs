@@ -57,7 +57,10 @@ pub fn Fn(LandRoot:&Path, Value:&Record::Receipt::Type) -> Type<bool> {
 	let MetadataBytes = serde_json::to_vec(&Metadata)
 		.map_err(|Each| Enum::Refused(format!("metadata record: {Each}")))?;
 
-	match Export.exists() {
+	// The existence check opens a read-only handle. It must be released before
+	// the write opens the same file read-write, or redb refuses the second open
+	// and no second receipt can ever be written.
+	let Changed = match Export.exists() {
 		true => {
 			let Store = ReadOnly::Type::Open(&Export)?;
 
@@ -67,22 +70,22 @@ pub fn Fn(LandRoot:&Path, Value:&Record::Receipt::Type) -> Type<bool> {
 				None => true,
 			};
 
-			match Changed {
-				true => {
-					Write(&Export, &Key, &Bytes, &MetadataBytes)?;
+			drop(Store);
 
-					Ok(true)
-				},
-
-				false => Ok(false),
-			}
+			Changed
 		},
 
-		false => {
+		false => true,
+	};
+
+	match Changed {
+		true => {
 			Write(&Export, &Key, &Bytes, &MetadataBytes)?;
 
 			Ok(true)
 		},
+
+		false => Ok(false),
 	}
 }
 

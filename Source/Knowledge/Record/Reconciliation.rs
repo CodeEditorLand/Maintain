@@ -41,6 +41,11 @@ pub struct Type {
 	/// Receipts naming an operation the Plan does not carry.
 	pub Stale:Vec<String>,
 
-	/// Receipts whose status is neither `Generated` nor `Unchanged`.
+	/// Receipts whose status is neither `Generated` nor `Unchanged` **and**
+	/// whose operation has no successful attempt: the operation is unsatisfied.
 	pub Failed:Vec<String>,
+
+	/// Failed attempts whose operation later succeeded. History, not a
+	/// construction defect: the selected attempt satisfies the operation.
+	pub Superseded:Vec<String>,
 }

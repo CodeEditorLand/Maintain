@@ -42,6 +42,10 @@ pub fn Fn(LandRoot:&Path) -> Type<bool> {
 		println!("reconcile	failed	{Each}");
 	}
 
+	for Each in &Report.Superseded {
+		println!("reconcile	superseded	{Each}");
+	}
+
 	Ok(!Report.Missing.is_empty()
 		|| !Report.Stale.is_empty()
 		|| !Report.Failed.is_empty())

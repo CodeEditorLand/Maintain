@@ -95,8 +95,12 @@ pub fn Fn(LandRoot:&Path) -> Type<Record::Reconciliation::Type> {
 	let Stale:Vec<String> =
 		Names.iter().filter(|Each| !Carried.contains(*Each)).cloned().collect();
 
-	let Failed:Vec<String> =
-		Failed.into_iter().filter(|Each| Carried.contains(Each)).collect();
+	// A failed attempt whose operation later succeeded is history, not a
+	// defect: the operation has a selected successful receipt.
+	let (Superseded, Failed):(Vec<String>, Vec<String>) =
+		Failed.into_iter().filter(|Each| Carried.contains(Each)).partition(
+			|Each| Satisfied.contains(Each),
+		);
 
 	Ok(Record::Reconciliation::Type {
 		Plan:PlanPath.display().to_string(),
@@ -112,6 +116,8 @@ pub fn Fn(LandRoot:&Path) -> Type<Record::Reconciliation::Type> {
 		Stale,
 
 		Failed,
+
+		Superseded,
 	})
 }
 

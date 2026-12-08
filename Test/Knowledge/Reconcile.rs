@@ -199,5 +199,41 @@ fn FailedReceipt() {
 
 	assert!(Report.Stale.is_empty());
 
+	assert!(Report.Superseded.is_empty());
+
+	let _ = std::fs::remove_dir_all(&Each);
+}
+
+/// A failed attempt followed by a success is history, not a defect.
+#[test]
+fn SupersededAttempt() {
+	let Each = Root("superseded");
+
+	let _ = std::fs::remove_dir_all(&Each);
+
+	Plan(&Each, &["A"]);
+
+	WriteFailedReceipt(&Each, "A");
+
+	Receipt(&Each, &["A"]);
+
+	let Report = Reconcile::Fn(&Each).expect("the pair reconciles");
+
+	assert!(
+		Report.Missing.is_empty(),
+		"a successful attempt satisfies the operation"
+	);
+
+	assert!(
+		Report.Failed.is_empty(),
+		"the failure is superseded, not outstanding"
+	);
+
+	assert_eq!(
+		Report.Superseded,
+		vec!["A".to_string()],
+		"the failed attempt is kept as history"
+	);
+
 	let _ = std::fs::remove_dir_all(&Each);
 }
