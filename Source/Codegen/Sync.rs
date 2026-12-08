@@ -95,7 +95,7 @@ struct Catalog<'a> {
 }
 
 /// Emit the handler registry and the Sky channel mirror.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
+pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let Found = ScanHandlers(LandRoot)?;
 
 	let Named = ScanChannels(LandRoot)?;
@@ -130,13 +130,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		},
 	}
 
-	Show::Fn("sync-handlers", &[RegistryEmit]);
+	let HandlerChanged = Show::Fn("sync-handlers", &[RegistryEmit]);
 
-	Show::Fn("sync-channels", &[ChannelEmit]);
+	let ChannelChanged = Show::Fn("sync-channels", &[ChannelEmit]);
 
 	Warn(&Named);
 
-	Ok(())
+	Ok(HandlerChanged || ChannelChanged)
 }
 
 /// Every `handle_*` symbol the IPC codegen will pick up.

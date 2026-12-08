@@ -24,31 +24,18 @@
 
 use crate::Codegen::Emit;
 
-use std::sync::atomic::{AtomicBool, Ordering};
-
-/// Whether any artefact rendered since the last reset would have changed.
-///
-/// `--check` is the reason this exists: the answer is already computed per
-/// artefact and printed, but a caller that wants to gate a build on it needs
-/// the answer, not the line. Recording it here means the four generators do
-/// not each have to grow a return value for it.
-static ANY_CHANGED:AtomicBool = AtomicBool::new(false);
-
-/// Forget what earlier renders in this process saw.
-pub fn Reset() {
-	ANY_CHANGED.store(false, Ordering::Relaxed);
-}
-
-/// Whether any artefact rendered since the last [`Reset`] would have changed.
-pub fn Changed() -> bool {
-	ANY_CHANGED.load(Ordering::Relaxed)
-}
-
 /// Render one class of artefact as the lines the verb prints.
-pub fn Fn(Class:&str, Emits:&[Emit::Struct]) {
+///
+/// Returns whether any artefact in this class would have changed. The answer is a
+/// **value**, not a process-global: a generator that runs concurrently with another
+/// must not be able to reset the other's observation, and the caller must not depend
+/// on the order in which classes were rendered.
+pub fn Fn(Class:&str, Emits:&[Emit::Struct]) -> bool {
+	let mut Changed = false;
+
 	for Each in Emits {
 		if Each.Changed {
-			ANY_CHANGED.store(true, Ordering::Relaxed);
+			Changed = true;
 		}
 
 		println!(
@@ -61,4 +48,6 @@ pub fn Fn(Class:&str, Emits:&[Emit::Struct]) {
 			}
 		);
 	}
+
+	Changed
 }

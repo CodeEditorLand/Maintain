@@ -57,7 +57,7 @@ const Destination:[&str; 6] = [
 ];
 
 /// Emit the typed identity and fan the product document out.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
+pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let Document = Product::Read::Fn(LandRoot)?;
 
 	let Resolved = Resolve(&Document.Data)?;
@@ -97,11 +97,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		},
 	}
 
-	Show::Fn("identity-types", &[TypesEmit]);
+	let TypesChanged = Show::Fn("identity-types", &[TypesEmit]);
 
-	Show::Fn("identity-copy", &Copies);
+	let CopyChanged = Show::Fn("identity-copy", &Copies);
 
-	Ok(())
+	Ok(TypesChanged || CopyChanged)
 }
 
 /// Resolve the typed identity from one product document.

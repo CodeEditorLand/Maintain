@@ -59,7 +59,7 @@ const Manifest:&str = "Element/Cocoon/Source/Generated/RouteManifest.ts";
 const Report:&str = "Element/Cocoon/Source/Generated/RouteManifest.Report.md";
 
 /// Emit the route manifest and its coverage report.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
+pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let Routes = Scan(LandRoot)?;
 
 	let ManifestText = RenderManifest(&Routes);
@@ -92,11 +92,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		},
 	}
 
-	Show::Fn("route-manifest", &[ManifestEmit]);
+	let ManifestChanged = Show::Fn("route-manifest", &[ManifestEmit]);
 
-	Show::Fn("route-report", &[ReportEmit]);
+	let ReportChanged = Show::Fn("route-report", &[ReportEmit]);
 
-	Ok(())
+	Ok(ManifestChanged || ReportChanged)
 }
 
 /// Every name the three tiers know, grouped by the tier that owns it.
