@@ -143,6 +143,13 @@ struct Pending<'a> {
 	/// Its projected return type.
 	Return:String,
 
+	/// Its type parameters, in source order.
+	///
+	/// The source states them and states no bounds, so the consumer emits them
+	/// and invents nothing. A parameter named here is a name the consumer may
+	/// spell as a Rust generic.
+	TypeParameter:Vec<String>,
+
 	/// Its body, still borrowed from the arena.
 	Body:Option<&'a ast::FunctionBody<'a>>,
 }
@@ -595,6 +602,18 @@ impl Parse::Visit<Found> for Extractor<'_> {
 						),
 
 						Body:Function.body.as_deref(),
+
+						TypeParameter:Function
+							.type_parameters
+							.as_ref()
+							.map(|Each| {
+								Each
+									.params
+									.iter()
+									.map(|One| One.name.as_str().to_string())
+									.collect()
+							})
+							.unwrap_or_default(),
 					});
 				},
 
@@ -694,6 +713,8 @@ impl Parse::Visit<Found> for Extractor<'_> {
 
 				Delegate:None,
 
+				TypeParameter:Definition.TypeParameter.clone(),
+
 				Unsupported,
 			});
 		}
@@ -741,6 +762,8 @@ impl Parse::Visit<Found> for Extractor<'_> {
 				Body,
 
 				Delegate:None,
+
+				TypeParameter:Definition.TypeParameter.clone(),
 
 				Unsupported,
 			});

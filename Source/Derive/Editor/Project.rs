@@ -339,6 +339,14 @@ pub struct Operation {
 	/// The lowered body, or `None` when `Unsupported` says why not.
 	pub Body:Option<Vec<Instruction>>,
 
+	/// The operation's type parameters, in source order.
+	///
+	/// The source states them and states no bounds, so the consumer emits them
+	/// and invents nothing. A name here is a name the consumer may spell as a
+	/// Rust generic.
+	#[serde(default)]
+	pub TypeParameter:Vec<String>,
+
 	/// The base type this operation is inherited from, when it is.
 	///
 	/// An inherited instance operation is not copied: the consumer emits one
