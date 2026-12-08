@@ -4,10 +4,10 @@
 //!
 //! The lowering vocabulary and nothing else: `return`, `if`/`else`, a block,
 //! `const`/`let` bindings, member access, parameter and local reads, `this`,
-//! booleans, integers, the eight comparisons, `&&`, `||`, subtraction,
-//! multiplication, JavaScript's `| 0` integer coercion, and a call to a
-//! realised operation of this projection. Every other node is refused with
-//! the reason a reader needs.
+//! booleans, integers, the eight comparisons, `&&`, `||`, `+`, `-`, `*`,
+//! JavaScript's `| 0` integer coercion, `Math.max`, `new Type(..)`, a call to a
+//! realised static operation, and a call to a realised instance operation on
+//! the receiver. Every other node is refused with the reason a reader needs.
 //!
 //! ## Why it exists
 //!
@@ -17,6 +17,14 @@
 //! the parity harness meaningful: a red test means the lowering is wrong,
 //! never that a node was invented.
 //!
+//! ## Why the scope carries types
+//!
+//! `+` is addition or string concatenation, and `-` on an unsigned domain is
+//! not `-` on a signed one. Both decisions need the operand's projected type,
+//! so the scope maps every name it knows to the type the projection gave it.
+//! A type the scope cannot name refuses the operation; it is never assumed
+//! numeric.
+//!
 //! ## What it refuses
 //!
 //! - An unknown identifier: a name that is neither a parameter of the member
@@ -24,23 +32,31 @@
 //!   rather than becoming a free variable the consumer would have to resolve.
 //! - An unknown callee: a call is lowered only when its target is an operation
 //!   this projection actually realised.
-//! - `+`: in TypeScript it is both addition and string concatenation, and this
-//!   layer cannot tell them apart. Emitting an arithmetic node for a string
-//!   join would turn a refusal into a Rust type error inside generated code.
 //! - `/`: JavaScript division is floating point; an integer lowering would
 //!   silently disagree with the reference.
+//! - `+` where an operand is not provably numeric.
 //! - `var`: it hoists, and the vocabulary has no hoisting rule.
+//! - `new` on a type other than the selected one, or with the wrong arity.
 //! - Any node outside the table above, with its construct named.
 //!
-//! Implementation detail: `Block`, `One`, `Bind`, `Value_`, `Binary_`,
-//! `Compare`, `Logic_` and `Call` are the whole vocabulary; there is no
-//! fallback arm that emits something approximate.
+//! Implementation detail: `Block`, `One`, `Bind`, `Value_`, `Construct`,
+//! `Binary_`, `Combine`, `Compare`, `Logic_`, `Call_`, `Method_`,
+//! `Intrinsic_`, `Argument_` and `TypeOf` are the whole vocabulary; there is
+//! no fallback arm that emits something approximate.
 
-use std::collections::BTreeSet;
+use std::collections::BTreeMap;
 
 use oxc_ast::ast;
 
-use super::Project::{Arithmetic, Comparison, Expression, Instruction, Logic};
+use super::Project::{
+	Arithmetic,
+	Comparison,
+	Expression,
+	Instruction,
+	Intrinsic,
+	Logic,
+	RecordField,
+};
 
 /// Why one construct was not lowered.
 ///
@@ -66,26 +82,149 @@ impl std::fmt::Display for Refusal {
 	}
 }
 
-/// The names one body may refer to.
+/// The names one body may refer to, and the type of each.
 ///
-/// The set grows as `Block` walks its statements, so a local is visible only
+/// The sets grow as `Block` walks its statements, so a local is visible only
 /// after the statement that binds it and only inside its own block.
 #[derive(Clone)]
 pub struct Scope {
-	/// The operation's own parameter names.
-	pub Parameter:BTreeSet<String>,
+	/// The operation's own parameters, by name.
+	pub Parameter:BTreeMap<String, String>,
 
-	/// The operations this projection realised, by name.
-	pub Operation:BTreeSet<String>,
+	/// The operations this projection realised, by name, with their results.
+	pub Operation:BTreeMap<String, String>,
 
-	/// The names bound earlier in the block being lowered.
-	pub Local:BTreeSet<String>,
+	/// How many parameters each realised operation takes.
+	pub Arity:BTreeMap<String, usize>,
+
+	/// The names bound earlier in the block being lowered, with their types.
+	pub Local:BTreeMap<String, String>,
+
+	/// Every type this projection carries, by name, with its fields.
+	///
+	/// A dependency's type is as real as the selected one: `Range` constructs
+	/// a `Position`, and the only place that field order is known is here.
+	pub Known:BTreeMap<String, BTreeMap<String, String>>,
+
+	/// The selected type's name.
+	pub Owner:String,
 }
+
+/// A literal's type is not fixed until its context is known.
+const NUMBER:&str = "Number";
 
 impl Scope {
 	/// Whether one name may be read here.
 	fn Known(&self, Name:&str) -> bool {
-		self.Parameter.contains(Name) || self.Local.contains(Name)
+		self.Parameter.contains_key(Name) || self.Local.contains_key(Name)
+	}
+
+	/// The projected type one name has, if the scope knows it.
+	fn Name(&self, Name:&str) -> Option<String> {
+		self.Local.get(Name).or_else(|| self.Parameter.get(Name)).cloned()
+	}
+
+	/// The projected type one lowered expression has, if it can be known.
+	fn TypeOf(&self, Expression:&Expression) -> Option<String> {
+		match Expression {
+			Expression::Number { .. } => Some(NUMBER.to_string()),
+
+			Expression::Boolean { .. } => Some("Boolean".to_string()),
+
+			Expression::Int32Coerce { .. } => Some("I32".to_string()),
+
+			Expression::This => Some(self.Owner.clone()),
+
+			Expression::Local { Name } => self.Name(Name),
+
+			Expression::Member { Target, Name } => {
+				match Target.as_ref() {
+					Expression::This => {
+						self.Known.get(&self.Owner)?.get(Name).cloned()
+					},
+
+					Other => {
+						let Target = self.TypeOf(Other)?;
+
+						self.Known.get(&Target)?.get(Name).cloned()
+					},
+				}
+			},
+
+			Expression::Arithmetic { Left, Right, .. } => {
+				let Left = self.TypeOf(Left)?;
+
+				let Right = self.TypeOf(Right)?;
+
+				Combine(&Left, &Right).ok().map(|Each| Each.to_string())
+			},
+
+			Expression::Call { Method, .. } => {
+				self.Operation.get(Method).cloned()
+			},
+
+			Expression::Method { Name, .. } => {
+				self.Operation.get(Name).cloned()
+			},
+
+			Expression::Intrinsic { Argument, .. } => {
+				let First = Argument.first()?;
+
+				self.TypeOf(First)
+			},
+
+			Expression::Construct { Type, .. } => Some(Type.clone()),
+
+			Expression::Text { .. } => Some("String".to_string()),
+
+			Expression::Concat { .. } => Some("String".to_string()),
+
+			Expression::Record { .. } => Some(self.Owner.clone()),
+
+			Expression::Compare { .. } | Expression::Logic { .. } => {
+				Some("Boolean".to_string())
+			},
+		}
+	}
+}
+
+/// Whether two projected types are numeric, and in which domain.
+///
+/// A literal is `Number` until a context fixes it, so it adopts the other
+/// operand's domain. Two different concrete domains are refused: emitting
+/// arithmetic between `u32` and `i32` would be a Rust type error inside
+/// generated code rather than a refusal a reader can act on.
+fn Combine(Left:&str, Right:&str) -> Result<&'static str, Refusal> {
+	let Numeric = |Each:&str| matches!(Each, "U32" | "I32" | NUMBER);
+
+	match (Numeric(Left), Numeric(Right)) {
+		(true, true) => {},
+
+		_ => {
+			return Err(Refusal::New(format!(
+				"arithmetic between `{Left}` and `{Right}` is outside the P0 \
+				 vocabulary: only numeric operands are lowered"
+			)));
+		},
+	}
+
+	match (Left, Right) {
+		(NUMBER, NUMBER) => Ok(NUMBER),
+
+		(NUMBER, "U32") | ("U32", NUMBER) => Ok("U32"),
+
+		(NUMBER, "I32") | ("I32", NUMBER) => Ok("I32"),
+
+		("U32", "U32") => Ok("U32"),
+
+		("I32", "I32") => Ok("I32"),
+
+		_ => {
+			Err(Refusal::New(format!(
+				"arithmetic between `{Left}` and `{Right}` mixes two numeric \
+				 domains"
+			)))
+		},
 	}
 }
 
@@ -180,7 +319,10 @@ fn Bind(
 			},
 		};
 
-		Scope.Local.insert(Name.clone());
+		let Type =
+			Scope.TypeOf(&Value).unwrap_or_else(|| "Unknown".to_string());
+
+		Scope.Local.insert(Name.clone(), Type);
 
 		Out.push(Instruction::Let { Name, Value });
 	}
@@ -267,6 +409,12 @@ pub fn Value_(
 			Ok(Expression::Number { Value:Integer(Value.value)? })
 		},
 
+		ast::Expression::StringLiteral(Value) => {
+			Ok(Expression::Text { Value:Value.value.to_string() })
+		},
+
+		ast::Expression::ObjectExpression(Object) => Record(Object, Scope),
+
 		ast::Expression::BinaryExpression(Binary) => Binary_(Binary, Scope),
 
 		ast::Expression::LogicalExpression(Logical) => {
@@ -281,15 +429,113 @@ pub fn Value_(
 
 		ast::Expression::CallExpression(Call) => Call_(Call, Scope),
 
+		ast::Expression::NewExpression(New) => Construct(New, Scope),
+
 		_ => {
 			Err(Refusal::New(
 				"an expression other than a member, a name, `this`, a \
 				 boolean, an integer, a comparison, a connective, an \
-				 arithmetic operation, `| 0` or a realised call is outside \
-				 the P0 vocabulary",
+				 arithmetic operation, `| 0`, `Math.max`, `new Type(..)` or a \
+				 realised call is outside the P0 vocabulary",
 			))
 		},
 	}
+}
+
+/// Lower `new Type(..)` into a field-ordered construction.
+fn Construct(
+	New:&ast::NewExpression<'_>,
+
+	Scope:&Scope,
+) -> Result<Expression, Refusal> {
+	let Name = match &New.callee {
+		ast::Expression::Identifier(Identifier) => {
+			Identifier.name.as_str().to_string()
+		},
+
+		_ => {
+			return Err(Refusal::New(
+				"`new` on an expression that is not a named type is outside \
+				 the P0 vocabulary",
+			));
+		},
+	};
+
+	let Field = match Scope.Known.get(&Name) {
+		Some(Field) => Field,
+
+		None => {
+			return Err(Refusal::New(format!(
+				"`new {Name}(..)` constructs a type this projection did not \
+				 carry: only the selected type and its declared dependencies \
+				 can be constructed"
+			)));
+		},
+	};
+
+	match New.arguments.len() == Field.len() {
+		true => {},
+
+		false => {
+			return Err(Refusal::New(format!(
+				"`new {Name}(..)` passes {} arguments but the projection \
+				 declares {} fields: the field order is the only mapping the \
+				 vocabulary can prove",
+				New.arguments.len(),
+				Field.len()
+			)));
+		},
+	}
+
+	let mut Argument = Vec::with_capacity(New.arguments.len());
+
+	for Each in &New.arguments {
+		Argument.push(Value_(Each.to_expression(), Scope)?);
+	}
+
+	Ok(Expression::Construct { Type:Name, Argument })
+}
+
+/// Lower one object literal into a record.
+///
+/// Only plain named properties are accepted: a spread or an accessor would
+/// make the literal's shape depend on a value this layer cannot see.
+fn Record(
+	Object:&ast::ObjectExpression<'_>,
+
+	Scope:&Scope,
+) -> Result<Expression, Refusal> {
+	let mut Field = Vec::with_capacity(Object.properties.len());
+
+	for Each in &Object.properties {
+		let Property = match Each {
+			ast::ObjectPropertyKind::ObjectProperty(Property) => Property,
+
+			_ => {
+				return Err(Refusal::New(
+					"a spread or accessor in an object literal is outside the \
+					 P0 vocabulary",
+				));
+			},
+		};
+
+		let Name = match &Property.key {
+			ast::PropertyKey::StaticIdentifier(Identifier) => {
+				Identifier.name.as_str().to_string()
+			},
+
+			_ => {
+				return Err(Refusal::New(
+					"an object literal key that is not a plain name is \
+					 outside the P0 vocabulary",
+				));
+			},
+		};
+
+		Field.push(RecordField { Name, Value:Value_(&Property.value, Scope)? });
+	}
+
+	Ok(Expression::Record { Field })
 }
 
 /// Lower one binary expression.
@@ -326,31 +572,65 @@ fn Binary_(
 			}
 		},
 
-		ast::BinaryOperator::Subtraction => {
+		ast::BinaryOperator::Addition
+		| ast::BinaryOperator::Subtraction
+		| ast::BinaryOperator::Multiplication => {
+			let Left = Value_(&Binary.left, Scope)?;
+
+			let Right = Value_(&Binary.right, Scope)?;
+
+			let LeftType = Scope.TypeOf(&Left).ok_or_else(|| {
+				Refusal::New(
+					"the left operand's type is not known here, so its \
+					 arithmetic cannot be lowered",
+				)
+			})?;
+
+			let RightType = Scope.TypeOf(&Right).ok_or_else(|| {
+				Refusal::New(
+					"the right operand's type is not known here, so its \
+					 arithmetic cannot be lowered",
+				)
+			})?;
+
+			// `+` is concatenation whenever an operand is text, and the check
+			// has to happen before the numeric combination: `Combine` refuses
+			// a string operand by design.
+			if Binary.operator == ast::BinaryOperator::Addition
+				&& (LeftType == "String" || RightType == "String")
+			{
+				return Ok(Expression::Concat {
+					Left:Box::new(Left),
+
+					Right:Box::new(Right),
+				});
+			}
+
+			let Domain = Combine(&LeftType, &RightType)?;
+
+			let Operator = match (Binary.operator, Domain) {
+				(ast::BinaryOperator::Addition, "U32") => {
+					Arithmetic::SaturatingAdd
+				},
+
+				(ast::BinaryOperator::Addition, _) => Arithmetic::Add,
+
+				(ast::BinaryOperator::Subtraction, "U32") => {
+					Arithmetic::SaturatingSubtract
+				},
+
+				(ast::BinaryOperator::Subtraction, _) => Arithmetic::Subtract,
+
+				(..) => Arithmetic::Multiply,
+			};
+
 			Ok(Expression::Arithmetic {
-				Operator:Arithmetic::Subtract,
+				Operator,
 
-				Left:Box::new(Value_(&Binary.left, Scope)?),
+				Left:Box::new(Left),
 
-				Right:Box::new(Value_(&Binary.right, Scope)?),
+				Right:Box::new(Right),
 			})
-		},
-
-		ast::BinaryOperator::Multiplication => {
-			Ok(Expression::Arithmetic {
-				Operator:Arithmetic::Multiply,
-
-				Left:Box::new(Value_(&Binary.left, Scope)?),
-
-				Right:Box::new(Value_(&Binary.right, Scope)?),
-			})
-		},
-
-		ast::BinaryOperator::Addition => {
-			Err(Refusal::New(
-				"`+` is addition or string concatenation, and the vocabulary \
-				 cannot tell them apart; it is refused rather than guessed",
-			))
 		},
 
 		ast::BinaryOperator::Division => {
@@ -391,80 +671,157 @@ fn Integer(Value:f64) -> Result<i64, Refusal> {
 	}
 }
 
-/// Lower one call to a realised operation of this projection.
+/// Lower one call: an intrinsic, a static operation, or a method on `this`.
 fn Call_(
 	Call:&ast::CallExpression<'_>,
 
 	Scope:&Scope,
 ) -> Result<Expression, Refusal> {
-	let (Target, Method) = match &Call.callee {
-		ast::Expression::StaticMemberExpression(Member) => {
-			let Target = match &Member.object {
-				ast::Expression::Identifier(Identifier) => {
-					Identifier.name.as_str().to_string()
-				},
-
-				_ => {
-					return Err(Refusal::New(
-						"a call target that is not a named type is outside \
-						 the P0 vocabulary",
-					));
-				},
-			};
-
-			(Target, Member.property.name.as_str().to_string())
-		},
+	let Member = match &Call.callee {
+		ast::Expression::StaticMemberExpression(Member) => Member,
 
 		_ => {
 			return Err(Refusal::New(
-				"a call that is not `Type.operation(...)` is outside the P0 \
-				 vocabulary",
+				"a call that is neither `Type.operation(..)`, `Math.max(..)` \
+				 nor `this.operation(..)` is outside the P0 vocabulary",
 			));
 		},
 	};
 
-	match Scope.Operation.contains(&Method) {
+	let Property = Member.property.name.as_str().to_string();
+
+	match &Member.object {
+		ast::Expression::Identifier(Identifier) => {
+			let Target = Identifier.name.as_str().to_string();
+
+			match Target.as_str() {
+				"Math" => Intrinsic_(Call, &Property, Scope),
+
+				_ => {
+					let Argument = Argument_(Call, Scope)?;
+
+					match Scope.Operation.contains_key(&Property) {
+						true => {
+							Ok(Expression::Call {
+								Target,
+								Method:Property,
+								Argument,
+							})
+						},
+
+						false => {
+							Err(Refusal::New(format!(
+								"`{Target}.{Property}` is not an operation \
+								 this projection realised"
+							)))
+						},
+					}
+				},
+			}
+		},
+
+		ast::Expression::ThisExpression(_) => {
+			let Argument = Argument_(Call, Scope)?;
+
+			Method_(&Property, Argument, Scope)
+		},
+
+		_ => {
+			Err(Refusal::New(
+				"a call on a value other than `this` or a named type is \
+				 outside the P0 vocabulary",
+			))
+		},
+	}
+}
+
+/// Lower `this.name(..)`.
+fn Method_(
+	Name:&str,
+
+	Argument:Vec<Expression>,
+
+	Scope:&Scope,
+) -> Result<Expression, Refusal> {
+	match Scope.Operation.contains_key(Name) {
 		true => {},
 
 		false => {
 			return Err(Refusal::New(format!(
-				"`{Target}.{Method}` is not an operation this projection \
+				"`this.{Name}(..)` is not an operation this projection \
 				 realised"
 			)));
 		},
 	}
 
+	match Scope.Arity.get(Name) {
+		Some(Expected) if *Expected == Argument.len() => {},
+
+		Some(Expected) => {
+			return Err(Refusal::New(format!(
+				"`this.{Name}(..)` passes {} arguments but the projection \
+				 declares {Expected}: a partial default call is not \
+				 representable",
+				Argument.len()
+			)));
+		},
+
+		None => {
+			return Err(Refusal::New(format!(
+				"`this.{Name}(..)` has no declared arity in this projection"
+			)));
+		},
+	}
+
+	Ok(Expression::Method { Name:Name.to_string(), Argument })
+}
+
+/// Lower one qualified intrinsic.
+fn Intrinsic_(
+	Call:&ast::CallExpression<'_>,
+
+	Method:&str,
+
+	Scope:&Scope,
+) -> Result<Expression, Refusal> {
+	let Intrinsic = match Method {
+		"max" => Intrinsic::Max,
+
+		Other => {
+			return Err(Refusal::New(format!(
+				"`Math.{Other}(..)` is outside the P0 vocabulary: only \
+				 `Math.max` is modelled"
+			)));
+		},
+	};
+
+	let Argument = Argument_(Call, Scope)?;
+
+	match Argument.len() == 2 {
+		true => Ok(Expression::Intrinsic { Intrinsic, Argument }),
+
+		false => {
+			Err(Refusal::New(format!(
+				"`Math.max(..)` takes two arguments in this vocabulary, not {}",
+				Argument.len()
+			)))
+		},
+	}
+}
+
+/// Lower every call argument.
+fn Argument_(
+	Call:&ast::CallExpression<'_>,
+
+	Scope:&Scope,
+) -> Result<Vec<Expression>, Refusal> {
 	let mut Argument = Vec::with_capacity(Call.arguments.len());
 
 	for Each in &Call.arguments {
-		Argument.push(match Each {
-			ast::Argument::ThisExpression(_) => Expression::This,
-
-			ast::Argument::Identifier(Identifier) => {
-				let Name = Identifier.name.as_str();
-
-				match Scope.Known(Name) {
-					true => Expression::Local { Name:Name.to_string() },
-
-					false => {
-						return Err(Refusal::New(format!(
-							"`{Name}` is neither a parameter of this \
-							 operation nor a local bound earlier in this block"
-						)));
-					},
-				}
-			},
-
-			_ => {
-				return Err(Refusal::New(
-					"a call argument other than `this` or a name is outside \
-					 the P0 vocabulary",
-				));
-			},
-		});
+		Argument.push(Value_(Each.to_expression(), Scope)?);
 	}
 
-	Ok(Expression::Call { Target, Method, Argument })
+	Ok(Argument)
 }
 
 /// The comparison one binary operator names.

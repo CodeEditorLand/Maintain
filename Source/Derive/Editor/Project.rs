@@ -70,6 +70,16 @@ pub struct SourceIdentity {
 
 	/// The language the parser was told to expect.
 	pub Language:String,
+
+	/// The other modules this projection also carries.
+	///
+	/// A selected type may name a type from another module - `Range` names
+	/// `Position` - and a consumer cannot emit a struct whose field type it
+	/// has never seen. Each dependency is recorded with its own path,
+	/// revision and fingerprint, so the projection's provenance is the set
+	/// of bytes it was built from, not just the primary file.
+	#[serde(default)]
+	pub Dependency:Vec<SourceIdentity>,
 }
 
 /// The types one projection selects.
@@ -229,6 +239,31 @@ pub enum Expression {
 		Value:i64,
 	},
 
+	/// A string constant.
+	Text {
+		/// The constant's value, exactly as the source wrote it.
+		Value:String,
+	},
+
+	/// Join two values as text.
+	///
+	/// JavaScript's `+` is this whenever an operand is a string, and the
+	/// consumer lowers it to one formatting call so a number and a string
+	/// join without the projection inventing a conversion per operand.
+	Concat {
+		/// The left operand.
+		Left:Box<Expression>,
+
+		/// The right operand.
+		Right:Box<Expression>,
+	},
+
+	/// Build a record from named fields.
+	Record {
+		/// The fields, in source order.
+		Field:Vec<RecordField>,
+	},
+
 	/// Subtract or multiply two numbers.
 	///
 	/// `+` is not here: in TypeScript it is also string concatenation, and
@@ -324,6 +359,16 @@ pub enum Expression {
 		/// The field values, in the projected field order.
 		Argument:Vec<Expression>,
 	},
+}
+
+/// One named value in a record literal.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct RecordField {
+	/// The key, in upstream spelling.
+	pub Name:String,
+
+	/// The value.
+	pub Value:Expression,
 }
 
 /// An arithmetic operation the consumer has a lowering for.

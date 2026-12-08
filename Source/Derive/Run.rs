@@ -28,6 +28,8 @@ use serde::Serialize;
 
 use super::Editor::Extract;
 
+use super::Editor::Project::{SourceIdentity, Type};
+
 /// Project one module and write its plan file.
 pub fn Fn(
 	LandRoot:&Path,
@@ -39,6 +41,8 @@ pub fn Fn(
 	Revision:Option<&str>,
 
 	Type:&str,
+
+	Dependency:&[String],
 
 	DryRun:bool,
 ) -> crate::Runtime::Error::Result::Type<()> {
@@ -55,7 +59,71 @@ pub fn Fn(
 
 	let Identity = Record(LandRoot, &SourcePath);
 
-	let Projection = Extract::Fn(&Extract::Request {
+	// A selected type may name a type from another module - `Range` names
+	// `Position` - and a consumer cannot emit a struct whose field type it has
+	// never seen. Dependencies are projected first, because the primary's own
+	// extraction needs their field lists to type a construction across the
+	// module boundary.
+	let mut Known:Vec<Type> = Vec::new();
+
+	let mut Provenance:Vec<SourceIdentity> = Vec::new();
+
+	let mut Note:Vec<String> = Vec::new();
+
+	let mut Symbol = 0usize;
+
+	let mut Supported = 0usize;
+
+	let mut Unsupported = 0usize;
+
+	for Each in Dependency {
+		let (Written, Type) = Split(Each)?;
+
+		let Path = Resolve(LandRoot, &Written);
+
+		let Text = std::fs::read_to_string(&Path).map_err(|Error| {
+			crate::Runtime::Error::Enum::Refused(format!(
+				"Derive: cannot read `{}`: {Error}",
+				Path.display()
+			))
+		})?;
+
+		let Identity = Record(LandRoot, &Path);
+
+		let Dep = Extract::Fn(&Extract::Request {
+			Text:&Text,
+
+			Path:&Identity,
+
+			Revision:Revision.unwrap_or("unknown"),
+
+			Type:&Type,
+
+			Known:&[],
+		})
+		.map_err(|Errors| {
+			crate::Runtime::Error::Enum::Refused(format!(
+				"Derive: {Identity} did not parse:\n{}",
+				Errors.join("\n")
+			))
+		})?;
+
+		Known.extend(Dep.Module.Type);
+
+		Provenance.push(Dep.Source);
+
+		Symbol += Dep.Diagnostic.Symbol;
+
+		Supported += Dep.Diagnostic.Supported;
+
+		Unsupported += Dep.Diagnostic.Unsupported;
+
+		for Each in Dep.Diagnostic.Note {
+			Note.push(format!("{Type}: {Each}"));
+		}
+	}
+
+	let mut Projection = Extract::Fn(&Extract::Request {
 		Text:&Text,
 
 		Path:&Identity,
@@ -63,6 +131,8 @@ pub fn Fn(
 		Revision:Revision.unwrap_or("unknown"),
 
 		Type,
+
+		Known:&Known,
 	})
 	.map_err(|Errors| {
 		crate::Runtime::Error::Enum::Refused(format!(
@@ -70,6 +140,18 @@ pub fn Fn(
 			Errors.join("\n")
 		))
 	})?;
+
+	Projection.Source.Dependency = Provenance;
+
+	Projection.Module.Type.extend(Known);
+
+	Projection.Diagnostic.Symbol += Symbol;
+
+	Projection.Diagnostic.Supported += Supported;
+
+	Projection.Diagnostic.Unsupported += Unsupported;
+
+	Projection.Diagnostic.Note.extend(Note);
 
 	println!(
 		"{Type} · {Identity} · {} symbol · {} realised · {} refused · {} bytes",
@@ -148,6 +230,19 @@ fn Resolve(LandRoot:&Path, Written:&str) -> PathBuf {
 		true => Candidate.to_path_buf(),
 
 		false => LandRoot.join(Candidate),
+	}
+}
+
+/// Split one `path:Type` dependency argument.
+fn Split(Written:&str) -> crate::Runtime::Error::Result::Type<(String, String)> {
+	match Written.rsplit_once(':') {
+		Some((Path, Type)) if !Path.is_empty() && !Type.is_empty() => {
+			Ok((Path.to_string(), Type.to_string()))
+		},
+
+		_ => Err(crate::Runtime::Error::Enum::Refused(format!(
+			"Derive: `--Dependency {Written}` is not `path:Type`"
+		))),
 	}
 }
 

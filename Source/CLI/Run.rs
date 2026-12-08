@@ -137,7 +137,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Ok(())
 		},
 
-		Some(Enum::Derive { Source, Out, Revision, Type, DryRun }) => {
+		Some(Enum::Derive { Source, Out, Revision, Type, Dependency, DryRun }) => {
 			let LandRoot = Resolve::Fn()?;
 
 			crate::Derive::Run::Fn(
@@ -146,6 +146,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				&Out,
 				Revision.as_deref(),
 				&Type,
+				&Dependency,
 				DryRun,
 			)
 		},

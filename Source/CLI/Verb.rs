@@ -141,6 +141,12 @@ pub enum Enum {
 		#[arg(long = "Type", default_value = "Position")]
 		Type:String,
 
+		/// An additional module and the type it contributes, written
+		/// `path:Type`. Repeatable, and projected before the primary type's
+		/// dependencies are resolved.
+		#[arg(long = "Dependency")]
+		Dependency:Vec<String>,
+
 		/// Print the projection and write nothing.
 		#[arg(long = "DryRun")]
 		DryRun:bool,

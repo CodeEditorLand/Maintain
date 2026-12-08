@@ -22,13 +22,17 @@
 //!   empty projection.
 //! - A dropped member: every member either carries a body or carries the reason
 //!   it has none.
-//! - A silent type mapping: the `number` → `U32` decision and the interface →
+//! - A silent type mapping: the `number` domain decision and the interface ->
 //!   struct collapse are recorded in `Diagnostic::Note`.
+//! - A default that cannot be lowered, or a static parameter that defaults to
+//!   `this`: both refuse the member rather than emitting a call nobody can
+//!   make.
 //!
-//! Implementation detail: `Attempt` is the one place a body is lowered,
-//! and `TypeName` is the one place a TypeScript annotation is resolved.
+//! Implementation detail: `Attempt` is the one place a body and its parameter
+//! defaults are lowered, and `TypeName` is the one place a TypeScript
+//! annotation is resolved.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use oxc_ast::ast;
 
@@ -37,6 +41,7 @@ use super::{
 	Parse,
 	Project::{
 		Diagnostic,
+		Expression,
 		Field,
 		Instruction,
 		Module,
@@ -62,12 +67,22 @@ pub struct Request<'a> {
 
 	/// The class to project.
 	pub Type:&'a str,
+
+	/// The types another module already contributed.
+	///
+	/// A dependency's field list is as real as the selected type's: `Range`
+	/// constructs a `Position`, and the arity of that construction is only
+	/// checkable if the projection already knows what a `Position` holds.
+	pub Known:&'a [Type],
 }
 
 /// Project one source module.
 pub fn Fn(Request:&Request<'_>) -> Result<Projection, Vec<String>> {
-	let Found =
-		Parse::Fn(Request.Text, Request.Path, Extractor { Type:Request.Type })?;
+	let Found = Parse::Fn(
+		Request.Text,
+		Request.Path,
+		Extractor { Type:Request.Type, Known:Request.Known },
+	)?;
 
 	Ok(Projection {
 		Schema:super::Project::SCHEMA.to_string(),
@@ -82,12 +97,26 @@ pub fn Fn(Request:&Request<'_>) -> Result<Projection, Vec<String>> {
 			Bytes:Request.Text.len(),
 
 			Language:"TypeScript".to_string(),
+
+			Dependency:Vec::new(),
 		},
 
 		Module:Found.Module,
 
 		Diagnostic:Found.Diagnostic,
 	})
+}
+
+/// One parameter, collected before its default is lowered.
+struct PendingParameter<'a> {
+	/// The parameter name, in upstream spelling.
+	Name:String,
+
+	/// Its projected type.
+	Type:String,
+
+	/// Its default, still borrowed from the arena.
+	Default:Option<&'a ast::Expression<'a>>,
 }
 
 /// One member, collected before anything is lowered.
@@ -99,7 +128,7 @@ struct Pending<'a> {
 	Kind:OperationKind,
 
 	/// Its parameters.
-	Parameter:Vec<Parameter>,
+	Parameter:Vec<PendingParameter<'a>>,
 
 	/// Its projected return type.
 	Return:String,
@@ -121,6 +150,9 @@ struct Found {
 struct Extractor<'a> {
 	/// The class to project.
 	Type:&'a str,
+
+	/// The types another module already contributed.
+	Known:&'a [Type],
 }
 
 impl Parse::Visit<Found> for Extractor<'_> {
@@ -262,7 +294,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 
 					let Function = &Method.value;
 
-					let mut Parameters:Vec<Parameter> = Vec::new();
+					let mut Parameters:Vec<PendingParameter<'_>> = Vec::new();
 
 					for Each in &Function.params.items {
 						let ParameterName = match &Each.pattern {
@@ -275,7 +307,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 
 						let Annotated = Each.type_annotation.as_deref();
 
-						Parameters.push(Parameter {
+						Parameters.push(PendingParameter {
 							Name:ParameterName,
 
 							Type:TypeName(
@@ -283,6 +315,8 @@ impl Parse::Visit<Found> for Extractor<'_> {
 								self.Type,
 								Site::Parameter,
 							),
+
+							Default:Each.initializer.as_deref(),
 						});
 					}
 
@@ -314,7 +348,20 @@ impl Parse::Visit<Found> for Extractor<'_> {
 		let mut Slot:Vec<Option<Operation>> =
 			(0..Pending.len()).map(|_| None).collect();
 
-		let mut Realised:BTreeSet<String> = BTreeSet::new();
+		// Every realised operation's result type, so a call can be typed.
+		let mut Realised:BTreeMap<String, String> = BTreeMap::new();
+
+		// Every operation's arity, so a call's argument count can be checked.
+		let mut Arity:BTreeMap<String, usize> = BTreeMap::new();
+
+		for Each in &Pending {
+			Arity.insert(Each.Name.clone(), Each.Parameter.len());
+		}
+
+		let Field:BTreeMap<String, String> = Fields
+			.iter()
+			.map(|Each| (Each.Name.clone(), Each.Type.clone()))
+			.collect();
 
 		// Pass one: every static member. A static that lowers becomes a call
 		// target for pass two; one that does not is already accounted for.
@@ -325,11 +372,21 @@ impl Parse::Visit<Found> for Extractor<'_> {
 				OperationKind::Instance => continue,
 			}
 
-			let (Body, Unsupported) = Attempt(Definition, &Realised);
+			let (Parameter, Body, Unsupported) = Attempt(
+				Definition,
+				&Realised,
+				&Field,
+				self.Known,
+				&Arity,
+				self.Type,
+			);
 
 			match &Unsupported {
 				None => {
-					Realised.insert(Definition.Name.clone());
+					Realised.insert(
+						Definition.Name.clone(),
+						Definition.Return.clone(),
+					);
 				},
 
 				Some(Reason) => {
@@ -345,7 +402,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 
 				Kind:Definition.Kind,
 
-				Parameter:Definition.Parameter.clone(),
+				Parameter,
 
 				Return:Definition.Return.clone(),
 
@@ -364,10 +421,22 @@ impl Parse::Visit<Found> for Extractor<'_> {
 				OperationKind::Static => continue,
 			}
 
-			let (Body, Unsupported) = Attempt(Definition, &Realised);
+			let (Parameter, Body, Unsupported) = Attempt(
+				Definition,
+				&Realised,
+				&Field,
+				self.Known,
+				&Arity,
+				self.Type,
+			);
 
 			match &Unsupported {
-				None => {},
+				None => {
+					Realised.insert(
+						Definition.Name.clone(),
+						Definition.Return.clone(),
+					);
+				},
 
 				Some(Reason) => {
 					Note.push(format!(
@@ -382,7 +451,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 
 				Kind:Definition.Kind,
 
-				Parameter:Definition.Parameter.clone(),
+				Parameter,
 
 				Return:Definition.Return.clone(),
 
@@ -415,38 +484,179 @@ impl Parse::Visit<Found> for Extractor<'_> {
 	}
 }
 
-/// Lower one member's body, or name why not.
+/// Lower one member's parameters and body, or name why not.
 fn Attempt(
 	Definition:&Pending<'_>,
 
-	Realised:&BTreeSet<String>,
-) -> (Option<Vec<Instruction>>, Option<String>) {
+	Realised:&BTreeMap<String, String>,
+
+	Field:&BTreeMap<String, String>,
+
+	KnownTypes:&[Type],
+
+	Arity:&BTreeMap<String, usize>,
+
+	Owner:&str,
+) -> (Vec<Parameter>, Option<Vec<Instruction>>, Option<String>) {
+	let mut Known:BTreeMap<String, BTreeMap<String, String>> = KnownTypes
+		.iter()
+		.map(|Each| {
+			let Field = Each
+				.Field
+				.iter()
+				.map(|One| (One.Name.clone(), One.Type.clone()))
+				.collect();
+
+			(Each.Name.clone(), Field)
+		})
+		.collect();
+
+	// The selected type's own fields come last, so a dependency that happens
+	// to share its name cannot shadow the type being emitted.
+	Known.insert(Owner.to_string(), Field.clone());
+
+	let mut Scope = Lower::Scope {
+		Parameter:BTreeMap::new(),
+
+		Operation:Realised.clone(),
+
+		Arity:Arity.clone(),
+
+		Local:BTreeMap::new(),
+
+		Known,
+
+		Owner:Owner.to_string(),
+	};
+
+	for Each in &Definition.Parameter {
+		Scope.Parameter.insert(Each.Name.clone(), Each.Type.clone());
+	}
+
+	// Rust has no default arguments: the consumer emits the full-arity
+	// function plus one companion that supplies every default at once. A
+	// member with some but not all defaults has no representable call, so it
+	// refuses here rather than failing the consumer's build later.
+	let Any = Definition.Parameter.iter().any(|Each| Each.Default.is_some());
+
+	let All = Definition.Parameter.iter().all(|Each| Each.Default.is_some());
+
+	let mut Refusal:Option<String> = match Any && !All {
+		true => {
+			Some(
+				"some but not all parameters have defaults: a partial default \
+				 call is not representable"
+					.to_string(),
+			)
+		},
+
+		false => None,
+	};
+
+	let mut Parameter:Vec<Parameter> =
+		Vec::with_capacity(Definition.Parameter.len());
+
+	for Each in &Definition.Parameter {
+		let Default = match Each.Default {
+			Some(Source) => {
+				match Lower::Value_(Source, &Scope) {
+					Ok(Value) => {
+						match Definition.Kind {
+							OperationKind::Static if ContainsThis(&Value) => {
+								Refusal = Some(format!(
+									"parameter `{}` defaults to `this`, which \
+									 a static operation has no receiver for",
+									Each.Name
+								));
+
+								None
+							},
+
+							_ => Some(Value),
+						}
+					},
+
+					Err(Why) => {
+						Refusal = Some(format!(
+							"parameter `{}` has a default outside the \
+							 vocabulary: {}",
+							Each.Name, Why.Reason
+						));
+
+						None
+					},
+				}
+			},
+
+			None => None,
+		};
+
+		Parameter.push(Parameter {
+			Name:Each.Name.clone(),
+
+			Type:Each.Type.clone(),
+
+			Default,
+		});
+	}
+
 	let Body = match Definition.Body {
 		Some(Body) => Body,
 
 		None => {
-			return (None, Some("operation has no body".to_string()));
+			return (
+				Parameter,
+				None,
+				Some(
+					Refusal
+						.unwrap_or_else(|| "operation has no body".to_string()),
+				),
+			);
 		},
 	};
 
-	let mut Parameter:BTreeSet<String> = BTreeSet::new();
+	match Refusal {
+		Some(Reason) => (Parameter, None, Some(Reason)),
 
-	for Each in &Definition.Parameter {
-		Parameter.insert(Each.Name.clone());
+		None => {
+			match Lower::Block(&Body.statements, &Scope) {
+				Ok(Instructions) => (Parameter, Some(Instructions), None),
+
+				Err(Why) => (Parameter, None, Some(Why.Reason)),
+			}
+		},
 	}
+}
 
-	let Scope = Lower::Scope {
-		Parameter,
+/// Whether one lowered expression reads the receiver.
+fn ContainsThis(Value:&Expression) -> bool {
+	match Value {
+		Expression::This => true,
 
-		Operation:Realised.clone(),
+		Expression::Member { Target, .. } => ContainsThis(Target),
 
-		Local:BTreeSet::new(),
-	};
+		Expression::Arithmetic { Left, Right, .. }
+		| Expression::Compare { Left, Right, .. }
+		| Expression::Logic { Left, Right, .. }
+		| Expression::Concat { Left, Right } => {
+			ContainsThis(Left) || ContainsThis(Right)
+		},
 
-	match Lower::Block(&Body.statements, &Scope) {
-		Ok(Instructions) => (Some(Instructions), None),
+		Expression::Record { Field } => {
+			Field.iter().any(|Each| ContainsThis(&Each.Value))
+		},
 
-		Err(Refusal) => (None, Some(Refusal.Reason)),
+		Expression::Local { .. }
+		| Expression::Boolean { .. }
+		| Expression::Number { .. }
+		| Expression::Text { .. } => false,
+
+		Expression::Int32Coerce { Value } => ContainsThis(Value),
+
+		Expression::Call { Argument, .. }
+		| Expression::Method { Argument, .. }
+		| Expression::Intrinsic { Argument, .. }
+		| Expression::Construct { Argument, .. } => Argument.iter().any(ContainsThis),
 	}
 }
 
