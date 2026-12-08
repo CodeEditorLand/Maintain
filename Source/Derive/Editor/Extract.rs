@@ -53,6 +53,7 @@ use super::{
 		SourceIdentity,
 		Span,
 		Type,
+		Variant,
 	},
 };
 
@@ -166,6 +167,8 @@ impl Parse::Visit<Found> for Extractor<'_> {
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Found, Vec<String>> {
 		let mut Class:Option<&ast::Class<'_>> = None;
 
+		let mut Enum:Option<&ast::TSEnumDeclaration<'_>> = None;
+
 		let mut Interface:BTreeSet<String> = BTreeSet::new();
 
 		let mut Note:Vec<String> = Vec::new();
@@ -207,6 +210,20 @@ impl Parse::Visit<Found> for Extractor<'_> {
 							);
 						},
 
+						Some(ast::Declaration::TSEnumDeclaration(
+							Declaration,
+						)) => {
+							match Declaration.id.name.as_str() == self.Type {
+								true => Enum = Some(&**Declaration),
+
+								false => Note.push(format!(
+									"enum `{}` is outside the selected \
+									 scope and was not projected",
+									Declaration.id.name
+								)),
+							}
+						},
+
 						_ => {},
 					}
 				},
@@ -218,11 +235,92 @@ impl Parse::Visit<Found> for Extractor<'_> {
 		let Declaration = match Class {
 			Some(Each) => Each,
 
-			None => {
-				return Err(vec![format!(
-					"no class named `{}` in the selected module",
-					self.Type
-				)]);
+			None => match Enum {
+				// An enum is projected as its variants and nothing else: it has
+				// no fields, no operations and no construction. Its numbering is
+				// kept exactly as the source states it, because those numbers
+				// cross a wire.
+				Some(Declaration) => {
+					let mut Variant:Vec<Variant> = Vec::new();
+
+					let mut Symbol = 0usize;
+
+					for Each in &Declaration.body.members {
+						let Name = match &Each.id {
+							ast::TSEnumMemberName::Identifier(
+								Identifier,
+							) => Identifier.name.as_str().to_string(),
+
+							ast::TSEnumMemberName::String(Text) => {
+								Text.value.as_str().to_string()
+							},
+
+							// A computed member name is not a name the
+							// projection can spell, and an enum whose variants
+							// cannot be named is not one it can emit.
+							_ => {
+								return Err(vec![
+									"an enum member with a computed name is \
+									 outside the vocabulary"
+										.to_string(),
+								]);
+							},
+						};
+
+						let Value = match &Each.initializer {
+							Some(ast::Expression::NumericLiteral(Number)) => {
+								Number.value as i64
+							},
+
+							_ => {
+								return Err(vec![format!(
+									"variant `{Name}` has no numeric \
+									 initialiser: an enum whose numbering the \
+									 source does not state is not projected"
+								)]);
+							},
+						};
+
+						Symbol += 1;
+
+						Variant.push(Variant { Name, Value });
+					}
+
+					return Ok(Found {
+						Module:Module {
+							Type:vec![Type {
+								Name:self.Type.to_string(),
+
+								Span:SpanOf(Declaration.span),
+
+								Extends:None,
+
+								Field:Vec::new(),
+
+								Operation:Vec::new(),
+
+								Variant,
+							}],
+						},
+
+						Diagnostic:Diagnostic {
+							Symbol,
+
+							Supported:Symbol,
+
+							Unsupported:0,
+
+							Note,
+						},
+					});
+				},
+
+				None => {
+					return Err(vec![format!(
+						"no class or enum named `{}` in the selected module",
+						self.Type
+					)]);
+				},
 			},
 		};
 
@@ -642,6 +740,8 @@ impl Parse::Visit<Found> for Extractor<'_> {
 					Field:Fields,
 
 					Operation:Operations,
+
+					Variant:Vec::new(),
 				}],
 			},
 

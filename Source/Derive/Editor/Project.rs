@@ -180,6 +180,28 @@ pub struct Type {
 
 	/// Every member of the upstream class, lowered or refused.
 	pub Operation:Vec<Operation>,
+
+	/// The variants, when the declaration is an enum rather than a class.
+	///
+	/// A type with variants has no fields, and a type with fields has no
+	/// variants: the two lists are the discriminator, so there is no separate
+	/// kind to keep in step with the declaration it came from.
+	#[serde(default)]
+	pub Variant:Vec<Variant>,
+}
+
+/// One enum variant.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Variant {
+	/// The variant name.
+	pub Name:String,
+
+	/// The discriminant the source states, in the source's own numbering.
+	///
+	/// Kept as written rather than renumbered from zero: `MarkerSeverity`
+	/// declares 1, 2, 4 and 8, and those numbers cross a wire. Compacting them
+	/// would change what every existing message means.
+	pub Value:i64,
 }
 
 /// One owned field.
