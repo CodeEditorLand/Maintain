@@ -67,6 +67,10 @@ path = "Test/Knowledge/Reconcile.rs"
 name = "Registration"
 path = "Test/Knowledge/Registration.rs"
 
+[[test]]
+name = "Runtime"
+path = "Test/Knowledge/Runtime.rs"
+
 [build-dependencies]
 git2 = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
