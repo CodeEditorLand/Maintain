@@ -54,7 +54,29 @@ fn Statement(Value:&ast::Statement<'_>, Out:&mut Vec<Service::Struct>) {
 			Expression(&Each.expression, Out)
 		},
 
+		// Registrations are usually inside a setup function, not at file scope.
+		ast::Statement::FunctionDeclaration(Each) => Body(Each, Out),
+
+		ast::Statement::ExportNamedDeclaration(Each) => match &Each.declaration {
+			Some(ast::Declaration::FunctionDeclaration(Value)) => Body(Value, Out),
+
+			_ => {},
+		},
+
 		_ => {},
+	}
+}
+
+/// Walk one function body.
+fn Body(Value:&ast::Function<'_>, Out:&mut Vec<Service::Struct>) {
+	let Block = match &Value.body {
+		Some(Each) => Each,
+
+		None => return,
+	};
+
+	for Each in &Block.statements {
+		Statement(Each, Out);
 	}
 }
 
