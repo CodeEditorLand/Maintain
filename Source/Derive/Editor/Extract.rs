@@ -1150,6 +1150,10 @@ fn ContainsThis(Value:&Expression) -> bool {
 
 		Expression::Length { Target } => ContainsThis(Target),
 
+		Expression::Invoke { Callee, Argument } => {
+			ContainsThis(Callee) || Argument.iter().any(ContainsThis)
+		},
+
 		Expression::Call { Argument, .. }
 		| Expression::Method { Argument, .. }
 		| Expression::Intrinsic { Argument, .. }
@@ -1482,6 +1486,36 @@ fn TypeOf(
 				"Vec<{}>",
 				TypeOf(&Array.element_type, Selected, Site, Known)
 			)
+		},
+
+		// A callback is a value, not a signature. `Box<dyn Fn(..) -> ..>` is the
+		// representation that covers storing it in a field, returning it and
+		// calling it later - all of which TypeScript allows - where a bare
+		// `impl Fn` would reject them. The cost is one allocation, which is the
+		// price of not narrowing the contract.
+		ast::TSType::TSFunctionType(Function) => {
+			let Argument:Vec<String> = Function
+				.params
+				.items
+				.iter()
+				.map(|Each| {
+					TypeName(
+						Each.type_annotation.as_deref(),
+						Selected,
+						Site::Parameter,
+						Known,
+					)
+				})
+				.collect();
+
+			let Return = TypeOf(
+				&Function.return_type.type_annotation,
+				Selected,
+				Site::Return,
+				Known,
+			);
+
+			format!("Fn~{Argument}~{Return}")
 		},
 
 		// `readonly T[]` restricts mutation; it does not name a different type.

@@ -135,6 +135,25 @@ impl Scope {
 		match Expression {
 			Expression::Length { .. } => Some("U32".to_string()),
 
+			// The result of invoking a callback is the closure's stated result
+			// type, which the parameter already carries.
+			Expression::Invoke { Callee, .. } => {
+				match Callee.as_ref() {
+					Expression::Local { Name } => {
+						match self.Parameter.get(Name) {
+							Some(Type) => Type
+								.strip_prefix("Fn~")
+								.and_then(|Each| Each.rsplit_once('~'))
+								.map(|(_, Result)| Result.to_string()),
+
+							None => None,
+						}
+					},
+
+					_ => None,
+				}
+			},
+
 			Expression::Number { .. } => Some(NUMBER.to_string()),
 
 			Expression::Boolean { .. } => Some("Boolean".to_string()),
@@ -1172,6 +1191,23 @@ fn Call_(
 	Scope:&Scope,
 ) -> Result<Expression, Refusal> {
 	let Member = match &Call.callee {
+		// A parameter holding a callback is invoked, not called: `getLength(f)`
+		// names a value, where `Type.operation(..)` names an operation and
+		// `this.operation(..)` names the receiver's.
+		ast::Expression::Identifier(Identifier)
+			if Scope.Parameter.contains_key(Identifier.name.as_str()) =>
+		{
+			let Callee = Value_(&Call.callee, Scope)?;
+
+			let Argument = Argument_(Call, Scope)?;
+
+			return Ok(Expression::Invoke {
+				Callee:Box::new(Callee),
+
+				Argument,
+			});
+		},
+
 		ast::Expression::StaticMemberExpression(Member) => Member,
 
 		_ => {

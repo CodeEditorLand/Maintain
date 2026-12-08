@@ -579,6 +579,20 @@ pub enum Expression {
 		Target:Box<Expression>,
 	},
 
+	/// Invoke a value: `callee(argument, ..)`.
+	///
+	/// Distinct from `Call`, which names a type's operation, and from `Method`,
+	/// which names the receiver's. A local holding a callback is neither, and
+	/// spelling it as either would produce a call to something that does not
+	/// exist.
+	Invoke {
+		/// The value being called.
+		Callee:Box<Expression>,
+
+		/// The arguments, in source order.
+		Argument:Vec<Expression>,
+	},
+
 	/// Compare two expressions.
 	Compare {
 		/// Which comparison.

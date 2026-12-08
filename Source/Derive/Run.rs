@@ -554,6 +554,14 @@ fn Value_(Expression:&Expression, Into:&mut Vec<String>) {
 
 		Expression::Length { Target } => Value_(Target, Into),
 
+		Expression::Invoke { Callee, Argument } => {
+			Value_(Callee, Into);
+
+			for Each in Argument {
+				Value_(Each, Into);
+			}
+		},
+
 		Expression::Record { Field } => {
 			for Each in Field {
 				Value_(&Each.Value, Into);
