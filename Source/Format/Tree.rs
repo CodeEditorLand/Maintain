@@ -95,6 +95,7 @@ const Prune:[&str; 21] = [
 	"incremental",
 	"deps",
 	"NODE",
+	"tauri.conf.json"
 ];
 
 /// The directory suffixes the walk never enters.
