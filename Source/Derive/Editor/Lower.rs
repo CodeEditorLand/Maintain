@@ -131,7 +131,7 @@ impl Scope {
 	}
 
 	/// The projected type one lowered expression has, if it can be known.
-	fn TypeOf(&self, Expression:&Expression) -> Option<String> {
+	pub(super) fn TypeOf(&self, Expression:&Expression) -> Option<String> {
 		match Expression {
 			Expression::Number { .. } => Some(NUMBER.to_string()),
 

@@ -477,7 +477,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 				OperationKind::Instance => continue,
 			}
 
-			let (Parameter, Body, Unsupported) = Attempt(
+			let (Parameter, Body, Unsupported, Return) = Attempt(
 				Definition, &Realised, &Field, self.Known,				&Signature, self.Type,
 			);
 
@@ -485,7 +485,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 				None => {
 					Realised.insert(
 						Definition.Name.clone(),
-						Definition.Return.clone(),
+						Return.clone(),
 					);
 				},
 
@@ -506,7 +506,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 
 				Parameter,
 
-				Return:Definition.Return.clone(),
+				Return,
 
 				Body,
 
@@ -525,7 +525,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 				OperationKind::Static => continue,
 			}
 
-			let (Parameter, Body, Unsupported) = Attempt(
+			let (Parameter, Body, Unsupported, Return) = Attempt(
 				Definition, &Realised, &Field, self.Known,				&Signature, self.Type,
 			);
 
@@ -533,7 +533,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 				None => {
 					Realised.insert(
 						Definition.Name.clone(),
-						Definition.Return.clone(),
+						Return.clone(),
 					);
 				},
 
@@ -554,7 +554,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 
 				Parameter,
 
-				Return:Definition.Return.clone(),
+				Return,
 
 				Body,
 
@@ -645,7 +645,7 @@ fn Attempt(
 	Signature:&BTreeMap<String, Vec<String>>,
 
 	Owner:&str,
-) -> (Vec<Parameter>, Option<Vec<Instruction>>, Option<String>) {
+) -> (Vec<Parameter>, Option<Vec<Instruction>>, Option<String>, String) {
 	let mut Known:BTreeMap<String, BTreeMap<String, String>> = KnownTypes
 		.iter()
 		.map(|Each| {
@@ -693,15 +693,14 @@ fn Attempt(
 
 	let Partial = Any && !All;
 
-	// A type the consumer cannot spell must refuse the member here, not fail its
-	// build later. `Any`, `Unknown` and `Unsupported` all mean the projection
-	// could not name a type, and emitting one moves the failure into generated
-	// code where it is far harder to read.
+	// A *parameter* type the consumer cannot spell refuses the member here, not
+	// fails its build later. A *result* type is different: when the source
+	// states none, the single returned expression states it, and reading that is
+	// derivation rather than a guess.
 	let Unspellable = Definition
 		.Parameter
 		.iter()
 		.map(|Each| Each.Type.as_str())
-		.chain(std::iter::once(Definition.Return.as_str()))
 		.find(|Each| matches!(*Each, "Any" | "Unknown" | "Unsupported"));
 
 	let mut Refusal:Option<String> = match (Partial, Unspellable) {
@@ -714,8 +713,8 @@ fn Attempt(
 		},
 
 		(false, Some(Type)) => Some(format!(
-			"`{Type}` has no native representation, so this member cannot be \
-			 emitted"
+			"parameter `{Type}` has no native representation, so this member \
+			 cannot be emitted"
 		)),
 
 		(false, None) => None,
@@ -779,20 +778,102 @@ fn Attempt(
 					Refusal
 						.unwrap_or_else(|| "operation has no body".to_string()),
 				),
+				Definition.Return.clone(),
 			);
 		},
 	};
 
 	match Refusal {
-		Some(Reason) => (Parameter, None, Some(Reason)),
+		Some(Reason) => (Parameter, None, Some(Reason), Definition.Return.clone()),
 
 		None => {
 			match Lower::Block(&Body.statements, &Scope) {
-				Ok(Instructions) => (Parameter, Some(Instructions), None),
+				Ok(Instructions) => {
+					let Declared = Definition.Return.clone();
 
-				Err(Why) => (Parameter, None, Some(Why.Reason)),
+					if !matches!(
+						Declared.as_str(),
+						"Any" | "Unknown" | "Unsupported"
+					) {
+						return (
+							Parameter,
+							Some(Instructions),
+							None,
+							Declared,
+						);
+					}
+
+					let mut Returned:Vec<Expression> = Vec::new();
+
+					Inferred(&Instructions, &mut Returned);
+
+					match Returned.as_slice() {
+						// One return states the type; the source simply did
+						// not repeat it.
+						[Only] => match Scope.TypeOf(Only) {
+							Some(Type) => {
+								(Parameter, Some(Instructions), None, Type)
+							},
+
+							None => (
+								Parameter,
+								None,
+								Some(format!(
+									"the member declares no result type \
+									 and its returned expression has no \
+									 type this projection can name"
+								)),
+								Declared,
+							),
+						},
+
+						// More than one return is a union, and a union the
+						// source never wrote is not one this vocabulary will
+						// invent.
+						_ => (
+							Parameter,
+							None,
+							Some(format!(
+								"the member declares no result type and its \
+								 body returns {} expressions: the vocabulary \
+								 will not invent a union",
+								Returned.len()
+							)),
+							Declared,
+						),
+					}
+				},
+
+				Err(Why) => (
+					Parameter,
+					None,
+					Some(Why.Reason),
+					Definition.Return.clone(),
+				),
 			}
 		},
+	}
+}
+
+/// Collect every returned expression, descending into both arms and loops.
+///
+/// Used only to infer a result type the source did not state: one return states
+/// the type, and more than one is a union the vocabulary will not invent.
+fn Inferred(Instructions:&[Instruction], Into:&mut Vec<Expression>) {
+	for Each in Instructions {
+		match Each {
+			Instruction::Return { Value } => Into.push(Value.clone()),
+
+			Instruction::If { Then, Otherwise, .. } => {
+				Inferred(Then, Into);
+
+				Inferred(Otherwise, Into);
+			},
+
+			Instruction::While { Body, .. } => Inferred(Body, Into),
+
+			_ => {},
+		}
 	}
 }
 
