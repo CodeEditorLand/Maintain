@@ -792,6 +792,14 @@ fn Dual(
 ) -> HashMap<String, String> {
 	let mut Environment = HashMap::new();
 
+	// The compiler every profile uses unless a later layer says otherwise.
+	// Rest compiles a project once per root (~6 s for the whole editor) where
+	// esbuild's loader is the slower path, so it is the default rather than an
+	// opt-in: a profile, a template or `--Env Compiler=...` still wins.
+	Environment
+		.entry("Compiler".to_string())
+		.or_insert_with(|| "Rest".to_string());
+
 	// Layer 1: the template defaults are the lowest priority.
 	match &Config.Templates {
 		Some(Templates) => {
