@@ -86,7 +86,7 @@ fn Statement(Value:&ast::Statement<'_>, Out:&mut Found) {
 		// nothing.
 		ast::Statement::ExportDeclaration(Value) => {
 			match &Value.declaration {
-				Some(ast::Declaration::VariableDeclaration(Value)) => {
+				ast::Declaration::VariableDeclaration(Value) => {
 					Declarations(Value, Out)
 				},
 
