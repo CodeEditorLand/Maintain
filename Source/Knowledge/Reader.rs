@@ -55,6 +55,7 @@ impl Type {
 /// Open a database read-only and validate its metadata.
 pub fn Fn(
 	Path:&Path,
+
 	Scope:Scope::Enum,
 ) -> crate::Runtime::Error::Result::Type<Type> {
 	use crate::Runtime::Error::Enum;

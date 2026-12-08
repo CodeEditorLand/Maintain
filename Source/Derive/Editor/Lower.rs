@@ -141,10 +141,11 @@ impl Scope {
 				match Callee.as_ref() {
 					Expression::Local { Name } => {
 						match self.Parameter.get(Name) {
-							Some(Type) => Type
-								.strip_prefix("Fn~")
-								.and_then(|Each| Each.rsplit_once('~'))
-								.map(|(_, Result)| Result.to_string()),
+							Some(Type) => {
+								Type.strip_prefix("Fn~")
+									.and_then(|Each| Each.rsplit_once('~'))
+									.map(|(_, Result)| Result.to_string())
+							},
 
 							None => None,
 						}

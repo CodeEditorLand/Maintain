@@ -1186,6 +1186,7 @@ struct Imports;
 impl Parse::Visit<Vec<Import>> for Imports {
 	fn Fn(
 		&self,
+
 		Program:&ast::Program<'_>,
 	) -> Result<Vec<Import>, Vec<String>> {
 		let mut Out:Vec<Import> = Vec::new();
@@ -1488,9 +1489,9 @@ fn TypeOf(
 			)
 		},
 
-		// A callback is a value, not a signature. `Box<dyn Fn(..) -> ..>` is the
-		// representation that covers storing it in a field, returning it and
-		// calling it later - all of which TypeScript allows - where a bare
+		// A callback is a value, not a signature. `Box<dyn Fn(..) -> ..>` is
+		// the representation that covers storing it in a field, returning it
+		// and calling it later - all of which TypeScript allows - where a bare
 		// `impl Fn` would reject them. The cost is one allocation, which is the
 		// price of not narrowing the contract.
 		ast::TSType::TSFunctionType(Function) => {

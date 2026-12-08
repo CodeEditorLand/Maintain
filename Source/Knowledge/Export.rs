@@ -24,8 +24,10 @@
 use std::path::Path;
 
 use super::{Database, ReadOnly, Record, Scope, Table};
-use crate::Identity::Profile;
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::{
+	Identity::Profile,
+	Runtime::Error::{Enum, Result::Type},
+};
 
 /// Write one receipt into the Export database.
 ///
@@ -85,15 +87,7 @@ pub fn Fn(LandRoot:&Path, Value:&Record::Receipt::Type) -> Type<bool> {
 }
 
 /// Write the metadata and the receipt into one database.
-fn Write(
-	Export:&Path,
-
-	Key:&str,
-
-	Bytes:&[u8],
-
-	MetadataBytes:&[u8],
-) -> Type<()> {
+fn Write(Export:&Path, Key:&str, Bytes:&[u8], MetadataBytes:&[u8]) -> Type<()> {
 	match Export.parent() {
 		Some(Directory) => {
 			std::fs::create_dir_all(Directory).map_err(Enum::IO)?;
