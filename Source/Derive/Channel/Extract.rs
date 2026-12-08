@@ -27,7 +27,9 @@ use super::Project::{Call, Event, Relay, Route};
 /// Read one event table.
 pub fn Fn(
 	Text:&str,
+
 	Path:&str,
+
 	Macro:&str,
 ) -> Result<Vec<Event::Struct>, Vec<String>> {
 	let Source = match syn::parse_file(Text) {
@@ -209,6 +211,7 @@ fn Channel<'a>(Argument:&'a oxc_ast::ast::Argument<'a>) -> Option<&'a str> {
 /// the fact, and half a fact is not one.
 pub fn Closure(
 	Events:&[Event::Struct],
+
 	Calls:&[Call::Struct],
 ) -> Vec<Route::Struct> {
 	let mut Routes:Vec<Route::Struct> = Vec::new();

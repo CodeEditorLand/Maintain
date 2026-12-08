@@ -25,7 +25,7 @@ use Maintain::Derive::Runtime::{Extract, Resolve};
 #[test]
 fn ResolvesPinnedRuntime() {
 	let Path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-		.join("../../SideCar/Cache.json");
+		.join("../SideCar/Cache.json");
 
 	let Text = std::fs::read_to_string(&Path).expect("the cache is readable");
 
