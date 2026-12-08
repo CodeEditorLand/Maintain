@@ -65,4 +65,15 @@ fn Table() {
 			.any(|Each| Each.Variant == "InputBoxShow" && Each.Function == "ShowInputBox"),
 		"the emitter names the variant, and the enclosing function is the owner"
 	);
+
+	let Routes = Extract::Closure(&Events, &Calls);
+
+	assert!(
+		Routes.iter().any(|Each| {
+			Each.Variant == "InputBoxShow"
+				&& Each.Wire == "sky://input-box/show"
+				&& Each.Function == "ShowInputBox"
+		}),
+		"the emitter, the variant and the wire name join into one route"
+	);
 }

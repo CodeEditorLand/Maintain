@@ -22,7 +22,7 @@
 
 use syn::parse::{Parse, ParseStream};
 
-use super::Project::{Call, Event};
+use super::Project::{Call, Event, Route};
 
 /// Read one event table.
 pub fn Fn(Text:&str, Path:&str, Macro:&str) -> Result<Vec<Event::Struct>, Vec<String>> {
@@ -93,6 +93,32 @@ impl Parse for Table {
 
 		Ok(Table { Pair })
 	}
+}
+
+/// Join emitted variants to the wire names the table states.
+///
+/// A call whose variant the table does not state yields no route: the join is
+/// the fact, and half a fact is not one.
+pub fn Closure(Events:&[Event::Struct], Calls:&[Call::Struct]) -> Vec<Route::Struct> {
+	let mut Routes:Vec<Route::Struct> = Vec::new();
+
+	for Each in Calls {
+		let Wire = match Events.iter().find(|Value| Value.Variant == Each.Variant) {
+			Some(Value) => Value.Wire.clone(),
+
+			None => continue,
+		};
+
+		Routes.push(Route::Struct {
+			Variant:Each.Variant.clone(),
+
+			Wire,
+
+			Function:Each.Function.clone(),
+		});
+	}
+
+	Routes
 }
 
 /// Read every `SkyEvent::Enum::<Variant>.AsStr()` call site.
