@@ -50,4 +50,32 @@ fn ReadsUpstreamRegistrations() {
 	);
 
 	assert!(Records.len() >= 30, "the module registers many services, not one");
+
+	assert!(
+		Records.iter().all(|Each| Each.Kind == "Singleton"),
+		"this module registers singletons, so every record is one"
+	);
+
+	let Server = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
+		"../../Dependency/Microsoft/Dependency/Editor/src/vs/server/node/serverServices.ts",
+	);
+
+	let Text = std::fs::read_to_string(&Server).expect("the server module is readable");
+
+	let Bindings =
+		Extract::Fn(&Text, "serverServices.ts").expect("the bindings are extracted");
+
+	assert!(
+		Bindings.iter().any(|Each| {
+			Each.Service == "IFileService"
+				&& Each.Implementation == "fileService"
+				&& Each.Kind == "Collection"
+		}),
+		"a services.set binding is a collection edge, not a singleton registration"
+	);
+
+	assert!(
+		Bindings.iter().all(|Each| Each.Kind == "Collection"),
+		"serverServices.ts binds instances; it does not call registerSingleton"
+	);
 }

@@ -25,9 +25,13 @@ pub struct Struct {
 	/// The service identifier.
 	pub Service:String,
 
-	/// The implementing class.
+	/// The implementing class, or the instance bound directly.
 	pub Implementation:String,
 
 	/// When the container creates it: `Eager`, `Delayed` or `Singleton`.
 	pub Lifecycle:String,
+
+	/// How the binding was made: `Singleton` for `registerSingleton`,
+	/// `Collection` for a `services.set(...)` binding.
+	pub Kind:String,
 }
