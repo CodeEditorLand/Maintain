@@ -1,0 +1,53 @@
+//! # Derive::Diff: the four backends upstream already selects between
+//!
+//! ## What this is
+//!
+//! Parses the pinned `linesDiffComputers.ts` and asserts the four selectable
+//! realizations by name.
+//!
+//! ## Why it exists
+//!
+//! R16 claims upstream already implements realization selection for diff. A
+//! fixture that names all four members from the real file is the evidence; a
+//! count alone would pass on any object with four keys.
+//!
+//! ## What it refuses
+//!
+//! - A copied fixture: the source is the pinned upstream module.
+//! - A behavioural claim: this proves selection exists, not that any backend is
+//!   correct.
+
+use std::path::PathBuf;
+
+use Maintain::Derive::Diff::Extract;
+
+/// The factory exposes exactly these four selectors.
+#[test]
+fn ReadsSelectableBackends() {
+	let Path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
+		"../../Dependency/Microsoft/Dependency/Editor/src/vs/editor/common/diff/linesDiffComputers.ts",
+	);
+
+	let Text = std::fs::read_to_string(&Path).expect("the factory is readable");
+
+	let Records =
+		Extract::Fn(&Text, "linesDiffComputers.ts").expect("the factory is extracted");
+
+	let Names:Vec<&str> = Records.iter().map(|Each| Each.Name.as_str()).collect();
+
+	assert_eq!(
+		Names,
+		vec![
+			"getLegacy",
+			"getDefault",
+			"getAdvancedExternal",
+			"getAdvancedWasm"
+		],
+		"the factory names four selectable realizations, in source order"
+	);
+
+	assert!(
+		Records.iter().all(|Each| Each.Expression == "Arrow"),
+		"every member is a thunk, so selection is deferred to the caller"
+	);
+}

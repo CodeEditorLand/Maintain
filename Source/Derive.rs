@@ -32,6 +32,8 @@ pub mod Command;
 
 pub mod Editor;
 
+pub mod Diff;
+
 pub mod IPC;
 
 pub mod Registration;
