@@ -73,7 +73,7 @@ use crate::{
 };
 
 /// The directory names the walk never enters, at any depth.
-const Prune:[&str; 21] = [
+const Prune:[&str; 22] = [
 	"node_modules",
 	".git",
 	"Target",
@@ -95,7 +95,7 @@ const Prune:[&str; 21] = [
 	"incremental",
 	"deps",
 	"NODE",
-	"tauri.conf.json"
+	"tauri.conf.json",
 ];
 
 /// The directory suffixes the walk never enters.

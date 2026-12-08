@@ -441,7 +441,7 @@ fn Pull(Handle:&git2::Repository, Remote:&str, Branch:&str) {
 		Err(_) => return,
 	};
 
-	let mut Current = match Handle.head() {
+	let Current = match Handle.head() {
 		Ok(Found) => Found,
 
 		Err(_) => return,
