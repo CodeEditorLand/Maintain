@@ -120,10 +120,21 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			crate::Format::Run::Fn(&LandRoot, Only, DryRun)
 		},
 
-		Some(Enum::Codegen { Operation, DryRun }) => {
+		Some(Enum::Codegen { Operation, DryRun, Check }) => {
 			let LandRoot = Resolve::Fn()?;
 
-			crate::Codegen::Run::Fn(&LandRoot, Operation, DryRun)
+			let Changed =
+				crate::Codegen::Run::Fn(&LandRoot, Operation, DryRun || Check)?;
+
+			if Check && Changed {
+				eprintln!(
+					"codegen: the tree is not what the generator would write"
+				);
+
+				std::process::exit(1);
+			}
+
+			Ok(())
 		},
 
 		Some(Enum::Derive { Source, Out, Revision, Type, DryRun }) => {

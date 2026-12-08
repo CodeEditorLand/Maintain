@@ -85,8 +85,6 @@ struct Channel {
 /// The registry document, in the order the Node script wrote it.
 #[derive(Debug, Serialize)]
 struct Catalog<'a> {
-	Generated:&'a str,
-
 	Total:usize,
 
 	Handlers:&'a [Handler],
@@ -98,10 +96,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 	let Named = ScanChannels(LandRoot)?;
 
-	let Stamp =
-		chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
-
-	let RegistryText = RenderRegistry(&Found, &Stamp)?;
+	let RegistryText = RenderRegistry(&Found)?;
 
 	let ChannelText = RenderChannels(&Named)?;
 
@@ -306,9 +301,9 @@ fn Keep(Name:&str) -> bool {
 }
 
 /// Render the handler registry as tab-indented JSON.
-fn RenderRegistry(Found:&[Handler], Stamp:&str) -> Type<String> {
+fn RenderRegistry(Found:&[Handler]) -> Type<String> {
 	let Document =
-		Catalog { Generated:Stamp, Total:Found.len(), Handlers:Found };
+		Catalog { Total:Found.len(), Handlers:Found };
 
 	let mut Out:Vec<u8> = Vec::new();
 

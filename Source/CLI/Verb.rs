@@ -116,6 +116,10 @@ pub enum Enum {
 		/// Print what the generator would write and change nothing.
 		#[arg(long = "DryRun")]
 		DryRun:bool,
+
+		/// Fail when the tree is not what the generator would write.
+		#[arg(long = "Check")]
+		Check:bool,
 	},
 
 	/// Project one upstream module into the behavioural IR a consumer reads.

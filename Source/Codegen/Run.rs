@@ -25,17 +25,24 @@
 use std::path::Path;
 
 use crate::Runtime::Error::Result::Type;
-use super::{Identity, Product, RouteManifest, Sync, Verb};
+use super::{Identity, Product, RouteManifest, Show, Sync, Verb};
 
 /// Run one code-generation operation over the tree.
-pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<()> {
+///
+/// Returns whether any artefact would have changed. `--check` is the caller
+/// that reads it; a plain run ignores it and the generators keep writing.
+pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
+	Show::Reset();
+
 	match Operation {
-		Verb::Enum::Product => Product::Merge::Fn(LandRoot, DryRun).map(|_| ()),
+		Verb::Enum::Product => Product::Merge::Fn(LandRoot, DryRun).map(|_| ())?,
 
-		Verb::Enum::Identity => Identity::Generate::Fn(LandRoot, DryRun),
+		Verb::Enum::Identity => Identity::Generate::Fn(LandRoot, DryRun)?,
 
-		Verb::Enum::Route => RouteManifest::Fn(LandRoot, DryRun),
+		Verb::Enum::Route => RouteManifest::Fn(LandRoot, DryRun)?,
 
-		Verb::Enum::Sync => Sync::Fn(LandRoot, DryRun),
+		Verb::Enum::Sync => Sync::Fn(LandRoot, DryRun)?,
 	}
+
+	Ok(Show::Changed())
 }
