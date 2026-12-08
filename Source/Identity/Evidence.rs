@@ -22,7 +22,8 @@
 //! - An absent domain stated as a value: a snapshot or configuration that could
 //!   not be read is `None`, which is a different fact from an empty struct.
 //! - A guessed lockfile: the path is the one the inventory declared, so the
-//!   evidence cannot name a file the capture did not hash.
+//!   evidence cannot name a file the capture did not hash - and an absent
+//!   lockfile is `None`, which is a different fact from an empty path.
 //! - A timestamp or a path to the checkout: neither is evidence of what was
 //!   compiled.
 //!
@@ -41,6 +42,7 @@ pub struct Struct {
 	/// when they were read.
 	pub Configuration:Option<super::Configuration::Struct>,
 
-	/// The lockfile path the dependency digest was taken over.
-	pub Lock:String,
+	/// The lockfile path the dependency digest was taken over, or none when
+	/// the inventory found no lockfile and the domain is `Unresolved`.
+	pub Lock:Option<String>,
 }

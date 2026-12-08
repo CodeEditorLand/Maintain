@@ -42,12 +42,27 @@ fn main() {
 
 	println!("cargo:rerun-if-changed=Cargo.toml");
 
-	let (Identity, Inventory, _Evidence) = match Identity::Capture::Fn(|Name| {
-		std::env::var(Name).ok()
-	}) {
+	// The package this script runs in is the adapter's own knowledge: the
+	// derivation takes it as an argument and never asks the process where it
+	// is.
+	let Package =
+		std::env::current_dir().expect("Cannot the package directory.");
+
+	let Inventory = match Identity::Inventory::Fn(&Package) {
 		Ok(Each) => Each,
 
-		Err(Each) => panic!("the build identity cannot be captured: {Each:?}"),
+		Err(Each) => panic!("the build inventory cannot be read: {Each:?}"),
+	};
+
+	let (Identity, _Evidence) = match Identity::Capture::Fn(
+		&Inventory,
+		|Name| std::env::var(Name).ok(),
+	) {
+		Ok(Each) => Each,
+
+		Err(Each) => {
+			panic!("the build identity cannot be captured: {Each:?}")
+		},
 	};
 
 	// The directive list and the hashed input list are one list: every line

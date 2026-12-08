@@ -55,7 +55,15 @@ fn Environment(Name:&str) -> Option<String> {
 
 /// The record this checkout produces.
 fn Record() -> Maintain::Identity::Struct {
-	Capture::Fn(Environment).expect("the capture reads this package").0
+	let Package =
+		std::env::current_dir().expect("the test has a working directory");
+
+	let Inventory = Maintain::Identity::Inventory::Fn(&Package)
+		.expect("the inventory reads this package");
+
+	Capture::Fn(&Inventory, Environment)
+		.expect("the capture reads this package")
+		.0
 }
 
 #[test]

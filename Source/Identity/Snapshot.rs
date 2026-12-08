@@ -4,7 +4,8 @@
 //!
 //! The working tree as a value: the reference `HEAD` names, the commit it
 //! resolves to, and the package-relative path and content digest of every file
-//! whose working-tree bytes differ from that commit.
+//! whose working-tree bytes differ from that commit - read from the repository
+//! and the package the inventory declares.
 //!
 //! ## Why it exists
 //!
@@ -27,6 +28,8 @@
 //!   the capture reads the same rules git does.
 //! - A silent empty commit: a repository with no commit yet states an empty
 //!   commit, and the caller records the coverage it deserves.
+//! - A discovered repository: the working tree is the one the inventory names,
+//!   so this reader cannot snapshot a checkout the inventory never declared.
 //!
 //! Implementation detail: `File` and `Status` are used by `Fn` alone.
 
@@ -55,20 +58,28 @@ impl super::Canonical::sealed::Sealed for Struct {}
 
 impl super::Canonical::Value for Struct {}
 
-/// Read the working tree of the package the build script runs in.
-pub fn Fn() -> super::Error::Result::Type<Struct> {
-	let Package = std::env::current_dir().map_err(|Each| {
-		super::Error::Enum::IO(format!(
-			"the package directory is unreadable: {Each}"
-		))
-	})?;
+/// Read the working tree the inventory declares.
+pub fn Fn(
+	Inventory:&super::Inventory::Struct,
+) -> super::Error::Result::Type<Struct> {
+	let Package = PathBuf::from(&Inventory.Package);
 
-	let Handle = Repository::discover(&Package).map_err(|Each| {
-		super::Error::Enum::Git(format!(
-			"no repository above {}: {Each}",
-			Package.display()
-		))
-	})?;
+	let Handle = match Inventory.Repository.is_empty() {
+		true => {
+			return Err(super::Error::Enum::Refused(
+				"the inventory declares no repository to snapshot".to_string(),
+			));
+		},
+
+		false => {
+			Repository::open(&Inventory.Repository).map_err(|Each| {
+				super::Error::Enum::Git(format!(
+					"{} is not a repository the inventory can open: {Each}",
+					Inventory.Repository
+				))
+			})?
+		},
+	};
 
 	let Workdir = match Handle.workdir() {
 		Some(Each) => Each.to_path_buf(),
