@@ -43,6 +43,7 @@ use super::{
 		Diagnostic,
 		Expression,
 		Field,
+		Fingerprint,
 		GeneratorIdentity,
 		Instruction,
 		Module,
@@ -306,6 +307,8 @@ impl Parse::Visit<Found> for Extractor<'_> {
 								Field:Vec::new(),
 
 								Operation:Vec::new(),
+
+								Fingerprint:Fingerprint::default(),
 
 								Variant,
 							}],
@@ -748,6 +751,8 @@ impl Parse::Visit<Found> for Extractor<'_> {
 					Field:Fields,
 
 					Operation:Operations,
+
+					Fingerprint:Fingerprint::default(),
 
 					Variant:Vec::new(),
 				}],

@@ -181,6 +181,11 @@ pub struct Type {
 	/// Every member of the upstream class, lowered or refused.
 	pub Operation:Vec<Operation>,
 
+	/// Three digests over this projection, so a consumer can tell which kind of
+	/// change invalidated it.
+	#[serde(default)]
+	pub Fingerprint:Fingerprint,
+
 	/// The variants, when the declaration is an enum rather than a class.
 	///
 	/// A type with variants has no fields, and a type with fields has no
@@ -188,6 +193,32 @@ pub struct Type {
 	/// kind to keep in step with the declaration it came from.
 	#[serde(default)]
 	pub Variant:Vec<Variant>,
+}
+
+/// Three digests over one projection, so invalidation can be scoped.
+///
+/// A comment change must not invalidate a generated executable; a comparison
+/// change must. One digest cannot tell those apart, so there are three. They are
+/// deliberately not a Salsa revision: this is the durable fact a later Salsa
+/// session would compare against, not the session itself.
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+pub struct Fingerprint {
+	/// The source text, byte for byte.
+	pub Source:u64,
+
+	/// The lowered behaviour, with spans and notes excluded, so moving a member
+	/// or reflowing a comment does not read as a behavioural change.
+	pub Behaviour:u64,
+
+	/// The declared surface: type names, field types, parameter and result
+	/// types, and variant values. No bodies.
+	pub Contract:u64,
+
+	/// The comment text, in source order.
+	///
+	/// Separate from `Source` so a documentation-only change can be told from a
+	/// whitespace change: both move `Source`, only one moves this.
+	pub Documentation:u64,
 }
 
 /// One enum variant.

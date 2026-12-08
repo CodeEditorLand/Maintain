@@ -30,7 +30,7 @@ use serde::Serialize;
 
 use super::Editor::{
 	Extract,
-	Project::{Expression, Instruction, SourceIdentity, Type},
+	Project::{Expression, Fingerprint, Instruction, SourceIdentity, Span, Type},
 };
 
 /// Project one module and write its plan file.
@@ -172,6 +172,31 @@ pub fn Fn(
 
 	Projection.Module.Type.extend(Needed);
 
+	// Three digests per type, so a consumer can tell which kind of change
+	// invalidated it. The source digest moves for any edit at all; the
+	// behavioural one only when the lowered body changes; the contract one only
+	// when the declared surface does.
+	let Source = Digest(Text.as_bytes());
+
+	let Fingerprints:Vec<Fingerprint> = Projection
+		.Module
+		.Type
+		.iter()
+		.map(|Each| Fingerprint {
+			Source,
+
+			Behaviour:Behaviour(std::slice::from_ref(Each)),
+
+			Contract:Contract(std::slice::from_ref(Each)),
+
+			Documentation:Digest(Comments(&Text).as_bytes()),
+		})
+		.collect();
+
+	for (Each, One) in Projection.Module.Type.iter_mut().zip(Fingerprints) {
+		Each.Fingerprint = One;
+	}
+
 	Projection.Diagnostic.Symbol += Symbol;
 
 	Projection.Diagnostic.Supported += Supported;
@@ -187,6 +212,17 @@ pub fn Fn(
 		Projection.Diagnostic.Unsupported,
 		Projection.Source.Bytes,
 	);
+
+	for Each in &Projection.Module.Type {
+		println!(
+			"  fingerprint · {} · source {:016x} · behaviour {:016x} · contract {:016x} · documentation {:016x}",
+			Each.Name,
+			Each.Fingerprint.Source,
+			Each.Fingerprint.Behaviour,
+			Each.Fingerprint.Contract,
+			Each.Fingerprint.Documentation,
+		);
+	}
 
 	for Each in &Projection.Diagnostic.Note {
 		println!("  · {Each}");
@@ -516,4 +552,147 @@ fn Value_(Expression:&Expression, Into:&mut Vec<String>) {
 
 		_ => {},
 	}
+}
+
+/// FNV-1a over bytes: a deterministic digest with no dependency.
+///
+/// A digest rather than a cryptographic hash, deliberately: this is an identity
+/// for change detection inside one build, not a security boundary.
+fn Digest(Bytes:&[u8]) -> u64 {
+	let mut Hash:u64 = 0xcbf2_9ce4_8422_2325;
+
+	for Each in Bytes {
+		Hash ^= u64::from(*Each);
+
+		Hash = Hash.wrapping_mul(0x0000_0100_0000_01b3);
+	}
+
+	Hash
+}
+
+/// The comment text of one source, in order, with the code removed.
+///
+/// Block state is tracked rather than guessed: a line beginning with `*` is
+/// comment text only while a block comment is open, and treating it as one
+/// unconditionally would read a multiplication at the start of a line as
+/// documentation.
+fn Comments(Text:&str) -> String {
+	let mut Out = String::new();
+
+	let mut InBlock = false;
+
+	for Each in Text.lines() {
+		let Trimmed = Each.trim_start();
+
+		match InBlock {
+			true => {
+				Out.push_str(Trimmed);
+
+				Out.push('\n');
+
+				InBlock = !Trimmed.contains("*/");
+			},
+
+			false => {
+				match Trimmed.starts_with("//") {
+					true => {
+						Out.push_str(Trimmed);
+
+						Out.push('\n');
+					},
+
+					false => {
+						match Trimmed.starts_with("/*") {
+							true => {
+								Out.push_str(Trimmed);
+
+								Out.push('\n');
+
+								InBlock = !Trimmed.contains("*/");
+							},
+
+							false => {},
+						}
+					},
+				}
+			},
+		}
+	}
+
+	Out
+}
+
+/// The digest of what the projection does, with position excluded.
+///
+/// Spans are zeroed first: moving a member down a file changes where it sits,
+/// not what it does, and a consumer must not rebuild for that.
+fn Behaviour(Type:&[Type]) -> u64 {
+	let mut Quiet = Type.to_vec();
+
+	for Each in &mut Quiet {
+		Each.Span = Span { Start:0, End:0 };
+
+		for One in &mut Each.Operation {
+			One.Span = Span { Start:0, End:0 };
+		}
+	}
+
+	match serde_json::to_vec(&Quiet) {
+		Ok(Bytes) => Digest(&Bytes),
+
+		Err(_) => 0,
+	}
+}
+
+/// The digest of what the projection declares, with bodies excluded.
+fn Contract(Type:&[Type]) -> u64 {
+	let mut Written = String::new();
+
+	for Each in Type {
+		Written.push_str(&Each.Name);
+
+		Written.push('|');
+
+		for One in &Each.Field {
+			Written.push_str(&One.Name);
+
+			Written.push(':');
+
+			Written.push_str(&One.Type);
+
+			Written.push(',');
+		}
+
+		for One in &Each.Operation {
+			Written.push_str(&One.Name);
+
+			Written.push('(');
+
+			for Two in &One.Parameter {
+				Written.push_str(&Two.Type);
+
+				Written.push(',');
+			}
+
+			Written.push_str(")->");
+
+			Written.push_str(&One.Return);
+
+			Written.push(';');
+		}
+
+		for One in &Each.Variant {
+			Written.push_str(&One.Name);
+
+			Written.push('=');
+
+			Written.push_str(&One.Value.to_string());
+
+			Written.push_str(One.Text.as_deref().unwrap_or_default());
+
+			Written.push(',');
+		}
+	}
+
+	Digest(Written.as_bytes())
 }
