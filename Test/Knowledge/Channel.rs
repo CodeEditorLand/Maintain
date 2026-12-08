@@ -1,0 +1,68 @@
+//! # Knowledge::Channel: the wire name the emitter and the listener share
+//!
+//! ## What this is
+//!
+//! The extraction witness over `Common/Source/IPC/SkyEvent.rs`: the table that
+//! expands into the event enum, read as data, with one exact pair asserted.
+//!
+//! ## Why it exists
+//!
+//! Mountain emits a variant and Sky listens for its wire string. A scanner that
+//! reads literals cannot join them, because neither side writes the literal.
+//! This test proves the join is derivable from the one authority both sides
+//! already agree on.
+//!
+//! ## What it refuses
+//!
+//! - A copied table: the path is the Common source.
+//! - A prefix assertion: the exact wire string is asserted.
+
+use std::path::PathBuf;
+
+use Maintain::Derive::Channel::Extract;
+
+/// Read the event table and assert one pair.
+#[test]
+fn Table() {
+	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+		.join("../../Common/Source/IPC/SkyEvent.rs");
+
+	let Text = std::fs::read_to_string(&Root).expect("the event table is readable");
+
+	let Events =
+		Extract::Fn(&Text, "SkyEvent.rs", "DefineSkyEvents").expect("the table is extracted");
+
+	assert!(
+		Events.len() > 20,
+		"the table carries the whole event set, not a fragment"
+	);
+
+	assert!(
+		Events.iter().any(|Each| {
+			Each.Variant == "InputBoxShow" && Each.Wire == "sky://input-box/show"
+		}),
+		"the input-box channel is derived from its variant"
+	);
+
+	assert!(
+		Events
+			.iter()
+			.any(|Each| Each.Variant == "UIShowMessageRequest"),
+		"the request variants are in the same table"
+	);
+
+	let Provider = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+		.join("../../Mountain/Source/Environment/UserInterfaceProvider.rs");
+
+	let Source = std::fs::read_to_string(&Provider).expect("the provider is readable");
+
+	let Calls = Extract::Call(&Source, "UserInterfaceProvider.rs")
+		.expect("the call sites are extracted");
+
+	assert!(
+		Calls
+			.iter()
+			.any(|Each| Each.Variant == "InputBoxShow" && Each.Function == "ShowInputBox"),
+		"the emitter names the variant, and the enclosing function is the owner"
+	);
+}

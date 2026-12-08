@@ -26,6 +26,8 @@
 //!
 //! Schema index: `Derive` declares the projection context of the crate.
 
+pub mod Channel;
+
 pub mod Command;
 
 pub mod Editor;
