@@ -20,6 +20,7 @@
 //! - A guessed operation: the join is the `Identity` and `Operation` fields,
 //!   read from the records themselves.
 
+use std::collections::HashSet;
 use std::path::Path;
 
 use super::{Reader, Record, Scope, Table};
@@ -58,22 +59,49 @@ pub fn Fn(LandRoot:&Path) -> Type<Record::Reconciliation::Type> {
 		Identities.push(Field(Bytes, "Identity")?);
 	}
 
+	// A receipt satisfies an operation only when it reports success; the join
+	// is over sets, so the comparison stays linear as both sides grow.
+	let mut Satisfied:HashSet<String> = HashSet::new();
+
 	let mut Names:Vec<String> = Vec::new();
 
+	let mut Failed:Vec<String> = Vec::new();
+
 	for (_, Bytes) in &Receipt {
-		Names.push(Field(Bytes, "Operation")?);
+		let Name = Field(Bytes, "Operation")?;
+
+		let Status = Field(Bytes, "Status")?;
+
+		Names.push(Name.clone());
+
+		match Status.as_str() {
+			"Generated" | "Unchanged" => {
+				Satisfied.insert(Name);
+			},
+
+			_ => {
+				Failed.push(Name);
+			},
+		}
 	}
+
+	let Carried:HashSet<&String> = Identities.iter().collect();
 
 	let Missing:Vec<String> = Identities
 		.iter()
-		.filter(|Each| !Names.iter().any(|Value| Value == *Each))
+		.filter(|Each| !Satisfied.contains(*Each))
 		.cloned()
 		.collect();
 
 	let Stale:Vec<String> = Names
 		.iter()
-		.filter(|Each| !Identities.iter().any(|Value| Value == *Each))
+		.filter(|Each| !Carried.contains(*Each))
 		.cloned()
+		.collect();
+
+	let Failed:Vec<String> = Failed
+		.into_iter()
+		.filter(|Each| Carried.contains(Each))
 		.collect();
 
 	Ok(Record::Reconciliation::Type {
@@ -88,6 +116,8 @@ pub fn Fn(LandRoot:&Path) -> Type<Record::Reconciliation::Type> {
 		Missing,
 
 		Stale,
+
+		Failed,
 	})
 }
 

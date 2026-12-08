@@ -97,6 +97,31 @@ fn Receipt(Root: &Path, Identities: &[&str]) {
 	}
 }
 
+/// Write a receipt whose status is not a success status.
+fn FailedReceipt(Root: &Path, Identity: &str) {
+	let Value = Record::Receipt::Type {
+		Schema: Record::RECEIPT_SCHEMA.to_string(),
+
+		Attempt: "attempt".to_string(),
+
+		Element: "Test".to_string(),
+
+		Projection: "IPC".to_string(),
+
+		Operation: Identity.to_string(),
+
+		Artifact: "Target/Knowledge/Plan/IPCStat.ts".to_string(),
+
+		Bytes: 0,
+
+		Status: "Failed".to_string(),
+
+		Evidence: "Test".to_string(),
+	};
+
+	Export::Fn(Root, &Value).expect("the receipt is written");
+}
+
 /// A unique root for one test run.
 fn Root(Name: &str) -> PathBuf {
 	std::env::temp_dir().join(format!(
@@ -145,6 +170,32 @@ fn Disagreeing() {
 	assert_eq!(Report.Missing, vec!["A".to_string(), "B".to_string()]);
 
 	assert_eq!(Report.Stale, vec!["C".to_string()]);
+
+	let _ = std::fs::remove_dir_all(&Each);
+}
+
+/// A receipt that reports failure does not satisfy its operation.
+#[test]
+fn FailedReceipt() {
+	let Each = Root("failed");
+
+	let _ = std::fs::remove_dir_all(&Each);
+
+	Plan(&Each, &["A"]);
+
+	FailedReceipt(&Each, "A");
+
+	let Report = Reconcile::Fn(&Each).expect("the pair reconciles");
+
+	assert_eq!(
+		Report.Missing,
+		vec!["A".to_string()],
+		"a failed receipt leaves the operation unsatisfied"
+	);
+
+	assert_eq!(Report.Failed, vec!["A".to_string()]);
+
+	assert!(Report.Stale.is_empty());
 
 	let _ = std::fs::remove_dir_all(&Each);
 }

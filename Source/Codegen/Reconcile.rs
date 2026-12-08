@@ -35,8 +35,14 @@ pub fn Fn(LandRoot:&Path) -> Type<bool> {
 	}
 
 	for Each in &Report.Stale {
-		println!("reconcile\tstale\t{Each}");
+		println!("reconcile	stale	{Each}");
 	}
 
-	Ok(!Report.Missing.is_empty() || !Report.Stale.is_empty())
+	for Each in &Report.Failed {
+		println!("reconcile	failed	{Each}");
+	}
+
+	Ok(!Report.Missing.is_empty()
+		|| !Report.Stale.is_empty()
+		|| !Report.Failed.is_empty())
 }

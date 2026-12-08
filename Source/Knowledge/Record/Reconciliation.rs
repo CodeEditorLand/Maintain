@@ -35,9 +35,12 @@ pub struct Type {
 	/// How many receipts the Export holds.
 	pub Receipt:u32,
 
-	/// Plan operations with no receipt.
+	/// Plan operations with no receipt that reports success.
 	pub Missing:Vec<String>,
 
 	/// Receipts naming an operation the Plan does not carry.
 	pub Stale:Vec<String>,
+
+	/// Receipts whose status is neither `Generated` nor `Unchanged`.
+	pub Failed:Vec<String>,
 }
