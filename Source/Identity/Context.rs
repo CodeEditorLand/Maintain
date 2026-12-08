@@ -57,6 +57,8 @@ pub mod Fingerprint;
 
 pub mod Hex;
 
+pub mod Inventory;
+
 pub mod Render;
 
 pub mod Seal;

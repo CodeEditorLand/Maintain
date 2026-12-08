@@ -21,16 +21,16 @@
 //! - An absolute path in the value: the digest is over the bytes, so where the
 //!   file sat never enters it.
 //!
-//! Implementation detail: `Domain` and `Find` are used by `Fn` alone.
-
-use std::path::PathBuf;
+//! Implementation detail: `Domain` is used by `Fn` alone.
 
 /// The domain string every dependency digest is separated by.
 const Domain:&str = "Land.Identity.Dependency.v1";
 
 /// The dependency resolution of the workspace the package belongs to.
-pub fn Fn() -> super::Error::Result::Type<super::Domain::Struct> {
-	let At = Find()?;
+pub fn Fn(
+	Inventory:&super::Inventory::Struct,
+) -> super::Error::Result::Type<super::Domain::Struct> {
+	let At = std::path::PathBuf::from(&Inventory.Lock);
 
 	let Text = std::fs::read_to_string(&At).map_err(|Each| {
 		super::Error::Enum::IO(format!("{}: {Each}", At.display()))
@@ -40,35 +40,4 @@ pub fn Fn() -> super::Error::Result::Type<super::Domain::Struct> {
 		Digest:super::Seal::Fn(Domain, &Text),
 		Coverage:super::Coverage::Enum::Complete,
 	})
-}
-
-/// The nearest lockfile above the package, which is the workspace's.
-fn Find() -> super::Error::Result::Type<PathBuf> {
-	let mut At = std::env::current_dir().map_err(|Each| {
-		super::Error::Enum::IO(format!(
-			"the package directory is unreadable: {Each}"
-		))
-	})?;
-
-	loop {
-		let Lock = At.join("Cargo.lock");
-
-		match Lock.is_file() {
-			true => return Ok(Lock),
-
-			false => {},
-		}
-
-		match At.pop() {
-			true => {},
-
-			false => {
-				return Err(super::Error::Enum::Refused(
-					"no Cargo.lock above the package, so no resolution can be \
-					 named"
-						.to_string(),
-				));
-			},
-		}
-	}
 }

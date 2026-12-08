@@ -63,6 +63,8 @@ pub mod Integration;
 pub mod Inventory;
 pub mod Manifest;
 pub mod Policy;
+#[cfg(feature = "Query")]
+pub mod Query;
 pub mod Release;
 pub mod Repository;
 pub mod Run;

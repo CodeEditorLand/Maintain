@@ -30,6 +30,11 @@ path = "Test/Identity/Derivation.rs"
 name = "Capture"
 path = "Test/Identity/Capture.rs"
 
+[[test]]
+name = "Query"
+path = "Test/Identity/Query.rs"
+required-features = ["Query"]
+
 [build-dependencies]
 git2 = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
@@ -63,6 +68,7 @@ rhai = { workspace = true }
 schemars = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
+salsa = { version = "0.28.7", optional = true }
 sha2 = { workspace = true }
 syn = { workspace = true, features = [
 	"full",
@@ -74,6 +80,9 @@ thiserror = { workspace = true }
 tokio = { workspace = true }
 toml = { workspace = true }
 toml_edit = { workspace = true }
+
+[features]
+Query = ["dep:salsa"]
 
 [lib]
 path = "Source/Library.rs"

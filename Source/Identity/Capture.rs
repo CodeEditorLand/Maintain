@@ -35,10 +35,12 @@
 /// The schema this record is written against.
 const Schema:u32 = 1;
 
-/// The record this build can state about itself.
+/// The record this build can state about itself, and the inventory it read.
 pub fn Fn<Lookup:Fn(&str) -> Option<String>>(
 	Lookup:Lookup,
-) -> super::Error::Result::Type<super::Struct> {
+) -> super::Error::Result::Type<(super::Struct, super::Inventory::Struct)> {
+	let Inventory = super::Inventory::Fn()?;
+
 	let Revision = match super::Snapshot::Fn() {
 		Ok(Each) => {
 			super::Domain::Struct {
@@ -57,7 +59,7 @@ pub fn Fn<Lookup:Fn(&str) -> Option<String>>(
 		},
 	};
 
-	let Dependency = match super::Dependency::Fn() {
+	let Dependency = match super::Dependency::Fn(&Inventory) {
 		Ok(Each) => Each,
 
 		Err(_) => {
@@ -71,22 +73,25 @@ pub fn Fn<Lookup:Fn(&str) -> Option<String>>(
 
 	let Configuration = super::Configuration::Read::Fn(Lookup)?;
 
-	Ok(super::Struct {
-		Schema,
+	Ok((
+		super::Struct {
+			Schema,
 
-		Product:env!("CARGO_PKG_NAME").to_string(),
+			Product:env!("CARGO_PKG_NAME").to_string(),
 
-		Version:env!("CARGO_PKG_VERSION").to_string(),
+			Version:env!("CARGO_PKG_VERSION").to_string(),
 
-		Revision,
+			Revision,
 
-		Dependency,
+			Dependency,
 
-		Composition:super::Domain::Struct {
-			Digest:String::new(),
-			Coverage:super::Coverage::Enum::Unresolved,
+			Composition:super::Domain::Struct {
+				Digest:String::new(),
+				Coverage:super::Coverage::Enum::Unresolved,
+			},
+
+			Configuration,
 		},
-
-		Configuration,
-	})
+		Inventory,
+	))
 }

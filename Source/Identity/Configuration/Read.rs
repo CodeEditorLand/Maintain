@@ -44,6 +44,19 @@ use super::{
 const Unresolved:[&str; 5] =
 	["linker", "lto", "codegen-units", "native-toolchain", "generated-sources"];
 
+/// The environment names this reader asks for, in the order it asks.
+pub const Names:[&str; 9] = [
+	"TARGET",
+	"HOST",
+	"PROFILE",
+	"OPT_LEVEL",
+	"DEBUG",
+	"CARGO_CFG_PANIC",
+	"CARGO_CFG_TARGET_FEATURE",
+	"CARGO_ENCODED_RUSTFLAGS",
+	"RUSTFLAGS",
+];
+
 /// Read one compilation's configuration as a domain.
 pub fn Fn<Lookup:Fn(&str) -> Option<String>>(
 	Lookup:Lookup,

@@ -42,39 +42,20 @@ fn main() {
 
 	println!("cargo:rerun-if-changed=Cargo.toml");
 
-	// The directive list and the hashed input list are one list. Every
-	// directory below holds files the identity can hash; the repository state
-	// it reads is watched below, through the resolved git directory.
-	for Each in ["Source", "Test", "Schema", "examples", "Documentation"] {
-		println!("cargo:rerun-if-changed={}", Each);
-	}
-
-	println!("cargo:rerun-if-env-changed=RUSTFLAGS");
-
-	println!("cargo:rerun-if-env-changed=CARGO_ENCODED_RUSTFLAGS");
-
-	// This package is a submodule, so its git directory lives outside it. HEAD
-	// is a symbolic ref, so a commit moves the ref file rather than HEAD; a ref
-	// may also be packed. Watching the directory covers all three, and the
-	// index covers a staged change.
-	match git2::Repository::discover(".") {
-		Ok(Handle) => {
-			let At = Handle.path();
-
-			for Each in ["HEAD", "refs", "packed-refs", "index"] {
-				println!("cargo:rerun-if-changed={}", At.join(Each).display());
-			}
-		},
-
-		Err(_) => {},
-	}
-
-	let Identity = match Identity::Capture::Fn(|Name| std::env::var(Name).ok())
-	{
+	let (Identity, Inventory) = match Identity::Capture::Fn(|Name| {
+		std::env::var(Name).ok()
+	}) {
 		Ok(Each) => Each,
 
 		Err(Each) => panic!("the build identity cannot be captured: {Each:?}"),
 	};
+
+	// The directive list and the hashed input list are one list: every line
+	// below is one entry of the inventory the capture just read, so a path
+	// cannot be hashed without being watched.
+	for Each in Identity::Inventory::Directive::Fn(&Inventory) {
+		println!("{}", Each);
+	}
 
 	let Build = Identity::Fingerprint::Fn(&Identity);
 

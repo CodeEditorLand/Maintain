@@ -54,7 +54,7 @@ fn Environment(Name:&str) -> Option<String> {
 
 /// The record this checkout produces.
 fn Captured() -> Struct {
-	Capture::Fn(Environment).expect("the capture reads this package")
+	Capture::Fn(Environment).expect("the capture reads this package").0
 }
 
 #[test]
@@ -63,6 +63,84 @@ fn SnapshotReadsThisCheckout() {
 		Ok(_) => {},
 
 		Err(Each) => panic!("the snapshot refused: {Each:?}"),
+	}
+}
+
+#[test]
+fn TheInventoryDeclaresWhatTheCaptureReads() {
+	let (Record, Inventory) =
+		Capture::Fn(Environment).expect("the capture reads this package");
+
+	let Lines = Maintain::Identity::Inventory::Directive::Fn(&Inventory);
+
+	assert!(Inventory.Files.iter().any(|Each| Each.ends_with("Cargo.lock")));
+
+	assert!(Inventory.Directories.iter().any(|Each| Each == "Source"));
+
+	assert!(!Inventory.References.is_empty());
+
+	assert!(Lines.iter().any(|Each| Each == "cargo:rerun-if-changed=Source"));
+
+	assert!(Lines.iter().any(|Each| {
+		Each.contains("Cargo.lock")
+			&& Each.starts_with("cargo:rerun-if-changed=")
+	}));
+
+	assert!(
+		Lines.iter().any(|Each| Each == "cargo:rerun-if-env-changed=TARGET")
+	);
+
+	assert!(!Record.Revision.Digest.is_empty());
+}
+
+#[test]
+fn TheEmbeddedRecordIsTheSameIdentity() {
+	let Envelope:serde_json::Value =
+		serde_json::from_str(Maintain::CLI::Version::Record)
+			.expect("the embedded record parses");
+
+	let Build = Envelope["Build"]
+		.as_str()
+		.expect("the envelope states a build key")
+		.to_string();
+
+	assert_eq!(Build.len(), 64);
+
+	let Record:Struct = serde_json::from_value(Envelope["Identity"].clone())
+		.expect("the record round-trips");
+
+	assert_eq!(Maintain::Identity::Fingerprint::Fn(&Record), Build);
+
+	assert_eq!(
+		Maintain::CLI::Version::Identity,
+		format!("{}+Build.{}", Record.Version, &Build[..12])
+	);
+}
+
+#[test]
+fn TheEnvironmentNamesAreOneList() {
+	let Asked = std::cell::RefCell::new(Vec::new());
+
+	let _ = Maintain::Identity::Configuration::Read::Fn(|Name| {
+		Asked.borrow_mut().push(Name.to_string());
+
+		match Name {
+			"CARGO_ENCODED_RUSTFLAGS" => None,
+
+			_ => Some("stated".to_string()),
+		}
+	});
+
+	let Names:Vec<String> = Maintain::Identity::Configuration::Read::Names
+		.iter()
+		.map(|Each| Each.to_string())
+		.collect();
+
+	for Each in Asked.into_inner() {
+		assert!(
+			Names.contains(&Each),
+			"the reader asked for {Each}, which the inventory does not declare"
+		);
 	}
 }
 
@@ -155,7 +233,8 @@ fn TheProfileMovesTheConfiguration() {
 			_ => Environment(Name),
 		}
 	})
-	.expect("the capture reads this package");
+	.expect("the capture reads this package")
+	.0;
 
 	assert_ne!(Release.Configuration.Digest, Debug.Configuration.Digest);
 
