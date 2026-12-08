@@ -161,7 +161,14 @@ pub fn Fn(
 
 	Projection.Source.Dependency = Provenance;
 
-	Projection.Module.Type.extend(Known);
+	// Only the types this type names are carried, transitively. A dependency
+	// the primary never mentions is redundant knowledge, and a redundant type
+	// that cannot be lowered fails the consumer's build for a reason that has
+	// nothing to do with what was asked for - which is exactly what a module's
+	// unrelated imports produce.
+	let Needed = Closure(&Projection.Module.Type, &Known);
+
+	Projection.Module.Type.extend(Needed);
 
 	Projection.Diagnostic.Symbol += Symbol;
 
@@ -344,5 +351,167 @@ fn Record(LandRoot:&Path, Source:&Path) -> String {
 		Ok(Relative) => Relative.display().to_string(),
 
 		Err(_) => Source.display().to_string(),
+	}
+}
+
+/// The dependency types one projection actually needs, transitively.
+///
+/// A plan carries the types its own type names. A dependency the primary never
+/// mentions is redundant knowledge, and a redundant type that cannot be lowered
+/// fails the consumer's build for a reason unrelated to what was asked for -
+/// which is what a module's unrelated imports produce.
+fn Closure(Primary:&[Type], Known:&[Type]) -> Vec<Type> {
+	let mut Needed:BTreeSet<String> = BTreeSet::new();
+
+	for Each in Primary {
+		Needed.extend(Named(Each));
+	}
+
+	loop {
+		let Before = Needed.len();
+
+		for Each in Known {
+			if Needed.contains(&Each.Name) {
+				Needed.extend(Named(Each));
+			}
+		}
+
+		match Needed.len() > Before {
+			true => {},
+
+			false => break,
+		}
+	}
+
+	Known
+		.iter()
+		.filter(|Each| Needed.contains(&Each.Name))
+		.cloned()
+		.collect()
+}
+
+/// Every type name one projected type mentions.
+fn Named(Type:&Type) -> BTreeSet<String> {
+	let mut Written:Vec<String> = Vec::new();
+
+	for Each in &Type.Field {
+		Written.push(Each.Type.clone());
+	}
+
+	for Each in &Type.Operation {
+		for One in &Each.Parameter {
+			Written.push(One.Type.clone());
+		}
+
+		Written.push(Each.Return.clone());
+
+		if let Some(Base) = &Each.Delegate {
+			Written.push(Base.clone());
+		}
+
+		for One in Each.Body.iter().flatten() {
+			Walk(One, &mut Written);
+		}
+	}
+
+	Written.iter().map(|Each| Bare(Each)).collect()
+}
+
+/// The bare type name inside any container spelling.
+///
+/// `Vec<Position>` needs `Position` carried exactly as a bare `Position` does.
+fn Bare(Written:&str) -> String {
+	let mut Each = Written.trim();
+
+	loop {
+		let Inner = Each
+			.strip_prefix("Vec<")
+			.or_else(|| Each.strip_prefix("Option<"))
+			.and_then(|Each| Each.strip_suffix('>'));
+
+		match Inner {
+			Some(Inner) => Each = Inner,
+
+			None => break,
+		}
+	}
+
+	Each.to_string()
+}
+
+/// Collect every type one instruction constructs or names.
+fn Walk(Instruction:&Instruction, Into:&mut Vec<String>) {
+	match Instruction {
+		Instruction::Return { Value }
+		| Instruction::Let { Value, .. }
+		| Instruction::Assign { Value, .. } => Value_(Value, Into),
+
+		Instruction::If { Condition, Then, Otherwise } => {
+			Value_(Condition, Into);
+
+			for Each in Then {
+				Walk(Each, Into);
+			}
+
+			for Each in Otherwise {
+				Walk(Each, Into);
+			}
+		},
+
+		Instruction::While { Condition, Body } => {
+			Value_(Condition, Into);
+
+			for Each in Body {
+				Walk(Each, Into);
+			}
+		},
+
+		_ => {},
+	}
+}
+
+/// Collect every type one expression constructs or names.
+fn Value_(Expression:&Expression, Into:&mut Vec<String>) {
+	match Expression {
+		Expression::Construct { Name, Argument } => {
+			Into.push(Name.clone());
+
+			for Each in Argument {
+				Value_(Each, Into);
+			}
+		},
+
+		Expression::Member { Target, .. } => Value_(Target, Into),
+
+		Expression::Arithmetic { Left, Right, .. }
+		| Expression::Compare { Left, Right, .. }
+		| Expression::Logic { Left, Right, .. }
+		| Expression::Concat { Left, Right } => {
+			Value_(Left, Into);
+
+			Value_(Right, Into);
+		},
+
+		Expression::Call { Argument, .. }
+		| Expression::Method { Argument, .. }
+		| Expression::Intrinsic { Argument, .. } => {
+			for Each in Argument {
+				Value_(Each, Into);
+			}
+		},
+
+		Expression::Int32Coerce { Value }
+		| Expression::Not { Value }
+		| Expression::IsNone { Value }
+		| Expression::Some { Value }
+		| Expression::Narrowed { Value, .. } => Value_(Value, Into),
+
+		Expression::Record { Field } => {
+			for Each in Field {
+				Value_(&Each.Value, Into);
+			}
+		},
+
+		_ => {},
 	}
 }
