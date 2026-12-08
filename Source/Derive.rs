@@ -34,6 +34,8 @@ pub mod Editor;
 
 pub mod IPC;
 
+pub mod Registration;
+
 pub mod Run;
 
 pub mod Track;

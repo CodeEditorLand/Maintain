@@ -1,0 +1,55 @@
+//! # Derive::Registration: the container's seams, read from source
+//!
+//! ## What this is
+//!
+//! Parses a real upstream module and asserts that its `registerSingleton` calls
+//! become service records: the contract, the implementation, the lifecycle.
+//!
+//! ## Why it exists
+//!
+//! The extraction is only useful if it reads the form Microsoft actually writes.
+//! A fixture written against a remembered shape would pass while the real file
+//! produced nothing.
+//!
+//! ## What it refuses
+//!
+//! - A copied fixture: the source is the pinned upstream module.
+//! - A count-only assertion: one exact registration is named and checked.
+
+use std::path::PathBuf;
+
+use Maintain::Derive::Registration::Extract;
+
+/// One exact registration is read, and the module yields many.
+#[test]
+fn ReadsUpstreamRegistrations() {
+	let Path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
+		"../../Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.common.services.ts",
+	);
+
+	let Text = std::fs::read_to_string(&Path).expect("the module is readable");
+
+	let Records = Extract::Fn(&Text, "extHost.common.services.ts")
+		.expect("the registrations are extracted");
+
+	assert!(
+		Records.iter().any(|Each| {
+			Each.Service == "IExtHostCommands"
+				&& Each.Implementation == "ExtHostCommands"
+				&& Each.Lifecycle == "Eager"
+		}),
+		"an eager registration is read with its contract and implementation"
+	);
+
+	assert!(
+		Records.iter().any(|Each| {
+			Each.Service == "ILoggerService" && Each.Lifecycle == "Delayed"
+		}),
+		"a delayed registration keeps its lifecycle"
+	);
+
+	assert!(
+		Records.len() >= 30,
+		"the module registers many services, not one"
+	);
+}
