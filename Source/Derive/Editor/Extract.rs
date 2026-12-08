@@ -271,6 +271,24 @@ impl Parse::Visit<Found> for Extractor<'_> {
 		for Each in &Declaration.body.body {
 			match Each {
 				ast::ClassElement::PropertyDefinition(Property) => {
+					// A static is a class-level value, not instance state. It is
+					// not a field, and counting it makes the type's arity larger
+					// than every constructor's - which then refuses each
+					// construction of it by "field order is the only mapping the
+					// vocabulary can prove".
+					match Property.r#static {
+						true => {
+							Note.push(format!(
+								"a static property is class state, not instance \
+								 state: it is not a field of this type"
+							));
+
+							continue;
+						},
+
+						false => {},
+					}
+
 					let Name = match &Property.key {
 						ast::PropertyKey::StaticIdentifier(Identifier) => {
 							Identifier.name.as_str().to_string()
