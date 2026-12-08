@@ -39,6 +39,14 @@ name = "Query"
 path = "Test/Identity/Query.rs"
 required-features = ["Query"]
 
+[[test]]
+name = "Knowledge"
+path = "Test/Knowledge/RoundTrip.rs"
+
+[[test]]
+name = "Extraction"
+path = "Test/Knowledge/Extraction.rs"
+
 [build-dependencies]
 git2 = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
@@ -67,6 +75,7 @@ proc-macro2 = { workspace = true }
 prun = { workspace = true, features = ["Ignore"] }
 quote = { workspace = true }
 rayon = { workspace = true }
+redb = { workspace = true }
 regex = { workspace = true }
 rhai = { workspace = true }
 schemars = { workspace = true }

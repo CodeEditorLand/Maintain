@@ -133,6 +133,8 @@ impl Scope {
 	/// The projected type one lowered expression has, if it can be known.
 	pub(super) fn TypeOf(&self, Expression:&Expression) -> Option<String> {
 		match Expression {
+			Expression::Length { .. } => Some("U32".to_string()),
+
 			Expression::Number { .. } => Some(NUMBER.to_string()),
 
 			Expression::Boolean { .. } => Some("Boolean".to_string()),
@@ -679,6 +681,19 @@ pub fn Value_(
 			let Target = Value_(&Member.object, Scope)?;
 
 			let Name = Member.property.name.as_str().to_string();
+
+			// `length` on an array is its element count, which is exactly what
+			// the source means. It is safe and exact: no bound, no copy and no
+			// panic, so it needs no refusal.
+			match (Name.as_str(), Scope.TypeOf(&Target).as_deref()) {
+				("length", Some(Type)) if Type.starts_with("Vec<") => {
+					return Ok(Expression::Length {
+						Target:Box::new(Target),
+					});
+				},
+
+				_ => {},
+			}
 
 			// Reading a field of an optional value is a narrowed read: the
 			// source has already tested presence in the same `&&` chain, and

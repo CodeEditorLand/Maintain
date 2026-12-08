@@ -1,0 +1,49 @@
+//! # Knowledge::Table: the closed set of record families
+//!
+//! ## What this is
+//!
+//! One table definition per record family - metadata, source, operation,
+//! route, obligation, receipt - each keyed by a semantic identity and valued
+//! by canonical bytes.
+//!
+//! ## Why it exists
+//!
+//! A table name is part of the stored format: renaming one is a migration, and
+//! spelling one at a call site is how two writers come to disagree. Declaring
+//! them once, as constants, makes the name a fact of this file and the key and
+//! value types checkable where the table is opened.
+//!
+//! ## What it refuses
+//!
+//! - A table built at runtime: every definition is a constant, so a name
+//!   cannot depend on the data being written.
+//! - A second value encoding: values are canonical JSON bytes, the same bytes
+//!   the identity kernel seals.
+//! - An open family: adding a record family is a constant here and a reader
+//!   that names it, not a string a caller invents.
+
+use redb::TableDefinition;
+
+/// The database's own identity: schema, scope, derivation and projection.
+pub const Metadata:TableDefinition<'static, &'static str, &'static [u8]> =
+	TableDefinition::new("Metadata");
+
+/// A source file: repository, path, digest and declaration span.
+pub const Source:TableDefinition<'static, &'static str, &'static [u8]> =
+	TableDefinition::new("Source");
+
+/// An operation: invocation, parameters and result.
+pub const Operation:TableDefinition<'static, &'static str, &'static [u8]> =
+	TableDefinition::new("Operation");
+
+/// A route: channel, command, provider binding and policy.
+pub const Route:TableDefinition<'static, &'static str, &'static [u8]> =
+	TableDefinition::new("Route");
+
+/// A compatibility or verification obligation.
+pub const Obligation:TableDefinition<'static, &'static str, &'static [u8]> =
+	TableDefinition::new("Obligation");
+
+/// An attempt: result, provenance and evidence.
+pub const Receipt:TableDefinition<'static, &'static str, &'static [u8]> =
+	TableDefinition::new("Receipt");

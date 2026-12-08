@@ -28,4 +28,6 @@
 
 pub mod Editor;
 
+pub mod IPC;
+
 pub mod Run;

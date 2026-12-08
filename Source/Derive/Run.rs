@@ -544,6 +544,8 @@ fn Value_(Expression:&Expression, Into:&mut Vec<String>) {
 		| Expression::Some { Value }
 		| Expression::Narrowed { Value, .. } => Value_(Value, Into),
 
+		Expression::Length { Target } => Value_(Target, Into),
+
 		Expression::Record { Field } => {
 			for Each in Field {
 				Value_(&Each.Value, Into);

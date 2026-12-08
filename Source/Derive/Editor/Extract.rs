@@ -1125,6 +1125,8 @@ fn ContainsThis(Value:&Expression) -> bool {
 
 		Expression::Narrowed { Value, .. } => ContainsThis(Value),
 
+		Expression::Length { Target } => ContainsThis(Target),
+
 		Expression::Call { Argument, .. }
 		| Expression::Method { Argument, .. }
 		| Expression::Intrinsic { Argument, .. }

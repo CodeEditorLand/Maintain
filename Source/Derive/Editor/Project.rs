@@ -568,6 +568,16 @@ pub enum Expression {
 		Name:String,
 	},
 
+	/// The element count of an array: `target.length`.
+	///
+	/// Its own variant rather than a `Member`, because it is not a field: the
+	/// consumer must reach the count through the container's own operation, and
+	/// the projected type says so.
+	Length {
+		/// The array whose count is read.
+		Target:Box<Expression>,
+	},
+
 	/// Compare two expressions.
 	Compare {
 		/// Which comparison.

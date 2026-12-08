@@ -48,6 +48,10 @@ pub enum Enum {
 	/// Land refuses to act on what it found.
 	#[error("refused: {0}")]
 	Refused(String),
+
+	/// The knowledge database refused an operation.
+	#[error("knowledge: {0}")]
+	Knowledge(String),
 }
 
 pub mod Result;

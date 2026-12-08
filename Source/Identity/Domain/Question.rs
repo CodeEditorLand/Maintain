@@ -40,6 +40,12 @@ pub enum Enum {
 
 	/// Which build, over the whole record.
 	Build,
+
+	/// Which knowledge record.
+	Knowledge,
+
+	/// Which projection of the knowledge.
+	Projection,
 }
 
 impl Enum {
@@ -55,6 +61,10 @@ impl Enum {
 			Enum::Configuration => "Configuration",
 
 			Enum::Build => "Build",
+
+			Enum::Knowledge => "Knowledge",
+
+			Enum::Projection => "Projection",
 		}
 	}
 }
