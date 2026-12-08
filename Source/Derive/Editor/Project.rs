@@ -287,6 +287,13 @@ pub enum Instruction {
 
 		/// The bound value.
 		Value:Expression,
+
+		/// Whether a later statement in this block assigns to the name.
+		///
+		/// Rust requires the binding to be mutable for that, and the producer
+		/// knows it because it has already lowered the whole block.
+		#[serde(default)]
+		Mutable:bool,
 	},
 
 	/// Declare one local without a value: `let x: number;`.
@@ -556,6 +563,9 @@ pub enum Arithmetic {
 pub enum Intrinsic {
 	/// `Math.max(a, b)`
 	Max,
+
+	/// `Math.min(a, b)`
+	Min,
 }
 
 /// A comparison the consumer has a lowering for.

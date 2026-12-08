@@ -44,7 +44,7 @@
 //! `Intrinsic_`, `Argument_` and `TypeOf` are the whole vocabulary; there is
 //! no fallback arm that emits something approximate.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use oxc_ast::ast;
 
@@ -271,7 +271,38 @@ pub fn Block(
 		Out.extend(One(Each, &mut Working)?);
 	}
 
+	// A binding that a later statement assigns must be mutable in Rust, and
+	// this is the only place that sees the whole block at once.
+	let mut Assigned:BTreeSet<String> = BTreeSet::new();
+
+	Assigned_(&Out, &mut Assigned);
+
+	for Each in &mut Out {
+		if let Instruction::Let { Name, Mutable, .. } = Each {
+			*Mutable = Assigned.contains(Name);
+		}
+	}
+
 	Ok(Out)
+}
+
+/// Every name assigned anywhere in one block, including inside `if` arms.
+fn Assigned_(Nodes:&[Instruction], Into:&mut BTreeSet<String>) {
+	for Each in Nodes {
+		match Each {
+			Instruction::Assign { Name, .. } => {
+				Into.insert(Name.clone());
+			},
+
+			Instruction::If { Then, Otherwise, .. } => {
+				Assigned_(Then, Into);
+
+				Assigned_(Otherwise, Into);
+			},
+
+			_ => {},
+		}
+	}
 }
 
 /// Lower one statement into zero or more instructions.
@@ -350,7 +381,7 @@ fn Bind(
 
 				Scope.Local.insert(Name.clone(), Type);
 
-				Out.push(Instruction::Let { Name, Value });
+				Out.push(Instruction::Let { Name, Value, Mutable:false });
 			},
 
 			// A binding with no initialiser is legal only when the annotation
@@ -690,6 +721,21 @@ fn Record(
 /// subtraction of two coordinates, say - reaches it through the same
 /// `ToInt32` the source's own `| 0` names.
 fn Coerce(Value:Expression, Scope:&Scope) -> Expression {
+	// A value reaching an optional result is promoted exactly as an optional
+	// parameter promotes at the call: TypeScript lets `Range` flow into
+	// `Range | null`, Rust does not.
+	if Scope.Return.starts_with("Option:") {
+		match Scope.TypeOf(&Value).as_deref() {
+			Some(Type) if Type.starts_with("Option:") => return Value,
+
+			Some("Null") => return Value,
+
+			_ => {
+				return Expression::Some { Value:Box::new(Value) };
+			},
+		}
+	}
+
 	match (Scope.Return.as_str(), Scope.TypeOf(&Value).as_deref()) {
 		("I32", Some("U32")) => {
 			Expression::Int32Coerce { Value:Box::new(Value) }
@@ -1033,6 +1079,8 @@ fn Intrinsic_(
 ) -> Result<Expression, Refusal> {
 	let Intrinsic = match Method {
 		"max" => Intrinsic::Max,
+
+		"min" => Intrinsic::Min,
 
 		Other => {
 			return Err(Refusal::New(format!(
