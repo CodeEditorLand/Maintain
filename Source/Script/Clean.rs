@@ -47,8 +47,7 @@ const Types:[&str; 3] = [
 ];
 
 /// The Rust generated trees the shell only recreated.
-const Rust:[&str; 4] = [
-	"Element/Mountain/Source/Vine/Generated",
+const Rust:[&str; 3] = [
 	"Element/Mountain/Source/IPC/Generated",
 	"Element/Air/Source/Vine/Generated",
 	"Element/Grove/Source/Protocol/Generated",

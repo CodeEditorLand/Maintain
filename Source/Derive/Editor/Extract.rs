@@ -1387,7 +1387,24 @@ fn TypeName(
 		},
 	};
 
-	match &Annotated.type_annotation {
+	TypeOf(&Annotated.type_annotation, Selected, Site, Known)
+}
+
+/// The projected name of one type expression.
+///
+/// Separate from `TypeName` so a container can recurse into its element: `T[]`
+/// is a `Vec<T>`, and the element goes through exactly the same rules as a bare
+/// `T` would.
+fn TypeOf(
+	Annotated:&ast::TSType<'_>,
+
+	Selected:&str,
+
+	Site:Site,
+
+	Known:&[Type],
+) -> String {
+	match Annotated {
 		ast::TSType::TSNumberKeyword(_) => {
 			match Site {
 				Site::Field | Site::Parameter => "U32".to_string(),
@@ -1407,6 +1424,22 @@ fn TypeName(
 		ast::TSType::TSAnyKeyword(_) => "Any".to_string(),
 
 		ast::TSType::TSNullKeyword(_) => "Null".to_string(),
+
+		// An array is an ordered, growable sequence on both sides. The element
+		// goes through the same rules, so `Position[]` becomes `Vec<Position>`
+		// and `number[]` becomes `Vec<U32>`.
+		ast::TSType::TSArrayType(Array) => format!(
+			"Vec<{}>",
+			TypeOf(&Array.element_type, Selected, Site, Known)
+		),
+
+		// `readonly T[]` restricts mutation; it does not name a different type.
+		// The operator is dropped and the inner type decides, because what the
+		// type *is* and what may be done to it are separate questions - and only
+		// the first one is being answered here.
+		ast::TSType::TSTypeOperatorType(Operator) => {
+			TypeOf(&Operator.type_annotation, Selected, Site, Known)
+		},
 
 		ast::TSType::TSUnionType(Union) => Union_(Union, Selected, Known),
 
