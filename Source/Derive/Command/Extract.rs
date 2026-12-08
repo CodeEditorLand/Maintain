@@ -54,7 +54,7 @@ impl Parse::Visit<Extraction::Struct> for Extractor {
 						_ => continue,
 					};
 
-					let (Object, Property) = match &Call.callee {
+					let (Object, Called) = match &Call.callee {
 						ast::Expression::StaticMemberExpression(Member) => (
 							Ident(&Member.object).unwrap_or_default(),
 							Member.property.name.as_str().to_string(),
@@ -63,7 +63,7 @@ impl Parse::Visit<Extraction::Struct> for Extractor {
 						_ => continue,
 					};
 
-					match (Object.as_str(), Property.as_str()) {
+					match (Object.as_str(), Called.as_str()) {
 						("CommandsRegistry", "registerCommand") => {
 							match Call.arguments.first().and_then(Text) {
 								Some(Command) => Registration.push(Registration::Struct {
@@ -75,7 +75,7 @@ impl Parse::Visit<Extraction::Struct> for Extractor {
 								}),
 
 								None => Unresolved.push(format!(
-									"{Object}.{Property}: command id is not a string literal"
+									"{Object}.{Called}: command id is not a string literal"
 								)),
 							}
 						},
@@ -96,7 +96,7 @@ impl Parse::Visit<Extraction::Struct> for Extractor {
 								},
 
 								_ => Unresolved.push(format!(
-									"{Object}.{Property}: alias is not two string literals"
+									"{Object}.{Called}: alias is not two string literals"
 								)),
 							}
 						},
@@ -109,7 +109,7 @@ impl Parse::Visit<Extraction::Struct> for Extractor {
 
 								_ => {
 									Unresolved.push(format!(
-										"{Object}.{Property}: menu identity is not a member expression"
+										"{Object}.{Called}: menu identity is not a member expression"
 									));
 
 									continue;
@@ -121,7 +121,7 @@ impl Parse::Visit<Extraction::Struct> for Extractor {
 
 								_ => {
 									Unresolved.push(format!(
-										"{Object}.{Property}: entry is not an object literal"
+										"{Object}.{Called}: entry is not an object literal"
 									));
 
 									continue;
@@ -151,12 +151,12 @@ impl Parse::Visit<Extraction::Struct> for Extractor {
 								},
 
 								None => Unresolved.push(format!(
-									"{Object}.{Property}: entry has no resolvable command id"
+									"{Object}.{Called}: entry has no resolvable command id"
 								)),
 							}
 						},
 
-						_ => Unresolved.push(format!("{Object}.{Property}")),
+						_ => Unresolved.push(format!("{Object}.{Called}")),
 					}
 				},
 
@@ -184,7 +184,7 @@ fn Ident(Expression:&ast::Expression<'_>) -> Option<String> {
 }
 
 /// The string literal an argument is, when it is one.
-fn Text(Argument:&ast::Argument<'_>) -> Option<&str> {
+fn Text<'a>(Argument:&'a ast::Argument<'a>) -> Option<&'a str> {
 	match Argument {
 		ast::Argument::StringLiteral(Value) => Some(Value.value.as_str()),
 
@@ -193,7 +193,7 @@ fn Text(Argument:&ast::Argument<'_>) -> Option<&str> {
 }
 
 /// The string literal an expression is, when it is one.
-fn Value(Expression:&ast::Expression<'_>) -> Option<&str> {
+fn Value<'a>(Expression:&'a ast::Expression<'a>) -> Option<&'a str> {
 	match Expression {
 		ast::Expression::StringLiteral(Value) => Some(Value.value.as_str()),
 

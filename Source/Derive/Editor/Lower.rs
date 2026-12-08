@@ -836,8 +836,26 @@ pub fn Value_(
 						},
 					};
 
-					let Type = Each.type_annotation.as_deref().map(|Each| {
-						TypeName(Some(Each), Scope.Owner.as_str(), Site::Parameter, &[])
+					let Type = Each.type_annotation.as_deref().and_then(|Each| {
+						match &Each.type_annotation {
+							ast::TSType::TSNumberKeyword(_) => {
+								Some("U32".to_string())
+							},
+
+							ast::TSType::TSBooleanKeyword(_) => {
+								Some("Boolean".to_string())
+							},
+
+							ast::TSType::TSStringKeyword(_) => {
+								Some("String".to_string())
+							},
+
+							// A named or generic annotation is not resolved
+							// here: the lowering pass has no type graph, and
+							// guessing one is how a wrong type gets in. The
+							// body then refuses if it reads the parameter.
+							_ => None,
+						}
 					});
 
 					(Name, Type)

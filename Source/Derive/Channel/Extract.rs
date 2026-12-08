@@ -175,7 +175,7 @@ fn Collect<'a>(
 }
 
 /// The string literal an argument is, when it is one.
-fn Channel(Argument:&oxc_ast::ast::Argument<'_>) -> Option<&str> {
+fn Channel<'a>(Argument:&'a oxc_ast::ast::Argument<'a>) -> Option<&'a str> {
 	match Argument {
 		oxc_ast::ast::Argument::StringLiteral(Value) => Some(Value.value.as_str()),
 
