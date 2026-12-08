@@ -403,6 +403,14 @@ pub enum Instruction {
 
 		/// The projected type from the annotation.
 		Type:String,
+
+		/// Whether the consumer must bind it `mut`.
+		///
+		/// A parameter the body appends to or assigns is bound `mut`; one that
+		/// is only read is not. The consumer cannot decide this for itself - it
+		/// never sees the body - so the producer states it.
+		#[serde(default)]
+		Mutable:bool,
 	},
 
 	/// Assign to a local that was declared earlier: `x = value;`.
@@ -424,6 +432,20 @@ pub enum Instruction {
 
 		/// The steps taken when it does not.
 		Otherwise:Vec<Instruction>,
+	},
+
+	/// Append one value to an array: `target.push(value)`.
+	///
+	/// An instruction, not an expression: TypeScript's `push` returns the new
+	/// length, and every call site in the selected modules discards it.
+	/// Emitting it as a statement keeps the receiver mutable and the result
+	/// unused, which is what the source does.
+	Push {
+		/// The array being appended to.
+		Target:Expression,
+
+		/// The value appended.
+		Value:Expression,
 	},
 
 	/// Repeat while one expression holds.

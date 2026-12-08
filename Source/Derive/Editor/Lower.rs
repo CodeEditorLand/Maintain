@@ -328,6 +328,16 @@ fn Assigned_(Nodes:&[Instruction], Into:&mut BTreeSet<String>) {
 				Assigned_(Otherwise, Into);
 			},
 
+			Instruction::Push { Target, .. } => {
+				match Target {
+					Expression::Local { Name } => {
+						Into.insert(Name.clone());
+					},
+
+					_ => {},
+				}
+			},
+
 			Instruction::While { Body, .. } => Assigned_(Body, Into),
 
 			_ => {},
@@ -386,6 +396,30 @@ pub fn One(
 		},
 
 		ast::Statement::ExpressionStatement(Expression) => {
+			// `target.push(value);` is an instruction, not an assignment: the
+			// source discards the returned length and mutates the array.
+			if let ast::Expression::CallExpression(Call) = &Expression.expression {
+				if let ast::Expression::StaticMemberExpression(Member) = &Call.callee {
+					if Member.property.name.as_str() == "push" {
+						let Target = Value_(&Member.object, Scope)?;
+
+						let Value = match Call.arguments.first() {
+							Some(Each) => Value_(Each.to_expression(), Scope)?,
+
+							None => {
+								return Err(Refusal::New(
+									"`push()` without an argument is outside \
+									 the P0 vocabulary"
+										.to_string(),
+								));
+							},
+						};
+
+						return Ok(vec![Instruction::Push { Target, Value }]);
+					}
+				}
+			}
+
 			Update_(&Expression.expression, Scope)
 		},
 

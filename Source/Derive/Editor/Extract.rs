@@ -997,6 +997,8 @@ fn Attempt(
 			Type:Each.Type.clone(),
 
 			Default,
+
+			Mutable:false,
 		});
 	}
 
@@ -1024,6 +1026,17 @@ fn Attempt(
 		None => {
 			match Lower::Block(&Body.statements, &Scope) {
 				Ok(Instructions) => {
+					// A parameter the body appends to or assigns is bound
+					// `mut`; the consumer never sees the body, so this is the
+					// only place it can be known.
+					let mut Touched:BTreeSet<String> = BTreeSet::new();
+
+					Mutated(&Instructions, &mut Touched);
+
+					for Each in &mut Parameter {
+						Each.Mutable = Touched.contains(&Each.Name);
+					}
+
 					let Declared = Definition.Return.clone();
 
 					if !matches!(
@@ -1091,6 +1104,41 @@ fn Attempt(
 				},
 			}
 		},
+	}
+}
+
+/// Collect every name the body appends to or assigns.
+///
+/// Used only to decide which parameters need a `mut` binding. The consumer never
+/// sees the body, and a parameter that is never written must not be declared
+/// mutable - a warning the source does not earn.
+fn Mutated(Instructions:&[Instruction], Into:&mut BTreeSet<String>) {
+	for Each in Instructions {
+		match Each {
+			Instruction::Assign { Name, .. } => {
+				Into.insert(Name.clone());
+			},
+
+			Instruction::Push { Target, .. } => {
+				match Target {
+					Expression::Local { Name } => {
+						Into.insert(Name.clone());
+					},
+
+					_ => {},
+				}
+			},
+
+			Instruction::If { Then, Otherwise, .. } => {
+				Mutated(Then, Into);
+
+				Mutated(Otherwise, Into);
+			},
+
+			Instruction::While { Body, .. } => Mutated(Body, Into),
+
+			_ => {},
+		}
 	}
 }
 
