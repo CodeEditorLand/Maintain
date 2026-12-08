@@ -1515,7 +1515,7 @@ fn TypeOf(
 				Known,
 			);
 
-			format!("Fn~{Argument}~{Return}")
+			format!("Fn~{}~{}", Argument.join(","), Return)
 		},
 
 		// `readonly T[]` restricts mutation; it does not name a different type.
