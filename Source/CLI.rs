@@ -31,3 +31,5 @@ pub mod Root;
 pub mod Run;
 
 pub mod Verb;
+
+pub mod Version;

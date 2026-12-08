@@ -1,0 +1,153 @@
+//! # Identity::Configuration::Read: read the configuration the caller states
+//!
+//! ## What this is
+//!
+//! The reader: the variables a Cargo build script receives, the target features
+//! it resolved, the compiler's own version and commit, and the fixed list of
+//! inputs this reader cannot see - folded into one value, digested, and
+//! returned as a domain with its coverage.
+//!
+//! ## Why it exists
+//!
+//! Cargo knows the configuration and the build script does not, so the only
+//! honest way to state it is to read what Cargo says and to name what it does
+//! not. The coverage is derived from that list rather than declared: an empty
+//! `Unresolved` is `Complete`, and anything else is `Partial`, so the claim can
+//! never be wider than the capture.
+//!
+//! The environment is an argument rather than a global read, because the same
+//! reader has to run inside a build script - where Cargo sets the variables -
+//! and inside a test, where it does not. A reader that can only be tested by
+//! being a build script is a reader nobody tests.
+//!
+//! ## What it refuses
+//!
+//! - A default for a missing variable: `TARGET`, `HOST` and `PROFILE` are
+//!   stated by the caller or the reader refuses, instead of inventing `debug`.
+//! - A `rustc` that cannot be run: the compiler's identity is not optional, so
+//!   the failure is a `Command` refusal.
+//! - An unlisted gap: the five inputs below are named in the value, so the seal
+//!   covers the admission.
+//! - The environment at large: only named variables are asked for, never the
+//!   whole environment, so a stray `PATH` or `HOME` cannot move a key.
+//!
+//! Implementation detail: `Variable`, `Features` and `Compiler` are used by
+//! `Fn` alone.
+
+use super::{
+	super::{Coverage, Domain},
+	Digest,
+	Struct,
+};
+
+/// The inputs this reader cannot observe, named rather than omitted.
+const Unresolved:[&str; 5] =
+	["linker", "lto", "codegen-units", "native-toolchain", "generated-sources"];
+
+/// Read one compilation's configuration as a domain.
+pub fn Fn<Lookup:Fn(&str) -> Option<String>>(
+	Lookup:Lookup,
+) -> super::super::Error::Result::Type<Domain::Struct> {
+	let Value = Struct {
+		Target:Variable(&Lookup, "TARGET")?,
+
+		Host:Variable(&Lookup, "HOST")?,
+
+		Profile:Variable(&Lookup, "PROFILE")?,
+
+		OptLevel:Variable(&Lookup, "OPT_LEVEL")?,
+
+		Debug:Variable(&Lookup, "DEBUG")?,
+
+		Panic:Variable(&Lookup, "CARGO_CFG_PANIC")?,
+
+		Features:Features(&Variable(&Lookup, "CARGO_CFG_TARGET_FEATURE")?),
+
+		Rustflags:Lookup("CARGO_ENCODED_RUSTFLAGS")
+			.or_else(|| Lookup("RUSTFLAGS"))
+			.unwrap_or_default(),
+
+		Rustc:Compiler()?,
+
+		Unresolved:Unresolved.iter().map(|Each| Each.to_string()).collect(),
+	};
+
+	let Coverage = match Value.Unresolved.is_empty() {
+		true => Coverage::Enum::Complete,
+
+		false => Coverage::Enum::Partial,
+	};
+
+	Ok(Domain::Struct { Digest:Digest::Fn(&Value), Coverage })
+}
+
+/// One variable the caller states, or the refusal that says it did not.
+fn Variable<Lookup:Fn(&str) -> Option<String>>(
+	Lookup:&Lookup,
+
+	Name:&str,
+) -> super::super::Error::Result::Type<String> {
+	Lookup(Name).ok_or_else(|| {
+		super::super::Error::Enum::Refused(format!(
+			"{Name} is not stated by the caller"
+		))
+	})
+}
+
+/// The enabled target features, sorted and deduplicated.
+fn Features(Value:&str) -> Vec<String> {
+	let mut Out:Vec<String> = Value
+		.split(',')
+		.filter(|Each| !Each.is_empty())
+		.map(|Each| Each.to_string())
+		.collect();
+
+	Out.sort();
+
+	Out.dedup();
+
+	Out
+}
+
+/// The compiler's release and commit, as `rustc -vV` reports them.
+fn Compiler() -> super::super::Error::Result::Type<String> {
+	let Program =
+		std::env::var("RUSTC").unwrap_or_else(|_| "rustc".to_string());
+
+	let Output = std::process::Command::new(&Program)
+		.arg("-vV")
+		.output()
+		.map_err(|Each| {
+			super::super::Error::Enum::Command(format!("{Program} -vV: {Each}"))
+		})?;
+
+	let Text = String::from_utf8_lossy(&Output.stdout);
+
+	let mut Release = String::new();
+
+	let mut Commit = String::new();
+
+	for Line in Text.lines() {
+		match Line.strip_prefix("release: ") {
+			Some(Each) => Release = Each.trim().to_string(),
+
+			None => {},
+		}
+
+		match Line.strip_prefix("commit-hash: ") {
+			Some(Each) => Commit = Each.trim().to_string(),
+
+			None => {},
+		}
+	}
+
+	match Release.is_empty() {
+		true => {
+			Err(super::super::Error::Enum::Command(format!(
+				"{Program} -vV named no release"
+			)))
+		},
+
+		false => Ok(format!("{Release} {Commit}").trim().to_string()),
+	}
+}

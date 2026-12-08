@@ -24,7 +24,7 @@ use clap::Parser;
 #[command(
 	name = "Maintain",
 	author,
-	version,
+	version = crate::CLI::Version::Identity,
 	about = "Land maintenance: the policy, the repositories and the manifests"
 )]
 pub struct Struct {
