@@ -42,7 +42,7 @@ fn main() {
 
 	println!("cargo:rerun-if-changed=Cargo.toml");
 
-	let (Identity, Inventory) = match Identity::Capture::Fn(|Name| {
+	let (Identity, Inventory, _Evidence) = match Identity::Capture::Fn(|Name| {
 		std::env::var(Name).ok()
 	}) {
 		Ok(Each) => Each,

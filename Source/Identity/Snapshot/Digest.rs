@@ -2,8 +2,8 @@
 //!
 //! ## What this is
 //!
-//! The seal over one source snapshot, under the domain
-//! `Land.Identity.Revision.v1`.
+//! The seal over one source snapshot, under the `Revision` question, the
+//! record's schema and one profile.
 //!
 //! ## Why it exists
 //!
@@ -21,13 +21,21 @@
 //!   branch are not the same source.
 //! - A second domain: this digest is never taken under the build key's domain,
 //!   so a revision can never be mistaken for a build.
+//! - A namespace of its own: the name comes from `Domain::Name`, so a schema-2
+//!   digest names its profile and cannot be read as a v1 digest.
 //!
-//! Implementation detail: `Domain` is used by `Fn` alone.
+//! Implementation detail: `Name` is used by `Fn` alone.
 
-/// The domain string every revision digest is separated by.
-const Domain:&str = "Land.Identity.Revision.v1";
+use super::super::{Digest, Domain, Profile, Schema, Seal};
 
-/// The revision digest of one snapshot, as 64 hexadecimal characters.
-pub fn Fn(Snapshot:&super::Struct) -> String {
-	super::super::Seal::Fn(Domain, Snapshot)
+/// The revision digest of one snapshot.
+pub fn Fn(
+	Schema:Schema::Type,
+	Profile:Profile::Enum,
+	Snapshot:&super::Struct,
+) -> Digest::Type {
+	let Name =
+		Domain::Name::Fn(Domain::Question::Enum::Revision, &Schema, Profile);
+
+	Seal::Fn(Profile, &Name, Snapshot)
 }

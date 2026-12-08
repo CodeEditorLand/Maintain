@@ -4,8 +4,9 @@
 //!
 //! The capture run twice against this checkout, with the configuration stated
 //! by the test instead of by Cargo, and the assertions that its record is
-//! stable, that it names the product and version Cargo states, and that every
-//! domain the capture cannot establish says so instead of pretending.
+//! stable, that it names the product and version Cargo states, that every
+//! domain the capture cannot establish says so instead of pretending, and that
+//! the readable evidence behind each digest comes back with it.
 //!
 //! ## Why it exists
 //!
@@ -24,10 +25,20 @@
 //!   asserts the shape of a digest rather than its value.
 //! - A silent gap: `Composition` must be `Unresolved` while nothing selects
 //!   providers, and the configuration must admit its partial coverage.
+//! - A discarded value: the evidence is asserted, so a capture that hashed the
+//!   configuration and dropped it fails here.
 
 #![allow(non_snake_case)]
 
-use Maintain::Identity::{Capture, Coverage, Fingerprint, Struct};
+use Maintain::Identity::{
+	Capture,
+	Coverage,
+	Digest,
+	Fingerprint,
+	Profile,
+	Schema,
+	Struct,
+};
 
 /// The configuration a Cargo build script would state, as the test states it.
 fn Environment(Name:&str) -> Option<String> {
@@ -68,7 +79,7 @@ fn SnapshotReadsThisCheckout() {
 
 #[test]
 fn TheInventoryDeclaresWhatTheCaptureReads() {
-	let (Record, Inventory) =
+	let (Record, Inventory, _) =
 		Capture::Fn(Environment).expect("the capture reads this package");
 
 	let Lines = Maintain::Identity::Inventory::Directive::Fn(&Inventory);
@@ -90,7 +101,38 @@ fn TheInventoryDeclaresWhatTheCaptureReads() {
 		Lines.iter().any(|Each| Each == "cargo:rerun-if-env-changed=TARGET")
 	);
 
-	assert!(!Record.Revision.Digest.is_empty());
+	assert!(Record.Revision.Digest().is_some());
+}
+
+#[test]
+fn TheEvidenceIsReturned() {
+	let (Record, Inventory, Evidence) =
+		Capture::Fn(Environment).expect("the capture reads this package");
+
+	let Snapshot = Evidence.Snapshot.expect("the snapshot was read");
+
+	let Configuration =
+		Evidence.Configuration.expect("the configuration was read");
+
+	assert_eq!(
+		Record.Revision.Digest().expect("a revision digest"),
+		&Maintain::Identity::Snapshot::Digest::Fn(
+			Record.Schema,
+			Profile::Enum::Identity,
+			&Snapshot
+		)
+	);
+
+	assert_eq!(
+		Record.Configuration.Digest().expect("a configuration digest"),
+		&Maintain::Identity::Configuration::Digest::Fn(
+			Record.Schema,
+			Profile::Enum::Identity,
+			&Configuration
+		)
+	);
+
+	assert_eq!(Evidence.Lock, Inventory.Lock);
 }
 
 #[test]
@@ -109,7 +151,7 @@ fn TheEmbeddedRecordIsTheSameIdentity() {
 	let Record:Struct = serde_json::from_value(Envelope["Identity"].clone())
 		.expect("the record round-trips");
 
-	assert_eq!(Maintain::Identity::Fingerprint::Fn(&Record), Build);
+	assert_eq!(Maintain::Identity::Fingerprint::Fn(&Record).Text(), Build);
 
 	assert_eq!(
 		Maintain::CLI::Version::Identity,
@@ -121,15 +163,19 @@ fn TheEmbeddedRecordIsTheSameIdentity() {
 fn TheEnvironmentNamesAreOneList() {
 	let Asked = std::cell::RefCell::new(Vec::new());
 
-	let _ = Maintain::Identity::Configuration::Read::Fn(|Name| {
-		Asked.borrow_mut().push(Name.to_string());
+	let _ = Maintain::Identity::Configuration::Read::Fn(
+		Schema::Type::CURRENT,
+		Profile::Enum::Identity,
+		|Name| {
+			Asked.borrow_mut().push(Name.to_string());
 
-		match Name {
-			"CARGO_ENCODED_RUSTFLAGS" => None,
+			match Name {
+				"CARGO_ENCODED_RUSTFLAGS" => None,
 
-			_ => Some("stated".to_string()),
-		}
-	});
+				_ => Some("stated".to_string()),
+			}
+		},
+	);
 
 	let Names:Vec<String> = Maintain::Identity::Configuration::Read::Names
 		.iter()
@@ -150,11 +196,11 @@ fn CaptureIsStable() {
 
 	let Second = Captured();
 
-	assert_eq!(First.Revision.Digest, Second.Revision.Digest);
+	assert_eq!(First.Revision.Digest(), Second.Revision.Digest());
 
-	assert_eq!(First.Dependency.Digest, Second.Dependency.Digest);
+	assert_eq!(First.Dependency.Digest(), Second.Dependency.Digest());
 
-	assert_eq!(First.Configuration.Digest, Second.Configuration.Digest);
+	assert_eq!(First.Configuration.Digest(), Second.Configuration.Digest());
 
 	assert_eq!(Fingerprint::Fn(&First), Fingerprint::Fn(&Second));
 }
@@ -163,7 +209,7 @@ fn CaptureIsStable() {
 fn ProductAndVersionComeFromCargo() {
 	let Each = Captured();
 
-	assert_eq!(Each.Schema, 1);
+	assert_eq!(Each.Schema, Schema::Type::CURRENT);
 
 	assert_eq!(Each.Product, "Maintain");
 
@@ -174,36 +220,56 @@ fn ProductAndVersionComeFromCargo() {
 fn CompositionIsUnresolved() {
 	let Each = Captured();
 
-	assert_eq!(Each.Composition.Coverage, Coverage::Enum::Unresolved);
+	assert!(matches!(Each.Composition, Coverage::Enum::Unresolved));
 
-	assert!(Each.Composition.Digest.is_empty());
+	assert!(Each.Composition.Digest().is_none());
 }
 
 #[test]
 fn ConfigurationAdmitsItsGaps() {
 	let Each = Captured();
 
-	assert_eq!(Each.Configuration.Coverage, Coverage::Enum::Partial);
+	assert!(matches!(Each.Configuration, Coverage::Enum::Partial(_)));
 
-	assert_eq!(Each.Configuration.Digest.len(), 64);
+	assert_eq!(
+		Each.Configuration
+			.Digest()
+			.expect("a partial configuration still has a digest")
+			.Text()
+			.len(),
+		64
+	);
 }
 
 #[test]
 fn DependencyIsTheLockfile() {
 	let Each = Captured();
 
-	assert_eq!(Each.Dependency.Coverage, Coverage::Enum::Complete);
+	assert!(matches!(Each.Dependency, Coverage::Enum::Complete(_)));
 
-	assert_eq!(Each.Dependency.Digest.len(), 64);
+	assert_eq!(
+		Each.Dependency
+			.Digest()
+			.expect("a complete dependency has a digest")
+			.Text()
+			.len(),
+		64
+	);
 }
 
 #[test]
 fn RevisionIsASixtyFourCharacterDigest() {
 	let Each = Captured();
 
-	assert_eq!(Each.Revision.Digest.len(), 64);
+	let Text = Each
+		.Revision
+		.Digest()
+		.expect("a complete revision has a digest")
+		.Text();
 
-	assert!(Each.Revision.Digest.chars().all(|Each| Each.is_ascii_hexdigit()));
+	assert_eq!(Text.len(), 64);
+
+	assert!(Text.chars().all(|Each| Each.is_ascii_hexdigit()));
 }
 
 #[test]
@@ -211,7 +277,11 @@ fn EveryDomainDigestIsLowerCaseHexadecimal() {
 	let Each = Captured();
 
 	for Domain in [&Each.Revision, &Each.Dependency, &Each.Configuration] {
-		assert!(Domain.Digest.chars().all(|Each| !Each.is_ascii_uppercase()));
+		let Text = Domain.Digest().expect("the domain was captured").Text();
+
+		assert_eq!(Text, Text.to_lowercase());
+
+		assert!(Digest::Type::Parse(Text).is_some());
 	}
 }
 
@@ -236,9 +306,9 @@ fn TheProfileMovesTheConfiguration() {
 	.expect("the capture reads this package")
 	.0;
 
-	assert_ne!(Release.Configuration.Digest, Debug.Configuration.Digest);
+	assert_ne!(Release.Configuration.Digest(), Debug.Configuration.Digest());
 
 	assert_ne!(Fingerprint::Fn(&Release), Fingerprint::Fn(&Debug));
 
-	assert_eq!(Release.Revision.Digest, Debug.Revision.Digest);
+	assert_eq!(Release.Revision.Digest(), Debug.Revision.Digest());
 }

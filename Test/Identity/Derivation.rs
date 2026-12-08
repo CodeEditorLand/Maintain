@@ -16,6 +16,11 @@
 //! same file; this test is the Rust side of that agreement, not a private unit
 //! test that happens to agree with itself.
 //!
+//! The file states schema 1, and schema 1 is the frozen contract: the
+//! `Identity` profile under the `Land.Identity.*.v1` domains. This file never
+//! writes the vectors, so a change in the derivation fails the test instead of
+//! editing the answer.
+//!
 //! ## What it refuses
 //!
 //! - A regenerated expectation: nothing here writes the vector file, so a
@@ -24,11 +29,22 @@
 //!   a case this test runs.
 //! - A tolerance: the comparison is string equality on the canonical bytes and
 //!   on the key, because a fingerprint has no margin.
+//! - A second profile: these vectors are the `Identity` contract, and the
+//!   schema-2 vectors under both profiles live in `Fixture/Cases-v2.json`.
 
 #![allow(non_snake_case)]
 
 use serde::Deserialize;
-use Maintain::Identity::{Canonical, Coverage, Domain, Fingerprint, Render};
+use Maintain::Identity::{
+	Canonical,
+	Coverage,
+	Digest,
+	Domain,
+	Fingerprint,
+	Profile,
+	Render,
+	Schema,
+};
 
 /// One vector case as the file states it.
 #[derive(Deserialize)]
@@ -43,7 +59,7 @@ struct Case {
 	Canonical:String,
 
 	/// The full build key the canonical bytes must produce.
-	Build:String,
+	Build:Digest::Type,
 }
 
 /// The vector file, of which only the cases are read.
@@ -77,18 +93,21 @@ fn Address() -> Render::Address::Struct {
 
 /// One domain, complete, with a digest that is unique to its label.
 fn Complete(Label:&str) -> Domain::Struct {
-	let mut Digest =
+	let mut Text =
 		Label.bytes().map(|Each| format!("{Each:02x}")).collect::<String>();
 
-	Digest.push_str(&"0".repeat(64 - Digest.len()));
+	Text.push_str(&"0".repeat(64 - Text.len()));
 
-	Domain::Struct { Digest, Coverage:Coverage::Enum::Complete }
+	Coverage::Enum::Complete(
+		Digest::Type::Parse(&Text)
+			.expect("the label's digest is 64 characters"),
+	)
 }
 
 /// A record built from scratch, so a test can move one field at a time.
 fn Record() -> Maintain::Identity::Struct {
 	Maintain::Identity::Struct {
-		Schema:1,
+		Schema:Schema::Type::CURRENT,
 
 		Product:"Maintain".to_string(),
 
@@ -108,7 +127,7 @@ fn Record() -> Maintain::Identity::Struct {
 fn CanonicalIsTheVectorBytes() {
 	for Each in Cases() {
 		assert_eq!(
-			Canonical::Fn(&Each.Identity),
+			Canonical::Fn(Profile::Enum::Identity, &Each.Identity),
 			Each.Canonical,
 			"canonical bytes of {}",
 			Each.Name
@@ -123,15 +142,36 @@ fn BuildIsTheVectorKey() {
 
 		assert_eq!(Key, Each.Build, "build key of {}", Each.Name);
 
-		assert_eq!(Key.len(), 64, "build key width of {}", Each.Name);
+		assert_eq!(Key.Text().len(), 64, "build key width of {}", Each.Name);
 
 		assert!(
-			Key.chars().all(|Each| {
+			Key.Text().chars().all(|Each| {
 				Each.is_ascii_hexdigit() && !Each.is_ascii_uppercase()
 			}),
 			"build key of {} is lowercase hexadecimal",
 			Each.Name
 		);
+	}
+}
+
+#[test]
+fn TheIdentityProfileProducesTheEightPublishedKeys() {
+	let Cases = Cases();
+
+	assert_eq!(Cases.len(), 8, "the published vector count");
+
+	let Minimal = Cases
+		.iter()
+		.find(|Each| Each.Name == "Minimal")
+		.expect("the minimal case");
+
+	assert_eq!(
+		Minimal.Build.Text(),
+		"957d875d139f5a5a6a78ae140d69ed7aac447516aeb6ed5465ae78d422b81020"
+	);
+
+	for Each in &Cases {
+		assert_eq!(Fingerprint::Fn(&Each.Identity), Each.Build);
 	}
 }
 
@@ -164,7 +204,13 @@ fn EveryFieldMovesTheKey() {
 	let Key = Fingerprint::Fn(&Base);
 
 	let Mutations:[(&str, Maintain::Identity::Struct); 7] = [
-		("Schema", Maintain::Identity::Struct { Schema:2, ..Base.clone() }),
+		(
+			"Schema",
+			Maintain::Identity::Struct {
+				Schema:Schema::Type::Fn(1).expect("schema 1 is defined"),
+				..Base.clone()
+			},
+		),
 		(
 			"Product",
 			Maintain::Identity::Struct {
@@ -219,11 +265,12 @@ fn CoverageIsInTheKey() {
 	let Base = Record();
 
 	let Partial = Maintain::Identity::Struct {
-		Configuration:Domain::Struct {
-			Digest:Base.Configuration.Digest.clone(),
-
-			Coverage:Coverage::Enum::Partial,
-		},
+		Configuration:Coverage::Enum::Partial(
+			Base.Configuration
+				.Digest()
+				.expect("a complete configuration carries a digest")
+				.clone(),
+		),
 		..Base.clone()
 	};
 
@@ -237,9 +284,9 @@ fn UnresolvedCarriesNoDigest() {
 		.find(|Each| Each.Name == "Unresolved")
 		.expect("the unresolved case");
 
-	assert_eq!(Each.Identity.Composition.Coverage, Coverage::Enum::Unresolved);
+	assert!(matches!(Each.Identity.Composition, Coverage::Enum::Unresolved));
 
-	assert!(Each.Identity.Composition.Digest.is_empty());
+	assert!(Each.Identity.Composition.Digest().is_none());
 }
 
 #[test]
@@ -257,7 +304,7 @@ fn VersionIsAShortProjection() {
 
 	assert_eq!(Rendered, "0.0.1+Build.957d875d139f");
 
-	assert!(Each.Build.starts_with("957d875d139f"));
+	assert!(Each.Build.Text().starts_with("957d875d139f"));
 }
 
 #[test]
@@ -326,7 +373,10 @@ fn JsonCarriesTheFullKeyAndTheRecord() {
 	let Parsed:serde_json::Value =
 		serde_json::from_str(&Rendered).expect("the envelope parses");
 
-	assert_eq!(Parsed["Build"], serde_json::Value::String(Each.Build.clone()));
+	assert_eq!(
+		Parsed["Build"],
+		serde_json::Value::String(Each.Build.Text().to_string())
+	);
 
 	assert_eq!(
 		Parsed["Identity"],
@@ -344,7 +394,7 @@ fn ShortKeyNeverReplacesTheFullOne() {
 	let Envelope =
 		Render::Fn(Render::Projection::Enum::Json, &Identity, &Build);
 
-	assert!(Envelope.contains(&Build));
+	assert!(Envelope.contains(Build.Text()));
 
 	assert!(!Envelope.contains("+Build."));
 }

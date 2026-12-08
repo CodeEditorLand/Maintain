@@ -2,7 +2,9 @@
 //!
 //! ## What this is
 //!
-//! The digest of the workspace lockfile, as a domain with `Complete` coverage.
+//! The digest of the workspace lockfile, sealed under the `Dependency`
+//! question, the record's schema and one profile, as a domain with `Complete`
+//! coverage.
 //!
 //! ## Why it exists
 //!
@@ -20,24 +22,27 @@
 //!   so the reader refuses instead of reporting an empty digest as complete.
 //! - An absolute path in the value: the digest is over the bytes, so where the
 //!   file sat never enters it.
+//! - A digest of a parsed manifest: the lockfile's own text is the value, and
+//!   the text is what the closed canonical trait seals.
 //!
-//! Implementation detail: `Domain` is used by `Fn` alone.
+//! Implementation detail: `Name` and `At` are used by `Fn` alone.
 
-/// The domain string every dependency digest is separated by.
-const Domain:&str = "Land.Identity.Dependency.v1";
+use super::{Coverage, Digest, Domain, Inventory, Profile, Schema, Seal};
 
 /// The dependency resolution of the workspace the package belongs to.
 pub fn Fn(
-	Inventory:&super::Inventory::Struct,
-) -> super::Error::Result::Type<super::Domain::Struct> {
+	Schema:Schema::Type,
+	Profile:Profile::Enum,
+	Inventory:&Inventory::Struct,
+) -> super::Error::Result::Type<Domain::Struct> {
 	let At = std::path::PathBuf::from(&Inventory.Lock);
 
 	let Text = std::fs::read_to_string(&At).map_err(|Each| {
 		super::Error::Enum::IO(format!("{}: {Each}", At.display()))
 	})?;
 
-	Ok(super::Domain::Struct {
-		Digest:super::Seal::Fn(Domain, &Text),
-		Coverage:super::Coverage::Enum::Complete,
-	})
+	let Name =
+		Domain::Name::Fn(Domain::Question::Enum::Dependency, &Schema, Profile);
+
+	Ok(Coverage::Enum::Complete(Seal::Fn(Profile, &Name, Text.as_str())))
 }

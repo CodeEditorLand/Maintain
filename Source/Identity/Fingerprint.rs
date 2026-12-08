@@ -2,8 +2,8 @@
 //!
 //! ## What this is
 //!
-//! The build key: the seal over the whole record, under the domain
-//! `Land.Identity.Build.v1`, as 64 hexadecimal characters.
+//! The build key: the seal over the whole record, under the `Build` question,
+//! the record's own schema and the `Identity` profile, as a `Digest`.
 //!
 //! ## Why it exists
 //!
@@ -14,6 +14,11 @@
 //! it from ever colliding with a digest of the same bytes taken for another
 //! purpose: a revision digest and a build key are different questions about
 //! different data.
+//!
+//! `Fn` is the default: the profile `Capture` writes, so a record that does not
+//! state a profile is read the way it was produced. `Under` states one
+//! explicitly, which is what a schema-2 record sealed by another implementation
+//! needs.
 //!
 //! ## What it refuses
 //!
@@ -26,13 +31,17 @@
 //!   by domain without this function knowing what any of them read.
 //! - A naming input: `Edition`, `Evaluation`, `Target` and `ArtifactRole` are
 //!   projections and never reach the seal.
+//! - A guessed profile: the default is named here, and `Under` is the only way
+//!   to state another.
 //!
-//! Implementation detail: `Domain` is used by `Fn` alone.
+//! Implementation detail: `Under` is the one definition of the key; `Fn` is the
+//! default profile's name for it.
 
-/// The domain string every build key is separated by.
-const Domain:&str = "Land.Identity.Build.v1";
+pub mod Under;
 
-/// The full build key of one record, as 64 hexadecimal characters.
-pub fn Fn(Identity:&super::Struct) -> String {
-	super::Seal::Fn(Domain, Identity)
+use super::{Digest, Profile};
+
+/// The full build key of one record, under the `Identity` profile.
+pub fn Fn(Identity:&super::Struct) -> Digest::Type {
+	Under::Fn(Profile::Enum::Identity, Identity)
 }

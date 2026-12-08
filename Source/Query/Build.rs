@@ -3,7 +3,8 @@
 //! ## What this is
 //!
 //! One tracked function: the build key of one input record, derived by the same
-//! `Identity::Fingerprint` the bootstrap build script calls.
+//! `Identity::Fingerprint` the bootstrap build script calls, and returned as a
+//! `Digest` rather than as text.
 //!
 //! ## Why it exists
 //!
@@ -20,12 +21,14 @@
 //!   and must agree.
 //! - A projection: this query answers for the whole record; the console string
 //!   is a rendering and lives in `Identity::Render`.
+//! - A string key: a `Digest` cannot be a truncated or malformed one, so the
+//!   query cannot memoise something the kernel would refuse.
 
 /// The build key of one record.
 #[salsa::tracked]
 pub fn Fn(
 	Database:&dyn super::Database::Db,
 	Input:super::Input::Struct,
-) -> String {
+) -> crate::Identity::Digest::Type {
 	crate::Identity::Fingerprint::Fn(Input.Record(Database))
 }

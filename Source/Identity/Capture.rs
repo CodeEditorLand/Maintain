@@ -5,7 +5,8 @@
 //! The one seam between the derivation and the world: it reads the source
 //! snapshot, the dependency resolution and the configuration, takes each
 //! domain's digest, and returns the record with the schema and the product the
-//! build belongs to.
+//! build belongs to - together with the inventory it read and the readable
+//! evidence behind each digest.
 //!
 //! ## Why it exists
 //!
@@ -15,12 +16,17 @@
 //! self-inspecting verb or another Element tomorrow - and no caller assembles
 //! four domains by hand and gets one of them wrong.
 //!
+//! The evidence is returned rather than dropped because a digest answers
+//! "which" and not "what": a later card that stores identities, and a
+//! fine-grained query over one configuration field, both need the readable
+//! values the seal was taken over.
+//!
 //! ## What it refuses
 //!
 //! - A guessed domain: a source snapshot or lockfile that cannot be read
-//!   becomes `Unresolved` with an empty digest, so the build still compiles and
-//!   says what it does not know. The reason stays available from that domain's
-//!   own reader; the record states the fact, not the sentence.
+//!   becomes `Unresolved` with no digest, so the build still compiles and says
+//!   what it does not know. The reason stays available from that domain's own
+//!   reader; the record states the fact, not the sentence.
 //! - A guessed configuration: `TARGET`, `HOST` and `PROFILE` are always stated
 //!   by the caller that Cargo drives, so their absence means the configuration
 //!   cannot be named and the capture refuses rather than inventing a profile.
@@ -29,49 +35,50 @@
 //! - A hardcoded product or version: both come from Cargo's own environment, so
 //!   there is no second authority to drift.
 //! - A timestamp: nothing here reads the clock.
+//! - A schema or profile the caller chooses: a capture writes `Schema::CURRENT`
+//!   under the `Identity` profile, so one binary states one contract.
 //!
-//! Implementation detail: `Schema` is used by `Fn` alone.
+//! Implementation detail: `Schema`, `Profile` and `Lock` are used by `Fn`
+//! alone.
 
-/// The schema this record is written against.
-const Schema:u32 = 1;
-
-/// The record this build can state about itself, and the inventory it read.
+/// The record this build can state about itself, the inventory it read and the
+/// evidence behind it.
 pub fn Fn<Lookup:Fn(&str) -> Option<String>>(
 	Lookup:Lookup,
-) -> super::Error::Result::Type<(super::Struct, super::Inventory::Struct)> {
+) -> super::Error::Result::Type<(
+	super::Struct,
+	super::Inventory::Struct,
+	super::Evidence::Struct,
+)> {
 	let Inventory = super::Inventory::Fn()?;
 
-	let Revision = match super::Snapshot::Fn() {
+	let Schema = super::Schema::Type::CURRENT;
+
+	let Profile = super::Profile::Enum::Identity;
+
+	let Lock = Inventory.Lock.clone();
+
+	let (Revision, Snapshot) = match super::Snapshot::Fn() {
 		Ok(Each) => {
-			super::Domain::Struct {
-				Digest:super::Snapshot::Digest::Fn(&Each),
-
-				Coverage:super::Coverage::Enum::Complete,
-			}
+			(
+				super::Coverage::Enum::Complete(super::Snapshot::Digest::Fn(
+					Schema, Profile, &Each,
+				)),
+				Some(Each),
+			)
 		},
 
-		Err(_) => {
-			super::Domain::Struct {
-				Digest:String::new(),
-
-				Coverage:super::Coverage::Enum::Unresolved,
-			}
-		},
+		Err(_) => (super::Coverage::Enum::Unresolved, None),
 	};
 
-	let Dependency = match super::Dependency::Fn(&Inventory) {
+	let Dependency = match super::Dependency::Fn(Schema, Profile, &Inventory) {
 		Ok(Each) => Each,
 
-		Err(_) => {
-			super::Domain::Struct {
-				Digest:String::new(),
-
-				Coverage:super::Coverage::Enum::Unresolved,
-			}
-		},
+		Err(_) => super::Coverage::Enum::Unresolved,
 	};
 
-	let Configuration = super::Configuration::Read::Fn(Lookup)?;
+	let (Configuration, ConfigurationDomain) =
+		super::Configuration::Read::Fn(Schema, Profile, Lookup)?;
 
 	Ok((
 		super::Struct {
@@ -85,13 +92,17 @@ pub fn Fn<Lookup:Fn(&str) -> Option<String>>(
 
 			Dependency,
 
-			Composition:super::Domain::Struct {
-				Digest:String::new(),
-				Coverage:super::Coverage::Enum::Unresolved,
-			},
+			Composition:super::Coverage::Enum::Unresolved,
 
-			Configuration,
+			Configuration:ConfigurationDomain,
 		},
 		Inventory,
+		super::Evidence::Struct {
+			Snapshot,
+
+			Configuration:Some(Configuration),
+
+			Lock,
+		},
 	))
 }

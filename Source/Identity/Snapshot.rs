@@ -32,7 +32,6 @@
 
 use std::path::{Path, PathBuf};
 
-use sha2::{Digest as _, Sha256};
 use git2::{Repository, Status, StatusOptions};
 
 pub mod Digest;
@@ -51,6 +50,10 @@ pub struct Struct {
 	/// Every path whose working-tree bytes differ from that commit, sorted.
 	pub Changed:Vec<Entry::Struct>,
 }
+
+impl super::Canonical::sealed::Sealed for Struct {}
+
+impl super::Canonical::Value for Struct {}
 
 /// Read the working tree of the package the build script runs in.
 pub fn Fn() -> super::Error::Result::Type<Struct> {
@@ -160,7 +163,7 @@ fn Status(Prefix:&Path, At:&str) -> Option<PathBuf> {
 /// deletes it, or it was staged and then removed. Absent is a fact the entry
 /// can state; a permission or encoding failure is not, so only `NotFound`
 /// becomes `None`.
-fn File(At:&Path) -> super::Error::Result::Type<Option<String>> {
+fn File(At:&Path) -> super::Error::Result::Type<Option<super::Digest::Type>> {
 	let Bytes = match std::fs::read(At) {
 		Ok(Each) => Each,
 
@@ -178,5 +181,5 @@ fn File(At:&Path) -> super::Error::Result::Type<Option<String>> {
 		},
 	};
 
-	Ok(Some(super::Hex::Fn(Sha256::digest(&Bytes).as_slice())))
+	Ok(Some(super::Digest::Type::Fn(&Bytes)))
 }

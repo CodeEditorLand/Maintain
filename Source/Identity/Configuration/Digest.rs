@@ -2,8 +2,8 @@
 //!
 //! ## What this is
 //!
-//! The seal over one configuration value, under the domain
-//! `Land.Identity.Configuration.v1`.
+//! The seal over one configuration value, under the `Configuration` question,
+//! the record's schema and one profile.
 //!
 //! ## Why it exists
 //!
@@ -18,13 +18,24 @@
 //!   whole-build question.
 //! - A rendered summary: the digest is taken over the value, so a summary can
 //!   change without a key moving and a field cannot.
+//! - A namespace of its own: the name comes from `Domain::Name`, so a schema-2
+//!   digest names its profile and cannot be read as a v1 digest.
 //!
-//! Implementation detail: `Domain` is used by `Fn` alone.
+//! Implementation detail: `Name` is used by `Fn` alone.
 
-/// The domain string every configuration digest is separated by.
-const Domain:&str = "Land.Identity.Configuration.v1";
+use super::super::{Digest, Domain, Profile, Schema, Seal};
 
-/// The configuration digest of one value, as 64 hexadecimal characters.
-pub fn Fn(Configuration:&super::Struct) -> String {
-	super::super::Seal::Fn(Domain, Configuration)
+/// The configuration digest of one value.
+pub fn Fn(
+	Schema:Schema::Type,
+	Profile:Profile::Enum,
+	Configuration:&super::Struct,
+) -> Digest::Type {
+	let Name = Domain::Name::Fn(
+		Domain::Question::Enum::Configuration,
+		&Schema,
+		Profile,
+	);
+
+	Seal::Fn(Profile, &Name, Configuration)
 }

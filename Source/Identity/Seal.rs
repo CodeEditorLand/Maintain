@@ -2,8 +2,8 @@
 //!
 //! ## What this is
 //!
-//! SHA-256 over a domain string, one newline and the canonical bytes of a
-//! value, written as 64 lowercase hexadecimal characters.
+//! SHA-256 over a typed domain namespace, the profile's separator and the
+//! canonical bytes of one sealed value, written as a `Digest`.
 //!
 //! ## Why it exists
 //!
@@ -14,36 +14,48 @@
 //! ever standing in for a build key taken over the same bytes: they answer
 //! different questions about different data.
 //!
+//! The domain is a `Domain::Name::Type` rather than a `&str` because a typo in
+//! a string literal used to be a new namespace with no compile error, and the
+//! namespace is now built from a question, a schema and a profile.
+//!
 //! ## What it refuses
 //!
-//! - A short digest: twelve characters are a projection for a console, and a
-//!   shortened key is never returned here.
+//! - A short digest: `Digest::Type` is 64 characters, and a shortened key is
+//!   never returned here.
 //! - A digest of a digest: the seal is taken over the canonical value and
 //!   nothing else, so it can never include itself or the artifact it names.
-//! - An empty domain: a caller states which question it is asking, because a
-//!   digest with no domain is a digest whose purpose nobody recorded.
-//! - A second separator: the newline is stated here, published in the vectors,
-//!   and is the only byte between the domain and the value.
+//! - An untyped domain: the namespace comes from `Domain::Name`, so a caller
+//!   cannot invent one.
+//! - A second separator: the profile states the one byte between the domain and
+//!   the value, and it is the only byte there.
 //!
-//! Implementation detail: the hex fold is used by `Fn` alone.
+//! Implementation detail: `Bytes` is used by `Fn` and by
+//! `Profile::Contract` alone.
 
-use serde::Serialize;
-use sha2::{Digest, Sha256};
+use super::{Canonical, Digest, Domain, Profile};
 
-/// The one byte between the domain string and the canonical value.
-const Separator:u8 = 0x0A;
+/// The domain-separated digest of one sealed value.
+pub fn Fn<Each:Canonical::Value + ?Sized>(
+	Profile:Profile::Enum,
+	Domain:&Domain::Name::Type,
+	Value:&Each,
+) -> Digest::Type {
+	Bytes(Profile, Domain.Text().as_bytes(), &Canonical::Fn(Profile, Value))
+}
 
-/// The domain-separated digest of one value, as 64 hexadecimal characters.
-pub fn Fn<Value:Serialize>(Domain:&str, Value:&Value) -> String {
-	let Canonical = super::Canonical::Fn(Value);
+/// The domain-separated digest of a recorded foreign domain and canonical text.
+pub(crate) fn Bytes(
+	Profile:Profile::Enum,
+	Domain:&[u8],
+	Canonical:&str,
+) -> Digest::Type {
+	let mut Preimage = Vec::with_capacity(Domain.len() + 1 + Canonical.len());
 
-	let mut Hasher = Sha256::new();
+	Preimage.extend_from_slice(Domain);
 
-	Hasher.update(Domain.as_bytes());
+	Preimage.push(Profile.Separator());
 
-	Hasher.update([Separator]);
+	Preimage.extend_from_slice(Canonical.as_bytes());
 
-	Hasher.update(Canonical.as_bytes());
-
-	super::Hex::Fn(Hasher.finalize().as_slice())
+	Digest::Type::Fn(&Preimage)
 }

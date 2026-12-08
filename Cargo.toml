@@ -31,6 +31,10 @@ name = "Capture"
 path = "Test/Identity/Capture.rs"
 
 [[test]]
+name = "Contract"
+path = "Test/Identity/Contract.rs"
+
+[[test]]
 name = "Query"
 path = "Test/Identity/Query.rs"
 required-features = ["Query"]

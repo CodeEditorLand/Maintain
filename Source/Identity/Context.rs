@@ -27,6 +27,9 @@
 //!   context projects them rather than inventing a grammar of its own.
 //! - An optional field: a domain that does not apply says `NotApplicable`
 //!   instead of going missing, so two records always have one shape.
+//! - A digest that is not a digest, a coverage that contradicts its digest, or
+//!   a schema this context has not defined: each is refused where it is made or
+//!   decoded, never carried.
 //!
 //! Exports: `Struct`, the record; its relations are the child modules.
 //!
@@ -49,9 +52,13 @@ pub mod Coverage;
 
 pub mod Dependency;
 
+pub mod Digest;
+
 pub mod Domain;
 
 pub mod Error;
+
+pub mod Evidence;
 
 pub mod Fingerprint;
 
@@ -59,7 +66,11 @@ pub mod Hex;
 
 pub mod Inventory;
 
+pub mod Profile;
+
 pub mod Render;
+
+pub mod Schema;
 
 pub mod Seal;
 
@@ -73,12 +84,12 @@ pub mod Snapshot;
 /// move the bytes must not be in the record at all.
 ///
 /// The order of the fields below is the canonical order: `Canonical` serialises
-/// exactly this sequence, so a field moved in this declaration moves every
-/// published vector.
+/// exactly this sequence under the `Identity` profile, so a field moved in this
+/// declaration moves every published vector.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
 	/// The schema this record was written against.
-	pub Schema:u32,
+	pub Schema:Schema::Type,
 
 	/// The product this build belongs to.
 	pub Product:String,
@@ -98,3 +109,7 @@ pub struct Struct {
 	/// The parameters governing the compilation.
 	pub Configuration:Domain::Struct,
 }
+
+impl Canonical::sealed::Sealed for Struct {}
+
+impl Canonical::Value for Struct {}

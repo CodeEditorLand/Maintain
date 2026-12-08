@@ -1,35 +1,36 @@
-//! # Identity::Domain: one captured domain and what it can claim
+//! # Identity::Domain: one captured domain is its coverage
 //!
 //! ## What this is
 //!
-//! The pair every domain reduces to: the full hexadecimal digest of what was
-//! captured, and the `Coverage` that says how much of the domain that digest
-//! actually represents.
+//! The pair every domain reduces to - how much the capture established, and the
+//! digest of what it captured - held as one value: the coverage, whose
+//! variants carry the digest when there is one.
 //!
 //! ## Why it exists
 //!
 //! Four domains - revision, dependency, composition, configuration - differ in
 //! what they read and not in what they report, so one shape keeps them equal in
 //! the record. Equality in shape is what lets a reader compare two builds
-//! domain by domain and say which one moved, instead of comparing one assembled
-//! string and learning nothing.
+//! domain by domain and say which one moved. The digest lives inside the
+//! coverage rather than beside it because a domain with no digest is not a
+//! domain with an empty one: `Unresolved` has no digest at all, and the type
+//! says so.
 //!
 //! ## What it refuses
 //!
-//! - A digest under `Unresolved`: a domain that established nothing carries the
-//!   empty string, because a digest of nothing is a claim about nothing.
-//! - A readable value: the domain states its digest, not the inputs behind it,
-//!   so the record stays one size whatever the domain reads.
-//! - A prefix: the digest is full width; shortening it is a projection's job.
+//! - An independent digest field: two fields can disagree, and `{ Digest: "",
+//!   Coverage: Complete }` was exactly that disagreement.
+//! - A default coverage: a domain states its own, and a domain that states
+//!   nothing is a missing field rather than a `Complete`.
+//! - A second shape per domain: the four domains share one type, so a reader
+//!   that compares two builds compares one shape.
+//!
+//! Implementation detail: `Struct` is the coverage itself; `Question` and
+//! `Name` name the namespace it is sealed under.
 
-use serde::{Deserialize, Serialize};
+pub mod Name;
 
-/// One captured domain: its digest and the coverage behind it.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Struct {
-	/// The domain's own digest, full hexadecimal, empty when unresolved.
-	pub Digest:String,
+pub mod Question;
 
-	/// What the capture could establish about this domain.
-	pub Coverage:super::Coverage::Enum,
-}
+/// One captured domain: its coverage, which carries its digest when it has one.
+pub type Struct = super::Coverage::Enum;

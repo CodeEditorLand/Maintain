@@ -4,8 +4,8 @@
 //!
 //! The reader: the variables a Cargo build script receives, the target features
 //! it resolved, the compiler's own version and commit, and the fixed list of
-//! inputs this reader cannot see - folded into one value, digested, and
-//! returned as a domain with its coverage.
+//! inputs this reader cannot see - folded into one value, returned with its
+//! digest and coverage.
 //!
 //! ## Why it exists
 //!
@@ -14,6 +14,11 @@
 //! not. The coverage is derived from that list rather than declared: an empty
 //! `Unresolved` is `Complete`, and anything else is `Partial`, so the claim can
 //! never be wider than the capture.
+//!
+//! The readable value is returned beside the digest. It used to be discarded
+//! after hashing, so a reader that wanted to know which target triple or which
+//! rustflags produced a build had to re-run the capture; the value is now the
+//! evidence a later card can store.
 //!
 //! The environment is an argument rather than a global read, because the same
 //! reader has to run inside a build script - where Cargo sets the variables -
@@ -30,13 +35,14 @@
 //!   covers the admission.
 //! - The environment at large: only named variables are asked for, never the
 //!   whole environment, so a stray `PATH` or `HOME` cannot move a key.
+//! - A digest without its value: the two are returned together, so a caller
+//!   cannot keep the key and lose what it names.
 //!
 //! Implementation detail: `Variable`, `Features` and `Compiler` are used by
 //! `Fn` alone.
 
 use super::{
-	super::{Coverage, Domain},
-	Digest,
+	super::{Coverage, Domain, Profile, Schema},
 	Struct,
 };
 
@@ -57,10 +63,12 @@ pub const Names:[&str; 9] = [
 	"RUSTFLAGS",
 ];
 
-/// Read one compilation's configuration as a domain.
+/// Read one compilation's configuration, as a value and its domain.
 pub fn Fn<Lookup:Fn(&str) -> Option<String>>(
+	Schema:Schema::Type,
+	Profile:Profile::Enum,
 	Lookup:Lookup,
-) -> super::super::Error::Result::Type<Domain::Struct> {
+) -> super::super::Error::Result::Type<(Struct, Domain::Struct)> {
 	let Value = Struct {
 		Target:Variable(&Lookup, "TARGET")?,
 
@@ -86,12 +94,16 @@ pub fn Fn<Lookup:Fn(&str) -> Option<String>>(
 	};
 
 	let Coverage = match Value.Unresolved.is_empty() {
-		true => Coverage::Enum::Complete,
+		true => {
+			Coverage::Enum::Complete(super::Digest::Fn(Schema, Profile, &Value))
+		},
 
-		false => Coverage::Enum::Partial,
+		false => {
+			Coverage::Enum::Partial(super::Digest::Fn(Schema, Profile, &Value))
+		},
 	};
 
-	Ok(Domain::Struct { Digest:Digest::Fn(&Value), Coverage })
+	Ok((Value, Coverage))
 }
 
 /// One variable the caller states, or the refusal that says it did not.

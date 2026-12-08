@@ -33,5 +33,5 @@ pub struct Struct {
 
 	/// The digest of the working-tree bytes, or `None` when the path is
 	/// absent.
-	pub Digest:Option<String>,
+	pub Digest:Option<super::super::Digest::Type>,
 }
