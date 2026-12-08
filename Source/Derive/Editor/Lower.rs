@@ -137,6 +137,8 @@ impl Scope {
 
 			Expression::Boolean { .. } => Some("Boolean".to_string()),
 
+			Expression::Null => Some("Null".to_string()),
+
 			Expression::Int32Coerce { .. } => Some("I32".to_string()),
 
 			Expression::This => Some(self.Owner.clone()),
@@ -302,6 +304,10 @@ pub fn One(
 			Bind(&Declaration.declarations, Scope)
 		},
 
+		ast::Statement::ExpressionStatement(Expression) => {
+			Assign(&Expression.expression, Scope)
+		},
+
 		_ => {
 			Err(Refusal::New(
 				"a statement other than `return`, `if`, a block or a variable \
@@ -332,26 +338,123 @@ fn Bind(
 			},
 		};
 
-		let Value = match &Each.init {
-			Some(Value) => Value_(Value, Scope)?,
+		let Annotated = Each.type_annotation.as_deref();
 
-			None => {
-				return Err(Refusal::New(format!(
-					"`{Name}` is declared without an initialiser: the \
-					 vocabulary has no deferred assignment"
-				)));
+		match &Each.init {
+			Some(Value) => {
+				let Value = Value_(Value, Scope)?;
+
+				let Type = Scope
+					.TypeOf(&Value)
+					.unwrap_or_else(|| "Unknown".to_string());
+
+				Scope.Local.insert(Name.clone(), Type);
+
+				Out.push(Instruction::Let { Name, Value });
 			},
-		};
 
-		let Type =
-			Scope.TypeOf(&Value).unwrap_or_else(|| "Unknown".to_string());
+			// A binding with no initialiser is legal only when the annotation
+			// names a primitive this vocabulary can spell and every branch
+			// assigns before any read. rustc's definite-assignment analysis is
+			// what proves the second half.
+			None => {
+				let Type = match Declared(Annotated) {
+					Some(Type) => Type,
 
-		Scope.Local.insert(Name.clone(), Type);
+					None => {
+						return Err(Refusal::New(format!(
+							"`{Name}` is declared without an initialiser and \
+							 without a primitive annotation: the vocabulary \
+							 cannot name its type"
+						)));
+					},
+				};
 
-		Out.push(Instruction::Let { Name, Value });
+				Scope.Local.insert(Name.clone(), Type.clone());
+
+				Out.push(Instruction::Declare { Name, Type });
+			},
+		}
 	}
 
 	Ok(Out)
+}
+
+/// The projected type one declaration annotation names.
+///
+/// This mirrors the primitive rows of `Extract::TypeName`. It exists because a
+/// declaration is lowered here, not there; anything outside the primitives
+/// refuses, so the two tables cannot silently disagree about a carried type.
+fn Declared(Annotated:Option<&ast::TSTypeAnnotation<'_>>) -> Option<String> {
+	match &Annotated?.type_annotation {
+		ast::TSType::TSNumberKeyword(_) => Some("U32".to_string()),
+
+		ast::TSType::TSBooleanKeyword(_) => Some("Boolean".to_string()),
+
+		ast::TSType::TSStringKeyword(_) => Some("String".to_string()),
+
+		_ => None,
+	}
+}
+
+/// Lower one assignment statement.
+///
+/// Only `=` to a local declared in the same block is accepted. A compound
+/// assignment is arithmetic with an implicit read, and a property assignment
+/// mutates a value this vocabulary has no mutation rule for.
+fn Assign(
+	Value:&ast::Expression<'_>,
+
+	Scope:&Scope,
+) -> Result<Vec<Instruction>, Refusal> {
+	let Assignment = match Value {
+		ast::Expression::AssignmentExpression(Assignment) => Assignment,
+
+		_ => {
+			return Err(Refusal::New(
+				"an expression statement that is not an assignment is \
+				 outside the P0 vocabulary",
+			));
+		},
+	};
+
+	match Assignment.operator {
+		ast::AssignmentOperator::Assign => {},
+
+		_ => {
+			return Err(Refusal::New(
+				"a compound assignment is outside the P0 vocabulary: it is an \
+				 arithmetic read and a write in one node",
+			));
+		},
+	}
+
+	let Name = match &Assignment.left {
+		ast::AssignmentTarget::AssignmentTargetIdentifier(Identifier) => {
+			Identifier.name.as_str().to_string()
+		},
+
+		_ => {
+			return Err(Refusal::New(
+				"an assignment target that is not a local name is outside the \
+				 P0 vocabulary",
+			));
+		},
+	};
+
+	match Scope.Local.contains_key(&Name) {
+		true => {},
+
+		false => {
+			return Err(Refusal::New(format!(
+				"`{Name}` is assigned without being declared in this block"
+			)));
+		},
+	}
+
+	let Value = Value_(&Assignment.right, Scope)?;
+
+	Ok(vec![Instruction::Assign { Name, Value }])
 }
 
 /// Lower one `if`, including both arms.
@@ -443,6 +546,8 @@ pub fn Value_(
 		ast::Expression::BooleanLiteral(Value) => {
 			Ok(Expression::Boolean { Value:Value.value })
 		},
+
+		ast::Expression::NullLiteral(_) => Ok(Expression::Null),
 
 		ast::Expression::NumericLiteral(Value) => {
 			Ok(Expression::Number { Value:Integer(Value.value)? })

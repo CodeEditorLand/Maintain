@@ -289,6 +289,28 @@ pub enum Instruction {
 		Value:Expression,
 	},
 
+	/// Declare one local without a value: `let x: number;`.
+	///
+	/// TypeScript allows a binding whose every branch assigns before any read.
+	/// Rust allows the same shape - `let mut x: u32;` - and rustc's definite
+	/// assignment analysis is what proves the source's guarantee.
+	Declare {
+		/// The declared name, in upstream spelling.
+		Name:String,
+
+		/// The projected type from the annotation.
+		Type:String,
+	},
+
+	/// Assign to a local that was declared earlier: `x = value;`.
+	Assign {
+		/// The assigned name, in upstream spelling.
+		Name:String,
+
+		/// The assigned value.
+		Value:Expression,
+	},
+
 	/// Branch on one expression, with both arms lowered.
 	If {
 		/// The condition.
@@ -339,6 +361,9 @@ pub enum Expression {
 		/// The constant's value, exactly as the source wrote it.
 		Value:i64,
 	},
+
+	/// The absent value: `null`.
+	Null,
 
 	/// A string constant.
 	Text {

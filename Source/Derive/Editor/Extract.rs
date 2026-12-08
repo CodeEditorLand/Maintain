@@ -756,6 +756,7 @@ fn ContainsThis(Value:&Expression) -> bool {
 		Expression::Local { .. }
 		| Expression::Boolean { .. }
 		| Expression::Number { .. }
+		| Expression::Null
 		| Expression::Text { .. } => false,
 
 		Expression::Int32Coerce { Value } => ContainsThis(Value),
