@@ -69,6 +69,10 @@ fn RoundTrip() {
 
 	assert_eq!(Read, Bytes);
 
+	// The reader opens its own handle; the writer must be released first or the
+	// read-only open cannot acquire the file lock.
+	drop(Store);
+
 	let Opened =
 		Reader::Fn(&Root, Scope::Enum::Map).expect("the database is a Map");
 

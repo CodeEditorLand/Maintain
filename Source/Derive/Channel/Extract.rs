@@ -254,6 +254,24 @@ pub fn Call(Text:&str, Path:&str) -> Result<Vec<Call::Struct>, Vec<String>> {
 				Walk(&Value.block, &Value.sig.ident.to_string(), &mut Calls);
 			},
 
+			// Most emitters are methods, not free functions: an `impl` block is
+			// where a provider's call sites actually live.
+			syn::Item::Impl(Value) => {
+				for Member in &Value.items {
+					match Member {
+						syn::ImplItem::Fn(Function) => {
+							Walk(
+								&Function.block,
+								&Function.sig.ident.to_string(),
+								&mut Calls,
+							);
+						},
+
+						_ => {},
+					}
+				}
+			},
+
 			_ => {},
 		}
 	}
@@ -318,6 +336,40 @@ fn Visit(Expression:&syn::Expr, Function:&str, Calls:&mut Vec<Call::Struct>) {
 		},
 
 		syn::Expr::Block(Value) => Walk(&Value.block, Function, Calls),
+
+		// `.await`, `?`, casts and control flow all wrap the expression that
+		// carries the call; without these arms the walk stops at the wrapper.
+		syn::Expr::Await(Value) => Visit(&Value.base, Function, Calls),
+
+		syn::Expr::Try(Value) => Visit(&Value.expr, Function, Calls),
+
+		syn::Expr::Cast(Value) => Visit(&Value.expr, Function, Calls),
+
+		syn::Expr::Assign(Value) => {
+			Visit(&Value.left, Function, Calls);
+
+			Visit(&Value.right, Function, Calls);
+		},
+
+		syn::Expr::If(Value) => {
+			Visit(&Value.cond, Function, Calls);
+
+			Walk(&Value.then_branch, Function, Calls);
+
+			match &Value.else_branch {
+				Some((_, Each)) => Visit(Each, Function, Calls),
+
+				None => {},
+			}
+		},
+
+		syn::Expr::Match(Value) => {
+			Visit(&Value.expr, Function, Calls);
+
+			for Arm in &Value.arms {
+				Visit(&Arm.body, Function, Calls);
+			}
+		},
 
 		syn::Expr::Paren(Value) => Visit(&Value.expr, Function, Calls),
 
