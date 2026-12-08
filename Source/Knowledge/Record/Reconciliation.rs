@@ -29,6 +29,9 @@ pub struct Type {
 	/// The Export that was read.
 	pub Export:String,
 
+	/// The projection both sides must name; the Plan's own identity.
+	pub Projection:String,
+
 	/// How many operation records the Plan holds.
 	pub Operation:u32,
 
@@ -49,4 +52,15 @@ pub struct Type {
 	/// Failed attempts whose operation later succeeded. History, not a
 	/// construction defect: the selected attempt satisfies the operation.
 	pub Superseded:Vec<String>,
+
+	/// Receipts naming a different projection than the Plan's. They never
+	/// satisfy an operation here.
+	pub Foreign:Vec<String>,
+
+	/// Receipts whose artifact bytes no longer hash to the recorded attempt.
+	pub Drifted:Vec<String>,
+
+	/// Receipts whose artifact could not be read, so neither correctness nor
+	/// drift was established.
+	pub Unverified:Vec<String>,
 }

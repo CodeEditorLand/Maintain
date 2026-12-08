@@ -21,9 +21,29 @@
 use std::path::{Path, PathBuf};
 
 use Maintain::{
-	Identity::Profile,
+	Identity::{Digest, Profile},
 	Knowledge::{Database, Export, Reconcile, Record, Scope, Table},
 };
+
+/// The artifact every receipt in these fixtures names, relative to the root.
+const Artifact:&str = "Target/Knowledge/Plan/IPCStat.ts";
+
+/// The bytes that artifact holds.
+const Body:&[u8] = b"export const stat = 1;\n";
+
+/// Write the artifact and return the digest of its bytes.
+fn WriteArtifact(Root:&Path) -> String {
+	let Path = Root.join(Artifact);
+
+	std::fs::create_dir_all(
+		Path.parent().expect("the artifact has a directory"),
+	)
+	.expect("the artifact directory is created");
+
+	std::fs::write(&Path, Body).expect("the artifact is written");
+
+	Digest::Type::Fn(Body).Text().to_string()
+}
 
 /// One record's canonical bytes.
 fn Bytes(Identity:&str) -> Vec<u8> {
@@ -76,11 +96,13 @@ fn Plan(Root:&Path, Identities:&[&str]) {
 
 /// Write an Export holding receipts for these operation identities.
 fn Receipt(Root:&Path, Identities:&[&str]) {
+	let Attempt = WriteArtifact(Root);
+
 	for Each in Identities {
 		let Value = Record::Receipt::Type {
 			Schema:Record::RECEIPT_SCHEMA.to_string(),
 
-			Attempt:"attempt".to_string(),
+			Attempt:Attempt.clone(),
 
 			Element:"Test".to_string(),
 
@@ -88,9 +110,9 @@ fn Receipt(Root:&Path, Identities:&[&str]) {
 
 			Operation:Each.to_string(),
 
-			Artifact:"Target/Knowledge/Plan/IPCStat.ts".to_string(),
+			Artifact:Artifact.to_string(),
 
-			Bytes:0,
+			Bytes:Body.len() as u64,
 
 			Status:"Generated".to_string(),
 
@@ -119,6 +141,33 @@ fn WriteFailedReceipt(Root:&Path, Identity:&str) {
 		Bytes:0,
 
 		Status:"Failed".to_string(),
+
+		Evidence:"Test".to_string(),
+	};
+
+	Export::Fn(Root, &Value).expect("the receipt is written");
+}
+
+/// Write a receipt that names a different projection.
+fn WriteForeignReceipt(Root:&Path, Identity:&str) {
+	let Attempt = WriteArtifact(Root);
+
+	let Value = Record::Receipt::Type {
+		Schema:Record::RECEIPT_SCHEMA.to_string(),
+
+		Attempt,
+
+		Element:"Test".to_string(),
+
+		Projection:"Other".to_string(),
+
+		Operation:Identity.to_string(),
+
+		Artifact:Artifact.to_string(),
+
+		Bytes:Body.len() as u64,
+
+		Status:"Generated".to_string(),
 
 		Evidence:"Test".to_string(),
 	};
@@ -234,6 +283,79 @@ fn SupersededAttempt() {
 		vec!["A".to_string()],
 		"the failed attempt is kept as history"
 	);
+
+	let _ = std::fs::remove_dir_all(&Each);
+}
+
+/// A receipt from another projection never satisfies this Plan.
+#[test]
+fn ForeignProjection() {
+	let Each = Root("foreign");
+
+	let _ = std::fs::remove_dir_all(&Each);
+
+	Plan(&Each, &["A"]);
+
+	WriteForeignReceipt(&Each, "A");
+
+	let Report = Reconcile::Fn(&Each).expect("the pair reconciles");
+
+	assert_eq!(Report.Foreign, vec!["A".to_string()]);
+
+	assert_eq!(
+		Report.Missing,
+		vec!["A".to_string()],
+		"a foreign receipt leaves the operation unsatisfied"
+	);
+
+	let _ = std::fs::remove_dir_all(&Each);
+}
+
+/// A receipt whose artifact was rewritten no longer qualifies the operation.
+#[test]
+fn DriftedArtifact() {
+	let Each = Root("drifted");
+
+	let _ = std::fs::remove_dir_all(&Each);
+
+	Plan(&Each, &["A"]);
+
+	Receipt(&Each, &["A"]);
+
+	std::fs::write(Each.join(Artifact), "rewritten by another run")
+		.expect("the artifact is rewritten");
+
+	let Report = Reconcile::Fn(&Each).expect("the pair reconciles");
+
+	assert_eq!(Report.Drifted, vec!["A".to_string()]);
+
+	assert_eq!(
+		Report.Missing,
+		vec!["A".to_string()],
+		"a drifted artifact leaves the operation unsatisfied"
+	);
+
+	let _ = std::fs::remove_dir_all(&Each);
+}
+
+/// A receipt whose artifact is absent is unverified, not accepted.
+#[test]
+fn UnverifiedArtifact() {
+	let Each = Root("unverified");
+
+	let _ = std::fs::remove_dir_all(&Each);
+
+	Plan(&Each, &["A"]);
+
+	Receipt(&Each, &["A"]);
+
+	std::fs::remove_file(Each.join(Artifact)).expect("the artifact is removed");
+
+	let Report = Reconcile::Fn(&Each).expect("the pair reconciles");
+
+	assert_eq!(Report.Unverified, vec!["A".to_string()]);
+
+	assert_eq!(Report.Missing, vec!["A".to_string()]);
 
 	let _ = std::fs::remove_dir_all(&Each);
 }

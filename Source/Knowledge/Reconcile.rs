@@ -3,8 +3,10 @@
 //! ## What this is
 //!
 //! Reads the Plan's operation records and the Export's receipts, and states the
-//! two differences that matter: an operation with no receipt, and a receipt for
-//! an operation the Plan no longer carries.
+//! differences that matter: an operation with no satisfying receipt, a receipt
+//! for an operation the Plan no longer carries, a receipt from another
+//! projection, and a receipt whose artifact bytes no longer match the attempt
+//! digest it recorded.
 //!
 //! ## Why it exists
 //!
@@ -13,17 +15,43 @@
 //! and "the Export describes this Plan" are indistinguishable - which is how a
 //! stale receipt gets cited as evidence.
 //!
+//! A receipt also carries the digest of the bytes its attempt produced. Joining
+//! on the operation name alone would let a receipt keep qualifying an operation
+//! after the artifact was rewritten by another run, so the digest is checked
+//! against the artifact the receipt names.
+//!
 //! ## What it refuses
 //!
 //! - A missing file: either database absent is a refusal, not an empty result.
 //! - A scope mix-up: the Plan is opened as a Plan and the Export as an Export.
 //! - A guessed operation: the join is the `Identity` and `Operation` fields,
 //!   read from the records themselves.
+//! - A foreign projection: a receipt naming a different projection never
+//!   satisfies this Plan, even when its operation name matches.
+//! - A drifted artifact: a receipt whose artifact bytes no longer hash to the
+//!   recorded attempt is reported, not accepted.
+//! - An unreadable artifact: reported as unverified rather than assumed correct
+//!   or assumed stale.
 
 use std::{collections::HashSet, path::Path};
 
 use super::{Reader, Record, Scope, Table};
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::{
+	Identity::Digest,
+	Runtime::Error::{Enum, Result::Type},
+};
+
+/// Whether a receipt's artifact still matches its recorded attempt.
+enum Verdict {
+	/// The bytes hash to the recorded attempt.
+	Match,
+
+	/// The bytes are readable and hash to something else.
+	Drift,
+
+	/// The artifact could not be read.
+	Unreadable,
+}
 
 /// Compare the Plan and the Export under the Land root.
 pub fn Fn(LandRoot:&Path) -> Type<Record::Reconciliation::Type> {
@@ -44,6 +72,15 @@ pub fn Fn(LandRoot:&Path) -> Type<Record::Reconciliation::Type> {
 		}
 	}
 
+	// The projection a receipt must name is the Plan's own identity: the
+	// generator writes `IPC.redb` for the `IPC` projection, and a receipt
+	// from any other projection is not evidence about this Plan.
+	let Projection = PlanPath
+		.file_stem()
+		.and_then(|Each| Each.to_str())
+		.unwrap_or("")
+		.to_string();
+
 	let Plan = Reader::Fn(&PlanPath, Scope::Enum::Plan)?;
 
 	let Export = Reader::Fn(&ExportPath, Scope::Enum::Export)?;
@@ -58,13 +95,20 @@ pub fn Fn(LandRoot:&Path) -> Type<Record::Reconciliation::Type> {
 		Identities.push(Field(Bytes, "Identity")?);
 	}
 
-	// A receipt satisfies an operation only when it reports success; the join
-	// is over sets, so the comparison stays linear as both sides grow.
+	// A receipt satisfies an operation only when it names this projection and
+	// its artifact still hashes to the recorded attempt; the join is over sets,
+	// so the comparison stays linear as both sides grow.
 	let mut Satisfied:HashSet<String> = HashSet::new();
 
 	let mut Names:Vec<String> = Vec::new();
 
 	let mut Failed:Vec<String> = Vec::new();
+
+	let mut Foreign:Vec<String> = Vec::new();
+
+	let mut Drifted:Vec<String> = Vec::new();
+
+	let mut Unverified:Vec<String> = Vec::new();
 
 	for (_, Bytes) in &Receipt {
 		let Name = Field(Bytes, "Operation")?;
@@ -73,9 +117,31 @@ pub fn Fn(LandRoot:&Path) -> Type<Record::Reconciliation::Type> {
 
 		Names.push(Name.clone());
 
+		match Field(Bytes, "Projection")? == Projection {
+			true => {},
+
+			false => {
+				Foreign.push(Name);
+
+				continue;
+			},
+		}
+
 		match Status.as_str() {
 			"Generated" | "Unchanged" => {
-				Satisfied.insert(Name);
+				match Verify(LandRoot, Bytes)? {
+					Verdict::Match => {
+						Satisfied.insert(Name);
+					},
+
+					Verdict::Drift => {
+						Drifted.push(Name);
+					},
+
+					Verdict::Unreadable => {
+						Unverified.push(Name);
+					},
+				}
 			},
 
 			_ => {
@@ -107,6 +173,8 @@ pub fn Fn(LandRoot:&Path) -> Type<Record::Reconciliation::Type> {
 
 		Export:ExportPath.display().to_string(),
 
+		Projection,
+
 		Operation:Operation.len() as u32,
 
 		Receipt:Receipt.len() as u32,
@@ -118,7 +186,36 @@ pub fn Fn(LandRoot:&Path) -> Type<Record::Reconciliation::Type> {
 		Failed,
 
 		Superseded,
+
+		Foreign,
+
+		Drifted,
+
+		Unverified,
 	})
+}
+
+/// Whether a receipt's artifact still holds the bytes its attempt recorded.
+fn Verify(LandRoot:&Path, Bytes:&[u8]) -> Type<Verdict> {
+	let Artifact = Field(Bytes, "Artifact")?;
+
+	let Attempt = Field(Bytes, "Attempt")?;
+
+	let Path = LandRoot.join(&Artifact);
+
+	match std::fs::read(&Path) {
+		Ok(Each) => {
+			let Digest = Digest::Type::Fn(&Each).Text().to_string();
+
+			match Digest == Attempt {
+				true => Ok(Verdict::Match),
+
+				false => Ok(Verdict::Drift),
+			}
+		},
+
+		Err(_) => Ok(Verdict::Unreadable),
+	}
 }
 
 /// One named field of a canonical record.
