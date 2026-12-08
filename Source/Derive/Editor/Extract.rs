@@ -308,10 +308,53 @@ impl Parse::Visit<Found> for Extractor<'_> {
 
 					match Method.kind {
 						ast::MethodDefinitionKind::Constructor => {
+							// TypeScript's constructor parameter properties
+							// declare fields: `constructor(public start: number)`
+							// is both a field and an assignment. A class whose
+							// whole state is parameter properties otherwise
+							// projects with no fields at all, and every
+							// construction of it refuses on arity.
+							let mut Declared = 0usize;
+
+							for Each in &Method.value.params.items {
+								match Each.accessibility.is_some()
+									|| Each.readonly
+								{
+									true => {},
+
+									false => continue,
+								}
+
+								let ParameterName = match &Each.pattern {
+									ast::BindingPattern::BindingIdentifier(
+										Identifier,
+									) => Identifier.name.as_str().to_string(),
+
+									_ => continue,
+								};
+
+								Symbol += 1;
+
+								Declared += 1;
+
+								Fields.push(Field {
+									Name:ParameterName,
+
+									Type:TypeName(
+										Each.type_annotation.as_deref(),
+										self.Type,
+										Site::Field,
+										self.Known,
+									),
+
+									Inherited:false,
+								});
+							}
+
 							Note.push(format!(
-								"`{Name}` is a constructor: struct \
-								 construction belongs to the consumer, so it \
-								 is not lowered"
+								"`{Name}` is a constructor: its {Declared} \
+								 parameter properties are the type's fields, \
+								 and construction belongs to the consumer"
 							));
 
 							continue;
@@ -648,8 +691,21 @@ fn Attempt(
 
 	let All = Definition.Parameter.iter().all(|Each| Each.Default.is_some());
 
-	let mut Refusal:Option<String> = match Any && !All {
-		true => {
+	let Partial = Any && !All;
+
+	// A type the consumer cannot spell must refuse the member here, not fail its
+	// build later. `Any`, `Unknown` and `Unsupported` all mean the projection
+	// could not name a type, and emitting one moves the failure into generated
+	// code where it is far harder to read.
+	let Unspellable = Definition
+		.Parameter
+		.iter()
+		.map(|Each| Each.Type.as_str())
+		.chain(std::iter::once(Definition.Return.as_str()))
+		.find(|Each| matches!(*Each, "Any" | "Unknown" | "Unsupported"));
+
+	let mut Refusal:Option<String> = match (Partial, Unspellable) {
+		(true, _) => {
 			Some(
 				"some but not all parameters have defaults: a partial default \
 				 call is not representable"
@@ -657,7 +713,12 @@ fn Attempt(
 			)
 		},
 
-		false => None,
+		(false, Some(Type)) => Some(format!(
+			"`{Type}` has no native representation, so this member cannot be \
+			 emitted"
+		)),
+
+		(false, None) => None,
 	};
 
 	let mut Parameter:Vec<Parameter> =

@@ -329,6 +329,19 @@ pub enum Instruction {
 		/// The steps taken when it does not.
 		Otherwise:Vec<Instruction>,
 	},
+
+	/// Repeat while one expression holds.
+	///
+	/// A `for` is desugared into its initialiser, this loop, and the update
+	/// appended to the body: TypeScript's `for` and Rust's `while` are the same
+	/// machine, and the desugaring keeps the IR to one loop node.
+	While {
+		/// The condition, re-evaluated before each iteration.
+		Condition:Expression,
+
+		/// The steps of one iteration.
+		Body:Vec<Instruction>,
+	},
 }
 
 /// One lowered expression.

@@ -176,9 +176,15 @@ impl Scope {
 			},
 
 			Expression::Intrinsic { Argument, .. } => {
-				let First = Argument.first()?;
+				// `Math.max(0, x)` has the type the operands agree on: the
+				// literal adopts the other operand's domain, so taking the first
+				// argument's type would call a `u32` result a plain number and
+				// skip the coercion the declared result needs.
+				let Left = self.TypeOf(Argument.first()?)?;
 
-				self.TypeOf(First)
+				let Right = self.TypeOf(Argument.get(1)?)?;
+
+				Combine(&Left, &Right).ok().map(|Each| Each.to_string())
 			},
 
 			Expression::Construct { Type, .. } => Some(Type.clone()),
@@ -300,6 +306,8 @@ fn Assigned_(Nodes:&[Instruction], Into:&mut BTreeSet<String>) {
 				Assigned_(Otherwise, Into);
 			},
 
+			Instruction::While { Body, .. } => Assigned_(Body, Into),
+
 			_ => {},
 		}
 	}
@@ -329,6 +337,26 @@ pub fn One(
 
 		ast::Statement::IfStatement(If) => Ok(vec![Conditional(If, Scope)?]),
 
+		ast::Statement::WhileStatement(While) => {
+			let Condition = Value_(&While.test, Scope)?;
+
+			let Body = match &While.body {
+				ast::Statement::BlockStatement(Inner) => {
+					Block(&Inner.body, Scope)?
+				},
+
+				Other => {
+					let mut Working = Scope.clone();
+
+					One(Other, &mut Working)?
+				},
+			};
+
+			Ok(vec![Instruction::While { Condition, Body }])
+		},
+
+		ast::Statement::ForStatement(For) => For_(For, Scope),
+
 		ast::Statement::BlockStatement(Inner) => Block(&Inner.body, Scope),
 
 		ast::Statement::VariableDeclaration(Declaration) => {
@@ -336,7 +364,7 @@ pub fn One(
 		},
 
 		ast::Statement::ExpressionStatement(Expression) => {
-			Assign(&Expression.expression, Scope)
+			Update_(&Expression.expression, Scope)
 		},
 
 		_ => {
@@ -488,6 +516,119 @@ fn Assign(
 	Ok(vec![Instruction::Assign { Name, Value }])
 }
 
+/// Lower one `for` into its initialiser, a loop, and the update.
+///
+/// TypeScript's `for` and Rust's `while` are the same machine, so the update is
+/// appended to the body and the IR keeps one loop node rather than a second one
+/// that means the same thing.
+fn For_(
+	For:&ast::ForStatement<'_>,
+
+	Scope:&Scope,
+) -> Result<Vec<Instruction>, Refusal> {
+	let mut Working = Scope.clone();
+
+	let mut Out:Vec<Instruction> = Vec::new();
+
+	match &For.init {
+		Some(ast::ForStatementInit::VariableDeclaration(Declaration)) => {
+			Out.extend(Bind(&Declaration.declarations, &mut Working)?);
+		},
+
+		Some(_) => {
+			return Err(Refusal::New(
+				"a `for` whose initialiser is an expression is outside the P0 \
+				 vocabulary",
+			));
+		},
+
+		None => {},
+	}
+
+	let Condition = match &For.test {
+		Some(Test) => Value_(Test, &Working)?,
+
+		None => {
+			return Err(Refusal::New(
+				"a `for` without a condition is outside the P0 vocabulary: the \
+				 vocabulary has no unconditional loop",
+			));
+		},
+	};
+
+	let mut Body = match &For.body {
+		ast::Statement::BlockStatement(Inner) => Block(&Inner.body, &Working)?,
+
+		Other => {
+			let mut Inner = Working.clone();
+
+			One(Other, &mut Inner)?
+		},
+	};
+
+	if let Some(Update) = &For.update {
+		Body.extend(Update_(Update, &Working)?);
+	}
+
+	Out.push(Instruction::While { Condition, Body });
+
+	Ok(Out)
+}
+
+/// Lower one loop update: an increment, a decrement, or an assignment.
+fn Update_(
+	Value:&ast::Expression<'_>,
+
+	Scope:&Scope,
+) -> Result<Vec<Instruction>, Refusal> {
+	let Update = match Value {
+		ast::Expression::UpdateExpression(Update) => Update,
+
+		_ => return Assign(Value, Scope),
+	};
+
+	let Name = match &Update.argument {
+		ast::SimpleAssignmentTarget::AssignmentTargetIdentifier(
+			Identifier,
+		) => Identifier.name.as_str().to_string(),
+
+		_ => {
+			return Err(Refusal::New(
+				"a loop update on a target that is not a local name is outside \
+				 the P0 vocabulary",
+			));
+		},
+	};
+
+	match Scope.Local.contains_key(&Name) {
+		true => {},
+
+		false => {
+			return Err(Refusal::New(format!(
+				"`{Name}` is updated without being declared in this block"
+			)));
+		},
+	}
+
+	let Operator = match Update.operator {
+		ast::UpdateOperator::Increment => Arithmetic::SaturatingAdd,
+
+		ast::UpdateOperator::Decrement => Arithmetic::SaturatingSubtract,
+	};
+
+	Ok(vec![Instruction::Assign {
+		Name:Name.clone(),
+
+		Value:Expression::Arithmetic {
+			Operator,
+
+			Left:Box::new(Expression::Local { Name }),
+
+			Right:Box::new(Expression::Number { Value:1 }),
+		},
+	}])
+}
+
 /// Lower one `if`, including both arms.
 fn Conditional(
 	If:&ast::IfStatement<'_>,
@@ -560,6 +701,14 @@ pub fn Value_(
 		ast::Expression::Identifier(Identifier) => {
 			let Name = Identifier.name.as_str();
 
+			// `undefined` is a value, not a name: it is the absent value, and
+			// the vocabulary already spells that as `Null`.
+			match Name {
+				"undefined" => return Ok(Expression::Null),
+
+				_ => {},
+			}
+
 			match Scope.Known(Name) {
 				true => Ok(Expression::Local { Name:Name.to_string() }),
 
@@ -603,6 +752,8 @@ pub fn Value_(
 		},
 
 		ast::Expression::CallExpression(Call) => Call_(Call, Scope),
+
+		ast::Expression::TemplateLiteral(Template) => Template_(Template, Scope),
 
 		ast::Expression::UnaryExpression(Unary) => Unary_(Unary, Scope),
 
@@ -737,12 +888,60 @@ fn Coerce(Value:Expression, Scope:&Scope) -> Expression {
 	}
 
 	match (Scope.Return.as_str(), Scope.TypeOf(&Value).as_deref()) {
-		("I32", Some("U32")) => {
+		// A literal's domain is not fixed until its context is, so a `Number`
+		// reaching an `I32` result is coerced exactly as a `U32` is.
+		("I32", Some("U32")) | ("I32", Some("Number")) => {
 			Expression::Int32Coerce { Value:Box::new(Value) }
 		},
 
 		_ => Value,
 	}
+}
+
+/// Lower one template literal into a chain of concatenations.
+///
+/// A template is text and values interleaved. The consumer already lowers
+/// `Concat` to one formatting call, so the chain is the faithful shape and needs
+/// no separate instruction.
+fn Template_(
+	Template:&ast::TemplateLiteral<'_>,
+
+	Scope:&Scope,
+) -> Result<Expression, Refusal> {
+	let mut Part:Vec<Expression> = Vec::new();
+
+	for (Index, Each) in Template.quasis.iter().enumerate() {
+		let Text = Each
+			.value
+			.cooked
+			.as_ref()
+			.map(|Each| Each.as_str().to_string())
+			.unwrap_or_else(|| Each.value.raw.as_str().to_string());
+
+		Part.push(Expression::Text { Value:Text });
+
+		if let Some(Value) = Template.expressions.get(Index) {
+			Part.push(Value_(Value, Scope)?);
+		}
+	}
+
+	let mut Into = Part.into_iter();
+
+	let mut Out = match Into.next() {
+		Some(First) => First,
+
+		None => Expression::Text { Value:String::new() },
+	};
+
+	for Each in Into {
+		Out = Expression::Concat {
+			Left:Box::new(Out),
+
+			Right:Box::new(Each),
+		};
+	}
+
+	Ok(Out)
 }
 
 /// Lower one unary expression.
