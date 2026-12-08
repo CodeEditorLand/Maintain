@@ -85,6 +85,10 @@ struct Channel {
 /// The registry document, in the order the Node script wrote it.
 #[derive(Debug, Serialize)]
 struct Catalog<'a> {
+	/// The generator that wrote this file, so a reader knows its source
+	/// without trusting a comment elsewhere.
+	Source:&'static str,
+
 	Total:usize,
 
 	Handlers:&'a [Handler],
@@ -305,7 +309,13 @@ fn Keep(Name:&str) -> bool {
 
 /// Render the handler registry as tab-indented JSON.
 fn RenderRegistry(Found:&[Handler]) -> Type<String> {
-	let Document = Catalog { Total:Found.len(), Handlers:Found };
+	let Document = Catalog {
+		Source:"Element/Maintain/Source/Codegen/Sync.rs",
+
+		Total:Found.len(),
+
+		Handlers:Found,
+	};
 
 	let mut Out:Vec<u8> = Vec::new();
 
