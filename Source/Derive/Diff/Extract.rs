@@ -160,7 +160,9 @@ fn Members(Properties:&[ast::ObjectPropertyKind<'_>], Out:&mut Found) {
 		let Name = match &Property.key {
 			ast::PropertyKey::StaticIdentifier(Ident) => Ident.name.to_string(),
 
-			ast::PropertyKey::StringLiteral(Text) => Text.value.as_str().unwrap_or_default().to_string(),
+			ast::PropertyKey::StringLiteral(Text) => {
+				Text.value.as_str().unwrap_or_default().to_string()
+			},
 
 			_ => continue,
 		};

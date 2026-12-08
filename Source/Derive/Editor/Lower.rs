@@ -818,7 +818,9 @@ pub fn Value_(
 		},
 
 		ast::Expression::StringLiteral(Value) => {
-			Ok(Expression::Text { Value:Value.value.as_str().unwrap_or_default().to_string() })
+			Ok(Expression::Text {
+				Value:Value.value.as_str().unwrap_or_default().to_string(),
+			})
 		},
 
 		ast::Expression::ObjectExpression(Object) => Record(Object, Scope),
@@ -915,8 +917,8 @@ pub fn Value_(
 
 						_ => {
 							return Err(Refusal::New(
-								"an arrow function with a block body is outside the \
-								 vocabulary"
+								"an arrow function with a block body is \
+								 outside the vocabulary"
 									.to_string(),
 							));
 						},

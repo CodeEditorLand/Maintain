@@ -186,9 +186,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 			match Each {
 				ast::Statement::ExportDeclaration(Export) => {
 					match &Export.declaration {
-						ast::Declaration::ClassDeclaration(
-							Declaration,
-						) => {
+						ast::Declaration::ClassDeclaration(Declaration) => {
 							let Name = match &Declaration.id {
 								Some(Identifier) => {
 									Identifier.name.as_str().to_string()
@@ -219,9 +217,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 							);
 						},
 
-						ast::Declaration::TSEnumDeclaration(
-							Declaration,
-						) => {
+						ast::Declaration::TSEnumDeclaration(Declaration) => {
 							match Declaration.id.name.as_str() == self.Type {
 								true => Enum = Some(&**Declaration),
 
@@ -235,9 +231,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 							}
 						},
 
-						ast::Declaration::VariableDeclaration(
-							Declaration,
-						) => {
+						ast::Declaration::VariableDeclaration(Declaration) => {
 							for Each in &Declaration.declarations {
 								let Declared = match Decorator(Each) {
 									Some(Declared) => Declared,
@@ -317,7 +311,10 @@ impl Parse::Visit<Found> for Extractor<'_> {
 								) => Identifier.name.as_str().to_string(),
 
 								ast::TSEnumMemberName::String(Text) => {
-									Text.value.as_str().unwrap_or_default().to_string()
+									Text.value
+										.as_str()
+										.unwrap_or_default()
+										.to_string()
 								},
 
 								// A computed member name is not a name the
@@ -342,7 +339,15 @@ impl Parse::Visit<Found> for Extractor<'_> {
 								)) => (Number.value as i64, None),
 
 								Some(ast::Expression::StringLiteral(Text)) => {
-									(0, Some(Text.value.as_str().unwrap_or_default().to_string()))
+									(
+										0,
+										Some(
+											Text.value
+												.as_str()
+												.unwrap_or_default()
+												.to_string(),
+										),
+									)
 								},
 
 								_ => {
@@ -1258,7 +1263,12 @@ impl Parse::Visit<Vec<Import>> for Imports {
 				_ => continue,
 			};
 
-			let From = Declaration.source.value.as_str().unwrap_or_default().to_string();
+			let From = Declaration
+				.source
+				.value
+				.as_str()
+				.unwrap_or_default()
+				.to_string();
 
 			let Specifiers = match &Declaration.specifiers {
 				Some(Specifiers) => Specifiers,
@@ -1322,9 +1332,7 @@ impl Parse::Visit<bool> for Probe<'_> {
 			};
 
 			let Declaration = match &Export.declaration {
-				ast::Declaration::ClassDeclaration(Declaration) => {
-					Declaration
-				},
+				ast::Declaration::ClassDeclaration(Declaration) => Declaration,
 
 				_ => continue,
 			};
