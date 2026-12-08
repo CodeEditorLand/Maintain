@@ -16,6 +16,17 @@
 //! - An inverted range: start beyond end is rejected.
 //! - An overlapping range: a range starting before the cursor is rejected.
 //! - An out-of-bounds range: an end beyond the source is rejected.
+//! - A range that splits a UTF-8 code point: rejected, because the splice would
+//!   panic on the slice rather than report the mistake.
+//! - Two insertions at one point, or an insertion touching a replacement:
+//!   rejected, because their order would be the caller's array order rather
+//!   than a stated one.
+//!
+//! Implementation detail: this kernel validates what it can see. It does not
+//! carry the bytes the caller expected at each range, so a range that has
+//! drifted still applies; the Rest kernel does carry them and is the stricter
+//! reference. Sharing one kernel is the follow-up, not a second copy of this
+//! one.
 
 use super::Struct;
 
@@ -33,6 +44,8 @@ pub fn Fn(Source:&str, Patches:&[Struct]) -> Option<String> {
 
 	let mut Cursor = 0usize;
 
+	let mut Previous:Option<&Struct> = None;
+
 	for Edit in Patches {
 		match Edit.Start > Edit.End || Edit.End > Bytes.len() {
 			true => return None,
@@ -40,10 +53,35 @@ pub fn Fn(Source:&str, Patches:&[Struct]) -> Option<String> {
 			false => {},
 		}
 
+		match Source.is_char_boundary(Edit.Start)
+			&& Source.is_char_boundary(Edit.End)
+		{
+			true => {},
+
+			false => return None,
+		}
+
 		match Edit.Start < Cursor {
 			true => return None,
 
 			false => {},
+		}
+
+		match Previous {
+			Some(Before) => {
+				let Touches = Before.End == Edit.Start;
+
+				let EitherIsInsertion =
+					Before.Start == Before.End || Edit.Start == Edit.End;
+
+				match Touches && EitherIsInsertion {
+					true => return None,
+
+					false => {},
+				}
+			},
+
+			None => {},
 		}
 
 		// Copy the bytes this range does not touch.
@@ -53,6 +91,8 @@ pub fn Fn(Source:&str, Patches:&[Struct]) -> Option<String> {
 		Result.push_str(&Edit.Replacement);
 
 		Cursor = Edit.End;
+
+		Previous = Some(Edit);
 	}
 
 	// Copy the tail after the last range.
