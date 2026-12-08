@@ -22,7 +22,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::{Cancellation, Outcome, Parameter};
+use super::{Cancellation::Cancellation, Outcome::Outcome, Parameter::Parameter};
 
 /// One protocol operation.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

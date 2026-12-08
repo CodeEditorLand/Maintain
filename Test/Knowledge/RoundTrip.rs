@@ -24,7 +24,7 @@
 use std::path::PathBuf;
 
 use Maintain::Identity::Profile;
-use Maintain::Knowledge::{Database, Identity, Record, Scope, Table};
+use Maintain::Knowledge::{Database, Identity, Reader, Record, Scope, Table};
 
 /// Write, close, reopen, read.
 #[test]
@@ -48,8 +48,10 @@ fn RoundTrip() {
 		.Text()
 		.to_string();
 
+	assert_eq!(Key.len(), 64, "a logical identity is a full SHA-256 digest");
+
 	Store
-		.Write(Table::Metadata, &Key, &Bytes)
+		.Write(Table::Metadata, Table::MetadataKey, &Bytes)
 		.expect("the record is written");
 
 	drop(Store);
@@ -57,11 +59,33 @@ fn RoundTrip() {
 	let Store = Database::Type::Open(&Root).expect("the database reopens");
 
 	let Read = Store
-		.Read(Table::Metadata, &Key)
+		.Read(Table::Metadata, Table::MetadataKey)
 		.expect("the record is read")
 		.expect("the record is present");
 
 	assert_eq!(Read, Bytes);
+
+	let Opened = Reader::Fn(&Root, Scope::Enum::Map).expect("the database is a Map");
+
+	assert_eq!(Opened.Metadata().Derivation, "Test");
+
+	let _ = std::fs::remove_file(&Root);
+}
+
+/// A database that cannot state its schema or scope is not a Plan.
+#[test]
+fn reader_refuses_a_database_without_metadata() {
+	let Root:PathBuf = std::env::temp_dir().join("Maintain-Knowledge-Reader.redb");
+
+	let _ = std::fs::remove_file(&Root);
+
+	let _ = Database::Type::Fn(&Root).expect("the database is created");
+
+	match Reader::Fn(&Root, Scope::Enum::Plan) {
+		Ok(_) => panic!("a database without metadata is not a Plan"),
+
+		Err(_) => {},
+	}
 
 	let _ = std::fs::remove_file(&Root);
 }

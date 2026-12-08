@@ -22,6 +22,7 @@
 
 use std::path::PathBuf;
 
+use Maintain::Codegen::Contract::TypeScript;
 use Maintain::Derive::IPC::Extract;
 
 /// Read the pinned client and assert the operation it declares.
@@ -61,4 +62,12 @@ fn Stat() {
 	assert!(Record.Outcome.Asynchronous);
 
 	assert!(!Record.Cancellation.ExplicitToken);
+
+	let Projection = TypeScript::Fn(&Record).expect("the projection renders");
+
+	assert!(Projection.contains("export const FileStat"));
+
+	assert!(Projection.contains("\"localFilesystem\""));
+
+	assert!(Projection.contains("\"stat\""));
 }

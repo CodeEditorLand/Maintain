@@ -30,7 +30,10 @@ use oxc_span::GetSpan;
 
 use crate::Derive::Editor::Parse;
 
-use super::Project::{Cancellation, Operation, Outcome, Parameter, SCHEMA};
+use super::Project::{
+	Cancellation::Cancellation, Operation::Operation, Outcome::Outcome,
+	Parameter::Parameter, SCHEMA,
+};
 
 /// What one extraction is asked for.
 pub struct Request<'a> {

@@ -22,4 +22,7 @@
 //!
 //! Schema index: `Record` declares the families.
 
+/// The schema every metadata record is written against.
+pub const SCHEMA:&str = "Land.Knowledge.Metadata/0";
+
 pub mod Metadata;

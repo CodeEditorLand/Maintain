@@ -22,6 +22,8 @@
 //!   every reason it collected.
 //! - A silent write: the operation identity and its key are printed.
 
+pub mod TypeScript;
+
 use std::path::Path;
 
 use crate::Derive::IPC::{Extract, Identity};
@@ -60,7 +62,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		.to_string();
 
 	let Metadata = Record::Metadata::Type {
-		Schema:"Land.Knowledge.Metadata/0".to_string(),
+		Schema:Record::SCHEMA.to_string(),
 
 		Scope:Scope::Enum::Plan.Text().to_string(),
 
@@ -72,17 +74,17 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let MetadataBytes = serde_json::to_vec(&Metadata)
 		.map_err(|Each| Enum::Refused(format!("metadata record: {Each}")))?;
 
-	let MetadataKey = crate::Knowledge::Identity::Fn(Profile::Enum::Declared, &Metadata)
-		.Text()
-		.to_string();
+	let Projection =
+		TypeScript::Fn(&Record).map_err(|Each| Enum::Refused(Each.join("; ")))?;
 
 	match DryRun {
 		true => {
 			println!(
-				"contract\tDryRun\t{}\t{}\t{} bytes",
+				"contract	DryRun	{}	{}	{} bytes	{} projection bytes",
 				Record.Identity,
 				Key,
-				Bytes.len()
+				Bytes.len(),
+				Projection.len()
 			);
 
 			Ok(true)
@@ -95,9 +97,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 			let Store = Database::Type::Fn(&Directory.join("IPC.redb"))?;
 
-			Store.Write(Table::Metadata, &MetadataKey, &MetadataBytes)?;
+			Store.Write(Table::Metadata, Table::MetadataKey, &MetadataBytes)?;
 
 			Store.Write(Table::Operation, &Key, &Bytes)?;
+
+			std::fs::write(Directory.join("IPCStat.ts"), &Projection).map_err(Enum::IO)?;
 
 			println!(
 				"contract\t{}\t{}\t{} bytes",

@@ -32,6 +32,10 @@ pub mod Database;
 
 pub mod Identity;
 
+pub mod ReadOnly;
+
+pub mod Reader;
+
 pub mod Record;
 
 pub mod Scope;

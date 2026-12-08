@@ -24,6 +24,12 @@
 
 use redb::TableDefinition;
 
+/// The key every database's own metadata record is stored under.
+///
+/// A reader must find the metadata before it knows anything else about the
+/// file, so the key cannot be derived from the record it names.
+pub const MetadataKey:&str = "Metadata";
+
 /// The database's own identity: schema, scope, derivation and projection.
 pub const Metadata:TableDefinition<'static, &'static str, &'static [u8]> =
 	TableDefinition::new("Metadata");
