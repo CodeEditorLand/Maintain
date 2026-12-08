@@ -30,6 +30,78 @@ pub fn Fn(
 	Parse::Fn(Text, Path, Extractor)
 }
 
+/// Count what one pass saw and what it could read.
+///
+/// The candidate is the factory declaration itself: if the name is present but
+/// no members are read, the extractor is broken rather than the source empty -
+/// which is exactly the failure this record exists to expose.
+pub fn Receipt(
+	Text:&str,
+	Path:&str,
+) -> Result<super::Project::Receipt::Struct, Vec<String>> {
+	let Candidate = Parse::Fn(Text, Path, Seeker)? as u32;
+
+	let Recognized = Fn(Text, Path)?.len() as u32;
+
+	Ok(super::Project::Receipt::Struct {
+		Candidate,
+
+		Recognized,
+
+		Unsupported:match Candidate > 0 && Recognized == 0 {
+			true => 1,
+
+			false => 0,
+		},
+	})
+}
+
+/// The declaration-seeking pass: counts the factory, not its members.
+struct Seeker;
+
+impl Parse::Visit<usize> for Seeker {
+	fn Fn(&self, Program:&ast::Program<'_>) -> Result<usize, Vec<String>> {
+		let mut Total = 0usize;
+
+		for Each in &Program.body {
+			match Each {
+				ast::Statement::VariableDeclaration(Value) => {
+					Named(Value, &mut Total)
+				},
+
+				ast::Statement::ExportNamedDeclaration(Value) => {
+					match &Value.declaration {
+						Some(ast::Declaration::VariableDeclaration(Value)) => {
+							Named(Value, &mut Total)
+						},
+
+						_ => {},
+					}
+				},
+
+				_ => {},
+			}
+		}
+
+		Ok(Total)
+	}
+}
+
+/// Count a declaration of the factory by name, whatever its initializer shape.
+fn Named(Value:&ast::VariableDeclaration<'_>, Total:&mut usize) {
+	for Declarator in &Value.declarations {
+		match &Declarator.id {
+			ast::BindingPattern::BindingIdentifier(Ident)
+				if Ident.name == "linesDiffComputers" =>
+			{
+				*Total += 1;
+			},
+
+			_ => {},
+		}
+	}
+}
+
 /// The realization selection pass.
 struct Extractor;
 

@@ -52,4 +52,19 @@ fn ReadsSelectableBackends() {
 		Records.iter().all(|Each| Each.Expression == "Arrow"),
 		"every member is a thunk, so selection is deferred to the caller"
 	);
+
+	let Receipt = Extract::Receipt(&Text, "linesDiffComputers.ts")
+		.expect("the pass is counted");
+
+	assert_eq!(Receipt.Candidate, 1, "one factory declaration exists");
+
+	assert_eq!(
+		Receipt.Recognized, 4,
+		"four members are read from it"
+	);
+
+	assert_eq!(
+		Receipt.Unsupported, 0,
+		"a found declaration with members read leaves no gap"
+	);
 }
