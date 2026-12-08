@@ -53,6 +53,21 @@ pub struct Projection {
 	pub Diagnostic:Diagnostic,
 }
 
+/// One byte range in the source that was parsed.
+///
+/// A projection that names a member without saying where it is cannot be
+/// audited: the reader has a fact and no way back to the text that produced
+/// it. `VSCode-Derivation` requires every fact to carry its warrant, and the
+/// span is the part of that warrant the producer can always supply.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Span {
+	/// The first byte of the construct.
+	pub Start:u32,
+
+	/// One past its last byte.
+	pub End:u32,
+}
+
 /// The identity of the source text one projection was derived from.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct SourceIdentity {
@@ -94,6 +109,9 @@ pub struct Module {
 pub struct Type {
 	/// The type name.
 	pub Name:String,
+
+	/// Where the declaration sits in its source.
+	pub Span:Span,
 
 	/// The owned fields, in source order.
 	pub Field:Vec<Field>,
@@ -146,6 +164,9 @@ pub enum OperationKind {
 pub struct Operation {
 	/// The member name, in upstream spelling.
 	pub Name:String,
+
+	/// Where the member sits in its source.
+	pub Span:Span,
 
 	/// Whether the consumer emits it as an associated function or a
 	/// method.

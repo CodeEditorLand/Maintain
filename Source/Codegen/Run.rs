@@ -29,13 +29,15 @@ use super::{Identity, Product, RouteManifest, Sync, Verb};
 
 /// Run one code-generation operation over the tree.
 ///
-/// Returns whether any artefact would have changed, as a **value**. `--check` is the
-/// caller that reads it; a plain run ignores it. The answer must not be a
-/// process-global: two generators in one process would reset each other's flag.
+/// Returns whether any artefact would have changed, as a **value**. `--check`
+/// is the caller that reads it; a plain run ignores it. The answer must not be
+/// a process-global: two generators in one process would reset each other's
+/// flag.
 pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
 	match Operation {
-		Verb::Enum::Product => Product::Merge::Fn(LandRoot, DryRun)
-			.map(|Each| Each.Changed),
+		Verb::Enum::Product => {
+			Product::Merge::Fn(LandRoot, DryRun).map(|Each| Each.Changed)
+		},
 
 		Verb::Enum::Identity => Identity::Generate::Fn(LandRoot, DryRun),
 

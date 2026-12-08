@@ -26,9 +26,10 @@ use std::path::{Path, PathBuf};
 
 use serde::Serialize;
 
-use super::Editor::Extract;
-
-use super::Editor::Project::{SourceIdentity, Type};
+use super::Editor::{
+	Extract,
+	Project::{SourceIdentity, Type},
+};
 
 /// Project one module and write its plan file.
 pub fn Fn(
@@ -234,15 +235,19 @@ fn Resolve(LandRoot:&Path, Written:&str) -> PathBuf {
 }
 
 /// Split one `path:Type` dependency argument.
-fn Split(Written:&str) -> crate::Runtime::Error::Result::Type<(String, String)> {
+fn Split(
+	Written:&str,
+) -> crate::Runtime::Error::Result::Type<(String, String)> {
 	match Written.rsplit_once(':') {
 		Some((Path, Type)) if !Path.is_empty() && !Type.is_empty() => {
 			Ok((Path.to_string(), Type.to_string()))
 		},
 
-		_ => Err(crate::Runtime::Error::Enum::Refused(format!(
-			"Derive: `--Dependency {Written}` is not `path:Type`"
-		))),
+		_ => {
+			Err(crate::Runtime::Error::Enum::Refused(format!(
+				"Derive: `--Dependency {Written}` is not `path:Type`"
+			)))
+		},
 	}
 }
 

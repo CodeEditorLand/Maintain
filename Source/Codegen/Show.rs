@@ -26,10 +26,10 @@ use crate::Codegen::Emit;
 
 /// Render one class of artefact as the lines the verb prints.
 ///
-/// Returns whether any artefact in this class would have changed. The answer is a
-/// **value**, not a process-global: a generator that runs concurrently with another
-/// must not be able to reset the other's observation, and the caller must not depend
-/// on the order in which classes were rendered.
+/// Returns whether any artefact in this class would have changed. The answer is
+/// a **value**, not a process-global: a generator that runs concurrently with
+/// another must not be able to reset the other's observation, and the caller
+/// must not depend on the order in which classes were rendered.
 pub fn Fn(Class:&str, Emits:&[Emit::Struct]) -> bool {
 	let mut Changed = false;
 

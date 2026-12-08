@@ -115,9 +115,9 @@ pub fn Fn(Package:&Path) -> super::Error::Result::Type<Struct> {
 	let mut Root:Vec<(String, bool)> = Vec::new();
 
 	for Each in Entries {
-		// An entry that cannot be read is a failure, not an omission: dropping it
-		// would produce an inventory that claims to describe a directory it could
-		// only partly see.
+		// An entry that cannot be read is a failure, not an omission: dropping
+		// it would produce an inventory that claims to describe a directory it
+		// could only partly see.
 		let Each = Each.map_err(|Cause| {
 			super::Error::Enum::IO(format!("{}: {Cause}", Package.display()))
 		})?;

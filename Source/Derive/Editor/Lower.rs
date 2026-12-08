@@ -108,6 +108,12 @@ pub struct Scope {
 
 	/// The selected type's name.
 	pub Owner:String,
+
+	/// The result type the operation being lowered declared.
+	///
+	/// A `number` result is `I32`, and a `U32` subtraction that produces it
+	/// must be coerced with the same `ToInt32` semantics `| 0` already uses.
+	pub Return:String,
 }
 
 /// A literal's type is not fixed until its context is known.
@@ -267,7 +273,7 @@ pub fn One(
 				},
 			};
 
-			Ok(vec![Instruction::Return { Value }])
+			Ok(vec![Instruction::Return { Value:Coerce(Value, Scope) }])
 		},
 
 		ast::Statement::IfStatement(If) => Ok(vec![Conditional(If, Scope)?]),
@@ -536,6 +542,21 @@ fn Record(
 	}
 
 	Ok(Expression::Record { Field })
+}
+
+/// Coerce a value to the operation's declared result domain.
+///
+/// A `number` result is `I32`; an expression that produced `U32` - the
+/// subtraction of two coordinates, say - reaches it through the same
+/// `ToInt32` the source's own `| 0` names.
+fn Coerce(Value:Expression, Scope:&Scope) -> Expression {
+	match (Scope.Return.as_str(), Scope.TypeOf(&Value).as_deref()) {
+		("I32", Some("U32")) => {
+			Expression::Int32Coerce { Value:Box::new(Value) }
+		},
+
+		_ => Value,
+	}
 }
 
 /// Lower one binary expression.

@@ -50,6 +50,7 @@ use super::{
 		Parameter,
 		Projection,
 		SourceIdentity,
+		Span,
 		Type,
 	},
 };
@@ -123,6 +124,9 @@ struct PendingParameter<'a> {
 struct Pending<'a> {
 	/// The member name, in upstream spelling.
 	Name:String,
+
+	/// Where the member sits in its source.
+	Span:Span,
 
 	/// Whether it is reached through the type or an instance.
 	Kind:OperationKind,
@@ -263,6 +267,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 							Property.type_annotation.as_deref(),
 							self.Type,
 							Site::Field,
+							self.Known,
 						),
 					});
 				},
@@ -314,6 +319,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 								Annotated,
 								self.Type,
 								Site::Parameter,
+								self.Known,
 							),
 
 							Default:Each.initializer.as_deref(),
@@ -322,6 +328,8 @@ impl Parse::Visit<Found> for Extractor<'_> {
 
 					Pending.push(Pending {
 						Name,
+
+						Span:SpanOf(Method.span),
 
 						Kind:match Method.r#static {
 							true => OperationKind::Static,
@@ -335,6 +343,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 							Function.return_type.as_deref(),
 							self.Type,
 							Site::Return,
+							self.Known,
 						),
 
 						Body:Function.body.as_deref(),
@@ -373,12 +382,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 			}
 
 			let (Parameter, Body, Unsupported) = Attempt(
-				Definition,
-				&Realised,
-				&Field,
-				self.Known,
-				&Arity,
-				self.Type,
+				Definition, &Realised, &Field, self.Known, &Arity, self.Type,
 			);
 
 			match &Unsupported {
@@ -399,6 +403,8 @@ impl Parse::Visit<Found> for Extractor<'_> {
 
 			Slot[Index] = Some(Operation {
 				Name:Definition.Name.clone(),
+
+				Span:Definition.Span,
 
 				Kind:Definition.Kind,
 
@@ -422,12 +428,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 			}
 
 			let (Parameter, Body, Unsupported) = Attempt(
-				Definition,
-				&Realised,
-				&Field,
-				self.Known,
-				&Arity,
-				self.Type,
+				Definition, &Realised, &Field, self.Known, &Arity, self.Type,
 			);
 
 			match &Unsupported {
@@ -448,6 +449,8 @@ impl Parse::Visit<Found> for Extractor<'_> {
 
 			Slot[Index] = Some(Operation {
 				Name:Definition.Name.clone(),
+
+				Span:Definition.Span,
 
 				Kind:Definition.Kind,
 
@@ -472,6 +475,8 @@ impl Parse::Visit<Found> for Extractor<'_> {
 			Module:Module {
 				Type:vec![Type {
 					Name:self.Type.to_string(),
+
+					Span:SpanOf(Declaration.span),
 
 					Field:Fields,
 
@@ -527,6 +532,8 @@ fn Attempt(
 		Known,
 
 		Owner:Owner.to_string(),
+
+		Return:Definition.Return.clone(),
 	};
 
 	for Each in &Definition.Parameter {
@@ -660,6 +667,11 @@ fn ContainsThis(Value:&Expression) -> bool {
 	}
 }
 
+/// One byte range, in the projection's own spelling.
+fn SpanOf(Each:oxc_span::Span) -> Span {
+	Span { Start:Each.start, End:Each.end }
+}
+
 /// Where a projected type sits, which is what decides its numeric domain.
 #[derive(Clone, Copy)]
 enum Site {
@@ -680,6 +692,8 @@ fn TypeName(
 	Selected:&str,
 
 	Site:Site,
+
+	Known:&[Type],
 ) -> String {
 	let Annotated = match Annotated {
 		Some(Each) => Each,
@@ -715,8 +729,17 @@ fn TypeName(
 				ast::TSTypeName::IdentifierReference(Identifier) => {
 					let Name = Identifier.name.as_str();
 
-					match Name == format!("I{Selected}") {
-						true => Selected.to_string(),
+					// The interface and the class collapse into one owned
+					// struct, so `IPosition` names `Position`. That rule holds
+					// for a dependency's interface too: `Range` declares
+					// `IPosition` parameters without owning the type.
+					let Bare = Name.strip_prefix('I').unwrap_or(Name);
+
+					let Carried = Bare == Selected
+						|| Known.iter().any(|Each| Each.Name == Bare);
+
+					match Carried && Bare.len() < Name.len() {
+						true => Bare.to_string(),
 
 						false => Name.to_string(),
 					}
