@@ -306,6 +306,14 @@ pub struct Parameter {
 	/// partial call is not representable, and the producer records that as
 	/// an assumption rather than inventing an overload set.
 	pub Default:Option<Expression>,
+
+	/// Whether the body writes to it, so the binding must be `mut`.
+	///
+	/// The consumer never sees the body, so it cannot decide this itself - and a
+	/// parameter that is never written must not be declared mutable, which would
+	/// be a warning the source does not earn.
+	#[serde(default)]
+	pub Mutable:bool,
 }
 
 /// Whether an operation is reached through the type or through an instance.
@@ -403,14 +411,6 @@ pub enum Instruction {
 
 		/// The projected type from the annotation.
 		Type:String,
-
-		/// Whether the consumer must bind it `mut`.
-		///
-		/// A parameter the body appends to or assigns is bound `mut`; one that
-		/// is only read is not. The consumer cannot decide this for itself - it
-		/// never sees the body - so the producer states it.
-		#[serde(default)]
-		Mutable:bool,
 	},
 
 	/// Assign to a local that was declared earlier: `x = value;`.
