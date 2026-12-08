@@ -134,8 +134,14 @@ pub struct Struct {
 	#[arg(long = "Electron", env = ElectronEnvironmentVariable)]
 	pub Electron:Option<String>,
 
-	/// The compiler variant, when one is selected.
-	#[arg(long = "Compiler", env = CompilerEnvironmentVariable)]
+	/// The compiler variant. Rest is the default: it compiles a project once
+	/// per root in ~6 s, where esbuild's loader is the slower path for the
+	/// whole editor tree.
+	#[arg(
+		long = "Compiler",
+		env = CompilerEnvironmentVariable,
+		default_value = "Rest"
+	)]
 	pub Compiler:Option<String>,
 
 	/// The Cargo features the tier selection produced.
