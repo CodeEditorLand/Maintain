@@ -98,7 +98,7 @@ fn Receipt(Root: &Path, Identities: &[&str]) {
 }
 
 /// Write a receipt whose status is not a success status.
-fn FailedReceipt(Root: &Path, Identity: &str) {
+fn WriteFailedReceipt(Root: &Path, Identity: &str) {
 	let Value = Record::Receipt::Type {
 		Schema: Record::RECEIPT_SCHEMA.to_string(),
 
@@ -183,7 +183,7 @@ fn FailedReceipt() {
 
 	Plan(&Each, &["A"]);
 
-	FailedReceipt(&Each, "A");
+	WriteFailedReceipt(&Each, "A");
 
 	let Report = Reconcile::Fn(&Each).expect("the pair reconciles");
 
