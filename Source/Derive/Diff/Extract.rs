@@ -48,27 +48,65 @@ impl Parse::Visit<Vec<Realization::Struct>> for Extractor {
 /// Walk one statement for the factory object.
 fn Statement(Value:&ast::Statement<'_>, Out:&mut Vec<Realization::Struct>) {
 	match Value {
-		ast::Statement::VariableDeclaration(Value) => {
-			for Declarator in &Value.declarations {
-				match &Declarator.id {
-					ast::BindingPattern::BindingIdentifier(Ident)
-						if Ident.name == "linesDiffComputers" =>
-					{
-						match &Declarator.init {
-							Some(ast::Expression::ObjectExpression(Object)) => {
-								Members(&Object.properties, Out)
-							},
+		ast::Statement::VariableDeclaration(Value) => Declarations(Value, Out),
 
-							_ => {},
-						}
+		// `export const linesDiffComputers = {...}` - the declaration is wrapped
+		// in an export node, so matching only the bare statement finds nothing.
+		ast::Statement::ExportNamedDeclaration(Value) => match &Value.declaration {
+			Some(ast::Declaration::VariableDeclaration(Value)) => {
+				Declarations(Value, Out)
+			},
+
+			_ => {},
+		},
+
+		_ => {},
+	}
+}
+
+/// Walk the declarators of one variable declaration.
+fn Declarations(
+	Value:&ast::VariableDeclaration<'_>,
+	Out:&mut Vec<Realization::Struct>,
+) {
+	for Declarator in &Value.declarations {
+		match &Declarator.id {
+			ast::BindingPattern::BindingIdentifier(Ident)
+				if Ident.name == "linesDiffComputers" =>
+			{
+				let Init = match &Declarator.init {
+					Some(Each) => Each,
+
+					None => continue,
+				};
+
+				match Unwrap(Init) {
+					ast::Expression::ObjectExpression(Object) => {
+						Members(&Object.properties, Out)
 					},
 
 					_ => {},
 				}
-			}
-		},
+			},
 
-		_ => {},
+			_ => {},
+		}
+	}
+}
+
+/// Strip the wrappers a TypeScript initializer carries.
+///
+/// `satisfies`, `as` and parentheses are transparent for finding the object
+/// literal; none of them changes which members the literal declares.
+fn Unwrap<'a>(Value:&'a ast::Expression<'a>) -> &'a ast::Expression<'a> {
+	match Value {
+		ast::Expression::TSSatisfiesExpression(Each) => Unwrap(&Each.expression),
+
+		ast::Expression::TSAsExpression(Each) => Unwrap(&Each.expression),
+
+		ast::Expression::ParenthesizedExpression(Each) => Unwrap(&Each.expression),
+
+		_ => Value,
 	}
 }
 
