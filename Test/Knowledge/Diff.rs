@@ -25,15 +25,17 @@ use Maintain::Derive::Diff::Extract;
 #[test]
 fn ReadsSelectableBackends() {
 	let Path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
-		"../../Dependency/Microsoft/Dependency/Editor/src/vs/editor/common/diff/linesDiffComputers.ts",
+		"../../Dependency/Microsoft/Dependency/Editor/src/vs/editor/common/\
+		 diff/linesDiffComputers.ts",
 	);
 
 	let Text = std::fs::read_to_string(&Path).expect("the factory is readable");
 
-	let Records =
-		Extract::Fn(&Text, "linesDiffComputers.ts").expect("the factory is extracted");
+	let Records = Extract::Fn(&Text, "linesDiffComputers.ts")
+		.expect("the factory is extracted");
 
-	let Names:Vec<&str> = Records.iter().map(|Each| Each.Name.as_str()).collect();
+	let Names:Vec<&str> =
+		Records.iter().map(|Each| Each.Name.as_str()).collect();
 
 	assert_eq!(
 		Names,

@@ -51,6 +51,24 @@ fn ReadsUpstreamRegistrations() {
 
 	assert!(Records.len() >= 30, "the module registers many services, not one");
 
+	let Receipt = Extract::Receipt(&Text, "extHost.common.services.ts")
+		.expect("the pass is counted");
+
+	assert!(
+		Receipt.Recognized >= 30,
+		"the receipt counts the records the pass produced"
+	);
+
+	assert_eq!(
+		Receipt.Candidate, Receipt.Recognized,
+		"every candidate in this module is a simple registration"
+	);
+
+	assert_eq!(
+		Receipt.Unsupported, 0,
+		"nothing here is named a registration and then left unread"
+	);
+
 	assert!(
 		Records.iter().all(|Each| Each.Kind == "Singleton"),
 		"this module registers singletons, so every record is one"

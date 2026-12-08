@@ -28,6 +28,105 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Service::Struct>, Vec<String>> {
 	Parse::Fn(Text, Path, Extractor)
 }
 
+/// Count what one pass saw, read, and could not read.
+pub fn Receipt(
+	Text:&str,
+
+	Path:&str,
+) -> Result<super::Project::Receipt::Struct, Vec<String>> {
+	let Candidate = Parse::Fn(Text, Path, Counter)?;
+
+	let Recognized = Fn(Text, Path)?.len() as u32;
+
+	let Candidate = Candidate as u32;
+
+	Ok(super::Project::Receipt::Struct {
+		Candidate,
+
+		Recognized,
+
+		Unsupported:Candidate.saturating_sub(Recognized),
+	})
+}
+
+/// The candidate-counting pass.
+struct Counter;
+
+impl Parse::Visit<usize> for Counter {
+	fn Fn(&self, Program:&ast::Program<'_>) -> Result<usize, Vec<String>> {
+		let mut Total = 0usize;
+
+		for Each in &Program.body {
+			CountStatement(Each, &mut Total);
+		}
+
+		Ok(Total)
+	}
+}
+
+/// Count candidates in one statement.
+fn CountStatement(Value:&ast::Statement<'_>, Total:&mut usize) {
+	match Value {
+		ast::Statement::ExpressionStatement(Each) => {
+			CountExpression(&Each.expression, Total)
+		},
+
+		ast::Statement::FunctionDeclaration(Each) => CountBody(Each, Total),
+
+		ast::Statement::ExportNamedDeclaration(Each) => {
+			match &Each.declaration {
+				Some(ast::Declaration::FunctionDeclaration(Value)) => {
+					CountBody(Value, Total)
+				},
+
+				_ => {},
+			}
+		},
+
+		_ => {},
+	}
+}
+
+/// Count candidates in one function body.
+fn CountBody(Value:&ast::Function<'_>, Total:&mut usize) {
+	let Block = match &Value.body {
+		Some(Each) => Each,
+
+		None => return,
+	};
+
+	for Each in &Block.statements {
+		CountStatement(Each, Total);
+	}
+}
+
+/// Count candidates in one expression.
+fn CountExpression(Value:&ast::Expression<'_>, Total:&mut usize) {
+	let Call = match Value {
+		ast::Expression::CallExpression(Each) => Each,
+
+		_ => return,
+	};
+
+	match Callee(&Call.callee) {
+		Some("registerSingleton") => {
+			*Total += 1;
+		},
+
+		Some("set") => {
+			match Member(&Call.callee) {
+				Some("services") => {
+					*Total += 1;
+				},
+
+				_ => {},
+			}
+		},
+
+		_ => {},
+	}
+}
+
 /// The registration selection pass.
 struct Extractor;
 
@@ -162,13 +261,15 @@ fn Record(
 			}
 		},
 
-		// A `services.set` call states no lifecycle because the instance already
-		// exists; a `registerSingleton` with no third argument does not state one
-		// either, and conflating the two would invent a fact.
-		None => match Kind {
-			"Collection" => "Instance".to_string(),
+		// A `services.set` call states no lifecycle because the instance
+		// already exists; a `registerSingleton` with no third argument does not
+		// state one either, and conflating the two would invent a fact.
+		None => {
+			match Kind {
+				"Collection" => "Instance".to_string(),
 
-			_ => "Unspecified".to_string(),
+				_ => "Unspecified".to_string(),
+			}
 		},
 	};
 

@@ -8,8 +8,8 @@
 //! ## Why it exists
 //!
 //! R16's finding is that the pattern Land wants already ships: four
-//! realizations, one contract, an adapter and a verifier. Extracting the factory
-//! turns that into evidence rather than aspiration.
+//! realizations, one contract, an adapter and a verifier. Extracting the
+//! factory turns that into evidence rather than aspiration.
 //!
 //! ## What it refuses
 //!

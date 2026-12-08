@@ -23,7 +23,10 @@ use super::Project::Realization;
 use crate::Derive::Editor::Parse;
 
 /// Read every selectable realization in one module.
-pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Realization::Struct>, Vec<String>> {
+pub fn Fn(
+	Text:&str,
+	Path:&str,
+) -> Result<Vec<Realization::Struct>, Vec<String>> {
 	Parse::Fn(Text, Path, Extractor)
 }
 
@@ -33,6 +36,7 @@ struct Extractor;
 impl Parse::Visit<Vec<Realization::Struct>> for Extractor {
 	fn Fn(
 		&self,
+
 		Program:&ast::Program<'_>,
 	) -> Result<Vec<Realization::Struct>, Vec<String>> {
 		let mut Out:Vec<Realization::Struct> = Vec::new();
@@ -50,14 +54,17 @@ fn Statement(Value:&ast::Statement<'_>, Out:&mut Vec<Realization::Struct>) {
 	match Value {
 		ast::Statement::VariableDeclaration(Value) => Declarations(Value, Out),
 
-		// `export const linesDiffComputers = {...}` - the declaration is wrapped
-		// in an export node, so matching only the bare statement finds nothing.
-		ast::Statement::ExportNamedDeclaration(Value) => match &Value.declaration {
-			Some(ast::Declaration::VariableDeclaration(Value)) => {
-				Declarations(Value, Out)
-			},
+		// `export const linesDiffComputers = {...}` - the declaration is
+		// wrapped in an export node, so matching only the bare statement finds
+		// nothing.
+		ast::Statement::ExportNamedDeclaration(Value) => {
+			match &Value.declaration {
+				Some(ast::Declaration::VariableDeclaration(Value)) => {
+					Declarations(Value, Out)
+				},
 
-			_ => {},
+				_ => {},
+			}
 		},
 
 		_ => {},
@@ -67,6 +74,7 @@ fn Statement(Value:&ast::Statement<'_>, Out:&mut Vec<Realization::Struct>) {
 /// Walk the declarators of one variable declaration.
 fn Declarations(
 	Value:&ast::VariableDeclaration<'_>,
+
 	Out:&mut Vec<Realization::Struct>,
 ) {
 	for Declarator in &Value.declarations {
@@ -100,11 +108,15 @@ fn Declarations(
 /// literal; none of them changes which members the literal declares.
 fn Unwrap<'a>(Value:&'a ast::Expression<'a>) -> &'a ast::Expression<'a> {
 	match Value {
-		ast::Expression::TSSatisfiesExpression(Each) => Unwrap(&Each.expression),
+		ast::Expression::TSSatisfiesExpression(Each) => {
+			Unwrap(&Each.expression)
+		},
 
 		ast::Expression::TSAsExpression(Each) => Unwrap(&Each.expression),
 
-		ast::Expression::ParenthesizedExpression(Each) => Unwrap(&Each.expression),
+		ast::Expression::ParenthesizedExpression(Each) => {
+			Unwrap(&Each.expression)
+		},
 
 		_ => Value,
 	}
@@ -113,6 +125,7 @@ fn Unwrap<'a>(Value:&'a ast::Expression<'a>) -> &'a ast::Expression<'a> {
 /// Record each member of the factory object.
 fn Members(
 	Properties:&[ast::ObjectPropertyKind<'_>],
+
 	Out:&mut Vec<Realization::Struct>,
 ) {
 	for Each in Properties {
