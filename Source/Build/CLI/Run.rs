@@ -941,8 +941,10 @@ fn Execute(
 	// Whether the command is a debug build.
 	let IsDebug = BuildCommand.to_lowercase().contains("--debug");
 
-	// The Maintain binary expects `-- <build command> [args...]`.
-	let mut MaintainArgs = vec!["--".to_string()];
+	// The Maintain binary expects `Legacy -- <build command> [args...]`: the
+	// passthrough is a verb now, so the legacy path is named before the `--`
+	// rather than being the root parser's only reading.
+	let mut MaintainArgs = vec!["Legacy".to_string(), "--".to_string()];
 
 	MaintainArgs.push("pnpm".to_string());
 
