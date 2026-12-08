@@ -111,6 +111,14 @@ pub struct Parameter {
 
 	/// The projected type, resolved by `Extract`.
 	pub Type:String,
+
+	/// The upstream default, when the parameter has one.
+	///
+	/// Rust has no default arguments, so the consumer emits the full-arity
+	/// function plus one companion that supplies every default at once. A
+	/// partial call is not representable, and the producer records that as
+	/// an assumption rather than inventing an overload set.
+	pub Default:Option<Expression>,
 }
 
 /// Whether an operation is reached through the type or through an instance.
@@ -153,6 +161,20 @@ pub enum Instruction {
 	/// Return one expression.
 	Return {
 		/// The returned expression.
+		Value:Expression,
+	},
+
+	/// Bind one expression to a local name.
+	///
+	/// A local exists only for the statements that follow it in its own
+	/// block: `Lower::Block` grows its scope per statement, and an inner
+	/// block receives a copy, so a name declared inside an `if` arm never
+	/// escapes it.
+	Let {
+		/// The bound name, in upstream spelling.
+		Name:String,
+
+		/// The bound value.
 		Value:Expression,
 	},
 
@@ -201,6 +223,40 @@ pub enum Expression {
 		Value:bool,
 	},
 
+	/// A numeric constant.
+	Number {
+		/// The constant's value, exactly as the source wrote it.
+		Value:i64,
+	},
+
+	/// Subtract or multiply two numbers.
+	///
+	/// `+` is not here: in TypeScript it is also string concatenation, and
+	/// a lowerer that cannot tell them apart would emit a Rust type error
+	/// inside generated code instead of a refusal. `/` is not here either:
+	/// JavaScript division is floating point and an integer lowering would
+	/// silently disagree.
+	Arithmetic {
+		/// Which operation.
+		Operator:Arithmetic,
+
+		/// The left operand.
+		Left:Box<Expression>,
+
+		/// The right operand.
+		Right:Box<Expression>,
+	},
+
+	/// Coerce a number to a signed 32-bit integer: `value | 0`.
+	///
+	/// For a value already in the `U32` domain this is exactly
+	/// JavaScript's `ToInt32`, which is why the consumer can lower it to
+	/// `as i32` rather than reimplementing the coercion.
+	Int32Coerce {
+		/// The coerced value.
+		Value:Box<Expression>,
+	},
+
 	/// Compare two expressions.
 	Compare {
 		/// Which comparison.
@@ -236,6 +292,64 @@ pub enum Expression {
 		/// The arguments, in source order.
 		Argument:Vec<Expression>,
 	},
+
+	/// Invoke a realised instance operation on the receiver: `this.name(..)`.
+	Method {
+		/// The operation name, in upstream spelling.
+		Name:String,
+
+		/// The arguments, in source order.
+		Argument:Vec<Expression>,
+	},
+
+	/// Call one qualified intrinsic the vocabulary names.
+	Intrinsic {
+		/// Which intrinsic.
+		Intrinsic:Intrinsic,
+
+		/// The arguments, in source order.
+		Argument:Vec<Expression>,
+	},
+
+	/// Construct the selected type from its fields: `new Type(..)`.
+	///
+	/// The arguments map onto the projected field order, because that is the
+	/// only mapping the projection can prove: the upstream constructor assigns
+	/// its parameters to fields in declaration order, and a constructor that
+	/// does anything else is refused rather than assumed.
+	Construct {
+		/// The type being constructed.
+		Type:String,
+
+		/// The field values, in the projected field order.
+		Argument:Vec<Expression>,
+	},
+}
+
+/// An arithmetic operation the consumer has a lowering for.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Arithmetic {
+	/// `a + b` over signed operands.
+	Add,
+
+	/// `a - b` over signed operands.
+	Subtract,
+
+	/// `a * b` over signed operands.
+	Multiply,
+
+	/// `a + b` over unsigned operands, saturating at the domain edge.
+	SaturatingAdd,
+
+	/// `a - b` over unsigned operands, saturating at zero.
+	SaturatingSubtract,
+}
+
+/// A qualified intrinsic the consumer has a lowering for.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Intrinsic {
+	/// `Math.max(a, b)`
+	Max,
 }
 
 /// A comparison the consumer has a lowering for.

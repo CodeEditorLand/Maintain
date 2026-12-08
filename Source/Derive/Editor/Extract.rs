@@ -197,9 +197,11 @@ impl Parse::Visit<Found> for Extractor<'_> {
 		}
 
 		Note.push(
-			"TypeScript `number` is projected as `U32`: every coordinate in \
-			 the selected module is 1-based and non-negative, and the \
-			 consumer validates that domain"
+			"TypeScript `number` is projected per position: as a field or a \
+			 parameter it is `U32`, because the coordinates in the selected \
+			 module are 1-based and non-negative; as an operation result it \
+			 is `I32`, because a numeric result may be a signed difference. \
+			 Both decisions are assumptions, and the consumer validates them"
 				.to_string(),
 		);
 
@@ -228,6 +230,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 						Type:TypeName(
 							Property.type_annotation.as_deref(),
 							self.Type,
+							Site::Field,
 						),
 					});
 				},
@@ -275,7 +278,11 @@ impl Parse::Visit<Found> for Extractor<'_> {
 						Parameters.push(Parameter {
 							Name:ParameterName,
 
-							Type:TypeName(Annotated, self.Type),
+							Type:TypeName(
+								Annotated,
+								self.Type,
+								Site::Parameter,
+							),
 						});
 					}
 
@@ -293,6 +300,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 						Return:TypeName(
 							Function.return_type.as_deref(),
 							self.Type,
+							Site::Return,
 						),
 
 						Body:Function.body.as_deref(),
@@ -427,7 +435,13 @@ fn Attempt(
 		Parameter.insert(Each.Name.clone());
 	}
 
-	let Scope = Lower::Scope { Parameter, Operation:Realised.clone() };
+	let Scope = Lower::Scope {
+		Parameter,
+
+		Operation:Realised.clone(),
+
+		Local:BTreeSet::new(),
+	};
 
 	match Lower::Block(&Body.statements, &Scope) {
 		Ok(Instructions) => (Some(Instructions), None),
@@ -436,11 +450,26 @@ fn Attempt(
 	}
 }
 
+/// Where a projected type sits, which is what decides its numeric domain.
+#[derive(Clone, Copy)]
+enum Site {
+	/// A stored field.
+	Field,
+
+	/// An operation parameter.
+	Parameter,
+
+	/// An operation's result.
+	Return,
+}
+
 /// The projected type one TypeScript annotation names.
 fn TypeName(
 	Annotated:Option<&ast::TSTypeAnnotation<'_>>,
 
 	Selected:&str,
+
+	Site:Site,
 ) -> String {
 	let Annotated = match Annotated {
 		Some(Each) => Each,
@@ -451,7 +480,13 @@ fn TypeName(
 	};
 
 	match &Annotated.type_annotation {
-		ast::TSType::TSNumberKeyword(_) => "U32".to_string(),
+		ast::TSType::TSNumberKeyword(_) => {
+			match Site {
+				Site::Field | Site::Parameter => "U32".to_string(),
+
+				Site::Return => "I32".to_string(),
+			}
+		},
 
 		ast::TSType::TSBooleanKeyword(_) => "Boolean".to_string(),
 
