@@ -150,11 +150,12 @@ fn ScanHandlers(LandRoot:&Path) -> Type<Vec<Handler>> {
 			_ => continue,
 		}
 
-		let Text = match fs::read_to_string(&At) {
-			Ok(Text) => Text,
-
-			Err(_) => continue,
-		};
+		// A file that exists and cannot be read is a failure, not a skip:
+		// continuing would report a set missing whatever that file declares,
+		// and a drift check would then pass on a lie.
+		let Text = fs::read_to_string(&At).map_err(|Cause| {
+			Enum::Manifest(format!("{}: {}", At.display(), Cause))
+		})?;
 
 		for Capture in Pattern.captures_iter(&Text) {
 			let Function = Capture[1].to_string();
@@ -188,11 +189,12 @@ fn ScanChannels(LandRoot:&Path) -> Type<Vec<Channel>> {
 			_ => continue,
 		}
 
-		let Text = match fs::read_to_string(&At) {
-			Ok(Text) => Text,
-
-			Err(_) => continue,
-		};
+		// A file that exists and cannot be read is a failure, not a skip:
+		// continuing would report a set missing whatever that file declares,
+		// and a drift check would then pass on a lie.
+		let Text = fs::read_to_string(&At).map_err(|Cause| {
+			Enum::Manifest(format!("{}: {}", At.display(), Cause))
+		})?;
 
 		for Capture in Emitted.captures_iter(&Text) {
 			let Name = Capture[1].to_string();
@@ -214,11 +216,12 @@ fn ScanChannels(LandRoot:&Path) -> Type<Vec<Channel>> {
 			_ => continue,
 		}
 
-		let Text = match fs::read_to_string(&At) {
-			Ok(Text) => Text,
-
-			Err(_) => continue,
-		};
+		// A file that exists and cannot be read is a failure, not a skip:
+		// continuing would report a set missing whatever that file declares,
+		// and a drift check would then pass on a lie.
+		let Text = fs::read_to_string(&At).map_err(|Cause| {
+			Enum::Manifest(format!("{}: {}", At.display(), Cause))
+		})?;
 
 		for Capture in Listen.captures_iter(&Text) {
 			let Name = Capture[1].to_string();
@@ -302,8 +305,7 @@ fn Keep(Name:&str) -> bool {
 
 /// Render the handler registry as tab-indented JSON.
 fn RenderRegistry(Found:&[Handler]) -> Type<String> {
-	let Document =
-		Catalog { Total:Found.len(), Handlers:Found };
+	let Document = Catalog { Total:Found.len(), Handlers:Found };
 
 	let mut Out:Vec<u8> = Vec::new();
 
