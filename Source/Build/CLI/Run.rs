@@ -963,6 +963,15 @@ fn Execute(
 	match IsDebug {
 		true => {
 			MaintainArgs.push("--debug".to_string());
+
+			// A debug build is not shipped. `bundle.targets` in the generated
+			// configuration says the same thing, but the CLI decides the
+			// bundle set before the crate's build script rewrites that file,
+			// so the flag is what actually prevents a disk image - which then
+			// fails whenever a previous image is still mounted.
+			MaintainArgs.push("--bundles".to_string());
+
+			MaintainArgs.push("app".to_string());
 		},
 
 		false => {},
