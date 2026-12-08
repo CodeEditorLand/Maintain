@@ -57,13 +57,15 @@ fn ReadsUpstreamRegistrations() {
 	);
 
 	let Server = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
-		"../../Dependency/Microsoft/Dependency/Editor/src/vs/server/node/serverServices.ts",
+		"../../Dependency/Microsoft/Dependency/Editor/src/vs/server/node/\
+		 serverServices.ts",
 	);
 
-	let Text = std::fs::read_to_string(&Server).expect("the server module is readable");
+	let Text = std::fs::read_to_string(&Server)
+		.expect("the server module is readable");
 
-	let Bindings =
-		Extract::Fn(&Text, "serverServices.ts").expect("the bindings are extracted");
+	let Bindings = Extract::Fn(&Text, "serverServices.ts")
+		.expect("the bindings are extracted");
 
 	assert!(
 		Bindings.iter().any(|Each| {
@@ -71,7 +73,8 @@ fn ReadsUpstreamRegistrations() {
 				&& Each.Implementation == "fileService"
 				&& Each.Kind == "Collection"
 		}),
-		"a services.set binding is a collection edge, not a singleton registration"
+		"a services.set binding is a collection edge, not a singleton \
+		 registration"
 	);
 
 	assert!(

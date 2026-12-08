@@ -24,8 +24,8 @@ use Maintain::Derive::Runtime::{Extract, Resolve};
 /// The cache states a patch, and the pin is not it.
 #[test]
 fn ResolvesPinnedRuntime() {
-	let Path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-		.join("../SideCar/Cache.json");
+	let Path =
+		PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../SideCar/Cache.json");
 
 	let Text = std::fs::read_to_string(&Path).expect("the cache is readable");
 

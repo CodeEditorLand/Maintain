@@ -42,7 +42,8 @@ pub struct Type {
 	pub Stale:Vec<String>,
 
 	/// Receipts whose status is neither `Generated` nor `Unchanged` **and**
-	/// whose operation has no successful attempt: the operation is unsatisfied.
+	/// whose operation has no successful attempt: the operation is
+	/// unsatisfied.
 	pub Failed:Vec<String>,
 
 	/// Failed attempts whose operation later succeeded. History, not a

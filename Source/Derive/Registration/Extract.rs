@@ -57,10 +57,14 @@ fn Statement(Value:&ast::Statement<'_>, Out:&mut Vec<Service::Struct>) {
 		// Registrations are usually inside a setup function, not at file scope.
 		ast::Statement::FunctionDeclaration(Each) => Body(Each, Out),
 
-		ast::Statement::ExportNamedDeclaration(Each) => match &Each.declaration {
-			Some(ast::Declaration::FunctionDeclaration(Value)) => Body(Value, Out),
+		ast::Statement::ExportNamedDeclaration(Each) => {
+			match &Each.declaration {
+				Some(ast::Declaration::FunctionDeclaration(Value)) => {
+					Body(Value, Out)
+				},
 
-			_ => {},
+				_ => {},
+			}
 		},
 
 		_ => {},
@@ -83,24 +87,29 @@ fn Body(Value:&ast::Function<'_>, Out:&mut Vec<Service::Struct>) {
 /// Walk one expression, recording registrations.
 fn Expression(Value:&ast::Expression<'_>, Out:&mut Vec<Service::Struct>) {
 	match Value {
-		ast::Expression::CallExpression(Each) => match Callee(&Each.callee) {
-			// `registerSingleton(Service, Implementation, InstantiationType.X)`
-			Some(Name) if Name == "registerSingleton" => {
-				Record(Each, Out, "Singleton")
-			},
+		ast::Expression::CallExpression(Each) => {
+			match Callee(&Each.callee) {
+				// `registerSingleton(Service, Implementation,
+				// InstantiationType.X)`
+				Some(Name) if Name == "registerSingleton" => {
+					Record(Each, Out, "Singleton")
+				},
 
-			// `services.set(Service, Instance)` - a collection binding, which is
-			// a different edge from a singleton registration and must not be
-			// folded into one.
-			Some(Name) if Name == "set" => match Member(&Each.callee) {
-				Some(Object) if Object == "services" => {
-					Record(Each, Out, "Collection")
+				// `services.set(Service, Instance)` - a collection binding,
+				// which is a different edge from a singleton registration and
+				// must not be folded into one.
+				Some(Name) if Name == "set" => {
+					match Member(&Each.callee) {
+						Some(Object) if Object == "services" => {
+							Record(Each, Out, "Collection")
+						},
+
+						_ => {},
+					}
 				},
 
 				_ => {},
-			},
-
-			_ => {},
+			}
 		},
 
 		_ => {},
@@ -110,10 +119,14 @@ fn Expression(Value:&ast::Expression<'_>, Out:&mut Vec<Service::Struct>) {
 /// The object an expression is a member of, when it is one.
 fn Member<'a>(Value:&'a ast::Expression<'a>) -> Option<&'a str> {
 	match Value {
-		ast::Expression::StaticMemberExpression(Each) => match &Each.object {
-			ast::Expression::Identifier(Object) => Some(Object.name.as_str()),
+		ast::Expression::StaticMemberExpression(Each) => {
+			match &Each.object {
+				ast::Expression::Identifier(Object) => {
+					Some(Object.name.as_str())
+				},
 
-			_ => None,
+				_ => None,
+			}
 		},
 
 		_ => None,
@@ -123,7 +136,9 @@ fn Member<'a>(Value:&'a ast::Expression<'a>) -> Option<&'a str> {
 /// Record one registration call.
 fn Record(
 	Each:&ast::CallExpression<'_>,
+
 	Out:&mut Vec<Service::Struct>,
+
 	Kind:&str,
 ) {
 	let Service = match Each.arguments.first().and_then(Name) {
@@ -139,13 +154,16 @@ fn Record(
 	};
 
 	let Lifecycle = match Each.arguments.get(2).and_then(Name) {
-		Some(Each) => match Each.rsplit('.').next() {
-			Some(Each) => Each.to_string(),
+		Some(Each) => {
+			match Each.rsplit('.').next() {
+				Some(Each) => Each.to_string(),
 
-			None => return,
+				None => return,
+			}
 		},
 
-		// A `services.set` call states no lifecycle; the instance already exists.
+		// A `services.set` call states no lifecycle; the instance already
+		// exists.
 		None => "Instance".to_string(),
 	};
 
