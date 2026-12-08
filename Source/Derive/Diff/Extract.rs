@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! Finds the `linesDiffComputers` object literal and records each member as a
-//! selectable realization.
+//! selectable realization, counting the members it could not read.
 //!
 //! ## Why it exists
 //!
@@ -16,102 +16,60 @@
 //! - A guessed body: the producing expression's form is recorded, not its
 //!   behaviour.
 //! - A missing object: an absent factory yields nothing rather than an error.
+//! - A second traversal: one parse produces both the records and the counts, so
+//!   they cannot disagree.
 
 use oxc_ast::ast;
 
-use super::Project::Realization;
+use super::Project::{Realization, Receipt};
 use crate::Derive::Editor::Parse;
+
+/// What one pass produced.
+pub struct Found {
+	/// The realizations it understood.
+	pub Records:Vec<Realization::Struct>,
+
+	/// Every member of the factory object, readable or not.
+	pub Candidate:u32,
+}
 
 /// Read every selectable realization in one module.
 pub fn Fn(
 	Text:&str,
 	Path:&str,
 ) -> Result<Vec<Realization::Struct>, Vec<String>> {
-	Parse::Fn(Text, Path, Extractor)
+	Parse::Fn(Text, Path, Extractor).map(|Each| Each.Records)
 }
 
 /// Count what one pass saw and what it could read.
 ///
-/// The candidate is the factory declaration itself: if the name is present but
-/// no members are read, the extractor is broken rather than the source empty -
-/// which is exactly the failure this record exists to expose.
-pub fn Receipt(
-	Text:&str,
-	Path:&str,
-) -> Result<super::Project::Receipt::Struct, Vec<String>> {
-	let Candidate = Parse::Fn(Text, Path, Seeker)? as u32;
+/// Coverage is counted at the **member** level, so a factory with four members
+/// of which one is unreadable reports `4 / 3 / 1` - not "everything is fine"
+/// because the declaration was found.
+pub fn Receipt(Text:&str, Path:&str) -> Result<Receipt::Struct, Vec<String>> {
+	let Each = Parse::Fn(Text, Path, Extractor)?;
 
-	let Recognized = Fn(Text, Path)?.len() as u32;
+	let Recognized = Each.Records.len() as u32;
 
-	Ok(super::Project::Receipt::Struct {
-		Candidate,
+	Ok(Receipt::Struct {
+		Candidate:Each.Candidate,
 
 		Recognized,
 
-		Unsupported:match Candidate > 0 && Recognized == 0 {
-			true => 1,
-
-			false => 0,
-		},
+		Unsupported:Each.Candidate.saturating_sub(Recognized),
 	})
-}
-
-/// The declaration-seeking pass: counts the factory, not its members.
-struct Seeker;
-
-impl Parse::Visit<usize> for Seeker {
-	fn Fn(&self, Program:&ast::Program<'_>) -> Result<usize, Vec<String>> {
-		let mut Total = 0usize;
-
-		for Each in &Program.body {
-			match Each {
-				ast::Statement::VariableDeclaration(Value) => {
-					Named(Value, &mut Total)
-				},
-
-				ast::Statement::ExportNamedDeclaration(Value) => {
-					match &Value.declaration {
-						Some(ast::Declaration::VariableDeclaration(Value)) => {
-							Named(Value, &mut Total)
-						},
-
-						_ => {},
-					}
-				},
-
-				_ => {},
-			}
-		}
-
-		Ok(Total)
-	}
-}
-
-/// Count a declaration of the factory by name, whatever its initializer shape.
-fn Named(Value:&ast::VariableDeclaration<'_>, Total:&mut usize) {
-	for Declarator in &Value.declarations {
-		match &Declarator.id {
-			ast::BindingPattern::BindingIdentifier(Ident)
-				if Ident.name == "linesDiffComputers" =>
-			{
-				*Total += 1;
-			},
-
-			_ => {},
-		}
-	}
 }
 
 /// The realization selection pass.
 struct Extractor;
 
-impl Parse::Visit<Vec<Realization::Struct>> for Extractor {
-	fn Fn(
-		&self,
+impl Parse::Visit<Found> for Extractor {
+	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Found, Vec<String>> {
+		let mut Out = Found {
+			Records:Vec::new(),
 
-		Program:&ast::Program<'_>,
-	) -> Result<Vec<Realization::Struct>, Vec<String>> {
-		let mut Out:Vec<Realization::Struct> = Vec::new();
+			Candidate:0,
+		};
 
 		for Each in &Program.body {
 			Statement(Each, &mut Out);
@@ -122,7 +80,7 @@ impl Parse::Visit<Vec<Realization::Struct>> for Extractor {
 }
 
 /// Walk one statement for the factory object.
-fn Statement(Value:&ast::Statement<'_>, Out:&mut Vec<Realization::Struct>) {
+fn Statement(Value:&ast::Statement<'_>, Out:&mut Found) {
 	match Value {
 		ast::Statement::VariableDeclaration(Value) => Declarations(Value, Out),
 
@@ -144,11 +102,7 @@ fn Statement(Value:&ast::Statement<'_>, Out:&mut Vec<Realization::Struct>) {
 }
 
 /// Walk the declarators of one variable declaration.
-fn Declarations(
-	Value:&ast::VariableDeclaration<'_>,
-
-	Out:&mut Vec<Realization::Struct>,
-) {
+fn Declarations(Value:&ast::VariableDeclaration<'_>, Out:&mut Found) {
 	for Declarator in &Value.declarations {
 		match &Declarator.id {
 			ast::BindingPattern::BindingIdentifier(Ident)
@@ -195,17 +149,16 @@ fn Unwrap<'a>(Value:&'a ast::Expression<'a>) -> &'a ast::Expression<'a> {
 }
 
 /// Record each member of the factory object.
-fn Members(
-	Properties:&[ast::ObjectPropertyKind<'_>],
-
-	Out:&mut Vec<Realization::Struct>,
-) {
+fn Members(Properties:&[ast::ObjectPropertyKind<'_>], Out:&mut Found) {
 	for Each in Properties {
 		let Property = match Each {
 			ast::ObjectPropertyKind::ObjectProperty(Value) => Value,
 
 			_ => continue,
 		};
+
+		// Every member is a candidate, whether or not its shape is readable.
+		Out.Candidate += 1;
 
 		let Name = match &Property.key {
 			ast::PropertyKey::StaticIdentifier(Ident) => Ident.name.to_string(),
@@ -215,11 +168,15 @@ fn Members(
 			_ => continue,
 		};
 
-		Out.push(Realization::Struct {
-			Name,
+		let Expression = Form(&Property.value);
 
-			Expression:Form(&Property.value),
-		});
+		// An unrecognised producing expression is a member seen but not read,
+		// which is exactly what the unsupported count exists to report.
+		if Expression == "Other" {
+			continue;
+		}
+
+		Out.Records.push(Realization::Struct { Name, Expression });
 	}
 }
 

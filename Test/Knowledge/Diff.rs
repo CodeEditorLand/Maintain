@@ -56,15 +56,18 @@ fn ReadsSelectableBackends() {
 	let Receipt = Extract::Receipt(&Text, "linesDiffComputers.ts")
 		.expect("the pass is counted");
 
-	assert_eq!(Receipt.Candidate, 1, "one factory declaration exists");
+	assert_eq!(
+		Receipt.Candidate, 4,
+		"coverage is counted at the member level: four members exist"
+	);
 
 	assert_eq!(
 		Receipt.Recognized, 4,
-		"four members are read from it"
+		"all four members are read"
 	);
 
 	assert_eq!(
 		Receipt.Unsupported, 0,
-		"a found declaration with members read leaves no gap"
+		"a member-level count with every member read leaves no gap"
 	);
 }
