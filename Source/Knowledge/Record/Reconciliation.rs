@@ -1,0 +1,43 @@
+//! # Knowledge::Record::Reconciliation: what an Export no longer matches
+//!
+//! ## What this is
+//!
+//! The result of comparing a Plan's operations with an Export's receipts: how
+//! many of each, which operations have no receipt, and which receipts name an
+//! operation the Plan no longer carries.
+//!
+//! ## Why it exists
+//!
+//! A receipt proves an attempt happened. It does not prove the attempt still
+//! describes the current Plan: the Plan may have been regenerated, or the
+//! Export may be from an earlier construction. The difference is the evidence
+//! that a build is stale, and it must be stated rather than inferred.
+//!
+//! ## What it refuses
+//!
+//! - A timestamp comparison: freshness is identity, not clock.
+//! - A silent zero: an empty Plan is reported as empty, not as reconciled.
+
+use serde::{Deserialize, Serialize};
+
+/// One Plan-versus-Export comparison.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Type {
+	/// The Plan that was read.
+	pub Plan:String,
+
+	/// The Export that was read.
+	pub Export:String,
+
+	/// How many operation records the Plan holds.
+	pub Operation:u32,
+
+	/// How many receipts the Export holds.
+	pub Receipt:u32,
+
+	/// Plan operations with no receipt.
+	pub Missing:Vec<String>,
+
+	/// Receipts naming an operation the Plan does not carry.
+	pub Stale:Vec<String>,
+}

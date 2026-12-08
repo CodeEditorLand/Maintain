@@ -33,6 +33,8 @@ pub mod Identity;
 
 pub mod Product;
 
+pub mod Reconcile;
+
 pub mod Route;
 
 pub mod RouteManifest;

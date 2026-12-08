@@ -31,3 +31,5 @@ pub const RECEIPT_SCHEMA:&str = "Land.Knowledge.Receipt/0";
 pub mod Metadata;
 
 pub mod Receipt;
+
+pub mod Reconciliation;

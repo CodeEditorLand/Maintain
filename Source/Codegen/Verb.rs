@@ -44,4 +44,8 @@ pub enum Enum {
 	/// Extract one upstream operation and write its Plan.
 	#[value(name = "Contract")]
 	Contract,
+
+	/// Compare the Plan against the Export that claims it.
+	#[value(name = "Reconcile")]
+	Reconcile,
 }

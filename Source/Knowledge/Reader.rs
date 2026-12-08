@@ -40,6 +40,15 @@ impl Type {
 	/// The metadata record this database was opened with.
 	pub fn Metadata(&self) -> &Metadata::Type { &self.Metadata }
 
+	/// Read every record in one table through the read-only handle.
+	pub fn Each(
+		&self,
+
+		Table:redb::TableDefinition<'static, &'static str, &'static [u8]>,
+	) -> crate::Runtime::Error::Result::Type<Vec<(String, Vec<u8>)>> {
+		self.Store.Each(Table)
+	}
+
 	/// Read one canonical record through the read-only handle.
 	pub fn Read(
 		&self,
