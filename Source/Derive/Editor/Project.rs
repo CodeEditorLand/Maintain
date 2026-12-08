@@ -393,6 +393,41 @@ pub enum Expression {
 		Value:Box<Expression>,
 	},
 
+	/// `!value` over a boolean.
+	Not {
+		/// The negated value.
+		Value:Box<Expression>,
+	},
+
+	/// `!value` over a value that may be absent: `value.is_none()`.
+	///
+	/// TypeScript's `!` is truthiness, and on a nullable value that is exactly
+	/// "is it absent". A separate node keeps the two meanings from being
+	/// confused in the consumer.
+	IsNone {
+		/// The tested value.
+		Value:Box<Expression>,
+	},
+
+	/// `Some(value)`, when a non-optional value reaches an optional parameter.
+	Some {
+		/// The wrapped value.
+		Value:Box<Expression>,
+	},
+
+	/// Read a field through a presence check: `value.as_ref().unwrap().name`.
+	///
+	/// The unwrap is guarded by the source's own short-circuit: every such read
+	/// in the vocabulary follows an `is_none()` test on the same value in the
+	/// same `&&` chain.
+	Narrowed {
+		/// The optional value being narrowed.
+		Value:Box<Expression>,
+
+		/// The field read after the check.
+		Name:String,
+	},
+
 	/// Compare two expressions.
 	Compare {
 		/// Which comparison.

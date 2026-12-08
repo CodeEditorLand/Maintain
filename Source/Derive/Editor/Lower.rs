@@ -94,8 +94,8 @@ pub struct Scope {
 	/// The operations this projection realised, by name, with their results.
 	pub Operation:BTreeMap<String, String>,
 
-	/// How many parameters each realised operation takes.
-	pub Arity:BTreeMap<String, usize>,
+	/// The parameter types each realised operation declares.
+	pub Signature:BTreeMap<String, Vec<String>>,
 
 	/// The names bound earlier in the block being lowered, with their types.
 	pub Local:BTreeMap<String, String>,
@@ -186,6 +186,24 @@ impl Scope {
 			Expression::Concat { .. } => Some("String".to_string()),
 
 			Expression::Record { .. } => Some(self.Owner.clone()),
+
+			Expression::Not { .. } | Expression::IsNone { .. } => {
+				Some("Boolean".to_string())
+			},
+
+			Expression::Some { Value } => {
+				let Inner = self.TypeOf(Value)?;
+
+				Some(format!("Option:{Inner}"))
+			},
+
+			Expression::Narrowed { Value, Name } => {
+				let Inner = self.TypeOf(Value)?;
+
+				let Inner = Inner.strip_prefix("Option:")?.to_string();
+
+				self.Known.get(&Inner)?.get(Name).cloned()
+			},
 
 			Expression::Compare { .. } | Expression::Logic { .. } => {
 				Some("Boolean".to_string())
@@ -383,11 +401,26 @@ pub fn Value_(
 		},
 
 		ast::Expression::StaticMemberExpression(Member) => {
-			Ok(Expression::Member {
-				Target:Box::new(Value_(&Member.object, Scope)?),
+			let Target = Value_(&Member.object, Scope)?;
 
-				Name:Member.property.name.as_str().to_string(),
-			})
+			let Name = Member.property.name.as_str().to_string();
+
+			// Reading a field of an optional value is a narrowed read: the
+			// source has already tested presence in the same `&&` chain, and
+			// the consumer's `unwrap` is guarded by that short-circuit.
+			match Scope.TypeOf(&Target).as_deref() {
+				Some(Type) if Type.starts_with("Option:") => {
+					Ok(Expression::Narrowed {
+						Value:Box::new(Target),
+
+						Name,
+					})
+				},
+
+				_ => {
+					Ok(Expression::Member { Target:Box::new(Target), Name })
+				},
+			}
 		},
 
 		ast::Expression::Identifier(Identifier) => {
@@ -434,6 +467,8 @@ pub fn Value_(
 		},
 
 		ast::Expression::CallExpression(Call) => Call_(Call, Scope),
+
+		ast::Expression::UnaryExpression(Unary) => Unary_(Unary, Scope),
 
 		ast::Expression::NewExpression(New) => Construct(New, Scope),
 
@@ -557,6 +592,87 @@ fn Coerce(Value:Expression, Scope:&Scope) -> Expression {
 
 		_ => Value,
 	}
+}
+
+/// Lower one unary expression.
+///
+/// `!` is two different operations in TypeScript, and the operand's projected
+/// type decides which: a boolean is negated, an optional is tested for absence.
+/// Guessing either would compile and then disagree with the reference.
+fn Unary_(
+	Unary:&ast::UnaryExpression<'_>,
+
+	Scope:&Scope,
+) -> Result<Expression, Refusal> {
+	match Unary.operator {
+		ast::UnaryOperator::LogicalNot => {
+			let Value = Value_(&Unary.argument, Scope)?;
+
+			match Scope.TypeOf(&Value).as_deref() {
+				Some(Type) if Type.starts_with("Option:") => {
+					Ok(Expression::IsNone { Value:Box::new(Value) })
+				},
+
+				Some("Boolean") => {
+					Ok(Expression::Not { Value:Box::new(Value) })
+				},
+
+				_ => {
+					Err(Refusal::New(
+						"`!` on a value that is neither a boolean nor an \
+						 optional is outside the P0 vocabulary",
+					))
+				},
+			}
+		},
+
+		_ => {
+			Err(Refusal::New(
+				"a unary operator other than `!` is outside the P0 vocabulary",
+			))
+		},
+	}
+}
+
+/// Promote an argument to `Some(..)` when the callee expects an optional.
+///
+/// TypeScript lets a non-null value reach an `IPosition | null` parameter
+/// directly. Rust does not, so the call site is where the promotion belongs -
+/// and it is the call site that knows which parameter it is filling.
+fn Promote(
+	Argument:Vec<Expression>,
+
+	Expected:Option<&Vec<String>>,
+
+	Scope:&Scope,
+) -> Vec<Expression> {
+	let Expected = match Expected {
+		Some(Expected) => Expected,
+
+		None => return Argument,
+	};
+
+	Argument
+		.into_iter()
+		.enumerate()
+		.map(|(Index, Each)| {
+			let Wanted = match Expected.get(Index) {
+				Some(Wanted) => Wanted,
+
+				None => return Each,
+			};
+
+			match Wanted.starts_with("Option:") {
+				true => match Scope.TypeOf(&Each).as_deref() {
+					Some(Type) if Type.starts_with("Option:") => Each,
+
+					_ => Expression::Some { Value:Box::new(Each) },
+				},
+
+				false => Each,
+			}
+		})
+		.collect()
 }
 
 /// Lower one binary expression.
@@ -721,6 +837,9 @@ fn Call_(
 				_ => {
 					let Argument = Argument_(Call, Scope)?;
 
+					let Argument =
+						Promote(Argument, Scope.Signature.get(&Property), Scope);
+
 					match Scope.Operation.contains_key(&Property) {
 						true => {
 							Ok(Expression::Call {
@@ -764,6 +883,8 @@ fn Method_(
 
 	Scope:&Scope,
 ) -> Result<Expression, Refusal> {
+	let Argument = Promote(Argument, Scope.Signature.get(Name), Scope);
+
 	match Scope.Operation.contains_key(Name) {
 		true => {},
 
@@ -775,15 +896,15 @@ fn Method_(
 		},
 	}
 
-	match Scope.Arity.get(Name) {
-		Some(Expected) if *Expected == Argument.len() => {},
+	match Scope.Signature.get(Name) {
+		Some(Expected) if Expected.len() == Argument.len() => {},
 
 		Some(Expected) => {
 			return Err(Refusal::New(format!(
 				"`this.{Name}(..)` passes {} arguments but the projection \
-				 declares {Expected}: a partial default call is not \
-				 representable",
-				Argument.len()
+				 declares {}: a partial default call is not representable",
+				Argument.len(),
+				Expected.len()
 			)));
 		},
 

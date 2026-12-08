@@ -408,11 +408,16 @@ impl Parse::Visit<Found> for Extractor<'_> {
 		// Every realised operation's result type, so a call can be typed.
 		let mut Realised:BTreeMap<String, String> = BTreeMap::new();
 
-		// Every operation's arity, so a call's argument count can be checked.
-		let mut Arity:BTreeMap<String, usize> = BTreeMap::new();
+		// Every operation's declared parameter types, so a call can be checked
+		// and an argument promoted to `Some` when the callee expects an
+		// optional value.
+		let mut Signature:BTreeMap<String, Vec<String>> = BTreeMap::new();
 
 		for Each in &Pending {
-			Arity.insert(Each.Name.clone(), Each.Parameter.len());
+			Signature.insert(
+				Each.Name.clone(),
+				Each.Parameter.iter().map(|One| One.Type.clone()).collect(),
+			);
 		}
 
 		let Field:BTreeMap<String, String> = Fields
@@ -430,7 +435,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 			}
 
 			let (Parameter, Body, Unsupported) = Attempt(
-				Definition, &Realised, &Field, self.Known, &Arity, self.Type,
+				Definition, &Realised, &Field, self.Known,				&Signature, self.Type,
 			);
 
 			match &Unsupported {
@@ -478,7 +483,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 			}
 
 			let (Parameter, Body, Unsupported) = Attempt(
-				Definition, &Realised, &Field, self.Known, &Arity, self.Type,
+				Definition, &Realised, &Field, self.Known,				&Signature, self.Type,
 			);
 
 			match &Unsupported {
@@ -594,7 +599,7 @@ fn Attempt(
 
 	KnownTypes:&[Type],
 
-	Arity:&BTreeMap<String, usize>,
+	Signature:&BTreeMap<String, Vec<String>>,
 
 	Owner:&str,
 ) -> (Vec<Parameter>, Option<Vec<Instruction>>, Option<String>) {
@@ -620,7 +625,7 @@ fn Attempt(
 
 		Operation:Realised.clone(),
 
-		Arity:Arity.clone(),
+		Signature:Signature.clone(),
 
 		Local:BTreeMap::new(),
 
@@ -755,6 +760,12 @@ fn ContainsThis(Value:&Expression) -> bool {
 
 		Expression::Int32Coerce { Value } => ContainsThis(Value),
 
+		Expression::Not { Value }
+		| Expression::IsNone { Value }
+		| Expression::Some { Value } => ContainsThis(Value),
+
+		Expression::Narrowed { Value, .. } => ContainsThis(Value),
+
 		Expression::Call { Argument, .. }
 		| Expression::Method { Argument, .. }
 		| Expression::Intrinsic { Argument, .. }
@@ -886,6 +897,74 @@ fn SpanOf(Each:oxc_span::Span) -> Span {
 	Span { Start:Each.start, End:Each.end }
 }
 
+/// The carried type one reference name denotes, applying the interface collapse.
+///
+/// `IPosition` names `Position` because the interface and the class project to
+/// one owned struct. The rule holds for a dependency's interface too: `Range`
+/// declares `IPosition` parameters without owning the type.
+fn Collapse(Name:&str, Selected:&str, Known:&[Type]) -> String {
+	let Bare = Name.strip_prefix('I').unwrap_or(Name);
+
+	let Carried = Bare == Selected || Known.iter().any(|Each| Each.Name == Bare);
+
+	match Carried && Bare.len() < Name.len() {
+		true => Bare.to_string(),
+
+		false => Name.to_string(),
+	}
+}
+
+/// A union of one carried type and `null`/`undefined` is an optional value.
+///
+/// Any other union - two records, a string literal set, an intersection - is
+/// outside the vocabulary and refuses rather than becoming a guess.
+fn Union_(
+	Union:&ast::TSUnionType<'_>,
+
+	Selected:&str,
+
+	Known:&[Type],
+) -> String {
+	let mut Inner:Option<&ast::TSType<'_>> = None;
+
+	let mut Absent = false;
+
+	for Each in Union.types.iter() {
+		match Each {
+			ast::TSType::TSNullKeyword(_)
+			| ast::TSType::TSUndefinedKeyword(_) => Absent = true,
+
+			Other => {
+				if Inner.is_some() {
+					return "Unsupported".to_string();
+				}
+
+				Inner = Some(Other);
+			},
+		}
+	}
+
+	let Inner = match Inner {
+		Some(ast::TSType::TSTypeReference(Reference)) => {
+			match &Reference.type_name {
+				ast::TSTypeName::IdentifierReference(Identifier) => {
+					Collapse(Identifier.name.as_str(), Selected, Known)
+				},
+
+				_ => return "Unsupported".to_string(),
+			}
+		},
+
+		_ => return "Unsupported".to_string(),
+	};
+
+	match Absent {
+		true => format!("Option:{Inner}"),
+
+		false => "Unsupported".to_string(),
+	}
+}
+
 /// Where a projected type sits, which is what decides its numeric domain.
 #[derive(Clone, Copy)]
 enum Site {
@@ -938,25 +1017,12 @@ fn TypeName(
 
 		ast::TSType::TSNullKeyword(_) => "Null".to_string(),
 
+		ast::TSType::TSUnionType(Union) => Union_(Union, Selected, Known),
+
 		ast::TSType::TSTypeReference(Reference) => {
 			match &Reference.type_name {
 				ast::TSTypeName::IdentifierReference(Identifier) => {
-					let Name = Identifier.name.as_str();
-
-					// The interface and the class collapse into one owned
-					// struct, so `IPosition` names `Position`. That rule holds
-					// for a dependency's interface too: `Range` declares
-					// `IPosition` parameters without owning the type.
-					let Bare = Name.strip_prefix('I').unwrap_or(Name);
-
-					let Carried = Bare == Selected
-						|| Known.iter().any(|Each| Each.Name == Bare);
-
-					match Carried && Bare.len() < Name.len() {
-						true => Bare.to_string(),
-
-						false => Name.to_string(),
-					}
+					Collapse(Identifier.name.as_str(), Selected, Known)
 				},
 
 				_ => "Unsupported".to_string(),
