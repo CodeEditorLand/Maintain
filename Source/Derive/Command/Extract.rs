@@ -210,7 +210,7 @@ fn Ident(Expression:&ast::Expression<'_>) -> Option<String> {
 /// The string literal an argument is, when it is one.
 fn Text<'a>(Argument:&'a ast::Argument<'a>) -> Option<&'a str> {
 	match Argument {
-		ast::Argument::StringLiteral(Value) => Some(Value.value.as_str()),
+		ast::Argument::StringLiteral(Value) => Value.value.as_str(),
 
 		_ => None,
 	}
@@ -219,7 +219,7 @@ fn Text<'a>(Argument:&'a ast::Argument<'a>) -> Option<&'a str> {
 /// The string literal an expression is, when it is one.
 fn Value<'a>(Expression:&'a ast::Expression<'a>) -> Option<&'a str> {
 	match Expression {
-		ast::Expression::StringLiteral(Value) => Some(Value.value.as_str()),
+		ast::Expression::StringLiteral(Value) => Value.value.as_str(),
 
 		_ => None,
 	}

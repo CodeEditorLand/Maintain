@@ -108,7 +108,7 @@ impl Parse::Visit<Operation> for Extractor<'_> {
 					}
 				},
 
-				ast::Statement::ExportNamedDeclaration(Export) => {
+				ast::Statement::ExportDeclaration(Export) => {
 					match &Export.declaration {
 						Some(ast::Declaration::ClassDeclaration(
 							Declaration,
@@ -297,7 +297,7 @@ fn Constant(
 			true => {
 				return Ok(Some(match &Each.init {
 					Some(ast::Expression::StringLiteral(Text)) => {
-						Text.value.as_str().to_string()
+						Text.value.as_str().unwrap_or_default().to_string()
 					},
 
 					_ => {

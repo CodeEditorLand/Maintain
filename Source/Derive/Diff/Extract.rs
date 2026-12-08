@@ -84,7 +84,7 @@ fn Statement(Value:&ast::Statement<'_>, Out:&mut Found) {
 		// `export const linesDiffComputers = {...}` - the declaration is
 		// wrapped in an export node, so matching only the bare statement finds
 		// nothing.
-		ast::Statement::ExportNamedDeclaration(Value) => {
+		ast::Statement::ExportDeclaration(Value) => {
 			match &Value.declaration {
 				Some(ast::Declaration::VariableDeclaration(Value)) => {
 					Declarations(Value, Out)
@@ -160,7 +160,7 @@ fn Members(Properties:&[ast::ObjectPropertyKind<'_>], Out:&mut Found) {
 		let Name = match &Property.key {
 			ast::PropertyKey::StaticIdentifier(Ident) => Ident.name.to_string(),
 
-			ast::PropertyKey::StringLiteral(Text) => Text.value.to_string(),
+			ast::PropertyKey::StringLiteral(Text) => Text.value.as_str().unwrap_or_default().to_string(),
 
 			_ => continue,
 		};

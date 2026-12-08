@@ -171,7 +171,7 @@ fn Collect<'a>(
 		let Source = match Inner.elements.first() {
 			Some(oxc_ast::ast::ArrayExpressionElement::StringLiteral(
 				Value,
-			)) => Value.value.as_str().to_string(),
+			)) => Value.value.as_str().unwrap_or_default().to_string(),
 
 			_ => continue,
 		};
@@ -198,7 +198,7 @@ fn Collect<'a>(
 fn Channel<'a>(Argument:&'a oxc_ast::ast::Argument<'a>) -> Option<&'a str> {
 	match Argument {
 		oxc_ast::ast::Argument::StringLiteral(Value) => {
-			Some(Value.value.as_str())
+			Value.value.as_str()
 		},
 
 		_ => None,

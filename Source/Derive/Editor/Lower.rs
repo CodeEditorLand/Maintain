@@ -818,7 +818,7 @@ pub fn Value_(
 		},
 
 		ast::Expression::StringLiteral(Value) => {
-			Ok(Expression::Text { Value:Value.value.to_string() })
+			Ok(Expression::Text { Value:Value.value.as_str().unwrap_or_default().to_string() })
 		},
 
 		ast::Expression::ObjectExpression(Object) => Record(Object, Scope),

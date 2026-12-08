@@ -184,7 +184,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 
 		for Each in &Program.body {
 			match Each {
-				ast::Statement::ExportNamedDeclaration(Export) => {
+				ast::Statement::ExportDeclaration(Export) => {
 					match &Export.declaration {
 						Some(ast::Declaration::ClassDeclaration(
 							Declaration,
@@ -317,7 +317,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 								) => Identifier.name.as_str().to_string(),
 
 								ast::TSEnumMemberName::String(Text) => {
-									Text.value.as_str().to_string()
+									Text.value.as_str().unwrap_or_default().to_string()
 								},
 
 								// A computed member name is not a name the
@@ -342,7 +342,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 								)) => (Number.value as i64, None),
 
 								Some(ast::Expression::StringLiteral(Text)) => {
-									(0, Some(Text.value.as_str().to_string()))
+									(0, Some(Text.value.as_str().unwrap_or_default().to_string()))
 								},
 
 								_ => {
@@ -1250,7 +1250,7 @@ impl Parse::Visit<Vec<Import>> for Imports {
 				_ => continue,
 			};
 
-			let From = Declaration.source.value.to_string();
+			let From = Declaration.source.value.as_str().unwrap_or_default().to_string();
 
 			let Specifiers = match &Declaration.specifiers {
 				Some(Specifiers) => Specifiers,
@@ -1308,7 +1308,7 @@ impl Parse::Visit<bool> for Probe<'_> {
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<bool, Vec<String>> {
 		for Each in &Program.body {
 			let Export = match Each {
-				ast::Statement::ExportNamedDeclaration(Export) => Export,
+				ast::Statement::ExportDeclaration(Export) => Export,
 
 				_ => continue,
 			};
@@ -1389,7 +1389,7 @@ fn Decorator(Each:&ast::VariableDeclarator<'_>) -> Option<Service> {
 
 	let Identity = match Call.arguments.first() {
 		Some(ast::Argument::StringLiteral(Text)) => {
-			Text.value.as_str().to_string()
+			Text.value.as_str().unwrap_or_default().to_string()
 		},
 
 		_ => return None,

@@ -81,7 +81,7 @@ fn Statement(Value:&ast::Statement<'_>, Out:&mut Found) {
 		// Registrations are usually inside a setup function, not at file scope.
 		ast::Statement::FunctionDeclaration(Each) => Body(Each, Out),
 
-		ast::Statement::ExportNamedDeclaration(Each) => {
+		ast::Statement::ExportDeclaration(Each) => {
 			match &Each.declaration {
 				Some(ast::Declaration::FunctionDeclaration(Value)) => {
 					Body(Value, Out)
