@@ -114,7 +114,14 @@ pub fn Fn(Package:&Path) -> super::Error::Result::Type<Struct> {
 
 	let mut Root:Vec<(String, bool)> = Vec::new();
 
-	for Each in Entries.flatten() {
+	for Each in Entries {
+		// An entry that cannot be read is a failure, not an omission: dropping it
+		// would produce an inventory that claims to describe a directory it could
+		// only partly see.
+		let Each = Each.map_err(|Cause| {
+			super::Error::Enum::IO(format!("{}: {Cause}", Package.display()))
+		})?;
+
 		let Name = Each.file_name().to_string_lossy().to_string();
 
 		// The lockfile is declared once, from its own probe: either it was
