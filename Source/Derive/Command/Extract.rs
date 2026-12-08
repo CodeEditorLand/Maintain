@@ -243,7 +243,7 @@ fn Property<'a>(
 					// quoted key is a `StringLiteral` and not a separate
 					// static variant.
 					ast::PropertyKey::StringLiteral(Text) => {
-						Text.value.as_str()
+						Text.value.as_str().unwrap_or_default()
 					},
 
 					_ => continue,

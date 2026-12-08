@@ -186,9 +186,9 @@ impl Parse::Visit<Found> for Extractor<'_> {
 			match Each {
 				ast::Statement::ExportDeclaration(Export) => {
 					match &Export.declaration {
-						Some(ast::Declaration::ClassDeclaration(
+						ast::Declaration::ClassDeclaration(
 							Declaration,
-						)) => {
+						) => {
 							let Name = match &Declaration.id {
 								Some(Identifier) => {
 									Identifier.name.as_str().to_string()
@@ -211,17 +211,17 @@ impl Parse::Visit<Found> for Extractor<'_> {
 							}
 						},
 
-						Some(ast::Declaration::TSInterfaceDeclaration(
+						ast::Declaration::TSInterfaceDeclaration(
 							Declaration,
-						)) => {
+						) => {
 							Interface.insert(
 								Declaration.id.name.as_str().to_string(),
 							);
 						},
 
-						Some(ast::Declaration::TSEnumDeclaration(
+						ast::Declaration::TSEnumDeclaration(
 							Declaration,
-						)) => {
+						) => {
 							match Declaration.id.name.as_str() == self.Type {
 								true => Enum = Some(&**Declaration),
 
@@ -235,9 +235,9 @@ impl Parse::Visit<Found> for Extractor<'_> {
 							}
 						},
 
-						Some(ast::Declaration::VariableDeclaration(
+						ast::Declaration::VariableDeclaration(
 							Declaration,
-						)) => {
+						) => {
 							for Each in &Declaration.declarations {
 								let Declared = match Decorator(Each) {
 									Some(Declared) => Declared,
@@ -404,12 +404,20 @@ impl Parse::Visit<Found> for Extractor<'_> {
 			},
 		};
 
-		let Extends = match &Declaration.super_class {
-			Some(ast::Expression::Identifier(Identifier)) => {
-				Some(Identifier.name.as_str().to_string())
+		// 0.162 replaced `super_class` with `heritage`, a wrapper whose
+		// `expression` is not optional.
+		let Extends = match &Declaration.heritage {
+			Some(Heritage) => {
+				match &Heritage.expression {
+					ast::Expression::Identifier(Identifier) => {
+						Some(Identifier.name.as_str().to_string())
+					},
+
+					_ => None,
+				}
 			},
 
-			_ => None,
+			None => None,
 		};
 
 		match &Extends {
@@ -1277,7 +1285,7 @@ impl Parse::Visit<Vec<Import>> for Imports {
 					},
 
 					ast::ModuleExportName::StringLiteral(Literal) => {
-						Literal.value.as_str()
+						Literal.value.as_str().unwrap_or_default()
 					},
 				};
 
@@ -1314,7 +1322,7 @@ impl Parse::Visit<bool> for Probe<'_> {
 			};
 
 			let Declaration = match &Export.declaration {
-				Some(ast::Declaration::ClassDeclaration(Declaration)) => {
+				ast::Declaration::ClassDeclaration(Declaration) => {
 					Declaration
 				},
 

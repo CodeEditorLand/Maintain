@@ -110,9 +110,9 @@ impl Parse::Visit<Operation> for Extractor<'_> {
 
 				ast::Statement::ExportDeclaration(Export) => {
 					match &Export.declaration {
-						Some(ast::Declaration::ClassDeclaration(
+						ast::Declaration::ClassDeclaration(
 							Declaration,
-						)) => {
+						) => {
 							match Named(&Declaration.id, self.Class) {
 								true => Body = Some(&Declaration.body),
 
@@ -120,9 +120,9 @@ impl Parse::Visit<Operation> for Extractor<'_> {
 							}
 						},
 
-						Some(ast::Declaration::VariableDeclaration(
+						ast::Declaration::VariableDeclaration(
 							Declaration,
-						)) => {
+						) => {
 							match Constant(Declaration, self.Constant)? {
 								Some(Each) => Channel = Some(Each),
 

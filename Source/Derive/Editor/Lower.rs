@@ -902,9 +902,25 @@ pub fn Value_(
 				Type.clone().unwrap_or_else(|| "Any".to_string()),
 			);
 
-			let Body = match Arrow.body.statements.first() {
-				Some(ast::Statement::ExpressionStatement(Expression)) => {
-					Value_(&Expression.expression, &Working)?
+			// 0.162 made the arrow body an enum: the block form is a
+			// `FunctionBody` variant, and an expression body is the inherited
+			// expression variants. Only the block form was accepted before,
+			// so only it is accepted here.
+			let Body = match &Arrow.body {
+				ast::ArrowFunctionBody::FunctionBody(Function) => {
+					match Function.statements.first() {
+						Some(ast::Statement::ExpressionStatement(
+							Expression,
+						)) => Value_(&Expression.expression, &Working)?,
+
+						_ => {
+							return Err(Refusal::New(
+								"an arrow function with a block body is outside the \
+								 vocabulary"
+									.to_string(),
+							));
+						},
+					}
 				},
 
 				_ => {
@@ -1083,7 +1099,7 @@ fn Template_(
 			.value
 			.cooked
 			.as_ref()
-			.map(|Each| Each.as_str().to_string())
+			.map(|Each| Each.as_str().unwrap_or_default().to_string())
 			.unwrap_or_else(|| Each.value.raw.as_str().to_string());
 
 		Part.push(Expression::Text { Value:Text });

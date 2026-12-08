@@ -83,7 +83,7 @@ fn Statement(Value:&ast::Statement<'_>, Out:&mut Found) {
 
 		ast::Statement::ExportDeclaration(Each) => {
 			match &Each.declaration {
-				Some(ast::Declaration::FunctionDeclaration(Value)) => {
+				ast::Declaration::FunctionDeclaration(Value) => {
 					Body(Value, Out)
 				},
 
