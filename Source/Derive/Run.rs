@@ -22,13 +22,15 @@
 //!   Land root whenever the source is inside it, so a projection is portable
 //!   between checkouts.
 
+use std::collections::BTreeSet;
+
 use std::path::{Path, PathBuf};
 
 use serde::Serialize;
 
 use super::Editor::{
 	Extract,
-	Project::{SourceIdentity, Type},
+	Project::{Expression, Instruction, SourceIdentity, Type},
 };
 
 /// Project one module and write its plan file.
@@ -473,8 +475,8 @@ fn Walk(Instruction:&Instruction, Into:&mut Vec<String>) {
 /// Collect every type one expression constructs or names.
 fn Value_(Expression:&Expression, Into:&mut Vec<String>) {
 	match Expression {
-		Expression::Construct { Name, Argument } => {
-			Into.push(Name.clone());
+		Expression::Construct { Type, Argument } => {
+			Into.push(Type.clone());
 
 			for Each in Argument {
 				Value_(Each, Into);
