@@ -213,7 +213,10 @@ fn Property<'a>(
 				let Key = match &Value.key {
 					ast::PropertyKey::StaticIdentifier(Ident) => Ident.name.as_str(),
 
-					ast::PropertyKey::StaticStringLiteral(Text) => Text.value.as_str(),
+					// `PropertyKey` inherits the expression variants, so a
+					// quoted key is a `StringLiteral` and not a separate
+					// static variant.
+					ast::PropertyKey::StringLiteral(Text) => Text.value.as_str(),
 
 					_ => continue,
 				};
