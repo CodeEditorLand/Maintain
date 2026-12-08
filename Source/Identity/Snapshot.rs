@@ -4,8 +4,7 @@
 //!
 //! The working tree as a value: the reference `HEAD` names, the commit it
 //! resolves to, and the package-relative path and content digest of every file
-//! whose working-tree bytes differ from that commit, split into the ones git
-//! tracks and the ones it does not.
+//! whose working-tree bytes differ from that commit.
 //!
 //! ## Why it exists
 //!
@@ -19,6 +18,9 @@
 //! ## What it refuses
 //!
 //! - A modification time: two checkouts of one byte sequence would differ.
+//! - A staging state: a path added to the index is the same source as one that
+//!   was not, so the snapshot states bytes and never which side of the index
+//!   they were on. A `git add` by another process must not move a build key.
 //! - A path outside the package: another Element's file is not this build's
 //!   source, so a status entry that does not strip to the package is skipped.
 //! - An ignored file: the tree's own ignore rules decide what is source, and
@@ -46,11 +48,8 @@ pub struct Struct {
 	/// The commit the reference resolves to, or the empty string when unborn.
 	pub Commit:String,
 
-	/// Every tracked path whose working-tree bytes differ from the commit.
-	pub Dirty:Vec<Entry::Struct>,
-
-	/// Every path the tree does not ignore and the index does not hold.
-	pub Untracked:Vec<Entry::Struct>,
+	/// Every path whose working-tree bytes differ from that commit, sorted.
+	pub Changed:Vec<Entry::Struct>,
 }
 
 /// Read the working tree of the package the build script runs in.
@@ -118,9 +117,7 @@ pub fn Fn() -> super::Error::Result::Type<Struct> {
 		))
 	})?;
 
-	let mut Dirty:Vec<Entry::Struct> = Vec::new();
-
-	let mut Untracked:Vec<Entry::Struct> = Vec::new();
+	let mut Changed:Vec<Entry::Struct> = Vec::new();
 
 	for Each in Statuses.iter() {
 		let Relative = match Each.path().ok().and_then(|At| Status(&Prefix, At))
@@ -130,28 +127,20 @@ pub fn Fn() -> super::Error::Result::Type<Struct> {
 			None => continue,
 		};
 
-		let One = Entry::Struct {
+		Changed.push(Entry::Struct {
 			Path:Relative.to_string_lossy().replace('\\', "/"),
 
 			Digest:match Each.status().contains(Status::WT_DELETED) {
 				true => None,
 
-				false => Some(File(&Package.join(&Relative))?),
+				false => File(&Package.join(&Relative))?,
 			},
-		};
-
-		match Each.status().contains(Status::WT_NEW) {
-			true => Untracked.push(One),
-
-			false => Dirty.push(One),
-		}
+		});
 	}
 
-	Dirty.sort_by(|Left, Right| Left.Path.cmp(&Right.Path));
+	Changed.sort_by(|Left, Right| Left.Path.cmp(&Right.Path));
 
-	Untracked.sort_by(|Left, Right| Left.Path.cmp(&Right.Path));
-
-	Ok(Struct { Reference, Commit, Dirty, Untracked })
+	Ok(Struct { Reference, Commit, Changed })
 }
 
 /// The package-relative path of one status entry, or none when it is elsewhere.
@@ -165,11 +154,29 @@ fn Status(Prefix:&Path, At:&str) -> Option<PathBuf> {
 	}
 }
 
-/// The digest of one file's working-tree bytes.
-fn File(At:&Path) -> super::Error::Result::Type<String> {
-	let Bytes = std::fs::read(At).map_err(|Each| {
-		super::Error::Enum::IO(format!("{}: {Each}", At.display()))
-	})?;
+/// The digest of one file's working-tree bytes, or none when it is gone.
+///
+/// A path git lists can be absent by the time it is read - another process
+/// deletes it, or it was staged and then removed. Absent is a fact the entry
+/// can state; a permission or encoding failure is not, so only `NotFound`
+/// becomes `None`.
+fn File(At:&Path) -> super::Error::Result::Type<Option<String>> {
+	let Bytes = match std::fs::read(At) {
+		Ok(Each) => Each,
 
-	Ok(super::Hex::Fn(Sha256::digest(&Bytes).as_slice()))
+		Err(Each) => {
+			match Each.kind() {
+				std::io::ErrorKind::NotFound => return Ok(None),
+
+				_ => {
+					return Err(super::Error::Enum::IO(format!(
+						"{}: {Each}",
+						At.display()
+					)));
+				},
+			}
+		},
+	};
+
+	Ok(Some(super::Hex::Fn(Sha256::digest(&Bytes).as_slice())))
 }

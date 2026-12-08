@@ -58,6 +58,15 @@ fn Captured() -> Struct {
 }
 
 #[test]
+fn SnapshotReadsThisCheckout() {
+	match Maintain::Identity::Snapshot::Fn() {
+		Ok(_) => {},
+
+		Err(Each) => panic!("the snapshot refused: {Each:?}"),
+	}
+}
+
+#[test]
 fn CaptureIsStable() {
 	let First = Captured();
 
