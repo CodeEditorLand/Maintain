@@ -22,8 +22,7 @@
 
 use std::path::PathBuf;
 
-use Maintain::Codegen::Contract::TypeScript;
-use Maintain::Derive::IPC::Extract;
+use Maintain::{Codegen::Contract::TypeScript, Derive::IPC::Extract};
 
 /// Read the pinned client and assert the operation it declares.
 #[test]
@@ -31,10 +30,12 @@ fn Stat() {
 	let Root:PathBuf = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
 	let Path = Root.join(
-		"../../Dependency/Microsoft/Dependency/Editor/src/vs/platform/files/common/diskFileSystemProviderClient.ts",
+		"../../Dependency/Microsoft/Dependency/Editor/src/vs/platform/files/\
+		 common/diskFileSystemProviderClient.ts",
 	);
 
-	let Text = std::fs::read_to_string(&Path).expect("the pinned client is readable");
+	let Text =
+		std::fs::read_to_string(&Path).expect("the pinned client is readable");
 
 	let Record = Extract::Fn(&Extract::Request {
 		Text:&Text,

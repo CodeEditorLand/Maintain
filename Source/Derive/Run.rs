@@ -22,15 +22,23 @@
 //!   Land root whenever the source is inside it, so a projection is portable
 //!   between checkouts.
 
-use std::collections::BTreeSet;
-
-use std::path::{Path, PathBuf};
+use std::{
+	collections::BTreeSet,
+	path::{Path, PathBuf},
+};
 
 use serde::Serialize;
 
 use super::Editor::{
 	Extract,
-	Project::{Expression, Fingerprint, Instruction, SourceIdentity, Span, Type},
+	Project::{
+		Expression,
+		Fingerprint,
+		Instruction,
+		SourceIdentity,
+		Span,
+		Type,
+	},
 };
 
 /// Project one module and write its plan file.
@@ -182,14 +190,16 @@ pub fn Fn(
 		.Module
 		.Type
 		.iter()
-		.map(|Each| Fingerprint {
-			Source,
+		.map(|Each| {
+			Fingerprint {
+				Source,
 
-			Behaviour:Behaviour(std::slice::from_ref(Each)),
+				Behaviour:Behaviour(std::slice::from_ref(Each)),
 
-			Contract:Contract(std::slice::from_ref(Each)),
+				Contract:Contract(std::slice::from_ref(Each)),
 
-			Documentation:Digest(Comments(&Text).as_bytes()),
+				Documentation:Digest(Comments(&Text).as_bytes()),
+			}
 		})
 		.collect();
 
@@ -215,7 +225,8 @@ pub fn Fn(
 
 	for Each in &Projection.Module.Type {
 		println!(
-			"  fingerprint · {} · source {:016x} · behaviour {:016x} · contract {:016x} · documentation {:016x}",
+			"  fingerprint · {} · source {:016x} · behaviour {:016x} · \
+			 contract {:016x} · documentation {:016x}",
 			Each.Name,
 			Each.Fingerprint.Source,
 			Each.Fingerprint.Behaviour,
@@ -348,13 +359,14 @@ fn Imported(
 
 		let Relative = Record(LandRoot, &File);
 
-		let Found =
-			Extract::Has(&Declared, &Relative, &Each.Name).map_err(|Errors| {
+		let Found = Extract::Has(&Declared, &Relative, &Each.Name).map_err(
+			|Errors| {
 				crate::Runtime::Error::Enum::Refused(format!(
 					"Derive: {Relative} did not parse:\n{}",
 					Errors.join("\n")
 				))
-			})?;
+			},
+		)?;
 
 		match Found {
 			true => Out.push(format!("{Relative}:{}", Each.Name)),
@@ -421,11 +433,7 @@ fn Closure(Primary:&[Type], Known:&[Type]) -> Vec<Type> {
 		}
 	}
 
-	Known
-		.iter()
-		.filter(|Each| Needed.contains(&Each.Name))
-		.cloned()
-		.collect()
+	Known.iter().filter(|Each| Needed.contains(&Each.Name)).cloned().collect()
 }
 
 /// Every type name one projected type mentions.
@@ -561,12 +569,12 @@ fn Value_(Expression:&Expression, Into:&mut Vec<String>) {
 /// A digest rather than a cryptographic hash, deliberately: this is an identity
 /// for change detection inside one build, not a security boundary.
 fn Digest(Bytes:&[u8]) -> u64 {
-	let mut Hash:u64 = 0xcbf2_9ce4_8422_2325;
+	let mut Hash:u64 = 0xCBF2_9CE4_8422_2325;
 
 	for Each in Bytes {
 		Hash ^= u64::from(*Each);
 
-		Hash = Hash.wrapping_mul(0x0000_0100_0000_01b3);
+		Hash = Hash.wrapping_mul(0x0000_0100_0000_01B3);
 	}
 
 	Hash

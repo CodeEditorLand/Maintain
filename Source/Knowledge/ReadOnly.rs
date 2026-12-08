@@ -25,8 +25,7 @@ use std::path::Path;
 
 use redb::{ReadableDatabase, ReadableTable, TableDefinition};
 
-use crate::Runtime::Error::Enum;
-use crate::Runtime::Error::Result;
+use crate::Runtime::Error::{Enum, Result};
 
 /// One open knowledge database, without the right to write.
 pub struct Type {
@@ -50,7 +49,9 @@ impl Type {
 	/// Read one canonical record, or `None` when the key is absent.
 	pub fn Read(
 		&self,
+
 		Table:TableDefinition<'static, &'static str, &'static [u8]>,
+
 		Key:&str,
 	) -> Result::Type<Option<Vec<u8>>> {
 		let Transaction = self
@@ -62,9 +63,8 @@ impl Type {
 			.open_table(Table)
 			.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
 
-		let Value = Each
-			.get(Key)
-			.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
+		let Value =
+			Each.get(Key).map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
 
 		match Value {
 			Some(Guard) => Ok(Some(Guard.value().to_vec())),

@@ -22,8 +22,12 @@
 
 use std::path::Path;
 
-use super::Record::{Metadata, SCHEMA};
-use super::{ReadOnly, Scope, Table};
+use super::{
+	ReadOnly,
+	Record::{Metadata, SCHEMA},
+	Scope,
+	Table,
+};
 
 /// One opened database, with the metadata that names it.
 pub struct Type {
@@ -39,7 +43,9 @@ impl Type {
 	/// Read one canonical record through the read-only handle.
 	pub fn Read(
 		&self,
+
 		Table:redb::TableDefinition<'static, &'static str, &'static [u8]>,
+
 		Key:&str,
 	) -> crate::Runtime::Error::Result::Type<Option<Vec<u8>>> {
 		self.Store.Read(Table, Key)
@@ -47,7 +53,10 @@ impl Type {
 }
 
 /// Open a database read-only and validate its metadata.
-pub fn Fn(Path:&Path, Scope:Scope::Enum) -> crate::Runtime::Error::Result::Type<Type> {
+pub fn Fn(
+	Path:&Path,
+	Scope:Scope::Enum,
+) -> crate::Runtime::Error::Result::Type<Type> {
 	use crate::Runtime::Error::Enum;
 
 	let Store = ReadOnly::Type::Open(Path)?;
@@ -57,7 +66,8 @@ pub fn Fn(Path:&Path, Scope:Scope::Enum) -> crate::Runtime::Error::Result::Type<
 
 		None => {
 			return Err(Enum::Knowledge(format!(
-				"{}: no metadata record; the file cannot state its schema or scope",
+				"{}: no metadata record; the file cannot state its schema or \
+				 scope",
 				Path.display()
 			)));
 		},

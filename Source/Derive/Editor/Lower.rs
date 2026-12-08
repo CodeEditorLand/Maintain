@@ -179,9 +179,9 @@ impl Scope {
 
 			Expression::Intrinsic { Argument, .. } => {
 				// `Math.max(0, x)` has the type the operands agree on: the
-				// literal adopts the other operand's domain, so taking the first
-				// argument's type would call a `u32` result a plain number and
-				// skip the coercion the declared result needs.
+				// literal adopts the other operand's domain, so taking the
+				// first argument's type would call a `u32` result a plain
+				// number and skip the coercion the declared result needs.
 				let Left = self.TypeOf(Argument.first()?)?;
 
 				let Right = self.TypeOf(Argument.get(1)?)?;
@@ -473,8 +473,8 @@ fn Assign(
 
 		_ => {
 			return Err(Refusal::New(
-				"an expression statement that is not an assignment is \
-				 outside the P0 vocabulary",
+				"an expression statement that is not an assignment is outside \
+				 the P0 vocabulary",
 			));
 		},
 	};
@@ -552,8 +552,8 @@ fn For_(
 
 		None => {
 			return Err(Refusal::New(
-				"a `for` without a condition is outside the P0 vocabulary: the \
-				 vocabulary has no unconditional loop",
+				"a `for` without a condition is outside the P0 vocabulary: \
+				 the vocabulary has no unconditional loop",
 			));
 		},
 	};
@@ -590,14 +590,14 @@ fn Update_(
 	};
 
 	let Name = match &Update.argument {
-		ast::SimpleAssignmentTarget::AssignmentTargetIdentifier(
-			Identifier,
-		) => Identifier.name.as_str().to_string(),
+		ast::SimpleAssignmentTarget::AssignmentTargetIdentifier(Identifier) => {
+			Identifier.name.as_str().to_string()
+		},
 
 		_ => {
 			return Err(Refusal::New(
-				"a loop update on a target that is not a local name is outside \
-				 the P0 vocabulary",
+				"a loop update on a target that is not a local name is \
+				 outside the P0 vocabulary",
 			));
 		},
 	};
@@ -687,9 +687,7 @@ pub fn Value_(
 			// panic, so it needs no refusal.
 			match (Name.as_str(), Scope.TypeOf(&Target).as_deref()) {
 				("length", Some(Type)) if Type.starts_with("Vec<") => {
-					return Ok(Expression::Length {
-						Target:Box::new(Target),
-					});
+					return Ok(Expression::Length { Target:Box::new(Target) });
 				},
 
 				_ => {},
@@ -700,16 +698,10 @@ pub fn Value_(
 			// the consumer's `unwrap` is guarded by that short-circuit.
 			match Scope.TypeOf(&Target).as_deref() {
 				Some(Type) if Type.starts_with("Option:") => {
-					Ok(Expression::Narrowed {
-						Value:Box::new(Target),
-
-						Name,
-					})
+					Ok(Expression::Narrowed { Value:Box::new(Target), Name })
 				},
 
-				_ => {
-					Ok(Expression::Member { Target:Box::new(Target), Name })
-				},
+				_ => Ok(Expression::Member { Target:Box::new(Target), Name }),
 			}
 		},
 
@@ -768,7 +760,9 @@ pub fn Value_(
 
 		ast::Expression::CallExpression(Call) => Call_(Call, Scope),
 
-		ast::Expression::TemplateLiteral(Template) => Template_(Template, Scope),
+		ast::Expression::TemplateLiteral(Template) => {
+			Template_(Template, Scope)
+		},
 
 		ast::Expression::UnaryExpression(Unary) => Unary_(Unary, Scope),
 
@@ -916,8 +910,8 @@ fn Coerce(Value:Expression, Scope:&Scope) -> Expression {
 /// Lower one template literal into a chain of concatenations.
 ///
 /// A template is text and values interleaved. The consumer already lowers
-/// `Concat` to one formatting call, so the chain is the faithful shape and needs
-/// no separate instruction.
+/// `Concat` to one formatting call, so the chain is the faithful shape and
+/// needs no separate instruction.
 fn Template_(
 	Template:&ast::TemplateLiteral<'_>,
 
@@ -949,11 +943,7 @@ fn Template_(
 	};
 
 	for Each in Into {
-		Out = Expression::Concat {
-			Left:Box::new(Out),
-
-			Right:Box::new(Each),
-		};
+		Out = Expression::Concat { Left:Box::new(Out), Right:Box::new(Each) };
 	}
 
 	Ok(Out)
@@ -1028,10 +1018,12 @@ fn Promote(
 			};
 
 			match Wanted.starts_with("Option:") {
-				true => match Scope.TypeOf(&Each).as_deref() {
-					Some(Type) if Type.starts_with("Option:") => Each,
+				true => {
+					match Scope.TypeOf(&Each).as_deref() {
+						Some(Type) if Type.starts_with("Option:") => Each,
 
-					_ => Expression::Some { Value:Box::new(Each) },
+						_ => Expression::Some { Value:Box::new(Each) },
+					}
 				},
 
 				false => Each,
@@ -1202,8 +1194,11 @@ fn Call_(
 				_ => {
 					let Argument = Argument_(Call, Scope)?;
 
-					let Argument =
-						Promote(Argument, Scope.Signature.get(&Property), Scope);
+					let Argument = Promote(
+						Argument,
+						Scope.Signature.get(&Property),
+						Scope,
+					);
 
 					match Scope.Operation.contains_key(&Property) {
 						true => {

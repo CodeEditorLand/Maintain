@@ -40,6 +40,7 @@
 //! struct.
 
 pub(crate) mod sealed {
+
 	/// The private marker that keeps `Value` closed to this crate.
 	pub trait Sealed {}
 }
@@ -52,6 +53,7 @@ pub trait Value: Serialize + sealed::Sealed {}
 /// The canonical bytes of one sealed value, under one profile.
 pub fn Fn<Each:Value + ?Sized>(
 	Profile:super::Profile::Enum,
+
 	Value:&Each,
 ) -> String {
 	match Profile {

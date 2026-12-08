@@ -37,7 +37,9 @@ use super::{Canonical, Digest, Domain, Profile};
 /// The domain-separated digest of one sealed value.
 pub fn Fn<Each:Canonical::Value + ?Sized>(
 	Profile:Profile::Enum,
+
 	Domain:&Domain::Name::Type,
+
 	Value:&Each,
 ) -> Digest::Type {
 	Bytes(Profile, Domain.Text().as_bytes(), &Canonical::Fn(Profile, Value))
@@ -46,7 +48,9 @@ pub fn Fn<Each:Canonical::Value + ?Sized>(
 /// The domain-separated digest of a recorded foreign domain and canonical text.
 pub(crate) fn Bytes(
 	Profile:Profile::Enum,
+
 	Domain:&[u8],
+
 	Canonical:&str,
 ) -> Digest::Type {
 	let mut Preimage = Vec::with_capacity(Domain.len() + 1 + Canonical.len());

@@ -280,9 +280,7 @@
 							"implementation": "mountain.document",
 							"version": "0.1.0",
 							"digest": "5b88d7c28e87b6748dd488f34967299a0ae3b34f81cf72b20c44dc2a0a74229d",
-							"dependencies": [
-								"filesystem.write"
-							],
+							"dependencies": ["filesystem.write"],
 							"probes": []
 						},
 						{

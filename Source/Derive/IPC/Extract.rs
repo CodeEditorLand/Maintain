@@ -29,10 +29,12 @@ use oxc_ast::ast;
 use oxc_span::GetSpan;
 
 use crate::Derive::Editor::Parse;
-
 use super::Project::{
-	Cancellation::Cancellation, Operation::Operation, Outcome::Outcome,
-	Parameter::Parameter, SCHEMA,
+	Cancellation::Cancellation,
+	Operation::Operation,
+	Outcome::Outcome,
+	Parameter::Parameter,
+	SCHEMA,
 };
 
 /// What one extraction is asked for.
@@ -108,7 +110,9 @@ impl Parse::Visit<Operation> for Extractor<'_> {
 
 				ast::Statement::ExportNamedDeclaration(Export) => {
 					match &Export.declaration {
-						Some(ast::Declaration::ClassDeclaration(Declaration)) => {
+						Some(ast::Declaration::ClassDeclaration(
+							Declaration,
+						)) => {
 							match Named(&Declaration.id, self.Class) {
 								true => Body = Some(&Declaration.body),
 
@@ -116,7 +120,9 @@ impl Parse::Visit<Operation> for Extractor<'_> {
 							}
 						},
 
-						Some(ast::Declaration::VariableDeclaration(Declaration)) => {
+						Some(ast::Declaration::VariableDeclaration(
+							Declaration,
+						)) => {
 							match Constant(Declaration, self.Constant)? {
 								Some(Each) => Channel = Some(Each),
 
@@ -201,14 +207,17 @@ impl Parse::Visit<Operation> for Extractor<'_> {
 
 				_ => {
 					return Err(vec![
-						"a parameter without a binding identifier is outside the vocabulary"
+						"a parameter without a binding identifier is outside \
+						 the vocabulary"
 							.to_string(),
 					]);
 				},
 			};
 
 			let Type = match Each.type_annotation.as_deref() {
-				Some(Annotation) => Slice(self.Text, Annotation.type_annotation.span()),
+				Some(Annotation) => {
+					Slice(self.Text, Annotation.type_annotation.span())
+				},
 
 				None => {
 					return Err(vec![format!(
@@ -233,7 +242,9 @@ impl Parse::Visit<Operation> for Extractor<'_> {
 		}
 
 		let ResultType = match Method.value.return_type.as_deref() {
-			Some(Annotation) => Slice(self.Text, Annotation.type_annotation.span()),
+			Some(Annotation) => {
+				Slice(self.Text, Annotation.type_annotation.span())
+			},
 
 			None => {
 				return Err(vec![format!(
@@ -258,11 +269,7 @@ impl Parse::Visit<Operation> for Extractor<'_> {
 
 			Parameter,
 
-			Outcome:Outcome {
-				Type:ResultType,
-
-				Asynchronous,
-			},
+			Outcome:Outcome { Type:ResultType, Asynchronous },
 
 			Cancellation:Cancellation { ExplicitToken },
 
@@ -279,7 +286,9 @@ fn Constant(
 ) -> Result<Option<String>, Vec<String>> {
 	for Each in &Declaration.declarations {
 		let Declared = match &Each.id {
-			ast::BindingPattern::BindingIdentifier(Identifier) => Identifier.name.as_str(),
+			ast::BindingPattern::BindingIdentifier(Identifier) => {
+				Identifier.name.as_str()
+			},
 
 			_ => continue,
 		};
@@ -293,7 +302,8 @@ fn Constant(
 
 					_ => {
 						return Err(vec![format!(
-							"constant `{Name}` has no string literal initialiser"
+							"constant `{Name}` has no string literal \
+							 initialiser"
 						)]);
 					},
 				}));

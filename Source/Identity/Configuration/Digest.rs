@@ -28,7 +28,9 @@ use super::super::{Digest, Domain, Profile, Schema, Seal};
 /// The configuration digest of one value.
 pub fn Fn(
 	Schema:Schema::Type,
+
 	Profile:Profile::Enum,
+
 	Configuration:&super::Struct,
 ) -> Digest::Type {
 	let Name = Domain::Name::Fn(

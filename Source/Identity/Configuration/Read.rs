@@ -62,8 +62,11 @@ const Unresolved:[&str; 5] =
 /// Read one compilation's configuration, as a value and its domain.
 pub fn Fn<Lookup:Fn(&str) -> Option<String>>(
 	Schema:Schema::Type,
+
 	Profile:Profile::Enum,
+
 	Inventory:&Inventory::Struct,
+
 	Lookup:Lookup,
 ) -> super::super::Error::Result::Type<(Struct, Domain::Struct)> {
 	let Stated = Declared(Inventory, &Lookup);
@@ -113,6 +116,7 @@ pub fn Fn<Lookup:Fn(&str) -> Option<String>>(
 /// is never asked for, and a field read below can only answer from this list.
 fn Declared<Lookup:Fn(&str) -> Option<String>>(
 	Inventory:&Inventory::Struct,
+
 	Lookup:&Lookup,
 ) -> Vec<(String, Option<String>)> {
 	Inventory
@@ -125,6 +129,7 @@ fn Declared<Lookup:Fn(&str) -> Option<String>>(
 /// One variable the caller states, or the refusal that says it did not.
 fn Variable(
 	Stated:&[(String, Option<String>)],
+
 	Name:&str,
 ) -> super::super::Error::Result::Type<String> {
 	match Stated.iter().find(|Each| Each.0 == Name) {

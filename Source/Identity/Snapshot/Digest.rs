@@ -31,7 +31,9 @@ use super::super::{Digest, Domain, Profile, Schema, Seal};
 /// The revision digest of one snapshot.
 pub fn Fn(
 	Schema:Schema::Type,
+
 	Profile:Profile::Enum,
+
 	Snapshot:&super::Struct,
 ) -> Digest::Type {
 	let Name =

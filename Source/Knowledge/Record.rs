@@ -25,4 +25,9 @@
 /// The schema every metadata record is written against.
 pub const SCHEMA:&str = "Land.Knowledge.Metadata/0";
 
+/// The schema every receipt record is written against.
+pub const RECEIPT_SCHEMA:&str = "Land.Knowledge.Receipt/0";
+
 pub mod Metadata;
+
+pub mod Receipt;

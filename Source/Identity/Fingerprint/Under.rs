@@ -30,6 +30,7 @@ use super::super::{Digest, Domain, Profile, Seal};
 /// The full build key of one record, under one profile.
 pub fn Fn(
 	Profile:Profile::Enum,
+
 	Identity:&super::super::Struct,
 ) -> Digest::Type {
 	let Name = Domain::Name::Fn(

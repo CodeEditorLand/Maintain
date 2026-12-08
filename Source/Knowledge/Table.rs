@@ -15,8 +15,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A table built at runtime: every definition is a constant, so a name
-//!   cannot depend on the data being written.
+//! - A table built at runtime: every definition is a constant, so a name cannot
+//!   depend on the data being written.
 //! - A second value encoding: values are canonical JSON bytes, the same bytes
 //!   the identity kernel seals.
 //! - An open family: adding a record family is a constant here and a reader

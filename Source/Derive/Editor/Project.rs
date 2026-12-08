@@ -181,8 +181,8 @@ pub struct Type {
 	/// Every member of the upstream class, lowered or refused.
 	pub Operation:Vec<Operation>,
 
-	/// Three digests over this projection, so a consumer can tell which kind of
-	/// change invalidated it.
+	/// Three digests over this projection, so a consumer can tell which kind
+	/// of change invalidated it.
 	#[serde(default)]
 	pub Fingerprint:Fingerprint,
 
@@ -197,10 +197,10 @@ pub struct Type {
 	/// The service, when the declaration is a `createDecorator` binding rather
 	/// than a type.
 	///
-	/// A service is an identity, not a shape: `createDecorator<ICommandService>`
-	/// names the contract, and the string is the key the dependency graph looks
-	/// up. Emitting it as a struct would lose the identity; emitting it as
-	/// nothing would lose the contract.
+	/// A service is an identity, not a shape:
+	/// `createDecorator<ICommandService>` names the contract, and the string
+	/// is the key the dependency graph looks up. Emitting it as a struct would
+	/// lose the identity; emitting it as nothing would lose the contract.
 	#[serde(default)]
 	pub Service:Option<Service>,
 }
@@ -217,23 +217,24 @@ pub struct Service {
 	/// exactly as written.
 	pub Identity:String,
 
-	/// The contract the decorator was parameterised with, e.g. `ICommandService`.
+	/// The contract the decorator was parameterised with, e.g.
+	/// `ICommandService`.
 	pub Contract:String,
 }
 
 /// Three digests over one projection, so invalidation can be scoped.
 ///
 /// A comment change must not invalidate a generated executable; a comparison
-/// change must. One digest cannot tell those apart, so there are three. They are
-/// deliberately not a Salsa revision: this is the durable fact a later Salsa
-/// session would compare against, not the session itself.
+/// change must. One digest cannot tell those apart, so there are three. They
+/// are deliberately not a Salsa revision: this is the durable fact a later
+/// Salsa session would compare against, not the session itself.
 #[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
 pub struct Fingerprint {
 	/// The source text, byte for byte.
 	pub Source:u64,
 
-	/// The lowered behaviour, with spans and notes excluded, so moving a member
-	/// or reflowing a comment does not read as a behavioural change.
+	/// The lowered behaviour, with spans and notes excluded, so moving a
+	/// member or reflowing a comment does not read as a behavioural change.
 	pub Behaviour:u64,
 
 	/// The declared surface: type names, field types, parameter and result
@@ -242,8 +243,8 @@ pub struct Fingerprint {
 
 	/// The comment text, in source order.
 	///
-	/// Separate from `Source` so a documentation-only change can be told from a
-	/// whitespace change: both move `Source`, only one moves this.
+	/// Separate from `Source` so a documentation-only change can be told from
+	/// a whitespace change: both move `Source`, only one moves this.
 	pub Documentation:u64,
 }
 
@@ -350,9 +351,9 @@ pub struct Operation {
 	/// The base type this operation is inherited from, when it is.
 	///
 	/// An inherited instance operation is not copied: the consumer emits one
-	/// forwarding function that builds the base value from the flattened fields
-	/// and calls the base's own realisation. A copy would duplicate behaviour
-	/// and let the two drift.
+	/// forwarding function that builds the base value from the flattened
+	/// fields and calls the base's own realisation. A copy would duplicate
+	/// behaviour and let the two drift.
 	#[serde(default)]
 	pub Delegate:Option<String>,
 

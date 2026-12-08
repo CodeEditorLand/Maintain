@@ -19,16 +19,30 @@
 //!   implementation and one set of published vectors.
 //! - A caller-chosen namespace: the domain is built from the question, the
 //!   schema and the profile, so a typo cannot create one.
-//! - A physical identity: page layout, file bytes and timestamps are not
-//!   inputs here.
+//! - A physical identity: page layout, file bytes and timestamps are not inputs
+//!   here.
 
 use crate::Identity::{Digest, Domain, Profile, Schema, Seal};
-
-use super::Record::Metadata;
+use super::Record::{Metadata, Receipt};
 
 /// The logical identity of one metadata record.
 pub fn Fn(Profile:Profile::Enum, Value:&Metadata::Type) -> Digest::Type {
-	let Name = Domain::Name::Fn(Domain::Question::Enum::Knowledge, &Schema::Type::CURRENT, Profile);
+	let Name = Domain::Name::Fn(
+		Domain::Question::Enum::Knowledge,
+		&Schema::Type::CURRENT,
+		Profile,
+	);
+
+	Seal::Fn(Profile, &Name, Value)
+}
+
+/// The logical identity of one receipt record.
+pub fn Receipt(Profile:Profile::Enum, Value:&Receipt::Type) -> Digest::Type {
+	let Name = Domain::Name::Fn(
+		Domain::Question::Enum::Knowledge,
+		&Schema::Type::CURRENT,
+		Profile,
+	);
 
 	Seal::Fn(Profile, &Name, Value)
 }

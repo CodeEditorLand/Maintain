@@ -71,6 +71,7 @@ impl Enum {
 	/// published sorted contract and validates the tree it is given.
 	pub fn Canonical(
 		&self,
+
 		Value:&serde_json::Value,
 	) -> Error::Result::Type<String> {
 		match self {
@@ -92,7 +93,9 @@ impl Enum {
 	/// still cannot reach a build key.
 	pub fn Contract(
 		&self,
+
 		Domain:&str,
+
 		Value:&serde_json::Value,
 	) -> Error::Result::Type<Digest::Type> {
 		let Canonical = self.Canonical(Value)?;

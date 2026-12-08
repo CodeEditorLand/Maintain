@@ -35,7 +35,9 @@ use super::{Coverage, Digest, Domain, Inventory, Profile, Schema, Seal};
 /// The dependency resolution of the workspace the package belongs to.
 pub fn Fn(
 	Schema:Schema::Type,
+
 	Profile:Profile::Enum,
+
 	Inventory:&Inventory::Struct,
 ) -> super::Error::Result::Type<Domain::Struct> {
 	let At = match &Inventory.Lock {

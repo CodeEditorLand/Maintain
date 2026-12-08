@@ -51,9 +51,9 @@ use super::{
 		OperationKind,
 		Parameter,
 		Projection,
+		Service,
 		SourceIdentity,
 		Span,
-		Service,
 		Type,
 		Variant,
 	},
@@ -225,11 +225,13 @@ impl Parse::Visit<Found> for Extractor<'_> {
 							match Declaration.id.name.as_str() == self.Type {
 								true => Enum = Some(&**Declaration),
 
-								false => Note.push(format!(
-									"enum `{}` is outside the selected \
-									 scope and was not projected",
-									Declaration.id.name
-								)),
+								false => {
+									Note.push(format!(
+										"enum `{}` is outside the selected \
+										 scope and was not projected",
+										Declaration.id.name
+									))
+								},
 							}
 						},
 
@@ -260,7 +262,8 @@ impl Parse::Visit<Found> for Extractor<'_> {
 
 													Operation:Vec::new(),
 
-													Fingerprint:Fingerprint::default(),
+													Fingerprint:
+														Fingerprint::default(),
 
 													Variant:Vec::new(),
 
@@ -296,104 +299,108 @@ impl Parse::Visit<Found> for Extractor<'_> {
 		let Declaration = match Class {
 			Some(Each) => Each,
 
-			None => match Enum {
-				// An enum is projected as its variants and nothing else: it has
-				// no fields, no operations and no construction. Its numbering is
-				// kept exactly as the source states it, because those numbers
-				// cross a wire.
-				Some(Declaration) => {
-					let mut Variant:Vec<Variant> = Vec::new();
+			None => {
+				match Enum {
+					// An enum is projected as its variants and nothing else: it
+					// has no fields, no operations and no construction. Its
+					// numbering is kept exactly as the source states it,
+					// because those numbers cross a wire.
+					Some(Declaration) => {
+						let mut Variant:Vec<Variant> = Vec::new();
 
-					let mut Symbol = 0usize;
+						let mut Symbol = 0usize;
 
-					for Each in &Declaration.body.members {
-						let Name = match &Each.id {
-							ast::TSEnumMemberName::Identifier(
-								Identifier,
-							) => Identifier.name.as_str().to_string(),
+						for Each in &Declaration.body.members {
+							let Name = match &Each.id {
+								ast::TSEnumMemberName::Identifier(
+									Identifier,
+								) => Identifier.name.as_str().to_string(),
 
-							ast::TSEnumMemberName::String(Text) => {
-								Text.value.as_str().to_string()
+								ast::TSEnumMemberName::String(Text) => {
+									Text.value.as_str().to_string()
+								},
+
+								// A computed member name is not a name the
+								// projection can spell, and an enum whose
+								// variants cannot be named is not one it can
+								// emit.
+								_ => {
+									return Err(vec![
+										"an enum member with a computed name \
+										 is outside the vocabulary"
+											.to_string(),
+									]);
+								},
+							};
+
+							// A string enum states its value as text, and a
+							// numeric one as a number. Both are kept exactly as
+							// written: these values cross a wire.
+							let (Value, Text) = match &Each.initializer {
+								Some(ast::Expression::NumericLiteral(
+									Number,
+								)) => (Number.value as i64, None),
+
+								Some(ast::Expression::StringLiteral(Text)) => {
+									(0, Some(Text.value.as_str().to_string()))
+								},
+
+								_ => {
+									return Err(vec![format!(
+										"variant `{Name}` has no literal \
+										 initialiser: an enum whose values \
+										 the source does not state is not \
+										 projected"
+									)]);
+								},
+							};
+
+							Symbol += 1;
+
+							Variant.push(Variant { Name, Value, Text });
+						}
+
+						return Ok(Found {
+							Module:Module {
+								Type:vec![Type {
+									Name:self.Type.to_string(),
+
+									Span:SpanOf(Declaration.span),
+
+									Extends:None,
+
+									Field:Vec::new(),
+
+									Operation:Vec::new(),
+
+									Fingerprint:Fingerprint::default(),
+
+									Variant,
+
+									Service:None,
+								}],
 							},
 
-							// A computed member name is not a name the
-							// projection can spell, and an enum whose variants
-							// cannot be named is not one it can emit.
-							_ => {
-								return Err(vec![
-									"an enum member with a computed name is \
-									 outside the vocabulary"
-										.to_string(),
-								]);
+							Diagnostic:Diagnostic {
+								Symbol,
+
+								Supported:Symbol,
+
+								Unsupported:0,
+
+								Note,
 							},
-						};
+						});
+					},
 
-						// A string enum states its value as text, and a numeric
-						// one as a number. Both are kept exactly as written:
-						// these values cross a wire.
-						let (Value, Text) = match &Each.initializer {
-							Some(ast::Expression::NumericLiteral(Number)) => {
-								(Number.value as i64, None)
-							},
-
-							Some(ast::Expression::StringLiteral(Text)) => (
-								0,
-								Some(Text.value.as_str().to_string()),
-							),
-
-							_ => {
-								return Err(vec![format!(
-									"variant `{Name}` has no literal \
-									 initialiser: an enum whose values the \
-									 source does not state is not projected"
-								)]);
-							},
-						};
-
-						Symbol += 1;
-
-						Variant.push(Variant { Name, Value, Text });
-					}
-
-					return Ok(Found {
-						Module:Module {
-							Type:vec![Type {
-								Name:self.Type.to_string(),
-
-								Span:SpanOf(Declaration.span),
-
-								Extends:None,
-
-								Field:Vec::new(),
-
-								Operation:Vec::new(),
-
-								Fingerprint:Fingerprint::default(),
-
-								Variant,
-
-								Service:None,
-							}],
-						},
-
-						Diagnostic:Diagnostic {
-							Symbol,
-
-							Supported:Symbol,
-
-							Unsupported:0,
-
-							Note,
-						},
-					});
-				},
-
-				None => {
-					return Err(vec![format!(
-						"no class or enum named `{}` in the selected module",
-						self.Type
-					)]);
-				},
+					None => {
+						return Err(vec![format!(
+							"no class or enum named `{}` in the selected \
+							 module",
+							self.Type
+						)]);
+					},
+				}
 			},
 		};
 
@@ -406,11 +413,14 @@ impl Parse::Visit<Found> for Extractor<'_> {
 		};
 
 		match &Extends {
-			Some(Base) => Note.push(format!(
-				"`{}` extends `{Base}`: its fields are flattened into this \
-				 type, base first; inherited operations are not projected",
-				self.Type
-			)),
+			Some(Base) => {
+				Note.push(format!(
+					"`{}` extends `{Base}`: its fields are flattened into \
+					 this type, base first; inherited operations are not \
+					 projected",
+					self.Type
+				))
+			},
 
 			None => {},
 		}
@@ -442,16 +452,17 @@ impl Parse::Visit<Found> for Extractor<'_> {
 		for Each in &Declaration.body.body {
 			match Each {
 				ast::ClassElement::PropertyDefinition(Property) => {
-					// A static is a class-level value, not instance state. It is
-					// not a field, and counting it makes the type's arity larger
-					// than every constructor's - which then refuses each
-					// construction of it by "field order is the only mapping the
-					// vocabulary can prove".
+					// A static is a class-level value, not instance state. It
+					// is not a field, and counting it makes the type's arity
+					// larger than every constructor's - which then refuses each
+					// construction of it by "field order is the only mapping
+					// the vocabulary can prove".
 					match Property.r#static {
 						true => {
 							Note.push(format!(
-								"a static property is class state, not instance \
-								 state: it is not a field of this type"
+								"a static property is class state, not \
+								 instance state: it is not a field of this \
+								 type"
 							));
 
 							continue;
@@ -498,11 +509,11 @@ impl Parse::Visit<Found> for Extractor<'_> {
 					match Method.kind {
 						ast::MethodDefinitionKind::Constructor => {
 							// TypeScript's constructor parameter properties
-							// declare fields: `constructor(public start: number)`
-							// is both a field and an assignment. A class whose
-							// whole state is parameter properties otherwise
-							// projects with no fields at all, and every
-							// construction of it refuses on arity.
+							// declare fields: `constructor(public start:
+							// number)` is both a field and an assignment. A
+							// class whose whole state is parameter properties
+							// otherwise projects with no fields at all, and
+							// every construction of it refuses on arity.
 							let mut Declared = 0usize;
 
 							for Each in &Method.value.params.items {
@@ -607,10 +618,11 @@ impl Parse::Visit<Found> for Extractor<'_> {
 							.type_parameters
 							.as_ref()
 							.map(|Each| {
-								Each
-									.params
+								Each.params
 									.iter()
-									.map(|One| One.name.name.as_str().to_string())
+									.map(|One| {
+										One.name.name.as_str().to_string()
+									})
 									.collect()
 							})
 							.unwrap_or_default(),
@@ -627,16 +639,20 @@ impl Parse::Visit<Found> for Extractor<'_> {
 		// struct then needs no base field and no delegation for field access,
 		// and `Inherited` still lets a reader tell the two apart.
 		if let Some(Base) = &Extends {
-			if let Some(Found) = self.Known.iter().find(|Each| Each.Name == *Base) {
+			if let Some(Found) =
+				self.Known.iter().find(|Each| Each.Name == *Base)
+			{
 				let mut Inherited:Vec<Field> = Found
 					.Field
 					.iter()
-					.map(|Each| Field {
-						Name:Each.Name.clone(),
+					.map(|Each| {
+						Field {
+							Name:Each.Name.clone(),
 
-						Type:Each.Type.clone(),
+							Type:Each.Type.clone(),
 
-						Inherited:true,
+							Inherited:true,
+						}
 					})
 					.collect();
 
@@ -679,15 +695,13 @@ impl Parse::Visit<Found> for Extractor<'_> {
 			}
 
 			let (Parameter, Body, Unsupported, Return) = Attempt(
-				Definition, &Realised, &Field, self.Known,				&Signature, self.Type,
+				Definition, &Realised, &Field, self.Known, &Signature,
+				self.Type,
 			);
 
 			match &Unsupported {
 				None => {
-					Realised.insert(
-						Definition.Name.clone(),
-						Return.clone(),
-					);
+					Realised.insert(Definition.Name.clone(), Return.clone());
 				},
 
 				Some(Reason) => {
@@ -729,15 +743,13 @@ impl Parse::Visit<Found> for Extractor<'_> {
 			}
 
 			let (Parameter, Body, Unsupported, Return) = Attempt(
-				Definition, &Realised, &Field, self.Known,				&Signature, self.Type,
+				Definition, &Realised, &Field, self.Known, &Signature,
+				self.Type,
 			);
 
 			match &Unsupported {
 				None => {
-					Realised.insert(
-						Definition.Name.clone(),
-						Return.clone(),
-					);
+					Realised.insert(Definition.Name.clone(), Return.clone());
 				},
 
 				Some(Reason) => {
@@ -769,7 +781,8 @@ impl Parse::Visit<Found> for Extractor<'_> {
 			});
 		}
 
-		let mut Operations:Vec<Operation> = Slot.into_iter().flatten().collect();
+		let mut Operations:Vec<Operation> =
+			Slot.into_iter().flatten().collect();
 
 		// An inherited instance operation is forwarded, not copied. Statics are
 		// already free functions in the consumer's scope, so only instance
@@ -789,27 +802,29 @@ impl Parse::Visit<Found> for Extractor<'_> {
 								.iter()
 								.any(|One| One.Name == Each.Name)
 					})
-					.map(|Each| Operation {
-						Name:Each.Name.clone(),
+					.map(|Each| {
+						Operation {
+							Name:Each.Name.clone(),
 
-						Span:Each.Span,
+							Span:Each.Span,
 
-						Kind:OperationKind::Instance,
+							Kind:OperationKind::Instance,
 
-						Parameter:Each.Parameter.clone(),
+							Parameter:Each.Parameter.clone(),
 
-						Return:Each.Return.clone(),
+							Return:Each.Return.clone(),
 
-						Body:None,
+							Body:None,
 
-						Delegate:Some(Base.clone()),
+							Delegate:Some(Base.clone()),
 
-						// The delegate forwards to the base's own realisation,
-						// which carries its own parameters; the forwarding
-						// function declares none.
-						TypeParameter:Vec::new(),
+							// The delegate forwards to the base's own
+							// realisation, which carries its own parameters;
+							// the forwarding function declares none.
+							TypeParameter:Vec::new(),
 
-						Unsupported:None,
+							Unsupported:None,
+						}
 					})
 					.collect();
 
@@ -911,8 +926,8 @@ fn Attempt(
 
 	// A *parameter* type the consumer cannot spell refuses the member here, not
 	// fails its build later. A *result* type is different: when the source
-	// states none, the single returned expression states it, and reading that is
-	// derivation rather than a guess.
+	// states none, the single returned expression states it, and reading that
+	// is derivation rather than a guess.
 	let Unspellable = Definition
 		.Parameter
 		.iter()
@@ -928,10 +943,12 @@ fn Attempt(
 			)
 		},
 
-		(false, Some(Type)) => Some(format!(
-			"parameter `{Type}` has no native representation, so this member \
-			 cannot be emitted"
-		)),
+		(false, Some(Type)) => {
+			Some(format!(
+				"parameter `{Type}` has no native representation, so this \
+				 member cannot be emitted"
+			))
+		},
 
 		(false, None) => None,
 	};
@@ -1000,7 +1017,9 @@ fn Attempt(
 	};
 
 	match Refusal {
-		Some(Reason) => (Parameter, None, Some(Reason), Definition.Return.clone()),
+		Some(Reason) => {
+			(Parameter, None, Some(Reason), Definition.Return.clone())
+		},
 
 		None => {
 			match Lower::Block(&Body.statements, &Scope) {
@@ -1011,12 +1030,7 @@ fn Attempt(
 						Declared.as_str(),
 						"Any" | "Unknown" | "Unsupported"
 					) {
-						return (
-							Parameter,
-							Some(Instructions),
-							None,
-							Declared,
-						);
+						return (Parameter, Some(Instructions), None, Declared);
 					}
 
 					let mut Returned:Vec<Expression> = Vec::new();
@@ -1026,46 +1040,55 @@ fn Attempt(
 					match Returned.as_slice() {
 						// One return states the type; the source simply did
 						// not repeat it.
-						[Only] => match Scope.TypeOf(Only) {
-							Some(Type) => {
-								(Parameter, Some(Instructions), None, Type)
-							},
+						[Only] => {
+							match Scope.TypeOf(Only) {
+								Some(Type) => {
+									(Parameter, Some(Instructions), None, Type)
+								},
 
-							None => (
-								Parameter,
-								None,
-								Some(format!(
-									"the member declares no result type \
-									 and its returned expression has no \
-									 type this projection can name"
-								)),
-								Declared,
-							),
+								None => {
+									(
+										Parameter,
+										None,
+										Some(format!(
+											"the member declares no result \
+											 type and its returned expression \
+											 has no type this projection can \
+											 name"
+										)),
+										Declared,
+									)
+								},
+							}
 						},
 
 						// More than one return is a union, and a union the
 						// source never wrote is not one this vocabulary will
 						// invent.
-						_ => (
-							Parameter,
-							None,
-							Some(format!(
-								"the member declares no result type and its \
-								 body returns {} expressions: the vocabulary \
-								 will not invent a union",
-								Returned.len()
-							)),
-							Declared,
-						),
+						_ => {
+							(
+								Parameter,
+								None,
+								Some(format!(
+									"the member declares no result type and \
+									 its body returns {} expressions: the \
+									 vocabulary will not invent a union",
+									Returned.len()
+								)),
+								Declared,
+							)
+						},
 					}
 				},
 
-				Err(Why) => (
-					Parameter,
-					None,
-					Some(Why.Reason),
-					Definition.Return.clone(),
-				),
+				Err(Why) => {
+					(
+						Parameter,
+						None,
+						Some(Why.Reason),
+						Definition.Return.clone(),
+					)
+				},
 			}
 		},
 	}
@@ -1157,7 +1180,10 @@ pub fn Import(Text:&str, Path:&str) -> Result<Vec<Import>, Vec<String>> {
 struct Imports;
 
 impl Parse::Visit<Vec<Import>> for Imports {
-	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Vec<Import>, Vec<String>> {
+	fn Fn(
+		&self,
+		Program:&ast::Program<'_>,
+	) -> Result<Vec<Import>, Vec<String>> {
 		let mut Out:Vec<Import> = Vec::new();
 
 		for Each in &Program.body {
@@ -1189,9 +1215,9 @@ impl Parse::Visit<Vec<Import>> for Imports {
 						Identifier.name.as_str()
 					},
 
-					ast::ModuleExportName::IdentifierReference(
-						Identifier,
-					) => Identifier.name.as_str(),
+					ast::ModuleExportName::IdentifierReference(Identifier) => {
+						Identifier.name.as_str()
+					},
 
 					ast::ModuleExportName::StringLiteral(Literal) => {
 						Literal.value.as_str()
@@ -1239,9 +1265,7 @@ impl Parse::Visit<bool> for Probe<'_> {
 			};
 
 			match &Declaration.id {
-				Some(Identifier)
-					if Identifier.name.as_str() == self.Type =>
-				{
+				Some(Identifier) if Identifier.name.as_str() == self.Type => {
 					return Ok(true);
 				},
 
@@ -1260,10 +1284,11 @@ fn SpanOf(Each:oxc_span::Span) -> Span {
 
 /// The service one exported binding declares, when it declares one.
 ///
-/// `export const ICommandService = createDecorator<ICommandService>('commandService')`
-/// is three facts at once: a name, a contract and an identity. All three are
-/// kept, because the identity is the value the dependency graph looks up and the
-/// contract is the only thing that says what the service offers.
+/// `export const ICommandService =
+/// createDecorator<ICommandService>('commandService')` is three facts at once:
+/// a name, a contract and an identity. All three are kept, because the identity
+/// is the value the dependency graph looks up and the contract is the only
+/// thing that says what the service offers.
 ///
 /// Anything that is not that exact shape returns nothing rather than a partial
 /// service: a binding that merely mentions `createDecorator` is not one.
@@ -1289,23 +1314,21 @@ fn Decorator(Each:&ast::VariableDeclarator<'_>) -> Option<Service> {
 		_ => return None,
 	}
 
-	let Contract = match Call
-		.type_arguments
-		.as_ref()
-		.and_then(|Each| Each.params.first())
-	{
-		Some(ast::TSType::TSTypeReference(Reference)) => {
-			match &Reference.type_name {
-				ast::TSTypeName::IdentifierReference(Identifier) => {
-					Identifier.name.as_str().to_string()
-				},
+	let Contract =
+		match Call.type_arguments.as_ref().and_then(|Each| Each.params.first())
+		{
+			Some(ast::TSType::TSTypeReference(Reference)) => {
+				match &Reference.type_name {
+					ast::TSTypeName::IdentifierReference(Identifier) => {
+						Identifier.name.as_str().to_string()
+					},
 
-				_ => return None,
-			}
-		},
+					_ => return None,
+				}
+			},
 
-		_ => return None,
-	};
+			_ => return None,
+		};
 
 	let Identity = match Call.arguments.first() {
 		Some(ast::Argument::StringLiteral(Text)) => {
@@ -1318,7 +1341,8 @@ fn Decorator(Each:&ast::VariableDeclarator<'_>) -> Option<Service> {
 	Some(Service { Name, Identity, Contract })
 }
 
-/// The carried type one reference name denotes, applying the interface collapse.
+/// The carried type one reference name denotes, applying the interface
+/// collapse.
 ///
 /// `IPosition` names `Position` because the interface and the class project to
 /// one owned struct. The rule holds for a dependency's interface too: `Range`
@@ -1326,7 +1350,8 @@ fn Decorator(Each:&ast::VariableDeclarator<'_>) -> Option<Service> {
 fn Collapse(Name:&str, Selected:&str, Known:&[Type]) -> String {
 	let Bare = Name.strip_prefix('I').unwrap_or(Name);
 
-	let Carried = Bare == Selected || Known.iter().any(|Each| Each.Name == Bare);
+	let Carried =
+		Bare == Selected || Known.iter().any(|Each| Each.Name == Bare);
 
 	match Carried && Bare.len() < Name.len() {
 		true => Bare.to_string(),
@@ -1339,13 +1364,7 @@ fn Collapse(Name:&str, Selected:&str, Known:&[Type]) -> String {
 ///
 /// Any other union - two records, a string literal set, an intersection - is
 /// outside the vocabulary and refuses rather than becoming a guess.
-fn Union_(
-	Union:&ast::TSUnionType<'_>,
-
-	Selected:&str,
-
-	Known:&[Type],
-) -> String {
+fn Union_(Union:&ast::TSUnionType<'_>, Selected:&str, Known:&[Type]) -> String {
 	let mut Inner:Option<&ast::TSType<'_>> = None;
 
 	let mut Absent = false;
@@ -1458,15 +1477,17 @@ fn TypeOf(
 		// An array is an ordered, growable sequence on both sides. The element
 		// goes through the same rules, so `Position[]` becomes `Vec<Position>`
 		// and `number[]` becomes `Vec<U32>`.
-		ast::TSType::TSArrayType(Array) => format!(
-			"Vec<{}>",
-			TypeOf(&Array.element_type, Selected, Site, Known)
-		),
+		ast::TSType::TSArrayType(Array) => {
+			format!(
+				"Vec<{}>",
+				TypeOf(&Array.element_type, Selected, Site, Known)
+			)
+		},
 
 		// `readonly T[]` restricts mutation; it does not name a different type.
 		// The operator is dropped and the inner type decides, because what the
-		// type *is* and what may be done to it are separate questions - and only
-		// the first one is being answered here.
+		// type *is* and what may be done to it are separate questions - and
+		// only the first one is being answered here.
 		ast::TSType::TSTypeOperatorType(Operator) => {
 			TypeOf(&Operator.type_annotation, Selected, Site, Known)
 		},

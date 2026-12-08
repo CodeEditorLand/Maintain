@@ -119,6 +119,7 @@ fn Nothing(Text:&str) -> Result<(), String> {
 impl Serialize for Enum {
 	fn serialize<Each:Serializer>(
 		&self,
+
 		Serializer:Each,
 	) -> Result<Each::Ok, Each::Error> {
 		use serde::ser::SerializeStruct;

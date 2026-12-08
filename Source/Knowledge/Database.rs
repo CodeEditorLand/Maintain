@@ -27,8 +27,7 @@ use std::path::Path;
 
 use redb::{ReadableDatabase, ReadableTable, TableDefinition};
 
-use crate::Runtime::Error::Enum;
-use crate::Runtime::Error::Result;
+use crate::Runtime::Error::{Enum, Result};
 
 /// One open knowledge database.
 pub struct Type {
@@ -38,16 +37,16 @@ pub struct Type {
 impl Type {
 	/// Create a database at this path.
 	pub fn Fn(Path:&Path) -> Result::Type<Type> {
-		let Inner =
-			redb::Database::create(Path).map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
+		let Inner = redb::Database::create(Path)
+			.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
 
 		Ok(Type { Inner })
 	}
 
 	/// Open an existing database at this path.
 	pub fn Open(Path:&Path) -> Result::Type<Type> {
-		let Inner =
-			redb::Database::open(Path).map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
+		let Inner = redb::Database::open(Path)
+			.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
 
 		Ok(Type { Inner })
 	}
@@ -55,8 +54,11 @@ impl Type {
 	/// Write one canonical record and commit before returning.
 	pub fn Write(
 		&self,
+
 		Table:TableDefinition<'static, &'static str, &'static [u8]>,
+
 		Key:&str,
+
 		Value:&[u8],
 	) -> Result::Type<()> {
 		let Transaction = self
@@ -73,15 +75,15 @@ impl Type {
 				.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
 		}
 
-		Transaction
-			.commit()
-			.map_err(|Each| Enum::Knowledge(format!("{Each}")))
+		Transaction.commit().map_err(|Each| Enum::Knowledge(format!("{Each}")))
 	}
 
 	/// Read one canonical record, or `None` when the key is absent.
 	pub fn Read(
 		&self,
+
 		Table:TableDefinition<'static, &'static str, &'static [u8]>,
+
 		Key:&str,
 	) -> Result::Type<Option<Vec<u8>>> {
 		let Transaction = self
@@ -93,9 +95,8 @@ impl Type {
 			.open_table(Table)
 			.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
 
-		let Value = Each
-			.get(Key)
-			.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
+		let Value =
+			Each.get(Key).map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
 
 		match Value {
 			Some(Guard) => Ok(Some(Guard.value().to_vec())),

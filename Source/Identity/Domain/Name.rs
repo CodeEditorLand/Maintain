@@ -36,7 +36,9 @@ pub struct Type(String);
 /// The namespace of one question, at one schema, under one profile.
 pub fn Fn(
 	Question:super::Question::Enum,
+
 	Schema:&Schema::Type,
+
 	Profile:Profile::Enum,
 ) -> Type {
 	let Name = match (Schema.Value(), Profile) {

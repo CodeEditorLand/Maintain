@@ -66,6 +66,7 @@ impl std::fmt::Display for Type {
 impl Serialize for Type {
 	fn serialize<Each:Serializer>(
 		&self,
+
 		Serializer:Each,
 	) -> Result<Each::Ok, Each::Error> {
 		Serializer.serialize_u32(self.0)

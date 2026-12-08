@@ -28,6 +28,7 @@
 #[salsa::tracked]
 pub fn Fn(
 	Database:&dyn super::Database::Db,
+
 	Input:super::Input::Struct,
 ) -> crate::Identity::Digest::Type {
 	crate::Identity::Fingerprint::Fn(Input.Record(Database))

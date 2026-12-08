@@ -17,8 +17,8 @@
 //! - A free-form scope: the set is closed, and adding a fourth is a variant
 //!   every `match` answers for.
 //! - A synonym: `Map` is the global knowledge, `Plan` the projection, `Export`
-//!   the evidence; a second word for any of them would let two scopes claim
-//!   one database.
+//!   the evidence; a second word for any of them would let two scopes claim one
+//!   database.
 
 /// One ownership scope of a knowledge database.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

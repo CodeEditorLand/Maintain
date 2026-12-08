@@ -23,13 +23,16 @@
 
 use std::path::PathBuf;
 
-use Maintain::Identity::Profile;
-use Maintain::Knowledge::{Database, Identity, Reader, Record, Scope, Table};
+use Maintain::{
+	Identity::Profile,
+	Knowledge::{Database, Identity, Reader, Record, Scope, Table},
+};
 
 /// Write, close, reopen, read.
 #[test]
 fn RoundTrip() {
-	let Root:PathBuf = std::env::temp_dir().join("Maintain-Knowledge-RoundTrip.redb");
+	let Root:PathBuf =
+		std::env::temp_dir().join("Maintain-Knowledge-RoundTrip.redb");
 
 	let _ = std::fs::remove_file(&Root);
 
@@ -37,16 +40,17 @@ fn RoundTrip() {
 
 	let Each = Record::Metadata::Type {
 		Schema:"Land.Knowledge.Metadata/0".to_string(),
+
 		Scope:Scope::Enum::Map.Text().to_string(),
+
 		Derivation:"Test".to_string(),
+
 		Projection:"Test".to_string(),
 	};
 
 	let Bytes = serde_json::to_vec(&Each).expect("the record is serialisable");
 
-	let Key = Identity::Fn(Profile::Enum::Declared, &Each)
-		.Text()
-		.to_string();
+	let Key = Identity::Fn(Profile::Enum::Declared, &Each).Text().to_string();
 
 	assert_eq!(Key.len(), 64, "a logical identity is a full SHA-256 digest");
 
@@ -65,7 +69,8 @@ fn RoundTrip() {
 
 	assert_eq!(Read, Bytes);
 
-	let Opened = Reader::Fn(&Root, Scope::Enum::Map).expect("the database is a Map");
+	let Opened =
+		Reader::Fn(&Root, Scope::Enum::Map).expect("the database is a Map");
 
 	assert_eq!(Opened.Metadata().Derivation, "Test");
 
@@ -75,7 +80,8 @@ fn RoundTrip() {
 /// A database that cannot state its schema or scope is not a Plan.
 #[test]
 fn reader_refuses_a_database_without_metadata() {
-	let Root:PathBuf = std::env::temp_dir().join("Maintain-Knowledge-Reader.redb");
+	let Root:PathBuf =
+		std::env::temp_dir().join("Maintain-Knowledge-Reader.redb");
 
 	let _ = std::fs::remove_file(&Root);
 
