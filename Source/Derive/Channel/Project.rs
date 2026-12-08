@@ -18,6 +18,8 @@ pub mod Call;
 
 pub mod Event;
 
+pub mod Relay;
+
 pub mod Route;
 
 /// The record schema these values are written against.

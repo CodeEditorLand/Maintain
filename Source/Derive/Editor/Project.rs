@@ -615,6 +615,23 @@ pub enum Expression {
 		Argument:Vec<Expression>,
 	},
 
+	/// A closure value: `(v) => body`.
+	///
+	/// The consumer spells it `Box::new(move |v| body)`, matching the
+	/// `Box<dyn Fn>` representation a callback parameter already has. A lambda is
+	/// a value, so it must be storable and returnable - which is why it is boxed
+	/// rather than left as a bare closure.
+	Lambda {
+		/// The parameter name, in upstream spelling.
+		Parameter:String,
+
+		/// The parameter's projected type, when the source states one.
+		Type:Option<String>,
+
+		/// The body, lowered with the parameter in scope.
+		Body:Box<Expression>,
+	},
+
 	/// Compare two expressions.
 	Compare {
 		/// Which comparison.

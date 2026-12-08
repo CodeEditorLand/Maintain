@@ -59,6 +59,10 @@ path = "Test/Knowledge/Command.rs"
 name = "Channel"
 path = "Test/Knowledge/Channel.rs"
 
+[[test]]
+name = "Reconcile"
+path = "Test/Knowledge/Reconcile.rs"
+
 [build-dependencies]
 git2 = { workspace = true }
 serde = { workspace = true, features = ["derive"] }

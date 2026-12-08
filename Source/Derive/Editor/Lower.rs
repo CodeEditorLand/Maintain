@@ -814,6 +814,74 @@ pub fn Value_(
 
 		ast::Expression::CallExpression(Call) => Call_(Call, Scope),
 
+		// A lambda is a value: the consumer boxes it, matching the `Box<dyn Fn>`
+		// a callback parameter already has. Its parameter is scoped for the body
+		// only, and its type comes from the annotation when the source states
+		// one - a body that reads the parameter without one refuses, because
+		// nothing in the source says what it is.
+		ast::Expression::ArrowFunctionExpression(Arrow) => {
+			let (Parameter, Type) = match Arrow.params.items.first() {
+				Some(Each) => {
+					let Name = match &Each.pattern {
+						ast::BindingPattern::BindingIdentifier(Identifier) => {
+							Identifier.name.as_str().to_string()
+						},
+
+						_ => {
+							return Err(Refusal::New(
+								"an arrow function whose parameter is not a \
+								 plain name is outside the vocabulary"
+									.to_string(),
+							));
+						},
+					};
+
+					let Type = Each.type_annotation.as_deref().map(|Each| {
+						TypeName(Some(Each), Scope.Owner.as_str(), Site::Parameter, &[])
+					});
+
+					(Name, Type)
+				},
+
+				None => {
+					return Err(Refusal::New(
+						"an arrow function without a parameter is outside the \
+						 vocabulary"
+							.to_string(),
+					));
+				},
+			};
+
+			let mut Working = Scope.clone();
+
+			Working.Parameter.insert(
+				Parameter.clone(),
+				Type.clone().unwrap_or_else(|| "Any".to_string()),
+			);
+
+			let Body = match Arrow.body.statements.first() {
+				Some(ast::Statement::ExpressionStatement(Expression)) => {
+					Value_(&Expression.expression, &Working)?
+				},
+
+				_ => {
+					return Err(Refusal::New(
+						"an arrow function with a block body is outside the \
+						 vocabulary"
+							.to_string(),
+					));
+				},
+			};
+
+			Ok(Expression::Lambda {
+				Parameter,
+
+				Type,
+
+				Body:Box::new(Body),
+			})
+		},
+
 		ast::Expression::TemplateLiteral(Template) => {
 			Template_(Template, Scope)
 		},

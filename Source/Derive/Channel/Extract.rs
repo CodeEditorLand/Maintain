@@ -22,7 +22,7 @@
 
 use syn::parse::{Parse, ParseStream};
 
-use super::Project::{Call, Event, Route};
+use super::Project::{Call, Event, Relay, Route};
 
 /// Read one event table.
 pub fn Fn(Text:&str, Path:&str, Macro:&str) -> Result<Vec<Event::Struct>, Vec<String>> {
@@ -92,6 +92,94 @@ impl Parse for Table {
 		}
 
 		Ok(Table { Pair })
+	}
+}
+
+/// Read every relay pair in a TypeScript module.
+///
+/// A relay is a two-element array: a channel string and a call whose first
+/// argument is the DOM event. Only that shape is read; anything else is left
+/// out rather than guessed.
+pub fn Relay(Text:&str, Path:&str) -> Result<Vec<Relay::Struct>, Vec<String>> {
+	use crate::Derive::Editor::Parse;
+
+	Parse::Fn(Text, Path, RelayExtractor)
+}
+
+/// The relay selection pass.
+struct RelayExtractor;
+
+impl crate::Derive::Editor::Parse::Visit<Vec<Relay::Struct>> for RelayExtractor {
+	fn Fn(
+		&self,
+		Program:&oxc_ast::ast::Program<'_>,
+	) -> Result<Vec<Relay::Struct>, Vec<String>> {
+		let mut Pairs:Vec<Relay::Struct> = Vec::new();
+
+		for Each in &Program.body {
+			match Each {
+				oxc_ast::ast::Statement::VariableDeclaration(Value) => {
+					for Declarator in &Value.declarations {
+						match &Declarator.init {
+							Some(oxc_ast::ast::Expression::ArrayExpression(Array)) => {
+								Collect(&Array.elements, &mut Pairs)
+							},
+
+							_ => {},
+						}
+					}
+				},
+
+				_ => {},
+			}
+		}
+
+		Ok(Pairs)
+	}
+}
+
+/// Collect the relay pairs from one array of arrays.
+fn Collect<'a>(
+	Elements:&'a [oxc_ast::ast::ArrayExpressionElement<'a>],
+	Pairs:&mut Vec<Relay::Struct>,
+) {
+	for Each in Elements {
+		let Inner = match Each {
+			oxc_ast::ast::ArrayExpressionElement::ArrayExpression(Value) => Value,
+
+			_ => continue,
+		};
+
+		let Source = match Inner.elements.first() {
+			Some(oxc_ast::ast::ArrayExpressionElement::StringLiteral(Value)) => {
+				Value.value.as_str().to_string()
+			},
+
+			_ => continue,
+		};
+
+		let Target = match Inner.elements.get(1) {
+			Some(oxc_ast::ast::ArrayExpressionElement::CallExpression(Value)) => {
+				match Value.arguments.first().and_then(Channel) {
+					Some(Each) => Each.to_string(),
+
+					None => continue,
+				}
+			},
+
+			_ => continue,
+		};
+
+		Pairs.push(Relay::Struct { Source, Target });
+	}
+}
+
+/// The string literal an argument is, when it is one.
+fn Channel(Argument:&oxc_ast::ast::Argument<'_>) -> Option<&str> {
+	match Argument {
+		oxc_ast::ast::Argument::StringLiteral(Value) => Some(Value.value.as_str()),
+
+		_ => None,
 	}
 }
 

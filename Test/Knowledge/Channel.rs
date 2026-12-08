@@ -76,4 +76,20 @@ fn Table() {
 		}),
 		"the emitter, the variant and the wire name join into one route"
 	);
+
+	let RelayPath = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+		.join("../../Sky/Source/Function/Sky/Bridge/InstallSimpleRelays.ts");
+
+	let RelayText =
+		std::fs::read_to_string(&RelayPath).expect("the relay table is readable");
+
+	let Pairs = Extract::Relay(&RelayText, "InstallSimpleRelays.ts")
+		.expect("the relays are extracted");
+
+	assert!(
+		Pairs.iter().any(|Each| {
+			Each.Source == "sky://input-box/show" && Each.Target == "cel:input-box:show"
+		}),
+		"the listener side forwards the emitted channel to a DOM event"
+	);
 }

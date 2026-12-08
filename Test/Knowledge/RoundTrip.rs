@@ -31,8 +31,10 @@ use Maintain::{
 /// Write, close, reopen, read.
 #[test]
 fn RoundTrip() {
-	let Root:PathBuf =
-		std::env::temp_dir().join("Maintain-Knowledge-RoundTrip.redb");
+	let Root:PathBuf = std::env::temp_dir().join(format!(
+		"Maintain-Knowledge-RoundTrip-{}",
+		std::process::id()
+	));
 
 	let _ = std::fs::remove_file(&Root);
 
@@ -80,8 +82,10 @@ fn RoundTrip() {
 /// A database that cannot state its schema or scope is not a Plan.
 #[test]
 fn reader_refuses_a_database_without_metadata() {
-	let Root:PathBuf =
-		std::env::temp_dir().join("Maintain-Knowledge-Reader.redb");
+	let Root:PathBuf = std::env::temp_dir().join(format!(
+		"Maintain-Knowledge-Reader-{}",
+		std::process::id()
+	));
 
 	let _ = std::fs::remove_file(&Root);
 
