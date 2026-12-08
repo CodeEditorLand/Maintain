@@ -47,6 +47,10 @@ path = "Test/Knowledge/RoundTrip.rs"
 name = "Extraction"
 path = "Test/Knowledge/Extraction.rs"
 
+[[test]]
+name = "Track"
+path = "Test/Knowledge/Track.rs"
+
 [build-dependencies]
 git2 = { workspace = true }
 serde = { workspace = true, features = ["derive"] }

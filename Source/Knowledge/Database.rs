@@ -3,8 +3,8 @@
 //! ## What this is
 //!
 //! The storage boundary over one redb file: create or open it, write one
-//! canonical record in a committed transaction, and read one record back as
-//! bytes.
+//! record or one record set in a single committed transaction, and read one
+//! record back as bytes.
 //!
 //! ## Why it exists
 //!
@@ -73,6 +73,38 @@ impl Type {
 
 			Each.insert(Key, Value)
 				.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
+		}
+
+		Transaction.commit().map_err(|Each| Enum::Knowledge(format!("{Each}")))
+	}
+
+	/// Write a record set and commit once, so a reader sees all of it or none.
+	///
+	/// Publication is the unit: two records written separately can be observed
+	/// between the two commits, and an interrupted run leaves half a Plan.
+	pub fn Publish(
+		&self,
+
+		Entries:&[(
+			TableDefinition<'static, &'static str, &'static [u8]>,
+			&str,
+			&[u8],
+		)],
+	) -> Result::Type<()> {
+		let Transaction = self
+			.Inner
+			.begin_write()
+			.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
+
+		{
+			for (Table, Key, Value) in Entries {
+				let mut Each = Transaction
+					.open_table(*Table)
+					.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
+
+				Each.insert(*Key, *Value)
+					.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
+			}
 		}
 
 		Transaction.commit().map_err(|Each| Enum::Knowledge(format!("{Each}")))

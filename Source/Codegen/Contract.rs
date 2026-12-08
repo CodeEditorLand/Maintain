@@ -157,9 +157,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 			let Store = Database::Type::Fn(&Plan)?;
 
-			Store.Write(Table::Metadata, Table::MetadataKey, &MetadataBytes)?;
-
-			Store.Write(Table::Operation, &Key, &Bytes)?;
+			Store.Publish(&[
+				(Table::Metadata, Table::MetadataKey, MetadataBytes.as_slice()),
+				(Table::Operation, Key.as_str(), Bytes.as_slice()),
+			])?;
 
 			for Each in &Places {
 				match Each.parent() {
