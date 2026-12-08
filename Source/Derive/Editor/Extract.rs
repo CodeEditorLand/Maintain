@@ -610,7 +610,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 								Each
 									.params
 									.iter()
-									.map(|One| One.name.as_str().to_string())
+									.map(|One| One.name.name.as_str().to_string())
 									.collect()
 							})
 							.unwrap_or_default(),
@@ -803,6 +803,11 @@ impl Parse::Visit<Found> for Extractor<'_> {
 						Body:None,
 
 						Delegate:Some(Base.clone()),
+
+						// The delegate forwards to the base's own realisation,
+						// which carries its own parameters; the forwarding
+						// function declares none.
+						TypeParameter:Vec::new(),
 
 						Unsupported:None,
 					})
