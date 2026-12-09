@@ -22,7 +22,7 @@ use std::path::{Path, PathBuf};
 
 use Maintain::{
 	Identity::{Digest, Profile},
-	Knowledge::{Database, Export, Reconcile, Record, Scope, Table},
+	Knowledge::{Database, Export, Reader, Reconcile, Record, Scope, Table},
 };
 
 /// The artifact every receipt in these fixtures names, relative to the root.
@@ -106,7 +106,7 @@ fn Receipt(Root:&Path, Identities:&[&str]) {
 
 			Element:"Test".to_string(),
 
-			Projection:"IPC".to_string(),
+			Projection:Projection(Root),
 
 			Operation:Each.to_string(),
 
@@ -132,7 +132,7 @@ fn WriteFailedReceipt(Root:&Path, Identity:&str) {
 
 		Element:"Test".to_string(),
 
-		Projection:"IPC".to_string(),
+		Projection:Projection(Root),
 
 		Operation:Identity.to_string(),
 
@@ -141,6 +141,33 @@ fn WriteFailedReceipt(Root:&Path, Identity:&str) {
 		Bytes:0,
 
 		Status:"Failed".to_string(),
+
+		Evidence:"Test".to_string(),
+	};
+
+	Export::Fn(Root, &Value).expect("the receipt is written");
+}
+
+/// Write a v1 receipt: the family name without a generation.
+fn WriteLegacyReceipt(Root:&Path, Identity:&str) {
+	let Attempt = WriteArtifact(Root);
+
+	let Value = Record::Receipt::Type {
+		Schema:Record::RECEIPT_SCHEMA.to_string(),
+
+		Attempt,
+
+		Element:"Test".to_string(),
+
+		Projection:"IPC".to_string(),
+
+		Operation:Identity.to_string(),
+
+		Artifact:Artifact.to_string(),
+
+		Bytes:Body.len() as u64,
+
+		Status:"Generated".to_string(),
 
 		Evidence:"Test".to_string(),
 	};
@@ -179,6 +206,11 @@ fn WriteForeignReceipt(Root:&Path, Identity:&str) {
 fn Root(Name:&str) -> PathBuf {
 	std::env::temp_dir()
 		.join(format!("Maintain-Reconcile-{}-{Name}", std::process::id()))
+}
+
+/// The projection string a receipt must carry for the Plan under `Root`.
+fn Projection(Root:&Path) -> String {
+	Reconcile::Projection(Root).expect("the projection is computable")
 }
 
 /// A matching pair reports no difference.
@@ -287,6 +319,63 @@ fn SupersededAttempt() {
 	let _ = std::fs::remove_dir_all(&Each);
 }
 
+/// A receipt from one generation of `IPC` cannot satisfy the next.
+#[test]
+fn SameNameDifferentGenerationIsRefused() {
+	let Each = Root("generation");
+
+	let _ = std::fs::remove_dir_all(&Each);
+
+	Plan(&Each, &["A"]);
+
+	Receipt(&Each, &["A"]);
+
+	let First = Reconcile::Fn(&Each).expect("the pair reconciles");
+
+	assert!(First.Missing.is_empty(), "the first generation is satisfied");
+
+	// The selection changes; the file keeps its name.
+	Plan(&Each, &["B"]);
+
+	let Second = Reconcile::Fn(&Each).expect("the pair reconciles");
+
+	assert_eq!(
+		Second.Foreign,
+		vec!["A".to_string()],
+		"the receipt names another generation"
+	);
+
+	assert!(
+		Second.Missing.contains(&"B".to_string()),
+		"the new generation has no receipt"
+	);
+
+	let _ = std::fs::remove_dir_all(&Each);
+}
+
+/// A v1 receipt names the family without a generation; it is reported.
+#[test]
+fn BareNameReceiptIsLegacy() {
+	let Each = Root("legacy");
+
+	let _ = std::fs::remove_dir_all(&Each);
+
+	Plan(&Each, &["A"]);
+
+	WriteLegacyReceipt(&Each, "A");
+
+	let Report = Reconcile::Fn(&Each).expect("the pair reconciles");
+
+	assert_eq!(
+		(Report.Legacy.clone(), Report.Foreign.clone()),
+		(vec!["A".to_string()], Vec::new())
+	);
+
+	assert_eq!(Report.Missing, vec!["A".to_string()]);
+
+	let _ = std::fs::remove_dir_all(&Each);
+}
+
 /// A receipt from another projection never satisfies this Plan.
 #[test]
 fn ForeignProjection() {
@@ -358,4 +447,67 @@ fn UnverifiedArtifact() {
 	assert_eq!(Report.Missing, vec!["A".to_string()]);
 
 	let _ = std::fs::remove_dir_all(&Each);
+}
+
+/// A complete publication removes the records the previous one selected.
+#[test]
+fn ReplaceRemovesStaleRecords() {
+	let Root = Root("replace");
+
+	let _ = std::fs::remove_dir_all(&Root);
+
+	let Directory = Root.join("Target/Knowledge/Plan");
+
+	std::fs::create_dir_all(&Directory).expect("the plan directory is created");
+
+	let Path = Directory.join("IPC.redb");
+
+	let Store = Database::Type::Fn(&Path).expect("the plan opens");
+
+	let Metadata = Record::Metadata::Type {
+		Schema:Record::SCHEMA.to_string(),
+
+		Scope:Scope::Enum::Plan.Text().to_string(),
+
+		Derivation:"Test".to_string(),
+
+		Projection:"IPC".to_string(),
+	};
+
+	let MetadataBytes =
+		serde_json::to_vec(&Metadata).expect("the metadata serialises");
+
+	let First = Bytes("A");
+
+	Store
+		.Replace(
+			&[Table::Operation, Table::Metadata],
+			&[
+				(Table::Metadata, Table::MetadataKey, MetadataBytes.as_slice()),
+				(Table::Operation, "key:A", First.as_slice()),
+			],
+		)
+		.expect("the first plan is published");
+
+	let Second = Bytes("B");
+
+	Store
+		.Replace(
+			&[Table::Operation, Table::Metadata],
+			&[
+				(Table::Metadata, Table::MetadataKey, MetadataBytes.as_slice()),
+				(Table::Operation, "key:B", Second.as_slice()),
+			],
+		)
+		.expect("the second plan is published");
+
+	drop(Store);
+
+	let Plan = Reader::Fn(&Path, Scope::Enum::Plan).expect("the plan reads");
+
+	let Operations = Plan.Each(Table::Operation).expect("the table reads");
+
+	assert_eq!(Operations.len(), 1, "the stale record is gone");
+
+	let _ = std::fs::remove_dir_all(&Root);
 }

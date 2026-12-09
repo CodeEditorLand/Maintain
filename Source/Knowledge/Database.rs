@@ -110,6 +110,52 @@ impl Type {
 		Transaction.commit().map_err(|Each| Enum::Knowledge(format!("{Each}")))
 	}
 
+	/// Publish a **complete** record set: every table named here is emptied
+	/// before the new records are written, in the same transaction.
+	///
+	/// This is the difference between "add these records" and "this is the
+	/// whole Plan". A stale key surviving a regeneration is a record the
+	/// selection no longer contains, and a receipt could then be satisfied by
+	/// evidence about something the Plan does not select.
+	pub fn Replace(
+		&self,
+
+		Tables:&[TableDefinition<'static, &'static str, &'static [u8]>],
+
+		Entries:&[(
+			TableDefinition<'static, &'static str, &'static [u8]>,
+			&str,
+			&[u8],
+		)],
+	) -> Result::Type<()> {
+		let Transaction = self
+			.Inner
+			.begin_write()
+			.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
+
+		{
+			for Table in Tables {
+				let mut Each = Transaction
+					.open_table(*Table)
+					.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
+
+				Each.retain(|_, _| false)
+					.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
+			}
+
+			for (Table, Key, Value) in Entries {
+				let mut Each = Transaction
+					.open_table(*Table)
+					.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
+
+				Each.insert(*Key, *Value)
+					.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
+			}
+		}
+
+		Transaction.commit().map_err(|Each| Enum::Knowledge(format!("{Each}")))
+	}
+
 	/// Read one canonical record, or `None` when the key is absent.
 	pub fn Read(
 		&self,

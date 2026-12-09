@@ -174,7 +174,10 @@ fn Order(Source:&File) -> Result<Vec<String>, Vec<String>> {
 	for Each in &Function.block.stmts {
 		match Each {
 			Stmt::Macro(Value) => {
-				match Value.mac.path.is_ident("Try") {
+				let Attempt = Value.mac.path.is_ident("Try")
+					|| Value.mac.path.is_ident("TryDeclining");
+
+				match Attempt {
 					true => {
 						match Value.mac.parse_body::<syn::Ident>() {
 							Ok(Ident) => Names.push(Ident.to_string()),

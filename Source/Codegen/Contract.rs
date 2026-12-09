@@ -157,6 +157,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 			let Store = Database::Type::Fn(&Plan)?;
 
+			// Incremental: this generator adds one operation per run, so it
+			// cannot claim to publish a complete Plan. A caller that owns the
+			// whole selection must use `Database::Replace`, which empties the
+			// named tables first.
 			Store.Publish(&[
 				(Table::Metadata, Table::MetadataKey, MetadataBytes.as_slice()),
 				(Table::Operation, Key.as_str(), Bytes.as_slice()),

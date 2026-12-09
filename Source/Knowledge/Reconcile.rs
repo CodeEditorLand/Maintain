@@ -72,10 +72,11 @@ pub fn Fn(LandRoot:&Path) -> Type<Record::Reconciliation::Type> {
 		}
 	}
 
-	// The projection a receipt must name is the Plan's own identity: the
-	// generator writes `IPC.redb` for the `IPC` projection, and a receipt
-	// from any other projection is not evidence about this Plan.
-	let Projection = PlanPath
+	// The projection name is a family, not a generation: two `IPC.redb` files
+	// with different selected records are different Plans, and a receipt from
+	// one must not satisfy the other. The generation is a digest over the
+	// Plan's own operation records, so it moves when the selection moves.
+	let Family = PlanPath
 		.file_stem()
 		.and_then(|Each| Each.to_str())
 		.unwrap_or("")
@@ -88,6 +89,10 @@ pub fn Fn(LandRoot:&Path) -> Type<Record::Reconciliation::Type> {
 	let Operation = Plan.Each(Table::Operation)?;
 
 	let Receipt = Export.Each(Table::Receipt)?;
+
+	let Generation = Generation(&Family, &Operation);
+
+	let Projection = format!("{}#{}", Family, Generation);
 
 	let mut Identities:Vec<String> = Vec::new();
 
@@ -106,6 +111,8 @@ pub fn Fn(LandRoot:&Path) -> Type<Record::Reconciliation::Type> {
 
 	let mut Foreign:Vec<String> = Vec::new();
 
+	let mut Legacy:Vec<String> = Vec::new();
+
 	let mut Drifted:Vec<String> = Vec::new();
 
 	let mut Unverified:Vec<String> = Vec::new();
@@ -117,11 +124,23 @@ pub fn Fn(LandRoot:&Path) -> Type<Record::Reconciliation::Type> {
 
 		Names.push(Name.clone());
 
-		match Field(Bytes, "Projection")? == Projection {
+		let Named = Field(Bytes, "Projection")?;
+
+		match Named == Projection {
 			true => {},
 
 			false => {
-				Foreign.push(Name);
+				// A bare name is a v1 receipt: it cannot identify a generation,
+				// so it is reported rather than trusted.
+				match Named == Family {
+					true => {
+						Legacy.push(Name);
+					},
+
+					false => {
+						Foreign.push(Name);
+					},
+				}
 
 				continue;
 			},
@@ -189,10 +208,57 @@ pub fn Fn(LandRoot:&Path) -> Type<Record::Reconciliation::Type> {
 
 		Foreign,
 
+		Legacy,
+
 		Drifted,
 
 		Unverified,
 	})
+}
+
+/// The projection a receipt must name for this Plan, generation included.
+pub fn Projection(LandRoot:&Path) -> Type<String> {
+	let PlanPath = LandRoot.join("Target/Knowledge/Plan/IPC.redb");
+
+	let Name = PlanPath
+		.file_stem()
+		.and_then(|Each| Each.to_str())
+		.unwrap_or("")
+		.to_string();
+
+	let Plan = Reader::Fn(&PlanPath, Scope::Enum::Plan)?;
+
+	let Operation = Plan.Each(Table::Operation)?;
+
+	Ok(format!("{}#{}", Name, Generation(&Name, &Operation)))
+}
+
+/// The generation of a Plan: a digest over its own selected records.
+///
+/// The name says which family this is; the generation says which selection.
+pub fn Generation(Name:&str, Operation:&[(String, Vec<u8>)]) -> String {
+	let mut Sorted:Vec<(&String, &Vec<u8>)> =
+		Operation.iter().map(|(Key, Value)| (Key, Value)).collect();
+
+	Sorted.sort_by(|Left, Right| Left.0.cmp(Right.0));
+
+	let mut Canonical = String::new();
+
+	Canonical.push_str(Name);
+
+	Canonical.push('\n');
+
+	for (Key, Value) in Sorted {
+		Canonical.push_str(Key);
+
+		Canonical.push('\n');
+
+		Canonical.push_str(&Digest::Type::Fn(Value).Text().to_string());
+
+		Canonical.push('\n');
+	}
+
+	Digest::Type::Fn(Canonical.as_bytes()).Text().to_string()
 }
 
 /// Whether a receipt's artifact still holds the bytes its attempt recorded.

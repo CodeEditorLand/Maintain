@@ -57,6 +57,10 @@ pub struct Type {
 	/// satisfy an operation here.
 	pub Foreign:Vec<String>,
 
+	/// Receipts naming the projection family without a generation. They are
+	/// v1 evidence: reported, never trusted.
+	pub Legacy:Vec<String>,
+
 	/// Receipts whose artifact bytes no longer hash to the recorded attempt.
 	pub Drifted:Vec<String>,
 
