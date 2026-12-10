@@ -135,7 +135,6 @@ Query = ["dep:salsa"]
 path = "Source/Library.rs"
 
 [package]
-authors = ["Source 🖋️ Open 👐🏻 <Source/Open@Editor.Land>"]
 autobenches = false
 autobins = false
 autoexamples = false
