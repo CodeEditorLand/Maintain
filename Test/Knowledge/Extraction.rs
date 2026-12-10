@@ -20,6 +20,15 @@
 //! - An assertion on a lowered type: the record carries the annotation text,
 //!   and the test asserts what the source writes.
 
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables
+)]
+
 use std::path::PathBuf;
 
 use Maintain::{Codegen::Contract::TypeScript, Derive::IPC::Extract};

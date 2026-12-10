@@ -18,6 +18,15 @@
 //! - A count without names: the order is asserted by name, not by length alone.
 //! - A repair: the discrepancies are counted, not fixed.
 
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables
+)]
+
 use std::path::PathBuf;
 
 use Maintain::Derive::Track::{Extract, Project::Predicate};

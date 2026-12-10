@@ -17,6 +17,15 @@
 //! - A fixture cache: the file read is the one the vendoring run wrote.
 //! - A directory listing: majors are not versions.
 
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables
+)]
+
 use std::path::PathBuf;
 
 use Maintain::Derive::Runtime::{Extract, Resolve};

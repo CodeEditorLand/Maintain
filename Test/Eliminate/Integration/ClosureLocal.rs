@@ -2,6 +2,15 @@
 //! collapsing the closure to a direct struct expression.
 //! The function return type anchors type inference for `.collect()`.
 
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables
+)]
+
 #[test]
 fn ClosureLocalBindingsInlined() {
 	super::assert_eliminates_and_compiles(

@@ -1,6 +1,15 @@
 //! Integration test: precedence parentheses inserted when a binary expression
 //! becomes a binary operand; no parens in function-argument position.
 
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables
+)]
+
 #[test]
 fn BinaryExprParens() {
 	super::assert_eliminates_and_compiles(

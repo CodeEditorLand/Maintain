@@ -1,6 +1,15 @@
 //! Integration test: inner and outer single-use bindings each eliminated in
 //! their respective scopes.
 
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables
+)]
+
 #[test]
 fn NestedScopeInlined() {
 	super::assert_eliminates_and_compiles(

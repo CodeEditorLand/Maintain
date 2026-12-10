@@ -1,6 +1,15 @@
 //! Integration test: chained single-use bindings collapse across multiple
 //! passes.
 
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables
+)]
+
 #[test]
 fn ChainInline() {
 	super::assert_eliminates_and_compiles(

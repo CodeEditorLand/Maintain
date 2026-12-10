@@ -2,6 +2,15 @@
 //! The critical compile check: rustc confirms the temporary lifetime is
 //! sufficient in the `BorrowOfInlineExpr` case.
 
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables
+)]
+
 #[test]
 fn BorrowInlined() {
 	super::assert_eliminates_and_compiles(

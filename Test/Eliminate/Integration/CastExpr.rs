@@ -1,6 +1,15 @@
 //! Integration test: `as` cast inlined at call site (no extra parens) and as
 //! a binary operand (parens required to preserve precedence).
 
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables
+)]
+
 #[test]
 fn CastExprInlined() {
 	super::assert_eliminates_and_compiles(

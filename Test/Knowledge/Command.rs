@@ -19,6 +19,15 @@
 //! - A shape-only assertion: the exact command identity is asserted, and the
 //!   group name is asserted absent from every contribution's command.
 
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables
+)]
+
 use std::path::PathBuf;
 
 use Maintain::Derive::Command::Extract;

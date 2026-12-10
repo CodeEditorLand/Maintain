@@ -18,6 +18,15 @@
 //! - A fixture database: both sides are written through the real boundary.
 //! - A shared path: each run gets its own root, so a stale file cannot pass.
 
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables
+)]
+
 use std::path::{Path, PathBuf};
 
 use Maintain::{

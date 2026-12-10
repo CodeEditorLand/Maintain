@@ -5,6 +5,15 @@
 //! `CARGO_TARGET_TMPDIR`, cleared on entry, so a stale file from an earlier run
 //! cannot make the skip assertions pass.
 
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables
+)]
+
 use std::path::Path;
 
 use Maintain::Oracle;

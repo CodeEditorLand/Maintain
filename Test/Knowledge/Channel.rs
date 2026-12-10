@@ -17,6 +17,15 @@
 //! - A copied table: the path is the Common source.
 //! - A prefix assertion: the exact wire string is asserted.
 
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables
+)]
+
 use std::path::PathBuf;
 
 use Maintain::Derive::Channel::Extract;

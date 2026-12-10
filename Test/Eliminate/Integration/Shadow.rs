@@ -1,5 +1,14 @@
 //! Integration test: shadowed bindings each get inlined independently.
 
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables
+)]
+
 #[test]
 fn ShadowFirstThenInline() {
 	// Rename the outer function to avoid a recursive call to itself.
