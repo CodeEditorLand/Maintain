@@ -58,6 +58,8 @@
 	unused_imports
 )]
 
+pub mod Feature;
+
 use std::{
 	env,
 	fs,

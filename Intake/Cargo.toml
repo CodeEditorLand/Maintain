@@ -10,6 +10,10 @@ repository = "https://github.com/CodeEditorLand/Maintain.git"
 name = "MaintainIntake"
 path = "Source/Library.rs"
 
+[[bin]]
+name = "Feature"
+path = "Source/Bin/Feature.rs"
+
 [dependencies]
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
