@@ -123,7 +123,10 @@ struct SourceInput {
 
 /// Lower one pinned source into a behavioral projection.
 #[salsa::tracked]
-fn Lower(Database:&dyn super::Database::Db, Input:SourceInput) -> Result<String> {
+fn Lower(
+	Database:&dyn super::Database::Db,
+	Input:SourceInput,
+) -> Result<String> {
 	let Text = Input.Text(Database);
 
 	let Locator = Input.Locator(Database);
@@ -170,7 +173,9 @@ fn Lower(Database:&dyn super::Database::Db, Input:SourceInput) -> Result<String>
 impl Session {
 	/// Open the pinned repository. Nothing is read until a demand asks.
 	pub fn Open(Editor:&Path, Revision:&str) -> Result<Self> {
-		match Revision.len() == 40 && Revision.bytes().all(|Byte| Byte.is_ascii_hexdigit()) {
+		match Revision.len() == 40
+			&& Revision.bytes().all(|Byte| Byte.is_ascii_hexdigit())
+		{
 			true => {},
 
 			false => {
@@ -198,7 +203,10 @@ impl Session {
 			Ok(_) => {},
 
 			Err(Cause) => {
-				return Err(format!("{}: the pin is not in this repository: {}", Revision, Cause));
+				return Err(format!(
+					"{}: the pin is not in this repository: {}",
+					Revision, Cause
+				));
 			},
 		}
 
@@ -218,7 +226,9 @@ impl Session {
 		match Locator.is_empty()
 			|| Locator.contains('\\')
 			|| Locator.contains(':')
-			|| Locator.split('/').any(|Segment| Segment.is_empty() || Segment == "." || Segment == "..")
+			|| Locator.split('/').any(|Segment| {
+				Segment.is_empty() || Segment == "." || Segment == ".."
+			})
 			|| !Path::new(Locator)
 				.components()
 				.all(|Each| matches!(Each, Component::Normal(_)))
@@ -226,7 +236,10 @@ impl Session {
 			|| !Locator.ends_with(".ts")
 		{
 			true => {
-				return Err(format!("unsupported upstream locator: {}", Locator));
+				return Err(format!(
+					"unsupported upstream locator: {}",
+					Locator
+				));
 			},
 
 			false => {},
@@ -296,7 +309,9 @@ impl Session {
 			true => {},
 
 			false => {
-				return Err("unsupported Require version or missing Element".into());
+				return Err(
+					"unsupported Require version or missing Element".into()
+				);
 			},
 		}
 
@@ -318,7 +333,8 @@ impl Session {
 
 			false => {
 				return Err(format!(
-					"unsupported demand: this pilot answers Type.Resolve over VSCode at {}",
+					"unsupported demand: this pilot answers Type.Resolve over \
+					 VSCode at {}",
 					crate::Derive::Editor::Project::SCHEMA
 				));
 			},
@@ -350,13 +366,14 @@ impl Session {
 			},
 		};
 
-		let Projection:Projection = match serde_json::from_str(&Lower(&self.Store, Input)?) {
-			Ok(It) => It,
+		let Projection:Projection =
+			match serde_json::from_str(&Lower(&self.Store, Input)?) {
+				Ok(It) => It,
 
-			Err(Cause) => {
-				return Err(Cause.to_string());
-			},
-		};
+				Err(Cause) => {
+					return Err(Cause.to_string());
+				},
+			};
 
 		let Types:Vec<&crate::Derive::Editor::Project::Type> = Projection
 			.Module
@@ -377,16 +394,22 @@ impl Session {
 		}
 
 		for Each in &Demand.Required {
-			let Members:Vec<&crate::Derive::Editor::Project::Operation> = Types[0]
-				.Operation
-				.iter()
-				.filter(|Member| &Member.Name == Each)
-				.collect();
+			let Members:Vec<&crate::Derive::Editor::Project::Operation> = Types
+				[0]
+			.Operation
+			.iter()
+			.filter(|Member| &Member.Name == Each)
+			.collect();
 
-			match Members.is_empty() || Members.iter().any(|Member| Member.Unsupported.is_some() || Member.Body.is_none())
-			{
+			match Members.is_empty()
+				|| Members.iter().any(|Member| {
+					Member.Unsupported.is_some() || Member.Body.is_none()
+				}) {
 				true => {
-					return Err(format!("required member `{}` is not lowered", Each));
+					return Err(format!(
+						"required member `{}` is not lowered",
+						Each
+					));
 				},
 
 				false => {},
@@ -413,13 +436,18 @@ impl Session {
 struct NoImports;
 
 impl Parse::Visit<()> for NoImports {
-	fn Fn(&self, Program:&oxc_ast::ast::Program<'_>) -> std::result::Result<(), Vec<String>> {
-		match Program
-			.body
-			.iter()
-			.any(|Each| matches!(Each, oxc_ast::ast::Statement::ImportDeclaration(_)))
-		{
-			true => Err(vec!["the import closure is not resolved by this pilot".into()]),
+	fn Fn(
+		&self,
+		Program:&oxc_ast::ast::Program<'_>,
+	) -> std::result::Result<(), Vec<String>> {
+		match Program.body.iter().any(|Each| {
+			matches!(Each, oxc_ast::ast::Statement::ImportDeclaration(_))
+		}) {
+			true => {
+				Err(vec![
+					"the import closure is not resolved by this pilot".into(),
+				])
+			},
 
 			false => Ok(()),
 		}
@@ -440,7 +468,10 @@ pub fn Load(Path:&Path) -> Result<Request> {
 		true => {},
 
 		false => {
-			return Err(format!("{} exceeds the Require budget", Path.display()));
+			return Err(format!(
+				"{} exceeds the Require budget",
+				Path.display()
+			));
 		},
 	}
 
