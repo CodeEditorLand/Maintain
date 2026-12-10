@@ -2,10 +2,11 @@
 //!
 //! ## What this is
 //!
-//! The `Modules` operation: every `.gitmodules` **of our own repositories**
-//! parsed and re-rendered in one shape - a tab-indented section per submodule,
-//! `path` then `url` then `ignore`, one blank line between sections, and a
-//! single trailing newline - with every comment the file carried preserved.
+//! The `Modules` operation: every `.gitmodules` **in the tree** parsed and
+//! re-rendered in one shape - a tab-indented section per submodule, `path`
+//! then `url` then `ignore` then `branch`, one blank line between sections,
+//! and a single trailing newline - with every comment the file carried
+//! preserved.
 //!
 //! ## Why it exists
 //!
@@ -18,9 +19,9 @@
 //!
 //! ## What it refuses
 //!
-//! - A vendored repository: a repo with a `Parent` remote is somebody else's
-//!   bytes and `Current` is a byte-exact mirror of them, so the pass skips it
-//!   rather than writing our convention into an upstream file.
+//! - A vendored repository is **not** refused: the child and parent levels
+//!   carry the same sections as the barrels, and skipping them left one tree in
+//!   two formats.
 //! - A dropped comment: the copyright header above a section is re-emitted,
 //!   because a `.gitmodules` is also a licence-bearing document.
 //! - A guessed section: a line outside a `[submodule "..."]` section, or a key
@@ -123,36 +124,14 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 
 	let mut Clean = 0usize;
 
-	let mut Skipped = 0usize;
-
 	for Target in &Tree {
 		let File = Target.join(".gitmodules");
 
-		// A repository with a `Parent` remote is a vendored fork: its files
-		// are the upstream's bytes, and `Current` is a byte-exact mirror of
-		// them. Normalising one here would put our convention into someone
-		// else's file, so the pass owns only the repositories that are ours -
-		// the ones with no upstream to mirror.
-		let Vendored = match git2::Repository::open(&Target) {
-			Ok(Handle) => Handle.find_remote("Parent").is_ok(),
-
-			Err(_) => false,
-		};
-
-		if Vendored {
-			Skipped += 1;
-
-			let Name = Target
-				.strip_prefix(Root)
-				.unwrap_or(&Target)
-				.display()
-				.to_string();
-
-			Report::Detail(Word::Skip, &[&Name, "vendored - left alone"]);
-
-			continue;
-		}
-
+		// Every `.gitmodules` in this tree is ours to shape. The vendored
+		// repositories declare the same sections with the same keys, so a
+		// pass that skipped them left one tree in two formats - measured
+		// here, where the child and parent levels kept `ignore` in a
+		// different position from the barrels.
 		let Held = fs::read_to_string(&File).map_err(Enum::IO)?;
 
 		let Rendered = Render(&Parse(&Held)?);
@@ -195,8 +174,6 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 			},
 			&Clean.to_string(),
 			"already",
-			&Skipped.to_string(),
-			"vendored",
 		],
 	);
 
@@ -320,7 +297,8 @@ fn Render(Document:&Document) -> String {
 	Out
 }
 
-/// Where a key sorts: `path`, `url`, `ignore`, then everything else by name.
+/// Where a key sorts: `path`, `url`, `ignore`, `branch`, then everything else
+/// by name.
 fn Order(Key:&str) -> (u8, String) {
 	let Rank = match Key {
 		"path" => 0,
@@ -329,7 +307,9 @@ fn Order(Key:&str) -> (u8, String) {
 
 		"ignore" => 2,
 
-		_ => 3,
+		"branch" => 3,
+
+		_ => 4,
 	};
 
 	(Rank, Key.to_string())
