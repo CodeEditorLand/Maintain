@@ -106,7 +106,6 @@ prettyplease = { workspace = true }
 proc-macro2 = { workspace = true }
 prun = { workspace = true, features = ["Ignore"] }
 quote = { workspace = true }
-MaintainIntake = { path = "Intake" }
 walkdir = { workspace = true }
 hex = { workspace = true }
 rayon = { workspace = true }
