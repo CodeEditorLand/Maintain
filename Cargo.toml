@@ -115,7 +115,7 @@ rhai = { workspace = true }
 schemars = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
-salsa = { version = "0.28.7", optional = true }
+salsa = { workspace = true, optional = true }
 sha2 = { workspace = true }
 syn = { workspace = true, features = [
 	"full",
