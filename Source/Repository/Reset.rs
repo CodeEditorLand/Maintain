@@ -2,12 +2,12 @@
 //!
 //! ## What this is
 //!
-//! The `Reset` operation: each mirror fetched from `Parent`, its local
-//! branch moved to the parent tip, the work tree checked out over it with
-//! untracked and ignored files removed, the two contract branches retired,
-//! the branch pointed at the parent it is now a copy of, its submodules
-//! snapped back to the pins this index records, and the branch force-pushed
-//! to `Source`.
+//! The `Reset` operation: each mirror fetched from `Parent`, the work it
+//! carries preserved on `Integration`, its local branch moved to the parent
+//! tip, the work tree checked out over it with untracked and ignored files
+//! removed, the superseded `Previous` retired, the branch pointed at the fork
+//! it is published to, its submodules snapped back to the pins this index
+//! records, and the branch force-pushed to `Source`.
 //!
 //! ## Why it exists
 //!
@@ -19,10 +19,12 @@
 //! parent's branch is read from the fetched `Parent/HEAD` instead of a cache
 //! the shell kept beside the scripts.
 //!
-//! Retiring `Previous` and `Integration`, and pointing the branch at the
-//! parent it copies, belong to the same contract and used to be a second
-//! script: after a reset the tree is `Current` alone, and that branch asks
-//! its parent for updates rather than the fork it was pushed to.
+//! `Integration` is where the work lives. A reset moves `Current` onto the
+//! parent tip, so whatever `Current` held is recorded on `Integration` first:
+//! created at the pre-reset commit when it is absent, left exactly where it is
+//! when it already exists. Only `Previous`, the superseded spelling, is
+//! retired. `Current` then asks the fork it is published to for updates,
+//! because that is the copy the tree actually pulls from.
 //!
 //! ## What it refuses
 //!
@@ -40,7 +42,7 @@
 //! - A silent overwrite: the checkout is the destructive step, so the branch it
 //!   moves is named, and `--Name` decides which one.
 //!
-//! Implementation detail: `Parent`, `ParentBranch`, `Retire`, `Track`, `Snap`
+//! Implementation detail: `Parent`, `Retire`, `Track`, `Snap`
 //! and `Push` are used by `Fn` alone.
 
 use std::path::Path;
@@ -146,21 +148,44 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 
 		Moved += 1;
 
-		for Each in ["Previous", "Integration"] {
-			if Each == Name {
-				continue;
-			}
+		if Name != "Previous"
+			&& Handle.find_reference("refs/heads/Previous").is_ok()
+		{
+			Report::Detail(
+				Word::Branch,
+				&[
+					"Previous",
+					match DryRun {
+						true => "would retire",
 
-			if Handle.find_reference(&format!("refs/heads/{}", Each)).is_ok() {
+						false => "retire",
+					},
+				],
+			);
+		}
+
+		// The work `Current` holds is the reason `Integration` exists, so it
+		// is recorded there before the branch moves onto the parent tip.
+		let Prior = Handle
+			.find_reference(&format!("refs/heads/{}", Name))
+			.ok()
+			.and_then(|Each| Each.target());
+
+		let Absent = Name != "Integration"
+			&& Handle.find_reference("refs/heads/Integration").is_err();
+
+		if Absent {
+			if let Some(Each) = Prior {
 				Report::Detail(
 					Word::Branch,
 					&[
-						Each,
+						"Integration",
 						match DryRun {
-							true => "would retire",
+							true => "would keep",
 
-							false => "retire",
+							false => "kept",
 						},
+						&format!("{} at {}", Name, &Each.to_string()[..7]),
 					],
 				);
 			}
@@ -168,6 +193,24 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 
 		if DryRun {
 			continue;
+		}
+
+		if Absent {
+			if let Some(Each) = Prior {
+				Handle
+					.reference(
+						"refs/heads/Integration",
+						Each,
+						true,
+						"Reset: keep Integration",
+					)
+					.map_err(|Cause| {
+						Enum::Git(format!(
+							"keep Integration {}: {}",
+							Target.Name, Cause
+						))
+					})?;
+			}
 		}
 
 		Handle
@@ -190,9 +233,7 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 
 		Retire(&Handle, Name);
 
-		if let Some(Each) = ParentBranch(&Handle, Wanted) {
-			Track(&Handle, Name, &Each);
-		}
+		Track(&Handle, Name);
 
 		Snap(&Handle);
 
@@ -236,33 +277,9 @@ fn Parent(Handle:&git2::Repository) -> Option<git2::Oid> {
 		})
 }
 
-/// The branch name `Parent/HEAD` names, or the one that carries its commit.
-fn ParentBranch(Handle:&git2::Repository, Wanted:git2::Oid) -> Option<String> {
-	let Named = Handle
-		.find_reference("refs/remotes/Parent/HEAD")
-		.ok()
-		.and_then(|Each| {
-			Each.symbolic_target().ok().flatten().map(str::to_string)
-		})
-		.map(|Each| Each.trim_start_matches("refs/remotes/Parent/").to_string())
-		.filter(|Each| !Each.is_empty());
-
-	if Named.is_some() {
-		return Named;
-	}
-
-	Handle
-		.references_glob("refs/remotes/Parent/*")
-		.ok()?
-		.flatten()
-		.filter(|Each| Each.target() == Some(Wanted))
-		.filter_map(|Each| Each.shorthand().ok().map(str::to_string))
-		.min()
-}
-
-/// Retire `Previous` and `Integration`, locally and on `Source`.
+/// Retire the superseded `Previous`, locally and on `Source`.
 fn Retire(Handle:&git2::Repository, Name:&str) {
-	for Each in ["Previous", "Integration"] {
+	for Each in ["Previous"] {
 		if Each == Name {
 			continue;
 		}
@@ -298,14 +315,14 @@ fn Retire(Handle:&git2::Repository, Name:&str) {
 	}
 }
 
-/// Point `Name` at the parent branch it is now a copy of.
-fn Track(Handle:&git2::Repository, Name:&str, Branch:&str) {
+/// Point `Name` at the fork branch it is now published as.
+fn Track(Handle:&git2::Repository, Name:&str) {
 	let Ok(mut Found) = Handle.find_branch(Name, git2::BranchType::Local)
 	else {
 		return;
 	};
 
-	let Upstream = format!("Parent/{}", Branch);
+	let Upstream = format!("Source/{}", Name);
 
 	match Found.set_upstream(Some(&Upstream)) {
 		Ok(()) => Report::Detail(Word::Upstream, &[Name, "tracks", &Upstream]),

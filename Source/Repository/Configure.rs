@@ -5,7 +5,8 @@
 //! The `Configure` operation: every repository's fork remote resolved,
 //! normalised to `ssh://git@github.com/<owner>/<repo>.git`, and registered as
 //! `Source` - with a stray `origin` removed, since `origin` is not a name this
-//! tree uses.
+//! tree uses - and the publishing defaults pointed at it: `remote.pushDefault`
+//! plus a `Current` and an `Integration` branch that track the fork.
 //!
 //! ## Why it exists
 //!
@@ -28,8 +29,8 @@
 //! - A silent rewrite: a repository whose `Source` already holds the canonical
 //!   URL and which has no `origin` is counted as clean and never touched.
 //!
-//! Implementation detail: `Wanted`, `Held` and `Normalise` are used by `Fn`
-//! alone.
+//! Implementation detail: `Wanted`, `Held`, `Adopt` and `Normalise` are used
+//! by `Fn` alone.
 
 use std::path::Path;
 
@@ -149,6 +150,19 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 			},
 		}
 
+		// A branch with no upstream in a repository that holds two remotes has
+		// no push destination at all: `git push` refuses rather than guessing.
+		// Measured on this tree, that refusal is `No configured push
+		// destination` in the twelve repositories carrying `Parent` and
+		// `Source`, so the fork is named as the default here.
+		if Name == "Source" && !Adopt(&Handle) {
+			Report::Warn(
+				&Target.Path.display().to_string(),
+				Word::Write,
+				"pushDefault not written",
+			);
+		}
+
 		// The shell assembled `Parent` from its cached `$OwnerParent` /
 		// `$NameParent` pair, which `Repository Identity` now caches as
 		// `Parent.Owner` and `Parent.Name`. A fork with no `Parent` remote can
@@ -207,6 +221,37 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	);
 
 	Ok(())
+}
+
+/// Point the publishing defaults at `Source`: the push destination, and the
+/// upstream of every branch this tree publishes.
+fn Adopt(Handle:&git2::Repository) -> bool {
+	let Ok(mut Settings) = Handle.config() else {
+		return false;
+	};
+
+	let mut Wrote = Settings.set_str("remote.pushDefault", "Source").is_ok();
+
+	for Each in ["Current", "Integration"] {
+		if Handle.find_reference(&format!("refs/heads/{}", Each)).is_err() {
+			continue;
+		}
+
+		Wrote = Settings
+			.set_str(&format!("branch.{}.remote", Each), "Source")
+			.is_ok()
+			&& Wrote;
+
+		Wrote = Settings
+			.set_str(
+				&format!("branch.{}.merge", Each),
+				&format!("refs/heads/{}", Each),
+			)
+			.is_ok()
+			&& Wrote;
+	}
+
+	Wrote
 }
 
 /// The URL the fork remote currently holds, from `Source` or `origin`.
