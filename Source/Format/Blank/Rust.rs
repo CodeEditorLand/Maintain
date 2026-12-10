@@ -122,7 +122,11 @@ pub fn Transform(Source:&str) -> String {
 			Step(&mut State, &Scanned);
 		}
 
-		Out.push(Line);
+		match Line.trim_end().is_empty() && !Scanned.String && !State.Block {
+			true => Out.push(""),
+
+			false => Out.push(Line),
+		}
 
 		let Comment = State.Block || Comment::Line(Line);
 
