@@ -78,19 +78,35 @@ pub fn Fn(
 
 	match DryRun {
 		true => {
-			Show::Fn(&Report);
+			Show::Fn(&Report, true);
 
 			Ok(())
 		},
 
 		false => {
-			let Outcomes = Native(&Report.Targets)?;
+			let Outcomes = match Native(&Report.Targets) {
+				Ok(Outcomes) => Outcomes,
 
-			External(LandRoot, &Report.Targets)?;
+				Err(Error) => {
+					Show::Fn(&Report, true);
+
+					return Err(Error);
+				},
+			};
 
 			Report.Outcomes = Outcomes;
 
-			Show::Fn(&Report);
+			match External(LandRoot, &Report.Targets) {
+				Ok(()) => {},
+
+				Err(Error) => {
+					Show::Fn(&Report, true);
+
+					return Err(Error);
+				},
+			}
+
+			Show::Fn(&Report, false);
 
 			Ok(())
 		},
