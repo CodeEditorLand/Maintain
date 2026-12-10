@@ -121,12 +121,31 @@ struct SourceInput {
 	Text:String,
 }
 
+/// The tracked result: a projection, or the reason it was refused.
+///
+/// Salsa memoises a value, so the fallible outcome is carried inside one
+/// serialisable envelope rather than in the tracked signature. A tracked
+/// function returning `Result` would have to prove `Update` for the error type;
+/// the envelope keeps the refusal reason without that constraint.
+#[derive(Serialize, Deserialize)]
+enum Lowered {
+	Projection(Projection),
+
+	Refused(String),
+}
+
+/// Serialise a refusal so the tracked function can carry it.
+fn Refused(Reason:String) -> String {
+	match serde_json::to_string(&Lowered::Refused(Reason)) {
+		Ok(It) => It,
+
+		Err(Cause) => format!("{{\"Refused\":\"{}\"}}", Cause),
+	}
+}
+
 /// Lower one pinned source into a behavioral projection.
 #[salsa::tracked]
-fn Lower(
-	Database:&dyn super::Database::Db,
-	Input:SourceInput,
-) -> Result<String> {
+fn Lower(Database:&dyn super::Database::Db, Input:SourceInput) -> String {
 	let Text = Input.Text(Database);
 
 	let Locator = Input.Locator(Database);
@@ -139,7 +158,7 @@ fn Lower(
 		Ok(_) => {},
 
 		Err(Cause) => {
-			return Err(Cause.join("; "));
+			return Refused(Cause.join("; "));
 		},
 	}
 
@@ -157,16 +176,16 @@ fn Lower(
 		Ok(It) => It,
 
 		Err(Cause) => {
-			return Err(Cause.join("; "));
+			return Refused(Cause.join("; "));
 		},
 	};
 
 	// `Extract::Fn` stamps the projection's own fingerprint, so there is no
 	// second hashing pass here: one kernel, one identity.
-	match serde_json::to_string(&Projection) {
-		Ok(It) => Ok(It),
+	match serde_json::to_string(&Lowered::Projection(Projection)) {
+		Ok(It) => It,
 
-		Err(Cause) => Err(Cause.to_string()),
+		Err(Cause) => Refused(Cause.to_string()),
 	}
 }
 
@@ -366,14 +385,22 @@ impl Session {
 			},
 		};
 
-		let Projection:Projection =
-			match serde_json::from_str(&Lower(&self.Store, Input)?) {
+		let Decoded:Lowered =
+			match serde_json::from_str(&Lower(&self.Store, Input)) {
 				Ok(It) => It,
 
 				Err(Cause) => {
 					return Err(Cause.to_string());
 				},
 			};
+
+		let Projection:Projection = match Decoded {
+			Lowered::Projection(It) => It,
+
+			Lowered::Refused(Reason) => {
+				return Err(Reason);
+			},
+		};
 
 		let Types:Vec<&crate::Derive::Editor::Project::Type> = Projection
 			.Module
@@ -438,6 +465,7 @@ struct NoImports;
 impl Parse::Visit<()> for NoImports {
 	fn Fn(
 		&self,
+
 		Program:&oxc_ast::ast::Program<'_>,
 	) -> std::result::Result<(), Vec<String>> {
 		match Program.body.iter().any(|Each| {

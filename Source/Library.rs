@@ -63,6 +63,8 @@ pub mod Integration;
 pub mod Inventory;
 pub mod Knowledge;
 pub mod Manifest;
+pub mod Oracle;
+
 pub mod Policy;
 #[cfg(feature = "Query")]
 pub mod Query;

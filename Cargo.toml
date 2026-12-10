@@ -7,6 +7,10 @@ name = "Syntactic"
 path = "Test/Eliminate/Syntactic.rs"
 
 [[test]]
+name = "Oracle"
+path = "Test/Oracle.rs"
+
+[[test]]
 name = "Integration"
 path = "Test/Eliminate/Integration.rs"
 
@@ -103,6 +107,8 @@ proc-macro2 = { workspace = true }
 prun = { workspace = true, features = ["Ignore"] }
 quote = { workspace = true }
 MaintainIntake = { path = "Intake" }
+walkdir = { workspace = true }
+hex = { workspace = true }
 rayon = { workspace = true }
 redb = { workspace = true }
 regex = { workspace = true }

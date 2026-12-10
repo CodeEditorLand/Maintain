@@ -114,7 +114,9 @@ fn File(Store:&Path, ScopeName:&str, Identity:&str) -> Type<PathBuf> {
 /// name.
 fn ReadRecord<T:serde::de::DeserializeOwned + Serialize>(
 	Store:&Path,
+
 	ScopeName:Scope::Enum,
+
 	Identity:&str,
 ) -> Type<T> {
 	let Path = File(Store, ScopeName.Text(), Identity)?;
@@ -174,7 +176,9 @@ fn ReadRecord<T:serde::de::DeserializeOwned + Serialize>(
 /// Publish one record, revalidating it if it already exists.
 fn Publish<T:Serialize + serde::de::DeserializeOwned>(
 	Store:&Path,
+
 	ScopeName:Scope::Enum,
+
 	Record:&T,
 ) -> Type<String> {
 	let Identity = Seal(Record)?;
@@ -450,7 +454,9 @@ struct Reconciled {
 /// Reconcile one observation against the offer that asked for it.
 fn Reconcile(
 	Receipt:&str,
+
 	Observation:&Observation,
+
 	Offer:&Offer,
 ) -> Reconciled {
 	Reconciled {
@@ -490,8 +496,11 @@ struct ConsumerRequire {
 /// Answer one request.
 pub fn Execute(
 	Editor:&Path,
+
 	Pin:&str,
+
 	Store:&Path,
+
 	Request:Request,
 ) -> Type<Reply> {
 	match Store.is_absolute() {
@@ -577,7 +586,7 @@ pub fn Execute(
 					return Err(Error(
 						"foreign offer, generator, artifact size or revision \
 						 mismatch"
-							.into(),
+							.to_string(),
 					));
 				},
 			}
@@ -660,7 +669,7 @@ pub fn Execute(
 				false => {
 					return Err(Error(
 						"incompatible, stale or corrupt observed realization"
-							.into(),
+							.to_string(),
 					));
 				},
 			}
