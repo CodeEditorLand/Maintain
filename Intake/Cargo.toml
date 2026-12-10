@@ -1,0 +1,17 @@
+[package]
+name = "MaintainIntake"
+version = "0.0.1"
+edition = "2024"
+license-file = "../LICENSE"
+description = "Typed construction exchange between an Element build and Maintain"
+repository = "https://github.com/CodeEditorLand/Maintain.git"
+
+[lib]
+name = "MaintainIntake"
+path = "Source/Library.rs"
+
+[dependencies]
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }
