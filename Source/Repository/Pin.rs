@@ -42,8 +42,8 @@
 //! - A tree: the pass touches the index of the repository that owns `Root`,
 //!   never the index of a repository below it.
 //!
-//! Implementation detail: `Source`, `Served` and `Short` are used by `Fn`
-//! alone.
+//! Implementation detail: `Depth`, `Source`, `Served` and `Short` are used by
+//! `Fn` alone.
 
 use std::path::Path;
 
@@ -59,7 +59,16 @@ const Link:u32 = 0o160000;
 pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	// The repository that owns the root, and nothing below it: a tree-wide
 	// pass writes an index that belongs to another repository.
-	let Tree = crate::Repository::Scope::Fn(Root, Whole)?;
+	let mut Tree = crate::Repository::Scope::Fn(Root, Whole)?;
+
+	// Bottom-up: the deepest repository is pinned before the repository that
+	// records it, so a tree-wide run stages the chain in the order a commit
+	// has to follow - the child first, then the parent that names its commit.
+	Tree.sort_by(|Left, Right| {
+		Depth(&Right.Path)
+			.cmp(&Depth(&Left.Path))
+			.then_with(|| Left.Path.cmp(&Right.Path))
+	});
 
 	Report::Line(Word::Submodule, &["pin"]);
 
@@ -267,6 +276,9 @@ fn Source(Handle:&git2::Repository) -> Option<String> {
 		.ok()
 		.and_then(|Each| Each.url().ok().map(str::to_string))
 }
+
+/// How deep `At` sits, counted in path components.
+fn Depth(At:&Path) -> usize { At.components().count() }
 
 /// Whether the remote serves `Wanted` on any branch.
 fn Served(
