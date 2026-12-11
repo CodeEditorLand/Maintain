@@ -27,7 +27,7 @@
 //! - A silent overwrite: a key that already holds the same value is counted and
 //!   not rewritten.
 //!
-//! Implementation detail: `Split`, `Pair` and `Cache` are used by `Fn` alone.
+//! Schema index: `Identity` declares the operation and its one relation.
 
 use std::path::Path;
 
@@ -35,6 +35,8 @@ use crate::Runtime::{
 	Error::{Enum, Result::Type},
 	Report::{self, Word},
 };
+
+pub mod Split;
 
 /// Cache the owner and name of every remote of the tree.
 pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
@@ -87,7 +89,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 				continue;
 			};
 
-			let Some((Owner, Name)) = Split(&Url) else {
+			let Some((Owner, Name)) = Split::Fn(&Url) else {
 				Unknown += 1;
 
 				Report::Warn(
@@ -166,21 +168,3 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	Ok(())
 }
 
-/// Split a GitHub URL into its owner and repository name.
-fn Split(Url:&str) -> Option<(String, String)> {
-	let Body = Url
-		.trim()
-		.strip_prefix("ssh://git@github.com/")
-		.or_else(|| Url.trim().strip_prefix("https://github.com/"))
-		.or_else(|| Url.trim().strip_prefix("git@github.com:"))?;
-
-	let Body = Body.trim_end_matches('/').trim_end_matches(".git");
-
-	let (Owner, Name) = Body.split_once('/')?;
-
-	if Owner.is_empty() || Name.is_empty() {
-		return None;
-	}
-
-	Some((Owner.to_string(), Name.to_string()))
-}
