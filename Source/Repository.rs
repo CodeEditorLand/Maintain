@@ -87,6 +87,8 @@ pub mod Submodules;
 
 pub mod Sync;
 
+pub mod Transport;
+
 pub mod Tree;
 
 pub mod Verb;

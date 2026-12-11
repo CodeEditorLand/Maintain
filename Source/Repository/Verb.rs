@@ -2,8 +2,8 @@
 //!
 //! ## What this is
 //!
-//! The seven operations the `Repository` command dispatches: status, hooks,
-//! sync, absorb, garbage, commit graph and prune remote.
+//! The operations the `Repository` command dispatches, one variant per
+//! operation.
 //!
 //! ## Why it exists
 //!
@@ -87,6 +87,10 @@ pub enum Enum {
 	/// Resolve every fork remote into the canonical `Source`.
 	#[value(name = "Configure")]
 	Configure,
+
+	/// Rewrite every GitHub HTTPS remote onto the `ssh://` transport.
+	#[value(name = "Transport")]
+	Transport,
 
 	/// Put every repository on one branch, creating it when absent.
 	#[value(name = "Branch")]

@@ -217,6 +217,14 @@ fn Block(
 			)
 		},
 
+		Verb::Enum::Transport => {
+			Line(
+				&mut Out,
+				Target,
+				&crate::Repository::Transport::Fn(Target, DryRun)?,
+			)
+		},
+
 		Verb::Enum::Save => {},
 
 		Verb::Enum::Init => {},
