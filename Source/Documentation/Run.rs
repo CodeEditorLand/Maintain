@@ -27,12 +27,17 @@ use crate::{
 };
 
 /// Run one documentation operation over the tree.
-pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<()> {
-	let Targets = Scope::Fn(LandRoot)?;
+pub fn Fn(
+	LandRoot:&Path,
+	Operation:Verb::Enum,
+	Only:&[String],
+	DryRun:bool,
+) -> Type<()> {
+	let Targets = Scope::Fn(LandRoot, Only)?;
 
 	match Operation {
 		Verb::Enum::Render => Render::Fn(LandRoot, &Targets, DryRun),
 
-		Verb::Enum::Verify => Verify::Fn(&Targets),
+		Verb::Enum::Verify => Verify::Fn(LandRoot, &Targets),
 	}
 }

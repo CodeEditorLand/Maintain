@@ -33,7 +33,7 @@ Every command, long flag and value-enum spelling is **PascalCase**.
 | `Update [Operation]`              | Plan, apply or inspect the dependency update (`Plan`, `Apply`, `Install`, `Pin`, `Verify`, `Tools`, `Scopes`).                               |
 | `Format [--Only]`                 | Format the tree: line endings, Markdown tables and the four language passes (`Shell`, `Rust`, `Prettier`, `Python`, `Markdown`, `Dos2Unix`). |
 | `Codegen <Operation>`             | Run a generator (`Product`, `Identity`, `Route`, `Sync`).                                                                                    |
-| `Documentation [Operation]`       | Build or verify the rustdoc tree of every Element (`Render`, `Verify`).                                                                       |
+| `Documentation [Operation]`       | Build or verify the rustdoc tree of every Element (`Render`, `Verify`; `--Only` to restrict).                                                 |
 | `Script <Operation> [Action]`     | Run an environment or release script (`Profile`, `Environment`, `Marker`, `Clean`, `Capture`, `Sign`).                                       |
 | `Release --Version`               | Plan or write a release.                                                                                                                     |
 | `Integration [--Apply]`           | Print the branch state every integration decision reads.                                                                                     |

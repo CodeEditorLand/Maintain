@@ -23,6 +23,11 @@
 //!   remaining targets still run.
 //! - A header on a failed build: the policy is written only after a tree was
 //!   produced.
+//! - A tree that keeps a crate the source no longer has: the output directory
+//!   is removed before the build, so a renamed or deleted crate cannot leave a
+//!   page set behind that nothing regenerates.
+//!
+//! Implementation detail: `Clean` is used by `Fn` alone.
 
 use std::path::Path;
 
@@ -56,6 +61,8 @@ pub fn Fn(LandRoot:&Path, Targets:&[Scope::Struct], DryRun:bool) -> Type<()> {
 
 			false => {},
 		}
+
+		Clean(&Target.Directory)?;
 
 		let Args:[&str; 4] = ["doc", "--no-deps", "--target-dir", Tree::Path];
 
@@ -93,6 +100,19 @@ pub fn Fn(LandRoot:&Path, Targets:&[Scope::Struct], DryRun:bool) -> Type<()> {
 		Word::Done,
 		&[&RenderedText, "rendered", &FailedText, "failed"],
 	);
+
+	Ok(())
+}
+
+/// Remove one tree's output directory, so the build starts from nothing.
+fn Clean(Directory:&Path) -> Type<()> {
+	let Doc = Directory.join(Tree::Path).join("doc");
+
+	match Doc.is_dir() {
+		true => std::fs::remove_dir_all(&Doc)?,
+
+		false => {},
+	}
 
 	Ok(())
 }

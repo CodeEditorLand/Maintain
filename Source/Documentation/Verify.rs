@@ -1,10 +1,10 @@
-//! # Documentation::Verify: whether a tree was built by the active rustdoc
+//! # Documentation::Verify: whether a tree is current
 //!
 //! ## What this is
 //!
 //! Reads every covered tree's `doc/index.html`, asks whether it carries the
-//! active rustdoc's version line, and checks that the hand-maintained
-//! `_headers` is still there.
+//! active rustdoc's version line, and compares `doc/_headers` against the
+//! policy in force.
 //!
 //! ## Why it exists
 //!
@@ -13,6 +13,11 @@
 //! changes shape. A set of trees that disagree about their renderer is a set
 //! that cannot be published together, and nothing else in the tree notices.
 //!
+//! The policy has the same problem from the other side: it is edited as a file,
+//! so an edit leaves every published tree carrying the previous text until the
+//! next render. Presence alone would call that current, so the bytes are
+//! compared, not the path.
+//!
 //! ## What it refuses
 //!
 //! - A build: this reads, so it never invokes cargo and never writes.
@@ -20,13 +25,16 @@
 //!   unparseable stamp is stale rather than assumed current.
 //! - An absent toolchain: an empty `rustdoc --version` is a refusal, not a
 //!   match against every page.
-//! - A stale set: one tree built by another renderer fails the run, so the verb
-//!   is a gate rather than a report nobody reads.
+//! - A stale set: one tree built by another renderer, or carrying another
+//!   policy, fails the run, so the verb is a gate rather than a report nobody
+//!   reads.
 //!
 //! Implementation detail: `Check` is used by `Fn` alone.
 
+use std::path::Path;
+
 use crate::{
-	Documentation::{Scope, Tree},
+	Documentation::{Policy, Scope, Tree},
 	Runtime::{
 		Error::{Enum, Result::Type},
 		Report::{self, Word},
@@ -34,7 +42,7 @@ use crate::{
 };
 
 /// Report, per tree, whether it was built by the active rustdoc.
-pub fn Fn(Targets:&[Scope::Struct]) -> Type<()> {
+pub fn Fn(LandRoot:&Path, Targets:&[Scope::Struct]) -> Type<()> {
 	let Active =
 		crate::Runtime::Command::Version::Fn("rustdoc", &["--version"]);
 
@@ -50,6 +58,12 @@ pub fn Fn(Targets:&[Scope::Struct]) -> Type<()> {
 		false => {},
 	}
 
+	let Wanted = match Policy::Fn(LandRoot) {
+		Ok(Wanted) => Wanted,
+
+		Err(Cause) => return Err(Enum::Refused(Cause)),
+	};
+
 	Report::Line(
 		Word::Note,
 		&["documentation", &format!("{} trees", Targets.len()), &Active],
@@ -60,7 +74,7 @@ pub fn Fn(Targets:&[Scope::Struct]) -> Type<()> {
 	let mut Stale = 0usize;
 
 	for Target in Targets {
-		match Check(Target, &Active) {
+		match Check(Target, &Active, &Wanted) {
 			Ok(()) => {
 				Report::Detail(Word::Pass, &[&Target.Name, "current"]);
 
@@ -93,8 +107,12 @@ pub fn Fn(Targets:&[Scope::Struct]) -> Type<()> {
 	}
 }
 
-/// One tree: current renderer, and the policy still present.
-fn Check(Target:&Scope::Struct, Active:&str) -> Result<(), String> {
+/// One tree: current renderer, and the policy in force.
+fn Check(
+	Target:&Scope::Struct,
+	Active:&str,
+	Wanted:&str,
+) -> Result<(), String> {
 	let Doc = Target.Directory.join(Tree::Path).join("doc");
 
 	let Index = Doc.join("index.html");
@@ -111,9 +129,11 @@ fn Check(Target:&Scope::Struct, Active:&str) -> Result<(), String> {
 		false => return Err("built by another rustdoc".to_string()),
 	}
 
-	match Doc.join("_headers").is_file() {
-		true => Ok(()),
+	match std::fs::read_to_string(Doc.join("_headers")) {
+		Ok(Written) if Written == Wanted => Ok(()),
 
-		false => Err("_headers: missing".to_string()),
+		Ok(_) => Err("_headers: not the current policy".to_string()),
+
+		Err(Cause) => Err(format!("_headers: {}", Cause)),
 	}
 }

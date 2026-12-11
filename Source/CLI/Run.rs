@@ -137,7 +137,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Ok(())
 		},
 
-		Some(Enum::Documentation { Operation, DryRun }) => {
+		Some(Enum::Documentation { Operation, Only, DryRun }) => {
 			let LandRoot = Resolve::Fn()?;
 
 			let Operation = match Operation {
@@ -146,7 +146,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				None => crate::Documentation::Verb::Enum::Render,
 			};
 
-			crate::Documentation::Run::Fn(&LandRoot, Operation, DryRun)
+			crate::Documentation::Run::Fn(&LandRoot, Operation, &Only, DryRun)
 		},
 
 		Some(Enum::Derive {

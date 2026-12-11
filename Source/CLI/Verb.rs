@@ -129,6 +129,10 @@ pub enum Enum {
 		#[arg(value_enum)]
 		Operation:Option<crate::Documentation::Verb::Enum>,
 
+		/// Restrict the pass to these trees; every tree when omitted.
+		#[arg(long = "Only", value_delimiter = ',')]
+		Only:Vec<String>,
+
 		/// Print the plan and change nothing.
 		#[arg(long = "DryRun")]
 		DryRun:bool,

@@ -26,7 +26,10 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::{Documentation::Tree, Runtime::Error::Result::Type};
+use crate::{
+	Documentation::Tree,
+	Runtime::Error::{Enum, Result::Type},
+};
 
 /// One rustdoc tree a pass covers.
 #[derive(Debug, Clone)]
@@ -39,7 +42,10 @@ pub struct Struct {
 }
 
 /// Every tree a pass covers: the Elements in name order, then the aggregate.
-pub fn Fn(LandRoot:&Path) -> Type<Vec<Struct>> {
+///
+/// `Only` restricts the set by name; an empty list means every tree, and a name
+/// that matches nothing is refused rather than silently dropped.
+pub fn Fn(LandRoot:&Path, Only:&[String]) -> Type<Vec<Struct>> {
 	let ElementRoot = LandRoot.join("Element");
 
 	let mut Names:Vec<String> = Vec::new();
@@ -88,7 +94,28 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Struct>> {
 		false => {},
 	}
 
-	Ok(Targets)
+	match Only.is_empty() {
+		true => Ok(Targets),
+
+		false => {
+			let mut Chosen:Vec<Struct> = Vec::new();
+
+			for Name in Only {
+				match Targets.iter().find(|Each| &Each.Name == Name) {
+					Some(Target) => Chosen.push(Target.clone()),
+
+					None => {
+						return Err(Enum::Refused(format!(
+							"documentation: no tree named {}",
+							Name
+						)));
+					},
+				}
+			}
+
+			Ok(Chosen)
+		},
+	}
 }
 
 /// Whether one directory carries both paths a render needs.
