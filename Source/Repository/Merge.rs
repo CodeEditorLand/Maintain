@@ -27,8 +27,7 @@
 //!   no merge commit is written.
 //! - A network call on `--DryRun`: the plan is printed and nothing is fetched.
 //!
-//! Implementation detail: `Parent`, `Ancestor`, `Conflicted` and `Signature`
-//! are used by `Fn` alone.
+//! Schema index: `Merge` declares the operation and its three relations.
 
 use std::path::Path;
 
@@ -36,6 +35,12 @@ use crate::Runtime::{
 	Error::{Enum, Result::Type},
 	Report::{self, Word},
 };
+
+pub mod Conflicts;
+
+pub mod Parent;
+
+pub mod Signature;
 
 /// Merge every repository's parent branch into its current one.
 pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
@@ -90,7 +95,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 			}
 		}
 
-		let Some(Wanted) = Parent(&Handle) else {
+		let Some(Wanted) = Parent::Fn(&Handle) else {
 			Skipped += 1;
 
 			Report::Warn(
@@ -206,7 +211,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 				Word::Upstream,
 				&format!(
 					"{} conflicted path(s) - merge abandoned",
-					Conflicts(&Mut)
+					Conflicts::Fn(&Mut)
 				),
 			);
 
@@ -219,7 +224,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 			Enum::Git(format!("write-tree {}: {}", Target.Name, Cause))
 		})?;
 
-		let Signature = Signature(&Handle, Target)?;
+		let Signature = Signature::Fn(&Handle, Target)?;
 
 		let Object = Handle.find_tree(Tree).map_err(|Cause| {
 			Enum::Git(format!("tree {}: {}", Target.Name, Cause))
@@ -270,30 +275,3 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	Ok(())
 }
 
-/// The commit `Parent/HEAD` points at.
-fn Parent(Handle:&git2::Repository) -> Option<git2::Oid> {
-	Handle
-		.find_reference("refs/remotes/Parent/HEAD")
-		.ok()
-		.and_then(|Each| Each.resolve().ok())
-		.and_then(|Each| Each.target())
-}
-
-/// How many paths the index reports as conflicted.
-fn Conflicts(Index:&git2::Index) -> usize {
-	Index.conflicts().map(|Each| Each.flatten().count()).unwrap_or(0)
-}
-
-/// The signature a merge commit is written with.
-fn Signature(
-	Handle:&git2::Repository,
-
-	Target:&crate::Repository::Struct,
-) -> Type<git2::Signature<'static>> {
-	Handle
-		.signature()
-		.or_else(|_| git2::Signature::now("Maintain", "Maintain@Editor.Land"))
-		.map_err(|Cause| {
-			Enum::Git(format!("signature {}: {}", Target.Name, Cause))
-		})
-}
