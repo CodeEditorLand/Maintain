@@ -6,7 +6,7 @@
 //! re-rendered in one shape - a tab-indented section per submodule, `path`
 //! then `url` then `ignore` then `branch`, one blank line between sections,
 //! and a single trailing newline - with every comment the file carried
-//! preserved.
+//! preserved, and every index gitlink missing from the file given a section.
 //!
 //! ## Why it exists
 //!
@@ -17,6 +17,13 @@
 //! Rendering the file from its own parse means the shape is decided once,
 //! here, and a file that is already canonical is left byte-identical.
 //!
+//! A gitlink can also be recorded in the index without a `.gitmodules`
+//! section. Git then aborts `submodule status --recursive` at that path, and
+//! the whole tree below it stops being inspectable. The reconcile pass reads
+//! the index, finds the gitlinks the file does not declare, and writes the
+//! section the index already implies - using the URL the repository config
+//! recorded, or the child's own `Source` remote.
+//!
 //! ## What it refuses
 //!
 //! - A vendored repository is **not** refused: the child and parent levels
@@ -26,13 +33,16 @@
 //!   because a `.gitmodules` is also a licence-bearing document.
 //! - A guessed section: a line outside a `[submodule "..."]` section, or a key
 //!   without a value, fails the file instead of being dropped.
+//! - A guessed URL: a missing section is added only when the repository
+//!   config or the child's `Source` remote names the URL; otherwise it is
+//!   reported and left out.
 //! - A silent loss: every key a section carries is re-emitted; the canonical
 //!   order is `path`, `url`, `ignore`, then the rest alphabetically.
-//! - A write on `--DryRun`: the files that would change are listed and nothing
-//!   is written.
+//! - A write on `--DryRun`: the files and sections that would change are
+//!   listed and nothing is written.
 //!
-//! Implementation detail: `Document`, `Section`, `Parse`, `Render` and `Order`
-//! are used by `Fn` alone.
+//! Implementation detail: `Document`, `Section`, `Parse`, `Render`, `Order`,
+//! `Reconcile`, `Url` and `Branch` are used by `Fn` alone.
 
 use std::{
 	collections::VecDeque,
