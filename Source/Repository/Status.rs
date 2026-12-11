@@ -22,7 +22,7 @@
 //! - An order from libgit2: the result is sorted by path, because the object
 //!   store decides the raw order.
 //!
-//! Implementation detail: `Classify` is used by `Fn` alone.
+//! Schema index: `Status` declares the query and its one relation.
 
 use std::path::PathBuf;
 
@@ -30,6 +30,8 @@ use crate::{
 	Repository::Change::Kind,
 	Runtime::Error::{Enum, Result::Type},
 };
+
+pub mod Classify;
 
 /// Collect every change one repository reports, sorted by path.
 pub fn Fn(
@@ -59,7 +61,7 @@ pub fn Fn(
 
 		Changes.push(crate::Repository::Change::Struct {
 			Path:PathBuf::from(At),
-			Kind:Classify(Each.status()),
+			Kind:Classify::Fn(Each.status()),
 		});
 	}
 
@@ -68,27 +70,3 @@ pub fn Fn(
 	Ok(Changes)
 }
 
-/// Decide which single class a status bitmask reports.
-fn Classify(Bits:git2::Status) -> Kind::Enum {
-	if Bits.contains(git2::Status::CONFLICTED) {
-		return Kind::Enum::Conflicted;
-	}
-
-	if Bits.intersects(git2::Status::INDEX_RENAMED | git2::Status::WT_RENAMED) {
-		return Kind::Enum::Renamed;
-	}
-
-	if Bits.intersects(git2::Status::INDEX_DELETED | git2::Status::WT_DELETED) {
-		return Kind::Enum::Deleted;
-	}
-
-	if Bits.contains(git2::Status::INDEX_NEW) {
-		return Kind::Enum::Added;
-	}
-
-	if Bits.contains(git2::Status::WT_NEW) {
-		return Kind::Enum::Untracked;
-	}
-
-	Kind::Enum::Modified
-}

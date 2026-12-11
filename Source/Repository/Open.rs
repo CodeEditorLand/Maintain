@@ -19,11 +19,15 @@
 //! - A borrowed handle: the result is a value, so a walk can collect it and a
 //!   verb can re-open it later.
 //!
-//! Implementation detail: `Toplevel` and `Name` are used by `Fn` alone.
+//! Schema index: `Open` declares the discovery and its two relations.
 
 use std::path::Path;
 
 use crate::Runtime::Error::{Enum, Result::Type};
+
+pub mod Name;
+
+pub mod Toplevel;
 
 /// Discover the repository that owns `From`.
 pub fn Fn(From:&Path) -> Type<crate::Repository::Struct> {
@@ -31,23 +35,6 @@ pub fn Fn(From:&Path) -> Type<crate::Repository::Struct> {
 		Enum::Git(format!("discover {}: {}", From.display(), Cause))
 	})?;
 
-	Toplevel(&Handle)
+	Toplevel::Fn(&Handle)
 }
 
-/// The work tree of an open repository, never the `.git` directory.
-fn Toplevel(Handle:&git2::Repository) -> Type<crate::Repository::Struct> {
-	let Work = Handle.workdir().ok_or_else(|| {
-		Enum::Refused("a bare repository has no work tree".to_string())
-	})?;
-
-	let Root = Work.canonicalize().map_err(Enum::IO)?;
-
-	Ok(crate::Repository::Struct { Name:Name(&Root), Path:Root })
-}
-
-/// The directory name a report prints for a work tree.
-fn Name(At:&Path) -> String {
-	At.file_name()
-		.map(|Part| Part.to_string_lossy().into_owned())
-		.unwrap_or_else(|| At.display().to_string())
-}
