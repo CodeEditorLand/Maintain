@@ -253,13 +253,13 @@ fn Promisors(Handle:&git2::Repository) -> Type<Vec<String>> {
 		Enum::Git(format!("config: {}", Cause))
 	})?;
 
-	let Entries = Settings.entries(None).map_err(|Cause| {
+	let mut Entries = Settings.entries(None).map_err(|Cause| {
 		Enum::Git(format!("entries: {}", Cause))
 	})?;
 
 	let mut Found:BTreeSet<String> = BTreeSet::new();
 
-	for Each in Entries {
+	while let Some(Each) = Entries.next() {
 		let Entry = match Each {
 			Ok(Found) => Found,
 
@@ -270,8 +270,10 @@ fn Promisors(Handle:&git2::Repository) -> Type<Vec<String>> {
 			continue;
 		}
 
-		let Some(Name) = Entry.name() else {
-			continue;
+		let Name = match Entry.name() {
+			Ok(Found) => Found,
+
+			Err(_) => continue,
 		};
 
 		let Some(Remote) = Name
