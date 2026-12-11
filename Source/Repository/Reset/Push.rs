@@ -24,30 +24,14 @@ use crate::Runtime::Report::{self, Word};
 pub fn Fn(Handle:&git2::Repository, Name:&str) {
 	let RefSpec = format!("+refs/heads/{0}:refs/heads/{0}", Name);
 
-	match Handle.find_remote("Source") {
-		Ok(mut Each) => {
-			let mut Options = git2::PushOptions::new();
+	match crate::Repository::Remote::Push::Fn(&Handle, "Source", &RefSpec) {
+		Ok(()) => {},
 
-			Options.remote_callbacks(crate::Repository::Credentials::Fn());
-
-			match Each.push(&[&RefSpec], Some(&mut Options)) {
-				Ok(()) => {},
-
-				Err(Cause) => {
-					Report::Warn(
-						&Handle.path().display().to_string(),
-						Word::Upstream,
-						&format!("push {}: {}", Name, Cause),
-					);
-				},
-			}
-		},
-
-		Err(_) => {
+		Err(Cause) => {
 			Report::Warn(
 				&Handle.path().display().to_string(),
 				Word::Upstream,
-				"no Source remote",
+				&Cause,
 			);
 		},
 	}

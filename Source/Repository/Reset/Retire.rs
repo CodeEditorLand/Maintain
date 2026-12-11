@@ -49,28 +49,18 @@ pub fn Fn(Handle:&git2::Repository, Name:&str) {
 			continue;
 		}
 
-		match Handle.find_remote("Source") {
-			Ok(mut Found) => {
-				let RefSpec = format!(":refs/heads/{}", Each);
+		let RefSpec = format!(":refs/heads/{}", Each);
 
-				let mut Options = git2::PushOptions::new();
+		match crate::Repository::Remote::Push::Fn(&Handle, "Source", &RefSpec) {
+			Ok(()) => {},
 
-				Options.remote_callbacks(crate::Repository::Credentials::Fn());
-
-				match Found.push(&[&RefSpec], Some(&mut Options)) {
-					Ok(()) => {},
-
-					Err(Cause) => {
-						Report::Warn(
-							&Handle.path().display().to_string(),
-							Word::Branch,
-							&format!("retire {} on Source: {}", Each, Cause),
-						);
-					},
-				}
+			Err(Cause) => {
+				Report::Warn(
+					&Handle.path().display().to_string(),
+					Word::Branch,
+					&format!("retire {} on Source: {}", Each, Cause),
+				);
 			},
-
-			Err(_) => {},
 		}
 	}
 }

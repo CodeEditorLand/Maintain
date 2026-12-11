@@ -13,4 +13,8 @@
 //!
 //! Schema index: `Remote` declares the relation and its child.
 
+pub mod Fetch;
+
+pub mod Push;
+
 pub mod URL;

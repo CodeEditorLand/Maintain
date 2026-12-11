@@ -105,14 +105,14 @@ pub(crate) fn Pinned(Target:&crate::Repository::Struct) -> Type<String> {
 		},
 	};
 
-	let Pushed = match Upstream(&Handle) {
+	let Pushed = match crate::Repository::Upstream::Fn(&Handle) {
 		Some((Remote, Branch)) => {
 			Push(&Handle, &Remote, &Branch);
 
 			format!("pushed {}/{}", Remote, Branch)
 		},
 
-		None => match Current(&Handle) {
+		None => match crate::Repository::Current::Fn(&Handle) {
 			Some(Branch) => match Handle.find_remote("Source").is_ok() {
 				true => {
 					Push(&Handle, "Source", &Branch);
@@ -153,15 +153,6 @@ pub(crate) fn Pinned(Target:&crate::Repository::Struct) -> Type<String> {
 	Ok(format!("{}{}", Committed, Pushed))
 }
 
-/// The branch HEAD points at, when it points at one.
-fn Current(Handle:&git2::Repository) -> Option<String> {
-	Handle
-		.head()
-		.ok()?
-		.shorthand()
-		.ok()
-		.map(str::to_string)
-}
 
 /// The gitlink paths whose index entry differs from HEAD's tree.
 fn Changed(Handle:&git2::Repository) -> Type<Vec<String>> {
@@ -245,7 +236,7 @@ fn One(Target:&crate::Repository::Struct, DryRun:bool) -> Type<()> {
 		return Ok(());
 	}
 
-	match Upstream(&Handle) {
+	match crate::Repository::Upstream::Fn(&Handle) {
 		Some((Remote, Branch)) => {
 			Push(&Handle, &Remote, &Branch);
 
@@ -478,46 +469,16 @@ fn Commit(
 	Ok(Oid)
 }
 
-/// The remote and branch this repository's HEAD tracks.
-fn Upstream(Handle:&git2::Repository) -> Option<(String, String)> {
-	let Head = Handle.head().ok()?;
-
-	let Branch = git2::Branch::wrap(Head);
-
-	let Upstream = Branch.upstream().ok()?;
-
-	let Name = Upstream.name().ok()??;
-
-	let Rest = Name.strip_prefix("refs/remotes/")?;
-
-	let (Remote, Branch) = Rest.split_once('/')?;
-
-	Some((Remote.to_string(), Branch.to_string()))
-}
 
 /// Push the current branch to its upstream branch, reporting a refusal.
 fn Push(Handle:&git2::Repository, Remote:&str, Branch:&str) {
-	let Local = Handle
-		.head()
-		.ok()
-		.and_then(|Each| Each.shorthand().ok().map(|Name| Name.to_string()))
+	let Local = crate::Repository::Current::Fn(Handle)
 		.unwrap_or_else(|| "HEAD".to_string());
 
 	let RefSpec = format!("refs/heads/{}:refs/heads/{}", Local, Branch);
 
-	let Pushed = match Handle.find_remote(Remote) {
-		Ok(mut Found) => {
-			let mut Options = git2::PushOptions::new();
-
-			Options.remote_callbacks(crate::Repository::Credentials::Fn());
-
-			Found
-				.push(&[&RefSpec], Some(&mut Options))
-				.map_err(|Cause| format!("push {}: {}", Remote, Cause))
-		},
-
-		Err(Cause) => Err(format!("remote {}: {}", Remote, Cause)),
-	};
+	let Pushed =
+		crate::Repository::Remote::Push::Fn(Handle, Remote, &RefSpec);
 
 	match Pushed {
 		Ok(()) => {
@@ -536,19 +497,12 @@ fn Push(Handle:&git2::Repository, Remote:&str, Branch:&str) {
 
 /// Fetch the upstream and fast-forward to it, or report why not.
 fn Pull(Handle:&git2::Repository, Remote:&str, Branch:&str) {
-	let Fetched = match Handle.find_remote(Remote) {
-		Ok(mut Found) => {
-			let mut Options = git2::FetchOptions::new();
-
-			Options.remote_callbacks(crate::Repository::Credentials::Fn());
-
-			Found
-				.fetch(&[Branch], Some(&mut Options), None)
-				.map_err(|Cause| format!("fetch {}: {}", Remote, Cause))
-		},
-
-		Err(Cause) => Err(format!("remote {}: {}", Remote, Cause)),
-	};
+	let Fetched = crate::Repository::Remote::Fetch::Fn(
+		Handle,
+		Remote,
+		&[Branch],
+		git2::AutotagOption::Unspecified,
+	);
 
 	match Fetched {
 		Ok(()) => {},

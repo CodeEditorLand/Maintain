@@ -43,6 +43,8 @@ pub mod Configure;
 
 pub mod Credentials;
 
+pub mod Current;
+
 pub mod Default;
 
 pub mod Depth;
@@ -108,6 +110,8 @@ pub mod Transport;
 pub mod Tree;
 
 pub mod URL;
+
+pub mod Upstream;
 
 pub mod Verb;
 

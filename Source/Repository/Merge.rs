@@ -70,26 +70,21 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 		}
 
 		if !DryRun {
-			let Fetched = Handle.find_remote("Parent").map_err(|Cause| {
-				Enum::Git(format!("remote Parent {}: {}", Target.Name, Cause))
-			})?;
+			let Fetched = crate::Repository::Remote::Fetch::Fn(
+				&Handle,
+				"Parent",
+				&[],
+				git2::AutotagOption::None,
+			);
 
-			let mut Options = git2::FetchOptions::new();
-
-			Options.download_tags(git2::AutotagOption::None);
-
-			Options.remote_callbacks(crate::Repository::Credentials::Fn());
-
-			let mut Fetched = Fetched;
-
-			match Fetched.fetch(&[] as &[&str], Some(&mut Options), None) {
+			match Fetched {
 				Ok(()) => {},
 
 				Err(Cause) => {
 					Report::Warn(
 						&Target.Path.display().to_string(),
 						Word::Upstream,
-						&format!("fetch Parent: {}", Cause),
+						&Cause,
 					);
 
 					continue;
