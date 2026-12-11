@@ -25,21 +25,23 @@
 //! - A network call on `--DryRun`: the six calls are printed and nothing runs.
 //! - A second spawn site: every call goes through `Runtime::Command`.
 //!
-//! Implementation detail: `Calls` and `API` are used by `Fn` alone.
+//! Schema index: `Setting` declares the operation, its calls and its `API`
+//! relation.
 
 use std::path::Path;
 
 use crate::Runtime::{
-	Command,
 	Error::{Enum, Result::Type},
 	Report::{self, Word},
 };
+
+pub mod API;
 
 /// The version header every call carries.
 const Version:&str = "X-GitHub-Api-Version: 2022-11-28";
 
 /// One `gh api` call: method, path suffix, and the fields it sends.
-struct Call {
+pub struct Call {
 	Method:&'static str,
 
 	Path:&'static str,
@@ -124,7 +126,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 				continue;
 			}
 
-			match API(&Path, Each) {
+			match API::Fn(&Path, Each) {
 				Ok(()) => {
 					Done += 1;
 				},
@@ -161,35 +163,4 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	Ok(())
 }
 
-/// Run one `gh api` call through the crate's command seam.
-fn API(Path:&str, Each:&Call) -> Result<(), String> {
-	let mut Args:Vec<String> = vec![
-		"api".to_string(),
-		"--method".to_string(),
-		Each.Method.to_string(),
-		"-H".to_string(),
-		"Accept: application/vnd.github+json".to_string(),
-		"-H".to_string(),
-		Version.to_string(),
-		Path.to_string(),
-		"--silent".to_string(),
-	];
-
-	for (Key, Value) in Each.Fields {
-		Args.push("-f".to_string());
-
-		Args.push(format!("{}={}", Key, Value));
-	}
-
-	let Borrowed:Vec<&str> = Args.iter().map(|Each| Each.as_str()).collect();
-
-	let Done = Command::Run::Fn("gh", &Borrowed, Path::new("."))
-		.map_err(|Cause| Cause.to_string())?;
-
-	match Done.Code {
-		0 => Ok(()),
-
-		Code => Err(format!("exited {}", Code)),
-	}
-}
 

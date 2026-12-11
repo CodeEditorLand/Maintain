@@ -45,6 +45,8 @@ pub mod Depth;
 
 pub mod Garbage;
 
+pub mod GitHub;
+
 pub mod Hooks;
 
 pub mod Identity;

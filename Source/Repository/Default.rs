@@ -23,12 +23,12 @@
 //! - A network call on `--DryRun`: the calls are printed and nothing runs.
 //! - A second spawn site: every call goes through `Runtime::Command`.
 //!
-//! Implementation detail: `API` is used by `Fn` alone.
+//! Schema index: `Default` declares the operation; its `gh` call is
+//! `GitHub::API`.
 
 use std::path::Path;
 
 use crate::Runtime::{
-	Command,
 	Error::{Enum, Result::Type},
 	Report::{self, Word},
 };
@@ -80,7 +80,7 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 			continue;
 		}
 
-		match API(&Args) {
+		match crate::Repository::GitHub::API::Fn(&Args) {
 			Ok(()) => {
 				Done += 1;
 
@@ -118,17 +118,4 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 	Ok(())
 }
 
-/// Run one `gh repo edit` through the crate's command seam.
-fn API(Args:&[String]) -> Result<(), String> {
-	let Borrowed:Vec<&str> = Args.iter().map(|Each| Each.as_str()).collect();
-
-	let Done = Command::Run::Fn("gh", &Borrowed, Path::new("."))
-		.map_err(|Cause| Cause.to_string())?;
-
-	match Done.Code {
-		0 => Ok(()),
-
-		Code => Err(format!("exited {}", Code)),
-	}
-}
 

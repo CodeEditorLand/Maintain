@@ -24,15 +24,16 @@
 //! - A silent failure: a rename that GitHub rejects is reported with its
 //!   repository and does not stop the next one.
 //!
-//! Implementation detail: `Wanted` and `API` are used by `Fn` alone.
+//! Schema index: `Rename` declares the operation and its one relation.
 
 use std::path::Path;
 
 use crate::Runtime::{
-	Command,
 	Error::{Enum, Result::Type},
 	Report::{self, Word},
 };
+
+pub mod Wanted;
 
 /// Rename every repository of the tree into the house spelling.
 pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
@@ -71,7 +72,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 			},
 		};
 
-		let Wanted = Wanted(Name);
+		let Wanted = Wanted::Fn(Name);
 
 		if Wanted == Name {
 			Already += 1;
@@ -107,7 +108,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 			"--yes".to_string(),
 		];
 
-		match API(&Args) {
+		match crate::Repository::GitHub::API::Fn(&Args) {
 			Ok(()) => {},
 
 			Err(Cause) => {
@@ -143,58 +144,4 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	Ok(())
 }
 
-/// The house spelling: each `-` segment capitalised, `vscode` mapped to `Land`.
-fn Wanted(Name:&str) -> String {
-	let Joined:String = Name
-		.split('-')
-		.map(|Each| {
-			let mut Chars = Each.chars();
-
-			match Chars.next() {
-				Some(First) => {
-					format!("{}{}", First.to_uppercase(), Chars.as_str())
-				},
-
-				None => String::new(),
-			}
-		})
-		.collect();
-
-	// The shell's `sed -E 's/vscode/Land/gI'`: case-insensitive, global.
-	let Lower = Joined.to_ascii_lowercase();
-
-	let mut Out = String::with_capacity(Joined.len());
-
-	let mut At = 0usize;
-
-	while At < Joined.len() {
-		if Lower[At..].starts_with("vscode") {
-			Out.push_str("Land");
-
-			At += 6;
-
-			continue;
-		}
-
-		Out.push(Joined.as_bytes()[At] as char);
-
-		At += 1;
-	}
-
-	Out
-}
-
-/// Run one `gh repo rename` through the crate's command seam.
-fn API(Args:&[String]) -> Result<(), String> {
-	let Borrowed:Vec<&str> = Args.iter().map(|Each| Each.as_str()).collect();
-
-	let Done = Command::Run::Fn("gh", &Borrowed, Path::new("."))
-		.map_err(|Cause| Cause.to_string())?;
-
-	match Done.Code {
-		0 => Ok(()),
-
-		Code => Err(format!("exited {}", Code)),
-	}
-}
 
