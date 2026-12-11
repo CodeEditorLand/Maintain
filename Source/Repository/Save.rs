@@ -84,24 +84,26 @@ pub(crate) fn Pinned(Target:&crate::Repository::Struct) -> Type<String> {
 
 	let Paths = Changed(&Handle)?;
 
-	if Paths.is_empty() {
-		return Ok("no pinned gitlink".to_string());
-	}
+	let Oid = match Paths.is_empty() {
+		true => None,
 
-	let Tree = Sparse(&Handle, &Paths, 0)?;
+		false => {
+			let Tree = Sparse(&Handle, &Paths, 0)?;
 
-	let Message = format!(
-		"pin({}): {} submodule(s)\n\n{}",
-		Target.Name,
-		Paths.len(),
-		Paths
-			.iter()
-			.map(|Each| format!("- {}", Each))
-			.collect::<Vec<_>>()
-			.join("\n")
-	);
+			let Message = format!(
+				"pin({}): {} submodule(s)\n\n{}",
+				Target.Name,
+				Paths.len(),
+				Paths
+					.iter()
+					.map(|Each| format!("- {}", Each))
+					.collect::<Vec<_>>()
+					.join("\n")
+			);
 
-	let Oid = Commit(&Handle, Tree, &Message)?;
+			Some(Commit(&Handle, Tree, &Message)?)
+		},
+	};
 
 	let Pushed = match Upstream(&Handle) {
 		Some((Remote, Branch)) => {
@@ -110,19 +112,55 @@ pub(crate) fn Pinned(Target:&crate::Repository::Struct) -> Type<String> {
 			format!("pushed {}/{}", Remote, Branch)
 		},
 
-		None => {
-			Report::Detail(Word::Skip, &["no upstream - not pushed"]);
+		None => match Current(&Handle) {
+			Some(Branch) => match Handle.find_remote("Source").is_ok() {
+				true => {
+					Push(&Handle, "Source", &Branch);
 
-			"no upstream".to_string()
+					format!("pushed Source/{}", Branch)
+				},
+
+				false => {
+					Report::Detail(
+						Word::Skip,
+						&["no upstream and no Source - not pushed"],
+					);
+
+					"not pushed".to_string()
+				},
+			},
+
+			None => {
+				Report::Detail(Word::Skip, &["detached HEAD - not pushed"]);
+
+				"not pushed".to_string()
+			},
 		},
 	};
 
-	Ok(format!(
-		"committed {} ({} submodule(s)), {}",
-		Short(Oid),
-		Paths.len(),
-		Pushed
-	))
+	let Committed = match Oid {
+		Some(Oid) => {
+			format!(
+				"committed {} ({} submodule(s)), ",
+				Short(Oid),
+				Paths.len()
+			)
+		},
+
+		None => "no pinned gitlink, ".to_string(),
+	};
+
+	Ok(format!("{}{}", Committed, Pushed))
+}
+
+/// The branch HEAD points at, when it points at one.
+fn Current(Handle:&git2::Repository) -> Option<String> {
+	Handle
+		.head()
+		.ok()?
+		.shorthand()
+		.ok()
+		.map(str::to_string)
 }
 
 /// The gitlink paths whose index entry differs from HEAD's tree.
@@ -475,8 +513,12 @@ fn Push(Handle:&git2::Repository, Remote:&str, Branch:&str) {
 
 	let Pushed = match Handle.find_remote(Remote) {
 		Ok(mut Found) => {
+			let mut Options = git2::PushOptions::new();
+
+			Options.remote_callbacks(crate::Repository::Credentials::Fn());
+
 			Found
-				.push(&[&RefSpec], None)
+				.push(&[&RefSpec], Some(&mut Options))
 				.map_err(|Cause| format!("push {}: {}", Remote, Cause))
 		},
 
@@ -502,8 +544,12 @@ fn Push(Handle:&git2::Repository, Remote:&str, Branch:&str) {
 fn Pull(Handle:&git2::Repository, Remote:&str, Branch:&str) {
 	let Fetched = match Handle.find_remote(Remote) {
 		Ok(mut Found) => {
+			let mut Options = git2::FetchOptions::new();
+
+			Options.remote_callbacks(crate::Repository::Credentials::Fn());
+
 			Found
-				.fetch(&[Branch], None, None)
+				.fetch(&[Branch], Some(&mut Options), None)
 				.map_err(|Cause| format!("fetch {}: {}", Remote, Cause))
 		},
 

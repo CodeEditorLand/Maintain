@@ -41,6 +41,8 @@ pub mod CommitGraph;
 
 pub mod Configure;
 
+pub mod Credentials;
+
 pub mod Default;
 
 pub mod Depth;

@@ -32,18 +32,12 @@ pub fn Fn(
 	let mut Remote =
 		Handle.remote_anonymous(Url).map_err(|Cause| Cause.to_string())?;
 
-	let mut Callbacks = git2::RemoteCallbacks::new();
-
-	Callbacks.credentials(|_Url, Username, Allowed| {
-		if Allowed.contains(git2::CredentialType::SSH_KEY) {
-			return git2::Cred::ssh_key_from_agent(Username.unwrap_or("git"));
-		}
-
-		git2::Cred::default()
-	});
-
 	Remote
-		.connect_auth(git2::Direction::Fetch, Some(Callbacks), None)
+		.connect_auth(
+			git2::Direction::Fetch,
+			Some(crate::Repository::Credentials::Fn()),
+			None,
+		)
 		.map_err(|Cause| Cause.to_string())?;
 
 	let Served = Remote

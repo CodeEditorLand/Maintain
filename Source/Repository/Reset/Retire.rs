@@ -53,7 +53,11 @@ pub fn Fn(Handle:&git2::Repository, Name:&str) {
 			Ok(mut Found) => {
 				let RefSpec = format!(":refs/heads/{}", Each);
 
-				match Found.push(&[&RefSpec], None) {
+				let mut Options = git2::PushOptions::new();
+
+				Options.remote_callbacks(crate::Repository::Credentials::Fn());
+
+				match Found.push(&[&RefSpec], Some(&mut Options)) {
 					Ok(()) => {},
 
 					Err(Cause) => {

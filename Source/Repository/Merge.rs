@@ -78,6 +78,8 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 			Options.download_tags(git2::AutotagOption::None);
 
+			Options.remote_callbacks(crate::Repository::Credentials::Fn());
+
 			let mut Fetched = Fetched;
 
 			match Fetched.fetch(&[] as &[&str], Some(&mut Options), None) {
