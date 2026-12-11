@@ -53,25 +53,22 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 		return Ok(format!("would prune {}", Names.join(", ")));
 	}
 
-	let mut Done:Vec<String> = Vec::new();
+	let Done:Vec<String> = Names
+		.into_iter()
+		.map(|Name| {
+			let mut Remote = match Handle.find_remote(&Name) {
+				Ok(Found) => Found,
 
-	for Name in Names {
-		let mut Remote = match Handle.find_remote(&Name) {
-			Ok(Found) => Found,
+				Err(Cause) => return format!("{}: {}", Name, Cause),
+			};
 
-			Err(Cause) => {
-				Done.push(format!("{}: {}", Name, Cause));
+			match Remote.prune(None) {
+				Ok(()) => format!("{} pruned", Name),
 
-				continue;
-			},
-		};
-
-		match Remote.prune(None) {
-			Ok(()) => Done.push(format!("{} pruned", Name)),
-
-			Err(Cause) => Done.push(format!("{} failed: {}", Name, Cause)),
-		}
-	}
+				Err(Cause) => format!("{} failed: {}", Name, Cause),
+			}
+		})
+		.collect();
 
 	Ok(Done.join("; "))
 }

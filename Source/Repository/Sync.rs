@@ -52,13 +52,13 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 
 	let Count = Named.len();
 
-	for Each in Named {
+	Named.iter().try_for_each(|Each| {
 		let Key = format!("submodule.{}.url", Each.Name);
 
 		Settings
 			.set_str(&Key, &Each.URL)
-			.map_err(|Cause| Enum::Git(format!("set {}: {}", Key, Cause)))?;
-	}
+			.map_err(|Cause| Enum::Git(format!("set {}: {}", Key, Cause)))
+	})?;
 
 	Ok(format!("wrote {} submodule URLs", Count))
 }

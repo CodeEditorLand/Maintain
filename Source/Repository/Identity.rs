@@ -99,16 +99,22 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 				continue;
 			};
 
-			for (Key, Value) in [
+			[
 				(format!("{}.Owner", Prefix), Owner),
 				(format!("{}.Name", Prefix), Name),
-			] {
+			]
+			.into_iter()
+			.try_for_each(|(Key, Value)| {
 				let Held = Mut.get_string(&Key).ok();
 
-				if Held.as_deref() == Some(Value.as_str()) {
-					Clean += 1;
+				match Held.as_deref() == Some(Value.as_str()) {
+					true => {
+						Clean += 1;
 
-					continue;
+						return Ok(());
+					},
+
+					false => {},
 				}
 
 				Written += 1;
@@ -127,17 +133,17 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 					],
 				);
 
-				if DryRun {
-					continue;
-				}
+				match DryRun {
+					true => Ok(()),
 
-				Mut.set_str(&Key, &Value).map_err(|Cause| {
-					Enum::Git(format!(
-						"config {} {}: {}",
-						Key, Target.Name, Cause
-					))
-				})?;
-			}
+					false => Mut.set_str(&Key, &Value).map_err(|Cause| {
+						Enum::Git(format!(
+							"config {} {}: {}",
+							Key, Target.Name, Cause
+						))
+					}),
+				}
+			})?;
 		}
 	}
 

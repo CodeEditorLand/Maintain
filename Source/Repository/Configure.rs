@@ -238,26 +238,27 @@ fn Adopt(Handle:&git2::Repository) -> bool {
 
 	let mut Wrote = Settings.set_str("remote.pushDefault", "Source").is_ok();
 
-	for Each in ["Current", "Integration"] {
-		if Handle.find_reference(&format!("refs/heads/{}", Each)).is_err() {
-			continue;
-		}
+	["Current", "Integration"]
+		.iter()
+		.filter(|Each| {
+			Handle
+				.find_reference(&format!("refs/heads/{}", Each))
+				.is_ok()
+		})
+		.fold(Wrote, |Wrote, Each| {
+			let Remote = Settings
+				.set_str(&format!("branch.{}.remote", Each), "Source")
+				.is_ok();
 
-		Wrote = Settings
-			.set_str(&format!("branch.{}.remote", Each), "Source")
-			.is_ok()
-			&& Wrote;
+			let Merge = Settings
+				.set_str(
+					&format!("branch.{}.merge", Each),
+					&format!("refs/heads/{}", Each),
+				)
+				.is_ok();
 
-		Wrote = Settings
-			.set_str(
-				&format!("branch.{}.merge", Each),
-				&format!("refs/heads/{}", Each),
-			)
-			.is_ok()
-			&& Wrote;
-	}
-
-	Wrote
+			Wrote && Remote && Merge
+		})
 }
 
 /// The URL the fork remote currently holds, from `Source` or `origin`.
