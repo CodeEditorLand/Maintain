@@ -73,6 +73,29 @@ pub fn Fn(
 			return crate::Repository::Configure::Fn(Root, Whole, DryRun);
 		},
 
+		// `Transport` edits every repository's remotes too, and runs
+		// bottom-up: the deepest repository first, so a tree-wide pass
+		// follows the order a gitlink chain would.
+		Verb::Enum::Transport => {
+			let mut Targets = crate::Repository::Scope::Fn(Root, Whole)?;
+
+			Targets.sort_by(|Left, Right| {
+				Depth(&Right.Path)
+					.cmp(&Depth(&Left.Path))
+					.then_with(|| Left.Path.cmp(&Right.Path))
+			});
+
+			if DryRun {
+				println!("[dry-run] {} repositories", Targets.len());
+			}
+
+			for Target in &Targets {
+				print!("{}", Block(Target, Operation, DryRun)?);
+			}
+
+			return Ok(());
+		},
+
 		// `Branch` moves every repository, so it walks the tree once.
 		Verb::Enum::Branch => {
 			return crate::Repository::Branch::Fn(
@@ -319,3 +342,6 @@ fn Label(Kind:&Kind::Enum) -> &'static str {
 fn State(Initialised:bool) -> &'static str {
 	if Initialised { "initialised" } else { "declared" }
 }
+
+/// How deep a repository sits, counted in path components.
+fn Depth(At:&Path) -> usize { At.components().count() }
