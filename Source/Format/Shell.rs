@@ -14,10 +14,11 @@
 //! the call: one program, the batch it was handed, and the exit code it
 //! returned.
 //!
-//! Placeholder: the formatting itself is `shfmt`'s, not this crate's. The
-//! module retires the day the tree wants a shell formatter written in Rust;
-//! that is a parser for a language with no grammar document, not a missing
-//! API, and it is out of scope here.
+//! ## Status
+//!
+//! The formatter is `shfmt`, through `Runtime::Command`; the module retires
+//! the day the tree wants a shell formatter written in Rust. That is a
+//! parser for a language with no grammar document, not a missing API.
 //!
 //! ## What it refuses
 //!

@@ -46,33 +46,53 @@
 //! Schema index: `Library` declares the bounded contexts of the crate.
 
 pub mod Build;
+
 pub mod CLI;
+
 pub mod Codegen;
+
 pub mod Configuration;
+
 pub mod Debug;
 
 pub mod Derive;
 
 pub mod Eliminate;
+
 pub mod Format;
+
 /// The build-identity context, loaded by an explicit path so the build script
 /// can compile the same files by `#[path]` without a second copy.
 #[path = "Identity/Context.rs"]
 pub mod Identity;
+
 pub mod Integration;
+
 pub mod Inventory;
+
 pub mod Knowledge;
+
 pub mod Manifest;
+
 pub mod Oracle;
 
 pub mod Policy;
+
 #[cfg(feature = "Query")]
 pub mod Query;
+
 pub mod Release;
+
 pub mod Repository;
+
 pub mod Run;
+
 pub mod Runtime;
+
 pub mod Script;
+
 pub mod Test;
+
 pub mod Transfer;
+
 pub mod Update;

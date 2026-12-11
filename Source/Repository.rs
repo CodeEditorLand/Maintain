@@ -73,17 +73,17 @@ pub mod PruneRemote;
 
 pub mod Rebase;
 
-pub mod Report;
-
 pub mod Rename;
+
+pub mod Report;
 
 pub mod Reset;
 
-pub mod Scope;
+pub mod Run;
 
 pub mod Save;
 
-pub mod Run;
+pub mod Scope;
 
 pub mod Setting;
 

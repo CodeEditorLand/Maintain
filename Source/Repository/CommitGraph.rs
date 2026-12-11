@@ -13,12 +13,13 @@
 //! lookup, and recording the paths each commit changed speeds up the
 //! history of a single file as well.
 //!
-//! Placeholder: replaced when libgit2 exposes a commit-graph writer.
+//! ## Status
 //!
-//! libgit2 has no writer for the format. `git_revwalk` traverses ancestry
-//! and `git_graph_ahead_behind` answers one question about it, but the
-//! on-disk commit-graph file has no libgit2 producer. Until one exists, this
-//! module reaches the command seam with the flags the shell pass used.
+//! The write is `git commit-graph write --reachable --changed-paths`,
+//! through `Runtime::Command`. libgit2 has no producer for the on-disk
+//! format: `git_revwalk` traverses ancestry and `git_graph_ahead_behind`
+//! answers one question about it, but neither writes the file. The module
+//! retires when libgit2 exposes a commit-graph writer.
 //!
 //! ## What it refuses
 //!

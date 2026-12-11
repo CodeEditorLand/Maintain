@@ -15,7 +15,10 @@
 //! HTTP client and adding one is a dependency decision this module must not
 //! make.
 //!
-//! Placeholder - retire with a native HTTP client when the crate gains one.
+//! ## Status
+//!
+//! The transport is `curl`, through `Runtime::Command`. The module retires
+//! when the crate gains a native HTTP client.
 //!
 //! ## What it refuses
 //!

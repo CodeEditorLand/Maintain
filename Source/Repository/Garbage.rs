@@ -11,13 +11,13 @@
 //! every later traversal cheaper, and expiring unreachable objects reclaims
 //! the space they still hold.
 //!
-//! Placeholder: replaced when libgit2 exposes a garbage collector.
+//! ## Status
 //!
-//! libgit2 has no equivalent. `git_packbuilder_write` can write a pack of
+//! The collector is `git gc --prune=now`, through `Runtime::Command`.
+//! libgit2 has no equivalent: `git_packbuilder_write` can write a pack of
 //! reachable objects, but it neither repacks the existing store nor expires
 //! the unreachable objects, and the second half is the half that reclaims
-//! space. Until a collector exists, this module reaches the command seam
-//! with the flags the shell pass used.
+//! space. The module retires when libgit2 exposes a garbage collector.
 //!
 //! ## What it refuses
 //!

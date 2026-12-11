@@ -19,11 +19,12 @@
 //! editor pins the same file, so the command line names it rather than
 //! trusting a default that a future version may change.
 //!
-//! Placeholder: the formatting itself is `prettier`'s, not this crate's.
-//! The module retires the day the tree wants a formatter written in Rust
-//! for this set; that is a parser per language plus the plugin surface the
-//! configuration depends on, not a missing API, and it is out of scope
-//! here.
+//! ## Status
+//!
+//! The formatter is `prettier`, through `Runtime::Command`; the module
+//! retires the day the tree wants a formatter written in Rust for this set.
+//! That is a parser per language plus the plugin surface the configuration
+//! depends on, not a missing API.
 //!
 //! ## What it refuses
 //!

@@ -13,10 +13,11 @@
 //! The pass therefore names the program and the files; the configuration
 //! stays where the Python tooling expects to find it.
 //!
-//! Placeholder: the formatting itself is `ruff`'s, not this crate's. The
-//! module retires the day the tree wants a Python formatter written in
-//! Rust; that is a parser for an indentation-sensitive grammar, not a
-//! missing API, and it is out of scope here.
+//! ## Status
+//!
+//! The formatter is `ruff`, through `Runtime::Command`; the module retires
+//! the day the tree wants a Python formatter written in Rust. That is a
+//! parser for an indentation-sensitive grammar, not a missing API.
 //!
 //! ## What it refuses
 //!

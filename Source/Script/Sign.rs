@@ -16,10 +16,11 @@
 //! re-signed the bundle with an ad-hoc identity. Those are file copies and
 //! two external programs, so the native form is the same sequence.
 //!
-//! Placeholder - macOS signing has no in-process replacement here. The
-//! `codesign` call below is the external step; it retires when the crate
-//! gains a native signing surface. Notarisation is the release pipeline's
-//! step, not this helper's.
+//! ## Status
+//!
+//! The signature is `codesign`, through `Runtime::Command`; it retires when
+//! the crate gains a native signing surface. Notarisation is the release
+//! pipeline's step, not this helper's.
 //!
 //! ## What it refuses
 //!

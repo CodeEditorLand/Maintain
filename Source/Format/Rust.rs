@@ -34,11 +34,12 @@
 //! processes at once. With the flag each file is exactly one unit of work,
 //! which is what the batch size and the pool assume.
 //!
-//! Placeholder: the formatting itself is `rustfmt`'s, not this crate's. A
-//! Rust rewrite of `rustfmt` is out of scope - it is the reference
-//! implementation of a language's style, it tracks the compiler's syntax,
-//! and it is the formatter every Rust developer already expects. The module
-//! retires when the tree stops using `rustfmt.toml`, not before.
+//! ## Status
+//!
+//! The formatter is `rustfmt`, through `Runtime::Command`; the module
+//! retires when the tree stops using `rustfmt.toml`. A Rust rewrite is out
+//! of scope: `rustfmt` is the reference implementation of the language's
+//! style and tracks the compiler's syntax.
 //!
 //! ## What it refuses
 //!

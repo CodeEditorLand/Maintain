@@ -8,12 +8,17 @@
 //!
 //! ## Why it exists
 //!
-//! Placeholder: no in-process Rust test runner exists, so this wraps cargo.
 //! The maintenance pass changes manifests and source trees, and the cheap
 //! proof that it did not break the crate is the crate's own suite. Running
 //! it is not a maintenance decision of its own - it is a call to the
 //! toolchain the tree already uses - so this module builds one command
 //! line, sends it through the seam, and reports what it said.
+//!
+//! ## Status
+//!
+//! The runner is `cargo test` or `cargo check`, through `Runtime::Command`.
+//! There is no in-process Rust test runner; the module retires when one
+//! exists.
 //!
 //! ## What it refuses
 //!
