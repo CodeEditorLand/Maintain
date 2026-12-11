@@ -75,16 +75,18 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 			let mut Fetched = Fetched;
 
-			if let Err(Cause) =
-				Fetched.fetch(&[] as &[&str], Some(&mut Options), None)
-			{
-				Report::Warn(
-					&Target.Path.display().to_string(),
-					Word::Upstream,
-					&format!("fetch Parent: {}", Cause),
-				);
+			match Fetched.fetch(&[] as &[&str], Some(&mut Options), None) {
+				Ok(()) => {},
 
-				continue;
+				Err(Cause) => {
+					Report::Warn(
+						&Target.Path.display().to_string(),
+						Word::Upstream,
+						&format!("fetch Parent: {}", Cause),
+					);
+
+					continue;
+				},
 			}
 		}
 
@@ -145,16 +147,20 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 				Enum::Git(format!("annotate {}: {}", Target.Name, Cause))
 			})?;
 
-		if let Err(Cause) = Handle.merge(&[&Annotated], None, None) {
-			Conflicted += 1;
+		match Handle.merge(&[&Annotated], None, None) {
+			Ok(()) => {},
 
-			Report::Warn(
-				&Target.Path.display().to_string(),
-				Word::Upstream,
-				&format!("merge: {}", Cause),
-			);
+			Err(Cause) => {
+				Conflicted += 1;
 
-			continue;
+				Report::Warn(
+					&Target.Path.display().to_string(),
+					Word::Upstream,
+					&format!("merge: {}", Cause),
+				);
+
+				continue;
+			},
 		}
 
 		let mut Mut = Handle.index().map_err(|Cause| {

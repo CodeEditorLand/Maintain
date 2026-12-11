@@ -651,28 +651,34 @@ impl Parse::Visit<Found> for Extractor<'_> {
 		// field, base first, which is the order `super(..)` assigns them. The
 		// struct then needs no base field and no delegation for field access,
 		// and `Inherited` still lets a reader tell the two apart.
-		if let Some(Base) = &Extends {
-			if let Some(Found) =
-				self.Known.iter().find(|Each| Each.Name == *Base)
-			{
-				let mut Inherited:Vec<Field> = Found
-					.Field
-					.iter()
-					.map(|Each| {
-						Field {
-							Name:Each.Name.clone(),
+		match &Extends {
+			Some(Base) => {
+				match self.Known.iter().find(|Each| Each.Name == *Base) {
+					Some(Found) => {
+						let mut Inherited:Vec<Field> = Found
+							.Field
+							.iter()
+							.map(|Each| {
+								Field {
+									Name:Each.Name.clone(),
 
-							Type:Each.Type.clone(),
+									Type:Each.Type.clone(),
 
-							Inherited:true,
-						}
-					})
-					.collect();
+									Inherited:true,
+								}
+							})
+							.collect();
 
-				Inherited.append(&mut Fields);
+						Inherited.append(&mut Fields);
 
-				Fields = Inherited;
-			}
+						Fields = Inherited;
+					},
+
+					None => {},
+				}
+			},
+
+			None => {},
 		}
 
 		let mut Slot:Vec<Option<Operation>> =
@@ -801,48 +807,58 @@ impl Parse::Visit<Found> for Extractor<'_> {
 		// already free functions in the consumer's scope, so only instance
 		// methods need a receiver-adapting wrapper; an operation the subclass
 		// overrides keeps the subclass's own realisation.
-		if let Some(Base) = &Extends {
-			if let Some(Found) =
-				self.Known.iter().find(|Each| Each.Name == *Base)
-			{
-				let Inherited:Vec<Operation> = Found
-					.Operation
-					.iter()
-					.filter(|Each| {
-						Each.Unsupported.is_none()
-							&& matches!(Each.Kind, OperationKind::Instance)
-							&& !Operations
-								.iter()
-								.any(|One| One.Name == Each.Name)
-					})
-					.map(|Each| {
-						Operation {
-							Name:Each.Name.clone(),
+		match &Extends {
+			Some(Base) => {
+				match self.Known.iter().find(|Each| Each.Name == *Base) {
+					Some(Found) => {
+						let Inherited:Vec<Operation> = Found
+							.Operation
+							.iter()
+							.filter(|Each| {
+								Each.Unsupported.is_none()
+									&& matches!(
+										Each.Kind,
+										OperationKind::Instance
+									)
+									&& !Operations
+										.iter()
+										.any(|One| One.Name == Each.Name)
+							})
+							.map(|Each| {
+								Operation {
+									Name:Each.Name.clone(),
 
-							Span:Each.Span,
+									Span:Each.Span,
 
-							Kind:OperationKind::Instance,
+									Kind:OperationKind::Instance,
 
-							Parameter:Each.Parameter.clone(),
+									Parameter:Each.Parameter.clone(),
 
-							Return:Each.Return.clone(),
+									Return:Each.Return.clone(),
 
-							Body:None,
+									Body:None,
 
-							Delegate:Some(Base.clone()),
+									Delegate:Some(Base.clone()),
 
-							// The delegate forwards to the base's own
-							// realisation, which carries its own parameters;
-							// the forwarding function declares none.
-							TypeParameter:Vec::new(),
+									// The delegate forwards to the base's
+									// own realisation, which carries its
+									// own parameters; the forwarding
+									// function declares none.
+									TypeParameter:Vec::new(),
 
-							Unsupported:None,
-						}
-					})
-					.collect();
+									Unsupported:None,
+								}
+							})
+							.collect();
 
-				Operations.extend(Inherited);
-			}
+						Operations.extend(Inherited);
+					},
+
+					None => {},
+				}
+			},
+
+			None => {},
 		}
 
 		let Supported =

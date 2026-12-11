@@ -325,8 +325,12 @@ pub fn Block(
 	Assigned_(&Out, &mut Assigned);
 
 	for Each in &mut Out {
-		if let Instruction::Let { Name, Mutable, .. } = Each {
-			*Mutable = Assigned.contains(Name);
+		match Each {
+			Instruction::Let { Name, Mutable, .. } => {
+				*Mutable = Assigned.contains(Name);
+			},
+
+			_ => {},
 		}
 	}
 
@@ -417,30 +421,43 @@ pub fn One(
 		ast::Statement::ExpressionStatement(Expression) => {
 			// `target.push(value);` is an instruction, not an assignment: the
 			// source discards the returned length and mutates the array.
-			if let ast::Expression::CallExpression(Call) =
-				&Expression.expression
-			{
-				if let ast::Expression::StaticMemberExpression(Member) =
-					&Call.callee
-				{
-					if Member.property.name.as_str() == "push" {
-						let Target = Value_(&Member.object, Scope)?;
+			match &Expression.expression {
+				ast::Expression::CallExpression(Call) => {
+					match &Call.callee {
+						ast::Expression::StaticMemberExpression(Member) => {
+							match Member.property.name.as_str() == "push" {
+								true => {
+									let Target = Value_(&Member.object, Scope)?;
 
-						let Value = match Call.arguments.first() {
-							Some(Each) => Value_(Each.to_expression(), Scope)?,
+									let Value = match Call.arguments.first() {
+										Some(Each) => {
+											Value_(Each.to_expression(), Scope)?
+										},
 
-							None => {
-								return Err(Refusal::New(
-									"`push()` without an argument is outside \
-									 the P0 vocabulary"
-										.to_string(),
-								));
-							},
-						};
+										None => {
+											return Err(Refusal::New(
+												"`push()` without an argument is outside \
+												 the P0 vocabulary"
+													.to_string(),
+											));
+										},
+									};
 
-						return Ok(vec![Instruction::Push { Target, Value }]);
+									return Ok(vec![Instruction::Push {
+										Target,
+										Value,
+									}]);
+								},
+
+								false => {},
+							}
+						},
+
+						_ => {},
 					}
-				}
+				},
+
+				_ => {},
 			}
 
 			Update_(&Expression.expression, Scope)
@@ -645,8 +662,12 @@ fn For_(
 		},
 	};
 
-	if let Some(Update) = &For.update {
-		Body.extend(Update_(Update, &Working)?);
+	match &For.update {
+		Some(Update) => {
+			Body.extend(Update_(Update, &Working)?);
+		},
+
+		None => {},
 	}
 
 	Out.push(Instruction::While { Condition, Body });
@@ -1106,8 +1127,12 @@ fn Template_(
 
 		Part.push(Expression::Text { Value:Text });
 
-		if let Some(Value) = Template.expressions.get(Index) {
-			Part.push(Value_(Value, Scope)?);
+		match Template.expressions.get(Index) {
+			Some(Value) => {
+				Part.push(Value_(Value, Scope)?);
+			},
+
+			None => {},
 		}
 	}
 

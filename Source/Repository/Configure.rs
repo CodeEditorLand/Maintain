@@ -176,28 +176,32 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 				Some(format!("ssh://git@github.com/{}/{}.git", Owner, Name))
 			});
 
-			if let Some(Url) = Cached {
-				Report::Detail(
-					Word::Upstream,
-					&[
-						&Target.Name,
-						&Url,
-						match DryRun {
-							true => "would add Parent",
+			match Cached {
+				Some(Url) => {
+					Report::Detail(
+						Word::Upstream,
+						&[
+							&Target.Name,
+							&Url,
+							match DryRun {
+								true => "would add Parent",
 
-							false => "added Parent",
-						},
-					],
-				);
+								false => "added Parent",
+							},
+						],
+					);
 
-				if !DryRun {
-					Handle.remote("Parent", &Url).map_err(|Cause| {
-						Enum::Git(format!(
-							"add Parent {}: {}",
-							Target.Name, Cause
-						))
-					})?;
-				}
+					if !DryRun {
+						Handle.remote("Parent", &Url).map_err(|Cause| {
+							Enum::Git(format!(
+								"add Parent {}: {}",
+								Target.Name, Cause
+							))
+						})?;
+					}
+				},
+
+				None => {},
 			}
 		}
 	}
@@ -226,8 +230,10 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 /// Point the publishing defaults at `Source`: the push destination, and the
 /// upstream of every branch this tree publishes.
 fn Adopt(Handle:&git2::Repository) -> bool {
-	let Ok(mut Settings) = Handle.config() else {
-		return false;
+	let mut Settings = match Handle.config() {
+		Ok(Found) => Found,
+
+		Err(_) => return false,
 	};
 
 	let mut Wrote = Settings.set_str("remote.pushDefault", "Source").is_ok();
@@ -256,15 +262,12 @@ fn Adopt(Handle:&git2::Repository) -> bool {
 
 /// The URL the fork remote currently holds, from `Source` or `origin`.
 fn Held(Handle:&git2::Repository) -> Option<String> {
-	for Name in ["Source", "origin"] {
-		if let Ok(Each) = Handle.find_remote(Name) {
-			if let Ok(Url) = Each.url() {
-				return Some(Url.to_string());
-			}
-		}
-	}
-
-	None
+	["Source", "origin"].iter().find_map(|Name| {
+		Handle
+			.find_remote(Name)
+			.ok()
+			.and_then(|Each| Each.url().ok().map(str::to_string))
+	})
 }
 
 /// Whether a canonical URL points at one of our own organisations.
@@ -288,14 +291,17 @@ fn Owns(Url:&str) -> bool {
 fn Normalise(Url:&str) -> String {
 	let Trimmed = Url.trim();
 
-	let Body = if let Some(Rest) = Trimmed.strip_prefix("git@github.com:") {
-		Rest.to_string()
-	} else if let Some(Rest) = Trimmed.strip_prefix("https://github.com/") {
-		Rest.to_string()
-	} else if let Some(Rest) = Trimmed.strip_prefix("ssh://git@github.com/") {
-		Rest.to_string()
-	} else {
-		return Trimmed.to_string();
+	let Body = match [
+		Trimmed.strip_prefix("git@github.com:"),
+		Trimmed.strip_prefix("https://github.com/"),
+		Trimmed.strip_prefix("ssh://git@github.com/"),
+	]
+	.iter()
+	.find_map(|Each| *Each)
+	{
+		Some(Found) => Found,
+
+		None => return Trimmed.to_string(),
 	};
 
 	let Body = Body.trim_end_matches('/');

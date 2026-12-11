@@ -115,14 +115,18 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 
 		Options.safe();
 
-		if let Err(Cause) = Handle.checkout_head(Some(&mut Options)) {
-			Refused += 1;
+		match Handle.checkout_head(Some(&mut Options)) {
+			Ok(()) => {},
 
-			Report::Warn(
-				&Target.Path.display().to_string(),
-				Word::Branch,
-				&format!("checkout {}: {} - work tree left alone", Name, Cause),
-			);
+			Err(Cause) => {
+				Refused += 1;
+
+				Report::Warn(
+					&Target.Path.display().to_string(),
+					Word::Branch,
+					&format!("checkout {}: {} - work tree left alone", Name, Cause),
+				);
+			},
 		}
 	}
 

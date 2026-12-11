@@ -106,18 +106,20 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 
 			let mut Fetched = Fetched;
 
-			if let Err(Cause) =
-				Fetched.fetch(&[] as &[&str], Some(&mut Options), None)
-			{
-				Failed += 1;
+			match Fetched.fetch(&[] as &[&str], Some(&mut Options), None) {
+				Ok(()) => {},
 
-				Report::Warn(
-					&Target.Path.display().to_string(),
-					Word::Upstream,
-					&format!("fetch Parent: {}", Cause),
-				);
+				Err(Cause) => {
+					Failed += 1;
 
-				continue;
+					Report::Warn(
+						&Target.Path.display().to_string(),
+						Word::Upstream,
+						&format!("fetch Parent: {}", Cause),
+					);
+
+					continue;
+				},
 			}
 		}
 
@@ -175,19 +177,23 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 			&& Handle.find_reference("refs/heads/Integration").is_err();
 
 		if Absent {
-			if let Some(Each) = Prior {
-				Report::Detail(
-					Word::Branch,
-					&[
-						"Integration",
-						match DryRun {
-							true => "would keep",
+			match Prior {
+				Some(Each) => {
+					Report::Detail(
+						Word::Branch,
+						&[
+							"Integration",
+							match DryRun {
+								true => "would keep",
 
-							false => "kept",
-						},
-						&format!("{} at {}", Name, &Each.to_string()[..7]),
-					],
-				);
+								false => "kept",
+							},
+							&format!("{} at {}", Name, &Each.to_string()[..7]),
+						],
+					);
+				},
+
+				None => {},
 			}
 		}
 
@@ -196,20 +202,24 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 		}
 
 		if Absent {
-			if let Some(Each) = Prior {
-				Handle
-					.reference(
-						"refs/heads/Integration",
-						Each,
-						true,
-						"Reset: keep Integration",
-					)
-					.map_err(|Cause| {
-						Enum::Git(format!(
-							"keep Integration {}: {}",
-							Target.Name, Cause
-						))
-					})?;
+			match Prior {
+				Some(Each) => {
+					Handle
+						.reference(
+							"refs/heads/Integration",
+							Each,
+							true,
+							"Reset: keep Integration",
+						)
+						.map_err(|Cause| {
+							Enum::Git(format!(
+								"keep Integration {}: {}",
+								Target.Name, Cause
+							))
+						})?;
+				},
+
+				None => {},
 			}
 		}
 
@@ -284,12 +294,16 @@ fn Retire(Handle:&git2::Repository, Name:&str) {
 			continue;
 		}
 
-		if let Ok(mut Found) =
-			Handle.find_reference(&format!("refs/heads/{}", Each))
-		{
-			if Found.delete().is_ok() {
-				Report::Detail(Word::Branch, &["retired", Each]);
-			}
+		match Handle.find_reference(&format!("refs/heads/{}", Each)) {
+			Ok(mut Found) => match Found.delete() {
+				Ok(()) => {
+					Report::Detail(Word::Branch, &["retired", Each]);
+				},
+
+				Err(_) => {},
+			},
+
+			Err(_) => {},
 		}
 
 		// Only ask the fork to drop a branch it actually has: deleting an
@@ -301,25 +315,34 @@ fn Retire(Handle:&git2::Repository, Name:&str) {
 			continue;
 		}
 
-		if let Ok(mut Found) = Handle.find_remote("Source") {
-			let RefSpec = format!(":refs/heads/{}", Each);
+		match Handle.find_remote("Source") {
+			Ok(mut Found) => {
+				let RefSpec = format!(":refs/heads/{}", Each);
 
-			if let Err(Cause) = Found.push(&[&RefSpec], None) {
-				Report::Warn(
-					&Handle.path().display().to_string(),
-					Word::Branch,
-					&format!("retire {} on Source: {}", Each, Cause),
-				);
-			}
+				match Found.push(&[&RefSpec], None) {
+					Ok(()) => {},
+
+					Err(Cause) => {
+						Report::Warn(
+							&Handle.path().display().to_string(),
+							Word::Branch,
+							&format!("retire {} on Source: {}", Each, Cause),
+						);
+					},
+				}
+			},
+
+			Err(_) => {},
 		}
 	}
 }
 
 /// Point `Name` at the fork branch it is now published as.
 fn Track(Handle:&git2::Repository, Name:&str) {
-	let Ok(mut Found) = Handle.find_branch(Name, git2::BranchType::Local)
-	else {
-		return;
+	let mut Found = match Handle.find_branch(Name, git2::BranchType::Local) {
+		Ok(Found) => Found,
+
+		Err(_) => return,
 	};
 
 	let Upstream = format!("Source/{}", Name);
@@ -339,8 +362,10 @@ fn Track(Handle:&git2::Repository, Name:&str) {
 
 /// Move every initialised submodule back to the pin this index records.
 fn Snap(Handle:&git2::Repository) {
-	let Ok(Each) = Handle.submodules() else {
-		return;
+	let Each = match Handle.submodules() {
+		Ok(Found) => Found,
+
+		Err(_) => return,
 	};
 
 	for mut Found in Each {
@@ -360,12 +385,16 @@ fn Snap(Handle:&git2::Repository) {
 			continue;
 		}
 
-		if let Err(Cause) = Found.update(true, None) {
-			Report::Warn(
-				&Handle.path().display().to_string(),
-				Word::Submodule,
-				&format!("{}: {}", Name, Cause),
-			);
+		match Found.update(true, None) {
+			Ok(()) => {},
+
+			Err(Cause) => {
+				Report::Warn(
+					&Handle.path().display().to_string(),
+					Word::Submodule,
+					&format!("{}: {}", Name, Cause),
+				);
+			},
 		}
 	}
 }
@@ -375,14 +404,16 @@ fn Push(Handle:&git2::Repository, Name:&str) {
 	let RefSpec = format!("+refs/heads/{0}:refs/heads/{0}", Name);
 
 	match Handle.find_remote("Source") {
-		Ok(mut Each) => {
-			if let Err(Cause) = Each.push(&[&RefSpec], None) {
+		Ok(mut Each) => match Each.push(&[&RefSpec], None) {
+			Ok(()) => {},
+
+			Err(Cause) => {
 				Report::Warn(
 					&Handle.path().display().to_string(),
 					Word::Upstream,
 					&format!("push {}: {}", Name, Cause),
 				);
-			}
+			},
 		},
 
 		Err(_) => {

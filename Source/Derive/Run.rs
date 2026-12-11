@@ -273,13 +273,17 @@ pub fn Fn(
 		},
 
 		false => {
-			if let Some(Parent) = OutPath.parent() {
-				std::fs::create_dir_all(Parent).map_err(|Error| {
-					crate::Runtime::Error::Enum::Refused(format!(
-						"Derive: cannot create `{}`: {Error}",
-						Parent.display()
-					))
-				})?;
+			match OutPath.parent() {
+				Some(Parent) => {
+					std::fs::create_dir_all(Parent).map_err(|Error| {
+						crate::Runtime::Error::Enum::Refused(format!(
+							"Derive: cannot create `{}`: {Error}",
+							Parent.display()
+						))
+					})?;
+				},
+
+				None => {},
 			}
 
 			std::fs::write(&OutPath, Text).map_err(|Error| {
@@ -451,8 +455,12 @@ fn Named(Type:&Type) -> BTreeSet<String> {
 
 		Written.push(Each.Return.clone());
 
-		if let Some(Base) = &Each.Delegate {
-			Written.push(Base.clone());
+		match &Each.Delegate {
+			Some(Base) => {
+				Written.push(Base.clone());
+			},
+
+			None => {},
 		}
 
 		for One in Each.Body.iter().flatten() {

@@ -23,7 +23,7 @@
 //! - A network call on `--DryRun`: the calls are printed and nothing runs.
 //! - A second spawn site: every call goes through `Runtime::Command`.
 //!
-//! Implementation detail: `Slug` and `Api` are used by `Fn` alone.
+//! Implementation detail: `Slug` and `API` are used by `Fn` alone.
 
 use std::path::Path;
 
@@ -80,7 +80,7 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 			continue;
 		}
 
-		match Api(&Args) {
+		match API(&Args) {
 			Ok(()) => {
 				Done += 1;
 
@@ -119,7 +119,7 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 }
 
 /// Run one `gh repo edit` through the crate's command seam.
-fn Api(Args:&[String]) -> Result<(), String> {
+fn API(Args:&[String]) -> Result<(), String> {
 	let Borrowed:Vec<&str> = Args.iter().map(|Each| Each.as_str()).collect();
 
 	let Done = Command::Run::Fn("gh", &Borrowed, Path::new("."))

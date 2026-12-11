@@ -201,27 +201,31 @@ fn Parse(Text:&str) -> Type<Document> {
 			continue;
 		}
 
-		if let Some(Rest) = Trimmed.strip_prefix("[submodule \"") {
-			let Name = match Rest.strip_suffix("\"]") {
-				Some(Found) => Found.to_string(),
+		match Trimmed.strip_prefix("[submodule \"") {
+			Some(Rest) => {
+				let Name = match Rest.strip_suffix("\"]") {
+					Some(Found) => Found.to_string(),
 
-				None => {
-					return Err(Enum::Manifest(format!(
-						"gitmodules: unterminated section '{}'",
-						Trimmed
-					)));
-				},
-			};
+					None => {
+						return Err(Enum::Manifest(format!(
+							"gitmodules: unterminated section '{}'",
+							Trimmed
+						)));
+					},
+				};
 
-			Out.Sections.push(Section {
-				Name,
+				Out.Sections.push(Section {
+					Name,
 
-				Comments:Vec::new(),
+					Comments:Vec::new(),
 
-				Keys:Vec::new(),
-			});
+					Keys:Vec::new(),
+				});
 
-			continue;
+				continue;
+			},
+
+			None => {},
 		}
 
 		let Some(Current) = Out.Sections.last_mut() else {

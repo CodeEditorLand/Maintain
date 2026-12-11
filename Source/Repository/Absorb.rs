@@ -83,8 +83,12 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 			continue;
 		}
 
-		if let Some(Above) = Store.parent() {
-			fs::create_dir_all(Above).map_err(Enum::IO)?;
+		match Store.parent() {
+			Some(Above) => {
+				fs::create_dir_all(Above).map_err(Enum::IO)?;
+			},
+
+			None => {},
 		}
 
 		fs::rename(&Embedded, &Store).map_err(Enum::IO)?;

@@ -25,7 +25,7 @@
 //! - A network call on `--DryRun`: the six calls are printed and nothing runs.
 //! - A second spawn site: every call goes through `Runtime::Command`.
 //!
-//! Implementation detail: `Calls`, `Slug` and `Api` are used by `Fn` alone.
+//! Implementation detail: `Calls`, `Slug` and `API` are used by `Fn` alone.
 
 use std::path::Path;
 
@@ -124,7 +124,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 				continue;
 			}
 
-			match Api(&Path, Each) {
+			match API(&Path, Each) {
 				Ok(()) => {
 					Done += 1;
 				},
@@ -162,7 +162,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 }
 
 /// Run one `gh api` call through the crate's command seam.
-fn Api(Path:&str, Each:&Call) -> Result<(), String> {
+fn API(Path:&str, Each:&Call) -> Result<(), String> {
 	let mut Args:Vec<String> = vec![
 		"api".to_string(),
 		"--method".to_string(),

@@ -76,16 +76,20 @@ pub fn Fn(
 
 	Check:bool,
 ) -> Type<()> {
-	if let Some(Chosen) = Out {
-		return match Check {
-			true => Current(Chosen),
+	match Out {
+		Some(Chosen) => {
+			return match Check {
+				true => Current(Chosen),
 
-			false => {
-				let Generated = Text()?;
+				false => {
+					let Generated = Text()?;
 
-				Place(Chosen, &Generated)
-			},
-		};
+					Place(Chosen, &Generated)
+				},
+			};
+		},
+
+		None => {},
 	}
 
 	if Check {
@@ -145,8 +149,12 @@ pub fn Text() -> Type<String> {
 
 /// Write one rendering to one path.
 fn Place(At:&Path, Generated:&str) -> Type<()> {
-	if let Some(Parent) = At.parent() {
-		fs::create_dir_all(Parent).map_err(Enum::IO)?;
+	match At.parent() {
+		Some(Parent) => {
+			fs::create_dir_all(Parent).map_err(Enum::IO)?;
+		},
+
+		None => {},
 	}
 
 	fs::write(At, Generated).map_err(Enum::IO)?;

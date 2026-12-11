@@ -174,8 +174,10 @@ where
 		Err(_) => None,
 	};
 
-	if let Some(Cause) = Cause {
-		return Err(Cause);
+	match Cause {
+		Some(Cause) => return Err(Cause),
+
+		None => {},
 	}
 
 	let mut Done:Vec<Out> = Vec::with_capacity(Count);

@@ -423,14 +423,18 @@ fn Pull(Handle:&git2::Repository, Remote:&str, Branch:&str) {
 		Err(Cause) => Err(format!("remote {}: {}", Remote, Cause)),
 	};
 
-	if let Err(Cause) = Fetched {
-		Report::Warn(
-			&Handle.path().display().to_string(),
-			Word::Upstream,
-			&Cause,
-		);
+	match Fetched {
+		Ok(()) => {},
 
-		return;
+		Err(Cause) => {
+			Report::Warn(
+				&Handle.path().display().to_string(),
+				Word::Upstream,
+				&Cause,
+			);
+
+			return;
+		},
 	}
 
 	let Tracked = format!("refs/remotes/{}/{}", Remote, Branch);
@@ -475,14 +479,18 @@ fn Pull(Handle:&git2::Repository, Remote:&str, Branch:&str) {
 		Err(_) => return,
 	};
 
-	if let Err(Cause) = Handle.reference(&Name, Wanted, true, "Save") {
-		Report::Warn(
-			&Handle.path().display().to_string(),
-			Word::Upstream,
-			&format!("fast-forward {}: {}", Name, Cause),
-		);
+	match Handle.reference(&Name, Wanted, true, "Save") {
+		Ok(_) => {},
 
-		return;
+		Err(Cause) => {
+			Report::Warn(
+				&Handle.path().display().to_string(),
+				Word::Upstream,
+				&format!("fast-forward {}: {}", Name, Cause),
+			);
+
+			return;
+		},
 	}
 
 	let mut Options = git2::build::CheckoutBuilder::new();

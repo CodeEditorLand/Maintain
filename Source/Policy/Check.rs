@@ -47,106 +47,137 @@ fn Walk(
 
 	At:&str,
 ) -> Result<(), String> {
-	if let Some(Reference) = Schema.get("$ref").and_then(|Each| Each.as_str()) {
-		let Name = Reference.trim_start_matches("#/$defs/");
+	match Schema.get("$ref").and_then(|Each| Each.as_str()) {
+		Some(Reference) => {
+			let Name = Reference.trim_start_matches("#/$defs/");
 
-		let Target =
-			Root.get("$defs").and_then(|Each| Each.get(Name)).ok_or_else(
-				|| format!("{}: unresolved reference {}", At, Reference),
-			)?;
+			let Target = Root
+				.get("$defs")
+				.and_then(|Each| Each.get(Name))
+				.ok_or_else(|| {
+					format!("{}: unresolved reference {}", At, Reference)
+				})?;
 
-		return Walk(Document, Target, Root, At);
+			return Walk(Document, Target, Root, At);
+		},
+
+		None => {},
 	}
 
-	if let Some(Branches) = Schema.get("oneOf").and_then(|Each| Each.as_array())
-	{
-		let Matched = Branches
-			.iter()
-			.filter(|Each| Walk(Document, Each, Root, At).is_ok())
-			.count();
+	match Schema.get("oneOf").and_then(|Each| Each.as_array()) {
+		Some(Branches) => {
+			let Matched = Branches
+				.iter()
+				.filter(|Each| Walk(Document, Each, Root, At).is_ok())
+				.count();
 
-		if Matched != 1 {
-			return Err(format!(
-				"{}: {} of {} alternatives matched",
-				At,
-				Matched,
-				Branches.len()
-			));
-		}
-
-		return Ok(());
-	}
-
-	if let Some(Const) = Schema.get("const") {
-		if Document != Const {
-			return Err(format!("{}: expected {}", At, Const));
-		}
-	}
-
-	if let Some(Allowed) = Schema.get("enum").and_then(|Each| Each.as_array()) {
-		if !Allowed.contains(Document) {
-			return Err(format!(
-				"{}: {} is not one of {}",
-				At,
-				Document,
-				Value::Array(Allowed.clone())
-			));
-		}
-	}
-
-	if let Some(Types) = Schema.get("type") {
-		let Wanted:Vec<&str> = match Types {
-			Value::String(One) => vec![One.as_str()],
-
-			Value::Array(Many) => {
-				Many.iter().filter_map(|Each| Each.as_str()).collect()
-			},
-
-			_ => Vec::new(),
-		};
-
-		if !Wanted.is_empty() && !Wanted.iter().any(|Each| Kind(Document, Each))
-		{
-			return Err(format!(
-				"{}: {} is not {}",
-				At,
-				Document,
-				Wanted.join(" or ")
-			));
-		}
-	}
-
-	if let Some(Properties) =
-		Schema.get("properties").and_then(|Each| Each.as_object())
-	{
-		let Object = Document
-			.as_object()
-			.ok_or_else(|| format!("{}: expected an object", At))?;
-
-		let Closed =
-			Schema.get("additionalProperties") == Some(&Value::Bool(false));
-
-		for (Key, Each) in Object {
-			match Properties.get(Key) {
-				Some(Found) => {
-					Walk(Each, Found, Root, &format!("{}.{}", At, Key))?;
-				},
-
-				None => {
-					if Closed {
-						return Err(format!("{}: unknown key '{}'", At, Key));
-					}
-				},
+			if Matched != 1 {
+				return Err(format!(
+					"{}: {} of {} alternatives matched",
+					At,
+					Matched,
+					Branches.len()
+				));
 			}
-		}
+
+			return Ok(());
+		},
+
+		None => {},
 	}
 
-	if let (Some(Items), Some(Array)) =
-		(Schema.get("items"), Document.as_array())
-	{
-		for (Index, Each) in Array.iter().enumerate() {
-			Walk(Each, Items, Root, &format!("{}[{}]", At, Index))?;
-		}
+	match Schema.get("const") {
+		Some(Const) => match Document != Const {
+			true => return Err(format!("{}: expected {}", At, Const)),
+
+			false => {},
+		},
+
+		None => {},
+	}
+
+	match Schema.get("enum").and_then(|Each| Each.as_array()) {
+		Some(Allowed) => match Allowed.contains(Document) {
+			true => {},
+
+			false => {
+				return Err(format!(
+					"{}: {} is not one of {}",
+					At,
+					Document,
+					Value::Array(Allowed.clone())
+				));
+			},
+		},
+
+		None => {},
+	}
+
+	match Schema.get("type") {
+		Some(Types) => {
+			let Wanted:Vec<&str> = match Types {
+				Value::String(One) => vec![One.as_str()],
+
+				Value::Array(Many) => {
+					Many.iter().filter_map(|Each| Each.as_str()).collect()
+				},
+
+				_ => Vec::new(),
+			};
+
+			if !Wanted.is_empty()
+				&& !Wanted.iter().any(|Each| Kind(Document, Each))
+			{
+				return Err(format!(
+					"{}: {} is not {}",
+					At,
+					Document,
+					Wanted.join(" or ")
+				));
+			}
+		},
+
+		None => {},
+	}
+
+	match Schema.get("properties").and_then(|Each| Each.as_object()) {
+		Some(Properties) => {
+			let Object = Document
+				.as_object()
+				.ok_or_else(|| format!("{}: expected an object", At))?;
+
+			let Closed =
+				Schema.get("additionalProperties") == Some(&Value::Bool(false));
+
+			for (Key, Each) in Object {
+				match Properties.get(Key) {
+					Some(Found) => {
+						Walk(Each, Found, Root, &format!("{}.{}", At, Key))?;
+					},
+
+					None => {
+						if Closed {
+							return Err(format!(
+								"{}: unknown key '{}'",
+								At, Key
+							));
+						}
+					},
+				}
+			}
+		},
+
+		None => {},
+	}
+
+	match (Schema.get("items"), Document.as_array()) {
+		(Some(Items), Some(Array)) => {
+			for (Index, Each) in Array.iter().enumerate() {
+				Walk(Each, Items, Root, &format!("{}[{}]", At, Index))?;
+			}
+		},
+
+		_ => {},
 	}
 
 	Ok(())

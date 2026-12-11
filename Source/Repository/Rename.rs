@@ -24,7 +24,7 @@
 //! - A silent failure: a rename that GitHub rejects is reported with its
 //!   repository and does not stop the next one.
 //!
-//! Implementation detail: `Wanted`, `Slug` and `Api` are used by `Fn` alone.
+//! Implementation detail: `Wanted`, `Slug` and `API` are used by `Fn` alone.
 
 use std::path::Path;
 
@@ -107,7 +107,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 			"--yes".to_string(),
 		];
 
-		match Api(&Args) {
+		match API(&Args) {
 			Ok(()) => {},
 
 			Err(Cause) => {
@@ -185,7 +185,7 @@ fn Wanted(Name:&str) -> String {
 }
 
 /// Run one `gh repo rename` through the crate's command seam.
-fn Api(Args:&[String]) -> Result<(), String> {
+fn API(Args:&[String]) -> Result<(), String> {
 	let Borrowed:Vec<&str> = Args.iter().map(|Each| Each.as_str()).collect();
 
 	let Done = Command::Run::Fn("gh", &Borrowed, Path::new("."))

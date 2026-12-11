@@ -143,14 +143,18 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 				continue;
 			}
 
-			if let Err(Why) = Move(&Handle, Each, Distance.Onto) {
-				Failed += 1;
+			match Move(&Handle, Each, Distance.Onto) {
+				Ok(()) => {},
 
-				Report::Warn(
-					&Each.Path.display().to_string(),
-					Word::Branch,
-					&Why,
-				);
+				Err(Why) => {
+					Failed += 1;
+
+					Report::Warn(
+						&Each.Path.display().to_string(),
+						Word::Branch,
+						&Why,
+					);
+				},
 			}
 
 			continue;
@@ -176,10 +180,14 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 			continue;
 		}
 
-		if let Err(Why) = Replay(&Handle, Each, Distance.From, Distance.Onto) {
-			Failed += 1;
+		match Replay(&Handle, Each, Distance.From, Distance.Onto) {
+			Ok(()) => {},
 
-			Report::Warn(&Each.Path.display().to_string(), Word::Branch, &Why);
+			Err(Why) => {
+				Failed += 1;
+
+				Report::Warn(&Each.Path.display().to_string(), Word::Branch, &Why);
+			},
 		}
 	}
 
