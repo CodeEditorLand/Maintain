@@ -207,6 +207,8 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 			},
 			&Clean.to_string(),
 			"already",
+			&Added.to_string(),
+			"sections added",
 		],
 	);
 
