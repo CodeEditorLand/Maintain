@@ -106,6 +106,8 @@ pub fn Fn(
 			)
 		},
 
+		Verb::Enum::Advance => {},
+
 		Verb::Enum::Save => {},
 
 		Verb::Enum::Init => {},

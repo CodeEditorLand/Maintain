@@ -105,6 +105,12 @@ pub fn Fn(
 			return Ok(());
 		},
 
+		// `Advance` pins, commits, pushes and syncs every repository,
+		// deepest first, so the chain moves one commit at a time.
+		Verb::Enum::Advance => {
+			return crate::Repository::Advance::Fn(Root, Whole, DryRun);
+		},
+
 		// `Branch` moves every repository, so it walks the tree once.
 		Verb::Enum::Branch => {
 			return crate::Repository::Branch::Fn(

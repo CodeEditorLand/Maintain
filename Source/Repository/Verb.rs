@@ -96,6 +96,10 @@ pub enum Enum {
 	#[value(name = "Origin")]
 	Origin,
 
+	/// Pin, commit, push and sync every repository, deepest first.
+	#[value(name = "Advance")]
+	Advance,
+
 	/// Put every repository on one branch, creating it when absent.
 	#[value(name = "Branch")]
 	Branch,

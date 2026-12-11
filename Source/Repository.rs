@@ -31,6 +31,8 @@ use std::path::PathBuf;
 
 pub mod Absorb;
 
+pub mod Advance;
+
 pub mod Branch;
 
 pub mod Change;

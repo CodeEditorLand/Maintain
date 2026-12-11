@@ -78,6 +78,86 @@ pub fn Fn(LandRoot:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	Ok(())
 }
 
+/// Commit the gitlinks this repository's index moved, and push the branch.
+pub(crate) fn Pinned(Target:&crate::Repository::Struct) -> Type<String> {
+	let Handle = Open(Target)?;
+
+	let Paths = Changed(&Handle)?;
+
+	if Paths.is_empty() {
+		return Ok("no pinned gitlink".to_string());
+	}
+
+	let Tree = Sparse(&Handle, &Paths, 0)?;
+
+	let Message = format!(
+		"pin({}): {} submodule(s)\n\n{}",
+		Target.Name,
+		Paths.len(),
+		Paths
+			.iter()
+			.map(|Each| format!("- {}", Each))
+			.collect::<Vec<_>>()
+			.join("\n")
+	);
+
+	let Oid = Commit(&Handle, Tree, &Message)?;
+
+	let Pushed = match Upstream(&Handle) {
+		Some((Remote, Branch)) => {
+			Push(&Handle, &Remote, &Branch);
+
+			format!("pushed {}/{}", Remote, Branch)
+		},
+
+		None => {
+			Report::Detail(Word::Skip, &["no upstream - not pushed"]);
+
+			"no upstream".to_string()
+		},
+	};
+
+	Ok(format!(
+		"committed {} ({} submodule(s)), {}",
+		Short(Oid),
+		Paths.len(),
+		Pushed
+	))
+}
+
+/// The gitlink paths whose index entry differs from HEAD's tree.
+fn Changed(Handle:&git2::Repository) -> Type<Vec<String>> {
+	let Head = Handle.head().ok().and_then(|Each| Each.peel_to_tree().ok());
+
+	let Index = Handle
+		.index()
+		.map_err(|Cause| Enum::Git(format!("index: {}", Cause)))?;
+
+	let mut Paths = Vec::new();
+
+	for Each in Index.iter() {
+		if Each.mode != 0o160000 {
+			continue;
+		}
+
+		let Path = String::from_utf8_lossy(&Each.path).into_owned();
+
+		let Old = match &Head {
+			Some(Tree) => {
+				Tree.get_path(Path::new(&Path)).ok().map(|Entry| Entry.id())
+			},
+
+			None => None,
+		};
+
+		if Old != Some(Each.id) {
+			Paths.push(Path);
+		}
+	}
+
+	Ok(Paths)
+}
+
 /// Save one repository: one commit per directory, then push, then pull.
 fn One(Target:&crate::Repository::Struct, DryRun:bool) -> Type<()> {
 	let Handle = Open(Target)?;
