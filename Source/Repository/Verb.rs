@@ -92,6 +92,10 @@ pub enum Enum {
 	#[value(name = "Transport")]
 	Transport,
 
+	/// Rename every `origin` remote to `Source`.
+	#[value(name = "Origin")]
+	Origin,
+
 	/// Put every repository on one branch, creating it when absent.
 	#[value(name = "Branch")]
 	Branch,

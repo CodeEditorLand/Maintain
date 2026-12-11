@@ -98,6 +98,14 @@ pub fn Fn(
 			)
 		},
 
+		Verb::Enum::Origin => {
+			Line::Fn(
+				&mut Out,
+				Target,
+				&crate::Repository::Origin::Fn(Target, DryRun)?,
+			)
+		},
+
 		Verb::Enum::Save => {},
 
 		Verb::Enum::Init => {},
