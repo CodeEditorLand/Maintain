@@ -36,9 +36,7 @@ pub mod Promisors;
 
 /// Rewrite every GitHub HTTPS URL of `Target`'s remotes onto `ssh://`.
 pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
-	let Handle = git2::Repository::open(&Target.Path).map_err(|Cause| {
-		Enum::Git(format!("open {}: {}", Target.Path.display(), Cause))
-	})?;
+	let Handle = crate::Repository::Handle::Fn(Target)?;
 
 	let Declared = Handle.remotes().map_err(|Cause| {
 		Enum::Git(format!("remotes {}: {}", Target.Path.display(), Cause))
@@ -198,11 +196,7 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 		"{} remotes, {} {}, {} already ssh, {} other",
 		Count,
 		Changes.len(),
-		match DryRun {
-			true => "to rewrite",
-
-			false => "rewritten",
-		},
+		crate::Runtime::Report::Phase::Fn(DryRun, "to rewrite", "rewritten"),
 		Clean,
 		Other
 	);

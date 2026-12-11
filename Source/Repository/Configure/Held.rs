@@ -20,10 +20,7 @@
 
 /// The URL the fork remote currently holds, from `Source` or `origin`.
 pub fn Fn(Handle:&git2::Repository) -> Option<String> {
-	["Source", "origin"].iter().find_map(|Name| {
-		Handle
-			.find_remote(Name)
-			.ok()
-			.and_then(|Each| Each.url().ok().map(str::to_string))
-	})
+	["Source", "origin"]
+		.iter()
+		.find_map(|Name| crate::Repository::Remote::URL::Fn(Handle, Name))
 }

@@ -30,6 +30,8 @@
 //! own, used by `Text`, `Nested` and `Refused`, which `Line`, `Detail` and
 //! `Warn` print.
 
+pub mod Phase;
+
 /// Every record a verb may print.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Word {

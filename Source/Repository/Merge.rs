@@ -57,7 +57,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	let mut Skipped = 0usize;
 
 	for Target in &Tree {
-		let Handle = match git2::Repository::open(&Target.Path) {
+		let Handle = match crate::Repository::Handle::Fn(Target) {
 			Ok(Found) => Found,
 
 			Err(_) => continue,
@@ -134,14 +134,10 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 				&Target.Name,
 				&format!(
 					"{} into {}",
-					&Wanted.to_string()[..7],
-					&Head.id().to_string()[..7]
+					&crate::Repository::Short::Fn(Wanted),
+					&crate::Repository::Short::Fn(Head.id())
 				),
-				match DryRun {
-					true => "would merge",
-
-					false => "merged",
-				},
+				crate::Runtime::Report::Phase::Fn(DryRun, "would merge", "merged"),
 			],
 		);
 
@@ -260,11 +256,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 		Word::Done,
 		&[
 			&Merged.to_string(),
-			match DryRun {
-				true => "to merge",
-
-				false => "merged",
-			},
+			crate::Runtime::Report::Phase::Fn(DryRun, "to merge", "merged"),
 			&Already.to_string(),
 			"already",
 			&Conflicted.to_string(),

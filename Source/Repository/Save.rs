@@ -80,7 +80,7 @@ pub fn Fn(LandRoot:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 /// Commit the gitlinks this repository's index moved, and push the branch.
 pub(crate) fn Pinned(Target:&crate::Repository::Struct) -> Type<String> {
-	let Handle = Open(Target)?;
+	let Handle = crate::Repository::Handle::Fn(Target)?;
 
 	let Paths = Changed(&Handle)?;
 
@@ -142,7 +142,7 @@ pub(crate) fn Pinned(Target:&crate::Repository::Struct) -> Type<String> {
 		Some(Oid) => {
 			format!(
 				"committed {} ({} submodule(s)), ",
-				Short(Oid),
+				crate::Repository::Short::Fn(Oid),
 				Paths.len()
 			)
 		},
@@ -198,7 +198,7 @@ fn Changed(Handle:&git2::Repository) -> Type<Vec<String>> {
 
 /// Save one repository: one commit per directory, then push, then pull.
 fn One(Target:&crate::Repository::Struct, DryRun:bool) -> Type<()> {
-	let Handle = Open(Target)?;
+	let Handle = crate::Repository::Handle::Fn(Target)?;
 
 	let Conflicted =
 		Handle.index().map(|Index| Index.has_conflicts()).unwrap_or(false);
@@ -237,7 +237,7 @@ fn One(Target:&crate::Repository::Struct, DryRun:bool) -> Type<()> {
 
 		Report::Detail(
 			Word::Commit,
-			&[Label(Directory), &Short(Oid), &Files.len().to_string()],
+			&[Label(Directory), &crate::Repository::Short::Fn(Oid), &Files.len().to_string()],
 		);
 	}
 
@@ -260,12 +260,6 @@ fn One(Target:&crate::Repository::Struct, DryRun:bool) -> Type<()> {
 	Ok(())
 }
 
-/// Open the repository one work tree names.
-fn Open(Target:&crate::Repository::Struct) -> Type<git2::Repository> {
-	git2::Repository::open(&Target.Path).map_err(|Cause| {
-		Enum::Git(format!("open {}: {}", Target.Path.display(), Cause))
-	})
-}
 
 /// Every path the index reports as staged, sorted and deduplicated.
 fn Staged(
@@ -668,12 +662,6 @@ fn Label(Directory:&str) -> &str {
 	}
 }
 
-/// The first seven characters of an object id.
-fn Short(Oid:git2::Oid) -> String {
-	let Text = Oid.to_string();
-
-	Text[..7.min(Text.len())].to_string()
-}
 
 /// The tree of the repository's HEAD commit.
 fn HeadTree(Handle:&git2::Repository) -> Type<git2::Tree<'_>> {

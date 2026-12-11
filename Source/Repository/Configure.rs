@@ -59,7 +59,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	let mut Parents = 0usize;
 
 	for Target in &Tree {
-		let Handle = match git2::Repository::open(&Target.Path) {
+		let Handle = match crate::Repository::Handle::Fn(Target) {
 			Ok(Found) => Found,
 
 			Err(_) => continue,
@@ -192,11 +192,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 						&[
 							&Target.Name,
 							&Url,
-							match DryRun {
-								true => "would add Parent",
-
-								false => "added Parent",
-							},
+							crate::Runtime::Report::Phase::Fn(DryRun, "would add Parent", "added Parent"),
 						],
 					);
 
@@ -219,11 +215,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 		Word::Done,
 		&[
 			&Written.to_string(),
-			match DryRun {
-				true => "to configure",
-
-				false => "configured",
-			},
+			crate::Runtime::Report::Phase::Fn(DryRun, "to configure", "configured"),
 			&Clean.to_string(),
 			"already",
 			&Missing.to_string(),

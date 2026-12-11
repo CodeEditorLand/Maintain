@@ -75,11 +75,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 		Word::Done,
 		&[
 			&Moved.to_string(),
-			match DryRun {
-				true => "to rename",
-
-				false => "renamed",
-			},
+			crate::Runtime::Report::Phase::Fn(DryRun, "to rename", "renamed"),
 			&Refused.to_string(),
 			"kept (LICENSE present)",
 		],
@@ -105,7 +101,7 @@ fn Rename(
 	// A repository with a `Parent` remote is a vendored fork: `Current`
 	// is a byte-exact mirror of upstream, so a rename here would put our
 	// convention into somebody else's tree.
-	let Vendored = match git2::Repository::open(&Target.Path) {
+	let Vendored = match crate::Repository::Handle::Fn(Target) {
 		Ok(Handle) => Handle.find_remote("Parent").is_ok(),
 
 		Err(_) => false,
@@ -151,11 +147,7 @@ fn Rename(
 			&[
 				&At.display().to_string(),
 				&Destination.display().to_string(),
-				match DryRun {
-					true => "would rename",
-
-					false => "renamed",
-				},
+				crate::Runtime::Report::Phase::Fn(DryRun, "would rename", "renamed"),
 			],
 		));
 

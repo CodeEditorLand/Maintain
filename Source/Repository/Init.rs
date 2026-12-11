@@ -56,11 +56,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		&[
 			"init",
 			"recursive",
-			match DryRun {
-				true => "dry-run",
-
-				false => "apply",
-			},
+			crate::Runtime::Report::Phase::Fn(DryRun, "dry-run", "apply"),
 		],
 	);
 

@@ -51,6 +51,8 @@ pub mod Garbage;
 
 pub mod GitHub;
 
+pub mod Handle;
+
 pub mod Hooks;
 
 pub mod Identity;
@@ -75,6 +77,8 @@ pub mod PruneRemote;
 
 pub mod Rebase;
 
+pub mod Remote;
+
 pub mod Rename;
 
 pub mod Report;
@@ -88,6 +92,8 @@ pub mod Save;
 pub mod Scope;
 
 pub mod Setting;
+
+pub mod Short;
 
 pub mod Status;
 

@@ -37,9 +37,7 @@ pub mod Classify;
 pub fn Fn(
 	Target:&crate::Repository::Struct,
 ) -> Type<Vec<crate::Repository::Change::Struct>> {
-	let Handle = git2::Repository::open(&Target.Path).map_err(|Cause| {
-		Enum::Git(format!("open {}: {}", Target.Path.display(), Cause))
-	})?;
+	let Handle = crate::Repository::Handle::Fn(Target)?;
 
 	let mut Options = git2::StatusOptions::new();
 

@@ -46,7 +46,7 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 	let mut Refused = 0usize;
 
 	for Target in &Tree {
-		let Handle = match git2::Repository::open(&Target.Path) {
+		let Handle = match crate::Repository::Handle::Fn(Target) {
 			Ok(Found) => Found,
 
 			Err(_) => continue,
@@ -134,11 +134,7 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 		Word::Done,
 		&[
 			&Moved.to_string(),
-			match DryRun {
-				true => "to move",
-
-				false => "moved",
-			},
+			crate::Runtime::Report::Phase::Fn(DryRun, "to move", "moved"),
 			&Already.to_string(),
 			"already",
 			&Refused.to_string(),

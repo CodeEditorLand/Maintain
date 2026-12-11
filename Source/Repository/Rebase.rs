@@ -131,11 +131,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 					&Each.Name,
 					Patch,
 					&format!("fast-forward {} commit(s)", Distance.Behind),
-					match DryRun {
-						true => "planned",
-
-						false => "done",
-					},
+					crate::Runtime::Report::Phase::Fn(DryRun, "planned", "done"),
 				],
 			);
 
@@ -168,11 +164,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 				&Each.Name,
 				Patch,
 				&format!("replay {} commit(s) onto {}", Distance.Ahead, Mirror),
-				match DryRun {
-					true => "planned",
-
-					false => "done",
-				},
+				crate::Runtime::Report::Phase::Fn(DryRun, "planned", "done"),
 			],
 		);
 
@@ -195,17 +187,9 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 		Word::Done,
 		&[
 			&Moved.to_string(),
-			match DryRun {
-				true => "to fast-forward",
-
-				false => "fast-forwarded",
-			},
+			crate::Runtime::Report::Phase::Fn(DryRun, "to fast-forward", "fast-forwarded"),
 			&Replayed.to_string(),
-			match DryRun {
-				true => "to replay",
-
-				false => "replayed",
-			},
+			crate::Runtime::Report::Phase::Fn(DryRun, "to replay", "replayed"),
 			&Already.to_string(),
 			"already",
 			&Skipped.to_string(),
@@ -343,7 +327,7 @@ fn Replay(
 			return Err(format!(
 				"{} conflicted path(s) replaying {}",
 				Conflicts(&Index),
-				&Commit.id().to_string()[..7]
+				&crate::Repository::Short::Fn(Commit.id())
 			));
 		}
 

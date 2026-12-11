@@ -47,9 +47,7 @@ pub mod Relative;
 pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 	let Declared = crate::Repository::Submodules::Fn(Target)?;
 
-	let Handle = git2::Repository::open(&Target.Path).map_err(|Cause| {
-		Enum::Git(format!("open {}: {}", Target.Path.display(), Cause))
-	})?;
+	let Handle = crate::Repository::Handle::Fn(Target)?;
 
 	let mut Absorbed = 0usize;
 

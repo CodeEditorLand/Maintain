@@ -34,9 +34,7 @@ use crate::Runtime::Error::{Enum, Result::Type};
 pub fn Fn(
 	Target:&crate::Repository::Struct,
 ) -> Type<Vec<crate::Repository::Submodule::Struct>> {
-	let Handle = git2::Repository::open(&Target.Path).map_err(|Cause| {
-		Enum::Git(format!("open {}: {}", Target.Path.display(), Cause))
-	})?;
+	let Handle = crate::Repository::Handle::Fn(Target)?;
 
 	let Listed = Handle.submodules().map_err(|Cause| {
 		Enum::Git(format!("submodules {}: {}", Target.Path.display(), Cause))

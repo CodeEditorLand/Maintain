@@ -56,10 +56,6 @@ use crate::{
 
 pub mod Served;
 
-pub mod Short;
-
-pub mod Source;
-
 /// The mode every gitlink entry carries.
 const Link:u32 = 0o160000;
 
@@ -142,7 +138,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 				continue;
 			}
 
-			let Some(Url) = Source::Fn(&Inner).or_else(|| {
+			let Some(Url) = crate::Repository::Remote::URL::Fn(&Inner, "Source").or_else(|| {
 				Some(Sub.URL.clone()).filter(|Each| !Each.is_empty())
 			}) else {
 				Skipped += 1;
@@ -164,7 +160,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 					&[
 						&Each.Name,
 						&Sub.Path.display().to_string(),
-						&format!("would pin {}", Short::Fn(Head)),
+						&format!("would pin {}", crate::Repository::Short::Fn(Head)),
 					],
 				);
 
@@ -180,7 +176,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 						Word::Submodule,
 						&format!(
 							"{} is not on {} - push it first",
-							Short::Fn(Head),
+							crate::Repository::Short::Fn(Head),
 							Url
 						),
 					);
@@ -194,7 +190,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 					Report::Warn(
 						&At.display().to_string(),
 						Word::Submodule,
-						&format!("cannot verify {}: {}", Short::Fn(Head), Why),
+						&format!("cannot verify {}: {}", crate::Repository::Short::Fn(Head), Why),
 					);
 
 					continue;
@@ -242,8 +238,8 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 					&Sub.Path.display().to_string(),
 					&format!(
 						"pinned {} -> {}",
-						Old.map(Short::Fn).unwrap_or_else(|| "unset".to_string()),
-						Short::Fn(Head)
+						Old.map(crate::Repository::Short::Fn).unwrap_or_else(|| "unset".to_string()),
+						crate::Repository::Short::Fn(Head)
 					),
 				],
 			);
@@ -258,11 +254,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 		Word::Done,
 		&[
 			&Pinned.to_string(),
-			match DryRun {
-				true => "to pin",
-
-				false => "pinned",
-			},
+			crate::Runtime::Report::Phase::Fn(DryRun, "to pin", "pinned"),
 			&Already.to_string(),
 			"already",
 			&Unpushed.to_string(),

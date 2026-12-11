@@ -50,7 +50,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	let mut Skipped = 0usize;
 
 	for Target in &Tree {
-		let Handle = match git2::Repository::open(&Target.Path) {
+		let Handle = match crate::Repository::Handle::Fn(Target) {
 			Ok(Found) => Found,
 
 			Err(_) => continue,
@@ -87,11 +87,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 			&[
 				&format!("{}/{}", Owner, Name),
 				&Wanted,
-				match DryRun {
-					true => "would rename",
-
-					false => "renamed",
-				},
+				crate::Runtime::Report::Phase::Fn(DryRun, "would rename", "renamed"),
 			],
 		);
 
@@ -127,11 +123,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 		Word::Done,
 		&[
 			&Renamed.to_string(),
-			match DryRun {
-				true => "to rename",
-
-				false => "renamed",
-			},
+			crate::Runtime::Report::Phase::Fn(DryRun, "to rename", "renamed"),
 			&Already.to_string(),
 			"already",
 			&Failed.to_string(),

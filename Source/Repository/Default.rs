@@ -46,7 +46,7 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 	let mut Skipped = 0usize;
 
 	for Target in &Tree {
-		let Handle = match git2::Repository::open(&Target.Path) {
+		let Handle = match crate::Repository::Handle::Fn(Target) {
 			Ok(Found) => Found,
 
 			Err(_) => continue,
@@ -103,11 +103,7 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 		Word::Done,
 		&[
 			&Done.to_string(),
-			match DryRun {
-				true => "to set",
-
-				false => "set",
-			},
+			crate::Runtime::Report::Phase::Fn(DryRun, "to set", "set"),
 			&Failed.to_string(),
 			"failed",
 			&Skipped.to_string(),

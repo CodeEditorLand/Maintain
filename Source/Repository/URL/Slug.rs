@@ -23,10 +23,7 @@
 
 /// The `owner/repository` pair of the `Source` remote.
 pub fn Fn(Handle:&git2::Repository) -> Option<String> {
-	let Url = Handle
-		.find_remote("Source")
-		.ok()
-		.and_then(|Each| Each.url().ok().map(|Each| Each.to_string()))?;
+	let Url = crate::Repository::Remote::URL::Fn(Handle, "Source")?;
 
 	let Normal = crate::Repository::URL::Normalise::Fn(&Url)?;
 

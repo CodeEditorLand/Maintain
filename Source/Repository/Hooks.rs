@@ -54,9 +54,7 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 		return Ok(format!("would set {}={}", Key, Tracked));
 	}
 
-	let Handle = git2::Repository::open(&Target.Path).map_err(|Cause| {
-		Enum::Git(format!("open {}: {}", Target.Path.display(), Cause))
-	})?;
+	let Handle = crate::Repository::Handle::Fn(Target)?;
 
 	let mut Settings = Handle.config().map_err(|Cause| {
 		Enum::Git(format!("config {}: {}", Target.Path.display(), Cause))

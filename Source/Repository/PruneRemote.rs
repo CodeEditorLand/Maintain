@@ -31,9 +31,7 @@ use crate::Runtime::Error::{Enum, Result::Type};
 
 /// Prune the stale tracking references of every remote of `Target`.
 pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
-	let Handle = git2::Repository::open(&Target.Path).map_err(|Cause| {
-		Enum::Git(format!("open {}: {}", Target.Path.display(), Cause))
-	})?;
+	let Handle = crate::Repository::Handle::Fn(Target)?;
 
 	let Declared = Handle.remotes().map_err(|Cause| {
 		Enum::Git(format!("remotes {}: {}", Target.Path.display(), Cause))

@@ -51,7 +51,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	let mut Unknown = 0usize;
 
 	for Target in &Tree {
-		let Handle = match git2::Repository::open(&Target.Path) {
+		let Handle = match crate::Repository::Handle::Fn(Target) {
 			Ok(Found) => Found,
 
 			Err(_) => continue,
@@ -76,10 +76,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 		let mut Mut = Mut;
 
 		for (Remote, Prefix) in [("Source", "Source"), ("Parent", "Parent")] {
-			let Url = Handle
-				.find_remote(Remote)
-				.ok()
-				.and_then(|Each| Each.url().ok().map(|Each| Each.to_string()));
+			let Url = crate::Repository::Remote::URL::Fn(&Handle, Remote);
 
 			let Some(Url) = Url else {
 				if Remote == "Source" {
@@ -127,11 +124,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 						&Target.Name,
 						&Key,
 						&Value,
-						match DryRun {
-							true => "would cache",
-
-							false => "cached",
-						},
+						crate::Runtime::Report::Phase::Fn(DryRun, "would cache", "cached"),
 					],
 				);
 
@@ -153,11 +146,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 		Word::Done,
 		&[
 			&Written.to_string(),
-			match DryRun {
-				true => "to cache",
-
-				false => "cached",
-			},
+			crate::Runtime::Report::Phase::Fn(DryRun, "to cache", "cached"),
 			&Clean.to_string(),
 			"already",
 			&Unknown.to_string(),

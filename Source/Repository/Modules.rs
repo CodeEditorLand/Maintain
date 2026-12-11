@@ -155,11 +155,7 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 				Word::Write,
 				&[
 					&File.display().to_string(),
-					match DryRun {
-						true => "would add",
-
-						false => "added",
-					},
+					crate::Runtime::Report::Phase::Fn(DryRun, "would add", "added"),
 					Each,
 				],
 			);
@@ -181,11 +177,7 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 			Word::Write,
 			&[
 				&File.display().to_string(),
-				match DryRun {
-					true => "would normalise",
-
-					false => "normalised",
-				},
+				crate::Runtime::Report::Phase::Fn(DryRun, "would normalise", "normalised"),
 			],
 		);
 
@@ -200,11 +192,7 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 		Word::Done,
 		&[
 			&Written.to_string(),
-			match DryRun {
-				true => "to write",
-
-				false => "written",
-			},
+			crate::Runtime::Report::Phase::Fn(DryRun, "to write", "written"),
 			&Clean.to_string(),
 			"already",
 			&Added.to_string(),
@@ -305,12 +293,7 @@ fn Url(Handle:&git2::Repository, At:&Path, Path:&str) -> Option<String> {
 
 	let Child = git2::Repository::open(At.join(Path)).ok()?;
 
-	Child
-		.find_remote("Source")
-		.ok()?
-		.url()
-		.ok()
-		.map(str::to_string)
+	crate::Repository::Remote::URL::Fn(&Child, "Source")
 }
 
 /// The branch a missing section should carry, when the child is on one.

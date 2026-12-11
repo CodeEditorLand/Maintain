@@ -27,9 +27,7 @@ use crate::Runtime::Error::{Enum, Result::Type};
 
 /// Rename every repository's `origin` remote to `Source`.
 pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
-	let Handle = git2::Repository::open(&Target.Path).map_err(|Cause| {
-		Enum::Git(format!("open {}: {}", Target.Path.display(), Cause))
-	})?;
+	let Handle = crate::Repository::Handle::Fn(Target)?;
 
 	let HasOrigin = Handle.find_remote("origin").is_ok();
 

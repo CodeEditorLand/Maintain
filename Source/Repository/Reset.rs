@@ -76,7 +76,7 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 	let mut Failed = 0usize;
 
 	for Target in &Tree {
-		let Handle = match git2::Repository::open(&Target.Path) {
+		let Handle = match crate::Repository::Handle::Fn(Target) {
 			Ok(Found) => Found,
 
 			Err(_) => continue,
@@ -150,12 +150,8 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 			Word::Upstream,
 			&[
 				&Target.Name,
-				&format!("{}..{}", Name, &Wanted.to_string()[..7]),
-				match DryRun {
-					true => "would reset",
-
-					false => "reset",
-				},
+				&format!("{}..{}", Name, &crate::Repository::Short::Fn(Wanted)),
+				crate::Runtime::Report::Phase::Fn(DryRun, "would reset", "reset"),
 			],
 		);
 
@@ -168,11 +164,7 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 				Word::Branch,
 				&[
 					"Previous",
-					match DryRun {
-						true => "would retire",
-
-						false => "retire",
-					},
+					crate::Runtime::Report::Phase::Fn(DryRun, "would retire", "retire"),
 				],
 			);
 		}
@@ -194,12 +186,8 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 						Word::Branch,
 						&[
 							"Integration",
-							match DryRun {
-								true => "would keep",
-
-								false => "kept",
-							},
-							&format!("{} at {}", Name, &Each.to_string()[..7]),
+							crate::Runtime::Report::Phase::Fn(DryRun, "would keep", "kept"),
+							&format!("{} at {}", Name, &crate::Repository::Short::Fn(Each)),
 						],
 					);
 				},
@@ -265,11 +253,7 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 		Word::Done,
 		&[
 			&Moved.to_string(),
-			match DryRun {
-				true => "to reset",
-
-				false => "reset",
-			},
+			crate::Runtime::Report::Phase::Fn(DryRun, "to reset", "reset"),
 			&Skipped.to_string(),
 			"without a Parent",
 			&Pinned.to_string(),
