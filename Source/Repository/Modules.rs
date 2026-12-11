@@ -45,7 +45,7 @@
 //! `Reconcile`, `Url` and `Branch` are used by `Fn` alone.
 
 use std::{
-	collections::VecDeque,
+	collections::{BTreeSet, VecDeque},
 	fs,
 	path::{Path, PathBuf},
 };
@@ -134,6 +134,8 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 
 	let mut Clean = 0usize;
 
+	let mut Added = 0usize;
+
 	for Target in &Tree {
 		let File = Target.join(".gitmodules");
 
@@ -144,7 +146,28 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 		// different position from the barrels.
 		let Held = fs::read_to_string(&File).map_err(Enum::IO)?;
 
-		let Rendered = Render(&Parse(&Held)?);
+		let mut Document = Parse(&Held)?;
+
+		let Found = Reconcile(Target, &mut Document)?;
+
+		for Each in &Found {
+			Report::Detail(
+				Word::Write,
+				&[
+					&File.display().to_string(),
+					match DryRun {
+						true => "would add",
+
+						false => "added",
+					},
+					Each,
+				],
+			);
+		}
+
+		Added += Found.len();
+
+		let Rendered = Render(&Document);
 
 		if Rendered == Held {
 			Clean += 1;
