@@ -35,14 +35,13 @@
 //!   so a failure to write leaves the store in place and reports, instead of
 //!   deleting the only pointer to it.
 //!
-//! Implementation detail: `Relative` is used by `Fn` alone.
+//! Schema index: `Absorb` declares the operation and its one relation.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
+use std::fs;
 
 use crate::Runtime::Error::{Enum, Result::Type};
+
+pub mod Relative;
 
 /// Absorb the submodule git directories of `Target`.
 pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
@@ -96,7 +95,7 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 		// The pointer is relative, so a parent tree that is moved or cloned
 		// keeps working; it is written after the move, because until the store
 		// is in place there is nothing to point at.
-		let Pointer = Relative(&Work, &Store);
+		let Pointer = Relative::Fn(&Work, &Store);
 
 		fs::write(&Embedded, format!("gitdir: {}\n", Pointer.display()))
 			.map_err(Enum::IO)?;
@@ -109,7 +108,7 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 				Enum::Git(format!("config {}: {}", Store.display(), Cause))
 			})?;
 
-		let Back = Relative(&Store, &Work);
+		let Back = Relative::Fn(&Store, &Work);
 
 		Settings
 			.set_str("core.worktree", &Back.display().to_string())
@@ -133,27 +132,3 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 	})
 }
 
-/// The path from one directory to another, both absolute.
-fn Relative(From:&Path, To:&Path) -> PathBuf {
-	let Left:Vec<_> = From.components().collect();
-
-	let Right:Vec<_> = To.components().collect();
-
-	let Common = Left
-		.iter()
-		.zip(Right.iter())
-		.take_while(|(One, Other)| One == Other)
-		.count();
-
-	let mut Out = PathBuf::new();
-
-	for _ in Common..Left.len() {
-		Out.push("..");
-	}
-
-	for Each in &Right[Common..] {
-		Out.push(Each);
-	}
-
-	Out
-}

@@ -28,11 +28,11 @@
 //! is the URL, so moving the section moves the URL and keeps the `promisor`
 //! and `partialclonefilter` keys.
 //!
-//! Implementation detail: `Promisors` is used by `Fn` alone.
-
-use std::collections::BTreeSet;
+//! Schema index: `Transport` declares the operation and its one relation.
 
 use crate::Runtime::Error::{Enum, Result::Type};
+
+pub mod Promisors;
 
 /// Rewrite every GitHub HTTPS URL of `Target`'s remotes onto `ssh://`.
 pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
@@ -50,7 +50,7 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 		.map(|Name| Name.to_string())
 		.collect();
 
-	let Promisors = Promisors(&Handle)?;
+	let Promisors = Promisors::Fn(&Handle)?;
 
 	if Names.is_empty() && Promisors.is_empty() {
 		return Ok("no remotes, left alone".to_string());
@@ -215,44 +215,3 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 }
 
 
-/// The anonymous promisor remotes a partial clone records by URL.
-fn Promisors(Handle:&git2::Repository) -> Type<Vec<String>> {
-	let Settings = Handle.config().map_err(|Cause| {
-		Enum::Git(format!("config: {}", Cause))
-	})?;
-
-	let mut Entries = Settings.entries(None).map_err(|Cause| {
-		Enum::Git(format!("entries: {}", Cause))
-	})?;
-
-	let mut Found:BTreeSet<String> = BTreeSet::new();
-
-	while let Some(Each) = Entries.next() {
-		let Entry = match Each {
-			Ok(Found) => Found,
-
-			Err(_) => continue,
-		};
-
-		if Entry.level() != git2::ConfigLevel::Local {
-			continue;
-		}
-
-		let Name = match Entry.name() {
-			Ok(Found) => Found,
-
-			Err(_) => continue,
-		};
-
-		let Some(Remote) = Name
-			.strip_prefix("remote.")
-			.and_then(|Each| Each.strip_suffix(".promisor"))
-		else {
-			continue;
-		};
-
-		Found.insert(Remote.to_string());
-	}
-
-	Ok(Found.into_iter().collect())
-}
