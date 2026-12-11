@@ -33,6 +33,7 @@ Every command, long flag and value-enum spelling is **PascalCase**.
 | `Update [Operation]`              | Plan, apply or inspect the dependency update (`Plan`, `Apply`, `Install`, `Pin`, `Verify`, `Tools`, `Scopes`).                               |
 | `Format [--Only]`                 | Format the tree: line endings, Markdown tables and the four language passes (`Shell`, `Rust`, `Prettier`, `Python`, `Markdown`, `Dos2Unix`). |
 | `Codegen <Operation>`             | Run a generator (`Product`, `Identity`, `Route`, `Sync`).                                                                                    |
+| `Documentation [Operation]`       | Build or verify the rustdoc tree of every Element (`Render`, `Verify`).                                                                       |
 | `Script <Operation> [Action]`     | Run an environment or release script (`Profile`, `Environment`, `Marker`, `Clean`, `Capture`, `Sign`).                                       |
 | `Release --Version`               | Plan or write a release.                                                                                                                     |
 | `Integration [--Apply]`           | Print the branch state every integration decision reads.                                                                                     |
@@ -76,11 +77,12 @@ The `Land/package.json` scripts `Format` and `Update` call `Maintain Format` and
 ## Architecture 🏗
 
 `Source/Library.rs` is the crate root (a schema index over the contexts);
-`Source/Main.rs` is the binary entry point. The 19 contexts are:
+`Source/Main.rs` is the binary entry point. The contexts are:
 
-`Build`, `CLI`, `Codegen`, `Configuration`, `Debug`, `Eliminate`, `Format`,
-`Integration`, `Inventory`, `Manifest`, `Policy`, `Release`, `Repository`,
-`Run`, `Runtime`, `Script`, `Test`, `Transfer`, `Update`.
+`Build`, `CLI`, `Codegen`, `Configuration`, `Debug`, `Derive`, `Documentation`,
+`Eliminate`, `Format`, `Identity`, `Integration`, `Inventory`, `Knowledge`,
+`Manifest`, `Oracle`, `Policy`, `Query`, `Release`, `Repository`, `Run`,
+`Runtime`, `Script`, `Test`, `Transfer`, `Update`.
 
 | Context                 | Role                                                                                                                    |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------- |
@@ -93,6 +95,7 @@ The `Land/package.json` scripts `Format` and `Update` call `Maintain Format` and
 | `Source/Repository/`    | The git operations: status, hooks, sync, absorb, garbage, commit-graph, prune.                                          |
 | `Source/Format/`        | The six formatting passes.                                                                                              |
 | `Source/Codegen/`       | The four generators.                                                                                                    |
+| `Source/Documentation/` | The rustdoc trees: the per-Element and aggregate render, and the currency check.                                        |
 | `Source/Script/`        | The six environment and release scripts.                                                                                |
 | `Source/Release/`       | The version, the members and the notes.                                                                                 |
 | `Source/Integration/`   | The branch-state plan.                                                                                                  |

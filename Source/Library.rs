@@ -57,6 +57,8 @@ pub mod Debug;
 
 pub mod Derive;
 
+pub mod Documentation;
+
 pub mod Eliminate;
 
 pub mod Format;

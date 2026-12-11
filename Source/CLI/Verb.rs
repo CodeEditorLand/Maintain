@@ -122,6 +122,18 @@ pub enum Enum {
 		Check:bool,
 	},
 
+	/// Build or verify the rustdoc tree of every Element.
+	#[command(name = "Documentation")]
+	Documentation {
+		/// The documentation operation to run, or `Render` when it is omitted.
+		#[arg(value_enum)]
+		Operation:Option<crate::Documentation::Verb::Enum>,
+
+		/// Print the plan and change nothing.
+		#[arg(long = "DryRun")]
+		DryRun:bool,
+	},
+
 	/// Project one upstream module into the behavioural IR a consumer reads.
 	#[command(name = "Derive")]
 	Derive {

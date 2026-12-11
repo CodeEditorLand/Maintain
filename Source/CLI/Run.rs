@@ -137,6 +137,18 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Ok(())
 		},
 
+		Some(Enum::Documentation { Operation, DryRun }) => {
+			let LandRoot = Resolve::Fn()?;
+
+			let Operation = match Operation {
+				Some(Chosen) => Chosen,
+
+				None => crate::Documentation::Verb::Enum::Render,
+			};
+
+			crate::Documentation::Run::Fn(&LandRoot, Operation, DryRun)
+		},
+
 		Some(Enum::Derive {
 			Source,
 			Out,
