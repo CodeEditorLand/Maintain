@@ -215,6 +215,116 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 	Ok(())
 }
 
+/// Add a section for every index gitlink the file does not declare.
+fn Reconcile(At:&Path, Document:&mut Document) -> Type<Vec<String>> {
+	let Handle = match git2::Repository::open(At) {
+		Ok(Found) => Found,
+
+		Err(_) => return Ok(Vec::new()),
+	};
+
+	let Index = match Handle.index() {
+		Ok(Found) => Found,
+
+		Err(_) => return Ok(Vec::new()),
+	};
+
+	let Declared:BTreeSet<String> = Document
+		.Sections
+		.iter()
+		.filter_map(|Each| {
+			Each.Keys
+				.iter()
+				.find(|(Key, _)| Key == "path")
+				.map(|(_, Value)| Value.clone())
+		})
+		.collect();
+
+	let mut Added = Vec::new();
+
+	for Each in Index.iter() {
+		if Each.mode != 0o160000 {
+			continue;
+		}
+
+		let Path = String::from_utf8_lossy(&Each.path).into_owned();
+
+		if Declared.contains(&Path) {
+			continue;
+		}
+
+		let Some(Url) = Url(&Handle, At, &Path) else {
+			Report::Warn(
+				&At.display().to_string(),
+				Word::Submodule,
+				&format!("{} has no recorded URL - section not added", Path),
+			);
+
+			continue;
+		};
+
+		let mut Keys:Vec<(String, String)> = vec![
+			("path".to_string(), Path.clone()),
+			("url".to_string(), Url),
+			("ignore".to_string(), "all".to_string()),
+		];
+
+		match Branch(At, &Path) {
+			Some(Branch) => {
+				Keys.push(("branch".to_string(), Branch));
+			},
+
+			None => {},
+		}
+
+		Document.Sections.push(Section {
+			Name:Path.clone(),
+
+			Comments:Vec::new(),
+
+			Keys,
+		});
+
+		Added.push(Path);
+	}
+
+	Ok(Added)
+}
+
+/// The URL a missing section should carry.
+fn Url(Handle:&git2::Repository, At:&Path, Path:&str) -> Option<String> {
+	match Handle.config() {
+		Ok(Settings) => match Settings.get_string(&format!("submodule.{}.url", Path)) {
+			Ok(Found) => return Some(Found),
+
+			Err(_) => {},
+		},
+
+		Err(_) => {},
+	}
+
+	let Child = git2::Repository::open(At.join(Path)).ok()?;
+
+	Child
+		.find_remote("Source")
+		.ok()?
+		.url()
+		.ok()
+		.map(str::to_string)
+}
+
+/// The branch a missing section should carry, when the child is on one.
+fn Branch(At:&Path, Path:&str) -> Option<String> {
+	let Child = git2::Repository::open(At.join(Path)).ok()?;
+
+	Child
+		.head()
+		.ok()?
+		.shorthand()
+		.ok()
+		.map(str::to_string)
+}
+
 /// Read a `.gitmodules` file into its comments and sections.
 fn Parse(Text:&str) -> Type<Document> {
 	let mut Out = Document { Prelude:Vec::new(), Sections:Vec::new() };
