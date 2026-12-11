@@ -23,7 +23,15 @@
 //! - A write on `--DryRun`: the planned rewrites are printed and configuration
 //!   is untouched.
 //!
-//! Implementation detail: `Rewrite` and `IsSsh` are used by `Fn` alone.
+//! An anonymous promisor remote, which a partial clone records by URL, has no
+//! `url` key and is therefore renamed rather than rewritten: the section name
+//! is the URL, so moving the section moves the URL and keeps the `promisor`
+//! and `partialclonefilter` keys.
+//!
+//! Implementation detail: `Rewrite`, `IsSsh` and `Promisors` are used by `Fn`
+//! alone.
+
+use std::collections::BTreeSet;
 
 use crate::Runtime::Error::{Enum, Result::Type};
 
@@ -43,11 +51,13 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 		.map(|Name| Name.to_string())
 		.collect();
 
-	if Names.is_empty() {
+	let Promisors = Promisors(&Handle)?;
+
+	if Names.is_empty() && Promisors.is_empty() {
 		return Ok("no remotes, left alone".to_string());
 	}
 
-	let Count = Names.len();
+	let Count = Names.len() + Promisors.len();
 
 	let mut Changes:Vec<String> = Vec::new();
 
@@ -142,6 +152,55 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 		}
 	}
 
+	// A partial clone records an anonymous promisor remote by its URL: the
+	// section name is the URL and there is no `url` key, so libgit2 never
+	// lists it among the remotes. Renaming the section moves the URL and
+	// keeps the `promisor` and `partialclonefilter` keys.
+	for Name in Promisors {
+		let Wanted = match Rewrite(&Name) {
+			Some(Found) => Found,
+
+			None => match IsSsh(&Name) {
+				true => {
+					Clean += 1;
+
+					continue;
+				},
+
+				false => {
+					Other += 1;
+
+					continue;
+				},
+			},
+		};
+
+		Changes.push(format!("{} (promisor) -> {}", Name, Wanted));
+
+		if DryRun {
+			continue;
+		}
+
+		let Done = crate::Runtime::Command::Run::Fn(
+			"git",
+			&[
+				"config",
+				"--local",
+				"--rename-section",
+				&format!("remote.{}", Name),
+				&format!("remote.{}", Wanted),
+			],
+			&Target.Path,
+		)?;
+
+		if Done.Code != 0 {
+			Changes.push(crate::Repository::Outcome::Fn(
+				"rename-section",
+				&Done,
+			));
+		}
+	}
+
 	let Summary = format!(
 		"{} remotes, {} {}, {} already ssh, {} other",
 		Count,
@@ -186,4 +245,44 @@ fn IsSsh(Url:&str) -> bool {
 	let Trimmed = Url.trim();
 
 	Trimmed.starts_with("ssh://git@github.com/") || Trimmed.starts_with("git@github.com:")
+}
+
+/// The anonymous promisor remotes a partial clone records by URL.
+fn Promisors(Handle:&git2::Repository) -> Type<Vec<String>> {
+	let Settings = Handle.config().map_err(|Cause| {
+		Enum::Git(format!("config: {}", Cause))
+	})?;
+
+	let Entries = Settings.entries(None).map_err(|Cause| {
+		Enum::Git(format!("entries: {}", Cause))
+	})?;
+
+	let mut Found:BTreeSet<String> = BTreeSet::new();
+
+	for Each in Entries {
+		let Entry = match Each {
+			Ok(Found) => Found,
+
+			Err(_) => continue,
+		};
+
+		if Entry.level() != git2::ConfigLevel::Local {
+			continue;
+		}
+
+		let Some(Name) = Entry.name() else {
+			continue;
+		};
+
+		let Some(Remote) = Name
+			.strip_prefix("remote.")
+			.and_then(|Each| Each.strip_suffix(".promisor"))
+		else {
+			continue;
+		};
+
+		Found.insert(Remote.to_string());
+	}
+
+	Ok(Found.into_iter().collect())
 }
