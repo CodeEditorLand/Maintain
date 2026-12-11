@@ -41,6 +41,8 @@ pub mod Configure;
 
 pub mod Default;
 
+pub mod Depth;
+
 pub mod Garbage;
 
 pub mod Hooks;
@@ -90,6 +92,8 @@ pub mod Sync;
 pub mod Transport;
 
 pub mod Tree;
+
+pub mod URL;
 
 pub mod Verb;
 

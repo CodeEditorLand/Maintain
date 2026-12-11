@@ -47,9 +47,12 @@
 
 use std::path::Path;
 
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Report::{self, Word},
+use crate::{
+	Repository::Depth,
+	Runtime::{
+		Error::{Enum, Result::Type},
+		Report::{self, Word},
+	},
 };
 
 /// The mode every gitlink entry carries.
@@ -65,8 +68,8 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	// records it, so a tree-wide run stages the chain in the order a commit
 	// has to follow - the child first, then the parent that names its commit.
 	Tree.sort_by(|Left, Right| {
-		Depth(&Right.Path)
-			.cmp(&Depth(&Left.Path))
+		Depth::Fn(&Right.Path)
+			.cmp(&Depth::Fn(&Left.Path))
 			.then_with(|| Left.Path.cmp(&Right.Path))
 	});
 
@@ -277,8 +280,6 @@ fn Source(Handle:&git2::Repository) -> Option<String> {
 		.and_then(|Each| Each.url().ok().map(str::to_string))
 }
 
-/// How deep `At` sits, counted in path components.
-fn Depth(At:&Path) -> usize { At.components().count() }
 
 /// Whether the remote serves `Wanted` on any branch.
 fn Served(

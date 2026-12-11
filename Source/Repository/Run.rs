@@ -35,7 +35,7 @@
 use std::{fmt::Write as _, path::Path};
 
 use crate::{
-	Repository::{Change::Kind, Verb},
+	Repository::{Change::Kind, Depth, Verb},
 	Runtime::{Error::Result::Type, Pool},
 };
 
@@ -80,8 +80,8 @@ pub fn Fn(
 			let mut Targets = crate::Repository::Scope::Fn(Root, Whole)?;
 
 			Targets.sort_by(|Left, Right| {
-				Depth(&Right.Path)
-					.cmp(&Depth(&Left.Path))
+				Depth::Fn(&Right.Path)
+					.cmp(&Depth::Fn(&Left.Path))
 					.then_with(|| Left.Path.cmp(&Right.Path))
 			});
 
@@ -343,5 +343,3 @@ fn State(Initialised:bool) -> &'static str {
 	if Initialised { "initialised" } else { "declared" }
 }
 
-/// How deep a repository sits, counted in path components.
-fn Depth(At:&Path) -> usize { At.components().count() }

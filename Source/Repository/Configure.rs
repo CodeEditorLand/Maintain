@@ -29,8 +29,7 @@
 //! - A silent rewrite: a repository whose `Source` already holds the canonical
 //!   URL and which has no `origin` is counted as clean and never touched.
 //!
-//! Implementation detail: `Wanted`, `Held`, `Adopt` and `Normalise` are used
-//! by `Fn` alone.
+//! Implementation detail: `Held`, `Adopt` and `Owns` are used by `Fn` alone.
 
 use std::path::Path;
 
@@ -74,7 +73,11 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 			continue;
 		};
 
-		let Wanted = Normalise(&Url);
+		let Wanted = match crate::Repository::URL::Normalise::Fn(&Url) {
+			Some(Found) => Found,
+
+			None => Url.trim().to_string(),
+		};
 
 		// `Source` is our fork, `Parent` is somebody else's repository. The
 		// script this ports renamed `origin` to `Source` unconditionally,
@@ -236,7 +239,7 @@ fn Adopt(Handle:&git2::Repository) -> bool {
 		Err(_) => return false,
 	};
 
-	let mut Wrote = Settings.set_str("remote.pushDefault", "Source").is_ok();
+	let Wrote = Settings.set_str("remote.pushDefault", "Source").is_ok();
 
 	["Current", "Integration"]
 		.iter()
@@ -288,30 +291,3 @@ fn Owns(Url:&str) -> bool {
 	Owner.ends_with("CodeEditorLand")
 }
 
-/// Rewrite a GitHub URL into the one spelling this tree uses.
-fn Normalise(Url:&str) -> String {
-	let Trimmed = Url.trim();
-
-	let Body = match [
-		Trimmed.strip_prefix("git@github.com:"),
-		Trimmed.strip_prefix("https://github.com/"),
-		Trimmed.strip_prefix("ssh://git@github.com/"),
-	]
-	.iter()
-	.find_map(|Each| *Each)
-	{
-		Some(Found) => Found,
-
-		None => return Trimmed.to_string(),
-	};
-
-	let Body = Body.trim_end_matches('/');
-
-	let Body = match Body.ends_with(".git") {
-		true => Body.to_string(),
-
-		false => format!("{}.git", Body),
-	};
-
-	format!("ssh://git@github.com/{}", Body)
-}

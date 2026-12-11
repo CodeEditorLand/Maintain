@@ -3,8 +3,8 @@
 //! ## What this is
 //!
 //! The `Transport` operation: every remote of every repository read, and each
-//! `https://github.com/...` URL rewritten to the `ssh://git@github.com/...`
-//! spelling this tree uses.
+//! GitHub URL normalised to the `ssh://git@github.com/...` spelling this tree
+//! uses.
 //!
 //! ## Why it exists
 //!
@@ -28,8 +28,7 @@
 //! is the URL, so moving the section moves the URL and keeps the `promisor`
 //! and `partialclonefilter` keys.
 //!
-//! Implementation detail: `Rewrite`, `IsSsh` and `Promisors` are used by `Fn`
-//! alone.
+//! Implementation detail: `Promisors` is used by `Fn` alone.
 
 use std::collections::BTreeSet;
 
@@ -85,7 +84,7 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 			.map(|Each| Each.to_string());
 
 		match Url {
-			Some(Url) => match Rewrite(&Url) {
+			Some(Url) => match crate::Repository::URL::Normalise::Fn(&Url) {
 				Some(Wanted) => match Wanted == Url {
 					true => Clean += 1,
 
@@ -108,18 +107,14 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 					},
 				},
 
-				None => match IsSsh(&Url) {
-					true => Clean += 1,
-
-					false => Other += 1,
-				},
+				None => Other += 1,
 			},
 
 			None => Other += 1,
 		}
 
 		match Push {
-			Some(Push) => match Rewrite(&Push) {
+			Some(Push) => match crate::Repository::URL::Normalise::Fn(&Push) {
 				Some(Wanted) => match Wanted == Push {
 					true => {},
 
@@ -157,23 +152,21 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 	// lists it among the remotes. Renaming the section moves the URL and
 	// keeps the `promisor` and `partialclonefilter` keys.
 	for Name in Promisors {
-		let Wanted = match Rewrite(&Name) {
+		let Wanted = match crate::Repository::URL::Normalise::Fn(&Name) {
 			Some(Found) => Found,
 
-			None => match IsSsh(&Name) {
-				true => {
-					Clean += 1;
+			None => {
+				Other += 1;
 
-					continue;
-				},
-
-				false => {
-					Other += 1;
-
-					continue;
-				},
+				continue;
 			},
 		};
+
+		if Wanted == Name {
+			Clean += 1;
+
+			continue;
+		}
 
 		Changes.push(format!("{} (promisor) -> {}", Name, Wanted));
 
@@ -221,31 +214,6 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 	}
 }
 
-/// Rewrite one GitHub HTTPS URL into the canonical `ssh://` spelling.
-fn Rewrite(Url:&str) -> Option<String> {
-	let Body = Url.trim().strip_prefix("https://github.com/")?;
-
-	let Body = Body.trim_end_matches('/');
-
-	if Body.is_empty() {
-		return None;
-	}
-
-	let Body = match Body.ends_with(".git") {
-		true => Body.to_string(),
-
-		false => format!("{}.git", Body),
-	};
-
-	Some(format!("ssh://git@github.com/{}", Body))
-}
-
-/// Whether a URL already names the GitHub ssh transport.
-fn IsSsh(Url:&str) -> bool {
-	let Trimmed = Url.trim();
-
-	Trimmed.starts_with("ssh://git@github.com/") || Trimmed.starts_with("git@github.com:")
-}
 
 /// The anonymous promisor remotes a partial clone records by URL.
 fn Promisors(Handle:&git2::Repository) -> Type<Vec<String>> {
