@@ -29,15 +29,24 @@
 //! - Output without an address: every line names the repository it is about,
 //!   because one run covers many.
 //!
-//! Implementation detail: `Block`, `Show`, `Line`, `Label` and `State` are
-//! used by `Fn` alone.
+//! Schema index: `Run` declares the dispatcher and its five relations.
 
-use std::{fmt::Write as _, path::Path};
+use std::path::Path;
 
 use crate::{
-	Repository::{Change::Kind, Depth, Verb},
+	Repository::{Depth, Verb},
 	Runtime::{Error::Result::Type, Pool},
 };
+
+pub mod Block;
+
+pub mod Label;
+
+pub mod Line;
+
+pub mod Show;
+
+pub mod State;
 
 /// Run one repository operation over every repository of the tree.
 pub fn Fn(
@@ -90,7 +99,7 @@ pub fn Fn(
 			}
 
 			for Target in &Targets {
-				print!("{}", Block(Target, Operation, DryRun)?);
+				print!("{}", Block::Fn(Target, Operation, DryRun)?);
 			}
 
 			return Ok(());
@@ -170,7 +179,7 @@ pub fn Fn(
 		println!("[dry-run] {} repositories", Targets.len());
 	}
 
-	let Blocks = Pool::Fn(&Targets, |Target| Block(Target, Operation, DryRun))?;
+	let Blocks = Pool::Fn(&Targets, |Target| Block::Fn(Target, Operation, DryRun))?;
 
 	for Each in Blocks {
 		print!("{}", Each);
@@ -179,167 +188,4 @@ pub fn Fn(
 	Ok(())
 }
 
-/// The report one repository produces for one operation.
-fn Block(
-	Target:&crate::Repository::Struct,
-
-	Operation:Verb::Enum,
-
-	DryRun:bool,
-) -> Type<String> {
-	let mut Out = String::new();
-
-	match Operation {
-		Verb::Enum::Status => Show(&mut Out, Target)?,
-
-		Verb::Enum::Hooks => {
-			Line(
-				&mut Out,
-				Target,
-				&crate::Repository::Hooks::Fn(Target, DryRun)?,
-			)
-		},
-
-		Verb::Enum::Sync => {
-			Line(
-				&mut Out,
-				Target,
-				&crate::Repository::Sync::Fn(Target, DryRun)?,
-			)
-		},
-
-		Verb::Enum::Absorb => {
-			Line(
-				&mut Out,
-				Target,
-				&crate::Repository::Absorb::Fn(Target, DryRun)?,
-			)
-		},
-
-		Verb::Enum::Garbage => {
-			Line(
-				&mut Out,
-				Target,
-				&crate::Repository::Garbage::Fn(Target, DryRun)?,
-			)
-		},
-
-		Verb::Enum::CommitGraph => {
-			Line(
-				&mut Out,
-				Target,
-				&crate::Repository::CommitGraph::Fn(Target, DryRun)?,
-			)
-		},
-
-		Verb::Enum::PruneRemote => {
-			Line(
-				&mut Out,
-				Target,
-				&crate::Repository::PruneRemote::Fn(Target, DryRun)?,
-			)
-		},
-
-		Verb::Enum::Transport => {
-			Line(
-				&mut Out,
-				Target,
-				&crate::Repository::Transport::Fn(Target, DryRun)?,
-			)
-		},
-
-		Verb::Enum::Save => {},
-
-		Verb::Enum::Init => {},
-
-		Verb::Enum::Modules => {},
-
-		Verb::Enum::Configure => {},
-
-		Verb::Enum::Branch => {},
-
-		Verb::Enum::License => {},
-
-		Verb::Enum::Reset => {},
-
-		Verb::Enum::Identity => {},
-
-		Verb::Enum::Setting => {},
-
-		Verb::Enum::Merge => {},
-
-		Verb::Enum::Rebase => {},
-
-		Verb::Enum::Pin => {},
-
-		Verb::Enum::Default => {},
-
-		Verb::Enum::Rename => {},
-	}
-
-	Ok(Out)
-}
-
-/// Render one repository's report: a summary, its changes, its submodules.
-fn Show(Out:&mut String, Target:&crate::Repository::Struct) -> Type<()> {
-	let Summary = crate::Repository::Report::Struct {
-		Repository:Target.clone(),
-
-		Changes:crate::Repository::Status::Fn(Target)?,
-
-		Submodules:crate::Repository::Submodules::Fn(Target)?,
-	};
-
-	let _ = writeln!(
-		Out,
-		"{}\t{} changes\t{} submodules",
-		Summary.Repository.Path.display(),
-		Summary.Changes.len(),
-		Summary.Submodules.len()
-	);
-
-	for Each in &Summary.Changes {
-		let _ =
-			writeln!(Out, "\t{}\t{}", Label(&Each.Kind), Each.Path.display());
-	}
-
-	for Each in &Summary.Submodules {
-		let _ = writeln!(
-			Out,
-			"\tsubmodule\t{}\t{}\t{}",
-			Each.Name,
-			Each.Path.display(),
-			State(Each.Initialised)
-		);
-	}
-
-	Ok(())
-}
-
-/// Render one line for one repository and the message its verb returned.
-fn Line(Out:&mut String, Target:&crate::Repository::Struct, Message:&str) {
-	let _ = writeln!(Out, "{}\t{}", Target.Path.display(), Message);
-}
-
-/// The word a report uses for a change.
-fn Label(Kind:&Kind::Enum) -> &'static str {
-	match Kind {
-		Kind::Enum::Added => "added",
-
-		Kind::Enum::Modified => "modified",
-
-		Kind::Enum::Deleted => "deleted",
-
-		Kind::Enum::Renamed => "renamed",
-
-		Kind::Enum::Untracked => "untracked",
-
-		Kind::Enum::Conflicted => "conflicted",
-	}
-}
-
-/// The word a report uses for a submodule's presence on disk.
-fn State(Initialised:bool) -> &'static str {
-	if Initialised { "initialised" } else { "declared" }
-}
 

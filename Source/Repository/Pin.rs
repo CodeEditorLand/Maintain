@@ -42,8 +42,7 @@
 //! - A tree: the pass touches the index of the repository that owns `Root`,
 //!   never the index of a repository below it.
 //!
-//! Implementation detail: `Depth`, `Source`, `Served` and `Short` are used by
-//! `Fn` alone.
+//! Schema index: `Pin` declares the operation and its three relations.
 
 use std::path::Path;
 
@@ -54,6 +53,12 @@ use crate::{
 		Report::{self, Word},
 	},
 };
+
+pub mod Served;
+
+pub mod Short;
+
+pub mod Source;
 
 /// The mode every gitlink entry carries.
 const Link:u32 = 0o160000;
@@ -137,7 +142,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 				continue;
 			}
 
-			let Some(Url) = Source(&Inner).or_else(|| {
+			let Some(Url) = Source::Fn(&Inner).or_else(|| {
 				Some(Sub.URL.clone()).filter(|Each| !Each.is_empty())
 			}) else {
 				Skipped += 1;
@@ -159,14 +164,14 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 					&[
 						&Each.Name,
 						&Sub.Path.display().to_string(),
-						&format!("would pin {}", Short(Head)),
+						&format!("would pin {}", Short::Fn(Head)),
 					],
 				);
 
 				continue;
 			}
 
-			match Served(&Inner, &Url, Head) {
+			match Served::Fn(&Inner, &Url, Head) {
 				Ok(false) => {
 					Unpushed += 1;
 
@@ -175,7 +180,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 						Word::Submodule,
 						&format!(
 							"{} is not on {} - push it first",
-							Short(Head),
+							Short::Fn(Head),
 							Url
 						),
 					);
@@ -189,7 +194,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 					Report::Warn(
 						&At.display().to_string(),
 						Word::Submodule,
-						&format!("cannot verify {}: {}", Short(Head), Why),
+						&format!("cannot verify {}: {}", Short::Fn(Head), Why),
 					);
 
 					continue;
@@ -237,8 +242,8 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 					&Sub.Path.display().to_string(),
 					&format!(
 						"pinned {} -> {}",
-						Old.map(Short).unwrap_or_else(|| "unset".to_string()),
-						Short(Head)
+						Old.map(Short::Fn).unwrap_or_else(|| "unset".to_string()),
+						Short::Fn(Head)
 					),
 				],
 			);
@@ -272,48 +277,3 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	Ok(())
 }
 
-/// The `Source` remote's URL, when the submodule carries one.
-fn Source(Handle:&git2::Repository) -> Option<String> {
-	Handle
-		.find_remote("Source")
-		.ok()
-		.and_then(|Each| Each.url().ok().map(str::to_string))
-}
-
-
-/// Whether the remote serves `Wanted` on any branch.
-fn Served(
-	Handle:&git2::Repository,
-
-	Url:&str,
-
-	Wanted:git2::Oid,
-) -> Result<bool, String> {
-	let mut Remote =
-		Handle.remote_anonymous(Url).map_err(|Cause| Cause.to_string())?;
-
-	let mut Callbacks = git2::RemoteCallbacks::new();
-
-	Callbacks.credentials(|_Url, Username, Allowed| {
-		if Allowed.contains(git2::CredentialType::SSH_KEY) {
-			return git2::Cred::ssh_key_from_agent(Username.unwrap_or("git"));
-		}
-
-		git2::Cred::default()
-	});
-
-	Remote
-		.connect_auth(git2::Direction::Fetch, Some(Callbacks), None)
-		.map_err(|Cause| Cause.to_string())?;
-
-	let Served = Remote
-		.list()
-		.map_err(|Cause| Cause.to_string())?
-		.iter()
-		.any(|Each| Each.oid() == Wanted);
-
-	Ok(Served)
-}
-
-/// The short form of a commit, for a report line.
-fn Short(Id:git2::Oid) -> String { Id.to_string()[..7].to_string() }

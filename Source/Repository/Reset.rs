@@ -42,8 +42,7 @@
 //! - A silent overwrite: the checkout is the destructive step, so the branch it
 //!   moves is named, and `--Name` decides which one.
 //!
-//! Implementation detail: `Parent`, `Retire`, `Track`, `Snap`
-//! and `Push` are used by `Fn` alone.
+//! Schema index: `Reset` declares the operation and its five relations.
 
 use std::path::Path;
 
@@ -51,6 +50,16 @@ use crate::Runtime::{
 	Error::{Enum, Result::Type},
 	Report::{self, Word},
 };
+
+pub mod Parent;
+
+pub mod Push;
+
+pub mod Retire;
+
+pub mod Snap;
+
+pub mod Track;
 
 /// Reset every mirror of the tree onto its parent.
 pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
@@ -123,7 +132,7 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 			}
 		}
 
-		let Some(Wanted) = Parent(&Handle) else {
+		let Some(Wanted) = Parent::Fn(&Handle) else {
 			Failed += 1;
 
 			Report::Warn(
@@ -241,13 +250,13 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 			Enum::Git(format!("checkout {} {}: {}", Name, Target.Name, Cause))
 		})?;
 
-		Retire(&Handle, Name);
+		Retire::Fn(&Handle, Name);
 
-		Track(&Handle, Name);
+		Track::Fn(&Handle, Name);
 
-		Snap(&Handle);
+		Snap::Fn(&Handle);
 
-		Push(&Handle, Name);
+		Push::Fn(&Handle, Name);
 	}
 
 	Report::Detail(
@@ -271,157 +280,3 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 	Ok(())
 }
 
-/// The commit `Parent/HEAD` points at, after a fetch.
-fn Parent(Handle:&git2::Repository) -> Option<git2::Oid> {
-	Handle
-		.find_reference("refs/remotes/Parent/HEAD")
-		.ok()
-		.and_then(|Each| Each.resolve().ok())
-		.and_then(|Each| Each.target())
-		.or_else(|| {
-			Handle
-				.revparse_single("Parent/HEAD")
-				.ok()
-				.and_then(|Each| Each.peel_to_commit().ok())
-				.map(|Each| Each.id())
-		})
-}
-
-/// Retire the superseded `Previous`, locally and on `Source`.
-fn Retire(Handle:&git2::Repository, Name:&str) {
-	for Each in ["Previous"] {
-		if Each == Name {
-			continue;
-		}
-
-		match Handle.find_reference(&format!("refs/heads/{}", Each)) {
-			Ok(mut Found) => match Found.delete() {
-				Ok(()) => {
-					Report::Detail(Word::Branch, &["retired", Each]);
-				},
-
-				Err(_) => {},
-			},
-
-			Err(_) => {},
-		}
-
-		// Only ask the fork to drop a branch it actually has: deleting an
-		// absent ref is an error the caller would have to read as success.
-		if Handle
-			.find_reference(&format!("refs/remotes/Source/{}", Each))
-			.is_err()
-		{
-			continue;
-		}
-
-		match Handle.find_remote("Source") {
-			Ok(mut Found) => {
-				let RefSpec = format!(":refs/heads/{}", Each);
-
-				match Found.push(&[&RefSpec], None) {
-					Ok(()) => {},
-
-					Err(Cause) => {
-						Report::Warn(
-							&Handle.path().display().to_string(),
-							Word::Branch,
-							&format!("retire {} on Source: {}", Each, Cause),
-						);
-					},
-				}
-			},
-
-			Err(_) => {},
-		}
-	}
-}
-
-/// Point `Name` at the fork branch it is now published as.
-fn Track(Handle:&git2::Repository, Name:&str) {
-	let mut Found = match Handle.find_branch(Name, git2::BranchType::Local) {
-		Ok(Found) => Found,
-
-		Err(_) => return,
-	};
-
-	let Upstream = format!("Source/{}", Name);
-
-	match Found.set_upstream(Some(&Upstream)) {
-		Ok(()) => Report::Detail(Word::Upstream, &[Name, "tracks", &Upstream]),
-
-		Err(Cause) => {
-			Report::Warn(
-				&Handle.path().display().to_string(),
-				Word::Upstream,
-				&format!("track {}: {}", Upstream, Cause),
-			)
-		},
-	}
-}
-
-/// Move every initialised submodule back to the pin this index records.
-fn Snap(Handle:&git2::Repository) {
-	let Each = match Handle.submodules() {
-		Ok(Found) => Found,
-
-		Err(_) => return,
-	};
-
-	for mut Found in Each {
-		let Name = Found.name().unwrap_or("?").to_string();
-
-		let Opened = match Found.open() {
-			Ok(Child) => {
-				Snap(&Child);
-
-				true
-			},
-
-			Err(_) => false,
-		};
-
-		if !Opened {
-			continue;
-		}
-
-		match Found.update(true, None) {
-			Ok(()) => {},
-
-			Err(Cause) => {
-				Report::Warn(
-					&Handle.path().display().to_string(),
-					Word::Submodule,
-					&format!("{}: {}", Name, Cause),
-				);
-			},
-		}
-	}
-}
-
-/// Force the branch onto `Source`, reporting a refusal rather than failing.
-fn Push(Handle:&git2::Repository, Name:&str) {
-	let RefSpec = format!("+refs/heads/{0}:refs/heads/{0}", Name);
-
-	match Handle.find_remote("Source") {
-		Ok(mut Each) => match Each.push(&[&RefSpec], None) {
-			Ok(()) => {},
-
-			Err(Cause) => {
-				Report::Warn(
-					&Handle.path().display().to_string(),
-					Word::Upstream,
-					&format!("push {}: {}", Name, Cause),
-				);
-			},
-		},
-
-		Err(_) => {
-			Report::Warn(
-				&Handle.path().display().to_string(),
-				Word::Upstream,
-				"no Source remote",
-			);
-		},
-	}
-}

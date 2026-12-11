@@ -29,7 +29,7 @@
 //! - A silent rewrite: a repository whose `Source` already holds the canonical
 //!   URL and which has no `origin` is counted as clean and never touched.
 //!
-//! Implementation detail: `Held`, `Adopt` and `Owns` are used by `Fn` alone.
+//! Schema index: `Configure` declares the operation and its three relations.
 
 use std::path::Path;
 
@@ -37,6 +37,12 @@ use crate::Runtime::{
 	Error::{Enum, Result::Type},
 	Report::{self, Word},
 };
+
+pub mod Adopt;
+
+pub mod Held;
+
+pub mod Owns;
 
 /// Rewrite every repository's fork remote into the canonical `Source`.
 pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
@@ -63,7 +69,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 			Parents += 1;
 		}
 
-		let Held = Held(&Handle);
+		let Held = Held::Fn(&Handle);
 
 		let Some(Url) = Held else {
 			Missing += 1;
@@ -83,7 +89,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 		// script this ports renamed `origin` to `Source` unconditionally,
 		// which mislabels a vendored upstream (`rollup/rollup`,
 		// `tc39/test262`) as ours - so the owner decides the name.
-		let Name = match Owns(&Wanted) {
+		let Name = match Owns::Fn(&Wanted) {
 			true => "Source",
 
 			false => "Parent",
@@ -158,7 +164,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 		// Measured on this tree, that refusal is `No configured push
 		// destination` in the twelve repositories carrying `Parent` and
 		// `Source`, so the fork is named as the default here.
-		if Name == "Source" && !Adopt(&Handle) {
+		if Name == "Source" && !Adopt::Fn(&Handle) {
 			Report::Warn(
 				&Target.Path.display().to_string(),
 				Word::Write,
@@ -230,64 +236,4 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	Ok(())
 }
 
-/// Point the publishing defaults at `Source`: the push destination, and the
-/// upstream of every branch this tree publishes.
-fn Adopt(Handle:&git2::Repository) -> bool {
-	let mut Settings = match Handle.config() {
-		Ok(Found) => Found,
-
-		Err(_) => return false,
-	};
-
-	let Wrote = Settings.set_str("remote.pushDefault", "Source").is_ok();
-
-	["Current", "Integration"]
-		.iter()
-		.filter(|Each| {
-			Handle
-				.find_reference(&format!("refs/heads/{}", Each))
-				.is_ok()
-		})
-		.fold(Wrote, |Wrote, Each| {
-			let Remote = Settings
-				.set_str(&format!("branch.{}.remote", Each), "Source")
-				.is_ok();
-
-			let Merge = Settings
-				.set_str(
-					&format!("branch.{}.merge", Each),
-					&format!("refs/heads/{}", Each),
-				)
-				.is_ok();
-
-			Wrote && Remote && Merge
-		})
-}
-
-/// The URL the fork remote currently holds, from `Source` or `origin`.
-fn Held(Handle:&git2::Repository) -> Option<String> {
-	["Source", "origin"].iter().find_map(|Name| {
-		Handle
-			.find_remote(Name)
-			.ok()
-			.and_then(|Each| Each.url().ok().map(str::to_string))
-	})
-}
-
-/// Whether a canonical URL points at one of our own organisations.
-fn Owns(Url:&str) -> bool {
-	let Body = match Url.strip_prefix("ssh://git@github.com/") {
-		Some(Found) => Found,
-
-		None => return false,
-	};
-
-	let Owner = Body.split('/').next().unwrap_or("");
-
-	// Every organisation of ours is spelled `<Something>CodeEditorLand`:
-	// `CodeEditorLand`, `DependencyCodeEditorLand`,
-	// `DocumentationCodeEditorLand`. A vendored upstream (`rollup`,
-	// `tc39`) never matches.
-	Owner.ends_with("CodeEditorLand")
-}
 
