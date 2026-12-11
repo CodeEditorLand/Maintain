@@ -20,3 +20,5 @@
 //! Schema index: `URL` declares the relation and its child.
 
 pub mod Normalise;
+
+pub mod Slug;

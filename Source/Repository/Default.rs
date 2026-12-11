@@ -23,7 +23,7 @@
 //! - A network call on `--DryRun`: the calls are printed and nothing runs.
 //! - A second spawn site: every call goes through `Runtime::Command`.
 //!
-//! Implementation detail: `Slug` and `API` are used by `Fn` alone.
+//! Implementation detail: `API` is used by `Fn` alone.
 
 use std::path::Path;
 
@@ -52,7 +52,7 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 			Err(_) => continue,
 		};
 
-		let Some(Slug) = Slug(&Handle) else {
+		let Some(Slug) = crate::Repository::URL::Slug::Fn(&Handle) else {
 			Skipped += 1;
 
 			Report::Detail(Word::Skip, &[&Target.Name, "no Source remote"]);
@@ -132,20 +132,3 @@ fn API(Args:&[String]) -> Result<(), String> {
 	}
 }
 
-/// The `owner/name` slug the `Source` remote names.
-fn Slug(Handle:&git2::Repository) -> Option<String> {
-	let Url = Handle
-		.find_remote("Source")
-		.ok()
-		.and_then(|Each| Each.url().ok().map(|Each| Each.to_string()))?;
-
-	let Body = Url
-		.trim()
-		.strip_prefix("ssh://git@github.com/")
-		.or_else(|| Url.trim().strip_prefix("https://github.com/"))
-		.or_else(|| Url.trim().strip_prefix("git@github.com:"))?
-		.trim_end_matches('/')
-		.trim_end_matches(".git");
-
-	Some(Body.to_string())
-}

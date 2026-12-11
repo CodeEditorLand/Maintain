@@ -24,7 +24,7 @@
 //! - A silent failure: a rename that GitHub rejects is reported with its
 //!   repository and does not stop the next one.
 //!
-//! Implementation detail: `Wanted`, `Slug` and `API` are used by `Fn` alone.
+//! Implementation detail: `Wanted` and `API` are used by `Fn` alone.
 
 use std::path::Path;
 
@@ -55,7 +55,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 			Err(_) => continue,
 		};
 
-		let Some(Slug) = Slug(&Handle) else {
+		let Some(Slug) = crate::Repository::URL::Slug::Fn(&Handle) else {
 			Skipped += 1;
 
 			continue;
@@ -198,20 +198,3 @@ fn API(Args:&[String]) -> Result<(), String> {
 	}
 }
 
-/// The `owner/name` slug the `Source` remote names.
-fn Slug(Handle:&git2::Repository) -> Option<String> {
-	let Url = Handle
-		.find_remote("Source")
-		.ok()
-		.and_then(|Each| Each.url().ok().map(|Each| Each.to_string()))?;
-
-	let Body = Url
-		.trim()
-		.strip_prefix("ssh://git@github.com/")
-		.or_else(|| Url.trim().strip_prefix("https://github.com/"))
-		.or_else(|| Url.trim().strip_prefix("git@github.com:"))?
-		.trim_end_matches('/')
-		.trim_end_matches(".git");
-
-	Some(Body.to_string())
-}

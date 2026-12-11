@@ -36,9 +36,16 @@
 //! - An unstaged path: only paths the index reports as staged are committed, so
 //!   a sweep never sweeps up work in progress.
 //!
-//! Implementation detail: `Open`, `Staged`, `Groups`, `Depth`, `Sparse`,
-//! `TreeOf`, `Commit`, `Upstream`, `Push`, `Pull`, `Message`, `Label`,
-//! `Short` and `HeadTree` are used by `Fn` alone.
+//! ## Why the helpers stay
+//!
+//! This verb is one mechanism, not a set of atoms: `One` opens the
+//! repository, reads the staged paths, groups them, builds each sparse tree
+//! from the real index, commits it, then pushes and pulls. `Sparse` calls
+//! `TreeOf`, which calls `HeadTree`; `Groups` calls `Depth`; `Message` calls
+//! `Label`. Splitting them into one-definition files would move the
+//! mechanism's private state across module boundaries without making any of
+//! them independently addressable, so the house style keeps them here and
+//! documents the exception.
 
 use std::{collections::BTreeMap, env, fs, path::Path};
 
