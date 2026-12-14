@@ -53,3 +53,10 @@ pub const Obligation:TableDefinition<'static, &'static str, &'static [u8]> =
 /// An attempt: result, provenance and evidence.
 pub const Receipt:TableDefinition<'static, &'static str, &'static [u8]> =
 	TableDefinition::new("Receipt");
+
+/// A substitutable service: decorator id, symbol, module, side, dependents.
+///
+/// Keyed by the decorator id, because that is the identity the container
+/// resolves and therefore the only key a substitution can name.
+pub const Service:TableDefinition<'static, &'static str, &'static [u8]> =
+	TableDefinition::new("Service");
