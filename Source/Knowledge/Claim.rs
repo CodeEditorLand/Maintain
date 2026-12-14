@@ -94,28 +94,33 @@ pub fn All(Store:&Path) -> Result<Vec<Record::Claim::Type>, String> {
 
 /// Which claims are satisfied by a published artefact, and which are waiting.
 ///
-/// A claim is satisfied when an artefact exists from the same producer with the same
-/// kind, and its variant is either empty (all variants) or equal to the claimed one.
+/// Delegates to `Store::Poll`, the one function that decides readiness: it checks the
+/// producer, the kind, the variant, and that the bytes at the record's address still
+/// hash to its digest. A second copy of the rule here would drift - and would not
+/// verify the bytes.
 pub fn Ready(Store:&Path) -> Result<(Vec<String>, Vec<String>), String> {
 	let Claims = All(Store)?;
-
-	let Artefacts = crate::Knowledge::Ask::Fn(Store, None)?;
 
 	let mut Ready = Vec::new();
 
 	let mut Waiting = Vec::new();
 
 	for Each in &Claims {
-		let Found = Artefacts.iter().any(|One| {
-			One.Element == Each.From
-				&& One.Kind == Each.Kind
-				&& (One.Variant.is_empty() || Each.Variant.is_empty() || One.Variant == Each.Variant)
-		});
+		let Outcome = Store::Poll::Fn(
+			Store,
+			&[Store::Poll::Need {
+				From:&Each.From,
 
-		let Line = format!("{}({}/{})", Each.Element, Each.From, Each.Kind);
+				Kind:&Each.Kind,
 
-		if Found {
-			Ready.push(Line);
+				Variant:&Each.Variant,
+			}],
+		)?;
+
+		let Line = format!("{}({})", Each.Element, Outcome.Waiting.join(", "));
+
+		if Outcome.Ready {
+			Ready.push(format!("{}({}/{})", Each.Element, Each.From, Each.Kind));
 		} else {
 			Waiting.push(Line);
 		}
