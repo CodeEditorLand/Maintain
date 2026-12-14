@@ -35,7 +35,7 @@
 
 use std::{collections::HashSet, path::Path};
 
-use Knowledge::Table;
+use Store::Table;
 
 use super::{Reader, Record, Scope};
 use crate::{

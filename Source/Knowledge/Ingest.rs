@@ -26,7 +26,7 @@ use std::path::Path;
 use redb::TableDefinition;
 
 use crate::Knowledge::{Database, ReadOnly, Record};
-use Knowledge::Table;
+use Store::Table;
 use crate::Resolve;
 
 /// The scope a store written by this verb declares.

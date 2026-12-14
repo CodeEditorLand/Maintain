@@ -22,7 +22,7 @@
 
 use std::path::Path;
 
-use Knowledge::Table;
+use Store::Table;
 
 use super::{
 	ReadOnly,
