@@ -54,6 +54,13 @@ pub const Obligation:TableDefinition<'static, &'static str, &'static [u8]> =
 pub const Receipt:TableDefinition<'static, &'static str, &'static [u8]> =
 	TableDefinition::new("Receipt");
 
+/// An artefact an Element published: element, kind, address, digest, variant, round.
+///
+/// Keyed by `Element/Kind`, so a consumer asks by name and a second publish from the
+/// same element replaces the first rather than accumulating.
+pub const Artefact:TableDefinition<'static, &'static str, &'static [u8]> =
+	TableDefinition::new("Artefact");
+
 /// The automaton's clock: which round ran, over which input, to which state.
 ///
 /// Keyed by the constant `ClockKey`, because there is exactly one clock per store:
