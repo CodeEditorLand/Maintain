@@ -148,19 +148,30 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				crate::Runtime::Error::Enum::Refused(String::from("Receipt needs --Tree <path>"))
 			})?;
 
-			let Receipt = crate::Receipt::Write(
-				std::path::Path::new(&Out),
-				&Subject,
-				&Variant,
-				std::path::Path::new(&Tree),
-				"observed",
-			)
+			let Receipt = match &Facts {
+				Some(Facts) => crate::Receipt::Observe(
+					std::path::Path::new(&Out),
+					&Subject,
+					&Variant,
+					std::path::Path::new(&Tree),
+					std::path::Path::new(Facts),
+				),
+
+				None => crate::Receipt::Write(
+					std::path::Path::new(&Out),
+					&Subject,
+					&Variant,
+					std::path::Path::new(&Tree),
+					"observed",
+				),
+			}
 			.map_err(|Each| crate::Runtime::Error::Enum::Knowledge(format!("{Each}")))?;
 
 			println!(
-				"receipt written: {} ({} file(s), verdict {})",
+				"receipt written: {} ({} row(s), subject {}, verdict {})",
 				Out,
 				Receipt.Observed.len(),
+				Receipt.Subject,
 				Receipt.Verdict
 			);
 
