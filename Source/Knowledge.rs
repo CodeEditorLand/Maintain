@@ -36,6 +36,8 @@ pub mod Identity;
 
 pub mod Ingest;
 
+pub mod Round;
+
 pub mod ReadOnly;
 
 pub mod Reader;

@@ -26,6 +26,35 @@ use crate::{
 /// Dispatch one parsed verb to the context that owns it.
 pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 	match Verb {
+		Some(Enum::Tick { Facts, Store }) => {
+			let LandRoot = Resolve::Fn()?;
+
+			let Store = Store.unwrap_or_else(|| {
+				LandRoot
+					.join("Target")
+					.join("Knowledge.redb")
+					.display()
+					.to_string()
+			});
+
+			let Outcome = crate::Knowledge::Round::Fn(
+				std::path::Path::new(&Store),
+				Facts.as_ref().map(|Each| std::path::Path::new(Each)),
+			)
+			.map_err(crate::Runtime::Error::Enum::Knowledge)?;
+
+			println!("{Outcome}");
+
+			// An unsettled or oscillating automaton is a failure, not a report.
+			if !Outcome.Converged {
+				return Err(crate::Runtime::Error::Enum::Refused(format!(
+					"the loop did not settle: {Outcome}"
+				)));
+			}
+
+			Ok(())
+		},
+
 		Some(Enum::Knowledge {
 			Ingest,
 			Store,

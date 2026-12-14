@@ -280,6 +280,18 @@ pub enum Enum {
 		Show:bool,
 	},
 
+	/// Run the automaton until the state stops moving.
+	#[command(name = "Tick")]
+	Tick {
+		/// The fact each round consumes; omitted, the loop settles immediately.
+		#[arg(long = "Facts")]
+		Facts:Option<String>,
+
+		/// The store path; defaults to Land's `Target/Knowledge.redb`.
+		#[arg(long = "Store")]
+		Store:Option<String>,
+	},
+
 	/// Rank the node-side services a fact declares: the substitution queue.
 	#[command(name = "Resolve")]
 	Resolve {
