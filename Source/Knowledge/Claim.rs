@@ -21,6 +21,7 @@
 use std::path::Path;
 
 use crate::Knowledge::{Database, ReadOnly, Record, Table};
+use Knowledge::Table;
 
 /// Declare one subscription.
 pub fn Declare(

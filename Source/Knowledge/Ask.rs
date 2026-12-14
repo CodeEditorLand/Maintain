@@ -22,6 +22,7 @@
 use std::path::Path;
 
 use crate::Knowledge::{ReadOnly, Record, Table};
+use Knowledge::Table;
 
 /// Read every artefact record, or only one Element's.
 pub fn Fn(Store:&Path, Element:Option<&str>) -> Result<Vec<Record::Artefact::Type>, String> {

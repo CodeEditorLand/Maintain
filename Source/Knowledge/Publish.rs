@@ -22,6 +22,7 @@ use std::path::Path;
 
 use crate::Identity::Digest;
 use crate::Knowledge::{Database, Record, Table};
+use Knowledge::Table;
 use crate::Verify::Replay;
 
 /// Publish one artefact and return the record that was written.

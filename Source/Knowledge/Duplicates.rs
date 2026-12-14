@@ -23,6 +23,7 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 use crate::Knowledge::Ask;
+use Knowledge::Table;
 
 /// One digest claimed by more than one key.
 #[derive(Debug, Clone, PartialEq, Eq)]

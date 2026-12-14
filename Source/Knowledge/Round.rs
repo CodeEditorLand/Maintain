@@ -28,6 +28,7 @@ use std::path::Path;
 
 use crate::Identity::Digest;
 use crate::Knowledge::{Database, Ingest, ReadOnly, Record, Table};
+use Knowledge::Table;
 
 /// How many rounds a run may take before it is declared non-convergent.
 pub const Cap:u64 = 16;

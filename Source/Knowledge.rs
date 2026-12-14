@@ -56,4 +56,3 @@ pub mod Record;
 
 pub mod Scope;
 
-pub mod Table;
