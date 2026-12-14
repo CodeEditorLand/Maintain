@@ -88,8 +88,11 @@ impl fmt::Display for Fault {
 	}
 }
 
-/// Rank the node-side services by how little depends on them.
-pub fn Fn(Path:&Path) -> Result<Vec<Candidate>, Fault> {
+/// Read a services fact, without filtering or ranking.
+///
+/// Shared with `Receipt`: an observation that parsed the fact differently from the
+/// resolution would compare two different populations and call it a match.
+pub fn Load(Path:&Path) -> Result<Facts, Fault> {
 	if !Path.is_file() {
 		return Err(Fault::Missing(Path.display().to_string()));
 	}
@@ -103,6 +106,13 @@ pub fn Fn(Path:&Path) -> Result<Vec<Candidate>, Fault> {
 	if Facts.Schema != SCHEMA {
 		return Err(Fault::Schema(Facts.Schema));
 	}
+
+	Ok(Facts)
+}
+
+/// Rank the node-side services by how little depends on them.
+pub fn Fn(Path:&Path) -> Result<Vec<Candidate>, Fault> {
+	let Facts = Load(Path)?;
 
 	let mut Out:Vec<Candidate> = Facts
 		.Services

@@ -131,6 +131,73 @@ pub fn Write(
 	Ok(Receipt)
 }
 
+/// Observe a services fact: which services the tree actually implements, and the
+/// digest of each one's module.
+///
+/// This is the receipt the substitution ladder compares against, because its ids
+/// are service ids. A tree receipt's ids are file paths, and a plan over services
+/// reconciled against it reports every row as missing - true, and useless.
+pub fn Observe(
+	Path:&Path,
+
+	Subject:&str,
+
+	Variant:&str,
+
+	Tree:&Path,
+
+	Facts:&Path,
+) -> Result<Type, Fault> {
+	let Facts = crate::Resolve::Load(Facts).map_err(|Each| Fault::Tree(format!("{Each}")))?;
+
+	let mut Observed = Vec::with_capacity(Facts.Services.len());
+
+	for Each in &Facts.Services {
+		let At = Tree.join(&Each.Module);
+
+		let Digest = match std::fs::read(&At) {
+			Ok(Bytes) => Digest::Type::Fn(&Bytes).Text().to_string(),
+
+			// A service whose module is absent is recorded as absent, not skipped:
+			// a row that vanishes is indistinguishable from a row that passed.
+			Err(_) => String::from("absent"),
+		};
+
+		Observed.push(Observed {
+			Id:Each.Id.clone(),
+
+			Digest,
+		});
+	}
+
+	Observed.sort_by(|A, B| A.Id.cmp(&B.Id));
+
+	let Receipt = Type {
+		Schema:SCHEMA.to_string(),
+
+		Subject:Subject.to_string(),
+
+		Variant:Variant.to_string(),
+
+		Observed,
+
+		Verdict:String::from("observed"),
+	};
+
+	Persist(Path, &Receipt)
+}
+
+/// Write a receipt document, canonically.
+fn Persist(Path:&Path, Receipt:&Type) -> Result<Type, Fault> {
+	let Text = serde_json::to_string_pretty(Receipt)
+		.map_err(|Each| Fault::Write(format!("{Each}")))?;
+
+	std::fs::write(Path, Text + "\n")
+		.map_err(|Each| Fault::Write(format!("{}: {Each}", Path.display())))?;
+
+	Ok(Receipt.clone())
+}
+
 /// Read a receipt and check its schema.
 pub fn Show(Path:&Path) -> Result<Type, Fault> {
 	let Text = std::fs::read_to_string(Path)
