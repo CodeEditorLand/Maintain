@@ -15,8 +15,8 @@
 //! ## What it refuses
 //!
 //! - A third state: a verb either planned or wrote; there is no other arm.
-//! - A formatted word: both spellings are static, so a caller cannot build
-//!   a sentence the report grammar does not know.
+//! - A formatted word: both spellings are static, so a caller cannot build a
+//!   sentence the report grammar does not know.
 //!
 //! Implementation detail: `Fn` is the only function here.
 

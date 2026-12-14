@@ -15,8 +15,7 @@
 //! ## What it refuses
 //!
 //! - A second bit: the first matching guard wins, so a path appears once.
-//! - A raw order from libgit2: the guards name the order, not the object
-//!   store.
+//! - A raw order from libgit2: the guards name the order, not the object store.
 //!
 //! Implementation detail: `Fn` is the only function here.
 
@@ -27,14 +26,16 @@ pub fn Fn(Bits:git2::Status) -> Kind::Enum {
 	match Bits {
 		_ if Bits.contains(git2::Status::CONFLICTED) => Kind::Enum::Conflicted,
 
-		_ if Bits
-			.intersects(git2::Status::INDEX_RENAMED | git2::Status::WT_RENAMED) =>
+		_ if Bits.intersects(
+			git2::Status::INDEX_RENAMED | git2::Status::WT_RENAMED,
+		) =>
 		{
 			Kind::Enum::Renamed
 		},
 
-		_ if Bits
-			.intersects(git2::Status::INDEX_DELETED | git2::Status::WT_DELETED) =>
+		_ if Bits.intersects(
+			git2::Status::INDEX_DELETED | git2::Status::WT_DELETED,
+		) =>
 		{
 			Kind::Enum::Deleted
 		},

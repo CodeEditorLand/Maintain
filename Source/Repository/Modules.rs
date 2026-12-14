@@ -33,13 +33,13 @@
 //!   because a `.gitmodules` is also a licence-bearing document.
 //! - A guessed section: a line outside a `[submodule "..."]` section, or a key
 //!   without a value, fails the file instead of being dropped.
-//! - A guessed URL: a missing section is added only when the repository
-//!   config or the child's `Source` remote names the URL; otherwise it is
-//!   reported and left out.
+//! - A guessed URL: a missing section is added only when the repository config
+//!   or the child's `Source` remote names the URL; otherwise it is reported and
+//!   left out.
 //! - A silent loss: every key a section carries is re-emitted; the canonical
 //!   order is `path`, `url`, `ignore`, then the rest alphabetically.
-//! - A write on `--DryRun`: the files and sections that would change are
-//!   listed and nothing is written.
+//! - A write on `--DryRun`: the files and sections that would change are listed
+//!   and nothing is written.
 //!
 //! Implementation detail: `Document`, `Section`, `Parse`, `Render`, `Order`,
 //! `Reconcile`, `Url` and `Branch` are used by `Fn` alone.
@@ -155,7 +155,11 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 				Word::Write,
 				&[
 					&File.display().to_string(),
-					crate::Runtime::Report::Phase::Fn(DryRun, "would add", "added"),
+					crate::Runtime::Report::Phase::Fn(
+						DryRun,
+						"would add",
+						"added",
+					),
 					Each,
 				],
 			);
@@ -177,7 +181,11 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 			Word::Write,
 			&[
 				&File.display().to_string(),
-				crate::Runtime::Report::Phase::Fn(DryRun, "would normalise", "normalised"),
+				crate::Runtime::Report::Phase::Fn(
+					DryRun,
+					"would normalise",
+					"normalised",
+				),
 			],
 		);
 
@@ -282,10 +290,12 @@ fn Reconcile(At:&Path, Document:&mut Document) -> Type<Vec<String>> {
 /// The URL a missing section should carry.
 fn Url(Handle:&git2::Repository, At:&Path, Path:&str) -> Option<String> {
 	match Handle.config() {
-		Ok(Settings) => match Settings.get_string(&format!("submodule.{}.url", Path)) {
-			Ok(Found) => return Some(Found),
+		Ok(Settings) => {
+			match Settings.get_string(&format!("submodule.{}.url", Path)) {
+				Ok(Found) => return Some(Found),
 
-			Err(_) => {},
+				Err(_) => {},
+			}
 		},
 
 		Err(_) => {},
@@ -300,12 +310,7 @@ fn Url(Handle:&git2::Repository, At:&Path, Path:&str) -> Option<String> {
 fn Branch(At:&Path, Path:&str) -> Option<String> {
 	let Child = git2::Repository::open(At.join(Path)).ok()?;
 
-	Child
-		.head()
-		.ok()?
-		.shorthand()
-		.ok()
-		.map(str::to_string)
+	Child.head().ok()?.shorthand().ok().map(str::to_string)
 }
 
 /// Read a `.gitmodules` file into its comments and sections.

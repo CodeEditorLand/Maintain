@@ -15,8 +15,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A non-canonical URL: `false`, because the caller has already normalised
-//!   it and a different spelling is not a fork of ours.
+//! - A non-canonical URL: `false`, because the caller has already normalised it
+//!   and a different spelling is not a fork of ours.
 //!
 //! Implementation detail: `Fn` is the only function here.
 

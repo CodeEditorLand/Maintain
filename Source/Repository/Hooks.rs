@@ -68,4 +68,3 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 
 	Ok(format!("set {}={}, {} hooks marked executable", Key, Tracked, Marked))
 }
-

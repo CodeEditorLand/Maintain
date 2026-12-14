@@ -112,29 +112,33 @@ pub(crate) fn Pinned(Target:&crate::Repository::Struct) -> Type<String> {
 			format!("pushed {}/{}", Remote, Branch)
 		},
 
-		None => match crate::Repository::Current::Fn(&Handle) {
-			Some(Branch) => match Handle.find_remote("Source").is_ok() {
-				true => {
-					Push(&Handle, "Source", &Branch);
+		None => {
+			match crate::Repository::Current::Fn(&Handle) {
+				Some(Branch) => {
+					match Handle.find_remote("Source").is_ok() {
+						true => {
+							Push(&Handle, "Source", &Branch);
 
-					format!("pushed Source/{}", Branch)
+							format!("pushed Source/{}", Branch)
+						},
+
+						false => {
+							Report::Detail(
+								Word::Skip,
+								&["no upstream and no Source - not pushed"],
+							);
+
+							"not pushed".to_string()
+						},
+					}
 				},
 
-				false => {
-					Report::Detail(
-						Word::Skip,
-						&["no upstream and no Source - not pushed"],
-					);
+				None => {
+					Report::Detail(Word::Skip, &["detached HEAD - not pushed"]);
 
 					"not pushed".to_string()
 				},
-			},
-
-			None => {
-				Report::Detail(Word::Skip, &["detached HEAD - not pushed"]);
-
-				"not pushed".to_string()
-			},
+			}
 		},
 	};
 
@@ -152,7 +156,6 @@ pub(crate) fn Pinned(Target:&crate::Repository::Struct) -> Type<String> {
 
 	Ok(format!("{}{}", Committed, Pushed))
 }
-
 
 /// The gitlink paths whose index entry differs from HEAD's tree.
 fn Changed(Handle:&git2::Repository) -> Type<Vec<String>> {
@@ -228,7 +231,11 @@ fn One(Target:&crate::Repository::Struct, DryRun:bool) -> Type<()> {
 
 		Report::Detail(
 			Word::Commit,
-			&[Label(Directory), &crate::Repository::Short::Fn(Oid), &Files.len().to_string()],
+			&[
+				Label(Directory),
+				&crate::Repository::Short::Fn(Oid),
+				&Files.len().to_string(),
+			],
 		);
 	}
 
@@ -250,7 +257,6 @@ fn One(Target:&crate::Repository::Struct, DryRun:bool) -> Type<()> {
 
 	Ok(())
 }
-
 
 /// Every path the index reports as staged, sorted and deduplicated.
 fn Staged(
@@ -469,7 +475,6 @@ fn Commit(
 	Ok(Oid)
 }
 
-
 /// Push the current branch to its upstream branch, reporting a refusal.
 fn Push(Handle:&git2::Repository, Remote:&str, Branch:&str) {
 	let Local = crate::Repository::Current::Fn(Handle)
@@ -477,8 +482,7 @@ fn Push(Handle:&git2::Repository, Remote:&str, Branch:&str) {
 
 	let RefSpec = format!("refs/heads/{}:refs/heads/{}", Local, Branch);
 
-	let Pushed =
-		crate::Repository::Remote::Push::Fn(Handle, Remote, &RefSpec);
+	let Pushed = crate::Repository::Remote::Push::Fn(Handle, Remote, &RefSpec);
 
 	match Pushed {
 		Ok(()) => {
@@ -615,7 +619,6 @@ fn Label(Directory:&str) -> &str {
 		false => Directory,
 	}
 }
-
 
 /// The tree of the repository's HEAD commit.
 fn HeadTree(Handle:&git2::Repository) -> Type<git2::Tree<'_>> {

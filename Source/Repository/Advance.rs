@@ -21,12 +21,12 @@
 //!
 //! ## What it refuses
 //!
-//! - A repository with nothing pinned: reported and left alone; no empty
-//!   commit is written.
+//! - A repository with nothing pinned: reported and left alone; no empty commit
+//!   is written.
 //! - A child whose commit the remote does not serve: `Pin` reports it and
 //!   leaves the gitlink alone, so the parent is not advanced over it.
-//! - A repository with no upstream: committed locally and reported, because
-//!   the parent cannot pin a commit that was never pushed.
+//! - A repository with no upstream: committed locally and reported, because the
+//!   parent cannot pin a commit that was never pushed.
 //! - A write on `--DryRun`: the pins and the sync are printed and nothing
 //!   moves.
 //!

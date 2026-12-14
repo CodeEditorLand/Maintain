@@ -51,12 +51,10 @@ fn Walk(
 		Some(Reference) => {
 			let Name = Reference.trim_start_matches("#/$defs/");
 
-			let Target = Root
-				.get("$defs")
-				.and_then(|Each| Each.get(Name))
-				.ok_or_else(|| {
-					format!("{}: unresolved reference {}", At, Reference)
-				})?;
+			let Target =
+				Root.get("$defs").and_then(|Each| Each.get(Name)).ok_or_else(
+					|| format!("{}: unresolved reference {}", At, Reference),
+				)?;
 
 			return Walk(Document, Target, Root, At);
 		},
@@ -87,27 +85,31 @@ fn Walk(
 	}
 
 	match Schema.get("const") {
-		Some(Const) => match Document != Const {
-			true => return Err(format!("{}: expected {}", At, Const)),
+		Some(Const) => {
+			match Document != Const {
+				true => return Err(format!("{}: expected {}", At, Const)),
 
-			false => {},
+				false => {},
+			}
 		},
 
 		None => {},
 	}
 
 	match Schema.get("enum").and_then(|Each| Each.as_array()) {
-		Some(Allowed) => match Allowed.contains(Document) {
-			true => {},
+		Some(Allowed) => {
+			match Allowed.contains(Document) {
+				true => {},
 
-			false => {
-				return Err(format!(
-					"{}: {} is not one of {}",
-					At,
-					Document,
-					Value::Array(Allowed.clone())
-				));
-			},
+				false => {
+					return Err(format!(
+						"{}: {} is not one of {}",
+						At,
+						Document,
+						Value::Array(Allowed.clone())
+					));
+				},
+			}
 		},
 
 		None => {},

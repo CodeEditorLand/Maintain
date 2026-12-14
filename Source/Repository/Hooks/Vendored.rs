@@ -14,8 +14,8 @@
 //! ## What it refuses
 //!
 //! - A single `Dependency` component: only the second one marks a vendored
-//!   tree, so a repository named `Dependency` at the root is not mistaken
-//!   for one.
+//!   tree, so a repository named `Dependency` at the root is not mistaken for
+//!   one.
 //!
 //! Implementation detail: `Fn` is the only function here.
 

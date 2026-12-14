@@ -87,7 +87,11 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 			&[
 				&format!("{}/{}", Owner, Name),
 				&Wanted,
-				crate::Runtime::Report::Phase::Fn(DryRun, "would rename", "renamed"),
+				crate::Runtime::Report::Phase::Fn(
+					DryRun,
+					"would rename",
+					"renamed",
+				),
 			],
 		);
 
@@ -135,5 +139,3 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 	Ok(())
 }
-
-

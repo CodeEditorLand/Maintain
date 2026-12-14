@@ -103,12 +103,20 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
 
 	Object.insert(
 		"serverApplicationName".into(),
-		serde_json::json!(Pick(&Values, "ProductServerApplicationName", "fiddee-server")),
+		serde_json::json!(Pick(
+			&Values,
+			"ProductServerApplicationName",
+			"fiddee-server"
+		)),
 	);
 
 	Object.insert(
 		"embedderIdentifier".into(),
-		serde_json::json!(Pick(&Values, "ProductEmbedderIdentifier", "fiddee-desktop")),
+		serde_json::json!(Pick(
+			&Values,
+			"ProductEmbedderIdentifier",
+			"fiddee-desktop"
+		)),
 	);
 
 	Object.insert(

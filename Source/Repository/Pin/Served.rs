@@ -14,10 +14,10 @@
 //!
 //! ## What it refuses
 //!
-//! - A commit the remote does not advertise: `Ok(false)`, so the caller
-//!   reports it and leaves the gitlink alone.
-//! - A remote that cannot be reached: `Err`, so the caller reports the pin
-//!   as unverified rather than guessing.
+//! - A commit the remote does not advertise: `Ok(false)`, so the caller reports
+//!   it and leaves the gitlink alone.
+//! - A remote that cannot be reached: `Err`, so the caller reports the pin as
+//!   unverified rather than guessing.
 //!
 //! Implementation detail: `Fn` is the only function here.
 

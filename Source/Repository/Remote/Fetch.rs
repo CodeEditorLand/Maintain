@@ -25,8 +25,11 @@ use crate::Repository::Credentials;
 /// Fetch the given refspecs from one remote.
 pub fn Fn(
 	Handle:&git2::Repository,
+
 	Remote:&str,
+
 	Refs:&[&str],
+
 	Tags:git2::AutotagOption,
 ) -> Result<(), String> {
 	let mut Found = Handle

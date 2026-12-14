@@ -13,8 +13,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A second walk: the changes and submodules come from the shared status
-//!   and submodule readers.
+//! - A second walk: the changes and submodules come from the shared status and
+//!   submodule readers.
 //! - A write failure: the `String` is already in memory, so `writeln!` has
 //!   nothing to fail on.
 //!

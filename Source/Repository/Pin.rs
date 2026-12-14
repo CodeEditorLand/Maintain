@@ -138,9 +138,10 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 				continue;
 			}
 
-			let Some(Url) = crate::Repository::Remote::URL::Fn(&Inner, "Source").or_else(|| {
-				Some(Sub.URL.clone()).filter(|Each| !Each.is_empty())
-			}) else {
+			let Some(Url) = crate::Repository::Remote::URL::Fn(
+				&Inner, "Source",
+			)
+			.or_else(|| Some(Sub.URL.clone()).filter(|Each| !Each.is_empty())) else {
 				Skipped += 1;
 
 				Report::Warn(
@@ -160,7 +161,10 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 					&[
 						&Each.Name,
 						&Sub.Path.display().to_string(),
-						&format!("would pin {}", crate::Repository::Short::Fn(Head)),
+						&format!(
+							"would pin {}",
+							crate::Repository::Short::Fn(Head)
+						),
 					],
 				);
 
@@ -190,7 +194,11 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 					Report::Warn(
 						&At.display().to_string(),
 						Word::Submodule,
-						&format!("cannot verify {}: {}", crate::Repository::Short::Fn(Head), Why),
+						&format!(
+							"cannot verify {}: {}",
+							crate::Repository::Short::Fn(Head),
+							Why
+						),
 					);
 
 					continue;
@@ -238,7 +246,8 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 					&Sub.Path.display().to_string(),
 					&format!(
 						"pinned {} -> {}",
-						Old.map(crate::Repository::Short::Fn).unwrap_or_else(|| "unset".to_string()),
+						Old.map(crate::Repository::Short::Fn)
+							.unwrap_or_else(|| "unset".to_string()),
 						crate::Repository::Short::Fn(Head)
 					),
 				],
@@ -268,4 +277,3 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 	Ok(())
 }
-

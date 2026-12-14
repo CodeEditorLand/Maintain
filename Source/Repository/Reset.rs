@@ -146,7 +146,11 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 			&[
 				&Target.Name,
 				&format!("{}..{}", Name, &crate::Repository::Short::Fn(Wanted)),
-				crate::Runtime::Report::Phase::Fn(DryRun, "would reset", "reset"),
+				crate::Runtime::Report::Phase::Fn(
+					DryRun,
+					"would reset",
+					"reset",
+				),
 			],
 		);
 
@@ -159,7 +163,11 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 				Word::Branch,
 				&[
 					"Previous",
-					crate::Runtime::Report::Phase::Fn(DryRun, "would retire", "retire"),
+					crate::Runtime::Report::Phase::Fn(
+						DryRun,
+						"would retire",
+						"retire",
+					),
 				],
 			);
 		}
@@ -181,8 +189,16 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 						Word::Branch,
 						&[
 							"Integration",
-							crate::Runtime::Report::Phase::Fn(DryRun, "would keep", "kept"),
-							&format!("{} at {}", Name, &crate::Repository::Short::Fn(Each)),
+							crate::Runtime::Report::Phase::Fn(
+								DryRun,
+								"would keep",
+								"kept",
+							),
+							&format!(
+								"{} at {}",
+								Name,
+								&crate::Repository::Short::Fn(Each)
+							),
 						],
 					);
 				},
@@ -260,4 +276,3 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 
 	Ok(())
 }
-

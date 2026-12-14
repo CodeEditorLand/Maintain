@@ -15,10 +15,9 @@
 //!
 //! ## What it refuses
 //!
-//! - A non-local entry: only the repository's own configuration is renamed,
-//!   so a global promisor is not touched.
-//! - A duplicate name: the result is a `BTreeSet`, so one section is one
-//!   entry.
+//! - A non-local entry: only the repository's own configuration is renamed, so
+//!   a global promisor is not touched.
+//! - A duplicate name: the result is a `BTreeSet`, so one section is one entry.
 //!
 //! Implementation detail: `Fn` is the only function here.
 
@@ -28,13 +27,13 @@ use crate::Runtime::Error::{Enum, Result::Type};
 
 /// The anonymous promisor remotes a partial clone records by URL.
 pub fn Fn(Handle:&git2::Repository) -> Type<Vec<String>> {
-	let Settings = Handle.config().map_err(|Cause| {
-		Enum::Git(format!("config: {}", Cause))
-	})?;
+	let Settings = Handle
+		.config()
+		.map_err(|Cause| Enum::Git(format!("config: {}", Cause)))?;
 
-	let mut Entries = Settings.entries(None).map_err(|Cause| {
-		Enum::Git(format!("entries: {}", Cause))
-	})?;
+	let mut Entries = Settings
+		.entries(None)
+		.map_err(|Cause| Enum::Git(format!("entries: {}", Cause)))?;
 
 	let mut Found:BTreeSet<String> = BTreeSet::new();
 

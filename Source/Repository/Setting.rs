@@ -158,5 +158,3 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 	Ok(())
 }
-
-

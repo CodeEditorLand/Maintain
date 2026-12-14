@@ -13,8 +13,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A signature that cannot be built at all: an error naming the
-//!   repository, because a commit without an identity is not a commit.
+//! - A signature that cannot be built at all: an error naming the repository,
+//!   because a commit without an identity is not a commit.
 //!
 //! Implementation detail: `Fn` is the only function here.
 

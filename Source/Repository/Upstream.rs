@@ -13,10 +13,10 @@
 //!
 //! ## What it refuses
 //!
-//! - A branch with no upstream: `None`, so the caller can fall back to
-//!   `Source` or report that there is nowhere to push.
-//! - A non-remote upstream ref: `None`, because a local branch is not a
-//!   remote destination.
+//! - A branch with no upstream: `None`, so the caller can fall back to `Source`
+//!   or report that there is nowhere to push.
+//! - A non-remote upstream ref: `None`, because a local branch is not a remote
+//!   destination.
 //!
 //! Implementation detail: `Fn` is the only function here.
 

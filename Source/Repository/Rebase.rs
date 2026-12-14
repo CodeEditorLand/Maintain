@@ -131,7 +131,9 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 					&Each.Name,
 					Patch,
 					&format!("fast-forward {} commit(s)", Distance.Behind),
-					crate::Runtime::Report::Phase::Fn(DryRun, "planned", "done"),
+					crate::Runtime::Report::Phase::Fn(
+						DryRun, "planned", "done",
+					),
 				],
 			);
 
@@ -178,7 +180,11 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 			Err(Why) => {
 				Failed += 1;
 
-				Report::Warn(&Each.Path.display().to_string(), Word::Branch, &Why);
+				Report::Warn(
+					&Each.Path.display().to_string(),
+					Word::Branch,
+					&Why,
+				);
 			},
 		}
 	}
@@ -187,7 +193,11 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 		Word::Done,
 		&[
 			&Moved.to_string(),
-			crate::Runtime::Report::Phase::Fn(DryRun, "to fast-forward", "fast-forwarded"),
+			crate::Runtime::Report::Phase::Fn(
+				DryRun,
+				"to fast-forward",
+				"fast-forwarded",
+			),
 			&Replayed.to_string(),
 			crate::Runtime::Report::Phase::Fn(DryRun, "to replay", "replayed"),
 			&Already.to_string(),

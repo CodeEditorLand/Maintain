@@ -14,8 +14,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A submodule that cannot be opened: skipped, because there is nothing
-//!   to update.
+//! - A submodule that cannot be opened: skipped, because there is nothing to
+//!   update.
 //! - A refused update: reported, not fatal; one submodule must not end the
 //!   reset of the others.
 //!

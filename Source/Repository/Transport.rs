@@ -75,70 +75,74 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 
 		let Url = Remote.url().ok().map(|Each| Each.to_string());
 
-		let Push = Remote
-			.pushurl()
-			.ok()
-			.flatten()
-			.map(|Each| Each.to_string());
+		let Push = Remote.pushurl().ok().flatten().map(|Each| Each.to_string());
 
 		match Url {
-			Some(Url) => match crate::Repository::URL::Normalise::Fn(&Url) {
-				Some(Wanted) => match Wanted == Url {
-					true => Clean += 1,
+			Some(Url) => {
+				match crate::Repository::URL::Normalise::Fn(&Url) {
+					Some(Wanted) => {
+						match Wanted == Url {
+							true => Clean += 1,
 
-					false => {
-						Changes.push(format!(
-							"{} {} -> {}",
-							Name, Url, Wanted
-						));
+							false => {
+								Changes.push(format!(
+									"{} {} -> {}",
+									Name, Url, Wanted
+								));
 
-						if !DryRun {
-							Handle
-								.remote_set_url(&Name, &Wanted)
-								.map_err(|Cause| {
-									Enum::Git(format!(
-										"set-url {} {}: {}",
-										Target.Name, Name, Cause
-									))
-								})?;
+								if !DryRun {
+									Handle
+										.remote_set_url(&Name, &Wanted)
+										.map_err(|Cause| {
+											Enum::Git(format!(
+												"set-url {} {}: {}",
+												Target.Name, Name, Cause
+											))
+										})?;
+								}
+							},
 						}
 					},
-				},
 
-				None => Other += 1,
+					None => Other += 1,
+				}
 			},
 
 			None => Other += 1,
 		}
 
 		match Push {
-			Some(Push) => match crate::Repository::URL::Normalise::Fn(&Push) {
-				Some(Wanted) => match Wanted == Push {
-					true => {},
+			Some(Push) => {
+				match crate::Repository::URL::Normalise::Fn(&Push) {
+					Some(Wanted) => {
+						match Wanted == Push {
+							true => {},
 
-					false => {
-						Changes.push(format!(
-							"{} push {} -> {}",
-							Name, Push, Wanted
-						));
+							false => {
+								Changes.push(format!(
+									"{} push {} -> {}",
+									Name, Push, Wanted
+								));
 
-						if !DryRun {
-							Handle
-								.remote_set_pushurl(
-									&Name,
-									Some(&Wanted),
-								)
-								.map_err(|Cause| {
-									Enum::Git(format!(
-										"set-pushurl {} {}: {}",
-										Target.Name, Name, Cause
-									))
-								})?;
+								if !DryRun {
+									Handle
+										.remote_set_pushurl(
+											&Name,
+											Some(&Wanted),
+										)
+										.map_err(|Cause| {
+											Enum::Git(format!(
+												"set-pushurl {} {}: {}",
+												Target.Name, Name, Cause
+											))
+										})?;
+								}
+							},
 						}
 					},
-				},
 
-				None => {},
+					None => {},
+				}
 			},
 
 			None => {},
@@ -185,10 +189,8 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 		)?;
 
 		if Done.Code != 0 {
-			Changes.push(crate::Repository::Outcome::Fn(
-				"rename-section",
-				&Done,
-			));
+			Changes
+				.push(crate::Repository::Outcome::Fn("rename-section", &Done));
 		}
 	}
 
@@ -207,5 +209,3 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 		false => Ok(format!("{}; {}", Changes.join("; "), Summary)),
 	}
 }
-
-

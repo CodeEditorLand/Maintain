@@ -132,7 +132,11 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 					&crate::Repository::Short::Fn(Wanted),
 					&crate::Repository::Short::Fn(Head.id())
 				),
-				crate::Runtime::Report::Phase::Fn(DryRun, "would merge", "merged"),
+				crate::Runtime::Report::Phase::Fn(
+					DryRun,
+					"would merge",
+					"merged",
+				),
 			],
 		);
 
@@ -263,4 +267,3 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 	Ok(())
 }
-

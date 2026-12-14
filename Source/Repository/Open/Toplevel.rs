@@ -30,8 +30,5 @@ pub fn Fn(Handle:&git2::Repository) -> Type<crate::Repository::Struct> {
 
 	let Root = Work.canonicalize().map_err(Enum::IO)?;
 
-	Ok(crate::Repository::Struct {
-		Name:super::Name::Fn(&Root),
-		Path:Root,
-	})
+	Ok(crate::Repository::Struct { Name:super::Name::Fn(&Root), Path:Root })
 }

@@ -129,4 +129,3 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 		},
 	})
 }
-

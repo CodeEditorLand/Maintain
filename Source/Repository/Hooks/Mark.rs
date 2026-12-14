@@ -14,8 +14,7 @@
 //!
 //! ## What it refuses
 //!
-//! - A directory that cannot be read: `0`, because there is nothing to
-//!   report.
+//! - A directory that cannot be read: `0`, because there is nothing to report.
 //! - A non-Unix target: `0`, because the executable bit is a Unix concept.
 //! - A subdirectory or a failed `set_permissions`: skipped, because only
 //!   regular files are hooks.

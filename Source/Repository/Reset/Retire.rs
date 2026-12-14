@@ -29,12 +29,14 @@ pub fn Fn(Handle:&git2::Repository, Name:&str) {
 		}
 
 		match Handle.find_reference(&format!("refs/heads/{}", Each)) {
-			Ok(mut Found) => match Found.delete() {
-				Ok(()) => {
-					Report::Detail(Word::Branch, &["retired", Each]);
-				},
+			Ok(mut Found) => {
+				match Found.delete() {
+					Ok(()) => {
+						Report::Detail(Word::Branch, &["retired", Each]);
+					},
 
-				Err(_) => {},
+					Err(_) => {},
+				}
 			},
 
 			Err(_) => {},

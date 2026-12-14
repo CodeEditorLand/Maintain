@@ -192,7 +192,11 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 						&[
 							&Target.Name,
 							&Url,
-							crate::Runtime::Report::Phase::Fn(DryRun, "would add Parent", "added Parent"),
+							crate::Runtime::Report::Phase::Fn(
+								DryRun,
+								"would add Parent",
+								"added Parent",
+							),
 						],
 					);
 
@@ -215,7 +219,11 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 		Word::Done,
 		&[
 			&Written.to_string(),
-			crate::Runtime::Report::Phase::Fn(DryRun, "to configure", "configured"),
+			crate::Runtime::Report::Phase::Fn(
+				DryRun,
+				"to configure",
+				"configured",
+			),
 			&Clean.to_string(),
 			"already",
 			&Missing.to_string(),
@@ -227,5 +235,3 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 	Ok(())
 }
-
-

@@ -37,4 +37,3 @@ pub fn Fn(From:&Path) -> Type<crate::Repository::Struct> {
 
 	Toplevel::Fn(&Handle)
 }
-

@@ -113,5 +113,3 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 
 	Ok(())
 }
-
-

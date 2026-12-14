@@ -147,7 +147,11 @@ fn Rename(
 			&[
 				&At.display().to_string(),
 				&Destination.display().to_string(),
-				crate::Runtime::Report::Phase::Fn(DryRun, "would rename", "renamed"),
+				crate::Runtime::Report::Phase::Fn(
+					DryRun,
+					"would rename",
+					"renamed",
+				),
 			],
 		));
 

@@ -14,8 +14,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A discovery: the caller already holds the work tree, so this is an
-//!   open, not a walk up from a directory.
+//! - A discovery: the caller already holds the work tree, so this is an open,
+//!   not a walk up from a directory.
 //! - A swallowed cause: the libgit2 error is kept in the message.
 //!
 //! Implementation detail: `Fn` is the only function here.

@@ -14,8 +14,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A repository with no `Source` remote: `None`, because there is no fork
-//!   to name.
+//! - A repository with no `Source` remote: `None`, because there is no fork to
+//!   name.
 //! - A non-GitHub URL: `None`, because another host's path is not a GitHub
 //!   slug.
 //!

@@ -14,10 +14,10 @@
 //!
 //! ## What it refuses
 //!
-//! - A repository whose config cannot be opened: `false`, so the caller
-//!   reports the missing default rather than aborting the tree.
-//! - A branch that does not exist: skipped, because writing its upstream
-//!   would name a ref that is not there.
+//! - A repository whose config cannot be opened: `false`, so the caller reports
+//!   the missing default rather than aborting the tree.
+//! - A branch that does not exist: skipped, because writing its upstream would
+//!   name a ref that is not there.
 //!
 //! Implementation detail: `Fn` is the only function here.
 
@@ -35,9 +35,7 @@ pub fn Fn(Handle:&git2::Repository) -> bool {
 	["Current", "Integration"]
 		.iter()
 		.filter(|Each| {
-			Handle
-				.find_reference(&format!("refs/heads/{}", Each))
-				.is_ok()
+			Handle.find_reference(&format!("refs/heads/{}", Each)).is_ok()
 		})
 		.fold(Wrote, |Wrote, Each| {
 			let Remote = Settings

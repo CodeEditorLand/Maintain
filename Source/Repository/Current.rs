@@ -14,17 +14,12 @@
 //!
 //! ## What it refuses
 //!
-//! - A detached head: `None`, never the string `HEAD` as if it were a
-//!   branch name.
+//! - A detached head: `None`, never the string `HEAD` as if it were a branch
+//!   name.
 //!
 //! Implementation detail: `Fn` is the only function here.
 
 /// The branch `HEAD` points at, when it points at one.
 pub fn Fn(Handle:&git2::Repository) -> Option<String> {
-	Handle
-		.head()
-		.ok()?
-		.shorthand()
-		.ok()
-		.map(str::to_string)
+	Handle.head().ok()?.shorthand().ok().map(str::to_string)
 }

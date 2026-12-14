@@ -15,8 +15,7 @@
 //! ## What it refuses
 //!
 //! - A shell: the arguments are a list.
-//! - A swallowed exit code: a non-zero exit is the verb's error, not a
-//!   warning.
+//! - A swallowed exit code: a non-zero exit is the verb's error, not a warning.
 //!
 //! Schema index: `GitHub` declares the seam and its one relation.
 

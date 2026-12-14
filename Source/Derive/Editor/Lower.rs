@@ -436,8 +436,8 @@ pub fn One(
 
 										None => {
 											return Err(Refusal::New(
-												"`push()` without an argument is outside \
-												 the P0 vocabulary"
+												"`push()` without an argument \
+												 is outside the P0 vocabulary"
 													.to_string(),
 											));
 										},

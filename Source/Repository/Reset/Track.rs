@@ -12,8 +12,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A branch that does not exist locally: returns, because there is no
-//!   branch to point at an upstream.
+//! - A branch that does not exist locally: returns, because there is no branch
+//!   to point at an upstream.
 //! - A refused upstream write: reported, not fatal.
 //!
 //! Implementation detail: `Fn` is the only function here.

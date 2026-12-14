@@ -14,8 +14,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A tree-wide operation: its arm is empty, because those verbs walk the
-//!   tree themselves and never reach this block.
+//! - A tree-wide operation: its arm is empty, because those verbs walk the tree
+//!   themselves and never reach this block.
 //! - Interleaved output: the block is a value returned to the caller, not a
 //!   print from inside a worker.
 //!

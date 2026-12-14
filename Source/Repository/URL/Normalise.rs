@@ -16,10 +16,9 @@
 //!
 //! ## What it refuses
 //!
-//! - A non-GitHub URL: returns `None`, because another host may spell its
-//!   ssh user and path differently.
-//! - An empty body: returns `None` rather than emitting a repository-less
-//!   URL.
+//! - A non-GitHub URL: returns `None`, because another host may spell its ssh
+//!   user and path differently.
+//! - An empty body: returns `None` rather than emitting a repository-less URL.
 //!
 //! Implementation detail: `Fn` is the only function here.
 

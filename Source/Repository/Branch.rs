@@ -124,7 +124,10 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 				Report::Warn(
 					&Target.Path.display().to_string(),
 					Word::Branch,
-					&format!("checkout {}: {} - work tree left alone", Name, Cause),
+					&format!(
+						"checkout {}: {} - work tree left alone",
+						Name, Cause
+					),
 				);
 			},
 		}

@@ -17,8 +17,8 @@
 //! ## What it refuses
 //!
 //! - A repository with no `origin`: reported and left alone.
-//! - A repository carrying both `origin` and `Source`: reported and left
-//!   alone, because a rename would collide with the existing fork remote.
+//! - A repository carrying both `origin` and `Source`: reported and left alone,
+//!   because a rename would collide with the existing fork remote.
 //! - A write on `--DryRun`: the plan is printed and no name moves.
 //!
 //! Implementation detail: `Fn` is the only function here.
@@ -36,38 +36,44 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 	match (HasOrigin, HasSource) {
 		(false, _) => Ok("no origin, left alone".to_string()),
 
-		(true, true) => Ok("origin and Source both present, left alone".to_string()),
+		(true, true) => {
+			Ok("origin and Source both present, left alone".to_string())
+		},
 
-		(true, false) => match DryRun {
-			true => Ok("would rename origin to Source".to_string()),
+		(true, false) => {
+			match DryRun {
+				true => Ok("would rename origin to Source".to_string()),
 
-			false => {
-				let Problems =
-					Handle.remote_rename("origin", "Source").map_err(|Cause| {
-						Enum::Git(format!(
-							"rename origin {}: {}",
-							Target.Name, Cause
-						))
-					})?;
+				false => {
+					let Problems = Handle
+						.remote_rename("origin", "Source")
+						.map_err(|Cause| {
+							Enum::Git(format!(
+								"rename origin {}: {}",
+								Target.Name, Cause
+							))
+						})?;
 
-				match Problems.len() {
-					0 => Ok("renamed origin to Source".to_string()),
+					match Problems.len() {
+						0 => Ok("renamed origin to Source".to_string()),
 
-					Count => {
-						let Named:Vec<String> = Problems
-							.iter()
-							.filter_map(|Each| Each.ok().flatten())
-							.map(|Each| Each.to_string())
-							.collect();
+						Count => {
+							let Named:Vec<String> = Problems
+								.iter()
+								.filter_map(|Each| Each.ok().flatten())
+								.map(|Each| Each.to_string())
+								.collect();
 
-						Ok(format!(
-							"renamed origin to Source, {} refspec(s) left: {}",
-							Count,
-							Named.join(", ")
-						))
-					},
-				}
-			},
+							Ok(format!(
+								"renamed origin to Source, {} refspec(s) \
+								 left: {}",
+								Count,
+								Named.join(", ")
+							))
+						},
+					}
+				},
+			}
 		},
 	}
 }

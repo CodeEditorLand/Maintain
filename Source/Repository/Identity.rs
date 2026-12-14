@@ -124,19 +124,25 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 						&Target.Name,
 						&Key,
 						&Value,
-						crate::Runtime::Report::Phase::Fn(DryRun, "would cache", "cached"),
+						crate::Runtime::Report::Phase::Fn(
+							DryRun,
+							"would cache",
+							"cached",
+						),
 					],
 				);
 
 				match DryRun {
 					true => Ok(()),
 
-					false => Mut.set_str(&Key, &Value).map_err(|Cause| {
-						Enum::Git(format!(
-							"config {} {}: {}",
-							Key, Target.Name, Cause
-						))
-					}),
+					false => {
+						Mut.set_str(&Key, &Value).map_err(|Cause| {
+							Enum::Git(format!(
+								"config {} {}: {}",
+								Key, Target.Name, Cause
+							))
+						})
+					},
 				}
 			})?;
 		}
@@ -156,4 +162,3 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 	Ok(())
 }
-

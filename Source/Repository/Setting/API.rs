@@ -15,8 +15,8 @@
 //! ## What it refuses
 //!
 //! - A shell: the arguments are a list.
-//! - A second seam: the run is delegated to `GitHub::API`, so the program
-//!   and stdin policy stay in one place.
+//! - A second seam: the run is delegated to `GitHub::API`, so the program and
+//!   stdin policy stay in one place.
 //!
 //! Implementation detail: `Fn` is the only function here.
 

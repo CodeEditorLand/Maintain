@@ -12,8 +12,8 @@
 //!
 //! ## What it refuses
 //!
-//! - An unreadable conflict list: `0`, because a failed read is not a count
-//!   of conflicts.
+//! - An unreadable conflict list: `0`, because a failed read is not a count of
+//!   conflicts.
 //!
 //! Implementation detail: `Fn` is the only function here.
 

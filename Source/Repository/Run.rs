@@ -185,7 +185,8 @@ pub fn Fn(
 		println!("[dry-run] {} repositories", Targets.len());
 	}
 
-	let Blocks = Pool::Fn(&Targets, |Target| Block::Fn(Target, Operation, DryRun))?;
+	let Blocks =
+		Pool::Fn(&Targets, |Target| Block::Fn(Target, Operation, DryRun))?;
 
 	for Each in Blocks {
 		print!("{}", Each);
@@ -193,5 +194,3 @@ pub fn Fn(
 
 	Ok(())
 }
-
-

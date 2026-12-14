@@ -18,8 +18,8 @@
 //!
 //! - A password prompt: the agent answers, or the call fails; nothing here
 //!   reads a terminal.
-//! - A key file: the agent is the one holder of the key, so no path is
-//!   named here.
+//! - A key file: the agent is the one holder of the key, so no path is named
+//!   here.
 //!
 //! Implementation detail: `Fn` is the only function here.
 
