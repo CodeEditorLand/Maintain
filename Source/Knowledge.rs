@@ -34,7 +34,11 @@ pub mod Export;
 
 pub mod Identity;
 
+pub mod Ask;
+
 pub mod Ingest;
+
+pub mod Publish;
 
 pub mod Round;
 
