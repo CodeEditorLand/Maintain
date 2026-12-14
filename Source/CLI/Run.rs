@@ -26,6 +26,78 @@ use crate::{
 /// Dispatch one parsed verb to the context that owns it.
 pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 	match Verb {
+		Some(Enum::Publish {
+			Element,
+			Kind,
+			At,
+			Variant,
+			Store,
+		}) => {
+			let LandRoot = Resolve::Fn()?;
+
+			let Store = Store.unwrap_or_else(|| {
+				LandRoot
+					.join("Target")
+					.join("Knowledge.redb")
+					.display()
+					.to_string()
+			});
+
+			let Element = Element.ok_or_else(|| {
+				crate::Runtime::Error::Enum::Refused(String::from("Publish needs --Element <name>"))
+			})?;
+
+			let At = At.ok_or_else(|| {
+				crate::Runtime::Error::Enum::Refused(String::from("Publish needs --At <address>"))
+			})?;
+
+			let Artefact = crate::Knowledge::Publish::Fn(
+				std::path::Path::new(&Store),
+				&Element,
+				&Kind,
+				&At,
+				&Variant,
+				0,
+			)
+			.map_err(crate::Runtime::Error::Enum::Knowledge)?;
+
+			println!(
+				"published {} {} at {} digest {}",
+				Artefact.Element, Artefact.Kind, Artefact.At, Artefact.Digest
+			);
+
+			Ok(())
+		},
+
+		Some(Enum::Ask { Element, Store }) => {
+			let LandRoot = Resolve::Fn()?;
+
+			let Store = Store.unwrap_or_else(|| {
+				LandRoot
+					.join("Target")
+					.join("Knowledge.redb")
+					.display()
+					.to_string()
+			});
+
+			let Artefacts = crate::Knowledge::Ask::Fn(
+				std::path::Path::new(&Store),
+				Element.as_deref(),
+			)
+			.map_err(crate::Runtime::Error::Enum::Knowledge)?;
+
+			println!("{} artefact(s) published", Artefacts.len());
+
+			for Each in &Artefacts {
+				println!(
+					"  {:<18} {:<8} {:<44} {}",
+					Each.Element, Each.Kind, Each.At, Each.Digest
+				);
+			}
+
+			Ok(())
+		},
+
 		Some(Enum::Tick { Facts, Store }) => {
 			let LandRoot = Resolve::Fn()?;
 
