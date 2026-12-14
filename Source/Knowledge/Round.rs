@@ -137,7 +137,7 @@ pub fn Fn(Store:&Path, Facts:Option<&Path>) -> Result<Outcome, String> {
 
 		// The transition: ingest when the input is new to this store.
 		if let Some(Facts) = Facts {
-			let Now = Input(Facts)?;
+			let Now = Input(Some(Facts))?;
 
 			if Recorded(Store)?.as_deref() != Some(Now.as_str()) {
 				Ingest::Fn(Store, Facts)?;
@@ -241,6 +241,6 @@ fn Clock(Store:&Path, Clock:&Record::Clock::Type) -> Result<(), String> {
 	let Bytes = serde_json::to_vec(Clock).map_err(|Each| format!("{Each}"))?;
 
 	Database
-		.Write(&[(Table::Clock, Table::ClockKey, Bytes.as_slice())])
+		.Write(Table::Clock, Table::ClockKey, Bytes.as_slice())
 		.map_err(|Each| format!("{Each}"))
 }
