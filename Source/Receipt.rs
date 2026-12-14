@@ -1,0 +1,147 @@
+//! # Receipt: what was actually observed
+//!
+//! ## What this is
+//!
+//! A record of a tree as it was found: every file, its digest, and the verdict the
+//! observation supports. Written beside the plan it is compared against.
+//!
+//! ## Why it exists
+//!
+//! Expected is not actual. A plan states what should be there; a receipt states
+//! what is. Keeping them apart is what lets a build refuse stale bytes instead of
+//! overwriting the expectation with whatever it happened to find.
+//!
+//! ## What it refuses
+//!
+//! - A receipt without a subject: an observation that cannot name what it observed
+//!   is not evidence.
+//! - A verdict invented by this module: it is passed in, so the verifier decides and
+//!   the receipt only records.
+
+use std::fmt;
+use std::path::Path;
+
+use serde::{Deserialize, Serialize};
+
+use crate::Identity::Digest;
+use crate::Verify::Replay;
+
+/// The schema this module writes.
+pub const SCHEMA:&str = "Land.Receipt/0";
+
+/// One observed file.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Observed {
+	pub Id:String,
+
+	pub Digest:String,
+}
+
+/// One observation of one tree.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Type {
+	pub Schema:String,
+
+	pub Subject:String,
+
+	pub Variant:String,
+
+	pub Observed:Vec<Observed>,
+
+	pub Verdict:String,
+}
+
+/// Why a receipt could not be written or read.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Fault {
+	Write(String),
+
+	Read(String),
+
+	Schema(String),
+
+	Tree(String),
+}
+
+impl fmt::Display for Fault {
+	fn fmt(&self, Form:&mut fmt::Formatter<'_>) -> fmt::Result {
+		match self {
+			Fault::Write(Why) => write!(Form, "receipt unwritable: {Why}"),
+
+			Fault::Read(Why) => write!(Form, "receipt unreadable: {Why}"),
+
+			Fault::Schema(Found) => write!(Form, "receipt declares `{Found}`, not `{SCHEMA}`"),
+
+			Fault::Tree(Why) => write!(Form, "tree unreadable: {Why}"),
+		}
+	}
+}
+
+/// Observe a tree and write the receipt.
+///
+/// The walk is `Verify::Replay::Collect`, so a receipt and a verification compare
+/// the same population of files - two different walks would report a difference
+/// that is an artefact of the walk.
+pub fn Write(
+	Path:&Path,
+
+	Subject:&str,
+
+	Variant:&str,
+
+	Tree:&Path,
+
+	Verdict:&str,
+) -> Result<Type, Fault> {
+	let Files = Replay::Collect(Tree).map_err(|Each| Fault::Tree(format!("{Each}")))?;
+
+	let mut Observed = Vec::with_capacity(Files.len());
+
+	for (Id, At) in Files {
+		let Bytes =
+			std::fs::read(&At).map_err(|Each| Fault::Tree(format!("{}: {Each}", At.display())))?;
+
+		Observed.push(Observed {
+			Id,
+
+			Digest:Digest::Type::Fn(&Bytes).Text().to_string(),
+		});
+	}
+
+	Observed.sort_by(|A, B| A.Id.cmp(&B.Id));
+
+	let Receipt = Type {
+		Schema:SCHEMA.to_string(),
+
+		Subject:Subject.to_string(),
+
+		Variant:Variant.to_string(),
+
+		Observed,
+
+		Verdict:Verdict.to_string(),
+	};
+
+	let Text = serde_json::to_string_pretty(&Receipt)
+		.map_err(|Each| Fault::Write(format!("{Each}")))?;
+
+	std::fs::write(Path, Text + "\n")
+		.map_err(|Each| Fault::Write(format!("{}: {Each}", Path.display())))?;
+
+	Ok(Receipt)
+}
+
+/// Read a receipt and check its schema.
+pub fn Show(Path:&Path) -> Result<Type, Fault> {
+	let Text = std::fs::read_to_string(Path)
+		.map_err(|Each| Fault::Read(format!("{}: {Each}", Path.display())))?;
+
+	let Receipt:Type = serde_json::from_str(&Text)
+		.map_err(|Each| Fault::Read(format!("{}: {Each}", Path.display())))?;
+
+	if Receipt.Schema != SCHEMA {
+		return Err(Fault::Schema(Receipt.Schema));
+	}
+
+	Ok(Receipt)
+}

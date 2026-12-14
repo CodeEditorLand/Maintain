@@ -78,14 +78,22 @@ pub mod Manifest;
 
 pub mod Oracle;
 
+pub mod Plan;
+
 pub mod Policy;
 
 #[cfg(feature = "Query")]
 pub mod Query;
 
+pub mod Receipt;
+
+pub mod Reconcile;
+
 pub mod Release;
 
 pub mod Repository;
+
+pub mod Resolve;
 
 pub mod Run;
 
@@ -98,3 +106,5 @@ pub mod Test;
 pub mod Transfer;
 
 pub mod Update;
+
+pub mod Verify;

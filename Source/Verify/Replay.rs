@@ -1,0 +1,169 @@
+//! # Verify::Replay: two trees, byte for byte
+//!
+//! ## What this is
+//!
+//! Walks both roots, matches files by relative path, compares their bytes, and
+//! reports every divergence it finds up to a cap. The walk is shared with
+//! `Receipt`, so "what files exist here" is answered in one place.
+//!
+//! ## Why it exists
+//!
+//! A replay that only counts files or compares sizes passes for the wrong reasons.
+//! Direct comparison cannot: two byte sequences are equal or they are not, and the
+//! report says which.
+//!
+//! ## What it refuses
+//!
+//! - A truncated report presented as complete: `Truncated` is part of the result.
+//! - A path compared across separators: relative paths are normalised to `/`, so a
+//!   Windows-built tree and a POSIX-built tree compare by the same names.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::{Path, PathBuf};
+
+use crate::Identity::Digest;
+use crate::Verify::Fault;
+
+/// How many divergences are recorded before the report stops collecting them.
+pub const Cap:usize = 50;
+
+/// One file that differs between the two trees.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Divergence {
+	/// The tree-relative path, normalised to `/`.
+	pub Path:String,
+
+	/// The digest in the first tree, or `absent`.
+	pub A:String,
+
+	/// The digest in the second tree, or `absent`.
+	pub B:String,
+}
+
+/// The result of one comparison.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Report {
+	/// True when every relative path exists in both trees with equal bytes.
+	pub Identical:bool,
+
+	/// How many paths were compared (the union of both trees).
+	pub Compared:usize,
+
+	/// The divergences found, up to `Cap`.
+	pub Divergences:Vec<Divergence>,
+
+	/// True when more divergences exist than were recorded.
+	pub Truncated:bool,
+}
+
+/// Compare two trees.
+pub fn Fn(A:&Path, B:&Path) -> Result<Report, Fault> {
+	let Left = Collect(A)?;
+	let Right = Collect(B)?;
+
+	let mut Keys:BTreeSet<&String> = BTreeSet::new();
+
+	for Each in Left.keys().chain(Right.keys()) {
+		Keys.insert(Each);
+	}
+
+	let mut Divergences = Vec::new();
+	let mut Truncated = false;
+
+	for Key in &Keys {
+		let L = Left.get(*Key);
+		let R = Right.get(*Key);
+
+		let Same = match (L, R) {
+			(Some(One), Some(Two)) => match (std::fs::read(One), std::fs::read(Two)) {
+				(Ok(First), Ok(Second)) => First == Second,
+
+				_ => false,
+			},
+
+			_ => false,
+		};
+
+		if Same {
+			continue;
+		}
+
+		if Divergences.len() == Cap {
+			Truncated = true;
+
+			break;
+		}
+
+		Divergences.push(Divergence {
+			Path:(*Key).clone(),
+
+			A:Describe(L),
+
+			B:Describe(R),
+		});
+	}
+
+	Ok(Report {
+		Identical:Divergences.is_empty(),
+
+		Compared:Keys.len(),
+
+		Divergences,
+
+		Truncated,
+	})
+}
+
+/// The digest of one side, or `absent` when the path is missing.
+fn Describe(One:Option<&PathBuf>) -> String {
+	match One {
+		Some(At) => match std::fs::read(At) {
+			Ok(Bytes) => Digest::Type::Fn(&Bytes).Text().to_string(),
+
+			Err(_) => String::from("unreadable"),
+		},
+
+		None => String::from("absent"),
+	}
+}
+
+/// Every file under one root, keyed by its normalised relative path.
+///
+/// Shared with `Receipt`: a receipt that walked the tree differently from the
+/// verifier would compare two different populations and call it a match.
+pub fn Collect(Root:&Path) -> Result<BTreeMap<String, PathBuf>, Fault> {
+	if !Root.is_dir() {
+		return Err(Fault::Missing(Root.display().to_string()));
+	}
+
+	let mut Out = BTreeMap::new();
+
+	Walk(Root, Root, &mut Out)?;
+
+	Ok(Out)
+}
+
+fn Walk(Base:&Path, One:&Path, Into:&mut BTreeMap<String, PathBuf>) -> Result<(), Fault> {
+	let Entries = std::fs::read_dir(One)
+		.map_err(|Each| Fault::Read(format!("{}: {Each}", One.display())))?;
+
+	for Each in Entries {
+		let Each = Each.map_err(|Problem| Fault::Read(format!("{}: {Problem}", One.display())))?;
+
+		let Path = Each.path();
+
+		if Path.is_dir() {
+			Walk(Base, &Path, Into)?;
+		} else {
+			let Relative = Path
+				.strip_prefix(Base)
+				.unwrap_or(&Path)
+				.to_string_lossy()
+				.replace('\\', "/");
+
+			Into.insert(Relative, Path);
+		}
+	}
+
+	Ok(())
+}

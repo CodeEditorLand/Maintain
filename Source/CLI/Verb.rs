@@ -264,6 +264,82 @@ pub enum Enum {
 		DryRun:bool,
 	},
 
+	/// Rank the node-side services a fact declares: the substitution queue.
+	#[command(name = "Resolve")]
+	Resolve {
+		/// The services fact to resolve.
+		#[arg(long = "Facts")]
+		Facts:Option<String>,
+	},
+
+	/// Freeze a resolution into an immutable plan for one variant.
+	#[command(name = "Plan")]
+	Plan {
+		/// The variant this plan is for.
+		#[arg(long = "Variant", default_value = "Server")]
+		Variant:String,
+
+		/// The services fact to resolve into this plan.
+		#[arg(long = "Facts")]
+		Facts:Option<String>,
+
+		/// Where the plan is written.
+		#[arg(long = "Out")]
+		Out:Option<String>,
+
+		/// Read the plan back and check its schema.
+		#[arg(long = "Check")]
+		Check:bool,
+	},
+
+	/// Record what a tree actually contains, as a receipt.
+	#[command(name = "Receipt")]
+	Receipt {
+		/// What was observed.
+		#[arg(long = "Subject", default_value = "tree")]
+		Subject:String,
+
+		/// The variant the observation belongs to.
+		#[arg(long = "Variant", default_value = "Server")]
+		Variant:String,
+
+		/// The tree to observe.
+		#[arg(long = "Tree")]
+		Tree:Option<String>,
+
+		/// Where the receipt is written.
+		#[arg(long = "Out")]
+		Out:Option<String>,
+
+		/// Read a receipt back and print what it recorded.
+		#[arg(long = "Show")]
+		Show:bool,
+	},
+
+	/// Compare two trees byte for byte: the replay gate.
+	#[command(name = "Verify")]
+	Verify {
+		/// The first tree.
+		#[arg(long = "A")]
+		A:Option<String>,
+
+		/// The second tree.
+		#[arg(long = "B")]
+		B:Option<String>,
+	},
+
+	/// Compare a plan with a receipt; the difference is the next requirement.
+	#[command(name = "Reconcile")]
+	Reconcile {
+		/// The plan to compare.
+		#[arg(long = "Plan")]
+		Plan:Option<String>,
+
+		/// The receipt to compare.
+		#[arg(long = "Receipt")]
+		Receipt:Option<String>,
+	},
+
 	/// Copy a tree, or move a repository between organisations.
 	#[command(name = "Transfer")]
 	Transfer {

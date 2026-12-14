@@ -26,6 +26,230 @@ use crate::{
 /// Dispatch one parsed verb to the context that owns it.
 pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 	match Verb {
+		Some(Enum::Resolve { Facts }) => {
+			let Facts = Facts.ok_or_else(|| {
+				crate::Runtime::Error::Enum::Refused(String::from(
+					"Resolve needs --Facts <services.json>",
+				))
+			})?;
+
+			let Queue = crate::Resolve::Fn(std::path::Path::new(&Facts))
+				.map_err(|Each| crate::Runtime::Error::Enum::Knowledge(format!("{Each}")))?;
+
+			println!("resolved {} candidate(s) on the node side", Queue.len());
+
+			for (At, Each) in Queue.iter().enumerate() {
+				println!(
+					"{:>3}  {:<44} {:>4} dependent(s)  {}",
+					At + 1,
+					Each.Id,
+					Each.Dependents,
+					Each.Module
+				);
+			}
+
+			Ok(())
+		},
+
+		Some(Enum::Plan {
+			Variant,
+			Facts,
+			Out,
+			Check,
+		}) => {
+			let Out = Out.ok_or_else(|| {
+				crate::Runtime::Error::Enum::Refused(String::from("Plan needs --Out <plan.json>"))
+			})?;
+
+			if Check {
+				let Plan = crate::Plan::Check(std::path::Path::new(&Out))
+					.map_err(|Each| crate::Runtime::Error::Enum::Knowledge(format!("{Each}")))?;
+
+				println!(
+					"plan {} variant={} inputs={} selection={}",
+					Plan.Schema,
+					Plan.Variant,
+					Plan.Inputs.len(),
+					Plan.Selection.len()
+				);
+
+				return Ok(());
+			}
+
+			let Facts = Facts.ok_or_else(|| {
+				crate::Runtime::Error::Enum::Refused(String::from(
+					"Plan needs --Facts <services.json>",
+				))
+			})?;
+
+			let Queue = crate::Resolve::Fn(std::path::Path::new(&Facts))
+				.map_err(|Each| crate::Runtime::Error::Enum::Knowledge(format!("{Each}")))?;
+
+			let Bytes = std::fs::read(&Facts).map_err(crate::Runtime::Error::Enum::IO)?;
+
+			let Inputs = vec![crate::Plan::Input {
+				Id:Facts.clone(),
+
+				Digest:crate::Identity::Digest::Type::Fn(&Bytes).Text().to_string(),
+			}];
+
+			let Selection = Queue
+				.iter()
+				.map(|Each| crate::Plan::Selection {
+					Id:Each.Id.clone(),
+
+					// Nothing is expected of a subject until it is observed once.
+					Digest:String::new(),
+				})
+				.collect();
+
+			let Plan = crate::Plan::Write(std::path::Path::new(&Out), &Variant, Inputs, Selection)
+				.map_err(|Each| crate::Runtime::Error::Enum::Knowledge(format!("{Each}")))?;
+
+			println!(
+				"plan written: {} (variant {}, {} selected)",
+				Out,
+				Plan.Variant,
+				Plan.Selection.len()
+			);
+
+			Ok(())
+		},
+
+		Some(Enum::Receipt {
+			Subject,
+			Variant,
+			Tree,
+			Out,
+			Show,
+		}) => {
+			let Out = Out.ok_or_else(|| {
+				crate::Runtime::Error::Enum::Refused(String::from("Receipt needs --Out <receipt.json>"))
+			})?;
+
+			if Show {
+				let Receipt = crate::Receipt::Show(std::path::Path::new(&Out))
+					.map_err(|Each| crate::Runtime::Error::Enum::Knowledge(format!("{Each}")))?;
+
+				println!(
+					"receipt {} subject={} variant={} observed={} verdict={}",
+					Receipt.Schema,
+					Receipt.Subject,
+					Receipt.Variant,
+					Receipt.Observed.len(),
+					Receipt.Verdict
+				);
+
+				return Ok(());
+			}
+
+			let Tree = Tree.ok_or_else(|| {
+				crate::Runtime::Error::Enum::Refused(String::from("Receipt needs --Tree <path>"))
+			})?;
+
+			let Receipt = crate::Receipt::Write(
+				std::path::Path::new(&Out),
+				&Subject,
+				&Variant,
+				std::path::Path::new(&Tree),
+				"observed",
+			)
+			.map_err(|Each| crate::Runtime::Error::Enum::Knowledge(format!("{Each}")))?;
+
+			println!(
+				"receipt written: {} ({} file(s), verdict {})",
+				Out,
+				Receipt.Observed.len(),
+				Receipt.Verdict
+			);
+
+			Ok(())
+		},
+
+		Some(Enum::Verify { A, B }) => {
+			let A = A.ok_or_else(|| {
+				crate::Runtime::Error::Enum::Refused(String::from("Verify needs --A <tree>"))
+			})?;
+
+			let B = B.ok_or_else(|| {
+				crate::Runtime::Error::Enum::Refused(String::from("Verify needs --B <tree>"))
+			})?;
+
+			let Report = crate::Verify::Fn(std::path::Path::new(&A), std::path::Path::new(&B))
+				.map_err(|Each| crate::Runtime::Error::Enum::Knowledge(format!("{Each}")))?;
+
+			if Report.Identical {
+				println!("identical: {} file(s) compared", Report.Compared);
+
+				return Ok(());
+			}
+
+			println!(
+				"diverged: {} of {} file(s)",
+				Report.Divergences.len(),
+				Report.Compared
+			);
+
+			for Each in &Report.Divergences {
+				println!("  {}  A={}  B={}", Each.Path, Each.A, Each.B);
+			}
+
+			if Report.Truncated {
+				println!("  (truncated at {} divergences)", crate::Verify::Replay::Cap);
+			}
+
+			// A gate that reports a divergence must fail, or it is a log line.
+			Err(crate::Runtime::Error::Enum::Refused(format!(
+				"replay diverged: {} file(s)",
+				Report.Divergences.len()
+			)))
+		},
+
+		Some(Enum::Reconcile { Plan, Receipt }) => {
+			let Plan = Plan.ok_or_else(|| {
+				crate::Runtime::Error::Enum::Refused(String::from("Reconcile needs --Plan <plan.json>"))
+			})?;
+
+			let Receipt = Receipt.ok_or_else(|| {
+				crate::Runtime::Error::Enum::Refused(String::from(
+					"Reconcile needs --Receipt <receipt.json>",
+				))
+			})?;
+
+			let Delta = crate::Reconcile::Fn(
+				std::path::Path::new(&Plan),
+				std::path::Path::new(&Receipt),
+			)
+			.map_err(|Each| crate::Runtime::Error::Enum::Knowledge(format!("{Each}")))?;
+
+			if Delta.Empty() {
+				println!("reconciled: the receipt satisfies the plan");
+
+				return Ok(());
+			}
+
+			println!(
+				"missing {} · extra {} · changed {}",
+				Delta.Missing.len(),
+				Delta.Extra.len(),
+				Delta.Changed.len()
+			);
+
+			for Each in &Delta.Missing {
+				println!("  missing  {Each}");
+			}
+
+			for Each in &Delta.Extra {
+				println!("  extra    {Each}");
+			}
+
+			for Each in &Delta.Changed {
+				println!("  changed  {Each}");
+			}
+
+			Ok(())
+		},
+
 		Some(Enum::Policy { Operation, Write, Out, Check }) => {
 			let LandRoot = Resolve::Fn()?;
 
