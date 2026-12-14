@@ -20,7 +20,7 @@
 
 use std::path::Path;
 
-use crate::Knowledge::{Database, ReadOnly, Record, Table};
+use crate::Knowledge::{Database, ReadOnly, Record};
 use Knowledge::Table;
 
 /// Declare one subscription.

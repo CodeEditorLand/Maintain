@@ -21,7 +21,7 @@
 
 use std::path::Path;
 
-use crate::Knowledge::{ReadOnly, Record, Table};
+use crate::Knowledge::{ReadOnly, Record};
 use Knowledge::Table;
 
 /// Read every artefact record, or only one Element's.

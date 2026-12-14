@@ -25,7 +25,7 @@ use std::path::Path;
 
 use redb::TableDefinition;
 
-use crate::Knowledge::{Database, ReadOnly, Record, Table};
+use crate::Knowledge::{Database, ReadOnly, Record};
 use Knowledge::Table;
 use crate::Resolve;
 

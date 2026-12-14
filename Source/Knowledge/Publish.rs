@@ -21,7 +21,7 @@
 use std::path::Path;
 
 use crate::Identity::Digest;
-use crate::Knowledge::{Database, Record, Table};
+use crate::Knowledge::{Database, Record};
 use Knowledge::Table;
 use crate::Verify::Replay;
 
