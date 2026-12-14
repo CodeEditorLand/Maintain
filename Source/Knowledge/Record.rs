@@ -39,3 +39,5 @@ pub mod Service;
 pub mod Clock;
 
 pub mod Artefact;
+
+pub mod Claim;

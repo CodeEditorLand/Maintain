@@ -280,6 +280,30 @@ pub enum Enum {
 		Show:bool,
 	},
 
+	/// Declare what an Element needs before it can run.
+	#[command(name = "Claim")]
+	Claim {
+		/// The Element that needs it.
+		#[arg(long = "Element")]
+		Element:Option<String>,
+
+		/// The Element that must produce it.
+		#[arg(long = "From")]
+		From:Option<String>,
+
+		/// What kind of artefact: Tree, Pages, File, Sidecar.
+		#[arg(long = "Kind", default_value = "Tree")]
+		Kind:String,
+
+		/// The variant it is needed for, or empty for any.
+		#[arg(long = "Variant", default_value = "")]
+		Variant:String,
+
+		/// The store path; defaults to Land's `Target/Knowledge.redb`.
+		#[arg(long = "Store")]
+		Store:Option<String>,
+	},
+
 	/// Summarise one source file: its declarations and imports.
 	#[command(name = "Parse")]
 	Parse {

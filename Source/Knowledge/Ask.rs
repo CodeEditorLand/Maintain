@@ -34,9 +34,10 @@ pub fn Fn(Store:&Path, Element:Option<&str>) -> Result<Vec<Record::Artefact::Typ
 
 	let Store_ = ReadOnly::Type::Open(Store).map_err(|Each| format!("{Each}"))?;
 
-	let Rows = Store_
-		.Each(Table::Artefact)
-		.map_err(|Each| format!("{Each}"))?;
+	// An absent table and an empty table are the same answer here: nothing has been
+	// published. The store's *existence* is still required above, so "no store" and
+	// "no artefacts" stay different answers.
+	let Rows = Store_.Each(Table::Artefact).unwrap_or_default();
 
 	let mut Out:Vec<Record::Artefact::Type> = Vec::with_capacity(Rows.len());
 

@@ -26,6 +26,48 @@ use crate::{
 /// Dispatch one parsed verb to the context that owns it.
 pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 	match Verb {
+		Some(Enum::Claim {
+			Element,
+			From,
+			Kind,
+			Variant,
+			Store,
+		}) => {
+			let LandRoot = Resolve::Fn()?;
+
+			let Store = Store.unwrap_or_else(|| {
+				LandRoot
+					.join("Target")
+					.join("Knowledge.redb")
+					.display()
+					.to_string()
+			});
+
+			let Element = Element.ok_or_else(|| {
+				crate::Runtime::Error::Enum::Refused(String::from("Claim needs --Element <name>"))
+			})?;
+
+			let From = From.ok_or_else(|| {
+				crate::Runtime::Error::Enum::Refused(String::from("Claim needs --From <producer>"))
+			})?;
+
+			let Claim = crate::Knowledge::Claim::Declare(
+				std::path::Path::new(&Store),
+				&Element,
+				&From,
+				&Kind,
+				&Variant,
+			)
+			.map_err(crate::Runtime::Error::Enum::Knowledge)?;
+
+			println!(
+				"claimed {} needs {} from {}",
+				Claim.Element, Claim.Kind, Claim.From
+			);
+
+			Ok(())
+		},
+
 		Some(Enum::Parse { At }) => {
 			let At = At.ok_or_else(|| {
 				crate::Runtime::Error::Enum::Refused(String::from("Parse needs --At <file>"))
@@ -172,6 +214,19 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			.map_err(crate::Runtime::Error::Enum::Knowledge)?;
 
 			println!("{Outcome}");
+
+			let (Ready, Waiting) = crate::Knowledge::Claim::Ready(std::path::Path::new(&Store))
+				.map_err(crate::Runtime::Error::Enum::Knowledge)?;
+
+			println!("{} claim(s) ready, {} waiting", Ready.len(), Waiting.len());
+
+			for Each in &Ready {
+				println!("  ready    {Each}");
+			}
+
+			for Each in &Waiting {
+				println!("  waiting  {Each}");
+			}
 
 			// An unsettled or oscillating automaton is a failure, not a report.
 			if !Outcome.Converged {

@@ -169,6 +169,14 @@ pub fn State(Store:&Path) -> Result<String, String> {
 		Rows.insert(format!("service/{}", Each.0), Each.1);
 	}
 
+	for Each in Store_.Each(Table::Artefact).unwrap_or_default() {
+		Rows.insert(format!("artefact/{}", Each.0), Each.1);
+	}
+
+	for Each in Store_.Each(Table::Claim).unwrap_or_default() {
+		Rows.insert(format!("claim/{}", Each.0), Each.1);
+	}
+
 	// The Clock table is deliberately excluded: it records *that* a round ran, so
 	// hashing it would make the state differ every round and the loop never settle.
 
