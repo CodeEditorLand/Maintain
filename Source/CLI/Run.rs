@@ -26,6 +26,53 @@ use crate::{
 /// Dispatch one parsed verb to the context that owns it.
 pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 	match Verb {
+		Some(Enum::Knowledge {
+			Ingest,
+			Store,
+			Show,
+		}) => {
+			let LandRoot = Resolve::Fn()?;
+
+			// A stable address, not scratch: the store is derived, so it may be
+			// rebuilt, but every verb must find it without being told where.
+			let Store = Store.unwrap_or_else(|| {
+				LandRoot
+					.join("Target")
+					.join("Knowledge.redb")
+					.display()
+					.to_string()
+			});
+
+			if Show {
+				let (Count, Keys) = crate::Knowledge::Ingest::Show(std::path::Path::new(&Store))
+					.map_err(crate::Runtime::Error::Enum::Knowledge)?;
+
+				println!("store {} holds {} service record(s)", Store, Count);
+
+				for Each in Keys.iter().take(20) {
+					println!("  {Each}");
+				}
+
+				return Ok(());
+			}
+
+			let Ingest = Ingest.ok_or_else(|| {
+				crate::Runtime::Error::Enum::Refused(String::from(
+					"Knowledge needs --Ingest <facts.json> or --Show",
+				))
+			})?;
+
+			let Count = crate::Knowledge::Ingest::Fn(
+				std::path::Path::new(&Store),
+				std::path::Path::new(&Ingest),
+			)
+			.map_err(crate::Runtime::Error::Enum::Knowledge)?;
+
+			println!("ingested {} service record(s) into {}", Count, Store);
+
+			Ok(())
+		},
+
 		Some(Enum::Resolve { Facts }) => {
 			let Facts = Facts.ok_or_else(|| {
 				crate::Runtime::Error::Enum::Refused(String::from(

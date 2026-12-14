@@ -34,6 +34,8 @@ pub mod Export;
 
 pub mod Identity;
 
+pub mod Ingest;
+
 pub mod ReadOnly;
 
 pub mod Reader;

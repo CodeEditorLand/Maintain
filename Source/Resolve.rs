@@ -52,6 +52,25 @@ pub struct Service {
 
 	#[serde(default)]
 	pub Dependents:usize,
+
+	/// How the container resolves it. Absent means the fact cannot become a record.
+	#[serde(default)]
+	pub Resolution:Option<Resolution>,
+}
+
+/// The mechanism a service is resolved by, as the fact declares it.
+#[derive(Debug, Deserialize)]
+pub struct Resolution {
+	pub Mechanism:String,
+
+	#[serde(default)]
+	pub Module:String,
+
+	#[serde(default)]
+	pub Key:String,
+
+	#[serde(default)]
+	pub Evidence:String,
 }
 
 /// One ranked candidate.

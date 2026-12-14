@@ -264,6 +264,22 @@ pub enum Enum {
 		DryRun:bool,
 	},
 
+	/// Fill the knowledge store from a fact, or show what it holds.
+	#[command(name = "Knowledge")]
+	Knowledge {
+		/// The services fact to ingest.
+		#[arg(long = "Ingest")]
+		Ingest:Option<String>,
+
+		/// The store path; defaults to Land's `Target/Knowledge.redb`.
+		#[arg(long = "Store")]
+		Store:Option<String>,
+
+		/// Show what the store holds.
+		#[arg(long = "Show")]
+		Show:bool,
+	},
+
 	/// Rank the node-side services a fact declares: the substitution queue.
 	#[command(name = "Resolve")]
 	Resolve {
