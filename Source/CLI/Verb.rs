@@ -280,6 +280,42 @@ pub enum Enum {
 		Show:bool,
 	},
 
+	/// Declare one artefact: digest the address and write the record.
+	#[command(name = "Publish")]
+	Publish {
+		/// The Element that produced it.
+		#[arg(long = "Element")]
+		Element:Option<String>,
+
+		/// What it is: Tree, Pages, File, Sidecar.
+		#[arg(long = "Kind", default_value = "Tree")]
+		Kind:String,
+
+		/// The tree-relative address of the artefact.
+		#[arg(long = "At")]
+		At:Option<String>,
+
+		/// The product it belongs to, or empty for all of them.
+		#[arg(long = "Variant", default_value = "")]
+		Variant:String,
+
+		/// The store path; defaults to Land's `Target/Knowledge.redb`.
+		#[arg(long = "Store")]
+		Store:Option<String>,
+	},
+
+	/// Poll the store: what has been published, for one Element or all.
+	#[command(name = "Ask")]
+	Ask {
+		/// Only this Element's artefacts.
+		#[arg(long = "Element")]
+		Element:Option<String>,
+
+		/// The store path; defaults to Land's `Target/Knowledge.redb`.
+		#[arg(long = "Store")]
+		Store:Option<String>,
+	},
+
 	/// Run the automaton until the state stops moving.
 	#[command(name = "Tick")]
 	Tick {
