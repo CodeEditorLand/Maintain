@@ -162,7 +162,10 @@ pub fn State(Store:&Path) -> Result<String, String> {
 
 	let mut Rows:BTreeMap<String, Vec<u8>> = BTreeMap::new();
 
-	for Each in Store_.Each(Table::Service).map_err(|Each| format!("{Each}"))? {
+	// An absent table and an empty table are the same answer: this store holds no
+	// services. Treating absence as an error would make the first round of a fresh
+	// store fail instead of settling.
+	for Each in Store_.Each(Table::Service).unwrap_or_default() {
 		Rows.insert(format!("service/{}", Each.0), Each.1);
 	}
 
@@ -205,10 +208,8 @@ fn Recorded(Store:&Path) -> Result<Option<String>, String> {
 
 	let Store_ = ReadOnly::Type::Open(Store).map_err(|Each| format!("{Each}"))?;
 
-	match Store_
-		.Read(Table::Clock, Table::ClockKey)
-		.map_err(|Each| format!("{Each}"))?
-	{
+	// Likewise for the clock: no table means no round has been recorded.
+	match Store_.Read(Table::Clock, Table::ClockKey).unwrap_or(None) {
 		None => Ok(None),
 
 		Some(Bytes) => {
