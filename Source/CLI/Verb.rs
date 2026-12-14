@@ -307,6 +307,10 @@ pub enum Enum {
 		#[arg(long = "Tree")]
 		Tree:Option<String>,
 
+		/// A services fact: observe the services instead of the files.
+		#[arg(long = "Facts")]
+		Facts:Option<String>,
+
 		/// Where the receipt is written.
 		#[arg(long = "Out")]
 		Out:Option<String>,

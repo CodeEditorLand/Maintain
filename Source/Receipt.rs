@@ -122,13 +122,7 @@ pub fn Write(
 		Verdict:Verdict.to_string(),
 	};
 
-	let Text = serde_json::to_string_pretty(&Receipt)
-		.map_err(|Each| Fault::Write(format!("{Each}")))?;
-
-	std::fs::write(Path, Text + "\n")
-		.map_err(|Each| Fault::Write(format!("{}: {Each}", Path.display())))?;
-
-	Ok(Receipt)
+	Persist(Path, &Receipt)
 }
 
 /// Observe a services fact: which services the tree actually implements, and the

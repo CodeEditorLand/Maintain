@@ -120,6 +120,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Subject,
 			Variant,
 			Tree,
+			Facts,
 			Out,
 			Show,
 		}) => {
