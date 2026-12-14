@@ -32,7 +32,7 @@ use std::path::{Path, PathBuf};
 use crate::{
 	Derive::IPC::{Extract, Identity, Project::Operation::Operation},
 	Identity::{Digest, Profile},
-	Knowledge::{Database, Export, ReadOnly, Record, Scope, Table},
+	Knowledge::{Database, Export, ReadOnly, Record, Scope},
 	Runtime::Error::{Enum, Result::Type},
 };
 
