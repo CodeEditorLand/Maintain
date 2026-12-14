@@ -72,54 +72,43 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
 
 	let Long = Pick(&Values, "ProductNameLong", "FIDDEE");
 
-	let Flavor = Pick(&Values, "ProductFlavor", "IWTNMMMMMM");
-
-	let Fallback = Pick(&Values, "ProductFlavor", "F8");
-
-	let UseLong = Pick(&Values, "ProductFlavorLong", "false") == "true";
-
-	let Application = match UseLong {
-		true => format!("fiddee-{}", Fallback),
-
-		false => format!("fiddee-{}", Flavor),
-	};
-
+	// The five identity fields are DECLARED in `.env.Land` and were being
+	// overwritten here by values derived from `ProductFlavor` - the tier
+	// selection code, one letter per capability group. Two authorities, and the
+	// derived one won: the declaration said `fiddee` and the bundle was named
+	// `fiddee-IWTNMMMMMM`, with `.fiddee-IWTNMMMMMM` as the data folder, so a
+	// user's settings would not survive a tier flip.
+	//
+	// A declaration that exists is the authority; this reads it. The defaults
+	// below mirror `.env.Land` so an unset variable still yields a usable
+	// identity rather than a name assembled from a build axis.
 	Object.insert("nameShort".into(), serde_json::json!(Short));
 
 	Object.insert("nameLong".into(), serde_json::json!(Long));
 
-	Object.insert("applicationName".into(), serde_json::json!(Application));
+	Object.insert(
+		"applicationName".into(),
+		serde_json::json!(Pick(&Values, "ProductApplicationName", "fiddee")),
+	);
 
 	Object.insert(
 		"dataFolderName".into(),
-		serde_json::json!(match UseLong {
-			true => format!(".fiddee-{}", Fallback),
-			false => format!(".fiddee-{}", Flavor),
-		}),
+		serde_json::json!(Pick(&Values, "ProductDataFolderName", ".fiddee")),
 	);
 
 	Object.insert(
 		"urlProtocol".into(),
-		serde_json::json!(match UseLong {
-			true => format!("fiddee-{}", Fallback),
-			false => format!("fiddee-{}", Flavor),
-		}),
+		serde_json::json!(Pick(&Values, "ProductUrlProtocol", "fiddee")),
 	);
 
 	Object.insert(
 		"serverApplicationName".into(),
-		serde_json::json!(match UseLong {
-			true => format!("fiddee-{}-server", Fallback),
-			false => format!("fiddee-{}-server", Flavor),
-		}),
+		serde_json::json!(Pick(&Values, "ProductServerApplicationName", "fiddee-server")),
 	);
 
 	Object.insert(
 		"embedderIdentifier".into(),
-		serde_json::json!(match UseLong {
-			true => format!("fiddee-{}-desktop", Fallback),
-			false => format!("fiddee-{}-desktop", Flavor),
-		}),
+		serde_json::json!(Pick(&Values, "ProductEmbedderIdentifier", "fiddee-desktop")),
 	);
 
 	Object.insert(
