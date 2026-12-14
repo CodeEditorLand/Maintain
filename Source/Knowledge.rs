@@ -36,6 +36,8 @@ pub mod Identity;
 
 pub mod Ask;
 
+pub mod Duplicates;
+
 pub mod Ingest;
 
 pub mod Publish;

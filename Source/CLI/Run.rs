@@ -26,6 +26,35 @@ use crate::{
 /// Dispatch one parsed verb to the context that owns it.
 pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 	match Verb {
+		Some(Enum::Duplicates { Store }) => {
+			let LandRoot = Resolve::Fn()?;
+
+			let Store = Store.unwrap_or_else(|| {
+				LandRoot
+					.join("Target")
+					.join("Knowledge.redb")
+					.display()
+					.to_string()
+			});
+
+			let Groups = crate::Knowledge::Duplicates::Fn(std::path::Path::new(&Store))
+				.map_err(crate::Runtime::Error::Enum::Knowledge)?;
+
+			if Groups.is_empty() {
+				println!("no duplicate digests: every artefact has its own bytes");
+
+				return Ok(());
+			}
+
+			println!("{} digest(s) claimed more than once", Groups.len());
+
+			for Each in &Groups {
+				println!("  {}  {}", Each.Digest, Each.Keys.join(" = "));
+			}
+
+			Ok(())
+		},
+
 		Some(Enum::Publish {
 			Element,
 			Kind,

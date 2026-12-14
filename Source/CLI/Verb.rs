@@ -316,6 +316,14 @@ pub enum Enum {
 		Store:Option<String>,
 	},
 
+	/// Report digests claimed by more than one key: two names for one thing.
+	#[command(name = "Duplicates")]
+	Duplicates {
+		/// The store path; defaults to Land's `Target/Knowledge.redb`.
+		#[arg(long = "Store")]
+		Store:Option<String>,
+	},
+
 	/// Run the automaton until the state stops moving.
 	#[command(name = "Tick")]
 	Tick {
