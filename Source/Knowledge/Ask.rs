@@ -26,34 +26,33 @@ use Store::Table;
 
 /// Read every artefact record, or only one Element's.
 pub fn Fn(Store:&Path, Element:Option<&str>) -> Result<Vec<Record::Artefact::Type>, String> {
-	if !Store.is_file() {
-		return Err(format!(
-			"store absent: `{}` - nothing has published yet",
-			Store.display()
-		));
-	}
+	// One reader for the whole workspace: `Store::Ask` owns the table's shape, and this
+	// function only narrows and re-shapes the answer for the CLI.
+	let Artefacts = Store::Ask::Fn(Store)?;
 
-	let Store_ = ReadOnly::Type::Open(Store).map_err(|Each| format!("{Each}"))?;
+	let mut Out:Vec<Record::Artefact::Type> = Artefacts
+		.into_iter()
+		.filter(|Each| match Element {
+			Some(Wanted) => Each.Element == Wanted,
 
-	// An absent table and an empty table are the same answer here: nothing has been
-	// published. The store's *existence* is still required above, so "no store" and
-	// "no artefacts" stay different answers.
-	let Rows = Store_.Each(Table::Artefact).unwrap_or_default();
+			None => true,
+		})
+		.map(|Each| Record::Artefact::Type {
+			Schema:Record::Artefact::SCHEMA.to_string(),
 
-	let mut Out:Vec<Record::Artefact::Type> = Vec::with_capacity(Rows.len());
+			Element:Each.Element,
 
-	for (Key, Bytes) in Rows {
-		let Artefact:Record::Artefact::Type = serde_json::from_slice(&Bytes)
-			.map_err(|Each| format!("artefact `{Key}` is unreadable: {Each}"))?;
+			Kind:Each.Kind,
 
-		if let Some(Wanted) = Element {
-			if Artefact.Element != Wanted {
-				continue;
-			}
-		}
+			At:Each.At,
 
-		Out.push(Artefact);
-	}
+			Digest:Each.Digest,
+
+			Variant:Each.Variant,
+
+			Round:0,
+		})
+		.collect();
 
 	Out.sort_by(|A, B| A.Key().cmp(&B.Key()));
 
