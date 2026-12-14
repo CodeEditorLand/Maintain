@@ -72,7 +72,11 @@ impl fmt::Display for Outcome {
 /// recorded, the round ingests it. When it is absent the loop still runs and settles
 /// immediately, which is the correct behaviour for a store with nothing to feed.
 pub fn Fn(Store:&Path, Facts:Option<&Path>) -> Result<Outcome, String> {
-	let mut Seen:Vec<String> = Vec::new();
+	// The state before any round runs; each round is compared against the one before
+	// it, so "settled" means a round that produced no change - not a round that ran.
+	let mut Previous = State(Store)?;
+
+	let mut Seen:Vec<String> = vec![Previous.clone()];
 
 	let mut Round = 0u64;
 
@@ -87,55 +91,11 @@ pub fn Fn(Store:&Path, Facts:Option<&Path>) -> Result<Outcome, String> {
 
 				Oscillated:false,
 
-				State:State(Store)?,
+				State:Previous,
 			});
 		}
 
-		let Before = State(Store)?;
-
-		// A hash that repeats the previous round means nothing moved: settled.
-		if Seen.last().is_some_and(|Each| *Each == Before) {
-			let Settled = Record::Clock::Type {
-				Schema:Record::Clock::SCHEMA.to_string(),
-
-				Round,
-
-				Input:Input(Facts)?,
-
-				State:Before.clone(),
-
-				Settled:Round,
-			};
-
-			Clock(Store, &Settled)?;
-
-			return Ok(Outcome {
-				Rounds:Round,
-
-				Converged:true,
-
-				Oscillated:false,
-
-				State:Before,
-			});
-		}
-
-		// A hash that repeats an older round means the loop went round in a circle.
-		if Seen.contains(&Before) {
-			return Ok(Outcome {
-				Rounds:Round - 1,
-
-				Converged:false,
-
-				Oscillated:true,
-
-				State:Before,
-			});
-		}
-
-		Seen.push(Before.clone());
-
-		// The transition: ingest when the input is new to this store.
+		// The transition: ingest only when the input is new to this store.
 		if let Some(Facts) = Facts {
 			let Now = Input(Some(Facts))?;
 
@@ -144,20 +104,51 @@ pub fn Fn(Store:&Path, Facts:Option<&Path>) -> Result<Outcome, String> {
 			}
 		}
 
-		Clock(
-			Store,
-			&Record::Clock::Type {
-				Schema:Record::Clock::SCHEMA.to_string(),
+		let Now = State(Store)?;
 
-				Round,
+		if Now == Previous {
+			Clock(
+				Store,
+				&Record::Clock::Type {
+					Schema:Record::Clock::SCHEMA.to_string(),
 
-				Input:Input(Facts)?,
+					Round,
 
-				State:Before,
+					Input:Input(Facts)?,
 
-				Settled:0,
-			},
-		)?;
+					State:Now.clone(),
+
+					Settled:Round,
+				},
+			)?;
+
+			return Ok(Outcome {
+				Rounds:Round,
+
+				Converged:true,
+
+				Oscillated:false,
+
+				State:Now,
+			});
+		}
+
+		// A state that repeats an earlier round is a circle, not a fixed point.
+		if Seen.contains(&Now) {
+			return Ok(Outcome {
+				Rounds:Round,
+
+				Converged:false,
+
+				Oscillated:true,
+
+				State:Now,
+			});
+		}
+
+		Seen.push(Now.clone());
+
+		Previous = Now;
 	}
 }
 
@@ -175,9 +166,8 @@ pub fn State(Store:&Path) -> Result<String, String> {
 		Rows.insert(format!("service/{}", Each.0), Each.1);
 	}
 
-	for Each in Store_.Each(Table::Clock).map_err(|Each| format!("{Each}"))? {
-		Rows.insert(format!("clock/{}", Each.0), Each.1);
-	}
+	// The Clock table is deliberately excluded: it records *that* a round ran, so
+	// hashing it would make the state differ every round and the loop never settle.
 
 	let mut Bytes:Vec<u8> = Vec::new();
 
