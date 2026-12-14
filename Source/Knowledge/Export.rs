@@ -23,7 +23,9 @@
 
 use std::path::Path;
 
-use super::{Database, ReadOnly, Record, Scope, Table};
+use Knowledge::Table;
+
+use super::{Database, ReadOnly, Record, Scope};
 use crate::{
 	Identity::Profile,
 	Runtime::Error::{Enum, Result::Type},

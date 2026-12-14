@@ -35,7 +35,9 @@
 
 use std::{collections::HashSet, path::Path};
 
-use super::{Reader, Record, Scope, Table};
+use Knowledge::Table;
+
+use super::{Reader, Record, Scope};
 use crate::{
 	Identity::Digest,
 	Runtime::Error::{Enum, Result::Type},

@@ -22,11 +22,12 @@
 
 use std::path::Path;
 
+use Knowledge::Table;
+
 use super::{
 	ReadOnly,
 	Record::{Metadata, SCHEMA},
 	Scope,
-	Table,
 };
 
 /// One opened database, with the metadata that names it.
