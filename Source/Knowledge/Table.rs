@@ -54,6 +54,16 @@ pub const Obligation:TableDefinition<'static, &'static str, &'static [u8]> =
 pub const Receipt:TableDefinition<'static, &'static str, &'static [u8]> =
 	TableDefinition::new("Receipt");
 
+/// The automaton's clock: which round ran, over which input, to which state.
+///
+/// Keyed by the constant `ClockKey`, because there is exactly one clock per store:
+/// a second one would be a second answer to "what round is it".
+pub const Clock:TableDefinition<'static, &'static str, &'static [u8]> =
+	TableDefinition::new("Clock");
+
+/// The key the clock record is stored under.
+pub const ClockKey:&str = "Clock";
+
 /// A substitutable service: decorator id, symbol, module, side, dependents.
 ///
 /// The table's key **follows the derivation, not this comment**: each record's
