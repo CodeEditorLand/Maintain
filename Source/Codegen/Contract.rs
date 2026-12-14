@@ -29,6 +29,8 @@ pub mod TypeScript;
 
 use std::path::{Path, PathBuf};
 
+use Knowledge::Table;
+
 use crate::{
 	Derive::IPC::{Extract, Identity, Project::Operation::Operation},
 	Identity::{Digest, Profile},
