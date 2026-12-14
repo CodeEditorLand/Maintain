@@ -280,6 +280,14 @@ pub enum Enum {
 		Show:bool,
 	},
 
+	/// Summarise one source file: its declarations and imports.
+	#[command(name = "Parse")]
+	Parse {
+		/// The file to read.
+		#[arg(long = "At")]
+		At:Option<String>,
+	},
+
 	/// Declare one artefact: digest the address and write the record.
 	#[command(name = "Publish")]
 	Publish {

@@ -26,6 +26,33 @@ use crate::{
 /// Dispatch one parsed verb to the context that owns it.
 pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 	match Verb {
+		Some(Enum::Parse { At }) => {
+			let At = At.ok_or_else(|| {
+				crate::Runtime::Error::Enum::Refused(String::from("Parse needs --At <file>"))
+			})?;
+
+			let Summary = Syntax::Fn(std::path::Path::new(&At))
+				.map_err(|Each| crate::Runtime::Error::Enum::Knowledge(format!("{Each}")))?;
+
+			println!(
+				"{} · {} byte(s) · {} item(s) · {} import(s)",
+				Summary.Language,
+				Summary.Bytes,
+				Summary.Items.len(),
+				Summary.Imports.len()
+			);
+
+			for Each in &Summary.Items {
+				println!("  {:<10} {}", Each.Kind, Each.Name);
+			}
+
+			for Each in &Summary.Imports {
+				println!("  import     {Each}");
+			}
+
+			Ok(())
+		},
+
 		Some(Enum::Duplicates { Store }) => {
 			let LandRoot = Resolve::Fn()?;
 
