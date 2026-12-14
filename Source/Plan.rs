@@ -83,9 +83,9 @@ pub fn Write(
 
 	Variant:&str,
 
-	Mut Inputs:Vec<Input>,
+	mut Inputs:Vec<Input>,
 
-	Mut Selection:Vec<Selection>,
+	mut Selection:Vec<Selection>,
 ) -> Result<Type, Fault> {
 	Inputs.sort_by(|A, B| A.Id.cmp(&B.Id));
 
