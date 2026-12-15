@@ -294,7 +294,7 @@ fn Reconcile(
 
 		let mut Keys:Vec<(String, String)> = vec![
 			("path".to_string(), Path.clone()),
-			("url".to_string(), URL),
+			("url".to_string(), Url),
 			("ignore".to_string(), "all".to_string()),
 		];
 
