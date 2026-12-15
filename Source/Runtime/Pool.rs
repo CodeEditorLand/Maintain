@@ -262,6 +262,12 @@ where
 }
 
 /// How many workers this run may start.
+///
+/// Public because the work-stealing walk sizes its deques from the same
+/// number, so one environment variable bounds both executors.
+pub fn Workers() -> usize { Limit() }
+
+/// How many workers this run may start.
 fn Limit() -> usize {
 	match std::env::var("MAINTAIN_WORKERS") {
 		Ok(Value) => {

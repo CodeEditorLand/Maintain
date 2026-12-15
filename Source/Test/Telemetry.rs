@@ -37,9 +37,10 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use prun::Crawl::{self, Entry::Struct as Entry, Request::Struct as Request};
-
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Walk::Entry::Struct as Entry,
+};
 
 /// The forbidden names, and whether the match folds case.
 const Patterns:[(&str, bool); 6] = [
@@ -220,8 +221,8 @@ fn Bundle(Name:&str, Directory:&Path, DryRun:bool) -> Type<(usize, usize)> {
 		return Ok((0, 0));
 	}
 
-	let Found = Crawl::Fn(
-		&Request::Fn(Directory.to_path_buf()),
+	let Found = crate::Runtime::Walk::Fn(
+		Directory,
 		// The two trees are pruned at the directory rather than filtered by
 		// path after every entry has already been paid for.
 		|Entry:&Entry| {

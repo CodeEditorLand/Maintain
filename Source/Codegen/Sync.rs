@@ -36,13 +36,15 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use prun::Crawl::{self, Entry::Struct as Entry, Request::Struct as Request};
 use regex::Regex;
 use serde::Serialize;
 
 use crate::{
 	Codegen::Emit,
-	Runtime::Error::{Enum, Result::Type},
+	Runtime::{
+		Error::{Enum, Result::Type},
+		Walk::Entry::Struct as Entry,
+	},
 };
 use super::Show;
 
@@ -288,8 +290,8 @@ fn Wire(Function:&str) -> String {
 
 /// Every file under `Root`, never entering a build or vendor directory.
 fn Walk(Root:&Path) -> Vec<PathBuf> {
-	Crawl::Fn(
-		&Request::Fn(Root.to_path_buf()),
+	crate::Runtime::Walk::Fn(
+		Root,
 		|Entry:&Entry| {
 			match Entry.Name.to_str() {
 				Some(Name) => Keep(Name),

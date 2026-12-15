@@ -36,10 +36,9 @@
 
 use std::path::Path;
 
-use prun::Crawl::{self, Entry::Struct as Entry, Request::Struct as Request};
-
 use crate::Runtime::{
 	Error::{Enum, Result::Type},
+	Walk::Entry::Struct as Entry,
 	Pool,
 	Report::{self, Word},
 };
@@ -113,10 +112,10 @@ fn Rename(
 
 	let Here = Target.Path.clone();
 
-	let Found = Crawl::Fn(
-		&Request::Fn(Here.clone()),
-		|Entry:&Entry| !Prune(Entry.Path, &Here),
-		|Entry:&Entry| Entry.File && Wanted(Entry.Path),
+	let Found = crate::Runtime::Walk::Fn(
+		&Here,
+		|Entry:&Entry| !Prune(&Entry.Path, &Here),
+		|Entry:&Entry| Entry.File && Wanted(&Entry.Path),
 	);
 
 	for At in &Found.Paths {

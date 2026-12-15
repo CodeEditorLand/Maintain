@@ -34,3 +34,5 @@ pub mod Report;
 pub mod Root;
 
 pub mod Project;
+
+pub mod Walk;

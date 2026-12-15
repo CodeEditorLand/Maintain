@@ -32,12 +32,14 @@
 
 use std::{collections::BTreeSet, fs, path::Path};
 
-use prun::Crawl::{self, Entry::Struct as Entry, Request::Struct as Request};
 use regex::Regex;
 
 use crate::{
 	Codegen::{Emit, Route},
-	Runtime::Error::{Enum, Result::Type},
+	Runtime::{
+		Error::{Enum, Result::Type},
+		Walk::Entry::Struct as Entry,
+	},
 };
 use super::Show;
 
@@ -247,8 +249,8 @@ fn FallbackRoutes(LandRoot:&Path) -> Type<Vec<Route::Struct>> {
 
 	let mut Out:Vec<Route::Struct> = Vec::new();
 
-	let Found = Crawl::Fn(
-		&Request::Fn(Directory),
+	let Found = crate::Runtime::Walk::Fn(
+		&Directory,
 		|_:&Entry| true,
 		|Entry:&Entry| {
 			Entry.File && Entry.Name.to_string_lossy().ends_with("Fallback.ts")

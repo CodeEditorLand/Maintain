@@ -35,9 +35,10 @@ use std::{
 	path::{Component, Path, PathBuf},
 };
 
-use prun::Crawl::{self, Entry::Struct as Entry, Request::Struct as Request};
-
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::Runtime::{
+	Error::{Enum, Result::Type},
+	Walk::Entry::Struct as Entry,
+};
 
 /// The TypeScript generated trees the shell wiped.
 const Types:[&str; 3] = [
@@ -103,8 +104,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 /// The stale bridge-shape files the shell removed one by one.
 fn Bridges(Directory:&Path) -> Vec<PathBuf> {
-	Crawl::Fn(
-		&Request::Fn(Directory.to_path_buf()),
+	crate::Runtime::Walk::Fn(
+		Directory,
 		|_:&Entry| true,
 		|Entry:&Entry| {
 			Entry.File
@@ -119,9 +120,9 @@ fn Bridges(Directory:&Path) -> Vec<PathBuf> {
 
 /// Every `.proto` file the shell bumped, outside a vendor or build tree.
 fn Protos(LandRoot:&Path) -> Vec<PathBuf> {
-	Crawl::Fn(
-		&Request::Fn(LandRoot.join("Element")),
-		|Entry:&Entry| Keep(Entry.Path, LandRoot),
+	crate::Runtime::Walk::Fn(
+		&LandRoot.join("Element"),
+		|Entry:&Entry| Keep(&Entry.Path, LandRoot),
 		|Entry:&Entry| {
 			Entry.File
 				&& Entry.Path.extension().and_then(|Each| Each.to_str())

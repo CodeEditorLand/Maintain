@@ -98,6 +98,7 @@ toml = { workspace = true }
 clap = { workspace = true }
 colored = { workspace = true }
 topcoat = { workspace = true, default-features = false, features = ["view"] }
+crossbeam-deque = { workspace = true }
 crossbeam-queue = { workspace = true }
 chrono = { workspace = true }
 git2 = { workspace = true }

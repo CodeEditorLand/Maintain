@@ -23,7 +23,8 @@
 use std::path::{Path, PathBuf};
 
 use globset::GlobSet;
-use prun::Crawl::{self, Entry::Struct as Entry, Request::Struct as Request};
+
+use crate::Runtime::Walk::Entry::Struct as Entry;
 
 /// Every file under `Root` that the matcher selects.
 pub(super) fn Fn(Root:&Path, Matcher:&GlobSet) -> Vec<PathBuf> {
@@ -33,10 +34,10 @@ pub(super) fn Fn(Root:&Path, Matcher:&GlobSet) -> Vec<PathBuf> {
 		false => {},
 	}
 
-	Crawl::Fn(
-		&Request::Fn(Root.to_path_buf()),
+	crate::Runtime::Walk::Fn(
+		Root,
 		|_:&Entry| true,
-		|Entry:&Entry| Entry.File && Matcher.is_match(Entry.Relative),
+		|Entry:&Entry| Entry.File && Matcher.is_match(&Entry.Relative),
 	)
 	.Paths
 }
