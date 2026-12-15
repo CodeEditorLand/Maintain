@@ -65,7 +65,7 @@ pub fn Fn(
 			None => break,
 		};
 
-		let Some(Name) = Each.name() else {
+		let Ok(Name) = Each.name() else {
 			continue;
 		};
 
