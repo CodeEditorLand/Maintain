@@ -32,3 +32,5 @@ pub mod Pool;
 pub mod Report;
 
 pub mod Root;
+
+pub mod Template;
