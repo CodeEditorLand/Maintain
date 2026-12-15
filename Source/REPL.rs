@@ -1897,7 +1897,14 @@ fn Dispatch(
 		},
 
 		"changes" => {
-			let Rows = Store::Change::Read(&Path)?;
+			let Filter = Words.get(1).copied().unwrap_or_default();
+
+			let Rows:Vec<Store::Change::Type> = Store::Change::Read(&Path)?
+				.into_iter()
+				.filter(|Each| {
+					Filter.is_empty() || Each.Path.starts_with(Filter)
+				})
+				.collect();
 
 			println!("{} change(s)", Rows.len());
 
@@ -2092,7 +2099,7 @@ mod Commands {
 
 				"plans" => "Store::Plan rows",
 
-				"changes" => "Store::Change journal",
+				"changes" => "Store::Change journal (optional path prefix)",
 
 				"watch" => "new store rows since the last watch",
 
