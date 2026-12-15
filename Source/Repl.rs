@@ -508,6 +508,14 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 				}
 			},
 
+			"selection" => {
+				let Rows = Store::Selection::Read(&Path).unwrap_or_default();
+
+				for Each in Rows {
+					println!("{} composition={} destination={}", Each.Id, Each.Composition, Each.Destination);
+				}
+			},
+
 			"machines" => {
 				for Each in Store::Machine::Read(&Path)? {
 					println!("{}: {} --{}--> {} (guard {})", Each.Machine, Each.From, Each.Event, Each.To, Each.Guard);
@@ -577,6 +585,7 @@ fn Help() {
 	println!("  features              Store::Feature rows (capability, reducer, macro, checks, rails)");
 	println!("  reduce <reducer>      run Rail::Reduce | Manifest::Derive_From_Rails | Check::Run");
 	println!("  manifest <composition> expected manifest from rails (included/forbidden)");
+	println!("  selection             Store::Selection rows (active composition, destination)");
 	println!("  diff                  rails + manifest drift against the reducer (emulator diff)");
 	println!("  check                 run the checks (compiler-style diagnostics)");
 	println!("  diagnostics           last diagnostics");
