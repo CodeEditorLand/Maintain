@@ -51,21 +51,16 @@ use crossbeam_deque::{Injector, Steal, Stealer, Worker};
 
 use crate::Runtime::Pool;
 
-use self::{
-	Entry::Struct as Entry,
-	Found::Struct as Found,
-};
-
 /// Crawl `Root`, asking `Fence` which directory may be entered and `Visit`
 /// which entry belongs in the answer.
 ///
 /// The answer is sorted and de-duplicated, matching the walk every tree pass
 /// consumed before. `Fence` is consulted only for a directory, and `Visit` for
 /// every entry that was reached.
-pub fn Fn<F, V>(Root:&std::path::Path, Fence:F, Visit:V) -> Found
+pub fn Fn<F, V>(Root:&std::path::Path, Fence:F, Visit:V) -> Found::Struct
 where
-	F: Fn(&Entry) -> bool + Sync,
-	V: Fn(&Entry) -> bool + Sync, {
+	F: Fn(&Entry::Struct) -> bool + Sync,
+	V: Fn(&Entry::Struct) -> bool + Sync, {
 	let Started = Instant::now();
 
 	let Injector:Injector<(PathBuf, PathBuf)> = Injector::new();
@@ -134,7 +129,7 @@ where
 
 	Paths.dedup();
 
-	Found {
+	Found::Struct {
 		Paths,
 
 		Scanned:Scanned.load(Ordering::Relaxed),
@@ -168,8 +163,8 @@ struct Shared<'A, F, V> {
 
 impl<F, V> Shared<'_, F, V>
 where
-	F: Fn(&Entry) -> bool + Sync,
-	V: Fn(&Entry) -> bool + Sync,
+	F: Fn(&Entry::Struct) -> bool + Sync,
+	V: Fn(&Entry::Struct) -> bool + Sync,
 {
 	/// Scans directories from the local deque until no work is left anywhere.
 	fn Scan(
@@ -225,7 +220,7 @@ where
 
 				let Below = Relative.join(&Name);
 
-				let Entry = Entry::Fn(
+				let Entry = Entry::Struct::Fn(
 					&Path,
 					&Below,
 					&Name,
