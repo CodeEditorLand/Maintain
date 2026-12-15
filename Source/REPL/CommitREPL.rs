@@ -191,6 +191,14 @@ pub fn Commit(
 
 	let Tree = Built?;
 
+	// The commit tree was built from a copy of the index; write the real index
+	// so the committed paths' entries match the new HEAD. Without this the
+	// on-disk index keeps the pre-commit entries and `git status` reports the
+	// committed files as staged.
+	Index
+		.write()
+		.map_err(|Each| format!("git: write index: {Each}"))?;
+
 	if Head_Tree.as_ref().map(|Each| Each.id()) == Some(Tree) {
 		return Ok(None);
 	}

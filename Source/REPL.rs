@@ -1749,6 +1749,122 @@ fn Dispatch(
 			println!("{Count} event(s)");
 		},
 
+		"notice" => {
+			let Root = Path
+				.parent()
+				.and_then(|Each| Each.parent())
+				.map(|Each| Each.to_path_buf());
+
+			let Some(Root) = Root else {
+				println!("notice: store path has no Land root");
+
+				return Ok(());
+			};
+
+			let Filter = Words.get(1).map(|Each| Each.to_lowercase());
+
+			for (Element, Needs) in Notices(&Root) {
+				if let Some(Want) = &Filter {
+					if !Element.to_lowercase().contains(Want) {
+						continue;
+					}
+				}
+
+				let Borrowed:Vec<Store::Poll::Need> = Needs
+					.iter()
+					.map(|(From, Kind)| Store::Poll::Need {
+						From:From.as_str(),
+
+						Kind:Kind.as_str(),
+
+						Variant:"",
+					})
+					.collect();
+
+				let Verdict = match Store::Poll::Fn(&Path, &Borrowed) {
+					Ok(One) if One.Ready => String::from("Ready"),
+
+					Ok(One) => format!("Waiting: {}", One.Waiting.join(", ")),
+
+					Err(Why) => format!("refused: {Why}"),
+				};
+
+				let List = Needs
+					.iter()
+					.map(|(From, Kind)| format!("{From}/{Kind}"))
+					.collect::<Vec<_>>()
+					.join(", ");
+
+				println!("{Element} needs=[{List}] {Verdict}");
+			}
+		},
+
+		"chain" => {
+			let Root = Path
+				.parent()
+				.and_then(|Each| Each.parent())
+				.map(|Each| Each.to_path_buf());
+
+			if let Some(Root) = Root {
+				for (Element, Needs) in Notices(&Root) {
+					let Borrowed:Vec<Store::Poll::Need> = Needs
+						.iter()
+						.map(|(From, Kind)| Store::Poll::Need {
+							From:From.as_str(),
+
+							Kind:Kind.as_str(),
+
+							Variant:"",
+						})
+						.collect();
+
+					let Verdict = match Store::Poll::Fn(&Path, &Borrowed) {
+						Ok(One) if One.Ready => String::from("Ready"),
+
+						Ok(One) => {
+							format!("Waiting: {}", One.Waiting.join(", "))
+						},
+
+						Err(Why) => format!("refused: {Why}"),
+					};
+
+					let List = Needs
+						.iter()
+						.map(|(From, Kind)| format!("{From}/{Kind}"))
+						.collect::<Vec<_>>()
+						.join(", ");
+
+					println!("{Element} -> [{List}] : {Verdict}");
+				}
+			}
+		},
+
+		"env" => {
+			let Filter = Words
+				.get(1)
+				.map(|Each| Each.to_lowercase())
+				.unwrap_or_default();
+
+			let mut Count = 0usize;
+
+			for Each in Store::Env::Read(&Path)? {
+				if Filter.is_empty()
+					|| Each.Key.to_lowercase().contains(&Filter)
+				{
+					Count += 1;
+
+					println!(
+						"{} [{}] = {}",
+						Each.Key,
+						Each.Profiles.join(","),
+						Each.Value
+					);
+				}
+			}
+
+			println!("{Count} env key(s)");
+		},
+
 		"advance" => {
 			if Words.len() < 5 {
 				println!("usage: advance <machine> <from> <event>");
@@ -1918,6 +2034,12 @@ mod Commands {
 
 				"events" => "Store::Event rows: service, name, module:line (optional service filter)",
 
+				"notice" => "Notice! declarations: element, needs, readiness (optional element filter)",
+
+				"chain" => "the Rest -> Sky -> Mountain notice chain with readiness",
+
+				"env" => "Store::Env rows: key, profiles, value (optional key filter)",
+
 				"subscriptions" => "Store::Subscription rows",
 
 				"touches" => "rail touch journal",
@@ -2012,6 +2134,93 @@ mod Commands {
 			),
 		}
 	}
+}
+
+/// The Notice! declarations in Element/*/Source/Library.rs: (Element, needs).
+fn Notices(Root:&std::path::Path) -> Vec<(String, Vec<(String, String)>)> {
+	let mut Out:Vec<(String, Vec<(String, String)>)> = Vec::new();
+
+	let Ok(Entries) = std::fs::read_dir(Root.join("Element")) else {
+		return Out;
+	};
+
+	for Entry in Entries.flatten() {
+		let At = Entry.path().join("Source").join("Library.rs");
+
+		let Ok(Text) = std::fs::read_to_string(&At) else {
+			continue;
+		};
+
+		let Some(Start) = Text.find("StoreNotice::Notice!") else {
+			continue;
+		};
+
+		let Rest = &Text[Start..];
+
+		let Some(End) = Rest.find('}') else {
+			continue;
+		};
+
+		let Block = &Rest[..End];
+
+		let Element = Block
+			.find("Element:")
+			.and_then(|Open| {
+				let After = &Block[Open + "Element:".len()..];
+
+				let First = After.find('"')?;
+
+				let Last = After[First + 1..].find('"')?;
+
+				Some(After[First + 1..First + 1 + Last].to_string())
+			})
+			.unwrap_or_default();
+
+		if Element.is_empty() {
+			continue;
+		}
+
+		let mut Needs:Vec<(String, String)> = Vec::new();
+
+		if let Some(Open) = Block.find("Needs:") {
+			let Inside = &Block[Open..];
+
+			if let Some(Close) = Inside.find(']') {
+				let mut List = &Inside[..Close];
+
+				while let Some(Paren) = List.find('(') {
+					let After = &List[Paren + 1..];
+
+					let Some(Comma) = After.find(',') else {
+						break;
+					};
+
+					let From = After[..Comma].trim().trim_matches('"').to_string();
+
+					let After_From = &After[Comma + 1..];
+
+					let Some(Close_Paren) = After_From.find(')') else {
+						break;
+					};
+
+					let Kind = After_From[..Close_Paren]
+						.trim()
+						.trim_matches('"')
+						.to_string();
+
+					Needs.push((From, Kind));
+
+					List = &After_From[Close_Paren..];
+				}
+			}
+		}
+
+		Out.push((Element, Needs));
+	}
+
+	Out.sort_by(|A, B| A.0.cmp(&B.0));
+
+	Out
 }
 
 fn Help() {
