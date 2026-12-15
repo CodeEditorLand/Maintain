@@ -7,9 +7,10 @@
 //!
 //! ## Why it exists
 //!
-//! The order in which VS Code is replaced must be derived, not chosen. Ranking by
-//! `side = node` and fewest dependents is a fact about the tree, so it belongs in
-//! a query rather than in a plan document somebody has to remember to update.
+//! The order in which VS Code is replaced must be derived, not chosen. Ranking
+//! by `side = node` and fewest dependents is a fact about the tree, so it
+//! belongs in a query rather than in a plan document somebody has to remember
+//! to update.
 //!
 //! ## What it refuses
 //!
@@ -19,8 +20,7 @@
 //!   renderer service cannot be replaced by Rust without WASM and an unknown is
 //!   not a pass.
 
-use std::fmt;
-use std::path::Path;
+use std::{fmt, path::Path};
 
 use serde::Deserialize;
 
@@ -53,7 +53,8 @@ pub struct Service {
 	#[serde(default)]
 	pub Dependents:usize,
 
-	/// How the container resolves it. Absent means the fact cannot become a record.
+	/// How the container resolves it. Absent means the fact cannot become a
+	/// record.
 	#[serde(default)]
 	pub Resolution:Option<Resolution>,
 }
@@ -102,15 +103,17 @@ impl fmt::Display for Fault {
 
 			Fault::Read(Why) => write!(Form, "fact unreadable: {Why}"),
 
-			Fault::Schema(Found) => write!(Form, "fact declares `{Found}`, not `{SCHEMA}`"),
+			Fault::Schema(Found) => {
+				write!(Form, "fact declares `{Found}`, not `{SCHEMA}`")
+			},
 		}
 	}
 }
 
 /// Read a services fact, without filtering or ranking.
 ///
-/// Shared with `Receipt`: an observation that parsed the fact differently from the
-/// resolution would compare two different populations and call it a match.
+/// Shared with `Receipt`: an observation that parsed the fact differently from
+/// the resolution would compare two different populations and call it a match.
 pub fn Load(Path:&Path) -> Result<Facts, Fault> {
 	if !Path.is_file() {
 		return Err(Fault::Missing(Path.display().to_string()));
@@ -137,19 +140,24 @@ pub fn Fn(Path:&Path) -> Result<Vec<Candidate>, Fault> {
 		.Services
 		.into_iter()
 		.filter(|Each| Each.Side == "node")
-		.map(|Each| Candidate {
-			Id:Each.Id,
+		.map(|Each| {
+			Candidate {
+				Id:Each.Id,
 
-			Symbol:Each.Symbol,
+				Symbol:Each.Symbol,
 
-			Module:Each.Module,
+				Module:Each.Module,
 
-			Dependents:Each.Dependents,
+				Dependents:Each.Dependents,
+			}
 		})
 		.collect();
 
-	// Fewest dependents first: a substitution needs least of the rest to change.
-	Out.sort_by(|A, B| A.Dependents.cmp(&B.Dependents).then_with(|| A.Id.cmp(&B.Id)));
+	// Fewest dependents first: a substitution needs least of the rest to
+	// change.
+	Out.sort_by(|A, B| {
+		A.Dependents.cmp(&B.Dependents).then_with(|| A.Id.cmp(&B.Id))
+	});
 
 	Ok(Out)
 }

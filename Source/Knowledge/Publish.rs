@@ -7,28 +7,33 @@
 //!
 //! ## Why it exists
 //!
-//! A producer is the only thing that knows what it produced. Letting it write that
-//! fact once - with a digest - removes the convention where a consumer guesses a
-//! path and discovers the guess was wrong at package time.
+//! A producer is the only thing that knows what it produced. Letting it write
+//! that fact once - with a digest - removes the convention where a consumer
+//! guesses a path and discovers the guess was wrong at package time.
 //!
 //! ## What it refuses
 //!
-//! - An absent address: publishing a path nothing produced is a phantom mapping,
-//!   and it is refused here rather than discovered by a failing bundle.
-//! - A record without a digest: bytes that cannot be checked are not an artefact,
-//!   they are a directory name.
+//! - An absent address: publishing a path nothing produced is a phantom
+//!   mapping, and it is refused here rather than discovered by a failing
+//!   bundle.
+//! - A record without a digest: bytes that cannot be checked are not an
+//!   artefact, they are a directory name.
 
 use std::path::Path;
 
-use crate::Identity::Digest;
-use crate::Knowledge::{Database, Record};
 use Store::Table;
-use crate::Verify::Replay;
+
+use crate::{
+	Identity::Digest,
+	Knowledge::{Database, Record},
+	Verify::Replay,
+};
 
 /// Publish one artefact and return the record that was written.
 ///
-/// The digest and the write are `Store::Publish`'s: a second implementation of "what
-/// is this artefact's identity" is the duplication this workspace keeps removing.
+/// The digest and the write are `Store::Publish`'s: a second implementation of
+/// "what is this artefact's identity" is the duplication this workspace keeps
+/// removing.
 pub fn Fn(
 	Store:&Path,
 

@@ -3,32 +3,34 @@
 //! ## What this is
 //!
 //! A fixed-point loop over the store. Each round hashes the state, runs the
-//! transition if its input changed, and hashes again. It stops when the hash stops
-//! moving - that is the finished calculation - and it stops early if a hash repeats
-//! an earlier one, because that is oscillation, not convergence.
+//! transition if its input changed, and hashes again. It stops when the hash
+//! stops moving - that is the finished calculation - and it stops early if a
+//! hash repeats an earlier one, because that is oscillation, not convergence.
 //!
 //! ## Why it exists
 //!
-//! With a loop, the build needs no scheduler: every participant reads one state per
-//! round, and order stops mattering. A cycle is no longer a build-order puzzle - it
-//! either narrows to a fixed point or it oscillates, and both are observable.
+//! With a loop, the build needs no scheduler: every participant reads one state
+//! per round, and order stops mattering. A cycle is no longer a build-order
+//! puzzle - it either narrows to a fixed point or it oscillates, and both are
+//! observable.
 //!
 //! ## What it refuses
 //!
 //! - An unbounded loop: a `Cap` ends it, so a non-converging automaton reports
 //!   rather than spins.
-//! - Convergence claimed from a single round: the first round always changes the
-//!   state, so "settled" requires a round that changed nothing.
+//! - Convergence claimed from a single round: the first round always changes
+//!   the state, so "settled" requires a round that changed nothing.
 //! - Oscillation reported as success: a repeated state hash is a circular
 //!   dependency being surfaced, and it fails the verb.
 
-use std::collections::BTreeMap;
-use std::fmt;
-use std::path::Path;
+use std::{collections::BTreeMap, fmt, path::Path};
 
-use crate::Identity::Digest;
-use crate::Knowledge::{Database, Ingest, ReadOnly, Record};
 use Store::Table;
+
+use crate::{
+	Identity::Digest,
+	Knowledge::{Database, Ingest, ReadOnly, Record},
+};
 
 /// How many rounds a run may take before it is declared non-convergent.
 pub const Cap:u64 = 16;
@@ -69,12 +71,14 @@ impl fmt::Display for Outcome {
 
 /// Run the automaton until the state stops moving.
 ///
-/// `Facts` is the transition: when the fact's digest differs from the one the clock
-/// recorded, the round ingests it. When it is absent the loop still runs and settles
-/// immediately, which is the correct behaviour for a store with nothing to feed.
+/// `Facts` is the transition: when the fact's digest differs from the one the
+/// clock recorded, the round ingests it. When it is absent the loop still runs
+/// and settles immediately, which is the correct behaviour for a store with
+/// nothing to feed.
 pub fn Fn(Store:&Path, Facts:Option<&Path>) -> Result<Outcome, String> {
-	// The state before any round runs; each round is compared against the one before
-	// it, so "settled" means a round that produced no change - not a round that ran.
+	// The state before any round runs; each round is compared against the one
+	// before it, so "settled" means a round that produced no change - not a
+	// round that ran.
 	let mut Previous = State(Store)?;
 
 	let mut Seen:Vec<String> = vec![Previous.clone()];
@@ -159,13 +163,14 @@ pub fn State(Store:&Path) -> Result<String, String> {
 		return Ok(String::from("empty"));
 	}
 
-	let Store_ = ReadOnly::Type::Open(Store).map_err(|Each| format!("{Each}"))?;
+	let Store_ =
+		ReadOnly::Type::Open(Store).map_err(|Each| format!("{Each}"))?;
 
 	let mut Rows:BTreeMap<String, Vec<u8>> = BTreeMap::new();
 
-	// An absent table and an empty table are the same answer: this store holds no
-	// services. Treating absence as an error would make the first round of a fresh
-	// store fail instead of settling.
+	// An absent table and an empty table are the same answer: this store holds
+	// no services. Treating absence as an error would make the first round of a
+	// fresh store fail instead of settling.
 	for Each in Store_.Each(Table::Service).unwrap_or_default() {
 		Rows.insert(format!("service/{}", Each.0), Each.1);
 	}
@@ -178,8 +183,9 @@ pub fn State(Store:&Path) -> Result<String, String> {
 		Rows.insert(format!("claim/{}", Each.0), Each.1);
 	}
 
-	// The Clock table is deliberately excluded: it records *that* a round ran, so
-	// hashing it would make the state differ every round and the loop never settle.
+	// The Clock table is deliberately excluded: it records *that* a round ran,
+	// so hashing it would make the state differ every round and the loop never
+	// settle.
 
 	let mut Bytes:Vec<u8> = Vec::new();
 
@@ -202,10 +208,11 @@ fn Input(Facts:Option<&Path>) -> Result<String, String> {
 		None => Ok(String::new()),
 
 		Some(At) => {
-			let Bytes = std::fs::read(At).map_err(|Each| format!("{}: {Each}", At.display()))?;
+			let Bytes = std::fs::read(At)
+				.map_err(|Each| format!("{}: {Each}", At.display()))?;
 
 			Ok(Digest::Type::Fn(&Bytes).Text().to_string())
-		}
+		},
 	}
 }
 
@@ -215,18 +222,19 @@ fn Recorded(Store:&Path) -> Result<Option<String>, String> {
 		return Ok(None);
 	}
 
-	let Store_ = ReadOnly::Type::Open(Store).map_err(|Each| format!("{Each}"))?;
+	let Store_ =
+		ReadOnly::Type::Open(Store).map_err(|Each| format!("{Each}"))?;
 
 	// Likewise for the clock: no table means no round has been recorded.
 	match Store_.Read(Table::Clock, Table::ClockKey).unwrap_or(None) {
 		None => Ok(None),
 
 		Some(Bytes) => {
-			let Clock:Record::Clock::Type =
-				serde_json::from_slice(&Bytes).map_err(|Each| format!("{Each}"))?;
+			let Clock:Record::Clock::Type = serde_json::from_slice(&Bytes)
+				.map_err(|Each| format!("{Each}"))?;
 
 			Ok(Some(Clock.Input))
-		}
+		},
 	}
 }
 
@@ -235,7 +243,9 @@ fn Clock(Store:&Path, Clock:&Record::Clock::Type) -> Result<(), String> {
 	let Database = match Database::Type::Open(Store) {
 		Ok(Each) => Each,
 
-		Err(_) => Database::Type::Fn(Store).map_err(|Each| format!("{Each}"))?,
+		Err(_) => {
+			Database::Type::Fn(Store).map_err(|Each| format!("{Each}"))?
+		},
 	};
 
 	let Bytes = serde_json::to_vec(Clock).map_err(|Each| format!("{Each}"))?;

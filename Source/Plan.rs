@@ -13,13 +13,12 @@
 //!
 //! ## What it refuses
 //!
-//! - An unversioned plan: the schema is written and checked, so a reader refuses a
-//!   shape it does not know instead of guessing.
+//! - An unversioned plan: the schema is written and checked, so a reader
+//!   refuses a shape it does not know instead of guessing.
 //! - A selection with duplicate ids: a plan names each subject once, or the
 //!   reconciliation reports a difference that does not exist.
 
-use std::fmt;
-use std::path::Path;
+use std::{fmt, path::Path};
 
 use serde::{Deserialize, Serialize};
 
@@ -72,7 +71,9 @@ impl fmt::Display for Fault {
 
 			Fault::Read(Why) => write!(Form, "plan unreadable: {Why}"),
 
-			Fault::Schema(Found) => write!(Form, "plan declares `{Found}`, not `{SCHEMA}`"),
+			Fault::Schema(Found) => {
+				write!(Form, "plan declares `{Found}`, not `{SCHEMA}`")
+			},
 		}
 	}
 }

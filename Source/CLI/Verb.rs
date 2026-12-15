@@ -359,7 +359,8 @@ pub enum Enum {
 	/// Run the automaton until the state stops moving.
 	#[command(name = "Tick")]
 	Tick {
-		/// The fact each round consumes; omitted, the loop settles immediately.
+		/// The fact each round consumes; omitted, the loop settles
+		/// immediately.
 		#[arg(long = "Facts")]
 		Facts:Option<String>,
 

@@ -8,21 +8,23 @@
 //!
 //! ## Why it exists
 //!
-//! A replay that only counts files or compares sizes passes for the wrong reasons.
-//! Direct comparison cannot: two byte sequences are equal or they are not, and the
-//! report says which.
+//! A replay that only counts files or compares sizes passes for the wrong
+//! reasons. Direct comparison cannot: two byte sequences are equal or they are
+//! not, and the report says which.
 //!
 //! ## What it refuses
 //!
-//! - A truncated report presented as complete: `Truncated` is part of the result.
-//! - A path compared across separators: relative paths are normalised to `/`, so a
-//!   Windows-built tree and a POSIX-built tree compare by the same names.
+//! - A truncated report presented as complete: `Truncated` is part of the
+//!   result.
+//! - A path compared across separators: relative paths are normalised to `/`,
+//!   so a Windows-built tree and a POSIX-built tree compare by the same names.
 
-use std::collections::{BTreeMap, BTreeSet};
-use std::path::{Path, PathBuf};
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};
 
-use crate::Identity::Digest;
-use crate::Verify::Fault;
+use crate::{Identity::Digest, Verify::Fault};
 
 /// How many divergences are recorded before the report stops collecting them.
 pub const Cap:usize = 50;
@@ -59,6 +61,7 @@ pub struct Report {
 /// Compare two trees.
 pub fn Fn(A:&Path, B:&Path) -> Result<Report, Fault> {
 	let Left = Collect(A)?;
+
 	let Right = Collect(B)?;
 
 	let mut Keys:BTreeSet<&String> = BTreeSet::new();
@@ -68,17 +71,21 @@ pub fn Fn(A:&Path, B:&Path) -> Result<Report, Fault> {
 	}
 
 	let mut Divergences = Vec::new();
+
 	let mut Truncated = false;
 
 	for Key in &Keys {
 		let L = Left.get(*Key);
+
 		let R = Right.get(*Key);
 
 		let Same = match (L, R) {
-			(Some(One), Some(Two)) => match (std::fs::read(One), std::fs::read(Two)) {
-				(Ok(First), Ok(Second)) => First == Second,
+			(Some(One), Some(Two)) => {
+				match (std::fs::read(One), std::fs::read(Two)) {
+					(Ok(First), Ok(Second)) => First == Second,
 
-				_ => false,
+					_ => false,
+				}
 			},
 
 			_ => false,
@@ -117,10 +124,12 @@ pub fn Fn(A:&Path, B:&Path) -> Result<Report, Fault> {
 /// The digest of one side, or `absent` when the path is missing.
 fn Describe(One:Option<&PathBuf>) -> String {
 	match One {
-		Some(At) => match std::fs::read(At) {
-			Ok(Bytes) => Digest::Type::Fn(&Bytes).Text().to_string(),
+		Some(At) => {
+			match std::fs::read(At) {
+				Ok(Bytes) => Digest::Type::Fn(&Bytes).Text().to_string(),
 
-			Err(_) => String::from("unreadable"),
+				Err(_) => String::from("unreadable"),
+			}
 		},
 
 		None => String::from("absent"),
@@ -143,12 +152,18 @@ pub fn Collect(Root:&Path) -> Result<BTreeMap<String, PathBuf>, Fault> {
 	Ok(Out)
 }
 
-fn Walk(Base:&Path, One:&Path, Into:&mut BTreeMap<String, PathBuf>) -> Result<(), Fault> {
+fn Walk(
+	Base:&Path,
+	One:&Path,
+	Into:&mut BTreeMap<String, PathBuf>,
+) -> Result<(), Fault> {
 	let Entries = std::fs::read_dir(One)
 		.map_err(|Each| Fault::Read(format!("{}: {Each}", One.display())))?;
 
 	for Each in Entries {
-		let Each = Each.map_err(|Problem| Fault::Read(format!("{}: {Problem}", One.display())))?;
+		let Each = Each.map_err(|Problem| {
+			Fault::Read(format!("{}: {Problem}", One.display()))
+		})?;
 
 		let Path = Each.path();
 

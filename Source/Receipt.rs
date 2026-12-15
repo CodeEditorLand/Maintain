@@ -2,29 +2,27 @@
 //!
 //! ## What this is
 //!
-//! A record of a tree as it was found: every file, its digest, and the verdict the
-//! observation supports. Written beside the plan it is compared against.
+//! A record of a tree as it was found: every file, its digest, and the verdict
+//! the observation supports. Written beside the plan it is compared against.
 //!
 //! ## Why it exists
 //!
 //! Expected is not actual. A plan states what should be there; a receipt states
-//! what is. Keeping them apart is what lets a build refuse stale bytes instead of
-//! overwriting the expectation with whatever it happened to find.
+//! what is. Keeping them apart is what lets a build refuse stale bytes instead
+//! of overwriting the expectation with whatever it happened to find.
 //!
 //! ## What it refuses
 //!
-//! - A receipt without a subject: an observation that cannot name what it observed
-//!   is not evidence.
-//! - A verdict invented by this module: it is passed in, so the verifier decides and
-//!   the receipt only records.
+//! - A receipt without a subject: an observation that cannot name what it
+//!   observed is not evidence.
+//! - A verdict invented by this module: it is passed in, so the verifier
+//!   decides and the receipt only records.
 
-use std::fmt;
-use std::path::Path;
+use std::{fmt, path::Path};
 
 use serde::{Deserialize, Serialize};
 
-use crate::Identity::Digest;
-use crate::Verify::Replay;
+use crate::{Identity::Digest, Verify::Replay};
 
 /// The schema this module writes.
 pub const SCHEMA:&str = "Land.Receipt/0";
@@ -70,7 +68,9 @@ impl fmt::Display for Fault {
 
 			Fault::Read(Why) => write!(Form, "receipt unreadable: {Why}"),
 
-			Fault::Schema(Found) => write!(Form, "receipt declares `{Found}`, not `{SCHEMA}`"),
+			Fault::Schema(Found) => {
+				write!(Form, "receipt declares `{Found}`, not `{SCHEMA}`")
+			},
 
 			Fault::Tree(Why) => write!(Form, "tree unreadable: {Why}"),
 		}
@@ -79,9 +79,9 @@ impl fmt::Display for Fault {
 
 /// Observe a tree and write the receipt.
 ///
-/// The walk is `Verify::Replay::Collect`, so a receipt and a verification compare
-/// the same population of files - two different walks would report a difference
-/// that is an artefact of the walk.
+/// The walk is `Verify::Replay::Collect`, so a receipt and a verification
+/// compare the same population of files - two different walks would report a
+/// difference that is an artefact of the walk.
 pub fn Write(
 	Path:&Path,
 
@@ -93,13 +93,14 @@ pub fn Write(
 
 	Verdict:&str,
 ) -> Result<Type, Fault> {
-	let Files = Replay::Collect(Tree).map_err(|Each| Fault::Tree(format!("{Each}")))?;
+	let Files =
+		Replay::Collect(Tree).map_err(|Each| Fault::Tree(format!("{Each}")))?;
 
 	let mut Observed = Vec::with_capacity(Files.len());
 
 	for (Id, At) in Files {
-		let Bytes =
-			std::fs::read(&At).map_err(|Each| Fault::Tree(format!("{}: {Each}", At.display())))?;
+		let Bytes = std::fs::read(&At)
+			.map_err(|Each| Fault::Tree(format!("{}: {Each}", At.display())))?;
 
 		Observed.push(Observed {
 			Id,
@@ -125,12 +126,13 @@ pub fn Write(
 	Persist(Path, &Receipt)
 }
 
-/// Observe a services fact: which services the tree actually implements, and the
-/// digest of each one's module.
+/// Observe a services fact: which services the tree actually implements, and
+/// the digest of each one's module.
 ///
-/// This is the receipt the substitution ladder compares against, because its ids
-/// are service ids. A tree receipt's ids are file paths, and a plan over services
-/// reconciled against it reports every row as missing - true, and useless.
+/// This is the receipt the substitution ladder compares against, because its
+/// ids are service ids. A tree receipt's ids are file paths, and a plan over
+/// services reconciled against it reports every row as missing - true, and
+/// useless.
 pub fn Observe(
 	Path:&Path,
 
@@ -142,7 +144,8 @@ pub fn Observe(
 
 	Facts:&Path,
 ) -> Result<Type, Fault> {
-	let Facts = crate::Resolve::Load(Facts).map_err(|Each| Fault::Tree(format!("{Each}")))?;
+	let Facts = crate::Resolve::Load(Facts)
+		.map_err(|Each| Fault::Tree(format!("{Each}")))?;
 
 	let mut Observed = Vec::with_capacity(Facts.Services.len());
 
@@ -152,16 +155,13 @@ pub fn Observe(
 		let Digest = match std::fs::read(&At) {
 			Ok(Bytes) => Digest::Type::Fn(&Bytes).Text().to_string(),
 
-			// A service whose module is absent is recorded as absent, not skipped:
-			// a row that vanishes is indistinguishable from a row that passed.
+			// A service whose module is absent is recorded as absent, not
+			// skipped: a row that vanishes is indistinguishable from a row that
+			// passed.
 			Err(_) => String::from("absent"),
 		};
 
-		Observed.push(Observed {
-			Id:Each.Id.clone(),
-
-			Digest,
-		});
+		Observed.push(Observed { Id:Each.Id.clone(), Digest });
 	}
 
 	Observed.sort_by(|A, B| A.Id.cmp(&B.Id));

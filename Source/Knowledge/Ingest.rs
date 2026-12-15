@@ -3,45 +3,50 @@
 //! ## What this is
 //!
 //! Reads a services fact and writes one `Service` record per service into the
-//! knowledge store, replacing the table so a record that disappeared from the fact
-//! disappears from the store.
+//! knowledge store, replacing the table so a record that disappeared from the
+//! fact disappears from the store.
 //!
 //! ## Why it exists
 //!
-//! A fact in `Target/` is one `rm` away from gone. The store gives the same fact a
-//! stable address that every verb can open without a flag, so a query does not have
-//! to be re-run to be asked again.
+//! A fact in `Target/` is one `rm` away from gone. The store gives the same
+//! fact a stable address that every verb can open without a flag, so a query
+//! does not have to be re-run to be asked again.
 //!
 //! ## What it refuses
 //!
-//! - A service without `Resolution`: a record whose key cannot name the mechanism
-//!   resolving it is an assertion, and an assertion cannot adapt.
-//! - An unknown fact schema: `Resolve::Load` checks it, and this module does not
-//!   guess a shape it was not promised.
+//! - A service without `Resolution`: a record whose key cannot name the
+//!   mechanism resolving it is an assertion, and an assertion cannot adapt.
+//! - An unknown fact schema: `Resolve::Load` checks it, and this module does
+//!   not guess a shape it was not promised.
 //! - A partial write: the metadata record and the rows are replaced in one
 //!   transaction, so a store never describes a fact it does not hold.
 
 use std::path::Path;
 
 use redb::TableDefinition;
-
-use crate::Knowledge::{Database, ReadOnly, Record};
 use Store::Table;
-use crate::Resolve;
+
+use crate::{
+	Knowledge::{Database, ReadOnly, Record},
+	Resolve,
+};
 
 /// The scope a store written by this verb declares.
 pub const SCOPE:&str = "global";
 
-/// Ingest a fact, replacing the service table. Returns how many records were written.
+/// Ingest a fact, replacing the service table. Returns how many records were
+/// written.
 pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 	let Facts_ = Resolve::Load(Facts).map_err(|Each| format!("{Each}"))?;
 
-	let mut Records:Vec<(String, Vec<u8>)> = Vec::with_capacity(Facts_.Services.len());
+	let mut Records:Vec<(String, Vec<u8>)> =
+		Vec::with_capacity(Facts_.Services.len());
 
 	for Each in &Facts_.Services {
 		let Resolution = Each.Resolution.as_ref().ok_or_else(|| {
 			format!(
-				"service `{}` has no Resolution; a record without one is an assertion",
+				"service `{}` has no Resolution; a record without one is an \
+				 assertion",
 				Each.Id
 			)
 		})?;
@@ -76,7 +81,8 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 
 		let Key = Record.Key().to_string();
 
-		let Bytes = serde_json::to_vec(&Record).map_err(|Each| format!("{Each}"))?;
+		let Bytes =
+			serde_json::to_vec(&Record).map_err(|Each| format!("{Each}"))?;
 
 		Records.push((Key, Bytes));
 	}
@@ -91,14 +97,17 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 		Projection:String::from("services"),
 	};
 
-	let MetadataBytes = serde_json::to_vec(&Metadata).map_err(|Each| format!("{Each}"))?;
+	let MetadataBytes =
+		serde_json::to_vec(&Metadata).map_err(|Each| format!("{Each}"))?;
 
 	// Open when the store exists, create it when it does not: `create` would
 	// truncate a store that already holds something.
 	let Database = match Database::Type::Open(Store) {
 		Ok(Each) => Each,
 
-		Err(_) => Database::Type::Fn(Store).map_err(|Each| format!("{Each}"))?,
+		Err(_) => {
+			Database::Type::Fn(Store).map_err(|Each| format!("{Each}"))?
+		},
 	};
 
 	let mut Entries:Vec<(
@@ -136,11 +145,10 @@ pub fn Show(Store:&Path) -> Result<(usize, Vec<String>), String> {
 		return Err(format!("store absent: `{}`", Store.display()));
 	}
 
-	let Store_ = ReadOnly::Type::Open(Store).map_err(|Each| format!("{Each}"))?;
+	let Store_ =
+		ReadOnly::Type::Open(Store).map_err(|Each| format!("{Each}"))?;
 
-	let Rows = Store_
-		.Each(Table::Service)
-		.map_err(|Each| format!("{Each}"))?;
+	let Rows = Store_.Each(Table::Service).map_err(|Each| format!("{Each}"))?;
 
 	let mut Keys:Vec<String> = Rows.into_iter().map(|(Key, _)| Key).collect();
 

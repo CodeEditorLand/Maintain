@@ -8,24 +8,22 @@
 //!
 //! ## Why it exists
 //!
-//! Reconcile is the last step of the loop and the first of the next one: the delta
-//! it reports becomes the next requirement. Without it a plan and a receipt are two
-//! documents nobody compares, and the loop has no edge back to its start.
+//! Reconcile is the last step of the loop and the first of the next one: the
+//! delta it reports becomes the next requirement. Without it a plan and a
+//! receipt are two documents nobody compares, and the loop has no edge back to
+//! its start.
 //!
 //! ## What it refuses
 //!
-//! - An empty expected digest treated as a match: a plan that expects nothing about
-//!   a subject cannot be satisfied or violated by it, so it is neither `Changed` nor
-//!   silently accepted.
+//! - An empty expected digest treated as a match: a plan that expects nothing
+//!   about a subject cannot be satisfied or violated by it, so it is neither
+//!   `Changed` nor silently accepted.
 //! - A receipt from another variant: comparing a plan for one product against
 //!   observations of another reports differences that are not defects.
 
-use std::collections::BTreeMap;
-use std::fmt;
-use std::path::Path;
+use std::{collections::BTreeMap, fmt, path::Path};
 
-use crate::Plan;
-use crate::Receipt;
+use crate::{Plan, Receipt};
 
 /// The three ways a receipt can differ from a plan.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -43,7 +41,9 @@ pub struct Delta {
 impl Delta {
 	/// True when the receipt satisfies the plan.
 	pub fn Empty(&self) -> bool {
-		self.Missing.is_empty() && self.Extra.is_empty() && self.Changed.is_empty()
+		self.Missing.is_empty()
+			&& self.Extra.is_empty()
+			&& self.Changed.is_empty()
 	}
 }
 
@@ -71,9 +71,11 @@ impl fmt::Display for Fault {
 
 /// Compare a plan with a receipt.
 pub fn Fn(PlanPath:&Path, ReceiptPath:&Path) -> Result<Delta, Fault> {
-	let Plan = Plan::Check(PlanPath).map_err(|Each| Fault::Plan(format!("{Each}")))?;
+	let Plan =
+		Plan::Check(PlanPath).map_err(|Each| Fault::Plan(format!("{Each}")))?;
 
-	let Receipt = Receipt::Show(ReceiptPath).map_err(|Each| Fault::Receipt(format!("{Each}")))?;
+	let Receipt = Receipt::Show(ReceiptPath)
+		.map_err(|Each| Fault::Receipt(format!("{Each}")))?;
 
 	if Plan.Variant != Receipt.Variant {
 		return Err(Fault::Variant(format!(
@@ -105,7 +107,7 @@ pub fn Fn(PlanPath:&Path, ReceiptPath:&Path) -> Result<Delta, Fault> {
 				if !Digest.is_empty() && Digest != Found {
 					Delta.Changed.push((*Id).to_string());
 				}
-			}
+			},
 		}
 	}
 

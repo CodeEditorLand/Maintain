@@ -2,28 +2,28 @@
 //!
 //! ## What this is
 //!
-//! Groups every published artefact by digest and reports the digests that appear
-//! under more than one key.
+//! Groups every published artefact by digest and reports the digests that
+//! appear under more than one key.
 //!
 //! ## Why it exists
 //!
-//! Keying artefacts by `Element/Kind` makes a duplicate *claim* impossible - a second
-//! publish replaces the first. It does not make duplicate *content* impossible: two
-//! Elements can publish the same bytes under different names and nothing complains.
-//! This is the query that complains.
+//! Keying artefacts by `Element/Kind` makes a duplicate *claim* impossible - a
+//! second publish replaces the first. It does not make duplicate *content*
+//! impossible: two Elements can publish the same bytes under different names
+//! and nothing complains. This is the query that complains.
 //!
 //! ## What it refuses
 //!
-//! - A digest of `absent`: a record whose bytes are missing is not a duplicate, it is
-//!   a broken record, and counting it as shared would hide that.
-//! - An empty store: reported as an error, because "no duplicates" and "nothing was
-//!   ever published" are different answers.
+//! - A digest of `absent`: a record whose bytes are missing is not a duplicate,
+//!   it is a broken record, and counting it as shared would hide that.
+//! - An empty store: reported as an error, because "no duplicates" and "nothing
+//!   was ever published" are different answers.
 
-use std::collections::BTreeMap;
-use std::path::Path;
+use std::{collections::BTreeMap, path::Path};
+
+use Store::Table;
 
 use crate::Knowledge::Ask;
-use Store::Table;
 
 /// One digest claimed by more than one key.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -44,10 +44,7 @@ pub fn Fn(Store:&Path) -> Result<Vec<Group>, String> {
 			continue;
 		}
 
-		ByDigest
-			.entry(Each.Digest.clone())
-			.or_default()
-			.push(Each.Key());
+		ByDigest.entry(Each.Digest.clone()).or_default().push(Each.Key());
 	}
 
 	let mut Out:Vec<Group> = ByDigest

@@ -2,14 +2,16 @@
 //!
 //! ## What this is
 //!
-//! The gate that turns "same inputs, same bytes" from a claim into a measurement.
-//! Two trees, compared byte for byte; a divergence names the path and both digests.
+//! The gate that turns "same inputs, same bytes" from a claim into a
+//! measurement. Two trees, compared byte for byte; a divergence names the path
+//! and both digests.
 //!
 //! ## Why it exists
 //!
 //! Every other property rests on the derivation being a function: substitution,
-//! provenance, quarantine, the Plan as a lockfile. If two runs differ, those are
-//! measuring noise. So the comparison is a verb, and its report is a receipt.
+//! provenance, quarantine, the Plan as a lockfile. If two runs differ, those
+//! are measuring noise. So the comparison is a verb, and its report is a
+//! receipt.
 //!
 //! ## What it refuses
 //!
@@ -43,6 +45,9 @@ impl fmt::Display for Fault {
 }
 
 /// Compare two trees and report the first divergences.
-pub fn Fn(A:&std::path::Path, B:&std::path::Path) -> Result<Replay::Report, Fault> {
+pub fn Fn(
+	A:&std::path::Path,
+	B:&std::path::Path,
+) -> Result<Replay::Report, Fault> {
 	Replay::Fn(A, B)
 }
