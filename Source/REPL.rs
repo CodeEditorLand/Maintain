@@ -975,6 +975,12 @@ fn Dispatch(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 				}
 			},
 
+			"aliases" => {
+				for (Capability, Types) in Store::Feature::Type_Aliases {
+					println!("{:<16} → {}", Capability, Types.join(", "));
+				}
+			},
+
 			"type" => {
 				if Words.len() < 2 {
 					println!("usage: type <Name>");
@@ -1123,6 +1129,7 @@ mod Commands {
 				"feature" => "one feature with its rails resolved to states",
 				"code" => "typed code mode (type/member/hole/schema/meaning/feature/when/land/walk)",
 				"type" => "one VSCode declaration (members, extends, holes)",
+				"aliases" => "capability -> VSCode type aliases used by Feature::Derive",
 				"walk" => "meaning walk over Store::Schema (type -> members/extends -> types)",
 				"selection" => "Store::Selection rows (active composition, destination)",
 				"diff" => "rails + manifest + keys drift against the reducer",
