@@ -508,6 +508,70 @@ fn Dispatch(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 				}
 			},
 
+			"eval" => {
+				if Words.len() < 2 {
+					println!("usage: eval <key>  (Element name, or Family/Id)");
+
+					return Ok(());
+				}
+
+				println!("{}", Store::Eval::Fn(&Path, &Words[1..].join("/"))?);
+			},
+
+			"keys" => {
+				let Rows = Store::Keys::Read(&Path).unwrap_or_default();
+
+				let Filter = Words.get(1).copied().unwrap_or("").to_lowercase();
+
+				if Filter.is_empty() {
+					let mut Families:std::collections::BTreeMap<String, usize> = std::collections::BTreeMap::new();
+
+					for Each in &Rows {
+						*Families.entry(Each.Family.clone()).or_insert(0) += 1;
+					}
+
+					println!("{} key(s) in {} families", Rows.len(), Families.len());
+
+					for (Family, Count) in Families {
+						println!("  {:<14} {}", Family, Count);
+					}
+				} else {
+					let Hits:Vec<_> = Rows
+						.iter()
+						.filter(|Each| Each.Family.to_lowercase().contains(&Filter))
+						.collect();
+
+					println!("{} key(s) in family `{}`", Hits.len(), Words[1]);
+
+					for Each in Hits.iter().take(40) {
+						println!("  {:<14} {:<44} {}", Each.Family, Each.Id, Each.Source);
+					}
+				}
+			},
+
+			"key" => {
+				if Words.len() < 2 {
+					println!("usage: key <needle>");
+
+					return Ok(());
+				}
+
+				let Needle = Words[1].to_lowercase();
+
+				let Rows = Store::Keys::Read(&Path).unwrap_or_default();
+
+				let Hits:Vec<_> = Rows
+					.iter()
+					.filter(|Each| Each.Id.to_lowercase().contains(&Needle))
+					.collect();
+
+				println!("{} key(s) matching `{}`", Hits.len(), Words[1]);
+
+				for Each in Hits.iter().take(40) {
+					println!("  {:<14} {:<44} {}", Each.Family, Each.Id, Each.Source);
+				}
+			},
+
 			"checks" => {
 				let Rows = Store::Check::Read(&Path).unwrap_or_default();
 
@@ -674,7 +738,7 @@ fn Dispatch(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 
 			"project" => {
 				if Words.len() < 2 {
-					println!("usage: project <Element>  (Mountain, Cocoon, Wind, Sky, Maintain, Store)");
+					println!("usage: project <Element|all>  (Mountain, Cocoon, Wind, Sky, Maintain, Store)");
 
 					return Ok(());
 				}
@@ -683,6 +747,8 @@ fn Dispatch(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 
 				let Dir = match Words[1] {
 					"Store" => Root.join("Shared").join("Store"),
+
+					"all" | "All" => Root.clone(),
 
 					Other => Root.join("Element").join(Other),
 				};
@@ -805,6 +871,24 @@ fn Dispatch(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 							Drift += 1;
 						},
 					}
+				}
+
+				let Stored = Store::Keys::Read(&Path).unwrap_or_default();
+
+				let Derived = Store::Keys::Collect(&Path).unwrap_or_default();
+
+				let Stored_Keys:std::collections::BTreeSet<String> =
+					Stored.iter().map(|Each| Each.Key()).collect();
+
+				let Derived_Keys:std::collections::BTreeSet<String> =
+					Derived.iter().map(|Each| Each.Key()).collect();
+
+				let Key_Drift = Stored_Keys.symmetric_difference(&Derived_Keys).count();
+
+				if Key_Drift > 0 {
+					println!("~ keys drift {} (missing or stale keys)", Key_Drift);
+
+					Drift += Key_Drift;
 				}
 
 				println!("diff {}: {} drift(s)", Active.Composition, Drift);
@@ -1004,8 +1088,8 @@ fn Help() {
 	println!("  reducers              Store::Reducer rows (id, element, kind, reads, writes)");
 	println!("  features [filter]     Store::Feature rows (capability, reducer, macro, checks, rails)");
 	println!("  feature <id>          one feature with its rails resolved to states");
-	println!("  reduce <reducer>      run Rail::Reduce | Manifest::Derive_From_Rails | Check::Run");
-	println!("  project <Element>     render Element Model projections from the store (+ receipt)");
+	println!("  reduce <reducer>      run a registered reducer (Store::Reducer::Run)");
+	println!("  project <Element|all> render Element Model projections from the store (+ receipt)");
 	println!("  verify <composition> <binary>  artefact gate: manifest vs binary (+ receipt)");
 	println!("  manifest <composition> expected manifest from rails (included/forbidden)");
 	println!("  code                  typed code mode (or `: <form>` one-shot; see code help)");
@@ -1013,6 +1097,9 @@ fn Help() {
 	println!("  walk <Name>           meaning walk over Store::Schema (type -> members/extends -> types)");
 	println!("  selection             Store::Selection rows (active composition, destination)");
 	println!("  diff                  rails + manifest drift against the reducer (emulator diff)");
+	println!("  eval <key>            the value behind a key: Element[/family] or Family/Id");
+	println!("  keys [family]         Store::Keys rows (derived key space: families + counts)");
+	println!("  key <needle>          keys whose id contains the needle (any family)");
 	println!("  checks                Store::Check rows (id, severity, subject, message)");
 	println!("  cascade               run reducers to fixed point (Rail::Reduce -> Manifest -> Check::Run)");
 	println!("  check                 run the checks (compiler-style diagnostics)");
@@ -1121,3 +1208,5 @@ fn Machine(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 
 	Ok(())
 }
+
+
