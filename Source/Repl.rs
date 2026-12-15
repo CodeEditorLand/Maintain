@@ -432,6 +432,60 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 				}
 			},
 
+			"diff" => {
+				let Active = Store::Selection::Active(&Path)?;
+
+				let Capabilities = Store::Capability::Read(&Path)?;
+
+				let Compositions = Store::Composition::Read(&Path)?;
+
+				let Routes = Store::Route::Read(&Path)?;
+
+				let Rails = Store::Rail::Read(&Path).unwrap_or_default();
+
+				let (Expected, _) = Store::Rail::Reduce(&Capabilities, &Compositions, &Routes, &Active.Composition, &Rails)?;
+
+				let mut Drift = 0;
+
+				for One in &Expected {
+					match Rails.iter().find(|Each| Each.Id == One.Id) {
+						Some(Found) if Found.State == One.State => {},
+
+						Some(Found) => {
+							println!("~ {} {} -> {}", One.Id, Found.State, One.State);
+
+							Drift += 1;
+						},
+
+						None => {
+							println!("+ {} {}", One.Id, One.State);
+
+							Drift += 1;
+						},
+					}
+				}
+
+				let Manifests = Store::Manifest::Read(&Path).unwrap_or_default();
+
+				if let Some(Composition) = Compositions.iter().find(|Each| Each.Id == Active.Composition) {
+					let (Fresh, _) = Store::Rail::Reduce(&Capabilities, &Compositions, &Routes, &Composition.Id, &[])?;
+
+					let Expected_Manifest = Store::Manifest::Derive_From_Rails(Composition, &Fresh, &Capabilities, &Routes);
+
+					match Manifests.iter().find(|Each| Each.Composition == Composition.Id) {
+						Some(Found) if *Found == Expected_Manifest => {},
+
+						_ => {
+							println!("~ manifest {} stale", Composition.Id);
+
+							Drift += 1;
+						},
+					}
+				}
+
+				println!("diff {}: {} drift(s)", Active.Composition, Drift);
+			},
+
 			"machines" => {
 				for Each in Store::Machine::Read(&Path)? {
 					println!("{}: {} --{}--> {} (guard {})", Each.Machine, Each.From, Each.Event, Each.To, Each.Guard);
@@ -501,6 +555,7 @@ fn Help() {
 	println!("  features              Store::Feature rows (capability, reducer, macro, checks, rails)");
 	println!("  reduce <reducer>      run Rail::Reduce | Manifest::Derive_From_Rails | Check::Run");
 	println!("  manifest <composition> expected manifest from rails (included/forbidden)");
+	println!("  diff                  rails + manifest drift against the reducer (emulator diff)");
 	println!("  check                 run the checks (compiler-style diagnostics)");
 	println!("  diagnostics           last diagnostics");
 	println!("  reductions            reducer event journal");
