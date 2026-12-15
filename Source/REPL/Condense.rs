@@ -87,7 +87,7 @@ pub fn Fn(Store:&Path, Element:&str, Predicate:&str) -> Result<(), String> {
 
 			if let Ok(Statuses) = Handle.statuses(Some(&mut Options)) {
 				for Entry in Statuses.iter() {
-					let Some(Path) = Entry.path() else {
+					let Ok(Path) = Entry.path() else {
 						continue;
 					};
 
