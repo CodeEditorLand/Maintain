@@ -307,14 +307,14 @@ fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
 
 	// Print the CLI aliases, when the file declares any.
 	match &Config.CLI {
-		Some(CliConfig) => {
-			match CliConfig.ProfileAliases.is_empty() {
+		Some(CLIConfig) => {
+			match CLIConfig.ProfileAliases.is_empty() {
 				true => {},
 
 				false => {
 					println!("\nProfile Aliases:");
 
-					for (AliasName, Target) in &CliConfig.ProfileAliases {
+					for (AliasName, Target) in &CLIConfig.ProfileAliases {
 						println!("  {:<10} -> {}", AliasName.cyan(), Target);
 					}
 				},
@@ -735,8 +735,8 @@ fn Print(EnvironmentVariables:&HashMap<String, String>) {
 /// Resolve a profile name, following an alias when the file has one.
 fn Alias(Name:&str, Config:&Configuration::Struct) -> String {
 	match &Config.CLI {
-		Some(CliConfig) => {
-			match CliConfig.ProfileAliases.get(Name) {
+		Some(CLIConfig) => {
+			match CLIConfig.ProfileAliases.get(Name) {
 				Some(Resolved) => {
 					return Resolved.clone();
 				},

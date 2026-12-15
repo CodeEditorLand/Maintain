@@ -223,3 +223,113 @@ fn same_parent_tree_and_message_is_the_same_static_commit() {
 
 	let _ = fs::remove_dir_all(&Second);
 }
+
+#[test]
+fn condense_regenerates_records_and_commits_only_changed_projections() {
+	let At = Scratch("condense");
+
+	let Handle = Opened(&At);
+
+	Seed(
+		&Handle,
+		&At,
+		&[
+			("Policy.json", "{}\n"),
+			("Element/X/Model/Features.md", "old\n"),
+		],
+	);
+
+	let Store = At.join("Target").join("Knowledge.redb");
+
+	fs::create_dir_all(At.join("Target")).expect("target dir");
+
+	Store::Change::Write(&Store, &[]).expect("store");
+
+	// The root is resolved from MAINTAIN_ROOT; this is the only test in this
+	// binary that sets it.
+	unsafe {
+		std::env::set_var("MAINTAIN_ROOT", &At);
+	}
+
+	let Outcome = Maintain::REPL::Condense::Fn(
+		&Store,
+		"X",
+		"condense test predicate",
+	);
+
+	unsafe {
+		std::env::remove_var("MAINTAIN_ROOT");
+	}
+
+	Outcome.expect("condense");
+
+	let Head = Handle.head().expect("head").peel_to_commit().expect("commit");
+
+	assert_eq!(
+		Head.message().expect("message"),
+		"condense(X): 1 file(s)"
+	);
+
+	assert_eq!(Head.author().name().expect("author name"), "Store");
+
+	assert_eq!(
+		Head.author().email().expect("author email"),
+		"Store@Editor.Land"
+	);
+
+	let Tree = Head.tree().expect("tree");
+
+	let Features = Tree
+		.get_path(Path::new("Element/X/Model/Features.md"))
+		.expect("path")
+		.to_object(&Handle)
+		.expect("object");
+
+	let Rendered = Features.as_blob().expect("blob").content();
+
+	assert_ne!(Rendered, b"old\n", "the projection must be regenerated");
+
+	let Rows = Store::Change::Read(&Store).expect("changes");
+
+	assert_eq!(Rows.len(), 1, "one row for the one changed projection");
+
+	assert_eq!(Rows[0].Path, "Element/X/Model/Features.md");
+
+	assert_eq!(Rows[0].Predicate, "condense test predicate");
+
+	assert_eq!(Rows[0].Verdict, "landed");
+
+	assert_eq!(Rows[0].Gate, "Store::Model::Gate");
+
+	let Before_Oid = Head.id();
+
+	// A second condense with the same store renders the same bytes: no row,
+	// no commit.
+	unsafe {
+		std::env::set_var("MAINTAIN_ROOT", &At);
+	}
+
+	let Again = Maintain::REPL::Condense::Fn(
+		&Store,
+		"X",
+		"condense test predicate",
+	);
+
+	unsafe {
+		std::env::remove_var("MAINTAIN_ROOT");
+	}
+
+	Again.expect("condense again");
+
+	let Head = Handle.head().expect("head").peel_to_commit().expect("commit");
+
+	assert_eq!(Head.id(), Before_Oid, "unchanged projection must not commit");
+
+	assert_eq!(
+		Store::Change::Read(&Store).expect("changes").len(),
+		1,
+		"unchanged projection must not add a row"
+	);
+
+	let _ = fs::remove_dir_all(&At);
+}
