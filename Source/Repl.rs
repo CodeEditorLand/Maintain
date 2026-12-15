@@ -37,7 +37,7 @@ fn Store_Path(Store:Option<String>) -> Result<PathBuf, String> {
 pub fn Fn(Store:Option<String>) -> Result<(), String> {
 	let Path = Store_Path(Store)?;
 
-	println!("Land REPL — store {}", Path.display());
+	println!("Land REPL - store {}", Path.display());
 
 	println!("type `help` for commands; `quit` to leave");
 

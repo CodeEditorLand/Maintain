@@ -539,7 +539,7 @@ fn Walk(Store:&Path, Rest:&str) -> Result<(), String> {
 	}
 
 	if Edges.len() > 40 {
-		println!("  … {} more edge(s)", Edges.len() - 40);
+		println!("  ... {} more edge(s)", Edges.len() - 40);
 	}
 
 	if !Holes.is_empty() {
