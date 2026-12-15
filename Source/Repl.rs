@@ -299,6 +299,133 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 				}
 			},
 
+			"reducers" => {
+				for Each in [
+					("Rail::Reduce", "Rail,Capability,Composition,Route,Selection", "Rail,Touch,Reduction"),
+					("Manifest::Derive_From_Rails", "Rail,Capability,Route,Composition", "Manifest"),
+					("Check::Run", "Rail,Capability,Composition,Route,Selection,Subscription,Manifest", "Diagnostic"),
+				] {
+					println!("{:<30} reads {:<64} writes {}", Each.0, Each.1, Each.2);
+				}
+			},
+
+			"reduce" => {
+				if Words.len() < 2 {
+					println!("usage: reduce <reducer> (reducers)");
+
+					continue;
+				}
+
+				match Words[1] {
+					"Rail::Reduce" => {
+						let Active = Store::Selection::Active(&Path)?;
+
+						let Capabilities = Store::Capability::Read(&Path)?;
+
+						let Compositions = Store::Composition::Read(&Path)?;
+
+						let Routes = Store::Route::Read(&Path)?;
+
+						let Existing = Store::Rail::Read(&Path).unwrap_or_default();
+
+						let (Rails, Touches) = Store::Rail::Reduce(&Capabilities, &Compositions, &Routes, &Active.Composition, &Existing)?;
+
+						Store::Rail::Write(&Path, &Rails)?;
+
+						Store::Rail::Write_Touches(&Path, &Touches)?;
+
+						let Digest = Store::Model::Digest_Of(
+							&Rails.iter().map(|Each| format!("{}={}", Each.Id, Each.State)).collect::<Vec<_>>().join(";"),
+						);
+
+						let Touch_Keys:Vec<String> = Touches.iter().map(|Each| format!("{}#{}", Each.Rail, Each.Seq)).collect();
+
+						let Seq = Store::Reduction::Append(&Path, "Rail::Reduce", &Digest, &Touch_Keys)?;
+
+						println!("reduce Rail::Reduce → {} rail(s), {} touch(es), reduction {:?}", Rails.len(), Touches.len(), Seq);
+					},
+
+					"Manifest::Derive_From_Rails" => {
+						let Capabilities = Store::Capability::Read(&Path)?;
+
+						let Compositions = Store::Composition::Read(&Path)?;
+
+						let Routes = Store::Route::Read(&Path)?;
+
+						let Manifests:Vec<Store::Manifest::Type> = Compositions
+							.iter()
+							.map(|One| {
+								let (Rails, _) = Store::Rail::Reduce(&Capabilities, &Compositions, &Routes, &One.Id, &[]).expect("reduces rails");
+
+								Store::Manifest::Derive_From_Rails(One, &Rails, &Capabilities, &Routes)
+							})
+							.collect();
+
+						Store::Manifest::Write(&Path, &Manifests)?;
+
+						let Digest = Store::Model::Digest_Of(
+							&Manifests.iter().map(|Each| format!("{}|{}|{}", Each.Composition, Each.Included.join(","), Each.Forbidden.join(","))).collect::<Vec<_>>().join(";"),
+						);
+
+						let Seq = Store::Reduction::Append(&Path, "Manifest::Derive_From_Rails", &Digest, &[])?;
+
+						println!("reduce Manifest::Derive_From_Rails → {} manifest(s), reduction {:?}", Manifests.len(), Seq);
+					},
+
+					"Check::Run" => {
+						let Diagnostics = Store::Check::Run(&Path)?;
+
+						let Digest = Store::Model::Digest_Of(
+							&Diagnostics.iter().map(|Each| format!("{}@{}", Each.Check, Each.Subject)).collect::<Vec<_>>().join(";"),
+						);
+
+						let Seq = Store::Reduction::Append(&Path, "Check::Run", &Digest, &[])?;
+
+						println!("reduce Check::Run → {} diagnostic(s), reduction {:?}", Diagnostics.len(), Seq);
+
+						for Each in &Diagnostics {
+							println!("{}[{}]: {} at {}", Each.Severity.to_lowercase(), Each.Check, Each.Message, Each.Subject);
+						}
+					},
+
+					Other => println!("refused: unknown reducer `{Other}` (try `reducers`)"),
+				}
+			},
+
+			"manifest" => {
+				if Words.len() < 2 {
+					println!("usage: manifest <composition>");
+
+					continue;
+				}
+
+				let Capabilities = Store::Capability::Read(&Path)?;
+
+				let Compositions = Store::Composition::Read(&Path)?;
+
+				let Routes = Store::Route::Read(&Path)?;
+
+				let Some(Composition) = Compositions.iter().find(|Each| Each.Id == Words[1]) else {
+					println!("composition `{}` is absent", Words[1]);
+
+					continue;
+				};
+
+				let (Rails, _) = Store::Rail::Reduce(&Capabilities, &Compositions, &Routes, &Composition.Id, &[])?;
+
+				let Manifest = Store::Manifest::Derive_From_Rails(Composition, &Rails, &Capabilities, &Routes);
+
+				println!("manifest {} · included {} forbidden {}", Manifest.Composition, Manifest.Included.len(), Manifest.Forbidden.len());
+
+				for Each in Manifest.Included.iter().take(8) {
+					println!("  included  {Each}");
+				}
+
+				for Each in Manifest.Forbidden.iter().take(12) {
+					println!("  forbidden {Each}");
+				}
+			},
+
 			"machines" => {
 				for Each in Store::Machine::Read(&Path)? {
 					println!("{}: {} --{}--> {} (guard {})", Each.Machine, Each.From, Each.Event, Each.To, Each.Guard);
@@ -364,6 +491,9 @@ fn Help() {
 	println!("  touches               rail touch journal");
 	println!("  select <composition>  switch the active composition, reduce rails");
 	println!("  emulate               show cfg flags + route rails the build would use");
+	println!("  reducers              the registered reducers and their reads/writes");
+	println!("  reduce <reducer>      run Rail::Reduce | Manifest::Derive_From_Rails | Check::Run");
+	println!("  manifest <composition> expected manifest from rails (included/forbidden)");
 	println!("  check                 run the checks (compiler-style diagnostics)");
 	println!("  diagnostics           last diagnostics");
 	println!("  reductions            reducer event journal");
