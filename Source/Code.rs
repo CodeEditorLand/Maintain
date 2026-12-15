@@ -2,23 +2,24 @@
 //!
 //! ## What this is
 //!
-//! A small typed grammar over the store's derived knowledge: ask about a type the
-//! VSCode source declares, a member of it, a typed hole (a name the store cannot
-//! resolve), the meaning of a TypeScript snippet, or the feature+rail a type would
-//! extract to. Entered with `code` (a mode with `code>` prompt, `exit` leaves) or
-//! one-shot with a leading `:`.
+//! A small typed grammar over the store's derived knowledge: ask about a type
+//! the VSCode source declares, a member of it, a typed hole (a name the store
+//! cannot resolve), the meaning of a TypeScript snippet, or the feature+rail a
+//! type would extract to. Entered with `code` (a mode with `code>` prompt,
+//! `exit` leaves) or one-shot with a leading `:`.
 //!
 //! ## Why it exists
 //!
-//! The REPL answers questions about the build; code mode answers questions about
-//! types - "what is IFileService", "what does `export interface X { a: number }`
-//! mean here", "which type did you mean by `FileServ?`" - so a type can be turned
-//! into a feature + rail without leaving the store.
+//! The REPL answers questions about the build; code mode answers questions
+//! about types - "what is IFileService", "what does `export interface X { a:
+//! number }` mean here", "which type did you mean by `FileServ?`" - so a type
+//! can be turned into a feature + rail without leaving the store.
 //!
 //! ## What it refuses
 //!
 //! - An unknown form: named with the form list.
-//! - A name the store does not hold: an explicit hole with candidates, never a guess.
+//! - A name the store does not hold: an explicit hole with candidates, never a
+//!   guess.
 
 use std::path::Path;
 
@@ -30,11 +31,12 @@ pub fn Eval(Store:&Path, Line:&str) -> Result<(), String> {
 		return Ok(());
 	}
 
-	let (Form, Rest) = match Trimmed.find(|Ch:char| Ch.is_whitespace() || Ch == '(') {
-		Some(At) => (&Trimmed[..At], Trimmed[At..].trim()),
+	let (Form, Rest) =
+		match Trimmed.find(|Ch:char| Ch.is_whitespace() || Ch == '(') {
+			Some(At) => (&Trimmed[..At], Trimmed[At..].trim()),
 
-		None => (Trimmed, ""),
-	};
+			None => (Trimmed, ""),
+		};
 
 	match Form {
 		"help" | "?" => Help(),
@@ -57,22 +59,60 @@ pub fn Eval(Store:&Path, Line:&str) -> Result<(), String> {
 
 		"walk" => Walk(Store, Rest)?,
 
-		Other => println!("code: unknown form `{Other}` (forms: type, member, hole, schema, meaning, feature, help)"),
+		Other => {
+			println!(
+				"code: unknown form `{Other}` (forms: type, member, hole, \
+				 schema, meaning, feature, help)"
+			)
+		},
 	}
 
 	Ok(())
 }
 
 fn Help() {
-	println!("code> type <Name>            the declaration, its members, extends and holes");
+	println!(
+		"code> type <Name>            the declaration, its members, extends \
+		 and holes"
+	);
+
 	println!("code> member <Type>.<Name>   one member of a declaration");
-	println!("code> hole <prefix>          typed hole: candidate declarations for a partial name");
-	println!("code> schema <prefix>        list matching declarations (kind, name, module:line)");
-	println!("code> meaning <typescript>   what a TypeScript snippet declares and whether VSCode has it");
-	println!("code> feature <Name>         the feature + rails a declaration would extract to");
-	println!("code> when <flag>            our own syntax: `when(\"flag\")` → rail state + subscription");
-	println!("code> land <rust snippet>    our own syntax: Rust items + every `when(...)` flag resolved");
-	println!("code> walk <Name>            walk the meaning graph: type → members/extends → referenced types");
+
+	println!(
+		"code> hole <prefix>          typed hole: candidate declarations for \
+		 a partial name"
+	);
+
+	println!(
+		"code> schema <prefix>        list matching declarations (kind, name, \
+		 module:line)"
+	);
+
+	println!(
+		"code> meaning <typescript>   what a TypeScript snippet declares and \
+		 whether VSCode has it"
+	);
+
+	println!(
+		"code> feature <Name>         the feature + rails a declaration would \
+		 extract to"
+	);
+
+	println!(
+		"code> when <flag>            our own syntax: `when(\"flag\")` → rail \
+		 state + subscription"
+	);
+
+	println!(
+		"code> land <rust snippet>    our own syntax: Rust items + every \
+		 `when(...)` flag resolved"
+	);
+
+	println!(
+		"code> walk <Name>            walk the meaning graph: type → \
+		 members/extends → referenced types"
+	);
+
 	println!("code> exit                   leave code mode");
 }
 
@@ -110,13 +150,20 @@ fn Type(Store:&Path, Rest:&str) -> Result<(), String> {
 				Each.Module,
 				Each.Line.unwrap_or(0),
 				Each.Side,
-				if Each.Extends.is_empty() { String::from("-") } else { Each.Extends.join(",") },
+				if Each.Extends.is_empty() {
+					String::from("-")
+				} else {
+					Each.Extends.join(",")
+				},
 				Each.Members.len(),
 				Each.Holes.len()
 			);
 
 			for Member in Each.Members.iter().take(24) {
-				println!("  {:<10} {:<24} {}", Member.Kind, Member.Name, Member.Signature);
+				println!(
+					"  {:<10} {:<24} {}",
+					Member.Kind, Member.Name, Member.Signature
+				);
 			}
 
 			if Each.Members.len() > 24 {
@@ -124,7 +171,10 @@ fn Type(Store:&Path, Rest:&str) -> Result<(), String> {
 			}
 
 			for Hole in Each.Holes.iter().take(12) {
-				println!("  hole       expected={} text={}", Hole.Expected, Hole.Text);
+				println!(
+					"  hole       expected={} text={}",
+					Hole.Expected, Hole.Text
+				);
 			}
 		},
 
@@ -149,8 +199,13 @@ fn Member(Store:&Path, Rest:&str) -> Result<(), String> {
 		return Hole(Store, Name);
 	};
 
-	if let Some(Member) = Each.Members.iter().find(|Member| Member.Name == Wanted) {
-		println!("{} {}.{} {:<10} {}", Each.Kind, Each.Name, Member.Name, Member.Kind, Member.Signature);
+	if let Some(Member) =
+		Each.Members.iter().find(|Member| Member.Name == Wanted)
+	{
+		println!(
+			"{} {}.{} {:<10} {}",
+			Each.Kind, Each.Name, Member.Name, Member.Kind, Member.Signature
+		);
 
 		return Ok(());
 	}
@@ -158,16 +213,25 @@ fn Member(Store:&Path, Rest:&str) -> Result<(), String> {
 	let Candidates:Vec<&Store::Schema::Member> = Each
 		.Members
 		.iter()
-		.filter(|Member| Member.Name.to_lowercase().contains(&Wanted.to_lowercase()))
+		.filter(|Member| {
+			Member.Name.to_lowercase().contains(&Wanted.to_lowercase())
+		})
 		.collect();
 
 	if Candidates.is_empty() {
-		println!("hole: {} has no member `{Wanted}` (members: {})", Each.Name, Each.Members.len());
+		println!(
+			"hole: {} has no member `{Wanted}` (members: {})",
+			Each.Name,
+			Each.Members.len()
+		);
 	} else {
 		println!("hole: {} has no member `{Wanted}`; candidates:", Each.Name);
 
 		for Member in Candidates.iter().take(12) {
-			println!("  {:<10} {:<24} {}", Member.Kind, Member.Name, Member.Signature);
+			println!(
+				"  {:<10} {:<24} {}",
+				Member.Kind, Member.Name, Member.Signature
+			);
 		}
 	}
 
@@ -201,7 +265,13 @@ fn Hole(Store:&Path, Rest:&str) -> Result<(), String> {
 	println!("hole `{Prefix}?` → {} candidate(s)", Hits.len());
 
 	for Each in Hits.iter().take(12) {
-		println!("  {:<10} {:<36} {}:{}", Each.Kind, Each.Name, Each.Module, Each.Line.unwrap_or(0));
+		println!(
+			"  {:<10} {:<36} {}:{}",
+			Each.Kind,
+			Each.Name,
+			Each.Module,
+			Each.Line.unwrap_or(0)
+		);
 	}
 
 	Ok(())
@@ -220,7 +290,13 @@ fn Schema(Store:&Path, Rest:&str) -> Result<(), String> {
 	println!("{} declaration(s) matching `{}`", Hits.len(), Rest.trim());
 
 	for Each in Hits.iter().take(20) {
-		println!("  {:<10} {:<36} {}:{}", Each.Kind, Each.Name, Each.Module, Each.Line.unwrap_or(0));
+		println!(
+			"  {:<10} {:<36} {}:{}",
+			Each.Kind,
+			Each.Name,
+			Each.Module,
+			Each.Line.unwrap_or(0)
+		);
 	}
 
 	Ok(())
@@ -237,7 +313,13 @@ fn Meaning(Store:&Path, Rest:&str) -> Result<(), String> {
 
 	match Syntax::TypeScript::Fn(Snippet) {
 		Ok(Summary) => {
-			println!("{} · {} byte(s) · {} item(s) · {} import(s)", Summary.Language, Summary.Bytes, Summary.Items.len(), Summary.Imports.len());
+			println!(
+				"{} · {} byte(s) · {} item(s) · {} import(s)",
+				Summary.Language,
+				Summary.Bytes,
+				Summary.Items.len(),
+				Summary.Imports.len()
+			);
 
 			for Item in &Summary.Items {
 				let Known = Rows(Store)?
@@ -245,9 +327,24 @@ fn Meaning(Store:&Path, Rest:&str) -> Result<(), String> {
 					.find(|Each| Each.Name == Item.Name);
 
 				match Known {
-					Some(Each) => println!("  {:<8} {:<28} known: {} @ {}:{} ({} member(s))", Item.Kind, Item.Name, Each.Kind, Each.Module, Each.Line.unwrap_or(0), Each.Members.len()),
+					Some(Each) => {
+						println!(
+							"  {:<8} {:<28} known: {} @ {}:{} ({} member(s))",
+							Item.Kind,
+							Item.Name,
+							Each.Kind,
+							Each.Module,
+							Each.Line.unwrap_or(0),
+							Each.Members.len()
+						)
+					},
 
-					None => println!("  {:<8} {:<28} hole: not in the VSCode schema", Item.Kind, Item.Name),
+					None => {
+						println!(
+							"  {:<8} {:<28} hole: not in the VSCode schema",
+							Item.Kind, Item.Name
+						)
+					},
 				}
 			}
 
@@ -272,7 +369,9 @@ fn Feature(Store:&Path, Rest:&str) -> Result<(), String> {
 	}
 
 	let Some(Each) = One(Store, Name)? else {
-		println!("hole: `{Name}` is not in the schema; cannot propose a feature");
+		println!(
+			"hole: `{Name}` is not in the schema; cannot propose a feature"
+		);
 
 		return Ok(());
 	};
@@ -283,12 +382,18 @@ fn Feature(Store:&Path, Rest:&str) -> Result<(), String> {
 
 	let Capability = Capabilities
 		.iter()
-		.find(|One| One.Id == Each.Name || One.Id.eq_ignore_ascii_case(&Each.Name))
+		.find(|One| {
+			One.Id == Each.Name || One.Id.eq_ignore_ascii_case(&Each.Name)
+		})
 		.map(|One| One.Id.clone());
 
 	let Matching_Routes:Vec<String> = Routes
 		.iter()
-		.filter(|One| One.Handler == Each.Name || One.Command.ends_with(&Each.Name) || One.Command.contains(&Each.Name))
+		.filter(|One| {
+			One.Handler == Each.Name
+				|| One.Command.ends_with(&Each.Name)
+				|| One.Command.contains(&Each.Name)
+		})
 		.map(|One| format!("Route/{}", One.Command))
 		.collect();
 
@@ -313,7 +418,8 @@ fn Feature(Store:&Path, Rest:&str) -> Result<(), String> {
 	Rails.extend(Matching_Routes);
 
 	println!(
-		"proposed feature: Id={} Element={} Capability={} Reducer=Rail::Reduce Macro={}/Macro Checks=Rails_Current Rails={}",
+		"proposed feature: Id={} Element={} Capability={} \
+		 Reducer=Rail::Reduce Macro={}/Macro Checks=Rails_Current Rails={}",
 		Each.Name,
 		Element,
 		Capability.unwrap_or_else(|| String::from("hole")),
@@ -322,14 +428,17 @@ fn Feature(Store:&Path, Rest:&str) -> Result<(), String> {
 	);
 
 	if Rails.is_empty() {
-		println!("  hole: no capability or route names this declaration yet; derive the rail first");
+		println!(
+			"  hole: no capability or route names this declaration yet; \
+			 derive the rail first"
+		);
 	}
 
 	Ok(())
 }
 
-
-/// Our own syntax: `when("flag")` - resolve a rail flag to its capability, rail and subscription.
+/// Our own syntax: `when("flag")` - resolve a rail flag to its capability, rail
+/// and subscription.
 fn When(Store:&Path, Rest:&str) -> Result<(), String> {
 	let Raw = Rest.trim();
 
@@ -378,25 +487,30 @@ fn Resolve_Flag(Store:&Path, Flag:&str) -> Result<(), String> {
 				.unwrap_or_else(|| String::from("absent"));
 
 			println!(
-				"when(\"{Flag}\") → capability={} provided_by={} compiled={} rail={} subscribed={}",
+				"when(\"{Flag}\") → capability={} provided_by={} compiled={} \
+				 rail={} subscribed={}",
 				One.Id, One.Provided_By, One.Compiled, Rail, Subscribed
 			);
 		},
 
-		None => println!(
-			"hole: `{Flag}` names no capability (subscribed={Subscribed}); known flags: {}",
-			Capabilities
-				.iter()
-				.map(|Each| format!("land_cap_{}", Each.Feature))
-				.collect::<Vec<_>>()
-				.join(", ")
-		),
+		None => {
+			println!(
+				"hole: `{Flag}` names no capability \
+				 (subscribed={Subscribed}); known flags: {}",
+				Capabilities
+					.iter()
+					.map(|Each| format!("land_cap_{}", Each.Feature))
+					.collect::<Vec<_>>()
+					.join(", ")
+			)
+		},
 	}
 
 	Ok(())
 }
 
-/// Our own syntax: a Rust snippet read by `Syntax::Rust`; every `when("...")` resolved.
+/// Our own syntax: a Rust snippet read by `Syntax::Rust`; every `when("...")`
+/// resolved.
 fn Land(Store:&Path, Rest:&str) -> Result<(), String> {
 	let Snippet = Rest.trim();
 
@@ -408,7 +522,13 @@ fn Land(Store:&Path, Rest:&str) -> Result<(), String> {
 
 	match Syntax::Rust::Fn(Snippet) {
 		Ok(Summary) => {
-			println!("{} · {} byte(s) · {} item(s) · {} import(s)", Summary.Language, Summary.Bytes, Summary.Items.len(), Summary.Imports.len());
+			println!(
+				"{} · {} byte(s) · {} item(s) · {} import(s)",
+				Summary.Language,
+				Summary.Bytes,
+				Summary.Items.len(),
+				Summary.Imports.len()
+			);
 
 			for Item in &Summary.Items {
 				println!("  {:<8} {}", Item.Kind, Item.Name);
@@ -444,9 +564,9 @@ fn Land(Store:&Path, Rest:&str) -> Result<(), String> {
 	Ok(())
 }
 
-
-/// Walk the meaning graph: from a declaration, follow its extends and the type names its
-/// member signatures mention, up to depth 2, naming every unresolved reference as a hole.
+/// Walk the meaning graph: from a declaration, follow its extends and the type
+/// names its member signatures mention, up to depth 2, naming every unresolved
+/// reference as a hole.
 fn Walk(Store:&Path, Rest:&str) -> Result<(), String> {
 	let Start = Rest.trim();
 
@@ -508,7 +628,10 @@ fn Walk(Store:&Path, Rest:&str) -> Result<(), String> {
 
 				match Known.get(Token.as_str()) {
 					Some(Target) => {
-						let Edge = format!("{} → {} ({} {})", Name, Token, Target.Kind, Via);
+						let Edge = format!(
+							"{} → {} ({} {})",
+							Name, Token, Target.Kind, Via
+						);
 
 						if !Edges.iter().any(|Each| Each.0 == Edge) {
 							Edges.push((Edge, Name.clone(), Token.to_string()));
@@ -520,7 +643,11 @@ fn Walk(Store:&Path, Rest:&str) -> Result<(), String> {
 					},
 
 					None => {
-						if Token.chars().next().map(|Ch| Ch.is_uppercase()).unwrap_or(false)
+						if Token
+							.chars()
+							.next()
+							.map(|Ch| Ch.is_uppercase())
+							.unwrap_or(false)
 							&& Token.len() > 2
 							&& !Holes.contains(&Token)
 						{
@@ -532,7 +659,13 @@ fn Walk(Store:&Path, Rest:&str) -> Result<(), String> {
 		}
 	}
 
-	println!("walk {} → {} node(s), {} edge(s), {} unresolved name(s)", Root.Name, Seen.len(), Edges.len(), Holes.len());
+	println!(
+		"walk {} → {} node(s), {} edge(s), {} unresolved name(s)",
+		Root.Name,
+		Seen.len(),
+		Edges.len(),
+		Holes.len()
+	);
 
 	for Edge in Edges.iter().take(40) {
 		println!("  {}", Edge.0);
@@ -543,7 +676,10 @@ fn Walk(Store:&Path, Rest:&str) -> Result<(), String> {
 	}
 
 	if !Holes.is_empty() {
-		println!("  holes (referenced, not in schema): {}", Holes.iter().take(12).cloned().collect::<Vec<_>>().join(", "));
+		println!(
+			"  holes (referenced, not in schema): {}",
+			Holes.iter().take(12).cloned().collect::<Vec<_>>().join(", ")
+		);
 	}
 
 	Ok(())

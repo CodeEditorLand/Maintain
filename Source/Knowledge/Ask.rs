@@ -28,6 +28,7 @@ use crate::Knowledge::{ReadOnly, Record};
 /// Read every artefact record, or only one Element's.
 pub fn Fn(
 	Store:&Path,
+
 	Element:Option<&str>,
 ) -> Result<Vec<Record::Artefact::Type>, String> {
 	// One reader for the whole workspace: `Store::Ask` owns the table's shape,

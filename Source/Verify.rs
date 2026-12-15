@@ -47,6 +47,7 @@ impl fmt::Display for Fault {
 /// Compare two trees and report the first divergences.
 pub fn Fn(
 	A:&std::path::Path,
+
 	B:&std::path::Path,
 ) -> Result<Replay::Report, Fault> {
 	Replay::Fn(A, B)

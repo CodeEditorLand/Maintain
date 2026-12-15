@@ -816,7 +816,8 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::REPL { Store }) => {
-			crate::REPL::Fn(Store).map_err(crate::Runtime::Error::Enum::Refused)?;
+			crate::REPL::Fn(Store)
+				.map_err(crate::Runtime::Error::Enum::Refused)?;
 
 			Ok(())
 		},

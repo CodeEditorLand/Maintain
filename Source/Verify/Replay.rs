@@ -154,7 +154,9 @@ pub fn Collect(Root:&Path) -> Result<BTreeMap<String, PathBuf>, Fault> {
 
 fn Walk(
 	Base:&Path,
+
 	One:&Path,
+
 	Into:&mut BTreeMap<String, PathBuf>,
 ) -> Result<(), Fault> {
 	let Entries = std::fs::read_dir(One)

@@ -2,25 +2,29 @@
 //!
 //! ## What this is
 //!
-//! A line-oriented REPL over `Target/Knowledge.redb`: query the facts and model the
-//! build derives (capabilities, compositions, routes, manifests, commands, services,
-//! channels, conditions, proxies, schemas, machines, plans, changes), inspect and
-//! insert state-machine transitions, and advance a machine. It is the development
-//! surface for the rail/reducer/subscription model while the build runs.
+//! A line-oriented REPL over `Target/Knowledge.redb`: query the facts and model
+//! the build derives (capabilities, compositions, routes, manifests, commands,
+//! services, channels, conditions, proxies, schemas, machines, plans, changes),
+//! inspect and insert state-machine transitions, and advance a machine. It is
+//! the development surface for the rail/reducer/subscription model while the
+//! build runs.
 //!
 //! ## Why it exists
 //!
-//! The store is the live state of the build; a REPL lets a developer (human or agent)
-//! ask "what is the current capability of the system?" and change the machine table
-//! without editing source. Rest provisions the facts (OXC); the REPL reads them.
+//! The store is the live state of the build; a REPL lets a developer (human or
+//! agent) ask "what is the current capability of the system?" and change the
+//! machine table without editing source. Rest provisions the facts (OXC); the
+//! REPL reads them.
 //!
 //! ## What it refuses
 //!
 //! - An unknown command: named, with a hint to `help`.
 //! - A malformed `machine add`: refused with the expected shape.
 
-use std::io::{BufRead, Write};
-use std::path::PathBuf;
+use std::{
+	io::{BufRead, Write},
+	path::PathBuf,
+};
 
 fn Store_Path(Store:Option<String>) -> Result<PathBuf, String> {
 	let LandRoot = crate::Runtime::Root::Resolve::Fn()
@@ -136,7 +140,12 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 			"code" => {
 				Code_Mode = true;
 
-				println!("code mode - `type <Name>`, `member <Type>.<Name>`, `hole <prefix>`, `schema <prefix>`, `meaning <ts>`, `feature <Name>`, `when <flag>`, `land <rust>`, `help`; `exit` leaves");
+				println!(
+					"code mode - `type <Name>`, `member <Type>.<Name>`, `hole \
+					 <prefix>`, `schema <prefix>`, `meaning <ts>`, `feature \
+					 <Name>`, `when <flag>`, `land <rust>`, `help`; `exit` \
+					 leaves"
+				);
 			},
 
 			_ => {},
@@ -179,1013 +188,1361 @@ fn Dispatch(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 
 		"help" => Help(),
 
-			"state" => State(&Path)?,
+		"state" => State(&Path)?,
 
-			"capabilities" => {
-				let Filter = Words.get(1).copied().unwrap_or("").to_lowercase();
+		"capabilities" => {
+			let Filter = Words.get(1).copied().unwrap_or("").to_lowercase();
 
-				for Each in Store::Capability::Read(&Path)? {
-					if !Filter.is_empty()
-						&& !Each.Id.to_lowercase().contains(&Filter)
-						&& !Each.Feature.to_lowercase().contains(&Filter)
-					{
-						continue;
-					}
-
-					println!(
-						"{:<16} compiled={} feature={} tokens={}",
-						Each.Id,
-						Each.Compiled,
-						Each.Feature,
-						Each.Tokens.len()
-					);
+			for Each in Store::Capability::Read(&Path)? {
+				if !Filter.is_empty()
+					&& !Each.Id.to_lowercase().contains(&Filter)
+					&& !Each.Feature.to_lowercase().contains(&Filter)
+				{
+					continue;
 				}
-			},
-
-			"capability" => {
-				if Words.len() < 2 {
-					println!("usage: capability <id>");
-
-					return Ok(());
-				}
-
-				let Rows = Store::Capability::Read(&Path)?;
-
-				let Some(One) = Rows.iter().find(|Each| Each.Id == Words[1]) else {
-					println!("capability `{}` is absent", Words[1]);
-
-					return Ok(());
-				};
-
-				let Rail = Store::Rail::Read(&Path).unwrap_or_default();
-
-				let State = Rail
-					.iter()
-					.find(|Each| Each.Id == format!("Capability/{}", One.Id))
-					.map(|Each| Each.State.clone())
-					.unwrap_or_else(|| String::from("absent"));
-
-				let Flag = format!("land_cap_{}", One.Feature);
-
-				let Subscribed = Store::Subscription::Read(&Path)
-					.unwrap_or_default()
-					.iter()
-					.any(|Each| Each.Consumer == "Cfg" && Each.Detail == Flag);
 
 				println!(
-					"{} provided_by={} compiled={} feature={} rail={} flag={} subscribed={} tokens={}",
-					One.Id,
-					One.Provided_By,
-					One.Compiled,
-					One.Feature,
-					State,
-					Flag,
-					Subscribed,
-					One.Tokens.join(",")
+					"{:<16} compiled={} feature={} tokens={}",
+					Each.Id,
+					Each.Compiled,
+					Each.Feature,
+					Each.Tokens.len()
 				);
-			},
+			}
+		},
 
-			"compositions" => {
-				for Each in Store::Composition::Read(&Path)? {
-					println!("{:<16} {}", Each.Id, Each.Capabilities.join(", "));
-				}
-			},
+		"capability" => {
+			if Words.len() < 2 {
+				println!("usage: capability <id>");
 
-			"route" => {
-				if Words.len() < 2 {
-					println!("usage: route <command>");
+				return Ok(());
+			}
 
-					return Ok(());
-				}
+			let Rows = Store::Capability::Read(&Path)?;
 
-				let Rows = Store::Route::Read(&Path)?;
+			let Some(One) = Rows.iter().find(|Each| Each.Id == Words[1]) else {
+				println!("capability `{}` is absent", Words[1]);
 
-				let Some(One) = Rows.iter().find(|Each| Each.Command == Words[1]) else {
-					println!("route `{}` is absent", Words[1]);
+				return Ok(());
+			};
 
-					return Ok(());
-				};
+			let Rail = Store::Rail::Read(&Path).unwrap_or_default();
 
-				let Rails = Store::Rail::Read(&Path).unwrap_or_default();
+			let State = Rail
+				.iter()
+				.find(|Each| Each.Id == format!("Capability/{}", One.Id))
+				.map(|Each| Each.State.clone())
+				.unwrap_or_else(|| String::from("absent"));
 
-				let Rail = Rails
+			let Flag = format!("land_cap_{}", One.Feature);
+
+			let Subscribed = Store::Subscription::Read(&Path)
+				.unwrap_or_default()
+				.iter()
+				.any(|Each| Each.Consumer == "Cfg" && Each.Detail == Flag);
+
+			println!(
+				"{} provided_by={} compiled={} feature={} rail={} flag={} \
+				 subscribed={} tokens={}",
+				One.Id,
+				One.Provided_By,
+				One.Compiled,
+				One.Feature,
+				State,
+				Flag,
+				Subscribed,
+				One.Tokens.join(",")
+			);
+		},
+
+		"compositions" => {
+			for Each in Store::Composition::Read(&Path)? {
+				println!("{:<16} {}", Each.Id, Each.Capabilities.join(", "));
+			}
+		},
+
+		"route" => {
+			if Words.len() < 2 {
+				println!("usage: route <command>");
+
+				return Ok(());
+			}
+
+			let Rows = Store::Route::Read(&Path)?;
+
+			let Some(One) = Rows.iter().find(|Each| Each.Command == Words[1])
+			else {
+				println!("route `{}` is absent", Words[1]);
+
+				return Ok(());
+			};
+
+			let Rails = Store::Rail::Read(&Path).unwrap_or_default();
+
+			let Rail = Rails
+				.iter()
+				.find(|Each| Each.Id == format!("Route/{}", One.Command))
+				.map(|Each| Each.State.clone())
+				.unwrap_or_else(|| String::from("absent"));
+
+			println!(
+				"{} handler={} owner={} capability={} state={} rail={}",
+				One.Command,
+				One.Handler,
+				One.Owner,
+				One.Capability,
+				One.State,
+				Rail
+			);
+		},
+
+		"routes" => {
+			for Each in Store::Route::Read(&Path)? {
+				println!(
+					"{:<44} {:<18} {:<10} {:<14} {}",
+					Each.Command,
+					Each.Handler,
+					Each.Owner,
+					Each.Capability,
+					Each.State
+				);
+			}
+		},
+
+		"manifests" => {
+			for Each in Store::Manifest::Read(&Path)? {
+				println!(
+					"{:<16} included {} forbidden {}",
+					Each.Composition,
+					Each.Included.len(),
+					Each.Forbidden.len()
+				);
+			}
+		},
+
+		"commands" => List_Commands(&Path, Words.get(1).copied())?,
+
+		"service" => {
+			if Words.len() < 2 {
+				println!("usage: service <id>");
+
+				return Ok(());
+			}
+
+			let Rows = Store::Service::Read(&Path)?;
+
+			let Found:Vec<_> =
+				Rows.iter().filter(|Each| Each.Id == Words[1]).collect();
+
+			if Found.is_empty() {
+				println!("service `{}` is absent", Words[1]);
+			}
+
+			for Each in Found {
+				println!(
+					"{} symbol={} side={} dependents={} at {}:{}",
+					Each.Id,
+					Each.Symbol,
+					Each.Side,
+					Each.Dependents,
+					Each.Module,
+					Each.Line.unwrap_or(0)
+				);
+			}
+		},
+
+		"services" => List_Services(&Path, Words.get(1).copied())?,
+
+		"channel" => {
+			if Words.len() < 2 {
+				println!("usage: channel <id>");
+
+				return Ok(());
+			}
+
+			let Rows = Store::Channel::Read(&Path)?;
+
+			let Found:Vec<_> =
+				Rows.iter().filter(|Each| Each.Id == Words[1]).collect();
+
+			if Found.is_empty() {
+				println!("channel `{}` is absent", Words[1]);
+			}
+
+			for Each in Found {
+				println!(
+					"{} service={} side={} at {}:{}",
+					Each.Id,
+					Each.Service,
+					Each.Side,
+					Each.Module,
+					Each.Line.unwrap_or(0)
+				);
+			}
+		},
+
+		"channels" => {
+			for Each in Store::Channel::Read(&Path)? {
+				println!(
+					"{:<32} {:<24} {:<8} {}",
+					Each.Id, Each.Service, Each.Side, Each.Module
+				);
+			}
+		},
+
+		"conditions" => {
+			let Rows = Store::Condition::Read(&Path)?;
+
+			println!("{} condition(s)", Rows.len());
+
+			for Each in Rows.iter().take(12) {
+				println!(
+					"  {:<18} {}:{}",
+					Each.Kind,
+					Each.Module,
+					Each.Line.unwrap_or(0)
+				);
+			}
+		},
+
+		"proxy" => {
+			if Words.len() < 2 {
+				println!("usage: proxy <id>");
+
+				return Ok(());
+			}
+
+			let Rows = Store::Proxy::Read(&Path)?;
+
+			let Found:Vec<_> =
+				Rows.iter().filter(|Each| Each.Id == Words[1]).collect();
+
+			if Found.is_empty() {
+				println!("proxy `{}` is absent", Words[1]);
+			}
+
+			for Each in Found {
+				println!(
+					"{} interface={} side={} at {}:{}",
+					Each.Id,
+					Each.Interface,
+					Each.Side,
+					Each.Module,
+					Each.Line.unwrap_or(0)
+				);
+			}
+		},
+
+		"proxies" => {
+			let Rows = Store::Proxy::Read(&Path)?;
+
+			println!("{} proxy(s)", Rows.len());
+
+			for Each in Rows.iter().take(12) {
+				println!("  {:<36} {}", Each.Id, Each.Interface);
+			}
+		},
+
+		"schemas" => {
+			let Rows = Store::Schema::Read(&Path)?;
+
+			println!("{} schema record(s)", Rows.len());
+
+			for Each in Rows.iter().take(12) {
+				println!("  {:<12} {:<48} {}", Each.Kind, Each.Id, Each.Module);
+			}
+		},
+
+		"rails" => {
+			let Active = Store::Selection::Active(&Path)?;
+
+			let Capabilities = Store::Capability::Read(&Path)?;
+
+			let Compositions = Store::Composition::Read(&Path)?;
+
+			let Routes = Store::Route::Read(&Path)?;
+
+			let Existing = Store::Rail::Read(&Path).unwrap_or_default();
+
+			let (Rails, Touches) = Store::Rail::Reduce(
+				&Capabilities,
+				&Compositions,
+				&Routes,
+				&Active.Composition,
+				&Existing,
+			)?;
+
+			Store::Rail::Write(&Path, &Rails)?;
+
+			Store::Rail::Write_Touches(&Path, &Touches)?;
+
+			let Digest = Store::Model::Digest_Of(
+				&Rails
 					.iter()
-					.find(|Each| Each.Id == format!("Route/{}", One.Command))
-					.map(|Each| Each.State.clone())
-					.unwrap_or_else(|| String::from("absent"));
+					.map(|Each| format!("{}={}", Each.Id, Each.State))
+					.collect::<Vec<_>>()
+					.join(";"),
+			);
+
+			let Touch_Keys:Vec<String> = Touches
+				.iter()
+				.map(|Each| format!("{}#{}", Each.Rail, Each.Seq))
+				.collect();
+
+			let _ = Store::Reduction::Append(
+				&Path,
+				"Rail::Reduce",
+				&Digest,
+				&Touch_Keys,
+			);
+
+			println!(
+				"{} rail(s), {} touch(es) for {}",
+				Rails.len(),
+				Touches.len(),
+				Active.Composition
+			);
+
+			for Each in Rails.iter().filter(|Each| Each.State == "On").take(16)
+			{
+				println!("  {} = {} #{}", Each.Id, Each.State, Each.Seq);
+			}
+		},
+
+		"subscriptions" => {
+			for Each in Store::Subscription::Read(&Path)? {
+				println!(
+					"{:<24} {:<32} {:<12} {}",
+					Each.Id, Each.Rail, Each.Consumer, Each.Detail
+				);
+			}
+		},
+
+		"touches" => {
+			let Rows = Store::Rail::Read_Touches(&Path)?;
+
+			println!("{} touch(es)", Rows.len());
+
+			for Each in Rows.iter().rev().take(16) {
+				println!(
+					"  {:<44} {} {} #{}",
+					Each.Rail, Each.Event, Each.State, Each.Seq
+				);
+			}
+		},
+
+		"select" => {
+			if Words.len() < 2 {
+				println!("usage: select <composition>");
+
+				return Ok(());
+			}
+
+			let Compositions = Store::Composition::Read(&Path)?;
+
+			if !Compositions.iter().any(|Each| Each.Id == Words[1]) {
+				println!("composition `{}` is absent", Words[1]);
+
+				return Ok(());
+			}
+
+			let mut Rows = Store::Selection::Read(&Path).unwrap_or_default();
+
+			if Rows.is_empty() {
+				Rows = Store::Selection::Defaults();
+			}
+
+			for Each in Rows.iter_mut() {
+				if Each.Id == "Active" {
+					Each.Composition = Words[1].to_string();
+				}
+			}
+
+			Store::Selection::Write(&Path, &Rows)?;
+
+			let Capabilities = Store::Capability::Read(&Path)?;
+
+			let Routes = Store::Route::Read(&Path)?;
+
+			let Existing = Store::Rail::Read(&Path).unwrap_or_default();
+
+			let (Rails, Touches) = Store::Rail::Reduce(
+				&Capabilities,
+				&Compositions,
+				&Routes,
+				Words[1],
+				&Existing,
+			)?;
+
+			Store::Rail::Write(&Path, &Rails)?;
+
+			Store::Rail::Write_Touches(&Path, &Touches)?;
+
+			let Digest = Store::Model::Digest_Of(
+				&Rails
+					.iter()
+					.map(|Each| format!("{}={}", Each.Id, Each.State))
+					.collect::<Vec<_>>()
+					.join(";"),
+			);
+
+			let Touch_Keys:Vec<String> = Touches
+				.iter()
+				.map(|Each| format!("{}#{}", Each.Rail, Each.Seq))
+				.collect();
+
+			let _ = Store::Reduction::Append(
+				&Path,
+				"Rail::Reduce",
+				&Digest,
+				&Touch_Keys,
+			);
+
+			println!(
+				"selected {} · {} rail(s), {} touch(es)",
+				Words[1],
+				Rails.len(),
+				Touches.len()
+			);
+		},
+
+		"emulate" => {
+			let Rails = Store::Rail::Read(&Path).unwrap_or_default();
+
+			let Subscriptions =
+				Store::Subscription::Read(&Path).unwrap_or_default();
+
+			println!("cfg flags:");
+
+			print!("{}", Store::Emit::Cfg_Flags_From(&Rails, &Subscriptions));
+
+			for Each in
+				Rails.iter().filter(|Each| Each.Id.starts_with("Route/"))
+			{
+				println!(
+					"route {:<44} {}",
+					Each.Id.trim_start_matches("Route/"),
+					Each.State
+				);
+			}
+		},
+
+		"eval" => {
+			if Words.len() < 2 {
+				println!("usage: eval <key>  (Element name, or Family/Id)");
+
+				return Ok(());
+			}
+
+			println!("{}", Store::Eval::Fn(&Path, &Words[1..].join("/"))?);
+		},
+
+		"keys" => {
+			let Rows = Store::Keys::Read(&Path).unwrap_or_default();
+
+			let Filter = Words.get(1).copied().unwrap_or("").to_lowercase();
+
+			if Filter.is_empty() {
+				let mut Families:std::collections::BTreeMap<String, usize> =
+					std::collections::BTreeMap::new();
+
+				for Each in &Rows {
+					*Families.entry(Each.Family.clone()).or_insert(0) += 1;
+				}
 
 				println!(
-					"{} handler={} owner={} capability={} state={} rail={}",
-					One.Command, One.Handler, One.Owner, One.Capability, One.State, Rail
-				);
-			},
-
-			"routes" => {
-				for Each in Store::Route::Read(&Path)? {
-					println!(
-						"{:<44} {:<18} {:<10} {:<14} {}",
-						Each.Command, Each.Handler, Each.Owner, Each.Capability, Each.State
-					);
-				}
-			},
-
-			"manifests" => {
-				for Each in Store::Manifest::Read(&Path)? {
-					println!(
-						"{:<16} included {} forbidden {}",
-						Each.Composition,
-						Each.Included.len(),
-						Each.Forbidden.len()
-					);
-				}
-			},
-
-			"commands" => List_Commands(&Path, Words.get(1).copied())?,
-
-			"service" => {
-				if Words.len() < 2 {
-					println!("usage: service <id>");
-
-					return Ok(());
-				}
-
-				let Rows = Store::Service::Read(&Path)?;
-
-				let Found:Vec<_> = Rows.iter().filter(|Each| Each.Id == Words[1]).collect();
-
-				if Found.is_empty() {
-					println!("service `{}` is absent", Words[1]);
-				}
-
-				for Each in Found {
-					println!("{} symbol={} side={} dependents={} at {}:{}", Each.Id, Each.Symbol, Each.Side, Each.Dependents, Each.Module, Each.Line.unwrap_or(0));
-				}
-			},
-
-			"services" => List_Services(&Path, Words.get(1).copied())?,
-
-			"channel" => {
-				if Words.len() < 2 {
-					println!("usage: channel <id>");
-
-					return Ok(());
-				}
-
-				let Rows = Store::Channel::Read(&Path)?;
-
-				let Found:Vec<_> = Rows.iter().filter(|Each| Each.Id == Words[1]).collect();
-
-				if Found.is_empty() {
-					println!("channel `{}` is absent", Words[1]);
-				}
-
-				for Each in Found {
-					println!("{} service={} side={} at {}:{}", Each.Id, Each.Service, Each.Side, Each.Module, Each.Line.unwrap_or(0));
-				}
-			},
-
-			"channels" => {
-				for Each in Store::Channel::Read(&Path)? {
-					println!("{:<32} {:<24} {:<8} {}", Each.Id, Each.Service, Each.Side, Each.Module);
-				}
-			},
-
-			"conditions" => {
-				let Rows = Store::Condition::Read(&Path)?;
-
-				println!("{} condition(s)", Rows.len());
-
-				for Each in Rows.iter().take(12) {
-					println!("  {:<18} {}:{}", Each.Kind, Each.Module, Each.Line.unwrap_or(0));
-				}
-			},
-
-			"proxy" => {
-				if Words.len() < 2 {
-					println!("usage: proxy <id>");
-
-					return Ok(());
-				}
-
-				let Rows = Store::Proxy::Read(&Path)?;
-
-				let Found:Vec<_> = Rows.iter().filter(|Each| Each.Id == Words[1]).collect();
-
-				if Found.is_empty() {
-					println!("proxy `{}` is absent", Words[1]);
-				}
-
-				for Each in Found {
-					println!("{} interface={} side={} at {}:{}", Each.Id, Each.Interface, Each.Side, Each.Module, Each.Line.unwrap_or(0));
-				}
-			},
-
-			"proxies" => {
-				let Rows = Store::Proxy::Read(&Path)?;
-
-				println!("{} proxy(s)", Rows.len());
-
-				for Each in Rows.iter().take(12) {
-					println!("  {:<36} {}", Each.Id, Each.Interface);
-				}
-			},
-
-			"schemas" => {
-				let Rows = Store::Schema::Read(&Path)?;
-
-				println!("{} schema record(s)", Rows.len());
-
-				for Each in Rows.iter().take(12) {
-					println!("  {:<12} {:<48} {}", Each.Kind, Each.Id, Each.Module);
-				}
-			},
-
-			"rails" => {
-				let Active = Store::Selection::Active(&Path)?;
-
-				let Capabilities = Store::Capability::Read(&Path)?;
-
-				let Compositions = Store::Composition::Read(&Path)?;
-
-				let Routes = Store::Route::Read(&Path)?;
-
-				let Existing = Store::Rail::Read(&Path).unwrap_or_default();
-
-				let (Rails, Touches) = Store::Rail::Reduce(&Capabilities, &Compositions, &Routes, &Active.Composition, &Existing)?;
-
-				Store::Rail::Write(&Path, &Rails)?;
-
-				Store::Rail::Write_Touches(&Path, &Touches)?;
-
-				let Digest = Store::Model::Digest_Of(
-					&Rails.iter().map(|Each| format!("{}={}", Each.Id, Each.State)).collect::<Vec<_>>().join(";"),
+					"{} key(s) in {} families",
+					Rows.len(),
+					Families.len()
 				);
 
-				let Touch_Keys:Vec<String> = Touches.iter().map(|Each| format!("{}#{}", Each.Rail, Each.Seq)).collect();
-
-				let _ = Store::Reduction::Append(&Path, "Rail::Reduce", &Digest, &Touch_Keys);
-
-				println!("{} rail(s), {} touch(es) for {}", Rails.len(), Touches.len(), Active.Composition);
-
-				for Each in Rails.iter().filter(|Each| Each.State == "On").take(16) {
-					println!("  {} = {} #{}", Each.Id, Each.State, Each.Seq);
+				for (Family, Count) in Families {
+					println!("  {:<14} {}", Family, Count);
 				}
-			},
-
-			"subscriptions" => {
-				for Each in Store::Subscription::Read(&Path)? {
-					println!("{:<24} {:<32} {:<12} {}", Each.Id, Each.Rail, Each.Consumer, Each.Detail);
-				}
-			},
-
-			"touches" => {
-				let Rows = Store::Rail::Read_Touches(&Path)?;
-
-				println!("{} touch(es)", Rows.len());
-
-				for Each in Rows.iter().rev().take(16) {
-					println!("  {:<44} {} {} #{}", Each.Rail, Each.Event, Each.State, Each.Seq);
-				}
-			},
-
-			"select" => {
-				if Words.len() < 2 {
-					println!("usage: select <composition>");
-
-					return Ok(());
-				}
-
-				let Compositions = Store::Composition::Read(&Path)?;
-
-				if !Compositions.iter().any(|Each| Each.Id == Words[1]) {
-					println!("composition `{}` is absent", Words[1]);
-
-					return Ok(());
-				}
-
-				let mut Rows = Store::Selection::Read(&Path).unwrap_or_default();
-
-				if Rows.is_empty() {
-					Rows = Store::Selection::Defaults();
-				}
-
-				for Each in Rows.iter_mut() {
-					if Each.Id == "Active" {
-						Each.Composition = Words[1].to_string();
-					}
-				}
-
-				Store::Selection::Write(&Path, &Rows)?;
-
-				let Capabilities = Store::Capability::Read(&Path)?;
-
-				let Routes = Store::Route::Read(&Path)?;
-
-				let Existing = Store::Rail::Read(&Path).unwrap_or_default();
-
-				let (Rails, Touches) = Store::Rail::Reduce(&Capabilities, &Compositions, &Routes, Words[1], &Existing)?;
-
-				Store::Rail::Write(&Path, &Rails)?;
-
-				Store::Rail::Write_Touches(&Path, &Touches)?;
-
-				let Digest = Store::Model::Digest_Of(
-					&Rails.iter().map(|Each| format!("{}={}", Each.Id, Each.State)).collect::<Vec<_>>().join(";"),
-				);
-
-				let Touch_Keys:Vec<String> = Touches.iter().map(|Each| format!("{}#{}", Each.Rail, Each.Seq)).collect();
-
-				let _ = Store::Reduction::Append(&Path, "Rail::Reduce", &Digest, &Touch_Keys);
-
-				println!("selected {} · {} rail(s), {} touch(es)", Words[1], Rails.len(), Touches.len());
-			},
-
-			"emulate" => {
-				let Rails = Store::Rail::Read(&Path).unwrap_or_default();
-
-				let Subscriptions = Store::Subscription::Read(&Path).unwrap_or_default();
-
-				println!("cfg flags:");
-
-				print!("{}", Store::Emit::Cfg_Flags_From(&Rails, &Subscriptions));
-
-				for Each in Rails.iter().filter(|Each| Each.Id.starts_with("Route/")) {
-					println!("route {:<44} {}", Each.Id.trim_start_matches("Route/"), Each.State);
-				}
-			},
-
-			"eval" => {
-				if Words.len() < 2 {
-					println!("usage: eval <key>  (Element name, or Family/Id)");
-
-					return Ok(());
-				}
-
-				println!("{}", Store::Eval::Fn(&Path, &Words[1..].join("/"))?);
-			},
-
-			"keys" => {
-				let Rows = Store::Keys::Read(&Path).unwrap_or_default();
-
-				let Filter = Words.get(1).copied().unwrap_or("").to_lowercase();
-
-				if Filter.is_empty() {
-					let mut Families:std::collections::BTreeMap<String, usize> = std::collections::BTreeMap::new();
-
-					for Each in &Rows {
-						*Families.entry(Each.Family.clone()).or_insert(0) += 1;
-					}
-
-					println!("{} key(s) in {} families", Rows.len(), Families.len());
-
-					for (Family, Count) in Families {
-						println!("  {:<14} {}", Family, Count);
-					}
-				} else {
-					let Hits:Vec<_> = Rows
-						.iter()
-						.filter(|Each| Each.Family.to_lowercase().contains(&Filter))
-						.collect();
-
-					println!("{} key(s) in family `{}`", Hits.len(), Words[1]);
-
-					for Each in Hits.iter().take(40) {
-						println!("  {:<14} {:<44} {}", Each.Family, Each.Id, Each.Source);
-					}
-				}
-			},
-
-			"key" => {
-				if Words.len() < 2 {
-					println!("usage: key <needle>");
-
-					return Ok(());
-				}
-
-				let Needle = Words[1].to_lowercase();
-
-				let Rows = Store::Keys::Read(&Path).unwrap_or_default();
-
+			} else {
 				let Hits:Vec<_> = Rows
 					.iter()
-					.filter(|Each| Each.Id.to_lowercase().contains(&Needle))
+					.filter(|Each| Each.Family.to_lowercase().contains(&Filter))
 					.collect();
 
-				println!("{} key(s) matching `{}`", Hits.len(), Words[1]);
+				println!("{} key(s) in family `{}`", Hits.len(), Words[1]);
 
 				for Each in Hits.iter().take(40) {
-					println!("  {:<14} {:<44} {}", Each.Family, Each.Id, Each.Source);
+					println!(
+						"  {:<14} {:<44} {}",
+						Each.Family, Each.Id, Each.Source
+					);
 				}
-			},
+			}
+		},
 
-			"holes" => {
-				let Features:Vec<_> = Store::Feature::Read(&Path)?
-					.into_iter()
-					.filter(|Each| Each.Type.is_empty())
-					.collect();
+		"key" => {
+			if Words.len() < 2 {
+				println!("usage: key <needle>");
 
-				let Stubs:Vec<_> = Store::Route::Read(&Path)?
-					.into_iter()
-					.filter(|Each| Each.State == "Stub")
-					.collect();
+				return Ok(());
+			}
 
-				let Uncompiled:Vec<_> = Store::Capability::Read(&Path)?
-					.into_iter()
-					.filter(|Each| !Each.Compiled)
-					.collect();
+			let Needle = Words[1].to_lowercase();
 
-				println!("holes: {} feature type hole(s), {} stub route(s), {} uncompiled capability(ies)", Features.len(), Stubs.len(), Uncompiled.len());
+			let Rows = Store::Keys::Read(&Path).unwrap_or_default();
 
-				for Each in &Features {
-					println!("  feature      {} type=hole (no VSCode declaration named it)", Each.Id);
+			let Hits:Vec<_> = Rows
+				.iter()
+				.filter(|Each| Each.Id.to_lowercase().contains(&Needle))
+				.collect();
+
+			println!("{} key(s) matching `{}`", Hits.len(), Words[1]);
+
+			for Each in Hits.iter().take(40) {
+				println!(
+					"  {:<14} {:<44} {}",
+					Each.Family, Each.Id, Each.Source
+				);
+			}
+		},
+
+		"holes" => {
+			let Features:Vec<_> = Store::Feature::Read(&Path)?
+				.into_iter()
+				.filter(|Each| Each.Type.is_empty())
+				.collect();
+
+			let Stubs:Vec<_> = Store::Route::Read(&Path)?
+				.into_iter()
+				.filter(|Each| Each.State == "Stub")
+				.collect();
+
+			let Uncompiled:Vec<_> = Store::Capability::Read(&Path)?
+				.into_iter()
+				.filter(|Each| !Each.Compiled)
+				.collect();
+
+			println!(
+				"holes: {} feature type hole(s), {} stub route(s), {} \
+				 uncompiled capability(ies)",
+				Features.len(),
+				Stubs.len(),
+				Uncompiled.len()
+			);
+
+			for Each in &Features {
+				println!(
+					"  feature      {} type=hole (no VSCode declaration named \
+					 it)",
+					Each.Id
+				);
+			}
+
+			for Each in &Stubs {
+				println!(
+					"  route        {} state=Stub (no handler)",
+					Each.Command
+				);
+			}
+
+			for Each in &Uncompiled {
+				println!(
+					"  capability   {} compiled=false (no feature flag)",
+					Each.Id
+				);
+			}
+		},
+
+		"checks" => {
+			let Rows = Store::Check::Read(&Path).unwrap_or_default();
+
+			println!("{} check(s)", Rows.len());
+
+			for Each in Rows {
+				println!(
+					"{:<28} {:<10} {:<36} {}",
+					Each.Id, Each.Severity, Each.Subject, Each.Message
+				);
+			}
+		},
+
+		"cascade" => {
+			let Steps = Store::Cascade::Run(&Path)?;
+
+			if Steps.is_empty() {
+				println!("cascade: at fixed point (no new reductions)");
+			} else {
+				println!("cascade: {} step(s)", Steps.len());
+
+				for Each in Steps {
+					println!("  {}", Each);
 				}
+			}
+		},
 
-				for Each in &Stubs {
-					println!("  route        {} state=Stub (no handler)", Each.Command);
-				}
+		"check" => {
+			let Diagnostics = Store::Check::Run(&Path)?;
 
-				for Each in &Uncompiled {
-					println!("  capability   {} compiled=false (no feature flag)", Each.Id);
-				}
-			},
-
-			"checks" => {
-				let Rows = Store::Check::Read(&Path).unwrap_or_default();
-
-				println!("{} check(s)", Rows.len());
-
-				for Each in Rows {
-					println!("{:<28} {:<10} {:<36} {}", Each.Id, Each.Severity, Each.Subject, Each.Message);
-				}
-			},
-
-			"cascade" => {
-				let Steps = Store::Cascade::Run(&Path)?;
-
-				if Steps.is_empty() {
-					println!("cascade: at fixed point (no new reductions)");
-				} else {
-					println!("cascade: {} step(s)", Steps.len());
-
-					for Each in Steps {
-						println!("  {}", Each);
-					}
-				}
-			},
-
-			"check" => {
-				let Diagnostics = Store::Check::Run(&Path)?;
-
-				if Diagnostics.is_empty() {
-					println!("ok: checks passed");
-				} else {
-					for Each in &Diagnostics {
-						println!("{}[{}]: {} at {}", Each.Severity.to_lowercase(), Each.Check, Each.Message, Each.Subject);
-					}
-
-					println!("{} diagnostic(s)", Diagnostics.len());
-				}
-			},
-
-			"diagnostics" => {
-				let Rows = Store::Check::Read_Diagnostics(&Path)?;
-
-				println!("{} diagnostic(s)", Rows.len());
-
-				for Each in &Rows {
-					println!("{}[{}]: {} at {}", Each.Severity.to_lowercase(), Each.Check, Each.Message, Each.Subject);
-				}
-			},
-
-			"reduction" => {
-				if Words.len() < 2 {
-					println!("usage: reduction <reducer>");
-
-					return Ok(());
-				}
-
-				let Rows:Vec<_> = Store::Reduction::Read(&Path)?
-					.into_iter()
-					.filter(|Each| Each.Reducer == Words[1])
-					.collect();
-
-				if Rows.is_empty() {
-					println!("reducer `{}` has no reduction yet (reducers)", Words[1]);
-				}
-
-				for Each in Rows.iter().rev().take(8) {
-					let Short:String = Each.Output_Digest.chars().take(12).collect();
-
-					println!("{} #{} digest={} touches={} [{}]", Each.Reducer, Each.Seq, Short, Each.Touches.len(), Each.Touches.iter().take(4).cloned().collect::<Vec<_>>().join(", "));
-				}
-			},
-
-			"reductions" => {
-				let Rows = Store::Reduction::Read(&Path)?;
-
-				println!("{} reduction(s)", Rows.len());
-
-				for Each in Rows.iter().rev().take(12) {
-					println!("  {:<20} #{} {} touch(es) {}", Each.Reducer, Each.Seq, Each.Touches.len(), Each.Output_Digest.chars().take(12).collect::<String>());
-				}
-			},
-
-			"reducers" => {
-				let Rows = Store::Reducer::Read(&Path).unwrap_or_default();
-
-				for Each in Rows {
-					println!("{:<30} {:<10} {:<8} reads {:<64} writes {}", Each.Id, Each.Element, Each.Kind, Each.Reads.join(","), Each.Writes.join(","));
-				}
-			},
-
-			"feature" => {
-				if Words.len() < 2 {
-					println!("usage: feature <id>");
-
-					return Ok(());
+			if Diagnostics.is_empty() {
+				println!("ok: checks passed");
+			} else {
+				for Each in &Diagnostics {
+					println!(
+						"{}[{}]: {} at {}",
+						Each.Severity.to_lowercase(),
+						Each.Check,
+						Each.Message,
+						Each.Subject
+					);
 				}
 
-				let Rows = Store::Feature::Read(&Path).unwrap_or_default();
+				println!("{} diagnostic(s)", Diagnostics.len());
+			}
+		},
 
-				let Some(One) = Rows.iter().find(|Each| Each.Id == Words[1]) else {
-					println!("feature `{}` is absent", Words[1]);
+		"diagnostics" => {
+			let Rows = Store::Check::Read_Diagnostics(&Path)?;
 
-					return Ok(());
-				};
+			println!("{} diagnostic(s)", Rows.len());
 
-				let Rails = Store::Rail::Read(&Path).unwrap_or_default();
+			for Each in &Rows {
+				println!(
+					"{}[{}]: {} at {}",
+					Each.Severity.to_lowercase(),
+					Each.Check,
+					Each.Message,
+					Each.Subject
+				);
+			}
+		},
 
-				let States:Vec<String> = One
-					.Rails
-					.iter()
-					.map(|Rail| {
-						let State = Rails
-							.iter()
-							.find(|Each| Each.Id == *Rail)
-							.map(|Each| Each.State.clone())
-							.unwrap_or_else(|| String::from("absent"));
+		"reduction" => {
+			if Words.len() < 2 {
+				println!("usage: reduction <reducer>");
 
-						format!("{}={State}", Rail)
-					})
-					.collect();
+				return Ok(());
+			}
+
+			let Rows:Vec<_> = Store::Reduction::Read(&Path)?
+				.into_iter()
+				.filter(|Each| Each.Reducer == Words[1])
+				.collect();
+
+			if Rows.is_empty() {
+				println!(
+					"reducer `{}` has no reduction yet (reducers)",
+					Words[1]
+				);
+			}
+
+			for Each in Rows.iter().rev().take(8) {
+				let Short:String =
+					Each.Output_Digest.chars().take(12).collect();
 
 				println!(
-					"{} element={} capability={} reducer={} macro={} checks={} type={} rails=[{}]",
-					One.Id,
-					One.Element,
-					One.Capability,
-					One.Reducer,
-					One.Macro,
-					One.Checks.join(","),
-					if One.Type.is_empty() { "hole" } else { &One.Type },
-					States.join(", ")
+					"{} #{} digest={} touches={} [{}]",
+					Each.Reducer,
+					Each.Seq,
+					Short,
+					Each.Touches.len(),
+					Each.Touches
+						.iter()
+						.take(4)
+						.cloned()
+						.collect::<Vec<_>>()
+						.join(", ")
 				);
-			},
+			}
+		},
 
-			"features" => {
-				let Filter = Words.get(1).copied().unwrap_or("").to_lowercase();
+		"reductions" => {
+			let Rows = Store::Reduction::Read(&Path)?;
 
-				let Rows = Store::Feature::Read(&Path).unwrap_or_default();
+			println!("{} reduction(s)", Rows.len());
 
-				for Each in Rows {
-					if !Filter.is_empty()
-						&& !Each.Id.to_lowercase().contains(&Filter)
-						&& !Each.Element.to_lowercase().contains(&Filter)
-					{
-						continue;
-					}
+			for Each in Rows.iter().rev().take(12) {
+				println!(
+					"  {:<20} #{} {} touch(es) {}",
+					Each.Reducer,
+					Each.Seq,
+					Each.Touches.len(),
+					Each.Output_Digest.chars().take(12).collect::<String>()
+				);
+			}
+		},
 
-					println!("{:<16} {:<10} capability={} reducer={} macro={} checks={} type={} rails={}", Each.Id, Each.Element, Each.Capability, Each.Reducer, Each.Macro, Each.Checks.join(","), if Each.Type.is_empty() { "hole" } else { &Each.Type }, Each.Rails.join(","));
-				}
-			},
+		"reducers" => {
+			let Rows = Store::Reducer::Read(&Path).unwrap_or_default();
 
-			"reduce" => {
-				if Words.len() < 2 {
-					println!("usage: reduce <reducer> (reducers)");
+			for Each in Rows {
+				println!(
+					"{:<30} {:<10} {:<8} reads {:<64} writes {}",
+					Each.Id,
+					Each.Element,
+					Each.Kind,
+					Each.Reads.join(","),
+					Each.Writes.join(",")
+				);
+			}
+		},
 
-					return Ok(());
-				}
+		"feature" => {
+			if Words.len() < 2 {
+				println!("usage: feature <id>");
 
-				match Store::Reducer::Run(&Path, Words[1]) {
-					Ok(Message) => println!("{Message}"),
+				return Ok(());
+			}
 
-					Err(Why) => println!("refused: {Why}"),
-				}
-			},
+			let Rows = Store::Feature::Read(&Path).unwrap_or_default();
 
-			"project" => {
-				if Words.len() < 2 {
-					println!("usage: project <Element|all>  (Mountain, Cocoon, Wind, Sky, Maintain, Store)");
+			let Some(One) = Rows.iter().find(|Each| Each.Id == Words[1]) else {
+				println!("feature `{}` is absent", Words[1]);
 
-					return Ok(());
-				}
+				return Ok(());
+			};
 
-				let Root = crate::Runtime::Root::Resolve::Fn().map_err(|_| String::from("resolve the Land root"))?;
+			let Rails = Store::Rail::Read(&Path).unwrap_or_default();
 
-				let Dir = match Words[1] {
-					"Store" => Root.join("Shared").join("Store"),
+			let States:Vec<String> = One
+				.Rails
+				.iter()
+				.map(|Rail| {
+					let State = Rails
+						.iter()
+						.find(|Each| Each.Id == *Rail)
+						.map(|Each| Each.State.clone())
+						.unwrap_or_else(|| String::from("absent"));
 
-					"all" | "All" => Root.clone(),
+					format!("{}={State}", Rail)
+				})
+				.collect();
 
-					Other => Root.join("Element").join(Other),
-				};
+			println!(
+				"{} element={} capability={} reducer={} macro={} checks={} \
+				 type={} rails=[{}]",
+				One.Id,
+				One.Element,
+				One.Capability,
+				One.Reducer,
+				One.Macro,
+				One.Checks.join(","),
+				if One.Type.is_empty() { "hole" } else { &One.Type },
+				States.join(", ")
+			);
+		},
 
-				let Files = Store::Projector::Fn(&Path, Words[1], &Dir)?;
+		"features" => {
+			let Filter = Words.get(1).copied().unwrap_or("").to_lowercase();
 
-				println!("project {} → {} file(s)", Words[1], Files.len());
+			let Rows = Store::Feature::Read(&Path).unwrap_or_default();
 
-				for At in Files {
-					println!("  {}", At.display());
-				}
-			},
-
-			"verify" => {
-				if Words.len() < 3 {
-					println!("usage: verify <composition> <binary>");
-
-					return Ok(());
-				}
-
-				let Given = std::path::PathBuf::from(Words[2]);
-
-				let Binary = if Given.is_absolute() {
-					Given
-				} else {
-					crate::Runtime::Root::Resolve::Fn()
-						.map_err(|_| String::from("resolve the Land root"))?
-						.join(Given)
-				};
-
-				let (Clean, Text) = Store::Verifier::Fn(&Path, Words[1], &Binary)?;
-
-				println!("{Text}");
-
-				if !Clean {
-					println!("verify: refused");
-				}
-			},
-
-			"manifest" => {
-				if Words.len() < 2 {
-					println!("usage: manifest <composition>");
-
-					return Ok(());
-				}
-
-				let Capabilities = Store::Capability::Read(&Path)?;
-
-				let Compositions = Store::Composition::Read(&Path)?;
-
-				let Routes = Store::Route::Read(&Path)?;
-
-				let Some(Composition) = Compositions.iter().find(|Each| Each.Id == Words[1]) else {
-					println!("composition `{}` is absent", Words[1]);
-
-					return Ok(());
-				};
-
-				let (Rails, _) = Store::Rail::Reduce(&Capabilities, &Compositions, &Routes, &Composition.Id, &[])?;
-
-				let Manifest = Store::Manifest::Derive_From_Rails(Composition, &Rails, &Capabilities, &Routes);
-
-				println!("manifest {} · included {} forbidden {}", Manifest.Composition, Manifest.Included.len(), Manifest.Forbidden.len());
-
-				for Each in Manifest.Included.iter().take(8) {
-					println!("  included  {Each}");
+			for Each in Rows {
+				if !Filter.is_empty()
+					&& !Each.Id.to_lowercase().contains(&Filter)
+					&& !Each.Element.to_lowercase().contains(&Filter)
+				{
+					continue;
 				}
 
-				for Each in Manifest.Forbidden.iter().take(12) {
-					println!("  forbidden {Each}");
-				}
-			},
+				println!(
+					"{:<16} {:<10} capability={} reducer={} macro={} \
+					 checks={} type={} rails={}",
+					Each.Id,
+					Each.Element,
+					Each.Capability,
+					Each.Reducer,
+					Each.Macro,
+					Each.Checks.join(","),
+					if Each.Type.is_empty() { "hole" } else { &Each.Type },
+					Each.Rails.join(",")
+				);
+			}
+		},
 
-			"diff" => {
-				let Active = Store::Selection::Active(&Path)?;
+		"reduce" => {
+			if Words.len() < 2 {
+				println!("usage: reduce <reducer> (reducers)");
+
+				return Ok(());
+			}
+
+			match Store::Reducer::Run(&Path, Words[1]) {
+				Ok(Message) => println!("{Message}"),
+
+				Err(Why) => println!("refused: {Why}"),
+			}
+		},
+
+		"project" => {
+			if Words.len() < 2 {
+				println!(
+					"usage: project <Element|all>  (Mountain, Cocoon, Wind, \
+					 Sky, Maintain, Store)"
+				);
+
+				return Ok(());
+			}
+
+			let Root = crate::Runtime::Root::Resolve::Fn()
+				.map_err(|_| String::from("resolve the Land root"))?;
+
+			let Dir = match Words[1] {
+				"Store" => Root.join("Shared").join("Store"),
 
-				let Capabilities = Store::Capability::Read(&Path)?;
+				"all" | "All" => Root.clone(),
 
-				let Compositions = Store::Composition::Read(&Path)?;
+				Other => Root.join("Element").join(Other),
+			};
 
-				let Routes = Store::Route::Read(&Path)?;
+			let Files = Store::Projector::Fn(&Path, Words[1], &Dir)?;
 
-				let Rails = Store::Rail::Read(&Path).unwrap_or_default();
+			println!("project {} → {} file(s)", Words[1], Files.len());
+
+			for At in Files {
+				println!("  {}", At.display());
+			}
+		},
 
-				let (Expected, _) = Store::Rail::Reduce(&Capabilities, &Compositions, &Routes, &Active.Composition, &Rails)?;
+		"verify" => {
+			if Words.len() < 3 {
+				println!("usage: verify <composition> <binary>");
 
-				let mut Drift = 0;
+				return Ok(());
+			}
 
-				for One in &Expected {
-					match Rails.iter().find(|Each| Each.Id == One.Id) {
-						Some(Found) if Found.State == One.State => {},
+			let Given = std::path::PathBuf::from(Words[2]);
 
-						Some(Found) => {
-							println!("~ {} {} -> {}", One.Id, Found.State, One.State);
+			let Binary = if Given.is_absolute() {
+				Given
+			} else {
+				crate::Runtime::Root::Resolve::Fn()
+					.map_err(|_| String::from("resolve the Land root"))?
+					.join(Given)
+			};
 
-							Drift += 1;
-						},
+			let (Clean, Text) = Store::Verifier::Fn(&Path, Words[1], &Binary)?;
 
-						None => {
-							println!("+ {} {}", One.Id, One.State);
+			println!("{Text}");
 
-							Drift += 1;
-						},
-					}
-				}
+			if !Clean {
+				println!("verify: refused");
+			}
+		},
 
-				let Manifests = Store::Manifest::Read(&Path).unwrap_or_default();
+		"manifest" => {
+			if Words.len() < 2 {
+				println!("usage: manifest <composition>");
 
-				if let Some(Composition) = Compositions.iter().find(|Each| Each.Id == Active.Composition) {
-					let (Fresh, _) = Store::Rail::Reduce(&Capabilities, &Compositions, &Routes, &Composition.Id, &[])?;
+				return Ok(());
+			}
 
-					let Expected_Manifest = Store::Manifest::Derive_From_Rails(Composition, &Fresh, &Capabilities, &Routes);
+			let Capabilities = Store::Capability::Read(&Path)?;
 
-					match Manifests.iter().find(|Each| Each.Composition == Composition.Id) {
-						Some(Found) if *Found == Expected_Manifest => {},
+			let Compositions = Store::Composition::Read(&Path)?;
 
-						_ => {
-							println!("~ manifest {} stale", Composition.Id);
+			let Routes = Store::Route::Read(&Path)?;
 
-							Drift += 1;
-						},
-					}
-				}
-
-				let Stored = Store::Keys::Read(&Path).unwrap_or_default();
-
-				let Derived = Store::Keys::Collect(&Path).unwrap_or_default();
-
-				let Stored_Keys:std::collections::BTreeSet<String> =
-					Stored.iter().map(|Each| Each.Key()).collect();
-
-				let Derived_Keys:std::collections::BTreeSet<String> =
-					Derived.iter().map(|Each| Each.Key()).collect();
-
-				let Key_Drift = Stored_Keys.symmetric_difference(&Derived_Keys).count();
-
-				if Key_Drift > 0 {
-					println!("~ keys drift {} (missing or stale keys)", Key_Drift);
-
-					Drift += Key_Drift;
-				}
-
-				println!("diff {}: {} drift(s)", Active.Composition, Drift);
-			},
-
-			"requirements" => {
-				let Filter = Words.get(1).copied().unwrap_or("").to_lowercase();
-
-				let Rows:Vec<_> = Store::Requirement::Read(&Path)?
-					.into_iter()
-					.filter(|Each| {
-						Filter.is_empty()
-							|| Each.Element.to_lowercase().contains(&Filter)
-							|| Each.Id.to_lowercase().contains(&Filter)
-							|| Each.Status.to_lowercase().contains(&Filter)
-					})
-					.collect();
-
-				println!("{} requirement(s)", Rows.len());
-
-				for Each in &Rows {
-					println!("{:<32} {:<8} {:<24} {:<48} {}", Each.Id, Each.Status, Each.Predicate, Each.Subject, Each.Gate);
-				}
-			},
-
-			"receipts" => {
-				let Filter = Words.get(1).copied().unwrap_or("").to_lowercase();
-
-				let Rows:Vec<_> = Store::Receipt::Read(&Path)?
-					.into_iter()
-					.filter(|Each| {
-						Filter.is_empty()
-							|| Each.Element.to_lowercase().contains(&Filter)
-							|| Each.Rule.to_lowercase().contains(&Filter)
-							|| Each.Verdict.to_lowercase().contains(&Filter)
-					})
-					.collect();
-
-				println!("{} receipt(s)", Rows.len());
-
-				for Each in Rows.iter().rev().take(16) {
-					let Short:String = Each.Output.chars().take(12).collect();
-
-					println!("{:<10} {:<32} {:<22} {:<12} {:<10} {}", Each.Element, Each.Id, Each.Rule, Short, Each.Verdict, Each.Gate);
-				}
-			},
-
-			"selection" => {
-				let Rows = Store::Selection::Read(&Path).unwrap_or_default();
-
-				for Each in Rows {
-					println!("{} composition={} destination={}", Each.Id, Each.Composition, Each.Destination);
-				}
-			},
-
-			"uses" => {
-				println!("{} use door(s)", 1);
-
-				println!("  {} → module Use_ast_grep crate={} tool={}", crate::Uses::Use_ast_grep::TOOL, crate::Uses::Use_ast_grep::CRATE, crate::Uses::Use_ast_grep::TOOL);
-			},
-
-			"needs" => {
-				let Rows = Store::Need::Read(&Path).unwrap_or_default();
-
-				println!("{} need(s)", Rows.len());
-
-				for Each in &Rows {
-					println!("  {:<14} use={} reason={} gate={}", Each.Tool, Each.Use, Each.Reason, Each.Gate);
-				}
-			},
-
-			"aliases" => {
-				for (Capability, Types) in Store::Feature::Type_Aliases {
-					println!("{:<16} → {}", Capability, Types.join(", "));
-				}
-			},
-
-			"type" => {
-				if Words.len() < 2 {
-					println!("usage: type <Name>");
-
-					return Ok(());
-				}
-
-				crate::Code::Eval(&Path, &format!("type {}", Words[1..].join(" ")))?;
-			},
-
-			"walk" => {
-				if Words.len() < 2 {
-					println!("usage: walk <Name>");
-
-					return Ok(());
-				}
-
-				crate::Code::Eval(&Path, &format!("walk {}", Words[1..].join(" ")))?;
-			},
-
-			"machines" => {
-				for Each in Store::Machine::Read(&Path)? {
-					println!("{}: {} --{}--> {} (guard {})", Each.Machine, Each.From, Each.Event, Each.To, Each.Guard);
-				}
-			},
-
-			"advance" => {
-				if Words.len() < 5 {
-					println!("usage: advance <machine> <from> <event>");
-
-					return Ok(());
-				}
-
-				let Rows = Store::Machine::Read(&Path)?;
-
-				match Store::Machine::Advance(&Rows, Words[1], Words[2], Words[3]) {
-					Ok(To) => println!("{}:{} --{}--> {To}", Words[1], Words[2], Words[3]),
-
-					Err(Why) => println!("refused: {Why}"),
-				}
-			},
-
-			"machine" => Machine(&Path, &Words)?,
-
-			"plans" => {
-				for Each in Store::Plan::Read(&Path)? {
-					println!("{:<16} {:<24} {} {}", Each.Id, Each.Schema, Each.Digest, Each.Revision);
-				}
-			},
-
-			"changes" => {
-				let Rows = Store::Change::Read(&Path)?;
-
-				println!("{} change(s)", Rows.len());
-
-				for Each in Rows.iter().take(12) {
-					println!("  {:<48} {} {}", Each.Path, Each.Predicate, Each.Verdict);
-				}
-			},
-
-			"telemetry" => {
-				match Words.get(1).copied() {
-					Some("on") => {
-						REPL::Telemetry::Set(true);
-
-						println!("telemetry on · {}", REPL::Telemetry::Endpoint());
-					},
-
-					Some("off") => {
-						REPL::Telemetry::Set(false);
-
-						println!("telemetry off");
-					},
-
-					Some("status") | None => {
-						let State = match REPL::Telemetry::Enabled() {
-							true => "on",
-
-							false => "off",
-						};
-
-						let (Sent, Failed) = REPL::Telemetry::Stats();
-
+			let Some(Composition) =
+				Compositions.iter().find(|Each| Each.Id == Words[1])
+			else {
+				println!("composition `{}` is absent", Words[1]);
+
+				return Ok(());
+			};
+
+			let (Rails, _) = Store::Rail::Reduce(
+				&Capabilities,
+				&Compositions,
+				&Routes,
+				&Composition.Id,
+				&[],
+			)?;
+
+			let Manifest = Store::Manifest::Derive_From_Rails(
+				Composition,
+				&Rails,
+				&Capabilities,
+				&Routes,
+			);
+
+			println!(
+				"manifest {} · included {} forbidden {}",
+				Manifest.Composition,
+				Manifest.Included.len(),
+				Manifest.Forbidden.len()
+			);
+
+			for Each in Manifest.Included.iter().take(8) {
+				println!("  included  {Each}");
+			}
+
+			for Each in Manifest.Forbidden.iter().take(12) {
+				println!("  forbidden {Each}");
+			}
+		},
+
+		"diff" => {
+			let Active = Store::Selection::Active(&Path)?;
+
+			let Capabilities = Store::Capability::Read(&Path)?;
+
+			let Compositions = Store::Composition::Read(&Path)?;
+
+			let Routes = Store::Route::Read(&Path)?;
+
+			let Rails = Store::Rail::Read(&Path).unwrap_or_default();
+
+			let (Expected, _) = Store::Rail::Reduce(
+				&Capabilities,
+				&Compositions,
+				&Routes,
+				&Active.Composition,
+				&Rails,
+			)?;
+
+			let mut Drift = 0;
+
+			for One in &Expected {
+				match Rails.iter().find(|Each| Each.Id == One.Id) {
+					Some(Found) if Found.State == One.State => {},
+
+					Some(Found) => {
 						println!(
-							"telemetry {} · {} · sent {} failed {}",
-							State,
-							REPL::Telemetry::Endpoint(),
-							Sent,
-							Failed
+							"~ {} {} -> {}",
+							One.Id, Found.State, One.State
 						);
+
+						Drift += 1;
 					},
 
-					Some("endpoint") => {
-						match Words.get(2).copied() {
-							Some(Url) => {
-								match REPL::Telemetry::Set_Endpoint(Url) {
-									Ok(()) => println!(
+					None => {
+						println!("+ {} {}", One.Id, One.State);
+
+						Drift += 1;
+					},
+				}
+			}
+
+			let Manifests = Store::Manifest::Read(&Path).unwrap_or_default();
+
+			if let Some(Composition) =
+				Compositions.iter().find(|Each| Each.Id == Active.Composition)
+			{
+				let (Fresh, _) = Store::Rail::Reduce(
+					&Capabilities,
+					&Compositions,
+					&Routes,
+					&Composition.Id,
+					&[],
+				)?;
+
+				let Expected_Manifest = Store::Manifest::Derive_From_Rails(
+					Composition,
+					&Fresh,
+					&Capabilities,
+					&Routes,
+				);
+
+				match Manifests
+					.iter()
+					.find(|Each| Each.Composition == Composition.Id)
+				{
+					Some(Found) if *Found == Expected_Manifest => {},
+
+					_ => {
+						println!("~ manifest {} stale", Composition.Id);
+
+						Drift += 1;
+					},
+				}
+			}
+
+			let Stored = Store::Keys::Read(&Path).unwrap_or_default();
+
+			let Derived = Store::Keys::Collect(&Path).unwrap_or_default();
+
+			let Stored_Keys:std::collections::BTreeSet<String> =
+				Stored.iter().map(|Each| Each.Key()).collect();
+
+			let Derived_Keys:std::collections::BTreeSet<String> =
+				Derived.iter().map(|Each| Each.Key()).collect();
+
+			let Key_Drift =
+				Stored_Keys.symmetric_difference(&Derived_Keys).count();
+
+			if Key_Drift > 0 {
+				println!("~ keys drift {} (missing or stale keys)", Key_Drift);
+
+				Drift += Key_Drift;
+			}
+
+			println!("diff {}: {} drift(s)", Active.Composition, Drift);
+		},
+
+		"requirements" => {
+			let Filter = Words.get(1).copied().unwrap_or("").to_lowercase();
+
+			let Rows:Vec<_> = Store::Requirement::Read(&Path)?
+				.into_iter()
+				.filter(|Each| {
+					Filter.is_empty()
+						|| Each.Element.to_lowercase().contains(&Filter)
+						|| Each.Id.to_lowercase().contains(&Filter)
+						|| Each.Status.to_lowercase().contains(&Filter)
+				})
+				.collect();
+
+			println!("{} requirement(s)", Rows.len());
+
+			for Each in &Rows {
+				println!(
+					"{:<32} {:<8} {:<24} {:<48} {}",
+					Each.Id,
+					Each.Status,
+					Each.Predicate,
+					Each.Subject,
+					Each.Gate
+				);
+			}
+		},
+
+		"receipts" => {
+			let Filter = Words.get(1).copied().unwrap_or("").to_lowercase();
+
+			let Rows:Vec<_> = Store::Receipt::Read(&Path)?
+				.into_iter()
+				.filter(|Each| {
+					Filter.is_empty()
+						|| Each.Element.to_lowercase().contains(&Filter)
+						|| Each.Rule.to_lowercase().contains(&Filter)
+						|| Each.Verdict.to_lowercase().contains(&Filter)
+				})
+				.collect();
+
+			println!("{} receipt(s)", Rows.len());
+
+			for Each in Rows.iter().rev().take(16) {
+				let Short:String = Each.Output.chars().take(12).collect();
+
+				println!(
+					"{:<10} {:<32} {:<22} {:<12} {:<10} {}",
+					Each.Element,
+					Each.Id,
+					Each.Rule,
+					Short,
+					Each.Verdict,
+					Each.Gate
+				);
+			}
+		},
+
+		"selection" => {
+			let Rows = Store::Selection::Read(&Path).unwrap_or_default();
+
+			for Each in Rows {
+				println!(
+					"{} composition={} destination={}",
+					Each.Id, Each.Composition, Each.Destination
+				);
+			}
+		},
+
+		"uses" => {
+			println!("{} use door(s)", 1);
+
+			println!(
+				"  {} → module Use_ast_grep crate={} tool={}",
+				crate::Uses::Use_ast_grep::TOOL,
+				crate::Uses::Use_ast_grep::CRATE,
+				crate::Uses::Use_ast_grep::TOOL
+			);
+		},
+
+		"needs" => {
+			let Rows = Store::Need::Read(&Path).unwrap_or_default();
+
+			println!("{} need(s)", Rows.len());
+
+			for Each in &Rows {
+				println!(
+					"  {:<14} use={} reason={} gate={}",
+					Each.Tool, Each.Use, Each.Reason, Each.Gate
+				);
+			}
+		},
+
+		"aliases" => {
+			for (Capability, Types) in Store::Feature::Type_Aliases {
+				println!("{:<16} → {}", Capability, Types.join(", "));
+			}
+		},
+
+		"type" => {
+			if Words.len() < 2 {
+				println!("usage: type <Name>");
+
+				return Ok(());
+			}
+
+			crate::Code::Eval(
+				&Path,
+				&format!("type {}", Words[1..].join(" ")),
+			)?;
+		},
+
+		"walk" => {
+			if Words.len() < 2 {
+				println!("usage: walk <Name>");
+
+				return Ok(());
+			}
+
+			crate::Code::Eval(
+				&Path,
+				&format!("walk {}", Words[1..].join(" ")),
+			)?;
+		},
+
+		"machines" => {
+			for Each in Store::Machine::Read(&Path)? {
+				println!(
+					"{}: {} --{}--> {} (guard {})",
+					Each.Machine, Each.From, Each.Event, Each.To, Each.Guard
+				);
+			}
+		},
+
+		"advance" => {
+			if Words.len() < 5 {
+				println!("usage: advance <machine> <from> <event>");
+
+				return Ok(());
+			}
+
+			let Rows = Store::Machine::Read(&Path)?;
+
+			match Store::Machine::Advance(&Rows, Words[1], Words[2], Words[3]) {
+				Ok(To) => {
+					println!("{}:{} --{}--> {To}", Words[1], Words[2], Words[3])
+				},
+
+				Err(Why) => println!("refused: {Why}"),
+			}
+		},
+
+		"machine" => Machine(&Path, &Words)?,
+
+		"plans" => {
+			for Each in Store::Plan::Read(&Path)? {
+				println!(
+					"{:<16} {:<24} {} {}",
+					Each.Id, Each.Schema, Each.Digest, Each.Revision
+				);
+			}
+		},
+
+		"changes" => {
+			let Rows = Store::Change::Read(&Path)?;
+
+			println!("{} change(s)", Rows.len());
+
+			for Each in Rows.iter().take(12) {
+				println!(
+					"  {:<48} {} {}",
+					Each.Path, Each.Predicate, Each.Verdict
+				);
+			}
+		},
+
+		"telemetry" => {
+			match Words.get(1).copied() {
+				Some("on") => {
+					REPL::Telemetry::Set(true);
+
+					println!("telemetry on · {}", REPL::Telemetry::Endpoint());
+				},
+
+				Some("off") => {
+					REPL::Telemetry::Set(false);
+
+					println!("telemetry off");
+				},
+
+				Some("status") | None => {
+					let State = match REPL::Telemetry::Enabled() {
+						true => "on",
+
+						false => "off",
+					};
+
+					let (Sent, Failed) = REPL::Telemetry::Stats();
+
+					println!(
+						"telemetry {} · {} · sent {} failed {}",
+						State,
+						REPL::Telemetry::Endpoint(),
+						Sent,
+						Failed
+					);
+				},
+
+				Some("endpoint") => {
+					match Words.get(2).copied() {
+						Some(Url) => {
+							match REPL::Telemetry::Set_Endpoint(Url) {
+								Ok(()) => {
+									println!(
 										"telemetry endpoint {}",
 										REPL::Telemetry::Endpoint()
-									),
+									)
+								},
 
-									Err(Why) => println!("telemetry endpoint refused: {Why}"),
-								}
-							},
+								Err(Why) => {
+									println!(
+										"telemetry endpoint refused: {Why}"
+									)
+								},
+							}
+						},
 
-							None => println!("usage: telemetry endpoint <url>"),
-						}
-					},
+						None => println!("usage: telemetry endpoint <url>"),
+					}
+				},
 
-					Some(Other) => println!("usage: telemetry on|off|status|endpoint (got `{Other}`)"),
-				}
-			},
+				Some(Other) => {
+					println!(
+						"usage: telemetry on|off|status|endpoint (got \
+						 `{Other}`)"
+					)
+				},
+			}
+		},
 
-			Other => println!("unknown command `{Other}`; type `help`"),
+		Other => println!("unknown command `{Other}`; type `help`"),
 	}
+
 	Ok(())
 }
 
 mod Commands {
+
 	StoreNotice::Emergent! {
 		Closed_Forms {
 			Observe(
 				"state" => "counts: facts, model, machines, manifests",
+
 				"capabilities" => "Store::Capability rows (compiled/feature/tokens), optional filter",
+
 				"capability" => "one capability with its rail state, flag and subscription",
+
 				"compositions" => "Store::Composition rows",
+
 				"routes" => "Store::Route rows",
+
 				"route" => "one route with its rail state",
+
 				"manifests" => "Store::Manifest rows",
+
 				"manifest" => "expected manifest from rails (included/forbidden)",
+
 				"commands" => "derived VSCode commands (optional substring)",
+
 				"services" => "derived VSCode services",
+
 				"service" => "one service (symbol, side, dependents, module:line)",
+
 				"channels" => "derived VSCode channels",
+
 				"channel" => "one channel (service, side, module:line)",
+
 				"conditions" => "derived VSCode conditions",
+
 				"proxies" => "derived VSCode proxies",
+
 				"proxy" => "one proxy (interface, side, module:line)",
+
 				"schemas" => "derived VSCode declarations",
+
 				"machines" => "Store::Machine transitions",
+
 				"subscriptions" => "Store::Subscription rows",
+
 				"touches" => "rail touch journal",
+
 				"emulate" => "cfg flags + route rails the build would use",
+
 				"reducers" => "Store::Reducer rows (id, element, kind, reads, writes)",
+
 				"features" => "Store::Feature rows, optional filter",
+
 				"feature" => "one feature with its rails resolved to states",
+
 				"code" => "typed code mode (type/member/hole/schema/meaning/feature/when/land/walk)",
+
 				"type" => "one VSCode declaration (members, extends, holes)",
+
 				"aliases" => "capability -> VSCode type aliases used by Feature::Derive",
+
 				"needs" => "Store::Need rows: tool -> single Use door, reason, gate",
+
 				"uses" => "sealed Use! wrapper modules (the only door to a tool)",
+
 				"walk" => "meaning walk over Store::Schema (type -> members/extends -> types)",
+
 				"selection" => "Store::Selection rows (active composition, destination)",
+
 				"diff" => "rails + manifest + keys drift against the reducer",
+
 				"checks" => "Store::Check rows (id, severity, subject, message)",
+
 				"diagnostics" => "last diagnostics",
+
 				"reductions" => "reducer event journal",
+
 				"reduction" => "reductions for one reducer (seq, digest, touches)",
+
 				"requirements" => "Store::Requirement rows, optional filter",
+
 				"receipts" => "Store::Receipt rows, optional filter",
+
 				"keys" => "Store::Keys rows (derived key space: families + counts)",
+
 				"key" => "keys whose id contains the needle (any family)",
+
 				"eval" => "the value behind a key: Element[/family] or Family/Id",
+
 				"holes" => "unresolved model items: type holes, stub routes, uncompiled capabilities",
+
 				"plans" => "Store::Plan rows",
+
 				"changes" => "Store::Change journal",
+
 				"watch" => "new store rows since the last watch",
+
 				"telemetry" => "OTLP traces + logs for this REPL session (on|off|status)",
+
 				"help" => "this table",
+
 				"quit" => "leave the REPL",
+
 				"exit" => "leave the REPL",
 			),
+
 			Reduce(
 				"rails" => "reduce rails for the active selection (writes rails + touches)",
+
 				"select" => "switch the active composition, reduce rails",
+
 				"advance" => "pure machine advance",
+
 				"machine" => "machine add <machine> <from> <event> <to> <guard>",
+
 				"reduce" => "run a registered reducer (Store::Reducer::Run)",
+
 				"cascade" => "run reducers to fixed point (Rail -> Manifest -> Feature -> Check)",
+
 				"check" => "run the checks (compiler-style diagnostics)",
 			),
+
 			Write(
 				"project" => "render Element Model projections from the store (+ receipt)",
+
 				"verify" => "artefact gate: manifest vs binary (+ receipt)",
 			),
 		}
@@ -1198,7 +1555,9 @@ fn Help() {
 
 fn State(Path:&std::path::Path) -> Result<(), String> {
 	println!(
-		"capabilities {} compositions {} routes {} manifests {} machines {} commands {} services {} channels {} conditions {} proxies {} schemas {} changes {} plans {}",
+		"capabilities {} compositions {} routes {} manifests {} machines {} \
+		 commands {} services {} channels {} conditions {} proxies {} schemas \
+		 {} changes {} plans {}",
 		Store::Capability::Read(Path).map(|Each| Each.len()).unwrap_or(0),
 		Store::Composition::Read(Path).map(|Each| Each.len()).unwrap_or(0),
 		Store::Route::Read(Path).map(|Each| Each.len()).unwrap_or(0),
@@ -1217,35 +1576,54 @@ fn State(Path:&std::path::Path) -> Result<(), String> {
 	Ok(())
 }
 
-fn List_Commands(Path:&std::path::Path, Filter:Option<&str>) -> Result<(), String> {
+fn List_Commands(
+	Path:&std::path::Path,
+	Filter:Option<&str>,
+) -> Result<(), String> {
 	let Rows = Store::Command::Read(Path)?;
 
 	let Filtered:Vec<_> = Rows
 		.iter()
-		.filter(|Each| Filter.map(|Needle| Each.Id.contains(Needle)).unwrap_or(true))
+		.filter(|Each| {
+			Filter.map(|Needle| Each.Id.contains(Needle)).unwrap_or(true)
+		})
 		.collect();
 
 	println!("{} command(s)", Filtered.len());
 
 	for Each in Filtered.iter().take(24) {
-		println!("  {:<48} {:<8} {}:{}", Each.Id, Each.Side, Each.Module, Each.Line.unwrap_or(0));
+		println!(
+			"  {:<48} {:<8} {}:{}",
+			Each.Id,
+			Each.Side,
+			Each.Module,
+			Each.Line.unwrap_or(0)
+		);
 	}
 
 	Ok(())
 }
 
-fn List_Services(Path:&std::path::Path, Filter:Option<&str>) -> Result<(), String> {
+fn List_Services(
+	Path:&std::path::Path,
+	Filter:Option<&str>,
+) -> Result<(), String> {
 	let Rows = Store::Service::Read(Path)?;
 
 	let Filtered:Vec<_> = Rows
 		.iter()
-		.filter(|Each| Filter.map(|Needle| Each.Id.contains(Needle)).unwrap_or(true))
+		.filter(|Each| {
+			Filter.map(|Needle| Each.Id.contains(Needle)).unwrap_or(true)
+		})
 		.collect();
 
 	println!("{} service(s)", Filtered.len());
 
 	for Each in Filtered.iter().take(24) {
-		println!("  {:<40} {:<10} {:<8} {}", Each.Id, Each.Symbol, Each.Side, Each.Module);
+		println!(
+			"  {:<40} {:<10} {:<8} {}",
+			Each.Id, Each.Symbol, Each.Side, Each.Module
+		);
 	}
 
 	Ok(())
@@ -1291,5 +1669,3 @@ fn Machine(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 
 	Ok(())
 }
-
-
