@@ -52,11 +52,11 @@
 //!   `Documentation` wholesale, which is right for a version pass and wrong for
 //!   this one, because the wrapper manifests and the hand-written prose are
 //!   ours to format.
-//! - A `Model` rule: the projections are not excluded because of the
-//!   directory they sit in or the extension they carry, which is what a rule
-//!   written here used to do, and what would have left the next projection -
-//!   written elsewhere, or as a `.rs` module - in front of the formatter. The
-//!   file's own stamp decides, in `Generated`.
+//! - A `Model` rule: the projections are not excluded because of the directory
+//!   they sit in or the extension they carry, which is what a rule written here
+//!   used to do, and what would have left the next projection - written
+//!   elsewhere, or as a `.rs` module - in front of the formatter. The file's
+//!   own stamp decides, in `Generated`.
 //! - A hidden-file rule: the walk reads dotfiles, because `.editorconfig` and
 //!   `.prettierrc` are files this pass formats.
 //! - A symlink: the walk does not follow one, so a link that points at an

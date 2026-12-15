@@ -1578,6 +1578,7 @@ fn State(Path:&std::path::Path) -> Result<(), String> {
 
 fn List_Commands(
 	Path:&std::path::Path,
+
 	Filter:Option<&str>,
 ) -> Result<(), String> {
 	let Rows = Store::Command::Read(Path)?;
@@ -1606,6 +1607,7 @@ fn List_Commands(
 
 fn List_Services(
 	Path:&std::path::Path,
+
 	Filter:Option<&str>,
 ) -> Result<(), String> {
 	let Rows = Store::Service::Read(Path)?;

@@ -33,26 +33,21 @@
 //!
 //! ## What it refuses
 //!
-//! - A path rule: `Model/` and `.md` are where the projections happen to
-//!   live today, and the rule that names them stops covering the tree as
-//!   soon as generation does.
-//! - A whole-file read: the stamp is in the head by construction, so the
-//!   read is bounded and an 88 KB projection is not loaded to be skipped.
-//! - An abort on one unreadable file: a head that cannot be read is not
-//!   claimed as generated, so the run reports the file where it reports
-//!   every other unreadable file instead of losing it here.
-//! - A binary as source: a head that is not UTF-8 is not text, so it
-//!   carries no stamp and is left to the pass that decides what a text file
-//!   is.
+//! - A path rule: `Model/` and `.md` are where the projections happen to live
+//!   today, and the rule that names them stops covering the tree as soon as
+//!   generation does.
+//! - A whole-file read: the stamp is in the head by construction, so the read
+//!   is bounded and an 88 KB projection is not loaded to be skipped.
+//! - An abort on one unreadable file: a head that cannot be read is not claimed
+//!   as generated, so the run reports the file where it reports every other
+//!   unreadable file instead of losing it here.
+//! - A binary as source: a head that is not UTF-8 is not text, so it carries no
+//!   stamp and is left to the pass that decides what a text file is.
 //!
 //! Implementation detail: `Head`, `Refusals` and `Says` are the three steps
 //! of one read, used only by `Fn`.
 
-use std::{
-	fs::File,
-	io::Read,
-	path::Path,
-};
+use std::{fs::File, io::Read, path::Path};
 
 /// How much of a file's head is read before it is treated as hand-written.
 ///
