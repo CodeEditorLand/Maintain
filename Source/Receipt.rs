@@ -159,22 +159,26 @@ pub fn Observe(
 	let Facts = crate::Resolve::Load(Facts)
 		.map_err(|Each| Fault::Tree(format!("{Each}")))?;
 
-	let mut Observed = Vec::with_capacity(Facts.Services.len());
+	let Hashed:Vec<Observed> = Facts
+		.Services
+		.par_iter()
+		.map(|Each| {
+			let At = Tree.join(&Each.Module);
 
-	for Each in &Facts.Services {
-		let At = Tree.join(&Each.Module);
+			let Digest = match std::fs::read(&At) {
+				Ok(Bytes) => Digest::Type::Fn(&Bytes).Text().to_string(),
 
-		let Digest = match std::fs::read(&At) {
-			Ok(Bytes) => Digest::Type::Fn(&Bytes).Text().to_string(),
+				// A service whose module is absent is recorded as absent, not
+				// skipped: a row that vanishes is indistinguishable from a row
+				// that passed.
+				Err(_) => String::from("absent"),
+			};
 
-			// A service whose module is absent is recorded as absent, not
-			// skipped: a row that vanishes is indistinguishable from a row that
-			// passed.
-			Err(_) => String::from("absent"),
-		};
+			Observed { Id:Each.Id.clone(), Digest }
+		})
+		.collect();
 
-		Observed.push(Observed { Id:Each.Id.clone(), Digest });
-	}
+	let mut Observed = Hashed;
 
 	Observed.sort_by(|A, B| A.Id.cmp(&B.Id));
 

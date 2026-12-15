@@ -41,11 +41,19 @@ pub fn Fn(LandRoot:&Path, Resolved:&crate::Policy::Struct) -> Type<()> {
 
 	let Inherited = Workspace(LandRoot);
 
-	for Each in &Found {
-		let Row = Identity(Each, Inherited.as_deref())?;
+	// Every manifest is one file read and one parse of its own, so the rows
+	// are built on the pool and printed here in discovery order. A manifest
+	// that cannot be read still fails the pass with the first error in that
+	// order, which is the file a sequential pass would have named.
+	let Rows = crate::Runtime::Pool::Fn(&Found, |Each:&crate::Manifest::Struct| {
+		Identity(Each, Inherited.as_deref())
+	})?;
+
+	for (Each, Row) in Found.iter().zip(Rows) {
+		let _ = Each;
 
 		println!(
-			"{}\t{}\t{}\t{}",
+			"{}	{}	{}	{}",
 			Word(&Row.Kind),
 			Row.Path.display(),
 			Shown(Row.Name.as_deref()),
@@ -53,7 +61,7 @@ pub fn Fn(LandRoot:&Path, Resolved:&crate::Policy::Struct) -> Type<()> {
 		);
 	}
 
-	println!("total\t{}", Found.len());
+	println!("total	{}", Found.len());
 
 	Ok(())
 }

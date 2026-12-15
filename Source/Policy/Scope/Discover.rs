@@ -80,15 +80,17 @@ pub fn Fn(
 		|Each:&Entry| Keep(Each, &Roots),
 	);
 
-	let mut Found:Vec<Struct> = Vec::with_capacity(Walked.Paths.len());
-
-	for At in Walked.Paths {
-		match Record(LandRoot, &At) {
-			Some(Each) => Found.push(Each),
-
-			None => {},
-		}
-	}
+	let mut Found:Vec<Struct> = crate::Runtime::Pool::Fn(
+		&Walked.Paths,
+		|At:&std::path::PathBuf| {
+			Ok::<Option<Struct>, crate::Runtime::Error::Enum>(Record(
+				LandRoot, At,
+			))
+		},
+	)?
+	.into_iter()
+	.flatten()
+	.collect();
 
 	Found.sort_by(|Left, Right| Left.Path.cmp(&Right.Path));
 

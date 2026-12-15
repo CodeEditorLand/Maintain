@@ -70,30 +70,54 @@ pub fn Fn(A:&Path, B:&Path) -> Result<Report, Fault> {
 		Keys.insert(Each);
 	}
 
+	// Every relative path is its own pair of files, so the reads and the
+	// comparison run on the pool and the report is assembled below in sorted
+	// key order. Each side is read once here; the digest for a divergence is
+	// taken from those same bytes rather than re-reading the file.
+	let Ordered:Vec<String> = Keys.iter().map(|Each| (*Each).clone()).collect();
+
+	let Checked:Vec<Option<Divergence>> =
+		crate::Runtime::Pool::Each(&Ordered, |Key:&String| -> Result<
+			Option<Divergence>,
+			Fault,
+		> {
+			let L = Left.get(Key);
+
+			let R = Right.get(Key);
+
+			let First = L.map(|At| std::fs::read(At));
+
+			let Second = R.map(|At| std::fs::read(At));
+
+			let Same = match (&First, &Second) {
+				(Some(Ok(One)), Some(Ok(Two))) => One == Two,
+
+				_ => false,
+			};
+
+			match Same {
+				true => Ok(None),
+
+				false => {
+					Ok(Some(Divergence {
+						Path:Key.clone(),
+
+						A:Show(&First),
+
+						B:Show(&Second),
+					}))
+				},
+			}
+		})?;
+
 	let mut Divergences = Vec::new();
 
 	let mut Truncated = false;
 
-	for Key in &Keys {
-		let L = Left.get(*Key);
-
-		let R = Right.get(*Key);
-
-		let Same = match (L, R) {
-			(Some(One), Some(Two)) => {
-				match (std::fs::read(One), std::fs::read(Two)) {
-					(Ok(First), Ok(Second)) => First == Second,
-
-					_ => false,
-				}
-			},
-
-			_ => false,
-		};
-
-		if Same {
+	for Each in Checked {
+		let Some(Divergence) = Each else {
 			continue;
-		}
+		};
 
 		if Divergences.len() == Cap {
 			Truncated = true;
@@ -101,13 +125,7 @@ pub fn Fn(A:&Path, B:&Path) -> Result<Report, Fault> {
 			break;
 		}
 
-		Divergences.push(Divergence {
-			Path:(*Key).clone(),
-
-			A:Describe(L),
-
-			B:Describe(R),
-		});
+		Divergences.push(Divergence);
 	}
 
 	Ok(Report {
@@ -122,15 +140,11 @@ pub fn Fn(A:&Path, B:&Path) -> Result<Report, Fault> {
 }
 
 /// The digest of one side, or `absent` when the path is missing.
-fn Describe(One:Option<&PathBuf>) -> String {
-	match One {
-		Some(At) => {
-			match std::fs::read(At) {
-				Ok(Bytes) => Digest::Type::Fn(&Bytes).Text().to_string(),
+fn Show(Side:&Option<std::io::Result<Vec<u8>>>) -> String {
+	match Side {
+		Some(Ok(Bytes)) => Digest::Type::Fn(Bytes).Text().to_string(),
 
-				Err(_) => String::from("unreadable"),
-			}
-		},
+		Some(Err(_)) => String::from("unreadable"),
 
 		None => String::from("absent"),
 	}
