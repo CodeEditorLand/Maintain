@@ -944,6 +944,14 @@ fn Dispatch(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 				}
 			},
 
+			"quine" => {
+				println!("quine source={} items={}", crate::Quine::Source::PATH, crate::Quine::Source::COUNT);
+
+				for (Kind, Name, Fields) in crate::Quine::Source::ITEMS {
+					println!("  {:<8} {:<24} fields=[{}]", Kind, Name, Fields.join(", "));
+				}
+			},
+
 			"type" => {
 				if Words.len() < 2 {
 					println!("usage: type <Name>");
@@ -1093,6 +1101,7 @@ fn Help() {
 	println!("  verify <composition> <binary>  artefact gate: manifest vs binary (+ receipt)");
 	println!("  manifest <composition> expected manifest from rails (included/forbidden)");
 	println!("  code                  typed code mode (or `: <form>` one-shot; see code help)");
+	println!("  quine                 a source file parsed at compile time by Source! (AST items)");
 	println!("  type <Name>           one VSCode declaration (members, extends, holes)");
 	println!("  walk <Name>           meaning walk over Store::Schema (type -> members/extends -> types)");
 	println!("  selection             Store::Selection rows (active composition, destination)");
