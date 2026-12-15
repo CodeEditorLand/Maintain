@@ -275,6 +275,45 @@ fn Dispatch(
 			}
 		},
 
+		"position" => {
+			let Commands = Store::Command::Read(&Path).unwrap_or_default().len();
+
+			let Services = Store::Service::Read(&Path).unwrap_or_default().len();
+
+			let Channels = Store::Channel::Read(&Path).unwrap_or_default().len();
+
+			let Proxies = Store::Proxy::Read(&Path).unwrap_or_default().len();
+
+			let Schemas = Store::Schema::Read(&Path).unwrap_or_default().len();
+
+			let Routes = Store::Route::Read(&Path).unwrap_or_default().len();
+
+			let Routed = Store::Route::Read(&Path).unwrap_or_default().iter().filter(|Each| Each.State == "Routed").count();
+
+			let Capabilities = Store::Capability::Read(&Path).unwrap_or_default();
+
+			let Compiled = Capabilities.iter().filter(|Each| Each.Compiled).count();
+
+			let Machines = Store::Machine::Read(&Path).unwrap_or_default().len();
+
+			println!("position: derived -> modelled -> implemented");
+
+			for (Family, Derived, Implemented) in [
+				("commands", Commands, Routes),
+				("services", Services, Capabilities.len()),
+				("channels", Channels, 0),
+				("proxies", Proxies, 0),
+				("schemas", Schemas, 0),
+				("machines", 0, Machines),
+			] {
+				let Pct = if Derived > 0 { Implemented as f64 * 100.0 / Derived as f64 } else { 0.0 };
+
+				println!("  {:<10} derived {:<6} implemented {:<4} ({:.2}%)", Family, Derived, Implemented, Pct);
+			}
+
+			println!("  routes {} routed {} compiled capabilities {}", Routes, Routed, Compiled);
+		},
+
 		"inventory" => {
 			let Commands = Store::Command::Read(&Path).unwrap_or_default().len();
 
@@ -1574,6 +1613,7 @@ mod Commands {
 				"state" => "counts: facts, model, machines, manifests",
 				"inventory" => "what VSCode exposes (derived facts) vs what Land implements (routes/capabilities/features)",
 				"ipc" => "IPC surface: channels, proxies, services, routes",
+				"position" => "derived position: derived vs modelled vs implemented per family",
 				"exits" => "terminal states: every exit boundary with owner, kind, trigger, code",
 				"terminal" => "one terminal state: terminal <id>",
 
