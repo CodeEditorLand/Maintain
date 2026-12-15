@@ -33,14 +33,16 @@ use std::{
 pub mod Condense;
 
 fn Store_Path(Store:Option<String>) -> Result<PathBuf, String> {
-	let LandRoot = crate::Runtime::Root::Resolve::Fn()
-		.map_err(|_| String::from("resolve the Land root"))?;
+	match Store {
+		Some(Each) => Ok(PathBuf::from(Each)),
 
-	Ok(match Store {
-		Some(Each) => PathBuf::from(Each),
+		None => {
+			let LandRoot = crate::Runtime::Root::Resolve::Fn()
+				.map_err(|_| String::from("resolve the Land root"))?;
 
-		None => LandRoot.join("Target").join("Knowledge.redb"),
-	})
+			Ok(LandRoot.join("Target").join("Knowledge.redb"))
+		},
+	}
 }
 
 /// Run the REPL until `quit`/`exit` or EOF.
