@@ -760,7 +760,17 @@ fn Dispatch(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 			},
 
 			"requirements" => {
-				let Rows = Store::Requirement::Read(&Path)?;
+				let Filter = Words.get(1).copied().unwrap_or("").to_lowercase();
+
+				let Rows:Vec<_> = Store::Requirement::Read(&Path)?
+					.into_iter()
+					.filter(|Each| {
+						Filter.is_empty()
+							|| Each.Element.to_lowercase().contains(&Filter)
+							|| Each.Id.to_lowercase().contains(&Filter)
+							|| Each.Status.to_lowercase().contains(&Filter)
+					})
+					.collect();
 
 				println!("{} requirement(s)", Rows.len());
 
@@ -910,7 +920,7 @@ fn Help() {
 	println!("  diagnostics           last diagnostics");
 	println!("  reductions            reducer event journal");
 	println!("  reduction <reducer>   reductions for one reducer (seq, digest, touches)");
-	println!("  requirements          Store::Requirement rows (id, status, predicate, subject, gate)");
+	println!("  requirements [filter] Store::Requirement rows (id, status, predicate, subject, gate)");
 	println!("  receipts              Store::Receipt rows (element, id, rule, output, verdict, gate)");
 	println!("  telemetry on|off|status  OTLP traces + logs for this REPL session");
 	println!("  plans | changes");
