@@ -83,6 +83,10 @@ path = "Test/Knowledge/Runtime.rs"
 name = "Diff"
 path = "Test/Knowledge/Diff.rs"
 
+[[test]]
+name = "Generated"
+path = "Test/Format/Generated.rs"
+
 [build-dependencies]
 git2 = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
