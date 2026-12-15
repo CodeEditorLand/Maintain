@@ -1867,6 +1867,70 @@ fn Dispatch(
 			println!("{Count} env key(s)");
 		},
 
+		"rounds" => {
+			for Each in Store::Round::Read(&Path)? {
+				let Input:String = Each.Input.chars().take(12).collect();
+
+				let State:String = Each.State.chars().take(12).collect();
+
+				println!(
+					"round {} input={Input} state={State} settled={}",
+					Each.Round, Each.Settled
+				);
+			}
+		},
+
+		"explore" => {
+			let Root = Path
+				.parent()
+				.and_then(|Each| Each.parent())
+				.map(|Each| Each.to_path_buf());
+
+			if let Some(Root) = Root {
+				for (Element, Needs) in Notices(&Root) {
+					let Borrowed:Vec<Store::Poll::Need> = Needs
+						.iter()
+						.map(|(From, Kind)| Store::Poll::Need {
+							From:From.as_str(),
+
+							Kind:Kind.as_str(),
+
+							Variant:"",
+						})
+						.collect();
+
+					let Verdict = match Store::Poll::Fn(&Path, &Borrowed) {
+						Ok(One) if One.Ready => String::from("Ready"),
+
+						Ok(One) => {
+							format!("Waiting: {}", One.Waiting.join(", "))
+						},
+
+						Err(Why) => format!("refused: {Why}"),
+					};
+
+					let List = Needs
+						.iter()
+						.map(|(From, Kind)| format!("{From}/{Kind}"))
+						.collect::<Vec<_>>()
+						.join(", ");
+
+					println!("{Element} -> [{List}] : {Verdict}");
+				}
+			}
+
+			let Row = Store::Round::Advance(&Path)?;
+
+			let Input:String = Row.Input.chars().take(12).collect();
+
+			let State:String = Row.State.chars().take(12).collect();
+
+			println!(
+				"round {} input={Input} state={State} settled={}",
+				Row.Round, Row.Settled
+			);
+		},
+
 		"advance" => {
 			if Words.len() < 5 {
 				println!("usage: advance <machine> <from> <event>");
@@ -2048,6 +2112,10 @@ mod Commands {
 				"chain" => "the Rest -> Sky -> Mountain notice chain with readiness",
 
 				"env" => "Store::Env rows: key, profiles, value (optional key filter)",
+
+				"rounds" => "Store::Round rows: round, input digest, state hash, settled",
+
+				"explore" => "poll every Notice, then run one round (Round::Advance)",
 
 				"subscriptions" => "Store::Subscription rows",
 
