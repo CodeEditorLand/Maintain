@@ -521,6 +521,49 @@ fn Dispatch(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 				}
 			},
 
+			"feature" => {
+				if Words.len() < 2 {
+					println!("usage: feature <id>");
+
+					continue;
+				}
+
+				let Rows = Store::Feature::Read(&Path).unwrap_or_default();
+
+				let Some(One) = Rows.iter().find(|Each| Each.Id == Words[1]) else {
+					println!("feature `{}` is absent", Words[1]);
+
+					continue;
+				};
+
+				let Rails = Store::Rail::Read(&Path).unwrap_or_default();
+
+				let States:Vec<String> = One
+					.Rails
+					.iter()
+					.map(|Rail| {
+						let State = Rails
+							.iter()
+							.find(|Each| Each.Id == *Rail)
+							.map(|Each| Each.State.clone())
+							.unwrap_or_else(|| String::from("absent"));
+
+						format!("{}={State}", Rail)
+					})
+					.collect();
+
+				println!(
+					"{} element={} capability={} reducer={} macro={} checks={} rails=[{}]",
+					One.Id,
+					One.Element,
+					One.Capability,
+					One.Reducer,
+					One.Macro,
+					One.Checks.join(","),
+					States.join(", ")
+				);
+			},
+
 			"features" => {
 				let Rows = Store::Feature::Read(&Path).unwrap_or_default();
 
@@ -828,6 +871,7 @@ fn Help() {
 	println!("  emulate               show cfg flags + route rails the build would use");
 	println!("  reducers              Store::Reducer rows (id, element, kind, reads, writes)");
 	println!("  features              Store::Feature rows (capability, reducer, macro, checks, rails)");
+	println!("  feature <id>          one feature with its rails resolved to states");
 	println!("  reduce <reducer>      run Rail::Reduce | Manifest::Derive_From_Rails | Check::Run");
 	println!("  manifest <composition> expected manifest from rails (included/forbidden)");
 	println!("  code                  typed code mode (or `: <form>` one-shot; see code help)");
