@@ -133,7 +133,16 @@ fn Dispatch(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 			"state" => State(&Path)?,
 
 			"capabilities" => {
+				let Filter = Words.get(1).copied().unwrap_or("").to_lowercase();
+
 				for Each in Store::Capability::Read(&Path)? {
+					if !Filter.is_empty()
+						&& !Each.Id.to_lowercase().contains(&Filter)
+						&& !Each.Feature.to_lowercase().contains(&Filter)
+					{
+						continue;
+					}
+
 					println!(
 						"{:<16} compiled={} feature={} tokens={}",
 						Each.Id,
@@ -525,7 +534,7 @@ fn Dispatch(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 				if Words.len() < 2 {
 					println!("usage: feature <id>");
 
-					continue;
+					return Ok(());
 				}
 
 				let Rows = Store::Feature::Read(&Path).unwrap_or_default();
@@ -533,7 +542,7 @@ fn Dispatch(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 				let Some(One) = Rows.iter().find(|Each| Each.Id == Words[1]) else {
 					println!("feature `{}` is absent", Words[1]);
 
-					continue;
+					return Ok(());
 				};
 
 				let Rails = Store::Rail::Read(&Path).unwrap_or_default();
@@ -813,6 +822,8 @@ fn Dispatch(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 				}
 			},
 
+			"watch" => Watch(&Path, &Words)?,
+
 			"telemetry" => {
 				match Words.get(1).copied() {
 					Some("on") => {
@@ -846,10 +857,186 @@ fn Dispatch(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 	Ok(())
 }
 
+/// Cursor over the store for `watch`: keys already seen, per reducer seq.
+struct Watch_State {
+	Changes:std::collections::HashSet<String>,
+
+	Touch_Seq:u64,
+
+	Reductions:std::collections::HashMap<String, u64>,
+
+	Primed:bool,
+}
+
+static WATCH:std::sync::OnceLock<std::sync::Mutex<Watch_State>> =
+	std::sync::OnceLock::new();
+
+fn Watch_Store() -> &'static std::sync::Mutex<Watch_State> {
+	WATCH.get_or_init(|| {
+		std::sync::Mutex::new(Watch_State {
+			Changes:std::collections::HashSet::new(),
+
+			Touch_Seq:0,
+
+			Reductions:std::collections::HashMap::new(),
+
+			Primed:false,
+		})
+	})
+}
+
+/// Poll the store once and print rows newer than the cursor.
+fn Watch_Once(
+	Path:&std::path::Path,
+
+	Kind:Option<&str>,
+
+	State:&mut Watch_State,
+) -> Result<usize, String> {
+	let mut Count = 0usize;
+
+	if Kind.is_none() || Kind == Some("changes") {
+		for Each in Store::Change::Read(Path)? {
+			let Key = format!("{}@{}", Each.Path, Each.After);
+
+			if State.Changes.insert(Key) && State.Primed {
+				println!(
+					"  change  {:<48} {} {}",
+					Each.Path, Each.Predicate, Each.Verdict
+				);
+
+				Count += 1;
+			}
+		}
+	}
+
+	if Kind.is_none() || Kind == Some("touches") {
+		let Rows = Store::Rail::Read_Touches(Path)?;
+
+		let Highest = Rows.iter().map(|Each| Each.Seq).max().unwrap_or(0);
+
+		if State.Primed {
+			for Each in Rows.iter().filter(|Each| Each.Seq > State.Touch_Seq) {
+				println!(
+					"  touch   {:<44} {} {} #{}",
+					Each.Rail, Each.Event, Each.State, Each.Seq
+				);
+
+				Count += 1;
+			}
+		}
+
+		if Highest > State.Touch_Seq {
+			State.Touch_Seq = Highest;
+		}
+	}
+
+	if Kind.is_none() || Kind == Some("reductions") {
+		for Each in Store::Reduction::Read(Path)? {
+			let Last = State.Reductions.get(&Each.Reducer).copied().unwrap_or(0);
+
+			if Each.Seq > Last {
+				if State.Primed {
+					let Short:String = Each.Output_Digest.chars().take(12).collect();
+
+					println!(
+						"  reduce  {:<20} #{} {} touch(es) {}",
+						Each.Reducer,
+						Each.Seq,
+						Each.Touches.len(),
+						Short
+					);
+
+					Count += 1;
+				}
+
+				State.Reductions.insert(Each.Reducer.clone(), Each.Seq);
+			}
+		}
+	}
+
+	Ok(Count)
+}
+
+/// `watch [changes|touches|reductions|all] [seconds]`: one-shot delta by
+/// default, or poll for the given number of seconds printing new rows live.
+fn Watch(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
+	let mut Kind:Option<&str> = None;
+
+	let mut Seconds:u64 = 0;
+
+	for Each in Words.iter().skip(1) {
+		match *Each {
+			"changes" | "touches" | "reductions" => Kind = Some(*Each),
+
+			"all" => Kind = None,
+
+			Other => {
+				match Other.parse::<u64>() {
+					Ok(Value) => Seconds = Value,
+
+					Err(_) => {
+						println!(
+							"usage: watch [changes|touches|reductions|all] [seconds]"
+						);
+
+						return Ok(());
+					},
+				}
+			},
+		}
+	}
+
+	let Store = Watch_Store();
+
+	let mut State = Store.lock().unwrap_or_else(|Each| Each.into_inner());
+
+	let First = !State.Primed;
+
+	if First {
+		Watch_Once(Path, Kind, &mut State)?;
+
+		State.Primed = true;
+	}
+
+	match Seconds {
+		0 => {
+			let Count = Watch_Once(Path, Kind, &mut State)?;
+
+			println!(
+				"watch: {} new event(s) · changes {} · touch seq {}",
+				Count,
+				State.Changes.len(),
+				State.Touch_Seq
+			);
+		},
+
+		_ => {
+			let Started = std::time::Instant::now();
+
+			let mut Total = 0usize;
+
+			loop {
+				Total += Watch_Once(Path, Kind, &mut State)?;
+
+				if Started.elapsed().as_secs() >= Seconds {
+					break;
+				}
+
+				std::thread::sleep(std::time::Duration::from_millis(500));
+			}
+
+			println!("watch: {} new event(s) in {}s", Total, Seconds);
+		},
+	}
+
+	Ok(())
+}
+
 fn Help() {
 	println!("commands:");
 	println!("  state                 counts: facts, model, machines, manifests");
-	println!("  capabilities          Store::Capability rows (compiled/feature/tokens)");
+	println!("  capabilities [filter] Store::Capability rows (compiled/feature/tokens)");
 	println!("  capability <id>       one capability with its rail state, flag and subscription");
 	println!("  compositions          Store::Composition rows");
 	println!("  routes                Store::Route rows");
@@ -883,6 +1070,7 @@ fn Help() {
 	println!("  reduction <reducer>   reductions for one reducer (seq, digest, touches)");
 	println!("  requirements          Store::Requirement rows (id, status, predicate, subject, gate)");
 	println!("  receipts              Store::Receipt rows (element, id, rule, output, verdict, gate)");
+	println!("  watch [changes|touches|reductions|all] [seconds]  new store rows since the last watch");
 	println!("  telemetry on|off|status  OTLP traces + logs for this REPL session");
 	println!("  plans | changes");
 	println!("  quit | exit");
