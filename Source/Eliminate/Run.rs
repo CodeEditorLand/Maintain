@@ -23,8 +23,6 @@
 pub fn Fn(
 	Options:&crate::Eliminate::Options::Struct,
 ) -> crate::Runtime::Error::Result::Type<()> {
-	crate::Eliminate::Log::Fn();
-
 	let Stats = crate::Eliminate::Process::Run::Fn(
 		&Options.Path,
 		&Options.Glob,

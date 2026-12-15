@@ -25,8 +25,6 @@ pub mod Error;
 
 pub mod Fallback;
 
-pub mod Log;
-
 pub mod Options;
 
 pub mod Process;
