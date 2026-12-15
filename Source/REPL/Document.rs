@@ -4,8 +4,8 @@
 //!
 //! One function: a document's text goes in as a view, and the view is rendered
 //! to a `String` by Topcoat's own pipeline - `view!` builds the tree,
-//! `ViewExt::single` resolves its non-live content, and `ViewHandle::html` is
-//! the string that comes out.
+//! `ViewExt::single` resolves its non-live content, and `ViewHandle::render`
+//! is the string that comes out.
 //!
 //! ## Why it exists
 //!
@@ -51,7 +51,7 @@ pub fn Fn(Text:&str) -> Result<String, String> {
 	};
 
 	match Done {
-		Ok(Handle) => Ok(Handle.html),
+		Ok(Handle) => Ok(Handle.render(&cx)),
 
 		Err(Cause) => Err(format!("document view: {Cause}")),
 	}
