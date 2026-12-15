@@ -28,6 +28,8 @@ use std::{
 
 pub mod CommitREPL;
 
+pub mod Condense;
+
 pub mod Document;
 
 pub mod Publish;
@@ -1257,6 +1259,29 @@ fn Dispatch(
 			}
 		},
 
+		"condense" => {
+			if Words.len() < 2 {
+				println!("usage: condense <Element|all> [predicate]");
+
+				return Ok(());
+			}
+
+			let Element = Words[1];
+
+			let Predicate = match Words.len() > 2 {
+				true => Words[2..].join(" "),
+
+				false => {
+					format!(
+						"condense {Element}: projections regenerated from the \
+						 store"
+					)
+				},
+			};
+
+			crate::REPL::Condense::Fn(&Path, Element, &Predicate)?;
+		},
+
 		"commit" => {
 			match Words.get(1).copied() {
 				Some("on") => {
@@ -1895,6 +1920,8 @@ mod Commands {
 				"project" => "render Element Model projections from the store (+ receipt)",
 
 				"commit" => "CommitREPL: dev-only auto-commit of project output with git2 (on|off|status)",
+
+				"condense" => "regenerate one Element's projections, record Change rows, commit the changed files",
 
 				"verify" => "artefact gate: manifest vs binary (+ receipt)",
 
