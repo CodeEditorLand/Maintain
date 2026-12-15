@@ -218,6 +218,45 @@ fn Dispatch(
 			*Watched = Rows.len();
 		},
 
+		"exits" => {
+			let Filter = Words.get(1).copied().unwrap_or("").to_lowercase();
+
+			let Rows = Store::Terminal::Read(&Path).unwrap_or_default();
+
+			println!("{} terminal(s)", Rows.len());
+
+			for Each in &Rows {
+				if !Filter.is_empty()
+					&& !Each.Id.to_lowercase().contains(&Filter)
+					&& !Each.Owner.to_lowercase().contains(&Filter)
+					&& !Each.Kind.to_lowercase().contains(&Filter)
+				{
+					continue;
+				}
+
+				println!("  {:<24} {:<9} {:<9} {}  code={}", Each.Id, Each.Owner, Each.Kind, Each.Trigger, Each.Code);
+			}
+		},
+
+		"terminal" => {
+			if Words.len() < 2 {
+				println!("usage: terminal <id>");
+
+				return Ok(());
+			}
+
+			let Rows = Store::Terminal::Read(&Path).unwrap_or_default();
+
+			match Rows.iter().find(|Each| Each.Id == Words[1]) {
+				Some(One) => println!(
+					"{} owner={} kind={} trigger={} code={} cleanup={} gate={}",
+					One.Id, One.Owner, One.Kind, One.Trigger, One.Code, One.Cleanup.join(" -> "), One.Gate
+				),
+
+				None => println!("exit `{}` is absent", Words[1]),
+			}
+		},
+
 		"inventory" => {
 			let Commands = Store::Command::Read(&Path).unwrap_or_default().len();
 
@@ -1516,6 +1555,8 @@ mod Commands {
 			Observe(
 				"state" => "counts: facts, model, machines, manifests",
 				"inventory" => "what VSCode exposes (derived facts) vs what Land implements (routes/capabilities/features)",
+				"exits" => "terminal states: every exit boundary with owner, kind, trigger, code",
+				"terminal" => "one terminal state: terminal <id>",
 
 				"capabilities" => "Store::Capability rows (compiled/feature/tokens), optional filter",
 
