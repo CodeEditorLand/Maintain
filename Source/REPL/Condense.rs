@@ -1,34 +1,31 @@
-//! # REPL::Condense: one deliberate pass - regenerate, record, commit
+//! # REPL::Condense: one deliberate pass - regenerate and record
 //!
 //! ## What this is
 //!
 //! The explicit finalize step of a development session: `condense <Element>`
-//! runs the projection (`Store::Projector::Fn`), appends a `Store::Change`
-//! row for every projection file whose bytes changed, and commits exactly
-//! those files with `CommitREPL` (`Store <Store@Editor.Land>`, static commit).
+//! runs the projection (`Store::Projector::Fn`) and appends a `Store::Change`
+//! row for every projection file whose bytes changed.
 //!
 //! ## Why it exists
 //!
 //! A launched REPL session is exploratory: it reads the store, reduces,
-//! projects without committing, and writes nothing to git. Nothing becomes
-//! commit-able by accident - only an explicit `condense` turns the current
-//! derivation into stored rows and one commit of the touched files.
+//! projects and writes nothing to git. Nothing becomes commit-able by
+//! accident - only an explicit `condense` turns the current derivation into
+//! stored rows.
 //!
 //! ## What it refuses
 //!
 //! - An unchanged projection: a file whose rendered bytes equal what was on
-//!   disk before the run gets no `Change` row and is not committed.
+//!   disk before the run gets no `Change` row.
 //! - A whole-tree sweep: only projection files (`Model/*.md` under the target)
-//!   that the run changed or that are already dirty in the repository enter the
-//!   commit; nothing else in the work tree is staged or committed.
-//! - A push: the commit is local, exactly as `CommitREPL` makes it.
+//!   that the run changed get a row; nothing else in the work tree is touched.
 
 use std::{
 	collections::BTreeMap,
 	path::{Path, PathBuf},
 };
 
-/// Regenerate `Element`'s projections, record the changed ones, commit them.
+/// Regenerate `Element`'s projections, record the changed ones.
 pub fn Fn(Store:&Path, Element:&str, Predicate:&str) -> Result<(), String> {
 	let Root = crate::Runtime::Root::Resolve::Fn()
 		.map_err(|Each| format!("{Each}"))?;
@@ -76,50 +73,6 @@ pub fn Fn(Store:&Path, Element:&str, Predicate:&str) -> Result<(), String> {
 		Changed.push((Key, Was));
 	}
 
-	// A projection file that is already dirty in the repository (for example
-	// after a Model test regenerated it) is still a projection this command
-	// owns: include it so `condense` can commit it.
-	if let Ok(Target) = crate::Repository::Open::Fn(&Dir) {
-		if let Ok(Handle) = crate::Repository::Handle::Fn(&Target) {
-			let mut Options = git2::StatusOptions::new();
-
-			Options.include_untracked(true).recurse_untracked_dirs(true);
-
-			if let Ok(Statuses) = Handle.statuses(Some(&mut Options)) {
-				for Entry in Statuses.iter() {
-					let Ok(Path) = Entry.path() else {
-						continue;
-					};
-
-					let At = Target.Path.join(Path);
-
-					let Is_Model = At
-						.extension()
-						.is_some_and(|Each| Each == "md")
-						&& At
-							.components()
-							.any(|Each| Each.as_os_str() == "Model");
-
-					if !Is_Model || !At.starts_with(&Dir) {
-						continue;
-					}
-
-					let Key =
-						At.canonicalize().unwrap_or_else(|_| At.clone());
-
-					if !Changed.iter().any(|(One, _)| *One == Key) {
-						let Was = Before
-							.get(&Key)
-							.cloned()
-							.unwrap_or_else(|| String::from("absent"));
-
-						Changed.push((Key, Was));
-					}
-				}
-			}
-		}
-	}
-
 	if Changed.is_empty() {
 		println!("condense {Element}: nothing changed");
 
@@ -152,20 +105,6 @@ pub fn Fn(Store:&Path, Element:&str, Predicate:&str) -> Result<(), String> {
 	}
 
 	println!("condense {Element}: {Rows} change row(s)");
-
-	let Paths:Vec<PathBuf> = Changed.into_iter().map(|(At, _)| At).collect();
-
-	let Message = format!("condense({Element}): {Rows} file(s)");
-
-	match crate::REPL::CommitREPL::Files(&Paths, &Message) {
-		Ok(Lines) => {
-			for Each in Lines {
-				println!("{Each}");
-			}
-		},
-
-		Err(Why) => println!("condense: commit refused: {Why}"),
-	}
 
 	Ok(())
 }

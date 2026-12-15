@@ -87,10 +87,6 @@ path = "Test/Knowledge/Diff.rs"
 name = "Generated"
 path = "Test/Format/Generated.rs"
 
-[[test]]
-name = "CommitREPL"
-path = "Test/REPL/CommitREPL.rs"
-
 [build-dependencies]
 git2 = { workspace = true }
 serde = { workspace = true, features = ["derive"] }

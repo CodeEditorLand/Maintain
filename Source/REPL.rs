@@ -26,8 +26,6 @@ use std::{
 	path::PathBuf,
 };
 
-pub mod CommitREPL;
-
 pub mod Condense;
 
 pub mod Document;
@@ -71,8 +69,6 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 
 	let mut Watched =
 		Store::Change::Read(&Path).map(|Each| Each.len()).unwrap_or(0);
-
-	let mut Commit = CommitREPL::State::default();
 
 	loop {
 		print!("{}", if Code_Mode { "code> " } else { "land> " });
@@ -174,7 +170,7 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 			break;
 		}
 
-		let Outcome = Dispatch(&Path, &Words, &mut Watched, &mut Commit);
+		let Outcome = Dispatch(&Path, &Words, &mut Watched);
 
 		REPL::Telemetry::Record(
 			&Words[0],
@@ -205,8 +201,6 @@ fn Dispatch(
 	Words:&[&str],
 
 	Watched:&mut usize,
-
-	Commit:&mut CommitREPL::State,
 ) -> Result<(), String> {
 	match Words[0] {
 		"quit" | "exit" => return Ok(()),
@@ -1307,42 +1301,6 @@ fn Dispatch(
 			crate::REPL::Condense::Fn(&Path, Element, &Predicate)?;
 		},
 
-		"commit" => {
-			match Words.get(1).copied() {
-				Some("on") => {
-					CommitREPL::Enable(Commit);
-
-					println!(
-						"commitrepl on - project output commits with git2 \
-						 (Store <Store@Editor.Land>)"
-					);
-				},
-
-				Some("off") => {
-					CommitREPL::Disable(Commit);
-
-					println!("commitrepl off");
-				},
-
-				Some("status") | None => {
-					let State = match Commit.Enabled {
-						true => "on",
-
-						false => "off",
-					};
-
-					println!(
-						"commitrepl {State} - dev-only, commits the files a \
-						 project run wrote"
-					);
-				},
-
-				Some(Other) => {
-					println!("usage: commit on|off|status (got `{Other}`)");
-				},
-			}
-		},
-
 		"project" => {
 			if Words.len() < 2 {
 				println!(
@@ -1370,21 +1328,6 @@ fn Dispatch(
 
 			for At in &Files {
 				println!("  {}", At.display());
-			}
-
-			if Commit.Enabled {
-				let Message =
-					format!("project({}): {} file(s)", Words[1], Files.len());
-
-				match CommitREPL::Files(&Files, &Message) {
-					Ok(Lines) => {
-						for Each in Lines {
-							println!("{Each}");
-						}
-					},
-
-					Err(Why) => println!("commitrepl: {Why}"),
-				}
 			}
 		},
 
@@ -2395,9 +2338,7 @@ mod Commands {
 			Write(
 				"project" => "render Element Model projections from the store (+ receipt)",
 
-				"commit" => "CommitREPL: dev-only auto-commit of project output with git2 (on|off|status)",
-
-				"condense" => "regenerate one Element's projections, record Change rows, commit the changed files",
+				"condense" => "regenerate one Element's projections and record Change rows",
 
 				"verify" => "artefact gate: manifest vs binary (+ receipt)",
 
