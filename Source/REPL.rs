@@ -1854,10 +1854,12 @@ fn Dispatch(
 					Count += 1;
 
 					println!(
-						"{} [{}] = {}",
+						"{} [{}] = {} {} {}",
 						Each.Key,
 						Each.Profiles.join(","),
-						Each.Value
+						Each.Value,
+						Each.Verdict,
+						Each.Reader
 					);
 				}
 			}
