@@ -61,6 +61,8 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 
 	let mut Code_Mode = false;
 
+	let mut Watched = Store::Change::Read(&Path).map(|Each| Each.len()).unwrap_or(0);
+
 	loop {
 		print!("{}", if Code_Mode { "code> " } else { "land> " });
 
@@ -157,7 +159,11 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 
 		let Started = std::time::Instant::now();
 
-		let Outcome = Dispatch(&Path, &Words);
+		if Words[0] == "quit" || Words[0] == "exit" {
+			break;
+		}
+
+		let Outcome = Dispatch(&Path, &Words, &mut Watched);
 
 		REPL::Telemetry::Record(
 			&Words[0],
@@ -182,11 +188,27 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 	Ok(())
 }
 
-fn Dispatch(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
+fn Dispatch(Path:&std::path::Path, Words:&[&str], Watched:&mut usize) -> Result<(), String> {
 	match Words[0] {
 		"quit" | "exit" => return Ok(()),
 
 		"help" => Help(),
+
+		"watch" => {
+			let Rows = Store::Change::Read(&Path)?;
+
+			if Rows.len() <= *Watched {
+				println!("watch: no new changes ({} total)", Rows.len());
+			} else {
+				for Each in &Rows[*Watched..] {
+					println!("  {}  {}  {}  {}", Each.At, Each.Path, Each.Predicate, Each.Verdict);
+				}
+
+				println!("watch: {} new change(s)", Rows.len() - *Watched);
+			}
+
+			*Watched = Rows.len();
+		},
 
 		"state" => State(&Path)?,
 
