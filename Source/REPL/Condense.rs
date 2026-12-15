@@ -18,9 +18,9 @@
 //!
 //! - An unchanged projection: a file whose rendered bytes equal what was on
 //!   disk before the run gets no `Change` row and is not committed.
-//! - A whole-tree sweep: only the projection files the run wrote and that
-//!   actually changed enter the commit; nothing else in the work tree is staged
-//!   or committed.
+//! - A whole-tree sweep: only projection files (`Model/*.md` under the target)
+//!   that the run changed or that are already dirty in the repository enter the
+//!   commit; nothing else in the work tree is staged or committed.
 //! - A push: the commit is local, exactly as `CommitREPL` makes it.
 
 use std::{

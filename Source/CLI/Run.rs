@@ -732,6 +732,26 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			crate::Documentation::Run::Fn(&LandRoot, Operation, &Only, DryRun)
 		},
 
+		Some(Enum::Template { DryRun, Check, Out }) => {
+			let LandRoot = Resolve::Fn()?;
+
+			let Changed = crate::Template::Run::Fn(
+				&LandRoot,
+				DryRun || Check,
+				Out.as_deref(),
+			)?;
+
+			if Check && Changed {
+				eprintln!(
+					"template: an Element index is not what its templates render"
+				);
+
+				std::process::exit(1);
+			}
+
+			Ok(())
+		},
+
 		Some(Enum::Derive {
 			Source,
 			Out,

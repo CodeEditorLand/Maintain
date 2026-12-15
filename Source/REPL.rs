@@ -349,6 +349,31 @@ fn Dispatch(
 		},
 
 		"position" => {
+			// The stored Position table (derived by Position::Derive) answers
+			// first; the live computation below is the fallback before it has
+			// been written.
+			let Rows = Store::Position::Read(&Path).unwrap_or_default();
+
+			if !Rows.is_empty() {
+				println!("position: derived -> modelled -> implemented");
+
+				for One in &Rows {
+					let Pct = if One.Discovered > 0 {
+						One.Implemented as f64 * 100.0
+							/ One.Discovered as f64
+					} else {
+						0.0
+					};
+
+					println!(
+						"  {:<12} derived {:<6} implemented {:<4} ({:.2}%)",
+						One.Family, One.Discovered, One.Implemented, Pct
+					);
+				}
+
+				return Ok(());
+			}
+
 			let Commands =
 				Store::Command::Read(&Path).unwrap_or_default().len();
 

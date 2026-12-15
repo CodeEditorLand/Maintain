@@ -138,6 +138,22 @@ pub enum Enum {
 		DryRun:bool,
 	},
 
+	/// Render every Element's exported template into its Markdown index.
+	#[command(name = "Template")]
+	Template {
+		/// Print the plan and change nothing.
+		#[arg(long = "DryRun")]
+		DryRun:bool,
+
+		/// Fail when a rendered index differs from the file on disk.
+		#[arg(long = "Check")]
+		Check:bool,
+
+		/// Write the rendered index to this path instead.
+		#[arg(long = "Out")]
+		Out:Option<std::path::PathBuf>,
+	},
+
 	/// Project one upstream module into the behavioural IR a consumer reads.
 	#[command(name = "Derive")]
 	Derive {

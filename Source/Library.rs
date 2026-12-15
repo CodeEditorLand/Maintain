@@ -108,6 +108,8 @@ pub mod Runtime;
 
 pub mod Script;
 
+pub mod Template;
+
 pub mod Test;
 
 pub mod Transfer;
