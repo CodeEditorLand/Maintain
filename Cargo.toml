@@ -99,11 +99,9 @@ clap = { workspace = true }
 colored = { workspace = true }
 crossbeam-queue = { workspace = true }
 chrono = { workspace = true }
-env_logger = { workspace = true }
 git2 = { workspace = true }
 globset = { workspace = true }
 json5 = { workspace = true }
-log = { workspace = true }
 mimalloc = { workspace = true }
 oxc_allocator = { workspace = true }
 oxc_ast = { workspace = true }

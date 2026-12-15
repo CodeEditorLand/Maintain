@@ -13,6 +13,19 @@ per repository.
 
 ### Improved
 
+- **The build and run paths no longer carry a logging framework.** `Maintain`
+  depended on `log` and `env_logger`, and initialised a global logger in three
+  places (`Build/Log.rs`, `Run/Log.rs`, `Eliminate/Log.rs`) - so a message was
+  visible only when a backend happened to be configured, and the build's own
+  progress arrived on stderr with an `INFO [Module]` prefix. All 65 call sites
+  are now `Report` records with their wording unchanged: progress is
+  `note`/`changed`/`section`, completion is `done`, and a failure is `warn ...
+  fail` on stderr where a reader looks for it. The three initialisers are gone,
+  along with `Run/Log/Environment.rs` - a debug dump of the resolved environment
+  that nothing called. `log` and `env_logger` are out of the manifest.
+  `Scopes`, `List`, `Debug` and `Documentation Verify` remain byte-identical
+  before and after; the run banner and the build's progress now print whether or
+  not anything ever configured a logger.
 - **A documentation render builds its trees at once.** `Documentation Render`
   ran one `cargo doc --no-deps` per Element in sequence, and each of those is a
   full dependency build in its own target directory - so thirteen trees cost

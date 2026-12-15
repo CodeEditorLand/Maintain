@@ -161,6 +161,9 @@ fn Build(
 		false => {},
 	}
 
+	// Prepare what the build consumes before it consumes it.
+	Prepare()?;
+
 	// Execute the build.
 	Execute(&Resolved, Config, &EnvironmentVariables, &Argument.BuildArgs)
 }
@@ -931,6 +934,93 @@ fn Overrides(
 	}
 
 	Environment
+}
+
+/// The Rest binary the tree build runs: the workspace target first, then PATH.
+fn Rest() -> String {
+	let Debug = PathBuf::from("Target/debug/Rest");
+
+	if Debug.is_file() {
+		return Debug.to_string_lossy().to_string();
+	}
+
+	let Release = PathBuf::from("Target/release/Rest");
+
+	if Release.is_file() {
+		return Release.to_string_lossy().to_string();
+	}
+
+	String::from("Rest")
+}
+
+/// Ensure `Rest/Tree` is current before a build consumes it.
+///
+/// ## Why this exists
+///
+/// Sky's `prepublishOnly` polls `Rest/Tree` and refuses a tree whose digest no
+/// longer matches the record - which is correct, and it is what caught a
+/// seven-day-old tree. But nothing in this path *produced* the tree: Rest's
+/// own `prepublishOnly` compiles its TypeScript, while the editor tree is
+/// `Rest server`'s output. So the first build after any Rest change failed on
+/// an artefact no step had written, and the only fix was a hand-run verb.
+///
+/// ## What it refuses
+///
+/// - A producer that runs and leaves the need waiting: proceeding would build
+///   against a tree the record does not describe, which is the failure mode the
+///   digest check exists to prevent.
+fn Prepare() -> Type<()> {
+	let Root = std::env::current_dir()
+		.map_err(|Cause| Enum::Command(format!("current directory: {Cause}")))?;
+
+	let Knowledge = Root.join("Target/Knowledge.redb");
+
+	let Needs = [Store::Poll::Need {
+		From:"Rest",
+
+		Kind:"Tree",
+
+		Variant:"",
+	}];
+
+	if Knowledge.is_file() {
+		let Readiness = Store::Poll::Fn(&Knowledge, &Needs)
+			.map_err(|Cause| Enum::Refused(format!("poll Rest/Tree: {Cause}")))?;
+
+		if Readiness.Ready {
+			return Ok(());
+		}
+
+		println!(
+			"\n{} {}",
+			"Preparing:".bold(),
+			Readiness.Waiting.join(", ")
+		);
+	}
+
+	let Program = Rest();
+
+	let Code = Stream::Fn(&Program, &["server"], &Root.join("Element/Rest"), &[])?;
+
+	if Code != 0 {
+		return Err(Enum::Refused(format!(
+			"Rest server exited {Code}: the tree Sky consumes was not rebuilt"
+		)));
+	}
+
+	if Knowledge.is_file() {
+		let Readiness = Store::Poll::Fn(&Knowledge, &Needs)
+			.map_err(|Cause| Enum::Refused(format!("poll Rest/Tree: {Cause}")))?;
+
+		if !Readiness.Ready {
+			return Err(Enum::Refused(format!(
+				"Rest server ran but did not satisfy {}",
+				Readiness.Waiting.join(", ")
+			)));
+		}
+	}
+
+	Ok(())
 }
 
 /// Start the Maintain binary in legacy mode with the resolved environment.
