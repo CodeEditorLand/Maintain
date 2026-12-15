@@ -186,16 +186,18 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			// package that needs "which build is this" asks this question
 			// rather than grepping the table a human reads.
 			if Digest {
-				let (Element, Kind) = match (Element.as_deref(), Kind.as_deref()) {
-					(Some(Element), Some(Kind)) => (Element, Kind),
+				let (Element, Kind) =
+					match (Element.as_deref(), Kind.as_deref()) {
+						(Some(Element), Some(Kind)) => (Element, Kind),
 
-					_ => {
-						return Err(crate::Runtime::Error::Enum::Refused(
-							"--Digest names one artefact: pass --Element and --Kind"
-								.to_string(),
-						))
-					},
-				};
+						_ => {
+							return Err(crate::Runtime::Error::Enum::Refused(
+								"--Digest names one artefact: pass --Element \
+								 and --Kind"
+									.to_string(),
+							));
+						},
+					};
 
 				let One = crate::Knowledge::Ask::One(
 					std::path::Path::new(&Store),
@@ -217,10 +219,12 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			let Artefacts:Vec<_> = Artefacts
 				.into_iter()
-				.filter(|Each| match Kind.as_deref() {
-					Some(Wanted) => Each.Kind == Wanted,
+				.filter(|Each| {
+					match Kind.as_deref() {
+						Some(Wanted) => Each.Kind == Wanted,
 
-					None => true,
+						None => true,
+					}
 				})
 				.collect();
 

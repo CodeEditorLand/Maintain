@@ -71,6 +71,7 @@ where
 /// pass does not have to widen its vocabulary to be parallel.
 pub fn Each<Item, Out, Cause, Work>(
 	Items:&[Item],
+
 	Work:Work,
 ) -> Result<Vec<Out>, Cause>
 where

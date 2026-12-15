@@ -78,11 +78,12 @@ pub fn Fn(
 		};
 
 		match Key {
-			"path" | "url" | "ignore" => match Names.iter().any(|Each| Each == Name)
-			{
-				true => {},
+			"path" | "url" | "ignore" => {
+				match Names.iter().any(|Each| Each == Name) {
+					true => {},
 
-				false => Names.push(Name.to_string()),
+					false => Names.push(Name.to_string()),
+				}
 			},
 
 			_ => {},
@@ -90,12 +91,13 @@ pub fn Fn(
 	}
 
 	for Name in Names {
-		let Path = match Settings.get_string(&format!("submodule.{}.path", Name)) {
-			Ok(Each) => Each,
+		let Path =
+			match Settings.get_string(&format!("submodule.{}.path", Name)) {
+				Ok(Each) => Each,
 
-			// A section with no path declares nothing a walk can follow.
-			Err(_) => continue,
-		};
+				// A section with no path declares nothing a walk can follow.
+				Err(_) => continue,
+			};
 
 		let URL = Settings
 			.get_string(&format!("submodule.{}.url", Name))
@@ -105,8 +107,8 @@ pub fn Fn(
 			.get_string(&format!("submodule.{}.ignore", Name))
 			.is_ok_and(|Value| Value != "none");
 
-		// A checked-out submodule carries a `.git` of its own: a directory, or a
-		// file that points at one inside the parent's git directory.
+		// A checked-out submodule carries a `.git` of its own: a directory, or
+		// a file that points at one inside the parent's git directory.
 		let Initialised = Target.Path.join(&Path).join(".git").exists();
 
 		Found.push(crate::Repository::Submodule::Struct {
