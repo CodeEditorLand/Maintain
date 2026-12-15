@@ -25,7 +25,7 @@
 
 use std::{fs, path::Path};
 
-use log::{debug, info};
+use crate::Runtime::Report::{self, Word};
 use serde::Serialize;
 use serde_json::Value as JSONValue;
 
@@ -43,14 +43,6 @@ pub fn Fn(
 
 	SidecarPath:Option<&str>,
 ) -> Result<bool, Enum> {
-	debug!(
-		target: "Build::JSON",
-
-		"Attempting to modify JSON file: {}",
-
-		File.display()
-	);
-
 	let Data = fs::read_to_string(File)?;
 
 	let mut Parsed:JSONValue =
@@ -157,12 +149,9 @@ pub fn Fn(
 
 			fs::write(File, String::from_utf8(Buffer)?)?;
 
-			info!(
-				target: "Build::JSON",
-
-				"Dynamically configured {}",
-
-				File.display()
+			Report::Detail(
+				Word::Changed,
+				&[&format!("Dynamically configured {}", File.display())],
 			);
 		},
 

@@ -27,7 +27,7 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use log::{error, info};
+use crate::Runtime::Report::{self, Word};
 
 use crate::Build::Error::Enum;
 
@@ -63,7 +63,11 @@ impl Struct {
 
 		match BackupPath.exists() {
 			true => {
-				error!("Backup file {} already exists.", BackupPath.display());
+				Report::Warn(
+					&BackupPath.display().to_string(),
+					Word::Fail,
+					"Backup file already exists.",
+				);
 
 				return Err(Enum::Exists(BackupPath));
 			},
@@ -77,14 +81,13 @@ impl Struct {
 			true => {
 				fs::copy(&OriginalPath, &BackupPath)?;
 
-				info!(
-					target: "Build::Guard",
-
-					"Backed {} to {}",
-
-					OriginalPath.display(),
-
-					BackupPath.display()
+				Report::Detail(
+					Word::Note,
+					&[&format!(
+						"Backed {} to {}",
+						OriginalPath.display(),
+						BackupPath.display()
+					)],
 				);
 
 				BackupMade = true;
@@ -128,50 +131,42 @@ impl Drop for Struct {
 		// Only restore if armed (build failed) and a backup is active.
 		match self.Armed && self.Active && self.Store.exists() {
 			true => {
-				info!(
-					target: "Build::Guard",
-
-					"Restoring {} from {}...",
-
-					self.Path.display(),
-
-					self.Store.display()
+				Report::Detail(
+					Word::Note,
+					&[&format!(
+						"Restoring {} from {}...",
+						self.Path.display(),
+						self.Store.display()
+					)],
 				);
 
 				match fs::copy(&self.Store, &self.Path) {
 					Ok(_) => {
-						info!(target: "Build::Guard", "Restore successful.");
+						Report::Detail(Word::Pass, &["Restore successful."]);
 
 						match fs::remove_file(&self.Store) {
 							Ok(_) => {},
 
 							Err(Cause) => {
-								error!(
-									target: "Build::Guard",
-
-									"Failed to delete backup {}: {}",
-
-									self.Store.display(),
-
-									Cause
+								Report::Warn(
+									&self.Store.display().to_string(),
+									Word::Fail,
+									&format!(
+										"Failed to delete backup: {Cause}"
+									),
 								);
 							},
 						}
 					},
 
 					Err(Cause) => {
-						error!(
-							target: "Build::Guard",
-
-							concat!(
-								"Restore FAILED: {}. {} is now ",
-
-								"inconsistent."
+						Report::Warn(
+							&self.Path.display().to_string(),
+							Word::Fail,
+							&format!(
+								"Restore FAILED: {Cause}. {} is now inconsistent.",
+								self.Path.display()
 							),
-
-							Cause,
-
-							self.Path.display()
 						);
 					},
 				}

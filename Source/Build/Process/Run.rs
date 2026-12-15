@@ -32,7 +32,7 @@ use std::{
 	process::{Command as ProcessCommand, Stdio},
 };
 
-use log::info;
+use crate::Runtime::Report::{self, Word};
 
 use crate::Build::{
 	Argument::Struct,
@@ -66,12 +66,15 @@ const NameDelimiter:&str = "_";
 
 /// Prepare the project, run the command, and restore the project.
 pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
-	info!(target: "Build", "Starting build orchestration...");
+	Report::Line(Word::Note, &["Starting build orchestration..."]);
 
 	// Tier fan-out observability.
 	match Argument.CargoFeatures.as_deref().filter(|Value| !Value.is_empty()) {
 		Some(Features) => {
-			info!(target: "Build", "Cargo features: {}", Features);
+			Report::Detail(
+				Word::Note,
+				&[&format!("Cargo features: {}", Features)],
+			);
 		},
 
 		None => {},
@@ -83,7 +86,10 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 		.filter(|Value| !Value.is_empty())
 	{
 		Some(Defines) => {
-			info!(target: "Build", "Cocoon esbuild defines: {}", Defines);
+			Report::Detail(
+				Word::Note,
+				&[&format!("Cocoon esbuild defines: {}", Defines)],
+			);
 		},
 
 		None => {},
@@ -335,12 +341,9 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 		},
 	};
 
-	info!(
-		target: "Build",
-
-		"Final generated product name: '{}'",
-
-		FinalName
+	Report::Detail(
+		Word::Note,
+		&[&format!("Final generated product name: '{}'", FinalName)],
 	);
 
 	// Generate the final bundle identifier.
@@ -354,12 +357,9 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 
 	let FinalID = format!("{}{}{}", Argument.Prefix, IDDelimiter, IDSuffix);
 
-	info!(
-		target: "Build",
-
-		"Generated bundle identifier: '{}'",
-
-		FinalID
+	Report::Detail(
+		Word::Note,
+		&[&format!("Generated bundle identifier: '{}'", FinalID)],
 	);
 
 	// Update Cargo.toml when the product name changed.
@@ -380,7 +380,10 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 	// Stage the Node.js sidecar when one was selected.
 	let SidecarPath = match &Argument.NodeVersion {
 		Some(Version) => {
-			info!(target: "Build", "Selected Node.js version: {}", Version);
+			Report::Detail(
+				Word::Note,
+				&[&format!("Selected Node.js version: {}", Version)],
+			);
 
 			let Triple = Detect::Fn();
 
@@ -408,14 +411,13 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 				DirectorySideCarTemporary.join(format!("node-{}", Triple))
 			};
 
-			info!(
-				target: "Build",
-
-				"Staging sidecar from {} to {}",
-
-				Executable.display(),
-
-				PathExecutableDestination.display()
+			Report::Detail(
+				Word::Note,
+				&[&format!(
+					"Staging sidecar from {} to {}",
+					Executable.display(),
+					PathExecutableDestination.display()
+				)],
 			);
 
 			fs::copy(&Executable, &PathExecutableDestination)?;
@@ -438,10 +440,9 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 		},
 
 		None => {
-			info!(
-				target: "Build",
-
-				"No Node.js flavour selected for bundling."
+			Report::Detail(
+				Word::Note,
+				&["No Node.js flavour selected for bundling."],
 			);
 
 			None
@@ -521,16 +522,12 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 						true => {},
 
 						false => {
-							info!(
-								target: "Build",
-
-								concat!(
-									"Forwarding Cargo features to ",
-
-									"`tauri build`: {}"
-								),
-
-								Features
+							Report::Detail(
+								Word::Note,
+								&[&format!(
+									"Forwarding Cargo features to `tauri build`: {}",
+									Features
+								)],
 							);
 
 							CommandArguments.push("--features".to_string());
@@ -573,12 +570,9 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 		None => {},
 	}
 
-	info!(
-		target: "Build::Exec",
-
-		"Executing final build command: {:?}",
-
-		ShellCommand
+	Report::Detail(
+		Word::Note,
+		&[&format!("Executing final build command: {:?}", ShellCommand)],
 	);
 
 	let Status = ShellCommand
@@ -613,10 +607,9 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 		true => {
 			fs::remove_dir_all(&TemporarySidecarDir)?;
 
-			info!(
-				target: "Build",
-
-				"Cleaned up temporary sidecar directory."
+			Report::Detail(
+				Word::Note,
+				&["Cleaned up temporary sidecar directory."],
 			);
 		},
 
@@ -629,7 +622,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 
 	drop(ConfigGuard);
 
-	info!(target: "Build", "Build orchestration completed successfully.");
+	Report::Line(Word::Done, &["Build orchestration completed successfully."]);
 
 	Ok(())
 }

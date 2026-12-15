@@ -21,7 +21,7 @@
 
 use std::{fs, path::Path};
 
-use log::{debug, info, warn};
+use crate::Runtime::Report::{self, Word};
 use toml_edit::{
 	DocumentMut as TOMLDocument,
 	Item as TOMLItem,
@@ -32,32 +32,19 @@ use crate::Build::Error::Enum;
 
 /// Rename the product inside `Cargo.toml` and report whether it changed.
 pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
-	debug!(
-		target: "Build::Toml",
-
-		"Attempting to modify TOML file: {}",
-
-		File.display()
-	);
-
 	let Data = fs::read_to_string(File)?;
 
 	match Old == Current {
 		true => {
-			info!(
-				target: "Build::Toml",
-
-				concat!(
-					"Old name '{}' is the same as current name '{}'. ",
-
-					"No changes needed for {}."
-				),
-
-				Old,
-
-				Current,
-
-				File.display()
+			Report::Detail(
+				Word::Note,
+				&[&format!(
+					"Old name '{}' is the same as current name '{}'. \
+					 No changes needed for {}.",
+					Old,
+					Current,
+					File.display()
+				)],
 			);
 
 			return Ok(false);
@@ -65,16 +52,6 @@ pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 
 		false => {},
 	}
-
-	debug!(
-		target: "Build::Toml",
-
-		"Old name: '{}', Current name: '{}'",
-
-		Old,
-
-		Current
-	);
 
 	let mut Parsed:TOMLDocument = Data.parse()?;
 
@@ -98,12 +75,6 @@ pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 							));
 
 							PackageChange = true;
-
-							debug!(
-								target: "Build::Toml",
-
-								"Changed package.name"
-							);
 						},
 
 						false => {},
@@ -122,12 +93,6 @@ pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 							));
 
 							DefaultChange = true;
-
-							debug!(
-								target: "Build::Toml",
-
-								"Changed package.default-run"
-							);
 						},
 
 						false => {},
@@ -153,12 +118,6 @@ pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 							));
 
 							LibraryChange = true;
-
-							debug!(
-								target: "Build::Toml",
-
-								"Changed lib.name"
-							);
 						},
 
 						false => {},
@@ -187,14 +146,6 @@ pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 								));
 
 								BinaryChange = true;
-
-								debug!(
-									target: "Build::Toml",
-
-									"Changed a bin.name entry to '{}'",
-
-									Current
-								);
 
 								break;
 							},
@@ -251,34 +202,28 @@ pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 				false => {},
 			}
 
-			info!(
-				target: "Build::Toml",
-
-				"Temporarily changed {} in {} to: {}",
-
-				ModifiedItems.join(", "),
-
-				File.display(),
-
-				Current
+			Report::Detail(
+				Word::Changed,
+				&[&format!(
+					"Temporarily changed {} in {} to: {}",
+					ModifiedItems.join(", "),
+					File.display(),
+					Current
+				)],
 			);
 
 			Ok(true)
 		},
 
 		false => {
-			warn!(
-				target: "Build::Toml",
-
-				concat!(
-					"Name '{}' not found in relevant sections of {}. ",
-
-					"No changes made to file."
+			Report::Warn(
+				&File.display().to_string(),
+				Word::Warn,
+				&format!(
+					"Name '{}' not found in relevant sections. \
+					 No changes made to file.",
+					Old
 				),
-
-				Old,
-
-				File.display()
 			);
 
 			Ok(false)

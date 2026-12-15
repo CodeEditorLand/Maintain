@@ -24,7 +24,7 @@
 
 use std::{collections::BTreeMap, fs, path::Path};
 
-use log::{debug, info};
+use crate::Runtime::Report::{self, Word};
 use plist::{Dictionary, Value, XmlWriteOptions};
 
 use crate::Build::Error::Enum;
@@ -35,14 +35,6 @@ pub fn Fn(
 
 	EnvironmentVariables:&BTreeMap<String, String>,
 ) -> Result<bool, Enum> {
-	debug!(
-		target: "Build::Plist",
-
-		"Attempting to modify plist: {}",
-
-		File.display()
-	);
-
 	let Data = fs::read(File)?;
 
 	let mut Root:Value = plist::from_bytes(&Data)?;
@@ -63,14 +55,6 @@ pub fn Fn(
 		Some(Existing) => {
 			match *Existing == EnvironmentDict {
 				true => {
-					debug!(
-						target: "Build::Plist",
-
-						"LSEnvironment already up-to-date in {}",
-
-						File.display()
-					);
-
 					return Ok(false);
 				},
 
@@ -88,12 +72,9 @@ pub fn Fn(
 
 	match Written {
 		true => {
-			info!(
-				target: "Build::Plist",
-
-				"Updated LSEnvironment in {}",
-
-				File.display()
+			Report::Detail(
+				Word::Changed,
+				&[&format!("Updated LSEnvironment in {}", File.display())],
 			);
 		},
 
