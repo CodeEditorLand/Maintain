@@ -975,6 +975,12 @@ fn Dispatch(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 				}
 			},
 
+			"uses" => {
+				println!("{} use door(s)", 1);
+
+				println!("  {} → module Use_ast_grep crate={} tool={}", crate::Uses::Use_ast_grep::TOOL, crate::Uses::Use_ast_grep::CRATE, crate::Uses::Use_ast_grep::TOOL);
+			},
+
 			"needs" => {
 				let Rows = Store::Need::Read(&Path).unwrap_or_default();
 
@@ -1141,6 +1147,7 @@ mod Commands {
 				"type" => "one VSCode declaration (members, extends, holes)",
 				"aliases" => "capability -> VSCode type aliases used by Feature::Derive",
 				"needs" => "Store::Need rows: tool -> single Use door, reason, gate",
+				"uses" => "sealed Use! wrapper modules (the only door to a tool)",
 				"walk" => "meaning walk over Store::Schema (type -> members/extends -> types)",
 				"selection" => "Store::Selection rows (active composition, destination)",
 				"diff" => "rails + manifest + keys drift against the reducer",

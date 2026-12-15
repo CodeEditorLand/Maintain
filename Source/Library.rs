@@ -50,6 +50,8 @@ pub mod Build;
 /// Live REPL over the Knowledge store.
 pub mod Code;
 
+pub mod Uses;
+
 pub mod REPL;
 
 pub mod CLI;
