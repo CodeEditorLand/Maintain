@@ -177,11 +177,7 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 		let File = Outcome.File;
 
 		for Warning in &Outcome.Warnings {
-			Report::Warn(
-				&File.display().to_string(),
-				Word::Submodule,
-				Warning,
-			);
+			Report::Warn(&File.display().to_string(), Word::Submodule, Warning);
 		}
 
 		for Each in &Outcome.Found {
@@ -287,7 +283,7 @@ fn Reconcile(
 			continue;
 		}
 
-		let Some(Url) = Url(&Handle, At, &Path) else {
+		let Some(Url) = URL(&Handle, At, &Path) else {
 			Warnings.push(format!(
 				"{} has no recorded URL - section not added",
 				Path
