@@ -465,6 +465,16 @@ fn Dispatch(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 				}
 			},
 
+			"checks" => {
+				let Rows = Store::Check::Read(&Path).unwrap_or_default();
+
+				println!("{} check(s)", Rows.len());
+
+				for Each in Rows {
+					println!("{:<28} {:<10} {:<36} {}", Each.Id, Each.Severity, Each.Subject, Each.Message);
+				}
+			},
+
 			"check" => {
 				let Diagnostics = Store::Check::Run(&Path)?;
 
@@ -897,6 +907,7 @@ fn Help() {
 	println!("  walk <Name>           meaning walk over Store::Schema (type -> members/extends -> types)");
 	println!("  selection             Store::Selection rows (active composition, destination)");
 	println!("  diff                  rails + manifest drift against the reducer (emulator diff)");
+	println!("  checks                Store::Check rows (id, severity, subject, message)");
 	println!("  check                 run the checks (compiler-style diagnostics)");
 	println!("  diagnostics           last diagnostics");
 	println!("  reductions            reducer event journal");
