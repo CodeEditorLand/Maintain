@@ -25,7 +25,7 @@
 
 use std::{collections::HashMap, process::Stdio};
 
-use log::{debug, error, info};
+use crate::Runtime::Report::{self, Word};
 
 use crate::Run::{
 	Argument::Struct as Argument,
@@ -57,7 +57,7 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 
 		false => {
 			for Message in ValidationErrors {
-				error!("Environment validation: {}", Message);
+				Report::Warn("environment", Word::Fail, &Message);
 			}
 
 			return Err(Enum::InvalidConfig(
@@ -76,9 +76,10 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 
 	match Argument.DryRun {
 		true => {
-			info!("Dry run mode - showing configuration without executing");
-
-			debug!("Configuration: {:?}", Config);
+			Report::Line(
+				Word::Note,
+				&["Dry run mode - showing configuration without executing"],
+			);
 
 			return Ok(());
 		},
@@ -93,15 +94,18 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 
 /// Print the header of one run.
 fn Header(Config:&RunConfig) {
-	info!("========================================");
+	Report::Line(Word::Section, &["========================================"]);
 
-	info!("Land Run: {}", Config.ProfileName);
+	Report::Line(
+		Word::Section,
+		&[&format!("Land Run: {}", Config.ProfileName)],
+	);
 
-	info!("========================================");
+	Report::Line(Word::Section, &["========================================"]);
 
 	match Config.Selected() {
 		Some(Workbench) => {
-			info!("Workbench: {}", Workbench);
+			Report::Detail(Word::Note, &[&format!("Workbench: {}", Workbench)]);
 		},
 
 		None => {},
@@ -119,9 +123,9 @@ fn Header(Config:&RunConfig) {
 		false => "disabled",
 	};
 
-	info!("Hot-reload: {}", HotReloadText);
+	Report::Detail(Word::Note, &[&format!("Hot-reload: {}", HotReloadText)]);
 
-	info!("Watch mode: {}", WatchText);
+	Report::Detail(Word::Note, &[&format!("Watch mode: {}", WatchText)]);
 }
 
 /// The command a run executes: the caller's, else the profile kind's.
@@ -201,7 +205,10 @@ fn Watcher(
 
 	_Callback:impl Fn() + Send + 'static,
 ) -> Type<()> {
-	info!("Hot-reload watcher would watch: {:?}", WatchDirs);
+	Report::Detail(
+		Word::Note,
+		&[&format!("Hot-reload watcher would watch: {:?}", WatchDirs)],
+	);
 
 	Ok(())
 }
