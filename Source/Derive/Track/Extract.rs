@@ -39,43 +39,70 @@ pub fn Fn(Root:&Path) -> Result<Vec<Domain::Struct>, Vec<String>> {
 
 	let Order = Order(&Source)?;
 
-	let mut Domains:Vec<Domain::Struct> = Vec::new();
+	// Every domain is its own file, read and parsed on its own, so the modules
+	// are read on the pool; the plan's order is restored below from the index
+	// the answer is built from, because the pool keeps the input's order.
+	let Base = Root.to_path_buf();
 
-	for (Index, Name) in Order.iter().enumerate() {
-		let Module = Read(&Root.join(format!("{Name}.rs")))?;
+	let Done = match crate::Runtime::Pool::Fn(
+		&Order,
+		|Name:&String| -> crate::Runtime::Error::Result::Type<
+			Result<Domain::Struct, Vec<String>>,
+		> { Ok(Module(&Base, Name)) },
+	) {
+		Ok(Done) => Done,
 
-		let Predicate = match Function(&Module, "Matches") {
-			Some(Each) => Forms(Each.block.stmts.as_slice()),
+		// The pool reports its own failure - a panicking worker - in its own
+		// vocabulary; this pass reports every failure as a line a reader can
+		// act on, so the cause is carried across as one.
+		Err(Cause) => return Err(vec![Cause.to_string()]),
+	};
 
-			None => {
-				return Err(vec![format!(
-					"`{Name}` has no `Matches` function"
-				)]);
-			},
-		};
+	let mut Domains:Vec<Domain::Struct> = Vec::with_capacity(Done.len());
 
-		let Operation = match Function(&Module, "CreateEffect") {
-			Some(Each) => Arms(Each.block.stmts.as_slice()),
+	for (Index, Each) in Done.into_iter().enumerate() {
+		let mut Domain = Each?;
 
-			None => {
-				return Err(vec![format!(
-					"`{Name}` has no `CreateEffect` function"
-				)]);
-			},
-		};
+		Domain.Order = Index as u32;
 
-		Domains.push(Domain::Struct {
-			Name:Name.clone(),
-
-			Order:Index as u32,
-
-			Predicate,
-
-			Operation,
-		});
+		Domains.push(Domain);
 	}
 
 	Ok(Domains)
+}
+
+/// Read one domain module and the two functions a domain must carry.
+fn Module(Base:&Path, Name:&str) -> Result<Domain::Struct, Vec<String>> {
+	let Module = Read(&Base.join(format!("{Name}.rs")))?;
+
+	let Predicate = match Function(&Module, "Matches") {
+		Some(Each) => Forms(Each.block.stmts.as_slice()),
+
+		None => {
+			return Err(vec![format!("`{Name}` has no `Matches` function")]);
+		},
+	};
+
+	let Operation = match Function(&Module, "CreateEffect") {
+		Some(Each) => Arms(Each.block.stmts.as_slice()),
+
+		None => {
+			return Err(vec![format!(
+				"`{Name}` has no `CreateEffect` function"
+			)]);
+		},
+	};
+
+	Ok(Domain::Struct {
+		Name:Name.to_string(),
+
+		// Replaced by the caller with the module's position in the plan.
+		Order:0,
+
+		Predicate,
+
+		Operation,
+	})
 }
 
 /// The disagreement between what each domain claims and what it implements.
