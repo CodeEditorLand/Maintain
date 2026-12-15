@@ -5,6 +5,37 @@ compile Mountain, the sidecars, and the bundled VS Code tree across the profile
 matrix. This file records what we built in our voice, version by version. Format
 adapted from [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Execution Speed
+
+We took the fixed cost out of discovery. The manifests a pass sees are now
+found by one pruned walk instead of a git index read and a worktree status pass
+per repository.
+
+### Improved
+
+- **Discovery is one walk, and it prunes.** `Policy::Scope::Discover` asked
+  every repository for its index and then for a full worktree status, which
+  opens each repository and stats every tracked file - a fixed cost paid by
+  every verb that needs the scope (`Scopes`, `List`, `Debug`, `Update`,
+  `Integration`). It now runs one ignore-aware crawl (`prun::Crawl` with
+  `Respect::Ignore`) from the Land root, refusing an excluded directory at the
+  entry itself so its subtree is never opened, and answering "is this a
+  manifest" from the file name alone. Measured 2026-12-15, macOS 26.7.4, 10
+  cores, release build, Maintain at `6e89424`, warm page cache, median of three
+  runs (`/usr/bin/time -p`):
+    - `Maintain Scopes` 1.55 s → 0.03 s over 34 manifests.
+    - `Maintain List` 2.42 s → 0.03 s.
+    - `Maintain Debug` 3.77 s → 1.94 s; the remainder is submodule mapping, not
+      discovery.
+  The stdout of `Scopes`, `List`, `Debug` and `Integration` is byte-identical
+  before and after, so this is the same answer reached sooner.
+- **A negative result, recorded so it is not re-tried.** `Repository::Status`
+  was rewritten to take its untracked half from the same ignore-aware walk
+  instead of libgit2's `recurse_untracked_dirs`. Measured against
+  `Element/Mountain` it came out 0.08 s against 0.07 s: libgit2 already refuses
+  an ignored directory at the entry, so there was no cost to remove. The
+  rewrite was reverted rather than shipped without a pair.
+
 ## [v2.1] - Full Workbench Lift (April 2026)
 
 We taught Maintain how to build the full bundled-electron profile matrix and

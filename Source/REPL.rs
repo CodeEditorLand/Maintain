@@ -61,7 +61,8 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 
 	let mut Code_Mode = false;
 
-	let mut Watched = Store::Change::Read(&Path).map(|Each| Each.len()).unwrap_or(0);
+	let mut Watched =
+		Store::Change::Read(&Path).map(|Each| Each.len()).unwrap_or(0);
 
 	loop {
 		print!("{}", if Code_Mode { "code> " } else { "land> " });
@@ -188,7 +189,11 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 	Ok(())
 }
 
-fn Dispatch(Path:&std::path::Path, Words:&[&str], Watched:&mut usize) -> Result<(), String> {
+fn Dispatch(
+	Path:&std::path::Path,
+	Words:&[&str],
+	Watched:&mut usize,
+) -> Result<(), String> {
 	match Words[0] {
 		"quit" | "exit" => return Ok(()),
 
@@ -201,13 +206,75 @@ fn Dispatch(Path:&std::path::Path, Words:&[&str], Watched:&mut usize) -> Result<
 				println!("watch: no new changes ({} total)", Rows.len());
 			} else {
 				for Each in &Rows[*Watched..] {
-					println!("  {}  {}  {}  {}", Each.At, Each.Path, Each.Predicate, Each.Verdict);
+					println!(
+						"  {}  {}  {}  {}",
+						Each.At, Each.Path, Each.Predicate, Each.Verdict
+					);
 				}
 
 				println!("watch: {} new change(s)", Rows.len() - *Watched);
 			}
 
 			*Watched = Rows.len();
+		},
+
+		"inventory" => {
+			let Commands = Store::Command::Read(&Path).unwrap_or_default().len();
+
+			let Services = Store::Service::Read(&Path).unwrap_or_default().len();
+
+			let Channels = Store::Channel::Read(&Path).unwrap_or_default().len();
+
+			let Schemas = Store::Schema::Read(&Path).unwrap_or_default().len();
+
+			let Proxies = Store::Proxy::Read(&Path).unwrap_or_default().len();
+
+			let Conditions = Store::Condition::Read(&Path).unwrap_or_default().len();
+
+			let Routes = Store::Route::Read(&Path).unwrap_or_default();
+
+			let Routed = Routes.iter().filter(|Each| Each.State == "Routed").count();
+
+			let Stub = Routes.iter().filter(|Each| Each.State == "Stub").count();
+
+			let Capabilities = Store::Capability::Read(&Path).unwrap_or_default();
+
+			let Compiled = Capabilities.iter().filter(|Each| Each.Compiled).count();
+
+			let Features = Store::Feature::Read(&Path).unwrap_or_default();
+
+			let Typed = Features.iter().filter(|Each| !Each.Type.is_empty()).count();
+
+			println!("inventory: what VSCode exposes -> what Land has");
+
+			println!(
+				"  derived   commands {}  services {}  channels {}  schemas {}  proxies {}  conditions {}",
+				Commands, Services, Channels, Schemas, Proxies, Conditions
+			);
+
+			println!(
+				"  authored  routes {} ({} routed, {} stub)  capabilities {} ({} compiled)  features {} ({} typed)",
+				Routes.len(),
+				Routed,
+				Stub,
+				Capabilities.len(),
+				Compiled,
+				Features.len(),
+				Typed
+			);
+
+			let Route_Pct = if Commands > 0 {
+				Routes.len() as f64 * 100.0 / Commands as f64
+			} else {
+				0.0
+			};
+
+			println!(
+				"  coverage  routes {:.2}% of commands, capabilities {} of {} services",
+				Route_Pct,
+				Capabilities.len(),
+				Services
+			);
 		},
 
 		"state" => State(&Path)?,
@@ -1448,6 +1515,7 @@ mod Commands {
 		Closed_Forms {
 			Observe(
 				"state" => "counts: facts, model, machines, manifests",
+				"inventory" => "what VSCode exposes (derived facts) vs what Land implements (routes/capabilities/features)",
 
 				"capabilities" => "Store::Capability rows (compiled/feature/tokens), optional filter",
 

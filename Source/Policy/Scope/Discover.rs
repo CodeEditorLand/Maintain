@@ -2,48 +2,50 @@
 //!
 //! ## What this is
 //!
-//! The discovery query: every tracked and untracked-but-not-ignored manifest
-//! below the policy's roots, sorted by path.
+//! The discovery query: every manifest below the policy's roots that the tree
+//! shows of itself - tracked, and untracked but not ignored - sorted by path.
 //!
 //! ## Why it exists
 //!
-//! Discovery is a query, not a list: a new crate or package joins the pass
-//! by existing, so nothing here names a manifest. The query is answered by
-//! each repository's own index rather than by a filesystem walk, because the
-//! index already holds the two sets a maintainer may edit. Build output and
-//! installed dependencies are therefore excluded before this module sees
-//! them, and a large tree costs one index read instead of a stat per entry.
+//! Discovery is a query, not a list: a new crate or package joins the pass by
+//! existing, so nothing here names a manifest. The query is one pruned walk
+//! read through the tree's own ignore files, so build output and installed
+//! dependencies are refused at the directory itself and their whole subtrees
+//! are never opened.
 //!
-//! The answer is bounded twice, and both fences are the policy's: directory
-//! names in `scope.exclude` prune at any depth, and the vendored tree is the
-//! second fence. `Dependency/` is a wrapper this repository owns while the
-//! fork below it is not, so discovery closes everywhere under a vendor
-//! unless `dangerous.dependents` is set - and then it opens exactly the roots
-//! `dangerous.repos` names and nothing beside them.
+//! Two questions decide the answer, and the walk asks them at the cheapest
+//! point each can be answered. "May this directory be entered" carries the
+//! policy's two fences - the names in `scope.exclude` and the vendored tree -
+//! and is asked once per directory, before it is opened. "Is this file a
+//! manifest" is answered from the file name alone, so an entry that is not a
+//! manifest costs three comparisons and no allocation.
 //!
 //! ## What it refuses
 //!
-//! - A filesystem walk: the index and the status list are the query, so an
-//!   ignored directory is never entered and a symlink loop is never walked.
+//! - A `git` index read plus a worktree status pass per repository: the status
+//!   pass opens every ignored directory to answer a question the ignore files
+//!   already answer, which made discovery the slowest part of every verb that
+//!   needs the scope.
 //! - A hand-kept list: the roots come from the policy and the files from the
-//!   repositories, so neither can go stale.
-//! - A second spelling of one file: a manifest is recorded by its resolved
-//!   path, so two repositories that reach the same file report it once.
+//!   walk, so neither can go stale.
+//! - A second spelling of one file: the walk never follows a link, so a
+//!   manifest is reached exactly once and needs no canonicalising pass.
 //!
-//! Implementation detail: `Names`, `Files`, `Relative`, `Push`, `Cleaned`,
-//! `Clean`, `UnderRoots`, `Descend` and `Classify` are used by `Fn` alone.
+//! Implementation detail: `Fences`, `Enter`, `Keep`, `Record`, `Below`,
+//! `IsVendor`, `Cleaned`, `Clean`, `UnderRoots` and `Classify` are used by `Fn`
+//! alone.
 
-use std::{
-	collections::BTreeSet,
-	path::{Component, Path, PathBuf},
+use std::path::{Component, Path};
+
+use prun::Crawl::{
+	self,
+	Entry::Struct as Entry,
+	Request::{Respect, Struct as Request},
 };
 
 use crate::{
 	Manifest::{Kind, Struct},
-	Runtime::{
-		Error::{Enum, Result::Type},
-		Pool,
-	},
+	Runtime::Error::Result::Type,
 };
 
 /// The names a manifest can have, and the ecosystem each one belongs to.
@@ -59,31 +61,32 @@ pub fn Fn(
 
 	Resolved:&crate::Policy::Struct,
 ) -> Type<Vec<Struct>> {
+	let Fences = Fences::Fn(Resolved);
+
 	let Roots = Cleaned(Resolved);
 
-	let Tree = crate::Repository::Tree::Fn(LandRoot)?;
+	let mut Request = Request::Fn(LandRoot.to_path_buf());
 
-	let Groups = Pool::Fn(&Tree, |Target| {
-		Repository(LandRoot, Target, &Roots, Resolved)
-	})?;
+	// A manifest is discovered by existing, and by the tree not saying it is
+	// ignored, so the tree's own rules are the fence behind the policy's.
+	Request.Respect = Respect::Ignore;
 
-	let mut Found:Vec<Struct> = Vec::new();
+	// The answer is sorted once, below, so the walk does not sort it first.
+	Request.Sorted = false;
 
-	let mut Seen:BTreeSet<PathBuf> = BTreeSet::new();
+	let Walked = Crawl::Fn(
+		&Request,
+		|Each:&Entry| Fences.Enter(Each),
+		|Each:&Entry| Keep(Each, &Roots),
+	);
 
-	for Group in Groups {
-		for Each in Group {
-			match Each.Path.canonicalize() {
-				Ok(Real) => {
-					match Seen.insert(Real) {
-						true => Found.push(Each),
+	let mut Found:Vec<Struct> = Vec::with_capacity(Walked.Paths.len());
 
-						false => {},
-					}
-				},
+	for At in Walked.Paths {
+		match Record(LandRoot, &At) {
+			Some(Each) => Found.push(Each),
 
-				Err(_) => Found.push(Each),
-			}
+			None => {},
 		}
 	}
 
@@ -92,108 +95,152 @@ pub fn Fn(
 	Ok(Found)
 }
 
-/// The manifests one repository contributes.
-fn Repository(
-	LandRoot:&Path,
+/// The policy's two fences, prepared once for the whole walk.
+struct Fences {
+	/// The directory names the policy keeps out of the pass, at any depth.
+	Excluded:Vec<String>,
 
-	Target:&crate::Repository::Struct,
+	/// Whether a write may reach into the vendored tree at all.
+	Dangerous:bool,
 
-	Roots:&[String],
+	/// The vendored roots a write may reach, when it may.
+	Repos:Vec<String>,
+}
 
-	Resolved:&crate::Policy::Struct,
-) -> Type<Vec<Struct>> {
-	let mut Found:Vec<Struct> = Vec::new();
+impl Fences {
+	/// The fences `Resolved` states.
+	fn Fn(Resolved:&crate::Policy::Struct) -> Self {
+		Self {
+			Excluded:Resolved.Scope.Exclude.clone(),
 
-	let mut Seen:BTreeSet<PathBuf> = BTreeSet::new();
+			Dangerous:Resolved.Dangerous.Dependents,
 
-	let Some(At) = Relative(LandRoot, &Target.Path) else {
-		return Ok(Found);
-	};
+			Repos:Resolved.Dangerous.Repos.clone(),
+		}
+	}
 
-	match !At.is_empty() && !Descend(&At, Resolved) {
-		true => return Ok(Found),
+	/// Whether the walk may enter one directory.
+	///
+	/// A refused directory is never opened, so this is the only place a
+	/// pruned subtree costs anything.
+	fn Enter(&self, Each:&Entry) -> bool {
+		let Name = Each.Name.to_string_lossy();
+
+		let Excluded =
+			self.Excluded.iter().any(|Each| Each.as_str() == Name.as_ref());
+
+		match Excluded {
+			false => {},
+
+			// Only the vendored tree itself is re-opened by `dangerous`, and
+			// only so the roots below it can be reached. Every other excluded
+			// name stays excluded, at any depth, in either policy.
+			true => {
+				match self.Dangerous && Name.as_ref() == "Dependency" {
+					true => {},
+
+					false => return false,
+				}
+			},
+		}
+
+		let Vendored = Each.Relative.components().any(|Part| IsVendor(Part));
+
+		match Vendored {
+			false => return true,
+
+			true => {},
+		}
+
+		// The fork below `Dependency/` is not ours to walk: with the fence
+		// down it is refused outright, and with it up only the roots the
+		// policy names are opened.
+		match self.Dangerous {
+			false => return false,
+
+			true => {},
+		}
+
+		match Each.Relative.components().next().map(IsVendor) {
+			Some(true) => {},
+
+			// A vendored tree below the root is not one the policy names.
+			_ => return false,
+		}
+
+		let At = Below(Each.Relative);
+
+		self.Repos.iter().any(|Repository| {
+			At == *Repository
+				|| At.starts_with(&format!("{}/", Repository))
+				|| Repository.starts_with(&format!("{}/", At))
+		})
+	}
+}
+
+/// Whether one reached entry is a manifest the policy's roots admit.
+fn Keep(Each:&Entry, Roots:&[String]) -> bool {
+	match Each.File {
+		false => return false,
+
+		true => {},
+	}
+
+	let Name = Each.Name.to_string_lossy();
+
+	match Names.iter().any(|(Candidate, _)| *Candidate == Name.as_ref()) {
+		false => return false,
+
+		true => {},
+	}
+
+	UnderRoots(&Below(Each.Relative), Roots)
+}
+
+/// The manifest `At` declares, when its name and its directory make it one.
+fn Record(LandRoot:&Path, At:&Path) -> Option<Struct> {
+	let Relative = At.strip_prefix(LandRoot).ok()?;
+
+	let Rel = Below(Relative);
+
+	let Ecosystem = Classify(&Rel)?;
+
+	let Directory = At.parent()?.to_path_buf();
+
+	// A Python manifest is one only when the directory it sits in declares
+	// its requirements, which is the rule the policy's Python scope states.
+	match Ecosystem == Kind::Enum::Python
+		&& !Directory.join("requirements.txt").is_file()
+	{
+		true => return None,
 
 		false => {},
 	}
 
-	for File in Files(&Target.Path)? {
-		let Rel = match At.is_empty() {
-			true => File,
+	let Scope = match Rel.rfind('/') {
+		Some(At) => Rel[..At].to_string(),
 
-			false => format!("{}/{}", At, File),
-		};
+		None => ".".to_string(),
+	};
 
-		match !UnderRoots(&Rel, Roots) || !Descend(&Rel, Resolved) {
-			true => continue,
+	Some(Struct {
+		Path:At.to_path_buf(),
 
-			false => {},
-		}
+		Directory,
 
-		let Some(Ecosystem) = Classify(&Rel) else {
-			continue;
-		};
+		Scope,
 
-		Push(LandRoot, &Rel, Ecosystem, &mut Found, &mut Seen);
-	}
+		Kind:Ecosystem,
 
-	Ok(Found)
+		Dependent:Rel.starts_with("Dependency/"),
+	})
 }
 
-/// Every tracked and untracked-but-not-ignored path of one repository.
-fn Files(At:&Path) -> Type<Vec<String>> {
-	let Handle = git2::Repository::open(At).map_err(|Cause| {
-		Enum::Git(format!("open {}: {}", At.display(), Cause))
-	})?;
-
-	let Index = Handle.index().map_err(|Cause| {
-		Enum::Git(format!("index {}: {}", At.display(), Cause))
-	})?;
-
-	let mut Out:Vec<String> = Vec::new();
-
-	for Each in Index.iter() {
-		match std::str::from_utf8(&Each.path) {
-			Ok(Found) => Out.push(Found.to_string()),
-
-			Err(_) => {},
-		}
-	}
-
-	let mut Options = git2::StatusOptions::new();
-
-	Options
-		.include_untracked(true)
-		.recurse_untracked_dirs(true)
-		.include_ignored(false);
-
-	let Listed = Handle.statuses(Some(&mut Options)).map_err(|Cause| {
-		Enum::Git(format!("status {}: {}", At.display(), Cause))
-	})?;
-
-	for Each in Listed.iter() {
-		match Each.status().contains(git2::Status::WT_NEW) {
-			true => {
-				match Each.path() {
-					Ok(Found) => Out.push(Found.to_string()),
-
-					Err(_) => {},
-				}
-			},
-
-			false => {},
-		}
-	}
-
-	Ok(Out)
-}
-
-/// The path of `At` below `Base`, with forward slashes, or none.
-fn Relative(Base:&Path, At:&Path) -> Option<String> {
-	let Rest = At.strip_prefix(Base).ok()?;
-
+/// A relative path with forward slashes, as the policy spells one.
+fn Below(Relative:&Path) -> String {
 	let mut Parts:Vec<String> = Vec::new();
 
-	for Each in Rest.components() {
+	for Each in Relative.components() {
 		match Each {
 			Component::Normal(Name) => {
 				Parts.push(Name.to_string_lossy().into_owned())
@@ -203,64 +250,16 @@ fn Relative(Base:&Path, At:&Path) -> Option<String> {
 		}
 	}
 
-	Some(Parts.join("/"))
+	Parts.join("/")
 }
 
-/// Record one manifest, once, by its resolved path.
-fn Push(
-	LandRoot:&Path,
+/// Whether one path component names the vendored tree.
+fn IsVendor(Part:Component<'_>) -> bool {
+	match Part {
+		Component::Normal(Word) => Word == "Dependency",
 
-	Rel:&str,
-
-	Ecosystem:Kind::Enum,
-
-	Found:&mut Vec<Struct>,
-
-	Seen:&mut BTreeSet<PathBuf>,
-) {
-	let Full = LandRoot.join(Rel);
-
-	let Directory = match Full.parent() {
-		Some(Directory) => Directory.to_path_buf(),
-
-		None => return,
-	};
-
-	match Ecosystem == Kind::Enum::Python
-		&& !Directory.join("requirements.txt").is_file()
-	{
-		true => return,
-
-		false => {},
+		_ => false,
 	}
-
-	let Ok(Real) = Full.canonicalize() else {
-		return;
-	};
-
-	match Seen.insert(Real) {
-		true => {},
-
-		false => return,
-	}
-
-	let Scope = match Rel.rfind('/') {
-		Some(At) => Rel[..At].to_string(),
-
-		None => ".".to_string(),
-	};
-
-	Found.push(Struct {
-		Path:Full,
-
-		Directory,
-
-		Scope,
-
-		Kind:Ecosystem,
-
-		Dependent:Rel.starts_with("Dependency/"),
-	});
 }
 
 /// The roots the policy names, cleaned for comparison.
@@ -305,40 +304,6 @@ fn UnderRoots(Rel:&str, Roots:&[String]) -> bool {
 	}
 
 	false
-}
-
-/// Whether discovery may enter `Rel`, given the policy's two fences.
-fn Descend(Rel:&str, Resolved:&crate::Policy::Struct) -> bool {
-	let Segments:Vec<&str> =
-		Rel.split('/').filter(|Part| !Part.is_empty()).collect();
-
-	let Name = match Segments.last() {
-		Some(Name) => *Name,
-
-		None => return true,
-	};
-
-	let Dangerous = Resolved.Dangerous.Dependents;
-
-	let Excluded = Resolved.Scope.Exclude.iter().any(|Each| Each == Name);
-
-	if Excluded && (!Dangerous || Name != "Dependency") {
-		return false;
-	}
-
-	if !Dangerous {
-		return !Segments.contains(&"Dependency");
-	}
-
-	if Segments.first() != Some(&"Dependency") {
-		return !Segments.contains(&"Dependency");
-	}
-
-	Resolved.Dangerous.Repos.iter().any(|Repository| {
-		Rel == Repository
-			|| Rel.starts_with(&format!("{}/", Repository))
-			|| Repository.starts_with(&format!("{}/", Rel))
-	})
 }
 
 /// Which ecosystem owns the manifest named by `Rel`.
