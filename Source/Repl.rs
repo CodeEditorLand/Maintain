@@ -85,6 +85,49 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 				}
 			},
 
+			"capability" => {
+				if Words.len() < 2 {
+					println!("usage: capability <id>");
+
+					continue;
+				}
+
+				let Rows = Store::Capability::Read(&Path)?;
+
+				let Some(One) = Rows.iter().find(|Each| Each.Id == Words[1]) else {
+					println!("capability `{}` is absent", Words[1]);
+
+					continue;
+				};
+
+				let Rail = Store::Rail::Read(&Path).unwrap_or_default();
+
+				let State = Rail
+					.iter()
+					.find(|Each| Each.Id == format!("Capability/{}", One.Id))
+					.map(|Each| Each.State.clone())
+					.unwrap_or_else(|| String::from("absent"));
+
+				let Flag = format!("land_cap_{}", One.Feature);
+
+				let Subscribed = Store::Subscription::Read(&Path)
+					.unwrap_or_default()
+					.iter()
+					.any(|Each| Each.Consumer == "Cfg" && Each.Detail == Flag);
+
+				println!(
+					"{} provided_by={} compiled={} feature={} rail={} flag={} subscribed={} tokens={}",
+					One.Id,
+					One.Provided_By,
+					One.Compiled,
+					One.Feature,
+					State,
+					Flag,
+					Subscribed,
+					One.Tokens.join(",")
+				);
+			},
+
 			"compositions" => {
 				for Each in Store::Composition::Read(&Path)? {
 					println!("{:<16} {}", Each.Id, Each.Capabilities.join(", "));
@@ -128,6 +171,26 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 
 				for Each in Rows.iter().take(12) {
 					println!("  {:<18} {}:{}", Each.Kind, Each.Module, Each.Line.unwrap_or(0));
+				}
+			},
+
+			"proxy" => {
+				if Words.len() < 2 {
+					println!("usage: proxy <id>");
+
+					continue;
+				}
+
+				let Rows = Store::Proxy::Read(&Path)?;
+
+				let Found:Vec<_> = Rows.iter().filter(|Each| Each.Id == Words[1]).collect();
+
+				if Found.is_empty() {
+					println!("proxy `{}` is absent", Words[1]);
+				}
+
+				for Each in Found {
+					println!("{} interface={} side={} at {}:{}", Each.Id, Each.Interface, Each.Side, Each.Module, Each.Line.unwrap_or(0));
 				}
 			},
 
@@ -567,12 +630,14 @@ fn Help() {
 	println!("commands:");
 	println!("  state                 counts: facts, model, machines, manifests");
 	println!("  capabilities          Store::Capability rows (compiled/feature/tokens)");
+	println!("  capability <id>       one capability with its rail state, flag and subscription");
 	println!("  compositions          Store::Composition rows");
 	println!("  routes                Store::Route rows");
 	println!("  manifests             Store::Manifest rows");
 	println!("  commands [filter]     derived VSCode commands (optional substring)");
 	println!("  services [filter]     derived VSCode services");
 	println!("  channels | conditions | proxies | schemas");
+	println!("  proxy <id>            one proxy (interface, side, module:line)");
 	println!("  machines              Store::Machine transitions");
 	println!("  advance <m> <from> <event>   pure machine advance");
 	println!("  machine add <m> <from> <event> <to> <guard>   insert a transition");
