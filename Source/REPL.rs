@@ -1931,6 +1931,68 @@ fn Dispatch(
 			);
 		},
 
+		"land" => {
+			if Words.len() < 2 {
+				println!("usage: land <path> [note...]");
+
+				return Ok(());
+			}
+
+			let Root = Path
+				.parent()
+				.and_then(|Each| Each.parent())
+				.map(|Each| Each.to_path_buf());
+
+			let Some(Root) = Root else {
+				println!("land: store path has no Land root");
+
+				return Ok(());
+			};
+
+			let At = std::path::Path::new(Words[1]);
+
+			let Absolute = if At.is_absolute() {
+				At.to_path_buf()
+			} else {
+				Root.join(At)
+			};
+
+			if !Absolute.is_file() {
+				println!("land: no such file {}", Absolute.display());
+
+				return Ok(());
+			}
+
+			let Note = if Words.len() > 2 {
+				Words[2..].join(" ")
+			} else {
+				String::from("landed edit")
+			};
+
+			let Today = chrono::Utc::now().format("%Y-%m-%d").to_string();
+
+			let Relative = Absolute
+				.strip_prefix(&Root)
+				.unwrap_or(&Absolute)
+				.display()
+				.to_string();
+
+			match Store::Change::Landed(
+				&Path,
+				&Root,
+				&Relative,
+				"unrecorded",
+				&Note,
+				"cargo test -p Build",
+				"landed",
+				&Today,
+			) {
+				Ok(_) => println!("land: recorded {Relative}"),
+
+				Err(Why) => println!("land: {Why}"),
+			}
+		},
+
 		"advance" => {
 			if Words.len() < 5 {
 				println!("usage: advance <machine> <from> <event>");
@@ -2116,6 +2178,8 @@ mod Commands {
 				"rounds" => "Store::Round rows: round, input digest, state hash, settled",
 
 				"explore" => "poll every Notice, then run one round (Round::Advance)",
+
+				"land" => "record a landed edit: land <path> [note...] (Change::Landed, After computed)",
 
 				"subscriptions" => "Store::Subscription rows",
 
