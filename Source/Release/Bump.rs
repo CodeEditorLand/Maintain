@@ -44,7 +44,10 @@ use toml_edit::{DocumentMut, Item, Table, Value, value};
 
 use crate::{
 	Release::Member::Struct,
-	Runtime::Error::{Enum, Result::Type},
+	Runtime::{
+		Error::{Enum, Result::Type},
+		Pool,
+	},
 };
 
 /// The file every manifest is declared in.
@@ -68,34 +71,41 @@ pub fn Fn(LandRoot:&Path, Target:&str, Apply:bool) -> Type<Vec<Struct>> {
 
 	let Listed = Members(&Document);
 
-	let mut Pending:Vec<(PathBuf, String, DocumentMut, Struct)> = Vec::new();
+	// Every member manifest is its own read, parse and one-value edit, so the
+	// scan runs on the pool and keeps the member order; the writes below stay
+	// sequential and in the same order.
+	let Pending:Vec<(PathBuf, String, DocumentMut, Struct)> = Pool::Fn(
+		&Listed,
+		|Each:&String| -> Type<Option<(PathBuf, String, DocumentMut, Struct)>> {
+			let At = LandRoot.join(Each).join(Manifest);
 
-	for Each in Listed {
-		let At = LandRoot.join(&Each).join(Manifest);
+			let Text = Read(&At)?;
 
-		let Text = Read(&At)?;
+			let mut Next = Parse(&Text, &At)?;
 
-		let mut Next = Parse(&Text, &At)?;
+			let Current = match Stamped(&mut Next, Target) {
+				Some(Current) => Current,
 
-		let Current = match Stamped(&mut Next, Target) {
-			Some(Current) => Current,
+				None => return Ok(None),
+			};
 
-			None => continue,
-		};
+			let Title = match Named(&Next) {
+				Some(Title) => Title,
 
-		let Title = match Named(&Next) {
-			Some(Title) => Title,
+				None => Each.clone(),
+			};
 
-			None => Each,
-		};
-
-		Pending.push((
-			At.clone(),
-			Text,
-			Next,
-			Struct { Path:At, Name:Title, Version:Current },
-		));
-	}
+			Ok(Some((
+				At.clone(),
+				Text,
+				Next,
+				Struct { Path:At, Name:Title, Version:Current },
+			)))
+		},
+	)?
+	.into_iter()
+	.flatten()
+	.collect();
 
 	if Apply {
 		Commit(&Root, &Before, &Document)?;
