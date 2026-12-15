@@ -170,7 +170,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Ok(())
 		},
 
-		Some(Enum::Ask { Element, Store }) => {
+		Some(Enum::Ask { Element, Kind, Digest, Store }) => {
 			let LandRoot = Resolve::Fn()?;
 
 			let Store = Store.unwrap_or_else(|| {
@@ -181,11 +181,48 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 					.to_string()
 			});
 
+			// `--Digest` is the build's helper: one artefact's digest, alone on
+			// the line, so a shell can capture it without parsing prose. A
+			// package that needs "which build is this" asks this question
+			// rather than grepping the table a human reads.
+			if Digest {
+				let (Element, Kind) = match (Element.as_deref(), Kind.as_deref()) {
+					(Some(Element), Some(Kind)) => (Element, Kind),
+
+					_ => {
+						return Err(crate::Runtime::Error::Enum::Refused(
+							"--Digest names one artefact: pass --Element and --Kind"
+								.to_string(),
+						))
+					},
+				};
+
+				let One = crate::Knowledge::Ask::One(
+					std::path::Path::new(&Store),
+					Element,
+					Kind,
+				)
+				.map_err(crate::Runtime::Error::Enum::Knowledge)?;
+
+				println!("{}", One.Digest);
+
+				return Ok(());
+			}
+
 			let Artefacts = crate::Knowledge::Ask::Fn(
 				std::path::Path::new(&Store),
 				Element.as_deref(),
 			)
 			.map_err(crate::Runtime::Error::Enum::Knowledge)?;
+
+			let Artefacts:Vec<_> = Artefacts
+				.into_iter()
+				.filter(|Each| match Kind.as_deref() {
+					Some(Wanted) => Each.Kind == Wanted,
+
+					None => true,
+				})
+				.collect();
 
 			println!("{} artefact(s) published", Artefacts.len());
 

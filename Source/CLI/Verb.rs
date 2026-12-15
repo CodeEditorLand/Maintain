@@ -343,6 +343,15 @@ pub enum Enum {
 		#[arg(long = "Element")]
 		Element:Option<String>,
 
+		/// Only this kind of artefact (`Tree`, `Pages`, `File`, `Sidecar`).
+		#[arg(long = "Kind")]
+		Kind:Option<String>,
+
+		/// Print one artefact's digest alone on the line, for a build to
+		/// capture. Needs `--Element` and `--Kind`.
+		#[arg(long = "Digest")]
+		Digest:bool,
+
 		/// The store path; defaults to Land's `Target/Knowledge.redb`.
 		#[arg(long = "Store")]
 		Store:Option<String>,
