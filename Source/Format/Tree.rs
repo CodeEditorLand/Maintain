@@ -10,10 +10,14 @@
 //! The pass formats what is on disk, not what a repository has recorded: an
 //! untracked file is still a file a reader will open, and a formatter that
 //! walked the index would leave the tree half-formatted. So the walk is a
-//! filesystem walk, and its two fences are the ones a formatter needs -
-//! `.gitignore`, which the tree already uses to say what is not source, and
-//! the generated and installed directories named below, which no ignore
-//! rule covers because they are written inside a checkout that is theirs.
+//! filesystem walk, and its fences are the three a formatter needs -
+//! `.gitignore`, which the tree already uses to say what is not source; the
+//! generated and installed directories named below, which no ignore rule
+//! covers because they are written inside a checkout that is theirs; and the
+//! stamp a generator puts in a file's head, which `Generated` reads. The
+//! last fence is the one that is not a list: a projection added by the next
+//! ingestion run is excluded because of what it says about itself, not
+//! because a path was added here.
 //!
 //! The descent is pruned, not filtered. A walk that visited `node_modules`
 //! and then discarded the entries would still pay for every one of them;
@@ -48,6 +52,11 @@
 //!   `Documentation` wholesale, which is right for a version pass and wrong for
 //!   this one, because the wrapper manifests and the hand-written prose are
 //!   ours to format.
+//! - A `Model` rule: the projections are not excluded because of the
+//!   directory they sit in or the extension they carry, which is what a rule
+//!   written here used to do, and what would have left the next projection -
+//!   written elsewhere, or as a `.rs` module - in front of the formatter. The
+//!   file's own stamp decides, in `Generated`.
 //! - A hidden-file rule: the walk reads dotfiles, because `.editorconfig` and
 //!   `.prettierrc` are files this pass formats.
 //! - A symlink: the walk does not follow one, so a link that points at an
@@ -68,7 +77,7 @@ use prun::Crawl::{
 };
 
 use crate::{
-	Format::{Dispatch, Kind, Target},
+	Format::{Dispatch, Generated, Kind, Target},
 	Runtime::Error::Result::Type,
 };
 
@@ -136,6 +145,14 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Target::Struct>> {
 	let mut Found:Vec<Target::Struct> = Vec::new();
 
 	for At in &Walk.Paths {
+		// A file that says it is generated is not a target of any pass, not
+		// even of the line-ending rule: its bytes are the digest a gate
+		// compares, so the run must not touch them. Asked of the file, so a
+		// projection this walk has never seen is excluded the same way.
+		if Generated::Fn(At) {
+			continue;
+		}
+
 		match Dispatch::Fn(At) {
 			Some(Pass) => {
 				Found.push(Target::Struct { Path:At.to_path_buf(), Kind:Pass });
@@ -204,12 +221,6 @@ fn Keep(Base:&Path, At:&Path) -> bool {
 	}
 
 	if Suffixed(&Parts) {
-		return false;
-	}
-
-	// Generated Model projections are digest-pinned and never hand-edited;
-	// formatting them would break the *_current gates.
-	if Last.ends_with(".md") && Parts.iter().any(|Each| Each == "Model") {
 		return false;
 	}
 

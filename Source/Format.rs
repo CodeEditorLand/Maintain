@@ -32,6 +32,8 @@ pub mod Blank;
 
 pub mod Dispatch;
 
+pub mod Generated;
+
 pub mod Kind;
 
 pub mod LineEnding;
