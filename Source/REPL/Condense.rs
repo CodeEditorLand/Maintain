@@ -76,6 +76,50 @@ pub fn Fn(Store:&Path, Element:&str, Predicate:&str) -> Result<(), String> {
 		Changed.push((Key, Was));
 	}
 
+	// A projection file that is already dirty in the repository (for example
+	// after a Model test regenerated it) is still a projection this command
+	// owns: include it so `condense` can commit it.
+	if let Ok(Target) = crate::Repository::Open::Fn(&Dir) {
+		if let Ok(Handle) = crate::Repository::Handle::Fn(&Target) {
+			let mut Options = git2::StatusOptions::new();
+
+			Options.include_untracked(true).recurse_untracked_dirs(true);
+
+			if let Ok(Statuses) = Handle.statuses(Some(&mut Options)) {
+				for Entry in Statuses.iter() {
+					let Some(Path) = Entry.path() else {
+						continue;
+					};
+
+					let At = Target.Path.join(Path);
+
+					let Is_Model = At
+						.extension()
+						.is_some_and(|Each| Each == "md")
+						&& At
+							.components()
+							.any(|Each| Each.as_os_str() == "Model");
+
+					if !Is_Model || !At.starts_with(&Dir) {
+						continue;
+					}
+
+					let Key =
+						At.canonicalize().unwrap_or_else(|_| At.clone());
+
+					if !Changed.iter().any(|(One, _)| *One == Key) {
+						let Was = Before
+							.get(&Key)
+							.cloned()
+							.unwrap_or_else(|| String::from("absent"));
+
+						Changed.push((Key, Was));
+					}
+				}
+			}
+		}
+	}
+
 	if Changed.is_empty() {
 		println!("condense {Element}: nothing changed");
 
