@@ -145,8 +145,8 @@ fn JSONMacroInlined() {
 }
 
 /// (13) URL-parsing two-step pattern - the primary motivating example.
-///      Pass 1: URI (str) -> inlined into Url::parse.
-///      Pass 2: DocumentURI (Url) -> inlined into ProvideCodeLenses call.
+///      Pass 1: URI (str) -> inlined into URL::parse.
+///      Pass 2: DocumentURI (URL) -> inlined into ProvideCodeLenses call.
 #[test]
 fn URLPatternInlined() {
 	let Input = r#"
@@ -157,7 +157,7 @@ fn URLPatternInlined() {
         ) -> Result<Response<ProvideCodeLensesResponse>, Status> {
             let URI = Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or("");
 
-            let DocumentURI = Url::parse(URI)
+            let DocumentURI = URL::parse(URI)
                 .map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
 
             match Service.environment.ProvideCodeLenses(DocumentURI).await {
@@ -178,7 +178,7 @@ fn URLPatternInlined() {
             match Service
                 .environment
                 .ProvideCodeLenses(
-                    Url::parse(
+                    URL::parse(
                         Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or(""),
                     )
                     .map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?,
@@ -295,7 +295,7 @@ fn MacroDoubleReferenceKept() {
 		r#"fn f() {
             let URI = "x";
             dev_log!("{}", URI);
-            let _ = Url::parse(URI);
+            let _ = URL::parse(URI);
         }"#,
 	);
 }

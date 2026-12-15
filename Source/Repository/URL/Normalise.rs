@@ -23,8 +23,8 @@
 //! Implementation detail: `Fn` is the only function here.
 
 /// Rewrite one GitHub URL into the canonical `ssh://` spelling.
-pub fn Fn(Url:&str) -> Option<String> {
-	let Trimmed = Url.trim();
+pub fn Fn(URL:&str) -> Option<String> {
+	let Trimmed = URL.trim();
 
 	let Body = match [
 		Trimmed.strip_prefix("git@github.com:"),

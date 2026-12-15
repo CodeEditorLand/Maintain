@@ -1666,8 +1666,8 @@ fn Dispatch(
 
 				Some("endpoint") => {
 					match Words.get(2).copied() {
-						Some(Url) => {
-							match REPL::Telemetry::Set_Endpoint(Url) {
+						Some(URL) => {
+							match REPL::Telemetry::Set_Endpoint(URL) {
 								Ok(()) => {
 									println!(
 										"telemetry endpoint {}",

@@ -21,8 +21,8 @@
 //! Implementation detail: `Fn` is the only function here.
 
 /// Whether a canonical URL points at one of our own organisations.
-pub fn Fn(Url:&str) -> bool {
-	let Body = match Url.strip_prefix("ssh://git@github.com/") {
+pub fn Fn(URL:&str) -> bool {
+	let Body = match URL.strip_prefix("ssh://git@github.com/") {
 		Some(Found) => Found,
 
 		None => return false,

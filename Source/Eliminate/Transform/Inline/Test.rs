@@ -121,7 +121,7 @@ fn MacroAndExprMultiUseKept() {
 		r#"fn f() {
 			let URI = compute_uri();
 			dev_log!("{}", URI);
-			let _ = Url::parse(URI);
+			let _ = URL::parse(URI);
 		}"#,
 	);
 }
@@ -264,7 +264,7 @@ fn URLPatternInlined() {
 			let URI = Request.uri.as_ref().map(|U| U.value.as_str())
 				.unwrap_or("");
 
-			let DocumentURI = Url::parse(URI)
+			let DocumentURI = URL::parse(URI)
 				.map_err(|E| Status::invalid_argument(
 					format!("Invalid URI: {}", E)
 				))?;
@@ -293,7 +293,7 @@ fn URLPatternInlined() {
 			match Service
 				.environment
 				.ProvideCodeLenses(
-					Url::parse(
+					URL::parse(
 						Request.uri.as_ref().map(|U| U.value.as_str())
 							.unwrap_or(""),
 					)

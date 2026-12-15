@@ -73,21 +73,21 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 			},
 		};
 
-		let Url = Remote.url().ok().map(|Each| Each.to_string());
+		let URL = Remote.url().ok().map(|Each| Each.to_string());
 
 		let Push = Remote.pushurl().ok().flatten().map(|Each| Each.to_string());
 
-		match Url {
-			Some(Url) => {
-				match crate::Repository::URL::Normalise::Fn(&Url) {
+		match URL {
+			Some(URL) => {
+				match crate::Repository::URL::Normalise::Fn(&URL) {
 					Some(Wanted) => {
-						match Wanted == Url {
+						match Wanted == URL {
 							true => Clean += 1,
 
 							false => {
 								Changes.push(format!(
 									"{} {} -> {}",
-									Name, Url, Wanted
+									Name, URL, Wanted
 								));
 
 								if !DryRun {

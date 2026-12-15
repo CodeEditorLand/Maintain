@@ -414,7 +414,7 @@ mod Tests {
 			r#"fn f() {
                 let URI = "x";
                 dev_log!("{}", URI);
-                let _ = Url::parse(URI);
+                let _ = URL::parse(URI);
             }"#,
 		);
 
@@ -642,7 +642,7 @@ mod Tests {
 			r#"fn f() {
                 let URI = compute_uri();
                 log!("{URI}");
-                Url::parse(URI);
+                URL::parse(URI);
             }"#,
 		);
 

@@ -42,7 +42,7 @@
 //!   and nothing is written.
 //!
 //! Implementation detail: `Document`, `Section`, `Parse`, `Render`, `Order`,
-//! `Reconcile`, `Url` and `Branch` are used by `Fn` alone.
+//! `Reconcile`, `URL` and `Branch` are used by `Fn` alone.
 
 use std::{
 	collections::{BTreeSet, VecDeque},
@@ -249,7 +249,7 @@ fn Reconcile(At:&Path, Document:&mut Document) -> Type<Vec<String>> {
 			continue;
 		}
 
-		let Some(Url) = Url(&Handle, At, &Path) else {
+		let Some(URL) = URL(&Handle, At, &Path) else {
 			Report::Warn(
 				&At.display().to_string(),
 				Word::Submodule,
@@ -261,7 +261,7 @@ fn Reconcile(At:&Path, Document:&mut Document) -> Type<Vec<String>> {
 
 		let mut Keys:Vec<(String, String)> = vec![
 			("path".to_string(), Path.clone()),
-			("url".to_string(), Url),
+			("url".to_string(), URL),
 			("ignore".to_string(), "all".to_string()),
 		];
 
@@ -288,7 +288,7 @@ fn Reconcile(At:&Path, Document:&mut Document) -> Type<Vec<String>> {
 }
 
 /// The URL a missing section should carry.
-fn Url(Handle:&git2::Repository, At:&Path, Path:&str) -> Option<String> {
+fn URL(Handle:&git2::Repository, At:&Path, Path:&str) -> Option<String> {
 	match Handle.config() {
 		Ok(Settings) => {
 			match Settings.get_string(&format!("submodule.{}.url", Path)) {

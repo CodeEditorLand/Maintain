@@ -76,9 +76,9 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 		let mut Mut = Mut;
 
 		for (Remote, Prefix) in [("Source", "Source"), ("Parent", "Parent")] {
-			let Url = crate::Repository::Remote::URL::Fn(&Handle, Remote);
+			let URL = crate::Repository::Remote::URL::Fn(&Handle, Remote);
 
-			let Some(Url) = Url else {
+			let Some(URL) = URL else {
 				if Remote == "Source" {
 					Unknown += 1;
 				}
@@ -86,13 +86,13 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 				continue;
 			};
 
-			let Some((Owner, Name)) = Split::Fn(&Url) else {
+			let Some((Owner, Name)) = Split::Fn(&URL) else {
 				Unknown += 1;
 
 				Report::Warn(
 					&Target.Path.display().to_string(),
 					Word::Repository,
-					&format!("{} is not a GitHub URL: {}", Remote, Url),
+					&format!("{} is not a GitHub URL: {}", Remote, URL),
 				);
 
 				continue;

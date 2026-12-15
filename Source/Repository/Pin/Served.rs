@@ -25,12 +25,12 @@
 pub fn Fn(
 	Handle:&git2::Repository,
 
-	Url:&str,
+	URL:&str,
 
 	Wanted:git2::Oid,
 ) -> Result<bool, String> {
 	let mut Remote =
-		Handle.remote_anonymous(Url).map_err(|Cause| Cause.to_string())?;
+		Handle.remote_anonymous(URL).map_err(|Cause| Cause.to_string())?;
 
 	Remote
 		.connect_auth(

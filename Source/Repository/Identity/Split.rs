@@ -21,8 +21,8 @@
 //! Implementation detail: `Fn` is the only function here.
 
 /// Split a GitHub URL into its owner and repository name.
-pub fn Fn(Url:&str) -> Option<(String, String)> {
-	let Normal = crate::Repository::URL::Normalise::Fn(Url)?;
+pub fn Fn(URL:&str) -> Option<(String, String)> {
+	let Normal = crate::Repository::URL::Normalise::Fn(URL)?;
 
 	let Body = Normal.strip_prefix("ssh://git@github.com/")?;
 

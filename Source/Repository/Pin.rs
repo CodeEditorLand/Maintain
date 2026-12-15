@@ -138,7 +138,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 				continue;
 			}
 
-			let Some(Url) = crate::Repository::Remote::URL::Fn(
+			let Some(URL) = crate::Repository::Remote::URL::Fn(
 				&Inner, "Source",
 			)
 			.or_else(|| Some(Sub.URL.clone()).filter(|Each| !Each.is_empty())) else {
@@ -171,7 +171,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 				continue;
 			}
 
-			match Served::Fn(&Inner, &Url, Head) {
+			match Served::Fn(&Inner, &URL, Head) {
 				Ok(false) => {
 					Unpushed += 1;
 
@@ -181,7 +181,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 						&format!(
 							"{} is not on {} - push it first",
 							crate::Repository::Short::Fn(Head),
-							Url
+							URL
 						),
 					);
 

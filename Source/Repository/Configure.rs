@@ -71,7 +71,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 		let Held = Held::Fn(&Handle);
 
-		let Some(Url) = Held else {
+		let Some(URL) = Held else {
 			Missing += 1;
 
 			Report::Detail(Word::Skip, &[&Target.Name, "no Source or origin"]);
@@ -79,10 +79,10 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 			continue;
 		};
 
-		let Wanted = match crate::Repository::URL::Normalise::Fn(&Url) {
+		let Wanted = match crate::Repository::URL::Normalise::Fn(&URL) {
 			Some(Found) => Found,
 
-			None => Url.trim().to_string(),
+			None => URL.trim().to_string(),
 		};
 
 		// `Source` is our fork, `Parent` is somebody else's repository. The
@@ -186,12 +186,12 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 			});
 
 			match Cached {
-				Some(Url) => {
+				Some(URL) => {
 					Report::Detail(
 						Word::Upstream,
 						&[
 							&Target.Name,
-							&Url,
+							&URL,
 							crate::Runtime::Report::Phase::Fn(
 								DryRun,
 								"would add Parent",
@@ -201,7 +201,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 					);
 
 					if !DryRun {
-						Handle.remote("Parent", &Url).map_err(|Cause| {
+						Handle.remote("Parent", &URL).map_err(|Cause| {
 							Enum::Git(format!(
 								"add Parent {}: {}",
 								Target.Name, Cause
