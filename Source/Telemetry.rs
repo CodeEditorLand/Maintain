@@ -25,7 +25,7 @@ use std::{
 	io::{Read, Write},
 	net::{SocketAddr, TcpStream},
 	sync::{
-		OnceLock,
+		Mutex, OnceLock,
 		atomic::{AtomicBool, AtomicU64, Ordering},
 	},
 	time::{Duration, SystemTime, UNIX_EPOCH},
@@ -36,6 +36,14 @@ static ENABLED:AtomicBool = AtomicBool::new(false);
 static ENDPOINT:OnceLock<String> = OnceLock::new();
 
 static TRACE:OnceLock<String> = OnceLock::new();
+
+static SESSION:OnceLock<String> = OnceLock::new();
+
+static SESSION_START:OnceLock<u64> = OnceLock::new();
+
+static COMMANDS:AtomicU64 = AtomicU64::new(0);
+
+static PENDING:OnceLock<Mutex<Vec<std::thread::JoinHandle<()>>>> = OnceLock::new();
 
 static COUNTER:AtomicU64 = AtomicU64::new(0);
 
@@ -67,11 +75,27 @@ pub fn Endpoint() -> &'static str {
 	})
 }
 
+/// Open the session: remember when the REPL started and mint the root span id.
+pub fn Begin() {
+	let _ = SESSION_START.set(Now());
+
+	let _ = SESSION.get_or_init(|| format!("{:016x}", Next()));
+}
+
+/// The root span id every command span hangs under.
+fn Session() -> &'static str {
+	SESSION.get_or_init(|| format!("{:016x}", Next()))
+}
+
 /// Record one REPL command as a span and a log record.
-pub fn Record(Command:&str, Args:&[&str], Elapsed:Duration, Succeeded:bool) {
+pub fn Record(Command:&str, Args:&[&str], Elapsed:Duration, Error:Option<&str>) {
 	if !Enabled() {
 		return;
 	}
+
+	COMMANDS.fetch_add(1, Ordering::Relaxed);
+
+	let Succeeded = Error.is_none();
 
 	let End = Now();
 
@@ -91,13 +115,22 @@ pub fn Record(Command:&str, Args:&[&str], Elapsed:Duration, Succeeded:bool) {
 
 	let DurationMs = format!("{:.3}", Elapsed.as_secs_f64() * 1000.0);
 
-	let Attributes = serde_json::json!([
-		{ "key": "repl.command", "value": { "stringValue": Command } },
-		{ "key": "repl.args", "value": { "stringValue": ArgsJoined } },
-		{ "key": "repl.outcome", "value": { "stringValue": Outcome } },
-		{ "key": "repl.duration_ms", "value": { "stringValue": DurationMs } },
-		{ "key": "land.tier", "value": { "stringValue": "maintain" } },
-	]);
+	let mut AttributeList = vec![
+		serde_json::json!({ "key": "repl.command", "value": { "stringValue": Command } }),
+		serde_json::json!({ "key": "repl.args", "value": { "stringValue": ArgsJoined } }),
+		serde_json::json!({ "key": "repl.outcome", "value": { "stringValue": Outcome } }),
+		serde_json::json!({ "key": "repl.duration_ms", "value": { "stringValue": DurationMs } }),
+		serde_json::json!({ "key": "land.tier", "value": { "stringValue": "maintain" } }),
+	];
+
+	if let Some(Why) = Error {
+		AttributeList.push(serde_json::json!({
+			"key": "repl.error",
+			"value": { "stringValue": Why },
+		}));
+	}
+
+	let Attributes = serde_json::Value::Array(AttributeList);
 
 	let Resource = serde_json::json!({
 		"attributes": [
@@ -121,6 +154,7 @@ pub fn Record(Command:&str, Args:&[&str], Elapsed:Duration, Succeeded:bool) {
 				"spans": [{
 					"traceId": TraceId,
 					"spanId": SpanId,
+					"parentSpanId": Session(),
 					"name": "repl.command",
 					"kind": 1,
 					"startTimeUnixNano": Start.to_string(),
@@ -145,6 +179,12 @@ pub fn Record(Command:&str, Args:&[&str], Elapsed:Duration, Succeeded:bool) {
 		false => "ERROR",
 	};
 
+	let Body = match Error {
+		Some(Why) => format!("repl {} -> error: {}", Command, Why),
+
+		None => format!("repl {} -> ok", Command),
+	};
+
 	let Logs = serde_json::json!({
 		"resourceLogs": [{
 			"resource": Resource,
@@ -155,7 +195,7 @@ pub fn Record(Command:&str, Args:&[&str], Elapsed:Duration, Succeeded:bool) {
 					"observedTimeUnixNano": End.to_string(),
 					"severityNumber": Severity,
 					"severityText": SeverityText,
-					"body": { "stringValue": format!("repl {} -> {}", Command, Outcome) },
+					"body": { "stringValue": Body },
 					"traceId": TraceId,
 					"spanId": SpanId,
 					"attributes": Attributes,
@@ -167,11 +207,93 @@ pub fn Record(Command:&str, Args:&[&str], Elapsed:Duration, Succeeded:bool) {
 
 	let Base = Endpoint();
 
-	std::thread::spawn(move || {
+	Spawn(move || {
 		Post(Base, "/v1/traces", &Traces);
 
 		Post(Base, "/v1/logs", &Logs);
 	});
+}
+
+/// Close the session with one root span covering the whole REPL run.
+pub fn End() {
+	if !Enabled() {
+		return;
+	}
+
+	let Start = SESSION_START.get().copied().unwrap_or_else(Now);
+
+	let End = Now();
+
+	let TraceId = Trace();
+
+	let SpanId = Session().to_string();
+
+	let Count = COMMANDS.load(Ordering::Relaxed);
+
+	let Attributes = serde_json::json!([
+		{ "key": "repl.commands", "value": { "stringValue": Count.to_string() } },
+		{ "key": "land.tier", "value": { "stringValue": "maintain" } },
+	]);
+
+	let Resource = serde_json::json!({
+		"attributes": [
+			{ "key": "service.name", "value": { "stringValue": "land-editor-maintain" } },
+			{ "key": "service.version", "value": { "stringValue": env!("CARGO_PKG_VERSION") } },
+			{ "key": "land.tier", "value": { "stringValue": "maintain" } },
+		],
+	});
+
+	let Traces = serde_json::json!({
+		"resourceSpans": [{
+			"resource": Resource,
+			"scopeSpans": [{
+				"scope": { "name": "land.maintain.repl", "version": env!("CARGO_PKG_VERSION") },
+				"spans": [{
+					"traceId": TraceId,
+					"spanId": SpanId,
+					"name": "repl.session",
+					"kind": 1,
+					"startTimeUnixNano": Start.to_string(),
+					"endTimeUnixNano": End.to_string(),
+					"attributes": Attributes,
+					"status": { "code": 0 },
+				}],
+			}],
+		}],
+	})
+	.to_string();
+
+	let Base = Endpoint();
+
+	Spawn(move || {
+		Post(Base, "/v1/traces", &Traces);
+	});
+}
+
+/// Wait for every queued POST to finish before the process exits.
+pub fn Flush() {
+	if let Some(Mutex) = PENDING.get() {
+		let Handles:Vec<std::thread::JoinHandle<()>> = {
+			let mut Guard = Mutex.lock().unwrap_or_else(|Each| Each.into_inner());
+
+			Guard.drain(..).collect()
+		};
+
+		for Each in Handles {
+			let _ = Each.join();
+		}
+	}
+}
+
+/// Spawn one export job and keep its handle so `Flush` can wait on it.
+fn Spawn<Job:FnOnce() + Send + 'static>(Job:Job) {
+	let Mutex = PENDING.get_or_init(|| Mutex::new(Vec::new()));
+
+	let mut Guard = Mutex.lock().unwrap_or_else(|Each| Each.into_inner());
+
+	Guard.retain(|Each| !Each.is_finished());
+
+	Guard.push(std::thread::spawn(Job));
 }
 
 /// One raw HTTP POST to the collector; failures are dropped.

@@ -37,6 +37,8 @@ fn Store_Path(Store:Option<String>) -> Result<PathBuf, String> {
 pub fn Fn(Store:Option<String>) -> Result<(), String> {
 	let Path = Store_Path(Store)?;
 
+	crate::Telemetry::Begin();
+
 	println!("Land REPL - store {}", Path.display());
 
 	println!("type `help` for commands; `quit` to leave");
@@ -56,7 +58,11 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 
 		Line.clear();
 
-		let Read = Input.read_line(&mut Line).map_err(|Each| format!("{Each}"))?;
+		let Read = match Input.read_line(&mut Line) {
+			Ok(Value) => Value,
+
+			Err(_) => break,
+		};
 
 		if Read == 0 {
 			break;
@@ -75,7 +81,18 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 				continue;
 			}
 
-			if let Err(Why) = crate::Code::Eval(&Path, &Trimmed) {
+			let Started = std::time::Instant::now();
+
+			let Outcome = crate::Code::Eval(&Path, &Trimmed);
+
+			crate::Telemetry::Record(
+				"code",
+				&[&Trimmed],
+				Started.elapsed(),
+				Outcome.as_ref().err().map(|Each| Each.as_str()),
+			);
+
+			if let Err(Why) = Outcome {
 				println!("code: {Why}");
 			}
 
@@ -83,7 +100,18 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 		}
 
 		if let Some(Rest) = Trimmed.strip_prefix(':') {
-			if let Err(Why) = crate::Code::Eval(&Path, Rest) {
+			let Started = std::time::Instant::now();
+
+			let Outcome = crate::Code::Eval(&Path, Rest);
+
+			crate::Telemetry::Record(
+				":",
+				&[Rest],
+				Started.elapsed(),
+				Outcome.as_ref().err().map(|Each| Each.as_str()),
+			);
+
+			if let Err(Why) = Outcome {
 				println!("code: {Why}");
 			}
 
@@ -116,10 +144,25 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 
 		let Outcome = Dispatch(&Path, &Words);
 
-		crate::Telemetry::Record(&Words[0], &Words[1..], Started.elapsed(), Outcome.is_ok());
+		crate::Telemetry::Record(
+			&Words[0],
+			&Words[1..],
+			Started.elapsed(),
+			Outcome.as_ref().err().map(|Each| Each.as_str()),
+		);
 
-		Outcome?;
+		if let Err(Why) = Outcome {
+			crate::Telemetry::End();
+
+			crate::Telemetry::Flush();
+
+			return Err(Why);
+		}
 	}
+
+	crate::Telemetry::End();
+
+	crate::Telemetry::Flush();
 
 	Ok(())
 }
@@ -475,6 +518,20 @@ fn Dispatch(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 				}
 			},
 
+			"cascade" => {
+				let Steps = Store::Cascade::Run(&Path)?;
+
+				if Steps.is_empty() {
+					println!("cascade: at fixed point (no new reductions)");
+				} else {
+					println!("cascade: {} step(s)", Steps.len());
+
+					for Each in Steps {
+						println!("  {}", Each);
+					}
+				}
+			},
+
 			"check" => {
 				let Diagnostics = Store::Check::Run(&Path)?;
 
@@ -598,79 +655,10 @@ fn Dispatch(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 					return Ok(());
 				}
 
-				match Words[1] {
-					"Rail::Reduce" => {
-						let Active = Store::Selection::Active(&Path)?;
+				match Store::Reducer::Run(&Path, Words[1]) {
+					Ok(Message) => println!("{Message}"),
 
-						let Capabilities = Store::Capability::Read(&Path)?;
-
-						let Compositions = Store::Composition::Read(&Path)?;
-
-						let Routes = Store::Route::Read(&Path)?;
-
-						let Existing = Store::Rail::Read(&Path).unwrap_or_default();
-
-						let (Rails, Touches) = Store::Rail::Reduce(&Capabilities, &Compositions, &Routes, &Active.Composition, &Existing)?;
-
-						Store::Rail::Write(&Path, &Rails)?;
-
-						Store::Rail::Write_Touches(&Path, &Touches)?;
-
-						let Digest = Store::Model::Digest_Of(
-							&Rails.iter().map(|Each| format!("{}={}", Each.Id, Each.State)).collect::<Vec<_>>().join(";"),
-						);
-
-						let Touch_Keys:Vec<String> = Touches.iter().map(|Each| format!("{}#{}", Each.Rail, Each.Seq)).collect();
-
-						let Seq = Store::Reduction::Append(&Path, "Rail::Reduce", &Digest, &Touch_Keys)?;
-
-						println!("reduce Rail::Reduce → {} rail(s), {} touch(es), reduction {:?}", Rails.len(), Touches.len(), Seq);
-					},
-
-					"Manifest::Derive_From_Rails" => {
-						let Capabilities = Store::Capability::Read(&Path)?;
-
-						let Compositions = Store::Composition::Read(&Path)?;
-
-						let Routes = Store::Route::Read(&Path)?;
-
-						let Manifests:Vec<Store::Manifest::Type> = Compositions
-							.iter()
-							.map(|One| {
-								let (Rails, _) = Store::Rail::Reduce(&Capabilities, &Compositions, &Routes, &One.Id, &[]).expect("reduces rails");
-
-								Store::Manifest::Derive_From_Rails(One, &Rails, &Capabilities, &Routes)
-							})
-							.collect();
-
-						Store::Manifest::Write(&Path, &Manifests)?;
-
-						let Digest = Store::Model::Digest_Of(
-							&Manifests.iter().map(|Each| format!("{}|{}|{}", Each.Composition, Each.Included.join(","), Each.Forbidden.join(","))).collect::<Vec<_>>().join(";"),
-						);
-
-						let Seq = Store::Reduction::Append(&Path, "Manifest::Derive_From_Rails", &Digest, &[])?;
-
-						println!("reduce Manifest::Derive_From_Rails → {} manifest(s), reduction {:?}", Manifests.len(), Seq);
-					},
-
-					"Check::Run" => {
-						let Diagnostics = Store::Check::Run(&Path)?;
-
-						let Digest = Store::Model::Digest_Of(
-							&Diagnostics.iter().map(|Each| format!("{}@{}", Each.Check, Each.Subject)).collect::<Vec<_>>().join(";"),
-						);
-
-						let Seq = Store::Reduction::Append(&Path, "Check::Run", &Digest, &[])?;
-
-						println!("reduce Check::Run → {} diagnostic(s), reduction {:?}", Diagnostics.len(), Seq);
-
-						for Each in &Diagnostics {
-							println!("{}[{}]: {} at {}", Each.Severity.to_lowercase(), Each.Check, Each.Message, Each.Subject);
-						}
-					},
-
-					Other => println!("refused: unknown reducer `{Other}` (try `reducers`)"),
+					Err(Why) => println!("refused: {Why}"),
 				}
 			},
 
@@ -908,6 +896,7 @@ fn Help() {
 	println!("  selection             Store::Selection rows (active composition, destination)");
 	println!("  diff                  rails + manifest drift against the reducer (emulator diff)");
 	println!("  checks                Store::Check rows (id, severity, subject, message)");
+	println!("  cascade               run reducers to fixed point (Rail::Reduce -> Manifest -> Check::Run)");
 	println!("  check                 run the checks (compiler-style diagnostics)");
 	println!("  diagnostics           last diagnostics");
 	println!("  reductions            reducer event journal");
