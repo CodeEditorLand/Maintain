@@ -975,6 +975,16 @@ fn Dispatch(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 				}
 			},
 
+			"needs" => {
+				let Rows = Store::Need::Read(&Path).unwrap_or_default();
+
+				println!("{} need(s)", Rows.len());
+
+				for Each in &Rows {
+					println!("  {:<14} use={} reason={} gate={}", Each.Tool, Each.Use, Each.Reason, Each.Gate);
+				}
+			},
+
 			"aliases" => {
 				for (Capability, Types) in Store::Feature::Type_Aliases {
 					println!("{:<16} → {}", Capability, Types.join(", "));
@@ -1130,6 +1140,7 @@ mod Commands {
 				"code" => "typed code mode (type/member/hole/schema/meaning/feature/when/land/walk)",
 				"type" => "one VSCode declaration (members, extends, holes)",
 				"aliases" => "capability -> VSCode type aliases used by Feature::Derive",
+				"needs" => "Store::Need rows: tool -> single Use door, reason, gate",
 				"walk" => "meaning walk over Store::Schema (type -> members/extends -> types)",
 				"selection" => "Store::Selection rows (active composition, destination)",
 				"diff" => "rails + manifest + keys drift against the reducer",
