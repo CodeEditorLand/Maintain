@@ -134,6 +134,35 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 				}
 			},
 
+			"route" => {
+				if Words.len() < 2 {
+					println!("usage: route <command>");
+
+					continue;
+				}
+
+				let Rows = Store::Route::Read(&Path)?;
+
+				let Some(One) = Rows.iter().find(|Each| Each.Command == Words[1]) else {
+					println!("route `{}` is absent", Words[1]);
+
+					continue;
+				};
+
+				let Rails = Store::Rail::Read(&Path).unwrap_or_default();
+
+				let Rail = Rails
+					.iter()
+					.find(|Each| Each.Id == format!("Route/{}", One.Command))
+					.map(|Each| Each.State.clone())
+					.unwrap_or_else(|| String::from("absent"));
+
+				println!(
+					"{} handler={} owner={} capability={} state={} rail={}",
+					One.Command, One.Handler, One.Owner, One.Capability, One.State, Rail
+				);
+			},
+
 			"routes" => {
 				for Each in Store::Route::Read(&Path)? {
 					println!(
@@ -673,6 +702,7 @@ fn Help() {
 	println!("  capability <id>       one capability with its rail state, flag and subscription");
 	println!("  compositions          Store::Composition rows");
 	println!("  routes                Store::Route rows");
+	println!("  route <command>       one route with its rail state");
 	println!("  manifests             Store::Manifest rows");
 	println!("  commands [filter]     derived VSCode commands (optional substring)");
 	println!("  services [filter]     derived VSCode services");
