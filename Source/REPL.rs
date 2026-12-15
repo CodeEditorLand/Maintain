@@ -1993,6 +1993,67 @@ fn Dispatch(
 			}
 		},
 
+		"references" => {
+			let Filter = Words.get(1).cloned();
+
+			for Each in Store::Reference::Read(&Path)? {
+				if let Some(Filter) = &Filter {
+					if &Each.Family != Filter {
+						continue;
+					}
+				}
+
+				println!(
+					"{} {} [{}] family={}",
+					Each.Id,
+					Each.Source,
+					Each.Concepts.join(","),
+					Each.Family
+				);
+			}
+		},
+
+		"reference" => {
+			let Some(Id) = Words.get(1) else {
+				println!("usage: reference <id>");
+
+				return Ok(());
+			};
+
+			match Store::Reference::Read(&Path)?
+				.into_iter()
+				.find(|Each| Each.Id == *Id)
+			{
+				Some(Each) => println!(
+					"{} source={} concepts={} family={}",
+					Each.Id,
+					Each.Source,
+					Each.Concepts.join(", "),
+					Each.Family
+				),
+
+				None => println!("reference: '{Id}' is absent"),
+			}
+		},
+
+		"digest" => {
+			let Some(Name) = Words.get(1) else {
+				println!("usage: digest <Family>");
+
+				return Ok(());
+			};
+
+			match Store::Family::Table_Digest(&Path, Name) {
+				Ok(Digest) if Digest.is_empty() => {
+					println!("digest: {Name} has no rows");
+				}
+
+				Ok(Digest) => println!("{Name} {Digest}"),
+
+				Err(Why) => println!("digest: {Why}"),
+			}
+		},
+
 		"advance" => {
 			if Words.len() < 5 {
 				println!("usage: advance <machine> <from> <event>");
@@ -2180,6 +2241,12 @@ mod Commands {
 				"explore" => "poll every Notice, then run one round (Round::Advance)",
 
 				"land" => "record a landed edit: land <path> [note...] (Change::Landed, After computed)",
+
+				"references" => "Store::Reference rows: id, source, concepts, family (optional family filter)",
+
+				"digest" => "one family's canonical table digest: digest <Family>",
+
+				"reference" => "one Store::Reference row: reference <id>",
 
 				"subscriptions" => "Store::Subscription rows",
 
