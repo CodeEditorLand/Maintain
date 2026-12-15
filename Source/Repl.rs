@@ -1,4 +1,4 @@
-//! # Repl: the live REPL over the Knowledge store
+//! # REPL: the live REPL over the Knowledge store
 //!
 //! ## What this is
 //!
@@ -102,10 +102,33 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 			"code" => {
 				Code_Mode = true;
 
-				println!("code mode — `type <Name>`, `member <Type>.<Name>`, `hole <prefix>`, `schema <prefix>`, `meaning <ts>`, `feature <Name>`, `when <flag>`, `land <rust>`, `help`; `exit` leaves");
+				println!("code mode - `type <Name>`, `member <Type>.<Name>`, `hole <prefix>`, `schema <prefix>`, `meaning <ts>`, `feature <Name>`, `when <flag>`, `land <rust>`, `help`; `exit` leaves");
 			},
 
-			"help" => Help(),
+			_ => {},
+		}
+
+		if Words[0] == "code" {
+			continue;
+		}
+
+		let Started = std::time::Instant::now();
+
+		let Outcome = Dispatch(&Path, &Words);
+
+		crate::Telemetry::Record(&Words[0], &Words[1..], Started.elapsed(), Outcome.is_ok());
+
+		Outcome?;
+	}
+
+	Ok(())
+}
+
+fn Dispatch(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
+	match Words[0] {
+		"quit" | "exit" => return Ok(()),
+
+		"help" => Help(),
 
 			"state" => State(&Path)?,
 
@@ -125,7 +148,7 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 				if Words.len() < 2 {
 					println!("usage: capability <id>");
 
-					continue;
+					return Ok(());
 				}
 
 				let Rows = Store::Capability::Read(&Path)?;
@@ -133,7 +156,7 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 				let Some(One) = Rows.iter().find(|Each| Each.Id == Words[1]) else {
 					println!("capability `{}` is absent", Words[1]);
 
-					continue;
+					return Ok(());
 				};
 
 				let Rail = Store::Rail::Read(&Path).unwrap_or_default();
@@ -174,7 +197,7 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 				if Words.len() < 2 {
 					println!("usage: route <command>");
 
-					continue;
+					return Ok(());
 				}
 
 				let Rows = Store::Route::Read(&Path)?;
@@ -182,7 +205,7 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 				let Some(One) = Rows.iter().find(|Each| Each.Command == Words[1]) else {
 					println!("route `{}` is absent", Words[1]);
 
-					continue;
+					return Ok(());
 				};
 
 				let Rails = Store::Rail::Read(&Path).unwrap_or_default();
@@ -225,7 +248,7 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 				if Words.len() < 2 {
 					println!("usage: service <id>");
 
-					continue;
+					return Ok(());
 				}
 
 				let Rows = Store::Service::Read(&Path)?;
@@ -247,7 +270,7 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 				if Words.len() < 2 {
 					println!("usage: channel <id>");
 
-					continue;
+					return Ok(());
 				}
 
 				let Rows = Store::Channel::Read(&Path)?;
@@ -283,7 +306,7 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 				if Words.len() < 2 {
 					println!("usage: proxy <id>");
 
-					continue;
+					return Ok(());
 				}
 
 				let Rows = Store::Proxy::Read(&Path)?;
@@ -371,7 +394,7 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 				if Words.len() < 2 {
 					println!("usage: select <composition>");
 
-					continue;
+					return Ok(());
 				}
 
 				let Compositions = Store::Composition::Read(&Path)?;
@@ -379,7 +402,7 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 				if !Compositions.iter().any(|Each| Each.Id == Words[1]) {
 					println!("composition `{}` is absent", Words[1]);
 
-					continue;
+					return Ok(());
 				}
 
 				let mut Rows = Store::Selection::Read(&Path).unwrap_or_default();
@@ -461,7 +484,7 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 				if Words.len() < 2 {
 					println!("usage: reduction <reducer>");
 
-					continue;
+					return Ok(());
 				}
 
 				let Rows:Vec<_> = Store::Reduction::Read(&Path)?
@@ -510,7 +533,7 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 				if Words.len() < 2 {
 					println!("usage: reduce <reducer> (reducers)");
 
-					continue;
+					return Ok(());
 				}
 
 				match Words[1] {
@@ -593,7 +616,7 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 				if Words.len() < 2 {
 					println!("usage: manifest <composition>");
 
-					continue;
+					return Ok(());
 				}
 
 				let Capabilities = Store::Capability::Read(&Path)?;
@@ -605,7 +628,7 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 				let Some(Composition) = Compositions.iter().find(|Each| Each.Id == Words[1]) else {
 					println!("composition `{}` is absent", Words[1]);
 
-					continue;
+					return Ok(());
 				};
 
 				let (Rails, _) = Store::Rail::Reduce(&Capabilities, &Compositions, &Routes, &Composition.Id, &[])?;
@@ -717,7 +740,7 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 				if Words.len() < 5 {
 					println!("usage: advance <machine> <from> <event>");
 
-					continue;
+					return Ok(());
 				}
 
 				let Rows = Store::Machine::Read(&Path)?;
@@ -747,10 +770,36 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 				}
 			},
 
-			Other => println!("unknown command `{Other}`; type `help`"),
-		}
-	}
+			"telemetry" => {
+				match Words.get(1).copied() {
+					Some("on") => {
+						crate::Telemetry::Set(true);
 
+						println!("telemetry on · {}", crate::Telemetry::Endpoint());
+					},
+
+					Some("off") => {
+						crate::Telemetry::Set(false);
+
+						println!("telemetry off");
+					},
+
+					Some("status") | None => {
+						let State = match crate::Telemetry::Enabled() {
+							true => "on",
+
+							false => "off",
+						};
+
+						println!("telemetry {} · {}", State, crate::Telemetry::Endpoint());
+					},
+
+					Some(Other) => println!("usage: telemetry on|off|status (got `{Other}`)"),
+				}
+			},
+
+			Other => println!("unknown command `{Other}`; type `help`"),
+	}
 	Ok(())
 }
 
@@ -790,6 +839,7 @@ fn Help() {
 	println!("  reduction <reducer>   reductions for one reducer (seq, digest, touches)");
 	println!("  requirements          Store::Requirement rows (id, status, predicate, subject, gate)");
 	println!("  receipts              Store::Receipt rows (element, id, rule, output, verdict, gate)");
+	println!("  telemetry on|off|status  OTLP traces + logs for this REPL session");
 	println!("  plans | changes");
 	println!("  quit | exit");
 }
