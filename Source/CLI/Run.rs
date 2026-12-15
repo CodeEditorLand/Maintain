@@ -877,24 +877,20 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			}
 		},
 
-		Some(Enum::REPL { Store, Publish }) => {
-			match Publish {
-				Some(Operation) => {
+		Some(Enum::REPL { Store, Publish, Run }) => {
+			match (Publish, Run) {
+				(true, _) | (_, true) => {
 					let LandRoot = Resolve::Fn()?;
 
-					match Operation {
-						crate::Viewer::Verb::Enum::Publish => {
-							crate::Viewer::Publish::Fn(&LandRoot)
-						},
+					match Run {
+						true => crate::Viewer::Publish::Run(&LandRoot),
 
-						crate::Viewer::Verb::Enum::Run => {
-							crate::Viewer::Publish::Run(&LandRoot)
-						},
+						false => crate::Viewer::Publish::Fn(&LandRoot),
 					}
 					.map_err(crate::Runtime::Error::Enum::Refused)
 				},
 
-				None => {
+				(false, false) => {
 					crate::REPL::Fn(Store)
 						.map_err(crate::Runtime::Error::Enum::Refused)?;
 

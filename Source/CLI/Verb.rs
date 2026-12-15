@@ -518,10 +518,15 @@ pub enum Enum {
 		#[arg(long = "Store")]
 		Store:Option<String>,
 
-		/// Project or launch the REPLViewer container from the CLI, then exit.
+		/// Project the REPLViewer container's files from the CLI, then exit.
 		/// Never available inside the REPL itself.
-		#[arg(long = "Publish", value_enum)]
-		Publish:Option<crate::Viewer::Verb::Enum>,
+		#[arg(long = "Publish")]
+		Publish:bool,
+
+		/// Build the REPLViewer image and start it with docker from the CLI,
+		/// then exit. Never available inside the REPL itself.
+		#[arg(long = "Run")]
+		Run:bool,
 	},
 
 	/// Build Land from a named profile, or from the configuration CLI.

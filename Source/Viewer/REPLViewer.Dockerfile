@@ -1,6 +1,6 @@
-# The REPLViewer image. `Maintain REPL --Publish Publish` projects this document
-# into Container/REPLViewer.Dockerfile, which is the file the compose stack
-# builds; edit it here.
+# The REPLViewer image. `Maintain REPL --Publish` projects this document into
+# Container/REPLViewer.Dockerfile, which is the file the compose stack builds;
+# edit it here.
 
 # Both stages are the same Debian release on purpose: the binary is linked
 # against the build image's glibc, and a runtime stage one release behind fails
