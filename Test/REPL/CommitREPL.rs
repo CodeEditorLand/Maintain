@@ -233,10 +233,7 @@ fn condense_regenerates_records_and_commits_only_changed_projections() {
 	Seed(
 		&Handle,
 		&At,
-		&[
-			("Policy.json", "{}\n"),
-			("Element/X/Model/Features.md", "old\n"),
-		],
+		&[("Policy.json", "{}\n"), ("Element/X/Model/Features.md", "old\n")],
 	);
 
 	let Store = At.join("Target").join("Knowledge.redb");
@@ -251,11 +248,8 @@ fn condense_regenerates_records_and_commits_only_changed_projections() {
 		std::env::set_var("MAINTAIN_ROOT", &At);
 	}
 
-	let Outcome = Maintain::REPL::Condense::Fn(
-		&Store,
-		"X",
-		"condense test predicate",
-	);
+	let Outcome =
+		Maintain::REPL::Condense::Fn(&Store, "X", "condense test predicate");
 
 	unsafe {
 		std::env::remove_var("MAINTAIN_ROOT");
@@ -265,10 +259,7 @@ fn condense_regenerates_records_and_commits_only_changed_projections() {
 
 	let Head = Handle.head().expect("head").peel_to_commit().expect("commit");
 
-	assert_eq!(
-		Head.message().expect("message"),
-		"condense(X): 1 file(s)"
-	);
+	assert_eq!(Head.message().expect("message"), "condense(X): 1 file(s)");
 
 	assert_eq!(Head.author().name().expect("author name"), "Store");
 
@@ -309,11 +300,8 @@ fn condense_regenerates_records_and_commits_only_changed_projections() {
 		std::env::set_var("MAINTAIN_ROOT", &At);
 	}
 
-	let Again = Maintain::REPL::Condense::Fn(
-		&Store,
-		"X",
-		"condense test predicate",
-	);
+	let Again =
+		Maintain::REPL::Condense::Fn(&Store, "X", "condense test predicate");
 
 	unsafe {
 		std::env::remove_var("MAINTAIN_ROOT");
