@@ -9,9 +9,9 @@
 //!
 //! - A rewritten text: the label is the contract.
 
-/// Log the start of one run command.
-pub fn Fn(Command:&str) {
-	use log::info;
+use crate::Runtime::Report::{self, Word};
 
-	info!("Starting run: {}", Command);
+/// Print the start of one run command.
+pub fn Fn(Command:&str) {
+	Report::Line(Word::Note, &[&format!("Starting run: {}", Command)]);
 }

@@ -19,21 +19,21 @@
 //! - A silent logger: the initialiser runs before the first line.
 
 use clap::Parser;
-use log::{error, info};
+use crate::Runtime::Report::{self, Word};
 
 use crate::Run::Argument::Struct as Argument;
 
 /// Initialise the logger, read the switches, and run one development run.
 pub fn Fn() {
-	crate::Run::Log::Fn();
-
 	let Parsed = Argument::parse();
 
 	match crate::Run::Process::Orchestrate::Fn(&Parsed) {
-		Ok(_) => info!("Run process completed successfully."),
+		Ok(_) => {
+			Report::Line(Word::Done, &["Run process completed successfully."]);
+		},
 
 		Err(Cause) => {
-			error!("Run process failed: {}", Cause);
+			Report::Warn("run", Word::Fail, &format!("{Cause}"));
 
 			std::process::exit(1);
 		},

@@ -8,20 +8,22 @@
 //! ## What it refuses
 //!
 //! - A rewritten text: the rule width and the label are the contract.
+//! - A logger: the banner is a record, so it prints whether or not a log
+//!   backend was configured.
 
-/// Log the banner of one run.
+use crate::Runtime::Report::{self, Word};
+
+/// Print the banner of one run.
 pub fn Fn(Profile:&str, Workbench:Option<&str>) {
-	use log::info;
+	Report::Line(Word::Section, &["========================================"]);
 
-	info!("========================================");
+	Report::Line(Word::Section, &[&format!("Land Run: {}", Profile)]);
 
-	info!("Land Run: {}", Profile);
-
-	info!("========================================");
+	Report::Line(Word::Section, &["========================================"]);
 
 	match Workbench {
 		Some(Chosen) => {
-			info!("Workbench: {}", Chosen);
+			Report::Detail(Word::Note, &[&format!("Workbench: {}", Chosen)]);
 		},
 
 		None => {},

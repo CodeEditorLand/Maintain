@@ -257,6 +257,16 @@ fn Dispatch(
 			}
 		},
 
+		"errors" => {
+			let Rows = Store::Error::Read(&Path).unwrap_or_default();
+
+			println!("{} error contract(s)", Rows.len());
+
+			for Each in &Rows {
+				println!("  {:<28} {:<14} {:<8} {}  when={} recovery={}", Each.Id, Each.Boundary, Each.Kind, Each.Code, Each.When, Each.Recovery);
+			}
+		},
+
 		"ipc" => {
 			let Channels = Store::Channel::Read(&Path).unwrap_or_default();
 
@@ -1613,6 +1623,7 @@ mod Commands {
 				"state" => "counts: facts, model, machines, manifests",
 				"inventory" => "what VSCode exposes (derived facts) vs what Land implements (routes/capabilities/features)",
 				"ipc" => "IPC surface: channels, proxies, services, routes",
+				"errors" => "tailored error contracts per boundary (id, kind, code, when, recovery)",
 				"position" => "derived position: derived vs modelled vs implemented per family",
 				"exits" => "terminal states: every exit boundary with owner, kind, trigger, code",
 				"terminal" => "one terminal state: terminal <id>",

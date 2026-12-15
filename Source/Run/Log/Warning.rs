@@ -2,17 +2,18 @@
 //!
 //! ## What this is
 //!
-//! One yellow line at warning level, used by a caller that wants the colour
-//! and the level without a second format.
+//! One yellow line, used by a caller that wants the colour without a second
+//! format.
 //!
 //! ## What it refuses
 //!
 //! - A plain line: the colour is the contract.
 
-/// Log one warning message.
-pub fn Fn(Message:&str) {
-	use colored::Colorize;
-	use log::warn;
+use colored::Colorize;
 
-	warn!("{}", Message.yellow());
+use crate::Runtime::Report::{self, Word};
+
+/// Print one warning message.
+pub fn Fn(Message:&str) {
+	Report::Warn("run", Word::Warn, &format!("{}", Message.yellow()));
 }

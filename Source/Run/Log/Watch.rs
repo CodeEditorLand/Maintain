@@ -8,18 +8,22 @@
 //!
 //! - A rewritten text: the two sentences are the contract.
 
-/// Log the watch-mode status of one run.
-pub fn Fn(Enabled:bool) {
-	use colored::Colorize;
-	use log::info;
+use colored::Colorize;
 
+use crate::Runtime::Report::{self, Word};
+
+/// Print the watch-mode status of one run.
+pub fn Fn(Enabled:bool) {
 	match Enabled {
 		true => {
-			info!("Watch mode {}", "enabled".green());
+			Report::Detail(
+				Word::Note,
+				&[&format!("Watch mode {}", "enabled".green())],
+			);
 		},
 
 		false => {
-			info!("Watch mode disabled");
+			Report::Detail(Word::Note, &["Watch mode disabled"]);
 		},
 	}
 }

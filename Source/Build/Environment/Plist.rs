@@ -27,7 +27,7 @@
 
 use std::{collections::BTreeMap, env, fs, path::PathBuf};
 
-use log::info;
+use crate::Runtime::Report::{self, Word};
 
 /// The variable carrying the trace switch.
 const LandTraceEnvironmentVariable:&str = "Trace";
@@ -56,12 +56,12 @@ pub fn Fn() -> BTreeMap<String, String> {
 			true => {
 				match fs::read_to_string(&Path) {
 					Ok(Content) => {
-						info!(
-							target: "Build::Plist",
-
-							"Loading LSEnvironment vars from {}",
-
-							Source
+						Report::Detail(
+							Word::Note,
+							&[&format!(
+								"Loading LSEnvironment vars from {}",
+								Source
+							)],
 						);
 
 						for Line in Content.lines() {

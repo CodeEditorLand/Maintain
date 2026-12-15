@@ -2,17 +2,18 @@
 //!
 //! ## What this is
 //!
-//! One green line at info level, used by a caller that wants the colour and
-//! the level without a second format.
+//! One green line, used by a caller that wants the colour without a second
+//! format.
 //!
 //! ## What it refuses
 //!
 //! - A plain line: the colour is the contract.
 
-/// Log one success message.
-pub fn Fn(Message:&str) {
-	use colored::Colorize;
-	use log::info;
+use colored::Colorize;
 
-	info!("{}", Message.green());
+use crate::Runtime::Report::{self, Word};
+
+/// Print one success message.
+pub fn Fn(Message:&str) {
+	Report::Line(Word::Pass, &[&format!("{}", Message.green())]);
 }

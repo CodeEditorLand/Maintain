@@ -9,18 +9,25 @@
 //!
 //! - A rewritten text: the two sentences are the contract.
 
-/// Log the hot-reload status of one run.
-pub fn Fn(Enabled:bool, Port:u16) {
-	use colored::Colorize;
-	use log::info;
+use colored::Colorize;
 
+use crate::Runtime::Report::{self, Word};
+
+/// Print the hot-reload status of one run.
+pub fn Fn(Enabled:bool, Port:u16) {
 	match Enabled {
 		true => {
-			info!("Hot-reload enabled on port {}", Port.to_string().cyan());
+			Report::Detail(
+				Word::Note,
+				&[&format!(
+					"Hot-reload enabled on port {}",
+					Port.to_string().cyan()
+				)],
+			);
 		},
 
 		false => {
-			info!("Hot-reload disabled");
+			Report::Detail(Word::Note, &["Hot-reload disabled"]);
 		},
 	}
 }

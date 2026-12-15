@@ -9,18 +9,19 @@
 //!
 //! - A rewritten text: the two sentences are the contract.
 
-/// Log the completion of one run.
-pub fn Fn(Success:bool) {
-	use colored::Colorize;
-	use log::info;
+use colored::Colorize;
 
+use crate::Runtime::Report::{self, Word};
+
+/// Print the completion of one run.
+pub fn Fn(Success:bool) {
 	match Success {
 		true => {
-			info!("{}", "Run completed successfully".green());
+			Report::Line(Word::Done, &[&format!("{}", "Run completed successfully".green())]);
 		},
 
 		false => {
-			info!("{}", "Run completed with errors".red());
+			Report::Line(Word::Fail, &[&format!("{}", "Run completed with errors".red())]);
 		},
 	}
 }

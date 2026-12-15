@@ -23,28 +23,26 @@
 //! case and is not renamed.
 
 use clap::Parser;
-use log::{error, info};
+use crate::Runtime::Report::{self, Word};
 
 use crate::Build::{
 	Argument::Struct,
-	Log::Fn as Log,
 	Process::Run::Fn as Process,
 };
 
 /// Parse the environment-driven arguments and run one build.
 pub fn Fn() {
-	// Step 1: Initialise the logger with coloured output.
-	Log();
-
-	// Step 2: Parse command-line arguments and environment variables.
+	// Step 1: Parse command-line arguments and environment variables.
 	let Argument = Struct::parse();
 
 	// Step 3: Execute the build orchestration process.
 	match Process(&Argument) {
-		Ok(_) => info!("Build process completed successfully."),
+		Ok(_) => {
+			Report::Line(Word::Done, &["Build process completed successfully."]);
+		},
 
 		Err(Cause) => {
-			error!("Build process failed: {}", Cause);
+			Report::Warn("build", Word::Fail, &format!("{Cause}"));
 
 			std::process::exit(1);
 		},

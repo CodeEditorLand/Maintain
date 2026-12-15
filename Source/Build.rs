@@ -39,8 +39,6 @@ pub mod Fallback;
 
 pub mod Guard;
 
-pub mod Log;
-
 pub mod Manifest;
 
 pub mod Process;
