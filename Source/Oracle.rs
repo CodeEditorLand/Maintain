@@ -976,13 +976,6 @@ pub fn Tree(Source:&dyn Source) -> Corpus {
 					))
 				},
 			)
-			.map(|Done| {
-				match Done {
-					Ok(Done) => Done,
-
-					Err(Never) => match Never {},
-				}
-			})
 			.unwrap_or_default()
 		};
 

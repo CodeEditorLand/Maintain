@@ -104,7 +104,9 @@ where
 		let mut Handles = Vec::with_capacity(Count);
 
 		for (Identifier, Local) in Deques.into_iter().enumerate() {
-			Handles.push(Scope.spawn(move || Shared.Scan(Identifier, Local)));
+			let View = &Shared;
+
+			Handles.push(Scope.spawn(move || View.Scan(Identifier, Local)));
 		}
 
 		let mut Out:Vec<Vec<PathBuf>> = Vec::with_capacity(Count);
