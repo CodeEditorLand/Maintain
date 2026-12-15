@@ -2,15 +2,16 @@
 //!
 //! ## What this is
 //!
-//! The two operations the `Viewer` command dispatches: `Publish` renders the
-//! container's files, `Run` builds the image and starts it.
+//! The two operations the `Maintain REPL --Publish` option dispatches:
+//! `Publish` renders the container's files, `Run` builds the image and starts
+//! it.
 //!
 //! ## Why it exists
 //!
-//! Publishing the viewer container is a `Maintain` binary command, never a
-//! REPL command. Naming the operations as variants means the parser accepts
-//! only these two, the help text is the enum, and the dispatcher cannot reach
-//! a branch that does not exist.
+//! Publishing the viewer container is a `Maintain` CLI option, never a REPL
+//! command. Naming the operations as variants means the parser accepts only
+//! these two, the help text is the enum, and the dispatcher cannot reach a
+//! branch that does not exist.
 //!
 //! ## What it refuses
 //!

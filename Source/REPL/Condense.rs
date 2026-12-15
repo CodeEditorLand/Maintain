@@ -1,17 +1,18 @@
-//! # REPL::Condense: one deliberate pass - regenerate and record
+//! # REPL::Condense: one deliberate pass - regenerate and record (internal)
 //!
 //! ## What this is
 //!
-//! The explicit finalize step of a development session: `condense <Element>`
-//! runs the projection (`Store::Projector::Fn`) and appends a `Store::Change`
-//! row for every projection file whose bytes changed.
+//! The internal finalize step: run the projection (`Store::Projector::Fn`) and
+//! append a `Store::Change` row for every projection file whose bytes changed.
+//! It is not a REPL command: the REPL exposes store and kernel internals only,
+//! and condensing is an internal tick/trigger, not an operator capability.
 //!
 //! ## Why it exists
 //!
-//! A launched REPL session is exploratory: it reads the store, reduces,
+//! A development session is exploratory: it reads the store, reduces and
 //! projects and writes nothing to git. Nothing becomes commit-able by
-//! accident - only an explicit `condense` turns the current derivation into
-//! stored rows.
+//! accident - an internal trigger turns the current derivation into stored
+//! rows.
 //!
 //! ## What it refuses
 //!

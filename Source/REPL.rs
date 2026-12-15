@@ -20,6 +20,10 @@
 //!
 //! - An unknown command: named, with a hint to `help`.
 //! - A malformed `machine add`: refused with the expected shape.
+//! - The outside world: no docker, no processes, no network, no arbitrary
+//!   file or folder access. `publish`/`run publish`, `telemetry`, `digest`,
+//!   `verify`, `condense`, `project` and `land` are not REPL commands; their
+//!   functionality stays internal to the store/kernel and its tick triggers.
 
 use std::{
 	io::{BufRead, Write},
@@ -42,14 +46,6 @@ fn Store_Path(Store:Option<String>) -> Result<PathBuf, String> {
 /// Run the REPL until `quit`/`exit` or EOF.
 pub fn Fn(Store:Option<String>) -> Result<(), String> {
 	let Path = Store_Path(Store)?;
-
-	REPL::Telemetry::Begin();
-
-	match std::env::var("REPLTelemetry").ok().as_deref() {
-		Some("off") | Some("false") | Some("0") => {},
-
-		_ => REPL::Telemetry::Set(true),
-	}
 
 	println!("Land REPL - store {}", Path.display());
 
@@ -96,16 +92,11 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 				continue;
 			}
 
-			let Started = std::time::Instant::now();
+			if Trimmed == "quit" {
+				break;
+			}
 
-			let Outcome = crate::Code::Eval(&Path, &Trimmed);
-
-			REPL::Telemetry::Record(
-				"code",
-				&[&Trimmed],
-				Started.elapsed(),
-				Outcome.as_ref().err().map(|Each| Each.as_str()),
-			);
+			let Outcome = crate::Code::Eval(&Path, &Trimmed, &mut Watched);
 
 			if let Err(Why) = Outcome {
 				println!("code: {Why}");
@@ -115,16 +106,7 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 		}
 
 		if let Some(Rest) = Trimmed.strip_prefix(':') {
-			let Started = std::time::Instant::now();
-
-			let Outcome = crate::Code::Eval(&Path, Rest);
-
-			REPL::Telemetry::Record(
-				":",
-				&[Rest],
-				Started.elapsed(),
-				Outcome.as_ref().err().map(|Each| Each.as_str()),
-			);
+			let Outcome = crate::Code::Eval(&Path, Rest, &mut Watched);
 
 			if let Err(Why) = Outcome {
 				println!("code: {Why}");
@@ -145,12 +127,7 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 			"code" => {
 				Code_Mode = true;
 
-				println!(
-					"code mode - `type <Name>`, `member <Type>.<Name>`, `hole \
-					 <prefix>`, `schema <prefix>`, `meaning <ts>`, `feature \
-					 <Name>`, `when <flag>`, `land <rust>`, `help`; `exit` \
-					 leaves"
-				);
+				crate::Code::Abilities();
 			},
 
 			_ => {},
@@ -160,38 +137,21 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 			continue;
 		}
 
-		let Started = std::time::Instant::now();
-
 		if Words[0] == "quit" || Words[0] == "exit" {
 			break;
 		}
 
 		let Outcome = Dispatch(&Path, &Words, &mut Watched);
 
-		REPL::Telemetry::Record(
-			&Words[0],
-			&Words[1..],
-			Started.elapsed(),
-			Outcome.as_ref().err().map(|Each| Each.as_str()),
-		);
-
 		if let Err(Why) = Outcome {
-			REPL::Telemetry::End();
-
-			REPL::Telemetry::Flush();
-
 			return Err(Why);
 		}
 	}
 
-	REPL::Telemetry::End();
-
-	REPL::Telemetry::Flush();
-
 	Ok(())
 }
 
-fn Dispatch(
+pub(crate) fn Dispatch(
 	Path:&std::path::Path,
 
 	Words:&[&str],
@@ -1256,85 +1216,6 @@ fn Dispatch(
 			}
 		},
 
-		"condense" => {
-			if Words.len() < 2 {
-				println!("usage: condense <Element|all> [predicate]");
-
-				return Ok(());
-			}
-
-			let Element = Words[1];
-
-			let Predicate = match Words.len() > 2 {
-				true => Words[2..].join(" "),
-
-				false => {
-					format!(
-						"condense {Element}: projections regenerated from the \
-						 store"
-					)
-				},
-			};
-
-			crate::REPL::Condense::Fn(&Path, Element, &Predicate)?;
-		},
-
-		"project" => {
-			if Words.len() < 2 {
-				println!(
-					"usage: project <Element|all>  (Mountain, Cocoon, Wind, \
-					 Sky, Maintain, Store)"
-				);
-
-				return Ok(());
-			}
-
-			let Root = crate::Runtime::Root::Resolve::Fn()
-				.map_err(|_| String::from("resolve the Land root"))?;
-
-			let Dir = match Words[1] {
-				"Store" => Root.join("Shared").join("Store"),
-
-				"all" | "All" => Root.clone(),
-
-				Other => Root.join("Element").join(Other),
-			};
-
-			let Files = Store::Projector::Fn(&Path, Words[1], &Dir)?;
-
-			println!("project {} → {} file(s)", Words[1], Files.len());
-
-			for At in &Files {
-				println!("  {}", At.display());
-			}
-		},
-
-		"verify" => {
-			if Words.len() < 3 {
-				println!("usage: verify <composition> <binary>");
-
-				return Ok(());
-			}
-
-			let Given = std::path::PathBuf::from(Words[2]);
-
-			let Binary = if Given.is_absolute() {
-				Given
-			} else {
-				crate::Runtime::Root::Resolve::Fn()
-					.map_err(|_| String::from("resolve the Land root"))?
-					.join(Given)
-			};
-
-			let (Clean, Text) = Store::Verifier::Fn(&Path, Words[1], &Binary)?;
-
-			println!("{Text}");
-
-			if !Clean {
-				println!("verify: refused");
-			}
-		},
-
 		"manifest" => {
 			if Words.len() < 2 {
 				println!("usage: manifest <composition>");
@@ -1593,6 +1474,7 @@ fn Dispatch(
 			crate::Code::Eval(
 				&Path,
 				&format!("type {}", Words[1..].join(" ")),
+				Watched,
 			)?;
 		},
 
@@ -1606,6 +1488,7 @@ fn Dispatch(
 			crate::Code::Eval(
 				&Path,
 				&format!("walk {}", Words[1..].join(" ")),
+				Watched,
 			)?;
 		},
 
@@ -1852,68 +1735,6 @@ fn Dispatch(
 			);
 		},
 
-		"land" => {
-			if Words.len() < 2 {
-				println!("usage: land <path> [note...]");
-
-				return Ok(());
-			}
-
-			let Root = Path
-				.parent()
-				.and_then(|Each| Each.parent())
-				.map(|Each| Each.to_path_buf());
-
-			let Some(Root) = Root else {
-				println!("land: store path has no Land root");
-
-				return Ok(());
-			};
-
-			let At = std::path::Path::new(Words[1]);
-
-			let Absolute = if At.is_absolute() {
-				At.to_path_buf()
-			} else {
-				Root.join(At)
-			};
-
-			if !Absolute.is_file() {
-				println!("land: no such file {}", Absolute.display());
-
-				return Ok(());
-			}
-
-			let Note = if Words.len() > 2 {
-				Words[2..].join(" ")
-			} else {
-				String::from("landed edit")
-			};
-
-			let Today = chrono::Utc::now().format("%Y-%m-%d").to_string();
-
-			let Relative = Absolute
-				.strip_prefix(&Root)
-				.unwrap_or(&Absolute)
-				.display()
-				.to_string();
-
-			match Store::Change::Landed(
-				&Path,
-				&Root,
-				&Relative,
-				"unrecorded",
-				&Note,
-				"cargo test -p Build",
-				"landed",
-				&Today,
-			) {
-				Ok(_) => println!("land: recorded {Relative}"),
-
-				Err(Why) => println!("land: {Why}"),
-			}
-		},
-
 		"references" => {
 			let Filter = Words.get(1).cloned();
 
@@ -1954,24 +1775,6 @@ fn Dispatch(
 				),
 
 				None => println!("reference: '{Id}' is absent"),
-			}
-		},
-
-		"digest" => {
-			let Some(Name) = Words.get(1) else {
-				println!("usage: digest <Family>");
-
-				return Ok(());
-			};
-
-			match Store::Family::Table_Digest(&Path, Name) {
-				Ok(Digest) if Digest.is_empty() => {
-					println!("digest: {Name} has no rows");
-				}
-
-				Ok(Digest) => println!("{Name} {Digest}"),
-
-				Err(Why) => println!("digest: {Why}"),
 			}
 		},
 
@@ -2085,77 +1888,13 @@ fn Dispatch(
 			}
 		},
 
-		"telemetry" => {
-			match Words.get(1).copied() {
-				Some("on") => {
-					REPL::Telemetry::Set(true);
-
-					println!("telemetry on · {}", REPL::Telemetry::Endpoint());
-				},
-
-				Some("off") => {
-					REPL::Telemetry::Set(false);
-
-					println!("telemetry off");
-				},
-
-				Some("status") | None => {
-					let State = match REPL::Telemetry::Enabled() {
-						true => "on",
-
-						false => "off",
-					};
-
-					let (Sent, Failed) = REPL::Telemetry::Stats();
-
-					println!(
-						"telemetry {} · {} · sent {} failed {}",
-						State,
-						REPL::Telemetry::Endpoint(),
-						Sent,
-						Failed
-					);
-				},
-
-				Some("endpoint") => {
-					match Words.get(2).copied() {
-						Some(URL) => {
-							match REPL::Telemetry::Set_Endpoint(URL) {
-								Ok(()) => {
-									println!(
-										"telemetry endpoint {}",
-										REPL::Telemetry::Endpoint()
-									)
-								},
-
-								Err(Why) => {
-									println!(
-										"telemetry endpoint refused: {Why}"
-									)
-								},
-							}
-						},
-
-						None => println!("usage: telemetry endpoint <url>"),
-					}
-				},
-
-				Some(Other) => {
-					println!(
-						"usage: telemetry on|off|status|endpoint (got \
-						 `{Other}`)"
-					)
-				},
-			}
-		},
-
 		Other => println!("unknown command `{Other}`; type `help`"),
 	}
 
 	Ok(())
 }
 
-mod Commands {
+pub(crate) mod Commands {
 
 	StoreNotice::Emergent! {
 		Closed_Forms {
@@ -2222,11 +1961,7 @@ mod Commands {
 
 				"explore" => "poll every Notice, then run one round (Round::Advance)",
 
-				"land" => "record a landed edit: land <path> [note...] (Change::Landed, After computed)",
-
 				"references" => "Store::Reference rows: id, source, concepts, family (optional family filter)",
-
-				"digest" => "one family's canonical table digest: digest <Family>",
 
 				"families" => "every family descriptor: name, title, rows, keys mode",
 
@@ -2246,7 +1981,7 @@ mod Commands {
 
 				"feature" => "one feature with its rails resolved to states",
 
-				"code" => "typed code mode (type/member/hole/schema/meaning/feature/when/land/walk)",
+				"code" => "code mode: chain REPL commands with `;`; `abilities` reads the registry dynamically",
 
 				"type" => "one VSCode declaration (members, extends, holes)",
 
@@ -2288,8 +2023,6 @@ mod Commands {
 
 				"watch" => "new store rows since the last watch",
 
-				"telemetry" => "OTLP traces + logs for this REPL session (on|off|status)",
-
 				"help" => "this table",
 
 				"quit" => "leave the REPL",
@@ -2314,11 +2047,22 @@ mod Commands {
 			),
 
 			Write(
-				"project" => "render Element Model projections from the store (+ receipt)",
+			),
 
-				"condense" => "regenerate one Element's projections and record Change rows",
+			Code(
+				"member" => "one member of a declaration: member <Type>.<Name>",
 
-				"verify" => "artefact gate: manifest vs binary (+ receipt)",
+				"hole" => "typed hole: candidate declarations for a partial name",
+
+				"schema" => "list matching declarations (kind, name, module:line)",
+
+				"meaning" => "what a TypeScript snippet declares and whether VSCode has it",
+
+				"when" => "our own syntax: when(\"flag\") -> rail state + subscription",
+
+				"land" => "our own syntax: Rust items + every when(...) flag resolved",
+
+				"abilities" => "every REPL command and code form, read dynamically from the registry",
 			),
 		}
 	}

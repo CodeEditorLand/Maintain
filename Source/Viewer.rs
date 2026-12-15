@@ -11,7 +11,8 @@
 //! The viewer is a separate Rust binary (`Container/REPLViewer`), not a REPL
 //! command. The REPL exposes only store and kernel internals and must never be
 //! able to build or launch a container. Publishing the viewer is a `Maintain`
-//! CLI verb (`Viewer Publish` / `Viewer Run`), outside the REPL.
+//! CLI option on the `REPL` verb (`Maintain REPL --Publish Publish` /
+//! `Maintain REPL --Publish Run`), outside the interactive REPL.
 //!
 //! ## What it refuses
 //!

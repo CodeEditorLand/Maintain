@@ -8,6 +8,11 @@
 //! type would extract to. Entered with `code` (a mode with `code>` prompt,
 //! `exit` leaves) or one-shot with a leading `:`.
 //!
+//! It is also the chaining/stitching surface of the REPL itself: every REPL
+//! command is available inside code mode, `;` chains several commands on one
+//! line, and `abilities` reads the command registry from the REPL internals
+//! dynamically (nothing is listed by hand here).
+//!
 //! ## Why it exists
 //!
 //! The REPL answers questions about the build; code mode answers questions
@@ -17,16 +22,23 @@
 //!
 //! ## What it refuses
 //!
-//! - An unknown form: named with the form list.
+//! - An unknown form: named with the form list and the dynamic abilities.
 //! - A name the store does not hold: an explicit hole with candidates, never a
 //!   guess.
 
 use std::path::Path;
 
-/// Evaluate one code-mode line against the store.
-pub fn Eval(Store:&Path, Line:&str) -> Result<(), String> {
-	let Trimmed = Line.trim();
+/// Evaluate one code-mode line against the store; `;` chains commands.
+pub fn Eval(Store:&Path, Line:&str, Watched:&mut usize) -> Result<(), String> {
+	for Segment in Line.split(';') {
+		Eval_One(Store, Segment.trim(), Watched)?;
+	}
 
+	Ok(())
+}
+
+/// Evaluate one command/form segment.
+fn Eval_One(Store:&Path, Trimmed:&str, Watched:&mut usize) -> Result<(), String> {
 	if Trimmed.is_empty() {
 		return Ok(());
 	}
@@ -40,6 +52,8 @@ pub fn Eval(Store:&Path, Line:&str) -> Result<(), String> {
 
 	match Form {
 		"help" | "?" => Help(),
+
+		"abilities" => Abilities(),
 
 		"type" => Type(Store, Rest)?,
 
@@ -60,10 +74,23 @@ pub fn Eval(Store:&Path, Line:&str) -> Result<(), String> {
 		"walk" => Walk(Store, Rest)?,
 
 		Other => {
-			println!(
-				"code: unknown form `{Other}` (forms: type, member, hole, \
-				 schema, meaning, feature, help)"
-			)
+			// Every REPL command is available here dynamically: the list is the
+			// registry the REPL's own help is generated from.
+			let Known = crate::REPL::Commands::FORMS
+				.iter()
+				.any(|(Name, _, _)| *Name == Other);
+
+			match Known {
+				true => {
+					let Words:Vec<&str> = Trimmed.split_whitespace().collect();
+
+					crate::REPL::Dispatch(Store, &Words, Watched)?;
+				},
+
+				false => {
+					println!("code: unknown form `{Other}`; see `abilities`");
+				},
+			}
 		},
 	}
 
@@ -71,49 +98,15 @@ pub fn Eval(Store:&Path, Line:&str) -> Result<(), String> {
 }
 
 fn Help() {
-	println!(
-		"code> type <Name>            the declaration, its members, extends \
-		 and holes"
-	);
+	Abilities();
+}
 
-	println!("code> member <Type>.<Name>   one member of a declaration");
+pub(crate) fn Abilities() {
+	println!("code mode: any command/form below; `;` chains them on one line:");
 
-	println!(
-		"code> hole <prefix>          typed hole: candidate declarations for \
-		 a partial name"
-	);
-
-	println!(
-		"code> schema <prefix>        list matching declarations (kind, name, \
-		 module:line)"
-	);
-
-	println!(
-		"code> meaning <typescript>   what a TypeScript snippet declares and \
-		 whether VSCode has it"
-	);
-
-	println!(
-		"code> feature <Name>         the feature + rails a declaration would \
-		 extract to"
-	);
-
-	println!(
-		"code> when <flag>            our own syntax: `when(\"flag\")` → rail \
-		 state + subscription"
-	);
-
-	println!(
-		"code> land <rust snippet>    our own syntax: Rust items + every \
-		 `when(...)` flag resolved"
-	);
-
-	println!(
-		"code> walk <Name>            walk the meaning graph: type → \
-		 members/extends → referenced types"
-	);
-
-	println!("code> exit                   leave code mode");
+	for (Name, Class, Help) in crate::REPL::Commands::FORMS {
+		println!("  {Name:<14} {Class:?}  {Help}");
+	}
 }
 
 fn Rows(Store:&Path) -> Result<Vec<Store::Schema::Type>, String> {

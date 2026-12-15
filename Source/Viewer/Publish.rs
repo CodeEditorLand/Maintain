@@ -2,12 +2,12 @@
 //!
 //! ## What this is
 //!
-//! Two operations over one artefact. `Maintain Viewer Publish` renders the
-//! container's own files - its `Dockerfile`, `.dockerignore` and compose
+//! Two operations over one artefact. `Maintain REPL --Publish Publish` renders
+//! the container's own files - its `Dockerfile`, `.dockerignore` and compose
 //! stack - from the plain documents beside this module into the crate's
-//! directory, and `Maintain Viewer Run` builds that image and starts it. The
-//! `Dockerfile` goes through `Document`, a Topcoat view, so the artefact is
-//! rendered by the same pipeline the viewer itself uses.
+//! directory, and `Maintain REPL --Publish Run` builds that image and starts
+//! it. The `Dockerfile` goes through `Document`, a Topcoat view, so the
+//! artefact is rendered by the same pipeline the viewer itself uses.
 //!
 //! ## Why it exists
 //!
@@ -135,7 +135,7 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 
 	Report::Line(
 		Word::Note,
-		&["Maintain Viewer Publish projected the files; Maintain Viewer Run builds and starts the image"],
+		&["Maintain REPL --Publish Publish projected the files; Maintain REPL --Publish Run builds and starts the image"],
 	);
 
 	Ok(())
