@@ -1,5 +1,6 @@
-# The REPLViewer container. `Maintain REPL publish` projects this file into
-# Container/REPLViewer/Dockerfile; edit it here.
+# The REPLViewer image. `Maintain REPL publish` projects this document into
+# Container/REPLViewer.Dockerfile, which is the file the compose stack builds;
+# edit it here.
 
 # Both stages are the same Debian release on purpose: the binary is linked
 # against the build image's glibc, and a runtime stage one release behind fails
@@ -35,8 +36,8 @@ USER viewer
 # bind inside a container publishes nothing.
 ENV HOST=0.0.0.0
 
-ENV PORT=3000
+ENV PORT=4400
 
-EXPOSE 3000
+EXPOSE 4400
 
 ENTRYPOINT ["/app/REPLViewer"]

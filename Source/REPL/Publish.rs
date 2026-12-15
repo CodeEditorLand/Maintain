@@ -48,14 +48,18 @@ use super::Document;
 /// The directory the container's crate lives in, below the Land root.
 const Directory:&str = "Container/REPLViewer";
 
-/// The image tag this repository builds and runs.
-const Tag:&str = "replviewer:local";
+/// The image tag this repository builds and runs; the compose stack names the
+/// same image, so the two paths cannot produce two different ones.
+const Tag:&str = "land-repl-viewer:local";
 
 /// The container name, so a rerun replaces the one already running.
-const Name:&str = "replviewer";
+const Name:&str = "Land-REPL-Viewer";
 
 /// The container's `Dockerfile`: an ordinary file, carried as text.
-const Dockerfile:&str = include_str!("Dockerfile");
+const Dockerfile:&str = include_str!("REPLViewer.Dockerfile");
+
+/// The compose stack that runs the viewer beside the collector and the UIs.
+const Compose:&str = include_str!("REPL.yaml");
 
 /// The container's ignore file.
 const Dockerignore:&str = include_str!("Dockerignore");
@@ -85,9 +89,19 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 
 	let Dockerfile_Text = Document::Fn(Dockerfile)?;
 
-	let Dockerfile_Changed = Project::Write(&At.join("Dockerfile"), &Dockerfile_Text)?;
+	let Compose_Text = Document::Fn(Compose)?;
+
+	// The compose stack builds `../REPLViewer.Dockerfile` from this context, so
+	// the image file sits beside the crate rather than inside it.
+	let Dockerfile_Path = LandRoot.join("Container/REPLViewer.Dockerfile");
+
+	let Compose_Path = LandRoot.join("Container/REPL.yaml");
+
+	let Dockerfile_Changed = Project::Write(&Dockerfile_Path, &Dockerfile_Text)?;
 
 	let Ignore_Changed = Project::Write(&At.join(".dockerignore"), Dockerignore)?;
+
+	let Compose_Changed = Project::Write(&Compose_Path, &Compose_Text)?;
 
 	// A file that already held these bytes was not written, and the record says
 	// so rather than claiming a write that did not happen.
@@ -101,12 +115,17 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 
 	Report::Detail(
 		Record(Dockerfile_Changed),
-		&[&At.join("Dockerfile").display().to_string()],
+		&[&Dockerfile_Path.display().to_string()],
 	);
 
 	Report::Detail(
 		Record(Ignore_Changed),
 		&[&At.join(".dockerignore").display().to_string()],
+	);
+
+	Report::Detail(
+		Record(Compose_Changed),
+		&[&Compose_Path.display().to_string()],
 	);
 
 	Report::Line(
@@ -127,7 +146,7 @@ pub fn Run(LandRoot:&Path) -> Result<(), String> {
 
 	let Build = Run::Fn(
 		"docker",
-		&["build", "--tag", Tag, "--file", "Dockerfile", "."],
+		&["build", "--tag", Tag, "--file", "../REPLViewer.Dockerfile", "."],
 		&At,
 	)
 	.map_err(|Cause| format!("{Cause}"))?;

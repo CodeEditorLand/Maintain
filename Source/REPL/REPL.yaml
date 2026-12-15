@@ -1,0 +1,105 @@
+# ===========================================================================
+# Land REPL Telemetry - separate stack
+# ---------------------------------------------------------------------------
+# An OpenTelemetry Collector in front of Jaeger for the REPL
+# (`Maintain Repl`). Traces go to Jaeger (UI :16686); traces and logs are
+# also written as JSONL into the named volume `Land-Repl-Telemetry` and
+# streamed to the collector's stdout (`docker compose logs -f Collector`).
+# Nothing is written into the repository.
+#
+# Usage:
+#     docker compose -f Land/Container/REPL.yaml up -d
+#     open http://127.0.0.1:4400          # custom Topcoat live viewer
+#     open http://127.0.0.1:16686         # Jaeger UI
+#     open http://127.0.0.1:3000          # Grafana (Loki + Tempo)
+#     docker compose -f Land/Container/REPL.yaml logs -f Collector
+#     docker run --rm -v container_Land-REPL-Telemetry:/otel alpine ls -l /otel
+#
+# Tear down:
+#     docker compose -f Land/Container/REPL.yaml down
+# ===========================================================================
+
+services:
+    Collector:
+        image: otel/opentelemetry-collector-contrib@sha256:f563e1c93442c64c14b6922c9ec92ef611b74af509987e17014e685d64f2b8d0
+        container_name: Land-REPL-Collector
+        restart: unless-stopped
+        user: "0:0"
+        command: ["--config=/etc/otel/Collector.yaml"]
+        ports:
+            - "127.0.0.1:4318:4318"
+            - "127.0.0.1:4317:4317"
+        volumes:
+            - ./REPLCollector.yaml:/etc/otel/Collector.yaml:ro
+        depends_on:
+            - Viewer
+
+    Viewer:
+        build:
+            context: ./REPLViewer
+            dockerfile: ../REPLViewer.Dockerfile
+        image: land-repl-viewer:local
+        container_name: Land-REPL-Viewer
+        restart: unless-stopped
+        ports:
+            - "127.0.0.1:4400:4400"
+        environment:
+            HOST: 0.0.0.0
+            PORT: "4400"
+
+    Tempo:
+        image: grafana/tempo:latest
+        profiles: ["grafana"]
+        container_name: Land-REPL-Tempo
+        restart: unless-stopped
+        command: ["-config.file=/etc/tempo/Tempo.yaml"]
+        volumes:
+            - ./Tempo.yaml:/etc/tempo/Tempo.yaml:ro
+            - Land-REPL-Tempo:/var/tempo
+
+    Loki:
+        image: grafana/loki:latest
+        profiles: ["grafana"]
+        container_name: Land-REPL-Loki
+        restart: unless-stopped
+        command: ["-config.file=/etc/loki/Loki.yaml"]
+        volumes:
+            - ./Loki.yaml:/etc/loki/Loki.yaml:ro
+            - Land-REPL-Loki:/loki
+
+    Grafana:
+        image: grafana/grafana:latest
+        profiles: ["grafana"]
+        container_name: Land-REPL-Grafana
+        restart: unless-stopped
+        ports:
+            - "127.0.0.1:3000:3000"
+        environment:
+            GF_AUTH_ANONYMOUS_ENABLED: "true"
+            GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+            GF_AUTH_DISABLE_LOGIN_FORM: "true"
+            GF_AUTH_BASIC_ENABLED: "false"
+        volumes:
+            - ./Grafana/Datasources.yaml:/etc/grafana/provisioning/datasources/Datasources.yaml:ro
+            - ./Grafana/Dashboards.yaml:/etc/grafana/provisioning/dashboards/Dashboards.yaml:ro
+            - ./Grafana/REPL.json:/var/lib/grafana/dashboards/REPL.json:ro
+        depends_on:
+            - Tempo
+            - Loki
+
+    Jaeger:
+        image: jaegertracing/all-in-one@sha256:ab6f1a1f0fb49ea08bcd19f6b84f6081d0d44b364b6de148e1798eb5816bacac
+        profiles: ["jaeger"]
+        container_name: Land-REPL-Jaeger
+        restart: unless-stopped
+        ports:
+            - "127.0.0.1:16686:16686"
+        environment:
+            COLLECTOR_OTLP_ENABLED: "true"
+            SPAN_STORAGE_TYPE: "memory"
+            MEMORY_MAX_TRACES: "100000"
+
+volumes:
+    Land-REPL-Telemetry:
+    Land-REPL-Tempo:
+    Land-REPL-Loki:
