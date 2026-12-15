@@ -572,6 +572,37 @@ fn Dispatch(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 				}
 			},
 
+			"holes" => {
+				let Features:Vec<_> = Store::Feature::Read(&Path)?
+					.into_iter()
+					.filter(|Each| Each.Type.is_empty())
+					.collect();
+
+				let Stubs:Vec<_> = Store::Route::Read(&Path)?
+					.into_iter()
+					.filter(|Each| Each.State == "Stub")
+					.collect();
+
+				let Uncompiled:Vec<_> = Store::Capability::Read(&Path)?
+					.into_iter()
+					.filter(|Each| !Each.Compiled)
+					.collect();
+
+				println!("holes: {} feature type hole(s), {} stub route(s), {} uncompiled capability(ies)", Features.len(), Stubs.len(), Uncompiled.len());
+
+				for Each in &Features {
+					println!("  feature      {} type=hole (no VSCode declaration named it)", Each.Id);
+				}
+
+				for Each in &Stubs {
+					println!("  route        {} state=Stub (no handler)", Each.Command);
+				}
+
+				for Each in &Uncompiled {
+					println!("  capability   {} compiled=false (no feature flag)", Each.Id);
+				}
+			},
+
 			"checks" => {
 				let Rows = Store::Check::Read(&Path).unwrap_or_default();
 
@@ -1096,6 +1127,7 @@ fn Help() {
 	println!("  type <Name>           one VSCode declaration (members, extends, holes)");
 	println!("  walk <Name>           meaning walk over Store::Schema (type -> members/extends -> types)");
 	println!("  selection             Store::Selection rows (active composition, destination)");
+	println!("  holes                 unresolved model items: feature type holes, stub routes, uncompiled capabilities");
 	println!("  diff                  rails + manifest drift against the reducer (emulator diff)");
 	println!("  eval <key>            the value behind a key: Element[/family] or Family/Id");
 	println!("  keys [family]         Store::Keys rows (derived key space: families + counts)");
