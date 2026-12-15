@@ -782,6 +782,16 @@ fn Dispatch(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 				}
 			},
 
+			"walk" => {
+				if Words.len() < 2 {
+					println!("usage: walk <Name>");
+
+					return Ok(());
+				}
+
+				crate::Code::Eval(&Path, &format!("walk {}", Words[1..].join(" ")))?;
+			},
+
 			"machines" => {
 				for Each in Store::Machine::Read(&Path)? {
 					println!("{}: {} --{}--> {} (guard {})", Each.Machine, Each.From, Each.Event, Each.To, Each.Guard);
@@ -822,8 +832,6 @@ fn Dispatch(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 				}
 			},
 
-			"watch" => Watch(&Path, &Words)?,
-
 			"telemetry" => {
 				match Words.get(1).copied() {
 					Some("on") => {
@@ -857,182 +865,6 @@ fn Dispatch(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 	Ok(())
 }
 
-/// Cursor over the store for `watch`: keys already seen, per reducer seq.
-struct Watch_State {
-	Changes:std::collections::HashSet<String>,
-
-	Touch_Seq:u64,
-
-	Reductions:std::collections::HashMap<String, u64>,
-
-	Primed:bool,
-}
-
-static WATCH:std::sync::OnceLock<std::sync::Mutex<Watch_State>> =
-	std::sync::OnceLock::new();
-
-fn Watch_Store() -> &'static std::sync::Mutex<Watch_State> {
-	WATCH.get_or_init(|| {
-		std::sync::Mutex::new(Watch_State {
-			Changes:std::collections::HashSet::new(),
-
-			Touch_Seq:0,
-
-			Reductions:std::collections::HashMap::new(),
-
-			Primed:false,
-		})
-	})
-}
-
-/// Poll the store once and print rows newer than the cursor.
-fn Watch_Once(
-	Path:&std::path::Path,
-
-	Kind:Option<&str>,
-
-	State:&mut Watch_State,
-) -> Result<usize, String> {
-	let mut Count = 0usize;
-
-	if Kind.is_none() || Kind == Some("changes") {
-		for Each in Store::Change::Read(Path)? {
-			let Key = format!("{}@{}", Each.Path, Each.After);
-
-			if State.Changes.insert(Key) && State.Primed {
-				println!(
-					"  change  {:<48} {} {}",
-					Each.Path, Each.Predicate, Each.Verdict
-				);
-
-				Count += 1;
-			}
-		}
-	}
-
-	if Kind.is_none() || Kind == Some("touches") {
-		let Rows = Store::Rail::Read_Touches(Path)?;
-
-		let Highest = Rows.iter().map(|Each| Each.Seq).max().unwrap_or(0);
-
-		if State.Primed {
-			for Each in Rows.iter().filter(|Each| Each.Seq > State.Touch_Seq) {
-				println!(
-					"  touch   {:<44} {} {} #{}",
-					Each.Rail, Each.Event, Each.State, Each.Seq
-				);
-
-				Count += 1;
-			}
-		}
-
-		if Highest > State.Touch_Seq {
-			State.Touch_Seq = Highest;
-		}
-	}
-
-	if Kind.is_none() || Kind == Some("reductions") {
-		for Each in Store::Reduction::Read(Path)? {
-			let Last = State.Reductions.get(&Each.Reducer).copied().unwrap_or(0);
-
-			if Each.Seq > Last {
-				if State.Primed {
-					let Short:String = Each.Output_Digest.chars().take(12).collect();
-
-					println!(
-						"  reduce  {:<20} #{} {} touch(es) {}",
-						Each.Reducer,
-						Each.Seq,
-						Each.Touches.len(),
-						Short
-					);
-
-					Count += 1;
-				}
-
-				State.Reductions.insert(Each.Reducer.clone(), Each.Seq);
-			}
-		}
-	}
-
-	Ok(Count)
-}
-
-/// `watch [changes|touches|reductions|all] [seconds]`: one-shot delta by
-/// default, or poll for the given number of seconds printing new rows live.
-fn Watch(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
-	let mut Kind:Option<&str> = None;
-
-	let mut Seconds:u64 = 0;
-
-	for Each in Words.iter().skip(1) {
-		match *Each {
-			"changes" | "touches" | "reductions" => Kind = Some(*Each),
-
-			"all" => Kind = None,
-
-			Other => {
-				match Other.parse::<u64>() {
-					Ok(Value) => Seconds = Value,
-
-					Err(_) => {
-						println!(
-							"usage: watch [changes|touches|reductions|all] [seconds]"
-						);
-
-						return Ok(());
-					},
-				}
-			},
-		}
-	}
-
-	let Store = Watch_Store();
-
-	let mut State = Store.lock().unwrap_or_else(|Each| Each.into_inner());
-
-	let First = !State.Primed;
-
-	if First {
-		Watch_Once(Path, Kind, &mut State)?;
-
-		State.Primed = true;
-	}
-
-	match Seconds {
-		0 => {
-			let Count = Watch_Once(Path, Kind, &mut State)?;
-
-			println!(
-				"watch: {} new event(s) · changes {} · touch seq {}",
-				Count,
-				State.Changes.len(),
-				State.Touch_Seq
-			);
-		},
-
-		_ => {
-			let Started = std::time::Instant::now();
-
-			let mut Total = 0usize;
-
-			loop {
-				Total += Watch_Once(Path, Kind, &mut State)?;
-
-				if Started.elapsed().as_secs() >= Seconds {
-					break;
-				}
-
-				std::thread::sleep(std::time::Duration::from_millis(500));
-			}
-
-			println!("watch: {} new event(s) in {}s", Total, Seconds);
-		},
-	}
-
-	Ok(())
-}
-
 fn Help() {
 	println!("commands:");
 	println!("  state                 counts: facts, model, machines, manifests");
@@ -1062,6 +894,7 @@ fn Help() {
 	println!("  reduce <reducer>      run Rail::Reduce | Manifest::Derive_From_Rails | Check::Run");
 	println!("  manifest <composition> expected manifest from rails (included/forbidden)");
 	println!("  code                  typed code mode (or `: <form>` one-shot; see code help)");
+	println!("  walk <Name>           meaning walk over Store::Schema (type -> members/extends -> types)");
 	println!("  selection             Store::Selection rows (active composition, destination)");
 	println!("  diff                  rails + manifest drift against the reducer (emulator diff)");
 	println!("  check                 run the checks (compiler-style diagnostics)");
@@ -1070,7 +903,6 @@ fn Help() {
 	println!("  reduction <reducer>   reductions for one reducer (seq, digest, touches)");
 	println!("  requirements          Store::Requirement rows (id, status, predicate, subject, gate)");
 	println!("  receipts              Store::Receipt rows (element, id, rule, output, verdict, gate)");
-	println!("  watch [changes|touches|reductions|all] [seconds]  new store rows since the last watch");
 	println!("  telemetry on|off|status  OTLP traces + logs for this REPL session");
 	println!("  plans | changes");
 	println!("  quit | exit");
