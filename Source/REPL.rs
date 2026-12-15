@@ -39,6 +39,12 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 
 	REPL::Telemetry::Begin();
 
+	match std::env::var("REPLTelemetry").ok().as_deref() {
+		Some("off") | Some("false") | Some("0") => {},
+
+		_ => REPL::Telemetry::Set(true),
+	}
+
 	println!("Land REPL - store {}", Path.display());
 
 	println!("type `help` for commands; `quit` to leave");
