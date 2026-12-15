@@ -148,6 +148,14 @@ fn Distance(
 		None => return (0, 0),
 	};
 
+	// The same commit is ahead by zero and behind by zero without walking
+	// either graph, which is the common case for a tree that was just synced.
+	match Local == Remote {
+		true => return (0, 0),
+
+		false => {},
+	}
+
 	match Handle.graph_ahead_behind(Local, Remote) {
 		Ok((Ahead, Behind)) => (Ahead, Behind),
 
