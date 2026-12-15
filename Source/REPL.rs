@@ -1672,6 +1672,58 @@ fn Dispatch(
 			}
 		},
 
+		"statefamilies" => {
+			let Filter = Words
+				.get(1)
+				.map(|Each| Each.to_lowercase())
+				.unwrap_or_default();
+
+			let mut Count = 0usize;
+
+			for Each in Store::StateFamily::Read(&Path)? {
+				let Haystack =
+					format!("{} {}", Each.Name, Each.Module).to_lowercase();
+
+				if Filter.is_empty() || Haystack.contains(&Filter) {
+					Count += 1;
+
+					println!(
+						"{} {}:{} [{}]",
+						Each.Name,
+						Each.Module,
+						Each.Line,
+						Each.Members.join(",")
+					);
+				}
+			}
+
+			println!("{Count} state family(ies)");
+		},
+
+		"events" => {
+			let Filter = Words
+				.get(1)
+				.map(|Each| Each.to_lowercase())
+				.unwrap_or_default();
+
+			let mut Count = 0usize;
+
+			for Each in Store::Event::Read(&Path)? {
+				if Filter.is_empty()
+					|| Each.Service.to_lowercase().contains(&Filter)
+				{
+					Count += 1;
+
+					println!(
+						"{} {}:{} {}",
+						Each.Service, Each.Name, Each.Module, Each.Line
+					);
+				}
+			}
+
+			println!("{Count} event(s)");
+		},
+
 		"advance" => {
 			if Words.len() < 5 {
 				println!("usage: advance <machine> <from> <event>");
@@ -1836,6 +1888,10 @@ mod Commands {
 				"schemas" => "derived VSCode declarations",
 
 				"machines" => "Store::Machine transitions",
+
+				"statefamilies" => "Store::StateFamily rows: name, module:line, members (optional filter)",
+
+				"events" => "Store::Event rows: service, name, module:line (optional service filter)",
 
 				"subscriptions" => "Store::Subscription rows",
 
