@@ -235,21 +235,31 @@ fn Bundle(Name:&str, Directory:&Path, DryRun:bool) -> Type<(usize, usize)> {
 		},
 	);
 
-	let mut Files = 0usize;
+	// Every bundle file is one read and one pattern scan, so the checks run
+	// on the pool and the offenders are collected in walk order.
+	let Clean = crate::Runtime::Pool::Fn(
+		&Found.Paths,
+		|At:&PathBuf| -> Type<bool> {
+			let Bytes = fs::read(At).map_err(Enum::IO)?;
 
-	let mut Offenders:Vec<PathBuf> = Vec::new();
+			Ok(Hits(&Bytes).is_empty())
+		},
+	)?;
 
-	for At in &Found.Paths {
-		Files += 1;
+	let Files = Found.Paths.len();
 
-		let Bytes = fs::read(At).map_err(Enum::IO)?;
+	let Offenders:Vec<PathBuf> = Found
+		.Paths
+		.iter()
+		.zip(Clean)
+		.filter_map(|(At, Clean)| {
+			match Clean {
+				true => None,
 
-		match Hits(&Bytes).is_empty() {
-			true => {},
-
-			false => Offenders.push(At.clone()),
-		}
-	}
+				false => Some(At.clone()),
+			}
+		})
+		.collect();
 
 	match Offenders.is_empty() {
 		true => {

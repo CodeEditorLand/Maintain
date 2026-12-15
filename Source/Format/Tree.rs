@@ -142,47 +142,63 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Target::Struct>> {
 		|Entry:&Entry| Entry.File && Keep(&Base, Entry.Path),
 	);
 
-	let mut Found:Vec<Target::Struct> = Vec::new();
+	// Every file is one bounded head read and one path classification, so the
+	// targets are built on the pool and merged in walk order; the stable sort
+	// below keeps a Markdown file's two passes in the order they were pushed.
+	let PerFile:Vec<Vec<Target::Struct>> = crate::Runtime::Pool::Fn(
+		&Walk.Paths,
+		|At:&std::path::PathBuf| -> Type<Vec<Target::Struct>> {
+			let mut Out:Vec<Target::Struct> = Vec::new();
 
-	for At in &Walk.Paths {
-		// A file that says it is generated is not a target of any pass, not
-		// even of the line-ending rule: its bytes are the digest a gate
-		// compares, so the run must not touch them. Asked of the file, so a
-		// projection this walk has never seen is excluded the same way.
-		if Generated::Fn(At) {
-			continue;
-		}
+			// A file that says it is generated is not a target of any pass,
+			// not even of the line-ending rule: its bytes are the digest a
+			// gate compares, so the run must not touch them. Asked of the
+			// file, so a projection this walk has never seen is excluded the
+			// same way.
+			if Generated::Fn(At) {
+				return Ok(Out);
+			}
 
-		match Dispatch::Fn(At) {
-			Some(Pass) => {
-				Found.push(Target::Struct { Path:At.to_path_buf(), Kind:Pass });
+			match Dispatch::Fn(At) {
+				Some(Pass) => {
+					Out.push(Target::Struct {
+						Path:At.to_path_buf(),
+						Kind:Pass,
+					});
 
-				match Pass {
-					Kind::Enum::Prettier => {
-						match At.extension().and_then(|Each| Each.to_str()) {
-							Some("md") | Some("markdown") => {
-								Found.push(Target::Struct {
-									Path:At.to_path_buf(),
-									Kind:Kind::Enum::Markdown,
-								});
-							},
+					match Pass {
+						Kind::Enum::Prettier => {
+							match At.extension().and_then(|Each| Each.to_str())
+							{
+								Some("md") | Some("markdown") => {
+									Out.push(Target::Struct {
+										Path:At.to_path_buf(),
+										Kind:Kind::Enum::Markdown,
+									});
+								},
 
-							_ => {},
-						}
-					},
+								_ => {},
+							}
+						},
 
-					_ => {},
-				}
-			},
+						_ => {},
+					}
+				},
 
-			None => {},
-		}
+				None => {},
+			}
 
-		Found.push(Target::Struct {
-			Path:At.to_path_buf(),
-			Kind:Kind::Enum::Dos2Unix,
-		});
-	}
+			Out.push(Target::Struct {
+				Path:At.to_path_buf(),
+				Kind:Kind::Enum::Dos2Unix,
+			});
+
+			Ok(Out)
+		},
+	)?;
+
+	let mut Found:Vec<Target::Struct> =
+		PerFile.into_iter().flatten().collect();
 
 	Found.sort_by(|Left, Right| Left.Path.cmp(&Right.Path));
 
