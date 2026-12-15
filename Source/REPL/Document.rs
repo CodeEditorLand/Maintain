@@ -51,7 +51,7 @@ pub fn Fn(Text:&str) -> Result<String, String> {
 	};
 
 	match Done {
-		Ok(Handle) => Ok(Handle.render(&cx)),
+		Ok(Handle) => Ok(Handle.render(&Cx::new())),
 
 		Err(Cause) => Err(format!("document view: {Cause}")),
 	}
