@@ -13,6 +13,25 @@ per repository.
 
 ### Improved
 
+- **A documentation render builds its trees at once.** `Documentation Render`
+  ran one `cargo doc --no-deps` per Element in sequence, and each of those is a
+  full dependency build in its own target directory - so thirteen trees cost
+  thirteen builds back to back. The pass now dispatches them through
+  `Pool::Within`, a new entry point beside `Pool::Async` that takes the worker
+  count as an argument, because a `cargo doc` starts compiler processes of its
+  own and the right bound is the core count divided by that fan-out rather than
+  the core count. The workspace aggregate is kept alone and last: it is the
+  union of the trees it would otherwise compile beside. A build's output is
+  captured and printed as one block in plan order, because several builds
+  cannot share one console. Measured 2026-12-15 on two trees with cold target
+  directories, same machine and revision: 27.42 s serial (19.20 s + 8.22 s) →
+  12.07 s with both in flight, **2.27x**. The bound shipped is 4; the measured
+  pair is two-way.
+- **The render's behaviour is unchanged, proved on a fixture.** Three fixture
+  crates - two that build, one that does not - produce the same summary
+  (`2 rendered, 1 failed`), the same per-tree state (six pages and a `_headers`
+  each, none for the broken crate) and the same `warn` line as the serial pass.
+  A failed tree is still a line and a count, never an abort.
 - **Discovery is one walk, and it prunes.** `Policy::Scope::Discover` asked
   every repository for its index and then for a full worktree status, which
   opens each repository and stats every tracked file - a fixed cost paid by

@@ -31,7 +31,7 @@
 //!   parallelism, else one.
 //!
 //! Implementation detail: `Limit`, `Machine`, `Rayon` and `Runtime` are the
-//! executors' own, used only by `Fn` and `Async`.
+//! executors' own, used only by `Fn`, `Async` and `Within`.
 
 use std::sync::{
 	Arc,
@@ -76,13 +76,33 @@ where
 	Item: Send + Sync + Clone + 'static,
 	Out: Send + 'static,
 	Work: Fn(&Item) -> Type<Out> + Send + Sync + 'static, {
+	Within(Items, Work, Limit())
+}
+
+/// Run blocking work over owned items on at most `Workers` workers.
+///
+/// A pass whose items are themselves parallel - a child that starts several
+/// threads of its own - is bounded here rather than by the machine's core
+/// count: past the point where the children are competing for the same cores,
+/// another worker makes every one of them slower.
+pub fn Within<Item, Out, Work>(
+	Items:Vec<Item>,
+
+	Work:Arc<Work>,
+
+	Workers:usize,
+) -> Type<Vec<Out>>
+where
+	Item: Send + Sync + Clone + 'static,
+	Out: Send + 'static,
+	Work: Fn(&Item) -> Type<Out> + Send + Sync + 'static, {
 	if Items.is_empty() {
 		return Ok(Vec::new());
 	}
 
 	let Count = Items.len();
 
-	let Workers = Limit().min(Count);
+	let Workers = Workers.max(1).min(Count);
 
 	let Items = Arc::new(Items);
 

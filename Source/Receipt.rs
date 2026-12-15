@@ -22,6 +22,8 @@ use std::{fmt, path::Path};
 
 use serde::{Deserialize, Serialize};
 
+use rayon::prelude::*;
+
 use crate::{Identity::Digest, Verify::Replay};
 
 /// The schema this module writes.
@@ -96,17 +98,27 @@ pub fn Write(
 	let Files =
 		Replay::Collect(Tree).map_err(|Each| Fault::Tree(format!("{Each}")))?;
 
-	let mut Observed = Vec::with_capacity(Files.len());
+	// Every file's bytes and digest are its own, so the reads run on the pool.
+	// The receipt's order comes from the sort below, not from the iteration, so
+	// a parallel pass and a sequential one write the same document.
+	let Done:Vec<Result<Observed, Fault>> = Files
+		.into_par_iter()
+		.map(|(Id, At)| -> Result<Observed, Fault> {
+			let Bytes = std::fs::read(&At)
+				.map_err(|Each| Fault::Tree(format!("{}: {Each}", At.display())))?;
 
-	for (Id, At) in Files {
-		let Bytes = std::fs::read(&At)
-			.map_err(|Each| Fault::Tree(format!("{}: {Each}", At.display())))?;
+			Ok(Observed {
+				Id,
 
-		Observed.push(Observed {
-			Id,
+				Digest:Digest::Type::Fn(&Bytes).Text().to_string(),
+			})
+		})
+		.collect();
 
-			Digest:Digest::Type::Fn(&Bytes).Text().to_string(),
-		});
+	let mut Observed:Vec<Observed> = Vec::with_capacity(Done.len());
+
+	for Each in Done {
+		Observed.push(Each?);
 	}
 
 	Observed.sort_by(|A, B| A.Id.cmp(&B.Id));
