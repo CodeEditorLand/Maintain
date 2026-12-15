@@ -10,7 +10,7 @@
 //!
 //! Every template and every layout ends at the same pipeline, so a rendered
 //! card, a rendered index and a rendered HTML page cannot disagree about how a
-//! view becomes bytes. It is the same seam `REPL::Document` uses, lifted out
+//! view becomes bytes. It is the same seam `Viewer::Document` uses, lifted out
 //! of that one caller so the template context owns it.
 //!
 //! ## What it refuses

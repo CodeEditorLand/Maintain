@@ -1,12 +1,13 @@
-//! # REPL::Publish: the viewer's container, projected and launched
+//! # Viewer::Publish: the viewer's container, projected and launched
 //!
 //! ## What this is
 //!
-//! Two verbs over one artefact. `publish` renders the container's own files -
-//! its `Dockerfile` and its `.dockerignore` - from the plain documents beside
-//! this module into the crate's directory, and `run publish` builds that image
-//! and starts it. The `Dockerfile` goes through `Document`, a Topcoat view, so
-//! the artefact is rendered by the same pipeline the viewer itself uses.
+//! Two operations over one artefact. `Maintain Viewer Publish` renders the
+//! container's own files - its `Dockerfile`, `.dockerignore` and compose
+//! stack - from the plain documents beside this module into the crate's
+//! directory, and `Maintain Viewer Run` builds that image and starts it. The
+//! `Dockerfile` goes through `Document`, a Topcoat view, so the artefact is
+//! rendered by the same pipeline the viewer itself uses.
 //!
 //! ## Why it exists
 //!
@@ -20,12 +21,14 @@
 //! copy to edit and the step that writes the bundle cannot be forgotten.
 //!
 //! The port is not a second spelling either: `EXPOSE` in the Dockerfile is the
-//! only place it is stated, and `run publish` reads it from there.
+//! only place it is stated, and `Run` reads it from there.
 //!
 //! ## What it refuses
 //!
-//! - A hand-edited artefact: `publish` overwrites
-//!   `Container/REPLViewer/Dockerfile` from the document beside this file
+//! - A REPL command: the REPL exposes only store and kernel internals; only
+//!   the `Maintain` binary reaches docker.
+//! - A hand-edited artefact: `Publish` overwrites
+//!   `Container/REPLViewer.Dockerfile` from the document beside this file
 //!   whenever the bytes differ.
 //! - A container that answers only on loopback: the document sets `HOST` to
 //!   `0.0.0.0`, because `topcoat::start` binds `127.0.0.1` when it is unset and
@@ -132,13 +135,13 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 
 	Report::Line(
 		Word::Note,
-		&["publish: image is built and started by `run publish`"],
+		&["Maintain Viewer Publish projected the files; Maintain Viewer Run builds and starts the image"],
 	);
 
 	Ok(())
 }
 
-/// Build the image `publish` projected and start it.
+/// Build the image `Publish` projected and start it.
 pub fn Run(LandRoot:&Path) -> Result<(), String> {
 	let At = LandRoot.join(Directory);
 

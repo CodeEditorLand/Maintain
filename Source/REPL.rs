@@ -28,10 +28,6 @@ use std::{
 
 pub mod Condense;
 
-pub mod Document;
-
-pub mod Publish;
-
 fn Store_Path(Store:Option<String>) -> Result<PathBuf, String> {
 	let LandRoot = crate::Runtime::Root::Resolve::Fn()
 		.map_err(|_| String::from("resolve the Land root"))?;
@@ -206,24 +202,6 @@ fn Dispatch(
 		"quit" | "exit" => return Ok(()),
 
 		"help" => Help(),
-
-		"publish" => {
-			let LandRoot = crate::Runtime::Root::Resolve::Fn()
-				.map_err(|_| String::from("resolve the Land root"))?;
-
-			Publish::Fn(&LandRoot)?;
-		},
-
-		"run" => {
-			let LandRoot = crate::Runtime::Root::Resolve::Fn()
-				.map_err(|_| String::from("resolve the Land root"))?;
-
-			match Words.get(1).copied() {
-				Some("publish") => Publish::Run(&LandRoot)?,
-
-				_ => println!("usage: run publish"),
-			}
-		},
 
 		"watch" => {
 			let Rows = Store::Change::Read(&Path)?;
@@ -2341,10 +2319,6 @@ mod Commands {
 				"condense" => "regenerate one Element's projections and record Change rows",
 
 				"verify" => "artefact gate: manifest vs binary (+ receipt)",
-
-				"publish" => "generate the viewer container's Dockerfile and .dockerignore",
-
-				"run publish" => "build the viewer image and start it (docker)",
 			),
 		}
 	}

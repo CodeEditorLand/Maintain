@@ -117,3 +117,5 @@ pub mod Transfer;
 pub mod Update;
 
 pub mod Verify;
+
+pub mod Viewer;

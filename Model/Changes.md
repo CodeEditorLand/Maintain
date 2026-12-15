@@ -3,7 +3,7 @@
 # Maintain - Changes
 
 revision: `working-tree`
-digest: `529d0f90a32acdadd6960edfa59132ae2bf2c2ac1d061a4ca391d0c08ee51152`
+digest: `f72f6060f04fcd4cc2e52ace6b0715b9f64ac185d6a37e4cd0e21f1f5de62966`
 
 | Id | Subject | Predicate | Status | Gate |
 |---|---|---|---|---|
@@ -30,6 +30,7 @@ digest: `529d0f90a32acdadd6960edfa59132ae2bf2c2ac1d061a4ca391d0c08ee51152`
 | c2d14747d215 | Element/Maintain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | cdf7d4323f8e | Element/Maintain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | d102722048c8 | Element/Maintain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
+| d45f9482ca87 | Element/Maintain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | d96a8cb621f0 | Element/Maintain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | e7f8cdd80834 | Element/Maintain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 10fe93df86bc | Element/Maintain/Model/Features.md | Type-powered features follow-up: Test/Model seeds Feature defaults only when empty so derived rows survive; Features.md projections regenerated from derived rows | landed | cargo test -p Build |
