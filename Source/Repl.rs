@@ -168,6 +168,14 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 
 				Store::Rail::Write_Touches(&Path, &Touches)?;
 
+				let Digest = Store::Model::Digest_Of(
+					&Rails.iter().map(|Each| format!("{}={}", Each.Id, Each.State)).collect::<Vec<_>>().join(";"),
+				);
+
+				let Touch_Keys:Vec<String> = Touches.iter().map(|Each| format!("{}#{}", Each.Rail, Each.Seq)).collect();
+
+				let _ = Store::Reduction::Append(&Path, "Rail::Reduce", &Digest, &Touch_Keys);
+
 				println!("{} rail(s), {} touch(es) for {}", Rails.len(), Touches.len(), Active.Composition);
 
 				for Each in Rails.iter().filter(|Each| Each.State == "On").take(16) {
@@ -232,6 +240,14 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 
 				Store::Rail::Write_Touches(&Path, &Touches)?;
 
+				let Digest = Store::Model::Digest_Of(
+					&Rails.iter().map(|Each| format!("{}={}", Each.Id, Each.State)).collect::<Vec<_>>().join(";"),
+				);
+
+				let Touch_Keys:Vec<String> = Touches.iter().map(|Each| format!("{}#{}", Each.Rail, Each.Seq)).collect();
+
+				let _ = Store::Reduction::Append(&Path, "Rail::Reduce", &Digest, &Touch_Keys);
+
 				println!("selected {} · {} rail(s), {} touch(es)", Words[1], Rails.len(), Touches.len());
 			},
 
@@ -246,6 +262,40 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 
 				for Each in Rails.iter().filter(|Each| Each.Id.starts_with("Route/")) {
 					println!("route {:<44} {}", Each.Id.trim_start_matches("Route/"), Each.State);
+				}
+			},
+
+			"check" => {
+				let Diagnostics = Store::Check::Run(&Path)?;
+
+				if Diagnostics.is_empty() {
+					println!("ok: checks passed");
+				} else {
+					for Each in &Diagnostics {
+						println!("{}[{}]: {} at {}", Each.Severity.to_lowercase(), Each.Check, Each.Message, Each.Subject);
+					}
+
+					println!("{} diagnostic(s)", Diagnostics.len());
+				}
+			},
+
+			"diagnostics" => {
+				let Rows = Store::Check::Read_Diagnostics(&Path)?;
+
+				println!("{} diagnostic(s)", Rows.len());
+
+				for Each in &Rows {
+					println!("{}[{}]: {} at {}", Each.Severity.to_lowercase(), Each.Check, Each.Message, Each.Subject);
+				}
+			},
+
+			"reductions" => {
+				let Rows = Store::Reduction::Read(&Path)?;
+
+				println!("{} reduction(s)", Rows.len());
+
+				for Each in Rows.iter().rev().take(12) {
+					println!("  {:<20} #{} {} touch(es) {}", Each.Reducer, Each.Seq, Each.Touches.len(), Each.Output_Digest.chars().take(12).collect::<String>());
 				}
 			},
 
@@ -314,6 +364,9 @@ fn Help() {
 	println!("  touches               rail touch journal");
 	println!("  select <composition>  switch the active composition, reduce rails");
 	println!("  emulate               show cfg flags + route rails the build would use");
+	println!("  check                 run the checks (compiler-style diagnostics)");
+	println!("  diagnostics           last diagnostics");
+	println!("  reductions            reducer event journal");
 	println!("  plans | changes");
 	println!("  quit | exit");
 }
