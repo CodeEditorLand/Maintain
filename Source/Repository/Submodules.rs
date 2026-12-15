@@ -2,31 +2,36 @@
 //!
 //! ## What this is
 //!
-//! Every submodule one repository reports, read from both `.gitmodules` and
-//! the repository configuration, each with its path, URL, ignore rule and
-//! whether a repository exists on disk.
+//! Every submodule one repository declares, read from the committed
+//! `.gitmodules`, each with its path, URL, ignore rule and whether a
+//! repository exists on disk.
 //!
 //! ## Why it exists
 //!
-//! `.gitmodules` is committed and the repository configuration is not, so
-//! the two can disagree: a clone carries the declaration and none of the
-//! local state that makes it real. Reading both means a verb can say which
-//! submodules exist on disk and which are only declared, instead of failing
-//! the moment one has never been initialised.
+//! `.gitmodules` is committed and the repository configuration is not, so the
+//! two can disagree: a clone carries the declaration and none of the local
+//! state that makes it real. Reading the declaration and checking the work tree
+//! means a verb can say which submodules exist on disk and which are only
+//! declared, instead of failing the moment one has never been initialised.
+//!
+//! The declaration is read as a file, not through libgit2's submodule
+//! enumeration. That enumeration resolves each submodule's gitlink by
+//! abbreviated object id, and a loose object database answers an abbreviated id
+//! with one `access` per candidate object - so on this tree it was the whole
+//! cost of every verb that walks the repositories, for three facts the file
+//! already states.
 //!
 //! ## What it refuses
 //!
 //! - A failure for an uninitialised submodule: it is reported as declared and
 //!   not initialised, which is the fact a person needs to act on.
-//! - A guessed name: a submodule with no section name is skipped rather than
-//!   reported under an empty one.
-//! - A configuration read for its own sake: `.gitmodules` is consulted only for
-//!   a submodule libgit2 already reports.
+//! - A guessed name: a section without a `path` is skipped rather than reported
+//!   under an empty one.
+//! - An object lookup: nothing here opens the object database.
 //!
-//! Implementation detail: `Read`, `Remote` and `Rule` are used by `Fn`
-//! alone.
+//! Implementation detail: `Read` is used by `Fn` alone.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use crate::Runtime::Error::{Enum, Result::Type};
 
@@ -34,38 +39,79 @@ use crate::Runtime::Error::{Enum, Result::Type};
 pub fn Fn(
 	Target:&crate::Repository::Struct,
 ) -> Type<Vec<crate::Repository::Submodule::Struct>> {
-	let Handle = crate::Repository::Handle::Fn(Target)?;
-
-	let Listed = Handle.submodules().map_err(|Cause| {
-		Enum::Git(format!("submodules {}: {}", Target.Path.display(), Cause))
-	})?;
-
-	let Declared = Read(&Target.Path);
-
 	let mut Found:Vec<crate::Repository::Submodule::Struct> = Vec::new();
 
-	for Each in Listed {
-		let Name = Each.name().unwrap_or_default().to_string();
+	let Some(Settings) = Read(&Target.Path) else {
+		return Ok(Found);
+	};
 
-		if Name.is_empty() {
+	let mut Names:Vec<String> = Vec::new();
+
+	for Each in Settings.entries(None).map_err(|Cause| {
+		Enum::Git(format!("submodules {}: {Cause}", Target.Path.display()))
+	})? {
+		let Ok(Entry) = Each else {
 			continue;
-		}
+		};
 
-		let URL = Remote(&Declared, &Name)
-			.or_else(|| Each.url().ok().flatten().map(str::to_string))
+		let Ok(Name) = Entry.name() else {
+			continue;
+		};
+
+		let Some(Rest) = Name.strip_prefix("submodule.") else {
+			continue;
+		};
+
+		let Some((Name, Key)) = Rest.rsplit_once('.') else {
+			continue;
+		};
+
+		match Key {
+			"path" | "url" | "ignore" => match Names.iter().any(|Each| Each == Name)
+			{
+				true => {},
+
+				false => Names.push(Name.to_string()),
+			},
+
+			_ => {},
+		}
+	}
+
+	for Name in Names {
+		let Path = match Settings.get_string(&format!("submodule.{}.path", Name)) {
+			Ok(Each) => Each,
+
+			// A section with no path declares nothing a walk can follow.
+			Err(_) => continue,
+		};
+
+		let URL = Settings
+			.get_string(&format!("submodule.{}.url", Name))
 			.unwrap_or_default();
 
-		let Ignored = Rule(&Declared, &Name)
-			|| Each.ignore_rule() != git2::SubmoduleIgnore::None;
+		let Ignored = Settings
+			.get_string(&format!("submodule.{}.ignore", Name))
+			.is_ok_and(|Value| Value != "none");
+
+		// A checked-out submodule carries a `.git` of its own: a directory, or a
+		// file that points at one inside the parent's git directory.
+		let Initialised = Target.Path.join(&Path).join(".git").exists();
 
 		Found.push(crate::Repository::Submodule::Struct {
 			Name,
-			Path:Each.path().to_path_buf(),
+
+			Path:PathBuf::from(Path),
+
 			URL,
+
 			Ignored,
-			Initialised:Each.open().is_ok(),
+
+			Initialised,
 		});
 	}
+
+	Found.sort_by(|Left, Right| Left.Name.cmp(&Right.Name));
 
 	Ok(Found)
 }
@@ -79,19 +125,4 @@ fn Read(At:&Path) -> Option<git2::Config> {
 	}
 
 	git2::Config::open(&File).ok()
-}
-
-/// The URL the declaration names for `Name`.
-fn Remote(Settings:&Option<git2::Config>, Name:&str) -> Option<String> {
-	Settings.as_ref()?.get_string(&format!("submodule.{}.url", Name)).ok()
-}
-
-/// Whether the declaration asks git to ignore `Name`'s changes.
-fn Rule(Settings:&Option<git2::Config>, Name:&str) -> bool {
-	Settings
-		.as_ref()
-		.and_then(|Found| {
-			Found.get_string(&format!("submodule.{}.ignore", Name)).ok()
-		})
-		.is_some_and(|Value| Value != "none")
 }
