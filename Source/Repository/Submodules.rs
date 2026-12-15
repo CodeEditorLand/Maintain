@@ -47,14 +47,25 @@ pub fn Fn(
 
 	let mut Names:Vec<String> = Vec::new();
 
-	for Each in Settings.entries(None).map_err(|Cause| {
+	let mut Entries = Settings.entries(None).map_err(|Cause| {
 		Enum::Git(format!("submodules {}: {Cause}", Target.Path.display()))
-	})? {
-		let Ok(Entry) = Each else {
-			continue;
+	})?;
+
+	loop {
+		let Each = match Entries.next() {
+			Some(Ok(Each)) => Each,
+
+			Some(Err(Cause)) => {
+				return Err(Enum::Git(format!(
+					"submodules {}: {Cause}",
+					Target.Path.display()
+				)));
+			},
+
+			None => break,
 		};
 
-		let Ok(Name) = Entry.name() else {
+		let Some(Name) = Each.name() else {
 			continue;
 		};
 
