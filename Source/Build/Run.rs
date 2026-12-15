@@ -39,8 +39,6 @@ pub fn Fn() {
 	// Step 2: Parse command-line arguments and environment variables.
 	let Argument = Struct::parse();
 
-	log::debug!("Parsed arguments: {:?}", Argument);
-
 	// Step 3: Execute the build orchestration process.
 	match Process(&Argument) {
 		Ok(_) => info!("Build process completed successfully."),

@@ -29,8 +29,6 @@ pub fn Fn() {
 
 	let Parsed = Argument::parse();
 
-	log::debug!("Parsed arguments: {:?}", Parsed);
-
 	match crate::Run::Process::Orchestrate::Fn(&Parsed) {
 		Ok(_) => info!("Run process completed successfully."),
 
