@@ -485,6 +485,15 @@ pub enum Enum {
 	#[command(name = "Debug")]
 	Debug,
 
+	/// Live REPL over the Knowledge store: query facts, rails, machines; insert
+	/// machines; advance reducers as you develop.
+	#[command(name = "Repl")]
+	Repl {
+		/// The store to read, or Target/Knowledge.redb under the Land root.
+		#[arg(long = "Store")]
+		Store:Option<String>,
+	},
+
 	/// Build Land from a named profile, or from the configuration CLI.
 	#[command(name = "Build")]
 	Build {

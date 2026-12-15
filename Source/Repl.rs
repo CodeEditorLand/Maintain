@@ -1,0 +1,312 @@
+//! # Repl: the live REPL over the Knowledge store
+//!
+//! ## What this is
+//!
+//! A line-oriented REPL over `Target/Knowledge.redb`: query the facts and model the
+//! build derives (capabilities, compositions, routes, manifests, commands, services,
+//! channels, conditions, proxies, schemas, machines, plans, changes), inspect and
+//! insert state-machine transitions, and advance a machine. It is the development
+//! surface for the rail/reducer/subscription model while the build runs.
+//!
+//! ## Why it exists
+//!
+//! The store is the live state of the build; a REPL lets a developer (human or agent)
+//! ask "what is the current capability of the system?" and change the machine table
+//! without editing source. Rest provisions the facts (OXC); the REPL reads them.
+//!
+//! ## What it refuses
+//!
+//! - An unknown command: named, with a hint to `help`.
+//! - A malformed `machine add`: refused with the expected shape.
+
+use std::io::{BufRead, Write};
+use std::path::PathBuf;
+
+fn Store_Path(Store:Option<String>) -> Result<PathBuf, String> {
+	let LandRoot = crate::Runtime::Root::Resolve::Fn()
+		.map_err(|_| String::from("resolve the Land root"))?;
+
+	Ok(match Store {
+		Some(Each) => PathBuf::from(Each),
+
+		None => LandRoot.join("Target").join("Knowledge.redb"),
+	})
+}
+
+/// Run the REPL until `quit`/`exit` or EOF.
+pub fn Fn(Store:Option<String>) -> Result<(), String> {
+	let Path = Store_Path(Store)?;
+
+	println!("Land REPL — store {}", Path.display());
+
+	println!("type `help` for commands; `quit` to leave");
+
+	let Stdin = std::io::stdin();
+
+	let mut Input = Stdin.lock();
+
+	let mut Line = String::new();
+
+	loop {
+		print!("land> ");
+
+		let _ = std::io::stdout().flush();
+
+		Line.clear();
+
+		let Read = Input.read_line(&mut Line).map_err(|Each| format!("{Each}"))?;
+
+		if Read == 0 {
+			break;
+		}
+
+		let Words:Vec<&str> = Line.split_whitespace().collect();
+
+		if Words.is_empty() {
+			continue;
+		}
+
+		match Words[0] {
+			"quit" | "exit" => break,
+
+			"help" => Help(),
+
+			"state" => State(&Path)?,
+
+			"capabilities" => {
+				for Each in Store::Capability::Read(&Path)? {
+					println!(
+						"{:<16} compiled={} feature={} tokens={}",
+						Each.Id,
+						Each.Compiled,
+						Each.Feature,
+						Each.Tokens.len()
+					);
+				}
+			},
+
+			"compositions" => {
+				for Each in Store::Composition::Read(&Path)? {
+					println!("{:<16} {}", Each.Id, Each.Capabilities.join(", "));
+				}
+			},
+
+			"routes" => {
+				for Each in Store::Route::Read(&Path)? {
+					println!(
+						"{:<44} {:<18} {:<10} {:<14} {}",
+						Each.Command, Each.Handler, Each.Owner, Each.Capability, Each.State
+					);
+				}
+			},
+
+			"manifests" => {
+				for Each in Store::Manifest::Read(&Path)? {
+					println!(
+						"{:<16} included {} forbidden {}",
+						Each.Composition,
+						Each.Included.len(),
+						Each.Forbidden.len()
+					);
+				}
+			},
+
+			"commands" => List_Commands(&Path, Words.get(1).copied())?,
+
+			"services" => List_Services(&Path, Words.get(1).copied())?,
+
+			"channels" => {
+				for Each in Store::Channel::Read(&Path)? {
+					println!("{:<32} {:<24} {:<8} {}", Each.Id, Each.Service, Each.Side, Each.Module);
+				}
+			},
+
+			"conditions" => {
+				let Rows = Store::Condition::Read(&Path)?;
+
+				println!("{} condition(s)", Rows.len());
+
+				for Each in Rows.iter().take(12) {
+					println!("  {:<18} {}:{}", Each.Kind, Each.Module, Each.Line.unwrap_or(0));
+				}
+			},
+
+			"proxies" => {
+				let Rows = Store::Proxy::Read(&Path)?;
+
+				println!("{} proxy(s)", Rows.len());
+
+				for Each in Rows.iter().take(12) {
+					println!("  {:<36} {}", Each.Id, Each.Interface);
+				}
+			},
+
+			"schemas" => {
+				let Rows = Store::Schema::Read(&Path)?;
+
+				println!("{} schema record(s)", Rows.len());
+
+				for Each in Rows.iter().take(12) {
+					println!("  {:<12} {:<48} {}", Each.Kind, Each.Id, Each.Module);
+				}
+			},
+
+			"machines" => {
+				for Each in Store::Machine::Read(&Path)? {
+					println!("{}: {} --{}--> {} (guard {})", Each.Machine, Each.From, Each.Event, Each.To, Each.Guard);
+				}
+			},
+
+			"advance" => {
+				if Words.len() < 5 {
+					println!("usage: advance <machine> <from> <event>");
+
+					continue;
+				}
+
+				let Rows = Store::Machine::Read(&Path)?;
+
+				match Store::Machine::Advance(&Rows, Words[1], Words[2], Words[3]) {
+					Ok(To) => println!("{}:{} --{}--> {To}", Words[1], Words[2], Words[3]),
+
+					Err(Why) => println!("refused: {Why}"),
+				}
+			},
+
+			"machine" => Machine(&Path, &Words)?,
+
+			"plans" => {
+				for Each in Store::Plan::Read(&Path)? {
+					println!("{:<16} {:<24} {} {}", Each.Id, Each.Schema, Each.Digest, Each.Revision);
+				}
+			},
+
+			"changes" => {
+				let Rows = Store::Change::Read(&Path)?;
+
+				println!("{} change(s)", Rows.len());
+
+				for Each in Rows.iter().take(12) {
+					println!("  {:<48} {} {}", Each.Path, Each.Predicate, Each.Verdict);
+				}
+			},
+
+			Other => println!("unknown command `{Other}`; type `help`"),
+		}
+	}
+
+	Ok(())
+}
+
+fn Help() {
+	println!("commands:");
+	println!("  state                 counts: facts, model, machines, manifests");
+	println!("  capabilities          Store::Capability rows (compiled/feature/tokens)");
+	println!("  compositions          Store::Composition rows");
+	println!("  routes                Store::Route rows");
+	println!("  manifests             Store::Manifest rows");
+	println!("  commands [filter]     derived VSCode commands (optional substring)");
+	println!("  services [filter]     derived VSCode services");
+	println!("  channels | conditions | proxies | schemas");
+	println!("  machines              Store::Machine transitions");
+	println!("  advance <m> <from> <event>   pure machine advance");
+	println!("  machine add <m> <from> <event> <to> <guard>   insert a transition");
+	println!("  plans | changes");
+	println!("  quit | exit");
+}
+
+fn State(Path:&std::path::Path) -> Result<(), String> {
+	println!(
+		"capabilities {} compositions {} routes {} manifests {} machines {} commands {} services {} channels {} conditions {} proxies {} schemas {} changes {} plans {}",
+		Store::Capability::Read(Path).map(|Each| Each.len()).unwrap_or(0),
+		Store::Composition::Read(Path).map(|Each| Each.len()).unwrap_or(0),
+		Store::Route::Read(Path).map(|Each| Each.len()).unwrap_or(0),
+		Store::Manifest::Read(Path).map(|Each| Each.len()).unwrap_or(0),
+		Store::Machine::Read(Path).map(|Each| Each.len()).unwrap_or(0),
+		Store::Command::Read(Path).map(|Each| Each.len()).unwrap_or(0),
+		Store::Service::Read(Path).map(|Each| Each.len()).unwrap_or(0),
+		Store::Channel::Read(Path).map(|Each| Each.len()).unwrap_or(0),
+		Store::Condition::Read(Path).map(|Each| Each.len()).unwrap_or(0),
+		Store::Proxy::Read(Path).map(|Each| Each.len()).unwrap_or(0),
+		Store::Schema::Read(Path).map(|Each| Each.len()).unwrap_or(0),
+		Store::Change::Read(Path).map(|Each| Each.len()).unwrap_or(0),
+		Store::Plan::Read(Path).map(|Each| Each.len()).unwrap_or(0),
+	);
+
+	Ok(())
+}
+
+fn List_Commands(Path:&std::path::Path, Filter:Option<&str>) -> Result<(), String> {
+	let Rows = Store::Command::Read(Path)?;
+
+	let Filtered:Vec<_> = Rows
+		.iter()
+		.filter(|Each| Filter.map(|Needle| Each.Id.contains(Needle)).unwrap_or(true))
+		.collect();
+
+	println!("{} command(s)", Filtered.len());
+
+	for Each in Filtered.iter().take(24) {
+		println!("  {:<48} {:<8} {}:{}", Each.Id, Each.Side, Each.Module, Each.Line.unwrap_or(0));
+	}
+
+	Ok(())
+}
+
+fn List_Services(Path:&std::path::Path, Filter:Option<&str>) -> Result<(), String> {
+	let Rows = Store::Service::Read(Path)?;
+
+	let Filtered:Vec<_> = Rows
+		.iter()
+		.filter(|Each| Filter.map(|Needle| Each.Id.contains(Needle)).unwrap_or(true))
+		.collect();
+
+	println!("{} service(s)", Filtered.len());
+
+	for Each in Filtered.iter().take(24) {
+		println!("  {:<40} {:<10} {:<8} {}", Each.Id, Each.Symbol, Each.Side, Each.Module);
+	}
+
+	Ok(())
+}
+
+fn Machine(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
+	if Words.get(1) != Some(&"add") {
+		println!("usage: machine add <machine> <from> <event> <to> <guard>");
+
+		return Ok(());
+	}
+
+	if Words.len() < 7 {
+		println!("usage: machine add <machine> <from> <event> <to> <guard>");
+
+		return Ok(());
+	}
+
+	let mut Rows = Store::Machine::Read(Path)?;
+
+	let One = Store::Machine::Type {
+		Machine:Words[2].to_string(),
+
+		From:Words[3].to_string(),
+
+		Event:Words[4].to_string(),
+
+		To:Words[5].to_string(),
+
+		Guard:Words[6].to_string(),
+	};
+
+	Rows.retain(|Each| Each.Key() != One.Key());
+
+	Rows.push(One.clone());
+
+	let Count = Store::Machine::Write(Path, &Rows)?;
+
+	println!(
+		"machine added: {} --{}--> {} (guard {}) · {} transition(s)",
+		One.Machine, One.Event, One.To, One.Guard, Count
+	);
+
+	Ok(())
+}
