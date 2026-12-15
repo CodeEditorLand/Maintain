@@ -22,13 +22,15 @@
 use std::{fs, path::Path};
 
 /// Transform one file and write it back unless the pass is a dry run.
+///
+/// The answer is what this file contributed, not a total: the pass runs over
+/// the tree on the pool, so a file counts itself and the caller adds the
+/// counts up in discovery order.
 pub(super) fn Fn(
 	FilePath:&Path,
 
 	Options:&crate::Eliminate::Options::Struct,
-
-	Totals:&mut crate::Eliminate::Stats::Struct,
-) -> crate::Eliminate::Result::Type<()> {
+) -> crate::Eliminate::Result::Type<crate::Eliminate::Stats::Struct> {
 	let Source = fs::read_to_string(FilePath)?;
 
 	let Transformed = match Options.Reformat {
@@ -51,10 +53,8 @@ pub(super) fn Fn(
 	})?;
 
 	let Some(Rewritten) = Transformed else {
-		return Ok(());
+		return Ok(crate::Eliminate::Stats::Struct::default());
 	};
-
-	Totals.FilesModified += 1;
 
 	let Before = Source
 		.lines()
@@ -67,8 +67,6 @@ pub(super) fn Fn(
 		.count();
 
 	let Removed = Before.saturating_sub(After);
-
-	Totals.BindingsInlined += Removed;
 
 	match Options.Verbose {
 		true => {
@@ -96,5 +94,13 @@ pub(super) fn Fn(
 		},
 	}
 
-	Ok(())
+	Ok(crate::Eliminate::Stats::Struct {
+		// The caller counts the file as processed whether or not it changed;
+		// this value is what the transform itself contributed.
+		FilesProcessed:0,
+
+		FilesModified:1,
+
+		BindingsInlined:Removed,
+	})
 }

@@ -257,6 +257,24 @@ fn Dispatch(
 			}
 		},
 
+		"ipc" => {
+			let Channels = Store::Channel::Read(&Path).unwrap_or_default();
+
+			let Proxies = Store::Proxy::Read(&Path).unwrap_or_default();
+
+			let Services = Store::Service::Read(&Path).unwrap_or_default();
+
+			let Routes = Store::Route::Read(&Path).unwrap_or_default();
+
+			let Routed = Routes.iter().filter(|Each| Each.State == "Routed").count();
+
+			println!("ipc: channels {} proxies {} services {} routes {} ({} routed)", Channels.len(), Proxies.len(), Services.len(), Routes.len(), Routed);
+
+			for Each in Proxies.iter().take(12) {
+				println!("  proxy {:<32} interface={} side={}", Each.Id, Each.Interface, Each.Side);
+			}
+		},
+
 		"inventory" => {
 			let Commands = Store::Command::Read(&Path).unwrap_or_default().len();
 
@@ -1555,6 +1573,7 @@ mod Commands {
 			Observe(
 				"state" => "counts: facts, model, machines, manifests",
 				"inventory" => "what VSCode exposes (derived facts) vs what Land implements (routes/capabilities/features)",
+				"ipc" => "IPC surface: channels, proxies, services, routes",
 				"exits" => "terminal states: every exit boundary with owner, kind, trigger, code",
 				"terminal" => "one terminal state: terminal <id>",
 

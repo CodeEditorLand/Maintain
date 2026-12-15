@@ -7,15 +7,22 @@
 //!
 //! ## Why it exists
 //!
-//! A file that fails stops the run rather than leaving the tree half
-//! rewritten, so the loop cannot be a `try_for_each` over the transform: the
-//! counter is mutable state and `?` has to leave the frame with it intact.
+//! Every selected file is its own document: read, parsed, rewritten and
+//! written back without reading any other. That is what makes the pass
+//! parallel - the files run on the pool, and the totals are added up in
+//! discovery order afterwards, so a report reads the same whichever worker
+//! finished first.
+//!
+//! A failure still stops the run rather than leaving the tree half rewritten:
+//! the pool returns the results in order and the first failure in that order
+//! is the one reported, which is the file a sequential pass would have named.
 //!
 //! ## What it refuses
 //!
-//! - A parallel walk: files are rewritten in discovery order.
 //! - A skipped file: every collected path is processed and counted.
-//! - A swallowed error: the first failure propagates.
+//! - A swallowed error: the first failure in discovery order propagates.
+//! - A shared counter: a file reports what it contributed, so no worker
+//!   touches another's totals.
 
 use std::path::Path;
 
@@ -27,16 +34,22 @@ pub fn Fn(
 
 	Options:&crate::Eliminate::Options::Struct,
 ) -> crate::Eliminate::Result::Type<crate::Eliminate::Stats::Struct> {
-	let mut Totals = crate::Eliminate::Stats::Struct::default();
-
 	let Matcher = super::Glob::Fn(Pattern)?;
 
 	let Files = super::Collect::Fn(Root, &Matcher);
 
-	for FilePath in Files {
+	let Done = crate::Runtime::Pool::Each(&Files, |FilePath:&std::path::PathBuf| {
+		super::File::Fn(FilePath, Options)
+	})?;
+
+	let mut Totals = crate::Eliminate::Stats::Struct::default();
+
+	for Each in Done {
 		Totals.FilesProcessed += 1;
 
-		super::File::Fn(&FilePath, Options, &mut Totals)?;
+		Totals.FilesModified += Each.FilesModified;
+
+		Totals.BindingsInlined += Each.BindingsInlined;
 	}
 
 	Ok(Totals)

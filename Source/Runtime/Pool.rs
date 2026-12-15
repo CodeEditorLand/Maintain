@@ -63,6 +63,36 @@ where
 	Ok(Out)
 }
 
+/// Run CPU or file work over every item, preserving the input order, where the
+/// work reports its own failure type.
+///
+/// `Fn` exists for a pass whose failure is the crate's own error; this is the
+/// same executor for a family that keeps a closed error enum of its own, so a
+/// pass does not have to widen its vocabulary to be parallel.
+pub fn Each<Item, Out, Cause, Work>(Items:&[Item], Work:Work) -> Result<Vec<Out>, Cause>
+where
+	Item: Sync,
+	Out: Send,
+	Cause: Send,
+	Work: Fn(&Item) -> Result<Out, Cause> + Sync, {
+	let Done:Vec<Result<Out, Cause>> =
+		Rayon().install(|| Items.par_iter().map(|Each| Work(Each)).collect());
+
+	let mut Out:Vec<Out> = Vec::with_capacity(Done.len());
+
+	for Each in Done {
+		match Each {
+			Ok(Value) => Out.push(Value),
+
+			// The first failure in the input's order is the one reported, so a
+			// parallel pass names the same file a sequential one would.
+			Err(Cause) => return Err(Cause),
+		}
+	}
+
+	Ok(Out)
+}
+
 /// Run blocking work over owned items on the async runtime.
 ///
 /// The items are owned because a `spawn_blocking` task must be `'static`;
