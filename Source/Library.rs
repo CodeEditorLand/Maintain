@@ -48,6 +48,8 @@
 pub mod Build;
 
 /// Live REPL over the Knowledge store.
+pub mod Code;
+
 pub mod Repl;
 
 pub mod CLI;

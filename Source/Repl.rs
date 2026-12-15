@@ -47,8 +47,10 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 
 	let mut Line = String::new();
 
+	let mut Code_Mode = false;
+
 	loop {
-		print!("land> ");
+		print!("{}", if Code_Mode { "code> " } else { "land> " });
 
 		let _ = std::io::stdout().flush();
 
@@ -60,7 +62,35 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 			break;
 		}
 
-		let Words:Vec<&str> = Line.split_whitespace().collect();
+		let Trimmed = Line.trim().to_string();
+
+		if Trimmed.is_empty() {
+			continue;
+		}
+
+		if Code_Mode {
+			if Trimmed == "exit" || Trimmed == ".." {
+				Code_Mode = false;
+
+				continue;
+			}
+
+			if let Err(Why) = crate::Code::Eval(&Path, &Trimmed) {
+				println!("code: {Why}");
+			}
+
+			continue;
+		}
+
+		if let Some(Rest) = Trimmed.strip_prefix(':') {
+			if let Err(Why) = crate::Code::Eval(&Path, Rest) {
+				println!("code: {Why}");
+			}
+
+			continue;
+		}
+
+		let Words:Vec<&str> = Trimmed.split_whitespace().collect();
 
 		if Words.is_empty() {
 			continue;
@@ -68,6 +98,12 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 
 		match Words[0] {
 			"quit" | "exit" => break,
+
+			"code" => {
+				Code_Mode = true;
+
+				println!("code mode — `type <Name>`, `member <Type>.<Name>`, `hole <prefix>`, `schema <prefix>`, `meaning <ts>`, `feature <Name>`, `when <flag>`, `land <rust>`, `help`; `exit` leaves");
+			},
 
 			"help" => Help(),
 
@@ -421,6 +457,29 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 				}
 			},
 
+			"reduction" => {
+				if Words.len() < 2 {
+					println!("usage: reduction <reducer>");
+
+					continue;
+				}
+
+				let Rows:Vec<_> = Store::Reduction::Read(&Path)?
+					.into_iter()
+					.filter(|Each| Each.Reducer == Words[1])
+					.collect();
+
+				if Rows.is_empty() {
+					println!("reducer `{}` has no reduction yet (reducers)", Words[1]);
+				}
+
+				for Each in Rows.iter().rev().take(8) {
+					let Short:String = Each.Output_Digest.chars().take(12).collect();
+
+					println!("{} #{} digest={} touches={} [{}]", Each.Reducer, Each.Seq, Short, Each.Touches.len(), Each.Touches.iter().take(4).cloned().collect::<Vec<_>>().join(", "));
+				}
+			},
+
 			"reductions" => {
 				let Rows = Store::Reduction::Read(&Path)?;
 
@@ -722,11 +781,13 @@ fn Help() {
 	println!("  features              Store::Feature rows (capability, reducer, macro, checks, rails)");
 	println!("  reduce <reducer>      run Rail::Reduce | Manifest::Derive_From_Rails | Check::Run");
 	println!("  manifest <composition> expected manifest from rails (included/forbidden)");
+	println!("  code                  typed code mode (or `: <form>` one-shot; see code help)");
 	println!("  selection             Store::Selection rows (active composition, destination)");
 	println!("  diff                  rails + manifest drift against the reducer (emulator diff)");
 	println!("  check                 run the checks (compiler-style diagnostics)");
 	println!("  diagnostics           last diagnostics");
 	println!("  reductions            reducer event journal");
+	println!("  reduction <reducer>   reductions for one reducer (seq, digest, touches)");
 	println!("  requirements          Store::Requirement rows (id, status, predicate, subject, gate)");
 	println!("  receipts              Store::Receipt rows (element, id, rule, output, verdict, gate)");
 	println!("  plans | changes");

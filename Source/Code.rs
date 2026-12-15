@@ -1,0 +1,571 @@
+//! # Code: the typed code mode of the REPL
+//!
+//! ## What this is
+//!
+//! A small typed grammar over the store's derived knowledge: ask about a type the
+//! VSCode source declares, a member of it, a typed hole (a name the store cannot
+//! resolve), the meaning of a TypeScript snippet, or the feature+rail a type would
+//! extract to. Entered with `code` (a mode with `code>` prompt, `exit` leaves) or
+//! one-shot with a leading `:`.
+//!
+//! ## Why it exists
+//!
+//! The REPL answers questions about the build; code mode answers questions about
+//! types - "what is IFileService", "what does `export interface X { a: number }`
+//! mean here", "which type did you mean by `FileServ?`" - so a type can be turned
+//! into a feature + rail without leaving the store.
+//!
+//! ## What it refuses
+//!
+//! - An unknown form: named with the form list.
+//! - A name the store does not hold: an explicit hole with candidates, never a guess.
+
+use std::path::Path;
+
+/// Evaluate one code-mode line against the store.
+pub fn Eval(Store:&Path, Line:&str) -> Result<(), String> {
+	let Trimmed = Line.trim();
+
+	if Trimmed.is_empty() {
+		return Ok(());
+	}
+
+	let (Form, Rest) = match Trimmed.find(|Ch:char| Ch.is_whitespace() || Ch == '(') {
+		Some(At) => (&Trimmed[..At], Trimmed[At..].trim()),
+
+		None => (Trimmed, ""),
+	};
+
+	match Form {
+		"help" | "?" => Help(),
+
+		"type" => Type(Store, Rest)?,
+
+		"member" => Member(Store, Rest)?,
+
+		"hole" => Hole(Store, Rest)?,
+
+		"schema" => Schema(Store, Rest)?,
+
+		"meaning" => Meaning(Store, Rest)?,
+
+		"feature" => Feature(Store, Rest)?,
+
+		"when" => When(Store, Rest)?,
+
+		"land" => Land(Store, Rest)?,
+
+		"walk" => Walk(Store, Rest)?,
+
+		Other => println!("code: unknown form `{Other}` (forms: type, member, hole, schema, meaning, feature, help)"),
+	}
+
+	Ok(())
+}
+
+fn Help() {
+	println!("code> type <Name>            the declaration, its members, extends and holes");
+	println!("code> member <Type>.<Name>   one member of a declaration");
+	println!("code> hole <prefix>          typed hole: candidate declarations for a partial name");
+	println!("code> schema <prefix>        list matching declarations (kind, name, module:line)");
+	println!("code> meaning <typescript>   what a TypeScript snippet declares and whether VSCode has it");
+	println!("code> feature <Name>         the feature + rails a declaration would extract to");
+	println!("code> when <flag>            our own syntax: `when(\"flag\")` → rail state + subscription");
+	println!("code> land <rust snippet>    our own syntax: Rust items + every `when(...)` flag resolved");
+	println!("code> walk <Name>            walk the meaning graph: type → members/extends → referenced types");
+	println!("code> exit                   leave code mode");
+}
+
+fn Rows(Store:&Path) -> Result<Vec<Store::Schema::Type>, String> {
+	Store::Schema::Read(Store)
+}
+
+fn One(Store:&Path, Name:&str) -> Result<Option<Store::Schema::Type>, String> {
+	let Rows = Rows(Store)?;
+
+	let Exact = Rows.iter().find(|Each| Each.Name == Name).cloned();
+
+	if Exact.is_some() {
+		return Ok(Exact);
+	}
+
+	Ok(None)
+}
+
+fn Type(Store:&Path, Rest:&str) -> Result<(), String> {
+	let Name = Rest.trim();
+
+	if Name.is_empty() {
+		println!("usage: type <Name>");
+
+		return Ok(());
+	}
+
+	match One(Store, Name)? {
+		Some(Each) => {
+			println!(
+				"{} {} @ {}:{} side={} extends={} members={} holes={}",
+				Each.Kind,
+				Each.Name,
+				Each.Module,
+				Each.Line.unwrap_or(0),
+				Each.Side,
+				if Each.Extends.is_empty() { String::from("-") } else { Each.Extends.join(",") },
+				Each.Members.len(),
+				Each.Holes.len()
+			);
+
+			for Member in Each.Members.iter().take(24) {
+				println!("  {:<10} {:<24} {}", Member.Kind, Member.Name, Member.Signature);
+			}
+
+			if Each.Members.len() > 24 {
+				println!("  ... {} more member(s)", Each.Members.len() - 24);
+			}
+
+			for Hole in Each.Holes.iter().take(12) {
+				println!("  hole       expected={} text={}", Hole.Expected, Hole.Text);
+			}
+		},
+
+		None => Hole(Store, Name)?,
+	}
+
+	Ok(())
+}
+
+fn Member(Store:&Path, Rest:&str) -> Result<(), String> {
+	let Some((Name, Wanted)) = Rest.split_once('.') else {
+		println!("usage: member <Type>.<Name>");
+
+		return Ok(());
+	};
+
+	let (Name, Wanted) = (Name.trim(), Wanted.trim());
+
+	let Some(Each) = One(Store, Name)? else {
+		println!("hole: type `{Name}` is not in the store");
+
+		return Hole(Store, Name);
+	};
+
+	if let Some(Member) = Each.Members.iter().find(|Member| Member.Name == Wanted) {
+		println!("{} {}.{} {:<10} {}", Each.Kind, Each.Name, Member.Name, Member.Kind, Member.Signature);
+
+		return Ok(());
+	}
+
+	let Candidates:Vec<&Store::Schema::Member> = Each
+		.Members
+		.iter()
+		.filter(|Member| Member.Name.to_lowercase().contains(&Wanted.to_lowercase()))
+		.collect();
+
+	if Candidates.is_empty() {
+		println!("hole: {} has no member `{Wanted}` (members: {})", Each.Name, Each.Members.len());
+	} else {
+		println!("hole: {} has no member `{Wanted}`; candidates:", Each.Name);
+
+		for Member in Candidates.iter().take(12) {
+			println!("  {:<10} {:<24} {}", Member.Kind, Member.Name, Member.Signature);
+		}
+	}
+
+	Ok(())
+}
+
+fn Hole(Store:&Path, Rest:&str) -> Result<(), String> {
+	let Prefix = Rest.trim();
+
+	if Prefix.is_empty() {
+		println!("usage: hole <prefix>");
+
+		return Ok(());
+	}
+
+	let Lower = Prefix.to_lowercase();
+
+	let Rows = Rows(Store)?;
+
+	let Hits:Vec<&Store::Schema::Type> = Rows
+		.iter()
+		.filter(|Each| Each.Name.to_lowercase().contains(&Lower))
+		.collect();
+
+	if Hits.is_empty() {
+		println!("hole: no declaration matches `{Prefix}`");
+
+		return Ok(());
+	}
+
+	println!("hole `{Prefix}?` → {} candidate(s)", Hits.len());
+
+	for Each in Hits.iter().take(12) {
+		println!("  {:<10} {:<36} {}:{}", Each.Kind, Each.Name, Each.Module, Each.Line.unwrap_or(0));
+	}
+
+	Ok(())
+}
+
+fn Schema(Store:&Path, Rest:&str) -> Result<(), String> {
+	let Prefix = Rest.trim().to_lowercase();
+
+	let Rows = Rows(Store)?;
+
+	let Hits:Vec<&Store::Schema::Type> = Rows
+		.iter()
+		.filter(|Each| Each.Name.to_lowercase().contains(&Prefix))
+		.collect();
+
+	println!("{} declaration(s) matching `{}`", Hits.len(), Rest.trim());
+
+	for Each in Hits.iter().take(20) {
+		println!("  {:<10} {:<36} {}:{}", Each.Kind, Each.Name, Each.Module, Each.Line.unwrap_or(0));
+	}
+
+	Ok(())
+}
+
+fn Meaning(Store:&Path, Rest:&str) -> Result<(), String> {
+	let Snippet = Rest.trim();
+
+	if Snippet.is_empty() {
+		println!("usage: meaning <typescript snippet>");
+
+		return Ok(());
+	}
+
+	match Syntax::TypeScript::Fn(Snippet) {
+		Ok(Summary) => {
+			println!("{} · {} byte(s) · {} item(s) · {} import(s)", Summary.Language, Summary.Bytes, Summary.Items.len(), Summary.Imports.len());
+
+			for Item in &Summary.Items {
+				let Known = Rows(Store)?
+					.into_iter()
+					.find(|Each| Each.Name == Item.Name);
+
+				match Known {
+					Some(Each) => println!("  {:<8} {:<28} known: {} @ {}:{} ({} member(s))", Item.Kind, Item.Name, Each.Kind, Each.Module, Each.Line.unwrap_or(0), Each.Members.len()),
+
+					None => println!("  {:<8} {:<28} hole: not in the VSCode schema", Item.Kind, Item.Name),
+				}
+			}
+
+			for Import in &Summary.Imports {
+				println!("  import {}", Import);
+			}
+		},
+
+		Err(Why) => println!("code: snippet does not parse: {Why}"),
+	}
+
+	Ok(())
+}
+
+fn Feature(Store:&Path, Rest:&str) -> Result<(), String> {
+	let Name = Rest.trim();
+
+	if Name.is_empty() {
+		println!("usage: feature <Name>");
+
+		return Ok(());
+	}
+
+	let Some(Each) = One(Store, Name)? else {
+		println!("hole: `{Name}` is not in the schema; cannot propose a feature");
+
+		return Ok(());
+	};
+
+	let Capabilities = Store::Capability::Read(Store).unwrap_or_default();
+
+	let Routes = Store::Route::Read(Store).unwrap_or_default();
+
+	let Capability = Capabilities
+		.iter()
+		.find(|One| One.Id == Each.Name || One.Id.eq_ignore_ascii_case(&Each.Name))
+		.map(|One| One.Id.clone());
+
+	let Matching_Routes:Vec<String> = Routes
+		.iter()
+		.filter(|One| One.Handler == Each.Name || One.Command.ends_with(&Each.Name) || One.Command.contains(&Each.Name))
+		.map(|One| format!("Route/{}", One.Command))
+		.collect();
+
+	let Element = if Each.Module.starts_with("vs/workbench/api") {
+		"Cocoon"
+	} else if Each.Module.starts_with("vs/workbench") {
+		"Sky"
+	} else if Each.Module.starts_with("vs/code") {
+		"Mountain"
+	} else if Each.Module.starts_with("vs/platform") {
+		"Wind"
+	} else {
+		"unknown"
+	};
+
+	let mut Rails:Vec<String> = Vec::new();
+
+	if let Some(One) = &Capability {
+		Rails.push(format!("Capability/{One}"));
+	}
+
+	Rails.extend(Matching_Routes);
+
+	println!(
+		"proposed feature: Id={} Element={} Capability={} Reducer=Rail::Reduce Macro={}/Macro Checks=Rails_Current Rails={}",
+		Each.Name,
+		Element,
+		Capability.unwrap_or_else(|| String::from("hole")),
+		Element,
+		if Rails.is_empty() { String::from("hole") } else { Rails.join(",") }
+	);
+
+	if Rails.is_empty() {
+		println!("  hole: no capability or route names this declaration yet; derive the rail first");
+	}
+
+	Ok(())
+}
+
+
+/// Our own syntax: `when("flag")` - resolve a rail flag to its capability, rail and subscription.
+fn When(Store:&Path, Rest:&str) -> Result<(), String> {
+	let Raw = Rest.trim();
+
+	let Flag = Raw
+		.trim_start_matches("when")
+		.trim()
+		.trim_start_matches('(')
+		.trim_end_matches(')')
+		.trim()
+		.trim_matches('"')
+		.trim_matches('\'')
+		.to_string();
+
+	if Flag.is_empty() {
+		println!("usage: when <flag>  (or when(\"flag\"))");
+
+		return Ok(());
+	}
+
+	Resolve_Flag(Store, &Flag)
+}
+
+fn Resolve_Flag(Store:&Path, Flag:&str) -> Result<(), String> {
+	let Capabilities = Store::Capability::Read(Store).unwrap_or_default();
+
+	let Feature = Flag.strip_prefix("land_cap_").unwrap_or(Flag);
+
+	let Capability = Capabilities
+		.iter()
+		.find(|Each| Each.Feature == Feature || Each.Id == Feature);
+
+	let Subscriptions = Store::Subscription::Read(Store).unwrap_or_default();
+
+	let Subscribed = Subscriptions
+		.iter()
+		.any(|Each| Each.Consumer == "Cfg" && Each.Detail == Flag);
+
+	let Rails = Store::Rail::Read(Store).unwrap_or_default();
+
+	match Capability {
+		Some(One) => {
+			let Rail = Rails
+				.iter()
+				.find(|Each| Each.Id == format!("Capability/{}", One.Id))
+				.map(|Each| Each.State.clone())
+				.unwrap_or_else(|| String::from("absent"));
+
+			println!(
+				"when(\"{Flag}\") → capability={} provided_by={} compiled={} rail={} subscribed={}",
+				One.Id, One.Provided_By, One.Compiled, Rail, Subscribed
+			);
+		},
+
+		None => println!(
+			"hole: `{Flag}` names no capability (subscribed={Subscribed}); known flags: {}",
+			Capabilities
+				.iter()
+				.map(|Each| format!("land_cap_{}", Each.Feature))
+				.collect::<Vec<_>>()
+				.join(", ")
+		),
+	}
+
+	Ok(())
+}
+
+/// Our own syntax: a Rust snippet read by `Syntax::Rust`; every `when("...")` resolved.
+fn Land(Store:&Path, Rest:&str) -> Result<(), String> {
+	let Snippet = Rest.trim();
+
+	if Snippet.is_empty() {
+		println!("usage: land <rust snippet>");
+
+		return Ok(());
+	}
+
+	match Syntax::Rust::Fn(Snippet) {
+		Ok(Summary) => {
+			println!("{} · {} byte(s) · {} item(s) · {} import(s)", Summary.Language, Summary.Bytes, Summary.Items.len(), Summary.Imports.len());
+
+			for Item in &Summary.Items {
+				println!("  {:<8} {}", Item.Kind, Item.Name);
+			}
+
+			for Import in &Summary.Imports {
+				println!("  use {}", Import);
+			}
+		},
+
+		Err(Why) => println!("code: snippet does not parse: {Why}"),
+	}
+
+	// Every `when("flag")` in the snippet is our rail syntax; resolve each.
+	let Mut = Snippet.to_string();
+
+	let mut From = 0;
+
+	while let Some(At) = Mut[From..].find("when(\"") {
+		let Start = From + At + 6;
+
+		if let Some(End) = Mut[Start..].find('"') {
+			let Flag = &Mut[Start..Start + End];
+
+			Resolve_Flag(Store, Flag)?;
+
+			From = Start + End + 1;
+		} else {
+			break;
+		}
+	}
+
+	Ok(())
+}
+
+
+/// Walk the meaning graph: from a declaration, follow its extends and the type names its
+/// member signatures mention, up to depth 2, naming every unresolved reference as a hole.
+fn Walk(Store:&Path, Rest:&str) -> Result<(), String> {
+	let Start = Rest.trim();
+
+	if Start.is_empty() {
+		println!("usage: walk <Name>");
+
+		return Ok(());
+	}
+
+	let Rows = Rows(Store)?;
+
+	let Some(Root) = Rows.iter().find(|Each| Each.Name == Start) else {
+		println!("hole: `{Start}` is not in the schema");
+
+		return Hole(Store, Start);
+	};
+
+	use std::collections::{BTreeMap, BTreeSet, VecDeque};
+
+	let Known:BTreeMap<&str, &Store::Schema::Type> =
+		Rows.iter().map(|Each| (Each.Name.as_str(), Each)).collect();
+
+	let mut Seen:BTreeSet<String> = BTreeSet::new();
+
+	let mut Edges:Vec<(String, String, String)> = Vec::new();
+
+	let mut Holes:BTreeSet<String> = BTreeSet::new();
+
+	let mut Queue:VecDeque<(String, u8)> = VecDeque::new();
+
+	Seen.insert(Root.Name.clone());
+
+	Queue.push_back((Root.Name.clone(), 0));
+
+	while let Some((Name, Depth)) = Queue.pop_front() {
+		if Depth >= 2 || Edges.len() >= 60 {
+			continue;
+		}
+
+		let Some(One) = Known.get(Name.as_str()) else {
+			continue;
+		};
+
+		let mut Texts:Vec<(String, String)> = One
+			.Extends
+			.iter()
+			.map(|Each| (String::from("extends"), Each.clone()))
+			.collect();
+
+		for Member in &One.Members {
+			Texts.push((Member.Name.clone(), Member.Signature.clone()));
+		}
+
+		for (Via, Text) in Texts {
+			for Token in Identifiers(&Text) {
+				if Token == Name {
+					continue;
+				}
+
+				match Known.get(Token.as_str()) {
+					Some(Target) => {
+						let Edge = format!("{} → {} ({} {})", Name, Token, Target.Kind, Via);
+
+						if !Edges.iter().any(|Each| Each.0 == Edge) {
+							Edges.push((Edge, Name.clone(), Token.to_string()));
+						}
+
+						if Seen.insert(Token.to_string()) {
+							Queue.push_back((Token.to_string(), Depth + 1));
+						}
+					},
+
+					None => {
+						if Token.chars().next().map(|Ch| Ch.is_uppercase()).unwrap_or(false)
+							&& Token.len() > 2
+							&& !Holes.contains(&Token)
+						{
+							Holes.insert(Token);
+						}
+					},
+				}
+			}
+		}
+	}
+
+	println!("walk {} → {} node(s), {} edge(s), {} unresolved name(s)", Root.Name, Seen.len(), Edges.len(), Holes.len());
+
+	for Edge in Edges.iter().take(40) {
+		println!("  {}", Edge.0);
+	}
+
+	if Edges.len() > 40 {
+		println!("  … {} more edge(s)", Edges.len() - 40);
+	}
+
+	if !Holes.is_empty() {
+		println!("  holes (referenced, not in schema): {}", Holes.iter().take(12).cloned().collect::<Vec<_>>().join(", "));
+	}
+
+	Ok(())
+}
+
+/// Identifier tokens of a signature or heritage text.
+fn Identifiers(Text:&str) -> Vec<String> {
+	let mut Out:Vec<String> = Vec::new();
+
+	let mut Current = String::new();
+
+	for Ch in Text.chars() {
+		if Ch.is_alphanumeric() || Ch == '_' || Ch == '$' {
+			Current.push(Ch);
+		} else if !Current.is_empty() {
+			Out.push(std::mem::take(&mut Current));
+		}
+	}
+
+	if !Current.is_empty() {
+		Out.push(Current);
+	}
+
+	Out
+}
