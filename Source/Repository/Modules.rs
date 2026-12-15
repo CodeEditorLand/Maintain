@@ -52,6 +52,7 @@ use std::{
 
 use crate::Runtime::{
 	Error::{Enum, Result::Type},
+	Pool,
 	Report::{self, Word},
 };
 
@@ -126,17 +127,28 @@ fn Walk(Root:&Path) -> Vec<PathBuf> {
 	Found
 }
 
+/// What one `.gitmodules` file's pass produced before anything is printed or
+/// written.
+struct Outcome {
+	File:PathBuf,
+
+	Found:Vec<String>,
+
+	Warnings:Vec<String>,
+
+	Rendered:String,
+
+	Held:String,
+}
+
 /// Rewrite every `.gitmodules` we own in the canonical shape.
 pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 	let Tree = Walk(Root);
 
-	let mut Written = 0usize;
-
-	let mut Clean = 0usize;
-
-	let mut Added = 0usize;
-
-	for Target in &Tree {
+	// Every file is its own read, parse, index reconcile and render, so the
+	// pass runs on the pool; the reports and writes stay here, in tree order,
+	// so a reader sees the same output as a sequential pass.
+	let Outcomes = Pool::Fn(&Tree, |Target:&PathBuf| -> Type<Outcome> {
 		let File = Target.join(".gitmodules");
 
 		// Every `.gitmodules` in this tree is ours to shape. The vendored
@@ -148,9 +160,31 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 
 		let mut Document = Parse(&Held)?;
 
-		let Found = Reconcile(Target, &mut Document)?;
+		let (Found, Warnings) = Reconcile(Target, &mut Document)?;
 
-		for Each in &Found {
+		let Rendered = Render(&Document);
+
+		Ok(Outcome { File, Found, Warnings, Rendered, Held })
+	})?;
+
+	let mut Written = 0usize;
+
+	let mut Clean = 0usize;
+
+	let mut Added = 0usize;
+
+	for Outcome in Outcomes {
+		let File = Outcome.File;
+
+		for Warning in &Outcome.Warnings {
+			Report::Warn(
+				&File.display().to_string(),
+				Word::Submodule,
+				Warning,
+			);
+		}
+
+		for Each in &Outcome.Found {
 			Report::Detail(
 				Word::Write,
 				&[
@@ -165,11 +199,9 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 			);
 		}
 
-		Added += Found.len();
+		Added += Outcome.Found.len();
 
-		let Rendered = Render(&Document);
-
-		if Rendered == Held {
+		if Outcome.Rendered == Outcome.Held {
 			Clean += 1;
 
 			continue;
@@ -193,7 +225,7 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 			continue;
 		}
 
-		fs::write(&File, &Rendered).map_err(Enum::IO)?;
+		fs::write(&File, &Outcome.Rendered).map_err(Enum::IO)?;
 	}
 
 	Report::Detail(
@@ -212,17 +244,21 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 }
 
 /// Add a section for every index gitlink the file does not declare.
-fn Reconcile(At:&Path, Document:&mut Document) -> Type<Vec<String>> {
+fn Reconcile(
+	At:&Path,
+
+	Document:&mut Document,
+) -> Type<(Vec<String>, Vec<String>)> {
 	let Handle = match git2::Repository::open(At) {
 		Ok(Found) => Found,
 
-		Err(_) => return Ok(Vec::new()),
+		Err(_) => return Ok((Vec::new(), Vec::new())),
 	};
 
 	let Index = match Handle.index() {
 		Ok(Found) => Found,
 
-		Err(_) => return Ok(Vec::new()),
+		Err(_) => return Ok((Vec::new(), Vec::new())),
 	};
 
 	let Declared:BTreeSet<String> = Document
@@ -238,6 +274,8 @@ fn Reconcile(At:&Path, Document:&mut Document) -> Type<Vec<String>> {
 
 	let mut Added = Vec::new();
 
+	let mut Warnings = Vec::new();
+
 	for Each in Index.iter() {
 		if Each.mode != 0o160000 {
 			continue;
@@ -249,12 +287,11 @@ fn Reconcile(At:&Path, Document:&mut Document) -> Type<Vec<String>> {
 			continue;
 		}
 
-		let Some(URL) = URL(&Handle, At, &Path) else {
-			Report::Warn(
-				&At.display().to_string(),
-				Word::Submodule,
-				&format!("{} has no recorded URL - section not added", Path),
-			);
+		let Some(Url) = Url(&Handle, At, &Path) else {
+			Warnings.push(format!(
+				"{} has no recorded URL - section not added",
+				Path
+			));
 
 			continue;
 		};
@@ -284,7 +321,7 @@ fn Reconcile(At:&Path, Document:&mut Document) -> Type<Vec<String>> {
 		Added.push(Path);
 	}
 
-	Ok(Added)
+	Ok((Added, Warnings))
 }
 
 /// The URL a missing section should carry.
