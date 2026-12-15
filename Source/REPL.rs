@@ -629,13 +629,14 @@ fn Dispatch(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 					.collect();
 
 				println!(
-					"{} element={} capability={} reducer={} macro={} checks={} rails=[{}]",
+					"{} element={} capability={} reducer={} macro={} checks={} type={} rails=[{}]",
 					One.Id,
 					One.Element,
 					One.Capability,
 					One.Reducer,
 					One.Macro,
 					One.Checks.join(","),
+					if One.Type.is_empty() { "hole" } else { &One.Type },
 					States.join(", ")
 				);
 			},
@@ -653,7 +654,7 @@ fn Dispatch(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 						continue;
 					}
 
-					println!("{:<16} {:<10} capability={} reducer={} macro={} checks={} rails={}", Each.Id, Each.Element, Each.Capability, Each.Reducer, Each.Macro, Each.Checks.join(","), Each.Rails.join(","));
+					println!("{:<16} {:<10} capability={} reducer={} macro={} checks={} type={} rails={}", Each.Id, Each.Element, Each.Capability, Each.Reducer, Each.Macro, Each.Checks.join(","), if Each.Type.is_empty() { "hole" } else { &Each.Type }, Each.Rails.join(","));
 				}
 			},
 
@@ -870,10 +871,35 @@ fn Dispatch(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 							false => "off",
 						};
 
-						println!("telemetry {} · {}", State, REPL::Telemetry::Endpoint());
+						let (Sent, Failed) = REPL::Telemetry::Stats();
+
+						println!(
+							"telemetry {} · {} · sent {} failed {}",
+							State,
+							REPL::Telemetry::Endpoint(),
+							Sent,
+							Failed
+						);
 					},
 
-					Some(Other) => println!("usage: telemetry on|off|status (got `{Other}`)"),
+					Some("endpoint") => {
+						match Words.get(2).copied() {
+							Some(Url) => {
+								match REPL::Telemetry::Set_Endpoint(Url) {
+									Ok(()) => println!(
+										"telemetry endpoint {}",
+										REPL::Telemetry::Endpoint()
+									),
+
+									Err(Why) => println!("telemetry endpoint refused: {Why}"),
+								}
+							},
+
+							None => println!("usage: telemetry endpoint <url>"),
+						}
+					},
+
+					Some(Other) => println!("usage: telemetry on|off|status|endpoint (got `{Other}`)"),
 				}
 			},
 
@@ -922,7 +948,7 @@ fn Help() {
 	println!("  reduction <reducer>   reductions for one reducer (seq, digest, touches)");
 	println!("  requirements [filter] Store::Requirement rows (id, status, predicate, subject, gate)");
 	println!("  receipts              Store::Receipt rows (element, id, rule, output, verdict, gate)");
-	println!("  telemetry on|off|status  OTLP traces + logs for this REPL session");
+	println!("  telemetry on|off|status|endpoint <url>  OTLP traces + logs for this REPL session");
 	println!("  plans | changes");
 	println!("  quit | exit");
 }

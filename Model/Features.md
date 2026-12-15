@@ -3,10 +3,10 @@
 # Maintain - Features
 
 revision: `working-tree`
-digest: `5e315bf5ec8d101478ca5a5ae1764266d8cb7883cf7fbd58a03dccfed36060a4`
+digest: `3f384fbb31a419cead6a0bc952640f03e5e31d0886ec4a33962c87ab00b4d29d`
 
-| Id | Element | Capability | Reducer | Macro | Rails |
-|---|---|---|---|---|---|
-| CommandRelay | Mountain | CommandRelay | Rail::Reduce | Mountain/Macro | Capability/CommandRelay,Route/workbench.action.closeActiveEditor |
-| DocumentService | Mountain | DocumentService | Rail::Reduce | Mountain/Macro | Capability/DocumentService |
-| Window | Mountain | Window | Rail::Reduce | Mountain/Macro | Capability/Window |
+| Id | Element | Capability | Reducer | Macro | Type | Rails |
+|---|---|---|---|---|---|---|
+| CommandRelay | Sky | CommandRelay | Rail::Reduce | Sky/Macro | hole | Capability/CommandRelay,Route/workbench.action.closeActiveEditor |
+| DocumentService | Mountain | DocumentService | Rail::Reduce | Mountain/Macro | hole | Capability/DocumentService |
+| Window | Sky | Window | Rail::Reduce | Sky/Macro | vs/workbench/contrib/chat/common/levelUp/illustrations/worktrees.ts#Window | Capability/Window |
