@@ -672,6 +672,56 @@ fn Dispatch(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 				}
 			},
 
+			"project" => {
+				if Words.len() < 2 {
+					println!("usage: project <Element>  (Mountain, Cocoon, Wind, Sky, Maintain, Store)");
+
+					return Ok(());
+				}
+
+				let Root = crate::Runtime::Root::Resolve::Fn().map_err(|_| String::from("resolve the Land root"))?;
+
+				let Dir = match Words[1] {
+					"Store" => Root.join("Shared").join("Store"),
+
+					Other => Root.join("Element").join(Other),
+				};
+
+				let Files = Store::Projector::Fn(&Path, Words[1], &Dir)?;
+
+				println!("project {} → {} file(s)", Words[1], Files.len());
+
+				for At in Files {
+					println!("  {}", At.display());
+				}
+			},
+
+			"verify" => {
+				if Words.len() < 3 {
+					println!("usage: verify <composition> <binary>");
+
+					return Ok(());
+				}
+
+				let Given = std::path::PathBuf::from(Words[2]);
+
+				let Binary = if Given.is_absolute() {
+					Given
+				} else {
+					crate::Runtime::Root::Resolve::Fn()
+						.map_err(|_| String::from("resolve the Land root"))?
+						.join(Given)
+				};
+
+				let (Clean, Text) = Store::Verifier::Fn(&Path, Words[1], &Binary)?;
+
+				println!("{Text}");
+
+				if !Clean {
+					println!("verify: refused");
+				}
+			},
+
 			"manifest" => {
 				if Words.len() < 2 {
 					println!("usage: manifest <composition>");
@@ -781,7 +831,17 @@ fn Dispatch(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 			},
 
 			"receipts" => {
-				let Rows = Store::Receipt::Read(&Path)?;
+				let Filter = Words.get(1).copied().unwrap_or("").to_lowercase();
+
+				let Rows:Vec<_> = Store::Receipt::Read(&Path)?
+					.into_iter()
+					.filter(|Each| {
+						Filter.is_empty()
+							|| Each.Element.to_lowercase().contains(&Filter)
+							|| Each.Rule.to_lowercase().contains(&Filter)
+							|| Each.Verdict.to_lowercase().contains(&Filter)
+					})
+					.collect();
 
 				println!("{} receipt(s)", Rows.len());
 
@@ -798,6 +858,16 @@ fn Dispatch(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 				for Each in Rows {
 					println!("{} composition={} destination={}", Each.Id, Each.Composition, Each.Destination);
 				}
+			},
+
+			"type" => {
+				if Words.len() < 2 {
+					println!("usage: type <Name>");
+
+					return Ok(());
+				}
+
+				crate::Code::Eval(&Path, &format!("type {}", Words[1..].join(" ")))?;
 			},
 
 			"walk" => {
@@ -935,8 +1005,11 @@ fn Help() {
 	println!("  features [filter]     Store::Feature rows (capability, reducer, macro, checks, rails)");
 	println!("  feature <id>          one feature with its rails resolved to states");
 	println!("  reduce <reducer>      run Rail::Reduce | Manifest::Derive_From_Rails | Check::Run");
+	println!("  project <Element>     render Element Model projections from the store (+ receipt)");
+	println!("  verify <composition> <binary>  artefact gate: manifest vs binary (+ receipt)");
 	println!("  manifest <composition> expected manifest from rails (included/forbidden)");
 	println!("  code                  typed code mode (or `: <form>` one-shot; see code help)");
+	println!("  type <Name>           one VSCode declaration (members, extends, holes)");
 	println!("  walk <Name>           meaning walk over Store::Schema (type -> members/extends -> types)");
 	println!("  selection             Store::Selection rows (active composition, destination)");
 	println!("  diff                  rails + manifest drift against the reducer (emulator diff)");
@@ -947,7 +1020,7 @@ fn Help() {
 	println!("  reductions            reducer event journal");
 	println!("  reduction <reducer>   reductions for one reducer (seq, digest, touches)");
 	println!("  requirements [filter] Store::Requirement rows (id, status, predicate, subject, gate)");
-	println!("  receipts              Store::Receipt rows (element, id, rule, output, verdict, gate)");
+	println!("  receipts [filter]     Store::Receipt rows (element, id, rule, output, verdict, gate)");
 	println!("  telemetry on|off|status|endpoint <url>  OTLP traces + logs for this REPL session");
 	println!("  plans | changes");
 	println!("  quit | exit");
