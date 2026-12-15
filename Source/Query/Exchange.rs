@@ -70,9 +70,11 @@ use MaintainIntake::{
 	SCHEMA,
 };
 
+use Store::Table;
+
 use crate::{
 	Identity::Digest,
-	Knowledge::{Database, Reader, Record, Scope, Table},
+	Knowledge::{Database, Reader, Record, Scope},
 	Runtime::Error::{Enum, Result::Type},
 };
 use super::Demand::Session;

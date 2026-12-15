@@ -112,6 +112,10 @@ oxc_span = { workspace = true }
 # below the Elements so every one of them can reach it.
 Syntax = { path = "../../Shared/Syntax" }
 
+# The typed construction exchange between an Element build and Maintain: the
+# request, reply and record shapes `Query::Exchange` reads and writes.
+MaintainIntake = { path = "Intake" }
+
 # The store's schema. Maintain keeps the verbs; the table names live below every
 # Element so an Element can poll the same tables.
 Store = { path = "../../Shared/Store", features = ["REPL"] }
