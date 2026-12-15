@@ -114,6 +114,8 @@ Syntax = { path = "../../Shared/Syntax" }
 # Element so an Element can poll the same tables.
 Store = { path = "../../Shared/Store", features = ["REPL"] }
 
+StoreNotice = { path = "../../Shared/StoreNotice" }
+
 # The shared REPL capability: telemetry pipe below every Element; only the
 # REPL flips it on live.
 REPL = { path = "../../Shared/REPL" }

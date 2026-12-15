@@ -1093,76 +1093,77 @@ fn Dispatch(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 	Ok(())
 }
 
-macro_rules! ReplCommands {
-	($( $Name:literal => $Help:literal ),* $(,)?) => {
-		fn Help() {
-			let mut Out = String::from("commands:\n");
-
-			$( Out.push_str(&format!("  {:<34} {}\n", $Name, $Help)); )*
-
-			print!("{Out}");
+mod Commands {
+	StoreNotice::Emergent! {
+		Closed_Forms {
+			Observe(
+				"state" => "counts: facts, model, machines, manifests",
+				"capabilities" => "Store::Capability rows (compiled/feature/tokens), optional filter",
+				"capability" => "one capability with its rail state, flag and subscription",
+				"compositions" => "Store::Composition rows",
+				"routes" => "Store::Route rows",
+				"route" => "one route with its rail state",
+				"manifests" => "Store::Manifest rows",
+				"manifest" => "expected manifest from rails (included/forbidden)",
+				"commands" => "derived VSCode commands (optional substring)",
+				"services" => "derived VSCode services",
+				"service" => "one service (symbol, side, dependents, module:line)",
+				"channels" => "derived VSCode channels",
+				"channel" => "one channel (service, side, module:line)",
+				"conditions" => "derived VSCode conditions",
+				"proxies" => "derived VSCode proxies",
+				"proxy" => "one proxy (interface, side, module:line)",
+				"schemas" => "derived VSCode declarations",
+				"machines" => "Store::Machine transitions",
+				"subscriptions" => "Store::Subscription rows",
+				"touches" => "rail touch journal",
+				"emulate" => "cfg flags + route rails the build would use",
+				"reducers" => "Store::Reducer rows (id, element, kind, reads, writes)",
+				"features" => "Store::Feature rows, optional filter",
+				"feature" => "one feature with its rails resolved to states",
+				"code" => "typed code mode (type/member/hole/schema/meaning/feature/when/land/walk)",
+				"type" => "one VSCode declaration (members, extends, holes)",
+				"walk" => "meaning walk over Store::Schema (type -> members/extends -> types)",
+				"selection" => "Store::Selection rows (active composition, destination)",
+				"diff" => "rails + manifest + keys drift against the reducer",
+				"checks" => "Store::Check rows (id, severity, subject, message)",
+				"diagnostics" => "last diagnostics",
+				"reductions" => "reducer event journal",
+				"reduction" => "reductions for one reducer (seq, digest, touches)",
+				"requirements" => "Store::Requirement rows, optional filter",
+				"receipts" => "Store::Receipt rows, optional filter",
+				"keys" => "Store::Keys rows (derived key space: families + counts)",
+				"key" => "keys whose id contains the needle (any family)",
+				"eval" => "the value behind a key: Element[/family] or Family/Id",
+				"holes" => "unresolved model items: type holes, stub routes, uncompiled capabilities",
+				"plans" => "Store::Plan rows",
+				"changes" => "Store::Change journal",
+				"watch" => "new store rows since the last watch",
+				"telemetry" => "OTLP traces + logs for this REPL session (on|off|status)",
+				"help" => "this table",
+				"quit" => "leave the REPL",
+				"exit" => "leave the REPL",
+			),
+			Reduce(
+				"rails" => "reduce rails for the active selection (writes rails + touches)",
+				"select" => "switch the active composition, reduce rails",
+				"advance" => "pure machine advance",
+				"machine" => "machine add <machine> <from> <event> <to> <guard>",
+				"reduce" => "run a registered reducer (Store::Reducer::Run)",
+				"cascade" => "run reducers to fixed point (Rail -> Manifest -> Feature -> Check)",
+				"check" => "run the checks (compiler-style diagnostics)",
+			),
+			Write(
+				"project" => "render Element Model projections from the store (+ receipt)",
+				"verify" => "artefact gate: manifest vs binary (+ receipt)",
+			),
 		}
-	};
+	}
 }
 
-ReplCommands! {
-	"state" => "counts: facts, model, machines, manifests",
-	"capabilities" => "Store::Capability rows (compiled/feature/tokens), optional filter",
-	"capability" => "one capability with its rail state, flag and subscription",
-	"compositions" => "Store::Composition rows",
-	"routes" => "Store::Route rows",
-	"route" => "one route with its rail state",
-	"manifests" => "Store::Manifest rows",
-	"manifest" => "expected manifest from rails (included/forbidden)",
-	"commands" => "derived VSCode commands (optional substring)",
-	"services" => "derived VSCode services",
-	"service" => "one service (symbol, side, dependents, module:line)",
-	"channels" => "derived VSCode channels",
-	"channel" => "one channel (service, side, module:line)",
-	"conditions" => "derived VSCode conditions",
-	"proxies" => "derived VSCode proxies",
-	"proxy" => "one proxy (interface, side, module:line)",
-	"schemas" => "derived VSCode declarations",
-	"machines" => "Store::Machine transitions",
-	"subscriptions" => "Store::Subscription rows",
-	"touches" => "rail touch journal",
-	"emulate" => "cfg flags + route rails the build would use",
-	"reducers" => "Store::Reducer rows (id, element, kind, reads, writes)",
-	"features" => "Store::Feature rows, optional filter",
-	"feature" => "one feature with its rails resolved to states",
-	"code" => "typed code mode (type/member/hole/schema/meaning/feature/when/land/walk)",
-	"type" => "one VSCode declaration (members, extends, holes)",
-	"walk" => "meaning walk over Store::Schema (type -> members/extends -> types)",
-	"selection" => "Store::Selection rows (active composition, destination)",
-	"diff" => "rails + manifest + keys drift against the reducer",
-	"checks" => "Store::Check rows (id, severity, subject, message)",
-	"diagnostics" => "last diagnostics",
-	"reductions" => "reducer event journal",
-	"reduction" => "reductions for one reducer (seq, digest, touches)",
-	"requirements" => "Store::Requirement rows, optional filter",
-	"receipts" => "Store::Receipt rows, optional filter",
-	"keys" => "Store::Keys rows (derived key space: families + counts)",
-	"key" => "keys whose id contains the needle (any family)",
-	"eval" => "the value behind a key: Element[/family] or Family/Id",
-	"holes" => "unresolved model items: type holes, stub routes, uncompiled capabilities",
-	"plans" => "Store::Plan rows",
-	"changes" => "Store::Change journal",
-	"watch" => "new store rows since the last watch",
-	"telemetry" => "OTLP traces + logs for this REPL session (on|off|status)",
-	"help" => "this table",
-	"quit" => "leave the REPL",
-	"exit" => "leave the REPL",
-	"rails" => "reduce rails for the active selection (writes rails + touches)",
-	"select" => "switch the active composition, reduce rails",
-	"advance" => "pure machine advance",
-	"machine" => "machine add <machine> <from> <event> <to> <guard>",
-	"reduce" => "run a registered reducer (Store::Reducer::Run)",
-	"cascade" => "run reducers to fixed point (Rail -> Manifest -> Feature -> Check)",
-	"check" => "run the checks (compiler-style diagnostics)",
-	"project" => "render Element Model projections from the store (+ receipt)",
-	"verify" => "artefact gate: manifest vs binary (+ receipt)",
+fn Help() {
+	print!("{}", Commands::Help());
 }
-
 
 fn State(Path:&std::path::Path) -> Result<(), String> {
 	println!(
