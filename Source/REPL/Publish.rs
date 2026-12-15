@@ -1,10 +1,12 @@
-//! # REPL::Publish: the viewer's container, generated and launched
+//! # REPL::Publish: the viewer's container, projected and launched
 //!
 //! ## What this is
 //!
 //! Two verbs over one artefact. `publish` renders the container's own files -
-//! its `Dockerfile` and its `.dockerignore` - from the templates beside this
-//! module, and `run publish` builds that image and starts it.
+//! its `Dockerfile` and its `.dockerignore` - from the plain documents beside
+//! this module into the crate's directory, and `run publish` builds that image
+//! and starts it. The `Dockerfile` goes through `Document`, a Topcoat view, so
+//! the artefact is rendered by the same pipeline the viewer itself uses.
 //!
 //! ## Why it exists
 //!
@@ -12,19 +14,19 @@
 //! written by a bundler that ships as a library with no command, and the
 //! manifest it writes is keyed by hashes baked into one specific binary. A
 //! `Dockerfile` typed by hand would compile the viewer and then start a process
-//! that panics resolving an asset nothing produced. Generating the file from
-//! one template means the step that writes the bundle cannot be forgotten, and
-//! `run publish` is the same generation followed by the two commands it names.
+//! that panics resolving an asset nothing produced. The file here is that
+//! Dockerfile - an ordinary one, with no holes - carried into the binary by
+//! `include_str!` and projected to where the build reads it, so there is one
+//! copy to edit and the step that writes the bundle cannot be forgotten.
 //!
-//! The document itself lives in `Dockerfile.template` and
-//! `Dockerignore.template` beside this file, so it reads as the artefact it is;
-//! this module owns the holes and the launch, not the text.
+//! The port is not a second spelling either: `EXPOSE` in the Dockerfile is the
+//! only place it is stated, and `run publish` reads it from there.
 //!
 //! ## What it refuses
 //!
-//! - A hand-edited Dockerfile: the file says it is generated from a template,
-//!   and the template is the only thing that decides its content.
-//! - A container that answers only on loopback: the template sets `HOST` to
+//! - A hand-edited artefact: `publish` overwrites `Container/REPLViewer/Dockerfile`
+//!   from the document beside this file whenever the bytes differ.
+//! - A container that answers only on loopback: the document sets `HOST` to
 //!   `0.0.0.0`, because `topcoat::start` binds `127.0.0.1` when it is unset and
 //!   a published port would reach nothing.
 //! - A second container under the same name: an existing one is removed first,
@@ -37,9 +39,11 @@ use std::path::Path;
 
 use crate::Runtime::{
 	Command::Run,
+	Project,
 	Report::{self, Word},
-	Template,
 };
+
+use super::Document;
 
 /// The directory the container's crate lives in, below the Land root.
 const Directory:&str = "Container/REPLViewer";
@@ -50,16 +54,24 @@ const Tag:&str = "replviewer:local";
 /// The container name, so a rerun replaces the one already running.
 const Name:&str = "replviewer";
 
-/// The host port the viewer is published on.
-const Port:&str = "3000";
+/// The container's `Dockerfile`: an ordinary file, carried as text.
+const Dockerfile:&str = include_str!("Dockerfile");
 
-/// The container's `Dockerfile`, as a document rather than a Rust string.
-const Dockerfile:&str = include_str!("Dockerfile.template");
+/// The container's ignore file.
+const Dockerignore:&str = include_str!("Dockerignore");
 
-/// The container's ignore file, as a document.
-const Dockerignore:&str = include_str!("Dockerignore.template");
+/// The port the document exposes, read from its own `EXPOSE` line.
+fn Port() -> Result<String, String> {
+	for Line in Dockerfile.lines() {
+		if let Some(Value) = Line.trim().strip_prefix("EXPOSE ") {
+			return Ok(Value.trim().to_string());
+		}
+	}
 
-/// Write the container's files.
+	Err(String::from("Dockerfile: no `EXPOSE` line states the port"))
+}
+
+/// Project the container's files into its crate directory.
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 	let At = LandRoot.join(Directory);
 
@@ -71,13 +83,11 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 		},
 	}
 
-	let Dockerfile_Text = Template::Render(Dockerfile, &[("Port", Port)])?;
+	let Dockerfile_Text = Document::Fn(Dockerfile)?;
 
-	let Ignore_Text = Template::Render(Dockerignore, &[])?;
+	let Dockerfile_Changed = Project::Write(&At.join("Dockerfile"), &Dockerfile_Text)?;
 
-	let Dockerfile_Changed = Template::Write(&At.join("Dockerfile"), &Dockerfile_Text)?;
-
-	let Ignore_Changed = Template::Write(&At.join(".dockerignore"), &Ignore_Text)?;
+	let Ignore_Changed = Project::Write(&At.join(".dockerignore"), Dockerignore)?;
 
 	// A file that already held these bytes was not written, and the record says
 	// so rather than claiming a write that did not happen.
@@ -107,9 +117,11 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 	Ok(())
 }
 
-/// Build the image `publish` generated and start it.
+/// Build the image `publish` projected and start it.
 pub fn Run(LandRoot:&Path) -> Result<(), String> {
 	let At = LandRoot.join(Directory);
+
+	let Port = Port()?;
 
 	Fn(LandRoot)?;
 

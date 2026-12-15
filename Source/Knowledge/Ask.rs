@@ -11,6 +11,10 @@
 //! is the alternative: one call, one answer, with the digest attached - and the
 //! answer is the same for every Element, so there is nothing to keep in sync.
 //!
+//! The rows are captured once and the question is answered by the tracked
+//! query in `Store::Query::Artefact`, so the graph lives below every Element
+//! and a second question over the same capture is memoised.
+//!
 //! ## What it refuses
 //!
 //! - An absent store: an Element that cannot read the store must be told so,
@@ -21,9 +25,26 @@
 
 use std::path::Path;
 
-use Store::Table;
+use crate::Knowledge::Record;
 
-use crate::Knowledge::{ReadOnly, Record};
+/// Re-shape one store row into the record the CLI prints.
+fn Row(Each:&Store::Publish::Published) -> Record::Artefact::Type {
+	Record::Artefact::Type {
+		Schema:Record::Artefact::SCHEMA.to_string(),
+
+		Element:Each.Element.clone(),
+
+		Kind:Each.Kind.clone(),
+
+		At:Each.At.clone(),
+
+		Digest:Each.Digest.clone(),
+
+		Variant:Each.Variant.clone(),
+
+		Round:0,
+	}
+}
 
 /// Read every artefact record, or only one Element's.
 pub fn Fn(
@@ -31,39 +52,25 @@ pub fn Fn(
 
 	Element:Option<&str>,
 ) -> Result<Vec<Record::Artefact::Type>, String> {
-	// One reader for the whole workspace: `Store::Ask` owns the table's shape,
-	// and this function only narrows and re-shapes the answer for the CLI.
-	let Artefacts = Store::Ask::Fn(Store)?;
+	let Database = Store::Query::Database::Store::default();
 
-	let mut Out:Vec<Record::Artefact::Type> = Artefacts
-		.into_iter()
-		.filter(|Each| {
-			match Element {
-				Some(Wanted) => Each.Element == Wanted,
+	let Rows = Store::Ask::Fn(Store)?;
 
-				None => true,
-			}
-		})
-		.map(|Each| {
-			Record::Artefact::Type {
-				Schema:Record::Artefact::SCHEMA.to_string(),
+	let Input = Store::Query::Tables::Struct::new(&Database, Vec::new(), Vec::new(), Rows);
 
-				Element:Each.Element,
+	let mut Out:Vec<Record::Artefact::Type> =
+		Store::Query::Artefact::All(&Database, Input)
+			.iter()
+			.map(Row)
+			.collect();
 
-				Kind:Each.Kind,
+	match Element {
+		Some(Wanted) => {
+			Out.retain(|Each| Each.Element == Wanted);
+		},
 
-				At:Each.At,
-
-				Digest:Each.Digest,
-
-				Variant:Each.Variant,
-
-				Round:0,
-			}
-		})
-		.collect();
-
-	Out.sort_by(|A, B| A.Key().cmp(&B.Key()));
+		None => {},
+	}
 
 	Ok(Out)
 }
@@ -77,10 +84,14 @@ pub fn One(
 
 	Kind:&str,
 ) -> Result<Record::Artefact::Type, String> {
-	let Key = format!("{Element}/{Kind}");
+	let Database = Store::Query::Database::Store::default();
 
-	Fn(Store, Some(Element))?
-		.into_iter()
-		.find(|Each| Each.Key() == Key)
-		.ok_or_else(|| format!("no artefact published for `{Key}`"))
+	let Rows = Store::Ask::Fn(Store)?;
+
+	let Input = Store::Query::Tables::Struct::new(&Database, Vec::new(), Vec::new(), Rows);
+
+	Store::Query::Artefact::One(&Database, Input, Element.to_owned(), Kind.to_owned())
+		.as_ref()
+		.map(Row)
+		.ok_or_else(|| format!("no artefact published for `{Element}/{Kind}`"))
 }

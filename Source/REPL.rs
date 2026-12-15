@@ -26,6 +26,8 @@ use std::{
 	path::PathBuf,
 };
 
+pub mod Document;
+
 pub mod Publish;
 
 fn Store_Path(Store:Option<String>) -> Result<PathBuf, String> {

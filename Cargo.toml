@@ -97,6 +97,7 @@ toml = { workspace = true }
 [dependencies]
 clap = { workspace = true }
 colored = { workspace = true }
+topcoat = { workspace = true, default-features = false, features = ["view"] }
 crossbeam-queue = { workspace = true }
 chrono = { workspace = true }
 git2 = { workspace = true }
@@ -118,7 +119,7 @@ MaintainIntake = { path = "Intake" }
 
 # The store's schema. Maintain keeps the verbs; the table names live below every
 # Element so an Element can poll the same tables.
-Store = { path = "../../Shared/Store", features = ["REPL"] }
+Store = { path = "../../Shared/Store", features = ["REPL", "Query"] }
 
 StoreNotice = { path = "../../Shared/StoreNotice" }
 
