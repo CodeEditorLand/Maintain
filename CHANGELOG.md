@@ -32,6 +32,14 @@ per repository.
   (`2 rendered, 1 failed`), the same per-tree state (six pages and a `_headers`
   each, none for the broken crate) and the same `warn` line as the serial pass.
   A failed tree is still a line and a count, never an abort.
+- **A receipt digests its files on the pool.** `Receipt Write` read and
+  digested every file of a tree in sequence; the per-file work is independent
+  and the document is ordered by the sort after it, not by the iteration, so
+  the reads now run on the rayon pool and a parallel receipt is byte-identical
+  to a sequential one. Measured on `Element/Mountain/Source` (5.9 MB, 2026-12-15):
+  0.06 s → 0.03 s warm, 2.07 s → 0.10 s on a cold cache. At 44 files it is a
+  wash - the pool costs what the work costs - so this is a win only where a
+  receipt is actually large.
 - **Discovery is one walk, and it prunes.** `Policy::Scope::Discover` asked
   every repository for its index and then for a full worktree status, which
   opens each repository and stats every tracked file - a fixed cost paid by

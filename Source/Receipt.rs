@@ -21,7 +21,6 @@
 use std::{fmt, path::Path};
 
 use serde::{Deserialize, Serialize};
-
 use rayon::prelude::*;
 
 use crate::{Identity::Digest, Verify::Replay};
@@ -104,8 +103,9 @@ pub fn Write(
 	let Done:Vec<Result<Observed, Fault>> = Files
 		.into_par_iter()
 		.map(|(Id, At)| -> Result<Observed, Fault> {
-			let Bytes = std::fs::read(&At)
-				.map_err(|Each| Fault::Tree(format!("{}: {Each}", At.display())))?;
+			let Bytes = std::fs::read(&At).map_err(|Each| {
+				Fault::Tree(format!("{}: {Each}", At.display()))
+			})?;
 
 			Ok(Observed {
 				Id,
