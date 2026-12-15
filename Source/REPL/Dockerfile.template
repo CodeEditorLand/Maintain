@@ -35,8 +35,8 @@ USER viewer
 # bind inside a container publishes nothing.
 ENV HOST=0.0.0.0
 
-ENV PORT={Port}
+ENV PORT={{Port}}
 
-EXPOSE {Port}
+EXPOSE {{Port}}
 
 ENTRYPOINT ["/app/REPLViewer"]

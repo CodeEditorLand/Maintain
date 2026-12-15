@@ -125,7 +125,8 @@ mod Tests {
 	fn Fills_Every_Hole_From_Its_Value() {
 		let Text = "ENV PORT={{Port}}\nEXPOSE {{Port}}\n";
 
-		let Done = Render(Text, &[("Port", "3000")]).expect("the hole has a value");
+		let Done =
+			Render(Text, &[("Port", "3000")]).expect("the hole has a value");
 
 		assert_eq!(Done, "ENV PORT=3000\nEXPOSE 3000\n");
 	}
@@ -148,7 +149,8 @@ mod Tests {
 
 	#[test]
 	fn Inserts_A_Value_Without_Rendering_It() {
-		let Done = Render("{{Outer}}", &[("Outer", "{{Inner}}")]).expect("one pass");
+		let Done =
+			Render("{{Outer}}", &[("Outer", "{{Inner}}")]).expect("one pass");
 
 		assert_eq!(Done, "{{Inner}}");
 	}
