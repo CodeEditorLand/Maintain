@@ -300,12 +300,18 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 			},
 
 			"reducers" => {
-				for Each in [
-					("Rail::Reduce", "Rail,Capability,Composition,Route,Selection", "Rail,Touch,Reduction"),
-					("Manifest::Derive_From_Rails", "Rail,Capability,Route,Composition", "Manifest"),
-					("Check::Run", "Rail,Capability,Composition,Route,Selection,Subscription,Manifest", "Diagnostic"),
-				] {
-					println!("{:<30} reads {:<64} writes {}", Each.0, Each.1, Each.2);
+				let Rows = Store::Reducer::Read(&Path).unwrap_or_default();
+
+				for Each in Rows {
+					println!("{:<30} {:<10} {:<8} reads {:<64} writes {}", Each.Id, Each.Element, Each.Kind, Each.Reads.join(","), Each.Writes.join(","));
+				}
+			},
+
+			"features" => {
+				let Rows = Store::Feature::Read(&Path).unwrap_or_default();
+
+				for Each in Rows {
+					println!("{:<16} {:<10} capability={} reducer={} macro={} checks={} rails={}", Each.Id, Each.Element, Each.Capability, Each.Reducer, Each.Macro, Each.Checks.join(","), Each.Rails.join(","));
 				}
 			},
 
@@ -491,7 +497,8 @@ fn Help() {
 	println!("  touches               rail touch journal");
 	println!("  select <composition>  switch the active composition, reduce rails");
 	println!("  emulate               show cfg flags + route rails the build would use");
-	println!("  reducers              the registered reducers and their reads/writes");
+	println!("  reducers              Store::Reducer rows (id, element, kind, reads, writes)");
+	println!("  features              Store::Feature rows (capability, reducer, macro, checks, rails)");
 	println!("  reduce <reducer>      run Rail::Reduce | Manifest::Derive_From_Rails | Check::Run");
 	println!("  manifest <composition> expected manifest from rails (included/forbidden)");
 	println!("  check                 run the checks (compiler-style diagnostics)");
