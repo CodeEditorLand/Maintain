@@ -21,14 +21,16 @@
 
 use std::{fs, path::Path};
 
-use crate::Runtime::Report::{self, Word};
 use toml_edit::{
 	DocumentMut as TOMLDocument,
 	Item as TOMLItem,
 	Value as TOMLValue,
 };
 
-use crate::Build::Error::Enum;
+use crate::{
+	Build::Error::Enum,
+	Runtime::Report::{self, Word},
+};
 
 /// Rename the product inside `Cargo.toml` and report whether it changed.
 pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
@@ -39,8 +41,8 @@ pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 			Report::Detail(
 				Word::Note,
 				&[&format!(
-					"Old name '{}' is the same as current name '{}'. \
-					 No changes needed for {}.",
+					"Old name '{}' is the same as current name '{}'. No \
+					 changes needed for {}.",
 					Old,
 					Current,
 					File.display()
@@ -220,8 +222,8 @@ pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 				&File.display().to_string(),
 				Word::Warn,
 				&format!(
-					"Name '{}' not found in relevant sections. \
-					 No changes made to file.",
+					"Name '{}' not found in relevant sections. No changes \
+					 made to file.",
 					Old
 				),
 			);

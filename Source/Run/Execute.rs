@@ -19,9 +19,11 @@
 //! - A silent logger: the initialiser runs before the first line.
 
 use clap::Parser;
-use crate::Runtime::Report::{self, Word};
 
-use crate::Run::Argument::Struct as Argument;
+use crate::{
+	Run::Argument::Struct as Argument,
+	Runtime::Report::{self, Word},
+};
 
 /// Initialise the logger, read the switches, and run one development run.
 pub fn Fn() {

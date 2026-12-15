@@ -21,8 +21,8 @@
 //!
 //! - A skipped file: every collected path is processed and counted.
 //! - A swallowed error: the first failure in discovery order propagates.
-//! - A shared counter: a file reports what it contributed, so no worker
-//!   touches another's totals.
+//! - A shared counter: a file reports what it contributed, so no worker touches
+//!   another's totals.
 //! - A worker that prints: the pool owns the work, this module owns the order.
 
 use std::path::Path;
@@ -41,9 +41,10 @@ pub fn Fn(
 
 	let Files = super::Collect::Fn(Root, &Matcher);
 
-	let Done = crate::Runtime::Pool::Each(&Files, |FilePath:&std::path::PathBuf| {
-		super::File::Fn(FilePath, Options)
-	})?;
+	let Done =
+		crate::Runtime::Pool::Each(&Files, |FilePath:&std::path::PathBuf| {
+			super::File::Fn(FilePath, Options)
+		})?;
 
 	let mut Totals = crate::Eliminate::Stats::Struct::default();
 
@@ -54,7 +55,8 @@ pub fn Fn(
 
 		match Options.Verbose {
 			true => {
-				let Count = format!("{} binding(s) inlined", One.BindingsInlined);
+				let Count =
+					format!("{} binding(s) inlined", One.BindingsInlined);
 
 				Report::Detail(
 					Word::Changed,

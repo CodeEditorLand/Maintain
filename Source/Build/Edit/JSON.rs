@@ -25,11 +25,13 @@
 
 use std::{fs, path::Path};
 
-use crate::Runtime::Report::{self, Word};
 use serde::Serialize;
 use serde_json::Value as JSONValue;
 
-use crate::Build::Error::Enum;
+use crate::{
+	Build::Error::Enum,
+	Runtime::Report::{self, Word},
+};
 
 /// Rewrite the Tauri configuration and report whether it changed.
 pub fn Fn(

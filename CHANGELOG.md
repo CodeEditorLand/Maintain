@@ -7,9 +7,9 @@ adapted from [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased] - Execution Speed
 
-We took the fixed cost out of discovery. The manifests a pass sees are now
-found by one pruned walk instead of a git index read and a worktree status pass
-per repository.
+We took the fixed cost out of discovery. The manifests a pass sees are now found
+by one pruned walk instead of a git index read and a worktree status pass per
+repository.
 
 ### Improved
 
@@ -19,13 +19,13 @@ per repository.
   visible only when a backend happened to be configured, and the build's own
   progress arrived on stderr with an `INFO [Module]` prefix. All 65 call sites
   are now `Report` records with their wording unchanged: progress is
-  `note`/`changed`/`section`, completion is `done`, and a failure is `warn ...
-  fail` on stderr where a reader looks for it. The three initialisers are gone,
-  along with `Run/Log/Environment.rs` - a debug dump of the resolved environment
-  that nothing called. `log` and `env_logger` are out of the manifest.
-  `Scopes`, `List`, `Debug` and `Documentation Verify` remain byte-identical
-  before and after; the run banner and the build's progress now print whether or
-  not anything ever configured a logger.
+  `note`/`changed`/`section`, completion is `done`, and a failure is
+  `warn ... fail` on stderr where a reader looks for it. The three initialisers
+  are gone, along with `Run/Log/Environment.rs` - a debug dump of the resolved
+  environment that nothing called. `log` and `env_logger` are out of the
+  manifest. `Scopes`, `List`, `Debug` and `Documentation Verify` remain
+  byte-identical before and after; the run banner and the build's progress now
+  print whether or not anything ever configured a logger.
 - **A documentation render builds its trees at once.** `Documentation Render`
   ran one `cargo doc --no-deps` per Element in sequence, and each of those is a
   full dependency build in its own target directory - so thirteen trees cost
@@ -35,8 +35,8 @@ per repository.
   own and the right bound is the core count divided by that fan-out rather than
   the core count. The workspace aggregate is kept alone and last: it is the
   union of the trees it would otherwise compile beside. A build's output is
-  captured and printed as one block in plan order, because several builds
-  cannot share one console. Measured 2026-12-15 on two trees with cold target
+  captured and printed as one block in plan order, because several builds cannot
+  share one console. Measured 2026-12-15 on two trees with cold target
   directories, same machine and revision: 27.42 s serial (19.20 s + 8.22 s) →
   12.07 s with both in flight, **2.27x**. The bound shipped is 4; the measured
   pair is two-way.
@@ -45,11 +45,11 @@ per repository.
   (`2 rendered, 1 failed`), the same per-tree state (six pages and a `_headers`
   each, none for the broken crate) and the same `warn` line as the serial pass.
   A failed tree is still a line and a count, never an abort.
-- **A receipt digests its files on the pool.** `Receipt Write` read and
-  digested every file of a tree in sequence; the per-file work is independent
-  and the document is ordered by the sort after it, not by the iteration, so
-  the reads now run on the rayon pool and a parallel receipt is byte-identical
-  to a sequential one. Measured on `Element/Mountain/Source` (5.9 MB, 2026-12-15):
+- **A receipt digests its files on the pool.** `Receipt Write` read and digested
+  every file of a tree in sequence; the per-file work is independent and the
+  document is ordered by the sort after it, not by the iteration, so the reads
+  now run on the rayon pool and a parallel receipt is byte-identical to a
+  sequential one. Measured on `Element/Mountain/Source` (5.9 MB, 2026-12-15):
   0.06 s → 0.03 s warm, 2.07 s → 0.10 s on a cold cache. At 44 files it is a
   wash - the pool costs what the work costs - so this is a win only where a
   receipt is actually large.
@@ -66,15 +66,15 @@ per repository.
     - `Maintain Scopes` 1.55 s → 0.03 s over 34 manifests.
     - `Maintain List` 2.42 s → 0.03 s.
     - `Maintain Debug` 3.77 s → 1.94 s; the remainder is submodule mapping, not
-      discovery.
-  The stdout of `Scopes`, `List`, `Debug` and `Integration` is byte-identical
-  before and after, so this is the same answer reached sooner.
+      discovery. The stdout of `Scopes`, `List`, `Debug` and `Integration` is
+      byte-identical before and after, so this is the same answer reached
+      sooner.
 - **A negative result, recorded so it is not re-tried.** `Repository::Status`
   was rewritten to take its untracked half from the same ignore-aware walk
   instead of libgit2's `recurse_untracked_dirs`. Measured against
   `Element/Mountain` it came out 0.08 s against 0.07 s: libgit2 already refuses
-  an ignored directory at the entry, so there was no cost to remove. The
-  rewrite was reverted rather than shipped without a pair.
+  an ignored directory at the entry, so there was no cost to remove. The rewrite
+  was reverted rather than shipped without a pair.
 
 ## [v2.1] - Full Workbench Lift (April 2026)
 

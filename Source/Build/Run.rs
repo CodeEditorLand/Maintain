@@ -23,11 +23,10 @@
 //! case and is not renamed.
 
 use clap::Parser;
-use crate::Runtime::Report::{self, Word};
 
-use crate::Build::{
-	Argument::Struct,
-	Process::Run::Fn as Process,
+use crate::{
+	Build::{Argument::Struct, Process::Run::Fn as Process},
+	Runtime::Report::{self, Word},
 };
 
 /// Parse the environment-driven arguments and run one build.
@@ -38,7 +37,10 @@ pub fn Fn() {
 	// Step 3: Execute the build orchestration process.
 	match Process(&Argument) {
 		Ok(_) => {
-			Report::Line(Word::Done, &["Build process completed successfully."]);
+			Report::Line(
+				Word::Done,
+				&["Build process completed successfully."],
+			);
 		},
 
 		Err(Cause) => {

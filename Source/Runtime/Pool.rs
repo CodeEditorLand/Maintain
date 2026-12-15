@@ -69,7 +69,10 @@ where
 /// `Fn` exists for a pass whose failure is the crate's own error; this is the
 /// same executor for a family that keeps a closed error enum of its own, so a
 /// pass does not have to widen its vocabulary to be parallel.
-pub fn Each<Item, Out, Cause, Work>(Items:&[Item], Work:Work) -> Result<Vec<Out>, Cause>
+pub fn Each<Item, Out, Cause, Work>(
+	Items:&[Item],
+	Work:Work,
+) -> Result<Vec<Out>, Cause>
 where
 	Item: Sync,
 	Out: Send,

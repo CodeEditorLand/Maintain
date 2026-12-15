@@ -12,6 +12,4 @@
 use crate::Runtime::Report::{self, Word};
 
 /// Clean up and stop the development run.
-pub fn Fn() {
-	Report::Line(Word::Note, &["Shutting down run process..."]);
-}
+pub fn Fn() { Report::Line(Word::Note, &["Shutting down run process..."]); }

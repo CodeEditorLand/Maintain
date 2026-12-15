@@ -970,37 +970,31 @@ fn Rest() -> String {
 ///   against a tree the record does not describe, which is the failure mode the
 ///   digest check exists to prevent.
 fn Prepare() -> Type<()> {
-	let Root = std::env::current_dir()
-		.map_err(|Cause| Enum::Command(format!("current directory: {Cause}")))?;
+	let Root = std::env::current_dir().map_err(|Cause| {
+		Enum::Command(format!("current directory: {Cause}"))
+	})?;
 
 	let Knowledge = Root.join("Target/Knowledge.redb");
 
-	let Needs = [Store::Poll::Need {
-		From:"Rest",
-
-		Kind:"Tree",
-
-		Variant:"",
-	}];
+	let Needs = [Store::Poll::Need { From:"Rest", Kind:"Tree", Variant:"" }];
 
 	if Knowledge.is_file() {
-		let Readiness = Store::Poll::Fn(&Knowledge, &Needs)
-			.map_err(|Cause| Enum::Refused(format!("poll Rest/Tree: {Cause}")))?;
+		let Readiness =
+			Store::Poll::Fn(&Knowledge, &Needs).map_err(|Cause| {
+				Enum::Refused(format!("poll Rest/Tree: {Cause}"))
+			})?;
 
 		if Readiness.Ready {
 			return Ok(());
 		}
 
-		println!(
-			"\n{} {}",
-			"Preparing:".bold(),
-			Readiness.Waiting.join(", ")
-		);
+		println!("\n{} {}", "Preparing:".bold(), Readiness.Waiting.join(", "));
 	}
 
 	let Program = Rest();
 
-	let Code = Stream::Fn(&Program, &["server"], &Root.join("Element/Rest"), &[])?;
+	let Code =
+		Stream::Fn(&Program, &["server"], &Root.join("Element/Rest"), &[])?;
 
 	if Code != 0 {
 		return Err(Enum::Refused(format!(
@@ -1009,8 +1003,10 @@ fn Prepare() -> Type<()> {
 	}
 
 	if Knowledge.is_file() {
-		let Readiness = Store::Poll::Fn(&Knowledge, &Needs)
-			.map_err(|Cause| Enum::Refused(format!("poll Rest/Tree: {Cause}")))?;
+		let Readiness =
+			Store::Poll::Fn(&Knowledge, &Needs).map_err(|Cause| {
+				Enum::Refused(format!("poll Rest/Tree: {Cause}"))
+			})?;
 
 		if !Readiness.Ready {
 			return Err(Enum::Refused(format!(

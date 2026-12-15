@@ -17,11 +17,17 @@ use crate::Runtime::Report::{self, Word};
 pub fn Fn(Success:bool) {
 	match Success {
 		true => {
-			Report::Line(Word::Done, &[&format!("{}", "Run completed successfully".green())]);
+			Report::Line(
+				Word::Done,
+				&[&format!("{}", "Run completed successfully".green())],
+			);
 		},
 
 		false => {
-			Report::Line(Word::Fail, &[&format!("{}", "Run completed with errors".red())]);
+			Report::Line(
+				Word::Fail,
+				&[&format!("{}", "Run completed with errors".red())],
+			);
 		},
 	}
 }

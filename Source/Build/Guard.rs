@@ -27,9 +27,10 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use crate::Runtime::Report::{self, Word};
-
-use crate::Build::Error::Enum;
+use crate::{
+	Build::Error::Enum,
+	Runtime::Report::{self, Word},
+};
 
 /// The suffix appended to a backed-up file's extension.
 const BackupSuffix:&str = ".Backup";
@@ -164,7 +165,8 @@ impl Drop for Struct {
 							&self.Path.display().to_string(),
 							Word::Fail,
 							&format!(
-								"Restore FAILED: {Cause}. {} is now inconsistent.",
+								"Restore FAILED: {Cause}. {} is now \
+								 inconsistent.",
 								self.Path.display()
 							),
 						);

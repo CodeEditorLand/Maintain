@@ -26,6 +26,8 @@ use std::{
 	path::PathBuf,
 };
 
+pub mod Publish;
+
 fn Store_Path(Store:Option<String>) -> Result<PathBuf, String> {
 	let LandRoot = crate::Runtime::Root::Resolve::Fn()
 		.map_err(|_| String::from("resolve the Land root"))?;
@@ -191,13 +193,33 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 
 fn Dispatch(
 	Path:&std::path::Path,
+
 	Words:&[&str],
+
 	Watched:&mut usize,
 ) -> Result<(), String> {
 	match Words[0] {
 		"quit" | "exit" => return Ok(()),
 
 		"help" => Help(),
+
+		"publish" => {
+			let LandRoot = crate::Runtime::Root::Resolve::Fn()
+				.map_err(|_| String::from("resolve the Land root"))?;
+
+			Publish::Fn(&LandRoot)?;
+		},
+
+		"run" => {
+			let LandRoot = crate::Runtime::Root::Resolve::Fn()
+				.map_err(|_| String::from("resolve the Land root"))?;
+
+			match Words.get(1).copied() {
+				Some("publish") => Publish::Run(&LandRoot)?,
+
+				_ => println!("usage: run publish"),
+			}
+		},
 
 		"watch" => {
 			let Rows = Store::Change::Read(&Path)?;
@@ -234,7 +256,10 @@ fn Dispatch(
 					continue;
 				}
 
-				println!("  {:<24} {:<9} {:<9} {}  code={}", Each.Id, Each.Owner, Each.Kind, Each.Trigger, Each.Code);
+				println!(
+					"  {:<24} {:<9} {:<9} {}  code={}",
+					Each.Id, Each.Owner, Each.Kind, Each.Trigger, Each.Code
+				);
 			}
 		},
 
@@ -248,10 +273,19 @@ fn Dispatch(
 			let Rows = Store::Terminal::Read(&Path).unwrap_or_default();
 
 			match Rows.iter().find(|Each| Each.Id == Words[1]) {
-				Some(One) => println!(
-					"{} owner={} kind={} trigger={} code={} cleanup={} gate={}",
-					One.Id, One.Owner, One.Kind, One.Trigger, One.Code, One.Cleanup.join(" -> "), One.Gate
-				),
+				Some(One) => {
+					println!(
+						"{} owner={} kind={} trigger={} code={} cleanup={} \
+						 gate={}",
+						One.Id,
+						One.Owner,
+						One.Kind,
+						One.Trigger,
+						One.Code,
+						One.Cleanup.join(" -> "),
+						One.Gate
+					)
+				},
 
 				None => println!("exit `{}` is absent", Words[1]),
 			}
@@ -263,7 +297,15 @@ fn Dispatch(
 			println!("{} error contract(s)", Rows.len());
 
 			for Each in &Rows {
-				println!("  {:<28} {:<14} {:<8} {}  when={} recovery={}", Each.Id, Each.Boundary, Each.Kind, Each.Code, Each.When, Each.Recovery);
+				println!(
+					"  {:<28} {:<14} {:<8} {}  when={} recovery={}",
+					Each.Id,
+					Each.Boundary,
+					Each.Kind,
+					Each.Code,
+					Each.When,
+					Each.Recovery
+				);
 			}
 		},
 
@@ -276,21 +318,35 @@ fn Dispatch(
 
 			let Routes = Store::Route::Read(&Path).unwrap_or_default();
 
-			let Routed = Routes.iter().filter(|Each| Each.State == "Routed").count();
+			let Routed =
+				Routes.iter().filter(|Each| Each.State == "Routed").count();
 
-			println!("ipc: channels {} proxies {} services {} routes {} ({} routed)", Channels.len(), Proxies.len(), Services.len(), Routes.len(), Routed);
+			println!(
+				"ipc: channels {} proxies {} services {} routes {} ({} routed)",
+				Channels.len(),
+				Proxies.len(),
+				Services.len(),
+				Routes.len(),
+				Routed
+			);
 
 			for Each in Proxies.iter().take(12) {
-				println!("  proxy {:<32} interface={} side={}", Each.Id, Each.Interface, Each.Side);
+				println!(
+					"  proxy {:<32} interface={} side={}",
+					Each.Id, Each.Interface, Each.Side
+				);
 			}
 		},
 
 		"position" => {
-			let Commands = Store::Command::Read(&Path).unwrap_or_default().len();
+			let Commands =
+				Store::Command::Read(&Path).unwrap_or_default().len();
 
-			let Services = Store::Service::Read(&Path).unwrap_or_default().len();
+			let Services =
+				Store::Service::Read(&Path).unwrap_or_default().len();
 
-			let Channels = Store::Channel::Read(&Path).unwrap_or_default().len();
+			let Channels =
+				Store::Channel::Read(&Path).unwrap_or_default().len();
 
 			let Proxies = Store::Proxy::Read(&Path).unwrap_or_default().len();
 
@@ -298,13 +354,20 @@ fn Dispatch(
 
 			let Routes = Store::Route::Read(&Path).unwrap_or_default().len();
 
-			let Routed = Store::Route::Read(&Path).unwrap_or_default().iter().filter(|Each| Each.State == "Routed").count();
+			let Routed = Store::Route::Read(&Path)
+				.unwrap_or_default()
+				.iter()
+				.filter(|Each| Each.State == "Routed")
+				.count();
 
-			let Capabilities = Store::Capability::Read(&Path).unwrap_or_default();
+			let Capabilities =
+				Store::Capability::Read(&Path).unwrap_or_default();
 
-			let Compiled = Capabilities.iter().filter(|Each| Each.Compiled).count();
+			let Compiled =
+				Capabilities.iter().filter(|Each| Each.Compiled).count();
 
-			let Machines = Store::Machine::Read(&Path).unwrap_or_default().len();
+			let Machines =
+				Store::Machine::Read(&Path).unwrap_or_default().len();
 
 			println!("position: derived -> modelled -> implemented");
 
@@ -316,50 +379,71 @@ fn Dispatch(
 				("schemas", Schemas, 0),
 				("machines", 0, Machines),
 			] {
-				let Pct = if Derived > 0 { Implemented as f64 * 100.0 / Derived as f64 } else { 0.0 };
+				let Pct = if Derived > 0 {
+					Implemented as f64 * 100.0 / Derived as f64
+				} else {
+					0.0
+				};
 
-				println!("  {:<10} derived {:<6} implemented {:<4} ({:.2}%)", Family, Derived, Implemented, Pct);
+				println!(
+					"  {:<10} derived {:<6} implemented {:<4} ({:.2}%)",
+					Family, Derived, Implemented, Pct
+				);
 			}
 
-			println!("  routes {} routed {} compiled capabilities {}", Routes, Routed, Compiled);
+			println!(
+				"  routes {} routed {} compiled capabilities {}",
+				Routes, Routed, Compiled
+			);
 		},
 
 		"inventory" => {
-			let Commands = Store::Command::Read(&Path).unwrap_or_default().len();
+			let Commands =
+				Store::Command::Read(&Path).unwrap_or_default().len();
 
-			let Services = Store::Service::Read(&Path).unwrap_or_default().len();
+			let Services =
+				Store::Service::Read(&Path).unwrap_or_default().len();
 
-			let Channels = Store::Channel::Read(&Path).unwrap_or_default().len();
+			let Channels =
+				Store::Channel::Read(&Path).unwrap_or_default().len();
 
 			let Schemas = Store::Schema::Read(&Path).unwrap_or_default().len();
 
 			let Proxies = Store::Proxy::Read(&Path).unwrap_or_default().len();
 
-			let Conditions = Store::Condition::Read(&Path).unwrap_or_default().len();
+			let Conditions =
+				Store::Condition::Read(&Path).unwrap_or_default().len();
 
 			let Routes = Store::Route::Read(&Path).unwrap_or_default();
 
-			let Routed = Routes.iter().filter(|Each| Each.State == "Routed").count();
+			let Routed =
+				Routes.iter().filter(|Each| Each.State == "Routed").count();
 
-			let Stub = Routes.iter().filter(|Each| Each.State == "Stub").count();
+			let Stub =
+				Routes.iter().filter(|Each| Each.State == "Stub").count();
 
-			let Capabilities = Store::Capability::Read(&Path).unwrap_or_default();
+			let Capabilities =
+				Store::Capability::Read(&Path).unwrap_or_default();
 
-			let Compiled = Capabilities.iter().filter(|Each| Each.Compiled).count();
+			let Compiled =
+				Capabilities.iter().filter(|Each| Each.Compiled).count();
 
 			let Features = Store::Feature::Read(&Path).unwrap_or_default();
 
-			let Typed = Features.iter().filter(|Each| !Each.Type.is_empty()).count();
+			let Typed =
+				Features.iter().filter(|Each| !Each.Type.is_empty()).count();
 
 			println!("inventory: what VSCode exposes -> what Land has");
 
 			println!(
-				"  derived   commands {}  services {}  channels {}  schemas {}  proxies {}  conditions {}",
+				"  derived   commands {}  services {}  channels {}  schemas \
+				 {}  proxies {}  conditions {}",
 				Commands, Services, Channels, Schemas, Proxies, Conditions
 			);
 
 			println!(
-				"  authored  routes {} ({} routed, {} stub)  capabilities {} ({} compiled)  features {} ({} typed)",
+				"  authored  routes {} ({} routed, {} stub)  capabilities {} \
+				 ({} compiled)  features {} ({} typed)",
 				Routes.len(),
 				Routed,
 				Stub,
@@ -376,7 +460,8 @@ fn Dispatch(
 			};
 
 			println!(
-				"  coverage  routes {:.2}% of commands, capabilities {} of {} services",
+				"  coverage  routes {:.2}% of commands, capabilities {} of {} \
+				 services",
 				Route_Pct,
 				Capabilities.len(),
 				Services
@@ -1621,11 +1706,17 @@ mod Commands {
 		Closed_Forms {
 			Observe(
 				"state" => "counts: facts, model, machines, manifests",
+
 				"inventory" => "what VSCode exposes (derived facts) vs what Land implements (routes/capabilities/features)",
+
 				"ipc" => "IPC surface: channels, proxies, services, routes",
+
 				"errors" => "tailored error contracts per boundary (id, kind, code, when, recovery)",
+
 				"position" => "derived position: derived vs modelled vs implemented per family",
+
 				"exits" => "terminal states: every exit boundary with owner, kind, trigger, code",
+
 				"terminal" => "one terminal state: terminal <id>",
 
 				"capabilities" => "Store::Capability rows (compiled/feature/tokens), optional filter",
@@ -1745,6 +1836,10 @@ mod Commands {
 				"project" => "render Element Model projections from the store (+ receipt)",
 
 				"verify" => "artefact gate: manifest vs binary (+ receipt)",
+
+				"publish" => "generate the viewer container's Dockerfile and .dockerignore",
+
+				"run publish" => "build the viewer image and start it (docker)",
 			),
 		}
 	}

@@ -15,9 +15,9 @@
 //! ## What it refuses
 //!
 //! - A rewritten line: the text and the colour are the contract.
-//! - A logger: each line is a record, so it prints whether or not a log
-//!   backend was ever configured. The REPL is the surface that reads state;
-//!   these lines are the run's own account of itself.
+//! - A logger: each line is a record, so it prints whether or not a log backend
+//!   was ever configured. The REPL is the surface that reads state; these lines
+//!   are the run's own account of itself.
 
 pub mod Complete;
 

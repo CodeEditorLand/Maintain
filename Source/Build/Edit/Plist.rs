@@ -24,10 +24,12 @@
 
 use std::{collections::BTreeMap, fs, path::Path};
 
-use crate::Runtime::Report::{self, Word};
 use plist::{Dictionary, Value, XmlWriteOptions};
 
-use crate::Build::Error::Enum;
+use crate::{
+	Build::Error::Enum,
+	Runtime::Report::{self, Word},
+};
 
 /// Replace `LSEnvironment` in an `Info.plist` and report whether it changed.
 pub fn Fn(

@@ -25,15 +25,16 @@
 
 use std::{collections::HashMap, process::Stdio};
 
-use crate::Runtime::Report::{self, Word};
-
-use crate::Run::{
-	Argument::Struct as Argument,
-	Config::Struct as RunConfig,
-	Environment::{Resolve, Validate},
-	Error::{Enum, Result::Type},
-	Log::{Complete, HotReload, Start, Watch},
-	Profile::Entry::Struct as Profile,
+use crate::{
+	Run::{
+		Argument::Struct as Argument,
+		Config::Struct as RunConfig,
+		Environment::{Resolve, Validate},
+		Error::{Enum, Result::Type},
+		Log::{Complete, HotReload, Start, Watch},
+		Profile::Entry::Struct as Profile,
+	},
+	Runtime::Report::{self, Word},
 };
 
 /// Resolve the environment, validate it, and run the development server.

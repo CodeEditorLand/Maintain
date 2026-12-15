@@ -32,18 +32,19 @@ use std::{
 	process::{Command as ProcessCommand, Stdio},
 };
 
-use crate::Runtime::Report::{self, Word};
-
-use crate::Build::{
-	Argument::Struct,
-	Edit,
-	Environment,
-	Environment::Cocoon::Const as CocoonEsbuildDefineEnvironmentVariable,
-	Error::Enum,
-	Guard::Struct as Guard,
-	Manifest,
-	Target::Detect,
-	Text::{Pascal, Words},
+use crate::{
+	Build::{
+		Argument::Struct,
+		Edit,
+		Environment,
+		Environment::Cocoon::Const as CocoonEsbuildDefineEnvironmentVariable,
+		Error::Enum,
+		Guard::Struct as Guard,
+		Manifest,
+		Target::Detect,
+		Text::{Pascal, Words},
+	},
+	Runtime::Report::{self, Word},
 };
 
 /// The manifest a build renames.
@@ -525,7 +526,8 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 							Report::Detail(
 								Word::Note,
 								&[&format!(
-									"Forwarding Cargo features to `tauri build`: {}",
+									"Forwarding Cargo features to `tauri \
+									 build`: {}",
 									Features
 								)],
 							);

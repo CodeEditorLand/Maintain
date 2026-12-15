@@ -75,11 +75,12 @@ pub fn Fn(LandRoot:&Path, Targets:&[Scope::Struct]) -> Type<()> {
 
 	// Every tree is one file read and one comparison, and no tree depends on
 	// another, so the checks run on the pool and are reported in plan order.
-	let Checked = crate::Runtime::Pool::Fn(Targets, |Target:&Scope::Struct| {
-		Ok::<Result<(), String>, crate::Runtime::Error::Enum>(Check(
-			Target, &Active, &Wanted,
-		))
-	})?;
+	let Checked =
+		crate::Runtime::Pool::Fn(Targets, |Target:&Scope::Struct| {
+			Ok::<Result<(), String>, crate::Runtime::Error::Enum>(Check(
+				Target, &Active, &Wanted,
+			))
+		})?;
 
 	for (Target, Each) in Targets.iter().zip(Checked) {
 		match Each {
