@@ -884,6 +884,21 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Ok(())
 		},
 
+		Some(Enum::Viewer { Operation }) => {
+			let LandRoot = Resolve::Fn()?;
+
+			match Operation {
+				crate::Viewer::Verb::Enum::Publish => {
+					crate::Viewer::Publish::Fn(&LandRoot)
+				},
+
+				crate::Viewer::Verb::Enum::Run => {
+					crate::Viewer::Publish::Run(&LandRoot)
+				},
+			}
+			.map_err(crate::Runtime::Error::Enum::Refused)
+		},
+
 		Some(Enum::Debug) => {
 			let LandRoot = Resolve::Fn()?;
 

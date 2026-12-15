@@ -519,6 +519,16 @@ pub enum Enum {
 		Store:Option<String>,
 	},
 
+	/// Project or launch the REPLViewer container: a binary-only development
+	/// command, never a REPL command.
+	#[command(name = "Viewer")]
+	Viewer {
+		/// The viewer operation: Publish renders the container files, Run
+		/// builds the image and starts it with docker.
+		#[arg(value_enum)]
+		Operation:crate::Viewer::Verb::Enum,
+	},
+
 	/// Build Land from a named profile, or from the configuration CLI.
 	#[command(name = "Build")]
 	Build {
