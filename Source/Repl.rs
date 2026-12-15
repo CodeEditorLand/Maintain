@@ -158,6 +158,26 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 
 			"services" => List_Services(&Path, Words.get(1).copied())?,
 
+			"channel" => {
+				if Words.len() < 2 {
+					println!("usage: channel <id>");
+
+					continue;
+				}
+
+				let Rows = Store::Channel::Read(&Path)?;
+
+				let Found:Vec<_> = Rows.iter().filter(|Each| Each.Id == Words[1]).collect();
+
+				if Found.is_empty() {
+					println!("channel `{}` is absent", Words[1]);
+				}
+
+				for Each in Found {
+					println!("{} service={} side={} at {}:{}", Each.Id, Each.Service, Each.Side, Each.Module, Each.Line.unwrap_or(0));
+				}
+			},
+
 			"channels" => {
 				for Each in Store::Channel::Read(&Path)? {
 					println!("{:<32} {:<24} {:<8} {}", Each.Id, Each.Service, Each.Side, Each.Module);
@@ -637,6 +657,7 @@ fn Help() {
 	println!("  commands [filter]     derived VSCode commands (optional substring)");
 	println!("  services [filter]     derived VSCode services");
 	println!("  channels | conditions | proxies | schemas");
+	println!("  channel <id>          one channel (service, side, module:line)");
 	println!("  proxy <id>            one proxy (interface, side, module:line)");
 	println!("  machines              Store::Machine transitions");
 	println!("  advance <m> <from> <event>   pure machine advance");
