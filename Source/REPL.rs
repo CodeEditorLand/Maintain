@@ -26,7 +26,7 @@ use std::{
 	path::PathBuf,
 };
 
-pub mod CommitRepl;
+pub mod CommitREPL;
 
 pub mod Document;
 
@@ -70,7 +70,7 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 	let mut Watched =
 		Store::Change::Read(&Path).map(|Each| Each.len()).unwrap_or(0);
 
-	let mut Commit = CommitRepl::State::default();
+	let mut Commit = CommitREPL::State::default();
 
 	loop {
 		print!("{}", if Code_Mode { "code> " } else { "land> " });
@@ -204,7 +204,7 @@ fn Dispatch(
 
 	Watched:&mut usize,
 
-	Commit:&mut CommitRepl::State,
+	Commit:&mut CommitREPL::State,
 ) -> Result<(), String> {
 	match Words[0] {
 		"quit" | "exit" => return Ok(()),
@@ -1260,7 +1260,7 @@ fn Dispatch(
 		"commit" => {
 			match Words.get(1).copied() {
 				Some("on") => {
-					CommitRepl::Enable(Commit);
+					CommitREPL::Enable(Commit);
 
 					println!(
 						"commitrepl on - project output commits with git2 \
@@ -1269,7 +1269,7 @@ fn Dispatch(
 				},
 
 				Some("off") => {
-					CommitRepl::Disable(Commit);
+					CommitREPL::Disable(Commit);
 
 					println!("commitrepl off");
 				},
@@ -1326,7 +1326,7 @@ fn Dispatch(
 				let Message =
 					format!("project({}): {} file(s)", Words[1], Files.len());
 
-				match CommitRepl::Files(&Files, &Message) {
+				match CommitREPL::Files(&Files, &Message) {
 					Ok(Lines) => {
 						for Each in Lines {
 							println!("{Each}");
@@ -1894,7 +1894,7 @@ mod Commands {
 			Write(
 				"project" => "render Element Model projections from the store (+ receipt)",
 
-				"commit" => "CommitRepl: dev-only auto-commit of project output with git2 (on|off|status)",
+				"commit" => "CommitREPL: dev-only auto-commit of project output with git2 (on|off|status)",
 
 				"verify" => "artefact gate: manifest vs binary (+ receipt)",
 

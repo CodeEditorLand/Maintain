@@ -88,8 +88,8 @@ name = "Generated"
 path = "Test/Format/Generated.rs"
 
 [[test]]
-name = "CommitRepl"
-path = "Test/REPL/CommitRepl.rs"
+name = "CommitREPL"
+path = "Test/REPL/CommitREPL.rs"
 
 [build-dependencies]
 git2 = { workspace = true }

@@ -1,4 +1,4 @@
-//! # REPL::CommitRepl: dev-only auto-commit of the projections a `project` run wrote
+//! # REPL::CommitREPL: dev-only auto-commit of the projections a `project` run wrote
 //!
 //! ## What this is
 //!
@@ -34,12 +34,12 @@ use std::{
 
 /// The fixed identity: the commit is written by the store's projection
 /// observer, never by a person.
-const Name:&str = "Store";
+const Identity:&str = "Store";
 
 /// The fixed address beside the identity.
-const Email:&str = "Store@Editor.Land";
+const Address:&str = "Store@Editor.Land";
 
-/// The REPL's CommitRepl toggle.
+/// The REPL's CommitREPL toggle.
 #[derive(Debug, Default)]
 pub struct State {
 	pub Enabled:bool,
@@ -203,19 +203,19 @@ pub fn Commit(
 	// always produce the same commit id.
 	let Time = git2::Time::new(0, 0);
 
-	let Signature = git2::Signature::new(Name, Email, &Time)
+	let Signature = git2::Signature::new(Identity, Address, &Time)
 		.map_err(|Each| format!("git: signature: {Each}"))?;
 
 	let (Parent, Ref_Name) = match Handle.head() {
 		Ok(Current) => {
 			let Parent = Current.peel_to_commit().ok();
 
-			let Name = Current
+			let Ref = Current
 				.name()
 				.map_err(|Each| format!("git: head name: {Each}"))?
 				.to_string();
 
-			(Parent, Name)
+			(Parent, Ref)
 		},
 
 		Err(_) => {
@@ -223,13 +223,13 @@ pub fn Commit(
 				.find_reference("HEAD")
 				.map_err(|Each| format!("git: HEAD: {Each}"))?;
 
-			let Name = Symbolic
+			let Ref = Symbolic
 				.symbolic_target()
 				.map_err(|Each| format!("git: HEAD: {Each}"))?
 				.ok_or_else(|| String::from("git: HEAD is not symbolic"))?
 				.to_string();
 
-			(None, Name)
+			(None, Ref)
 		},
 	};
 
@@ -240,7 +240,7 @@ pub fn Commit(
 		.map_err(|Each| format!("git: commit: {Each}"))?;
 
 	Handle
-		.reference(&Ref_Name, Oid, true, "CommitRepl")
+		.reference(&Ref_Name, Oid, true, "CommitREPL")
 		.map_err(|Each| format!("git: move {Ref_Name}: {Each}"))?;
 
 	Ok(Some(Oid))

@@ -1,16 +1,16 @@
-//! # REPL::CommitRepl: only the projection bytes it names are committed
+//! # REPL::CommitREPL: only the projection bytes it names are committed
 //!
 //! ## What this is
 //!
 //! A scratch repository with two files, one named projection changed and one
-//! unrelated file edited and staged, and the assertions that `CommitRepl`
+//! unrelated file edited and staged, and the assertions that `CommitREPL`
 //! commits only the named file under `Store <Store@Editor.Land>`, leaves the
 //! other edit alone, makes no empty commit, and produces the same commit id
 //! for the same parent, tree and message.
 //!
 //! ## Why it exists
 //!
-//! CommitRepl is a development-only observer that replaces `git add . ; git
+//! CommitREPL is a development-only observer that replaces `git add . ; git
 //! commit` for projection output; the properties that matter are exactly the
 //! ones `git add .` breaks.
 
@@ -113,7 +113,7 @@ fn commits_only_the_named_projection_with_the_store_identity() {
 
 	let Target = Maintain::Repository::Open::Fn(&At).expect("open");
 
-	let Oid = Maintain::REPL::CommitRepl::Commit(
+	let Oid = Maintain::REPL::CommitREPL::Commit(
 		&Target,
 		&[At.join("Model/Changes.md")],
 		"project(Store): 1 file(s)",
@@ -125,15 +125,21 @@ fn commits_only_the_named_projection_with_the_store_identity() {
 
 	assert_eq!(Head.id(), Oid);
 
-	assert_eq!(Head.message(), Some("project(Store): 1 file(s)"));
+	assert_eq!(Head.message().expect("message"), "project(Store): 1 file(s)");
 
-	assert_eq!(Head.author().name(), Some("Store"));
+	assert_eq!(Head.author().name().expect("author name"), "Store");
 
-	assert_eq!(Head.author().email(), Some("Store@Editor.Land"));
+	assert_eq!(
+		Head.author().email().expect("author email"),
+		"Store@Editor.Land"
+	);
 
-	assert_eq!(Head.committer().name(), Some("Store"));
+	assert_eq!(Head.committer().name().expect("committer name"), "Store");
 
-	assert_eq!(Head.committer().email(), Some("Store@Editor.Land"));
+	assert_eq!(
+		Head.committer().email().expect("committer email"),
+		"Store@Editor.Land"
+	);
 
 	let Tree = Head.tree().expect("tree");
 
@@ -158,7 +164,7 @@ fn commits_only_the_named_projection_with_the_store_identity() {
 	);
 
 	// The same tree again produces no empty commit.
-	let Again = Maintain::REPL::CommitRepl::Commit(
+	let Again = Maintain::REPL::CommitREPL::Commit(
 		&Target,
 		&[At.join("Model/Changes.md")],
 		"project(Store): 1 file(s)",
@@ -192,7 +198,7 @@ fn same_parent_tree_and_message_is_the_same_static_commit() {
 
 	let Target_B = Maintain::Repository::Open::Fn(&Second).expect("open");
 
-	let Oid_A = Maintain::REPL::CommitRepl::Commit(
+	let Oid_A = Maintain::REPL::CommitREPL::Commit(
 		&Target_A,
 		&[First.join("Model/Changes.md")],
 		"project(Store): 1 file(s)",
@@ -200,7 +206,7 @@ fn same_parent_tree_and_message_is_the_same_static_commit() {
 	.expect("commit")
 	.expect("commit");
 
-	let Oid_B = Maintain::REPL::CommitRepl::Commit(
+	let Oid_B = Maintain::REPL::CommitREPL::Commit(
 		&Target_B,
 		&[Second.join("Model/Changes.md")],
 		"project(Store): 1 file(s)",
