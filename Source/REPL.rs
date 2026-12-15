@@ -168,6 +168,12 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 }
 
 fn Dispatch(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
+	if Store::Firewall::Classify(Words[0]).is_none() {
+		println!("refused: undeclared form `{}` (try `help`)", Words[0]);
+
+		return Ok(());
+	}
+
 	match Words[0] {
 		"quit" | "exit" => return Ok(()),
 
@@ -1094,56 +1100,9 @@ fn Dispatch(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 }
 
 fn Help() {
-	println!("commands:");
-	println!("  state                 counts: facts, model, machines, manifests");
-	println!("  capabilities [filter] Store::Capability rows (compiled/feature/tokens)");
-	println!("  capability <id>       one capability with its rail state, flag and subscription");
-	println!("  compositions          Store::Composition rows");
-	println!("  routes                Store::Route rows");
-	println!("  route <command>       one route with its rail state");
-	println!("  manifests             Store::Manifest rows");
-	println!("  commands [filter]     derived VSCode commands (optional substring)");
-	println!("  services [filter]     derived VSCode services");
-	println!("  service <id>          one service (symbol, side, dependents, module:line)");
-	println!("  channels | conditions | proxies | schemas");
-	println!("  channel <id>          one channel (service, side, module:line)");
-	println!("  proxy <id>            one proxy (interface, side, module:line)");
-	println!("  machines              Store::Machine transitions");
-	println!("  advance <m> <from> <event>   pure machine advance");
-	println!("  machine add <m> <from> <event> <to> <guard>   insert a transition");
-	println!("  rails                 reduce rails for the active selection (writes rails + touches)");
-	println!("  subscriptions         Store::Subscription rows");
-	println!("  touches               rail touch journal");
-	println!("  select <composition>  switch the active composition, reduce rails");
-	println!("  emulate               show cfg flags + route rails the build would use");
-	println!("  reducers              Store::Reducer rows (id, element, kind, reads, writes)");
-	println!("  features [filter]     Store::Feature rows (capability, reducer, macro, checks, rails)");
-	println!("  feature <id>          one feature with its rails resolved to states");
-	println!("  reduce <reducer>      run a registered reducer (Store::Reducer::Run)");
-	println!("  project <Element|all> render Element Model projections from the store (+ receipt)");
-	println!("  verify <composition> <binary>  artefact gate: manifest vs binary (+ receipt)");
-	println!("  manifest <composition> expected manifest from rails (included/forbidden)");
-	println!("  code                  typed code mode (or `: <form>` one-shot; see code help)");
-	println!("  type <Name>           one VSCode declaration (members, extends, holes)");
-	println!("  walk <Name>           meaning walk over Store::Schema (type -> members/extends -> types)");
-	println!("  selection             Store::Selection rows (active composition, destination)");
-	println!("  holes                 unresolved model items: feature type holes, stub routes, uncompiled capabilities");
-	println!("  diff                  rails + manifest drift against the reducer (emulator diff)");
-	println!("  eval <key>            the value behind a key: Element[/family] or Family/Id");
-	println!("  keys [family]         Store::Keys rows (derived key space: families + counts)");
-	println!("  key <needle>          keys whose id contains the needle (any family)");
-	println!("  checks                Store::Check rows (id, severity, subject, message)");
-	println!("  cascade               run reducers to fixed point (Rail::Reduce -> Manifest -> Check::Run)");
-	println!("  check                 run the checks (compiler-style diagnostics)");
-	println!("  diagnostics           last diagnostics");
-	println!("  reductions            reducer event journal");
-	println!("  reduction <reducer>   reductions for one reducer (seq, digest, touches)");
-	println!("  requirements [filter] Store::Requirement rows (id, status, predicate, subject, gate)");
-	println!("  receipts [filter]     Store::Receipt rows (element, id, rule, output, verdict, gate)");
-	println!("  telemetry on|off|status|endpoint <url>  OTLP traces + logs for this REPL session");
-	println!("  plans | changes");
-	println!("  quit | exit");
+	print!("{}", Store::Firewall::Help());
 }
+
 
 fn State(Path:&std::path::Path) -> Result<(), String> {
 	println!(
