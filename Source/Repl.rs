@@ -151,6 +151,104 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 				}
 			},
 
+			"rails" => {
+				let Active = Store::Selection::Active(&Path)?;
+
+				let Capabilities = Store::Capability::Read(&Path)?;
+
+				let Compositions = Store::Composition::Read(&Path)?;
+
+				let Routes = Store::Route::Read(&Path)?;
+
+				let Existing = Store::Rail::Read(&Path).unwrap_or_default();
+
+				let (Rails, Touches) = Store::Rail::Reduce(&Capabilities, &Compositions, &Routes, &Active.Composition, &Existing)?;
+
+				Store::Rail::Write(&Path, &Rails)?;
+
+				Store::Rail::Write_Touches(&Path, &Touches)?;
+
+				println!("{} rail(s), {} touch(es) for {}", Rails.len(), Touches.len(), Active.Composition);
+
+				for Each in Rails.iter().filter(|Each| Each.State == "On").take(16) {
+					println!("  {} = {} #{}", Each.Id, Each.State, Each.Seq);
+				}
+			},
+
+			"subscriptions" => {
+				for Each in Store::Subscription::Read(&Path)? {
+					println!("{:<24} {:<32} {:<12} {}", Each.Id, Each.Rail, Each.Consumer, Each.Detail);
+				}
+			},
+
+			"touches" => {
+				let Rows = Store::Rail::Read_Touches(&Path)?;
+
+				println!("{} touch(es)", Rows.len());
+
+				for Each in Rows.iter().rev().take(16) {
+					println!("  {:<44} {} {} #{}", Each.Rail, Each.Event, Each.State, Each.Seq);
+				}
+			},
+
+			"select" => {
+				if Words.len() < 2 {
+					println!("usage: select <composition>");
+
+					continue;
+				}
+
+				let Compositions = Store::Composition::Read(&Path)?;
+
+				if !Compositions.iter().any(|Each| Each.Id == Words[1]) {
+					println!("composition `{}` is absent", Words[1]);
+
+					continue;
+				}
+
+				let mut Rows = Store::Selection::Read(&Path).unwrap_or_default();
+
+				if Rows.is_empty() {
+					Rows = Store::Selection::Defaults();
+				}
+
+				for Each in Rows.iter_mut() {
+					if Each.Id == "Active" {
+						Each.Composition = Words[1].to_string();
+					}
+				}
+
+				Store::Selection::Write(&Path, &Rows)?;
+
+				let Capabilities = Store::Capability::Read(&Path)?;
+
+				let Routes = Store::Route::Read(&Path)?;
+
+				let Existing = Store::Rail::Read(&Path).unwrap_or_default();
+
+				let (Rails, Touches) = Store::Rail::Reduce(&Capabilities, &Compositions, &Routes, Words[1], &Existing)?;
+
+				Store::Rail::Write(&Path, &Rails)?;
+
+				Store::Rail::Write_Touches(&Path, &Touches)?;
+
+				println!("selected {} · {} rail(s), {} touch(es)", Words[1], Rails.len(), Touches.len());
+			},
+
+			"emulate" => {
+				let Rails = Store::Rail::Read(&Path).unwrap_or_default();
+
+				let Subscriptions = Store::Subscription::Read(&Path).unwrap_or_default();
+
+				println!("cfg flags:");
+
+				print!("{}", Store::Emit::Cfg_Flags_From(&Rails, &Subscriptions));
+
+				for Each in Rails.iter().filter(|Each| Each.Id.starts_with("Route/")) {
+					println!("route {:<44} {}", Each.Id.trim_start_matches("Route/"), Each.State);
+				}
+			},
+
 			"machines" => {
 				for Each in Store::Machine::Read(&Path)? {
 					println!("{}: {} --{}--> {} (guard {})", Each.Machine, Each.From, Each.Event, Each.To, Each.Guard);
@@ -211,6 +309,11 @@ fn Help() {
 	println!("  machines              Store::Machine transitions");
 	println!("  advance <m> <from> <event>   pure machine advance");
 	println!("  machine add <m> <from> <event> <to> <guard>   insert a transition");
+	println!("  rails                 reduce rails for the active selection (writes rails + touches)");
+	println!("  subscriptions         Store::Subscription rows");
+	println!("  touches               rail touch journal");
+	println!("  select <composition>  switch the active composition, reduce rails");
+	println!("  emulate               show cfg flags + route rails the build would use");
 	println!("  plans | changes");
 	println!("  quit | exit");
 }
