@@ -46,7 +46,7 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 			)
 		})?;
 
-		let Record = Record::Service::Type {
+		let Record = Store::Service::Type {
 			Id:Each.Id.clone(),
 
 			Symbol:Each.Symbol.clone(),
@@ -57,7 +57,11 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 
 			Dependents:Each.Dependents,
 
-			Resolution:Record::Service::Resolution {
+			Line:None,
+
+			SourceSha256:None,
+
+			Resolution:Store::Service::Resolution {
 				Mechanism:Resolution.Mechanism.clone(),
 
 				Module:Resolution.Module.clone(),
@@ -78,7 +82,7 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 	}
 
 	let Metadata = Record::Metadata::Type {
-		Schema:Record::Service::SCHEMA.to_string(),
+		Schema:Store::Service::SCHEMA.to_string(),
 
 		Scope:SCOPE.to_string(),
 
@@ -109,7 +113,7 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 
 	Entries.push((
 		Table::Metadata,
-		Table::MetadataKey.to_string(),
+		Table::Metadata_For("services"),
 		MetadataBytes,
 	));
 

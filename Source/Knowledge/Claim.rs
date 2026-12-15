@@ -20,7 +20,7 @@
 
 use std::path::Path;
 
-use crate::Knowledge::{Database, ReadOnly, Record};
+use crate::Knowledge::{Database, ReadOnly};
 use Store::Table;
 
 /// Declare one subscription.
@@ -34,15 +34,15 @@ pub fn Declare(
 	Kind:&str,
 
 	Variant:&str,
-) -> Result<Record::Claim::Type, String> {
+) -> Result<Store::Claim::Type, String> {
 	if Element == From {
 		return Err(format!(
 			"`{Element}` claims its own `{Kind}`: a consumer of its own output has no first round"
 		));
 	}
 
-	let Claim = Record::Claim::Type {
-		Schema:Record::Claim::SCHEMA.to_string(),
+	let Claim = Store::Claim::Type {
+		Schema:Store::Claim::SCHEMA.to_string(),
 
 		Element:Element.to_string(),
 
@@ -69,7 +69,7 @@ pub fn Declare(
 }
 
 /// Every declared subscription.
-pub fn All(Store:&Path) -> Result<Vec<Record::Claim::Type>, String> {
+pub fn All(Store:&Path) -> Result<Vec<Store::Claim::Type>, String> {
 	if !Store.is_file() {
 		return Err(format!("store absent: `{}`", Store.display()));
 	}
@@ -81,7 +81,7 @@ pub fn All(Store:&Path) -> Result<Vec<Record::Claim::Type>, String> {
 	let mut Out = Vec::with_capacity(Rows.len());
 
 	for (Key, Bytes) in Rows {
-		let Claim:Record::Claim::Type =
+		let Claim:Store::Claim::Type =
 			serde_json::from_slice(&Bytes).map_err(|Each| format!("claim `{Key}`: {Each}"))?;
 
 		Out.push(Claim);
