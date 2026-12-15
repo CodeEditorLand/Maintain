@@ -56,13 +56,15 @@ pub fn Fn(
 
 	let Rows = Store::Ask::Fn(Store)?;
 
-	let Input = Store::Query::Tables::Struct::new(&Database, Vec::new(), Vec::new(), Rows);
+	let Input = Store::Query::Tables::Struct::new(
+		&Database,
+		Vec::new(),
+		Vec::new(),
+		Rows,
+	);
 
 	let mut Out:Vec<Record::Artefact::Type> =
-		Store::Query::Artefact::All(&Database, Input)
-			.iter()
-			.map(Row)
-			.collect();
+		Store::Query::Artefact::All(&Database, Input).iter().map(Row).collect();
 
 	match Element {
 		Some(Wanted) => {
@@ -88,10 +90,20 @@ pub fn One(
 
 	let Rows = Store::Ask::Fn(Store)?;
 
-	let Input = Store::Query::Tables::Struct::new(&Database, Vec::new(), Vec::new(), Rows);
+	let Input = Store::Query::Tables::Struct::new(
+		&Database,
+		Vec::new(),
+		Vec::new(),
+		Rows,
+	);
 
-	Store::Query::Artefact::One(&Database, Input, Element.to_owned(), Kind.to_owned())
-		.as_ref()
-		.map(Row)
-		.ok_or_else(|| format!("no artefact published for `{Element}/{Kind}`"))
+	Store::Query::Artefact::One(
+		&Database,
+		Input,
+		Element.to_owned(),
+		Kind.to_owned(),
+	)
+	.as_ref()
+	.map(Row)
+	.ok_or_else(|| format!("no artefact published for `{Element}/{Kind}`"))
 }

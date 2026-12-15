@@ -69,7 +69,6 @@ use MaintainIntake::{
 	Request,
 	SCHEMA,
 };
-
 use Store::Table;
 
 use crate::{

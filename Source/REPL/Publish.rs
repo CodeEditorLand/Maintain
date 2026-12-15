@@ -24,8 +24,9 @@
 //!
 //! ## What it refuses
 //!
-//! - A hand-edited artefact: `publish` overwrites `Container/REPLViewer/Dockerfile`
-//!   from the document beside this file whenever the bytes differ.
+//! - A hand-edited artefact: `publish` overwrites
+//!   `Container/REPLViewer/Dockerfile` from the document beside this file
+//!   whenever the bytes differ.
 //! - A container that answers only on loopback: the document sets `HOST` to
 //!   `0.0.0.0`, because `topcoat::start` binds `127.0.0.1` when it is unset and
 //!   a published port would reach nothing.
@@ -42,7 +43,6 @@ use crate::Runtime::{
 	Project,
 	Report::{self, Word},
 };
-
 use super::Document;
 
 /// The directory the container's crate lives in, below the Land root.
@@ -97,9 +97,11 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 
 	let Compose_Path = LandRoot.join("Container/REPL.yaml");
 
-	let Dockerfile_Changed = Project::Write(&Dockerfile_Path, &Dockerfile_Text)?;
+	let Dockerfile_Changed =
+		Project::Write(&Dockerfile_Path, &Dockerfile_Text)?;
 
-	let Ignore_Changed = Project::Write(&At.join(".dockerignore"), Dockerignore)?;
+	let Ignore_Changed =
+		Project::Write(&At.join(".dockerignore"), Dockerignore)?;
 
 	let Compose_Changed = Project::Write(&Compose_Path, &Compose_Text)?;
 
