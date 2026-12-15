@@ -156,6 +156,26 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 
 			"commands" => List_Commands(&Path, Words.get(1).copied())?,
 
+			"service" => {
+				if Words.len() < 2 {
+					println!("usage: service <id>");
+
+					continue;
+				}
+
+				let Rows = Store::Service::Read(&Path)?;
+
+				let Found:Vec<_> = Rows.iter().filter(|Each| Each.Id == Words[1]).collect();
+
+				if Found.is_empty() {
+					println!("service `{}` is absent", Words[1]);
+				}
+
+				for Each in Found {
+					println!("{} symbol={} side={} dependents={} at {}:{}", Each.Id, Each.Symbol, Each.Side, Each.Dependents, Each.Module, Each.Line.unwrap_or(0));
+				}
+			},
+
 			"services" => List_Services(&Path, Words.get(1).copied())?,
 
 			"channel" => {
@@ -656,6 +676,7 @@ fn Help() {
 	println!("  manifests             Store::Manifest rows");
 	println!("  commands [filter]     derived VSCode commands (optional substring)");
 	println!("  services [filter]     derived VSCode services");
+	println!("  service <id>          one service (symbol, side, dependents, module:line)");
 	println!("  channels | conditions | proxies | schemas");
 	println!("  channel <id>          one channel (service, side, module:line)");
 	println!("  proxy <id>            one proxy (interface, side, module:line)");
