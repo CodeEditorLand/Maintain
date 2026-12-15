@@ -207,6 +207,12 @@ fn Keep(Base:&Path, At:&Path) -> bool {
 		return false;
 	}
 
+	// Generated Model projections are digest-pinned and never hand-edited;
+	// formatting them would break the *_current gates.
+	if Last.ends_with(".md") && Parts.iter().any(|Each| Each == "Model") {
+		return false;
+	}
+
 	!Vendored(&Parts)
 }
 
