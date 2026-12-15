@@ -148,10 +148,9 @@ fn MountainRoutes(LandRoot:&Path) -> Type<Vec<Route::Struct>> {
 
 	// Each request-arm file is its own read and regex pass, so the scan runs
 	// on the pool and the routes are merged in directory order.
-	let PerFile:Vec<Vec<Route::Struct>> =
-		crate::Runtime::Pool::Fn(&Paths, |At:&PathBuf| -> Type<
-			Vec<Route::Struct>,
-		> {
+	let PerFile:Vec<Vec<Route::Struct>> = crate::Runtime::Pool::Fn(
+		&Paths,
+		|At:&PathBuf| -> Type<Vec<Route::Struct>> {
 			let Text = match fs::read_to_string(At) {
 				Ok(Text) => Text,
 
@@ -175,7 +174,8 @@ fn MountainRoutes(LandRoot:&Path) -> Type<Vec<Route::Struct>> {
 			}
 
 			Ok(Out)
-		})?;
+		},
+	)?;
 
 	Ok(PerFile.into_iter().flatten().collect())
 }
@@ -261,10 +261,9 @@ fn FallbackRoutes(LandRoot:&Path) -> Type<Vec<Route::Struct>> {
 
 	// Each fallback file is its own read and regex pass, so the scan runs on
 	// the pool and the routes are merged in walk order.
-	let PerFile:Vec<Vec<Route::Struct>> =
-		crate::Runtime::Pool::Fn(&Found.Paths, |At:&PathBuf| -> Type<
-			Vec<Route::Struct>,
-		> {
+	let PerFile:Vec<Vec<Route::Struct>> = crate::Runtime::Pool::Fn(
+		&Found.Paths,
+		|At:&PathBuf| -> Type<Vec<Route::Struct>> {
 			let Text = match fs::read_to_string(At) {
 				Ok(Text) => Text,
 
@@ -284,7 +283,8 @@ fn FallbackRoutes(LandRoot:&Path) -> Type<Vec<Route::Struct>> {
 			}
 
 			Ok(Out)
-		})?;
+		},
+	)?;
 
 	Ok(PerFile.into_iter().flatten().collect())
 }

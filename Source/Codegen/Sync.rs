@@ -151,8 +151,9 @@ fn ScanHandlers(LandRoot:&Path) -> Type<Vec<Handler>> {
 
 	// Every file is its own read and regex pass, so the scan runs on the pool
 	// and the handler list is merged in walk order before the stable sort.
-	let PerFile:Vec<Vec<Handler>> =
-		crate::Runtime::Pool::Fn(&Paths, |At:&PathBuf| -> Type<Vec<Handler>> {
+	let PerFile:Vec<Vec<Handler>> = crate::Runtime::Pool::Fn(
+		&Paths,
+		|At:&PathBuf| -> Type<Vec<Handler>> {
 			match At.extension().and_then(|Each| Each.to_str()) {
 				Some("rs") => {},
 
@@ -179,7 +180,8 @@ fn ScanHandlers(LandRoot:&Path) -> Type<Vec<Handler>> {
 			}
 
 			Ok(Out)
-		})?;
+		},
+	)?;
 
 	let mut Out:Vec<Handler> = PerFile.into_iter().flatten().collect();
 
@@ -200,34 +202,33 @@ fn ScanChannels(LandRoot:&Path) -> Type<Vec<Channel>> {
 	// emitter list keep the order the sequential scan produced.
 	let MountainPaths = Walk(&LandRoot.join(Mountain));
 
-	let MountainFound:Vec<Vec<(String, String)>> =
-		crate::Runtime::Pool::Fn(
-			&MountainPaths,
-			|At:&PathBuf| -> Type<Vec<(String, String)>> {
-				match At.extension().and_then(|Each| Each.to_str()) {
-					Some("rs") => {},
+	let MountainFound:Vec<Vec<(String, String)>> = crate::Runtime::Pool::Fn(
+		&MountainPaths,
+		|At:&PathBuf| -> Type<Vec<(String, String)>> {
+			match At.extension().and_then(|Each| Each.to_str()) {
+				Some("rs") => {},
 
-					_ => return Ok(Vec::new()),
-				}
+				_ => return Ok(Vec::new()),
+			}
 
-				// A file that exists and cannot be read is a failure, not a
-				// skip: continuing would report a set missing whatever that
-				// file declares, and a drift check would then pass on a lie.
-				let Text = fs::read_to_string(At).map_err(|Cause| {
-					Enum::Manifest(format!("{}: {}", At.display(), Cause))
-				})?;
+			// A file that exists and cannot be read is a failure, not a
+			// skip: continuing would report a set missing whatever that
+			// file declares, and a drift check would then pass on a lie.
+			let Text = fs::read_to_string(At).map_err(|Cause| {
+				Enum::Manifest(format!("{}: {}", At.display(), Cause))
+			})?;
 
-				let Path = Relative(LandRoot, At);
+			let Path = Relative(LandRoot, At);
 
-				let mut Out:Vec<(String, String)> = Vec::new();
+			let mut Out:Vec<(String, String)> = Vec::new();
 
-				for Capture in Emitted.captures_iter(&Text) {
-					Out.push((Capture[1].to_string(), Path.clone()));
-				}
+			for Capture in Emitted.captures_iter(&Text) {
+				Out.push((Capture[1].to_string(), Path.clone()));
+			}
 
-				Ok(Out)
-			},
-		)?;
+			Ok(Out)
+		},
+	)?;
 
 	let SkyPaths = Walk(&LandRoot.join(Sky));
 

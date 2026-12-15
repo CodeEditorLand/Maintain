@@ -909,42 +909,109 @@ pub fn Tree(Source:&dyn Source) -> Corpus {
 		},
 	};
 
-	for Relative in Paths {
-		// A file this scanner has no language for is counted, not skipped: it
-		// never was a module, and listing every `.json` in `Skipped` would bury
-		// the modules that genuinely failed to parse.
-		match LanguageOf(&Relative) {
-			Ok(_) => {},
+	// Files are read in bounded chunks, then each chunk is parsed on the
+	// pool. The parse is the expensive half (an OXC pass per file) and does
+	// not touch the source again, so the reads stay sequential and ordered
+	// while the CPU work fans out. Chunks keep memory bounded and the merged
+	// module/skip order identical to a sequential pass.
+	const Chunk:usize = 64;
 
-			Err(_) => {
-				let Extension = Path::new(&Relative)
-					.extension()
-					.and_then(|Each| Each.to_str())
-					.unwrap_or("")
-					.to_ascii_lowercase();
+	let Revision = Source.Revision().to_string();
 
-				*Out.Ignored.entry(Extension).or_insert(0) += 1;
+	for Group in Paths.chunks(Chunk) {
+		let mut Items:Vec<Result<(String, String), Skip>> = Vec::new();
 
-				continue;
-			},
+		for Relative in Group {
+			// A file this scanner has no language for is counted, not skipped:
+			// it never was a module, and listing every `.json` in `Skipped`
+			// would bury the modules that genuinely failed to parse.
+			match LanguageOf(Relative) {
+				Ok(_) => {},
+
+				Err(_) => {
+					let Extension = Path::new(Relative)
+						.extension()
+						.and_then(|Each| Each.to_str())
+						.unwrap_or("")
+						.to_ascii_lowercase();
+
+					*Out.Ignored.entry(Extension).or_insert(0) += 1;
+
+					continue;
+				},
+			}
+
+			match Source.Read(Relative) {
+				Ok(It) => Items.push(Ok((Relative.clone(), It))),
+
+				Err(Cause) => {
+					Items
+						.push(Err(Skip { Path:Relative.clone(), Reason:Cause }))
+				},
+			}
 		}
 
-		let Text = match Source.Read(&Relative) {
-			Ok(It) => It,
+		let Parsed:Vec<(usize, Result<Report, String>)> = {
+			let Tasks:Vec<(usize, &String, &String)> = Items
+				.iter()
+				.enumerate()
+				.filter_map(|(Index, Each)| {
+					match Each {
+						Ok((Relative, Text)) => Some((Index, Relative, Text)),
 
-			Err(Cause) => {
-				Out.Skipped.push(Skip { Path:Relative, Reason:Cause });
+						Err(_) => None,
+					}
+				})
+				.collect();
 
-				continue;
-			},
+			crate::Runtime::Pool::Each(
+				&Tasks,
+				|(Index, Relative, Text):&(usize, &String, &String)| -> Result<
+					(usize, Result<Report, String>),
+					std::convert::Infallible,
+				> {
+					Ok((
+						*Index,
+						Fn(Text.as_str(), Relative.as_str(), &Revision),
+					))
+				},
+			)
+			.map(|Done| {
+				match Done {
+					Ok(Done) => Done,
+
+					Err(Never) => match Never {},
+				}
+			})
+			.unwrap_or_default()
 		};
 
-		match Fn(&Text, &Relative, Source.Revision()) {
-			Ok(It) => Out.Modules.push(It),
+		let mut ParsedIter = Parsed.into_iter();
 
-			Err(Cause) => {
-				Out.Skipped.push(Skip { Path:Relative, Reason:Cause })
-			},
+		for Each in Items {
+			match Each {
+				Err(Skip) => Out.Skipped.push(Skip),
+
+				Ok((Relative, _Text)) => {
+					match ParsedIter.next() {
+						Some((_, Ok(It))) => Out.Modules.push(It),
+
+						Some((_, Err(Cause))) => {
+							Out.Skipped
+								.push(Skip { Path:Relative, Reason:Cause })
+						},
+
+						None => {
+							Out.Skipped.push(Skip {
+								Path:Relative,
+								Reason:String::from(
+									"oracle: a module was not parsed",
+								),
+							})
+						},
+					}
+				},
+			}
 		}
 	}
 

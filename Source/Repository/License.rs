@@ -38,9 +38,9 @@ use std::path::Path;
 
 use crate::Runtime::{
 	Error::{Enum, Result::Type},
-	Walk::Entry::Struct as Entry,
 	Pool,
 	Report::{self, Word},
+	Walk::Entry::Struct as Entry,
 };
 
 /// The name GitHub recognises.

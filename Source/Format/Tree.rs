@@ -197,8 +197,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Target::Struct>> {
 		},
 	)?;
 
-	let mut Found:Vec<Target::Struct> =
-		PerFile.into_iter().flatten().collect();
+	let mut Found:Vec<Target::Struct> = PerFile.into_iter().flatten().collect();
 
 	Found.sort_by(|Left, Right| Left.Path.cmp(&Right.Path));
 

@@ -14,15 +14,12 @@
 //!
 //! ## What it refuses
 //!
-//! - A filtered count: `Scanned` counts every entry the walk reached,
-//!   including the ones the visitor refused.
+//! - A filtered count: `Scanned` counts every entry the walk reached, including
+//!   the ones the visitor refused.
 //! - A hidden order: when the caller asked for a sorted answer, `Paths` is
 //!   sorted and de-duplicated before it is returned.
 
-use std::{
-	path::PathBuf,
-	time::Duration,
-};
+use std::{path::PathBuf, time::Duration};
 
 /// One finished walk.
 pub struct Struct {

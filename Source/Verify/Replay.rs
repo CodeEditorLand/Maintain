@@ -76,11 +76,9 @@ pub fn Fn(A:&Path, B:&Path) -> Result<Report, Fault> {
 	// taken from those same bytes rather than re-reading the file.
 	let Ordered:Vec<String> = Keys.iter().map(|Each| (*Each).clone()).collect();
 
-	let Checked:Vec<Option<Divergence>> =
-		crate::Runtime::Pool::Each(&Ordered, |Key:&String| -> Result<
-			Option<Divergence>,
-			Fault,
-		> {
+	let Checked:Vec<Option<Divergence>> = crate::Runtime::Pool::Each(
+		&Ordered,
+		|Key:&String| -> Result<Option<Divergence>, Fault> {
 			let L = Left.get(Key);
 
 			let R = Right.get(Key);
@@ -108,7 +106,8 @@ pub fn Fn(A:&Path, B:&Path) -> Result<Report, Fault> {
 					}))
 				},
 			}
-		})?;
+		},
+	)?;
 
 	let mut Divergences = Vec::new();
 

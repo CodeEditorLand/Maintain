@@ -45,9 +45,10 @@ pub fn Fn(LandRoot:&Path, Resolved:&crate::Policy::Struct) -> Type<()> {
 	// are built on the pool and printed here in discovery order. A manifest
 	// that cannot be read still fails the pass with the first error in that
 	// order, which is the file a sequential pass would have named.
-	let Rows = crate::Runtime::Pool::Fn(&Found, |Each:&crate::Manifest::Struct| {
-		Identity(Each, Inherited.as_deref())
-	})?;
+	let Rows =
+		crate::Runtime::Pool::Fn(&Found, |Each:&crate::Manifest::Struct| {
+			Identity(Each, Inherited.as_deref())
+		})?;
 
 	for Row in Rows {
 		println!(

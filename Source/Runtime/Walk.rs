@@ -23,8 +23,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A central queue: subdirectories go to the worker's own deque; the
-//!   injector carries only the root, and peers steal through `crossbeam_deque`.
+//! - A central queue: subdirectories go to the worker's own deque; the injector
+//!   carries only the root, and peers steal through `crossbeam_deque`.
 //! - A spin when the queue is empty: a worker leaves only when every deque is
 //!   empty and the pending count is zero, so no directory can still be on its
 //!   way in.
@@ -34,8 +34,8 @@
 //! - A shared result vector: each worker collects its own paths and they are
 //!   merged once after the walk, so no entry pays for a result lock.
 //!
-//! Implementation detail: `Shared`, `Working` and `Next` are used by `Fn` alone.
-//! The two callbacks and the answer are the public surface.
+//! Implementation detail: `Shared`, `Working` and `Next` are used by `Fn`
+//! alone. The two callbacks and the answer are the public surface.
 
 pub mod Entry;
 
@@ -75,7 +75,8 @@ where
 
 	let mut Deques:Vec<Worker<(PathBuf, PathBuf)>> = Vec::with_capacity(Count);
 
-	let mut Stealers:Vec<Stealer<(PathBuf, PathBuf)>> = Vec::with_capacity(Count);
+	let mut Stealers:Vec<Stealer<(PathBuf, PathBuf)>> =
+		Vec::with_capacity(Count);
 
 	for _ in 0..Count {
 		let Local = Worker::new_fifo();
@@ -179,23 +180,26 @@ where
 		let mut Cursor = Identifier;
 
 		loop {
-			let (Directory, Relative) =
-				match Self::Next(&Local, self.Injector, self.Stealers, &mut Cursor)
-				{
-					Some(Work) => Work,
+			let (Directory, Relative) = match Self::Next(
+				&Local,
+				self.Injector,
+				self.Stealers,
+				&mut Cursor,
+			) {
+				Some(Work) => Work,
 
-					None => {
-						match self.Pending.load(Ordering::SeqCst) {
-							0 => break,
+				None => {
+					match self.Pending.load(Ordering::SeqCst) {
+						0 => break,
 
-							_ => {
-								std::thread::yield_now();
+						_ => {
+							std::thread::yield_now();
 
-								continue;
-							},
-						}
-					},
-				};
+							continue;
+						},
+					}
+				},
+			};
 
 			let _Working = Working(self.Pending);
 

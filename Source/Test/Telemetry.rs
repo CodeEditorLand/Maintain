@@ -237,14 +237,12 @@ fn Bundle(Name:&str, Directory:&Path, DryRun:bool) -> Type<(usize, usize)> {
 
 	// Every bundle file is one read and one pattern scan, so the checks run
 	// on the pool and the offenders are collected in walk order.
-	let Clean = crate::Runtime::Pool::Fn(
-		&Found.Paths,
-		|At:&PathBuf| -> Type<bool> {
+	let Clean =
+		crate::Runtime::Pool::Fn(&Found.Paths, |At:&PathBuf| -> Type<bool> {
 			let Bytes = fs::read(At).map_err(Enum::IO)?;
 
 			Ok(Hits(&Bytes).is_empty())
-		},
-	)?;
+		})?;
 
 	let Files = Found.Paths.len();
 
