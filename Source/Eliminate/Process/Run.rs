@@ -9,8 +9,8 @@
 //!
 //! Every selected file is its own document: read, parsed, rewritten and
 //! written back without reading any other. That is what makes the pass
-//! parallel - the files run on the pool, and the totals are added up in
-//! discovery order afterwards, so a report reads the same whichever worker
+//! parallel - the files run on the pool, and the report is written here, in
+//! discovery order, so what a reader sees does not depend on which worker
 //! finished first.
 //!
 //! A failure still stops the run rather than leaving the tree half rewritten:
@@ -23,8 +23,11 @@
 //! - A swallowed error: the first failure in discovery order propagates.
 //! - A shared counter: a file reports what it contributed, so no worker
 //!   touches another's totals.
+//! - A worker that prints: the pool owns the work, this module owns the order.
 
 use std::path::Path;
+
+use crate::Runtime::Report::{self, Word};
 
 /// Discover the files the pattern selects and rewrite each one.
 pub fn Fn(
@@ -44,12 +47,43 @@ pub fn Fn(
 
 	let mut Totals = crate::Eliminate::Stats::Struct::default();
 
-	for Each in Done {
+	for (FilePath, Each) in Files.iter().zip(Done) {
+		// `Pool::Each` already unwrapped the per-file results: it returns the
+		// first failure in discovery order and the values otherwise.
+		let (One, Preview) = Each;
+
+		match Options.Verbose {
+			true => {
+				let Count = format!("{} binding(s) inlined", One.BindingsInlined);
+
+				Report::Detail(
+					Word::Changed,
+					&[&FilePath.display().to_string(), &Count],
+				);
+			},
+
+			false => {},
+		}
+
+		// The preview is a file's whole text, not a record: it is printed as
+		// the block it is, once, in the order the plan collected the files.
+		match Preview {
+			Some(Text) => {
+				println!(
+					"--- {} (dry-run, not written) ---\n{}",
+					FilePath.display(),
+					Text
+				);
+			},
+
+			None => {},
+		}
+
 		Totals.FilesProcessed += 1;
 
-		Totals.FilesModified += Each.FilesModified;
+		Totals.FilesModified += One.FilesModified;
 
-		Totals.BindingsInlined += Each.BindingsInlined;
+		Totals.BindingsInlined += One.BindingsInlined;
 	}
 
 	Ok(Totals)

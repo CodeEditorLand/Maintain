@@ -23,14 +23,17 @@ use std::{fs, path::Path};
 
 /// Transform one file and write it back unless the pass is a dry run.
 ///
-/// The answer is what this file contributed, not a total: the pass runs over
-/// the tree on the pool, so a file counts itself and the caller adds the
-/// counts up in discovery order.
+/// The answer is what this file contributed, and - on a dry run - the text it
+/// would have written. Nothing is printed here: the pass runs on the pool, so
+/// the driver owns the order a reader sees.
 pub(super) fn Fn(
 	FilePath:&Path,
 
 	Options:&crate::Eliminate::Options::Struct,
-) -> crate::Eliminate::Result::Type<crate::Eliminate::Stats::Struct> {
+) -> crate::Eliminate::Result::Type<(
+	crate::Eliminate::Stats::Struct,
+	Option<String>,
+)> {
 	let Source = fs::read_to_string(FilePath)?;
 
 	let Transformed = match Options.Reformat {
@@ -53,7 +56,7 @@ pub(super) fn Fn(
 	})?;
 
 	let Some(Rewritten) = Transformed else {
-		return Ok(crate::Eliminate::Stats::Struct::default());
+		return Ok((crate::Eliminate::Stats::Struct::default(), None));
 	};
 
 	let Before = Source
@@ -68,33 +71,7 @@ pub(super) fn Fn(
 
 	let Removed = Before.saturating_sub(After);
 
-	match Options.Verbose {
-		true => {
-			log::info!(
-				"{}: {} binding(s) inlined",
-				FilePath.display(),
-				Removed
-			);
-		},
-
-		false => {},
-	}
-
-	match Options.DryRun {
-		true => {
-			log::info!(
-				"--- {} (dry-run, not written) ---\n{}",
-				FilePath.display(),
-				Rewritten
-			);
-		},
-
-		false => {
-			fs::write(FilePath, Rewritten)?;
-		},
-	}
-
-	Ok(crate::Eliminate::Stats::Struct {
+	let Contribution = crate::Eliminate::Stats::Struct {
 		// The caller counts the file as processed whether or not it changed;
 		// this value is what the transform itself contributed.
 		FilesProcessed:0,
@@ -102,5 +79,19 @@ pub(super) fn Fn(
 		FilesModified:1,
 
 		BindingsInlined:Removed,
-	})
+	};
+
+	match Options.DryRun {
+		true => {
+			// The preview is returned, not printed: the pass runs on the pool,
+			// so the driver is the only place a block can be written in order.
+			return Ok((Contribution, Some(Rewritten)));
+		},
+
+		false => {
+			fs::write(FilePath, Rewritten)?;
+		},
+	}
+
+	Ok((Contribution, None))
 }
