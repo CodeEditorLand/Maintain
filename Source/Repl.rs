@@ -486,6 +486,28 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 				println!("diff {}: {} drift(s)", Active.Composition, Drift);
 			},
 
+			"requirements" => {
+				let Rows = Store::Requirement::Read(&Path)?;
+
+				println!("{} requirement(s)", Rows.len());
+
+				for Each in &Rows {
+					println!("{:<32} {:<8} {:<24} {:<48} {}", Each.Id, Each.Status, Each.Predicate, Each.Subject, Each.Gate);
+				}
+			},
+
+			"receipts" => {
+				let Rows = Store::Receipt::Read(&Path)?;
+
+				println!("{} receipt(s)", Rows.len());
+
+				for Each in Rows.iter().rev().take(16) {
+					let Short:String = Each.Output.chars().take(12).collect();
+
+					println!("{:<10} {:<32} {:<22} {:<12} {:<10} {}", Each.Element, Each.Id, Each.Rule, Short, Each.Verdict, Each.Gate);
+				}
+			},
+
 			"machines" => {
 				for Each in Store::Machine::Read(&Path)? {
 					println!("{}: {} --{}--> {} (guard {})", Each.Machine, Each.From, Each.Event, Each.To, Each.Guard);
@@ -559,6 +581,8 @@ fn Help() {
 	println!("  check                 run the checks (compiler-style diagnostics)");
 	println!("  diagnostics           last diagnostics");
 	println!("  reductions            reducer event journal");
+	println!("  requirements          Store::Requirement rows (id, status, predicate, subject, gate)");
+	println!("  receipts              Store::Receipt rows (element, id, rule, output, verdict, gate)");
 	println!("  plans | changes");
 	println!("  quit | exit");
 }
