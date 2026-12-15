@@ -49,9 +49,7 @@ pub fn Fn(LandRoot:&Path, Resolved:&crate::Policy::Struct) -> Type<()> {
 		Identity(Each, Inherited.as_deref())
 	})?;
 
-	for (Each, Row) in Found.iter().zip(Rows) {
-		let _ = Each;
-
+	for Row in Rows {
 		println!(
 			"{}	{}	{}	{}",
 			Word(&Row.Kind),
