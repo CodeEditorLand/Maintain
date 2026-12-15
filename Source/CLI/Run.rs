@@ -743,7 +743,8 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			if Check && Changed {
 				eprintln!(
-					"template: an Element index is not what its templates render"
+					"template: an Element index is not what its templates \
+					 render"
 				);
 
 				std::process::exit(1);
