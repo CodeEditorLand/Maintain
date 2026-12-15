@@ -2054,6 +2054,67 @@ fn Dispatch(
 			}
 		},
 
+		"families" => {
+			for One in Store::Family::All() {
+				let Mode = match One.Keys {
+					Store::Family::Keys_Mode::Full => "Full",
+
+					Store::Family::Keys_Mode::Summary => "Summary",
+
+					Store::Family::Keys_Mode::None => "None",
+				};
+
+				println!(
+					"{} title={} rows={} keys={Mode}",
+					One.Name,
+					One.Title,
+					(One.Count)(&Path).unwrap_or(0)
+				);
+			}
+		},
+
+		"family" => {
+			let Some(Name) = Words.get(1) else {
+				println!("usage: family <Name>");
+
+				return Ok(());
+			};
+
+			match Store::Family::All()
+				.iter()
+				.find(|Each| Each.Name == &Name[..])
+			{
+				Some(One) => {
+					let Mode = match One.Keys {
+						Store::Family::Keys_Mode::Full => "Full",
+
+						Store::Family::Keys_Mode::Summary => "Summary",
+
+						Store::Family::Keys_Mode::None => "None",
+					};
+
+					println!(
+						"family {} schema={} title={} check={} keys={Mode} rows={}",
+						One.Name,
+						One.Schema,
+						One.Title,
+						One.Check,
+						(One.Count)(&Path).unwrap_or(0)
+					);
+
+					println!("  subject: {}", One.Subject);
+
+					println!("  fields: {}", One.Fields.join(", "));
+
+					println!("  reads: {}", One.Reads.join(", "));
+
+					println!("  message: {}", One.Message);
+				}
+
+				None => println!("family: '{Name}' is unknown"),
+			}
+		},
+
 		"advance" => {
 			if Words.len() < 5 {
 				println!("usage: advance <machine> <from> <event>");
@@ -2245,6 +2306,10 @@ mod Commands {
 				"references" => "Store::Reference rows: id, source, concepts, family (optional family filter)",
 
 				"digest" => "one family's canonical table digest: digest <Family>",
+
+				"families" => "every family descriptor: name, title, rows, keys mode",
+
+				"family" => "one family descriptor: family <Name>",
 
 				"reference" => "one Store::Reference row: reference <id>",
 
