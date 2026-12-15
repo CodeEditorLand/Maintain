@@ -147,32 +147,41 @@ fn ScanHandlers(LandRoot:&Path) -> Type<Vec<Handler>> {
 
 	let Pattern = Compile(r"pub\s+async\s+fn\s+(handle_[a-zA-Z0-9_]+)\s*\(")?;
 
-	let mut Out:Vec<Handler> = Vec::new();
+	let Paths = Walk(&Directory);
 
-	for At in Walk(&Directory) {
-		match At.extension().and_then(|Each| Each.to_str()) {
-			Some("rs") => {},
+	// Every file is its own read and regex pass, so the scan runs on the pool
+	// and the handler list is merged in walk order before the stable sort.
+	let PerFile:Vec<Vec<Handler>> =
+		crate::Runtime::Pool::Fn(&Paths, |At:&PathBuf| -> Type<Vec<Handler>> {
+			match At.extension().and_then(|Each| Each.to_str()) {
+				Some("rs") => {},
 
-			_ => continue,
-		}
+				_ => return Ok(Vec::new()),
+			}
 
-		// A file that exists and cannot be read is a failure, not a skip:
-		// continuing would report a set missing whatever that file declares,
-		// and a drift check would then pass on a lie.
-		let Text = fs::read_to_string(&At).map_err(|Cause| {
-			Enum::Manifest(format!("{}: {}", At.display(), Cause))
+			// A file that exists and cannot be read is a failure, not a
+			// skip: continuing would report a set missing whatever that file
+			// declares, and a drift check would then pass on a lie.
+			let Text = fs::read_to_string(At).map_err(|Cause| {
+				Enum::Manifest(format!("{}: {}", At.display(), Cause))
+			})?;
+
+			let mut Out:Vec<Handler> = Vec::new();
+
+			for Capture in Pattern.captures_iter(&Text) {
+				let Function = Capture[1].to_string();
+
+				Out.push(Handler {
+					WireName:Wire(&Function),
+					FunctionName:Function,
+					File:Relative(LandRoot, At),
+				});
+			}
+
+			Ok(Out)
 		})?;
 
-		for Capture in Pattern.captures_iter(&Text) {
-			let Function = Capture[1].to_string();
-
-			Out.push(Handler {
-				WireName:Wire(&Function),
-				FunctionName:Function,
-				File:Relative(LandRoot, &At),
-			});
-		}
-	}
+	let mut Out:Vec<Handler> = PerFile.into_iter().flatten().collect();
 
 	Out.sort_by(|Left, Right| Left.WireName.cmp(&Right.WireName));
 
@@ -186,55 +195,91 @@ fn ScanChannels(LandRoot:&Path) -> Type<Vec<Channel>> {
 
 	let Listen = Compile(r#"listen\s*\(\s*\x22(sky://[^\x22]+)\x22"#)?;
 
+	// Each file is read and scanned on the pool; the per-file captures are
+	// merged below in walk order, so the channel map and each channel's
+	// emitter list keep the order the sequential scan produced.
+	let MountainPaths = Walk(&LandRoot.join(Mountain));
+
+	let MountainFound:Vec<Vec<(String, String)>> =
+		crate::Runtime::Pool::Fn(
+			&MountainPaths,
+			|At:&PathBuf| -> Type<Vec<(String, String)>> {
+				match At.extension().and_then(|Each| Each.to_str()) {
+					Some("rs") => {},
+
+					_ => return Ok(Vec::new()),
+				}
+
+				// A file that exists and cannot be read is a failure, not a
+				// skip: continuing would report a set missing whatever that
+				// file declares, and a drift check would then pass on a lie.
+				let Text = fs::read_to_string(At).map_err(|Cause| {
+					Enum::Manifest(format!("{}: {}", At.display(), Cause))
+				})?;
+
+				let Path = Relative(LandRoot, At);
+
+				let mut Out:Vec<(String, String)> = Vec::new();
+
+				for Capture in Emitted.captures_iter(&Text) {
+					Out.push((Capture[1].to_string(), Path.clone()));
+				}
+
+				Ok(Out)
+			},
+		)?;
+
+	let SkyPaths = Walk(&LandRoot.join(Sky));
+
+	let SkyFound:Vec<Vec<String>> = crate::Runtime::Pool::Fn(
+		&SkyPaths,
+		|At:&PathBuf| -> Type<Vec<String>> {
+			match At.extension().and_then(|Each| Each.to_str()) {
+				Some("ts") | Some("tsx") => {},
+
+				_ => return Ok(Vec::new()),
+			}
+
+			// A file that exists and cannot be read is a failure, not a skip:
+			// continuing would report a set missing whatever that file
+			// declares, and a drift check would then pass on a lie.
+			let Text = fs::read_to_string(At).map_err(|Cause| {
+				Enum::Manifest(format!("{}: {}", At.display(), Cause))
+			})?;
+
+			let mut Out:Vec<String> = Vec::new();
+
+			for Capture in Listen.captures_iter(&Text) {
+				Out.push(Capture[1].to_string());
+			}
+
+			Ok(Out)
+		},
+	)?;
+
 	let mut Found:BTreeMap<String, Channel> = BTreeMap::new();
 
-	for At in Walk(&LandRoot.join(Mountain)) {
-		match At.extension().and_then(|Each| Each.to_str()) {
-			Some("rs") => {},
-
-			_ => continue,
-		}
-
-		// A file that exists and cannot be read is a failure, not a skip:
-		// continuing would report a set missing whatever that file declares,
-		// and a drift check would then pass on a lie.
-		let Text = fs::read_to_string(&At).map_err(|Cause| {
-			Enum::Manifest(format!("{}: {}", At.display(), Cause))
-		})?;
-
-		for Capture in Emitted.captures_iter(&Text) {
-			let Name = Capture[1].to_string();
-
+	for File in MountainFound {
+		for (Name, Path) in File {
 			let Entry = Found.entry(Name.clone()).or_insert(Channel {
 				Name,
+
 				EmittedFrom:Vec::new(),
+
 				ListenedFromSky:false,
 			});
 
-			Entry.EmittedFrom.push(Relative(LandRoot, &At));
+			Entry.EmittedFrom.push(Path);
 		}
 	}
 
-	for At in Walk(&LandRoot.join(Sky)) {
-		match At.extension().and_then(|Each| Each.to_str()) {
-			Some("ts") | Some("tsx") => {},
-
-			_ => continue,
-		}
-
-		// A file that exists and cannot be read is a failure, not a skip:
-		// continuing would report a set missing whatever that file declares,
-		// and a drift check would then pass on a lie.
-		let Text = fs::read_to_string(&At).map_err(|Cause| {
-			Enum::Manifest(format!("{}: {}", At.display(), Cause))
-		})?;
-
-		for Capture in Listen.captures_iter(&Text) {
-			let Name = Capture[1].to_string();
-
+	for File in SkyFound {
+		for Name in File {
 			let Entry = Found.entry(Name.clone()).or_insert(Channel {
 				Name,
+
 				EmittedFrom:Vec::new(),
+
 				ListenedFromSky:false,
 			});
 

@@ -30,7 +30,11 @@
 //! `PushList`, `Compile`, `Relative`, `Differs` and `Write` are used by `Fn`
 //! alone.
 
-use std::{collections::BTreeSet, fs, path::Path};
+use std::{
+	collections::BTreeSet,
+	fs,
+	path::{Path, PathBuf},
+};
 
 use regex::Regex;
 
@@ -129,51 +133,51 @@ fn MountainRoutes(LandRoot:&Path) -> Type<Vec<Route::Struct>> {
 
 	let Name = Compile(r#""([A-Za-z$._:]+)""#)?;
 
-	let mut Out:Vec<Route::Struct> = Vec::new();
-
 	let Entries = match fs::read_dir(&Directory) {
 		Ok(Entries) => Entries,
 
-		Err(_) => return Ok(Out),
+		Err(_) => return Ok(Vec::new()),
 	};
 
-	for Each in Entries {
-		let Entry = match Each {
-			Ok(Entry) => Entry,
+	let Paths:Vec<PathBuf> = Entries
+		.filter_map(|Each| Each.ok().map(|Entry| Entry.path()))
+		.filter(|At| {
+			At.extension().and_then(|Each| Each.to_str()) == Some("rs")
+		})
+		.collect();
 
-			Err(_) => continue,
-		};
+	// Each request-arm file is its own read and regex pass, so the scan runs
+	// on the pool and the routes are merged in directory order.
+	let PerFile:Vec<Vec<Route::Struct>> =
+		crate::Runtime::Pool::Fn(&Paths, |At:&PathBuf| -> Type<
+			Vec<Route::Struct>,
+		> {
+			let Text = match fs::read_to_string(At) {
+				Ok(Text) => Text,
 
-		let At = Entry.path();
+				Err(_) => return Ok(Vec::new()),
+			};
 
-		match At.extension().and_then(|Each| Each.to_str()) {
-			Some("rs") => {},
+			let mut Out:Vec<Route::Struct> = Vec::new();
 
-			_ => continue,
-		}
+			for Each in Text.lines() {
+				if !Line.is_match(Each) {
+					continue;
+				}
 
-		let Text = match fs::read_to_string(&At) {
-			Ok(Text) => Text,
-
-			Err(_) => continue,
-		};
-
-		for Each in Text.lines() {
-			if !Line.is_match(Each) {
-				continue;
+				for Capture in Name.captures_iter(Each) {
+					Out.push(Route::Struct {
+						Name:Capture[1].to_string(),
+						Path:Relative(LandRoot, At),
+						Component:"Mountain".to_string(),
+					});
+				}
 			}
 
-			for Capture in Name.captures_iter(Each) {
-				Out.push(Route::Struct {
-					Name:Capture[1].to_string(),
-					Path:Relative(LandRoot, &At),
-					Component:"Mountain".to_string(),
-				});
-			}
-		}
-	}
+			Ok(Out)
+		})?;
 
-	Ok(Out)
+	Ok(PerFile.into_iter().flatten().collect())
 }
 
 /// The tier-2 exports the stock lift file declares.
@@ -247,8 +251,6 @@ fn FallbackRoutes(LandRoot:&Path) -> Type<Vec<Route::Struct>> {
 	let Export =
 		Compile(r"^export (?:async function|function) ([A-Za-z][A-Za-z0-9]+)")?;
 
-	let mut Out:Vec<Route::Struct> = Vec::new();
-
 	let Found = crate::Runtime::Walk::Fn(
 		&Directory,
 		|_:&Entry| true,
@@ -257,25 +259,34 @@ fn FallbackRoutes(LandRoot:&Path) -> Type<Vec<Route::Struct>> {
 		},
 	);
 
-	for At in &Found.Paths {
-		let Text = match fs::read_to_string(At) {
-			Ok(Text) => Text,
+	// Each fallback file is its own read and regex pass, so the scan runs on
+	// the pool and the routes are merged in walk order.
+	let PerFile:Vec<Vec<Route::Struct>> =
+		crate::Runtime::Pool::Fn(&Found.Paths, |At:&PathBuf| -> Type<
+			Vec<Route::Struct>,
+		> {
+			let Text = match fs::read_to_string(At) {
+				Ok(Text) => Text,
 
-			Err(_) => continue,
-		};
+				Err(_) => return Ok(Vec::new()),
+			};
 
-		for Each in Text.lines() {
-			for Capture in Export.captures_iter(Each) {
-				Out.push(Route::Struct {
-					Name:Capture[1].to_string(),
-					Path:Relative(LandRoot, At),
-					Component:"Cocoon".to_string(),
-				});
+			let mut Out:Vec<Route::Struct> = Vec::new();
+
+			for Each in Text.lines() {
+				for Capture in Export.captures_iter(Each) {
+					Out.push(Route::Struct {
+						Name:Capture[1].to_string(),
+						Path:Relative(LandRoot, At),
+						Component:"Cocoon".to_string(),
+					});
+				}
 			}
-		}
-	}
 
-	Ok(Out)
+			Ok(Out)
+		})?;
+
+	Ok(PerFile.into_iter().flatten().collect())
 }
 
 /// The names one tier owns, deduplicated and sorted.
