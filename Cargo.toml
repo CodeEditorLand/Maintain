@@ -113,6 +113,10 @@ Syntax = { path = "../../Shared/Syntax" }
 # The store's schema. Maintain keeps the verbs; the table names live below every
 # Element so an Element can poll the same tables.
 Store = { path = "../../Shared/Store" }
+
+# The shared REPL capability: telemetry pipe below every Element; only the
+# REPL flips it on live.
+REPL = { path = "../../Shared/REPL" }
 plist = { workspace = true }
 prettyplease = { workspace = true }
 proc-macro2 = { workspace = true }

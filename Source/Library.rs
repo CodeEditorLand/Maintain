@@ -106,8 +106,6 @@ pub mod Runtime;
 
 pub mod Script;
 
-pub mod Telemetry;
-
 pub mod Test;
 
 pub mod Transfer;

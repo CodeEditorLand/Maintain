@@ -37,7 +37,7 @@ fn Store_Path(Store:Option<String>) -> Result<PathBuf, String> {
 pub fn Fn(Store:Option<String>) -> Result<(), String> {
 	let Path = Store_Path(Store)?;
 
-	crate::Telemetry::Begin();
+	REPL::Telemetry::Begin();
 
 	println!("Land REPL - store {}", Path.display());
 
@@ -85,7 +85,7 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 
 			let Outcome = crate::Code::Eval(&Path, &Trimmed);
 
-			crate::Telemetry::Record(
+			REPL::Telemetry::Record(
 				"code",
 				&[&Trimmed],
 				Started.elapsed(),
@@ -104,7 +104,7 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 
 			let Outcome = crate::Code::Eval(&Path, Rest);
 
-			crate::Telemetry::Record(
+			REPL::Telemetry::Record(
 				":",
 				&[Rest],
 				Started.elapsed(),
@@ -144,7 +144,7 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 
 		let Outcome = Dispatch(&Path, &Words);
 
-		crate::Telemetry::Record(
+		REPL::Telemetry::Record(
 			&Words[0],
 			&Words[1..],
 			Started.elapsed(),
@@ -152,17 +152,17 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 		);
 
 		if let Err(Why) = Outcome {
-			crate::Telemetry::End();
+			REPL::Telemetry::End();
 
-			crate::Telemetry::Flush();
+			REPL::Telemetry::Flush();
 
 			return Err(Why);
 		}
 	}
 
-	crate::Telemetry::End();
+	REPL::Telemetry::End();
 
-	crate::Telemetry::Flush();
+	REPL::Telemetry::Flush();
 
 	Ok(())
 }
@@ -641,9 +641,18 @@ fn Dispatch(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 			},
 
 			"features" => {
+				let Filter = Words.get(1).copied().unwrap_or("").to_lowercase();
+
 				let Rows = Store::Feature::Read(&Path).unwrap_or_default();
 
 				for Each in Rows {
+					if !Filter.is_empty()
+						&& !Each.Id.to_lowercase().contains(&Filter)
+						&& !Each.Element.to_lowercase().contains(&Filter)
+					{
+						continue;
+					}
+
 					println!("{:<16} {:<10} capability={} reducer={} macro={} checks={} rails={}", Each.Id, Each.Element, Each.Capability, Each.Reducer, Each.Macro, Each.Checks.join(","), Each.Rails.join(","));
 				}
 			},
@@ -833,25 +842,25 @@ fn Dispatch(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 			"telemetry" => {
 				match Words.get(1).copied() {
 					Some("on") => {
-						crate::Telemetry::Set(true);
+						REPL::Telemetry::Set(true);
 
-						println!("telemetry on · {}", crate::Telemetry::Endpoint());
+						println!("telemetry on · {}", REPL::Telemetry::Endpoint());
 					},
 
 					Some("off") => {
-						crate::Telemetry::Set(false);
+						REPL::Telemetry::Set(false);
 
 						println!("telemetry off");
 					},
 
 					Some("status") | None => {
-						let State = match crate::Telemetry::Enabled() {
+						let State = match REPL::Telemetry::Enabled() {
 							true => "on",
 
 							false => "off",
 						};
 
-						println!("telemetry {} · {}", State, crate::Telemetry::Endpoint());
+						println!("telemetry {} · {}", State, REPL::Telemetry::Endpoint());
 					},
 
 					Some(Other) => println!("usage: telemetry on|off|status (got `{Other}`)"),
@@ -887,7 +896,7 @@ fn Help() {
 	println!("  select <composition>  switch the active composition, reduce rails");
 	println!("  emulate               show cfg flags + route rails the build would use");
 	println!("  reducers              Store::Reducer rows (id, element, kind, reads, writes)");
-	println!("  features              Store::Feature rows (capability, reducer, macro, checks, rails)");
+	println!("  features [filter]     Store::Feature rows (capability, reducer, macro, checks, rails)");
 	println!("  feature <id>          one feature with its rails resolved to states");
 	println!("  reduce <reducer>      run Rail::Reduce | Manifest::Derive_From_Rails | Check::Run");
 	println!("  manifest <composition> expected manifest from rails (included/forbidden)");
