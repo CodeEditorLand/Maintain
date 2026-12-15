@@ -163,8 +163,6 @@ fn Execute(
 
 	Start::Fn(&Command.join(" "));
 
-	debug!("Executing: {} {:?}", Program, Args);
-
 	let Status = std::process::Command::new(Program)
 		.args(Args)
 		.stdin(Stdio::inherit())
