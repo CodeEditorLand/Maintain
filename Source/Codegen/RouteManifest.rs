@@ -53,10 +53,10 @@ const Mountain:&str =
 
 /// The one file the stock lifts live in.
 const StockLift:&str =
-	"Element/Cocoon/Source/Services/Handler/VscodeAPI/StockLift.ts";
+	"Element/Cocoon/Source/Services/Handler/VSCodeAPI/StockLift.ts";
 
 /// The directory the bespoke fallbacks live in.
-const Fallback:&str = "Element/Cocoon/Source/Services/Handler/VscodeAPI";
+const Fallback:&str = "Element/Cocoon/Source/Services/Handler/VSCodeAPI";
 
 /// The generated manifest.
 const Manifest:&str = "Element/Cocoon/Source/Generated/RouteManifest.ts";
@@ -339,10 +339,10 @@ fn RenderManifest(Routes:&[Route::Struct]) -> String {
 		"//   StockLiftExports      tier 2. Pure functions lifted from ",
 		"stock\n",
 		"//                         VS Code via Element/Cocoon/Source/",
-		"Services/Handler/VscodeAPI/StockLift.ts\n",
+		"Services/Handler/VSCodeAPI/StockLift.ts\n",
 		"//   BespokeCocoonMethods  tier 3. Hand-rolled Node fallbacks\n",
 		"//                         discovered in files named ",
-		"<Method>Fallback.ts under the VscodeAPI tree.\n",
+		"<Method>Fallback.ts under the VSCodeAPI tree.\n",
 		"//\n",
 		"// Tier 4 (unavailable) is implicit: any method not in tiers 1-3 ",
 		"MUST\n",

@@ -625,15 +625,15 @@ fn MountainStdoutStringInlined() {
 	);
 }
 
-/// UpdateScmGroup.rs: `ResourceStates` Vec inlined into a `json!` macro arg.
+/// UpdateSCMGroup.rs: `ResourceStates` Vec inlined into a `json!` macro arg.
 #[test]
 fn MountainResourceStatesIntoJSONMacro() {
 	assert_eliminates(
 		r#"pub async fn Fn(
             Service: &CocoonServiceImpl,
 
-            Request: UpdateScmGroupRequest,
-        ) -> Result<Response<UpdateScmGroupResponse>, Status> {
+            Request: UpdateSCMGroupRequest,
+        ) -> Result<Response<UpdateSCMGroupResponse>, Status> {
             let ResourceStates: Vec<serde_json::Value> = Request
                 .resource_states
                 .iter()
@@ -646,13 +646,13 @@ fn MountainResourceStatesIntoJSONMacro() {
                 json!({ "groupId": Request.group_id, "resourceStates": ResourceStates }),
             );
 
-            Ok(Response::new(UpdateScmGroupResponse {}))
+            Ok(Response::new(UpdateSCMGroupResponse {}))
         }"#,
 		r#"pub async fn Fn(
             Service: &CocoonServiceImpl,
 
-            Request: UpdateScmGroupRequest,
-        ) -> Result<Response<UpdateScmGroupResponse>, Status> {
+            Request: UpdateSCMGroupRequest,
+        ) -> Result<Response<UpdateSCMGroupResponse>, Status> {
             let _ = Service.environment.ApplicationHandle.emit(
                 "sky://scm/updateGroup",
 
@@ -663,7 +663,7 @@ fn MountainResourceStatesIntoJSONMacro() {
                     .collect() }),
             );
 
-            Ok(Response::new(UpdateScmGroupResponse {}))
+            Ok(Response::new(UpdateSCMGroupResponse {}))
         }"#,
 	);
 }
