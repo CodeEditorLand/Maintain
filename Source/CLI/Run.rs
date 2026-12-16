@@ -26,6 +26,28 @@ use crate::{
 /// Dispatch one parsed verb to the context that owns it.
 pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 	match Verb {
+		Some(Enum::Explore { Store }) => {
+			let LandRoot = Resolve::Fn()?;
+
+			let Store = Store.unwrap_or_else(|| {
+				LandRoot
+					.join("Target")
+					.join("Knowledge.redb")
+					.display()
+					.to_string()
+			});
+
+			let Row = crate::Knowledge::Round::Advance(std::path::Path::new(&Store))
+				.map_err(crate::Runtime::Error::Enum::Knowledge)?;
+
+			println!(
+				"round {} input={} state={} settled={}",
+				Row.Round, Row.Input, Row.State, Row.Settled
+			);
+
+			Ok(())
+		},
+
 		Some(Enum::Claim { Element, From, Kind, Variant, Store }) => {
 			let LandRoot = Resolve::Fn()?;
 

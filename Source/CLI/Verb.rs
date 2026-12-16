@@ -510,6 +510,14 @@ pub enum Enum {
 	#[command(name = "Debug")]
 	Debug,
 
+	/// Run one loop round: compute the input digest and state hash, append a Round row.
+	#[command(name = "Explore")]
+	Explore {
+		/// The store to read and write, or Target/Knowledge.redb under the Land root.
+		#[arg(long = "Store")]
+		Store:Option<String>,
+	},
+
 	/// Live REPL over the Knowledge store: query facts, rails, machines; insert
 	/// machines; advance reducers as you develop.
 	#[command(name = "REPL")]
