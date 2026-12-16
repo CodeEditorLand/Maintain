@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! The name of the first workbench flag that is on, in the fixed order
-//! `Browser`, `Wind`, `Mountain`, `Electron`.
+//! declared by `NAMES` (`Browser`, `Wind`, `Mountain`, `Electron`).
 //!
 //! ## What it refuses
 //!

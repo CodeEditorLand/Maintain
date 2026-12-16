@@ -8,7 +8,8 @@
 //! ## What it refuses
 //!
 //! - A renamed prefix: every prefix is the shipped spelling.
-//! - A dropped workbench: the five workbench flags are named.
+//! - A dropped workbench: the workbench flags come from the one workbench
+//!   registry.
 
 use std::collections::HashMap;
 
