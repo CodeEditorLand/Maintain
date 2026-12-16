@@ -160,12 +160,23 @@ pub(crate) fn Dispatch(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-	match Words[0] {
-		"quit" | "exit" => return Ok(()),
+	let Form = match crate::REPL::Commands::Classify(Words[0]) {
+		Some(Each) => Each,
 
-		"help" => Help(),
+		None => {
+			println!("unknown command `{}`; type `help`", Words[0]);
 
-		"watch" => {
+			return Ok(());
+		},
+	};
+
+	match Form {
+		crate::REPL::Commands::Form::Quit
+		| crate::REPL::Commands::Form::Exit => return Ok(()),
+
+		crate::REPL::Commands::Form::Help => Help(),
+
+		crate::REPL::Commands::Form::Watch => {
 			let Rows = Store::Change::Read(&Path)?;
 
 			if Rows.len() <= *Watched {
@@ -184,7 +195,7 @@ pub(crate) fn Dispatch(
 			*Watched = Rows.len();
 		},
 
-		"exits" => {
+		crate::REPL::Commands::Form::Exits => {
 			let Filter = Words.get(1).copied().unwrap_or("").to_lowercase();
 
 			let Rows = Store::Terminal::Read(&Path).unwrap_or_default();
@@ -207,7 +218,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"terminal" => {
+		crate::REPL::Commands::Form::Terminal => {
 			if Words.len() < 2 {
 				println!("usage: terminal <id>");
 
@@ -235,7 +246,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"errors" => {
+		crate::REPL::Commands::Form::Errors => {
 			let Rows = Store::Error::Read(&Path).unwrap_or_default();
 
 			println!("{} error contract(s)", Rows.len());
@@ -253,7 +264,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"ipc" => {
+		crate::REPL::Commands::Form::Ipc => {
 			let Channels = Store::Channel::Read(&Path).unwrap_or_default();
 
 			let Proxies = Store::Proxy::Read(&Path).unwrap_or_default();
@@ -282,7 +293,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"position" => {
+		crate::REPL::Commands::Form::Position => {
 			// The stored Position table (derived by Position::Derive) answers
 			// first; the live computation below is the fallback before it has
 			// been written.
@@ -365,7 +376,7 @@ pub(crate) fn Dispatch(
 			);
 		},
 
-		"inventory" => {
+		crate::REPL::Commands::Form::Inventory => {
 			let Commands =
 				Store::Command::Read(&Path).unwrap_or_default().len();
 
@@ -436,9 +447,9 @@ pub(crate) fn Dispatch(
 			);
 		},
 
-		"state" => State(&Path)?,
+		crate::REPL::Commands::Form::State => State(&Path)?,
 
-		"capabilities" => {
+		crate::REPL::Commands::Form::Capabilities => {
 			let Filter = Words.get(1).copied().unwrap_or("").to_lowercase();
 
 			for Each in Store::Capability::Read(&Path)? {
@@ -459,7 +470,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"capability" => {
+		crate::REPL::Commands::Form::Capability => {
 			if Words.len() < 2 {
 				println!("usage: capability <id>");
 
@@ -503,13 +514,13 @@ pub(crate) fn Dispatch(
 			);
 		},
 
-		"compositions" => {
+		crate::REPL::Commands::Form::Compositions => {
 			for Each in Store::Composition::Read(&Path)? {
 				println!("{:<16} {}", Each.Id, Each.Capabilities.join(", "));
 			}
 		},
 
-		"route" => {
+		crate::REPL::Commands::Form::Route => {
 			if Words.len() < 2 {
 				println!("usage: route <command>");
 
@@ -544,7 +555,7 @@ pub(crate) fn Dispatch(
 			);
 		},
 
-		"routes" => {
+		crate::REPL::Commands::Form::Routes => {
 			for Each in Store::Route::Read(&Path)? {
 				println!(
 					"{:<44} {:<18} {:<10} {:<14} {}",
@@ -557,7 +568,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"manifests" => {
+		crate::REPL::Commands::Form::Manifests => {
 			for Each in Store::Manifest::Read(&Path)? {
 				println!(
 					"{:<16} included {} forbidden {}",
@@ -568,9 +579,11 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"commands" => List_Commands(&Path, Words.get(1).copied())?,
+		crate::REPL::Commands::Form::Commands => {
+			List_Commands(&Path, Words.get(1).copied())?
+		},
 
-		"service" => {
+		crate::REPL::Commands::Form::Service => {
 			if Words.len() < 2 {
 				println!("usage: service <id>");
 
@@ -599,9 +612,11 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"services" => List_Services(&Path, Words.get(1).copied())?,
+		crate::REPL::Commands::Form::Services => {
+			List_Services(&Path, Words.get(1).copied())?
+		},
 
-		"channel" => {
+		crate::REPL::Commands::Form::Channel => {
 			if Words.len() < 2 {
 				println!("usage: channel <id>");
 
@@ -629,7 +644,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"channels" => {
+		crate::REPL::Commands::Form::Channels => {
 			for Each in Store::Channel::Read(&Path)? {
 				println!(
 					"{:<32} {:<24} {:<8} {}",
@@ -638,7 +653,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"conditions" => {
+		crate::REPL::Commands::Form::Conditions => {
 			let Rows = Store::Condition::Read(&Path)?;
 
 			println!("{} condition(s)", Rows.len());
@@ -653,7 +668,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"proxy" => {
+		crate::REPL::Commands::Form::Proxy => {
 			if Words.len() < 2 {
 				println!("usage: proxy <id>");
 
@@ -681,7 +696,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"proxies" => {
+		crate::REPL::Commands::Form::Proxies => {
 			let Rows = Store::Proxy::Read(&Path)?;
 
 			println!("{} proxy(s)", Rows.len());
@@ -691,7 +706,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"schemas" => {
+		crate::REPL::Commands::Form::Schemas => {
 			let Rows = Store::Schema::Read(&Path)?;
 
 			println!("{} schema record(s)", Rows.len());
@@ -701,7 +716,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"rails" => {
+		crate::REPL::Commands::Form::Rails => {
 			let Active = Store::Selection::Active(&Path)?;
 
 			let Capabilities = Store::Capability::Read(&Path)?;
@@ -757,7 +772,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"subscriptions" => {
+		crate::REPL::Commands::Form::Subscriptions => {
 			for Each in Store::Subscription::Read(&Path)? {
 				println!(
 					"{:<24} {:<32} {:<12} {}",
@@ -766,7 +781,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"touches" => {
+		crate::REPL::Commands::Form::Touches => {
 			let Rows = Store::Rail::Read_Touches(&Path)?;
 
 			println!("{} touch(es)", Rows.len());
@@ -779,7 +794,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"select" => {
+		crate::REPL::Commands::Form::Select => {
 			if Words.len() < 2 {
 				println!("usage: select <composition>");
 
@@ -854,7 +869,7 @@ pub(crate) fn Dispatch(
 			);
 		},
 
-		"emulate" => {
+		crate::REPL::Commands::Form::Emulate => {
 			let Rails = Store::Rail::Read(&Path).unwrap_or_default();
 
 			let Subscriptions =
@@ -875,7 +890,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"derived" => {
+		crate::REPL::Commands::Form::Derived => {
 			for Family in Store::Derived::Families {
 				println!(
 					"{Family}/<id>  by={}",
@@ -892,7 +907,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"decisions" => {
+		crate::REPL::Commands::Form::Decisions => {
 			let Filter = Words.get(1).cloned();
 
 			for Each in Store::Decision::Read(&Path)? {
@@ -911,7 +926,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"substitutions" => {
+		crate::REPL::Commands::Form::Substitutions => {
 			let Filter = Words.get(1).cloned();
 
 			for Each in Store::Substitution::Read(&Path)? {
@@ -936,7 +951,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"replay" => {
+		crate::REPL::Commands::Form::Replay => {
 			let State = Store::Replay::Fn(&Path)?;
 
 			for (Name, Digest) in &State.Inputs {
@@ -946,7 +961,7 @@ pub(crate) fn Dispatch(
 			println!("state {}", State.Digest);
 		},
 
-		"boundary" => {
+		crate::REPL::Commands::Form::Boundary => {
 			let Some(Name) = Words.get(1) else {
 				println!("usage: boundary <Service>");
 
@@ -972,7 +987,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"machines" => {
+		crate::REPL::Commands::Form::Machines => {
 			let Some(Name) = Words.get(1) else {
 				println!("usage: machines <StateFamily>");
 
@@ -997,7 +1012,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"advance" => {
+		crate::REPL::Commands::Form::Advance => {
 			if Words.len() < 4 {
 				println!("usage: advance <StateFamily> <state> <event>");
 
@@ -1026,7 +1041,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"extensions" => {
+		crate::REPL::Commands::Form::Extensions => {
 			for Each in Store::ExtensionPoint::Read(&Path)? {
 				println!(
 					"{} owner={} module={}:{}",
@@ -1038,7 +1053,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"keybindings" => {
+		crate::REPL::Commands::Form::Keybindings => {
 			let Filter = Words.get(1).cloned();
 
 			for Each in Store::Keybinding::Read(&Path)? {
@@ -1060,7 +1075,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"menus" => {
+		crate::REPL::Commands::Form::Menus => {
 			let Filter = Words.get(1).cloned();
 
 			for Each in Store::Menu::Read(&Path)? {
@@ -1081,7 +1096,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"query" => {
+		crate::REPL::Commands::Form::Query => {
 			match Words.get(1).copied() {
 				Some("digests") => {
 					for One in Store::Family::All() {
@@ -1091,17 +1106,18 @@ pub(crate) fn Dispatch(
 							continue;
 						}
 
-						let Digest = Store::Family::Table_Digest(&Path, One.Name)?;
+						let Digest =
+							Store::Family::Table_Digest(&Path, One.Name)?;
 
 						println!("{} rows={Rows} digest={Digest}", One.Name);
 					}
-				}
+				},
 
 				_ => println!("usage: query digests"),
 			}
 		},
 
-		"eval" => {
+		crate::REPL::Commands::Form::Eval => {
 			if Words.len() < 2 {
 				println!("usage: eval <key>  (Element name, or Family/Id)");
 
@@ -1111,7 +1127,7 @@ pub(crate) fn Dispatch(
 			println!("{}", Store::Eval::Fn(&Path, &Words[1..].join("/"))?);
 		},
 
-		"keys" => {
+		crate::REPL::Commands::Form::Keys => {
 			let Rows = Store::Keys::Read(&Path).unwrap_or_default();
 
 			let Filter = Words.get(1).copied().unwrap_or("").to_lowercase();
@@ -1150,7 +1166,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"key" => {
+		crate::REPL::Commands::Form::Key => {
 			if Words.len() < 2 {
 				println!("usage: key <needle>");
 
@@ -1176,7 +1192,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"holes" => {
+		crate::REPL::Commands::Form::Holes => {
 			let Features:Vec<_> = Store::Feature::Read(&Path)?
 				.into_iter()
 				.filter(|Each| Each.Type.is_empty())
@@ -1223,7 +1239,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"checks" => {
+		crate::REPL::Commands::Form::Checks => {
 			let Rows = Store::Check::Read(&Path).unwrap_or_default();
 
 			println!("{} check(s)", Rows.len());
@@ -1236,7 +1252,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"cascade" => {
+		crate::REPL::Commands::Form::Cascade => {
 			let Steps = Store::Cascade::Run(&Path)?;
 
 			if Steps.is_empty() {
@@ -1250,7 +1266,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"check" => {
+		crate::REPL::Commands::Form::Check => {
 			let Diagnostics = Store::Check::Run(&Path)?;
 
 			if Diagnostics.is_empty() {
@@ -1270,7 +1286,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"diagnostics" => {
+		crate::REPL::Commands::Form::Diagnostics => {
 			let Rows = Store::Check::Read_Diagnostics(&Path)?;
 
 			println!("{} diagnostic(s)", Rows.len());
@@ -1286,7 +1302,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"reduction" => {
+		crate::REPL::Commands::Form::Reduction => {
 			if Words.len() < 2 {
 				println!("usage: reduction <reducer>");
 
@@ -1325,7 +1341,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"reductions" => {
+		crate::REPL::Commands::Form::Reductions => {
 			let Rows = Store::Reduction::Read(&Path)?;
 
 			println!("{} reduction(s)", Rows.len());
@@ -1341,7 +1357,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"reducers" => {
+		crate::REPL::Commands::Form::Reducers => {
 			let Rows = Store::Reducer::Read(&Path).unwrap_or_default();
 
 			for Each in Rows {
@@ -1356,7 +1372,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"feature" => {
+		crate::REPL::Commands::Form::Feature => {
 			if Words.len() < 2 {
 				println!("usage: feature <id>");
 
@@ -1401,7 +1417,7 @@ pub(crate) fn Dispatch(
 			);
 		},
 
-		"features" => {
+		crate::REPL::Commands::Form::Features => {
 			let Filter = Words.get(1).copied().unwrap_or("").to_lowercase();
 
 			let Rows = Store::Feature::Read(&Path).unwrap_or_default();
@@ -1429,7 +1445,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"reduce" => {
+		crate::REPL::Commands::Form::Reduce => {
 			if Words.len() < 2 {
 				println!("usage: reduce <reducer> (reducers)");
 
@@ -1443,7 +1459,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"manifest" => {
+		crate::REPL::Commands::Form::Manifest => {
 			if Words.len() < 2 {
 				println!("usage: manifest <composition>");
 
@@ -1495,7 +1511,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"diff" => {
+		crate::REPL::Commands::Form::Diff => {
 			let Active = Store::Selection::Active(&Path)?;
 
 			let Capabilities = Store::Capability::Read(&Path)?;
@@ -1593,7 +1609,7 @@ pub(crate) fn Dispatch(
 			println!("diff {}: {} drift(s)", Active.Composition, Drift);
 		},
 
-		"requirements" => {
+		crate::REPL::Commands::Form::Requirements => {
 			let Filter = Words.get(1).copied().unwrap_or("").to_lowercase();
 
 			let Rows:Vec<_> = Store::Requirement::Read(&Path)?
@@ -1620,7 +1636,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"receipts" => {
+		crate::REPL::Commands::Form::Receipts => {
 			let Filter = Words.get(1).copied().unwrap_or("").to_lowercase();
 
 			let Rows:Vec<_> = Store::Receipt::Read(&Path)?
@@ -1650,7 +1666,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"selection" => {
+		crate::REPL::Commands::Form::Selection => {
 			let Rows = Store::Selection::Read(&Path).unwrap_or_default();
 
 			for Each in Rows {
@@ -1661,7 +1677,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"uses" => {
+		crate::REPL::Commands::Form::Uses => {
 			println!("{} use door(s)", 1);
 
 			println!(
@@ -1672,7 +1688,7 @@ pub(crate) fn Dispatch(
 			);
 		},
 
-		"needs" => {
+		crate::REPL::Commands::Form::Needs => {
 			let Rows = Store::Need::Read(&Path).unwrap_or_default();
 
 			println!("{} need(s)", Rows.len());
@@ -1685,13 +1701,13 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"aliases" => {
+		crate::REPL::Commands::Form::Aliases => {
 			for (Capability, Types) in Store::Feature::Type_Aliases {
 				println!("{:<16} → {}", Capability, Types.join(", "));
 			}
 		},
 
-		"type" => {
+		crate::REPL::Commands::Form::Type => {
 			if Words.len() < 2 {
 				println!("usage: type <Name>");
 
@@ -1705,7 +1721,7 @@ pub(crate) fn Dispatch(
 			)?;
 		},
 
-		"walk" => {
+		crate::REPL::Commands::Form::Walk => {
 			if Words.len() < 2 {
 				println!("usage: walk <Name>");
 
@@ -1719,7 +1735,7 @@ pub(crate) fn Dispatch(
 			)?;
 		},
 
-		"statefamilies" => {
+		crate::REPL::Commands::Form::Statefamilies => {
 			let Filter = Words
 				.get(1)
 				.map(|Each| Each.to_lowercase())
@@ -1747,7 +1763,7 @@ pub(crate) fn Dispatch(
 			println!("{Count} state family(ies)");
 		},
 
-		"events" => {
+		crate::REPL::Commands::Form::Events => {
 			let Filter = Words
 				.get(1)
 				.map(|Each| Each.to_lowercase())
@@ -1771,7 +1787,7 @@ pub(crate) fn Dispatch(
 			println!("{Count} event(s)");
 		},
 
-		"notice" => {
+		crate::REPL::Commands::Form::Notice => {
 			let Root = Path
 				.parent()
 				.and_then(|Each| Each.parent())
@@ -1823,7 +1839,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"chain" => {
+		crate::REPL::Commands::Form::Chain => {
 			let Root = Path
 				.parent()
 				.and_then(|Each| Each.parent())
@@ -1865,7 +1881,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"env" => {
+		crate::REPL::Commands::Form::Env => {
 			let Filter = Words
 				.get(1)
 				.map(|Each| Each.to_lowercase())
@@ -1893,7 +1909,7 @@ pub(crate) fn Dispatch(
 			println!("{Count} env key(s)");
 		},
 
-		"rounds" => {
+		crate::REPL::Commands::Form::Rounds => {
 			for Each in Store::Round::Read(&Path)? {
 				let Input:String = Each.Input.chars().take(12).collect();
 
@@ -1906,7 +1922,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"explore" => {
+		crate::REPL::Commands::Form::Explore => {
 			let Root = Path
 				.parent()
 				.and_then(|Each| Each.parent())
@@ -1959,7 +1975,7 @@ pub(crate) fn Dispatch(
 			);
 		},
 
-		"references" => {
+		crate::REPL::Commands::Form::References => {
 			let Filter = Words.get(1).cloned();
 
 			for Each in Store::Reference::Read(&Path)? {
@@ -1979,7 +1995,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"reference" => {
+		crate::REPL::Commands::Form::Reference => {
 			let Some(Id) = Words.get(1) else {
 				println!("usage: reference <id>");
 
@@ -2004,7 +2020,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"families" => {
+		crate::REPL::Commands::Form::Families => {
 			for One in Store::Family::All() {
 				let Mode = match One.Keys {
 					Store::Family::Keys_Mode::Full => "Full",
@@ -2023,7 +2039,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"family" => {
+		crate::REPL::Commands::Form::Family => {
 			let Some(Name) = Words.get(1) else {
 				println!("usage: family <Name>");
 
@@ -2066,9 +2082,9 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"machine" => Machine(&Path, &Words)?,
+		crate::REPL::Commands::Form::Machine => Machine(&Path, &Words)?,
 
-		"plans" => {
+		crate::REPL::Commands::Form::Plans => {
 			for Each in Store::Plan::Read(&Path)? {
 				println!(
 					"{:<16} {:<24} {} {}",
@@ -2077,7 +2093,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		"changes" => {
+		crate::REPL::Commands::Form::Changes => {
 			let Filter = Words.get(1).copied().unwrap_or_default();
 
 			let Rows:Vec<Store::Change::Type> = Store::Change::Read(&Path)?
@@ -2097,7 +2113,19 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		Other => println!("unknown command `{Other}`; type `help`"),
+		crate::REPL::Commands::Form::Code => {
+			println!("code mode: enter `code` or use `: <command>`");
+		},
+
+		crate::REPL::Commands::Form::Abilities
+		| crate::REPL::Commands::Form::Hole
+		| crate::REPL::Commands::Form::Land
+		| crate::REPL::Commands::Form::Meaning
+		| crate::REPL::Commands::Form::Member
+		| crate::REPL::Commands::Form::Schema
+		| crate::REPL::Commands::Form::When => {
+			println!("unknown command `{}`; type `help`", Words[0]);
+		},
 	}
 
 	Ok(())
@@ -2229,6 +2257,24 @@ pub(crate) mod Commands {
 				"plans" => "Plan rows",
 
 				"changes" => "Change journal (optional path prefix)",
+
+				"boundary" => "one service boundary: channels, proxies, schemas, holes",
+
+				"decisions" => "decision records (id, kind, subject, gate, why), optional filter",
+
+				"derived" => "derived families and the derivation that owns each",
+
+				"extensions" => "extension points (id, owner, module:line)",
+
+				"keybindings" => "keybindings (command, key, when, platform, module:line), optional command filter",
+
+				"menus" => "menu items (command, group, when, module:line), optional command filter",
+
+				"query" => "query graph views: digests, memo",
+
+				"replay" => "replay inputs and state digest",
+
+				"substitutions" => "substitution records (boundary, contract, impl, verification, retired), optional filter",
 
 				"watch" => "new store rows since the last watch",
 
