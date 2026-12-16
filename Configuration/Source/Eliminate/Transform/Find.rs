@@ -418,8 +418,9 @@ pub(super) fn Safe_Ident(Trees:&[TokenTree], Index:usize) -> bool {
 						'#' | '$' | '.' | '\'' | '@' => false,
 
 						':' => {
-							// `::` path segment only; a single colon (a json! or
-							// struct field) is an ordinary argument position.
+							// `::` path segment only; a single colon (a json!
+							// or struct field) is an ordinary argument
+							// position.
 							match Each.spacing() {
 								proc_macro2::Spacing::Joint => false,
 

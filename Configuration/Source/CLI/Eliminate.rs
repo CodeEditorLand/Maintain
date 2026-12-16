@@ -61,4 +61,8 @@ pub struct Struct {
 	/// Reformat the whole file after inlining instead of only the sites.
 	#[arg(long = "Reformat", short = 'r')]
 	pub Reformat:bool,
+
+	/// Only inline pure initialisers (no calls, methods, macros or blocks).
+	#[arg(long = "Strict")]
+	pub Strict:bool,
 }

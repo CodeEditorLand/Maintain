@@ -34,8 +34,12 @@ use syn::{
 };
 
 use crate::Eliminate::Options;
-use super::Find::{Has_Top_Comma, Safe_Ident, Safe_Macro};
-use super::{Count, Eligible, Paren};
+use super::{
+	Count,
+	Eligible,
+	Find::{Has_Top_Comma, Safe_Ident, Safe_Macro},
+	Paren,
+};
 
 /// Remove every eligible binding from a parsed file, inner blocks first.
 pub fn Fn(AST:&mut syn::File, Options:&Options::Struct) -> bool {
@@ -73,11 +77,8 @@ impl<'a> Struct<'a> {
 
 			for Each in &Candidates {
 				let Done = {
-					let StmtsAfter =
-						&mut Block.stmts[Each.Candidate.StmtIndex + 1..];
-
 					Substitute(
-						StmtsAfter,
+						&mut Block.stmts[Each.Candidate.StmtIndex + 1..],
 						&Each.Candidate.Identifier,
 						&Each.Candidate.Initializer,
 					)
@@ -160,10 +161,9 @@ impl<'a> VisitMut for Substitutor<'a> {
 
 		match IsTargetIdentifier(Node, self.Target) {
 			true => {
-				let NeedsWrapping =
-					self.InOperandPosition && Paren::Needs(self.Replacement);
-
-				*Node = match NeedsWrapping {
+				*Node = match self.InOperandPosition
+					&& Paren::Needs(self.Replacement)
+				{
 					true => {
 						Expr::Paren(syn::ExprParen {
 							attrs:vec![],

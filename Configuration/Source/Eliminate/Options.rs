@@ -46,6 +46,11 @@ pub struct Struct {
 	/// When `true`, reformat the whole file after inlining instead of
 	/// rewriting only the inlined sites.
 	pub Reformat:bool,
+
+	/// When `true`, only pure initialisers (literals, paths, fields,
+	/// operators, constructors) are inlined: no call, method, macro or
+	/// block, so no temporary can outlive its statement.
+	pub Strict:bool,
 }
 
 impl Struct {
@@ -68,6 +73,8 @@ impl Struct {
 			Verbose:false,
 
 			Reformat:false,
+
+			Strict:false,
 		}
 	}
 }

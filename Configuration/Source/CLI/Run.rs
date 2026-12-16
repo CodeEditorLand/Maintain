@@ -1190,7 +1190,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Eliminate { Argument }) => {
-			let Options = crate::Eliminate::Options::Struct {
+			crate::Eliminate::Run::Fn(&crate::Eliminate::Options::Struct {
 				Path:Argument.Path,
 
 				Glob:Argument.Glob,
@@ -1204,9 +1204,9 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				Verbose:Argument.Verbose,
 
 				Reformat:Argument.Reformat,
-			};
 
-			crate::Eliminate::Run::Fn(&Options)
+				Strict:Argument.Strict,
+			})
 		},
 
 		Some(Enum::Legacy { Command }) => {

@@ -50,6 +50,15 @@ pub fn Fn(Block:&syn::Block, Options:&Options::Struct) -> Vec<Struct> {
 			false => continue,
 		}
 
+		// `--Strict`: only a pure initialiser may move; a call, method,
+		// macro or block can create a temporary whose borrow a use site
+		// relies on, and inlining it shortens that lifetime.
+		match Options.Strict && !Safe::Pure(&Candidate.Initializer) {
+			true => continue,
+
+			false => {},
+		}
+
 		let StmtsAfter = &Block.stmts[Candidate.StmtIndex + 1..];
 
 		let (RefCount, InClosure, InLoop) =
