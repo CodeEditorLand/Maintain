@@ -1,0 +1,311 @@
+//! # Mine: one miner round over the assembly port
+//!
+//! ## What this is
+//!
+//! One round of the miner operating procedure: walk the `Procedure/Assembly`
+//! hooks (`begin -> derive -> gate -> measure -> apply -> settle -> retire`),
+//! run one step per hook, and print what the round measured and proposed.
+//!
+//! ## Why it exists
+//!
+//! The tools exist (`Mined`, `Candidate`, `Check::Run`, `Replay`, `Session`,
+//! `Turn`) but nothing drove them as one lifecycle. The port is the stable
+//! contract; the round is the procedure that uses it.
+//!
+//! ## What it refuses
+//!
+//! - A failed gate: a round with diagnostics is refused before it proposes.
+//! - A missing transition: a hook the port's machine does not answer is an
+//!   error, not a silent skip.
+//! - A hardcoded ledger path: the caller passes the ledger file, or none.
+//! - A write under `--DryRun`: the round only prints.
+
+use std::{
+	io::Write as _,
+	path::{Path, PathBuf},
+};
+
+/// Rank a motif by how likely it names a declaration surface: `register*`,
+/// `define*`, `declare*`, `contribute*`, `provide*`, `appendMenu*` first,
+/// `create*` second, everything else last.
+pub fn Rank(Motif:&str) -> u8 {
+	let Lower = Motif.to_lowercase();
+
+	if [
+		"register",
+		"define",
+		"declare",
+		"contribute",
+		"provide",
+		"appendmenu",
+	]
+	.iter()
+	.any(|Each| Lower.starts_with(Each))
+	{
+		0
+	} else if Lower.starts_with("create") {
+		1
+	} else {
+		2
+	}
+}
+
+/// The unclaimed mined motifs in review order: declaration-shaped first, then
+/// by frequency, then modules, then name.
+pub fn Unclaimed(Mined:&[Store::Mined::Type]) -> Vec<&Store::Mined::Type> {
+	let mut Open:Vec<&Store::Mined::Type> =
+		Mined.iter().filter(|Each| !Each.Claimed).collect();
+
+	Open.sort_by(|A, B| {
+		Rank(&A.Motif)
+			.cmp(&Rank(&B.Motif))
+			.then_with(|| B.Count.cmp(&A.Count))
+			.then_with(|| B.Modules.cmp(&A.Modules))
+			.then_with(|| A.Motif.cmp(&B.Motif))
+	});
+
+	Open
+}
+
+/// One miner round. Returns the printed summary; `--DryRun` writes nothing.
+pub fn Round(Store:&Path, Ledger:Option<&Path>, DryRun:bool) -> Result<String, String> {
+	let Port = Store::Port::Defaults()
+		.into_iter()
+		.find(|Each| Each.Id == "Procedure/Assembly")
+		.ok_or_else(|| String::from("the assembly port is not declared"))?;
+
+	let Machine = Store::Port::Lifecycle(&Port);
+
+	if Machine.is_empty() {
+		return Err(String::from("the assembly port derives no machine"));
+	}
+
+	let Step = |From:&str, Event:&str| -> Option<String> {
+		Machine
+			.iter()
+			.find(|Each| Each.From == From && Each.Event == Event)
+			.map(|Each| Each.To.clone())
+	};
+
+	let Input = Store::Replay::Fn(Store)
+		.map(|One| One.Digest)
+		.unwrap_or_default();
+
+	let Mined = Store::Mined::Read(Store).unwrap_or_default();
+
+	let Candidates = Store::Candidate::Read(Store).unwrap_or_default();
+
+	let Unclaimed = Unclaimed(&Mined);
+
+	let mut State = String::from("Idle");
+
+	let mut Out = String::new();
+
+	let mut Proposed:Vec<String> = Vec::new();
+
+	let mut Metric = String::new();
+
+	let mut Refused:Option<String> = None;
+
+	for Hook in &Port.Hooks {
+		let Some(Next) = Step(&State, Hook) else {
+			return Err(format!(
+				"the assembly machine has no transition from `{State}` on `{Hook}`"
+			));
+		};
+
+		State = Next;
+
+		match Hook.as_str() {
+			"begin" => {
+				Out.push_str(&format!(
+					"begin\tmotifs={} unclaimed={} candidates={}\n",
+					Mined.len(),
+					Unclaimed.len(),
+					Candidates.len()
+				));
+			},
+
+			"derive" => {
+				Out.push_str(&format!(
+					"derive\tstored mined rows: {} claimed, {} unclaimed\n",
+					Mined.len() - Unclaimed.len(),
+					Unclaimed.len()
+				));
+			},
+
+			"gate" => {
+				let Diagnostics = Store::Check::Run(Store)?;
+
+				let Errors = Diagnostics
+					.iter()
+					.filter(|Each| Each.Severity == "Error")
+					.count();
+
+				Out.push_str(&format!(
+					"gate\tdiagnostics={} errors={}\n",
+					Diagnostics.len(),
+					Errors
+				));
+
+				if Errors > 0 {
+					Refused = Some(format!(
+						"the round is refused: {Errors} error diagnostic(s)"
+					));
+				}
+			},
+
+			"measure" => {
+				let Admitted = Candidates
+					.iter()
+					.filter(|Each| Each.Status == "Admitted")
+					.count();
+
+				Metric = format!(
+					"motifs={} unclaimed={} candidates={} admitted={}",
+					Mined.len(),
+					Unclaimed.len(),
+					Candidates.len(),
+					Admitted
+				);
+
+				Out.push_str(&format!("measure\t{Metric}\n"));
+			},
+
+			"apply" => {
+				if Refused.is_some() {
+					Out.push_str("apply\tskipped (gate refused)\n");
+				} else {
+					for Each in Unclaimed.iter().take(3) {
+						let Id = format!("motif-{}", Each.Motif);
+
+						if Candidates.iter().any(|One| One.Id == Id) {
+							continue;
+						}
+
+						if DryRun {
+							Proposed.push(Id);
+
+							continue;
+						}
+
+						let Evidence = vec![format!(
+							"count={} modules={} sample={}",
+							Each.Count, Each.Modules, Each.Sample
+						)];
+
+						Store::Candidate::Propose(
+							Store,
+							&Id,
+							&Each.Motif,
+							"FactKind",
+							"mined",
+							&Evidence,
+							"Rest-facts",
+						)?;
+
+						Proposed.push(Id);
+					}
+
+					Out.push_str(&format!(
+						"apply\tproposed={} {}\n",
+						Proposed.len(),
+						if Proposed.is_empty() {
+							String::new()
+						} else {
+							Proposed.join(",")
+						}
+					));
+				}
+			},
+
+			"settle" => {
+				if DryRun || Refused.is_some() {
+					Out.push_str("settle\tdry run, nothing written\n");
+				} else {
+					let Output = Store::Replay::Fn(Store)
+						.map(|One| One.Digest)
+						.unwrap_or_default();
+
+					let Now = std::time::SystemTime::now()
+						.duration_since(std::time::UNIX_EPOCH)
+						.map(|Each| Each.as_secs())
+						.unwrap_or(0);
+
+					let Session = format!("mine-{Now}");
+
+					Store::Session::Ensure(Store, &Session, &Now.to_string(), "1", "Active")?;
+
+					Store::Turn::Record(
+						Store,
+						&Session,
+						"Model",
+						"mine",
+						&[],
+						&Input,
+						&Output,
+						&Proposed,
+						"ok",
+					)?;
+
+					if let Some(At) = Ledger {
+						let Line = serde_json::json!({
+							"session": Session,
+							"metric": Metric,
+							"proposed": Proposed,
+							"input": Input,
+							"output": Output,
+						});
+
+						if let Some(Parent) = At.parent() {
+							let _ = std::fs::create_dir_all(Parent);
+						}
+
+						let mut File = std::fs::OpenOptions::new()
+							.create(true)
+							.append(true)
+							.open(At)
+							.map_err(|Why| format!("ledger {}: {Why}", At.display()))?;
+
+						writeln!(File, "{Line}")
+							.map_err(|Why| format!("ledger {}: {Why}", At.display()))?;
+					}
+
+					Out.push_str(&format!(
+						"settle\tsession={Session} turn=1 ledger={}\n",
+						Ledger
+							.map(|Each| Each.display().to_string())
+							.unwrap_or_else(|| String::from("-"))
+					));
+				}
+			},
+
+			"retire" => {
+				Out.push_str("retire\tnothing to retire\n");
+			},
+
+			Other => {
+				Out.push_str(&format!("{Other}\tno step\n"));
+			},
+		}
+	}
+
+	if State != "Retired" {
+		return Err(format!(
+			"the assembly machine ended in `{State}`, not `Retired`"
+		));
+	}
+
+	if let Some(Why) = Refused {
+		Out.push_str(&format!("refused\t{Why}\n"));
+
+		return Err(Why);
+	}
+
+	Ok(Out)
+}
+
+/// The default ledger path a caller may pass (no path is hardcoded here).
+pub fn Ledger_Path(Base:&Path) -> PathBuf {
+	Base.join("Ledger.jsonl")
+}

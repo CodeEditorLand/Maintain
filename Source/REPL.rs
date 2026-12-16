@@ -633,40 +633,7 @@ pub(crate) fn Dispatch(
 
 			let Mined = Store::Mined::Read(&Path).unwrap_or_default();
 
-			let mut Open:Vec<&Store::Mined::Type> =
-				Mined.iter().filter(|Each| !Each.Claimed).collect();
-
-			// Declaration-shaped motifs first (register/create/define/...), then by
-			// frequency: the review queue shows the frontier that names a surface.
-			let Rank = |Motif:&str| -> u8 {
-				let Lower = Motif.to_lowercase();
-
-				if [
-					"register",
-					"define",
-					"declare",
-					"contribute",
-					"provide",
-					"appendmenu",
-				]
-				.iter()
-				.any(|Each| Lower.starts_with(Each))
-				{
-					0
-				} else if Lower.starts_with("create") {
-					1
-				} else {
-					2
-				}
-			};
-
-			Open.sort_by(|A, B| {
-				Rank(&A.Motif)
-					.cmp(&Rank(&B.Motif))
-					.then_with(|| B.Count.cmp(&A.Count))
-					.then_with(|| B.Modules.cmp(&A.Modules))
-					.then_with(|| A.Motif.cmp(&B.Motif))
-			});
+			let mut Open = crate::Mine::Unclaimed(&Mined);
 
 			Open.truncate(10);
 

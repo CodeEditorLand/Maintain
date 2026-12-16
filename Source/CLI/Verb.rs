@@ -533,6 +533,25 @@ pub enum Enum {
 		Store:Option<String>,
 	},
 
+	/// Run one miner round over the assembly port (begin -> derive -> gate ->
+	/// measure -> apply -> settle -> retire).
+	#[command(name = "Mine")]
+	Mine {
+		/// Append-only ledger file for the round; omitted, no ledger is written.
+		#[arg(long = "Ledger")]
+		Ledger:Option<String>,
+
+		/// Print the round without proposing candidates, recording a turn or
+		/// writing the ledger.
+		#[arg(long = "DryRun")]
+		DryRun:bool,
+
+		/// The store to read and write, or Target/Knowledge.redb under the
+		/// Land root.
+		#[arg(long = "Store")]
+		Store:Option<String>,
+	},
+
 	/// Export recorded REPL sessions as redacted JSONL (one file per session).
 	#[command(name = "Corpus")]
 	Corpus {
