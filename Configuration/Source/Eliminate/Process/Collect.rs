@@ -20,8 +20,8 @@
 //! - A directory in the list: only regular files are kept.
 //! - A path outside the glob: the matcher decides.
 //! - A vendor or build directory: `Target`, `target`, `node_modules`, `.git`,
-//!   `Dependency` and `Documentation` are never entered, so a run from the
-//!   Land root does not parse vendored crates or generated files.
+//!   `Dependency` and `Documentation` are never entered, so a run from the Land
+//!   root does not parse vendored crates or generated files.
 
 use std::path::{Path, PathBuf};
 

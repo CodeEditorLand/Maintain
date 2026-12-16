@@ -69,6 +69,14 @@ impl<'ast> Visit<'ast> for EffectDetector {
 
 			Expr::Cast(Cast) => self.visit_expr(&Cast.expr),
 
+			Expr::Unary(Unary) => self.visit_expr(&Unary.expr),
+
+			Expr::Binary(Binary) => {
+				self.visit_expr(&Binary.left);
+
+				self.visit_expr(&Binary.right);
+			},
+
 			Expr::Tuple(Tuple) => {
 				for Each in &Tuple.elems {
 					self.visit_expr(Each);

@@ -37,14 +37,7 @@ pub fn Fn(Source:&str) -> Option<String> {
 
 	let Done = Pipe::Fn(
 		"rustfmt",
-		&[
-			"--edition",
-			"2024",
-			"--config-path",
-			ConfigText,
-			"--emit",
-			"stdout",
-		],
+		&["--edition", "2024", "--config-path", ConfigText, "--emit", "stdout"],
 		&Root,
 		&Prepared,
 	)

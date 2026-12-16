@@ -115,10 +115,12 @@ impl<'a> Struct<'a> {
 		let Replacement = match Found.Shorthand {
 			true => format!("{}: {}", Each.Candidate.Identifier, InitText),
 
-			false => match Found.Wrap {
-				true => format!("({InitText})"),
+			false => {
+				match Found.Wrap {
+					true => format!("({InitText})"),
 
-				false => InitText.to_string(),
+					false => InitText.to_string(),
+				}
 			},
 		};
 

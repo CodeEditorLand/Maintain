@@ -25,6 +25,7 @@
 //! `IsMovedInStmts` and `MoveDetector` are the two walks this file alone
 //! performs.
 
+use proc_macro2::{Group, TokenStream, TokenTree};
 use syn::{Expr, Stmt, visit::Visit};
 
 /// Whether every free variable of the initialiser survives to the use site.
@@ -38,7 +39,7 @@ pub fn Fn(Initializer:&Expr, StmtsBetween:&[Stmt]) -> bool {
 	}
 
 	for Name in &FreeVars {
-		match IsMovedInStmts(Name, StmtsBetween) {
+		match IsMovedInStmts(Name, StmtsBetween, false) {
 			true => return false,
 
 			false => {},
@@ -52,12 +53,13 @@ pub fn Fn(Initializer:&Expr, StmtsBetween:&[Stmt]) -> bool {
 ///
 /// A statement evaluates its parts in source order; inlining an initialiser
 /// that reads `X` into a struct literal whose earlier field already moved `X`
-/// would read the moved value. The check refuses that inlining.
+/// would read the moved value. Arithmetic operands are skipped: `n + 1`
+/// reads a `Copy` operand or borrows, it does not move it.
 pub fn AtUse(Initializer:&Expr, Use:&Stmt) -> bool {
 	let FreeVars = CollectFreeIdentifiers(Initializer);
 
 	for Name in &FreeVars {
-		match IsMovedInStmts(Name, std::slice::from_ref(Use)) {
+		match IsMovedInStmts(Name, std::slice::from_ref(Use), true) {
 			true => return false,
 
 			false => {},
@@ -94,6 +96,114 @@ impl<'ast> Visit<'ast> for FreeIdentifierCollector {
 			false => {},
 		}
 	}
+
+	// A call's callee path names a function or constructor, not a value.
+	fn visit_expr_call(&mut self, Node:&'ast syn::ExprCall) {
+		match &*Node.func {
+			Expr::Path(_) => {},
+
+			Other => self.visit_expr(Other),
+		}
+
+		for Argument in &Node.args {
+			self.visit_expr(Argument);
+		}
+	}
+
+	// A macro's body is a token stream: its identifiers and format captures
+	// are free variables too, even though the AST visitor stops at the macro.
+	fn visit_expr_macro(&mut self, Node:&'ast syn::ExprMacro) {
+		CollectTokenNames(&Node.mac.tokens, &mut self.Identifiers);
+	}
+
+	fn visit_stmt_macro(&mut self, Node:&'ast syn::StmtMacro) {
+		CollectTokenNames(&Node.mac.tokens, &mut self.Identifiers);
+	}
+}
+
+/// Collect the identifiers and format captures inside a macro token stream.
+fn CollectTokenNames(Tokens:&TokenStream, Out:&mut Vec<String>) {
+	for Tree in Tokens.clone() {
+		match Tree {
+			TokenTree::Ident(Identifier) => {
+				PushName(&Identifier.to_string(), Out);
+			},
+
+			TokenTree::Group(Group) => {
+				CollectTokenNames(&Group.stream(), Out);
+			},
+
+			TokenTree::Literal(Literal) => {
+				CollectFormatNames(&Literal.to_string(), Out);
+			},
+
+			_ => {},
+		}
+	}
+}
+
+/// Collect the `{Name}` captures inside one string literal token.
+fn CollectFormatNames(Literal:&str, Out:&mut Vec<String>) {
+	let Trimmed = Literal.trim_start_matches(['r', '#']);
+
+	let Inner =
+		match Trimmed.strip_prefix('"').and_then(|Each| Each.strip_suffix('"'))
+		{
+			Some(Each) => Each,
+
+			None => return,
+		};
+
+	let Chars:Vec<char> = Inner.chars().collect();
+
+	let mut Position = 0usize;
+
+	while Position < Chars.len() {
+		match Chars[Position] {
+			'{' => {
+				match Chars.get(Position + 1) {
+					Some('{') => {
+						Position += 2;
+
+						continue;
+					},
+
+					_ => {},
+				}
+
+				let mut End = Position + 1;
+
+				let mut Name = String::new();
+
+				while End < Chars.len()
+					&& (Chars[End].is_alphanumeric() || Chars[End] == '_')
+				{
+					Name.push(Chars[End]);
+
+					End += 1;
+				}
+
+				match Name.is_empty() {
+					true => {},
+
+					false => PushName(&Name, Out),
+				}
+
+				Position = End;
+			},
+
+			_ => Position += 1,
+		}
+	}
+}
+
+/// Add `Name` to `Out` once.
+fn PushName(Name:&str, Out:&mut Vec<String>) {
+	match Out.iter().any(|Each| Each == Name) {
+		true => {},
+
+		false => Out.push(Name.to_string()),
+	}
 }
 
 /// Every bare identifier the expression reads, in visit order.
@@ -109,9 +219,9 @@ fn CollectFreeIdentifiers(E:&Expr) -> Vec<String> {
 ///
 /// A bare path in a call argument, a struct field, an array element, a tuple
 /// element, a return value or a `let` right-hand side transfers ownership.
-fn IsMovedInStmts(Target:&str, Stmts:&[Stmt]) -> bool {
+fn IsMovedInStmts(Target:&str, Stmts:&[Stmt], SkipOperators:bool) -> bool {
 	for Statement in Stmts {
-		let mut Detector = MoveDetector { Target, Found:false };
+		let mut Detector = MoveDetector { Target, Found:false, SkipOperators };
 
 		Detector.visit_stmt(Statement);
 
@@ -130,6 +240,9 @@ struct MoveDetector<'a> {
 	Target:&'a str,
 
 	Found:bool,
+
+	/// Whether arithmetic operands are treated as reads rather than moves.
+	SkipOperators:bool,
 }
 
 impl<'ast> Visit<'ast> for MoveDetector<'ast> {
@@ -161,6 +274,37 @@ impl<'ast> Visit<'ast> for MoveDetector<'ast> {
 
 	// `&Target` and `&mut Target` borrow rather than move.
 	fn visit_expr_reference(&mut self, _Node:&'ast syn::ExprReference) {}
+
+	// Arithmetic operands read or borrow; with `SkipOperators` they do not
+	// count as moves.
+	fn visit_expr_binary(&mut self, Node:&'ast syn::ExprBinary) {
+		match self.SkipOperators {
+			true => {},
+
+			false => syn::visit::visit_expr_binary(self, Node),
+		}
+	}
+
+	fn visit_expr_unary(&mut self, Node:&'ast syn::ExprUnary) {
+		match self.SkipOperators {
+			true => {},
+
+			false => syn::visit::visit_expr_unary(self, Node),
+		}
+	}
+
+	// A call's callee path is not a value that moves; only its arguments are.
+	fn visit_expr_call(&mut self, Node:&'ast syn::ExprCall) {
+		match self.Found {
+			true => {},
+
+			false => {
+				for Argument in &Node.args {
+					self.visit_expr(Argument);
+				}
+			},
+		}
+	}
 
 	// A method receiver is a borrow in almost every case, so the receiver is
 	// skipped; the arguments are still visited by the default walk.

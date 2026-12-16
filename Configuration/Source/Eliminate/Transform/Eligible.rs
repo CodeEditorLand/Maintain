@@ -19,9 +19,9 @@
 //!   loop body; any other initialiser stays outside.
 //! - A shadowed read: the counter and the live check decide.
 //! - A second site: the statement index is the one read the count allowed.
-//! - A later site: only the statement that immediately follows the binding is
-//!   a safe target; moving an initialiser past another statement can reorder
-//!   its side effects.
+//! - A later site: only the statement that immediately follows the binding is a
+//!   safe target; moving an initialiser past another statement can reorder its
+//!   side effects.
 
 use crate::Eliminate::Options;
 use super::{Candidate, Collect, Count, Live, Safe, Site};

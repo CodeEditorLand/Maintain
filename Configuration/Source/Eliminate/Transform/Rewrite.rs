@@ -159,8 +159,8 @@ impl<'a> VisitMut for Substitutor<'a> {
 
 		match IsTargetIdentifier(Node, self.Target) {
 			true => {
-				let NeedsWrapping = self.InOperandPosition
-					&& Paren::Needs(self.Replacement);
+				let NeedsWrapping =
+					self.InOperandPosition && Paren::Needs(self.Replacement);
 
 				*Node = match NeedsWrapping {
 					true => {

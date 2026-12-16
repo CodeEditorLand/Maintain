@@ -320,11 +320,8 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 
 		match FindInTokenStream(&Node.mac.tokens, self.Target) {
 			Some(Found) => {
-				self.Found = Some(Struct {
-					Span:Found,
-					Wrap:false,
-					Shorthand:false,
-				})
+				self.Found =
+					Some(Struct { Span:Found, Wrap:false, Shorthand:false })
 			},
 
 			None => {},
@@ -340,11 +337,8 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 
 		match FindInTokenStream(&Node.mac.tokens, self.Target) {
 			Some(Found) => {
-				self.Found = Some(Struct {
-					Span:Found,
-					Wrap:false,
-					Shorthand:false,
-				})
+				self.Found =
+					Some(Struct { Span:Found, Wrap:false, Shorthand:false })
 			},
 
 			None => {},

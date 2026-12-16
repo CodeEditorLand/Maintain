@@ -19,11 +19,7 @@
 //! - An inherited stream: both output streams are captured whole.
 //! - A non-zero exit as an error: only a program that will not start is.
 
-use std::{
-	io::Write,
-	path::Path,
-	process::Stdio,
-};
+use std::{io::Write, path::Path, process::Stdio};
 
 use crate::Runtime::{
 	Command::Output::Struct,
@@ -31,15 +27,7 @@ use crate::Runtime::{
 };
 
 /// Run a program with `Input` on standard input and capture the result.
-pub fn Fn(
-	Program:&str,
-
-	Args:&[&str],
-
-	Cwd:&Path,
-
-	Input:&str,
-) -> Type<Struct> {
+pub fn Fn(Program:&str, Args:&[&str], Cwd:&Path, Input:&str) -> Type<Struct> {
 	let mut Child = std::process::Command::new(Program)
 		.args(Args)
 		.current_dir(Cwd)

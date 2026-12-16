@@ -63,10 +63,12 @@ pub(super) fn Fn(
 	};
 
 	let Rewritten = match Options.Reformat {
-		true => match crate::Eliminate::Format::Fn(&Rewritten) {
-			Some(Formatted) => Formatted,
+		true => {
+			match crate::Eliminate::Format::Fn(&Rewritten) {
+				Some(Formatted) => Formatted,
 
-			None => Rewritten,
+				None => Rewritten,
+			}
 		},
 
 		false => Rewritten,
