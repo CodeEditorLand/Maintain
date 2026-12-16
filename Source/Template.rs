@@ -3,15 +3,16 @@
 //! ## What this is
 //!
 //! The context that collects the template every `Land/Element` exports
-//! (`Element/<X>/Template.rs`), feeds it a model, renders it through Topcoat
-//! and writes the result when the bytes differ.
+//! (`Element/<X>/Source/Template.rs`, legacy `Element/<X>/Template.rs` while
+//! migrating), feeds it a model, renders it through Topcoat and writes the
+//! result when the bytes differ.
 //!
 //! ## Why it exists
 //!
 //! A README index is a projection like any other: the Element owns the shape
 //! of its own entry, Maintain owns the layout and the write. Putting the
 //! collection in one compile-time registry means a new Element is one file
-//! (`Element/<X>/Template.rs`) and no hand list, and the same template can
+//! (`Element/<X>/Source/Template.rs`) and no hand list, and the same template can
 //! render Markdown now and HTML for the site later without a second copy.
 //!
 //! ## What it refuses

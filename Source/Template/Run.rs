@@ -3,9 +3,9 @@
 //! ## What this is
 //!
 //! The one pass behind `Maintain Template`: each Element that exports
-//! `Element/<X>/Template.rs` is fed a model, its card is rendered through
-//! Topcoat, the layout composes the cards, and the result is written when the
-//! bytes differ.
+//! `Element/<X>/Source/Template.rs` (legacy `Element/<X>/Template.rs` while
+//! migrating) is fed a model, its card is rendered through Topcoat, the layout
+//! composes the cards, and the result is written when the bytes differ.
 //!
 //! ## Why it exists
 //!

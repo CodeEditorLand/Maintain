@@ -3,7 +3,8 @@
 //! ## What this is
 //!
 //! One macro invocation. `StoreNotice::Template!` scans
-//! `../<Element>/Template.rs` relative to this crate, parses each file and
+//! `../<Element>/Source/Template.rs` relative to this crate (legacy
+//! `../<Element>/Template.rs` while Elements migrate), parses each file and
 //! emits `pub mod <Element>` plus `Names`, `Emoji(Name)` and `Render(Name,
 //! Model)`.
 //!
