@@ -525,6 +525,88 @@ pub(crate) fn Dispatch(
 			}
 		},
 
+		crate::REPL::Commands::Form::Propose => {
+			if Words.len() < 5 {
+				println!("usage: propose <id> <subject> <kind> <gate>");
+
+				return Ok(());
+			}
+
+			let Evidence = vec![String::from("review")];
+
+			match Store::Candidate::Propose(
+				&Path,
+				Words[1],
+				Words[2],
+				Words[3],
+				"proposed during review",
+				&Evidence,
+				Words[4],
+			) {
+				Ok(One) => println!("candidate {} status={}", One.Id, One.Status),
+
+				Err(Why) => println!("{Why}"),
+			}
+		},
+
+		crate::REPL::Commands::Form::Claim => {
+			if Words.len() < 2 {
+				println!("usage: claim <motif>");
+
+				return Ok(());
+			}
+
+			match Store::Mined::Claim(&Path, Words[1]) {
+				Ok(One) => println!("mined {} claimed={}", One.Motif, One.Claimed),
+
+				Err(Why) => println!("{Why}"),
+			}
+		},
+
+		crate::REPL::Commands::Form::Ports => {
+			let Rows = Store::Port::Read(&Path).unwrap_or_default();
+
+			println!("{} port(s)", Rows.len());
+
+			for Each in Rows {
+				println!(
+					"{} hooks={} machine={} contract={}",
+					Each.Id,
+					Each.Hooks.join(","),
+					Each.Machine,
+					Each.Contract
+				);
+			}
+		},
+
+		crate::REPL::Commands::Form::Port => {
+			if Words.len() < 2 {
+				println!("usage: port <id>");
+
+				return Ok(());
+			}
+
+			let Rows = Store::Port::Read(&Path).unwrap_or_default();
+
+			let Some(One) = Rows.iter().find(|Each| Each.Id == Words[1]) else {
+				println!("port `{}` is absent", Words[1]);
+
+				return Ok(());
+			};
+
+			println!(
+				"{} hooks={} machine={} contract={}",
+				One.Id,
+				One.Hooks.join(","),
+				One.Machine,
+				One.Contract
+			);
+
+			for Each in Store::Port::Machine(One) {
+				println!("  {} --{}--> {} [{}]", Each.From, Each.Event, Each.To, Each.Guard);
+			}
+		},
+
 		crate::REPL::Commands::Form::Review => {
 			let Candidates = Store::Candidate::Read(&Path).unwrap_or_default();
 
@@ -2664,6 +2746,14 @@ pub(crate) mod Commands {
 				"factkinds" => "FactKind rows: id, node, callee, arg, fields, claimed",
 
 				"mined" => "Mined motif rows: motif, count, modules, sample, claimed",
+
+				"ports" => "Port rows: lifecycle port hooks, contract and attached machine",
+
+				"port" => "one port with its derived machine transitions: port <id>",
+
+				"propose" => "append a Proposed candidate: propose <id> <subject> <kind> <gate>",
+
+				"claim" => "mark a mined motif claimed: claim <motif>",
 
 				"review" => "review worklist: proposed candidates and unclaimed mined motifs",
 
