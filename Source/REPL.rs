@@ -892,6 +892,85 @@ pub(crate) fn Dispatch(
 			}
 		},
 
+		"decisions" => {
+			let Filter = Words.get(1).cloned();
+
+			for Each in Store::Decision::Read(&Path)? {
+				if let Some(Filter) = &Filter {
+					if !Each.Subject.contains(&Filter[..])
+						&& !Each.Id.contains(&Filter[..])
+					{
+						continue;
+					}
+				}
+
+				println!(
+					"{} kind={} subject={} gate={} why={}",
+					Each.Id, Each.Kind, Each.Subject, Each.Gate, Each.Why
+				);
+			}
+		},
+
+		"substitutions" => {
+			let Filter = Words.get(1).cloned();
+
+			for Each in Store::Substitution::Read(&Path)? {
+				if let Some(Filter) = &Filter {
+					if !Each.Boundary.contains(&Filter[..])
+						&& !Each.Id.contains(&Filter[..])
+					{
+						continue;
+					}
+				}
+
+				println!(
+					"{} boundary={} contract={} impl={} verification={} retired={}",
+					Each.Id,
+					Each.Boundary,
+					Each.Contract,
+					Each.Impl,
+					Each.Verification,
+					Each.Retired
+				);
+			}
+		},
+
+		"replay" => {
+			let State = Store::Replay::Fn(&Path)?;
+
+			for (Name, Digest) in &State.Inputs {
+				println!("{Name} {Digest}");
+			}
+
+			println!("state {}", State.Digest);
+		},
+
+		"boundary" => {
+			let Some(Name) = Words.get(1) else {
+				println!("usage: boundary <Service>");
+
+				return Ok(());
+			};
+
+			match Store::Boundary::Read(&Path)?
+				.into_iter()
+				.find(|Each| Each.Service == *Name)
+			{
+				Some(One) => {
+					println!(
+						"{} channels={} proxies={} schemas={} holes={}",
+						One.Service,
+						One.Channels.join(","),
+						One.Proxies.join(","),
+						One.Schemas.join(","),
+						One.Holes
+					);
+				}
+
+				None => println!("boundary: '{Name}' is absent"),
+			}
+		},
+
 		"eval" => {
 			if Words.len() < 2 {
 				println!("usage: eval <key>  (Element name, or Family/Id)");

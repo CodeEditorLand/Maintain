@@ -1061,6 +1061,15 @@ fn Execute(
 
 	MaintainArgs.extend(BuildArgs.iter().cloned());
 
+	// Tauri reads `tauri.conf.json` before `Build.rs` rewrites it. Pass the
+	// effective tier-dependent shape on the command line so the bundler and
+	// the build script cannot disagree about the asset layout.
+	if let Some(Override) = TauriConfigOverride(EnvironmentVariables) {
+		MaintainArgs.push("--config".to_string());
+
+		MaintainArgs.push(Override);
+	}
+
 	println!("Executing: {}", MaintainArgs.join(" "));
 
 	println!("With environment variables:");
@@ -1120,6 +1129,121 @@ fn Execute(
 			Err(Enum::Command(format!("Build failed with exit code: {}", Code)))
 		},
 	}
+}
+
+/// The tier-dependent Tauri configuration shape, resolved before the CLI
+/// starts: `TierSchemeAssets` selects `frontendDist` and the resource map.
+fn TauriConfigOverride(Environment:&HashMap<String, String>) -> Option<String> {
+	let Cwd = std::env::current_dir().ok()?;
+
+	let NodeEnv = Environment
+		.get("NODE_ENV")
+		.map(|Each| Each.as_str())
+		.unwrap_or("");
+
+	let ProfileName = Environment
+		.get("Profile")
+		.map(|Each| Each.as_str())
+		.unwrap_or("");
+
+	let Release = NodeEnv == "production"
+		|| ProfileName.contains("release")
+		|| ProfileName.contains("Release");
+
+	let Resolved =
+		crate::Codegen::Product::Environment::WithProduction(&Cwd, Release)
+			.ok()?;
+
+	let TierSchemeAssets = Environment
+		.get("TierSchemeAssets")
+		.or_else(|| Resolved.get("TierSchemeAssets"))
+		.cloned()
+		.unwrap_or_else(|| String::from("Embedded"));
+
+	let Disk = TierSchemeAssets == "FileSystem";
+
+	let Variant = Environment
+		.get("Variant")
+		.or_else(|| Resolved.get("Variant"))
+		.cloned()
+		.unwrap_or_default();
+
+	let mut Resources = serde_json::Map::new();
+
+	let mut Put = |From:&str, To:String| {
+		Resources.insert(
+			From.to_string(),
+			serde_json::Value::String(To),
+		);
+	};
+
+	Put(
+		"../Cocoon/Target/Bootstrap/Implementation/Cocoon",
+		String::from("Cocoon/Target/Bootstrap/Implementation/Cocoon"),
+	);
+
+	Put(
+		"../Rest/Target/Microsoft/VSCode/extensions.manifest.json",
+		String::from("extensions.manifest.json"),
+	);
+
+	Put("../Sky/Target/product.json", String::from("product.json"));
+
+	Put("Proto/Vine.proto", String::from("MountainRoute/Proto/Vine.proto"));
+
+	Put(
+		"scripts/cocoon/bootstrap-fork.js",
+		String::from("scripts/cocoon/bootstrap-fork.js"),
+	);
+
+	for Name in ["Favicon", "Isolation", "Manifest.json"] {
+		if !Variant.is_empty() && Variant != Name {
+			continue;
+		}
+
+		Put(&format!("../Sky/Target/{Name}"), Name.to_string());
+	}
+
+	if Disk {
+		Put("../Sky/Target/_astro", String::from("_astro"));
+
+		Put("../Sky/Target/index.html", String::from("index.html"));
+
+		Put(
+			"../Rest/Target/Microsoft/VSCode/out/vs",
+			String::from("Static/Application/vs"),
+		);
+
+		Put(
+			"../Rest/Target/Microsoft/VSCode/extensions",
+			String::from("Static/Application/extensions"),
+		);
+
+		Put(
+			"../Worker/Target/Worker.js",
+			String::from("Worker.js"),
+		);
+
+		Put(
+			"../Rest/Target/Microsoft/VSCode/node_modules.asar",
+			String::from("Static/Application/node_modules.asar"),
+		);
+	}
+
+	drop(Put);
+
+	let FrontendDist = if Disk {
+		serde_json::Value::Null
+	} else {
+		serde_json::Value::String(String::from("../Sky/Target"))
+	};
+
+	let Config = serde_json::json!({
+		"build": { "frontendDist": FrontendDist },
+		"bundle": { "resources": serde_json::Value::Object(Resources) },
+	});
+
+	Some(Config.to_string())
 }
 
 /// The path of the Maintain binary to run.

@@ -95,6 +95,13 @@ const Quote:char = '\u{22}';
 /// its production sibling. The caller's own exported variables are applied
 /// last, because `export TierIPC=Node` must still win.
 pub fn Fn(LandRoot:&Path) -> Type<BTreeMap<String, String>> {
+	WithProduction(LandRoot, Production::Fn())
+}
+
+/// Resolve the same set with an explicit production answer, for callers whose
+/// environment map carries `NODE_ENV`/`Profile` without exporting them into
+/// this process.
+pub fn WithProduction(LandRoot:&Path, Release:bool) -> Type<BTreeMap<String, String>> {
 	let mut Resolved:BTreeMap<String, String> = BTreeMap::new();
 
 	match RootFile(LandRoot) {
@@ -102,10 +109,8 @@ pub fn Fn(LandRoot:&Path) -> Type<BTreeMap<String, String>> {
 			Apply(&mut Resolved, &At)?;
 		},
 
-		None => {},
+		None => { },
 	}
-
-	let Release = Production::Fn();
 
 	if Release {
 		match ProductionFile(LandRoot, "") {
