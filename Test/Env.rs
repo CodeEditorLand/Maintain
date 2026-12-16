@@ -298,4 +298,10 @@ fn splitting_sessions_is_deterministic() {
 		Maintain::Mine::Split(&Store, 0, &A).is_err(),
 		"a zero split is refused"
 	);
+
+	let Evaluated = Maintain::Mine::Eval(&A).expect("evaluates the split");
+
+	assert!(Evaluated.contains("eval	sessions="), "{Evaluated}");
+
+	assert!(Evaluated.contains("chain=ok"), "{Evaluated}");
 }

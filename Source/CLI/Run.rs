@@ -102,6 +102,26 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Ok(())
 		},
 
+		Some(Enum::Eval { Out, Store }) => {
+			let LandRoot = Resolve::Fn()?;
+
+			let Dir = match Out {
+				Some(Path) => std::path::PathBuf::from(Path),
+
+				None => LandRoot.join("Target").join("Sessions"),
+			};
+
+			match crate::Mine::Eval(&Dir) {
+				Ok(Text) => {
+					println!("{Text}");
+
+					Ok(())
+				},
+
+				Err(Why) => Err(crate::Runtime::Error::Enum::Knowledge(Why)),
+			}
+		},
+
 		Some(Enum::Ignore { Motif, Why, Store }) => {
 			let LandRoot = Resolve::Fn()?;
 

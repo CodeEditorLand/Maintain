@@ -220,6 +220,98 @@ pub fn Split(Store:&Path, Units:u32, Dir:&Path) -> Result<String, String> {
 	))
 }
 
+/// Evaluate a held-out split: read `Train.jsonl` and `Eval.jsonl` under `Dir`,
+/// verify the two sides share no session, and verify each eval session's turns
+/// are a contiguous chain from 1 with recorded input/output digests.
+pub fn Eval(Dir:&Path) -> Result<String, String> {
+	let Train = std::fs::read_to_string(Dir.join("Train.jsonl")).unwrap_or_default();
+
+	let Eval = std::fs::read_to_string(Dir.join("Eval.jsonl")).unwrap_or_default();
+
+	let Sessions = |Text:&str| -> Result<Vec<(String, Vec<u64>, bool)>, String> {
+		let mut Map:std::collections::BTreeMap<String, Vec<(u64, bool)>> =
+			std::collections::BTreeMap::new();
+
+		for Line in Text.lines() {
+			if Line.trim().is_empty() {
+				continue;
+			}
+
+			let Value:serde_json::Value =
+				serde_json::from_str(Line).map_err(|Each| format!("{Each}"))?;
+
+			let Session = Value
+				.get("Session")
+				.and_then(|Each| Each.as_str())
+				.unwrap_or_default()
+				.to_string();
+
+			let Seq = Value
+				.get("Seq")
+				.and_then(|Each| Each.as_u64())
+				.unwrap_or(0);
+
+			let Digests = ["Input_Digest", "Output_Digest"].iter().all(|Key| {
+				Value
+					.get(*Key)
+					.and_then(|Each| Each.as_str())
+					.map(|Each| !Each.is_empty())
+					.unwrap_or(false)
+			});
+
+			Map.entry(Session).or_default().push((Seq, Digests));
+		}
+
+		Ok(Map
+			.into_iter()
+			.map(|(Session, Turns)| {
+				let mut Seqs:Vec<u64> = Turns.iter().map(|(Seq, _)| *Seq).collect();
+
+				Seqs.sort_unstable();
+
+				let Contiguous = Seqs
+					.iter()
+					.enumerate()
+					.all(|(Index, Seq)| *Seq == Index as u64 + 1);
+
+				let Digests = Turns.iter().all(|(_, Has)| *Has);
+
+				(Session, Seqs, Contiguous && Digests)
+			})
+			.collect())
+	};
+
+	let Train_Sessions = Sessions(&Train)?;
+
+	let Eval_Sessions = Sessions(&Eval)?;
+
+	let Mut:std::collections::BTreeSet<&str> =
+		Train_Sessions.iter().map(|(Id, _, _)| Id.as_str()).collect();
+
+	for (Id, _, _) in &Eval_Sessions {
+		if Mut.contains(Id.as_str()) {
+			return Err(format!("session `{Id}` appears on both sides of the split"));
+		}
+	}
+
+	let Turns:usize = Eval_Sessions.iter().map(|(_, Seqs, _)| Seqs.len()).sum();
+
+	let Chain = Eval_Sessions.iter().all(|(_, _, Ok_)| *Ok_);
+
+	if !Chain {
+		return Err(String::from(
+			"an eval session's turns are not a contiguous chain with digests",
+		));
+	}
+
+	let Digest = Store::Model::Digest_Of(&format!("{Train}{Eval}"));
+
+	Ok(format!(
+		"eval\tsessions={} turns={Turns} chain=ok digest={Digest}",
+		Eval_Sessions.len()
+	))
+}
+
 /// Promote an admitted `FactKind` candidate: write the `FactKind` row, claim
 /// the mined motif, and refresh the derived keys. A candidate that is not an
 /// admitted `FactKind` is refused.

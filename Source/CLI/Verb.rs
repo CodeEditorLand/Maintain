@@ -552,6 +552,20 @@ pub enum Enum {
 		Store:Option<String>,
 	},
 
+	/// Evaluate a held-out split: no session on both sides, every eval session a
+	/// contiguous turn chain with recorded digests.
+	#[command(name = "Eval")]
+	Eval {
+		/// The directory holding Train.jsonl and Eval.jsonl; defaults to
+		/// Target/Sessions under the Land root.
+		#[arg(long = "Out")]
+		Out:Option<String>,
+
+		/// The store to read, or Target/Knowledge.redb under the Land root.
+		#[arg(long = "Store")]
+		Store:Option<String>,
+	},
+
 	/// Record an `Ignore` decision for a mined motif and claim it.
 	#[command(name = "Ignore")]
 	Ignore {
