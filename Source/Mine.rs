@@ -127,11 +127,22 @@ pub fn Round(Store:&Path, Ledger:Option<&Path>, DryRun:bool) -> Result<String, S
 			},
 
 			"derive" => {
-				Out.push_str(&format!(
-					"derive\tstored mined rows: {} claimed, {} unclaimed\n",
-					Mined.len() - Unclaimed.len(),
-					Unclaimed.len()
-				));
+				if DryRun {
+					Out.push_str(&format!(
+						"derive	stored mined rows: {} claimed, {} unclaimed (dry run)\n",
+						Mined.len() - Unclaimed.len(),
+						Unclaimed.len()
+					));
+				} else {
+					let Keys = Store::Reducer::Run(Store, "Keys::Collect")?;
+
+					Out.push_str(&format!(
+						"derive	stored mined rows: {} claimed, {} unclaimed; {}\n",
+						Mined.len() - Unclaimed.len(),
+						Unclaimed.len(),
+						Keys
+					));
+				}
 			},
 
 			"gate" => {
@@ -176,12 +187,16 @@ pub fn Round(Store:&Path, Ledger:Option<&Path>, DryRun:bool) -> Result<String, S
 				if Refused.is_some() {
 					Out.push_str("apply\tskipped (gate refused)\n");
 				} else {
-					for Each in Unclaimed.iter().take(3) {
-						let Id = format!("motif-{}", Each.Motif);
+					for Each in Unclaimed
+						.iter()
+						.filter(|Each| {
+							let Id = format!("motif-{}", Each.Motif);
 
-						if Candidates.iter().any(|One| One.Id == Id) {
-							continue;
-						}
+							!Candidates.iter().any(|One| One.Id == Id)
+						})
+						.take(3)
+					{
+						let Id = format!("motif-{}", Each.Motif);
 
 						if DryRun {
 							Proposed.push(Id);
@@ -271,11 +286,14 @@ pub fn Round(Store:&Path, Ledger:Option<&Path>, DryRun:bool) -> Result<String, S
 							.map_err(|Why| format!("ledger {}: {Why}", At.display()))?;
 					}
 
+					let Keys = Store::Reducer::Run(Store, "Keys::Collect")?;
+
 					Out.push_str(&format!(
-						"settle\tsession={Session} turn=1 ledger={}\n",
+						"settle	session={Session} turn=1 ledger={} keys={}\n",
 						Ledger
 							.map(|Each| Each.display().to_string())
-							.unwrap_or_else(|| String::from("-"))
+							.unwrap_or_else(|| String::from("-")),
+						Keys
 					));
 				}
 			},
