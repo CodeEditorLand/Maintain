@@ -118,6 +118,21 @@ pub fn Propose(
 	Ok(Proposed)
 }
 
+/// One `Ignore` decision row for a mined motif.
+fn Ignore_Row(Motif:&str, Why:&str) -> Store::Decision::Type {
+	Store::Decision::Type {
+		Id:format!("Ignore-{Motif}"),
+
+		Subject:Motif.to_string(),
+
+		Kind:String::from("Ignore"),
+
+		Why:Why.to_string(),
+
+		Gate:String::from("review"),
+	}
+}
+
 /// Triage every unclaimed mined motif: record an `Ignore` decision for each
 /// and claim it, in one write. A motif is never silently skipped.
 pub fn Triage(Store:&Path, Why:&str) -> Result<String, String> {
@@ -132,21 +147,9 @@ pub fn Triage(Store:&Path, Why:&str) -> Result<String, String> {
 			continue;
 		}
 
-		let Id = format!("Ignore-{}", Row.Motif);
+		let Decision = Ignore_Row(&Row.Motif, Why);
 
-		let Decision = Store::Decision::Type {
-			Id:Id.clone(),
-
-			Subject:Row.Motif.clone(),
-
-			Kind:String::from("Ignore"),
-
-			Why:Why.to_string(),
-
-			Gate:String::from("review"),
-		};
-
-		match Decisions.iter().position(|Each| Each.Id == Id) {
+		match Decisions.iter().position(|Each| Each.Id == Decision.Id) {
 			Some(Index) => Decisions[Index] = Decision,
 
 			None => Decisions.push(Decision),
@@ -170,23 +173,11 @@ pub fn Triage(Store:&Path, Why:&str) -> Result<String, String> {
 /// claim it so the review frontier moves past it. A rejected motif is a
 /// recorded decision, never a silent skip.
 pub fn Ignore(Store:&Path, Motif:&str, Why:&str) -> Result<String, String> {
-	let Id = format!("Ignore-{Motif}");
-
 	let mut Rows = Store::Decision::Read(Store).unwrap_or_default();
 
-	let Row = Store::Decision::Type {
-		Id:Id.clone(),
+	let Row = Ignore_Row(Motif, Why);
 
-		Subject:Motif.to_string(),
-
-		Kind:String::from("Ignore"),
-
-		Why:Why.to_string(),
-
-		Gate:String::from("review"),
-	};
-
-	match Rows.iter().position(|Each| Each.Id == Id) {
+	match Rows.iter().position(|Each| Each.Id == Row.Id) {
 		Some(Index) => Rows[Index] = Row,
 
 		None => Rows.push(Row),
