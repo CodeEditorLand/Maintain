@@ -177,6 +177,8 @@ pub fn Ignore(Store:&Path, Motif:&str, Why:&str) -> Result<String, String> {
 
 	let Row = Ignore_Row(Motif, Why);
 
+	let Id = Row.Id.clone();
+
 	match Rows.iter().position(|Each| Each.Id == Row.Id) {
 		Some(Index) => Rows[Index] = Row,
 
