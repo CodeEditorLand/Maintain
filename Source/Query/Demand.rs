@@ -147,6 +147,7 @@ fn Refused(Reason:String) -> String {
 #[salsa::tracked]
 fn Lower(
 	Database:&dyn Store::Query::Database::DB,
+
 	Input:SourceInput,
 ) -> String {
 	let Text = Input.Text(Database);

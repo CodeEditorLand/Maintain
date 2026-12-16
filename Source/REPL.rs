@@ -157,13 +157,15 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 			break;
 		}
 
-		let Before =
-			Store::Replay::Fn(&Path).map(|Each| Each.Digest).unwrap_or_default();
+		let Before = Store::Replay::Fn(&Path)
+			.map(|Each| Each.Digest)
+			.unwrap_or_default();
 
 		let Outcome = Dispatch(&Path, &Words, &mut Watched);
 
-		let After =
-			Store::Replay::Fn(&Path).map(|Each| Each.Digest).unwrap_or_default();
+		let After = Store::Replay::Fn(&Path)
+			.map(|Each| Each.Digest)
+			.unwrap_or_default();
 
 		let Args:Vec<String> =
 			Words.iter().skip(1).map(|Each| Each.to_string()).collect();
@@ -547,7 +549,10 @@ pub(crate) fn Dispatch(
 					let Keys = Store::Reducer::Run(&Path, "Keys::Collect")
 						.unwrap_or_else(|Why| Why);
 
-					println!("candidate {} status={} {Keys}", One.Id, One.Status);
+					println!(
+						"candidate {} status={} {Keys}",
+						One.Id, One.Status
+					);
 				},
 
 				Err(Why) => println!("{Why}"),
@@ -562,7 +567,9 @@ pub(crate) fn Dispatch(
 			}
 
 			match Store::Mined::Claim(&Path, Words[1]) {
-				Ok(One) => println!("mined {} claimed={}", One.Motif, One.Claimed),
+				Ok(One) => {
+					println!("mined {} claimed={}", One.Motif, One.Claimed)
+				},
 
 				Err(Why) => println!("{Why}"),
 			}
@@ -608,15 +615,20 @@ pub(crate) fn Dispatch(
 			);
 
 			for Each in Store::Port::Lifecycle(One) {
-				println!("  {} --{}--> {} [{}]", Each.From, Each.Event, Each.To, Each.Guard);
+				println!(
+					"  {} --{}--> {} [{}]",
+					Each.From, Each.Event, Each.To, Each.Guard
+				);
 			}
 		},
 
 		crate::REPL::Commands::Form::Review => {
 			let Candidates = Store::Candidate::Read(&Path).unwrap_or_default();
 
-			let Proposed:Vec<_> =
-				Candidates.iter().filter(|Each| Each.Status == "Proposed").collect();
+			let Proposed:Vec<_> = Candidates
+				.iter()
+				.filter(|Each| Each.Status == "Proposed")
+				.collect();
 
 			let Admitted = Candidates
 				.iter()
@@ -677,17 +689,21 @@ pub(crate) fn Dispatch(
 						.map(|One| One.Digest)
 						.unwrap_or_default();
 
-					Store::Candidate::Admit(&Path, Words[1], "review", &Digest, &Digest)
+					Store::Candidate::Admit(
+						&Path, Words[1], "review", &Digest, &Digest,
+					)
 				},
 
 				_ => Store::Candidate::Transition(&Path, Words[1], Status),
 			};
 
 			match Outcome {
-				Ok(One) => println!(
-					"candidate {} -> {} tool={} input={}",
-					One.Id, One.Status, One.Tool, One.Input
-				),
+				Ok(One) => {
+					println!(
+						"candidate {} -> {} tool={} input={}",
+						One.Id, One.Status, One.Tool, One.Input
+					)
+				},
 
 				Err(Why) => println!("{Why}"),
 			}
@@ -749,7 +765,11 @@ pub(crate) fn Dispatch(
 
 					println!(
 						"  mismatch {}#{} {} after={} recorded={}",
-						Each.Session, Each.Seq, Each.Form, After, Each.Output_Digest
+						Each.Session,
+						Each.Seq,
+						Each.Form,
+						After,
+						Each.Output_Digest
 					);
 				}
 
@@ -771,10 +791,15 @@ pub(crate) fn Dispatch(
 
 			println!("{} candidate(s)", Rows.len());
 
-			for Each in Rows.iter().filter(|Each| match &Filter {
-				Some(Needle) => Each.Subject.contains(&Needle[..]) || Each.Id.contains(&Needle[..]),
+			for Each in Rows.iter().filter(|Each| {
+				match &Filter {
+					Some(Needle) => {
+						Each.Subject.contains(&Needle[..])
+							|| Each.Id.contains(&Needle[..])
+					},
 
-				None => true,
+					None => true,
+				}
 			}) {
 				println!(
 					"{:<28} status={:<8} kind={:<8} subject={} gate={}",
@@ -799,7 +824,8 @@ pub(crate) fn Dispatch(
 			};
 
 			println!(
-				"{} status={} kind={} subject={} score={} why={} evidence={} gate={} tool={} input={} output={}",
+				"{} status={} kind={} subject={} score={} why={} evidence={} \
+				 gate={} tool={} input={} output={}",
 				One.Id,
 				One.Status,
 				One.Kind,
@@ -864,7 +890,11 @@ pub(crate) fn Dispatch(
 			for Each in Rows {
 				println!(
 					"{} started={} ended={} revision={} selection={}",
-					Each.Id, Each.Started, Each.Ended, Each.Revision, Each.Selection
+					Each.Id,
+					Each.Started,
+					Each.Ended,
+					Each.Revision,
+					Each.Selection
 				);
 			}
 		},
@@ -895,13 +925,16 @@ pub(crate) fn Dispatch(
 
 			let Rows = Store::Turn::Read(&Path).unwrap_or_default();
 
-			for Each in Rows.iter().filter(|Each| match &Filter {
-				Some(Session) => &Each.Session == Session,
+			for Each in Rows.iter().filter(|Each| {
+				match &Filter {
+					Some(Session) => &Each.Session == Session,
 
-				None => true,
+					None => true,
+				}
 			}) {
 				println!(
-					"{}#{} side={} form={} args={} input={} output={} verdict={}",
+					"{}#{} side={} form={} args={} input={} output={} \
+					 verdict={}",
 					Each.Session,
 					Each.Seq,
 					Each.Side,
@@ -939,14 +972,20 @@ pub(crate) fn Dispatch(
 
 			println!("{} motif(s)", Rows.len());
 
-			for Each in Rows.iter().filter(|Each| match &Filter {
-				Some(Needle) => Each.Motif.contains(&Needle[..]),
+			for Each in Rows.iter().filter(|Each| {
+				match &Filter {
+					Some(Needle) => Each.Motif.contains(&Needle[..]),
 
-				None => true,
+					None => true,
+				}
 			}) {
 				println!(
 					"{:<32} count={} modules={} claimed={} sample={}",
-					Each.Motif, Each.Count, Each.Modules, Each.Claimed, Each.Sample
+					Each.Motif,
+					Each.Count,
+					Each.Modules,
+					Each.Claimed,
+					Each.Sample
 				);
 			}
 		},
@@ -966,7 +1005,8 @@ pub(crate) fn Dispatch(
 				}
 			}) {
 				println!(
-					"{:<24} element={:<8} services={} schemas={} commands={} prefixes={}",
+					"{:<24} element={:<8} services={} schemas={} commands={} \
+					 prefixes={}",
 					Each.Id,
 					Each.Element,
 					Each.Services,
@@ -993,7 +1033,9 @@ pub(crate) fn Dispatch(
 			};
 
 			println!(
-				"{} element={} prefixes={} services={} channels={} proxies={} schemas={} commands={} conditions={} events={} statefamilies={} keybindings={} extensionpoints={} menus={}",
+				"{} element={} prefixes={} services={} channels={} proxies={} \
+				 schemas={} commands={} conditions={} events={} \
+				 statefamilies={} keybindings={} extensionpoints={} menus={}",
 				One.Id,
 				One.Element,
 				One.Prefixes.join(","),
@@ -1040,7 +1082,8 @@ pub(crate) fn Dispatch(
 			};
 
 			println!(
-				"{} element={} root={} phases={} derive={} gate={} metric={} apply={}",
+				"{} element={} root={} phases={} derive={} gate={} metric={} \
+				 apply={}",
 				One.Id,
 				One.Element,
 				One.Root,

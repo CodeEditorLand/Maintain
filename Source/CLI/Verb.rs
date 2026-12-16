@@ -537,7 +537,8 @@ pub enum Enum {
 	/// measure -> apply -> settle -> retire).
 	#[command(name = "Mine")]
 	Mine {
-		/// Append-only ledger file for the round; omitted, no ledger is written.
+		/// Append-only ledger file for the round; omitted, no ledger is
+		/// written.
 		#[arg(long = "Ledger")]
 		Ledger:Option<String>,
 
@@ -552,8 +553,8 @@ pub enum Enum {
 		Store:Option<String>,
 	},
 
-	/// Evaluate a held-out split: no session on both sides, every eval session a
-	/// contiguous turn chain with recorded digests.
+	/// Evaluate a held-out split: no session on both sides, every eval session
+	/// a contiguous turn chain with recorded digests.
 	#[command(name = "Eval")]
 	Eval {
 		/// The directory holding Train.jsonl and Eval.jsonl; defaults to

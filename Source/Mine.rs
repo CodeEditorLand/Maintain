@@ -31,16 +31,9 @@ use std::{
 pub fn Rank(Motif:&str) -> u8 {
 	let Lower = Motif.to_lowercase();
 
-	if [
-		"register",
-		"define",
-		"declare",
-		"contribute",
-		"provide",
-		"appendmenu",
-	]
-	.iter()
-	.any(|Each| Lower.starts_with(Each))
+	if ["register", "define", "declare", "contribute", "provide", "appendmenu"]
+		.iter()
+		.any(|Each| Lower.starts_with(Each))
 	{
 		0
 	} else if Lower.starts_with("create") {
@@ -78,8 +71,11 @@ pub fn Unclaimed(Mined:&[Store::Mined::Type]) -> Vec<&Store::Mined::Type> {
 /// With `DryRun`, the ids are returned and nothing is written.
 pub fn Propose(
 	Store:&Path,
+
 	Mined:&[Store::Mined::Type],
+
 	Candidates:&[Store::Candidate::Type],
+
 	DryRun:bool,
 ) -> Result<Vec<String>, String> {
 	let mut Proposed = Vec::new();
@@ -191,9 +187,7 @@ pub fn Ignore(Store:&Path, Motif:&str, Why:&str) -> Result<String, String> {
 
 	let Keys = Store::Reducer::Run(Store, "Keys::Collect")?;
 
-	Ok(format!(
-		"ignored\tdecision={Id} motif={Motif} {Keys}"
-	))
+	Ok(format!("ignored\tdecision={Id} motif={Motif} {Keys}"))
 }
 
 /// Deterministic held-out split: a session whose id digest modulo `Units` is
@@ -263,7 +257,8 @@ pub fn Split(Store:&Path, Units:u32, Dir:&Path) -> Result<String, String> {
 	));
 
 	Ok(format!(
-		"split\ttrain={Train_Count} eval={Eval_Count} digest={Split_Digest} out={}",
+		"split\ttrain={Train_Count} eval={Eval_Count} digest={Split_Digest} \
+		 out={}",
 		Dir.display()
 	))
 }
@@ -272,73 +267,80 @@ pub fn Split(Store:&Path, Units:u32, Dir:&Path) -> Result<String, String> {
 /// verify the two sides share no session, and verify each eval session's turns
 /// are a contiguous chain from 1 with recorded input/output digests.
 pub fn Eval(Dir:&Path) -> Result<String, String> {
-	let Train = std::fs::read_to_string(Dir.join("Train.jsonl")).unwrap_or_default();
+	let Train =
+		std::fs::read_to_string(Dir.join("Train.jsonl")).unwrap_or_default();
 
-	let Eval = std::fs::read_to_string(Dir.join("Eval.jsonl")).unwrap_or_default();
+	let Eval =
+		std::fs::read_to_string(Dir.join("Eval.jsonl")).unwrap_or_default();
 
-	let Sessions = |Text:&str| -> Result<Vec<(String, Vec<u64>, bool)>, String> {
-		let mut Map:std::collections::BTreeMap<String, Vec<(u64, bool)>> =
-			std::collections::BTreeMap::new();
+	let Sessions =
+		|Text:&str| -> Result<Vec<(String, Vec<u64>, bool)>, String> {
+			let mut Map:std::collections::BTreeMap<String, Vec<(u64, bool)>> =
+				std::collections::BTreeMap::new();
 
-		for Line in Text.lines() {
-			if Line.trim().is_empty() {
-				continue;
+			for Line in Text.lines() {
+				if Line.trim().is_empty() {
+					continue;
+				}
+
+				let Value:serde_json::Value = serde_json::from_str(Line)
+					.map_err(|Each| format!("{Each}"))?;
+
+				let Session = Value
+					.get("Session")
+					.and_then(|Each| Each.as_str())
+					.unwrap_or_default()
+					.to_string();
+
+				let Seq = Value
+					.get("Seq")
+					.and_then(|Each| Each.as_u64())
+					.unwrap_or(0);
+
+				let Digests =
+					["Input_Digest", "Output_Digest"].iter().all(|Key| {
+						Value
+							.get(*Key)
+							.and_then(|Each| Each.as_str())
+							.map(|Each| !Each.is_empty())
+							.unwrap_or(false)
+					});
+
+				Map.entry(Session).or_default().push((Seq, Digests));
 			}
 
-			let Value:serde_json::Value =
-				serde_json::from_str(Line).map_err(|Each| format!("{Each}"))?;
+			Ok(Map
+				.into_iter()
+				.map(|(Session, Turns)| {
+					let mut Seqs:Vec<u64> =
+						Turns.iter().map(|(Seq, _)| *Seq).collect();
 
-			let Session = Value
-				.get("Session")
-				.and_then(|Each| Each.as_str())
-				.unwrap_or_default()
-				.to_string();
+					Seqs.sort_unstable();
 
-			let Seq = Value
-				.get("Seq")
-				.and_then(|Each| Each.as_u64())
-				.unwrap_or(0);
+					let Contiguous = Seqs
+						.iter()
+						.enumerate()
+						.all(|(Index, Seq)| *Seq == Index as u64 + 1);
 
-			let Digests = ["Input_Digest", "Output_Digest"].iter().all(|Key| {
-				Value
-					.get(*Key)
-					.and_then(|Each| Each.as_str())
-					.map(|Each| !Each.is_empty())
-					.unwrap_or(false)
-			});
+					let Digests = Turns.iter().all(|(_, Has)| *Has);
 
-			Map.entry(Session).or_default().push((Seq, Digests));
-		}
-
-		Ok(Map
-			.into_iter()
-			.map(|(Session, Turns)| {
-				let mut Seqs:Vec<u64> = Turns.iter().map(|(Seq, _)| *Seq).collect();
-
-				Seqs.sort_unstable();
-
-				let Contiguous = Seqs
-					.iter()
-					.enumerate()
-					.all(|(Index, Seq)| *Seq == Index as u64 + 1);
-
-				let Digests = Turns.iter().all(|(_, Has)| *Has);
-
-				(Session, Seqs, Contiguous && Digests)
-			})
-			.collect())
-	};
+					(Session, Seqs, Contiguous && Digests)
+				})
+				.collect())
+		};
 
 	let Train_Sessions = Sessions(&Train)?;
 
 	let Eval_Sessions = Sessions(&Eval)?;
 
 	let Mut:std::collections::BTreeSet<&str> =
-		Train_Sessions.iter().map(|(Id, _, _)| Id.as_str()).collect();
+		Train_Sessions.iter().map(|(Id, ..)| Id.as_str()).collect();
 
-	for (Id, _, _) in &Eval_Sessions {
+	for (Id, ..) in &Eval_Sessions {
 		if Mut.contains(Id.as_str()) {
-			return Err(format!("session `{Id}` appears on both sides of the split"));
+			return Err(format!(
+				"session `{Id}` appears on both sides of the split"
+			));
 		}
 	}
 
@@ -372,7 +374,6 @@ pub fn Promote(Store:&Path, Id:&str) -> Result<String, String> {
 
 	if One.Kind != "FactKind" {
 		return Err(format!("candidate `{Id}` is not a FactKind"));
-
 	}
 
 	if One.Status != "Admitted" {
@@ -426,13 +427,15 @@ pub fn Promote(Store:&Path, Id:&str) -> Result<String, String> {
 
 	let Keys = Store::Reducer::Run(Store, "Keys::Collect")?;
 
-	Ok(format!(
-		"promoted\tcandidate={Id} factkind={Motif} claimed=true {Keys}"
-	))
+	Ok(format!("promoted\tcandidate={Id} factkind={Motif} claimed=true {Keys}"))
 }
 
 /// One miner round. Returns the printed summary; `--DryRun` writes nothing.
-pub fn Round(Store:&Path, Ledger:Option<&Path>, DryRun:bool) -> Result<String, String> {
+pub fn Round(
+	Store:&Path,
+	Ledger:Option<&Path>,
+	DryRun:bool,
+) -> Result<String, String> {
 	let Port = Store::Port::Defaults()
 		.into_iter()
 		.find(|Each| Each.Id == "Procedure/Assembly")
@@ -451,9 +454,8 @@ pub fn Round(Store:&Path, Ledger:Option<&Path>, DryRun:bool) -> Result<String, S
 			.map(|Each| Each.To.clone())
 	};
 
-	let Input = Store::Replay::Fn(Store)
-		.map(|One| One.Digest)
-		.unwrap_or_default();
+	let Input =
+		Store::Replay::Fn(Store).map(|One| One.Digest).unwrap_or_default();
 
 	let Mined = Store::Mined::Read(Store).unwrap_or_default();
 
@@ -474,7 +476,8 @@ pub fn Round(Store:&Path, Ledger:Option<&Path>, DryRun:bool) -> Result<String, S
 	for Hook in &Port.Hooks {
 		let Some(Next) = Step(&State, Hook) else {
 			return Err(format!(
-				"the assembly machine has no transition from `{State}` on `{Hook}`"
+				"the assembly machine has no transition from `{State}` on \
+				 `{Hook}`"
 			));
 		};
 
@@ -493,7 +496,8 @@ pub fn Round(Store:&Path, Ledger:Option<&Path>, DryRun:bool) -> Result<String, S
 			"derive" => {
 				if DryRun {
 					Out.push_str(&format!(
-						"derive	stored mined rows: {} claimed, {} unclaimed (dry run)\n",
+						"derive	stored mined rows: {} claimed, {} unclaimed \
+						 (dry run)\n",
 						Mined.len() - Unclaimed.len(),
 						Unclaimed.len()
 					));
@@ -501,7 +505,8 @@ pub fn Round(Store:&Path, Ledger:Option<&Path>, DryRun:bool) -> Result<String, S
 					let Keys = Store::Reducer::Run(Store, "Keys::Collect")?;
 
 					Out.push_str(&format!(
-						"derive	stored mined rows: {} claimed, {} unclaimed; {}\n",
+						"derive	stored mined rows: {} claimed, {} unclaimed; \
+						 {}\n",
 						Mined.len() - Unclaimed.len(),
 						Unclaimed.len(),
 						Keys
@@ -529,12 +534,16 @@ pub fn Round(Store:&Path, Ledger:Option<&Path>, DryRun:bool) -> Result<String, S
 						.filter(|Each| Each.Severity == "Error")
 						.take(3)
 						.map(|Each| {
-							format!("{} {}: {}", Each.Check, Each.Subject, Each.Message)
+							format!(
+								"{} {}: {}",
+								Each.Check, Each.Subject, Each.Message
+							)
 						})
 						.collect();
 
 					Refused = Some(format!(
-						"the round is refused: {Errors} error diagnostic(s): {}",
+						"the round is refused: {Errors} error diagnostic(s): \
+						 {}",
 						First.join("; ")
 					));
 				}
@@ -590,7 +599,13 @@ pub fn Round(Store:&Path, Ledger:Option<&Path>, DryRun:bool) -> Result<String, S
 
 					let Session = format!("mine-{Now}");
 
-					Store::Session::Ensure(Store, &Session, &Now.to_string(), "1", "Active")?;
+					Store::Session::Ensure(
+						Store,
+						&Session,
+						&Now.to_string(),
+						"1",
+						"Active",
+					)?;
 
 					Store::Turn::Record(
 						Store,
@@ -621,10 +636,13 @@ pub fn Round(Store:&Path, Ledger:Option<&Path>, DryRun:bool) -> Result<String, S
 							.create(true)
 							.append(true)
 							.open(At)
-							.map_err(|Why| format!("ledger {}: {Why}", At.display()))?;
+							.map_err(|Why| {
+								format!("ledger {}: {Why}", At.display())
+							})?;
 
-						writeln!(File, "{Line}")
-							.map_err(|Why| format!("ledger {}: {Why}", At.display()))?;
+						writeln!(File, "{Line}").map_err(|Why| {
+							format!("ledger {}: {Why}", At.display())
+						})?;
 					}
 
 					let Keys = Store::Reducer::Run(Store, "Keys::Collect")?;
@@ -665,6 +683,4 @@ pub fn Round(Store:&Path, Ledger:Option<&Path>, DryRun:bool) -> Result<String, S
 }
 
 /// The default ledger path a caller may pass (no path is hardcoded here).
-pub fn Ledger_Path(Base:&Path) -> PathBuf {
-	Base.join("Ledger.jsonl")
-}
+pub fn Ledger_Path(Base:&Path) -> PathBuf { Base.join("Ledger.jsonl") }

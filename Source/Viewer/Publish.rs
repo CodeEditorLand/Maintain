@@ -186,6 +186,7 @@ pub fn Run(LandRoot:&Path) -> Result<(), String> {
 	let _ = Run::Fn("docker", &["rm", "--force", Name], &At);
 
 	let Compose_Path = LandRoot.join("Container/REPL.yaml");
+
 	let Compose_File = Compose_Path.display().to_string();
 
 	// The collector reaches the viewer by service name on the compose network;
@@ -200,14 +201,7 @@ pub fn Run(LandRoot:&Path) -> Result<(), String> {
 
 	let Start = Run::Fn(
 		"docker",
-		&[
-			"compose",
-			"-f",
-			Compose_File.as_str(),
-			"up",
-			"-d",
-			"--no-build",
-		],
+		&["compose", "-f", Compose_File.as_str(), "up", "-d", "--no-build"],
 		&At,
 	)
 	.map_err(|Cause| format!("{Cause}"))?;

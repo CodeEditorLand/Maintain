@@ -63,8 +63,10 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			let Candidates = Store::Candidate::Read(Path).unwrap_or_default();
 
-			let Proposed:Vec<_> =
-				Candidates.iter().filter(|Each| Each.Status == "Proposed").collect();
+			let Proposed:Vec<_> = Candidates
+				.iter()
+				.filter(|Each| Each.Status == "Proposed")
+				.collect();
 
 			let Admitted = Candidates
 				.iter()
@@ -155,7 +157,11 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 					.to_string()
 			});
 
-			match crate::Mine::Ignore(std::path::Path::new(&Store), &Motif, &Why) {
+			match crate::Mine::Ignore(
+				std::path::Path::new(&Store),
+				&Motif,
+				&Why,
+			) {
 				Ok(Text) => {
 					println!("{Text}");
 
@@ -230,11 +236,13 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			let Sessions:Vec<String> = match Session {
 				Some(One) => vec![One],
 
-				None => Store::Session::Read(Path)
-					.unwrap_or_default()
-					.into_iter()
-					.map(|Each| Each.Id)
-					.collect(),
+				None => {
+					Store::Session::Read(Path)
+						.unwrap_or_default()
+						.into_iter()
+						.map(|Each| Each.Id)
+						.collect()
+				},
 			};
 
 			let Dir = match Out {
@@ -272,7 +280,9 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 						println!("corpus {} -> {}", Id, At.display());
 					},
 
-					Err(Why) => eprintln!("not written {}: {Why}", At.display()),
+					Err(Why) => {
+						eprintln!("not written {}: {Why}", At.display())
+					},
 				}
 			}
 

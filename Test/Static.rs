@@ -1,4 +1,5 @@
-//! The Maintain environment: the miner round and its gate over the assembly port.
+//! The Maintain environment: the miner round and its gate over the assembly
+//! port.
 //!
 //! A scratch store with one mined motif; the gate refuses a store that fails
 //! its checks (and names the first diagnostics), and the proposal helper
@@ -41,11 +42,14 @@ impl Drop for Fixture {
 fn Seed(Store:&Path) {
 	Store::Open::Write(Store).expect("creates the scratch store");
 
-	Store::Capability::Write(Store, &Store::Capability::Defaults()).expect("capabilities");
+	Store::Capability::Write(Store, &Store::Capability::Defaults())
+		.expect("capabilities");
 
-	Store::Composition::Write(Store, &Store::Composition::Defaults()).expect("compositions");
+	Store::Composition::Write(Store, &Store::Composition::Defaults())
+		.expect("compositions");
 
-	Store::Selection::Write(Store, &Store::Selection::Defaults()).expect("selections");
+	Store::Selection::Write(Store, &Store::Selection::Defaults())
+		.expect("selections");
 
 	Store::Route::Write(Store, &Store::Route::Defaults()).expect("routes");
 
@@ -100,7 +104,8 @@ fn proposing_advances_and_is_idempotent() {
 
 	let Mined = Store::Mined::Read(&Store).unwrap_or_default();
 
-	let Dry = Maintain::Mine::Propose(&Store, &Mined, &[], true).expect("dry propose");
+	let Dry = Maintain::Mine::Propose(&Store, &Mined, &[], true)
+		.expect("dry propose");
 
 	assert_eq!(Dry, vec![String::from("motif-registerFoo")]);
 
@@ -109,7 +114,8 @@ fn proposing_advances_and_is_idempotent() {
 		"a dry propose writes nothing"
 	);
 
-	let First = Maintain::Mine::Propose(&Store, &Mined, &[], false).expect("propose");
+	let First =
+		Maintain::Mine::Propose(&Store, &Mined, &[], false).expect("propose");
 
 	assert_eq!(First, vec![String::from("motif-registerFoo")]);
 
@@ -125,10 +131,13 @@ fn proposing_advances_and_is_idempotent() {
 
 	assert_eq!(Candidates[0].Gate, "Rest-facts");
 
-	let Second =
-		Maintain::Mine::Propose(&Store, &Mined, &Candidates, false).expect("second");
+	let Second = Maintain::Mine::Propose(&Store, &Mined, &Candidates, false)
+		.expect("second");
 
-	assert!(Second.is_empty(), "an already proposed motif is not proposed again");
+	assert!(
+		Second.is_empty(),
+		"an already proposed motif is not proposed again"
+	);
 }
 
 #[test]
@@ -150,7 +159,8 @@ fn promoting_needs_admission_and_writes_the_kind() {
 		"a proposed candidate is not promoted before admission"
 	);
 
-	Store::Candidate::Admit(&Store, &Id, "review", "in", "out").expect("admits");
+	Store::Candidate::Admit(&Store, &Id, "review", "in", "out")
+		.expect("admits");
 
 	let Text = Maintain::Mine::Promote(&Store, &Id).expect("promotes");
 
@@ -266,7 +276,8 @@ fn splitting_sessions_is_deterministic() {
 	for Index in 0..6 {
 		let Id = format!("session-{Index}");
 
-		Store::Session::Ensure(&Store, &Id, "t0", "1", "Active").expect("session");
+		Store::Session::Ensure(&Store, &Id, "t0", "1", "Active")
+			.expect("session");
 
 		Store::Turn::Record(
 			&Store,
@@ -298,11 +309,13 @@ fn splitting_sessions_is_deterministic() {
 
 	assert!(First.contains("split	train="), "{First}");
 
-	let Train_A = std::fs::read_to_string(A.join("Train.jsonl")).expect("train");
+	let Train_A =
+		std::fs::read_to_string(A.join("Train.jsonl")).expect("train");
 
 	let Eval_A = std::fs::read_to_string(A.join("Eval.jsonl")).expect("eval");
 
-	let Train_B = std::fs::read_to_string(B.join("Train.jsonl")).expect("train");
+	let Train_B =
+		std::fs::read_to_string(B.join("Train.jsonl")).expect("train");
 
 	let Eval_B = std::fs::read_to_string(B.join("Eval.jsonl")).expect("eval");
 
@@ -321,10 +334,7 @@ fn splitting_sessions_is_deterministic() {
 
 		let In_Eval = Eval_A.contains(&Id);
 
-		assert!(
-			In_Train ^ In_Eval,
-			"session `{Id}` is on exactly one side"
-		);
+		assert!(In_Train ^ In_Eval, "session `{Id}` is on exactly one side");
 	}
 
 	assert!(
