@@ -624,8 +624,17 @@ pub(crate) fn Dispatch(
 
 			let Mined = Store::Mined::Read(&Path).unwrap_or_default();
 
-			let Open:Vec<_> =
-				Mined.iter().filter(|Each| !Each.Claimed).take(10).collect();
+			let mut Open:Vec<&Store::Mined::Type> =
+				Mined.iter().filter(|Each| !Each.Claimed).collect();
+
+			Open.sort_by(|A, B| {
+				B.Count
+					.cmp(&A.Count)
+					.then_with(|| B.Modules.cmp(&A.Modules))
+					.then_with(|| A.Motif.cmp(&B.Motif))
+			});
+
+			Open.truncate(10);
 
 			println!("review: {} unclaimed mined motif(s), top:", Open.len());
 
