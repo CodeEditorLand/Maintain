@@ -104,7 +104,7 @@ pub struct Session {
 
 	Revision:Oid,
 
-	Store:super::Database::Store,
+	Store:Store::Query::Database::Store,
 
 	Inputs:RefCell<BTreeMap<(String, String), SourceInput>>,
 }
@@ -145,7 +145,7 @@ fn Refused(Reason:String) -> String {
 
 /// Lower one pinned source into a behavioral projection.
 #[salsa::tracked]
-fn Lower(Database:&dyn super::Database::Db, Input:SourceInput) -> String {
+fn Lower(Database:&dyn Store::Query::Database::Db, Input:SourceInput) -> String {
 	let Text = Input.Text(Database);
 
 	let Locator = Input.Locator(Database);

@@ -27,8 +27,9 @@
 use salsa::Setter;
 use Maintain::{
 	Identity::{Capture, Fingerprint},
-	Query::{Build, Database, Input},
+	Query::{Build, Input},
 };
+use Store::Query::Database;
 
 /// The configuration a Cargo build script would state, as the test states it.
 fn Environment(Name:&str) -> Option<String> {
