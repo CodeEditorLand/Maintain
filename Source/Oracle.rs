@@ -736,7 +736,7 @@ impl Git {
 			},
 		};
 
-		let TreeId = Tree.id();
+		let TreeID = Tree.id();
 
 		// `Commit` and `Tree` both borrow the repository, so both are released
 		// before it moves into the source.
@@ -749,7 +749,7 @@ impl Git {
 
 			Revision:Revision.to_ascii_lowercase(),
 
-			Tree:TreeId,
+			Tree:TreeID,
 		})
 	}
 }

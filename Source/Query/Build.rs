@@ -27,7 +27,7 @@
 /// The build key of one record.
 #[salsa::tracked]
 pub fn Fn(
-	Database:&dyn Store::Query::Database::Db,
+	Database:&dyn Store::Query::Database::DB,
 
 	Input:super::Input::Struct,
 ) -> crate::Identity::Digest::Type {

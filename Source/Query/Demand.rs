@@ -146,7 +146,7 @@ fn Refused(Reason:String) -> String {
 /// Lower one pinned source into a behavioral projection.
 #[salsa::tracked]
 fn Lower(
-	Database:&dyn Store::Query::Database::Db,
+	Database:&dyn Store::Query::Database::DB,
 	Input:SourceInput,
 ) -> String {
 	let Text = Input.Text(Database);
