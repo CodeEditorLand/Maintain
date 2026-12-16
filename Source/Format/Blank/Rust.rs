@@ -10,28 +10,36 @@
 //!
 //! A Rust line can hide a delimiter inside a string, a character literal, a
 //! raw string or a block comment, so a scanner that counted every `{` would
-//! move a depth on a brace that is text. The scanner therefore reads the
-//! line once and reports only the delimiters that are code, which is what
-//! lets the shared rule trust the depths it is handed.
+//! move a depth on a brace that is text. A plain string or a raw string can
+//! span lines, so the scanner carries that state from one line to the next;
+//! lines inside a literal are preserved as written and never earn a blank.
+//! The scanner therefore reads the line once and reports only the delimiters
+//! that are code, which is what lets the shared rule trust the depths it is
+//! handed.
 //!
-//! Two fences are Rust's own and live here: an attribute list
+//! Three fences are Rust's own and live here: an attribute list
 //! (`#[derive(...)]`, `#![allow(...)]`) is not a macro call, and `rustfmt`
 //! re-collapses a blank line placed between its items, so inserting one is
 //! pure churn; a `use { ... }` block is one statement, so its braces never
-//! earn a blank line.
+//! earn a blank line; and a macro invocation's brace body is not a Rust block,
+//! so its opener never earns a blank line and the blank after a `local`
+//! preamble is the one that separates the header from its shapes.
 //!
 //! ## What it refuses
 //!
 //! - A second blank line: the shared rule only inserts when the next line
 //!   already holds text.
+//! - A line inside a multi-line string: the literal's bytes are the author's,
+//!   so no blank is inserted, removed or normalised inside one.
 //! - A vendored or generated tree: `Dependency`, `Documentation`, `Generated`,
 //!   `Target`, `build` and their siblings are the exclusion set the ported
 //!   script applied, and the walk is not the only entry point.
 //! - A file it cannot read as UTF-8: the pass reports it as skipped rather than
 //!   rewriting bytes it did not understand.
 //!
-//! Implementation detail: `Exclude`, `Read`, `Transform`, `Keep`, `Changed`,
-//! `Unchanged` and `Skipped` are the module's own, used only by `Fn`.
+//! Implementation detail: `Exclude`, `Mid`, `Read`, `Transform`, `Local`,
+//! `Macro`, `Keep`, `Changed`, `Unchanged` and `Skipped` are the module's
+//! own, used only by `Fn`.
 
 use std::{
 	fs,
@@ -107,14 +115,20 @@ pub fn Transform(Source:&str) -> String {
 
 	let mut State = State::default();
 
+	let mut Mid = Mid::default();
+
 	let mut Attribute = false;
 
 	for (Index, Line) in Lines.iter().enumerate() {
-		let Scanned = Read(Line, State.Block);
+		let (Scanned, Next) = Read(Line, Mid);
+
+		let Inside = Mid.Block || Mid.Raw.is_some() || Mid.Double;
+
+		Mid = Next;
 
 		State.Block = Scanned.Block;
 
-		if !State.Block && !Scanned.String {
+		if !Inside && !State.Block && !Scanned.String {
 			Attribute = Attribute::Step(Attribute, Line);
 
 			Use::Step(&mut State, Line);
@@ -122,7 +136,11 @@ pub fn Transform(Source:&str) -> String {
 			Step(&mut State, &Scanned);
 		}
 
-		match Line.trim_end().is_empty() && !Scanned.String && !State.Block {
+		match Line.trim_end().is_empty()
+			&& !Scanned.String
+			&& !State.Block
+			&& !Inside
+		{
 			true => Out.push(""),
 
 			false => Out.push(Line),
@@ -130,7 +148,7 @@ pub fn Transform(Source:&str) -> String {
 
 		let Comment = State.Block || Comment::Line(Line);
 
-		if Comment || State.InImport || Scanned.String {
+		if Inside || Comment || State.InImport || Scanned.String {
 			continue;
 		}
 
@@ -148,6 +166,18 @@ pub fn Transform(Source:&str) -> String {
 
 		let Next = Lines[Index + 1];
 
+		if Local::Line(Line) {
+			if Insert(&State, Some(';'), Next, OpenBraceMaxDepth) {
+				Out.push("");
+			}
+
+			continue;
+		}
+
+		if Macro::Open(Line) {
+			continue;
+		}
+
 		if Insert(&State, Scanned.Last, Next, OpenBraceMaxDepth) {
 			Out.push("");
 		}
@@ -156,23 +186,36 @@ pub fn Transform(Source:&str) -> String {
 	Out.join("\n")
 }
 
+/// The string and comment state a line leaves open.
+#[derive(Debug, Clone, Copy, Default)]
+struct Mid {
+	/// Whether the line starts or ends inside a `/* */` comment.
+	Block:bool,
+
+	/// The number of `#` in an open raw string, or none.
+	Raw:Option<usize>,
+
+	/// Whether the line starts or ends inside a double-quoted string.
+	Double:bool,
+}
+
 /// Read one Rust line, reporting only the delimiters that are code.
-fn Read(Line:&str, MidBlock:bool) -> Scan {
+fn Read(Line:&str, Mid:Mid) -> (Scan, Mid) {
 	let Chars:Vec<char> = Line.chars().collect();
 
 	let Length = Chars.len();
 
-	let mut Scanned = Scan { Block:MidBlock, ..Default::default() };
+	let mut Scanned = Scan { Block:Mid.Block, ..Default::default() };
 
 	let mut Position = 0usize;
 
-	let mut InDouble = false;
+	let mut InDouble = Mid.Double;
 
 	let mut InChar = false;
 
-	let mut InRaw = false;
+	let mut InRaw = Mid.Raw.is_some();
 
-	let mut RawHash = 0usize;
+	let mut RawHash = Mid.Raw.unwrap_or(0);
 
 	while Position < Length {
 		let Character = Chars[Position];
@@ -386,7 +429,16 @@ fn Read(Line:&str, MidBlock:bool) -> Scan {
 
 	Scanned.String = InDouble || InChar || InRaw;
 
-	Scanned
+	let Block = Scanned.Block;
+
+	(
+		Scanned,
+		Mid {
+			Block,
+			Raw:if InRaw { Some(RawHash) } else { None },
+			Double:InDouble,
+		},
+	)
 }
 
 /// Whether the pass may rewrite `At`.
@@ -473,6 +525,47 @@ mod Use {
 	/// How many times `Character` occurs in `Line`.
 	fn Count(Line:&str, Character:char) -> i64 {
 		Line.matches(Character).count() as i64
+	}
+}
+
+/// The `local` fence: a lexicon preamble stays attached to its macro opener.
+mod Local {
+
+	/// Whether `Line` is a lexicon's `local` declaration.
+	pub fn Line(Line:&str) -> bool {
+		let Trimmed = Line.trim();
+
+		let Some(Rest) = Trimmed.strip_prefix("local") else {
+			return false;
+		};
+
+		if Rest.is_empty() {
+			return true;
+		}
+
+		if !Rest.starts_with(char::is_whitespace) {
+			return false;
+		}
+
+		let Name = Rest.trim();
+
+		!Name.is_empty()
+			&& Name.chars().all(|Each| Each.is_alphanumeric() || Each == '_')
+	}
+}
+
+/// The macro fence: a brace body is not a Rust block.
+mod Macro {
+
+	/// Whether `Line` opens a macro invocation with a brace body.
+	pub fn Open(Line:&str) -> bool {
+		let Trimmed = Line.trim_end();
+
+		let Some(Rest) = Trimmed.strip_suffix('{') else {
+			return false;
+		};
+
+		Rest.trim_end().ends_with('!')
 	}
 }
 
