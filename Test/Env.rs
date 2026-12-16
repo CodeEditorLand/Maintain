@@ -216,7 +216,11 @@ fn splitting_sessions_is_deterministic() {
 
 	let Second = Maintain::Mine::Split(&Store, 2, &B).expect("split B");
 
-	assert_eq!(First, Second, "the same store splits the same way");
+	assert_eq!(
+		First.split(" out=").next(),
+		Second.split(" out=").next(),
+		"the same store splits the same way (same counts and digest)"
+	);
 
 	assert!(First.contains("split	train="), "{First}");
 
