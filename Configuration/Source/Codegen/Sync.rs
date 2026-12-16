@@ -49,17 +49,17 @@ use crate::{
 use super::Show;
 
 /// The directory the IPC handlers live in.
-const Handlers:&str = "Element/Mountain/Source/IPC/WindServiceHandlers";
+const Handlers:&str = "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers";
 
 /// The Mountain source tree the channel scan reads.
-const Mountain:&str = "Element/Mountain/Source";
+const Mountain:&str = "Element/Mountain/Configuration/Source";
 
 /// The Sky source tree the channel scan reads.
 const Sky:&str = "Element/Sky/Source";
 
 /// The generated handler registry.
 const Registry:&str =
-	"Element/Mountain/Source/IPC/Generated/HandlerRegistry.json";
+	"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.json";
 
 /// The generated Sky channel mirror.
 const Channels:&str = "Element/Sky/Source/Function/Generated/SkyChannels.ts";
@@ -358,7 +358,7 @@ fn Keep(Name:&str) -> bool {
 /// Render the handler registry as tab-indented JSON.
 fn RenderRegistry(Found:&[Handler]) -> Type<String> {
 	let Document = Catalog {
-		Source:"Element/Maintain/Source/Codegen/Sync.rs",
+		Source:"Element/Maintain/Configuration/Source/Codegen/Sync.rs",
 
 		Total:Found.len(),
 

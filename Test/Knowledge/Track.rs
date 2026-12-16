@@ -35,7 +35,7 @@ use Maintain::Derive::Track::{Extract, Project::Predicate};
 #[test]
 fn Dispatcher() {
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-		.join("../Mountain/Source/Track/Effect/CreateEffectForRequest");
+		.join("../Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest");
 
 	let Domains = Extract::Fn(&Root).expect("the dispatcher is extracted");
 

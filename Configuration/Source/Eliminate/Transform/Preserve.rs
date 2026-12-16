@@ -50,3 +50,63 @@ pub fn Fn(
 		false => Ok(None),
 	}
 }
+
+#[cfg(test)]
+mod Tests {
+
+	use super::*;
+
+	#[test]
+	fn KeepsTheAuthorsFormatting() {
+		let Input = "	let X = 5;\n	println!(\"{}\", X);\n";
+
+		let Expected = "	println!(\"{}\", 5);\n";
+
+		assert_eq!(
+			Fn(Input, &Options::Struct::Default()).expect("transform"),
+			Some(Expected.to_string())
+		);
+	}
+
+	#[test]
+	fn InlinesIntoAMatchScrutinee() {
+		let Input = concat!(
+			"fn f() {\n",
+			"	let TextValue = T!(Parameter |> Key(\"value\") |> Texted);\n",
+			"\n",
+			"	let CoalesceEnqueued = match TextValue {\n",
+			"		Some(Text) => {\n",
+			"			Call(Text.to_string())\n",
+			"		},\n",
+			"\n",
+			"		None => false,\n",
+			"	};\n",
+			"\n",
+			"	if CoalesceEnqueued {\n",
+			"		return;\n",
+			"	}\n",
+			"}\n",
+		);
+
+		let Expected = concat!(
+			"fn f() {\n",
+			"\n",
+			"\n",
+			"	if match T!(Parameter |> Key(\"value\") |> Texted) {\n",
+			"		Some(Text) => {\n",
+			"			Call(Text.to_string())\n",
+			"		},\n",
+			"\n",
+			"		None => false,\n",
+			"	} {\n",
+			"		return;\n",
+			"	}\n",
+			"}\n",
+		);
+
+		assert_eq!(
+			Fn(Input, &Options::Struct::Default()).expect("transform"),
+			Some(Expected.to_string())
+		);
+	}
+}

@@ -8,11 +8,11 @@ repository = "https://github.com/CodeEditorLand/Maintain.git"
 
 [lib]
 name = "MaintainIntake"
-path = "Source/Library.rs"
+path = "Configuration/Source/Library.rs"
 
 [[bin]]
 name = "Feature"
-path = "Source/Bin/Feature.rs"
+path = "Configuration/Source/Bin/Feature.rs"
 
 [dependencies]
 serde = { workspace = true, features = ["derive"] }

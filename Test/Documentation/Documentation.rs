@@ -110,7 +110,7 @@ fn VerifyRefusesAStaleTree() {
 fn HeaderReadsTheSourceFile() {
 	let At = Scratch("documentation-source");
 
-	let Source = At.join("Element/Maintain/Source/Documentation");
+	let Source = At.join("Element/Maintain/Configuration/Source/Documentation");
 
 	fs::create_dir_all(&Source).expect("source");
 
@@ -131,7 +131,7 @@ fn HeaderReadsTheSourceFile() {
 fn HeaderRefusesAnEmptySource() {
 	let At = Scratch("documentation-empty");
 
-	let Source = At.join("Element/Maintain/Source/Documentation");
+	let Source = At.join("Element/Maintain/Configuration/Source/Documentation");
 
 	fs::create_dir_all(&Source).expect("source");
 

@@ -49,9 +49,9 @@ const Types:[&str; 3] = [
 
 /// The Rust generated trees the shell only recreated.
 const Rust:[&str; 3] = [
-	"Element/Mountain/Source/IPC/Generated",
-	"Element/Air/Source/Vine/Generated",
-	"Element/Grove/Source/Protocol/Generated",
+	"Element/Mountain/Configuration/Source/IPC/Generated",
+	"Element/Air/Configuration/Source/Vine/Generated",
+	"Element/Grove/Configuration/Source/Protocol/Generated",
 ];
 
 /// The JavaScript codegen trees the shell wiped.

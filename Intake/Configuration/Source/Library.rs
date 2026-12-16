@@ -609,7 +609,7 @@ pub fn WriteIfChanged(Path:&Path, Bytes:&[u8]) -> Result<()> {
 pub fn GeneratorSource(Root:&Path) -> Result<String> {
 	let mut Parts:Vec<(String, String)> = Vec::new();
 
-	for Each in ["Cargo.toml", "Source"] {
+	for Each in ["Cargo.toml", "Configuration/Source"] {
 		let Path = Root.join(Each);
 
 		println!("cargo:rerun-if-changed={}", Path.display());

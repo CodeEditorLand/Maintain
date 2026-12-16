@@ -49,7 +49,7 @@ use super::Show;
 
 /// The directory Mountain's request arms live in.
 const Mountain:&str =
-	"Element/Mountain/Source/Track/Effect/CreateEffectForRequest";
+	"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest";
 
 /// The one file the stock lifts live in.
 const StockLift:&str =
@@ -334,7 +334,7 @@ fn RenderManifest(Routes:&[Route::Struct]) -> String {
 		"//               four-tier routing hierarchy:\n",
 		"//\n",
 		"//   MountainMethods       tier 1. Rust handlers scanned from\n",
-		"//                         Element/Mountain/Source/Track/Effect/",
+		"//                         Element/Mountain/Configuration/Source/Track/Effect/",
 		"CreateEffectForRequest/<Domain>.rs\n",
 		"//   StockLiftExports      tier 2. Pure functions lifted from ",
 		"stock\n",

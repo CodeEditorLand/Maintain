@@ -3018,7 +3018,17 @@ fn Notices(Root:&std::path::Path) -> Vec<(String, Vec<(String, String)>)> {
 	};
 
 	for Entry in Entries.flatten() {
-		let At = Entry.path().join("Source").join("Library.rs");
+		let Current = Entry
+			.path()
+			.join("Configuration")
+			.join("Source")
+			.join("Library.rs");
+
+		let At = if Current.is_file() {
+			Current
+		} else {
+			Entry.path().join("Source").join("Library.rs")
+		};
 
 		let Ok(Text) = std::fs::read_to_string(&At) else {
 			continue;

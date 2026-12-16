@@ -36,9 +36,9 @@ fn main() {
 	// changed artifact or a changed policy type has to rebuild the crate.
 	println!("cargo:rerun-if-changed=Schema/Policy.schema.json");
 
-	println!("cargo:rerun-if-changed=Source/Policy.rs");
+	println!("cargo:rerun-if-changed=Configuration/Source/Policy.rs");
 
-	println!("cargo:rerun-if-changed=Source/Policy");
+	println!("cargo:rerun-if-changed=Configuration/Source/Policy");
 
 	println!("cargo:rerun-if-changed=Cargo.toml");
 

@@ -1,6 +1,6 @@
 [[bin]]
 name = "Maintain"
-path = "Source/Main.rs"
+path = "Configuration/Source/Main.rs"
 
 [[test]]
 name = "Syntactic"
@@ -163,9 +163,10 @@ toml_edit = { workspace = true }
 Query = ["dep:salsa", "dep:MaintainIntake"]
 
 [lib]
-path = "Source/Library.rs"
+path = "Configuration/Source/Library.rs"
 
 [package]
+build = "Configuration/Build.rs"
 autobenches = false
 autobins = false
 autoexamples = false

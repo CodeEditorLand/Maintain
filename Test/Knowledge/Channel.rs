@@ -34,7 +34,7 @@ use Maintain::Derive::Channel::Extract;
 #[test]
 fn Table() {
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-		.join("../Common/Source/IPC/SkyEvent.rs");
+		.join("../Common/Configuration/Source/IPC/SkyEvent.rs");
 
 	let Text =
 		std::fs::read_to_string(&Root).expect("the event table is readable");
@@ -61,7 +61,7 @@ fn Table() {
 	);
 
 	let Provider = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-		.join("../Mountain/Source/Environment/UserInterfaceProvider.rs");
+		.join("../Mountain/Configuration/Source/Environment/UserInterfaceProvider.rs");
 
 	let Source =
 		std::fs::read_to_string(&Provider).expect("the provider is readable");
