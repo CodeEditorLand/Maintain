@@ -573,7 +573,7 @@ pub(crate) fn Dispatch(
 					"{} hooks={} machine={} contract={}",
 					Each.Id,
 					Each.Hooks.join(","),
-					Each.Machine,
+					Each.Lifecycle,
 					Each.Contract
 				);
 			}
@@ -598,11 +598,11 @@ pub(crate) fn Dispatch(
 				"{} hooks={} machine={} contract={}",
 				One.Id,
 				One.Hooks.join(","),
-				One.Machine,
+				One.Lifecycle,
 				One.Contract
 			);
 
-			for Each in Store::Port::Machine(One) {
+			for Each in Store::Port::Lifecycle(One) {
 				println!("  {} --{}--> {} [{}]", Each.From, Each.Event, Each.To, Each.Guard);
 			}
 		},
