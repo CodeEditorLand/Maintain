@@ -111,6 +111,77 @@ pub fn Propose(
 	Ok(Proposed)
 }
 
+/// Promote an admitted `FactKind` candidate: write the `FactKind` row, claim
+/// the mined motif, and refresh the derived keys. A candidate that is not an
+/// admitted `FactKind` is refused.
+pub fn Promote(Store:&Path, Id:&str) -> Result<String, String> {
+	let Candidates = Store::Candidate::Read(Store)?;
+
+	let Some(One) = Candidates.iter().find(|Each| Each.Id == Id) else {
+		return Err(format!("candidate `{Id}` is absent"));
+	};
+
+	if One.Kind != "FactKind" {
+		return Err(format!("candidate `{Id}` is not a FactKind"));
+
+	}
+
+	if One.Status != "Admitted" {
+		return Err(format!(
+			"candidate `{Id}` is not admitted (status `{}`)",
+			One.Status
+		));
+	}
+
+	let Motif = One.Subject.clone();
+
+	let Row = Store::FactKind::Type {
+		Id:Motif.clone(),
+
+		Node:String::from("CallExpression"),
+
+		Callee:Motif.clone(),
+
+		Arg:String::from("0"),
+
+		Form:String::from("Any"),
+
+		Value:String::from("Literal"),
+
+		Fields:vec![
+			String::from("Id"),
+			String::from("Module"),
+			String::from("Line"),
+		],
+
+		Key:String::from("Id"),
+
+		Side:String::from("both"),
+
+		Derivation:String::from("mined"),
+
+		Claimed:true,
+	};
+
+	let mut Rows = Store::FactKind::Read(Store).unwrap_or_default();
+
+	match Rows.iter().position(|Each| Each.Id == Row.Id) {
+		Some(Index) => Rows[Index] = Row,
+
+		None => Rows.push(Row),
+	}
+
+	Store::FactKind::Write(Store, &Rows)?;
+
+	Store::Mined::Claim(Store, &Motif)?;
+
+	let Keys = Store::Reducer::Run(Store, "Keys::Collect")?;
+
+	Ok(format!(
+		"promoted\tcandidate={Id} factkind={Motif} claimed=true {Keys}"
+	))
+}
+
 /// One miner round. Returns the printed summary; `--DryRun` writes nothing.
 pub fn Round(Store:&Path, Ledger:Option<&Path>, DryRun:bool) -> Result<String, String> {
 	let Port = Store::Port::Defaults()

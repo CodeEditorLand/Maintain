@@ -102,6 +102,28 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Ok(())
 		},
 
+		Some(Enum::Promote { Id, Store }) => {
+			let LandRoot = Resolve::Fn()?;
+
+			let Store = Store.unwrap_or_else(|| {
+				LandRoot
+					.join("Target")
+					.join("Knowledge.redb")
+					.display()
+					.to_string()
+			});
+
+			match crate::Mine::Promote(std::path::Path::new(&Store), &Id) {
+				Ok(Text) => {
+					println!("{Text}");
+
+					Ok(())
+				},
+
+				Err(Why) => Err(crate::Runtime::Error::Enum::Knowledge(Why)),
+			}
+		},
+
 		Some(Enum::Mine { Ledger, DryRun, Store }) => {
 			let LandRoot = Resolve::Fn()?;
 

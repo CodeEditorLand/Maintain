@@ -552,6 +552,19 @@ pub enum Enum {
 		Store:Option<String>,
 	},
 
+	/// Promote an admitted `FactKind` candidate into a `FactKind` row and claim
+	/// its mined motif.
+	#[command(name = "Promote")]
+	Promote {
+		/// The admitted candidate id.
+		Id:String,
+
+		/// The store to read and write, or Target/Knowledge.redb under the
+		/// Land root.
+		#[arg(long = "Store")]
+		Store:Option<String>,
+	},
+
 	/// Export recorded REPL sessions as redacted JSONL (one file per session).
 	#[command(name = "Corpus")]
 	Corpus {

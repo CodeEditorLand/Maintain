@@ -130,3 +130,53 @@ fn proposing_advances_and_is_idempotent() {
 
 	assert!(Second.is_empty(), "an already proposed motif is not proposed again");
 }
+
+#[test]
+fn promoting_needs_admission_and_writes_the_kind() {
+	let Fixture = Fixture::New("promote");
+
+	let Store = Fixture.Store();
+
+	Seed(&Store);
+
+	let Mined = Store::Mined::Read(&Store).unwrap_or_default();
+
+	let Id = Maintain::Mine::Propose(&Store, &Mined, &[], false)
+		.expect("propose")
+		.remove(0);
+
+	assert!(
+		Maintain::Mine::Promote(&Store, &Id).is_err(),
+		"a proposed candidate is not promoted before admission"
+	);
+
+	Store::Candidate::Admit(&Store, &Id, "review", "in", "out").expect("admits");
+
+	let Text = Maintain::Mine::Promote(&Store, &Id).expect("promotes");
+
+	assert!(Text.contains("promoted	candidate=motif-registerFoo"), "{Text}");
+
+	assert!(Text.contains("factkind=registerFoo"), "{Text}");
+
+	let Kinds = Store::FactKind::Read(&Store).unwrap_or_default();
+
+	let Row = Kinds
+		.iter()
+		.find(|Each| Each.Id == "registerFoo")
+		.expect("the fact kind row is written");
+
+	assert_eq!(Row.Callee, "registerFoo");
+
+	assert_eq!(Row.Node, "CallExpression");
+
+	assert_eq!(Row.Arg, "0");
+
+	assert!(Row.Claimed, "the promoted kind is claimed");
+
+	let Mined = Store::Mined::Read(&Store).unwrap_or_default();
+
+	assert!(
+		Mined.iter().any(|Each| Each.Motif == "registerFoo" && Each.Claimed),
+		"the mined motif is claimed"
+	);
+}
