@@ -543,7 +543,12 @@ pub(crate) fn Dispatch(
 				&Evidence,
 				Words[4],
 			) {
-				Ok(One) => println!("candidate {} status={}", One.Id, One.Status),
+				Ok(One) => {
+					let Keys = Store::Reducer::Run(&Path, "Keys::Collect")
+						.unwrap_or_else(|Why| Why);
+
+					println!("candidate {} status={} {Keys}", One.Id, One.Status);
+				},
 
 				Err(Why) => println!("{Why}"),
 			}

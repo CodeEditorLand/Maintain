@@ -50,8 +50,14 @@ pub fn Rank(Motif:&str) -> u8 {
 	}
 }
 
+/// Whether a motif's sample comes from a test path: test fixtures call the
+/// same names but rank after production declaration surfaces.
+fn Test_Sample(Sample:&str) -> bool {
+	Sample.contains("/test/") || Sample.starts_with("test/")
+}
+
 /// The unclaimed mined motifs in review order: declaration-shaped first, then
-/// by frequency, then modules, then name.
+/// production samples before test samples, then by frequency, modules, name.
 pub fn Unclaimed(Mined:&[Store::Mined::Type]) -> Vec<&Store::Mined::Type> {
 	let mut Open:Vec<&Store::Mined::Type> =
 		Mined.iter().filter(|Each| !Each.Claimed).collect();
@@ -59,6 +65,7 @@ pub fn Unclaimed(Mined:&[Store::Mined::Type]) -> Vec<&Store::Mined::Type> {
 	Open.sort_by(|A, B| {
 		Rank(&A.Motif)
 			.cmp(&Rank(&B.Motif))
+			.then_with(|| Test_Sample(&A.Sample).cmp(&Test_Sample(&B.Sample)))
 			.then_with(|| B.Count.cmp(&A.Count))
 			.then_with(|| B.Modules.cmp(&A.Modules))
 			.then_with(|| A.Motif.cmp(&B.Motif))
