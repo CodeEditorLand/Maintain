@@ -690,8 +690,23 @@ pub(crate) fn Dispatch(
 				return Ok(());
 			}
 
-			match Store::Candidate::Transition(&Path, Words[1], Status) {
-				Ok(One) => println!("candidate {} -> {}", One.Id, One.Status),
+			let Outcome = match Status {
+				"Admitted" => {
+					let Digest = Store::Replay::Fn(&Path)
+						.map(|One| One.Digest)
+						.unwrap_or_default();
+
+					Store::Candidate::Admit(&Path, Words[1], "review", &Digest, &Digest)
+				},
+
+				_ => Store::Candidate::Transition(&Path, Words[1], Status),
+			};
+
+			match Outcome {
+				Ok(One) => println!(
+					"candidate {} -> {} tool={} input={}",
+					One.Id, One.Status, One.Tool, One.Input
+				),
 
 				Err(Why) => println!("{Why}"),
 			}
