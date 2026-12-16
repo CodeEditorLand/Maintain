@@ -230,7 +230,7 @@ fn Bundle(Name:&str, Directory:&Path, DryRun:bool) -> Type<(usize, usize)> {
 		},
 		|Entry:&Entry| {
 			Entry.File
-				&& Factory::T!(Extension(Entry.Path))
+				&& (Entry.Path).extension().and_then(|Each| Each.to_str())
 					== Some("js")
 		},
 	);

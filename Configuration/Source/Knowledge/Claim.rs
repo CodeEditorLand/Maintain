@@ -22,7 +22,6 @@
 
 use std::path::Path;
 
-use Factory::T;
 use Store::Table;
 
 use crate::Knowledge::{Database, ReadOnly};
@@ -58,17 +57,17 @@ pub fn Declare(
 		Variant:Variant.to_string(),
 	};
 
-	let Bytes = T!(Try(serde_json::to_vec(&Claim)))?;
+	let Bytes = (serde_json::to_vec(&Claim)).map_err(|Each| format!("{Each}"))?;
 
 	let Database = match Database::Type::Open(Store) {
 		Ok(Each) => Each,
 
 		Err(_) => {
-			T!(Try(Database::Type::Fn(Store)))?
+			(Database::Type::Fn(Store)).map_err(|Each| format!("{Each}"))?
 		},
 	};
 
-	T!(Try(Database.Write(Table::Claim, &Claim.Key(), Bytes.as_slice())))?;
+	(Database.Write(Table::Claim, &Claim.Key(), Bytes.as_slice())).map_err(|Each| format!("{Each}"))?;
 
 	Ok(Claim)
 }
@@ -79,7 +78,7 @@ pub fn All(Store:&Path) -> Result<Vec<Store::Claim::Type>, String> {
 		return Err(format!("store absent: `{}`", Store.display()));
 	}
 
-	let Store_ = T!(Try(ReadOnly::Type::Open(Store)))?;
+	let Store_ = (ReadOnly::Type::Open(Store)).map_err(|Each| format!("{Each}"))?;
 
 	let Rows = Store_.Each(Table::Claim).unwrap_or_default();
 
@@ -87,7 +86,7 @@ pub fn All(Store:&Path) -> Result<Vec<Store::Claim::Type>, String> {
 
 	for (Key, Bytes) in Rows {
 		let Claim:Store::Claim::Type =
-			T!(Spanned(serde_json::from_slice(&Bytes), "claim `{}`: {}", Key))?;
+			(serde_json::from_slice(&Bytes)).map_err(|Problem| format!("claim `{}`: {}", Key, Problem))?;
 
 		Out.push(Claim);
 	}
