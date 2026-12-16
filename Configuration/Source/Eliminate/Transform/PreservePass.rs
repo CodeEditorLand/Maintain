@@ -112,10 +112,14 @@ impl<'a> Struct<'a> {
 
 		let InitText = self.Working.get(InitStart..InitEnd)?;
 
-		let Replacement = match Found.Wrap {
-			true => format!("({InitText})"),
+		let Replacement = match Found.Shorthand {
+			true => format!("{}: {}", Each.Candidate.Identifier, InitText),
 
-			false => InitText.to_string(),
+			false => match Found.Wrap {
+				true => format!("({InitText})"),
+
+				false => InitText.to_string(),
+			},
 		};
 
 		let UseEdit = Edit::Struct {

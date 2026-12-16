@@ -34,6 +34,8 @@ pub mod Limit;
 
 pub mod Output;
 
+pub mod Pipe;
+
 pub mod Run;
 
 pub mod Stream;

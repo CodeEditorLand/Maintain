@@ -111,13 +111,16 @@ pub fn transform(Source:&str) -> String {
 }
 
 pub fn transform_with(Source:&str, ResolvedOptions:Options::Struct) -> String {
-	Transform::Run::Fn(Source, &ResolvedOptions)
-		.expect("transform failed")
-		.unwrap_or_else(|| {
-			let Program:syn::File = syn::parse_str(Source).unwrap();
+	let Out = Transform::Preserve::Fn(Source, &ResolvedOptions)
+		.expect("transform failed");
 
-			prettyplease::unparse(&Program)
-		})
+	let Text = match Out {
+		Some(Text) => Text,
+
+		None => Source.to_string(),
+	};
+
+	norm(&Text)
 }
 
 /// Normalise `Source` through prettyplease so whitespace differences are
@@ -138,7 +141,7 @@ pub fn assert_unchanged(Input:&str) {
 	let ResolvedOptions = Options::Struct::Default();
 
 	let Result =
-		Transform::Run::Fn(Input, &ResolvedOptions).expect("transform");
+		Transform::Preserve::Fn(Input, &ResolvedOptions).expect("transform");
 
 	assert!(
 		Result.is_none(),

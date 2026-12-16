@@ -16,6 +16,9 @@
 //!
 //! - A destructured pattern: a tuple or struct pattern has no one name.
 //! - A `mut` or `ref` binding: the qualifier would be lost.
+//! - A typed binding: the annotation is not carried to the use site, so an
+//!   initialiser whose type came from the annotation (`collect`, `into`,
+//!   `parse`, `from_str`) would stop compiling there.
 //! - A diverging `let ... else`: the pattern is not plain.
 //! - An attributed binding: skipped unless `InlineComments` is set.
 //! - The last statement: there is nothing after it to inline into.
@@ -58,17 +61,10 @@ pub fn Fn(Block:&Block, InlineComments:bool) -> Vec<Candidate::Struct> {
 				false => {},
 			}
 
-			// The pattern must be a plain identifier, optionally typed.
+			// The pattern must be a plain identifier. A typed binding is
+			// refused: the annotation is not carried to the use site.
 			let Pattern = match &Local.pat {
 				Pat::Ident(Identifier) => Identifier,
-
-				Pat::Type(syn::PatType { pat, .. }) => {
-					match pat.as_ref() {
-						Pat::Ident(Identifier) => Identifier,
-
-						_ => return None,
-					}
-				},
 
 				_ => return None,
 			};
@@ -126,6 +122,13 @@ mod Tests {
 	#[test]
 	fn MutLetExcluded() {
 		let Candidates = CollectFrom("fn f() { let mut X = 5; f(X); }");
+
+		assert!(Candidates.is_empty());
+	}
+
+	#[test]
+	fn TypedLetExcluded() {
+		let Candidates = CollectFrom("fn f() { let X: i32 = 5; g(X); }");
 
 		assert!(Candidates.is_empty());
 	}

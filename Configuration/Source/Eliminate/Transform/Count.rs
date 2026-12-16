@@ -33,6 +33,7 @@ use syn::{
 	visit::{
 		Visit,
 		visit_block,
+		visit_expr_async,
 		visit_expr_closure,
 		visit_expr_for_loop,
 		visit_expr_loop,
@@ -205,6 +206,20 @@ impl<'ast> Visit<'ast> for ExprCounter<'ast> {
 					false => {},
 				}
 			},
+		}
+	}
+
+	/// An `async` block captures like a closure: moving a read into it changes
+	/// when the initialiser runs and what it moves.
+	fn visit_expr_async(&mut self, Node:&'ast syn::ExprAsync) {
+		let Before = self.Count;
+
+		visit_expr_async(self, Node);
+
+		match self.Count > Before {
+			true => self.InClosure = true,
+
+			false => {},
 		}
 	}
 

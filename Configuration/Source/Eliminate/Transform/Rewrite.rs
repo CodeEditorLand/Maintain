@@ -115,7 +115,7 @@ fn Substitute(Stmts:&mut [Stmt], Target:&str, Replacement:&Expr) -> bool {
 
 		Substituted:false,
 
-		InBinaryOperandPosition:false,
+		InOperandPosition:false,
 	};
 
 	for Statement in Stmts.iter_mut() {
@@ -142,9 +142,11 @@ struct Substitutor<'a> {
 	/// True once the replacement has happened.
 	Substituted:bool,
 
-	/// True when the current position is a direct operand of a binary or
-	/// unary expression, which decides whether the replacement is wrapped.
-	InBinaryOperandPosition:bool,
+	/// True when the current position is an operand position (a binary or
+	/// unary operand, a receiver, a field base, an index base, a callee, a
+	/// `?` base, an await base, a cast base or a reference base), which
+	/// decides whether the replacement is wrapped.
+	InOperandPosition:bool,
 }
 
 impl<'a> VisitMut for Substitutor<'a> {
@@ -157,7 +159,7 @@ impl<'a> VisitMut for Substitutor<'a> {
 
 		match IsTargetIdentifier(Node, self.Target) {
 			true => {
-				let NeedsWrapping = self.InBinaryOperandPosition
+				let NeedsWrapping = self.InOperandPosition
 					&& Paren::Needs(self.Replacement);
 
 				*Node = match NeedsWrapping {
@@ -185,9 +187,9 @@ impl<'a> VisitMut for Substitutor<'a> {
 		// Propagate the binary-operand context to the children.
 		match Node {
 			Expr::Binary(Binary) => {
-				let Saved = self.InBinaryOperandPosition;
+				let Saved = self.InOperandPosition;
 
-				self.InBinaryOperandPosition = true;
+				self.InOperandPosition = true;
 
 				self.visit_expr_mut(&mut Binary.left);
 
@@ -197,29 +199,186 @@ impl<'a> VisitMut for Substitutor<'a> {
 					false => self.visit_expr_mut(&mut Binary.right),
 				}
 
-				self.InBinaryOperandPosition = Saved;
+				self.InOperandPosition = Saved;
 			},
 
 			Expr::Unary(Unary) => {
-				let Saved = self.InBinaryOperandPosition;
+				let Saved = self.InOperandPosition;
 
-				self.InBinaryOperandPosition = true;
+				self.InOperandPosition = true;
 
 				self.visit_expr_mut(&mut Unary.expr);
 
-				self.InBinaryOperandPosition = Saved;
+				self.InOperandPosition = Saved;
+			},
+
+			Expr::Reference(Reference) => {
+				let Saved = self.InOperandPosition;
+
+				self.InOperandPosition = true;
+
+				self.visit_expr_mut(&mut Reference.expr);
+
+				self.InOperandPosition = Saved;
+			},
+
+			Expr::Try(Try) => {
+				let Saved = self.InOperandPosition;
+
+				self.InOperandPosition = true;
+
+				self.visit_expr_mut(&mut Try.expr);
+
+				self.InOperandPosition = Saved;
+			},
+
+			Expr::Await(Await) => {
+				let Saved = self.InOperandPosition;
+
+				self.InOperandPosition = true;
+
+				self.visit_expr_mut(&mut Await.base);
+
+				self.InOperandPosition = Saved;
+			},
+
+			Expr::Cast(Cast) => {
+				let Saved = self.InOperandPosition;
+
+				self.InOperandPosition = true;
+
+				self.visit_expr_mut(&mut Cast.expr);
+
+				self.InOperandPosition = Saved;
+			},
+
+			Expr::Field(Field) => {
+				let Saved = self.InOperandPosition;
+
+				self.InOperandPosition = true;
+
+				self.visit_expr_mut(&mut Field.base);
+
+				self.InOperandPosition = Saved;
+			},
+
+			Expr::Index(Index) => {
+				let Saved = self.InOperandPosition;
+
+				self.InOperandPosition = true;
+
+				self.visit_expr_mut(&mut Index.expr);
+
+				self.InOperandPosition = Saved;
+
+				match self.Substituted {
+					true => {},
+
+					false => self.visit_expr_mut(&mut Index.index),
+				}
+			},
+
+			Expr::Call(Call) => {
+				let Saved = self.InOperandPosition;
+
+				self.InOperandPosition = true;
+
+				self.visit_expr_mut(&mut Call.func);
+
+				self.InOperandPosition = Saved;
+
+				match self.Substituted {
+					true => {},
+
+					false => {
+						for Argument in &mut Call.args {
+							self.visit_expr_mut(Argument);
+
+							match self.Substituted {
+								true => break,
+
+								false => {},
+							}
+						}
+					},
+				}
+			},
+
+			Expr::MethodCall(Call) => {
+				let Saved = self.InOperandPosition;
+
+				self.InOperandPosition = true;
+
+				self.visit_expr_mut(&mut Call.receiver);
+
+				self.InOperandPosition = Saved;
+
+				match self.Substituted {
+					true => {},
+
+					false => {
+						for Argument in &mut Call.args {
+							self.visit_expr_mut(Argument);
+
+							match self.Substituted {
+								true => break,
+
+								false => {},
+							}
+						}
+					},
+				}
 			},
 
 			_ => {
-				let Saved = self.InBinaryOperandPosition;
+				let Saved = self.InOperandPosition;
 
-				self.InBinaryOperandPosition = false;
+				self.InOperandPosition = false;
 
 				visit_mut::visit_expr_mut(self, Node);
 
-				self.InBinaryOperandPosition = Saved;
+				self.InOperandPosition = Saved;
 			},
 		}
+	}
+
+	/// A shorthand field (`Type { X }`) renders as `X` alone while its
+	/// colon is absent; replacing its value must add the colon so the
+	/// replacement is not dropped when the struct is rendered.
+	fn visit_field_value_mut(&mut self, Node:&mut syn::FieldValue) {
+		match self.Substituted {
+			true => return,
+
+			false => {},
+		}
+
+		match Node.colon_token.is_none() {
+			true => {
+				let Matches = match &Node.member {
+					syn::Member::Named(Identifier) => Identifier == self.Target,
+
+					_ => false,
+				};
+
+				match Matches {
+					true => {
+						Node.colon_token = Some(Default::default());
+
+						Node.expr = self.Replacement.clone();
+
+						self.Substituted = true;
+
+						return;
+					},
+
+					false => {},
+				}
+			},
+
+			false => {},
+		}
+
+		visit_mut::visit_field_value_mut(self, Node);
 	}
 
 	/// Substitute inside a macro's token stream. The default visit does not

@@ -27,26 +27,37 @@ pub fn Fn(
 
 	Options:&Options::Struct,
 ) -> Result::Type<Option<String>> {
+	let (Rewritten, _) = Counted(Source, Options)?;
+
+	Ok(Rewritten)
+}
+
+/// Inline single-use bindings and report how many were removed.
+pub fn Counted(
+	Source:&str,
+
+	Options:&Options::Struct,
+) -> Result::Type<(Option<String>, usize)> {
 	let mut Working = Source.to_owned();
 
-	let mut AnyChanged = false;
+	let mut Inlined = 0usize;
 
 	for _ in 0..MaxIterations {
 		match PreservePass::Fn(&Working, Options)? {
 			Some(Next) => {
 				Working = Next;
 
-				AnyChanged = true;
+				Inlined += 1;
 			},
 
 			None => break,
 		}
 	}
 
-	match AnyChanged {
-		true => Ok(Some(Working)),
+	match Inlined > 0 {
+		true => Ok((Some(Working), Inlined)),
 
-		false => Ok(None),
+		false => Ok((None, 0)),
 	}
 }
 
@@ -100,6 +111,52 @@ mod Tests {
 			"	} {\n",
 			"		return;\n",
 			"	}\n",
+			"}\n",
+		);
+
+		assert_eq!(
+			Fn(Input, &Options::Struct::Default()).expect("transform"),
+			Some(Expected.to_string())
+		);
+	}
+
+	#[test]
+	fn ShorthandFieldGetsItsColon() {
+		let Input = concat!(
+			"fn f() {\n",
+			"	let Holes = 1 + 2;\n",
+			"	Out.push(Type {\n",
+			"		Holes,\n",
+			"	});\n",
+			"}\n",
+		);
+
+		let Expected = concat!(
+			"fn f() {\n",
+			"	Out.push(Type {\n",
+			"		Holes: 1 + 2,\n",
+			"	});\n",
+			"}\n",
+		);
+
+		assert_eq!(
+			Fn(Input, &Options::Struct::Default()).expect("transform"),
+			Some(Expected.to_string())
+		);
+	}
+
+	#[test]
+	fn WrapsAReceiverOperand() {
+		let Input = concat!(
+			"fn f() {\n",
+			"	let X = 1 + 2;\n",
+			"	X.to_string();\n",
+			"}\n",
+		);
+
+		let Expected = concat!(
+			"fn f() {\n",
+			"	(1 + 2).to_string();\n",
 			"}\n",
 		);
 

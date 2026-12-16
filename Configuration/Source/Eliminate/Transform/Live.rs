@@ -48,6 +48,25 @@ pub fn Fn(Initializer:&Expr, StmtsBetween:&[Stmt]) -> bool {
 	true
 }
 
+/// Whether the use statement moves none of the initialiser's free variables.
+///
+/// A statement evaluates its parts in source order; inlining an initialiser
+/// that reads `X` into a struct literal whose earlier field already moved `X`
+/// would read the moved value. The check refuses that inlining.
+pub fn AtUse(Initializer:&Expr, Use:&Stmt) -> bool {
+	let FreeVars = CollectFreeIdentifiers(Initializer);
+
+	for Name in &FreeVars {
+		match IsMovedInStmts(Name, std::slice::from_ref(Use)) {
+			true => return false,
+
+			false => {},
+		}
+	}
+
+	true
+}
+
 /// The visitor that collects the bare identifiers an expression reads.
 struct FreeIdentifierCollector {
 	Identifiers:Vec<String>,

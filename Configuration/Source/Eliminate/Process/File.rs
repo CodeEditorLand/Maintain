@@ -2,22 +2,28 @@
 //!
 //! ## What this is
 //!
-//! One file's pass: read it, hand it to the transform path the options
-//! select, count the bindings that disappeared, and write the result back
-//! unless this is a dry run.
+//! One file's pass: read it, hand it to the inliner, count the bindings that
+//! disappeared, format the result with the Land `rustfmt.toml` when
+//! `--Reformat` asked for it, and write it back unless this is a dry run.
 //!
 //! ## Why it exists
 //!
 //! A parse failure has no path of its own, so the caller stamps the file it
-//! was reading onto the error. Counting `let` lines before and after is the
-//! only measurement the transform leaves behind, and it is what the totals
-//! report.
+//! was reading onto the error. The transform reports how many bindings it
+//! removed, and that count is what the totals sum.
+//!
+//! The byte-preserving inliner is the engine for both modes: its edits keep
+//! the author's comments, which an AST renderer drops. `--Reformat` then
+//! hands the inlined text to the repository formatter instead of rendering
+//! the AST through `prettyplease`.
 //!
 //! ## What it refuses
 //!
 //! - A write on a dry run: the transformed text is logged, not stored.
 //! - An unstamped parse error: the file name is always attached.
 //! - A changed file that is not counted: a write implies `FilesModified`.
+//! - A non-repository style on `--Reformat`: the rendered text is passed
+//!   through the Land `rustfmt.toml` before it is previewed or written.
 
 use std::{fs, path::Path};
 
@@ -36,40 +42,35 @@ pub(super) fn Fn(
 )> {
 	let Source = fs::read_to_string(FilePath)?;
 
-	let Transformed = match Options.Reformat {
-		true => crate::Eliminate::Transform::Run::Fn(&Source, Options),
+	let (Transformed, Inlined) =
+		crate::Eliminate::Transform::Preserve::Counted(&Source, Options)
+			.map_err(|Cause| {
+				match Cause {
+					crate::Eliminate::Error::Enum::Parse { Source, .. } => {
+						crate::Eliminate::Error::Enum::Parse {
+							Path:FilePath.display().to_string(),
 
-		false => crate::Eliminate::Transform::Preserve::Fn(&Source, Options),
-	}
-	.map_err(|Cause| {
-		match Cause {
-			crate::Eliminate::Error::Enum::Parse { Source, .. } => {
-				crate::Eliminate::Error::Enum::Parse {
-					Path:FilePath.display().to_string(),
+							Source,
+						}
+					},
 
-					Source,
+					Other => Other,
 				}
-			},
-
-			Other => Other,
-		}
-	})?;
+			})?;
 
 	let Some(Rewritten) = Transformed else {
 		return Ok((crate::Eliminate::Stats::Struct::default(), None));
 	};
 
-	let Before = Source
-		.lines()
-		.filter(|Line| Line.trim_start().starts_with("let "))
-		.count();
+	let Rewritten = match Options.Reformat {
+		true => match crate::Eliminate::Format::Fn(&Rewritten) {
+			Some(Formatted) => Formatted,
 
-	let After = Rewritten
-		.lines()
-		.filter(|Line| Line.trim_start().starts_with("let "))
-		.count();
+			None => Rewritten,
+		},
 
-	let Removed = Before.saturating_sub(After);
+		false => Rewritten,
+	};
 
 	let Contribution = crate::Eliminate::Stats::Struct {
 		// The caller counts the file as processed whether or not it changed;
@@ -78,7 +79,7 @@ pub(super) fn Fn(
 
 		FilesModified:1,
 
-		BindingsInlined:Removed,
+		BindingsInlined:Inlined,
 	};
 
 	match Options.DryRun {

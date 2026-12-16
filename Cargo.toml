@@ -92,7 +92,7 @@ name = "Generated"
 path = "Test/Format/Generated.rs"
 
 [build-dependencies]
-FactoryMacro = { path = "../../Shared/Factory/Macro" }
+FactoryMacro = { workspace = true }
 
 git2 = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
@@ -101,7 +101,7 @@ sha2 = { workspace = true }
 toml = { workspace = true }
 
 [dependencies]
-FactoryMacro = { path = "../../Shared/Factory/Macro" }
+FactoryMacro = { workspace = true }
 
 clap = { workspace = true }
 colored = { workspace = true }
@@ -120,21 +120,21 @@ oxc_span = { workspace = true }
 
 # The shared parser. Maintain is a consumer, not an owner: the capability lives
 # below the Elements so every one of them can reach it.
-Syntax = { path = "../../Shared/Syntax" }
+Syntax = { workspace = true }
 
 # The typed construction exchange between an Element build and Maintain: the
 # request, reply and record shapes `Query::Exchange` reads and writes.
-MaintainIntake = { path = "Intake", optional = true }
+MaintainIntake = { workspace = true, optional = true }
 
 # The store's schema. Maintain keeps the verbs; the table names live below every
 # Element so an Element can poll the same tables.
-Store = { path = "../../Shared/Store", features = ["REPL", "Query"] }
+Store = { workspace = true, features = ["REPL", "Query"] }
 
-StoreNotice = { path = "../../Shared/StoreNotice" }
+StoreNotice = { workspace = true }
 
 # The shared REPL capability: telemetry pipe below every Element; only the
 # REPL flips it on live.
-REPL = { path = "../../Shared/REPL" }
+REPL = { workspace = true }
 plist = { workspace = true }
 prettyplease = { workspace = true }
 proc-macro2 = { workspace = true }

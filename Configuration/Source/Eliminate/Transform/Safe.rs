@@ -31,6 +31,93 @@ pub fn Fn(E:&Expr, MaxSize:usize) -> bool {
 	NodeCount(E) <= MaxSize && !ContainsUnsafe(E)
 }
 
+/// Whether an expression can move across a statement without changing what
+/// runs or in what order.
+///
+/// Only expressions that read no call, no method, no macro, no index and no
+/// block are pure; anything else stays where the author wrote it when the use
+/// site is not the immediately following statement.
+pub fn Pure(E:&Expr) -> bool {
+	let mut Detector = EffectDetector { Pure:true };
+
+	Detector.visit_expr(E);
+
+	Detector.Pure
+}
+
+/// The visitor that refuses every expression form that can act or fail.
+struct EffectDetector {
+	Pure:bool,
+}
+
+impl<'ast> Visit<'ast> for EffectDetector {
+	fn visit_expr(&mut self, Node:&'ast Expr) {
+		match self.Pure {
+			false => return,
+
+			true => {},
+		}
+
+		match Node {
+			Expr::Lit(_) | Expr::Path(_) => {},
+
+			Expr::Field(Field) => self.visit_expr(&Field.base),
+
+			Expr::Paren(Paren) => self.visit_expr(&Paren.expr),
+
+			Expr::Reference(Reference) => self.visit_expr(&Reference.expr),
+
+			Expr::Cast(Cast) => self.visit_expr(&Cast.expr),
+
+			Expr::Tuple(Tuple) => {
+				for Each in &Tuple.elems {
+					self.visit_expr(Each);
+				}
+			},
+
+			Expr::Array(Array) => {
+				for Each in &Array.elems {
+					self.visit_expr(Each);
+				}
+			},
+
+			Expr::Repeat(Repeat) => {
+				self.visit_expr(&Repeat.expr);
+
+				self.visit_expr(&Repeat.len);
+			},
+
+			Expr::Range(Range) => {
+				match &Range.start {
+					Some(Each) => self.visit_expr(Each),
+
+					None => {},
+				}
+
+				match &Range.end {
+					Some(Each) => self.visit_expr(Each),
+
+					None => {},
+				}
+			},
+
+			Expr::Struct(Struct) => {
+				for Field in &Struct.fields {
+					self.visit_expr(&Field.expr);
+				}
+
+				match &Struct.rest {
+					Some(Each) => self.visit_expr(Each),
+
+					None => {},
+				}
+			},
+
+			_ => self.Pure = false,
+		}
+	}
+}
+
 /// The visitor that counts every expression node.
 struct NodeCounter {
 	Count:usize,

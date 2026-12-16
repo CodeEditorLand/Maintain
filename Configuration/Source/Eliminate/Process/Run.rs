@@ -53,7 +53,7 @@ pub fn Fn(
 		// first failure in discovery order and the values otherwise.
 		let (One, Preview) = Each;
 
-		match Options.Verbose {
+		match Options.Verbose && One.FilesModified > 0 {
 			true => {
 				let Count =
 					format!("{} binding(s) inlined", One.BindingsInlined);

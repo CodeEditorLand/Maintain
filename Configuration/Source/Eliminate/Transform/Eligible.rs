@@ -19,6 +19,9 @@
 //!   loop body; any other initialiser stays outside.
 //! - A shadowed read: the counter and the live check decide.
 //! - A second site: the statement index is the one read the count allowed.
+//! - A later site: only the statement that immediately follows the binding is
+//!   a safe target; moving an initialiser past another statement can reorder
+//!   its side effects.
 
 use crate::Eliminate::Options;
 use super::{Candidate, Collect, Count, Live, Safe, Site};
@@ -63,7 +66,28 @@ pub fn Fn(Block:&syn::Block, Options:&Options::Struct) -> Vec<Struct> {
 
 		let Site = Site::Fn(StmtsAfter, &Candidate.Identifier);
 
+		// Only the statement that immediately follows the binding is a
+		// safe target unless the initialiser is pure: moving a call past
+		// another statement can reorder its side effects.
+		match Site != 0 && !Safe::Pure(&Candidate.Initializer) {
+			true => continue,
+
+			false => {},
+		}
+
 		match Live::Fn(&Candidate.Initializer, &StmtsAfter[..Site]) {
+			true => {},
+
+			false => continue,
+		}
+
+		let UseStmt = match StmtsAfter.get(Site) {
+			Some(Each) => Each,
+
+			None => continue,
+		};
+
+		match Live::AtUse(&Candidate.Initializer, UseStmt) {
 			true => {},
 
 			false => continue,

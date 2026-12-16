@@ -35,13 +35,16 @@ fn transform(Source:&str) -> String {
 }
 
 fn transform_with(Source:&str, ResolvedOptions:Options::Struct) -> String {
-	Transform::Run::Fn(Source, &ResolvedOptions)
-		.expect("transform failed")
-		.unwrap_or_else(|| {
-			let Program:syn::File = syn::parse_str(Source).unwrap();
+	let Out = Transform::Preserve::Fn(Source, &ResolvedOptions)
+		.expect("transform failed");
 
-			prettyplease::unparse(&Program)
-		})
+	let Text = match Out {
+		Some(Text) => Text,
+
+		None => Source.to_string(),
+	};
+
+	norm(&Text)
 }
 
 /// Normalise `Source` through prettyplease so whitespace differences are
@@ -60,7 +63,7 @@ fn assert_unchanged(Input:&str) {
 	let ResolvedOptions = Options::Struct::Default();
 
 	let Result =
-		Transform::Run::Fn(Input, &ResolvedOptions).expect("transform");
+		Transform::Preserve::Fn(Input, &ResolvedOptions).expect("transform");
 
 	assert!(
 		Result.is_none(),
@@ -217,11 +220,11 @@ fn BlockExprInlined() {
 	);
 }
 
-/// (16) Type annotation on the let binding is dropped when inlined (the
-///      compiler infers the type at the use site).
+/// (16) Type annotation on the let binding is kept: the annotation is not
+///      carried to the use site.
 #[test]
-fn TypeAnnotationDropped() {
-	assert_eliminates("fn f() { let X: i32 = 5; g(X); }", "fn f() { g(5); }");
+fn TypeAnnotationKept() {
+	assert_unchanged("fn f() { let X: i32 = 5; g(X); }");
 }
 
 /// (19) Both inner and outer single-use bindings are eliminated: Inner in the
@@ -230,7 +233,7 @@ fn TypeAnnotationDropped() {
 fn NestedScopeInlined() {
 	assert_eliminates(
 		r#"fn f() {
-            let Outer = outer_val();
+            let Outer = 99;
             {
                 let Inner = 42;
 
@@ -240,7 +243,7 @@ fn NestedScopeInlined() {
         }"#,
 		r#"fn f() {
             { use_inner(42); }
-            use_outer(outer_val());
+            use_outer(99);
         }"#,
 	);
 }
@@ -323,7 +326,7 @@ fn SizeThresholdKept() {
 		Options::Struct { MaxSize:5, ..Options::Struct::Default() };
 
 	let Result =
-		Transform::Run::Fn(Input, &ResolvedOptions).expect("transform");
+		Transform::Preserve::Fn(Input, &ResolvedOptions).expect("transform");
 
 	assert!(Result.is_none(), "oversized initialiser should not be inlined");
 }
@@ -356,7 +359,7 @@ fn AlreadyMinimalReturnsNone() {
 
 	let Source = "fn f() { let X = foo(); bar(X); baz(X); }";
 
-	let Result = Transform::Run::Fn(Source, &ResolvedOptions).unwrap();
+	let Result = Transform::Preserve::Fn(Source, &ResolvedOptions).unwrap();
 
 	assert!(Result.is_none());
 }
@@ -372,11 +375,11 @@ fn Idempotent() {
 
 	let Source = r#"fn f() { let X = 5; println!("{}", X); }"#;
 
-	let First = Transform::Run::Fn(Source, &ResolvedOptions)
+	let First = Transform::Preserve::Fn(Source, &ResolvedOptions)
 		.unwrap()
 		.expect("first pass should change");
 
-	let Second = Transform::Run::Fn(&First, &ResolvedOptions).unwrap();
+	let Second = Transform::Preserve::Fn(&First, &ResolvedOptions).unwrap();
 
 	assert!(Second.is_none(), "second pass must be a no-op:\n{}", First);
 }
@@ -411,7 +414,7 @@ fn AttributedLetKeptByDefault() {
 
 	let ResolvedOptions = Options::Struct::Default();
 
-	let Result = Transform::Run::Fn(Input, &ResolvedOptions).unwrap();
+	let Result = Transform::Preserve::Fn(Input, &ResolvedOptions).unwrap();
 
 	assert!(
 		Result.is_none(),
@@ -659,6 +662,123 @@ fn LoopBodySingleUseInlined() {
             for _ in v {
                 println!("{}", "item");
             }
+        }"#,
+	);
+}
+
+#[test]
+fn ShorthandFieldBecomesExplicit() {
+	assert_eliminates(
+		r#"fn f() {
+            let Holes = 1 + 2;
+            Out.push(Type { Holes });
+        }"#,
+		r#"fn f() {
+            Out.push(Type { Holes: 1 + 2 });
+        }"#,
+	);
+}
+
+#[test]
+fn ReceiverOperandWrapped() {
+	assert_eliminates(
+		r#"fn f() {
+            let X = 1 + 2;
+            let _ = X.to_string();
+        }"#,
+		r#"fn f() {
+            let _ = (1 + 2).to_string();
+        }"#,
+	);
+}
+
+#[test]
+fn FieldBaseOperandWrapped() {
+	assert_eliminates(
+		r#"fn f() {
+            let X = 1 + 2;
+            let _ = X.Foo;
+        }"#,
+		r#"fn f() {
+            let _ = (1 + 2).Foo;
+        }"#,
+	);
+}
+
+#[test]
+fn IndexOperandWrapped() {
+	assert_eliminates(
+		r#"fn f() {
+            let X = 1 + 2;
+            let _ = X[0];
+        }"#,
+		r#"fn f() {
+            let _ = (1 + 2)[0];
+        }"#,
+	);
+}
+
+#[test]
+fn TryOperandWrapped() {
+	assert_eliminates(
+		r#"fn f() -> Result<i32, ()> {
+            let X = 1 + 2;
+            let _ = X?;
+        }"#,
+		r#"fn f() -> Result<i32, ()> {
+            let _ = (1 + 2)?;
+        }"#,
+	);
+}
+
+#[test]
+fn CastOperandWrapped() {
+	assert_eliminates(
+		r#"fn f() {
+            let X = 1 + 2;
+            let _ = X as u64;
+        }"#,
+		r#"fn f() {
+            let _ = (1 + 2) as u64;
+        }"#,
+	);
+}
+
+#[test]
+fn ReferenceOperandWrapped() {
+	assert_eliminates(
+		r#"fn f() {
+            let X = 1 + 2;
+            let _ = &X;
+        }"#,
+		r#"fn f() {
+            let _ = &(1 + 2);
+        }"#,
+	);
+}
+
+#[test]
+fn NonAdjacentCallKept() {
+	assert_unchanged(
+		r#"fn f() {
+            let X = a();
+            b();
+            g(X);
+        }"#,
+	);
+}
+
+#[test]
+fn NonAdjacentLiteralInlined() {
+	assert_eliminates(
+		r#"fn f() {
+            let X = 5;
+            b();
+            g(X);
+        }"#,
+		r#"fn f() {
+            b();
+            g(5);
         }"#,
 	);
 }

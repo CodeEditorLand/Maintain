@@ -19,6 +19,9 @@
 //! - A followed link: the walk stays inside the root.
 //! - A directory in the list: only regular files are kept.
 //! - A path outside the glob: the matcher decides.
+//! - A vendor or build directory: `Target`, `target`, `node_modules`, `.git`,
+//!   `Dependency` and `Documentation` are never entered, so a run from the
+//!   Land root does not parse vendored crates or generated files.
 
 use std::path::{Path, PathBuf};
 
@@ -36,8 +39,27 @@ pub(super) fn Fn(Root:&Path, Matcher:&GlobSet) -> Vec<PathBuf> {
 
 	crate::Runtime::Walk::Fn(
 		Root,
-		|_:&Entry| true,
+		|Entry:&Entry| {
+			match Entry.Name.to_str() {
+				Some(Name) => Keep(Name),
+
+				None => true,
+			}
+		},
 		|Entry:&Entry| Entry.File && Matcher.is_match(&Entry.Relative),
 	)
 	.Paths
+}
+
+/// Whether the walk may enter one directory name.
+fn Keep(Name:&str) -> bool {
+	!matches!(
+		Name,
+		"Target"
+			| "target"
+			| "node_modules"
+			| ".git"
+			| "Dependency"
+			| "Documentation"
+	)
 }

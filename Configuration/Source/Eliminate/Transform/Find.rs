@@ -37,9 +37,15 @@ pub struct Struct {
 	/// The span of the identifier token that is the read.
 	pub Span:Span,
 
-	/// True when the read is a binary or unary operand and the initialiser
-	/// must be parenthesised.
+	/// True when the read sits in an operand position (a binary or unary
+	/// operand, a receiver, a field base, an index base, a callee, a `?`
+	/// base, an await base, a cast base or a reference base) and the
+	/// initialiser must be parenthesised.
 	pub Wrap:bool,
+
+	/// True when the read is a shorthand struct field (`Type { X }`), whose
+	/// replacement must be written `X: <init>` instead of a bare expression.
+	pub Shorthand:bool,
 }
 
 /// The first read of `Target` in `Stmt`, with its replacement's wrap rule.
@@ -86,6 +92,8 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 												&& Paren::Needs(
 													self.Initializer,
 												),
+
+											Shorthand:false,
 										});
 
 										return;
@@ -133,6 +141,124 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 				self.InOperand = Saved;
 			},
 
+			Expr::Reference(Reference) => {
+				let Saved = self.InOperand;
+
+				self.InOperand = true;
+
+				self.visit_expr(&Reference.expr);
+
+				self.InOperand = Saved;
+			},
+
+			Expr::Try(Try) => {
+				let Saved = self.InOperand;
+
+				self.InOperand = true;
+
+				self.visit_expr(&Try.expr);
+
+				self.InOperand = Saved;
+			},
+
+			Expr::Await(Await) => {
+				let Saved = self.InOperand;
+
+				self.InOperand = true;
+
+				self.visit_expr(&Await.base);
+
+				self.InOperand = Saved;
+			},
+
+			Expr::Cast(Cast) => {
+				let Saved = self.InOperand;
+
+				self.InOperand = true;
+
+				self.visit_expr(&Cast.expr);
+
+				self.InOperand = Saved;
+			},
+
+			Expr::Field(Field) => {
+				let Saved = self.InOperand;
+
+				self.InOperand = true;
+
+				self.visit_expr(&Field.base);
+
+				self.InOperand = Saved;
+			},
+
+			Expr::Index(Index) => {
+				let Saved = self.InOperand;
+
+				self.InOperand = true;
+
+				self.visit_expr(&Index.expr);
+
+				self.InOperand = Saved;
+
+				match self.Found {
+					Some(_) => {},
+
+					None => self.visit_expr(&Index.index),
+				}
+			},
+
+			Expr::Call(Call) => {
+				let Saved = self.InOperand;
+
+				self.InOperand = true;
+
+				self.visit_expr(&Call.func);
+
+				self.InOperand = Saved;
+
+				match self.Found {
+					Some(_) => {},
+
+					None => {
+						for Argument in &Call.args {
+							self.visit_expr(Argument);
+
+							match self.Found {
+								Some(_) => break,
+
+								None => {},
+							}
+						}
+					},
+				}
+			},
+
+			Expr::MethodCall(Call) => {
+				let Saved = self.InOperand;
+
+				self.InOperand = true;
+
+				self.visit_expr(&Call.receiver);
+
+				self.InOperand = Saved;
+
+				match self.Found {
+					Some(_) => {},
+
+					None => {
+						for Argument in &Call.args {
+							self.visit_expr(Argument);
+
+							match self.Found {
+								Some(_) => break,
+
+								None => {},
+							}
+						}
+					},
+				}
+			},
+
 			_ => {
 				let Saved = self.InOperand;
 
@@ -145,6 +271,46 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 		}
 	}
 
+	/// A shorthand field (`Type { X }`) reads `X` as its value; the byte
+	/// edit must add the colon so the replacement stays a field value.
+	fn visit_field_value(&mut self, Node:&'ast syn::FieldValue) {
+		match self.Found {
+			Some(_) => return,
+
+			None => {},
+		}
+
+		match Node.colon_token.is_none() {
+			true => {
+				match &Node.member {
+					syn::Member::Named(Identifier) => {
+						match Identifier == self.Target {
+							true => {
+								self.Found = Some(Struct {
+									Span:Identifier.span(),
+
+									Wrap:false,
+
+									Shorthand:true,
+								});
+
+								return;
+							},
+
+							false => {},
+						}
+					},
+
+					_ => {},
+				}
+			},
+
+			false => {},
+		}
+
+		visit::visit_field_value(self, Node);
+	}
+
 	fn visit_expr_macro(&mut self, Node:&'ast syn::ExprMacro) {
 		match self.Found {
 			Some(_) => return,
@@ -153,7 +319,13 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 		}
 
 		match FindInTokenStream(&Node.mac.tokens, self.Target) {
-			Some(Found) => self.Found = Some(Struct { Span:Found, Wrap:false }),
+			Some(Found) => {
+				self.Found = Some(Struct {
+					Span:Found,
+					Wrap:false,
+					Shorthand:false,
+				})
+			},
 
 			None => {},
 		}
@@ -167,7 +339,13 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 		}
 
 		match FindInTokenStream(&Node.mac.tokens, self.Target) {
-			Some(Found) => self.Found = Some(Struct { Span:Found, Wrap:false }),
+			Some(Found) => {
+				self.Found = Some(Struct {
+					Span:Found,
+					Wrap:false,
+					Shorthand:false,
+				})
+			},
 
 			None => {},
 		}
