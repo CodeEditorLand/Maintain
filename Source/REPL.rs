@@ -627,9 +627,33 @@ pub(crate) fn Dispatch(
 			let mut Open:Vec<&Store::Mined::Type> =
 				Mined.iter().filter(|Each| !Each.Claimed).collect();
 
+			// Declaration-shaped motifs first (register/create/define/...), then by
+			// frequency: the review queue shows the frontier that names a surface.
+			let Rank = |Motif:&str| -> u8 {
+				let Lower = Motif.to_lowercase();
+
+				if [
+					"register",
+					"create",
+					"define",
+					"provide",
+					"contribute",
+					"declare",
+					"appendmenu",
+				]
+				.iter()
+				.any(|Each| Lower.starts_with(Each))
+				{
+					0
+				} else {
+					1
+				}
+			};
+
 			Open.sort_by(|A, B| {
-				B.Count
-					.cmp(&A.Count)
+				Rank(&A.Motif)
+					.cmp(&Rank(&B.Motif))
+					.then_with(|| B.Count.cmp(&A.Count))
 					.then_with(|| B.Modules.cmp(&A.Modules))
 					.then_with(|| A.Motif.cmp(&B.Motif))
 			});
