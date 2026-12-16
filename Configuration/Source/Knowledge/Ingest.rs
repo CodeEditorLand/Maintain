@@ -133,8 +133,7 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 		.collect();
 
 	// Replace, not append: a service that left the fact must leave the store.
-	(Database.Replace(&[Table::Service, Table::Metadata], &Borrowed))
-		.map_err(|Each| format!("{Each}"))?;
+	T!(Database.Replace(&[Table::Service, Table::Metadata], &Borrowed) |> Text)?;
 
 	Ok(Records.len())
 }

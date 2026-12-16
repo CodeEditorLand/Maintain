@@ -56,6 +56,7 @@
 //! declaration surface, not reachability: a declared operation that is never
 //! called is still declared.
 
+use FactoryMacro::T;
 use std::{
 	collections::BTreeMap,
 	path::{Path, PathBuf},
@@ -964,7 +965,7 @@ pub fn Tree(Source:&dyn Source) -> Corpus {
 				})
 				.collect();
 
-			crate::Runtime::Pool::Each(
+			T!(crate::Runtime::Pool::Each(
 				&Tasks,
 				|(Index, Relative, Text):&(usize, &String, &String)| -> Result<
 					(usize, Result<Report, String>),
@@ -976,7 +977,7 @@ pub fn Tree(Source:&dyn Source) -> Corpus {
 					))
 				},
 			)
-			.unwrap_or_default()
+			|> Default)
 		};
 
 		let mut ParsedIter = Parsed.into_iter();

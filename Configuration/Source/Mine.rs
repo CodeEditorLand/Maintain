@@ -450,8 +450,7 @@ pub fn Round(
 			.map(|Each| Each.To.clone())
 	};
 
-	let Input =
-		Store::Replay::Fn(Store).map(|One| One.Digest).unwrap_or_default();
+	let Input = T!(Store::Replay::Fn(Store).map(|One| One.Digest) |> Default);
 
 	let Mined = T!(Store::Mined::Read(Store) |> Default);
 

@@ -73,9 +73,7 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 			.unwrap_or(0)
 	);
 
-	let Selection = Store::Selection::Active(&Path)
-		.map(|Each| Each.Composition)
-		.unwrap_or_default();
+	let Selection = T!(Store::Selection::Active(&Path).map(|Each| Each.Composition) |> Default);
 
 	let _ = Store::Session::Ensure(&Path, &Session, &Session, "", &Selection);
 
@@ -158,15 +156,11 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 			break;
 		}
 
-		let Before = Store::Replay::Fn(&Path)
-			.map(|Each| Each.Digest)
-			.unwrap_or_default();
+		let Before = T!(Store::Replay::Fn(&Path).map(|Each| Each.Digest) |> Default);
 
 		let Outcome = Dispatch(&Path, &Words, &mut Watched);
 
-		let After = Store::Replay::Fn(&Path)
-			.map(|Each| Each.Digest)
-			.unwrap_or_default();
+		let After = T!(Store::Replay::Fn(&Path).map(|Each| Each.Digest) |> Default);
 
 		let Args:Vec<String> =
 			Words.iter().skip(1).map(|Each| Each.to_string()).collect();
@@ -295,8 +289,7 @@ pub(crate) fn Dispatch(
 		crate::REPL::Commands::Form::Errors => {
 			let Filter = Words.get(1).cloned();
 
-			let Rows:Vec<_> = Store::Error::Read(&Path)
-				.unwrap_or_default()
+			let Rows:Vec<_> = T!(Store::Error::Read(&Path) |> Default)
 				.into_iter()
 				.filter(|Each| {
 					match Filter {
@@ -391,8 +384,7 @@ pub(crate) fn Dispatch(
 
 			let Routes = T!(Store::Route::Read(&Path) |> Default).len();
 
-			let Routed = Store::Route::Read(&Path)
-				.unwrap_or_default()
+			let Routed = T!(Store::Route::Read(&Path) |> Default)
 				.iter()
 				.filter(|Each| Each.State == "Routed")
 				.count();
@@ -686,9 +678,7 @@ pub(crate) fn Dispatch(
 
 			let Outcome = match Status {
 				"Admitted" => {
-					let Digest = Store::Replay::Fn(&Path)
-						.map(|One| One.Digest)
-						.unwrap_or_default();
+					let Digest = T!(Store::Replay::Fn(&Path).map(|One| One.Digest) |> Default);
 
 					Store::Candidate::Admit(
 						&Path, Words[1], "review", &Digest, &Digest,
@@ -755,9 +745,7 @@ pub(crate) fn Dispatch(
 
 				let Outcome = Dispatch(&Path, &Line, &mut Watched);
 
-				let After = Store::Replay::Fn(&Path)
-					.map(|One| One.Digest)
-					.unwrap_or_default();
+				let After = T!(Store::Replay::Fn(&Path).map(|One| One.Digest) |> Default);
 
 				if After == Each.Output_Digest {
 					Match += 1;
@@ -1121,8 +1109,7 @@ pub(crate) fn Dispatch(
 
 			let Flag = format!("land_cap_{}", One.Feature);
 
-			let Subscribed = Store::Subscription::Read(&Path)
-				.unwrap_or_default()
+			let Subscribed = T!(Store::Subscription::Read(&Path) |> Default)
 				.iter()
 				.any(|Each| Each.Consumer == "Cfg" && Each.Detail == Flag);
 
@@ -2230,7 +2217,7 @@ pub(crate) fn Dispatch(
 
 			let Stored = T!(Store::Keys::Read(&Path) |> Default);
 
-			let Derived = Store::Keys::Collect(&Path).unwrap_or_default();
+			let Derived = T!(Store::Keys::Collect(&Path) |> Default);
 
 			let Stored_Keys:std::collections::BTreeSet<String> =
 				Stored.iter().map(|Each| Each.Key()).collect();
@@ -2377,10 +2364,8 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::REPL::Commands::Form::Statefamilies => {
-			let Filter = Words
-				.get(1)
-				.map(|Each| Each.to_lowercase())
-				.unwrap_or_default();
+			let Filter =
+				T!(Words.get(1).map(|Each| Each.to_lowercase()) |> Default);
 
 			let mut Count = 0usize;
 
@@ -2405,10 +2390,8 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::REPL::Commands::Form::Events => {
-			let Filter = Words
-				.get(1)
-				.map(|Each| Each.to_lowercase())
-				.unwrap_or_default();
+			let Filter =
+				T!(Words.get(1).map(|Each| Each.to_lowercase()) |> Default);
 
 			let mut Count = 0usize;
 
@@ -2523,10 +2506,8 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::REPL::Commands::Form::Env => {
-			let Filter = Words
-				.get(1)
-				.map(|Each| Each.to_lowercase())
-				.unwrap_or_default();
+			let Filter =
+				T!(Words.get(1).map(|Each| Each.to_lowercase()) |> Default);
 
 			let mut Count = 0usize;
 
@@ -2735,7 +2716,7 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::REPL::Commands::Form::Changes => {
-			let Filter = Words.get(1).copied().unwrap_or_default();
+			let Filter = T!(Words.get(1).copied() |> Default);
 
 			let Rows:Vec<Store::Change::Type> = Store::Change::Read(&Path)?
 				.into_iter()
@@ -3047,7 +3028,7 @@ fn Notices(Root:&std::path::Path) -> Vec<(String, Vec<(String, String)>)> {
 
 		let Block = &Rest[..End];
 
-		let Element = Block
+		let Element = T!(Block
 			.find("Element:")
 			.and_then(|Open| {
 				let After = &Block[Open + "Element:".len()..];
@@ -3058,7 +3039,7 @@ fn Notices(Root:&std::path::Path) -> Vec<(String, Vec<(String, String)>)> {
 
 				Some(After[First + 1..First + 1 + Last].to_string())
 			})
-			.unwrap_or_default();
+			|> Default);
 
 		if Element.is_empty() {
 			continue;

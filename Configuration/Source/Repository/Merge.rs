@@ -29,6 +29,7 @@
 //!
 //! Schema index: `Merge` declares the operation and its three relations.
 
+use FactoryMacro::T;
 use std::path::Path;
 
 use crate::Runtime::{
@@ -173,10 +174,10 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 		// so every conflicted path is resolved to the incoming stage itself -
 		// their blob when they kept the file, a removal when they deleted it.
 		if Mut.has_conflicts() {
-			let Paths:Vec<std::path::PathBuf> = Mut
+			let Paths:Vec<std::path::PathBuf> = T!(Mut
 				.conflicts()
 				.map(|Each| Each.flatten().collect::<Vec<_>>())
-				.unwrap_or_default()
+				|> Default)
 				.into_iter()
 				.filter_map(|Each| {
 					Each.their.as_ref().or(Each.our.as_ref()).map(|Found| {

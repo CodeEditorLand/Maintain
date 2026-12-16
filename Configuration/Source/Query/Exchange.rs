@@ -51,6 +51,7 @@
 //! runs before the compiler, so it cannot establish compilation or
 //! qualification, and it does not pretend to.
 
+use FactoryMacro::T;
 use std::{
 	io::{Read, Write},
 	path::{Path, PathBuf},
@@ -339,10 +340,10 @@ fn Surface(Text:&str) -> Type<Vec<String>> {
 									Out.push(format!(
 										"{}::{}: {}",
 										It.ident,
-										Field
+										T!(Field
 											.ident
 											.map(|Each| Each.to_string())
-											.unwrap_or_default(),
+											|> Default),
 										Field.ty.to_token_stream()
 									));
 								},

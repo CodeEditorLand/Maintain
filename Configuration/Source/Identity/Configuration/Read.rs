@@ -50,6 +50,7 @@
 //! Implementation detail: `Declared`, `Variable`, `Optional` and `Compiler` are
 //! used by `Fn` alone.
 
+use FactoryMacro::T;
 use super::{
 	super::{Coverage, Domain, Inventory, Profile, Schema},
 	Struct,
@@ -86,9 +87,9 @@ pub fn Fn<Lookup:Fn(&str) -> Option<String>>(
 
 		Features:Features(&Variable(&Stated, "CARGO_CFG_TARGET_FEATURE")?),
 
-		Rustflags:Optional(&Stated, "CARGO_ENCODED_RUSTFLAGS")
+		Rustflags:T!(Optional(&Stated, "CARGO_ENCODED_RUSTFLAGS")
 			.or_else(|| Optional(&Stated, "RUSTFLAGS"))
-			.unwrap_or_default(),
+			|> Default),
 
 		Rustc:Compiler(
 			&Optional(&Stated, "RUSTC").unwrap_or_else(|| "rustc".to_string()),

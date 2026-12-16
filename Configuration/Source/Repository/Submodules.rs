@@ -31,6 +31,7 @@
 //!
 //! Implementation detail: `Read` is used by `Fn` alone.
 
+use FactoryMacro::T;
 use std::path::{Path, PathBuf};
 
 use crate::Runtime::Error::{Enum, Result::Type};
@@ -99,9 +100,9 @@ pub fn Fn(
 				Err(_) => continue,
 			};
 
-		let URL = Settings
+		let URL = T!(Settings
 			.get_string(&format!("submodule.{}.url", Name))
-			.unwrap_or_default();
+			|> Default);
 
 		let Ignored = Settings
 			.get_string(&format!("submodule.{}.ignore", Name))

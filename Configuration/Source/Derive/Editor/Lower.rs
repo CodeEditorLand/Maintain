@@ -44,6 +44,7 @@
 //! `Intrinsic_`, `Argument_` and `TypeOf` are the whole vocabulary; there is
 //! no fallback arm that emits something approximate.
 
+use FactoryMacro::T;
 use std::collections::{BTreeMap, BTreeSet};
 
 use oxc_ast::ast;
@@ -840,7 +841,7 @@ pub fn Value_(
 
 		ast::Expression::StringLiteral(Value) => {
 			Ok(Expression::Text {
-				Value:Value.value.as_str().unwrap_or_default().to_string(),
+				Value:T!(Value.value.as_str() |> Map(|Each| Each.to_string()) |> Default),
 			})
 		},
 
@@ -1122,7 +1123,7 @@ fn Template_(
 			.value
 			.cooked
 			.as_ref()
-			.map(|Each| Each.as_str().unwrap_or_default().to_string())
+			.map(|Each| T!(Each.as_str() |> Map(|s| s.to_string()) |> Default))
 			.unwrap_or_else(|| Each.value.raw.as_str().to_string());
 
 		Part.push(Expression::Text { Value:Text });

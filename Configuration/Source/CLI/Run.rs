@@ -239,8 +239,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				Some(One) => vec![One],
 
 				None => {
-					Store::Session::Read(Path)
-						.unwrap_or_default()
+					T!(Store::Session::Read(Path) |> Default)
 						.into_iter()
 						.map(|Each| Each.Id)
 						.collect()
@@ -1130,7 +1129,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			match Repository.is_empty() {
 				false => {
-					let DestinationOrg = DestinationOrg.unwrap_or_default();
+					let DestinationOrg = T!(DestinationOrg |> Default);
 
 					crate::Transfer::Repository::Fn(
 						&LandRoot,
@@ -1142,9 +1141,9 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				},
 
 				true => {
-					let Source = Source.unwrap_or_default();
+					let Source = T!(Source |> Default);
 
-					let Destination = Destination.unwrap_or_default();
+					let Destination = T!(Destination |> Default);
 
 					crate::Transfer::Copy::Fn(
 						std::path::Path::new(&Source),

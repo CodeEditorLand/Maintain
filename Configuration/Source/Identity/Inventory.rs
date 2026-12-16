@@ -43,6 +43,7 @@
 //! Implementation detail: `Root`, `Lockfile` and `Variable` are used by `Fn`
 //! alone.
 
+use FactoryMacro::T;
 use std::path::{Path, PathBuf};
 
 pub mod Class;
@@ -183,9 +184,7 @@ pub fn Fn(Package:&Path) -> super::Error::Result::Type<Struct> {
 
 	Ok(Struct {
 		Package:Package.display().to_string(),
-		Repository:Workdir
-			.map(|Each| Each.display().to_string())
-			.unwrap_or_default(),
+		Repository:T!(Workdir.map(|Each| Each.display().to_string()) |> Default),
 		Files,
 		Directories,
 		Environment:vec![

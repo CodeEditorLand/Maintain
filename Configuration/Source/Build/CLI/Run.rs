@@ -25,6 +25,7 @@
 //! `Overrides`, `Execute` and `Binary` are the private steps `Fn` performs,
 //! and no other definition calls them.
 
+use FactoryMacro::T;
 use std::{collections::HashMap, path::PathBuf};
 
 use colored::Colorize;
@@ -1211,11 +1212,11 @@ fn TauriConfigOverride(Environment:&HashMap<String, String>) -> Option<String> {
 
 	let Disk = TierSchemeAssets == "FileSystem";
 
-	let Variant = Environment
+	let Variant = T!(Environment
 		.get("Variant")
 		.or_else(|| Resolved.get("Variant"))
 		.cloned()
-		.unwrap_or_default();
+		|> Default);
 
 	let mut Resources = serde_json::Map::new();
 

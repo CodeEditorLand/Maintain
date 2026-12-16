@@ -312,10 +312,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 								) => Identifier.name.as_str().to_string(),
 
 								ast::TSEnumMemberName::String(Text) => {
-									Text.value
-										.as_str()
-										.unwrap_or_default()
-										.to_string()
+									T!(Text.value.as_str() |> Map(|Each| Each.to_string()) |> Default)
 								},
 
 								// A computed member name is not a name the
@@ -343,10 +340,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 									(
 										0,
 										Some(
-											Text.value
-												.as_str()
-												.unwrap_or_default()
-												.to_string(),
+											T!(Text.value.as_str() |> Map(|Each| Each.to_string()) |> Default),
 										),
 									)
 								},
@@ -628,7 +622,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 
 						Body:Function.body.as_deref(),
 
-						TypeParameter:Function
+						TypeParameter:T!(Function
 							.type_parameters
 							.as_ref()
 							.map(|Each| {
@@ -639,7 +633,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 									})
 									.collect()
 							})
-							.unwrap_or_default(),
+							|> Default),
 					});
 				},
 
@@ -1312,7 +1306,7 @@ impl Parse::Visit<Vec<Import>> for Imports {
 					},
 
 					ast::ModuleExportName::StringLiteral(Literal) => {
-						Literal.value.as_str().unwrap_or_default()
+						T!(Literal.value.as_str() |> Default)
 					},
 				};
 

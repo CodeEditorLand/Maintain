@@ -40,6 +40,7 @@
 //!   zero the moment the container is created, so the container is asked
 //!   whether it is still running and its own last words are the failure.
 
+use FactoryMacro::T;
 use std::path::Path;
 
 use crate::Runtime::{
@@ -164,12 +165,12 @@ pub fn Run(LandRoot:&Path) -> Result<(), String> {
 
 	Fn(LandRoot)?;
 
-	let Build = Run::Fn(
+	let Build = T!(Run::Fn(
 		"docker",
 		&["build", "--tag", Tag, "--file", "../REPLViewer.Dockerfile", "."],
 		&At,
 	)
-	.map_err(|Cause| format!("{Cause}"))?;
+	|> Text)?;
 
 	match Build.Code {
 		0 => {},
@@ -199,12 +200,12 @@ pub fn Run(LandRoot:&Path) -> Result<(), String> {
 		&At,
 	);
 
-	let Start = Run::Fn(
+	let Start = T!(Run::Fn(
 		"docker",
 		&["compose", "-f", Compose_File.as_str(), "up", "-d", "--no-build"],
 		&At,
 	)
-	.map_err(|Cause| format!("{Cause}"))?;
+	|> Text)?;
 
 	match Start.Code {
 		0 => {},
@@ -221,12 +222,12 @@ pub fn Run(LandRoot:&Path) -> Result<(), String> {
 	// instruction - a runtime stage one Debian release behind the build stage
 	// does exactly that - so the container is asked whether it is still up, and
 	// its own last words are carried into the failure when it is not.
-	let State = Run::Fn(
+	let State = T!(Run::Fn(
 		"docker",
 		&["inspect", "--format", "{{.State.Running}}", Name],
 		&At,
 	)
-	.map_err(|Cause| format!("{Cause}"))?;
+	|> Text)?;
 
 	match (State.Code, State.Stdout.trim()) {
 		(0, "true") => {},

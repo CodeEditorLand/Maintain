@@ -172,11 +172,11 @@ pub fn State(Store:&Path) -> Result<String, String> {
 	// An absent table and an empty table are the same answer: this store holds
 	// no services. Treating absence as an error would make the first round of a
 	// fresh store fail instead of settling.
-	for Each in Store_.Each(Table::Service).unwrap_or_default() {
+	for Each in T!(Store_.Each(Table::Service) |> Default) {
 		Rows.insert(format!("service/{}", Each.0), Each.1);
 	}
 
-	for Each in Store_.Each(Table::Artefact).unwrap_or_default() {
+	for Each in T!(Store_.Each(Table::Artefact) |> Default) {
 		Rows.insert(format!("artefact/{}", Each.0), Each.1);
 	}
 
