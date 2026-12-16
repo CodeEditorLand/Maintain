@@ -742,7 +742,7 @@ pub(crate) fn Dispatch(
 			println!("{} candidate(s)", Rows.len());
 
 			for Each in Rows.iter().filter(|Each| match &Filter {
-				Some(Needle) => Each.Subject.contains(Needle.as_str()) || Each.Id.contains(Needle.as_str()),
+				Some(Needle) => Each.Subject.contains(&Needle[..]) || Each.Id.contains(&Needle[..]),
 
 				None => true,
 			}) {
@@ -910,7 +910,7 @@ pub(crate) fn Dispatch(
 			println!("{} motif(s)", Rows.len());
 
 			for Each in Rows.iter().filter(|Each| match &Filter {
-				Some(Needle) => Each.Motif.contains(Needle.as_str()),
+				Some(Needle) => Each.Motif.contains(&Needle[..]),
 
 				None => true,
 			}) {
@@ -930,7 +930,7 @@ pub(crate) fn Dispatch(
 
 			for Each in Rows.iter().filter(|Each| {
 				match &Filter {
-					Some(Needle) => Each.Id.contains(Needle.as_str()),
+					Some(Needle) => Each.Id.contains(&Needle[..]),
 
 					None => true,
 				}
