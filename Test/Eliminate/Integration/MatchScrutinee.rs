@@ -32,7 +32,7 @@ fn OptionBindingIntoMatchScrutinee() {
 
 #[test]
 fn MatchArmWithEarlyReturnInlined() {
-	// A `return` inside a match arm that is a sub-expression of `Ok(…)`.
+	// A `return` inside a match arm that is a sub-expression of `Ok(...)`.
 	super::assert_eliminates_and_compiles(
 		r#"fn f(x: Option<i32>) -> Result<i32, ()> {
             let Key = match x {
