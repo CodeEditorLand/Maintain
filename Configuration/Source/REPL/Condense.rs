@@ -26,7 +26,6 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use FactoryMacro::T;
 
 /// Regenerate `Element`'s projections, record the changed ones.
 pub fn Fn(Store:&Path, Element:&str, Predicate:&str) -> Result<(), String> {

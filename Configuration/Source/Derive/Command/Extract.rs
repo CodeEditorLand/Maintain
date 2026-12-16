@@ -24,7 +24,6 @@
 //! Implementation detail: `Ident`, `Text` and `Property` are used by `Fn`
 //! alone.
 
-use FactoryMacro::T;
 use oxc_ast::ast;
 
 use crate::Derive::Editor::Parse;

@@ -19,7 +19,6 @@
 //! - A guess: an unset variable is the non-production answer, which is what the
 //!   shell's `[ -n "$NODE_ENV" ]` test decided.
 
-use FactoryMacro::T;
 
 /// Whether the caller asked for a production build.
 pub fn Fn() -> bool {

@@ -22,7 +22,6 @@
 
 use std::path::Path;
 
-use FactoryMacro::T;
 use Store::Table;
 
 use crate::Knowledge::{Database, ReadOnly};

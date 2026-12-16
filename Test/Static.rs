@@ -16,7 +16,8 @@
 
 use std::path::{Path, PathBuf};
 
-use FactoryMacro::T;
+#[macro_use]
+extern crate FactoryMacro;
 
 struct Fixture {
 	Root:PathBuf,

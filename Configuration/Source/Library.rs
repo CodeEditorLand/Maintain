@@ -45,6 +45,9 @@
 //!
 //! Schema index: `Library` declares the bounded contexts of the crate.
 
+#[macro_use]
+extern crate FactoryMacro;
+
 pub mod Adapter;
 
 pub mod Build;

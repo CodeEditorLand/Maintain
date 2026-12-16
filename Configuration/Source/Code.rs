@@ -28,7 +28,6 @@
 
 use std::path::Path;
 
-use FactoryMacro::T;
 
 /// Evaluate one code-mode line against the store; top-level `;` chains
 /// commands.

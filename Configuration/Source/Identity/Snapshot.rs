@@ -35,7 +35,6 @@
 
 use std::path::{Path, PathBuf};
 
-use FactoryMacro::T;
 use git2::{Repository, Status, StatusOptions};
 
 pub mod Digest;

@@ -23,7 +23,6 @@
 
 use std::path::Path;
 
-use FactoryMacro::T;
 use redb::TableDefinition;
 use Store::Table;
 

@@ -10,7 +10,6 @@
 //! - A replaced map: the two environments merge rather than replace.
 //! - A renamed base: the merged profile keeps the base name.
 
-use FactoryMacro::T;
 
 use crate::Run::Profile::Entry::Struct as Profile;
 

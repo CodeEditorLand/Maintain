@@ -19,7 +19,6 @@
 //! - A second traversal: one parse produces both the records and the counts, so
 //!   they cannot disagree.
 
-use FactoryMacro::T;
 use oxc_ast::ast;
 
 use super::Project::{Realization, Receipt};

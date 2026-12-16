@@ -25,7 +25,6 @@
 //! Implementation detail: `Constant`, `Named` and `Slice` are used by `Fn`
 //! alone.
 
-use FactoryMacro::T;
 use oxc_ast::ast;
 use oxc_span::GetSpan;
 

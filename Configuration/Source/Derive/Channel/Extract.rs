@@ -20,7 +20,6 @@
 //! Implementation detail: `Table` is the invocation's grammar and is used by
 //! `Fn` alone.
 
-use FactoryMacro::T;
 use syn::parse::{Parse, ParseStream};
 
 use super::Project::{Call, Event, Relay, Route};

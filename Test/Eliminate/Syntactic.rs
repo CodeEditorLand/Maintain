@@ -19,7 +19,8 @@
 //   [SPECIAL]   - edge cases, options, or behavioural contracts.
 //=============================================================================//
 
-use FactoryMacro::T;
+#[macro_use]
+extern crate FactoryMacro;
 use Maintain::Eliminate::{Options, Transform};
 
 // ---------------------------------------------------------------------------

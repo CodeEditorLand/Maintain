@@ -25,7 +25,6 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use FactoryMacro::T;
 
 /// Rank a motif by how likely it names a declaration surface: `register*`,
 /// `define*`, `declare*`, `contribute*`, `provide*`, `appendMenu*` first,

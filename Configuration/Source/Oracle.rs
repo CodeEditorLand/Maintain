@@ -62,7 +62,6 @@ use std::{
 	str::FromStr,
 };
 
-use FactoryMacro::T;
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
 	Argument,

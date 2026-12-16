@@ -46,7 +46,6 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use FactoryMacro::T;
 use oxc_ast::ast;
 
 use super::Project::{

@@ -18,7 +18,6 @@
 //! - An `if let`: a decision is a `match`, with a named `None` arm.
 //! - A swallowed error: every arm returns `Runtime::Error::Result::Type`.
 
-use FactoryMacro::T;
 
 use crate::{
 	CLI::Verb::Enum,
