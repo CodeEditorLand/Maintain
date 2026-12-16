@@ -60,8 +60,9 @@ fn Table() {
 		"the request variants are in the same table"
 	);
 
-	let Provider = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-		.join("../Mountain/Configuration/Source/Environment/UserInterfaceProvider.rs");
+	let Provider = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
+		"../Mountain/Configuration/Source/Environment/UserInterfaceProvider.rs",
+	);
 
 	let Source =
 		std::fs::read_to_string(&Provider).expect("the provider is readable");

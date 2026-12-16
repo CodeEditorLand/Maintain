@@ -17,8 +17,8 @@
 //! ## What it refuses
 //!
 //! - A second read: the visitor stops at the first match.
-//! - A macro miss: an identifier token inside a macro stream is located by
-//!   its own span.
+//! - A macro miss: an identifier token inside a macro stream is located by its
+//!   own span.
 //! - A shadowed read: an inner block or closure that re-declares the name is
 //!   skipped.
 
@@ -44,15 +44,8 @@ pub struct Struct {
 
 /// The first read of `Target` in `Stmt`, with its replacement's wrap rule.
 pub fn Fn(Stmt:&Stmt, Target:&str, Initializer:&Expr) -> Option<Struct> {
-	let mut Finder = Struct_Finder {
-		Target,
-
-		Initializer,
-
-		Found:None,
-
-		InOperand:false,
-	};
+	let mut Finder =
+		Struct_Finder { Target, Initializer, Found:None, InOperand:false };
 
 	Finder.visit_stmt(Stmt);
 
@@ -90,7 +83,9 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 											Span:Identifier.span(),
 
 											Wrap:self.InOperand
-												&& Paren::Needs(self.Initializer),
+												&& Paren::Needs(
+													self.Initializer,
+												),
 										});
 
 										return;
@@ -158,9 +153,7 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 		}
 
 		match FindInTokenStream(&Node.mac.tokens, self.Target) {
-			Some(Found) => {
-				self.Found = Some(Struct { Span:Found, Wrap:false })
-			},
+			Some(Found) => self.Found = Some(Struct { Span:Found, Wrap:false }),
 
 			None => {},
 		}
@@ -174,9 +167,7 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 		}
 
 		match FindInTokenStream(&Node.mac.tokens, self.Target) {
-			Some(Found) => {
-				self.Found = Some(Struct { Span:Found, Wrap:false })
-			},
+			Some(Found) => self.Found = Some(Struct { Span:Found, Wrap:false }),
 
 			None => {},
 		}

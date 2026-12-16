@@ -25,7 +25,6 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-
 /// Rank a motif by how likely it names a declaration surface: `register*`,
 /// `define*`, `declare*`, `contribute*`, `provide*`, `appendMenu*` first,
 /// `create*` second, everything else last.
@@ -284,7 +283,8 @@ pub fn Eval(Dir:&Path) -> Result<String, String> {
 					continue;
 				}
 
-				let Value:serde_json::Value = (serde_json::from_str(Line)).map_err(|Each| format!("{Each}"))?;
+				let Value:serde_json::Value = (serde_json::from_str(Line))
+					.map_err(|Each| format!("{Each}"))?;
 
 				let Session = Value
 					.get("Session")

@@ -15,13 +15,12 @@
 //!
 //! ## What it refuses
 //!
-//! - A literal in a loop: a literal has no side effect, so it may move into
-//!   the loop body; any other initialiser stays outside.
+//! - A literal in a loop: a literal has no side effect, so it may move into the
+//!   loop body; any other initialiser stays outside.
 //! - A shadowed read: the counter and the live check decide.
 //! - A second site: the statement index is the one read the count allowed.
 
 use crate::Eliminate::Options;
-
 use super::{Candidate, Collect, Count, Live, Safe, Site};
 
 /// One binding that passed every predicate and the statement that reads it.

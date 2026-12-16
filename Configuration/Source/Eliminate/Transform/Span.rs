@@ -41,7 +41,7 @@ pub fn Fn(Each:Macro_Span, Source:&str) -> Option<(usize, usize)> {
 }
 
 /// The byte range covering a node's first through last token.
-pub fn Tokens<T: ToTokens>(Node:&T, Source:&str) -> Option<(usize, usize)> {
+pub fn Tokens<T:ToTokens>(Node:&T, Source:&str) -> Option<(usize, usize)> {
 	let mut Stream = proc_macro2::TokenStream::new();
 
 	Node.to_tokens(&mut Stream);
@@ -83,8 +83,7 @@ pub fn Delete(Start:usize, End:usize, Source:&str) -> (usize, usize) {
 
 	match Alone {
 		true => {
-			let After = match LineEnd < Bytes.len() && Bytes[LineEnd] == b'\n'
-			{
+			let After = match LineEnd < Bytes.len() && Bytes[LineEnd] == b'\n' {
 				true => LineEnd + 1,
 
 				false => LineEnd,

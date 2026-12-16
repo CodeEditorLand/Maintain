@@ -26,10 +26,10 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-
 /// Regenerate `Element`'s projections, record the changed ones.
 pub fn Fn(Store:&Path, Element:&str, Predicate:&str) -> Result<(), String> {
-	let Root = (crate::Runtime::Root::Resolve::Fn()).map_err(|Each| format!("{Each}"))?;
+	let Root = (crate::Runtime::Root::Resolve::Fn())
+		.map_err(|Each| format!("{Each}"))?;
 
 	let Dir = match Element {
 		"Store" => Root.join("Shared").join("Store"),

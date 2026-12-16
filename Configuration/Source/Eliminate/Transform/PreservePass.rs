@@ -29,7 +29,6 @@
 use syn::visit::{self, Visit};
 
 use crate::Eliminate::{Error, Options, Result};
-
 use super::{Edit, Eligible, Find, Span};
 
 /// Inline the first eligible binding in the source, or report none.
@@ -95,13 +94,7 @@ impl<'a, 'ast> Visit<'ast> for Struct<'a> {
 
 impl<'a> Struct<'a> {
 	/// Build and apply the two edits for one eligible binding, or refuse it.
-	fn Try(
-		&self,
-
-		Block:&syn::Block,
-
-		Each:&Eligible::Struct,
-	) -> Option<String> {
+	fn Try(&self, Block:&syn::Block, Each:&Eligible::Struct) -> Option<String> {
 		let UseIndex = Each.Candidate.StmtIndex + 1 + Each.Site;
 
 		let UseStmt = Block.stmts.get(UseIndex)?;
@@ -147,10 +140,7 @@ impl<'a> Struct<'a> {
 
 			End:DeleteEnd,
 
-			Expected:self
-				.Working
-				.get(DeleteStart..DeleteEnd)?
-				.to_string(),
+			Expected:self.Working.get(DeleteStart..DeleteEnd)?.to_string(),
 
 			Replacement:String::new(),
 		};

@@ -34,7 +34,6 @@ use syn::{
 };
 
 use crate::Eliminate::Options;
-
 use super::{Count, Eligible, Paren};
 
 /// Remove every eligible binding from a parsed file, inner blocks first.

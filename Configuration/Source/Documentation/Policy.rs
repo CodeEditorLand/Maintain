@@ -29,7 +29,8 @@
 use std::path::Path;
 
 /// The policy file, relative to the Land root.
-const Source:&str = "Element/Maintain/Configuration/Source/Documentation/_headers";
+const Source:&str =
+	"Element/Maintain/Configuration/Source/Documentation/_headers";
 
 /// The policy compiled into the binary, used when the file is absent.
 const Embedded:&str = include_str!("_headers");

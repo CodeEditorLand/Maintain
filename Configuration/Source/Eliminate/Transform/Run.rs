@@ -19,8 +19,12 @@
 //! - A false change: the output is returned only when `Rewrite` reports a
 //!   removal.
 
-use crate::Eliminate::{Error, Fallback::Const as MaxIterations, Options, Result};
-
+use crate::Eliminate::{
+	Error,
+	Fallback::Const as MaxIterations,
+	Options,
+	Result,
+};
 use super::Rewrite;
 
 /// Inline single-use bindings and render the canonical file.

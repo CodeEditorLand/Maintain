@@ -19,7 +19,6 @@
 //! - A false change: `Ok(None)` means no binding was removed.
 
 use crate::Eliminate::{Fallback::Const as MaxIterations, Options, Result};
-
 use super::PreservePass;
 
 /// Inline single-use bindings without reformatting the file.

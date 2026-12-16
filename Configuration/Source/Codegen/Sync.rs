@@ -49,7 +49,8 @@ use crate::{
 use super::Show;
 
 /// The directory the IPC handlers live in.
-const Handlers:&str = "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers";
+const Handlers:&str =
+	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers";
 
 /// The Mountain source tree the channel scan reads.
 const Mountain:&str = "Element/Mountain/Configuration/Source";

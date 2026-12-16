@@ -334,7 +334,8 @@ fn RenderManifest(Routes:&[Route::Struct]) -> String {
 		"//               four-tier routing hierarchy:\n",
 		"//\n",
 		"//   MountainMethods       tier 1. Rust handlers scanned from\n",
-		"//                         Element/Mountain/Configuration/Source/Track/Effect/",
+		"//                         \
+		 Element/Mountain/Configuration/Source/Track/Effect/",
 		"CreateEffectForRequest/<Domain>.rs\n",
 		"//   StockLiftExports      tier 2. Pure functions lifted from ",
 		"stock\n",

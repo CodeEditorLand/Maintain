@@ -81,7 +81,8 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 
 		let Key = Record.Key().to_string();
 
-		let Bytes = (serde_json::to_vec(&Record)).map_err(|Each| format!("{Each}"))?;
+		let Bytes =
+			(serde_json::to_vec(&Record)).map_err(|Each| format!("{Each}"))?;
 
 		Records.push((Key, Bytes));
 	}
@@ -96,7 +97,8 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 		Projection:String::from("services"),
 	};
 
-	let MetadataBytes = (serde_json::to_vec(&Metadata)).map_err(|Each| format!("{Each}"))?;
+	let MetadataBytes =
+		(serde_json::to_vec(&Metadata)).map_err(|Each| format!("{Each}"))?;
 
 	// Open when the store exists, create it when it does not: `create` would
 	// truncate a store that already holds something.
@@ -130,7 +132,8 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 		.collect();
 
 	// Replace, not append: a service that left the fact must leave the store.
-	(Database.Replace(&[Table::Service, Table::Metadata], &Borrowed)).map_err(|Each| format!("{Each}"))?;
+	(Database.Replace(&[Table::Service, Table::Metadata], &Borrowed))
+		.map_err(|Each| format!("{Each}"))?;
 
 	Ok(Records.len())
 }
@@ -141,9 +144,11 @@ pub fn Show(Store:&Path) -> Result<(usize, Vec<String>), String> {
 		return Err(format!("store absent: `{}`", Store.display()));
 	}
 
-	let Store_ = (ReadOnly::Type::Open(Store)).map_err(|Each| format!("{Each}"))?;
+	let Store_ =
+		(ReadOnly::Type::Open(Store)).map_err(|Each| format!("{Each}"))?;
 
-	let Rows = (Store_.Each(Table::Service)).map_err(|Each| format!("{Each}"))?;
+	let Rows =
+		(Store_.Each(Table::Service)).map_err(|Each| format!("{Each}"))?;
 
 	let mut Keys:Vec<String> = Rows.into_iter().map(|(Key, _)| Key).collect();
 

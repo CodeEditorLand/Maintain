@@ -14,10 +14,9 @@
 //!
 //! ## What it refuses
 //!
-//! - A guessed precedence: only the four forms that change meaning are
-//!   wrapped.
-//! - A position check: the caller decides whether the read sits in an
-//!   operand position.
+//! - A guessed precedence: only the four forms that change meaning are wrapped.
+//! - A position check: the caller decides whether the read sits in an operand
+//!   position.
 
 use syn::Expr;
 
