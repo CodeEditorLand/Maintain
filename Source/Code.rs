@@ -28,7 +28,8 @@
 
 use std::path::Path;
 
-/// Evaluate one code-mode line against the store; top-level `;` chains commands.
+/// Evaluate one code-mode line against the store; top-level `;` chains
+/// commands.
 pub fn Eval(Store:&Path, Line:&str, Watched:&mut usize) -> Result<(), String> {
 	for Segment in Segments(Line) {
 		Eval_One(Store, Segment.trim(), Watched)?;
@@ -56,30 +57,34 @@ fn Segments(Line:&str) -> Vec<&str> {
 				match Escape {
 					true => Escape = false,
 
-					false => match Ch {
-						'\\' => Escape = true,
+					false => {
+						match Ch {
+							'\\' => Escape = true,
 
-						_ if Ch == Open => Quote = None,
+							_ if Ch == Open => Quote = None,
 
-						_ => {},
+							_ => {},
+						}
 					},
 				}
 			},
 
-			None => match Ch {
-				'"' | '\'' | '`' => Quote = Some(Ch),
+			None => {
+				match Ch {
+					'"' | '\'' | '`' => Quote = Some(Ch),
 
-				'{' | '(' | '[' => Depth += 1,
+					'{' | '(' | '[' => Depth += 1,
 
-				'}' | ')' | ']' => Depth -= 1,
+					'}' | ')' | ']' => Depth -= 1,
 
-				';' if Depth <= 0 => {
-					Out.push(&Line[Start..At]);
+					';' if Depth <= 0 => {
+						Out.push(&Line[Start..At]);
 
-					Start = At + 1;
-				},
+						Start = At + 1;
+					},
 
-				_ => {},
+					_ => {},
+				}
 			},
 		}
 	}
@@ -90,7 +95,11 @@ fn Segments(Line:&str) -> Vec<&str> {
 }
 
 /// Evaluate one command/form segment.
-fn Eval_One(Store:&Path, Trimmed:&str, Watched:&mut usize) -> Result<(), String> {
+fn Eval_One(
+	Store:&Path,
+	Trimmed:&str,
+	Watched:&mut usize,
+) -> Result<(), String> {
 	if Trimmed.is_empty() {
 		return Ok(());
 	}
@@ -130,7 +139,7 @@ fn Eval_One(Store:&Path, Trimmed:&str, Watched:&mut usize) -> Result<(), String>
 			// registry the REPL's own help is generated from.
 			let Known = crate::REPL::Commands::FORMS
 				.iter()
-				.any(|(Name, _, _)| *Name == Other);
+				.any(|(Name, ..)| *Name == Other);
 
 			match Known {
 				true => {
@@ -149,9 +158,7 @@ fn Eval_One(Store:&Path, Trimmed:&str, Watched:&mut usize) -> Result<(), String>
 	Ok(())
 }
 
-fn Help() {
-	Abilities();
-}
+fn Help() { Abilities(); }
 
 pub(crate) fn Abilities() {
 	println!("code mode: any command/form below; `;` chains them on one line:");

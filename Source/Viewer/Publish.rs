@@ -25,8 +25,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A REPL command: the REPL exposes only store and kernel internals; only
-//!   the `Maintain` binary reaches docker.
+//! - A REPL command: the REPL exposes only store and kernel internals; only the
+//!   `Maintain` binary reaches docker.
 //! - A hand-edited artefact: `Publish` overwrites
 //!   `Container/REPLViewer.Dockerfile` from the document beside this file
 //!   whenever the bytes differ.
@@ -135,7 +135,8 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 
 	Report::Line(
 		Word::Note,
-		&["Maintain REPL --Publish projected the files; Maintain REPL --Run builds and starts the image"],
+		&["Maintain REPL --Publish projected the files; Maintain REPL --Run \
+		   builds and starts the image"],
 	);
 
 	Ok(())

@@ -20,8 +20,8 @@
 //!
 //! - An unknown command: named, with a hint to `help`.
 //! - A malformed `machine add`: refused with the expected shape.
-//! - The outside world: no docker, no processes, no network, no arbitrary
-//!   file or folder access. `publish`/`run publish`, `telemetry`, `digest`,
+//! - The outside world: no docker, no processes, no network, no arbitrary file
+//!   or folder access. `publish`/`run publish`, `telemetry`, `digest`,
 //!   `verify`, `condense`, `project` and `land` are not REPL commands; their
 //!   functionality stays internal to the store/kernel and its tick triggers.
 
@@ -293,8 +293,7 @@ pub(crate) fn Dispatch(
 
 				for One in &Rows {
 					let Pct = if One.Discovered > 0 {
-						One.Implemented as f64 * 100.0
-							/ One.Discovered as f64
+						One.Implemented as f64 * 100.0 / One.Discovered as f64
 					} else {
 						0.0
 					};
@@ -1578,12 +1577,14 @@ pub(crate) fn Dispatch(
 
 				let Borrowed:Vec<Store::Poll::Need> = Needs
 					.iter()
-					.map(|(From, Kind)| Store::Poll::Need {
-						From:From.as_str(),
+					.map(|(From, Kind)| {
+						Store::Poll::Need {
+							From:From.as_str(),
 
-						Kind:Kind.as_str(),
+							Kind:Kind.as_str(),
 
-						Variant:"",
+							Variant:"",
+						}
 					})
 					.collect();
 
@@ -1615,12 +1616,14 @@ pub(crate) fn Dispatch(
 				for (Element, Needs) in Notices(&Root) {
 					let Borrowed:Vec<Store::Poll::Need> = Needs
 						.iter()
-						.map(|(From, Kind)| Store::Poll::Need {
-							From:From.as_str(),
+						.map(|(From, Kind)| {
+							Store::Poll::Need {
+								From:From.as_str(),
 
-							Kind:Kind.as_str(),
+								Kind:Kind.as_str(),
 
-							Variant:"",
+								Variant:"",
+							}
 						})
 						.collect();
 
@@ -1696,12 +1699,14 @@ pub(crate) fn Dispatch(
 				for (Element, Needs) in Notices(&Root) {
 					let Borrowed:Vec<Store::Poll::Need> = Needs
 						.iter()
-						.map(|(From, Kind)| Store::Poll::Need {
-							From:From.as_str(),
+						.map(|(From, Kind)| {
+							Store::Poll::Need {
+								From:From.as_str(),
 
-							Kind:Kind.as_str(),
+								Kind:Kind.as_str(),
 
-							Variant:"",
+								Variant:"",
+							}
 						})
 						.collect();
 
@@ -1768,13 +1773,15 @@ pub(crate) fn Dispatch(
 				.into_iter()
 				.find(|Each| Each.Id == *Id)
 			{
-				Some(Each) => println!(
-					"{} source={} concepts={} family={}",
-					Each.Id,
-					Each.Source,
-					Each.Concepts.join(", "),
-					Each.Family
-				),
+				Some(Each) => {
+					println!(
+						"{} source={} concepts={} family={}",
+						Each.Id,
+						Each.Source,
+						Each.Concepts.join(", "),
+						Each.Family
+					)
+				},
 
 				None => println!("reference: '{Id}' is absent"),
 			}
@@ -1820,7 +1827,8 @@ pub(crate) fn Dispatch(
 					};
 
 					println!(
-						"family {} schema={} title={} check={} keys={Mode} rows={}",
+						"family {} schema={} title={} check={} keys={Mode} \
+						 rows={}",
 						One.Name,
 						One.Schema,
 						One.Title,
@@ -1835,7 +1843,7 @@ pub(crate) fn Dispatch(
 					println!("  reads: {}", One.Reads.join(", "));
 
 					println!("  message: {}", One.Message);
-				}
+				},
 
 				None => println!("family: '{Name}' is unknown"),
 			}
@@ -2129,7 +2137,8 @@ fn Notices(Root:&std::path::Path) -> Vec<(String, Vec<(String, String)>)> {
 						break;
 					};
 
-					let From = After[..Comma].trim().trim_matches('"').to_string();
+					let From =
+						After[..Comma].trim().trim_matches('"').to_string();
 
 					let After_From = &After[Comma + 1..];
 
