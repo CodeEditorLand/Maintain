@@ -552,6 +552,22 @@ pub enum Enum {
 		Store:Option<String>,
 	},
 
+	/// Record an `Ignore` decision for a mined motif and claim it.
+	#[command(name = "Ignore")]
+	Ignore {
+		/// The mined motif to ignore.
+		Motif:String,
+
+		/// Why the motif is not a fact kind.
+		#[arg(long = "Why")]
+		Why:String,
+
+		/// The store to read and write, or Target/Knowledge.redb under the
+		/// Land root.
+		#[arg(long = "Store")]
+		Store:Option<String>,
+	},
+
 	/// Promote an admitted `FactKind` candidate into a `FactKind` row and claim
 	/// its mined motif.
 	#[command(name = "Promote")]

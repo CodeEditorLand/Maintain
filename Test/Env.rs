@@ -182,6 +182,47 @@ fn promoting_needs_admission_and_writes_the_kind() {
 }
 
 #[test]
+fn ignoring_a_motif_records_a_decision_and_claims_it() {
+	let Fixture = Fixture::New("ignore");
+
+	let Store = Fixture.Store();
+
+	Seed(&Store);
+
+	let Text = Maintain::Mine::Ignore(&Store, "registerFoo", "not a fact kind")
+		.expect("ignore");
+
+	assert!(Text.contains("ignored	decision=Ignore-registerFoo"), "{Text}");
+
+	let Decisions = Store::Decision::Read(&Store).unwrap_or_default();
+
+	let Row = Decisions
+		.iter()
+		.find(|Each| Each.Id == "Ignore-registerFoo")
+		.expect("the decision is recorded");
+
+	assert_eq!(Row.Subject, "registerFoo");
+
+	assert_eq!(Row.Kind, "Ignore");
+
+	assert_eq!(Row.Why, "not a fact kind");
+
+	assert_eq!(Row.Gate, "review");
+
+	let Mined = Store::Mined::Read(&Store).unwrap_or_default();
+
+	assert!(
+		Mined.iter().any(|Each| Each.Motif == "registerFoo" && Each.Claimed),
+		"the ignored motif is claimed"
+	);
+
+	assert!(
+		Maintain::Mine::Ignore(&Store, "absentMotif", "why").is_err(),
+		"an absent motif is refused"
+	);
+}
+
+#[test]
 fn splitting_sessions_is_deterministic() {
 	let Fixture = Fixture::New("split");
 

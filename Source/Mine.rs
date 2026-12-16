@@ -111,6 +111,43 @@ pub fn Propose(
 	Ok(Proposed)
 }
 
+/// Record an `Ignore` decision for a mined motif that is not a fact kind and
+/// claim it so the review frontier moves past it. A rejected motif is a
+/// recorded decision, never a silent skip.
+pub fn Ignore(Store:&Path, Motif:&str, Why:&str) -> Result<String, String> {
+	let Id = format!("Ignore-{Motif}");
+
+	let mut Rows = Store::Decision::Read(Store).unwrap_or_default();
+
+	let Row = Store::Decision::Type {
+		Id:Id.clone(),
+
+		Subject:Motif.to_string(),
+
+		Kind:String::from("Ignore"),
+
+		Why:Why.to_string(),
+
+		Gate:String::from("review"),
+	};
+
+	match Rows.iter().position(|Each| Each.Id == Id) {
+		Some(Index) => Rows[Index] = Row,
+
+		None => Rows.push(Row),
+	}
+
+	Store::Decision::Write(Store, &Rows)?;
+
+	Store::Mined::Claim(Store, Motif)?;
+
+	let Keys = Store::Reducer::Run(Store, "Keys::Collect")?;
+
+	Ok(format!(
+		"ignored\tdecision={Id} motif={Motif} {Keys}"
+	))
+}
+
 /// Deterministic held-out split: a session whose id digest modulo `Units` is
 /// zero goes to `Eval.jsonl`, the rest to `Train.jsonl` under `Dir`. The
 /// split is by digest, never by hand; the summary carries the split digest.

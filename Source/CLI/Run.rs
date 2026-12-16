@@ -102,6 +102,28 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Ok(())
 		},
 
+		Some(Enum::Ignore { Motif, Why, Store }) => {
+			let LandRoot = Resolve::Fn()?;
+
+			let Store = Store.unwrap_or_else(|| {
+				LandRoot
+					.join("Target")
+					.join("Knowledge.redb")
+					.display()
+					.to_string()
+			});
+
+			match crate::Mine::Ignore(std::path::Path::new(&Store), &Motif, &Why) {
+				Ok(Text) => {
+					println!("{Text}");
+
+					Ok(())
+				},
+
+				Err(Why) => Err(crate::Runtime::Error::Enum::Knowledge(Why)),
+			}
+		},
+
 		Some(Enum::Promote { Id, Store }) => {
 			let LandRoot = Resolve::Fn()?;
 
