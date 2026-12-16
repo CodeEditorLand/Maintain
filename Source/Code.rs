@@ -162,7 +162,7 @@ pub(crate) fn Abilities() {
 	println!("code mode: any command/form below; `;` chains them on one line:");
 
 	for (Name, Class, Help) in crate::REPL::Commands::FORMS {
-		println!("  {Name:<14} {Class:?}  {Help}");
+		println!("  {Name:<14} {}  {Help}", Class.Name());
 	}
 }
 
