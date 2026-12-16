@@ -95,9 +95,8 @@ impl<'a, 'ast> Visit<'ast> for Struct<'a> {
 impl<'a> Struct<'a> {
 	/// Build and apply the two edits for one eligible binding, or refuse it.
 	fn Try(&self, Block:&syn::Block, Each:&Eligible::Struct) -> Option<String> {
-		let UseIndex = Each.Candidate.StmtIndex + 1 + Each.Site;
-
-		let UseStmt = Block.stmts.get(UseIndex)?;
+		let UseStmt =
+			Block.stmts.get(Each.Candidate.StmtIndex + 1 + Each.Site)?;
 
 		let Found = Find::Fn(
 			UseStmt,

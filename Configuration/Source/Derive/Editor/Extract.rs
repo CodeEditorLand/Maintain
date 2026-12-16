@@ -946,8 +946,6 @@ fn Attempt(
 
 	let All = Definition.Parameter.iter().all(|Each| Each.Default.is_some());
 
-	let Partial = Any && !All;
-
 	// A *parameter* type the consumer cannot spell refuses the member here, not
 	// fails its build later. A *result* type is different: when the source
 	// states none, the single returned expression states it, and reading that
@@ -958,7 +956,7 @@ fn Attempt(
 		.map(|Each| Each.Type.as_str())
 		.find(|Each| matches!(*Each, "Any" | "Unknown" | "Unsupported"));
 
-	let mut Refusal:Option<String> = match (Partial, Unspellable) {
+	let mut Refusal:Option<String> = match (Any && !All, Unspellable) {
 		(true, _) => {
 			Some(
 				"some but not all parameters have defaults: a partial default \

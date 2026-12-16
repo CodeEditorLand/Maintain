@@ -7,11 +7,12 @@ use Maintain::Eliminate::{Options, Transform};
 fn Idempotent() {
 	let ResolvedOptions = Options::Struct::Default();
 
-	let Source = r#"fn f() { let X = 5i32; println!("{}", X); }"#;
-
-	let First = Transform::Preserve::Fn(Source, &ResolvedOptions)
-		.unwrap()
-		.expect("first pass should produce a change");
+	let First = Transform::Preserve::Fn(
+		r#"fn f() { let X = 5i32; println!("{}", X); }"#,
+		&ResolvedOptions,
+	)
+	.unwrap()
+	.expect("first pass should produce a change");
 
 	let Second = Transform::Preserve::Fn(&First, &ResolvedOptions).unwrap();
 

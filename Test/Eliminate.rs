@@ -149,7 +149,9 @@ fn JSONMacroInlined() {
 ///      Pass 2: DocumentURI (Url) → inlined into ProvideCodeLenses call.
 #[test]
 fn URLPatternInlined() {
-	let Input = r#"
+	assert_eq!(
+		transform(
+			r#"
         pub async fn Fn(
             Service: &CocoonServiceImpl,
 
@@ -167,9 +169,10 @@ fn URLPatternInlined() {
             }
         }
 
-    "#;
-
-	let Expected = r#"
+    "#
+		),
+		norm(
+			r#"
         pub async fn Fn(
             Service: &CocoonServiceImpl,
 
@@ -191,9 +194,9 @@ fn URLPatternInlined() {
             }
         }
 
-    "#;
-
-	assert_eq!(transform(Input), norm(Expected));
+    "#
+		)
+	);
 }
 
 /// (14) `match` expression initialiser is inlined.
@@ -314,14 +317,15 @@ fn ClosureCaptureKept() {
 #[test]
 fn SizeThresholdKept() {
 	// Build a source with a very large initialiser (> 5 nodes) and MaxSize=5.
-	let Input =
-		"fn f() { let X = a + b + c + d + e + f + g + h + i + j; use_x(X); }";
 
 	let ResolvedOptions =
 		Options::Struct { MaxSize:5, ..Options::Struct::Default() };
 
-	let Result =
-		Transform::Run::Fn(Input, &ResolvedOptions).expect("transform");
+	let Result = Transform::Run::Fn(
+		"fn f() { let X = a + b + c + d + e + f + g + h + i + j; use_x(X); }",
+		&ResolvedOptions,
+	)
+	.expect("transform");
 
 	assert!(Result.is_none(), "oversized initialiser should not be inlined");
 }
@@ -352,9 +356,11 @@ fn LetElseKept() {
 fn AlreadyMinimalReturnsNone() {
 	let ResolvedOptions = Options::Struct::Default();
 
-	let Source = "fn f() { let X = foo(); bar(X); baz(X); }";
-
-	let Result = Transform::Run::Fn(Source, &ResolvedOptions).unwrap();
+	let Result = Transform::Run::Fn(
+		"fn f() { let X = foo(); bar(X); baz(X); }",
+		&ResolvedOptions,
+	)
+	.unwrap();
 
 	assert!(Result.is_none());
 }
@@ -368,11 +374,12 @@ fn EmptyFnNoCrash() { assert_unchanged("fn foo() {}"); }
 fn Idempotent() {
 	let ResolvedOptions = Options::Struct::Default();
 
-	let Source = r#"fn f() { let X = 5; println!("{}", X); }"#;
-
-	let First = Transform::Run::Fn(Source, &ResolvedOptions)
-		.unwrap()
-		.expect("first pass should change");
+	let First = Transform::Run::Fn(
+		r#"fn f() { let X = 5; println!("{}", X); }"#,
+		&ResolvedOptions,
+	)
+	.unwrap()
+	.expect("first pass should change");
 
 	let Second = Transform::Run::Fn(&First, &ResolvedOptions).unwrap();
 
@@ -382,34 +389,38 @@ fn Idempotent() {
 /// `InlineComments = true` allows a binding with an attribute to be inlined.
 #[test]
 fn AttributedLetInlinedWhenOptIn() {
-	let Input = r#"fn f() {
+	let ResolvedOptions =
+		Options::Struct { InlineComments:true, ..Options::Struct::Default() };
+
+	assert_eq!(
+		transform_with(
+			r#"fn f() {
         #[allow(unused)]
         let X = 5;
 
         g(X);
-    }"#;
-
-	let Expected = "fn f() { g(5); }";
-
-	let ResolvedOptions =
-		Options::Struct { InlineComments:true, ..Options::Struct::Default() };
-
-	assert_eq!(transform_with(Input, ResolvedOptions), norm(Expected));
+    }"#,
+			ResolvedOptions
+		),
+		norm("fn f() { g(5); }")
+	);
 }
 
 /// `InlineComments = false` (default) keeps a binding with an attribute.
 #[test]
 fn AttributedLetKeptByDefault() {
-	let Input = r#"fn f() {
+	let ResolvedOptions = Options::Struct::Default();
+
+	let Result = Transform::Run::Fn(
+		r#"fn f() {
         #[allow(unused)]
         let X = 5;
 
         g(X);
-    }"#;
-
-	let ResolvedOptions = Options::Struct::Default();
-
-	let Result = Transform::Run::Fn(Input, &ResolvedOptions).unwrap();
+    }"#,
+		&ResolvedOptions,
+	)
+	.unwrap();
 
 	assert!(
 		Result.is_none(),
