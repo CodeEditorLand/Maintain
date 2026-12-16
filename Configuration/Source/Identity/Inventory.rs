@@ -184,7 +184,7 @@ pub fn Fn(Package:&Path) -> super::Error::Result::Type<Struct> {
 
 	Ok(Struct {
 		Package:Package.display().to_string(),
-		Repository:T!(Workdir.map(|Each| Each.display().to_string()) |> Default),
+		Repository:M!(Workdir.map(|Each| Each.display().to_string()) |> Default),
 		Files,
 		Directories,
 		Environment:vec![

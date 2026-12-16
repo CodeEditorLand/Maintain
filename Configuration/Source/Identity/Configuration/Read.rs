@@ -87,7 +87,7 @@ pub fn Fn<Lookup:Fn(&str) -> Option<String>>(
 
 		Features:Features(&Variable(&Stated, "CARGO_CFG_TARGET_FEATURE")?),
 
-		Rustflags:T!(Optional(&Stated, "CARGO_ENCODED_RUSTFLAGS")
+		Rustflags:M!(Optional(&Stated, "CARGO_ENCODED_RUSTFLAGS")
 			.or_else(|| Optional(&Stated, "RUSTFLAGS"))
 			|> Default),
 

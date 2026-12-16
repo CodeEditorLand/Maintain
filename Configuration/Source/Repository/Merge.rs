@@ -174,7 +174,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 		// so every conflicted path is resolved to the incoming stage itself -
 		// their blob when they kept the file, a removal when they deleted it.
 		if Mut.has_conflicts() {
-			let Paths:Vec<std::path::PathBuf> = T!(Mut
+			let Paths:Vec<std::path::PathBuf> = M!(Mut
 				.conflicts()
 				.map(|Each| Each.flatten().collect::<Vec<_>>())
 				|> Default)

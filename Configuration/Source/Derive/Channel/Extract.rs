@@ -172,7 +172,7 @@ fn Collect<'a>(
 			Some(oxc_ast::ast::ArrayExpressionElement::StringLiteral(
 				Value,
 			)) => {
-				T!(Value.value.as_str() |> Map(|Each| Each.to_string()) |> Default)
+				M!(Value.value.as_str() |> Map(|Each| Each.to_string()) |> Default)
 			},
 
 			_ => continue,

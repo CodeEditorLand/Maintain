@@ -37,7 +37,7 @@ pub const SCOPE:&str = "global";
 /// Ingest a fact, replacing the service table. Returns how many records were
 /// written.
 pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
-	let Facts_ = T!(Resolve::Load(Facts) |> Text)?;
+	let Facts_ = M!(Resolve::Load(Facts) |> Text)?;
 
 	let mut Records:Vec<(String, Vec<u8>)> =
 		Vec::with_capacity(Facts_.Services.len());
@@ -81,7 +81,7 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 
 		let Key = Record.Key().to_string();
 
-		let Bytes = T!(serde_json::to_vec(&Record) |> Text)?;
+		let Bytes = M!(serde_json::to_vec(&Record) |> Text)?;
 
 		Records.push((Key, Bytes));
 	}
@@ -96,14 +96,14 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 		Projection:String::from("services"),
 	};
 
-	let MetadataBytes = T!(serde_json::to_vec(&Metadata) |> Text)?;
+	let MetadataBytes = M!(serde_json::to_vec(&Metadata) |> Text)?;
 
 	// Open when the store exists, create it when it does not: `create` would
 	// truncate a store that already holds something.
 	let Database = match Database::Type::Open(Store) {
 		Ok(Each) => Each,
 
-		Err(_) => T!(Database::Type::Fn(Store) |> Text)?,
+		Err(_) => M!(Database::Type::Fn(Store) |> Text)?,
 	};
 
 	let mut Entries:Vec<(
@@ -128,7 +128,7 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 		.collect();
 
 	// Replace, not append: a service that left the fact must leave the store.
-	T!(Database.Replace(&[Table::Service, Table::Metadata], &Borrowed) |> Text)?;
+	M!(Database.Replace(&[Table::Service, Table::Metadata], &Borrowed) |> Text)?;
 
 	Ok(Records.len())
 }
@@ -139,9 +139,9 @@ pub fn Show(Store:&Path) -> Result<(usize, Vec<String>), String> {
 		return Err(format!("store absent: `{}`", Store.display()));
 	}
 
-	let Store_ = T!(ReadOnly::Type::Open(Store) |> Text)?;
+	let Store_ = M!(ReadOnly::Type::Open(Store) |> Text)?;
 
-	let Rows = T!(Store_.Each(Table::Service) |> Text)?;
+	let Rows = M!(Store_.Each(Table::Service) |> Text)?;
 
 	let mut Keys:Vec<String> = Rows.into_iter().map(|(Key, _)| Key).collect();
 

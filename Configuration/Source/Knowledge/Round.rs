@@ -163,22 +163,22 @@ pub fn State(Store:&Path) -> Result<String, String> {
 		return Ok(String::from("empty"));
 	}
 
-	let Store_ = T!(ReadOnly::Type::Open(Store) |> Text)?;
+	let Store_ = M!(ReadOnly::Type::Open(Store) |> Text)?;
 
 	let mut Rows:BTreeMap<String, Vec<u8>> = BTreeMap::new();
 
 	// An absent table and an empty table are the same answer: this store holds
 	// no services. Treating absence as an error would make the first round of a
 	// fresh store fail instead of settling.
-	for Each in T!(Store_.Each(Table::Service) |> Default) {
+	for Each in M!(Store_.Each(Table::Service) |> Default) {
 		Rows.insert(format!("service/{}", Each.0), Each.1);
 	}
 
-	for Each in T!(Store_.Each(Table::Artefact) |> Default) {
+	for Each in M!(Store_.Each(Table::Artefact) |> Default) {
 		Rows.insert(format!("artefact/{}", Each.0), Each.1);
 	}
 
-	for Each in T!(Store_.Each(Table::Claim) |> Default) {
+	for Each in M!(Store_.Each(Table::Claim) |> Default) {
 		Rows.insert(format!("claim/{}", Each.0), Each.1);
 	}
 
@@ -208,7 +208,7 @@ fn Input(Facts:Option<&Path>) -> Result<String, String> {
 
 		Some(At) => {
 			let Bytes =
-				T!(std::fs::read(At) |> Spanned("{}: {}", At.display()))?;
+				M!(std::fs::read(At) |> Spanned("{}: {}", At.display()))?;
 
 			Ok(Digest::Type::Fn(&Bytes).Text().to_string())
 		},
@@ -221,7 +221,7 @@ fn Recorded(Store:&Path) -> Result<Option<String>, String> {
 		return Ok(None);
 	}
 
-	let Store_ = T!(ReadOnly::Type::Open(Store) |> Text)?;
+	let Store_ = M!(ReadOnly::Type::Open(Store) |> Text)?;
 
 	// Likewise for the clock: no table means no round has been recorded.
 	match Store_.Read(Table::Clock, Table::ClockKey).unwrap_or(None) {
@@ -229,7 +229,7 @@ fn Recorded(Store:&Path) -> Result<Option<String>, String> {
 
 		Some(Bytes) => {
 			let Clock:Record::Clock::Type =
-				T!(serde_json::from_slice(&Bytes) |> Text)?;
+				M!(serde_json::from_slice(&Bytes) |> Text)?;
 
 			Ok(Some(Clock.Input))
 		},
@@ -241,10 +241,10 @@ fn Clock(Store:&Path, Clock:&Record::Clock::Type) -> Result<(), String> {
 	let Database = match Database::Type::Open(Store) {
 		Ok(Each) => Each,
 
-		Err(_) => T!(Database::Type::Fn(Store) |> Text)?,
+		Err(_) => M!(Database::Type::Fn(Store) |> Text)?,
 	};
 
-	let Bytes = T!(serde_json::to_vec(Clock) |> Text)?;
+	let Bytes = M!(serde_json::to_vec(Clock) |> Text)?;
 
-	T!(Database.Write(Table::Clock, Table::ClockKey, Bytes.as_slice()) |> Text)
+	M!(Database.Write(Table::Clock, Table::ClockKey, Bytes.as_slice()) |> Text)
 }

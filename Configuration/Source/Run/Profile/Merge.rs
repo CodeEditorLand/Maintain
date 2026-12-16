@@ -26,7 +26,7 @@ pub fn Fn(Base:&Profile, Override:&Profile) -> Profile {
 		Workbench:Override.Workbench.clone().or_else(|| Base.Workbench.clone()),
 
 		Environment:{
-			let mut Environment = T!(Base.Environment.clone() |> Default);
+			let mut Environment = M!(Base.Environment.clone() |> Default);
 
 			match &Override.Environment {
 				Some(OverrideEnvironment) => {

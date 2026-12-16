@@ -61,7 +61,7 @@ impl Parse::Visit<Extraction::Struct> for Extractor {
 					let (Object, Called) = match &Call.callee {
 						ast::Expression::StaticMemberExpression(Member) => {
 							(
-								T!(Ident(&Member.object) |> Default),
+								M!(Ident(&Member.object) |> Default),
 								Member.property.name.as_str().to_string(),
 							)
 						},
@@ -243,7 +243,7 @@ fn Property<'a>(
 					// quoted key is a `StringLiteral` and not a separate
 					// static variant.
 					ast::PropertyKey::StringLiteral(Text) => {
-						T!(Text.value.as_str() |> Default)
+						M!(Text.value.as_str() |> Default)
 					},
 
 					_ => continue,

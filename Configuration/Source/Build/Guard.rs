@@ -59,7 +59,7 @@ impl Struct {
 	pub fn New(OriginalPath:PathBuf, Description:String) -> Result<Self, Enum> {
 		let BackupPath = OriginalPath.with_extension(format!(
 			"{}{}",
-			T!(OriginalPath.extension() |> Default).to_str().unwrap_or(""),
+			M!(OriginalPath.extension() |> Default).to_str().unwrap_or(""),
 			BackupSuffix
 		));
 

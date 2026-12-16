@@ -293,7 +293,7 @@ fn Constant(
 			true => {
 				return Ok(Some(match &Each.init {
 					Some(ast::Expression::StringLiteral(Text)) => {
-						T!(Text.value.as_str() |> Map(|Each| Each.to_string()) |> Default)
+						M!(Text.value.as_str() |> Map(|Each| Each.to_string()) |> Default)
 					},
 
 					_ => {

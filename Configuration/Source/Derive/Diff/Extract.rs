@@ -161,7 +161,7 @@ fn Members(Properties:&[ast::ObjectPropertyKind<'_>], Out:&mut Found) {
 			ast::PropertyKey::StaticIdentifier(Ident) => Ident.name.to_string(),
 
 			ast::PropertyKey::StringLiteral(Text) => {
-				T!(Text.value.as_str() |> Map(|Each| Each.to_string()) |> Default)
+				M!(Text.value.as_str() |> Map(|Each| Each.to_string()) |> Default)
 			},
 
 			_ => continue,

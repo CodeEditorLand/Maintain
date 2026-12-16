@@ -714,7 +714,7 @@ fn Contract(Type:&[Type]) -> u64 {
 
 			Written.push_str(&One.Value.to_string());
 
-			Written.push_str(T!(One.Text.as_deref() |> Default));
+			Written.push_str(M!(One.Text.as_deref() |> Default));
 
 			Written.push(',');
 		}

@@ -57,15 +57,15 @@ pub fn Declare(
 		Variant:Variant.to_string(),
 	};
 
-	let Bytes = T!(serde_json::to_vec(&Claim) |> Text)?;
+	let Bytes = M!(serde_json::to_vec(&Claim) |> Text)?;
 
 	let Database = match Database::Type::Open(Store) {
 		Ok(Each) => Each,
 
-		Err(_) => T!(Database::Type::Fn(Store) |> Text)?,
+		Err(_) => M!(Database::Type::Fn(Store) |> Text)?,
 	};
 
-	T!(Database.Write(Table::Claim, &Claim.Key(), Bytes.as_slice()) |> Text)?;
+	M!(Database.Write(Table::Claim, &Claim.Key(), Bytes.as_slice()) |> Text)?;
 
 	Ok(Claim)
 }
@@ -76,9 +76,9 @@ pub fn All(Store:&Path) -> Result<Vec<Store::Claim::Type>, String> {
 		return Err(format!("store absent: `{}`", Store.display()));
 	}
 
-	let Store_ = T!(ReadOnly::Type::Open(Store) |> Text)?;
+	let Store_ = M!(ReadOnly::Type::Open(Store) |> Text)?;
 
-	let Rows = T!(Store_.Each(Table::Claim) |> Default);
+	let Rows = M!(Store_.Each(Table::Claim) |> Default);
 
 	let mut Out = Vec::with_capacity(Rows.len());
 

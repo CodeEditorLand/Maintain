@@ -840,7 +840,7 @@ pub fn Value_(
 
 		ast::Expression::StringLiteral(Value) => {
 			Ok(Expression::Text {
-				Value:T!(Value.value.as_str() |> Map(|Each| Each.to_string()) |> Default),
+				Value:M!(Value.value.as_str() |> Map(|Each| Each.to_string()) |> Default),
 			})
 		},
 
@@ -1122,7 +1122,7 @@ fn Template_(
 			.value
 			.cooked
 			.as_ref()
-			.map(|Each| T!(Each.as_str() |> Map(|s| s.to_string()) |> Default))
+			.map(|Each| M!(Each.as_str() |> Map(|s| s.to_string()) |> Default))
 			.unwrap_or_else(|| Each.value.raw.as_str().to_string());
 
 		Part.push(Expression::Text { Value:Text });

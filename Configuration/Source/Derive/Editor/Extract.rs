@@ -311,7 +311,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 								) => Identifier.name.as_str().to_string(),
 
 								ast::TSEnumMemberName::String(Text) => {
-									T!(Text.value.as_str() |> Map(|Each| Each.to_string()) |> Default)
+									M!(Text.value.as_str() |> Map(|Each| Each.to_string()) |> Default)
 								},
 
 								// A computed member name is not a name the
@@ -339,7 +339,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 									(
 										0,
 										Some(
-											T!(Text.value.as_str() |> Map(|Each| Each.to_string()) |> Default),
+											M!(Text.value.as_str() |> Map(|Each| Each.to_string()) |> Default),
 										),
 									)
 								},
@@ -621,7 +621,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 
 						Body:Function.body.as_deref(),
 
-						TypeParameter:T!(Function
+						TypeParameter:M!(Function
 							.type_parameters
 							.as_ref()
 							.map(|Each| {
@@ -1273,7 +1273,7 @@ impl Parse::Visit<Vec<Import>> for Imports {
 				_ => continue,
 			};
 
-			let From = T!(Declaration
+			let From = M!(Declaration
 				.source
 				.value
 				.as_str()
@@ -1305,7 +1305,7 @@ impl Parse::Visit<Vec<Import>> for Imports {
 					},
 
 					ast::ModuleExportName::StringLiteral(Literal) => {
-						T!(Literal.value.as_str() |> Default)
+						M!(Literal.value.as_str() |> Default)
 					},
 				};
 
@@ -1415,7 +1415,7 @@ fn Decorator(Each:&ast::VariableDeclarator<'_>) -> Option<Service> {
 
 	let Identity = match Call.arguments.first() {
 		Some(ast::Argument::StringLiteral(Text)) => {
-			T!(Text.value.as_str() |> Map(|Each| Each.to_string()) |> Default)
+			M!(Text.value.as_str() |> Map(|Each| Each.to_string()) |> Default)
 		},
 
 		_ => return None,

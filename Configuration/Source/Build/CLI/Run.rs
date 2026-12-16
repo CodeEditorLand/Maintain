@@ -1211,7 +1211,7 @@ fn TauriConfigOverride(Environment:&HashMap<String, String>) -> Option<String> {
 
 	let Disk = TierSchemeAssets == "FileSystem";
 
-	let Variant = T!(Environment
+	let Variant = M!(Environment
 		.get("Variant")
 		.or_else(|| Resolved.get("Variant"))
 		.cloned()
