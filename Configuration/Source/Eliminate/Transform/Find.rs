@@ -23,6 +23,7 @@
 //!   skipped.
 
 use proc_macro2::{Group, Span, TokenStream, TokenTree};
+use quote::ToTokens;
 use syn::{
 	Expr,
 	Stmt,
@@ -318,6 +319,12 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 			None => {},
 		}
 
+		match Safe_Macro(&Node.mac.path) && !Has_Top_Comma(&self.Initializer) {
+			false => return,
+
+			true => {},
+		}
+
 		match FindInTokenStream(&Node.mac.tokens, self.Target) {
 			Some(Found) => {
 				self.Found =
@@ -333,6 +340,12 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 			Some(_) => return,
 
 			None => {},
+		}
+
+		match Safe_Macro(&Node.mac.path) && !Has_Top_Comma(&self.Initializer) {
+			false => return,
+
+			true => {},
 		}
 
 		match FindInTokenStream(&Node.mac.tokens, self.Target) {
@@ -363,10 +376,18 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 }
 
 /// The span of the first matching identifier token, descending into groups.
+///
+/// An identifier in an interpolation, field or path position (`#x`, `$x`,
+/// `.x`, `::x`, `'x`, `@x`) is skipped: replacing it with an expression
+/// would break the macro's own grammar (`quote!`, `macro_rules!`).
 fn FindInTokenStream(Tokens:&TokenStream, Target:&str) -> Option<Span> {
-	for Tree in Tokens.clone() {
+	let Trees:Vec<TokenTree> = Tokens.clone().into_iter().collect();
+
+	for (Index, Tree) in Trees.iter().enumerate() {
 		match Tree {
-			TokenTree::Ident(Identifier) if Identifier == Target => {
+			TokenTree::Ident(Identifier)
+				if Identifier == Target && Safe_Ident(&Trees, Index) =>
+			{
 				return Some(Identifier.span());
 			},
 
@@ -383,4 +404,77 @@ fn FindInTokenStream(Tokens:&TokenStream, Target:&str) -> Option<Span> {
 	}
 
 	None
+}
+
+/// Whether an identifier token may be replaced by an arbitrary expression.
+pub(super) fn Safe_Ident(Trees:&[TokenTree], Index:usize) -> bool {
+	match Index {
+		0 => true,
+
+		_ => {
+			match &Trees[Index - 1] {
+				TokenTree::Punct(Each) => {
+					match Each.as_char() {
+						'#' | '$' | '.' | '\'' | '@' => false,
+
+						':' => {
+							// `::` path segment only; a single colon (a json! or
+							// struct field) is an ordinary argument position.
+							match Each.spacing() {
+								proc_macro2::Spacing::Joint => false,
+
+								proc_macro2::Spacing::Alone => {
+									match Trees.get(Index - 2) {
+										Some(TokenTree::Punct(Prev)) => {
+											Prev.as_char() != ':'
+										},
+
+										_ => true,
+									}
+								},
+							}
+						},
+
+						_ => true,
+					}
+				},
+
+				_ => true,
+			}
+		},
+	}
+}
+
+/// Whether the initialiser has a top-level comma: a closure with several
+/// parameters or an unparenthesised tuple, which a shape call would split
+/// into several arguments.
+pub(super) fn Has_Top_Comma(E:&Expr) -> bool {
+	let mut Tokens = TokenStream::new();
+
+	E.to_tokens(&mut Tokens);
+
+	Tokens.into_iter().any(|Tree| {
+		match Tree {
+			TokenTree::Punct(Punct) => Punct.as_char() == ',',
+
+			_ => false,
+		}
+	})
+}
+
+/// Whether a macro's token stream may receive a substituted expression.
+///
+/// `macro_rules!` defines its own `$` metavariables, `stringify!` and
+/// `concat_idents!` depend on the spelling of the identifier itself.
+pub(super) fn Safe_Macro(Path:&syn::Path) -> bool {
+	match Path.segments.last() {
+		Some(Last) => {
+			!matches!(
+				Last.ident.to_string().as_str(),
+				"macro_rules" | "stringify" | "concat_idents"
+			)
+		},
+
+		None => true,
+	}
 }

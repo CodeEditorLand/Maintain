@@ -34,6 +34,7 @@ use syn::{
 };
 
 use crate::Eliminate::Options;
+use super::Find::{Has_Top_Comma, Safe_Ident, Safe_Macro};
 use super::{Count, Eligible, Paren};
 
 /// Remove every eligible binding from a parsed file, inner blocks first.
@@ -390,6 +391,12 @@ impl<'a> VisitMut for Substitutor<'a> {
 			false => {},
 		}
 
+		match Safe_Macro(&Node.mac.path) && !Has_Top_Comma(self.Replacement) {
+			false => return,
+
+			true => {},
+		}
+
 		let Replacement = ExprToTokenStream(self.Replacement);
 
 		let (Tokens, Found) = SubstituteInTokenStream(
@@ -416,6 +423,12 @@ impl<'a> VisitMut for Substitutor<'a> {
 			true => return,
 
 			false => {},
+		}
+
+		match Safe_Macro(&Node.mac.path) && !Has_Top_Comma(self.Replacement) {
+			false => return,
+
+			true => {},
 		}
 
 		let Replacement = ExprToTokenStream(self.Replacement);
@@ -466,6 +479,10 @@ fn ExprToTokenStream(E:&Expr) -> TokenStream {
 }
 
 /// Replace the first matching identifier token, descending into groups.
+///
+/// An identifier in an interpolation, field or path position (`#x`, `$x`,
+/// `.x`, `::x`, `'x`, `@x`) is skipped: replacing it with an expression
+/// would break the macro's own grammar (`quote!`, `macro_rules!`).
 fn SubstituteInTokenStream(
 	Tokens:TokenStream,
 
@@ -473,14 +490,16 @@ fn SubstituteInTokenStream(
 
 	Replacement:&TokenStream,
 ) -> (TokenStream, bool) {
+	let Trees:Vec<TokenTree> = Tokens.into_iter().collect();
+
 	let mut Result:Vec<TokenTree> = Vec::new();
 
 	let mut Found = false;
 
-	for Tree in Tokens {
+	for (Index, Tree) in Trees.iter().enumerate() {
 		match Found {
 			true => {
-				Result.push(Tree);
+				Result.push(Tree.clone());
 
 				continue;
 			},
@@ -489,7 +508,9 @@ fn SubstituteInTokenStream(
 		}
 
 		match Tree {
-			TokenTree::Ident(ref Identifier) if Identifier == Target => {
+			TokenTree::Ident(Identifier)
+				if Identifier == Target && Safe_Ident(&Trees, Index) =>
+			{
 				Result.extend(Replacement.clone());
 
 				Found = true;
@@ -514,7 +535,7 @@ fn SubstituteInTokenStream(
 				)));
 			},
 
-			Other => Result.push(Other),
+			Other => Result.push(Other.clone()),
 		}
 	}
 

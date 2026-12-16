@@ -35,16 +35,13 @@ fn transform(Source:&str) -> String {
 }
 
 fn transform_with(Source:&str, ResolvedOptions:Options::Struct) -> String {
-	let Out = Transform::Preserve::Fn(Source, &ResolvedOptions)
-		.expect("transform failed");
-
-	let Text = match Out {
+	norm(&match Transform::Preserve::Fn(Source, &ResolvedOptions)
+		.expect("transform failed")
+	{
 		Some(Text) => Text,
 
 		None => Source.to_string(),
-	};
-
-	norm(&Text)
+	})
 }
 
 /// Normalise `Source` through prettyplease so whitespace differences are
@@ -60,10 +57,8 @@ fn assert_eliminates(Input:&str, Expected:&str) {
 }
 
 fn assert_unchanged(Input:&str) {
-	let ResolvedOptions = Options::Struct::Default();
-
-	let Result =
-		Transform::Preserve::Fn(Input, &ResolvedOptions).expect("transform");
+	let Result = Transform::Preserve::Fn(Input, &Options::Struct::Default())
+		.expect("transform");
 
 	assert!(
 		Result.is_none(),
@@ -155,7 +150,9 @@ fn JSONMacroInlined() {
 ///      Pass 2: DocumentURI (URL) -> inlined into ProvideCodeLenses call.
 #[test]
 fn URLPatternInlined() {
-	let Input = r#"
+	assert_eq!(
+		transform(
+			r#"
         pub async fn Fn(
             Service: &CocoonServiceImpl,
 
@@ -173,9 +170,10 @@ fn URLPatternInlined() {
             }
         }
 
-    "#;
-
-	let Expected = r#"
+    "#
+		),
+		norm(
+			r#"
         pub async fn Fn(
             Service: &CocoonServiceImpl,
 
@@ -197,9 +195,9 @@ fn URLPatternInlined() {
             }
         }
 
-    "#;
-
-	assert_eq!(transform(Input), norm(Expected));
+    "#
+		)
+	);
 }
 
 /// (14) `match` expression initialiser is inlined.
@@ -319,16 +317,16 @@ fn ClosureCaptureKept() {
 /// (22) Initialiser exceeding `MaxSize` is kept.
 #[test]
 fn SizeThresholdKept() {
-	let Input =
-		"fn f() { let X = a + b + c + d + e + f + g + h + i + j; use_x(X); }";
-
-	let ResolvedOptions =
-		Options::Struct { MaxSize:5, ..Options::Struct::Default() };
-
-	let Result =
-		Transform::Preserve::Fn(Input, &ResolvedOptions).expect("transform");
-
-	assert!(Result.is_none(), "oversized initialiser should not be inlined");
+	assert!(
+		Transform::Preserve::Fn(
+			"fn f() { let X = a + b + c + d + e + f + g + h + i + j; \
+			 use_x(X); }",
+			&Options::Struct { MaxSize:5, ..Options::Struct::Default() }
+		)
+		.expect("transform")
+		.is_none(),
+		"oversized initialiser should not be inlined"
+	);
 }
 
 /// (23) Binding whose initialiser is `unsafe { ... }` is kept.
@@ -355,13 +353,14 @@ fn LetElseKept() {
 /// (17) A file with no single-use variables returns `None` (no write needed).
 #[test]
 fn AlreadyMinimalReturnsNone() {
-	let ResolvedOptions = Options::Struct::Default();
-
-	let Source = "fn f() { let X = foo(); bar(X); baz(X); }";
-
-	let Result = Transform::Preserve::Fn(Source, &ResolvedOptions).unwrap();
-
-	assert!(Result.is_none());
+	assert!(
+		Transform::Preserve::Fn(
+			"fn f() { let X = foo(); bar(X); baz(X); }",
+			&Options::Struct::Default()
+		)
+		.unwrap()
+		.is_none()
+	);
 }
 
 /// (18) Empty function body does not panic.
@@ -373,51 +372,55 @@ fn EmptyFnNoCrash() { assert_unchanged("fn foo() {}"); }
 fn Idempotent() {
 	let ResolvedOptions = Options::Struct::Default();
 
-	let Source = r#"fn f() { let X = 5; println!("{}", X); }"#;
+	let First = Transform::Preserve::Fn(
+		r#"fn f() { let X = 5; println!("{}", X); }"#,
+		&ResolvedOptions,
+	)
+	.unwrap()
+	.expect("first pass should change");
 
-	let First = Transform::Preserve::Fn(Source, &ResolvedOptions)
-		.unwrap()
-		.expect("first pass should change");
-
-	let Second = Transform::Preserve::Fn(&First, &ResolvedOptions).unwrap();
-
-	assert!(Second.is_none(), "second pass must be a no-op:\n{}", First);
+	assert!(
+		Transform::Preserve::Fn(&First, &ResolvedOptions).unwrap().is_none(),
+		"second pass must be a no-op:\n{}",
+		First
+	);
 }
 
 /// `InlineComments = true` allows a binding with an attribute to be inlined.
 #[test]
 fn AttributedLetInlinedWhenOptIn() {
-	let Input = r#"fn f() {
+	assert_eq!(
+		transform_with(
+			r#"fn f() {
         #[allow(unused)]
         let X = 5;
 
         g(X);
-    }"#;
-
-	let Expected = "fn f() { g(5); }";
-
-	let ResolvedOptions =
-		Options::Struct { InlineComments:true, ..Options::Struct::Default() };
-
-	assert_eq!(transform_with(Input, ResolvedOptions), norm(Expected));
+    }"#,
+			Options::Struct {
+				InlineComments:true,
+				..Options::Struct::Default()
+			}
+		),
+		norm("fn f() { g(5); }")
+	);
 }
 
 /// `InlineComments = false` (default) keeps a binding with an attribute.
 #[test]
 fn AttributedLetKeptByDefault() {
-	let Input = r#"fn f() {
+	assert!(
+		Transform::Preserve::Fn(
+			r#"fn f() {
         #[allow(unused)]
         let X = 5;
 
         g(X);
-    }"#;
-
-	let ResolvedOptions = Options::Struct::Default();
-
-	let Result = Transform::Preserve::Fn(Input, &ResolvedOptions).unwrap();
-
-	assert!(
-		Result.is_none(),
+    }"#,
+			&Options::Struct::Default()
+		)
+		.unwrap()
+		.is_none(),
 		"attributed let should not be inlined by default"
 	);
 }
@@ -769,6 +772,25 @@ fn NonAdjacentCallKept() {
 }
 
 #[test]
+fn MatchOperandWrapped() {
+	assert_eliminates(
+		r#"fn f(x: Option<i32>) -> bool {
+            let Key = match x {
+                Some(K) => K,
+                None => 0,
+            };
+            Key == 2
+        }"#,
+		r#"fn f(x: Option<i32>) -> bool {
+            (match x {
+                Some(K) => K,
+                None => 0,
+            }) == 2
+        }"#,
+	);
+}
+
+#[test]
 fn NonAdjacentLiteralInlined() {
 	assert_eliminates(
 		r#"fn f() {
@@ -779,6 +801,36 @@ fn NonAdjacentLiteralInlined() {
 		r#"fn f() {
             b();
             g(5);
+        }"#,
+	);
+}
+
+#[test]
+fn QuoteInterpolationKept() {
+	assert_unchanged(
+		r#"fn f() {
+            let X = 1 + 2;
+            let _ = quote! { #X };
+        }"#,
+	);
+}
+
+#[test]
+fn StringifyKept() {
+	assert_unchanged(
+		r#"fn f() {
+            let X = 1 + 2;
+            let _ = stringify!(X);
+        }"#,
+	);
+}
+
+#[test]
+fn ClosureIntoShapeCallKept() {
+	assert_unchanged(
+		r#"fn f() {
+            let F = |a, b| a + b;
+            let _ = T!(Map(Items, F));
         }"#,
 	);
 }
