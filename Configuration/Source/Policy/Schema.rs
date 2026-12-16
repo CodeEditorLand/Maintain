@@ -40,6 +40,7 @@
 //! and `Target` are used by `Fn` alone; `POLICY` is the embedded copy the
 //! binary prints.
 
+use FactoryMacro::T;
 use std::{
 	fs,
 	path::{Path, PathBuf},
@@ -275,7 +276,7 @@ fn Write(Value:&serde_json::Value, Indent:&str, Column:usize, Out:&mut String) {
 			for (Index, (Key, Each)) in Map.iter().enumerate() {
 				Out.push_str(&Inner);
 
-				let Quoted = serde_json::to_string(Key).unwrap_or_default();
+				let Quoted = T!(serde_json::to_string(Key) |> Default);
 
 				Out.push_str(&Quoted);
 
@@ -303,7 +304,7 @@ fn Write(Value:&serde_json::Value, Indent:&str, Column:usize, Out:&mut String) {
 
 			let Inline = Items
 				.iter()
-				.map(|Each| serde_json::to_string(Each).unwrap_or_default())
+				.map(|Each| T!(serde_json::to_string(Each) |> Default))
 				.collect::<Vec<_>>()
 				.join(", ");
 
@@ -340,7 +341,7 @@ fn Write(Value:&serde_json::Value, Indent:&str, Column:usize, Out:&mut String) {
 
 		serde_json::Value::Array(_) => Out.push_str("[]"),
 
-		_ => Out.push_str(&serde_json::to_string(Value).unwrap_or_default()),
+		_ => Out.push_str(&T!(serde_json::to_string(Value) |> Default)),
 	}
 }
 

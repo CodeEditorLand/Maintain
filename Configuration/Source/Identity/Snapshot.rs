@@ -33,6 +33,7 @@
 //!
 //! Implementation detail: `File` and `Status` are used by `Fn` alone.
 
+use FactoryMacro::T;
 use std::path::{Path, PathBuf};
 
 use git2::{Repository, Status, StatusOptions};
@@ -110,7 +111,7 @@ pub fn Fn(
 					.flatten()
 					.unwrap_or("HEAD")
 					.to_string(),
-				Each.target().map(|Each| Each.to_string()).unwrap_or_default(),
+				T!(Each.target().map(|Each| Each.to_string()) |> Default),
 			)
 		},
 

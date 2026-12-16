@@ -29,6 +29,7 @@
 //!
 //! Implementation detail: `Pick` and `Render` are used by `Fn` alone.
 
+use FactoryMacro::T;
 use std::{collections::BTreeMap, fs, path::Path};
 
 use serde::Serialize;
@@ -45,7 +46,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
 
 	let At = LandRoot.join("Element/Sky/Public/product.json");
 
-	let Current = fs::read_to_string(&At).unwrap_or_default();
+	let Current = T!(fs::read_to_string(&At) |> Default);
 
 	let mut Data = match serde_json::from_str::<serde_json::Value>(&Current) {
 		Ok(Data) => Data,

@@ -22,6 +22,7 @@
 //! Implementation detail: `BackupSuffix` is the suffix this guard alone
 //! appends, and `drop` is the trait method's mandatory spelling.
 
+use FactoryMacro::T;
 use std::{
 	fs,
 	path::{Path, PathBuf},
@@ -58,7 +59,7 @@ impl Struct {
 	pub fn New(OriginalPath:PathBuf, Description:String) -> Result<Self, Enum> {
 		let BackupPath = OriginalPath.with_extension(format!(
 			"{}{}",
-			OriginalPath.extension().unwrap_or_default().to_str().unwrap_or(""),
+			T!(OriginalPath.extension() |> Default).to_str().unwrap_or(""),
 			BackupSuffix
 		));
 

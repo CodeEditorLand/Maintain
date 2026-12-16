@@ -43,6 +43,7 @@
 //! Implementation detail: `Distance`, `Measure`, `Tip`, `Here`, `Move`,
 //! `Replay`, `Walk`, `Empty`, `Dirty` and `Conflicts` are used by `Fn` alone.
 
+use FactoryMacro::T;
 use std::path::Path;
 
 use crate::Runtime::{
@@ -354,7 +355,7 @@ fn Replay(
 				None,
 				&Commit.author(),
 				&Signature,
-				Commit.message().unwrap_or_default(),
+				T!(Commit.message() |> Default),
 				&Object,
 				&[&Parent],
 			)

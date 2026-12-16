@@ -19,6 +19,7 @@
 //! - A second traversal: one parse produces both the records and the counts, so
 //!   they cannot disagree.
 
+use FactoryMacro::T;
 use oxc_ast::ast;
 
 use super::Project::{Realization, Receipt};
@@ -161,7 +162,7 @@ fn Members(Properties:&[ast::ObjectPropertyKind<'_>], Out:&mut Found) {
 			ast::PropertyKey::StaticIdentifier(Ident) => Ident.name.to_string(),
 
 			ast::PropertyKey::StringLiteral(Text) => {
-				Text.value.as_str().unwrap_or_default().to_string()
+				T!(Text.value.as_str() |> Map(|Each| Each.to_string()) |> Default)
 			},
 
 			_ => continue,

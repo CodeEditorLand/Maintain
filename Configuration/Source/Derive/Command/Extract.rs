@@ -24,6 +24,7 @@
 //! Implementation detail: `Ident`, `Text` and `Property` are used by `Fn`
 //! alone.
 
+use FactoryMacro::T;
 use oxc_ast::ast;
 
 use crate::Derive::Editor::Parse;
@@ -61,7 +62,7 @@ impl Parse::Visit<Extraction::Struct> for Extractor {
 					let (Object, Called) = match &Call.callee {
 						ast::Expression::StaticMemberExpression(Member) => {
 							(
-								Ident(&Member.object).unwrap_or_default(),
+								T!(Ident(&Member.object) |> Default),
 								Member.property.name.as_str().to_string(),
 							)
 						},
@@ -243,7 +244,7 @@ fn Property<'a>(
 					// quoted key is a `StringLiteral` and not a separate
 					// static variant.
 					ast::PropertyKey::StringLiteral(Text) => {
-						Text.value.as_str().unwrap_or_default()
+						T!(Text.value.as_str() |> Default)
 					},
 
 					_ => continue,

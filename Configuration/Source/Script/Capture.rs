@@ -32,6 +32,7 @@
 //! Implementation detail: `Allowed`, `DistinctID`, `TraceID`, `Hex`,
 //! `JSONProperties`, `Quote` and `Post` are used by `Fn` alone.
 
+use FactoryMacro::T;
 use std::{collections::BTreeMap, fs, io::Read, path::Path};
 
 use chrono::Utc;
@@ -74,7 +75,7 @@ pub fn Fn(
 		return Ok(());
 	}
 
-	let Key = Environment.get("Authorize").cloned().unwrap_or_default();
+	let Key = T!(Environment.get("Authorize").cloned() |> Default);
 
 	let Host = match Environment.get("Beam") {
 		Some(Beam) if !Beam.is_empty() => Beam.clone(),

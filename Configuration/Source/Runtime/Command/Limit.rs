@@ -24,6 +24,7 @@
 //! deadline; `Drain` reads one captured stream to its end. Both are used by
 //! `Fn` alone.
 
+use FactoryMacro::T;
 use std::{path::Path, process::Stdio};
 
 use crate::Runtime::{
@@ -53,7 +54,7 @@ pub fn Fn(Program:&str, Args:&[&str], Cwd:&Path, Seconds:u64) -> Type<Struct> {
 
 	let Done = Wait(&mut Child, Program, Seconds);
 
-	let [Stdout, Stderr] = Reads.map(|Each| Each.join().unwrap_or_default());
+	let [Stdout, Stderr] = Reads.map(|Each| T!(Each.join() |> Default));
 
 	Ok(Struct { Code:Done?, Stdout, Stderr })
 }

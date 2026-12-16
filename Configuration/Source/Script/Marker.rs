@@ -29,6 +29,7 @@
 //! Implementation detail: `Remove`, `Create` and `Write` are the three file
 //! steps, used by `Fn` alone.
 
+use FactoryMacro::T;
 use std::{fs, path::Path};
 
 use crate::Runtime::Error::{Enum, Result::Type};
@@ -43,7 +44,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		Err(_) => String::new(),
 	};
 
-	let Current = std::env::var("PROFILE").unwrap_or_default();
+	let Current = T!(std::env::var("PROFILE") |> Default);
 
 	if Last != Current {
 		println!("marker\tprofile\t{} -> {}", Last, Current);

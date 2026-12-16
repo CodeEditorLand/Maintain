@@ -83,7 +83,7 @@ pub fn All(Store:&Path) -> Result<Vec<Store::Claim::Type>, String> {
 	let Store_ =
 		T!(ReadOnly::Type::Open(Store) |> Text)?;
 
-	let Rows = Store_.Each(Table::Claim).unwrap_or_default();
+	let Rows = T!(Store_.Each(Table::Claim) |> Default);
 
 	let mut Out = Vec::with_capacity(Rows.len());
 

@@ -200,8 +200,7 @@ pub fn Split(Store:&Path, Units:u32, Dir:&Path) -> Result<String, String> {
 		return Err(String::from("split needs a positive unit count"));
 	}
 
-	let Sessions:Vec<String> = Store::Session::Read(Store)
-		.unwrap_or_default()
+	let Sessions:Vec<String> = T!(Store::Session::Read(Store) |> Default)
 		.into_iter()
 		.map(|Each| Each.Id)
 		.collect();
@@ -217,7 +216,7 @@ pub fn Split(Store:&Path, Units:u32, Dir:&Path) -> Result<String, String> {
 	let mut Eval_Count = 0usize;
 
 	for Id in Sessions {
-		let Text = Store::Turn::Export(Store, &Id).unwrap_or_default();
+		let Text = T!(Store::Turn::Export(Store, &Id) |> Default);
 
 		if Text.is_empty() {
 			continue;
@@ -585,9 +584,7 @@ pub fn Round(
 				if DryRun || Refused.is_some() {
 					Out.push_str("settle\tdry run, nothing written\n");
 				} else {
-					let Output = Store::Replay::Fn(Store)
-						.map(|One| One.Digest)
-						.unwrap_or_default();
+					let Output = T!(Store::Replay::Fn(Store).map(|One| One.Digest) |> Default);
 
 					let Now = std::time::SystemTime::now()
 						.duration_since(std::time::UNIX_EPOCH)

@@ -34,6 +34,7 @@
 //! `CopyTree`, `CopyEach`, `Executable`, `Run` and `Setting` are the steps,
 //! used by `Fn` alone.
 
+use FactoryMacro::T;
 use std::{
 	fs,
 	path::{Path, PathBuf},
@@ -136,7 +137,7 @@ fn Desktop(
 
 	DryRun:bool,
 ) -> Type<()> {
-	let Home = std::env::var("HOME").unwrap_or_default();
+	let Home = T!(std::env::var("HOME") |> Default);
 
 	let At = PathBuf::from(Home).join("Desktop").join(AppName);
 

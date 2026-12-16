@@ -22,6 +22,7 @@
 //!   Land root whenever the source is inside it, so a projection is portable
 //!   between checkouts.
 
+use FactoryMacro::T;
 use std::{
 	collections::BTreeSet,
 	path::{Path, PathBuf},
@@ -714,7 +715,7 @@ fn Contract(Type:&[Type]) -> u64 {
 
 			Written.push_str(&One.Value.to_string());
 
-			Written.push_str(One.Text.as_deref().unwrap_or_default());
+			Written.push_str(T!(One.Text.as_deref() |> Default));
 
 			Written.push(',');
 		}

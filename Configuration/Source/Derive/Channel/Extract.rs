@@ -20,6 +20,7 @@
 //! Implementation detail: `Table` is the invocation's grammar and is used by
 //! `Fn` alone.
 
+use FactoryMacro::T;
 use syn::parse::{Parse, ParseStream};
 
 use super::Project::{Call, Event, Relay, Route};
@@ -171,7 +172,7 @@ fn Collect<'a>(
 		let Source = match Inner.elements.first() {
 			Some(oxc_ast::ast::ArrayExpressionElement::StringLiteral(
 				Value,
-			)) => Value.value.as_str().unwrap_or_default().to_string(),
+			)) => T!(Value.value.as_str() |> Map(|Each| Each.to_string()) |> Default),
 
 			_ => continue,
 		};

@@ -10,6 +10,7 @@
 //! - A replaced map: the two environments merge rather than replace.
 //! - A renamed base: the merged profile keeps the base name.
 
+use FactoryMacro::T;
 use crate::Run::Profile::Entry::Struct as Profile;
 
 /// Merge two profiles, the second overriding the first.
@@ -25,7 +26,7 @@ pub fn Fn(Base:&Profile, Override:&Profile) -> Profile {
 		Workbench:Override.Workbench.clone().or_else(|| Base.Workbench.clone()),
 
 		Environment:{
-			let mut Environment = Base.Environment.clone().unwrap_or_default();
+			let mut Environment = T!(Base.Environment.clone() |> Default);
 
 			match &Override.Environment {
 				Some(OverrideEnvironment) => {

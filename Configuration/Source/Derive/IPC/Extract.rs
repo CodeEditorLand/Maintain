@@ -25,6 +25,7 @@
 //! Implementation detail: `Constant`, `Named` and `Slice` are used by `Fn`
 //! alone.
 
+use FactoryMacro::T;
 use oxc_ast::ast;
 use oxc_span::GetSpan;
 
@@ -293,7 +294,7 @@ fn Constant(
 			true => {
 				return Ok(Some(match &Each.init {
 					Some(ast::Expression::StringLiteral(Text)) => {
-						Text.value.as_str().unwrap_or_default().to_string()
+						T!(Text.value.as_str() |> Map(|Each| Each.to_string()) |> Default)
 					},
 
 					_ => {
