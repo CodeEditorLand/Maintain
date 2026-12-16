@@ -433,7 +433,9 @@ pub fn Promote(Store:&Path, Id:&str) -> Result<String, String> {
 /// One miner round. Returns the printed summary; `--DryRun` writes nothing.
 pub fn Round(
 	Store:&Path,
+
 	Ledger:Option<&Path>,
+
 	DryRun:bool,
 ) -> Result<String, String> {
 	let Port = Store::Port::Defaults()
