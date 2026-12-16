@@ -150,7 +150,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			}
 		},
 
-		Some(Enum::Corpus { Session, Out, Store }) => {
+		Some(Enum::Corpus { Session, Out, Split, Store }) => {
 			let LandRoot = Resolve::Fn()?;
 
 			let Store = Store.unwrap_or_else(|| {
@@ -180,6 +180,75 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			};
 
 			let _ = std::fs::create_dir_all(&Dir);
+
+			if let Some(Units) = Split {
+				if Units == 0 {
+					return Err(crate::Runtime::Error::Enum::Knowledge(
+						String::from("split needs a positive unit count"),
+					));
+				}
+
+				let mut Train = String::new();
+
+				let mut Eval = String::new();
+
+				let mut Train_Count = 0usize;
+
+				let mut Eval_Count = 0usize;
+
+				for Id in Sessions {
+					let Text = Store::Turn::Export(Path, &Id).unwrap_or_default();
+
+					if Text.is_empty() {
+						continue;
+					}
+
+					let Digest = Store::Model::Digest_Of(&Id);
+
+					let Byte = u32::from_str_radix(&Digest[..2], 16).unwrap_or(0);
+
+					if Byte % Units == 0 {
+						Eval.push_str(&Text);
+
+						if !Text.ends_with('\n') {
+							Eval.push('\n');
+						}
+
+						Eval_Count += 1;
+					} else {
+						Train.push_str(&Text);
+
+						if !Text.ends_with('\n') {
+							Train.push('\n');
+						}
+
+						Train_Count += 1;
+					}
+				}
+
+				let At_Train = Dir.join("Train.jsonl");
+
+				let At_Eval = Dir.join("Eval.jsonl");
+
+				std::fs::write(&At_Train, &Train)
+					.map_err(|Why| crate::Runtime::Error::Enum::Knowledge(format!("{Why}")))?;
+
+				std::fs::write(&At_Eval, &Eval)
+					.map_err(|Why| crate::Runtime::Error::Enum::Knowledge(format!("{Why}")))?;
+
+				let Split_Digest = Store::Model::Digest_Of(&format!(
+					"{Train_Count}:{Eval_Count}:{}:{}",
+					Train.len(),
+					Eval.len()
+				));
+
+				println!(
+					"split	train={Train_Count} eval={Eval_Count} digest={Split_Digest} out={}",
+					Dir.display()
+				);
+
+				return Ok(());
+			}
 
 			let mut Written = 0usize;
 

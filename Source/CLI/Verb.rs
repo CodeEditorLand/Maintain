@@ -577,6 +577,11 @@ pub enum Enum {
 		#[arg(long = "Out")]
 		Out:Option<String>,
 
+		/// Deterministic held-out split: sessions whose id digest modulo this
+		/// number is zero go to Eval.jsonl, the rest to Train.jsonl.
+		#[arg(long = "Split")]
+		Split:Option<u32>,
+
 		/// The store to read, or Target/Knowledge.redb under the Land root.
 		#[arg(long = "Store")]
 		Store:Option<String>,
