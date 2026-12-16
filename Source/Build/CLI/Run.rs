@@ -161,6 +161,13 @@ fn Build(
 		false => {},
 	}
 
+	// A profile that names the browser product builds the server tree
+	// instead of the Tauri app: the product already exists as `Rest server`,
+	// so this branch selects it and does not implement it.
+	if Web(&Resolved, Entry) {
+		return Server(&Resolved, &EnvironmentVariables);
+	}
+
 	// Prepare what the build consumes before it consumes it.
 	Prepare()?;
 
@@ -947,6 +954,66 @@ fn Rest() -> String {
 	}
 
 	String::from("Rest")
+}
+
+/// Whether a profile builds the node server product instead of the Tauri app.
+///
+/// The `web-browser` profile is the browser deployment without Tauri
+/// dependencies; a profile that declares the same shape under another name
+/// (workbench `Browser` with `tauri_ipc` and `mountain_providers` off) is
+/// the same product.
+fn Web(Name:&str, Entry:&Profile) -> bool {
+	if Name == "web-browser" {
+		return true;
+	}
+
+	let Browser = Entry.Workbench.as_deref() == Some("Browser");
+
+	let NoTauri = Entry.Features.as_ref().is_some_and(|Each| {
+		Each.get("tauri_ipc") == Some(&false)
+			&& Each.get("mountain_providers") == Some(&false)
+	});
+
+	Browser && NoTauri
+}
+
+/// Build the node server product for a browser profile: `Rest server` owns
+/// the compile, the placements, the atomic swap and the `Rest/Tree` publish.
+fn Server(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
+	let Root = std::env::current_dir().map_err(|Cause| {
+		Enum::Command(format!("current directory: {Cause}"))
+	})?;
+
+	let Program = Rest();
+
+	let Pairs:Vec<(&str, &str)> = Environment
+		.iter()
+		.map(|(Key, Value)| (Key.as_str(), Value.as_str()))
+		.collect();
+
+	println!("\nExecuting: {} server (profile {})", Program, Name);
+
+	let Code = Stream::Fn(
+		&Program,
+		&["server"],
+		&Root.join("Element/Rest"),
+		&Pairs,
+	)?;
+
+	match Code == 0 {
+		true => {
+			println!(
+				"\n{}\nThe server tree is at Element/Rest/Target/Microsoft/VSCode.",
+				"Build completed successfully!".green()
+			);
+
+			Ok(())
+		},
+
+		false => Err(Enum::Command(format!(
+			"Rest server exited with code: {Code}"
+		))),
+	}
 }
 
 /// Ensure `Rest/Tree` is current before a build consumes it.
