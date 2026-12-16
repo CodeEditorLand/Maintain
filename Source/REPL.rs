@@ -875,6 +875,23 @@ pub(crate) fn Dispatch(
 			}
 		},
 
+		"derived" => {
+			for Family in Store::Derived::Families {
+				println!(
+					"{Family}/<id>  by={}",
+					match *Family {
+						"Rail" => "Rail::Reduce",
+
+						"Position" => "Position::Derive",
+
+						"Manifest" => "Manifest::Derive_From_Rails",
+
+						_ => "Feature::Derive",
+					}
+				);
+			}
+		},
+
 		"eval" => {
 			if Words.len() < 2 {
 				println!("usage: eval <key>  (Element name, or Family/Id)");
