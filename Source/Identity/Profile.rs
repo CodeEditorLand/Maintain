@@ -75,10 +75,11 @@ impl Enum {
 		Value:&serde_json::Value,
 	) -> Error::Result::Type<String> {
 		match self {
-			Enum::Declared => {
-				Ok(serde_json::to_string(Value)
-					.expect("Identity::Profile: a JSON tree serialises"))
-			},
+			Enum::Declared => serde_json::to_string(Value).map_err(|Each| {
+				Error::Enum::Refused(format!(
+					"Identity::Profile: a JSON tree serialises: {Each}"
+				))
+			}),
 
 			Enum::Sorted => self::Encoding::Fn(Value),
 		}

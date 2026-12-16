@@ -1265,6 +1265,10 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::REPL::Commands::Form::Cascade => {
+			let Order = Store::Cascade::Order(&Path)?;
+
+			println!("order: {}", Order.join(" -> "));
+
 			let Steps = Store::Cascade::Run(&Path)?;
 
 			if Steps.is_empty() {
@@ -2319,7 +2323,7 @@ pub(crate) mod Commands {
 
 				"reduce" => "run a registered reducer (Reducer::Run)",
 
-				"cascade" => "run reducers to fixed point (Rail -> Manifest -> Feature -> Check)",
+				"cascade" => "run reducers to fixed point in dependency order derived from the Reducer graph",
 
 				"check" => "run the checks, or one check by id: check [id]",
 			),
