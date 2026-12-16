@@ -34,8 +34,10 @@ use std::path::PathBuf;
 
 use Maintain::{
 	Identity::Profile,
-	Knowledge::{Database, Identity, Reader, Record, Scope, Table},
+	Knowledge::{Database, Identity, Reader, Record, Scope},
 };
+
+use Store::Table;
 
 /// Write, close, reopen, read.
 #[test]
