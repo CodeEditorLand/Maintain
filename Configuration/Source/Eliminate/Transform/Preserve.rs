@@ -58,9 +58,9 @@ mod Tests {
 
 	#[test]
 	fn KeepsTheAuthorsFormatting() {
-		let Input = "	let X = 5;\n	println!(\"{}\", X);\n";
+		let Input = "fn f() {\n	let X = 5;\n	println!(\"{}\", X);\n}\n";
 
-		let Expected = "	println!(\"{}\", 5);\n";
+		let Expected = "fn f() {\n	println!(\"{}\", 5);\n}\n";
 
 		assert_eq!(
 			Fn(Input, &Options::Struct::Default()).expect("transform"),
