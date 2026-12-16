@@ -111,46 +111,45 @@ fn Eval_One(
 			None => (Trimmed, ""),
 		};
 
-	match Form {
-		"help" | "?" => Help(),
+	if Form == "?" {
+		Help();
 
-		"abilities" => Abilities(),
+		return Ok(());
+	}
 
-		"type" => Type(Store, Rest)?,
+	match crate::REPL::Commands::Classify(Form) {
+		Some(crate::REPL::Commands::Form::Help) => Help(),
 
-		"member" => Member(Store, Rest)?,
+		Some(crate::REPL::Commands::Form::Abilities) => Abilities(),
 
-		"hole" => Hole(Store, Rest)?,
+		Some(crate::REPL::Commands::Form::Type) => Type(Store, Rest)?,
 
-		"schema" => Schema(Store, Rest)?,
+		Some(crate::REPL::Commands::Form::Member) => Member(Store, Rest)?,
 
-		"meaning" => Meaning(Store, Rest)?,
+		Some(crate::REPL::Commands::Form::Hole) => Hole(Store, Rest)?,
 
-		"feature" => Feature(Store, Rest)?,
+		Some(crate::REPL::Commands::Form::Schema) => Schema(Store, Rest)?,
 
-		"when" => When(Store, Rest)?,
+		Some(crate::REPL::Commands::Form::Meaning) => Meaning(Store, Rest)?,
 
-		"land" => Land(Store, Rest)?,
+		Some(crate::REPL::Commands::Form::Feature) => Feature(Store, Rest)?,
 
-		"walk" => Walk(Store, Rest)?,
+		Some(crate::REPL::Commands::Form::When) => When(Store, Rest)?,
 
-		Other => {
-			// Every REPL command is available here dynamically: the registry
-			// generates the lookup at compile time from the same declaration
-			// the help text is generated from.
-			let Known = crate::REPL::Commands::Has(Other);
+		Some(crate::REPL::Commands::Form::Land) => Land(Store, Rest)?,
 
-			match Known {
-				true => {
-					let Words:Vec<&str> = Trimmed.split_whitespace().collect();
+		Some(crate::REPL::Commands::Form::Walk) => Walk(Store, Rest)?,
 
-					crate::REPL::Dispatch(Store, &Words, Watched)?;
-				},
+		Some(_) => {
+			// Every other form is a REPL command; dispatch uses the same
+			// compile-time generated classification.
+			let Words:Vec<&str> = Trimmed.split_whitespace().collect();
 
-				false => {
-					println!("code: unknown form `{Other}`; see `abilities`");
-				},
-			}
+			crate::REPL::Dispatch(Store, &Words, Watched)?;
+		},
+
+		None => {
+			println!("code: unknown form `{Form}`; see `abilities`");
 		},
 	}
 

@@ -1026,6 +1026,61 @@ pub(crate) fn Dispatch(
 			}
 		},
 
+		"extensions" => {
+			for Each in Store::ExtensionPoint::Read(&Path)? {
+				println!(
+					"{} owner={} module={}:{}",
+					Each.Id,
+					Each.Owner,
+					Each.Module,
+					Each.Line.unwrap_or(0)
+				);
+			}
+		},
+
+		"keybindings" => {
+			let Filter = Words.get(1).cloned();
+
+			for Each in Store::Keybinding::Read(&Path)? {
+				if let Some(Filter) = &Filter {
+					if !Each.Command.contains(&Filter[..]) {
+						continue;
+					}
+				}
+
+				println!(
+					"{} key={} when={} platform={} module={}:{}",
+					Each.Command,
+					Each.Key,
+					Each.When,
+					Each.Platform,
+					Each.Module,
+					Each.Line.unwrap_or(0)
+				);
+			}
+		},
+
+		"menus" => {
+			let Filter = Words.get(1).cloned();
+
+			for Each in Store::Menu::Read(&Path)? {
+				if let Some(Filter) = &Filter {
+					if !Each.Command.contains(&Filter[..]) {
+						continue;
+					}
+				}
+
+				println!(
+					"{} group={} when={} module={}:{}",
+					Each.Command,
+					Each.Group,
+					Each.When,
+					Each.Module,
+					Each.Line.unwrap_or(0)
+				);
+			}
+		},
+
 		"eval" => {
 			if Words.len() < 2 {
 				println!("usage: eval <key>  (Element name, or Family/Id)");
