@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! A named set of build decisions: the description, the workbench, the
-//! environment variables, the feature flags, and the optional Rhai script.
+//! environment variables and the feature flags.
 //!
 //! ## Why it exists
 //!
@@ -15,8 +15,7 @@
 //!
 //! - A build command: the command is derived from the profile kind, not stored
 //!   per profile.
-//! - A derived key: every field pins the shipped spelling, including
-//!   `rhai_script`.
+//! - A derived key: every field pins the shipped spelling.
 //! - A second alias table: aliases live in `Configuration::CLI`.
 
 use std::collections::HashMap;
@@ -49,8 +48,4 @@ pub struct Struct {
 	/// The feature flags the profile turns on or off.
 	#[serde(rename = "features")]
 	pub Features:Option<HashMap<String, bool>>,
-
-	/// The Rhai script the profile runs before the build.
-	#[serde(rename = "rhai_script")]
-	pub RhaiScript:Option<String>,
 }

@@ -437,15 +437,6 @@ fn Show(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 
 	println!("\nBuild Command: {}", BuildCommand);
 
-	// Rhai script.
-	match &Entry.RhaiScript {
-		Some(Script) => {
-			println!("\nRhai Script: {}", Script);
-		},
-
-		None => {},
-	}
-
 	println!();
 
 	Ok(())

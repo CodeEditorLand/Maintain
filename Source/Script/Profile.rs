@@ -127,10 +127,6 @@ fn Show(LandRoot:&Path, Name:Option<&str>) -> Type<()> {
 		Entry.Workbench.as_deref().unwrap_or("-")
 	);
 
-	if let Some(Script) = &Entry.RhaiScript {
-		println!("Rhai Script: {}", Script);
-	}
-
 	println!();
 
 	println!("Environment Variables:");

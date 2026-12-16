@@ -5,8 +5,7 @@
 //! Everything a build needs: the argument set, the fallback values, the RAII
 //! guard that restores a configuration file, the error enum, the logger, the
 //! Tauri target triple, the three configuration editors, the two text
-//! helpers, the orchestration itself, the Rhai engine, and the
-//! configuration-driven sub-CLI.
+//! helpers, the orchestration itself, and the configuration-driven sub-CLI.
 //!
 //! ## Why it exists
 //!
@@ -42,8 +41,6 @@ pub mod Guard;
 pub mod Manifest;
 
 pub mod Process;
-
-pub mod Rhai;
 
 pub mod Run;
 

@@ -137,7 +137,6 @@ hex = { workspace = true }
 rayon = { workspace = true }
 redb = { workspace = true }
 regex = { workspace = true }
-rhai = { workspace = true }
 schemars = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
