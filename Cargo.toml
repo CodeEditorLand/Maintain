@@ -92,6 +92,7 @@ name = "Generated"
 path = "Test/Format/Generated.rs"
 
 [build-dependencies]
+FactoryMacro = { path = "../../Shared/Factory/Macro" }
 git2 = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
