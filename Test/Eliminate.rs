@@ -1622,7 +1622,7 @@ fn ExternalURIChainInlined() {
 }
 
 /// `URI` binding (loop body) inlined into `Url::parse` inside an `if let`
-/// guard (UpdateWorkspaceFolders.rs loop pattern).
+/// guard (UpdateWorkSpaceFolders.rs loop pattern).
 #[test]
 fn LoopURIIntoIfLetParse() {
 	assert_eliminates(

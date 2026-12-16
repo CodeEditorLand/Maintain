@@ -3,11 +3,11 @@
 //! ## What this is
 //!
 //! Two operations over one artefact. `Maintain REPL --Publish` renders
-//! the container's own files - its `Dockerfile`, `.dockerignore` and compose
-//! stack - from the plain documents beside this module into the crate's
-//! directory, and `Maintain REPL --Run` builds that image and starts it. The
-//! `Dockerfile` goes through `Document`, a Topcoat view, so the artefact is
-//! rendered by the same pipeline the viewer itself uses.
+//! the container's own files - its `Dockerfile`, `.dockerignore`, collector
+//! config and compose stack - from the plain documents beside this module into
+//! the crate's directory, and `Maintain REPL --Run` builds that image and
+//! starts the stack. The `Dockerfile` goes through `Document`, a Topcoat view,
+//! so the artefact is rendered by the same pipeline the viewer itself uses.
 //!
 //! ## Why it exists
 //!
@@ -28,7 +28,8 @@
 //! - A REPL command: the REPL exposes only store and kernel internals; only the
 //!   `Maintain` binary reaches docker.
 //! - A hand-edited artefact: `Publish` overwrites
-//!   `Container/REPLViewer.Dockerfile` from the document beside this file
+//!   `Container/REPLViewer.Dockerfile`, `Container/REPL.yaml` and
+//!   `Container/REPLCollector.yaml` from the documents beside this file
 //!   whenever the bytes differ.
 //! - A container that answers only on loopback: the document sets `HOST` to
 //!   `0.0.0.0`, because `topcoat::start` binds `127.0.0.1` when it is unset and
@@ -67,6 +68,10 @@ const Compose:&str = include_str!("REPL.yaml");
 /// The container's ignore file.
 const Dockerignore:&str = include_str!("Dockerignore");
 
+/// The collector's configuration: the OTLP receiver that forwards to the
+/// viewer over the compose network.
+const Collector:&str = include_str!("REPLCollector.yaml");
+
 /// The port the document exposes, read from its own `EXPOSE` line.
 fn Port() -> Result<String, String> {
 	for Line in Dockerfile.lines() {
@@ -100,6 +105,8 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 
 	let Compose_Path = LandRoot.join("Container/REPL.yaml");
 
+	let Collector_Path = LandRoot.join("Container/REPLCollector.yaml");
+
 	let Dockerfile_Changed =
 		Project::Write(&Dockerfile_Path, &Dockerfile_Text)?;
 
@@ -107,6 +114,8 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 		Project::Write(&At.join(".dockerignore"), Dockerignore)?;
 
 	let Compose_Changed = Project::Write(&Compose_Path, &Compose_Text)?;
+
+	let Collector_Changed = Project::Write(&Collector_Path, Collector)?;
 
 	// A file that already held these bytes was not written, and the record says
 	// so rather than claiming a write that did not happen.
@@ -131,6 +140,11 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 	Report::Detail(
 		Record(Compose_Changed),
 		&[&Compose_Path.display().to_string()],
+	);
+
+	Report::Detail(
+		Record(Collector_Changed),
+		&[&Collector_Path.display().to_string()],
 	);
 
 	Report::Line(
@@ -171,16 +185,28 @@ pub fn Run(LandRoot:&Path) -> Result<(), String> {
 	// A rerun replaces the running container rather than failing on the name.
 	let _ = Run::Fn("docker", &["rm", "--force", Name], &At);
 
+	let Compose_Path = LandRoot.join("Container/REPL.yaml");
+	let Compose_File = Compose_Path.display().to_string();
+
+	// The collector reaches the viewer by service name on the compose network;
+	// a bare `docker run` leaves the viewer on the default bridge where
+	// `Viewer` does not resolve. Down first removes the stack's containers so
+	// the up below recreates them on the shared network.
+	let _ = Run::Fn(
+		"docker",
+		&["compose", "-f", Compose_File.as_str(), "down"],
+		&At,
+	);
+
 	let Start = Run::Fn(
 		"docker",
 		&[
-			"run",
-			"--detach",
-			"--name",
-			Name,
-			"--publish",
-			&format!("{}:{}", Port, Port),
-			Tag,
+			"compose",
+			"-f",
+			Compose_File.as_str(),
+			"up",
+			"-d",
+			"--no-build",
 		],
 		&At,
 	)
@@ -191,7 +217,7 @@ pub fn Run(LandRoot:&Path) -> Result<(), String> {
 
 		Code => {
 			return Err(format!(
-				"docker run exited {Code}: {}",
+				"docker compose exited {Code}: {}",
 				Start.Stderr.trim()
 			));
 		},
