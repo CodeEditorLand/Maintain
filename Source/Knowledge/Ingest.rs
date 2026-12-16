@@ -23,6 +23,7 @@
 
 use std::path::Path;
 
+use Factory::T;
 use redb::TableDefinition;
 use Store::Table;
 
@@ -37,7 +38,7 @@ pub const SCOPE:&str = "global";
 /// Ingest a fact, replacing the service table. Returns how many records were
 /// written.
 pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
-	let Facts_ = Resolve::Load(Facts).map_err(|Each| format!("{Each}"))?;
+	let Facts_ = T!(Try(Resolve::Load(Facts)))?;
 
 	let mut Records:Vec<(String, Vec<u8>)> =
 		Vec::with_capacity(Facts_.Services.len());
@@ -81,8 +82,7 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 
 		let Key = Record.Key().to_string();
 
-		let Bytes =
-			serde_json::to_vec(&Record).map_err(|Each| format!("{Each}"))?;
+		let Bytes = T!(Try(serde_json::to_vec(&Record)))?;
 
 		Records.push((Key, Bytes));
 	}
@@ -97,8 +97,7 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 		Projection:String::from("services"),
 	};
 
-	let MetadataBytes =
-		serde_json::to_vec(&Metadata).map_err(|Each| format!("{Each}"))?;
+	let MetadataBytes = T!(Try(serde_json::to_vec(&Metadata)))?;
 
 	// Open when the store exists, create it when it does not: `create` would
 	// truncate a store that already holds something.
@@ -106,7 +105,7 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 		Ok(Each) => Each,
 
 		Err(_) => {
-			Database::Type::Fn(Store).map_err(|Each| format!("{Each}"))?
+			T!(Try(Database::Type::Fn(Store)))?
 		},
 	};
 
@@ -132,9 +131,10 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 		.collect();
 
 	// Replace, not append: a service that left the fact must leave the store.
-	Database
-		.Replace(&[Table::Service, Table::Metadata], &Borrowed)
-		.map_err(|Each| format!("{Each}"))?;
+	T!(Try(Database.Replace(
+		&[Table::Service, Table::Metadata],
+		&Borrowed
+	)))?;
 
 	Ok(Records.len())
 }
@@ -145,10 +145,9 @@ pub fn Show(Store:&Path) -> Result<(usize, Vec<String>), String> {
 		return Err(format!("store absent: `{}`", Store.display()));
 	}
 
-	let Store_ =
-		ReadOnly::Type::Open(Store).map_err(|Each| format!("{Each}"))?;
+	let Store_ = T!(Try(ReadOnly::Type::Open(Store)))?;
 
-	let Rows = Store_.Each(Table::Service).map_err(|Each| format!("{Each}"))?;
+	let Rows = T!(Try(Store_.Each(Table::Service)))?;
 
 	let mut Keys:Vec<String> = Rows.into_iter().map(|(Key, _)| Key).collect();
 

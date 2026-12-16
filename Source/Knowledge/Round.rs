@@ -25,6 +25,7 @@
 
 use std::{collections::BTreeMap, fmt, path::Path};
 
+use Factory::T;
 use Store::Table;
 
 use crate::{
@@ -163,8 +164,7 @@ pub fn State(Store:&Path) -> Result<String, String> {
 		return Ok(String::from("empty"));
 	}
 
-	let Store_ =
-		ReadOnly::Type::Open(Store).map_err(|Each| format!("{Each}"))?;
+	let Store_ = T!(Try(ReadOnly::Type::Open(Store)))?;
 
 	let mut Rows:BTreeMap<String, Vec<u8>> = BTreeMap::new();
 
@@ -208,8 +208,11 @@ fn Input(Facts:Option<&Path>) -> Result<String, String> {
 		None => Ok(String::new()),
 
 		Some(At) => {
-			let Bytes = std::fs::read(At)
-				.map_err(|Each| format!("{}: {Each}", At.display()))?;
+			let Bytes = T!(Spanned(
+				std::fs::read(At),
+				"{}: {}",
+				At.display()
+			))?;
 
 			Ok(Digest::Type::Fn(&Bytes).Text().to_string())
 		},
@@ -222,16 +225,15 @@ fn Recorded(Store:&Path) -> Result<Option<String>, String> {
 		return Ok(None);
 	}
 
-	let Store_ =
-		ReadOnly::Type::Open(Store).map_err(|Each| format!("{Each}"))?;
+	let Store_ = T!(Try(ReadOnly::Type::Open(Store)))?;
 
 	// Likewise for the clock: no table means no round has been recorded.
 	match Store_.Read(Table::Clock, Table::ClockKey).unwrap_or(None) {
 		None => Ok(None),
 
 		Some(Bytes) => {
-			let Clock:Record::Clock::Type = serde_json::from_slice(&Bytes)
-				.map_err(|Each| format!("{Each}"))?;
+			let Clock:Record::Clock::Type =
+				T!(Try(serde_json::from_slice(&Bytes)))?;
 
 			Ok(Some(Clock.Input))
 		},
@@ -244,13 +246,11 @@ fn Clock(Store:&Path, Clock:&Record::Clock::Type) -> Result<(), String> {
 		Ok(Each) => Each,
 
 		Err(_) => {
-			Database::Type::Fn(Store).map_err(|Each| format!("{Each}"))?
+			T!(Try(Database::Type::Fn(Store)))?
 		},
 	};
 
-	let Bytes = serde_json::to_vec(Clock).map_err(|Each| format!("{Each}"))?;
+	let Bytes = T!(Try(serde_json::to_vec(Clock)))?;
 
-	Database
-		.Write(Table::Clock, Table::ClockKey, Bytes.as_slice())
-		.map_err(|Each| format!("{Each}"))
+	T!(Try(Database.Write(Table::Clock, Table::ClockKey, Bytes.as_slice())))
 }

@@ -99,6 +99,8 @@ sha2 = { workspace = true }
 toml = { workspace = true }
 
 [dependencies]
+Factory = { path = "../../Shared/Factory" }
+
 clap = { workspace = true }
 colored = { workspace = true }
 topcoat = { workspace = true, default-features = false, features = ["view"] }

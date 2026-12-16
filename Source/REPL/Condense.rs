@@ -26,10 +26,11 @@ use std::{
 	path::{Path, PathBuf},
 };
 
+use Factory::T;
+
 /// Regenerate `Element`'s projections, record the changed ones.
 pub fn Fn(Store:&Path, Element:&str, Predicate:&str) -> Result<(), String> {
-	let Root = crate::Runtime::Root::Resolve::Fn()
-		.map_err(|Each| format!("{Each}"))?;
+	let Root = T!(Try(crate::Runtime::Root::Resolve::Fn()))?;
 
 	let Dir = match Element {
 		"Store" => Root.join("Shared").join("Store"),
@@ -145,7 +146,7 @@ fn Snapshot_Dir(Model:&Path, Out:&mut BTreeMap<PathBuf, String>) {
 	for Each in Entries.flatten() {
 		let At = Each.path();
 
-		if At.extension().and_then(|Each| Each.to_str()) != Some("md") {
+		if T!(Extension(At)) != Some("md") {
 			continue;
 		}
 
