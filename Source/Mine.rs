@@ -111,6 +111,78 @@ pub fn Propose(
 	Ok(Proposed)
 }
 
+/// Deterministic held-out split: a session whose id digest modulo `Units` is
+/// zero goes to `Eval.jsonl`, the rest to `Train.jsonl` under `Dir`. The
+/// split is by digest, never by hand; the summary carries the split digest.
+pub fn Split(Store:&Path, Units:u32, Dir:&Path) -> Result<String, String> {
+	if Units == 0 {
+		return Err(String::from("split needs a positive unit count"));
+	}
+
+	let Sessions:Vec<String> = Store::Session::Read(Store)
+		.unwrap_or_default()
+		.into_iter()
+		.map(|Each| Each.Id)
+		.collect();
+
+	let _ = std::fs::create_dir_all(Dir);
+
+	let mut Train = String::new();
+
+	let mut Eval = String::new();
+
+	let mut Train_Count = 0usize;
+
+	let mut Eval_Count = 0usize;
+
+	for Id in Sessions {
+		let Text = Store::Turn::Export(Store, &Id).unwrap_or_default();
+
+		if Text.is_empty() {
+			continue;
+		}
+
+		let Digest = Store::Model::Digest_Of(&Id);
+
+		let Byte = u32::from_str_radix(&Digest[..2], 16).unwrap_or(0);
+
+		if Byte % Units == 0 {
+			Eval.push_str(&Text);
+
+			if !Text.ends_with('\n') {
+				Eval.push('\n');
+			}
+
+			Eval_Count += 1;
+		} else {
+			Train.push_str(&Text);
+
+			if !Text.ends_with('\n') {
+				Train.push('\n');
+			}
+
+			Train_Count += 1;
+		}
+	}
+
+	std::fs::write(Dir.join("Train.jsonl"), &Train)
+		.map_err(|Why| format!("{Why}"))?;
+
+	std::fs::write(Dir.join("Eval.jsonl"), &Eval)
+		.map_err(|Why| format!("{Why}"))?;
+
+	let Split_Digest = Store::Model::Digest_Of(&format!(
+		"{Train_Count}:{Eval_Count}:{}:{}",
+		Train.len(),
+		Eval.len()
+	));
+
+	Ok(format!(
+		"split\ttrain={Train_Count} eval={Eval_Count} digest={Split_Digest} out={}",
+		Dir.display()
+	))
+}
+
 /// Promote an admitted `FactKind` candidate: write the `FactKind` row, claim
 /// the mined motif, and refresh the derived keys. A candidate that is not an
 /// admitted `FactKind` is refused.
