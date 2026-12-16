@@ -99,6 +99,7 @@ sha2 = { workspace = true }
 toml = { workspace = true }
 
 [dependencies]
+FactoryMacro = { path = "../../Shared/Factory/Macro" }
 clap = { workspace = true }
 colored = { workspace = true }
 topcoat = { workspace = true, default-features = false, features = ["view"] }

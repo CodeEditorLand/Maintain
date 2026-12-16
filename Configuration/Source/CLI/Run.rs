@@ -18,6 +18,8 @@
 //! - An `if let`: a decision is a `match`, with a named `None` arm.
 //! - A swallowed error: every arm returns `Runtime::Error::Result::Type`.
 
+use FactoryMacro::T;
+
 use crate::{
 	CLI::Verb::Enum,
 	Runtime::{Error::Result::Type, Root::Resolve},
@@ -61,7 +63,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			let Path = std::path::Path::new(&Store);
 
-			let Candidates = Store::Candidate::Read(Path).unwrap_or_default();
+			let Candidates = T!(Store::Candidate::Read(Path) |> Default);
 
 			let Proposed:Vec<_> = Candidates
 				.iter()
@@ -86,7 +88,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				);
 			}
 
-			let Mined = Store::Mined::Read(Path).unwrap_or_default();
+			let Mined = T!(Store::Mined::Read(Path) |> Default);
 
 			let mut Open = crate::Mine::Unclaimed(&Mined);
 
@@ -265,7 +267,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			let mut Written = 0usize;
 
 			for Id in Sessions {
-				let Text = Store::Turn::Export(Path, &Id).unwrap_or_default();
+				let Text = T!(Store::Turn::Export(Path, &Id) |> Default);
 
 				if Text.is_empty() {
 					continue;

@@ -34,6 +34,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use FactoryMacro::T;
 use oxc_ast::ast;
 
 use super::{
@@ -1279,12 +1280,12 @@ impl Parse::Visit<Vec<Import>> for Imports {
 				_ => continue,
 			};
 
-			let From = Declaration
+			let From = T!(Declaration
 				.source
 				.value
 				.as_str()
-				.unwrap_or_default()
-				.to_string();
+				|> Map(|Each| Each.to_string())
+				|> Default);
 
 			let Specifiers = match &Declaration.specifiers {
 				Some(Specifiers) => Specifiers,
@@ -1421,7 +1422,7 @@ fn Decorator(Each:&ast::VariableDeclarator<'_>) -> Option<Service> {
 
 	let Identity = match Call.arguments.first() {
 		Some(ast::Argument::StringLiteral(Text)) => {
-			Text.value.as_str().unwrap_or_default().to_string()
+			T!(Text.value.as_str() |> Map(|Each| Each.to_string()) |> Default)
 		},
 
 		_ => return None,

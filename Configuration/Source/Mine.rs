@@ -25,6 +25,8 @@ use std::{
 	path::{Path, PathBuf},
 };
 
+use FactoryMacro::T;
+
 /// Rank a motif by how likely it names a declaration surface: `register*`,
 /// `define*`, `declare*`, `contribute*`, `provide*`, `appendMenu*` first,
 /// `create*` second, everything else last.
@@ -134,7 +136,7 @@ fn Ignore_Row(Motif:&str, Why:&str) -> Store::Decision::Type {
 pub fn Triage(Store:&Path, Why:&str) -> Result<String, String> {
 	let mut Mined = Store::Mined::Read(Store)?;
 
-	let mut Decisions = Store::Decision::Read(Store).unwrap_or_default();
+	let mut Decisions = T!(Store::Decision::Read(Store) |> Default);
 
 	let mut Count = 0usize;
 
@@ -169,7 +171,7 @@ pub fn Triage(Store:&Path, Why:&str) -> Result<String, String> {
 /// claim it so the review frontier moves past it. A rejected motif is a
 /// recorded decision, never a silent skip.
 pub fn Ignore(Store:&Path, Motif:&str, Why:&str) -> Result<String, String> {
-	let mut Rows = Store::Decision::Read(Store).unwrap_or_default();
+	let mut Rows = T!(Store::Decision::Read(Store) |> Default);
 
 	let Row = Ignore_Row(Motif, Why);
 
@@ -244,11 +246,9 @@ pub fn Split(Store:&Path, Units:u32, Dir:&Path) -> Result<String, String> {
 		}
 	}
 
-	std::fs::write(Dir.join("Train.jsonl"), &Train)
-		.map_err(|Why| format!("{Why}"))?;
+	T!(std::fs::write(Dir.join("Train.jsonl"), &Train) |> Text)?;
 
-	std::fs::write(Dir.join("Eval.jsonl"), &Eval)
-		.map_err(|Why| format!("{Why}"))?;
+	T!(std::fs::write(Dir.join("Eval.jsonl"), &Eval) |> Text)?;
 
 	let Split_Digest = Store::Model::Digest_Of(&format!(
 		"{Train_Count}:{Eval_Count}:{}:{}",
@@ -267,11 +267,9 @@ pub fn Split(Store:&Path, Units:u32, Dir:&Path) -> Result<String, String> {
 /// verify the two sides share no session, and verify each eval session's turns
 /// are a contiguous chain from 1 with recorded input/output digests.
 pub fn Eval(Dir:&Path) -> Result<String, String> {
-	let Train =
-		std::fs::read_to_string(Dir.join("Train.jsonl")).unwrap_or_default();
+	let Train = T!(std::fs::read_to_string(Dir.join("Train.jsonl")) |> Default);
 
-	let Eval =
-		std::fs::read_to_string(Dir.join("Eval.jsonl")).unwrap_or_default();
+	let Eval = T!(std::fs::read_to_string(Dir.join("Eval.jsonl")) |> Default);
 
 	let Sessions =
 		|Text:&str| -> Result<Vec<(String, Vec<u64>, bool)>, String> {
@@ -283,19 +281,16 @@ pub fn Eval(Dir:&Path) -> Result<String, String> {
 					continue;
 				}
 
-				let Value:serde_json::Value = (serde_json::from_str(Line))
-					.map_err(|Each| format!("{Each}"))?;
+				let Value:serde_json::Value =
+					T!(serde_json::from_str(Line) |> Text)?;
 
-				let Session = Value
-					.get("Session")
-					.and_then(|Each| Each.as_str())
-					.unwrap_or_default()
-					.to_string();
+				let Session = T!(Value
+					|> Key("Session")
+					|> Texted
+					|> Map(|Each| Each.to_string())
+					|> Default);
 
-				let Seq = Value
-					.get("Seq")
-					.and_then(|Each| Each.as_u64())
-					.unwrap_or(0);
+				let Seq = T!(Value |> Key("Seq") |> Numbered |> Or(0));
 
 				let Digests =
 					["Input_Digest", "Output_Digest"].iter().all(|Key| {
@@ -413,7 +408,7 @@ pub fn Promote(Store:&Path, Id:&str) -> Result<String, String> {
 		Claimed:true,
 	};
 
-	let mut Rows = Store::FactKind::Read(Store).unwrap_or_default();
+	let mut Rows = T!(Store::FactKind::Read(Store) |> Default);
 
 	match Rows.iter().position(|Each| Each.Id == Row.Id) {
 		Some(Index) => Rows[Index] = Row,
@@ -459,9 +454,9 @@ pub fn Round(
 	let Input =
 		Store::Replay::Fn(Store).map(|One| One.Digest).unwrap_or_default();
 
-	let Mined = Store::Mined::Read(Store).unwrap_or_default();
+	let Mined = T!(Store::Mined::Read(Store) |> Default);
 
-	let Candidates = Store::Candidate::Read(Store).unwrap_or_default();
+	let Candidates = T!(Store::Candidate::Read(Store) |> Default);
 
 	let Unclaimed = Unclaimed(&Mined);
 
