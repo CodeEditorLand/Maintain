@@ -924,7 +924,8 @@ pub(crate) fn Dispatch(
 				}
 
 				println!(
-					"{} boundary={} contract={} impl={} verification={} retired={}",
+					"{} boundary={} contract={} impl={} verification={} \
+					 retired={}",
 					Each.Id,
 					Each.Boundary,
 					Each.Contract,
@@ -965,7 +966,7 @@ pub(crate) fn Dispatch(
 						One.Schemas.join(","),
 						One.Holes
 					);
-				}
+				},
 
 				None => println!("boundary: '{Name}' is absent"),
 			}
@@ -981,7 +982,7 @@ pub(crate) fn Dispatch(
 			match Store::Transitions::Derive(&Path, Name) {
 				Ok(Rows) if Rows.is_empty() => {
 					println!("machines: {Name} has no events in its module");
-				}
+				},
 
 				Ok(Rows) => {
 					for Each in Rows {
@@ -990,7 +991,7 @@ pub(crate) fn Dispatch(
 							Each.From, Each.Event, Each.To, Each.Guard
 						);
 					}
-				}
+				},
 
 				Err(Why) => println!("machines: {Why}"),
 			}
@@ -1009,15 +1010,19 @@ pub(crate) fn Dispatch(
 				.into_iter()
 				.find(|Each| Each.From == Words[2] && Each.Event == Words[3])
 			{
-				Some(One) => println!(
-					"{} {} --{}--> {} guard={}",
-					Words[1], One.From, One.Event, One.To, One.Guard
-				),
+				Some(One) => {
+					println!(
+						"{} {} --{}--> {} guard={}",
+						Words[1], One.From, One.Event, One.To, One.Guard
+					)
+				},
 
-				None => println!(
-					"advance: {} has no transition `{}` from `{}`",
-					Words[1], Words[3], Words[2]
-				),
+				None => {
+					println!(
+						"advance: {} has no transition `{}` from `{}`",
+						Words[1], Words[3], Words[2]
+					)
+				},
 			}
 		},
 
@@ -1639,15 +1644,6 @@ pub(crate) fn Dispatch(
 			)?;
 		},
 
-		"machines" => {
-			for Each in Store::Machine::Read(&Path)? {
-				println!(
-					"{}: {} --{}--> {} (guard {})",
-					Each.Machine, Each.From, Each.Event, Each.To, Each.Guard
-				);
-			}
-		},
-
 		"statefamilies" => {
 			let Filter = Words
 				.get(1)
@@ -1992,24 +1988,6 @@ pub(crate) fn Dispatch(
 				},
 
 				None => println!("family: '{Name}' is unknown"),
-			}
-		},
-
-		"advance" => {
-			if Words.len() < 5 {
-				println!("usage: advance <machine> <from> <event>");
-
-				return Ok(());
-			}
-
-			let Rows = Store::Machine::Read(&Path)?;
-
-			match Store::Machine::Advance(&Rows, Words[1], Words[2], Words[3]) {
-				Ok(To) => {
-					println!("{}:{} --{}--> {To}", Words[1], Words[2], Words[3])
-				},
-
-				Err(Why) => println!("refused: {Why}"),
 			}
 		},
 
