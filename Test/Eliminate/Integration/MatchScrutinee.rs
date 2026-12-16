@@ -42,10 +42,10 @@ fn MatchArmWithEarlyReturnInlined() {
             Ok(Key * 2)
         }"#,
 		r#"fn f(x: Option<i32>) -> Result<i32, ()> {
-            Ok(match x {
+            Ok((match x {
                 Some(K) => K,
                 None => return Ok(0),
-            } * 2)
+            }) * 2)
         }"#,
 		"",
 		"MatchScrutinee__MatchArmWithEarlyReturnInlined",
