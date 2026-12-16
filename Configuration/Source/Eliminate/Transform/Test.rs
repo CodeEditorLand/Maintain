@@ -1,4 +1,4 @@
-//! # Eliminate::Transform::Inline::Test: what the rewriter must produce
+//! # Eliminate::Transform::Test: what the rewriter must produce
 //!
 //! ## What this is
 //!

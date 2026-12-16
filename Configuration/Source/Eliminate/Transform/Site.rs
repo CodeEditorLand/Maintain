@@ -1,4 +1,4 @@
-//! # Eliminate::Transform::Inline::Site: where the one read happens
+//! # Eliminate::Transform::Site: where the one read happens
 //!
 //! ## What this is
 //!

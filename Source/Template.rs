@@ -1,36 +1,39 @@
-//! # Template: an Element's exported template, rendered by Topcoat
+//! # Template: the Element index card for Maintain
 //!
 //! ## What this is
 //!
-//! The context that collects the template every `Land/Element` exports
-//! (`Element/<X>/Source/Template.rs`, legacy `Element/<X>/Template.rs` while
-//! migrating), feeds it a model, renders it through Topcoat and writes the
-//! result when the bytes differ.
+//! The card `Land/Element/README.md` shows for this Element: the emoji it
+//! leads with and the link to its repository, composed with Topcoat's `view!`
+//! from the model `Template::Model::Struct`.
 //!
 //! ## Why it exists
 //!
-//! A README index is a projection like any other: the Element owns the shape
-//! of its own entry, Maintain owns the layout and the write. Putting the
-//! collection in one compile-time registry means a new Element is one file
-//! (`Element/<X>/Source/Template.rs`) and no hand list, and the same template can
-//! render Markdown now and HTML for the site later without a second copy.
+//! The Element owns the shape of its own entry. `Maintain Template` collects
+//! this file through `StoreNotice::Template!`, feeds it the model and writes
+//! the index; the Element never edits the index by hand.
 //!
 //! ## What it refuses
 //!
-//! - A template read at run time from a string: Rust templates are compiled
-//!   through `view!`, so a slot the model does not carry is a compile error.
-//! - A write when the bytes already match: `Runtime::Project::Write` answers
-//!   `skipped`, so a rerun is a no-op on a clean tree.
-//! - A second layout: `Index` is the one layout the index targets share.
-//!
-//! Schema index: `Template` declares the template context of the crate.
+//! - A hand-typed name or link: both come from the model the registry feeds.
+//! - A second card: the one exported `Template` function is the entry.
+//! - Markdown that Topcoat escapes: the literal pieces are HTML-inert, and the
+//!   interpolated values are escaped by Topcoat, which is what a name needs.
 
-pub mod Index;
+use topcoat::{
+	context::Cx,
+	view::{View, view},
+};
 
-pub mod Model;
+use crate::Template::Model::Struct as Model;
 
-pub mod Registry;
+/// The emoji this Element's index card leads with.
+pub const Emoji:&str = "💪🏻";
 
-pub mod Render;
+/// Render this Element's index card.
+pub fn Template(Model:&Model) -> impl View + use<'_> {
+	let cx = Cx::new();
 
-pub mod Run;
+	view! {
+		(Emoji) " [**" (Model.Name.clone()) "**](" (Model.URL.clone()) ")"
+	}
+}

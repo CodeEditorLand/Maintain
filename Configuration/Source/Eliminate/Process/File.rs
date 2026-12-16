@@ -39,7 +39,7 @@ pub(super) fn Fn(
 	let Transformed = match Options.Reformat {
 		true => crate::Eliminate::Transform::Run::Fn(&Source, Options),
 
-		false => crate::Eliminate::Transform::RunPreserve::Fn(&Source, Options),
+		false => crate::Eliminate::Transform::Preserve::Fn(&Source, Options),
 	}
 	.map_err(|Cause| {
 		match Cause {

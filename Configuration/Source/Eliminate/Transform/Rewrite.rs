@@ -1,56 +1,154 @@
-//! # Eliminate::Transform::Inline::Substitutor: the replacement visitor
+//! # Eliminate::Transform::Rewrite: the AST inliner
 //!
 //! ## What this is
 //!
-//! The `VisitMut` visitor that swaps one identifier for one expression,
-//! wraps the expression in parentheses when it lands in a binary operand
-//! position, and stops after the first swap.
+//! The `VisitMut` transformer that removes single-use bindings from a parsed
+//! file: for every block, innermost first, it asks `Eligible` for the bindings
+//! that may move, substitutes the first read of each into its initialiser,
+//! and removes the declaration. A block is revisited until it yields nothing.
 //!
 //! ## Why it exists
 //!
-//! `Y * X` with `X = A + B` must become `Y * (A + B)`, not `Y * A + B`.
-//! Precedence is the reason the position is tracked, and the single stop is
-//! the reason the caller's count of one is enough. A macro's token stream is
-//! visited too, because `json!({ "k": X })` reads `X` without an expression
-//! node.
+//! Rewriting the tree is the only way to reach a binding inside a nested
+//! block without parsing the source twice. Removing one binding can make the
+//! next one single-use, so a block has to be revisited after every removal,
+//! and processing inner blocks first is what lets an inner removal expose an
+//! outer one.
 //!
 //! ## What it refuses
 //!
-//! - A second swap: the visitor returns once `Substituted` is set.
-//! - A missed macro statement: `StmtMacro` is visited as well.
-//! - A shadowed read: an inner block or closure that re-declares the name is
-//!   skipped.
-//! - A precedence bug: a binary, range, closure or cast operand is wrapped.
+//! - A top-down visit: the inner block is processed first.
+//! - A second substitute: the visitor stops after its first replacement.
+//! - A silent success: the returned flag is the only signal anything moved.
 //!
-//! Implementation detail: `IsTargetIdentifier`, `NeedsParen`,
-//! `ExprToTokenStream`, `SubstituteInTokenStream`, `BlockShadowsTarget` and
-//! `ClosureParamShadows` are the checks this visitor alone calls.
+//! Implementation detail: `Substitute`, `Substitutor`,
+//! `ExprToTokenStream`, `SubstituteInTokenStream` and `IsTargetIdentifier`
+//! are the replacement walk this file alone performs.
 
 use proc_macro2::{Group, TokenStream, TokenTree};
 use quote::ToTokens;
 use syn::{
 	Expr,
 	Stmt,
-	visit_mut::{VisitMut, visit_expr_mut},
+	visit_mut::{self, VisitMut},
 };
 
-/// The visitor that replaces one identifier with one expression.
-pub(super) struct Struct<'a> {
-	/// The identifier to replace.
-	pub(super) Target:&'a str,
+use crate::Eliminate::Options;
 
-	/// The expression that replaces it.
-	pub(super) Replacement:&'a Expr,
+use super::{Count, Eligible, Paren};
 
-	/// True once the replacement has happened.
-	pub(super) Substituted:bool,
+/// Remove every eligible binding from a parsed file, inner blocks first.
+pub fn Fn(AST:&mut syn::File, Options:&Options::Struct) -> bool {
+	let mut Rewriter = Struct { Options, Changed:false };
 
-	/// True when the current position is a direct operand of a binary or
-	/// unary expression, which decides whether the replacement is wrapped.
-	pub(super) InBinaryOperandPosition:bool,
+	syn::visit_mut::visit_file_mut(&mut Rewriter, AST);
+
+	Rewriter.Changed
+}
+
+/// The transformer that removes single-use bindings.
+struct Struct<'a> {
+	/// True when at least one binding was removed.
+	Changed:bool,
+
+	Options:&'a Options::Struct,
 }
 
 impl<'a> VisitMut for Struct<'a> {
+	fn visit_block_mut(&mut self, Block:&mut syn::Block) {
+		// Bottom-up: the inner blocks are processed before this one.
+		visit_mut::visit_block_mut(self, Block);
+
+		self.Eliminate(Block);
+	}
+}
+
+impl<'a> Struct<'a> {
+	/// Remove bindings from one block until none is eligible.
+	fn Eliminate(&mut self, Block:&mut syn::Block) {
+		loop {
+			let Candidates = Eligible::Fn(Block, self.Options);
+
+			let mut Removed = false;
+
+			for Each in &Candidates {
+				let Done = {
+					let StmtsAfter =
+						&mut Block.stmts[Each.Candidate.StmtIndex + 1..];
+
+					Substitute(
+						StmtsAfter,
+						&Each.Candidate.Identifier,
+						&Each.Candidate.Initializer,
+					)
+				};
+
+				match Done {
+					true => {
+						Block.stmts.remove(Each.Candidate.StmtIndex);
+
+						self.Changed = true;
+
+						Removed = true;
+
+						break;
+					},
+
+					false => {},
+				}
+			}
+
+			match Removed {
+				true => {},
+
+				false => break,
+			}
+		}
+	}
+}
+
+/// Substitute the first read of `Target` in `Stmts` with `Replacement`.
+fn Substitute(Stmts:&mut [Stmt], Target:&str, Replacement:&Expr) -> bool {
+	let mut Visitor = Substitutor {
+		Target,
+
+		Replacement,
+
+		Substituted:false,
+
+		InBinaryOperandPosition:false,
+	};
+
+	for Statement in Stmts.iter_mut() {
+		match Visitor.Substituted {
+			true => break,
+
+			false => {},
+		}
+
+		Visitor.visit_stmt_mut(Statement);
+	}
+
+	Visitor.Substituted
+}
+
+/// The visitor that replaces one identifier with one expression.
+struct Substitutor<'a> {
+	/// The identifier to replace.
+	Target:&'a str,
+
+	/// The expression that replaces it.
+	Replacement:&'a Expr,
+
+	/// True once the replacement has happened.
+	Substituted:bool,
+
+	/// True when the current position is a direct operand of a binary or
+	/// unary expression, which decides whether the replacement is wrapped.
+	InBinaryOperandPosition:bool,
+}
+
+impl<'a> VisitMut for Substitutor<'a> {
 	fn visit_expr_mut(&mut self, Node:&mut Expr) {
 		match self.Substituted {
 			true => return,
@@ -61,7 +159,7 @@ impl<'a> VisitMut for Struct<'a> {
 		match IsTargetIdentifier(Node, self.Target) {
 			true => {
 				let NeedsWrapping = self.InBinaryOperandPosition
-					&& NeedsParen(self.Replacement);
+					&& Paren::Needs(self.Replacement);
 
 				*Node = match NeedsWrapping {
 					true => {
@@ -118,7 +216,7 @@ impl<'a> VisitMut for Struct<'a> {
 
 				self.InBinaryOperandPosition = false;
 
-				visit_expr_mut(self, Node);
+				visit_mut::visit_expr_mut(self, Node);
 
 				self.InBinaryOperandPosition = Saved;
 			},
@@ -183,19 +281,19 @@ impl<'a> VisitMut for Struct<'a> {
 
 	// Skip an inner block that shadows the target, mirroring the count.
 	fn visit_block_mut(&mut self, Block:&mut syn::Block) {
-		match BlockShadowsTarget(&Block.stmts, self.Target) {
+		match Count::Block_Shadows(&Block.stmts, self.Target) {
 			true => {},
 
-			false => syn::visit_mut::visit_block_mut(self, Block),
+			false => visit_mut::visit_block_mut(self, Block),
 		}
 	}
 
 	// Skip a closure whose parameter shadows the target.
 	fn visit_expr_closure_mut(&mut self, Node:&mut syn::ExprClosure) {
-		match ClosureParamShadows(Node, self.Target) {
+		match Count::Closure_Shadows(Node, self.Target) {
 			true => {},
 
-			false => syn::visit_mut::visit_expr_closure_mut(self, Node),
+			false => visit_mut::visit_expr_closure_mut(self, Node),
 		}
 	}
 }
@@ -284,40 +382,4 @@ fn IsTargetIdentifier(E:&Expr, Target:&str) -> bool {
 
 		_ => false,
 	}
-}
-
-/// Whether the expression must be wrapped when it becomes an operand.
-fn NeedsParen(E:&Expr) -> bool {
-	matches!(
-		E,
-		Expr::Binary(_) | Expr::Range(_) | Expr::Closure(_) | Expr::Cast(_)
-	)
-}
-
-/// Whether any statement re-declares the target.
-fn BlockShadowsTarget(Stmts:&[Stmt], Target:&str) -> bool {
-	Stmts.iter().any(|Statement| {
-		match Statement {
-			Stmt::Local(Local) => {
-				match &Local.pat {
-					syn::Pat::Ident(Identifier) => Identifier.ident == Target,
-
-					_ => false,
-				}
-			},
-
-			_ => false,
-		}
-	})
-}
-
-/// Whether a closure parameter re-declares the target.
-fn ClosureParamShadows(Closure:&syn::ExprClosure, Target:&str) -> bool {
-	Closure.inputs.iter().any(|Input| {
-		match Input {
-			syn::Pat::Ident(Identifier) => Identifier.ident == Target,
-
-			_ => false,
-		}
-	})
 }

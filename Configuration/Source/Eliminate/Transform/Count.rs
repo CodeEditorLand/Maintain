@@ -21,9 +21,10 @@
 //! - A literal miss: a format string's implicit `{X}` is scanned as a read.
 //!
 //! Implementation detail: `IsTopLevelShadow`, `ExprCounter`,
-//! `CountIdentifiersInTokenStream`, `CountIdentifierInFormatLiteral`,
-//! `BlockShadowsTarget` and `ClosureParamShadows` are the walk this file
-//! alone performs.
+//! `CountIdentifiersInTokenStream`, `CountIdentifierInFormatLiteral` and
+//! `Block_Shadows` are the walk this file alone performs; `Block_Shadows` and
+//! `Closure_Shadows` are shared with the rewriter and the locator so every
+//! path skips the same shadows.
 
 use proc_macro2::{TokenStream, TokenTree};
 use syn::{
@@ -182,7 +183,7 @@ impl<'ast> Visit<'ast> for ExprCounter<'ast> {
 	}
 
 	fn visit_block(&mut self, Node:&'ast syn::Block) {
-		match BlockShadowsTarget(&Node.stmts, self.Target) {
+		match Block_Shadows(&Node.stmts, self.Target) {
 			true => {},
 
 			false => visit_block(self, Node),
@@ -190,7 +191,7 @@ impl<'ast> Visit<'ast> for ExprCounter<'ast> {
 	}
 
 	fn visit_expr_closure(&mut self, Node:&'ast syn::ExprClosure) {
-		match ClosureParamShadows(Node, self.Target) {
+		match Closure_Shadows(Node, self.Target) {
 			true => {},
 
 			false => {
@@ -329,12 +330,12 @@ fn CountIdentifierInFormatLiteral(Literal:&str, Target:&str) -> usize {
 }
 
 /// Whether any statement re-declares `Target`.
-fn BlockShadowsTarget(Stmts:&[Stmt], Target:&str) -> bool {
+pub fn Block_Shadows(Stmts:&[Stmt], Target:&str) -> bool {
 	Stmts.iter().any(|Statement| IsTopLevelShadow(Statement, Target))
 }
 
 /// Whether a closure parameter re-declares `Target`.
-fn ClosureParamShadows(Closure:&syn::ExprClosure, Target:&str) -> bool {
+pub fn Closure_Shadows(Closure:&syn::ExprClosure, Target:&str) -> bool {
 	Closure.inputs.iter().any(|Input| {
 		match Input {
 			Pat::Ident(Identifier) => Identifier.ident == Target,
