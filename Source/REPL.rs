@@ -1081,6 +1081,26 @@ pub(crate) fn Dispatch(
 			}
 		},
 
+		"query" => {
+			match Words.get(1).copied() {
+				Some("digests") => {
+					for One in Store::Family::All() {
+						let Rows = (One.Count)(&Path).unwrap_or(0);
+
+						if Rows == 0 {
+							continue;
+						}
+
+						let Digest = Store::Family::Table_Digest(&Path, One.Name)?;
+
+						println!("{} rows={Rows} digest={Digest}", One.Name);
+					}
+				}
+
+				_ => println!("usage: query digests"),
+			}
+		},
+
 		"eval" => {
 			if Words.len() < 2 {
 				println!("usage: eval <key>  (Element name, or Family/Id)");
