@@ -566,6 +566,20 @@ pub enum Enum {
 		Store:Option<String>,
 	},
 
+	/// Triage every unclaimed mined motif: record an `Ignore` decision for each
+	/// and claim it.
+	#[command(name = "Triage")]
+	Triage {
+		/// Why the unclaimed motifs are not fact kinds.
+		#[arg(long = "Why")]
+		Why:String,
+
+		/// The store to read and write, or Target/Knowledge.redb under the
+		/// Land root.
+		#[arg(long = "Store")]
+		Store:Option<String>,
+	},
+
 	/// Record an `Ignore` decision for a mined motif and claim it.
 	#[command(name = "Ignore")]
 	Ignore {

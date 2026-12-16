@@ -118,6 +118,54 @@ pub fn Propose(
 	Ok(Proposed)
 }
 
+/// Triage every unclaimed mined motif: record an `Ignore` decision for each
+/// and claim it, in one write. A motif is never silently skipped.
+pub fn Triage(Store:&Path, Why:&str) -> Result<String, String> {
+	let mut Mined = Store::Mined::Read(Store)?;
+
+	let mut Decisions = Store::Decision::Read(Store).unwrap_or_default();
+
+	let mut Count = 0usize;
+
+	for Row in &mut Mined {
+		if Row.Claimed {
+			continue;
+		}
+
+		let Id = format!("Ignore-{}", Row.Motif);
+
+		let Decision = Store::Decision::Type {
+			Id:Id.clone(),
+
+			Subject:Row.Motif.clone(),
+
+			Kind:String::from("Ignore"),
+
+			Why:Why.to_string(),
+
+			Gate:String::from("review"),
+		};
+
+		match Decisions.iter().position(|Each| Each.Id == Id) {
+			Some(Index) => Decisions[Index] = Decision,
+
+			None => Decisions.push(Decision),
+		}
+
+		Row.Claimed = true;
+
+		Count += 1;
+	}
+
+	Store::Decision::Write(Store, &Decisions)?;
+
+	Store::Mined::Write(Store, &Mined)?;
+
+	let Keys = Store::Reducer::Run(Store, "Keys::Collect")?;
+
+	Ok(format!("triage\tignored={Count} {Keys}"))
+}
+
 /// Record an `Ignore` decision for a mined motif that is not a fact kind and
 /// claim it so the review frontier moves past it. A rejected motif is a
 /// recorded decision, never a silent skip.

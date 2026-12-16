@@ -223,6 +223,39 @@ fn ignoring_a_motif_records_a_decision_and_claims_it() {
 }
 
 #[test]
+fn triage_ignores_every_unclaimed_motif() {
+	let Fixture = Fixture::New("triage");
+
+	let Store = Fixture.Store();
+
+	Seed(&Store);
+
+	let Text = Maintain::Mine::Triage(&Store, "below declaration frontier")
+		.expect("triage");
+
+	assert!(Text.contains("triage\tignored=1"), "{Text}");
+
+	let Mined = Store::Mined::Read(&Store).unwrap_or_default();
+
+	assert!(Mined.iter().all(|Each| Each.Claimed), "every motif is claimed");
+
+	let Decisions = Store::Decision::Read(&Store).unwrap_or_default();
+
+	let Row = Decisions
+		.iter()
+		.find(|Each| Each.Id == "Ignore-registerFoo")
+		.expect("the ignore decision is recorded");
+
+	assert_eq!(Row.Kind, "Ignore");
+
+	assert_eq!(Row.Why, "below declaration frontier");
+
+	let Again = Maintain::Mine::Triage(&Store, "again").expect("second triage");
+
+	assert!(Again.contains("triage\tignored=0"), "{Again}");
+}
+
+#[test]
 fn splitting_sessions_is_deterministic() {
 	let Fixture = Fixture::New("split");
 
