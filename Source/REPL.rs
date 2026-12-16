@@ -634,19 +634,20 @@ pub(crate) fn Dispatch(
 
 				if [
 					"register",
-					"create",
 					"define",
-					"provide",
-					"contribute",
 					"declare",
+					"contribute",
+					"provide",
 					"appendmenu",
 				]
 				.iter()
 				.any(|Each| Lower.starts_with(Each))
 				{
 					0
-				} else {
+				} else if Lower.starts_with("create") {
 					1
+				} else {
+					2
 				}
 			};
 
