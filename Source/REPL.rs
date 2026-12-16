@@ -1909,7 +1909,7 @@ pub(crate) mod Commands {
 	StoreNotice::Emergent! {
 		Closed_Forms {
 			Observe(
-				"state" => "counts for every family, discovered from Store::Family::All()",
+				"state" => "counts for every family",
 
 				"inventory" => "what VSCode exposes (derived facts) vs what Land implements (routes/capabilities/features)",
 
@@ -1923,17 +1923,17 @@ pub(crate) mod Commands {
 
 				"terminal" => "one terminal state: terminal <id>",
 
-				"capabilities" => "Store::Capability rows (compiled/feature/tokens), optional filter",
+				"capabilities" => "Capability rows (compiled/feature/tokens), optional filter",
 
 				"capability" => "one capability with its rail state, flag and subscription",
 
-				"compositions" => "Store::Composition rows",
+				"compositions" => "Composition rows",
 
-				"routes" => "Store::Route rows",
+				"routes" => "Route rows",
 
 				"route" => "one route with its rail state",
 
-				"manifests" => "Store::Manifest rows",
+				"manifests" => "Manifest rows",
 
 				"manifest" => "expected manifest from rails (included/forbidden)",
 
@@ -1955,39 +1955,39 @@ pub(crate) mod Commands {
 
 				"schemas" => "derived VSCode declarations",
 
-				"machines" => "Store::Machine transitions",
+				"machines" => "Machine transitions",
 
-				"statefamilies" => "Store::StateFamily rows: name, module:line, members (optional filter)",
+				"statefamilies" => "StateFamily rows: name, module:line, members (optional filter)",
 
-				"events" => "Store::Event rows: service, name, module:line (optional service filter)",
+				"events" => "Event rows: service, name, module:line (optional service filter)",
 
 				"notice" => "Notice! declarations: element, needs, readiness (optional element filter)",
 
 				"chain" => "the Rest -> Sky -> Mountain notice chain with readiness",
 
-				"env" => "Store::Env rows: key, profiles, value (optional key filter)",
+				"env" => "Env rows: key, profiles, value (optional key filter)",
 
-				"rounds" => "Store::Round rows: round, input digest, state hash, settled",
+				"rounds" => "Round rows: round, input digest, state hash, settled",
 
 				"explore" => "poll every Notice, then run one round (Round::Advance)",
 
-				"references" => "Store::Reference rows: id, source, concepts, family (optional family filter)",
+				"references" => "Reference rows: id, source, concepts, family (optional family filter)",
 
 				"families" => "every family descriptor: name, title, rows, keys mode",
 
 				"family" => "one family descriptor: family <Name>",
 
-				"reference" => "one Store::Reference row: reference <id>",
+				"reference" => "one Reference row: reference <id>",
 
-				"subscriptions" => "Store::Subscription rows",
+				"subscriptions" => "Subscription rows",
 
 				"touches" => "rail touch journal",
 
 				"emulate" => "cfg flags + route rails the build would use",
 
-				"reducers" => "Store::Reducer rows (id, element, kind, reads, writes)",
+				"reducers" => "Reducer rows (id, element, kind, reads, writes)",
 
-				"features" => "Store::Feature rows, optional filter",
+				"features" => "Feature rows, optional filter",
 
 				"feature" => "one feature with its rails resolved to states",
 
@@ -1995,19 +1995,19 @@ pub(crate) mod Commands {
 
 				"type" => "one VSCode declaration (members, extends, holes)",
 
-				"aliases" => "capability -> VSCode type aliases used by Feature::Derive",
+				"aliases" => "capability -> VSCode type aliases used by feature derivation",
 
-				"needs" => "Store::Need rows: tool -> single Use door, reason, gate",
+				"needs" => "Need rows: tool -> single Use door, reason, gate",
 
 				"uses" => "sealed Use! wrapper modules (the only door to a tool)",
 
-				"walk" => "meaning walk over Store::Schema (type -> members/extends -> types)",
+				"walk" => "meaning walk over Schema (type -> members/extends -> types)",
 
-				"selection" => "Store::Selection rows (active composition, destination)",
+				"selection" => "Selection rows (active composition, destination)",
 
 				"diff" => "rails + manifest + keys drift against the reducer",
 
-				"checks" => "Store::Check rows (id, severity, subject, message)",
+				"checks" => "Check rows (id, severity, subject, message)",
 
 				"diagnostics" => "last diagnostics",
 
@@ -2015,11 +2015,11 @@ pub(crate) mod Commands {
 
 				"reduction" => "reductions for one reducer (seq, digest, touches)",
 
-				"requirements" => "Store::Requirement rows, optional filter",
+				"requirements" => "Requirement rows, optional filter",
 
-				"receipts" => "Store::Receipt rows, optional filter",
+				"receipts" => "Receipt rows, optional filter",
 
-				"keys" => "Store::Keys rows (derived key space: families + counts)",
+				"keys" => "Keys rows (derived key space: families + counts)",
 
 				"key" => "keys whose id contains the needle (any family)",
 
@@ -2027,9 +2027,9 @@ pub(crate) mod Commands {
 
 				"holes" => "unresolved model items: type holes, stub routes, uncompiled capabilities",
 
-				"plans" => "Store::Plan rows",
+				"plans" => "Plan rows",
 
-				"changes" => "Store::Change journal (optional path prefix)",
+				"changes" => "Change journal (optional path prefix)",
 
 				"watch" => "new store rows since the last watch",
 
@@ -2049,7 +2049,7 @@ pub(crate) mod Commands {
 
 				"machine" => "machine add <machine> <from> <event> <to> <guard>",
 
-				"reduce" => "run a registered reducer (Store::Reducer::Run)",
+				"reduce" => "run a registered reducer (Reducer::Run)",
 
 				"cascade" => "run reducers to fixed point (Rail -> Manifest -> Feature -> Check)",
 
