@@ -64,7 +64,7 @@ const Description:&str = concat!(
 );
 
 /// The canonical artifact, compiled into the binary.
-pub const POLICY:&str = include_str!("../../Schema/Policy.schema.json");
+pub const POLICY:&str = include_str!("../../../Schema/Policy.schema.json");
 
 /// Print, write or check the schema of `Policy.json`.
 pub fn Fn(
