@@ -2,36 +2,31 @@
 //!
 //! ## What this is
 //!
-//! The profile tables: every build profile, one profile's environment and
-//! feature set, the workbench table, the feature table, and the validation
-//! that reads the same profile table the list prints.
+//! The profile queries over `.vscode/land-config.json`: the list, one
+//! profile's environment and feature set, the validation, and the two static
+//! tables (workbenches, features).
 //!
 //! ## Why it exists
 //!
-//! This module replaces the `Profile` shell helper, which printed the
-//! profile table, one profile's environment and feature set, the workbench
-//! table and the feature table. The shell kept the text in a `case`
-//! statement and the validation list in a second one, so the two could
-//! disagree. Here the profile is one value the list, the show and the
-//! validate arms all read, and the only file the shell actually opened -
-//! `.vscode/land-config.json` - is still checked before the list is
-//! printed.
+//! The profiles are declared in `.vscode/land-config.json`; this module used
+//! to carry a second hand-written copy of them in match arms. Now every query
+//! reads the configuration the build reads, so the list, the show and the
+//! validate cannot disagree with what `Maintain Build` runs.
 //!
 //! ## What it refuses
 //!
-//! - A second list: the validation set is the profile table, so a profile
-//!   cannot be valid without being shown.
+//! - A guessed configuration: an absent file is an error naming the path.
+//! - A second list: the validation set is `Config.Profiles`.
 //! - A write: every action prints, and `--DryRun` is therefore the same pass
 //!   with the same output.
-//! - A guessed configuration: the list refuses when the configuration file is
-//!   absent, which is what the shell did.
 //!
-//! Implementation detail: `List`, `Show`, `Validate`, `Workbenches`,
-//! `Features` and `Header` are the six renderers, used by `Fn` alone.
+//! Implementation detail: `Load`, `List`, `Show`, `Validate`, `Workbenches`,
+//! `Features` and `Header` are the renderers `Fn` calls.
 
 use std::path::Path;
 
 use crate::{
+	Configuration,
 	Runtime::Error::{Enum, Result::Type},
 	Script::Action,
 };
@@ -49,9 +44,9 @@ pub fn Fn(
 	match Chosen {
 		Action::Enum::List => List(LandRoot),
 
-		Action::Enum::Show => Show(Name),
+		Action::Enum::Show => Show(LandRoot, Name),
 
-		Action::Enum::Validate => Validate(Name),
+		Action::Enum::Validate => Validate(LandRoot, Name),
 
 		Action::Enum::Workbenches => {
 			Workbenches();
@@ -67,73 +62,43 @@ pub fn Fn(
 	}
 }
 
-/// List every build profile.
-fn List(LandRoot:&Path) -> Type<()> {
-	let Config = LandRoot.join(".vscode/land-config.json");
+/// Load the workspace configuration whose profiles this module reports.
+fn Load(LandRoot:&Path) -> Type<Configuration::Struct> {
+	let Root = LandRoot.to_string_lossy().to_string();
 
-	if !Config.is_file() {
-		return Err(Enum::Refused(format!(
-			"configuration file not found: {}",
-			Config.display()
-		)));
-	}
+	Configuration::Load::Workspace::Fn(&Root).map_err(|Cause| {
+		Enum::Refused(format!("configuration not loaded: {Cause}"))
+	})
+}
+
+/// List every build profile the configuration declares.
+fn List(LandRoot:&Path) -> Type<()> {
+	let Config = Load(LandRoot)?;
+
+	let mut Names:Vec<&String> = Config.Profiles.keys().collect();
+
+	Names.sort();
 
 	Header("Available Build Profiles");
 
 	println!();
 
-	println!("Debug Profiles:");
+	for Name in Names {
+		let Entry = &Config.Profiles[Name];
 
-	println!(concat!(
-		"  debug                   - Browser workbench ",
-		"(70-80% features)",
-	));
-
-	println!(concat!(
-		"  debug-mountain          - Mountain workbench ",
-		"(80-90% features) [RECOMMENDED]",
-	));
-
-	println!(concat!(
-		"  debug-electron          - Electron workbench ",
-		"(95%+ features)",
-	));
-
-	println!(concat!(
-		"  debug-electron-compiled - Electron + embedded-resource ",
-		"single binary (debug symbols)",
-	));
-
-	println!(concat!(
-		"  debug-mountain-compiled - Mountain + embedded-resource ",
-		"single binary (debug symbols)",
-	));
-
-	println!();
-
-	println!("Release Profiles:");
-
-	println!("  production  - Production build with Mountain workbench");
-
-	println!("  release     - Full release with packaging and signing");
-
-	println!("  web-browser - Web browser deployment (no Tauri)");
-
-	println!();
-
-	println!("Bundler Profiles:");
-
-	println!("  bundler-preparation - Prepare for SWC/OXC bundler");
-
-	println!("  swc-bundle          - SWC bundler for fast compilation");
-
-	println!("  oxc-bundle          - OXC bundler for next-gen toolchain");
+		println!(
+			"  {:<24} - {} [{}]",
+			Name,
+			Entry.Description.as_deref().unwrap_or("-"),
+			Entry.Workbench.as_deref().unwrap_or("-")
+		);
+	}
 
 	Ok(())
 }
 
 /// Show one build profile.
-fn Show(Name:Option<&str>) -> Type<()> {
+fn Show(LandRoot:&Path, Name:Option<&str>) -> Type<()> {
 	let Name = match Name {
 		Some(Name) => Name,
 
@@ -144,248 +109,61 @@ fn Show(Name:Option<&str>) -> Type<()> {
 		},
 	};
 
+	let Config = Load(LandRoot)?;
+
+	let Some(Entry) = Config.Profiles.get(Name) else {
+		return Err(Enum::Refused(format!("unknown profile: {Name}")));
+	};
+
 	Header(&format!("Profile: {}", Name));
 
-	match Name {
-		"debug" => {
-			println!("Description: Debug build with Browser workbench");
+	println!(
+		"Description: {}",
+		Entry.Description.as_deref().unwrap_or("-")
+	);
 
-			println!("Workbench: Browser");
+	println!(
+		"Workbench: {}",
+		Entry.Workbench.as_deref().unwrap_or("-")
+	);
 
-			println!("Coverage: 70-80%");
+	if let Some(Script) = &Entry.RhaiScript {
+		println!("Rhai Script: {}", Script);
+	}
 
-			println!("Complexity: Low");
+	println!();
 
-			println!();
+	println!("Environment Variables:");
 
-			println!("Environment Variables:");
+	if let Some(Environment) = &Entry.Environment {
+		let mut Keys:Vec<&String> = Environment.keys().collect();
 
-			println!("  Debug=true, Browser=true, Bundle=true");
+		Keys.sort();
 
-			println!("  NODE_ENV=development");
+		for Key in Keys {
+			println!("  {}={}", Key, Environment[Key]);
+		}
+	}
 
-			println!();
+	println!();
 
-			println!("Features:");
+	println!("Features:");
 
-			println!("  tauri_ipc: true");
+	if let Some(Features) = &Entry.Features {
+		let mut Keys:Vec<&String> = Features.keys().collect();
 
-			println!("  wind_services: false");
+		Keys.sort();
 
-			println!("  mountain_providers: false");
-		},
-
-		"debug-mountain" => {
-			println!(concat!(
-				"Description: Debug build with Mountain workbench ",
-				"(RECOMMENDED)",
-			));
-
-			println!("Workbench: Mountain");
-
-			println!("Coverage: 80-90%");
-
-			println!("Complexity: Medium");
-
-			println!();
-
-			println!("Environment Variables:");
-
-			println!("  Debug=true, Mountain=true, Bundle=true");
-
-			println!("  NODE_ENV=development");
-
-			println!();
-
-			println!("Features:");
-
-			println!("  tauri_ipc: true");
-
-			println!("  wind_services: true");
-
-			println!("  mountain_providers: true");
-		},
-
-		"debug-electron" => {
-			println!("Description: Debug build with Electron workbench");
-
-			println!("Workbench: Electron");
-
-			println!("Coverage: 95%+");
-
-			println!("Complexity: High");
-
-			println!();
-
-			println!("Environment Variables:");
-
-			println!("  Debug=true, Electron=true, Bundle=true");
-
-			println!("  NODE_ENV=development");
-
-			println!();
-
-			println!("Features:");
-
-			println!("  tauri_ipc: true");
-
-			println!("  electron_polyfills: true");
-
-			println!("  wind_services: true");
-		},
-
-		"debug-electron-compiled" => {
-			println!(concat!(
-				"Description: Electron workbench + embedded-resource ",
-				"single binary (debug)",
-			));
-
-			println!("Workbench: Electron");
-
-			println!("Coverage: 95%+");
-
-			println!("Complexity: High");
-
-			println!();
-
-			println!("Environment Variables:");
-
-			println!(concat!(
-				"  Debug=true, Electron=true, Bundle=true, ",
-				"Compile=true",
-			));
-
-			println!("  Compiler=esbuild, Level=debug");
-
-			println!("  NODE_ENV=development");
-
-			println!();
-
-			println!("Output shape:");
-
-			println!(concat!(
-				"  Every Sky/Output asset embedded in the Tauri ",
-				"resource table.",
-			));
-
-			println!(concat!(
-				"  Binary runs without the Mountain ",
-				"set_static_application_root",
-			));
-
-			println!(concat!(
-				"  fallback - /Static/Application/** resolves from the ",
-				"embedded",
-			));
-
-			println!(concat!(
-				"  resource map. debug_assertions + dev-log tags stay ",
-				"on, so the",
-			));
-
-			println!(concat!(
-				"  binary behaves like release-electron but with the ",
-				"full debug",
-			));
-
-			println!("  diagnostic surface.");
-		},
-
-		"debug-mountain-compiled" => {
-			println!(concat!(
-				"Description: Mountain workbench + embedded-resource ",
-				"single binary (debug)",
-			));
-
-			println!("Workbench: Mountain");
-
-			println!("Coverage: 80-90%");
-
-			println!("Complexity: Medium");
-
-			println!();
-
-			println!("Environment Variables:");
-
-			println!(concat!(
-				"  Debug=true, Mountain=true, Bundle=true, ",
-				"Compile=true",
-			));
-
-			println!("  Compiler=esbuild, Level=debug");
-
-			println!("  NODE_ENV=development");
-
-			println!();
-
-			println!("Output shape:");
-
-			println!(concat!(
-				"  Same single-binary embedded layout as ",
-				"debug-electron-compiled",
-			));
-
-			println!(concat!(
-				"  but on the lighter Mountain workbench. Use for ",
-				"the smallest",
-			));
-
-			println!(concat!(
-				"  debug artifact that still ships the full Sky ",
-				"tree.",
-			));
-		},
-
-		"production" => {
-			println!(concat!(
-				"Description: Production build with Mountain ",
-				"workbench",
-			));
-
-			println!("Workbench: Mountain");
-
-			println!("Coverage: 80-90%");
-
-			println!();
-
-			println!("Environment Variables:");
-
-			println!("  Debug=false, Mountain=true, Compile=true");
-
-			println!("  NODE_ENV=production");
-		},
-
-		"release" => {
-			println!("Description: Full release with packaging and signing");
-
-			println!("Workbench: Mountain");
-
-			println!();
-
-			println!("Environment Variables:");
-
-			println!("  Debug=false, Mountain=true, Compile=true");
-
-			println!("  NODE_ENV=production");
-
-			println!("  RUST_LOG=warn");
-		},
-
-		_ => {
-			println!("Profile '{}' not found in predefined list", Name);
-
-			println!(concat!(
-				"Check .vscode/land-config.json for custom ",
-				"profiles",
-			));
-		},
+		for Key in Keys {
+			println!("  {}: {}", Key, Features[Key]);
+		}
 	}
 
 	Ok(())
 }
 
 /// Validate one build profile.
-fn Validate(Name:Option<&str>) -> Type<()> {
+fn Validate(LandRoot:&Path, Name:Option<&str>) -> Type<()> {
 	let Name = match Name {
 		Some(Name) => Name,
 
@@ -396,42 +174,36 @@ fn Validate(Name:Option<&str>) -> Type<()> {
 		},
 	};
 
+	let Config = Load(LandRoot)?;
+
 	Header(&format!("Validating Profile: {}", Name));
 
-	match Name {
-		"debug"
-		| "debug-mountain"
-		| "debug-electron"
-		| "debug-electron-compiled"
-		| "debug-mountain-compiled"
-		| "production"
-		| "release"
-		| "web-browser"
-		| "bundler-preparation"
-		| "swc-bundle"
-		| "oxc-bundle" => {
-			println!("Profile '{}' is valid", Name);
+	if !Config.Profiles.contains_key(Name) {
+		let mut Known:Vec<&String> = Config.Profiles.keys().collect();
 
-			println!();
+		Known.sort();
 
-			Show(Some(Name))
-		},
+		println!("Profile '{}' is not recognized", Name);
 
-		_ => {
-			println!("Profile '{}' is not recognized", Name);
+		println!();
 
-			println!();
+		println!(
+			"Known profiles: {}",
+			Known
+				.iter()
+				.map(|Each| Each.as_str())
+				.collect::<Vec<_>>()
+				.join(" ")
+		);
 
-			println!(concat!(
-				"Known profiles: debug debug-mountain debug-electron ",
-				"debug-electron-compiled debug-mountain-compiled ",
-				"production release web-browser bundler-preparation ",
-				"swc-bundle oxc-bundle",
-			));
-
-			Err(Enum::Refused(format!("unknown profile: {}", Name)))
-		},
+		return Err(Enum::Refused(format!("unknown profile: {}", Name)));
 	}
+
+	println!("Profile '{}' is valid", Name);
+
+	println!();
+
+	Show(LandRoot, Some(Name))
 }
 
 /// List every workbench.
