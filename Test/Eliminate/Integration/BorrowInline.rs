@@ -1,6 +1,5 @@
-//! Integration test: borrow initialisers and borrows of inline temporaries.
-//! The critical compile check: rustc confirms the temporary lifetime is
-//! sufficient in the `BorrowOfInlineExpr` case.
+//! Integration test: a borrow initialiser (`&FOO`) is a plain reference and
+//! is inlined; a method-call initialiser (`Base.join(...)`) is kept.
 
 #![allow(
 	non_snake_case,
@@ -21,13 +20,9 @@ fn BorrowInlined() {
 	);
 }
 
-/// The transformed code creates a temporary `PathBuf` via `.join()` and
-/// immediately borrows it.  The temporary lives for the entire statement,
-/// which is long enough for `create_dir_all`.  This COMPILE test proves that
-/// rustc agrees with the transform.
 #[test]
 fn BorrowOfInlineExprCompiles() {
-	super::assert_eliminates_and_compiles(
+	super::assert_unchanged(
 		r#"
             use std::path::PathBuf;
             pub fn Fn(Base: &PathBuf) -> std::io::Result<()> {
@@ -38,16 +33,5 @@ fn BorrowOfInlineExprCompiles() {
                 Ok(())
             }
         "#,
-		r#"
-            use std::path::PathBuf;
-            pub fn Fn(Base: &PathBuf) -> std::io::Result<()> {
-                std::fs::create_dir_all(&Base.join("window1"))?;
-
-                Ok(())
-            }
-        "#,
-		// No preamble - the snippet already imports PathBuf at the top.
-		"",
-		"BorrowInline__BorrowOfInlineExprCompiles",
 	);
 }

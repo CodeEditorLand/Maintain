@@ -1,4 +1,5 @@
-//! Integration test: binding inlined as match scrutinee.
+//! Integration test: method-call and match initialisers are kept - neither is
+//! a plain name.
 
 #![allow(
 	non_snake_case,
@@ -11,7 +12,7 @@
 
 #[test]
 fn OptionBindingIntoMatchScrutinee() {
-	super::assert_eliminates_and_compiles(
+	super::assert_unchanged(
 		r#"fn f(items: &[u64]) -> Result<u64, String> {
             let TermID = items.iter().copied().find(|x| *x > 0);
             match TermID {
@@ -19,21 +20,12 @@ fn OptionBindingIntoMatchScrutinee() {
                 _ => Err("invalid id".into()),
             }
         }"#,
-		r#"fn f(items: &[u64]) -> Result<u64, String> {
-            match items.iter().copied().find(|x| *x > 0) {
-                Some(ID) if ID > 0 => Ok(ID),
-                _ => Err("invalid id".into()),
-            }
-        }"#,
-		"",
-		"MatchScrutinee__OptionBindingIntoMatchScrutinee",
 	);
 }
 
 #[test]
 fn MatchArmWithEarlyReturnInlined() {
-	// A `return` inside a match arm that is a sub-expression of `Ok(...)`.
-	super::assert_eliminates_and_compiles(
+	super::assert_unchanged(
 		r#"fn f(x: Option<i32>) -> Result<i32, ()> {
             let Key = match x {
                 Some(K) => K,
@@ -41,13 +33,5 @@ fn MatchArmWithEarlyReturnInlined() {
             };
             Ok(Key * 2)
         }"#,
-		r#"fn f(x: Option<i32>) -> Result<i32, ()> {
-            Ok((match x {
-                Some(K) => K,
-                None => return Ok(0),
-            }) * 2)
-        }"#,
-		"",
-		"MatchScrutinee__MatchArmWithEarlyReturnInlined",
 	);
 }

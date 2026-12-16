@@ -1,4 +1,4 @@
-//! Integration test: negated bool guard inlined into `if` condition.
+//! Integration test: a call initialiser is kept - a call is not a plain name.
 
 #![allow(
 	non_snake_case,
@@ -11,7 +11,7 @@
 
 #[test]
 fn NegatedBoolGuardInlined() {
-	super::assert_eliminates_and_compiles(
+	super::assert_unchanged(
 		r#"fn f(Scheme: &str) -> Result<(), String> {
             let IsKnown = ALLOWED.contains(&Scheme);
             if !IsKnown {
@@ -19,13 +19,5 @@ fn NegatedBoolGuardInlined() {
             }
             Ok(())
         }"#,
-		r#"fn f(Scheme: &str) -> Result<(), String> {
-            if !ALLOWED.contains(&Scheme) {
-                return Err("unknown scheme".into());
-            }
-            Ok(())
-        }"#,
-		"static ALLOWED: &[&str] = &[\"http\", \"https\"];",
-		"NegatedBool__NegatedBoolGuardInlined",
 	);
 }

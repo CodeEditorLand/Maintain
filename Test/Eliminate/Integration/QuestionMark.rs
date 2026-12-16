@@ -1,5 +1,5 @@
-//! Integration test: `?` operator in the initialiser is safely inlined.
-//! Async functions compile under --crate-type=lib without an executor.
+//! Integration test: a `?`/method-call initialiser is kept - a method call is
+//! not a plain name.
 
 #![allow(
 	non_snake_case,
@@ -12,7 +12,7 @@
 
 #[test]
 fn QuestionMarkInlined() {
-	super::assert_eliminates_and_compiles(
+	super::assert_unchanged(
 		r#"
             async fn f() -> Result<(), String> {
                 let X = foo().map_err(|e: String| e)?;
@@ -22,14 +22,5 @@ fn QuestionMarkInlined() {
                 Ok(())
             }
         "#,
-		r#"
-            async fn f() -> Result<(), String> {
-                bar(foo().map_err(|e: String| e)?);
-
-                Ok(())
-            }
-        "#,
-		"fn foo() -> Result<u32, String> { Ok(0) } fn bar(_: u32) {}",
-		"QuestionMark__QuestionMarkInlined",
 	);
 }

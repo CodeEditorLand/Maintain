@@ -1,5 +1,5 @@
-//! Integration test: binding inlined into an `if` guard condition.
-//! Async compile test proves rustc accepts `.await?` in that position.
+//! Integration test: a call/await initialiser is kept - a call is not a plain
+//! name.
 
 #![allow(
 	non_snake_case,
@@ -12,7 +12,7 @@
 
 #[test]
 fn InlineIntoIfGuard() {
-	super::assert_eliminates_and_compiles(
+	super::assert_unchanged(
 		r#"async fn f(val: u32) -> Result<(), String> {
             let Status = check(val).await.map_err(|e: String| e)?;
             if Status {
@@ -21,14 +21,5 @@ fn InlineIntoIfGuard() {
                 Err("failed".into())
             }
         }"#,
-		r#"async fn f(val: u32) -> Result<(), String> {
-            if check(val).await.map_err(|e: String| e)? {
-                Ok(())
-            } else {
-                Err("failed".into())
-            }
-        }"#,
-		"async fn check(_: u32) -> Result<bool, String> { Ok(true) }",
-		"IfGuard__InlineIntoIfGuard",
 	);
 }

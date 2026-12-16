@@ -74,18 +74,15 @@ fn assert_unchanged(Input:&str) {
 /// (1) A plain literal is inlined at its single use site.
 #[test]
 fn SimpleInline() {
-	assert_eliminates(
-		r#"fn f() { let X = 5; println!("{}", X); }"#,
-		r#"fn f() { println!("{}", 5); }"#,
-	);
+	assert_eliminates("fn f() { let X = 5; g(X); }", "fn f() { g(5); }");
 }
 
 /// (2) Chained single-use bindings collapse over two passes.
 #[test]
 fn ChainInline() {
 	assert_eliminates(
-		"fn f() { let A = 1; let B = A + 1; g(B); }",
-		"fn f() { g(1 + 1); }",
+		"fn f() { let A = 1; let B = A; g(B); }",
+		"fn f() { g(1); }",
 	);
 }
 
@@ -99,60 +96,48 @@ fn ShadowFirstThenInline() {
 	);
 }
 
-/// (9) Binary expression gets parentheses when placed as a binary operand.
+/// (9) A binary expression initialiser is kept - an operator is not a plain
+///     name.
 #[test]
 fn BinaryExprParens() {
-	assert_eliminates(
-		"fn f() { let X = A + B; let _ = Y * X; }",
-		"fn f() { let _ = Y * (A + B); }",
-	);
+	assert_unchanged("fn f() { let X = A + B; let _ = Y * X; }");
 }
 
-/// Function-argument position does NOT get extra parentheses.
+/// A binary initialiser in argument position is kept.
 #[test]
 fn BinaryExprNoParensInFnArg() {
-	assert_eliminates(
-		"fn f() { let X = A + B; foo(X); }",
-		"fn f() { foo(A + B); }",
-	);
+	assert_unchanged("fn f() { let X = A + B; foo(X); }");
 }
 
-/// (10) The `?` operator in the initialiser is safely inlined.
+/// (10) A `?`/method-call initialiser is kept.
 #[test]
 fn QuestionMarkInlined() {
-	assert_eliminates(
+	assert_unchanged(
 		"async fn f() -> Result<(), E> { let X = foo().map_err(|e| e)?; \
 		 bar(X); Ok(()) }",
-		"async fn f() -> Result<(), E> { bar(foo().map_err(|e| e)?); Ok(()) }",
 	);
 }
 
-/// (11) Struct literal initialiser is inlined.
+/// (11) A struct-literal initialiser is kept.
 #[test]
 fn StructInlined() {
-	assert_eliminates(
-		"fn f() { let Opts = MyOpts { a: 1, b: 2 }; call(Opts); }",
-		"fn f() { call(MyOpts { a: 1, b: 2 }); }",
-	);
+	assert_unchanged("fn f() { let Opts = MyOpts { a: 1, b: 2 }; call(Opts); }");
 }
 
-/// (12) `json!` macro call is inlined.
+/// (12) A macro-call initialiser is kept - no inlining across macro
+///      boundaries.
 #[test]
 fn JSONMacroInlined() {
-	assert_eliminates(
+	assert_unchanged(
 		r#"fn f() { let Dto = json!({ "k": val }); call(Dto); }"#,
-		r#"fn f() { call(json!({ "k": val })); }"#,
 	);
 }
 
-/// (13) URL-parsing two-step pattern - the primary motivating example.
-///      Pass 1: URI (str) -> inlined into URL::parse.
-///      Pass 2: DocumentURI (URL) -> inlined into ProvideCodeLenses call.
+/// (13) URL-parsing two-step pattern: method calls are kept.
 #[test]
 fn URLPatternInlined() {
-	assert_eq!(
-		transform(
-			r#"
+	assert_unchanged(
+		r#"
         pub async fn Fn(
             Service: &CocoonServiceImpl,
 
@@ -170,52 +155,22 @@ fn URLPatternInlined() {
             }
         }
 
-    "#
-		),
-		norm(
-			r#"
-        pub async fn Fn(
-            Service: &CocoonServiceImpl,
-
-            Request: ProvideCodeLensesRequest,
-        ) -> Result<Response<ProvideCodeLensesResponse>, Status> {
-            match Service
-                .environment
-                .ProvideCodeLenses(
-                    URL::parse(
-                        Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or(""),
-                    )
-                    .map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?,
-                )
-                .await
-            {
-                Ok(_) => Ok(Response::new(ProvideCodeLensesResponse::default())),
-
-                Err(Error) => Err(Status::internal(format!("Code lenses failed: {}", Error))),
-            }
-        }
-
-    "#
-		)
+    "#,
 	);
 }
 
-/// (14) `match` expression initialiser is inlined.
+/// (14) A `match` initialiser is kept.
 #[test]
 fn MatchExprInlined() {
-	assert_eliminates(
+	assert_unchanged(
 		"fn f() { let R = match x { 1 => true, _ => false }; use_result(R); }",
-		"fn f() { use_result(match x { 1 => true, _ => false }); }",
 	);
 }
 
-/// (15) Block expression initialiser is inlined.
+/// (15) A block initialiser is kept.
 #[test]
 fn BlockExprInlined() {
-	assert_eliminates(
-		"fn f() { let V = { compute() }; g(V); }",
-		"fn f() { g({ compute() }); }",
-	);
+	assert_unchanged("fn f() { let V = { compute() }; g(V); }");
 }
 
 /// (16) Type annotation on the let binding is kept: the annotation is not
@@ -258,15 +213,11 @@ fn BorrowInlined() {
 /// (21) Both `DocURI` and `PositionDTO_` are single-use - both are eliminated.
 #[test]
 fn PositionDtoInlined() {
-	assert_eliminates(
+	assert_unchanged(
 		r#"async fn f() -> Result<(), E> {
             let DocURI = parse_uri()?;
             let PositionDTO_ = PositionDTO { LineNumber: 0, Column: 0 };
             env.ProvideHover(DocURI, PositionDTO_).await?;
-            Ok(())
-        }"#,
-		r#"async fn f() -> Result<(), E> {
-            env.ProvideHover(parse_uri()?, PositionDTO { LineNumber: 0, Column: 0 }).await?;
             Ok(())
         }"#,
 	);
@@ -308,10 +259,7 @@ fn MacroDoubleReferenceKept() {
 ///     the closure body) is conservatively kept.
 #[test]
 fn ClosureCaptureKept() {
-	assert_eliminates(
-		"fn f() { let X = heavy(); let F = move || X; call(F); }",
-		"fn f() { let X = heavy(); call(move || X); }",
-	);
+	assert_unchanged("fn f() { let X = heavy(); let F = move || X; call(F); }");
 }
 
 /// (22) Initialiser exceeding `MaxSize` is kept.
@@ -373,7 +321,7 @@ fn Idempotent() {
 	let ResolvedOptions = Options::Struct::Default();
 
 	let First = Transform::Preserve::Fn(
-		r#"fn f() { let X = 5; println!("{}", X); }"#,
+		r#"fn f() { let X = 5; g(X); }"#,
 		&ResolvedOptions,
 	)
 	.unwrap()
@@ -431,7 +379,7 @@ fn AttributedLetKeptByDefault() {
 
 #[test]
 fn MountainDataStringIntoJSONMacro() {
-	assert_eliminates(
+	assert_unchanged(
 		r#"pub async fn Fn(
             Service: &CocoonServiceImpl,
 
@@ -446,24 +394,12 @@ fn MountainDataStringIntoJSONMacro() {
 
             Ok(Response::new(AcceptTerminalProcessDataResponse {}))
         }"#,
-		r#"pub async fn Fn(
-            Service: &CocoonServiceImpl,
-
-            Request: AcceptTerminalProcessDataRequest,
-        ) -> Result<Response<AcceptTerminalProcessDataResponse>, Status> {
-            let _ = Service
-                .environment
-                .ApplicationHandle
-                .emit("sky://terminal/data", json!({ "id": Request.terminal_id, "data": String::from_utf8_lossy(&Request.data).to_string() }));
-
-            Ok(Response::new(AcceptTerminalProcessDataResponse {}))
-        }"#,
 	);
 }
 
 #[test]
 fn MountainContextDtoIntoFnArg() {
-	assert_eliminates(
+	assert_unchanged(
 		r#"pub async fn Fn(
             Service: &CocoonServiceImpl,
 
@@ -481,66 +417,35 @@ fn MountainContextDtoIntoFnArg() {
                 Err(E) => Err(Status::internal(E.to_string())),
             }
         }"#,
-		r#"pub async fn Fn(
-            Service: &CocoonServiceImpl,
-
-            Request: ProvideReferencesRequest,
-        ) -> Result<Response<ProvideReferencesResponse>, Status> {
-            match Service.environment.ProvideReferences(
-                parse_uri(&Request)?,
-
-                build_position(&Request),
-
-                json!({ "includeDeclaration": true }),
-            ).await {
-                Ok(_) => Ok(Response::new(ProvideReferencesResponse::default())),
-
-                Err(E) => Err(Status::internal(E.to_string())),
-            }
-        }"#,
 	);
 }
 
 #[test]
 fn CastExprInlined() {
-	assert_eliminates(
-		"fn f() { let Code = raw_val() as i32; app_exit(Code); }",
-		"fn f() { app_exit(raw_val() as i32); }",
-	);
+	assert_unchanged("fn f() { let Code = raw_val() as i32; app_exit(Code); }");
 }
 
 #[test]
 fn CastExprNeedsParen() {
-	assert_eliminates(
-		"fn f() { let X = val() as u16; let _ = X + 1; }",
-		"fn f() { let _ = (val() as u16) + 1; }",
-	);
+	assert_unchanged("fn f() { let X = val() as u16; let _ = X + 1; }");
 }
 
 #[test]
 fn DerefOnceLockIntoJSONMacro() {
-	assert_eliminates(
+	assert_unchanged(
 		r#"fn f() {
             let Dark = *DARK_MODE.get_or_init(detect_dark_mode);
             Ok(json!({ "dark": Dark, "highContrast": false }))
-        }"#,
-		r#"fn f() {
-            Ok(json!({ "dark": *DARK_MODE.get_or_init(detect_dark_mode), "highContrast": false }))
         }"#,
 	);
 }
 
 #[test]
 fn NegatedBoolGuardInlined() {
-	assert_eliminates(
+	assert_unchanged(
 		r#"fn f() {
             let IsKnown = ALLOWED.contains(&Scheme.as_str());
             if !IsKnown {
-                return Err("unknown scheme".into());
-            }
-        }"#,
-		r#"fn f() {
-            if !ALLOWED.contains(&Scheme.as_str()) {
                 return Err("unknown scheme".into());
             }
         }"#,
@@ -549,16 +454,10 @@ fn NegatedBoolGuardInlined() {
 
 #[test]
 fn OptionBindingIntoMatchScrutinee() {
-	assert_eliminates(
+	assert_unchanged(
 		r#"fn f(Response: &Value) -> Result<u64, String> {
             let TermID = Response.get("id").and_then(Value::as_u64);
             match TermID {
-                Some(ID) if ID > 0 => Ok(ID),
-                _ => Err("invalid id".into()),
-            }
-        }"#,
-		r#"fn f(Response: &Value) -> Result<u64, String> {
-            match Response.get("id").and_then(Value::as_u64) {
                 Some(ID) if ID > 0 => Ok(ID),
                 _ => Err("invalid id".into()),
             }
@@ -568,7 +467,7 @@ fn OptionBindingIntoMatchScrutinee() {
 
 #[test]
 fn ChainIntoMatchDiscriminant() {
-	assert_eliminates(
+	assert_unchanged(
 		r#"fn f(Options: &Value) -> MessageKind {
             let DialogType = M!(Options
                 .get("type")
@@ -582,25 +481,12 @@ fn ChainIntoMatchDiscriminant() {
             };
             Kind
         }"#,
-		r#"fn f(Options: &Value) -> MessageKind {
-            match M!(Options
-                .get("type")
-                .and_then(Value::as_str)
-                .map(|S| S.to_lowercase())
-                |> Default)
-                .as_str()
-            {
-                "warning" => MessageKind::Warning,
-                "error"   => MessageKind::Error,
-                _         => MessageKind::Info,
-            }
-        }"#,
 	);
 }
 
 #[test]
 fn ClosureLocalBindingsInlined() {
-	assert_eliminates(
+	assert_unchanged(
 		r#"fn f(Items: &[Value]) -> Vec<TreeItem> {
             Items
                 .iter()
@@ -610,17 +496,6 @@ fn ClosureLocalBindingsInlined() {
                     let Label  = Item.get("label").and_then(Value::as_str).unwrap_or("").to_string();
 
                     TreeItem { handle: Handle, label: Label }
-                })
-                .collect()
-        }"#,
-		r#"fn f(Items: &[Value]) -> Vec<TreeItem> {
-            Items
-                .iter()
-                .map(|Item| {
-                    TreeItem {
-                        handle: Item.get("handle").and_then(Value::as_str).unwrap_or("").to_string(),
-                        label: Item.get("label").and_then(Value::as_str).unwrap_or("").to_string(),
-                    }
                 })
                 .collect()
         }"#,
@@ -658,12 +533,12 @@ fn LoopBodySingleUseInlined() {
 		r#"fn f(v: &[i32]) {
             let Label = "item";
             for _ in v {
-                println!("{}", Label);
+                g(Label);
             }
         }"#,
 		r#"fn f(v: &[i32]) {
             for _ in v {
-                println!("{}", "item");
+                g("item");
             }
         }"#,
 	);
@@ -673,11 +548,11 @@ fn LoopBodySingleUseInlined() {
 fn ShorthandFieldBecomesExplicit() {
 	assert_eliminates(
 		r#"fn f() {
-            let Holes = 1 + 2;
+            let Holes = 5;
             Out.push(Type { Holes });
         }"#,
 		r#"fn f() {
-            Out.push(Type { Holes: 1 + 2 });
+            Out.push(Type { Holes: 5 });
         }"#,
 	);
 }
@@ -686,11 +561,11 @@ fn ShorthandFieldBecomesExplicit() {
 fn ReceiverOperandWrapped() {
 	assert_eliminates(
 		r#"fn f() {
-            let X = 1 + 2;
+            let X = &a;
             let _ = X.to_string();
         }"#,
 		r#"fn f() {
-            let _ = (1 + 2).to_string();
+            let _ = (&a).to_string();
         }"#,
 	);
 }
@@ -699,11 +574,11 @@ fn ReceiverOperandWrapped() {
 fn FieldBaseOperandWrapped() {
 	assert_eliminates(
 		r#"fn f() {
-            let X = 1 + 2;
+            let X = &a;
             let _ = X.Foo;
         }"#,
 		r#"fn f() {
-            let _ = (1 + 2).Foo;
+            let _ = (&a).Foo;
         }"#,
 	);
 }
@@ -712,11 +587,11 @@ fn FieldBaseOperandWrapped() {
 fn IndexOperandWrapped() {
 	assert_eliminates(
 		r#"fn f() {
-            let X = 1 + 2;
+            let X = &a;
             let _ = X[0];
         }"#,
 		r#"fn f() {
-            let _ = (1 + 2)[0];
+            let _ = (&a)[0];
         }"#,
 	);
 }
@@ -725,11 +600,11 @@ fn IndexOperandWrapped() {
 fn TryOperandWrapped() {
 	assert_eliminates(
 		r#"fn f() -> Result<i32, ()> {
-            let X = 1 + 2;
+            let X = &a;
             let _ = X?;
         }"#,
 		r#"fn f() -> Result<i32, ()> {
-            let _ = (1 + 2)?;
+            let _ = (&a)?;
         }"#,
 	);
 }
@@ -738,11 +613,11 @@ fn TryOperandWrapped() {
 fn CastOperandWrapped() {
 	assert_eliminates(
 		r#"fn f() {
-            let X = 1 + 2;
+            let X = &a;
             let _ = X as u64;
         }"#,
 		r#"fn f() {
-            let _ = (1 + 2) as u64;
+            let _ = (&a) as u64;
         }"#,
 	);
 }
@@ -751,11 +626,11 @@ fn CastOperandWrapped() {
 fn ReferenceOperandWrapped() {
 	assert_eliminates(
 		r#"fn f() {
-            let X = 1 + 2;
+            let X = &a;
             let _ = &X;
         }"#,
 		r#"fn f() {
-            let _ = &(1 + 2);
+            let _ = &(&a);
         }"#,
 	);
 }
@@ -772,20 +647,14 @@ fn NonAdjacentCallKept() {
 }
 
 #[test]
-fn MatchOperandWrapped() {
+fn ReferenceBinaryOperandWrapped() {
 	assert_eliminates(
-		r#"fn f(x: Option<i32>) -> bool {
-            let Key = match x {
-                Some(K) => K,
-                None => 0,
-            };
-            Key == 2
+		r#"fn f() {
+            let X = &a;
+            let _ = Y * X;
         }"#,
-		r#"fn f(x: Option<i32>) -> bool {
-            (match x {
-                Some(K) => K,
-                None => 0,
-            }) == 2
+		r#"fn f() {
+            let _ = Y * (&a);
         }"#,
 	);
 }

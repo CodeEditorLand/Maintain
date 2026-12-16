@@ -25,8 +25,6 @@
 //! `ExprToTokenStream`, `SubstituteInTokenStream` and `IsTargetIdentifier`
 //! are the replacement walk this file alone performs.
 
-use proc_macro2::{Group, TokenStream, TokenTree};
-use quote::ToTokens;
 use syn::{
 	Expr,
 	Stmt,
@@ -34,12 +32,7 @@ use syn::{
 };
 
 use crate::Eliminate::Options;
-use super::{
-	Count,
-	Eligible,
-	Find::{Has_Top_Comma, Safe_Ident, Safe_Macro},
-	Paren,
-};
+use super::{Count, Eligible, Paren};
 
 /// Remove every eligible binding from a parsed file, inner blocks first.
 pub fn Fn(AST:&mut syn::File, Options:&Options::Struct) -> bool {
@@ -396,74 +389,6 @@ impl<'a> VisitMut for Substitutor<'a> {
 		visit_mut::visit_field_value_mut(self, Node);
 	}
 
-	/// Substitute inside a macro's token stream. The default visit does not
-	/// descend into `Macro::tokens`.
-	fn visit_expr_macro_mut(&mut self, Node:&mut syn::ExprMacro) {
-		match self.Substituted {
-			true => return,
-
-			false => {},
-		}
-
-		match Safe_Macro(&Node.mac.path) && !Has_Top_Comma(self.Replacement) {
-			false => return,
-
-			true => {},
-		}
-
-		let Replacement = ExprToTokenStream(self.Replacement);
-
-		let (Tokens, Found) = SubstituteInTokenStream(
-			Node.mac.tokens.clone(),
-			self.Target,
-			&Replacement,
-		);
-
-		match Found {
-			true => {
-				Node.mac.tokens = Tokens;
-
-				self.Substituted = true;
-			},
-
-			false => {},
-		}
-	}
-
-	/// A top-level macro statement is never routed through the expression
-	/// visitor, so the same substitution is mirrored here.
-	fn visit_stmt_macro_mut(&mut self, Node:&mut syn::StmtMacro) {
-		match self.Substituted {
-			true => return,
-
-			false => {},
-		}
-
-		match Safe_Macro(&Node.mac.path) && !Has_Top_Comma(self.Replacement) {
-			false => return,
-
-			true => {},
-		}
-
-		let Replacement = ExprToTokenStream(self.Replacement);
-
-		let (Tokens, Found) = SubstituteInTokenStream(
-			Node.mac.tokens.clone(),
-			self.Target,
-			&Replacement,
-		);
-
-		match Found {
-			true => {
-				Node.mac.tokens = Tokens;
-
-				self.Substituted = true;
-			},
-
-			false => {},
-		}
-	}
-
 	// Skip an inner block that shadows the target, mirroring the count.
 	fn visit_block_mut(&mut self, Block:&mut syn::Block) {
 		match Count::Block_Shadows(&Block.stmts, self.Target) {
@@ -481,79 +406,6 @@ impl<'a> VisitMut for Substitutor<'a> {
 			false => visit_mut::visit_expr_closure_mut(self, Node),
 		}
 	}
-}
-
-/// The token stream an expression renders to.
-fn ExprToTokenStream(E:&Expr) -> TokenStream {
-	let mut Tokens = TokenStream::new();
-
-	E.to_tokens(&mut Tokens);
-
-	Tokens
-}
-
-/// Replace the first matching identifier token, descending into groups.
-///
-/// An identifier in an interpolation, field or path position (`#x`, `$x`,
-/// `.x`, `::x`, `'x`, `@x`) is skipped: replacing it with an expression
-/// would break the macro's own grammar (`quote!`, `macro_rules!`).
-fn SubstituteInTokenStream(
-	Tokens:TokenStream,
-
-	Target:&str,
-
-	Replacement:&TokenStream,
-) -> (TokenStream, bool) {
-	let Trees:Vec<TokenTree> = Tokens.into_iter().collect();
-
-	let mut Result:Vec<TokenTree> = Vec::new();
-
-	let mut Found = false;
-
-	for (Index, Tree) in Trees.iter().enumerate() {
-		match Found {
-			true => {
-				Result.push(Tree.clone());
-
-				continue;
-			},
-
-			false => {},
-		}
-
-		match Tree {
-			TokenTree::Ident(Identifier)
-				if Identifier == Target && Safe_Ident(&Trees, Index) =>
-			{
-				Result.extend(Replacement.clone());
-
-				Found = true;
-			},
-
-			TokenTree::Group(Group) => {
-				let (Stream, Inner) = SubstituteInTokenStream(
-					Group.stream(),
-					Target,
-					Replacement,
-				);
-
-				match Inner {
-					true => Found = true,
-
-					false => {},
-				}
-
-				Result.push(TokenTree::Group(proc_macro2::Group::new(
-					Group.delimiter(),
-					Stream,
-				)));
-			},
-
-			Other => Result.push(Other.clone()),
-		}
-	}
-
-	(Result.into_iter().collect(), Found)
 }
 
 /// Whether the expression is a bare path naming the target.

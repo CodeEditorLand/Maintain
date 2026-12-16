@@ -1,5 +1,4 @@
 //! Integration test: plain literal inlined at its single use site.
-//! Compile target: fn f() { println!("{}", 5); }
 
 #![allow(
 	non_snake_case,
@@ -13,8 +12,8 @@
 #[test]
 fn SimpleInline() {
 	super::assert_eliminates_and_compiles(
-		r#"fn f() { let X = 5; println!("{}", X); }"#,
-		r#"fn f() { println!("{}", 5); }"#,
+		r#"fn f() -> i32 { let X = 5; X }"#,
+		r#"fn f() -> i32 { 5 }"#,
 		"",
 		"Simple__SimpleInline",
 	);

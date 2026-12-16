@@ -1,6 +1,5 @@
-//! Integration test: bindings local to a closure body are each eliminated,
-//! collapsing the closure to a direct struct expression.
-//! The function return type anchors type inference for `.collect()`.
+//! Integration test: call/method/macro initialisers inside a closure body are
+//! kept - none is a plain name.
 
 #![allow(
 	non_snake_case,
@@ -13,7 +12,7 @@
 
 #[test]
 fn ClosureLocalBindingsInlined() {
-	super::assert_eliminates_and_compiles(
+	super::assert_unchanged(
 		r#"fn f(items: &[u32]) -> Vec<Item> {
             items
                 .iter()
@@ -26,18 +25,5 @@ fn ClosureLocalBindingsInlined() {
                 })
                 .collect()
         }"#,
-		r#"fn f(items: &[u32]) -> Vec<Item> {
-            items
-                .iter()
-                .map(|val| {
-                    Item {
-                        handle: val.to_string(),
-                        label: format!("item-{}", val),
-                    }
-                })
-                .collect()
-        }"#,
-		"struct Item { handle: String, label: String }",
-		"ClosureLocal__ClosureLocalBindingsInlined",
 	);
 }

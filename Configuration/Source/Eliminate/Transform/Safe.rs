@@ -31,12 +31,13 @@ pub fn Fn(E:&Expr, MaxSize:usize) -> bool {
 	NodeCount(E) <= MaxSize && !ContainsUnsafe(E)
 }
 
-/// Whether an expression can move across a statement without changing what
-/// runs or in what order.
+/// Whether an expression is a plain name or literal: a variable, const,
+/// definition, function item, literal, a field of one, a parenthesised one or
+/// a reference to one.
 ///
-/// Only expressions that read no call, no method, no macro, no index and no
-/// block are pure; anything else stays where the author wrote it when the use
-/// site is not the immediately following statement.
+/// Anything that calls, indexes, constructs a temporary, branches or opens a
+/// block is refused: inlining it can shorten a temporary's lifetime or
+/// reorder its effects.
 pub fn Pure(E:&Expr) -> bool {
 	let mut Detector = EffectDetector { Pure:true };
 
@@ -45,7 +46,8 @@ pub fn Pure(E:&Expr) -> bool {
 	Detector.Pure
 }
 
-/// The visitor that refuses every expression form that can act or fail.
+/// The visitor that refuses every expression form that can act, borrow a
+/// temporary or fail.
 struct EffectDetector {
 	Pure:bool,
 }
@@ -66,60 +68,6 @@ impl<'ast> Visit<'ast> for EffectDetector {
 			Expr::Paren(Paren) => self.visit_expr(&Paren.expr),
 
 			Expr::Reference(Reference) => self.visit_expr(&Reference.expr),
-
-			Expr::Cast(Cast) => self.visit_expr(&Cast.expr),
-
-			Expr::Unary(Unary) => self.visit_expr(&Unary.expr),
-
-			Expr::Binary(Binary) => {
-				self.visit_expr(&Binary.left);
-
-				self.visit_expr(&Binary.right);
-			},
-
-			Expr::Tuple(Tuple) => {
-				for Each in &Tuple.elems {
-					self.visit_expr(Each);
-				}
-			},
-
-			Expr::Array(Array) => {
-				for Each in &Array.elems {
-					self.visit_expr(Each);
-				}
-			},
-
-			Expr::Repeat(Repeat) => {
-				self.visit_expr(&Repeat.expr);
-
-				self.visit_expr(&Repeat.len);
-			},
-
-			Expr::Range(Range) => {
-				match &Range.start {
-					Some(Each) => self.visit_expr(Each),
-
-					None => {},
-				}
-
-				match &Range.end {
-					Some(Each) => self.visit_expr(Each),
-
-					None => {},
-				}
-			},
-
-			Expr::Struct(Struct) => {
-				for Field in &Struct.fields {
-					self.visit_expr(&Field.expr);
-				}
-
-				match &Struct.rest {
-					Some(Each) => self.visit_expr(Each),
-
-					None => {},
-				}
-			},
 
 			_ => self.Pure = false,
 		}

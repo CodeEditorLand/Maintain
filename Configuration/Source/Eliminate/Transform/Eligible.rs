@@ -50,13 +50,13 @@ pub fn Fn(Block:&syn::Block, Options:&Options::Struct) -> Vec<Struct> {
 			false => continue,
 		}
 
-		// `--Strict`: only a pure initialiser may move; a call, method,
-		// macro or block can create a temporary whose borrow a use site
-		// relies on, and inlining it shortens that lifetime.
-		match Options.Strict && !Safe::Pure(&Candidate.Initializer) {
-			true => continue,
+		// Only a plain name or literal may move: a call, method, macro,
+		// operator, constructor or block can create a temporary whose borrow
+		// a use site relies on, and inlining it shortens that lifetime.
+		match Safe::Pure(&Candidate.Initializer) {
+			true => {},
 
-			false => {},
+			false => continue,
 		}
 
 		let StmtsAfter = &Block.stmts[Candidate.StmtIndex + 1..];
@@ -74,15 +74,6 @@ pub fn Fn(Block:&syn::Block, Options:&Options::Struct) -> Vec<Struct> {
 		}
 
 		let Site = Site::Fn(StmtsAfter, &Candidate.Identifier);
-
-		// Only the statement that immediately follows the binding is a
-		// safe target unless the initialiser is pure: moving a call past
-		// another statement can reorder its side effects.
-		match Site != 0 && !Safe::Pure(&Candidate.Initializer) {
-			true => continue,
-
-			false => {},
-		}
 
 		match Live::Fn(&Candidate.Initializer, &StmtsAfter[..Site]) {
 			true => {},

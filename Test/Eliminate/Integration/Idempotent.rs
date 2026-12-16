@@ -8,7 +8,7 @@ fn Idempotent() {
 	let ResolvedOptions = Options::Struct::Default();
 
 	let First = Transform::Preserve::Fn(
-		r#"fn f() { let X = 5i32; println!("{}", X); }"#,
+		r#"fn f() -> i32 { let X = 5i32; X }"#,
 		&ResolvedOptions,
 	)
 	.unwrap()

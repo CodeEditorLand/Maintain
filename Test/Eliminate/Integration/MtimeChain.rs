@@ -1,6 +1,5 @@
-//! Integration test: long method-chain binding inlined into a struct field.
-//! Mirrors Stat.rs: MTime used only as the `mtime` field; Metadata stays
-//! because it is used four times.
+//! Integration test: a method-chain initialiser is kept - a method call is
+//! not a plain name.
 
 #![allow(
 	non_snake_case,
@@ -13,7 +12,7 @@
 
 #[test]
 fn MtimeChainIntoStructField() {
-	super::assert_eliminates_and_compiles(
+	super::assert_unchanged(
 		r#"fn stat(data: &[u64]) -> Report {
             let MTime = data
                 .iter()
@@ -26,19 +25,10 @@ fn MtimeChainIntoStructField() {
                 mtime: MTime,
             }
         }"#,
-		r#"fn stat(data: &[u64]) -> Report {
-            Report {
-                count: data.len() as u64,
-                mtime: data.iter().copied().filter(|x| *x > 0).max().unwrap_or(0),
-            }
-        }"#,
-		"struct Report { count: u64, mtime: u64 }",
-		"MtimeChain__MtimeChainIntoStructField",
 	);
 }
 
-/// `Metadata` is multi-use (count + is_file + mtime chain); only `MTime`
-/// is single-use and gets inlined.
+/// `Metadata` is multi-use (count + is_file + mtime chain); nothing is inlined.
 #[test]
 fn MultiUseDataKept() {
 	super::assert_unchanged_and_compiles(

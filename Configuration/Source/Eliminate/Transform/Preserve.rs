@@ -70,29 +70,20 @@ mod Tests {
 	fn KeepsTheAuthorsFormatting() {
 		assert_eq!(
 			Fn(
-				"fn f() {\n	let X = 5;\n	println!(\"{}\", X);\n}\n",
+				"fn f() {\n	let X = 5;\n	g(X);\n}\n",
 				&Options::Struct::Default()
 			)
 			.expect("transform"),
-			Some("fn f() {\n	println!(\"{}\", 5);\n}\n".to_string())
+			Some("fn f() {\n	g(5);\n}\n".to_string())
 		);
 	}
 
 	#[test]
-	fn InlinesIntoAMatchScrutinee() {
+	fn InlinesIntoIfScrutinee() {
 		let Input = concat!(
 			"fn f() {\n",
-			"	let TextValue = M!(Parameter |> Key(\"value\") |> Texted);\n",
-			"\n",
-			"	let CoalesceEnqueued = match TextValue {\n",
-			"		Some(Text) => {\n",
-			"			Call(Text.to_string())\n",
-			"		},\n",
-			"\n",
-			"		None => false,\n",
-			"	};\n",
-			"\n",
-			"	if CoalesceEnqueued {\n",
+			"	let Flag = true;\n",
+			"	if Flag {\n",
 			"		return;\n",
 			"	}\n",
 			"}\n",
@@ -100,15 +91,7 @@ mod Tests {
 
 		let Expected = concat!(
 			"fn f() {\n",
-			"\n",
-			"\n",
-			"	if match M!(Parameter |> Key(\"value\") |> Texted) {\n",
-			"		Some(Text) => {\n",
-			"			Call(Text.to_string())\n",
-			"		},\n",
-			"\n",
-			"		None => false,\n",
-			"	} {\n",
+			"	if true {\n",
 			"		return;\n",
 			"	}\n",
 			"}\n",
@@ -124,7 +107,7 @@ mod Tests {
 	fn ShorthandFieldGetsItsColon() {
 		let Input = concat!(
 			"fn f() {\n",
-			"	let Holes = 1 + 2;\n",
+			"	let Holes = 5;\n",
 			"	Out.push(Type {\n",
 			"		Holes,\n",
 			"	});\n",
@@ -134,7 +117,7 @@ mod Tests {
 		let Expected = concat!(
 			"fn f() {\n",
 			"	Out.push(Type {\n",
-			"		Holes: 1 + 2,\n",
+			"		Holes: 5,\n",
 			"	});\n",
 			"}\n",
 		);
@@ -149,12 +132,13 @@ mod Tests {
 	fn WrapsAReceiverOperand() {
 		let Input = concat!(
 			"fn f() {\n",
-			"	let X = 1 + 2;\n",
+			"	let X = &a;\n",
 			"	X.to_string();\n",
 			"}\n",
 		);
 
-		let Expected = concat!("fn f() {\n", "	(1 + 2).to_string();\n", "}\n",);
+		let Expected =
+			concat!("fn f() {\n", "	(&a).to_string();\n", "}\n",);
 
 		assert_eq!(
 			Fn(Input, &Options::Struct::Default()).expect("transform"),

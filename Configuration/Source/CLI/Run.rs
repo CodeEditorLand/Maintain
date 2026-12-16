@@ -1204,8 +1204,6 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				Verbose:Argument.Verbose,
 
 				Reformat:Argument.Reformat,
-
-				Strict:Argument.Strict,
 			})
 		},
 
