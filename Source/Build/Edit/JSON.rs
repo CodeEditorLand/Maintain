@@ -100,13 +100,23 @@ pub fn Fn(
 				.entry("bundle")
 				.or_insert_with(|| JSONValue::Object(Default::default()))
 				.as_object_mut()
-				.unwrap();
+				.ok_or_else(|| {
+					Enum::IO(std::io::Error::new(
+						std::io::ErrorKind::InvalidData,
+						"JSON bundle is not an object",
+					))
+				})?;
 
 			let Bins = Bundle
 				.entry("externalBin")
 				.or_insert_with(|| JSONValue::Array(Default::default()))
 				.as_array_mut()
-				.unwrap();
+				.ok_or_else(|| {
+					Enum::IO(std::io::Error::new(
+						std::io::ErrorKind::InvalidData,
+						"JSON bundle.externalBin is not an array",
+					))
+				})?;
 
 			let AlreadyPresent =
 				Bins.iter().any(|Entry| Entry.as_str() == Some(Where));
