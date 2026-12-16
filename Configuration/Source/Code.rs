@@ -26,6 +26,7 @@
 //! - A name the store does not hold: an explicit hole with candidates, never a
 //!   guess.
 
+use FactoryMacro::T;
 use std::path::Path;
 
 /// Evaluate one code-mode line against the store; top-level `;` chains
@@ -429,9 +430,9 @@ fn Feature(Store:&Path, Rest:&str) -> Result<(), String> {
 		return Ok(());
 	};
 
-	let Capabilities = Store::Capability::Read(Store).unwrap_or_default();
+	let Capabilities = T!(Store::Capability::Read(Store) |> Default);
 
-	let Routes = Store::Route::Read(Store).unwrap_or_default();
+	let Routes = T!(Store::Route::Read(Store) |> Default);
 
 	let Capability = Capabilities
 		.iter()
@@ -529,7 +530,7 @@ fn When(Store:&Path, Rest:&str) -> Result<(), String> {
 }
 
 fn Resolve_Flag(Store:&Path, Flag:&str) -> Result<(), String> {
-	let Capabilities = Store::Capability::Read(Store).unwrap_or_default();
+	let Capabilities = T!(Store::Capability::Read(Store) |> Default);
 
 	let Feature = Flag.strip_prefix("land_cap_").unwrap_or(Flag);
 
@@ -537,13 +538,13 @@ fn Resolve_Flag(Store:&Path, Flag:&str) -> Result<(), String> {
 		.iter()
 		.find(|Each| Each.Feature == Feature || Each.Id == Feature);
 
-	let Subscriptions = Store::Subscription::Read(Store).unwrap_or_default();
+	let Subscriptions = T!(Store::Subscription::Read(Store) |> Default);
 
 	let Subscribed = Subscriptions
 		.iter()
 		.any(|Each| Each.Consumer == "Cfg" && Each.Detail == Flag);
 
-	let Rails = Store::Rail::Read(Store).unwrap_or_default();
+	let Rails = T!(Store::Rail::Read(Store) |> Default);
 
 	match Capability {
 		Some(One) => {

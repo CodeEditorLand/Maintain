@@ -23,6 +23,7 @@
 //! - Oscillation reported as success: a repeated state hash is a circular
 //!   dependency being surfaced, and it fails the verb.
 
+use FactoryMacro::T;
 use std::{collections::BTreeMap, fmt, path::Path};
 
 use Store::Table;
@@ -164,7 +165,7 @@ pub fn State(Store:&Path) -> Result<String, String> {
 	}
 
 	let Store_ =
-		(ReadOnly::Type::Open(Store)).map_err(|Each| format!("{Each}"))?;
+		T!(ReadOnly::Type::Open(Store) |> Text)?;
 
 	let mut Rows:BTreeMap<String, Vec<u8>> = BTreeMap::new();
 
@@ -179,7 +180,7 @@ pub fn State(Store:&Path) -> Result<String, String> {
 		Rows.insert(format!("artefact/{}", Each.0), Each.1);
 	}
 
-	for Each in Store_.Each(Table::Claim).unwrap_or_default() {
+	for Each in T!(Store_.Each(Table::Claim) |> Default) {
 		Rows.insert(format!("claim/{}", Each.0), Each.1);
 	}
 
@@ -208,8 +209,8 @@ fn Input(Facts:Option<&Path>) -> Result<String, String> {
 		None => Ok(String::new()),
 
 		Some(At) => {
-			let Bytes = (std::fs::read(At))
-				.map_err(|Problem| format!("{}: {}", At.display(), Problem))?;
+			let Bytes =
+				T!(std::fs::read(At) |> Spanned("{}: {}", At.display()))?;
 
 			Ok(Digest::Type::Fn(&Bytes).Text().to_string())
 		},
@@ -223,15 +224,15 @@ fn Recorded(Store:&Path) -> Result<Option<String>, String> {
 	}
 
 	let Store_ =
-		(ReadOnly::Type::Open(Store)).map_err(|Each| format!("{Each}"))?;
+		T!(ReadOnly::Type::Open(Store) |> Text)?;
 
 	// Likewise for the clock: no table means no round has been recorded.
 	match Store_.Read(Table::Clock, Table::ClockKey).unwrap_or(None) {
 		None => Ok(None),
 
 		Some(Bytes) => {
-			let Clock:Record::Clock::Type = (serde_json::from_slice(&Bytes))
-				.map_err(|Each| format!("{Each}"))?;
+			let Clock:Record::Clock::Type =
+				T!(serde_json::from_slice(&Bytes) |> Text)?;
 
 			Ok(Some(Clock.Input))
 		},
@@ -244,13 +245,12 @@ fn Clock(Store:&Path, Clock:&Record::Clock::Type) -> Result<(), String> {
 		Ok(Each) => Each,
 
 		Err(_) => {
-			(Database::Type::Fn(Store)).map_err(|Each| format!("{Each}"))?
+			T!(Database::Type::Fn(Store) |> Text)?
 		},
 	};
 
 	let Bytes =
-		(serde_json::to_vec(Clock)).map_err(|Each| format!("{Each}"))?;
+		T!(serde_json::to_vec(Clock) |> Text)?;
 
-	(Database.Write(Table::Clock, Table::ClockKey, Bytes.as_slice()))
-		.map_err(|Each| format!("{Each}"))
+	T!(Database.Write(Table::Clock, Table::ClockKey, Bytes.as_slice()) |> Text)
 }

@@ -21,6 +21,7 @@
 //! - A partial write: the metadata record and the rows are replaced in one
 //!   transaction, so a store never describes a fact it does not hold.
 
+use FactoryMacro::T;
 use std::path::Path;
 
 use redb::TableDefinition;
@@ -37,7 +38,7 @@ pub const SCOPE:&str = "global";
 /// Ingest a fact, replacing the service table. Returns how many records were
 /// written.
 pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
-	let Facts_ = (Resolve::Load(Facts)).map_err(|Each| format!("{Each}"))?;
+	let Facts_ = T!(Resolve::Load(Facts) |> Text)?;
 
 	let mut Records:Vec<(String, Vec<u8>)> =
 		Vec::with_capacity(Facts_.Services.len());
@@ -82,7 +83,7 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 		let Key = Record.Key().to_string();
 
 		let Bytes =
-			(serde_json::to_vec(&Record)).map_err(|Each| format!("{Each}"))?;
+			T!(serde_json::to_vec(&Record) |> Text)?;
 
 		Records.push((Key, Bytes));
 	}
@@ -98,7 +99,7 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 	};
 
 	let MetadataBytes =
-		(serde_json::to_vec(&Metadata)).map_err(|Each| format!("{Each}"))?;
+		T!(serde_json::to_vec(&Metadata) |> Text)?;
 
 	// Open when the store exists, create it when it does not: `create` would
 	// truncate a store that already holds something.
@@ -106,7 +107,7 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 		Ok(Each) => Each,
 
 		Err(_) => {
-			(Database::Type::Fn(Store)).map_err(|Each| format!("{Each}"))?
+			T!(Database::Type::Fn(Store) |> Text)?
 		},
 	};
 
@@ -145,10 +146,10 @@ pub fn Show(Store:&Path) -> Result<(usize, Vec<String>), String> {
 	}
 
 	let Store_ =
-		(ReadOnly::Type::Open(Store)).map_err(|Each| format!("{Each}"))?;
+		T!(ReadOnly::Type::Open(Store) |> Text)?;
 
 	let Rows =
-		(Store_.Each(Table::Service)).map_err(|Each| format!("{Each}"))?;
+		T!(Store_.Each(Table::Service) |> Text)?;
 
 	let mut Keys:Vec<String> = Rows.into_iter().map(|(Key, _)| Key).collect();
 

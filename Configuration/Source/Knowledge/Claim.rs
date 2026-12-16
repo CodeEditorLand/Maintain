@@ -20,6 +20,7 @@
 //! - An absent store: reported, never treated as "no claims", because "nothing
 //!   asked" and "the store is missing" lead to opposite conclusions.
 
+use FactoryMacro::T;
 use std::path::Path;
 
 use Store::Table;
@@ -58,18 +59,17 @@ pub fn Declare(
 	};
 
 	let Bytes =
-		(serde_json::to_vec(&Claim)).map_err(|Each| format!("{Each}"))?;
+		T!(serde_json::to_vec(&Claim) |> Text)?;
 
 	let Database = match Database::Type::Open(Store) {
 		Ok(Each) => Each,
 
 		Err(_) => {
-			(Database::Type::Fn(Store)).map_err(|Each| format!("{Each}"))?
+			T!(Database::Type::Fn(Store) |> Text)?
 		},
 	};
 
-	(Database.Write(Table::Claim, &Claim.Key(), Bytes.as_slice()))
-		.map_err(|Each| format!("{Each}"))?;
+	T!(Database.Write(Table::Claim, &Claim.Key(), Bytes.as_slice()) |> Text)?;
 
 	Ok(Claim)
 }
@@ -81,7 +81,7 @@ pub fn All(Store:&Path) -> Result<Vec<Store::Claim::Type>, String> {
 	}
 
 	let Store_ =
-		(ReadOnly::Type::Open(Store)).map_err(|Each| format!("{Each}"))?;
+		T!(ReadOnly::Type::Open(Store) |> Text)?;
 
 	let Rows = Store_.Each(Table::Claim).unwrap_or_default();
 
