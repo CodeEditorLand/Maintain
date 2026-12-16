@@ -554,9 +554,7 @@ fn Validate(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 	}
 
 	// Environment variables.
-	match Entry.Environment.is_none()
-		|| Entry.Environment.as_ref().unwrap().is_empty()
-	{
+	match Entry.Environment.as_ref().is_none_or(|Each| Each.is_empty()) {
 		true => {
 			Warnings.push(
 				"Profile has no environment variables defined".to_string(),
