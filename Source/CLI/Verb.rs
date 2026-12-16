@@ -533,13 +533,17 @@ pub enum Enum {
 		Store:Option<String>,
 	},
 
-	/// Export recorded REPL sessions as redacted JSONL under
-	/// .hermes/miner/Sessions/ (one file per session).
+	/// Export recorded REPL sessions as redacted JSONL (one file per session).
 	#[command(name = "Corpus")]
 	Corpus {
 		/// One session to export; omitted, every session is exported.
 		#[arg(long = "Session")]
 		Session:Option<String>,
+
+		/// The directory the JSONL files are written to; defaults to
+		/// Target/Sessions under the Land root.
+		#[arg(long = "Out")]
+		Out:Option<String>,
 
 		/// The store to read, or Target/Knowledge.redb under the Land root.
 		#[arg(long = "Store")]

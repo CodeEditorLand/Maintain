@@ -92,7 +92,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Ok(())
 		},
 
-		Some(Enum::Corpus { Session, Store }) => {
+		Some(Enum::Corpus { Session, Out, Store }) => {
 			let LandRoot = Resolve::Fn()?;
 
 			let Store = Store.unwrap_or_else(|| {
@@ -115,7 +115,11 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 					.collect(),
 			};
 
-			let Dir = LandRoot.parent().unwrap_or(&LandRoot).join(".hermes").join("miner").join("Sessions");
+			let Dir = match Out {
+				Some(Path) => std::path::PathBuf::from(Path),
+
+				None => LandRoot.join("Target").join("Sessions"),
+			};
 
 			let _ = std::fs::create_dir_all(&Dir);
 
