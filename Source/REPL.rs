@@ -613,7 +613,16 @@ pub(crate) fn Dispatch(
 			let Proposed:Vec<_> =
 				Candidates.iter().filter(|Each| Each.Status == "Proposed").collect();
 
-			println!("review: {} proposed candidate(s)", Proposed.len());
+			let Admitted = Candidates
+				.iter()
+				.filter(|Each| Each.Status == "Admitted")
+				.count();
+
+			println!(
+				"review: {} proposed, {} admitted candidate(s)",
+				Proposed.len(),
+				Admitted
+			);
 
 			for Each in &Proposed {
 				println!(
