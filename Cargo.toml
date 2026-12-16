@@ -11,6 +11,10 @@ name = "Oracle"
 path = "Test/Oracle.rs"
 
 [[test]]
+name = "Env"
+path = "Test/Env.rs"
+
+[[test]]
 name = "Integration"
 path = "Test/Eliminate/Integration.rs"
 

@@ -67,6 +67,50 @@ pub fn Unclaimed(Mined:&[Store::Mined::Type]) -> Vec<&Store::Mined::Type> {
 	Open
 }
 
+/// Propose up to three unclaimed motifs that are not already candidates.
+/// With `DryRun`, the ids are returned and nothing is written.
+pub fn Propose(
+	Store:&Path,
+	Mined:&[Store::Mined::Type],
+	Candidates:&[Store::Candidate::Type],
+	DryRun:bool,
+) -> Result<Vec<String>, String> {
+	let mut Proposed = Vec::new();
+
+	for Each in Unclaimed(Mined)
+		.iter()
+		.filter(|Each| {
+			let Id = format!("motif-{}", Each.Motif);
+
+			!Candidates.iter().any(|One| One.Id == Id)
+		})
+		.take(3)
+	{
+		let Id = format!("motif-{}", Each.Motif);
+
+		if !DryRun {
+			let Evidence = vec![format!(
+				"count={} modules={} sample={}",
+				Each.Count, Each.Modules, Each.Sample
+			)];
+
+			Store::Candidate::Propose(
+				Store,
+				&Id,
+				&Each.Motif,
+				"FactKind",
+				"mined",
+				&Evidence,
+				"Rest-facts",
+			)?;
+		}
+
+		Proposed.push(Id);
+	}
+
+	Ok(Proposed)
+}
+
 /// One miner round. Returns the printed summary; `--DryRun` writes nothing.
 pub fn Round(Store:&Path, Ledger:Option<&Path>, DryRun:bool) -> Result<String, String> {
 	let Port = Store::Port::Defaults()
@@ -160,8 +204,18 @@ pub fn Round(Store:&Path, Ledger:Option<&Path>, DryRun:bool) -> Result<String, S
 				));
 
 				if Errors > 0 {
+					let First:Vec<String> = Diagnostics
+						.iter()
+						.filter(|Each| Each.Severity == "Error")
+						.take(3)
+						.map(|Each| {
+							format!("{} {}: {}", Each.Check, Each.Subject, Each.Message)
+						})
+						.collect();
+
 					Refused = Some(format!(
-						"the round is refused: {Errors} error diagnostic(s)"
+						"the round is refused: {Errors} error diagnostic(s): {}",
+						First.join("; ")
 					));
 				}
 			},
@@ -187,40 +241,7 @@ pub fn Round(Store:&Path, Ledger:Option<&Path>, DryRun:bool) -> Result<String, S
 				if Refused.is_some() {
 					Out.push_str("apply\tskipped (gate refused)\n");
 				} else {
-					for Each in Unclaimed
-						.iter()
-						.filter(|Each| {
-							let Id = format!("motif-{}", Each.Motif);
-
-							!Candidates.iter().any(|One| One.Id == Id)
-						})
-						.take(3)
-					{
-						let Id = format!("motif-{}", Each.Motif);
-
-						if DryRun {
-							Proposed.push(Id);
-
-							continue;
-						}
-
-						let Evidence = vec![format!(
-							"count={} modules={} sample={}",
-							Each.Count, Each.Modules, Each.Sample
-						)];
-
-						Store::Candidate::Propose(
-							Store,
-							&Id,
-							&Each.Motif,
-							"FactKind",
-							"mined",
-							&Evidence,
-							"Rest-facts",
-						)?;
-
-						Proposed.push(Id);
-					}
+					Proposed = Propose(Store, &Mined, &Candidates, DryRun)?;
 
 					Out.push_str(&format!(
 						"apply\tproposed={} {}\n",
