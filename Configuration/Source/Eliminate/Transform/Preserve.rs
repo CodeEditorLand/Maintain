@@ -68,13 +68,13 @@ mod Tests {
 
 	#[test]
 	fn KeepsTheAuthorsFormatting() {
+		let Input = "fn f() {\n	let X = 5;\n	println!(\"{}\", X);\n}\n";
+
+		let Expected = "fn f() {\n	println!(\"{}\", 5);\n}\n";
+
 		assert_eq!(
-			Fn(
-				"fn f() {\n	let X = 5;\n	println!(\"{}\", X);\n}\n",
-				&Options::Struct::Default()
-			)
-			.expect("transform"),
-			Some("fn f() {\n	println!(\"{}\", 5);\n}\n".to_string())
+			Fn(Input, &Options::Struct::Default()).expect("transform"),
+			Some(Expected.to_string())
 		);
 	}
 

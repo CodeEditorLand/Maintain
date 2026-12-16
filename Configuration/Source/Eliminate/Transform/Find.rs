@@ -204,7 +204,13 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 				match self.Found {
 					Some(_) => {},
 
-					None => self.visit_expr(&Index.index),
+					None => {
+						self.InOperand = false;
+
+						self.visit_expr(&Index.index);
+
+						self.InOperand = Saved;
+					},
 				}
 			},
 
@@ -221,6 +227,8 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 					Some(_) => {},
 
 					None => {
+						self.InOperand = false;
+
 						for Argument in &Call.args {
 							self.visit_expr(Argument);
 
@@ -230,6 +238,8 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 								None => {},
 							}
 						}
+
+						self.InOperand = Saved;
 					},
 				}
 			},
@@ -247,6 +257,8 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 					Some(_) => {},
 
 					None => {
+						self.InOperand = false;
+
 						for Argument in &Call.args {
 							self.visit_expr(Argument);
 
@@ -256,6 +268,8 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 								None => {},
 							}
 						}
+
+						self.InOperand = Saved;
 					},
 				}
 			},

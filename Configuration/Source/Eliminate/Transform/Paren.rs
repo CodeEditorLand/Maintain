@@ -30,6 +30,8 @@ pub fn Needs(E:&Expr) -> bool {
 			| Expr::Range(_)
 			| Expr::Closure(_)
 			| Expr::Cast(_)
+			| Expr::Unary(_)
+			| Expr::Reference(_)
 			| Expr::Match(_)
 			| Expr::If(_)
 			| Expr::Block(_)

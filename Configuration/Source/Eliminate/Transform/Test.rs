@@ -255,8 +255,7 @@ fn DisplayCloneInlinedWhenOriginalNotMoved() {
 
 #[test]
 fn URLPatternInlined() {
-	let Got = Transform(
-		r#"
+	let Input = r#"
 		pub async fn Fn(
 			Service: &CocoonServiceImpl,
 
@@ -283,11 +282,9 @@ fn URLPatternInlined() {
 			}
 		}
 
-	"#,
-	);
+	"#;
 
-	let Norm = Normalise(
-		r#"
+	let Expected = r#"
 		pub async fn Fn(
 			Service: &CocoonServiceImpl,
 
@@ -318,8 +315,11 @@ fn URLPatternInlined() {
 			}
 		}
 
-	"#,
-	);
+	"#;
+
+	let Got = Transform(Input);
+
+	let Norm = Normalise(Expected);
 
 	assert_eq!(Got, Norm, "URL pattern not inlined as expected");
 }
@@ -344,12 +344,11 @@ fn ClosureCaptureKept() {
 fn Idempotent() {
 	let ResolvedOptions = Options::Struct::Default();
 
-	let First = crate::Eliminate::Transform::Run::Fn(
-		r#"fn f() { let X = 5; println!("{}", X); }"#,
-		&ResolvedOptions,
-	)
-	.unwrap()
-	.expect("first pass should change");
+	let Source = r#"fn f() { let X = 5; println!("{}", X); }"#;
+
+	let First = crate::Eliminate::Transform::Run::Fn(Source, &ResolvedOptions)
+		.unwrap()
+		.expect("first pass should change");
 
 	let Second =
 		crate::Eliminate::Transform::Run::Fn(&First, &ResolvedOptions).unwrap();

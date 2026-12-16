@@ -275,7 +275,13 @@ impl<'a> VisitMut for Substitutor<'a> {
 				match self.Substituted {
 					true => {},
 
-					false => self.visit_expr_mut(&mut Index.index),
+					false => {
+						self.InOperandPosition = false;
+
+						self.visit_expr_mut(&mut Index.index);
+
+						self.InOperandPosition = Saved;
+					},
 				}
 			},
 
@@ -292,6 +298,8 @@ impl<'a> VisitMut for Substitutor<'a> {
 					true => {},
 
 					false => {
+						self.InOperandPosition = false;
+
 						for Argument in &mut Call.args {
 							self.visit_expr_mut(Argument);
 
@@ -301,6 +309,8 @@ impl<'a> VisitMut for Substitutor<'a> {
 								false => {},
 							}
 						}
+
+						self.InOperandPosition = Saved;
 					},
 				}
 			},
@@ -318,6 +328,8 @@ impl<'a> VisitMut for Substitutor<'a> {
 					true => {},
 
 					false => {
+						self.InOperandPosition = false;
+
 						for Argument in &mut Call.args {
 							self.visit_expr_mut(Argument);
 
@@ -327,6 +339,8 @@ impl<'a> VisitMut for Substitutor<'a> {
 								false => {},
 							}
 						}
+
+						self.InOperandPosition = Saved;
 					},
 				}
 			},
