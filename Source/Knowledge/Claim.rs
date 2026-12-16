@@ -136,3 +136,93 @@ pub fn Ready(Store:&Path) -> Result<(Vec<String>, Vec<String>), String> {
 
 	Ok((Ready, Waiting))
 }
+
+/// Declare one claim per need in every `Element/*/Source/Library.rs`
+/// `StoreNotice::Notice!` block: `(Element, From, Kind, Variant)`.
+pub fn Declare_Notices(Store:&Path, Root:&Path) -> Result<usize, String> {
+	let Ok(Entries) = std::fs::read_dir(Root.join("Element")) else {
+		return Err(String::from("no Element directory under the Land root"));
+	};
+
+	let mut Count = 0usize;
+
+	for Entry in Entries.flatten() {
+		let At = Entry.path().join("Source").join("Library.rs");
+
+		let Ok(Text) = std::fs::read_to_string(&At) else {
+			continue;
+		};
+
+		let Some(Start) = Text.find("StoreNotice::Notice!") else {
+			continue;
+		};
+
+		let Rest = &Text[Start..];
+
+		let Some(End) = Rest.find('}') else {
+			continue;
+		};
+
+		let Block = &Rest[..End];
+
+		let Element = match Block.find("Element:").and_then(|Open| {
+			let After = &Block[Open + "Element:".len()..];
+
+			let First = After.find('"')?;
+
+			let Last = After[First + 1..].find('"')?;
+
+			Some(After[First + 1..First + 1 + Last].to_string())
+		}) {
+			Some(Each) if !Each.is_empty() => Each,
+
+			_ => continue,
+		};
+
+		let Some(Needs) = Block.find("Needs:") else {
+			continue;
+		};
+
+		let Tail = &Block[Needs..];
+
+		let Some(Open) = Tail.find('[') else {
+			continue;
+		};
+
+		let Some(Close) = Tail.find(']') else {
+			continue;
+		};
+
+		let List = &Tail[Open + 1..Close];
+
+		let mut Rest = List;
+
+		while let Some(Open) = Rest.find('(') {
+			let After = &Rest[Open + 1..];
+
+			let Some(Close) = After.find(')') else {
+				break;
+			};
+
+			let Inner = &After[..Close];
+
+			let Parts:Vec<&str> = Inner.split(',').collect();
+
+			if Parts.len() >= 2 {
+				let From = Parts[0].trim().trim_matches('"');
+
+				let Kind = Parts[1].trim().trim_matches('"');
+
+				if !From.is_empty() && !Kind.is_empty() && From != Element {
+					Declare(Store, &Element, From, Kind, "")?;
+
+					Count += 1;
+				}
+			}
+
+			Rest = &After[Close + 1..];
+		}
+	}
+
+	Ok(Count)
+}

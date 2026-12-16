@@ -247,7 +247,17 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::REPL::Commands::Form::Errors => {
-			let Rows = Store::Error::Read(&Path).unwrap_or_default();
+			let Filter = Words.get(1).cloned();
+
+			let Rows:Vec<_> = Store::Error::Read(&Path)
+				.unwrap_or_default()
+				.into_iter()
+				.filter(|Each| match Filter {
+					Some(Id) => Each.Id == Id,
+
+					None => true,
+				})
+				.collect();
 
 			println!("{} error contract(s)", Rows.len());
 
@@ -1267,7 +1277,16 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::REPL::Commands::Form::Check => {
-			let Diagnostics = Store::Check::Run(&Path)?;
+			let Filter = Words.get(1).cloned();
+
+			let Diagnostics:Vec<_> = Store::Check::Run(&Path)?
+				.into_iter()
+				.filter(|Each| match Filter {
+					Some(Id) => Each.Check == Id,
+
+					None => true,
+				})
+				.collect();
 
 			if Diagnostics.is_empty() {
 				println!("ok: checks passed");
@@ -2142,7 +2161,7 @@ pub(crate) mod Commands {
 
 				"ipc" => "IPC surface: channels, proxies, services, routes",
 
-				"errors" => "tailored error contracts per boundary (id, kind, code, when, recovery)",
+				"errors" => "tailored error contracts per boundary (id, kind, code, when, recovery), optional exact id",
 
 				"position" => "derived position: derived vs modelled vs implemented per family",
 
@@ -2298,7 +2317,7 @@ pub(crate) mod Commands {
 
 				"cascade" => "run reducers to fixed point (Rail -> Manifest -> Feature -> Check)",
 
-				"check" => "run the checks (compiler-style diagnostics)",
+				"check" => "run the checks, or one check by id: check [id]",
 			),
 
 			Write(

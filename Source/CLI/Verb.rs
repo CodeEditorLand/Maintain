@@ -315,6 +315,10 @@ pub enum Enum {
 		#[arg(long = "Variant", default_value = "")]
 		Variant:String,
 
+		/// Declare one claim per need in every Element's Notice! block.
+		#[arg(long = "All")]
+		All:bool,
+
 		/// The store path; defaults to Land's `Target/Knowledge.redb`.
 		#[arg(long = "Store")]
 		Store:Option<String>,

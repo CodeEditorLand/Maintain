@@ -48,7 +48,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Ok(())
 		},
 
-		Some(Enum::Claim { Element, From, Kind, Variant, Store }) => {
+		Some(Enum::Claim { Element, From, Kind, Variant, All, Store }) => {
 			let LandRoot = Resolve::Fn()?;
 
 			let Store = Store.unwrap_or_else(|| {
@@ -58,6 +58,18 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 					.display()
 					.to_string()
 			});
+
+			if All {
+				let Count = crate::Knowledge::Claim::Declare_Notices(
+					std::path::Path::new(&Store),
+					&LandRoot,
+				)
+				.map_err(crate::Runtime::Error::Enum::Knowledge)?;
+
+				println!("claims\t{Count} declared");
+
+				return Ok(());
+			}
 
 			let Element = Element.ok_or_else(|| {
 				crate::Runtime::Error::Enum::Refused(String::from(
