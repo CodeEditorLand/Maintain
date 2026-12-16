@@ -50,7 +50,6 @@
 //! Implementation detail: `Declared`, `Variable`, `Optional` and `Compiler` are
 //! used by `Fn` alone.
 
-
 use super::{
 	super::{Coverage, Domain, Inventory, Profile, Schema},
 	Struct,

@@ -45,7 +45,6 @@
 
 use std::path::{Path, PathBuf};
 
-
 pub mod Class;
 
 pub mod Directive;

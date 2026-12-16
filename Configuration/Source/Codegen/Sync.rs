@@ -31,11 +31,11 @@
 //! used by `Fn` alone.
 
 use std::{
-	collections::BTreeMap,
 	fs,
 	path::{Path, PathBuf},
 };
 
+use bbtree::unsync::BBTreeMap;
 use regex::Regex;
 use serde::Serialize;
 
@@ -259,7 +259,7 @@ fn ScanChannels(LandRoot:&Path) -> Type<Vec<Channel>> {
 		},
 	)?;
 
-	let mut Found:BTreeMap<String, Channel> = BTreeMap::new();
+	let mut Found:BBTreeMap<String, Channel> = BBTreeMap::new();
 
 	for File in MountainFound {
 		for (Name, Path) in File {

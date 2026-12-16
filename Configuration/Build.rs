@@ -16,12 +16,12 @@
 //! compiled here by `#[path]` so one body of code serves both the build script
 //! and the library.
 
-#[path = "Source/Identity/Context.rs"]
-mod Identity;
-
 #[macro_use]
 #[path = "Source/Lexeme.rs"]
 mod Template;
+
+#[path = "Source/Identity/Context.rs"]
+mod Identity;
 
 use serde::Deserialize;
 

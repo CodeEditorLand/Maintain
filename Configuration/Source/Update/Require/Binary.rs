@@ -25,8 +25,7 @@
 //! - A shell: the probe is a program and its arguments, never a command line.
 //! - A silent absence: an installer that is empty is printed as a manual step.
 
-use std::collections::BTreeMap;
-
+use bbtree::unsync::BBTreeMap;
 use serde::{Deserialize, Serialize};
 
 /// One program the update pass needs, and how it is proven present.
@@ -44,5 +43,5 @@ pub struct Struct {
 
 	/// The install command per platform, keyed by the platform word.
 	#[serde(default)]
-	pub Installers:BTreeMap<String, String>,
+	pub Installers:BBTreeMap<String, String>,
 }

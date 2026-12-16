@@ -30,6 +30,7 @@ use std::{
 	path::PathBuf,
 };
 
+use bbtree::unsync::BBTreeMap;
 
 pub mod Condense;
 
@@ -1737,8 +1738,7 @@ pub(crate) fn Dispatch(
 			let Filter = Words.get(1).copied().unwrap_or("").to_lowercase();
 
 			if Filter.is_empty() {
-				let mut Families:std::collections::BTreeMap<String, usize> =
-					std::collections::BTreeMap::new();
+				let mut Families:BBTreeMap<String, usize> = BBTreeMap::new();
 
 				for Each in &Rows {
 					*Families.entry(Each.Family.clone()).or_insert(0) += 1;

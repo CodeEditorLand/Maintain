@@ -19,8 +19,9 @@
 //! - An empty store: reported as an error, because "no duplicates" and "nothing
 //!   was ever published" are different answers.
 
-use std::{collections::BTreeMap, path::Path};
+use std::path::Path;
 
+use bbtree::unsync::BBTreeMap;
 use Store::Table;
 
 use crate::Knowledge::Ask;
@@ -37,7 +38,7 @@ pub struct Group {
 pub fn Fn(Store:&Path) -> Result<Vec<Group>, String> {
 	let Artefacts = Ask::Fn(Store, None)?;
 
-	let mut ByDigest:BTreeMap<String, Vec<String>> = BTreeMap::new();
+	let mut ByDigest:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
 	for Each in Artefacts {
 		if Each.Digest == "absent" || Each.Digest.is_empty() {

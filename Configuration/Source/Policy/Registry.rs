@@ -21,8 +21,7 @@
 //! - A guessed provider: `Providers` names organisations, not a URL a verb
 //!   assembles.
 
-use std::collections::BTreeMap;
-
+use bbtree::unsync::BBTreeMap;
 use serde::{Deserialize, Serialize};
 
 /// Where each chained dependency's version comes from.
@@ -44,7 +43,8 @@ pub struct Struct {
 
 	/// Land's own decision for each chained dependency's version.
 	#[serde(default)]
-	pub EffectiveLatest:BTreeMap<String, String>,
+	#[schemars(with = "std::collections::BTreeMap<String, String>")]
+	pub EffectiveLatest:BBTreeMap<String, String>,
 
 	/// The lookup used for everything outside the chain.
 	#[serde(default)]

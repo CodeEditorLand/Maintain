@@ -32,8 +32,9 @@
 //! Implementation detail: `Allowed`, `DistinctID`, `TraceID`, `Hex`,
 //! `JSONProperties`, `Quote` and `Post` are used by `Fn` alone.
 
-use std::{collections::BTreeMap, fs, io::Read, path::Path};
+use std::{fs, io::Read, path::Path};
 
+use bbtree::unsync::BBTreeMap;
 use chrono::Utc;
 
 use crate::{
@@ -123,7 +124,7 @@ pub fn Fn(
 }
 
 /// Whether the master telemetry switch allows a capture.
-fn Allowed(Environment:&BTreeMap<String, String>) -> bool {
+fn Allowed(Environment:&BBTreeMap<String, String>) -> bool {
 	match Environment.get("Capture").map(|Each| Each.as_str()) {
 		Some("false") | Some("0") | Some("off") => false,
 
@@ -132,7 +133,7 @@ fn Allowed(Environment:&BTreeMap<String, String>) -> bool {
 }
 
 /// The distinct id the shell derived, or the brand the caller set.
-fn DistinctID(Environment:&BTreeMap<String, String>) -> String {
+fn DistinctID(Environment:&BBTreeMap<String, String>) -> String {
 	match Environment.get("Brand") {
 		Some(Brand) if !Brand.is_empty() => Brand.clone(),
 

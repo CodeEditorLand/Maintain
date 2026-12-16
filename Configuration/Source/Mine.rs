@@ -25,6 +25,7 @@ use std::{
 	path::{Path, PathBuf},
 };
 
+use bbtree::unsync::BBTreeMap;
 
 /// Rank a motif by how likely it names a declaration surface: `register*`,
 /// `define*`, `declare*`, `contribute*`, `provide*`, `appendMenu*` first,
@@ -271,8 +272,7 @@ pub fn Eval(Dir:&Path) -> Result<String, String> {
 
 	let Sessions =
 		|Text:&str| -> Result<Vec<(String, Vec<u64>, bool)>, String> {
-			let mut Map:std::collections::BTreeMap<String, Vec<(u64, bool)>> =
-				std::collections::BTreeMap::new();
+			let mut Map:BBTreeMap<String, Vec<(u64, bool)>> = BBTreeMap::new();
 
 			for Line in Text.lines() {
 				if Line.trim().is_empty() {

@@ -101,6 +101,8 @@ pub fn Write(
 	// The receipt's order comes from the sort below, not from the iteration, so
 	// a parallel pass and a sequential one write the same document.
 	let Done:Vec<Result<Observed, Fault>> = Files
+		.into_iter()
+		.collect::<Vec<_>>()
 		.into_par_iter()
 		.map(|(Id, At)| -> Result<Observed, Fault> {
 			let Bytes = std::fs::read(&At).map_err(|Each| {

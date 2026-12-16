@@ -25,7 +25,9 @@
 //! and `LandDisableEnvironmentVariable` are the four switch names this
 //! collector alone reads.
 
-use std::{collections::BTreeMap, env, fs, path::PathBuf};
+use std::{env, fs, path::PathBuf};
+
+use bbtree::unsync::BBTreeMap;
 
 use crate::Runtime::Report::{self, Word};
 
@@ -42,8 +44,8 @@ const LandInspectEnvironmentVariable:&str = "Inspect";
 const LandDisableEnvironmentVariable:&str = "Disable";
 
 /// Collect the environment entries suitable for `LSEnvironment`.
-pub fn Fn() -> BTreeMap<String, String> {
-	let mut EnvironmentVariables = BTreeMap::new();
+pub fn Fn() -> BBTreeMap<String, String> {
+	let mut EnvironmentVariables = BBTreeMap::new();
 
 	// Build-time keys that must not leak into the bundle.
 	let SkipKeys = ["CargoFeatures", "CocoonEsbuildDefine", "NODE_ENV"];

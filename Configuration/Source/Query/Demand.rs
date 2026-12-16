@@ -42,10 +42,10 @@
 
 use std::{
 	cell::RefCell,
-	collections::BTreeMap,
 	path::{Component, Path},
 };
 
+use bbtree::unsync::BBTreeMap;
 use git2::{Oid, Repository};
 use serde::{Deserialize, Serialize};
 
@@ -62,7 +62,7 @@ pub struct Request {
 
 	pub Element:String,
 
-	pub Query:BTreeMap<String, Demand>,
+	pub Query:BBTreeMap<String, Demand>,
 }
 
 /// One named question.
@@ -106,7 +106,7 @@ pub struct Session {
 
 	Store:Store::Query::Database::Store,
 
-	Inputs:RefCell<BTreeMap<(String, String), SourceInput>>,
+	Inputs:RefCell<BBTreeMap<(String, String), SourceInput>>,
 }
 
 /// The interned source one lowering reads.
@@ -240,7 +240,7 @@ impl Session {
 
 			Store:Default::default(),
 
-			Inputs:RefCell::new(BTreeMap::new()),
+			Inputs:RefCell::new(BBTreeMap::new()),
 		})
 	}
 

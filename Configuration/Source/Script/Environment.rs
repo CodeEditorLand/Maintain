@@ -30,7 +30,9 @@
 //! Implementation detail: `Show`, `Features`, `Define` and `Token` are the
 //! four renderers, used by `Fn` alone.
 
-use std::{collections::BTreeMap, path::Path};
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
 
 use crate::{
 	Codegen::Product,
@@ -65,7 +67,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 }
 
 /// Print one prefix of the resolved environment, sorted by key.
-fn Show(Environment:&BTreeMap<String, String>, Prefix:&str) {
+fn Show(Environment:&BBTreeMap<String, String>, Prefix:&str) {
 	for (Key, Value) in Environment {
 		if Key.starts_with(Prefix) {
 			println!("{}\t{}\t{}", Prefix.to_ascii_lowercase(), Key, Value);
@@ -74,7 +76,7 @@ fn Show(Environment:&BTreeMap<String, String>, Prefix:&str) {
 }
 
 /// The Rust features the resolved tiers select.
-fn Features(Environment:&BTreeMap<String, String>) -> String {
+fn Features(Environment:&BBTreeMap<String, String>) -> String {
 	let Pairs:[(&str, &str, &str); 12] = [
 		(
 			"TierRemoteProcedureCall",
@@ -112,7 +114,7 @@ fn Features(Environment:&BTreeMap<String, String>) -> String {
 }
 
 /// The Cocoon `define` blob the resolved environment produces.
-fn Define(Environment:&BTreeMap<String, String>) -> Type<String> {
+fn Define(Environment:&BBTreeMap<String, String>) -> Type<String> {
 	let mut Out:serde_json::Map<String, serde_json::Value> =
 		serde_json::Map::new();
 

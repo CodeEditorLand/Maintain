@@ -21,11 +21,9 @@
 //! - A whole-tree sweep: only projection files (`Model/*.md` under the target)
 //!   that the run changed get a row; nothing else in the work tree is touched.
 
-use std::{
-	collections::BTreeMap,
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
 
+use bbtree::unsync::BBTreeMap;
 
 /// Regenerate `Element`'s projections, record the changed ones.
 pub fn Fn(Store:&Path, Element:&str, Predicate:&str) -> Result<(), String> {
@@ -111,8 +109,8 @@ pub fn Fn(Store:&Path, Element:&str, Predicate:&str) -> Result<(), String> {
 }
 
 /// Digest every `Model/*.md` file that can exist before the run.
-fn Snapshot(Dir:&Path, Element:&str, Root:&Path) -> BTreeMap<PathBuf, String> {
-	let mut Out:BTreeMap<PathBuf, String> = BTreeMap::new();
+fn Snapshot(Dir:&Path, Element:&str, Root:&Path) -> BBTreeMap<PathBuf, String> {
+	let mut Out:BBTreeMap<PathBuf, String> = BBTreeMap::new();
 
 	match Element {
 		"all" | "All" => {
@@ -137,7 +135,7 @@ fn Snapshot(Dir:&Path, Element:&str, Root:&Path) -> BTreeMap<PathBuf, String> {
 }
 
 /// Digest every Markdown file in one Model directory.
-fn Snapshot_Dir(Model:&Path, Out:&mut BTreeMap<PathBuf, String>) {
+fn Snapshot_Dir(Model:&Path, Out:&mut BBTreeMap<PathBuf, String>) {
 	let Ok(Entries) = std::fs::read_dir(Model) else {
 		return;
 	};

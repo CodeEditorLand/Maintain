@@ -10,7 +10,6 @@
 //! - A replaced map: the two environments merge rather than replace.
 //! - A renamed base: the merged profile keeps the base name.
 
-
 use crate::Run::Profile::Entry::Struct as Profile;
 
 /// Merge two profiles, the second overriding the first.

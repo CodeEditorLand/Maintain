@@ -22,8 +22,9 @@
 //! Implementation detail: `BuildEnvironmentDict` and `WritePlist` are the two
 //! steps `Fn` performs, and no other definition calls them.
 
-use std::{collections::BTreeMap, fs, path::Path};
+use std::{fs, path::Path};
 
+use bbtree::unsync::BBTreeMap;
 use plist::{Dictionary, Value, XmlWriteOptions};
 
 use crate::{
@@ -35,7 +36,7 @@ use crate::{
 pub fn Fn(
 	File:&Path,
 
-	EnvironmentVariables:&BTreeMap<String, String>,
+	EnvironmentVariables:&BBTreeMap<String, String>,
 ) -> Result<bool, Enum> {
 	let Data = fs::read(File)?;
 
@@ -88,7 +89,7 @@ pub fn Fn(
 
 /// Build a plist dictionary from environment variable pairs.
 fn BuildEnvironmentDict(
-	EnvironmentVariables:&BTreeMap<String, String>,
+	EnvironmentVariables:&BBTreeMap<String, String>,
 ) -> Dictionary {
 	let mut Dict = Dictionary::new();
 

@@ -31,7 +31,6 @@
 
 use std::{fs, path::Path};
 
-
 use crate::Runtime::Error::{Enum, Result::Type};
 
 /// Clean the output cache when the profile changed.

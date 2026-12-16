@@ -29,8 +29,9 @@
 //!
 //! Implementation detail: `Pick` and `Render` are used by `Fn` alone.
 
-use std::{collections::BTreeMap, fs, path::Path};
+use std::{fs, path::Path};
 
+use bbtree::unsync::BBTreeMap;
 use serde::Serialize;
 
 use crate::{
@@ -170,7 +171,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
 
 /// One value from the resolved environment, or the fallback.
 fn Pick<'a>(
-	Environment:&'a BTreeMap<String, String>,
+	Environment:&'a BBTreeMap<String, String>,
 
 	Key:&str,
 

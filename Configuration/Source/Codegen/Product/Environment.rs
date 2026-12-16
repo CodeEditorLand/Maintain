@@ -32,10 +32,11 @@
 //! used by `Fn` alone.
 
 use std::{
-	collections::BTreeMap,
 	fs,
 	path::{Path, PathBuf},
 };
+
+use bbtree::unsync::BBTreeMap;
 
 use crate::Runtime::Error::{Enum, Result::Type};
 use super::Production;
@@ -94,7 +95,7 @@ const Quote:char = '\u{22}';
 /// the caller asked for a production build, then each domain overlay and
 /// its production sibling. The caller's own exported variables are applied
 /// last, because `export TierIPC=Node` must still win.
-pub fn Fn(LandRoot:&Path) -> Type<BTreeMap<String, String>> {
+pub fn Fn(LandRoot:&Path) -> Type<BBTreeMap<String, String>> {
 	WithProduction(LandRoot, Production::Fn())
 }
 
@@ -105,8 +106,8 @@ pub fn WithProduction(
 	LandRoot:&Path,
 
 	Release:bool,
-) -> Type<BTreeMap<String, String>> {
-	let mut Resolved:BTreeMap<String, String> = BTreeMap::new();
+) -> Type<BBTreeMap<String, String>> {
+	let mut Resolved:BBTreeMap<String, String> = BBTreeMap::new();
 
 	match RootFile(LandRoot) {
 		Some(At) => {
@@ -195,7 +196,7 @@ fn ProductionFile(LandRoot:&Path, Suffix:&str) -> Option<PathBuf> {
 }
 
 /// Read one file into the resolved map.
-fn Apply(Resolved:&mut BTreeMap<String, String>, At:&Path) -> Type<()> {
+fn Apply(Resolved:&mut BBTreeMap<String, String>, At:&Path) -> Type<()> {
 	let Text = fs::read_to_string(At).map_err(|Cause| {
 		Enum::Manifest(format!("{}: {}", At.display(), Cause))
 	})?;
@@ -209,7 +210,7 @@ fn Apply(Resolved:&mut BTreeMap<String, String>, At:&Path) -> Type<()> {
 
 /// Parse one line of a `.env.Land*` file.
 fn Parse(
-	Resolved:&mut BTreeMap<String, String>,
+	Resolved:&mut BBTreeMap<String, String>,
 
 	At:&Path,
 

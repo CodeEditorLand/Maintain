@@ -26,7 +26,9 @@
 //! Implementation detail: `LockFile`, `Field`, `Newer` and `Numbers` are
 //! used by `Fn` alone.
 
-use std::{collections::BTreeMap, fs, path::Path};
+use std::{fs, path::Path};
+
+use bbtree::unsync::BBTreeMap;
 
 use crate::Runtime::Error::{Enum, Result::Type};
 
@@ -34,18 +36,18 @@ use crate::Runtime::Error::{Enum, Result::Type};
 const LockFile:&str = "Cargo.lock";
 
 /// The highest version each package name resolved to.
-pub fn Fn(LandRoot:&Path) -> Type<BTreeMap<String, String>> {
+pub fn Fn(LandRoot:&Path) -> Type<BBTreeMap<String, String>> {
 	let At = LandRoot.join(LockFile);
 
 	if !At.is_file() {
-		return Ok(BTreeMap::new());
+		return Ok(BBTreeMap::new());
 	}
 
 	let Text = fs::read_to_string(&At).map_err(|Cause| {
 		Enum::Manifest(format!("{}: {}", At.display(), Cause))
 	})?;
 
-	let mut Out:BTreeMap<String, String> = BTreeMap::new();
+	let mut Out:BBTreeMap<String, String> = BBTreeMap::new();
 
 	let mut Name = String::new();
 

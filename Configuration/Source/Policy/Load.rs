@@ -26,8 +26,9 @@
 //! the top level may carry, and `Base`, `Gather` and `Merge` are used by `Fn`
 //! alone.
 
-use std::{collections::BTreeMap, fs, path::Path};
+use std::{fs, path::Path};
 
+use bbtree::unsync::BBTreeMap;
 use serde_json::Value;
 
 use crate::{
@@ -167,7 +168,7 @@ fn Base() -> crate::Policy::Struct {
 
 			Chain:Vec::new(),
 
-			EffectiveLatest:BTreeMap::new(),
+			EffectiveLatest:BBTreeMap::new(),
 
 			Fallback:Lookup::Const.to_string(),
 

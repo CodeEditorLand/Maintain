@@ -44,8 +44,9 @@
 //! `Intrinsic_`, `Argument_` and `TypeOf` are the whole vocabulary; there is
 //! no fallback arm that emits something approximate.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 
+use bbtree::unsync::BBTreeMap;
 use oxc_ast::ast;
 
 use super::Project::{
@@ -89,22 +90,22 @@ impl std::fmt::Display for Refusal {
 #[derive(Clone)]
 pub struct Scope {
 	/// The operation's own parameters, by name.
-	pub Parameter:BTreeMap<String, String>,
+	pub Parameter:BBTreeMap<String, String>,
 
 	/// The operations this projection realised, by name, with their results.
-	pub Operation:BTreeMap<String, String>,
+	pub Operation:BBTreeMap<String, String>,
 
 	/// The parameter types each realised operation declares.
-	pub Signature:BTreeMap<String, Vec<String>>,
+	pub Signature:BBTreeMap<String, Vec<String>>,
 
 	/// The names bound earlier in the block being lowered, with their types.
-	pub Local:BTreeMap<String, String>,
+	pub Local:BBTreeMap<String, String>,
 
 	/// Every type this projection carries, by name, with its fields.
 	///
 	/// A dependency's type is as real as the selected one: `Range` constructs
 	/// a `Position`, and the only place that field order is known is here.
-	pub Known:BTreeMap<String, BTreeMap<String, String>>,
+	pub Known:BBTreeMap<String, BBTreeMap<String, String>>,
 
 	/// The selected type's name.
 	pub Owner:String,

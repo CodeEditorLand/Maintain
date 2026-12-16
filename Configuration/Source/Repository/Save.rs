@@ -47,7 +47,9 @@
 //! them independently addressable, so the house style keeps them here and
 //! documents the exception.
 
-use std::{collections::BTreeMap, env, fs, path::Path};
+use std::{env, fs, path::Path};
+
+use bbtree::unsync::BBTreeMap;
 
 use crate::Runtime::{
 	Error::{Enum, Result::Type},
@@ -296,7 +298,7 @@ fn Staged(
 
 /// The staged paths, grouped by directory, deepest first.
 fn Groups(Staged:&[String]) -> Vec<(String, Vec<String>)> {
-	let mut Map:BTreeMap<String, Vec<String>> = BTreeMap::new();
+	let mut Map:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
 	for Each in Staged {
 		let Directory = match Path::new(Each).parent() {

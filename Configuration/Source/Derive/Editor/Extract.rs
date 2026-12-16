@@ -32,8 +32,9 @@
 //! defaults are lowered, and `TypeName` is the one place a TypeScript
 //! annotation is resolved.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 
+use bbtree::unsync::BBTreeMap;
 use oxc_ast::ast;
 
 use super::{
@@ -679,12 +680,12 @@ impl Parse::Visit<Found> for Extractor<'_> {
 			(0..Pending.len()).map(|_| None).collect();
 
 		// Every realised operation's result type, so a call can be typed.
-		let mut Realised:BTreeMap<String, String> = BTreeMap::new();
+		let mut Realised:BBTreeMap<String, String> = BBTreeMap::new();
 
 		// Every operation's declared parameter types, so a call can be checked
 		// and an argument promoted to `Some` when the callee expects an
 		// optional value.
-		let mut Signature:BTreeMap<String, Vec<String>> = BTreeMap::new();
+		let mut Signature:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
 		for Each in &Pending {
 			Signature.insert(
@@ -693,7 +694,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 			);
 		}
 
-		let Field:BTreeMap<String, String> = Fields
+		let Field:BBTreeMap<String, String> = Fields
 			.iter()
 			.map(|Each| (Each.Name.clone(), Each.Type.clone()))
 			.collect();
@@ -890,17 +891,17 @@ impl Parse::Visit<Found> for Extractor<'_> {
 fn Attempt(
 	Definition:&Pending<'_>,
 
-	Realised:&BTreeMap<String, String>,
+	Realised:&BBTreeMap<String, String>,
 
-	Field:&BTreeMap<String, String>,
+	Field:&BBTreeMap<String, String>,
 
 	KnownTypes:&[Type],
 
-	Signature:&BTreeMap<String, Vec<String>>,
+	Signature:&BBTreeMap<String, Vec<String>>,
 
 	Owner:&str,
 ) -> (Vec<Parameter>, Option<Vec<Instruction>>, Option<String>, String) {
-	let mut Known:BTreeMap<String, BTreeMap<String, String>> = KnownTypes
+	let mut Known:BBTreeMap<String, BBTreeMap<String, String>> = KnownTypes
 		.iter()
 		.map(|Each| {
 			let Field = Each
@@ -918,13 +919,13 @@ fn Attempt(
 	Known.insert(Owner.to_string(), Field.clone());
 
 	let mut Scope = Lower::Scope {
-		Parameter:BTreeMap::new(),
+		Parameter:BBTreeMap::new(),
 
 		Operation:Realised.clone(),
 
 		Signature:Signature.clone(),
 
-		Local:BTreeMap::new(),
+		Local:BBTreeMap::new(),
 
 		Known,
 

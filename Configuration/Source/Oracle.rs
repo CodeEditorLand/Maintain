@@ -57,11 +57,11 @@
 //! called is still declared.
 
 use std::{
-	collections::BTreeMap,
 	path::{Path, PathBuf},
 	str::FromStr,
 };
 
+use bbtree::unsync::BBTreeMap;
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
 	Argument,
@@ -301,7 +301,7 @@ pub struct Corpus {
 	/// Files that are not source at all, counted by extension. A `.json` is
 	/// not a module that failed; keeping it out of `Skipped` is what lets that
 	/// list mean "these modules could not be read".
-	pub Ignored:BTreeMap<String, usize>,
+	pub Ignored:BBTreeMap<String, usize>,
 
 	pub Demands:Vec<String>,
 }
@@ -894,7 +894,7 @@ pub fn Tree(Source:&dyn Source) -> Corpus {
 
 		Skipped:Vec::new(),
 
-		Ignored:BTreeMap::new(),
+		Ignored:BBTreeMap::new(),
 
 		Demands:Vec::new(),
 	};

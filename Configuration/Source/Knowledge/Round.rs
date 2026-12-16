@@ -23,8 +23,9 @@
 //! - Oscillation reported as success: a repeated state hash is a circular
 //!   dependency being surfaced, and it fails the verb.
 
-use std::{collections::BTreeMap, fmt, path::Path};
+use std::{fmt, path::Path};
 
+use bbtree::unsync::BBTreeMap;
 use Store::Table;
 
 use crate::{
@@ -165,7 +166,7 @@ pub fn State(Store:&Path) -> Result<String, String> {
 
 	let Store_ = M!(ReadOnly::Type::Open(Store) |> Text)?;
 
-	let mut Rows:BTreeMap<String, Vec<u8>> = BTreeMap::new();
+	let mut Rows:BBTreeMap<String, Vec<u8>> = BBTreeMap::new();
 
 	// An absent table and an empty table are the same answer: this store holds
 	// no services. Treating absence as an error would make the first round of a

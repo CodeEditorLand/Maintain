@@ -28,6 +28,7 @@
 
 use std::path::Path;
 
+use bbtree::unsync::BBTreeMap;
 
 /// Evaluate one code-mode line against the store; top-level `;` chains
 /// commands.
@@ -652,9 +653,9 @@ fn Walk(Store:&Path, Rest:&str) -> Result<(), String> {
 		return Hole(Store, Start);
 	};
 
-	use std::collections::{BTreeMap, BTreeSet, VecDeque};
+	use std::collections::{BTreeSet, VecDeque};
 
-	let Known:BTreeMap<&str, &Store::Schema::Type> =
+	let Known:BBTreeMap<&str, &Store::Schema::Type> =
 		Rows.iter().map(|Each| (Each.Name.as_str(), Each)).collect();
 
 	let mut Seen:BTreeSet<String> = BTreeSet::new();

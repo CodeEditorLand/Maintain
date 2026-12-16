@@ -52,7 +52,9 @@
 //! itself - and each is named for the question it answers instead of being
 //! exported, because no other module may plan a write of its own.
 
-use std::{collections::BTreeMap, path::Path};
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
 
 use crate::{
 	Manifest::{Bare, Cargo, CargoEntry, Kind, Lock, NPM},
@@ -285,7 +287,7 @@ fn Writes(
 
 	Targets:&[crate::Manifest::Struct],
 
-	Locked:&BTreeMap<String, String>,
+	Locked:&BBTreeMap<String, String>,
 
 	Ecosystem:Option<Kind::Enum>,
 
@@ -322,7 +324,7 @@ fn CargoSide(
 
 	Targets:&[crate::Manifest::Struct],
 
-	Locked:&BTreeMap<String, String>,
+	Locked:&BBTreeMap<String, String>,
 
 	Ecosystem:Option<Kind::Enum>,
 
@@ -436,7 +438,7 @@ fn CargoWrites(
 
 	Target:&crate::Manifest::Struct,
 
-	Locked:&BTreeMap<String, String>,
+	Locked:&BBTreeMap<String, String>,
 
 	Rewrite:bool,
 
@@ -500,7 +502,7 @@ fn Pin(
 
 	Version:&str,
 
-	Versions:&BTreeMap<String, String>,
+	Versions:&BBTreeMap<String, String>,
 
 	Rewrite:bool,
 

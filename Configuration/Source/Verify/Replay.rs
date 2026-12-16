@@ -20,9 +20,11 @@
 //!   so a Windows-built tree and a POSIX-built tree compare by the same names.
 
 use std::{
-	collections::{BTreeMap, BTreeSet},
+	collections::BTreeSet,
 	path::{Path, PathBuf},
 };
+
+use bbtree::unsync::BBTreeMap;
 
 use crate::{Identity::Digest, Verify::Fault};
 
@@ -153,12 +155,12 @@ fn Show(Side:&Option<std::io::Result<Vec<u8>>>) -> String {
 ///
 /// Shared with `Receipt`: a receipt that walked the tree differently from the
 /// verifier would compare two different populations and call it a match.
-pub fn Collect(Root:&Path) -> Result<BTreeMap<String, PathBuf>, Fault> {
+pub fn Collect(Root:&Path) -> Result<BBTreeMap<String, PathBuf>, Fault> {
 	if !Root.is_dir() {
 		return Err(Fault::Missing(Root.display().to_string()));
 	}
 
-	let mut Out = BTreeMap::new();
+	let mut Out = BBTreeMap::new();
 
 	Walk(Root, Root, &mut Out)?;
 
@@ -170,7 +172,7 @@ fn Walk(
 
 	One:&Path,
 
-	Into:&mut BTreeMap<String, PathBuf>,
+	Into:&mut BBTreeMap<String, PathBuf>,
 ) -> Result<(), Fault> {
 	let Entries = std::fs::read_dir(One)
 		.map_err(|Each| Fault::Read(format!("{}: {Each}", One.display())))?;

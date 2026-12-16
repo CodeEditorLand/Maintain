@@ -21,7 +21,9 @@
 //! - A receipt from another variant: comparing a plan for one product against
 //!   observations of another reports differences that are not defects.
 
-use std::{collections::BTreeMap, fmt, path::Path};
+use std::{fmt, path::Path};
+
+use bbtree::unsync::BBTreeMap;
 
 use crate::{Plan, Receipt};
 
@@ -84,13 +86,13 @@ pub fn Fn(PlanPath:&Path, ReceiptPath:&Path) -> Result<Delta, Fault> {
 		)));
 	}
 
-	let Expected:BTreeMap<&str, &str> = Plan
+	let Expected:BBTreeMap<&str, &str> = Plan
 		.Selection
 		.iter()
 		.map(|Each| (Each.Id.as_str(), Each.Digest.as_str()))
 		.collect();
 
-	let Observed:BTreeMap<&str, &str> = Receipt
+	let Observed:BBTreeMap<&str, &str> = Receipt
 		.Observed
 		.iter()
 		.map(|Each| (Each.Id.as_str(), Each.Digest.as_str()))

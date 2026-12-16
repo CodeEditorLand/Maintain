@@ -34,7 +34,9 @@
 //! `Fn` alone. `Load` reads the two files, `Inspect` asks the seam about
 //! every entry, and the rest are the four questions one install asks.
 
-use std::{collections::BTreeMap, path::Path};
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
 
 use crate::{
 	Runtime::{
@@ -103,7 +105,7 @@ fn Inspect(Require:&Struct) -> Type<Vec<Status::Struct>> {
 		String,
 		Vec<String>,
 		String,
-		std::collections::BTreeMap<String, String>,
+		BBTreeMap<String, String>,
 	)> = Vec::new();
 
 	for Each in &Require.Binaries {
@@ -238,7 +240,7 @@ fn Probe(
 
 	Why:&str,
 
-	Installers:&BTreeMap<String, String>,
+	Installers:&BBTreeMap<String, String>,
 ) -> Status::Struct {
 	let Program = Head(Args);
 
@@ -276,7 +278,7 @@ fn Head(Args:&[String]) -> &str {
 }
 
 /// The installer this platform uses for one entry, or an empty string.
-fn Preset(Installers:&BTreeMap<String, String>) -> &str {
+fn Preset(Installers:&BBTreeMap<String, String>) -> &str {
 	match Installers.get(Platform()) {
 		Some(Found) => Found.as_str(),
 
