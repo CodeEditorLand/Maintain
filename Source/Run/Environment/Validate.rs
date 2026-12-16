@@ -42,7 +42,7 @@ pub fn Fn(Environment:&HashMap<String, String>) -> Vec<String> {
 		},
 	}
 
-	let Workbenches = ["Browser", "Wind", "Mountain", "Electron"];
+	let Workbenches = super::Workbench::NAMES;
 
 	let HasWorkbench = Workbenches.iter().any(|Name| {
 		Environment.get(*Name).map(|Value| Value == "true").unwrap_or(false)
@@ -52,13 +52,10 @@ pub fn Fn(Environment:&HashMap<String, String>) -> Vec<String> {
 		true => {},
 
 		false => {
-			Errors.push(
-				concat!(
-					"At least one workbench must be enabled (Browser, ",
-					"Wind, Mountain, or Electron)"
-				)
-				.to_string(),
-			);
+			Errors.push(format!(
+				"At least one workbench must be enabled ({})",
+				Workbenches.join(", ")
+			));
 		},
 	}
 

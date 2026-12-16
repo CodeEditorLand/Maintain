@@ -697,17 +697,17 @@ fn Dual(
 
 /// Whether a variable belongs to the run system.
 fn Relevant(Key:&str) -> bool {
+	if crate::Run::Environment::Workbench::NAMES.contains(&Key) {
+		return true;
+	}
+
 	matches!(
 		Key,
-		"Browser"
-			| "Bundle"
+		"Bundle"
 			| "Clean"
 			| "Compile"
 			| "Debug"
 			| "Dependency"
-			| "Mountain"
-			| "Wind"
-			| "Electron"
 			| "BrowserProxy"
 			| "NODE_ENV"
 			| "NODE_VERSION"
@@ -738,13 +738,9 @@ fn Overrides(
 	match Workbench {
 		Some(Chosen) => {
 			// Clear every workbench flag, then set the chosen one.
-			Environment.remove("Browser");
-
-			Environment.remove("Wind");
-
-			Environment.remove("Mountain");
-
-			Environment.remove("Electron");
+			for Name in crate::Run::Environment::Workbench::NAMES {
+				Environment.remove(*Name);
+			}
 
 			Environment.remove("BrowserProxy");
 

@@ -18,12 +18,7 @@
 //! - A derived key: every field pins the shipped spelling, so a PascalCase
 //!   identifier never renames a serialized field.
 //! - A guessed workbench: an absent flag reads the environment in one fixed
-//!   order.
-//!
-//! Implementation detail: `BrowserEnvironmentVariable`,
-//! `WindEnvironmentVariable`, `MountainEnvironmentVariable` and
-//! `ElectronEnvironmentVariable` are the four workbench flags this struct's own
-//! query reads, and no other definition reads them.
+//!   order, from the one workbench registry.
 
 use std::{collections::HashMap, path::PathBuf};
 
@@ -33,18 +28,6 @@ use crate::Run::{
 	Argument::Struct as Argument,
 	Fallback::DebugEnvironmentVariable::Const as DebugEnvironmentVariable,
 };
-
-/// The variable enabling the browser workbench.
-const BrowserEnvironmentVariable:&str = "Browser";
-
-/// The variable enabling the Wind workbench.
-const WindEnvironmentVariable:&str = "Wind";
-
-/// The variable enabling the Mountain workbench.
-const MountainEnvironmentVariable:&str = "Mountain";
-
-/// The variable enabling the Electron workbench.
-const ElectronEnvironmentVariable:&str = "Electron";
 
 /// The resolved configuration of one development run.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -118,13 +101,6 @@ impl Struct {
 
 	/// The workbench the explicit flag names, or the first one enabled.
 	pub fn Selected(&self) -> Option<String> {
-		let Candidates = [
-			(BrowserEnvironmentVariable, "Browser"),
-			(WindEnvironmentVariable, "Wind"),
-			(MountainEnvironmentVariable, "Mountain"),
-			(ElectronEnvironmentVariable, "Electron"),
-		];
-
 		match self.Workbench.clone() {
 			Some(Chosen) => {
 				return Some(Chosen);
@@ -133,16 +109,16 @@ impl Struct {
 			None => {},
 		}
 
-		for (Variable, Name) in Candidates {
+		for Name in crate::Run::Environment::Workbench::NAMES {
 			let Enabled = self
 				.EnvironmentVariables
-				.get(Variable)
+				.get(*Name)
 				.map(|Value| Value == "true")
 				.unwrap_or(false);
 
 			match Enabled {
 				true => {
-					return Some(Name.to_string());
+					return Some((*Name).to_string());
 				},
 
 				false => {},

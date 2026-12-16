@@ -21,22 +21,19 @@ pub fn Fn(Environment:&HashMap<String, String>) -> HashMap<String, String> {
 		"LIVE_",
 		"AIR_",
 		"RUST_",
-		"Browser",
 		"Bundle",
 		"Clean",
 		"Compile",
 		"Debug",
 		"Dependency",
-		"Mountain",
-		"Wind",
-		"Electron",
 		"Level",
 	];
 
 	Environment
 		.iter()
 		.filter(|(Key, _)| {
-			RunPrefixes.iter().any(|Prefix| Key.starts_with(Prefix))
+			super::Workbench::NAMES.iter().any(|Name| Key.starts_with(Name))
+				|| RunPrefixes.iter().any(|Prefix| Key.starts_with(Prefix))
 		})
 		.map(|(Key, Value)| (Key.clone(), Value.clone()))
 		.collect()

@@ -12,24 +12,21 @@
 
 use std::collections::HashMap;
 
+/// The workbench flags in their fixed precedence order; every reader uses
+/// this one list instead of naming the workbenches again.
+pub const NAMES:&[&str] = &["Browser", "Wind", "Mountain", "Electron"];
+
 /// The name of the first workbench the environment enables.
 pub fn Fn(Environment:&HashMap<String, String>) -> Option<String> {
-	let Workbenches = [
-		("Browser", "Browser"),
-		("Wind", "Wind"),
-		("Mountain", "Mountain"),
-		("Electron", "Electron"),
-	];
-
-	for (Variable, Name) in Workbenches {
+	for Name in NAMES {
 		let Enabled = Environment
-			.get(Variable)
+			.get(*Name)
 			.map(|Value| Value == "true")
 			.unwrap_or(false);
 
 		match Enabled {
 			true => {
-				return Some(Name.to_string());
+				return Some((*Name).to_string());
 			},
 
 			false => {},

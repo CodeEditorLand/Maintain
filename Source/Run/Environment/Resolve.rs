@@ -91,15 +91,11 @@ fn ApplyTemplateDefaults(Environment:&mut HashMap<String, String>) {
 /// Merge the shell variables the build system owns, the second layer.
 fn MergeShellEnvironment(Environment:&mut HashMap<String, String>) {
 	let RelevantVars = [
-		"Browser",
 		"Bundle",
 		"Clean",
 		"Compile",
 		"Debug",
 		"Dependency",
-		"Mountain",
-		"Wind",
-		"Electron",
 		"BrowserProxy",
 		"NODE_ENV",
 		"NODE_VERSION",
@@ -113,7 +109,11 @@ fn MergeShellEnvironment(Environment:&mut HashMap<String, String>) {
 		"LIVE_RELOAD_PORT",
 	];
 
-	for Variable in RelevantVars {
+	for Variable in RelevantVars
+		.iter()
+		.copied()
+		.chain(super::Workbench::NAMES.iter().copied())
+	{
 		match std::env::var(Variable) {
 			Ok(Value) => {
 				Environment.insert(Variable.to_string(), Value);
