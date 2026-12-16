@@ -482,6 +482,294 @@ pub(crate) fn Dispatch(
 			}
 		},
 
+		crate::REPL::Commands::Form::Candidates => {
+			let Filter = Words.get(1).cloned();
+
+			let Rows = Store::Candidate::Read(&Path).unwrap_or_default();
+
+			println!("{} candidate(s)", Rows.len());
+
+			for Each in Rows.iter().filter(|Each| match &Filter {
+				Some(Needle) => Each.Subject.contains(Needle.as_str()) || Each.Id.contains(Needle.as_str()),
+
+				None => true,
+			}) {
+				println!(
+					"{:<28} status={:<8} kind={:<8} subject={} gate={}",
+					Each.Id, Each.Status, Each.Kind, Each.Subject, Each.Gate
+				);
+			}
+		},
+
+		crate::REPL::Commands::Form::Candidate => {
+			if Words.len() < 2 {
+				println!("usage: candidate <id>");
+
+				return Ok(());
+			}
+
+			let Rows = Store::Candidate::Read(&Path).unwrap_or_default();
+
+			let Some(One) = Rows.iter().find(|Each| Each.Id == Words[1]) else {
+				println!("candidate `{}` is absent", Words[1]);
+
+				return Ok(());
+			};
+
+			println!(
+				"{} status={} kind={} subject={} score={} why={} evidence={} gate={} tool={} input={} output={}",
+				One.Id,
+				One.Status,
+				One.Kind,
+				One.Subject,
+				One.Score,
+				One.Why,
+				One.Evidence.join(","),
+				One.Gate,
+				One.Tool,
+				One.Input,
+				One.Output
+			);
+		},
+
+		crate::REPL::Commands::Form::Tools => {
+			let Rows = Store::Tool::Read(&Path).unwrap_or_default();
+
+			println!("{} tool(s)", Rows.len());
+
+			for Each in Rows {
+				println!(
+					"{:<24} digest={} reads={} writes={} gate={}",
+					Each.Id,
+					Each.Digest,
+					Each.Reads.join(","),
+					Each.Writes.join(","),
+					Each.Gate
+				);
+			}
+		},
+
+		crate::REPL::Commands::Form::Tool => {
+			if Words.len() < 2 {
+				println!("usage: tool <id>");
+
+				return Ok(());
+			}
+
+			let Rows = Store::Tool::Read(&Path).unwrap_or_default();
+
+			let Some(One) = Rows.iter().find(|Each| Each.Id == Words[1]) else {
+				println!("tool `{}` is absent", Words[1]);
+
+				return Ok(());
+			};
+
+			println!(
+				"{} digest={} reads={} writes={} gate={}",
+				One.Id,
+				One.Digest,
+				One.Reads.join(","),
+				One.Writes.join(","),
+				One.Gate
+			);
+		},
+
+		crate::REPL::Commands::Form::Sessions => {
+			let Rows = Store::Session::Read(&Path).unwrap_or_default();
+
+			println!("{} session(s)", Rows.len());
+
+			for Each in Rows {
+				println!(
+					"{} started={} ended={} revision={} selection={}",
+					Each.Id, Each.Started, Each.Ended, Each.Revision, Each.Selection
+				);
+			}
+		},
+
+		crate::REPL::Commands::Form::Session => {
+			if Words.len() < 2 {
+				println!("usage: session <id>");
+
+				return Ok(());
+			}
+
+			let Rows = Store::Session::Read(&Path).unwrap_or_default();
+
+			let Some(One) = Rows.iter().find(|Each| Each.Id == Words[1]) else {
+				println!("session `{}` is absent", Words[1]);
+
+				return Ok(());
+			};
+
+			println!(
+				"{} started={} ended={} revision={} selection={}",
+				One.Id, One.Started, One.Ended, One.Revision, One.Selection
+			);
+		},
+
+		crate::REPL::Commands::Form::Turns => {
+			let Filter = Words.get(1).cloned();
+
+			let Rows = Store::Turn::Read(&Path).unwrap_or_default();
+
+			for Each in Rows.iter().filter(|Each| match &Filter {
+				Some(Session) => &Each.Session == Session,
+
+				None => true,
+			}) {
+				println!(
+					"{}#{} side={} form={} args={} input={} output={} verdict={}",
+					Each.Session,
+					Each.Seq,
+					Each.Side,
+					Each.Form,
+					Each.Args.join(" "),
+					Each.Input_Digest,
+					Each.Output_Digest,
+					Each.Verdict
+				);
+			}
+		},
+
+		crate::REPL::Commands::Form::Factkinds => {
+			let Rows = Store::FactKind::Read(&Path).unwrap_or_default();
+
+			println!("{} fact kind(s)", Rows.len());
+
+			for Each in Rows {
+				println!(
+					"{:<24} node={} callee={} arg={} fields={} claimed={}",
+					Each.Id,
+					Each.Node,
+					Each.Callee,
+					Each.Arg,
+					Each.Fields.join(","),
+					Each.Claimed
+				);
+			}
+		},
+
+		crate::REPL::Commands::Form::Mined => {
+			let Filter = Words.get(1).cloned();
+
+			let Rows = Store::Mined::Read(&Path).unwrap_or_default();
+
+			println!("{} motif(s)", Rows.len());
+
+			for Each in Rows.iter().filter(|Each| match &Filter {
+				Some(Needle) => Each.Motif.contains(Needle.as_str()),
+
+				None => true,
+			}) {
+				println!(
+					"{:<32} count={} modules={} claimed={} sample={}",
+					Each.Motif, Each.Count, Each.Modules, Each.Claimed, Each.Sample
+				);
+			}
+		},
+
+		crate::REPL::Commands::Form::Trees => {
+			let Filter = Words.get(1).cloned();
+
+			let Rows = Store::Tree::Read(&Path).unwrap_or_default();
+
+			println!("{} tree(s)", Rows.len());
+
+			for Each in Rows.iter().filter(|Each| {
+				match &Filter {
+					Some(Needle) => Each.Id.contains(Needle.as_str()),
+
+					None => true,
+				}
+			}) {
+				println!(
+					"{:<24} element={:<8} services={} schemas={} commands={} prefixes={}",
+					Each.Id,
+					Each.Element,
+					Each.Services,
+					Each.Schemas,
+					Each.Commands,
+					Each.Prefixes.join(",")
+				);
+			}
+		},
+
+		crate::REPL::Commands::Form::Tree => {
+			if Words.len() < 2 {
+				println!("usage: tree <id>");
+
+				return Ok(());
+			}
+
+			let Rows = Store::Tree::Read(&Path).unwrap_or_default();
+
+			let Some(One) = Rows.iter().find(|Each| Each.Id == Words[1]) else {
+				println!("tree `{}` is absent", Words[1]);
+
+				return Ok(());
+			};
+
+			println!(
+				"{} element={} prefixes={} services={} channels={} proxies={} schemas={} commands={} conditions={} events={} statefamilies={} keybindings={} extensionpoints={} menus={}",
+				One.Id,
+				One.Element,
+				One.Prefixes.join(","),
+				One.Services,
+				One.Channels,
+				One.Proxies,
+				One.Schemas,
+				One.Commands,
+				One.Conditions,
+				One.Events,
+				One.StateFamilies,
+				One.Keybindings,
+				One.ExtensionPoints,
+				One.Menus
+			);
+		},
+
+		crate::REPL::Commands::Form::Adapters => {
+			let Rows = Store::Adapter::Read(&Path).unwrap_or_default();
+
+			println!("{} adapter(s)", Rows.len());
+
+			for Each in Rows {
+				println!(
+					"{:<24} element={:<8} root={} gate={}",
+					Each.Id, Each.Element, Each.Root, Each.Gate
+				);
+			}
+		},
+
+		crate::REPL::Commands::Form::Adapter => {
+			if Words.len() < 2 {
+				println!("usage: adapter <id>");
+
+				return Ok(());
+			}
+
+			let Rows = Store::Adapter::Read(&Path).unwrap_or_default();
+
+			let Some(One) = Rows.iter().find(|Each| Each.Id == Words[1]) else {
+				println!("adapter `{}` is absent", Words[1]);
+
+				return Ok(());
+			};
+
+			println!(
+				"{} element={} root={} phases={} derive={} gate={} metric={} apply={}",
+				One.Id,
+				One.Element,
+				One.Root,
+				One.Phases.join(","),
+				One.Derive,
+				One.Gate,
+				One.Metric,
+				One.Apply
+			);
+		},
+
 		crate::REPL::Commands::Form::Capability => {
 			if Words.len() < 2 {
 				println!("usage: capability <id>");
@@ -2180,6 +2468,32 @@ pub(crate) mod Commands {
 				"capabilities" => "Capability rows (compiled/feature/tokens), optional filter",
 
 				"capability" => "one capability with its rail state, flag and subscription",
+
+				"trees" => "derived source trees: id, element, counts, prefixes (optional filter)",
+
+				"tree" => "one source tree: tree <id>",
+
+				"adapters" => "Adapter rows: id, element, root, gate",
+
+				"adapter" => "one adapter: adapter <id>",
+
+				"candidates" => "Candidate rows: id, subject, kind, status, gate (optional filter)",
+
+				"candidate" => "one candidate: candidate <id>",
+
+				"tools" => "Tool rows: id, digest, reads, writes, gate",
+
+				"tool" => "one tool: tool <id>",
+
+				"sessions" => "Session rows: id, started, ended, revision, selection",
+
+				"session" => "one session: session <id>",
+
+				"turns" => "Turn rows: session, seq, side, form, digests (optional session filter)",
+
+				"factkinds" => "FactKind rows: id, node, callee, arg, fields, claimed",
+
+				"mined" => "Mined motif rows: motif, count, modules, sample, claimed",
 
 				"compositions" => "Composition rows",
 

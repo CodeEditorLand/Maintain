@@ -45,6 +45,8 @@
 //!
 //! Schema index: `Library` declares the bounded contexts of the crate.
 
+pub mod Adapter;
+
 pub mod Build;
 
 /// Live REPL over the Knowledge store.
