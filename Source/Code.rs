@@ -135,11 +135,10 @@ fn Eval_One(
 		"walk" => Walk(Store, Rest)?,
 
 		Other => {
-			// Every REPL command is available here dynamically: the list is the
-			// registry the REPL's own help is generated from.
-			let Known = crate::REPL::Commands::FORMS
-				.iter()
-				.any(|(Name, ..)| *Name == Other);
+			// Every REPL command is available here dynamically: the registry
+			// generates the lookup at compile time from the same declaration
+			// the help text is generated from.
+			let Known = crate::REPL::Commands::Has(Other);
 
 			match Known {
 				true => {
