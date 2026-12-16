@@ -116,7 +116,7 @@ Syntax = { path = "../../Shared/Syntax" }
 
 # The typed construction exchange between an Element build and Maintain: the
 # request, reply and record shapes `Query::Exchange` reads and writes.
-MaintainIntake = { path = "Intake" }
+MaintainIntake = { path = "Intake", optional = true }
 
 # The store's schema. Maintain keeps the verbs; the table names live below every
 # Element so an Element can poll the same tables.
@@ -155,7 +155,7 @@ toml = { workspace = true }
 toml_edit = { workspace = true }
 
 [features]
-Query = ["dep:salsa"]
+Query = ["dep:salsa", "dep:MaintainIntake"]
 
 [lib]
 path = "Source/Library.rs"

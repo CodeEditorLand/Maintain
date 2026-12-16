@@ -373,10 +373,11 @@ fn Meaning(Store:&Path, Rest:&str) -> Result<(), String> {
 				Summary.Imports.len()
 			);
 
+			let Known_Rows = Rows(Store)?;
+
 			for Item in &Summary.Items {
-				let Known = Rows(Store)?
-					.into_iter()
-					.find(|Each| Each.Name == Item.Name);
+				let Known =
+					Known_Rows.iter().find(|Each| Each.Name == Item.Name);
 
 				match Known {
 					Some(Each) => {
@@ -439,6 +440,8 @@ fn Feature(Store:&Path, Rest:&str) -> Result<(), String> {
 		})
 		.map(|One| One.Id.clone());
 
+	let mut Owner:Option<String> = None;
+
 	let Matching_Routes:Vec<String> = Routes
 		.iter()
 		.filter(|One| {
@@ -446,19 +449,31 @@ fn Feature(Store:&Path, Rest:&str) -> Result<(), String> {
 				|| One.Command.ends_with(&Each.Name)
 				|| One.Command.contains(&Each.Name)
 		})
-		.map(|One| format!("Route/{}", One.Command))
+		.map(|One| {
+			if Owner.is_none() && !One.Owner.is_empty() {
+				Owner = Some(One.Owner.clone());
+			}
+
+			format!("Route/{}", One.Command)
+		})
 		.collect();
 
-	let Element = if Each.Module.starts_with("vs/workbench/api") {
-		"Cocoon"
-	} else if Each.Module.starts_with("vs/workbench") {
-		"Sky"
-	} else if Each.Module.starts_with("vs/code") {
-		"Mountain"
-	} else if Each.Module.starts_with("vs/platform") {
-		"Wind"
-	} else {
-		"unknown"
+	let Element = match &Owner {
+		Some(Each) => Each.as_str(),
+
+		None => {
+			match Each.Module.as_str() {
+				Module if Module.starts_with("vs/workbench/api") => "Cocoon",
+
+				Module if Module.starts_with("vs/workbench") => "Sky",
+
+				Module if Module.starts_with("vs/code") => "Mountain",
+
+				Module if Module.starts_with("vs/platform") => "Wind",
+
+				_ => "unknown",
+			}
+		},
 	};
 
 	let mut Rails:Vec<String> = Vec::new();

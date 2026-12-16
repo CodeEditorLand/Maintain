@@ -1909,7 +1909,7 @@ pub(crate) mod Commands {
 	StoreNotice::Emergent! {
 		Closed_Forms {
 			Observe(
-				"state" => "counts: facts, model, machines, manifests",
+				"state" => "counts for every family, discovered from Store::Family::All()",
 
 				"inventory" => "what VSCode exposes (derived facts) vs what Land implements (routes/capabilities/features)",
 
@@ -2171,24 +2171,15 @@ fn Help() {
 }
 
 fn State(Path:&std::path::Path) -> Result<(), String> {
-	println!(
-		"capabilities {} compositions {} routes {} manifests {} machines {} \
-		 commands {} services {} channels {} conditions {} proxies {} schemas \
-		 {} changes {} plans {}",
-		Store::Capability::Read(Path).map(|Each| Each.len()).unwrap_or(0),
-		Store::Composition::Read(Path).map(|Each| Each.len()).unwrap_or(0),
-		Store::Route::Read(Path).map(|Each| Each.len()).unwrap_or(0),
-		Store::Manifest::Read(Path).map(|Each| Each.len()).unwrap_or(0),
-		Store::Machine::Read(Path).map(|Each| Each.len()).unwrap_or(0),
-		Store::Command::Read(Path).map(|Each| Each.len()).unwrap_or(0),
-		Store::Service::Read(Path).map(|Each| Each.len()).unwrap_or(0),
-		Store::Channel::Read(Path).map(|Each| Each.len()).unwrap_or(0),
-		Store::Condition::Read(Path).map(|Each| Each.len()).unwrap_or(0),
-		Store::Proxy::Read(Path).map(|Each| Each.len()).unwrap_or(0),
-		Store::Schema::Read(Path).map(|Each| Each.len()).unwrap_or(0),
-		Store::Change::Read(Path).map(|Each| Each.len()).unwrap_or(0),
-		Store::Plan::Read(Path).map(|Each| Each.len()).unwrap_or(0),
-	);
+	let mut Parts:Vec<String> = Vec::new();
+
+	for One in Store::Family::All() {
+		let Count = (One.Count)(Path).unwrap_or(0);
+
+		Parts.push(format!("{} {}", One.Name, Count));
+	}
+
+	println!("{}", Parts.join(" "));
 
 	Ok(())
 }
