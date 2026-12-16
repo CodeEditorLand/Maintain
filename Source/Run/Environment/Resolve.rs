@@ -88,28 +88,31 @@ fn ApplyTemplateDefaults(Environment:&mut HashMap<String, String>) {
 	Environment.entry("RUST_LOG".to_string()).or_insert("info".to_string());
 }
 
+/// The shell variables the build system owns, read by every run-side
+/// consumer from this one list; the workbench flags come from the workbench
+/// registry.
+pub const SHELL_VARS:&[&str] = &[
+	"Bundle",
+	"Clean",
+	"Compile",
+	"Debug",
+	"Dependency",
+	"BrowserProxy",
+	"NODE_ENV",
+	"NODE_VERSION",
+	"NODE_OPTIONS",
+	"RUST_LOG",
+	"AIR_LOG_JSON",
+	"AIR_LOG_FILE",
+	"Level",
+	"HOT_RELOAD",
+	"WATCH",
+	"LIVE_RELOAD_PORT",
+];
+
 /// Merge the shell variables the build system owns, the second layer.
 fn MergeShellEnvironment(Environment:&mut HashMap<String, String>) {
-	let RelevantVars = [
-		"Bundle",
-		"Clean",
-		"Compile",
-		"Debug",
-		"Dependency",
-		"BrowserProxy",
-		"NODE_ENV",
-		"NODE_VERSION",
-		"NODE_OPTIONS",
-		"RUST_LOG",
-		"AIR_LOG_JSON",
-		"AIR_LOG_FILE",
-		"Level",
-		"HOT_RELOAD",
-		"WATCH",
-		"LIVE_RELOAD_PORT",
-	];
-
-	for Variable in RelevantVars
+	for Variable in SHELL_VARS
 		.iter()
 		.copied()
 		.chain(super::Workbench::NAMES.iter().copied())

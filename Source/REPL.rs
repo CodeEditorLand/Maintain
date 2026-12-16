@@ -971,6 +971,56 @@ pub(crate) fn Dispatch(
 			}
 		},
 
+		"machines" => {
+			let Some(Name) = Words.get(1) else {
+				println!("usage: machines <StateFamily>");
+
+				return Ok(());
+			};
+
+			match Store::Transitions::Derive(&Path, Name) {
+				Ok(Rows) if Rows.is_empty() => {
+					println!("machines: {Name} has no events in its module");
+				}
+
+				Ok(Rows) => {
+					for Each in Rows {
+						println!(
+							"{Name} {} --{}--> {} guard={}",
+							Each.From, Each.Event, Each.To, Each.Guard
+						);
+					}
+				}
+
+				Err(Why) => println!("machines: {Why}"),
+			}
+		},
+
+		"advance" => {
+			if Words.len() < 4 {
+				println!("usage: advance <StateFamily> <state> <event>");
+
+				return Ok(());
+			}
+
+			let Rows = Store::Transitions::Derive(&Path, Words[1])?;
+
+			match Rows
+				.into_iter()
+				.find(|Each| Each.From == Words[2] && Each.Event == Words[3])
+			{
+				Some(One) => println!(
+					"{} {} --{}--> {} guard={}",
+					Words[1], One.From, One.Event, One.To, One.Guard
+				),
+
+				None => println!(
+					"advance: {} has no transition `{}` from `{}`",
+					Words[1], Words[3], Words[2]
+				),
+			}
+		},
+
 		"eval" => {
 			if Words.len() < 2 {
 				println!("usage: eval <key>  (Element name, or Family/Id)");

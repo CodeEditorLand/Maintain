@@ -697,30 +697,13 @@ fn Dual(
 
 /// Whether a variable belongs to the run system.
 fn Relevant(Key:&str) -> bool {
-	if crate::Run::Environment::Workbench::NAMES.contains(&Key) {
+	if crate::Run::Environment::Resolve::SHELL_VARS.contains(&Key)
+		|| crate::Run::Environment::Workbench::NAMES.contains(&Key)
+	{
 		return true;
 	}
 
-	matches!(
-		Key,
-		"Bundle"
-			| "Clean"
-			| "Compile"
-			| "Debug"
-			| "Dependency"
-			| "BrowserProxy"
-			| "NODE_ENV"
-			| "NODE_VERSION"
-			| "NODE_OPTIONS"
-			| "RUST_LOG"
-			| "AIR_LOG_JSON"
-			| "AIR_LOG_FILE"
-			| "Level"
-			| "Name"
-			| "Prefix"
-			| "HOT_RELOAD"
-			| "WATCH"
-	)
+	matches!(Key, "Name" | "Prefix")
 }
 
 /// Apply the explicit flag overrides to a resolved environment.
