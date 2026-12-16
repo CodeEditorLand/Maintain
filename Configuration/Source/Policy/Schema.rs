@@ -275,7 +275,7 @@ fn Write(Value:&serde_json::Value, Indent:&str, Column:usize, Out:&mut String) {
 			for (Index, (Key, Each)) in Map.iter().enumerate() {
 				Out.push_str(&Inner);
 
-				let Quoted = T!(serde_json::to_string(Key) |> Default);
+				let Quoted = M!(serde_json::to_string(Key) |> Default);
 
 				Out.push_str(&Quoted);
 
@@ -303,7 +303,7 @@ fn Write(Value:&serde_json::Value, Indent:&str, Column:usize, Out:&mut String) {
 
 			let Inline = Items
 				.iter()
-				.map(|Each| T!(serde_json::to_string(Each) |> Default))
+				.map(|Each| M!(serde_json::to_string(Each) |> Default))
 				.collect::<Vec<_>>()
 				.join(", ");
 
@@ -340,7 +340,7 @@ fn Write(Value:&serde_json::Value, Indent:&str, Column:usize, Out:&mut String) {
 
 		serde_json::Value::Array(_) => Out.push_str("[]"),
 
-		_ => Out.push_str(&T!(serde_json::to_string(Value) |> Default)),
+		_ => Out.push_str(&M!(serde_json::to_string(Value) |> Default)),
 	}
 }
 

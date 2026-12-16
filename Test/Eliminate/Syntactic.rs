@@ -20,7 +20,8 @@
 //=============================================================================//
 
 #[macro_use]
-extern crate FactoryMacro;
+#[path = "../../Configuration/Source/Lexeme.rs"]
+mod Template;
 use Maintain::Eliminate::{Options, Transform};
 
 // ---------------------------------------------------------------------------
@@ -563,7 +564,7 @@ fn OptionBindingIntoMatchScrutinee() {
 fn ChainIntoMatchDiscriminant() {
 	assert_eliminates(
 		r#"fn f(Options: &Value) -> MessageKind {
-            let DialogType = T!(Options
+            let DialogType = M!(Options
                 .get("type")
                 .and_then(Value::as_str)
                 .map(|S| S.to_lowercase())
@@ -576,7 +577,7 @@ fn ChainIntoMatchDiscriminant() {
             Kind
         }"#,
 		r#"fn f(Options: &Value) -> MessageKind {
-            match T!(Options
+            match M!(Options
                 .get("type")
                 .and_then(Value::as_str)
                 .map(|S| S.to_lowercase())

@@ -73,7 +73,7 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 			.unwrap_or(0)
 	);
 
-	let Selection = T!(Store::Selection::Active(&Path).map(|Each| Each.Composition) |> Default);
+	let Selection = M!(Store::Selection::Active(&Path).map(|Each| Each.Composition) |> Default);
 
 	let _ = Store::Session::Ensure(&Path, &Session, &Session, "", &Selection);
 
@@ -157,12 +157,12 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 		}
 
 		let Before =
-			T!(Store::Replay::Fn(&Path).map(|Each| Each.Digest) |> Default);
+			M!(Store::Replay::Fn(&Path).map(|Each| Each.Digest) |> Default);
 
 		let Outcome = Dispatch(&Path, &Words, &mut Watched);
 
 		let After =
-			T!(Store::Replay::Fn(&Path).map(|Each| Each.Digest) |> Default);
+			M!(Store::Replay::Fn(&Path).map(|Each| Each.Digest) |> Default);
 
 		let Args:Vec<String> =
 			Words.iter().skip(1).map(|Each| Each.to_string()).collect();
@@ -240,7 +240,7 @@ pub(crate) fn Dispatch(
 		crate::REPL::Commands::Form::Exits => {
 			let Filter = Words.get(1).copied().unwrap_or("").to_lowercase();
 
-			let Rows = T!(Store::Terminal::Read(&Path) |> Default);
+			let Rows = M!(Store::Terminal::Read(&Path) |> Default);
 
 			println!("{} terminal(s)", Rows.len());
 
@@ -267,7 +267,7 @@ pub(crate) fn Dispatch(
 				return Ok(());
 			}
 
-			let Rows = T!(Store::Terminal::Read(&Path) |> Default);
+			let Rows = M!(Store::Terminal::Read(&Path) |> Default);
 
 			match Rows.iter().find(|Each| Each.Id == Words[1]) {
 				Some(One) => {
@@ -291,7 +291,7 @@ pub(crate) fn Dispatch(
 		crate::REPL::Commands::Form::Errors => {
 			let Filter = Words.get(1).cloned();
 
-			let Rows:Vec<_> = T!(Store::Error::Read(&Path) |> Default)
+			let Rows:Vec<_> = M!(Store::Error::Read(&Path) |> Default)
 				.into_iter()
 				.filter(|Each| {
 					match Filter {
@@ -318,13 +318,13 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::REPL::Commands::Form::Ipc => {
-			let Channels = T!(Store::Channel::Read(&Path) |> Default);
+			let Channels = M!(Store::Channel::Read(&Path) |> Default);
 
-			let Proxies = T!(Store::Proxy::Read(&Path) |> Default);
+			let Proxies = M!(Store::Proxy::Read(&Path) |> Default);
 
-			let Services = T!(Store::Service::Read(&Path) |> Default);
+			let Services = M!(Store::Service::Read(&Path) |> Default);
 
-			let Routes = T!(Store::Route::Read(&Path) |> Default);
+			let Routes = M!(Store::Route::Read(&Path) |> Default);
 
 			let Routed =
 				Routes.iter().filter(|Each| Each.State == "Routed").count();
@@ -350,7 +350,7 @@ pub(crate) fn Dispatch(
 			// The stored Position table (derived by Position::Derive) answers
 			// first; the live computation below is the fallback before it has
 			// been written.
-			let Rows = T!(Store::Position::Read(&Path) |> Default);
+			let Rows = M!(Store::Position::Read(&Path) |> Default);
 
 			if !Rows.is_empty() {
 				println!("position: derived -> modelled -> implemented");
@@ -371,29 +371,29 @@ pub(crate) fn Dispatch(
 				return Ok(());
 			}
 
-			let Commands = T!(Store::Command::Read(&Path) |> Default).len();
+			let Commands = M!(Store::Command::Read(&Path) |> Default).len();
 
-			let Services = T!(Store::Service::Read(&Path) |> Default).len();
+			let Services = M!(Store::Service::Read(&Path) |> Default).len();
 
-			let Channels = T!(Store::Channel::Read(&Path) |> Default).len();
+			let Channels = M!(Store::Channel::Read(&Path) |> Default).len();
 
-			let Proxies = T!(Store::Proxy::Read(&Path) |> Default).len();
+			let Proxies = M!(Store::Proxy::Read(&Path) |> Default).len();
 
-			let Schemas = T!(Store::Schema::Read(&Path) |> Default).len();
+			let Schemas = M!(Store::Schema::Read(&Path) |> Default).len();
 
-			let Routes = T!(Store::Route::Read(&Path) |> Default).len();
+			let Routes = M!(Store::Route::Read(&Path) |> Default).len();
 
-			let Routed = T!(Store::Route::Read(&Path) |> Default)
+			let Routed = M!(Store::Route::Read(&Path) |> Default)
 				.iter()
 				.filter(|Each| Each.State == "Routed")
 				.count();
 
-			let Capabilities = T!(Store::Capability::Read(&Path) |> Default);
+			let Capabilities = M!(Store::Capability::Read(&Path) |> Default);
 
 			let Compiled =
 				Capabilities.iter().filter(|Each| Each.Compiled).count();
 
-			let Machines = T!(Store::Machine::Read(&Path) |> Default).len();
+			let Machines = M!(Store::Machine::Read(&Path) |> Default).len();
 
 			println!("position: derived -> modelled -> implemented");
 
@@ -424,19 +424,19 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::REPL::Commands::Form::Inventory => {
-			let Commands = T!(Store::Command::Read(&Path) |> Default).len();
+			let Commands = M!(Store::Command::Read(&Path) |> Default).len();
 
-			let Services = T!(Store::Service::Read(&Path) |> Default).len();
+			let Services = M!(Store::Service::Read(&Path) |> Default).len();
 
-			let Channels = T!(Store::Channel::Read(&Path) |> Default).len();
+			let Channels = M!(Store::Channel::Read(&Path) |> Default).len();
 
-			let Schemas = T!(Store::Schema::Read(&Path) |> Default).len();
+			let Schemas = M!(Store::Schema::Read(&Path) |> Default).len();
 
-			let Proxies = T!(Store::Proxy::Read(&Path) |> Default).len();
+			let Proxies = M!(Store::Proxy::Read(&Path) |> Default).len();
 
-			let Conditions = T!(Store::Condition::Read(&Path) |> Default).len();
+			let Conditions = M!(Store::Condition::Read(&Path) |> Default).len();
 
-			let Routes = T!(Store::Route::Read(&Path) |> Default);
+			let Routes = M!(Store::Route::Read(&Path) |> Default);
 
 			let Routed =
 				Routes.iter().filter(|Each| Each.State == "Routed").count();
@@ -444,12 +444,12 @@ pub(crate) fn Dispatch(
 			let Stub =
 				Routes.iter().filter(|Each| Each.State == "Stub").count();
 
-			let Capabilities = T!(Store::Capability::Read(&Path) |> Default);
+			let Capabilities = M!(Store::Capability::Read(&Path) |> Default);
 
 			let Compiled =
 				Capabilities.iter().filter(|Each| Each.Compiled).count();
 
-			let Features = T!(Store::Feature::Read(&Path) |> Default);
+			let Features = M!(Store::Feature::Read(&Path) |> Default);
 
 			let Typed =
 				Features.iter().filter(|Each| !Each.Type.is_empty()).count();
@@ -561,7 +561,7 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::REPL::Commands::Form::Ports => {
-			let Rows = T!(Store::Port::Read(&Path) |> Default);
+			let Rows = M!(Store::Port::Read(&Path) |> Default);
 
 			println!("{} port(s)", Rows.len());
 
@@ -583,7 +583,7 @@ pub(crate) fn Dispatch(
 				return Ok(());
 			}
 
-			let Rows = T!(Store::Port::Read(&Path) |> Default);
+			let Rows = M!(Store::Port::Read(&Path) |> Default);
 
 			let Some(One) = Rows.iter().find(|Each| Each.Id == Words[1]) else {
 				println!("port `{}` is absent", Words[1]);
@@ -608,7 +608,7 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::REPL::Commands::Form::Review => {
-			let Candidates = T!(Store::Candidate::Read(&Path) |> Default);
+			let Candidates = M!(Store::Candidate::Read(&Path) |> Default);
 
 			let Proposed:Vec<_> = Candidates
 				.iter()
@@ -633,7 +633,7 @@ pub(crate) fn Dispatch(
 				);
 			}
 
-			let Mined = T!(Store::Mined::Read(&Path) |> Default);
+			let Mined = M!(Store::Mined::Read(&Path) |> Default);
 
 			let mut Open = crate::Mine::Unclaimed(&Mined);
 
@@ -670,7 +670,7 @@ pub(crate) fn Dispatch(
 
 			let Outcome = match Status {
 				"Admitted" => {
-					let Digest = T!(Store::Replay::Fn(&Path).map(|One| One.Digest) |> Default);
+					let Digest = M!(Store::Replay::Fn(&Path).map(|One| One.Digest) |> Default);
 
 					Store::Candidate::Admit(
 						&Path, Words[1], "review", &Digest, &Digest,
@@ -715,7 +715,7 @@ pub(crate) fn Dispatch(
 
 			let Session = Words[1].to_string();
 
-			let Turns = T!(Store::Turn::Read(&Path) |> Default);
+			let Turns = M!(Store::Turn::Read(&Path) |> Default);
 
 			let mut Watched = 0usize;
 
@@ -737,7 +737,7 @@ pub(crate) fn Dispatch(
 
 				let Outcome = Dispatch(&Path, &Line, &mut Watched);
 
-				let After = T!(Store::Replay::Fn(&Path).map(|One| One.Digest) |> Default);
+				let After = M!(Store::Replay::Fn(&Path).map(|One| One.Digest) |> Default);
 
 				if After == Each.Output_Digest {
 					Match += 1;
@@ -768,7 +768,7 @@ pub(crate) fn Dispatch(
 		crate::REPL::Commands::Form::Candidates => {
 			let Filter = Words.get(1).cloned();
 
-			let Rows = T!(Store::Candidate::Read(&Path) |> Default);
+			let Rows = M!(Store::Candidate::Read(&Path) |> Default);
 
 			println!("{} candidate(s)", Rows.len());
 
@@ -796,7 +796,7 @@ pub(crate) fn Dispatch(
 				return Ok(());
 			}
 
-			let Rows = T!(Store::Candidate::Read(&Path) |> Default);
+			let Rows = M!(Store::Candidate::Read(&Path) |> Default);
 
 			let Some(One) = Rows.iter().find(|Each| Each.Id == Words[1]) else {
 				println!("candidate `{}` is absent", Words[1]);
@@ -822,7 +822,7 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::REPL::Commands::Form::Tools => {
-			let Rows = T!(Store::Tool::Read(&Path) |> Default);
+			let Rows = M!(Store::Tool::Read(&Path) |> Default);
 
 			println!("{} tool(s)", Rows.len());
 
@@ -845,7 +845,7 @@ pub(crate) fn Dispatch(
 				return Ok(());
 			}
 
-			let Rows = T!(Store::Tool::Read(&Path) |> Default);
+			let Rows = M!(Store::Tool::Read(&Path) |> Default);
 
 			let Some(One) = Rows.iter().find(|Each| Each.Id == Words[1]) else {
 				println!("tool `{}` is absent", Words[1]);
@@ -864,7 +864,7 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::REPL::Commands::Form::Sessions => {
-			let Rows = T!(Store::Session::Read(&Path) |> Default);
+			let Rows = M!(Store::Session::Read(&Path) |> Default);
 
 			println!("{} session(s)", Rows.len());
 
@@ -887,7 +887,7 @@ pub(crate) fn Dispatch(
 				return Ok(());
 			}
 
-			let Rows = T!(Store::Session::Read(&Path) |> Default);
+			let Rows = M!(Store::Session::Read(&Path) |> Default);
 
 			let Some(One) = Rows.iter().find(|Each| Each.Id == Words[1]) else {
 				println!("session `{}` is absent", Words[1]);
@@ -904,7 +904,7 @@ pub(crate) fn Dispatch(
 		crate::REPL::Commands::Form::Turns => {
 			let Filter = Words.get(1).cloned();
 
-			let Rows = T!(Store::Turn::Read(&Path) |> Default);
+			let Rows = M!(Store::Turn::Read(&Path) |> Default);
 
 			for Each in Rows.iter().filter(|Each| {
 				match &Filter {
@@ -929,7 +929,7 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::REPL::Commands::Form::Factkinds => {
-			let Rows = T!(Store::FactKind::Read(&Path) |> Default);
+			let Rows = M!(Store::FactKind::Read(&Path) |> Default);
 
 			println!("{} fact kind(s)", Rows.len());
 
@@ -949,7 +949,7 @@ pub(crate) fn Dispatch(
 		crate::REPL::Commands::Form::Mined => {
 			let Filter = Words.get(1).cloned();
 
-			let Rows = T!(Store::Mined::Read(&Path) |> Default);
+			let Rows = M!(Store::Mined::Read(&Path) |> Default);
 
 			println!("{} motif(s)", Rows.len());
 
@@ -974,7 +974,7 @@ pub(crate) fn Dispatch(
 		crate::REPL::Commands::Form::Trees => {
 			let Filter = Words.get(1).cloned();
 
-			let Rows = T!(Store::Tree::Read(&Path) |> Default);
+			let Rows = M!(Store::Tree::Read(&Path) |> Default);
 
 			println!("{} tree(s)", Rows.len());
 
@@ -1005,7 +1005,7 @@ pub(crate) fn Dispatch(
 				return Ok(());
 			}
 
-			let Rows = T!(Store::Tree::Read(&Path) |> Default);
+			let Rows = M!(Store::Tree::Read(&Path) |> Default);
 
 			let Some(One) = Rows.iter().find(|Each| Each.Id == Words[1]) else {
 				println!("tree `{}` is absent", Words[1]);
@@ -1035,7 +1035,7 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::REPL::Commands::Form::Adapters => {
-			let Rows = T!(Store::Adapter::Read(&Path) |> Default);
+			let Rows = M!(Store::Adapter::Read(&Path) |> Default);
 
 			println!("{} adapter(s)", Rows.len());
 
@@ -1054,7 +1054,7 @@ pub(crate) fn Dispatch(
 				return Ok(());
 			}
 
-			let Rows = T!(Store::Adapter::Read(&Path) |> Default);
+			let Rows = M!(Store::Adapter::Read(&Path) |> Default);
 
 			let Some(One) = Rows.iter().find(|Each| Each.Id == Words[1]) else {
 				println!("adapter `{}` is absent", Words[1]);
@@ -1091,7 +1091,7 @@ pub(crate) fn Dispatch(
 				return Ok(());
 			};
 
-			let Rail = T!(Store::Rail::Read(&Path) |> Default);
+			let Rail = M!(Store::Rail::Read(&Path) |> Default);
 
 			let State = Rail
 				.iter()
@@ -1101,7 +1101,7 @@ pub(crate) fn Dispatch(
 
 			let Flag = format!("land_cap_{}", One.Feature);
 
-			let Subscribed = T!(Store::Subscription::Read(&Path) |> Default)
+			let Subscribed = M!(Store::Subscription::Read(&Path) |> Default)
 				.iter()
 				.any(|Each| Each.Consumer == "Cfg" && Each.Detail == Flag);
 
@@ -1141,7 +1141,7 @@ pub(crate) fn Dispatch(
 				return Ok(());
 			};
 
-			let Rails = T!(Store::Rail::Read(&Path) |> Default);
+			let Rails = M!(Store::Rail::Read(&Path) |> Default);
 
 			let Rail = Rails
 				.iter()
@@ -1330,7 +1330,7 @@ pub(crate) fn Dispatch(
 
 			let Routes = Store::Route::Read(&Path)?;
 
-			let Existing = T!(Store::Rail::Read(&Path) |> Default);
+			let Existing = M!(Store::Rail::Read(&Path) |> Default);
 
 			let (Rails, Touches) = Store::Rail::Reduce(
 				&Capabilities,
@@ -1414,7 +1414,7 @@ pub(crate) fn Dispatch(
 				return Ok(());
 			}
 
-			let mut Rows = T!(Store::Selection::Read(&Path) |> Default);
+			let mut Rows = M!(Store::Selection::Read(&Path) |> Default);
 
 			if Rows.is_empty() {
 				Rows = Store::Selection::Defaults();
@@ -1432,7 +1432,7 @@ pub(crate) fn Dispatch(
 
 			let Routes = Store::Route::Read(&Path)?;
 
-			let Existing = T!(Store::Rail::Read(&Path) |> Default);
+			let Existing = M!(Store::Rail::Read(&Path) |> Default);
 
 			let (Rails, Touches) = Store::Rail::Reduce(
 				&Capabilities,
@@ -1475,9 +1475,9 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::REPL::Commands::Form::Emulate => {
-			let Rails = T!(Store::Rail::Read(&Path) |> Default);
+			let Rails = M!(Store::Rail::Read(&Path) |> Default);
 
-			let Subscriptions = T!(Store::Subscription::Read(&Path) |> Default);
+			let Subscriptions = M!(Store::Subscription::Read(&Path) |> Default);
 
 			println!("cfg flags:");
 
@@ -1732,7 +1732,7 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::REPL::Commands::Form::Keys => {
-			let Rows = T!(Store::Keys::Read(&Path) |> Default);
+			let Rows = M!(Store::Keys::Read(&Path) |> Default);
 
 			let Filter = Words.get(1).copied().unwrap_or("").to_lowercase();
 
@@ -1779,7 +1779,7 @@ pub(crate) fn Dispatch(
 
 			let Needle = Words[1].to_lowercase();
 
-			let Rows = T!(Store::Keys::Read(&Path) |> Default);
+			let Rows = M!(Store::Keys::Read(&Path) |> Default);
 
 			let Hits:Vec<_> = Rows
 				.iter()
@@ -1844,7 +1844,7 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::REPL::Commands::Form::Checks => {
-			let Rows = T!(Store::Check::Read(&Path) |> Default);
+			let Rows = M!(Store::Check::Read(&Path) |> Default);
 
 			println!("{} check(s)", Rows.len());
 
@@ -1977,7 +1977,7 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::REPL::Commands::Form::Reducers => {
-			let Rows = T!(Store::Reducer::Read(&Path) |> Default);
+			let Rows = M!(Store::Reducer::Read(&Path) |> Default);
 
 			for Each in Rows {
 				println!(
@@ -1998,7 +1998,7 @@ pub(crate) fn Dispatch(
 				return Ok(());
 			}
 
-			let Rows = T!(Store::Feature::Read(&Path) |> Default);
+			let Rows = M!(Store::Feature::Read(&Path) |> Default);
 
 			let Some(One) = Rows.iter().find(|Each| Each.Id == Words[1]) else {
 				println!("feature `{}` is absent", Words[1]);
@@ -2006,7 +2006,7 @@ pub(crate) fn Dispatch(
 				return Ok(());
 			};
 
-			let Rails = T!(Store::Rail::Read(&Path) |> Default);
+			let Rails = M!(Store::Rail::Read(&Path) |> Default);
 
 			let States:Vec<String> = One
 				.Rails
@@ -2039,7 +2039,7 @@ pub(crate) fn Dispatch(
 		crate::REPL::Commands::Form::Features => {
 			let Filter = Words.get(1).copied().unwrap_or("").to_lowercase();
 
-			let Rows = T!(Store::Feature::Read(&Path) |> Default);
+			let Rows = M!(Store::Feature::Read(&Path) |> Default);
 
 			for Each in Rows {
 				if !Filter.is_empty()
@@ -2139,7 +2139,7 @@ pub(crate) fn Dispatch(
 
 			let Routes = Store::Route::Read(&Path)?;
 
-			let Rails = T!(Store::Rail::Read(&Path) |> Default);
+			let Rails = M!(Store::Rail::Read(&Path) |> Default);
 
 			let (Expected, _) = Store::Rail::Reduce(
 				&Capabilities,
@@ -2172,7 +2172,7 @@ pub(crate) fn Dispatch(
 				}
 			}
 
-			let Manifests = T!(Store::Manifest::Read(&Path) |> Default);
+			let Manifests = M!(Store::Manifest::Read(&Path) |> Default);
 
 			if let Some(Composition) =
 				Compositions.iter().find(|Each| Each.Id == Active.Composition)
@@ -2206,9 +2206,9 @@ pub(crate) fn Dispatch(
 				}
 			}
 
-			let Stored = T!(Store::Keys::Read(&Path) |> Default);
+			let Stored = M!(Store::Keys::Read(&Path) |> Default);
 
-			let Derived = T!(Store::Keys::Collect(&Path) |> Default);
+			let Derived = M!(Store::Keys::Collect(&Path) |> Default);
 
 			let Stored_Keys:std::collections::BTreeSet<String> =
 				Stored.iter().map(|Each| Each.Key()).collect();
@@ -2286,7 +2286,7 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::REPL::Commands::Form::Selection => {
-			let Rows = T!(Store::Selection::Read(&Path) |> Default);
+			let Rows = M!(Store::Selection::Read(&Path) |> Default);
 
 			for Each in Rows {
 				println!(
@@ -2308,7 +2308,7 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::REPL::Commands::Form::Needs => {
-			let Rows = T!(Store::Need::Read(&Path) |> Default);
+			let Rows = M!(Store::Need::Read(&Path) |> Default);
 
 			println!("{} need(s)", Rows.len());
 
@@ -2356,7 +2356,7 @@ pub(crate) fn Dispatch(
 
 		crate::REPL::Commands::Form::Statefamilies => {
 			let Filter =
-				T!(Words.get(1).map(|Each| Each.to_lowercase()) |> Default);
+				M!(Words.get(1).map(|Each| Each.to_lowercase()) |> Default);
 
 			let mut Count = 0usize;
 
@@ -2382,7 +2382,7 @@ pub(crate) fn Dispatch(
 
 		crate::REPL::Commands::Form::Events => {
 			let Filter =
-				T!(Words.get(1).map(|Each| Each.to_lowercase()) |> Default);
+				M!(Words.get(1).map(|Each| Each.to_lowercase()) |> Default);
 
 			let mut Count = 0usize;
 
@@ -2498,7 +2498,7 @@ pub(crate) fn Dispatch(
 
 		crate::REPL::Commands::Form::Env => {
 			let Filter =
-				T!(Words.get(1).map(|Each| Each.to_lowercase()) |> Default);
+				M!(Words.get(1).map(|Each| Each.to_lowercase()) |> Default);
 
 			let mut Count = 0usize;
 
@@ -2707,7 +2707,7 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::REPL::Commands::Form::Changes => {
-			let Filter = T!(Words.get(1).copied() |> Default);
+			let Filter = M!(Words.get(1).copied() |> Default);
 
 			let Rows:Vec<Store::Change::Type> = Store::Change::Read(&Path)?
 				.into_iter()
@@ -3019,7 +3019,7 @@ fn Notices(Root:&std::path::Path) -> Vec<(String, Vec<(String, String)>)> {
 
 		let Block = &Rest[..End];
 
-		let Element = T!(Block
+		let Element = M!(Block
 			.find("Element:")
 			.and_then(|Open| {
 				let After = &Block[Open + "Element:".len()..];

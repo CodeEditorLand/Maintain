@@ -137,7 +137,7 @@ fn Desktop(
 
 	DryRun:bool,
 ) -> Type<()> {
-	let Home = T!(std::env::var("HOME") |> Default);
+	let Home = M!(std::env::var("HOME") |> Default);
 
 	let At = PathBuf::from(Home).join("Desktop").join(AppName);
 

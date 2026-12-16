@@ -54,7 +54,7 @@ pub fn Fn(Program:&str, Args:&[&str], Cwd:&Path, Seconds:u64) -> Type<Struct> {
 
 	let Done = Wait(&mut Child, Program, Seconds);
 
-	let [Stdout, Stderr] = Reads.map(|Each| T!(Each.join() |> Default));
+	let [Stdout, Stderr] = Reads.map(|Each| M!(Each.join() |> Default));
 
 	Ok(Struct { Code:Done?, Stdout, Stderr })
 }

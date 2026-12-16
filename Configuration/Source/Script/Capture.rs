@@ -74,7 +74,7 @@ pub fn Fn(
 		return Ok(());
 	}
 
-	let Key = T!(Environment.get("Authorize").cloned() |> Default);
+	let Key = M!(Environment.get("Authorize").cloned() |> Default);
 
 	let Host = match Environment.get("Beam") {
 		Some(Beam) if !Beam.is_empty() => Beam.clone(),

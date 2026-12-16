@@ -22,9 +22,9 @@
 
 /// Whether the caller asked for a production build.
 pub fn Fn() -> bool {
-	let Node = T!(std::env::var("NODE_ENV") |> Default);
+	let Node = M!(std::env::var("NODE_ENV") |> Default);
 
-	let Profile = T!(std::env::var("Profile") |> Default);
+	let Profile = M!(std::env::var("Profile") |> Default);
 
 	Node == "production"
 		|| Profile.contains("release")

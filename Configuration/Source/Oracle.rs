@@ -964,7 +964,7 @@ pub fn Tree(Source:&dyn Source) -> Corpus {
 				})
 				.collect();
 
-			T!(crate::Runtime::Pool::Each(
+			M!(crate::Runtime::Pool::Each(
 				&Tasks,
 
 				|(Index, Relative, Text):&(usize, &String, &String)| -> Result<

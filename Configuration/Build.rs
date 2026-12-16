@@ -19,6 +19,10 @@
 #[path = "Source/Identity/Context.rs"]
 mod Identity;
 
+#[macro_use]
+#[path = "Source/Lexeme.rs"]
+mod Template;
+
 use serde::Deserialize;
 
 #[derive(Deserialize)]

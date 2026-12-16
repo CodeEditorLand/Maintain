@@ -62,7 +62,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			let Path = std::path::Path::new(&Store);
 
-			let Candidates = T!(Store::Candidate::Read(Path) |> Default);
+			let Candidates = M!(Store::Candidate::Read(Path) |> Default);
 
 			let Proposed:Vec<_> = Candidates
 				.iter()
@@ -87,7 +87,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				);
 			}
 
-			let Mined = T!(Store::Mined::Read(Path) |> Default);
+			let Mined = M!(Store::Mined::Read(Path) |> Default);
 
 			let mut Open = crate::Mine::Unclaimed(&Mined);
 
@@ -238,7 +238,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				Some(One) => vec![One],
 
 				None => {
-					T!(Store::Session::Read(Path) |> Default)
+					M!(Store::Session::Read(Path) |> Default)
 						.into_iter()
 						.map(|Each| Each.Id)
 						.collect()
@@ -265,7 +265,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			let mut Written = 0usize;
 
 			for Id in Sessions {
-				let Text = T!(Store::Turn::Export(Path, &Id) |> Default);
+				let Text = M!(Store::Turn::Export(Path, &Id) |> Default);
 
 				if Text.is_empty() {
 					continue;
@@ -1128,7 +1128,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			match Repository.is_empty() {
 				false => {
-					let DestinationOrg = T!(DestinationOrg |> Default);
+					let DestinationOrg = M!(DestinationOrg |> Default);
 
 					crate::Transfer::Repository::Fn(
 						&LandRoot,
@@ -1140,9 +1140,9 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				},
 
 				true => {
-					let Source = T!(Source |> Default);
+					let Source = M!(Source |> Default);
 
-					let Destination = T!(Destination |> Default);
+					let Destination = M!(Destination |> Default);
 
 					crate::Transfer::Copy::Fn(
 						std::path::Path::new(&Source),

@@ -71,7 +71,7 @@ mod Tests {
 	fn InlinesIntoAMatchScrutinee() {
 		let Input = concat!(
 			"fn f() {\n",
-			"	let TextValue = T!(Parameter |> Key(\"value\") |> Texted);\n",
+			"	let TextValue = M!(Parameter |> Key(\"value\") |> Texted);\n",
 			"\n",
 			"	let CoalesceEnqueued = match TextValue {\n",
 			"		Some(Text) => {\n",
@@ -91,7 +91,7 @@ mod Tests {
 			"fn f() {\n",
 			"\n",
 			"\n",
-			"	if match T!(Parameter |> Key(\"value\") |> Texted) {\n",
+			"	if match M!(Parameter |> Key(\"value\") |> Texted) {\n",
 			"		Some(Text) => {\n",
 			"			Call(Text.to_string())\n",
 			"		},\n",

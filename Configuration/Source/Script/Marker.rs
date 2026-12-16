@@ -44,7 +44,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		Err(_) => String::new(),
 	};
 
-	let Current = T!(std::env::var("PROFILE") |> Default);
+	let Current = M!(std::env::var("PROFILE") |> Default);
 
 	if Last != Current {
 		println!("marker\tprofile\t{} -> {}", Last, Current);

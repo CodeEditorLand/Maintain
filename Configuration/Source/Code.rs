@@ -430,9 +430,9 @@ fn Feature(Store:&Path, Rest:&str) -> Result<(), String> {
 		return Ok(());
 	};
 
-	let Capabilities = T!(Store::Capability::Read(Store) |> Default);
+	let Capabilities = M!(Store::Capability::Read(Store) |> Default);
 
-	let Routes = T!(Store::Route::Read(Store) |> Default);
+	let Routes = M!(Store::Route::Read(Store) |> Default);
 
 	let Capability = Capabilities
 		.iter()
@@ -530,7 +530,7 @@ fn When(Store:&Path, Rest:&str) -> Result<(), String> {
 }
 
 fn Resolve_Flag(Store:&Path, Flag:&str) -> Result<(), String> {
-	let Capabilities = T!(Store::Capability::Read(Store) |> Default);
+	let Capabilities = M!(Store::Capability::Read(Store) |> Default);
 
 	let Feature = Flag.strip_prefix("land_cap_").unwrap_or(Flag);
 
@@ -538,13 +538,13 @@ fn Resolve_Flag(Store:&Path, Flag:&str) -> Result<(), String> {
 		.iter()
 		.find(|Each| Each.Feature == Feature || Each.Id == Feature);
 
-	let Subscriptions = T!(Store::Subscription::Read(Store) |> Default);
+	let Subscriptions = M!(Store::Subscription::Read(Store) |> Default);
 
 	let Subscribed = Subscriptions
 		.iter()
 		.any(|Each| Each.Consumer == "Cfg" && Each.Detail == Flag);
 
-	let Rails = T!(Store::Rail::Read(Store) |> Default);
+	let Rails = M!(Store::Rail::Read(Store) |> Default);
 
 	match Capability {
 		Some(One) => {

@@ -100,7 +100,7 @@ pub fn Fn(
 				Err(_) => continue,
 			};
 
-		let URL = T!(Settings
+		let URL = M!(Settings
 			.get_string(&format!("submodule.{}.url", Name))
 			|> Default);
 

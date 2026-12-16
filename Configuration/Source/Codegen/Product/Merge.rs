@@ -45,7 +45,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
 
 	let At = LandRoot.join("Element/Sky/Public/product.json");
 
-	let Current = T!(fs::read_to_string(&At) |> Default);
+	let Current = M!(fs::read_to_string(&At) |> Default);
 
 	let mut Data = match serde_json::from_str::<serde_json::Value>(&Current) {
 		Ok(Data) => Data,

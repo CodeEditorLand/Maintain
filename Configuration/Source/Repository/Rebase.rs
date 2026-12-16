@@ -355,7 +355,7 @@ fn Replay(
 				None,
 				&Commit.author(),
 				&Signature,
-				T!(Commit.message() |> Default),
+				M!(Commit.message() |> Default),
 				&Object,
 				&[&Parent],
 			)

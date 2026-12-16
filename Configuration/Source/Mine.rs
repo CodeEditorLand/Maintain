@@ -135,7 +135,7 @@ fn Ignore_Row(Motif:&str, Why:&str) -> Store::Decision::Type {
 pub fn Triage(Store:&Path, Why:&str) -> Result<String, String> {
 	let mut Mined = Store::Mined::Read(Store)?;
 
-	let mut Decisions = T!(Store::Decision::Read(Store) |> Default);
+	let mut Decisions = M!(Store::Decision::Read(Store) |> Default);
 
 	let mut Count = 0usize;
 
@@ -170,7 +170,7 @@ pub fn Triage(Store:&Path, Why:&str) -> Result<String, String> {
 /// claim it so the review frontier moves past it. A rejected motif is a
 /// recorded decision, never a silent skip.
 pub fn Ignore(Store:&Path, Motif:&str, Why:&str) -> Result<String, String> {
-	let mut Rows = T!(Store::Decision::Read(Store) |> Default);
+	let mut Rows = M!(Store::Decision::Read(Store) |> Default);
 
 	let Row = Ignore_Row(Motif, Why);
 
@@ -199,7 +199,7 @@ pub fn Split(Store:&Path, Units:u32, Dir:&Path) -> Result<String, String> {
 		return Err(String::from("split needs a positive unit count"));
 	}
 
-	let Sessions:Vec<String> = T!(Store::Session::Read(Store) |> Default)
+	let Sessions:Vec<String> = M!(Store::Session::Read(Store) |> Default)
 		.into_iter()
 		.map(|Each| Each.Id)
 		.collect();
@@ -215,7 +215,7 @@ pub fn Split(Store:&Path, Units:u32, Dir:&Path) -> Result<String, String> {
 	let mut Eval_Count = 0usize;
 
 	for Id in Sessions {
-		let Text = T!(Store::Turn::Export(Store, &Id) |> Default);
+		let Text = M!(Store::Turn::Export(Store, &Id) |> Default);
 
 		if Text.is_empty() {
 			continue;
@@ -244,9 +244,9 @@ pub fn Split(Store:&Path, Units:u32, Dir:&Path) -> Result<String, String> {
 		}
 	}
 
-	T!(std::fs::write(Dir.join("Train.jsonl"), &Train) |> Text)?;
+	M!(std::fs::write(Dir.join("Train.jsonl"), &Train) |> Text)?;
 
-	T!(std::fs::write(Dir.join("Eval.jsonl"), &Eval) |> Text)?;
+	M!(std::fs::write(Dir.join("Eval.jsonl"), &Eval) |> Text)?;
 
 	let Split_Digest = Store::Model::Digest_Of(&format!(
 		"{Train_Count}:{Eval_Count}:{}:{}",
@@ -265,9 +265,9 @@ pub fn Split(Store:&Path, Units:u32, Dir:&Path) -> Result<String, String> {
 /// verify the two sides share no session, and verify each eval session's turns
 /// are a contiguous chain from 1 with recorded input/output digests.
 pub fn Eval(Dir:&Path) -> Result<String, String> {
-	let Train = T!(std::fs::read_to_string(Dir.join("Train.jsonl")) |> Default);
+	let Train = M!(std::fs::read_to_string(Dir.join("Train.jsonl")) |> Default);
 
-	let Eval = T!(std::fs::read_to_string(Dir.join("Eval.jsonl")) |> Default);
+	let Eval = M!(std::fs::read_to_string(Dir.join("Eval.jsonl")) |> Default);
 
 	let Sessions =
 		|Text:&str| -> Result<Vec<(String, Vec<u64>, bool)>, String> {
@@ -280,15 +280,15 @@ pub fn Eval(Dir:&Path) -> Result<String, String> {
 				}
 
 				let Value:serde_json::Value =
-					T!(serde_json::from_str(Line) |> Text)?;
+					M!(serde_json::from_str(Line) |> Text)?;
 
-				let Session = T!(Value
+				let Session = M!(Value
 					|> Key("Session")
 					|> Texted
 					|> Map(|Each| Each.to_string())
 					|> Default);
 
-				let Seq = T!(Value |> Key("Seq") |> Numbered |> Or(0));
+				let Seq = M!(Value |> Key("Seq") |> Numbered |> Or(0));
 
 				let Digests =
 					["Input_Digest", "Output_Digest"].iter().all(|Key| {
@@ -406,7 +406,7 @@ pub fn Promote(Store:&Path, Id:&str) -> Result<String, String> {
 		Claimed:true,
 	};
 
-	let mut Rows = T!(Store::FactKind::Read(Store) |> Default);
+	let mut Rows = M!(Store::FactKind::Read(Store) |> Default);
 
 	match Rows.iter().position(|Each| Each.Id == Row.Id) {
 		Some(Index) => Rows[Index] = Row,
@@ -449,11 +449,11 @@ pub fn Round(
 			.map(|Each| Each.To.clone())
 	};
 
-	let Input = T!(Store::Replay::Fn(Store).map(|One| One.Digest) |> Default);
+	let Input = M!(Store::Replay::Fn(Store).map(|One| One.Digest) |> Default);
 
-	let Mined = T!(Store::Mined::Read(Store) |> Default);
+	let Mined = M!(Store::Mined::Read(Store) |> Default);
 
-	let Candidates = T!(Store::Candidate::Read(Store) |> Default);
+	let Candidates = M!(Store::Candidate::Read(Store) |> Default);
 
 	let Unclaimed = Unclaimed(&Mined);
 
@@ -582,7 +582,7 @@ pub fn Round(
 				if DryRun || Refused.is_some() {
 					Out.push_str("settle\tdry run, nothing written\n");
 				} else {
-					let Output = T!(Store::Replay::Fn(Store).map(|One| One.Digest) |> Default);
+					let Output = M!(Store::Replay::Fn(Store).map(|One| One.Digest) |> Default);
 
 					let Now = std::time::SystemTime::now()
 						.duration_since(std::time::UNIX_EPOCH)

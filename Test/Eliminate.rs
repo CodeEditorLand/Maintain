@@ -1389,7 +1389,7 @@ fn OptionBindingIntoMatchScrutinee() {
 fn ChainIntoMatchDiscriminant() {
 	assert_eliminates(
 		r#"fn f(Options: &Value) -> MessageKind {
-            let DialogType = T!(Options
+            let DialogType = M!(Options
                 .get("type")
                 .and_then(Value::as_str)
                 .map(|S| S.to_lowercase())
@@ -1402,7 +1402,7 @@ fn ChainIntoMatchDiscriminant() {
             Kind
         }"#,
 		r#"fn f(Options: &Value) -> MessageKind {
-            match T!(Options
+            match M!(Options
                 .get("type")
                 .and_then(Value::as_str)
                 .map(|S| S.to_lowercase())
@@ -1878,7 +1878,7 @@ fn MountainClipboardTextInlined() {
 fn MountainReviveTerminalChain() {
 	assert_eliminates(
 		r#"pub async fn Fn(RunTime: &RunTime, Config: &Value) -> Result<u64, String> {
-            let ShellArgs: Vec<Value> = T!(Config
+            let ShellArgs: Vec<Value> = M!(Config
                 .get("args")
                 .and_then(Value::as_array)
                 .cloned()
@@ -1895,7 +1895,7 @@ fn MountainReviveTerminalChain() {
 		r#"pub async fn Fn(RunTime: &RunTime, Config: &Value) -> Result<u64, String> {
             match RunTime.Environment.CreateTerminal(json!({
                 "shellPath": Config.get("shell").and_then(Value::as_str).unwrap_or(""),
-                "shellArgs": T!(Config
+                "shellArgs": M!(Config
                     .get("args")
                     .and_then(Value::as_array)
                     .cloned()
