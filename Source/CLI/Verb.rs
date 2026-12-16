@@ -524,6 +524,28 @@ pub enum Enum {
 		Store:Option<String>,
 	},
 
+	/// Print the review worklist: proposed candidates and unclaimed mined
+	/// motifs.
+	#[command(name = "Review")]
+	Review {
+		/// The store to read, or Target/Knowledge.redb under the Land root.
+		#[arg(long = "Store")]
+		Store:Option<String>,
+	},
+
+	/// Export recorded REPL sessions as redacted JSONL under
+	/// .hermes/miner/Sessions/ (one file per session).
+	#[command(name = "Corpus")]
+	Corpus {
+		/// One session to export; omitted, every session is exported.
+		#[arg(long = "Session")]
+		Session:Option<String>,
+
+		/// The store to read, or Target/Knowledge.redb under the Land root.
+		#[arg(long = "Store")]
+		Store:Option<String>,
+	},
+
 	/// Live REPL over the Knowledge store: query facts, rails, machines; insert
 	/// machines; advance reducers as you develop.
 	#[command(name = "REPL")]

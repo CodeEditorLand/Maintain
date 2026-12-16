@@ -64,6 +64,20 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 	let mut Watched =
 		Store::Change::Read(&Path).map(|Each| Each.len()).unwrap_or(0);
 
+	let Session = format!(
+		"session-{}",
+		std::time::SystemTime::now()
+			.duration_since(std::time::UNIX_EPOCH)
+			.map(|Each| Each.as_secs())
+			.unwrap_or(0)
+	);
+
+	let Selection = Store::Selection::Active(&Path)
+		.map(|Each| Each.Composition)
+		.unwrap_or_default();
+
+	let _ = Store::Session::Ensure(&Path, &Session, &Session, "", &Selection);
+
 	loop {
 		print!("{}", if Code_Mode { "code> " } else { "land> " });
 
@@ -143,12 +157,41 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 			break;
 		}
 
+		let Before =
+			Store::Replay::Fn(&Path).map(|Each| Each.Digest).unwrap_or_default();
+
 		let Outcome = Dispatch(&Path, &Words, &mut Watched);
+
+		let After =
+			Store::Replay::Fn(&Path).map(|Each| Each.Digest).unwrap_or_default();
+
+		let Args:Vec<String> =
+			Words.iter().skip(1).map(|Each| Each.to_string()).collect();
+
+		let Verdict = match &Outcome {
+			Ok(()) => "ok",
+
+			Err(_) => "error",
+		};
+
+		let _ = Store::Turn::Record(
+			&Path,
+			&Session,
+			"Model",
+			Words[0],
+			&Args,
+			&Before,
+			&After,
+			&[],
+			Verdict,
+		);
 
 		if let Err(Why) = Outcome {
 			return Err(Why);
 		}
 	}
+
+	let _ = Store::Session::Finish(&Path, &Session, &Session);
 
 	Ok(())
 }
@@ -480,6 +523,133 @@ pub(crate) fn Dispatch(
 					Each.Tokens.len()
 				);
 			}
+		},
+
+		crate::REPL::Commands::Form::Review => {
+			let Candidates = Store::Candidate::Read(&Path).unwrap_or_default();
+
+			let Proposed:Vec<_> =
+				Candidates.iter().filter(|Each| Each.Status == "Proposed").collect();
+
+			println!("review: {} proposed candidate(s)", Proposed.len());
+
+			for Each in &Proposed {
+				println!(
+					"  {:<28} kind={:<8} score={} subject={} gate={}",
+					Each.Id, Each.Kind, Each.Score, Each.Subject, Each.Gate
+				);
+			}
+
+			let Mined = Store::Mined::Read(&Path).unwrap_or_default();
+
+			let Open:Vec<_> =
+				Mined.iter().filter(|Each| !Each.Claimed).take(10).collect();
+
+			println!("review: {} unclaimed mined motif(s), top:", Open.len());
+
+			for Each in &Open {
+				println!(
+					"  {:<32} count={} modules={} sample={}",
+					Each.Motif, Each.Count, Each.Modules, Each.Sample
+				);
+			}
+		},
+
+		crate::REPL::Commands::Form::Admit
+		| crate::REPL::Commands::Form::Refuse
+		| crate::REPL::Commands::Form::Retire => {
+			let Form = Words[0];
+
+			let Status = match Form {
+				"admit" => "Admitted",
+
+				"refuse" => "Refused",
+
+				_ => "Retired",
+			};
+
+			if Words.len() < 2 {
+				println!("usage: {Form} <candidate>");
+
+				return Ok(());
+			}
+
+			match Store::Candidate::Transition(&Path, Words[1], Status) {
+				Ok(One) => println!("candidate {} -> {}", One.Id, One.Status),
+
+				Err(Why) => println!("{Why}"),
+			}
+		},
+
+		crate::REPL::Commands::Form::Corpus => {
+			if Words.len() < 2 {
+				println!("usage: corpus <session>");
+
+				return Ok(());
+			}
+
+			match Store::Turn::Export(&Path, Words[1]) {
+				Ok(Text) => print!("{Text}"),
+
+				Err(Why) => println!("{Why}"),
+			}
+		},
+
+		crate::REPL::Commands::Form::Replayturns => {
+			if Words.len() < 2 {
+				println!("usage: replayturns <session>");
+
+				return Ok(());
+			}
+
+			let Session = Words[1].to_string();
+
+			let Turns = Store::Turn::Read(&Path).unwrap_or_default();
+
+			let mut Watched = 0usize;
+
+			let mut Match = 0usize;
+
+			let mut Diff = 0usize;
+
+			for Each in Turns
+				.iter()
+				.filter(|Each| Each.Session == Session && Each.Side == "Model")
+			{
+				let mut Line:Vec<&str> = Vec::new();
+
+				Line.push(Each.Form.as_str());
+
+				for Arg in &Each.Args {
+					Line.push(Arg.as_str());
+				}
+
+				let Outcome = Dispatch(&Path, &Line, &mut Watched);
+
+				let After = Store::Replay::Fn(&Path)
+					.map(|One| One.Digest)
+					.unwrap_or_default();
+
+				if After == Each.Output_Digest {
+					Match += 1;
+				} else {
+					Diff += 1;
+
+					println!(
+						"  mismatch {}#{} {} after={} recorded={}",
+						Each.Session, Each.Seq, Each.Form, After, Each.Output_Digest
+					);
+				}
+
+				if let Err(Why) = Outcome {
+					println!("  error {}: {}", Each.Form, Why);
+				}
+			}
+
+			println!(
+				"replay {}: {} match(es), {} mismatch(es)",
+				Session, Match, Diff
+			);
 		},
 
 		crate::REPL::Commands::Form::Candidates => {
@@ -2494,6 +2664,18 @@ pub(crate) mod Commands {
 				"factkinds" => "FactKind rows: id, node, callee, arg, fields, claimed",
 
 				"mined" => "Mined motif rows: motif, count, modules, sample, claimed",
+
+				"review" => "review worklist: proposed candidates and unclaimed mined motifs",
+
+				"admit" => "admit a candidate: admit <id>",
+
+				"refuse" => "refuse a candidate: refuse <id>",
+
+				"retire" => "retire a candidate: retire <id>",
+
+				"corpus" => "one session's turns as JSONL (redacted corpus export): corpus <session>",
+
+				"replayturns" => "re-execute a recorded session's model turns and compare digests: replayturns <session>",
 
 				"compositions" => "Composition rows",
 

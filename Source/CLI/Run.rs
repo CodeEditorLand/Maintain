@@ -48,6 +48,104 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Ok(())
 		},
 
+		Some(Enum::Review { Store }) => {
+			let LandRoot = Resolve::Fn()?;
+
+			let Store = Store.unwrap_or_else(|| {
+				LandRoot
+					.join("Target")
+					.join("Knowledge.redb")
+					.display()
+					.to_string()
+			});
+
+			let Path = std::path::Path::new(&Store);
+
+			let Candidates = Store::Candidate::Read(Path).unwrap_or_default();
+
+			let Proposed:Vec<_> =
+				Candidates.iter().filter(|Each| Each.Status == "Proposed").collect();
+
+			println!("review: {} proposed candidate(s)", Proposed.len());
+
+			for Each in &Proposed {
+				println!(
+					"  {:<28} kind={:<8} score={} subject={} gate={}",
+					Each.Id, Each.Kind, Each.Score, Each.Subject, Each.Gate
+				);
+			}
+
+			let Mined = Store::Mined::Read(Path).unwrap_or_default();
+
+			let Open:Vec<_> =
+				Mined.iter().filter(|Each| !Each.Claimed).take(10).collect();
+
+			println!("review: {} unclaimed mined motif(s), top:", Open.len());
+
+			for Each in &Open {
+				println!(
+					"  {:<32} count={} modules={} sample={}",
+					Each.Motif, Each.Count, Each.Modules, Each.Sample
+				);
+			}
+
+			Ok(())
+		},
+
+		Some(Enum::Corpus { Session, Store }) => {
+			let LandRoot = Resolve::Fn()?;
+
+			let Store = Store.unwrap_or_else(|| {
+				LandRoot
+					.join("Target")
+					.join("Knowledge.redb")
+					.display()
+					.to_string()
+			});
+
+			let Path = std::path::Path::new(&Store);
+
+			let Sessions:Vec<String> = match Session {
+				Some(One) => vec![One],
+
+				None => Store::Session::Read(Path)
+					.unwrap_or_default()
+					.into_iter()
+					.map(|Each| Each.Id)
+					.collect(),
+			};
+
+			let Dir = LandRoot.parent().unwrap_or(&LandRoot).join(".hermes").join("miner").join("Sessions");
+
+			let _ = std::fs::create_dir_all(&Dir);
+
+			let mut Written = 0usize;
+
+			for Id in Sessions {
+				let Text = Store::Turn::Export(Path, &Id).unwrap_or_default();
+
+				if Text.is_empty() {
+					continue;
+				}
+
+				let At = Dir.join(format!("{Id}.jsonl"));
+
+				match std::fs::write(&At, Text) {
+					Ok(()) => {
+						Written += 1;
+
+						println!("corpus {} -> {}", Id, At.display());
+					},
+
+					Err(Why) => eprintln!("not written {}: {Why}", At.display()),
+				}
+			}
+
+			println!("corpus: {Written} session(s) exported");
+
+			Ok(())
+		},
+
 		Some(Enum::Claim { Element, From, Kind, Variant, All, Store }) => {
 			let LandRoot = Resolve::Fn()?;
 
