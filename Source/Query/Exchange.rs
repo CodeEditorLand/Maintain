@@ -174,8 +174,9 @@ fn ReadRecord<T:serde::de::DeserializeOwned + Serialize>(
 	}
 }
 
-/// Publish one record, revalidating it if it already exists.
-fn Publish<T:Serialize + serde::de::DeserializeOwned>(
+/// Commit one immutable record to its content-addressed file, revalidating it
+/// if the file already exists.
+fn Commit<T:Serialize + serde::de::DeserializeOwned>(
 	Store:&Path,
 
 	ScopeName:Scope::Enum,
@@ -581,7 +582,7 @@ pub fn Execute(
 					.map_err(Error)?,
 			};
 
-			let Identity = Publish(Store, Scope::Enum::Plan, &Offer)?;
+			let Identity = Commit(Store, Scope::Enum::Plan, &Offer)?;
 
 			Ok(Reply::Offered { Identity, Offer })
 		},
@@ -630,9 +631,9 @@ pub fn Execute(
 				Surface:Observed,
 			};
 
-			let Identity = Publish(Store, Scope::Enum::Export, &Observation)?;
+			let Identity = Commit(Store, Scope::Enum::Export, &Observation)?;
 
-			let Map = Publish(
+			let Map = Commit(
 				Store,
 				Scope::Enum::Map,
 				&Reconcile(&Identity, &Observation, &Input),
@@ -721,7 +722,7 @@ pub fn Execute(
 				Stage:Actual.Stage,
 			};
 
-			let Identity = Publish(Store, Scope::Enum::Plan, &Projection)?;
+			let Identity = Commit(Store, Scope::Enum::Plan, &Projection)?;
 
 			Ok(Reply::Projected { Identity, Projection })
 		},
