@@ -14,6 +14,7 @@
 	unused_variables
 )]
 
+use FactoryMacro::T;
 use std::path::{Path, PathBuf};
 
 struct Fixture {
@@ -89,7 +90,7 @@ fn a_dry_run_refuses_a_store_that_fails_its_checks() {
 		"the refusal names the first diagnostic: {Why}"
 	);
 
-	let Candidates = Store::Candidate::Read(&Store).unwrap_or_default();
+	let Candidates = T!(Store::Candidate::Read(&Store) |> Default);
 
 	assert!(Candidates.is_empty(), "a dry run writes no candidate");
 }
@@ -102,7 +103,7 @@ fn proposing_advances_and_is_idempotent() {
 
 	Seed(&Store);
 
-	let Mined = Store::Mined::Read(&Store).unwrap_or_default();
+	let Mined = T!(Store::Mined::Read(&Store) |> Default);
 
 	let Dry = Maintain::Mine::Propose(&Store, &Mined, &[], true)
 		.expect("dry propose");
@@ -110,7 +111,7 @@ fn proposing_advances_and_is_idempotent() {
 	assert_eq!(Dry, vec![String::from("motif-registerFoo")]);
 
 	assert!(
-		Store::Candidate::Read(&Store).unwrap_or_default().is_empty(),
+		T!(Store::Candidate::Read(&Store) |> Default).is_empty(),
 		"a dry propose writes nothing"
 	);
 
@@ -119,7 +120,7 @@ fn proposing_advances_and_is_idempotent() {
 
 	assert_eq!(First, vec![String::from("motif-registerFoo")]);
 
-	let Candidates = Store::Candidate::Read(&Store).unwrap_or_default();
+	let Candidates = T!(Store::Candidate::Read(&Store) |> Default);
 
 	assert_eq!(Candidates.len(), 1, "one proposed candidate");
 
@@ -148,7 +149,7 @@ fn promoting_needs_admission_and_writes_the_kind() {
 
 	Seed(&Store);
 
-	let Mined = Store::Mined::Read(&Store).unwrap_or_default();
+	let Mined = T!(Store::Mined::Read(&Store) |> Default);
 
 	let Id = Maintain::Mine::Propose(&Store, &Mined, &[], false)
 		.expect("propose")
@@ -168,7 +169,7 @@ fn promoting_needs_admission_and_writes_the_kind() {
 
 	assert!(Text.contains("factkind=registerFoo"), "{Text}");
 
-	let Kinds = Store::FactKind::Read(&Store).unwrap_or_default();
+	let Kinds = T!(Store::FactKind::Read(&Store) |> Default);
 
 	let Row = Kinds
 		.iter()
@@ -183,7 +184,7 @@ fn promoting_needs_admission_and_writes_the_kind() {
 
 	assert!(Row.Claimed, "the promoted kind is claimed");
 
-	let Mined = Store::Mined::Read(&Store).unwrap_or_default();
+	let Mined = T!(Store::Mined::Read(&Store) |> Default);
 
 	assert!(
 		Mined.iter().any(|Each| Each.Motif == "registerFoo" && Each.Claimed),
@@ -204,7 +205,7 @@ fn ignoring_a_motif_records_a_decision_and_claims_it() {
 
 	assert!(Text.contains("ignored	decision=Ignore-registerFoo"), "{Text}");
 
-	let Decisions = Store::Decision::Read(&Store).unwrap_or_default();
+	let Decisions = T!(Store::Decision::Read(&Store) |> Default);
 
 	let Row = Decisions
 		.iter()
@@ -219,7 +220,7 @@ fn ignoring_a_motif_records_a_decision_and_claims_it() {
 
 	assert_eq!(Row.Gate, "review");
 
-	let Mined = Store::Mined::Read(&Store).unwrap_or_default();
+	let Mined = T!(Store::Mined::Read(&Store) |> Default);
 
 	assert!(
 		Mined.iter().any(|Each| Each.Motif == "registerFoo" && Each.Claimed),
@@ -245,11 +246,11 @@ fn triage_ignores_every_unclaimed_motif() {
 
 	assert!(Text.contains("triage\tignored=1"), "{Text}");
 
-	let Mined = Store::Mined::Read(&Store).unwrap_or_default();
+	let Mined = T!(Store::Mined::Read(&Store) |> Default);
 
 	assert!(Mined.iter().all(|Each| Each.Claimed), "every motif is claimed");
 
-	let Decisions = Store::Decision::Read(&Store).unwrap_or_default();
+	let Decisions = T!(Store::Decision::Read(&Store) |> Default);
 
 	let Row = Decisions
 		.iter()

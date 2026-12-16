@@ -19,6 +19,7 @@
 //   [SPECIAL]   - edge cases, options, or behavioural contracts.
 //=============================================================================//
 
+use FactoryMacro::T;
 use Maintain::Eliminate::{Options, Transform};
 
 // ---------------------------------------------------------------------------
@@ -561,11 +562,11 @@ fn OptionBindingIntoMatchScrutinee() {
 fn ChainIntoMatchDiscriminant() {
 	assert_eliminates(
 		r#"fn f(Options: &Value) -> MessageKind {
-            let DialogType = Options
+            let DialogType = T!(Options
                 .get("type")
                 .and_then(Value::as_str)
                 .map(|S| S.to_lowercase())
-                .unwrap_or_default();
+                |> Default);
             let Kind = match DialogType.as_str() {
                 "warning" => MessageKind::Warning,
                 "error"   => MessageKind::Error,
@@ -574,11 +575,11 @@ fn ChainIntoMatchDiscriminant() {
             Kind
         }"#,
 		r#"fn f(Options: &Value) -> MessageKind {
-            match Options
+            match T!(Options
                 .get("type")
                 .and_then(Value::as_str)
                 .map(|S| S.to_lowercase())
-                .unwrap_or_default()
+                |> Default)
                 .as_str()
             {
                 "warning" => MessageKind::Warning,

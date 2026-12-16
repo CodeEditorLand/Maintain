@@ -19,6 +19,7 @@
 //   [SPECIAL]   - edge cases, options, or behavioural contracts.
 //=============================================================================//
 
+use FactoryMacro::T;
 use Maintain::Eliminate::{Options, Transform};
 
 // ---------------------------------------------------------------------------
@@ -1389,11 +1390,11 @@ fn OptionBindingIntoMatchScrutinee() {
 fn ChainIntoMatchDiscriminant() {
 	assert_eliminates(
 		r#"fn f(Options: &Value) -> MessageKind {
-            let DialogType = Options
+            let DialogType = T!(Options
                 .get("type")
                 .and_then(Value::as_str)
                 .map(|S| S.to_lowercase())
-                .unwrap_or_default();
+                |> Default);
             let Kind = match DialogType.as_str() {
                 "warning" => MessageKind::Warning,
                 "error"   => MessageKind::Error,
@@ -1402,11 +1403,11 @@ fn ChainIntoMatchDiscriminant() {
             Kind
         }"#,
 		r#"fn f(Options: &Value) -> MessageKind {
-            match Options
+            match T!(Options
                 .get("type")
                 .and_then(Value::as_str)
                 .map(|S| S.to_lowercase())
-                .unwrap_or_default()
+                |> Default)
                 .as_str()
             {
                 "warning" => MessageKind::Warning,
@@ -1878,11 +1879,11 @@ fn MountainClipboardTextInlined() {
 fn MountainReviveTerminalChain() {
 	assert_eliminates(
 		r#"pub async fn Fn(RunTime: &RunTime, Config: &Value) -> Result<u64, String> {
-            let ShellArgs: Vec<Value> = Config
+            let ShellArgs: Vec<Value> = T!(Config
                 .get("args")
                 .and_then(Value::as_array)
                 .cloned()
-                .unwrap_or_default();
+                |> Default);
             let Options = json!({
                 "shellPath": Config.get("shell").and_then(Value::as_str).unwrap_or(""),
                 "shellArgs": ShellArgs,
@@ -1895,11 +1896,11 @@ fn MountainReviveTerminalChain() {
 		r#"pub async fn Fn(RunTime: &RunTime, Config: &Value) -> Result<u64, String> {
             match RunTime.Environment.CreateTerminal(json!({
                 "shellPath": Config.get("shell").and_then(Value::as_str).unwrap_or(""),
-                "shellArgs": Config
+                "shellArgs": T!(Config
                     .get("args")
                     .and_then(Value::as_array)
                     .cloned()
-                    .unwrap_or_default(),
+                    |> Default),
             })).await {
                 Ok(Resp) => Ok(Resp.get("id").and_then(Value::as_u64).unwrap_or(0)),
                 Err(E)   => Err(E.to_string()),
