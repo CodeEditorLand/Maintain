@@ -33,7 +33,6 @@ use Maintain::{
 	Identity::{Digest, Profile},
 	Knowledge::{Database, Export, Reader, Reconcile, Record, Scope},
 };
-
 use Store::Table;
 
 /// The artifact every receipt in these fixtures names, relative to the root.

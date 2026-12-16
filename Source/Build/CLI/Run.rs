@@ -982,26 +982,23 @@ fn Server(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 
 	println!("\nExecuting: {} server (profile {})", Program, Name);
 
-	let Code = Stream::Fn(
-		&Program,
-		&["server"],
-		&Root.join("Element/Rest"),
-		&Pairs,
-	)?;
+	let Code =
+		Stream::Fn(&Program, &["server"], &Root.join("Element/Rest"), &Pairs)?;
 
 	match Code == 0 {
 		true => {
 			println!(
-				"\n{}\nThe server tree is at Element/Rest/Target/Microsoft/VSCode.",
+				"\n{}\nThe server tree is at \
+				 Element/Rest/Target/Microsoft/VSCode.",
 				"Build completed successfully!".green()
 			);
 
 			Ok(())
 		},
 
-		false => Err(Enum::Command(format!(
-			"Rest server exited with code: {Code}"
-		))),
+		false => {
+			Err(Enum::Command(format!("Rest server exited with code: {Code}")))
+		},
 	}
 }
 
@@ -1192,15 +1189,11 @@ fn Execute(
 fn TauriConfigOverride(Environment:&HashMap<String, String>) -> Option<String> {
 	let Cwd = std::env::current_dir().ok()?;
 
-	let NodeEnv = Environment
-		.get("NODE_ENV")
-		.map(|Each| Each.as_str())
-		.unwrap_or("");
+	let NodeEnv =
+		Environment.get("NODE_ENV").map(|Each| Each.as_str()).unwrap_or("");
 
-	let ProfileName = Environment
-		.get("Profile")
-		.map(|Each| Each.as_str())
-		.unwrap_or("");
+	let ProfileName =
+		Environment.get("Profile").map(|Each| Each.as_str()).unwrap_or("");
 
 	let Release = NodeEnv == "production"
 		|| ProfileName.contains("release")
@@ -1227,10 +1220,7 @@ fn TauriConfigOverride(Environment:&HashMap<String, String>) -> Option<String> {
 	let mut Resources = serde_json::Map::new();
 
 	let mut Put = |From:&str, To:String| {
-		Resources.insert(
-			From.to_string(),
-			serde_json::Value::String(To),
-		);
+		Resources.insert(From.to_string(), serde_json::Value::String(To));
 	};
 
 	Put(
@@ -1275,10 +1265,7 @@ fn TauriConfigOverride(Environment:&HashMap<String, String>) -> Option<String> {
 			String::from("Static/Application/extensions"),
 		);
 
-		Put(
-			"../Worker/Target/Worker.js",
-			String::from("Worker.js"),
-		);
+		Put("../Worker/Target/Worker.js", String::from("Worker.js"));
 
 		Put(
 			"../Rest/Target/Microsoft/VSCode/node_modules.asar",

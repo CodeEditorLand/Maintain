@@ -23,6 +23,8 @@
 //!   Cargo rebuilds when one changes.
 
 StoreNotice::Template! {
+
 	Model: crate::Template::Model::Struct,
+
 	Render: crate::Template::Render::Fn,
 }

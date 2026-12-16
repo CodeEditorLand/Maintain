@@ -101,7 +101,10 @@ pub fn Fn(LandRoot:&Path) -> Type<BTreeMap<String, String>> {
 /// Resolve the same set with an explicit production answer, for callers whose
 /// environment map carries `NODE_ENV`/`Profile` without exporting them into
 /// this process.
-pub fn WithProduction(LandRoot:&Path, Release:bool) -> Type<BTreeMap<String, String>> {
+pub fn WithProduction(
+	LandRoot:&Path,
+	Release:bool,
+) -> Type<BTreeMap<String, String>> {
 	let mut Resolved:BTreeMap<String, String> = BTreeMap::new();
 
 	match RootFile(LandRoot) {
@@ -109,7 +112,7 @@ pub fn WithProduction(LandRoot:&Path, Release:bool) -> Type<BTreeMap<String, Str
 			Apply(&mut Resolved, &At)?;
 		},
 
-		None => { },
+		None => {},
 	}
 
 	if Release {

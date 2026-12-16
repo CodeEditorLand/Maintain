@@ -252,10 +252,12 @@ pub(crate) fn Dispatch(
 			let Rows:Vec<_> = Store::Error::Read(&Path)
 				.unwrap_or_default()
 				.into_iter()
-				.filter(|Each| match Filter {
-					Some(Id) => Each.Id == Id,
+				.filter(|Each| {
+					match Filter {
+						Some(Id) => Each.Id == Id,
 
-					None => true,
+						None => true,
+					}
 				})
 				.collect();
 
@@ -1281,10 +1283,12 @@ pub(crate) fn Dispatch(
 
 			let Diagnostics:Vec<_> = Store::Check::Run(&Path)?
 				.into_iter()
-				.filter(|Each| match Filter {
-					Some(Id) => Each.Check == Id,
+				.filter(|Each| {
+					match Filter {
+						Some(Id) => Each.Check == Id,
 
-					None => true,
+						None => true,
+					}
 				})
 				.collect();
 

@@ -514,10 +514,12 @@ pub enum Enum {
 	#[command(name = "Debug")]
 	Debug,
 
-	/// Run one loop round: compute the input digest and state hash, append a Round row.
+	/// Run one loop round: compute the input digest and state hash, append a
+	/// Round row.
 	#[command(name = "Explore")]
 	Explore {
-		/// The store to read and write, or Target/Knowledge.redb under the Land root.
+		/// The store to read and write, or Target/Knowledge.redb under the
+		/// Land root.
 		#[arg(long = "Store")]
 		Store:Option<String>,
 	},

@@ -97,7 +97,9 @@ fn Segments(Line:&str) -> Vec<&str> {
 /// Evaluate one command/form segment.
 fn Eval_One(
 	Store:&Path,
+
 	Trimmed:&str,
+
 	Watched:&mut usize,
 ) -> Result<(), String> {
 	if Trimmed.is_empty() {

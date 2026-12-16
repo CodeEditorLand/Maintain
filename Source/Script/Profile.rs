@@ -117,15 +117,9 @@ fn Show(LandRoot:&Path, Name:Option<&str>) -> Type<()> {
 
 	Header(&format!("Profile: {}", Name));
 
-	println!(
-		"Description: {}",
-		Entry.Description.as_deref().unwrap_or("-")
-	);
+	println!("Description: {}", Entry.Description.as_deref().unwrap_or("-"));
 
-	println!(
-		"Workbench: {}",
-		Entry.Workbench.as_deref().unwrap_or("-")
-	);
+	println!("Workbench: {}", Entry.Workbench.as_deref().unwrap_or("-"));
 
 	println!();
 
