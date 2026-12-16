@@ -154,7 +154,7 @@ fn ScanHandlers(LandRoot:&Path) -> Type<Vec<Handler>> {
 	let PerFile:Vec<Vec<Handler>> = crate::Runtime::Pool::Fn(
 		&Paths,
 		|At:&PathBuf| -> Type<Vec<Handler>> {
-			match At.extension().and_then(|Each| Each.to_str()) {
+			match Factory::T!(Extension(At)) {
 				Some("rs") => {},
 
 				_ => return Ok(Vec::new()),
@@ -205,7 +205,7 @@ fn ScanChannels(LandRoot:&Path) -> Type<Vec<Channel>> {
 	let MountainFound:Vec<Vec<(String, String)>> = crate::Runtime::Pool::Fn(
 		&MountainPaths,
 		|At:&PathBuf| -> Type<Vec<(String, String)>> {
-			match At.extension().and_then(|Each| Each.to_str()) {
+			match Factory::T!(Extension(At)) {
 				Some("rs") => {},
 
 				_ => return Ok(Vec::new()),
@@ -235,7 +235,7 @@ fn ScanChannels(LandRoot:&Path) -> Type<Vec<Channel>> {
 	let SkyFound:Vec<Vec<String>> = crate::Runtime::Pool::Fn(
 		&SkyPaths,
 		|At:&PathBuf| -> Type<Vec<String>> {
-			match At.extension().and_then(|Each| Each.to_str()) {
+			match Factory::T!(Extension(At)) {
 				Some("ts") | Some("tsx") => {},
 
 				_ => return Ok(Vec::new()),

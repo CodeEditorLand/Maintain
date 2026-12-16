@@ -437,7 +437,7 @@ fn Read(Line:&str, Mid:Mid) -> (Scan, Mid) {
 
 /// Whether the blank-line rule applies to `At`.
 fn Owned(At:&Path) -> bool {
-	match At.extension().and_then(|Each| Each.to_str()) {
+	match Factory::T!(Extension(At)) {
 		Some("ts") | Some("tsx") | Some("js") | Some("jsx") => true,
 
 		_ => false,

@@ -142,7 +142,7 @@ fn MountainRoutes(LandRoot:&Path) -> Type<Vec<Route::Struct>> {
 	let Paths:Vec<PathBuf> = Entries
 		.filter_map(|Each| Each.ok().map(|Entry| Entry.path()))
 		.filter(|At| {
-			At.extension().and_then(|Each| Each.to_str()) == Some("rs")
+			Factory::T!(Extension(At)) == Some("rs")
 		})
 		.collect();
 

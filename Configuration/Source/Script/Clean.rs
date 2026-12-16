@@ -125,7 +125,7 @@ fn Protos(LandRoot:&Path) -> Vec<PathBuf> {
 		|Entry:&Entry| Keep(&Entry.Path, LandRoot),
 		|Entry:&Entry| {
 			Entry.File
-				&& Entry.Path.extension().and_then(|Each| Each.to_str())
+				&& Factory::T!(Extension(Entry.Path))
 					== Some("proto")
 		},
 	)

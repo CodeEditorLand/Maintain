@@ -220,7 +220,7 @@ fn Find(Bundle:&Path) -> Type<Option<PathBuf>> {
 
 		let At = Entry.path();
 
-		if At.extension().and_then(|Each| Each.to_str()) == Some("app") {
+		if Factory::T!(Extension(At)) == Some("app") {
 			Apps.push(At);
 		}
 	}

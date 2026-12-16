@@ -168,7 +168,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Target::Struct>> {
 
 					match Pass {
 						Kind::Enum::Prettier => {
-							match At.extension().and_then(|Each| Each.to_str())
+							match Factory::T!(Extension(At))
 							{
 								Some("md") | Some("markdown") => {
 									Out.push(Target::Struct {
