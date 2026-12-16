@@ -44,9 +44,9 @@
 //! `Intrinsic_`, `Argument_` and `TypeOf` are the whole vocabulary; there is
 //! no fallback arm that emits something approximate.
 
-use FactoryMacro::T;
 use std::collections::{BTreeMap, BTreeSet};
 
+use FactoryMacro::T;
 use oxc_ast::ast;
 
 use super::Project::{

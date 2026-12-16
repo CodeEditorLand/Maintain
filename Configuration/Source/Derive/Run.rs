@@ -22,12 +22,12 @@
 //!   Land root whenever the source is inside it, so a projection is portable
 //!   between checkouts.
 
-use FactoryMacro::T;
 use std::{
 	collections::BTreeSet,
 	path::{Path, PathBuf},
 };
 
+use FactoryMacro::T;
 use serde::Serialize;
 
 use super::Editor::{

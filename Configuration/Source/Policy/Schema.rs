@@ -40,12 +40,12 @@
 //! and `Target` are used by `Fn` alone; `POLICY` is the embedded copy the
 //! binary prints.
 
-use FactoryMacro::T;
 use std::{
 	fs,
 	path::{Path, PathBuf},
 };
 
+use FactoryMacro::T;
 use serde_json::json;
 
 use crate::Runtime::Error::{Enum, Result::Type};

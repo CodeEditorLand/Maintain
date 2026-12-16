@@ -24,8 +24,9 @@
 //! deadline; `Drain` reads one captured stream to its end. Both are used by
 //! `Fn` alone.
 
-use FactoryMacro::T;
 use std::{path::Path, process::Stdio};
+
+use FactoryMacro::T;
 
 use crate::Runtime::{
 	Command::Output::Struct,

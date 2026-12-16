@@ -56,13 +56,13 @@
 //! declaration surface, not reachability: a declared operation that is never
 //! called is still declared.
 
-use FactoryMacro::T;
 use std::{
 	collections::BTreeMap,
 	path::{Path, PathBuf},
 	str::FromStr,
 };
 
+use FactoryMacro::T;
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
 	Argument,
@@ -967,9 +967,12 @@ pub fn Tree(Source:&dyn Source) -> Corpus {
 
 			T!(crate::Runtime::Pool::Each(
 				&Tasks,
+
 				|(Index, Relative, Text):&(usize, &String, &String)| -> Result<
 					(usize, Result<Report, String>),
+
 					std::convert::Infallible,
+
 				> {
 					Ok((
 						*Index,

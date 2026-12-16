@@ -21,11 +21,12 @@
 //! - A whole-tree sweep: only projection files (`Model/*.md` under the target)
 //!   that the run changed get a row; nothing else in the work tree is touched.
 
-use FactoryMacro::T;
 use std::{
 	collections::BTreeMap,
 	path::{Path, PathBuf},
 };
+
+use FactoryMacro::T;
 
 /// Regenerate `Element`'s projections, record the changed ones.
 pub fn Fn(Store:&Path, Element:&str, Predicate:&str) -> Result<(), String> {

@@ -25,9 +25,9 @@
 //! `Overrides`, `Execute` and `Binary` are the private steps `Fn` performs,
 //! and no other definition calls them.
 
-use FactoryMacro::T;
 use std::{collections::HashMap, path::PathBuf};
 
+use FactoryMacro::T;
 use colored::Colorize;
 
 use crate::{

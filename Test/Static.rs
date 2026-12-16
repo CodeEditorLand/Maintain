@@ -14,8 +14,9 @@
 	unused_variables
 )]
 
-use FactoryMacro::T;
 use std::path::{Path, PathBuf};
+
+use FactoryMacro::T;
 
 struct Fixture {
 	Root:PathBuf,

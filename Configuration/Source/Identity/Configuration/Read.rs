@@ -51,6 +51,7 @@
 //! used by `Fn` alone.
 
 use FactoryMacro::T;
+
 use super::{
 	super::{Coverage, Domain, Inventory, Profile, Schema},
 	Struct,

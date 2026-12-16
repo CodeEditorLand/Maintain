@@ -29,8 +29,9 @@
 //! Implementation detail: `Remove`, `Create` and `Write` are the three file
 //! steps, used by `Fn` alone.
 
-use FactoryMacro::T;
 use std::{fs, path::Path};
+
+use FactoryMacro::T;
 
 use crate::Runtime::Error::{Enum, Result::Type};
 

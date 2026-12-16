@@ -172,7 +172,9 @@ fn Collect<'a>(
 		let Source = match Inner.elements.first() {
 			Some(oxc_ast::ast::ArrayExpressionElement::StringLiteral(
 				Value,
-			)) => T!(Value.value.as_str() |> Map(|Each| Each.to_string()) |> Default),
+			)) => {
+				T!(Value.value.as_str() |> Map(|Each| Each.to_string()) |> Default)
+			},
 
 			_ => continue,
 		};

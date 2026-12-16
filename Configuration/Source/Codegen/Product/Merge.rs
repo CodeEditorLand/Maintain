@@ -29,9 +29,9 @@
 //!
 //! Implementation detail: `Pick` and `Render` are used by `Fn` alone.
 
-use FactoryMacro::T;
 use std::{collections::BTreeMap, fs, path::Path};
 
+use FactoryMacro::T;
 use serde::Serialize;
 
 use crate::{

@@ -21,9 +21,9 @@
 //! - A partial write: the metadata record and the rows are replaced in one
 //!   transaction, so a store never describes a fact it does not hold.
 
-use FactoryMacro::T;
 use std::path::Path;
 
+use FactoryMacro::T;
 use redb::TableDefinition;
 use Store::Table;
 
@@ -82,8 +82,7 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 
 		let Key = Record.Key().to_string();
 
-		let Bytes =
-			T!(serde_json::to_vec(&Record) |> Text)?;
+		let Bytes = T!(serde_json::to_vec(&Record) |> Text)?;
 
 		Records.push((Key, Bytes));
 	}
@@ -98,17 +97,14 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 		Projection:String::from("services"),
 	};
 
-	let MetadataBytes =
-		T!(serde_json::to_vec(&Metadata) |> Text)?;
+	let MetadataBytes = T!(serde_json::to_vec(&Metadata) |> Text)?;
 
 	// Open when the store exists, create it when it does not: `create` would
 	// truncate a store that already holds something.
 	let Database = match Database::Type::Open(Store) {
 		Ok(Each) => Each,
 
-		Err(_) => {
-			T!(Database::Type::Fn(Store) |> Text)?
-		},
+		Err(_) => T!(Database::Type::Fn(Store) |> Text)?,
 	};
 
 	let mut Entries:Vec<(
@@ -144,11 +140,9 @@ pub fn Show(Store:&Path) -> Result<(usize, Vec<String>), String> {
 		return Err(format!("store absent: `{}`", Store.display()));
 	}
 
-	let Store_ =
-		T!(ReadOnly::Type::Open(Store) |> Text)?;
+	let Store_ = T!(ReadOnly::Type::Open(Store) |> Text)?;
 
-	let Rows =
-		T!(Store_.Each(Table::Service) |> Text)?;
+	let Rows = T!(Store_.Each(Table::Service) |> Text)?;
 
 	let mut Keys:Vec<String> = Rows.into_iter().map(|(Key, _)| Key).collect();
 

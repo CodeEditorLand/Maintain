@@ -40,8 +40,9 @@
 //!   zero the moment the container is created, so the container is asked
 //!   whether it is still running and its own last words are the failure.
 
-use FactoryMacro::T;
 use std::path::Path;
+
+use FactoryMacro::T;
 
 use crate::Runtime::{
 	Command::Run,
@@ -167,7 +168,9 @@ pub fn Run(LandRoot:&Path) -> Result<(), String> {
 
 	let Build = T!(Run::Fn(
 		"docker",
+
 		&["build", "--tag", Tag, "--file", "../REPLViewer.Dockerfile", "."],
+
 		&At,
 	)
 	|> Text)?;
@@ -202,7 +205,9 @@ pub fn Run(LandRoot:&Path) -> Result<(), String> {
 
 	let Start = T!(Run::Fn(
 		"docker",
+
 		&["compose", "-f", Compose_File.as_str(), "up", "-d", "--no-build"],
+
 		&At,
 	)
 	|> Text)?;
@@ -224,7 +229,9 @@ pub fn Run(LandRoot:&Path) -> Result<(), String> {
 	// its own last words are carried into the failure when it is not.
 	let State = T!(Run::Fn(
 		"docker",
+
 		&["inspect", "--format", "{{.State.Running}}", Name],
+
 		&At,
 	)
 	|> Text)?;

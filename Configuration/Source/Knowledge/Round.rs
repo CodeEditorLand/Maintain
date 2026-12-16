@@ -23,9 +23,9 @@
 //! - Oscillation reported as success: a repeated state hash is a circular
 //!   dependency being surfaced, and it fails the verb.
 
-use FactoryMacro::T;
 use std::{collections::BTreeMap, fmt, path::Path};
 
+use FactoryMacro::T;
 use Store::Table;
 
 use crate::{
@@ -164,8 +164,7 @@ pub fn State(Store:&Path) -> Result<String, String> {
 		return Ok(String::from("empty"));
 	}
 
-	let Store_ =
-		T!(ReadOnly::Type::Open(Store) |> Text)?;
+	let Store_ = T!(ReadOnly::Type::Open(Store) |> Text)?;
 
 	let mut Rows:BTreeMap<String, Vec<u8>> = BTreeMap::new();
 
@@ -223,8 +222,7 @@ fn Recorded(Store:&Path) -> Result<Option<String>, String> {
 		return Ok(None);
 	}
 
-	let Store_ =
-		T!(ReadOnly::Type::Open(Store) |> Text)?;
+	let Store_ = T!(ReadOnly::Type::Open(Store) |> Text)?;
 
 	// Likewise for the clock: no table means no round has been recorded.
 	match Store_.Read(Table::Clock, Table::ClockKey).unwrap_or(None) {
@@ -244,13 +242,10 @@ fn Clock(Store:&Path, Clock:&Record::Clock::Type) -> Result<(), String> {
 	let Database = match Database::Type::Open(Store) {
 		Ok(Each) => Each,
 
-		Err(_) => {
-			T!(Database::Type::Fn(Store) |> Text)?
-		},
+		Err(_) => T!(Database::Type::Fn(Store) |> Text)?,
 	};
 
-	let Bytes =
-		T!(serde_json::to_vec(Clock) |> Text)?;
+	let Bytes = T!(serde_json::to_vec(Clock) |> Text)?;
 
 	T!(Database.Write(Table::Clock, Table::ClockKey, Bytes.as_slice()) |> Text)
 }

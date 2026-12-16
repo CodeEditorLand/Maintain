@@ -32,9 +32,9 @@
 //! Implementation detail: `Allowed`, `DistinctID`, `TraceID`, `Hex`,
 //! `JSONProperties`, `Quote` and `Post` are used by `Fn` alone.
 
-use FactoryMacro::T;
 use std::{collections::BTreeMap, fs, io::Read, path::Path};
 
+use FactoryMacro::T;
 use chrono::Utc;
 
 use crate::{

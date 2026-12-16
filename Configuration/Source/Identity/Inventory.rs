@@ -43,8 +43,9 @@
 //! Implementation detail: `Root`, `Lockfile` and `Variable` are used by `Fn`
 //! alone.
 
-use FactoryMacro::T;
 use std::path::{Path, PathBuf};
+
+use FactoryMacro::T;
 
 pub mod Class;
 

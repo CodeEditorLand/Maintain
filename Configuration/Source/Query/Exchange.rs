@@ -51,13 +51,13 @@
 //! runs before the compiler, so it cannot establish compilation or
 //! qualification, and it does not pretend to.
 
-use FactoryMacro::T;
 use std::{
 	io::{Read, Write},
 	path::{Path, PathBuf},
 	sync::atomic::{AtomicU64, Ordering},
 };
 
+use FactoryMacro::T;
 use quote::ToTokens;
 use serde::{Deserialize, Serialize};
 use MaintainIntake::{

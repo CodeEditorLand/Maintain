@@ -31,8 +31,9 @@
 //!
 //! Implementation detail: `Read` is used by `Fn` alone.
 
-use FactoryMacro::T;
 use std::path::{Path, PathBuf};
+
+use FactoryMacro::T;
 
 use crate::Runtime::Error::{Enum, Result::Type};
 

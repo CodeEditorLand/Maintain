@@ -29,8 +29,9 @@
 //!
 //! Schema index: `Merge` declares the operation and its three relations.
 
-use FactoryMacro::T;
 use std::path::Path;
+
+use FactoryMacro::T;
 
 use crate::Runtime::{
 	Error::{Enum, Result::Type},
@@ -178,15 +179,15 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 				.conflicts()
 				.map(|Each| Each.flatten().collect::<Vec<_>>())
 				|> Default)
-				.into_iter()
-				.filter_map(|Each| {
-					Each.their.as_ref().or(Each.our.as_ref()).map(|Found| {
-						std::path::PathBuf::from(
-							String::from_utf8_lossy(&Found.path).to_string(),
-						)
-					})
+			.into_iter()
+			.filter_map(|Each| {
+				Each.their.as_ref().or(Each.our.as_ref()).map(|Found| {
+					std::path::PathBuf::from(
+						String::from_utf8_lossy(&Found.path).to_string(),
+					)
 				})
-				.collect();
+			})
+			.collect();
 
 			for At in &Paths {
 				match Mut.get_path(At, 3) {

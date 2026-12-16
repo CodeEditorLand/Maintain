@@ -20,9 +20,9 @@
 //! - An absent store: reported, never treated as "no claims", because "nothing
 //!   asked" and "the store is missing" lead to opposite conclusions.
 
-use FactoryMacro::T;
 use std::path::Path;
 
+use FactoryMacro::T;
 use Store::Table;
 
 use crate::Knowledge::{Database, ReadOnly};
@@ -58,15 +58,12 @@ pub fn Declare(
 		Variant:Variant.to_string(),
 	};
 
-	let Bytes =
-		T!(serde_json::to_vec(&Claim) |> Text)?;
+	let Bytes = T!(serde_json::to_vec(&Claim) |> Text)?;
 
 	let Database = match Database::Type::Open(Store) {
 		Ok(Each) => Each,
 
-		Err(_) => {
-			T!(Database::Type::Fn(Store) |> Text)?
-		},
+		Err(_) => T!(Database::Type::Fn(Store) |> Text)?,
 	};
 
 	T!(Database.Write(Table::Claim, &Claim.Key(), Bytes.as_slice()) |> Text)?;
@@ -80,8 +77,7 @@ pub fn All(Store:&Path) -> Result<Vec<Store::Claim::Type>, String> {
 		return Err(format!("store absent: `{}`", Store.display()));
 	}
 
-	let Store_ =
-		T!(ReadOnly::Type::Open(Store) |> Text)?;
+	let Store_ = T!(ReadOnly::Type::Open(Store) |> Text)?;
 
 	let Rows = T!(Store_.Each(Table::Claim) |> Default);
 

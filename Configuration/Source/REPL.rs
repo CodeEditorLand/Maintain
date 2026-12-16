@@ -25,11 +25,12 @@
 //!   `verify`, `condense`, `project` and `land` are not REPL commands; their
 //!   functionality stays internal to the store/kernel and its tick triggers.
 
-use FactoryMacro::T;
 use std::{
 	io::{BufRead, Write},
 	path::PathBuf,
 };
+
+use FactoryMacro::T;
 
 pub mod Condense;
 
@@ -156,11 +157,13 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 			break;
 		}
 
-		let Before = T!(Store::Replay::Fn(&Path).map(|Each| Each.Digest) |> Default);
+		let Before =
+			T!(Store::Replay::Fn(&Path).map(|Each| Each.Digest) |> Default);
 
 		let Outcome = Dispatch(&Path, &Words, &mut Watched);
 
-		let After = T!(Store::Replay::Fn(&Path).map(|Each| Each.Digest) |> Default);
+		let After =
+			T!(Store::Replay::Fn(&Path).map(|Each| Each.Digest) |> Default);
 
 		let Args:Vec<String> =
 			Words.iter().skip(1).map(|Each| Each.to_string()).collect();
@@ -369,14 +372,11 @@ pub(crate) fn Dispatch(
 				return Ok(());
 			}
 
-			let Commands =
-				T!(Store::Command::Read(&Path) |> Default).len();
+			let Commands = T!(Store::Command::Read(&Path) |> Default).len();
 
-			let Services =
-				T!(Store::Service::Read(&Path) |> Default).len();
+			let Services = T!(Store::Service::Read(&Path) |> Default).len();
 
-			let Channels =
-				T!(Store::Channel::Read(&Path) |> Default).len();
+			let Channels = T!(Store::Channel::Read(&Path) |> Default).len();
 
 			let Proxies = T!(Store::Proxy::Read(&Path) |> Default).len();
 
@@ -389,14 +389,12 @@ pub(crate) fn Dispatch(
 				.filter(|Each| Each.State == "Routed")
 				.count();
 
-			let Capabilities =
-				T!(Store::Capability::Read(&Path) |> Default);
+			let Capabilities = T!(Store::Capability::Read(&Path) |> Default);
 
 			let Compiled =
 				Capabilities.iter().filter(|Each| Each.Compiled).count();
 
-			let Machines =
-				T!(Store::Machine::Read(&Path) |> Default).len();
+			let Machines = T!(Store::Machine::Read(&Path) |> Default).len();
 
 			println!("position: derived -> modelled -> implemented");
 
@@ -427,21 +425,17 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::REPL::Commands::Form::Inventory => {
-			let Commands =
-				T!(Store::Command::Read(&Path) |> Default).len();
+			let Commands = T!(Store::Command::Read(&Path) |> Default).len();
 
-			let Services =
-				T!(Store::Service::Read(&Path) |> Default).len();
+			let Services = T!(Store::Service::Read(&Path) |> Default).len();
 
-			let Channels =
-				T!(Store::Channel::Read(&Path) |> Default).len();
+			let Channels = T!(Store::Channel::Read(&Path) |> Default).len();
 
 			let Schemas = T!(Store::Schema::Read(&Path) |> Default).len();
 
 			let Proxies = T!(Store::Proxy::Read(&Path) |> Default).len();
 
-			let Conditions =
-				T!(Store::Condition::Read(&Path) |> Default).len();
+			let Conditions = T!(Store::Condition::Read(&Path) |> Default).len();
 
 			let Routes = T!(Store::Route::Read(&Path) |> Default);
 
@@ -451,8 +445,7 @@ pub(crate) fn Dispatch(
 			let Stub =
 				Routes.iter().filter(|Each| Each.State == "Stub").count();
 
-			let Capabilities =
-				T!(Store::Capability::Read(&Path) |> Default);
+			let Capabilities = T!(Store::Capability::Read(&Path) |> Default);
 
 			let Compiled =
 				Capabilities.iter().filter(|Each| Each.Compiled).count();
@@ -1485,8 +1478,7 @@ pub(crate) fn Dispatch(
 		crate::REPL::Commands::Form::Emulate => {
 			let Rails = T!(Store::Rail::Read(&Path) |> Default);
 
-			let Subscriptions =
-				T!(Store::Subscription::Read(&Path) |> Default);
+			let Subscriptions = T!(Store::Subscription::Read(&Path) |> Default);
 
 			println!("cfg flags:");
 

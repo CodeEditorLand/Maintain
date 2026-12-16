@@ -43,8 +43,9 @@
 //! Implementation detail: `Distance`, `Measure`, `Tip`, `Here`, `Move`,
 //! `Replay`, `Walk`, `Empty`, `Dirty` and `Conflicts` are used by `Fn` alone.
 
-use FactoryMacro::T;
 use std::path::Path;
+
+use FactoryMacro::T;
 
 use crate::Runtime::{
 	Error::Result::Type,

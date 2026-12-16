@@ -22,11 +22,12 @@
 //! Implementation detail: `BackupSuffix` is the suffix this guard alone
 //! appends, and `drop` is the trait method's mandatory spelling.
 
-use FactoryMacro::T;
 use std::{
 	fs,
 	path::{Path, PathBuf},
 };
+
+use FactoryMacro::T;
 
 use crate::{
 	Build::Error::Enum,

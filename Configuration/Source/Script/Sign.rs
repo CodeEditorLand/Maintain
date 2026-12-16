@@ -34,11 +34,12 @@
 //! `CopyTree`, `CopyEach`, `Executable`, `Run` and `Setting` are the steps,
 //! used by `Fn` alone.
 
-use FactoryMacro::T;
 use std::{
 	fs,
 	path::{Path, PathBuf},
 };
+
+use FactoryMacro::T;
 
 use crate::Runtime::{
 	Command,

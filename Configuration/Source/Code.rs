@@ -26,8 +26,9 @@
 //! - A name the store does not hold: an explicit hole with candidates, never a
 //!   guess.
 
-use FactoryMacro::T;
 use std::path::Path;
+
+use FactoryMacro::T;
 
 /// Evaluate one code-mode line against the store; top-level `;` chains
 /// commands.

@@ -33,9 +33,9 @@
 //!
 //! Implementation detail: `File` and `Status` are used by `Fn` alone.
 
-use FactoryMacro::T;
 use std::path::{Path, PathBuf};
 
+use FactoryMacro::T;
 use git2::{Repository, Status, StatusOptions};
 
 pub mod Digest;
