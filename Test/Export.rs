@@ -6,7 +6,7 @@
 //! `Pending`. Unit tests never run `Rest server` and never call the `build`
 //! handler (it runs `Execute`): the passing fold takes only the first two
 //! steps, and the refusal fold uses a fabricated hook. Every hook in
-//! `Store::Export::Handlers` has a handler arm and resolves to a handler;
+//! `Store::Procedure::Export_Handlers` has a handler arm and resolves to a handler;
 //! `package` digests a present bundle or refuses its absence, and `settle`
 //! names its digest, command and gate.
 
@@ -103,7 +103,7 @@ fn run_folds_the_first_two_steps_to_ran() {
 
 	assert_eq!(
 		Plan.iter().map(|Each| Each.Id.as_str()).collect::<Vec<_>>(),
-		vec!["export/resolve", "export/derive"],
+		vec!["Procedure/Export/resolve", "Procedure/Export/derive"],
 		"the plan holds the first two steps"
 	);
 
@@ -115,13 +115,13 @@ fn run_folds_the_first_two_steps_to_ran() {
 
 	assert_eq!(
 		Steps.iter().map(|Each| Each.Id.as_str()).collect::<Vec<_>>(),
-		vec!["export/resolve", "export/derive"],
+		vec!["Procedure/Export/resolve", "Procedure/Export/derive"],
 		"the fold keeps the plan order"
 	);
 
 	let Resolve = Steps
 		.iter()
-		.find(|Each| Each.Id == "export/resolve")
+		.find(|Each| Each.Id == "Procedure/Export/resolve")
 		.expect("the resolve step survives");
 
 	assert_eq!(Resolve.Outcome, "Ran");
@@ -146,7 +146,7 @@ fn run_folds_the_first_two_steps_to_ran() {
 
 	let Derive = Steps
 		.iter()
-		.find(|Each| Each.Id == "export/derive")
+		.find(|Each| Each.Id == "Procedure/Export/derive")
 		.expect("the derive step survives");
 
 	assert_eq!(Derive.Outcome, "Ran");
@@ -176,7 +176,7 @@ fn run_refuses_unknown_export_hook_by_name() {
 
 	let mut Step = PlannedSteps.remove(0);
 
-	Step.Id = String::from("export/widget");
+	Step.Id = String::from("Procedure/Export/widget");
 
 	let Plan = vec![Step];
 
@@ -186,7 +186,7 @@ fn run_refuses_unknown_export_hook_by_name() {
 
 	let Refused = Steps
 		.iter()
-		.find(|Each| Each.Id == "export/widget")
+		.find(|Each| Each.Id == "Procedure/Export/widget")
 		.expect("the fabricated step survives");
 
 	assert_eq!(Refused.Outcome, "Refused");
@@ -282,14 +282,14 @@ fn settle_handler_digests_the_profile() {
 
 	assert_eq!(Outcome.Command, "Export::Settle");
 
-	assert_eq!(Outcome.Gate, "Every_Settled_Export_Has_A_Receipt");
+	assert_eq!(Outcome.Gate, "Every_Settled_Step_Has_A_Receipt");
 }
 
 #[test]
 fn every_export_hook_has_a_handler_arm() {
 	let Source = include_str!("../Configuration/Source/Build/Export.rs");
 
-	for Hook in Store::Export::Handlers {
+	for Hook in Store::Procedure::Export_Handlers {
 		assert!(
 			Source.contains(&format!("\"{Hook}\"")),
 			"the export runner has a handler arm for `{Hook}`"

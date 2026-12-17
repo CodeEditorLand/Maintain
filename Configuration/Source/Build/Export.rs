@@ -19,7 +19,8 @@
 //!
 //! ## Why it exists
 //!
-//! `Store::Export` owns the plan and the pure transition, and `Handlers` names
+//! `Store::Procedure` owns the plan and the pure transition, and
+//! `Export_Handlers` names
 //! the hooks the runner wires. The driver is the other half: `Handler_For`
 //! resolves each hook to its function, and `Run` folds the plan in order,
 //! recording one outcome per step and stopping on the first refusal so a
@@ -353,7 +354,7 @@ fn Settle(Context:&Context) -> Result<Outcome, String> {
 
 		Command:String::from("Export::Settle"),
 
-		Gate:String::from("Every_Settled_Export_Has_A_Receipt"),
+		Gate:String::from("Every_Settled_Step_Has_A_Receipt"),
 
 		Receipt:String::new(),
 	})
@@ -394,7 +395,7 @@ pub fn Run(
 	let mut Steps:Vec<Store::Step::Type> = Plan.to_vec();
 
 	for Step in Plan {
-		let Hook = Step.Id.trim_start_matches("export/");
+		let Hook = Step.Id.rsplit('/').next().unwrap_or("");
 
 		match Handler_For(Hook) {
 			Some(Handler) => {
