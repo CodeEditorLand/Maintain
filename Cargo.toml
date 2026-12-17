@@ -43,6 +43,10 @@ name = "Report"
 path = "Test/Report.rs"
 
 [[test]]
+name = "Census"
+path = "Test/Census.rs"
+
+[[test]]
 name = "Capture"
 path = "Test/Identity/Capture.rs"
 
@@ -113,6 +117,7 @@ toml = { workspace = true }
 FactoryMacro = { workspace = true }
 
 Backplane = { workspace = true }
+Factory = { workspace = true }
 Materia = { workspace = true }
 Dev = { workspace = true }
 

@@ -1,0 +1,72 @@
+//! Tests for `Maintain::Census`.
+//!
+//! A small temporary tree with known files, lines, tests and panic-prone
+//! tokens produces the exact counts.
+
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables
+)]
+
+use std::fs;
+use std::path::PathBuf;
+
+use Maintain::Census;
+
+fn Temp_Tree(Name:&str) -> PathBuf {
+	let Path = std::env::temp_dir().join(format!("land-census-{Name}-{}", std::process::id()));
+
+	let _ = fs::remove_dir_all(&Path);
+
+	fs::create_dir_all(Path.join("Target")).unwrap();
+
+	fs::write(
+		Path.join("One.rs"),
+		"#[test]\nfn One() { let _ = Some(1).unwrap(); }\n",
+	)
+	.unwrap();
+
+	fs::write(
+		Path.join("Two.rs"),
+		"fn Two() { Some(1).expect(\"x\"); panic!(\"no\"); }\n",
+	)
+	.unwrap();
+
+	fs::write(Path.join("Target/Ignored.rs"), "#[test]\nfn Ignored() {}\n").unwrap();
+
+	fs::write(Path.join("Note.txt"), "#[test]\n").unwrap();
+
+	Path
+}
+
+#[test]
+fn Census_Counts_Rust_Files_And_Tokens() {
+	let Path = Temp_Tree("counts");
+
+	let Report = Census::Fn(&Path).expect("census");
+
+	assert_eq!(Report.Files, 2);
+
+	assert_eq!(Report.Lines, 4);
+
+	assert_eq!(Report.Tests, 1);
+
+	assert_eq!(Report.Unwraps, 1);
+
+	assert_eq!(Report.Expects, 1);
+
+	assert_eq!(Report.Panics, 1);
+
+	let _ = fs::remove_dir_all(&Path);
+}
+
+#[test]
+fn Census_Refuses_A_Missing_Root() {
+	let Path = std::env::temp_dir().join("land-census-missing-root");
+
+	assert!(Census::Fn(&Path).is_err());
+}

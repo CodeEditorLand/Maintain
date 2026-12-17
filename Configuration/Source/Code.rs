@@ -533,7 +533,7 @@ fn When(Store:&Path, Rest:&str) -> Result<(), String> {
 fn Resolve_Flag(Store:&Path, Flag:&str) -> Result<(), String> {
 	let Capabilities = M!(Store::Capability::Read(Store) |> Default);
 
-	let Feature = Flag.strip_prefix("land_cap_").unwrap_or(Flag);
+	let Feature = Backplane::Cfg::Feature_From_Flag(Flag);
 
 	let Capability = Capabilities
 		.iter()

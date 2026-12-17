@@ -45,7 +45,7 @@ use super::Class;
 
 /// The Cargo directives one inventory produces.
 pub fn Fn(Inventory:&super::Struct) -> Vec<String> {
-	let mut Out:Vec<String> = Vec::new();
+	let mut Out = Backplane::Build::Build::New();
 
 	for Each in Inventory
 		.Files
@@ -53,18 +53,18 @@ pub fn Fn(Inventory:&super::Struct) -> Vec<String> {
 		.chain(Inventory.Directories.iter())
 		.chain(Inventory.References.iter())
 	{
-		Out.push(format!("cargo:rerun-if-changed={Each}"));
+		Out.Watch_Exact(Each);
 	}
 
 	for Each in &Inventory.Environment {
 		match Each.Class {
 			Class::Enum::External => {
-				Out.push(format!("cargo:rerun-if-env-changed={}", Each.Name));
+				Out.Watch_Env_Exact(&Each.Name);
 			},
 
 			Class::Enum::Cargo => {},
 		}
 	}
 
-	Out
+	Out.Lines()
 }

@@ -24,6 +24,43 @@ use crate::{
 };
 
 /// Dispatch one parsed verb to the context that owns it.
+/// Read a UTF-8 text file, mapping the IO failure into the runtime error.
+fn Read_File(
+	Path:&std::path::Path,
+) -> Result<String, crate::Runtime::Error::Enum> {
+	std::fs::read_to_string(Path).map_err(crate::Runtime::Error::Enum::IO)
+}
+
+/// Read, parse, check and report one text record with its digest.
+fn Show_Record<Item>(
+	Path:&std::path::Path,
+
+	What:&str,
+
+	Parse:impl Fn(&str) -> Option<Item>,
+
+	Check:impl Fn(&Item) -> Result<(), String>,
+
+	Digest:impl Fn(&Item) -> String,
+) -> crate::Runtime::Error::Result::Type<()> {
+	let Text = Read_File(Path)?;
+
+	let Parsed = Parse(&Text).ok_or_else(|| {
+		crate::Runtime::Error::Enum::Refused(format!(
+			"{What} text did not parse"
+		))
+	})?;
+
+	Check(&Parsed).map_err(crate::Runtime::Error::Enum::Refused)?;
+
+	crate::Runtime::Report::Line(
+		crate::Runtime::Report::Word::Done,
+		&[&Path.display().to_string(), &Digest(&Parsed)],
+	);
+
+	Ok(())
+}
+
 pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 	match Verb {
 		Some(Enum::Explore { Store }) => {
@@ -912,58 +949,74 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Invocation { Path }) => {
-			let Text = std::fs::read_to_string(&Path)
-				.map_err(crate::Runtime::Error::Enum::IO)?;
-
-			let Parsed = Backplane::Activation::Invocation::Parse(&Text)
-				.ok_or_else(|| "invocation text did not parse".to_string())?;
-
-			Parsed.Check()?;
-
-			crate::Runtime::Report::Line(
-				crate::Runtime::Report::Word::Done,
-				&[&Path.display().to_string(), &Parsed.Digest()],
-			);
-
-			Ok(())
+			Show_Record(
+				&Path,
+				"invocation",
+				Backplane::Activation::Invocation::Parse,
+				|Each| Each.Check(),
+				|Each| Each.Digest(),
+			)
 		},
 
-		Some(Enum::Receipt { Path }) => {
-			let Text = std::fs::read_to_string(&Path)
-				.map_err(crate::Runtime::Error::Enum::IO)?;
-
-			let Parsed = Backplane::Activation::Receipt::Parse(&Text)
-				.ok_or_else(|| "receipt text did not parse".to_string())?;
-
-			Parsed.Check()?;
-
-			crate::Runtime::Report::Line(
-				crate::Runtime::Report::Word::Done,
-				&[&Path.display().to_string(), &Parsed.Digest()],
-			);
-
-			Ok(())
+		Some(Enum::ReceiptFile { Path }) => {
+			Show_Record(
+				&Path,
+				"receipt",
+				Backplane::Activation::Receipt::Parse,
+				|Each| Each.Check(),
+				|Each| Each.Digest(),
+			)
 		},
 
 		Some(Enum::Activation { Path }) => {
-			let Text = std::fs::read_to_string(&Path)
-				.map_err(crate::Runtime::Error::Enum::IO)?;
+			Show_Record(
+				&Path,
+				"activation",
+				Backplane::Activation::Activation::Parse,
+				|Each| Each.Check(),
+				|Each| Each.Digest(),
+			)
+		},
 
-			let Parsed = Backplane::Activation::Activation::Parse(&Text)
-				.ok_or_else(|| "activation text did not parse".to_string())?;
+		Some(Enum::Census { Tree }) => {
+			let Root = match Tree {
+				Some(Path) => Path,
 
-			Parsed.Check()?;
+				None => {
+					std::env::current_dir()
+						.map_err(crate::Runtime::Error::Enum::IO)?
+				},
+			};
+
+			let Counts = crate::Census::Fn(&Root)
+				.map_err(crate::Runtime::Error::Enum::Refused)?;
 
 			crate::Runtime::Report::Line(
-				crate::Runtime::Report::Word::Done,
-				&[&Path.display().to_string(), &Parsed.Digest()],
+				crate::Runtime::Report::Word::Kind,
+				&[
+					"Census",
+					&Counts.Files.to_string(),
+					&Counts.Lines.to_string(),
+					&Counts.Tests.to_string(),
+				],
+			);
+
+			crate::Runtime::Report::Line(
+				crate::Runtime::Report::Word::Note,
+				&[
+					"Panic",
+					&Counts.Unwraps.to_string(),
+					&Counts.Expects.to_string(),
+					&Counts.Panics.to_string(),
+				],
 			);
 
 			Ok(())
 		},
 
 		Some(Enum::Catalogue) => {
-			Materia::Catalogue::Validate()?;
+			Materia::Catalogue::Validate()
+				.map_err(crate::Runtime::Error::Enum::Refused)?;
 
 			let Addresses = Materia::Catalogue::All_Addresses();
 
@@ -993,14 +1046,65 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Ok(())
 		},
 
+		Some(Enum::Manifest { Path }) => {
+			let Parsed = Factory::Report::Manifest::Read(&Path)
+				.map_err(crate::Runtime::Error::Enum::Refused)?;
+
+			Parsed
+				.Check()
+				.map_err(crate::Runtime::Error::Enum::Refused)?;
+
+			crate::Runtime::Report::Line(
+				crate::Runtime::Report::Word::Kind,
+				&[
+					"Manifest",
+					&Parsed.Len().to_string(),
+					&Parsed.Digest(),
+				],
+			);
+
+			Ok(())
+		},
+
+		Some(Enum::Cell { Path }) => {
+			Show_Record(
+				&Path,
+				"cell",
+				Backplane::Cell::Parse,
+				|Each| Each.Check(),
+				|Each| Each.Digest(),
+			)
+		},
+
+		Some(Enum::Provider { Path }) => {
+			let Text = Read_File(&Path)?;
+
+			let Parsed = Materia::Provider::Parse(&Text).ok_or_else(|| {
+				crate::Runtime::Error::Enum::Refused(
+					"provider text did not parse".to_string(),
+				)
+			})?;
+
+			Parsed.Check().map_err(crate::Runtime::Error::Enum::Refused)?;
+
+			crate::Runtime::Report::Line(
+				crate::Runtime::Report::Word::Done,
+				&[&Path.display().to_string(), &Parsed.Name, &Parsed.Operation],
+			);
+
+			Ok(())
+		},
+
 		Some(Enum::Material { Path }) => {
-			let Text = std::fs::read_to_string(&Path)
-				.map_err(crate::Runtime::Error::Enum::IO)?;
+			let Text = Read_File(&Path)?;
 
-			let Parsed = Materia::Material::Parse(&Text)
-				.ok_or_else(|| "material text did not parse".to_string())?;
+			let Parsed = Materia::Material::Parse(&Text).ok_or_else(|| {
+				crate::Runtime::Error::Enum::Refused(
+					"material text did not parse".to_string(),
+				)
+			})?;
 
-			Parsed.Check()?;
+			Parsed.Check().map_err(crate::Runtime::Error::Enum::Refused)?;
 
 			let Address = Parsed.Address().unwrap_or_default();
 
@@ -1015,13 +1119,18 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		Some(Enum::Assembly { Path }) => {
 			match Path {
 				Some(Path) => {
-					let Text = std::fs::read_to_string(&Path)
-						.map_err(crate::Runtime::Error::Enum::IO)?;
+					let Text = Read_File(&Path)?;
 
-					let Parsed = Materia::Assembly::Parse(&Text)
-						.ok_or_else(|| "assembly text did not parse".to_string())?;
+					let Parsed =
+						Materia::Assembly::Parse(&Text).ok_or_else(|| {
+							crate::Runtime::Error::Enum::Refused(
+								"assembly text did not parse".to_string(),
+							)
+						})?;
 
-					Parsed.Check()?;
+					Parsed
+						.Check()
+						.map_err(crate::Runtime::Error::Enum::Refused)?;
 
 					crate::Runtime::Report::Line(
 						crate::Runtime::Report::Word::Done,
@@ -1032,11 +1141,15 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				None => {
 					let Declaration = crate::Assembly::Declaration();
 
-					Declaration.Check()?;
+					Declaration
+						.Check()
+						.map_err(crate::Runtime::Error::Enum::Refused)?;
 
-					let Graph = crate::Assembly::Graph()?;
+					let Graph = crate::Assembly::Graph()
+						.map_err(crate::Runtime::Error::Enum::Refused)?;
 
-					let Root = Backplane::Node::Assembly(Declaration.Name.clone());
+					let Root =
+						Backplane::Node::Assembly(Declaration.Name.clone());
 
 					crate::Runtime::Report::Line(
 						crate::Runtime::Report::Word::Kind,
@@ -1068,19 +1181,22 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		Some(Enum::Graph { Path }) => {
 			let Parsed = match Path {
 				Some(Path) => {
-					let Text = std::fs::read_to_string(&Path)
-						.map_err(crate::Runtime::Error::Enum::IO)?;
+					let Text = Read_File(&Path)?;
 
-					let Parsed = Backplane::Backplane::Parse(&Text)
-						.map_err(|Why| Why.Text())?;
+					let Parsed =
+						Backplane::Backplane::Parse(&Text).map_err(|Why| {
+							crate::Runtime::Error::Enum::Refused(Why.Text())
+						})?;
 
 					if !Parsed.Check_Digest() {
-						return Err(
-							"graph digest does not match its text".to_string()
-						);
+						return Err(crate::Runtime::Error::Enum::Refused(
+							"graph digest does not match its text".to_string(),
+						));
 					}
 
-					Parsed.Validate()?;
+					Parsed
+						.Validate()
+						.map_err(crate::Runtime::Error::Enum::Refused)?;
 
 					crate::Runtime::Report::Line(
 						crate::Runtime::Report::Word::Done,
@@ -1091,7 +1207,8 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				},
 
 				None => {
-					let Out = crate::Assembly::Graph()?;
+					let Out = crate::Assembly::Graph()
+						.map_err(crate::Runtime::Error::Enum::Refused)?;
 
 					crate::Runtime::Report::Line(
 						crate::Runtime::Report::Word::Done,
@@ -1115,6 +1232,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			for Each in &Parsed.Nodes {
 				let Label = format!("{Each:?}");
+
 				let Degree = format!(
 					"{}/{}/{}/{}",
 					Parsed.Out(Each).len(),
@@ -1133,17 +1251,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Dev) => {
-			for Each in crate::Runtime::Report::Drained() {
-				let Fields:Vec<&str> =
-					Each.Fields.iter().map(String::as_str).collect();
-
-				println!(
-					"{}",
-					crate::Runtime::Report::Text(Each.Word, &Fields)
-				);
-			}
-
-			for Each in REPL::Telemetry::Drained() {
+			for Each in Dev::Drained() {
 				let Fields:Vec<&str> =
 					Each.Fields.iter().map(String::as_str).collect();
 

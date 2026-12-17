@@ -45,12 +45,16 @@ Every command, long flag and value-enum spelling is **PascalCase**.
 | `Run <Command>`                   | Run the configuration-driven development server.                                                                                             |
 | `Eliminate`                       | Inline single-use Rust `let` bindings across a file or tree.                                                                                 |
 | `Dev`                             | Print the records captured by the development telemetry ring.                                                                                |
-| `Graph [--Path]`                  | Parse a graph file, validate it and print its digest and node degrees; without `--Path`, validate Maintain's own assembly graph.            |
-| `Assembly [--Path]`               | Parse an assembly file, check it and print its digest; without `--Path`, check Maintain's own assembly and print its graph counts.          |
+| `Graph [--Path]`                  | Parse a graph file, validate it and print its digest and node degrees; without `--Path`, validate Maintain's own assembly graph.             |
+| `Assembly [--Path]`               | Parse an assembly file, check it and print its digest; without `--Path`, check Maintain's own assembly and print its graph counts.           |
 | `Material --Path`                 | Parse a material file, check it and print its address.                                                                                       |
+| `Provider --Path`                 | Parse a provider file, check its qualification and print its operation.                                                                      |
+| `Cell --Path`                     | Parse a cell file, check it and print its digest.                                                                                            |
+| `Manifest --Path`                 | Read a Factory expansion manifest, check it and print its record count and digest.                                                           |
 | `Catalogue`                       | Validate and list every Division/Operation address in the Materia catalogue.                                                                 |
+| `Census [--Tree]`                 | Count Rust files, lines, tests and panic-prone tokens in the tree.                                                                           |
 | `Activation --Path`               | Parse an activation file, check it and print its digest.                                                                                     |
-| `Receipt --Path`                  | Parse a receipt file, check it and print its digest.                                                                                         |
+| `ReceiptFile --Path`              | Parse an activation receipt file, check it and print its digest.                                                                             |
 | `Invocation --Path`               | Parse an invocation file, check it and print its digest.                                                                                     |
 
 `Repository` dispatches one operation over the whole tree. The closed set is

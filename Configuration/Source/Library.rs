@@ -63,6 +63,8 @@ pub mod REPL;
 
 pub mod CLI;
 
+pub mod Census;
+
 pub mod Codegen;
 
 pub mod Configuration;

@@ -53,7 +53,8 @@ pub enum Enum {
 	/// Parse a graph file, validate it and print its digest.
 	#[command(name = "Graph")]
 	Graph {
-		/// The graph text file to read; omit to inspect Maintain's own assembly graph.
+		/// The graph text file to read; omit to inspect Maintain's own
+		/// assembly graph.
 		#[arg(long = "Path")]
 		Path:Option<std::path::PathBuf>,
 	},
@@ -61,9 +62,34 @@ pub enum Enum {
 	/// Parse an assembly file and print its digest.
 	#[command(name = "Assembly")]
 	Assembly {
-		/// The assembly text file to read; omit to inspect Maintain's own assembly.
+		/// The assembly text file to read; omit to inspect Maintain's own
+		/// assembly.
 		#[arg(long = "Path")]
 		Path:Option<std::path::PathBuf>,
+	},
+
+	/// Read a Factory expansion manifest, check it and print its digest.
+	#[command(name = "Manifest")]
+	Manifest {
+		/// The manifest text file to read.
+		#[arg(long = "Path")]
+		Path:std::path::PathBuf,
+	},
+
+	/// Parse a cell file, check it and print its digest.
+	#[command(name = "Cell")]
+	Cell {
+		/// The cell text file to read.
+		#[arg(long = "Path")]
+		Path:std::path::PathBuf,
+	},
+
+	/// Parse a provider file, check its qualification and print its operation.
+	#[command(name = "Provider")]
+	Provider {
+		/// The provider text file to read.
+		#[arg(long = "Path")]
+		Path:std::path::PathBuf,
 	},
 
 	/// Parse a material file, check it and print its address.
@@ -72,6 +98,14 @@ pub enum Enum {
 		/// The material text file to read.
 		#[arg(long = "Path")]
 		Path:std::path::PathBuf,
+	},
+
+	/// Count Rust files, lines, tests and panic-prone tokens in the tree.
+	#[command(name = "Census")]
+	Census {
+		/// The tree to walk; defaults to the current directory.
+		#[arg(long = "Tree")]
+		Tree:Option<std::path::PathBuf>,
 	},
 
 	/// Print every Division/Operation address in the Materia catalogue.
@@ -86,9 +120,9 @@ pub enum Enum {
 		Path:std::path::PathBuf,
 	},
 
-	/// Parse a receipt file, check it and print its digest.
-	#[command(name = "Receipt")]
-	Receipt {
+	/// Parse an activation receipt file, check it and print its digest.
+	#[command(name = "ReceiptFile")]
+	ReceiptFile {
 		/// The receipt text file to read.
 		#[arg(long = "Path")]
 		Path:std::path::PathBuf,

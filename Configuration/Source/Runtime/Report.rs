@@ -26,32 +26,14 @@
 
 pub mod Phase;
 
-use std::sync::{Mutex, OnceLock};
-
 pub use ::Report::{Nested, Refused, Text, Word};
-use Dev::{Entry, Ring};
-
-fn Telemetry() -> &'static Mutex<Ring> {
-	static RING:OnceLock<Mutex<Ring>> = OnceLock::new();
-
-	RING.get_or_init(|| Mutex::new(Ring::New(256)))
-}
+use Dev::Entry;
 
 /// Capture one record into the development telemetry ring.
-pub fn Capture(Record:Word, Fields:&[&str]) {
-	if let Ok(mut Each) = Telemetry().lock() {
-		Each.Push(Record, Fields);
-	}
-}
+pub fn Capture(Record:Word, Fields:&[&str]) { Dev::Capture(Record, Fields); }
 
 /// Take every captured record, oldest first.
-pub fn Drained() -> Vec<Entry> {
-	match Telemetry().lock() {
-		Ok(mut Each) => Each.Drain(),
-
-		Err(_) => Vec::new(),
-	}
-}
+pub fn Drained() -> Vec<Entry> { Dev::Drained() }
 
 /// Print one record.
 pub fn Line(Record:Word, Fields:&[&str]) {
