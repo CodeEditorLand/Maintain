@@ -26,7 +26,7 @@ use clap::Parser;
 use ::Report::Word;
 
 use crate::{
-	Build::{Argument::Struct, Process::Run::Fn as Process},
+	Build::{Argument::Struct, Process::Fn as Process},
 	Runtime::Report,
 };
 
