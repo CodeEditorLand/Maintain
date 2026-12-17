@@ -42,7 +42,7 @@ use crate::{
 		Guard::Struct as Guard,
 		Manifest,
 		Target::Detect,
-		Text::{Pascal, Word},
+		Text::{Pascal, Word as TextWord},
 	},
 	Runtime::Report,
 };
@@ -156,7 +156,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 							));
 
 							NamePartsForID
-								.extend(Word::Fn(&PascalEnvironment));
+								.extend(TextWord::Fn(&PascalEnvironment));
 
 							NamePartsForID.push("node".to_string());
 
@@ -195,9 +195,9 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 										),
 										{
 											let mut Collected =
-												Word::Fn(&Pascal::Fn(Org));
+												TextWord::Fn(&Pascal::Fn(Org));
 
-											Collected.extend(Word::Fn(
+											Collected.extend(TextWord::Fn(
 												&Pascal::Fn(Repository),
 											));
 
@@ -209,7 +209,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 								None => {
 									(
 										Pascal::Fn(DependencyValue),
-										Word::Fn(&Pascal::Fn(DependencyValue)),
+										TextWord::Fn(&Pascal::Fn(DependencyValue)),
 									)
 								},
 							}
@@ -320,7 +320,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 							NamePartsForProductName
 								.push(format!("{}Compiler", PascalCompiler));
 
-							NamePartsForID.extend(Word::Fn(&PascalCompiler));
+							NamePartsForID.extend(TextWord::Fn(&PascalCompiler));
 
 							NamePartsForID.push("compiler".to_string());
 						},
@@ -349,7 +349,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 	);
 
 	// Generate the final bundle identifier.
-	NamePartsForID.extend(Word::Fn(&Argument.Name));
+	NamePartsForID.extend(TextWord::Fn(&Argument.Name));
 
 	let IDSuffix = NamePartsForID
 		.into_iter()
