@@ -1,4 +1,4 @@
-//! # Configuration::Workbench::Features: one workbench's feature set
+//! # Configuration::Workbench::Feature: one workbench's feature set
 //!
 //! ## What this is
 //!

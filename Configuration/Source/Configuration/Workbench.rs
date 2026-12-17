@@ -23,7 +23,7 @@ use serde::Deserialize;
 
 pub mod Default;
 
-pub mod Features;
+pub mod Feature;
 
 /// The workbench settings of the configuration file.
 #[derive(Debug, Deserialize, Clone)]
@@ -38,5 +38,5 @@ pub struct Struct {
 
 	/// The feature set of each workbench type.
 	#[serde(rename = "features")]
-	pub Features:Option<HashMap<String, Features::Struct>>,
+	pub Features:Option<HashMap<String, Feature::Struct>>,
 }
