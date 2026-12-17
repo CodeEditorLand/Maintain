@@ -26,19 +26,50 @@
 
 pub mod Phase;
 
+use std::sync::{Mutex, OnceLock};
+
 pub use ::Report::{Nested, Refused, Text, Word};
+use Dev::{Entry, Ring};
+
+fn Telemetry() -> &'static Mutex<Ring> {
+	static RING:OnceLock<Mutex<Ring>> = OnceLock::new();
+
+	RING.get_or_init(|| Mutex::new(Ring::New(256)))
+}
+
+/// Capture one record into the development telemetry ring.
+pub fn Capture(Record:Word, Fields:&[&str]) {
+	if let Ok(mut Each) = Telemetry().lock() {
+		Each.Push(Record, Fields);
+	}
+}
+
+/// Take every captured record, oldest first.
+pub fn Drained() -> Vec<Entry> {
+	match Telemetry().lock() {
+		Ok(mut Each) => Each.Drain(),
+
+		Err(_) => Vec::new(),
+	}
+}
 
 /// Print one record.
 pub fn Line(Record:Word, Fields:&[&str]) {
+	Capture(Record, Fields);
+
 	println!("{}", Text(Record, Fields));
 }
 
 /// Print one indented record: a detail of the record above it.
 pub fn Detail(Record:Word, Fields:&[&str]) {
+	Capture(Record, Fields);
+
 	println!("{}", Nested(Record, Fields));
 }
 
 /// Print a non-fatal failure on standard error.
 pub fn Warn(Subject:&str, Record:Word, Detail:&str) {
+	Capture(Record, &[Subject, Detail]);
+
 	eprintln!("{}", Refused(Subject, Record, Detail));
 }
