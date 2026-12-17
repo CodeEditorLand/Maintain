@@ -95,7 +95,7 @@ pub fn Fn(PlanPath:&Path, ReceiptPath:&Path) -> Result<Delta, Fault> {
 	let Observed:BBTreeMap<&str, &str> = Receipt
 		.Observed
 		.iter()
-		.map(|Each| (Each.Id.as_str(), Each.Digest.as_str()))
+		.map(|Each| (Each.ID.as_str(), Each.Digest.as_str()))
 		.collect();
 
 	let mut Delta = Delta::default();

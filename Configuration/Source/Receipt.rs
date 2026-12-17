@@ -31,7 +31,9 @@ pub const SCHEMA:&str = "Land.Receipt/0";
 /// One observed file.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Observed {
-	pub Id:String,
+	/// The tree-relative path; the persisted receipt key keeps the `Id` spelling.
+	#[serde(rename = "Id")]
+	pub ID:String,
 
 	pub Digest:String,
 }
@@ -110,7 +112,7 @@ pub fn Write(
 			})?;
 
 			Ok(Observed {
-				Id,
+				ID:Id,
 
 				Digest:Digest::Type::Fn(&Bytes).Text().to_string(),
 			})
@@ -123,7 +125,7 @@ pub fn Write(
 		Observed.push(Each?);
 	}
 
-	Observed.sort_by(|A, B| A.Id.cmp(&B.Id));
+	Observed.sort_by(|A, B| A.ID.cmp(&B.ID));
 
 	let Receipt = Type {
 		Schema:SCHEMA.to_string(),
@@ -176,13 +178,13 @@ pub fn Observe(
 				Err(_) => String::from("absent"),
 			};
 
-			Observed { Id:Each.Id.clone(), Digest }
+			Observed { ID:Each.Id.clone(), Digest }
 		})
 		.collect();
 
 	let mut Observed = Hashed;
 
-	Observed.sort_by(|A, B| A.Id.cmp(&B.Id));
+	Observed.sort_by(|A, B| A.ID.cmp(&B.ID));
 
 	let Receipt = Type {
 		Schema:SCHEMA.to_string(),
