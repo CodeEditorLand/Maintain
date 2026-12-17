@@ -72,7 +72,7 @@ impl fmt::Display for Fault {
 			Fault::Read(Why) => write!(Form, "receipt unreadable: {Why}"),
 
 			Fault::Schema(Found) => {
-				write!(Form, "receipt declares `{Found}`, not `{SCHEMA}`")
+				write!(Form, "receipt declares `{Found}`, not `{Schema}`")
 			},
 
 			Fault::Tree(Why) => write!(Form, "tree unreadable: {Why}"),
@@ -128,7 +128,7 @@ pub fn Write(
 	Observed.sort_by(|A, B| A.ID.cmp(&B.ID));
 
 	let Receipt = Type {
-		Schema:SCHEMA.to_string(),
+		Schema:Schema.to_string(),
 
 		Subject:Subject.to_string(),
 
@@ -187,7 +187,7 @@ pub fn Observe(
 	Observed.sort_by(|A, B| A.ID.cmp(&B.ID));
 
 	let Receipt = Type {
-		Schema:SCHEMA.to_string(),
+		Schema:Schema.to_string(),
 
 		Subject:Subject.to_string(),
 
@@ -220,7 +220,7 @@ pub fn Show(Path:&Path) -> Result<Type, Fault> {
 	let Receipt:Type = serde_json::from_str(&Text)
 		.map_err(|Each| Fault::Read(format!("{}: {Each}", Path.display())))?;
 
-	if Receipt.Schema != SCHEMA {
+	if Receipt.Schema != Schema {
 		return Err(Fault::Schema(Receipt.Schema));
 	}
 

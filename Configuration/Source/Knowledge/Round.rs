@@ -120,7 +120,7 @@ pub fn Fn(Store:&Path, Facts:Option<&Path>) -> Result<Outcome, String> {
 			Clock(
 				Store,
 				&Record::Clock::Type {
-					Schema:Record::Clock::SCHEMA.to_string(),
+					Schema:Record::Clock::Schema.to_string(),
 
 					Round,
 

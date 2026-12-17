@@ -67,7 +67,7 @@ use MaintainIntake::{
 	Offer,
 	Reply,
 	Request,
-	SCHEMA,
+	Schema,
 };
 use Store::Table;
 
@@ -136,7 +136,7 @@ fn ReadRecord<T:serde::de::DeserializeOwned + Serialize>(
 		},
 	}
 
-	match Database.Metadata().Projection == SCHEMA {
+	match Database.Metadata().Projection == Schema {
 		true => {},
 
 		false => {
@@ -144,7 +144,7 @@ fn ReadRecord<T:serde::de::DeserializeOwned + Serialize>(
 				"{}: projection `{}` is not `{}`",
 				Path.display(),
 				Database.Metadata().Projection,
-				SCHEMA
+				Schema
 			)));
 		},
 	}
@@ -241,13 +241,13 @@ fn Commit<T:Serialize + serde::de::DeserializeOwned>(
 		let Database = Database::Type::Fn(&Temporary)?;
 
 		let Metadata = Record::Metadata::Type {
-			Schema:Record::SCHEMA.to_owned(),
+			Schema:Record::Schema.to_owned(),
 
 			Scope:ScopeName.Text().to_owned(),
 
 			Derivation:Derivation.to_owned(),
 
-			Projection:SCHEMA.to_owned(),
+			Projection:Schema.to_owned(),
 		};
 
 		let MetaBytes = serde_json::to_vec(&Metadata).map_err(Error)?;
@@ -478,7 +478,7 @@ fn Reconcile(
 	Offer:&Offer,
 ) -> Reconciled {
 	Reconciled {
-		Schema:SCHEMA.to_owned(),
+		Schema:Schema.to_owned(),
 
 		Receipt:Receipt.to_owned(),
 
@@ -566,7 +566,7 @@ pub fn Execute(
 			let Result = Session.Evaluate(&Stored, &Demand).map_err(Error)?;
 
 			let Offer = Offer {
-				Schema:SCHEMA.to_owned(),
+				Schema:Schema.to_owned(),
 
 				Context,
 
@@ -592,7 +592,7 @@ pub fn Execute(
 
 			let Input:Offer = ReadRecord(Store, Scope::Enum::Plan, &Offer)?;
 
-			match Input.Schema == SCHEMA
+			match Input.Schema == Schema
 				&& Input.Context == Context
 				&& Input.Revision == Pin
 				&& Digest::Type::Parse(&GeneratorSource).is_some()
@@ -612,7 +612,7 @@ pub fn Execute(
 			let Observed = Surface(&Artifact)?;
 
 			let Observation = Observation {
-				Schema:SCHEMA.to_owned(),
+				Schema:Schema.to_owned(),
 
 				Stage:"Materialized".to_owned(),
 
@@ -670,8 +670,8 @@ pub fn Execute(
 				&& Stored.Demand == Offer.Demand
 				&& Stored.Stage == "Materialized"
 				&& Observation.Stage == Stored.Stage
-				&& Observation.Schema == SCHEMA
-				&& Offer.Schema == SCHEMA
+				&& Observation.Schema == Schema
+				&& Offer.Schema == Schema
 				&& Offer.Context == Observation.Context
 				&& Offer.Revision == Pin
 				&& Compatible(&Observation.Context, &Context)
@@ -697,7 +697,7 @@ pub fn Execute(
 			let Actual:Reconciled = ReadRecord(Store, Scope::Enum::Map, &Map)?;
 
 			let Projection = ConsumerProjection {
-				Schema:SCHEMA.to_owned(),
+				Schema:Schema.to_owned(),
 
 				Consumer:Context,
 

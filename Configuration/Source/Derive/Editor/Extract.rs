@@ -91,7 +91,7 @@ pub fn Fn(Request:&Request<'_>) -> Result<Projection, Vec<String>> {
 	)?;
 
 	Ok(Projection {
-		Schema:super::Project::SCHEMA.to_string(),
+		Schema:super::Project::Schema.to_string(),
 
 		Source:SourceIdentity {
 			Path:Request.Path.to_string(),

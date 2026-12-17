@@ -348,7 +348,7 @@ impl Session {
 
 		match Demand.Family == "Type.Resolve"
 			&& Demand.Source == "VSCode"
-			&& Demand.Representation == crate::Derive::Editor::Project::SCHEMA
+			&& Demand.Representation == crate::Derive::Editor::Project::Schema
 			&& !Demand.Required.is_empty()
 			&& !Demand.Type.is_empty()
 		{
@@ -358,7 +358,7 @@ impl Session {
 				return Err(format!(
 					"unsupported demand: this pilot answers Type.Resolve over \
 					 VSCode at {}",
-					crate::Derive::Editor::Project::SCHEMA
+					crate::Derive::Editor::Project::Schema
 				));
 			},
 		}

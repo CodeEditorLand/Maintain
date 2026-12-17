@@ -34,7 +34,7 @@ use super::Project::{
 	Operation::Operation,
 	Outcome::Outcome,
 	Parameter::Parameter,
-	SCHEMA,
+	Schema,
 };
 
 /// What one extraction is asked for.
@@ -253,7 +253,7 @@ impl Parse::Visit<Operation> for Extractor<'_> {
 		let Asynchronous = ResultType.starts_with("Promise");
 
 		Ok(Operation {
-			Schema:SCHEMA.to_string(),
+			Schema:Schema.to_string(),
 
 			Identity:format!("VSCode.{Channel}.{}", self.Method),
 

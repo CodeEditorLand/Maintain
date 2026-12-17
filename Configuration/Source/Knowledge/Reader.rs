@@ -26,7 +26,7 @@ use Store::Table;
 
 use super::{
 	ReadOnly,
-	Record::{Metadata, SCHEMA},
+	Record::{Metadata, Schema},
 	Scope,
 };
 
@@ -95,12 +95,12 @@ pub fn Fn(
 		},
 	};
 
-	match Metadata.Schema == SCHEMA {
+	match Metadata.Schema == Schema {
 		true => {},
 
 		false => {
 			return Err(Enum::Knowledge(format!(
-				"{}: schema `{}` is not `{SCHEMA}`",
+				"{}: schema `{}` is not `{Schema}`",
 				Path.display(),
 				Metadata.Schema
 			)));

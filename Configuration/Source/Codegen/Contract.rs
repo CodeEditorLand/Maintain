@@ -162,7 +162,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let Key = Identity::Fn(Profile::Enum::Declared, &Record).Text().to_string();
 
 	let Metadata = Record::Metadata::Type {
-		Schema:Record::SCHEMA.to_string(),
+		Schema:Record::Schema.to_string(),
 
 		Scope:Scope::Enum::Plan.Text().to_string(),
 

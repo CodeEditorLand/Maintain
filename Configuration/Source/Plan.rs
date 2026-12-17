@@ -76,7 +76,7 @@ impl fmt::Display for Fault {
 			Fault::Read(Why) => write!(Form, "plan unreadable: {Why}"),
 
 			Fault::Schema(Found) => {
-				write!(Form, "plan declares `{Found}`, not `{SCHEMA}`")
+				write!(Form, "plan declares `{Found}`, not `{Schema}`")
 			},
 		}
 	}
@@ -99,7 +99,7 @@ pub fn Write(
 	Selection.dedup_by(|A, B| A.Id == B.Id);
 
 	let Plan = Type {
-		Schema:SCHEMA.to_string(),
+		Schema:Schema.to_string(),
 
 		Variant:Variant.to_string(),
 
@@ -125,7 +125,7 @@ pub fn Check(Path:&Path) -> Result<Type, Fault> {
 	let Plan:Type = serde_json::from_str(&Text)
 		.map_err(|Each| Fault::Read(format!("{}: {Each}", Path.display())))?;
 
-	if Plan.Schema != SCHEMA {
+	if Plan.Schema != Schema {
 		return Err(Fault::Schema(Plan.Schema));
 	}
 

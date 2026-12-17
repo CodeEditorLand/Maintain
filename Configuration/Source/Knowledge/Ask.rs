@@ -30,7 +30,7 @@ use crate::Knowledge::Record;
 /// Re-shape one store row into the record the CLI prints.
 fn Row(Each:&Store::Publish::Published) -> Record::Artefact::Type {
 	Record::Artefact::Type {
-		Schema:Record::Artefact::SCHEMA.to_string(),
+		Schema:Record::Artefact::Schema.to_string(),
 
 		Element:Each.Element.clone(),
 

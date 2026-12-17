@@ -106,7 +106,7 @@ impl fmt::Display for Fault {
 			Fault::Read(Why) => write!(Form, "fact unreadable: {Why}"),
 
 			Fault::Schema(Found) => {
-				write!(Form, "fact declares `{Found}`, not `{SCHEMA}`")
+				write!(Form, "fact declares `{Found}`, not `{Schema}`")
 			},
 		}
 	}
@@ -127,7 +127,7 @@ pub fn Load(Path:&Path) -> Result<Facts, Fault> {
 	let Facts:Facts = serde_json::from_str(&Text)
 		.map_err(|Each| Fault::Read(format!("{}: {Each}", Path.display())))?;
 
-	if Facts.Schema != SCHEMA {
+	if Facts.Schema != Schema {
 		return Err(Fault::Schema(Facts.Schema));
 	}
 

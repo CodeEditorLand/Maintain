@@ -76,7 +76,7 @@ fn Plan(Root:&Path, Identities:&[&str]) {
 		.expect("the plan opens");
 
 	let Metadata = Record::Metadata::Type {
-		Schema:Record::SCHEMA.to_string(),
+		Schema:Record::Schema.to_string(),
 
 		Scope:Scope::Enum::Plan.Text().to_string(),
 
@@ -477,7 +477,7 @@ fn ReplaceRemovesStaleRecords() {
 	let Store = Database::Type::Fn(&Path).expect("the plan opens");
 
 	let Metadata = Record::Metadata::Type {
-		Schema:Record::SCHEMA.to_string(),
+		Schema:Record::Schema.to_string(),
 
 		Scope:Scope::Enum::Plan.Text().to_string(),
 
