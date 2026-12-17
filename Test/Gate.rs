@@ -1,4 +1,13 @@
-//! Tests for `Maintain::Gate`.
+//! # Maintain::Test::Gate
+//!
+//! ## What this is
+//!
+//! Tests for `Maintain::Gate`: `Gate_Checks_All_Pass` asserts the gate reports
+//! a non-empty outcome list and that every outcome passed.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: a failing gate or empty list fails the test.
 
 #![allow(
 	non_snake_case,

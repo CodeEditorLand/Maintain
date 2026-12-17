@@ -1,5 +1,13 @@
-//! Integration test: a typed `let` binding is kept, because the annotation
-//! is not carried to the use site.
+//! # Maintain::Test::Eliminate::Integration::TypeAnnotation
+//!
+//! ## What this is
+//!
+//! Integration test: a typed `let` binding is kept, because the annotation is
+//! not carried to the use site (`TypeAnnotationKept`, `TypeAnnotatedArrayKept`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: an assertion failure fails the test.
 
 #![allow(
 	non_snake_case,

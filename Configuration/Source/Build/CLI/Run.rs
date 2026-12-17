@@ -392,12 +392,12 @@ fn Build(
 					))
 				})?;
 
-				// A refused fold leaves the rows behind too, so the keys table
-				// must include them before the run returns.
-				Store::Reducer::Run(&Knowledge, "Keys::Collect").map_err(
+				// A refused fold leaves the rows behind too, so the derived
+				// tables and keys must be current before the run returns.
+				crate::Build::Export::Refresh_Derived(&Knowledge).map_err(
 					|Cause| {
 						Enum::Refused(format!(
-							"export keys refresh for profile {Resolved}: \
+							"export derived refresh for profile {Resolved}: \
 							 {Cause}"
 						))
 					},

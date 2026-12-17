@@ -1,5 +1,13 @@
+//! # Maintain::Test::Eliminate::Integration::CastExpr
+//!
+//! ## What this is
+//!
 //! Integration test: a cast expression initialiser is kept - a cast is not a
-//! plain name.
+//! plain name (`CastExprInlined`, `CastExprNeedsParen`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: an assertion failure fails the test.
 
 #![allow(
 	non_snake_case,

@@ -1,5 +1,13 @@
-//! Integration test: running the transform twice produces no further change,
-//! and the first-pass output compiles.
+//! # Maintain::Test::Eliminate::Integration::Idempotent
+//!
+//! ## What this is
+//!
+//! Integration test: running the transform twice produces no further change
+//! and the first-pass output compiles (`Idempotent`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: an assertion failure fails the test.
 
 use Maintain::Eliminate::{Options, Transform};
 

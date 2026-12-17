@@ -375,11 +375,11 @@ pub fn Cli(DryRun:bool) -> crate::Runtime::Error::Result::Type<()> {
 			))
 		})?;
 
-		// A refused fold leaves the rows behind too, so the keys table must
-		// include them before the run returns.
-		Store::Reducer::Run(&Knowledge, "Keys::Collect").map_err(|Cause| {
+		// A refused fold leaves the rows behind too, so the derived tables and
+		// keys must be current before the run returns.
+		crate::Build::Export::Refresh_Derived(&Knowledge).map_err(|Cause| {
 			crate::Runtime::Error::Enum::Refused(format!(
-				"infer keys refresh for profile {Profile}: {Cause}"
+				"infer derived refresh for profile {Profile}: {Cause}"
 			))
 		})?;
 	}

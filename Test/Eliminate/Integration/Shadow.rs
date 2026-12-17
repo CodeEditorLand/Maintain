@@ -1,4 +1,13 @@
-//! Integration test: shadowed bindings each get inlined independently.
+//! # Maintain::Test::Eliminate::Integration::Shadow
+//!
+//! ## What this is
+//!
+//! Integration test: shadowed bindings each get inlined independently
+//! (`ShadowFirstThenInline`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: an assertion failure fails the test.
 
 #![allow(
 	non_snake_case,

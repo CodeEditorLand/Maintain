@@ -1,4 +1,13 @@
-//! Integration test: a call initialiser is kept - a call is not a plain name.
+//! # Maintain::Test::Eliminate::Integration::NegatedBool
+//!
+//! ## What this is
+//!
+//! Integration test: a call initialiser is kept - a call is not a plain name
+//! (`NegatedBoolGuardInlined`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: an assertion failure fails the test.
 
 #![allow(
 	non_snake_case,

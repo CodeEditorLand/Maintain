@@ -1,5 +1,13 @@
+//! # Maintain::Test::Eliminate::Integration::IfGuard
+//!
+//! ## What this is
+//!
 //! Integration test: a call/await initialiser is kept - a call is not a plain
-//! name.
+//! name (`InlineIntoIfGuard`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: an assertion failure fails the test.
 
 #![allow(
 	non_snake_case,

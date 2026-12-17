@@ -1,5 +1,13 @@
+//! # Maintain::Test::Eliminate::Integration::BinaryParens
+//!
+//! ## What this is
+//!
 //! Integration test: a binary expression initialiser is kept - an operator is
-//! not a plain name.
+//! not a plain name (`BinaryExprParens`, `BinaryExprNoParensInFnArg`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: an assertion failure fails the test.
 
 #![allow(
 	non_snake_case,

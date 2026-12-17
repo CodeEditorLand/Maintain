@@ -302,11 +302,10 @@ fn Package(Context:&Context) -> Result<Outcome, String> {
 }
 
 /// Refresh the derived tables (`Cascade::Run`, `Keys::Collect`,
-/// `Boundary::Derive` and write) and run the store checks when the knowledge
-/// store exists; `Ok(())` on no diagnostic, else the refusal naming the count
-/// and the first diagnostic's check and subject.
-pub(crate) fn Refresh_Store(Knowledge:&std::path::Path) -> Result<(), String> {
-	let Diagnostics = match Knowledge.is_file() {
+/// `Boundary::Derive` and write) when the knowledge store exists; `Ok(())`
+/// when the store is current.
+pub(crate) fn Refresh_Derived(Knowledge:&std::path::Path) -> Result<(), String> {
+	match Knowledge.is_file() {
 		true => {
 			Store::Reducer::Run(Knowledge, "Cascade::Run")
 				.map_err(|Cause| format!("verify cascade refresh: {Cause}"))?;
@@ -320,8 +319,21 @@ pub(crate) fn Refresh_Store(Knowledge:&std::path::Path) -> Result<(), String> {
 			Store::Boundary::Write(Knowledge, &Boundaries)
 				.map_err(|Cause| format!("verify boundary write: {Cause}"))?;
 
-			Store::Check::Run(Knowledge)?
+			Ok(())
 		},
+
+		false => Ok(()),
+	}
+}
+
+/// Refresh the derived tables through `Refresh_Derived` and run the store
+/// checks; `Ok(())` on no diagnostic, else the refusal naming the count and
+/// the first diagnostic's check and subject.
+pub(crate) fn Refresh_Store(Knowledge:&std::path::Path) -> Result<(), String> {
+	Refresh_Derived(Knowledge)?;
+
+	let Diagnostics = match Knowledge.is_file() {
+		true => Store::Check::Run(Knowledge)?,
 
 		false => Vec::new(),
 	};
