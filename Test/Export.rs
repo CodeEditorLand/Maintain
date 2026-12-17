@@ -1,10 +1,12 @@
 //! Tests for `Build::Export`, the export runner's functional driver.
 //!
 //! `Run` folds the derived export plan through `Store::Export::Advance`: the
-//! two pure hooks (`resolve`, `derive`) run with real digests, the first
-//! unwired effect hook (`compile`) is refused, the fold stops there and the
-//! remaining steps stay `Pending`. Every hook in `Store::Export::Handlers` has
-//! a handler arm.
+//! two pure hooks (`resolve`, `derive`) run with real digests, and the first
+//! unwired effect hook (`build`) is refused, stopping the fold so the
+//! remaining steps stay `Pending`. Unit tests never run `Rest server`: the
+//! passing fold takes only the first two steps, and the refusal fold drops
+//! `compile`/`stage`. Every hook in `Store::Export::Handlers` has a handler
+//! arm, and `compile`, `stage` and `verify` resolve to handlers.
 
 #![allow(
 	non_snake_case,
@@ -60,29 +62,34 @@ fn Context() -> Export::Context {
 
 			Host:String::from("Desktop"),
 		},
+
+		Root:PathBuf::from("."),
+
+		Rest:String::from("Rest"),
+
+		Environment:Vec::new(),
 	}
 }
 
 #[test]
-fn run_folds_the_plan_through_advance_and_stops_on_the_first_refusal() {
-	let Plan = Planned();
+fn run_folds_the_first_two_steps_to_ran() {
+	let Plan:Vec<Store::Export::Type> = Planned().into_iter().take(2).collect();
+
+	assert_eq!(
+		Plan.iter().map(|Each| Each.Id.as_str()).collect::<Vec<_>>(),
+		vec!["export/resolve", "export/derive"],
+		"the plan holds the first two steps"
+	);
 
 	let (Steps, Result) = Export::Run(&Plan, &Context());
+
+	assert!(Result.is_ok(), "both pure steps run: {Result:?}");
 
 	assert_eq!(Steps.len(), Plan.len(), "the fold keeps every step");
 
 	assert_eq!(
 		Steps.iter().map(|Each| Each.Id.as_str()).collect::<Vec<_>>(),
-		vec![
-			"export/resolve",
-			"export/derive",
-			"export/compile",
-			"export/stage",
-			"export/build",
-			"export/package",
-			"export/verify",
-			"export/settle",
-		],
+		vec!["export/resolve", "export/derive"],
 		"the fold keeps the plan order"
 	);
 
@@ -137,21 +144,38 @@ fn run_folds_the_plan_through_advance_and_stops_on_the_first_refusal() {
 	assert_eq!(Derive.Command, "Selection::Derive");
 
 	assert_eq!(Derive.Gate, "cargo test -p Store --test Selection");
+}
 
-	let Compile = Steps
+#[test]
+fn run_refuses_build_as_not_wired_without_running_compile() {
+	let Plan:Vec<Store::Export::Type> = Planned()
+		.into_iter()
+		.filter(|Each| {
+			!matches!(Each.Id.as_str(), "export/compile" | "export/stage")
+		})
+		.collect();
+
+	let (Steps, Result) = Export::Run(&Plan, &Context());
+
+	assert_eq!(Steps.len(), Plan.len(), "the fold keeps every step");
+
+	for Id in ["export/resolve", "export/derive"] {
+		let Step = Steps
+			.iter()
+			.find(|Each| Each.Id == Id)
+			.expect("the pure step survives");
+
+		assert_eq!(Step.Outcome, "Ran", "`{Id}` ran");
+	}
+
+	let Build = Steps
 		.iter()
-		.find(|Each| Each.Id == "export/compile")
-		.expect("the compile step survives");
+		.find(|Each| Each.Id == "export/build")
+		.expect("the build step survives");
 
-	assert_eq!(Compile.Outcome, "Refused");
+	assert_eq!(Build.Outcome, "Refused");
 
-	for Id in [
-		"export/stage",
-		"export/build",
-		"export/package",
-		"export/verify",
-		"export/settle",
-	] {
+	for Id in ["export/package", "export/verify", "export/settle"] {
 		let Step = Steps
 			.iter()
 			.find(|Each| Each.Id == Id)
@@ -163,9 +187,19 @@ fn run_folds_the_plan_through_advance_and_stops_on_the_first_refusal() {
 	let Cause = Result.unwrap_err();
 
 	assert!(
-		Cause.contains("handler not wired: compile"),
+		Cause.contains("handler not wired: build"),
 		"the refusal names the unwired hook, got: {Cause}"
 	);
+}
+
+#[test]
+fn effect_handlers_resolve_for_compile_stage_and_verify() {
+	for Hook in ["compile", "stage", "verify"] {
+		assert!(
+			Export::Handler_For(Hook).is_some(),
+			"Handler_For resolves `{Hook}`"
+		);
+	}
 }
 
 #[test]

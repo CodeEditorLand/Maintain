@@ -5,6 +5,10 @@
 //! `Context`, `Outcome`, `Handler`, `Handler_For` and `Run`: the handler table
 //! mapping each export hook to `fn(&Context) -> Result<Outcome, String>` and
 //! the fold that walks the export plan through `Store::Export::Advance`.
+//! `Context` carries the profile, the knowledge store, the two pure rows, the
+//! Land root, the Rest program and the profile environment. `compile` runs
+//! `Rest server` and resolves the `Rest/Tree` junction; `stage` resolves the
+//! same junction; `verify` runs `Store::Check::Run` over an existing store.
 //!
 //! ## Why it exists
 //!
@@ -18,16 +22,20 @@
 //!
 //! - A hook outside the eight non-retire hooks: `Handler_For` returns `None`
 //!   and `Run` refuses it by name.
-//! - An unwired effect hook: refused by name (`handler not wired: <hook>`),
-//!   and the fold stops on the first refusal.
+//! - An unwired effect hook (`build`, `package`, `settle`): refused by name
+//!   (`handler not wired: <hook>`), and the fold stops on the first refusal.
+//! - A non-zero `Rest server` exit or a `Rest/Tree` junction that is not closed
+//!   after `compile` or `stage`: refused, naming the cause.
+//! - A store with diagnostics on `verify`: refused, naming the count.
 //! - An `Advance` fault: propagated with the steps folded so far.
 //!
 //! Schema index: `Export` declares the export runner's handler table and fold.
 
 use std::path::PathBuf;
 
-/// The inputs one export handler reads: the profile, the knowledge store path
-/// and the two pure rows the first two hooks digest.
+/// The inputs one export handler reads: the profile, the knowledge store path,
+/// the two pure rows the first two hooks digest, the Land root, the Rest
+/// program and the profile environment.
 pub struct Context {
 	pub Profile:String,
 
@@ -36,6 +44,12 @@ pub struct Context {
 	pub Constraint:Store::Constraint::Type,
 
 	pub Selection:Store::Selection::Type,
+
+	pub Root:PathBuf,
+
+	pub Rest:String,
+
+	pub Environment:Vec<(String, String)>,
 }
 
 /// What one handler produces: the step's digest, command, gate and receipt.
@@ -91,14 +105,78 @@ fn Derive(Context:&Context) -> Result<Outcome, String> {
 	})
 }
 
-/// The `compile` hook, not yet wired.
-fn Compile(_Context:&Context) -> Result<Outcome, String> {
-	Err(String::from("handler not wired: compile"))
+/// The `compile` hook: run `Rest server` with the profile environment, then
+/// resolve the `Rest/Tree` junction against the store.
+fn Compile(Context:&Context) -> Result<Outcome, String> {
+	let Pairs:Vec<(&str, &str)> = Context
+		.Environment
+		.iter()
+		.map(|(Key, Value)| (Key.as_str(), Value.as_str()))
+		.collect();
+
+	let Code = crate::Runtime::Command::Stream::Fn(
+		&Context.Rest,
+		&["server"],
+		&Context.Root.join("Element/Rest"),
+		&Pairs,
+	)
+	.map_err(|Cause| format!("Rest server could not run: {Cause}"))?;
+
+	if Code != 0 {
+		return Err(format!("Rest server exited {Code}"));
+	}
+
+	let Variant = Context
+		.Environment
+		.iter()
+		.find(|(Key, _)| Key == "Product")
+		.map(|(_, Value)| Value.as_str())
+		.unwrap_or("");
+
+	let Need = Store::Poll::Need { From:"Rest", Kind:"Tree", Variant };
+
+	let One = Store::Junction::Fn(&Context.Knowledge, &Need)?;
+
+	if One.State != Store::Junction::State::Closed {
+		return Err(format!(
+			"Rest/Tree not closed after compile: {}",
+			One.Sentence()
+		));
+	}
+
+	Ok(Outcome {
+		Digest:One.Digest.unwrap_or_default(),
+
+		Command:format!("{} server", Context.Rest),
+
+		Gate:String::from("junction Rest/Tree closed"),
+
+		Receipt:String::new(),
+	})
 }
 
-/// The `stage` hook, not yet wired.
-fn Stage(_Context:&Context) -> Result<Outcome, String> {
-	Err(String::from("handler not wired: stage"))
+/// The `stage` hook: resolve the `Rest/Tree` junction against the store.
+fn Stage(Context:&Context) -> Result<Outcome, String> {
+	let Need = Store::Poll::Need { From:"Rest", Kind:"Tree", Variant:"" };
+
+	let One = Store::Junction::Fn(&Context.Knowledge, &Need)?;
+
+	if One.State != Store::Junction::State::Closed {
+		return Err(format!(
+			"Rest/Tree not closed after stage: {}",
+			One.Sentence()
+		));
+	}
+
+	Ok(Outcome {
+		Digest:One.Digest.unwrap_or_default(),
+
+		Command:String::from("junction Rest/Tree"),
+
+		Gate:String::from("Rest/Tree closed"),
+
+		Receipt:String::new(),
+	})
 }
 
 /// The `build` hook, not yet wired.
@@ -111,9 +189,31 @@ fn Package(_Context:&Context) -> Result<Outcome, String> {
 	Err(String::from("handler not wired: package"))
 }
 
-/// The `verify` hook, not yet wired.
-fn Verify(_Context:&Context) -> Result<Outcome, String> {
-	Err(String::from("handler not wired: verify"))
+/// The `verify` hook: run the store checks when the knowledge store exists,
+/// and report the diagnostics count.
+fn Verify(Context:&Context) -> Result<Outcome, String> {
+	let Diagnostics = match Context.Knowledge.is_file() {
+		true => Store::Check::Run(&Context.Knowledge)?,
+
+		false => Vec::new(),
+	};
+
+	if !Diagnostics.is_empty() {
+		return Err(format!(
+			"{} diagnostic(s) on the store",
+			Diagnostics.len()
+		));
+	}
+
+	Ok(Outcome {
+		Digest:Store::Model::Digest_Of("checks=0"),
+
+		Command:String::from("Store::Check::Run"),
+
+		Gate:String::from("0 diagnostics"),
+
+		Receipt:String::new(),
+	})
 }
 
 /// The `settle` hook, not yet wired.
