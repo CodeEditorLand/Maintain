@@ -51,8 +51,11 @@ where
 	Item: Sync,
 	Out: Send,
 	Work: Fn(&Item) -> Type<Out> + Sync, {
-	let Done:Vec<Type<Out>> =
-		Rayon().install(|| Items.par_iter().map(|Each| Work(Each)).collect());
+	let Done:Vec<Type<Out>> = if let Some(Pool) = Rayon() {
+		Pool.install(|| Items.par_iter().map(|Each| Work(Each)).collect())
+	} else {
+		Items.iter().map(|Each| Work(Each)).collect()
+	};
 
 	let mut Out:Vec<Out> = Vec::with_capacity(Done.len());
 
@@ -79,8 +82,11 @@ where
 	Out: Send,
 	Cause: Send,
 	Work: Fn(&Item) -> Result<Out, Cause> + Sync, {
-	let Done:Vec<Result<Out, Cause>> =
-		Rayon().install(|| Items.par_iter().map(|Each| Work(Each)).collect());
+	let Done:Vec<Result<Out, Cause>> = if let Some(Pool) = Rayon() {
+		Pool.install(|| Items.par_iter().map(|Each| Work(Each)).collect())
+	} else {
+		Items.iter().map(|Each| Work(Each)).collect()
+	};
 
 	let mut Out:Vec<Out> = Vec::with_capacity(Done.len());
 
@@ -151,7 +157,11 @@ where
 
 	let Failure:Arc<Mutex<Option<Enum>>> = Arc::new(Mutex::new(None));
 
-	Runtime().block_on(async {
+	let Some(Runtime) = Runtime() else {
+		return Err(Enum::Refused("pool: tokio runtime unavailable".to_string()));
+	};
+
+	Runtime.block_on(async {
 		let mut Handles = Vec::with_capacity(Workers);
 
 		for _ in 0..Workers {
@@ -298,27 +308,30 @@ fn Machine() -> usize {
 }
 
 /// The rayon pool, sized once from `Limit`.
-fn Rayon() -> &'static rayon::ThreadPool {
-	static POOL:OnceLock<rayon::ThreadPool> = OnceLock::new();
+fn Rayon() -> Option<&'static rayon::ThreadPool> {
+	static POOL:OnceLock<Option<rayon::ThreadPool>> = OnceLock::new();
 
 	POOL.get_or_init(|| {
 		rayon::ThreadPoolBuilder::new()
 			.num_threads(Limit())
 			.build()
-			.expect("rayon: a pool of at least one thread")
+			.ok()
 	})
+	.as_ref()
 }
 
 /// The tokio runtime, sized once from `Limit`.
-fn Runtime() -> &'static tokio::runtime::Runtime {
-	static RUNTIME:OnceLock<tokio::runtime::Runtime> = OnceLock::new();
+fn Runtime() -> Option<&'static tokio::runtime::Runtime> {
+	static RUNTIME:OnceLock<Option<tokio::runtime::Runtime>> = OnceLock::new();
 
-	RUNTIME.get_or_init(|| {
-		tokio::runtime::Builder::new_multi_thread()
-			.worker_threads(Limit())
-			.max_blocking_threads(Limit())
-			.enable_all()
-			.build()
-			.expect("tokio: a runtime of at least one thread")
-	})
+	RUNTIME
+		.get_or_init(|| {
+			tokio::runtime::Builder::new_multi_thread()
+				.worker_threads(Limit())
+				.max_blocking_threads(Limit())
+				.enable_all()
+				.build()
+				.ok()
+		})
+		.as_ref()
 }
