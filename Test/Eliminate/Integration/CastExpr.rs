@@ -12,7 +12,9 @@
 
 #[test]
 fn CastExprInlined() {
-	super::assert_unchanged("fn f() { let Code = 42u64 as i32; app_exit(Code); }");
+	super::assert_unchanged(
+		"fn f() { let Code = 42u64 as i32; app_exit(Code); }",
+	);
 }
 
 #[test]

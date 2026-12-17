@@ -152,10 +152,7 @@ fn LoopExprBindingKept() {
 
 #[test]
 fn OutsideLoopStillInlined() {
-	AssertEliminates(
-		"fn f() { let X = 5; g(X); }",
-		"fn f() { g(5); }",
-	);
+	AssertEliminates("fn f() { let X = 5; g(X); }", "fn f() { g(5); }");
 }
 
 /// The clone helper must stay when the original is moved into a request

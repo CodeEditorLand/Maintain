@@ -121,16 +121,16 @@ fn QuestionMarkInlined() {
 /// (11) A struct-literal initialiser is kept.
 #[test]
 fn StructInlined() {
-	assert_unchanged("fn f() { let Opts = MyOpts { a: 1, b: 2 }; call(Opts); }");
+	assert_unchanged(
+		"fn f() { let Opts = MyOpts { a: 1, b: 2 }; call(Opts); }",
+	);
 }
 
 /// (12) A macro-call initialiser is kept - no inlining across macro
 ///      boundaries.
 #[test]
 fn JSONMacroInlined() {
-	assert_unchanged(
-		r#"fn f() { let Dto = json!({ "k": val }); call(Dto); }"#,
-	);
+	assert_unchanged(r#"fn f() { let Dto = json!({ "k": val }); call(Dto); }"#);
 }
 
 /// (13) URL-parsing two-step pattern: method calls are kept.

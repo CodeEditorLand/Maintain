@@ -137,8 +137,7 @@ mod Tests {
 			"}\n",
 		);
 
-		let Expected =
-			concat!("fn f() {\n", "	(&a).to_string();\n", "}\n",);
+		let Expected = concat!("fn f() {\n", "	(&a).to_string();\n", "}\n",);
 
 		assert_eq!(
 			Fn(Input, &Options::Struct::Default()).expect("transform"),

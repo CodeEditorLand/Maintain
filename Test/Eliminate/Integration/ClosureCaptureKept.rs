@@ -12,7 +12,9 @@
 
 #[test]
 fn ClosureCaptureKept() {
-	super::assert_unchanged("fn f() { let X = 42i32; let F = move || X; call(F); }");
+	super::assert_unchanged(
+		"fn f() { let X = 42i32; let F = move || X; call(F); }",
+	);
 }
 
 #[test]
