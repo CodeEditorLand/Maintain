@@ -21,11 +21,5 @@
 
 /// Whether the caller asked for a production build.
 pub fn Fn() -> bool {
-	let Node = M!(std::env::var("NODE_ENV") |> Default);
-
-	let Profile = M!(std::env::var("Profile") |> Default);
-
-	Node == "production"
-		|| Profile.contains("release")
-		|| Profile.contains("Release")
+	Backplane::Environment::Is_Production()
 }
