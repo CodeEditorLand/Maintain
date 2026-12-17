@@ -386,7 +386,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 				&[&format!("Selected Node.js version: {}", Version)],
 			);
 
-			let Triple = Detect::Fn();
+			let Triple = Detect::Fn().map_err(Enum::Target)?;
 
 			let Executable = if cfg!(target_os = "windows") {
 				PathBuf::from(format!(

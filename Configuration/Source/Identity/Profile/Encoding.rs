@@ -125,10 +125,9 @@ fn Write(Out:&mut String, Value:&Value) -> Error::Result::Type<()> {
 
 				Out.push(':');
 
-				Write(
-					Out,
-					Each.get(Key).expect("a key collected from the map"),
-				)?;
+				if let Some(Value) = Each.get(Key) {
+					Write(Out, Value)?;
+				}
 			}
 
 			Out.push('}');

@@ -78,4 +78,8 @@ pub enum Enum {
 	/// A required environment variable is absent.
 	#[error("Environment Variable Missing: {0}")]
 	Environment(String),
+
+	/// The target triple cannot be determined for this platform.
+	#[error("Unsupported Target: {0}")]
+	Target(String),
 }

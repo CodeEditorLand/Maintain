@@ -156,15 +156,9 @@ fn Execute(
 
 	EnvironmentVariables:&HashMap<String, String>,
 ) -> Type<()> {
-	match Command.is_empty() {
-		true => {
-			return Err(Enum::ProcessStart("Empty command".to_string()));
-		},
-
-		false => {},
-	}
-
-	let (Program, Args) = Command.split_first().unwrap();
+	let Some((Program, Args)) = Command.split_first() else {
+		return Err(Enum::ProcessStart("Empty command".to_string()));
+	};
 
 	Start::Fn(&Command.join(" "));
 

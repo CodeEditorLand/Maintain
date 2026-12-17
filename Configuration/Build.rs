@@ -35,7 +35,7 @@ struct Package {
 	version:String,
 }
 
-fn main() {
+fn main() -> Result<(), Box<dyn std::error::Error>> {
 	// The schema artifact is compiled in by `Policy::Schema::POLICY`, so a
 	// changed artifact or a changed policy type has to rebuild the crate.
 	println!("cargo:rerun-if-changed=Schema/Policy.schema.json");
@@ -49,25 +49,17 @@ fn main() {
 	// The package this script runs in is the adapter's own knowledge: the
 	// derivation takes it as an argument and never asks the process where it
 	// is.
-	let Package =
-		std::env::current_dir().expect("Cannot the package directory.");
+	let Package = std::env::current_dir()?;
 
-	let Inventory = match Identity::Inventory::Fn(&Package) {
-		Ok(Each) => Each,
+	let Inventory = Identity::Inventory::Fn(&Package).map_err(|Each| {
+		format!("the build inventory cannot be read: {Each:?}")
+	})?;
 
-		Err(Each) => panic!("the build inventory cannot be read: {Each:?}"),
-	};
-
-	let (Identity, _Evidence) = match Identity::Capture::Fn(
-		&Inventory,
-		|Name| std::env::var(Name).ok(),
-	) {
-		Ok(Each) => Each,
-
-		Err(Each) => {
-			panic!("the build identity cannot be captured: {Each:?}")
-		},
-	};
+	let (Identity, _Evidence) =
+		Identity::Capture::Fn(&Inventory, |Name| std::env::var(Name).ok())
+			.map_err(|Each| {
+				format!("the build identity cannot be captured: {Each:?}")
+			})?;
 
 	// The directive list and the hashed input list are one list: every line
 	// below is one entry of the inventory the capture just read, so a path
@@ -100,19 +92,16 @@ fn main() {
 
 	// An artifact that does not parse would ship a schema no editor can read,
 	// so the build refuses it here instead of at the consumer.
-	serde_json::from_str::<serde_json::Value>(
-		&std::fs::read_to_string("Schema/Policy.schema.json")
-			.expect("Cannot Schema/Policy.schema.json."),
-	)
-	.expect("Cannot json.");
+	serde_json::from_str::<serde_json::Value>(&std::fs::read_to_string(
+		"Schema/Policy.schema.json",
+	)?)?;
 
 	// The package version stays Cargo's. It is read here only so a manifest
 	// that states no version is refused at build time rather than at release
 	// time.
-	toml::from_str::<Manifest>(
-		&std::fs::read_to_string("Cargo.toml").expect("Cannot Cargo.toml."),
-	)
-	.expect("Cannot toml.")
-	.package
-	.version;
+	toml::from_str::<Manifest>(&std::fs::read_to_string("Cargo.toml")?)?
+		.package
+		.version;
+
+	Ok(())
 }

@@ -24,23 +24,23 @@
 use std::env;
 
 /// The Tauri target triple of the machine running this build.
-pub fn Fn() -> String {
+pub fn Fn() -> Result<String, String> {
 	let OS = env::consts::OS;
 
 	let Arch = env::consts::ARCH;
 
 	match (OS, Arch) {
-		("windows", "x86_64") => "x86_64-pc-windows-msvc".to_string(),
+		("windows", "x86_64") => Ok("x86_64-pc-windows-msvc".to_string()),
 
-		("linux", "x86_64") => "x86_64-unknown-linux-gnu".to_string(),
+		("linux", "x86_64") => Ok("x86_64-unknown-linux-gnu".to_string()),
 
-		("linux", "aarch64") => "aarch64-unknown-linux-gnu".to_string(),
+		("linux", "aarch64") => Ok("aarch64-unknown-linux-gnu".to_string()),
 
-		("macos", "x86_64") => "x86_64-apple-darwin".to_string(),
+		("macos", "x86_64") => Ok("x86_64-apple-darwin".to_string()),
 
-		("macos", "aarch64") => "aarch64-apple-darwin".to_string(),
+		("macos", "aarch64") => Ok("aarch64-apple-darwin".to_string()),
 
-		_ => panic!("Unsupported OS-Arch for sidecar: {}-{}", OS, Arch),
+		_ => Err(format!("Unsupported OS-Arch for sidecar: {OS}-{Arch}")),
 	}
 }
 
@@ -52,7 +52,7 @@ mod Tests {
 	fn test_known_platforms() {
 		// We cannot fully test this without a cross-compilation
 		// environment, but the answer must look like a target triple.
-		let Triple = Fn();
+		let Triple = Fn().expect("supported platform");
 
 		let Valid = |Character:char| {
 			Character.is_alphanumeric() || Character == '-' || Character == '_'

@@ -132,6 +132,10 @@ Store = { workspace = true, features = ["REPL", "Query"] }
 
 StoreNotice = { workspace = true }
 
+# One record vocabulary below the Elements: Maintain, Factory reports and dev
+# telemetry share the same tab grammar.
+Report = { workspace = true }
+
 # The shared REPL capability: telemetry pipe below every Element; only the
 # REPL flips it on live.
 REPL = { workspace = true }
