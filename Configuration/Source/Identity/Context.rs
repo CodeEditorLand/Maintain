@@ -38,7 +38,8 @@
 //! directory, so the library (`Source/Library.rs`) and the build script
 //! (`build.rs`) can only share this tree if its root sits inside
 //! `Source/Identity/`. Both load it by path, and both resolve every child to
-//! the same file.
+//! the same file. This is the documented `#[path]` exception for the shared
+//! identity tree.
 
 use serde::{Deserialize, Serialize};
 
