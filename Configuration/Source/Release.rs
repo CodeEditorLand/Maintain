@@ -34,7 +34,7 @@ pub mod Bump;
 
 pub mod Member;
 
-pub mod Notes;
+pub mod Note;
 
 pub mod Plan;
 

@@ -42,7 +42,7 @@ pub mod Run;
 
 pub mod Show;
 
-pub mod Tools;
+pub mod Tool;
 
 pub mod Verb;
 

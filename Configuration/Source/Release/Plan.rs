@@ -30,7 +30,7 @@
 use std::path::Path;
 
 use crate::{
-	Release::{Bump, Notes, Struct},
+	Release::{Bump, Note, Struct},
 	Runtime::Error::{Enum, Result::Type},
 };
 
@@ -68,7 +68,7 @@ pub fn Fn(
 
 		Crates:Bump::Fn(LandRoot, Version, false)?,
 
-		Notes:Notes::Fn(LandRoot, From, To)?,
+		Notes:Note::Fn(LandRoot, From, To)?,
 	};
 
 	Show(&Plan);

@@ -1,4 +1,4 @@
-//! # Release::Notes: the changelog entries one range of history holds
+//! # Release::Note: the changelog entries one range of history holds
 //!
 //! ## What this is
 //!

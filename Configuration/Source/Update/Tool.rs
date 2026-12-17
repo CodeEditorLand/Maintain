@@ -1,4 +1,4 @@
-//! # Update::Tools: probe the inventory and install what is absent
+//! # Update::Tool: probe the inventory and install what is absent
 //!
 //! ## What this is
 //!

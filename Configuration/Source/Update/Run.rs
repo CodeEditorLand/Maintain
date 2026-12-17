@@ -38,7 +38,7 @@ use std::path::Path;
 use crate::{
 	Manifest::Kind,
 	Runtime::Error::Result::Type,
-	Update::{Apply, Plan, Plan::Intent, Show, Tools, Verb, Verify},
+	Update::{Apply, Plan, Plan::Intent, Show, Tool, Verb, Verify},
 };
 
 /// Run one update operation over the tree.
@@ -56,7 +56,7 @@ pub fn Fn(
 	Install:bool,
 ) -> Type<()> {
 	match Operation {
-		Verb::Enum::Tools => Tools::Fn(LandRoot, Install, DryRun),
+		Verb::Enum::Tools => Tool::Fn(LandRoot, Install, DryRun),
 
 		Verb::Enum::Verify => Verify::Fn(Resolved, LandRoot, DryRun),
 
