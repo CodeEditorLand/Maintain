@@ -41,7 +41,7 @@ pub mod Parse;
 
 pub mod Profile;
 
-pub mod Templates;
+pub mod Template;
 
 pub mod Workbench;
 
@@ -75,7 +75,7 @@ pub struct Struct {
 
 	/// The template values every profile starts from.
 	#[serde(rename = "templates")]
-	pub Templates:Option<Templates::Struct>,
+	pub Templates:Option<Template::Struct>,
 
 	/// The environment variable prefix of each crate.
 	#[serde(rename = "env_prefixes")]
