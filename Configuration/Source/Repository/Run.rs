@@ -71,10 +71,10 @@ pub fn Fn(
 			return crate::Repository::Init::Fn(Root, DryRun);
 		},
 
-		// `Modules` reads every `.gitmodules` once, so it walks the tree
+		// `Module` reads every `.gitmodules` once, so it walks the tree
 		// itself instead of rendering one block per repository.
 		Verb::Enum::Modules => {
-			return crate::Repository::Modules::Fn(Root, DryRun);
+			return crate::Repository::Module::Fn(Root, DryRun);
 		},
 
 		// `Configure` edits every repository's remotes, one pass over the tree.

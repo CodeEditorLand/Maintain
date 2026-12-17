@@ -1,8 +1,8 @@
-//! # Repository::Modules: one canonical spelling for every `.gitmodules`
+//! # Repository::Module: one canonical spelling for every `.gitmodules`
 //!
 //! ## What this is
 //!
-//! The `Modules` operation: every `.gitmodules` **in the tree** parsed and
+//! The `Module` operation: every `.gitmodules` **in the tree** parsed and
 //! re-rendered in one shape - a tab-indented section per submodule, `path`
 //! then `url` then `ignore` then `branch`, one blank line between sections,
 //! and a single trailing newline - with every comment the file carried

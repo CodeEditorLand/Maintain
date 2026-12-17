@@ -65,7 +65,7 @@ pub mod License;
 
 pub mod Merge;
 
-pub mod Modules;
+pub mod Module;
 
 pub mod Open;
 
