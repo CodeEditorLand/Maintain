@@ -64,7 +64,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	// The directive list and the hashed input list are one list: every line
 	// below is one entry of the inventory the capture just read, so a path
 	// cannot be hashed without being watched.
-	let DirectiveText = Identity::Inventory::Directive::Fn(&Inventory).join("\n");
+	let DirectiveText =
+		Identity::Inventory::Directive::Fn(&Inventory).join("\n");
 
 	let InventoryDirectives = Build::Parse(&DirectiveText)?;
 
