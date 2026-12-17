@@ -11,8 +11,11 @@
 //!
 //! A profile is a named set of build decisions, and the driver is what turns
 //! those decisions into one child process. Keeping the whole path in one
-//! file means the printed header, the merged environment and the command
-//! that runs cannot disagree about what was resolved.
+//! file means the printed header, the merged environment, the derived
+//! selection and the command that runs cannot disagree about what was
+//! resolved. When a profile declares features, the driver also resolves its
+//! `Desired` constraints and derives the `Selection`: printed on a dry run,
+//! written through the store on a real run.
 //!
 //! ## What it refuses
 //!
@@ -144,6 +147,108 @@ fn Build(
 		&Argument.Environment,
 		&Argument.Dependency,
 	);
+
+	// Resolve the constraints the profile asks for when it declares features.
+	// The workbench names the host and the flags decide the constraints; a
+	// profile without features has no host, so no desired row is resolved.
+	let Workbench = Entry.Workbench.clone().unwrap_or_default();
+
+	let mut Pairs:Vec<(String, bool)> = Entry
+		.Features
+		.as_ref()
+		.map(|Each| {
+			Each.iter()
+				.map(|(Key, Value)| (Key.clone(), *Value))
+				.collect()
+		})
+		.unwrap_or_default();
+
+	Pairs.sort_by(|Left, Right| Left.0.cmp(&Right.0));
+
+	let Desired = match &Entry.Features {
+		Some(_) => {
+			match Store::Desired::From(&Workbench, &Pairs) {
+				Ok(Row) => Some(Row),
+
+				Err(Cause) => {
+					return Err(Enum::Refused(format!(
+						"profile {Resolved}: {Cause}"
+					)));
+				},
+			}
+		},
+
+		None => None,
+	};
+
+	// A dry run prints the constraints and the selection they derive, and
+	// never writes the store.
+	match (DryRun, &Desired) {
+		(true, Some(Row)) => {
+			let Required:Vec<&str> =
+				Row.Required.iter().map(|Each| Each.as_str()).collect();
+
+			let Forbidden:Vec<&str> =
+				Row.Forbidden.iter().map(|Each| Each.as_str()).collect();
+
+			println!(
+				"desired Host={} Required=[{}] Forbidden=[{}]",
+				Row.Host,
+				Required.join(", "),
+				Forbidden.join(", ")
+			);
+
+			match Store::Selection::Derive(
+				&Row.Host,
+				&Required,
+				&Forbidden,
+				&Store::Composition::Defaults(),
+				&Store::Capability::Defaults(),
+			) {
+				Ok(Selection) => {
+					println!("selection {}", Selection.Composition);
+				},
+
+				Err(Cause) => {
+					println!("selection refused: {Cause}");
+				},
+			}
+		},
+
+		_ => {},
+	}
+
+	// A real run writes the desired row and derives the selection when the
+	// store exists; an absent store is left for the later steps to handle.
+	match (DryRun, &Desired) {
+		(false, Some(Row)) => {
+			let Root = std::env::current_dir().map_err(|Cause| {
+				Enum::Command(format!("current directory: {Cause}"))
+			})?;
+
+			let Knowledge = Root.join("Target/Knowledge.redb");
+
+			if Knowledge.is_file() {
+				Store::Desired::Write(&Knowledge, &[Row.clone()]).map_err(
+					|Cause| {
+						Enum::Refused(format!(
+							"desired for profile {Resolved}: {Cause}"
+						))
+					},
+				)?;
+
+				Store::Reducer::Run(&Knowledge, "Selection::Derive").map_err(
+					|Cause| {
+						Enum::Refused(format!(
+							"selection for profile {Resolved}: {Cause}"
+						))
+					},
+				)?;
+			}
+		},
+
+		_ => {},
+	}
 
 	// Print the resolved configuration.
 	if Argument.Verbose || DryRun {
