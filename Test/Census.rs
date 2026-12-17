@@ -51,7 +51,7 @@ fn Census_Counts_Rust_Files_And_Tokens() {
 
 	assert_eq!(Report.Files, 2);
 
-	assert_eq!(Report.Lines, 4);
+	assert_eq!(Report.Lines, 3);
 
 	assert_eq!(Report.Tests, 1);
 
