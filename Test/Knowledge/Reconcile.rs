@@ -138,7 +138,7 @@ fn Receipt(Root:&Path, Identities:&[&str]) {
 /// Write a receipt whose status is not a success status.
 fn WriteFailedReceipt(Root:&Path, Identity:&str) {
 	let Value = Record::Receipt::Type {
-		Schema:Record::RECEIPT_SCHEMA.to_string(),
+		Schema:Record::ReceiptSchema.to_string(),
 
 		Attempt:"attempt".to_string(),
 
@@ -165,7 +165,7 @@ fn WriteLegacyReceipt(Root:&Path, Identity:&str) {
 	let Attempt = WriteArtifact(Root);
 
 	let Value = Record::Receipt::Type {
-		Schema:Record::RECEIPT_SCHEMA.to_string(),
+		Schema:Record::ReceiptSchema.to_string(),
 
 		Attempt,
 
@@ -192,7 +192,7 @@ fn WriteForeignReceipt(Root:&Path, Identity:&str) {
 	let Attempt = WriteArtifact(Root);
 
 	let Value = Record::Receipt::Type {
-		Schema:Record::RECEIPT_SCHEMA.to_string(),
+		Schema:Record::ReceiptSchema.to_string(),
 
 		Attempt,
 

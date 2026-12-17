@@ -33,7 +33,7 @@ pub fn Fn(Environment:&HashMap<String, String>) -> HashMap<String, String> {
 	Environment
 		.iter()
 		.filter(|(Key, _)| {
-			super::Workbench::NAMES.iter().any(|Name| Key.starts_with(Name))
+			super::Workbench::Names.iter().any(|Name| Key.starts_with(Name))
 				|| RunPrefixes.iter().any(|Prefix| Key.starts_with(Prefix))
 		})
 		.map(|(Key, Value)| (Key.clone(), Value.clone()))

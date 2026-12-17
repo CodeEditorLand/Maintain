@@ -115,7 +115,7 @@ fn MergeShellEnvironment(Environment:&mut HashMap<String, String>) {
 	for Variable in ShellVariables
 		.iter()
 		.copied()
-		.chain(super::Workbench::NAMES.iter().copied())
+		.chain(super::Workbench::Names.iter().copied())
 	{
 		match std::env::var(Variable) {
 			Ok(Value) => {

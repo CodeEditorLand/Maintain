@@ -42,7 +42,7 @@ pub fn Fn(Environment:&HashMap<String, String>) -> Vec<String> {
 		},
 	}
 
-	let Workbenches = super::Workbench::NAMES;
+	let Workbenches = super::Workbench::Names;
 
 	let HasWorkbench = Workbenches.iter().any(|Name| {
 		Environment.get(*Name).map(|Value| Value == "true").unwrap_or(false)
