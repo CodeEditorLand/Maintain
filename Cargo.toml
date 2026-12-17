@@ -47,6 +47,10 @@ name = "Census"
 path = "Test/Census.rs"
 
 [[test]]
+name = "Gate"
+path = "Test/Gate.rs"
+
+[[test]]
 name = "Capture"
 path = "Test/Identity/Capture.rs"
 

@@ -100,6 +100,26 @@ pub enum Enum {
 		Path:std::path::PathBuf,
 	},
 
+	/// Parse authored Error declarations and print their codes.
+	#[command(name = "Declare")]
+	Declare {
+		/// The source file to read.
+		#[arg(long = "Path")]
+		Path:std::path::PathBuf,
+
+		/// List every authored declaration, not only Error declarations.
+		#[arg(long = "All")]
+		All:bool,
+	},
+
+	/// Run the shared-model validation gates.
+	#[command(name = "Gate")]
+	Gate {
+		/// Write the gate outcome lines to this file as well.
+		#[arg(long = "Out")]
+		Out:Option<std::path::PathBuf>,
+	},
+
 	/// Count Rust files, lines, tests and panic-prone tokens in the tree.
 	#[command(name = "Census")]
 	Census {

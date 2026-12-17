@@ -53,6 +53,8 @@ Every command, long flag and value-enum spelling is **PascalCase**.
 | `Manifest --Path`                 | Read a Factory expansion manifest, check it and print its record count and digest.                                                           |
 | `Catalogue`                       | Validate and list every Division/Operation address in the Materia catalogue.                                                                 |
 | `Census [--Tree] [--Out]`         | Count Rust files, lines, tests and panic-prone tokens in the tree; optionally write the report lines to `--Out`.                              |
+| `Gate [--Out]`                    | Run the shared-model validation gates (catalogue, assembly declaration/graph, Backplane fold) and report pass/fail.                         |
+| `Declare --Path [--All]`          | Parse authored declarations; Error declarations validate code/message grammar, `--All` lists every declaration.                              |
 | `Activation --Path`               | Parse an activation file, check it and print its digest.                                                                                     |
 | `ReceiptFile --Path`              | Parse an activation receipt file, check it and print its digest.                                                                             |
 | `Invocation --Path`               | Parse an invocation file, check it and print its digest.                                                                                     |

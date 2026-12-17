@@ -978,6 +978,93 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			)
 		},
 
+		Some(Enum::Declare { Path, All }) => {
+			let Text = Read_File(&Path)?;
+
+			if All {
+				let Rows = Factory::Declaration::All(&Text)
+					.map_err(crate::Runtime::Error::Enum::Refused)?;
+
+				crate::Runtime::Report::Line(
+					crate::Runtime::Report::Word::Kind,
+					&["Declarations", &Rows.len().to_string()],
+				);
+
+				for Each in &Rows {
+					crate::Runtime::Report::Line(
+						crate::Runtime::Report::Word::Note,
+						&[
+							&Each.Kind,
+							&Each.Name,
+							&Each.Field.len().to_string(),
+						],
+					);
+				}
+
+				return Ok(());
+			}
+
+			let Errors = Factory::Declaration::Errors(&Text)
+				.map_err(crate::Runtime::Error::Enum::Refused)?;
+
+			crate::Runtime::Report::Line(
+				crate::Runtime::Report::Word::Kind,
+				&["Errors", &Errors.len().to_string()],
+			);
+
+			for Each in &Errors {
+				crate::Runtime::Report::Line(
+					crate::Runtime::Report::Word::Note,
+					&[&Each.Name, &Each.Code, &Each.Message],
+				);
+			}
+
+			Ok(())
+		},
+
+		Some(Enum::Gate { Out }) => {
+			let Outcomes = crate::Gate::Fn();
+
+			let mut Failed:Vec<String> = Vec::new();
+
+			let mut Lines = String::new();
+
+			for Each in &Outcomes {
+				let Word = match Each.Passed {
+					true => crate::Runtime::Report::Word::Pass,
+
+					false => crate::Runtime::Report::Word::Fail,
+				};
+
+				crate::Runtime::Report::Line(Word, &[&Each.Name, &Each.Detail]);
+
+				Lines.push_str(&crate::Runtime::Report::Text(
+					Word,
+					&[&Each.Name, &Each.Detail],
+				));
+
+				Lines.push('\n');
+
+				if !Each.Passed {
+					Failed.push(Each.Name.clone());
+				}
+			}
+
+			if let Some(Out) = Out {
+				std::fs::write(&Out, Lines)
+					.map_err(crate::Runtime::Error::Enum::IO)?;
+			}
+
+			match Failed.is_empty() {
+				true => Ok(()),
+
+				false => Err(crate::Runtime::Error::Enum::Refused(format!(
+					"gates failed: {}",
+					Failed.join(", ")
+				))),
+			}
+		},
+
 		Some(Enum::Census { Tree, Out }) => {
 			let Root = match Tree {
 				Some(Path) => Path,
