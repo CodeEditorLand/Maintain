@@ -151,7 +151,9 @@ pub mod Condense {
 	/// Digest every `Model/*.md` file that can exist before the run.
 	fn Snapshot(
 		Dir:&Path,
+
 		Element:&str,
+
 		Root:&Path,
 	) -> BBTreeMap<PathBuf, String> {
 		let mut Out:BBTreeMap<PathBuf, String> = BBTreeMap::new();

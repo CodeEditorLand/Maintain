@@ -51,7 +51,9 @@ pub mod Phase {
 	/// The plan's word, or the write's word.
 	pub fn Fn(
 		DryRun:bool,
+
 		Would:&'static str,
+
 		Did:&'static str,
 	) -> &'static str {
 		match DryRun {
