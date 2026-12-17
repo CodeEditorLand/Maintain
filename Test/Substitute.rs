@@ -301,3 +301,113 @@ fn lower_renders_the_provider_from_the_contract() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
+
+#[test]
+fn wire_refuses_when_no_channel_reaches_and_renders_the_reaching_channels() {
+	let Root = std::env::temp_dir().join(format!(
+		"maintain-substitute-wire-{}",
+		std::process::id()
+	));
+
+	let _ = std::fs::remove_dir_all(&Root);
+
+	std::fs::create_dir_all(&Root).expect("scratch directory");
+
+	let Knowledge = Root.join("Knowledge.redb");
+
+	let Service = Store::Service::Type {
+		Id:String::from("terminalService"),
+
+		Symbol:String::from("ITerminalService"),
+
+		Module:String::from("vs/terminal.ts"),
+
+		Line:Some(1),
+
+		SourceSha256:None,
+
+		Side:String::from("node"),
+
+		Dependents:1,
+
+		Resolution:Store::Service::Resolution {
+			Mechanism:String::from("createDecorator"),
+
+			Module:String::from("vs/instantiation.ts"),
+
+			Key:String::from("Id"),
+
+			Evidence:String::from("createDecorator"),
+		},
+
+		Derivation:String::from("test"),
+	};
+
+	Store::Service::Write(&Knowledge, &[Service]).expect("writes the service");
+
+	let Channel = Store::Channel::Type {
+		Id:String::from("terminal"),
+
+		Target:String::from("new TerminalChannel(terminalService)"),
+
+		Service:String::new(),
+
+		Module:String::from("vs/terminalIpc.ts"),
+
+		Line:Some(1),
+
+		SourceSha256:None,
+
+		Side:String::from("node"),
+
+		Derivation:String::from("test"),
+	};
+
+	Store::Channel::Write(&Knowledge, &[Channel]).expect("writes the channel");
+
+	let mut Fixture = Context();
+
+	Fixture.Knowledge = Knowledge.clone();
+
+	Fixture.Root = Root.clone();
+
+	Fixture.Service = String::from("terminalService@vs/terminal.ts");
+
+	let Handler = Substitute::Handler_For("wire").expect("wire handler");
+
+	let Outcome = Handler(&Fixture).expect("renders the wire note");
+
+	assert_eq!(Outcome.Command, "Channel::Reach");
+
+	assert_eq!(Outcome.Gate, "channel reach present");
+
+	let Written = std::fs::read_to_string(Root.join("Target/Substitute/Wire.rs"))
+		.expect("writes Wire.rs");
+
+	assert!(Written.contains("pub const CHANNELS"));
+
+	assert!(Written.contains("terminal@vs/terminalIpc.ts"));
+
+	assert_eq!(Outcome.Digest, Store::Model::Digest_Of(&Written));
+
+	let mut Unreached = Context();
+
+	Unreached.Knowledge = Knowledge.clone();
+
+	Unreached.Root = Root.clone();
+
+	Unreached.Service = String::from("otherService@vs/other.ts");
+
+	let Cause = match Handler(&Unreached) {
+		Ok(_) => panic!("no channel reaches the service"),
+
+		Err(Cause) => Cause,
+	};
+
+	assert!(
+		Cause.contains("wire refused: no channel reaches"),
+		"the refusal names the missing reach, got: {Cause}"
+	);
+
+	let _ = std::fs::remove_dir_all(&Root);
+}
