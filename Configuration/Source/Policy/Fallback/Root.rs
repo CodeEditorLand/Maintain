@@ -1,4 +1,4 @@
-//! # Policy::Fallback::Roots
+//! # Policy::Fallback::Root
 //!
 //! ## What this is
 //!

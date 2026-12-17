@@ -47,9 +47,9 @@ pub mod PinStyle;
 
 pub mod ProtoOrdinate;
 
-pub mod Providers;
+pub mod Provider;
 
-pub mod Roots;
+pub mod Root;
 
 pub mod Target;
 

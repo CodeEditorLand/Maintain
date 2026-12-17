@@ -1,4 +1,4 @@
-//! # Policy::Fallback::Providers
+//! # Policy::Fallback::Provider
 //!
 //! ## What this is
 //!

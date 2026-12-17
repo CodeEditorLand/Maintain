@@ -44,8 +44,8 @@ use crate::{
 		Mode,
 		PinStyle,
 		ProtoOrdinate,
-		Providers,
-		Roots,
+		Provider,
+		Root,
 		Target,
 		VerifyCommand,
 		VerifyTimeout,
@@ -98,7 +98,7 @@ fn Base() -> crate::Policy::Struct {
 		Mode:Mode::Const,
 
 		Scope:crate::Policy::Scope::Struct {
-			Roots:Gather(&Roots::Const),
+			Roots:Gather(&Root::Const),
 
 			Extra:Vec::new(),
 
@@ -164,7 +164,7 @@ fn Base() -> crate::Policy::Struct {
 		Registry:crate::Policy::Registry::Struct {
 			ProtoOrdinate:ProtoOrdinate::Const.to_string(),
 
-			Providers:Gather(&Providers::Const),
+			Providers:Gather(&Provider::Const),
 
 			Chain:Vec::new(),
 
