@@ -10,9 +10,9 @@
 //! ## Why it exists
 //!
 //! This is the only place the mapping exists. A watched path and a hashed path
-//! are the same path stated once, so the failure the spike measured - a binary
-//! reporting an identity for bytes it no longer contains - cannot be
-//! reintroduced by editing one list and forgetting the other.
+//! are the same path stated once, so a binary cannot report an identity for
+//! bytes it no longer contains: editing one list can no longer leave the other
+//! out of date.
 //!
 //! The environment lines are filtered by class rather than emitted for every
 //! name, because Cargo sets `TARGET`, `HOST`, `PROFILE`, `OPT_LEVEL`, `DEBUG`
