@@ -1507,15 +1507,21 @@ pub(crate) fn Execute(
 	// The Maintain binary expects `Legacy -- <build command> [args...]`: the
 	// passthrough is a verb now, so the legacy path is named before the `--`
 	// rather than being the root parser's only reading.
+	//
+	// The command comes from the profile (`BuildCommands`) or the kind's
+	// fallback, never a literal in this orchestrator: a profile that names a
+	// non-Tauri command runs that command instead of `pnpm tauri build`.
 	let mut MaintainArgs = vec!["Legacy".to_string(), "--".to_string()];
 
-	MaintainArgs.push("pnpm".to_string());
+	MaintainArgs.extend(
+		BuildCommand
+			.split_whitespace()
+			.map(|Each| Each.to_string()),
+	);
 
-	MaintainArgs.push("tauri".to_string());
+	let IsTauri = BuildCommand.contains("tauri");
 
-	MaintainArgs.push("build".to_string());
-
-	match IsDebug {
+	match IsDebug && IsTauri {
 		true => {
 			MaintainArgs.push("--debug".to_string());
 
@@ -1537,14 +1543,18 @@ pub(crate) fn Execute(
 	// Tauri reads `tauri.conf.json` before `Build.rs` rewrites it. Pass the
 	// effective tier-dependent shape on the command line so the bundler and
 	// the build script cannot disagree about the asset layout.
-	match TauriConfigOverride(EnvironmentVariables) {
-		Some(Override) => {
-			MaintainArgs.push("--config".to_string());
+	match IsTauri {
+		true => match TauriConfigOverride(EnvironmentVariables) {
+			Some(Override) => {
+				MaintainArgs.push("--config".to_string());
 
-			MaintainArgs.push(Override);
+				MaintainArgs.push(Override);
+			},
+
+			None => {},
 		},
 
-		None => {},
+		false => {},
 	}
 
 	println!("Executing: {}", MaintainArgs.join(" "));
