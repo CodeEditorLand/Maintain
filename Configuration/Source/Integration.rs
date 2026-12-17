@@ -4,7 +4,8 @@
 //!
 //! The branch state of every repository in the tree, printed one block per
 //! repository: the branch, its upstream, the distance to it, and how much
-//! uncommitted work is in the way.
+//! uncommitted work is in the way (`Fn`, with `Block`, `Head`, `Tracked`,
+//! `Distance`, `Target` and `Shown` as the six steps of that one report).
 //!
 //! ## Why it exists
 //!
@@ -19,10 +20,167 @@
 //! - A merge: the plan names the state and never moves a reference, so the
 //!   decision stays the owner's.
 //! - A push: nothing here writes to a remote.
+//! - `--apply`: asking for a write is refused with the reason, because this
+//!   verb has no write to offer.
 //! - A second walk: the repositories come from the repository context, so this
 //!   family cannot disagree with `repository status` about what the tree
 //!   contains.
-//!
-//! Schema index: this file declares its children and holds no definition.
 
-pub mod Plan;
+use std::{fmt::Write as _, path::Path};
+
+use crate::{
+	Repository::{Status, Tree},
+	Runtime::{
+		Error::{Enum, Result::Type},
+		Pool,
+	},
+};
+
+/// Print the branch state of every repository, and never merge.
+pub fn Fn(LandRoot:&Path, Apply:bool) -> Type<()> {
+	if Apply {
+		return Err(Enum::Refused(
+			"merges stay the owner's action: this verb plans only".to_string(),
+		));
+	}
+
+	let Tree = Tree::Fn(LandRoot)?;
+
+	let Blocks = Pool::Fn(&Tree, |Target| Block(Target))?;
+
+	for Each in Blocks {
+		print!("{}", Each);
+	}
+
+	println!("  note\tmerges stay the owner's action; nothing was written");
+
+	Ok(())
+}
+
+/// Render one repository's branch, its upstream and the distance to it.
+fn Block(Target:&crate::Repository::Struct) -> Type<String> {
+	let mut Out = String::new();
+
+	let Handle = git2::Repository::open(&Target.Path).map_err(|Cause| {
+		Enum::Git(format!("open {}: {}", Target.Path.display(), Cause))
+	})?;
+
+	let Branch = Head(&Handle);
+
+	let Upstream = Tracked(&Handle, &Branch);
+
+	let (Ahead, Behind) = Distance(&Handle, &Branch, Upstream.as_deref());
+
+	let Changes = Status::Fn(Target)?.len();
+
+	let _ = writeln!(Out, "  repo\t{}\t{}", Target.Name, Target.Path.display());
+
+	let _ = writeln!(
+		Out,
+		"  branch\t{}\tupstream\t{}\tahead\t{}\tbehind\t{}\tchanges\t{}",
+		Branch,
+		Shown(Upstream.as_deref()),
+		Ahead,
+		Behind,
+		Changes
+	);
+
+	Ok(Out)
+}
+
+/// The branch the repository's head names, or a word when it names none.
+fn Head(Handle:&git2::Repository) -> String {
+	let Reference = Backplane::Recover! {
+		Result: Handle.head(),
+
+		Miss: return "unborn".to_string(),
+	};
+
+	match Reference.shorthand() {
+		Ok(Name) => Name.to_string(),
+
+		Err(_) => "detached".to_string(),
+	}
+}
+
+/// The remote-tracking branch a local branch tracks, when it tracks one.
+fn Tracked(Handle:&git2::Repository, Branch:&str) -> Option<String> {
+	let Local = Backplane::Recover! {
+		Result: Handle.find_branch(Branch, git2::BranchType::Local),
+
+		Miss: return None,
+	};
+
+	let Upstream = Backplane::Recover! {
+		Result: Local.upstream(),
+
+		Miss: return None,
+	};
+
+	Upstream.name().ok().flatten().map(str::to_string)
+}
+
+/// How far a local branch is ahead of and behind its upstream.
+fn Distance(
+	Handle:&git2::Repository,
+
+	Branch:&str,
+
+	Upstream:Option<&str>,
+) -> (usize, usize) {
+	let Upstream = match Upstream {
+		Some(Each) => Each,
+
+		None => return (0, 0),
+	};
+
+	let Local = match Target(Handle, Branch) {
+		Some(Each) => Each,
+
+		None => return (0, 0),
+	};
+
+	let Remote = match Target(Handle, Upstream) {
+		Some(Each) => Each,
+
+		None => return (0, 0),
+	};
+
+	// The same commit is ahead by zero and behind by zero without walking
+	// either graph, which is the common case for a tree that was just synced.
+	match Local == Remote {
+		true => return (0, 0),
+
+		false => {},
+	}
+
+	match Handle.graph_ahead_behind(Local, Remote) {
+		Ok((Ahead, Behind)) => (Ahead, Behind),
+
+		Err(_) => (0, 0),
+	}
+}
+
+/// The commit one revision names.
+fn Target(Handle:&git2::Repository, Rev:&str) -> Option<git2::Oid> {
+	let Object = match Handle.revparse_single(Rev) {
+		Ok(Each) => Each,
+
+		Err(_) => return None,
+	};
+
+	match Object.peel_to_commit() {
+		Ok(Each) => Some(Each.id()),
+
+		Err(_) => None,
+	}
+}
+
+/// The word a report prints for an absent upstream.
+fn Shown(Upstream:Option<&str>) -> &str {
+	match Upstream {
+		Some(Each) => Each,
+
+		None => "-",
+	}
+}

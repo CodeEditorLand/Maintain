@@ -1614,7 +1614,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		Some(Enum::Integration { Apply }) => {
 			let LandRoot = Resolve::Fn()?;
 
-			crate::Integration::Plan::Fn(&LandRoot, Apply)
+			crate::Integration::Fn(&LandRoot, Apply)
 		},
 
 		Some(Enum::List { Fork, Org, DryRun }) => {
