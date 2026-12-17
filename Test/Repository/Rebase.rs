@@ -1,19 +1,16 @@
-//! # Repository::Rebase: the patch is replayed, the work tree is not switched
+//! # Maintain::Test::Repository::Rebase: the patch is replayed, the work tree is not switched
 //!
 //! ## What this is
 //!
 //! A scratch repository with a `Current` that has moved and an `Integration`
-//! that carries one patch, and the assertion that `Rebase` rebuilds the patch
-//! on the new mirror - in memory, without checking anything out and without
-//! touching `Current`.
+//! that carries one patch, asserting that `Rebase` rebuilds the patch on the new
+//! mirror — in memory, without checking anything out and without touching
+//! `Current`.
 //!
-//! ## Why it exists
+//! ## What it refuses
 //!
-//! The verb's whole claim is that a replay needs no checkout: it merges trees
-//! into an index that only exists in memory and moves one reference at the end.
-//! That cannot be proved by reading the code, because the failure it guards
-//! against - a work tree left on the old bytes, or a branch half-rebased after
-//! a conflict - only shows up as state after the run. So it is proved here.
+//! - A work tree left on old bytes or a branch half-rebased after a conflict:
+//!   the state assertion fails the test.
 
 #![allow(
 	non_snake_case,

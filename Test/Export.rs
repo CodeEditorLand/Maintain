@@ -1,14 +1,17 @@
-//! Tests for `Build::Export`, the export runner's functional driver.
+//! # Maintain::Test::Export: tests for `Build::Export`
 //!
-//! `Run` folds the derived export plan through `Store::Procedure::Advance`: the
-//! two pure hooks (`resolve`, `derive`) run with real digests, and an unknown
-//! hook is refused by name, stopping the fold so the remaining steps stay
-//! `Pending`. Unit tests never run `Rest server` and never call the `build`
-//! handler (it runs `Execute`): the passing fold takes only the first two
-//! steps, and the refusal fold uses a fabricated hook. Every hook in
-//! `Store::Procedure::Export_Handlers` has a handler arm and resolves to a handler;
-//! `package` digests a present bundle or refuses its absence, and `settle`
-//! names its digest, command and gate.
+//! ## What this is
+//!
+//! Tests for the export runner's functional driver: `Run` folds the derived
+//! plan through `Store::Procedure::Advance` (`resolve`, `derive`), an unknown
+//! hook is refused by name so remaining steps stay `Pending`, every
+//! `Store::Procedure::Export_Handlers` hook has an arm, `package` digests a
+//! present bundle or refuses its absence, and `settle` names its digest,
+//! command and gate.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: an assertion failure fails the test.
 
 #![allow(
 	non_snake_case,

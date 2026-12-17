@@ -1,9 +1,15 @@
-//! The Maintain environment: the miner round and its gate over the assembly
-//! port.
+//! # Maintain::Test::Static: the miner round and its gate
 //!
-//! A scratch store with one mined motif; the gate refuses a store that fails
-//! its checks (and names the first diagnostics), and the proposal helper
-//! advances the frontier without repeating itself.
+//! ## What this is
+//!
+//! The Maintain environment over the assembly port: a scratch store with one
+//! mined motif; the gate refuses a store that fails its checks (naming the
+//! first diagnostics), and the proposal helper advances the frontier without
+//! repeating itself.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: an assertion failure fails the test.
 
 #![allow(
 	non_snake_case,

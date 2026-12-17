@@ -1,4 +1,4 @@
-//! # Repository::Save: the staged bytes are what gets committed
+//! # Maintain::Test::Repository::Save: the staged bytes are what gets committed
 //!
 //! ## What this is
 //!
@@ -6,12 +6,10 @@
 //! index, and the assertion that `Save` commits the **index** and leaves the
 //! author's index intact.
 //!
-//! ## Why it exists
+//! ## What it refuses
 //!
-//! `Save` is the verb that replaced four `git` subprocesses, and the property
-//! that matters is the one the old `git add .` broke: a partially staged file
-//! must commit the bytes that were staged, not the bytes in the work tree.
-//! That cannot be proved by reading the code, so it is proved here.
+//! - A commit that takes work-tree bytes instead of staged bytes, or that
+//!   disturbs the index: the assertion fails the test.
 
 #![allow(
 	non_snake_case,

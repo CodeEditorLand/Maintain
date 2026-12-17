@@ -1,4 +1,13 @@
-//! Integration test: multi-use bindings are kept unchanged AND compile.
+//! # Maintain::Test::Eliminate::Integration::MultiUseKept
+//!
+//! ## What this is
+//!
+//! Integration test: multi-use bindings are kept unchanged and compile
+//! (`MultiUseKept`, `MutKept`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: an assertion failure fails the test.
 
 #![allow(
 	non_snake_case,

@@ -1,21 +1,16 @@
-//! # Documentation: the policy is written once and a stale tree is refused
+//! # Maintain::Test::Documentation: the policy is written once and a stale tree is refused
 //!
 //! ## What this is
 //!
-//! A scratch rustdoc tree, the `_headers` writer run twice, the policy read
-//! from the source file and from the copy compiled in, and the verify pass run
-//! against a tree stamped with the active renderer, against one stamped with a
-//! different renderer, and against one carrying an older policy.
+//! A scratch rustdoc tree, the `_headers` writer run twice, the policy read from
+//! source and from the compiled-in copy, and the verify pass run against a tree
+//! stamped with the active renderer, with a different renderer, and with an
+//! older policy.
 //!
-//! ## Why it exists
+//! ## What it refuses
 //!
-//! The policy is the only hand-maintained file in a tree, and a render deletes
-//! the tree it replaces, so restoring it has to be idempotent: a second render
-//! that rewrote the file would put a diff in every commit for a file nobody
-//! changed. The proof here is a read-only file - a second write would fail, so
-//! a second run that succeeds did not write. The other half is the gate: a set
-//! of trees built by different renderers cannot be published together, and the
-//! verb has to say so with a refusal rather than a line nobody reads.
+//! - A second render that rewrites the read-only policy file, or a publishable
+//!   tree set built by mixed renderers: the assertion fails the test.
 
 #![allow(
 	non_snake_case,

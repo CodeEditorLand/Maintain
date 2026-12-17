@@ -1,7 +1,13 @@
-//! Tests for `Maintain::Census`.
+//! # Maintain::Test::Census
 //!
-//! A small temporary tree with known files, lines, tests and panic-prone
-//! tokens produces the exact counts.
+//! ## What this is
+//!
+//! Tests for `Maintain::Census`: a small temporary tree with known files, lines,
+//! tests and panic-prone tokens produces the exact counts.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: an assertion failure fails the test.
 
 #![allow(
 	non_snake_case,

@@ -1,20 +1,16 @@
-//! # Repository::Absorb: the embedded store moves and the pointer follows
+//! # Maintain::Test::Repository::Absorb: the embedded store moves and the pointer follows
 //!
 //! ## What this is
 //!
-//! A parent repository with one submodule checked out as a full repository - a
-//! real `.git` directory - and the assertion that `Absorb` moves that
-//! directory into `.git/modules`, leaves a `gitdir:` pointer in its place, and
-//! writes the `core.worktree` the moved store needs.
+//! A parent repository with one submodule checked out as a full repository (a
+//! real `.git` directory), asserting that `Absorb` moves it into `.git/modules`,
+//! leaves a `gitdir:` pointer in its place and writes the `core.worktree` the
+//! moved store needs; the store is reopened and its work tree asserted.
 //!
-//! ## Why it exists
+//! ## What it refuses
 //!
-//! The verb used to be a `git submodule absorbgitdirs` process call, and the
-//! claim that replaces it is that the operation is a directory move, one line
-//! of pointer text and one configuration key. A pointer with a wrong relative
-//! path, or a store whose `core.worktree` is missing, still looks absorbed on
-//! disk and only fails later - when something tries to open the submodule. So
-//! the store is reopened here and its work tree asserted.
+//! - A wrong relative pointer path or a missing `core.worktree`: the reopened
+//!   store fails the assertion.
 
 #![allow(
 	non_snake_case,

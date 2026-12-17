@@ -1,9 +1,15 @@
-//! Tests for `Library::Oracle`.
+//! # Maintain::Test::Oracle: tests for `Library::Oracle`
 //!
-//! The fixture tests are the always-on gate: they need no upstream checkout.
+//! ## What this is
+//!
+//! The fixture tests are the always-on gate (no upstream checkout needed);
 //! `Tree` is exercised against a directory this file owns under
-//! `CARGO_TARGET_TMPDIR`, cleared on entry, so a stale file from an earlier run
-//! cannot make the skip assertions pass.
+//! `CARGO_TARGET_TMPDIR`, cleared on entry so a stale file cannot make the skip
+//! assertions pass.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: an assertion failure fails the test.
 
 #![allow(
 	non_snake_case,

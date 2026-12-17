@@ -1,13 +1,16 @@
-//! Tests for `Build::Infer`, the inference runner's functional driver.
+//! # Maintain::Test::Infer: tests for `Build::Infer`
 //!
-//! `Run` folds the derived inference plan through `Store::Procedure::Advance`:
-//! `scan` checks the upstream root and digests the scan input, `parse` runs
-//! `Rest facts` (a failing program is refused by name, a succeeding one is
-//! `Ran`), `extract` refuses an absent store by name, and the fold stops so
-//! the remaining steps stay `Pending`. Every hook in
-//! `Store::Procedure::Infer_Handlers` has a handler arm and resolves to a
-//! handler; `settle` names its digest, command and gate; `verify` reports the
-//! zero-diagnostic outcome without a store.
+//! ## What this is
+//!
+//! Tests for the inference runner's functional driver: `Run` folds the derived
+//! plan through `Store::Procedure::Advance` (`scan`, `parse`, `extract`,
+//! `settle`, `verify`); every `Store::Procedure::Infer_Handlers` hook has a
+//! handler arm, a failing `Rest facts` is refused by name and the fold stops so
+//! remaining steps stay `Pending`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: an assertion failure fails the test.
 
 #![allow(
 	non_snake_case,
