@@ -59,7 +59,7 @@ pub fn Fn(Environment:&HashMap<String, String>) -> Vec<String> {
 		},
 	}
 
-	match Environment.get("LIVE_RELOAD_PORT") {
+	match M!(Environment |> Key("LIVE_RELOAD_PORT")) {
 		Some(PortText) => {
 			match PortText.parse::<u16>() {
 				Ok(Port) => {
