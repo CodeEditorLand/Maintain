@@ -1,5 +1,13 @@
+//! # Maintain::Test::Eliminate::Integration::QuestionMark
+//!
+//! ## What this is
+//!
 //! Integration test: a `?`/method-call initialiser is kept - a method call is
-//! not a plain name.
+//! not a plain name (`QuestionMarkInlined`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: an assertion failure fails the test.
 
 #![allow(
 	non_snake_case,

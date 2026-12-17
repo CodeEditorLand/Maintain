@@ -1,5 +1,14 @@
-//! Integration test: a borrow initialiser (`&FOO`) is a plain reference and
-//! is inlined; a method-call initialiser (`Base.join(...)`) is kept.
+//! # Maintain::Test::Eliminate::Integration::BorrowInline
+//!
+//! ## What this is
+//!
+//! Integration test: a borrow initialiser (`&FOO`) is a plain reference and is
+//! inlined; a method-call initialiser (`Base.join(...)`) is kept
+//! (`BorrowInlined`, `BorrowOfInlineExprCompiles`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: an assertion failure fails the test.
 
 #![allow(
 	non_snake_case,

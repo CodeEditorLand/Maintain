@@ -1,5 +1,13 @@
+//! # Maintain::Test::Eliminate::Integration::Chain
+//!
+//! ## What this is
+//!
 //! Integration test: chained single-use bindings collapse across multiple
-//! passes.
+//! passes (`ChainInline`, `ChainOfThreeInlined`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: an assertion failure fails the test.
 
 #![allow(
 	non_snake_case,

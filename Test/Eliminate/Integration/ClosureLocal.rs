@@ -1,5 +1,13 @@
+//! # Maintain::Test::Eliminate::Integration::ClosureLocal
+//!
+//! ## What this is
+//!
 //! Integration test: call/method/macro initialisers inside a closure body are
-//! kept - none is a plain name.
+//! kept - none is a plain name (`ClosureLocalBindingsInlined`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: an assertion failure fails the test.
 
 #![allow(
 	non_snake_case,

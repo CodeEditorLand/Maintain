@@ -1,5 +1,14 @@
-//! Integration test: a closure value and a captured variable are both kept -
-//! a closure initialiser is not a plain name and a captured read is refused.
+//! # Maintain::Test::Eliminate::Integration::ClosureCaptureKept
+//!
+//! ## What this is
+//!
+//! Integration test: a closure value and a captured variable are both kept - a
+//! closure initialiser is not a plain name and a captured read is refused
+//! (`ClosureCaptureKept`, `PreCloneClosureValueInlined`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: an assertion failure fails the test.
 
 #![allow(
 	non_snake_case,

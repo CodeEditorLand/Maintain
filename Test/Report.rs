@@ -1,7 +1,14 @@
-//! Tests for `Runtime::Report`'s dev telemetry capture.
+//! # Maintain::Test::Report
 //!
-//! A record captured through `Report::Capture` is drained back once by
-//! `Report::Drained`, with its word and fields intact.
+//! ## What this is
+//!
+//! Tests for `Runtime::Report`'s dev telemetry capture: a record captured
+//! through `Report::Capture` is drained back once by `Report::Drained`, with
+//! its word and fields intact (`Report_Capture_Drains`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: an assertion failure fails the test.
 
 #![allow(
 	non_snake_case,

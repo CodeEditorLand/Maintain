@@ -1,5 +1,14 @@
+//! # Maintain::Test::Eliminate::Integration::MatchScrutinee
+//!
+//! ## What this is
+//!
 //! Integration test: method-call and match initialisers are kept - neither is
-//! a plain name.
+//! a plain name (`OptionBindingIntoMatchScrutinee`,
+//! `MatchArmWithEarlyReturnInlined`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: an assertion failure fails the test.
 
 #![allow(
 	non_snake_case,

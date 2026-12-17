@@ -1,5 +1,13 @@
+//! # Maintain::Test::Eliminate::Integration::StructLiteral
+//!
+//! ## What this is
+//!
 //! Integration test: struct-literal and operator initialisers are kept - none
-//! is a plain name.
+//! is a plain name (`StructInlined`, `StructFieldsInlined`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: an assertion failure fails the test.
 
 #![allow(
 	non_snake_case,

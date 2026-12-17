@@ -6,6 +6,11 @@
 //! metric it moves and the apply command. A developer reads and edits this
 //! declaration; the store records it as an `Adapter` row and the REPL observes
 //! it with `adapters` / `adapter <id>`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a pure data constructor; unknown ids are
+//!   rejected by the store, not here.
 
 pub fn Fn() -> Store::Adapter::Type {
 	Store::Adapter::Type {

@@ -1,5 +1,14 @@
-//! Integration test: a method-chain initialiser is kept - a method call is
-//! not a plain name.
+//! # Maintain::Test::Eliminate::Integration::MtimeChain
+//!
+//! ## What this is
+//!
+//! Integration test: a method-chain initialiser is kept - a method call is not
+//! a plain name (`MtimeChainIntoStructField`); a multi-use value is kept with
+//! nothing inlined (`MultiUseDataKept`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: an assertion failure fails the test.
 
 #![allow(
 	non_snake_case,

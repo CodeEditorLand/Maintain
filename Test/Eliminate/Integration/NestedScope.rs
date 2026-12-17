@@ -1,5 +1,13 @@
+//! # Maintain::Test::Eliminate::Integration::NestedScope
+//!
+//! ## What this is
+//!
 //! Integration test: inner and outer single-use bindings each eliminated in
-//! their respective scopes.
+//! their respective scopes (`NestedScopeInlined`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: an assertion failure fails the test.
 
 #![allow(
 	non_snake_case,
