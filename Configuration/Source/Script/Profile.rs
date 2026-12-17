@@ -125,28 +125,36 @@ fn Show(LandRoot:&Path, Name:Option<&str>) -> Type<()> {
 
 	println!("Environment Variables:");
 
-	if let Some(Environment) = &Entry.Environment {
-		let mut Keys:Vec<&String> = Environment.keys().collect();
+	match &Entry.Environment {
+		Some(Environment) => {
+			let mut Keys:Vec<&String> = Environment.keys().collect();
 
-		Keys.sort();
+			Keys.sort();
 
-		for Key in Keys {
-			println!("  {}={}", Key, Environment[Key]);
-		}
+			for Key in Keys {
+				println!("  {}={}", Key, Environment[Key]);
+			}
+		},
+
+		None => {},
 	}
 
 	println!();
 
 	println!("Features:");
 
-	if let Some(Features) = &Entry.Features {
-		let mut Keys:Vec<&String> = Features.keys().collect();
+	match &Entry.Features {
+		Some(Features) => {
+			let mut Keys:Vec<&String> = Features.keys().collect();
 
-		Keys.sort();
+			Keys.sort();
 
-		for Key in Keys {
-			println!("  {}: {}", Key, Features[Key]);
-		}
+			for Key in Keys {
+				println!("  {}: {}", Key, Features[Key]);
+			}
+		},
+
+		None => {},
 	}
 
 	Ok(())

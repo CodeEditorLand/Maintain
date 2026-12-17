@@ -48,7 +48,7 @@
 //! Implementation detail: `Refresh`, `Rewrite`, `Upgrade`, `Ncu`,
 //! `Writes`, `CargoSide`, `Install`, `Pinned`, `CargoWrites`, `Pin`,
 //! `Governed`, `NPMWrites`, `Python`, `Verify`, `Owners`, `Of`, `Record`
-//! and `Needs` are the arms of one decision - which writes Land performs
+//! and `Need` are the arms of one decision - which writes Land performs
 //! itself - and each is named for the question it answers instead of being
 //! exported, because no other module may plan a write of its own.
 
@@ -519,7 +519,7 @@ fn Pin(
 		return;
 	}
 
-	if !Rewrite || !Resolved.Cargo.ExpandVersions || !Needs(Version) {
+	if !Rewrite || !Resolved.Cargo.ExpandVersions || !Need(Version) {
 		return;
 	}
 
@@ -752,7 +752,7 @@ fn Record(
 }
 
 /// Whether a requirement is a range the manifest never finished.
-fn Needs(Version:&str) -> bool {
+fn Need(Version:&str) -> bool {
 	let Marked = ["=", "<", ">", "^", "~", "*"]
 		.iter()
 		.any(|Prefix| Version.starts_with(Prefix));

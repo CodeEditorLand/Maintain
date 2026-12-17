@@ -51,10 +51,12 @@ where
 	Item: Sync,
 	Out: Send,
 	Work: Fn(&Item) -> Type<Out> + Sync, {
-	let Done:Vec<Type<Out>> = if let Some(Pool) = Rayon() {
-		Pool.install(|| Items.par_iter().map(|Each| Work(Each)).collect())
-	} else {
-		Items.iter().map(|Each| Work(Each)).collect()
+	let Done:Vec<Type<Out>> = match Rayon() {
+		Some(Pool) => {
+			Pool.install(|| Items.par_iter().map(|Each| Work(Each)).collect())
+		},
+
+		None => Items.iter().map(|Each| Work(Each)).collect(),
 	};
 
 	let mut Out:Vec<Out> = Vec::with_capacity(Done.len());
@@ -82,10 +84,12 @@ where
 	Out: Send,
 	Cause: Send,
 	Work: Fn(&Item) -> Result<Out, Cause> + Sync, {
-	let Done:Vec<Result<Out, Cause>> = if let Some(Pool) = Rayon() {
-		Pool.install(|| Items.par_iter().map(|Each| Work(Each)).collect())
-	} else {
-		Items.iter().map(|Each| Work(Each)).collect()
+	let Done:Vec<Result<Out, Cause>> = match Rayon() {
+		Some(Pool) => {
+			Pool.install(|| Items.par_iter().map(|Each| Work(Each)).collect())
+		},
+
+		None => Items.iter().map(|Each| Work(Each)).collect(),
 	};
 
 	let mut Out:Vec<Out> = Vec::with_capacity(Done.len());

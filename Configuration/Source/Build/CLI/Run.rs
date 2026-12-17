@@ -1117,10 +1117,14 @@ fn Execute(
 	// Tauri reads `tauri.conf.json` before `Build.rs` rewrites it. Pass the
 	// effective tier-dependent shape on the command line so the bundler and
 	// the build script cannot disagree about the asset layout.
-	if let Some(Override) = TauriConfigOverride(EnvironmentVariables) {
-		MaintainArgs.push("--config".to_string());
+	match TauriConfigOverride(EnvironmentVariables) {
+		Some(Override) => {
+			MaintainArgs.push("--config".to_string());
 
-		MaintainArgs.push(Override);
+			MaintainArgs.push(Override);
+		},
+
+		None => {},
 	}
 
 	println!("Executing: {}", MaintainArgs.join(" "));

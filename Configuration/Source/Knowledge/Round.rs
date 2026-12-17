@@ -102,12 +102,16 @@ pub fn Fn(Store:&Path, Facts:Option<&Path>) -> Result<Outcome, String> {
 		}
 
 		// The transition: ingest only when the input is new to this store.
-		if let Some(Facts) = Facts {
-			let Now = Input(Some(Facts))?;
+		match Facts {
+			Some(Facts) => {
+				let Now = Input(Some(Facts))?;
 
-			if Recorded(Store)?.as_deref() != Some(Now.as_str()) {
-				Ingest::Fn(Store, Facts)?;
-			}
+				if Recorded(Store)?.as_deref() != Some(Now.as_str()) {
+					Ingest::Fn(Store, Facts)?;
+				}
+			},
+
+			None => {},
 		}
 
 		let Now = State(Store)?;

@@ -76,8 +76,12 @@ const Collector:&str = include_str!("REPLCollector.yaml");
 /// The port the document exposes, read from its own `EXPOSE` line.
 fn Port() -> Result<String, String> {
 	for Line in Dockerfile.lines() {
-		if let Some(Value) = Line.trim().strip_prefix("EXPOSE ") {
-			return Ok(Value.trim().to_string());
+		match Line.trim().strip_prefix("EXPOSE ") {
+			Some(Value) => {
+				return Ok(Value.trim().to_string());
+			},
+
+			None => {},
 		}
 	}
 

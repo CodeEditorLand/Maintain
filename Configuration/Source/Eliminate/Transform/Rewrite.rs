@@ -155,7 +155,7 @@ impl<'a> VisitMut for Substitutor<'a> {
 		match IsTargetIdentifier(Node, self.Target) {
 			true => {
 				*Node = match self.InOperandPosition
-					&& Paren::Needs(self.Replacement)
+					&& Paren::Need(self.Replacement)
 				{
 					true => {
 						Expr::Paren(syn::ExprParen {

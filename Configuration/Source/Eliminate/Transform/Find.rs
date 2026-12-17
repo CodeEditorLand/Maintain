@@ -89,7 +89,7 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 											Span:Identifier.span(),
 
 											Wrap:self.InOperand
-												&& Paren::Needs(
+												&& Paren::Need(
 													self.Initializer,
 												),
 

@@ -2416,14 +2416,14 @@ pub(crate) fn Dispatch(
 
 			let Filter = Words.get(1).map(|Each| Each.to_lowercase());
 
-			for (Element, Needs) in Notices(&Root) {
+			for (Element, Need) in Notices(&Root) {
 				if let Some(Want) = &Filter {
 					if !Element.to_lowercase().contains(Want) {
 						continue;
 					}
 				}
 
-				let Borrowed:Vec<Store::Poll::Need> = Needs
+				let Borrowed:Vec<Store::Poll::Need> = Need
 					.iter()
 					.map(|(From, Kind)| {
 						Store::Poll::Need {
@@ -2444,7 +2444,7 @@ pub(crate) fn Dispatch(
 					Err(Why) => format!("refused: {Why}"),
 				};
 
-				let List = Needs
+				let List = Need
 					.iter()
 					.map(|(From, Kind)| format!("{From}/{Kind}"))
 					.collect::<Vec<_>>()
@@ -2461,8 +2461,8 @@ pub(crate) fn Dispatch(
 				.map(|Each| Each.to_path_buf());
 
 			if let Some(Root) = Root {
-				for (Element, Needs) in Notices(&Root) {
-					let Borrowed:Vec<Store::Poll::Need> = Needs
+				for (Element, Need) in Notices(&Root) {
+					let Borrowed:Vec<Store::Poll::Need> = Need
 						.iter()
 						.map(|(From, Kind)| {
 							Store::Poll::Need {
@@ -2485,7 +2485,7 @@ pub(crate) fn Dispatch(
 						Err(Why) => format!("refused: {Why}"),
 					};
 
-					let List = Needs
+					let List = Need
 						.iter()
 						.map(|(From, Kind)| format!("{From}/{Kind}"))
 						.collect::<Vec<_>>()
@@ -2542,8 +2542,8 @@ pub(crate) fn Dispatch(
 				.map(|Each| Each.to_path_buf());
 
 			if let Some(Root) = Root {
-				for (Element, Needs) in Notices(&Root) {
-					let Borrowed:Vec<Store::Poll::Need> = Needs
+				for (Element, Need) in Notices(&Root) {
+					let Borrowed:Vec<Store::Poll::Need> = Need
 						.iter()
 						.map(|(From, Kind)| {
 							Store::Poll::Need {
@@ -2566,7 +2566,7 @@ pub(crate) fn Dispatch(
 						Err(Why) => format!("refused: {Why}"),
 					};
 
-					let List = Needs
+					let List = Need
 						.iter()
 						.map(|(From, Kind)| format!("{From}/{Kind}"))
 						.collect::<Vec<_>>()
@@ -3036,7 +3036,7 @@ fn Notices(Root:&std::path::Path) -> Vec<(String, Vec<(String, String)>)> {
 			continue;
 		}
 
-		let mut Needs:Vec<(String, String)> = Vec::new();
+		let mut Need:Vec<(String, String)> = Vec::new();
 
 		if let Some(Open) = Block.find("Needs:") {
 			let Inside = &Block[Open..];
@@ -3065,14 +3065,14 @@ fn Notices(Root:&std::path::Path) -> Vec<(String, Vec<(String, String)>)> {
 						.trim_matches('"')
 						.to_string();
 
-					Needs.push((From, Kind));
+					Need.push((From, Kind));
 
 					List = &After_From[Close_Paren..];
 				}
 			}
 		}
 
-		Out.push((Element, Needs));
+		Out.push((Element, Need));
 	}
 
 	Out.sort_by(|A, B| A.0.cmp(&B.0));

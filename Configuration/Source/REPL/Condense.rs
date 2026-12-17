@@ -114,10 +114,14 @@ fn Snapshot(Dir:&Path, Element:&str, Root:&Path) -> BBTreeMap<PathBuf, String> {
 
 	match Element {
 		"all" | "All" => {
-			if let Ok(Entries) = std::fs::read_dir(Root.join("Element")) {
-				for Each in Entries.flatten() {
-					Snapshot_Dir(&Each.path().join("Model"), &mut Out);
-				}
+			match std::fs::read_dir(Root.join("Element")) {
+				Ok(Entries) => {
+					for Each in Entries.flatten() {
+						Snapshot_Dir(&Each.path().join("Model"), &mut Out);
+					}
+				},
+
+				Err(_) => {},
 			}
 
 			Snapshot_Dir(
@@ -147,10 +151,14 @@ fn Snapshot_Dir(Model:&Path, Out:&mut BBTreeMap<PathBuf, String>) {
 			continue;
 		}
 
-		if let Ok(Text) = std::fs::read_to_string(&At) {
-			let Key = At.canonicalize().unwrap_or_else(|_| At.clone());
+		match std::fs::read_to_string(&At) {
+			Ok(Text) => {
+				let Key = At.canonicalize().unwrap_or_else(|_| At.clone());
 
-			Out.insert(Key, Store::Model::Digest_Of(&Text));
+				Out.insert(Key, Store::Model::Digest_Of(&Text));
+			},
+
+			Err(_) => {},
 		}
 	}
 }

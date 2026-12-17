@@ -129,8 +129,13 @@ fn Fixture() -> PathBuf {
 fn Write(Root:&Path, At:&str, Text:&str) {
 	let Path = Root.join(At);
 
-	if let Some(Parent) = Path.parent() {
-		fs::create_dir_all(Parent).expect("the fixture directory is created");
+	match Path.parent() {
+		Some(Parent) => {
+			fs::create_dir_all(Parent)
+				.expect("the fixture directory is created");
+		},
+
+		None => {},
 	}
 
 	fs::write(&Path, Text).expect("the fixture file is written");

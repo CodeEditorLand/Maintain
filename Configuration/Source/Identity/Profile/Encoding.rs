@@ -125,8 +125,12 @@ fn Write(Out:&mut String, Value:&Value) -> Error::Result::Type<()> {
 
 				Out.push(':');
 
-				if let Some(Value) = Each.get(Key) {
-					Write(Out, Value)?;
+				match Each.get(Key) {
+					Some(Value) => {
+						Write(Out, Value)?;
+					},
+
+					None => {},
 				}
 			}
 

@@ -619,14 +619,18 @@ fn Land(Store:&Path, Rest:&str) -> Result<(), String> {
 	while let Some(At) = Mut[From..].find("when(\"") {
 		let Start = From + At + 6;
 
-		if let Some(End) = Mut[Start..].find('"') {
-			let Flag = &Mut[Start..Start + End];
+		match Mut[Start..].find('"') {
+			Some(End) => {
+				let Flag = &Mut[Start..Start + End];
 
-			Resolve_Flag(Store, Flag)?;
+				Resolve_Flag(Store, Flag)?;
 
-			From = Start + End + 1;
-		} else {
-			break;
+				From = Start + End + 1;
+			},
+
+			None => {
+				break;
+			},
 		}
 	}
 
