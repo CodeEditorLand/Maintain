@@ -371,7 +371,7 @@ fn Build(
 
 				Root:Root.clone(),
 
-				Rest: ::Build::Binary::Fn("Rest", &Root, Release),
+				Rest:Build::Binary::Fn("Rest", &Root, Release),
 
 				Environment:EnvironmentVariables.clone(),
 
@@ -1397,7 +1397,7 @@ fn Prepare(Environment:&HashMap<String, String>) -> Type<()> {
 	}
 
 	let Engine = Rest_Producer {
-		Program: ::Build::Binary::Fn("Rest", &Root, Release),
+		Program:Build::Binary::Fn("Rest", &Root, Release),
 
 		Directory:Root.join("Element/Rest"),
 
