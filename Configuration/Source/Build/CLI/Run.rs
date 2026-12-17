@@ -391,6 +391,17 @@ fn Build(
 						"export steps for profile {Resolved}: {Cause}"
 					))
 				})?;
+
+				// A refused fold leaves the rows behind too, so the keys table
+				// must include them before the run returns.
+				Store::Reducer::Run(&Knowledge, "Keys::Collect").map_err(
+					|Cause| {
+						Enum::Refused(format!(
+							"export keys refresh for profile {Resolved}: \
+							 {Cause}"
+						))
+					},
+				)?;
 			}
 
 			match Outcome {
