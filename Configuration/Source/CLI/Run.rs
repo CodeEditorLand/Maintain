@@ -1001,24 +1001,21 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				],
 			);
 
-			let Panic = crate::Runtime::Report::Text(
-				crate::Runtime::Report::Word::Note,
-				&[
-					"Panic",
-					&Counts.Unwraps.to_string(),
-					&Counts.Expects.to_string(),
-					&Counts.Panics.to_string(),
-					&Counts.Unreachables.to_string(),
-					&Counts.Todos.to_string(),
-					&Counts.Unimplementeds.to_string(),
-				],
-			);
+			let Panic = [
+				"Panic",
+				&Counts.Unwraps.to_string(),
+				&Counts.Expects.to_string(),
+				&Counts.Panics.to_string(),
+				&Counts.Unreachables.to_string(),
+				&Counts.Todos.to_string(),
+				&Counts.Unimplementeds.to_string(),
+			];
 
-			println!("{Panic}");
+			crate::Runtime::Report::Line(crate::Runtime::Report::Word::Note, &Panic);
 
 			if let Some(Out) = Out {
 				let Text = format!(
-					"{}\n{Panic}\n",
+					"{}\n{}\n",
 					crate::Runtime::Report::Text(
 						crate::Runtime::Report::Word::Kind,
 						&[
@@ -1027,6 +1024,10 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 							&Counts.Lines.to_string(),
 							&Counts.Tests.to_string(),
 						],
+					),
+					crate::Runtime::Report::Text(
+						crate::Runtime::Report::Word::Note,
+						&Panic
 					)
 				);
 
