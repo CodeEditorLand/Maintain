@@ -447,7 +447,7 @@ pub fn CLI(DryRun:bool) -> crate::Runtime::Error::Result::Type<()> {
 
 		Root:Root.clone(),
 
-		Rest:::Build::Binary::Fn("Rest", &Root, false),
+		Rest:Build::Binary::Fn("Rest", &Root, false),
 
 		Environment:Vec::new(),
 	};
