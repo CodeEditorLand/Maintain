@@ -51,14 +51,14 @@
 // House style: identifiers are PascalCase throughout, so the case lints are
 // off crate-wide rather than silenced at each site.
 #![allow(
+	clippy::single_match,
 	non_snake_case,
 	non_camel_case_types,
 	non_upper_case_globals,
 	dead_code,
 	unused_imports,
 	unused_variables,
-	unused_assignments,
-	clippy::single_match
+	unused_assignments
 )]
 
 pub mod Feature;
