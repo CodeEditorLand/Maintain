@@ -2331,8 +2331,8 @@ pub(crate) fn Dispatch(
 
 			for Each in Rows {
 				println!(
-					"{} composition={} destination={}",
-					Each.Id, Each.Composition, Each.Destination
+					"{} composition={} host={}",
+					Each.Id, Each.Composition, Each.Host
 				);
 			}
 		},

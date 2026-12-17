@@ -14,7 +14,7 @@
 //! file means the printed header, the merged environment, the derived
 //! selection and the command that runs cannot disagree about what was
 //! resolved. When a profile declares features, the driver also resolves its
-//! `Desired` constraints and derives the `Selection`: printed on a dry run,
+//! `Constraint` constraints and derives the `Selection`: printed on a dry run,
 //! written through the store on a real run.
 //!
 //! ## What it refuses
@@ -165,9 +165,9 @@ fn Build(
 
 	Pairs.sort_by(|Left, Right| Left.0.cmp(&Right.0));
 
-	let Desired = match &Entry.Features {
+	let Wanted = match &Entry.Features {
 		Some(_) => {
-			match Store::Desired::From(&Workbench, &Pairs) {
+			match Store::Constraint::From(&Workbench, &Pairs) {
 				Ok(Row) => Some(Row),
 
 				Err(Cause) => {
@@ -183,7 +183,7 @@ fn Build(
 
 	// A dry run prints the constraints and the selection they derive, and
 	// never writes the store.
-	match (DryRun, &Desired) {
+	match (DryRun, &Wanted) {
 		(true, Some(Row)) => {
 			let Required:Vec<&str> =
 				Row.Required.iter().map(|Each| Each.as_str()).collect();
@@ -192,16 +192,14 @@ fn Build(
 				Row.Forbidden.iter().map(|Each| Each.as_str()).collect();
 
 			println!(
-				"desired Host={} Required=[{}] Forbidden=[{}]",
+				"constraint Host={} Required=[{}] Forbidden=[{}]",
 				Row.Host,
 				Required.join(", "),
 				Forbidden.join(", ")
 			);
 
 			match Store::Selection::Derive(
-				&Row.Host,
-				&Required,
-				&Forbidden,
+				&Row,
 				&Store::Composition::Defaults(),
 				&Store::Capability::Defaults(),
 			) {
@@ -218,9 +216,9 @@ fn Build(
 		_ => {},
 	}
 
-	// A real run writes the desired row and derives the selection when the
+	// A real run writes the constraint row and derives the selection when the
 	// store exists; an absent store is left for the later steps to handle.
-	match (DryRun, &Desired) {
+	match (DryRun, &Wanted) {
 		(false, Some(Row)) => {
 			let Root = std::env::current_dir().map_err(|Cause| {
 				Enum::Command(format!("current directory: {Cause}"))
@@ -229,10 +227,10 @@ fn Build(
 			let Knowledge = Root.join("Target/Knowledge.redb");
 
 			if Knowledge.is_file() {
-				Store::Desired::Write(&Knowledge, &[Row.clone()]).map_err(
+				Store::Constraint::Write(&Knowledge, &[Row.clone()]).map_err(
 					|Cause| {
 						Enum::Refused(format!(
-							"desired for profile {Resolved}: {Cause}"
+							"constraint for profile {Resolved}: {Cause}"
 						))
 					},
 				)?;
