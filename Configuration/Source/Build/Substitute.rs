@@ -211,13 +211,17 @@ fn Contract(Context:&Context) -> Result<Outcome, String> {
 
 	let At = Context.Root.join("Target/Substitute/Contract.rs");
 
-	if let Some(Parent) = At.parent() {
-		std::fs::create_dir_all(Parent).map_err(|Cause| {
-			format!(
-				"contract refused: cannot create `{}`: {Cause}",
-				Parent.display()
-			)
-		})?;
+	match At.parent() {
+		Some(Parent) => {
+			std::fs::create_dir_all(Parent).map_err(|Cause| {
+				format!(
+					"contract refused: cannot create `{}`: {Cause}",
+					Parent.display()
+				)
+			})?;
+		},
+
+		None => {},
 	}
 
 	std::fs::write(&At, &Out).map_err(|Cause| {
@@ -261,26 +265,38 @@ fn Lower(Context:&Context) -> Result<Outcome, String> {
 	for Line in Text.lines() {
 		let Trimmed = Line.trim();
 
-		if let Some(Rest) = Trimmed.strip_prefix("pub struct ") {
-			let Name = Rest
-				.split(|Each:char| Each == ' ' || Each == '{')
-				.next()
-				.unwrap_or("")
-				.trim();
+		match Trimmed.strip_prefix("pub struct ") {
+			Some(Rest) => {
+				let Name = Rest
+					.split(|Each:char| Each == ' ' || Each == '{')
+					.next()
+					.unwrap_or("")
+					.trim();
 
-			if !Name.is_empty() && !Types.iter().any(|Each| Each == Name) {
-				Types.push(Name.to_string());
-			}
+				if !Name.is_empty() && !Types.iter().any(|Each| Each == Name) {
+					Types.push(Name.to_string());
+				}
+			},
+
+			None => {},
 		}
 
-		if let Some(Rest) = Trimmed.strip_prefix("// operation ") {
-			if let Some((Type_Name, Operation)) = Rest.split_once("::") {
-				let Pair = (Type_Name.to_string(), Operation.to_string());
+		match Trimmed.strip_prefix("// operation ") {
+			Some(Rest) => {
+				match Rest.split_once("::") {
+					Some((Type_Name, Operation)) => {
+						let Pair = (Type_Name.to_string(), Operation.to_string());
 
-				if !Operations.contains(&Pair) {
-					Operations.push(Pair);
+						if !Operations.contains(&Pair) {
+							Operations.push(Pair);
+						}
+					},
+
+					None => {},
 				}
-			}
+			},
+
+			None => {},
 		}
 	}
 
@@ -312,13 +328,17 @@ fn Lower(Context:&Context) -> Result<Outcome, String> {
 
 	let At = Context.Root.join("Target/Substitute/Provider.rs");
 
-	if let Some(Parent) = At.parent() {
-		std::fs::create_dir_all(Parent).map_err(|Cause| {
-			format!(
-				"lower refused: cannot create `{}`: {Cause}",
-				Parent.display()
-			)
-		})?;
+	match At.parent() {
+		Some(Parent) => {
+			std::fs::create_dir_all(Parent).map_err(|Cause| {
+				format!(
+					"lower refused: cannot create `{}`: {Cause}",
+					Parent.display()
+				)
+			})?;
+		},
+
+		None => {},
 	}
 
 	std::fs::write(&At, &Out).map_err(|Cause| {
@@ -377,13 +397,17 @@ fn Wire(Context:&Context) -> Result<Outcome, String> {
 
 	let At = Context.Root.join("Target/Substitute/Wire.rs");
 
-	if let Some(Parent) = At.parent() {
-		std::fs::create_dir_all(Parent).map_err(|Cause| {
-			format!(
-				"wire refused: cannot create `{}`: {Cause}",
-				Parent.display()
-			)
-		})?;
+	match At.parent() {
+		Some(Parent) => {
+			std::fs::create_dir_all(Parent).map_err(|Cause| {
+				format!(
+					"wire refused: cannot create `{}`: {Cause}",
+					Parent.display()
+				)
+			})?;
+		},
+
+		None => {},
 	}
 
 	std::fs::write(&At, &Out).map_err(|Cause| {
