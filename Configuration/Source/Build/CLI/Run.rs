@@ -205,6 +205,56 @@ fn Build(
 			) {
 				Ok(Selection) => {
 					println!("selection {}", Selection.Composition);
+
+					match Store::Port::Defaults()
+						.into_iter()
+						.find(|Each| Each.Id == "Procedure/Export")
+					{
+						Some(ExportPort) => {
+							let Input = Store::Model::Digest_Of(&format!(
+								"{}|{}|{}",
+								Row.Host,
+								Row.Required.join(","),
+								Selection.Composition
+							));
+
+							match Store::Export::Plan(
+								&ExportPort,
+								&Resolved,
+								&Input,
+							) {
+								Ok(Steps) => {
+									println!(
+										"export plan {}",
+										Store::Export::Plan_Digest(&Steps)
+									);
+
+									for (Index, Step) in
+										Steps.iter().enumerate()
+									{
+										println!(
+											"export step {}/{} {} digest={}",
+											Index + 1,
+											Steps.len(),
+											Step.Id,
+											&Step.Digest[..12]
+										);
+									}
+								},
+
+								Err(Cause) => {
+									println!("export plan refused: {Cause}");
+								},
+							}
+						},
+
+						None => {
+							println!(
+								"export plan refused: port `Procedure/Export` \
+								 is not declared"
+							);
+						},
+					}
 				},
 
 				Err(Cause) => {
