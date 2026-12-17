@@ -15,7 +15,7 @@
 //!
 //! - A shell read: merging the process environment is the caller's step.
 //! - A feature flag: flags become variables through
-//!   `Configuration::Feature::Environment`.
+//!   `Configuration::Feature::Fn`.
 //! - A second template site: the template block is the only starting point.
 
 use std::collections::HashMap;
