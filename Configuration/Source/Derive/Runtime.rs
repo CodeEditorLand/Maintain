@@ -16,6 +16,8 @@
 //!
 //! - A network lookup: resolution reads what is on disk.
 //! - A digest claim: a version string is not an artifact identity.
+//!
+//! Schema index: `Runtime` declares its child modules.
 
 pub mod Extract;
 

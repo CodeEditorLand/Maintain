@@ -29,8 +29,9 @@ use toml_edit::{
 
 use crate::{
 	Build::Error::Enum,
-	Runtime::Report::{self, Word},
+	Runtime::Report,
 };
+use ::Report::Word;
 
 /// Rename the product inside `Cargo.toml` and report whether it changed.
 pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {

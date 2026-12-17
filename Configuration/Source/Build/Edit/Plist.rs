@@ -29,8 +29,9 @@ use plist::{Dictionary, Value, XmlWriteOptions};
 
 use crate::{
 	Build::Error::Enum,
-	Runtime::Report::{self, Word},
+	Runtime::Report,
 };
+use ::Report::Word;
 
 /// Replace `LSEnvironment` in an `Info.plist` and report whether it changed.
 pub fn Fn(

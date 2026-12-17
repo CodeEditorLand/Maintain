@@ -26,7 +26,7 @@
 
 pub mod Phase;
 
-pub use ::Report::{Nested, Refused, Text, Word};
+use ::Report::{Nested, Refused, Text, Word};
 use Dev::Entry;
 
 /// Capture one record into the development telemetry ring.

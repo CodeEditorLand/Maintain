@@ -68,7 +68,7 @@ pub fn Fn<Lookup:Fn(&str) -> Option<String>>(
 	Inventory:&Inventory::Struct,
 
 	Lookup:Lookup,
-) -> super::super::Error::Result::Type<(Struct, Domain::Struct)> {
+) -> super::super::Error::Result::Type<(Struct, Coverage::Enum)> {
 	let Stated = Declared(Inventory, &Lookup);
 
 	let Value = Struct {

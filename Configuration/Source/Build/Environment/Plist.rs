@@ -29,7 +29,8 @@ use std::{env, fs, path::PathBuf};
 
 use bbtree::unsync::BBTreeMap;
 
-use crate::Runtime::Report::{self, Word};
+use crate::Runtime::Report;
+use ::Report::Word;
 
 /// The variable carrying the trace switch.
 const LandTraceEnvironmentVariable:&str = "Trace";

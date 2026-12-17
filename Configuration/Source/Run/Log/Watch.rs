@@ -10,7 +10,8 @@
 
 use colored::Colorize;
 
-use crate::Runtime::Report::{self, Word};
+use crate::Runtime::Report;
+use ::Report::Word;
 
 /// Print the watch-mode status of one run.
 pub fn Fn(Enabled:bool) {

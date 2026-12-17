@@ -98,16 +98,16 @@ pub struct Struct {
 	pub Version:String,
 
 	/// The source snapshot the build was made from.
-	pub Revision:Domain::Struct,
+	pub Revision:Coverage::Enum,
 
 	/// The dependency resolution the build was made with.
-	pub Dependency:Domain::Struct,
+	pub Dependency:Coverage::Enum,
 
 	/// The selected implementations, or an explicit statement that none were.
-	pub Composition:Domain::Struct,
+	pub Composition:Coverage::Enum,
 
 	/// The parameters governing the compilation.
-	pub Configuration:Domain::Struct,
+	pub Configuration:Coverage::Enum,
 }
 
 impl Canonical::sealed::Sealed for Struct {}

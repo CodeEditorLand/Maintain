@@ -92,7 +92,7 @@ fn Address() -> Render::Address::Struct {
 }
 
 /// One domain, complete, with a digest that is unique to its label.
-fn Complete(Label:&str) -> Domain::Struct {
+fn Complete(Label:&str) -> Coverage::Enum {
 	let mut Text =
 		Label.bytes().map(|Each| format!("{Each:02x}")).collect::<String>();
 

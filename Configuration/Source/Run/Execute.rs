@@ -22,8 +22,9 @@ use clap::Parser;
 
 use crate::{
 	Run::Argument::Struct as Argument,
-	Runtime::Report::{self, Word},
+	Runtime::Report,
 };
+use ::Report::Word;
 
 /// Initialise the logger, read the switches, and run one development run.
 pub fn Fn() {

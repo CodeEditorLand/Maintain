@@ -29,8 +29,9 @@ use std::{
 
 use crate::{
 	Build::Error::Enum,
-	Runtime::Report::{self, Word},
+	Runtime::Report,
 };
+use ::Report::Word;
 
 /// The suffix appended to a backed-up file's extension.
 const BackupSuffix:&str = ".Backup";

@@ -13,18 +13,19 @@
 )]
 
 use Maintain::Runtime::Report;
+use ::Report::Word;
 
 #[test]
 fn Report_Capture_Drains() {
 	let _ = Report::Drained();
 
-	Report::Capture(Report::Word::Note, &["one"]);
+	Report::Capture(Word::Note, &["one"]);
 
 	let Drained = Report::Drained();
 
 	assert_eq!(Drained.len(), 1);
 
-	assert_eq!(Drained[0].Word, Report::Word::Note);
+	assert_eq!(Drained[0].Word, Word::Note);
 
 	assert_eq!(Drained[0].Fields, vec!["one".to_string()]);
 }

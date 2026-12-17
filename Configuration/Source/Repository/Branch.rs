@@ -30,8 +30,9 @@ use std::path::Path;
 
 use crate::Runtime::{
 	Error::{Enum, Result::Type},
-	Report::{self, Word},
+	Report,
 };
+use ::Report::Word;
 
 /// Put every repository of the tree on `Name`, creating it when absent.
 pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {

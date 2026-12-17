@@ -53,8 +53,9 @@ use std::{
 use crate::Runtime::{
 	Error::{Enum, Result::Type},
 	Pool,
-	Report::{self, Word},
+	Report,
 };
+use ::Report::Word;
 
 /// One `.gitmodules` file: its comments and its sections.
 struct Document {

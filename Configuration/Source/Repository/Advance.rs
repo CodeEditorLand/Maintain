@@ -38,9 +38,10 @@ use crate::{
 	Repository::Depth,
 	Runtime::{
 		Error::Result::Type,
-		Report::{self, Word},
+		Report,
 	},
 };
+use ::Report::Word;
 
 /// Advance every repository's submodule chain, deepest first.
 pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {

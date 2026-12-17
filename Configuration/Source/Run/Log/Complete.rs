@@ -11,7 +11,8 @@
 
 use colored::Colorize;
 
-use crate::Runtime::Report::{self, Word};
+use crate::Runtime::Report;
+use ::Report::Word;
 
 /// Print the completion of one run.
 pub fn Fn(Success:bool) {

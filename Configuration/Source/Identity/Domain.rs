@@ -25,12 +25,9 @@
 //! - A second shape per domain: the four domains share one type, so a reader
 //!   that compares two builds compares one shape.
 //!
-//! Implementation detail: `Struct` is the coverage itself; `Question` and
-//! `Name` name the namespace it is sealed under.
+//!
+//! Schema index: `Domain` declares the relations of one captured domain.
 
 pub mod Name;
 
 pub mod Question;
-
-/// One captured domain: its coverage, which carries its digest when it has one.
-pub type Struct = super::Coverage::Enum;

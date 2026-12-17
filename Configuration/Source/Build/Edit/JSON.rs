@@ -30,8 +30,9 @@ use serde_json::Value as JSONValue;
 
 use crate::{
 	Build::Error::Enum,
-	Runtime::Report::{self, Word},
+	Runtime::Report,
 };
+use ::Report::Word;
 
 /// Rewrite the Tauri configuration and report whether it changed.
 pub fn Fn(

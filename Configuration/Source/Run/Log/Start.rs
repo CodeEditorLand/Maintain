@@ -9,7 +9,8 @@
 //!
 //! - A rewritten text: the label is the contract.
 
-use crate::Runtime::Report::{self, Word};
+use crate::Runtime::Report;
+use ::Report::Word;
 
 /// Print the start of one run command.
 pub fn Fn(Command:&str) {

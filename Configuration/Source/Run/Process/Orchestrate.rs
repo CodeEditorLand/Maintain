@@ -34,8 +34,9 @@ use crate::{
 		Log::{Complete, HotReload, Start, Watch},
 		Profile::Entry::Struct as Profile,
 	},
-	Runtime::Report::{self, Word},
+	Runtime::Report,
 };
+use ::Report::Word;
 
 /// Resolve the environment, validate it, and run the development server.
 pub fn Fn(Argument:&Argument) -> Type<()> {

@@ -17,6 +17,8 @@
 //! - A behavioural description: this family reads registrations, not behaviour.
 //! - A runtime claim: a registration states intent; whether the container ever
 //!   instantiates it is an execution fact.
+//!
+//! Schema index: `Registration` declares its child modules.
 
 pub mod Extract;
 

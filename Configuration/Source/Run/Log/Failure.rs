@@ -12,7 +12,8 @@
 
 use colored::Colorize;
 
-use crate::Runtime::Report::{self, Word};
+use crate::Runtime::Report;
+use ::Report::Word;
 
 /// Print one error message.
 pub fn Fn(Message:&str) {

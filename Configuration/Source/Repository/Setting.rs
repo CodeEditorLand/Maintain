@@ -32,8 +32,9 @@ use std::path::Path;
 
 use crate::Runtime::{
 	Error::{Enum, Result::Type},
-	Report::{self, Word},
+	Report,
 };
+use ::Report::Word;
 
 pub mod API;
 

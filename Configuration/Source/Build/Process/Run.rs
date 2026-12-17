@@ -44,8 +44,9 @@ use crate::{
 		Target::Detect,
 		Text::{Pascal, Words},
 	},
-	Runtime::Report::{self, Word},
+	Runtime::Report,
 };
+use ::Report::Word;
 
 /// The manifest a build renames.
 const CargoFile:&str = "Cargo.toml";

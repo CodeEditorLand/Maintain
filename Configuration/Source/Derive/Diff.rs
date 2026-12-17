@@ -15,6 +15,8 @@
 //!
 //! - A qualification: selection is not verification.
 //! - A behaviour: the record names backends, it does not describe them.
+//!
+//! Schema index: `Diff` declares its child modules.
 
 pub mod Extract;
 

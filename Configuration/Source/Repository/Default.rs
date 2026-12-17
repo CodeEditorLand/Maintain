@@ -30,8 +30,9 @@ use std::path::Path;
 
 use crate::Runtime::{
 	Error::{Enum, Result::Type},
-	Report::{self, Word},
+	Report,
 };
+use ::Report::Word;
 
 /// Point every repository's default branch at `Name`.
 pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {

@@ -27,7 +27,8 @@
 
 use std::path::Path;
 
-use crate::Runtime::Report::{self, Word};
+use crate::Runtime::Report;
+use ::Report::Word;
 
 /// Discover the files the pattern selects and rewrite each one.
 pub fn Fn(

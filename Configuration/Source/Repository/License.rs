@@ -39,9 +39,10 @@ use std::path::Path;
 use crate::Runtime::{
 	Error::{Enum, Result::Type},
 	Pool,
-	Report::{self, Word},
+	Report,
 	Walk::Entry::Struct as Entry,
 };
+use ::Report::Word;
 
 /// The name GitHub recognises.
 const Canonical:&str = "LICENSE";
@@ -130,7 +131,7 @@ fn Rename(
 		if Destination.exists() {
 			Refused += 1;
 
-			Warnings.push(Report::Refused(
+			Warnings.push(::Report::Refused(
 				&At.display().to_string(),
 				Word::Skip,
 				&format!("{} already exists", Canonical),
@@ -141,7 +142,7 @@ fn Rename(
 
 		Moved += 1;
 
-		Block.push_str(&Report::Nested(
+		Block.push_str(&::Report::Nested(
 			Word::Moved,
 			&[
 				&At.display().to_string(),

@@ -11,7 +11,8 @@
 //! - A logger: the banner is a record, so it prints whether or not a log
 //!   backend was configured.
 
-use crate::Runtime::Report::{self, Word};
+use crate::Runtime::Report;
+use ::Report::Word;
 
 /// Print the banner of one run.
 pub fn Fn(Profile:&str, Workbench:Option<&str>) {

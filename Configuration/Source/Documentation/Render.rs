@@ -47,9 +47,10 @@ use crate::{
 		Command::Run,
 		Error::Result::Type,
 		Pool,
-		Report::{self, Phase, Word},
+		Report::{self, Phase},
 	},
 };
+use ::Report::Word;
 
 /// How many trees one render builds at once.
 ///

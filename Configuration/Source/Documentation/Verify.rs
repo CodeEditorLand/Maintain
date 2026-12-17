@@ -37,9 +37,10 @@ use crate::{
 	Documentation::{Policy, Scope, Tree},
 	Runtime::{
 		Error::{Enum, Result::Type},
-		Report::{self, Word},
+		Report,
 	},
 };
+use ::Report::Word;
 
 /// Report, per tree, whether it was built by the active rustdoc.
 pub fn Fn(LandRoot:&Path, Targets:&[Scope::Struct]) -> Type<()> {

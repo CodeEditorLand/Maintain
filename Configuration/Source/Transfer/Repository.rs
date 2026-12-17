@@ -33,8 +33,9 @@ use std::path::Path;
 use crate::Runtime::{
 	Command,
 	Error::{Enum, Result::Type},
-	Report::{self, Word},
+	Report,
 };
+use ::Report::Word;
 
 /// Move every named repository from `SourceOrg` to `DestinationOrg`.
 pub fn Fn(

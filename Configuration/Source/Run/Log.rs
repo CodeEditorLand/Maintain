@@ -18,6 +18,8 @@
 //! - A logger: each line is a record, so it prints whether or not a log backend
 //!   was ever configured. The REPL is the surface that reads state; these lines
 //!   are the run's own account of itself.
+//!
+//! Schema index: `Log` declares its child modules.
 
 pub mod Complete;
 
