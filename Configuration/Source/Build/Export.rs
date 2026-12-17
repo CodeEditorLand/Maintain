@@ -9,7 +9,7 @@
 //! Land root, the Rest program, the profile environment, the loaded
 //! configuration and the build arguments. `compile` runs `Rest server` and
 //! resolves the `Rest/Tree` junction; `stage` resolves the same junction;
-//! `build` runs the legacy build through `Build::CLI::Run::Execute` for a
+//! `build` runs the legacy build through `Build::CLI::Execute` for a
 //! desktop profile and resolves the `Rest/Tree` junction for the web
 //! dispersion (`web-browser`), whose product is the server tree;
 //! `package` digests the produced bundle or server tree; `verify` refreshes
@@ -30,7 +30,7 @@
 //!
 //! - A hook outside the eight non-retire hooks: `Handler_For` returns `None`
 //!   and `Run` refuses it by name.
-//! - A `Build::CLI::Run::Execute` failure: refused, naming the cause.
+//! - A `Build::CLI::Execute` failure: refused, naming the cause.
 //! - An absent bundle or server tree on `package`: refused, naming the path.
 //! - A non-zero `Rest server` exit or a `Rest/Tree` junction that is not closed
 //!   after `compile`, `stage` or the web dispersion's `build`: refused, naming
@@ -194,7 +194,7 @@ fn Stage(Context:&Context) -> Result<Outcome, String> {
 	})
 }
 
-/// The `build` hook: run the legacy build through `Build::CLI::Run::Execute`
+/// The `build` hook: run the legacy build through `Build::CLI::Execute`
 /// with the profile environment and the build arguments, and digest the build
 /// over the profile and `NODE_ENV`.
 ///
@@ -231,7 +231,7 @@ fn Build(Context:&Context) -> Result<Outcome, String> {
 		});
 	}
 
-	crate::Build::CLI::Run::Execute(
+	crate::Build::CLI::Execute(
 		&Context.Profile,
 		&Context.Config,
 		&Context.Environment,

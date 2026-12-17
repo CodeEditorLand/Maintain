@@ -1709,7 +1709,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Build { Argument }) => {
-			crate::Build::CLI::Run::Fn(&Argument, Argument.Command.clone())
+			crate::Build::CLI::Fn(&Argument, Argument.Command.clone())
 		},
 
 		Some(Enum::Infer { DryRun }) => crate::Build::Infer::Cli(DryRun),
