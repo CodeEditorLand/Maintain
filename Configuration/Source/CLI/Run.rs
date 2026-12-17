@@ -1281,6 +1281,30 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				);
 			}
 
+			let Roots = Parsed
+				.Roots()
+				.iter()
+				.map(|Each| format!("{Each:?}"))
+				.collect::<Vec<_>>()
+				.join(", ");
+
+			let Leaves = Parsed
+				.Leaves()
+				.iter()
+				.map(|Each| format!("{Each:?}"))
+				.collect::<Vec<_>>()
+				.join(", ");
+
+			crate::Runtime::Report::Line(
+				crate::Runtime::Report::Word::Note,
+				&["Roots", &Roots],
+			);
+
+			crate::Runtime::Report::Line(
+				crate::Runtime::Report::Word::Note,
+				&["Leaves", &Leaves],
+			);
+
 			Ok(())
 		},
 

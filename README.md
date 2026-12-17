@@ -45,7 +45,7 @@ Every command, long flag and value-enum spelling is **PascalCase**.
 | `Run <Command>`                   | Run the configuration-driven development server.                                                                                             |
 | `Eliminate`                       | Inline single-use Rust `let` bindings across a file or tree.                                                                                 |
 | `Dev`                             | Print the records captured by the development telemetry ring.                                                                                |
-| `Graph [--Path]`                  | Parse a graph file, validate it and print its digest and node degrees; without `--Path`, validate Maintain's own assembly graph.             |
+| `Graph [--Path]`                  | Parse a graph file, validate it, print its digest, node degrees and roots/leaves; without `--Path`, validate Maintain's own assembly graph.  |
 | `Assembly [--Path]`               | Parse an assembly file, check it and print its digest; without `--Path`, check Maintain's own assembly and print its graph counts.           |
 | `Material --Path`                 | Parse a material file, check it and print its address.                                                                                       |
 | `Provider --Path`                 | Parse a provider file, check its qualification and print its operation.                                                                      |
