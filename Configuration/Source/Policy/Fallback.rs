@@ -31,7 +31,7 @@ pub mod DepGroup;
 
 pub mod Exclude;
 
-pub mod ExpandVersions;
+pub mod ExpandVersion;
 
 pub mod IgnoreRustVersion;
 

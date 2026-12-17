@@ -1,4 +1,4 @@
-//! # Policy::Fallback::ExpandVersions
+//! # Policy::Fallback::ExpandVersion
 //!
 //! ## What this is
 //!

@@ -36,7 +36,7 @@ use crate::{
 		Concurrency,
 		DepGroup,
 		Exclude,
-		ExpandVersions,
+		ExpandVersion,
 		IgnoreRustVersion,
 		Incompatible,
 		Lookup,
@@ -122,7 +122,7 @@ fn Base() -> crate::Policy::Struct {
 
 			IgnoreRustVersion:IgnoreRustVersion::Const,
 
-			ExpandVersions:ExpandVersions::Const,
+			ExpandVersions:ExpandVersion::Const,
 
 			PinStyle:PinStyle::Const.to_string(),
 
