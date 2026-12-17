@@ -439,13 +439,17 @@ fn Wire(Context:&Context) -> Result<Outcome, String> {
 
 	let At = Context.Root.join("Target/Substitute/Wire.rs");
 
-	if let Some(Parent) = At.parent() {
-		std::fs::create_dir_all(Parent).map_err(|Cause| {
-			format!(
-				"wire refused: cannot create `{}`: {Cause}",
-				Parent.display()
-			)
-		})?;
+	match At.parent() {
+		Some(Parent) => {
+			std::fs::create_dir_all(Parent).map_err(|Cause| {
+				format!(
+					"wire refused: cannot create `{}`: {Cause}",
+					Parent.display()
+				)
+			})?;
+		},
+
+		None => {},
 	}
 
 	std::fs::write(&At, &Text).map_err(|Cause| {
