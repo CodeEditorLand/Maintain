@@ -119,8 +119,9 @@ toml = { workspace = true }
 
 [dependencies]
 FactoryMacro = { workspace = true }
-
 Backplane = { workspace = true }
+Build = { workspace = true }
+
 Factory = { workspace = true }
 Materia = { workspace = true }
 Dev = { workspace = true }

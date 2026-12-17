@@ -169,7 +169,7 @@ fn Build(
 	}
 
 	// Prepare what the build consumes before it consumes it.
-	Prepare()?;
+	Prepare(&EnvironmentVariables)?;
 
 	// Execute the build.
 	Execute(&Resolved, Config, &EnvironmentVariables, &Argument.BuildArgs)
@@ -928,23 +928,6 @@ fn Overrides(
 	Environment
 }
 
-/// The Rest binary the tree build runs: the workspace target first, then PATH.
-fn Rest() -> String {
-	let Debug = PathBuf::from("Target/debug/Rest");
-
-	if Debug.is_file() {
-		return Debug.to_string_lossy().to_string();
-	}
-
-	let Release = PathBuf::from("Target/release/Rest");
-
-	if Release.is_file() {
-		return Release.to_string_lossy().to_string();
-	}
-
-	String::from("Rest")
-}
-
 /// Whether a profile builds the node server product instead of the Tauri app.
 ///
 /// The `web-browser` profile is the browser deployment without Tauri
@@ -968,12 +951,35 @@ fn Web(Name:&str, Entry:&Profile) -> bool {
 
 /// Build the node server product for a browser profile: `Rest server` owns
 /// the compile, the placements, the atomic swap and the `Rest/Tree` publish.
+///
+/// ## Why this exists
+///
+/// The server product is a `Rest/Tree` artefact like any other, so this path
+/// closes it through `Store::Junction::Close` with the same `Rest_Producer`
+/// seam `Prepare()` uses: the profile environment is the producer's input, and
+/// the need is variant-aware (`Product` when the profile sets it, empty for
+/// any variant). One producer seam for both the Tauri and browser paths means
+/// the printed command, the environment and the published record cannot
+/// disagree about what was built.
+///
+/// ## What it refuses
+///
+/// - A junction that stays waiting or stale after the producer ran: refused
+///   with the profile name, because proceeding would ship a tree the record
+///   does not describe.
 fn Server(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 	let Root = std::env::current_dir().map_err(|Cause| {
 		Enum::Command(format!("current directory: {Cause}"))
 	})?;
 
-	let Program = Rest();
+	let Program = ::Build::Binary::Fn(
+		"Rest",
+		&Root,
+		Environment
+			.get("NODE_ENV")
+			.map(|Each| Each == "production")
+			.unwrap_or(false),
+	);
 
 	let Pairs:Vec<(&str, &str)> = Environment
 		.iter()
@@ -982,24 +988,46 @@ fn Server(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 
 	println!("\nExecuting: {} server (profile {})", Program, Name);
 
-	let Code =
-		Stream::Fn(&Program, &["server"], &Root.join("Element/Rest"), &Pairs)?;
+	let Knowledge = Root.join("Target/Knowledge.redb");
 
-	match Code == 0 {
+	let Variant = Environment.get("Product").cloned().unwrap_or_default();
+
+	let Need = Store::Poll::Need { From:"Rest", Kind:"Tree", Variant:&Variant };
+
+	let Engine = Rest_Producer {
+		Program,
+
+		Directory:Root.join("Element/Rest"),
+
+		Environment:Pairs
+			.iter()
+			.map(|(Key, Value)| (Key.to_string(), Value.to_string()))
+			.collect(),
+	};
+
+	match Knowledge.is_file() {
 		true => {
-			println!(
-				"\n{}\nThe server tree is at \
-				 Element/Rest/Target/Microsoft/VSCode.",
-				"Build completed successfully!".green()
-			);
-
-			Ok(())
+			Store::Junction::Close(&Knowledge, &Need, &Engine).map_err(|Cause| {
+				Enum::Refused(format!("Rest/Tree for profile {Name}: {Cause}"))
+			})?;
 		},
 
+		// No store yet: there is nothing to verify the tree against, so the
+		// producer runs directly.
 		false => {
-			Err(Enum::Command(format!("Rest server exited with code: {Code}")))
+			Store::Junction::Producer::Produce(&Engine, Need, &Knowledge).map_err(
+				|Cause| Enum::Refused(format!("Rest/Tree for profile {Name}: {Cause}")),
+			)?;
 		},
 	}
+
+	println!(
+		"\n{}\nThe server tree is at \
+		 Element/Rest/Target/Microsoft/VSCode.",
+		"Build completed successfully!".green()
+	);
+
+	Ok(())
 }
 
 /// Ensure `Rest/Tree` is current before a build consumes it.
@@ -1023,12 +1051,17 @@ fn Server(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 /// - A producer that runs and leaves the need waiting: proceeding would build
 ///   against a tree the record does not describe, which is the failure mode the
 ///   digest check exists to prevent.
-fn Prepare() -> Type<()> {
+fn Prepare(Environment:&HashMap<String, String>) -> Type<()> {
 	let Root = std::env::current_dir().map_err(|Cause| {
 		Enum::Command(format!("current directory: {Cause}"))
 	})?;
 
 	let Knowledge = Root.join("Target/Knowledge.redb");
+
+	let Release = Environment
+		.get("NODE_ENV")
+		.map(|Each| Each == "production")
+		.unwrap_or(false);
 
 	let Need = Store::Poll::Need { From:"Rest", Kind:"Tree", Variant:"" };
 
@@ -1045,9 +1078,11 @@ fn Prepare() -> Type<()> {
 	}
 
 	let Engine = Rest_Producer {
-		Program:Rest(),
+		Program: ::Build::Binary::Fn("Rest", &Root, Release),
 
 		Directory:Root.join("Element/Rest"),
+
+		Environment:Vec::new(),
 	};
 
 	match Knowledge.is_file() {
@@ -1067,10 +1102,17 @@ fn Prepare() -> Type<()> {
 
 /// The producer side of the `Rest/Tree` junction: the one place that knows how
 /// the tree is made.
+///
+/// The profile environment is the producer's input: every pair is passed to
+/// `Rest server`, so the tree closed through the seam is the one the profile
+/// asked for. `Prepare()` passes an empty environment because the Tauri path
+/// has no profile to resolve one from.
 struct Rest_Producer {
 	Program:String,
 
 	Directory:PathBuf,
+
+	Environment:Vec<(String, String)>,
 }
 
 impl Store::Junction::Producer for Rest_Producer {
@@ -1081,7 +1123,13 @@ impl Store::Junction::Producer for Rest_Producer {
 
 		_Store:&std::path::Path,
 	) -> Result<(), String> {
-		let Code = Stream::Fn(&self.Program, &["server"], &self.Directory, &[])
+		let Pairs:Vec<(&str, &str)> = self
+			.Environment
+			.iter()
+			.map(|(Key, Value)| (Key.as_str(), Value.as_str()))
+			.collect();
+
+		let Code = Stream::Fn(&self.Program, &["server"], &self.Directory, &Pairs)
 			.map_err(|Cause| format!("Rest server could not run: {Cause}"))?;
 
 		match Code == 0 {
@@ -1169,8 +1217,12 @@ fn Execute(
 		false => {},
 	}
 
-	// The path to the Maintain binary.
-	let MaintainBinary = Binary();
+	let SeamCwd = std::env::current_dir().map_err(|Cause| {
+		Enum::Refused(format!("No working directory: {}", Cause))
+	})?;
+
+	// The path to the Maintain binary: absolute, profile-ordered.
+	let MaintainBinary = ::Build::Binary::Fn("Maintain", &SeamCwd, !IsDebug);
 
 	let SeamArgs:Vec<&str> =
 		MaintainArgs.iter().map(|Item| Item.as_str()).collect();
@@ -1183,10 +1235,6 @@ fn Execute(
 
 	// Mark that the environment was merged.
 	SeamEnvironment.push(("MAINTAIN_CLI_MERGED", "true"));
-
-	let SeamCwd = std::env::current_dir().map_err(|Cause| {
-		Enum::Refused(format!("No working directory: {}", Cause))
-	})?;
 
 	let Code = Stream::Fn(
 		MaintainBinary.as_str(),
@@ -1321,34 +1369,4 @@ fn TauriConfigOverride(Environment:&HashMap<String, String>) -> Option<String> {
 	});
 
 	Some(Config.to_string())
-}
-
-/// The path of the Maintain binary to run.
-fn Binary() -> String {
-	use std::path::Path;
-
-	// A release build first.
-	let ReleasePath = "./Target/release/Maintain";
-
-	match Path::new(ReleasePath).exists() {
-		true => {
-			return ReleasePath.to_string();
-		},
-
-		false => {},
-	}
-
-	// Then a debug build.
-	let DebugPath = "./Target/debug/Maintain";
-
-	match Path::new(DebugPath).exists() {
-		true => {
-			return DebugPath.to_string();
-		},
-
-		false => {},
-	}
-
-	// Then whatever is on the path.
-	"maintain".to_string()
 }
