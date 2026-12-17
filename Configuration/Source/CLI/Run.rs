@@ -20,7 +20,7 @@
 
 use crate::{
 	CLI::Verb::Enum,
-	Runtime::{Error::Result::Type, Root::Resolve},
+	Runtime::{Error::Result::Type, Root},
 };
 
 /// Dispatch one parsed verb to the context that owns it.
@@ -64,7 +64,7 @@ fn Show_Record<Item>(
 pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 	match Verb {
 		Some(Enum::Explore { Store }) => {
-			let LandRoot = Resolve::Fn()?;
+			let LandRoot = Root::Fn()?;
 
 			let Store = Store.unwrap_or_else(|| {
 				LandRoot
@@ -86,7 +86,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Review { Store }) => {
-			let LandRoot = Resolve::Fn()?;
+			let LandRoot = Root::Fn()?;
 
 			let Store = Store.unwrap_or_else(|| {
 				LandRoot
@@ -142,7 +142,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Triage { Why, Store }) => {
-			let LandRoot = Resolve::Fn()?;
+			let LandRoot = Root::Fn()?;
 
 			let Store = Store.unwrap_or_else(|| {
 				LandRoot
@@ -164,7 +164,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Eval { Out, Store }) => {
-			let LandRoot = Resolve::Fn()?;
+			let LandRoot = Root::Fn()?;
 
 			let Dir = match Out {
 				Some(Path) => std::path::PathBuf::from(Path),
@@ -184,7 +184,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Ignore { Motif, Why, Store }) => {
-			let LandRoot = Resolve::Fn()?;
+			let LandRoot = Root::Fn()?;
 
 			let Store = Store.unwrap_or_else(|| {
 				LandRoot
@@ -210,7 +210,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Promote { Id, Store }) => {
-			let LandRoot = Resolve::Fn()?;
+			let LandRoot = Root::Fn()?;
 
 			let Store = Store.unwrap_or_else(|| {
 				LandRoot
@@ -232,7 +232,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Mine { Ledger, DryRun, Store }) => {
-			let LandRoot = Resolve::Fn()?;
+			let LandRoot = Root::Fn()?;
 
 			let Store = Store.unwrap_or_else(|| {
 				LandRoot
@@ -258,7 +258,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Corpus { Session, Out, Split, Store }) => {
-			let LandRoot = Resolve::Fn()?;
+			let LandRoot = Root::Fn()?;
 
 			let Store = Store.unwrap_or_else(|| {
 				LandRoot
@@ -332,7 +332,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Claim { Element, From, Kind, Variant, All, Store }) => {
-			let LandRoot = Resolve::Fn()?;
+			let LandRoot = Root::Fn()?;
 
 			let Store = Store.unwrap_or_else(|| {
 				LandRoot
@@ -415,7 +415,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Duplicates { Store }) => {
-			let LandRoot = Resolve::Fn()?;
+			let LandRoot = Root::Fn()?;
 
 			let Store = Store.unwrap_or_else(|| {
 				LandRoot
@@ -447,7 +447,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Publish { Element, Kind, At, Variant, Store }) => {
-			let LandRoot = Resolve::Fn()?;
+			let LandRoot = Root::Fn()?;
 
 			let Store = Store.unwrap_or_else(|| {
 				LandRoot
@@ -488,7 +488,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Ask { Element, Kind, Digest, Store }) => {
-			let LandRoot = Resolve::Fn()?;
+			let LandRoot = Root::Fn()?;
 
 			let Store = Store.unwrap_or_else(|| {
 				LandRoot
@@ -558,7 +558,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Tick { Facts, Store }) => {
-			let LandRoot = Resolve::Fn()?;
+			let LandRoot = Root::Fn()?;
 
 			let Store = Store.unwrap_or_else(|| {
 				LandRoot
@@ -605,7 +605,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Knowledge { Ingest, Store, Show }) => {
-			let LandRoot = Resolve::Fn()?;
+			let LandRoot = Root::Fn()?;
 
 			// A stable address, not scratch: the store is derived, so it may be
 			// rebuilt, but every verb must find it without being told where.
@@ -927,7 +927,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Policy { Operation, Write, Out, Check }) => {
-			let LandRoot = Resolve::Fn()?;
+			let LandRoot = Root::Fn()?;
 
 			let Operation = match Operation {
 				Some(Chosen) => Chosen,
@@ -945,7 +945,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Scopes) => {
-			let LandRoot = Resolve::Fn()?;
+			let LandRoot = Root::Fn()?;
 
 			let Resolved = crate::Policy::Load::Fn(&LandRoot)?;
 
@@ -1439,7 +1439,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Repository { Operation, DryRun, Name, Tree }) => {
-			let LandRoot = Resolve::Fn()?;
+			let LandRoot = Root::Fn()?;
 
 			// The operation acts on the repository the working directory is
 			// in, unless `--Tree` asks for every repository below the root.
@@ -1473,7 +1473,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Dangerous,
 			Install,
 		}) => {
-			let LandRoot = Resolve::Fn()?;
+			let LandRoot = Root::Fn()?;
 
 			let mut Resolved = crate::Policy::Load::Fn(&LandRoot)?;
 
@@ -1501,13 +1501,13 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Format { Only, DryRun }) => {
-			let LandRoot = Resolve::Fn()?;
+			let LandRoot = Root::Fn()?;
 
 			crate::Format::Run::Fn(&LandRoot, Only, DryRun)
 		},
 
 		Some(Enum::Codegen { Operation, DryRun, Check }) => {
-			let LandRoot = Resolve::Fn()?;
+			let LandRoot = Root::Fn()?;
 
 			let Changed =
 				crate::Codegen::Run::Fn(&LandRoot, Operation, DryRun || Check)?;
@@ -1524,7 +1524,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Documentation { Operation, Only, DryRun }) => {
-			let LandRoot = Resolve::Fn()?;
+			let LandRoot = Root::Fn()?;
 
 			let Operation = match Operation {
 				Some(Chosen) => Chosen,
@@ -1536,7 +1536,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Template { DryRun, Check, Out }) => {
-			let LandRoot = Resolve::Fn()?;
+			let LandRoot = Root::Fn()?;
 
 			let Changed = crate::Template::Run::Fn(
 				&LandRoot,
@@ -1564,7 +1564,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Dependency,
 			DryRun,
 		}) => {
-			let LandRoot = Resolve::Fn()?;
+			let LandRoot = Root::Fn()?;
 
 			crate::Derive::Run::Fn(
 				&LandRoot,
@@ -1585,7 +1585,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Property,
 			DryRun,
 		}) => {
-			let LandRoot = Resolve::Fn()?;
+			let LandRoot = Root::Fn()?;
 
 			crate::Script::Run::Fn(
 				&LandRoot,
@@ -1599,7 +1599,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Release { Version, From, To, DryRun, Apply }) => {
-			let LandRoot = Resolve::Fn()?;
+			let LandRoot = Root::Fn()?;
 
 			crate::Release::Plan::Fn(
 				&LandRoot,
@@ -1612,13 +1612,13 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Integration { Apply }) => {
-			let LandRoot = Resolve::Fn()?;
+			let LandRoot = Root::Fn()?;
 
 			crate::Integration::Fn(&LandRoot, Apply)
 		},
 
 		Some(Enum::List { Fork, Org, DryRun }) => {
-			let LandRoot = Resolve::Fn()?;
+			let LandRoot = Root::Fn()?;
 
 			match Fork {
 				true => crate::Inventory::Fork::Fn(&LandRoot, &Org, DryRun),
@@ -1632,7 +1632,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Test { Check, DryRun, Telemetry, Target }) => {
-			let LandRoot = Resolve::Fn()?;
+			let LandRoot = Root::Fn()?;
 
 			match Telemetry {
 				true => crate::Test::Telemetry::Fn(&LandRoot, &Target, DryRun),
@@ -1650,7 +1650,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			DryRun,
 			Apply,
 		}) => {
-			let LandRoot = Resolve::Fn()?;
+			let LandRoot = Root::Fn()?;
 
 			match Repository.is_empty() {
 				false => {
@@ -1683,7 +1683,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		Some(Enum::REPL { Store, Publish, Run }) => {
 			match (Publish, Run) {
 				(true, _) | (_, true) => {
-					let LandRoot = Resolve::Fn()?;
+					let LandRoot = Root::Fn()?;
 
 					match Run {
 						true => crate::Viewer::Publish::Run(&LandRoot),
@@ -1703,9 +1703,9 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Debug) => {
-			let LandRoot = Resolve::Fn()?;
+			let LandRoot = Root::Fn()?;
 
-			crate::Debug::Dump::Fn(&LandRoot)
+			crate::Debug::Fn(&LandRoot)
 		},
 
 		Some(Enum::Build { Argument }) => {
@@ -1719,7 +1719,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Run { Argument }) => {
-			crate::Run::CLI::Run::Fn(&Argument, Argument.Command.clone())
+			crate::Run::CLI::Fn(&Argument, Argument.Command.clone())
 		},
 
 		Some(Enum::Eliminate { Argument }) => {
@@ -1741,7 +1741,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Legacy { Command }) => {
-			let LandRoot = Resolve::Fn()?;
+			let LandRoot = Root::Fn()?;
 
 			let (Program, Args) = match Command.split_first() {
 				Some((Program, Args)) => (Program, Args),

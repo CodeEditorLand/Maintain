@@ -399,7 +399,7 @@ pub fn Run(
 /// runner, persist the `Step` rows, settle, derive and write the receipt,
 /// append the reduction and refresh the keys.
 pub fn Cli(DryRun:bool) -> crate::Runtime::Error::Result::Type<()> {
-	let Root = crate::Runtime::Root::Resolve::Fn()?;
+	let Root = crate::Runtime::Root::Fn()?;
 
 	let Knowledge = Root.join("Target/Knowledge.redb");
 

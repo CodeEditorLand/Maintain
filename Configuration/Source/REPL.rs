@@ -39,7 +39,7 @@ fn Store_Path(Store:Option<String>) -> Result<PathBuf, String> {
 		Some(Each) => Ok(PathBuf::from(Each)),
 
 		None => {
-			let LandRoot = crate::Runtime::Root::Resolve::Fn()
+			let LandRoot = crate::Runtime::Root::Fn()
 				.map_err(|_| String::from("resolve the Land root"))?;
 
 			Ok(LandRoot.join("Target").join("Knowledge.redb"))

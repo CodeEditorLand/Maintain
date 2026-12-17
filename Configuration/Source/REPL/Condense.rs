@@ -27,7 +27,7 @@ use bbtree::unsync::BBTreeMap;
 
 /// Regenerate `Element`'s projections, record the changed ones.
 pub fn Fn(Store:&Path, Element:&str, Predicate:&str) -> Result<(), String> {
-	let Root = M!(crate::Runtime::Root::Resolve::Fn() |> Text)?;
+	let Root = M!(crate::Runtime::Root::Fn() |> Text)?;
 
 	let Dir = match Element {
 		"Store" => Root.join("Shared").join("Store"),

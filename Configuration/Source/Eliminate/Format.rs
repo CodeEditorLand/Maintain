@@ -27,7 +27,7 @@ use crate::Runtime::Command::Pipe;
 /// Format `Source` with the Land blank rule and `rustfmt.toml`, or return
 /// `None`.
 pub fn Fn(Source:&str) -> Option<String> {
-	let Root = crate::Runtime::Root::Resolve::Fn().ok()?;
+	let Root = crate::Runtime::Root::Fn().ok()?;
 
 	let Config = Root.join("rustfmt.toml");
 
