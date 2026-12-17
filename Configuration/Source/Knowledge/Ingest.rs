@@ -32,7 +32,7 @@ use crate::{
 };
 
 /// The scope a store written by this verb declares.
-pub const SCOPE:&str = "global";
+pub const Scope:&str = "global";
 
 /// Ingest a fact, replacing the service table. Returns how many records were
 /// written.
@@ -89,7 +89,7 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 	let Metadata = Record::Metadata::Type {
 		Schema:Store::Service::SCHEMA.to_string(),
 
-		Scope:SCOPE.to_string(),
+		Scope:Scope.to_string(),
 
 		Derivation:format!("ingest:{}", Facts.display()),
 

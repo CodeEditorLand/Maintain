@@ -301,7 +301,7 @@ fn Evidence(
 	Status:&str,
 ) -> Type<()> {
 	let Value = Record::Receipt::Type {
-		Schema:Record::RECEIPT_SCHEMA.to_string(),
+		Schema:Record::ReceiptSchema.to_string(),
 
 		Attempt:Digest::Type::Fn(Projection.as_bytes()).Text().to_string(),
 

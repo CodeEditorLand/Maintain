@@ -112,7 +112,7 @@ fn Receipt(Root:&Path, Identities:&[&str]) {
 
 	for Each in Identities {
 		let Value = Record::Receipt::Type {
-			Schema:Record::RECEIPT_SCHEMA.to_string(),
+			Schema:Record::ReceiptSchema.to_string(),
 
 			Attempt:Attempt.clone(),
 

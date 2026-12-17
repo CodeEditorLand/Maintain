@@ -109,7 +109,7 @@ impl Struct {
 			None => {},
 		}
 
-		for Name in crate::Run::Environment::Workbench::NAMES {
+		for Name in crate::Run::Environment::Workbench::Names {
 			let Enabled = self
 				.EnvironmentVariables
 				.get(*Name)

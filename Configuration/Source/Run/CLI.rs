@@ -688,8 +688,8 @@ fn Dual(
 
 /// Whether a variable belongs to the run system.
 fn Relevant(Key:&str) -> bool {
-	if crate::Run::Environment::Resolve::SHELL_VARS.contains(&Key)
-		|| crate::Run::Environment::Workbench::NAMES.contains(&Key)
+	if crate::Run::Environment::Resolve::ShellVariables.contains(&Key)
+		|| crate::Run::Environment::Workbench::Names.contains(&Key)
 	{
 		return true;
 	}
@@ -712,7 +712,7 @@ fn Overrides(
 	match Workbench {
 		Some(Chosen) => {
 			// Clear every workbench flag, then set the chosen one.
-			for Name in crate::Run::Environment::Workbench::NAMES {
+			for Name in crate::Run::Environment::Workbench::Names {
 				Environment.remove(*Name);
 			}
 

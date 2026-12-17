@@ -79,7 +79,7 @@ use crate::{
 use super::Demand::Session;
 
 /// The derivation name every record this module writes carries.
-const DERIVATION:&str = "Query::Exchange";
+const Derivation:&str = "Query::Exchange";
 
 /// A refusal reason.
 fn Error(Cause:impl std::fmt::Display) -> Enum {
@@ -124,7 +124,7 @@ fn ReadRecord<T:serde::de::DeserializeOwned + Serialize>(
 
 	let Database = Reader::Fn(&Path, ScopeName)?;
 
-	match Database.Metadata().Derivation.as_str() == DERIVATION {
+	match Database.Metadata().Derivation.as_str() == Derivation {
 		true => {},
 
 		false => {
@@ -245,7 +245,7 @@ fn Commit<T:Serialize + serde::de::DeserializeOwned>(
 
 			Scope:ScopeName.Text().to_owned(),
 
-			Derivation:DERIVATION.to_owned(),
+			Derivation:Derivation.to_owned(),
 
 			Projection:SCHEMA.to_owned(),
 		};

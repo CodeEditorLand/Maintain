@@ -91,7 +91,7 @@ fn ApplyTemplateDefaults(Environment:&mut HashMap<String, String>) {
 /// The shell variables the build system owns, read by every run-side
 /// consumer from this one list; the workbench flags come from the workbench
 /// registry.
-pub const SHELL_VARS:&[&str] = &[
+pub const ShellVariables:&[&str] = &[
 	"Bundle",
 	"Clean",
 	"Compile",
@@ -112,7 +112,7 @@ pub const SHELL_VARS:&[&str] = &[
 
 /// Merge the shell variables the build system owns, the second layer.
 fn MergeShellEnvironment(Environment:&mut HashMap<String, String>) {
-	for Variable in SHELL_VARS
+	for Variable in ShellVariables
 		.iter()
 		.copied()
 		.chain(super::Workbench::NAMES.iter().copied())
