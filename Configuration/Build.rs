@@ -87,9 +87,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	// The package version stays Cargo's. It is read here only so a manifest
 	// that states no version is refused at build time rather than at release
 	// time.
-	toml::from_str::<Manifest>(&std::fs::read_to_string("Cargo.toml")?)?
-		.package
-		.version;
+	let Package_Manifest:toml::Value =
+		toml::from_str(&std::fs::read_to_string("Cargo.toml")?)?;
+
+	Package_Manifest
+		.get("package")
+		.and_then(|Each| Each.get("version"))
+		.and_then(|Each| Each.as_str())
+		.ok_or("Cargo.toml has no package.version")?;
 
 	Directives.Emit()?;
 
