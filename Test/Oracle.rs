@@ -120,7 +120,7 @@ fn EveryTopLevelDeclarationKindIsReported() {
 
 	assert_eq!(Named(&Report, "MainContext").Kind, Oracle::Kind::Variable);
 
-	assert_eq!(Report.Schema, "NEIL.Oracle/2");
+	assert_eq!(Report.Schema, "Maintain.Oracle/2");
 
 	assert_eq!(Report.Status, "ObservedSyntaxPlusSameFileHeritage");
 

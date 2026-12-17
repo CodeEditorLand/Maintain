@@ -96,7 +96,7 @@ use sha2::{Digest, Sha256};
 use walkdir::WalkDir;
 
 /// The report's schema name. Bumped when a consumer must change.
-pub const Schema:&str = "NEIL.Oracle/2";
+pub const Schema:&str = "Maintain.Oracle/2";
 
 /// What the report observed, and how far it got.
 pub const Observed:&str = "ObservedSyntaxPlusSameFileHeritage";
