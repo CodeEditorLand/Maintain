@@ -2,7 +2,7 @@
 //!
 //! ## What this is
 //!
-//! The strict-JSON reader for one `package.json`. `Entries`, `SetVersion`
+//! The strict-JSON reader for one `package.json`. `Entry`, `SetVersion`
 //! and `Write` are the reader's companions: the flattened declarations, the
 //! one-value edit, and the serialisation back to disk.
 //!
@@ -32,7 +32,7 @@ use crate::{
 	Runtime::Error::{Enum, Result::Type},
 };
 
-pub mod Entries;
+pub mod Entry;
 
 pub mod SetVersion;
 

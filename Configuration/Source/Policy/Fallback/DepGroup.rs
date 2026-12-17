@@ -1,4 +1,4 @@
-//! # Policy::Fallback::DepGroups
+//! # Policy::Fallback::DepGroup
 //!
 //! ## What this is
 //!

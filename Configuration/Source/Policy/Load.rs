@@ -34,7 +34,7 @@ use serde_json::Value;
 use crate::{
 	Policy::Fallback::{
 		Concurrency,
-		DepGroups,
+		DepGroup,
 		Exclude,
 		ExpandVersions,
 		IgnoreRustVersion,
@@ -132,7 +132,7 @@ fn Base() -> crate::Policy::Struct {
 		},
 
 		NPM:crate::Policy::NPM::Struct {
-			DepGroups:Gather(&DepGroups::Const),
+			DepGroups:Gather(&DepGroup::Const),
 
 			Concurrency:Concurrency::Const,
 

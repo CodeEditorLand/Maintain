@@ -1,4 +1,4 @@
-//! # Repository::Transport::Promisors: the anonymous promisor remotes
+//! # Repository::Transport::Promisor: the anonymous promisor remotes
 //!
 //! ## What this is
 //!

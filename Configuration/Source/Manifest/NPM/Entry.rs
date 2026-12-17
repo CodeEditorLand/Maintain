@@ -1,4 +1,4 @@
-//! # Manifest::NPM::Entries: every declared dependency of one package
+//! # Manifest::NPM::Entry: every declared dependency of one package
 //!
 //! ## What this is
 //!

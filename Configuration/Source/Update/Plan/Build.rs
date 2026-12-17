@@ -636,7 +636,7 @@ fn NPMWrites(
 
 	// `ncu` writes the versions it resolves, so the only decision left
 	// here is which packages the policy refuses to let it move.
-	for Entry in NPM::Entries::Fn(&Package) {
+	for Entry in NPM::Entry::Fn(&Package) {
 		Record(Resolved, Target, &Entry.Name, true, Out);
 	}
 }

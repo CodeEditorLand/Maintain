@@ -32,7 +32,7 @@
 
 use crate::Runtime::Error::{Enum, Result::Type};
 
-pub mod Promisors;
+pub mod Promisor;
 
 /// Rewrite every GitHub HTTPS URL of `Target`'s remotes onto `ssh://`.
 pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
@@ -48,7 +48,7 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 		.map(|Name| Name.to_string())
 		.collect();
 
-	let Promisors = Promisors::Fn(&Handle)?;
+	let Promisors = Promisor::Fn(&Handle)?;
 
 	if Names.is_empty() && Promisors.is_empty() {
 		return Ok("no remotes, left alone".to_string());

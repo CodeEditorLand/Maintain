@@ -27,7 +27,7 @@
 
 pub mod Concurrency;
 
-pub mod DepGroups;
+pub mod DepGroup;
 
 pub mod Exclude;
 
