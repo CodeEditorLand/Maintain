@@ -568,7 +568,7 @@ fn Resolve_Flag(Store:&Path, Flag:&str) -> Result<(), String> {
 				 (subscribed={Subscribed}); known flags: {}",
 				Capabilities
 					.iter()
-					.map(|Each| format!("land_cap_{}", Each.Feature))
+					.map(|Each| Backplane::Cfg::Capability_Name(&Each.Feature))
 					.collect::<Vec<_>>()
 					.join(", ")
 			)

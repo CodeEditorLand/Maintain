@@ -45,6 +45,8 @@
 //!
 //! Schema index: `Library` declares the bounded contexts of the crate.
 
+pub mod Assembly;
+
 #[macro_use]
 pub mod Lexeme;
 

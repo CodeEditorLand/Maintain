@@ -1100,7 +1100,7 @@ pub(crate) fn Dispatch(
 				.map(|Each| Each.State.clone())
 				.unwrap_or_else(|| String::from("absent"));
 
-			let Flag = format!("land_cap_{}", One.Feature);
+			let Flag = Backplane::Cfg::Capability_Name(&One.Feature);
 
 			let Subscribed = M!(Store::Subscription::Read(&Path) |> Default)
 				.iter()
