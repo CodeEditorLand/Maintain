@@ -178,6 +178,66 @@ fn Write_Contract(Context:&Context, Text:&str) -> Result<(), String> {
 	})
 }
 
+/// Modifier words that the member extractor may record as a member's name.
+const MODIFIERS:&[&str] = &[
+	"async",
+	"static",
+	"get",
+	"set",
+	"public",
+	"private",
+	"protected",
+	"readonly",
+	"declare",
+	"abstract",
+	"override",
+];
+
+/// The member's real name: when the extractor recorded a modifier word
+/// (`async`, `get`, ...) as the name, the name is the next identifier in the
+/// signature.
+fn Member_Name(Member:&Store::Schema::Member) -> String {
+	let Name = Member.Name.trim();
+
+	if !MODIFIERS.contains(&Name) {
+		return Name.to_string();
+	}
+
+	let mut Rest = Member.Signature.trim();
+
+	loop {
+		let mut Changed = false;
+
+		for Word in MODIFIERS {
+			if let Some(Tail) = Rest.strip_prefix(Word) {
+				if Tail.starts_with(' ') || Tail.starts_with('\t') {
+					Rest = Tail.trim_start();
+
+					Changed = true;
+				}
+			}
+		}
+
+		if !Changed {
+			break;
+		}
+	}
+
+	let End = Rest
+		.find(|Each:char| {
+			!(Each.is_ascii_alphanumeric() || Each == '_' || Each == '$')
+		})
+		.unwrap_or(Rest.len());
+
+	let Found = &Rest[..End];
+
+	match Found.is_empty() {
+		true => Name.to_string(),
+
+		false => Found.to_string(),
+	}
+}
+
 /// Whether a schema member belongs on the public service contract: private,
 /// protected and `declare` members and constructors are left out.
 fn Visible(Member:&Store::Schema::Member) -> bool {
@@ -235,17 +295,19 @@ fn Contract(Context:&Context) -> Result<Outcome, String> {
 					continue;
 				}
 
+				let Name = Member_Name(Member);
+
 				match Member.Kind.as_str() {
 					"method" | "construct" | "call" | "index" => {
-						if Seen.contains(&Member.Name) {
+						if Seen.contains(&Name) {
 							continue;
 						}
 
-						Seen.push(Member.Name.clone());
+						Seen.push(Name.clone());
 
 						Out.push_str(&format!(
 							"	fn {}(&self); // {}\n",
-							Ident(&Member.Name),
+							Ident(&Name),
 							Member
 								.Signature
 								.chars()
@@ -255,15 +317,15 @@ fn Contract(Context:&Context) -> Result<Outcome, String> {
 					},
 
 					"property" => {
-						if Seen.contains(&Member.Name) {
+						if Seen.contains(&Name) {
 							continue;
 						}
 
-						Seen.push(Member.Name.clone());
+						Seen.push(Name.clone());
 
 						Out.push_str(&format!(
 							"	// property {}: {}\n",
-							Member.Name,
+							Name,
 							Member
 								.Signature
 								.chars()

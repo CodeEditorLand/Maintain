@@ -610,6 +610,13 @@ fn contract_renders_a_trait_from_the_boundary_schema_members() {
 
 					Signature:String::from("private getLoggerEntry(id: string)"),
 				},
+				Store::Schema::Member {
+					Name:String::from("async"),
+
+					Kind:String::from("method"),
+
+					Signature:String::from("async download(resource: URI)"),
+				},
 			],
 
 			Holes:Vec::new(),
@@ -638,13 +645,23 @@ fn contract_renders_a_trait_from_the_boundary_schema_members() {
 	let Written = std::fs::read_to_string(Root.join("Target/Substitute/Contract.rs"))
 		.expect("writes Contract.rs");
 
-	assert!(Written.contains("boundary schemas: 1 schema(s), 4 member(s)"));
+	assert!(Written.contains("boundary schemas: 1 schema(s), 5 member(s)"));
 
 	assert!(Written.contains("pub trait ITerminal {"));
 
 	assert!(
 		!Written.contains("getLoggerEntry"),
 		"a private member is left out of the public contract"
+	);
+
+	assert!(
+		Written.contains("fn download(&self);"),
+		"a modifier recorded as the member name resolves to the real name in the signature"
+	);
+
+	assert!(
+		!Written.contains("fn async(&self);"),
+		"the modifier word is not rendered as a method name"
 	);
 
 	assert_eq!(
