@@ -248,3 +248,56 @@ fn contract_renders_the_pilot_contract_from_the_editor_plan() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
+
+#[test]
+fn lower_renders_the_provider_from_the_contract() {
+	let Root = std::env::temp_dir().join(format!(
+		"maintain-substitute-lower-{}",
+		std::process::id()
+	));
+
+	let _ = std::fs::remove_dir_all(&Root);
+
+	std::fs::create_dir_all(Root.join("Target/Substitute")).expect("scratch directory");
+
+	let mut Fixture = Context();
+
+	Fixture.Root = Root.clone();
+
+	let Handler = Substitute::Handler_For("lower").expect("lower handler");
+
+	let Cause = match Handler(&Fixture) {
+		Ok(_) => panic!("the contract file is absent"),
+
+		Err(Cause) => Cause,
+	};
+
+	assert!(
+		Cause.contains("contract file is absent"),
+		"the refusal names the absent contract, got: {Cause}"
+	);
+
+	let Contract = "// generated\n\npub struct Position {\n	pub lineNumber: u32,\n}\n// operation Position::with\n// operation Position::delta\n";
+
+	std::fs::write(Root.join("Target/Substitute/Contract.rs"), Contract)
+		.expect("writes the contract");
+
+	let Outcome = Handler(&Fixture).expect("renders the provider");
+
+	assert_eq!(Outcome.Command, "Lower::Provider");
+
+	assert_eq!(Outcome.Gate, "contract present");
+
+	let Written = std::fs::read_to_string(Root.join("Target/Substitute/Provider.rs"))
+		.expect("writes the provider");
+
+	assert!(Written.contains("impl Position {"));
+
+	assert!(Written.contains("pub fn with(&self) { todo!(\"Position::with\") }"));
+
+	assert!(Written.contains("pub fn delta(&self)"));
+
+	assert_eq!(Outcome.Digest, Store::Model::Digest_Of(&Written));
+
+	let _ = std::fs::remove_dir_all(&Root);
+}
