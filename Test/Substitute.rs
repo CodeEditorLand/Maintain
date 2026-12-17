@@ -244,6 +244,13 @@ fn contract_renders_the_pilot_contract_from_the_editor_plan() {
 
 	assert!(Written.contains("pub struct Position"));
 
+	assert!(
+		Written.contains("contract for terminalService@vs/terminal.ts"),
+		"the contract names the service it belongs to"
+	);
+
+	assert!(Written.contains("// boundary schemas: 0"));
+
 	assert!(Written.contains("pub lineNumber: u32"));
 
 	assert!(Written.contains("pub column: u32"));
