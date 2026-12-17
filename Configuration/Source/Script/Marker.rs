@@ -35,7 +35,7 @@ use crate::Runtime::Error::{Enum, Result::Type};
 
 /// Clean the output cache when the profile changed.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
-	let Marker = LandRoot.join("Element/Output/Target/.LastProfile");
+	let Marker = LandRoot.join("Element/Rest/Target/.LastProfile");
 
 	let Last = match fs::read_to_string(&Marker) {
 		Ok(Text) => Text.trim().to_string(),
@@ -46,13 +46,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	let Current = M!(std::env::var("PROFILE") |> Default);
 
 	if Last != Current {
-		println!("marker\tprofile\t{} -> {}", Last, Current);
+		println!("marker	profile	{} -> {}", Last, Current);
 
-		Remove(&LandRoot.join("Element/Output/Configuration"), DryRun)?;
+		Remove(&LandRoot.join("Element/Rest/Target/Microsoft"), DryRun)?;
 
-		Remove(&LandRoot.join("Element/Output/Target/Microsoft"), DryRun)?;
-
-		Create(&LandRoot.join("Element/Output/Target"), DryRun)?;
+		Create(&LandRoot.join("Element/Rest/Target"), DryRun)?;
 
 		Write(&Marker, &Current, DryRun)?;
 	}
@@ -62,16 +60,14 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 	if Electron {
 		let Workbench = LandRoot.join(concat!(
-			"Element/Output/Target/Microsoft/VSCode/vs/workbench/",
+			"Element/Rest/Target/Microsoft/VSCode/out/vs/workbench/",
 			"workbench.desktop.main.js",
 		));
 
 		if !Workbench.is_file() {
-			println!("marker\telectron\tdesktop workbench missing");
+			println!("marker	electron	desktop workbench missing");
 
-			Remove(&LandRoot.join("Element/Output/Configuration"), DryRun)?;
-
-			Remove(&LandRoot.join("Element/Output/Target/Microsoft"), DryRun)?;
+			Remove(&LandRoot.join("Element/Rest/Target/Microsoft"), DryRun)?;
 		}
 	}
 

@@ -148,18 +148,6 @@ pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> Type<()> {
 				Failed += Fail;
 			},
 
-			"output" | "Output" => {
-				let (Each, Fail) = Bundle(
-					"Output",
-					&LandRoot.join("Element/Output/Configuration"),
-					DryRun,
-				)?;
-
-				Checked += Each;
-
-				Failed += Fail;
-			},
-
 			"worker" | "Worker" => {
 				let (Each, Fail) = Bundle(
 					"Worker",

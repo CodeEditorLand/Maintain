@@ -10,7 +10,7 @@
 //!
 //! Every TypeScript consumer used to import a generated module instead of
 //! hardcoding a product string, and the same document also had to sit beside
-//! the Mountain, Sky and Output builds that read it at run time. One pass
+//! the Mountain and Sky builds that read it at run time. One pass
 //! answers both needs: it renders the typed constants from the document, and
 //! it copies the document to every target the builds expect. Keeping the two
 //! in one module means the constants and the copies cannot disagree about
@@ -46,12 +46,11 @@ use super::Struct;
 /// The one generated TypeScript module.
 const Types:&str = "Element/Sky/Source/Function/Generated/ProductIdentity.ts";
 
-/// The six files every Element reads at run time.
-const Destination:[&str; 6] = [
+/// The five files every Element reads at run time.
+const Destination:[&str; 5] = [
 	"Element/Mountain/Target/release/product.json",
 	"Element/Mountain/Target/debug/product.json",
 	"Element/Sky/Target/product.json",
-	"Element/Output/Target/product.json",
 	"Target/release/product.json",
 	"Target/debug/product.json",
 ];

@@ -13,7 +13,7 @@
 //! sourced when `Clean=true`. The shell wiped the TypeScript generated
 //! trees, recovered the Rust generated directories `tonic-prost` needs to
 //! exist, bumped every `.proto` mtime so `cargo` reruns each `build.rs`,
-//! and wiped the Output and Sky trees that would otherwise keep last
+//! and wiped the compiled VS Code and Sky trees that would otherwise keep last
 //! build's polyfilled bytes. Each of those is a file operation, so the
 //! native form is a list of paths and a walk, not a second shell.
 //!
@@ -60,9 +60,11 @@ const Scripts:[&str; 2] = [
 	"Element/Cocoon/Configuration/Codegen",
 ];
 
-/// The Output and Sky trees the shell wiped.
-const Output:[&str; 2] =
-	["Element/Output/Target", "Element/Sky/Target/Static/Application/vs"];
+/// The compiled VS Code and Sky trees the shell wiped.
+const Output:[&str; 2] = [
+	"Element/Rest/Target/Microsoft/VSCode",
+	"Element/Sky/Target/Static/Application/vs",
+];
 
 /// Wipe every generated artefact before a clean build.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {

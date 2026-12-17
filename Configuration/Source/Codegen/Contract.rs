@@ -44,12 +44,9 @@ const Source:&str = "Dependency/Microsoft/Dependency/Editor/src/vs/platform/\
 
 /// The consumer directories the generated module is placed in.
 ///
-/// Both are ignored by their Element's `.gitignore`, so the projection is
+/// The directory is ignored by its Element's `.gitignore`, so the projection is
 /// generated content that a build regenerates rather than tracked source.
-const Consumers:[&str; 2] = [
-	"Element/Wind/Source/Service/Generated",
-	"Element/Output/Source/Service/Generated",
-];
+const Consumers:[&str; 1] = ["Element/Wind/Source/Service/Generated"];
 
 /// Extract the operation and write its Plan.
 ///
