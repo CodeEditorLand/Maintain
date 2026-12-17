@@ -1590,7 +1590,9 @@ pub(crate) fn Execute(
 }
 
 /// The tier-dependent Tauri configuration shape, resolved before the CLI
-/// starts: `TierSchemeAssets` selects `frontendDist` and the resource map.
+/// starts: `TierSchemeAssets` selects the host (`Tauri` on disk, `Tauri-Embed`
+/// embedded) whose `Host` and `Host_Entry` records give `frontendDist` and
+/// the resource map.
 fn TauriConfigOverride(Environment:&HashMap<String, String>) -> Option<String> {
 	let Cwd = std::env::current_dir().ok()?;
 
@@ -1626,68 +1628,52 @@ fn TauriConfigOverride(Environment:&HashMap<String, String>) -> Option<String> {
 		|> Or_Else(|| M!(Resolved |> Key("Variant") |> Clone))
 		|> Default);
 
-	let mut Resources = serde_json::Map::new();
+	let Host = match Disk {
+		true => "Tauri",
 
-	let mut Put = |From:&str, To:String| {
-		Resources.insert(From.to_string(), serde_json::Value::String(To));
+		false => "Tauri-Embed",
 	};
 
-	Put(
-		"../Cocoon/Target/Bootstrap/Implementation/Cocoon",
-		String::from("Cocoon/Target/Bootstrap/Implementation/Cocoon"),
-	);
+	let Knowledge = Cwd.join("Target/Knowledge.redb");
 
-	Put(
-		"../Rest/Target/Microsoft/VSCode/extensions.manifest.json",
-		String::from("extensions.manifest.json"),
-	);
+	let Hosts = Store::Host::Read(&Knowledge).ok()?;
 
-	Put("../Sky/Target/product.json", String::from("product.json"));
+	let HostRow = Hosts.into_iter().find(|Each| Each.Id == Host)?;
 
-	Put("Proto/Vine.proto", String::from("MountainRoute/Proto/Vine.proto"));
+	let mut Resources = serde_json::Map::new();
 
-	Put(
-		"scripts/cocoon/bootstrap-fork.js",
-		String::from("scripts/cocoon/bootstrap-fork.js"),
-	);
-
-	for Name in ["Favicon", "Isolation", "Manifest.json"] {
-		if !Variant.is_empty() && Variant != Name {
+	for Entry in Store::HostEntry::Read(&Knowledge).ok()? {
+		if Entry.Host != Host || Entry.Mode != "Disk" {
 			continue;
 		}
 
-		Put(&format!("../Sky/Target/{Name}"), Name.to_string());
+		// A named variant places only its own Sky/Target entry.
+		if !Variant.is_empty()
+			&& matches!(Entry.To.as_str(), "Favicon" | "Isolation" | "Manifest.json")
+			&& Entry.To != Variant
+		{
+			continue;
+		}
+
+		// Tauri resolves resource keys relative to `Element/Mountain`, where
+		// `tauri.conf.json` lives; the record holds the repo-relative address.
+		let Key = match Entry.From.strip_prefix("Element/Mountain/") {
+			Some(Rest) => Rest.to_string(),
+
+			None => match Entry.From.strip_prefix("Element/") {
+				Some(Rest) => format!("../{}", Rest),
+
+				None => Entry.From.clone(),
+			},
+		};
+
+		Resources.insert(Key, serde_json::Value::String(Entry.To));
 	}
 
-	if Disk {
-		Put("../Sky/Target/_astro", String::from("_astro"));
+	let FrontendDist = match HostRow.FrontendDist.is_empty() {
+		true => serde_json::Value::Null,
 
-		Put("../Sky/Target/index.html", String::from("index.html"));
-
-		Put(
-			"../Rest/Target/Microsoft/VSCode/out/vs",
-			String::from("Static/Application/vs"),
-		);
-
-		Put(
-			"../Rest/Target/Microsoft/VSCode/extensions",
-			String::from("Static/Application/extensions"),
-		);
-
-		Put("../Worker/Target/Worker.js", String::from("Worker.js"));
-
-		Put(
-			"../Rest/Target/Microsoft/VSCode/node_modules.asar",
-			String::from("Static/Application/node_modules.asar"),
-		);
-	}
-
-	drop(Put);
-
-	let FrontendDist = if Disk {
-		serde_json::Value::Null
-	} else {
-		serde_json::Value::String(String::from("../Sky/Target"))
+		false => serde_json::Value::String(HostRow.FrontendDist),
 	};
 
 	let Config = serde_json::json!({
