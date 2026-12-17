@@ -317,7 +317,7 @@ fn Build_Round_Trip() -> Result<(), String> {
 		.Set("KEY", "VALUE")
 		.Flag("alpha")
 		.Value("mode", "fast")
-		.Check("land_cap_gate")
+		.Check(&Backplane::Cfg::Capability_Name("gate"))
 		.Warn("gate build");
 
 	Build.Validate()?;

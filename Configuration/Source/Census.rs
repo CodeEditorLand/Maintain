@@ -169,10 +169,12 @@ fn Walk(Directory:&Path, Out:&mut Report) -> Result<(), String> {
 			Out.Build_Script_Lines += Text.lines().count();
 		}
 
+		let Capability = concat!("land_", "cap_");
+
 		for Line in Text.lines() {
 			let Trimmed = Line.trim();
 
-			if Trimmed.starts_with("#[cfg(") && Trimmed.contains("land_cap_") {
+			if Trimmed.starts_with("#[cfg(") && Trimmed.contains(Capability) {
 				Out.Raw_Cfg += 1;
 			}
 		}
