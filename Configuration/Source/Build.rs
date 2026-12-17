@@ -36,6 +36,8 @@ pub mod Error;
 
 pub mod Export;
 
+pub mod Infer;
+
 pub mod Fallback;
 
 pub mod Guard;

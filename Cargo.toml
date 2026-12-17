@@ -111,6 +111,10 @@ path = "Test/Format/Generated.rs"
 name = "Export"
 path = "Test/Export.rs"
 
+[[test]]
+name = "Infer"
+path = "Test/Infer.rs"
+
 [build-dependencies]
 Backplane = { workspace = true }
 FactoryMacro = { workspace = true }

@@ -777,6 +777,14 @@ pub enum Enum {
 		Argument:crate::CLI::Build::Struct,
 	},
 
+	/// Run the inference procedure (`Procedure/Infer`), or print its plan.
+	#[command(name = "Infer")]
+	Infer {
+		/// Print the inferred plan and change nothing.
+		#[arg(long = "DryRun")]
+		DryRun:bool,
+	},
+
 	/// Start the development server, or run its configuration CLI.
 	#[command(name = "Run")]
 	Run {
