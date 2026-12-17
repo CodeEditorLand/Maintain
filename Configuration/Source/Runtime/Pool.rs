@@ -158,7 +158,9 @@ where
 	let Failure:Arc<Mutex<Option<Enum>>> = Arc::new(Mutex::new(None));
 
 	let Some(Runtime) = Runtime() else {
-		return Err(Enum::Refused("pool: tokio runtime unavailable".to_string()));
+		return Err(Enum::Refused(
+			"pool: tokio runtime unavailable".to_string(),
+		));
 	};
 
 	Runtime.block_on(async {
@@ -312,10 +314,7 @@ fn Rayon() -> Option<&'static rayon::ThreadPool> {
 	static POOL:OnceLock<Option<rayon::ThreadPool>> = OnceLock::new();
 
 	POOL.get_or_init(|| {
-		rayon::ThreadPoolBuilder::new()
-			.num_threads(Limit())
-			.build()
-			.ok()
+		rayon::ThreadPoolBuilder::new().num_threads(Limit()).build().ok()
 	})
 	.as_ref()
 }
