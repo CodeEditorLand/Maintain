@@ -159,13 +159,17 @@ fn Ident(Name:&str) -> String {
 fn Write_Contract(Context:&Context, Text:&str) -> Result<(), String> {
 	let At = Context.Root.join("Target/Substitute/Contract.rs");
 
-	if let Some(Parent) = At.parent() {
-		std::fs::create_dir_all(Parent).map_err(|Cause| {
-			format!(
-				"contract refused: cannot create `{}`: {Cause}",
-				Parent.display()
-			)
-		})?;
+	match At.parent() {
+		Some(Parent) => {
+			std::fs::create_dir_all(Parent).map_err(|Cause| {
+				format!(
+					"contract refused: cannot create `{}`: {Cause}",
+					Parent.display()
+				)
+			})?;
+		},
+
+		None => {},
 	}
 
 	std::fs::write(&At, Text).map_err(|Cause| {
