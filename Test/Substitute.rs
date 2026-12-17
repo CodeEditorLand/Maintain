@@ -643,3 +643,47 @@ fn contract_renders_a_trait_from_the_boundary_schema_members() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
+
+#[test]
+fn lower_renders_a_provider_impl_for_a_trait_contract() {
+	let Root = std::env::temp_dir().join(format!(
+		"maintain-substitute-lower-trait-{}",
+		std::process::id()
+	));
+
+	let _ = std::fs::remove_dir_all(&Root);
+
+	std::fs::create_dir_all(Root.join("Target/Substitute")).expect("scratch directory");
+
+	let Contract = "// generated\n\npub trait ILoggerService {\n	fn \
+	                createLogger(&self); // createLogger(...)\n	fn \
+	                getLogger(&self); // getLogger(...)\n}\n";
+
+	std::fs::write(Root.join("Target/Substitute/Contract.rs"), Contract)
+		.expect("writes contract");
+
+	let mut Fixture = Context();
+
+	Fixture.Root = Root.clone();
+
+	let Handler = Substitute::Handler_For("lower").expect("lower handler");
+
+	let Outcome = Handler(&Fixture).expect("renders the provider");
+
+	let Written = std::fs::read_to_string(Root.join("Target/Substitute/Provider.rs"))
+		.expect("writes provider");
+
+	assert!(Written.contains("pub struct ILoggerServiceProvider;"));
+
+	assert!(Written.contains("impl ILoggerService for ILoggerServiceProvider {"));
+
+	assert!(Written.contains(
+		"fn createLogger(&self) { todo!(\"ILoggerService::createLogger\") }"
+	));
+
+	assert!(Written.contains("fn getLogger(&self) { todo!(\"ILoggerService::getLogger\") }"));
+
+	assert_eq!(Outcome.Digest, Store::Model::Digest_Of(&Written));
+
+	let _ = std::fs::remove_dir_all(&Root);
+}

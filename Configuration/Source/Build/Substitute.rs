@@ -12,8 +12,9 @@
 //! consumer mix; `contract` renders the pilot contract (the lowered `Editor`
 //! plan types as Rust structs + operation comments) into
 //! `Target/Substitute/Contract.rs`; `lower` renders the provider skeleton
-//! (`impl` per struct with a `todo!()` method per operation) into
-//! `Target/Substitute/Provider.rs`; `wire` finds the channels that reach the
+//! (`impl` per struct with a `todo!()` method per operation, and a
+//! `<Trait>Provider` struct with `impl <Trait> for <Trait>Provider` per trait
+//! contract) into `Target/Substitute/Provider.rs`; `wire` finds the channels that reach the
 //! service through `Channel::Reach` and renders the wiring note into
 //! `Target/Substitute/Wire.rs`, or - when no channel reaches a node-declared
 //! service that has node consumers - renders the in-process wiring note
@@ -381,6 +382,8 @@ fn Lower(Context:&Context) -> Result<Outcome, String> {
 
 	let mut Types:Vec<String> = Vec::new();
 
+	let mut Traits:Vec<(String, Vec<String>)> = Vec::new();
+
 	let mut Operations:Vec<(String, String)> = Vec::new();
 
 	for Line in Text.lines() {
@@ -396,6 +399,48 @@ fn Lower(Context:&Context) -> Result<Outcome, String> {
 
 				if !Name.is_empty() && !Types.iter().any(|Each| Each == Name) {
 					Types.push(Name.to_string());
+				}
+			},
+
+			None => {},
+		}
+
+		match Trimmed.strip_prefix("pub trait ") {
+			Some(Rest) => {
+				let Name = Rest
+					.split(|Each:char| Each == ' ' || Each == '{')
+					.next()
+					.unwrap_or("")
+					.trim();
+
+				if !Name.is_empty() {
+					Traits.push((Name.to_string(), Vec::new()));
+				}
+			},
+
+			None => {},
+		}
+
+		match Trimmed.strip_prefix("fn ") {
+			Some(Rest) => {
+				match Rest.split_once('(') {
+					Some((Method, _)) => {
+						let Method = Method.trim();
+
+						match Traits.last_mut() {
+							Some(Last) => {
+								if !Method.is_empty()
+									&& !Last.1.iter().any(|Each| Each == Method)
+								{
+									Last.1.push(Method.to_string());
+								}
+							},
+
+							None => {},
+						}
+					},
+
+					None => {},
 				}
 			},
 
@@ -421,9 +466,9 @@ fn Lower(Context:&Context) -> Result<Outcome, String> {
 		}
 	}
 
-	if Types.is_empty() {
+	if Types.is_empty() && Traits.is_empty() {
 		return Err(String::from(
-			"lower refused: contract carries no pub struct",
+			"lower refused: contract carries no pub struct or pub trait",
 		));
 	}
 
@@ -441,6 +486,20 @@ fn Lower(Context:&Context) -> Result<Outcome, String> {
 
 			Out.push_str(&format!(
 				"	pub fn {Operation}(&self) {{ todo!(\"{Name}::{Operation}\") }}\n"
+			));
+		}
+
+		Out.push_str("}\n\n");
+	}
+
+	for (Name, Methods) in &Traits {
+		Out.push_str(&format!("pub struct {Name}Provider;\n\n"));
+
+		Out.push_str(&format!("impl {Name} for {Name}Provider {{\n"));
+
+		for Method in Methods {
+			Out.push_str(&format!(
+				"	fn {Method}(&self) {{ todo!(\"{Name}::{Method}\") }}\n"
 			));
 		}
 
