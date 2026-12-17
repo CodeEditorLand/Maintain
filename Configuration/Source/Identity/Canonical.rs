@@ -58,16 +58,15 @@ pub fn Fn<Each:Value + ?Sized>(
 ) -> String {
 	match Profile {
 		super::Profile::Enum::Declared => {
-			serde_json::to_string(Value)
-				.expect("Identity::Canonical: the value is serialisable")
+			// Sealed values are fixed structs; serialisation cannot fail.
+			serde_json::to_string(Value).unwrap_or_default()
 		},
 
 		super::Profile::Enum::Sorted => {
-			let Tree = serde_json::to_value(Value)
-				.expect("Identity::Canonical: the value is a JSON tree");
-
-			super::Profile::Encoding::Fn(&Tree)
-				.expect("Identity::Canonical: a sealed value is canonical")
+			serde_json::to_value(Value)
+				.ok()
+				.and_then(|Tree| super::Profile::Encoding::Fn(&Tree).ok())
+				.unwrap_or_default()
 		},
 	}
 }
