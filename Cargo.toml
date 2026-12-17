@@ -92,6 +92,7 @@ name = "Generated"
 path = "Test/Format/Generated.rs"
 
 [build-dependencies]
+Backplane = { workspace = true }
 FactoryMacro = { workspace = true }
 
 git2 = { workspace = true }
