@@ -25,6 +25,6 @@
 
 pub mod Fork;
 
-pub mod Manifests;
+pub mod Manifest;
 
 pub mod Row;

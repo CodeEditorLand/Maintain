@@ -1,4 +1,4 @@
-//! # Knowledge::Duplicates: two names for one thing
+//! # Knowledge::Duplicate: two names for one thing
 //!
 //! ## What this is
 //!

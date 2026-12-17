@@ -1,4 +1,4 @@
-//! # Repository::Merge::Conflicts: how many paths the index reports
+//! # Repository::Merge::Conflict: how many paths the index reports
 //!
 //! ## What this is
 //!

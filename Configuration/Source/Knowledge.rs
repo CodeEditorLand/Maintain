@@ -38,7 +38,7 @@ pub mod Ask;
 
 pub mod Claim;
 
-pub mod Duplicates;
+pub mod Duplicate;
 
 pub mod Ingest;
 

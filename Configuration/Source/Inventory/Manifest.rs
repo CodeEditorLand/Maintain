@@ -1,4 +1,4 @@
-//! # Inventory::Manifests: every crate and package, with its identity
+//! # Inventory::Manifest: every crate and package, with its identity
 //!
 //! ## What this is
 //!

@@ -37,7 +37,7 @@ use crate::Runtime::{
 };
 use ::Report::Word;
 
-pub mod Conflicts;
+pub mod Conflict;
 
 pub mod Parent;
 
@@ -209,7 +209,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 				Word::Upstream,
 				&format!(
 					"{} conflicted path(s) - merge abandoned",
-					Conflicts::Fn(&Mut)
+					Conflict::Fn(&Mut)
 				),
 			);
 

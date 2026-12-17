@@ -422,7 +422,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			});
 
 			let Groups =
-				crate::Knowledge::Duplicates::Fn(std::path::Path::new(&Store))
+				crate::Knowledge::Duplicate::Fn(std::path::Path::new(&Store))
 					.map_err(crate::Runtime::Error::Enum::Knowledge)?;
 
 			if Groups.is_empty() {
@@ -1632,7 +1632,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				false => {
 					let Resolved = crate::Policy::Load::Fn(&LandRoot)?;
 
-					crate::Inventory::Manifests::Fn(&LandRoot, &Resolved)
+					crate::Inventory::Manifest::Fn(&LandRoot, &Resolved)
 				},
 			}
 		},
