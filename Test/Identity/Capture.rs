@@ -37,7 +37,16 @@
 //! - A second list: no assertion here reads a hand-written name list, so a
 //!   reader that grew one would fail against the inventory.
 
-#![allow(non_snake_case)]
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	clippy::single_match
+)]
 
 use std::cell::RefCell;
 

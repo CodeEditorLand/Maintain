@@ -16,7 +16,16 @@
 //! disk and only fails later - when something tries to open the submodule. So
 //! the store is reopened here and its work tree asserted.
 
-#![allow(non_snake_case)]
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	clippy::single_match
+)]
 
 use std::{
 	fs,

@@ -5,7 +5,8 @@
 	dead_code,
 	unused_imports,
 	unused_variables,
-	unused_assignments
+	unused_assignments,
+	clippy::single_match
 )]
 
 //! The build script: an adapter, not a derivation engine.

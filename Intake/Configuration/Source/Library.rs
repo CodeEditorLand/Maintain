@@ -55,7 +55,10 @@
 	non_camel_case_types,
 	non_upper_case_globals,
 	dead_code,
-	unused_imports
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	clippy::single_match
 )]
 
 pub mod Feature;

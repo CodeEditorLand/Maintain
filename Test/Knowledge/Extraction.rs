@@ -26,7 +26,9 @@
 	non_upper_case_globals,
 	dead_code,
 	unused_imports,
-	unused_variables
+	unused_variables,
+	unused_assignments,
+	clippy::single_match
 )]
 
 use std::path::PathBuf;

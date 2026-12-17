@@ -13,7 +13,16 @@
 //! must commit the bytes that were staged, not the bytes in the work tree.
 //! That cannot be proved by reading the code, so it is proved here.
 
-#![allow(non_snake_case)]
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	clippy::single_match
+)]
 
 use std::{
 	fs,

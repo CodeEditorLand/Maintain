@@ -15,7 +15,16 @@
 //! against - a work tree left on the old bytes, or a branch half-rebased after
 //! a conflict - only shows up as state after the run. So it is proved here.
 
-#![allow(non_snake_case)]
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	clippy::single_match
+)]
 
 use std::{
 	fs,
