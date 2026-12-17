@@ -131,7 +131,7 @@ fn Resolve(Data:&serde_json::Value) -> Type<Struct> {
 		LicenseURL:Optional(Object, "licenseUrl"),
 		ReportIssueURL:Optional(Object, "reportIssueUrl"),
 		ServerDataFolderName:Optional(Object, "serverDataFolderName"),
-		ExtensionsGallery:Object.get("extensionsGallery").cloned(),
+		ExtensionsGallery:M!(Object |> Key("extensionsGallery") |> Clone),
 		Configuration:Data.clone(),
 	})
 }
