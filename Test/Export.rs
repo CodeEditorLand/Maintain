@@ -232,7 +232,11 @@ fn package_digests_the_bundle_or_refuses_its_absence() {
 
 	let Handler = Export::Handler_For("package").expect("package handler");
 
-	let Cause = Handler(&Fixture).expect_err("the bundle is absent");
+	let Cause = match Handler(&Fixture) {
+		Ok(_) => panic!("the bundle is absent"),
+
+		Err(Cause) => Cause,
+	};
 
 	assert!(
 		Cause.contains("bundle absent"),
