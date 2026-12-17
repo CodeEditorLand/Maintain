@@ -2,15 +2,18 @@
 //!
 //! ## What this is
 //!
-//! Every argument a configuration-driven build accepts: the subcommand, the
-//! profile shortcut, and the global overrides the build passes to the
-//! environment it hands its child.
+//! Every argument a configuration-driven build accepts — the subcommand enum
+//! (`Enum`: build one profile, list the profiles, show one, validate one,
+//! resolve one into its environment), the profile shortcut, and the global
+//! overrides the build passes to the environment it hands its child.
 //!
 //! ## Why it exists
 //!
 //! The build parser is one struct, so the flag spellings live beside the
 //! subcommands they qualify and a second entry point cannot invent its own
-//! spelling of `--Profile` or `--DryRun`.
+//! spelling of `--Profile` or `--DryRun`. The subcommands are one closed enum,
+//! so the parser and the dispatcher that owns it cannot disagree about which
+//! operations exist.
 //!
 //! ## What it refuses
 //!
@@ -20,10 +23,16 @@
 //!   everywhere.
 //! - A second environment model: the overrides are the same fields the build
 //!   resolves, never a parallel table.
+//! - A derived name: each variant states its `#[command(name = ...)]`.
+//! - A profile that skips validation: every profile argument goes through
+//!   `Configuration::Parse::Profile::Fn`.
 
-use clap::Parser;
+use clap::{Parser, Subcommand};
 
-use crate::Configuration::Parse::{KeyValue, Profile};
+use crate::Configuration::{
+	Output::Format,
+	Parse::{KeyValue, Profile},
+};
 
 /// The argument set of one configuration-driven build.
 #[derive(Parser, Debug, Clone)]
@@ -42,7 +51,7 @@ use crate::Configuration::Parse::{KeyValue, Profile};
 pub struct Struct {
 	/// The build subcommand, or the profile shortcut when it is omitted.
 	#[command(subcommand)]
-	pub Command:Option<Verb::Enum>,
+	pub Command:Option<Enum>,
 
 	/// The build profile to use.
 	#[arg(long = "Profile", short = 'p', value_parser = Profile::Fn)]
@@ -94,4 +103,52 @@ pub struct Struct {
 	pub BuildArgs:Vec<String>,
 }
 
-pub mod Verb;
+/// The build subcommands.
+#[derive(Subcommand, Debug, Clone)]
+pub enum Enum {
+	/// Execute a build with the specified profile.
+	#[command(name = "Build")]
+	Build {
+		/// The build profile to use.
+		#[arg(long = "Profile", short = 'p', value_parser = Profile::Fn)]
+		Profile:String,
+
+		/// Print the resolved configuration and build nothing.
+		#[arg(long = "DryRun")]
+		DryRun:bool,
+	},
+
+	/// List every available build profile.
+	#[command(name = "ListProfiles")]
+	ListProfiles {
+		/// Show detailed information for each profile.
+		#[arg(long = "Verbose", short = 'v')]
+		Verbose:bool,
+	},
+
+	/// Show the details of one build profile.
+	#[command(name = "ShowProfile")]
+	ShowProfile {
+		/// The profile to show.
+		Profile:String,
+	},
+
+	/// Validate one build profile.
+	#[command(name = "ValidateProfile")]
+	ValidateProfile {
+		/// The profile to validate.
+		Profile:String,
+	},
+
+	/// Show the environment resolution of one profile.
+	#[command(name = "Resolve")]
+	Resolve {
+		/// The profile to resolve.
+		#[arg(long = "Profile", short = 'p')]
+		Profile:String,
+
+		/// The output format.
+		#[arg(long = "Format", short = 'f', default_value = "Table")]
+		Format:Format::Enum,
+	},
+}

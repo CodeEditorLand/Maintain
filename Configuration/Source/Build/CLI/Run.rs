@@ -33,7 +33,7 @@ use std::{collections::HashMap, path::PathBuf};
 use colored::Colorize;
 
 use crate::{
-	CLI::Build::{Struct, Verb::Enum as Verb},
+	CLI::Build::{Enum as Verb, Struct},
 	Configuration,
 	Configuration::Profile::Struct as Profile,
 	Runtime::{

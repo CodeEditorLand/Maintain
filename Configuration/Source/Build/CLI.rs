@@ -15,7 +15,7 @@
 //! ## What it refuses
 //!
 //! - A second parser: the argument set is `CLI::Build::Struct`.
-//! - A second dispatcher: the verbs are `CLI::Build::Verb::Enum`.
+//! - A second dispatcher: the verbs are `CLI::Build::Enum`.
 //! - A silent profile: an unknown name lists the ones the file declares.
 //!
 //! Schema index: `CLI` declares the configuration-driven build driver.
