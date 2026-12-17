@@ -101,13 +101,13 @@ pub fn All(Store:&Path) -> Result<Vec<Store::Claim::Type>, String> {
 /// record's address still hash to its digest. A second copy of the rule here
 /// would drift - and would not verify the bytes.
 pub fn Ready(Store:&Path) -> Result<(Vec<String>, Vec<String>), String> {
-	let Claims = All(Store)?;
+	let Claim = All(Store)?;
 
 	let mut Ready = Vec::new();
 
 	let mut Waiting = Vec::new();
 
-	for Each in &Claims {
+	for Each in &Claim {
 		let Outcome = Store::Poll::Fn(
 			Store,
 			&[Store::Poll::Need {
@@ -184,11 +184,11 @@ pub fn Declare_Notices(Store:&Path, Root:&Path) -> Result<usize, String> {
 			_ => continue,
 		};
 
-		let Some(Needs) = Block.find("Needs:") else {
+		let Some(Need) = Block.find("Needs:") else {
 			continue;
 		};
 
-		let Tail = &Block[Needs..];
+		let Tail = &Block[Need..];
 
 		let Some(Open) = Tail.find('[') else {
 			continue;

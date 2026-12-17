@@ -100,10 +100,10 @@ fn Says(Text:&str) -> bool {
 	for Line in Text.lines() {
 		let Line = Line.to_ascii_lowercase();
 
-		let Claims = Line.contains(Generated)
+		let Claim = Line.contains(Generated)
 			&& Refusals.iter().any(|Each| Line.contains(Each));
 
-		match Claims {
+		match Claim {
 			true => return true,
 
 			false => {},
