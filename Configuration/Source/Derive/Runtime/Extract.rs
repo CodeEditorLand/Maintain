@@ -29,7 +29,7 @@ pub fn Fn(Text:&str, Path:&str) -> Type<Vec<Entry::Struct>> {
 		},
 	};
 
-	let Entries = match Value.get("Entries").and_then(|Each| Each.as_object()) {
+	let Entries = match M!(Value |> Key("Entries") |> Objected) {
 		Some(Each) => Each,
 
 		None => {
