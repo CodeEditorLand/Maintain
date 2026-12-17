@@ -22,7 +22,7 @@ pub fn Fn(Name:&str, EnvironmentVariables:HashMap<String, String>) -> Profile {
 
 		Description:Some("Environment-based profile".to_string()),
 
-		Workbench:EnvironmentVariables.get("Workbench").cloned(),
+		Workbench:M!(EnvironmentVariables |> Key("Workbench") |> Clone),
 
 		Environment:Some(EnvironmentVariables),
 

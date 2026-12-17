@@ -34,7 +34,7 @@ pub fn Fn(ConfigPath:&Path) -> Type<HashMap<String, Profile>> {
 
 	let mut Profiles = HashMap::new();
 
-	match Config.get("profiles").and_then(|Value| Value.as_object()) {
+	match M!(Config |> Key("profiles") |> Objected) {
 		Some(Declared) => {
 			for (Name, Value) in Declared {
 				match serde_json::from_value::<Profile>(Value.clone()) {
