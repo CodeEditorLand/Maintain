@@ -57,8 +57,6 @@ fn Context() -> Substitute::Context {
 
 		Symbol:String::from("ITerminalService"),
 
-		Type:String::new(),
-
 		Module:String::from("vs/terminal.ts"),
 
 		Side:String::from("node"),
