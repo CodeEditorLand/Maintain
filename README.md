@@ -25,39 +25,39 @@ architecture.
 
 Every command, long flag and value-enum spelling is **PascalCase**.
 
-| Verb                              | What it does                                                                                                                                 |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Policy`                          | Print the resolved policy.                                                                                                                   |
-| `Scopes`                          | List the manifests the policy lets the pass see.                                                                                             |
-| `Repository <Operation>`          | Inspect or repair the tree's git repositories (see below).                                                                                   |
-| `Update [Operation]`              | Plan, apply or inspect the dependency update (`Plan`, `Apply`, `Install`, `Pin`, `Verify`, `Tools`, `Scopes`).                               |
-| `Format [--Only]`                 | Format the tree: line endings, Markdown tables and the four language passes (`Shell`, `Rust`, `Prettier`, `Python`, `Markdown`, `Dos2Unix`). |
-| `Codegen <Operation>`             | Run a generator (`Product`, `Identity`, `Route`, `Sync`).                                                                                    |
-| `Documentation [Operation]`       | Build or verify the rustdoc tree of every Element (`Render`, `Verify`; `--Only` to restrict).                                                |
-| `Script <Operation> [Action]`     | Run an environment or release script (`Profile`, `Environment`, `Marker`, `Clean`, `Capture`, `Sign`).                                       |
-| `Release --Version`               | Plan or write a release.                                                                                                                     |
-| `Integration [--Apply]`           | Print the branch state every integration decision reads.                                                                                     |
-| `List`                            | List every crate and package.                                                                                                                |
-| `Test [--Check]`                  | Run the crate's tests, or check it, through cargo.                                                                                           |
-| `Transfer --Source --Destination` | Copy one tree into another, only the files that differ.                                                                                      |
-| `Debug`                           | Print the resolved policy, the repositories and the manifests.                                                                               |
-| `Build <Command>`                 | Run the configuration-driven build (`Build`, `ListProfiles`, `ShowProfile`, `ValidateProfile`, `Resolve`).                                   |
-| `Run <Command>`                   | Run the configuration-driven development server.                                                                                             |
-| `Eliminate`                       | Inline single-use Rust `let` bindings across a file or tree.                                                                                 |
-| `Dev`                             | Print the records captured by the development telemetry ring.                                                                                |
-| `Graph [--Path]`                  | Parse a graph file, validate it, print its digest, node degrees and roots/leaves; without `--Path`, validate Maintain's own assembly graph.  |
-| `Assembly [--Path]`               | Parse an assembly file, check it and print its digest; without `--Path`, check Maintain's own assembly and print its graph counts.           |
-| `Material --Path`                 | Parse a material file, check it and print its address.                                                                                       |
-| `Provider --Path`                 | Parse a provider file, check its qualification and print its operation.                                                                      |
-| `Cell --Path`                     | Parse a cell file, check it and print its digest.                                                                                            |
-| `Manifest --Path`                 | Read a Factory expansion manifest, check it and print its record count and digest.                                                           |
-| `Catalogue`                       | Validate and list every Division/Operation address in the Materia catalogue.                                                                 |
-| `Census [--Tree] [--Out] [--By-Crate]` | Count Rust files, lines, tests and panic-prone tokens; `--Out` writes the report, `--By-Crate` reports per Element/Shared crate.        |
-| `Gate [--Out]`                    | Run the shared-model validation gates (catalogue, assembly declaration/graph, Backplane fold) and report pass/fail.                         |
-| `Declare --Path [--All]`          | Parse authored declarations; Error declarations validate code/message grammar, `--All` lists every declaration.                              |
-| `Activation --Path`               | Parse an activation file, check it and print its digest.                                                                                     |
-| `ReceiptFile --Path`              | Parse an activation receipt file, check it and print its digest.                                                                             |
-| `Invocation --Path`               | Parse an invocation file, check it and print its digest.                                                                                     |
+| Verb                                   | What it does                                                                                                                                 |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Policy`                               | Print the resolved policy.                                                                                                                   |
+| `Scopes`                               | List the manifests the policy lets the pass see.                                                                                             |
+| `Repository <Operation>`               | Inspect or repair the tree's git repositories (see below).                                                                                   |
+| `Update [Operation]`                   | Plan, apply or inspect the dependency update (`Plan`, `Apply`, `Install`, `Pin`, `Verify`, `Tools`, `Scopes`).                               |
+| `Format [--Only]`                      | Format the tree: line endings, Markdown tables and the four language passes (`Shell`, `Rust`, `Prettier`, `Python`, `Markdown`, `Dos2Unix`). |
+| `Codegen <Operation>`                  | Run a generator (`Product`, `Identity`, `Route`, `Sync`).                                                                                    |
+| `Documentation [Operation]`            | Build or verify the rustdoc tree of every Element (`Render`, `Verify`; `--Only` to restrict).                                                |
+| `Script <Operation> [Action]`          | Run an environment or release script (`Profile`, `Environment`, `Marker`, `Clean`, `Capture`, `Sign`).                                       |
+| `Release --Version`                    | Plan or write a release.                                                                                                                     |
+| `Integration [--Apply]`                | Print the branch state every integration decision reads.                                                                                     |
+| `List`                                 | List every crate and package.                                                                                                                |
+| `Test [--Check]`                       | Run the crate's tests, or check it, through cargo.                                                                                           |
+| `Transfer --Source --Destination`      | Copy one tree into another, only the files that differ.                                                                                      |
+| `Debug`                                | Print the resolved policy, the repositories and the manifests.                                                                               |
+| `Build <Command>`                      | Run the configuration-driven build (`Build`, `ListProfiles`, `ShowProfile`, `ValidateProfile`, `Resolve`).                                   |
+| `Run <Command>`                        | Run the configuration-driven development server.                                                                                             |
+| `Eliminate`                            | Inline single-use Rust `let` bindings across a file or tree.                                                                                 |
+| `Dev`                                  | Print the records captured by the development telemetry ring.                                                                                |
+| `Graph [--Path]`                       | Parse a graph file, validate it, print its digest, node degrees and roots/leaves; without `--Path`, validate Maintain's own assembly graph.  |
+| `Assembly [--Path]`                    | Parse an assembly file, check it and print its digest; without `--Path`, check Maintain's own assembly and print its graph counts.           |
+| `Material --Path`                      | Parse a material file, check it and print its address.                                                                                       |
+| `Provider --Path`                      | Parse a provider file, check its qualification and print its operation.                                                                      |
+| `Cell --Path`                          | Parse a cell file, check it and print its digest.                                                                                            |
+| `Manifest --Path`                      | Read a Factory expansion manifest, check it and print its record count and digest.                                                           |
+| `Catalogue`                            | Validate and list every Division/Operation address in the Materia catalogue.                                                                 |
+| `Census [--Tree] [--Out] [--By-Crate]` | Count Rust files, lines, tests and panic-prone tokens; `--Out` writes the report, `--By-Crate` reports per Element/Shared crate.             |
+| `Gate [--Out]`                         | Run the shared-model validation gates (catalogue, assembly declaration/graph, Backplane fold) and report pass/fail.                          |
+| `Declare --Path [--All]`               | Parse authored declarations; Error declarations validate code/message grammar, `--All` lists every declaration.                              |
+| `Activation --Path`                    | Parse an activation file, check it and print its digest.                                                                                     |
+| `ReceiptFile --Path`                   | Parse an activation receipt file, check it and print its digest.                                                                             |
+| `Invocation --Path`                    | Parse an invocation file, check it and print its digest.                                                                                     |
 
 `Repository` dispatches one operation over the whole tree. The closed set is
 `Status`, `Init`, `Branch`, `Merge`, `Rebase`, `Sync`, `Configure`, `Modules`,

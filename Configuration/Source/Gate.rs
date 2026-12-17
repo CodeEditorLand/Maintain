@@ -16,8 +16,9 @@
 //! - A hidden failure: every check returns a named outcome.
 //! - A partial pass: one failed check fails the gate.
 
-use crate::Assembly;
 use Backplane::Backplane as Graph_Type;
+
+use crate::Assembly;
 
 /// One named gate result.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -36,20 +37,18 @@ impl Outcome {
 	/// Build one outcome from a result.
 	pub fn New(Name:&str, Result:Result<(), String>) -> Self {
 		match Result {
-			Ok(()) => Self {
-				Name:Name.to_string(),
+			Ok(()) => {
+				Self {
+					Name:Name.to_string(),
 
-				Passed:true,
+					Passed:true,
 
-				Detail:String::from("ok"),
+					Detail:String::from("ok"),
+				}
 			},
 
-			Err(Why) => Self {
-				Name:Name.to_string(),
-
-				Passed:false,
-
-				Detail:Why,
+			Err(Why) => {
+				Self { Name:Name.to_string(), Passed:false, Detail:Why }
 			},
 		}
 	}
@@ -59,20 +58,19 @@ impl Outcome {
 pub fn Fn() -> Vec<Outcome> {
 	let mut Out = Vec::new();
 
-	Out.push(Outcome::New(
-		"Catalogue",
-		Materia::Catalogue::Validate(),
-	));
+	Out.push(Outcome::New("Catalogue", Materia::Catalogue::Validate()));
 
 	Out.push(Outcome::New(
 		"CatalogueCount",
 		match Materia::Catalogue::Count() == 48 {
 			true => Ok(()),
 
-			false => Err(format!(
-				"catalogue has {} addresses, expected 48",
-				Materia::Catalogue::Count()
-			)),
+			false => {
+				Err(format!(
+					"catalogue has {} addresses, expected 48",
+					Materia::Catalogue::Count()
+				))
+			},
 		},
 	));
 
@@ -81,10 +79,7 @@ pub fn Fn() -> Vec<Outcome> {
 		Assembly::Declaration().Check(),
 	));
 
-	Out.push(Outcome::New(
-		"AssemblyGraph",
-		Assembly::Graph().map(|_| ()),
-	));
+	Out.push(Outcome::New("AssemblyGraph", Assembly::Graph().map(|_| ())));
 
 	Out.push(Outcome::New("BackplaneFold", Backplane_Fold()));
 
@@ -144,10 +139,7 @@ fn Factory_Local() -> Result<(), String> {
 	match Tables.len() == 1 {
 		true => Ok(()),
 
-		false => Err(format!(
-			"expected one local table, got {}",
-			Tables.len()
-		)),
+		false => Err(format!("expected one local table, got {}", Tables.len())),
 	}
 }
 
@@ -181,7 +173,9 @@ fn Assembly_Round_Trip() -> Result<(), String> {
 	let Parsed = Materia::Assembly::Parse(&Text)
 		.ok_or_else(|| String::from("assembly text did not parse"))?;
 
-	match Parsed == Declaration.Normalise() && Parsed.Digest() == Declaration.Digest() {
+	match Parsed == Declaration.Normalise()
+		&& Parsed.Digest() == Declaration.Digest()
+	{
 		true => Ok(()),
 
 		false => Err(String::from("assembly declaration did not round-trip")),
@@ -209,10 +203,7 @@ fn Declarations() -> Result<(), String> {
 	match Rows.len() == 2 {
 		true => Ok(()),
 
-		false => Err(format!(
-			"expected two declarations, got {}",
-			Rows.len()
-		)),
+		false => Err(format!("expected two declarations, got {}", Rows.len())),
 	}
 }
 
@@ -243,7 +234,13 @@ fn Backplane_Round_Trip() -> Result<(), String> {
 		return Err(String::from("closure missed a node"));
 	}
 
-	if Graph.Subgraph(&[Assembly.clone()]).map_err(|Why| Why.Text())?.Nodes.len() != 1 {
+	if Graph
+		.Subgraph(&[Assembly.clone()])
+		.map_err(|Why| Why.Text())?
+		.Nodes
+		.len()
+		!= 1
+	{
 		return Err(String::from("subgraph kept the wrong nodes"));
 	}
 
@@ -283,7 +280,10 @@ fn Cell_Round_Trip() -> Result<(), String> {
 
 fn Activation_Round_Trip() -> Result<(), String> {
 	let Activation = Backplane::Activation::Activation::New(
-		Backplane::Activation::Cue::New("gate.cell", Backplane::Activation::Machine::Build),
+		Backplane::Activation::Cue::New(
+			"gate.cell",
+			Backplane::Activation::Machine::Build,
+		),
 		Backplane::Activation::Guard::New("allowed", true),
 	);
 
@@ -341,7 +341,9 @@ fn Materia_Pure() -> Result<(), String> {
 		return Err(String::from("coordinate join is wrong"));
 	}
 
-	if Materia::Delta::Delta::Added(1).Reverse() != Materia::Delta::Delta::Removed(1) {
+	if Materia::Delta::Delta::Added(1).Reverse()
+		!= Materia::Delta::Delta::Removed(1)
+	{
 		return Err(String::from("delta reverse is wrong"));
 	}
 
@@ -383,7 +385,10 @@ fn Dev_Watch_Span() -> Result<(), String> {
 
 	let Entry = Dev::Entry::New(::Report::Word::Note, &["gate"]);
 
-	let Watch = Dev::Watch { Word:Some(::Report::Word::Note), Contains:Some("gat".to_string()) };
+	let Watch = Dev::Watch {
+		Word:Some(::Report::Word::Note),
+		Contains:Some("gat".to_string()),
+	};
 
 	match Watch.Matches(&Entry) {
 		true => Ok(()),
@@ -396,7 +401,9 @@ fn Store_Digest() -> Result<(), String> {
 	match Store::Model::Digest_Of("gate") == Backplane::Digest_Of("gate") {
 		true => Ok(()),
 
-		false => Err(String::from("store digest differs from backplane digest")),
+		false => {
+			Err(String::from("store digest differs from backplane digest"))
+		},
 	}
 }
 
@@ -410,10 +417,9 @@ fn Error_Declarations() -> Result<(), String> {
 	match Rows.len() == 1 {
 		true => Ok(()),
 
-		false => Err(format!(
-			"expected one error declaration, got {}",
-			Rows.len()
-		)),
+		false => {
+			Err(format!("expected one error declaration, got {}", Rows.len()))
+		},
 	}
 }
 
@@ -434,7 +440,8 @@ fn Cfg_Round_Trip() -> Result<(), String> {
 }
 
 fn Provider_Qualified() -> Result<(), String> {
-	let Qualification = Materia::Qualification::New("Notation/Seal", "gate:receipt");
+	let Qualification =
+		Materia::Qualification::New("Notation/Seal", "gate:receipt");
 
 	Qualification.Check()?;
 
@@ -516,6 +523,8 @@ fn Backplane_Fold() -> Result<(), String> {
 	match Graph.Check_Digest() {
 		true => Ok(()),
 
-		false => Err(String::from("folded graph digest does not match its text")),
+		false => {
+			Err(String::from("folded graph digest does not match its text"))
+		},
 	}
 }

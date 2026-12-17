@@ -76,8 +76,9 @@ pub fn By_Crate(Root:&Path) -> Result<Vec<(String, Report)>, String> {
 			continue;
 		}
 
-		let Entries = fs::read_dir(&Directory)
-			.map_err(|Why| format!("cannot read `{}`: {Why}", Directory.display()))?;
+		let Entries = fs::read_dir(&Directory).map_err(|Why| {
+			format!("cannot read `{}`: {Why}", Directory.display())
+		})?;
 
 		for Entry in Entries {
 			let Entry = match Entry {
@@ -92,10 +93,8 @@ pub fn By_Crate(Root:&Path) -> Result<Vec<(String, Report)>, String> {
 				continue;
 			}
 
-			let Name = format!(
-				"{Group}/{}",
-				Entry.file_name().to_string_lossy()
-			);
+			let Name =
+				format!("{Group}/{}", Entry.file_name().to_string_lossy());
 
 			Out.push((Name, Fn(&Path)?));
 		}

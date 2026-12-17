@@ -20,6 +20,4 @@
 //!   shell's `[ -n "$NODE_ENV" ]` test decided.
 
 /// Whether the caller asked for a production build.
-pub fn Fn() -> bool {
-	Backplane::Environment::Is_Production()
-}
+pub fn Fn() -> bool { Backplane::Environment::Is_Production() }

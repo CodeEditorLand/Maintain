@@ -52,9 +52,9 @@ fn Walk(
 			let Name = Reference.trim_start_matches("#/$defs/");
 
 			let Target =
-				M!(Root |> Key("$defs") |> Child(Name)).ok_or_else(
-					|| format!("{}: unresolved reference {}", At, Reference),
-				)?;
+				M!(Root |> Key("$defs") |> Child(Name)).ok_or_else(|| {
+					format!("{}: unresolved reference {}", At, Reference)
+				})?;
 
 			return Walk(Document, Target, Root, At);
 		},
@@ -148,8 +148,8 @@ fn Walk(
 				.as_object()
 				.ok_or_else(|| format!("{}: expected an object", At))?;
 
-			let Closed =
-				M!(Schema |> Key("additionalProperties")) == Some(&Value::Bool(false));
+			let Closed = M!(Schema |> Key("additionalProperties"))
+				== Some(&Value::Bool(false));
 
 			for (Key, Each) in Object {
 				match Properties.get(Key) {

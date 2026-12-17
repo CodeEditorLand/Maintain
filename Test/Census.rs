@@ -12,13 +12,13 @@
 	unused_variables
 )]
 
-use std::fs;
-use std::path::PathBuf;
+use std::{fs, path::PathBuf};
 
 use Maintain::Census;
 
 fn Temp_Tree(Name:&str) -> PathBuf {
-	let Path = std::env::temp_dir().join(format!("land-census-{Name}-{}", std::process::id()));
+	let Path = std::env::temp_dir()
+		.join(format!("land-census-{Name}-{}", std::process::id()));
 
 	let _ = fs::remove_dir_all(&Path);
 
@@ -32,11 +32,13 @@ fn Temp_Tree(Name:&str) -> PathBuf {
 
 	fs::write(
 		Path.join("Two.rs"),
-		"fn Two() { Some(1).expect(\"x\"); panic!(\"no\"); unreachable!(\"u\"); todo!(\"t\"); unimplemented!(\"i\"); }\n",
+		"fn Two() { Some(1).expect(\"x\"); panic!(\"no\"); \
+		 unreachable!(\"u\"); todo!(\"t\"); unimplemented!(\"i\"); }\n",
 	)
 	.unwrap();
 
-	fs::write(Path.join("Target/Ignored.rs"), "#[test]\nfn Ignored() {}\n").unwrap();
+	fs::write(Path.join("Target/Ignored.rs"), "#[test]\nfn Ignored() {}\n")
+		.unwrap();
 
 	fs::write(Path.join("Note.txt"), "#[test]\n").unwrap();
 
@@ -76,7 +78,11 @@ fn Census_Groups_By_Crate() {
 
 	fs::create_dir_all(Path.join("Element/Foo")).unwrap();
 
-	fs::write(Path.join("Element/Foo/Cargo.toml"), "[package]\nname = \"Foo\"\n").unwrap();
+	fs::write(
+		Path.join("Element/Foo/Cargo.toml"),
+		"[package]\nname = \"Foo\"\n",
+	)
+	.unwrap();
 
 	fs::write(Path.join("Element/Foo/Lib.rs"), "pub fn One() {}\n").unwrap();
 

@@ -1058,10 +1058,12 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			match Failed.is_empty() {
 				true => Ok(()),
 
-				false => Err(crate::Runtime::Error::Enum::Refused(format!(
-					"gates failed: {}",
-					Failed.join(", ")
-				))),
+				false => {
+					Err(crate::Runtime::Error::Enum::Refused(format!(
+						"gates failed: {}",
+						Failed.join(", ")
+					)))
+				},
 			}
 		},
 
@@ -1117,7 +1119,10 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				&Counts.Unimplementeds.to_string(),
 			];
 
-			crate::Runtime::Report::Line(crate::Runtime::Report::Word::Note, &Panic);
+			crate::Runtime::Report::Line(
+				crate::Runtime::Report::Word::Note,
+				&Panic,
+			);
 
 			let Central = [
 				"Census",
@@ -1197,17 +1202,11 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			let Parsed = Factory::Report::Manifest::Read(&Path)
 				.map_err(crate::Runtime::Error::Enum::Refused)?;
 
-			Parsed
-				.Check()
-				.map_err(crate::Runtime::Error::Enum::Refused)?;
+			Parsed.Check().map_err(crate::Runtime::Error::Enum::Refused)?;
 
 			crate::Runtime::Report::Line(
 				crate::Runtime::Report::Word::Kind,
-				&[
-					"Manifest",
-					&Parsed.Len().to_string(),
-					&Parsed.Digest(),
-				],
+				&["Manifest", &Parsed.Len().to_string(), &Parsed.Digest()],
 			);
 
 			Ok(())

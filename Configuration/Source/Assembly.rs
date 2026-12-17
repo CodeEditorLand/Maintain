@@ -17,20 +17,34 @@
 
 Backplane::Element_Assembly! {
 	Name: "Maintain",
+
 	Materials: [
 		("Code", Notation, "Encode", "source", "tokens"),
+
 		("Knowledge", Reason, "Extract", "source", "facts"),
+
 		("Reconcile", Evidence, "Verify", "facts", "verdict"),
+
 		("Repository", Archive, "Index", "root", "tree"),
+
 		("Manifest", Notation, "Encode", "tree", "manifest"),
+
 		("Build", Motion, "Invoke", "request", "artifact"),
+
 		("Test", Evidence, "Verify", "suite", "verdict"),
+
 		("Release", Formation, "Specialise", "parts", "release"),
+
 		("Policy", Formation, "Constrain", "rule", "decision"),
+
 		("Plan", Formation, "Resolve", "inputs", "plan"),
+
 		("Query", Reason, "Query", "database", "answer"),
+
 		("Documentation", Notation, "Encode", "source", "document")
 	],
+
 	Requires: ["filesystem"],
+
 	Provides: ["maintenance"],
 }
