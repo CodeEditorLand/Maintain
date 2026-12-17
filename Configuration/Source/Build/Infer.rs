@@ -398,7 +398,7 @@ pub fn Run(
 /// the `Procedure/Infer` port, print it on a dry run, or fold it through the
 /// runner, persist the `Step` rows, settle, derive and write the receipt,
 /// append the reduction and refresh the keys.
-pub fn Cli(DryRun:bool) -> crate::Runtime::Error::Result::Type<()> {
+pub fn CLI(DryRun:bool) -> crate::Runtime::Error::Result::Type<()> {
 	let Root = crate::Runtime::Root::Fn()?;
 
 	let Knowledge = Root.join("Target/Knowledge.redb");

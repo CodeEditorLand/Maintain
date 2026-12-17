@@ -1712,10 +1712,10 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			crate::Build::CLI::Fn(&Argument, Argument.Command.clone())
 		},
 
-		Some(Enum::Infer { DryRun }) => crate::Build::Infer::Cli(DryRun),
+		Some(Enum::Infer { DryRun }) => crate::Build::Infer::CLI(DryRun),
 
 		Some(Enum::Substitute { Service, DryRun }) => {
-			crate::Build::Substitute::Cli(&Service, DryRun)
+			crate::Build::Substitute::CLI(&Service, DryRun)
 		},
 
 		Some(Enum::Run { Argument }) => {

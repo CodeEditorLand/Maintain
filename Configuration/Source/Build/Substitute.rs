@@ -522,7 +522,7 @@ pub fn Run(
 /// it on a dry run, or resolve the service from the store, fold the plan,
 /// persist the `Step` rows, settle, derive and write the receipt, append the
 /// reduction and refresh the keys.
-pub fn Cli(
+pub fn CLI(
 	Service:&str,
 
 	DryRun:bool,
