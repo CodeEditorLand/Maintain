@@ -207,10 +207,9 @@ fn Sign(
 
 /// Find the first `.app` directory directly inside one bundle directory.
 fn Find(Bundle:&Path) -> Type<Option<PathBuf>> {
-	let Entries = match fs::read_dir(Bundle) {
-		Ok(Entries) => Entries,
-
-		Err(_) => return Ok(None),
+	let Entries = Backplane::Recover! {
+		Result: fs::read_dir(Bundle),
+		Miss: return Ok(None),
 	};
 
 	let mut Apps:Vec<PathBuf> = Vec::new();

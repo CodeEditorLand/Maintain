@@ -136,10 +136,9 @@ fn Protos(LandRoot:&Path) -> Vec<PathBuf> {
 
 /// Whether the walk may enter one path.
 fn Keep(At:&Path, LandRoot:&Path) -> bool {
-	let Rest = match At.strip_prefix(LandRoot) {
-		Ok(Rest) => Rest,
-
-		Err(_) => return true,
+	let Rest = Backplane::Recover! {
+		Result: At.strip_prefix(LandRoot),
+		Miss: return true,
 	};
 
 	let Parts:Vec<String> = Rest
