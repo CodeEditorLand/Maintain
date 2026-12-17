@@ -785,6 +785,19 @@ pub enum Enum {
 		DryRun:bool,
 	},
 
+	/// Run the substitution procedure (`Procedure/Substitute`) for one
+	/// service.
+	#[command(name = "Substitute")]
+	Substitute {
+		/// The service row key (`Id@Module`).
+		#[arg(long = "Service")]
+		Service:String,
+
+		/// Print the substitution plan and change nothing.
+		#[arg(long = "DryRun")]
+		DryRun:bool,
+	},
+
 	/// Start the development server, or run its configuration CLI.
 	#[command(name = "Run")]
 	Run {

@@ -38,6 +38,8 @@ pub mod Export;
 
 pub mod Infer;
 
+pub mod Substitute;
+
 pub mod Fallback;
 
 pub mod Guard;
