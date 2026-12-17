@@ -35,6 +35,14 @@ name = "Derivation"
 path = "Test/Identity/Derivation.rs"
 
 [[test]]
+name = "Assembly"
+path = "Test/Assembly.rs"
+
+[[test]]
+name = "Report"
+path = "Test/Report.rs"
+
+[[test]]
 name = "Capture"
 path = "Test/Identity/Capture.rs"
 
@@ -103,6 +111,10 @@ toml = { workspace = true }
 
 [dependencies]
 FactoryMacro = { workspace = true }
+
+Backplane = { workspace = true }
+Materia = { workspace = true }
+Dev = { workspace = true }
 
 clap = { workspace = true }
 colored = { workspace = true }
