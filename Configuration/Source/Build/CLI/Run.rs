@@ -1649,7 +1649,10 @@ fn TauriConfigOverride(Environment:&HashMap<String, String>) -> Option<String> {
 
 		// A named variant places only its own Sky/Target entry.
 		if !Variant.is_empty()
-			&& matches!(Entry.To.as_str(), "Favicon" | "Isolation" | "Manifest.json")
+			&& matches!(
+				Entry.To.as_str(),
+				"Favicon" | "Isolation" | "Manifest.json"
+			)
 			&& Entry.To != Variant
 		{
 			continue;
@@ -1660,10 +1663,12 @@ fn TauriConfigOverride(Environment:&HashMap<String, String>) -> Option<String> {
 		let Key = match Entry.From.strip_prefix("Element/Mountain/") {
 			Some(Rest) => Rest.to_string(),
 
-			None => match Entry.From.strip_prefix("Element/") {
-				Some(Rest) => format!("../{}", Rest),
+			None => {
+				match Entry.From.strip_prefix("Element/") {
+					Some(Rest) => format!("../{}", Rest),
 
-				None => Entry.From.clone(),
+					None => Entry.From.clone(),
+				}
 			},
 		};
 
