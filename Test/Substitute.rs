@@ -10,6 +10,12 @@
 //! Every hook in `Store::Procedure::Substitute_Handlers` has a handler arm and
 //! resolves to a handler; `settle` names its digest, command and gate;
 //! `verify` reports the zero-diagnostic outcome without a store.
+//!
+//! ## What it refuses
+//!
+//! - A hand-written plan: every case drives the real `Store::Procedure::Plan`
+//!   and `Advance`, so a hook that stops resolving fails by name.
+//! - A silent pass: a refusal is asserted by its own message.
 
 #![allow(
 	non_snake_case,
