@@ -301,26 +301,26 @@ fn Package(Context:&Context) -> Result<Outcome, String> {
 	})
 }
 
-/// The `verify` hook: refresh the derived tables (`Cascade::Run`,
-/// `Keys::Collect`, `Boundary::Derive` and write) then run the store checks
-/// when the knowledge store exists, and report the diagnostics count with the
-/// first diagnostic's check and subject.
-fn Verify(Context:&Context) -> Result<Outcome, String> {
-	let Diagnostics = match Context.Knowledge.is_file() {
+/// Refresh the derived tables (`Cascade::Run`, `Keys::Collect`,
+/// `Boundary::Derive` and write) and run the store checks when the knowledge
+/// store exists; `Ok(())` on no diagnostic, else the refusal naming the count
+/// and the first diagnostic's check and subject.
+pub(crate) fn Refresh_Store(Knowledge:&std::path::Path) -> Result<(), String> {
+	let Diagnostics = match Knowledge.is_file() {
 		true => {
-			Store::Reducer::Run(&Context.Knowledge, "Cascade::Run")
+			Store::Reducer::Run(Knowledge, "Cascade::Run")
 				.map_err(|Cause| format!("verify cascade refresh: {Cause}"))?;
 
-			Store::Reducer::Run(&Context.Knowledge, "Keys::Collect")
+			Store::Reducer::Run(Knowledge, "Keys::Collect")
 				.map_err(|Cause| format!("verify keys refresh: {Cause}"))?;
 
-			let Boundaries = Store::Boundary::Derive(&Context.Knowledge)
+			let Boundaries = Store::Boundary::Derive(Knowledge)
 				.map_err(|Cause| format!("verify boundary derive: {Cause}"))?;
 
-			Store::Boundary::Write(&Context.Knowledge, &Boundaries)
+			Store::Boundary::Write(Knowledge, &Boundaries)
 				.map_err(|Cause| format!("verify boundary write: {Cause}"))?;
 
-			Store::Check::Run(&Context.Knowledge)?
+			Store::Check::Run(Knowledge)?
 		},
 
 		false => Vec::new(),
@@ -334,6 +334,14 @@ fn Verify(Context:&Context) -> Result<Outcome, String> {
 			First.Subject
 		));
 	}
+
+	Ok(())
+}
+
+/// The `verify` hook: refresh the derived tables and run the store checks
+/// through `Refresh_Store`, reporting the zero-diagnostic outcome.
+fn Verify(Context:&Context) -> Result<Outcome, String> {
+	Refresh_Store(&Context.Knowledge)?;
 
 	Ok(Outcome {
 		Digest:Store::Model::Digest_Of("checks=0"),
