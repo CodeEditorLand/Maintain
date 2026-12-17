@@ -417,3 +417,101 @@ fn wire_refuses_when_no_channel_reaches_and_renders_the_reaching_channels() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
+
+#[test]
+fn wire_renders_an_in_process_note_for_a_node_service_with_node_consumers() {
+	let Root = std::env::temp_dir().join(format!(
+		"maintain-substitute-inprocess-{}",
+		std::process::id()
+	));
+
+	let _ = std::fs::remove_dir_all(&Root);
+
+	std::fs::create_dir_all(&Root).expect("scratch directory");
+
+	let Knowledge = Root.join("Knowledge.redb");
+
+	let Service = Store::Service::Type {
+		Id:String::from("agentHostStateManager"),
+
+		Symbol:String::from("IAgentHostStateManager"),
+
+		Module:String::from("vs/agentHostStateManager.ts"),
+
+		Line:Some(1),
+
+		SourceSha256:None,
+
+		Side:String::from("node"),
+
+		Dependents:2,
+
+		Resolution:Store::Service::Resolution {
+			Mechanism:String::from("createDecorator"),
+
+			Module:String::from("vs/instantiation.ts"),
+
+			Key:String::from("Id"),
+
+			Evidence:String::from("createDecorator"),
+		},
+
+		Derivation:String::from("test"),
+	};
+
+	Store::Service::Write(&Knowledge, &[Service]).expect("writes the service");
+
+	let Key = "agentHostStateManager@vs/agentHostStateManager.ts";
+
+	let Consumers = vec![
+		Store::Consumer::Type {
+			Service:String::from(Key),
+
+			Symbol:String::from("IAgentHostStateManager"),
+
+			Module:String::from("vs/agentHost/node/agentHostMain.ts"),
+
+			Context:String::from("node"),
+		},
+		Store::Consumer::Type {
+			Service:String::from(Key),
+
+			Symbol:String::from("IAgentHostStateManager"),
+
+			Module:String::from("vs/agentHost/node/agentHostChatOwnershipService.ts"),
+
+			Context:String::from("node"),
+		},
+	];
+
+	Store::Consumer::Write(&Knowledge, &Consumers).expect("writes the consumers");
+
+	let mut Fixture = Context();
+
+	Fixture.Knowledge = Knowledge.clone();
+
+	Fixture.Root = Root.clone();
+
+	Fixture.Service = String::from(Key);
+
+	Fixture.Side = String::from("node");
+
+	let Handler = Substitute::Handler_For("wire").expect("wire handler");
+
+	let Outcome = Handler(&Fixture).expect("renders the in-process wire note");
+
+	assert_eq!(Outcome.Command, "Consumer::Node");
+
+	assert_eq!(Outcome.Gate, "node consumers present");
+
+	let Written = std::fs::read_to_string(Root.join("Target/Substitute/Wire.rs"))
+		.expect("writes Wire.rs");
+
+	assert!(Written.contains("in-process"));
+
+	assert!(Written.contains("pub const CONSUMERS:usize = 2;"));
+
+	assert_eq!(Outcome.Digest, Store::Model::Digest_Of(&Written));
+
+	let _ = std::fs::remove_dir_all(&Root);
+}
