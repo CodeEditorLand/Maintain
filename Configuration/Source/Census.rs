@@ -42,6 +42,15 @@ pub struct Report {
 
 	/// Number of `panic!(` call sites.
 	pub Panics:usize,
+
+	/// Number of `unreachable!(` call sites.
+	pub Unreachables:usize,
+
+	/// Number of `todo!(` call sites.
+	pub Todos:usize,
+
+	/// Number of `unimplemented!(` call sites.
+	pub Unimplementeds:usize,
 }
 
 /// Count the Rust tree below `Root`.
@@ -106,6 +115,12 @@ fn Walk(Directory:&Path, Out:&mut Report) -> Result<(), String> {
 		Out.Expects += Text.matches(".expect(").count();
 
 		Out.Panics += Text.matches("panic!(").count();
+
+		Out.Unreachables += Text.matches("unreachable!(").count();
+
+		Out.Todos += Text.matches("todo!(").count();
+
+		Out.Unimplementeds += Text.matches("unimplemented!(").count();
 	}
 
 	Ok(())

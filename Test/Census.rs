@@ -32,7 +32,7 @@ fn Temp_Tree(Name:&str) -> PathBuf {
 
 	fs::write(
 		Path.join("Two.rs"),
-		"fn Two() { Some(1).expect(\"x\"); panic!(\"no\"); }\n",
+		"fn Two() { Some(1).expect(\"x\"); panic!(\"no\"); unreachable!(\"u\"); todo!(\"t\"); unimplemented!(\"i\"); }\n",
 	)
 	.unwrap();
 
@@ -60,6 +60,12 @@ fn Census_Counts_Rust_Files_And_Tokens() {
 	assert_eq!(Report.Expects, 1);
 
 	assert_eq!(Report.Panics, 1);
+
+	assert_eq!(Report.Unreachables, 1);
+
+	assert_eq!(Report.Todos, 1);
+
+	assert_eq!(Report.Unimplementeds, 1);
 
 	let _ = fs::remove_dir_all(&Path);
 }

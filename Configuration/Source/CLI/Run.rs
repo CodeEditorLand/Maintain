@@ -1008,6 +1008,9 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 					&Counts.Unwraps.to_string(),
 					&Counts.Expects.to_string(),
 					&Counts.Panics.to_string(),
+					&Counts.Unreachables.to_string(),
+					&Counts.Todos.to_string(),
+					&Counts.Unimplementeds.to_string(),
 				],
 			);
 
