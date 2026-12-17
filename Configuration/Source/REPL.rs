@@ -114,21 +114,33 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 
 			let Outcome = crate::Code::Eval(&Path, &Trimmed, &mut Watched);
 
-			if let Err(Why) = Outcome {
-				println!("code: {Why}");
+			match Outcome {
+				Err(Why) => {
+					println!("code: {Why}");
+				},
+
+				Ok(_) => {},
 			}
 
 			continue;
 		}
 
-		if let Some(Rest) = Trimmed.strip_prefix(':') {
-			let Outcome = crate::Code::Eval(&Path, Rest, &mut Watched);
+		match Trimmed.strip_prefix(':') {
+			Some(Rest) => {
+				let Outcome = crate::Code::Eval(&Path, Rest, &mut Watched);
 
-			if let Err(Why) = Outcome {
-				println!("code: {Why}");
-			}
+				match Outcome {
+					Err(Why) => {
+						println!("code: {Why}");
+					},
 
-			continue;
+					Ok(_) => {},
+				}
+
+				continue;
+			},
+
+			None => {},
 		}
 
 		let Words:Vec<&str> = Trimmed.split_whitespace().collect();
@@ -186,8 +198,12 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 			Verdict,
 		);
 
-		if let Err(Why) = Outcome {
-			return Err(Why);
+		match Outcome {
+			Err(Why) => {
+				return Err(Why);
+			},
+
+			Ok(_) => {},
 		}
 	}
 
@@ -755,8 +771,12 @@ pub(crate) fn Dispatch(
 					);
 				}
 
-				if let Err(Why) = Outcome {
-					println!("  error {}: {}", Each.Form, Why);
+				match Outcome {
+					Err(Why) => {
+						println!("  error {}: {}", Each.Form, Why);
+					},
+
+					Ok(_) => {},
 				}
 			}
 
@@ -1516,12 +1536,16 @@ pub(crate) fn Dispatch(
 			let Filter = Words.get(1).cloned();
 
 			for Each in Store::Decision::Read(&Path)? {
-				if let Some(Filter) = &Filter {
-					if !Each.Subject.contains(&Filter[..])
-						&& !Each.Id.contains(&Filter[..])
-					{
-						continue;
-					}
+				match &Filter {
+					Some(Filter) => {
+						if !Each.Subject.contains(&Filter[..])
+							&& !Each.Id.contains(&Filter[..])
+						{
+							continue;
+						}
+					},
+
+					None => {},
 				}
 
 				println!(
@@ -1535,12 +1559,16 @@ pub(crate) fn Dispatch(
 			let Filter = Words.get(1).cloned();
 
 			for Each in Store::Substitution::Read(&Path)? {
-				if let Some(Filter) = &Filter {
-					if !Each.Boundary.contains(&Filter[..])
-						&& !Each.Id.contains(&Filter[..])
-					{
-						continue;
-					}
+				match &Filter {
+					Some(Filter) => {
+						if !Each.Boundary.contains(&Filter[..])
+							&& !Each.Id.contains(&Filter[..])
+						{
+							continue;
+						}
+					},
+
+					None => {},
 				}
 
 				println!(
@@ -1662,10 +1690,14 @@ pub(crate) fn Dispatch(
 			let Filter = Words.get(1).cloned();
 
 			for Each in Store::Keybinding::Read(&Path)? {
-				if let Some(Filter) = &Filter {
-					if !Each.Command.contains(&Filter[..]) {
-						continue;
-					}
+				match &Filter {
+					Some(Filter) => {
+						if !Each.Command.contains(&Filter[..]) {
+							continue;
+						}
+					},
+
+					None => {},
 				}
 
 				println!(
@@ -1684,10 +1716,14 @@ pub(crate) fn Dispatch(
 			let Filter = Words.get(1).cloned();
 
 			for Each in Store::Menu::Read(&Path)? {
-				if let Some(Filter) = &Filter {
-					if !Each.Command.contains(&Filter[..]) {
-						continue;
-					}
+				match &Filter {
+					Some(Filter) => {
+						if !Each.Command.contains(&Filter[..]) {
+							continue;
+						}
+					},
+
+					None => {},
 				}
 
 				println!(
@@ -2174,36 +2210,41 @@ pub(crate) fn Dispatch(
 
 			let Manifests = M!(Store::Manifest::Read(&Path) |> Default);
 
-			if let Some(Composition) =
-				Compositions.iter().find(|Each| Each.Id == Active.Composition)
+			match Compositions
+				.iter()
+				.find(|Each| Each.Id == Active.Composition)
 			{
-				let (Fresh, _) = Store::Rail::Reduce(
-					&Capabilities,
-					&Compositions,
-					&Routes,
-					&Composition.Id,
-					&[],
-				)?;
+				Some(Composition) => {
+					let (Fresh, _) = Store::Rail::Reduce(
+						&Capabilities,
+						&Compositions,
+						&Routes,
+						&Composition.Id,
+						&[],
+					)?;
 
-				let Expected_Manifest = Store::Manifest::Derive_From_Rails(
-					Composition,
-					&Fresh,
-					&Capabilities,
-					&Routes,
-				);
+					let Expected_Manifest = Store::Manifest::Derive_From_Rails(
+						Composition,
+						&Fresh,
+						&Capabilities,
+						&Routes,
+					);
 
-				match Manifests
-					.iter()
-					.find(|Each| Each.Composition == Composition.Id)
-				{
-					Some(Found) if *Found == Expected_Manifest => {},
+					match Manifests
+						.iter()
+						.find(|Each| Each.Composition == Composition.Id)
+					{
+						Some(Found) if *Found == Expected_Manifest => {},
 
-					_ => {
-						println!("~ manifest {} stale", Composition.Id);
+						_ => {
+							println!("~ manifest {} stale", Composition.Id);
 
-						Drift += 1;
-					},
-				}
+							Drift += 1;
+						},
+					}
+				},
+
+				None => {},
 			}
 
 			let Stored = M!(Store::Keys::Read(&Path) |> Default);
@@ -2417,10 +2458,14 @@ pub(crate) fn Dispatch(
 			let Filter = Words.get(1).map(|Each| Each.to_lowercase());
 
 			for (Element, Need) in Notices(&Root) {
-				if let Some(Want) = &Filter {
-					if !Element.to_lowercase().contains(Want) {
-						continue;
-					}
+				match &Filter {
+					Some(Want) => {
+						if !Element.to_lowercase().contains(Want) {
+							continue;
+						}
+					},
+
+					None => {},
 				}
 
 				let Borrowed:Vec<Store::Poll::Need> = Need
@@ -2460,39 +2505,43 @@ pub(crate) fn Dispatch(
 				.and_then(|Each| Each.parent())
 				.map(|Each| Each.to_path_buf());
 
-			if let Some(Root) = Root {
-				for (Element, Need) in Notices(&Root) {
-					let Borrowed:Vec<Store::Poll::Need> = Need
-						.iter()
-						.map(|(From, Kind)| {
-							Store::Poll::Need {
-								From:From.as_str(),
+			match Root {
+				Some(Root) => {
+					for (Element, Need) in Notices(&Root) {
+						let Borrowed:Vec<Store::Poll::Need> = Need
+							.iter()
+							.map(|(From, Kind)| {
+								Store::Poll::Need {
+									From:From.as_str(),
 
-								Kind:Kind.as_str(),
+									Kind:Kind.as_str(),
 
-								Variant:"",
-							}
-						})
-						.collect();
+									Variant:"",
+								}
+							})
+							.collect();
 
-					let Verdict = match Store::Poll::Fn(&Path, &Borrowed) {
-						Ok(One) if One.Ready => String::from("Ready"),
+						let Verdict = match Store::Poll::Fn(&Path, &Borrowed) {
+							Ok(One) if One.Ready => String::from("Ready"),
 
-						Ok(One) => {
-							format!("Waiting: {}", One.Waiting.join(", "))
-						},
+							Ok(One) => {
+								format!("Waiting: {}", One.Waiting.join(", "))
+							},
 
-						Err(Why) => format!("refused: {Why}"),
-					};
+							Err(Why) => format!("refused: {Why}"),
+						};
 
-					let List = Need
-						.iter()
-						.map(|(From, Kind)| format!("{From}/{Kind}"))
-						.collect::<Vec<_>>()
-						.join(", ");
+						let List = Need
+							.iter()
+							.map(|(From, Kind)| format!("{From}/{Kind}"))
+							.collect::<Vec<_>>()
+							.join(", ");
 
-					println!("{Element} -> [{List}] : {Verdict}");
-				}
+						println!("{Element} -> [{List}] : {Verdict}");
+					}
+				},
+
+				None => {},
 			}
 		},
 
@@ -2541,39 +2590,43 @@ pub(crate) fn Dispatch(
 				.and_then(|Each| Each.parent())
 				.map(|Each| Each.to_path_buf());
 
-			if let Some(Root) = Root {
-				for (Element, Need) in Notices(&Root) {
-					let Borrowed:Vec<Store::Poll::Need> = Need
-						.iter()
-						.map(|(From, Kind)| {
-							Store::Poll::Need {
-								From:From.as_str(),
+			match Root {
+				Some(Root) => {
+					for (Element, Need) in Notices(&Root) {
+						let Borrowed:Vec<Store::Poll::Need> = Need
+							.iter()
+							.map(|(From, Kind)| {
+								Store::Poll::Need {
+									From:From.as_str(),
 
-								Kind:Kind.as_str(),
+									Kind:Kind.as_str(),
 
-								Variant:"",
-							}
-						})
-						.collect();
+									Variant:"",
+								}
+							})
+							.collect();
 
-					let Verdict = match Store::Poll::Fn(&Path, &Borrowed) {
-						Ok(One) if One.Ready => String::from("Ready"),
+						let Verdict = match Store::Poll::Fn(&Path, &Borrowed) {
+							Ok(One) if One.Ready => String::from("Ready"),
 
-						Ok(One) => {
-							format!("Waiting: {}", One.Waiting.join(", "))
-						},
+							Ok(One) => {
+								format!("Waiting: {}", One.Waiting.join(", "))
+							},
 
-						Err(Why) => format!("refused: {Why}"),
-					};
+							Err(Why) => format!("refused: {Why}"),
+						};
 
-					let List = Need
-						.iter()
-						.map(|(From, Kind)| format!("{From}/{Kind}"))
-						.collect::<Vec<_>>()
-						.join(", ");
+						let List = Need
+							.iter()
+							.map(|(From, Kind)| format!("{From}/{Kind}"))
+							.collect::<Vec<_>>()
+							.join(", ");
 
-					println!("{Element} -> [{List}] : {Verdict}");
-				}
+						println!("{Element} -> [{List}] : {Verdict}");
+					}
+				},
+
+				None => {},
 			}
 
 			let Row = Store::Round::Advance(&Path)?;
@@ -2592,10 +2645,14 @@ pub(crate) fn Dispatch(
 			let Filter = Words.get(1).cloned();
 
 			for Each in Store::Reference::Read(&Path)? {
-				if let Some(Filter) = &Filter {
-					if &Each.Family != Filter {
-						continue;
-					}
+				match &Filter {
+					Some(Filter) => {
+						if &Each.Family != Filter {
+							continue;
+						}
+					},
+
+					None => {},
 				}
 
 				println!(
@@ -3038,38 +3095,48 @@ fn Notices(Root:&std::path::Path) -> Vec<(String, Vec<(String, String)>)> {
 
 		let mut Need:Vec<(String, String)> = Vec::new();
 
-		if let Some(Open) = Block.find("Needs:") {
-			let Inside = &Block[Open..];
+		match Block.find("Needs:") {
+			Some(Open) => {
+				let Inside = &Block[Open..];
 
-			if let Some(Close) = Inside.find(']') {
-				let mut List = &Inside[..Close];
+				match Inside.find(']') {
+					Some(Close) => {
+						let mut List = &Inside[..Close];
 
-				while let Some(Paren) = List.find('(') {
-					let After = &List[Paren + 1..];
+						while let Some(Paren) = List.find('(') {
+							let After = &List[Paren + 1..];
 
-					let Some(Comma) = After.find(',') else {
-						break;
-					};
+							let Some(Comma) = After.find(',') else {
+								break;
+							};
 
-					let From =
-						After[..Comma].trim().trim_matches('"').to_string();
+							let From = After[..Comma]
+								.trim()
+								.trim_matches('"')
+								.to_string();
 
-					let After_From = &After[Comma + 1..];
+							let After_From = &After[Comma + 1..];
 
-					let Some(Close_Paren) = After_From.find(')') else {
-						break;
-					};
+							let Some(Close_Paren) = After_From.find(')') else {
+								break;
+							};
 
-					let Kind = After_From[..Close_Paren]
-						.trim()
-						.trim_matches('"')
-						.to_string();
+							let Kind = After_From[..Close_Paren]
+								.trim()
+								.trim_matches('"')
+								.to_string();
 
-					Need.push((From, Kind));
+							Need.push((From, Kind));
 
-					List = &After_From[Close_Paren..];
+							List = &After_From[Close_Paren..];
+						}
+					},
+
+					None => {},
 				}
-			}
+			},
+
+			None => {},
 		}
 
 		Out.push((Element, Need));
