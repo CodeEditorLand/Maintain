@@ -12,9 +12,10 @@
 //! `build` runs the legacy build through `Build::CLI::Run::Execute` for a
 //! desktop profile and resolves the `Rest/Tree` junction for the web
 //! dispersion (`web-browser`), whose product is the server tree;
-//! `package` digests the produced bundle or server tree; `verify` runs
-//! `Store::Check::Run` over an existing store; `settle` names the settle
-//! digest and gate.
+//! `package` digests the produced bundle or server tree; `verify` refreshes
+//! the derived tables (`Cascade::Run`, `Keys::Collect`, `Boundary::Derive` and
+//! write) and runs `Store::Check::Run` over an existing store; `settle` names
+//! the settle digest and gate.
 //!
 //! ## Why it exists
 //!
@@ -33,7 +34,9 @@
 //! - A non-zero `Rest server` exit or a `Rest/Tree` junction that is not closed
 //!   after `compile`, `stage` or the web dispersion's `build`: refused, naming
 //!   the cause.
-//! - A store with diagnostics on `verify`: refused, naming the count.
+//! - A store with diagnostics on `verify`: refused, naming the count and the
+//!   first diagnostic's check and subject.
+//! - A failed derived-table refresh on `verify`: refused, naming the step.
 //! - An `Advance` fault: propagated with the steps folded so far.
 //!
 //! Schema index: `Export` declares the export runner's handler table and fold.
@@ -297,19 +300,37 @@ fn Package(Context:&Context) -> Result<Outcome, String> {
 	})
 }
 
-/// The `verify` hook: run the store checks when the knowledge store exists,
-/// and report the diagnostics count.
+/// The `verify` hook: refresh the derived tables (`Cascade::Run`,
+/// `Keys::Collect`, `Boundary::Derive` and write) then run the store checks
+/// when the knowledge store exists, and report the diagnostics count with the
+/// first diagnostic's check and subject.
 fn Verify(Context:&Context) -> Result<Outcome, String> {
 	let Diagnostics = match Context.Knowledge.is_file() {
-		true => Store::Check::Run(&Context.Knowledge)?,
+		true => {
+			Store::Reducer::Run(&Context.Knowledge, "Cascade::Run")
+				.map_err(|Cause| format!("verify cascade refresh: {Cause}"))?;
+
+			Store::Reducer::Run(&Context.Knowledge, "Keys::Collect")
+				.map_err(|Cause| format!("verify keys refresh: {Cause}"))?;
+
+			let Boundaries = Store::Boundary::Derive(&Context.Knowledge)
+				.map_err(|Cause| format!("verify boundary derive: {Cause}"))?;
+
+			Store::Boundary::Write(&Context.Knowledge, &Boundaries)
+				.map_err(|Cause| format!("verify boundary write: {Cause}"))?;
+
+			Store::Check::Run(&Context.Knowledge)?
+		},
 
 		false => Vec::new(),
 	};
 
-	if !Diagnostics.is_empty() {
+	if let Some(First) = Diagnostics.first() {
 		return Err(format!(
-			"{} diagnostic(s) on the store",
-			Diagnostics.len()
+			"{} diagnostic(s) on the store: {} at {}",
+			Diagnostics.len(),
+			First.Check,
+			First.Subject
 		));
 	}
 
