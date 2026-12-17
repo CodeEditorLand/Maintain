@@ -26,7 +26,7 @@ pub mod All;
 
 pub mod Environment;
 
-pub mod Features;
+pub mod Feature;
 
 pub mod Get;
 

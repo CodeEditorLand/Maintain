@@ -1,4 +1,4 @@
-//! # Configuration::Workbench::Features::Lookup: one workbench's features
+//! # Configuration::Workbench::Feature::Lookup: one workbench's features
 //!
 //! ## What this is
 //!
@@ -20,7 +20,7 @@ pub fn Fn<'a>(
 	Configuration:&'a crate::Configuration::Struct,
 
 	Name:&str,
-) -> Option<&'a crate::Configuration::Workbench::Features::Struct> {
+) -> Option<&'a crate::Configuration::Workbench::Feature::Struct> {
 	match &Configuration.Workbench {
 		Some(Block) => {
 			match &Block.Features {

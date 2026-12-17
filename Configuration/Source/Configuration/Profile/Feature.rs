@@ -1,4 +1,4 @@
-//! # Configuration::Profile::Features: the feature flags a profile resolves to
+//! # Configuration::Profile::Feature: the feature flags a profile resolves to
 //!
 //! ## What this is
 //!
