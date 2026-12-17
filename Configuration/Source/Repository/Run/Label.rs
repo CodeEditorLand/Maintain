@@ -16,21 +16,21 @@
 //!
 //! Implementation detail: `Fn` is the only function here.
 
-use crate::Repository::Change::Kind;
+use crate::Repository::Change::Kind::{self, Enum};
+
+// The word a report uses for a change.
+Backplane::Names! {
+	Enum: Enum,
+	Get: Fn,
+	Rows: {
+		Added => "added",
+		Modified => "modified",
+		Deleted => "deleted",
+		Renamed => "renamed",
+		Untracked => "untracked",
+		Conflicted => "conflicted",
+	},
+}
 
 /// The word a report uses for a change.
-pub fn Fn(Change:&Kind::Enum) -> &'static str {
-	match Change {
-		Kind::Enum::Added => "added",
-
-		Kind::Enum::Modified => "modified",
-
-		Kind::Enum::Deleted => "deleted",
-
-		Kind::Enum::Renamed => "renamed",
-
-		Kind::Enum::Untracked => "untracked",
-
-		Kind::Enum::Conflicted => "conflicted",
-	}
-}
+pub fn Fn(Change:&Kind::Enum) -> &'static str { Change.Fn() }

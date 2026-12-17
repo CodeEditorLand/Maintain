@@ -48,23 +48,17 @@ pub enum Enum {
 	Projection,
 }
 
-impl Enum {
-	/// The word the namespace spells for this question.
-	pub fn Text(&self) -> &'static str {
-		match self {
-			Enum::Revision => "Revision",
-
-			Enum::Dependency => "Dependency",
-
-			Enum::Composition => "Composition",
-
-			Enum::Configuration => "Configuration",
-
-			Enum::Build => "Build",
-
-			Enum::Knowledge => "Knowledge",
-
-			Enum::Projection => "Projection",
-		}
-	}
+// The word the namespace spells for this question.
+Backplane::Names! {
+	Enum: Enum,
+	Get: Text,
+	Rows: {
+		Revision => "Revision",
+		Dependency => "Dependency",
+		Composition => "Composition",
+		Configuration => "Configuration",
+		Build => "Build",
+		Knowledge => "Knowledge",
+		Projection => "Projection",
+	},
 }
