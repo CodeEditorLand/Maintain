@@ -56,6 +56,8 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 
 			Symbol:Each.Symbol.clone(),
 
+			Type:String::new(),
+
 			Module:Each.Module.clone(),
 
 			Side:Each.Side.clone(),

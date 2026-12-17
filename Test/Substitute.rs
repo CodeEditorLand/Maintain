@@ -57,6 +57,8 @@ fn Context() -> Substitute::Context {
 
 		Symbol:String::from("ITerminalService"),
 
+		Type:String::new(),
+
 		Module:String::from("vs/terminal.ts"),
 
 		Side:String::from("node"),
@@ -333,6 +335,8 @@ fn wire_refuses_when_no_channel_reaches_and_renders_the_reaching_channels() {
 
 		Symbol:String::from("ITerminalService"),
 
+		Type:String::new(),
+
 		Module:String::from("vs/terminal.ts"),
 
 		Line:Some(1),
@@ -442,6 +446,8 @@ fn wire_renders_an_in_process_note_for_a_node_service_with_node_consumers() {
 		Id:String::from("agentHostStateManager"),
 
 		Symbol:String::from("IAgentHostStateManager"),
+
+		Type:String::new(),
 
 		Module:String::from("vs/agentHostStateManager.ts"),
 
