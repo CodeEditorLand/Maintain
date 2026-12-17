@@ -69,15 +69,17 @@ pub fn Fn(
 		return Ok(());
 	}
 
-	if Environment.get("Report").map(|Each| Each.as_str()) == Some("false") {
-		println!("capture\tskipped\tReport is off");
+	if M!(Environment |> Key("Report") |> Map(|Each| Each.as_str()))
+		== Some("false")
+	{
+		println!("capture	skipped	Report is off");
 
 		return Ok(());
 	}
 
-	let Key = M!(Environment.get("Authorize").cloned() |> Default);
+	let Key = M!(Environment |> Key("Authorize") |> Clone |> Default);
 
-	let Host = match Environment.get("Beam") {
+	let Host = match M!(Environment |> Key("Beam")) {
 		Some(Beam) if !Beam.is_empty() => Beam.clone(),
 
 		_ => concat!("https:", "/", "/eu.i.posthog.com").to_string(),
@@ -125,7 +127,7 @@ pub fn Fn(
 
 /// Whether the master telemetry switch allows a capture.
 fn Allowed(Environment:&BBTreeMap<String, String>) -> bool {
-	match Environment.get("Capture").map(|Each| Each.as_str()) {
+	match M!(Environment |> Key("Capture") |> Map(|Each| Each.as_str())) {
 		Some("false") | Some("0") | Some("off") => false,
 
 		_ => true,
@@ -134,7 +136,7 @@ fn Allowed(Environment:&BBTreeMap<String, String>) -> bool {
 
 /// The distinct id the shell derived, or the brand the caller set.
 fn DistinctID(Environment:&BBTreeMap<String, String>) -> String {
-	match Environment.get("Brand") {
+	match M!(Environment |> Key("Brand")) {
 		Some(Brand) if !Brand.is_empty() => Brand.clone(),
 
 		_ => {

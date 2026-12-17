@@ -99,12 +99,16 @@ fn Features(Environment:&BBTreeMap<String, String>) -> String {
 	let mut Out:Vec<&str> = Vec::new();
 
 	for (Key, Value, Feature) in Pairs {
-		if Environment.get(Key).map(|Each| Each.as_str()) == Some(Value) {
+		if M!(Environment |> Key(Key) |> Map(|Each| Each.as_str()))
+			== Some(Value)
+		{
 			Out.push(Feature);
 		}
 	}
 
-	if Environment.get("TierExtensionScan").map(|Each| Each.as_str())
+	if M!(Environment
+		|> Key("TierExtensionScan")
+		|> Map(|Each| Each.as_str()))
 		== Some("Parallel")
 	{
 		Out.push("TierExtensionScanParallel");
