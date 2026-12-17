@@ -1,4 +1,4 @@
-//! # Build::Text::Words: a PascalCase name to its lowercase words
+//! # Build::Text::Word: a PascalCase name to its lowercase words
 //!
 //! ## What this is
 //!

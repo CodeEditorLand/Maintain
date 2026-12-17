@@ -2,7 +2,7 @@
 //!
 //! ## What this is
 //!
-//! `Pascal` turns a delimiter-separated word into PascalCase; `Words` turns
+//! `Pascal` turns a delimiter-separated word into PascalCase; `Word` turns
 //! a PascalCase name back into its lowercase words.
 //!
 //! ## Why it exists
@@ -14,7 +14,7 @@
 //!
 //! ## What it refuses
 //!
-//! - A second split rule: `Pascal` and `Words` are the only transforms.
+//! - A second split rule: `Pascal` and `Word` are the only transforms.
 //! - A locale-dependent case: ASCII casing is the contract.
 //! - An empty segment: consecutive delimiters are dropped.
 //!
@@ -22,4 +22,4 @@
 
 pub mod Pascal;
 
-pub mod Words;
+pub mod Word;

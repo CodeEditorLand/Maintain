@@ -42,7 +42,7 @@ use crate::{
 		Guard::Struct as Guard,
 		Manifest,
 		Target::Detect,
-		Text::{Pascal, Words},
+		Text::{Pascal, Word},
 	},
 	Runtime::Report,
 };
@@ -156,7 +156,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 							));
 
 							NamePartsForID
-								.extend(Words::Fn(&PascalEnvironment));
+								.extend(Word::Fn(&PascalEnvironment));
 
 							NamePartsForID.push("node".to_string());
 
@@ -177,7 +177,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 				true => {},
 
 				false => {
-					let (PascalDepBase, IDDepWords) = match DependencyValue
+					let (PascalDepBase, IDDepWord) = match DependencyValue
 						.eq_ignore_ascii_case("true")
 					{
 						true => {
@@ -195,9 +195,9 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 										),
 										{
 											let mut Collected =
-												Words::Fn(&Pascal::Fn(Org));
+												Word::Fn(&Pascal::Fn(Org));
 
-											Collected.extend(Words::Fn(
+											Collected.extend(Word::Fn(
 												&Pascal::Fn(Repository),
 											));
 
@@ -209,7 +209,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 								None => {
 									(
 										Pascal::Fn(DependencyValue),
-										Words::Fn(&Pascal::Fn(DependencyValue)),
+										Word::Fn(&Pascal::Fn(DependencyValue)),
 									)
 								},
 							}
@@ -223,7 +223,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 							NamePartsForProductName
 								.push(format!("{}Dependency", PascalDepBase));
 
-							NamePartsForID.extend(IDDepWords);
+							NamePartsForID.extend(IDDepWord);
 
 							NamePartsForID.push("dependency".to_string());
 						},
@@ -320,7 +320,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 							NamePartsForProductName
 								.push(format!("{}Compiler", PascalCompiler));
 
-							NamePartsForID.extend(Words::Fn(&PascalCompiler));
+							NamePartsForID.extend(Word::Fn(&PascalCompiler));
 
 							NamePartsForID.push("compiler".to_string());
 						},
@@ -349,7 +349,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 	);
 
 	// Generate the final bundle identifier.
-	NamePartsForID.extend(Words::Fn(&Argument.Name));
+	NamePartsForID.extend(Word::Fn(&Argument.Name));
 
 	let IDSuffix = NamePartsForID
 		.into_iter()
