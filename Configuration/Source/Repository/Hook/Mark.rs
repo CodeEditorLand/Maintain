@@ -1,4 +1,4 @@
-//! # Repository::Hooks::Mark: make every tracked hook executable
+//! # Repository::Hook::Mark: make every tracked hook executable
 //!
 //! ## What this is
 //!
@@ -9,7 +9,7 @@
 //! ## Why it exists
 //!
 //! A clone can lose the executable bit, and a hook that is not executable
-//! silently never runs. The repair is local to the folder `Hooks` already
+//! silently never runs. The repair is local to the folder `Hook` already
 //! points at, so it belongs beside the key that points there.
 //!
 //! ## What it refuses

@@ -46,7 +46,7 @@ pub fn Fn(
 			Line::Fn(
 				&mut Out,
 				Target,
-				&crate::Repository::Hooks::Fn(Target, DryRun)?,
+				&crate::Repository::Hook::Fn(Target, DryRun)?,
 			)
 		},
 

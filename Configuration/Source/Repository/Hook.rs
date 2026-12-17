@@ -1,4 +1,4 @@
-//! # Repository::Hooks: point a repository at its tracked `.githooks`
+//! # Repository::Hook: point a repository at its tracked `.githooks`
 //!
 //! ## What this is
 //!
@@ -23,7 +23,7 @@
 //!   hooks are marked executable in the same pass.
 //! - A write on a plan: `DryRun` names the key it would set and returns.
 //!
-//! Schema index: `Hooks` declares the operation and its two relations;
+//! Schema index: `Hook` declares the operation and its two relations;
 //! `Key` and `Tracked` stay beside `Fn` as implementation details.
 
 use crate::Runtime::Error::{Enum, Result::Type};

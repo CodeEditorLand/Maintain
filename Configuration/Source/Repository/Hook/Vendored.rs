@@ -1,4 +1,4 @@
-//! # Repository::Hooks::Vendored: whether a path is upstream's tree
+//! # Repository::Hook::Vendored: whether a path is upstream's tree
 //!
 //! ## What this is
 //!

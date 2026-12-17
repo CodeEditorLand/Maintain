@@ -55,7 +55,7 @@ pub mod GitHub;
 
 pub mod Handle;
 
-pub mod Hooks;
+pub mod Hook;
 
 pub mod Identity;
 
