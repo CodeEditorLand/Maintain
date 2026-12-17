@@ -1,0 +1,30 @@
+//! Tests for `Runtime::Report`'s dev telemetry capture.
+//!
+//! A record captured through `Report::Capture` is drained back once by
+//! `Report::Drained`, with its word and fields intact.
+
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables
+)]
+
+use Maintain::Runtime::Report;
+
+#[test]
+fn Report_Capture_Drains() {
+	let _ = Report::Drained();
+
+	Report::Capture(Report::Word::Note, &["one"]);
+
+	let Drained = Report::Drained();
+
+	assert_eq!(Drained.len(), 1);
+
+	assert_eq!(Drained[0].Word, Report::Word::Note);
+
+	assert_eq!(Drained[0].Fields, vec!["one".to_string()]);
+}
