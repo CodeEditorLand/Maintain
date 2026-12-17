@@ -179,7 +179,7 @@ fn Write_Contract(Context:&Context, Text:&str) -> Result<(), String> {
 }
 
 /// Modifier words that the member extractor may record as a member's name.
-const MODIFIERS:&[&str] = &[
+const Modifiers:&[&str] = &[
 	"async",
 	"static",
 	"get",
@@ -199,7 +199,7 @@ const MODIFIERS:&[&str] = &[
 fn Member_Name(Member:&Store::Schema::Member) -> String {
 	let Name = Member.Name.trim();
 
-	if !MODIFIERS.contains(&Name) {
+	if !Modifiers.contains(&Name) {
 		return Name.to_string();
 	}
 
@@ -208,13 +208,17 @@ fn Member_Name(Member:&Store::Schema::Member) -> String {
 	loop {
 		let mut Changed = false;
 
-		for Word in MODIFIERS {
-			if let Some(Tail) = Rest.strip_prefix(Word) {
-				if Tail.starts_with(' ') || Tail.starts_with('\t') {
-					Rest = Tail.trim_start();
+		for Word in Modifiers {
+			match Rest.strip_prefix(Word) {
+				Some(Tail) => {
+					if Tail.starts_with(' ') || Tail.starts_with('	') {
+						Rest = Tail.trim_start();
 
-					Changed = true;
-				}
+						Changed = true;
+					}
+				},
+
+				None => {},
 			}
 		}
 
