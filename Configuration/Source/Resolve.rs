@@ -39,7 +39,9 @@ pub struct Facts {
 /// One service, as the producer derived it.
 #[derive(Debug, Deserialize)]
 pub struct Service {
-	pub Id:String,
+	/// The fact's own key, pinned to the producer's `Id` spelling.
+	#[serde(rename = "Id")]
+	pub ID:String,
 
 	#[serde(default)]
 	pub Symbol:String,
@@ -77,7 +79,7 @@ pub struct Resolution {
 /// One ranked candidate.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Candidate {
-	pub Id:String,
+	pub ID:String,
 
 	pub Symbol:String,
 
@@ -142,7 +144,7 @@ pub fn Fn(Path:&Path) -> Result<Vec<Candidate>, Fault> {
 		.filter(|Each| Each.Side == "node")
 		.map(|Each| {
 			Candidate {
-				Id:Each.Id,
+				ID:Each.ID,
 
 				Symbol:Each.Symbol,
 
@@ -156,7 +158,7 @@ pub fn Fn(Path:&Path) -> Result<Vec<Candidate>, Fault> {
 	// Fewest dependents first: a substitution needs least of the rest to
 	// change.
 	Out.sort_by(|A, B| {
-		A.Dependents.cmp(&B.Dependents).then_with(|| A.Id.cmp(&B.Id))
+		A.Dependents.cmp(&B.Dependents).then_with(|| A.ID.cmp(&B.ID))
 	});
 
 	Ok(Out)

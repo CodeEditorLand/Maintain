@@ -18,4 +18,4 @@
 //! Implementation detail: `Fn` is the only function here.
 
 /// The short form of a commit, for a report line.
-pub fn Fn(Id:git2::Oid) -> String { Id.to_string()[..7].to_string() }
+pub fn Fn(ID:git2::Oid) -> String { ID.to_string()[..7].to_string() }

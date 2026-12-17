@@ -28,7 +28,9 @@ pub const SCHEMA:&str = "Land.Plan/0";
 /// One input the resolution read.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Input {
-	pub Id:String,
+	/// The input's key, pinned to the plan file's `Id` spelling.
+	#[serde(rename = "Id")]
+	pub ID:String,
 
 	pub Digest:String,
 }
@@ -36,7 +38,9 @@ pub struct Input {
 /// One subject the plan selects.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Selection {
-	pub Id:String,
+	/// The subject's key, pinned to the plan file's `Id` spelling.
+	#[serde(rename = "Id")]
+	pub ID:String,
 
 	/// What is expected to be observed, or empty when nothing is expected yet.
 	pub Digest:String,

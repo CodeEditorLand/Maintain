@@ -89,7 +89,7 @@ pub fn Fn(PlanPath:&Path, ReceiptPath:&Path) -> Result<Delta, Fault> {
 	let Expected:BBTreeMap<&str, &str> = Plan
 		.Selection
 		.iter()
-		.map(|Each| (Each.Id.as_str(), Each.Digest.as_str()))
+		.map(|Each| (Each.ID.as_str(), Each.Digest.as_str()))
 		.collect();
 
 	let Observed:BBTreeMap<&str, &str> = Receipt

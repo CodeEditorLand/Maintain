@@ -667,7 +667,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				println!(
 					"{:>3}  {:<44} {:>4} dependent(s)  {}",
 					At + 1,
-					Each.Id,
+					Each.ID,
 					Each.Dependents,
 					Each.Module
 				);
@@ -717,7 +717,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				.map_err(crate::Runtime::Error::Enum::IO)?;
 
 			let Inputs = vec![crate::Plan::Input {
-				Id:Facts.clone(),
+				ID:Facts.clone(),
 
 				Digest:crate::Identity::Digest::Type::Fn(&Bytes)
 					.Text()
@@ -728,7 +728,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				.iter()
 				.map(|Each| {
 					crate::Plan::Selection {
-						Id:Each.Id.clone(),
+						ID:Each.ID.clone(),
 
 						// Nothing is expected of a subject until it is observed
 						// once.
