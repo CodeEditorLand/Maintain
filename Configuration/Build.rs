@@ -1,3 +1,16 @@
+//! # Maintain::Build: the build script as adapter
+//!
+//! ## What this is
+//!
+//! Watches what the identity hashes, asks `Identity::Capture` for the record
+//! and prints two lines — the console projection and the machine-readable
+//! envelope; the derivation lives in `Source/Identity/`, compiled here by
+//! `#[path]` so one body of code serves both build script and library.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: capture errors propagate and fail the build.
+
 #![allow(
 	non_snake_case,
 	non_camel_case_types,
@@ -8,14 +21,6 @@
 	unused_assignments,
 	clippy::single_match
 )]
-
-//! The build script: an adapter, not a derivation engine.
-//!
-//! It watches what the identity hashes, asks `Identity::Capture` for the
-//! record, and prints two lines - the console projection and the
-//! machine-readable envelope. The derivation lives in `Source/Identity/`,
-//! compiled here by `#[path]` so one body of code serves both the build script
-//! and the library.
 
 #[macro_use]
 #[path = "Source/Lexeme.rs"]
