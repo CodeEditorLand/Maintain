@@ -253,15 +253,17 @@ fn Member(Store:&Path, Rest:&str) -> Result<(), String> {
 		return Hole(Store, Name);
 	};
 
-	if let Some(Member) =
-		Each.Members.iter().find(|Member| Member.Name == Wanted)
-	{
-		println!(
-			"{} {}.{} {:<10} {}",
-			Each.Kind, Each.Name, Member.Name, Member.Kind, Member.Signature
-		);
+	match Each.Members.iter().find(|Member| Member.Name == Wanted) {
+		Some(Member) => {
+			println!(
+				"{} {}.{} {:<10} {}",
+				Each.Kind, Each.Name, Member.Name, Member.Kind, Member.Signature
+			);
 
-		return Ok(());
+			return Ok(());
+		},
+
+		None => {},
 	}
 
 	let Candidates:Vec<&Store::Schema::Member> = Each
@@ -480,8 +482,12 @@ fn Feature(Store:&Path, Rest:&str) -> Result<(), String> {
 
 	let mut Rails:Vec<String> = Vec::new();
 
-	if let Some(One) = &Capability {
-		Rails.push(format!("Capability/{One}"));
+	match &Capability {
+		Some(One) => {
+			Rails.push(format!("Capability/{One}"));
+		},
+
+		None => {},
 	}
 
 	Rails.extend(Matching_Routes);

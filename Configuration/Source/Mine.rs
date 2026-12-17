@@ -611,30 +611,38 @@ pub fn Round(
 						"ok",
 					)?;
 
-					if let Some(At) = Ledger {
-						let Line = serde_json::json!({
-							"session": Session,
-							"metric": Metric,
-							"proposed": Proposed,
-							"input": Input,
-							"output": Output,
-						});
+					match Ledger {
+						Some(At) => {
+							let Line = serde_json::json!({
+								"session": Session,
+								"metric": Metric,
+								"proposed": Proposed,
+								"input": Input,
+								"output": Output,
+							});
 
-						if let Some(Parent) = At.parent() {
-							let _ = std::fs::create_dir_all(Parent);
-						}
+							match At.parent() {
+								Some(Parent) => {
+									let _ = std::fs::create_dir_all(Parent);
+								},
 
-						let mut File = std::fs::OpenOptions::new()
-							.create(true)
-							.append(true)
-							.open(At)
-							.map_err(|Why| {
+								None => {},
+							}
+
+							let mut File = std::fs::OpenOptions::new()
+								.create(true)
+								.append(true)
+								.open(At)
+								.map_err(|Why| {
+									format!("ledger {}: {Why}", At.display())
+								})?;
+
+							writeln!(File, "{Line}").map_err(|Why| {
 								format!("ledger {}: {Why}", At.display())
 							})?;
+						},
 
-						writeln!(File, "{Line}").map_err(|Why| {
-							format!("ledger {}: {Why}", At.display())
-						})?;
+						None => {},
 					}
 
 					let Keys = Store::Reducer::Run(Store, "Keys::Collect")?;
@@ -665,10 +673,14 @@ pub fn Round(
 		));
 	}
 
-	if let Some(Why) = Refused {
-		Out.push_str(&format!("refused\t{Why}\n"));
+	match Refused {
+		Some(Why) => {
+			Out.push_str(&format!("refused	{Why}\n"));
 
-		return Err(Why);
+			return Err(Why);
+		},
+
+		None => {},
 	}
 
 	Ok(Out)

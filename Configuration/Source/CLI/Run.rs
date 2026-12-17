@@ -289,13 +289,17 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			let _ = std::fs::create_dir_all(&Dir);
 
-			if let Some(Units) = Split {
-				let Text = crate::Mine::Split(Path, Units, &Dir)
-					.map_err(crate::Runtime::Error::Enum::Knowledge)?;
+			match Split {
+				Some(Units) => {
+					let Text = crate::Mine::Split(Path, Units, &Dir)
+						.map_err(crate::Runtime::Error::Enum::Knowledge)?;
 
-				println!("{Text}");
+					println!("{Text}");
 
-				return Ok(());
+					return Ok(());
+				},
+
+				None => {},
 			}
 
 			let mut Written = 0usize;
@@ -1050,9 +1054,13 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				}
 			}
 
-			if let Some(Out) = Out {
-				std::fs::write(&Out, Lines)
-					.map_err(crate::Runtime::Error::Enum::IO)?;
+			match Out {
+				Some(Out) => {
+					std::fs::write(&Out, Lines)
+						.map_err(crate::Runtime::Error::Enum::IO)?;
+				},
+
+				None => {},
 			}
 
 			match Failed.is_empty() {
@@ -1137,30 +1145,34 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				&Central,
 			);
 
-			if let Some(Out) = Out {
-				let Text = format!(
-					"{}\n{}\n{}\n",
-					::Report::Text(
-						::Report::Word::Kind,
-						&[
-							"Census",
-							&Counts.Files.to_string(),
-							&Counts.Lines.to_string(),
-							&Counts.Tests.to_string(),
-						],
-					),
-					::Report::Text(
-						::Report::Word::Note,
-						&Panic
-					),
-					::Report::Text(
-						::Report::Word::Kind,
-						&Central
-					)
-				);
+			match Out {
+				Some(Out) => {
+					let Text = format!(
+						"{}\n{}\n{}\n",
+						::Report::Text(
+							::Report::Word::Kind,
+							&[
+								"Census",
+								&Counts.Files.to_string(),
+								&Counts.Lines.to_string(),
+								&Counts.Tests.to_string(),
+							],
+						),
+						::Report::Text(
+							::Report::Word::Note,
+							&Panic
+						),
+						::Report::Text(
+							::Report::Word::Kind,
+							&Central
+						)
+					);
 
-				std::fs::write(&Out, Text)
-					.map_err(crate::Runtime::Error::Enum::IO)?;
+					std::fs::write(&Out, Text)
+						.map_err(crate::Runtime::Error::Enum::IO)?;
+				},
+
+				None => {},
 			}
 
 			Ok(())
