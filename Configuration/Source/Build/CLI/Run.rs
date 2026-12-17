@@ -216,7 +216,7 @@ fn Build(
 								Selection.Composition
 							));
 
-							match Store::Export::Plan(
+							match Store::Procedure::Plan(
 								&ExportPort,
 								&Resolved,
 								&Input,
@@ -224,7 +224,7 @@ fn Build(
 								Ok(Steps) => {
 									println!(
 										"export plan {}",
-										Store::Export::Plan_Digest(&Steps)
+										Store::Procedure::Plan_Digest(&Steps)
 									);
 
 									for (Index, Step) in
@@ -351,7 +351,7 @@ fn Build(
 				Selection.Composition
 			));
 
-			let Plan = Store::Export::Plan(&ExportPort, &Resolved, &Input)
+			let Plan = Store::Procedure::Plan(&ExportPort, &Resolved, &Input)
 				.map_err(|Cause| {
 					Enum::Refused(format!("export {Resolved}: {Cause}"))
 				})?;
@@ -386,7 +386,7 @@ fn Build(
 			// each hook that succeeded and a `Refused` row for the hook that
 			// stopped the fold.
 			if Knowledge.is_file() {
-				Store::Export::Write(&Knowledge, &Steps).map_err(|Cause| {
+				Store::Step::Write(&Knowledge, &Steps).map_err(|Cause| {
 					Enum::Refused(format!(
 						"export steps for profile {Resolved}: {Cause}"
 					))
@@ -398,10 +398,10 @@ fn Build(
 					let Receipt_Id = format!(
 						"{}-{}",
 						Resolved,
-						&Store::Export::Plan_Digest(&Steps)[..12]
+						&Store::Procedure::Plan_Digest(&Steps)[..12]
 					);
 
-					let Settled = Store::Export::Settle(&Steps, &Receipt_Id)
+					let Settled = Store::Procedure::Settle(&Steps, &Receipt_Id)
 						.map_err(|Cause| {
 							Enum::Refused(format!(
 								"export settle for profile {Resolved}: {Cause}"
@@ -409,7 +409,7 @@ fn Build(
 						})?;
 
 					let Receipt =
-						Store::Export::Receipt(&Settled).map_err(|Cause| {
+						Store::Procedure::Receipt(&Settled).map_err(|Cause| {
 							Enum::Refused(format!(
 								"export receipt for profile {Resolved}: \
 								 {Cause}"
@@ -417,7 +417,7 @@ fn Build(
 						})?;
 
 					if Knowledge.is_file() {
-						Store::Export::Write(&Knowledge, &Settled).map_err(
+						Store::Step::Write(&Knowledge, &Settled).map_err(
 							|Cause| {
 								Enum::Refused(format!(
 									"export settled steps for profile \

@@ -4,7 +4,7 @@
 //!
 //! `Context`, `Outcome`, `Handler`, `Handler_For` and `Run`: the handler table
 //! mapping each export hook to `fn(&Context) -> Result<Outcome, String>` and
-//! the fold that walks the export plan through `Store::Export::Advance`.
+//! the fold that walks the export plan through `Store::Procedure::Advance`.
 //! `Context` carries the profile, the knowledge store, the two pure rows, the
 //! Land root, the Rest program, the profile environment, the loaded
 //! configuration and the build arguments. `compile` runs `Rest server` and
@@ -383,15 +383,15 @@ pub fn Handler_For(Hook:&str) -> Option<Handler> {
 	}
 }
 
-/// Fold the export plan through `Store::Export::Advance`: one handler call per
+/// Fold the export plan through `Store::Procedure::Advance`: one handler call per
 /// step in order, `Ran` on `Ok`, `Refused` plus a stop on `Err`. Returns the
 /// steps folded so far and the first refusal, or `Ok(())` when every step ran.
 pub fn Run(
-	Plan:&[Store::Export::Type],
+	Plan:&[Store::Step::Type],
 
 	Context:&Context,
-) -> (Vec<Store::Export::Type>, Result<(), String>) {
-	let mut Steps:Vec<Store::Export::Type> = Plan.to_vec();
+) -> (Vec<Store::Step::Type>, Result<(), String>) {
+	let mut Steps:Vec<Store::Step::Type> = Plan.to_vec();
 
 	for Step in Plan {
 		let Hook = Step.Id.trim_start_matches("export/");
@@ -400,7 +400,7 @@ pub fn Run(
 			Some(Handler) => {
 				match Handler(Context) {
 					Ok(One) => {
-						match Store::Export::Advance(
+						match Store::Procedure::Advance(
 							&Steps,
 							Hook,
 							"Ran",
@@ -416,7 +416,7 @@ pub fn Run(
 					},
 
 					Err(Cause) => {
-						match Store::Export::Advance(
+						match Store::Procedure::Advance(
 							&Steps, Hook, "Refused", "", "", "", "",
 						) {
 							Ok(Next) => Steps = Next,
@@ -432,7 +432,7 @@ pub fn Run(
 			},
 
 			None => {
-				match Store::Export::Advance(
+				match Store::Procedure::Advance(
 					&Steps, Hook, "Refused", "", "", "", "",
 				) {
 					Ok(Next) => Steps = Next,

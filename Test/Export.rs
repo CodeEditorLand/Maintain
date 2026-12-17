@@ -1,6 +1,6 @@
 //! Tests for `Build::Export`, the export runner's functional driver.
 //!
-//! `Run` folds the derived export plan through `Store::Export::Advance`: the
+//! `Run` folds the derived export plan through `Store::Procedure::Advance`: the
 //! two pure hooks (`resolve`, `derive`) run with real digests, and an unknown
 //! hook is refused by name, stopping the fold so the remaining steps stay
 //! `Pending`. Unit tests never run `Rest server` and never call the `build`
@@ -26,13 +26,13 @@ use std::{collections::HashMap, path::PathBuf};
 use Maintain::Build::Export;
 
 /// The planned steps for `Procedure/Export`.
-fn Planned() -> Vec<Store::Export::Type> {
+fn Planned() -> Vec<Store::Step::Type> {
 	let Port = Store::Port::Defaults()
 		.into_iter()
 		.find(|Each| Each.Id == "Procedure/Export")
 		.expect("the export port is declared");
 
-	Store::Export::Plan(&Port, "debug-mountain", "input-abc")
+	Store::Procedure::Plan(&Port, "debug-mountain", "input-abc")
 		.expect("plans the export steps")
 }
 
@@ -99,7 +99,7 @@ fn Context() -> Export::Context {
 
 #[test]
 fn run_folds_the_first_two_steps_to_ran() {
-	let Plan:Vec<Store::Export::Type> = Planned().into_iter().take(2).collect();
+	let Plan:Vec<Store::Step::Type> = Planned().into_iter().take(2).collect();
 
 	assert_eq!(
 		Plan.iter().map(|Each| Each.Id.as_str()).collect::<Vec<_>>(),
