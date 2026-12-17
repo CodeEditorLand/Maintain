@@ -96,16 +96,16 @@ fn plan_derives_one_pending_step_per_substitute_hook_in_order() {
 }
 
 #[test]
-fn run_folds_resolve_to_ran_and_refuses_contract_by_name() {
+fn run_folds_resolve_to_ran_and_refuses_contract_when_no_store() {
 	let Plan = Planned();
 
 	let (Steps, Outcome) = Substitute::Run(&Plan, &Context());
 
-	let Cause = Outcome.expect_err("contract is not wired yet");
+	let Cause = Outcome.expect_err("the store is absent at contract");
 
 	assert!(
-		Cause.contains("contract effect is not wired"),
-		"the refusal names the unwired effect, got: {Cause}"
+		Cause.contains("contract refused"),
+		"the refusal names the contract cause, got: {Cause}"
 	);
 
 	let Resolve = Steps
@@ -183,4 +183,68 @@ fn every_substitute_hook_has_a_handler_arm() {
 		Substitute::Handler_For("bogus").is_none(),
 		"an unknown hook has no handler"
 	);
+}
+
+#[test]
+fn contract_renders_the_pilot_contract_from_the_editor_plan() {
+	let Root = std::env::temp_dir().join(format!(
+		"maintain-substitute-contract-{}",
+		std::process::id()
+	));
+
+	let _ = std::fs::remove_dir_all(&Root);
+
+	std::fs::create_dir_all(&Root).expect("scratch directory");
+
+	let Knowledge = Root.join("Knowledge.redb");
+
+	let Text = r#"{"Schema":"Land.BehaviouralIR/0","Module":{"Type":[{"Name":"Position","Field":[{"Name":"lineNumber","Type":"U32"},{"Name":"column","Type":"U32"}],"Operation":[{"Name":"with"}]}]}}"#;
+
+	Store::Plan::Write(
+		&Knowledge,
+		&[Store::Plan::Type {
+			Id:String::from("Editor"),
+
+			Schema:String::from("Land.BehaviouralIR/0"),
+
+			Revision:String::from("test"),
+
+			Text:String::from(Text),
+
+			Digest:Store::Model::Digest_Of(Text),
+
+			Derivation:String::from("test"),
+		}],
+	)
+	.expect("writes the Editor plan");
+
+	let mut Fixture = Context();
+
+	Fixture.Knowledge = Knowledge.clone();
+
+	Fixture.Root = Root.clone();
+
+	let Handler = Substitute::Handler_For("contract").expect("contract handler");
+
+	let Outcome = Handler(&Fixture).expect("renders the pilot contract");
+
+	assert_eq!(Outcome.Command, "Contract::Derive");
+
+	assert_eq!(Outcome.Gate, "plan Editor present");
+
+	let File = Root.join("Target/Substitute/Contract.rs");
+
+	let Written = std::fs::read_to_string(&File).expect("writes the contract file");
+
+	assert!(Written.contains("pub struct Position"));
+
+	assert!(Written.contains("pub lineNumber: u32"));
+
+	assert!(Written.contains("pub column: u32"));
+
+	assert!(Written.contains("// operation Position::with"));
+
+	assert_eq!(Outcome.Digest, Store::Model::Digest_Of(&Written));
+
+	let _ = std::fs::remove_dir_all(&Root);
 }
