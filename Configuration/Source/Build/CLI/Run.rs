@@ -314,6 +314,157 @@ fn Build(
 		false => {},
 	}
 
+	// A profile with features runs the export procedure through the runner:
+	// the plan's hooks execute in order, each step records its outcome, and
+	// a fully ran plan settles with one receipt.
+	match &Wanted {
+		Some(Row) => {
+			let Root = std::env::current_dir().map_err(|Cause| {
+				Enum::Command(format!("current directory: {Cause}"))
+			})?;
+
+			let Knowledge = Root.join("Target/Knowledge.redb");
+
+			let Selection = Store::Selection::Derive(
+				Row,
+				&Store::Composition::Defaults(),
+				&Store::Capability::Defaults(),
+			)
+			.map_err(|Cause| {
+				Enum::Refused(format!(
+					"selection for profile {Resolved}: {Cause}"
+				))
+			})?;
+
+			let ExportPort = Store::Port::Defaults()
+				.into_iter()
+				.find(|Each| Each.Id == "Procedure/Export")
+				.ok_or_else(|| {
+					Enum::Refused(format!(
+						"export plan refused: port `Procedure/Export` \
+						 is not declared"
+					))
+				})?;
+
+			let Input = Store::Model::Digest_Of(&format!(
+				"{}|{}|{}",
+				Row.Host,
+				Row.Required.join(","),
+				Selection.Composition
+			));
+
+			let Plan = Store::Export::Plan(&ExportPort, &Resolved, &Input)
+				.map_err(|Cause| {
+					Enum::Refused(format!("export {Resolved}: {Cause}"))
+				})?;
+
+			let Release = EnvironmentVariables
+				.get("NODE_ENV")
+				.is_some_and(|Each| Each == "production");
+
+			let Context = crate::Build::Export::Context {
+				Profile:Resolved.clone(),
+
+				Knowledge:Knowledge.clone(),
+
+				Constraint:Row.clone(),
+
+				Selection:Selection.clone(),
+
+				Root:Root.clone(),
+
+				Rest: ::Build::Binary::Fn("Rest", &Root, Release),
+
+				Environment:EnvironmentVariables.clone(),
+
+				Config:Config.clone(),
+
+				BuildArgs:Argument.BuildArgs.clone(),
+			};
+
+			let (Steps, Outcome) = crate::Build::Export::Run(&Plan, &Context);
+
+			// Persist the folded steps when the store exists: a `Ran` row for
+			// each hook that succeeded and a `Refused` row for the hook that
+			// stopped the fold.
+			if Knowledge.is_file() {
+				Store::Export::Write(&Knowledge, &Steps).map_err(|Cause| {
+					Enum::Refused(format!(
+						"export steps for profile {Resolved}: {Cause}"
+					))
+				})?;
+			}
+
+			match Outcome {
+				Ok(()) => {
+					let Receipt_Id = format!(
+						"{}-{}",
+						Resolved,
+						&Store::Export::Plan_Digest(&Steps)[..12]
+					);
+
+					let Settled = Store::Export::Settle(&Steps, &Receipt_Id)
+						.map_err(|Cause| {
+							Enum::Refused(format!(
+								"export settle for profile {Resolved}: {Cause}"
+							))
+						})?;
+
+					let Receipt = Store::Export::Receipt(&Settled)
+						.map_err(|Cause| {
+							Enum::Refused(format!(
+								"export receipt for profile {Resolved}: {Cause}"
+							))
+						})?;
+
+					if Knowledge.is_file() {
+						Store::Export::Write(&Knowledge, &Settled)
+							.map_err(|Cause| {
+								Enum::Refused(format!(
+									"export settled steps for profile \
+									 {Resolved}: {Cause}"
+								))
+							})?;
+
+						Store::Receipt::Write(&Knowledge, &[Receipt.clone()])
+							.map_err(|Cause| {
+								Enum::Refused(format!(
+									"export receipt write for profile \
+									 {Resolved}: {Cause}"
+								))
+							})?;
+
+						Store::Reduction::Append(
+							&Knowledge,
+							"Procedure/Export",
+							&Receipt.Output,
+							&[],
+						)
+						.map_err(|Cause| {
+							Enum::Refused(format!(
+								"export reduction for profile {Resolved}: {Cause}"
+							))
+						})?;
+					}
+
+					println!("export settled {Receipt_Id}");
+
+					return Ok(());
+				},
+
+				Err(Cause) => {
+					return Err(Enum::Refused(format!(
+						"export {Resolved}: {Cause}"
+					)));
+				},
+			}
+		},
+
+		// A profile without features has no constraint, so no export plan:
+		// the legacy path prepares the tree and runs the build.
+		None => {},
+	}
+
 	// A profile that names the browser product builds the server tree
 	// instead of the Tauri app: the product already exists as `Rest server`,
 	// so this branch selects it and does not implement it.

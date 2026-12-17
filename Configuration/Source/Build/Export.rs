@@ -9,8 +9,10 @@
 //! Land root, the Rest program, the profile environment, the loaded
 //! configuration and the build arguments. `compile` runs `Rest server` and
 //! resolves the `Rest/Tree` junction; `stage` resolves the same junction;
-//! `build` runs the legacy build through `Build::CLI::Run::Execute`; `package`
-//! digests the produced bundle or server tree; `verify` runs
+//! `build` runs the legacy build through `Build::CLI::Run::Execute` for a
+//! desktop profile and resolves the `Rest/Tree` junction for the web
+//! dispersion (`web-browser`), whose product is the server tree;
+//! `package` digests the produced bundle or server tree; `verify` runs
 //! `Store::Check::Run` over an existing store; `settle` names the settle
 //! digest and gate.
 //!
@@ -190,7 +192,40 @@ fn Stage(Context:&Context) -> Result<Outcome, String> {
 /// The `build` hook: run the legacy build through `Build::CLI::Run::Execute`
 /// with the profile environment and the build arguments, and digest the build
 /// over the profile and `NODE_ENV`.
+///
+/// The web dispersion (`web-browser`) has no Tauri build: its product is the
+/// server tree `compile`/`stage` already produced, so the hook resolves the
+/// `Rest/Tree` junction instead of calling `Execute`.
 fn Build(Context:&Context) -> Result<Outcome, String> {
+	if Context.Profile == "web-browser" {
+		let Variant = Context
+			.Environment
+			.get("Product")
+			.map(|Value| Value.as_str())
+			.unwrap_or("");
+
+		let Need = Store::Poll::Need { From:"Rest", Kind:"Tree", Variant };
+
+		let One = Store::Junction::Fn(&Context.Knowledge, &Need)?;
+
+		if One.State != Store::Junction::State::Closed {
+			return Err(format!(
+				"Rest/Tree not closed after compile: {}",
+				One.Sentence()
+			));
+		}
+
+		return Ok(Outcome {
+			Digest:One.Digest.unwrap_or_default(),
+
+			Command:String::from("Rest server (web dispersion)"),
+
+			Gate:String::from("Rest/Tree closed"),
+
+			Receipt:String::new(),
+		});
+	}
+
 	crate::Build::CLI::Run::Execute(
 		&Context.Profile,
 		&Context.Config,
