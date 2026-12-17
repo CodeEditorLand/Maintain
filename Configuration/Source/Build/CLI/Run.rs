@@ -1296,7 +1296,7 @@ impl Store::Junction::Producer for Rest_Producer {
 }
 
 /// Start the Maintain binary in legacy mode with the resolved environment.
-fn Execute(
+pub(crate) fn Execute(
 	Name:&str,
 
 	Config:&Configuration::Struct,

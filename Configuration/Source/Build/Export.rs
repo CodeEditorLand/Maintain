@@ -6,9 +6,13 @@
 //! mapping each export hook to `fn(&Context) -> Result<Outcome, String>` and
 //! the fold that walks the export plan through `Store::Export::Advance`.
 //! `Context` carries the profile, the knowledge store, the two pure rows, the
-//! Land root, the Rest program and the profile environment. `compile` runs
-//! `Rest server` and resolves the `Rest/Tree` junction; `stage` resolves the
-//! same junction; `verify` runs `Store::Check::Run` over an existing store.
+//! Land root, the Rest program, the profile environment, the loaded
+//! configuration and the build arguments. `compile` runs `Rest server` and
+//! resolves the `Rest/Tree` junction; `stage` resolves the same junction;
+//! `build` runs the legacy build through `Build::CLI::Run::Execute`; `package`
+//! digests the produced bundle or server tree; `verify` runs
+//! `Store::Check::Run` over an existing store; `settle` names the settle
+//! digest and gate.
 //!
 //! ## Why it exists
 //!
@@ -22,8 +26,8 @@
 //!
 //! - A hook outside the eight non-retire hooks: `Handler_For` returns `None`
 //!   and `Run` refuses it by name.
-//! - An unwired effect hook (`build`, `package`, `settle`): refused by name
-//!   (`handler not wired: <hook>`), and the fold stops on the first refusal.
+//! - A `Build::CLI::Run::Execute` failure: refused, naming the cause.
+//! - An absent bundle or server tree on `package`: refused, naming the path.
 //! - A non-zero `Rest server` exit or a `Rest/Tree` junction that is not closed
 //!   after `compile` or `stage`: refused, naming the cause.
 //! - A store with diagnostics on `verify`: refused, naming the count.
@@ -31,11 +35,12 @@
 //!
 //! Schema index: `Export` declares the export runner's handler table and fold.
 
-use std::path::PathBuf;
+use std::{collections::HashMap, path::PathBuf};
 
 /// The inputs one export handler reads: the profile, the knowledge store path,
 /// the two pure rows the first two hooks digest, the Land root, the Rest
-/// program and the profile environment.
+/// program, the profile environment, the loaded configuration and the build
+/// arguments.
 pub struct Context {
 	pub Profile:String,
 
@@ -49,7 +54,11 @@ pub struct Context {
 
 	pub Rest:String,
 
-	pub Environment:Vec<(String, String)>,
+	pub Environment:HashMap<String, String>,
+
+	pub Config:crate::Configuration::Struct,
+
+	pub BuildArgs:Vec<String>,
 }
 
 /// What one handler produces: the step's digest, command, gate and receipt.
@@ -128,9 +137,8 @@ fn Compile(Context:&Context) -> Result<Outcome, String> {
 
 	let Variant = Context
 		.Environment
-		.iter()
-		.find(|(Key, _)| Key == "Product")
-		.map(|(_, Value)| Value.as_str())
+		.get("Product")
+		.map(|Value| Value.as_str())
 		.unwrap_or("");
 
 	let Need = Store::Poll::Need { From:"Rest", Kind:"Tree", Variant };
@@ -179,14 +187,78 @@ fn Stage(Context:&Context) -> Result<Outcome, String> {
 	})
 }
 
-/// The `build` hook, not yet wired.
-fn Build(_Context:&Context) -> Result<Outcome, String> {
-	Err(String::from("handler not wired: build"))
+/// The `build` hook: run the legacy build through `Build::CLI::Run::Execute`
+/// with the profile environment and the build arguments, and digest the build
+/// over the profile and `NODE_ENV`.
+fn Build(Context:&Context) -> Result<Outcome, String> {
+	crate::Build::CLI::Run::Execute(
+		&Context.Profile,
+		&Context.Config,
+		&Context.Environment,
+		&Context.BuildArgs,
+	)
+	.map_err(|Cause| Cause.to_string())?;
+
+	let NodeEnv = Context
+		.Environment
+		.get("NODE_ENV")
+		.map(|Value| Value.as_str())
+		.unwrap_or("");
+
+	Ok(Outcome {
+		Digest:Store::Model::Digest_Of(&format!(
+			"build|{}|{}",
+			Context.Profile, NodeEnv
+		)),
+
+		Command:String::from("Execute"),
+
+		Gate:String::from("build exit 0"),
+
+		Receipt:String::new(),
+	})
 }
 
-/// The `package` hook, not yet wired.
-fn Package(_Context:&Context) -> Result<Outcome, String> {
-	Err(String::from("handler not wired: package"))
+/// The `package` hook: digest the produced bundle - the server tree for the
+/// `web-browser` profile, the Mountain app bundle otherwise - and refuse an
+/// absent artefact by path.
+fn Package(Context:&Context) -> Result<Outcome, String> {
+	let Release = Context
+		.Environment
+		.get("NODE_ENV")
+		.is_some_and(|Value| Value.as_str() == "production");
+
+	let Path = match Context.Profile == "web-browser" {
+		true => Context.Root.join("Element/Rest/Target/Microsoft/VSCode"),
+
+		false => {
+			let Tier = match Release {
+				true => "release",
+
+				false => "debug",
+			};
+
+			Context.Root.join(format!(
+				"Element/Mountain/Target/{Tier}/bundle/macos/Mountain.app"
+			))
+		},
+	};
+
+	if !Path.exists() {
+		return Err(format!("bundle absent: {}", Path.display()));
+	}
+
+	let Digest = Store::Publish::Digest(&Path)?;
+
+	Ok(Outcome {
+		Digest,
+
+		Command:String::from("Publish::Digest"),
+
+		Gate:String::from("bundle present"),
+
+		Receipt:String::new(),
+	})
 }
 
 /// The `verify` hook: run the store checks when the knowledge store exists,
@@ -216,9 +288,18 @@ fn Verify(Context:&Context) -> Result<Outcome, String> {
 	})
 }
 
-/// The `settle` hook, not yet wired.
-fn Settle(_Context:&Context) -> Result<Outcome, String> {
-	Err(String::from("handler not wired: settle"))
+/// The `settle` hook: digest the settle over the profile and name its command
+/// and gate.
+fn Settle(Context:&Context) -> Result<Outcome, String> {
+	Ok(Outcome {
+		Digest:Store::Model::Digest_Of(&format!("settle|{}", Context.Profile)),
+
+		Command:String::from("Export::Settle"),
+
+		Gate:String::from("Every_Settled_Export_Has_A_Receipt"),
+
+		Receipt:String::new(),
+	})
 }
 
 /// Resolve one export hook to its handler, or `None` when the hook is not one
