@@ -23,6 +23,7 @@ mod Template;
 #[path = "Source/Identity/Context.rs"]
 mod Identity;
 
+use Backplane::Build::Build;
 use serde::Deserialize;
 
 #[derive(Deserialize)]
@@ -36,15 +37,14 @@ struct Package {
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+	let mut Directives = Build::New();
+
 	// The schema artifact is compiled in by `Policy::Schema::POLICY`, so a
 	// changed artifact or a changed policy type has to rebuild the crate.
-	println!("cargo:rerun-if-changed=Schema/Policy.schema.json");
-
-	println!("cargo:rerun-if-changed=Configuration/Source/Policy.rs");
-
-	println!("cargo:rerun-if-changed=Configuration/Source/Policy");
-
-	println!("cargo:rerun-if-changed=Cargo.toml");
+	Directives.Watch("Schema/Policy.schema.json");
+	Directives.Watch("Configuration/Source/Policy.rs");
+	Directives.Watch("Configuration/Source/Policy");
+	Directives.Watch("Cargo.toml");
 
 	// The package this script runs in is the adapter's own knowledge: the
 	// derivation takes it as an argument and never asks the process where it
@@ -64,31 +64,29 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	// The directive list and the hashed input list are one list: every line
 	// below is one entry of the inventory the capture just read, so a path
 	// cannot be hashed without being watched.
-	for Each in Identity::Inventory::Directive::Fn(&Inventory) {
-		println!("{}", Each);
-	}
+	let DirectiveText = Identity::Inventory::Directive::Fn(&Inventory).join("\n");
+
+	let InventoryDirectives = Build::Parse(&DirectiveText)?;
+
+	Directives.Merge(&InventoryDirectives);
 
 	let Build = Identity::Fingerprint::Fn(&Identity);
 
-	println!(
-		"cargo:rustc-env=LAND_BUILD_IDENTITY={}",
-		Identity::Render::Fn(
-			Identity::Render::Projection::Enum::Version,
-			&Identity,
-			&Build
-		)
+	let Version = Identity::Render::Fn(
+		Identity::Render::Projection::Enum::Version,
+		&Identity,
+		&Build,
 	);
 
-	println!(
-		"cargo:rustc-env=LAND_BUILD_IDENTITY_JSON={}",
-		Identity::Render::Fn(
-			Identity::Render::Projection::Enum::Json,
-			&Identity,
-			&Build
-		)
+	let Json = Identity::Render::Fn(
+		Identity::Render::Projection::Enum::Json,
+		&Identity,
+		&Build,
 	);
 
-	println!("cargo:warning=build identity {}", Build);
+	Directives.Set("LAND_BUILD_IDENTITY", &Version);
+	Directives.Set("LAND_BUILD_IDENTITY_JSON", &Json);
+	Directives.Warn(&format!("build identity {Build}"));
 
 	// An artifact that does not parse would ship a schema no editor can read,
 	// so the build refuses it here instead of at the consumer.
@@ -102,6 +100,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	toml::from_str::<Manifest>(&std::fs::read_to_string("Cargo.toml")?)?
 		.package
 		.version;
+
+	Directives.Validate()?;
+
+	for Line in Directives.Lines() {
+		println!("{Line}");
+	}
 
 	Ok(())
 }
