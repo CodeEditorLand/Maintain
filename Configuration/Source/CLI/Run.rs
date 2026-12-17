@@ -1036,6 +1036,8 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 					let Graph = crate::Assembly::Graph()?;
 
+					let Root = Backplane::Node::Assembly(Declaration.Name.clone());
+
 					crate::Runtime::Report::Line(
 						crate::Runtime::Report::Word::Kind,
 						&[
@@ -1044,6 +1046,17 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 							&crate::Assembly::Addresses().len().to_string(),
 							&Graph.Nodes.len().to_string(),
 							&Graph.Connections.len().to_string(),
+							&Graph.Closure(&Root).len().to_string(),
+						],
+					);
+
+					crate::Runtime::Report::Line(
+						crate::Runtime::Report::Word::Note,
+						&[
+							"Declaration",
+							&Declaration.Materials.len().to_string(),
+							&Declaration.Requires.len().to_string(),
+							&Declaration.Provides.len().to_string(),
 						],
 					);
 				},
