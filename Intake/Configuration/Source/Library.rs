@@ -285,7 +285,7 @@ impl Client {
 	/// `Development` mode is a refusal, never a fallback.
 	pub fn Cargo() -> Result<Option<Self>> {
 		for Key in TRACKED {
-			println!("cargo:rerun-if-env-changed={Key}");
+			Backplane::Build::Build::Emit_Watch_Env(Key)?;
 		}
 
 		match env::var("LAND_QUERY_MODE").as_deref() {
@@ -337,7 +337,7 @@ impl Client {
 			},
 		}
 
-		println!("cargo:rerun-if-changed={}", Tool.display());
+		Backplane::Build::Build::Emit_Watch(&Tool.display().to_string())?;
 
 		Ok(Some(Self {
 			Tool,
@@ -464,7 +464,7 @@ impl Client {
 
 	/// Read a `Require` document and declare it as a build input.
 	pub fn ReadRequire(Path:&Path) -> Result<String> {
-		println!("cargo:rerun-if-changed={}", Path.display());
+		Backplane::Build::Build::Emit_Watch(&Path.display().to_string())?;
 
 		let Text = match fs::read_to_string(Path) {
 			Ok(It) => It,
@@ -612,7 +612,7 @@ pub fn GeneratorSource(Root:&Path) -> Result<String> {
 	for Each in ["Cargo.toml", "Configuration/Source"] {
 		let Path = Root.join(Each);
 
-		println!("cargo:rerun-if-changed={}", Path.display());
+		Backplane::Build::Build::Emit_Watch(&Path.display().to_string())?;
 
 		Walk(Root, &Path, &mut Parts)?;
 	}
