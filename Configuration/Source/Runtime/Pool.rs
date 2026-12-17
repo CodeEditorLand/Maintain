@@ -315,9 +315,9 @@ fn Machine() -> usize {
 
 /// The rayon pool, sized once from `Limit`.
 fn Rayon() -> Option<&'static rayon::ThreadPool> {
-	static POOL:OnceLock<Option<rayon::ThreadPool>> = OnceLock::new();
+	static Threads:OnceLock<Option<rayon::ThreadPool>> = OnceLock::new();
 
-	POOL.get_or_init(|| {
+	Threads.get_or_init(|| {
 		rayon::ThreadPoolBuilder::new().num_threads(Limit()).build().ok()
 	})
 	.as_ref()
@@ -325,9 +325,9 @@ fn Rayon() -> Option<&'static rayon::ThreadPool> {
 
 /// The tokio runtime, sized once from `Limit`.
 fn Runtime() -> Option<&'static tokio::runtime::Runtime> {
-	static RUNTIME:OnceLock<Option<tokio::runtime::Runtime>> = OnceLock::new();
+	static Tokio:OnceLock<Option<tokio::runtime::Runtime>> = OnceLock::new();
 
-	RUNTIME
+	Tokio
 		.get_or_init(|| {
 			tokio::runtime::Builder::new_multi_thread()
 				.worker_threads(Limit())

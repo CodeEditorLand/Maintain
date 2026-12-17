@@ -86,9 +86,9 @@ struct Section {
 /// directory can hold a copy of a dependency's own `.gitmodules`, and rewriting
 /// that would edit someone else's bytes.
 fn Walk(Root:&Path) -> Vec<PathBuf> {
-	const SKIP:&[&str] = &["Target", "node_modules", ".git", "vendor"];
+	const Skipped:&[&str] = &["Target", "node_modules", ".git", "vendor"];
 
-	const DEPTH:usize = 6;
+	const Depth:usize = 6;
 
 	let mut Found = Vec::new();
 
@@ -99,7 +99,7 @@ fn Walk(Root:&Path) -> Vec<PathBuf> {
 			Found.push(Dir.clone());
 		}
 
-		if Level >= DEPTH {
+		if Level >= Depth {
 			continue;
 		}
 
@@ -114,7 +114,7 @@ fn Walk(Root:&Path) -> Vec<PathBuf> {
 
 			let Name = Name.to_string_lossy();
 
-			if SKIP.iter().any(|Skip| Name == *Skip) {
+			if Skipped.iter().any(|Skip| Name == *Skip) {
 				continue;
 			}
 

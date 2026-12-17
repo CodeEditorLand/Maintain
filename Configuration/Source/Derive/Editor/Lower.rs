@@ -118,7 +118,7 @@ pub struct Scope {
 }
 
 /// A literal's type is not fixed until its context is known.
-const NUMBER:&str = "Number";
+const Number:&str = "Number";
 
 impl Scope {
 	/// Whether one name may be read here.
@@ -156,7 +156,7 @@ impl Scope {
 				}
 			},
 
-			Expression::Number { .. } => Some(NUMBER.to_string()),
+			Expression::Number { .. } => Some(Number.to_string()),
 
 			Expression::Boolean { .. } => Some("Boolean".to_string()),
 
@@ -269,7 +269,7 @@ impl Scope {
 /// arithmetic between `u32` and `i32` would be a Rust type error inside
 /// generated code rather than a refusal a reader can act on.
 fn Combine(Left:&str, Right:&str) -> Result<&'static str, Refusal> {
-	let Numeric = |Each:&str| matches!(Each, "U32" | "I32" | NUMBER);
+	let Numeric = |Each:&str| matches!(Each, "U32" | "I32" | Number);
 
 	match (Numeric(Left), Numeric(Right)) {
 		(true, true) => {},
@@ -283,11 +283,11 @@ fn Combine(Left:&str, Right:&str) -> Result<&'static str, Refusal> {
 	}
 
 	match (Left, Right) {
-		(NUMBER, NUMBER) => Ok(NUMBER),
+		(Number, Number) => Ok(Number),
 
-		(NUMBER, "U32") | ("U32", NUMBER) => Ok("U32"),
+		(Number, "U32") | ("U32", Number) => Ok("U32"),
 
-		(NUMBER, "I32") | ("I32", NUMBER) => Ok("I32"),
+		(Number, "I32") | ("I32", Number) => Ok("I32"),
 
 		("U32", "U32") => Ok("U32"),
 
