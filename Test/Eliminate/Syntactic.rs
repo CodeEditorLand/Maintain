@@ -1,3 +1,16 @@
+//! # Maintain::Test::Eliminate::Syntactic: Eliminate syntactic test suite
+//!
+//! ## What this is
+//!
+//! Exercises `Maintain::Eliminate::Transform::Preserve::Fn` with representative
+//! Rust snippets grouped by behaviour: `[INLINED]` (binding eliminated),
+//! `[KEPT]` (binding unchanged) and `[SPECIAL]` (edge cases, options,
+//! behavioural contracts).
+//!
+//! ## What it refuses
+//!
+//! - A snippet whose output differs from its expected string: the test fails.
+
 #![allow(
 	non_snake_case,
 	non_camel_case_types,
@@ -8,18 +21,6 @@
 	unused_assignments,
 	clippy::single_match
 )]
-//=============================================================================//
-// File Path: Element/Maintain/tests/Eliminate.rs
-//=============================================================================//
-// Integration tests for the Eliminate module.
-//
-// Each test exercises the public `Maintain::Eliminate::Transform::Run` API with
-// representative Rust source snippets.  Tests are grouped by behaviour:
-//
-//   [INLINED]   - the binding should be eliminated.
-//   [KEPT]      - the binding must remain unchanged.
-//   [SPECIAL]   - edge cases, options, or behavioural contracts.
-//=============================================================================//
 
 #[macro_use]
 #[path = "../../Configuration/Source/Lexeme.rs"]

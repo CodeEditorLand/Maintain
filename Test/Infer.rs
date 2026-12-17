@@ -230,6 +230,78 @@ fn verify_handler_reports_zero_diagnostics_without_a_store() {
 }
 
 #[test]
+fn lower_digests_the_editor_plan_and_refuses_when_absent() {
+	let Root = std::env::temp_dir().join(format!(
+		"maintain-infer-lower-{}",
+		std::process::id()
+	));
+
+	let _ = std::fs::remove_dir_all(&Root);
+
+	std::fs::create_dir_all(&Root).expect("scratch directory");
+
+	let Knowledge = Root.join("Knowledge.redb");
+
+	Store::Host::Write(&Knowledge, &Store::Host::Defaults())
+		.expect("creates the store");
+
+	let Fixture = Infer::Context {
+		Profile:String::from("Infer"),
+
+		Knowledge:Knowledge.clone(),
+
+		Root:Root.clone(),
+
+		Rest:String::from("Rest"),
+
+		Environment:Vec::new(),
+	};
+
+	let Handler = Infer::Handler_For("lower").expect("lower handler");
+
+	let Cause = match Handler(&Fixture) {
+		Ok(_) => panic!("the Editor plan is absent"),
+
+		Err(Cause) => Cause,
+	};
+
+	assert!(
+		Cause.contains("plan `Editor` is absent"),
+		"the refusal names the missing plan, got: {Cause}"
+	);
+
+	let Text = String::from("{\"Schema\":\"Land.BehaviouralIR/0\"}");
+
+	Store::Plan::Write(
+		&Knowledge,
+		&[Store::Plan::Type {
+			Id:String::from("Editor"),
+
+			Schema:String::from("Land.BehaviouralIR/0"),
+
+			Revision:String::from("working-tree"),
+
+			Digest:Store::Model::Digest_Of(&Text),
+
+			Text:Text.clone(),
+
+			Derivation:String::from("test"),
+		}],
+	)
+	.expect("writes the Editor plan");
+
+	let Outcome = Handler(&Fixture).expect("digests the Editor plan");
+
+	assert_eq!(Outcome.Digest, Store::Model::Digest_Of(&Text));
+
+	assert_eq!(Outcome.Command, "Store::Plan::Read");
+
+	assert_eq!(Outcome.Gate, "plan Editor present");
+
+	let _ = std::fs::remove_dir_all(&Root);
+}
+
+#[test]
 fn every_infer_hook_has_a_handler_arm() {
 	let Source = include_str!("../Configuration/Source/Build/Infer.rs");
 

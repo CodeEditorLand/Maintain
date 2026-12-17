@@ -14,8 +14,10 @@
 //! refreshed key space; `project` runs `Rest model` (re-emits the Element's
 //! projections from the store); `verify` refreshes the derived tables and runs
 //! the store checks through `Build::Export::Refresh_Store`; `settle` digests
-//! the settle over the profile and names its gate; `lower` is refused by name
-//! until its `Derive::Editor` effect is wired.
+//! the settle over the profile and names its gate; `lower` reads the lowered
+//! behavioural IR - the `Editor` plan row (`Land.BehaviouralIR/0`) in the
+//! store - and digests it, refusing by name when the row is absent (the plan's
+//! producer is not wired yet).
 //!
 //! ## Why it exists
 //!
@@ -29,8 +31,8 @@
 //!
 //! - A hook outside the seven non-retire hooks: `Handler_For` returns `None`
 //!   and `Run` refuses it by name.
-//! - `lower` before its effect is wired: refused by name, naming the tool it
-//!   will run.
+//! - `lower` when the `Editor` plan row is absent: refused by name, naming the
+//!   missing plan.
 //! - An absent upstream root on `scan`: refused, naming the path.
 //! - A non-zero `Rest facts` or `Rest model` exit on `parse` or `project`:
 //!   refused, naming the command and the exit code.
@@ -171,9 +173,32 @@ fn Extract(Context:&Context) -> Result<Outcome, String> {
 	})
 }
 
-/// The `lower` hook: refused until the `Derive::Editor` effect is wired.
-fn Lower(_Context:&Context) -> Result<Outcome, String> {
-	Err(String::from("lower effect is not wired yet: Derive::Editor"))
+/// The `lower` hook: the lowered behavioural IR is the `Editor` plan row
+/// (`Land.BehaviouralIR/0`) in the store; refuse when it is absent and digest
+/// it when present.
+fn Lower(Context:&Context) -> Result<Outcome, String> {
+	if !Context.Knowledge.is_file() {
+		return Err(format!("store absent: {}", Context.Knowledge.display()));
+	}
+
+	let Plans = Store::Plan::Read(&Context.Knowledge)?;
+
+	let Some(Plan) = Plans.iter().find(|Each| Each.Id == "Editor") else {
+		return Err(String::from(
+			"plan `Editor` is absent from the store: no producer of the \
+			 behavioural IR is wired",
+		));
+	};
+
+	Ok(Outcome {
+		Digest:Plan.Digest.clone(),
+
+		Command:String::from("Store::Plan::Read"),
+
+		Gate:String::from("plan Editor present"),
+
+		Receipt:String::new(),
+	})
 }
 
 /// The `project` hook: run `Rest model` (re-emit the Element's projections

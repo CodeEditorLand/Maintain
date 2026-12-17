@@ -338,13 +338,17 @@ pub(crate) fn Refresh_Store(Knowledge:&std::path::Path) -> Result<(), String> {
 		false => Vec::new(),
 	};
 
-	if let Some(First) = Diagnostics.first() {
-		return Err(format!(
-			"{} diagnostic(s) on the store: {} at {}",
-			Diagnostics.len(),
-			First.Check,
-			First.Subject
-		));
+	match Diagnostics.first() {
+		Some(First) => {
+			return Err(format!(
+				"{} diagnostic(s) on the store: {} at {}",
+				Diagnostics.len(),
+				First.Check,
+				First.Subject
+			));
+		},
+
+		None => {},
 	}
 
 	Ok(())

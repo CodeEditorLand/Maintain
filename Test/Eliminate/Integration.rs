@@ -1,3 +1,17 @@
+//! # Maintain::Test::Eliminate::Integration: Eliminate integration test suite
+//!
+//! ## What this is
+//!
+//! Declares one sub-module per test group under `Integration/`; each asserts
+//! the transformed output equals the expected string and compiles the
+//! transformed snippet with `rustc --edition=2024 --crate-type=lib` (skipped
+//! with `SKIP_COMPILE=1`), so output is valid Rust, not only AST-equal.
+//!
+//! ## What it refuses
+//!
+//! - A snippet that fails to compile or diverges from the expected string: the
+//!   test fails.
+
 #![allow(
 	non_snake_case,
 	non_camel_case_types,
@@ -8,30 +22,6 @@
 	unused_assignments,
 	clippy::single_match
 )]
-//=============================================================================//
-// File Path: Element/Maintain/tests/Eliminate/Integration.rs
-//=============================================================================//
-// Integration test suite for the Eliminate module.
-//
-// Each sub-module:
-//   (a) asserts the transformed output matches the expected string (same AST
-//       comparison as Syntactic), AND
-//   (b) compiles the *transformed* snippet with
-//           rustc --edition=2024 --crate-type=lib
-//       to prove that the output is semantically valid Rust, not just
-//       syntactically equivalent to the expected string.
-//
-// Every test snippet is self-contained: it uses only `std` / primitives and
-// inline mock-type definitions so it can be handed directly to `rustc` with no
-// external crate dependencies.
-//
-// Skip the compile step (fast / no-rustc CI):
-//   SKIP_COMPILE=1 cargo test --test Integration
-//
-// Run both pipelines together:
-//   cargo test --test Syntactic --test Integration
-//   cargo test            # runs both because both are declared in Cargo.toml
-//=============================================================================//
 
 use Maintain::Eliminate::{Options, Transform};
 
