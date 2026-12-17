@@ -522,3 +522,124 @@ fn wire_renders_an_in_process_note_for_a_node_service_with_node_consumers() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
+
+#[test]
+fn contract_renders_a_trait_from_the_boundary_schema_members() {
+	let Root = std::env::temp_dir().join(format!(
+		"maintain-substitute-schema-{}",
+		std::process::id()
+	));
+
+	let _ = std::fs::remove_dir_all(&Root);
+
+	std::fs::create_dir_all(&Root).expect("scratch directory");
+
+	let Knowledge = Root.join("Knowledge.redb");
+
+	let Module = "vs/terminal.ts";
+
+	let Key = format!("terminalService@{Module}");
+
+	Store::Boundary::Write(
+		&Knowledge,
+		&[Store::Boundary::Type {
+			Service:Key.clone(),
+
+			Channels:Vec::new(),
+
+			Proxies:Vec::new(),
+
+			Schemas:vec![format!("{Module}#ITerminal")],
+
+			Holes:0,
+		}],
+	)
+	.expect("writes the boundary");
+
+	Store::Schema::Write(
+		&Knowledge,
+		&[Store::Schema::Type {
+			Id:format!("{Module}#ITerminal"),
+
+			Kind:String::from("interface"),
+
+			Name:String::from("ITerminal"),
+
+			Module:String::from(Module),
+
+			Line:Some(1),
+
+			SourceSha256:None,
+
+			Side:String::from("both"),
+
+			Extends:Vec::new(),
+
+			Members:vec![
+				Store::Schema::Member {
+					Name:String::from("get"),
+
+					Kind:String::from("method"),
+
+					Signature:String::from(
+						"get(id: number): ITerminal | undefined",
+					),
+				},
+				Store::Schema::Member {
+					Name:String::from("get"),
+
+					Kind:String::from("method"),
+
+					Signature:String::from("get(): ITerminal[]"),
+				},
+				Store::Schema::Member {
+					Name:String::from("onDidChange"),
+
+					Kind:String::from("property"),
+
+					Signature:String::from("onDidChange: Event<ITerminal>"),
+				},
+			],
+
+			Holes:Vec::new(),
+
+			Derivation:String::from("test"),
+		}],
+	)
+	.expect("writes the schema");
+
+	let mut Fixture = Context();
+
+	Fixture.Knowledge = Knowledge.clone();
+
+	Fixture.Root = Root.clone();
+
+	Fixture.Service = Key;
+
+	let Handler = Substitute::Handler_For("contract").expect("contract handler");
+
+	let Outcome = Handler(&Fixture).expect("renders the contract from members");
+
+	assert_eq!(Outcome.Command, "Schema::Members");
+
+	assert_eq!(Outcome.Gate, "boundary schemas present");
+
+	let Written = std::fs::read_to_string(Root.join("Target/Substitute/Contract.rs"))
+		.expect("writes Contract.rs");
+
+	assert!(Written.contains("boundary schemas: 1 schema(s), 3 member(s)"));
+
+	assert!(Written.contains("pub trait ITerminal {"));
+
+	assert_eq!(
+		Written.matches("fn get(&self);").count(),
+		1,
+		"overloads with the same name render once"
+	);
+
+	assert!(Written.contains("// property onDidChange: onDidChange: Event<ITerminal>"));
+
+	assert_eq!(Outcome.Digest, Store::Model::Digest_Of(&Written));
+
+	let _ = std::fs::remove_dir_all(&Root);
+}
