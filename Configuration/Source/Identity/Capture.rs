@@ -54,7 +54,7 @@ pub fn Fn<Lookup:Fn(&str) -> Option<String>>(
 
 	Lookup:Lookup,
 ) -> super::Error::Result::Type<(super::Struct, super::Evidence::Struct)> {
-	let Schema = super::Schema::Type::CURRENT;
+	let Schema = super::Schema::Type::Current;
 
 	let Profile = super::Profile::Enum::Declared;
 

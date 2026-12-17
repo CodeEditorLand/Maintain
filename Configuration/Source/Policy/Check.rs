@@ -31,7 +31,7 @@ use crate::Runtime::Error::{Enum, Result::Type};
 
 /// Validate one policy document against the embedded schema.
 pub fn Fn(Document:&Value) -> Type<()> {
-	let Schema:Value = serde_json::from_str(crate::Policy::Schema::POLICY)
+	let Schema:Value = serde_json::from_str(crate::Policy::Schema::Embedded)
 		.map_err(|Cause| Enum::Policy(format!("schema: {}", Cause)))?;
 
 	Walk(Document, &Schema, &Schema, "$").map_err(Enum::Policy)

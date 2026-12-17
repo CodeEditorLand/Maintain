@@ -77,16 +77,16 @@ use sha2::{Digest, Sha256};
 pub const Schema:&str = "Land.Construction.Exchange/1";
 
 /// The largest request or reply this client will send or accept.
-pub const LIMIT:usize = 16 * 1024 * 1024;
+pub const Limit:usize = 16 * 1024 * 1024;
 
 /// The largest generated artifact a caller may export.
-pub const ARTIFACT_LIMIT:usize = 4 * 1024 * 1024;
+pub const ArtifactLimit:usize = 4 * 1024 * 1024;
 
 /// The largest `Require` document a caller may send.
-pub const REQUIRE_LIMIT:usize = 64 * 1024;
+pub const RequireLimit:usize = 64 * 1024;
 
 /// The environment variables whose change must re-run the build script.
-pub const TRACKED:&[&str] = &[
+pub const Tracked:&[&str] = &[
 	"LAND_QUERY_MODE",
 	"LAND_MAINTAIN",
 	"LAND_EDITOR",
@@ -285,7 +285,7 @@ impl Client {
 	/// and the Element uses its checked-in Plan. A missing configuration in
 	/// `Development` mode is a refusal, never a fallback.
 	pub fn Cargo() -> Result<Option<Self>> {
-		for Key in TRACKED {
+		for Key in Tracked {
 			Backplane::Build::Build::Emit_Watch_Env(Key)?;
 		}
 
@@ -369,7 +369,7 @@ impl Client {
 			},
 		};
 
-		match Bytes.len() <= LIMIT {
+		match Bytes.len() <= Limit {
 			true => {},
 
 			false => {
@@ -445,7 +445,7 @@ impl Client {
 			},
 		}
 
-		match Output.stdout.len() <= LIMIT {
+		match Output.stdout.len() <= Limit {
 			true => {},
 
 			false => {
@@ -479,7 +479,7 @@ impl Client {
 			},
 		};
 
-		match Text.len() <= REQUIRE_LIMIT {
+		match Text.len() <= RequireLimit {
 			true => Ok(Text),
 
 			false => {
@@ -487,7 +487,7 @@ impl Client {
 					"{} is {} bytes, above the {} byte budget",
 					Path.display(),
 					Text.len(),
-					REQUIRE_LIMIT
+					RequireLimit
 				))
 			},
 		}

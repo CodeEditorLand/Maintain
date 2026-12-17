@@ -29,7 +29,7 @@ use super::Record::{Metadata, Receipt};
 pub fn Fn(Profile:Profile::Enum, Value:&Metadata::Type) -> Digest::Type {
 	let Name = Domain::Name::Fn(
 		Domain::Question::Enum::Knowledge,
-		&Schema::Type::CURRENT,
+		&Schema::Type::Current,
 		Profile,
 	);
 
@@ -40,7 +40,7 @@ pub fn Fn(Profile:Profile::Enum, Value:&Metadata::Type) -> Digest::Type {
 pub fn Receipt(Profile:Profile::Enum, Value:&Receipt::Type) -> Digest::Type {
 	let Name = Domain::Name::Fn(
 		Domain::Question::Enum::Knowledge,
-		&Schema::Type::CURRENT,
+		&Schema::Type::Current,
 		Profile,
 	);
 

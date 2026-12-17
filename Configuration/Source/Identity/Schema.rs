@@ -41,7 +41,7 @@ pub struct Type(u32);
 
 impl Type {
 	/// The schema a new capture writes.
-	pub const CURRENT:Type = Type(2);
+	pub const Current:Type = Type(2);
 
 	/// The schema this number names, or none when it names one this context
 	/// has not defined.

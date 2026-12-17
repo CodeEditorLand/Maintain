@@ -62,7 +62,7 @@ use serde::{Deserialize, Serialize};
 use MaintainIntake::{
 	ConsumerProjection,
 	Context,
-	LIMIT,
+	Limit,
 	Observation,
 	Offer,
 	Reply,
@@ -596,7 +596,7 @@ pub fn Execute(
 				&& Input.Context == Context
 				&& Input.Revision == Pin
 				&& Digest::Type::Parse(&GeneratorSource).is_some()
-				&& Artifact.len() <= MaintainIntake::ARTIFACT_LIMIT
+				&& Artifact.len() <= MaintainIntake::ArtifactLimit
 			{
 				true => {},
 
@@ -735,11 +735,11 @@ pub fn Run(Editor:&Path, Pin:&str, Store:&Path) -> Type<()> {
 
 	std::io::stdin()
 		.lock()
-		.take((LIMIT + 1) as u64)
+		.take((Limit + 1) as u64)
 		.read_to_end(&mut Bytes)
 		.map_err(Error)?;
 
-	match Bytes.len() <= LIMIT {
+	match Bytes.len() <= Limit {
 		true => {},
 
 		false => {

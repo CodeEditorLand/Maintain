@@ -34,7 +34,7 @@ use Backplane::Build::Build;
 fn main() -> Result<(), Box<dyn std::error::Error>> {
 	let mut Directives = Build::New();
 
-	// The schema artifact is compiled in by `Policy::Schema::POLICY`, so a
+	// The schema artifact is compiled in by `Policy::Schema::Embedded`, so a
 	// changed artifact or a changed policy type has to rebuild the crate.
 	Directives.Watch("Schema/Policy.schema.json");
 	Directives.Watch("Configuration/Source/Policy.rs");

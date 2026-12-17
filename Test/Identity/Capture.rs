@@ -172,7 +172,7 @@ fn TheReaderAsksOnlyForTheDeclaredNames() {
 	let Asked:RefCell<Vec<String>> = RefCell::new(Vec::new());
 
 	let _ = Configuration::Read::Fn(
-		Schema::Type::CURRENT,
+		Schema::Type::Current,
 		Profile::Enum::Declared,
 		&Inventory,
 		|Name| {
@@ -204,7 +204,7 @@ fn ANameTheInventoryOmitsIsRefused() {
 	Inventory.Environment.retain(|Each| Each.Name != "TARGET");
 
 	match Configuration::Read::Fn(
-		Schema::Type::CURRENT,
+		Schema::Type::Current,
 		Profile::Enum::Declared,
 		&Inventory,
 		Environment,
@@ -222,7 +222,7 @@ fn ANameTheInventoryOmitsIsRefused() {
 #[test]
 fn TheCompilerIsReadThroughTheSameLookup() {
 	let Result = Configuration::Read::Fn(
-		Schema::Type::CURRENT,
+		Schema::Type::Current,
 		Profile::Enum::Declared,
 		&InventoryOf(),
 		|Name| {
@@ -267,7 +267,7 @@ fn ACargoValueIsNotWatchedButStillMovesTheKey() {
 	}
 
 	let First = Configuration::Read::Fn(
-		Schema::Type::CURRENT,
+		Schema::Type::Current,
 		Profile::Enum::Declared,
 		&Inventory,
 		Environment,
@@ -276,7 +276,7 @@ fn ACargoValueIsNotWatchedButStillMovesTheKey() {
 	.1;
 
 	let Second = Configuration::Read::Fn(
-		Schema::Type::CURRENT,
+		Schema::Type::Current,
 		Profile::Enum::Declared,
 		&Inventory,
 		|Name| {
@@ -313,7 +313,7 @@ fn AMissingLockfileDegradesAndItsCreationMovesTheIdentity() {
 	assert!(Absent.Absent.iter().any(|Each| Each.ends_with("Cargo.lock")));
 
 	assert!(
-		Dependency::Fn(Schema::Type::CURRENT, Profile::Enum::Declared, &Absent)
+		Dependency::Fn(Schema::Type::Current, Profile::Enum::Declared, &Absent)
 			.is_err()
 	);
 
@@ -418,7 +418,7 @@ fn CaptureIsStable() {
 fn ProductAndVersionComeFromCargo() {
 	let Each = Captured();
 
-	assert_eq!(Each.Schema, Schema::Type::CURRENT);
+	assert_eq!(Each.Schema, Schema::Type::Current);
 
 	assert_eq!(Each.Product, "Maintain");
 

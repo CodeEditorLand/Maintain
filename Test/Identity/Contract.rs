@@ -143,7 +143,7 @@ fn Complete(Label:&str) -> Coverage::Enum {
 /// A schema-2 record, so a test can seal one record under two profiles.
 fn Record() -> Maintain::Identity::Struct {
 	Maintain::Identity::Struct {
-		Schema:Schema::Type::CURRENT,
+		Schema:Schema::Type::Current,
 
 		Product:"Maintain".to_string(),
 
@@ -283,7 +283,7 @@ fn SchemaRejectsWhatIsNotASchema() {
 
 	assert_eq!(
 		serde_json::from_str::<Schema::Type>("2").expect("schema 2 is defined"),
-		Schema::Type::CURRENT
+		Schema::Type::Current
 	);
 }
 
@@ -291,7 +291,7 @@ fn SchemaRejectsWhatIsNotASchema() {
 fn TheNamespaceNamesTheSchemaAndTheProfile() {
 	let First = Schema::Type::Fn(1).expect("schema 1 is defined");
 
-	let Second = Schema::Type::CURRENT;
+	let Second = Schema::Type::Current;
 
 	assert_eq!(
 		Domain::Name::Fn(

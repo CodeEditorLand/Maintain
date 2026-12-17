@@ -37,7 +37,7 @@
 //!   apart.
 //!
 //! Implementation detail: `Text`, `Tighten`, `Pin`, `Tab`, `Place`, `Current`
-//! and `Target` are used by `Fn` alone; `POLICY` is the embedded copy the
+//! and `Target` are used by `Fn` alone; `Embedded` is the embedded copy the
 //! binary prints.
 
 use std::{
@@ -64,7 +64,7 @@ const Description:&str = concat!(
 );
 
 /// The canonical artifact, compiled into the binary.
-pub const POLICY:&str = include_str!(concat!(
+pub const Embedded:&str = include_str!(concat!(
 	env!("CARGO_MANIFEST_DIR"),
 	"/Schema/Policy.schema.json"
 ));
@@ -98,7 +98,7 @@ pub fn Fn(
 	if Check {
 		// The binary's copy is the artifact as of the last build, so a
 		// mismatch here means the types moved and the crate was not rebuilt.
-		if POLICY != Text()? {
+		if Embedded != Text()? {
 			return Err(Enum::Refused(
 				"schema types are newer than this binary - rebuild before \
 				 shipping it"
@@ -123,7 +123,7 @@ pub fn Fn(
 		return Ok(());
 	}
 
-	print!("{}", POLICY);
+	print!("{}", Embedded);
 
 	Ok(())
 }

@@ -116,7 +116,7 @@ fn Complete(Label:&str) -> Coverage::Enum {
 /// A record built from scratch, so a test can move one field at a time.
 fn Record() -> Maintain::Identity::Struct {
 	Maintain::Identity::Struct {
-		Schema:Schema::Type::CURRENT,
+		Schema:Schema::Type::Current,
 
 		Product:"Maintain".to_string(),
 

@@ -28,7 +28,7 @@ use super::Project::Operation::Operation;
 pub fn Fn(Profile:Profile::Enum, Value:&Operation) -> Digest::Type {
 	let Name = Domain::Name::Fn(
 		Domain::Question::Enum::Knowledge,
-		&Schema::Type::CURRENT,
+		&Schema::Type::Current,
 		Profile,
 	);
 
