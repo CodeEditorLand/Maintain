@@ -14,10 +14,11 @@
 //! refreshed key space; `project` runs `Rest model` (re-emits the Element's
 //! projections from the store); `verify` refreshes the derived tables and runs
 //! the store checks through `Build::Export::Refresh_Store`; `settle` digests
-//! the settle over the profile and names its gate; `lower` reads the lowered
-//! behavioural IR - the `Editor` plan row (`Land.BehaviouralIR/0`) in the
-//! store - and digests it, refusing by name when the row is absent (the plan's
-//! producer is not wired yet).
+//! the settle over the profile and names its gate; `lower` derives the
+//! `Editor` plan from `vs/editor/common/core/position.ts` -> `Position` with
+//! `Derive::Run::Fn` (upstream revision from `git rev-parse --short=11 HEAD`),
+//! ingests it as the `Editor` row through `Store::Plan::Ingest` and digests
+//! it.
 //!
 //! ## Why it exists
 //!
@@ -31,8 +32,8 @@
 //!
 //! - A hook outside the seven non-retire hooks: `Handler_For` returns `None`
 //!   and `Run` refuses it by name.
-//! - `lower` when the `Editor` plan row is absent: refused by name, naming the
-//!   missing plan.
+//! - `lower` when the store or the source module is absent: refused by name,
+//!   naming the store path or the derive cause.
 //! - An absent upstream root on `scan`: refused, naming the path.
 //! - A non-zero `Rest facts` or `Rest model` exit on `parse` or `project`:
 //!   refused, naming the command and the exit code.
@@ -173,32 +174,89 @@ fn Extract(Context:&Context) -> Result<Outcome, String> {
 	})
 }
 
-/// The `lower` hook: the lowered behavioural IR is the `Editor` plan row
-/// (`Land.BehaviouralIR/0`) in the store; refuse when it is absent and digest
-/// it when present.
+/// The `lower` hook: derive the `Editor` plan from the pinned source
+/// (`vs/editor/common/core/position.ts` -> `Position`) with `Derive::Run::Fn`
+/// into a plan file, ingest it as the `Editor` row (`Store::Plan::Ingest`)
+/// and digest it.
 fn Lower(Context:&Context) -> Result<Outcome, String> {
 	if !Context.Knowledge.is_file() {
 		return Err(format!("store absent: {}", Context.Knowledge.display()));
 	}
 
+	let Source =
+		"Dependency/Microsoft/Dependency/Editor/src/vs/editor/common/core/position.ts";
+
+	let Out = "Target/Infer/Editor.json";
+
+	let Revision = Upstream_Revision(&Context.Root);
+
+	crate::Derive::Run::Fn(
+		&Context.Root,
+		Source,
+		Out,
+		Some(&Revision),
+		"Position",
+		&[],
+		false,
+	)
+	.map_err(|Cause| format!("derive Editor plan: {Cause}"))?;
+
+	let File = Context.Root.join(Out);
+
+	Store::Plan::Ingest(
+		&Context.Knowledge,
+		"Editor",
+		&File,
+		"working-tree",
+		"maintain:derive",
+	)
+	.map_err(|Cause| format!("ingest Editor plan: {Cause}"))?;
+
 	let Plans = Store::Plan::Read(&Context.Knowledge)?;
 
 	let Some(Plan) = Plans.iter().find(|Each| Each.Id == "Editor") else {
-		return Err(String::from(
-			"plan `Editor` is absent from the store: no producer of the \
-			 behavioural IR is wired",
-		));
+		return Err(String::from("plan `Editor` is absent after ingest"));
 	};
 
 	Ok(Outcome {
 		Digest:Plan.Digest.clone(),
 
-		Command:String::from("Store::Plan::Read"),
+		Command:String::from("Derive::Run + Store::Plan::Ingest"),
 
-		Gate:String::from("plan Editor present"),
+		Gate:String::from("plan Editor ingested"),
 
 		Receipt:String::new(),
 	})
+}
+
+/// The pinned upstream revision: `git -C <upstream> rev-parse --short=11
+/// HEAD`, or `unknown` when git cannot answer.
+fn Upstream_Revision(Root:&std::path::Path) -> String {
+	let Upstream = Root.join("Dependency/Microsoft/Dependency/Editor");
+
+	let Output = std::process::Command::new("git")
+		.args([
+			"-C",
+			&Upstream.to_string_lossy(),
+			"rev-parse",
+			"--short=11",
+			"HEAD",
+		])
+		.output();
+
+	match Output {
+		Ok(Each) if Each.status.success() => {
+			let Text = String::from_utf8_lossy(&Each.stdout).trim().to_string();
+
+			match Text.is_empty() {
+				true => String::from("unknown"),
+
+				false => Text,
+			}
+		},
+
+		_ => String::from("unknown"),
+	}
 }
 
 /// The `project` hook: run `Rest model` (re-emit the Element's projections

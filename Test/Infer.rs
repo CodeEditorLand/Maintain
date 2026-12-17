@@ -230,7 +230,7 @@ fn verify_handler_reports_zero_diagnostics_without_a_store() {
 }
 
 #[test]
-fn lower_digests_the_editor_plan_and_refuses_when_absent() {
+fn lower_refuses_an_absent_store_and_an_absent_source() {
 	let Root = std::env::temp_dir().join(format!(
 		"maintain-infer-lower-{}",
 		std::process::id()
@@ -242,8 +242,7 @@ fn lower_digests_the_editor_plan_and_refuses_when_absent() {
 
 	let Knowledge = Root.join("Knowledge.redb");
 
-	Store::Host::Write(&Knowledge, &Store::Host::Defaults())
-		.expect("creates the store");
+	let Handler = Infer::Handler_For("lower").expect("lower handler");
 
 	let Fixture = Infer::Context {
 		Profile:String::from("Infer"),
@@ -257,46 +256,30 @@ fn lower_digests_the_editor_plan_and_refuses_when_absent() {
 		Environment:Vec::new(),
 	};
 
-	let Handler = Infer::Handler_For("lower").expect("lower handler");
-
 	let Cause = match Handler(&Fixture) {
-		Ok(_) => panic!("the Editor plan is absent"),
+		Ok(_) => panic!("the store is absent"),
 
 		Err(Cause) => Cause,
 	};
 
 	assert!(
-		Cause.contains("plan `Editor` is absent"),
-		"the refusal names the missing plan, got: {Cause}"
+		Cause.contains("store absent"),
+		"the refusal names the absent store, got: {Cause}"
 	);
 
-	let Text = String::from("{\"Schema\":\"Land.BehaviouralIR/0\"}");
+	Store::Host::Write(&Knowledge, &Store::Host::Defaults())
+		.expect("creates the store");
 
-	Store::Plan::Write(
-		&Knowledge,
-		&[Store::Plan::Type {
-			Id:String::from("Editor"),
+	let Cause = match Handler(&Fixture) {
+		Ok(_) => panic!("the source module is absent"),
 
-			Schema:String::from("Land.BehaviouralIR/0"),
+		Err(Cause) => Cause,
+	};
 
-			Revision:String::from("working-tree"),
-
-			Digest:Store::Model::Digest_Of(&Text),
-
-			Text:Text.clone(),
-
-			Derivation:String::from("test"),
-		}],
-	)
-	.expect("writes the Editor plan");
-
-	let Outcome = Handler(&Fixture).expect("digests the Editor plan");
-
-	assert_eq!(Outcome.Digest, Store::Model::Digest_Of(&Text));
-
-	assert_eq!(Outcome.Command, "Store::Plan::Read");
-
-	assert_eq!(Outcome.Gate, "plan Editor present");
+	assert!(
+		Cause.contains("derive Editor plan"),
+		"the refusal names the derive cause, got: {Cause}"
+	);
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
