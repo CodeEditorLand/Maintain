@@ -1025,11 +1025,11 @@ fn Prepare() -> Type<()> {
 
 	let Knowledge = Root.join("Target/Knowledge.redb");
 
-	let Needs = [Store::Poll::Need { From:"Rest", Kind:"Tree", Variant:"" }];
+	let Need = [Store::Poll::Need { From:"Rest", Kind:"Tree", Variant:"" }];
 
 	if Knowledge.is_file() {
 		let Readiness =
-			Store::Poll::Fn(&Knowledge, &Needs).map_err(|Cause| {
+			Store::Poll::Fn(&Knowledge, &Need).map_err(|Cause| {
 				Enum::Refused(format!("poll Rest/Tree: {Cause}"))
 			})?;
 
@@ -1053,7 +1053,7 @@ fn Prepare() -> Type<()> {
 
 	if Knowledge.is_file() {
 		let Readiness =
-			Store::Poll::Fn(&Knowledge, &Needs).map_err(|Cause| {
+			Store::Poll::Fn(&Knowledge, &Need).map_err(|Cause| {
 				Enum::Refused(format!("poll Rest/Tree: {Cause}"))
 			})?;
 
