@@ -2,10 +2,10 @@
 //!
 //! ## What this is
 //!
-//! A scratch rustdoc tree, the `_headers` writer run twice, the policy read from
-//! source and from the compiled-in copy, and the verify pass run against a tree
-//! stamped with the active renderer, with a different renderer, and with an
-//! older policy.
+//! A scratch rustdoc tree, the `_headers` writer run twice, the policy read
+//! from source and from the compiled-in copy, and the verify pass run against a
+//! tree stamped with the active renderer, with a different renderer, and with
+//! an older policy.
 //!
 //! ## What it refuses
 //!

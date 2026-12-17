@@ -57,12 +57,13 @@ use crate::{
 };
 
 pub mod Served {
+
 	//! # Repository::Pin::Served: whether a remote can serve one commit
 	//!
 	//! ## What this is
 	//!
-	//! The question `Pin` asks before it records a gitlink: does the submodule's
-	//! remote advertise `Wanted` on any branch?
+	//! The question `Pin` asks before it records a gitlink: does the
+	//! submodule's remote advertise `Wanted` on any branch?
 	//!
 	//! ## Why it exists
 	//!
@@ -73,10 +74,10 @@ pub mod Served {
 	//!
 	//! ## What it refuses
 	//!
-	//! - A commit the remote does not advertise: `Ok(false)`, so the caller reports
-	//!   it and leaves the gitlink alone.
-	//! - A remote that cannot be reached: `Err`, so the caller reports the pin as
-	//!   unverified rather than guessing.
+	//! - A commit the remote does not advertise: `Ok(false)`, so the caller
+	//!   reports it and leaves the gitlink alone.
+	//! - A remote that cannot be reached: `Err`, so the caller reports the pin
+	//!   as unverified rather than guessing.
 	//!
 	//! Implementation detail: `Fn` is the only function here.
 

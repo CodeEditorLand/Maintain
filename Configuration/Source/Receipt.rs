@@ -31,7 +31,8 @@ pub const Schema:&str = "Land.Receipt/0";
 /// One observed file.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Observed {
-	/// The tree-relative path; the persisted receipt key keeps the `Id` spelling.
+	/// The tree-relative path; the persisted receipt key keeps the `Id`
+	/// spelling.
 	#[serde(rename = "Id")]
 	pub ID:String,
 

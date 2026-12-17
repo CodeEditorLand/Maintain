@@ -360,8 +360,8 @@ fn Build(
 
 			let Plan = Store::Procedure::Plan(&ExportPort, &Resolved, &Input)
 				.map_err(|Cause| {
-					Enum::Refused(format!("export {Resolved}: {Cause}"))
-				})?;
+				Enum::Refused(format!("export {Resolved}: {Cause}"))
+			})?;
 
 			let Release = EnvironmentVariables
 				.get("NODE_ENV")
@@ -426,13 +426,14 @@ fn Build(
 							))
 						})?;
 
-					let Receipt =
-						Store::Procedure::Receipt(&Settled).map_err(|Cause| {
+					let Receipt = Store::Procedure::Receipt(&Settled).map_err(
+						|Cause| {
 							Enum::Refused(format!(
 								"export receipt for profile {Resolved}: \
 								 {Cause}"
 							))
-						})?;
+						},
+					)?;
 
 					if Knowledge.is_file() {
 						Store::Step::Write(&Knowledge, &Settled).map_err(

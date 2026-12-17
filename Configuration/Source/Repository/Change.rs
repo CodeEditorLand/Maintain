@@ -23,6 +23,7 @@
 use std::path::PathBuf;
 
 pub mod Kind {
+
 	//! # Repository::Change::Kind: the closed set of differences a path carries
 	//!
 	//! ## What this is
@@ -40,12 +41,12 @@ pub mod Kind {
 	//!
 	//! ## What it refuses
 	//!
-	//! - A string: a kind is a variant, so a verb cannot print a spelling the set
-	//!   does not contain.
-	//! - A second kind for the index and the work tree: `Modified` covers a path
-	//!   that differs in either, because a person reads one answer.
-	//! - An ignored kind: build output is not work in progress, so it never reaches
-	//!   this set.
+	//! - A string: a kind is a variant, so a verb cannot print a spelling the
+	//!   set does not contain.
+	//! - A second kind for the index and the work tree: `Modified` covers a
+	//!   path that differs in either, because a person reads one answer.
+	//! - An ignored kind: build output is not work in progress, so it never
+	//!   reaches this set.
 
 	/// Which kind of difference a path carries.
 	#[derive(Debug, Clone, Copy, PartialEq, Eq)]

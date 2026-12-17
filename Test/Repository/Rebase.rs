@@ -3,8 +3,8 @@
 //! ## What this is
 //!
 //! A scratch repository with a `Current` that has moved and an `Integration`
-//! that carries one patch, asserting that `Rebase` rebuilds the patch on the new
-//! mirror — in memory, without checking anything out and without touching
+//! that carries one patch, asserting that `Rebase` rebuilds the patch on the
+//! new mirror — in memory, without checking anything out and without touching
 //! `Current`.
 //!
 //! ## What it refuses

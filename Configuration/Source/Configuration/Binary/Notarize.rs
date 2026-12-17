@@ -20,12 +20,13 @@
 use serde::Deserialize;
 
 pub mod MacOS {
+
 	//! # Configuration::Binary::Notarize::MacOS: the macOS notarization settings
 	//!
 	//! ## What this is
 	//!
-	//! The Apple ID, the environment variable that carries its password, and the
-	//! team identifier.
+	//! The Apple ID, the environment variable that carries its password, and
+	//! the team identifier.
 	//!
 	//! ## Why it exists
 	//!

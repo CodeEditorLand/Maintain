@@ -3,7 +3,8 @@
 //! ## What this is
 //!
 //! Integration test: a typed `let` binding is kept, because the annotation is
-//! not carried to the use site (`TypeAnnotationKept`, `TypeAnnotatedArrayKept`).
+//! not carried to the use site (`TypeAnnotationKept`,
+//! `TypeAnnotatedArrayKept`).
 //!
 //! ## What it refuses
 //!

@@ -23,26 +23,28 @@
 use std::fmt;
 
 pub mod Replay {
+
 	//! # Verify::Replay: two trees, byte for byte
 	//!
 	//! ## What this is
 	//!
-	//! Walks both roots, matches files by relative path, compares their bytes, and
-	//! reports every divergence it finds up to a cap. The walk is shared with
-	//! `Receipt`, so "what files exist here" is answered in one place.
+	//! Walks both roots, matches files by relative path, compares their bytes,
+	//! and reports every divergence it finds up to a cap. The walk is shared
+	//! with `Receipt`, so "what files exist here" is answered in one place.
 	//!
 	//! ## Why it exists
 	//!
 	//! A replay that only counts files or compares sizes passes for the wrong
-	//! reasons. Direct comparison cannot: two byte sequences are equal or they are
-	//! not, and the report says which.
+	//! reasons. Direct comparison cannot: two byte sequences are equal or they
+	//! are not, and the report says which.
 	//!
 	//! ## What it refuses
 	//!
 	//! - A truncated report presented as complete: `Truncated` is part of the
 	//!   result.
-	//! - A path compared across separators: relative paths are normalised to `/`,
-	//!   so a Windows-built tree and a POSIX-built tree compare by the same names.
+	//! - A path compared across separators: relative paths are normalised to
+	//!   `/`, so a Windows-built tree and a POSIX-built tree compare by the
+	//!   same names.
 
 	use std::{
 		collections::BTreeSet,
@@ -53,7 +55,8 @@ pub mod Replay {
 
 	use crate::{Identity::Digest, Verify::Fault};
 
-	/// How many divergences are recorded before the report stops collecting them.
+	/// How many divergences are recorded before the report stops collecting
+	/// them.
 	pub const Cap:usize = 50;
 
 	/// One file that differs between the two trees.
@@ -72,7 +75,8 @@ pub mod Replay {
 	/// The result of one comparison.
 	#[derive(Debug, Clone, PartialEq, Eq)]
 	pub struct Report {
-		/// True when every relative path exists in both trees with equal bytes.
+		/// True when every relative path exists in both trees with equal
+		/// bytes.
 		pub Identical:bool,
 
 		/// How many paths were compared (the union of both trees).
@@ -98,10 +102,12 @@ pub mod Replay {
 		}
 
 		// Every relative path is its own pair of files, so the reads and the
-		// comparison run on the pool and the report is assembled below in sorted
-		// key order. Each side is read once here; the digest for a divergence is
-		// taken from those same bytes rather than re-reading the file.
-		let Ordered:Vec<String> = Keys.iter().map(|Each| (*Each).clone()).collect();
+		// comparison run on the pool and the report is assembled below in
+		// sorted key order. Each side is read once here; the digest for a
+		// divergence is taken from those same bytes rather than re-reading the
+		// file.
+		let Ordered:Vec<String> =
+			Keys.iter().map(|Each| (*Each).clone()).collect();
 
 		let Checked:Vec<Option<Divergence>> = crate::Runtime::Pool::Each(
 			&Ordered,
@@ -178,8 +184,9 @@ pub mod Replay {
 
 	/// Every file under one root, keyed by its normalised relative path.
 	///
-	/// Shared with `Receipt`: a receipt that walked the tree differently from the
-	/// verifier would compare two different populations and call it a match.
+	/// Shared with `Receipt`: a receipt that walked the tree differently from
+	/// the verifier would compare two different populations and call it a
+	/// match.
 	pub fn Collect(Root:&Path) -> Result<BBTreeMap<String, PathBuf>, Fault> {
 		if !Root.is_dir() {
 			return Err(Fault::Missing(Root.display().to_string()));
@@ -199,8 +206,9 @@ pub mod Replay {
 
 		Into:&mut BBTreeMap<String, PathBuf>,
 	) -> Result<(), Fault> {
-		let Entries = std::fs::read_dir(One)
-			.map_err(|Each| Fault::Read(format!("{}: {Each}", One.display())))?;
+		let Entries = std::fs::read_dir(One).map_err(|Each| {
+			Fault::Read(format!("{}: {Each}", One.display()))
+		})?;
 
 		for Each in Entries {
 			let Each = Each.map_err(|Problem| {

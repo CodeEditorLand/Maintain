@@ -41,6 +41,7 @@ pub enum Enum {
 }
 
 pub mod Result {
+
 	//! # Identity::Error::Result: the type every capture returns
 	//!
 	//! ## What this is
@@ -49,15 +50,15 @@ pub mod Result {
 	//!
 	//! ## Why it exists
 	//!
-	//! A capture either establishes a fact or states why it could not, and every
-	//! signature in this context says which. Naming the pair once keeps a caller
-	//! from inventing a second failure type beside it, which is how two error
-	//! shapes end up describing one failure.
+	//! A capture either establishes a fact or states why it could not, and
+	//! every signature in this context says which. Naming the pair once keeps a
+	//! caller from inventing a second failure type beside it, which is how two
+	//! error shapes end up describing one failure.
 	//!
 	//! ## What it refuses
 	//!
-	//! - A boxed error: the reason is a sentence the caller prints, not a cause it
-	//!   inspects.
+	//! - A boxed error: the reason is a sentence the caller prints, not a cause
+	//!   it inspects.
 	//! - A panic: a capture that cannot establish a fact returns, so a build
 	//!   outside a repository can record `Unresolved` instead of stopping the
 	//!   compiler.

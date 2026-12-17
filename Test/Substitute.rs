@@ -28,8 +28,7 @@
 	clippy::single_match
 )]
 
-use std::collections::BTreeMap;
-use std::path::PathBuf;
+use std::{collections::BTreeMap, path::PathBuf};
 
 use Maintain::Build::Substitute;
 
@@ -40,8 +39,12 @@ fn Planned() -> Vec<Store::Step::Type> {
 		.find(|Each| Each.Id == "Procedure/Substitute")
 		.expect("the substitute port is declared");
 
-	Store::Procedure::Plan(&Port, "Substitute", "terminalService@vs/terminal.ts")
-		.expect("plans the substitute steps")
+	Store::Procedure::Plan(
+		&Port,
+		"Substitute",
+		"terminalService@vs/terminal.ts",
+	)
+	.expect("plans the substitute steps")
 }
 
 /// The fixture context the handlers digest.
@@ -193,10 +196,8 @@ fn every_substitute_hook_has_a_handler_arm() {
 
 #[test]
 fn contract_renders_the_pilot_contract_from_the_editor_plan() {
-	let Root = std::env::temp_dir().join(format!(
-		"maintain-substitute-contract-{}",
-		std::process::id()
-	));
+	let Root = std::env::temp_dir()
+		.join(format!("maintain-substitute-contract-{}", std::process::id()));
 
 	let _ = std::fs::remove_dir_all(&Root);
 
@@ -230,7 +231,8 @@ fn contract_renders_the_pilot_contract_from_the_editor_plan() {
 
 	Fixture.Root = Root.clone();
 
-	let Handler = Substitute::Handler_For("contract").expect("contract handler");
+	let Handler =
+		Substitute::Handler_For("contract").expect("contract handler");
 
 	let Outcome = Handler(&Fixture).expect("renders the pilot contract");
 
@@ -240,7 +242,8 @@ fn contract_renders_the_pilot_contract_from_the_editor_plan() {
 
 	let File = Root.join("Target/Substitute/Contract.rs");
 
-	let Written = std::fs::read_to_string(&File).expect("writes the contract file");
+	let Written =
+		std::fs::read_to_string(&File).expect("writes the contract file");
 
 	assert!(Written.contains("pub struct Position"));
 
@@ -264,14 +267,13 @@ fn contract_renders_the_pilot_contract_from_the_editor_plan() {
 
 #[test]
 fn lower_renders_the_provider_from_the_contract() {
-	let Root = std::env::temp_dir().join(format!(
-		"maintain-substitute-lower-{}",
-		std::process::id()
-	));
+	let Root = std::env::temp_dir()
+		.join(format!("maintain-substitute-lower-{}", std::process::id()));
 
 	let _ = std::fs::remove_dir_all(&Root);
 
-	std::fs::create_dir_all(Root.join("Target/Substitute")).expect("scratch directory");
+	std::fs::create_dir_all(Root.join("Target/Substitute"))
+		.expect("scratch directory");
 
 	let mut Fixture = Context();
 
@@ -290,7 +292,9 @@ fn lower_renders_the_provider_from_the_contract() {
 		"the refusal names the absent contract, got: {Cause}"
 	);
 
-	let Contract = "// generated\n\npub struct Position {\n	pub lineNumber: u32,\n}\n// operation Position::with\n// operation Position::delta\n";
+	let Contract = "// generated\n\npub struct Position {\n	pub lineNumber: \
+	                u32,\n}\n// operation Position::with\n// operation \
+	                Position::delta\n";
 
 	std::fs::write(Root.join("Target/Substitute/Contract.rs"), Contract)
 		.expect("writes the contract");
@@ -301,12 +305,15 @@ fn lower_renders_the_provider_from_the_contract() {
 
 	assert_eq!(Outcome.Gate, "contract present");
 
-	let Written = std::fs::read_to_string(Root.join("Target/Substitute/Provider.rs"))
-		.expect("writes the provider");
+	let Written =
+		std::fs::read_to_string(Root.join("Target/Substitute/Provider.rs"))
+			.expect("writes the provider");
 
 	assert!(Written.contains("impl Position {"));
 
-	assert!(Written.contains("pub fn with(&self) { todo!(\"Position::with\") }"));
+	assert!(
+		Written.contains("pub fn with(&self) { todo!(\"Position::with\") }")
+	);
 
 	assert!(Written.contains("pub fn delta(&self)"));
 
@@ -317,10 +324,8 @@ fn lower_renders_the_provider_from_the_contract() {
 
 #[test]
 fn wire_refuses_when_no_channel_reaches_and_renders_the_reaching_channels() {
-	let Root = std::env::temp_dir().join(format!(
-		"maintain-substitute-wire-{}",
-		std::process::id()
-	));
+	let Root = std::env::temp_dir()
+		.join(format!("maintain-substitute-wire-{}", std::process::id()));
 
 	let _ = std::fs::remove_dir_all(&Root);
 
@@ -396,8 +401,9 @@ fn wire_refuses_when_no_channel_reaches_and_renders_the_reaching_channels() {
 
 	assert_eq!(Outcome.Gate, "channel reach present");
 
-	let Written = std::fs::read_to_string(Root.join("Target/Substitute/Wire.rs"))
-		.expect("writes Wire.rs");
+	let Written =
+		std::fs::read_to_string(Root.join("Target/Substitute/Wire.rs"))
+			.expect("writes Wire.rs");
 
 	assert!(Written.contains("pub const CHANNELS"));
 
@@ -429,10 +435,8 @@ fn wire_refuses_when_no_channel_reaches_and_renders_the_reaching_channels() {
 
 #[test]
 fn wire_renders_an_in_process_note_for_a_node_service_with_node_consumers() {
-	let Root = std::env::temp_dir().join(format!(
-		"maintain-substitute-inprocess-{}",
-		std::process::id()
-	));
+	let Root = std::env::temp_dir()
+		.join(format!("maintain-substitute-inprocess-{}", std::process::id()));
 
 	let _ = std::fs::remove_dir_all(&Root);
 
@@ -489,13 +493,16 @@ fn wire_renders_an_in_process_note_for_a_node_service_with_node_consumers() {
 
 			Symbol:String::from("IAgentHostStateManager"),
 
-			Module:String::from("vs/agentHost/node/agentHostChatOwnershipService.ts"),
+			Module:String::from(
+				"vs/agentHost/node/agentHostChatOwnershipService.ts",
+			),
 
 			Context:String::from("node"),
 		},
 	];
 
-	Store::Consumer::Write(&Knowledge, &Consumers).expect("writes the consumers");
+	Store::Consumer::Write(&Knowledge, &Consumers)
+		.expect("writes the consumers");
 
 	let mut Fixture = Context();
 
@@ -515,8 +522,9 @@ fn wire_renders_an_in_process_note_for_a_node_service_with_node_consumers() {
 
 	assert_eq!(Outcome.Gate, "node consumers present");
 
-	let Written = std::fs::read_to_string(Root.join("Target/Substitute/Wire.rs"))
-		.expect("writes Wire.rs");
+	let Written =
+		std::fs::read_to_string(Root.join("Target/Substitute/Wire.rs"))
+			.expect("writes Wire.rs");
 
 	assert!(Written.contains("in-process"));
 
@@ -529,10 +537,8 @@ fn wire_renders_an_in_process_note_for_a_node_service_with_node_consumers() {
 
 #[test]
 fn contract_renders_a_trait_from_the_boundary_schema_members() {
-	let Root = std::env::temp_dir().join(format!(
-		"maintain-substitute-schema-{}",
-		std::process::id()
-	));
+	let Root = std::env::temp_dir()
+		.join(format!("maintain-substitute-schema-{}", std::process::id()));
 
 	let _ = std::fs::remove_dir_all(&Root);
 
@@ -608,7 +614,9 @@ fn contract_renders_a_trait_from_the_boundary_schema_members() {
 
 					Kind:String::from("method"),
 
-					Signature:String::from("private getLoggerEntry(id: string)"),
+					Signature:String::from(
+						"private getLoggerEntry(id: string)",
+					),
 				},
 				Store::Schema::Member {
 					Name:String::from("async"),
@@ -634,7 +642,8 @@ fn contract_renders_a_trait_from_the_boundary_schema_members() {
 
 	Fixture.Service = Key;
 
-	let Handler = Substitute::Handler_For("contract").expect("contract handler");
+	let Handler =
+		Substitute::Handler_For("contract").expect("contract handler");
 
 	let Outcome = Handler(&Fixture).expect("renders the contract from members");
 
@@ -642,8 +651,9 @@ fn contract_renders_a_trait_from_the_boundary_schema_members() {
 
 	assert_eq!(Outcome.Gate, "boundary schemas present");
 
-	let Written = std::fs::read_to_string(Root.join("Target/Substitute/Contract.rs"))
-		.expect("writes Contract.rs");
+	let Written =
+		std::fs::read_to_string(Root.join("Target/Substitute/Contract.rs"))
+			.expect("writes Contract.rs");
 
 	assert!(Written.contains("boundary schemas: 1 schema(s), 5 member(s)"));
 
@@ -656,7 +666,8 @@ fn contract_renders_a_trait_from_the_boundary_schema_members() {
 
 	assert!(
 		Written.contains("fn download(&self);"),
-		"a modifier recorded as the member name resolves to the real name in the signature"
+		"a modifier recorded as the member name resolves to the real name in \
+		 the signature"
 	);
 
 	assert!(
@@ -670,7 +681,10 @@ fn contract_renders_a_trait_from_the_boundary_schema_members() {
 		"overloads with the same name render once"
 	);
 
-	assert!(Written.contains("// property onDidChange: onDidChange: Event<ITerminal>"));
+	assert!(
+		Written
+			.contains("// property onDidChange: onDidChange: Event<ITerminal>")
+	);
 
 	assert_eq!(Outcome.Digest, Store::Model::Digest_Of(&Written));
 
@@ -686,7 +700,8 @@ fn lower_renders_a_provider_impl_for_a_trait_contract() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 
-	std::fs::create_dir_all(Root.join("Target/Substitute")).expect("scratch directory");
+	std::fs::create_dir_all(Root.join("Target/Substitute"))
+		.expect("scratch directory");
 
 	let Contract = "// generated\n\npub trait ILoggerService {\n	fn \
 	                createLogger(&self); // createLogger(...)\n	fn \
@@ -703,18 +718,23 @@ fn lower_renders_a_provider_impl_for_a_trait_contract() {
 
 	let Outcome = Handler(&Fixture).expect("renders the provider");
 
-	let Written = std::fs::read_to_string(Root.join("Target/Substitute/Provider.rs"))
-		.expect("writes provider");
+	let Written =
+		std::fs::read_to_string(Root.join("Target/Substitute/Provider.rs"))
+			.expect("writes provider");
 
 	assert!(Written.contains("pub struct ILoggerServiceProvider;"));
 
-	assert!(Written.contains("impl ILoggerService for ILoggerServiceProvider {"));
+	assert!(
+		Written.contains("impl ILoggerService for ILoggerServiceProvider {")
+	);
 
 	assert!(Written.contains(
 		"fn createLogger(&self) { todo!(\"ILoggerService::createLogger\") }"
 	));
 
-	assert!(Written.contains("fn getLogger(&self) { todo!(\"ILoggerService::getLogger\") }"));
+	assert!(Written.contains(
+		"fn getLogger(&self) { todo!(\"ILoggerService::getLogger\") }"
+	));
 
 	assert_eq!(Outcome.Digest, Store::Model::Digest_Of(&Written));
 

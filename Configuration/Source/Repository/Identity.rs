@@ -39,6 +39,7 @@ use crate::Runtime::{
 };
 
 pub mod Split {
+
 	//! # Repository::Identity::Split: a GitHub URL into owner and name
 	//!
 	//! ## What this is
@@ -48,16 +49,17 @@ pub mod Split {
 	//!
 	//! ## Why it exists
 	//!
-	//! `Identity` caches the pair in git config, and `Configure` later assembles
-	//! a `Parent` URL from it. Composing `URL::Normalise` means the three GitHub
-	//! spellings are parsed once, and a URL that is not GitHub is refused before
-	//! it can become a nonsense pair.
+	//! `Identity` caches the pair in git config, and `Configure` later
+	//! assembles a `Parent` URL from it. Composing `URL::Normalise` means the
+	//! three GitHub spellings are parsed once, and a URL that is not GitHub is
+	//! refused before it can become a nonsense pair.
 	//!
 	//! ## What it refuses
 	//!
-	//! - A non-GitHub URL: `None`, so the caller reports it instead of caching a
-	//!   guess.
-	//! - An empty owner or name: `None`, because a half pair is not an identity.
+	//! - A non-GitHub URL: `None`, so the caller reports it instead of caching
+	//!   a guess.
+	//! - An empty owner or name: `None`, because a half pair is not an
+	//!   identity.
 	//!
 	//! Implementation detail: `Fn` is the only function here.
 

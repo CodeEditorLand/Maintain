@@ -3,9 +3,10 @@
 //! ## What this is
 //!
 //! A parent repository with one submodule checked out as a full repository (a
-//! real `.git` directory), asserting that `Absorb` moves it into `.git/modules`,
-//! leaves a `gitdir:` pointer in its place and writes the `core.worktree` the
-//! moved store needs; the store is reopened and its work tree asserted.
+//! real `.git` directory), asserting that `Absorb` moves it into
+//! `.git/modules`, leaves a `gitdir:` pointer in its place and writes the
+//! `core.worktree` the moved store needs; the store is reopened and its work
+//! tree asserted.
 //!
 //! ## What it refuses
 //!

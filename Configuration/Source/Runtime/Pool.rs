@@ -317,10 +317,11 @@ fn Machine() -> usize {
 fn Rayon() -> Option<&'static rayon::ThreadPool> {
 	static Threads:OnceLock<Option<rayon::ThreadPool>> = OnceLock::new();
 
-	Threads.get_or_init(|| {
-		rayon::ThreadPoolBuilder::new().num_threads(Limit()).build().ok()
-	})
-	.as_ref()
+	Threads
+		.get_or_init(|| {
+			rayon::ThreadPoolBuilder::new().num_threads(Limit()).build().ok()
+		})
+		.as_ref()
 }
 
 /// The tokio runtime, sized once from `Limit`.

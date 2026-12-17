@@ -33,14 +33,16 @@ use std::{
 use bbtree::unsync::BBTreeMap;
 
 pub mod Condense {
+
 	//! # REPL::Condense: one deliberate pass - regenerate and record (internal)
 	//!
 	//! ## What this is
 	//!
-	//! The internal finalize step: run the projection (`Store::Projector::Fn`) and
-	//! append a `Store::Change` row for every projection file whose bytes changed.
-	//! It is not a REPL command: the REPL exposes store and kernel internals only,
-	//! and condensing is an internal tick/trigger, not an operator capability.
+	//! The internal finalize step: run the projection (`Store::Projector::Fn`)
+	//! and append a `Store::Change` row for every projection file whose bytes
+	//! changed. It is not a REPL command: the REPL exposes store and kernel
+	//! internals only, and condensing is an internal tick/trigger, not an
+	//! operator capability.
 	//!
 	//! ## Why it exists
 	//!
@@ -53,8 +55,9 @@ pub mod Condense {
 	//!
 	//! - An unchanged projection: a file whose rendered bytes equal what was on
 	//!   disk before the run gets no `Change` row.
-	//! - A whole-tree sweep: only projection files (`Model/*.md` under the target)
-	//!   that the run changed get a row; nothing else in the work tree is touched.
+	//! - A whole-tree sweep: only projection files (`Model/*.md` under the
+	//!   target) that the run changed get a row; nothing else in the work tree
+	//!   is touched.
 
 	use std::path::{Path, PathBuf};
 
@@ -101,8 +104,10 @@ pub mod Condense {
 				None => {},
 			}
 
-			let Was =
-				Before.get(&Key).cloned().unwrap_or_else(|| String::from("absent"));
+			let Was = Before
+				.get(&Key)
+				.cloned()
+				.unwrap_or_else(|| String::from("absent"));
 
 			Changed.push((Key, Was));
 		}
@@ -144,7 +149,11 @@ pub mod Condense {
 	}
 
 	/// Digest every `Model/*.md` file that can exist before the run.
-	fn Snapshot(Dir:&Path, Element:&str, Root:&Path) -> BBTreeMap<PathBuf, String> {
+	fn Snapshot(
+		Dir:&Path,
+		Element:&str,
+		Root:&Path,
+	) -> BBTreeMap<PathBuf, String> {
 		let mut Out:BBTreeMap<PathBuf, String> = BBTreeMap::new();
 
 		match Element {

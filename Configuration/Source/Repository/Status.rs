@@ -32,6 +32,7 @@ use crate::{
 };
 
 pub mod Classify {
+
 	//! # Repository::Status::Classify: one class per status bitmask
 	//!
 	//! ## What this is
@@ -49,7 +50,8 @@ pub mod Classify {
 	//! ## What it refuses
 	//!
 	//! - A second bit: the first matching guard wins, so a path appears once.
-	//! - A raw order from libgit2: the guards name the order, not the object store.
+	//! - A raw order from libgit2: the guards name the order, not the object
+	//!   store.
 	//!
 	//! Implementation detail: `Fn` is the only function here.
 
@@ -58,7 +60,9 @@ pub mod Classify {
 	/// Decide which single class a status bitmask reports.
 	pub fn Fn(Bits:git2::Status) -> Kind::Enum {
 		match Bits {
-			_ if Bits.contains(git2::Status::CONFLICTED) => Kind::Enum::Conflicted,
+			_ if Bits.contains(git2::Status::CONFLICTED) => {
+				Kind::Enum::Conflicted
+			},
 
 			_ if Bits.intersects(
 				git2::Status::INDEX_RENAMED | git2::Status::WT_RENAMED,

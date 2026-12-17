@@ -14,13 +14,13 @@
 //! `Target/Substitute/Contract.rs`; `lower` renders the provider skeleton
 //! (`impl` per struct with a `todo!()` method per operation, and a
 //! `<Trait>Provider` struct with `impl <Trait> for <Trait>Provider` per trait
-//! contract) into `Target/Substitute/Provider.rs`; `wire` finds the channels that reach the
-//! service through `Channel::Reach` and renders the wiring note into
-//! `Target/Substitute/Wire.rs`, or - when no channel reaches a node-declared
-//! service that has node consumers - renders the in-process wiring note
-//! (refusing when neither holds); `verify` refreshes the derived tables and
-//! runs the store checks through `Build::Export::Refresh_Store`; `settle`
-//! digests the settle over the service key.
+//! contract) into `Target/Substitute/Provider.rs`; `wire` finds the channels
+//! that reach the service through `Channel::Reach` and renders the wiring note
+//! into `Target/Substitute/Wire.rs`, or - when no channel reaches a
+//! node-declared service that has node consumers - renders the in-process
+//! wiring note (refusing when neither holds); `verify` refreshes the derived
+//! tables and runs the store checks through `Build::Export::Refresh_Store`;
+//! `settle` digests the settle over the service key.
 //!
 //! ## Why it exists
 //!
@@ -31,17 +31,15 @@
 //!
 //! ## What it refuses
 //!
-//! - A hook outside the six non-retire hooks: `Handler_For` returns `None`
-//!   and `Run` refuses it by name.
-//! - A service key that is not declared in the store: refused, naming the
-//!   key.
+//! - A hook outside the six non-retire hooks: `Handler_For` returns `None` and
+//!   `Run` refuses it by name.
+//! - A service key that is not declared in the store: refused, naming the key.
 //! - `contract`, `lower`, `wire` before their effects are wired: refused by
 //!   name, naming the effect.
 //! - A store with a diagnostic on `verify`: refused through `Refresh_Store`,
 //!   naming the count and the first diagnostic.
 
-use std::collections::BTreeMap;
-use std::path::PathBuf;
+use std::{collections::BTreeMap, path::PathBuf};
 
 /// One substitution hook handler: a pure function of the run context.
 pub type Handler = fn(&Context) -> Result<Outcome, String>;
@@ -49,52 +47,52 @@ pub type Handler = fn(&Context) -> Result<Outcome, String>;
 /// What one substitution hook is handed.
 pub struct Context {
 	/// The service row key (`Id@Module`).
-	pub Service: String,
+	pub Service:String,
 
 	/// The service symbol the referrers name.
-	pub Symbol: String,
+	pub Symbol:String,
 
 	/// The declaring module.
-	pub Module: String,
+	pub Module:String,
 
 	/// Where the service runs: node, browser, both or unknown.
-	pub Side: String,
+	pub Side:String,
 
 	/// How many modules reference the symbol.
-	pub Dependents: usize,
+	pub Dependents:usize,
 
 	/// The boundary holes of the service.
-	pub Holes: usize,
+	pub Holes:usize,
 
 	/// Consumer counts by context (node, browser/common, ...).
-	pub Consumers: BTreeMap<String, usize>,
+	pub Consumers:BTreeMap<String, usize>,
 
 	/// The knowledge store path.
-	pub Knowledge: PathBuf,
+	pub Knowledge:PathBuf,
 
 	/// The Land root.
-	pub Root: PathBuf,
+	pub Root:PathBuf,
 
 	/// The resolved `Rest` binary, absolute and profile-ordered.
-	pub Rest: String,
+	pub Rest:String,
 
 	/// The profile environment pairs passed to child processes.
-	pub Environment: Vec<(String, String)>,
+	pub Environment:Vec<(String, String)>,
 }
 
 /// What one substitution hook produced.
 pub struct Outcome {
 	/// The digest of what the hook produced.
-	pub Digest: String,
+	pub Digest:String,
 
 	/// The command that produced it.
-	pub Command: String,
+	pub Command:String,
 
 	/// The gate that judged it.
-	pub Gate: String,
+	pub Gate:String,
 
 	/// The receipt id, empty until settle.
-	pub Receipt: String,
+	pub Receipt:String,
 }
 
 /// The `resolve` hook: digest the service row with its boundary holes and
@@ -254,7 +252,10 @@ fn Visible(Member:&Store::Schema::Member) -> bool {
 		return false;
 	}
 
-	!matches!(Member.Name.as_str(), "private" | "protected" | "declare" | "constructor")
+	!matches!(
+		Member.Name.as_str(),
+		"private" | "protected" | "declare" | "constructor"
+	)
 }
 
 /// The `contract` hook: render the contract into
@@ -264,7 +265,8 @@ fn Visible(Member:&Store::Schema::Member) -> bool {
 /// rows, the `Editor` plan pilot (lowered types as Rust structs plus
 /// operation comments).
 fn Contract(Context:&Context) -> Result<Outcome, String> {
-	let Boundaries = Store::Boundary::Read(&Context.Knowledge).unwrap_or_default();
+	let Boundaries =
+		Store::Boundary::Read(&Context.Knowledge).unwrap_or_default();
 
 	let Schema_Ids:Vec<String> = Boundaries
 		.iter()
@@ -272,7 +274,8 @@ fn Contract(Context:&Context) -> Result<Outcome, String> {
 		.map(|Each| Each.Schemas.clone())
 		.unwrap_or_default();
 
-	let All_Schemas = Store::Schema::Read(&Context.Knowledge).unwrap_or_default();
+	let All_Schemas =
+		Store::Schema::Read(&Context.Knowledge).unwrap_or_default();
 
 	let Own:Vec<&Store::Schema::Type> = All_Schemas
 		.iter()
@@ -280,7 +283,8 @@ fn Contract(Context:&Context) -> Result<Outcome, String> {
 		.collect();
 
 	if !Own.is_empty() {
-		let Members_Count:usize = Own.iter().map(|Each| Each.Members.len()).sum();
+		let Members_Count:usize =
+			Own.iter().map(|Each| Each.Members.len()).sum();
 
 		let mut Out = format!(
 			"// generated by Maintain Substitute contract for {}\n// from \
@@ -403,10 +407,8 @@ fn Contract(Context:&Context) -> Result<Outcome, String> {
 			.cloned()
 			.unwrap_or_default()
 		{
-			let Field_Name = Field
-				.get("Name")
-				.and_then(|Each| Each.as_str())
-				.unwrap_or("");
+			let Field_Name =
+				Field.get("Name").and_then(|Each| Each.as_str()).unwrap_or("");
 
 			let Field_Type = Field
 				.get("Type")
@@ -536,7 +538,8 @@ fn Lower(Context:&Context) -> Result<Outcome, String> {
 			Some(Rest) => {
 				match Rest.split_once("::") {
 					Some((Type_Name, Operation)) => {
-						let Pair = (Type_Name.to_string(), Operation.to_string());
+						let Pair =
+							(Type_Name.to_string(), Operation.to_string());
 
 						if !Operations.contains(&Pair) {
 							Operations.push(Pair);
@@ -570,7 +573,8 @@ fn Lower(Context:&Context) -> Result<Outcome, String> {
 			}
 
 			Out.push_str(&format!(
-				"	pub fn {Operation}(&self) {{ todo!(\"{Name}::{Operation}\") }}\n"
+				"	pub fn {Operation}(&self) {{ todo!(\"{Name}::{Operation}\") \
+				 }}\n"
 			));
 		}
 
@@ -627,13 +631,15 @@ fn Lower(Context:&Context) -> Result<Outcome, String> {
 /// `Channel::Reach`; refuse when none does, else render the wiring note into
 /// `Target/Substitute/Wire.rs` and digest it.
 fn Wire(Context:&Context) -> Result<Outcome, String> {
-	let Channels = Store::Channel::Read(&Context.Knowledge).map_err(|Cause| {
-		format!("wire refused: channels unreadable: {Cause}")
-	})?;
+	let Channels =
+		Store::Channel::Read(&Context.Knowledge).map_err(|Cause| {
+			format!("wire refused: channels unreadable: {Cause}")
+		})?;
 
-	let Services = Store::Service::Read(&Context.Knowledge).map_err(|Cause| {
-		format!("wire refused: services unreadable: {Cause}")
-	})?;
+	let Services =
+		Store::Service::Read(&Context.Knowledge).map_err(|Cause| {
+			format!("wire refused: services unreadable: {Cause}")
+		})?;
 
 	let Reached:Vec<String> = Store::Channel::Reach(&Channels, &Services)
 		.into_iter()
@@ -644,8 +650,8 @@ fn Wire(Context:&Context) -> Result<Outcome, String> {
 	let Out = match Reached.is_empty() {
 		false => {
 			let mut Text = format!(
-				"// generated by Maintain Substitute wire for {}\n\npub \
-				 const CHANNELS:&[&str] = &[\n",
+				"// generated by Maintain Substitute wire for {}\n\npub const \
+				 CHANNELS:&[&str] = &[\n",
 				Context.Service
 			);
 
@@ -667,8 +673,8 @@ fn Wire(Context:&Context) -> Result<Outcome, String> {
 				.map(|Each| Each.Side == "node")
 				.unwrap_or(false);
 
-			let Consumers = Store::Consumer::Read(&Context.Knowledge)
-				.map_err(|Cause| {
+			let Consumers =
+				Store::Consumer::Read(&Context.Knowledge).map_err(|Cause| {
 					format!("wire refused: consumers unreadable: {Cause}")
 				})?;
 
@@ -683,8 +689,9 @@ fn Wire(Context:&Context) -> Result<Outcome, String> {
 				(
 					format!(
 						"// generated by Maintain Substitute wire for {} \
-						 (in-process)\n\npub const MODE:&str = \"in-process\";\n\n\
-						 pub const CONSUMERS:usize = {Node_Consumers};\n",
+						 (in-process)\n\npub const MODE:&str = \
+						 \"in-process\";\n\npub const CONSUMERS:usize = \
+						 {Node_Consumers};\n",
 						Context.Service
 					),
 					"Consumer::Node",
@@ -839,7 +846,10 @@ pub fn Run(
 					Err(Cause) => return (Steps, Err(Cause)),
 				}
 
-				return (Steps, Err(format!("unknown substitute hook: {Hook}")));
+				return (
+					Steps,
+					Err(format!("unknown substitute hook: {Hook}")),
+				);
 			},
 		}
 	}
@@ -952,7 +962,7 @@ pub fn CLI(
 
 		Root:Root.clone(),
 
-		Rest: ::Build::Binary::Fn("Rest", &Root, false),
+		Rest:::Build::Binary::Fn("Rest", &Root, false),
 
 		Environment:Vec::new(),
 	};
@@ -980,38 +990,34 @@ pub fn CLI(
 				&Store::Procedure::Plan_Digest(&Steps)[..12]
 			);
 
-			let Settled =
-				Store::Procedure::Settle(&Steps, &Receipt_Id).map_err(
-					|Cause| {
-						crate::Runtime::Error::Enum::Refused(format!(
-							"substitute settle for {Service}: {Cause}"
-						))
-					},
-				)?;
+			let Settled = Store::Procedure::Settle(&Steps, &Receipt_Id)
+				.map_err(|Cause| {
+					crate::Runtime::Error::Enum::Refused(format!(
+						"substitute settle for {Service}: {Cause}"
+					))
+				})?;
 
-			let Receipt = Store::Procedure::Receipt(&Settled).map_err(
-				|Cause| {
+			let Receipt =
+				Store::Procedure::Receipt(&Settled).map_err(|Cause| {
 					crate::Runtime::Error::Enum::Refused(format!(
 						"substitute receipt for {Service}: {Cause}"
 					))
-				},
-			)?;
+				})?;
 
 			if Knowledge.is_file() {
-				Store::Step::Write(&Knowledge, &Settled).map_err(
-					|Cause| {
-						crate::Runtime::Error::Enum::Refused(format!(
-							"substitute settled steps for {Service}: {Cause}"
-						))
-					},
-				)?;
+				Store::Step::Write(&Knowledge, &Settled).map_err(|Cause| {
+					crate::Runtime::Error::Enum::Refused(format!(
+						"substitute settled steps for {Service}: {Cause}"
+					))
+				})?;
 
-				Store::Receipt::Write(&Knowledge, &[Receipt.clone()])
-					.map_err(|Cause| {
+				Store::Receipt::Write(&Knowledge, &[Receipt.clone()]).map_err(
+					|Cause| {
 						crate::Runtime::Error::Enum::Refused(format!(
 							"substitute receipt write for {Service}: {Cause}"
 						))
-					})?;
+					},
+				)?;
 
 				Store::Reduction::Append(
 					&Knowledge,
@@ -1039,8 +1045,10 @@ pub fn CLI(
 			Ok(())
 		},
 
-		Err(Cause) => Err(crate::Runtime::Error::Enum::Refused(format!(
-			"substitute {Service}: {Cause}"
-		))),
+		Err(Cause) => {
+			Err(crate::Runtime::Error::Enum::Refused(format!(
+				"substitute {Service}: {Cause}"
+			)))
+		},
 	}
 }

@@ -32,6 +32,7 @@
 use crate::Manifest::Kind;
 
 pub mod Keep {
+
 	//! # Update::Ecosystem::Keep: whether one ecosystem is in scope
 	//!
 	//! ## What this is
@@ -43,8 +44,8 @@ pub mod Keep {
 	//!
 	//! A plan and the scope table ask the same membership question, and two
 	//! spellings of it would eventually disagree. Keeping the answer in one
-	//! function is what makes a filtered plan and a filtered report describe the
-	//! same set of files.
+	//! function is what makes a filtered plan and a filtered report describe
+	//! the same set of files.
 	//!
 	//! Absence of a filter means every ecosystem, so the answer is a question
 	//! about a pair rather than a second enum with an `All` variant.

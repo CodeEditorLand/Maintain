@@ -41,6 +41,7 @@ use crate::{
 	Codegen::{Emit, Product, Show},
 	Runtime::Error::{Enum, Result::Type},
 };
+
 /// The typed identity constants a product document yields.
 #[derive(Debug, Clone)]
 pub struct Struct {

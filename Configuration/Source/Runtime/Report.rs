@@ -25,6 +25,7 @@
 //!   `println!` of its own.
 
 pub mod Phase {
+
 	//! # Report::Phase: the word a dry run and a write share
 	//!
 	//! ## What this is
@@ -42,13 +43,17 @@ pub mod Phase {
 	//! ## What it refuses
 	//!
 	//! - A third state: a verb either planned or wrote; there is no other arm.
-	//! - A formatted word: both spellings are static, so a caller cannot build a
-	//!   sentence the report grammar does not know.
+	//! - A formatted word: both spellings are static, so a caller cannot build
+	//!   a sentence the report grammar does not know.
 	//!
 	//! Implementation detail: `Fn` is the only function here.
 
 	/// The plan's word, or the write's word.
-	pub fn Fn(DryRun:bool, Would:&'static str, Did:&'static str) -> &'static str {
+	pub fn Fn(
+		DryRun:bool,
+		Would:&'static str,
+		Did:&'static str,
+	) -> &'static str {
 		match DryRun {
 			true => Would,
 

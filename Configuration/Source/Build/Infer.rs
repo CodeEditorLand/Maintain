@@ -49,34 +49,34 @@ pub type Handler = fn(&Context) -> Result<Outcome, String>;
 /// What one inference hook is handed.
 pub struct Context {
 	/// The profile name the plan was derived for.
-	pub Profile: String,
+	pub Profile:String,
 
 	/// The knowledge store path.
-	pub Knowledge: PathBuf,
+	pub Knowledge:PathBuf,
 
 	/// The Land root.
-	pub Root: PathBuf,
+	pub Root:PathBuf,
 
 	/// The resolved `Rest` binary, absolute and profile-ordered.
-	pub Rest: String,
+	pub Rest:String,
 
 	/// The profile environment pairs passed to child processes.
-	pub Environment: Vec<(String, String)>,
+	pub Environment:Vec<(String, String)>,
 }
 
 /// What one inference hook produced.
 pub struct Outcome {
 	/// The digest of what the hook produced.
-	pub Digest: String,
+	pub Digest:String,
 
 	/// The command that produced it.
-	pub Command: String,
+	pub Command:String,
 
 	/// The gate that judged it.
-	pub Gate: String,
+	pub Gate:String,
 
 	/// The receipt id, empty until settle.
-	pub Receipt: String,
+	pub Receipt:String,
 }
 
 /// The `scan` hook: the pinned upstream root must exist; digest the scan
@@ -126,9 +126,12 @@ fn Run_Rest(Context:&Context, Args:&[&str]) -> Result<(), String> {
 	match Code == 0 {
 		true => Ok(()),
 
-		false => Err(format!(
-			"`{Command}` exited {Code}: the inference step did not complete"
-		)),
+		false => {
+			Err(format!(
+				"`{Command}` exited {Code}: the inference step did not \
+				 complete"
+			))
+		},
 	}
 }
 
@@ -183,8 +186,8 @@ fn Lower(Context:&Context) -> Result<Outcome, String> {
 		return Err(format!("store absent: {}", Context.Knowledge.display()));
 	}
 
-	let Source =
-		"Dependency/Microsoft/Dependency/Editor/src/vs/editor/common/core/position.ts";
+	let Source = "Dependency/Microsoft/Dependency/Editor/src/vs/editor/common/\
+	              core/position.ts";
 
 	let Out = "Target/Infer/Editor.json";
 
@@ -444,7 +447,7 @@ pub fn CLI(DryRun:bool) -> crate::Runtime::Error::Result::Type<()> {
 
 		Root:Root.clone(),
 
-		Rest: ::Build::Binary::Fn("Rest", &Root, false),
+		Rest:::Build::Binary::Fn("Rest", &Root, false),
 
 		Environment:Vec::new(),
 	};
@@ -474,40 +477,35 @@ pub fn CLI(DryRun:bool) -> crate::Runtime::Error::Result::Type<()> {
 				&Store::Procedure::Plan_Digest(&Steps)[..12]
 			);
 
-			let Settled =
-				Store::Procedure::Settle(&Steps, &Receipt_Id).map_err(
-					|Cause| {
-						crate::Runtime::Error::Enum::Refused(format!(
-							"infer settle for profile {Profile}: {Cause}"
-						))
-					},
-				)?;
+			let Settled = Store::Procedure::Settle(&Steps, &Receipt_Id)
+				.map_err(|Cause| {
+					crate::Runtime::Error::Enum::Refused(format!(
+						"infer settle for profile {Profile}: {Cause}"
+					))
+				})?;
 
-			let Receipt = Store::Procedure::Receipt(&Settled).map_err(
-				|Cause| {
+			let Receipt =
+				Store::Procedure::Receipt(&Settled).map_err(|Cause| {
 					crate::Runtime::Error::Enum::Refused(format!(
 						"infer receipt for profile {Profile}: {Cause}"
 					))
-				},
-			)?;
+				})?;
 
 			if Knowledge.is_file() {
-				Store::Step::Write(&Knowledge, &Settled).map_err(
-					|Cause| {
-						crate::Runtime::Error::Enum::Refused(format!(
-							"infer settled steps for profile {Profile}: \
-							 {Cause}"
-						))
-					},
-				)?;
+				Store::Step::Write(&Knowledge, &Settled).map_err(|Cause| {
+					crate::Runtime::Error::Enum::Refused(format!(
+						"infer settled steps for profile {Profile}: {Cause}"
+					))
+				})?;
 
-				Store::Receipt::Write(&Knowledge, &[Receipt.clone()])
-					.map_err(|Cause| {
+				Store::Receipt::Write(&Knowledge, &[Receipt.clone()]).map_err(
+					|Cause| {
 						crate::Runtime::Error::Enum::Refused(format!(
 							"infer receipt write for profile {Profile}: \
 							 {Cause}"
 						))
-					})?;
+					},
+				)?;
 
 				Store::Reduction::Append(
 					&Knowledge,
@@ -524,8 +522,7 @@ pub fn CLI(DryRun:bool) -> crate::Runtime::Error::Result::Type<()> {
 				Store::Reducer::Run(&Knowledge, "Keys::Collect").map_err(
 					|Cause| {
 						crate::Runtime::Error::Enum::Refused(format!(
-							"infer keys refresh for profile {Profile}: \
-							 {Cause}"
+							"infer keys refresh for profile {Profile}: {Cause}"
 						))
 					},
 				)?;
@@ -536,8 +533,10 @@ pub fn CLI(DryRun:bool) -> crate::Runtime::Error::Result::Type<()> {
 			Ok(())
 		},
 
-		Err(Cause) => Err(crate::Runtime::Error::Enum::Refused(format!(
-			"infer {Profile}: {Cause}"
-		))),
+		Err(Cause) => {
+			Err(crate::Runtime::Error::Enum::Refused(format!(
+				"infer {Profile}: {Cause}"
+			)))
+		},
 	}
 }

@@ -42,6 +42,7 @@ use std::fs;
 use crate::Runtime::Error::{Enum, Result::Type};
 
 pub mod Relative {
+
 	//! # Repository::Absorb::Relative: the path from one directory to another
 	//!
 	//! ## What this is
@@ -58,8 +59,8 @@ pub mod Relative {
 	//!
 	//! ## What it refuses
 	//!
-	//! - A second canonicalisation: the caller already holds canonical paths, so
-	//!   comparing components is enough.
+	//! - A second canonicalisation: the caller already holds canonical paths,
+	//!   so comparing components is enough.
 	//!
 	//! Implementation detail: `Fn` is the only function here.
 

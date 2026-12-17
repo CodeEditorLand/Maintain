@@ -23,6 +23,7 @@
 use std::path::Path;
 
 pub mod Workspace {
+
 	//! # Configuration::Load::Workspace: load from a workspace root
 	//!
 	//! ## What this is
@@ -42,7 +43,9 @@ pub mod Workspace {
 	//! - A silent default: a missing file is an error.
 
 	/// Load the configuration file below `WorkspaceRoot`.
-	pub fn Fn(WorkspaceRoot:&str) -> Result<crate::Configuration::Struct, String> {
+	pub fn Fn(
+		WorkspaceRoot:&str,
+	) -> Result<crate::Configuration::Struct, String> {
 		let ConfigPath = std::path::Path::new(WorkspaceRoot)
 			.join(".vscode")
 			.join("land-config.json");

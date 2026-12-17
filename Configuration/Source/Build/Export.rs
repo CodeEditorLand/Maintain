@@ -304,7 +304,9 @@ fn Package(Context:&Context) -> Result<Outcome, String> {
 /// Refresh the derived tables (`Cascade::Run`, `Keys::Collect`,
 /// `Boundary::Derive` and write) when the knowledge store exists; `Ok(())`
 /// when the store is current.
-pub(crate) fn Refresh_Derived(Knowledge:&std::path::Path) -> Result<(), String> {
+pub(crate) fn Refresh_Derived(
+	Knowledge:&std::path::Path,
+) -> Result<(), String> {
 	match Knowledge.is_file() {
 		true => {
 			Store::Reducer::Run(Knowledge, "Cascade::Run")
@@ -408,9 +410,10 @@ pub fn Handler_For(Hook:&str) -> Option<Handler> {
 	}
 }
 
-/// Fold the export plan through `Store::Procedure::Advance`: one handler call per
-/// step in order, `Ran` on `Ok`, `Refused` plus a stop on `Err`. Returns the
-/// steps folded so far and the first refusal, or `Ok(())` when every step ran.
+/// Fold the export plan through `Store::Procedure::Advance`: one handler call
+/// per step in order, `Ran` on `Ok`, `Refused` plus a stop on `Err`. Returns
+/// the steps folded so far and the first refusal, or `Ok(())` when every step
+/// ran.
 pub fn Run(
 	Plan:&[Store::Step::Type],
 

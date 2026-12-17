@@ -33,6 +33,7 @@
 use crate::Runtime::Error::{Enum, Result::Type};
 
 pub mod Promisor {
+
 	//! # Repository::Transport::Promisor: the anonymous promisor remotes
 	//!
 	//! ## What this is
@@ -50,9 +51,10 @@ pub mod Promisor {
 	//!
 	//! ## What it refuses
 	//!
-	//! - A non-local entry: only the repository's own configuration is renamed, so
-	//!   a global promisor is not touched.
-	//! - A duplicate name: the result is a `BTreeSet`, so one section is one entry.
+	//! - A non-local entry: only the repository's own configuration is renamed,
+	//!   so a global promisor is not touched.
+	//! - A duplicate name: the result is a `BTreeSet`, so one section is one
+	//!   entry.
 	//!
 	//! Implementation detail: `Fn` is the only function here.
 

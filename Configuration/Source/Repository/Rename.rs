@@ -36,6 +36,7 @@ use crate::Runtime::{
 };
 
 pub mod Wanted {
+
 	//! # Repository::Rename::Wanted: the house spelling of a repository name
 	//!
 	//! ## What this is
@@ -51,12 +52,13 @@ pub mod Wanted {
 	//!
 	//! ## What it refuses
 	//!
-	//! - An empty segment: it contributes nothing, because there is no letter to
-	//!   capitalise.
+	//! - An empty segment: it contributes nothing, because there is no letter
+	//!   to capitalise.
 	//!
 	//! Implementation detail: `Fn` is the only function here.
 
-	/// The house spelling: each `-` segment capitalised, `vscode` mapped to `Land`.
+	/// The house spelling: each `-` segment capitalised, `vscode` mapped to
+	/// `Land`.
 	pub fn Fn(Name:&str) -> String {
 		let Joined:String = Name
 			.split('-')

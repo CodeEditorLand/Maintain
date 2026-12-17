@@ -2,8 +2,8 @@
 //!
 //! ## What this is
 //!
-//! Tests for `Maintain::Census`: a small temporary tree with known files, lines,
-//! tests and panic-prone tokens produces the exact counts.
+//! Tests for `Maintain::Census`: a small temporary tree with known files,
+//! lines, tests and panic-prone tokens produces the exact counts.
 //!
 //! ## What it refuses
 //!

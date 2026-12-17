@@ -86,11 +86,8 @@ fn plan_derives_one_pending_step_per_infer_hook_in_order() {
 fn run_folds_scan_to_ran_and_refuses_parse_when_rest_fails() {
 	let Plan = Planned();
 
-	let Fixture = Infer::Context {
-		Rest:String::from("/usr/bin/false"),
-
-		..Context()
-	};
+	let Fixture =
+		Infer::Context { Rest:String::from("/usr/bin/false"), ..Context() };
 
 	let (Steps, Outcome) = Infer::Run(&Plan, &Fixture);
 
@@ -130,11 +127,8 @@ fn run_folds_scan_to_ran_and_refuses_parse_when_rest_fails() {
 fn parse_runs_rest_facts_and_extract_refuses_without_a_store() {
 	let Plan = Planned();
 
-	let Fixture = Infer::Context {
-		Rest:String::from("/usr/bin/true"),
-
-		..Context()
-	};
+	let Fixture =
+		Infer::Context { Rest:String::from("/usr/bin/true"), ..Context() };
 
 	let (Steps, Outcome) = Infer::Run(&Plan, &Fixture);
 
@@ -166,10 +160,8 @@ fn parse_runs_rest_facts_and_extract_refuses_without_a_store() {
 
 #[test]
 fn scan_refuses_an_absent_upstream_root() {
-	let Root = std::env::temp_dir().join(format!(
-		"maintain-infer-absent-{}",
-		std::process::id()
-	));
+	let Root = std::env::temp_dir()
+		.join(format!("maintain-infer-absent-{}", std::process::id()));
 
 	let _ = std::fs::remove_dir_all(&Root);
 
@@ -231,10 +223,8 @@ fn verify_handler_reports_zero_diagnostics_without_a_store() {
 
 #[test]
 fn lower_refuses_an_absent_store_and_an_absent_source() {
-	let Root = std::env::temp_dir().join(format!(
-		"maintain-infer-lower-{}",
-		std::process::id()
-	));
+	let Root = std::env::temp_dir()
+		.join(format!("maintain-infer-lower-{}", std::process::id()));
 
 	let _ = std::fs::remove_dir_all(&Root);
 

@@ -32,35 +32,38 @@
 //! and `Seal` alone.
 
 pub mod Encoding {
+
 	//! # Identity::Profile::Encoding: the sorted canonical bytes of a JSON tree
 	//!
 	//! ## What this is
 	//!
-	//! Compact JSON with object keys sorted, no whitespace between tokens, strings
-	//! written as UTF-8 rather than escaped, and only the values the sorted
-	//! contract allows: null, booleans, integers in the portable range, strings,
-	//! arrays and objects with ASCII keys.
+	//! Compact JSON with object keys sorted, no whitespace between tokens,
+	//! strings written as UTF-8 rather than escaped, and only the values the
+	//! sorted contract allows: null, booleans, integers in the portable range,
+	//! strings, arrays and objects with ASCII keys.
 	//!
 	//! ## Why it exists
 	//!
-	//! The recorded digests were published over exactly this encoding, and a Rust
-	//! implementation that used `serde_json`'s defaults would disagree on key order
-	//! and on non-ASCII strings without failing - both sides still produce 64
-	//! characters. Writing the encoding here, and replaying the recorded vectors
-	//! against it, is what turns "the profiles are equivalent" from an assumption
-	//! into a test.
+	//! The recorded digests were published over exactly this encoding, and a
+	//! Rust implementation that used `serde_json`'s defaults would disagree on
+	//! key order and on non-ASCII strings without failing - both sides still
+	//! produce 64 characters. Writing the encoding here, and replaying the
+	//! recorded vectors against it, is what turns "the profiles are equivalent"
+	//! from an assumption into a test.
 	//!
 	//! ## What it refuses
 	//!
-	//! - A float: `1.0` and `1` have different spellings in different languages, so
-	//!   the contract carries integers only.
+	//! - A float: `1.0` and `1` have different spellings in different
+	//!   languages, so the contract carries integers only.
 	//! - An integer outside `+/- (2^53 - 1)`: a wider value has no portable
 	//!   spelling, so it is refused rather than rounded.
 	//! - A non-ASCII object key: the key is compared across languages, and an
 	//!   escaped and an unescaped spelling would sort differently.
-	//! - A duplicate key: `serde_json` collapses it before this function sees the
-	//!   tree, so the strict parser that produces the tree is where it is refused.
-	//! - A pretty form: there is one encoding, and indentation is not part of it.
+	//! - A duplicate key: `serde_json` collapses it before this function sees
+	//!   the tree, so the strict parser that produces the tree is where it is
+	//!   refused.
+	//! - A pretty form: there is one encoding, and indentation is not part of
+	//!   it.
 	//!
 	//! Implementation detail: `Write` and `Escape` are used by `Fn` alone.
 

@@ -20,6 +20,7 @@
 //! Schema index: `GitHub` declares the seam and its one relation.
 
 pub mod API {
+
 	//! # Repository::GitHub::API: run one `gh` command through the seam
 	//!
 	//! ## What this is
@@ -46,7 +47,8 @@ pub mod API {
 
 	/// Run one `gh` command through the crate's command seam.
 	pub fn Fn(Args:&[String]) -> Result<(), String> {
-		let Borrowed:Vec<&str> = Args.iter().map(|Each| Each.as_str()).collect();
+		let Borrowed:Vec<&str> =
+			Args.iter().map(|Each| Each.as_str()).collect();
 
 		let Done = Command::Run::Fn("gh", &Borrowed, Path::new("."))
 			.map_err(|Cause| Cause.to_string())?;
