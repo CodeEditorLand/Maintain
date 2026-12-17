@@ -31,7 +31,8 @@
 //! - A `Build::CLI::Run::Execute` failure: refused, naming the cause.
 //! - An absent bundle or server tree on `package`: refused, naming the path.
 //! - A non-zero `Rest server` exit or a `Rest/Tree` junction that is not closed
-//!   after `compile` or `stage`: refused, naming the cause.
+//!   after `compile`, `stage` or the web dispersion's `build`: refused, naming
+//!   the cause.
 //! - A store with diagnostics on `verify`: refused, naming the count.
 //! - An `Advance` fault: propagated with the steps folded so far.
 //!
