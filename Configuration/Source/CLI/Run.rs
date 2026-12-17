@@ -1065,7 +1065,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			}
 		},
 
-		Some(Enum::Census { Tree, Out }) => {
+		Some(Enum::Census { Tree, Out, ByCrate }) => {
 			let Root = match Tree {
 				Some(Path) => Path,
 
@@ -1074,6 +1074,25 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 						.map_err(crate::Runtime::Error::Enum::IO)?
 				},
 			};
+
+			if ByCrate {
+				let Rows = crate::Census::By_Crate(&Root)
+					.map_err(crate::Runtime::Error::Enum::Refused)?;
+
+				for (Name, Each) in &Rows {
+					crate::Runtime::Report::Line(
+						crate::Runtime::Report::Word::Note,
+						&[
+							Name,
+							&Each.Files.to_string(),
+							&Each.Lines.to_string(),
+							&Each.Tests.to_string(),
+						],
+					);
+				}
+
+				return Ok(());
+			}
 
 			let Counts = crate::Census::Fn(&Root)
 				.map_err(crate::Runtime::Error::Enum::Refused)?;
@@ -1100,9 +1119,22 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			crate::Runtime::Report::Line(crate::Runtime::Report::Word::Note, &Panic);
 
+			let Central = [
+				"Census",
+				&Counts.Raw_Cfg.to_string(),
+				&Counts.Build_Script_Lines.to_string(),
+				&Counts.Element_Assemblies.to_string(),
+				&Counts.Materials.to_string(),
+			];
+
+			crate::Runtime::Report::Line(
+				crate::Runtime::Report::Word::Kind,
+				&Central,
+			);
+
 			if let Some(Out) = Out {
 				let Text = format!(
-					"{}\n{}\n",
+					"{}\n{}\n{}\n",
 					crate::Runtime::Report::Text(
 						crate::Runtime::Report::Word::Kind,
 						&[
@@ -1115,6 +1147,10 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 					crate::Runtime::Report::Text(
 						crate::Runtime::Report::Word::Note,
 						&Panic
+					),
+					crate::Runtime::Report::Text(
+						crate::Runtime::Report::Word::Kind,
+						&Central
 					)
 				);
 

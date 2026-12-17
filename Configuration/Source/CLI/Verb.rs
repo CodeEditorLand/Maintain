@@ -130,6 +130,10 @@ pub enum Enum {
 		/// Write the census lines to this file as well.
 		#[arg(long = "Out")]
 		Out:Option<std::path::PathBuf>,
+
+		/// Report one line per crate under Element/* and Shared/*.
+		#[arg(long = "By-Crate")]
+		ByCrate:bool,
 	},
 
 	/// Print every Division/Operation address in the Materia catalogue.

@@ -71,6 +71,29 @@ fn Census_Counts_Rust_Files_And_Tokens() {
 }
 
 #[test]
+fn Census_Groups_By_Crate() {
+	let Path = Temp_Tree("crates");
+
+	fs::create_dir_all(Path.join("Element/Foo")).unwrap();
+
+	fs::write(Path.join("Element/Foo/Cargo.toml"), "[package]\nname = \"Foo\"\n").unwrap();
+
+	fs::write(Path.join("Element/Foo/Lib.rs"), "pub fn One() {}\n").unwrap();
+
+	let Rows = Census::By_Crate(&Path).expect("by crate");
+
+	assert_eq!(Rows.len(), 1);
+
+	assert_eq!(Rows[0].0, "Element/Foo");
+
+	assert_eq!(Rows[0].1.Files, 1);
+
+	assert_eq!(Rows[0].1.Lines, 1);
+
+	let _ = fs::remove_dir_all(&Path);
+}
+
+#[test]
 fn Census_Refuses_A_Missing_Root() {
 	let Path = std::env::temp_dir().join("land-census-missing-root");
 

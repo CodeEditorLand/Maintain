@@ -126,7 +126,29 @@ pub fn Fn() -> Vec<Outcome> {
 
 	Out.push(Outcome::New("ReportErrorLine", Report_Error_Line()));
 
+	Out.push(Outcome::New("FactoryLocal", Factory_Local()));
+
 	Out
+}
+
+fn Factory_Local() -> Result<(), String> {
+	let Source = r#"
+		L! {
+			local M
+			shape Gate(Value, At) = quote { (#Value).get(#At) };
+		}
+	"#;
+
+	let Tables = Factory::Local::Fn(Source)?;
+
+	match Tables.len() == 1 {
+		true => Ok(()),
+
+		false => Err(format!(
+			"expected one local table, got {}",
+			Tables.len()
+		)),
+	}
 }
 
 fn Store_Emit() -> Result<(), String> {
