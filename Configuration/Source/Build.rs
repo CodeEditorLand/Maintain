@@ -34,6 +34,8 @@ pub mod Environment;
 
 pub mod Error;
 
+pub mod Export;
+
 pub mod Fallback;
 
 pub mod Guard;

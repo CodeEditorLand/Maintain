@@ -107,6 +107,10 @@ path = "Test/Knowledge/Diff.rs"
 name = "Generated"
 path = "Test/Format/Generated.rs"
 
+[[test]]
+name = "Export"
+path = "Test/Export.rs"
+
 [build-dependencies]
 Backplane = { workspace = true }
 FactoryMacro = { workspace = true }
