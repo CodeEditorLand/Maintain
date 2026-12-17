@@ -47,7 +47,7 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
 			Product::Merge::Fn(LandRoot, DryRun).map(|Each| Each.Changed)
 		},
 
-		Verb::Enum::Identity => Identity::Generate::Fn(LandRoot, DryRun),
+		Verb::Enum::Identity => Identity::Fn(LandRoot, DryRun),
 
 		Verb::Enum::Route => RouteManifest::Fn(LandRoot, DryRun),
 
