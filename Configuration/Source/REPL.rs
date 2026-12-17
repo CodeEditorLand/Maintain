@@ -2210,9 +2210,7 @@ pub(crate) fn Dispatch(
 
 			let Manifests = M!(Store::Manifest::Read(&Path) |> Default);
 
-			match Compositions
-				.iter()
-				.find(|Each| Each.Id == Active.Composition)
+			match Compositions.iter().find(|Each| Each.Id == Active.Composition)
 			{
 				Some(Composition) => {
 					let (Fresh, _) = Store::Rail::Reduce(

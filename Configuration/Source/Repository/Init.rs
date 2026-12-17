@@ -30,11 +30,12 @@
 
 use std::path::Path;
 
+use ::Report::Word;
+
 use crate::Runtime::{
 	Error::{Enum, Result::Type},
 	Report,
 };
-use ::Report::Word;
 
 /// How deep the walk follows nested submodules before it stops.
 const Cap:usize = 8;

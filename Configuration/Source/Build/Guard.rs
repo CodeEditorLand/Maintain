@@ -27,11 +27,9 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use crate::{
-	Build::Error::Enum,
-	Runtime::Report,
-};
 use ::Report::Word;
+
+use crate::{Build::Error::Enum, Runtime::Report};
 
 /// The suffix appended to a backed-up file's extension.
 const BackupSuffix:&str = ".Backup";

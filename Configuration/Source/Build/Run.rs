@@ -23,12 +23,12 @@
 //! case and is not renamed.
 
 use clap::Parser;
+use ::Report::Word;
 
 use crate::{
 	Build::{Argument::Struct, Process::Run::Fn as Process},
 	Runtime::Report,
 };
-use ::Report::Word;
 
 /// Parse the environment-driven arguments and run one build.
 pub fn Fn() {

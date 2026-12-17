@@ -367,6 +367,7 @@ pub fn Handler_For(Hook:&str) -> Option<Handler> {
 /// steps folded so far and the first refusal, or `Ok(())` when every step ran.
 pub fn Run(
 	Plan:&[Store::Export::Type],
+
 	Context:&Context,
 ) -> (Vec<Store::Export::Type>, Result<(), String>) {
 	let mut Steps:Vec<Store::Export::Type> = Plan.to_vec();
@@ -375,36 +376,38 @@ pub fn Run(
 		let Hook = Step.Id.trim_start_matches("export/");
 
 		match Handler_For(Hook) {
-			Some(Handler) => match Handler(Context) {
-				Ok(One) => {
-					match Store::Export::Advance(
-						&Steps,
-						Hook,
-						"Ran",
-						&One.Digest,
-						&One.Command,
-						&One.Gate,
-						&One.Receipt,
-					) {
-						Ok(Next) => Steps = Next,
+			Some(Handler) => {
+				match Handler(Context) {
+					Ok(One) => {
+						match Store::Export::Advance(
+							&Steps,
+							Hook,
+							"Ran",
+							&One.Digest,
+							&One.Command,
+							&One.Gate,
+							&One.Receipt,
+						) {
+							Ok(Next) => Steps = Next,
 
-						Err(Cause) => return (Steps, Err(Cause)),
-					}
-				},
+							Err(Cause) => return (Steps, Err(Cause)),
+						}
+					},
 
-				Err(Cause) => {
-					match Store::Export::Advance(
-						&Steps, Hook, "Refused", "", "", "", "",
-					) {
-						Ok(Next) => Steps = Next,
+					Err(Cause) => {
+						match Store::Export::Advance(
+							&Steps, Hook, "Refused", "", "", "", "",
+						) {
+							Ok(Next) => Steps = Next,
 
-						Err(Advance_Cause) => {
-							return (Steps, Err(Advance_Cause));
-						},
-					}
+							Err(Advance_Cause) => {
+								return (Steps, Err(Advance_Cause));
+							},
+						}
 
-					return (Steps, Err(Cause));
-				},
+						return (Steps, Err(Cause));
+					},
+				}
 			},
 
 			None => {

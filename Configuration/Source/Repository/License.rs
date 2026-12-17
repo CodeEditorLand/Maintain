@@ -36,13 +36,14 @@
 
 use std::path::Path;
 
+use ::Report::Word;
+
 use crate::Runtime::{
 	Error::{Enum, Result::Type},
 	Pool,
 	Report,
 	Walk::Entry::Struct as Entry,
 };
-use ::Report::Word;
 
 /// The name GitHub recognises.
 const Canonical:&str = "LICENSE";

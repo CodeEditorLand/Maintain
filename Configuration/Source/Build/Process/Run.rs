@@ -32,6 +32,8 @@ use std::{
 	process::{Command as ProcessCommand, Stdio},
 };
 
+use ::Report::Word;
+
 use crate::{
 	Build::{
 		Argument::Struct,
@@ -46,7 +48,6 @@ use crate::{
 	},
 	Runtime::Report,
 };
-use ::Report::Word;
 
 /// The manifest a build renames.
 const CargoFile:&str = "Cargo.toml";
@@ -209,7 +210,9 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 								None => {
 									(
 										Pascal::Fn(DependencyValue),
-										TextWord::Fn(&Pascal::Fn(DependencyValue)),
+										TextWord::Fn(&Pascal::Fn(
+											DependencyValue,
+										)),
 									)
 								},
 							}
@@ -320,7 +323,8 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 							NamePartsForProductName
 								.push(format!("{}Compiler", PascalCompiler));
 
-							NamePartsForID.extend(TextWord::Fn(&PascalCompiler));
+							NamePartsForID
+								.extend(TextWord::Fn(&PascalCompiler));
 
 							NamePartsForID.push("compiler".to_string());
 						},

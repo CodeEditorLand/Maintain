@@ -33,6 +33,8 @@
 
 use std::path::Path;
 
+use ::Report::Word;
+
 use crate::{
 	Documentation::{Policy, Scope, Tree},
 	Runtime::{
@@ -40,7 +42,6 @@ use crate::{
 		Report,
 	},
 };
-use ::Report::Word;
 
 /// Report, per tree, whether it was built by the active rustdoc.
 pub fn Fn(LandRoot:&Path, Targets:&[Scope::Struct]) -> Type<()> {

@@ -50,12 +50,13 @@ use std::{
 	path::{Path, PathBuf},
 };
 
+use ::Report::Word;
+
 use crate::Runtime::{
 	Error::{Enum, Result::Type},
 	Pool,
 	Report,
 };
-use ::Report::Word;
 
 /// One `.gitmodules` file: its comments and its sections.
 struct Document {

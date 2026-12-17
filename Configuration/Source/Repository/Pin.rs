@@ -46,6 +46,8 @@
 
 use std::path::Path;
 
+use ::Report::Word;
+
 use crate::{
 	Repository::Depth,
 	Runtime::{
@@ -53,7 +55,6 @@ use crate::{
 		Report,
 	},
 };
-use ::Report::Word;
 
 pub mod Served;
 

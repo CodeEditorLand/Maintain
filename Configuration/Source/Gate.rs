@@ -387,6 +387,7 @@ fn Dev_Watch_Span() -> Result<(), String> {
 
 	let Watch = Dev::Watch {
 		Word:Some(::Report::Word::Note),
+
 		Contains:Some("gat".to_string()),
 	};
 

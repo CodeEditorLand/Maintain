@@ -51,14 +51,22 @@ pub enum Enum {
 // The word the namespace spells for this question.
 Backplane::Names! {
 	Enum: Enum,
+
 	Get: Text,
+
 	Rows: {
 		Revision => "Revision",
+
 		Dependency => "Dependency",
+
 		Composition => "Composition",
+
 		Configuration => "Configuration",
+
 		Build => "Build",
+
 		Knowledge => "Knowledge",
+
 		Projection => "Projection",
 	},
 }

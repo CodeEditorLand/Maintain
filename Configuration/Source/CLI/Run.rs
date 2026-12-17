@@ -1127,10 +1127,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				&Counts.Unimplementeds.to_string(),
 			];
 
-			crate::Runtime::Report::Line(
-				::Report::Word::Note,
-				&Panic,
-			);
+			crate::Runtime::Report::Line(::Report::Word::Note, &Panic);
 
 			let Central = [
 				"Census",
@@ -1140,10 +1137,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				&Counts.Materials.to_string(),
 			];
 
-			crate::Runtime::Report::Line(
-				::Report::Word::Kind,
-				&Central,
-			);
+			crate::Runtime::Report::Line(::Report::Word::Kind, &Central);
 
 			match Out {
 				Some(Out) => {
@@ -1158,14 +1152,8 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 								&Counts.Tests.to_string(),
 							],
 						),
-						::Report::Text(
-							::Report::Word::Note,
-							&Panic
-						),
-						::Report::Text(
-							::Report::Word::Kind,
-							&Central
-						)
+						::Report::Text(::Report::Word::Note, &Panic),
+						::Report::Text(::Report::Word::Kind, &Central)
 					);
 
 					std::fs::write(&Out, Text)
@@ -1201,10 +1189,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			}
 
 			for Each in &Addresses {
-				crate::Runtime::Report::Line(
-					::Report::Word::Note,
-					&[Each],
-				);
+				crate::Runtime::Report::Line(::Report::Word::Note, &[Each]);
 			}
 
 			Ok(())
@@ -1447,10 +1432,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				let Fields:Vec<&str> =
 					Each.Fields.iter().map(String::as_str).collect();
 
-				println!(
-					"{}",
-					::Report::Text(Each.Word, &Fields)
-				);
+				println!("{}", ::Report::Text(Each.Word, &Fields));
 			}
 
 			Ok(())

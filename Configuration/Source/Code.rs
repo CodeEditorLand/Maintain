@@ -257,7 +257,11 @@ fn Member(Store:&Path, Rest:&str) -> Result<(), String> {
 		Some(Member) => {
 			println!(
 				"{} {}.{} {:<10} {}",
-				Each.Kind, Each.Name, Member.Name, Member.Kind, Member.Signature
+				Each.Kind,
+				Each.Name,
+				Member.Name,
+				Member.Kind,
+				Member.Signature
 			);
 
 			return Ok(());

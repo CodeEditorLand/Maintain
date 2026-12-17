@@ -18,8 +18,9 @@
 //!
 //! Implementation detail: `Fn` is the only function here.
 
-use crate::Runtime::Report;
 use ::Report::Word;
+
+use crate::Runtime::Report;
 
 /// Point `Name` at the fork branch it is now published as.
 pub fn Fn(Handle:&git2::Repository, Name:&str) {

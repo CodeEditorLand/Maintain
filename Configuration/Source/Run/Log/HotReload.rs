@@ -10,9 +10,9 @@
 //! - A rewritten text: the two sentences are the contract.
 
 use colored::Colorize;
+use ::Report::Word;
 
 use crate::Runtime::Report;
-use ::Report::Word;
 
 /// Print the hot-reload status of one run.
 pub fn Fn(Enabled:bool, Port:u16) {

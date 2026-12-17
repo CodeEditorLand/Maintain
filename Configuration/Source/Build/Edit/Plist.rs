@@ -26,12 +26,9 @@ use std::{fs, path::Path};
 
 use bbtree::unsync::BBTreeMap;
 use plist::{Dictionary, Value, XmlWriteOptions};
-
-use crate::{
-	Build::Error::Enum,
-	Runtime::Report,
-};
 use ::Report::Word;
+
+use crate::{Build::Error::Enum, Runtime::Report};
 
 /// Replace `LSEnvironment` in an `Info.plist` and report whether it changed.
 pub fn Fn(

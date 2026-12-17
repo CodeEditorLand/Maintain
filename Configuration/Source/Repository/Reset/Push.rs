@@ -18,8 +18,9 @@
 //!
 //! Implementation detail: `Fn` is the only function here.
 
-use crate::Runtime::Report;
 use ::Report::Word;
+
+use crate::Runtime::Report;
 
 /// Force the branch onto `Source`, reporting a refusal rather than failing.
 pub fn Fn(Handle:&git2::Repository, Name:&str) {

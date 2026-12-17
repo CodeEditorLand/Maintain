@@ -42,12 +42,9 @@
 
 use std::path::Path;
 
-use crate::Runtime::{
-	Command::Run,
-	Project,
-	Report,
-};
 use ::Report::Word;
+
+use crate::Runtime::{Command::Run, Project, Report};
 use super::Document;
 
 /// The directory the container's crate lives in, below the Land root.

@@ -23,6 +23,8 @@
 
 use std::path::Path;
 
+use ::Report::Word;
+
 use crate::{
 	Runtime::{
 		Error::{Enum, Result::Type},
@@ -31,7 +33,6 @@ use crate::{
 	},
 	Template::{Index, Model, Registry},
 };
-use ::Report::Word;
 
 /// The index file the Element templates render into, relative to the Land root.
 const IndexFile:&str = "Element/README.md";

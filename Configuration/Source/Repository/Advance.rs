@@ -34,14 +34,12 @@
 
 use std::path::Path;
 
+use ::Report::Word;
+
 use crate::{
 	Repository::Depth,
-	Runtime::{
-		Error::Result::Type,
-		Report,
-	},
+	Runtime::{Error::Result::Type, Report},
 };
-use ::Report::Word;
 
 /// Advance every repository's submodule chain, deepest first.
 pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {

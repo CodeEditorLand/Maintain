@@ -10,9 +10,9 @@
 //! - A plain line: the colour is the contract.
 
 use colored::Colorize;
+use ::Report::Word;
 
 use crate::Runtime::Report;
-use ::Report::Word;
 
 /// Print one success message.
 pub fn Fn(Message:&str) {

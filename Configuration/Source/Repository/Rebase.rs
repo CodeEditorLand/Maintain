@@ -45,11 +45,9 @@
 
 use std::path::Path;
 
-use crate::Runtime::{
-	Error::Result::Type,
-	Report,
-};
 use ::Report::Word;
+
+use crate::Runtime::{Error::Result::Type, Report};
 
 /// The branch that is only ever read: a fork's mirror of its parent.
 const Mirror:&str = "Current";

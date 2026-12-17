@@ -9,8 +9,9 @@
 //!
 //! - A rewritten text: the sentence is the contract.
 
-use crate::Runtime::Report;
 use ::Report::Word;
+
+use crate::Runtime::Report;
 
 /// Clean up and stop the development run.
 pub fn Fn() { Report::Line(Word::Note, &["Shutting down run process..."]); }

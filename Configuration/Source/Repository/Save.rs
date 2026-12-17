@@ -50,12 +50,12 @@
 use std::{env, fs, path::Path};
 
 use bbtree::unsync::BBTreeMap;
+use ::Report::Word;
 
 use crate::Runtime::{
 	Error::{Enum, Result::Type},
 	Report,
 };
-use ::Report::Word;
 
 /// Save every repository of the tree.
 pub fn Fn(LandRoot:&Path, Whole:bool, DryRun:bool) -> Type<()> {

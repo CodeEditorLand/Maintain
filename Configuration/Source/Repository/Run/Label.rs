@@ -21,13 +21,20 @@ use crate::Repository::Change::Kind::{self, Enum};
 // The word a report uses for a change.
 Backplane::Names! {
 	Enum: Enum,
+
 	Get: Fn,
+
 	Rows: {
 		Added => "added",
+
 		Modified => "modified",
+
 		Deleted => "deleted",
+
 		Renamed => "renamed",
+
 		Untracked => "untracked",
+
 		Conflicted => "conflicted",
 	},
 }

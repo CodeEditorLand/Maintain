@@ -94,6 +94,7 @@ fn Block(Target:&crate::Repository::Struct) -> Type<String> {
 fn Head(Handle:&git2::Repository) -> String {
 	let Reference = Backplane::Recover! {
 		Result: Handle.head(),
+
 		Miss: return "unborn".to_string(),
 	};
 
@@ -108,11 +109,13 @@ fn Head(Handle:&git2::Repository) -> String {
 fn Tracked(Handle:&git2::Repository, Branch:&str) -> Option<String> {
 	let Local = Backplane::Recover! {
 		Result: Handle.find_branch(Branch, git2::BranchType::Local),
+
 		Miss: return None,
 	};
 
 	let Upstream = Backplane::Recover! {
 		Result: Local.upstream(),
+
 		Miss: return None,
 	};
 

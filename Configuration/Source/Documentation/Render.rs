@@ -41,6 +41,8 @@
 
 use std::{path::Path, sync::Arc};
 
+use ::Report::Word;
+
 use crate::{
 	Documentation::{Header, Scope, Tree},
 	Runtime::{
@@ -50,7 +52,6 @@ use crate::{
 		Report::{self, Phase},
 	},
 };
-use ::Report::Word;
 
 /// How many trees one render builds at once.
 ///

@@ -11,9 +11,9 @@
 //! - A swallowed message: the text is the record's detail, on stderr.
 
 use colored::Colorize;
+use ::Report::Word;
 
 use crate::Runtime::Report;
-use ::Report::Word;
 
 /// Print one error message.
 pub fn Fn(Message:&str) {

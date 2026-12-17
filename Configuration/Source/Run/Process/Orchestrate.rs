@@ -25,6 +25,8 @@
 
 use std::{collections::HashMap, process::Stdio};
 
+use ::Report::Word;
+
 use crate::{
 	Run::{
 		Argument::Struct as Argument,
@@ -36,7 +38,6 @@ use crate::{
 	},
 	Runtime::Report,
 };
-use ::Report::Word;
 
 /// Resolve the environment, validate it, and run the development server.
 pub fn Fn(Argument:&Argument) -> Type<()> {

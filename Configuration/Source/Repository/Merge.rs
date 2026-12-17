@@ -31,11 +31,12 @@
 
 use std::path::Path;
 
+use ::Report::Word;
+
 use crate::Runtime::{
 	Error::{Enum, Result::Type},
 	Report,
 };
-use ::Report::Word;
 
 pub mod Conflict;
 

@@ -21,8 +21,9 @@
 //!
 //! Implementation detail: `Fn` is the only function here.
 
-use crate::Runtime::Report;
 use ::Report::Word;
+
+use crate::Runtime::Report;
 
 /// Move every initialised submodule back to the pin this index records.
 pub fn Fn(Handle:&git2::Repository) {

@@ -128,9 +128,7 @@ fn run_folds_the_first_two_steps_to_ran() {
 
 	assert_eq!(
 		Resolve.Digest,
-		Store::Model::Digest_Of(
-			"Desktop|CommandRelay,Window,DocumentService|"
-		),
+		Store::Model::Digest_Of("Desktop|CommandRelay,Window,DocumentService|"),
 		"resolve digests the constraint row"
 	);
 
@@ -216,15 +214,13 @@ fn every_hook_resolves_to_a_handler() {
 
 #[test]
 fn package_digests_the_bundle_or_refuses_its_absence() {
-	let Root = std::env::temp_dir().join(format!(
-		"maintain-export-package-{}",
-		std::process::id()
-	));
+	let Root = std::env::temp_dir()
+		.join(format!("maintain-export-package-{}", std::process::id()));
 
 	let _ = std::fs::remove_dir_all(&Root);
 
-	let Bundle = Root
-		.join("Element/Mountain/Target/debug/bundle/macos/Mountain.app");
+	let Bundle =
+		Root.join("Element/Mountain/Target/debug/bundle/macos/Mountain.app");
 
 	let mut Fixture = Context();
 
@@ -291,8 +287,7 @@ fn settle_handler_digests_the_profile() {
 
 #[test]
 fn every_export_hook_has_a_handler_arm() {
-	let Source =
-		include_str!("../Configuration/Source/Build/Export.rs");
+	let Source = include_str!("../Configuration/Source/Build/Export.rs");
 
 	for Hook in Store::Export::Handlers {
 		assert!(

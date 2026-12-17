@@ -157,9 +157,7 @@ fn Build(
 		.Features
 		.as_ref()
 		.map(|Each| {
-			Each.iter()
-				.map(|(Key, Value)| (Key.clone(), *Value))
-				.collect()
+			Each.iter().map(|(Key, Value)| (Key.clone(), *Value)).collect()
 		})
 		.unwrap_or_default();
 
@@ -341,8 +339,8 @@ fn Build(
 				.find(|Each| Each.Id == "Procedure/Export")
 				.ok_or_else(|| {
 					Enum::Refused(format!(
-						"export plan refused: port `Procedure/Export` \
-						 is not declared"
+						"export plan refused: port `Procedure/Export` is not \
+						 declared"
 					))
 				})?;
 
@@ -373,7 +371,7 @@ fn Build(
 
 				Root:Root.clone(),
 
-				Rest: ::Build::Binary::Fn("Rest", &Root, Release),
+				Rest:::Build::Binary::Fn("Rest", &Root, Release),
 
 				Environment:EnvironmentVariables.clone(),
 
@@ -410,29 +408,31 @@ fn Build(
 							))
 						})?;
 
-					let Receipt = Store::Export::Receipt(&Settled)
-						.map_err(|Cause| {
+					let Receipt =
+						Store::Export::Receipt(&Settled).map_err(|Cause| {
 							Enum::Refused(format!(
-								"export receipt for profile {Resolved}: {Cause}"
+								"export receipt for profile {Resolved}: \
+								 {Cause}"
 							))
 						})?;
 
 					if Knowledge.is_file() {
-						Store::Export::Write(&Knowledge, &Settled)
-							.map_err(|Cause| {
+						Store::Export::Write(&Knowledge, &Settled).map_err(
+							|Cause| {
 								Enum::Refused(format!(
 									"export settled steps for profile \
 									 {Resolved}: {Cause}"
 								))
-							})?;
+							},
+						)?;
 
 						Store::Receipt::Write(&Knowledge, &[Receipt.clone()])
 							.map_err(|Cause| {
-								Enum::Refused(format!(
-									"export receipt write for profile \
-									 {Resolved}: {Cause}"
-								))
-							})?;
+							Enum::Refused(format!(
+								"export receipt write for profile {Resolved}: \
+								 {Cause}"
+							))
+						})?;
 
 						Store::Reduction::Append(
 							&Knowledge,
@@ -442,7 +442,8 @@ fn Build(
 						)
 						.map_err(|Cause| {
 							Enum::Refused(format!(
-								"export reduction for profile {Resolved}: {Cause}"
+								"export reduction for profile {Resolved}: \
+								 {Cause}"
 							))
 						})?;
 					}
@@ -1311,23 +1312,29 @@ fn Server(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 
 	match Knowledge.is_file() {
 		true => {
-			Store::Junction::Close(&Knowledge, &Need, &Engine).map_err(|Cause| {
-				Enum::Refused(format!("Rest/Tree for profile {Name}: {Cause}"))
-			})?;
+			Store::Junction::Close(&Knowledge, &Need, &Engine).map_err(
+				|Cause| {
+					Enum::Refused(format!(
+						"Rest/Tree for profile {Name}: {Cause}"
+					))
+				},
+			)?;
 		},
 
 		// No store yet: there is nothing to verify the tree against, so the
 		// producer runs directly.
 		false => {
-			Store::Junction::Producer::Produce(&Engine, Need, &Knowledge).map_err(
-				|Cause| Enum::Refused(format!("Rest/Tree for profile {Name}: {Cause}")),
-			)?;
+			Store::Junction::Producer::Produce(&Engine, Need, &Knowledge)
+				.map_err(|Cause| {
+					Enum::Refused(format!(
+						"Rest/Tree for profile {Name}: {Cause}"
+					))
+				})?;
 		},
 	}
 
 	println!(
-		"\n{}\nThe server tree is at \
-		 Element/Rest/Target/Microsoft/VSCode.",
+		"\n{}\nThe server tree is at Element/Rest/Target/Microsoft/VSCode.",
 		"Build completed successfully!".green()
 	);
 
@@ -1382,7 +1389,7 @@ fn Prepare(Environment:&HashMap<String, String>) -> Type<()> {
 	}
 
 	let Engine = Rest_Producer {
-		Program: ::Build::Binary::Fn("Rest", &Root, Release),
+		Program:::Build::Binary::Fn("Rest", &Root, Release),
 
 		Directory:Root.join("Element/Rest"),
 
@@ -1399,8 +1406,10 @@ fn Prepare(Environment:&HashMap<String, String>) -> Type<()> {
 
 		// No store yet: there is nothing to verify the tree against, so the
 		// producer runs directly.
-		false => Store::Junction::Producer::Produce(&Engine, Need, &Knowledge)
-			.map_err(Enum::Refused),
+		false => {
+			Store::Junction::Producer::Produce(&Engine, Need, &Knowledge)
+				.map_err(Enum::Refused)
+		},
 	}
 }
 
@@ -1433,15 +1442,21 @@ impl Store::Junction::Producer for Rest_Producer {
 			.map(|(Key, Value)| (Key.as_str(), Value.as_str()))
 			.collect();
 
-		let Code = Stream::Fn(&self.Program, &["server"], &self.Directory, &Pairs)
-			.map_err(|Cause| format!("Rest server could not run: {Cause}"))?;
+		let Code =
+			Stream::Fn(&self.Program, &["server"], &self.Directory, &Pairs)
+				.map_err(|Cause| {
+					format!("Rest server could not run: {Cause}")
+				})?;
 
 		match Code == 0 {
 			true => Ok(()),
 
-			false => Err(format!(
-				"Rest server exited {Code}: the tree Sky consumes was not rebuilt"
-			)),
+			false => {
+				Err(format!(
+					"Rest server exited {Code}: the tree Sky consumes was not \
+					 rebuilt"
+				))
+			},
 		}
 	}
 }

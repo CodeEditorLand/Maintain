@@ -9,9 +9,9 @@
 //! - A rewritten text: the two sentences are the contract.
 
 use colored::Colorize;
+use ::Report::Word;
 
 use crate::Runtime::Report;
-use ::Report::Word;
 
 /// Print the watch-mode status of one run.
 pub fn Fn(Enabled:bool) {

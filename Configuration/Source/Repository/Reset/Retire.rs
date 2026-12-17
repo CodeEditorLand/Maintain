@@ -19,8 +19,9 @@
 //!
 //! Implementation detail: `Fn` is the only function here.
 
-use crate::Runtime::Report;
 use ::Report::Word;
+
+use crate::Runtime::Report;
 
 /// Retire the superseded `Previous`, locally and on `Source`.
 pub fn Fn(Handle:&git2::Repository, Name:&str) {
