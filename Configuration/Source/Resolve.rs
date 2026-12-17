@@ -25,7 +25,7 @@ use std::{fmt, path::Path};
 use serde::Deserialize;
 
 /// The fact schema this query reads.
-pub const SCHEMA:&str = "Land.Facts.Services/0";
+pub const Schema:&str = "Land.Facts.Services/0";
 
 /// The document a producer writes beside its output.
 #[derive(Debug, Deserialize)]

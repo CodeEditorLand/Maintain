@@ -74,7 +74,7 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 
 /// The protocol identity every record carries.
-pub const SCHEMA:&str = "Land.Construction.Exchange/1";
+pub const Schema:&str = "Land.Construction.Exchange/1";
 
 /// The largest request or reply this client will send or accept.
 pub const LIMIT:usize = 16 * 1024 * 1024;

@@ -26,4 +26,4 @@ pub mod Predicate;
 pub mod Selection;
 
 /// The record schema these values are written against.
-pub const SCHEMA:&str = "Land.Track.Selection/0";
+pub const Schema:&str = "Land.Track.Selection/0";

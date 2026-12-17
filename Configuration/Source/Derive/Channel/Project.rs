@@ -23,4 +23,4 @@ pub mod Relay;
 pub mod Route;
 
 /// The record schema these values are written against.
-pub const SCHEMA:&str = "Land.Channel.Event/0";
+pub const Schema:&str = "Land.Channel.Event/0";

@@ -25,7 +25,7 @@ use serde::{Deserialize, Serialize};
 use crate::Identity::Canonical;
 
 /// The record schema this module writes.
-pub const SCHEMA:&str = "Land.Knowledge.Artefact/0";
+pub const Schema:&str = "Land.Knowledge.Artefact/0";
 
 /// One artefact, as its producer declared it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

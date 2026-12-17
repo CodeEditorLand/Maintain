@@ -23,7 +23,7 @@ use std::{fmt, path::Path};
 use serde::{Deserialize, Serialize};
 
 /// The schema this module writes.
-pub const SCHEMA:&str = "Land.Plan/0";
+pub const Schema:&str = "Land.Plan/0";
 
 /// One input the resolution read.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

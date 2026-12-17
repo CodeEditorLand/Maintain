@@ -19,4 +19,4 @@ pub mod Realization;
 pub mod Receipt;
 
 /// The record schema these values are written against.
-pub const SCHEMA:&str = "Land.Diff.Realization/0";
+pub const Schema:&str = "Land.Diff.Realization/0";

@@ -26,7 +26,7 @@ use rayon::prelude::*;
 use crate::{Identity::Digest, Verify::Replay};
 
 /// The schema this module writes.
-pub const SCHEMA:&str = "Land.Receipt/0";
+pub const Schema:&str = "Land.Receipt/0";
 
 /// One observed file.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

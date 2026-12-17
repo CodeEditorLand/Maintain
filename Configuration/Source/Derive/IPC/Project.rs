@@ -29,4 +29,4 @@ pub mod Outcome;
 pub mod Parameter;
 
 /// The record schema these values are written against.
-pub const SCHEMA:&str = "Land.Protocol.Operation/0";
+pub const Schema:&str = "Land.Protocol.Operation/0";

@@ -19,4 +19,4 @@ pub mod Entry;
 pub mod Resolution;
 
 /// The record schema these values are written against.
-pub const SCHEMA:&str = "Land.Runtime.Entry/0";
+pub const Schema:&str = "Land.Runtime.Entry/0";

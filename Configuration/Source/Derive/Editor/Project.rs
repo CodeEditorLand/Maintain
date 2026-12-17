@@ -35,7 +35,7 @@
 use serde::{Deserialize, Serialize};
 
 /// The schema version this module declares.
-pub const SCHEMA:&str = "Land.BehaviouralIR/0";
+pub const Schema:&str = "Land.BehaviouralIR/0";
 
 /// One selected source module, projected.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
