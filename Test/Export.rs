@@ -1,12 +1,14 @@
 //! Tests for `Build::Export`, the export runner's functional driver.
 //!
 //! `Run` folds the derived export plan through `Store::Export::Advance`: the
-//! two pure hooks (`resolve`, `derive`) run with real digests, and the first
-//! unwired effect hook (`build`) is refused, stopping the fold so the
-//! remaining steps stay `Pending`. Unit tests never run `Rest server`: the
-//! passing fold takes only the first two steps, and the refusal fold drops
-//! `compile`/`stage`. Every hook in `Store::Export::Handlers` has a handler
-//! arm, and `compile`, `stage` and `verify` resolve to handlers.
+//! two pure hooks (`resolve`, `derive`) run with real digests, and an unknown
+//! hook is refused by name, stopping the fold so the remaining steps stay
+//! `Pending`. Unit tests never run `Rest server` and never call the `build`
+//! handler (it runs `Execute`): the passing fold takes only the first two
+//! steps, and the refusal fold uses a fabricated hook. Every hook in
+//! `Store::Export::Handlers` has a handler arm and resolves to a handler;
+//! `package` digests a present bundle or refuses its absence, and `settle`
+//! names its digest, command and gate.
 
 #![allow(
 	non_snake_case,
@@ -19,7 +21,7 @@
 	clippy::single_match
 )]
 
-use std::path::PathBuf;
+use std::{collections::HashMap, path::PathBuf};
 
 use Maintain::Build::Export;
 
@@ -67,7 +69,31 @@ fn Context() -> Export::Context {
 
 		Rest:String::from("Rest"),
 
-		Environment:Vec::new(),
+		Environment:HashMap::new(),
+
+		Config:Maintain::Configuration::Struct {
+			Version:String::from("1"),
+
+			Workbench:None,
+
+			Features:None,
+
+			Binary:None,
+
+			Profiles:HashMap::new(),
+
+			Templates:None,
+
+			EnvironmentPrefixes:None,
+
+			BuildCommands:None,
+
+			EnvironmentVariables:None,
+
+			CLI:None,
+		},
+
+		BuildArgs:Vec::new(),
 	}
 }
 
@@ -147,59 +173,116 @@ fn run_folds_the_first_two_steps_to_ran() {
 }
 
 #[test]
-fn run_refuses_build_as_not_wired_without_running_compile() {
-	let Plan:Vec<Store::Export::Type> = Planned()
-		.into_iter()
-		.filter(|Each| {
-			!matches!(Each.Id.as_str(), "export/compile" | "export/stage")
-		})
-		.collect();
+fn run_refuses_unknown_export_hook_by_name() {
+	let mut PlannedSteps = Planned();
+
+	let mut Step = PlannedSteps.remove(0);
+
+	Step.Id = String::from("export/widget");
+
+	let Plan = vec![Step];
 
 	let (Steps, Result) = Export::Run(&Plan, &Context());
 
 	assert_eq!(Steps.len(), Plan.len(), "the fold keeps every step");
 
-	for Id in ["export/resolve", "export/derive"] {
-		let Step = Steps
-			.iter()
-			.find(|Each| Each.Id == Id)
-			.expect("the pure step survives");
-
-		assert_eq!(Step.Outcome, "Ran", "`{Id}` ran");
-	}
-
-	let Build = Steps
+	let Refused = Steps
 		.iter()
-		.find(|Each| Each.Id == "export/build")
-		.expect("the build step survives");
+		.find(|Each| Each.Id == "export/widget")
+		.expect("the fabricated step survives");
 
-	assert_eq!(Build.Outcome, "Refused");
-
-	for Id in ["export/package", "export/verify", "export/settle"] {
-		let Step = Steps
-			.iter()
-			.find(|Each| Each.Id == Id)
-			.expect("the later step survives");
-
-		assert_eq!(Step.Outcome, "Pending", "`{Id}` stays Pending");
-	}
+	assert_eq!(Refused.Outcome, "Refused");
 
 	let Cause = Result.unwrap_err();
 
-	assert!(
-		Cause.contains("handler not wired: build"),
-		"the refusal names the unwired hook, got: {Cause}"
+	assert_eq!(
+		Cause, "unknown export hook: widget",
+		"the refusal names the unknown hook, got: {Cause}"
 	);
 }
 
 #[test]
-fn effect_handlers_resolve_for_compile_stage_and_verify() {
-	for Hook in ["compile", "stage", "verify"] {
+fn every_hook_resolves_to_a_handler() {
+	for Hook in [
+		"resolve", "derive", "compile", "stage", "build", "package", "verify",
+		"settle",
+	] {
 		assert!(
 			Export::Handler_For(Hook).is_some(),
 			"Handler_For resolves `{Hook}`"
 		);
 	}
+}
+
+#[test]
+fn package_digests_the_bundle_or_refuses_its_absence() {
+	let Root = std::env::temp_dir().join(format!(
+		"maintain-export-package-{}",
+		std::process::id()
+	));
+
+	let _ = std::fs::remove_dir_all(&Root);
+
+	let Bundle = Root
+		.join("Element/Mountain/Target/debug/bundle/macos/Mountain.app");
+
+	let mut Fixture = Context();
+
+	Fixture.Root = Root.clone();
+
+	let Handler = Export::Handler_For("package").expect("package handler");
+
+	let Cause = Handler(&Fixture).expect_err("the bundle is absent");
+
+	assert!(
+		Cause.contains("bundle absent"),
+		"the refusal names the absence, got: {Cause}"
+	);
+
+	assert!(
+		Cause.contains(&Bundle.display().to_string()),
+		"the refusal names the path, got: {Cause}"
+	);
+
+	std::fs::create_dir_all(&Bundle).expect("creates the bundle directory");
+
+	std::fs::write(Bundle.join("Mountain"), b"binary")
+		.expect("writes the bundle binary");
+
+	let Outcome = Handler(&Fixture).expect("digests the present bundle");
+
+	assert_eq!(Outcome.Digest.len(), 64);
+
+	assert!(
+		Outcome.Digest.chars().all(|Char| Char.is_ascii_hexdigit()),
+		"package digest `{}` is hex",
+		Outcome.Digest
+	);
+
+	assert_eq!(Outcome.Command, "Publish::Digest");
+
+	assert_eq!(Outcome.Gate, "bundle present");
+
+	let _ = std::fs::remove_dir_all(&Root);
+}
+
+#[test]
+fn settle_handler_digests_the_profile() {
+	let Handler = Export::Handler_For("settle").expect("settle handler");
+
+	let Outcome = Handler(&Context()).expect("settle names its digest");
+
+	assert_eq!(
+		Outcome.Digest,
+		Store::Model::Digest_Of("settle|debug-mountain"),
+		"settle digests the profile"
+	);
+
+	assert_eq!(Outcome.Digest.len(), 64);
+
+	assert_eq!(Outcome.Command, "Export::Settle");
+
+	assert_eq!(Outcome.Gate, "Every_Settled_Export_Has_A_Receipt");
 }
 
 #[test]
