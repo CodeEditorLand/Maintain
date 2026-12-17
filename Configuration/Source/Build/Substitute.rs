@@ -211,7 +211,7 @@ fn Member_Name(Member:&Store::Schema::Member) -> String {
 		for Word in Modifiers {
 			match Rest.strip_prefix(Word) {
 				Some(Tail) => {
-					if Tail.starts_with(' ') || Tail.starts_with('	') {
+					if Tail.starts_with(' ') || Tail.starts_with('\t') {
 						Rest = Tail.trim_start();
 
 						Changed = true;
