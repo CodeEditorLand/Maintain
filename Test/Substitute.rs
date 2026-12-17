@@ -599,6 +599,13 @@ fn contract_renders_a_trait_from_the_boundary_schema_members() {
 
 					Signature:String::from("onDidChange: Event<ITerminal>"),
 				},
+				Store::Schema::Member {
+					Name:String::from("private"),
+
+					Kind:String::from("method"),
+
+					Signature:String::from("private getLoggerEntry(id: string)"),
+				},
 			],
 
 			Holes:Vec::new(),
@@ -627,9 +634,14 @@ fn contract_renders_a_trait_from_the_boundary_schema_members() {
 	let Written = std::fs::read_to_string(Root.join("Target/Substitute/Contract.rs"))
 		.expect("writes Contract.rs");
 
-	assert!(Written.contains("boundary schemas: 1 schema(s), 3 member(s)"));
+	assert!(Written.contains("boundary schemas: 1 schema(s), 4 member(s)"));
 
 	assert!(Written.contains("pub trait ITerminal {"));
+
+	assert!(
+		!Written.contains("getLoggerEntry"),
+		"a private member is left out of the public contract"
+	);
 
 	assert_eq!(
 		Written.matches("fn get(&self);").count(),

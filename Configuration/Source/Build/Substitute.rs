@@ -178,6 +178,21 @@ fn Write_Contract(Context:&Context, Text:&str) -> Result<(), String> {
 	})
 }
 
+/// Whether a schema member belongs on the public service contract: private,
+/// protected and `declare` members and constructors are left out.
+fn Visible(Member:&Store::Schema::Member) -> bool {
+	let Signature = Member.Signature.trim_start();
+
+	if Signature.starts_with("private ")
+		|| Signature.starts_with("protected ")
+		|| Signature.starts_with("declare ")
+	{
+		return false;
+	}
+
+	!matches!(Member.Name.as_str(), "private" | "protected" | "declare" | "constructor")
+}
+
 /// The `contract` hook: render the contract into
 /// `Target/Substitute/Contract.rs` - from the service's boundary schemas
 /// (each schema as a `pub trait` with one `fn` per unique method and comments
@@ -216,6 +231,10 @@ fn Contract(Context:&Context) -> Result<Outcome, String> {
 			let mut Seen:Vec<String> = Vec::new();
 
 			for Member in &Each.Members {
+				if !Visible(Member) {
+					continue;
+				}
+
 				match Member.Kind.as_str() {
 					"method" | "construct" | "call" | "index" => {
 						if Seen.contains(&Member.Name) {
