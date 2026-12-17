@@ -47,12 +47,12 @@ fn Walk(
 
 	At:&str,
 ) -> Result<(), String> {
-	match Schema.get("$ref").and_then(|Each| Each.as_str()) {
+	match M!(Schema |> Key("$ref") |> Texted) {
 		Some(Reference) => {
 			let Name = Reference.trim_start_matches("#/$defs/");
 
 			let Target =
-				Root.get("$defs").and_then(|Each| Each.get(Name)).ok_or_else(
+				M!(Root |> Key("$defs") |> Child(Name)).ok_or_else(
 					|| format!("{}: unresolved reference {}", At, Reference),
 				)?;
 
@@ -62,7 +62,7 @@ fn Walk(
 		None => {},
 	}
 
-	match Schema.get("oneOf").and_then(|Each| Each.as_array()) {
+	match M!(Schema |> Key("oneOf") |> Listed) {
 		Some(Branches) => {
 			let Matched = Branches
 				.iter()
@@ -84,7 +84,7 @@ fn Walk(
 		None => {},
 	}
 
-	match Schema.get("const") {
+	match M!(Schema |> Key("const")) {
 		Some(Const) => {
 			match Document != Const {
 				true => return Err(format!("{}: expected {}", At, Const)),
@@ -96,7 +96,7 @@ fn Walk(
 		None => {},
 	}
 
-	match Schema.get("enum").and_then(|Each| Each.as_array()) {
+	match M!(Schema |> Key("enum") |> Listed) {
 		Some(Allowed) => {
 			match Allowed.contains(Document) {
 				true => {},
@@ -115,7 +115,7 @@ fn Walk(
 		None => {},
 	}
 
-	match Schema.get("type") {
+	match M!(Schema |> Key("type")) {
 		Some(Types) => {
 			let Wanted:Vec<&str> = match Types {
 				Value::String(One) => vec![One.as_str()],
@@ -142,14 +142,14 @@ fn Walk(
 		None => {},
 	}
 
-	match Schema.get("properties").and_then(|Each| Each.as_object()) {
+	match M!(Schema |> Key("properties") |> Objected) {
 		Some(Properties) => {
 			let Object = Document
 				.as_object()
 				.ok_or_else(|| format!("{}: expected an object", At))?;
 
 			let Closed =
-				Schema.get("additionalProperties") == Some(&Value::Bool(false));
+				M!(Schema |> Key("additionalProperties")) == Some(&Value::Bool(false));
 
 			for (Key, Each) in Object {
 				match Properties.get(Key) {
@@ -172,7 +172,7 @@ fn Walk(
 		None => {},
 	}
 
-	match (Schema.get("items"), Document.as_array()) {
+	match (M!(Schema |> Key("items")), M!(Document |> Arrayed)) {
 		(Some(Items), Some(Array)) => {
 			for (Index, Each) in Array.iter().enumerate() {
 				Walk(Each, Items, Root, &format!("{}[{}]", At, Index))?;
