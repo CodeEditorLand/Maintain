@@ -9,11 +9,13 @@
 //! entry point (`--DryRun` prints the plan and changes nothing).
 //!
 //! The hooks: `scan` checks the pinned upstream root exists and digests the
-//! scan input; `verify` refreshes the derived tables and runs the store checks
-//! through `Build::Export::Refresh_Store`; `settle` digests the settle over
-//! the profile and names its gate; `parse`, `extract`, `lower` and `project`
-//! are refused by name until their effects (`Rest facts`, `Derive::Editor`,
-//! `Store::Model`) are wired.
+//! scan input; `parse` runs `Rest facts` (one OXC walk over the pinned source
+//! writing the fact tables) and refuses a non-zero exit; `extract` digests the
+//! refreshed key space; `project` runs `Rest model` (re-emits the Element's
+//! projections from the store); `verify` refreshes the derived tables and runs
+//! the store checks through `Build::Export::Refresh_Store`; `settle` digests
+//! the settle over the profile and names its gate; `lower` is refused by name
+//! until its `Derive::Editor` effect is wired.
 //!
 //! ## Why it exists
 //!
@@ -27,9 +29,12 @@
 //!
 //! - A hook outside the seven non-retire hooks: `Handler_For` returns `None`
 //!   and `Run` refuses it by name.
-//! - `parse`, `extract`, `lower`, `project` before their effects are wired:
-//!   refused by name, naming the tool each will run.
+//! - `lower` before its effect is wired: refused by name, naming the tool it
+//!   will run.
 //! - An absent upstream root on `scan`: refused, naming the path.
+//! - A non-zero `Rest facts` or `Rest model` exit on `parse` or `project`:
+//!   refused, naming the command and the exit code.
+//! - An absent store on `extract`: refused, naming the path.
 //! - A store with a diagnostic on `verify`: refused through `Refresh_Store`,
 //!   naming the count and the first diagnostic.
 
@@ -94,14 +99,76 @@ fn Scan(Context:&Context) -> Result<Outcome, String> {
 	})
 }
 
-/// The `parse` hook: refused until the `Rest facts` effect is wired.
-fn Parse(_Context:&Context) -> Result<Outcome, String> {
-	Err(String::from("parse effect is not wired yet: Rest facts"))
+/// Run one child command in the Rest directory with the profile environment,
+/// refusing a non-zero exit by name.
+fn Run_Rest(Context:&Context, Args:&[&str]) -> Result<(), String> {
+	let Directory = Context.Root.join("Element/Rest");
+
+	let Pairs:Vec<(&str, &str)> = Context
+		.Environment
+		.iter()
+		.map(|(Key, Value)| (Key.as_str(), Value.as_str()))
+		.collect();
+
+	let Command = format!("Rest {}", Args.join(" "));
+
+	let Code = crate::Runtime::Command::Stream::Fn(
+		&Context.Rest,
+		Args,
+		&Directory,
+		&Pairs,
+	)
+	.map_err(|Cause| format!("{Command} could not run: {Cause}"))?;
+
+	match Code == 0 {
+		true => Ok(()),
+
+		false => Err(format!(
+			"`{Command}` exited {Code}: the inference step did not complete"
+		)),
+	}
 }
 
-/// The `extract` hook: refused until the `Rest facts` effect is wired.
-fn Extract(_Context:&Context) -> Result<Outcome, String> {
-	Err(String::from("extract effect is not wired yet: Rest facts"))
+/// The `parse` hook: run `Rest facts` (one OXC walk over the pinned source
+/// writing the fact tables), then digest the pass over the profile.
+fn Parse(Context:&Context) -> Result<Outcome, String> {
+	Run_Rest(Context, &["facts"])?;
+
+	Ok(Outcome {
+		Digest:Store::Model::Digest_Of(&format!(
+			"parse|{}|Rest facts",
+			Context.Profile
+		)),
+
+		Command:String::from("Rest facts"),
+
+		Gate:String::from("Rest facts exited 0"),
+
+		Receipt:String::new(),
+	})
+}
+
+/// The `extract` hook: digest the refreshed key space of the fact tables.
+fn Extract(Context:&Context) -> Result<Outcome, String> {
+	if !Context.Knowledge.is_file() {
+		return Err(format!("store absent: {}", Context.Knowledge.display()));
+	}
+
+	let Keys = Store::Keys::Collect(&Context.Knowledge)?;
+
+	Ok(Outcome {
+		Digest:Store::Model::Digest_Of(&format!(
+			"extract|{}|{}",
+			Context.Profile,
+			Keys.len()
+		)),
+
+		Command:String::from("Store::Keys::Collect"),
+
+		Gate:String::from("fact tables readable"),
+
+		Receipt:String::new(),
+	})
 }
 
 /// The `lower` hook: refused until the `Derive::Editor` effect is wired.
@@ -109,9 +176,23 @@ fn Lower(_Context:&Context) -> Result<Outcome, String> {
 	Err(String::from("lower effect is not wired yet: Derive::Editor"))
 }
 
-/// The `project` hook: refused until the `Store::Model` effect is wired.
-fn Project(_Context:&Context) -> Result<Outcome, String> {
-	Err(String::from("project effect is not wired yet: Store::Model"))
+/// The `project` hook: run `Rest model` (re-emit the Element's projections
+/// from the store), then digest the pass over the profile.
+fn Project(Context:&Context) -> Result<Outcome, String> {
+	Run_Rest(Context, &["model"])?;
+
+	Ok(Outcome {
+		Digest:Store::Model::Digest_Of(&format!(
+			"project|{}|Rest model",
+			Context.Profile
+		)),
+
+		Command:String::from("Rest model"),
+
+		Gate:String::from("Rest model exited 0"),
+
+		Receipt:String::new(),
+	})
 }
 
 /// The `verify` hook: refresh the derived tables and run the store checks.

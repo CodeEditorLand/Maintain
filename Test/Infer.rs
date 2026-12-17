@@ -1,9 +1,10 @@
 //! Tests for `Build::Infer`, the inference runner's functional driver.
 //!
 //! `Run` folds the derived inference plan through `Store::Procedure::Advance`:
-//! `scan` checks the upstream root and digests the scan input, `parse` is
-//! refused by name until its effect is wired, and the fold stops so the
-//! remaining steps stay `Pending`. Every hook in
+//! `scan` checks the upstream root and digests the scan input, `parse` runs
+//! `Rest facts` (a failing program is refused by name, a succeeding one is
+//! `Ran`), `extract` refuses an absent store by name, and the fold stops so
+//! the remaining steps stay `Pending`. Every hook in
 //! `Store::Procedure::Infer_Handlers` has a handler arm and resolves to a
 //! handler; `settle` names its digest, command and gate; `verify` reports the
 //! zero-diagnostic outcome without a store.
@@ -79,16 +80,24 @@ fn plan_derives_one_pending_step_per_infer_hook_in_order() {
 }
 
 #[test]
-fn run_folds_scan_to_ran_and_refuses_parse_by_name() {
+fn run_folds_scan_to_ran_and_refuses_parse_when_rest_fails() {
 	let Plan = Planned();
 
-	let (Steps, Outcome) = Infer::Run(&Plan, &Context());
+	let Fixture = Infer::Context {
+		Rest:String::from("/usr/bin/false"),
 
-	let Cause = Outcome.expect_err("parse is not wired yet");
+		..Context()
+	};
+
+	let (Steps, Outcome) = Infer::Run(&Plan, &Fixture);
+
+	let Cause = Outcome.expect_err("Rest facts fails");
 
 	assert!(
-		Cause.contains("parse effect is not wired"),
-		"the refusal names the unwired effect, got: {Cause}"
+		Cause.contains("Rest facts")
+			&& Cause.contains("exited")
+			&& Cause.contains("did not complete"),
+		"the refusal names the command and exit, got: {Cause}"
 	);
 
 	let Scan = Steps
@@ -112,6 +121,44 @@ fn run_folds_scan_to_ran_and_refuses_parse_by_name() {
 	for Step in Steps.iter().skip(2) {
 		assert_eq!(Step.Outcome, "Pending", "later steps stay pending");
 	}
+}
+
+#[test]
+fn parse_runs_rest_facts_and_extract_refuses_without_a_store() {
+	let Plan = Planned();
+
+	let Fixture = Infer::Context {
+		Rest:String::from("/usr/bin/true"),
+
+		..Context()
+	};
+
+	let (Steps, Outcome) = Infer::Run(&Plan, &Fixture);
+
+	let Cause = Outcome.expect_err("the store is absent at extract");
+
+	assert!(
+		Cause.contains("store absent"),
+		"the refusal names the absent store, got: {Cause}"
+	);
+
+	let Parse = Steps
+		.iter()
+		.find(|Each| Each.Id == "Procedure/Infer/parse")
+		.expect("the parse step survives");
+
+	assert_eq!(Parse.Outcome, "Ran");
+
+	assert_eq!(Parse.Command, "Rest facts");
+
+	assert_eq!(Parse.Gate, "Rest facts exited 0");
+
+	let Extract = Steps
+		.iter()
+		.find(|Each| Each.Id == "Procedure/Infer/extract")
+		.expect("the extract step survives");
+
+	assert_eq!(Extract.Outcome, "Refused");
 }
 
 #[test]
