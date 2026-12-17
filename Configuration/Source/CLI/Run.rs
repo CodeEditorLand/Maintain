@@ -978,7 +978,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			)
 		},
 
-		Some(Enum::Census { Tree }) => {
+		Some(Enum::Census { Tree, Out }) => {
 			let Root = match Tree {
 				Some(Path) => Path,
 
@@ -1001,7 +1001,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				],
 			);
 
-			crate::Runtime::Report::Line(
+			let Panic = crate::Runtime::Report::Text(
 				crate::Runtime::Report::Word::Note,
 				&[
 					"Panic",
@@ -1013,6 +1013,26 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 					&Counts.Unimplementeds.to_string(),
 				],
 			);
+
+			println!("{Panic}");
+
+			if let Some(Out) = Out {
+				let Text = format!(
+					"{}\n{Panic}\n",
+					crate::Runtime::Report::Text(
+						crate::Runtime::Report::Word::Kind,
+						&[
+							"Census",
+							&Counts.Files.to_string(),
+							&Counts.Lines.to_string(),
+							&Counts.Tests.to_string(),
+						],
+					)
+				);
+
+				std::fs::write(&Out, Text)
+					.map_err(crate::Runtime::Error::Enum::IO)?;
+			}
 
 			Ok(())
 		},
@@ -1138,6 +1158,16 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 					crate::Runtime::Report::Line(
 						crate::Runtime::Report::Word::Done,
 						&[&Path.display().to_string(), &Parsed.Digest()],
+					);
+
+					crate::Runtime::Report::Line(
+						crate::Runtime::Report::Word::Note,
+						&[
+							"Declaration",
+							&Parsed.Materials.len().to_string(),
+							&Parsed.Requires.len().to_string(),
+							&Parsed.Provides.len().to_string(),
+						],
 					);
 				},
 

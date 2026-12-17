@@ -106,6 +106,10 @@ pub enum Enum {
 		/// The tree to walk; defaults to the current directory.
 		#[arg(long = "Tree")]
 		Tree:Option<std::path::PathBuf>,
+
+		/// Write the census lines to this file as well.
+		#[arg(long = "Out")]
+		Out:Option<std::path::PathBuf>,
 	},
 
 	/// Print every Division/Operation address in the Materia catalogue.

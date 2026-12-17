@@ -52,7 +52,7 @@ Every command, long flag and value-enum spelling is **PascalCase**.
 | `Cell --Path`                     | Parse a cell file, check it and print its digest.                                                                                            |
 | `Manifest --Path`                 | Read a Factory expansion manifest, check it and print its record count and digest.                                                           |
 | `Catalogue`                       | Validate and list every Division/Operation address in the Materia catalogue.                                                                 |
-| `Census [--Tree]`                 | Count Rust files, lines, tests and panic-prone tokens in the tree.                                                                           |
+| `Census [--Tree] [--Out]`         | Count Rust files, lines, tests and panic-prone tokens in the tree; optionally write the report lines to `--Out`.                              |
 | `Activation --Path`               | Parse an activation file, check it and print its digest.                                                                                     |
 | `ReceiptFile --Path`              | Parse an activation receipt file, check it and print its digest.                                                                             |
 | `Invocation --Path`               | Parse an invocation file, check it and print its digest.                                                                                     |
