@@ -46,6 +46,62 @@ pub enum Enum {
 	#[command(name = "Scopes")]
 	Scopes,
 
+	/// Print the records captured by the development telemetry ring.
+	#[command(name = "Dev")]
+	Dev,
+
+	/// Parse a graph file, validate it and print its digest.
+	#[command(name = "Graph")]
+	Graph {
+		/// The graph text file to read; omit to inspect Maintain's own assembly graph.
+		#[arg(long = "Path")]
+		Path:Option<std::path::PathBuf>,
+	},
+
+	/// Parse an assembly file and print its digest.
+	#[command(name = "Assembly")]
+	Assembly {
+		/// The assembly text file to read; omit to inspect Maintain's own assembly.
+		#[arg(long = "Path")]
+		Path:Option<std::path::PathBuf>,
+	},
+
+	/// Parse a material file, check it and print its address.
+	#[command(name = "Material")]
+	Material {
+		/// The material text file to read.
+		#[arg(long = "Path")]
+		Path:std::path::PathBuf,
+	},
+
+	/// Print every Division/Operation address in the Materia catalogue.
+	#[command(name = "Catalogue")]
+	Catalogue,
+
+	/// Parse an activation file, check it and print its digest.
+	#[command(name = "Activation")]
+	Activation {
+		/// The activation text file to read.
+		#[arg(long = "Path")]
+		Path:std::path::PathBuf,
+	},
+
+	/// Parse a receipt file, check it and print its digest.
+	#[command(name = "Receipt")]
+	Receipt {
+		/// The receipt text file to read.
+		#[arg(long = "Path")]
+		Path:std::path::PathBuf,
+	},
+
+	/// Parse an invocation file, check it and print its digest.
+	#[command(name = "Invocation")]
+	Invocation {
+		/// The invocation text file to read.
+		#[arg(long = "Path")]
+		Path:std::path::PathBuf,
+	},
+
 	/// Inspect or repair the git repositories of the tree.
 	#[command(name = "Repository")]
 	Repository {

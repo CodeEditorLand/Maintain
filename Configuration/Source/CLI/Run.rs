@@ -911,6 +911,238 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			crate::Policy::Scope::Show::Fn(&LandRoot, &Resolved, None)
 		},
 
+		Some(Enum::Invocation { Path }) => {
+			let Text = std::fs::read_to_string(&Path)
+				.map_err(crate::Runtime::Error::Enum::IO)?;
+
+			let Parsed = Backplane::Activation::Invocation::Parse(&Text)
+				.ok_or_else(|| "invocation text did not parse".to_string())?;
+
+			Parsed.Check()?;
+
+			crate::Runtime::Report::Line(
+				crate::Runtime::Report::Word::Done,
+				&[&Path.display().to_string(), &Parsed.Digest()],
+			);
+
+			Ok(())
+		},
+
+		Some(Enum::Receipt { Path }) => {
+			let Text = std::fs::read_to_string(&Path)
+				.map_err(crate::Runtime::Error::Enum::IO)?;
+
+			let Parsed = Backplane::Activation::Receipt::Parse(&Text)
+				.ok_or_else(|| "receipt text did not parse".to_string())?;
+
+			Parsed.Check()?;
+
+			crate::Runtime::Report::Line(
+				crate::Runtime::Report::Word::Done,
+				&[&Path.display().to_string(), &Parsed.Digest()],
+			);
+
+			Ok(())
+		},
+
+		Some(Enum::Activation { Path }) => {
+			let Text = std::fs::read_to_string(&Path)
+				.map_err(crate::Runtime::Error::Enum::IO)?;
+
+			let Parsed = Backplane::Activation::Activation::Parse(&Text)
+				.ok_or_else(|| "activation text did not parse".to_string())?;
+
+			Parsed.Check()?;
+
+			crate::Runtime::Report::Line(
+				crate::Runtime::Report::Word::Done,
+				&[&Path.display().to_string(), &Parsed.Digest()],
+			);
+
+			Ok(())
+		},
+
+		Some(Enum::Catalogue) => {
+			Materia::Catalogue::Validate()?;
+
+			let Addresses = Materia::Catalogue::All_Addresses();
+
+			crate::Runtime::Report::Line(
+				crate::Runtime::Report::Word::Kind,
+				&["Catalogue", &Materia::Catalogue::Count().to_string()],
+			);
+
+			for Each in Materia::Catalogue::Division::All() {
+				crate::Runtime::Report::Line(
+					crate::Runtime::Report::Word::Note,
+					&[
+						Each.Number(),
+						Each.Name(),
+						&Each.Operations().len().to_string(),
+					],
+				);
+			}
+
+			for Each in &Addresses {
+				crate::Runtime::Report::Line(
+					crate::Runtime::Report::Word::Note,
+					&[Each],
+				);
+			}
+
+			Ok(())
+		},
+
+		Some(Enum::Material { Path }) => {
+			let Text = std::fs::read_to_string(&Path)
+				.map_err(crate::Runtime::Error::Enum::IO)?;
+
+			let Parsed = Materia::Material::Parse(&Text)
+				.ok_or_else(|| "material text did not parse".to_string())?;
+
+			Parsed.Check()?;
+
+			let Address = Parsed.Address().unwrap_or_default();
+
+			crate::Runtime::Report::Line(
+				crate::Runtime::Report::Word::Done,
+				&[&Path.display().to_string(), &Address],
+			);
+
+			Ok(())
+		},
+
+		Some(Enum::Assembly { Path }) => {
+			match Path {
+				Some(Path) => {
+					let Text = std::fs::read_to_string(&Path)
+						.map_err(crate::Runtime::Error::Enum::IO)?;
+
+					let Parsed = Materia::Assembly::Parse(&Text)
+						.ok_or_else(|| "assembly text did not parse".to_string())?;
+
+					Parsed.Check()?;
+
+					crate::Runtime::Report::Line(
+						crate::Runtime::Report::Word::Done,
+						&[&Path.display().to_string(), &Parsed.Digest()],
+					);
+				},
+
+				None => {
+					let Declaration = crate::Assembly::Declaration();
+
+					Declaration.Check()?;
+
+					let Graph = crate::Assembly::Graph()?;
+
+					crate::Runtime::Report::Line(
+						crate::Runtime::Report::Word::Kind,
+						&[
+							"Assembly",
+							&Declaration.Name,
+							&crate::Assembly::Addresses().len().to_string(),
+							&Graph.Nodes.len().to_string(),
+							&Graph.Connections.len().to_string(),
+						],
+					);
+				},
+			}
+
+			Ok(())
+		},
+
+		Some(Enum::Graph { Path }) => {
+			let Parsed = match Path {
+				Some(Path) => {
+					let Text = std::fs::read_to_string(&Path)
+						.map_err(crate::Runtime::Error::Enum::IO)?;
+
+					let Parsed = Backplane::Backplane::Parse(&Text)
+						.map_err(|Why| Why.Text())?;
+
+					if !Parsed.Check_Digest() {
+						return Err(
+							"graph digest does not match its text".to_string()
+						);
+					}
+
+					Parsed.Validate()?;
+
+					crate::Runtime::Report::Line(
+						crate::Runtime::Report::Word::Done,
+						&[&Path.display().to_string(), &Parsed.Digest],
+					);
+
+					Parsed
+				},
+
+				None => {
+					let Out = crate::Assembly::Graph()?;
+
+					crate::Runtime::Report::Line(
+						crate::Runtime::Report::Word::Done,
+						&["Maintain", &Out.Digest],
+					);
+
+					Out
+				},
+			};
+
+			crate::Runtime::Report::Line(
+				crate::Runtime::Report::Word::Kind,
+				&[
+					"Graph",
+					&Parsed.Nodes.len().to_string(),
+					&Parsed.Connections.len().to_string(),
+					&Parsed.Roots().len().to_string(),
+					&Parsed.Leaves().len().to_string(),
+				],
+			);
+
+			for Each in &Parsed.Nodes {
+				let Label = format!("{Each:?}");
+				let Degree = format!(
+					"{}/{}/{}/{}",
+					Parsed.Out(Each).len(),
+					Parsed.In(Each).len(),
+					Parsed.Neighbors(Each).len(),
+					Parsed.Closure(Each).len()
+				);
+
+				crate::Runtime::Report::Line(
+					crate::Runtime::Report::Word::Note,
+					&[&Label, &Degree],
+				);
+			}
+
+			Ok(())
+		},
+
+		Some(Enum::Dev) => {
+			for Each in crate::Runtime::Report::Drained() {
+				let Fields:Vec<&str> =
+					Each.Fields.iter().map(String::as_str).collect();
+
+				println!(
+					"{}",
+					crate::Runtime::Report::Text(Each.Word, &Fields)
+				);
+			}
+
+			for Each in REPL::Telemetry::Drained() {
+				let Fields:Vec<&str> =
+					Each.Fields.iter().map(String::as_str).collect();
+
+				println!(
+					"{}",
+					crate::Runtime::Report::Text(Each.Word, &Fields)
+				);
+			}
+
+			Ok(())
+		},
+
 		Some(Enum::Repository { Operation, DryRun, Name, Tree }) => {
 			let LandRoot = Resolve::Fn()?;
 
