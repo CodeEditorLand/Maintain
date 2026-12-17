@@ -66,7 +66,7 @@ const Binaries:[(&str, &str); 6] = [
 pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> Type<()> {
 	let Chosen:Vec<String> = match Targets.is_empty() {
 		true => {
-			["mountain", "cocoon", "sky", "output", "worker"]
+			["mountain", "cocoon", "sky", "worker"]
 				.iter()
 				.map(|Each| Each.to_string())
 				.collect()

@@ -1013,6 +1013,11 @@ fn Server(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 /// `Rest server`'s output. So the first build after any Rest change failed on
 /// an artefact no step had written, and the only fix was a hand-run verb.
 ///
+/// The junction (`Store::Junction`) owns the match, the byte check and the
+/// re-check; this module supplies only the producer (`Rest_Producer`), so the
+/// command and directory that realize the tree are the seam and not the
+/// contract.
+///
 /// ## What it refuses
 ///
 /// - A producer that runs and leaves the need waiting: proceeding would build
@@ -1025,47 +1030,68 @@ fn Prepare() -> Type<()> {
 
 	let Knowledge = Root.join("Target/Knowledge.redb");
 
-	let Need = [Store::Poll::Need { From:"Rest", Kind:"Tree", Variant:"" }];
+	let Need = Store::Poll::Need { From:"Rest", Kind:"Tree", Variant:"" };
 
 	if Knowledge.is_file() {
-		let Readiness =
-			Store::Poll::Fn(&Knowledge, &Need).map_err(|Cause| {
-				Enum::Refused(format!("poll Rest/Tree: {Cause}"))
-			})?;
+		let One = Store::Junction::Fn(&Knowledge, &Need).map_err(|Cause| {
+			Enum::Refused(format!("poll Rest/Tree: {Cause}"))
+		})?;
 
-		if Readiness.Ready {
+		if One.State == Store::Junction::State::Closed {
 			return Ok(());
 		}
 
-		println!("\n{} {}", "Preparing:".bold(), Readiness.Waiting.join(", "));
+		println!("\n{} {}", "Preparing:".bold(), One.Sentence());
 	}
 
-	let Program = Rest();
+	let Engine = Rest_Producer {
+		Program:Rest(),
 
-	let Code =
-		Stream::Fn(&Program, &["server"], &Root.join("Element/Rest"), &[])?;
+		Directory:Root.join("Element/Rest"),
+	};
 
-	if Code != 0 {
-		return Err(Enum::Refused(format!(
-			"Rest server exited {Code}: the tree Sky consumes was not rebuilt"
-		)));
+	match Knowledge.is_file() {
+		true => {
+			Store::Junction::Close(&Knowledge, &Need, &Engine)
+				.map_err(Enum::Refused)?;
+
+			Ok(())
+		},
+
+		// No store yet: there is nothing to verify the tree against, so the
+		// producer runs directly.
+		false => Store::Junction::Producer::Produce(&Engine, Need, &Knowledge)
+			.map_err(Enum::Refused),
 	}
+}
 
-	if Knowledge.is_file() {
-		let Readiness =
-			Store::Poll::Fn(&Knowledge, &Need).map_err(|Cause| {
-				Enum::Refused(format!("poll Rest/Tree: {Cause}"))
-			})?;
+/// The producer side of the `Rest/Tree` junction: the one place that knows how
+/// the tree is made.
+struct Rest_Producer {
+	Program:String,
 
-		if !Readiness.Ready {
-			return Err(Enum::Refused(format!(
-				"Rest server ran but did not satisfy {}",
-				Readiness.Waiting.join(", ")
-			)));
+	Directory:PathBuf,
+}
+
+impl Store::Junction::Producer for Rest_Producer {
+	fn Produce(
+		&self,
+
+		_Need:Store::Poll::Need<'_>,
+
+		_Store:&std::path::Path,
+	) -> Result<(), String> {
+		let Code = Stream::Fn(&self.Program, &["server"], &self.Directory, &[])
+			.map_err(|Cause| format!("Rest server could not run: {Cause}"))?;
+
+		match Code == 0 {
+			true => Ok(()),
+
+			false => Err(format!(
+				"Rest server exited {Code}: the tree Sky consumes was not rebuilt"
+			)),
 		}
 	}
-
-	Ok(())
 }
 
 /// Start the Maintain binary in legacy mode with the resolved environment.
