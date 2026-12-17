@@ -24,17 +24,6 @@ mod Template;
 mod Identity;
 
 use Backplane::Build::Build;
-use serde::Deserialize;
-
-#[derive(Deserialize)]
-struct Manifest {
-	package:Package,
-}
-
-#[derive(Deserialize)]
-struct Package {
-	version:String,
-}
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
 	let mut Directives = Build::New();
@@ -102,11 +91,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 		.package
 		.version;
 
-	Directives.Validate()?;
-
-	for Line in Directives.Lines() {
-		println!("{Line}");
-	}
+	Directives.Emit()?;
 
 	Ok(())
 }
