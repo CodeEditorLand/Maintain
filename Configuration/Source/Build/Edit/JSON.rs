@@ -64,7 +64,7 @@ pub fn Fn(
 	})?;
 
 	// Update version.
-	if Root.get("version").and_then(JSONValue::as_str) != Some(Version) {
+	if M!(Root |> Key("version") |> Texted) != Some(Version) {
 		Root.insert(
 			"version".to_string(),
 			JSONValue::String(Version.to_string()),
@@ -74,7 +74,7 @@ pub fn Fn(
 	}
 
 	// Update productName.
-	if Root.get("productName").and_then(JSONValue::as_str) != Some(Product) {
+	if M!(Root |> Key("productName") |> Texted) != Some(Product) {
 		Root.insert(
 			"productName".to_string(),
 			JSONValue::String(Product.to_string()),
@@ -84,7 +84,7 @@ pub fn Fn(
 	}
 
 	// Update identifier.
-	if Root.get("identifier").and_then(JSONValue::as_str) != Some(ID) {
+	if M!(Root |> Key("identifier") |> Texted) != Some(ID) {
 		Root.insert(
 			"identifier".to_string(),
 			JSONValue::String(ID.to_string()),
