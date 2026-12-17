@@ -47,12 +47,12 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 			format!(
 				"service `{}` has no Resolution; a record without one is an \
 				 assertion",
-				Each.Id
+				Each.ID
 			)
 		})?;
 
 		let Record = Store::Service::Type {
-			Id:Each.Id.clone(),
+			Id:Each.ID.clone(),
 
 			Symbol:Each.Symbol.clone(),
 

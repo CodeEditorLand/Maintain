@@ -92,11 +92,11 @@ pub fn Write(
 
 	mut Selection:Vec<Selection>,
 ) -> Result<Type, Fault> {
-	Inputs.sort_by(|A, B| A.Id.cmp(&B.Id));
+	Inputs.sort_by(|A, B| A.ID.cmp(&B.ID));
 
-	Selection.sort_by(|A, B| A.Id.cmp(&B.Id));
+	Selection.sort_by(|A, B| A.ID.cmp(&B.ID));
 
-	Selection.dedup_by(|A, B| A.Id == B.Id);
+	Selection.dedup_by(|A, B| A.ID == B.ID);
 
 	let Plan = Type {
 		Schema:Schema.to_string(),

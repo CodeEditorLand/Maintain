@@ -178,7 +178,7 @@ pub fn Observe(
 				Err(_) => String::from("absent"),
 			};
 
-			Observed { ID:Each.Id.clone(), Digest }
+			Observed { ID:Each.ID.clone(), Digest }
 		})
 		.collect();
 
