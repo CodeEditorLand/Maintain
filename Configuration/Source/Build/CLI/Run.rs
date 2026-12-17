@@ -959,8 +959,8 @@ fn Web(Name:&str, Entry:&Profile) -> bool {
 	let Browser = Entry.Workbench.as_deref() == Some("Browser");
 
 	let NoTauri = Entry.Features.as_ref().is_some_and(|Each| {
-		Each.get("tauri_ipc") == Some(&false)
-			&& Each.get("mountain_providers") == Some(&false)
+		M!(Each |> Key("tauri_ipc")) == Some(&false)
+			&& M!(Each |> Key("mountain_providers")) == Some(&false)
 	});
 
 	Browser && NoTauri
@@ -1189,11 +1189,15 @@ fn Execute(
 fn TauriConfigOverride(Environment:&HashMap<String, String>) -> Option<String> {
 	let Cwd = std::env::current_dir().ok()?;
 
-	let NodeEnv =
-		Environment.get("NODE_ENV").map(|Each| Each.as_str()).unwrap_or("");
+	let NodeEnv = M!(Environment
+		|> Key("NODE_ENV")
+		|> Map(|Each| Each.as_str())
+		|> Default);
 
-	let ProfileName =
-		Environment.get("Profile").map(|Each| Each.as_str()).unwrap_or("");
+	let ProfileName = M!(Environment
+		|> Key("Profile")
+		|> Map(|Each| Each.as_str())
+		|> Default);
 
 	let Release = NodeEnv == "production"
 		|| ProfileName.contains("release")
@@ -1203,18 +1207,18 @@ fn TauriConfigOverride(Environment:&HashMap<String, String>) -> Option<String> {
 		crate::Codegen::Product::Environment::WithProduction(&Cwd, Release)
 			.ok()?;
 
-	let TierSchemeAssets = Environment
-		.get("TierSchemeAssets")
-		.or_else(|| Resolved.get("TierSchemeAssets"))
-		.cloned()
-		.unwrap_or_else(|| String::from("Embedded"));
+	let TierSchemeAssets = M!(Environment
+		|> Key("TierSchemeAssets")
+		|> Clone
+		|> Or_Else(|| M!(Resolved |> Key("TierSchemeAssets") |> Clone))
+		|> Or(String::from("Embedded")));
 
 	let Disk = TierSchemeAssets == "FileSystem";
 
 	let Variant = M!(Environment
-		.get("Variant")
-		.or_else(|| Resolved.get("Variant"))
-		.cloned()
+		|> Key("Variant")
+		|> Clone
+		|> Or_Else(|| M!(Resolved |> Key("Variant") |> Clone))
 		|> Default);
 
 	let mut Resources = serde_json::Map::new();
