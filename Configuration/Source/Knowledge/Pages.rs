@@ -36,20 +36,18 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 
 	let Readiness = Store::Poll::Fn(Store, &[Need])?;
 
-	if !Readiness.Ready {
-		return Err(format!(
-			"Rest/Tree is not closed: {}",
-			Readiness.Waiting.join(", ")
-		));
-	}
+	M!(Guard(
+		Readiness.Ready,
+		format!("Rest/Tree is not closed: {}", Readiness.Waiting.join(", "))
+	));
 
 	let Sky = LandRoot.join("Element").join("Sky");
 
-	let SelfBinary = match std::env::current_exe() {
-		Ok(Each) => Each.to_string_lossy().to_string(),
-
-		Err(_) => String::new(),
-	};
+	let SelfBinary = M!(Take_Some_Or(
+		std::env::current_exe().ok().map(|Each| M!(Each |> Lossy)),
+		Each,
+		String::new()
+	));
 
 	let mut Environment:Vec<(&str, &str)> = vec![
 		("NODE_OPTIONS", "--max-old-space-size=16384"),
@@ -75,13 +73,13 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 
 	let At = Sky.join("Target");
 
-	let At_Text = At.to_string_lossy().to_string();
+	let At_Text = M!(At |> Lossy);
 
 	let Published =
 		Store::Publish::Fn(Store, "Sky", "Pages", &At_Text, Variant)?;
 
 	// Record who produced the pages tree, at which profile, under which lock.
-	let ProductVariant = std::env::var("ProductFlavor").unwrap_or_default();
+	let ProductVariant = M!(std::env::var("ProductFlavor") |> Default);
 
 	let Lock_Digest = Store::ProducedBy::Lock_Digest(Store, &ProductVariant);
 

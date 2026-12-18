@@ -160,7 +160,7 @@ fn Compile(Context:&Context) -> Result<Outcome, String> {
 	}
 
 	Ok(Outcome {
-		Digest:One.Digest.unwrap_or_default(),
+		Digest:M!(One.Digest |> Default),
 
 		Command:format!("{} server", Context.Rest),
 
@@ -184,7 +184,7 @@ fn Stage(Context:&Context) -> Result<Outcome, String> {
 	}
 
 	Ok(Outcome {
-		Digest:One.Digest.unwrap_or_default(),
+		Digest:M!(One.Digest |> Default),
 
 		Command:String::from("junction Rest/Tree"),
 
@@ -221,7 +221,7 @@ fn Build(Context:&Context) -> Result<Outcome, String> {
 		}
 
 		return Ok(Outcome {
-			Digest:One.Digest.unwrap_or_default(),
+			Digest:M!(One.Digest |> Default),
 
 			Command:String::from("Rest server (web dispersion)"),
 
@@ -284,9 +284,7 @@ fn Package(Context:&Context) -> Result<Outcome, String> {
 		},
 	};
 
-	if !Path.exists() {
-		return Err(format!("bundle absent: {}", Path.display()));
-	}
+	M!(Guard(Path.exists(), format!("bundle absent: {}", Path.display())));
 
 	let Digest = Store::Publish::Digest(&Path)?;
 

@@ -128,23 +128,12 @@ fn Distance(
 
 	Upstream:Option<&str>,
 ) -> (usize, usize) {
-	let Upstream = match Upstream {
-		Some(Each) => Each,
+	let Upstream = M!(Take_Some_Or(Upstream, Each, return (0, 0)));
 
-		None => return (0, 0),
-	};
+	let Local = M!(Take_Some_Or(Target(Handle, Branch), Each, return (0, 0)));
 
-	let Local = match Target(Handle, Branch) {
-		Some(Each) => Each,
-
-		None => return (0, 0),
-	};
-
-	let Remote = match Target(Handle, Upstream) {
-		Some(Each) => Each,
-
-		None => return (0, 0),
-	};
+	let Remote =
+		M!(Take_Some_Or(Target(Handle, Upstream), Each, return (0, 0)));
 
 	// The same commit is ahead by zero and behind by zero without walking
 	// either graph, which is the common case for a tree that was just synced.
@@ -163,11 +152,8 @@ fn Distance(
 
 /// The commit one revision names.
 fn Target(Handle:&git2::Repository, Rev:&str) -> Option<git2::Oid> {
-	let Object = match Handle.revparse_single(Rev) {
-		Ok(Each) => Each,
-
-		Err(_) => return None,
-	};
+	let Object =
+		M!(Take_Ok_Or(Handle.revparse_single(Rev), Each, _, return None));
 
 	match Object.peel_to_commit() {
 		Ok(Each) => Some(Each.id()),
@@ -178,9 +164,5 @@ fn Target(Handle:&git2::Repository, Rev:&str) -> Option<git2::Oid> {
 
 /// The word a report prints for an absent upstream.
 fn Shown(Upstream:Option<&str>) -> &str {
-	match Upstream {
-		Some(Each) => Each,
-
-		None => "-",
-	}
+	M!(Take_Some_Or(Upstream, Each, "-"))
 }

@@ -102,11 +102,12 @@ pub fn Fn(Target:&Target::Struct) -> Type<Option<Outcome::Struct>> {
 
 	let Bytes = fs::read(&Target.Path)?;
 
-	let Text = match std::str::from_utf8(&Bytes) {
-		Ok(Text) => Text,
-
-		Err(_) => return Ok(Some(Skipped(Target))),
-	};
+	let Text = M!(Take_Ok_Or(
+		std::str::from_utf8(&Bytes),
+		Text,
+		_,
+		return Ok(Some(Skipped(Target)))
+	));
 
 	let Done = Transform(Text);
 
@@ -458,11 +459,11 @@ fn Keep(At:&Path) -> bool {
 		}
 	}
 
-	let Stem = match At.file_stem().and_then(|Each| Each.to_str()) {
-		Some(Stem) => Stem,
-
-		None => return false,
-	};
+	let Stem = M!(Take_Some_Or(
+		At.file_stem().and_then(|Each| Each.to_str()),
+		Stem,
+		return false
+	));
 
 	if Compiled.contains(&Stem) {
 		return false;
@@ -520,17 +521,9 @@ mod Import {
 	fn Open(Line:&str) -> bool {
 		let Trimmed = Line.trim_start();
 
-		let Rest = match Trimmed.strip_prefix("import") {
-			Some(Rest) => Rest,
-
-			None => {
-				match Trimmed.strip_prefix("export") {
-					Some(Rest) => Rest,
-
-					None => return false,
-				}
-			},
-		};
+		let Rest = M!(Take_Some_Or(Trimmed.strip_prefix("import"), Rest, {
+			M!(Take_Some_Or(Trimmed.strip_prefix("export"), Rest, return false))
+		}));
 
 		let Rest = Rest.trim_start();
 

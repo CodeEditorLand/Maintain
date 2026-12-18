@@ -81,11 +81,7 @@ pub fn By_Crate(Root:&Path) -> Result<Vec<(String, Report)>, String> {
 		})?;
 
 		for Entry in Entries {
-			let Entry = match Entry {
-				Ok(Entry) => Entry,
-
-				Err(_) => continue,
-			};
+			let Entry = M!(Take_Ok_Or(Entry, Entry, _, continue));
 
 			let Path = Entry.path();
 
@@ -107,9 +103,10 @@ pub fn By_Crate(Root:&Path) -> Result<Vec<(String, Report)>, String> {
 
 /// Count the Rust tree below `Root`.
 pub fn Fn(Root:&Path) -> Result<Report, String> {
-	if !Root.exists() {
-		return Err(format!("census root `{}` does not exist", Root.display()));
-	}
+	M!(Guard(
+		Root.exists(),
+		format!("census root `{}` does not exist", Root.display())
+	));
 
 	let mut Out = Report::default();
 
@@ -124,11 +121,7 @@ fn Walk(Directory:&Path, Out:&mut Report) -> Result<(), String> {
 	})?;
 
 	for Entry in Entries {
-		let Entry = match Entry {
-			Ok(Entry) => Entry,
-
-			Err(_) => continue,
-		};
+		let Entry = M!(Take_Ok_Or(Entry, Entry, _, continue));
 
 		let Path = Entry.path();
 
@@ -150,11 +143,7 @@ fn Walk(Directory:&Path, Out:&mut Report) -> Result<(), String> {
 			continue;
 		}
 
-		let Text = match fs::read_to_string(&Path) {
-			Ok(Text) => Text,
-
-			Err(_) => continue,
-		};
+		let Text = M!(Take_Ok_Or(fs::read_to_string(&Path), Text, _, continue));
 
 		Out.Files += 1;
 

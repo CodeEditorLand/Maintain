@@ -84,9 +84,10 @@ pub struct Outcome {
 fn Scan(Context:&Context) -> Result<Outcome, String> {
 	let Upstream = Context.Root.join("Dependency/Microsoft/Dependency/Editor");
 
-	if !Upstream.is_dir() {
-		return Err(format!("upstream absent: {}", Upstream.display()));
-	}
+	M!(Guard(
+		Upstream.is_dir(),
+		format!("upstream absent: {}", Upstream.display())
+	));
 
 	Ok(Outcome {
 		Digest:Store::Model::Digest_Of(&format!(
@@ -156,9 +157,10 @@ fn Parse(Context:&Context) -> Result<Outcome, String> {
 
 /// The `extract` hook: digest the refreshed key space of the fact tables.
 fn Extract(Context:&Context) -> Result<Outcome, String> {
-	if !Context.Knowledge.is_file() {
-		return Err(format!("store absent: {}", Context.Knowledge.display()));
-	}
+	M!(Guard(
+		Context.Knowledge.is_file(),
+		format!("store absent: {}", Context.Knowledge.display())
+	));
 
 	let Keys = Store::Keys::Collect(&Context.Knowledge)?;
 
@@ -182,9 +184,10 @@ fn Extract(Context:&Context) -> Result<Outcome, String> {
 /// into a plan file, ingest it as the `Editor` row (`Store::Plan::Ingest`)
 /// and digest it.
 fn Lower(Context:&Context) -> Result<Outcome, String> {
-	if !Context.Knowledge.is_file() {
-		return Err(format!("store absent: {}", Context.Knowledge.display()));
-	}
+	M!(Guard(
+		Context.Knowledge.is_file(),
+		format!("store absent: {}", Context.Knowledge.display())
+	));
 
 	let Source = "Dependency/Microsoft/Dependency/Editor/src/vs/editor/common/\
 	              core/position.ts";
@@ -217,9 +220,10 @@ fn Lower(Context:&Context) -> Result<Outcome, String> {
 
 	let Plans = Store::Plan::Read(&Context.Knowledge)?;
 
-	let Some(Plan) = Plans.iter().find(|Each| Each.Id == "Editor") else {
-		return Err(String::from("plan `Editor` is absent after ingest"));
-	};
+	let Plan =
+		M!(Let_Some(Plans.iter().find(|Each| Each.Id == "Editor"), Plan, {
+			return Err(String::from("plan `Editor` is absent after ingest"));
+		}));
 
 	Ok(Outcome {
 		Digest:Plan.Digest.clone(),

@@ -61,11 +61,12 @@ use crate::{
 pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
 	let Bytes = fs::read(&Target.Path)?;
 
-	let Text = match std::str::from_utf8(&Bytes) {
-		Ok(Text) => Text,
-
-		Err(_) => return Ok(Done(Target, false, true)),
-	};
+	let Text = M!(Take_Ok_Or(
+		std::str::from_utf8(&Bytes),
+		Text,
+		_,
+		return Ok(Done(Target, false, true))
+	));
 
 	let Normalised = Tables(Text);
 
@@ -156,11 +157,7 @@ fn Pipes(Text:&str) -> String {
 		let mut Stop = At + 2;
 
 		while Stop < Lines.len() {
-			let Row = match Cells(Lines[Stop]) {
-				Some(Row) => Row,
-
-				None => break,
-			};
+			let Row = M!(Take_Some_Or(Cells(Lines[Stop]), Row, break));
 
 			if Row.len() != Marker.len() {
 				break;
@@ -519,11 +516,7 @@ fn Parse(Source:&str) -> Option<Node> {
 			continue;
 		}
 
-		let Stop = match End(Source, At) {
-			Some(Stop) => Stop,
-
-			None => break,
-		};
+		let Stop = M!(Take_Some_Or(End(Source, At), Stop, break));
 
 		if Source[At..].starts_with("</") {
 			let Name = Source[At + 2..Stop].trim().to_ascii_lowercase();
@@ -737,9 +730,9 @@ fn Append(Root:&mut Option<Node>, Stack:&mut Vec<Node>, Node:Node) {
 
 /// Close the innermost open element, into its parent or into the root.
 fn Shut(Root:&mut Option<Node>, Stack:&mut Vec<Node>) {
-	let Some(Done) = Stack.pop() else {
+	let Done = M!(Let_Some(Stack.pop(), Done, {
 		return;
-	};
+	}));
 
 	match Stack.last_mut() {
 		Some(Parent) => Parent.Children.push(Done),
