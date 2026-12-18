@@ -34,6 +34,7 @@
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use oxc_ast::ast;
+use std::collections::BTreeSet;
 
 use super::{
 	Lower,
