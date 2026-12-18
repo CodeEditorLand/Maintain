@@ -26,7 +26,7 @@ use std::{fs, path::Path};
 
 use bbtree::unsync::BBTreeMap;
 use plist::{Dictionary, Value, XmlWriteOptions};
-use ::Report::Word;
+use ::Evidential::Word;
 
 use crate::{Build::Error::Enum, Runtime::Report};
 

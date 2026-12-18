@@ -31,7 +31,7 @@
 
 use std::path::Path;
 
-use ::Report::Word;
+use ::Evidential::Word;
 
 use crate::Runtime::{
 	Error::{Enum, Result::Type},

@@ -11,7 +11,7 @@
 //! - A logger: the banner is a record, so it prints whether or not a log
 //!   backend was configured.
 
-use ::Report::Word;
+use ::Evidential::Word;
 
 use crate::Runtime::Report;
 

@@ -36,7 +36,7 @@
 
 use std::path::Path;
 
-use ::Report::Word;
+use ::Evidential::Word;
 
 use crate::Runtime::{
 	Error::{Enum, Result::Type},
@@ -128,7 +128,7 @@ fn Rename(
 		if Destination.exists() {
 			Refused += 1;
 
-			Warnings.push(::Report::Refused(
+			Warnings.push(::Evidential::Refused(
 				&At.display().to_string(),
 				Word::Skip,
 				&format!("{} already exists", Canonical),
@@ -139,7 +139,7 @@ fn Rename(
 
 		Moved += 1;
 
-		Block.push_str(&::Report::Nested(
+		Block.push_str(&::Evidential::Nested(
 			Word::Moved,
 			&[
 				&At.display().to_string(),

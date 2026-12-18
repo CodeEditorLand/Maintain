@@ -22,7 +22,7 @@
 )]
 
 use Maintain::Runtime::Report;
-use ::Report::Word;
+use ::Evidential::Word;
 
 #[test]
 fn Report_Capture_Drains() {

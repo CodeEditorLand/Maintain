@@ -183,7 +183,7 @@ fn Assembly_Round_Trip() -> Result<(), String> {
 }
 
 fn Report_Error_Line() -> Result<(), String> {
-	let Line = ::Report::Error_Line("E1", "gate-fail", "gate", "detail");
+	let Line = ::Evidential::Error_Line("E1", "gate-fail", "gate", "detail");
 
 	match Line == "error	E1	gate-fail	gate	detail" {
 		true => Ok(()),
@@ -363,17 +363,17 @@ fn Composite_Pure() -> Result<(), String> {
 }
 
 fn Report_Words() -> Result<(), String> {
-	for Each in ::Report::Word::All() {
-		if ::Report::Word::Parse(Each.Name()) != Some(Each) {
+	for Each in ::Evidential::Word::All() {
+		if ::Evidential::Word::Parse(Each.Name()) != Some(Each) {
 			return Err(format!("word `{}` did not round-trip", Each.Name()));
 		}
 	}
 
-	::Report::Message::Check("gate message is a single line")?;
+	::Evidential::Message::Check("gate message is a single line")?;
 
-	::Report::Message::Code("Land.Maintain.Gate.Pass")?;
+	::Evidential::Message::Code("Land.Maintain.Gate.Pass")?;
 
-	::Report::Message::ID("gate-pass")
+	::Evidential::Message::ID("gate-pass")
 }
 
 fn Pulse_Watch_Span() -> Result<(), String> {
@@ -386,10 +386,10 @@ fn Pulse_Watch_Span() -> Result<(), String> {
 		String::from("span arithmetic is wrong")
 	));
 
-	let Entry = Pulse::Entry::New(::Report::Word::Note, &["gate"]);
+	let Entry = Pulse::Entry::New(::Evidential::Word::Note, &["gate"]);
 
 	let Watch = Pulse::Watch {
-		Word:Some(::Report::Word::Note),
+		Word:Some(::Evidential::Word::Note),
 
 		Contains:Some("gat".to_string()),
 	};
@@ -462,21 +462,21 @@ fn Provider_Qualified() -> Result<(), String> {
 }
 
 fn Report_Message() -> Result<(), String> {
-	::Report::Message::Check("gate message is a single line")?;
+	::Evidential::Message::Check("gate message is a single line")?;
 
-	::Report::Message::Code("Land.Maintain.Gate.Pass")?;
+	::Evidential::Message::Code("Land.Maintain.Gate.Pass")?;
 
-	::Report::Message::ID("gate-pass")
+	::Evidential::Message::ID("gate-pass")
 }
 
 fn Pulse_Ring() -> Result<(), String> {
 	let mut Ring = Pulse::Ring::New(2);
 
-	Ring.Push(::Report::Word::Note, &["one"]);
+	Ring.Push(::Evidential::Word::Note, &["one"]);
 
-	Ring.Push(::Report::Word::Note, &["two"]);
+	Ring.Push(::Evidential::Word::Note, &["two"]);
 
-	Ring.Push(::Report::Word::Note, &["three"]);
+	Ring.Push(::Evidential::Word::Note, &["three"]);
 
 	match Ring.Len() == 2 && Ring.Dropped_Count() == 1 {
 		true => Ok(()),

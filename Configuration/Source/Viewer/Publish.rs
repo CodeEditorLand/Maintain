@@ -42,7 +42,7 @@
 
 use std::path::Path;
 
-use ::Report::Word;
+use ::Evidential::Word;
 
 use crate::Runtime::{Command::Run, Project, Report};
 use super::Document;

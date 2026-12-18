@@ -50,7 +50,7 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use ::Report::Word;
+use ::Evidential::Word;
 
 use crate::Runtime::{
 	Error::{Enum, Result::Type},

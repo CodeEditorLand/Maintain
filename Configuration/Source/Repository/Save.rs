@@ -50,7 +50,7 @@
 use std::{env, fs, path::Path};
 
 use bbtree::unsync::BBTreeMap;
-use ::Report::Word;
+use ::Evidential::Word;
 
 use crate::Runtime::{
 	Error::{Enum, Result::Type},

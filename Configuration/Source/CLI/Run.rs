@@ -54,7 +54,7 @@ fn Show_Record<Item>(
 	Check(&Parsed).map_err(crate::Runtime::Error::Enum::Refused)?;
 
 	crate::Runtime::Report::Line(
-		::Report::Word::Done,
+		::Evidential::Word::Done,
 		&[&Path.display().to_string(), &Digest(&Parsed)],
 	);
 
@@ -1056,13 +1056,13 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 					.map_err(crate::Runtime::Error::Enum::Refused)?;
 
 				crate::Runtime::Report::Line(
-					::Report::Word::Kind,
+					::Evidential::Word::Kind,
 					&["Declarations", &Rows.len().to_string()],
 				);
 
 				for Each in &Rows {
 					crate::Runtime::Report::Line(
-						::Report::Word::Note,
+						::Evidential::Word::Note,
 						&[
 							&Each.Kind,
 							&Each.Name,
@@ -1078,13 +1078,13 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				.map_err(crate::Runtime::Error::Enum::Refused)?;
 
 			crate::Runtime::Report::Line(
-				::Report::Word::Kind,
+				::Evidential::Word::Kind,
 				&["Errors", &Errors.len().to_string()],
 			);
 
 			for Each in &Errors {
 				crate::Runtime::Report::Line(
-					::Report::Word::Note,
+					::Evidential::Word::Note,
 					&[&Each.Name, &Each.Code, &Each.Message],
 				);
 			}
@@ -1101,14 +1101,14 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			for Each in &Outcomes {
 				let Word = match Each.Passed {
-					true => ::Report::Word::Pass,
+					true => ::Evidential::Word::Pass,
 
-					false => ::Report::Word::Fail,
+					false => ::Evidential::Word::Fail,
 				};
 
 				crate::Runtime::Report::Line(Word, &[&Each.Name, &Each.Detail]);
 
-				Lines.push_str(&::Report::Text(
+				Lines.push_str(&::Evidential::Text(
 					Word,
 					&[&Each.Name, &Each.Detail],
 				));
@@ -1153,7 +1153,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 				for (Name, Each) in &Rows {
 					crate::Runtime::Report::Line(
-						::Report::Word::Note,
+						::Evidential::Word::Note,
 						&[
 							Name,
 							&Each.Files.to_string(),
@@ -1170,7 +1170,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				.map_err(crate::Runtime::Error::Enum::Refused)?;
 
 			crate::Runtime::Report::Line(
-				::Report::Word::Kind,
+				::Evidential::Word::Kind,
 				&[
 					"Census",
 					&Counts.Files.to_string(),
@@ -1189,7 +1189,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				&Counts.Unimplementeds.to_string(),
 			];
 
-			crate::Runtime::Report::Line(::Report::Word::Note, &Panic);
+			crate::Runtime::Report::Line(::Evidential::Word::Note, &Panic);
 
 			let Central = [
 				"Census",
@@ -1199,14 +1199,14 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				&Counts.Materials.to_string(),
 			];
 
-			crate::Runtime::Report::Line(::Report::Word::Kind, &Central);
+			crate::Runtime::Report::Line(::Evidential::Word::Kind, &Central);
 
 			match Out {
 				Some(Out) => {
 					let Text = format!(
 						"{}\n{}\n{}\n",
-						::Report::Text(
-							::Report::Word::Kind,
+						::Evidential::Text(
+							::Evidential::Word::Kind,
 							&[
 								"Census",
 								&Counts.Files.to_string(),
@@ -1214,8 +1214,8 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 								&Counts.Tests.to_string(),
 							],
 						),
-						::Report::Text(::Report::Word::Note, &Panic),
-						::Report::Text(::Report::Word::Kind, &Central)
+						::Evidential::Text(::Evidential::Word::Note, &Panic),
+						::Evidential::Text(::Evidential::Word::Kind, &Central)
 					);
 
 					std::fs::write(&Out, Text)
@@ -1235,13 +1235,13 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			let Addresses = Composite::Catalogue::All_Addresses();
 
 			crate::Runtime::Report::Line(
-				::Report::Word::Kind,
+				::Evidential::Word::Kind,
 				&["Catalogue", &Composite::Catalogue::Count().to_string()],
 			);
 
 			for Each in Composite::Catalogue::Division::All() {
 				crate::Runtime::Report::Line(
-					::Report::Word::Note,
+					::Evidential::Word::Note,
 					&[
 						Each.Number(),
 						Each.Name(),
@@ -1251,7 +1251,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			}
 
 			for Each in &Addresses {
-				crate::Runtime::Report::Line(::Report::Word::Note, &[Each]);
+				crate::Runtime::Report::Line(::Evidential::Word::Note, &[Each]);
 			}
 
 			Ok(())
@@ -1264,7 +1264,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Parsed.Check().map_err(crate::Runtime::Error::Enum::Refused)?;
 
 			crate::Runtime::Report::Line(
-				::Report::Word::Kind,
+				::Evidential::Word::Kind,
 				&["Manifest", &Parsed.Len().to_string(), &Parsed.Digest()],
 			);
 
@@ -1293,7 +1293,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Parsed.Check().map_err(crate::Runtime::Error::Enum::Refused)?;
 
 			crate::Runtime::Report::Line(
-				::Report::Word::Done,
+				::Evidential::Word::Done,
 				&[&Path.display().to_string(), &Parsed.Name, &Parsed.Operation],
 			);
 
@@ -1314,7 +1314,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			let Address = M!(Parsed.Address() |> Default);
 
 			crate::Runtime::Report::Line(
-				::Report::Word::Done,
+				::Evidential::Word::Done,
 				&[&Path.display().to_string(), &Address],
 			);
 
@@ -1338,12 +1338,12 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 						.map_err(crate::Runtime::Error::Enum::Refused)?;
 
 					crate::Runtime::Report::Line(
-						::Report::Word::Done,
+						::Evidential::Word::Done,
 						&[&Path.display().to_string(), &Parsed.Digest()],
 					);
 
 					crate::Runtime::Report::Line(
-						::Report::Word::Note,
+						::Evidential::Word::Note,
 						&[
 							"Declaration",
 							&Parsed.Materials.len().to_string(),
@@ -1367,7 +1367,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 						Connective::Node::Assembly(Declaration.Name.clone());
 
 					crate::Runtime::Report::Line(
-						::Report::Word::Kind,
+						::Evidential::Word::Kind,
 						&[
 							"Assembly",
 							&Declaration.Name,
@@ -1379,7 +1379,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 					);
 
 					crate::Runtime::Report::Line(
-						::Report::Word::Note,
+						::Evidential::Word::Note,
 						&[
 							"Declaration",
 							&Declaration.Materials.len().to_string(),
@@ -1415,7 +1415,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 						.map_err(crate::Runtime::Error::Enum::Refused)?;
 
 					crate::Runtime::Report::Line(
-						::Report::Word::Done,
+						::Evidential::Word::Done,
 						&[&Path.display().to_string(), &Parsed.Digest],
 					);
 
@@ -1427,7 +1427,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 						.map_err(crate::Runtime::Error::Enum::Refused)?;
 
 					crate::Runtime::Report::Line(
-						::Report::Word::Done,
+						::Evidential::Word::Done,
 						&["Maintain", &Out.Digest],
 					);
 
@@ -1436,7 +1436,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			};
 
 			crate::Runtime::Report::Line(
-				::Report::Word::Kind,
+				::Evidential::Word::Kind,
 				&[
 					"Graph",
 					&Parsed.Nodes.len().to_string(),
@@ -1458,7 +1458,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				);
 
 				crate::Runtime::Report::Line(
-					::Report::Word::Note,
+					::Evidential::Word::Note,
 					&[&Label, &Degree],
 				);
 			}
@@ -1478,12 +1478,12 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				.join(", ");
 
 			crate::Runtime::Report::Line(
-				::Report::Word::Note,
+				::Evidential::Word::Note,
 				&["Roots", &Roots],
 			);
 
 			crate::Runtime::Report::Line(
-				::Report::Word::Note,
+				::Evidential::Word::Note,
 				&["Leaves", &Leaves],
 			);
 
@@ -1495,7 +1495,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				let Fields:Vec<&str> =
 					Each.Fields.iter().map(String::as_str).collect();
 
-				println!("{}", ::Report::Text(Each.Word, &Fields));
+				println!("{}", ::Evidential::Text(Each.Word, &Fields));
 			}
 
 			Ok(())

@@ -27,7 +27,7 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use ::Report::Word;
+use ::Evidential::Word;
 
 use crate::{Build::Error::Enum, Runtime::Report};
 

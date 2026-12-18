@@ -374,7 +374,7 @@ fn Build(
 
 				Root:Root.clone(),
 
-				Rest:Build::Binary::Fn("Rest", &Root, Release),
+				Rest:Constructive::Binary::Fn("Rest", &Root, Release),
 
 				Environment:EnvironmentVariables.clone(),
 
@@ -1296,7 +1296,7 @@ fn Server(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 		Enum::Command(format!("current directory: {Cause}"))
 	})?;
 
-	let Program = ::Build::Binary::Fn(
+	let Program = ::Constructive::Binary::Fn(
 		"Rest",
 		&Root,
 		Environment
@@ -1408,7 +1408,7 @@ fn Prepare(Environment:&HashMap<String, String>) -> Type<()> {
 	}
 
 	let Engine = Rest_Producer {
-		Program:Build::Binary::Fn("Rest", &Root, Release),
+		Program:Constructive::Binary::Fn("Rest", &Root, Release),
 
 		Directory:Root.join("Element/Rest"),
 
@@ -1569,11 +1569,11 @@ pub(crate) fn Execute(
 	})?;
 
 	// The path to the Maintain binary: absolute, profile-ordered.
-	let MaintainBinary = ::Build::Binary::Fn("Maintain", &SeamCwd, !IsDebug);
+	let MaintainBinary = ::Constructive::Binary::Fn("Maintain", &SeamCwd, !IsDebug);
 
 	// The store binary the Sky build polls and publishes with: the same
 	// profile-ordered rule, so the build and its store step cannot disagree.
-	let StoreBinary = ::Build::Binary::Fn("store", &SeamCwd, !IsDebug);
+	let StoreBinary = ::Constructive::Binary::Fn("store", &SeamCwd, !IsDebug);
 
 	let SeamArgs:Vec<&str> =
 		MaintainArgs.iter().map(|Item| Item.as_str()).collect();

@@ -964,7 +964,7 @@ pub fn CLI(
 
 		Root:Root.clone(),
 
-		Rest:Build::Binary::Fn("Rest", &Root, false),
+		Rest:Constructive::Binary::Fn("Rest", &Root, false),
 
 		Environment:Vec::new(),
 	};

@@ -132,7 +132,7 @@ toml = { workspace = true }
 [dependencies]
 Lexeme = { workspace = true }
 Connective = { workspace = true }
-Build = { workspace = true }
+Constructive = { workspace = true }
 
 Factory = { workspace = true }
 Composite = { workspace = true }
@@ -171,7 +171,7 @@ Grammar = { workspace = true }
 
 # One record vocabulary below the Elements: Maintain, Factory reports and dev
 # telemetry share the same tab grammar.
-Report = { workspace = true }
+Evidential = { workspace = true }
 
 # The shared Console capability: telemetry pipe below every Element; only the
 # Console flips it on live.

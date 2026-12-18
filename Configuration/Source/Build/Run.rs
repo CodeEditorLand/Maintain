@@ -23,7 +23,7 @@
 //! case and is not renamed.
 
 use clap::Parser;
-use ::Report::Word;
+use ::Evidential::Word;
 
 use crate::{
 	Build::{Argument::Struct, Process::Fn as Process},

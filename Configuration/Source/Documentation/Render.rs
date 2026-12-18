@@ -41,7 +41,7 @@
 
 use std::{path::Path, sync::Arc};
 
-use ::Report::Word;
+use ::Evidential::Word;
 
 use crate::{
 	Documentation::{Header, Scope, Tree},
