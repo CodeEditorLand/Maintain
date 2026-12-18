@@ -85,6 +85,11 @@ const ChannelMirror:&str = "Element/Wind/Source/IPC/Channel.ts";
 const ChannelAliases:&[(&str, &str)] =
 	&[("LanguagesGetEncodedLanguageID", "LanguagesGetEncodedLanguageId")];
 
+/// The one Sky event whose TypeScript spelling differs from its Rust variant
+/// while binding the same wire (`SkyEvent.rs`'s own test declares it).
+const SkyEventAliases:&[(&str, &str)] =
+	&[("TerminalProcessID", "TerminalProcessId")];
+
 /// One `handle_*` symbol the IPC codegen will pick up.
 #[derive(Debug, Clone, Serialize)]
 struct Handler {
@@ -212,21 +217,42 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 /// Every `Variant => "wire",` row of a Rust registry table, applying the
 /// declared TypeScript aliases.
 fn ScanChannelRows(LandRoot:&Path) -> Type<Vec<(String, String)>> {
-	let At = LandRoot.join(ChannelSource);
+	ScanRows(
+		&LandRoot.join(ChannelSource),
+		r#"(?m)^\s*([A-Za-z0-9_]+)\s*=>\s*"([^"]+)",\s*$"#,
+		ChannelAliases,
+		"channel",
+	)
+}
 
-	let Text = fs::read_to_string(&At).map_err(|Cause| {
-		Enum::Manifest(format!("{}: {}", At.display(), Cause))
-	})?;
+/// Every `Variant => "sky://..."` row of `Common/.../IPC/SkyEvent.rs`.
+fn ScanSkyEvents(LandRoot:&Path) -> Type<Vec<(String, String)>> {
+	ScanRows(
+		&LandRoot.join(SkyEventSource),
+		r#"(?m)^\s*([A-Za-z0-9_]+)\s*=>\s*"(sky://[^"]+)",\s*$"#,
+		SkyEventAliases,
+		"Sky event",
+	)
+}
 
-	let Pattern =
-		Compile(r#"(?m)^\s*([A-Za-z0-9_]+)\s*=>\s*"([^"]+)",\s*$"#)?;
+/// Scan one Rust registry table into `(TypeScriptName, wire)` rows.
+fn ScanRows(
+	At:&Path,
+	Pattern:&str,
+	Aliases:&[(&str, &str)],
+	Label:&str,
+) -> Type<Vec<(String, String)>> {
+	let Text = fs::read_to_string(At)
+		.map_err(|Cause| Enum::Manifest(format!("{}: {}", At.display(), Cause)))?;
+
+	let Pattern = Compile(Pattern)?;
 
 	let mut Out:Vec<(String, String)> = Vec::new();
 
 	for Capture in Pattern.captures_iter(&Text) {
 		let Rust = Capture[1].to_string();
 
-		let Name = ChannelAliases
+		let Name = Aliases
 			.iter()
 			.find(|(RustName, _)| *RustName == Rust)
 			.map(|(_, TsName)| (*TsName).to_string())
@@ -237,38 +263,7 @@ fn ScanChannelRows(LandRoot:&Path) -> Type<Vec<(String, String)>> {
 
 	if Out.is_empty() {
 		return Err(Enum::Manifest(format!(
-			"{}: no channel rows found",
-			At.display()
-		)));
-	}
-
-	Ok(Out)
-}
-
-/// Every `Variant => "sky://..."` row of `Common/.../IPC/SkyEvent.rs`.
-fn ScanSkyEvents(LandRoot:&Path) -> Type<Vec<(String, String)>> {
-	let At = LandRoot.join(SkyEventSource);
-
-	let Text = fs::read_to_string(&At).map_err(|Cause| {
-		Enum::Manifest(format!("{}: {}", At.display(), Cause))
-	})?;
-
-	let Pattern =
-		Compile(r#"(?m)^\s*([A-Za-z0-9_]+)\s*=>\s*"(sky://[^"]+)",\s*$"#)?;
-
-	let mut Out:Vec<(String, String)> = Vec::new();
-
-	for Capture in Pattern.captures_iter(&Text) {
-		Out.push((
-			Capture[1].to_string(),
-
-			Capture[2].to_string(),
-		));
-	}
-
-	if Out.is_empty() {
-		return Err(Enum::Manifest(format!(
-			"{}: no Sky event rows found",
+			"{}: no {Label} rows found",
 			At.display()
 		)));
 	}
