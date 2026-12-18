@@ -291,11 +291,8 @@ impl Parse::Visit<Found> for Extractor<'_> {
 			}
 		}
 
-		let Declaration = match Class {
-			Some(Each) => Each,
-
-			None => {
-				match Enum {
+		let Declaration = M!(Take_Some_Or(Class, Each, {
+			match Enum {
 					// An enum is projected as its variants and nothing else: it
 					// has no fields, no operations and no construction. Its
 					// numbering is kept exactly as the source states it,
@@ -401,8 +398,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 						)]);
 					},
 				}
-			},
-		};
+		}));
 
 		// 0.162 replaced `super_class` with `heritage`, a wrapper whose
 		// `expression` is not optional.

@@ -350,25 +350,21 @@ impl Session {
 
 		let Existing = self.Inputs.borrow().get(&Key).copied();
 
-		let Input = match Existing {
-			Some(It) => It,
+		let Input = M!(Take_Some_Or(Existing, It, {
+			let Text = self.Read(&Demand.Scope)?;
 
-			None => {
-				let Text = self.Read(&Demand.Scope)?;
+			let Interned = SourceInput::new(
+				&self.Store,
+				Demand.Scope.clone(),
+				Revision.clone(),
+				Demand.Type.clone(),
+				Text,
+			);
 
-				let Interned = SourceInput::new(
-					&self.Store,
-					Demand.Scope.clone(),
-					Revision.clone(),
-					Demand.Type.clone(),
-					Text,
-				);
+			self.Inputs.borrow_mut().insert(Key, Interned);
 
-				self.Inputs.borrow_mut().insert(Key, Interned);
-
-				Interned
-			},
-		};
+			Interned
+		}));
 
 		let Decoded:Lowered = M!(Take_Ok(
 			serde_json::from_str(&Lower(&self.Store, Input)),
