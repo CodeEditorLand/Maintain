@@ -1,0 +1,17 @@
+[lints]
+workspace = true
+
+[package]
+name = "MaintainMacro"
+version = "0.0.1"
+edition = "2021"
+
+[lib]
+name = "MaintainMacro"
+path = "Source/Library.rs"
+proc-macro = true
+
+[dependencies]
+proc-macro2 = { workspace = true }
+quote = { workspace = true }
+syn = { workspace = true }

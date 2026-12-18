@@ -461,7 +461,7 @@ pub enum Enum {
 		#[arg(long = "Variant", default_value = "")]
 		Variant:String,
 
-		/// Declare one claim per need in every Element's Notice! block.
+		/// Declare every declared claim into the store.
 		#[arg(long = "All")]
 		All:bool,
 

@@ -409,13 +409,12 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			});
 
 			if All {
-				let Count = crate::Knowledge::Claim::Declare_Notices(
+				let Count = crate::Knowledge::Claim::Declare_All(
 					std::path::Path::new(&Store),
-					&LandRoot,
 				)
 				.map_err(crate::Runtime::Error::Enum::Knowledge)?;
 
-				println!("claims\t{Count} declared");
+				println!("claims	{Count} declared");
 
 				return Ok(());
 			}

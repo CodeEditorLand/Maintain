@@ -165,7 +165,9 @@ MaintainIntake = { workspace = true, optional = true }
 # Element so an Element can poll the same tables.
 Store = { workspace = true, features = ["REPL", "Query"] }
 
-StoreNotice = { workspace = true }
+# Maintain's own proc macros: the closed REPL command grammar and the Element
+# template registry. One consumer, so they live with Maintain.
+MaintainMacro = { workspace = true }
 
 # One record vocabulary below the Elements: Maintain, Factory reports and dev
 # telemetry share the same tab grammar.

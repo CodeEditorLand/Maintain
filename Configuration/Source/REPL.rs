@@ -2643,20 +2643,9 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::REPL::Commands::Form::Notice => {
-			let Root = Path
-				.parent()
-				.and_then(|Each| Each.parent())
-				.map(|Each| Each.to_path_buf());
-
-			let Root = M!(Let_Some(Root, Root, {
-				println!("notice: store path has no Land root");
-
-				return Ok(());
-			}));
-
 			let Filter = Words.get(1).map(|Each| Each.to_lowercase());
 
-			for (Element, Need) in Notices(&Root) {
+			for (Element, Need) in Claims(&Path) {
 				match &Filter {
 					Some(Want) => {
 						if !Element.to_lowercase().contains(Want) {
@@ -2669,13 +2658,13 @@ pub(crate) fn Dispatch(
 
 				let Borrowed:Vec<Store::Poll::Need> = Need
 					.iter()
-					.map(|(From, Kind)| {
+					.map(|(From, Kind, Variant)| {
 						Store::Poll::Need {
 							From:From.as_str(),
 
 							Kind:Kind.as_str(),
 
-							Variant:"",
+							Variant:Variant.as_str(),
 						}
 					})
 					.collect();
@@ -2690,7 +2679,7 @@ pub(crate) fn Dispatch(
 
 				let List = Need
 					.iter()
-					.map(|(From, Kind)| format!("{From}/{Kind}"))
+					.map(|(From, Kind, _)| format!("{From}/{Kind}"))
 					.collect::<Vec<_>>()
 					.join(", ");
 
@@ -2699,48 +2688,35 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::REPL::Commands::Form::Chain => {
-			let Root = Path
-				.parent()
-				.and_then(|Each| Each.parent())
-				.map(|Each| Each.to_path_buf());
+			for (Element, Need) in Claims(&Path) {
+				let Borrowed:Vec<Store::Poll::Need> = Need
+					.iter()
+					.map(|(From, Kind, Variant)| {
+						Store::Poll::Need {
+							From:From.as_str(),
 
-			match Root {
-				Some(Root) => {
-					for (Element, Need) in Notices(&Root) {
-						let Borrowed:Vec<Store::Poll::Need> = Need
-							.iter()
-							.map(|(From, Kind)| {
-								Store::Poll::Need {
-									From:From.as_str(),
+							Kind:Kind.as_str(),
 
-									Kind:Kind.as_str(),
+							Variant:Variant.as_str(),
+						}
+					})
+					.collect();
 
-									Variant:"",
-								}
-							})
-							.collect();
+				let Verdict = match Store::Poll::Fn(&Path, &Borrowed) {
+					Ok(One) if One.Ready => String::from("Ready"),
 
-						let Verdict = match Store::Poll::Fn(&Path, &Borrowed) {
-							Ok(One) if One.Ready => String::from("Ready"),
+					Ok(One) => format!("Waiting: {}", One.Waiting.join(", ")),
 
-							Ok(One) => {
-								format!("Waiting: {}", One.Waiting.join(", "))
-							},
+					Err(Why) => format!("refused: {Why}"),
+				};
 
-							Err(Why) => format!("refused: {Why}"),
-						};
+				let List = Need
+					.iter()
+					.map(|(From, Kind, _)| format!("{From}/{Kind}"))
+					.collect::<Vec<_>>()
+					.join(", ");
 
-						let List = Need
-							.iter()
-							.map(|(From, Kind)| format!("{From}/{Kind}"))
-							.collect::<Vec<_>>()
-							.join(", ");
-
-						println!("{Element} -> [{List}] : {Verdict}");
-					}
-				},
-
-				None => {},
+				println!("{Element} -> [{List}] : {Verdict}");
 			}
 		},
 
@@ -2784,48 +2760,35 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::REPL::Commands::Form::Explore => {
-			let Root = Path
-				.parent()
-				.and_then(|Each| Each.parent())
-				.map(|Each| Each.to_path_buf());
+			for (Element, Need) in Claims(&Path) {
+				let Borrowed:Vec<Store::Poll::Need> = Need
+					.iter()
+					.map(|(From, Kind, Variant)| {
+						Store::Poll::Need {
+							From:From.as_str(),
 
-			match Root {
-				Some(Root) => {
-					for (Element, Need) in Notices(&Root) {
-						let Borrowed:Vec<Store::Poll::Need> = Need
-							.iter()
-							.map(|(From, Kind)| {
-								Store::Poll::Need {
-									From:From.as_str(),
+							Kind:Kind.as_str(),
 
-									Kind:Kind.as_str(),
+							Variant:Variant.as_str(),
+						}
+					})
+					.collect();
 
-									Variant:"",
-								}
-							})
-							.collect();
+				let Verdict = match Store::Poll::Fn(&Path, &Borrowed) {
+					Ok(One) if One.Ready => String::from("Ready"),
 
-						let Verdict = match Store::Poll::Fn(&Path, &Borrowed) {
-							Ok(One) if One.Ready => String::from("Ready"),
+					Ok(One) => format!("Waiting: {}", One.Waiting.join(", ")),
 
-							Ok(One) => {
-								format!("Waiting: {}", One.Waiting.join(", "))
-							},
+					Err(Why) => format!("refused: {Why}"),
+				};
 
-							Err(Why) => format!("refused: {Why}"),
-						};
+				let List = Need
+					.iter()
+					.map(|(From, Kind, _)| format!("{From}/{Kind}"))
+					.collect::<Vec<_>>()
+					.join(", ");
 
-						let List = Need
-							.iter()
-							.map(|(From, Kind)| format!("{From}/{Kind}"))
-							.collect::<Vec<_>>()
-							.join(", ");
-
-						println!("{Element} -> [{List}] : {Verdict}");
-					}
-				},
-
-				None => {},
+				println!("{Element} -> [{List}] : {Verdict}");
 			}
 
 			let Row = Store::Round::Advance(&Path)?;
@@ -3001,8 +2964,7 @@ pub(crate) fn Dispatch(
 }
 
 pub(crate) mod Commands {
-	StoreNotice::Emergent! {
-		Closed_Forms {
+	MaintainMacro::Closed_Forms! {
 			Observe(
 				"state" => "counts for every family",
 
@@ -3102,15 +3064,15 @@ pub(crate) mod Commands {
 
 				"events" => "Event rows: service, name, module:line (optional service filter)",
 
-				"notice" => "Notice! declarations: element, needs, readiness (optional element filter)",
+				"notice" => "claims: element, needs, readiness (optional element filter)",
 
-				"chain" => "the Rest -> Sky -> Mountain notice chain with readiness",
+				"chain" => "the claim chain with readiness",
 
 				"env" => "Env rows: key, profiles, value (optional key filter)",
 
 				"rounds" => "Round rows: round, input digest, state hash, settled",
 
-				"explore" => "poll every Notice, then run one round (Round::Advance)",
+				"explore" => "poll every claim, then run one round (Round::Advance)",
 
 				"references" => "Reference rows: id, source, concepts, family (optional family filter)",
 
@@ -3140,7 +3102,7 @@ pub(crate) mod Commands {
 
 				"needs" => "Need rows: tool -> single Use door, reason, gate",
 
-				"uses" => "sealed Use! wrapper modules (the only door to a tool)",
+				"uses" => "sealed wrapper modules (the only door to a tool)",
 
 				"walk" => "meaning walk over Schema (type -> members/extends -> types)",
 
@@ -3233,115 +3195,31 @@ pub(crate) mod Commands {
 
 				"abilities" => "every REPL command and code form, read dynamically from the registry",
 			),
-		}
 	}
 }
 
-/// The Notice! declarations in Element/*/Source/Library.rs: (Element, needs).
-fn Notices(Root:&std::path::Path) -> Vec<(String, Vec<(String, String)>)> {
-	let mut Out:Vec<(String, Vec<(String, String)>)> = Vec::new();
+/// The claims in the store, grouped by the Element that holds them:
+/// (Element, [(From, Kind, Variant)]).
+fn Claims(
+	Store:&std::path::Path,
+) -> Vec<(String, Vec<(String, String, String)>)> {
+	let mut Out:Vec<(String, Vec<(String, String, String)>)> = Vec::new();
 
-	let Ok(Entries) = std::fs::read_dir(Root.join("Element")) else {
+	let Ok(Rows) = crate::Knowledge::Claim::All(Store) else {
 		return Out;
 	};
 
-	for Entry in Entries.flatten() {
-		let Current = Entry
-			.path()
-			.join("Configuration")
-			.join("Source")
-			.join("Library.rs");
+	for Each in Rows {
+		match Out.iter_mut().find(|(Element, _)| Element == &Each.Element) {
+			Some((_, Need)) => Need.push((Each.From, Each.Kind, Each.Variant)),
 
-		let At = if Current.is_file() {
-			Current
-		} else {
-			Entry.path().join("Source").join("Library.rs")
-		};
-
-		let Ok(Text) = std::fs::read_to_string(&At) else {
-			continue;
-		};
-
-		let Start = M!(Let_Some(Text.find("StoreNotice::Notice!"), Start, {
-			continue;
-		}));
-
-		let Rest = &Text[Start..];
-
-		let End = M!(Let_Some(Rest.find('}'), End, {
-			continue;
-		}));
-
-		let Block = &Rest[..End];
-
-		let Element = M!(Block
-			.find("Element:")
-			.and_then(|Open| {
-				let After = &Block[Open + "Element:".len()..];
-
-				let First = After.find('"')?;
-
-				let Last = After[First + 1..].find('"')?;
-
-				Some(After[First + 1..First + 1 + Last].to_string())
-			})
-			|> Default);
-
-		if Element.is_empty() {
-			continue;
-		}
-
-		let mut Need:Vec<(String, String)> = Vec::new();
-
-		match Block.find("Needs:") {
-			Some(Open) => {
-				let Inside = &Block[Open..];
-
-				match Inside.find(']') {
-					Some(Close) => {
-						let mut List = &Inside[..Close];
-
-						while let Some(Paren) = List.find('(') {
-							let After = &List[Paren + 1..];
-
-							let Comma = M!(Let_Some(After.find(','), Comma, {
-								break;
-							}));
-
-							let From = After[..Comma]
-								.trim()
-								.trim_matches('"')
-								.to_string();
-
-							let After_From = &After[Comma + 1..];
-
-							let Close_Paren = M!(Let_Some(
-								After_From.find(')'),
-								Close_Paren,
-								{
-									break;
-								}
-							));
-
-							let Kind = After_From[..Close_Paren]
-								.trim()
-								.trim_matches('"')
-								.to_string();
-
-							Need.push((From, Kind));
-
-							List = &After_From[Close_Paren..];
-						}
-					},
-
-					None => {},
-				}
+			None => {
+				Out.push((
+					Each.Element,
+					vec![(Each.From, Each.Kind, Each.Variant)],
+				))
 			},
-
-			None => {},
 		}
-
-		Out.push((Element, Need));
 	}
 
 	Out.sort_by(|A, B| A.0.cmp(&B.0));
