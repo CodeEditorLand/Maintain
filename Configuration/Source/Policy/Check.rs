@@ -173,9 +173,9 @@ fn Walk(
 	}
 
 	match (M!(Schema |> Key("items")), M!(Document |> Arrayed)) {
-		(Some(Items), Some(Array)) => {
+		(Some(Item), Some(Array)) => {
 			for (Index, Each) in Array.iter().enumerate() {
-				Walk(Each, Items, Root, &format!("{}[{}]", At, Index))?;
+				Walk(Each, Item, Root, &format!("{}[{}]", At, Index))?;
 			}
 		},
 

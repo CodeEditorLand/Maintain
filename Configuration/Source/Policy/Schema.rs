@@ -204,8 +204,8 @@ fn Tighten(Value:&mut serde_json::Value) {
 			}
 		},
 
-		serde_json::Value::Array(Items) => {
-			for Each in Items {
+		serde_json::Value::Array(Item) => {
+			for Each in Item {
 				Tighten(Each);
 			}
 		},
@@ -297,11 +297,11 @@ fn Write(Value:&serde_json::Value, Indent:&str, Column:usize, Out:&mut String) {
 
 		serde_json::Value::Object(_) => Out.push_str("{}"),
 
-		serde_json::Value::Array(Items) if !Items.is_empty() => {
+		serde_json::Value::Array(Item) if !Item.is_empty() => {
 			let Scalar =
-				Items.iter().all(|Each| !Each.is_object() && !Each.is_array());
+				Item.iter().all(|Each| !Each.is_object() && !Each.is_array());
 
-			let Inline = Items
+			let Inline = Item
 				.iter()
 				.map(|Each| M!(serde_json::to_string(Each) |> Default))
 				.collect::<Vec<_>>()
@@ -319,9 +319,9 @@ fn Write(Value:&serde_json::Value, Indent:&str, Column:usize, Out:&mut String) {
 
 			let Inner = format!("{}	", Indent);
 
-			let Last = Items.len();
+			let Last = Item.len();
 
-			for (Index, Each) in Items.iter().enumerate() {
+			for (Index, Each) in Item.iter().enumerate() {
 				Out.push_str(&Inner);
 
 				Write(Each, &Inner, Inner.len(), Out);

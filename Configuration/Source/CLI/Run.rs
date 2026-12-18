@@ -109,6 +109,11 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				Outcome.Waiting.len()
 			);
 
+			println!(
+				"  round    {} settled={}",
+				Outcome.Round, Outcome.Settled
+			);
+
 			for Each in &Outcome.Ran {
 				println!("  ran      {Each}");
 			}

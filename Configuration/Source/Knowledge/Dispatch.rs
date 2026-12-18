@@ -55,6 +55,12 @@ pub struct Outcome {
 
 	/// Claims still waiting when the run stopped.
 	pub Waiting:Vec<String>,
+
+	/// The round row written after the run (`Store::Round::Advance`).
+	pub Round:u64,
+
+	/// Whether that round found the state unchanged.
+	pub Settled:bool,
 }
 
 /// Run the waiting producers until the claims settle or `Cap` rounds pass.
@@ -73,6 +79,8 @@ pub fn Fn(Store:&Path, Cap:u32) -> Result<Outcome, String> {
 
 	let mut Rounds = 0u32;
 
+	let mut Waiting:Vec<String> = Vec::new();
+
 	loop {
 		Rounds += 1;
 
@@ -80,7 +88,7 @@ pub fn Fn(Store:&Path, Cap:u32) -> Result<Outcome, String> {
 
 		let mut Needed:Vec<String> = Vec::new();
 
-		let mut Waiting:Vec<String> = Vec::new();
+		Waiting.clear();
 
 		for Each in &Claims {
 			let Readiness = Store::Poll::Fn(
@@ -106,24 +114,8 @@ pub fn Fn(Store:&Path, Cap:u32) -> Result<Outcome, String> {
 			}
 		}
 
-		if Needed.is_empty() {
-			return Ok(Outcome {
-				Rounds,
-
-				Ran,
-
-				Waiting,
-			});
-		}
-
-		if Rounds > Cap {
-			return Ok(Outcome {
-				Rounds,
-
-				Ran,
-
-				Waiting,
-			});
+		if Needed.is_empty() || Rounds > Cap {
+			break;
 		}
 
 		for Producer in &Needed {
@@ -156,4 +148,18 @@ pub fn Fn(Store:&Path, Cap:u32) -> Result<Outcome, String> {
 			Ran.push(format!("{Producer}: {Command}"));
 		}
 	}
+
+	let Row = Store::Round::Advance(Store)?;
+
+	Ok(Outcome {
+		Rounds,
+
+		Ran,
+
+		Waiting,
+
+		Round:Row.Round,
+
+		Settled:Row.Settled,
+	})
 }

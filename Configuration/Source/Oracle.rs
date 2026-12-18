@@ -874,7 +874,7 @@ pub fn Tree(Source:&dyn Source) -> Corpus {
 	let Revision = Source.Revision().to_string();
 
 	for Group in Paths.chunks(Chunk) {
-		let mut Items:Vec<Result<(String, String), Skip>> = Vec::new();
+		let mut Item:Vec<Result<(String, String), Skip>> = Vec::new();
 
 		for Relative in Group {
 			// A file this scanner has no language for is counted, not skipped:
@@ -897,17 +897,17 @@ pub fn Tree(Source:&dyn Source) -> Corpus {
 			}
 
 			match Source.Read(Relative) {
-				Ok(It) => Items.push(Ok((Relative.clone(), It))),
+				Ok(It) => Item.push(Ok((Relative.clone(), It))),
 
 				Err(Cause) => {
-					Items
+					Item
 						.push(Err(Skip { Path:Relative.clone(), Reason:Cause }))
 				},
 			}
 		}
 
 		let Parsed:Vec<(usize, Result<Report, String>)> = {
-			let Tasks:Vec<(usize, &String, &String)> = Items
+			let Tasks:Vec<(usize, &String, &String)> = Item
 				.iter()
 				.enumerate()
 				.filter_map(|(Index, Each)| {
@@ -939,7 +939,7 @@ pub fn Tree(Source:&dyn Source) -> Corpus {
 
 		let mut ParsedIter = Parsed.into_iter();
 
-		for Each in Items {
+		for Each in Item {
 			match Each {
 				Err(Skip) => Out.Skipped.push(Skip),
 
