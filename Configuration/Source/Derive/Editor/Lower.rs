@@ -514,17 +514,13 @@ fn Bind(
 			// assigns before any read. rustc's definite-assignment analysis is
 			// what proves the second half.
 			None => {
-				let Type = match Declared(Annotated) {
-					Some(Type) => Type,
-
-					None => {
-						return Err(Refusal::New(format!(
-							"`{Name}` is declared without an initialiser and \
-							 without a primitive annotation: the vocabulary \
-							 cannot name its type"
-						)));
-					},
-				};
+				let Type = M!(Take_Some_Or(Declared(Annotated), Type, {
+					return Err(Refusal::New(format!(
+						"`{Name}` is declared without an initialiser and \
+						 without a primitive annotation: the vocabulary \
+						 cannot name its type"
+					)));
+				}));
 
 				Scope.Local.insert(Name.clone(), Type.clone());
 
@@ -997,17 +993,13 @@ fn Construct(
 		},
 	};
 
-	let Field = match Scope.Known.get(&Name) {
-		Some(Field) => Field,
-
-		None => {
-			return Err(Refusal::New(format!(
-				"`new {Name}(..)` constructs a type this projection did not \
-				 carry: only the selected type and its declared dependencies \
-				 can be constructed"
-			)));
-		},
-	};
+	let Field = M!(Take_Some_Or(Scope.Known.get(&Name), Field, {
+		return Err(Refusal::New(format!(
+			"`new {Name}(..)` constructs a type this projection did not \
+			 carry: only the selected type and its declared dependencies can \
+			 be constructed"
+		)));
+	}));
 
 	match New.arguments.len() == Field.len() {
 		true => {},
@@ -1139,11 +1131,11 @@ fn Template_(
 
 	let mut Into = Part.into_iter();
 
-	let mut Out = match Into.next() {
-		Some(First) => First,
-
-		None => Expression::Text { Value:String::new() },
-	};
+	let mut Out = M!(Take_Some_Or(
+		Into.next(),
+		First,
+		Expression::Text { Value:String::new() }
+	));
 
 	for Each in Into {
 		Out = Expression::Concat { Left:Box::new(Out), Right:Box::new(Each) };
@@ -1204,21 +1196,14 @@ fn Promote(
 
 	Scope:&Scope,
 ) -> Vec<Expression> {
-	let Expected = match Expected {
-		Some(Expected) => Expected,
-
-		None => return Argument,
-	};
+	let Expected = M!(Take_Some_Or(Expected, Expected, return Argument));
 
 	Argument
 		.into_iter()
 		.enumerate()
 		.map(|(Index, Each)| {
-			let Wanted = match Expected.get(Index) {
-				Some(Wanted) => Wanted,
-
-				None => return Each,
-			};
+			let Wanted =
+				M!(Take_Some_Or(Expected.get(Index), Wanted, return Each));
 
 			match Wanted.starts_with("Option:") {
 				true => {

@@ -74,28 +74,22 @@ pub mod Promisor {
 		let mut Found:BTreeSet<String> = BTreeSet::new();
 
 		while let Some(Each) = Entries.next() {
-			let Entry = match Each {
-				Ok(Found) => Found,
-
-				Err(_) => continue,
-			};
+			let Entry = M!(Take_Ok_Or(Each, Found, _, continue));
 
 			if Entry.level() != git2::ConfigLevel::Local {
 				continue;
 			}
 
-			let Name = match Entry.name() {
-				Ok(Found) => Found,
+			let Name = M!(Take_Ok_Or(Entry.name(), Found, _, continue));
 
-				Err(_) => continue,
-			};
-
-			let Some(Remote) = Name
-				.strip_prefix("remote.")
-				.and_then(|Each| Each.strip_suffix(".promisor"))
-			else {
-				continue;
-			};
+			let Remote = M!(Let_Some(
+				Name.strip_prefix("remote.")
+					.and_then(|Each| Each.strip_suffix(".promisor")),
+				Remote,
+				{
+					continue;
+				}
+			));
 
 			Found.insert(Remote.to_string());
 		}
@@ -133,15 +127,11 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 	let mut Other = 0usize;
 
 	for Name in Names {
-		let Remote = match Handle.find_remote(&Name) {
-			Ok(Found) => Found,
+		let Remote = M!(Take_Ok(Handle.find_remote(&Name), Found, Cause, {
+			Changes.push(format!("{}: {}", Name, Cause));
 
-			Err(Cause) => {
-				Changes.push(format!("{}: {}", Name, Cause));
-
-				continue;
-			},
-		};
+			continue;
+		}));
 
 		let URL = Remote.url().ok().map(|Each| Each.to_string());
 
@@ -224,15 +214,15 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 	// lists it among the remotes. Renaming the section moves the URL and
 	// keeps the `promisor` and `partialclonefilter` keys.
 	for Name in Promisors {
-		let Wanted = match crate::Repository::URL::Normalise::Fn(&Name) {
-			Some(Found) => Found,
-
-			None => {
+		let Wanted = M!(Take_Some_Or(
+			crate::Repository::URL::Normalise::Fn(&Name),
+			Found,
+			{
 				Other += 1;
 
 				continue;
-			},
-		};
+			}
+		));
 
 		if Wanted == Name {
 			Clean += 1;

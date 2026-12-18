@@ -94,11 +94,12 @@ pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
 
 	let Bytes = fs::read(&Target.Path)?;
 
-	let Text = match std::str::from_utf8(&Bytes) {
-		Ok(Text) => Text,
-
-		Err(_) => return Ok(Skipped(Target)),
-	};
+	let Text = M!(Take_Ok_Or(
+		std::str::from_utf8(&Bytes),
+		Text,
+		_,
+		return Ok(Skipped(Target))
+	));
 
 	let Done = Transform(Text);
 
@@ -526,11 +527,11 @@ mod Use {
 
 	/// Whether `Line` opens a `use` block.
 	fn Open(Line:&str) -> bool {
-		let Rest = match Line.trim_start().strip_prefix("use") {
-			Some(Rest) => Rest,
-
-			None => return false,
-		};
+		let Rest = M!(Take_Some_Or(
+			Line.trim_start().strip_prefix("use"),
+			Rest,
+			return false
+		));
 
 		match Rest.chars().next() {
 			Some(Character) => Character.is_whitespace(),
@@ -551,9 +552,9 @@ mod Local {
 	pub fn Line(Line:&str) -> bool {
 		let Trimmed = Line.trim();
 
-		let Some(Rest) = Trimmed.strip_prefix("local") else {
+		let Rest = M!(Let_Some(Trimmed.strip_prefix("local"), Rest, {
 			return false;
-		};
+		}));
 
 		if Rest.is_empty() {
 			return true;
@@ -576,9 +577,9 @@ mod Macro {
 	pub fn Open(Line:&str) -> bool {
 		let Trimmed = Line.trim_end();
 
-		let Some(Rest) = Trimmed.strip_suffix('{') else {
+		let Rest = M!(Let_Some(Trimmed.strip_suffix('{'), Rest, {
 			return false;
-		};
+		}));
 
 		Rest.trim_end().ends_with('!')
 	}
@@ -590,15 +591,15 @@ mod Module {
 	pub fn Open(Line:&str) -> bool {
 		let Trimmed = Line.trim();
 
-		let Some(Rest) = Trimmed.strip_suffix('{') else {
+		let Rest = M!(Let_Some(Trimmed.strip_suffix('{'), Rest, {
 			return false;
-		};
+		}));
 
 		let Rest = Visibility(Rest.trim_end().trim_start());
 
-		let Some(Rest) = Rest.strip_prefix("mod") else {
+		let Rest = M!(Let_Some(Rest.strip_prefix("mod"), Rest, {
 			return false;
-		};
+		}));
 
 		match Rest.chars().next() {
 			Some(Character) => Character.is_whitespace(),
@@ -609,9 +610,9 @@ mod Module {
 
 	/// `Line` without its leading visibility qualifier, or `Line` itself.
 	fn Visibility(Line:&str) -> &str {
-		let Some(Rest) = Line.strip_prefix("pub") else {
+		let Rest = M!(Let_Some(Line.strip_prefix("pub"), Rest, {
 			return Line;
-		};
+		}));
 
 		match Rest.chars().next() {
 			Some('(') => {

@@ -661,11 +661,12 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			}
 
 			// An unsettled or oscillating automaton is a failure, not a report.
-			if !Outcome.Converged {
-				return Err(crate::Runtime::Error::Enum::Refused(format!(
+			M!(Guard(
+				Outcome.Converged,
+				crate::Runtime::Error::Enum::Refused(format!(
 					"the loop did not settle: {Outcome}"
-				)));
-			}
+				))
+			));
 
 			Ok(())
 		},
@@ -995,11 +996,11 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		Some(Enum::Policy { Operation, Write, Out, Check }) => {
 			let LandRoot = Root::Fn()?;
 
-			let Operation = match Operation {
-				Some(Chosen) => Chosen,
-
-				None => crate::Policy::Verb::Enum::Show,
-			};
+			let Operation = M!(Take_Some_Or(
+				Operation,
+				Chosen,
+				crate::Policy::Verb::Enum::Show
+			));
 
 			crate::Policy::Run::Fn(
 				&LandRoot,
@@ -1142,14 +1143,10 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Census { Tree, Out, ByCrate }) => {
-			let Root = match Tree {
-				Some(Path) => Path,
-
-				None => {
-					std::env::current_dir()
-						.map_err(crate::Runtime::Error::Enum::IO)?
-				},
-			};
+			let Root = M!(Take_Some_Or(Tree, Path, {
+				std::env::current_dir()
+					.map_err(crate::Runtime::Error::Enum::IO)?
+			}));
 
 			if ByCrate {
 				let Rows = crate::Census::By_Crate(&Root)
@@ -1315,7 +1312,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			Parsed.Check().map_err(crate::Runtime::Error::Enum::Refused)?;
 
-			let Address = Parsed.Address().unwrap_or_default();
+			let Address = M!(Parsed.Address() |> Default);
 
 			crate::Runtime::Report::Line(
 				::Report::Word::Done,
@@ -1407,11 +1404,12 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 							crate::Runtime::Error::Enum::Refused(Why.Text())
 						})?;
 
-					if !Parsed.Check_Digest() {
-						return Err(crate::Runtime::Error::Enum::Refused(
-							"graph digest does not match its text".to_string(),
-						));
-					}
+					M!(Guard(
+						Parsed.Check_Digest(),
+						crate::Runtime::Error::Enum::Refused(
+							"graph digest does not match its text".to_string()
+						)
+					));
 
 					Parsed
 						.Validate()
@@ -1555,11 +1553,11 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				false => {},
 			}
 
-			let Operation = match Operation {
-				Some(Chosen) => Chosen,
-
-				None => crate::Update::Verb::Enum::Apply,
-			};
+			let Operation = M!(Take_Some_Or(
+				Operation,
+				Chosen,
+				crate::Update::Verb::Enum::Apply
+			));
 
 			crate::Update::Run::Fn(
 				&LandRoot, &Resolved, Operation, Ecosystem, DryRun, Install,
@@ -1592,11 +1590,11 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		Some(Enum::Documentation { Operation, Only, DryRun }) => {
 			let LandRoot = Root::Fn()?;
 
-			let Operation = match Operation {
-				Some(Chosen) => Chosen,
-
-				None => crate::Documentation::Verb::Enum::Render,
-			};
+			let Operation = M!(Take_Some_Or(
+				Operation,
+				Chosen,
+				crate::Documentation::Verb::Enum::Render
+			));
 
 			crate::Documentation::Run::Fn(&LandRoot, Operation, &Only, DryRun)
 		},

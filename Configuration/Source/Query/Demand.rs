@@ -136,7 +136,12 @@ enum Lowered {
 
 /// Serialise a refusal so the tracked function can carry it.
 fn Refused(Reason:String) -> String {
-		M!(Take_Ok_Or(serde_json::to_string(&Lowered::Refused(Reason)), It, Cause, format!("{{\"Refused\":\"{}\"}}", Cause)))
+	M!(Take_Ok_Or(
+		serde_json::to_string(&Lowered::Refused(Reason)),
+		It,
+		Cause,
+		format!("{{\"Refused\":\"{}\"}}", Cause)
+	))
 }
 
 /// Lower one pinned source into a behavioral projection.
@@ -182,7 +187,12 @@ fn Lower(
 
 	// `Extract::Fn` stamps the projection's own fingerprint, so there is no
 	// second hashing pass here: one kernel, one identity.
-	M!(Take_Ok_Or(serde_json::to_string(&Lowered::Projection(Projection)), It, Cause, Refused(Cause.to_string())))
+	M!(Take_Ok_Or(
+		serde_json::to_string(&Lowered::Projection(Projection)),
+		It,
+		Cause,
+		Refused(Cause.to_string())
+	))
 }
 
 impl Session {
@@ -198,11 +208,11 @@ impl Session {
 			},
 		}
 
-		let Revision =		M!(Take_Ok(Oid::from_str(Revision), It, Cause, {
+		let Revision = M!(Take_Ok(Oid::from_str(Revision), It, Cause, {
 			return Err(Cause.to_string());
 		}));
 
-		let Repository =		M!(Take_Ok(Repository::open(Editor), It, Cause, {
+		let Repository = M!(Take_Ok(Repository::open(Editor), It, Cause, {
 			return Err(format!("{}: {}", Editor.display(), Cause));
 		}));
 
@@ -252,17 +262,23 @@ impl Session {
 			false => {},
 		}
 
-		let Commit =		M!(Take_Ok(self.Repository.find_commit(self.Revision), It, Cause, {
+		let Commit = M!(Take_Ok(
+			self.Repository.find_commit(self.Revision),
+			It,
+			Cause,
+			{
+				return Err(Cause.to_string());
+			}
+		));
+
+		let Tree = M!(Take_Ok(Commit.tree(), It, Cause, {
 			return Err(Cause.to_string());
 		}));
 
-		let Tree =		M!(Take_Ok(Commit.tree(), It, Cause, {
-			return Err(Cause.to_string());
-		}));
-
-		let Entry =		M!(Take_Ok(Tree.get_path(Path::new(Locator)), It, Cause, {
-			return Err(format!("{}: {}", Locator, Cause));
-		}));
+		let Entry =
+			M!(Take_Ok(Tree.get_path(Path::new(Locator)), It, Cause, {
+				return Err(format!("{}: {}", Locator, Cause));
+			}));
 
 		match Entry.filemode() {
 			0o100644 | 0o100755 => {},
@@ -275,9 +291,10 @@ impl Session {
 			},
 		}
 
-		let Blob =		M!(Take_Ok(self.Repository.find_blob(Entry.id()), It, Cause, {
-			return Err(Cause.to_string());
-		}));
+		let Blob =
+			M!(Take_Ok(self.Repository.find_blob(Entry.id()), It, Cause, {
+				return Err(Cause.to_string());
+			}));
 
 		match Blob.size() <= 8 * 1024 * 1024 {
 			true => {},
@@ -357,10 +374,14 @@ impl Session {
 			},
 		};
 
-		let Decoded:Lowered =
-			M!(Take_Ok(serde_json::from_str(&Lower(&self.Store, Input)), It, Cause, {
+		let Decoded:Lowered = M!(Take_Ok(
+			serde_json::from_str(&Lower(&self.Store, Input)),
+			It,
+			Cause,
+			{
 				return Err(Cause.to_string());
-			}));
+			}
+		));
 
 		let Projection:Projection = match Decoded {
 			Lowered::Projection(It) => It,
@@ -452,7 +473,7 @@ impl Parse::Visit<()> for NoImports {
 
 /// Read a `Require` document from disk.
 pub fn Load(Path:&Path) -> Result<Request> {
-	let Bytes =	M!(Take_Ok(std::fs::read(Path), It, Cause, {
+	let Bytes = M!(Take_Ok(std::fs::read(Path), It, Cause, {
 		return Err(format!("{}: {}", Path.display(), Cause));
 	}));
 
@@ -467,7 +488,7 @@ pub fn Load(Path:&Path) -> Result<Request> {
 		},
 	}
 
-	let Text =	M!(Take_Ok(std::str::from_utf8(&Bytes), It, Cause, {
+	let Text = M!(Take_Ok(std::str::from_utf8(&Bytes), It, Cause, {
 		return Err(format!("{}: {}", Path.display(), Cause));
 	}));
 

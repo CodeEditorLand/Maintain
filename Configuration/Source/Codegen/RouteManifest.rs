@@ -133,11 +133,12 @@ fn MountainRoutes(LandRoot:&Path) -> Type<Vec<Route::Struct>> {
 
 	let Name = Compile(r#""([A-Za-z$._:]+)""#)?;
 
-	let Entries = match fs::read_dir(&Directory) {
-		Ok(Entries) => Entries,
-
-		Err(_) => return Ok(Vec::new()),
-	};
+	let Entries = M!(Take_Ok_Or(
+		fs::read_dir(&Directory),
+		Entries,
+		_,
+		return Ok(Vec::new())
+	));
 
 	let Paths:Vec<PathBuf> = Entries
 		.filter_map(|Each| Each.ok().map(|Entry| Entry.path()))
@@ -151,11 +152,12 @@ fn MountainRoutes(LandRoot:&Path) -> Type<Vec<Route::Struct>> {
 	let PerFile:Vec<Vec<Route::Struct>> = crate::Runtime::Pool::Fn(
 		&Paths,
 		|At:&PathBuf| -> Type<Vec<Route::Struct>> {
-			let Text = match fs::read_to_string(At) {
-				Ok(Text) => Text,
-
-				Err(_) => return Ok(Vec::new()),
-			};
+			let Text = M!(Take_Ok_Or(
+				fs::read_to_string(At),
+				Text,
+				_,
+				return Ok(Vec::new())
+			));
 
 			let mut Out:Vec<Route::Struct> = Vec::new();
 
@@ -188,23 +190,19 @@ fn StockRoutes(LandRoot:&Path) -> Type<Vec<Route::Struct>> {
 	// it has no tier-2 routes, which is a fact about the tree rather than a
 	// failure. Every other read error is a failure, because swallowing it would
 	// report "no tier-2 routes" for a file that exists and could not be read.
-	let Text = match fs::read_to_string(&At) {
-		Ok(Text) => Text,
+	let Text = M!(Take_Ok(fs::read_to_string(&At), Text, Cause, {
+		match Cause.kind() {
+			std::io::ErrorKind::NotFound => return Ok(Vec::new()),
 
-		Err(Cause) => {
-			match Cause.kind() {
-				std::io::ErrorKind::NotFound => return Ok(Vec::new()),
-
-				_ => {
-					return Err(Enum::Manifest(format!(
-						"{}: {}",
-						At.display(),
-						Cause
-					)));
-				},
-			}
-		},
-	};
+			_ => {
+				return Err(Enum::Manifest(format!(
+					"{}: {}",
+					At.display(),
+					Cause
+				)));
+			},
+		}
+	}));
 
 	let Direct =
 		Compile(r"^export (?:function|const|class) ([A-Z][A-Za-z0-9]+)")?;
@@ -264,11 +262,12 @@ fn FallbackRoutes(LandRoot:&Path) -> Type<Vec<Route::Struct>> {
 	let PerFile:Vec<Vec<Route::Struct>> = crate::Runtime::Pool::Fn(
 		&Found.Paths,
 		|At:&PathBuf| -> Type<Vec<Route::Struct>> {
-			let Text = match fs::read_to_string(At) {
-				Ok(Text) => Text,
-
-				Err(_) => return Ok(Vec::new()),
-			};
+			let Text = M!(Take_Ok_Or(
+				fs::read_to_string(At),
+				Text,
+				_,
+				return Ok(Vec::new())
+			));
 
 			let mut Out:Vec<Route::Struct> = Vec::new();
 
@@ -504,17 +503,13 @@ fn Relative(LandRoot:&Path, At:&Path) -> String {
 
 /// Whether the bytes on disk differ from the bytes a run would write.
 fn Differs(At:&Path, Bytes:&[u8]) -> Type<bool> {
-	let Existing = match fs::read(At) {
-		Ok(Existing) => Existing,
+	let Existing = M!(Take_Ok(fs::read(At), Existing, Cause, {
+		match Cause.kind() {
+			std::io::ErrorKind::NotFound => Vec::new(),
 
-		Err(Cause) => {
-			match Cause.kind() {
-				std::io::ErrorKind::NotFound => Vec::new(),
-
-				_ => return Err(Enum::IO(Cause)),
-			}
-		},
-	};
+			_ => return Err(Enum::IO(Cause)),
+		}
+	}));
 
 	Ok(Existing != Bytes)
 }

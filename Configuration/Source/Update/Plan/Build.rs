@@ -444,31 +444,27 @@ fn CargoWrites(
 
 	Out:&mut Struct,
 ) {
-	let File = match Cargo::Fn(&Target.Path) {
-		Ok(File) => File,
+	let File = M!(Take_Ok(Cargo::Fn(&Target.Path), File, _, {
+		Record(Resolved, Target, "*", false, Out);
 
-		Err(_) => {
-			Record(Resolved, Target, "*", false, Out);
-
-			return;
-		},
-	};
+		return;
+	}));
 
 	for Entry in &File.Entries {
-		let Some(Version) = Entry.Version.as_deref() else {
+		let Version = M!(Let_Some(Entry.Version.as_deref(), Version, {
 			continue;
-		};
+		}));
 
 		if Record(Resolved, Target, &Entry.Name, true, Out) {
 			// A vendored refusal lands here too, so the write is gated
 			// on the manifest sitting outside `Dependency/`, and on a
 			// mode whose tool actually rewrote the file.
 			if Resolved.Mode == Mode::Enum::Latest && !Target.Dependent {
-				let Restored = match Bare::Fn(Version) {
-					Some(Found) => Found,
-
-					None => Version.to_string(),
-				};
+				let Restored = M!(Take_Some_Or(
+					Bare::Fn(Version),
+					Found,
+					Version.to_string()
+				));
 
 				Out.Actions.push(Action::Enum::Write {
 					Ecosystem:Kind::Enum::Cargo,
@@ -523,11 +519,7 @@ fn Pin(
 		return;
 	}
 
-	let Locked = match Versions.get(&Entry.Name) {
-		Some(Found) => Found,
-
-		None => return,
-	};
+	let Locked = M!(Take_Some_Or(Versions.get(&Entry.Name), Found, return));
 
 	if Bare::Fn(Version).as_deref() == Some(Locked.as_str()) {
 		return;
@@ -559,10 +551,10 @@ fn Governed(
 
 	Out:&mut Struct,
 ) {
-	let Latest = match Resolved.Registry.EffectiveLatest.get(&Entry.Name) {
-		Some(Found) => Found,
-
-		None => {
+	let Latest = M!(Take_Some_Or(
+		Resolved.Registry.EffectiveLatest.get(&Entry.Name),
+		Found,
+		{
 			Out.Notes.push(Note::Struct {
 				Text:format!(
 					"{}: chain dependency with no effectiveLatest - manifest \
@@ -572,8 +564,8 @@ fn Governed(
 			});
 
 			return;
-		},
-	};
+		}
+	));
 
 	if Bare::Fn(Version).as_deref() == Some(Latest.as_str()) {
 		return;
@@ -630,9 +622,9 @@ fn NPMWrites(
 		return;
 	}
 
-	let Some(Package) = Package else {
+	let Package = M!(Let_Some(Package, Package, {
 		return;
-	};
+	}));
 
 	// `ncu` writes the versions it resolves, so the only decision left
 	// here is which packages the policy refuses to let it move.

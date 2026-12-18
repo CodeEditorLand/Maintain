@@ -59,11 +59,12 @@ pub fn Declare(
 
 	let Bytes = M!(serde_json::to_vec(&Claim) |> Text)?;
 
-	let Database = match Database::Type::Open(Store) {
-		Ok(Each) => Each,
-
-		Err(_) => M!(Database::Type::Fn(Store) |> Text)?,
-	};
+	let Database = M!(Take_Ok_Or(
+		Database::Type::Open(Store),
+		Each,
+		_,
+		M!(Database::Type::Fn(Store) |> Text)?
+	));
 
 	M!(Database.Write(Table::Claim, &Claim.Key(), Bytes.as_slice()) |> Text)?;
 
@@ -72,9 +73,7 @@ pub fn Declare(
 
 /// Every declared subscription.
 pub fn All(Store:&Path) -> Result<Vec<Store::Claim::Type>, String> {
-	if !Store.is_file() {
-		return Err(format!("store absent: `{}`", Store.display()));
-	}
+	M!(Guard(Store.is_file(), format!("store absent: `{}`", Store.display())));
 
 	let Store_ = M!(ReadOnly::Type::Open(Store) |> Text)?;
 
@@ -158,15 +157,15 @@ pub fn Declare_Notices(Store:&Path, Root:&Path) -> Result<usize, String> {
 			continue;
 		};
 
-		let Some(Start) = Text.find("StoreNotice::Notice!") else {
+		let Start = M!(Let_Some(Text.find("StoreNotice::Notice!"), Start, {
 			continue;
-		};
+		}));
 
 		let Rest = &Text[Start..];
 
-		let Some(End) = Rest.find('}') else {
+		let End = M!(Let_Some(Rest.find('}'), End, {
 			continue;
-		};
+		}));
 
 		let Block = &Rest[..End];
 
@@ -184,19 +183,19 @@ pub fn Declare_Notices(Store:&Path, Root:&Path) -> Result<usize, String> {
 			_ => continue,
 		};
 
-		let Some(Need) = Block.find("Needs:") else {
+		let Need = M!(Let_Some(Block.find("Needs:"), Need, {
 			continue;
-		};
+		}));
 
 		let Tail = &Block[Need..];
 
-		let Some(Open) = Tail.find('[') else {
+		let Open = M!(Let_Some(Tail.find('['), Open, {
 			continue;
-		};
+		}));
 
-		let Some(Close) = Tail.find(']') else {
+		let Close = M!(Let_Some(Tail.find(']'), Close, {
 			continue;
-		};
+		}));
 
 		let List = &Tail[Open + 1..Close];
 
@@ -205,9 +204,9 @@ pub fn Declare_Notices(Store:&Path, Root:&Path) -> Result<usize, String> {
 		while let Some(Open) = Rest.find('(') {
 			let After = &Rest[Open + 1..];
 
-			let Some(Close) = After.find(')') else {
+			let Close = M!(Let_Some(After.find(')'), Close, {
 				break;
-			};
+			}));
 
 			let Inner = &After[..Close];
 

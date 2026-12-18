@@ -103,11 +103,7 @@ fn Walk(Root:&Path) -> Vec<PathBuf> {
 			continue;
 		}
 
-		let Entries = match fs::read_dir(&Dir) {
-			Ok(Entries) => Entries,
-
-			Err(_) => continue,
-		};
+		let Entries = M!(Take_Ok_Or(fs::read_dir(&Dir), Entries, _, continue));
 
 		for Entry in Entries.flatten() {
 			let Name = Entry.file_name();
@@ -247,17 +243,19 @@ fn Reconcile(
 
 	Document:&mut Document,
 ) -> Type<(Vec<String>, Vec<String>)> {
-	let Handle = match git2::Repository::open(At) {
-		Ok(Found) => Found,
+	let Handle = M!(Take_Ok_Or(
+		git2::Repository::open(At),
+		Found,
+		_,
+		return Ok((Vec::new(), Vec::new()))
+	));
 
-		Err(_) => return Ok((Vec::new(), Vec::new())),
-	};
-
-	let Index = match Handle.index() {
-		Ok(Found) => Found,
-
-		Err(_) => return Ok((Vec::new(), Vec::new())),
-	};
+	let Index = M!(Take_Ok_Or(
+		Handle.index(),
+		Found,
+		_,
+		return Ok((Vec::new(), Vec::new()))
+	));
 
 	let Declared:BTreeSet<String> = Document
 		.Sections
@@ -285,14 +283,14 @@ fn Reconcile(
 			continue;
 		}
 
-		let Some(Url) = URL(&Handle, At, &Path) else {
+		let Url = M!(Let_Some(URL(&Handle, At, &Path), Url, {
 			Warnings.push(format!(
 				"{} has no recorded URL - section not added",
 				Path
 			));
 
 			continue;
-		};
+		}));
 
 		let mut Keys:Vec<(String, String)> = vec![
 			("path".to_string(), Path.clone()),
@@ -396,12 +394,12 @@ fn Parse(Text:&str) -> Type<Document> {
 			None => {},
 		}
 
-		let Some(Current) = Out.Sections.last_mut() else {
+		let Current = M!(Let_Some(Out.Sections.last_mut(), Current, {
 			return Err(Enum::Manifest(format!(
 				"gitmodules: '{}' outside a section",
 				Trimmed
 			)));
-		};
+		}));
 
 		let (Key, Value) = match Trimmed.split_once('=') {
 			Some((Key, Value)) => {

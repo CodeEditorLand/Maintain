@@ -234,11 +234,11 @@ impl Parse::Visit<Found> for Extractor<'_> {
 
 						ast::Declaration::VariableDeclaration(Declaration) => {
 							for Each in &Declaration.declarations {
-								let Declared = match Decorator(Each) {
-									Some(Declared) => Declared,
-
-									None => continue,
-								};
+								let Declared = M!(Take_Some_Or(
+									Decorator(Each),
+									Declared,
+									continue
+								));
 
 								match Declared.Name == self.Type {
 									true => {
@@ -1024,21 +1024,16 @@ fn Attempt(
 		});
 	}
 
-	let Body = match Definition.Body {
-		Some(Body) => Body,
-
-		None => {
-			return (
-				Parameter,
-				None,
-				Some(
-					Refusal
-						.unwrap_or_else(|| "operation has no body".to_string()),
-				),
-				Definition.Return.clone(),
-			);
-		},
-	};
+	let Body = M!(Take_Some_Or(Definition.Body, Body, {
+		return (
+			Parameter,
+			None,
+			Some(
+				Refusal.unwrap_or_else(|| "operation has no body".to_string()),
+			),
+			Definition.Return.clone(),
+		);
+	}));
 
 	match Refusal {
 		Some(Reason) => {
@@ -1279,11 +1274,8 @@ impl Parse::Visit<Vec<Import>> for Imports {
 				|> Map(|Each| Each.to_string())
 				|> Default);
 
-			let Specifiers = match &Declaration.specifiers {
-				Some(Specifiers) => Specifiers,
-
-				None => continue,
-			};
+			let Specifiers =
+				M!(Take_Some_Or(&Declaration.specifiers, Specifiers, continue));
 
 			for Each in Specifiers {
 				let Specifier = match Each {
@@ -1510,13 +1502,7 @@ fn TypeName(
 
 	Known:&[Type],
 ) -> String {
-	let Annotated = match Annotated {
-		Some(Each) => Each,
-
-		None => {
-			return "Any".to_string();
-		},
-	};
+	let Annotated = M!(Take_Some_Or(Annotated, Each, return "Any".to_string()));
 
 	TypeOf(&Annotated.type_annotation, Selected, Site, Known)
 }

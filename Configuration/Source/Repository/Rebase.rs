@@ -89,7 +89,12 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	let mut Failed = 0usize;
 
 	for Each in &Tree {
-		let Handle = M!(Take_Ok_Or(git2::Repository::open(&Each.Path), Found, _, continue));
+		let Handle = M!(Take_Ok_Or(
+			git2::Repository::open(&Each.Path),
+			Found,
+			_,
+			continue
+		));
 
 		if Handle.find_branch(Patch, git2::BranchType::Local).is_err() {
 			Skipped += 1;
@@ -347,10 +352,15 @@ fn Replay(
 		Base = M!(Handle
 			.commit(
 				None,
+
 				&Commit.author(),
+
 				&Signature,
+
 				M!(Commit.message() |> Default),
+
 				&Object,
+
 				&[&Parent],
 			)
 			|> Context("commit"))?;

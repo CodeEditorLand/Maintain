@@ -394,11 +394,12 @@ pub(crate) fn Dispatch(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-	let Form =	M!(Take_Some_Or(crate::REPL::Commands::Classify(Words[0]), Each, {
-		println!("unknown command `{}`; type `help`", Words[0]);
+	let Form =
+		M!(Take_Some_Or(crate::REPL::Commands::Classify(Words[0]), Each, {
+			println!("unknown command `{}`; type `help`", Words[0]);
 
-		return Ok(());
-	}));
+			return Ok(());
+		}));
 
 	match Form {
 		crate::REPL::Commands::Form::Quit
@@ -773,11 +774,15 @@ pub(crate) fn Dispatch(
 
 			let Rows = M!(Store::Port::Read(&Path) |> Default);
 
-			let One = M!(Let_Some(Rows.iter().find(|Each| Each.Id == Words[1]), One, {
-				println!("port `{}` is absent", Words[1]);
+			let One = M!(Let_Some(
+				Rows.iter().find(|Each| Each.Id == Words[1]),
+				One,
+				{
+					println!("port `{}` is absent", Words[1]);
 
-				return Ok(());
-			}));
+					return Ok(());
+				}
+			));
 
 			println!(
 				"{} hooks={} machine={} contract={}",
@@ -990,11 +995,15 @@ pub(crate) fn Dispatch(
 
 			let Rows = M!(Store::Candidate::Read(&Path) |> Default);
 
-			let One = M!(Let_Some(Rows.iter().find(|Each| Each.Id == Words[1]), One, {
-				println!("candidate `{}` is absent", Words[1]);
+			let One = M!(Let_Some(
+				Rows.iter().find(|Each| Each.Id == Words[1]),
+				One,
+				{
+					println!("candidate `{}` is absent", Words[1]);
 
-				return Ok(());
-			}));
+					return Ok(());
+				}
+			));
 
 			println!(
 				"{} status={} kind={} subject={} score={} why={} evidence={} \
@@ -1039,11 +1048,15 @@ pub(crate) fn Dispatch(
 
 			let Rows = M!(Store::Tool::Read(&Path) |> Default);
 
-			let One = M!(Let_Some(Rows.iter().find(|Each| Each.Id == Words[1]), One, {
-				println!("tool `{}` is absent", Words[1]);
+			let One = M!(Let_Some(
+				Rows.iter().find(|Each| Each.Id == Words[1]),
+				One,
+				{
+					println!("tool `{}` is absent", Words[1]);
 
-				return Ok(());
-			}));
+					return Ok(());
+				}
+			));
 
 			println!(
 				"{} digest={} reads={} writes={} gate={}",
@@ -1081,11 +1094,15 @@ pub(crate) fn Dispatch(
 
 			let Rows = M!(Store::Session::Read(&Path) |> Default);
 
-			let One = M!(Let_Some(Rows.iter().find(|Each| Each.Id == Words[1]), One, {
-				println!("session `{}` is absent", Words[1]);
+			let One = M!(Let_Some(
+				Rows.iter().find(|Each| Each.Id == Words[1]),
+				One,
+				{
+					println!("session `{}` is absent", Words[1]);
 
-				return Ok(());
-			}));
+					return Ok(());
+				}
+			));
 
 			println!(
 				"{} started={} ended={} revision={} selection={}",
@@ -1199,11 +1216,15 @@ pub(crate) fn Dispatch(
 
 			let Rows = M!(Store::Tree::Read(&Path) |> Default);
 
-			let One = M!(Let_Some(Rows.iter().find(|Each| Each.Id == Words[1]), One, {
-				println!("tree `{}` is absent", Words[1]);
+			let One = M!(Let_Some(
+				Rows.iter().find(|Each| Each.Id == Words[1]),
+				One,
+				{
+					println!("tree `{}` is absent", Words[1]);
 
-				return Ok(());
-			}));
+					return Ok(());
+				}
+			));
 
 			println!(
 				"{} element={} prefixes={} services={} channels={} proxies={} \
@@ -1248,11 +1269,15 @@ pub(crate) fn Dispatch(
 
 			let Rows = M!(Store::Adapter::Read(&Path) |> Default);
 
-			let One = M!(Let_Some(Rows.iter().find(|Each| Each.Id == Words[1]), One, {
-				println!("adapter `{}` is absent", Words[1]);
+			let One = M!(Let_Some(
+				Rows.iter().find(|Each| Each.Id == Words[1]),
+				One,
+				{
+					println!("adapter `{}` is absent", Words[1]);
 
-				return Ok(());
-			}));
+					return Ok(());
+				}
+			));
 
 			println!(
 				"{} element={} root={} phases={} derive={} gate={} metric={} \
@@ -1277,11 +1302,15 @@ pub(crate) fn Dispatch(
 
 			let Rows = Store::Capability::Read(&Path)?;
 
-			let One = M!(Let_Some(Rows.iter().find(|Each| Each.Id == Words[1]), One, {
-				println!("capability `{}` is absent", Words[1]);
+			let One = M!(Let_Some(
+				Rows.iter().find(|Each| Each.Id == Words[1]),
+				One,
+				{
+					println!("capability `{}` is absent", Words[1]);
 
-				return Ok(());
-			}));
+					return Ok(());
+				}
+			));
 
 			let Rail = M!(Store::Rail::Read(&Path) |> Default);
 
@@ -2210,11 +2239,15 @@ pub(crate) fn Dispatch(
 
 			let Rows = M!(Store::Feature::Read(&Path) |> Default);
 
-			let One = M!(Let_Some(Rows.iter().find(|Each| Each.Id == Words[1]), One, {
-				println!("feature `{}` is absent", Words[1]);
+			let One = M!(Let_Some(
+				Rows.iter().find(|Each| Each.Id == Words[1]),
+				One,
+				{
+					println!("feature `{}` is absent", Words[1]);
 
-				return Ok(());
-			}));
+					return Ok(());
+				}
+			));
 
 			let Rails = M!(Store::Rail::Read(&Path) |> Default);
 
@@ -3290,9 +3323,13 @@ fn Notices(Root:&std::path::Path) -> Vec<(String, Vec<(String, String)>)> {
 
 							let After_From = &After[Comma + 1..];
 
-							let Close_Paren = M!(Let_Some(After_From.find(')'), Close_Paren, {
-								break;
-							}));
+							let Close_Paren = M!(Let_Some(
+								After_From.find(')'),
+								Close_Paren,
+								{
+									break;
+								}
+							));
 
 							let Kind = After_From[..Close_Paren]
 								.trim()

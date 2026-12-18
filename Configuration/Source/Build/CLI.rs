@@ -123,17 +123,13 @@ fn Build(
 	// Resolve the profile name, following an alias when the file has one.
 	let Resolved = Alias(Name, Config);
 
-	let Entry = match Config.Profiles.get(&Resolved) {
-		Some(Found) => Found,
-
-		None => {
-			return Err(Enum::Refused(format!(
-				"Profile '{}' not found. Available profiles: {}",
-				Resolved,
-				Config.Profiles.keys().cloned().collect::<Vec<_>>().join(", ")
-			)));
-		},
-	};
+	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
+		return Err(Enum::Refused(format!(
+			"Profile '{}' not found. Available profiles: {}",
+			Resolved,
+			Config.Profiles.keys().cloned().collect::<Vec<_>>().join(", ")
+		)));
+	}));
 
 	// Print the build header.
 	Header(&Resolved, Entry);
@@ -158,15 +154,15 @@ fn Build(
 	// Resolve the constraints the profile asks for when it declares features.
 	// The workbench names the host and the flags decide the constraints; a
 	// profile without features has no host, so no desired row is resolved.
-	let Workbench = Entry.Workbench.clone().unwrap_or_default();
+	let Workbench = M!(Entry.Workbench.clone() |> Default);
 
-	let mut Pairs:Vec<(String, bool)> = Entry
+	let mut Pairs:Vec<(String, bool)> = M!(Entry
 		.Features
 		.as_ref()
 		.map(|Each| {
 			Each.iter().map(|(Key, Value)| (Key.clone(), *Value)).collect()
 		})
-		.unwrap_or_default();
+		|> Default);
 
 	Pairs.sort_by(|Left, Right| Left.0.cmp(&Right.0));
 
@@ -672,16 +668,12 @@ fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
 fn Show(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 	let Resolved = Alias(Name, Config);
 
-	let Entry = match Config.Profiles.get(&Resolved) {
-		Some(Found) => Found,
-
-		None => {
-			return Err(Enum::Refused(format!(
-				"Profile '{}' not found.",
-				Resolved
-			)));
-		},
-	};
+	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
+		return Err(Enum::Refused(format!(
+			"Profile '{}' not found.",
+			Resolved
+		)));
+	}));
 
 	println!("\nProfile:: {}", Resolved.green());
 
@@ -821,16 +813,12 @@ fn PrintWorkbench(Found:&crate::Configuration::Workbench::Feature::Struct) {
 fn Validate(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 	let Resolved = Alias(Name, Config);
 
-	let Entry = match Config.Profiles.get(&Resolved) {
-		Some(Found) => Found,
-
-		None => {
-			return Err(Enum::Refused(format!(
-				"Profile '{}' not found.",
-				Resolved
-			)));
-		},
-	};
+	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
+		return Err(Enum::Refused(format!(
+			"Profile '{}' not found.",
+			Resolved
+		)));
+	}));
 
 	println!("\nValidating Profile:: {}", Resolved.green());
 
@@ -947,16 +935,12 @@ fn Resolve(
 ) -> Type<()> {
 	let Resolved = Alias(Name, Config);
 
-	let Entry = match Config.Profiles.get(&Resolved) {
-		Some(Found) => Found,
-
-		None => {
-			return Err(Enum::Refused(format!(
-				"Profile '{}' not found.",
-				Resolved
-			)));
-		},
-	};
+	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
+		return Err(Enum::Refused(format!(
+			"Profile '{}' not found.",
+			Resolved
+		)));
+	}));
 
 	println!("\nResolved Profile:: {}", Resolved.green());
 
@@ -1330,7 +1314,7 @@ fn Server(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 
 	let Knowledge = Root.join("Target/Knowledge.redb");
 
-	let Variant = Environment.get("Product").cloned().unwrap_or_default();
+	let Variant = M!(Environment.get("Product").cloned() |> Default);
 
 	let Need = Store::Poll::Need { From:"Rest", Kind:"Tree", Variant:&Variant };
 

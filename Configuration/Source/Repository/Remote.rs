@@ -16,6 +16,8 @@
 
 pub mod Fetch;
 
+pub mod Head;
+
 pub mod Push;
 
 pub mod URL;

@@ -265,17 +265,15 @@ fn Visible(Member:&Store::Schema::Member) -> bool {
 /// rows, the `Editor` plan pilot (lowered types as Rust structs plus
 /// operation comments).
 fn Contract(Context:&Context) -> Result<Outcome, String> {
-	let Boundaries =
-		Store::Boundary::Read(&Context.Knowledge).unwrap_or_default();
+	let Boundaries = M!(Store::Boundary::Read(&Context.Knowledge) |> Default);
 
-	let Schema_Ids:Vec<String> = Boundaries
+	let Schema_Ids:Vec<String> = M!(Boundaries
 		.iter()
 		.find(|Each| Each.Service == Context.Service)
 		.map(|Each| Each.Schemas.clone())
-		.unwrap_or_default();
+		|> Default);
 
-	let All_Schemas =
-		Store::Schema::Read(&Context.Knowledge).unwrap_or_default();
+	let All_Schemas = M!(Store::Schema::Read(&Context.Knowledge) |> Default);
 
 	let Own:Vec<&Store::Schema::Type> = All_Schemas
 		.iter()
@@ -367,20 +365,21 @@ fn Contract(Context:&Context) -> Result<Outcome, String> {
 	let Plans = Store::Plan::Read(&Context.Knowledge)
 		.map_err(|Cause| format!("contract refused: {Cause}"))?;
 
-	let Some(Plan) = Plans.iter().find(|Each| Each.Id == "Editor") else {
-		return Err(String::from(
-			"contract refused: plan `Editor` is absent from the store",
-		));
-	};
+	let Plan =
+		M!(Let_Some(Plans.iter().find(|Each| Each.Id == "Editor"), Plan, {
+			return Err(String::from(
+				"contract refused: plan `Editor` is absent from the store",
+			));
+		}));
 
 	let Value:serde_json::Value = serde_json::from_str(&Plan.Text)
 		.map_err(|Cause| format!("contract refused: plan text: {Cause}"))?;
 
-	let Types = Value
+	let Types = M!(Value
 		.pointer("/Module/Type")
 		.and_then(|Each| Each.as_array())
 		.cloned()
-		.unwrap_or_default();
+		|> Default);
 
 	if Types.is_empty() {
 		return Err(String::from(
@@ -401,11 +400,11 @@ fn Contract(Context:&Context) -> Result<Outcome, String> {
 
 		Out.push_str(&format!("pub struct {Name} {{\n"));
 
-		for Field in One
+		for Field in M!(One
 			.get("Field")
 			.and_then(|Each| Each.as_array())
 			.cloned()
-			.unwrap_or_default()
+			|> Default)
 		{
 			let Field_Name =
 				Field.get("Name").and_then(|Each| Each.as_str()).unwrap_or("");
@@ -423,11 +422,11 @@ fn Contract(Context:&Context) -> Result<Outcome, String> {
 
 		Out.push_str("}\n");
 
-		for Operation in One
+		for Operation in M!(One
 			.get("Operation")
 			.and_then(|Each| Each.as_array())
 			.cloned()
-			.unwrap_or_default()
+			|> Default)
 		{
 			let Operation_Name = Operation
 				.get("Name")
@@ -910,14 +909,17 @@ pub fn CLI(
 		))
 	})?;
 
-	let Some(Row) = Services
-		.into_iter()
-		.find(|Each| format!("{}@{}", Each.Id, Each.Module) == Service)
-	else {
-		return Err(crate::Runtime::Error::Enum::Refused(format!(
-			"substitute {Service}: service is not declared in the store"
-		)));
-	};
+	let Row = M!(Let_Some(
+		Services
+			.into_iter()
+			.find(|Each| format!("{}@{}", Each.Id, Each.Module) == Service),
+		Row,
+		{
+			return Err(crate::Runtime::Error::Enum::Refused(format!(
+				"substitute {Service}: service is not declared in the store"
+			)));
+		}
+	));
 
 	let Boundaries = Store::Boundary::Read(&Knowledge).map_err(|Cause| {
 		crate::Runtime::Error::Enum::Refused(format!(
