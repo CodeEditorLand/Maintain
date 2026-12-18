@@ -104,7 +104,8 @@ fn Pascal(Name:&str) -> String {
 	}
 }
 
-/// Declare the closed REPL command grammar: `Form`, `Classify` and `Help`.
+/// Declare the closed REPL command grammar: `Action`, `Form`, `FORMS`,
+/// `Classify` and `Help`.
 #[proc_macro]
 pub fn Closed_Forms(Input:TokenStream) -> TokenStream {
 	let Decl = match syn::parse::<ClosedDecl>(Input) {
@@ -112,6 +113,9 @@ pub fn Closed_Forms(Input:TokenStream) -> TokenStream {
 
 		Err(Why) => return Why.to_compile_error().into(),
 	};
+
+	let Form_Classes:Vec<Ident> =
+		Decl.Forms.iter().map(|Class| Class.Class.clone()).collect();
 
 	let Form_Variants:Vec<Ident> = Decl
 		.Forms
@@ -122,6 +126,62 @@ pub fn Closed_Forms(Input:TokenStream) -> TokenStream {
 				.iter()
 				.map(|(Name, _)| {
 					Ident::new(&Pascal(Name), proc_macro2::Span::call_site())
+				})
+				.collect::<Vec<_>>()
+		})
+		.collect();
+
+	let Form_Rows:Vec<proc_macro2::TokenStream> = Decl
+		.Forms
+		.iter()
+		.flat_map(|Class| {
+			let Class_Ident = &Class.Class;
+
+			Class
+				.Rows
+				.iter()
+				.map(
+					move |(Name, Help)| quote!((#Name, Action::#Class_Ident, #Help)),
+				)
+				.collect::<Vec<_>>()
+		})
+		.collect();
+
+	let Form_Names:Vec<proc_macro2::TokenStream> = Decl
+		.Forms
+		.iter()
+		.flat_map(|Class| {
+			Class
+				.Rows
+				.iter()
+				.map(|(Name, _)| {
+					let Variant = Ident::new(
+						&Pascal(Name),
+						proc_macro2::Span::call_site(),
+					);
+
+					quote! { Form::#Variant => #Name, }
+				})
+				.collect::<Vec<_>>()
+		})
+		.collect();
+
+	let Form_Actions:Vec<proc_macro2::TokenStream> = Decl
+		.Forms
+		.iter()
+		.flat_map(|Class| {
+			let Class_Ident = &Class.Class;
+
+			Class
+				.Rows
+				.iter()
+				.map(move |(Name, _)| {
+					let Variant = Ident::new(
+						&Pascal(Name),
+						proc_macro2::Span::call_site(),
+					);
+
+					quote! { Form::#Variant => Action::#Class_Ident, }
 				})
 				.collect::<Vec<_>>()
 		})
@@ -146,6 +206,27 @@ pub fn Closed_Forms(Input:TokenStream) -> TokenStream {
 		})
 		.collect();
 
+	let Class_Consts:Vec<proc_macro2::TokenStream> = Decl
+		.Forms
+		.iter()
+		.map(|Class| {
+			let Const = Ident::new(
+				&format!("FORMS_{}", Class.Class.to_string().to_uppercase()),
+				proc_macro2::Span::call_site(),
+			);
+
+			let Rows_Tokens:Vec<proc_macro2::TokenStream> = Class
+				.Rows
+				.iter()
+				.map(|(Name, Help)| quote!((#Name, #Help)))
+				.collect();
+
+			quote! {
+				pub const #Const:&[(&str, &str)] = &[#(#Rows_Tokens),*];
+			}
+		})
+		.collect();
+
 	let Form_Help:Vec<proc_macro2::TokenStream> = Decl
 		.Forms
 		.iter()
@@ -162,9 +243,40 @@ pub fn Closed_Forms(Input:TokenStream) -> TokenStream {
 
 	quote! {
 		#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+		pub enum Action {
+			#(#Form_Classes),*
+		}
+
+		impl Action {
+			pub fn Name(self) -> &'static str {
+				match self {
+					#(Action::#Form_Classes => stringify!(#Form_Classes)),*
+				}
+			}
+		}
+
+		#[derive(Clone, Copy, PartialEq, Eq, Debug)]
 		pub enum Form {
 			#(#Form_Variants),*
 		}
+
+		impl Form {
+			pub fn Name(self) -> &'static str {
+				match self {
+					#(#Form_Names)*
+				}
+			}
+
+			pub fn Action(self) -> Action {
+				match self {
+					#(#Form_Actions)*
+				}
+			}
+		}
+
+		pub const FORMS:&[(&str, Action, &str)] = &[#(#Form_Rows),*];
+
+		#(#Class_Consts)*
 
 		pub fn Classify(Form:&str) -> Option<Form> {
 			match Form {
@@ -172,6 +284,10 @@ pub fn Closed_Forms(Input:TokenStream) -> TokenStream {
 
 				_ => None,
 			}
+		}
+
+		pub fn Has(Form:&str) -> bool {
+			Classify(Form).is_some()
 		}
 
 		pub fn Help() -> String {
