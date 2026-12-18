@@ -52,4 +52,8 @@ pub enum Enum {
 	/// Emit the Cocoon and Wind tier mirrors from one capability table.
 	#[value(name = "Tier")]
 	Tier,
+
+	/// Emit the Cocoon Node fs → Mountain channel table.
+	#[value(name = "NodeShim")]
+	NodeShim,
 }

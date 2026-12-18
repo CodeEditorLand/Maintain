@@ -31,6 +31,8 @@ pub mod Emit;
 
 pub mod Identity;
 
+pub mod NodeShim;
+
 pub mod Product;
 
 pub mod Reconcile;
