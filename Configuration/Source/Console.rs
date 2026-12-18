@@ -2136,6 +2136,84 @@ pub(crate) fn Dispatch(
 			}
 		},
 
+		crate::Console::Commands::Form::Derive => {
+			let Rows = Store::Feature::Derive(&Path)?;
+
+			let Count = Store::Feature::Write(&Path, &Rows)?;
+
+			println!(
+				"derive features -> {} row(s) written from {} derived",
+				Count,
+				Rows.len()
+			);
+		},
+
+		crate::Console::Commands::Form::Gate => {
+			let Filter = Words.get(1).cloned();
+
+			let Diagnostics:Vec<_> = Store::Check::Run(&Path)?
+				.into_iter()
+				.filter(|Each| {
+					match Filter {
+						Some(Id) => Each.Check == Id,
+
+						None => true,
+					}
+				})
+				.collect();
+
+			if Diagnostics.is_empty() {
+				println!("gate: ok: checks passed");
+			} else {
+				for Each in &Diagnostics {
+					println!(
+						"gate: {}[{}]: {} at {}",
+						Each.Severity.to_lowercase(),
+						Each.Check,
+						Each.Message,
+						Each.Subject
+					);
+				}
+
+				println!("gate: {} diagnostic(s)", Diagnostics.len());
+			}
+		},
+
+		crate::Console::Commands::Form::Rail => {
+			if Words.len() < 3 {
+				println!("usage: rail <id> <On|Off>");
+
+				return Ok(());
+			}
+
+			let Existing = Store::Rail::Read(&Path)?;
+
+			let mut Row = match Existing.iter().find(|Each| Each.Id == Words[1]) {
+				Some(Found) => Found.clone(),
+
+				None => Store::Rail::Type {
+					Id:Words[1].clone(),
+
+					State:String::new(),
+
+					Seq:0,
+
+					Digest:String::new(),
+				},
+			};
+
+			Row.State = Words[2].clone();
+
+			Row.Seq += 1;
+
+			let Count = Store::Rail::Write(&Path, &[Row])?;
+
+			println!(
+				"rail {} -> {} ({} row(s) written)",
+				Words[1], Words[2], Count
+			);
+		},
+
 		crate::Console::Commands::Form::Diagnostics => {
 			let Rows = Store::Check::Read_Diagnostics(&Path)?;
 
@@ -2309,7 +2387,33 @@ pub(crate) fn Dispatch(
 			match Store::Reducer::Run(&Path, Words[1]) {
 				Ok(Message) => println!("{Message}"),
 
-				Err(Why) => println!("refused: {Why}"),
+				Err(Why) => {
+					let Element = Store::Reducer::Read(&Path)
+						.ok()
+						.and_then(|Rows| {
+							Rows.into_iter()
+								.find(|Each| Each.Id == Words[1])
+								.map(|Each| Each.Element)
+						});
+
+					match Element.as_deref() {
+						Some("Rest") => {
+							match Rest_Reducer(Words[1]) {
+								Ok(Message) => println!("{Message}"),
+
+								Err(External) => {
+									println!(
+										"refused: {Why} (external: {External})"
+									);
+								},
+							}
+						},
+
+						_ => {
+							println!("refused: {Why}");
+						},
+					}
+				},
 			}
 		},
 
@@ -2803,6 +2907,30 @@ pub(crate) fn Dispatch(
 			);
 		},
 
+		crate::Console::Commands::Form::Dispatch => {
+			let Cap = Words
+				.get(1)
+				.and_then(|Each| Each.parse::<u32>().ok())
+				.unwrap_or(8);
+
+			let Outcome = crate::Knowledge::Dispatch::Fn(&Path, Cap)?;
+
+			println!(
+				"dispatch	{} round(s), {} producer(s) ran, {} claim(s) waiting",
+				Outcome.Rounds,
+				Outcome.Ran.len(),
+				Outcome.Waiting.len()
+			);
+
+			for Each in &Outcome.Ran {
+				println!("  ran      {Each}");
+			}
+
+			for Each in &Outcome.Waiting {
+				println!("  waiting  {Each}");
+			}
+		},
+
 		crate::Console::Commands::Form::References => {
 			let Filter = Words.get(1).cloned();
 
@@ -3074,6 +3202,8 @@ pub(crate) mod Commands {
 
 				"explore" => "poll every claim, then run one round (Round::Advance)",
 
+				"dispatch" => "run the producer builds the claims say are needed: dispatch [cap]",
+
 				"references" => "Reference rows: id, source, concepts, family (optional family filter)",
 
 				"families" => "every family descriptor: name, title, rows, keys mode",
@@ -3178,6 +3308,11 @@ pub(crate) mod Commands {
 			),
 
 			Write(
+				"derive" => "derive Feature rows from capabilities, routes and schemas and write them (Feature::Derive)",
+
+				"gate" => "run the store checks as a landing gate: gate [check-id]",
+
+				"rail" => "write one rail state: rail <id> <On|Off>",
 			),
 
 			Code(
@@ -3229,6 +3364,52 @@ fn Claims(
 
 fn Help() {
 	print!("{}", Commands::Help());
+}
+
+/// Run a Rest reducer through the Rest binary, which links Rest's own
+/// handlers. Maintain does not depend on Rest, so the Console reaches a
+/// Rest-owned reducer by running the verb that owns the work.
+fn Rest_Reducer(Id:&str) -> Result<String, String> {
+	let Verb = match Id {
+		"Rest/Scan" => "facts",
+
+		"Rest/Model" => "model",
+
+		Other => {
+			return Err(format!("no external verb for `{Other}`"));
+		},
+	};
+
+	let Root = crate::Runtime::Root::Fn()
+		.map_err(|Error| format!("Land root unresolved: {Error:?}"))?;
+
+	let Candidates = ["Target/debug/Rest", "Target/release/Rest"];
+
+	let Binary = Candidates
+		.iter()
+		.map(|Relative| Root.join(Relative))
+		.find(|Path| Path.is_file())
+		.ok_or_else(|| {
+			String::from("no Rest binary under Target/debug or Target/release")
+		})?;
+
+	let Output = std::process::Command::new(&Binary)
+		.arg(Verb)
+		.output()
+		.map_err(|Error| format!("Rest {Verb} failed to start: {Error}"))?;
+
+	match Output.status.success() {
+		true => Ok(format!(
+			"derive {Id} -> Rest {Verb} ran ({} byte(s) of output)",
+			Output.stdout.len()
+		)),
+
+		false => Err(format!(
+			"Rest {Verb} exited {}: {}",
+			Output.status,
+			String::from_utf8_lossy(&Output.stderr).trim()
+		)),
+	}
 }
 
 fn State(Path:&std::path::Path) -> Result<(), String> {

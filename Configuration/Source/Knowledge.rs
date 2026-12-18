@@ -38,6 +38,8 @@ pub mod Ask;
 
 pub mod Claim;
 
+pub mod Dispatch;
+
 pub mod Duplicate;
 
 pub mod Ingest;

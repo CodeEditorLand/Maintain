@@ -544,6 +544,18 @@ pub enum Enum {
 		Store:Option<String>,
 	},
 
+	/// Run the producer builds the claims say are needed, until they settle.
+	#[command(name = "Dispatch")]
+	Dispatch {
+		/// How many evaluation rounds to allow.
+		#[arg(long = "Cap", default_value_t = 8)]
+		Cap:u32,
+
+		/// The store path; defaults to Land's `Target/Knowledge.redb`.
+		#[arg(long = "Store")]
+		Store:Option<String>,
+	},
+
 	/// Rank the node-side services a fact declares: the substitution queue.
 	#[command(name = "Resolve")]
 	Resolve {

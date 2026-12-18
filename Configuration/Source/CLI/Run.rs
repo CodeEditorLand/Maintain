@@ -85,6 +85,41 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Ok(())
 		},
 
+		Some(Enum::Dispatch { Cap, Store }) => {
+			let LandRoot = Root::Fn()?;
+
+			let Store = Store.unwrap_or_else(|| {
+				LandRoot
+					.join("Target")
+					.join("Knowledge.redb")
+					.display()
+					.to_string()
+			});
+
+			let Outcome = crate::Knowledge::Dispatch::Fn(
+				std::path::Path::new(&Store),
+				Cap,
+			)
+			.map_err(crate::Runtime::Error::Enum::Knowledge)?;
+
+			println!(
+				"dispatch	{} round(s), {} producer(s) ran, {} claim(s) waiting",
+				Outcome.Rounds,
+				Outcome.Ran.len(),
+				Outcome.Waiting.len()
+			);
+
+			for Each in &Outcome.Ran {
+				println!("  ran      {Each}");
+			}
+
+			for Each in &Outcome.Waiting {
+				println!("  waiting  {Each}");
+			}
+
+			Ok(())
+		},
+
 		Some(Enum::Review { Store }) => {
 			let LandRoot = Root::Fn()?;
 
