@@ -342,10 +342,9 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 					.to_string()
 			});
 
-			let Count = crate::Knowledge::Placement::Fn(
-				std::path::Path::new(&Store),
-			)
-			.map_err(crate::Runtime::Error::Enum::Knowledge)?;
+			let Count =
+				crate::Knowledge::Placement::Fn(std::path::Path::new(&Store))
+					.map_err(crate::Runtime::Error::Enum::Knowledge)?;
 
 			println!("placements	{Count} applied");
 
