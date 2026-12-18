@@ -64,7 +64,7 @@ pub fn Fn(
 
 /// Load the workspace configuration whose profiles this module reports.
 fn Load(LandRoot:&Path) -> Type<Configuration::Struct> {
-	let Root = LandRoot.to_string_lossy().to_string();
+	let Root = M!(LandRoot |> Lossy);
 
 	Configuration::Load::Workspace::Fn(&Root).map_err(|Cause| {
 		Enum::Refused(format!("configuration not loaded: {Cause}"))
@@ -99,21 +99,17 @@ fn List(LandRoot:&Path) -> Type<()> {
 
 /// Show one build profile.
 fn Show(LandRoot:&Path, Name:Option<&str>) -> Type<()> {
-	let Name = match Name {
-		Some(Name) => Name,
-
-		None => {
-			return Err(Enum::Refused(
-				"profile name required for show".to_string(),
-			));
-		},
-	};
+	let Name = M!(Take_Some_Or(Name, Name, {
+		return Err(Enum::Refused(
+			"profile name required for show".to_string(),
+		));
+	}));
 
 	let Config = Load(LandRoot)?;
 
-	let Some(Entry) = Config.Profiles.get(Name) else {
+	let Entry = M!(Let_Some(Config.Profiles.get(Name), Entry, {
 		return Err(Enum::Refused(format!("unknown profile: {Name}")));
-	};
+	}));
 
 	Header(&format!("Profile: {}", Name));
 
@@ -162,15 +158,11 @@ fn Show(LandRoot:&Path, Name:Option<&str>) -> Type<()> {
 
 /// Validate one build profile.
 fn Validate(LandRoot:&Path, Name:Option<&str>) -> Type<()> {
-	let Name = match Name {
-		Some(Name) => Name,
-
-		None => {
-			return Err(Enum::Refused(
-				"profile name required for validate".to_string(),
-			));
-		},
-	};
+	let Name = M!(Take_Some_Or(Name, Name, {
+		return Err(Enum::Refused(
+			"profile name required for validate".to_string(),
+		));
+	}));
 
 	let Config = Load(LandRoot)?;
 

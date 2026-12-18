@@ -226,9 +226,10 @@ fn Backplane_Round_Trip() -> Result<(), String> {
 
 	let Parsed = Graph_Type::Parse(&Graph.Text()).map_err(|Why| Why.Text())?;
 
-	if !Parsed.Check_Digest() {
-		return Err(String::from("parsed graph digest does not match"));
-	}
+	M!(Guard(
+		Parsed.Check_Digest(),
+		String::from("parsed graph digest does not match")
+	));
 
 	if Graph.Closure(&Assembly).len() != 2 {
 		return Err(String::from("closure missed a node"));
@@ -349,9 +350,10 @@ fn Materia_Pure() -> Result<(), String> {
 
 	let Digest = Materia::Seal::Digest_Of("gate");
 
-	if !Materia::Seal::Verify("gate", &Digest) {
-		return Err(String::from("seal verify failed"));
-	}
+	M!(Guard(
+		Materia::Seal::Verify("gate", &Digest),
+		String::from("seal verify failed")
+	));
 
 	if Materia::Level::Level::Materia.Depth() != 0 {
 		return Err(String::from("level depth is wrong"));
@@ -379,9 +381,10 @@ fn Dev_Watch_Span() -> Result<(), String> {
 
 	let Two = Dev::Span::New("gate2", 4, 8);
 
-	if !One.Live() || One.Ticks() != 4 || !One.Overlaps(&Two) {
-		return Err(String::from("span arithmetic is wrong"));
-	}
+	M!(Guard(
+		One.Live() && One.Ticks() == 4 && One.Overlaps(&Two),
+		String::from("span arithmetic is wrong")
+	));
 
 	let Entry = Dev::Entry::New(::Report::Word::Note, &["gate"]);
 

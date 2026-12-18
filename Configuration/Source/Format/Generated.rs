@@ -74,23 +74,11 @@ pub fn Fn(At:&Path) -> bool {
 
 	let mut Buffer = [0u8; Head as usize];
 
-	let mut Handle = match File::open(At) {
-		Ok(Handle) => Handle,
+	let mut Handle = M!(Take_Ok_Or(File::open(At), Handle, _, return false));
 
-		Err(_) => return false,
-	};
+	let Read = M!(Take_Ok_Or(Handle.read(&mut Buffer), Read, _, return false));
 
-	let Read = match Handle.read(&mut Buffer) {
-		Ok(Read) => Read,
-
-		Err(_) => return false,
-	};
-
-	let Text = match std::str::from_utf8(&Buffer[..Read]) {
-		Ok(Text) => Text,
-
-		Err(_) => return false,
-	};
+	let Text = M!(Take_Ok_Or(std::str::from_utf8(&Buffer[..Read]), Text, _, return false));
 
 	Says(Text)
 }

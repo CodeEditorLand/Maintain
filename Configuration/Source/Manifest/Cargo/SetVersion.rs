@@ -34,9 +34,7 @@ pub fn Fn(
 
 	Exact:bool,
 ) -> bool {
-	let Some(Current) = Entry.Version.as_deref() else {
-		return false;
-	};
+	let Current = M!(Let_Some(Entry.Version.as_deref(), Current, { return false; }));
 
 	let Desired = match Exact || Entry.Exact {
 		true => format!("={}", Version),
@@ -44,15 +42,11 @@ pub fn Fn(
 		false => Version.to_string(),
 	};
 
-	let Some(Line) = File.Lines.get_mut(Entry.Line) else {
-		return false;
-	};
+	let Line = M!(Let_Some(File.Lines.get_mut(Entry.Line), Line, { return false; }));
 
 	let Quoted = format!("\"{}\"", Current);
 
-	let Some(At) = Line.find(&Quoted) else {
-		return false;
-	};
+	let At = M!(Let_Some(Line.find(&Quoted), At, { return false; }));
 
 	Line.replace_range(At..At + Quoted.len(), &format!("\"{}\"", Desired));
 

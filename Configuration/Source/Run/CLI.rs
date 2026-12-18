@@ -113,17 +113,13 @@ fn Run(
 	// Resolve the profile name, following an alias when the file has one.
 	let Resolved = Alias(Name, Config);
 
-	let Entry = match Config.Profiles.get(&Resolved) {
-		Some(Found) => Found,
-
-		None => {
-			return Err(Enum::Refused(format!(
-				"Profile '{}' not found. Available profiles: {}",
-				Resolved,
-				Config.Profiles.keys().cloned().collect::<Vec<_>>().join(", ")
-			)));
-		},
-	};
+	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
+		return Err(Enum::Refused(format!(
+			"Profile '{}' not found. Available profiles: {}",
+			Resolved,
+			Config.Profiles.keys().cloned().collect::<Vec<_>>().join(", ")
+		)));
+	}));
 
 	// Print the run header.
 	Header(&Resolved, Entry);
@@ -309,16 +305,12 @@ fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
 fn Show(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 	let Resolved = Alias(Name, Config);
 
-	let Entry = match Config.Profiles.get(&Resolved) {
-		Some(Found) => Found,
-
-		None => {
-			return Err(Enum::Refused(format!(
-				"Profile '{}' not found.",
-				Resolved
-			)));
-		},
-	};
+	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
+		return Err(Enum::Refused(format!(
+			"Profile '{}' not found.",
+			Resolved
+		)));
+	}));
 
 	println!("\nProfile:: {}", Resolved.green());
 
@@ -390,16 +382,12 @@ fn Show(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 fn Validate(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 	let Resolved = Alias(Name, Config);
 
-	let Entry = match Config.Profiles.get(&Resolved) {
-		Some(Found) => Found,
-
-		None => {
-			return Err(Enum::Refused(format!(
-				"Profile '{}' not found.",
-				Resolved
-			)));
-		},
-	};
+	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
+		return Err(Enum::Refused(format!(
+			"Profile '{}' not found.",
+			Resolved
+		)));
+	}));
 
 	println!("\nValidating Profile:: {}", Resolved.green());
 
@@ -495,16 +483,12 @@ fn Resolve(
 ) -> Type<()> {
 	let Resolved = Alias(Name, Config);
 
-	let Entry = match Config.Profiles.get(&Resolved) {
-		Some(Found) => Found,
-
-		None => {
-			return Err(Enum::Refused(format!(
-				"Profile '{}' not found.",
-				Resolved
-			)));
-		},
-	};
+	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
+		return Err(Enum::Refused(format!(
+			"Profile '{}' not found.",
+			Resolved
+		)));
+	}));
 
 	println!("\nResolved Profile:: {}", Resolved.green());
 

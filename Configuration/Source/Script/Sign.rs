@@ -46,11 +46,10 @@ use crate::Runtime::{
 
 /// Sign the Tauri bundle with the Mountain entitlements.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
-	if !cfg!(target_os = "macos") {
-		return Err(Enum::Refused(
-			"signing is a macOS-only operation".to_string(),
-		));
-	}
+	M!(Guard(
+		cfg!(target_os = "macos"),
+		Enum::Refused("signing is a macOS-only operation".to_string())
+	));
 
 	let Mountain = LandRoot.join(Setting("MountainDir", "Element/Mountain"));
 
@@ -58,12 +57,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 	let Entitlements = Mountain.join("Entitlements.plist");
 
-	if !Entitlements.is_file() {
-		return Err(Enum::Refused(format!(
+	M!(Guard(
+		Entitlements.is_file(),
+		Enum::Refused(format!(
 			"Entitlements.plist not found at {}",
 			Entitlements.display()
-		)));
-	}
+		))
+	));
 
 	let EntitlementsText = fs::read(&Entitlements).map_err(Enum::IO)?;
 
@@ -81,15 +81,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 	let Bundle = Mountain.join("Target").join(&Level).join("bundle/macos");
 
-	let App = match Find(&Bundle)? {
-		Some(App) => App,
+	let App = M!(Take_Some_Or(Find(&Bundle)?, App, {
+		println!("sign	skipped	no .app in {}", Bundle.display());
 
-		None => {
-			println!("sign\tskipped\tno .app in {}", Bundle.display());
-
-			return Ok(());
-		},
-	};
+		return Ok(());
+	}));
 
 	let AppName = match App.file_name() {
 		Some(Name) => Name.to_string_lossy().into_owned(),

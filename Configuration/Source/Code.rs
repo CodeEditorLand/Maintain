@@ -247,11 +247,11 @@ fn Member(Store:&Path, Rest:&str) -> Result<(), String> {
 
 	let (Name, Wanted) = (Name.trim(), Wanted.trim());
 
-	let Some(Each) = One(Store, Name)? else {
+	let Each = M!(Let_Some(One(Store, Name)?, Each, {
 		println!("hole: type `{Name}` is not in the store");
 
 		return Hole(Store, Name);
-	};
+	}));
 
 	match Each.Members.iter().find(|Member| Member.Name == Wanted) {
 		Some(Member) => {
@@ -429,13 +429,13 @@ fn Feature(Store:&Path, Rest:&str) -> Result<(), String> {
 		return Ok(());
 	}
 
-	let Some(Each) = One(Store, Name)? else {
+	let Each = M!(Let_Some(One(Store, Name)?, Each, {
 		println!(
 			"hole: `{Name}` is not in the schema; cannot propose a feature"
 		);
 
 		return Ok(());
-	};
+	}));
 
 	let Capabilities = M!(Store::Capability::Read(Store) |> Default);
 
@@ -661,11 +661,11 @@ fn Walk(Store:&Path, Rest:&str) -> Result<(), String> {
 
 	let Rows = Rows(Store)?;
 
-	let Some(Root) = Rows.iter().find(|Each| Each.Name == Start) else {
+	let Root = M!(Let_Some(Rows.iter().find(|Each| Each.Name == Start), Root, {
 		println!("hole: `{Start}` is not in the schema");
 
 		return Hole(Store, Start);
-	};
+	}));
 
 	use std::collections::{BTreeSet, VecDeque};
 
@@ -689,9 +689,7 @@ fn Walk(Store:&Path, Rest:&str) -> Result<(), String> {
 			continue;
 		}
 
-		let Some(One) = Known.get(Name.as_str()) else {
-			continue;
-		};
+		let One = M!(Let_Some(Known.get(Name.as_str()), One, { continue; }));
 
 		let mut Texts:Vec<(String, String)> = One
 			.Extends

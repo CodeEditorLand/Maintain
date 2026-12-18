@@ -315,15 +315,15 @@ fn ScanRouteRows(LandRoot:&Path) -> Type<(Vec<(String, String)>, Vec<String>)> {
 
 	let PredicateRow = Compile(r#""([A-Za-z0-9_]+)""#)?;
 
-	let AliasText = AliasBlock
+	let AliasText = M!(AliasBlock
 		.captures(&Text)
 		.map(|Capture| Capture[1].to_string())
-		.unwrap_or_default();
+		|> Default);
 
-	let PredicateText = PredicateBlock
+	let PredicateText = M!(PredicateBlock
 		.captures(&Text)
 		.map(|Capture| Capture[1].to_string())
-		.unwrap_or_default();
+		|> Default);
 
 	let Aliases:Vec<(String, String)> = AliasRow
 		.captures_iter(&AliasText)
@@ -817,11 +817,7 @@ fn ScanChannels(LandRoot:&Path) -> Type<Vec<Channel>> {
 
 /// Turn one handler symbol into the wire name the router matches.
 fn Wire(Function:&str) -> String {
-	let Stripped = match Function.strip_prefix("handle_") {
-		Some(Rest) => Rest,
-
-		None => Function,
-	};
+	let Stripped = M!(Take_Some_Or(Function.strip_prefix("handle_"), Rest, Function));
 
 	let Segments:Vec<&str> = Stripped.split('_').collect();
 

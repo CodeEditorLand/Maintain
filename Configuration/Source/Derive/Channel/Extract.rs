@@ -32,26 +32,18 @@ pub fn Fn(
 
 	Macro:&str,
 ) -> Result<Vec<Event::Struct>, Vec<String>> {
-	let Source = match syn::parse_file(Text) {
-		Ok(Each) => Each,
-
-		Err(Each) => {
-			return Err(vec![format!("{Path}: {Each}")]);
-		},
-	};
+	let Source = M!(Take_Ok(syn::parse_file(Text), Each, Each, {
+		return Err(vec![format!("{Path}: {Each}")]);
+	}));
 
 	for Each in &Source.items {
 		match Each {
 			syn::Item::Macro(Value) => {
 				match Value.mac.path.is_ident(Macro) {
 					true => {
-						let Table = match Value.mac.parse_body::<Table>() {
-							Ok(Each) => Each,
-
-							Err(Each) => {
-								return Err(vec![format!("{Path}: {Each}")]);
-							},
-						};
+						let Table = M!(Take_Ok(Value.mac.parse_body::<Table>(), Each, Each, {
+							return Err(vec![format!("{Path}: {Each}")]);
+						}));
 
 						return Ok(Table
 							.Pair
@@ -238,13 +230,9 @@ pub fn Closure(
 
 /// Read every `SkyEvent::Enum::<Variant>.AsStr()` call site.
 pub fn Call(Text:&str, Path:&str) -> Result<Vec<Call::Struct>, Vec<String>> {
-	let Source = match syn::parse_file(Text) {
-		Ok(Each) => Each,
-
-		Err(Each) => {
-			return Err(vec![format!("{Path}: {Each}")]);
-		},
-	};
+	let Source = M!(Take_Ok(syn::parse_file(Text), Each, Each, {
+		return Err(vec![format!("{Path}: {Each}")]);
+	}));
 
 	let mut Calls:Vec<Call::Struct> = Vec::new();
 

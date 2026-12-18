@@ -341,11 +341,12 @@ pub fn Eval(Dir:&Path) -> Result<String, String> {
 
 	let Chain = Eval_Sessions.iter().all(|(_, _, Ok_)| *Ok_);
 
-	if !Chain {
-		return Err(String::from(
-			"an eval session's turns are not a contiguous chain with digests",
-		));
-	}
+	M!(Guard(
+		Chain,
+		String::from(
+			"an eval session's turns are not a contiguous chain with digests"
+		)
+	));
 
 	let Digest = Store::Model::Digest_Of(&format!("{Train}{Eval}"));
 
@@ -361,9 +362,9 @@ pub fn Eval(Dir:&Path) -> Result<String, String> {
 pub fn Promote(Store:&Path, Id:&str) -> Result<String, String> {
 	let Candidates = Store::Candidate::Read(Store)?;
 
-	let Some(One) = Candidates.iter().find(|Each| Each.Id == Id) else {
+	let One = M!(Let_Some(Candidates.iter().find(|Each| Each.Id == Id), One, {
 		return Err(format!("candidate `{Id}` is absent"));
-	};
+	}));
 
 	if One.Kind != "FactKind" {
 		return Err(format!("candidate `{Id}` is not a FactKind"));
@@ -468,12 +469,12 @@ pub fn Round(
 	let mut Refused:Option<String> = None;
 
 	for Hook in &Port.Hooks {
-		let Some(Next) = Step(&State, Hook) else {
+		let Next = M!(Let_Some(Step(&State, Hook), Next, {
 			return Err(format!(
 				"the assembly machine has no transition from `{State}` on \
 				 `{Hook}`"
 			));
-		};
+		}));
 
 		State = Next;
 
