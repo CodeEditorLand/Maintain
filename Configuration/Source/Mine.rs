@@ -57,13 +57,14 @@ pub fn Unclaimed(Mined:&[Store::Mined::Type]) -> Vec<&Store::Mined::Type> {
 	let mut Open:Vec<&Store::Mined::Type> =
 		Mined.iter().filter(|Each| !Each.Claimed).collect();
 
-	Open.sort_by(|A, B| {
-		Rank(&A.Motif)
-			.cmp(&Rank(&B.Motif))
-			.then_with(|| Test_Sample(&A.Sample).cmp(&Test_Sample(&B.Sample)))
-			.then_with(|| B.Count.cmp(&A.Count))
-			.then_with(|| B.Modules.cmp(&A.Modules))
-			.then_with(|| A.Motif.cmp(&B.Motif))
+	Open.sort_by_cached_key(|Each| {
+		(
+			Rank(&Each.Motif),
+			Test_Sample(&Each.Sample),
+			std::cmp::Reverse(Each.Count),
+			std::cmp::Reverse(Each.Modules),
+			Each.Motif.clone(),
+		)
 	});
 
 	Open
