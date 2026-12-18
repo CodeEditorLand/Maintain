@@ -1379,7 +1379,7 @@ fn ProxyOf(
 		},
 	};
 
-	match Callee == "createProxyIdentifier" {
+	match Callee == Store::Vocabulary::Mechanism::Create_Proxy_Identifier {
 		true => {},
 
 		false => {
