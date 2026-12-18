@@ -25,7 +25,6 @@
 //!   `println!` of its own.
 
 pub mod Phase {
-
 	//! # Report::Phase: the word a dry run and a write share
 	//!
 	//! ## What this is

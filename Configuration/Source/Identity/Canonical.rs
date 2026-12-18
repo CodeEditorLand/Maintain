@@ -40,7 +40,6 @@
 //! struct.
 
 pub(crate) mod sealed {
-
 	/// The private marker that keeps `Value` closed to this crate.
 	pub trait Sealed {}
 }

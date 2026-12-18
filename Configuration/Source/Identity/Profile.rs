@@ -32,7 +32,6 @@
 //! and `Seal` alone.
 
 pub mod Encoding {
-
 	//! # Identity::Profile::Encoding: the sorted canonical bytes of a JSON tree
 	//!
 	//! ## What this is

@@ -23,7 +23,6 @@
 use std::path::PathBuf;
 
 pub mod Kind {
-
 	//! # Repository::Change::Kind: the closed set of differences a path carries
 	//!
 	//! ## What this is

@@ -23,7 +23,6 @@
 use std::fmt;
 
 pub mod Replay {
-
 	//! # Verify::Replay: two trees, byte for byte
 	//!
 	//! ## What this is

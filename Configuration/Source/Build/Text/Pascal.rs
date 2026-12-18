@@ -37,7 +37,6 @@ pub fn Fn(Text:&str) -> String {
 
 #[cfg(test)]
 mod Tests {
-
 	use super::*;
 
 	#[test]

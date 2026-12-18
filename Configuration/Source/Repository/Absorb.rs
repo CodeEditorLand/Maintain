@@ -42,7 +42,6 @@ use std::fs;
 use crate::Runtime::Error::{Enum, Result::Type};
 
 pub mod Relative {
-
 	//! # Repository::Absorb::Relative: the path from one directory to another
 	//!
 	//! ## What this is

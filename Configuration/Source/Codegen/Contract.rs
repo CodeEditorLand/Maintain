@@ -26,7 +26,6 @@
 //! - A silent write: the operation identity and its key are printed.
 
 pub mod TypeScript {
-
 	//! # Codegen::Contract::TypeScript: the projection a consumer imports
 	//!
 	//! ## What this is

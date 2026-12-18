@@ -41,7 +41,6 @@ pub enum Enum {
 }
 
 pub mod Result {
-
 	//! # Identity::Error::Result: the type every capture returns
 	//!
 	//! ## What this is

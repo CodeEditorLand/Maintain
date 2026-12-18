@@ -57,7 +57,6 @@ use crate::{
 };
 
 pub mod Served {
-
 	//! # Repository::Pin::Served: whether a remote can serve one commit
 	//!
 	//! ## What this is

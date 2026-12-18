@@ -32,7 +32,6 @@
 use crate::Manifest::Kind;
 
 pub mod Keep {
-
 	//! # Update::Ecosystem::Keep: whether one ecosystem is in scope
 	//!
 	//! ## What this is

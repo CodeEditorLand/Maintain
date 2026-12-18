@@ -55,7 +55,6 @@ pub enum Enum {
 }
 
 pub mod Result {
-
 	//! # Runtime::Error::Result: the alias every fallible verb returns
 	//!
 	//! ## What this is

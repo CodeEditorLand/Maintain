@@ -36,7 +36,6 @@ use crate::Runtime::{
 };
 
 pub mod Wanted {
-
 	//! # Repository::Rename::Wanted: the house spelling of a repository name
 	//!
 	//! ## What this is

@@ -20,7 +20,6 @@
 //! Schema index: `GitHub` declares the seam and its one relation.
 
 pub mod API {
-
 	//! # Repository::GitHub::API: run one `gh` command through the seam
 	//!
 	//! ## What this is

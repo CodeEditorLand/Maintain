@@ -75,7 +75,6 @@ pub fn Fn(Text:&str) -> Vec<String> {
 
 #[cfg(test)]
 mod Tests {
-
 	use super::*;
 
 	#[test]

@@ -33,7 +33,6 @@ use std::{
 use bbtree::unsync::BBTreeMap;
 
 pub mod Condense {
-
 	//! # REPL::Condense: one deliberate pass - regenerate and record (internal)
 	//!
 	//! ## What this is
@@ -2976,7 +2975,6 @@ pub(crate) fn Dispatch(
 }
 
 pub(crate) mod Commands {
-
 	StoreNotice::Emergent! {
 		Closed_Forms {
 			Observe(

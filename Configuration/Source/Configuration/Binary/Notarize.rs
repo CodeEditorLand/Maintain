@@ -20,7 +20,6 @@
 use serde::Deserialize;
 
 pub mod MacOS {
-
 	//! # Configuration::Binary::Notarize::MacOS: the macOS notarization settings
 	//!
 	//! ## What this is

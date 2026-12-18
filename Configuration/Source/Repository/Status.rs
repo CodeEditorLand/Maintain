@@ -32,7 +32,6 @@ use crate::{
 };
 
 pub mod Classify {
-
 	//! # Repository::Status::Classify: one class per status bitmask
 	//!
 	//! ## What this is

@@ -39,7 +39,6 @@ use crate::Runtime::{
 };
 
 pub mod Split {
-
 	//! # Repository::Identity::Split: a GitHub URL into owner and name
 	//!
 	//! ## What this is

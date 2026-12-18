@@ -33,7 +33,6 @@
 use crate::Runtime::Error::{Enum, Result::Type};
 
 pub mod Promisor {
-
 	//! # Repository::Transport::Promisor: the anonymous promisor remotes
 	//!
 	//! ## What this is

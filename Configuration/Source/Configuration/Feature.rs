@@ -59,7 +59,6 @@ pub fn Fn(Flags:&HashMap<String, bool>) -> HashMap<String, String> {
 
 #[cfg(test)]
 mod Tests {
-
 	use super::*;
 
 	#[test]

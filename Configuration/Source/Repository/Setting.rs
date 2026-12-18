@@ -38,7 +38,6 @@ use crate::Runtime::{
 };
 
 pub mod API {
-
 	//! # Repository::Setting::API: build and run one `gh api` call
 	//!
 	//! ## What this is

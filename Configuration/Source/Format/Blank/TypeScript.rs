@@ -497,7 +497,6 @@ fn Keep(At:&Path) -> bool {
 
 /// The `import`/`export` fence: a `{ ... }` block is one statement.
 mod Import {
-
 	use crate::Format::Blank::State;
 
 	/// Track whether `Line` is inside an `import`/`export` block.
@@ -556,7 +555,6 @@ mod Import {
 
 /// The comment fence: a comment line is not a statement.
 mod Comment {
-
 	/// Whether `Line` is a comment or a comment continuation.
 	pub fn Line(Line:&str) -> bool {
 		let Trimmed = Line.trim_start();

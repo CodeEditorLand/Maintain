@@ -63,7 +63,6 @@ pub fn Counted(
 
 #[cfg(test)]
 mod Tests {
-
 	use super::*;
 
 	#[test]

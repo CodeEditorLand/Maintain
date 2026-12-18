@@ -38,7 +38,6 @@
 //! default profile's name for it.
 
 pub mod Under {
-
 	//! # Identity::Fingerprint::Under: the build key under a stated profile
 	//!
 	//! ## What this is

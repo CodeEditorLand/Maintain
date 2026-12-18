@@ -205,7 +205,6 @@ fn Prune(At:&Path, Root:&Path) -> bool {
 
 #[cfg(test)]
 mod Tests {
-
 	use std::{fs, path::PathBuf};
 
 	use super::Rename;

@@ -22,7 +22,6 @@
 use serde::Deserialize;
 
 pub mod Lookup {
-
 	//! # Configuration::Workbench::Feature::Lookup: one workbench's features
 	//!
 	//! ## What this is

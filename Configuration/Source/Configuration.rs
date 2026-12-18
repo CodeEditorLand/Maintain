@@ -46,7 +46,6 @@ pub mod Template;
 pub mod Workbench;
 
 pub mod Output {
-
 	pub mod Format;
 }
 
