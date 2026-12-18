@@ -2192,7 +2192,7 @@ pub(crate) fn Dispatch(
 				Some(Found) => Found.clone(),
 
 				None => Store::Rail::Type {
-					Id:Words[1].clone(),
+					Id:Words[1].to_string(),
 
 					State:String::new(),
 
@@ -2202,7 +2202,7 @@ pub(crate) fn Dispatch(
 				},
 			};
 
-			Row.State = Words[2].clone();
+			Row.State = Words[2].to_string();
 
 			Row.Seq += 1;
 
