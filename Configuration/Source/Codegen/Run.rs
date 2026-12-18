@@ -28,10 +28,8 @@ use crate::Runtime::Error::Result::Type;
 use super::{
 	Contract,
 	Identity,
-	NodeShim,
 	Product,
 	Reconcile,
-	RouteManifest,
 	SwallowRules,
 	Sync,
 	Tier,
@@ -52,8 +50,6 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
 
 		Verb::Enum::Identity => Identity::Fn(LandRoot, DryRun),
 
-		Verb::Enum::Route => RouteManifest::Fn(LandRoot, DryRun),
-
 		Verb::Enum::Sync => Sync::Fn(LandRoot, DryRun),
 
 		Verb::Enum::Contract => Contract::Fn(LandRoot, DryRun),
@@ -61,8 +57,6 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
 		Verb::Enum::Reconcile => Reconcile::Fn(LandRoot),
 
 		Verb::Enum::Tier => Tier::Fn(LandRoot, DryRun),
-
-		Verb::Enum::NodeShim => NodeShim::Fn(LandRoot, DryRun),
 
 		Verb::Enum::SwallowRules => SwallowRules::Fn(LandRoot, DryRun),
 	}

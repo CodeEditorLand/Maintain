@@ -33,10 +33,6 @@ pub enum Enum {
 	#[value(name = "Identity")]
 	Identity,
 
-	/// Emit the three-tier route manifest and its coverage report.
-	#[value(name = "Route")]
-	Route,
-
 	/// Emit the handler registry and the Sky channel mirror.
 	#[value(name = "Sync")]
 	Sync,
@@ -49,13 +45,9 @@ pub enum Enum {
 	#[value(name = "Reconcile")]
 	Reconcile,
 
-	/// Emit the Cocoon and Wind tier mirrors from one capability table.
+	/// Emit the Wind tier mirror from the capability table.
 	#[value(name = "Tier")]
 	Tier,
-
-	/// Emit the Cocoon Node fs → Mountain channel table.
-	#[value(name = "NodeShim")]
-	NodeShim,
 
 	/// Emit the Wind SwallowMap rule table from the Provider rows.
 	#[value(name = "SwallowRules")]

@@ -229,34 +229,6 @@ pub fn Rows() -> Vec<Type> {
 			Derivation:String::from("maintain:workaround"),
 		},
 		Type {
-			Id:String::from("Cocoon/Build.Esbuild_Self_Compile"),
-
-			Element:String::from("Cocoon"),
-
-			Kind:String::from("Workaround"),
-
-			Regime:Vec::new(),
-
-			Target:String::from("Element/Cocoon/Source/prepublishOnly.sh"),
-
-			Mechanism:String::from("esbuild"),
-
-			Cause:String::from("Obligation/Compiler::Per_Element_ESBuild"),
-
-			Retire:String::from(
-				"Cocoon compiled by Rest (Compiler=Rest); committed \
-				 Configuration/ESBuild generated files removed",
-			),
-
-			Witness:String::from("Cocoon/Test/Build::Rest_Compiles_Tree"),
-
-			Evidence:String::from("Element/Cocoon/Source/prepublishOnly.sh"),
-
-			Status:String::from("Open"),
-
-			Derivation:String::from("maintain:workaround"),
-		},
-		Type {
 			Id:String::from("Wind/Build.Esbuild_Default"),
 
 			Element:String::from("Wind"),

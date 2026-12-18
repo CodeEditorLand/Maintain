@@ -124,18 +124,6 @@ pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> Type<()> {
 				}
 			},
 
-			"cocoon" | "Cocoon" => {
-				let (Each, Fail) = Bundle(
-					"Cocoon",
-					&LandRoot.join("Element/Cocoon/Target"),
-					DryRun,
-				)?;
-
-				Checked += Each;
-
-				Failed += Fail;
-			},
-
 			"sky" | "Sky" => {
 				let (Each, Fail) = Bundle(
 					"Sky",

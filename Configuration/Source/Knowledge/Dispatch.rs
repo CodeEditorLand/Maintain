@@ -29,7 +29,6 @@ use std::path::Path;
 const Producers:&[(&str, &str)] = &[
 	("Rest", "bash Element/Rest/prepublishOnly.sh"),
 	("Wind", "bash Element/Wind/Source/prepublishOnly.sh"),
-	("Cocoon", "sh Element/Cocoon/Source/prepublishOnly.sh"),
 	("Worker", "bash Element/Worker/Source/prepublishOnly.sh"),
 	("Common", "pnpm --dir Element/Common run prepublishOnly"),
 	("Sky", "pnpm --dir Element/Sky run prepublishOnly"),

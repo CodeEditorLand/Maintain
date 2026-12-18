@@ -41,9 +41,8 @@ use crate::Runtime::{
 };
 
 /// The TypeScript generated trees the shell wiped.
-const Types:[&str; 3] = [
+const Types:[&str; 2] = [
 	"Element/Wind/Source/Effect/Generated",
-	"Element/Cocoon/Source/Generated",
 	"Element/Sky/Source/Function/Generated",
 ];
 
@@ -55,10 +54,7 @@ const Rust:[&str; 3] = [
 ];
 
 /// The JavaScript codegen trees the shell wiped.
-const Scripts:[&str; 2] = [
-	"Element/Wind/Configuration/Codegen",
-	"Element/Cocoon/Configuration/Codegen",
-];
+const Scripts:[&str; 1] = ["Element/Wind/Configuration/Codegen"];
 
 /// The compiled VS Code and Sky trees the shell wiped.
 const Output:[&str; 2] = [
