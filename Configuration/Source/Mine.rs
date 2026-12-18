@@ -162,7 +162,7 @@ pub fn Triage(Store:&Path, Why:&str) -> Result<String, String> {
 
 	Store::Mined::Write(Store, &Mined)?;
 
-	let Keys = Store::Reducer::Run(Store, "Keys::Collect")?;
+	let Keys = Store::Reducer::Run(Store, "Key::Collect")?;
 
 	Ok(format!("triage\tignored={Count} {Keys}"))
 }
@@ -187,7 +187,7 @@ pub fn Ignore(Store:&Path, Motif:&str, Why:&str) -> Result<String, String> {
 
 	Store::Mined::Claim(Store, Motif)?;
 
-	let Keys = Store::Reducer::Run(Store, "Keys::Collect")?;
+	let Keys = Store::Reducer::Run(Store, "Key::Collect")?;
 
 	Ok(format!("ignored\tdecision={Id} motif={Motif} {Keys}"))
 }
@@ -419,7 +419,7 @@ pub fn Promote(Store:&Path, Id:&str) -> Result<String, String> {
 
 	Store::Mined::Claim(Store, &Motif)?;
 
-	let Keys = Store::Reducer::Run(Store, "Keys::Collect")?;
+	let Keys = Store::Reducer::Run(Store, "Key::Collect")?;
 
 	Ok(format!("promoted\tcandidate={Id} factkind={Motif} claimed=true {Keys}"))
 }
@@ -497,7 +497,7 @@ pub fn Round(
 						Unclaimed.len()
 					));
 				} else {
-					let Keys = Store::Reducer::Run(Store, "Keys::Collect")?;
+					let Keys = Store::Reducer::Run(Store, "Key::Collect")?;
 
 					Out.push_str(&format!(
 						"derive	stored mined rows: {} claimed, {} unclaimed; \
@@ -646,7 +646,7 @@ pub fn Round(
 						None => {},
 					}
 
-					let Keys = Store::Reducer::Run(Store, "Keys::Collect")?;
+					let Keys = Store::Reducer::Run(Store, "Key::Collect")?;
 
 					Out.push_str(&format!(
 						"settle	session={Session} turn=1 ledger={} keys={}\n",

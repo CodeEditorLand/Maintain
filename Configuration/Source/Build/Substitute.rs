@@ -1033,7 +1033,7 @@ pub fn CLI(
 					))
 				})?;
 
-				Store::Reducer::Run(&Knowledge, "Keys::Collect").map_err(
+				Store::Reducer::Run(&Knowledge, "Key::Collect").map_err(
 					|Cause| {
 						crate::Runtime::Error::Enum::Refused(format!(
 							"substitute keys refresh for {Service}: {Cause}"

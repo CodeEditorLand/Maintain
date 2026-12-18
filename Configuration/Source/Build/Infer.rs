@@ -162,7 +162,7 @@ fn Extract(Context:&Context) -> Result<Outcome, String> {
 		format!("store absent: {}", Context.Knowledge.display())
 	));
 
-	let Keys = Store::Keys::Collect(&Context.Knowledge)?;
+	let Keys = Store::Key::Collect(&Context.Knowledge)?;
 
 	Ok(Outcome {
 		Digest:Store::Model::Digest_Of(&format!(
@@ -171,7 +171,7 @@ fn Extract(Context:&Context) -> Result<Outcome, String> {
 			Keys.len()
 		)),
 
-		Command:String::from("Store::Keys::Collect"),
+		Command:String::from("Store::Key::Collect"),
 
 		Gate:String::from("fact tables readable"),
 
@@ -523,7 +523,7 @@ pub fn CLI(DryRun:bool) -> crate::Runtime::Error::Result::Type<()> {
 					))
 				})?;
 
-				Store::Reducer::Run(&Knowledge, "Keys::Collect").map_err(
+				Store::Reducer::Run(&Knowledge, "Key::Collect").map_err(
 					|Cause| {
 						crate::Runtime::Error::Enum::Refused(format!(
 							"infer keys refresh for profile {Profile}: {Cause}"

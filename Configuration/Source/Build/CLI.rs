@@ -462,7 +462,7 @@ fn Build(
 							))
 						})?;
 
-						Store::Reducer::Run(&Knowledge, "Keys::Collect")
+						Store::Reducer::Run(&Knowledge, "Key::Collect")
 							.map_err(|Cause| {
 								Enum::Refused(format!(
 									"export keys refresh for profile \

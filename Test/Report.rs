@@ -36,5 +36,5 @@ fn Report_Capture_Drains() {
 
 	assert_eq!(Drained[0].Word, Word::Note);
 
-	assert_eq!(Drained[0].Fields, vec!["one".to_string()]);
+	assert_eq!(Drained[0].Field, vec!["one".to_string()]);
 }

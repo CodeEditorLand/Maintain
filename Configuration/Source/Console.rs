@@ -712,7 +712,7 @@ pub(crate) fn Dispatch(
 				Words[4],
 			) {
 				Ok(One) => {
-					let Keys = Store::Reducer::Run(&Path, "Keys::Collect")
+					let Keys = Store::Reducer::Run(&Path, "Key::Collect")
 						.unwrap_or_else(|Why| Why);
 
 					println!(
@@ -1964,7 +1964,7 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::Console::Commands::Form::Keys => {
-			let Rows = M!(Store::Keys::Read(&Path) |> Default);
+			let Rows = M!(Store::Key::Read(&Path) |> Default);
 
 			let Filter = Words.get(1).copied().unwrap_or("").to_lowercase();
 
@@ -2010,7 +2010,7 @@ pub(crate) fn Dispatch(
 
 			let Needle = Words[1].to_lowercase();
 
-			let Rows = M!(Store::Keys::Read(&Path) |> Default);
+			let Rows = M!(Store::Key::Read(&Path) |> Default);
 
 			let Hits:Vec<_> = Rows
 				.iter()
@@ -2446,9 +2446,9 @@ pub(crate) fn Dispatch(
 				None => {},
 			}
 
-			let Stored = M!(Store::Keys::Read(&Path) |> Default);
+			let Stored = M!(Store::Key::Read(&Path) |> Default);
 
-			let Derived = M!(Store::Keys::Collect(&Path) |> Default);
+			let Derived = M!(Store::Key::Collect(&Path) |> Default);
 
 			let Stored_Keys:std::collections::BTreeSet<String> =
 				Stored.iter().map(|Each| Each.Key()).collect();
@@ -2854,12 +2854,12 @@ pub(crate) fn Dispatch(
 
 		crate::Console::Commands::Form::Families => {
 			for One in Store::Family::All() {
-				let Mode = match One.Keys {
-					Store::Family::Keys_Mode::Full => "Full",
+				let Mode = match One.Key_Mode {
+					Store::Family::Key_Mode::Full => "Full",
 
-					Store::Family::Keys_Mode::Summary => "Summary",
+					Store::Family::Key_Mode::Summary => "Summary",
 
-					Store::Family::Keys_Mode::None => "None",
+					Store::Family::Key_Mode::None => "None",
 				};
 
 				println!(
@@ -2883,12 +2883,12 @@ pub(crate) fn Dispatch(
 				.find(|Each| Each.Name == &Name[..])
 			{
 				Some(One) => {
-					let Mode = match One.Keys {
-						Store::Family::Keys_Mode::Full => "Full",
+					let Mode = match One.Key_Mode {
+						Store::Family::Key_Mode::Full => "Full",
 
-						Store::Family::Keys_Mode::Summary => "Summary",
+						Store::Family::Key_Mode::Summary => "Summary",
 
-						Store::Family::Keys_Mode::None => "None",
+						Store::Family::Key_Mode::None => "None",
 					};
 
 					println!(

@@ -13,7 +13,7 @@
 //! desktop profile and resolves the `Rest/Tree` junction for the web
 //! dispersion (`web-browser`), whose product is the server tree;
 //! `package` digests the produced bundle or server tree; `verify` refreshes
-//! the derived tables (`Cascade::Run`, `Keys::Collect`, `Boundary::Derive` and
+//! the derived tables (`Cascade::Run`, `Key::Collect`, `Boundary::Derive` and
 //! write) and runs `Store::Check::Run` over an existing store; `settle` names
 //! the settle digest and gate.
 //!
@@ -299,7 +299,7 @@ fn Package(Context:&Context) -> Result<Outcome, String> {
 	})
 }
 
-/// Refresh the derived tables (`Cascade::Run`, `Keys::Collect`,
+/// Refresh the derived tables (`Cascade::Run`, `Key::Collect`,
 /// `Boundary::Derive` and write) when the knowledge store exists; `Ok(())`
 /// when the store is current.
 pub(crate) fn Refresh_Derived(
@@ -310,7 +310,7 @@ pub(crate) fn Refresh_Derived(
 			Store::Reducer::Run(Knowledge, "Cascade::Run")
 				.map_err(|Cause| format!("verify cascade refresh: {Cause}"))?;
 
-			Store::Reducer::Run(Knowledge, "Keys::Collect")
+			Store::Reducer::Run(Knowledge, "Key::Collect")
 				.map_err(|Cause| format!("verify keys refresh: {Cause}"))?;
 
 			let Boundaries = Store::Boundary::Derive(Knowledge)
