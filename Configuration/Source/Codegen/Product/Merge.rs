@@ -97,6 +97,19 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
 		serde_json::json!(Pick(&Values, "ProductDataFolderName", ".fiddee")),
 	);
 
+	// `sharedDataFolderName` is required by the product interface and read by
+	// `appSharedDataHome`; the descriptor had no field for it. It follows
+	// `dataFolderName` unless a dedicated key declares one, so the two folder
+	// names cannot drift into two authorities.
+	Object.insert(
+		"sharedDataFolderName".into(),
+		serde_json::json!(Pick(
+			&Values,
+			"ProductSharedDataFolderName",
+			Pick(&Values, "ProductDataFolderName", ".fiddee")
+		)),
+	);
+
 	Object.insert(
 		"urlProtocol".into(),
 		serde_json::json!(Pick(&Values, "ProductUrlProtocol", "fiddee")),

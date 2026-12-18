@@ -422,6 +422,18 @@ pub enum Enum {
 		Store:Option<String>,
 	},
 
+	/// Build Sky and publish its Pages artefact: ask, poll, build, publish.
+	#[command(name = "Pages")]
+	Pages {
+		/// The variant published with the artefact.
+		#[arg(long = "Variant", default_value = "")]
+		Variant:String,
+
+		/// The store path; defaults to Land's `Target/Knowledge.redb`.
+		#[arg(long = "Store")]
+		Store:Option<String>,
+	},
+
 	/// Declare the workaround rows Maintain authors into the store.
 	#[command(name = "Workaround")]
 	Workaround {
