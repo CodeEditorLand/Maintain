@@ -46,6 +46,8 @@ pub mod Publish;
 
 pub mod Round;
 
+pub mod Placement;
+
 pub mod ReadOnly;
 
 pub mod Reader;
