@@ -3,8 +3,8 @@
 //! ## What this is
 //!
 //! Walks up from `MAINTAIN_ROOT` - or the working directory when that is not
-//! set - until it finds the directory that owns `Policy.json`, and returns
-//! that directory.
+//! set - until it finds the directory that owns `pnpm-workspace.yaml`, and
+//! returns that directory.
 //!
 //! ## Why it exists
 //!
@@ -22,19 +22,21 @@
 //! - A working-directory assumption: `MAINTAIN_ROOT` names the root when the
 //!   working directory is not inside the tree.
 //! - A partial match: the walk stops at the first directory that holds the
-//!   policy file, and the root is that directory, never its parent.
+//!   marker file, and the root is that directory, never its parent.
 //! - A silent fallback: reaching the file system root without the marker is a
 //!   refusal, not the current directory.
 //!
 //! Implementation detail: `Marker` names the file whose presence marks the
-//! root, and `Fn` is its only reader.
+//! root, and `Fn` is its only reader. The marker is the workspace manifest
+//! only the Land root owns; `Policy.json` was retired, and a per-crate file
+//! such as `Cargo.toml` would stop the walk inside an Element.
 
 use std::path::PathBuf;
 
 use crate::Runtime::Error::{Enum, Result::Type};
 
 /// The file whose presence marks the Land root.
-const Marker:&str = "Policy.json";
+const Marker:&str = "pnpm-workspace.yaml";
 
 /// Walk up from the crate's own location until the Land root is found.
 pub fn Fn() -> Type<PathBuf> {
