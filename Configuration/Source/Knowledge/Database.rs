@@ -120,7 +120,7 @@ impl Type {
 	pub fn Replace(
 		&self,
 
-		Tables:&[TableDefinition<'static, &'static str, &'static [u8]>],
+		Table:&[TableDefinition<'static, &'static str, &'static [u8]>],
 
 		Entries:&[(
 			TableDefinition<'static, &'static str, &'static [u8]>,
@@ -134,9 +134,9 @@ impl Type {
 			.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
 
 		{
-			for Table in Tables {
+			for One in Table {
 				let mut Each = Transaction
-					.open_table(*Table)
+					.open_table(*One)
 					.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
 
 				Each.retain(|_, _| false)

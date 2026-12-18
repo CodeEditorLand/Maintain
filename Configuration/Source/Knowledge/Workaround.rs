@@ -18,7 +18,7 @@
 //!
 //! - A row without a cause, retirement condition or witness: refused by
 //!   `Store::Workaround::Validate` at write.
-//! - A regime token outside the declared `Backplane::Regime` axes: refused by
+//! - A regime token outside the declared `Connective::Regime` axes: refused by
 //!   the same validation.
 //! - A silent skip: the write reports the count it wrote.
 

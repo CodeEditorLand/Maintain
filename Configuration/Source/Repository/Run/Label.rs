@@ -19,7 +19,7 @@
 use crate::Repository::Change::Kind::{self, Enum};
 
 // The word a report uses for a change.
-Backplane::Names! {
+Connective::Names! {
 	Enum: Enum,
 
 	Get: Fn,

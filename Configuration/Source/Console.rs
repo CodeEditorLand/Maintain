@@ -1,8 +1,8 @@
-//! # REPL: the live REPL over the Knowledge store
+//! # Console: the live Console over the Knowledge store
 //!
 //! ## What this is
 //!
-//! A line-oriented REPL over `Target/Knowledge.redb`: query the facts and model
+//! A line-oriented Console over `Target/Knowledge.redb`: query the facts and model
 //! the build derives (capabilities, compositions, routes, manifests, commands,
 //! services, channels, conditions, proxies, schemas, machines, plans, changes),
 //! inspect and insert state-machine transitions, and advance a machine. It is
@@ -11,10 +11,10 @@
 //!
 //! ## Why it exists
 //!
-//! The store is the live state of the build; a REPL lets a developer (human or
+//! The store is the live state of the build; a Console lets a developer (human or
 //! agent) ask "what is the current capability of the system?" and change the
 //! machine table without editing source. Rest provisions the facts (OXC); the
-//! REPL reads them.
+//! Console reads them.
 //!
 //! ## What it refuses
 //!
@@ -22,7 +22,7 @@
 //! - A malformed `machine add`: refused with the expected shape.
 //! - The outside world: no docker, no processes, no network, no arbitrary file
 //!   or folder access. `publish`/`run publish`, `telemetry`, `digest`,
-//!   `verify`, `condense`, `project` and `land` are not REPL commands; their
+//!   `verify`, `condense`, `project` and `land` are not Console commands; their
 //!   functionality stays internal to the store/kernel and its tick triggers.
 
 use std::{
@@ -33,13 +33,13 @@ use std::{
 use bbtree::unsync::BBTreeMap;
 
 pub mod Condense {
-	//! # REPL::Condense: one deliberate pass - regenerate and record (internal)
+	//! # Console::Condense: one deliberate pass - regenerate and record (internal)
 	//!
 	//! ## What this is
 	//!
 	//! The internal finalize step: run the projection (`Store::Projector::Fn`)
 	//! and append a `Store::Change` row for every projection file whose bytes
-	//! changed. It is not a REPL command: the REPL exposes store and kernel
+	//! changed. It is not a Console command: the Console exposes store and kernel
 	//! internals only, and condensing is an internal tick/trigger, not an
 	//! operator capability.
 	//!
@@ -218,11 +218,11 @@ fn Store_Path(Store:Option<String>) -> Result<PathBuf, String> {
 	}
 }
 
-/// Run the REPL until `quit`/`exit` or EOF.
+/// Run the Console until `quit`/`exit` or EOF.
 pub fn Fn(Store:Option<String>) -> Result<(), String> {
 	let Path = Store_Path(Store)?;
 
-	println!("Land REPL - store {}", Path.display());
+	println!("Land Console - store {}", Path.display());
 
 	println!("type `help` for commands; `quit` to leave");
 
@@ -387,19 +387,19 @@ pub(crate) fn Dispatch(
 	Watched:&mut usize,
 ) -> Result<(), String> {
 	let Form =
-		M!(Take_Some_Or(crate::REPL::Commands::Classify(Words[0]), Each, {
+		M!(Take_Some_Or(crate::Console::Commands::Classify(Words[0]), Each, {
 			println!("unknown command `{}`; type `help`", Words[0]);
 
 			return Ok(());
 		}));
 
 	match Form {
-		crate::REPL::Commands::Form::Quit
-		| crate::REPL::Commands::Form::Exit => return Ok(()),
+		crate::Console::Commands::Form::Quit
+		| crate::Console::Commands::Form::Exit => return Ok(()),
 
-		crate::REPL::Commands::Form::Help => Help(),
+		crate::Console::Commands::Form::Help => Help(),
 
-		crate::REPL::Commands::Form::Watch => {
+		crate::Console::Commands::Form::Watch => {
 			let Rows = Store::Change::Read(&Path)?;
 
 			if Rows.len() <= *Watched {
@@ -418,7 +418,7 @@ pub(crate) fn Dispatch(
 			*Watched = Rows.len();
 		},
 
-		crate::REPL::Commands::Form::Exits => {
+		crate::Console::Commands::Form::Exits => {
 			let Filter = Words.get(1).copied().unwrap_or("").to_lowercase();
 
 			let Rows = M!(Store::Terminal::Read(&Path) |> Default);
@@ -441,7 +441,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Terminal => {
+		crate::Console::Commands::Form::Terminal => {
 			if Words.len() < 2 {
 				println!("usage: terminal <id>");
 
@@ -469,7 +469,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Errors => {
+		crate::Console::Commands::Form::Errors => {
 			let Filter = Words.get(1).cloned();
 
 			let Rows:Vec<_> = M!(Store::Error::Read(&Path) |> Default)
@@ -498,7 +498,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Ipc => {
+		crate::Console::Commands::Form::Ipc => {
 			let Channels = M!(Store::Channel::Read(&Path) |> Default);
 
 			let Proxies = M!(Store::Proxy::Read(&Path) |> Default);
@@ -527,7 +527,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Position => {
+		crate::Console::Commands::Form::Position => {
 			// The stored Position table (derived by Position::Derive) answers
 			// first; the live computation below is the fallback before it has
 			// been written.
@@ -604,7 +604,7 @@ pub(crate) fn Dispatch(
 			);
 		},
 
-		crate::REPL::Commands::Form::Inventory => {
+		crate::Console::Commands::Form::Inventory => {
 			let Commands = M!(Store::Command::Read(&Path) |> Default).len();
 
 			let Services = M!(Store::Service::Read(&Path) |> Default).len();
@@ -670,9 +670,9 @@ pub(crate) fn Dispatch(
 			);
 		},
 
-		crate::REPL::Commands::Form::State => State(&Path)?,
+		crate::Console::Commands::Form::State => State(&Path)?,
 
-		crate::REPL::Commands::Form::Capabilities => {
+		crate::Console::Commands::Form::Capabilities => {
 			let Filter = Words.get(1).copied().unwrap_or("").to_lowercase();
 
 			for Each in Store::Capability::Read(&Path)? {
@@ -693,7 +693,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Propose => {
+		crate::Console::Commands::Form::Propose => {
 			if Words.len() < 5 {
 				println!("usage: propose <id> <subject> <kind> <gate>");
 
@@ -725,7 +725,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Claim => {
+		crate::Console::Commands::Form::Claim => {
 			if Words.len() < 2 {
 				println!("usage: claim <motif>");
 
@@ -741,7 +741,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Ports => {
+		crate::Console::Commands::Form::Ports => {
 			let Rows = M!(Store::Port::Read(&Path) |> Default);
 
 			println!("{} port(s)", Rows.len());
@@ -757,7 +757,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Port => {
+		crate::Console::Commands::Form::Port => {
 			if Words.len() < 2 {
 				println!("usage: port <id>");
 
@@ -792,7 +792,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Review => {
+		crate::Console::Commands::Form::Review => {
 			let Candidates = M!(Store::Candidate::Read(&Path) |> Default);
 
 			let Proposed:Vec<_> = Candidates
@@ -834,9 +834,9 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Admit
-		| crate::REPL::Commands::Form::Refuse
-		| crate::REPL::Commands::Form::Retire => {
+		crate::Console::Commands::Form::Admit
+		| crate::Console::Commands::Form::Refuse
+		| crate::Console::Commands::Form::Retire => {
 			let Form = Words[0];
 
 			let Status = match Form {
@@ -877,7 +877,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Corpus => {
+		crate::Console::Commands::Form::Corpus => {
 			if Words.len() < 2 {
 				println!("usage: corpus <session>");
 
@@ -891,7 +891,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Replayturns => {
+		crate::Console::Commands::Form::Replayturns => {
 			if Words.len() < 2 {
 				println!("usage: replayturns <session>");
 
@@ -954,7 +954,7 @@ pub(crate) fn Dispatch(
 			);
 		},
 
-		crate::REPL::Commands::Form::Candidates => {
+		crate::Console::Commands::Form::Candidates => {
 			let Filter = Words.get(1).cloned();
 
 			let Rows = M!(Store::Candidate::Read(&Path) |> Default);
@@ -978,7 +978,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Candidate => {
+		crate::Console::Commands::Form::Candidate => {
 			if Words.len() < 2 {
 				println!("usage: candidate <id>");
 
@@ -1014,7 +1014,7 @@ pub(crate) fn Dispatch(
 			);
 		},
 
-		crate::REPL::Commands::Form::Tools => {
+		crate::Console::Commands::Form::Tools => {
 			let Rows = M!(Store::Tool::Read(&Path) |> Default);
 
 			println!("{} tool(s)", Rows.len());
@@ -1031,7 +1031,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Tool => {
+		crate::Console::Commands::Form::Tool => {
 			if Words.len() < 2 {
 				println!("usage: tool <id>");
 
@@ -1060,7 +1060,7 @@ pub(crate) fn Dispatch(
 			);
 		},
 
-		crate::REPL::Commands::Form::Sessions => {
+		crate::Console::Commands::Form::Sessions => {
 			let Rows = M!(Store::Session::Read(&Path) |> Default);
 
 			println!("{} session(s)", Rows.len());
@@ -1077,7 +1077,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Session => {
+		crate::Console::Commands::Form::Session => {
 			if Words.len() < 2 {
 				println!("usage: session <id>");
 
@@ -1102,7 +1102,7 @@ pub(crate) fn Dispatch(
 			);
 		},
 
-		crate::REPL::Commands::Form::Turns => {
+		crate::Console::Commands::Form::Turns => {
 			let Filter = Words.get(1).cloned();
 
 			let Rows = M!(Store::Turn::Read(&Path) |> Default);
@@ -1129,7 +1129,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Factkinds => {
+		crate::Console::Commands::Form::Factkinds => {
 			let Rows = M!(Store::FactKind::Read(&Path) |> Default);
 
 			println!("{} fact kind(s)", Rows.len());
@@ -1147,7 +1147,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Mined => {
+		crate::Console::Commands::Form::Mined => {
 			let Filter = Words.get(1).cloned();
 
 			let Rows = M!(Store::Mined::Read(&Path) |> Default);
@@ -1172,7 +1172,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Trees => {
+		crate::Console::Commands::Form::Trees => {
 			let Filter = Words.get(1).cloned();
 
 			let Rows = M!(Store::Tree::Read(&Path) |> Default);
@@ -1199,7 +1199,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Tree => {
+		crate::Console::Commands::Form::Tree => {
 			if Words.len() < 2 {
 				println!("usage: tree <id>");
 
@@ -1239,7 +1239,7 @@ pub(crate) fn Dispatch(
 			);
 		},
 
-		crate::REPL::Commands::Form::Adapters => {
+		crate::Console::Commands::Form::Adapters => {
 			let Rows = M!(Store::Adapter::Read(&Path) |> Default);
 
 			println!("{} adapter(s)", Rows.len());
@@ -1252,7 +1252,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Adapter => {
+		crate::Console::Commands::Form::Adapter => {
 			if Words.len() < 2 {
 				println!("usage: adapter <id>");
 
@@ -1285,7 +1285,7 @@ pub(crate) fn Dispatch(
 			);
 		},
 
-		crate::REPL::Commands::Form::Capability => {
+		crate::Console::Commands::Form::Capability => {
 			if Words.len() < 2 {
 				println!("usage: capability <id>");
 
@@ -1312,7 +1312,7 @@ pub(crate) fn Dispatch(
 				.map(|Each| Each.State.clone())
 				.unwrap_or_else(|| String::from("absent"));
 
-			let Flag = Backplane::Cfg::Capability_Name(&One.Feature);
+			let Flag = Connective::Cfg::Capability_Name(&One.Feature);
 
 			let Subscribed = M!(Store::Subscription::Read(&Path) |> Default)
 				.iter()
@@ -1332,13 +1332,13 @@ pub(crate) fn Dispatch(
 			);
 		},
 
-		crate::REPL::Commands::Form::Compositions => {
+		crate::Console::Commands::Form::Compositions => {
 			for Each in Store::Composition::Read(&Path)? {
 				println!("{:<16} {}", Each.Id, Each.Capabilities.join(", "));
 			}
 		},
 
-		crate::REPL::Commands::Form::Route => {
+		crate::Console::Commands::Form::Route => {
 			if Words.len() < 2 {
 				println!("usage: route <command>");
 
@@ -1376,7 +1376,7 @@ pub(crate) fn Dispatch(
 			);
 		},
 
-		crate::REPL::Commands::Form::Routes => {
+		crate::Console::Commands::Form::Routes => {
 			for Each in Store::Route::Read(&Path)? {
 				println!(
 					"{:<44} {:<18} {:<10} {:<14} {}",
@@ -1389,7 +1389,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Manifests => {
+		crate::Console::Commands::Form::Manifests => {
 			for Each in Store::Manifest::Read(&Path)? {
 				println!(
 					"{:<16} included {} forbidden {}",
@@ -1400,11 +1400,11 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Commands => {
+		crate::Console::Commands::Form::Commands => {
 			List_Commands(&Path, Words.get(1).copied())?
 		},
 
-		crate::REPL::Commands::Form::Service => {
+		crate::Console::Commands::Form::Service => {
 			if Words.len() < 2 {
 				println!("usage: service <id>");
 
@@ -1433,11 +1433,11 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Services => {
+		crate::Console::Commands::Form::Services => {
 			List_Services(&Path, Words.get(1).copied())?
 		},
 
-		crate::REPL::Commands::Form::Channel => {
+		crate::Console::Commands::Form::Channel => {
 			if Words.len() < 2 {
 				println!("usage: channel <id>");
 
@@ -1465,7 +1465,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Channels => {
+		crate::Console::Commands::Form::Channels => {
 			for Each in Store::Channel::Read(&Path)? {
 				println!(
 					"{:<32} {:<24} {:<8} {}",
@@ -1474,7 +1474,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Conditions => {
+		crate::Console::Commands::Form::Conditions => {
 			let Rows = Store::Condition::Read(&Path)?;
 
 			println!("{} condition(s)", Rows.len());
@@ -1489,7 +1489,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Proxy => {
+		crate::Console::Commands::Form::Proxy => {
 			if Words.len() < 2 {
 				println!("usage: proxy <id>");
 
@@ -1517,7 +1517,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Proxies => {
+		crate::Console::Commands::Form::Proxies => {
 			let Rows = Store::Proxy::Read(&Path)?;
 
 			println!("{} proxy(s)", Rows.len());
@@ -1527,7 +1527,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Schemas => {
+		crate::Console::Commands::Form::Schemas => {
 			let Rows = Store::Schema::Read(&Path)?;
 
 			println!("{} schema record(s)", Rows.len());
@@ -1537,7 +1537,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Rails => {
+		crate::Console::Commands::Form::Rails => {
 			let Active = Store::Selection::Active(&Path)?;
 
 			let Capabilities = Store::Capability::Read(&Path)?;
@@ -1593,7 +1593,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Subscriptions => {
+		crate::Console::Commands::Form::Subscriptions => {
 			for Each in Store::Subscription::Read(&Path)? {
 				println!(
 					"{:<24} {:<32} {:<12} {}",
@@ -1602,7 +1602,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Touches => {
+		crate::Console::Commands::Form::Touches => {
 			let Rows = Store::Rail::Read_Touches(&Path)?;
 
 			println!("{} touch(es)", Rows.len());
@@ -1615,7 +1615,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Select => {
+		crate::Console::Commands::Form::Select => {
 			if Words.len() < 2 {
 				println!("usage: select <composition>");
 
@@ -1690,7 +1690,7 @@ pub(crate) fn Dispatch(
 			);
 		},
 
-		crate::REPL::Commands::Form::Emulate => {
+		crate::Console::Commands::Form::Emulate => {
 			let Rails = M!(Store::Rail::Read(&Path) |> Default);
 
 			let Subscriptions = M!(Store::Subscription::Read(&Path) |> Default);
@@ -1710,7 +1710,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Derived => {
+		crate::Console::Commands::Form::Derived => {
 			for Family in Store::Derived::Families {
 				println!(
 					"{Family}/<id>  by={}",
@@ -1727,7 +1727,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Decisions => {
+		crate::Console::Commands::Form::Decisions => {
 			let Filter = Words.get(1).cloned();
 
 			for Each in Store::Decision::Read(&Path)? {
@@ -1750,7 +1750,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Substitutions => {
+		crate::Console::Commands::Form::Substitutions => {
 			let Filter = Words.get(1).cloned();
 
 			for Each in Store::Substitution::Read(&Path)? {
@@ -1779,7 +1779,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Replay => {
+		crate::Console::Commands::Form::Replay => {
 			let State = Store::Replay::Fn(&Path)?;
 
 			for (Name, Digest) in &State.Inputs {
@@ -1789,7 +1789,7 @@ pub(crate) fn Dispatch(
 			println!("state {}", State.Digest);
 		},
 
-		crate::REPL::Commands::Form::Boundary => {
+		crate::Console::Commands::Form::Boundary => {
 			let Name = M!(Let_Some(Words.get(1), Name, {
 				println!("usage: boundary <Service>");
 
@@ -1815,14 +1815,14 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Machines => {
+		crate::Console::Commands::Form::Machines => {
 			let Name = M!(Let_Some(Words.get(1), Name, {
 				println!("usage: machines <StateFamily>");
 
 				return Ok(());
 			}));
 
-			match Store::Transitions::Derive(&Path, Name) {
+			match Store::Transition::Derive::Candidates(&Path, Name) {
 				Ok(Rows) if Rows.is_empty() => {
 					println!("machines: {Name} has no events in its module");
 				},
@@ -1840,14 +1840,14 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Advance => {
+		crate::Console::Commands::Form::Advance => {
 			if Words.len() < 4 {
 				println!("usage: advance <StateFamily> <state> <event>");
 
 				return Ok(());
 			}
 
-			let Rows = Store::Transitions::Derive(&Path, Words[1])?;
+			let Rows = Store::Transition::Derive::Candidates(&Path, Words[1])?;
 
 			match Rows
 				.into_iter()
@@ -1869,7 +1869,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Extensions => {
+		crate::Console::Commands::Form::Extensions => {
 			for Each in Store::ExtensionPoint::Read(&Path)? {
 				println!(
 					"{} owner={} module={}:{}",
@@ -1881,7 +1881,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Keybindings => {
+		crate::Console::Commands::Form::Keybindings => {
 			let Filter = Words.get(1).cloned();
 
 			for Each in Store::Keybinding::Read(&Path)? {
@@ -1907,7 +1907,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Menus => {
+		crate::Console::Commands::Form::Menus => {
 			let Filter = Words.get(1).cloned();
 
 			for Each in Store::Menu::Read(&Path)? {
@@ -1932,7 +1932,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Query => {
+		crate::Console::Commands::Form::Query => {
 			match Words.get(1).copied() {
 				Some("digests") => {
 					for One in Store::Family::All() {
@@ -1953,7 +1953,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Eval => {
+		crate::Console::Commands::Form::Eval => {
 			if Words.len() < 2 {
 				println!("usage: eval <key>  (Element name, or Family/Id)");
 
@@ -1963,7 +1963,7 @@ pub(crate) fn Dispatch(
 			println!("{}", Store::Eval::Fn(&Path, &Words[1..].join("/"))?);
 		},
 
-		crate::REPL::Commands::Form::Keys => {
+		crate::Console::Commands::Form::Keys => {
 			let Rows = M!(Store::Keys::Read(&Path) |> Default);
 
 			let Filter = Words.get(1).copied().unwrap_or("").to_lowercase();
@@ -2001,7 +2001,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Key => {
+		crate::Console::Commands::Form::Key => {
 			if Words.len() < 2 {
 				println!("usage: key <needle>");
 
@@ -2027,7 +2027,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Holes => {
+		crate::Console::Commands::Form::Holes => {
 			let Features:Vec<_> = Store::Feature::Read(&Path)?
 				.into_iter()
 				.filter(|Each| Each.Type.is_empty())
@@ -2074,7 +2074,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Checks => {
+		crate::Console::Commands::Form::Checks => {
 			let Rows = M!(Store::Check::Read(&Path) |> Default);
 
 			println!("{} check(s)", Rows.len());
@@ -2087,7 +2087,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Cascade => {
+		crate::Console::Commands::Form::Cascade => {
 			let Order = Store::Cascade::Order(&Path)?;
 
 			println!("order: {}", Order.join(" -> "));
@@ -2105,7 +2105,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Check => {
+		crate::Console::Commands::Form::Check => {
 			let Filter = Words.get(1).cloned();
 
 			let Diagnostics:Vec<_> = Store::Check::Run(&Path)?
@@ -2136,7 +2136,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Diagnostics => {
+		crate::Console::Commands::Form::Diagnostics => {
 			let Rows = Store::Check::Read_Diagnostics(&Path)?;
 
 			println!("{} diagnostic(s)", Rows.len());
@@ -2152,7 +2152,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Reduction => {
+		crate::Console::Commands::Form::Reduction => {
 			if Words.len() < 2 {
 				println!("usage: reduction <reducer>");
 
@@ -2191,7 +2191,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Reductions => {
+		crate::Console::Commands::Form::Reductions => {
 			let Rows = Store::Reduction::Read(&Path)?;
 
 			println!("{} reduction(s)", Rows.len());
@@ -2207,7 +2207,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Reducers => {
+		crate::Console::Commands::Form::Reducers => {
 			let Rows = M!(Store::Reducer::Read(&Path) |> Default);
 
 			for Each in Rows {
@@ -2222,7 +2222,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Feature => {
+		crate::Console::Commands::Form::Feature => {
 			if Words.len() < 2 {
 				println!("usage: feature <id>");
 
@@ -2271,7 +2271,7 @@ pub(crate) fn Dispatch(
 			);
 		},
 
-		crate::REPL::Commands::Form::Features => {
+		crate::Console::Commands::Form::Features => {
 			let Filter = Words.get(1).copied().unwrap_or("").to_lowercase();
 
 			let Rows = M!(Store::Feature::Read(&Path) |> Default);
@@ -2299,7 +2299,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Reduce => {
+		crate::Console::Commands::Form::Reduce => {
 			if Words.len() < 2 {
 				println!("usage: reduce <reducer> (reducers)");
 
@@ -2313,7 +2313,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Manifest => {
+		crate::Console::Commands::Form::Manifest => {
 			if Words.len() < 2 {
 				println!("usage: manifest <composition>");
 
@@ -2367,7 +2367,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Diff => {
+		crate::Console::Commands::Form::Diff => {
 			let Active = Store::Selection::Active(&Path)?;
 
 			let Capabilities = Store::Capability::Read(&Path)?;
@@ -2468,7 +2468,7 @@ pub(crate) fn Dispatch(
 			println!("diff {}: {} drift(s)", Active.Composition, Drift);
 		},
 
-		crate::REPL::Commands::Form::Requirements => {
+		crate::Console::Commands::Form::Requirement => {
 			let Filter = Words.get(1).copied().unwrap_or("").to_lowercase();
 
 			let Rows:Vec<_> = Store::Requirement::Read(&Path)?
@@ -2495,7 +2495,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Receipts => {
+		crate::Console::Commands::Form::Receipts => {
 			let Filter = Words.get(1).copied().unwrap_or("").to_lowercase();
 
 			let Rows:Vec<_> = Store::Receipt::Read(&Path)?
@@ -2525,7 +2525,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Selection => {
+		crate::Console::Commands::Form::Selection => {
 			let Rows = M!(Store::Selection::Read(&Path) |> Default);
 
 			for Each in Rows {
@@ -2536,7 +2536,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Uses => {
+		crate::Console::Commands::Form::Uses => {
 			println!("{} use door(s)", 1);
 
 			println!(
@@ -2547,7 +2547,7 @@ pub(crate) fn Dispatch(
 			);
 		},
 
-		crate::REPL::Commands::Form::Needs => {
+		crate::Console::Commands::Form::Needs => {
 			let Rows = M!(Store::Need::Read(&Path) |> Default);
 
 			println!("{} need(s)", Rows.len());
@@ -2560,13 +2560,13 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Aliases => {
+		crate::Console::Commands::Form::Aliases => {
 			for (Capability, Types) in Store::Feature::Type_Aliases {
 				println!("{:<16} → {}", Capability, Types.join(", "));
 			}
 		},
 
-		crate::REPL::Commands::Form::Type => {
+		crate::Console::Commands::Form::Type => {
 			if Words.len() < 2 {
 				println!("usage: type <Name>");
 
@@ -2580,7 +2580,7 @@ pub(crate) fn Dispatch(
 			)?;
 		},
 
-		crate::REPL::Commands::Form::Walk => {
+		crate::Console::Commands::Form::Walk => {
 			if Words.len() < 2 {
 				println!("usage: walk <Name>");
 
@@ -2594,7 +2594,7 @@ pub(crate) fn Dispatch(
 			)?;
 		},
 
-		crate::REPL::Commands::Form::Statefamilies => {
+		crate::Console::Commands::Form::Statefamilies => {
 			let Filter =
 				M!(Words.get(1).map(|Each| Each.to_lowercase()) |> Default);
 
@@ -2620,7 +2620,7 @@ pub(crate) fn Dispatch(
 			println!("{Count} state family(ies)");
 		},
 
-		crate::REPL::Commands::Form::Events => {
+		crate::Console::Commands::Form::Events => {
 			let Filter =
 				M!(Words.get(1).map(|Each| Each.to_lowercase()) |> Default);
 
@@ -2642,7 +2642,7 @@ pub(crate) fn Dispatch(
 			println!("{Count} event(s)");
 		},
 
-		crate::REPL::Commands::Form::Notice => {
+		crate::Console::Commands::Form::Notice => {
 			let Filter = Words.get(1).map(|Each| Each.to_lowercase());
 
 			for (Element, Need) in Claims(&Path) {
@@ -2687,7 +2687,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Chain => {
+		crate::Console::Commands::Form::Chain => {
 			for (Element, Need) in Claims(&Path) {
 				let Borrowed:Vec<Store::Poll::Need> = Need
 					.iter()
@@ -2720,7 +2720,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Env => {
+		crate::Console::Commands::Form::Env => {
 			let Filter =
 				M!(Words.get(1).map(|Each| Each.to_lowercase()) |> Default);
 
@@ -2746,7 +2746,7 @@ pub(crate) fn Dispatch(
 			println!("{Count} env key(s)");
 		},
 
-		crate::REPL::Commands::Form::Rounds => {
+		crate::Console::Commands::Form::Rounds => {
 			for Each in Store::Round::Read(&Path)? {
 				let Input:String = Each.Input.chars().take(12).collect();
 
@@ -2759,7 +2759,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Explore => {
+		crate::Console::Commands::Form::Explore => {
 			for (Element, Need) in Claims(&Path) {
 				let Borrowed:Vec<Store::Poll::Need> = Need
 					.iter()
@@ -2803,7 +2803,7 @@ pub(crate) fn Dispatch(
 			);
 		},
 
-		crate::REPL::Commands::Form::References => {
+		crate::Console::Commands::Form::References => {
 			let Filter = Words.get(1).cloned();
 
 			for Each in Store::Reference::Read(&Path)? {
@@ -2827,7 +2827,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Reference => {
+		crate::Console::Commands::Form::Reference => {
 			let Id = M!(Let_Some(Words.get(1), Id, {
 				println!("usage: reference <id>");
 
@@ -2852,7 +2852,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Families => {
+		crate::Console::Commands::Form::Families => {
 			for One in Store::Family::All() {
 				let Mode = match One.Keys {
 					Store::Family::Keys_Mode::Full => "Full",
@@ -2871,7 +2871,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Family => {
+		crate::Console::Commands::Form::Family => {
 			let Name = M!(Let_Some(Words.get(1), Name, {
 				println!("usage: family <Name>");
 
@@ -2903,7 +2903,7 @@ pub(crate) fn Dispatch(
 
 					println!("  subject: {}", One.Subject);
 
-					println!("  fields: {}", One.Fields.join(", "));
+					println!("  field: {}", One.Field.join(", "));
 
 					println!("  reads: {}", One.Reads.join(", "));
 
@@ -2914,9 +2914,9 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Machine => Machine(&Path, &Words)?,
+		crate::Console::Commands::Form::Machine => Machine(&Path, &Words)?,
 
-		crate::REPL::Commands::Form::Plans => {
+		crate::Console::Commands::Form::Plans => {
 			for Each in Store::Plan::Read(&Path)? {
 				println!(
 					"{:<16} {:<24} {} {}",
@@ -2925,7 +2925,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Changes => {
+		crate::Console::Commands::Form::Changes => {
 			let Filter = M!(Words.get(1).copied() |> Default);
 
 			let Rows:Vec<Store::Change::Type> = Store::Change::Read(&Path)?
@@ -2945,17 +2945,17 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::REPL::Commands::Form::Code => {
+		crate::Console::Commands::Form::Code => {
 			println!("code mode: enter `code` or use `: <command>`");
 		},
 
-		crate::REPL::Commands::Form::Abilities
-		| crate::REPL::Commands::Form::Hole
-		| crate::REPL::Commands::Form::Land
-		| crate::REPL::Commands::Form::Meaning
-		| crate::REPL::Commands::Form::Member
-		| crate::REPL::Commands::Form::Schema
-		| crate::REPL::Commands::Form::When => {
+		crate::Console::Commands::Form::Abilities
+		| crate::Console::Commands::Form::Hole
+		| crate::Console::Commands::Form::Land
+		| crate::Console::Commands::Form::Meaning
+		| crate::Console::Commands::Form::Member
+		| crate::Console::Commands::Form::Schema
+		| crate::Console::Commands::Form::When => {
 			println!("unknown command `{}`; type `help`", Words[0]);
 		},
 	}
@@ -2964,7 +2964,7 @@ pub(crate) fn Dispatch(
 }
 
 pub(crate) mod Commands {
-	MaintainMacro::Closed_Forms! {
+	Grammar::Closed_Forms! {
 			Observe(
 				"state" => "counts for every family",
 
@@ -3094,7 +3094,7 @@ pub(crate) mod Commands {
 
 				"feature" => "one feature with its rails resolved to states",
 
-				"code" => "code mode: chain REPL commands with `;`; `abilities` reads the registry dynamically",
+				"code" => "code mode: chain Console commands with `;`; `abilities` reads the registry dynamically",
 
 				"type" => "one VSCode declaration (members, extends, holes)",
 
@@ -3118,7 +3118,7 @@ pub(crate) mod Commands {
 
 				"reduction" => "reductions for one reducer (seq, digest, touches)",
 
-				"requirements" => "Requirement rows, optional filter",
+				"requirement" => "Requirement rows, optional filter",
 
 				"receipts" => "Receipt rows, optional filter",
 
@@ -3156,9 +3156,9 @@ pub(crate) mod Commands {
 
 				"help" => "this table",
 
-				"quit" => "leave the REPL",
+				"quit" => "leave the Console",
 
-				"exit" => "leave the REPL",
+				"exit" => "leave the Console",
 			),
 
 			Reduce(
@@ -3193,7 +3193,7 @@ pub(crate) mod Commands {
 
 				"land" => "our own syntax: Rust items + every when(...) flag resolved",
 
-				"abilities" => "every REPL command and code form, read dynamically from the registry",
+				"abilities" => "every Console command and code form, read dynamically from the registry",
 			),
 	}
 }

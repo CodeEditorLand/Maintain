@@ -136,7 +136,7 @@ pub enum Enum {
 		ByCrate:bool,
 	},
 
-	/// Print every Division/Operation address in the Materia catalogue.
+	/// Print every Division/Operation address in the Composite catalogue.
 	#[command(name = "Catalogue")]
 	Catalogue,
 
@@ -756,7 +756,7 @@ pub enum Enum {
 		Store:Option<String>,
 	},
 
-	/// Export recorded REPL sessions as redacted JSONL (one file per session).
+	/// Export recorded Console sessions as redacted JSONL (one file per session).
 	#[command(name = "Corpus")]
 	Corpus {
 		/// One session to export; omitted, every session is exported.
@@ -778,21 +778,21 @@ pub enum Enum {
 		Store:Option<String>,
 	},
 
-	/// Live REPL over the Knowledge store: query facts, rails, machines; insert
+	/// Live Console over the Knowledge store: query facts, rails, machines; insert
 	/// machines; advance reducers as you develop.
-	#[command(name = "REPL")]
-	REPL {
+	#[command(name = "Console")]
+	Console {
 		/// The store to read, or Target/Knowledge.redb under the Land root.
 		#[arg(long = "Store")]
 		Store:Option<String>,
 
-		/// Project the REPLViewer container's files from the CLI, then exit.
-		/// Never available inside the REPL itself.
+		/// Project the ConsoleViewer container's files from the CLI, then exit.
+		/// Never available inside the Console itself.
 		#[arg(long = "Publish")]
 		Publish:bool,
 
-		/// Build the REPLViewer image and start it with docker from the CLI,
-		/// then exit. Never available inside the REPL itself.
+		/// Build the ConsoleViewer image and start it with docker from the CLI,
+		/// then exit. Never available inside the Console itself.
 		#[arg(long = "Run")]
 		Run:bool,
 	},

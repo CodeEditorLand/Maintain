@@ -4,7 +4,7 @@
 //!
 //! The Maintain-facing name for the shared `Report` vocabulary. `Word`,
 //! `Text`, `Nested` and `Refused` live in `Shared/Report` so Factory, the
-//! Backplane and the dev telemetry ring use the same tab grammar; this module
+//! Connective and the dev telemetry ring use the same tab grammar; this module
 //! keeps Maintain's printing helpers (`Line`, `Detail`, `Warn`) and its phase
 //! vocabulary.
 //!
@@ -64,13 +64,13 @@ pub mod Phase {
 }
 
 use ::Report::{Nested, Refused, Text, Word};
-use Dev::Entry;
+use Pulse::Entry;
 
 /// Capture one record into the development telemetry ring.
-pub fn Capture(Record:Word, Fields:&[&str]) { Dev::Capture(Record, Fields); }
+pub fn Capture(Record:Word, Fields:&[&str]) { Pulse::Capture(Record, Fields); }
 
 /// Take every captured record, oldest first.
-pub fn Drained() -> Vec<Entry> { Dev::Drained() }
+pub fn Drained() -> Vec<Entry> { Pulse::Drained() }
 
 /// Print one record.
 pub fn Line(Record:Word, Fields:&[&str]) {

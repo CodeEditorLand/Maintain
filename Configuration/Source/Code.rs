@@ -1,4 +1,4 @@
-//! # Code: the typed code mode of the REPL
+//! # Code: the typed code mode of the Console
 //!
 //! ## What this is
 //!
@@ -8,14 +8,14 @@
 //! type would extract to. Entered with `code` (a mode with `code>` prompt,
 //! `exit` leaves) or one-shot with a leading `:`.
 //!
-//! It is also the chaining/stitching surface of the REPL itself: every REPL
+//! It is also the chaining/stitching surface of the Console itself: every Console
 //! command is available inside code mode, `;` chains several commands on one
-//! line, and `abilities` reads the command registry from the REPL internals
+//! line, and `abilities` reads the command registry from the Console internals
 //! dynamically (nothing is listed by hand here).
 //!
 //! ## Why it exists
 //!
-//! The REPL answers questions about the build; code mode answers questions
+//! The Console answers questions about the build; code mode answers questions
 //! about types - "what is IFileService", "what does `export interface X { a:
 //! number }` mean here", "which type did you mean by `FileServ?`" - so a type
 //! can be turned into a feature + rail without leaving the store.
@@ -121,35 +121,35 @@ fn Eval_One(
 		return Ok(());
 	}
 
-	match crate::REPL::Commands::Classify(Form) {
-		Some(crate::REPL::Commands::Form::Help) => Help(),
+	match crate::Console::Commands::Classify(Form) {
+		Some(crate::Console::Commands::Form::Help) => Help(),
 
-		Some(crate::REPL::Commands::Form::Abilities) => Abilities(),
+		Some(crate::Console::Commands::Form::Abilities) => Abilities(),
 
-		Some(crate::REPL::Commands::Form::Type) => Type(Store, Rest)?,
+		Some(crate::Console::Commands::Form::Type) => Type(Store, Rest)?,
 
-		Some(crate::REPL::Commands::Form::Member) => Member(Store, Rest)?,
+		Some(crate::Console::Commands::Form::Member) => Member(Store, Rest)?,
 
-		Some(crate::REPL::Commands::Form::Hole) => Hole(Store, Rest)?,
+		Some(crate::Console::Commands::Form::Hole) => Hole(Store, Rest)?,
 
-		Some(crate::REPL::Commands::Form::Schema) => Schema(Store, Rest)?,
+		Some(crate::Console::Commands::Form::Schema) => Schema(Store, Rest)?,
 
-		Some(crate::REPL::Commands::Form::Meaning) => Meaning(Store, Rest)?,
+		Some(crate::Console::Commands::Form::Meaning) => Meaning(Store, Rest)?,
 
-		Some(crate::REPL::Commands::Form::Feature) => Feature(Store, Rest)?,
+		Some(crate::Console::Commands::Form::Feature) => Feature(Store, Rest)?,
 
-		Some(crate::REPL::Commands::Form::When) => When(Store, Rest)?,
+		Some(crate::Console::Commands::Form::When) => When(Store, Rest)?,
 
-		Some(crate::REPL::Commands::Form::Land) => Land(Store, Rest)?,
+		Some(crate::Console::Commands::Form::Land) => Land(Store, Rest)?,
 
-		Some(crate::REPL::Commands::Form::Walk) => Walk(Store, Rest)?,
+		Some(crate::Console::Commands::Form::Walk) => Walk(Store, Rest)?,
 
 		Some(_) => {
-			// Every other form is a REPL command; dispatch uses the same
+			// Every other form is a Console command; dispatch uses the same
 			// compile-time generated classification.
 			let Words:Vec<&str> = Trimmed.split_whitespace().collect();
 
-			crate::REPL::Dispatch(Store, &Words, Watched)?;
+			crate::Console::Dispatch(Store, &Words, Watched)?;
 		},
 
 		None => {
@@ -165,7 +165,7 @@ fn Help() { Abilities(); }
 pub(crate) fn Abilities() {
 	println!("code mode: any command/form below; `;` chains them on one line:");
 
-	for (Name, Class, Help) in crate::REPL::Commands::FORMS {
+	for (Name, Class, Help) in crate::Console::Commands::FORMS {
 		println!("  {Name:<14} {}  {Help}", Class.Name());
 	}
 }
@@ -371,7 +371,7 @@ fn Meaning(Store:&Path, Rest:&str) -> Result<(), String> {
 		return Ok(());
 	}
 
-	match Syntax::TypeScript::Fn(Snippet) {
+	match Syntactic::TypeScript::Fn(Snippet) {
 		Ok(Summary) => {
 			println!(
 				"{} · {} byte(s) · {} item(s) · {} import(s)",
@@ -543,7 +543,7 @@ fn When(Store:&Path, Rest:&str) -> Result<(), String> {
 fn Resolve_Flag(Store:&Path, Flag:&str) -> Result<(), String> {
 	let Capabilities = M!(Store::Capability::Read(Store) |> Default);
 
-	let Feature = Backplane::Cfg::Feature_From_Flag(Flag);
+	let Feature = Connective::Cfg::Feature_From_Flag(Flag);
 
 	let Capability = Capabilities
 		.iter()
@@ -578,7 +578,7 @@ fn Resolve_Flag(Store:&Path, Flag:&str) -> Result<(), String> {
 				 (subscribed={Subscribed}); known flags: {}",
 				Capabilities
 					.iter()
-					.map(|Each| Backplane::Cfg::Capability_Name(&Each.Feature))
+					.map(|Each| Connective::Cfg::Capability_Name(&Each.Feature))
 					.collect::<Vec<_>>()
 					.join(", ")
 			)
@@ -588,7 +588,7 @@ fn Resolve_Flag(Store:&Path, Flag:&str) -> Result<(), String> {
 	Ok(())
 }
 
-/// Our own syntax: a Rust snippet read by `Syntax::Rust`; every `when("...")`
+/// Our own syntax: a Rust snippet read by `Syntactic::Rust`; every `when("...")`
 /// resolved.
 fn Land(Store:&Path, Rest:&str) -> Result<(), String> {
 	let Snippet = Rest.trim();
@@ -599,7 +599,7 @@ fn Land(Store:&Path, Rest:&str) -> Result<(), String> {
 		return Ok(());
 	}
 
-	match Syntax::Rust::Fn(Snippet) {
+	match Syntactic::Rust::Fn(Snippet) {
 		Ok(Summary) => {
 			println!(
 				"{} · {} byte(s) · {} item(s) · {} import(s)",

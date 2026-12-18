@@ -4,7 +4,7 @@
 //!
 //! The Element's own adapter: the derive command, the gate that can fail, the
 //! metric it moves and the apply command. A developer reads and edits this
-//! declaration; the store records it as an `Adapter` row and the REPL observes
+//! declaration; the store records it as an `Adapter` row and the Console observes
 //! it with `adapters` / `adapter <id>`.
 //!
 //! ## What it refuses

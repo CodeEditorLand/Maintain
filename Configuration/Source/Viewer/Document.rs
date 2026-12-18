@@ -10,7 +10,7 @@
 //! ## Why it exists
 //!
 //! The module is named for what it does, not for the one file that uses it
-//! today: `Dockerfile` is the document, `Container/REPLViewer.Dockerfile` is
+//! today: `Dockerfile` is the document, `Container/ConsoleViewer.Dockerfile` is
 //! the artefact, and this is the seam between them. A reader looking for the
 //! Dockerfile should find the document, not a Rust file wearing its name.
 //!

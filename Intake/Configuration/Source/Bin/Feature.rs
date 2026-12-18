@@ -2,7 +2,7 @@
 //!
 //! ## What this is
 //!
-//! The command-line face of `MaintainIntake::Feature`. It runs before Cargo,
+//! The command-line face of `Intake::Feature`. It runs before Cargo,
 //! because it is the only moment at which the feature selection can still
 //! change what Cargo compiles.
 //!
@@ -12,7 +12,7 @@
 //! runs, Maintain is already built. So the choice is made here, by a tool with
 //! no dependencies, and pasted into the Element's manifest or passed to Cargo.
 //!
-//! This is the feature-gate REPL: ask it what a request costs, and it answers
+//! This is the feature-gate Console: ask it what a request costs, and it answers
 //! with the exact closure rather than the whole of Maintain.
 //!
 //! ## What it refuses
@@ -34,7 +34,7 @@
 	clippy::single_match
 )]
 
-use MaintainIntake::Feature;
+use Intake::Feature;
 
 fn main() {
 	let Arguments:Vec<String> = std::env::args().skip(1).collect();

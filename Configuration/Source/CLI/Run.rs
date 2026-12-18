@@ -456,7 +456,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			})?;
 
 			let Summary =
-				Syntax::Fn(std::path::Path::new(&At)).map_err(|Each| {
+				Syntactic::Fn(std::path::Path::new(&At)).map_err(|Each| {
 					crate::Runtime::Error::Enum::Knowledge(format!("{Each}"))
 				})?;
 
@@ -1022,7 +1022,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Show_Record(
 				&Path,
 				"invocation",
-				Backplane::Activation::Invocation::Parse,
+				Connective::Activation::Invocation::Parse,
 				|Each| Each.Check(),
 				|Each| Each.Digest(),
 			)
@@ -1032,7 +1032,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Show_Record(
 				&Path,
 				"receipt",
-				Backplane::Activation::Receipt::Parse,
+				Connective::Activation::Receipt::Parse,
 				|Each| Each.Check(),
 				|Each| Each.Digest(),
 			)
@@ -1042,7 +1042,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Show_Record(
 				&Path,
 				"activation",
-				Backplane::Activation::Activation::Parse,
+				Connective::Activation::Activation::Parse,
 				|Each| Each.Check(),
 				|Each| Each.Digest(),
 			)
@@ -1229,17 +1229,17 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Catalogue) => {
-			Materia::Catalogue::Validate()
+			Composite::Catalogue::Validate()
 				.map_err(crate::Runtime::Error::Enum::Refused)?;
 
-			let Addresses = Materia::Catalogue::All_Addresses();
+			let Addresses = Composite::Catalogue::All_Addresses();
 
 			crate::Runtime::Report::Line(
 				::Report::Word::Kind,
-				&["Catalogue", &Materia::Catalogue::Count().to_string()],
+				&["Catalogue", &Composite::Catalogue::Count().to_string()],
 			);
 
-			for Each in Materia::Catalogue::Division::All() {
+			for Each in Composite::Catalogue::Division::All() {
 				crate::Runtime::Report::Line(
 					::Report::Word::Note,
 					&[
@@ -1275,7 +1275,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Show_Record(
 				&Path,
 				"cell",
-				Backplane::Cell::Parse,
+				Connective::Cell::Parse,
 				|Each| Each.Check(),
 				|Each| Each.Digest(),
 			)
@@ -1284,7 +1284,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		Some(Enum::Provider { Path }) => {
 			let Text = Read_File(&Path)?;
 
-			let Parsed = Materia::Provider::Parse(&Text).ok_or_else(|| {
+			let Parsed = Composite::Provider::Parse(&Text).ok_or_else(|| {
 				crate::Runtime::Error::Enum::Refused(
 					"provider text did not parse".to_string(),
 				)
@@ -1303,7 +1303,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		Some(Enum::Material { Path }) => {
 			let Text = Read_File(&Path)?;
 
-			let Parsed = Materia::Material::Parse(&Text).ok_or_else(|| {
+			let Parsed = Composite::Material::Parse(&Text).ok_or_else(|| {
 				crate::Runtime::Error::Enum::Refused(
 					"material text did not parse".to_string(),
 				)
@@ -1327,7 +1327,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 					let Text = Read_File(&Path)?;
 
 					let Parsed =
-						Materia::Assembly::Parse(&Text).ok_or_else(|| {
+						Composite::Assembly::Parse(&Text).ok_or_else(|| {
 							crate::Runtime::Error::Enum::Refused(
 								"assembly text did not parse".to_string(),
 							)
@@ -1364,7 +1364,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 						.map_err(crate::Runtime::Error::Enum::Refused)?;
 
 					let Root =
-						Backplane::Node::Assembly(Declaration.Name.clone());
+						Connective::Node::Assembly(Declaration.Name.clone());
 
 					crate::Runtime::Report::Line(
 						::Report::Word::Kind,
@@ -1399,7 +1399,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 					let Text = Read_File(&Path)?;
 
 					let Parsed =
-						Backplane::Backplane::Parse(&Text).map_err(|Why| {
+						Connective::Connective::Parse(&Text).map_err(|Why| {
 							crate::Runtime::Error::Enum::Refused(Why.Text())
 						})?;
 
@@ -1491,7 +1491,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Dev) => {
-			for Each in Dev::Drained() {
+			for Each in Pulse::Drained() {
 				let Fields:Vec<&str> =
 					Each.Fields.iter().map(String::as_str).collect();
 
@@ -1743,7 +1743,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			}
 		},
 
-		Some(Enum::REPL { Store, Publish, Run }) => {
+		Some(Enum::Console { Store, Publish, Run }) => {
 			match (Publish, Run) {
 				(true, _) | (_, true) => {
 					let LandRoot = Root::Fn()?;
@@ -1757,7 +1757,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				},
 
 				(false, false) => {
-					crate::REPL::Fn(Store)
+					crate::Console::Fn(Store)
 						.map_err(crate::Runtime::Error::Enum::Refused)?;
 
 					Ok(())

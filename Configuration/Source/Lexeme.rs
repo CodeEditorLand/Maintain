@@ -16,7 +16,7 @@
 //! - Crate-specific shapes other than `Take_Ok_Unless`: unknown lexemes fall
 //!   back to the shared Factory lexicon.
 
-use FactoryMacro::L;
+use Lexeme::L;
 
 L! {
 	local M

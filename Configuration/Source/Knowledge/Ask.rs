@@ -56,7 +56,7 @@ pub fn Fn(
 
 	let Rows = Store::Ask::Fn(Store)?;
 
-	let Input =	Store::Query::Table::Struct::new(
+	let Input = Store::Query::Table::Struct::new(
 		&Database,
 		Vec::new(),
 		Vec::new(),
@@ -90,7 +90,7 @@ pub fn One(
 
 	let Rows = Store::Ask::Fn(Store)?;
 
-	let Input =	Store::Query::Table::Struct::new(
+	let Input = Store::Query::Table::Struct::new(
 		&Database,
 		Vec::new(),
 		Vec::new(),

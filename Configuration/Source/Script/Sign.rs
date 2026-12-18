@@ -203,7 +203,7 @@ fn Sign(
 
 /// Find the first `.app` directory directly inside one bundle directory.
 fn Find(Bundle:&Path) -> Type<Option<PathBuf>> {
-	let Entries = Backplane::Recover! {
+	let Entries = Connective::Recover! {
 		Result: fs::read_dir(Bundle),
 
 		Miss: return Ok(None),

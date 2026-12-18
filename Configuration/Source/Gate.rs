@@ -3,8 +3,8 @@
 //! ## What this is
 //!
 //! A small set of validation gates that can be run from the CLI without
-//! touching the filesystem: the Materia catalogue shape, Maintain's own
-//! assembly declaration and graph, and a Backplane round-trip smoke check.
+//! touching the filesystem: the Composite catalogue shape, Maintain's own
+//! assembly declaration and graph, and a Connective round-trip smoke check.
 //!
 //! ## Why it exists
 //!
@@ -16,7 +16,7 @@
 //! - A hidden failure: every check returns a named outcome.
 //! - A partial pass: one failed check fails the gate.
 
-use Backplane::Backplane as Graph_Type;
+use Connective::Connective as Graph_Type;
 
 use crate::Assembly;
 
@@ -58,17 +58,17 @@ impl Outcome {
 pub fn Fn() -> Vec<Outcome> {
 	let mut Out = Vec::new();
 
-	Out.push(Outcome::New("Catalogue", Materia::Catalogue::Validate()));
+	Out.push(Outcome::New("Catalogue", Composite::Catalogue::Validate()));
 
 	Out.push(Outcome::New(
 		"CatalogueCount",
-		match Materia::Catalogue::Count() == 48 {
+		match Composite::Catalogue::Count() == 48 {
 			true => Ok(()),
 
 			false => {
 				Err(format!(
 					"catalogue has {} addresses, expected 48",
-					Materia::Catalogue::Count()
+					Composite::Catalogue::Count()
 				))
 			},
 		},
@@ -81,7 +81,7 @@ pub fn Fn() -> Vec<Outcome> {
 
 	Out.push(Outcome::New("AssemblyGraph", Assembly::Graph().map(|_| ())));
 
-	Out.push(Outcome::New("BackplaneFold", Backplane_Fold()));
+	Out.push(Outcome::New("ConnectiveFold", Connective_Fold()));
 
 	Out.push(Outcome::New("FactoryManifest", Factory_Manifest()));
 
@@ -91,11 +91,11 @@ pub fn Fn() -> Vec<Outcome> {
 
 	Out.push(Outcome::New("ReportMessage", Report_Message()));
 
-	Out.push(Outcome::New("DevRing", Dev_Ring()));
+	Out.push(Outcome::New("PulseRing", Pulse_Ring()));
 
 	Out.push(Outcome::New("ErrorDeclarations", Error_Declarations()));
 
-	Out.push(Outcome::New("BackplaneRoundTrip", Backplane_Round_Trip()));
+	Out.push(Outcome::New("ConnectiveRoundTrip", Connective_Round_Trip()));
 
 	Out.push(Outcome::New("CellRoundTrip", Cell_Round_Trip()));
 
@@ -103,11 +103,11 @@ pub fn Fn() -> Vec<Outcome> {
 
 	Out.push(Outcome::New("BuildRoundTrip", Build_Round_Trip()));
 
-	Out.push(Outcome::New("MateriaPure", Materia_Pure()));
+	Out.push(Outcome::New("CompositePure", Composite_Pure()));
 
 	Out.push(Outcome::New("ReportWords", Report_Words()));
 
-	Out.push(Outcome::New("DevWatchSpan", Dev_Watch_Span()));
+	Out.push(Outcome::New("PulseWatchSpan", Pulse_Watch_Span()));
 
 	Out.push(Outcome::New("StoreDigest", Store_Digest()));
 
@@ -134,12 +134,12 @@ fn Factory_Local() -> Result<(), String> {
 		}
 	"#;
 
-	let Tables = Factory::Local::Fn(Source)?;
+	let Table = Factory::Local::Fn(Source)?;
 
-	match Tables.len() == 1 {
+	match Table.len() == 1 {
 		true => Ok(()),
 
-		false => Err(format!("expected one local table, got {}", Tables.len())),
+		false => Err(format!("expected one local table, got {}", Table.len())),
 	}
 }
 
@@ -152,11 +152,11 @@ fn Store_Emit() -> Result<(), String> {
 }
 
 fn Cfg_Check_Lines() -> Result<(), String> {
-	let mut Set = Backplane::Cfg::Cfg::New();
+	let mut Set = Connective::Cfg::Cfg::New();
 
 	Set.Flag("alpha").Flag("beta");
 
-	let Parsed = Backplane::Cfg::Cfg::Parse_Check(&Set.Check_Text())?;
+	let Parsed = Connective::Cfg::Cfg::Parse_Check(&Set.Check_Text())?;
 
 	match Parsed.Len() == 2 && Parsed.Has("alpha") && Parsed.Has("beta") {
 		true => Ok(()),
@@ -170,7 +170,7 @@ fn Assembly_Round_Trip() -> Result<(), String> {
 
 	let Text = Declaration.Normalise().Text();
 
-	let Parsed = Materia::Assembly::Parse(&Text)
+	let Parsed = Composite::Assembly::Parse(&Text)
 		.ok_or_else(|| String::from("assembly text did not parse"))?;
 
 	match Parsed == Declaration.Normalise()
@@ -207,16 +207,16 @@ fn Declarations() -> Result<(), String> {
 	}
 }
 
-fn Backplane_Round_Trip() -> Result<(), String> {
-	let Assembly = Backplane::Node::Assembly("Gate".to_string());
+fn Connective_Round_Trip() -> Result<(), String> {
+	let Assembly = Connective::Node::Assembly("Gate".to_string());
 
-	let Material = Backplane::Node::Material("Check".to_string());
+	let Material = Connective::Node::Material("Check".to_string());
 
 	let Graph = Graph_Type::Fold(
 		vec![Assembly.clone(), Material.clone()],
-		vec![Backplane::Connection::New(
+		vec![Connective::Connection::New(
 			Assembly.clone(),
-			Backplane::Edge::Uses,
+			Connective::Edge::Uses,
 			Material.clone(),
 		)],
 	)
@@ -255,21 +255,21 @@ fn Backplane_Round_Trip() -> Result<(), String> {
 }
 
 fn Cell_Round_Trip() -> Result<(), String> {
-	let Cell = Backplane::Cell::New(
+	let Cell = Connective::Cell::New(
 		"gate".to_string(),
-		vec![Backplane::Port::New(
+		vec![Connective::Port::New(
 			"in",
-			Backplane::Port_Direction::In,
-			Backplane::Port_Kind::Token,
+			Connective::Port_Direction::In,
+			Connective::Port_Kind::Token,
 		)],
-		vec![Backplane::Attribute::New("k", "v")],
+		vec![Connective::Attribute::New("k", "v")],
 		String::new(),
 		String::new(),
 	);
 
 	Cell.Check()?;
 
-	let Parsed = Backplane::Cell::Parse(&Cell.Text())
+	let Parsed = Connective::Cell::Parse(&Cell.Text())
 		.ok_or_else(|| String::from("cell did not parse"))?;
 
 	match Parsed == Cell && Parsed.Digest() == Cell.Digest() {
@@ -280,23 +280,23 @@ fn Cell_Round_Trip() -> Result<(), String> {
 }
 
 fn Activation_Round_Trip() -> Result<(), String> {
-	let Activation = Backplane::Activation::Activation::New(
-		Backplane::Activation::Cue::New(
+	let Activation = Connective::Activation::Activation::New(
+		Connective::Activation::Cue::New(
 			"gate.cell",
-			Backplane::Activation::Machine::Build,
+			Connective::Activation::Machine::Build,
 		),
-		Backplane::Activation::Guard::New("allowed", true),
+		Connective::Activation::Guard::New("allowed", true),
 	);
 
 	Activation.Check()?;
 
-	let Attempt = Backplane::Activation::Invocation::New(Activation);
+	let Attempt = Connective::Activation::Invocation::New(Activation);
 
 	Attempt.Check()?;
 
-	let Receipt = Backplane::Activation::Receipt::New(
+	let Receipt = Connective::Activation::Receipt::New(
 		Attempt,
-		Backplane::Activation::Outcome::Completed,
+		Connective::Activation::Outcome::Completed,
 		"digest",
 	);
 
@@ -310,7 +310,7 @@ fn Activation_Round_Trip() -> Result<(), String> {
 }
 
 fn Build_Round_Trip() -> Result<(), String> {
-	let mut Build = Backplane::Build::Build::New();
+	let mut Build = Connective::Build::Build::New();
 
 	Build
 		.Watch("Cargo.toml")
@@ -318,13 +318,13 @@ fn Build_Round_Trip() -> Result<(), String> {
 		.Set("KEY", "VALUE")
 		.Flag("alpha")
 		.Value("mode", "fast")
-		.Check(&Backplane::Cfg::Capability_Name("gate"))
+		.Check(&Connective::Cfg::Capability_Name("gate"))
 		.Warn("gate build");
 
 	Build.Validate()?;
 
 	let Parsed =
-		Backplane::Build::Build::Parse(&Build.Text()).map_err(|Why| Why)?;
+		Connective::Build::Build::Parse(&Build.Text()).map_err(|Why| Why)?;
 
 	match Parsed.Text() == Build.Text() && Parsed.Digest() == Build.Digest() {
 		true => Ok(()),
@@ -333,8 +333,8 @@ fn Build_Round_Trip() -> Result<(), String> {
 	}
 }
 
-fn Materia_Pure() -> Result<(), String> {
-	let Coordinate = Materia::Coordinate::Coordinate::Parse("Core/Seal");
+fn Composite_Pure() -> Result<(), String> {
+	let Coordinate = Composite::Coordinate::Coordinate::Parse("Core/Seal");
 
 	Coordinate.Validate()?;
 
@@ -342,20 +342,20 @@ fn Materia_Pure() -> Result<(), String> {
 		return Err(String::from("coordinate join is wrong"));
 	}
 
-	if Materia::Delta::Delta::Added(1).Reverse()
-		!= Materia::Delta::Delta::Removed(1)
+	if Composite::Delta::Delta::Added(1).Reverse()
+		!= Composite::Delta::Delta::Removed(1)
 	{
 		return Err(String::from("delta reverse is wrong"));
 	}
 
-	let Digest = Materia::Seal::Digest_Of("gate");
+	let Digest = Composite::Seal::Digest_Of("gate");
 
 	M!(Guard(
-		Materia::Seal::Verify("gate", &Digest),
+		Composite::Seal::Verify("gate", &Digest),
 		String::from("seal verify failed")
 	));
 
-	if Materia::Level::Level::Materia.Depth() != 0 {
+	if Composite::Level::Level::Composite.Depth() != 0 {
 		return Err(String::from("level depth is wrong"));
 	}
 
@@ -376,19 +376,19 @@ fn Report_Words() -> Result<(), String> {
 	::Report::Message::ID("gate-pass")
 }
 
-fn Dev_Watch_Span() -> Result<(), String> {
-	let One = Dev::Span::New("gate", 1, 5);
+fn Pulse_Watch_Span() -> Result<(), String> {
+	let One = Pulse::Span::New("gate", 1, 5);
 
-	let Two = Dev::Span::New("gate2", 4, 8);
+	let Two = Pulse::Span::New("gate2", 4, 8);
 
 	M!(Guard(
 		One.Live() && One.Ticks() == 4 && One.Overlaps(&Two),
 		String::from("span arithmetic is wrong")
 	));
 
-	let Entry = Dev::Entry::New(::Report::Word::Note, &["gate"]);
+	let Entry = Pulse::Entry::New(::Report::Word::Note, &["gate"]);
 
-	let Watch = Dev::Watch {
+	let Watch = Pulse::Watch {
 		Word:Some(::Report::Word::Note),
 
 		Contains:Some("gat".to_string()),
@@ -402,7 +402,7 @@ fn Dev_Watch_Span() -> Result<(), String> {
 }
 
 fn Store_Digest() -> Result<(), String> {
-	match Store::Model::Digest_Of("gate") == Backplane::Digest_Of("gate") {
+	match Store::Model::Digest_Of("gate") == Connective::Digest_Of("gate") {
 		true => Ok(()),
 
 		false => {
@@ -428,13 +428,13 @@ fn Error_Declarations() -> Result<(), String> {
 }
 
 fn Cfg_Round_Trip() -> Result<(), String> {
-	let mut Set = Backplane::Cfg::Cfg::New();
+	let mut Set = Connective::Cfg::Cfg::New();
 
 	Set.Flag("alpha").Value("mode", "fast");
 
 	Set.Validate()?;
 
-	let Parsed = Backplane::Cfg::Cfg::Parse(&Set.Text())?;
+	let Parsed = Connective::Cfg::Cfg::Parse(&Set.Text())?;
 
 	match Parsed == Set {
 		true => Ok(()),
@@ -445,11 +445,11 @@ fn Cfg_Round_Trip() -> Result<(), String> {
 
 fn Provider_Qualified() -> Result<(), String> {
 	let Qualification =
-		Materia::Qualification::New("Notation/Seal", "gate:receipt");
+		Composite::Qualification::New("Notation/Seal", "gate:receipt");
 
 	Qualification.Check()?;
 
-	let Provider = Materia::Provider::New(
+	let Provider = Composite::Provider::New(
 		"GateProvider",
 		"Notation/Seal",
 		"Maintain::Gate",
@@ -458,7 +458,7 @@ fn Provider_Qualified() -> Result<(), String> {
 
 	Provider.Check()?;
 
-	Materia::Providers_Qualified(&[Provider])
+	Composite::Providers_Qualified(&[Provider])
 }
 
 fn Report_Message() -> Result<(), String> {
@@ -469,8 +469,8 @@ fn Report_Message() -> Result<(), String> {
 	::Report::Message::ID("gate-pass")
 }
 
-fn Dev_Ring() -> Result<(), String> {
-	let mut Ring = Dev::Ring::New(2);
+fn Pulse_Ring() -> Result<(), String> {
+	let mut Ring = Pulse::Ring::New(2);
 
 	Ring.Push(::Report::Word::Note, &["one"]);
 
@@ -508,16 +508,16 @@ fn Factory_Manifest() -> Result<(), String> {
 	}
 }
 
-fn Backplane_Fold() -> Result<(), String> {
+fn Connective_Fold() -> Result<(), String> {
 	let Graph = Graph_Type::Fold(
 		vec![
-			Backplane::Node::Assembly("Gate".to_string()),
-			Backplane::Node::Material("Check".to_string()),
+			Connective::Node::Assembly("Gate".to_string()),
+			Connective::Node::Material("Check".to_string()),
 		],
-		vec![Backplane::Connection::New(
-			Backplane::Node::Assembly("Gate".to_string()),
-			Backplane::Edge::Uses,
-			Backplane::Node::Material("Check".to_string()),
+		vec![Connective::Connection::New(
+			Connective::Node::Assembly("Gate".to_string()),
+			Connective::Edge::Uses,
+			Connective::Node::Material("Check".to_string()),
 		)],
 	)
 	.map_err(|Why| Why.Text())?;

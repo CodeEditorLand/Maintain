@@ -28,7 +28,7 @@
 //! - A silent skip: a line that is not `key=value` names its file and line.
 //!
 //! Implementation detail: the file order and strict parser live in
-//! `Backplane::Environment::Resolve_Map`; this module keeps only the product
+//! `Connective::Environment::Resolve_Map`; this module keeps only the product
 //! caller-key policy (`Caller`, `CallerKey`) and adapts the result type.
 
 use std::path::Path;
@@ -86,7 +86,7 @@ pub fn WithProduction(
 	Release:bool,
 ) -> Type<BBTreeMap<String, String>> {
 	let Resolved =
-		Backplane::Environment::Resolve_Map(LandRoot, Release, CallerKey)
+		Connective::Environment::Resolve_Map(LandRoot, Release, CallerKey)
 			.map_err(Enum::Refused)?;
 
 	let mut Out:BBTreeMap<String, String> = BBTreeMap::new();

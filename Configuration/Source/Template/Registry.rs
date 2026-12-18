@@ -2,7 +2,7 @@
 //!
 //! ## What this is
 //!
-//! One macro invocation. `MaintainMacro::Template!` scans
+//! One macro invocation. `Grammar::Template!` scans
 //! `../<Element>/Source/Template.rs` relative to this crate (legacy
 //! `../<Element>/Template.rs` while Elements migrate), parses each file and
 //! emits `pub mod <Element>` plus `Names`, `Emoji(Name)` and `Render(Name,
@@ -23,7 +23,7 @@
 //! - A stale build: every template file is pulled in with `include_str!`, so
 //!   Cargo rebuilds when one changes.
 
-MaintainMacro::Template! {
+Grammar::Template! {
 
 	Model: crate::Template::Model::Struct,
 

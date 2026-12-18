@@ -16,7 +16,7 @@
 //!
 //! ## Why it exists
 //!
-//! A build is the primary client. The REPL is another entry point into this
+//! A build is the primary client. The Console is another entry point into this
 //! same function, never the mechanism the programme depends on.
 //!
 //! The exchange exists so that an Element can report what it actually built
@@ -59,7 +59,7 @@ use std::{
 
 use quote::ToTokens;
 use serde::{Deserialize, Serialize};
-use MaintainIntake::{
+use Intake::{
 	ConsumerProjection,
 	Context,
 	Limit,
@@ -309,7 +309,7 @@ fn ContextValid(Context:&Context) -> Type<()> {
 	}
 }
 
-/// The public surface of generated Rust. Syntax only, never a qualification.
+/// The public surface of generated Rust. Syntactic only, never a qualification.
 fn Surface(Text:&str) -> Type<Vec<String>> {
 	let File = syn::parse_file(Text).map_err(Error)?;
 
@@ -588,7 +588,7 @@ pub fn Execute(
 				&& Input.Context == Context
 				&& Input.Revision == Pin
 				&& Digest::Type::Parse(&GeneratorSource).is_some()
-				&& Artifact.len() <= MaintainIntake::ArtifactLimit
+				&& Artifact.len() <= Intake::ArtifactLimit
 			{
 				true => {},
 

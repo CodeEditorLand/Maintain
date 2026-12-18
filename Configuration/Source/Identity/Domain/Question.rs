@@ -49,7 +49,7 @@ pub enum Enum {
 }
 
 // The word the namespace spells for this question.
-Backplane::Names! {
+Connective::Names! {
 	Enum: Enum,
 
 	Get: Text,

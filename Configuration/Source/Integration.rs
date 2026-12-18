@@ -90,7 +90,7 @@ fn Block(Target:&crate::Repository::Struct) -> Type<String> {
 
 /// The branch the repository's head names, or a word when it names none.
 fn Head(Handle:&git2::Repository) -> String {
-	let Reference = Backplane::Recover! {
+	let Reference = Connective::Recover! {
 		Result: Handle.head(),
 
 		Miss: return "unborn".to_string(),
@@ -105,13 +105,13 @@ fn Head(Handle:&git2::Repository) -> String {
 
 /// The remote-tracking branch a local branch tracks, when it tracks one.
 fn Tracked(Handle:&git2::Repository, Branch:&str) -> Option<String> {
-	let Local = Backplane::Recover! {
+	let Local = Connective::Recover! {
 		Result: Handle.find_branch(Branch, git2::BranchType::Local),
 
 		Miss: return None,
 	};
 
-	let Upstream = Backplane::Recover! {
+	let Upstream = Connective::Recover! {
 		Result: Local.upstream(),
 
 		Miss: return None,

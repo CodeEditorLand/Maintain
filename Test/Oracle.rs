@@ -1,4 +1,4 @@
-//! # Maintain::Test::Oracle: tests for `Library::Oracle`
+//! # Maintain::Test::Oracle: tests for `Rest::Oracle`
 //!
 //! ## What this is
 //!

@@ -2,7 +2,7 @@
 workspace = true
 
 [package]
-name = "MaintainIntake"
+name = "Intake"
 version = "0.0.1"
 edition = "2024"
 license-file = "../LICENSE"
@@ -10,7 +10,7 @@ description = "Typed construction exchange between an Element build and Maintain
 repository = "https://github.com/CodeEditorLand/Maintain.git"
 
 [lib]
-name = "MaintainIntake"
+name = "Intake"
 path = "Configuration/Source/Library.rs"
 
 [[bin]]
@@ -18,7 +18,7 @@ name = "Feature"
 path = "Configuration/Source/Bin/Feature.rs"
 
 [dependencies]
-Backplane = { workspace = true }
+Connective = { workspace = true }
 
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }

@@ -2,10 +2,10 @@
 //!
 //! ## What this is
 //!
-//! Two operations over one artefact. `Maintain REPL --Publish` renders
+//! Two operations over one artefact. `Maintain Console --Publish` renders
 //! the container's own files - its `Dockerfile`, `.dockerignore`, collector
 //! config and compose stack - from the plain documents beside this module into
-//! the crate's directory, and `Maintain REPL --Run` builds that image and
+//! the crate's directory, and `Maintain Console --Run` builds that image and
 //! starts the stack. The `Dockerfile` goes through `Document`, a Topcoat view,
 //! so the artefact is rendered by the same pipeline the viewer itself uses.
 //!
@@ -25,11 +25,11 @@
 //!
 //! ## What it refuses
 //!
-//! - A REPL command: the REPL exposes only store and kernel internals; only the
+//! - A Console command: the Console exposes only store and kernel internals; only the
 //!   `Maintain` binary reaches docker.
 //! - A hand-edited artefact: `Publish` overwrites
-//!   `Container/REPLViewer.Dockerfile`, `Container/REPL.yaml` and
-//!   `Container/REPLCollector.yaml` from the documents beside this file
+//!   `Container/ConsoleViewer.Dockerfile`, `Container/Console.yaml` and
+//!   `Container/ConsoleCollector.yaml` from the documents beside this file
 //!   whenever the bytes differ.
 //! - A container that answers only on loopback: the document sets `HOST` to
 //!   `0.0.0.0`, because `topcoat::start` binds `127.0.0.1` when it is unset and
@@ -48,27 +48,27 @@ use crate::Runtime::{Command::Run, Project, Report};
 use super::Document;
 
 /// The directory the container's crate lives in, below the Land root.
-const Directory:&str = "Container/REPLViewer";
+const Directory:&str = "Container/ConsoleViewer";
 
 /// The image tag this repository builds and runs; the compose stack names the
 /// same image, so the two paths cannot produce two different ones.
-const Tag:&str = "land-repl-viewer:local";
+const Tag:&str = "land-console-viewer:local";
 
 /// The container name, so a rerun replaces the one already running.
-const Name:&str = "Land-REPL-Viewer";
+const Name:&str = "Land-Console-Viewer";
 
 /// The container's `Dockerfile`: an ordinary file, carried as text.
-const Dockerfile:&str = include_str!("REPLViewer.Dockerfile");
+const Dockerfile:&str = include_str!("ConsoleViewer.Dockerfile");
 
 /// The compose stack that runs the viewer beside the collector and the UIs.
-const Compose:&str = include_str!("REPL.yaml");
+const Compose:&str = include_str!("Console.yaml");
 
 /// The container's ignore file.
 const Dockerignore:&str = include_str!("Dockerignore");
 
 /// The collector's configuration: the OTLP receiver that forwards to the
 /// viewer over the compose network.
-const Collector:&str = include_str!("REPLCollector.yaml");
+const Collector:&str = include_str!("ConsoleCollector.yaml");
 
 /// The port the document exposes, read from its own `EXPOSE` line.
 fn Port() -> Result<String, String> {
@@ -101,13 +101,13 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 
 	let Compose_Text = Document::Fn(Compose)?;
 
-	// The compose stack builds `../REPLViewer.Dockerfile` from this context, so
+	// The compose stack builds `../ConsoleViewer.Dockerfile` from this context, so
 	// the image file sits beside the crate rather than inside it.
-	let Dockerfile_Path = LandRoot.join("Container/REPLViewer.Dockerfile");
+	let Dockerfile_Path = LandRoot.join("Container/ConsoleViewer.Dockerfile");
 
-	let Compose_Path = LandRoot.join("Container/REPL.yaml");
+	let Compose_Path = LandRoot.join("Container/Console.yaml");
 
-	let Collector_Path = LandRoot.join("Container/REPLCollector.yaml");
+	let Collector_Path = LandRoot.join("Container/ConsoleCollector.yaml");
 
 	let Dockerfile_Changed =
 		Project::Write(&Dockerfile_Path, &Dockerfile_Text)?;
@@ -151,7 +151,7 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 
 	Report::Line(
 		Word::Note,
-		&["Maintain REPL --Publish projected the files; Maintain REPL --Run \
+		&["Maintain Console --Publish projected the files; Maintain Console --Run \
 		   builds and starts the image"],
 	);
 
@@ -169,7 +169,7 @@ pub fn Run(LandRoot:&Path) -> Result<(), String> {
 	let Build = M!(Run::Fn(
 		"docker",
 
-		&["build", "--tag", Tag, "--file", "../REPLViewer.Dockerfile", "."],
+		&["build", "--tag", Tag, "--file", "../ConsoleViewer.Dockerfile", "."],
 
 		&At,
 	)
@@ -189,7 +189,7 @@ pub fn Run(LandRoot:&Path) -> Result<(), String> {
 	// A rerun replaces the running container rather than failing on the name.
 	let _ = Run::Fn("docker", &["rm", "--force", Name], &At);
 
-	let Compose_Path = LandRoot.join("Container/REPL.yaml");
+	let Compose_Path = LandRoot.join("Container/Console.yaml");
 
 	let Compose_File = Compose_Path.display().to_string();
 

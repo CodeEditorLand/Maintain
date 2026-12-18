@@ -1,10 +1,10 @@
-//! # Maintain::Uses: sealed doors for tools the REPL declares a Need for
+//! # Maintain::Uses: sealed doors for tools the Console declares a Need for
 //!
 //! ## What this is
 //!
 //! The sealed `Use_ast_grep` door naming the external tool Maintain may call
 //! (`ast-grep` / `ast_grep`); the brand token and the only constructor keep the
-//! raw crate name inside the wrapper so the REPL's `Need` resolves to a
+//! raw crate name inside the wrapper so the Console's `Need` resolves to a
 //! declared tool only.
 //!
 //! ## What it refuses

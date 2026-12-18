@@ -48,7 +48,7 @@
 //! bytes and strings both halves share; `Node`, `Element`, `End`, `Append`,
 //! `Shut`, `Literal`, `Render`, `Attributes`, `Strip` and `Emit` are the
 //! markup half, used only by `Blocks`; `Align`, `Pipes`, `Reflow`, `Pad`,
-//! `Ruler`, `Cells` and `Marks` are the pipe half, used only by `Tables`.
+//! `Ruler`, `Cells` and `Marks` are the pipe half, used only by `Table`.
 
 use std::fs;
 
@@ -68,7 +68,7 @@ pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
 		return Ok(Done(Target, false, true))
 	));
 
-	let Normalised = Tables(Text);
+	let Normalised = Table(Text);
 
 	if Normalised == Text {
 		return Ok(Done(Target, false, false));
@@ -93,7 +93,7 @@ fn Done(Target:&Target::Struct, Changed:bool, Skipped:bool) -> Outcome::Struct {
 }
 
 /// The text with every pipe table aligned and every markup table rendered.
-fn Tables(Text:&str) -> String { Blocks(&Pipes(Text)) }
+fn Table(Text:&str) -> String { Blocks(&Pipes(Text)) }
 
 //=============================================================================//
 // Pipe tables

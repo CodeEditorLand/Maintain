@@ -1,8 +1,8 @@
-//! # MaintainMacro: Maintain's own proc macros
+//! # Grammar: Maintain's own proc macros
 //!
 //! ## What this is
 //!
-//! `Closed_Forms!` declares a closed REPL command grammar (`Class("name" =>
+//! `Closed_Forms!` declares a closed Console command grammar (`Class("name" =>
 //! "help", ...)`) and expands the `Form` enum, `Classify` and `Help`;
 //! `Template!` scans every Element's `Source/Template.rs` (legacy
 //! `Template.rs`) and expands the template registry Maintain renders
@@ -104,7 +104,7 @@ fn Pascal(Name:&str) -> String {
 	}
 }
 
-/// Declare the closed REPL command grammar: `Action`, `Form`, `FORMS`,
+/// Declare the closed Console command grammar: `Action`, `Form`, `FORMS`,
 /// `Classify` and `Help`.
 #[proc_macro]
 pub fn Closed_Forms(Input:TokenStream) -> TokenStream {
@@ -353,7 +353,7 @@ fn TemplatePath(
 /// The calling crate names its model type and its one renderer:
 ///
 /// ```ignore
-/// MaintainMacro::Template! {
+/// Grammar::Template! {
 ///     Model: crate::Template::Model::Struct,
 ///     Render: crate::Template::Render::Fn,
 /// }
