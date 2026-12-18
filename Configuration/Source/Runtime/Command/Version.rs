@@ -21,7 +21,8 @@ use std::path::PathBuf;
 
 /// Report the first line of a program's version output, or an empty string.
 pub fn Fn(Program:&str, Args:&[&str]) -> String {
-	let Cwd =	M!(Take_Ok_Or(std::env::current_dir(), Cwd, _, PathBuf::from(".")));
+	let Cwd =
+		M!(Take_Ok_Or(std::env::current_dir(), Cwd, _, PathBuf::from(".")));
 
 	match crate::Runtime::Command::Run::Fn(Program, Args, &Cwd) {
 		Ok(Done) if Done.Code == 0 => {

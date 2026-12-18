@@ -115,7 +115,7 @@ pub fn Insert(
 
 	OpenBraceMaxDepth:usize,
 ) -> bool {
-	let Last =	M!(Take_Some_Or(Last, Last, return false));
+	let Last = M!(Take_Some_Or(Last, Last, return false));
 
 	if Next.trim().is_empty() {
 		return false;

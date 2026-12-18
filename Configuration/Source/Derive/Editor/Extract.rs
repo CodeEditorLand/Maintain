@@ -293,111 +293,109 @@ impl Parse::Visit<Found> for Extractor<'_> {
 
 		let Declaration = M!(Take_Some_Or(Class, Each, {
 			match Enum {
-					// An enum is projected as its variants and nothing else: it
-					// has no fields, no operations and no construction. Its
-					// numbering is kept exactly as the source states it,
-					// because those numbers cross a wire.
-					Some(Declaration) => {
-						let mut Variant:Vec<Variant> = Vec::new();
+				// An enum is projected as its variants and nothing else: it
+				// has no fields, no operations and no construction. Its
+				// numbering is kept exactly as the source states it,
+				// because those numbers cross a wire.
+				Some(Declaration) => {
+					let mut Variant:Vec<Variant> = Vec::new();
 
-						let mut Symbol = 0usize;
+					let mut Symbol = 0usize;
 
-						for Each in &Declaration.body.members {
-							let Name = match &Each.id {
-								ast::TSEnumMemberName::Identifier(
-									Identifier,
-								) => Identifier.name.as_str().to_string(),
-
-								ast::TSEnumMemberName::String(Text) => {
-									M!(Text.value.as_str() |> Map(|Each| Each.to_string()) |> Default)
-								},
-
-								// A computed member name is not a name the
-								// projection can spell, and an enum whose
-								// variants cannot be named is not one it can
-								// emit.
-								_ => {
-									return Err(vec![
-										"an enum member with a computed name \
-										 is outside the vocabulary"
-											.to_string(),
-									]);
-								},
-							};
-
-							// A string enum states its value as text, and a
-							// numeric one as a number. Both are kept exactly as
-							// written: these values cross a wire.
-							let (Value, Text) = match &Each.initializer {
-								Some(ast::Expression::NumericLiteral(
-									Number,
-								)) => (Number.value as i64, None),
-
-								Some(ast::Expression::StringLiteral(Text)) => {
-									(
-										0,
-										Some(
-											M!(Text.value.as_str() |> Map(|Each| Each.to_string()) |> Default),
-										),
-									)
-								},
-
-								_ => {
-									return Err(vec![format!(
-										"variant `{Name}` has no literal \
-										 initialiser: an enum whose values \
-										 the source does not state is not \
-										 projected"
-									)]);
-								},
-							};
-
-							Symbol += 1;
-
-							Variant.push(Variant { Name, Value, Text });
-						}
-
-						return Ok(Found {
-							Module:Module {
-								Type:vec![Type {
-									Name:self.Type.to_string(),
-
-									Span:SpanOf(Declaration.span),
-
-									Extends:None,
-
-									Field:Vec::new(),
-
-									Operation:Vec::new(),
-
-									Fingerprint:Fingerprint::default(),
-
-									Variant,
-
-									Service:None,
-								}],
+					for Each in &Declaration.body.members {
+						let Name = match &Each.id {
+							ast::TSEnumMemberName::Identifier(Identifier) => {
+								Identifier.name.as_str().to_string()
 							},
 
-							Diagnostic:Diagnostic {
-								Symbol,
-
-								Supported:Symbol,
-
-								Unsupported:0,
-
-								Note,
+							ast::TSEnumMemberName::String(Text) => {
+								M!(Text.value.as_str() |> Map(|Each| Each.to_string()) |> Default)
 							},
-						});
-					},
 
-					None => {
-						return Err(vec![format!(
-							"no class or enum named `{}` in the selected \
-							 module",
-							self.Type
-						)]);
-					},
-				}
+							// A computed member name is not a name the
+							// projection can spell, and an enum whose
+							// variants cannot be named is not one it can
+							// emit.
+							_ => {
+								return Err(vec![
+									"an enum member with a computed name is \
+									 outside the vocabulary"
+										.to_string(),
+								]);
+							},
+						};
+
+						// A string enum states its value as text, and a
+						// numeric one as a number. Both are kept exactly as
+						// written: these values cross a wire.
+						let (Value, Text) = match &Each.initializer {
+							Some(ast::Expression::NumericLiteral(Number)) => {
+								(Number.value as i64, None)
+							},
+
+							Some(ast::Expression::StringLiteral(Text)) => {
+								(
+									0,
+									Some(
+										M!(Text.value.as_str() |> Map(|Each| Each.to_string()) |> Default),
+									),
+								)
+							},
+
+							_ => {
+								return Err(vec![format!(
+									"variant `{Name}` has no literal \
+									 initialiser: an enum whose values the \
+									 source does not state is not projected"
+								)]);
+							},
+						};
+
+						Symbol += 1;
+
+						Variant.push(Variant { Name, Value, Text });
+					}
+
+					return Ok(Found {
+						Module:Module {
+							Type:vec![Type {
+								Name:self.Type.to_string(),
+
+								Span:SpanOf(Declaration.span),
+
+								Extends:None,
+
+								Field:Vec::new(),
+
+								Operation:Vec::new(),
+
+								Fingerprint:Fingerprint::default(),
+
+								Variant,
+
+								Service:None,
+							}],
+						},
+
+						Diagnostic:Diagnostic {
+							Symbol,
+
+							Supported:Symbol,
+
+							Unsupported:0,
+
+							Note,
+						},
+					});
+				},
+
+				None => {
+					return Err(vec![format!(
+						"no class or enum named `{}` in the selected module",
+						self.Type
+					)]);
+				},
+			}
 		}));
 
 		// 0.162 replaced `super_class` with `heritage`, a wrapper whose

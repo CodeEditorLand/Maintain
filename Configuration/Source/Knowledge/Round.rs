@@ -243,7 +243,12 @@ fn Recorded(Store:&Path) -> Result<Option<String>, String> {
 
 /// Write the clock record for this round.
 fn Clock(Store:&Path, Clock:&Record::Clock::Type) -> Result<(), String> {
-	let Database = M!(Take_Ok_Or(Database::Type::Open(Store), Each, _, M!(Database::Type::Fn(Store) |> Text)?));
+	let Database = M!(Take_Ok_Or(
+		Database::Type::Open(Store),
+		Each,
+		_,
+		M!(Database::Type::Fn(Store) |> Text)?
+	));
 
 	let Bytes = M!(serde_json::to_vec(Clock) |> Text)?;
 

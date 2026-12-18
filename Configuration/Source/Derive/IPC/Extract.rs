@@ -134,14 +134,14 @@ impl Parse::Visit<Operation> for Extractor<'_> {
 			}
 		}
 
-		let Channel =		M!(Take_Some_Or(Channel, Each, {
+		let Channel = M!(Take_Some_Or(Channel, Each, {
 			return Err(vec![format!(
 				"no string constant named `{}` in the selected module",
 				self.Constant
 			)]);
 		}));
 
-		let Body =		M!(Take_Some_Or(Body, Each, {
+		let Body = M!(Take_Some_Or(Body, Each, {
 			return Err(vec![format!(
 				"no class named `{}` in the selected module",
 				self.Class
@@ -172,7 +172,7 @@ impl Parse::Visit<Operation> for Extractor<'_> {
 			}
 		}
 
-		let Method =		M!(Take_Some_Or(Found, Each, {
+		let Method = M!(Take_Some_Or(Found, Each, {
 			return Err(vec![format!(
 				"no method named `{}` on class `{}`",
 				self.Method, self.Class

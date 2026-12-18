@@ -83,7 +83,11 @@ pub fn Fn(LandRoot:&Path, Target:&str, Apply:bool) -> Type<Vec<Struct>> {
 
 			let mut Next = Parse(&Text, &At)?;
 
-			let Current =			M!(Take_Some_Or(Stamped(&mut Next, Target), Current, return Ok(None)));
+			let Current = M!(Take_Some_Or(
+				Stamped(&mut Next, Target),
+				Current,
+				return Ok(None)
+			));
 
 			let Title = M!(Take_Some_Or(Named(&Next), Title, Each.clone()));
 

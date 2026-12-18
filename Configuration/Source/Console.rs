@@ -2,17 +2,17 @@
 //!
 //! ## What this is
 //!
-//! A line-oriented Console over `Target/Knowledge.redb`: query the facts and model
-//! the build derives (capabilities, compositions, routes, manifests, commands,
-//! services, channels, conditions, proxies, schemas, machines, plans, changes),
-//! inspect and insert state-machine transitions, and advance a machine. It is
-//! the development surface for the rail/reducer/subscription model while the
-//! build runs.
+//! A line-oriented Console over `Target/Knowledge.redb`: query the facts and
+//! model the build derives (capabilities, compositions, routes, manifests,
+//! commands, services, channels, conditions, proxies, schemas, machines, plans,
+//! changes), inspect and insert state-machine transitions, and advance a
+//! machine. It is the development surface for the rail/reducer/subscription
+//! model while the build runs.
 //!
 //! ## Why it exists
 //!
-//! The store is the live state of the build; a Console lets a developer (human or
-//! agent) ask "what is the current capability of the system?" and change the
+//! The store is the live state of the build; a Console lets a developer (human
+//! or agent) ask "what is the current capability of the system?" and change the
 //! machine table without editing source. Rest provisions the facts (OXC); the
 //! Console reads them.
 //!
@@ -39,9 +39,9 @@ pub mod Condense {
 	//!
 	//! The internal finalize step: run the projection (`Store::Projector::Fn`)
 	//! and append a `Store::Change` row for every projection file whose bytes
-	//! changed. It is not a Console command: the Console exposes store and kernel
-	//! internals only, and condensing is an internal tick/trigger, not an
-	//! operator capability.
+	//! changed. It is not a Console command: the Console exposes store and
+	//! kernel internals only, and condensing is an internal tick/trigger, not
+	//! an operator capability.
 	//!
 	//! ## Why it exists
 	//!
@@ -85,7 +85,12 @@ pub mod Condense {
 		for At in &Files {
 			let Key = At.canonicalize().unwrap_or_else(|_| At.clone());
 
-			let Text =			M!(Take_Ok_Or(std::fs::read_to_string(&Key), Each, _, continue));
+			let Text = M!(Take_Ok_Or(
+				std::fs::read_to_string(&Key),
+				Each,
+				_,
+				continue
+			));
 
 			let After = Store::Model::Digest_Of(&Text);
 
@@ -256,7 +261,7 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 
 		Line.clear();
 
-		let Read =		M!(Take_Ok_Or(Input.read_line(&mut Line), Value, _, break));
+		let Read = M!(Take_Ok_Or(Input.read_line(&mut Line), Value, _, break));
 
 		if Read == 0 {
 			break;
@@ -2188,17 +2193,20 @@ pub(crate) fn Dispatch(
 
 			let Existing = Store::Rail::Read(&Path)?;
 
-			let mut Row = match Existing.iter().find(|Each| Each.Id == Words[1]) {
+			let mut Row = match Existing.iter().find(|Each| Each.Id == Words[1])
+			{
 				Some(Found) => Found.clone(),
 
-				None => Store::Rail::Type {
-					Id:Words[1].to_string(),
+				None => {
+					Store::Rail::Type {
+						Id:Words[1].to_string(),
 
-					State:String::new(),
+						State:String::new(),
 
-					Seq:0,
+						Seq:0,
 
-					Digest:String::new(),
+						Digest:String::new(),
+					}
 				},
 			};
 
@@ -2388,9 +2396,8 @@ pub(crate) fn Dispatch(
 				Ok(Message) => println!("{Message}"),
 
 				Err(Why) => {
-					let Element = Store::Reducer::Read(&Path)
-						.ok()
-						.and_then(|Rows| {
+					let Element =
+						Store::Reducer::Read(&Path).ok().and_then(|Rows| {
 							Rows.into_iter()
 								.find(|Each| Each.Id == Words[1])
 								.map(|Each| Each.Element)
@@ -3404,16 +3411,20 @@ fn Rest_Reducer(Id:&str) -> Result<String, String> {
 		.map_err(|Error| format!("Rest {Verb} failed to start: {Error}"))?;
 
 	match Output.status.success() {
-		true => Ok(format!(
-			"derive {Id} -> Rest {Verb} ran ({} byte(s) of output)",
-			Output.stdout.len()
-		)),
+		true => {
+			Ok(format!(
+				"derive {Id} -> Rest {Verb} ran ({} byte(s) of output)",
+				Output.stdout.len()
+			))
+		},
 
-		false => Err(format!(
-			"Rest {Verb} exited {}: {}",
-			Output.status,
-			String::from_utf8_lossy(&Output.stderr).trim()
-		)),
+		false => {
+			Err(format!(
+				"Rest {Verb} exited {}: {}",
+				Output.status,
+				String::from_utf8_lossy(&Output.stderr).trim()
+			))
+		},
 	}
 }
 

@@ -323,7 +323,7 @@ impl Session {
 			},
 		}
 
-		let Demand =		M!(Take_Some_Or(Request.Query.get(Name), It, {
+		let Demand = M!(Take_Some_Or(Request.Query.get(Name), It, {
 			return Err(format!("unknown demand: {}", Name));
 		}));
 

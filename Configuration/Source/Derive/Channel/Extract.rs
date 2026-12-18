@@ -41,9 +41,14 @@ pub fn Fn(
 			syn::Item::Macro(Value) => {
 				match Value.mac.path.is_ident(Macro) {
 					true => {
-						let Table = M!(Take_Ok(Value.mac.parse_body::<Table>(), Each, Each, {
-							return Err(vec![format!("{Path}: {Each}")]);
-						}));
+						let Table = M!(Take_Ok(
+							Value.mac.parse_body::<Table>(),
+							Each,
+							Each,
+							{
+								return Err(vec![format!("{Path}: {Each}")]);
+							}
+						));
 
 						return Ok(Table
 							.Pair

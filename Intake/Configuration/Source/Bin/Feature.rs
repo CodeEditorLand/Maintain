@@ -12,8 +12,8 @@
 //! runs, Maintain is already built. So the choice is made here, by a tool with
 //! no dependencies, and pasted into the Element's manifest or passed to Cargo.
 //!
-//! This is the feature-gate Console: ask it what a request costs, and it answers
-//! with the exact closure rather than the whole of Maintain.
+//! This is the feature-gate Console: ask it what a request costs, and it
+//! answers with the exact closure rather than the whole of Maintain.
 //!
 //! ## What it refuses
 //!

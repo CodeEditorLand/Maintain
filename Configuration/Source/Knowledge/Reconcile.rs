@@ -288,11 +288,12 @@ fn Verify(LandRoot:&Path, Bytes:&[u8]) -> Type<Verdict> {
 
 /// One named field of a canonical record.
 fn Field(Bytes:&[u8], Name:&str) -> Type<String> {
-	let Value:serde_json::Value =	M!(Take_Ok(serde_json::from_slice(Bytes), Each, Each, {
-		return Err(Enum::Refused(format!(
-			"a record does not decode: {Each}"
-		)));
-	}));
+	let Value:serde_json::Value =
+		M!(Take_Ok(serde_json::from_slice(Bytes), Each, Each, {
+			return Err(Enum::Refused(format!(
+				"a record does not decode: {Each}"
+			)));
+		}));
 
 	match Value.get(Name).and_then(|Each| Each.as_str()) {
 		Some(Each) => Ok(Each.to_string()),

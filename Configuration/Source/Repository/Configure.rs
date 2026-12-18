@@ -61,7 +61,12 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	let mut Parents = 0usize;
 
 	for Target in &Tree {
-		let Handle =		M!(Take_Ok_Or(crate::Repository::Handle::Fn(Target), Found, _, continue));
+		let Handle = M!(Take_Ok_Or(
+			crate::Repository::Handle::Fn(Target),
+			Found,
+			_,
+			continue
+		));
 
 		if Handle.find_remote("Parent").is_ok() {
 			Parents += 1;
@@ -77,7 +82,11 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 			continue;
 		}));
 
-		let Wanted = M!(Take_Some_Or(crate::Repository::URL::Normalise::Fn(&URL), Found, URL.trim().to_string()));
+		let Wanted = M!(Take_Some_Or(
+			crate::Repository::URL::Normalise::Fn(&URL),
+			Found,
+			URL.trim().to_string()
+		));
 
 		// `Source` is our fork, `Parent` is somebody else's repository. The
 		// script this ports renamed `origin` to `Source` unconditionally,

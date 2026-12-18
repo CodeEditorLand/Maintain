@@ -57,7 +57,7 @@ pub fn Fn(
 		));
 	}
 
-	let To =	M!(Take_Some_Or(To, Each, Head));
+	let To = M!(Take_Some_Or(To, Each, Head));
 
 	let Plan = Struct {
 		Version:Version.to_string(),

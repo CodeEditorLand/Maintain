@@ -27,7 +27,7 @@ use crate::Runtime::Report;
 
 /// Move every initialised submodule back to the pin this index records.
 pub fn Fn(Handle:&git2::Repository) {
-	let Each =	M!(Take_Ok_Or(Handle.submodules(), Found, _, return));
+	let Each = M!(Take_Ok_Or(Handle.submodules(), Found, _, return));
 
 	for mut Found in Each {
 		let Name = Found.name().unwrap_or("?").to_string();

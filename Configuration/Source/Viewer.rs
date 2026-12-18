@@ -8,11 +8,11 @@
 //!
 //! ## Why it exists
 //!
-//! The viewer is a separate Rust binary (`Container/ConsoleViewer`), not a Console
-//! command. The Console exposes only store and kernel internals and must never be
-//! able to build or launch a container. Publishing the viewer is a `Maintain`
-//! CLI option on the `Console` verb (`Maintain Console --Publish` / `Maintain Console
-//! --Run`), outside the interactive Console.
+//! The viewer is a separate Rust binary (`Container/ConsoleViewer`), not a
+//! Console command. The Console exposes only store and kernel internals and
+//! must never be able to build or launch a container. Publishing the viewer is
+//! a `Maintain` CLI option on the `Console` verb (`Maintain Console --Publish`
+//! / `Maintain Console --Run`), outside the interactive Console.
 //!
 //! ## What it refuses
 //!

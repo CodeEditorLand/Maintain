@@ -49,7 +49,7 @@ pub fn Render(Source:&str, Rows:&[(String, String)], Tail:&str) -> String {
 
 /// Whether the bytes on disk differ from the bytes a run would write.
 pub fn Differs(At:&Path, Bytes:&[u8]) -> Type<bool> {
-	let Existing =	M!(Take_Ok(fs::read(At), Existing, Cause, {
+	let Existing = M!(Take_Ok(fs::read(At), Existing, Cause, {
 		match Cause.kind() {
 			std::io::ErrorKind::NotFound => Vec::new(),
 

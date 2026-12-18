@@ -24,7 +24,12 @@ use crate::Runtime::Report;
 
 /// Point `Name` at the fork branch it is now published as.
 pub fn Fn(Handle:&git2::Repository, Name:&str) {
-	let mut Found =	M!(Take_Ok_Or(Handle.find_branch(Name, git2::BranchType::Local), Found, _, return));
+	let mut Found = M!(Take_Ok_Or(
+		Handle.find_branch(Name, git2::BranchType::Local),
+		Found,
+		_,
+		return
+	));
 
 	let Upstream = format!("Source/{}", Name);
 

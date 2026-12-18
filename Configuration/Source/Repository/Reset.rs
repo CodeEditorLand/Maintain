@@ -78,7 +78,12 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 	let mut Failed = 0usize;
 
 	for Target in &Tree {
-		let Handle =		M!(Take_Ok_Or(crate::Repository::Handle::Fn(Target), Found, _, continue));
+		let Handle = M!(Take_Ok_Or(
+			crate::Repository::Handle::Fn(Target),
+			Found,
+			_,
+			continue
+		));
 
 		if Handle.find_remote("Parent").is_err() {
 			Skipped += 1;

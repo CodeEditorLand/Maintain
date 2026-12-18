@@ -363,9 +363,10 @@ pub fn Eval(Dir:&Path) -> Result<String, String> {
 pub fn Promote(Store:&Path, Id:&str) -> Result<String, String> {
 	let Candidates = Store::Candidate::Read(Store)?;
 
-	let One = M!(Let_Some(Candidates.iter().find(|Each| Each.Id == Id), One, {
-		return Err(format!("candidate `{Id}` is absent"));
-	}));
+	let One =
+		M!(Let_Some(Candidates.iter().find(|Each| Each.Id == Id), One, {
+			return Err(format!("candidate `{Id}` is absent"));
+		}));
 
 	if One.Kind != "FactKind" {
 		return Err(format!("candidate `{Id}` is not a FactKind"));

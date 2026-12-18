@@ -18,7 +18,7 @@
 
 /// Report whether a program can be found on the search path.
 pub fn Fn(Program:&str) -> bool {
-	let Paths =	M!(Take_Some_Or(std::env::var_os("PATH"), Paths, return false));
+	let Paths = M!(Take_Some_Or(std::env::var_os("PATH"), Paths, return false));
 
 	std::env::split_paths(&Paths)
 		.any(|Directory| Directory.join(Program).is_file())

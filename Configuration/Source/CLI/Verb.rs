@@ -768,7 +768,8 @@ pub enum Enum {
 		Store:Option<String>,
 	},
 
-	/// Export recorded Console sessions as redacted JSONL (one file per session).
+	/// Export recorded Console sessions as redacted JSONL (one file per
+	/// session).
 	#[command(name = "Corpus")]
 	Corpus {
 		/// One session to export; omitted, every session is exported.
@@ -790,21 +791,21 @@ pub enum Enum {
 		Store:Option<String>,
 	},
 
-	/// Live Console over the Knowledge store: query facts, rails, machines; insert
-	/// machines; advance reducers as you develop.
+	/// Live Console over the Knowledge store: query facts, rails, machines;
+	/// insert machines; advance reducers as you develop.
 	#[command(name = "Console")]
 	Console {
 		/// The store to read, or Target/Knowledge.redb under the Land root.
 		#[arg(long = "Store")]
 		Store:Option<String>,
 
-		/// Project the ConsoleViewer container's files from the CLI, then exit.
-		/// Never available inside the Console itself.
+		/// Project the ConsoleViewer container's files from the CLI, then
+		/// exit. Never available inside the Console itself.
 		#[arg(long = "Publish")]
 		Publish:bool,
 
-		/// Build the ConsoleViewer image and start it with docker from the CLI,
-		/// then exit. Never available inside the Console itself.
+		/// Build the ConsoleViewer image and start it with docker from the
+		/// CLI, then exit. Never available inside the Console itself.
 		#[arg(long = "Run")]
 		Run:bool,
 	},

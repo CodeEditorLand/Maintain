@@ -143,7 +143,7 @@ fn Build(Source:&Path, Destination:&Path) -> Type<Struct> {
 fn Same(Left:&Path, Right:&Path) -> Type<bool> {
 	let Source = fs::read(Left).map_err(Enum::IO)?;
 
-	let Target =	M!(Take_Ok(fs::read(Right), Each, Cause, {
+	let Target = M!(Take_Ok(fs::read(Right), Each, Cause, {
 		match Cause.kind() {
 			io::ErrorKind::NotFound => return Ok(false),
 

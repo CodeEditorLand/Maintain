@@ -140,7 +140,12 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	let mut Skipped = 0usize;
 
 	for Each in &Tree {
-		let Handle =		M!(Take_Ok_Or(git2::Repository::open(&Each.Path), Found, _, continue));
+		let Handle = M!(Take_Ok_Or(
+			git2::Repository::open(&Each.Path),
+			Found,
+			_,
+			continue
+		));
 
 		let Declared = crate::Repository::Submodules::Fn(Each)?;
 
@@ -155,11 +160,12 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 		for Sub in Declared.iter().filter(|Sub| Sub.Initialised) {
 			let At = Each.Path.join(&Sub.Path);
 
-			let Inner =			M!(Take_Ok_Or(git2::Repository::open(&At), Found, _, {
-				Skipped += 1;
+			let Inner =
+				M!(Take_Ok_Or(git2::Repository::open(&At), Found, _, {
+					Skipped += 1;
 
-				continue;
-			}));
+					continue;
+				}));
 
 			let Head = match Inner
 				.head()
@@ -184,8 +190,9 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 			}
 
 			let URL = M!(Let_Some(
-				crate::Repository::Remote::URL::Fn(&Inner, "Source")
-					.or_else(|| Some(Sub.URL.clone()).filter(|Each| !Each.is_empty())),
+				crate::Repository::Remote::URL::Fn(&Inner, "Source").or_else(
+					|| Some(Sub.URL.clone()).filter(|Each| !Each.is_empty())
+				),
 				URL,
 				{
 					Skipped += 1;

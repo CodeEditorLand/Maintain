@@ -72,8 +72,9 @@ pub fn Fn(Store:&Path, Cap:u32) -> Result<Outcome, String> {
 		));
 	}
 
-	let Root = crate::Runtime::Root::Fn()
-		.map_err(|Error| format!("dispatch: Land root unresolved: {Error:?}"))?;
+	let Root = crate::Runtime::Root::Fn().map_err(|Error| {
+		format!("dispatch: Land root unresolved: {Error:?}")
+	})?;
 
 	let mut Ran:Vec<String> = Vec::new();
 
@@ -93,7 +94,6 @@ pub fn Fn(Store:&Path, Cap:u32) -> Result<Outcome, String> {
 		for Each in &Claims {
 			let Readiness = Store::Poll::Fn(
 				Store,
-
 				&[Store::Poll::Need {
 					From:&Each.From,
 
@@ -107,7 +107,8 @@ pub fn Fn(Store:&Path, Cap:u32) -> Result<Outcome, String> {
 				continue;
 			}
 
-			Waiting.push(format!("{}({}/{})", Each.Element, Each.From, Each.Kind));
+			Waiting
+				.push(format!("{}({}/{})", Each.Element, Each.From, Each.Kind));
 
 			if !Needed.iter().any(|Known| Known == &Each.From) {
 				Needed.push(Each.From.clone());
@@ -151,15 +152,5 @@ pub fn Fn(Store:&Path, Cap:u32) -> Result<Outcome, String> {
 
 	let Row = Store::Round::Advance(Store)?;
 
-	Ok(Outcome {
-		Rounds,
-
-		Ran,
-
-		Waiting,
-
-		Round:Row.Round,
-
-		Settled:Row.Settled,
-	})
+	Ok(Outcome { Rounds, Ran, Waiting, Round:Row.Round, Settled:Row.Settled })
 }

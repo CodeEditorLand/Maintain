@@ -25,8 +25,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A Console command: the Console exposes only store and kernel internals; only the
-//!   `Maintain` binary reaches docker.
+//! - A Console command: the Console exposes only store and kernel internals;
+//!   only the `Maintain` binary reaches docker.
 //! - A hand-edited artefact: `Publish` overwrites
 //!   `Container/ConsoleViewer.Dockerfile`, `Container/Console.yaml` and
 //!   `Container/ConsoleCollector.yaml` from the documents beside this file
@@ -101,8 +101,8 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 
 	let Compose_Text = Document::Fn(Compose)?;
 
-	// The compose stack builds `../ConsoleViewer.Dockerfile` from this context, so
-	// the image file sits beside the crate rather than inside it.
+	// The compose stack builds `../ConsoleViewer.Dockerfile` from this context,
+	// so the image file sits beside the crate rather than inside it.
 	let Dockerfile_Path = LandRoot.join("Container/ConsoleViewer.Dockerfile");
 
 	let Compose_Path = LandRoot.join("Container/Console.yaml");
@@ -151,8 +151,8 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 
 	Report::Line(
 		Word::Note,
-		&["Maintain Console --Publish projected the files; Maintain Console --Run \
-		   builds and starts the image"],
+		&["Maintain Console --Publish projected the files; Maintain Console \
+		   --Run builds and starts the image"],
 	);
 
 	Ok(())

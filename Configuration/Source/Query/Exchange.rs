@@ -149,12 +149,13 @@ fn ReadRecord<T:serde::de::DeserializeOwned + Serialize>(
 		},
 	}
 
-	let Bytes =	M!(Take_Some_Or(Database.Read(Table::Receipt, Identity)?, It, {
-		return Err(Error(format!(
-			"{}: missing immutable record",
-			Path.display()
-		)));
-	}));
+	let Bytes =
+		M!(Take_Some_Or(Database.Read(Table::Receipt, Identity)?, It, {
+			return Err(Error(format!(
+				"{}: missing immutable record",
+				Path.display()
+			)));
+		}));
 
 	let Record:T = serde_json::from_slice(&Bytes).map_err(Error)?;
 
@@ -183,7 +184,7 @@ fn Commit<T:Serialize + serde::de::DeserializeOwned>(
 
 	let Path = File(Store, ScopeName.Text(), &Identity)?;
 
-	let Parent =	M!(Take_Some_Or(Path.parent(), It, {
+	let Parent = M!(Take_Some_Or(Path.parent(), It, {
 		return Err(Error("a record path has no parent"));
 	}));
 

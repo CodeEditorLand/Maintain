@@ -212,6 +212,4 @@ fn Word(Kind:&Kind::Enum) -> &'static str {
 }
 
 /// The word the table prints for a value a manifest did not declare.
-fn Shown(Value:Option<&str>) -> &str {
-	M!(Take_Some_Or(Value, Each, "-"))
-}
+fn Shown(Value:Option<&str>) -> &str { M!(Take_Some_Or(Value, Each, "-")) }

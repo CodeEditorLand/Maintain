@@ -1569,7 +1569,8 @@ pub(crate) fn Execute(
 	})?;
 
 	// The path to the Maintain binary: absolute, profile-ordered.
-	let MaintainBinary = ::Constructive::Binary::Fn("Maintain", &SeamCwd, !IsDebug);
+	let MaintainBinary =
+		::Constructive::Binary::Fn("Maintain", &SeamCwd, !IsDebug);
 
 	// The store binary the Sky build polls and publishes with: the same
 	// profile-ordered rule, so the build and its store step cannot disagree.

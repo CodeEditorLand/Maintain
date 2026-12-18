@@ -527,7 +527,8 @@ fn Pull(Handle:&git2::Repository, Remote:&str, Branch:&str) {
 
 	let Tracked = format!("refs/remotes/{}/{}", Remote, Branch);
 
-	let Wanted =	M!(Take_Ok_Or(Handle.refname_to_id(&Tracked), Found, _, return));
+	let Wanted =
+		M!(Take_Ok_Or(Handle.refname_to_id(&Tracked), Found, _, return));
 
 	let Current = M!(Take_Ok_Or(Handle.head(), Found, _, return));
 

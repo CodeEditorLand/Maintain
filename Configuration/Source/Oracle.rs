@@ -900,8 +900,7 @@ pub fn Tree(Source:&dyn Source) -> Corpus {
 				Ok(It) => Item.push(Ok((Relative.clone(), It))),
 
 				Err(Cause) => {
-					Item
-						.push(Err(Skip { Path:Relative.clone(), Reason:Cause }))
+					Item.push(Err(Skip { Path:Relative.clone(), Reason:Cause }))
 				},
 			}
 		}

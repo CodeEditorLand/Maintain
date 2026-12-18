@@ -183,9 +183,7 @@ fn Read(Path:&Path) -> Result<File, Vec<String>> {
 /// The `Try!` sequence, in source order.
 fn Order(Source:&File) -> Result<Vec<String>, Vec<String>> {
 	let Function = M!(Take_Some_Or(Function(Source, "Fn"), Each, {
-		return Err(vec![
-			"the dispatcher has no `Fn` function".to_string(),
-		]);
+		return Err(vec!["the dispatcher has no `Fn` function".to_string()]);
 	}));
 
 	let mut Names:Vec<String> = Vec::new();

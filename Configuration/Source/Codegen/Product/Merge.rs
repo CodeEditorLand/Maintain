@@ -48,17 +48,19 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
 
 	let Current = M!(fs::read_to_string(&At) |> Default);
 
-	let mut Data =	M!(Take_Ok_Or(serde_json::from_str::<serde_json::Value>(&Current), Data, _, serde_json::json!({})));
+	let mut Data = M!(Take_Ok_Or(
+		serde_json::from_str::<serde_json::Value>(&Current),
+		Data,
+		_,
+		serde_json::json!({})
+	));
 
 	if !Data.is_object() {
 		Data = serde_json::json!({});
 	}
 
-	let Object =	M!(Take_Some_Or(Data.as_object_mut(), Object, {
-		return Err(Enum::Manifest(format!(
-			"{}: not an object",
-			At.display()
-		)));
+	let Object = M!(Take_Some_Or(Data.as_object_mut(), Object, {
+		return Err(Enum::Manifest(format!("{}: not an object", At.display())));
 	}));
 
 	let Short = Pick(&Values, "ProductNameShort", "FIDDEE");

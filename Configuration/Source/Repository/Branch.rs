@@ -48,7 +48,12 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 	let mut Refused = 0usize;
 
 	for Target in &Tree {
-		let Handle =		M!(Take_Ok_Or(crate::Repository::Handle::Fn(Target), Found, _, continue));
+		let Handle = M!(Take_Ok_Or(
+			crate::Repository::Handle::Fn(Target),
+			Found,
+			_,
+			continue
+		));
 
 		let Here = Handle.head().ok().and_then(|Each| {
 			Each.shorthand().ok().map(|Each| Each.to_string())

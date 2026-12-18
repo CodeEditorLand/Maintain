@@ -141,7 +141,7 @@ fn Write(
 ) -> Type<()> {
 	match Ecosystem {
 		Kind::Enum::Cargo => {
-			let mut Manifest =			M!(Take_Ok(Cargo::Fn(File), Manifest, _, {
+			let mut Manifest = M!(Take_Ok(Cargo::Fn(File), Manifest, _, {
 				Out.Skipped.push(format!(
 					"{}: not readable as a Cargo manifest",
 					File.display()
@@ -191,11 +191,9 @@ fn Write(
 		},
 
 		Kind::Enum::NPM => {
-			let mut Package =			M!(Take_Some_Or(NPM::Fn(File)?, Package, {
-				Out.Skipped.push(format!(
-					"{}: not parseable as JSON",
-					File.display()
-				));
+			let mut Package = M!(Take_Some_Or(NPM::Fn(File)?, Package, {
+				Out.Skipped
+					.push(format!("{}: not parseable as JSON", File.display()));
 
 				return Ok(());
 			}));

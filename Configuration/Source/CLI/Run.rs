@@ -1324,11 +1324,12 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		Some(Enum::Provider { Path }) => {
 			let Text = Read_File(&Path)?;
 
-			let Parsed = Composite::Provider::Parse(&Text).ok_or_else(|| {
-				crate::Runtime::Error::Enum::Refused(
-					"provider text did not parse".to_string(),
-				)
-			})?;
+			let Parsed =
+				Composite::Provider::Parse(&Text).ok_or_else(|| {
+					crate::Runtime::Error::Enum::Refused(
+						"provider text did not parse".to_string(),
+					)
+				})?;
 
 			Parsed.Check().map_err(crate::Runtime::Error::Enum::Refused)?;
 
@@ -1343,11 +1344,12 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		Some(Enum::Material { Path }) => {
 			let Text = Read_File(&Path)?;
 
-			let Parsed = Composite::Material::Parse(&Text).ok_or_else(|| {
-				crate::Runtime::Error::Enum::Refused(
-					"material text did not parse".to_string(),
-				)
-			})?;
+			let Parsed =
+				Composite::Material::Parse(&Text).ok_or_else(|| {
+					crate::Runtime::Error::Enum::Refused(
+						"material text did not parse".to_string(),
+					)
+				})?;
 
 			Parsed.Check().map_err(crate::Runtime::Error::Enum::Refused)?;
 
@@ -1438,10 +1440,9 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				Some(Path) => {
 					let Text = Read_File(&Path)?;
 
-					let Parsed =
-						Connective::Connective::Parse(&Text).map_err(|Why| {
-							crate::Runtime::Error::Enum::Refused(Why.Text())
-						})?;
+					let Parsed = Connective::Connective::Parse(&Text).map_err(
+						|Why| crate::Runtime::Error::Enum::Refused(Why.Text()),
+					)?;
 
 					M!(Guard(
 						Parsed.Check_Digest(),

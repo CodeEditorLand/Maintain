@@ -817,7 +817,8 @@ fn ScanChannels(LandRoot:&Path) -> Type<Vec<Channel>> {
 
 /// Turn one handler symbol into the wire name the router matches.
 fn Wire(Function:&str) -> String {
-	let Stripped = M!(Take_Some_Or(Function.strip_prefix("handle_"), Rest, Function));
+	let Stripped =
+		M!(Take_Some_Or(Function.strip_prefix("handle_"), Rest, Function));
 
 	let Segments:Vec<&str> = Stripped.split('_').collect();
 

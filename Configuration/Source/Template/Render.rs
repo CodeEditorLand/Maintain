@@ -28,7 +28,12 @@ use topcoat::{
 
 /// Resolve one non-live view to the text Topcoat renders for it.
 pub fn Fn<Content:View>(Content:Content) -> Result<String, String> {
-	let Runtime =	M!(Take_Ok_Or(tokio::runtime::Builder::new_current_thread().build(), Each, Cause, return Err(format!("template view: {Cause}"))));
+	let Runtime = M!(Take_Ok_Or(
+		tokio::runtime::Builder::new_current_thread().build(),
+		Each,
+		Cause,
+		return Err(format!("template view: {Cause}"))
+	));
 
 	let Done = Runtime.block_on(async { Content.single().await });
 

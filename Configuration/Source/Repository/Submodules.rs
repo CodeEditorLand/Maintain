@@ -69,9 +69,13 @@ pub fn Fn(
 			continue;
 		};
 
-		let Rest = M!(Let_Some(Name.strip_prefix("submodule."), Rest, { continue; }));
+		let Rest = M!(Let_Some(Name.strip_prefix("submodule."), Rest, {
+			continue;
+		}));
 
-		let (Name, Key) = M!(Let_Some(Rest.rsplit_once('.'), (Name, Key), { continue; }));
+		let (Name, Key) = M!(Let_Some(Rest.rsplit_once('.'), (Name, Key), {
+			continue;
+		}));
 
 		match Key {
 			"path" | "url" | "ignore" => {

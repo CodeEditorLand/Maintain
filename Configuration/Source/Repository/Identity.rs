@@ -91,7 +91,12 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	let mut Unknown = 0usize;
 
 	for Target in &Tree {
-		let Handle =		M!(Take_Ok_Or(crate::Repository::Handle::Fn(Target), Found, _, continue));
+		let Handle = M!(Take_Ok_Or(
+			crate::Repository::Handle::Fn(Target),
+			Found,
+			_,
+			continue
+		));
 
 		let Mut = M!(Take_Ok(Handle.config(), Found, Cause, {
 			Unknown += 1;

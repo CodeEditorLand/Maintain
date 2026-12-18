@@ -119,7 +119,8 @@ pub fn Ready(Store:&Path) -> Result<(Vec<String>, Vec<String>), String> {
 }
 
 /// The needs the build declares: `(Element, From, Kind, Variant)`.
-const Declared:&[(&str, &str, &str, &str)] = &[("Mountain", "Sky", "Pages", "")];
+const Declared:&[(&str, &str, &str, &str)] =
+	&[("Mountain", "Sky", "Pages", "")];
 
 /// Declare every declared claim into the store.
 pub fn Declare_All(Store:&Path) -> Result<usize, String> {

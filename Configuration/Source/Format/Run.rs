@@ -84,11 +84,12 @@ pub fn Fn(
 		},
 
 		false => {
-			let Outcomes =			M!(Take_Ok(Native(&Report.Targets), Outcomes, Error, {
-				Show::Fn(&Report, true);
+			let Outcomes =
+				M!(Take_Ok(Native(&Report.Targets), Outcomes, Error, {
+					Show::Fn(&Report, true);
 
-				return Err(Error);
-			}));
+					return Err(Error);
+				}));
 
 			Report.Outcomes = Outcomes;
 
@@ -111,7 +112,9 @@ pub fn Fn(
 
 /// Keep only the passes `--Only` names, or every pass when it names none.
 fn Filter(Targets:&mut Vec<Target::Struct>, Only:Option<&[Kind::Enum]>) {
-	let Only = M!(Let_Some(Only, Only, { return; }));
+	let Only = M!(Let_Some(Only, Only, {
+		return;
+	}));
 
 	Targets.retain(|Each| Only.contains(&Each.Kind));
 }

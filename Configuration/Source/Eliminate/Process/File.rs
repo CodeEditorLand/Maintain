@@ -64,7 +64,11 @@ pub(super) fn Fn(
 
 	let Rewritten = match Options.Reformat {
 		true => {
-			M!(Take_Some_Or(crate::Eliminate::Format::Fn(&Rewritten), Formatted, Rewritten))
+			M!(Take_Some_Or(
+				crate::Eliminate::Format::Fn(&Rewritten),
+				Formatted,
+				Rewritten
+			))
 		},
 
 		false => Rewritten,

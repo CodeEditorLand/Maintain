@@ -78,7 +78,12 @@ pub fn Fn(At:&Path) -> bool {
 
 	let Read = M!(Take_Ok_Or(Handle.read(&mut Buffer), Read, _, return false));
 
-	let Text = M!(Take_Ok_Or(std::str::from_utf8(&Buffer[..Read]), Text, _, return false));
+	let Text = M!(Take_Ok_Or(
+		std::str::from_utf8(&Buffer[..Read]),
+		Text,
+		_,
+		return false
+	));
 
 	Says(Text)
 }

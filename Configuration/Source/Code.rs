@@ -8,10 +8,10 @@
 //! type would extract to. Entered with `code` (a mode with `code>` prompt,
 //! `exit` leaves) or one-shot with a leading `:`.
 //!
-//! It is also the chaining/stitching surface of the Console itself: every Console
-//! command is available inside code mode, `;` chains several commands on one
-//! line, and `abilities` reads the command registry from the Console internals
-//! dynamically (nothing is listed by hand here).
+//! It is also the chaining/stitching surface of the Console itself: every
+//! Console command is available inside code mode, `;` chains several commands
+//! on one line, and `abilities` reads the command registry from the Console
+//! internals dynamically (nothing is listed by hand here).
 //!
 //! ## Why it exists
 //!
@@ -588,8 +588,8 @@ fn Resolve_Flag(Store:&Path, Flag:&str) -> Result<(), String> {
 	Ok(())
 }
 
-/// Our own syntax: a Rust snippet read by `Syntactic::Rust`; every `when("...")`
-/// resolved.
+/// Our own syntax: a Rust snippet read by `Syntactic::Rust`; every
+/// `when("...")` resolved.
 fn Land(Store:&Path, Rest:&str) -> Result<(), String> {
 	let Snippet = Rest.trim();
 
@@ -661,11 +661,12 @@ fn Walk(Store:&Path, Rest:&str) -> Result<(), String> {
 
 	let Rows = Rows(Store)?;
 
-	let Root = M!(Let_Some(Rows.iter().find(|Each| Each.Name == Start), Root, {
-		println!("hole: `{Start}` is not in the schema");
+	let Root =
+		M!(Let_Some(Rows.iter().find(|Each| Each.Name == Start), Root, {
+			println!("hole: `{Start}` is not in the schema");
 
-		return Hole(Store, Start);
-	}));
+			return Hole(Store, Start);
+		}));
 
 	use std::collections::{BTreeSet, VecDeque};
 
@@ -689,7 +690,9 @@ fn Walk(Store:&Path, Rest:&str) -> Result<(), String> {
 			continue;
 		}
 
-		let One = M!(Let_Some(Known.get(Name.as_str()), One, { continue; }));
+		let One = M!(Let_Some(Known.get(Name.as_str()), One, {
+			continue;
+		}));
 
 		let mut Texts:Vec<(String, String)> = One
 			.Extends

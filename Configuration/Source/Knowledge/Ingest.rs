@@ -102,7 +102,12 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 
 	// Open when the store exists, create it when it does not: `create` would
 	// truncate a store that already holds something.
-	let Database = M!(Take_Ok_Or(Database::Type::Open(Store), Each, _, M!(Database::Type::Fn(Store) |> Text)?));
+	let Database = M!(Take_Ok_Or(
+		Database::Type::Open(Store),
+		Each,
+		_,
+		M!(Database::Type::Fn(Store) |> Text)?
+	));
 
 	let mut Entries:Vec<(
 		TableDefinition<'static, &'static str, &'static [u8]>,
@@ -133,10 +138,7 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 
 /// What the store holds: the record count and the keys, sorted.
 pub fn Show(Store:&Path) -> Result<(usize, Vec<String>), String> {
-	M!(Guard(
-		Store.is_file(),
-		format!("store absent: `{}`", Store.display())
-	));
+	M!(Guard(Store.is_file(), format!("store absent: `{}`", Store.display())));
 
 	let Store_ = M!(ReadOnly::Type::Open(Store) |> Text)?;
 

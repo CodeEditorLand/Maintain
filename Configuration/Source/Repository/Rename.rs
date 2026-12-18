@@ -114,13 +114,19 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	let mut Skipped = 0usize;
 
 	for Target in &Tree {
-		let Handle =		M!(Take_Ok_Or(crate::Repository::Handle::Fn(Target), Found, _, continue));
+		let Handle = M!(Take_Ok_Or(
+			crate::Repository::Handle::Fn(Target),
+			Found,
+			_,
+			continue
+		));
 
-		let Slug = M!(Let_Some(crate::Repository::URL::Slug::Fn(&Handle), Slug, {
-			Skipped += 1;
+		let Slug =
+			M!(Let_Some(crate::Repository::URL::Slug::Fn(&Handle), Slug, {
+				Skipped += 1;
 
-			continue;
-		}));
+				continue;
+			}));
 
 		let (Owner, Name) = M!(Take_Some_Or(Slug.split_once('/'), Found, {
 			Skipped += 1;

@@ -38,9 +38,13 @@ pub fn Fn(File:&NPMFile::Struct) -> Vec<NPMEntry::Struct> {
 	let mut Out:Vec<NPMEntry::Struct> = Vec::new();
 
 	for Group in Groups {
-		let Block = M!(Let_Some(File.Data.get(Group), Block, { continue; }));
+		let Block = M!(Let_Some(File.Data.get(Group), Block, {
+			continue;
+		}));
 
-		let Block = M!(Let_Some(Block.as_object(), Block, { continue; }));
+		let Block = M!(Let_Some(Block.as_object(), Block, {
+			continue;
+		}));
 
 		for (Name, Version) in Block {
 			match Version.as_str() {

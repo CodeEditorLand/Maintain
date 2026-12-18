@@ -121,7 +121,7 @@ fn Rename(
 	);
 
 	for At in &Found.Paths {
-		let Directory =		M!(Take_Some_Or(At.parent(), Found, continue));
+		let Directory = M!(Take_Some_Or(At.parent(), Found, continue));
 
 		let Destination = Directory.join(Canonical);
 

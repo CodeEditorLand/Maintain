@@ -13,8 +13,8 @@
 //! The Sky package carried the procedure as a shell string in
 //! `package.json#prepublishOnly` - four steps, two fallback binary paths and a
 //! `cross-env` wrapper. As a verb the steps are typed, the binaries come from
-//! the same `Constructive::Binary` rule the rest of the build uses, the placement
-//! hook inherits this exact binary, and a failure names the step.
+//! the same `Constructive::Binary` rule the rest of the build uses, the
+//! placement hook inherits this exact binary, and a failure names the step.
 //!
 //! ## What it refuses
 //!

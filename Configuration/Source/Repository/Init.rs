@@ -91,7 +91,8 @@ fn Walk(At:&Path, Depth:usize, DryRun:bool, Tally:&mut Counts) -> Type<()> {
 
 	// A directory that is not a repository has nothing to declare, which is
 	// the normal state of a submodule whose clone failed.
-	let Handle =	M!(Take_Ok_Or(git2::Repository::open(At), Found, _, return Ok(())));
+	let Handle =
+		M!(Take_Ok_Or(git2::Repository::open(At), Found, _, return Ok(())));
 
 	let Declared = Handle.submodules().map_err(|Cause| {
 		Enum::Git(format!("submodules {}: {}", At.display(), Cause))
@@ -105,7 +106,8 @@ fn Walk(At:&Path, Depth:usize, DryRun:bool, Tally:&mut Counts) -> Type<()> {
 		.collect();
 
 	for Name in Names {
-		let mut Each =		M!(Take_Ok_Or(Handle.find_submodule(&Name), Found, _, continue));
+		let mut Each =
+			M!(Take_Ok_Or(Handle.find_submodule(&Name), Found, _, continue));
 
 		let Where = At.join(Each.path());
 

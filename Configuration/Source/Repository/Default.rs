@@ -48,15 +48,21 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 	let mut Skipped = 0usize;
 
 	for Target in &Tree {
-		let Handle =		M!(Take_Ok_Or(crate::Repository::Handle::Fn(Target), Found, _, continue));
+		let Handle = M!(Take_Ok_Or(
+			crate::Repository::Handle::Fn(Target),
+			Found,
+			_,
+			continue
+		));
 
-		let Slug = M!(Let_Some(crate::Repository::URL::Slug::Fn(&Handle), Slug, {
-			Skipped += 1;
+		let Slug =
+			M!(Let_Some(crate::Repository::URL::Slug::Fn(&Handle), Slug, {
+				Skipped += 1;
 
-			Report::Detail(Word::Skip, &[&Target.Name, "no Source remote"]);
+				Report::Detail(Word::Skip, &[&Target.Name, "no Source remote"]);
 
-			continue;
-		}));
+				continue;
+			}));
 
 		let Args = [
 			"repo".to_string(),

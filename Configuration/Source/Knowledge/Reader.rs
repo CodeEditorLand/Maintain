@@ -72,20 +72,25 @@ pub fn Fn(
 
 	let Store = ReadOnly::Type::Open(Path)?;
 
-	let Bytes = M!(Take_Some_Or(Store.Read(Table::Metadata, Table::MetadataKey)?, Each, {
-		return Err(Enum::Knowledge(format!(
-			"{}: no metadata record; the file cannot state its schema or \
-			 scope",
-			Path.display()
-		)));
-	}));
+	let Bytes = M!(Take_Some_Or(
+		Store.Read(Table::Metadata, Table::MetadataKey)?,
+		Each,
+		{
+			return Err(Enum::Knowledge(format!(
+				"{}: no metadata record; the file cannot state its schema or \
+				 scope",
+				Path.display()
+			)));
+		}
+	));
 
-	let Metadata:Metadata::Type = M!(Take_Ok(serde_json::from_slice(&Bytes), Each, Each, {
-		return Err(Enum::Knowledge(format!(
-			"{}: metadata does not decode: {Each}",
-			Path.display()
-		)));
-	}));
+	let Metadata:Metadata::Type =
+		M!(Take_Ok(serde_json::from_slice(&Bytes), Each, Each, {
+			return Err(Enum::Knowledge(format!(
+				"{}: metadata does not decode: {Each}",
+				Path.display()
+			)));
+		}));
 
 	match Metadata.Schema == Schema {
 		true => {},

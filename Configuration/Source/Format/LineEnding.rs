@@ -54,7 +54,12 @@ pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
 		return Ok(Skipped(Target));
 	}
 
-	let Text =	M!(Take_Ok_Or(std::str::from_utf8(&Bytes), Text, _, return Ok(Skipped(Target))));
+	let Text = M!(Take_Ok_Or(
+		std::str::from_utf8(&Bytes),
+		Text,
+		_,
+		return Ok(Skipped(Target))
+	));
 
 	let Normalised = Normalise(Text);
 

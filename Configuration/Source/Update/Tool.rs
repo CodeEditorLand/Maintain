@@ -133,7 +133,7 @@ fn Inspect(Require:&Struct) -> Type<Vec<Status::Struct>> {
 
 /// Read one inventory file, or an empty inventory when it is absent.
 fn Read(At:&Path) -> Type<Struct> {
-	let Text =	M!(Take_Ok(std::fs::read_to_string(At), Text, Cause, {
+	let Text = M!(Take_Ok(std::fs::read_to_string(At), Text, Cause, {
 		match Cause.kind() {
 			std::io::ErrorKind::NotFound => return Ok(Empty()),
 

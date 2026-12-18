@@ -225,7 +225,9 @@ fn Value(Rest:&str) -> Option<(String, bool)> {
 		_ => None,
 	};
 
-	let Version = M!(Let_Some(Version, Version, { return None; }));
+	let Version = M!(Let_Some(Version, Version, {
+		return None;
+	}));
 
 	let Exact = Version.starts_with('=');
 
