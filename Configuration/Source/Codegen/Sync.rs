@@ -73,6 +73,18 @@ const SkyEventSource:&str =
 /// The generated TypeScript mirror of the Sky event registry.
 const SkyEventMirror:&str = "Element/Wind/Source/IPC/SkyEvent.ts";
 
+/// The single source of truth for the Wind ↔ Mountain IPC channel registry.
+const ChannelSource:&str =
+	"Element/Common/Configuration/Source/IPC/Channel.rs";
+
+/// The generated TypeScript mirror of the channel registry.
+const ChannelMirror:&str = "Element/Wind/Source/IPC/Channel.ts";
+
+/// The one channel whose TypeScript property spelling differs from its Rust
+/// variant while binding the same wire (`Channel.rs`'s own test declares it).
+const ChannelAliases:&[(&str, &str)] =
+	&[("LanguagesGetEncodedLanguageID", "LanguagesGetEncodedLanguageId")];
+
 /// One `handle_*` symbol the IPC codegen will pick up.
 #[derive(Debug, Clone, Serialize)]
 struct Handler {
@@ -91,14 +103,6 @@ struct Channel {
 	EmittedFrom:Vec<String>,
 
 	ListenedFromSky:bool,
-}
-
-/// One Sky event row: the Rust variant and its `sky://` wire string.
-#[derive(Debug, Clone)]
-struct SkyEventRow {
-	Variant:String,
-
-	Wire:String,
 }
 
 /// The registry document, in the order the Node script wrote it.
@@ -121,11 +125,23 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let SkyEvents = ScanSkyEvents(LandRoot)?;
 
+	let Channels_ = ScanChannelRows(LandRoot)?;
+
 	let RegistryText = RenderRegistry(&Found)?;
 
 	let ChannelText = RenderChannels(&Named)?;
 
-	let SkyEventText = RenderSkyEvents(&SkyEvents);
+	let SkyEventText = super::Table::Render(
+		"Element/Common/Configuration/Source/IPC/SkyEvent.rs",
+		&SkyEvents,
+		"Readonly<Record<string, `sky://${string}`>>",
+	);
+
+	let ChannelMirrorText = super::Table::Render(
+		"Element/Common/Configuration/Source/IPC/Channel.rs",
+		&Channels_,
+		"Readonly<Record<string, string>>",
+	);
 
 	let RegistryAt = LandRoot.join(Registry);
 
@@ -133,33 +149,46 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let SkyEventAt = LandRoot.join(SkyEventMirror);
 
+	let ChannelMirrorAt = LandRoot.join(ChannelMirror);
+
 	let RegistryEmit = Emit::Struct {
 		Path:RegistryAt.clone(),
 
-		Changed:Differs(&RegistryAt, RegistryText.as_bytes())?,
+		Changed:super::Table::Differs(&RegistryAt, RegistryText.as_bytes())?,
 	};
 
 	let ChannelEmit = Emit::Struct {
 		Path:ChannelAt.clone(),
 
-		Changed:Differs(&ChannelAt, ChannelText.as_bytes())?,
+		Changed:super::Table::Differs(&ChannelAt, ChannelText.as_bytes())?,
 	};
 
 	let SkyEventEmit = Emit::Struct {
 		Path:SkyEventAt.clone(),
 
-		Changed:Differs(&SkyEventAt, SkyEventText.as_bytes())?,
+		Changed:super::Table::Differs(&SkyEventAt, SkyEventText.as_bytes())?,
+	};
+
+	let ChannelMirrorEmit = Emit::Struct {
+		Path:ChannelMirrorAt.clone(),
+
+		Changed:super::Table::Differs(
+			&ChannelMirrorAt,
+			ChannelMirrorText.as_bytes(),
+		)?,
 	};
 
 	match DryRun {
 		true => {},
 
 		false => {
-			Write(&RegistryAt, &RegistryText)?;
+			super::Table::Write(&RegistryAt, &RegistryText)?;
 
-			Write(&ChannelAt, &ChannelText)?;
+			super::Table::Write(&ChannelAt, &ChannelText)?;
 
-			Write(&SkyEventAt, &SkyEventText)?;
+			super::Table::Write(&SkyEventAt, &SkyEventText)?;
+
+			super::Table::Write(&ChannelMirrorAt, &ChannelMirrorText)?;
 		},
 	}
 
@@ -169,13 +198,55 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let SkyEventChanged = Show::Fn("sync-sky-events", &[SkyEventEmit]);
 
+	let ChannelMirrorChanged =
+		Show::Fn("sync-channel-mirror", &[ChannelMirrorEmit]);
+
 	Warn(&Named);
 
-	Ok(HandlerChanged || ChannelChanged || SkyEventChanged)
+	Ok(HandlerChanged
+		|| ChannelChanged
+		|| SkyEventChanged
+		|| ChannelMirrorChanged)
+}
+
+/// Every `Variant => "wire",` row of a Rust registry table, applying the
+/// declared TypeScript aliases.
+fn ScanChannelRows(LandRoot:&Path) -> Type<Vec<(String, String)>> {
+	let At = LandRoot.join(ChannelSource);
+
+	let Text = fs::read_to_string(&At).map_err(|Cause| {
+		Enum::Manifest(format!("{}: {}", At.display(), Cause))
+	})?;
+
+	let Pattern =
+		Compile(r#"(?m)^\s*([A-Za-z0-9_]+)\s*=>\s*"([^"]+)",\s*$"#)?;
+
+	let mut Out:Vec<(String, String)> = Vec::new();
+
+	for Capture in Pattern.captures_iter(&Text) {
+		let Rust = Capture[1].to_string();
+
+		let Name = ChannelAliases
+			.iter()
+			.find(|(RustName, _)| *RustName == Rust)
+			.map(|(_, TsName)| (*TsName).to_string())
+			.unwrap_or(Rust);
+
+		Out.push((Name, Capture[2].to_string()));
+	}
+
+	if Out.is_empty() {
+		return Err(Enum::Manifest(format!(
+			"{}: no channel rows found",
+			At.display()
+		)));
+	}
+
+	Ok(Out)
 }
 
 /// Every `Variant => "sky://..."` row of `Common/.../IPC/SkyEvent.rs`.
-fn ScanSkyEvents(LandRoot:&Path) -> Type<Vec<SkyEventRow>> {
+fn ScanSkyEvents(LandRoot:&Path) -> Type<Vec<(String, String)>> {
 	let At = LandRoot.join(SkyEventSource);
 
 	let Text = fs::read_to_string(&At).map_err(|Cause| {
@@ -185,14 +256,14 @@ fn ScanSkyEvents(LandRoot:&Path) -> Type<Vec<SkyEventRow>> {
 	let Pattern =
 		Compile(r#"(?m)^\s*([A-Za-z0-9_]+)\s*=>\s*"(sky://[^"]+)",\s*$"#)?;
 
-	let mut Out:Vec<SkyEventRow> = Vec::new();
+	let mut Out:Vec<(String, String)> = Vec::new();
 
 	for Capture in Pattern.captures_iter(&Text) {
-		Out.push(SkyEventRow {
-			Variant:Capture[1].to_string(),
+		Out.push((
+			Capture[1].to_string(),
 
-			Wire:Capture[2].to_string(),
-		});
+			Capture[2].to_string(),
+		));
 	}
 
 	if Out.is_empty() {
@@ -203,32 +274,6 @@ fn ScanSkyEvents(LandRoot:&Path) -> Type<Vec<SkyEventRow>> {
 	}
 
 	Ok(Out)
-}
-
-/// Render the Sky event mirror as TypeScript: the same object shape the
-/// hand-written file had, with the Rust table as the only source.
-fn RenderSkyEvents(Rows:&[SkyEventRow]) -> String {
-	let mut Out = String::new();
-
-	Out.push_str(concat!(
-		"// AUTOGENERATED by Maintain Codegen Sync -- DO NOT EDIT.\n",
-		"// TS mirror of Element/Common/Configuration/Source/IPC/SkyEvent.rs\n",
-		"// (single source of truth; add events there, never here).\n\n",
-		"export default {\n",
-	));
-
-	for Each in Rows {
-		Out.push_str(&format!(
-			"	{}: \"{}\",\n\n",
-			Each.Variant, Each.Wire
-		));
-	}
-
-	Out.push_str(
-		"} as const satisfies Readonly<Record<string, `sky://${string}`>>;\n",
-	);
-
-	Out
 }
 
 /// Every `handle_*` symbol the IPC codegen will pick up.
@@ -587,42 +632,4 @@ fn Relative(LandRoot:&Path, At:&Path) -> String {
 
 		Err(_) => At.display().to_string(),
 	}
-}
-
-/// Whether the bytes on disk differ from the bytes a run would write.
-fn Differs(At:&Path, Bytes:&[u8]) -> Type<bool> {
-	let Existing = match fs::read(At) {
-		Ok(Existing) => Existing,
-
-		Err(Cause) => {
-			match Cause.kind() {
-				std::io::ErrorKind::NotFound => Vec::new(),
-
-				_ => return Err(Enum::IO(Cause)),
-			}
-		},
-	};
-
-	Ok(Existing != Bytes)
-}
-
-/// Write one text file, and report whether it changed.
-fn Write(At:&Path, Content:&str) -> Type<bool> {
-	let Changed = Differs(At, Content.as_bytes())?;
-
-	if !Changed {
-		return Ok(false);
-	}
-
-	match At.parent() {
-		Some(Parent) => {
-			fs::create_dir_all(Parent)?;
-		},
-
-		None => {},
-	}
-
-	fs::write(At, Content)?;
-
-	Ok(true)
 }

@@ -45,4 +45,6 @@ pub mod Show;
 
 pub mod Sync;
 
+pub mod Table;
+
 pub mod Verb;
