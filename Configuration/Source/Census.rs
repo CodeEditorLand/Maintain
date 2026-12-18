@@ -65,7 +65,7 @@ pub struct Report {
 	pub Materials:usize,
 }
 
-/// Count each crate below `Element/*` and `Shared/*` under `Root`.
+/// Count each crate below `Element/*` and `Substrate/*` under `Root`.
 pub fn By_Crate(Root:&Path) -> Result<Vec<(String, Report)>, String> {
 	let mut Out:Vec<(String, Report)> = Vec::new();
 

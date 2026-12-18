@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! The Maintain-facing name for the shared `Report` vocabulary. `Word`,
-//! `Text`, `Nested` and `Refused` live in `Shared/Report` so Factory, the
+//! `Text`, `Nested` and `Refused` live in `Substrate/Evidential` so Factory, the
 //! Connective and the dev telemetry ring use the same tab grammar; this module
 //! keeps Maintain's printing helpers (`Line`, `Detail`, `Warn`) and its phase
 //! vocabulary.

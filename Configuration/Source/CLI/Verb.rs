@@ -131,7 +131,7 @@ pub enum Enum {
 		#[arg(long = "Out")]
 		Out:Option<std::path::PathBuf>,
 
-		/// Report one line per crate under Element/* and Shared/*.
+		/// Report one line per crate under Element/* and Substrate/*.
 		#[arg(long = "By-Crate")]
 		ByCrate:bool,
 	},
