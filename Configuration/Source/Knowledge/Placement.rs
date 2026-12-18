@@ -38,14 +38,16 @@ fn Active(Regime:&str) -> bool {
 			std::env::var(Key).map(|Each| Each == Value).unwrap_or(false)
 		},
 
-		None => std::env::var(Regime).map(|Each| !Each.is_empty()).unwrap_or(false),
+		None => {
+			std::env::var(Regime).map(|Each| !Each.is_empty()).unwrap_or(false)
+		},
 	}
 }
 
 /// Apply every active placement in the store, seeding the defaults when the
 /// table is empty. Returns how many were placed.
 pub fn Fn(Store:&Path) -> Result<usize, String> {
-	crate::Knowledge::Placement::Txn(Store, || {
+	Store::Family::Txn(Store, || {
 		let mut Rows = Store::Placement::Read(Store)?;
 
 		if Rows.is_empty() {
@@ -105,15 +107,4 @@ pub fn Fn(Store:&Path) -> Result<usize, String> {
 
 		Ok(Placed)
 	})
-}
-
-/// Run the apply inside the store's one write transaction.
-mod Txn {
-	pub fn Fn<T>(
-		Store:&std::path::Path,
-
-		Work:impl FnOnce() -> Result<T, String>,
-	) -> Result<T, String> {
-		Store::Family::Txn(Store, Work)
-	}
 }

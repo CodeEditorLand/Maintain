@@ -331,6 +331,27 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Ok(())
 		},
 
+		Some(Enum::Place { Store }) => {
+			let LandRoot = Root::Fn()?;
+
+			let Store = Store.unwrap_or_else(|| {
+				LandRoot
+					.join("Target")
+					.join("Knowledge.redb")
+					.display()
+					.to_string()
+			});
+
+			let Count = crate::Knowledge::Placement::Fn(
+				std::path::Path::new(&Store),
+			)
+			.map_err(crate::Runtime::Error::Enum::Knowledge)?;
+
+			println!("placements	{Count} applied");
+
+			Ok(())
+		},
+
 		Some(Enum::Claim { Element, From, Kind, Variant, All, Store }) => {
 			let LandRoot = Root::Fn()?;
 

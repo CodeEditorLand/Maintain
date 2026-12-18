@@ -414,6 +414,14 @@ pub enum Enum {
 		Show:bool,
 	},
 
+	/// Apply the declared build placements whose regime is active.
+	#[command(name = "Place")]
+	Place {
+		/// The store path; defaults to Land's `Target/Knowledge.redb`.
+		#[arg(long = "Store")]
+		Store:Option<String>,
+	},
+
 	/// Declare what an Element needs before it can run.
 	#[command(name = "Claim")]
 	Claim {
