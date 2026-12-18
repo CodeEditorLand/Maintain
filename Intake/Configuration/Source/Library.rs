@@ -361,13 +361,9 @@ impl Client {
 
 	/// Send one request to the host tool and return its reply.
 	pub fn Call(&self, Request:&Request) -> Result<Reply> {
-		let Bytes = match serde_json::to_vec(Request) {
-			Ok(It) => It,
-
-			Err(Cause) => {
-				return Err(Cause.to_string());
-			},
-		};
+		let Bytes =		M!(Take_Ok(serde_json::to_vec(Request), It, Cause, {
+			return Err(Cause.to_string());
+		}));
 
 		match Bytes.len() <= Limit {
 			true => {},
@@ -426,13 +422,9 @@ impl Client {
 			},
 		}
 
-		let Output = match Child.wait_with_output() {
-			Ok(It) => It,
-
-			Err(Cause) => {
-				return Err(Cause.to_string());
-			},
-		};
+		let Output =		M!(Take_Ok(Child.wait_with_output(), It, Cause, {
+			return Err(Cause.to_string());
+		}));
 
 		match Output.status.success() {
 			true => {},
@@ -467,17 +459,13 @@ impl Client {
 	pub fn ReadRequire(Path:&Path) -> Result<String> {
 		Backplane::Build::Build::Emit_Watch(&Path.display().to_string())?;
 
-		let Text = match fs::read_to_string(Path) {
-			Ok(It) => It,
-
-			Err(Cause) => {
-				return Err(format!(
-					"cannot read {}: {}",
-					Path.display(),
-					Cause
-				));
-			},
-		};
+		let Text =		M!(Take_Ok(fs::read_to_string(Path), It, Cause, {
+			return Err(format!(
+				"cannot read {}: {}",
+				Path.display(),
+				Cause
+			));
+		}));
 
 		match Text.len() <= RequireLimit {
 			true => Ok(Text),
@@ -625,13 +613,9 @@ pub fn GeneratorSource(Root:&Path) -> Result<String> {
 
 /// Collect every regular file under `Path` as (relative name, digest).
 fn Walk(Root:&Path, Path:&Path, Into:&mut Vec<(String, String)>) -> Result<()> {
-	let Metadata = match fs::symlink_metadata(Path) {
-		Ok(It) => It,
-
-		Err(Cause) => {
-			return Err(format!("{}: {}", Path.display(), Cause));
-		},
-	};
+	let Metadata =	M!(Take_Ok(fs::symlink_metadata(Path), It, Cause, {
+		return Err(format!("{}: {}", Path.display(), Cause));
+	}));
 
 	match Metadata.file_type().is_symlink() {
 		true => {
@@ -646,22 +630,14 @@ fn Walk(Root:&Path, Path:&Path, Into:&mut Vec<(String, String)>) -> Result<()> {
 
 	match Metadata.is_dir() {
 		true => {
-			let Entries = match fs::read_dir(Path) {
-				Ok(It) => It,
-
-				Err(Cause) => {
-					return Err(format!("{}: {}", Path.display(), Cause));
-				},
-			};
+			let Entries =			M!(Take_Ok(fs::read_dir(Path), It, Cause, {
+				return Err(format!("{}: {}", Path.display(), Cause));
+			}));
 
 			for Each in Entries {
-				let Entry = match Each {
-					Ok(It) => It,
-
-					Err(Cause) => {
-						return Err(Cause.to_string());
-					},
-				};
+				let Entry =				M!(Take_Ok(Each, It, Cause, {
+					return Err(Cause.to_string());
+				}));
 
 				Walk(Root, &Entry.path(), Into)?;
 			}
@@ -670,11 +646,7 @@ fn Walk(Root:&Path, Path:&Path, Into:&mut Vec<(String, String)>) -> Result<()> {
 		},
 
 		false => {
-			let Name = match Path.strip_prefix(Root) {
-				Ok(It) => It,
-
-				Err(_) => Path,
-			};
+			let Name =			M!(Take_Ok_Or(Path.strip_prefix(Root), It, _, Path));
 
 			let Name = match Name.to_str() {
 				Some(It) => It.replace('\\', "/"),
@@ -687,13 +659,9 @@ fn Walk(Root:&Path, Path:&Path, Into:&mut Vec<(String, String)>) -> Result<()> {
 				},
 			};
 
-			let Bytes = match fs::read(Path) {
-				Ok(It) => It,
-
-				Err(Cause) => {
-					return Err(format!("{}: {}", Path.display(), Cause));
-				},
-			};
+			let Bytes =			M!(Take_Ok(fs::read(Path), It, Cause, {
+				return Err(format!("{}: {}", Path.display(), Cause));
+			}));
 
 			Into.push((Name, Hash(&Bytes)));
 
@@ -713,17 +681,13 @@ fn Read(Key:&str) -> Result<String> {
 
 /// An environment variable that must name an absolute path.
 fn Absolute(Key:&str) -> Result<PathBuf> {
-	let Text = match env::var(Key) {
-		Ok(It) => It,
-
-		Err(_) => {
-			return Err(format!(
-				"{} is required; configure development or choose Frozen \
-				 explicitly",
-				Key
-			));
-		},
-	};
+	let Text =	M!(Take_Ok(env::var(Key), It, _, {
+		return Err(format!(
+			"{} is required; configure development or choose Frozen \
+			 explicitly",
+			Key
+		));
+	}));
 
 	let Path = PathBuf::from(Text);
 

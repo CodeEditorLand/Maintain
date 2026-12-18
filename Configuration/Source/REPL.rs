@@ -394,15 +394,11 @@ pub(crate) fn Dispatch(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-	let Form = match crate::REPL::Commands::Classify(Words[0]) {
-		Some(Each) => Each,
+	let Form =	M!(Take_Some_Or(crate::REPL::Commands::Classify(Words[0]), Each, {
+		println!("unknown command `{}`; type `help`", Words[0]);
 
-		None => {
-			println!("unknown command `{}`; type `help`", Words[0]);
-
-			return Ok(());
-		},
-	};
+		return Ok(());
+	}));
 
 	match Form {
 		crate::REPL::Commands::Form::Quit
@@ -777,11 +773,11 @@ pub(crate) fn Dispatch(
 
 			let Rows = M!(Store::Port::Read(&Path) |> Default);
 
-			let Some(One) = Rows.iter().find(|Each| Each.Id == Words[1]) else {
+			let One = M!(Let_Some(Rows.iter().find(|Each| Each.Id == Words[1]), One, {
 				println!("port `{}` is absent", Words[1]);
 
 				return Ok(());
-			};
+			}));
 
 			println!(
 				"{} hooks={} machine={} contract={}",
@@ -994,11 +990,11 @@ pub(crate) fn Dispatch(
 
 			let Rows = M!(Store::Candidate::Read(&Path) |> Default);
 
-			let Some(One) = Rows.iter().find(|Each| Each.Id == Words[1]) else {
+			let One = M!(Let_Some(Rows.iter().find(|Each| Each.Id == Words[1]), One, {
 				println!("candidate `{}` is absent", Words[1]);
 
 				return Ok(());
-			};
+			}));
 
 			println!(
 				"{} status={} kind={} subject={} score={} why={} evidence={} \
@@ -1043,11 +1039,11 @@ pub(crate) fn Dispatch(
 
 			let Rows = M!(Store::Tool::Read(&Path) |> Default);
 
-			let Some(One) = Rows.iter().find(|Each| Each.Id == Words[1]) else {
+			let One = M!(Let_Some(Rows.iter().find(|Each| Each.Id == Words[1]), One, {
 				println!("tool `{}` is absent", Words[1]);
 
 				return Ok(());
-			};
+			}));
 
 			println!(
 				"{} digest={} reads={} writes={} gate={}",
@@ -1085,11 +1081,11 @@ pub(crate) fn Dispatch(
 
 			let Rows = M!(Store::Session::Read(&Path) |> Default);
 
-			let Some(One) = Rows.iter().find(|Each| Each.Id == Words[1]) else {
+			let One = M!(Let_Some(Rows.iter().find(|Each| Each.Id == Words[1]), One, {
 				println!("session `{}` is absent", Words[1]);
 
 				return Ok(());
-			};
+			}));
 
 			println!(
 				"{} started={} ended={} revision={} selection={}",
@@ -1203,11 +1199,11 @@ pub(crate) fn Dispatch(
 
 			let Rows = M!(Store::Tree::Read(&Path) |> Default);
 
-			let Some(One) = Rows.iter().find(|Each| Each.Id == Words[1]) else {
+			let One = M!(Let_Some(Rows.iter().find(|Each| Each.Id == Words[1]), One, {
 				println!("tree `{}` is absent", Words[1]);
 
 				return Ok(());
-			};
+			}));
 
 			println!(
 				"{} element={} prefixes={} services={} channels={} proxies={} \
@@ -1252,11 +1248,11 @@ pub(crate) fn Dispatch(
 
 			let Rows = M!(Store::Adapter::Read(&Path) |> Default);
 
-			let Some(One) = Rows.iter().find(|Each| Each.Id == Words[1]) else {
+			let One = M!(Let_Some(Rows.iter().find(|Each| Each.Id == Words[1]), One, {
 				println!("adapter `{}` is absent", Words[1]);
 
 				return Ok(());
-			};
+			}));
 
 			println!(
 				"{} element={} root={} phases={} derive={} gate={} metric={} \
@@ -1281,11 +1277,11 @@ pub(crate) fn Dispatch(
 
 			let Rows = Store::Capability::Read(&Path)?;
 
-			let Some(One) = Rows.iter().find(|Each| Each.Id == Words[1]) else {
+			let One = M!(Let_Some(Rows.iter().find(|Each| Each.Id == Words[1]), One, {
 				println!("capability `{}` is absent", Words[1]);
 
 				return Ok(());
-			};
+			}));
 
 			let Rail = M!(Store::Rail::Read(&Path) |> Default);
 
@@ -1330,12 +1326,15 @@ pub(crate) fn Dispatch(
 
 			let Rows = Store::Route::Read(&Path)?;
 
-			let Some(One) = Rows.iter().find(|Each| Each.Command == Words[1])
-			else {
-				println!("route `{}` is absent", Words[1]);
+			let One = M!(Let_Some(
+				Rows.iter().find(|Each| Each.Command == Words[1]),
+				One,
+				{
+					println!("route `{}` is absent", Words[1]);
 
-				return Ok(());
-			};
+					return Ok(());
+				}
+			));
 
 			let Rails = M!(Store::Rail::Read(&Path) |> Default);
 
@@ -1770,11 +1769,11 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::REPL::Commands::Form::Boundary => {
-			let Some(Name) = Words.get(1) else {
+			let Name = M!(Let_Some(Words.get(1), Name, {
 				println!("usage: boundary <Service>");
 
 				return Ok(());
-			};
+			}));
 
 			match Store::Boundary::Read(&Path)?
 				.into_iter()
@@ -1796,11 +1795,11 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::REPL::Commands::Form::Machines => {
-			let Some(Name) = Words.get(1) else {
+			let Name = M!(Let_Some(Words.get(1), Name, {
 				println!("usage: machines <StateFamily>");
 
 				return Ok(());
-			};
+			}));
 
 			match Store::Transitions::Derive(&Path, Name) {
 				Ok(Rows) if Rows.is_empty() => {
@@ -2211,11 +2210,11 @@ pub(crate) fn Dispatch(
 
 			let Rows = M!(Store::Feature::Read(&Path) |> Default);
 
-			let Some(One) = Rows.iter().find(|Each| Each.Id == Words[1]) else {
+			let One = M!(Let_Some(Rows.iter().find(|Each| Each.Id == Words[1]), One, {
 				println!("feature `{}` is absent", Words[1]);
 
 				return Ok(());
-			};
+			}));
 
 			let Rails = M!(Store::Rail::Read(&Path) |> Default);
 
@@ -2302,13 +2301,15 @@ pub(crate) fn Dispatch(
 
 			let Routes = Store::Route::Read(&Path)?;
 
-			let Some(Composition) =
-				Compositions.iter().find(|Each| Each.Id == Words[1])
-			else {
-				println!("composition `{}` is absent", Words[1]);
+			let Composition = M!(Let_Some(
+				Compositions.iter().find(|Each| Each.Id == Words[1]),
+				Composition,
+				{
+					println!("composition `{}` is absent", Words[1]);
 
-				return Ok(());
-			};
+					return Ok(());
+				}
+			));
 
 			let (Rails, _) = Store::Rail::Reduce(
 				&Capabilities,
@@ -2622,11 +2623,11 @@ pub(crate) fn Dispatch(
 				.and_then(|Each| Each.parent())
 				.map(|Each| Each.to_path_buf());
 
-			let Some(Root) = Root else {
+			let Root = M!(Let_Some(Root, Root, {
 				println!("notice: store path has no Land root");
 
 				return Ok(());
-			};
+			}));
 
 			let Filter = Words.get(1).map(|Each| Each.to_lowercase());
 
@@ -2839,11 +2840,11 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::REPL::Commands::Form::Reference => {
-			let Some(Id) = Words.get(1) else {
+			let Id = M!(Let_Some(Words.get(1), Id, {
 				println!("usage: reference <id>");
 
 				return Ok(());
-			};
+			}));
 
 			match Store::Reference::Read(&Path)?
 				.into_iter()
@@ -2883,11 +2884,11 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::REPL::Commands::Form::Family => {
-			let Some(Name) = Words.get(1) else {
+			let Name = M!(Let_Some(Words.get(1), Name, {
 				println!("usage: family <Name>");
 
 				return Ok(());
-			};
+			}));
 
 			match Store::Family::All()
 				.iter()
@@ -3236,15 +3237,15 @@ fn Notices(Root:&std::path::Path) -> Vec<(String, Vec<(String, String)>)> {
 			continue;
 		};
 
-		let Some(Start) = Text.find("StoreNotice::Notice!") else {
+		let Start = M!(Let_Some(Text.find("StoreNotice::Notice!"), Start, {
 			continue;
-		};
+		}));
 
 		let Rest = &Text[Start..];
 
-		let Some(End) = Rest.find('}') else {
+		let End = M!(Let_Some(Rest.find('}'), End, {
 			continue;
-		};
+		}));
 
 		let Block = &Rest[..End];
 
@@ -3278,9 +3279,9 @@ fn Notices(Root:&std::path::Path) -> Vec<(String, Vec<(String, String)>)> {
 						while let Some(Paren) = List.find('(') {
 							let After = &List[Paren + 1..];
 
-							let Some(Comma) = After.find(',') else {
+							let Comma = M!(Let_Some(After.find(','), Comma, {
 								break;
-							};
+							}));
 
 							let From = After[..Comma]
 								.trim()
@@ -3289,9 +3290,9 @@ fn Notices(Root:&std::path::Path) -> Vec<(String, Vec<(String, String)>)> {
 
 							let After_From = &After[Comma + 1..];
 
-							let Some(Close_Paren) = After_From.find(')') else {
+							let Close_Paren = M!(Let_Some(After_From.find(')'), Close_Paren, {
 								break;
-							};
+							}));
 
 							let Kind = After_From[..Close_Paren]
 								.trim()

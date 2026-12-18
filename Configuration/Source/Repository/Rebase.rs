@@ -89,11 +89,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	let mut Failed = 0usize;
 
 	for Each in &Tree {
-		let Handle = match git2::Repository::open(&Each.Path) {
-			Ok(Found) => Found,
-
-			Err(_) => continue,
-		};
+		let Handle = M!(Take_Ok_Or(git2::Repository::open(&Each.Path), Found, _, continue));
 
 		if Handle.find_branch(Patch, git2::BranchType::Local).is_err() {
 			Skipped += 1;
@@ -101,7 +97,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 			continue;
 		}
 
-		let Some(Distance) = Measure(&Handle) else {
+		let Distance = M!(Let_Some(Measure(&Handle), Distance, {
 			Missing += 1;
 
 			Report::Warn(
@@ -111,7 +107,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 			);
 
 			continue;
-		};
+		}));
 
 		if Distance.Behind == 0 {
 			Already += 1;
@@ -256,7 +252,7 @@ fn Move(
 		// before the reference moves: `HEAD` is still the old tip here, which
 		// is what makes libgit2 see a difference to write. A checkout that
 		// refuses returns with the reference untouched.
-		if Dirty(Target).map_err(|Cause| format!("status: {}", Cause))? {
+		if M!(Dirty(Target) |> Context("status"))? {
 			return Err(
 				"standing on Integration with a modified work tree".to_string()
 			);
@@ -270,9 +266,9 @@ fn Move(
 
 		Options.safe();
 
-		Handle
+		M!(Handle
 			.checkout_tree(&Object, Some(&mut Options))
-			.map_err(|Cause| format!("checkout: {}", Cause))?;
+			|> Context("checkout"))?;
 	}
 
 	Handle
@@ -292,10 +288,10 @@ fn Replay(
 
 	Onto:git2::Oid,
 ) -> Result<(), String> {
-	let Signature = Handle
+	let Signature = M!(Handle
 		.signature()
 		.or_else(|_| git2::Signature::now("Maintain", "Maintain@Editor.Land"))
-		.map_err(|Cause| format!("signature: {}", Cause))?;
+		|> Context("signature"))?;
 
 	let mut Base = Onto;
 
@@ -340,15 +336,15 @@ fn Replay(
 			));
 		}
 
-		let Written = Index
+		let Written = M!(Index
 			.write_tree_to(Handle)
-			.map_err(|Cause| format!("write-tree: {}", Cause))?;
+			|> Context("write-tree"))?;
 
 		let Object = Handle
 			.find_tree(Written)
 			.map_err(|Cause| format!("tree {}: {}", Written, Cause))?;
 
-		Base = Handle
+		Base = M!(Handle
 			.commit(
 				None,
 				&Commit.author(),
@@ -357,7 +353,7 @@ fn Replay(
 				&Object,
 				&[&Parent],
 			)
-			.map_err(|Cause| format!("commit: {}", Cause))?;
+			|> Context("commit"))?;
 	}
 
 	Move(Handle, Target, Base)
@@ -371,8 +367,7 @@ fn Walk(
 
 	Onto:git2::Oid,
 ) -> Result<Vec<git2::Oid>, String> {
-	let mut Walk =
-		Handle.revwalk().map_err(|Cause| format!("revwalk: {}", Cause))?;
+	let mut Walk = M!(Handle.revwalk() |> Context("revwalk"))?;
 
 	Walk.push(From).map_err(|Cause| format!("walk {}: {}", From, Cause))?;
 
@@ -387,12 +382,12 @@ fn Walk(
 
 /// The tree with no entries, for a commit that has no parent.
 fn Empty(Handle:&git2::Repository) -> Result<git2::Tree<'_>, String> {
-	let Written = Handle
+	let Written = M!(Handle
 		.treebuilder(None)
 		.and_then(|Builder| Builder.write())
-		.map_err(|Cause| format!("empty tree: {}", Cause))?;
+		|> Context("empty tree"))?;
 
-	Handle.find_tree(Written).map_err(|Cause| format!("empty tree: {}", Cause))
+	M!(Handle.find_tree(Written) |> Context("empty tree"))
 }
 
 /// Whether the work tree holds a tracked change a checkout would overwrite.
