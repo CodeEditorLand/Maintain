@@ -144,7 +144,7 @@ pub fn Rows() -> Vec<Type> {
 			Regime:Vec::new(),
 
 			Target:String::from(
-				"Element/Rest/Configuration/Source/Rewrite/Enablement.rs",
+				"Element/Rest/Configuration/Source/Rewrite/Programs/Enablement",
 			),
 
 			Mechanism:String::from("mirror"),
