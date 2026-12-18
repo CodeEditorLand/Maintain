@@ -1528,8 +1528,8 @@ pub(crate) fn Execute(
 
 	match IsDebug && IsTauri {
 		true => {
-			MaintainArgs.push("--debug".to_string());
-
+			// The profile's build command already carries `--debug` (that is
+			// what `IsDebug` reads), so only the bundle set is added here.
 			// A debug build is not shipped. `bundle.targets` in the generated
 			// configuration says the same thing, but the CLI decides the
 			// bundle set before the crate's build script rewrites that file,

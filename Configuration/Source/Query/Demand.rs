@@ -136,11 +136,7 @@ enum Lowered {
 
 /// Serialise a refusal so the tracked function can carry it.
 fn Refused(Reason:String) -> String {
-	match serde_json::to_string(&Lowered::Refused(Reason)) {
-		Ok(It) => It,
-
-		Err(Cause) => format!("{{\"Refused\":\"{}\"}}", Cause),
-	}
+		M!(Take_Ok_Or(serde_json::to_string(&Lowered::Refused(Reason)), It, Cause, format!("{{\"Refused\":\"{}\"}}", Cause)))
 }
 
 /// Lower one pinned source into a behavioral projection.
@@ -186,11 +182,7 @@ fn Lower(
 
 	// `Extract::Fn` stamps the projection's own fingerprint, so there is no
 	// second hashing pass here: one kernel, one identity.
-	match serde_json::to_string(&Lowered::Projection(Projection)) {
-		Ok(It) => It,
-
-		Err(Cause) => Refused(Cause.to_string()),
-	}
+	M!(Take_Ok_Or(serde_json::to_string(&Lowered::Projection(Projection)), It, Cause, Refused(Cause.to_string())))
 }
 
 impl Session {
@@ -206,21 +198,13 @@ impl Session {
 			},
 		}
 
-		let Revision = match Oid::from_str(Revision) {
-			Ok(It) => It,
+		let Revision =		M!(Take_Ok(Oid::from_str(Revision), It, Cause, {
+			return Err(Cause.to_string());
+		}));
 
-			Err(Cause) => {
-				return Err(Cause.to_string());
-			},
-		};
-
-		let Repository = match Repository::open(Editor) {
-			Ok(It) => It,
-
-			Err(Cause) => {
-				return Err(format!("{}: {}", Editor.display(), Cause));
-			},
-		};
+		let Repository =		M!(Take_Ok(Repository::open(Editor), It, Cause, {
+			return Err(format!("{}: {}", Editor.display(), Cause));
+		}));
 
 		match Repository.find_commit(Revision) {
 			Ok(_) => {},
@@ -268,29 +252,17 @@ impl Session {
 			false => {},
 		}
 
-		let Commit = match self.Repository.find_commit(self.Revision) {
-			Ok(It) => It,
+		let Commit =		M!(Take_Ok(self.Repository.find_commit(self.Revision), It, Cause, {
+			return Err(Cause.to_string());
+		}));
 
-			Err(Cause) => {
-				return Err(Cause.to_string());
-			},
-		};
+		let Tree =		M!(Take_Ok(Commit.tree(), It, Cause, {
+			return Err(Cause.to_string());
+		}));
 
-		let Tree = match Commit.tree() {
-			Ok(It) => It,
-
-			Err(Cause) => {
-				return Err(Cause.to_string());
-			},
-		};
-
-		let Entry = match Tree.get_path(Path::new(Locator)) {
-			Ok(It) => It,
-
-			Err(Cause) => {
-				return Err(format!("{}: {}", Locator, Cause));
-			},
-		};
+		let Entry =		M!(Take_Ok(Tree.get_path(Path::new(Locator)), It, Cause, {
+			return Err(format!("{}: {}", Locator, Cause));
+		}));
 
 		match Entry.filemode() {
 			0o100644 | 0o100755 => {},
@@ -303,13 +275,9 @@ impl Session {
 			},
 		}
 
-		let Blob = match self.Repository.find_blob(Entry.id()) {
-			Ok(It) => It,
-
-			Err(Cause) => {
-				return Err(Cause.to_string());
-			},
-		};
+		let Blob =		M!(Take_Ok(self.Repository.find_blob(Entry.id()), It, Cause, {
+			return Err(Cause.to_string());
+		}));
 
 		match Blob.size() <= 8 * 1024 * 1024 {
 			true => {},
@@ -390,13 +358,9 @@ impl Session {
 		};
 
 		let Decoded:Lowered =
-			match serde_json::from_str(&Lower(&self.Store, Input)) {
-				Ok(It) => It,
-
-				Err(Cause) => {
-					return Err(Cause.to_string());
-				},
-			};
+			M!(Take_Ok(serde_json::from_str(&Lower(&self.Store, Input)), It, Cause, {
+				return Err(Cause.to_string());
+			}));
 
 		let Projection:Projection = match Decoded {
 			Lowered::Projection(It) => It,
@@ -488,13 +452,9 @@ impl Parse::Visit<()> for NoImports {
 
 /// Read a `Require` document from disk.
 pub fn Load(Path:&Path) -> Result<Request> {
-	let Bytes = match std::fs::read(Path) {
-		Ok(It) => It,
-
-		Err(Cause) => {
-			return Err(format!("{}: {}", Path.display(), Cause));
-		},
-	};
+	let Bytes =	M!(Take_Ok(std::fs::read(Path), It, Cause, {
+		return Err(format!("{}: {}", Path.display(), Cause));
+	}));
 
 	match Bytes.len() <= 64 * 1024 {
 		true => {},
@@ -507,13 +467,9 @@ pub fn Load(Path:&Path) -> Result<Request> {
 		},
 	}
 
-	let Text = match std::str::from_utf8(&Bytes) {
-		Ok(It) => It,
-
-		Err(Cause) => {
-			return Err(format!("{}: {}", Path.display(), Cause));
-		},
-	};
+	let Text =	M!(Take_Ok(std::str::from_utf8(&Bytes), It, Cause, {
+		return Err(format!("{}: {}", Path.display(), Cause));
+	}));
 
 	match toml::from_str(Text) {
 		Ok(It) => Ok(It),

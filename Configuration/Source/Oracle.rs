@@ -635,13 +635,9 @@ impl Source for Working {
 		});
 
 		for Each in Walk {
-			let Entry = match Each {
-				Ok(It) => It,
-
-				Err(Cause) => {
+			let Entry =				M!(Take_Ok(Each, It, Cause, {
 					return Err(Cause.to_string());
-				},
-			};
+				}));
 
 			match Entry.file_type().is_file() {
 				true => {},
@@ -701,40 +697,24 @@ impl Git {
 			},
 		}
 
-		let Repository = match git2::Repository::open(Root) {
-			Ok(It) => It,
-
-			Err(Cause) => {
+		let Repository =			M!(Take_Ok(git2::Repository::open(Root), It, Cause, {
 				return Err(format!("{}: {}", Root.display(), Cause));
-			},
-		};
+			}));
 
-		let Oid = match git2::Oid::from_str(Revision) {
-			Ok(It) => It,
-
-			Err(Cause) => {
+		let Oid =			M!(Take_Ok(git2::Oid::from_str(Revision), It, Cause, {
 				return Err(Cause.to_string());
-			},
-		};
+			}));
 
-		let Commit = match Repository.find_commit(Oid) {
-			Ok(It) => It,
-
-			Err(Cause) => {
+		let Commit =			M!(Take_Ok(Repository.find_commit(Oid), It, Cause, {
 				return Err(format!(
 					"{}: the pin is not in this repository: {}",
 					Revision, Cause
 				));
-			},
-		};
+			}));
 
-		let Tree = match Commit.tree() {
-			Ok(It) => It,
-
-			Err(Cause) => {
+		let Tree =			M!(Take_Ok(Commit.tree(), It, Cause, {
 				return Err(Cause.to_string());
-			},
-		};
+			}));
 
 		let TreeID = Tree.id();
 
@@ -762,13 +742,9 @@ impl Source for Git {
 	}
 
 	fn Paths(&self) -> Result<Vec<String>, String> {
-		let Tree = match self.Repository.find_tree(self.Tree) {
-			Ok(It) => It,
-
-			Err(Cause) => {
+		let Tree =			M!(Take_Ok(self.Repository.find_tree(self.Tree), It, Cause, {
 				return Err(Cause.to_string());
-			},
-		};
+			}));
 
 		let mut Out:Vec<String> = Vec::new();
 
@@ -780,21 +756,13 @@ impl Source for Git {
 	}
 
 	fn Read(&self, Path:&str) -> Result<String, String> {
-		let Tree = match self.Repository.find_tree(self.Tree) {
-			Ok(It) => It,
-
-			Err(Cause) => {
+		let Tree =			M!(Take_Ok(self.Repository.find_tree(self.Tree), It, Cause, {
 				return Err(Cause.to_string());
-			},
-		};
+			}));
 
-		let Entry = match Tree.get_path(std::path::Path::new(Path)) {
-			Ok(It) => It,
-
-			Err(Cause) => {
+		let Entry =			M!(Take_Ok(Tree.get_path(std::path::Path::new(Path)), It, Cause, {
 				return Err(format!("{}: {}", Path, Cause));
-			},
-		};
+			}));
 
 		match Entry.filemode() {
 			0o100644 | 0o100755 => {},
@@ -807,13 +775,9 @@ impl Source for Git {
 			},
 		}
 
-		let Blob = match self.Repository.find_blob(Entry.id()) {
-			Ok(It) => It,
-
-			Err(Cause) => {
+		let Blob =			M!(Take_Ok(self.Repository.find_blob(Entry.id()), It, Cause, {
 				return Err(Cause.to_string());
-			},
-		};
+			}));
 
 		match String::from_utf8(Blob.content().to_vec()) {
 			Ok(It) => Ok(It),
@@ -834,16 +798,12 @@ fn Collect(
 	Into:&mut Vec<String>,
 ) -> Result<(), String> {
 	for Each in Tree.iter() {
-		let Name = match Each.name() {
-			Ok(It) => It,
-
-			Err(Cause) => {
+		let Name =			M!(Take_Ok(Each.name(), It, Cause, {
 				return Err(format!(
 					"a tree entry name is not UTF-8: {}",
 					Cause
 				));
-			},
-		};
+			}));
 
 		let Path = match Prefix.is_empty() {
 			true => Name.to_string(),
@@ -857,21 +817,13 @@ fn Collect(
 			},
 
 			Some(git2::ObjectType::Tree) => {
-				let Inner = match Each.to_object(Repository) {
-					Ok(It) => It,
-
-					Err(Cause) => {
+				let Inner =					M!(Take_Ok(Each.to_object(Repository), It, Cause, {
 						return Err(Cause.to_string());
-					},
-				};
+					}));
 
-				let Inner = match Inner.into_tree() {
-					Ok(It) => It,
-
-					Err(_) => {
+				let Inner =					M!(Take_Ok(Inner.into_tree(), It, _, {
 						return Err(format!("{}: not a tree", Path));
-					},
-				};
+					}));
 
 				Collect(Repository, &Inner, &Path, Into)?;
 			},
@@ -899,15 +851,11 @@ pub fn Tree(Source:&dyn Source) -> Corpus {
 		Demands:Vec::new(),
 	};
 
-	let Paths = match Source.Paths() {
-		Ok(It) => It,
-
-		Err(Cause) => {
+	let Paths =		M!(Take_Ok(Source.Paths(), It, Cause, {
 			Out.Skipped.push(Skip { Path:Out.Origin.clone(), Reason:Cause });
 
 			return Out;
-		},
-	};
+		}));
 
 	// Files are read in bounded chunks, then each chunk is parsed on the
 	// pool. The parse is the expensive half (an OXC pass per file) and does
