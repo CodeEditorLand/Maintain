@@ -80,8 +80,47 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 	let Published =
 		Store::Publish::Fn(Store, "Sky", "Pages", &At_Text, Variant)?;
 
+	// Record who produced the pages tree, at which profile, under which lock.
+	let Locks = Store::Lock::Read(Store).unwrap_or_default();
+
+	let ProductVariant = std::env::var("ProductFlavor").unwrap_or_default();
+
+	let Lock_Digest = match Locks.iter().find(|Each| Each.Variant == ProductVariant) {
+		Some(Each) => Each.Digest.clone(),
+
+		None => match Locks.iter().find(|Each| Each.Variant != "Build") {
+			Some(Each) => Each.Digest.clone(),
+
+			None => String::new(),
+		},
+	};
+
+	match SelfBinary.is_empty() {
+		false => {
+			let Profile = match cfg!(debug_assertions) {
+				true => "debug",
+
+				false => "release",
+			};
+
+			Store::ProducedBy::Record(
+				Store,
+				"Element/Sky/Target",
+				"Sky build",
+				Profile,
+				std::path::Path::new(&SelfBinary),
+				&Lock_Digest,
+			)
+			.map_err(|Cause| {
+				format!("producer edge for Element/Sky/Target: {Cause}")
+			})?;
+		},
+
+		true => {},
+	}
+
 	Ok(format!(
-		"pages\t{} {} {} {}",
+		"pages	{} {} {} {}",
 		Published.Element, Published.Kind, Published.At, Published.Digest
 	))
 }

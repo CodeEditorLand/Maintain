@@ -47,4 +47,6 @@ pub mod Sync;
 
 pub mod Table;
 
+pub mod Tier;
+
 pub mod Verb;

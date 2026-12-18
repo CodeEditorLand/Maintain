@@ -32,6 +32,7 @@ use super::{
 	Reconcile,
 	RouteManifest,
 	Sync,
+	Tier,
 	Verb,
 };
 
@@ -56,5 +57,7 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
 		Verb::Enum::Contract => Contract::Fn(LandRoot, DryRun),
 
 		Verb::Enum::Reconcile => Reconcile::Fn(LandRoot),
+
+		Verb::Enum::Tier => Tier::Fn(LandRoot, DryRun),
 	}
 }

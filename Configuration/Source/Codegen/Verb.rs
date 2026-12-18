@@ -48,4 +48,8 @@ pub enum Enum {
 	/// Compare the Plan against the Export that claims it.
 	#[value(name = "Reconcile")]
 	Reconcile,
+
+	/// Emit the Cocoon and Wind tier mirrors from one capability table.
+	#[value(name = "Tier")]
+	Tier,
 }
