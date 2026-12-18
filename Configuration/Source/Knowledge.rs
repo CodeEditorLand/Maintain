@@ -48,6 +48,8 @@ pub mod Round;
 
 pub mod Placement;
 
+pub mod Workaround;
+
 pub mod ReadOnly;
 
 pub mod Reader;

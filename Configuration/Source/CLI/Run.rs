@@ -351,6 +351,26 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Ok(())
 		},
 
+		Some(Enum::Workaround { Store }) => {
+			let LandRoot = Root::Fn()?;
+
+			let Store = Store.unwrap_or_else(|| {
+				LandRoot
+					.join("Target")
+					.join("Knowledge.redb")
+					.display()
+					.to_string()
+			});
+
+			let Count =
+				crate::Knowledge::Workaround::Fn(std::path::Path::new(&Store))
+					.map_err(crate::Runtime::Error::Enum::Knowledge)?;
+
+			println!("workarounds	{Count} written");
+
+			Ok(())
+		},
+
 		Some(Enum::Claim { Element, From, Kind, Variant, All, Store }) => {
 			let LandRoot = Root::Fn()?;
 

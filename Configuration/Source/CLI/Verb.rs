@@ -422,6 +422,14 @@ pub enum Enum {
 		Store:Option<String>,
 	},
 
+	/// Declare the workaround rows Maintain authors into the store.
+	#[command(name = "Workaround")]
+	Workaround {
+		/// The store path; defaults to Land's `Target/Knowledge.redb`.
+		#[arg(long = "Store")]
+		Store:Option<String>,
+	},
+
 	/// Declare what an Element needs before it can run.
 	#[command(name = "Claim")]
 	Claim {

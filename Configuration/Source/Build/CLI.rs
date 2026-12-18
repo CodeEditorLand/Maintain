@@ -1587,6 +1587,10 @@ pub(crate) fn Execute(
 	// The path to the Maintain binary: absolute, profile-ordered.
 	let MaintainBinary = ::Build::Binary::Fn("Maintain", &SeamCwd, !IsDebug);
 
+	// The store binary the Sky build polls and publishes with: the same
+	// profile-ordered rule, so the build and its store step cannot disagree.
+	let StoreBinary = ::Build::Binary::Fn("store", &SeamCwd, !IsDebug);
+
 	let SeamArgs:Vec<&str> =
 		MaintainArgs.iter().map(|Item| Item.as_str()).collect();
 
@@ -1598,6 +1602,13 @@ pub(crate) fn Execute(
 
 	// Mark that the environment was merged.
 	SeamEnvironment.push(("MAINTAIN_CLI_MERGED", "true"));
+
+	// The resolved helper binaries travel with the environment: the child
+	// build (and the Sky hook it starts) runs the binary this driver resolved
+	// instead of picking one by mtime or hardcoding a debug path.
+	SeamEnvironment.push(("MaintainBinary", MaintainBinary.as_str()));
+
+	SeamEnvironment.push(("StoreBinary", StoreBinary.as_str()));
 
 	let Code = Stream::Fn(
 		MaintainBinary.as_str(),
