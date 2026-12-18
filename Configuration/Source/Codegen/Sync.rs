@@ -279,18 +279,35 @@ fn ScanRouteRows(LandRoot:&Path) -> Type<(Vec<(String, String)>, Vec<String>)> {
 		Enum::Manifest(format!("{}: {}", At.display(), Cause))
 	})?;
 
-	let Alias =
-		Compile(r#"(?m)^\s*\("([A-Za-z0-9_]+)",\s*"([A-Za-z0-9_]+)"\),\s*$"#)?;
+	let AliasBlock = Compile(
+		r#"(?s)pub\s+const\s+Alias\s*:\s*&\[\(&str,\s*&str\)\]\s*=\s*&\[(.*?)\];"#,
+	)?;
 
-	let Predicate = Compile(r#"(?m)^\s*"([A-Za-z0-9_]+)",\s*$"#)?;
+	let AliasRow = Compile(r#"\("([A-Za-z0-9_]+)",\s*"([A-Za-z0-9_]+)"\)"#)?;
 
-	let Aliases:Vec<(String, String)> = Alias
-		.captures_iter(&Text)
+	let PredicateBlock = Compile(
+		r#"(?s)pub\s+const\s+Predicate\s*:\s*&\[&str\]\s*=\s*&\[(.*?)\];"#,
+	)?;
+
+	let PredicateRow = Compile(r#""([A-Za-z0-9_]+)""#)?;
+
+	let AliasText = AliasBlock
+		.captures(&Text)
+		.map(|Capture| Capture[1].to_string())
+		.unwrap_or_default();
+
+	let PredicateText = PredicateBlock
+		.captures(&Text)
+		.map(|Capture| Capture[1].to_string())
+		.unwrap_or_default();
+
+	let Aliases:Vec<(String, String)> = AliasRow
+		.captures_iter(&AliasText)
 		.map(|Capture| (Capture[1].to_string(), Capture[2].to_string()))
 		.collect();
 
-	let Predicates:Vec<String> = Predicate
-		.captures_iter(&Text)
+	let Predicates:Vec<String> = PredicateRow
+		.captures_iter(&PredicateText)
 		.map(|Capture| Capture[1].to_string())
 		.collect();
 

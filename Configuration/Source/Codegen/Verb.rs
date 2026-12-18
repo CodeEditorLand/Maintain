@@ -56,4 +56,8 @@ pub enum Enum {
 	/// Emit the Cocoon Node fs → Mountain channel table.
 	#[value(name = "NodeShim")]
 	NodeShim,
+
+	/// Emit the Wind SwallowMap rule table from the Provider rows.
+	#[value(name = "SwallowRules")]
+	SwallowRules,
 }

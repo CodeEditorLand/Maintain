@@ -32,6 +32,7 @@ use super::{
 	Product,
 	Reconcile,
 	RouteManifest,
+	SwallowRules,
 	Sync,
 	Tier,
 	Verb,
@@ -62,5 +63,7 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
 		Verb::Enum::Tier => Tier::Fn(LandRoot, DryRun),
 
 		Verb::Enum::NodeShim => NodeShim::Fn(LandRoot, DryRun),
+
+		Verb::Enum::SwallowRules => SwallowRules::Fn(LandRoot, DryRun),
 	}
 }

@@ -33,6 +33,8 @@ pub mod Identity;
 
 pub mod NodeShim;
 
+pub mod SwallowRules;
+
 pub mod Product;
 
 pub mod Reconcile;
