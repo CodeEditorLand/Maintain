@@ -52,13 +52,13 @@ pub fn Fn(Root:&Path) -> Type<Vec<crate::Repository::Struct>> {
 		// The root must open: a failure there is the caller's error. A
 		// submodule that cannot be opened is already reported by `Submodules`
 		// on its parent, and one broken checkout must not end the pass.
-		let Opened = match crate::Repository::Open::Fn(&At) {
-			Ok(Opened) => Opened,
-
-			Err(_) if Depth > 0 => continue,
-
-			Err(Error) => return Err(Error),
-		};
+		let Opened = M!(Take_Ok_Unless(
+			crate::Repository::Open::Fn(&At),
+			Opened,
+			Depth > 0,
+			continue,
+			return Err(Error)
+		));
 
 		if !Seen.insert(Opened.Path.clone()) {
 			continue;
