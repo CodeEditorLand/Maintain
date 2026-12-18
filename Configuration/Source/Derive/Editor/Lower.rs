@@ -44,8 +44,6 @@
 //! `Intrinsic_`, `Argument_` and `TypeOf` are the whole vocabulary; there is
 //! no fallback arm that emits something approximate.
 
-use std::collections::BTreeSet;
-
 use bbtree::unsync::BBTreeMap;
 use oxc_ast::ast;
 

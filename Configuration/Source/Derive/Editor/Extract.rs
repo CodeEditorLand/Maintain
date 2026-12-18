@@ -32,9 +32,7 @@
 //! defaults are lowered, and `TypeName` is the one place a TypeScript
 //! annotation is resolved.
 
-use std::collections::BTreeSet;
-
-use bbtree::unsync::BBTreeMap;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use oxc_ast::ast;
 
 use super::{
@@ -179,7 +177,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 
 		let mut Enum:Option<&ast::TSEnumDeclaration<'_>> = None;
 
-		let mut Interface:BTreeSet<String> = BTreeSet::new();
+		let mut Interface:BBTreeSet<String> = BBTreeSet::new();
 
 		let mut Note:Vec<String> = Vec::new();
 
