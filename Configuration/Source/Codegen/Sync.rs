@@ -74,8 +74,7 @@ const SkyEventSource:&str =
 const SkyEventMirror:&str = "Element/Wind/Source/IPC/SkyEvent.ts";
 
 /// The single source of truth for the Wind ↔ Mountain IPC channel registry.
-const ChannelSource:&str =
-	"Element/Common/Configuration/Source/IPC/Channel.rs";
+const ChannelSource:&str = "Element/Common/Configuration/Source/IPC/Channel.rs";
 
 /// The generated TypeScript mirror of the channel registry.
 const ChannelMirror:&str = "Element/Wind/Source/IPC/Channel.ts";
@@ -238,12 +237,16 @@ fn ScanSkyEvents(LandRoot:&Path) -> Type<Vec<(String, String)>> {
 /// Scan one Rust registry table into `(TypeScriptName, wire)` rows.
 fn ScanRows(
 	At:&Path,
+
 	Pattern:&str,
+
 	Aliases:&[(&str, &str)],
+
 	Label:&str,
 ) -> Type<Vec<(String, String)>> {
-	let Text = fs::read_to_string(At)
-		.map_err(|Cause| Enum::Manifest(format!("{}: {}", At.display(), Cause)))?;
+	let Text = fs::read_to_string(At).map_err(|Cause| {
+		Enum::Manifest(format!("{}: {}", At.display(), Cause))
+	})?;
 
 	let Pattern = Compile(Pattern)?;
 

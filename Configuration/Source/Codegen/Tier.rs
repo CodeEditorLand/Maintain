@@ -23,7 +23,6 @@
 use std::path::Path;
 
 use crate::Runtime::Error::{Enum, Result::Type};
-
 use super::Emit;
 
 /// One tier-gated capability: the property name, its allowed values and the
@@ -38,39 +37,231 @@ struct Capability {
 
 /// The declared capabilities, in the order both mirrors list them.
 const Capabilities:&[Capability] = &[
-	Capability { Name:"RemoteProcedureCall", Values:&["gRPC", "SharedMemory"], Default:"gRPC" },
-	Capability { Name:"HTTPProxy", Values:&["HandRolled", "Hyper"], Default:"HandRolled" },
-	Capability { Name:"Logger", Values:&["Standard", "Ring"], Default:"Standard" },
-	Capability { Name:"FileSystem", Values:&["Layer2", "Layer3", "Layer4"], Default:"Layer2" },
-	Capability { Name:"FindFiles", Values:&["Layer3", "Layer4"], Default:"Layer3" },
-	Capability { Name:"Glob", Values:&["JavaScript", "Native"], Default:"JavaScript" },
-	Capability { Name:"FileWatcher", Values:&["Stub", "Layer4"], Default:"Layer4" },
-	Capability { Name:"SchemeAssets", Values:&["Embedded", "FileSystem", "Hybrid"], Default:"Embedded" },
-	Capability { Name:"Configuration", Values:&["Cache", "Eager"], Default:"Cache" },
-	Capability { Name:"Diagnostics", Values:&["Full", "Delta"], Default:"Full" },
-	Capability { Name:"Clipboard", Values:&["Layer3", "Layer4", "Layer5"], Default:"Layer3" },
-	Capability { Name:"OpenExternal", Values:&["Layer3", "Layer4"], Default:"Layer3" },
-	Capability { Name:"DocumentMirror", Values:&["Full", "Lazy"], Default:"Full" },
-	Capability { Name:"ExtensionActivation", Values:&["Sequential", "Parallel4", "Parallel8", "Parallel16"], Default:"Parallel8" },
-	Capability { Name:"ExtensionScan", Values:&["Sequential", "Parallel"], Default:"Sequential" },
-	Capability { Name:"ModuleCache", Values:&["Off", "Simple", "Shared"], Default:"Simple" },
-	Capability { Name:"Telemetry", Values:&["Synchronous", "Batched", "Off"], Default:"Synchronous" },
-	Capability { Name:"IPC", Values:&["Mountain", "NodeDeferred", "Node"], Default:"Mountain" },
-	Capability { Name:"Terminal", Values:&["Mountain", "Node"], Default:"Mountain" },
+	Capability {
+		Name:"RemoteProcedureCall",
+
+		Values:&["gRPC", "SharedMemory"],
+
+		Default:"gRPC",
+	},
+	Capability {
+		Name:"HTTPProxy",
+
+		Values:&["HandRolled", "Hyper"],
+
+		Default:"HandRolled",
+	},
+	Capability {
+		Name:"Logger",
+
+		Values:&["Standard", "Ring"],
+
+		Default:"Standard",
+	},
+	Capability {
+		Name:"FileSystem",
+
+		Values:&["Layer2", "Layer3", "Layer4"],
+
+		Default:"Layer2",
+	},
+	Capability {
+		Name:"FindFiles",
+
+		Values:&["Layer3", "Layer4"],
+
+		Default:"Layer3",
+	},
+	Capability {
+		Name:"Glob",
+
+		Values:&["JavaScript", "Native"],
+
+		Default:"JavaScript",
+	},
+	Capability {
+		Name:"FileWatcher",
+
+		Values:&["Stub", "Layer4"],
+
+		Default:"Layer4",
+	},
+	Capability {
+		Name:"SchemeAssets",
+
+		Values:&["Embedded", "FileSystem", "Hybrid"],
+
+		Default:"Embedded",
+	},
+	Capability {
+		Name:"Configuration",
+
+		Values:&["Cache", "Eager"],
+
+		Default:"Cache",
+	},
+	Capability {
+		Name:"Diagnostics",
+
+		Values:&["Full", "Delta"],
+
+		Default:"Full",
+	},
+	Capability {
+		Name:"Clipboard",
+
+		Values:&["Layer3", "Layer4", "Layer5"],
+
+		Default:"Layer3",
+	},
+	Capability {
+		Name:"OpenExternal",
+
+		Values:&["Layer3", "Layer4"],
+
+		Default:"Layer3",
+	},
+	Capability {
+		Name:"DocumentMirror",
+
+		Values:&["Full", "Lazy"],
+
+		Default:"Full",
+	},
+	Capability {
+		Name:"ExtensionActivation",
+
+		Values:&["Sequential", "Parallel4", "Parallel8", "Parallel16"],
+
+		Default:"Parallel8",
+	},
+	Capability {
+		Name:"ExtensionScan",
+
+		Values:&["Sequential", "Parallel"],
+
+		Default:"Sequential",
+	},
+	Capability {
+		Name:"ModuleCache",
+
+		Values:&["Off", "Simple", "Shared"],
+
+		Default:"Simple",
+	},
+	Capability {
+		Name:"Telemetry",
+
+		Values:&["Synchronous", "Batched", "Off"],
+
+		Default:"Synchronous",
+	},
+	Capability {
+		Name:"IPC",
+
+		Values:&["Mountain", "NodeDeferred", "Node"],
+
+		Default:"Mountain",
+	},
+	Capability {
+		Name:"Terminal",
+
+		Values:&["Mountain", "Node"],
+
+		Default:"Mountain",
+	},
 	Capability { Name:"SCM", Values:&["Mountain", "Node"], Default:"Mountain" },
-	Capability { Name:"Debug", Values:&["Mountain", "Node"], Default:"Mountain" },
-	Capability { Name:"LanguageFeatures", Values:&["Mountain", "Node"], Default:"Mountain" },
-	Capability { Name:"Search", Values:&["Mountain", "Node"], Default:"Mountain" },
-	Capability { Name:"OutputChannel", Values:&["Mountain", "Node"], Default:"Mountain" },
-	Capability { Name:"NativeHost", Values:&["Mountain", "Node"], Default:"Mountain" },
-	Capability { Name:"TreeView", Values:&["Mountain", "Node"], Default:"Mountain" },
-	Capability { Name:"Storage", Values:&["Mountain", "Node"], Default:"Mountain" },
-	Capability { Name:"Model", Values:&["Mountain", "Node"], Default:"Mountain" },
-	Capability { Name:"Tasks", Values:&["Mountain", "Node", "WebSocket"], Default:"Node" },
-	Capability { Name:"Auth", Values:&["Mountain", "Node", "WebSocket"], Default:"Node" },
-	Capability { Name:"Encryption", Values:&["Mountain", "Node"], Default:"Mountain" },
-	Capability { Name:"ExtensionHost", Values:&["Process", "WebWorker", "Disabled"], Default:"Process" },
-	Capability { Name:"WebSocket", Values:&["Disabled", "Mountain", "Mist"], Default:"Disabled" },
+	Capability {
+		Name:"Debug",
+
+		Values:&["Mountain", "Node"],
+
+		Default:"Mountain",
+	},
+	Capability {
+		Name:"LanguageFeatures",
+
+		Values:&["Mountain", "Node"],
+
+		Default:"Mountain",
+	},
+	Capability {
+		Name:"Search",
+
+		Values:&["Mountain", "Node"],
+
+		Default:"Mountain",
+	},
+	Capability {
+		Name:"OutputChannel",
+
+		Values:&["Mountain", "Node"],
+
+		Default:"Mountain",
+	},
+	Capability {
+		Name:"NativeHost",
+
+		Values:&["Mountain", "Node"],
+
+		Default:"Mountain",
+	},
+	Capability {
+		Name:"TreeView",
+
+		Values:&["Mountain", "Node"],
+
+		Default:"Mountain",
+	},
+	Capability {
+		Name:"Storage",
+
+		Values:&["Mountain", "Node"],
+
+		Default:"Mountain",
+	},
+	Capability {
+		Name:"Model",
+
+		Values:&["Mountain", "Node"],
+
+		Default:"Mountain",
+	},
+	Capability {
+		Name:"Tasks",
+
+		Values:&["Mountain", "Node", "WebSocket"],
+
+		Default:"Node",
+	},
+	Capability {
+		Name:"Auth",
+
+		Values:&["Mountain", "Node", "WebSocket"],
+
+		Default:"Node",
+	},
+	Capability {
+		Name:"Encryption",
+
+		Values:&["Mountain", "Node"],
+
+		Default:"Mountain",
+	},
+	Capability {
+		Name:"ExtensionHost",
+
+		Values:&["Process", "WebWorker", "Disabled"],
+
+		Default:"Process",
+	},
+	Capability {
+		Name:"WebSocket",
+
+		Values:&["Disabled", "Mountain", "Mist"],
+
+		Default:"Disabled",
+	},
 ];
 
 /// The two Elements that carry the generated mirror and how each resolves the
@@ -95,11 +286,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 			super::Table::Write(&At, &Text)?;
 		}
 
-		Emits.push(Emit::Struct {
-			Path:At,
-
-			Changed,
-		});
+		Emits.push(Emit::Struct { Path:At, Changed });
 	}
 
 	Ok(crate::Codegen::Show::Fn("tier", &Emits))
@@ -145,23 +332,35 @@ fn Render(Element:&str) -> Type<String> {
 		));
 	}
 
-	Out.push_str("// Resolution: injected tiers first, then the environment, then the default.\n");
+	Out.push_str(
+		"// Resolution: injected tiers first, then the environment, then the \
+		 default.\n",
+	);
 
 	if !Cocoon {
 		Out.push_str(
-			"const EnvMeta = ((import.meta as unknown as { env?: Record<string, string> })\n\t.env ?? {}) as Record<string, string | undefined>;\n\n",
+			"const EnvMeta = ((import.meta as unknown as { env?: \
+			 Record<string, string> })\n\t.env ?? {}) as Record<string, \
+			 string | undefined>;\n\n",
 		);
 	}
 
 	Out.push_str(
-		"const Injected =\n\t(globalThis as { __LandTiers?: Record<string, unknown> }).__LandTiers ?? {};\n\n",
+		"const Injected =\n\t(globalThis as { __LandTiers?: Record<string, \
+		 unknown> }).__LandTiers ?? {};\n\n",
 	);
 
-	Out.push_str("const Pick = <T extends string>(Capability: string, Fallback: T): T => {\n");
+	Out.push_str(
+		"const Pick = <T extends string>(Capability: string, Fallback: T): T \
+		 => {\n",
+	);
 
 	Out.push_str("\tconst FromInjected = Injected[Capability];\n\n");
 
-	Out.push_str("\tif (typeof FromInjected === \"string\" && FromInjected.length > 0) {\n\t\treturn FromInjected as T;\n\t}\n\n");
+	Out.push_str(
+		"\tif (typeof FromInjected === \"string\" && FromInjected.length > 0) \
+		 {\n\t\treturn FromInjected as T;\n\t}\n\n",
+	);
 
 	if Cocoon {
 		Out.push_str(
@@ -173,11 +372,14 @@ fn Render(Element:&str) -> Type<String> {
 
 	if Cocoon {
 		Out.push_str(
-			"\tif (typeof FromEnvironment === \"string\" && FromEnvironment.length > 0) {\n\t\treturn FromEnvironment as T;\n\t}\n\n",
+			"\tif (typeof FromEnvironment === \"string\" && \
+			 FromEnvironment.length > 0) {\n\t\treturn FromEnvironment as \
+			 T;\n\t}\n\n",
 		);
 	} else {
 		Out.push_str(
-			"\tif (typeof FromEnv === \"string\" && FromEnv.length > 0) {\n\t\treturn FromEnv as T;\n\t}\n\n",
+			"\tif (typeof FromEnv === \"string\" && FromEnv.length > 0) \
+			 {\n\t\treturn FromEnv as T;\n\t}\n\n",
 		);
 	}
 
@@ -196,11 +398,14 @@ fn Render(Element:&str) -> Type<String> {
 
 	if Cocoon {
 		Out.push_str(
-			"LandFixLog.Info(\"Tier\", `Cocoon tier set resolved: ${JSON.stringify(Tier)}`);\n\n",
+			"LandFixLog.Info(\"Tier\", `Cocoon tier set resolved: \
+			 ${JSON.stringify(Tier)}`);\n\n",
 		);
 	} else {
 		Out.push_str(
-			"try {\n\tconsole.info(\"[LandFix:Tier] Wind tier set resolved:\", Tier);\n} catch {\n\t// Production bundles may strip `console`.\n}\n\n",
+			"try {\n\tconsole.info(\"[LandFix:Tier] Wind tier set \
+			 resolved:\", Tier);\n} catch {\n\t// Production bundles may \
+			 strip `console`.\n}\n\n",
 		);
 	}
 
