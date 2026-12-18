@@ -146,9 +146,7 @@ pub mod Replay {
 		let mut Truncated = false;
 
 		for Each in Checked {
-			let Some(Divergence) = Each else {
-				continue;
-			};
+			let Divergence = M!(Let_Some(Each, Divergence, { continue; }));
 
 			if Divergences.len() == Cap {
 				Truncated = true;
@@ -187,9 +185,10 @@ pub mod Replay {
 	/// the verifier would compare two different populations and call it a
 	/// match.
 	pub fn Collect(Root:&Path) -> Result<BBTreeMap<String, PathBuf>, Fault> {
-		if !Root.is_dir() {
-			return Err(Fault::Missing(Root.display().to_string()));
-		}
+		M!(Guard(
+			Root.is_dir(),
+			Fault::Missing(Root.display().to_string())
+		));
 
 		let mut Out = BBTreeMap::new();
 

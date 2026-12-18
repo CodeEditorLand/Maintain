@@ -175,22 +175,18 @@ fn Status(Prefix:&Path, At:&str) -> Option<PathBuf> {
 /// can state; a permission or encoding failure is not, so only `NotFound`
 /// becomes `None`.
 fn File(At:&Path) -> super::Error::Result::Type<Option<super::Digest::Type>> {
-	let Bytes = match std::fs::read(At) {
-		Ok(Each) => Each,
+	let Bytes = M!(Take_Ok(std::fs::read(At), Each, Each, {
+		match Each.kind() {
+			std::io::ErrorKind::NotFound => return Ok(None),
 
-		Err(Each) => {
-			match Each.kind() {
-				std::io::ErrorKind::NotFound => return Ok(None),
-
-				_ => {
-					return Err(super::Error::Enum::IO(format!(
-						"{}: {Each}",
-						At.display()
-					)));
-				},
-			}
-		},
-	};
+			_ => {
+				return Err(super::Error::Enum::IO(format!(
+					"{}: {Each}",
+					At.display()
+				)));
+			},
+		}
+	}));
 
 	Ok(Some(super::Digest::Type::Fn(&Bytes)))
 }

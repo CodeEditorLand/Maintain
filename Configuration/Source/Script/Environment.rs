@@ -123,11 +123,7 @@ fn Define(Environment:&BBTreeMap<String, String>) -> Type<String> {
 		serde_json::Map::new();
 
 	for (Key, Value) in Environment {
-		let Token = match Token(Key) {
-			Some(Token) => Token,
-
-			None => continue,
-		};
+		let Token =		M!(Take_Some_Or(Token(Key), Token, continue));
 
 		let Quoted = serde_json::to_string(Value)
 			.map_err(|Cause| Enum::Manifest(Cause.to_string()))?;

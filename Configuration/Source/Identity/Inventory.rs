@@ -122,7 +122,7 @@ pub fn Fn(Package:&Path) -> super::Error::Result::Type<Struct> {
 			super::Error::Enum::IO(format!("{}: {Cause}", Package.display()))
 		})?;
 
-		let Name = Each.file_name().to_string_lossy().to_string();
+		let Name = M!(Each.file_name() |> Lossy);
 
 		// The lockfile is declared once, from its own probe: either it was
 		// found and is in `Files` below, or it was absent and is in `Absent`.

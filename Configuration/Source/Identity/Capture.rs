@@ -73,11 +73,7 @@ pub fn Fn<Lookup:Fn(&str) -> Option<String>>(
 		Err(_) => (super::Coverage::Enum::Unresolved, None),
 	};
 
-	let Dependency = match super::Dependency::Fn(Schema, Profile, Inventory) {
-		Ok(Each) => Each,
-
-		Err(_) => super::Coverage::Enum::Unresolved,
-	};
+	let Dependency =	M!(Take_Ok_Or(super::Dependency::Fn(Schema, Profile, Inventory), Each, _, super::Coverage::Enum::Unresolved));
 
 	let (Configuration, ConfigurationDomain) =
 		super::Configuration::Read::Fn(Schema, Profile, Inventory, Lookup)?;

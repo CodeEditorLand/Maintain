@@ -66,12 +66,13 @@ pub fn Fn(
 		));
 	}
 
-	if !Source.is_dir() {
-		return Err(Enum::Refused(format!(
+	M!(Guard(
+		Source.is_dir(),
+		Enum::Refused(format!(
 			"source is not a directory: {}",
 			Source.display()
-		)));
-	}
+		))
+	));
 
 	let Plan = Build(Source, Destination)?;
 
@@ -142,17 +143,13 @@ fn Build(Source:&Path, Destination:&Path) -> Type<Struct> {
 fn Same(Left:&Path, Right:&Path) -> Type<bool> {
 	let Source = fs::read(Left).map_err(Enum::IO)?;
 
-	let Target = match fs::read(Right) {
-		Ok(Each) => Each,
+	let Target =	M!(Take_Ok(fs::read(Right), Each, Cause, {
+		match Cause.kind() {
+			io::ErrorKind::NotFound => return Ok(false),
 
-		Err(Cause) => {
-			match Cause.kind() {
-				io::ErrorKind::NotFound => return Ok(false),
-
-				_ => return Err(Enum::IO(Cause)),
-			}
-		},
-	};
+			_ => return Err(Enum::IO(Cause)),
+		}
+	}));
 
 	Ok(Source == Target)
 }

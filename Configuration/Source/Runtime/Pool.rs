@@ -161,11 +161,11 @@ where
 
 	let Failure:Arc<Mutex<Option<Enum>>> = Arc::new(Mutex::new(None));
 
-	let Some(Runtime) = Runtime() else {
+	let Runtime = M!(Let_Some(Runtime(), Runtime, {
 		return Err(Enum::Refused(
 			"pool: tokio runtime unavailable".to_string(),
 		));
-	};
+	}));
 
 	Runtime.block_on(async {
 		let mut Handles = Vec::with_capacity(Workers);
@@ -183,11 +183,7 @@ where
 
 			Handles.push(tokio::spawn(async move {
 				loop {
-					let Index = match Queue.pop() {
-						Some(Index) => Index,
-
-						None => break,
-					};
+					let Index =		M!(Take_Some_Or(Queue.pop(), Index, break));
 
 					let Item = Items[Index].clone();
 

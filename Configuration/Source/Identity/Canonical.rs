@@ -58,14 +58,14 @@ pub fn Fn<Each:Value + ?Sized>(
 	match Profile {
 		super::Profile::Enum::Declared => {
 			// Sealed values are fixed structs; serialisation cannot fail.
-			serde_json::to_string(Value).unwrap_or_default()
+			M!(serde_json::to_string(Value) |> Default)
 		},
 
 		super::Profile::Enum::Sorted => {
-			serde_json::to_value(Value)
+			M!(serde_json::to_value(Value)
 				.ok()
 				.and_then(|Tree| super::Profile::Encoding::Fn(&Tree).ok())
-				.unwrap_or_default()
+				|> Default)
 		},
 	}
 }

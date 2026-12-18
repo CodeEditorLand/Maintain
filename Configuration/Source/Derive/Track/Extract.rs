@@ -169,13 +169,9 @@ fn Accepts(Form:&Predicate::Enum, Method:&str) -> bool {
 
 /// Read and parse one Rust file.
 fn Read(Path:&Path) -> Result<File, Vec<String>> {
-	let Text = match std::fs::read_to_string(Path) {
-		Ok(Each) => Each,
-
-		Err(Each) => {
-			return Err(vec![format!("{}: {Each}", Path.display())]);
-		},
-	};
+	let Text = M!(Take_Ok(std::fs::read_to_string(Path), Each, Each, {
+		return Err(vec![format!("{}: {Each}", Path.display())]);
+	}));
 
 	match syn::parse_file(&Text) {
 		Ok(Each) => Ok(Each),
@@ -186,15 +182,11 @@ fn Read(Path:&Path) -> Result<File, Vec<String>> {
 
 /// The `Try!` sequence, in source order.
 fn Order(Source:&File) -> Result<Vec<String>, Vec<String>> {
-	let Function = match Function(Source, "Fn") {
-		Some(Each) => Each,
-
-		None => {
-			return Err(vec![
-				"the dispatcher has no `Fn` function".to_string(),
-			]);
-		},
-	};
+	let Function = M!(Take_Some_Or(Function(Source, "Fn"), Each, {
+		return Err(vec![
+			"the dispatcher has no `Fn` function".to_string(),
+		]);
+	}));
 
 	let mut Names:Vec<String> = Vec::new();
 

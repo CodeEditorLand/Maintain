@@ -1929,11 +1929,7 @@ fn PatternName(Text:&str, Pattern:&BindingPattern) -> String {
 
 /// The exact bytes of a span, empty when the span is not on a boundary.
 fn Slice<'a>(Text:&'a str, Span:Span) -> &'a str {
-	match Text.get(Span.start as usize..Span.end as usize) {
-		Some(It) => It,
-
-		None => "",
-	}
+	M!(Take_Some_Or(Text.get(Span.start as usize..Span.end as usize), It, ""))
 }
 
 /// The one-based line a byte offset falls on.

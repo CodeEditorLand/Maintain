@@ -69,13 +69,14 @@ pub fn Fn(Store:&Path) -> Result<usize, String> {
 
 			let To = Path::new(&Each.To);
 
-			if !From.is_file() {
-				return Err(format!(
+			M!(Guard(
+				From.is_file(),
+				format!(
 					"placement `{}`: source {} does not exist",
 					Each.Id,
 					From.display()
-				));
-			}
+				)
+			));
 
 			if let Some(Parent) = To.parent() {
 				std::fs::create_dir_all(Parent).map_err(|Cause| {

@@ -51,11 +51,7 @@ pub fn Fn(
 		Verb::Enum::Profile => {
 			Profile::Fn(
 				LandRoot,
-				match Chosen {
-					Some(Picked) => Picked,
-
-					None => Action::Enum::List,
-				},
+				M!(Take_Some_Or(Chosen, Picked, Action::Enum::List)),
 				Name,
 				DryRun,
 			)

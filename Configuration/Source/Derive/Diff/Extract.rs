@@ -105,11 +105,7 @@ fn Declarations(Value:&ast::VariableDeclaration<'_>, Out:&mut Found) {
 			ast::BindingPattern::BindingIdentifier(Ident)
 				if Ident.name == "linesDiffComputers" =>
 			{
-				let Init = match &Declarator.init {
-					Some(Each) => Each,
-
-					None => continue,
-				};
+				let Init = M!(Take_Some_Or(&Declarator.init, Each, continue));
 
 				match Unwrap(Init) {
 					ast::Expression::ObjectExpression(Object) => {

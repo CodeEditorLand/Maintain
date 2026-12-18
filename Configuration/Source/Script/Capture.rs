@@ -198,16 +198,12 @@ fn JSONProperties(Properties:&[String]) -> Type<String> {
 	let mut Out = String::new();
 
 	for Each in Properties {
-		let (Key, Value) = match Each.split_once('=') {
-			Some(Pair) => Pair,
-
-			None => {
-				return Err(Enum::Refused(format!(
-					"property `{}` is not key=value",
-					Each
-				)));
-			},
-		};
+		let (Key, Value) = M!(Take_Some_Or(Each.split_once('='), Pair, {
+			return Err(Enum::Refused(format!(
+				"property `{}` is not key=value",
+				Each
+			)));
+		}));
 
 		Out.push(',');
 
@@ -223,11 +219,7 @@ fn JSONProperties(Properties:&[String]) -> Type<String> {
 
 /// One string as a JSON string literal.
 fn Quote(Value:&str) -> String {
-	match serde_json::to_string(Value) {
-		Ok(Quoted) => Quoted,
-
-		Err(_) => "\"\"".to_string(),
-	}
+	M!(Take_Ok_Or(serde_json::to_string(Value), Quoted, _, "\"\"".to_string()))
 }
 
 /// Post one payload with `curl`, through the one command seam.

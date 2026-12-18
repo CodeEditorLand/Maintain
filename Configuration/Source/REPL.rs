@@ -85,11 +85,7 @@ pub mod Condense {
 		for At in &Files {
 			let Key = At.canonicalize().unwrap_or_else(|_| At.clone());
 
-			let Text = match std::fs::read_to_string(&Key) {
-				Ok(Each) => Each,
-
-				Err(_) => continue,
-			};
+			let Text =			M!(Take_Ok_Or(std::fs::read_to_string(&Key), Each, _, continue));
 
 			let After = Store::Model::Digest_Of(&Text);
 
@@ -260,11 +256,7 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 
 		Line.clear();
 
-		let Read = match Input.read_line(&mut Line) {
-			Ok(Value) => Value,
-
-			Err(_) => break,
-		};
+		let Read =		M!(Take_Ok_Or(Input.read_line(&mut Line), Value, _, break));
 
 		if Read == 0 {
 			break;

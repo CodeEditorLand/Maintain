@@ -117,9 +117,10 @@ impl fmt::Display for Fault {
 /// Shared with `Receipt`: an observation that parsed the fact differently from
 /// the resolution would compare two different populations and call it a match.
 pub fn Load(Path:&Path) -> Result<Facts, Fault> {
-	if !Path.is_file() {
-		return Err(Fault::Missing(Path.display().to_string()));
-	}
+	M!(Guard(
+		Path.is_file(),
+		Fault::Missing(Path.display().to_string())
+	));
 
 	let Text = std::fs::read_to_string(Path)
 		.map_err(|Each| Fault::Read(format!("{}: {Each}", Path.display())))?;

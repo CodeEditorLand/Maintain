@@ -81,11 +81,7 @@ pub fn Fn(Block:&syn::Block, Options:&Options::Struct) -> Vec<Struct> {
 			false => continue,
 		}
 
-		let UseStmt = match StmtsAfter.get(Site) {
-			Some(Each) => Each,
-
-			None => continue,
-		};
+		let UseStmt =		M!(Take_Some_Or(StmtsAfter.get(Site), Each, continue));
 
 		match Live::AtUse(&Candidate.Initializer, UseStmt) {
 			true => {},

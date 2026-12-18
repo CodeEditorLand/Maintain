@@ -58,17 +58,13 @@ pub(super) fn Fn(
 				}
 			})?;
 
-	let Some(Rewritten) = Transformed else {
+	let Rewritten = M!(Let_Some(Transformed, Rewritten, {
 		return Ok((crate::Eliminate::Stats::Struct::default(), None));
-	};
+	}));
 
 	let Rewritten = match Options.Reformat {
 		true => {
-			match crate::Eliminate::Format::Fn(&Rewritten) {
-				Some(Formatted) => Formatted,
-
-				None => Rewritten,
-			}
+			M!(Take_Some_Or(crate::Eliminate::Format::Fn(&Rewritten), Formatted, Rewritten))
 		},
 
 		false => Rewritten,

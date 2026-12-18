@@ -22,11 +22,7 @@
 
 /// Whether a canonical URL points at one of our own organisations.
 pub fn Fn(URL:&str) -> bool {
-	let Body = match URL.strip_prefix("ssh://git@github.com/") {
-		Some(Found) => Found,
-
-		None => return false,
-	};
+	let Body =	M!(Take_Some_Or(URL.strip_prefix("ssh://git@github.com/"), Found, return false));
 
 	let Owner = Body.split('/').next().unwrap_or("");
 

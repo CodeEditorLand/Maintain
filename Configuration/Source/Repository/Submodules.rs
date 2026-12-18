@@ -41,9 +41,9 @@ pub fn Fn(
 ) -> Type<Vec<crate::Repository::Submodule::Struct>> {
 	let mut Found:Vec<crate::Repository::Submodule::Struct> = Vec::new();
 
-	let Some(Settings) = Read(&Target.Path) else {
+	let Settings = M!(Let_Some(Read(&Target.Path), Settings, {
 		return Ok(Found);
-	};
+	}));
 
 	let mut Names:Vec<String> = Vec::new();
 
@@ -69,13 +69,9 @@ pub fn Fn(
 			continue;
 		};
 
-		let Some(Rest) = Name.strip_prefix("submodule.") else {
-			continue;
-		};
+		let Rest = M!(Let_Some(Name.strip_prefix("submodule."), Rest, { continue; }));
 
-		let Some((Name, Key)) = Rest.rsplit_once('.') else {
-			continue;
-		};
+		let (Name, Key) = M!(Let_Some(Rest.rsplit_once('.'), (Name, Key), { continue; }));
 
 		match Key {
 			"path" | "url" | "ignore" => {

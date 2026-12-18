@@ -348,11 +348,7 @@ fn Imported(
 			.into_iter()
 			.find(|Each| Each.exists());
 
-		let File = match Candidate {
-			Some(File) => File,
-
-			None => continue,
-		};
+		let File = M!(Take_Some_Or(Candidate, File, continue));
 
 		let Declared = std::fs::read_to_string(&File).map_err(|Error| {
 			crate::Runtime::Error::Enum::Refused(format!(

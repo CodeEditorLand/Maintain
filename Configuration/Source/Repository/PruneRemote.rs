@@ -54,11 +54,7 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 	let Done:Vec<String> = Names
 		.into_iter()
 		.map(|Name| {
-			let mut Remote = match Handle.find_remote(&Name) {
-				Ok(Found) => Found,
-
-				Err(Cause) => return format!("{}: {}", Name, Cause),
-			};
+			let mut Remote =		M!(Take_Ok_Or(Handle.find_remote(&Name), Found, Cause, return format!("{}: {}", Name, Cause)));
 
 			match Remote.prune(None) {
 				Ok(()) => format!("{} pruned", Name),

@@ -48,11 +48,7 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 	let mut Refused = 0usize;
 
 	for Target in &Tree {
-		let Handle = match crate::Repository::Handle::Fn(Target) {
-			Ok(Found) => Found,
-
-			Err(_) => continue,
-		};
+		let Handle =		M!(Take_Ok_Or(crate::Repository::Handle::Fn(Target), Found, _, continue));
 
 		let Here = Handle.head().ok().and_then(|Each| {
 			Each.shorthand().ok().map(|Each| Each.to_string())
@@ -92,7 +88,7 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 			let Head =
 				Handle.head().ok().and_then(|Each| Each.peel_to_commit().ok());
 
-			let Some(Head) = Head else {
+			let Head = M!(Let_Some(Head, Head, {
 				Refused += 1;
 
 				Report::Warn(
@@ -102,7 +98,7 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 				);
 
 				continue;
-			};
+			}));
 
 			Handle.branch(Name, &Head, false).map_err(|Cause| {
 				Enum::Git(format!("branch {} {}: {}", Name, Target.Name, Cause))

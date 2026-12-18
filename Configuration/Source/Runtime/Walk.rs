@@ -205,22 +205,14 @@ where
 
 			let _Working = Working(self.Pending);
 
-			let Entries = match std::fs::read_dir(&Directory) {
-				Ok(Entries) => Entries,
-
-				Err(_) => continue,
-			};
+			let Entries =			M!(Take_Ok_Or(std::fs::read_dir(&Directory), Entries, _, continue));
 
 			for Each in Entries.flatten() {
 				let Name = Each.file_name();
 
 				let Path = Each.path();
 
-				let FileType = match Each.file_type() {
-					Ok(FileType) => FileType,
-
-					Err(_) => continue,
-				};
+				let FileType =				M!(Take_Ok_Or(Each.file_type(), FileType, _, continue));
 
 				let IsDirectory = FileType.is_dir();
 

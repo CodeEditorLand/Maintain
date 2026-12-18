@@ -35,11 +35,7 @@ pub fn Fn(Version:&str) -> Option<String> {
 		_ => Trimmed,
 	};
 
-	let Body = match Rest.strip_prefix('v') {
-		Some(Stripped) => Stripped,
-
-		None => Rest,
-	};
+	let Body = M!(Take_Some_Or(Rest.strip_prefix('v'), Stripped, Rest));
 
 	match Numeric(Body) {
 		true => Some(Body.to_string()),

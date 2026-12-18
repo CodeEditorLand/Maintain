@@ -102,11 +102,7 @@ fn Identity(
 fn NPM(At:&Path) -> Type<(Option<String>, Option<String>)> {
 	let File = crate::Manifest::NPM::Fn(At)?;
 
-	let File = match File {
-		Some(Each) => Each,
-
-		None => return Ok((None, None)),
-	};
+	let File = M!(Take_Some_Or(File, Each, return Ok((None, None))));
 
 	Ok((Field(&File.Data, "name"), Field(&File.Data, "version")))
 }
@@ -217,9 +213,5 @@ fn Word(Kind:&Kind::Enum) -> &'static str {
 
 /// The word the table prints for a value a manifest did not declare.
 fn Shown(Value:Option<&str>) -> &str {
-	match Value {
-		Some(Each) => Each,
-
-		None => "-",
-	}
+	M!(Take_Some_Or(Value, Each, "-"))
 }

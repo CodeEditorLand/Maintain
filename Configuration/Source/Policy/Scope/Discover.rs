@@ -282,11 +282,7 @@ fn Clean(Root:&str) -> String {
 		return String::new();
 	}
 
-	let Rest = match Root.strip_prefix("./") {
-		Some(Rest) => Rest,
-
-		None => Root,
-	};
+	let Rest = M!(Take_Some_Or(Root.strip_prefix("./"), Rest, Root));
 
 	Rest.trim_end_matches('/').to_string()
 }

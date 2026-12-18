@@ -66,11 +66,9 @@ pub fn Fn(ConfigPath:&Path) -> Result<crate::Configuration::Struct, String> {
 		},
 	}
 
-	let Content = std::fs::read_to_string(ConfigPath)
-		.map_err(|Cause| format!("Failed to read config file: {}", Cause))?;
+	let Content = M!(std::fs::read_to_string(ConfigPath) |> Context("Failed to read config file"))?;
 
-	let Config:crate::Configuration::Struct = json5::from_str(&Content)
-		.map_err(|Cause| format!("Failed to parse config JSON: {}", Cause))?;
+	let Config:crate::Configuration::Struct = M!(json5::from_str(&Content) |> Context("Failed to parse config JSON"))?;
 
 	Ok(Config)
 }
