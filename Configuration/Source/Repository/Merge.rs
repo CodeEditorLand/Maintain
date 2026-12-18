@@ -59,11 +59,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	let mut Skipped = 0usize;
 
 	for Target in &Tree {
-		let Handle = match crate::Repository::Handle::Fn(Target) {
-			Ok(Found) => Found,
-
-			Err(_) => continue,
-		};
+		let Handle =		M!(Take_Ok_Or(crate::Repository::Handle::Fn(Target), Found, _, continue));
 
 		if Handle.find_remote("Parent").is_err() {
 			Skipped += 1;
@@ -94,7 +90,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 			}
 		}
 
-		let Some(Wanted) = Parent::Fn(&Handle) else {
+		let Wanted = M!(Let_Some(Parent::Fn(&Handle), Wanted, {
 			Skipped += 1;
 
 			Report::Warn(
@@ -104,16 +100,16 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 			);
 
 			continue;
-		};
+		}));
 
 		let Head =
 			Handle.head().ok().and_then(|Each| Each.peel_to_commit().ok());
 
-		let Some(Head) = Head else {
+		let Head = M!(Let_Some(Head, Head, {
 			Skipped += 1;
 
 			continue;
-		};
+		}));
 
 		if Head.id() == Wanted
 			|| Handle.graph_descendant_of(Head.id(), Wanted).unwrap_or(false)

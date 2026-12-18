@@ -133,17 +133,13 @@ fn Inspect(Require:&Struct) -> Type<Vec<Status::Struct>> {
 
 /// Read one inventory file, or an empty inventory when it is absent.
 fn Read(At:&Path) -> Type<Struct> {
-	let Text = match std::fs::read_to_string(At) {
-		Ok(Text) => Text,
+	let Text =	M!(Take_Ok(fs::read_to_string(At), Text, Cause, {
+		match Cause.kind() {
+			std::io::ErrorKind::NotFound => return Ok(Empty()),
 
-		Err(Cause) => {
-			match Cause.kind() {
-				std::io::ErrorKind::NotFound => return Ok(Empty()),
-
-				_ => return Err(Enum::IO(Cause)),
-			}
-		},
-	};
+			_ => return Err(Enum::IO(Cause)),
+		}
+	}));
 
 	serde_json::from_str(&Text)
 		.map_err(|Cause| Enum::Manifest(format!("{}: {}", At.display(), Cause)))

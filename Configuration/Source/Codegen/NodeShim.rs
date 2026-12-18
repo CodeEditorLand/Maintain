@@ -73,18 +73,20 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let mut Seen:BTreeSet<&str> = BTreeSet::new();
 
 	for (Method, Wire) in Rows {
-		if !Seen.insert(Method) {
-			return Err(Enum::Manifest(format!(
+		M!(Guard(
+			Seen.insert(Method),
+			Enum::Manifest(format!(
 				"node shim method `{Method}` is listed twice"
-			)));
-		}
+			))
+		));
 
-		if !Wires.contains(*Wire) {
-			return Err(Enum::Manifest(format!(
+		M!(Guard(
+			Wires.contains(*Wire),
+			Enum::Manifest(format!(
 				"node shim method `{Method}` names `{Wire}`, which is not in \
 				 {ChannelSource}"
-			)));
-		}
+			))
+		));
 	}
 
 	let Text = Render();

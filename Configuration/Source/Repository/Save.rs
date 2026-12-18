@@ -527,23 +527,11 @@ fn Pull(Handle:&git2::Repository, Remote:&str, Branch:&str) {
 
 	let Tracked = format!("refs/remotes/{}/{}", Remote, Branch);
 
-	let Wanted = match Handle.refname_to_id(&Tracked) {
-		Ok(Found) => Found,
+	let Wanted =	M!(Take_Ok_Or(Handle.refname_to_id(&Tracked), Found, _, return));
 
-		Err(_) => return,
-	};
+	let Current = M!(Take_Ok_Or(Handle.head(), Found, _, return));
 
-	let Current = match Handle.head() {
-		Ok(Found) => Found,
-
-		Err(_) => return,
-	};
-
-	let Head = match Current.peel_to_commit() {
-		Ok(Found) => Found,
-
-		Err(_) => return,
-	};
+	let Head = M!(Take_Ok_Or(Current.peel_to_commit(), Found, _, return));
 
 	if Wanted == Head.id() {
 		Report::Detail(Word::Upstream, &[Remote, Branch, "current"]);

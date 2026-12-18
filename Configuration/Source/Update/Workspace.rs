@@ -34,11 +34,7 @@ const Header:&str = "[workspace]";
 
 /// Report whether the manifest at `At` owns a Cargo workspace.
 pub fn Fn(At:&Path) -> bool {
-	let Text = match fs::read_to_string(At) {
-		Ok(Text) => Text,
-
-		Err(_) => return false,
-	};
+	let Text =	M!(Take_Ok_Or(fs::read_to_string(At), Text, _, return false));
 
 	Text.lines().any(|Line| Line.trim() == Header)
 }

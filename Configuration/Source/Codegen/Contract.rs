@@ -82,25 +82,17 @@ pub mod TypeScript {
 
 	/// The channel and method an operation identity names.
 	fn Parts(Identity:&str) -> Result<(&str, &str), Vec<String>> {
-		let (Prefix, Method) = match Identity.rsplit_once('.') {
-			Some(Each) => Each,
+		let (Prefix, Method) =		M!(Take_Some_Or(Identity.rsplit_once('.'), Each, {
+			return Err(vec![format!(
+				"identity `{Identity}` has no `<channel>.<method>` shape"
+			)]);
+		}));
 
-			None => {
-				return Err(vec![format!(
-					"identity `{Identity}` has no `<channel>.<method>` shape"
-				)]);
-			},
-		};
-
-		let (Namespace, Channel) = match Prefix.rsplit_once('.') {
-			Some(Each) => Each,
-
-			None => {
-				return Err(vec![format!(
-					"identity `{Identity}` has no namespace before the channel"
-				)]);
-			},
-		};
+		let (Namespace, Channel) =		M!(Take_Some_Or(Prefix.rsplit_once('.'), Each, {
+			return Err(vec![format!(
+				"identity `{Identity}` has no namespace before the channel"
+			)]);
+		}));
 
 		match Namespace {
 			"VSCode" => Ok((Channel, Method)),

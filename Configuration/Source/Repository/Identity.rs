@@ -91,42 +91,34 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	let mut Unknown = 0usize;
 
 	for Target in &Tree {
-		let Handle = match crate::Repository::Handle::Fn(Target) {
-			Ok(Found) => Found,
+		let Handle =		M!(Take_Ok_Or(crate::Repository::Handle::Fn(Target), Found, _, continue));
 
-			Err(_) => continue,
-		};
+		let Mut = M!(Take_Ok(Handle.config(), Found, Cause, {
+			Unknown += 1;
 
-		let Mut = match Handle.config() {
-			Ok(Found) => Found,
+			Report::Warn(
+				&Target.Path.display().to_string(),
+				Word::Repository,
+				&format!("config: {}", Cause),
+			);
 
-			Err(Cause) => {
-				Unknown += 1;
-
-				Report::Warn(
-					&Target.Path.display().to_string(),
-					Word::Repository,
-					&format!("config: {}", Cause),
-				);
-
-				continue;
-			},
-		};
+			continue;
+		}));
 
 		let mut Mut = Mut;
 
 		for (Remote, Prefix) in [("Source", "Source"), ("Parent", "Parent")] {
 			let URL = crate::Repository::Remote::URL::Fn(&Handle, Remote);
 
-			let Some(URL) = URL else {
+			let URL = M!(Let_Some(URL, URL, {
 				if Remote == "Source" {
 					Unknown += 1;
 				}
 
 				continue;
-			};
+			}));
 
-			let Some((Owner, Name)) = Split::Fn(&URL) else {
+			let (Owner, Name) = M!(Let_Some(Split::Fn(&URL), (Owner, Name), {
 				Unknown += 1;
 
 				Report::Warn(
@@ -136,7 +128,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 				);
 
 				continue;
-			};
+			}));
 
 			[
 				(format!("{}.Owner", Prefix), Owner),

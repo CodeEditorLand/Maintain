@@ -57,11 +57,7 @@ pub fn Fn(
 		));
 	}
 
-	let To = match To {
-		Some(Each) => Each,
-
-		None => Head,
-	};
+	let To =	M!(Take_Some_Or(To, Each, Head));
 
 	let Plan = Struct {
 		Version:Version.to_string(),

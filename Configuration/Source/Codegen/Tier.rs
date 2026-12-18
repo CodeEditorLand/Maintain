@@ -295,12 +295,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 /// Render one Element's tier mirror.
 fn Render(Element:&str) -> Type<String> {
 	for Each in Capabilities {
-		if !Each.Values.contains(&Each.Default) {
-			return Err(Enum::Manifest(format!(
+		M!(Guard(
+			Each.Values.contains(&Each.Default),
+			Enum::Manifest(format!(
 				"tier {} default `{}` is not one of its values",
 				Each.Name, Each.Default
-			)));
-		}
+			))
+		));
 	}
 
 	let Cocoon = Element == "Cocoon";

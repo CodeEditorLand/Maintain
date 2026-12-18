@@ -141,18 +141,14 @@ fn Write(
 ) -> Type<()> {
 	match Ecosystem {
 		Kind::Enum::Cargo => {
-			let mut Manifest = match Cargo::Fn(File) {
-				Ok(Manifest) => Manifest,
+			let mut Manifest =			M!(Take_Ok(Cargo::Fn(File), Manifest, _, {
+				Out.Skipped.push(format!(
+					"{}: not readable as a Cargo manifest",
+					File.display()
+				));
 
-				Err(_) => {
-					Out.Skipped.push(format!(
-						"{}: not readable as a Cargo manifest",
-						File.display()
-					));
-
-					return Ok(());
-				},
-			};
+				return Ok(());
+			}));
 
 			let Entry = match Manifest.Entries.iter().find(|Entry| {
 				Entry.Name.as_str() == Name && Entry.Section.as_str() == Section
@@ -195,18 +191,14 @@ fn Write(
 		},
 
 		Kind::Enum::NPM => {
-			let mut Package = match NPM::Fn(File)? {
-				Some(Package) => Package,
+			let mut Package =			M!(Take_Some_Or(NPM::Fn(File)?, Package, {
+				Out.Skipped.push(format!(
+					"{}: not parseable as JSON",
+					File.display()
+				));
 
-				None => {
-					Out.Skipped.push(format!(
-						"{}: not parseable as JSON",
-						File.display()
-					));
-
-					return Ok(());
-				},
-			};
+				return Ok(());
+			}));
 
 			if !NPM::SetVersion::Fn(&mut Package, Section, Name, To) {
 				Out.Skipped.push(format!(

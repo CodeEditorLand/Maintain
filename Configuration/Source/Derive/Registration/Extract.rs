@@ -97,11 +97,7 @@ fn Statement(Value:&ast::Statement<'_>, Out:&mut Found) {
 
 /// Walk one function body.
 fn Body(Value:&ast::Function<'_>, Out:&mut Found) {
-	let Block = match &Value.body {
-		Some(Each) => Each,
-
-		None => return,
-	};
+	let Block =	M!(Take_Some_Or(&Value.body, Each, return));
 
 	for Each in &Block.statements {
 		Statement(Each, Out);
@@ -163,17 +159,9 @@ fn Member<'a>(Value:&'a ast::Expression<'a>) -> Option<&'a str> {
 
 /// Record one registration call.
 fn Record(Each:&ast::CallExpression<'_>, Out:&mut Found, Kind:&str) {
-	let Service = match Each.arguments.first().and_then(Name) {
-		Some(Each) => Each,
+	let Service =	M!(Take_Some_Or(Each.arguments.first().and_then(Name), Each, return));
 
-		None => return,
-	};
-
-	let Implementation = match Each.arguments.get(1).and_then(Name) {
-		Some(Each) => Each,
-
-		None => return,
-	};
+	let Implementation =	M!(Take_Some_Or(Each.arguments.get(1).and_then(Name), Each, return));
 
 	let Lifecycle = match Each.arguments.get(2).and_then(Name) {
 		Some(Each) => {

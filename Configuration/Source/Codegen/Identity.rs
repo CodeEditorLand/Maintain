@@ -156,15 +156,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 /// Resolve the typed identity from one product document.
 fn Resolve(Data:&serde_json::Value) -> Type<Struct> {
-	let Object = match Data.as_object() {
-		Some(Object) => Object,
-
-		None => {
-			return Err(Enum::Manifest(
-				"product.json is not an object".to_string(),
-			));
-		},
-	};
+	let Object =	M!(Take_Some_Or(Data.as_object(), Object, {
+		return Err(Enum::Manifest(
+			"product.json is not an object".to_string(),
+		));
+	}));
 
 	Ok(Struct {
 		NameShort:Required(Object, "nameShort")?,
@@ -396,17 +392,13 @@ fn Pretty(Value:&serde_json::Value) -> Type<String> {
 
 /// Whether the bytes on disk differ from the bytes a run would write.
 fn Differs(At:&Path, Bytes:&[u8]) -> Type<bool> {
-	let Existing = match fs::read(At) {
-		Ok(Existing) => Existing,
+	let Existing =	M!(Take_Ok(fs::read(At), Existing, Cause, {
+		match Cause.kind() {
+			std::io::ErrorKind::NotFound => Vec::new(),
 
-		Err(Cause) => {
-			match Cause.kind() {
-				std::io::ErrorKind::NotFound => Vec::new(),
-
-				_ => return Err(Enum::IO(Cause)),
-			}
-		},
-	};
+			_ => return Err(Enum::IO(Cause)),
+		}
+	}));
 
 	Ok(Existing != Bytes)
 }

@@ -134,27 +134,19 @@ impl Parse::Visit<Operation> for Extractor<'_> {
 			}
 		}
 
-		let Channel = match Channel {
-			Some(Each) => Each,
+		let Channel =		M!(Take_Some_Or(Channel, Each, {
+			return Err(vec![format!(
+				"no string constant named `{}` in the selected module",
+				self.Constant
+			)]);
+		}));
 
-			None => {
-				return Err(vec![format!(
-					"no string constant named `{}` in the selected module",
-					self.Constant
-				)]);
-			},
-		};
-
-		let Body = match Body {
-			Some(Each) => Each,
-
-			None => {
-				return Err(vec![format!(
-					"no class named `{}` in the selected module",
-					self.Class
-				)]);
-			},
-		};
+		let Body =		M!(Take_Some_Or(Body, Each, {
+			return Err(vec![format!(
+				"no class named `{}` in the selected module",
+				self.Class
+			)]);
+		}));
 
 		let mut Found:Option<&ast::MethodDefinition<'_>> = None;
 
@@ -180,16 +172,12 @@ impl Parse::Visit<Operation> for Extractor<'_> {
 			}
 		}
 
-		let Method = match Found {
-			Some(Each) => Each,
-
-			None => {
-				return Err(vec![format!(
-					"no method named `{}` on class `{}`",
-					self.Method, self.Class
-				)]);
-			},
-		};
+		let Method =		M!(Take_Some_Or(Found, Each, {
+			return Err(vec![format!(
+				"no method named `{}` on class `{}`",
+				self.Method, self.Class
+			)]);
+		}));
 
 		let mut Parameter:Vec<Parameter> = Vec::new();
 

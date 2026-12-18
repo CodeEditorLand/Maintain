@@ -58,7 +58,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let TargetPath = LandRoot.join(Target);
 
-	let Existing = std::fs::read_to_string(&TargetPath).unwrap_or_default();
+	let Existing = M!(std::fs::read_to_string(&TargetPath) |> Default);
 
 	if Existing == Text {
 		return Ok(false);

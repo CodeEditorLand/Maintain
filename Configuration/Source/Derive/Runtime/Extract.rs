@@ -21,21 +21,13 @@ use crate::Runtime::Error::{Enum, Result::Type};
 
 /// Read every cache entry.
 pub fn Fn(Text:&str, Path:&str) -> Type<Vec<Entry::Struct>> {
-	let Value:serde_json::Value = match serde_json::from_str(Text) {
-		Ok(Each) => Each,
+	let Value:serde_json::Value =	M!(Take_Ok(serde_json::from_str(Text), Each, Each, {
+		return Err(Enum::Refused(format!("{Path}: not JSON: {Each}")));
+	}));
 
-		Err(Each) => {
-			return Err(Enum::Refused(format!("{Path}: not JSON: {Each}")));
-		},
-	};
-
-	let Entries = match M!(Value |> Key("Entries") |> Objected) {
-		Some(Each) => Each,
-
-		None => {
-			return Err(Enum::Refused(format!("{Path}: no `Entries` object")));
-		},
-	};
+	let Entries =	M!(Take_Some_Or(M!(Value |> Key("Entries") |> Objected), Each, {
+		return Err(Enum::Refused(format!("{Path}: no `Entries` object")));
+	}));
 
 	let mut Out:Vec<Entry::Struct> = Vec::new();
 
@@ -52,11 +44,7 @@ pub fn Fn(Text:&str, Path:&str) -> Type<Vec<Entry::Struct>> {
 			continue;
 		}
 
-		let Major = match Segments[2].parse::<u32>() {
-			Ok(Each) => Each,
-
-			Err(_) => continue,
-		};
+		let Major =		M!(Take_Ok_Or(Segments[2].parse::<u32>(), Each, _, continue));
 
 		Out.push(Entry::Struct {
 			Arch:Segments[0].to_string(),

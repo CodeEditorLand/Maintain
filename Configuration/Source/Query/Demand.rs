@@ -323,13 +323,9 @@ impl Session {
 			},
 		}
 
-		let Demand = match Request.Query.get(Name) {
-			Some(It) => It,
-
-			None => {
-				return Err(format!("unknown demand: {}", Name));
-			},
-		};
+		let Demand =		M!(Take_Some_Or(Request.Query.get(Name), It, {
+			return Err(format!("unknown demand: {}", Name));
+		}));
 
 		match Demand.Family == "Type.Resolve"
 			&& Demand.Source == "VSCode"

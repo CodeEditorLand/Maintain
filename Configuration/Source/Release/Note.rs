@@ -62,11 +62,7 @@ pub fn Fn(LandRoot:&Path, From:Option<&str>, To:&str) -> Type<Vec<String>> {
 	let mut Rest = 0usize;
 
 	for Each in Walk {
-		let Oid = match Each {
-			Ok(Oid) => Oid,
-
-			Err(Cause) => return Err(Enum::Git(format!("walk: {}", Cause))),
-		};
+		let Oid =		M!(Take_Ok(Each, Oid, Cause, return Err(Enum::Git(format!("walk: {}", Cause)))));
 
 		if Found.len() >= Cap {
 			Rest += 1;
