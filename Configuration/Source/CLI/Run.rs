@@ -1492,10 +1492,10 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 		Some(Enum::Dev) => {
 			for Each in Pulse::Drained() {
-				let Fields:Vec<&str> =
+				let Field:Vec<&str> =
 					Each.Field.iter().map(String::as_str).collect();
 
-				println!("{}", ::Evidential::Text(Each.Word, &Fields));
+				println!("{}", ::Evidential::Text(Each.Word, &Field));
 			}
 
 			Ok(())

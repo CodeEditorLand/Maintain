@@ -185,8 +185,8 @@ fn Gather(Items:&[&str]) -> Vec<String> {
 /// Merge `Source` over `Target`, descending into every shared object.
 fn Merge(Target:&mut Value, Source:&Value) {
 	match (Target, Source) {
-		(Value::Object(Slots), Value::Object(Fields)) => {
-			for (Key, Item) in Fields {
+		(Value::Object(Slots), Value::Object(Field)) => {
+			for (Key, Item) in Field {
 				match Slots.get_mut(Key) {
 					Some(Slot) => Merge(Slot, Item),
 

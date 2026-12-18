@@ -392,7 +392,7 @@ pub fn Promote(Store:&Path, Id:&str) -> Result<String, String> {
 
 		Value:String::from("Literal"),
 
-		Fields:vec![
+		Field:vec![
 			String::from("Id"),
 			String::from("Module"),
 			String::from("Line"),

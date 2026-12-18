@@ -74,7 +74,7 @@ pub mod API {
 			"--silent".to_string(),
 		];
 
-		for (Key, Value) in Each.Fields {
+		for (Key, Value) in Each.Field {
 			Args.push("-f".to_string());
 
 			Args.push(format!("{}={}", Key, Value));
@@ -93,27 +93,27 @@ pub struct Call {
 
 	Path:&'static str,
 
-	Fields:&'static [(&'static str, &'static str)],
+	Field:&'static [(&'static str, &'static str)],
 }
 
 /// The six calls one repository receives, in the order the shell issued them.
 const Calls:[Call; 6] = [
-	Call { Method:"DELETE", Path:"branches/Current/protection", Fields:&[] },
-	Call { Method:"DELETE", Path:"branches/Previous/protection", Fields:&[] },
+	Call { Method:"DELETE", Path:"branches/Current/protection", Field:&[] },
+	Call { Method:"DELETE", Path:"branches/Previous/protection", Field:&[] },
 	Call {
 		Method:"PUT",
 
 		Path:"actions/permissions/access",
 
-		Fields:&[("access_level", "organization")],
+		Field:&[("access_level", "organization")],
 	},
-	Call { Method:"PUT", Path:"", Fields:&[] },
+	Call { Method:"PUT", Path:"", Field:&[] },
 	Call {
 		Method:"PUT",
 
 		Path:"actions/permissions/workflow",
 
-		Fields:&[
+		Field:&[
 			("default_workflow_permissions", "write"),
 			("can_approve_pull_request_reviews", "true"),
 		],
@@ -123,7 +123,7 @@ const Calls:[Call; 6] = [
 
 		Path:"actions/permissions",
 
-		Fields:&[("enabled", "true"), ("allowed_actions", "all")],
+		Field:&[("enabled", "true"), ("allowed_actions", "all")],
 	},
 ];
 

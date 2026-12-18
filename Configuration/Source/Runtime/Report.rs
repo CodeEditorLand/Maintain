@@ -67,23 +67,23 @@ use ::Evidential::{Nested, Refused, Text, Word};
 use Pulse::Entry;
 
 /// Capture one record into the development telemetry ring.
-pub fn Capture(Record:Word, Fields:&[&str]) { Pulse::Capture(Record, Fields); }
+pub fn Capture(Record:Word, Field:&[&str]) { Pulse::Capture(Record, Field); }
 
 /// Take every captured record, oldest first.
 pub fn Drained() -> Vec<Entry> { Pulse::Drained() }
 
 /// Print one record.
-pub fn Line(Record:Word, Fields:&[&str]) {
-	Capture(Record, Fields);
+pub fn Line(Record:Word, Field:&[&str]) {
+	Capture(Record, Field);
 
-	println!("{}", Text(Record, Fields));
+	println!("{}", Text(Record, Field));
 }
 
 /// Print one indented record: a detail of the record above it.
-pub fn Detail(Record:Word, Fields:&[&str]) {
-	Capture(Record, Fields);
+pub fn Detail(Record:Word, Field:&[&str]) {
+	Capture(Record, Field);
 
-	println!("{}", Nested(Record, Fields));
+	println!("{}", Nested(Record, Field));
 }
 
 /// Print a non-fatal failure on standard error.
