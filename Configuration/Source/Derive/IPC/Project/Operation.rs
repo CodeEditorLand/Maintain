@@ -1,24 +1,24 @@
-//! # Derive::IPC::Project::Operation: one channel method, as the source states it
+//! # Derive::IPC::Project::Operation: one channel method from source
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The operation record: its schema, its semantic identity, how it is invoked,
-//! its parameters, its result, and whether the call site carries a cancellation
-//! token.
+//! - `Operation`: the canonical record with `Schema`, `Identity`,
+//!   `Invocation`, `Parameter` (serialized as `Parameters`), `Outcome`
+//!   (serialized as `Result`), `Cancellation` and `Effect`.
+//! - `MUST` serialize `Parameter` as `Parameters` and `Outcome` as `Result`
+//!   (mechanism: `serde` rename attributes).
+//! - `MUST` keep `Identity` in `VSCode.<channel>.<method>` form; it names the
+//!   semantic operation, not a source path or revision (mechanism: `Extract`'s
+//!   construction and the absence of path/revision fields).
+//! - Refuses an invented effect: `Effect` is `None` until a policy states one
+//!   (mechanism: `Option<String>` and `Extract` setting `None`).
+//! - `Operation` implements `Identity::Canonical::Value` through the sealed
+//!   trait, so its declaration order is the canonical byte order.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! An identity of the form `VSCode.<channel>.<method>` is what a route, a
-//! dispatch arm and a TypeScript projection can all be derived from. Without
-//! it each consumer names the operation again, and the names drift.
-//!
-//! ## What it refuses
-//!
-//! - A source path: the identity names the semantic operation, not the file it
-//!   was read from.
-//! - A revision: moving the branch without changing the bytes is not a new
-//!   operation.
-//! - An invented effect: `Effect` is `None` until a policy states one.
+//! - Does not carry the source path or revision.
+//! - Does not classify effects.
 
 use serde::{Deserialize, Serialize};
 

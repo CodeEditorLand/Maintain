@@ -1,23 +1,26 @@
 //! # Eliminate: inline single-use Rust `let` bindings
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The AST inliner: it parses a Rust file with `syn`, finds every `let`
-//! binding that is read exactly once, is never mutated, is never captured
-//! by a closure and never runs inside a loop body, and puts the initialiser
-//! where that one use site is.
+//! - `Schema index`: declares the AST inliner's stages: `Error`, `Fallback`,
+//!   `Format`, `Options`, `Process`, `Result`, `Run`, `Stats`, `Transform`
+//!   and `TypeScript`.
+//! - `MUST` inline only a `let` binding read exactly once that passes the
+//!   safety predicates: small, free of `unsafe`, with every free variable
+//!   live at the use site, and not moved past another statement unless its
+//!   initialiser is pure (mechanism: `Transform::Eligible`).
+//! - `MUST` keep a non-pure initialiser out of a loop or closure body, and a
+//!   closure capture to a literal or bare path (mechanism:
+//!   `Transform::Eligible`).
+//! - `MUST` preserve every byte the default path does not rewrite (mechanism:
+//!   `Transform::Preserve`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A binding read once is a name the reader holds for no reason. Removing
-//! it leaves the expression where it is used, which is where the reader
-//! already looks.
+//! - Nothing at this level: declaration file; `Run` owns the verb and
+//!   `Process` owns the walk.
 //!
-//! ## What it refuses
-//!
-//! - A second read: two uses keep the binding.
-//! - A move hazard: a free variable consumed before the use site keeps it.
-//! - A lost byte: the default path rewrites only the binding and its use.
+//! Because: a binding read once is a name the reader holds for no reason.
 //!
 //! Schema index: `Eliminate` declares the single-use inliner.
 

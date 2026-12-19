@@ -1,23 +1,23 @@
 //! # Eliminate::Fallback: the values an inlining pass falls back to
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The two defaults a pass uses when no flag states one: the glob that
-//! selects the files, and the largest initialiser it will inline. The pass
-//! count is not a default any more: the transform loops until no binding is
-//! eligible, validating each rewrite as it goes.
+//! - `Schema index`: declares `Glob` (the default file pattern) and `Size`
+//!   (the default initialiser ceiling).
+//! - `MUST` state each fallback once; the argument parser and the options
+//!   default read the same `Const` (mechanism: `CLI::Eliminate` and
+//!   `Eliminate::Options::Default`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The size ceiling decides what counts as a small expression; it is read by
-//! the transform and by the argument parser, so one owner keeps the two
+//! - Nothing at this level: declaration file; the child consts own the
+//!   values.
+//! - Does not define a pass-count default: the transform loops until no
+//!   binding is eligible.
+//!
+//! Because: the size ceiling decides what counts as a small expression and is
+//! read by the transform and the argument parser, so one owner keeps the two
 //! spellings from drifting apart.
-//!
-//! ## What it refuses
-//!
-//! - A second default: each value is stated once.
-//! - A derived value: the export is `Const`, the path is the name.
-//! - A silent change: these numbers are the shipped fallbacks.
 
 pub mod Glob;
 

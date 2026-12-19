@@ -1,25 +1,36 @@
 //! # Derive::Runtime::Extract: read an acquisition cache
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads SideCar's `Cache.json` into runtime entries: `<arch>/NODE/<major>`
-//! keys and `v<full>` values.
+//! - `Fn(Text:&str, Path:&str) -> Type<Vec<Entry::Struct>>`: parse SideCar's
+//!   `Cache.json` text into runtime entries sorted by `Arch` then `Major`;
+//!   each `<arch>/NODE/<major>` key with a string value yields one entry with
+//!   the value's leading `v` removed.
+//! - `MUST` return the entries sorted by architecture and major version
+//!   (mechanism: `sort_by`).
+//! - Refuses a text that is not JSON or lacks an `Entries` object (mechanism:
+//!   `Enum::Refused` returned from `Fn`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The cache is the only local statement of what a construction could execute.
-//! Reading it as data - rather than listing directories - is what lets a
-//! resolution distinguish "Node 24" from "Node 24.22.3".
+//! - Skips a key that is not exactly three `/`-separated segments with `NODE`
+//!   in the middle, a value that is not a string, and a segment that is not a
+//!   `u32` major; a skipped key is not an error.
+//! - Does not read the file; the caller supplies the cache text.
+//! - Does not record an artifact digest; the value is a version string.
 //!
-//! ## What it refuses
-//!
-//! - A directory listing: the key states a major, the value states the patch.
-//! - A missing cache: absent or malformed is a refusal, not an empty result.
+//! Because: the cache is the only local statement of what a construction could
+//! execute, and reading it as data distinguishes "Node 24" from "Node
+//! 24.22.3".
 
 use super::Project::Entry;
 use crate::Runtime::Error::{Enum, Result::Type};
 
 /// Read every cache entry.
+///
+/// # Errors
+///
+/// Returns `Enum::Refused` when `Text` is not JSON or has no `Entries` object.
 pub fn Fn(Text:&str, Path:&str) -> Type<Vec<Entry::Struct>> {
 	let Value:serde_json::Value =
 		M!(Take_Ok(serde_json::from_str(Text), Each, Each, {

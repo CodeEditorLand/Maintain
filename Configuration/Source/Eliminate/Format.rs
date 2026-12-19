@@ -1,31 +1,34 @@
 //! # Eliminate::Format: render a reformatted file in the repository's style
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The two steps the repository's Rust format pass runs: the blank-line rule
-//! (`Format::Blank::Rust`) first, then `rustfmt` with the Land
-//! `rustfmt.toml` on standard input.
+//! - `Fn(Source:&str) -> Option<String>`: apply `Format::Blank::Rust::Transform`
+//!   to `Source`, then pipe the result through `rustfmt --edition 2024
+//!   --config-path <LandRoot>/rustfmt.toml --emit stdout` in the Land root,
+//!   returning the formatted text only on exit code 0 with non-empty stdout.
+//! - `MUST` read the config from the Land root's `rustfmt.toml` (mechanism:
+//!   `Runtime::Root::Fn`).
+//! - Refuses a missing root, a non-UTF-8 config path, a missing `rustfmt`, a
+//!   non-zero exit and empty stdout by returning `None` (mechanism: `Option`/
+//!   `?` and `match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `prettyplease` is the renderer the AST transform produces, and it has no
-//! style configuration. The tree already has one formatter and one order -
-//! blanks first, then `rustfmt`, so `rustfmt` decides where a blank survives -
-//! and piping the inlined text through the same two steps keeps a rewritten
-//! file indistinguishable from a formatted one and keeps `--Reformat` usable
-//! over Land without a follow-up formatting pass.
+//! - Returns `None` rather than an error; the caller keeps the inlined text.
+//! - Does not fall back to `prettyplease` or a different formatter.
 //!
-//! ## What it refuses
-//!
-//! - A missing formatter: `None` leaves the inlined text in place.
-//! - A failed format: `None` leaves the inlined text in place.
-//! - A guessed config: the config is the Land root's `rustfmt.toml`, and
-//!   without a root there is no formatting.
+//! Because: the tree has one formatter and one order - blanks first, then
+//! `rustfmt` - and piping the inlined text through the same two steps keeps a
+//! rewritten file indistinguishable from a formatted one.
 
 use crate::Runtime::Command::Pipe;
 
 /// Format `Source` with the Land blank rule and `rustfmt.toml`, or return
 /// `None`.
+///
+/// Returns `None` when the Land root cannot be resolved, the config path is
+/// not UTF-8, `rustfmt` cannot run, or its exit code is non-zero or its
+/// output is empty.
 pub fn Fn(Source:&str) -> Option<String> {
 	let Root = crate::Runtime::Root::Fn().ok()?;
 

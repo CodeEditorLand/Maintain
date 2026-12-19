@@ -1,20 +1,17 @@
-//! # Derive::IPC::Project::Cancellation: whether the call site carries a token
+//! # Derive::IPC::Project::Cancellation: whether a call carries a token
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One fact: whether any parameter of the operation is a cancellation token.
+//! - `Cancellation`: whether one call site has a parameter whose type names a
+//!   cancellation token (`ExplicitToken`).
+//! - `MUST NOT` infer a token from a parameter's name: `Extract` sets
+//!   `ExplicitToken` from the parameter type text (mechanism:
+//!   `Type.contains("CancellationToken")` in `Extract`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Cancellation semantics differ per transport, and a consumer that assumes a
-//! token exists where the source has none invents an obligation. Recording the
-//! call site's own shape keeps that difference visible.
-//!
-//! ## What it refuses
-//!
-//! - An inherited assumption: the fact describes this call site, not the
-//!   protocol family.
-//! - A token by name similarity alone: the parameter's type is what is read.
+//! - Describes this call site only, not the protocol family.
+//! - Does not name the token parameter or describe cancellation semantics.
 
 use serde::{Deserialize, Serialize};
 

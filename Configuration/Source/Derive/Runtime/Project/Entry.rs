@@ -1,21 +1,19 @@
 //! # Derive::Runtime::Project::Entry: one acquired runtime
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A single cache entry: the architecture, the major-version directory it lives
-//! under, and the exact version the download actually installed.
+//! - `Struct`: one cache entry: `Arch`, the major-version directory `Major`,
+//!   and the exact installed `Version` without its leading `v`.
+//! - `MUST` carry the exact installed version, not the directory's major
+//!   (mechanism: separate `Major` and `Version` fields).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The directory name states a major; the version states a patch. SideCar's
-//! cache is keyed by the first, so only the second can answer whether a pinned
-//! requirement is satisfied.
+//! - Does not claim an artifact digest; the cache records a version string.
+//! - Does not describe what is available; an entry is what is on disk.
 //!
-//! ## What it refuses
-//!
-//! - A digest claim: the cache records a version string, not an artifact
-//!   digest.
-//! - A "latest" reading: the entry is what is on disk, not what is available.
+//! Because: the directory name states a major and the version states a patch,
+//! and only the second can answer whether a pinned requirement is satisfied.
 
 use serde::{Deserialize, Serialize};
 

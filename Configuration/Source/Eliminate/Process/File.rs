@@ -1,29 +1,31 @@
 //! # Eliminate::Process::File: one file, read, transformed, written
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One file's pass: read it, hand it to the inliner, count the bindings that
-//! disappeared, format the result with the Land `rustfmt.toml` when
-//! `--Reformat` asked for it, and write it back unless this is a dry run.
+//! - `Fn(FilePath:&Path, Options:&Options::Struct) -> Result::Type<(Stats::Struct, Option<String>)>`:
+//!   read the file, run the byte-preserving inliner (`TypeScript::Fn` for a
+//!   script extension, `Transform::Preserve::Counted` otherwise), format the
+//!   result when `Options.Reformat` is true, and write it back unless
+//!   `Options.DryRun` is true; the answer is this file's contribution and, on
+//!   a dry run, the preview text.
+//! - `MUST` stamp the file path onto a parse error (mechanism: `map_err`).
+//! - `MUST NOT` print anything (mechanism: no output in this file; `Run`
+//!   prints).
+//! - `MUST NOT` write on a dry run (mechanism: `match Options.DryRun`).
+//! - Refuses an unreadable file, a parse failure and a write failure
+//!   (mechanism: `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A parse failure has no path of its own, so the caller stamps the file it
-//! was reading onto the error. The transform reports how many bindings it
-//! removed, and that count is what the totals sum.
+//! - Counts `FilesModified: 1` and `FilesProcessed: 0`; `Run` owns the
+//!   processed count.
+//! - Returns an empty contribution and `None` when the transform made no
+//!   change.
+//! - A missing formatter or failed format leaves the inlined text in place
+//!   (mechanism: `Take_Some_Or`).
 //!
-//! The byte-preserving inliner is the engine for both modes: its edits keep
-//! the author's comments, which an AST renderer drops. `--Reformat` then
-//! hands the inlined text to the repository formatter instead of rendering
-//! the AST through `prettyplease`.
-//!
-//! ## What it refuses
-//!
-//! - A write on a dry run: the transformed text is logged, not stored.
-//! - An unstamped parse error: the file name is always attached.
-//! - A changed file that is not counted: a write implies `FilesModified`.
-//! - A non-repository style on `--Reformat`: the rendered text is passed
-//!   through the Land `rustfmt.toml` before it is previewed or written.
+//! Because: the byte-preserving inliner keeps the author's comments, which an
+//! AST renderer drops, and the caller owns the printed order.
 
 use std::{fs, path::Path};
 
@@ -32,6 +34,11 @@ use std::{fs, path::Path};
 /// The answer is what this file contributed, and - on a dry run - the text it
 /// would have written. Nothing is printed here: the pass runs on the pool, so
 /// the driver owns the order a reader sees.
+///
+/// # Errors
+///
+/// Returns `Err` when the file cannot be read, the inliner fails (a parse
+/// failure is stamped with `FilePath`), or the write fails.
 pub(super) fn Fn(
 	FilePath:&Path,
 

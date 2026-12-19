@@ -1,48 +1,64 @@
 //! # Derive::Editor::Lower: one TypeScript construct into IR, or a refusal
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The lowering vocabulary and nothing else: `return`, `if`/`else`, a block,
-//! `const`/`let` bindings, member access, parameter and local reads, `this`,
-//! booleans, integers, the eight comparisons, `&&`, `||`, `+`, `-`, `*`,
-//! JavaScript's `| 0` integer coercion, `Math.max`, `new Type(..)`, a call to a
-//! realised static operation, and a call to a realised instance operation on
-//! the receiver. Every other node is refused with the reason a reader needs.
+//! - `Block(Nodes, Scope) -> Result<Vec<Instruction>, Refusal>`: lowers a
+//!   statement list in order, copying the scope so an inner block inherits
+//!   names and returns none of its own, and marks a `Let` mutable when a later
+//!   statement assigns it.
+//! - `One(Node, Scope) -> Result<Vec<Instruction>, Refusal>`: lowers one
+//!   statement into zero or more instructions.
+//! - `Value_(Node, Scope) -> Result<Expression, Refusal>`: lowers one
+//!   expression into an `Expression`.
+//! - `Refusal`: the reason one construct was not lowered; `Refusal::New`
+//!   constructs one.
+//! - `Scope`: the names and types one body may refer to, including parameters,
+//!   locals, realised operations, signatures, known types, owner and return
+//!   type.
+//! - `MUST` lower only the closed vocabulary: `return` (with a value),
+//!   `if`/`else`, `while`, `for`, blocks, variable bindings (`const`, `let`,
+//!   `var`), assignments and increments to locals declared in the same block,
+//!   `push`, member and optional-narrowed access, `length`, parameter and
+//!   local reads, `this`, booleans, integers, strings, template literals,
+//!   object literals, arrow closures, the eight comparisons, `&&`/`||`,
+//!   `+`/`-`/`*`, `| 0`, `Math.max`/`Math.min`, `new Type(..)`, calls to
+//!   realised static operations, calls to realised instance operations on the
+//!   receiver, and invocation of a callback parameter.
+//! - `MUST` refuse an unknown identifier, an unknown callee, `/`, a non-numeric
+//!   `+`, a wrong-arity `new` and any construct outside the vocabulary rather
+//!   than approximating it (mechanism: `Result<_, Refusal>`).
+//! - `MUST` keep arithmetic domain-aware: unsigned addition and subtraction
+//!   saturate, and mixed `U32`/`I32` operands are refused (mechanism:
+//!   `Combine`).
+//! - `MUST` mark a local or parameter mutable only when the body writes it
+//!   (mechanism: `Assigned_` and `Mutated`).
+//! - `MUST NOT` emit a fallback arm: every unsupported construct returns a
+//!   `Refusal` naming the construct (mechanism: `match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A lowerer that guesses is worse than one that fails, because a guessed
-//! translation compiles and then disagrees with the reference silently.
-//! Keeping the vocabulary closed and the refusal explicit is what makes
-//! the parity harness meaningful: a red test means the lowering is wrong,
-//! never that a node was invented.
+//! - Does not lower destructuring, compound assignment, property assignment,
+//!   division, `return` without a value, block-bodied arrow functions or unary
+//!   operators other than `!`.
+//! - Does not reject `var`: every variable declaration is lowered as a
+//!   block-local binding and hoisting is not modelled.
+//! - Does not resolve named or generic arrow-parameter annotations; only
+//!   primitive annotations are read, and an unannotated parameter is `Any`.
+//! - Does not resolve a type graph: types come only from `Scope::Known` and the
+//!   selected operation signatures.
+//! - Does not guarantee generated Rust compiles; it emits IR only for the
+//!   lowered vocabulary.
 //!
-//! ## Why the scope carries types
+//! Because: `+` is addition or string concatenation and `-` differs by
+//! signedness, so the scope maps every known name to its projected type.
 //!
-//! `+` is addition or string concatenation, and `-` on an unsigned domain is
-//! not `-` on a signed one. Both decisions need the operand's projected type,
-//! so the scope maps every name it knows to the type the projection gave it.
-//! A type the scope cannot name refuses the operation; it is never assumed
-//! numeric.
-//!
-//! ## What it refuses
-//!
-//! - An unknown identifier: a name that is neither a parameter of the member
-//!   being lowered nor a local bound earlier in its own block is refused,
-//!   rather than becoming a free variable the consumer would have to resolve.
-//! - An unknown callee: a call is lowered only when its target is an operation
-//!   this projection actually realised.
-//! - `/`: JavaScript division is floating point; an integer lowering would
-//!   silently disagree with the reference.
-//! - `+` where an operand is not provably numeric.
-//! - `var`: it hoists, and the vocabulary has no hoisting rule.
-//! - `new` on a type other than the selected one, or with the wrong arity.
-//! - Any node outside the table above, with its construct named.
-//!
-//! Implementation detail: `Block`, `One`, `Bind`, `Value_`, `Construct`,
-//! `Binary_`, `Combine`, `Compare`, `Logic_`, `Call_`, `Method_`,
-//! `Intrinsic_`, `Argument_` and `TypeOf` are the whole vocabulary; there is
-//! no fallback arm that emits something approximate.
+//! Cohesive mechanism: `Refusal`, `Scope`, `Block`, `One` and `Value_` are the
+//! lowering vocabulary; the private helpers (`Assigned_`, `Bind`, `Declared`,
+//! `Assign`, `For_`, `Update_`, `Conditional`, `Construct`, `Record`,
+//! `Coerce`, `Template_`, `Unary_`, `Promote`, `Binary_`, `Integer`, `Call_`,
+//! `Method_`, `Intrinsic_`, `Argument_`, `Compare`, `Logic_` and `Combine`)
+//! and `Scope`'s private methods serve that vocabulary and splitting them
+//! would scatter the refusal rules.
 
 use std::collections::BTreeSet;
 
@@ -306,6 +322,10 @@ fn Combine(Left:&str, Right:&str) -> Result<&'static str, Refusal> {
 ///
 /// The scope is copied, not mutated: an inner block inherits the names its
 /// parent had reached and returns none of its own.
+///
+/// # Errors
+///
+/// Returns a `Refusal` when any statement is outside the vocabulary.
 pub fn Block(
 	Nodes:&[ast::Statement<'_>],
 
@@ -370,6 +390,11 @@ fn Assigned_(Nodes:&[Instruction], Into:&mut BTreeSet<String>) {
 }
 
 /// Lower one statement into zero or more instructions.
+///
+/// # Errors
+///
+/// Returns a `Refusal` when the statement or one of its expressions is outside
+/// the vocabulary.
 pub fn One(
 	Node:&ast::Statement<'_>,
 
@@ -473,7 +498,7 @@ pub fn One(
 	}
 }
 
-/// Lower one `const` or `let` declaration into one binding per declarator.
+/// Lower one variable declaration into one binding per declarator.
 fn Bind(
 	Declarations:&[ast::VariableDeclarator<'_>],
 
@@ -762,6 +787,11 @@ fn Conditional(
 }
 
 /// Lower one expression.
+///
+/// # Errors
+///
+/// Returns a `Refusal` when the expression is outside the vocabulary or an
+/// operand type cannot be named in this scope.
 pub fn Value_(
 	Node:&ast::Expression<'_>,
 
@@ -1068,9 +1098,9 @@ fn Record(
 
 /// Coerce a value to the operation's declared result domain.
 ///
-/// A `number` result is `I32`; an expression that produced `U32` - the
-/// subtraction of two coordinates, say - reaches it through the same
-/// `ToInt32` the source's own `| 0` names.
+/// Promotes a non-optional value to `Some` when the declared result is
+/// optional, and wraps a `U32` or `Number` value in `Int32Coerce` when the
+/// declared result is `I32`.
 fn Coerce(Value:Expression, Scope:&Scope) -> Expression {
 	// A value reaching an optional result is promoted exactly as an optional
 	// parameter promotes at the call: TypeScript lets `Range` flow into
@@ -1353,7 +1383,8 @@ fn Integer(Value:f64) -> Result<i64, Refusal> {
 	}
 }
 
-/// Lower one call: an intrinsic, a static operation, or a method on `this`.
+/// Lower one call: a callback invocation, an intrinsic, a static operation,
+/// or a method on `this`.
 fn Call_(
 	Call:&ast::CallExpression<'_>,
 
@@ -1483,7 +1514,7 @@ fn Method_(
 	Ok(Expression::Method { Argument, Name:Name.to_string() })
 }
 
-/// Lower one qualified intrinsic.
+/// Lower one qualified intrinsic: `Math.max` or `Math.min`.
 fn Intrinsic_(
 	Call:&ast::CallExpression<'_>,
 

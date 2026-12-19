@@ -1,21 +1,23 @@
 //! # Eliminate::Options: the knobs of one inlining pass
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Where to look, what to select, how large an initialiser may be, and the
-//! four switches that decide how much of a file is rewritten.
+//! - `Struct`: the resolved arguments of one inlining pass: `Path`, `Glob`,
+//!   `MaxSize` and the four switches `InlineComments`, `DryRun`, `Verbose`
+//!   and `Reformat`.
+//! - `Struct::Default() -> Struct`: `Path` `.`, `Glob` from `Fallback::Glob`,
+//!   `MaxSize` from `Fallback::Size`, and every switch `false`.
+//! - `MUST` keep every field name PascalCase (mechanism: crate-level
+//!   `non_snake_case` allowance).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The transform reads no command line: it receives this value, so one
-//! resolution decides the whole pass and the pipeline stays a pure function
-//! of its input.
+//! - Does not read a command line; `CLI::Eliminate` parses the flags and
+//!   fills this value.
+//! - Does not validate `Path`, `Glob` or `MaxSize`.
 //!
-//! ## What it refuses
-//!
-//! - A second default site: `Default` and `Fallback` state each value once.
-//! - A lowercase field: every name is PascalCase.
-//! - A guessed target: the path and the glob are stated by the caller.
+//! Because: the transform receives this value, so one resolution decides the
+//! whole pass and the pipeline stays a pure function of its input.
 
 use std::path::PathBuf;
 

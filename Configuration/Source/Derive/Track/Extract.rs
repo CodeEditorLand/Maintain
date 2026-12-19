@@ -1,29 +1,41 @@
 //! # Derive::Track::Extract: the dispatcher and its domains, read structurally
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads `CreateEffectForRequest.rs` for the ordered `Try!` sequence, then each
-//! domain module for the predicate its `Matches` states and the operations its
-//! `CreateEffect` implements.
+//! - `Fn(Root:&Path) -> Result<Vec<Domain::Struct>, Vec<String>>`: read the
+//!   dispatcher at `Root` with `.rs` appended for the ordered
+//!   `Try!`/`TryDeclining!` sequence, then each `<Root>/<Name>.rs` for the
+//!   predicate its `Matches` states and the operations its `CreateEffect`
+//!   implements, returning one `Domain::Struct` per domain in dispatcher
+//!   order.
+//! - `Compare(Domains:&[Domain::Struct]) -> Vec<Selection::Struct>`: for each
+//!   domain, compare the exact methods its predicate claims with the
+//!   operations its handler implements and report `Unimplemented` and
+//!   `Unclaimed`.
+//! - `MUST` assign `Order` from the domain's position in the dispatcher
+//!   sequence (mechanism: enumeration index in `Fn`).
+//! - `MUST` read only the outer `match` on `MethodName` (mechanism: `Find`).
+//! - Refuses a missing dispatcher `Fn`, a missing `Try!` sequence, a missing
+//!   `Matches` or `CreateEffect`, an unreadable or unparseable file, and a
+//!   pool error (mechanism: `Result<_, Vec<String>>`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The dispatcher's behaviour is the interaction of three lists, and reading
-//! them by eye is how they drifted. Parsing the outer match on the method name
-//! gives the implemented set exactly; reading the predicate gives the claimed
-//! set; the `Try!` order gives precedence. `Compare` then states the two
-//! disagreements the dispatcher can act on.
+//! - Reads top-level function declarations only; a nested match inside a
+//!   handler cannot become an external operation.
+//! - A `Matches` body with no `match` is classified from its last expression
+//!   only; an unclassified form becomes `Other`, never a prefix.
+//! - Does not repair a discrepancy; `Compare` reports it.
+//! - `Root` is the dispatcher path without its `.rs` extension; the child
+//!   modules are read beside it as `<Root>/<Name>.rs`.
 //!
-//! ## What it refuses
+//! Because: the dispatcher's behaviour is the interaction of three lists, and
+//! parsing them gives the implemented set, the claimed set and the precedence
+//! exactly.
 //!
-//! - A textual scan: only the outer `match MethodName` is read, so a nested
-//!   handler-internal match cannot be mistaken for an external operation.
-//! - A widened predicate: an unclassified form becomes `Other`, never a prefix.
-//! - A silent miss: a missing function or file is an error naming what was
-//!   looked for.
-//!
-//! Implementation detail: `Order`, `Function`, `Find`, `Forms`, `Patterns`,
-//! `IsMethod`, `Literal` and `Text` are used by `Fn` and `Compare` alone.
+//! Implementation detail: `Module`, `Accepts`, `Read`, `Order`, `Function`,
+//! `Find`, `Forms`, `ExprForms`, `Arms`, `Patterns`, `IsMethod`, `Literal` and
+//! `Text` are used by `Fn` and `Compare` alone.
 
 use std::path::Path;
 
@@ -32,6 +44,13 @@ use syn::{Expr, File, Item, Lit, Pat, Stmt};
 use super::Project::{Domain, Predicate, Selection};
 
 /// Read one Track dispatcher and its domain modules.
+///
+/// # Errors
+///
+/// Returns `Err(Vec<String>)` naming what was missing or unparseable when the
+/// dispatcher or a domain file cannot be read or parsed, when the dispatcher
+/// lacks `Fn` or a `Try!` sequence, when a domain lacks `Matches` or
+/// `CreateEffect`, or when the pool reports an error.
 pub fn Fn(Root:&Path) -> Result<Vec<Domain::Struct>, Vec<String>> {
 	let Dispatcher = Root.with_extension("rs");
 
@@ -52,9 +71,8 @@ pub fn Fn(Root:&Path) -> Result<Vec<Domain::Struct>, Vec<String>> {
 	) {
 		Ok(Done) => Done,
 
-		// The pool reports its own failure - a panicking worker - in its own
-		// vocabulary; this pass reports every failure as a line a reader can
-		// act on, so the cause is carried across as one.
+		// A pool error, if the work reports one, is carried across as a single
+		// message line.
 		Err(Cause) => return Err(vec![Cause.to_string()]),
 	};
 
@@ -180,7 +198,7 @@ fn Read(Path:&Path) -> Result<File, Vec<String>> {
 	}
 }
 
-/// The `Try!` sequence, in source order.
+/// The `Try!`/`TryDeclining!` sequence, in source order.
 fn Order(Source:&File) -> Result<Vec<String>, Vec<String>> {
 	let Function = M!(Take_Some_Or(Function(Source, "Fn"), Each, {
 		return Err(vec!["the dispatcher has no `Fn` function".to_string()]);

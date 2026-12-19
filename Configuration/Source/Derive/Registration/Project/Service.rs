@@ -1,21 +1,24 @@
 //! # Derive::Registration::Project::Service: one service registration
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A `registerSingleton(Service, Implementation, InstantiationType.X)` call,
-//! reduced to the three facts it states.
+//! - `Struct`: one registration reduced to four facts: `Service`,
+//!   `Implementation`, `Lifecycle` and `Kind`.
+//! - `MUST` keep `Kind` distinct: `Singleton` for `registerSingleton`,
+//!   `Collection` for `services.set` (mechanism: field set by `Extract`).
+//! - Refuses a resolved instance and a guessed lifecycle: a first or second
+//!   argument that is not a name yields no record, and `Lifecycle` is
+//!   `Unspecified` when a singleton states none (mechanism: `Option`/`return`
+//!   in `Extract::Record`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The dependency-injection graph is the boundary Land wants to intervene at.
-//! A registration is the edge: a contract, the implementation that satisfies
-//! it, and when the container creates it. None of that requires reading the
-//! implementation's behaviour.
+//! - Does not say what the implementation does; a registration states intent,
+//!   not instantiation.
+//! - Does not validate `Lifecycle` against the container's allowed values.
 //!
-//! ## What it refuses
-//!
-//! - A resolved instance: this is the registration, not an instantiation.
-//! - A guessed lifecycle: an argument that does not name one yields no record.
+//! Because: the dependency-injection graph is the boundary Land intervenes
+//! at, and a registration is its edge.
 
 use serde::{Deserialize, Serialize};
 
@@ -28,10 +31,12 @@ pub struct Struct {
 	/// The implementing class, or the instance bound directly.
 	pub Implementation:String,
 
-	/// When the container creates it: `Eager`, `Delayed` or `Singleton`.
+	/// When the container creates it: the last segment of the third argument
+	/// (e.g. `Eager`, `Delayed`, `Singleton`), `Instance` for a `services.set`
+	/// binding, or `Unspecified` when a `registerSingleton` states none.
 	pub Lifecycle:String,
 
 	/// How the binding was made: `Singleton` for `registerSingleton`,
-	/// `Collection` for a `services.set(...)` binding.
+	/// `Collection` for a `services.set` binding.
 	pub Kind:String,
 }

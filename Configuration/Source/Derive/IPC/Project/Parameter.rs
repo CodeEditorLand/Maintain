@@ -1,22 +1,17 @@
 //! # Derive::IPC::Project::Parameter: one argument, in the source's own words
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A parameter's position, its type as the annotation writes it, and whether
-//! the call must supply it.
+//! - `Parameter`: one argument's `Index`, its `Type` as the annotation writes
+//!   it, and whether the call must supply it (`Required`).
+//! - `MUST` keep the annotation text verbatim and the argument position in
+//!   `Index` (mechanism: `String` and `u32` fields).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Parameter order is the wire contract, and the type is what a consumer's
-//! projection must accept. Carrying the annotation text rather than a lowered
-//! type keeps a construct this vocabulary cannot name visible instead of
-//! silently collapsing it.
-//!
-//! ## What it refuses
-//!
-//! - A default value: a parameter with one is still required by the wire; the
-//!   record states the call contract, not the caller's convenience.
-//! - A lowered name: the type is the source's spelling.
+//! - Does not record a default value; `Required` reflects only the source's
+//!   optional marker.
+//! - Does not record a parameter name.
 
 use serde::{Deserialize, Serialize};
 

@@ -1,36 +1,36 @@
 //! # Derive::Editor::Project: the behavioural IR a consumer reads
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The owned, serializable representation of one selected source module:
-//! source identity, the selected type, its fields, and one entry per
-//! member with either a lowered body or an explicit refusal.
+//! - `Schema`: the wire schema string `"Land.BehaviouralIR/0"` these records
+//!   are written against.
+//! - `Projection` and its nested records form one owned, serializable
+//!   representation of a selected source module: source identity, selected
+//!   types, fields, operations, lowered bodies or `Unsupported` reasons, and
+//!   diagnostics.
+//! - `MUST` own every field: no `&str` borrowed from the source text or OXC
+//!   arena appears here (mechanism: `String`/`Vec` fields).
+//! - `MUST NOT` omit a member silently: a refused member keeps its place with
+//!   `Unsupported` set (mechanism: `Operation::Unsupported`).
+//! - `MUST` record a TypeScript `number` decision and any interface collapse
+//!   in `Diagnostic::Note` (mechanism: `Extract`'s notes).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The consumer must never see an OXC arena, a `&str` borrowed from the
-//! source text, or a TypeScript node kind. Everything here is owned, and
-//! every name is the upstream name, so a reader can find it in the source
-//! and the consumer can re-spell it once for itself.
+//! - Does not provide the consumer's reading types: consumers declare their
+//!   own and rely on the wire format's bytes.
+//! - Does not resolve types: fields and parameters carry the names `Extract`
+//!   declared.
+//! - Does not include a separate kind discriminator between a class and an
+//!   enum: `Field` versus `Variant` is the discriminator.
 //!
-//! The consumer declares its own reading types rather than importing
-//! these. That is deliberate: the consumer's build-time closure must stay
-//! free of this crate, which depends on OXC, and `Common` - the only
-//! crate both sides share - depends on Tauri and Tokio and is far too
-//! heavy for a procedural macro. A wire format's contract is its bytes,
-//! not a shared Rust type.
+//! Because: the consumer's build-time closure must stay free of this
+//! OXC-dependent crate, so the wire format's contract is its bytes.
 //!
-//! ## What it refuses
-//!
-//! - A borrowed field: every `String` here is owned, so a projection outlives
-//!   the parse.
-//! - A silent omission: a member that could not be lowered keeps its place with
-//!   `Unsupported` set to the reason.
-//! - A guessed type: a TypeScript `number` reaches the projection as the domain
-//!   `Extract` declared, and that declaration is recorded in
-//!   `Diagnostic::Note`.
-//!
-//! Schema index: `Project` declares `Land.BehaviouralIR/0`.
+//! Cohesive mechanism: `Projection` and its nested records (`SourceIdentity`,
+//! `Module`, `Type`, `Field`, `Parameter`, `Operation`, `Instruction`,
+//! `Expression` and the enums) form one serialized schema; splitting them
+//! would scatter the wire shape.
 
 use serde::{Deserialize, Serialize};
 
@@ -169,9 +169,9 @@ pub struct Type {
 
 	/// The upstream superclass, when the class declares one.
 	///
-	/// Inheritance is not modelled yet: a subclass is projected with its own
-	/// members only. Recording the superclass is what makes that visible to a
-	/// reader instead of leaving a struct that looks complete and is not.
+	/// A subclass's state is flattened into `Field` and inherited instance
+	/// operations are emitted as `Delegate` forwarders; this field records
+	/// the base name.
 	#[serde(default)]
 	pub Extends:Option<String>,
 
@@ -181,7 +181,7 @@ pub struct Type {
 	/// Every member of the upstream class, lowered or refused.
 	pub Operation:Vec<Operation>,
 
-	/// Three digests over this projection, so a consumer can tell which kind
+	/// Four digests over this projection, so a consumer can tell which kind
 	/// of change invalidated it.
 	#[serde(default)]
 	pub Fingerprint:Fingerprint,
@@ -222,10 +222,10 @@ pub struct Service {
 	pub Contract:String,
 }
 
-/// Three digests over one projection, so invalidation can be scoped.
+/// Four digests over one projection, so invalidation can be scoped.
 ///
 /// A comment change must not invalidate a generated executable; a comparison
-/// change must. One digest cannot tell those apart, so there are three. They
+/// change must. One digest cannot tell those apart, so there are four. They
 /// are deliberately not a Salsa revision: this is the durable fact a later
 /// Salsa session would compare against, not the session itself.
 #[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
@@ -479,9 +479,9 @@ pub enum Expression {
 		Name:String,
 	},
 
-	/// Read one of this operation's parameters.
+	/// Read a parameter or a local bound earlier in the block.
 	Local {
-		/// The parameter name, in upstream spelling.
+		/// The name, in upstream spelling.
 		Name:String,
 	},
 
@@ -500,7 +500,7 @@ pub enum Expression {
 		Value:i64,
 	},
 
-	/// The absent value: `null`.
+	/// The absent value: `null` or `undefined`.
 	Null,
 
 	/// A string constant.
@@ -528,13 +528,12 @@ pub enum Expression {
 		Field:Vec<RecordField>,
 	},
 
-	/// Subtract or multiply two numbers.
+	/// Arithmetic on two numbers: `+`, `-` or `*` in the signed or unsigned
+	/// domain.
 	///
-	/// `+` is not here: in TypeScript it is also string concatenation, and
-	/// a lowerer that cannot tell them apart would emit a Rust type error
-	/// inside generated code instead of a refusal. `/` is not here either:
-	/// JavaScript division is floating point and an integer lowering would
-	/// silently disagree.
+	/// String `+` becomes `Concat` instead. `/` is not here: JavaScript
+	/// division is floating point and an integer lowering would silently
+	/// disagree.
 	Arithmetic {
 		/// Which operation.
 		Operator:Arithmetic,
@@ -548,7 +547,7 @@ pub enum Expression {
 
 	/// Coerce a number to a signed 32-bit integer: `value | 0`.
 	///
-	/// For a value already in the `U32` domain this is exactly
+	/// For a value in the `U32` or `Number` domain this is exactly
 	/// JavaScript's `ToInt32`, which is why the consumer can lower it to
 	/// `as i32` rather than reimplementing the coercion.
 	Int32Coerce {
@@ -686,7 +685,7 @@ pub enum Expression {
 		Argument:Vec<Expression>,
 	},
 
-	/// Construct the selected type from its fields: `new Type(..)`.
+	/// Construct a carried type from its fields: `new Type(..)`.
 	///
 	/// The arguments map onto the projected field order, because that is the
 	/// only mapping the projection can prove: the upstream constructor assigns
@@ -714,13 +713,13 @@ pub struct RecordField {
 /// An arithmetic operation the consumer has a lowering for.
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Arithmetic {
-	/// `a + b` over signed operands.
+	/// `a + b` over signed or literal operands.
 	Add,
 
-	/// `a - b` over signed operands.
+	/// `a - b` over signed or literal operands.
 	Subtract,
 
-	/// `a * b` over signed operands.
+	/// `a * b` over either numeric domain.
 	Multiply,
 
 	/// `a + b` over unsigned operands, saturating at the domain edge.
@@ -781,13 +780,15 @@ pub enum Logic {
 /// What the producer managed to do with one module.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Diagnostic {
-	/// How many symbols the producer saw.
+	/// How many symbols the producer saw (fields, operations, variants or
+	/// one service).
 	pub Symbol:usize,
 
-	/// How many operations reached a lowered body.
+	/// How many symbols were supported (lowered operations, variants or the
+	/// service).
 	pub Supported:usize,
 
-	/// How many operations were refused, each with its reason.
+	/// How many operations were refused; their reasons are in `Note`.
 	pub Unsupported:usize,
 
 	/// Everything a reader needs to judge the projection, in order.

@@ -1,21 +1,23 @@
 //! # Eliminate::Error: every way an inlining pass fails
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A closed enum of the three failures a pass can produce: the disk, a file
-//! that does not parse, and a glob that does not compile.
+//! - `Enum`: the closed set of failures: `IO`, `Parse`, `Script` and
+//!   `GlobPattern`.
+//! - `MUST` keep each conversion's source error (mechanism: `#[from]` on
+//!   `IO` and `GlobPattern`; `Source` fields on `Parse` and `Script`).
+//! - `MUST` name the file in `Parse` and `Script` (mechanism: `Path` field
+//!   and `#[error(...)]` format); `IO` and `GlobPattern` carry the library
+//!   error.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The transform walks a tree and writes files back, so a failure has to say
-//! which file and which stage stopped it. One enum keeps the list closed and
-//! lets `?` convert each library error once.
+//! - Does not classify a failure beyond the four variants.
+//! - Does not report which inlining stage failed beyond the variant.
 //!
-//! ## What it refuses
-//!
-//! - A string error: every variant names the layer that failed.
-//! - A swallowed cause: each conversion keeps the source error.
-//! - A panic as control flow: a failure is a value.
+//! Because: the transform walks a tree and writes files back, so a failure
+//! has to say which file and which stage stopped it; one enum keeps the list
+//! closed and lets `?` convert each library error once.
 
 use thiserror::Error;
 

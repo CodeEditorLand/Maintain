@@ -1,22 +1,20 @@
 //! # Derive::Track::Project::Domain: one domain as the dispatcher sees it
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A domain's name, its order in the `Try!` sequence, the predicate forms its
-//! `Matches` states, and the operations its `CreateEffect` implements.
+//! - `Struct`: one domain's `Name`, its `Order` in the `Try!` sequence from
+//!   zero, the `Predicate` forms its `Matches` states, and the `Operation`
+//!   its `CreateEffect` implements.
+//! - `MUST` keep `Order` as a list position, not a set, because precedence is
+//!   the semantics (mechanism: `Order:u32` field).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Order is part of the behaviour: the first domain whose predicate accepts a
-//! method wins, and a later domain with the right handler is unreachable. The
-//! order therefore belongs in the record beside the predicate it interacts
-//! with.
+//! - Does not merge implemented operations into the predicate's claims.
+//! - Does not record the file the domain was read from.
 //!
-//! ## What it refuses
-//!
-//! - A set: the order is a list, because precedence is the semantics.
-//! - A merged operation list: implemented operations are the handler's, and the
-//!   predicate's claims are separate.
+//! Because: the first domain whose predicate accepts a method wins, and a
+//! later domain with the right handler is unreachable.
 
 use serde::{Deserialize, Serialize};
 

@@ -1,23 +1,30 @@
 //! # Eliminate::Process::Glob: the compiled file matcher
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One glob string compiled into a `GlobSet` the walk tests every candidate
-//! path against.
+//! - `Fn(Pattern:&str) -> Result::Type<GlobSet>`: compile one glob pattern
+//!   into a matcher.
+//! - `MUST` build the matcher once per run (mechanism: `Run` calls this once
+//!   before the walk).
+//! - Refuses an invalid pattern (mechanism: `Result` carrying `globset::Error`
+//!   via `Error::Enum::GlobPattern`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Compiling the pattern once per run is what keeps the walk from parsing it
+//! - Does not walk or match files; `Collect` applies the matcher.
+//! - Does not add a second pattern or negate an entry.
+//!
+//! Because: compiling once per run keeps the walk from parsing the pattern
 //! per file, and a bad pattern is reported before any file is read.
-//!
-//! ## What it refuses
-//!
-//! - A per-file compile: the matcher is built once.
-//! - A swallowed pattern error: the glob library's error is carried out.
 
 use globset::{GlobSet, GlobSetBuilder};
 
 /// Compile one pattern into a matcher.
+///
+/// # Errors
+///
+/// Returns `Err` when the pattern is not a valid glob, as reported by
+/// `globset`.
 pub(super) fn Fn(Pattern:&str) -> crate::Eliminate::Result::Type<GlobSet> {
 	let mut Builder = GlobSetBuilder::new();
 

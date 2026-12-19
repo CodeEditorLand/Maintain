@@ -1,29 +1,30 @@
 //! # Eliminate::Process::Run: walk the tree and rewrite it
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One run: build the matcher, collect the selected files, transform each
-//! one, and accumulate the totals.
+//! - `Fn(Root:&Path, Pattern:&str, Options:&Options::Struct) ->
+//!   Result::Type<Stats::Struct>`: compile the matcher, collect the selected
+//!   files, run `File::Fn` on each over `Runtime::Pool::Each`, print the
+//!   per-file `--Verbose` lines and dry-run previews in discovery order, and
+//!   return the summed totals.
+//! - `MUST` process every collected path and count it once (mechanism: `zip`
+//!   of `Files` with the pool results).
+//! - `MUST` report the first failure in discovery order (mechanism:
+//!   `Pool::Each`).
+//! - `MUST NOT` let a worker print; this module owns the output order
+//!   (mechanism: `File::Fn` prints nothing).
+//! - Refuses an invalid pattern and any per-file failure (mechanism:
+//!   `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Every selected file is its own document: read, parsed, rewritten and
-//! written back without reading any other. That is what makes the pass
-//! parallel - the files run on the pool, and the report is written here, in
-//! discovery order, so what a reader sees does not depend on which worker
-//! finished first.
+//! - Runs every collected file before reporting a failure; a failed run may
+//!   already have rewritten earlier files in the tree.
+//! - Does not stop on the first failure; the pool collects every result and
+//!   returns the first error in input order.
 //!
-//! A failure still stops the run rather than leaving the tree half rewritten:
-//! the pool returns the results in order and the first failure in that order
-//! is the one reported, which is the file a sequential pass would have named.
-//!
-//! ## What it refuses
-//!
-//! - A skipped file: every collected path is processed and counted.
-//! - A swallowed error: the first failure in discovery order propagates.
-//! - A shared counter: a file reports what it contributed, so no worker touches
-//!   another's totals.
-//! - A worker that prints: the pool owns the work, this module owns the order.
+//! Because: every selected file is its own document, so the pass runs on the
+//! pool and this module prints in discovery order.
 
 use std::path::Path;
 
@@ -32,6 +33,11 @@ use Evidential::Word;
 use crate::Runtime::Report;
 
 /// Discover the files the pattern selects and rewrite each one.
+///
+/// # Errors
+///
+/// Returns `Err` when the pattern does not compile or any file's pass fails;
+/// the first failure in discovery order is returned after every file has run.
 pub fn Fn(
 	Root:&Path,
 

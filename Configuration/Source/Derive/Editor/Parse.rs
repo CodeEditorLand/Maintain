@@ -1,31 +1,27 @@
 //! # Derive::Editor::Parse: one TypeScript text into an owned result
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one parse call, and the boundary that makes it sound: the arena is
-//! created here, OXC parses into it, a caller-supplied visitor reads the
-//! program while the arena is alive, and only the visitor's owned result
-//! leaves. The program is never returned.
+//! - `Visit<Out>::Fn(&self, Program) -> Result<Out, Vec<String>>`: reads the
+//!   borrowed program while the arena is alive and returns owned data.
+//! - `Fn(Text, FilePath, Visitor) -> Result<Out, Vec<String>>`: parses one
+//!   source text and hands the program to a `Visitor:Visit<Out>`, returning
+//!   the visitor's owned result.
+//! - `MUST` keep the arena inside `Fn`: no program or borrow from it escapes
+//!   (mechanism: lifetime of the local `Allocator`).
+//! - Refuses a parse with errors: returns the diagnostics as `Vec<String>`
+//!   and never calls the visitor (mechanism: `Result` and `match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `Element/Rest/Source/Compiler/Parse.rs` extends the program's lifetime
-//! to `'static` with `transmute` and hands the caller both the program and
-//! the allocator. That works only as long as the caller drops them
-//! together, and the compiler cannot check it. A projection that must own
-//! its facts has no reason to accept that risk: the visitor shape states
-//! the rule in the type and needs no `unsafe`.
+//! - Does not return the AST or allocator; only the visitor's owned result
+//!   leaves.
+//! - Does not infer the language beyond the extension table: `.ts`/`.mts`
+//!   map to TypeScript, `.tsx` to TSX, `.mjs`/`.cjs` to their source types,
+//!   `.jsx` to JSX, and `.js` and unknown extensions to `unambiguous`.
 //!
-//! ## What it refuses
-//!
-//! - A parse with errors: the diagnostics are returned as strings and no
-//!   partial program is offered.
-//! - A `'static` program: the arena never outlives this function, so a caller
-//!   cannot smuggle a borrow out of it.
-//! - A guessed language: the extension names the `SourceType`.
-//!
-//! Implementation detail: `Kind` maps a file extension to the source type,
-//! and is used by `Fn` alone.
+//! Cohesive mechanism: `Visit` and `Fn` are the parse boundary; the private
+//! `Kind` helper maps a file extension to the source type for `Fn`.
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::Program;
@@ -39,10 +35,19 @@ use oxc_span::SourceType;
 /// higher-ranked lifetime it cannot name.
 pub trait Visit<Out> {
 	/// Read the program and return owned data.
+	///
+	/// # Errors
+	///
+	/// Returns `Err` with the visitor's diagnostics when the program cannot
+	/// be projected.
 	fn Fn(&self, Program:&Program<'_>) -> Result<Out, Vec<String>>;
 }
 
 /// Parse one source text and hand the program to `Visitor`.
+///
+/// # Errors
+///
+/// Returns `Err` with the parser diagnostics when `Text` does not parse.
 pub fn Fn<Out, Visitor:Visit<Out>>(
 	Text:&str,
 

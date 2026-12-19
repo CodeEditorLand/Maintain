@@ -1,28 +1,24 @@
 //! # Documentation: the rustdoc trees of the Elements
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The context that regenerates one rustdoc tree per Rust Element and one
-//! aggregate tree for the workspace, and the read-only pass that says whether
-//! a tree is current.
+//! - `Schema index`: declares `Header`, `Policy`, `Render`, `Run`, `Scope`,
+//!   `Tree`, `Verb` and `Verify`.
+//! - `MUST` build one rustdoc tree per Rust Element and one aggregate tree
+//!   for the workspace (mechanism: `Scope` and `Render`).
+//! - `MUST` pass `--target-dir` on the argv so a crate's own `Target` setting
+//!   cannot redirect output (mechanism: `Render::Build` argument list).
+//! - `MUST` compare a tree against the active nightly's rustdoc version and
+//!   the current `_headers` policy, not choose a toolchain (mechanism:
+//!   `Verify::Fn`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Each Element publishes its own `Documentation/Rust` repository, and the
-//! workspace publishes the aggregate. Until now that was a shell loop: one
-//! `cargo doc` per crate, a target directory named on each, and a
-//! hand-maintained `_headers` file the build deletes. A loop leaves no verb
-//! for the next session to re-run, no plan to review, and no record of which
-//! tree failed.
+//! - Nothing at this level: declaration file; `Render` owns the build, `Run`
+//!   owns the verb and `Verify` owns the read-only check.
 //!
-//! ## What it refuses
-//!
-//! - A second walk: the Elements are one directory listing, and the aggregate
-//!   is one path.
-//! - A private target directory: `--target-dir` is on the argv, so a crate's
-//!   own `Target` setting is never silently used.
-//! - A toolchain of its own: the active nightly is what the tree pins, and
-//!   `Verify` reads it rather than choosing one.
+//! Because: a shell loop left no verb to re-run, no plan to review and no
+//! record of which tree failed.
 //!
 //! Schema index: `Documentation` declares the documentation context.
 

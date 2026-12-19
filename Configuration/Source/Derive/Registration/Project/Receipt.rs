@@ -1,27 +1,31 @@
 //! # Derive::Registration::Project::Receipt: what the extractor could not read
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Counts for one pass: how many registration-shaped call sites were seen, how
-//! many became records, and how many were left unread.
+//! - `Struct`: one extraction pass over one module: `Candidate` call sites
+//!   seen, `Recognized` sites that produced a record, and `Unsupported` sites
+//!   whose arguments could not be read.
+//! - `MUST` keep `Unsupported` as the difference between `Candidate` and
+//!   `Recognized` (mechanism: `Extract::Receipt`'s `saturating_sub`).
+//! - Refuses a verdict on whether the gap matters and a per-site span: the
+//!   record carries counts only (mechanism: type fields).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! An extractor that silently drops what it cannot understand produces a
-//! dependency graph that looks complete and is not. Recording the difference
-//! makes "no registrations here" distinguishable from "I could not read these".
+//! - Does not attribute an unread site to a file or a byte range.
+//! - Does not say whether an unread registration matters.
 //!
-//! ## What it refuses
-//!
-//! - A verdict: the receipt counts, it does not decide whether the gap matters.
-//! - A guessed span: an unread site is counted, not attributed to a file.
+//! Because: an extractor that silently drops what it cannot understand
+//! produces a graph that looks complete and is not; the counts make "no
+//! registrations here" distinguishable from "I could not read these".
 
 use serde::{Deserialize, Serialize};
 
 /// One extraction pass over one module.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
-	/// Call sites whose callee names a registration function.
+	/// Call sites whose callee is `registerSingleton` or `services.set` on
+	/// `services`.
 	pub Candidate:u32,
 
 	/// Sites that produced a record.

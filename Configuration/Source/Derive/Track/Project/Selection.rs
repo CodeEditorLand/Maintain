@@ -1,23 +1,21 @@
 //! # Derive::Track::Project::Selection: the disagreement, per domain
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! For one domain: what its predicate claims exactly, what its handler
-//! implements, which claims have no handler, and which handlers no claim
-//! reaches.
+//! - `Struct`: for one domain, `Claimed` exact methods, `Implemented`
+//!   operations, `Unimplemented` claims with no handler arm, and `Unclaimed`
+//!   handlers no predicate form reaches.
+//! - `MUST` keep `Unclaimed` computed against every predicate form, not just
+//!   the exact claims (mechanism: `Extract::Accepts`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The dispatcher returns an error when a predicate matches and the handler
-//! does not - so a claim without a handler is a reachable failure, and a
-//! handler without a claim is dead code. Both are findings, and neither is
-//! visible from either file alone.
+//! - Does not decide whether a discrepancy is a defect.
+//! - Does not repair or activate an unreachable handler.
 //!
-//! ## What it refuses
-//!
-//! - A verdict: the record states the discrepancy; whether it is a defect is a
-//!   separate decision.
-//! - A repair: an unreachable handler is reported, never activated.
+//! Because: a claim without a handler is a reachable failure and a handler
+//! without a claim is dead code, and neither is visible from either file
+//! alone.
 
 use serde::{Deserialize, Serialize};
 

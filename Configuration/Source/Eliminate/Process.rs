@@ -1,22 +1,23 @@
 //! # Eliminate::Process: file discovery and per-file rewriting
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The walk: compile the glob into a matcher, collect the files it selects
-//! under the root, and hand each one to the transform, writing the result
-//! back unless the pass is a dry run.
+//! - `Schema index`: declares `Collect` (candidate discovery), `File` (one
+//!   file's pass), `Glob` (matcher compilation) and `Run` (the walk).
+//! - `MUST` read each file once, transform it once and count it once
+//!   (mechanism: `Run` zips the collected paths with the pool results).
+//! - `MUST` write only when the pass is not a dry run (mechanism: `File`
+//!   `match Options.DryRun`).
+//! - `MUST` report the first failure in discovery order (mechanism:
+//!   `Pool::Each`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Matching, discovery and rewriting fail for different reasons, so each is
-//! its own file. The order is the contract: a file is read once, transformed
-//! once and counted once.
+//! - Nothing at this level: declaration file; `Collect` is the only directory
+//!   reader and `Run` owns the totals.
 //!
-//! ## What it refuses
-//!
-//! - A second walk: `Collect` is the only directory reader.
-//! - A silent write: `File` writes only when the pass is not a dry run.
-//! - A hidden failure: the first error stops the run.
+//! Because: matching, discovery and rewriting fail for different reasons, so
+//! each is its own file.
 //!
 //! Schema index: `Process` declares the tree walk.
 

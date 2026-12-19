@@ -1,26 +1,33 @@
 //! # Derive::Run: one projection, end to end
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The verb body: resolve the source and plan paths against the Land
-//! root, read the text, project the named class, print the counts and
-//! notes, and write the plan file unless the run is a dry run.
+//! - `Fn(LandRoot:&Path, Source:&str, Out:&str, Revision:Option<&str>,
+//!   Type:&str, Dependency:&[String], DryRun:bool) -> Type<()>`: resolve
+//!   `Source` and `Out` against `LandRoot`, read the source, extract the named
+//!   class plus its imported and declared dependencies, print the counts, notes
+//!   and per-type fingerprints, and write the JSON plan file unless `DryRun` is
+//!   true.
+//! - `MUST` project declared and auto-discovered dependencies before the
+//!   primary type (mechanism: dependency loop before the primary
+//!   `Extract::Fn`).
+//! - `MUST` record a path relative to `LandRoot` when the source is inside it
+//!   (mechanism: `Record` `strip_prefix`).
+//! - `MUST NOT` write during a dry run; the serialised plan is printed instead
+//!   (mechanism: `match DryRun`).
+//! - Refuses an unreadable source, a malformed `path:Type` dependency, a parse
+//!   failure, a serialisation failure and a write failure (mechanism:
+//!   `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The producer must be runnable on its own, twice, with identical
-//! results, and against a mutated fixture as easily as against upstream.
-//! Keeping the whole interface to one path pair is what makes the mutation
-//! experiment one command rather than one code change.
+//! - Does not resolve a package import; only relative specifiers are followed.
+//! - Does not carry dependency types the primary never names, except
+//!   transitively.
+//! - Does not verify the written plan against a consumer's build.
 //!
-//! ## What it refuses
-//!
-//! - A guessed root: the caller resolves the Land root and passes it.
-//! - A partial write: the plan file is written only after the projection
-//!   succeeded, and never during a dry run.
-//! - An absolute path in the projection: the recorded path is relative to the
-//!   Land root whenever the source is inside it, so a projection is portable
-//!   between checkouts.
+//! Because: the producer must be runnable on its own, twice, with identical
+//! results, and against a mutated fixture as easily as upstream.
 
 use std::{
 	collections::BTreeSet,
@@ -42,6 +49,13 @@ use super::Editor::{
 };
 
 /// Project one module and write its plan file.
+///
+/// # Errors
+///
+/// Returns `Enum::Refused` when the source or a dependency cannot be read or
+/// parse, when a dependency argument is not `path:Type`, when the projection
+/// cannot be serialised or encoded, or when the output directory or plan file
+/// cannot be created or written.
 pub fn Fn(
 	LandRoot:&Path,
 

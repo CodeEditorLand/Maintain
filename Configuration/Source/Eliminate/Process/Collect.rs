@@ -1,27 +1,25 @@
 //! # Eliminate::Process::Collect: the files the matcher selects
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The candidate list: a single file is its own answer, and a directory is
-//! walked without following links, keeping only regular files whose path
-//! relative to the root matches.
+//! - `Fn(Root:&Path, Matcher:&GlobSet) -> Vec<PathBuf>`: return `Root` itself
+//!   when it is a file, otherwise walk `Root` and keep every regular file
+//!   whose path relative to the root matches `Matcher`.
+//! - `MUST` prune `Target`, `target`, `node_modules`, `.git`, `Dependency`
+//!   and `Documentation` before entering them (mechanism: `Keep` as the
+//!   `Runtime::Walk` fence).
+//! - `MUST NOT` follow symlinks or return a directory (mechanism:
+//!   `Runtime::Walk` reads `DirEntry::file_type` and `Entry.File` filters).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The relative path is what the glob is written against, and the walk hands
-//! every entry one, so the match needs no strip of its own. The engine is
-//! `prun`'s: one walker for every pass in this crate, parallel, and pruned at
-//! the directory rather than filtered after the fact. Symlinks are not
-//! followed because a linked tree can be walked twice or cycle.
+//! - A single-file `Root` is returned without testing it against `Matcher`.
+//! - A non-UTF-8 directory name is entered rather than pruned.
+//! - Does not order the result; `Runtime::Walk` returns a sorted,
+//!   de-duplicated list.
 //!
-//! ## What it refuses
-//!
-//! - A followed link: the walk stays inside the root.
-//! - A directory in the list: only regular files are kept.
-//! - A path outside the glob: the matcher decides.
-//! - A vendor or build directory: `Target`, `target`, `node_modules`, `.git`,
-//!   `Dependency` and `Documentation` are never entered, so a run from the Land
-//!   root does not parse vendored crates or generated files.
+//! Because: the relative path is what the glob is written against, and the
+//! walk hands every entry one; a linked tree could be walked twice or cycle.
 
 use std::path::{Path, PathBuf};
 
@@ -29,7 +27,8 @@ use globset::GlobSet;
 
 use crate::Runtime::Walk::Entry::Struct as Entry;
 
-/// Every file under `Root` that the matcher selects.
+/// Every file under `Root` that the matcher selects; a `Root` that is already
+/// a file is returned as-is.
 pub(super) fn Fn(Root:&Path, Matcher:&GlobSet) -> Vec<PathBuf> {
 	match Root.is_file() {
 		true => return vec![Root.to_path_buf()],

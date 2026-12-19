@@ -1,18 +1,19 @@
 //! # Eliminate::Fallback::Glob: the default file pattern
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The glob an inlining pass reads when no `--Glob` is given.
+//! - `Const`: the glob `"**/*.{rs,ts,tsx,js,jsx,mjs,cjs}"` used when no
+//!   `--Glob` is given.
+//! - `MUST` be the one literal the argument parser and the options default
+//!   both read (mechanism: `CLI::Eliminate` and
+//!   `Eliminate::Options::Default`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Every Rust or script file under the root is a candidate, and the same string
-//! is the parser's default, so the flag and the fallback are one literal.
+//! - Selects Rust and script source only; does not select other files.
+//! - Does not compile the pattern; `Process::Glob` does.
 //!
-//! ## What it refuses
-//!
-//! - A second literal: the value is stated once, here.
-//! - A widened default: only Rust and script source is selected.
+//! Because: the flag and the fallback must be one literal, not two spellings.
 
 /// The glob pattern used when no explicit pattern is supplied.
 pub const Const:&str = "**/*.{rs,ts,tsx,js,jsx,mjs,cjs}";

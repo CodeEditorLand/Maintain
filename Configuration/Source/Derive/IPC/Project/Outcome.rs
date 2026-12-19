@@ -1,21 +1,16 @@
 //! # Derive::IPC::Project::Outcome: what the call returns
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The result type as the annotation writes it, and whether the call is
-//! asynchronous.
+//! - `Outcome`: one operation's result `Type` as the annotation writes it,
+//!   and whether the declaration returns a promise (`Asynchronous`).
+//! - `MUST NOT` lower the type: the annotation's text is the fact (mechanism:
+//!   `String` field).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A projection that emits a synchronous call for an operation the source
-//! declares as a promise is wrong in a way the compiler of the consumer cannot
-//! see. The two facts belong in the record together.
-//!
-//! ## What it refuses
-//!
-//! - A lowered type: the annotation's text is the fact.
-//! - An assumption about awaiting: `Asynchronous` states the declaration, not
-//!   whether a particular consumer awaits it.
+//! - Does not decide whether a particular consumer awaits the result;
+//!   `Asynchronous` states the declaration only.
 
 use serde::{Deserialize, Serialize};
 

@@ -1,26 +1,35 @@
 //! # Derive::Runtime::Resolve: an exact pin against an acquired cache
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Answers one question: does this architecture's cache hold exactly the
-//! version a construction requires?
+//! - `Fn(Entries:&[Entry::Struct], Requirement:&str, Arch:&str) ->
+//!   Type<Resolution::Struct>`: find the entry for `Arch` and the requirement's
+//!   major, and return whether its `Version` equals the requirement exactly.
+//! - `MUST` strip one leading `v` from `Requirement` before comparing
+//!   (mechanism: `trim_start_matches('v')`).
+//! - Refuses a `Requirement` whose first `.`-separated segment is not a `u32`
+//!   major (mechanism: `Enum::Refused` from `Fn`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The cache is keyed by major and its values move with every patch bump. A
-//! construction that recorded "Node 24" would be reproducible in name only; the
-//! resolution makes the difference between the pin and the artifact a value
-//! that can be asserted, printed and stored.
+//! - A newer or older patch does not satisfy an exact pin: `Satisfied` is false
+//!   and `Actual` reports what the cache holds.
+//! - An absent major yields `Actual: None` and `Satisfied: false`, not an
+//!   error.
 //!
-//! ## What it refuses
-//!
-//! - A newer patch standing in for the pin.
-//! - An absent major reported as satisfied by default.
+//! Because: a construction that recorded "Node 24" would be reproducible in
+//! name only; the resolution makes the pin and the artifact a value that can
+//! be asserted, printed and stored.
 
 use super::Project::{Entry, Resolution};
 use crate::Runtime::Error::{Enum, Result::Type};
 
 /// Check one exact requirement against one architecture.
+///
+/// # Errors
+///
+/// Returns `Enum::Refused` when `Requirement` does not begin with a `u32`
+/// major version.
 pub fn Fn(
 	Entries:&[Entry::Struct],
 

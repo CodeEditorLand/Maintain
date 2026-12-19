@@ -1,21 +1,20 @@
 //! # Derive::Track::Project: the selection records
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One record per domain: its name, its position in the dispatcher, the
-//! predicate forms it claims, and the operations its handler implements.
+//! - `Schema`: the record schema string `"Land.Track.Selection/0"` these
+//!   values are written against.
+//! - `Schema index`: declares `Domain`, `Predicate` and `Selection`.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The three lists are the algebra the dispatcher actually runs. Keeping them
-//! as one record per domain means a discrepancy is a property of the record,
-//! not a fact someone has to reconstruct by reading two files side by side.
+//! - Nothing at this level: declaration file; the children own the records.
+//! - Claimed and implemented operations stay separate; their disagreement is
+//!   the finding, not an error to merge.
+//! - A record names the domain, not the file it was read from.
 //!
-//! ## What it refuses
-//!
-//! - A merged list: claimed and implemented stay separate, because their
-//!   disagreement is the finding.
-//! - A path: the record names the domain, not the file it was read from.
+//! Because: the three lists are the algebra the dispatcher actually runs, so
+//! one record per domain makes a discrepancy a property of the record.
 //!
 //! Schema index: `Project` declares the record's parts.
 

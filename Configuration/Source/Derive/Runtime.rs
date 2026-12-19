@@ -1,21 +1,21 @@
 //! # Derive::Runtime: what a construction could execute
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads an acquisition cache and resolves an exact runtime requirement against
-//! it.
+//! - `Schema index`: declares `Extract` (cache reader), `Project` (runtime
+//!   records) and `Resolve` (pin check).
+//! - `MUST` resolve a runtime from what is on disk, with no network lookup
+//!   (mechanism: `Extract` reads a cache text and `Resolve` reads entries).
+//! - `MUST NOT` claim a digest identity: the cache records a version string,
+//!   not an artifact digest (mechanism: record fields carry no digest).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! R10 found three Node identities in one build; R11 measured a fourth. A
-//! construction cannot claim reproducibility while its runtime is named by a
-//! major version and its cache is keyed the same way. This family turns the pin
-//! into a checked fact.
+//! - Nothing at this level: declaration file; `Extract`, `Project` and
+//!   `Resolve` own the records and the check.
 //!
-//! ## What it refuses
-//!
-//! - A network lookup: resolution reads what is on disk.
-//! - A digest claim: a version string is not an artifact identity.
+//! Because: a construction cannot claim reproducibility while its runtime is
+//! named by a major version and its cache is keyed the same way.
 //!
 //! Schema index: `Runtime` declares its child modules.
 

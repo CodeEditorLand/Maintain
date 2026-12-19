@@ -1,36 +1,47 @@
 //! # Derive::Editor::Extract: one parsed module into the IR a consumer reads
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The selection pass: find the named class, project its owned fields,
-//! then lower every member in two passes - statics first, so that an
-//! instance member that delegates to one knows whether the delegate was
-//! actually realised - and record a reason for every member that was not.
+//! - `Fn(Request) -> Result<Projection, Vec<String>>`: parses one module and
+//!   projects the selected exported class, enum or `createDecorator` service
+//!   binding into the owned `Projection`.
+//! - `Import(Text, Path) -> Result<Vec<Import>, Vec<String>>`: returns the
+//!   named imports of one module.
+//! - `Has(Text, Path, Type) -> Result<bool, Vec<String>>`: reports whether one
+//!   module declares an exported class with the given name.
+//! - `MUST` lower statics before instances so an instance forward sees which
+//!   statics were realised; a forward to an unrealised static refuses the
+//!   member (mechanism: two passes and `Lower::Scope::Operation`).
+//! - `MUST` give every class member either a body or an `Unsupported` reason
+//!   (mechanism: one `Operation` per member in `Slot`).
+//! - `MUST` flatten inherited fields base-first and emit inherited instance
+//!   operations as `Delegate` forwarders (mechanism: `Extends`/`Known`).
+//! - `MUST` record the `number` domain decision and interface-to-struct
+//!   collapse in `Diagnostic::Note` (mechanism: `Note` pushes).
+//! - Refuses a module without the selected class or enum with `Err` (mechanism:
+//!   `Result` and `match`).
+//! - Refuses a partial default, an unspellable parameter type, a static default
+//!   reading `this`, and an undeclared multi-return union as `Unsupported` on
+//!   that member (mechanism: `Attempt`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Upstream editor primitives delegate almost everything: `Position`'s
-//! instance methods are one-line forwards to its statics. A single pass
-//! would have to either lower those forwards optimistically or refuse
-//! them all. Two passes make the dependency explicit, so an instance
-//! member is realised only when its target is, and the refusal names the
-//! target that was missing.
+//! - Does not project a class that is not exported: only `export` declarations
+//!   are read for classes, enums and services.
+//! - Does not project inherited operations' bodies: an inherited instance
+//!   operation is a forwarder with `Body:None` and `Delegate:Some(Base)`.
+//! - Does not resolve a named or generic type annotation; it returns the name
+//!   as written, and an unknown annotation becomes `Unsupported`.
+//! - Does not map a constructor body: constructor parameter properties become
+//!   fields and construction belongs to the consumer.
+//! - Leaves `SourceIdentity::Dependency` empty.
 //!
-//! ## What it refuses
-//!
-//! - A missing type: a module without the selected class is an error, not an
-//!   empty projection.
-//! - A dropped member: every member either carries a body or carries the reason
-//!   it has none.
-//! - A silent type mapping: the `number` domain decision and the interface ->
-//!   struct collapse are recorded in `Diagnostic::Note`.
-//! - A default that cannot be lowered, or a static parameter that defaults to
-//!   `this`: both refuse the member rather than emitting a call nobody can
-//!   make.
-//!
-//! Implementation detail: `Attempt` is the one place a body and its parameter
-//! defaults are lowered, and `TypeName` is the one place a TypeScript
-//! annotation is resolved.
+//! Cohesive mechanism: `Request`, `Fn`, `Import` and `Has` share one selection
+//! and type-resolution vocabulary; the private `Extractor`, `Pending`,
+//! `PendingParameter`, `Found`, `Attempt`, `TypeName`, `TypeOf`, `Collapse`,
+//! `Union_`, `Decorator`, `Site`, `Imports`, `Probe`, `SpanOf`, `Mutated`,
+//! `Inferred`, `ContainsThis` and `Fingerprint` helpers serve only those
+//! entries, and splitting them would duplicate the type rules.
 
 use std::collections::BTreeSet;
 
@@ -83,6 +94,12 @@ pub struct Request<'a> {
 }
 
 /// Project one source module.
+///
+/// # Errors
+///
+/// Returns `Err` when `Text` does not parse or the selected class, enum or
+/// service is absent, and when an enum has a computed member name or a
+/// non-literal initialiser.
 pub fn Fn(Request:&Request<'_>) -> Result<Projection, Vec<String>> {
 	let Found = Parse::Fn(
 		Request.Text,
@@ -1239,6 +1256,11 @@ pub struct Import {
 /// type this producer could project, and guessing that the module's single
 /// class is the default export would be exactly the kind of assumption the
 /// refusal table exists to avoid.
+///
+/// # Errors
+///
+/// Returns `Err` when `Text` does not parse, as reported by
+/// `Editor::Parse::Fn`.
 pub fn Import(Text:&str, Path:&str) -> Result<Vec<Import>, Vec<String>> {
 	Parse::Fn(Text, Path, Imports)
 }
@@ -1307,6 +1329,11 @@ impl Parse::Visit<Vec<Import>> for Imports {
 /// An import may name an interface, a constant or a function. Only a class can
 /// be projected, and this answers that question without making a failed
 /// projection look like a broken module.
+///
+/// # Errors
+///
+/// Returns `Err` when `Text` does not parse, as reported by
+/// `Editor::Parse::Fn`.
 pub fn Has(Text:&str, Path:&str, Type:&str) -> Result<bool, Vec<String>> {
 	Parse::Fn(Text, Path, Probe { Type })
 }

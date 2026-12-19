@@ -1,20 +1,24 @@
 //! # Derive::Registration::Project: the registration record
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The schema identity for one service registration.
+//! - `Schema`: the record schema string `"Land.Registration.Service/0"` these
+//!   values are written against.
+//! - `Schema index`: declares `Service` (one registration) and `Receipt` (the
+//!   extraction counts).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A registration is a durable architectural fact about the upstream, not a
-//! fact about one construction: it survives a rebuild and can be compared
-//! across revisions, which is what makes an intervention at this boundary
-//! checkable.
+//! - Nothing at this level: declaration file; `Service` and `Receipt` own the
+//!   records.
+//! - Does not read other registration forms; `Extract` reads
+//!   `registerSingleton` and `services.set` into `Service`.
 //!
-//! ## What it refuses
+//! Because: a registration is a durable architectural fact about the upstream,
+//! not one construction, so it survives a rebuild and can be compared across
+//! revisions.
 //!
-//! - A second registration vocabulary: `registerSingleton` is the shape read
-//!   here; other registration forms are separate records with their own schema.
+//! Schema index: `Project` declares the registration records.
 
 pub mod Service;
 

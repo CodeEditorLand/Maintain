@@ -1,20 +1,21 @@
 //! # Derive::Runtime::Project::Resolution: does the cache satisfy a pin?
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The answer for one requirement on one architecture: satisfied or not, and
-//! what the cache actually holds.
+//! - `Struct`: one requirement on one architecture: `Requirement`, `Arch`,
+//!   `Satisfied`, and `Actual` (what the cache holds under the requirement's
+//!   major, if anything).
+//! - `MUST` set `Satisfied` only when `Actual` equals `Requirement` exactly
+//!   (mechanism: equality comparison in `Resolve::Fn`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! "Node 24 is vendored" and "Node 24.22.3 is vendored" are different facts.
-//! The difference is the whole of R23, and it is invisible while the cache is
-//! read by directory name.
+//! - Does not treat a newer or older patch as satisfying an exact pin.
+//! - Does not compare more than one architecture; `Arch` names the one checked.
 //!
-//! ## What it refuses
-//!
-//! - A silent upgrade: a newer patch does not satisfy an exact pin.
-//! - A silent downgrade: an older patch does not either.
+//! Because: "Node 24 is vendored" and "Node 24.22.3 is vendored" are different
+//! facts, and the difference is invisible while the cache is read by directory
+//! name.
 
 use serde::{Deserialize, Serialize};
 

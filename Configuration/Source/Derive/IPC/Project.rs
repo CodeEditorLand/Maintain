@@ -1,22 +1,22 @@
 //! # Derive::IPC::Project: the operation record a consumer reads
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The canonical shape of one protocol operation: schema, identity, invocation,
-//! parameters, result and cancellation, in declaration order.
+//! - `Schema`: the record schema string `"Land.Protocol.Operation/0"` these
+//!   values are written against.
+//! - `Schema index`: declares `Cancellation`, `Operation`, `Outcome` and
+//!   `Parameter`.
+//! - `MUST` keep field order canonical: the record's serialization is its
+//!   identity input (mechanism: `Operation` declaration order and
+//!   `Identity::Canonical::Value`).
+//! - Refuses a revision field and an inferred effect: neither is stored
+//!   (`Effect` is `Option<String>` and set to `None` by `Extract`) (mechanism:
+//!   type).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The record is what a Plan carries and what an identity is sealed over, so
-//! its field order is its canonical order. A map would make key order part of
-//! the identity and a projection would make the reader's shape the authority.
-//!
-//! ## What it refuses
-//!
-//! - A revision field: a branch move that changes no bytes must not change the
-//!   semantic record.
-//! - An inferred effect: classification is policy, and the record states that
-//!   it is absent rather than inventing one.
+//! - Nothing at this level: declaration file; the child modules own the
+//!   record parts.
 //!
 //! Schema index: `Project` declares the record's parts.
 

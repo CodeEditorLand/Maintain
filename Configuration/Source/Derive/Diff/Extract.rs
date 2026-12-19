@@ -173,7 +173,8 @@ fn Members(Properties:&[ast::ObjectPropertyKind<'_>], Out:&mut Found) {
 			_ => continue,
 		};
 
-		// Every member is a candidate, whether or not its shape is readable.
+		// Every object-property member is a candidate, whether or not its
+		// shape is readable.
 		Out.Candidate += 1;
 
 		let Name = match &Property.key {

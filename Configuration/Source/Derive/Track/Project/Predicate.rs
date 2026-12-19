@@ -1,22 +1,22 @@
 //! # Derive::Track::Project::Predicate: the forms a domain can claim
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The closed set of predicate forms this extractor reads: an exact method, a
-//! prefix, a suffix, and an unclassified expression.
+//! - `Enum`: the closed set of predicate forms: `Exact`, `Prefix`, `Suffix`
+//!   and `Other`.
+//! - `MUST` keep the form distinct: a prefix claim and an exact claim are not
+//!   interchangeable (mechanism: separate variants).
+//! - `MUST` record an unclassified condition as `Other` with its expression
+//!   text, never widen it into a prefix (mechanism: `Extract::ExprForms`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A prefix claim and an exact claim are not interchangeable - `Window.` claims
-//! every method that starts with it - so the form has to survive extraction.
-//! The `Other` variant is the refusal: a condition the extractor cannot name is
-//! recorded, not approximated.
+//! - Does not evaluate a predicate against a method name; `Extract::Accepts`
+//!   does that.
+//! - Does not classify a condition beyond exact, prefix, suffix or other.
 //!
-//! ## What it refuses
-//!
-//! - A widened form: an unreadable condition never becomes a prefix.
-//! - A hidden condition: the expression text is kept so a reader can see what
-//!   was not understood.
+//! Because: `Window.` claims every method that starts with it, so the form
+//! must survive extraction.
 
 use serde::{Deserialize, Serialize};
 
