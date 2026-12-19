@@ -162,9 +162,9 @@ pub mod Replay {
 		Ok(Report {
 			Compared:Keys.len(),
 
-			Divergences,
-
 			Identical:Divergences.is_empty(),
+
+			Divergences,
 
 			Truncated,
 		})

@@ -693,11 +693,11 @@ fn Element(Body:&str) -> Node {
 	Node {
 		Attrs,
 
+		SelfClosing:SelfClosing || Void(&Name),
+
 		Children:Vec::new(),
 
 		Name,
-
-		SelfClosing:SelfClosing || Void(&Name),
 
 		Text:None,
 	}

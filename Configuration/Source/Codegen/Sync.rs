@@ -664,8 +664,8 @@ fn ScanHandlers(LandRoot:&Path) -> Type<Vec<Handler>> {
 
 				Out.push(Handler {
 					File:Relative(LandRoot, At),
-					FunctionName:Function,
 					WireName:Wire(&Function),
+					FunctionName:Function,
 				});
 			}
 

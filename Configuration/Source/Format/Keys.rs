@@ -112,7 +112,9 @@ pub fn Transform_Rust(Source:&str, _Path:&Path) -> String {
 
 	syn::visit::Visit::visit_file(&mut Collector, &Parsed);
 
-	Sort(Source, Collector.Containers)
+	let Comments = Rust_Comments(Source);
+
+	Sort(Source, &Comments, Collector.Containers)
 }
 
 /// Sort the keys of one script source.
@@ -133,11 +135,22 @@ pub fn Transform_TypeScript(Source:&str, Path:&Path) -> String {
 		false => return Source.to_string(),
 	}
 
-	let mut Collector = Script_Collector { Containers:Vec::new() };
+	let mut Collector = Script_Collector {
+		Source,
+
+		Containers:Vec::new(),
+	};
 
 	oxc_ast_visit::Visit::visit_program(&mut Collector, &Parsed.program);
 
-	Sort(Source, Collector.Containers)
+	let Comments:Vec<(usize, usize)> = Parsed
+		.program
+		.comments
+		.iter()
+		.map(|Each| (Each.span.start as usize, Each.span.end as usize))
+		.collect();
+
+	Sort(Source, &Comments, Collector.Containers)
 }
 
 /// The Rust AST walk: `json!` brace groups and struct literals.
@@ -166,48 +179,6 @@ impl<'a, 'ast> syn::visit::Visit<'ast> for Collector<'a> {
 		syn::visit::visit_expr_macro(self, Node);
 	}
 
-	fn visit_expr_struct(&mut self, Node:&'ast syn::ExprStruct) {
-		if Node.fields.len() >= 2 {
-			let mut Entries:Vec<Entry> = Vec::new();
-
-			let mut Valid = true;
-
-			for Each in &Node.fields {
-				let Key = match &Each.member {
-					syn::Member::Named(Ident) => Ident.to_string(),
-
-					syn::Member::Unnamed(_) => {
-						Valid = false;
-
-						break;
-					},
-				};
-
-				match crate::Eliminate::Transform::Span::Tokens(
-					Each,
-					self.Source,
-				) {
-					Some((Start, End)) => {
-						Entries.push(Entry { End, Key, Start });
-					},
-
-					None => {
-						Valid = false;
-
-						break;
-					},
-				}
-			}
-
-			match Valid && Entries.len() >= 2 {
-				true => self.Containers.push(Container { Entries }),
-
-				false => {},
-			}
-		}
-
-		syn::visit::visit_expr_struct(self, Node);
-	}
 }
 
 impl<'a> Collector<'a> {
@@ -328,11 +299,13 @@ fn Literal_Key(Text:&str) -> Option<String> {
 }
 
 /// The script AST walk: object literals whose properties are all static.
-struct Script_Collector {
+struct Script_Collector<'a> {
+	Source:&'a str,
+
 	Containers:Vec<Container>,
 }
 
-impl<'a> oxc_ast_visit::Visit<'a> for Script_Collector {
+impl<'a> oxc_ast_visit::Visit<'a> for Script_Collector<'a> {
 	fn visit_object_expression(
 		&mut self,
 
@@ -396,8 +369,138 @@ impl<'a> oxc_ast_visit::Visit<'a> for Script_Collector {
 	}
 }
 
+/// The comment ranges of one Rust source, from the rust-analyzer `syntax`
+/// crate's lossless tree.
+fn Rust_Comments(Source:&str) -> Vec<(usize, usize)> {
+	let Parsed = syntax::SourceFile::parse(Source, syntax::Edition::Edition2024);
+
+	let Tree = Parsed.syntax_node();
+
+	let mut Out:Vec<(usize, usize)> = Vec::new();
+
+	for Each in Tree.descendants_with_tokens() {
+		match Each.into_token() {
+			Some(Token) => {
+				match Token.kind() {
+					syntax::SyntaxKind::COMMENT => {
+						let Range = Token.text_range();
+
+						Out.push((
+							u32::from(Range.start()) as usize,
+							u32::from(Range.end()) as usize,
+						));
+					},
+
+					_ => {},
+				}
+			},
+
+			None => {},
+		}
+	}
+
+	Out
+}
+
+/// Extend each entry over the comments the parser attached to it: the
+/// comment-only lines directly above it (leading) and a same-line comment
+/// after it (trailing), so comments travel with the key they document.
+fn Attach_Comments(
+	Source:&str,
+	Comments:&[(usize, usize)],
+	Entries:&mut [Entry],
+) {
+	let Count = Entries.len();
+
+	for Index in 0..Count {
+		let Floor = match Index {
+			0 => 0,
+
+			_ => Entries[Index - 1].End,
+		};
+
+		let mut Start = Entries[Index].Start;
+
+		loop {
+			let mut Found:Option<usize> = None;
+
+			for (Begin, End) in Comments {
+				match *End > Start || *Begin < Floor {
+					true => continue,
+
+					false => {},
+				}
+
+				let Gap = Source.get(*End..Start).unwrap_or("");
+
+				let Clean = Gap.chars().all(|Each| Each.is_whitespace())
+					&& Gap.matches('\n').count() <= 1;
+
+				match Clean && Own_Line(Source, *Begin) {
+					true => Found = Some(*Begin),
+
+					false => {},
+				}
+			}
+
+			match Found {
+				Some(New) => Start = New,
+
+				None => break,
+			}
+		}
+
+		Entries[Index].Start = Start;
+
+		let End = Entries[Index].End;
+
+		for (Begin, Finish) in Comments {
+			match *Begin < End {
+				true => continue,
+
+				false => {},
+			}
+
+			let Gap = Source.get(End..*Begin).unwrap_or("");
+
+			let Clean = Gap
+				.chars()
+				.all(|Each| Each == ',' || Each == ' ' || Each == '\t');
+
+			match Clean {
+				true => {
+					Entries[Index].End = *Finish;
+
+					break;
+				},
+
+				false => {},
+			}
+		}
+	}
+}
+
+/// Whether only whitespace precedes a comment on its line.
+fn Own_Line(Source:&str, At:usize) -> bool {
+	let Head = Source.get(..At).unwrap_or("");
+
+	match Head.rfind('\n') {
+		Some(Index) => Head[Index + 1..].trim().is_empty(),
+
+		None => Head.trim().is_empty(),
+	}
+}
+
 /// Sort every collected container, nested ones included.
-fn Sort(Source:&str, mut Containers:Vec<Container>) -> String {
+fn Sort(
+	Source:&str,
+	Comments:&[(usize, usize)],
+	mut Containers:Vec<Container>,
+) -> String {
+	for Each in &mut Containers {
+		Attach_Comments(Source, Comments, &mut Each.Entries);
+	}
+
 	Containers.retain(|Each| Each.Entries.len() >= 2);
 
 	Containers.sort_by_key(|Each| Each.Entries[0].Start);
@@ -616,12 +719,11 @@ mod Tests {
 	}
 
 	#[test]
-	fn SortsStructLiteralFields() {
+	fn KeepsStructLiteralOrder() {
+		// Field order in a Rust struct literal is evaluation order: never sort it.
 		let Source = "fn f() { let X = Opts { Z:1, A:2, M:3 }; }\n";
 
-		let Expected = "fn f() { let X = Opts { A:2, M:3, Z:1 }; }\n";
-
-		assert_eq!(Rust(Source), Expected);
+		assert_eq!(Rust(Source), Source);
 	}
 
 	#[test]
@@ -674,4 +776,14 @@ mod Tests {
 
 		assert_eq!(Script(Source), Source);
 	}
+
+	#[test]
+	fn CommentsTravelWithTheirKey() {
+		let Source = "fn f() {\n\tlet X = json!({\n\t\t// about b\n\t\t\"b\": 1,\n\t\t// about a\n\t\t\"a\": 2\n\t});\n}\n";
+
+		let Expected = "fn f() {\n\tlet X = json!({\n\t\t// about a\n\t\t\"a\": 2,\n\t\t// about b\n\t\t\"b\": 1\n\t});\n}\n";
+
+		assert_eq!(Rust(Source), Expected);
+	}
+
 }

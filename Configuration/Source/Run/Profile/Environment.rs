@@ -20,12 +20,12 @@ pub fn Fn(Name:&str, EnvironmentVariables:HashMap<String, String>) -> Profile {
 	Profile {
 		Description:Some("Environment-based profile".to_string()),
 
+		Workbench:M!(EnvironmentVariables |> Key("Workbench") |> Clone),
+
 		Environment:Some(EnvironmentVariables),
 
 		Name:Name.to_string(),
 
 		RunConfig:None,
-
-		Workbench:M!(EnvironmentVariables |> Key("Workbench") |> Clone),
 	}
 }

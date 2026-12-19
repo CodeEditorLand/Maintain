@@ -232,13 +232,13 @@ fn Upgrade(
 	}
 
 	Action::Enum::Command {
+		Label:format!("cargo {}", Args.join(" ")),
+
 		Args,
 
 		Cwd:Target.Directory.clone(),
 
 		Ecosystem:Kind::Enum::Cargo,
-
-		Label:format!("cargo {}", Args.join(" ")),
 
 		Program:"cargo".to_string(),
 	}
@@ -365,10 +365,10 @@ fn Install(
 		};
 
 		Out.Actions.push(Action::Enum::Command {
+			Label:format!("pnpm {}", Args.join(" ")),
 			Args,
 			Cwd:LandRoot.to_path_buf(),
 			Ecosystem:Kind::Enum::NPM,
-			Label:format!("pnpm {}", Args.join(" ")),
 			Program:"pnpm".to_string(),
 		});
 	}
@@ -383,10 +383,10 @@ fn Install(
 		};
 
 		Out.Actions.push(Action::Enum::Command {
+			Label:format!("cargo {}", Args.join(" ")),
 			Args,
 			Cwd:LandRoot.to_path_buf(),
 			Ecosystem:Kind::Enum::Cargo,
-			Label:format!("cargo {}", Args.join(" ")),
 			Program:"cargo".to_string(),
 		});
 	}

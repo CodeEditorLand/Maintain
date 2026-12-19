@@ -166,6 +166,8 @@ tsrs_vfs = { workspace = true }
 
 # The shared parser. Maintain is a consumer, not an owner: the capability lives
 # below the Elements so every one of them can reach it.
+syntax = { workspace = true }
+
 Syntactic = { workspace = true }
 
 # The typed construction exchange between an Element build and Maintain: the
