@@ -6,8 +6,7 @@
 //!   `Scope::Fn`, creates local branch `Name` from `HEAD` when absent and
 //!   checks it out safely; reports moved, already and refused counts.
 //! - `MUST` use a safe checkout so uncommitted work the switch would overwrite
-//!   is refused and the repository left alone (mechanism:
-//!   `CheckoutBuilder::safe` + `Report::Warn`).
+//!   is not discarded (mechanism: `CheckoutBuilder::safe` + `Report::Warn`).
 //! - `MUST NOT` move a reference when `DryRun` is true (mechanism: `if DryRun {
 //!   continue; }`).
 //! - Refuses a branch with no commit to branch from (mechanism:
@@ -19,6 +18,8 @@
 //!
 //! - Does not choose a default branch name; `Name` is the caller's.
 //! - Does not create a branch from a chosen start commit; it uses `HEAD`.
+//! - Does not roll back `set_head` when the safe checkout refuses; `HEAD` has
+//!   already moved to `Name`.
 //! - Does not report a repository whose handle cannot be opened; it is skipped
 //!   (mechanism: `continue` on `Handle::Fn` error).
 //!
@@ -35,6 +36,11 @@ use crate::Runtime::{
 };
 
 /// Put every repository of the tree on `Name`, creating it when absent.
+///
+/// # Errors
+///
+/// Returns an error from `Scope::Fn`, or `Enum::Git` when a branch or head
+/// reference cannot be created or set.
 pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 	let Tree = crate::Repository::Scope::Fn(Root, Whole)?;
 

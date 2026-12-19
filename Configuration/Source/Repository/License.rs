@@ -1,38 +1,31 @@
 //! # Repository::License: one spelling for a repository's licence file
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `License` operation: every `license.txt` and `license.md` in the tree
-//! renamed to `LICENSE`, in the directory it sits in.
+//! - `Fn(Root: &Path, Whole: bool, DryRun: bool) -> Type<()>`: rename every
+//!   `license.txt` and `license.md` under each repository in scope to
+//!   `LICENSE`, through the worker pool.
+//! - `MUST NOT` overwrite an existing `LICENSE`; the directory is reported as
+//!   refused and left alone (mechanism: `match` on `Destination.exists()`).
+//! - `MUST NOT` rename inside a vendored repository, meaning one with a
+//!   `Parent` remote (mechanism: early `return` in `Rename`).
+//! - `MUST NOT` rename when `DryRun` is true (mechanism: `if DryRun` before
+//!   `std::fs::rename`).
+//! - Refuses a failed rename as `Enum::IO` (mechanism: `Result` via `map_err`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Port of `Maintain/Move/license.sh`, which ran
-//! `find . -iname license.txt -execdir mv {} LICENSE`. GitHub only detects a
-//! licence file by a handful of spellings, and a vendored tree accumulates the
-//! other ones - so one pass over the tree puts every repository on the spelling
-//! that is recognised, and a tree that is already right is untouched.
+//! - Does not rename other licence spellings (`LICENCE`, `COPYING`, and so on).
+//! - Does not descend into `node_modules`, `.git`, `Target`, `target`, `dist`,
+//!   `build`, `Documentation`, `debug`, or nested repositories.
+//! - Does not fail on a repository handle that cannot be opened; it treats that
+//!   repository as non-vendored.
 //!
-//! A repository operation is one open, one walk and a handful of renames, and
-//! the repositories of this tree do not depend on each other, so the pass runs
-//! through `Runtime::Pool` like every other repository verb: each repository
-//! renders its own block, the blocks are printed in tree order, and the output
-//! is the same as a sequential run while the work is spread over the machine.
+//! Implementation detail: `Canonical`, `Rename`, `Prune` and `Wanted` are
+//! used by `Fn` alone.
 //!
-//! ## What it refuses
-//!
-//! - A build tree: `node_modules`, `.git`, `Target`, `target`, `dist` and
-//!   `build` are pruned at descent, because a dependency's own licence file is
-//!   not ours to rename.
-//! - An overwrite: a directory that already holds a `LICENSE` is reported and
-//!   left alone rather than losing one of the two files.
-//! - A write on `--DryRun`: the renames are listed and nothing moves.
-//!
-//! The walk is `prun`'s: one worker pool for every pass in this crate, and a
-//! refused directory is never opened rather than filtered after the fact.
-//!
-//! Implementation detail: `Rename`, `Prune` and `Wanted` are used by `Fn`
-//! alone.
+//! Test harness: `Tests` holds the `Rename` cases and their temporary
+//! repository fixture.
 
 use std::path::Path;
 
@@ -49,6 +42,11 @@ use crate::Runtime::{
 const Canonical:&str = "LICENSE";
 
 /// Rename every `license.txt` and `license.md` in the tree to `LICENSE`.
+///
+/// # Errors
+///
+/// Returns an error when the repository scope or worker pool cannot run, or
+/// when a rename fails with an I/O error.
 pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	let Tree = crate::Repository::Scope::Fn(Root, Whole)?;
 
@@ -99,9 +97,8 @@ fn Rename(
 
 	let mut Refused = 0usize;
 
-	// A repository with a `Parent` remote is a vendored fork: `Current`
-	// is a byte-exact mirror of upstream, so a rename here would put our
-	// convention into somebody else's tree.
+	// A repository with a `Parent` remote is a vendored fork: a rename here
+	// would put our convention into somebody else's tree.
 	let Vendored = match crate::Repository::Handle::Fn(Target) {
 		Ok(Handle) => Handle.find_remote("Parent").is_ok(),
 
@@ -199,6 +196,8 @@ fn Prune(At:&Path, Root:&Path) -> bool {
 	At != Root && At.join(".git").exists()
 }
 
+/// Proves `Rename` moves a licence file, plans without moving on `DryRun`,
+/// and refuses to overwrite an existing `LICENSE`.
 #[cfg(test)]
 mod Tests {
 	use std::{fs, path::PathBuf};
@@ -228,6 +227,7 @@ mod Tests {
 		)
 	}
 
+	/// Renames a nested `license.txt` to `LICENSE` and reports one moved file.
 	#[test]
 	fn Renames_The_File_And_Reports_It() {
 		let (Root, Target) = Repository("rename");
@@ -250,6 +250,7 @@ mod Tests {
 		let _ = fs::remove_dir_all(&Root);
 	}
 
+	/// Reports a planned rename without touching the file on `DryRun`.
 	#[test]
 	fn Dry_Run_Reports_Without_Moving() {
 		let (Root, Target) = Repository("dry");
@@ -265,6 +266,8 @@ mod Tests {
 		let _ = fs::remove_dir_all(&Root);
 	}
 
+	/// Refuses a directory that already holds `LICENSE` and reports one kept
+	/// file.
 	#[test]
 	fn Keeps_A_Directory_That_Already_Has_A_Licence() {
 		let (Root, Target) = Repository("kept");

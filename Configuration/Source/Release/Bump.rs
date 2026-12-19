@@ -48,7 +48,7 @@ use crate::{
 	},
 };
 
-/// The file every manifest is declared in.
+/// The manifest file name (`Cargo.toml`).
 const Manifest:&str = "Cargo.toml";
 
 /// The key a package declares its own version under.
@@ -58,6 +58,10 @@ const Version:&str = "version";
 const Name:&str = "name";
 
 /// Read every manifest that states a version, and write the new one.
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` when a manifest cannot be read, parsed, or edited.
 pub fn Fn(LandRoot:&Path, Target:&str, Apply:bool) -> Type<Vec<Struct>> {
 	let Root = LandRoot.join(Manifest);
 

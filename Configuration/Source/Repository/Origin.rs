@@ -1,31 +1,30 @@
 //! # Repository::Origin: every `origin` remote renamed to `Source`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `Origin` operation: for every repository of the tree, a remote named
-//! `origin` is renamed to `Source`, the one spelling this tree uses.
+//! - `Fn(Target: &Repository::Struct, DryRun: bool) -> Type<String>`: rename
+//!   `origin` to `Source` when `origin` exists and `Source` does not, returning
+//!   a status line.
+//! - `MUST NOT` rename when both `origin` and `Source` exist or when `origin`
+//!   is absent (mechanism: `match` on `(HasOrigin, HasSource)`).
+//! - `MUST NOT` rename when `DryRun` is true (mechanism: `match DryRun`).
+//! - Refuses a handle-open or rename failure as `Enum::Git` (mechanism:
+//!   `Result` via `?` and `map_err`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A clone made by `git clone` names its remote `origin`, while the tree's
-//! convention is `Source` for the fork it publishes to and `Parent` for the
-//! upstream it mirrors. A repository carrying `origin` is invisible to every
-//! verb that reads `Source`, so the rename restores the convention without
-//! deleting and re-adding the remote - the fetch refspec, the tracking
-//! branches and every other configuration key move with the name.
-//!
-//! ## What it refuses
-//!
-//! - A repository with no `origin`: reported and left alone.
-//! - A repository carrying both `origin` and `Source`: reported and left alone,
-//!   because a rename would collide with the existing fork remote.
-//! - A write on `--DryRun`: the plan is printed and no name moves.
-//!
-//! Implementation detail: `Fn` is the only function here.
+//! - Does not delete or re-add a remote; only libgit2's rename is used.
+//! - Does not fail when libgit2 reports leftover refspec problems; those are
+//!   returned in the status string.
 
 use crate::Runtime::Error::{Enum, Result::Type};
 
 /// Rename every repository's `origin` remote to `Source`.
+///
+/// # Errors
+///
+/// Returns `Enum::Git` when the repository cannot be opened or the rename
+/// fails.
 pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 	let Handle = crate::Repository::Handle::Fn(Target)?;
 

@@ -33,6 +33,11 @@ use crate::Runtime::Error::{Enum, Result::Type};
 const Cap:usize = 100;
 
 /// The changelog entries between two revisions, newest first.
+///
+/// # Errors
+///
+/// Returns `Enum::Git` when the repository cannot be opened, a revision cannot
+/// be resolved, the revwalk fails, or a commit cannot be read.
 pub fn Fn(LandRoot:&Path, From:Option<&str>, To:&str) -> Type<Vec<String>> {
 	let Handle = git2::Repository::open(LandRoot).map_err(|Cause| {
 		Enum::Git(format!("open {}: {}", LandRoot.display(), Cause))

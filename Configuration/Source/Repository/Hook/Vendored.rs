@@ -1,27 +1,19 @@
 //! # Repository::Hook::Vendored: whether a path is upstream's tree
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The test that decides whether a work tree sits inside
-//! `Dependency/<Vendor>/Dependency`, the vendored fork.
+//! - `Fn(At: &Path) -> bool`: return true when `At` has at least two normal
+//!   components named `Dependency`.
+//! - `MUST` ignore non-normal components (mechanism: `match` on `Component`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A vendored fork is upstream's tree, not ours: its hooks are neither
-//! pointed at nor marked executable, because changing them would diverge
-//! from the source the fork mirrors. The path shape is the only fact needed.
-//!
-//! ## What it refuses
-//!
-//! - A single `Dependency` component: only the second one marks a vendored
-//!   tree, so a repository named `Dependency` at the root is not mistaken for
-//!   one.
-//!
-//! Implementation detail: `Fn` is the only function here.
+//! - Does not check that `At` exists or that the middle component is a vendor
+//!   name; any second `Dependency` component matches.
 
 use std::path::{Component, Path};
 
-/// Whether `At` is inside `Dependency/<Vendor>/Dependency`, the vendored fork.
+/// Whether `At` contains two `Dependency` components, the vendored fork shape.
 pub fn Fn(At:&Path) -> bool {
 	let mut Seen = 0usize;
 

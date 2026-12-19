@@ -63,10 +63,13 @@ pub type Result<T> = std::result::Result<T, String>;
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Request {
+	/// The Require document version; only `1` is accepted.
 	pub Version:u32,
 
+	/// The Element that owns the stored questions.
 	pub Element:String,
 
+	/// Named demands, keyed by demand name.
 	pub Query:BBTreeMap<String, Demand>,
 }
 
@@ -74,55 +77,75 @@ pub struct Request {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Demand {
+	/// The demand family; this pilot answers `Type.Resolve`.
 	pub Family:String,
 
+	/// The upstream source name; this pilot answers `VSCode`.
 	pub Source:String,
 
+	/// The tree locator of the source file, under `src/`.
 	pub Scope:String,
 
+	/// The type name to lower.
 	pub Type:String,
 
+	/// The projection representation; this pilot answers `Project::Schema`.
 	pub Representation:String,
 
+	/// Member names that must be lowered in the type.
 	pub Required:Vec<String>,
 }
 
 /// One answered question.
 #[derive(Debug, Serialize)]
 pub struct Reply {
+	/// The reply schema identifier, `Land.Development.QueryReply/0`.
 	pub Schema:&'static str,
 
+	/// The reply status, `Candidate` for a lowering.
 	pub Status:&'static str,
 
+	/// The Element named by the Require document.
 	pub Element:String,
 
+	/// The name of the demand being answered.
 	pub Demand:String,
 
+	/// The pinned upstream commit ID, lowercased.
 	pub Revision:String,
 
+	/// The lowered behavioral projection.
 	pub Projection:Projection,
 }
 
 /// One pinned upstream repository and its memoized lowerings.
 pub struct Session {
+	/// The opened upstream repository.
 	Repository:Repository,
 
+	/// The validated pinned commit.
 	Revision:Oid,
 
+	/// The Salsa database that memoises lowerings.
 	Store:Store::Query::Database::Store,
 
+	/// The interned source inputs, keyed by `(scope, type)`.
 	Inputs:RefCell<BBTreeMap<(String, String), SourceInput>>,
 }
 
 /// The interned source one lowering reads.
 #[salsa::input]
 struct SourceInput {
+	/// The repository-relative locator of the source file.
 	Locator:String,
 
+	/// The pinned commit ID the blob is read at.
 	Revision:String,
 
+	/// The demanded type name.
 	Symbol:String,
 
+	/// The source text of the blob.
 	Text:String,
 }
 
@@ -134,8 +157,10 @@ struct SourceInput {
 /// the envelope keeps the refusal reason without that constraint.
 #[derive(Serialize, Deserialize)]
 enum Lowered {
+	/// A lowered projection serialised as JSON.
 	Projection(Projection),
 
+	/// A refusal reason serialised as JSON.
 	Refused(String),
 }
 
@@ -202,6 +227,11 @@ fn Lower(
 
 impl Session {
 	/// Open the pinned repository. Nothing is read until a demand asks.
+	///
+	/// # Errors
+	///
+	/// Returns an error when `Revision` is not a 40-character hex commit ID,
+	/// the repository cannot be opened, or the commit is not in the repository.
 	pub fn Open(Editor:&Path, Revision:&str) -> Result<Self> {
 		match Revision.len() == 40
 			&& Revision.bytes().all(|Byte| Byte.is_ascii_hexdigit())
@@ -244,6 +274,12 @@ impl Session {
 	}
 
 	/// Read one pinned blob by its tree locator.
+	///
+	/// # Errors
+	///
+	/// Returns an error for an unsupported locator, a missing commit, tree,
+	/// entry or blob, a non-ordinary file mode, a blob above 8 MB, or non-UTF-8
+	/// content.
 	pub fn Read(&self, Locator:&str) -> Result<String> {
 		match Locator.is_empty()
 			|| Locator.contains('\\')
@@ -317,6 +353,12 @@ impl Session {
 	}
 
 	/// Answer one named demand.
+	///
+	/// # Errors
+	///
+	/// Returns an error for an unsupported Require version or missing Element,
+	/// an unknown or unsupported demand, a missing, ambiguous or inherited
+	/// required type, an unlowered required member, or a refused lowering.
 	pub fn Evaluate(&self, Request:&Request, Name:&str) -> Result<Reply> {
 		match Request.Version == 1 && !Request.Element.is_empty() {
 			true => {},
@@ -469,6 +511,11 @@ impl Parse::Visit<()> for NoImports {
 }
 
 /// Read a `Require` document from disk.
+///
+/// # Errors
+///
+/// Returns an error when the file cannot be read, exceeds 64 KB, is not UTF-8,
+/// or is not valid TOML.
 pub fn Load(Path:&Path) -> Result<Request> {
 	let Bytes = M!(Take_Ok(std::fs::read(Path), It, Cause, {
 		return Err(format!("{}: {}", Path.display(), Cause));

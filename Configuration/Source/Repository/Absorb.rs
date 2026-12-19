@@ -14,8 +14,8 @@
 //!   }`).
 //! - Refuses a submodule whose module store already exists: counted as refused
 //!   and left alone (mechanism: `Store.exists()` match).
-//! - Counts a `.git` file as already absorbed (mechanism:
-//!   `!Embedded.is_dir()`).
+//! - Counts a submodule whose `.git` is not a directory as already absorbed
+//!   (mechanism: `!Embedded.is_dir()`).
 //!
 //! ## Limits
 //!
@@ -78,6 +78,12 @@ pub mod Relative {
 }
 
 /// Absorb the submodule git directories of `Target`.
+///
+/// # Errors
+///
+/// Returns `Enum::IO` when a directory move or pointer write fails, `Enum::Git`
+/// when the store config cannot be opened or written, and an error from
+/// `Submodules::Fn` or `Handle::Fn`.
 pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 	let Declared = crate::Repository::Submodules::Fn(Target)?;
 

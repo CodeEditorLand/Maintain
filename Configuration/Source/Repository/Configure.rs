@@ -10,11 +10,11 @@
 //!   `Parent` from cached `Parent.Owner`/`Parent.Name` when absent.
 //! - `MUST NOT` rename `origin` to `Source` when the owner is not ours
 //!   (mechanism: `Owns::Fn` decides `Name`).
-//! - `MUST NOT` write when `DryRun` is true (mechanism: `if DryRun { continue; }`
-//!   and `if !DryRun`).
+//! - `MUST NOT` write when `DryRun` is true (mechanism: `if DryRun { continue;
+//!   }` and `if !DryRun`).
 //! - Counts a repository whose target remote already holds the canonical URL
-//!   and has no `origin` as clean and never touches it (mechanism:
-//!   `Canonical && !HasOrigin`).
+//!   and has no `origin` as clean and never touches it (mechanism: `Canonical
+//!   && !HasOrigin`).
 //! - Refuses to invent a `Parent`: it reports an existing one, or adds one only
 //!   from cached `Parent.Owner`/`Parent.Name` (mechanism: `match Cached`).
 //!
@@ -45,6 +45,11 @@ pub mod Held;
 pub mod Owns;
 
 /// Rewrite every repository's fork remote into the canonical `Source`.
+///
+/// # Errors
+///
+/// Returns an error from `Scope::Fn`, or `Enum::Git` when deleting `origin`,
+/// setting a remote URL, or adding `Parent` fails.
 pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	let Tree = crate::Repository::Scope::Fn(Root, Whole)?;
 

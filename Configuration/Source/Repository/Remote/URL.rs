@@ -1,23 +1,17 @@
 //! # Repository::Remote::URL: one remote's URL, when it has one
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The URL a named remote carries, or `None` when the remote is absent or
-//! its URL is not UTF-8.
+//! - `Fn(Handle: &git2::Repository, Name: &str) -> Option<String>`: return the
+//!   URL of remote `Name`, or `None` when the remote or its URL cannot be read.
+//! - `MUST NOT` return an empty string for an absent remote (mechanism:
+//!   `Option` chain).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Three verbs read this fact with the same chain. One definition means an
-//! absent remote and a remote with no URL cannot be told apart by one verb
-//! and conflated by another.
-//!
-//! ## What it refuses
-//!
-//! - A guess: a remote that is absent is `None`, never an empty string.
-//!
-//! Implementation detail: `Fn` is the only function here.
+//! - Does not validate the URL or distinguish a fetch URL from a push URL.
 
-/// The URL a named remote carries.
+/// The URL a named remote carries, if readable.
 pub fn Fn(Handle:&git2::Repository, Name:&str) -> Option<String> {
 	Handle.find_remote(Name).ok()?.url().ok().map(str::to_string)
 }

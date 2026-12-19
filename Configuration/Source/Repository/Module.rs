@@ -1,48 +1,39 @@
 //! # Repository::Module: one canonical spelling for every `.gitmodules`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `Module` operation: every `.gitmodules` **in the tree** parsed and
-//! re-rendered in one shape - a tab-indented section per submodule, `path`
-//! then `url` then `ignore` then `branch`, one blank line between sections,
-//! and a single trailing newline - with every comment the file carried
-//! preserved, and every index gitlink missing from the file given a section.
+//! - `Fn(Root: &Path, DryRun: bool) -> Type<()>`: rewrite every `.gitmodules`
+//!   under `Root` in canonical shape, adding a section for each index gitlink
+//!   the file does not declare.
+//! - `MUST` shape vendored repositories' `.gitmodules` like any other
+//!   (mechanism: `Walk` has no vendored exclusion).
+//! - `MUST` preserve comment lines (`#`/`;`) and re-emit every key (mechanism:
+//!   `Parse` collects and `Render` writes all keys).
+//! - `MUST` ensure every section carries `ignore = all` (mechanism: `Render`
+//!   adds it when absent).
+//! - `MUST` order keys `path`, `url`, `ignore`, `branch`, then remaining keys
+//!   alphabetically (mechanism: `Order` and the sort).
+//! - `MUST NOT` write a file when `DryRun` is true (mechanism: `if DryRun`
+//!   before `fs::write`).
+//! - Refuses malformed `.gitmodules` (unterminated section, line outside a
+//!   section, line without `=`) as `Enum::Manifest` (mechanism: `Result` from
+//!   `Parse`).
+//! - Refuses a missing section URL by warning and leaving the section out
+//!   (mechanism: `Option` from `URL`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `git submodule add` writes keys unindented and adds no `ignore` line, while
-//! a hand-edited file tends to be tab-indented; a tree assembled from both
-//! reads as two different formats in one file, and the `ignore = all` that
-//! every vendored fork needs is present only where somebody remembered it.
-//! Rendering the file from its own parse means the shape is decided once,
-//! here, and a file that is already canonical is left byte-identical.
+//! - Does not walk deeper than 6 levels; it skips `Target`, `node_modules`,
+//!   `.git` and `vendor`.
+//! - Does not add a section when the directory cannot be opened as a repository
+//!   or its index cannot be read; those cases return no additions silently.
+//! - Does not preserve blank-line layout; comments are re-emitted before the
+//!   section they attach to.
+//! - Does not validate that existing section names match the index; only
+//!   missing index gitlinks are added.
 //!
-//! A gitlink can also be recorded in the index without a `.gitmodules`
-//! section. Git then aborts `submodule status --recursive` at that path, and
-//! the whole tree below it stops being inspectable. The reconcile pass reads
-//! the index, finds the gitlinks the file does not declare, and writes the
-//! section the index already implies - using the URL the repository config
-//! recorded, or the child's own `Source` remote.
-//!
-//! ## What it refuses
-//!
-//! - A vendored repository is **not** refused: the child and parent levels
-//!   carry the same sections as the barrels, and skipping them left one tree in
-//!   two formats.
-//! - A dropped comment: the copyright header above a section is re-emitted,
-//!   because a `.gitmodules` is also a licence-bearing document.
-//! - A guessed section: a line outside a `[submodule "..."]` section, or a key
-//!   without a value, fails the file instead of being dropped.
-//! - A guessed URL: a missing section is added only when the repository config
-//!   or the child's `Source` remote names the URL; otherwise it is reported and
-//!   left out.
-//! - A silent loss: every key a section carries is re-emitted; the canonical
-//!   order is `path`, `url`, `ignore`, then the rest alphabetically.
-//! - A write on `--DryRun`: the files and sections that would change are listed
-//!   and nothing is written.
-//!
-//! Implementation detail: `Document`, `Section`, `Parse`, `Render`, `Order`,
-//! `Reconcile`, `URL` and `Branch` are used by `Fn` alone.
+//! Implementation detail: `Document`, `Section`, `Outcome`, `Walk`, `Parse`,
+//! `Render`, `Order`, `Reconcile`, `URL` and `Branch` are used by `Fn` alone.
 
 use std::{
 	collections::{BTreeSet, VecDeque},
@@ -60,31 +51,30 @@ use crate::Runtime::{
 
 /// One `.gitmodules` file: its comments and its sections.
 struct Document {
+	/// Comment lines before the first section.
 	Prelude:Vec<String>,
 
+	/// Sections in file order.
 	Sections:Vec<Section>,
 }
 
 /// One `[submodule "..."]` section, its own comments and the keys it carries.
 struct Section {
+	/// The submodule name from the section header.
 	Name:String,
 
+	/// Comment lines attached to this section.
 	Comments:Vec<String>,
 
+	/// The `key = value` pairs in file order.
 	Keys:Vec<(String, String)>,
 }
 
-/// Every directory under `Root` that holds a `.gitmodules`, bounded.
+/// Every directory under `Root` that holds a `.gitmodules`, bounded to depth
+/// 6 and skipping `Target`, `node_modules`, `.git` and `vendor`.
 ///
-/// The walk used to be `Repository::Tree`, which visits only *initialised*
-/// repositories - so a declared-but-never-cloned submodule kept its
-/// `.gitmodules` untouched, and a tree outside the policy root was invisible.
-/// Measured on this workspace: 5 of 30 sections sat outside the tool's reach
-/// for exactly that reason (2 whole files, one of them the root's).
-///
-/// Bounded depth, and `Target`, `node_modules` and `.git` are skipped: a build
-/// directory can hold a copy of a dependency's own `.gitmodules`, and rewriting
-/// that would edit someone else's bytes.
+/// The skip list keeps a build directory's copy of a dependency's own
+/// `.gitmodules` out of the rewrite.
 fn Walk(Root:&Path) -> Vec<PathBuf> {
 	const Skipped:&[&str] = &["Target", "node_modules", ".git", "vendor"];
 
@@ -128,18 +118,28 @@ fn Walk(Root:&Path) -> Vec<PathBuf> {
 /// What one `.gitmodules` file's pass produced before anything is printed or
 /// written.
 struct Outcome {
+	/// The `.gitmodules` path.
 	File:PathBuf,
 
+	/// Paths of sections added by `Reconcile`.
 	Found:Vec<String>,
 
+	/// Warnings produced by `Reconcile`.
 	Warnings:Vec<String>,
 
+	/// The canonical rendering.
 	Rendered:String,
 
+	/// The file's original content.
 	Held:String,
 }
 
 /// Rewrite every `.gitmodules` we own in the canonical shape.
+///
+/// # Errors
+///
+/// Returns `Enum::IO` when a file cannot be read or written, or
+/// `Enum::Manifest` when a file cannot be parsed.
 pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 	let Tree = Walk(Root);
 
@@ -149,11 +149,9 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 	let Outcomes = Pool::Fn(&Tree, |Target:&PathBuf| -> Type<Outcome> {
 		let File = Target.join(".gitmodules");
 
-		// Every `.gitmodules` in this tree is ours to shape. The vendored
-		// repositories declare the same sections with the same keys, so a
-		// pass that skipped them left one tree in two formats - measured
-		// here, where the child and parent levels kept `ignore` in a
-		// different position from the barrels.
+		// Every `.gitmodules` in this tree is ours to shape: vendored
+		// repositories declare the same sections and keys, so skipping them
+		// would leave one tree in two formats.
 		let Held = fs::read_to_string(&File).map_err(Enum::IO)?;
 
 		let mut Document = Parse(&Held)?;
@@ -237,7 +235,8 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 	Ok(())
 }
 
-/// Add a section for every index gitlink the file does not declare.
+/// Add a section for every index gitlink the file does not declare, returning
+/// the added paths and warnings.
 fn Reconcile(
 	At:&Path,
 
@@ -347,6 +346,11 @@ fn Branch(At:&Path, Path:&str) -> Option<String> {
 }
 
 /// Read a `.gitmodules` file into its comments and sections.
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` for an unterminated section, a line outside a
+/// section, or a line that is not a `key = value` pair.
 fn Parse(Text:&str) -> Type<Document> {
 	let mut Out = Document { Prelude:Vec::new(), Sections:Vec::new() };
 
@@ -449,10 +453,9 @@ fn Render(Document:&Document) -> String {
 
 		let mut Keys = Each.Keys.clone();
 
-		// Every vendored fork in this tree carries `ignore = all`; a section
-		// written by `git submodule add` has no such line, so the renderer
-		// supplies the tree's convention rather than only re-emitting what
-		// the file happened to hold.
+		// The tree convention is `ignore = all`; a section written by
+		// `git submodule add` has no such line, so the renderer supplies it
+		// rather than only re-emitting what the file happened to hold.
 		if !Keys.iter().any(|(Key, _)| Key == "ignore") {
 			Keys.push(("ignore".to_string(), "all".to_string()));
 		}

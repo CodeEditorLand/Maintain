@@ -1,35 +1,31 @@
 //! # Repository::Garbage: pack loose objects and expire unreachable ones
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `git gc --prune=now`, run once per repository through the command seam.
+//! - `Fn(Target: &Repository::Struct, DryRun: bool) -> Type<String>`: run `git
+//!   gc --prune=now` in `Target.Path` and return the outcome line, or the plan
+//!   line on `DryRun`.
+//! - `MUST NOT` spawn a process when `DryRun` is true (mechanism: early
+//!   `return`).
+//! - Refuses a failed command invocation as `Err` (mechanism: `Result` from
+//!   `Runtime::Command::Run::Fn` via `?`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A repository that is fetched and rebuilt daily accumulates loose objects
-//! and unreachable ones. Packing them shrinks the object store and makes
-//! every later traversal cheaper, and expiring unreachable objects reclaims
-//! the space they still hold.
+//! - Does not pack with libgit2; it depends on `git` being on `PATH`.
+//! - Does not treat a non-zero exit as an error; `Repository::Outcome::Fn`
+//!   folds it into the returned line.
 //!
-//! ## Status
-//!
-//! The collector is `git gc --prune=now`, through `Runtime::Command`.
-//! libgit2 has no equivalent: `git_packbuilder_write` can write a pack of
-//! reachable objects, but it neither repacks the existing store nor expires
-//! the unreachable objects, and the second half is the half that reclaims
-//! space. The module retires when libgit2 exposes a garbage collector.
-//!
-//! ## What it refuses
-//!
-//! - A silent shell-out: the seam call is the whole body, and this doc names
-//!   what would retire it.
-//! - A failure that stops the tree: a non-zero exit is reported per repository,
-//!   because one locked index must not end the pass.
-//! - A write on a plan: `DryRun` returns before the seam is reached.
+//! Because: libgit2 cannot repack an existing store or expire unreachable
+//! objects.
 
 use crate::Runtime::Error::Result::Type;
 
-/// Collect the garbage of `Target`.
+/// Run `git gc --prune=now` for `Target` and return the outcome line.
+///
+/// # Errors
+///
+/// Returns an error when the command seam cannot run `git`.
 pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 	if DryRun {
 		return Ok("would run git gc --prune=now".to_string());

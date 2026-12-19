@@ -86,6 +86,7 @@ fn Seal<T:Serialize>(Record:&T) -> Type<String> {
 	Ok(Digest::Type::Fn(&Bytes).Text().to_owned())
 }
 
+/// Counter for unique staging directory names within this process.
 static Serial:AtomicU64 = AtomicU64::new(0);
 
 /// The path one content-addressed record lives at.
@@ -438,20 +439,28 @@ fn Surface(Text:&str) -> Type<Vec<String>> {
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Reconciled {
+	/// The schema identifier the reconciled record carries.
 	Schema:String,
 
+	/// The content identity of the observation receipt.
 	Receipt:String,
 
+	/// The content identity of the offer the observation answers.
 	Offer:String,
 
+	/// The build context that produced the observation.
 	Producer:Context,
 
+	/// The pinned upstream commit ID the offer was derived at.
 	Revision:String,
 
+	/// The SHA-256 identity of the artifact bytes.
 	ArtifactHash:String,
 
+	/// The public surface observed in the artifact.
 	Surface:Vec<String>,
 
+	/// The stage the observation records (`Materialized`).
 	Stage:String,
 }
 
@@ -486,18 +495,29 @@ fn Reconcile(
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct ConsumerRequire {
+	/// The consumer Require version; only `1` is accepted.
 	Version:u32,
 
+	/// The consuming Element's name.
 	Element:String,
 
+	/// The Element that produced the observation.
 	Producer:String,
 
+	/// The demand name the offer answers.
 	Demand:String,
 
+	/// The required observation stage (`Materialized`).
 	Stage:String,
 }
 
 /// Answer one request.
+///
+/// # Errors
+///
+/// Returns an error when the knowledge root is not absolute, the pin or
+/// repository cannot be opened, the Require exceeds its budget, the request or
+/// record is invalid, or a record cannot be published.
 pub fn Execute(
 	Editor:&Path,
 
@@ -716,6 +736,11 @@ pub fn Execute(
 }
 
 /// Read one request from stdin and answer it on stdout.
+///
+/// # Errors
+///
+/// Returns an error when stdin exceeds `Intake::Limit`, the JSON cannot be
+/// parsed or written, or `Execute` refuses the request.
 pub fn Run(Editor:&Path, Pin:&str, Store:&Path) -> Type<()> {
 	let mut Bytes:Vec<u8> = Vec::new();
 

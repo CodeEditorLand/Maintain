@@ -48,32 +48,43 @@ pub struct Observed {
 	#[serde(rename = "Id")]
 	pub ID:String,
 
+	/// The SHA-256 digest of the file's bytes.
 	pub Digest:String,
 }
 
 /// One observation of one tree.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Type {
+	/// The schema identifier, `Land.Receipt/0`.
 	pub Schema:String,
 
+	/// The tree or subject the receipt names.
 	pub Subject:String,
 
+	/// The product variant the observation belongs to.
 	pub Variant:String,
 
+	/// Every observed file, sorted by `ID`.
 	pub Observed:Vec<Observed>,
 
+	/// The verdict passed by the caller, or `observed` for a services
+	/// receipt.
 	pub Verdict:String,
 }
 
 /// Why a receipt could not be written or read.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Fault {
+	/// The receipt could not be written.
 	Write(String),
 
+	/// The receipt could not be read or parsed.
 	Read(String),
 
+	/// The receipt declared a different schema.
 	Schema(String),
 
+	/// The tree or facts could not be read.
 	Tree(String),
 }
 
@@ -98,6 +109,11 @@ impl fmt::Display for Fault {
 /// The walk is `Verify::Replay::Collect`, so a receipt and a verification
 /// compare the same population of files - two different walks would report a
 /// difference that is an artefact of the walk.
+///
+/// # Errors
+///
+/// Returns `Fault::Tree` when the tree cannot be walked or a file read, and
+/// `Fault::Write` when the receipt cannot be serialised or written.
 pub fn Write(
 	Path:&Path,
 
@@ -162,6 +178,11 @@ pub fn Write(
 /// ids are service ids. A tree receipt's ids are file paths, and a plan over
 /// services reconciled against it reports every row as missing - true, and
 /// useless.
+///
+/// # Errors
+///
+/// Returns `Fault::Tree` when `Facts` cannot be loaded, and `Fault::Write`
+/// when the receipt cannot be serialised or written.
 pub fn Observe(
 	Path:&Path,
 
@@ -226,6 +247,11 @@ fn Persist(Path:&Path, Receipt:&Type) -> Result<Type, Fault> {
 }
 
 /// Read a receipt and check its schema.
+///
+/// # Errors
+///
+/// Returns `Fault::Read` when the file cannot be read or parsed, and
+/// `Fault::Schema` when its schema differs from `Schema`.
 pub fn Show(Path:&Path) -> Result<Type, Fault> {
 	let Text = std::fs::read_to_string(Path)
 		.map_err(|Each| Fault::Read(format!("{}: {Each}", Path.display())))?;

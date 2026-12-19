@@ -33,6 +33,11 @@ use crate::{
 const Head:&str = "HEAD";
 
 /// Print the plan, then write it only when the caller asked for a write.
+///
+/// # Errors
+///
+/// Returns `Enum::Refused` when both `DryRun` and `Apply` are set, or an error
+/// from `Bump::Fn` or `Note::Fn`.
 pub fn Fn(
 	LandRoot:&Path,
 

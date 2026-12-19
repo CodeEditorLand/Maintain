@@ -1,26 +1,26 @@
 //! # Repository::Merge::Signature: the identity a merge commit carries
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The repository's configured signature, with the house fallback when the
-//! configuration names none.
+//! - `Fn(Handle: &git2::Repository, Target: &Repository::Struct) ->
+//!   Type<git2::Signature<'static>>`: return the repository's configured
+//!   signature, falling back to `Maintain <Maintain@Editor.Land>`.
+//! - Refuses a signature that cannot be built even with the fallback as
+//!   `Enum::Git` naming the repository (mechanism: `Result` via `map_err`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A merge commit needs an author and a committer; a fresh clone may carry
-//! neither. The fallback is the same identity `Save` uses, so a sweep never
-//! fails on a machine that has not configured git.
-//!
-//! ## What it refuses
-//!
-//! - A signature that cannot be built at all: an error naming the repository,
-//!   because a commit without an identity is not a commit.
-//!
-//! Implementation detail: `Fn` is the only function here.
+//! - Does not verify the configured identity against the remote or the commit's
+//!   author.
 
 use crate::Runtime::Error::{Enum, Result::Type};
 
 /// The signature a merge commit is written with.
+///
+/// # Errors
+///
+/// Returns `Enum::Git` when neither the configured signature nor the
+/// `Maintain` fallback can be built.
 pub fn Fn(
 	Handle:&git2::Repository,
 

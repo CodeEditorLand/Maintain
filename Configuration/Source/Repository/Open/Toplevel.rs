@@ -1,28 +1,28 @@
 //! # Repository::Open::Toplevel: the work tree of an open repository
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The value every verb addresses a repository by: the canonical work tree,
-//! never the `.git` directory, with the name a report prints.
+//! - `Fn(Handle: &git2::Repository) -> Type<Repository::Struct>`: return the
+//!   canonical work-tree path and its report name for an open repository.
+//! - Refuses a bare repository with `Enum::Refused` (mechanism:
+//!   `Option::ok_or_else` on `Handle.workdir()`).
+//! - Refuses a path that cannot be canonicalised as `Enum::IO` (mechanism:
+//!   `Result` via `map_err`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Discovery hands back a libgit2 handle; a verb needs a path it can reopen
-//! later. Canonicalising here means two spellings of the same directory
-//! compare equal in a walk's seen-set, and a bare repository is refused
-//! before any later step assumes a work tree.
-//!
-//! ## What it refuses
-//!
-//! - A bare repository: refused, because every verb here edits a work tree.
-//! - A non-canonical path: canonicalised, so a symlink cannot make one
-//!   repository look like two.
-//!
-//! Implementation detail: `Fn` is the only function here.
+//! - Does not verify that the work tree still exists after canonicalisation
+//!   beyond what `canonicalize` checks.
+//! - Does not address the `.git` directory; the work tree is returned instead.
 
 use crate::Runtime::Error::{Enum, Result::Type};
 
 /// The work tree of an open repository, never the `.git` directory.
+///
+/// # Errors
+///
+/// Returns `Enum::Refused` for a bare repository and `Enum::IO` when the
+/// work tree cannot be canonicalised.
 pub fn Fn(Handle:&git2::Repository) -> Type<crate::Repository::Struct> {
 	let Work = Handle.workdir().ok_or_else(|| {
 		Enum::Refused("a bare repository has no work tree".to_string())

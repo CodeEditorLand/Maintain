@@ -1,28 +1,19 @@
 //! # Repository::Remote::Head: the branch a remote's HEAD names
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One `connect_auth` probe that reads the remote's advertised default branch
-//! and returns it as a ref name (`refs/heads/dev`).
+//! - `Fn(Handle: &git2::Repository, Remote: &str) -> Option<String>`: connect
+//!   to `Remote` with the crate credentials and return the advertised default
+//!   branch ref name.
+//! - Returns `None` when the remote cannot be found, connected, or advertises
+//!   no default branch (mechanism: `Option` chain with `?`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! libgit2's fetch disconnects before it returns, so the advertisement that
-//! carried the default branch is gone by the time a caller can ask for it,
-//! and `git_remote_default_branch` refuses a disconnected remote. `Reset`
-//! reads `refs/remotes/Parent/HEAD` after the fetch; a repository that has
-//! never been fetched from its `Parent` has no such ref and the reset was
-//! reported as unresolved even though the branch had just arrived. Asking
-//! while connected is the one way to learn the name without a second fetch.
-//!
-//! ## What it refuses
-//!
-//! - A guess from local branch names: the remote's own advertisement is the
-//!   answer, or the probe returns `None`.
-//! - A password prompt: the probe carries the agent callbacks, like every other
-//!   remote call.
-//!
-//! Implementation detail: `Fn` is the only function here.
+//! - Does not guess from local branches and does not fetch; it only reads the
+//!   live advertisement.
+//! - Does not fall back to a password prompt; credentials come from
+//!   `Credentials`.
 
 use crate::Repository::Credentials;
 

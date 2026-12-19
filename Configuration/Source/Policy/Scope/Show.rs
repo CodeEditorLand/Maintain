@@ -27,6 +27,10 @@ use crate::{Manifest::Kind, Runtime::Error::Result::Type};
 ///
 /// The loop is a `for` because each line is a side effect on the terminal;
 /// a combinator would obscure the order the table is printed in.
+///
+/// # Errors
+///
+/// Returns an error when `Policy::Scope::Discover::Fn` cannot list manifests.
 pub fn Fn(
 	LandRoot:&Path,
 

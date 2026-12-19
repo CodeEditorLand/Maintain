@@ -1,33 +1,32 @@
 //! # Repository::Merge: bring the parent's branch into ours
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `Merge` operation: each repository fetched from `Parent`, and the
-//! parent's branch merged into the current one with our side favoured on a
-//! conflicting hunk, then committed.
+//! - `Fn(Root: &Path, Whole: bool, DryRun: bool) -> Type<()>`: fetch `Parent`
+//!   and merge its branch tip into `HEAD`, resolving conflicts to the parent's
+//!   side (`-X theirs`), then commit.
+//! - `MUST NOT` fetch or commit when `DryRun` is true (mechanism: `if !DryRun`
+//!   and `if DryRun` early `continue`).
+//! - `MUST` count a tip already reachable from `HEAD` as already merged and
+//!   write no commit (mechanism: `if Head.id() == Wanted ||
+//!   graph_descendant_of`).
+//! - Refuses a merge that still has conflicted paths after resolving to stage
+//!   3: reports the count, calls `cleanup_state`, and leaves the repository
+//!   uncommitted (mechanism: `if Mut.has_conflicts()`).
+//! - Refuses a fetch failure or unresolvable `Parent/HEAD` by skipping that
+//!   repository, warning when a fetch or `Parent/HEAD` lookup fails (mechanism:
+//!   `match` and `Option` checks).
+//! - Refuses a signature, index, tree or commit failure as `Enum::Git`
+//!   (mechanism: `Result` via `map_err` and `?`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Port of `Maintain/Fn/Merge/Dependency.sh`, which ran
-//! `git fetch Parent --no-tags` then
-//! `git merge Parent/$BranchParent --no-edit --allow-unrelated-histories
-//! -X theirs`. A fork whose history shares no ancestry with its parent - a
-//! fresh mirror against an upstream that rewrote its own - still has to be
-//! brought forward, and `-X theirs` is the script's answer for the hunks that
-//! disagree.
-//!
-//! ## What it refuses
-//!
-//! - A silent conflict: a merge that still carries conflicted paths is reported
-//!   with the count, the merge state is cleaned up, and the repository is left
-//!   where it was.
-//! - A repository with no `Parent`: reported and skipped, because there is
-//!   nothing to merge from.
-//! - A no-op: a parent tip that is already an ancestor is counted as such and
-//!   no merge commit is written.
-//! - A network call on `--DryRun`: the plan is printed and nothing is fetched.
-//!
-//! Schema index: `Merge` declares the operation and its three relations.
+//! - Does not continue the pass after a signature, index, tree or commit error;
+//!   those return `Err` and stop remaining repositories.
+//! - Does not report an absent `Parent` remote per repository; it only
+//!   increments the skipped count.
+//! - Does not preserve "our" side on a conflicting hunk; stage 3 (theirs) is
+//!   chosen, and a path with no stage 3 is removed.
 
 use std::path::Path;
 
@@ -45,6 +44,11 @@ pub mod Parent;
 pub mod Signature;
 
 /// Merge every repository's parent branch into its current one.
+///
+/// # Errors
+///
+/// Returns `Enum::Git` when the repository scope cannot be resolved or when a
+/// signature, index, tree or commit operation fails.
 pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	let Tree = crate::Repository::Scope::Fn(Root, Whole)?;
 

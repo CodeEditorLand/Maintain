@@ -1,35 +1,33 @@
 //! # Repository::PruneRemote: drop the tracking references a remote no longer has
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Every remote this tree declares, pruned through `git_remote_prune`, run
-//! once per repository.
+//! - `Fn(Target: &Repository::Struct, DryRun: bool) -> Type<String>`: prune
+//!   stale tracking references for every remote of `Target`, returning a status
+//!   line.
+//! - `MUST NOT` contact any remote when `DryRun` is true (mechanism: early
+//!   `return` before `find_remote`/`prune`).
+//! - `MUST NOT` fail the whole call on one remote's failure; each remote's
+//!   result is joined into the status line (mechanism: `match` on
+//!   `Remote.prune`).
+//! - Refuses a handle-open or remote-list failure as `Enum::Git` (mechanism:
+//!   `Result` via `?` and `map_err`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Remote-tracking references accumulate: a branch merged and deleted
-//! upstream leaves a reference behind, and that clutter reaches every branch
-//! listing a person reads. Pruning asks the remote which references still
-//! exist and removes the rest, which libgit2 can do through
-//! `git_remote_prune`, so this module needs no `git` process.
-//!
-//! The pass covers every remote rather than one named default: this tree
-//! carries two by convention - `Source`, the fork, and `Parent`, the upstream
-//! it mirrors - and a pass that pruned only the first would leave the second
-//! to rot.
-//!
-//! ## What it refuses
-//!
-//! - A repository with no remotes: it is reported and left alone.
-//! - A failure that stops the tree: an unreachable remote is reported per
-//!   repository, so one offline submodule does not end the pass.
-//! - A network call on a plan: `DryRun` returns before any remote is contacted.
-//!
-//! Implementation detail: `Names` is used by `Fn` alone.
+//! - Does not prune a remote that cannot be looked up; that remote's error is
+//!   included in the status string.
+//! - Does not return an error for an unreachable remote; the failure is text in
+//!   the status line.
 
 use crate::Runtime::Error::{Enum, Result::Type};
 
 /// Prune the stale tracking references of every remote of `Target`.
+///
+/// # Errors
+///
+/// Returns `Enum::Git` when the repository cannot be opened or its remote list
+/// cannot be read.
 pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 	let Handle = crate::Repository::Handle::Fn(Target)?;
 

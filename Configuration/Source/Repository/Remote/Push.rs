@@ -1,28 +1,27 @@
 //! # Repository::Remote::Push: one refspec pushed through the SSH agent
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One push: the remote looked up, the refspec handed to libgit2, and the
-//! SSH-agent callbacks attached.
+//! - `Fn(Handle: &git2::Repository, Remote: &str, RefSpec: &str) -> Result<(),
+//!   String>`: push `RefSpec` to `Remote` with the crate credentials.
+//! - Refuses a missing remote or push failure as `Err(String)` (mechanism:
+//!   `Result` via `map_err` and `?`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `Save` and `Reset` pushed with three different refspec shapes but the
-//! same five lines around them. One call means the credentials and the
-//! error spelling are the same whichever verb pushes, and a force push is a
-//! `+` in the refspec rather than a second code path.
-//!
-//! ## What it refuses
-//!
-//! - A silent failure: the libgit2 cause is returned, not dropped.
-//! - A password prompt: the callbacks come from `Credentials`, so the agent
-//!   answers or the push fails.
-//!
-//! Implementation detail: `Fn` is the only function here.
+//! - Does not interpret or rewrite the refspec; a force push is a `+` supplied
+//!   by the caller.
+//! - Does not fall back to a password prompt; credentials come from
+//!   `Credentials`.
 
 use crate::Repository::Credentials;
 
 /// Push one refspec to one remote.
+///
+/// # Errors
+///
+/// Returns the libgit2 error text when the remote cannot be found or the push
+/// fails.
 pub fn Fn(
 	Handle:&git2::Repository,
 

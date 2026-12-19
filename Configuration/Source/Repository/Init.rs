@@ -1,30 +1,24 @@
 //! # Repository::Init: clone and check out every declared submodule
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `Init` operation: the recursive `git submodule update --init` a fresh
-//! clone needs, walked from the Land root through every declared submodule
-//! that is already present.
+//! - `Fn(LandRoot: &Path, DryRun: bool) -> Type<()>`: walk `LandRoot` up to
+//!   depth 8 and initialise every declared submodule whose clone is absent,
+//!   reporting per-submodule outcomes.
+//! - `MUST NOT` call `update` on an already-initialised submodule (mechanism:
+//!   the `Initialised` check increments `Already` and skips the update).
+//! - `MUST NOT` clone when `DryRun` is true (mechanism: `match` on `DryRun`).
+//! - `MUST NOT` stop on a clone failure; the failure is warned and the walk
+//!   continues (mechanism: `match` on `Each.update` returning `Err`).
+//! - Refuses a submodule-list read failure as `Enum::Git` (mechanism: `Result`
+//!   via `map_err` and `?`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Every other repository verb reads `Repository::Tree`, and that walk only
-//! follows *initialised* submodules - a declared-but-absent one is invisible
-//! to it. The step that makes them visible therefore cannot live in that
-//! walk; it is its own operation, and it is the first thing a checkout needs
-//! before any of the others can answer.
-//!
-//! ## What it refuses
-//!
-//! - A silent failure: a submodule that cannot be cloned is reported with the
-//!   reason and the walk continues, because one unreachable fork must not stop
-//!   the other forty.
-//! - A second depth rule: the descent stops at the same depth the tree walk
-//!   stops at, so `Init` and `Status` see the same set of repositories.
-//! - A write on `--DryRun`: the list of what would be cloned is printed and
-//!   nothing is fetched.
-//! - A hidden re-init: an already-initialised submodule is reported as such and
-//!   never touched, so a run over a complete tree changes nothing.
+//! - Does not clone a submodule declared in `.gitmodules` but absent from the
+//!   index; it reports it as declared-only.
+//! - Does not recurse past `Cap` (8) levels of nested submodules.
+//! - Does not verify that the remote is reachable before attempting `update`.
 //!
 //! Implementation detail: `Walk`, `Cap` and `Counts` are used by `Fn` alone.
 
@@ -42,16 +36,25 @@ const Cap:usize = 8;
 
 /// What one run did, in the order the report prints it.
 struct Counts {
+	/// Submodules cloned in this run.
 	Cloned:usize,
 
+	/// Submodules already initialised before this run.
 	Already:usize,
 
+	/// Submodules declared in `.gitmodules` but absent from the index.
 	Declared:usize,
 
+	/// Submodules whose clone attempt failed.
 	Failed:usize,
 }
 
 /// Clone and check out every declared submodule below the root.
+///
+/// # Errors
+///
+/// Returns an error when the repository scope cannot be resolved or when a
+/// repository's submodule list cannot be read.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	Report::Line(
 		Word::Submodule,

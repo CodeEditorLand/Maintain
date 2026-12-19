@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(Root, Whole, Name, DryRun) -> Type<()>`: for every repository in
-//!   `Scope::Fn`, resolves its `Source` slug (`URL::Slug::Fn`) and runs
-//!   `gh repo edit --repo <slug> --default-branch <Name>` via `GitHub::API::Fn`,
-//!   or on `DryRun` prints the plan.
+//!   `Scope::Fn`, resolves its `Source` slug (`URL::Slug::Fn`) and runs `gh
+//!   repo edit --repo <slug> --default-branch <Name>` via `GitHub::API::Fn`, or
+//!   on `DryRun` prints the plan.
 //! - `MUST NOT` call GitHub on `DryRun` (mechanism: `if DryRun` returns before
 //!   `GitHub::API::Fn`).
 //! - Refuses a repository without a `Source` slug: reported as skipped
@@ -33,6 +33,11 @@ use crate::Runtime::{
 };
 
 /// Point every repository's default branch at `Name`.
+///
+/// # Errors
+///
+/// Returns an error from `Scope::Fn`; per-repository `gh` failures are reported
+/// as warnings.
 pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 	let Tree = crate::Repository::Scope::Fn(Root, Whole)?;
 

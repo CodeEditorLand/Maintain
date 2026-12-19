@@ -1,22 +1,15 @@
 //! # Repository::Open::Name: the directory name a report prints
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The last component of a work tree, or the whole path when there is no
-//! file name to take.
+//! - `Fn(At: &Path) -> String`: return the last component of `At`, or the whole
+//!   displayed path when there is no file name.
+//! - `MUST` never return an empty string for a non-empty path (mechanism:
+//!   `unwrap_or_else` fallback to `At.display()`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A report line names the repository, not its full path, because the path
-//! is already the line's address. One definition keeps every verb's
-//! `Target.Name` the same word.
-//!
-//! ## What it refuses
-//!
-//! - An empty name: a path with no final component falls back to its whole
-//!   rendering rather than printing nothing.
-//!
-//! Implementation detail: `Fn` is the only function here.
+//! - Does not normalise or validate `At`; an empty path yields an empty string.
 
 use std::path::Path;
 

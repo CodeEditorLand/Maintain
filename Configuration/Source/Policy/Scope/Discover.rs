@@ -53,6 +53,11 @@ const Names:[(&str, Kind::Enum); 3] = [
 ];
 
 /// Every manifest the policy lets the pass see, sorted by path.
+///
+/// # Errors
+///
+/// Returns an error only if the pool fails to map the walk results; `Record`
+/// returns `None` for a path it cannot classify.
 pub fn Fn(
 	LandRoot:&Path,
 

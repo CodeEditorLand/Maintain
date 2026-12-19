@@ -1,33 +1,31 @@
 //! # Repository::Remote::Fetch: one fetch through the SSH agent
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One fetch: the remote looked up, the refspecs and tag policy handed to
-//! libgit2, the SSH-agent callbacks attached, and the remote's default
-//! branch recorded as `refs/remotes/<remote>/HEAD` when it has none.
+//! - `Fn(Handle: &git2::Repository, Remote: &str, Refs: &[&str], Tags:
+//!   git2::AutotagOption) -> Result<(), String>`: fetch `Refs` from `Remote`
+//!   with the crate credentials and tag policy, then record
+//!   `refs/remotes/<Remote>/HEAD` if it does not resolve.
+//! - `MUST` pass `Refs` unchanged to libgit2, so an empty list means the
+//!   remote's default (mechanism: direct `fetch` call).
+//! - Refuses a missing remote, fetch failure, or symbolic-ref write failure as
+//!   `Err(String)` (mechanism: `Result` via `map_err` and `?`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `Save`, `Reset` and `Merge` fetched with different refspecs and tag
-//! policies but the same options boilerplate. One call means the
-//! credentials are attached in one place, and an empty refspec list means
-//! the remote's default exactly as libgit2 defines it. libgit2 does not
-//! write the remote-tracking `HEAD` symbolic ref on fetch, so a repository
-//! fetched for the first time has no `Parent/HEAD` for `Reset` to read; the
-//! branch is asked of the live advertisement through `Remote::Head` once,
-//! and later fetches find the link already present.
-//!
-//! ## What it refuses
-//!
-//! - A silent failure: the libgit2 cause is returned, not dropped.
-//! - A password prompt: the callbacks come from `Credentials`, so the agent
-//!   answers or the fetch fails.
-//!
-//! Implementation detail: `Fn` is the only function here.
+//! - Does not fall back to a password prompt; credentials come from
+//!   `Credentials`.
+//! - Does not update `refs/remotes/<Remote>/HEAD` when the advertisement names
+//!   no `refs/heads/` branch or the link already resolves.
 
 use crate::Repository::Credentials;
 
 /// Fetch the given refspecs from one remote.
+///
+/// # Errors
+///
+/// Returns the libgit2 error text when the remote cannot be found, the fetch
+/// fails, or the remote `HEAD` link cannot be written.
 pub fn Fn(
 	Handle:&git2::Repository,
 

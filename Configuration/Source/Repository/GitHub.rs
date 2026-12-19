@@ -1,50 +1,44 @@
 //! # Repository::GitHub: the one `gh` command seam
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The relation between a `gh` argument list and the one verdict a verb
-//! reports: success, or the exit code that refused it.
+//! - `API::Fn(Args: &[String]) -> Result<(), String>`: run one `gh` command
+//!   with `Args` through the crate command seam and return `Ok(())` on exit
+//!   code `0`.
+//! - `MUST` pass arguments as a list, never through a shell.
+//! - Refuses a non-zero exit as `Err("exited <Code>")` (mechanism: `match` on
+//!   `Done.Code`).
+//! - Refuses a spawn failure as `Err` carrying the cause (mechanism: `Result`
+//!   from `Command::Run::Fn` via `?`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `Rename` and `Default` each carried an identical copy of the invocation,
-//! and `Setting` carried a third that built its own arguments. One seam
-//! means every GitHub call spawns the same program with the same closed
-//! stdin, and a refusal reads the same way whichever verb made it.
-//!
-//! ## What it refuses
-//!
-//! - A shell: the arguments are a list.
-//! - A swallowed exit code: a non-zero exit is the verb's error, not a warning.
-//!
-//! Schema index: `GitHub` declares the seam and its one relation.
+//! - Does not capture or return `gh` stdout or stderr.
+//! - Does not choose a working directory other than the process's current
+//!   directory.
 
 pub mod API {
 	//! # Repository::GitHub::API: run one `gh` command through the seam
 	//!
-	//! ## What this is
+	//! ## Contract
 	//!
-	//! One `gh` invocation, its arguments passed as a list and its exit code
-	//! turned into the verb's result.
+	//! - `Fn(Args: &[String]) -> Result<(), String>`: run `gh` with `Args` in
+	//!   the current directory and report a non-zero exit as an error carrying
+	//!   the code.
 	//!
-	//! ## Why it exists
+	//! ## Limits
 	//!
-	//! The command seam is shared by every GitHub verb, so the program, the
-	//! working directory and the stdin policy are stated once. A verb supplies
-	//! only the arguments its call needs.
-	//!
-	//! ## What it refuses
-	//!
-	//! - A shell: the arguments are a list.
-	//! - A swallowed exit code: a non-zero exit is an error carrying the code.
-	//!
-	//! Implementation detail: `Fn` is the only function here.
+	//! - Does not return `gh` output; only the exit status is checked.
 
 	use std::path::Path;
 
 	use crate::Runtime::Command;
 
 	/// Run one `gh` command through the crate's command seam.
+	///
+	/// # Errors
+	///
+	/// Returns the spawn error text or `exited <Code>` for a non-zero exit.
 	pub fn Fn(Args:&[String]) -> Result<(), String> {
 		let Borrowed:Vec<&str> =
 			Args.iter().map(|Each| Each.as_str()).collect();

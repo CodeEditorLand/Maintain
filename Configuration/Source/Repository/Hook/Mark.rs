@@ -1,29 +1,21 @@
 //! # Repository::Hook::Mark: make every tracked hook executable
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The mode-bit repair of a `.githooks` directory: every regular file that
-//! lacks an executable bit gets one, and the count of changed files is
-//! returned.
+//! - `Fn(Folder: &Path) -> usize`: add the executable bits to every regular
+//!   file in `Folder` that lacks any, and return how many files changed.
+//! - `MUST` only add mode bits (`0o111`); `MUST NOT` clear existing bits.
+//! - Returns `0` when `Folder` cannot be read, on a non-Unix target, or when no
+//!   file changed (mechanism: `Result`/`#[cfg]`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A clone can lose the executable bit, and a hook that is not executable
-//! silently never runs. The repair is local to the folder `Hook` already
-//! points at, so it belongs beside the key that points there.
-//!
-//! ## What it refuses
-//!
-//! - A directory that cannot be read: `0`, because there is nothing to report.
-//! - A non-Unix target: `0`, because the executable bit is a Unix concept.
-//! - A subdirectory or a failed `set_permissions`: skipped, because only
-//!   regular files are hooks.
-//!
-//! Implementation detail: `Fn` is the only function here.
+//! - Does not recurse into subdirectories and ignores non-regular files.
+//! - Does not verify that a changed file is a hook script.
 
 use std::path::Path;
 
-/// Mark every file in `Folder` executable and report how many changed.
+/// Mark every regular file in `Folder` executable and return how many changed.
 pub fn Fn(Folder:&Path) -> usize {
 	#[cfg(unix)]
 	{

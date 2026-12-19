@@ -1,30 +1,24 @@
 //! # Repository::Hook: point a repository at its tracked `.githooks`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `core.hooksPath`, set to `.githooks` in one repository, plus the mode
-//! bit that makes the tracked hooks executable.
+//! - `Fn(Target: &Repository::Struct, DryRun: bool) -> Type<String>`: set
+//!   `core.hooksPath=.githooks` for `Target` and mark tracked hooks executable,
+//!   or return what it would do.
+//! - `MUST NOT` touch a vendored tree or a repository without `.githooks`
+//!   (mechanism: early `return` on `Vendored::Fn` and `Folder.is_dir()`).
+//! - `MUST NOT` write config when `DryRun` is true (mechanism: early `return`
+//!   before opening the handle).
+//! - Refuses a failed open, config read or config write as `Enum::Git`
+//!   (mechanism: `Result` via `?` and `map_err`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! git clones neither hooks nor `core.hooksPath`: both live in the local
-//! configuration. A fresh clone therefore carries the tracked `.githooks`
-//! files and nothing points at them, so `pre-commit`, `post-checkout` and
-//! `post-merge` silently never run. One configuration key restores them,
-//! and libgit2 writes it, so this pass needs no `git` process at all.
+//! - Does not create `.githooks` or copy hook files into it.
+//! - Does not verify that the files it marks are valid hook scripts.
 //!
-//! ## What it refuses
-//!
-//! - A repository without `.githooks`: it is left alone, so a repository that
-//!   keeps its hooks in `.git/hooks` keeps working.
-//! - A vendored fork: `Dependency/<Vendor>/Dependency/**` is upstream's tree,
-//!   not ours, so its hooks are neither pointed at nor marked.
-//! - A dropped mode bit: a clone can lose the executable bit, so the tracked
-//!   hooks are marked executable in the same pass.
-//! - A write on a plan: `DryRun` names the key it would set and returns.
-//!
-//! Schema index: `Hook` declares the operation and its two relations;
-//! `Key` and `Tracked` stay beside `Fn` as implementation details.
+//! Implementation detail: `Key` and `Tracked` are private constants used only
+//! by `Fn`.
 
 use crate::Runtime::Error::{Enum, Result::Type};
 
@@ -39,6 +33,11 @@ const Key:&str = "core.hooksPath";
 const Tracked:&str = ".githooks";
 
 /// Point `Target` at its tracked hooks, or report what it would do.
+///
+/// # Errors
+///
+/// Returns `Enum::Git` when the repository cannot be opened, its config
+/// cannot be read, or `core.hooksPath` cannot be set.
 pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 	if Vendored::Fn(&Target.Path) {
 		return Ok("vendored tree, left alone".to_string());

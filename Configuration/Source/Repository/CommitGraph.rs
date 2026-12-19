@@ -24,6 +24,11 @@
 use crate::Runtime::Error::Result::Type;
 
 /// Write the commit graph of `Target`.
+///
+/// # Errors
+///
+/// Returns an error from `Runtime::Command::Run::Fn` when
+/// `git commit-graph write` fails.
 pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 	if DryRun {
 		return Ok("would run git commit-graph write --reachable".to_string());

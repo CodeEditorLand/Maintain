@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(URL) -> bool`: true when `URL` starts with `ssh://git@github.com/`
-//!   and its owner segment ends with `CodeEditorLand`.
+//! - `Fn(URL) -> bool`: true when `URL` starts with `ssh://git@github.com/` and
+//!   its owner segment ends with `CodeEditorLand`.
 //! - `MUST NOT` match a non-canonical URL or a vendored owner (mechanism:
 //!   `strip_prefix` and the suffix test).
 //!

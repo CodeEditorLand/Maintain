@@ -1,47 +1,34 @@
 //! # Repository::Rebase: every `Integration` replayed onto its `Current`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `Rebase` operation: for every repository that carries an `Integration`
-//! branch, that branch rebuilt to sit on `Current` - moved forward when it has
-//! nothing of ours, replayed commit by commit when it has patches, left alone
-//! when it already contains the mirror.
+//! - `Fn(Root: &Path, Whole: bool, DryRun: bool) -> Type<()>`: for every
+//!   repository in scope with an `Integration` branch, fast-forward it to
+//!   `Current` when it has no own commits, replay its commits onto `Current`
+//!   otherwise, and leave it alone when `Current` is already contained.
+//! - `MUST NOT` write `Current`; only `Integration` is moved (mechanism: only
+//!   `refs/heads/Integration` is updated).
+//! - `MUST NOT` move `Integration` when the replay conflicts (mechanism:
+//!   `Result` returned before `Move`).
+//! - `MUST NOT` move a checked-out `Integration` over a modified work tree
+//!   (mechanism: `Dirty` check in `Move` returning `Err` before the reference
+//!   update).
+//! - `MUST NOT` move any reference when `DryRun` is true (mechanism: early
+//!   `continue` before `Move`/`Replay`).
+//! - Refuses a failed move or replay per repository by warning and counting it
+//!   failed (mechanism: `match` on `Move`/`Replay`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The tree's contract is two names: `Current` mirrors a fork's parent, and
-//! `Integration` carries our patches on top of it. `Merge` brings a fork's
-//! upstream in from `Parent`, but nothing brought our own `Integration`
-//! forward once `Current` moved, so a branch that is meant to be a patch set
-//! on the newest `Current` quietly becomes a patch set on an older one - and a
-//! fork's working tree, which stands on `Integration`, keeps building the old
-//! bytes. One verb answers "does `Integration` have everything `Current` has"
-//! for the whole tree, and does the repair.
+//! - Does not clean up commits written during a replay that later fails; only
+//!   the reference stays unchanged.
+//! - Does not treat an untracked path as dirty for a checkout.
+//! - Does not report a repository that cannot be opened; it is skipped
+//!   silently.
 //!
-//! The replay is a tree operation and not a checkout: each of our commits is
-//! applied to the growing base with a three-way merge of trees into an index
-//! that exists only in memory, so no branch is switched, no `git` process runs,
-//! and a repository standing on some third branch keeps its work tree
-//! untouched. Only the reference moves, and only after the whole replay has
-//! succeeded.
-//!
-//! ## What it refuses
-//!
-//! - A write to `Current`: the mirror is somebody else's bytes and is only ever
-//!   read here, so the branch that receives work is `Integration`.
-//! - A process: the replay is libgit2's own tree merge, so nothing depends on a
-//!   work tree being in a state a command line would accept.
-//! - A conflict: a merge that conflicts stops the replay before any reference
-//!   moves, so the branch is never left half-rebased.
-//! - A moved ref over a modified work tree: a repository standing on
-//!   `Integration` is only moved when its tracked files are clean, because its
-//!   files have to follow the branch; untracked paths do not block a replay.
-//! - A write on `--DryRun`: the plan is printed and no reference moves.
-//! - A repository with no `Integration`: counted as skipped, because a mirror
-//!   with no patch branch has nothing to bring forward.
-//!
-//! Implementation detail: `Distance`, `Measure`, `Tip`, `Here`, `Move`,
-//! `Replay`, `Walk`, `Empty`, `Dirty` and `Conflicts` are used by `Fn` alone.
+//! Implementation detail: `Mirror`, `Patch`, `Distance`, `Measure`, `Tip`,
+//! `Here`, `Move`, `Replay`, `Walk`, `Empty`, `Dirty` and `Conflicts` are used
+//! by `Fn` alone.
 
 use std::path::Path;
 
@@ -71,6 +58,10 @@ struct Distance {
 }
 
 /// Bring every `Integration` up to its `Current`, and never touch `Current`.
+///
+/// # Errors
+///
+/// Returns an error when the repository scope cannot be resolved.
 pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	let Tree = crate::Repository::Scope::Fn(Root, Whole)?;
 
@@ -400,7 +391,7 @@ fn Empty(Handle:&git2::Repository) -> Result<git2::Tree<'_>, String> {
 	M!(Handle.find_tree(Written) |> Context("empty tree"))
 }
 
-/// Whether the work tree holds a tracked change a checkout would overwrite.
+/// Whether the work tree has any change other than an untracked path.
 fn Dirty(Target:&crate::Repository::Struct) -> Type<bool> {
 	let Changes = crate::Repository::Status::Fn(Target)?;
 

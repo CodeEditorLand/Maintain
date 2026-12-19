@@ -58,10 +58,13 @@ impl Delta {
 /// Why a reconciliation could not be performed.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Fault {
+	/// The plan could not be checked or read.
 	Plan(String),
 
+	/// The receipt could not be shown or parsed.
 	Receipt(String),
 
+	/// The plan and receipt name different variants.
 	Variant(String),
 }
 
@@ -78,6 +81,12 @@ impl fmt::Display for Fault {
 }
 
 /// Compare a plan with a receipt.
+///
+/// # Errors
+///
+/// Returns `Fault::Plan` when the plan cannot be checked, `Fault::Receipt`
+/// when the receipt cannot be shown, and `Fault::Variant` when the variants
+/// differ.
 pub fn Fn(PlanPath:&Path, ReceiptPath:&Path) -> Result<Delta, Fault> {
 	let Plan =
 		Plan::Check(PlanPath).map_err(|Each| Fault::Plan(format!("{Each}")))?;

@@ -1,48 +1,42 @@
 //! # Repository::Pin: record each moved submodule's gitlink in the index
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `Pin` operation: for the repository that owns the root, every
-//! initialised submodule whose `HEAD` differs from the gitlink that repository
-//! records gets that gitlink rewritten to the submodule's own commit - but only
-//! when the submodule's remote can serve that commit.
+//! - `Fn(Root: &Path, Whole: bool, DryRun: bool) -> Type<()>`: for every
+//!   repository in scope, sorted deepest-first, rewrite that repository's index
+//!   gitlink for each initialised submodule whose `HEAD` differs and whose
+//!   commit the remote serves.
+//! - `Served::Fn(Handle: &git2::Repository, URL: &str, Wanted: git2::Oid) ->
+//!   Result<bool, String>`: connect anonymously to `URL` with the crate
+//!   credentials and return whether any advertised ref has `Wanted`.
+//! - `MUST` process repositories deepest-first so a child is pinned before its
+//!   parent (mechanism: sort by `Depth::Fn` descending).
+//! - `MUST NOT` add an index entry when `DryRun` is true (mechanism: early
+//!   `continue` before `Index.add`).
+//! - `MUST NOT` pin a commit the remote does not serve or cannot verify
+//!   (mechanism: `match Served::Fn` with `Ok(false)`/`Err` early `continue`).
+//! - Refuses a missing remote URL by warning and skipping that submodule
+//!   (mechanism: `Let_Some` on the URL).
+//! - Refuses index read/write or entry-add failure as `Enum::Git` (mechanism:
+//!   `Result` via `map_err` and `?`).
 //!
-//! One repository, not the tree below it. An index belongs to the repository
-//! that owns it, and a pass that walked the tree would write Element's index
-//! while a commit was being made in Land - so the pins appeared in the wrong
-//! repository, and a parent's commit staged a child's work. Each hook pins its
-//! own children; the chain advances one repository at a time.
+//! ## Limits
 //!
-//! ## Why it exists
+//! - Does not choose a remote tip; it records the submodule's current `HEAD`
+//!   only when that commit is served.
+//! - Does not pin a repository with no declared submodules and does not count
+//!   it as skipped.
+//! - Does not leave the index untouched on `DryRun`: `Index.write()` still runs
+//!   for repositories that declare submodules, though no entry is added.
+//! - Does not continue the pass after an index read/write or entry-add error;
+//!   those return `Err`.
+//! - Does not report a repository whose handle cannot be opened; it is skipped
+//!   silently.
 //!
-//! `.gitmodules` here carries `ignore = all`, which is what keeps a vendored
-//! fork's constant gitlink churn out of `git status`. The cost is that a
-//! pointer only ever moves when something moves it explicitly, so a commit can
-//! record a stale gitlink and the parent then builds the wrong bytes.
+//! Cohesive mechanism: `Fn` and `Served::Fn` share the pin-verification path;
+//! `Served::Fn` is called only by `Fn`.
 //!
-//! The `pre-commit` hook used to do this in shell, and its parser matched
-//! `path = ...` at column zero - while `Repository Modules` writes the
-//! canonical form with a tab in front of every key. The hook therefore matched
-//! no section at all and silently pinned nothing, which is worse than no hook:
-//! the commit succeeded and the drift stayed. Reading `.gitmodules` through
-//! libgit2's own parser is what makes the pass indifferent to indentation.
-//!
-//! ## What it refuses
-//!
-//! - A phantom pin: a commit the remote does not serve is reported and the
-//!   gitlink is left alone, because GitHub aborts the parent push on a
-//!   submodule path whose commit it cannot serve.
-//! - A guessed pin: a commit is never replaced by an older remote tip - the
-//!   parent would record code the submodule is not on.
-//! - A process: `.gitmodules` is read with `git2::Config`, the remote is asked
-//!   over libgit2's own transport, and the gitlink is written into the index
-//!   directly - no `git ls-remote`, no `git update-index`.
-//! - A write on `--DryRun`: the plan is printed and no index is touched.
-//! - A repository with no submodules: counted and skipped.
-//! - A tree: the pass touches the index of the repository that owns `Root`,
-//!   never the index of a repository below it.
-//!
-//! Schema index: `Pin` declares the operation and its three relations.
+//! Implementation detail: `Link` is a private constant used only by `Fn`.
 
 use std::path::Path;
 
@@ -59,28 +53,25 @@ use crate::{
 pub mod Served {
 	//! # Repository::Pin::Served: whether a remote can serve one commit
 	//!
-	//! ## What this is
+	//! ## Contract
 	//!
-	//! The question `Pin` asks before it records a gitlink: does the
-	//! submodule's remote advertise `Wanted` on any branch?
+	//! - `Fn(Handle: &git2::Repository, URL: &str, Wanted: git2::Oid) ->
+	//!   Result<bool, String>`: connect to `URL` anonymously with the crate
+	//!   credentials and return whether any advertised ref has `Wanted`.
+	//! - Refuses an unreachable or unreadable remote as `Err(String)`
+	//!   (mechanism: `Result` via `map_err` and `?`).
 	//!
-	//! ## Why it exists
+	//! ## Limits
 	//!
-	//! GitHub aborts a parent push on a submodule path whose commit the remote
-	//! cannot serve, so a pin is written only after the remote has answered.
-	//! Asking over libgit2's own transport keeps the pass free of
-	//! `git ls-remote` and of a second process.
-	//!
-	//! ## What it refuses
-	//!
-	//! - A commit the remote does not advertise: `Ok(false)`, so the caller
-	//!   reports it and leaves the gitlink alone.
-	//! - A remote that cannot be reached: `Err`, so the caller reports the pin
-	//!   as unverified rather than guessing.
-	//!
-	//! Implementation detail: `Fn` is the only function here.
+	//! - Does not fetch objects; it only inspects the advertised refs.
+	//! - Does not distinguish branches, tags or other refs.
 
-	/// Whether the remote serves `Wanted` on any branch.
+	/// Whether any advertised ref of the remote has `Wanted`.
+	///
+	/// # Errors
+	///
+	/// Returns the libgit2 error text when the anonymous remote cannot be
+	/// created, connected or listed.
 	pub fn Fn(
 		Handle:&git2::Repository,
 
@@ -113,9 +104,14 @@ pub mod Served {
 const Link:u32 = 0o160000;
 
 /// Rewrite the moved submodule gitlinks this repository's index records.
+///
+/// # Errors
+///
+/// Returns `Enum::Git` when the scope or a submodule list cannot be read, or
+/// when an index cannot be read, written or updated.
 pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
-	// The repository that owns the root, and nothing below it: a tree-wide
-	// pass writes an index that belongs to another repository.
+	// Each repository in the scope writes only its own index; the sort below
+	// decides the order.
 	let mut Tree = crate::Repository::Scope::Fn(Root, Whole)?;
 
 	// Bottom-up: the deepest repository is pinned before the repository that

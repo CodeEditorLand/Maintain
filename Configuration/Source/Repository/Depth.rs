@@ -1,23 +1,18 @@
 //! # Repository::Depth: how deep a repository sits
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one measure the tree passes order by: a work tree's path depth,
-//! counted in components.
+//! - `Fn(At: &Path) -> usize`: count the path components of `At`.
+//! - `MUST` count components of the path as given, with no filesystem access.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `Pin` and `Transport` both run bottom-up, and both need the same answer
-//! to "which repository is deeper". One definition means the two orders
-//! cannot drift.
+//! - Does not canonicalise, resolve symlinks, or check that `At` exists.
 //!
-//! ## What it refuses
-//!
-//! - A second traversal: the caller already holds the path.
-//!
-//! Implementation detail: `Fn` is the only function here.
+//! Because: `Pin`, `Advance` and `Run` all order repositories bottom-up by the
+//! same measure.
 
 use std::path::Path;
 
-/// How deep `At` sits, counted in path components.
+/// Count how deep `At` sits, measured in path components.
 pub fn Fn(At:&Path) -> usize { At.components().count() }

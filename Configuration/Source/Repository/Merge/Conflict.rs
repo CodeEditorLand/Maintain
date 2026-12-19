@@ -1,21 +1,15 @@
 //! # Repository::Merge::Conflict: how many paths the index reports
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The count of conflicted paths after a merge attempt.
+//! - `Fn(Index: &git2::Index) -> usize`: count conflicted paths reported by
+//!   `Index.conflicts()`.
+//! - Returns `0` when the conflict list cannot be read (mechanism: `Result` via
+//!   `unwrap_or(0)`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A merge that leaves conflicts is a fact the report must carry, and the
-//! index is the only authority. One expression keeps the count and the
-//! report from disagreeing.
-//!
-//! ## What it refuses
-//!
-//! - An unreadable conflict list: `0`, because a failed read is not a count of
-//!   conflicts.
-//!
-//! Implementation detail: `Fn` is the only function here.
+//! - Does not distinguish conflict kinds or resolve anything.
 
 /// How many paths the index reports as conflicted.
 pub fn Fn(Index:&git2::Index) -> usize {

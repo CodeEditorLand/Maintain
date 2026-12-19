@@ -1,30 +1,33 @@
 //! # Repository::Rename: one spelling for the name of a fork
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `Rename` operation: every repository's GitHub name rewritten in the
-//! house spelling - each hyphen-separated segment capitalised, then the word
-//! `vscode` replaced by `Land` - and pushed to GitHub with `gh repo rename`.
+//! - `Fn(Root: &Path, Whole: bool, DryRun: bool) -> Type<()>`: rename each
+//!   repository whose GitHub name is not in house spelling by calling `gh repo
+//!   rename --repo <Owner>/<Name> <Wanted> --yes`.
+//! - `Wanted::Fn(Name: &str) -> String`: capitalise each `-`-separated segment,
+//!   join without separators, and replace every case-insensitive `vscode` with
+//!   `Land`.
+//! - `MUST NOT` rename a repository already in house spelling (mechanism: `if
+//!   Wanted == Name` early `continue`).
+//! - `MUST NOT` send a rename when `DryRun` is true (mechanism: early
+//!   `continue` before `GitHub::API::Fn`).
+//! - Refuses a missing slug or malformed slug by counting it skipped
+//!   (mechanism: `Option` checks).
+//! - Refuses a `gh` rename failure by warning and counting it failed
+//!   (mechanism: `match` on `GitHub::API::Fn`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Port of `Maintain/Rename/Dependency.sh`, whose `awk` capitalised each
-//! `-`-separated word and whose `sed` mapped `vscode` to `Land`, so
-//! `vscode-swc-devtools` became `LandSwcDevtools`. A fork that keeps its
-//! parent's name is indistinguishable from the parent in a list, and the tree
-//! already spells its own repositories this way.
+//! - Does not verify the new name is free on GitHub before attempting the
+//!   rename.
+//! - Does not rename a repository whose handle cannot be opened; it is skipped
+//!   silently.
+//! - Does not stop on a failed rename; the remaining repositories are still
+//!   processed.
 //!
-//! ## What it refuses
-//!
-//! - A rename on `--DryRun`: the old and new names are printed and nothing is
-//!   sent, because a rename changes every URL that points at the repository.
-//! - A repository already spelled right: counted and never touched.
-//! - A guessed slug: it comes from the `Source` remote, and a repository
-//!   without one is reported and skipped.
-//! - A silent failure: a rename that GitHub rejects is reported with its
-//!   repository and does not stop the next one.
-//!
-//! Schema index: `Rename` declares the operation and its one relation.
+//! Cohesive mechanism: `Fn` and `Wanted::Fn` share the rename contract;
+//! `Wanted::Fn` is called only by `Fn`.
 
 use std::path::Path;
 
@@ -38,23 +41,18 @@ use crate::Runtime::{
 pub mod Wanted {
 	//! # Repository::Rename::Wanted: the house spelling of a repository name
 	//!
-	//! ## What this is
+	//! ## Contract
 	//!
-	//! A GitHub repository name in the tree's spelling: every `-` segment
-	//! capitalised and every case of `vscode` mapped to `Land`.
+	//! - `Fn(Name: &str) -> String`: capitalise each `-`-separated segment,
+	//!   join without separators, and replace every case-insensitive `vscode`
+	//!   with `Land`.
+	//! - `MUST` treat an empty segment as empty output (mechanism: `match
+	//!   Chars.next()`).
 	//!
-	//! ## Why it exists
+	//! ## Limits
 	//!
-	//! The shell this verb ports ran `sed -E 's/vscode/Land/gI'` over a
-	//! hyphen-split name. Keeping the transform here means the rename target is
-	//! one value the caller can print before it acts.
-	//!
-	//! ## What it refuses
-	//!
-	//! - An empty segment: it contributes nothing, because there is no letter
-	//!   to capitalise.
-	//!
-	//! Implementation detail: `Fn` is the only function here.
+	//! - Does not preserve hyphens or other separators.
+	//! - Does not validate that the result is a legal GitHub repository name.
 
 	/// The house spelling: each `-` segment capitalised, `vscode` mapped to
 	/// `Land`.
@@ -74,7 +72,7 @@ pub mod Wanted {
 			})
 			.collect();
 
-		// The shell's `sed -E 's/vscode/Land/gI'`: case-insensitive, global.
+		// Case-insensitive, global replacement of `vscode` with `Land`.
 		let Lower = Joined.to_ascii_lowercase();
 
 		let mut Out = String::with_capacity(Joined.len());
@@ -100,6 +98,10 @@ pub mod Wanted {
 }
 
 /// Rename every repository of the tree into the house spelling.
+///
+/// # Errors
+///
+/// Returns an error when the repository scope cannot be resolved.
 pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	let Tree = crate::Repository::Scope::Fn(Root, Whole)?;
 

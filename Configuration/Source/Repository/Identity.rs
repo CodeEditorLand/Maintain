@@ -1,33 +1,30 @@
 //! # Repository::Identity: the owner and name of each remote, cached
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `Identity` operation: for every repository, the owner and repository
-//! name behind `Source` and behind `Parent`, written into git config as
-//! `Source.Owner`, `Source.Name`, `Parent.Owner` and `Parent.Name`.
+//! - `Fn(Root: &Path, Whole: bool, DryRun: bool) -> Type<()>`: cache
+//!   `Source.Owner`, `Source.Name`, `Parent.Owner` and `Parent.Name` in each
+//!   repository's git config, derived from its remote URLs.
+//! - `Split::Fn(URL: &str) -> Option<(String, String)>`: split a normalised
+//!   GitHub URL into owner and repository name.
+//! - `MUST NOT` rewrite a config key that already holds the same value
+//!   (mechanism: `match` on `Held.as_deref() == Some(Value.as_str())`).
+//! - `MUST NOT` write config when `DryRun` is true (mechanism: `match DryRun`).
+//! - Refuses a remote that is not a GitHub URL by warning and skipping its keys
+//!   (mechanism: `Option` from `Split::Fn` matched by `Let_Some`).
+//! - Refuses a config write failure as `Enum::Git` (mechanism: `Result` via
+//!   `map_err` and `?`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Port of the first half of `Maintain/Fn/Cache.sh`, which resolved those four
-//! values per repository, cached them in git config, and then every other
-//! script read them back - `Configure` assembled the `Parent` URL from
-//! `$OwnerParent/$NameParent`, `Reset` from the same pair. The values are
-//! derivable from the remotes themselves, so this verb reads the URLs the
-//! repository already has instead of asking GitHub, and caches the same keys
-//! the shell cached.
+//! - Does not ask GitHub for identity; only existing remote URLs are read.
+//! - Does not report an absent `Parent` remote as unresolved; only a missing
+//!   `Source` URL increments `Unknown`.
+//! - Does not stop on a repository whose handle cannot be opened; that
+//!   repository is skipped silently.
 //!
-//! ## What it refuses
-//!
-//! - A guessed identity: a remote that is not a GitHub URL is reported and
-//!   skipped rather than split into nonsense.
-//! - A repository with no `Parent`: only `Source.*` is cached, because a
-//!   non-fork has no parent to name.
-//! - A write on `--DryRun`: the keys and values are printed and config is
-//!   untouched.
-//! - A silent overwrite: a key that already holds the same value is counted and
-//!   not rewritten.
-//!
-//! Schema index: `Identity` declares the operation and its one relation.
+//! Cohesive mechanism: `Fn` and `Split::Fn` share the GitHub identity
+//! derivation; `Split::Fn` is called only by `Fn`.
 
 use std::path::Path;
 
@@ -41,28 +38,21 @@ use crate::Runtime::{
 pub mod Split {
 	//! # Repository::Identity::Split: a GitHub URL into owner and name
 	//!
-	//! ## What this is
+	//! ## Contract
 	//!
-	//! The `owner` and `repository` pair behind one remote URL, after the URL
-	//! has been normalised.
+	//! - `Fn(URL: &str) -> Option<(String, String)>`: normalise `URL` with
+	//!   `Repository::URL::Normalise` and return the owner and repository name.
+	//! - `MUST` require the `ssh://git@github.com/` prefix and non-empty owner
+	//!   and name (mechanism: `strip_prefix`, `split_once` and `Option`
+	//!   returns).
 	//!
-	//! ## Why it exists
+	//! ## Limits
 	//!
-	//! `Identity` caches the pair in git config, and `Configure` later
-	//! assembles a `Parent` URL from it. Composing `URL::Normalise` means the
-	//! three GitHub spellings are parsed once, and a URL that is not GitHub is
-	//! refused before it can become a nonsense pair.
-	//!
-	//! ## What it refuses
-	//!
-	//! - A non-GitHub URL: `None`, so the caller reports it instead of caching
-	//!   a guess.
-	//! - An empty owner or name: `None`, because a half pair is not an
-	//!   identity.
-	//!
-	//! Implementation detail: `Fn` is the only function here.
+	//! - Returns `None` for any URL that does not normalise to the SSH GitHub
+	//!   form.
 
-	/// Split a GitHub URL into its owner and repository name.
+	/// Split a GitHub URL into its owner and repository name, or `None` when
+	/// it is not a GitHub URL.
 	pub fn Fn(URL:&str) -> Option<(String, String)> {
 		let Normal = crate::Repository::URL::Normalise::Fn(URL)?;
 
@@ -79,6 +69,11 @@ pub mod Split {
 }
 
 /// Cache the owner and name of every remote of the tree.
+///
+/// # Errors
+///
+/// Returns an error when the repository scope cannot be resolved or when a
+/// config value cannot be written.
 pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	let Tree = crate::Repository::Scope::Fn(Root, Whole)?;
 
