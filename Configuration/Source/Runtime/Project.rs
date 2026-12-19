@@ -22,14 +22,5 @@ use std::path::Path;
 
 /// Write one generated file, and answer whether its bytes changed.
 pub fn Write(At:&Path, Text:&str) -> Result<bool, String> {
-	match std::fs::read_to_string(At) {
-		Ok(Existing) if Existing == Text => Ok(false),
-
-		_ => {
-			std::fs::write(At, Text)
-				.map_err(|Cause| format!("{}: {Cause}", At.display()))?;
-
-			Ok(true)
-		},
-	}
+	Projective::File::Write_Changed(At, Text)
 }

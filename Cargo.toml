@@ -133,6 +133,7 @@ toml = { workspace = true }
 Lexeme = { workspace = true }
 Connective = { workspace = true }
 Constructive = { workspace = true }
+Projective = { workspace = true }
 
 Factory = { workspace = true }
 Composite = { workspace = true }
