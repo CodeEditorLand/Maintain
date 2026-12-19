@@ -1,26 +1,17 @@
 //! # Build: one Land build transaction
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Everything a build needs: the argument set, the fallback values, the RAII
-//! guard that restores a configuration file, the error enum, the logger, the
-//! Tauri target triple, the three configuration editors, the two text
-//! helpers, the orchestration itself, and the configuration-driven sub-CLI.
+//! - Declares the modules of one build transaction: `Argument`, `CLI`, `Edit`,
+//!   `Environment`, `Error`, `Export`, `Infer`, `Substitute`, `Fallback`,
+//!   `Guard`, `Manifest`, `Process`, `Run`, `Target` and `Text`.
+//! - `MUST` this module declare only those children; each child owns its
+//!   definitions and invariants.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A build is one transaction: it renames the product, edits `Cargo.toml`,
-//! `tauri.conf.json` and `Info.plist`, stages a Node.js sidecar, runs the
-//! command, and puts every file back. Keeping the pieces under one context
-//! means the transaction has one owner and the restore path sits beside the
-//! edits it undoes.
-//!
-//! ## What it refuses
-//!
-//! - A second editor: each configuration file has exactly one writer.
-//! - A renamed contract: the build command, the environment variable names, the
-//!   generated product name and the configuration keys keep their spelling.
-//! - A leaked temporary file: the guard restores on drop.
+//! - Nothing at this level: declaration-only schema index; the children own
+//!   the build transaction.
 //!
 //! Schema index: `Build` declares the pieces of one build transaction.
 

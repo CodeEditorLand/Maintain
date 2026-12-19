@@ -1,24 +1,17 @@
 //! # CLI: the one PascalCase parser and its dispatch
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The command surface of `Maintain`: one verb enum, one root parser, one
-//! dispatch function, and the three sub-parsers the legacy paths still
-//! accept (build, run, eliminate).
+//! - Declares the command surface children: `Build`, `Eliminate`, `Root`,
+//!   `Run`, `Verb` and `Version`.
+//! - `MUST` every command, long flag and value-enum spelling on the surface is
+//!   PascalCase and stated explicitly, without `rename_all`.
+//! - `MUST` one verb enum, one root parser and one dispatcher own the surface.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The surface is one place, so a verb cannot exist in the parser and be
-//! missing from the dispatcher. Every command, long flag and value-enum
-//! spelling is PascalCase, stated explicitly in the derive attributes
-//! rather than derived from the identifier.
-//!
-//! ## What it refuses
-//!
-//! - A kebab-case or snake_case spelling on the command surface.
-//! - `rename_all`: the explicit `#[command(name = ...)]`, `#[arg(long = ...)]`
-//!   and `#[value(name = ...)]` forms are the only ones used.
-//! - A second dispatcher beside `Run`.
+//! - Nothing at this level: declaration-only schema index; the children own
+//!   the parser, verb enum and dispatch.
 //!
 //! Schema index: `CLI` declares the verb surface and its dispatch.
 

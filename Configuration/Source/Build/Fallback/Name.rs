@@ -1,18 +1,14 @@
 //! # Build::Fallback::Name: the base product name
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The base name a build falls back to when `--Name` and
-//! `MOUNTAIN_ORIGINAL_BASE_NAME` are both absent.
+//! - `Const: &str = "Mountain"`: the base name a build falls back to when
+//!   `--Name` and `MOUNTAIN_ORIGINAL_BASE_NAME` are both absent.
+//! - `MUST` the value keep its shipped literal spelling.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The generated product name is `Mountain` unless a wrapper says
-//! otherwise, so the fallback is part of the name the artefact ships under.
-//!
-//! ## What it refuses
-//!
-//! - A derived spelling: the value is the shipped literal.
+//! - Only the name literal; does not validate or compose the product name.
 
 /// The base name a build falls back to.
 pub const Const:&str = "Mountain";

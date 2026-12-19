@@ -1,45 +1,37 @@
 //! # Build::Infer: the inference procedure's functional driver
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Context`, `Outcome`, `Handler`, `Handler_For` and `Run`: the handler table
-//! mapping each inference hook (`Procedure/Infer`) to
-//! `fn(&Context) -> Result<Outcome, String>` and the fold that walks the plan
-//! through `Store::Procedure::Advance`; plus `Cli`, the `Maintain Infer`
-//! entry point (`--DryRun` prints the plan and changes nothing).
+//! - `Context`, `Outcome` and `Handler`: the hook input, hook output and
+//!   `fn(&Context) -> Result<Outcome, String>` handler type.
+//! - `Handler_For(&str) -> Option<Handler>`: resolves the seven non-retire
+//!   hooks `scan`, `parse`, `extract`, `lower`, `project`, `verify` and
+//!   `settle`, or returns `None`.
+//! - `Run(&[Store::Step::Type], &Context) -> (Vec<Store::Step::Type>,
+//!   Result<(), String>)`: folds the plan through `Store::Procedure::Advance`
+//!   in order, marking `Ran` on `Ok` and `Refused` plus a stop on `Err`.
+//! - `CLI(bool) -> Result<(), crate::Runtime::Error::Enum>`: the
+//!   `Maintain Infer [--DryRun]` entry point.
+//! - `MUST` a dry run print the plan and change nothing.
+//! - `MUST` stop on the first refusal so later steps never claim to have run.
+//! - Refuses an unknown hook by name (mechanism: `match` returns `None`, then
+//!   `Run` returns `Err`).
+//! - Refuses an absent upstream root on `scan` (mechanism: `Guard` macro
+//!   returns `Err`).
+//! - Refuses a non-zero `Rest facts` or `Rest model` exit (mechanism: `match`
+//!   returns `Err`).
+//! - Refuses an absent store on `extract` or `lower` (mechanism: `Guard`
+//!   macro returns `Err`) and a diagnostic on `verify` (mechanism: `Result`
+//!   through `Build::Export::Refresh_Store`).
 //!
-//! The hooks: `scan` checks the pinned upstream root exists and digests the
-//! scan input; `parse` runs `Rest facts` (one OXC walk over the pinned source
-//! writing the fact tables) and refuses a non-zero exit; `extract` digests the
-//! refreshed key space; `project` runs `Rest model` (re-emits the Element's
-//! projections from the store); `verify` refreshes the derived tables and runs
-//! the store checks through `Build::Export::Refresh_Store`; `settle` digests
-//! the settle over the profile and names its gate; `lower` derives the
-//! `Editor` plan from `vs/editor/common/core/position.ts` -> `Position` with
-//! `Derive::Run::Fn` (upstream revision from `git rev-parse --short=11 HEAD`),
-//! ingests it as the `Editor` row through `Store::Plan::Ingest` and digests
-//! it.
+//! ## Limits
 //!
-//! ## Why it exists
+//! - Does not own the inference plan, transitions or receipts;
+//!   `Store::Procedure` owns them.
+//! - Does not create the knowledge store; steps refuse when it is absent.
 //!
-//! The inference procedure has a port (`Procedure/Infer`); its steps, plan,
-//! transitions and receipt come from the same `Store::Procedure` machinery as
-//! export. This driver is the other half: `Handler_For` resolves each hook to
-//! its function, and `Run` folds the plan in order, recording one outcome per
-//! step and stopping on the first refusal.
-//!
-//! ## What it refuses
-//!
-//! - A hook outside the seven non-retire hooks: `Handler_For` returns `None`
-//!   and `Run` refuses it by name.
-//! - `lower` when the store or the source module is absent: refused by name,
-//!   naming the store path or the derive cause.
-//! - An absent upstream root on `scan`: refused, naming the path.
-//! - A non-zero `Rest facts` or `Rest model` exit on `parse` or `project`:
-//!   refused, naming the command and the exit code.
-//! - An absent store on `extract`: refused, naming the path.
-//! - A store with a diagnostic on `verify`: refused through `Refresh_Store`,
-//!   naming the count and the first diagnostic.
+//! Cohesive mechanism: the handler table, fold and CLI entry point share the
+//! `Procedure/Infer` plan and refusal format.
 
 use std::path::PathBuf;
 
@@ -405,6 +397,12 @@ pub fn Run(
 /// the `Procedure/Infer` port, print it on a dry run, or fold it through the
 /// runner, persist the `Step` rows, settle, derive and write the receipt,
 /// append the reduction and refresh the keys.
+///
+/// # Errors
+///
+/// Returns `Runtime::Error::Enum::Refused` when the port is absent, the plan
+/// cannot be derived, the fold refuses, or a store write, settle, receipt,
+/// reduction or key refresh fails.
 pub fn CLI(DryRun:bool) -> crate::Runtime::Error::Result::Type<()> {
 	let Root = crate::Runtime::Root::Fn()?;
 

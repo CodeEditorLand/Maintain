@@ -1,23 +1,26 @@
 //! # CLI::Run::Argument: the run command's argument set
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Every argument a configuration-driven development run accepts: the
-//! subcommand, the profile shortcut, the shared global overrides, and the
-//! three switches only a run reads (hot reload, watch, live-reload port).
+//! - `Struct`: the clap argument set for one configuration-driven run: the
+//!   optional `Verb::Enum` subcommand, the profile shortcut, the shared
+//!   global overrides and the run-only `HotReload`, `Watch` and
+//!   `LiveReloadPort` switches.
+//! - `MUST` every long flag be PascalCase and shared flags keep the same
+//!   spelling as the build parser.
+//! - Refuses a malformed profile name or `KEY=VALUE` override when clap
+//!   parses them (mechanism: `value_parser = Profile::Fn` /
+//!   `KeyValue::Fn`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The run parser is one struct, so `--HotReload` and `--LiveReloadPort`
-//! exist once and the dispatcher cannot be handed a second, divergent set.
+//! - Does not validate profiles beyond the parser, and does not dispatch the
+//!   run; `CLI::Run::Fn` owns dispatch.
+//! - Does not define the subcommands; `CLI::Run::Verb::Enum` owns them.
 //!
-//! ## What it refuses
-//!
-//! - A lowercase flag: every long name is PascalCase.
-//! - A private default: the profile validator and the `KEY=VALUE` parser are
-//!   the shared ones in `Configuration::Parse`.
-//! - A duplicated argument: a flag the build also takes is spelled the same way
-//!   here.
+//! Because: the run parser is one struct, so `--HotReload` and
+//! `--LiveReloadPort` exist once and the dispatcher cannot be handed a
+//! second, divergent set.
 
 use clap::Parser;
 

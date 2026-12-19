@@ -1,24 +1,20 @@
 //! # Codegen::Emit: one artefact a generator wrote, or would write
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The path of one file and whether its bytes changed, which is the whole of
-//! what a generator reports.
+//! - `Struct`: one artefact, its `Path` and whether its bytes `Changed`.
+//! - `MUST` carry only the path and the change answer (mechanism: two-field
+//!   struct).
+//! - Refuses a count, a message or write behaviour: none has a field
+//!   (mechanism: type).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Every generator answers the same two questions per artefact: which file,
-//! and did its bytes change. `--DryRun` exists so that answer can be read
-//! before anything is touched, and a run that rewrote nothing must say so
-//! instead of claiming work it did not do. Holding the path and the answer
-//! together means the dry run and the real run print through one renderer.
+//! - Does not tally emits, explain why a file did not change, or write
+//!   anything; the renderer and the generator own those.
 //!
-//! ## What it refuses
-//!
-//! - A count: one emit is one file, so the tally is the renderer's.
-//! - A message: the reason a file did not change is the generator's business,
-//!   and a free-form string here would become a second log.
-//! - Behaviour: this file states one artefact, never how it was written.
+//! Because: the dry run and the real run report through one renderer, so
+//! both need the same path-plus-changed pair.
 
 use std::path::PathBuf;
 

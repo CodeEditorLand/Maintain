@@ -1,23 +1,21 @@
 //! # Build::Edit::Plist: inject `LSEnvironment` into `Info.plist`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Parses the Apple property list a Tauri bundle uses as its template,
-//! replaces its `LSEnvironment` dictionary with the given variables, and
-//! writes it back as canonical XML with tab indentation.
+//! - `Fn(&Path, &BBTreeMap<String, String>) -> Result<bool, Enum>`: parses the
+//!   plist, replaces `LSEnvironment` with the given map, and writes canonical
+//!   XML with tab indentation and a trailing newline only when the bytes differ.
+//! - `MUST` replace the `LSEnvironment` dictionary, never append a duplicate.
+//! - Refuses a non-dictionary root (mechanism: `Result` with `Enum::IO`).
+//! - Refuses read, parse and write errors (mechanism: `Result` via `?` into
+//!   `Enum`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A bundled `.app` launched from Finder inherits no shell environment.
-//! LaunchServices injects whatever `LSEnvironment` names before the
-//! executable starts, which is what makes the dev-control variables
-//! available without a wrapper script.
-//!
-//! ## What it refuses
-//!
-//! - A blind write: the bytes are compared before the file is replaced.
-//! - A string edit: the document is parsed, so nesting cannot drift.
-//! - A duplicate block: the dictionary is replaced, never appended.
+//! - Does not preserve non-XML plist formatting or comments; output is
+//!   canonical XML.
+//! - Does not remove `LSEnvironment` for an empty map; it writes an empty
+//!   dictionary.
 //!
 //! Implementation detail: `BuildEnvironmentDict` and `WritePlist` are the two
 //! steps `Fn` performs, and no other definition calls them.
@@ -31,6 +29,11 @@ use Evidential::Word;
 use crate::{Build::Error::Enum, Runtime::Report};
 
 /// Replace `LSEnvironment` in an `Info.plist` and report whether it changed.
+///
+/// # Errors
+///
+/// Returns `Enum::IO` when the root is not a dictionary, and an `Enum`
+/// conversion when the file cannot be read, parsed or written.
 pub fn Fn(
 	File:&Path,
 

@@ -1,24 +1,22 @@
 //! # Build::Error: every way a build fails
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A closed enum of the ways the build transaction fails: the disk, a TOML
-//! edit or parse, a JSON or JSON5 parse, a missing directory, a failed
-//! command, an absent command, an absent configuration file, an existing
-//! backup, a UTF-8 conversion, a plist parse, and a missing environment
-//! variable.
+//! - `Enum`: closed `thiserror` enum of build failures: disk I/O, TOML edit
+//!   and parse, JSON and JSON5 parse, missing directory, failed command,
+//!   absent command, absent configuration file, existing backup, UTF-8
+//!   conversion, plist parse, missing environment variable and unsupported
+//!   target.
+//! - `MUST` each variant name the layer that failed and keep its source error
+//!   where one exists.
+//! - Converts each underlying library error once through `#[from]`
+//!   (mechanism: `thiserror` derive).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The guard restores a file on drop, so a failure must carry enough context
-//! to say which step stopped. One enum keeps the list closed and lets the
-//! `?` operator convert each underlying library error once.
-//!
-//! ## What it refuses
-//!
-//! - A string error: every variant names the layer that failed.
-//! - A swallowed cause: each conversion keeps the source error.
-//! - A panic as control flow: a failure is a value.
+//! - Does not classify, retry or recover failures; the orchestration and guard
+//!   decide handling.
+//! - Does not carry the step that failed beyond the variant's payload.
 
 use std::{io, path::PathBuf};
 

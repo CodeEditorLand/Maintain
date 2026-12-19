@@ -1,21 +1,22 @@
 //! # CLI::Run::Verb: the run subcommands
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The five development-run subcommands: run one profile, list the profiles,
-//! show one, validate one, and resolve one into its environment.
+//! - `Enum`: the closed set of five development-run subcommands: `Run`,
+//!   `ListProfiles`, `ShowProfile`, `ValidateProfile` and `Resolve`.
+//! - `MUST` each variant state its `#[command(name = ...)]` and every long
+//!   flag be PascalCase.
+//! - Refuses a malformed profile in the `Run` subcommand when clap parses it
+//!   (mechanism: `value_parser = Profile::Fn`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The subcommands are one closed enum, so the run parser and the dispatcher
-//! that owns it cannot disagree about which operations exist.
+//! - Does not validate the profile names of `ShowProfile`, `ValidateProfile`
+//!   or `Resolve`; those take plain `String` arguments.
+//! - Does not execute the subcommands; `CLI::Run::Fn` owns dispatch.
 //!
-//! ## What it refuses
-//!
-//! - A lowercase command or flag spelling.
-//! - A derived name: each variant states its `#[command(name = ...)]`.
-//! - A profile that skips validation: every profile argument goes through
-//!   `Configuration::Parse::Profile::Fn`.
+//! Because: the subcommands are one closed enum, so the run parser and the
+//! dispatcher cannot disagree about which operations exist.
 
 use clap::Subcommand;
 

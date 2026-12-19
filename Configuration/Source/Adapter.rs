@@ -1,16 +1,17 @@
 //! # Adapter: Maintain's declaration of how it is derived, gated, measured and applied
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The Element's own adapter: the derive command, the gate that can fail, the
-//! metric it moves and the apply command. A developer reads and edits this
-//! declaration; the store records it as an `Adapter` row and the Console
-//! observes it with `adapters` / `adapter <id>`.
+//! - `Fn() -> Store::Adapter::Type`: constructs Maintain's adapter row with
+//!   its Apply, Derive, Gate and Metric commands, the `Maintain` id and
+//!   element, the four phases and the `Element/Maintain` root.
+//! - `MUST` the commands name the `Maintain` and `Store` Cargo packages and
+//!   the phases are `derive`, `gate`, `measure`, `apply`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a pure data constructor; unknown ids are
-//!   rejected by the store, not here.
+//! - Pure data constructor: does not run the commands or validate the id.
+//! - Unknown ids are rejected by the store, not here.
 
 pub fn Fn() -> Store::Adapter::Type {
 	Store::Adapter::Type {

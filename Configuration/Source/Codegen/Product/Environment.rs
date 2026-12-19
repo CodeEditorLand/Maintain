@@ -1,31 +1,25 @@
 //! # Codegen::Product::Environment: resolve the `.env.Land*` environment
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The merge of every `.env.Land*` file into one map: the root file, the
-//! production root, each domain overlay and its production sibling, then the
-//! caller's own exported variables.
+//! - `Fn(LandRoot:&Path) -> Type<BBTreeMap<String, String>>`: resolve the
+//!   `.env.Land*` environment with the production answer from
+//!   `Production::Fn`.
+//! - `WithProduction(LandRoot:&Path, Release:bool) -> Type<BBTreeMap<String,
+//!   String>>`: resolve the same set with an explicit production answer.
+//! - `MUST` let a caller variable win only for `Tier*`, `Product*`,
+//!   `Network*` and the keys in `Caller` (mechanism: `CallerKey` passed to
+//!   `Resolve_Map`).
+//! - Refuses a malformed environment file or a value needing shell expansion
+//!   (mechanism: `Resolve_Map` error mapped to `Enum::Refused`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `product.json` is the one document every Element reads, and the build
-//! used to produce it by sourcing `.env.Land*` in a shell. That made the
-//! document depend on a shell's expansion rules and on a second
-//! interpreter. This pass reads the same files and parses them without a
-//! shell, so the generator is one binary and one pass.
-//!
-//! The parse is deliberately small: `key=value`, `#` comments, single and
-//! double quotes, and `export` as an optional prefix. A value that needs
-//! shell expansion is refused with the key that needs it, because a
-//! generator that guessed would write a string the shell never produced.
-//!
-//! ## What it refuses
-//!
-//! - A shell: no value is re-parsed, so a `$` or a backtick outside single
-//!   quotes is a refusal rather than an empty expansion.
-//! - A guessed order: the files are read in the order the shell sourced them,
-//!   so a later overlay still wins.
-//! - A silent skip: a line that is not `key=value` names its file and line.
+//! - Does not parse or order `.env.Land*` files itself;
+//!   `Connective::Environment::Resolve_Map` owns the file order and strict
+//!   parser.
+//! - Does not evaluate shell expansion; a `$` or backtick outside single
+//!   quotes is refused by `Resolve_Map`.
 //!
 //! Implementation detail: the file order and strict parser live in
 //! `Connective::Environment::Resolve_Map`; this module keeps only the product
@@ -75,11 +69,21 @@ const Caller:&[&str] = &[
 ];
 
 /// Read every `.env.Land*` file and resolve one environment.
+///
+/// # Errors
+///
+/// Returns `Enum::Refused` when a file cannot be read or parsed, or needs
+/// shell expansion.
 pub fn Fn(LandRoot:&Path) -> Type<BBTreeMap<String, String>> {
 	WithProduction(LandRoot, Production::Fn())
 }
 
 /// Resolve the same set with an explicit production answer.
+///
+/// # Errors
+///
+/// Returns `Enum::Refused` when a file cannot be read or parsed, or needs
+/// shell expansion.
 pub fn WithProduction(
 	LandRoot:&Path,
 

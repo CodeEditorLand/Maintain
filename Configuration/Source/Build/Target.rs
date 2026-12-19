@@ -1,21 +1,15 @@
 //! # Build::Target: the platform a build targets
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The Tauri target triple of the machine running the build, and the table
-//! of triples a release supports.
+//! - Declares the children of the target platform: `Architecture`, `Current`,
+//!   `Detect` and `Supported`.
+//! - `MUST` each target triple is stated once and keeps Tauri's spelling.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A sidecar binary is staged under a directory named by the target triple,
-//! and Tauri bundles it from there. One triple spelling means the staged
-//! path and the bundled path cannot disagree.
-//!
-//! ## What it refuses
-//!
-//! - A second triple table: `Architecture::Struct` states each one.
-//! - A guessed triple: an unsupported pair panics rather than guessing.
-//! - A renamed triple: the strings are Tauri's contract.
+//! - Nothing at this level: declaration-only schema index; the children own
+//!   the platform table and detection.
 //!
 //! Schema index: `Target` declares the triple and the platform table.
 

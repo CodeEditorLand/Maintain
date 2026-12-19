@@ -1,27 +1,25 @@
 //! # CLI::Version: the identity this binary was built with
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One constant: the console projection the build script emitted, embedded at
-//! compile time as `LAND_BUILD_IDENTITY`.
+//! - `Identity`: the version string `--version` prints, from
+//!   `LAND_BUILD_IDENTITY`.
+//! - `Record`: the whole identity record as one JSON object, from
+//!   `LAND_BUILD_IDENTITY_JSON`.
+//! - `MUST` both values be compile-time constants with no runtime read
+//!   (mechanism: `env!`).
+//! - Refuses a binary without an identity: a missing variable is a compile
+//!   error (mechanism: `env!`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `clap`'s bare `version` attribute expands to `env!("CARGO_PKG_VERSION")`, so
-//! both profiles answered `0.0.1` and no consumer could tell two programs
-//! apart. The constant is the replacement value, and it sits in the CLI layer
-//! rather than in `Identity` because the identity context is compiled into the
-//! build script too - where `env!("LAND_BUILD_IDENTITY")` would read the build
-//! script's own environment and fail.
+//! - Does not format or validate either value; the build script produces the
+//!   strings and `Identity::Render` owns their shape.
 //!
-//! ## What it refuses
-//!
-//! - A fallback: a missing variable is a compile error, so a binary that cannot
-//!   state its identity is never produced.
-//! - A second source: the string is whatever `Identity::Render` produced at
-//!   build time, and nothing here formats a version of its own.
-//! - A runtime read: the value is a constant, so `--version` never touches a
-//!   repository, a file or the clock.
+//! Because: `clap`'s bare `version` attribute expands to
+//! `env!("CARGO_PKG_VERSION")`, so both profiles answered `0.0.1`; the
+//! constant sits in the CLI layer because the identity context is also
+//! compiled into the build script, where this variable would be absent.
 
 /// The version string `--version` prints after the program name.
 pub const Identity:&str = env!("LAND_BUILD_IDENTITY");

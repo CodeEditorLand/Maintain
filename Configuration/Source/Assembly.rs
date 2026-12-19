@@ -1,19 +1,20 @@
 //! # Maintain::Assembly: the Maintain Element's Composite assembly
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `Composite::Assembly` for Maintain: the materials it implements and the
-//! provider keys it requires and provides.
+//! - `Element_Assembly!`: declares Maintain's Composite assembly with twelve
+//!   materials, requiring `filesystem` and providing `maintenance`.
+//! - `MUST` every material's Operation stays inside its Division and every
+//!   material key is unique.
+//! - Refuses a material whose Operation is outside its Division when the macro
+//!   expands (mechanism: macro expansion).
+//! - Refuses an unnamed material or a duplicate key when the macro expands
+//!   (mechanism: macro expansion).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Every Element is an assembly over Materials. Naming them here lets the
-//! backplane fold Maintain into the same graph as every other Element.
-//!
-//! ## What it refuses
-//!
-//! - A material whose Operation is outside its Division.
-//! - An assembly with an unnamed material or a duplicate key.
+//! - Declaration only: the backplane folds the named materials into the
+//!   Element graph; this file runs no assembly step.
 
 Connective::Element_Assembly! {
 	Name: "Maintain",

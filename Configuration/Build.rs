@@ -1,14 +1,24 @@
 //! # Maintain::Build: the build script as adapter
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Watches what the identity hashes, asks `Identity::Capture` for the record
-//! and prints two lines — the console projection and the machine-readable
-//! envelope; the derivation lives in `Source/Identity/`, compiled here by
-//! `#[path]` so one body of code serves both build script and library.
+//! - `main() -> Result<(), Box<dyn std::error::Error>>`: watches the schema,
+//!   policy and manifest inputs, captures the build identity from the package
+//!   inventory, emits `LAND_BUILD_IDENTITY` and `LAND_BUILD_IDENTITY_JSON`,
+//!   and checks that the schema and manifest parse.
+//! - `MUST` every hashed input path is also watched: one inventory drives both
+//!   lists.
+//! - Refuses a schema artifact that does not parse when `serde_json::from_str`
+//!   fails (mechanism: `Result` propagation).
+//! - Refuses a manifest without `package.version` when the lookup returns
+//!   `None` (mechanism: `Result` via `ok_or`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
+//! - Does not own the identity derivation; `Source/Identity/`, compiled here
+//!   by `#[path]`, owns it.
+//! - Does not decide the package version; it only requires `Cargo.toml` to
+//!   state one.
 //! - Nothing at this level: capture errors propagate and fail the build.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]

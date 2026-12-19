@@ -1,22 +1,19 @@
 //! # Build::Text::Pascal: delimiter-separated text to PascalCase
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Splits on `-` and `_`, drops empty segments, upper-cases the first
-//! character of each segment, and joins them without a delimiter.
+//! - `Fn(&str) -> String`: splits on `-` and `_`, drops empty segments,
+//!   upper-cases the first character of each segment and joins them without a
+//!   delimiter.
+//! - `MUST` raise only the first character of each segment; the rest of the
+//!   segment is copied unchanged.
+//! - `MUST` return an empty string for an empty or delimiter-only input.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A profile, a dependency source and a compiler variant are each typed in
-//! kebab-case or snake_case, and each must become one PascalCase word inside
-//! the generated product name. One transform means `node-environment`,
-//! `node_environment` and `NodeEnvironment` all name the same product.
-//!
-//! ## What it refuses
-//!
-//! - An empty segment: consecutive delimiters contribute nothing.
-//! - A case change inside a segment: only the first character is raised.
-//! - A panic on an empty string: the answer is an empty string.
+//! - Does not split on whitespace or any delimiter other than `-` and `_`.
+//! - Uses Unicode `char::to_uppercase` for the first character, not an ASCII
+//!   case table.
 //!
 //! Implementation detail: the inline test names are the discovery identity
 //! of the case and are not renamed.
@@ -35,10 +32,13 @@ pub fn Fn(Text:&str) -> String {
 		.collect()
 }
 
+/// Proves the delimiter split and first-character casing; refuses locale or
+/// inner-word casing changes.
 #[cfg(test)]
 mod Tests {
 	use super::*;
 
+	/// Asserts kebab-case segments become PascalCase words.
 	#[test]
 	fn test_kebab_case() {
 		assert_eq!(Fn("development"), "Development");
@@ -48,6 +48,7 @@ mod Tests {
 		assert_eq!(Fn("tauri-apps"), "TauriApps");
 	}
 
+	/// Asserts snake_case segments become PascalCase words.
 	#[test]
 	fn test_snake_case() {
 		assert_eq!(Fn("node_environment"), "NodeEnvironment");
@@ -55,6 +56,7 @@ mod Tests {
 		assert_eq!(Fn("my_variable_name"), "MyVariableName");
 	}
 
+	/// Asserts both delimiters split in one input.
 	#[test]
 	fn test_mixed_delimiters() {
 		assert_eq!(Fn("tauri-apps_tauri"), "TauriAppsTauri");
@@ -62,11 +64,13 @@ mod Tests {
 		assert_eq!(Fn("my-app_name"), "MyAppName");
 	}
 
+	/// Asserts an empty input returns an empty string.
 	#[test]
 	fn test_empty_string() {
 		assert_eq!(Fn(""), "");
 	}
 
+	/// Asserts delimiter-only input drops every empty segment.
 	#[test]
 	fn test_only_delimiters() {
 		assert_eq!(Fn("---"), "");
@@ -76,6 +80,7 @@ mod Tests {
 		assert_eq!(Fn("-_-"), "");
 	}
 
+	/// Asserts only the first character is raised, leaving the rest unchanged.
 	#[test]
 	fn test_single_word() {
 		assert_eq!(Fn("hello"), "Hello");

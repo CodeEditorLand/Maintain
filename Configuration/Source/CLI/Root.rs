@@ -1,21 +1,22 @@
 //! # CLI::Root: the parser that owns the verb
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The clap entry point: a program named `Maintain` whose single optional
-//! argument is the verb the binary runs.
+//! - `Struct`: the clap root parser named `Maintain` with one optional
+//!   `CLI::Verb::Enum` subcommand.
+//! - `MUST` an absent verb yield `None` and dispatch nothing (mechanism:
+//!   `Option` field).
+//! - Refuses a global flag table: the parser has no flag fields; flags belong
+//!   to the verb that reads them (mechanism: struct shape).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! clap derives a parser from a struct, while the verbs are an enum. This
-//! file is the one struct that carries the enum, so `main` parses and
-//! dispatches without a second argument table.
+//! - Does not validate or dispatch the verb; `CLI::Run::Fn` owns dispatch.
+//! - Does not define the verb set; `CLI::Verb::Enum` owns it.
+//! - Nothing at this level: declaration file.
 //!
-//! ## What it refuses
-//!
-//! - A global flag table: a flag belongs to the verb that reads it.
-//! - A required verb: an absent verb dispatches nothing and succeeds.
-//! - A second `Verb` field name: the enum is `CLI::Verb::Enum`.
+//! Because: clap derives a parser from a struct while the verbs are an enum;
+//! this struct is the single carrier of that enum.
 
 use clap::Parser;
 

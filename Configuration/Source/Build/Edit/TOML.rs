@@ -1,23 +1,22 @@
 //! # Build::Edit::TOML: rename the product in `Cargo.toml`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Replaces the old product name wherever the manifest states it:
-//! `package.name`, `package.default-run`, `lib.name`, and the first
-//! `bin.name`.
+//! - `Fn(&Path, &str, &str) -> Result<bool, Enum>`: replaces the old product
+//!   name in `package.name`, `package.default-run`, `lib.name` and the first
+//!   matching `bin.name`, and writes only when a field matched.
+//! - `MUST` leave the rest of the document byte-identical, including comments
+//!   and ordering (`toml_edit`).
+//! - Refuses a manifest whose TOML cannot parse (mechanism: `Result` via `?`
+//!   into `Enum`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Tauri derives the bundle's executable from the Cargo package name, so a
-//! build that renamed the product must rename the manifest too or two
-//! flavours collide on one binary path. `toml_edit` keeps the rest of the
-//! document byte-identical, including comments and ordering.
+//! - Does not write when old equals current or when no listed field matches
+//!   the old name; a missing name is only reported as a warning.
+//! - Does not rename occurrences outside the listed sections.
 //!
-//! ## What it refuses
-//!
-//! - A blind write: the file is written only when a field matched.
-//! - A partial rename: every listed section is checked.
-//! - A renamed key: the section and field names are the shipped contract.
+//! Because: `toml_edit` preserves the untouched document byte-for-byte.
 
 use std::{fs, path::Path};
 
@@ -31,6 +30,11 @@ use Evidential::Word;
 use crate::{Build::Error::Enum, Runtime::Report};
 
 /// Rename the product inside `Cargo.toml` and report whether it changed.
+///
+/// # Errors
+///
+/// Returns an `Enum` conversion when the file cannot be read or written or the
+/// TOML cannot be parsed.
 pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 	let Data = fs::read_to_string(File)?;
 

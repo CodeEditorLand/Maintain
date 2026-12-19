@@ -1,30 +1,27 @@
 //! # Code: the typed code mode of the Console
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A small typed grammar over the store's derived knowledge: ask about a type
-//! the VSCode source declares, a member of it, a typed hole (a name the store
-//! cannot resolve), the meaning of a TypeScript snippet, or the feature+rail a
-//! type would extract to. Entered with `code` (a mode with `code>` prompt,
-//! `exit` leaves) or one-shot with a leading `:`.
+//! - `Eval(Store:&Path, Line:&str, Watched:&mut usize) -> Result<(), String>`:
+//!   split `Line` on top-level `;` and evaluate each segment against the
+//!   store; `abilities` lists the registered forms.
+//! - `MUST` split only on `;` outside quotes and brackets, so TypeScript
+//!   snippets keep their semicolons.
+//! - `MUST` resolve every form through the generated
+//!   `Console::Commands::Classify` registry, never a hand-written list.
+//! - Refuses an unknown form by printing the form and pointing at
+//!   `abilities` (mechanism: `match` `None` arm).
+//! - Refuses a name the store does not hold with a hole and its candidates,
+//!   never a guess (mechanism: lookup `match`).
 //!
-//! It is also the chaining/stitching surface of the Console itself: every
-//! Console command is available inside code mode, `;` chains several commands
-//! on one line, and `abilities` reads the command registry from the Console
-//! internals dynamically (nothing is listed by hand here).
+//! ## Limits
 //!
-//! ## Why it exists
+//! - Does not parse TypeScript or Rust semantics beyond the syntactic
+//!   summary `Syntactic` returns; member and walk edges are name-based.
+//! - Does not persist state; it reads the store and prints.
 //!
-//! The Console answers questions about the build; code mode answers questions
-//! about types - "what is IFileService", "what does `export interface X { a:
-//! number }` mean here", "which type did you mean by `FileServ?`" - so a type
-//! can be turned into a feature + rail without leaving the store.
-//!
-//! ## What it refuses
-//!
-//! - An unknown form: named with the form list and the dynamic abilities.
-//! - A name the store does not hold: an explicit hole with candidates, never a
-//!   guess.
+//! Because: code mode answers type questions over the same derived schema
+//! the Console reads, without leaving the store.
 
 use std::path::Path;
 
@@ -32,6 +29,11 @@ use bbtree::unsync::BBTreeMap;
 
 /// Evaluate one code-mode line against the store; top-level `;` chains
 /// commands.
+///
+/// # Errors
+///
+/// Returns `Err` when the store cannot be read or a dispatched command
+/// refuses the request.
 pub fn Eval(Store:&Path, Line:&str, Watched:&mut usize) -> Result<(), String> {
 	for Segment in Segments(Line) {
 		Eval_One(Store, Segment.trim(), Watched)?;
@@ -160,8 +162,10 @@ fn Eval_One(
 	Ok(())
 }
 
+/// Print the form list; the `?` shortcut for `abilities`.
 fn Help() { Abilities(); }
 
+/// Print every registered Console form with its class and help text.
 pub(crate) fn Abilities() {
 	println!("code mode: any command/form below; `;` chains them on one line:");
 
@@ -170,10 +174,12 @@ pub(crate) fn Abilities() {
 	}
 }
 
+/// Read the type schema rows from the store.
 fn Rows(Store:&Path) -> Result<Vec<Store::Schema::Type>, String> {
 	Store::Schema::Read(Store)
 }
 
+/// Find one schema declaration by exact name.
 fn One(Store:&Path, Name:&str) -> Result<Option<Store::Schema::Type>, String> {
 	let Rows = Rows(Store)?;
 
@@ -186,6 +192,8 @@ fn One(Store:&Path, Name:&str) -> Result<Option<Store::Schema::Type>, String> {
 	Ok(None)
 }
 
+/// Print one declaration with its members and holes, or search for a hole
+/// when it is absent.
 fn Type(Store:&Path, Rest:&str) -> Result<(), String> {
 	let Name = Rest.trim();
 
@@ -238,6 +246,7 @@ fn Type(Store:&Path, Rest:&str) -> Result<(), String> {
 	Ok(())
 }
 
+/// Print one member of a named type, or candidate members as a hole.
 fn Member(Store:&Path, Rest:&str) -> Result<(), String> {
 	let Some((Name, Wanted)) = Rest.split_once('.') else {
 		println!("usage: member <Type>.<Name>");
@@ -298,6 +307,7 @@ fn Member(Store:&Path, Rest:&str) -> Result<(), String> {
 	Ok(())
 }
 
+/// Print declarations whose name contains the given prefix as hole candidates.
 fn Hole(Store:&Path, Rest:&str) -> Result<(), String> {
 	let Prefix = Rest.trim();
 
@@ -337,6 +347,8 @@ fn Hole(Store:&Path, Rest:&str) -> Result<(), String> {
 	Ok(())
 }
 
+/// Print declarations whose name contains the given prefix, with their
+/// address.
 fn Schema(Store:&Path, Rest:&str) -> Result<(), String> {
 	let Prefix = Rest.trim().to_lowercase();
 
@@ -362,6 +374,7 @@ fn Schema(Store:&Path, Rest:&str) -> Result<(), String> {
 	Ok(())
 }
 
+/// Parse a TypeScript snippet and mark each item as known or a hole.
 fn Meaning(Store:&Path, Rest:&str) -> Result<(), String> {
 	let Snippet = Rest.trim();
 
@@ -420,6 +433,8 @@ fn Meaning(Store:&Path, Rest:&str) -> Result<(), String> {
 	Ok(())
 }
 
+/// Propose a feature, element and rail for one declaration from the
+/// capabilities and routes the store holds.
 fn Feature(Store:&Path, Rest:&str) -> Result<(), String> {
 	let Name = Rest.trim();
 
@@ -540,6 +555,7 @@ fn When(Store:&Path, Rest:&str) -> Result<(), String> {
 	Resolve_Flag(Store, &Flag)
 }
 
+/// Resolve one rail flag to its capability, rail state and subscription.
 fn Resolve_Flag(Store:&Path, Flag:&str) -> Result<(), String> {
 	let Capabilities = M!(Store::Capability::Read(Store) |> Default);
 

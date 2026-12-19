@@ -1,21 +1,17 @@
 //! # Build::Text::Word: a PascalCase name to its lowercase words
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Walks a PascalCase name, starts a new word at each lowercase-to-uppercase
-//! boundary, and returns every word lowercased.
+//! - `Fn(&str) -> Vec<String>`: starts a new word at each non-uppercase-to-
+//!   uppercase boundary and returns every word ASCII-lowercased.
+//! - `MUST` keep consecutive capitals in one word.
+//! - `MUST` return an empty vector for an empty input.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The bundle identifier is the lowercase words of the product name joined
-//! by dots, so `NodeEnvironment` must become `node` and `environment`. The
-//! same transform feeds every flavour word the build appends.
-//!
-//! ## What it refuses
-//!
-//! - A lost acronym: consecutive capitals stay one word.
-//! - A locale-dependent case: ASCII lowercasing is the contract.
-//! - A panic on an empty string: the answer is an empty vector.
+//! - Does not split an acronym from a following capitalised word
+//!   (`XMLParser` stays one word).
+//! - Lowercases ASCII only; non-ASCII characters are preserved unchanged.
 //!
 //! Implementation detail: the inline test names are the discovery identity
 //! of the case and are not renamed.
@@ -73,10 +69,13 @@ pub fn Fn(Text:&str) -> Vec<String> {
 	Words
 }
 
+/// Proves word-boundary splitting and ASCII lowercasing; refuses acronym
+/// boundary splitting.
 #[cfg(test)]
 mod Tests {
 	use super::*;
 
+	/// Asserts a single capitalised word yields one lowercase word.
 	#[test]
 	fn test_single_word() {
 		assert_eq!(Fn("Hello"), vec!["hello"]);
@@ -84,6 +83,7 @@ mod Tests {
 		assert_eq!(Fn("World"), vec!["world"]);
 	}
 
+	/// Asserts a lowercase-to-uppercase boundary starts a new word.
 	#[test]
 	fn test_two_words() {
 		assert_eq!(Fn("HelloWorld"), vec!["hello", "world"]);
@@ -91,6 +91,7 @@ mod Tests {
 		assert_eq!(Fn("NodeEnvironment"), vec!["node", "environment"]);
 	}
 
+	/// Asserts each lowercase-to-uppercase boundary starts a new word.
 	#[test]
 	fn test_multiple_words() {
 		assert_eq!(Fn("TauriAppsTauri"), vec!["tauri", "apps", "tauri"]);
@@ -101,21 +102,25 @@ mod Tests {
 		);
 	}
 
+	/// Asserts an empty input yields an empty vector.
 	#[test]
 	fn test_empty_string() {
 		assert_eq!(Fn(""), Vec::<String>::new());
 	}
 
+	/// Asserts an all-lowercase input stays one word.
 	#[test]
 	fn test_all_lowercase() {
 		assert_eq!(Fn("hello"), vec!["hello"]);
 	}
 
+	/// Asserts consecutive capitals stay one word and are lowercased.
 	#[test]
 	fn test_all_uppercase() {
 		assert_eq!(Fn("HELLO"), vec!["hello"]);
 	}
 
+	/// Asserts a single character yields one lowercase word.
 	#[test]
 	fn test_single_character() {
 		assert_eq!(Fn("A"), vec!["a"]);

@@ -1,23 +1,19 @@
 //! # Build::Run: the environment-driven build entry point
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The legacy entry: initialise the logger, parse the environment-driven
-//! argument set, run the orchestration, and turn a failure into an exit
-//! status.
+//! - `Fn()`: parses `Argument::Struct`, runs the orchestration, logs the
+//!   outcome and exits with status 1 on failure.
+//! - `MUST NOT` return an error; the caller is a script and the process status
+//!   is the answer.
+//! - Refuses a failed build when `Process` returns `Err` (mechanism: `match`
+//!   plus `std::process::exit(1)`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The wrapper scripts invoke the binary as
-//! `Maintain -- pnpm tauri build --debug` and describe the build entirely
-//! through environment variables. This is the only path that reads them, so
-//! it is the only place that decides the process status.
-//!
-//! ## What it refuses
-//!
-//! - A returned error: the caller is a script, so the status is the answer.
-//! - A second parse: the argument set is `Argument::Struct`.
-//! - A swallowed cause: the message is logged before the exit.
+//! - Does not report failure to a Rust caller other than the exit status.
+//! - Does not re-parse arguments; `Argument::Struct::parse()` is the only
+//!   parser.
 //!
 //! Implementation detail: `test_fn_exists` is the discovery identity of the
 //! case and is not renamed.
@@ -32,10 +28,10 @@ use crate::{
 
 /// Parse the environment-driven arguments and run one build.
 pub fn Fn() {
-	// Step 1: Parse command-line arguments and environment variables.
+	// Parse command-line arguments and environment variables.
 	let Argument = Struct::parse();
 
-	// Step 3: Execute the build orchestration process.
+	// Execute the build orchestration process.
 	match Process(&Argument) {
 		Ok(_) => {
 			Report::Line(
@@ -52,10 +48,12 @@ pub fn Fn() {
 	}
 }
 
+/// Proves `Fn` exists with the expected signature; refuses to execute a build.
 #[cfg(test)]
 mod Tests {
 	use super::*;
 
+	/// Asserts `Fn` can be coerced to `fn()`.
 	#[test]
 	fn test_fn_exists() {
 		// Verify the function compiles and is callable.

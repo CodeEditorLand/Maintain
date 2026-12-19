@@ -1,24 +1,22 @@
 //! # Build::Argument: the environment-driven argument set
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Every switch the environment-driven build accepts: the project directory,
-//! the base name and bundle prefix, the workbench and compiler flavours, the
-//! tier fan-out the script pass produced, the Node.js environment and
-//! sidecar version, and the build command itself.
+//! - `Struct`: clap `Parser` for every environment-driven build switch; each
+//!   switch field has a PascalCase long flag and an environment variable name,
+//!   the directory, name and prefix fields have a `Fallback` default, and
+//!   `Command` is the required trailing command.
+//! - `MUST` every `env` name and long flag keep its shipped literal spelling.
+//! - `MUST` `Struct::parse()` is the only reader of the flags and variables.
+//! - Refuses a missing required build command when `Command` is absent
+//!   (mechanism: clap `required = true` parser error).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The wrapper scripts describe a build entirely through variables, so each
-//! switch is both a flag and a variable. One struct means the flag and the
-//! variable cannot disagree about a name, and `Argument::Struct::parse()` is
-//! the only reader of either.
-//!
-//! ## What it refuses
-//!
-//! - A renamed variable: every `env` name is the shipped literal.
-//! - A derived flag name: each long name is written out in PascalCase.
-//! - A default outside `Fallback`: the three defaults live in one place.
+//! - Does not validate flag or variable values beyond clap's parsing; the
+//!   orchestration decides validity.
+//! - The directory, name and prefix defaults come from `Fallback`; the
+//!   compiler default `Rest` is stated here.
 //!
 //! Implementation detail: `DirEnvironmentVariable`, `NameEnvironmentVariable`,
 //! `PrefixEnvironmentVariable`, `BrowserEnvironmentVariable`,

@@ -1,24 +1,23 @@
 //! # Build::Environment::Plist: collect the bundle's variables
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads `.env.Land` (or its sample) and supplements the four dev-control
-//! switches from the current process environment, producing the map that
-//! becomes `LSEnvironment` in `Info.plist`.
+//! - `Fn() -> BBTreeMap<String, String>`: reads the first existing of
+//!   `.env.Land` and `.env.Land.Sample`, skips blank and `#` lines and drops
+//!   `CargoFeatures`, `CocoonEsbuildDefine` and `NODE_ENV`, then supplements
+//!   `Trace`, `Record`, `Inspect` and `Disable` from the process environment
+//!   when absent.
+//! - `MUST` the first file that exists be the only file read.
+//! - `MUST` a key already supplied by the file keep the file's value.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Every runtime-relevant variable - the product, tier and network values,
-//! plus `Trace`, `Record`, `Inspect` and `Disable` - must be present when
-//! the bundle starts from Finder. One collector means the bundle and the
-//! shell cannot disagree about a value.
-//!
-//! ## What it refuses
-//!
-//! - A build-time flag in the bundle: `CargoFeatures`, `CocoonEsbuildDefine`
-//!   and `NODE_ENV` are dropped.
-//! - A later file winning: the first file that exists is the source.
-//! - A comment as a variable: `#` lines are skipped.
+//! - Does not report a read failure; a failed read of the first existing file
+//!   is ignored and no later source is tried.
+//! - Does not strip inline comments or parse quoting beyond trimming matching
+//!   outer quotes.
+//! - Does not report a missing file; it returns the switches the process
+//!   environment supplies.
 //!
 //! Implementation detail: `LandTraceEnvironmentVariable`,
 //! `LandRecordEnvironmentVariable`, `LandInspectEnvironmentVariable`

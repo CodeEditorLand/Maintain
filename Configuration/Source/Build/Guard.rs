@@ -1,23 +1,24 @@
 //! # Build::Guard: restore one file on drop
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The RAII guard around one configuration file: it copies the file to a
-//! `.Backup` sibling when it is created, restores it when it is dropped,
-//! and can be disarmed when the edit is meant to survive.
+//! - `Struct::New(&PathBuf, String) -> Result<Self, Enum>`: copies an existing
+//!   file to a `.Backup` sibling and arms restore on drop.
+//! - `Path(&self) -> &Path` and `Store(&self) -> &Path`: the protected path and
+//!   its backup path.
+//! - `Disarm(&mut self)`: keeps the modified file and deletes the backup.
+//! - `Drop`: restores the original from the backup when armed, active and the
+//!   backup exists, then deletes the backup.
+//! - `MUST` an existing backup path is refused with `Enum::Exists`, never
+//!   overwritten (mechanism: `match` plus `Result`).
+//! - `MUST NOT` panic on a failed restore; the failure is logged with
+//!   `Report::Warn` (mechanism: `match` on `fs::copy`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A build edits `Cargo.toml`, `tauri.conf.json` and `Info.plist` and must
-//! leave all three exactly as it found them, even when the command fails or
-//! panics. Tying the restore to a destructor is the only shape that holds on
-//! every exit path.
-//!
-//! ## What it refuses
-//!
-//! - A silent overwrite: an existing backup is an error, not a clobber.
-//! - A second backup name: the suffix is stated once.
-//! - A panicking restore: a failed restore is logged, never raised.
+//! - Does not create a backup when the original file is absent (`Active` stays
+//!   false) and does not restore in that case.
+//! - Does not propagate restore or backup-deletion failures to the caller.
 //!
 //! Implementation detail: `BackupSuffix` is the suffix this guard alone
 //! appends, and `drop` is the trait method's mandatory spelling.
@@ -54,6 +55,11 @@ pub struct Struct {
 
 impl Struct {
 	/// Back up `OriginalPath` and prepare to restore it.
+	///
+	/// # Errors
+	///
+	/// Returns `Enum::Exists` when the backup path already exists and an `Enum`
+	/// conversion when copying the original fails.
 	pub fn New(OriginalPath:PathBuf, Description:String) -> Result<Self, Enum> {
 		let BackupPath = OriginalPath.with_extension(format!(
 			"{}{}",

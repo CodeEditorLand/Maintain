@@ -1,22 +1,16 @@
 //! # Build::Text: the two product-name transforms
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Pascal` turns a delimiter-separated word into PascalCase; `Word` turns
-//! a PascalCase name back into its lowercase words.
+//! - Declares the two name transforms: `Pascal` (delimiter-separated text to
+//!   PascalCase) and `Word` (PascalCase to lowercase words).
+//! - `MUST` `Pascal` and `Word` are the only transforms and agree on the
+//!   product-name boundary.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The generated product name is PascalCase joined by underscores, and the
-//! generated bundle identifier is lowercase words joined by dots. Both are
-//! derived from the same inputs, so the two directions must agree or a
-//! product and its identifier would name different things.
-//!
-//! ## What it refuses
-//!
-//! - A second split rule: `Pascal` and `Word` are the only transforms.
-//! - A locale-dependent case: ASCII casing is the contract.
-//! - An empty segment: consecutive delimiters are dropped.
+//! - Nothing at this level: declaration-only schema index; the children own
+//!   the transforms.
 //!
 //! Schema index: `Text` declares the two name transforms.
 

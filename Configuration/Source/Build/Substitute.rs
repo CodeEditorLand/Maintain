@@ -1,43 +1,35 @@
 //! # Build::Substitute: the substitution procedure's functional driver
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Context`, `Outcome`, `Handler`, `Handler_For` and `Run`: the handler table
-//! mapping each substitution hook (`Procedure/Substitute`) to
-//! `fn(&Context) -> Result<Outcome, String>` and the fold that walks the plan
-//! through `Store::Procedure::Advance`; plus `Cli`, the `Maintain Substitute
-//! --Service <Id@Module> [--DryRun]` entry point.
+//! - `Context`, `Outcome` and `Handler`: the hook input, hook output and
+//!   `fn(&Context) -> Result<Outcome, String>` handler type.
+//! - `Handler_For(&str) -> Option<Handler>`: resolves the six non-retire hooks
+//!   `resolve`, `contract`, `lower`, `wire`, `verify` and `settle`, or returns
+//!   `None`.
+//! - `Run(&[Store::Step::Type], &Context) -> (Vec<Store::Step::Type>,
+//!   Result<(), String>)`: folds the plan through `Store::Procedure::Advance`
+//!   in order, marking `Ran` on `Ok` and `Refused` plus a stop on `Err`.
+//! - `CLI(&str, bool) -> Result<(), crate::Runtime::Error::Enum>`: the
+//!   `Maintain Substitute --Service <Id@Module> [--DryRun]` entry point.
+//! - `MUST` a dry run print the plan and change nothing.
+//! - `MUST` stop on the first refusal so later steps never claim to have run.
+//! - Refuses an unknown hook by name (mechanism: `match` returns `None`, then
+//!   `Run` returns `Err`).
+//! - Refuses a service key not declared in the store (mechanism: `Result` via
+//!   `Enum::Refused`).
+//! - Refuses an absent contract file on `lower`, no reaching channel and no
+//!   node-declared service with node consumers on `wire`, and a diagnostic on
+//!   `verify` (mechanism: `Result`).
 //!
-//! The hooks: `resolve` digests the service row with its boundary holes and
-//! consumer mix; `contract` renders the pilot contract (the lowered `Editor`
-//! plan types as Rust structs + operation comments) into
-//! `Target/Substitute/Contract.rs`; `lower` renders the provider skeleton
-//! (`impl` per struct with a `todo!()` method per operation, and a
-//! `<Trait>Provider` struct with `impl <Trait> for <Trait>Provider` per trait
-//! contract) into `Target/Substitute/Provider.rs`; `wire` finds the channels
-//! that reach the service through `Channel::Reach` and renders the wiring note
-//! into `Target/Substitute/Wire.rs`, or - when no channel reaches a
-//! node-declared service that has node consumers - renders the in-process
-//! wiring note (refusing when neither holds); `verify` refreshes the derived
-//! tables and runs the store checks through `Build::Export::Refresh_Store`;
-//! `settle` digests the settle over the service key.
+//! ## Limits
 //!
-//! ## Why it exists
+//! - Does not own the substitution plan, transitions or receipts;
+//!   `Store::Procedure` owns them.
+//! - Writes only `Target/Substitute/` files; does not create the store.
 //!
-//! The substitution procedure has a port (`Procedure/Substitute`); its steps,
-//! plan, transitions and receipt come from the same `Store::Procedure`
-//! machinery as export and infer. This driver is the other half: one fold
-//! per service, recording what resolved, what is still refused and why.
-//!
-//! ## What it refuses
-//!
-//! - A hook outside the six non-retire hooks: `Handler_For` returns `None` and
-//!   `Run` refuses it by name.
-//! - A service key that is not declared in the store: refused, naming the key.
-//! - `contract`, `lower`, `wire` before their effects are wired: refused by
-//!   name, naming the effect.
-//! - A store with a diagnostic on `verify`: refused through `Refresh_Store`,
-//!   naming the count and the first diagnostic.
+//! Cohesive mechanism: the handler table, fold and CLI entry point share the
+//! `Procedure/Substitute` plan and refusal format.
 
 use std::{collections::BTreeMap, path::PathBuf};
 
@@ -861,6 +853,12 @@ pub fn Run(
 /// it on a dry run, or resolve the service from the store, fold the plan,
 /// persist the `Step` rows, settle, derive and write the receipt, append the
 /// reduction and refresh the keys.
+///
+/// # Errors
+///
+/// Returns `Runtime::Error::Enum::Refused` when the port is absent, the plan
+/// cannot be derived, the service is undeclared, the fold refuses, or a store
+/// read, write, settle, receipt, reduction or key refresh fails.
 pub fn CLI(
 	Service:&str,
 

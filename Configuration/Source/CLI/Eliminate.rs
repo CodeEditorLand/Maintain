@@ -1,24 +1,24 @@
 //! # CLI::Eliminate: the eliminate command's argument set
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Every argument the AST inliner accepts: the file or tree to walk, the
-//! glob that selects files, the size ceiling, and the four switches that
-//! decide how much of the file is rewritten.
+//! - `Struct`: the clap argument set for one inlining pass: `Path`, `Glob`,
+//!   `DryRun`, `MaxSize`, `InlineComments`, `Verbose` and `Reformat`.
+//! - `MUST` every long flag be PascalCase and the `Glob`/`MaxSize` defaults
+//!   come from `Eliminate::Fallback`.
+//! - Refuses a lowercase flag spelling when clap parses the command line
+//!   (mechanism: explicit `#[arg(long = "...")]` names).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The parser is one struct, so the inliner's options are parsed in one place
-//! and the transform pipeline is handed a resolved value instead of the
-//! command line.
+//! - Does not honour `DryRun`; the caller reads the flag and the pass writes
+//!   only when it is false.
+//! - Does not validate `Glob` or `MaxSize`; the transform pipeline consumes
+//!   them as given.
+//! - Nothing at this level: declaration file; `Eliminate::Run` owns the pass.
 //!
-//! ## What it refuses
-//!
-//! - A lowercase flag: every long name is PascalCase.
-//! - A second default site: the glob and the size ceiling come from
-//!   `Eliminate::Fallback`, which the pipeline reads too.
-//! - A write before the plan: the dry-run flag is parsed here and honoured by
-//!   the caller.
+//! Because: clap derives a parser from one struct, so the pipeline receives
+//! resolved values instead of the command line.
 
 use clap::Parser;
 

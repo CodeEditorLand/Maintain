@@ -1,27 +1,18 @@
 //! # Codegen: the four generators over the Land tree
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The codegen context: the closed set of operations, the values the
-//! generators read and write, the four generators themselves, the dispatch
-//! that honours `--DryRun` once, and the renderer that prints the list.
+//! - `Schema index`: declares the codegen children `Contract`, `Emit`,
+//!   `Identity`, `SwallowRules`, `Product`, `Reconcile`, `Run`, `Show`,
+//!   `Sync`, `Table`, `Tier` and `Verb`; owns no definition.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Four generators ask four different questions about the same tree, and
-//! every one of them needs the same two things: the root, and the answer to
-//! whether this run may write. Putting the dispatch in one place means
-//! `--DryRun` is honoured once for every generator instead of being
-//! re-implemented per generator, and a new generator is one arm the
-//! compiler insists on rather than a second entry point.
+//! - Nothing at this level: declaration file; each child owns its own
+//!   contract.
 //!
-//! ## What it refuses
-//!
-//! - Its own root: the caller resolves it, so every generator reads the same
-//!   one.
-//! - A private dry run: every arm receives the flag and decides with it.
-//! - A second spawn site: the arms reach programs through their own modules,
-//!   which reach `Runtime::Command`.
+//! Because: `--DryRun` is honoured once in `Run`, and the compiler forces a
+//! new generator to add an arm there instead of a second entry point.
 //!
 //! Schema index: `Codegen` declares the codegen context of the crate.
 

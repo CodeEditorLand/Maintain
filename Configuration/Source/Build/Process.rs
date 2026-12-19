@@ -1,28 +1,32 @@
 //! # Build::Process: the build transaction
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One build, start to finish: validate the project, guard the two manifests,
-//! derive the product name and bundle identifier from the flavours, rename the
-//! product in `Cargo.toml`, write the version, name and sidecar into the Tauri
-//! configuration, inject `LSEnvironment`, run the command, clean up, and
-//! restore.
+//! - `Fn(&Argument::Struct) -> Result<(), Enum>`: validates the project
+//!   directory and configuration, guards `Cargo.toml` and the Tauri config,
+//!   derives the product name and bundle identifier from the flavours,
+//!   renames the manifest, reads the version, stages the Node.js sidecar,
+//!   edits the Tauri configuration, injects `LSEnvironment` on macOS, runs the
+//!   command, cleans the temporary sidecar directory and restores the guarded
+//!   files.
+//! - `MUST` each edited file has exactly one guard and is restored on drop.
+//! - `MUST` the first failure propagate and leave the guards to restore.
+//! - `MUST` forward `CargoFeatures` to a `pnpm tauri build` command only when
+//!   `--features`/`-f` is not already present.
+//! - Refuses a missing project directory (`Enum::Missing`), a missing Tauri
+//!   configuration (`Enum::Config`), an empty command (`Enum::NoCommand`), an
+//!   existing backup (`Guard` -> `Enum::Exists`), a non-zero build
+//!   (`Enum::Shell`), an unsupported target (`Enum::Target`) and IO/parse/edit
+//!   errors (mechanism: `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The steps are ordered and each one depends on the previous: the product
-//! name decides the manifest edit, the manifest edit decides the version
-//! read, and the version read decides the Tauri rewrite. Keeping them in one
-//! function makes that order the only order.
-//!
-//! ## What it refuses
-//!
-//! - A second guard: each file it edits has exactly one.
-//! - A silent partial build: the first failure propagates and the guards
-//!   restore.
-//! - A guessed command: the caller states it.
-//! - A guessed flavour: every word comes from a stated argument.
-//! - A leaked directory: the staged sidecar and `bin/` are removed.
+//! - Does not choose the command or the flavour words; the caller states them.
+//! - Does not keep the `Cargo.toml` and Tauri configuration edits after the
+//!   build returns; the guards restore them. The macOS `Info.plist` guard is
+//!   disarmed so its edit persists.
+//! - Does not remove the staged `Binary/` sidecar directory; only `bin/` is
+//!   removed on failure and after success.
 //!
 //! Implementation detail: `CargoFile`, `JSONFile`, `JSONFiveFile`,
 //! `PlistFile`, `IDDelimiter` and `NameDelimiter` are the file names and
@@ -71,6 +75,14 @@ const IDDelimiter:&str = ".";
 const NameDelimiter:&str = "_";
 
 /// Prepare the project, run the command, and restore the project.
+///
+/// # Errors
+///
+/// Returns `Enum::Missing` for an absent project directory, `Enum::Config` for
+/// an absent Tauri configuration, `Enum::NoCommand` for an empty command,
+/// `Enum::Target` when the target triple cannot be detected, `Enum::Shell` for
+/// a non-zero build status, `Enum::Exists` for an existing backup, and an
+/// `Enum` conversion for IO, parse and edit failures.
 pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 	Report::Line(Word::Note, &["Starting build orchestration..."]);
 

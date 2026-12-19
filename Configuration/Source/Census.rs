@@ -1,24 +1,29 @@
 //! # Census: counts over the Land Rust tree
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A read-only walk over a tree that counts Rust source files, their lines,
-//! `#[test]` functions and the panic-prone tokens `.unwrap(`, `.expect(` and
-//! `panic!(`.
+//! - `Fn(Root:&Path) -> Result<Report, String>`: walk `Root` and count Rust
+//!   files, lines, tests, panic-prone tokens, raw capability attributes and
+//!   Element assembly declarations.
+//! - `By_Crate(Root:&Path) -> Result<Vec<(String, Report)>, String>`: run `Fn`
+//!   on each crate directory below `Element/*` and `Shared/*`.
+//! - `MUST` skip `Target`, `node_modules` and `.git` directories (mechanism:
+//!   `matches!` guard in the walk).
+//! - Refuses a missing root or an unreadable directory (mechanism: `Guard`
+//!   and `Result` from `fs::read_dir`).
+//! - Skips an unreadable entry or file rather than counting it as empty
+//!   (mechanism: `Take_Ok_Or(..., continue)`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Centralisation claims are numbers: how many files, lines, tests and
-//! panic-prone sites exist before and after a slice. One function produces
-//! those numbers so the report is reproducible.
+//! - Does not parse Rust: every count is a textual match, so tokens inside
+//!   comments and strings are counted too.
+//! - Does not follow a fixed crate list; only directories holding a
+//!   `Cargo.toml` under `Element` or `Shared` are reported.
+//! - Does not write anything.
 //!
-//! ## What it refuses
-//!
-//! - A write: the walk only reads.
-//! - Generated and dependency trees: `Target`, `node_modules` and `.git` are
-//!   skipped.
-//! - A hidden failure: a path that cannot be read is skipped rather than
-//!   counted as empty.
+//! Because: centralisation claims are numbers, and one function produces the
+//! before-and-after counts reproducibly.
 
 use std::{fs, path::Path};
 
@@ -65,7 +70,7 @@ pub struct Report {
 	pub Materials:usize,
 }
 
-/// Count each crate below `Element/*` and `Substrate/*` under `Root`.
+/// Count each crate below `Element/*` and `Shared/*` under `Root`.
 pub fn By_Crate(Root:&Path) -> Result<Vec<(String, Report)>, String> {
 	let mut Out:Vec<(String, Report)> = Vec::new();
 
@@ -115,6 +120,7 @@ pub fn Fn(Root:&Path) -> Result<Report, String> {
 	Ok(Out)
 }
 
+/// Accumulate the counts for one directory tree into `Out`.
 fn Walk(Directory:&Path, Out:&mut Report) -> Result<(), String> {
 	let Entries = fs::read_dir(Directory).map_err(|Why| {
 		format!("cannot read `{}`: {Why}", Directory.display())

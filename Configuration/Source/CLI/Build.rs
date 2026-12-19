@@ -1,31 +1,27 @@
 //! # CLI::Build: the build command's argument set
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Every argument a configuration-driven build accepts — the subcommand enum
-//! (`Enum`: build one profile, list the profiles, show one, validate one,
-//! resolve one into its environment), the profile shortcut, and the global
-//! overrides the build passes to the environment it hands its child.
+//! - `Struct`: clap parser for a configuration-driven build: subcommand,
+//!   profile, configuration path, global overrides (`Workbench`,
+//!   `NodeVersion`, `Environment`, `Dependency`, repeatable `Env`), `DryRun`,
+//!   `Verbose`, `MergeEnvironment` and passthrough `BuildArgs`.
+//! - `Enum`: the five subcommands `Build`, `ListProfiles`, `ShowProfile`,
+//!   `ValidateProfile` and `Resolve`.
+//! - `MUST` every long flag and command name be written out in PascalCase;
+//!   no `rename_all`.
+//! - Refuses an invalid `--Profile` when `Configuration::Parse::Profile::Fn`
+//!   returns `Err` (mechanism: clap `value_parser`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The build parser is one struct, so the flag spellings live beside the
-//! subcommands they qualify and a second entry point cannot invent its own
-//! spelling of `--Profile` or `--DryRun`. The subcommands are one closed enum,
-//! so the parser and the dispatcher that owns it cannot disagree about which
-//! operations exist.
+//! - Does not execute a build; `Build::CLI::Fn` owns dispatch.
+//! - Does not validate the `ShowProfile`, `ValidateProfile` or `Resolve`
+//!   profile strings at parse time; only the root `--Profile` and
+//!   `Build --Profile` use `Profile::Fn`.
 //!
-//! ## What it refuses
-//!
-//! - A lowercase flag: every long name is written out in PascalCase.
-//! - A private default: the profile validator is the shared parser in
-//!   `Configuration::Parse`, so `--Profile` is validated the same way
-//!   everywhere.
-//! - A second environment model: the overrides are the same fields the build
-//!   resolves, never a parallel table.
-//! - A derived name: each variant states its `#[command(name = ...)]`.
-//! - A profile that skips validation: every profile argument goes through
-//!   `Configuration::Parse::Profile::Fn`.
+//! Cohesive mechanism: `Struct` and `Enum` are the parser and its subcommand
+//! set; the flags and the subcommands they qualify stay in one file.
 
 use clap::{Parser, Subcommand};
 

@@ -1,21 +1,16 @@
 //! # Build::Manifest: the `[package]` section a build reads
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `package` block of a `Cargo.toml`, reduced to the one field a build
-//! needs: the version it copies into the Tauri configuration.
+//! - `Struct`: deserialises the `[package]` section of a `Cargo.toml`.
+//! - `Struct::Version(&self) -> &str`: the version the manifest states.
+//! - `MUST` the serde keys stay `package` and `version`.
+//! - Refuses a manifest missing `package.version` when deserialisation fails
+//!   (mechanism: serde `Deserialize`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The Tauri configuration states a version, and the manifest states
-//! another. The build reads the manifest's version once and writes it into
-//! the configuration, so the two cannot disagree in a shipped artefact.
-//!
-//! ## What it refuses
-//!
-//! - A derived key: the block pins `package` and `version`.
-//! - A second reader: only the orchestration deserialises this.
-//! - A public field: the version is read through `Version`.
+//! - Reads only the version; ignores every other manifest field.
 //!
 //! Implementation detail: `Meta` is the nested `[package]` table this
 //! struct deserialises and is read by `Struct` alone.

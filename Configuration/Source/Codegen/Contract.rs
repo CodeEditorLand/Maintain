@@ -1,54 +1,56 @@
 //! # Codegen::Contract: one upstream operation into one Plan
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The first generator that reads an upstream module, extracts one protocol
-//! operation, and writes it - with the Plan's own metadata record - into a
-//! database a consumer can open read-only, plus the TypeScript projection the
-//! consumers import.
+//! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: extract one pinned
+//!   upstream operation, write its record and metadata into the Plan
+//!   database, write the TypeScript projection, and return whether anything
+//!   changed.
+//! - `MUST` read the pinned client from `Source`, never search for it.
+//! - `MUST` return `false` without rewriting the Plan or projections when
+//!   the stored record, metadata and projections already match (mechanism:
+//!   `Changed` comparison before the write arm).
+//! - Refuses a dry run that writes anything: `DryRun` prints the outcome and
+//!   returns before the database or file arms (mechanism: `match (DryRun,
+//!   Changed)`).
+//! - Refuses an extraction or identity failure (mechanism: `Enum::Refused`
+//!   joining every reason the extractor collected).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Every other generator reads the Land tree and writes a document. This one
-//! reads the pinned upstream and writes knowledge, which is the round trip the
-//! architecture is built to make routine: source, derivation, identity,
-//! storage, projection.
+//! - Does not publish a complete Plan; it publishes the one operation
+//!   incrementally, so a caller replacing a whole selection must use
+//!   `Database::Replace`.
+//! - Does not rewrite unchanged files, but still records an Export receipt
+//!   for the run.
+//! - Does not verify the generated TypeScript compiles; it writes the
+//!   projection bytes.
 //!
-//! ## What it refuses
-//!
-//! - A discovered path: the pinned client is named, not searched for.
-//! - A write during `--DryRun`: the flag skips the database and every file, so
-//!   a dry run cannot create or mutate anything.
-//! - A rewrite that changes nothing: an unchanged Plan and unchanged
-//!   projections are reported, not rewritten.
-//! - An unreported extraction: a refusal from the extractor is printed with
-//!   every reason it collected.
-//! - A silent write: the operation identity and its key are printed.
+//! Because: this is the round trip the architecture exists to make routine:
+//! source, derivation, identity, storage, projection.
 
 pub mod TypeScript {
 	//! # Codegen::Contract::TypeScript: the projection a consumer imports
 	//!
-	//! ## What this is
+	//! ## Contract
 	//!
-	//! The generated TypeScript module for one extracted operation: the channel
-	//! name, the channel-to-route mapping, and the operation's own facts, as
-	//! `as const` values a consumer imports instead of re-declaring them.
+	//! - `Fn(Record:&Operation) -> Result<String, Vec<String>>`: render the
+	//!   generated TypeScript module for one extracted operation, with the
+	//!   channel name, channel-to-route mapping and operation facts as `as
+	//!   const` values.
+	//! - `MUST` declare the wire prefix once, in `WirePrefix` (Land policy, not
+	//!   an upstream fact).
+	//! - Refuses an identity that is not `VSCode.<channel>.<method>`
+	//!   (mechanism: `Parts` returns `Result<_, Vec<String>>`).
 	//!
-	//! ## Why it exists
+	//! ## Limits
 	//!
-	//! Wind and Output each write `localFilesystem` and `"stat"` by hand, so
-	//! the same two words exist in four places and drift independently. A
-	//! generated module makes the source the authority and the consumers
-	//! readers of it.
+	//! - Does not verify the generated module type-checks.
+	//! - Does not write the file; `Codegen::Contract::Fn` owns placement.
 	//!
-	//! ## What it refuses
-	//!
-	//! - A guessed identity: an identity that is not
-	//!   `VSCode.<channel>.<method>` is refused, not split approximately.
-	//! - A second wire prefix: the prefix is declared once, here, because it is
-	//!   Land policy rather than an upstream fact.
-	//! - A hand-edited file: the module says it is generated, and the generator
-	//!   overwrites it.
+	//! Because: Wind writes `localFilesystem` and `"stat"` by hand today, so a
+	//! generated module makes the source the authority instead of four copies
+	//! that drift.
 
 	use crate::Derive::IPC::Project::Operation::Operation;
 
@@ -59,6 +61,11 @@ pub mod TypeScript {
 	const WirePrefix:&str = "file";
 
 	/// Render the generated module for one operation.
+	///
+	/// # Errors
+	///
+	/// Returns every reason the operation identity could not be split into a
+	/// `VSCode` channel and method.
 	pub fn Fn(Record:&Operation) -> Result<String, Vec<String>> {
 		let (Channel, Method) = Parts(&Record.Identity)?;
 
@@ -133,6 +140,11 @@ const Consumers:[&str; 1] = ["Element/Wind/Source/Service/Generated"];
 ///
 /// Returns whether anything changed, as a **value**: `--Check` is the caller
 /// that reads it, and a plain run ignores it.
+///
+/// # Errors
+///
+/// Returns `Enum::IO` when the pinned client cannot be read or a write fails,
+/// and `Enum::Refused` when extraction, identity or serialisation fails.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let File = LandRoot.join(Source);
 
@@ -273,8 +285,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	}
 }
 
-/// Every path the projection is written to: the evidence copy and the two
-/// consumer copies.
+/// Every path the projection is written to: the evidence copy and the
+/// consumer copy.
 fn Places(LandRoot:&Path, Directory:&Path) -> Vec<PathBuf> {
 	let mut Places:Vec<PathBuf> = vec![Directory.join("IPCStat.ts")];
 

@@ -1,39 +1,43 @@
 //! # Build::CLI: the configuration-driven build
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one driver of `Maintain Build`: it loads `land-config.json`, then
-//! dispatches to the five subcommands (build one profile, list the profiles,
-//! show one, validate one, resolve one into its environment), resolves a
-//! profile's environment, prints what a dry run would do, and starts the
-//! Maintain binary in legacy mode with that environment.
+//! - `Fn(&Struct, Option<Verb>) -> Type<()>`: loads the configuration (default
+//!   `.vscode/land-config.json`), dispatches a subcommand or builds the named
+//!   profile, merges the profile environment, resolves the constraint and
+//!   selection when the profile declares features, and starts the legacy child
+//!   build.
+//! - `Execute(&str, &Configuration::Struct, &HashMap<String, String>,
+//!   &[String]) -> Type<()>`: starts the `Maintain` binary with `Legacy --
+//!   <command>` and the resolved environment.
+//! - `MUST` a dry run stop before the child process and write no store rows or
+//!   receipts.
+//! - `MUST` the profile environment be merged in layer order: compiler default,
+//!   template, shell when `MergeEnvironment`, profile, CLI overrides.
+//! - Refuses an unknown profile name when the map lookup is `None` (mechanism:
+//!   `Result` via `Enum::Refused`).
+//! - Refuses a missing subcommand and profile when neither is given (mechanism:
+//!   `match` and `Enum::Refused`).
+//! - Refuses a constraint, plan, settle or receipt failure when the store call
+//!   returns `Err` (mechanism: `Result` mapped to `Enum::Refused`).
+//! - Refuses a `Rest/Tree` junction that is not closed after its producer runs
+//!   when the store exists (mechanism: `Result` from `Store::Junction::Close`);
+//!   without a store the producer runs directly.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The build has its own parser (`CLI::Build`) because its flags describe a
-//! profile rather than the tree. The driver is separate from that parser so
-//! the flag spellings and the work they trigger have one owner each. A profile
-//! is a named set of build decisions, and the driver is what turns those
-//! decisions into one child process. Keeping the whole path in one file means
-//! the printed header, the merged environment, the derived selection and the
-//! command that runs cannot disagree about what was resolved. When a profile
-//! declares features, the driver also resolves its `Constraint` constraints
-//! and derives the `Selection`: printed on a dry run, written through the
-//! store on a real run.
-//!
-//! ## What it refuses
-//!
-//! - A second parser: the argument set is `CLI::Build::Struct`.
-//! - A second dispatcher: the verbs are `CLI::Build::Enum`.
-//! - A silent profile: an unknown name lists the ones the file declares.
-//! - A second resolution: the environment is merged once, then applied.
-//! - A build that ignores `--DryRun`: a dry run stops before the child.
-//! - A renamed printed line: the header and the summary are the contract.
+//! - Does not implement the Tauri or Rest build; it resolves a profile and
+//!   invokes the child binaries.
+//! - Does not write the constraint or selection when `Target/Knowledge.redb` is
+//!   absent.
+//! - Does not honour a non-default `Resolve` format; the format argument is
+//!   ignored and the printed resolution is fixed.
 //!
 //! Implementation detail: `Dispatch`, `Build`, `List`, `Show`, `Validate`,
 //! `Resolve`, `Header`, `Print`, `Alias`, `Command`, `Dual`, `Relevant`,
-//! `Overrides`, `Execute` and `Binary` are the private steps `Fn` performs,
-//! and no other definition calls them.
+//! `Overrides`, `Web`, `Server`, `Prepare`, `TauriConfigOverride` and
+//! `Rest_Producer` are the private steps `Fn` and `Execute` use; `Execute` is
+//! `pub(crate)` and is also called by `Build::Export`.
 
 use std::{collections::HashMap, path::PathBuf};
 
@@ -50,6 +54,13 @@ use crate::{
 };
 
 /// Run one configuration-driven build, or one of its subcommands.
+///
+/// # Errors
+///
+/// Returns `Enum::Refused` when the configuration cannot be loaded, a
+/// subcommand or profile is missing or unknown, or a constraint, plan, store
+/// write, settle, receipt, junction or child build fails; `Enum::Command` when
+/// the current directory or child process cannot be resolved.
 pub fn Fn(Argument:&Struct, Subcommand:Option<Verb>) -> Type<()> {
 	let ConfigPath = Argument
 		.Config
@@ -1276,21 +1287,9 @@ fn Web(Name:&str, Entry:&Profile) -> bool {
 /// Build the node server product for a browser profile: `Rest server` owns
 /// the compile, the placements, the atomic swap and the `Rest/Tree` publish.
 ///
-/// ## Why this exists
-///
-/// The server product is a `Rest/Tree` artefact like any other, so this path
-/// closes it through `Store::Junction::Close` with the same `Rest_Producer`
-/// seam `Prepare()` uses: the profile environment is the producer's input, and
-/// the need is variant-aware (`Product` when the profile sets it, empty for
-/// any variant). One producer seam for both the Tauri and browser paths means
-/// the printed command, the environment and the published record cannot
-/// disagree about what was built.
-///
-/// ## What it refuses
-///
-/// - A junction that stays waiting or stale after the producer ran: refused
-///   with the profile name, because proceeding would ship a tree the record
-///   does not describe.
+/// Refuses a junction that stays waiting or stale after the producer ran when
+/// the store exists, naming the profile (mechanism: `Result` from
+/// `Store::Junction::Close`); without a store the producer runs directly.
 fn Server(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 	let Root = std::env::current_dir().map_err(|Cause| {
 		Enum::Command(format!("current directory: {Cause}"))
@@ -1362,25 +1361,12 @@ fn Server(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 
 /// Ensure `Rest/Tree` is current before a build consumes it.
 ///
-/// ## Why this exists
+/// Closes the `Rest/Tree` junction through `Rest_Producer` with the same seam
+/// `Server()` uses, or runs the producer directly when no store exists.
 ///
-/// Sky's `prepublishOnly` polls `Rest/Tree` and refuses a tree whose digest no
-/// longer matches the record - which is correct, and it is what caught a
-/// seven-day-old tree. But nothing in this path *produced* the tree: Rest's
-/// own `prepublishOnly` compiles its TypeScript, while the editor tree is
-/// `Rest server`'s output. So the first build after any Rest change failed on
-/// an artefact no step had written, and the only fix was a hand-run verb.
-///
-/// The junction (`Store::Junction`) owns the match, the byte check and the
-/// re-check; this module supplies only the producer (`Rest_Producer`), so the
-/// command and directory that realize the tree are the seam and not the
-/// contract.
-///
-/// ## What it refuses
-///
-/// - A producer that runs and leaves the need waiting: proceeding would build
-///   against a tree the record does not describe, which is the failure mode the
-///   digest check exists to prevent.
+/// Refuses a producer that runs and leaves the need waiting when the store
+/// exists (mechanism: `Result` from `Store::Junction::Close`); without a store
+/// the producer runs directly.
 fn Prepare(Environment:&HashMap<String, String>) -> Type<()> {
 	let Root = std::env::current_dir().map_err(|Cause| {
 		Enum::Command(format!("current directory: {Cause}"))
@@ -1440,10 +1426,13 @@ fn Prepare(Environment:&HashMap<String, String>) -> Type<()> {
 /// asked for. `Prepare()` passes an empty environment because the Tauri path
 /// has no profile to resolve one from.
 struct Rest_Producer {
+	/// The resolved `Rest` binary to run as `Rest server`.
 	Program:String,
 
+	/// The `Element/Rest` directory the server runs in.
 	Directory:PathBuf,
 
+	/// The profile environment pairs passed to the server process.
 	Environment:Vec<(String, String)>,
 }
 
@@ -1481,6 +1470,11 @@ impl Store::Junction::Producer for Rest_Producer {
 }
 
 /// Start the Maintain binary in legacy mode with the resolved environment.
+///
+/// # Errors
+///
+/// Returns `Enum::Command` when the current directory or child process cannot
+/// be resolved, when the child cannot start, or when the child exits non-zero.
 pub(crate) fn Execute(
 	Name:&str,
 

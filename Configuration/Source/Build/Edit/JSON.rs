@@ -1,24 +1,23 @@
 //! # Build::Edit::JSON: rewrite the Tauri configuration
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Sets `version`, `productName` and `identifier` in a `tauri.conf.json` or
-//! `tauri.conf.json5` document, appends the sidecar path to
-//! `bundle.externalBin` when one is given, and removes duplicate array
-//! entries anywhere in the document.
+//! - `Fn(&Path, &str, &str, &str, Option<&str>) -> Result<bool, Enum>`: sets
+//!   `version`, `productName` and `identifier`, appends the sidecar path to
+//!   `bundle.externalBin` when absent, dedupes every array, and writes only
+//!   when a value changed.
+//! - `MUST` parse with JSON5 for a `.json5` extension and JSON otherwise.
+//! - `MUST` keep the first occurrence when deduping an array.
+//! - Refuses a non-object root, non-object `bundle` or non-array
+//!   `bundle.externalBin` (mechanism: `Result` with `Enum::IO`).
+//! - Refuses read, parse, serialise and UTF-8 errors (mechanism: `Result` via
+//!   `?` into `Enum`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Tauri reads the product name and identifier from this file at bundle
-//! time, so a build that renamed the product must rewrite them or ship the
-//! previous name. JSON5 is accepted because the shipped file may carry
-//! comments.
-//!
-//! ## What it refuses
-//!
-//! - A blind write: the file is written only when a value changed.
-//! - A duplicate: every array is deduped, first occurrence winning.
-//! - A renamed key: the document keys are the shipped contract.
+//! - Does not preserve JSON5 comments or original formatting; a changed file
+//!   is rewritten as tab-indented JSON.
+//! - Does not write when no value, sidecar entry or duplicate changed.
 //!
 //! Implementation detail: `DedupeJSON` is the recursive array dedupe `Fn`
 //! calls once over the parsed document.
@@ -32,6 +31,12 @@ use Evidential::Word;
 use crate::{Build::Error::Enum, Runtime::Report};
 
 /// Rewrite the Tauri configuration and report whether it changed.
+///
+/// # Errors
+///
+/// Returns `Enum::IO` when the root is not an object or `bundle`/
+/// `bundle.externalBin` has the wrong shape, and an `Enum` conversion when the
+/// file cannot be read, parsed, serialised or written.
 pub fn Fn(
 	File:&Path,
 

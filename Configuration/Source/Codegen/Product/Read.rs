@@ -1,23 +1,21 @@
 //! # Codegen::Product::Read: read `product.json`, or refuse it
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one reader of `Element/Sky/Public/product.json`: the path, the text
-//! and the parsed value, or the refusal that names the file.
+//! - `Fn(LandRoot:&Path) -> Type<Struct>`: read
+//!   `Element/Sky/Public/product.json` and return its path, text and parsed
+//!   value.
+//! - `MUST` parse strict JSON (mechanism: `serde_json::from_str`).
+//! - Refuses a missing or unreadable file and a parse failure with
+//!   `Enum::Manifest` naming the path (mechanism: `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Two passes need the document and neither may re-derive its location or
-//! its parse: the identity generator renders constants from it, and the
-//! merge compares against the text it read. One reader means both see the
-//! same file and the same strict-JSON rule.
+//! - Does not validate the document's schema or required fields.
+//! - Does not write the document.
 //!
-//! ## What it refuses
-//!
-//! - A lenient parse: the value is strict JSON, so a file with comments is
-//!   refused instead of being rewritten into a form its author never wrote.
-//! - A silent default: a missing or unreadable file is an error that names the
-//!   path, never an empty document.
+//! Because: the identity generator and the merge must see the same file and
+//! the same strict-JSON rule.
 
 use std::{fs, path::Path};
 
@@ -25,6 +23,11 @@ use crate::Runtime::Error::{Enum, Result::Type};
 use super::Struct;
 
 /// Read `product.json`, or refuse when it is not strict JSON.
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` naming the path when the file cannot be read or
+/// parsed.
 pub fn Fn(LandRoot:&Path) -> Type<Struct> {
 	let At = LandRoot.join("Element/Sky/Public/product.json");
 

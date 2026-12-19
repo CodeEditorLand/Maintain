@@ -1,46 +1,40 @@
 //! # Build::Export: the export runner's functional driver
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Context`, `Outcome`, `Handler`, `Handler_For` and `Run`: the handler table
-//! mapping each export hook to `fn(&Context) -> Result<Outcome, String>` and
-//! the fold that walks the export plan through `Store::Procedure::Advance`.
-//! `Context` carries the profile, the knowledge store, the two pure rows, the
-//! Land root, the Rest program, the profile environment, the loaded
-//! configuration and the build arguments. `compile` runs `Rest server` and
-//! resolves the `Rest/Tree` junction; `stage` resolves the same junction;
-//! `build` runs the legacy build through `Build::CLI::Execute` for a
-//! desktop profile and resolves the `Rest/Tree` junction for the web
-//! dispersion (`web-browser`), whose product is the server tree;
-//! `package` digests the produced bundle or server tree; `verify` refreshes
-//! the derived tables (`Cascade::Run`, `Key::Collect`, `Boundary::Derive` and
-//! write) and runs `Store::Check::Run` over an existing store; `settle` names
-//! the settle digest and gate.
+//! - `Context`: inputs one export handler reads (profile, store path, the two
+//!   pure rows, root, Rest binary, environment, configuration, build args).
+//! - `Outcome`: one handler's digest, command, gate and receipt.
+//! - `Handler`: `fn(&Context) -> Result<Outcome, String>`.
+//! - `Handler_For(&str) -> Option<Handler>`: resolves the eight non-retire
+//!   hooks `resolve`, `derive`, `compile`, `stage`, `build`, `package`,
+//!   `verify` and `settle`, or returns `None`.
+//! - `Run(&[Store::Step::Type], &Context) -> (Vec<Store::Step::Type>,
+//!   Result<(), String>)`: folds the plan through `Store::Procedure::Advance`
+//!   in order, marking `Ran` on `Ok` and `Refused` plus a stop on `Err`.
+//! - `Refresh_Derived(&Path) -> Result<(), String>`: refreshes `Cascade::Run`,
+//!   `Key::Collect` and the derived boundaries when the store exists.
+//! - `Refresh_Store(&Path) -> Result<(), String>`: refreshes derived tables
+//!   and runs `Store::Check::Run`; refuses on any diagnostic.
+//! - `MUST` stop on the first refusal so later steps never claim to have run.
+//! - Refuses an unknown hook by name (mechanism: `match` returns `None`, then
+//!   `Run` returns `Err`).
+//! - Refuses an absent bundle or server tree on `package` (mechanism:
+//!   `M!(Guard(...))` returns `Err`).
+//! - Refuses a non-zero `Rest server` exit or an unclosed `Rest/Tree`
+//!   junction on `compile`, `stage` or the web `build` (mechanism: `match`
+//!   and `Result`).
+//! - Refuses a store with diagnostics on `verify` (mechanism: `Result` from
+//!   `Refresh_Store`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `Store::Procedure` owns the plan and the pure transition, and
-//! `Export_Handlers` names
-//! the hooks the runner wires. The driver is the other half: `Handler_For`
-//! resolves each hook to its function, and `Run` folds the plan in order,
-//! recording one outcome per step and stopping on the first refusal so a
-//! failed hook never lets later steps claim to have run.
+//! - Does not own the plan, pure transitions or receipts; `Store::Procedure`
+//!   owns them.
+//! - Does not inspect the produced artefact beyond path existence and digest.
 //!
-//! ## What it refuses
-//!
-//! - A hook outside the eight non-retire hooks: `Handler_For` returns `None`
-//!   and `Run` refuses it by name.
-//! - A `Build::CLI::Execute` failure: refused, naming the cause.
-//! - An absent bundle or server tree on `package`: refused, naming the path.
-//! - A non-zero `Rest server` exit or a `Rest/Tree` junction that is not closed
-//!   after `compile`, `stage` or the web dispersion's `build`: refused, naming
-//!   the cause.
-//! - A store with diagnostics on `verify`: refused, naming the count and the
-//!   first diagnostic's check and subject.
-//! - A failed derived-table refresh on `verify`: refused, naming the step.
-//! - An `Advance` fault: propagated with the steps folded so far.
-//!
-//! Schema index: `Export` declares the export runner's handler table and fold.
+//! Cohesive mechanism: `Context`, `Outcome`, `Handler`, `Handler_For` and
+//! `Run` share the hook table and fold that drive `Store::Procedure`.
 
 use std::{collections::HashMap, path::PathBuf};
 
@@ -49,33 +43,46 @@ use std::{collections::HashMap, path::PathBuf};
 /// program, the profile environment, the loaded configuration and the build
 /// arguments.
 pub struct Context {
+	/// The resolved profile name the plan runs for.
 	pub Profile:String,
 
+	/// The path to the knowledge store.
 	pub Knowledge:PathBuf,
 
+	/// The constraint row the `resolve` hook digests.
 	pub Constraint:Store::Constraint::Type,
 
+	/// The selection row the `derive` hook digests.
 	pub Selection:Store::Selection::Type,
 
+	/// The Land repository root.
 	pub Root:PathBuf,
 
+	/// The resolved `Rest` binary.
 	pub Rest:String,
 
+	/// The resolved profile environment pairs.
 	pub Environment:HashMap<String, String>,
 
+	/// The loaded Land configuration.
 	pub Config:crate::Configuration::Struct,
 
+	/// Arguments passed through to the build command.
 	pub BuildArgs:Vec<String>,
 }
 
 /// What one handler produces: the step's digest, command, gate and receipt.
 pub struct Outcome {
+	/// The digest of what the hook produced.
 	pub Digest:String,
 
+	/// The command that produced it.
 	pub Command:String,
 
+	/// The gate that judged it.
 	pub Gate:String,
 
+	/// The receipt id, empty until settle.
 	pub Receipt:String,
 }
 
@@ -302,6 +309,11 @@ fn Package(Context:&Context) -> Result<Outcome, String> {
 /// Refresh the derived tables (`Cascade::Run`, `Key::Collect`,
 /// `Boundary::Derive` and write) when the knowledge store exists; `Ok(())`
 /// when the store is current.
+///
+/// # Errors
+///
+/// Returns a message naming the refresh step when a reducer, boundary derive
+/// or boundary write fails.
 pub(crate) fn Refresh_Derived(
 	Knowledge:&std::path::Path,
 ) -> Result<(), String> {
@@ -329,6 +341,11 @@ pub(crate) fn Refresh_Derived(
 /// Refresh the derived tables through `Refresh_Derived` and run the store
 /// checks; `Ok(())` on no diagnostic, else the refusal naming the count and
 /// the first diagnostic's check and subject.
+///
+/// # Errors
+///
+/// Returns the refresh failure, a check failure, or a message naming the
+/// diagnostic count, check and subject when the store is not clean.
 pub(crate) fn Refresh_Store(Knowledge:&std::path::Path) -> Result<(), String> {
 	Refresh_Derived(Knowledge)?;
 

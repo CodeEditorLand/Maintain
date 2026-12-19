@@ -1,35 +1,28 @@
 //! # Codegen::Identity: the typed identity a product document yields
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The identity pass: resolve the typed constants from one product document,
-//! render the one TypeScript module, and copy the document to every target
-//! the builds read at run time.
+//! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read `product.json`,
+//!   render the one TypeScript identity module, copy the document to the five
+//!   `Destination` paths, and return whether any output changed.
+//! - `MUST` read the one `product.json` through `Product::Read` (mechanism:
+//!   single reader call).
+//! - `MUST` write only when the bytes on disk differ from the produced bytes
+//!   (mechanism: `Differs` / `Write_Changed`).
+//! - Refuses a missing or non-string required field among the eight
+//!   (`applicationName`, `commit`, `dataFolderName`, `nameLong`, `nameShort`,
+//!   `serverApplicationName`, `urlProtocol`, `version`) (mechanism:
+//!   `Enum::Manifest` from `Required`).
+//! - Refuses a write in `DryRun`: the flag prints the comparison and returns
+//!   before the write arm (mechanism: `match DryRun`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Every TypeScript consumer used to import a generated module instead of
-//! hardcoding a product string, and the same document also had to sit beside
-//! the Mountain and Sky builds that read it at run time. One pass
-//! answers both needs: it renders the typed constants from the document, and
-//! it copies the document to every target the builds expect. Keeping the two
-//! in one module means the constants and the copies cannot disagree about
-//! which document they came from.
-//!
-//! The write is idempotent. A file is written only when its bytes differ
-//! from what the pass would produce, so a run after a run leaves every
-//! artefact untouched and the `Emit` list says so. The configuration is
-//! re-serialised with the crate's two-space JSON form, which normalises key
-//! order.
-//!
-//! ## What it refuses
-//!
-//! - A second source: every constant and every copy reads the one
-//!   `product.json` the caller resolved.
-//! - A missing required field: the six fields every consumer needs are refused
-//!   when absent instead of being emitted as `undefined`.
-//! - A write in a dry run: the flag turns the write into the comparison it
-//!   would have made, and the list is printed instead.
+//! - Does not validate optional fields: a non-string optional value is
+//!   treated as absent by `Optional`.
+//! - Does not verify the generated TypeScript compiles.
+//! - Does not create a missing destination directory beyond what
+//!   `Projective::File::Write_Changed*` does.
 //!
 //! Implementation detail: `Resolve`, `Required`, `Optional`, `Render`,
 //! `Constant`, `Pretty`, `Differs`, `Write` and `Copy` are used by `Fn`
@@ -107,6 +100,11 @@ const Destination:[&str; 5] = [
 ];
 
 /// Emit the typed identity and fan the product document out.
+///
+/// # Errors
+///
+/// Returns `Enum::IO` on a read or write failure and `Enum::Manifest` when
+/// `product.json` is not an object or a required field is missing.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let Document = Product::Read::Fn(LandRoot)?;
 

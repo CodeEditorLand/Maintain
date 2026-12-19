@@ -1,21 +1,15 @@
 //! # Build::Environment::Cocoon: the esbuild-define variable
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The name of the variable that carries the JSON blob of
-//! `__LandTier_<Capability>__` replacement tokens.
+//! - `Const: &str = "CocoonEsbuildDefine"`: the name of the variable carrying
+//!   the JSON blob of `__LandTier_<Capability>__` replacement tokens.
+//! - `MUST` the literal keep its shipped spelling; the argument parser and the
+//!   child forwarding share it.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Two definitions read it: the argument set, which parses the flag, and the
-//! orchestration, which forwards the value to the child process so Cocoon's
-//! esbuild configuration can merge it. One spelling means the flag and the
-//! forwarded variable cannot diverge.
-//!
-//! ## What it refuses
-//!
-//! - A derived name: the literal is the shipped contract.
-//! - A second reader: the value is passed through, never parsed here.
+//! - Does not parse or validate the value; it is only the variable name.
 
 /// The variable carrying the Cocoon esbuild defines.
 pub const Const:&str = "CocoonEsbuildDefine";

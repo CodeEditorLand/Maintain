@@ -1,31 +1,28 @@
 //! # Codegen::Product::Merge: merge the `Product*` variables in
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The merge: read the current document, overlay the resolved `Product*`
-//! variables onto it, re-serialise it in the crate's tab-indented form, and
-//! write it only when the text differs.
+//! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct>`: read
+//!   `product.json`, overlay the resolved `Product*` variables onto its
+//!   parsed object, render tab-indented JSON and write it only when the text
+//!   differs.
+//! - `MUST` write only when the merged text differs and `DryRun` is false
+//!   (mechanism: `Changed` comparison and `match DryRun`).
+//! - `MUST` preserve every key the existing document holds when its text
+//!   parses as a JSON object (mechanism: mutation of the parsed `Data`).
+//! - Refuses an environment resolution or JSON serialisation failure
+//!   (mechanism: `Enum::Refused` / `Enum::Manifest` via `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `product.json` is the one document every Element reads, and the build
-//! used to produce it by sourcing `.env.Land*` in a shell and merging the
-//! resolved variables in a Node one-liner. That made the document depend on
-//! a shell's expansion rules and on a second interpreter. This pass reads
-//! the same files, parses them without a shell, and writes the same merged
-//! document, so the generator is one binary and one pass.
+//! - Does not refuse a missing or malformed `product.json`: it starts from
+//!   an empty object and a real run writes the merged defaults over it.
+//! - Does not read through `Product::Read`, and does not validate the merged
+//!   document against a schema.
 //!
-//! Re-serialising normalises key order, which is the form the crate's
-//! manifest writer already emits.
-//!
-//! ## What it refuses
-//!
-//! - A blind write: the file is written only when the merged text differs, so a
-//!   pass that decided nothing leaves the tree untouched.
-//! - A typed schema: every key the document already holds survives, because the
-//!   overlay mutates the parsed value instead of rebuilding it.
-//! - A second environment: the values come from `Product::Environment`, never
-//!   from a second scan of the same files.
+//! Because: re-serialising normalises key order, the form the crate's
+//! manifest writer already emits, and the text comparison keeps a no-op pass
+//! from touching the tree.
 //!
 //! Implementation detail: `Pick` and `Render` are used by `Fn` alone.
 
@@ -41,6 +38,11 @@ use crate::{
 use super::Environment;
 
 /// Merge the `Product*` variables into `product.json`.
+///
+/// # Errors
+///
+/// Returns `Enum::Refused` when the environment cannot be resolved and
+/// `Enum::Manifest` or `Enum::IO` when rendering or writing fails.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
 	let Values = Environment::Fn(LandRoot)?;
 
