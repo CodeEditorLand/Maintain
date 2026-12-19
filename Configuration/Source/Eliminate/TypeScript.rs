@@ -21,8 +21,8 @@
 //! - A second read: only a single resolved reference is inlined.
 //! - A type-only read, an exported declaration, a destructuring pattern, a
 //!   declaration without an initialiser.
-//! - A reordered effect or a duplicated effect: an impure initialiser stays
-//!   out of loops, closures and past other statements.
+//! - A reordered effect or a duplicated effect: an impure initialiser stays out
+//!   of loops, closures and past other statements.
 //! - A parse failure: diagnostics are returned as an error.
 
 use std::path::Path;
@@ -44,7 +44,9 @@ use crate::Eliminate::Options;
 /// copied stale.
 pub fn Fn(
 	Source:&str,
+
 	FilePath:&str,
+
 	Options:&Options::Struct,
 ) -> crate::Eliminate::Result::Type<(Option<String>, usize)> {
 	let mut Working = Source.to_string();
@@ -73,7 +75,9 @@ pub fn Fn(
 /// Inline the first eligible binding in the source, or report none.
 fn Pass(
 	Source:&str,
+
 	FilePath:&str,
+
 	Options:&Options::Struct,
 ) -> crate::Eliminate::Result::Type<Option<String>> {
 	let Language = LanguageOf(FilePath)?;
@@ -138,7 +142,10 @@ fn Pass(
 
 		let Reference = Scoping.get_reference(References[0]);
 
-		match Reference.is_read() && !Reference.is_write() && !Reference.is_type() {
+		match Reference.is_read()
+			&& !Reference.is_write()
+			&& !Reference.is_type()
+		{
 			true => {},
 
 			false => continue,
@@ -157,7 +164,8 @@ fn Pass(
 		let GrandNode = Nodes.parent_node(DeclParent.id());
 
 		match GrandNode.kind() {
-			AstKind::ExportNamedDeclaration(_) | AstKind::ExportDefaultDeclaration(_) => {
+			AstKind::ExportNamedDeclaration(_)
+			| AstKind::ExportDefaultDeclaration(_) => {
 				continue;
 			},
 
@@ -187,8 +195,8 @@ fn Pass(
 		}
 
 		// Like the TypeScript original, a single-use initialiser may move past
-		// other statements; an impure one may not move into a loop or a closure,
-		// where the move would run it zero or many times.
+		// other statements; an impure one may not move into a loop or a
+		// closure, where the move would run it zero or many times.
 		match Pure(Init) || !Escapes(Nodes, RefNodeId, GrandNode.id()) {
 			true => {},
 
@@ -197,11 +205,12 @@ fn Pass(
 
 		let InitSpan = Init.span();
 
-		let InitText = match Source.get(InitSpan.start as usize..InitSpan.end as usize) {
-			Some(Text) => Text,
+		let InitText =
+			match Source.get(InitSpan.start as usize..InitSpan.end as usize) {
+				Some(Text) => Text,
 
-			None => continue,
-		};
+				None => continue,
+			};
 
 		let Replacement = match NeedsParens(Nodes, RefNodeId, Init) {
 			true => format!("({InitText})"),
@@ -209,11 +218,8 @@ fn Pass(
 			false => InitText.to_string(),
 		};
 
-		let mut Edits:Vec<(usize, usize, String)> = vec![(
-			RefSpan.start as usize,
-			RefSpan.end as usize,
-			Replacement,
-		)];
+		let mut Edits:Vec<(usize, usize, String)> =
+			vec![(RefSpan.start as usize, RefSpan.end as usize, Replacement)];
 
 		match VarDecl.declarations.len() == 1 {
 			true => {
@@ -224,7 +230,9 @@ fn Pass(
 
 			false => {
 				match DeclaratorRange(Source, Decl.span) {
-					Some((Start, End)) => Edits.push((Start, End, String::new())),
+					Some((Start, End)) => {
+						Edits.push((Start, End, String::new()))
+					},
 
 					None => continue,
 				}
@@ -261,11 +269,13 @@ fn LanguageOf(FilePath:&str) -> crate::Eliminate::Result::Type<SourceType> {
 
 		"jsx" => Ok(SourceType::jsx()),
 
-		_ => Err(crate::Eliminate::Error::Enum::Script {
-			Path:FilePath.to_string(),
+		_ => {
+			Err(crate::Eliminate::Error::Enum::Script {
+				Path:FilePath.to_string(),
 
-			Source:"unsupported extension".to_string(),
-		}),
+				Source:"unsupported extension".to_string(),
+			})
+		},
 	}
 }
 
@@ -465,7 +475,9 @@ fn LineRange(Source:&str, Span:Span) -> (usize, usize) {
 			// Swallow one following blank line so the deletion leaves no gap.
 			let mut Next = After;
 
-			while Next < Bytes.len() && (Bytes[Next] == b' ' || Bytes[Next] == b'\t') {
+			while Next < Bytes.len()
+				&& (Bytes[Next] == b' ' || Bytes[Next] == b'\t')
+			{
 				Next += 1;
 			}
 
@@ -493,7 +505,8 @@ fn DeclaratorRange(Source:&str, Span:Span) -> Option<(usize, usize)> {
 
 	let mut After = End;
 
-	while After < Bytes.len() && (Bytes[After] == b' ' || Bytes[After] == b'\t') {
+	while After < Bytes.len() && (Bytes[After] == b' ' || Bytes[After] == b'\t')
+	{
 		After += 1;
 	}
 
@@ -501,7 +514,9 @@ fn DeclaratorRange(Source:&str, Span:Span) -> Option<(usize, usize)> {
 		true => {
 			After += 1;
 
-			while After < Bytes.len() && (Bytes[After] == b' ' || Bytes[After] == b'\t') {
+			while After < Bytes.len()
+				&& (Bytes[After] == b' ' || Bytes[After] == b'\t')
+			{
 				After += 1;
 			}
 
@@ -513,7 +528,9 @@ fn DeclaratorRange(Source:&str, Span:Span) -> Option<(usize, usize)> {
 
 	let mut Before = Start;
 
-	while Before > 0 && (Bytes[Before - 1] == b' ' || Bytes[Before - 1] == b'\t') {
+	while Before > 0
+		&& (Bytes[Before - 1] == b' ' || Bytes[Before - 1] == b'\t')
+	{
 		Before -= 1;
 	}
 
@@ -525,7 +542,10 @@ fn DeclaratorRange(Source:&str, Span:Span) -> Option<(usize, usize)> {
 }
 
 /// Apply the edits, refusing an overlapping pair.
-fn Apply(Source:&str, Edits:Vec<(usize, usize, String)>) -> Result<String, String> {
+fn Apply(
+	Source:&str,
+	Edits:Vec<(usize, usize, String)>,
+) -> Result<String, String> {
 	let mut Sorted = Edits;
 
 	Sorted.sort_by_key(|Each| Each.0);

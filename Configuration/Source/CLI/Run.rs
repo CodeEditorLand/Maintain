@@ -518,10 +518,15 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			match crate::TypeCheck::Is_Script(std::path::Path::new(&At)) {
 				true => {
-					match crate::TypeCheck::Fn(std::path::Path::new(&At), false, true) {
+					match crate::TypeCheck::Fn(
+						std::path::Path::new(&At),
+						false,
+						true,
+					) {
 						Ok(Checked) => {
 							println!(
-								"  type check: {} error(s), {} warning(s) [tsrs]",
+								"  type check: {} error(s), {} warning(s) \
+								 [tsrs]",
 								Checked.Errors, Checked.Warnings
 							);
 
@@ -574,10 +579,12 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			match Checked.Errors {
 				0 => Ok(()),
 
-				_ => Err(crate::Runtime::Error::Enum::Refused(format!(
-					"{} type error(s)",
-					Checked.Errors
-				))),
+				_ => {
+					Err(crate::Runtime::Error::Enum::Refused(format!(
+						"{} type error(s)",
+						Checked.Errors
+					)))
+				},
 			}
 		},
 

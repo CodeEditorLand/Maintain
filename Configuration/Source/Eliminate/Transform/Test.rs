@@ -88,7 +88,8 @@ fn BinaryExprNoParensInFnArg() {
 #[test]
 fn QuestionMarkInlined() {
 	AssertEliminates(
-		"async fn f() -> Result<(), E> { let X = foo().map_err(|e| e)?; bar(X); Ok(()) }",
+		"async fn f() -> Result<(), E> { let X = foo().map_err(|e| e)?; \
+		 bar(X); Ok(()) }",
 		"async fn f() -> Result<(), E> { bar(foo().map_err(|e| e)?); Ok(()) }",
 	);
 }

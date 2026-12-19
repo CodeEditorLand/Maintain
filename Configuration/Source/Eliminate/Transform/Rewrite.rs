@@ -163,7 +163,9 @@ impl<'a> VisitMut for Substitutor<'a> {
 
 		match IsTargetIdentifier(Node, self.Target) {
 			true => {
-				match !super::Safe::Pure(self.Replacement) && self.InBorrowPosition {
+				match !super::Safe::Pure(self.Replacement)
+					&& self.InBorrowPosition
+				{
 					true => return,
 
 					false => {},

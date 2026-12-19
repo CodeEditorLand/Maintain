@@ -43,23 +43,29 @@ pub(super) fn Fn(
 	let Source = fs::read_to_string(FilePath)?;
 
 	let Script = match FilePath.extension().and_then(|Each| Each.to_str()) {
-		Some("ts" | "tsx" | "mts" | "cts" | "js" | "jsx" | "mjs" | "cjs") => true,
+		Some("ts" | "tsx" | "mts" | "cts" | "js" | "jsx" | "mjs" | "cjs") => {
+			true
+		},
 
 		_ => false,
 	};
 
 	let (Transformed, Inlined) = match Script {
-		true => crate::Eliminate::TypeScript::Fn(
-			&Source,
-			&FilePath.display().to_string(),
-			Options,
-		)?,
+		true => {
+			crate::Eliminate::TypeScript::Fn(
+				&Source,
+				&FilePath.display().to_string(),
+				Options,
+			)?
+		},
 
 		false => {
 			crate::Eliminate::Transform::Preserve::Counted(&Source, Options)
 				.map_err(|Cause| {
 					match Cause {
-						crate::Eliminate::Error::Enum::Parse { Source, .. } => {
+						crate::Eliminate::Error::Enum::Parse {
+							Source, ..
+						} => {
 							crate::Eliminate::Error::Enum::Parse {
 								Path:FilePath.display().to_string(),
 

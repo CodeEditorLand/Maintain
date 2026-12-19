@@ -22,13 +22,17 @@
 //! - A process: the driver runs in-process over `Capture`, which keeps the
 //!   compiler's writes in a buffer rather than stdout.
 
-use std::io::Write;
-use std::path::Path;
-use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
+use std::{
+	io::Write,
+	path::Path,
+	sync::{Arc, Mutex},
+	time::{Duration, Instant},
+};
 
-use tsrs_execute::execute;
-use tsrs_execute::tsc::{ReadWriteCloser, System};
+use tsrs_execute::{
+	execute,
+	tsc::{ReadWriteCloser, System},
+};
 use tsrs_vfs::{FS, bundled, osvfs};
 
 /// One diagnostic reported by `tsrs`.
@@ -118,8 +122,11 @@ impl System for Capture {
 
 	fn spawn(
 		&self,
+
 		Command:&[String],
+
 		Dir:&str,
+
 		Stderr:Option<Box<dyn Write + Send>>,
 	) -> Result<ReadWriteCloser, String> {
 		tsrs_contentmapper::spawn_process(Command, Dir, Stderr)
@@ -132,8 +139,11 @@ impl System for Capture {
 
 /// Type-check a script file or a project directory in-process.
 pub fn Fn(Path:&Path, Fast:bool, SkipLibCheck:bool) -> Result<Report, String> {
-	let mut Arguments:Vec<String> =
-		vec!["--noEmit".to_string(), "--pretty".to_string(), "false".to_string()];
+	let mut Arguments:Vec<String> = vec![
+		"--noEmit".to_string(),
+		"--pretty".to_string(),
+		"false".to_string(),
+	];
 
 	match Fast {
 		true => Arguments.push("--fast".to_string()),
@@ -265,19 +275,21 @@ fn Parse_Line(Line:&str) -> Option<Diagnostic> {
 
 	// Only a TS diagnostic carries a code; summary lines do not.
 	match Code.starts_with("TS") {
-		true => Some(Diagnostic {
-			Path,
+		true => {
+			Some(Diagnostic {
+				Path,
 
-			Line:LineNumber,
+				Line:LineNumber,
 
-			Column,
+				Column,
 
-			Code,
+				Code,
 
-			Severity,
+				Severity,
 
-			Message,
-		}),
+				Message,
+			})
+		},
 
 		false => None,
 	}
@@ -286,7 +298,9 @@ fn Parse_Line(Line:&str) -> Option<Diagnostic> {
 /// Whether a path names a script the checker reads.
 pub fn Is_Script(Path:&Path) -> bool {
 	match Path.extension().and_then(|Each| Each.to_str()) {
-		Some("ts" | "tsx" | "mts" | "cts" | "js" | "jsx" | "mjs" | "cjs") => true,
+		Some("ts" | "tsx" | "mts" | "cts" | "js" | "jsx" | "mjs" | "cjs") => {
+			true
+		},
 
 		_ => false,
 	}
