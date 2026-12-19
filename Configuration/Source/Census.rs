@@ -9,8 +9,8 @@
 //!   on each crate directory below `Element/*` and `Shared/*`.
 //! - `MUST` skip `Target`, `node_modules` and `.git` directories (mechanism:
 //!   `matches!` guard in the walk).
-//! - Refuses a missing root or an unreadable directory (mechanism: `Guard`
-//!   and `Result` from `fs::read_dir`).
+//! - Refuses a missing root or an unreadable directory (mechanism: `Guard` and
+//!   `Result` from `fs::read_dir`).
 //! - Skips an unreadable entry or file rather than counting it as empty
 //!   (mechanism: `Take_Ok_Or(..., continue)`).
 //!

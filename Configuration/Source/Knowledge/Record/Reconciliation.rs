@@ -1,22 +1,26 @@
 //! # Knowledge::Record::Reconciliation: what an Export no longer matches
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The result of comparing a Plan's operations with an Export's receipts: how
-//! many of each, which operations have no receipt, and which receipts name an
-//! operation the Plan no longer carries.
+//! - `Type`: one Plan-versus-Export comparison: operation and receipt counts,
+//!   plus the `Missing`, `Stale`, `Failed`, `Superseded`, `Foreign`, `Legacy`,
+//!   `Drifted` and `Unverified` lists.
+//! - `Missing` names Plan operations with no successful receipt.
+//! - `Stale` names receipts whose operation the Plan no longer carries.
+//! - `Foreign` names receipts for another projection; they never satisfy an
+//!   operation.
+//! - `Legacy` names receipts without a generation; they are reported, never
+//!   trusted.
+//! - Refuses a timestamp comparison: freshness is identity, not clock
+//!   (mechanism: no clock field; comparison by identity).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A receipt proves an attempt happened. It does not prove the attempt still
-//! describes the current Plan: the Plan may have been regenerated, or the
-//! Export may be from an earlier construction. The difference is the evidence
-//! that a build is stale, and it must be stated rather than inferred.
+//! - Does not compute the comparison; it is the record shape only.
+//! - Does not treat an empty Plan as reconciled: it is reported as empty.
 //!
-//! ## What it refuses
-//!
-//! - A timestamp comparison: freshness is identity, not clock.
-//! - A silent zero: an empty Plan is reported as empty, not as reconciled.
+//! Because: a receipt proves an attempt happened, not that it still describes
+//! the current Plan.
 
 use serde::{Deserialize, Serialize};
 

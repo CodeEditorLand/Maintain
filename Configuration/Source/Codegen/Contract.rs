@@ -3,12 +3,11 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: extract one pinned
-//!   upstream operation, write its record and metadata into the Plan
-//!   database, write the TypeScript projection, and return whether anything
-//!   changed.
+//!   upstream operation, write its record and metadata into the Plan database,
+//!   write the TypeScript projection, and return whether anything changed.
 //! - `MUST` read the pinned client from `Source`, never search for it.
-//! - `MUST` return `false` without rewriting the Plan or projections when
-//!   the stored record, metadata and projections already match (mechanism:
+//! - `MUST` return `false` without rewriting the Plan or projections when the
+//!   stored record, metadata and projections already match (mechanism:
 //!   `Changed` comparison before the write arm).
 //! - Refuses a dry run that writes anything: `DryRun` prints the outcome and
 //!   returns before the database or file arms (mechanism: `match (DryRun,
@@ -21,8 +20,8 @@
 //! - Does not publish a complete Plan; it publishes the one operation
 //!   incrementally, so a caller replacing a whole selection must use
 //!   `Database::Replace`.
-//! - Does not rewrite unchanged files, but still records an Export receipt
-//!   for the run.
+//! - Does not rewrite unchanged files, but still records an Export receipt for
+//!   the run.
 //! - Does not verify the generated TypeScript compiles; it writes the
 //!   projection bytes.
 //!

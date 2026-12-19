@@ -8,8 +8,8 @@
 //! - `MUST` derive the domain from the question, schema and profile; no
 //!   caller-chosen namespace and no path or revision enters the digest
 //!   (mechanism: `Domain::Name::Fn` and `Value` fields).
-//! - `MUST` use the one existing `Identity::Seal` implementation rather than
-//!   a second hash (mechanism: call to `Seal::Fn`).
+//! - `MUST` use the one existing `Identity::Seal` implementation rather than a
+//!   second hash (mechanism: call to `Seal::Fn`).
 //!
 //! ## Limits
 //!

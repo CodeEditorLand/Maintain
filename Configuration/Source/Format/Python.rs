@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Path, &[PathBuf]) -> Type<()>`: format `Paths` in batches of
-//!   `Batch` with `ruff format`, then run `ruff check --fix .` in `LandRoot`.
+//! - `Fn(&Path, &[PathBuf]) -> Type<()>`: format `Paths` in batches of `Batch`
+//!   with `ruff format`, then run `ruff check --fix .` in `LandRoot`.
 //! - `MUST` send at most `Batch` paths per `ruff format` call (mechanism:
 //!   `Paths.chunks(Batch)`).
 //! - `MUST NOT` abort on a non-zero exit code: stderr is printed and the
@@ -14,8 +14,7 @@
 //!
 //! ## Limits
 //!
-//! - Does not pass configuration flags or excludes; `pyproject.toml` owns
-//!   both.
+//! - Does not pass configuration flags or excludes; `pyproject.toml` owns both.
 //! - Does not report how many files changed; only stderr from `ruff`.
 //! - Does not format with a Rust implementation; `ruff` is the formatter.
 //!

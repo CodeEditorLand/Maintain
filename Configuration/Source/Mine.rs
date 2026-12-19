@@ -1,24 +1,46 @@
 //! # Mine: one miner round over the assembly port
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One round of the miner operating procedure: walk the `Procedure/Assembly`
-//! hooks (`begin -> derive -> gate -> measure -> apply -> settle -> retire`),
-//! run one step per hook, and print what the round measured and proposed.
+//! - `Round(Store, Ledger, DryRun) -> Result<String, String>`: walk the
+//!   `Procedure/Assembly` hooks (`begin -> derive -> gate -> measure -> apply
+//!   -> settle -> retire`), run one step per hook, and return the printed
+//!   summary.
+//! - `Rank(Motif) -> u8`: rank declaration-shaped motifs first (0), `create*`
+//!   second (1), others last (2).
+//! - `Unclaimed(Mined) -> Vec<&Store::Mined::Type>`: unclaimed motifs in review
+//!   order: rank, production before test, frequency, modules, name.
+//! - `Propose(Store, Mined, Candidates, DryRun) -> Result<Vec<String>,
+//!   String>`: propose up to three unclaimed motifs not already candidates;
+//!   `DryRun` writes nothing.
+//! - `Triage(Store, Why) -> Result<String, String>`: record an `Ignore`
+//!   decision for every unclaimed motif and claim it.
+//! - `Ignore(Store, Motif, Why) -> Result<String, String>`: record an `Ignore`
+//!   decision for one motif and claim it.
+//! - `Split(Store, Units, Dir) -> Result<String, String>`: split sessions
+//!   deterministically into `Train.jsonl` and `Eval.jsonl` by the first digest
+//!   byte modulo `Units`.
+//! - `Eval(Dir) -> Result<String, String>`: verify the split has no shared
+//!   session and each eval session is a contiguous turn chain with digests.
+//! - `Promote(Store, Id) -> Result<String, String>`: promote an admitted
+//!   `FactKind` candidate, claim its motif and refresh keys.
+//! - `Ledger_Path(Base) -> PathBuf`: default ledger path `Base/Ledger.jsonl`.
+//! - `MUST` refuse a gate with error diagnostics before proposing (`Refused`
+//!   flag).
+//! - `MUST NOT` write under `DryRun`.
+//! - Refuses a missing port transition: returns an error naming state and hook
+//!   (mechanism: `Let_Some` match).
+//! - Refuses a candidate that is absent, not `FactKind` or not `Admitted` in
+//!   `Promote` (mechanism: `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The tools exist (`Mined`, `Candidate`, `Check::Run`, `Replay`, `Session`,
-//! `Turn`) but nothing drove them as one lifecycle. The port is the stable
-//! contract; the round is the procedure that uses it.
+//! - Does not hardcode a ledger path; the caller passes `Ledger` or `None`.
+//! - `Split` ignores a failure to create `Dir` and refuses only `Units == 0`.
+//! - Does not skip the remaining hooks after a gate refusal; it prevents
+//!   `apply` and `settle` writes and the round returns `Err`.
 //!
-//! ## What it refuses
-//!
-//! - A failed gate: a round with diagnostics is refused before it proposes.
-//! - A missing transition: a hook the port's machine does not answer is an
-//!   error, not a silent skip.
-//! - A hardcoded ledger path: the caller passes the ledger file, or none.
-//! - A write under `--DryRun`: the round only prints.
+//! Because: the tools existed but nothing drove them as one lifecycle.
 
 use std::{
 	io::Write as _,
@@ -72,6 +94,10 @@ pub fn Unclaimed(Mined:&[Store::Mined::Type]) -> Vec<&Store::Mined::Type> {
 
 /// Propose up to three unclaimed motifs that are not already candidates.
 /// With `DryRun`, the ids are returned and nothing is written.
+///
+/// # Errors
+///
+/// Returns an error string when writing a proposed candidate fails.
 pub fn Propose(
 	Store:&Path,
 
@@ -133,7 +159,13 @@ fn Ignore_Row(Motif:&str, Why:&str) -> Store::Decision::Type {
 }
 
 /// Triage every unclaimed mined motif: record an `Ignore` decision for each
-/// and claim it, in one write. A motif is never silently skipped.
+/// and claim it, then write the decision list and the mined rows. A motif is
+/// never silently skipped.
+///
+/// # Errors
+///
+/// Returns an error string when reading or writing the decisions or mined
+/// rows, or running the reducer, fails.
 pub fn Triage(Store:&Path, Why:&str) -> Result<String, String> {
 	let mut Mined = Store::Mined::Read(Store)?;
 
@@ -171,6 +203,11 @@ pub fn Triage(Store:&Path, Why:&str) -> Result<String, String> {
 /// Record an `Ignore` decision for a mined motif that is not a fact kind and
 /// claim it so the review frontier moves past it. A rejected motif is a
 /// recorded decision, never a silent skip.
+///
+/// # Errors
+///
+/// Returns an error string when reading or writing decisions, claiming the
+/// motif, or running the reducer fails.
 pub fn Ignore(Store:&Path, Motif:&str, Why:&str) -> Result<String, String> {
 	let mut Rows = M!(Store::Decision::Read(Store) |> Default);
 
@@ -193,9 +230,15 @@ pub fn Ignore(Store:&Path, Motif:&str, Why:&str) -> Result<String, String> {
 	Ok(format!("ignored\tdecision={Id} motif={Motif} {Keys}"))
 }
 
-/// Deterministic held-out split: a session whose id digest modulo `Units` is
-/// zero goes to `Eval.jsonl`, the rest to `Train.jsonl` under `Dir`. The
-/// split is by digest, never by hand; the summary carries the split digest.
+/// Deterministic held-out split: a session whose digest's first byte modulo
+/// `Units` is zero goes to `Eval.jsonl`, the rest to `Train.jsonl` under
+/// `Dir`. The split is by digest, never by hand; the summary carries the
+/// split digest.
+///
+/// # Errors
+///
+/// Returns an error string when `Units` is zero, when reading sessions fails,
+/// or when writing either output file fails.
 pub fn Split(Store:&Path, Units:u32, Dir:&Path) -> Result<String, String> {
 	if Units == 0 {
 		return Err(String::from("split needs a positive unit count"));
@@ -266,6 +309,11 @@ pub fn Split(Store:&Path, Units:u32, Dir:&Path) -> Result<String, String> {
 /// Evaluate a held-out split: read `Train.jsonl` and `Eval.jsonl` under `Dir`,
 /// verify the two sides share no session, and verify each eval session's turns
 /// are a contiguous chain from 1 with recorded input/output digests.
+///
+/// # Errors
+///
+/// Returns an error string when a JSON line cannot be parsed, when a session
+/// appears on both sides, or when a chain check fails.
 pub fn Eval(Dir:&Path) -> Result<String, String> {
 	let Train = M!(std::fs::read_to_string(Dir.join("Train.jsonl")) |> Default);
 
@@ -360,6 +408,11 @@ pub fn Eval(Dir:&Path) -> Result<String, String> {
 /// Promote an admitted `FactKind` candidate: write the `FactKind` row, claim
 /// the mined motif, and refresh the derived keys. A candidate that is not an
 /// admitted `FactKind` is refused.
+///
+/// # Errors
+///
+/// Returns an error string when the candidate is absent, not a `FactKind`,
+/// not `Admitted`, or when writing or reducing fails.
 pub fn Promote(Store:&Path, Id:&str) -> Result<String, String> {
 	let Candidates = Store::Candidate::Read(Store)?;
 
@@ -427,6 +480,12 @@ pub fn Promote(Store:&Path, Id:&str) -> Result<String, String> {
 }
 
 /// One miner round. Returns the printed summary; `--DryRun` writes nothing.
+///
+/// # Errors
+///
+/// Returns an error string when the assembly port or its machine is absent,
+/// when a hook has no transition, when the gate refuses the round, or when a
+/// store operation fails.
 pub fn Round(
 	Store:&Path,
 

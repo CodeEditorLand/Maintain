@@ -2,18 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Text, Path) -> Result<Vec<Realization::Struct>, Vec<String>>`:
-//!   parses one module, finds the `linesDiffComputers` object literal and
-//!   returns each readable member as a realization.
+//! - `Fn(Text, Path) -> Result<Vec<Realization::Struct>, Vec<String>>`: parses
+//!   one module, finds the `linesDiffComputers` object literal and returns each
+//!   readable member as a realization.
 //! - `Receipt(Text, Path) -> Result<Receipt::Struct, Vec<String>>`: counts
-//!   every factory member as `Candidate` and the readable ones as
-//!   `Recognized`, with `Unsupported` the gap.
-//! - `MUST` count coverage at the member level: a member whose expression
-//!   form is unreadable stays in `Candidate` and is omitted from `Records`.
-//! - Refuses a missing `linesDiffComputers` declaration by yielding no
-//!   records, not an error (mechanism: empty `Vec`).
-//! - Refuses to describe behaviour: only the expression form (`Arrow`,
-//!   `Call`, `New`, `Other`) is recorded (mechanism: `Form`).
+//!   every factory member as `Candidate` and the readable ones as `Recognized`,
+//!   with `Unsupported` the gap.
+//! - `MUST` count coverage at the member level: a member whose expression form
+//!   is unreadable stays in `Candidate` and is omitted from `Records`.
+//! - Refuses a missing `linesDiffComputers` declaration by yielding no records,
+//!   not an error (mechanism: empty `Vec`).
+//! - Refuses to describe behaviour: only the expression form (`Arrow`, `Call`,
+//!   `New`, `Other`) is recorded (mechanism: `Form`).
 //!
 //! ## Limits
 //!
@@ -21,8 +21,8 @@
 //! - Reads only a top-level variable declaration named `linesDiffComputers`,
 //!   including an `export` wrapper and `satisfies`, `as` and parenthesized
 //!   wrappers.
-//! - Counts only plain object-property members; a spread or other property
-//!   kind is skipped before `Candidate` is incremented.
+//! - Counts only plain object-property members; a spread or other property kind
+//!   is skipped before `Candidate` is incremented.
 //! - A result with no `Records` cannot distinguish an absent declaration from
 //!   one with no readable members.
 //!

@@ -4,10 +4,10 @@
 //!
 //! - `Fn(Verb:Option<Enum>) -> Type<()>`: dispatch each parsed verb to the
 //!   context that owns it; `None` returns `Ok(())` without doing anything.
-//! - `MUST` cover every `CLI::Verb::Enum` variant with a named arm
-//!   (mechanism: exhaustive `match`).
-//! - `MUST` map context errors into `Runtime::Error::Enum` (mechanism: `?`
-//!   and `map_err`).
+//! - `MUST` cover every `CLI::Verb::Enum` variant with a named arm (mechanism:
+//!   exhaustive `match`).
+//! - `MUST` map context errors into `Runtime::Error::Enum` (mechanism: `?` and
+//!   `map_err`).
 //! - Refuses a missing required flag with `Enum::Refused` (mechanism:
 //!   `ok_or_else` in the arm).
 //! - Refuses `Ask --Digest` without `--Element` and `--Kind`, a diverged
@@ -16,15 +16,15 @@
 //!
 //! ## Limits
 //!
-//! - Does not own verb behaviour; the context functions do. Arms still
-//!   resolve the default `Target/Knowledge.redb` store path, print output and
-//!   validate required options.
+//! - Does not own verb behaviour; the context functions do. Arms still resolve
+//!   the default `Target/Knowledge.redb` store path, print output and validate
+//!   required options.
 //! - Exits the process with status 1 instead of returning an error when
 //!   `Codegen --Check` or `Template --Check` finds a difference.
-//! - Prints a `Corpus` write failure to stderr and continues instead of
-//!   failing the command.
-//! - Does not validate subcommand arguments beyond clap; `--Digest` is
-//!   checked here.
+//! - Prints a `Corpus` write failure to stderr and continues instead of failing
+//!   the command.
+//! - Does not validate subcommand arguments beyond clap; `--Digest` is checked
+//!   here.
 //!
 //! Because: an exhaustive `match` over `CLI::Verb::Enum` means a new verb
 //! cannot be parsed and then silently ignored.

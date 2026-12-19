@@ -7,8 +7,8 @@
 //!   alias.
 //! - `MUST` keep duplicate occurrences as separate records (mechanism: one
 //!   `Struct` per call site in `Extraction`).
-//! - Refuses a handler body: the record states what was installed, not what
-//!   it does (mechanism: type has no body field).
+//! - Refuses a handler body: the record states what was installed, not what it
+//!   does (mechanism: type has no body field).
 //!
 //! ## Limits
 //!

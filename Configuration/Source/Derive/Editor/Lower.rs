@@ -18,12 +18,12 @@
 //! - `MUST` lower only the closed vocabulary: `return` (with a value),
 //!   `if`/`else`, `while`, `for`, blocks, variable bindings (`const`, `let`,
 //!   `var`), assignments and increments to locals declared in the same block,
-//!   `push`, member and optional-narrowed access, `length`, parameter and
-//!   local reads, `this`, booleans, integers, strings, template literals,
-//!   object literals, arrow closures, the eight comparisons, `&&`/`||`,
-//!   `+`/`-`/`*`, `| 0`, `Math.max`/`Math.min`, `new Type(..)`, calls to
-//!   realised static operations, calls to realised instance operations on the
-//!   receiver, and invocation of a callback parameter.
+//!   `push`, member and optional-narrowed access, `length`, parameter and local
+//!   reads, `this`, booleans, integers, strings, template literals, object
+//!   literals, arrow closures, the eight comparisons, `&&`/`||`, `+`/`-`/`*`,
+//!   `| 0`, `Math.max`/`Math.min`, `new Type(..)`, calls to realised static
+//!   operations, calls to realised instance operations on the receiver, and
+//!   invocation of a callback parameter.
 //! - `MUST` refuse an unknown identifier, an unknown callee, `/`, a non-numeric
 //!   `+`, a wrong-arity `new` and any construct outside the vocabulary rather
 //!   than approximating it (mechanism: `Result<_, Refusal>`).

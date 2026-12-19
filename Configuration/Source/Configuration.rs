@@ -15,8 +15,8 @@
 //!
 //! - Does not load or parse the file; `Configuration::Load` owns the JSON5
 //!   reader (comments included).
-//! - Does not supply defaults for absent keys; optional sections are
-//!   `Option` and the loader decides.
+//! - Does not supply defaults for absent keys; optional sections are `Option`
+//!   and the loader decides.
 //! - Derives `Deserialize` only, not `Serialize`.
 //!
 //! Because: every build and development run reads the same file, and one

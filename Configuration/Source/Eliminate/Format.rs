@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Source:&str) -> Option<String>`: apply `Format::Blank::Rust::Transform`
-//!   to `Source`, then pipe the result through `rustfmt --edition 2024
-//!   --config-path <LandRoot>/rustfmt.toml --emit stdout` in the Land root,
-//!   returning the formatted text only on exit code 0 with non-empty stdout.
+//! - `Fn(Source:&str) -> Option<String>`: apply
+//!   `Format::Blank::Rust::Transform` to `Source`, then pipe the result through
+//!   `rustfmt --edition 2024 --config-path <LandRoot>/rustfmt.toml --emit
+//!   stdout` in the Land root, returning the formatted text only on exit code 0
+//!   with non-empty stdout.
 //! - `MUST` read the config from the Land root's `rustfmt.toml` (mechanism:
 //!   `Runtime::Root::Fn`).
 //! - Refuses a missing root, a non-UTF-8 config path, a missing `rustfmt`, a

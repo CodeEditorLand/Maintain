@@ -1,22 +1,28 @@
 //! # Plan: the frozen result of a resolution
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! An immutable, versioned document: which inputs were resolved, what was
-//! selected, and the digest of each input. Written once per variant.
+//! - `Type`: an immutable plan: `Schema`, `Variant`, `Inputs` and `Selection`.
+//! - `Write(Path, Variant, Inputs, Selection) -> Result<Type, Fault>`: sort
+//!   inputs and selection by `ID`, dedup selection by `ID`, write pretty JSON
+//!   plus a trailing newline, and return the plan.
+//! - `Check(Path) -> Result<Type, Fault>`: read a plan and refuse a schema
+//!   other than `Schema`.
+//! - `MUST` write `Schema` and check it on read; a reader refuses an unknown
+//!   shape (mechanism: `Fault::Schema`).
+//! - `MUST` name each selection subject once: `Write` sorts and deduplicates by
+//!   `ID`.
+//! - Refuses a read, parse or write failure as `Fault::Read` / `Fault::Write`
+//!   (mechanism: `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A plan cannot go stale if it is never edited: the query re-runs, a new plan
-//! revision appears, and the diff between revisions is the work. Hand-editing a
-//! plan makes it a declaration pretending to be a resolution.
+//! - Does not merge two plans or diff revisions; callers compare plans.
+//! - Does not validate that `Variant` is non-empty or that `Inputs` contains
+//!   distinct IDs.
 //!
-//! ## What it refuses
-//!
-//! - An unversioned plan: the schema is written and checked, so a reader
-//!   refuses a shape it does not know instead of guessing.
-//! - A selection with duplicate ids: a plan names each subject once, or the
-//!   reconciliation reports a difference that does not exist.
+//! Because: a plan cannot go stale if it is never edited; a new revision is a
+//! new file.
 
 use std::{fmt, path::Path};
 
@@ -32,6 +38,7 @@ pub struct Input {
 	#[serde(rename = "Id")]
 	pub ID:String,
 
+	/// The digest of the input bytes.
 	pub Digest:String,
 }
 
@@ -49,22 +56,29 @@ pub struct Selection {
 /// A frozen resolution.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Type {
+	/// The schema this plan declares.
 	pub Schema:String,
 
+	/// The plan variant.
 	pub Variant:String,
 
+	/// The inputs the resolution read.
 	pub Inputs:Vec<Input>,
 
+	/// The subjects selected.
 	pub Selection:Vec<Selection>,
 }
 
 /// Why a plan could not be written or read.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Fault {
+	/// The plan could not be serialised or written.
 	Write(String),
 
+	/// The plan could not be read or parsed.
 	Read(String),
 
+	/// The plan declared a schema other than `Schema`.
 	Schema(String),
 }
 
@@ -83,6 +97,10 @@ impl fmt::Display for Fault {
 }
 
 /// Write a plan, canonically ordered so two identical resolutions are one file.
+///
+/// # Errors
+///
+/// Returns `Fault::Write` when serialisation or writing the file fails.
 pub fn Write(
 	Path:&Path,
 
@@ -118,6 +136,11 @@ pub fn Write(
 }
 
 /// Read a plan and check its schema.
+///
+/// # Errors
+///
+/// Returns `Fault::Read` when the file cannot be read or parsed, and
+/// `Fault::Schema` when the declared schema is not `Schema`.
 pub fn Check(Path:&Path) -> Result<Type, Fault> {
 	let Text = std::fs::read_to_string(Path)
 		.map_err(|Each| Fault::Read(format!("{}: {Each}", Path.display())))?;

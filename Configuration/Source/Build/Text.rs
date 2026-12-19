@@ -9,8 +9,8 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration-only schema index; the children own
-//!   the transforms.
+//! - Nothing at this level: declaration-only schema index; the children own the
+//!   transforms.
 //!
 //! Schema index: `Text` declares the two name transforms.
 

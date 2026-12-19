@@ -18,8 +18,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not validate optional fields: a non-string optional value is
-//!   treated as absent by `Optional`.
+//! - Does not validate optional fields: a non-string optional value is treated
+//!   as absent by `Optional`.
 //! - Does not verify the generated TypeScript compiles.
 //! - Does not create a missing destination directory beyond what
 //!   `Projective::File::Write_Changed*` does.

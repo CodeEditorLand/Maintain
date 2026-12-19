@@ -5,10 +5,10 @@
 //! - `Outcome`: one named gate result with `Name`, `Passed` and `Detail`.
 //! - `Outcome::New(&str, Result<(), String>) -> Self`: build one outcome;
 //!   success sets `Detail` to `"ok"` and failure copies the error text.
-//! - `Fn() -> Vec<Outcome>`: run every shared-model gate and return one
-//!   named outcome per check; `CatalogueCount` requires 48 addresses.
-//! - `MUST` return a named outcome for every check and never stop at the
-//!   first failure (mechanism: `Fn` pushes every `Outcome::New` call).
+//! - `Fn() -> Vec<Outcome>`: run every shared-model gate and return one named
+//!   outcome per check; `CatalogueCount` requires 48 addresses.
+//! - `MUST` return a named outcome for every check and never stop at the first
+//!   failure (mechanism: `Fn` pushes every `Outcome::New` call).
 //! - Refuses a hidden failure: a failed check is an `Outcome` with
 //!   `Passed:false` and the error detail (mechanism: `Outcome::New` match).
 //!
@@ -16,8 +16,8 @@
 //!
 //! - Does not aggregate the outcomes into one pass/fail; the caller decides.
 //! - Does not stop on a failing check or re-run it; every check runs once.
-//! - Does not promise that `CatalogueCount` tracks the catalogue; the
-//!   expected count 48 is a literal in this file.
+//! - Does not promise that `CatalogueCount` tracks the catalogue; the expected
+//!   count 48 is a literal in this file.
 //!
 //! Because: a spike is closed by a re-runnable gate that prints a receipt
 //! instead of prose.

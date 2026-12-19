@@ -6,8 +6,8 @@
 //!   value under the `Configuration` question, the schema and the profile.
 //! - `MUST` derive the namespace from `Domain::Name::Fn` with the
 //!   `Configuration` question (mechanism: fixed call).
-//! - Refuses a rendered summary: the digest is taken over the value
-//!   (mechanism: `Seal::Fn(Profile, &Name, Configuration)`).
+//! - Refuses a rendered summary: the digest is taken over the value (mechanism:
+//!   `Seal::Fn(Profile, &Name, Configuration)`).
 //! - Refuses the build key's domain: the question is `Configuration`
 //!   (mechanism: `Domain::Question::Enum` argument).
 //!

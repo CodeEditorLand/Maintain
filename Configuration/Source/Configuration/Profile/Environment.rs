@@ -5,8 +5,8 @@
 //! - `Fn(Config, Name) -> HashMap<String, String>`: the template environment
 //!   values, overlaid by the profile's own `Environment` values, plus the
 //!   workbench name returned by `Workbench::Default::Fn` mapped to `true`.
-//! - `MUST` let the profile's value win over a template value for the same
-//!   key (mechanism: `HashMap::insert` after the template loop).
+//! - `MUST` let the profile's value win over a template value for the same key
+//!   (mechanism: `HashMap::insert` after the template loop).
 //!
 //! ## Limits
 //!

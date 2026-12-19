@@ -1,27 +1,30 @@
 //! # Knowledge::Round: the automaton, one tick at a time
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A fixed-point loop over the store. Each round hashes the state, runs the
-//! transition if its input changed, and hashes again. It stops when the hash
-//! stops moving - that is the finished calculation - and it stops early if a
-//! hash repeats an earlier one, because that is oscillation, not convergence.
+//! - `Fn(Store, Facts) -> Result<Outcome, String>`: run rounds until the state
+//!   hash stops moving, oscillates, or exceeds `Cap`.
+//! - `State(Store) -> Result<String, String>`: digest the sorted Service,
+//!   Artefact and Claim rows; a non-file store hashes as `"empty"`.
+//! - `MUST` ingest `Facts` only when its digest differs from the recorded clock
+//!   input.
+//! - `MUST NOT` include the Clock table in the state hash.
+//! - `MUST` stop at `Cap` rounds and report `Converged: false`, `Oscillated:
+//!   false`.
+//! - Refuses oscillation as success: a repeated state hash returns `Oscillated:
+//!   true` (mechanism: `Seen` match).
+//! - `Converged` is set only when a round's state equals the previous state
+//!   (mechanism: `Now == Previous` match).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! With a loop, the build needs no scheduler: every participant reads one state
-//! per round, and order stops mattering. A cycle is no longer a build-order
-//! puzzle - it either narrows to a fixed point or it oscillates, and both are
-//! observable.
+//! - `Cap` bounds the loop at 16 rounds; a run not settled by then is reported
+//!   unsettled.
+//! - Does not validate that `Facts` exists before reading; read errors are
+//!   returned as `String` messages.
 //!
-//! ## What it refuses
-//!
-//! - An unbounded loop: a `Cap` ends it, so a non-converging automaton reports
-//!   rather than spins.
-//! - Convergence claimed from a single round: the first round always changes
-//!   the state, so "settled" requires a round that changed nothing.
-//! - Oscillation reported as success: a repeated state hash is a circular
-//!   dependency being surfaced, and it fails the verb.
+//! Because: with a fixed-point loop the build needs no scheduler and cycles
+//! become observable.
 
 use std::{fmt, path::Path};
 
@@ -76,6 +79,11 @@ impl fmt::Display for Outcome {
 /// clock recorded, the round ingests it. When it is absent the loop still runs
 /// and settles immediately, which is the correct behaviour for a store with
 /// nothing to feed.
+///
+/// # Errors
+///
+/// Returns an error string when opening or reading the store fails, when
+/// `Facts` cannot be read, or when ingesting or writing the clock fails.
 pub fn Fn(Store:&Path, Facts:Option<&Path>) -> Result<Outcome, String> {
 	// The state before any round runs; each round is compared against the one
 	// before it, so "settled" means a round that produced no change - not a
@@ -163,6 +171,10 @@ pub fn Fn(Store:&Path, Facts:Option<&Path>) -> Result<Outcome, String> {
 }
 
 /// The hash of everything the store holds, sorted so it is order-independent.
+///
+/// # Errors
+///
+/// Returns an error string when opening or reading the store's tables fails.
 pub fn State(Store:&Path) -> Result<String, String> {
 	if !Store.is_file() {
 		return Ok(String::from("empty"));

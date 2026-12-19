@@ -3,24 +3,24 @@
 //! ## Contract
 //!
 //! - `Fn(&Path, Option<Vec<Kind::Enum>>, bool) -> Type<()>`: walk the tree,
-//!   filter targets, run the native passes and then the four external
-//!   programs, and render the report.
+//!   filter targets, run the native passes and then the four external programs,
+//!   and render the report.
 //! - `MUST` filter the finished walk once rather than re-walk for `--Only`
 //!   (mechanism: `Tree::Fn` then `Filter`).
-//! - `MUST` run the line-ending pass before every other native pass
-//!   (mechanism: `Native` splits `Dos2Unix` targets first).
+//! - `MUST` run the line-ending pass before every other native pass (mechanism:
+//!   `Native` splits `Dos2Unix` targets first).
 //! - `MUST NOT` run a native or external pass or write anything when `DryRun`
 //!   is true (mechanism: `match DryRun` returns from the `true` arm after
 //!   `Show::Fn`).
-//! - Refuses a native or external failure that is not reported: the report
-//!   is rendered and the error returned (mechanism: `M!` and `match
-//!   External` returning `Err`).
+//! - Refuses a native or external failure that is not reported: the report is
+//!   rendered and the error returned (mechanism: `M!` and `match External`
+//!   returning `Err`).
 //!
 //! ## Limits
 //!
 //! - Does not resolve `LandRoot`; the caller supplies one root for every pass.
-//! - Does not abort on a program's non-zero exit code; each program pass
-//!   prints stderr and continues.
+//! - Does not abort on a program's non-zero exit code; each program pass prints
+//!   stderr and continues.
 //! - Does not record external program work in `Report.Outcomes`; only native
 //!   passes produce outcomes.
 //!

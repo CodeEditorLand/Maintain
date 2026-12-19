@@ -4,12 +4,12 @@
 //!
 //! - `Schema index`: declares `Header`, `Policy`, `Render`, `Run`, `Scope`,
 //!   `Tree`, `Verb` and `Verify`.
-//! - `MUST` build one rustdoc tree per Rust Element and one aggregate tree
-//!   for the workspace (mechanism: `Scope` and `Render`).
+//! - `MUST` build one rustdoc tree per Rust Element and one aggregate tree for
+//!   the workspace (mechanism: `Scope` and `Render`).
 //! - `MUST` pass `--target-dir` on the argv so a crate's own `Target` setting
 //!   cannot redirect output (mechanism: `Render::Build` argument list).
-//! - `MUST` compare a tree against the active nightly's rustdoc version and
-//!   the current `_headers` policy, not choose a toolchain (mechanism:
+//! - `MUST` compare a tree against the active nightly's rustdoc version and the
+//!   current `_headers` policy, not choose a toolchain (mechanism:
 //!   `Verify::Fn`).
 //!
 //! ## Limits

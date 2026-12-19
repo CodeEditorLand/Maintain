@@ -10,8 +10,8 @@
 //! - `Run(&[Store::Step::Type], &Context) -> (Vec<Store::Step::Type>,
 //!   Result<(), String>)`: folds the plan through `Store::Procedure::Advance`
 //!   in order, marking `Ran` on `Ok` and `Refused` plus a stop on `Err`.
-//! - `CLI(bool) -> Result<(), crate::Runtime::Error::Enum>`: the
-//!   `Maintain Infer [--DryRun]` entry point.
+//! - `CLI(bool) -> Result<(), crate::Runtime::Error::Enum>`: the `Maintain
+//!   Infer [--DryRun]` entry point.
 //! - `MUST` a dry run print the plan and change nothing.
 //! - `MUST` stop on the first refusal so later steps never claim to have run.
 //! - Refuses an unknown hook by name (mechanism: `match` returns `None`, then
@@ -20,9 +20,9 @@
 //!   returns `Err`).
 //! - Refuses a non-zero `Rest facts` or `Rest model` exit (mechanism: `match`
 //!   returns `Err`).
-//! - Refuses an absent store on `extract` or `lower` (mechanism: `Guard`
-//!   macro returns `Err`) and a diagnostic on `verify` (mechanism: `Result`
-//!   through `Build::Export::Refresh_Store`).
+//! - Refuses an absent store on `extract` or `lower` (mechanism: `Guard` macro
+//!   returns `Err`) and a diagnostic on `verify` (mechanism: `Result` through
+//!   `Build::Export::Refresh_Store`).
 //!
 //! ## Limits
 //!

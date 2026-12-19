@@ -3,16 +3,16 @@
 //! ## Contract
 //!
 //! - `Fn(Class:&str, Emits:&[Emit::Struct]) -> bool`: print one tab-separated
-//!   line per emit with the class, path and `changed`/`unchanged`, and
-//!   return whether any emit changed.
+//!   line per emit with the class, path and `changed`/`unchanged`, and return
+//!   whether any emit changed.
 //! - `MUST` name every emit in the slice (mechanism: loop over `Emits`).
 //! - `MUST NOT` re-decide a change; it reads `Emit::Struct::Changed`
 //!   (mechanism: field read).
 //!
 //! ## Limits
 //!
-//! - Does not write, compare or sort artefacts; it renders the given slice
-//!   in order.
+//! - Does not write, compare or sort artefacts; it renders the given slice in
+//!   order.
 //! - Does not summarise or hide a row.
 //!
 //! Because: `--DryRun` is only useful if the printed list is the list the

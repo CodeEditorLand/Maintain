@@ -1,35 +1,28 @@
 //! # Manifest::Cargo: scan and rewrite the entries of a `Cargo.toml`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The line scanner for one `Cargo.toml`: the file as its lines plus the
-//! dependency declarations they hold. `Text`, `SetVersion` and `Write` are
-//! the writer that edits one version token in place.
+//! - `Fn(At) -> Type<File::Struct>`: read a `Cargo.toml` into its lines and
+//!   dependency entries, tracking `[section]` headers and inline-table brace
+//!   depth.
+//! - `MUST` recognise dependency sections (`workspace.dependencies`,
+//!   `dependencies`, `dev-dependencies`, `build-dependencies`,
+//!   `patch.crates-io`, `target.*` and `*.dependencies` variants) and both
+//!   string and inline-table `version` spellings.
+//! - `MUST NOT` parse TOML as a whole, reorder or reformat the file.
+//! - `MUST NOT` read a line inside an open inline table as a declaration.
+//! - Refuses a line whose value names no version: skipped, not guessed
+//!   (mechanism: `Value` `Option` match).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A `Cargo.toml` in this tree is hand-kept: comments explain why a crate is
-//! pinned, keys sit in the order a person chose, and an inline table often
-//! spans several lines so the features list stays readable. Re-serialising
-//! the document would lose all of that. So the file is read as lines, the
-//! scanner remembers which line a version sits on, and a write replaces the
-//! one quoted token on that line. Everything else in the file survives
-//! unchanged, which is what makes a version bump reviewable.
+//! - Does not interpret a table it does not understand; unknown sections are
+//!   skipped.
+//! - Does not record a version on a continuation line of a multi-line table, so
+//!   `SetVersion` refuses that entry.
 //!
-//! The scanner is deliberately shallow. It tracks `[section]` headers and
-//! recognises the two spellings a dependency uses, and nothing else: a
-//! table it does not understand is skipped, not interpreted.
-//!
-//! ## What it refuses
-//!
-//! - A TOML round-trip: the document is never parsed as a whole, so nothing can
-//!   be reordered or reformatted.
-//! - A continuation line: while an inline table is still open, no line is read
-//!   as a declaration, so a `version = "..."` inside a multi-line table is
-//!   never mistaken for a dependency of that name.
-//! - A guessed line: a version that sits on a continuation line of a multi-line
-//!   table is refused, because the recorded line does not hold the token the
-//!   write would replace.
+//! Because: a hand-kept manifest's comments, key order and multi-line tables
+//! must survive a version bump.
 //!
 //! Implementation detail: `Sections`, `Quote`, `Header`, `Dependency`,
 //! `Braces`, `Split`, `Key`, `Value`, `Quoted` and `Inline` are used by `Fn`
@@ -64,6 +57,10 @@ const Sections:[&str; 5] = [
 const Quote:char = '\u{22}';
 
 /// Read one `Cargo.toml` into its lines and the entries they declare.
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` carrying the path when the file cannot be read.
 pub fn Fn(At:&Path) -> Type<File::Struct> {
 	let Text = fs::read_to_string(At).map_err(|Cause| {
 		Enum::Manifest(format!("{}: {}", At.display(), Cause))

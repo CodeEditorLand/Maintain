@@ -5,8 +5,8 @@
 //! - `Fn(Text, Path) -> Result<Extraction::Struct, Vec<String>>`: parses one
 //!   TypeScript module and records top-level
 //!   `CommandsRegistry.registerCommand`,
-//!   `CommandsRegistry.registerCommandAlias` and
-//!   `MenuRegistry.appendMenuItem` calls.
+//!   `CommandsRegistry.registerCommandAlias` and `MenuRegistry.appendMenuItem`
+//!   calls.
 //! - `MUST` read `command.id` by property name, never by argument position
 //!   (mechanism: `Property` lookup).
 //! - `MUST` preserve source order in `Registration` and `Contribution`

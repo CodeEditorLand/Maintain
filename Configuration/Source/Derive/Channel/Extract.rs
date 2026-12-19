@@ -15,16 +15,16 @@
 //!   functions and `impl` methods for `SkyEvent::Enum::<Variant>.AsStr()`
 //!   calls.
 //! - `MUST` keep the table in declaration order (mechanism: `Vec`).
-//! - Refuses a source that does not parse, a table body that does not parse
-//!   and a missing invocation with `Err(Vec<String>)` prefixed with `Path`
+//! - Refuses a source that does not parse, a table body that does not parse and
+//!   a missing invocation with `Err(Vec<String>)` prefixed with `Path`
 //!   (mechanism: `Result` and `syn`).
 //!
 //! ## Limits
 //!
 //! - Does not expand the macro; it parses the invocation tokens.
 //! - Reads only the first top-level item whose macro path is `Macro`.
-//! - `Relay` reads only top-level variable declarations whose initialiser is
-//!   an array; it does not verify that the call's argument is a DOM event.
+//! - `Relay` reads only top-level variable declarations whose initialiser is an
+//!   array; it does not verify that the call's argument is a DOM event.
 //! - `Call` descends only into `syn::Item::Fn` and `syn::Item::Impl` methods,
 //!   not into closures or nested functions.
 //!

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Config, Name) -> HashMap<String, bool>`: every declared feature at
-//!   its `Default` (or `false` when absent), overlaid by the profile's own
+//! - `Fn(Config, Name) -> HashMap<String, bool>`: every declared feature at its
+//!   `Default` (or `false` when absent), overlaid by the profile's own
 //!   `Features` values.
 //! - `MUST` give every declared feature an answer (mechanism: the loop over
 //!   `Config.Features` with `unwrap_or(false)`).

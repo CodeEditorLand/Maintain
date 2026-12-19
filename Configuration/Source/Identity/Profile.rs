@@ -4,8 +4,8 @@
 //!
 //! - `Enum` names the two published profiles: `Declared` (declaration order,
 //!   `0x0A` separator) and `Sorted` (sorted keys, `0x00` separator).
-//! - `Name(&self) -> &'static str`: returns the profile name used in a
-//!   schema-2 domain namespace.
+//! - `Name(&self) -> &'static str`: returns the profile name used in a schema-2
+//!   domain namespace.
 //! - `Separator(&self) -> u8`: returns the one byte between the domain and the
 //!   canonical value.
 //! - `Canonical(&self, <Value>) -> Error::Result::Type<String>`: encodes a JSON
@@ -41,15 +41,15 @@ pub mod Encoding {
 	//!   strings, arrays and objects with ASCII keys.
 	//! - `MUST` sort object keys and write non-ASCII string characters as UTF-8
 	//!   rather than `\u` escapes.
-	//! - Refuses a non-integer number or an integer outside `+/-(2^53 - 1)` when
-	//!   writing it (mechanism: `Error::Result::Type`).
+	//! - Refuses a non-integer number or an integer outside `+/-(2^53 - 1)`
+	//!   when writing it (mechanism: `Error::Result::Type`).
 	//! - Refuses a non-ASCII object key when writing an object (mechanism:
 	//!   `Error::Result::Type`).
 	//!
 	//! ## Limits
 	//!
-	//! - Does not refuse duplicate object keys; `serde_json` collapses them before
-	//!   the tree reaches this encoder.
+	//! - Does not refuse duplicate object keys; `serde_json` collapses them
+	//!   before the tree reaches this encoder.
 	//! - Has one compact form; there is no pretty or indented output.
 	//! - Escapes quotes, backslashes and control characters, but not non-ASCII
 	//!   characters.
@@ -244,8 +244,8 @@ impl Enum {
 	///
 	/// # Errors
 	///
-	/// Returns `Error::Enum::Refused` when the `Sorted` encoding refuses the tree
-	/// or when `serde_json` cannot serialise the `Declared` form.
+	/// Returns `Error::Enum::Refused` when the `Sorted` encoding refuses the
+	/// tree or when `serde_json` cannot serialise the `Declared` form.
 	pub fn Canonical(
 		&self,
 

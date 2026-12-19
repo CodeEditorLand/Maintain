@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema`: the record schema string `"Land.Track.Selection/0"` these
-//!   values are written against.
+//! - `Schema`: the record schema string `"Land.Track.Selection/0"` these values
+//!   are written against.
 //! - `Schema index`: declares `Domain`, `Predicate` and `Selection`.
 //!
 //! ## Limits

@@ -45,8 +45,8 @@ pub mod Result {
 	//! ## Contract
 	//!
 	//! - `Type<T>`: `std::result::Result<T, Identity::Error::Enum>`.
-	//! - `MUST` name the one result type every capture returns (mechanism:
-	//!   `pub type Type<T>`).
+	//! - `MUST` name the one result type every capture returns (mechanism: `pub
+	//!   type Type<T>`).
 	//! - Refuses a boxed error and a second alias (mechanism: the alias fixes
 	//!   the error to `Enum`).
 	//!

@@ -10,8 +10,8 @@
 //! - `Type::Text(&self) -> &str`: the domain string itself.
 //! - `MUST` keep `Land.Identity.<Question>.v1` frozen for schema 1 under
 //!   `Declared` (mechanism: first `match` arm).
-//! - `MUST` include the profile in every other namespace (mechanism: second
-//!   arm format string).
+//! - `MUST` include the profile in every other namespace (mechanism: second arm
+//!   format string).
 //! - Refuses a caller-supplied string and a schema-2 name without a profile
 //!   (mechanism: only constructor takes enum, schema and profile).
 //!

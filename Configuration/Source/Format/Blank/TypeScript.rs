@@ -7,11 +7,11 @@
 //!   `tsx`, `js` or `jsx`.
 //! - `Transform(Source:&str) -> String`: the source with a blank line after
 //!   every boundary that earns one.
-//! - `MUST` scan single-quoted, double-quoted and template literals, and
-//!   track `${...}` interpolation depth, so a delimiter inside a literal never
-//!   moves a depth (mechanism: `Read`, `Mid`).
-//! - `MUST` fence `import`/`export { ... }` blocks and comment lines so
-//!   neither earns a blank line (mechanism: `Import`, `Comment`).
+//! - `MUST` scan single-quoted, double-quoted and template literals, and track
+//!   `${...}` interpolation depth, so a delimiter inside a literal never moves
+//!   a depth (mechanism: `Read`, `Mid`).
+//! - `MUST` fence `import`/`export { ... }` blocks and comment lines so neither
+//!   earns a blank line (mechanism: `Import`, `Comment`).
 //! - `MUST` skip a path under an `Exclude` directory, a stem in `Compiled` or
 //!   carrying a `Generated` suffix, a `.js` beside a same-named `.ts` in an
 //!   `ESBuild` directory, and a file that is not UTF-8 (mechanism: `Owned`,

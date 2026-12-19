@@ -1,24 +1,22 @@
 //! # Knowledge::Record::Artefact: what an Element actually produced
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One record per artefact an Element publishes: its own name, the kind, the
-//! tree-relative address, the digest of the bytes at that address, the variant
-//! it belongs to, and the round that wrote it.
+//! - `Type`: one record per artefact an Element publishes: element, kind,
+//!   tree-relative address, digest, variant and round.
+//! - `Type::Key(&self) -> String`: the store key `Element/Kind`.
+//! - `MUST` carry the digest of the bytes at `At`, so a consumer can detect
+//!   stale bytes.
+//! - `MUST` carry the tree-relative address in `At`.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! An Element that reads a sibling's `Target/` is reading a directory by
-//! convention. A record is an address: the producer names what it made, the
-//! digest proves the bytes are the ones it made, and a consumer asks for the
-//! address instead of guessing a path.
+//! - Does not reject an empty `Digest` or `At`; emptiness is not validated
+//!   here.
+//! - Does not check that the bytes under `At` still match `Digest`.
 //!
-//! ## What it refuses
-//!
-//! - A record without a digest: an artefact whose bytes cannot be checked is a
-//!   claim about a directory, not about what shipped.
-//! - A record whose address is absent: publishing a path nothing produced is
-//!   how a phantom mapping enters the build.
+//! Because: an address plus a digest lets a consumer ask for what shipped
+//! instead of guessing a directory path.
 
 use serde::{Deserialize, Serialize};
 
@@ -30,6 +28,7 @@ pub const Schema:&str = "Land.Knowledge.Artefact/0";
 /// One artefact, as its producer declared it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Type {
+	/// The record schema this module writes.
 	pub Schema:String,
 
 	/// The Element that produced it, e.g. `Rest`.

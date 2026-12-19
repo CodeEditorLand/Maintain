@@ -1,25 +1,24 @@
 //! # Manifest::NPM::Entry: every declared dependency of one package
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The four dependency blocks of a `package.json` flattened into one list of
-//! declarations, each carrying the block it came from.
+//! - `Fn(File) -> Vec<Struct>`: flatten the four dependency blocks into
+//!   `(Group, Name, Version)` declarations.
+//! - `Struct`: one declaration with its `Group`, `Name` and `Version`
+//!   specifier.
+//! - `MUST` read only `dependencies`, `devDependencies`, `optionalDependencies`
+//!   and `peerDependencies`, and only string values.
+//! - Refuses a non-object block or a non-string value: skipped (mechanism:
+//!   `Let_Some` and `as_str` `match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A pass has to visit every declaration the file makes, not only the
-//! runtime ones, and it has to remember which block each came from because
-//! moving a package between blocks changes the install graph. Flattening
-//! here means the caller iterates one list instead of four maps.
+//! - Does not merge duplicate package names across blocks; both declarations
+//!   are reported.
+//! - Does not report a key outside the four groups.
 //!
-//! ## What it refuses
-//!
-//! - A fifth block: the four names are the complete set a `package.json` may
-//!   declare, and a key outside them is not read.
-//! - A non-string value: a nested object or a number is skipped, because it is
-//!   not a specifier the writer could replace.
-//! - A merged name: two blocks may declare the same package, and both are
-//!   reported.
+//! Because: a pass must visit every declaration and remember which block it
+//! came from.
 //!
 //! Implementation detail: `Groups` is used by `Fn` alone.
 

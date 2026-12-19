@@ -5,8 +5,8 @@
 //! - Declares one writer per configuration format: `JSON` for the Tauri
 //!   JSON/JSON5 document, `TOML` for `Cargo.toml`, and `Plist` for
 //!   `Info.plist`.
-//! - `MUST` each editor return `false` when nothing changed and write only on
-//!   a change.
+//! - `MUST` each editor return `false` when nothing changed and write only on a
+//!   change.
 //! - `MUST` the document keys each editor touches keep their shipped spelling.
 //!
 //! ## Limits

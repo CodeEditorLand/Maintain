@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn<K, V>(Text) -> Result<(K, V), String>`: splits `Text` at its first
-//!   `=` and parses both halves into the caller's types.
+//! - `Fn<K, V>(Text) -> Result<(K, V), String>`: splits `Text` at its first `=`
+//!   and parses both halves into the caller's types.
 //! - `MUST` split at the first `=` only, so the value may contain `=`
 //!   (mechanism: `Text.find('=')` then `Text[At + 1..]`).
 //! - Refuses a pair with no `=` and either half that fails to parse, with a

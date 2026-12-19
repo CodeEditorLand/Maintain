@@ -1,22 +1,20 @@
 //! # Maintain: the binary entry point
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The only executable target. It parses the PascalCase verb surface and
-//! hands the chosen verb to `CLI::Run::Fn`, which is the one dispatcher.
+//! - `main()`: parse the PascalCase verb surface with
+//!   `CLI::Root::Struct::parse` and dispatch through `CLI::Run::Fn`.
+//! - `MUST` print a dispatch error to standard error and exit non-zero.
+//! - `MUST NOT` keep a second verb table, mode detection or dispatcher.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Argument parsing and dispatch live beside the verbs they name, so this
-//! file cannot drift from the CLI: it has no table of its own, no mode
-//! detection and no second spelling of a command.
+//! - Nothing beyond process setup: verb parsing and dispatch live in
+//!   `CLI::Run::Fn`.
 //!
-//! ## What it refuses
+//! Because: argument parsing and dispatch stay beside the verbs they name.
 //!
-//! - A second dispatcher: every verb is matched in `CLI::Run::Fn`.
-//! - A silent failure: an error is printed to standard error and the process
-//!   exits non-zero.
-//! - A swallowed exit code: the dispatch result decides the status.
+//! Crate root: `Main` declares the binary entry point and its allocator.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Outcome`: one operation's result `Type` as the annotation writes it,
-//!   and whether the declaration returns a promise (`Asynchronous`).
+//! - `Outcome`: one operation's result `Type` as the annotation writes it, and
+//!   whether the declaration returns a promise (`Asynchronous`).
 //! - `MUST NOT` lower the type: the annotation's text is the fact (mechanism:
 //!   `String` field).
 //!

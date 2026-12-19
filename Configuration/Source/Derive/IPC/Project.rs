@@ -15,8 +15,8 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; the child modules own the
-//!   record parts.
+//! - Nothing at this level: declaration file; the child modules own the record
+//!   parts.
 //!
 //! Schema index: `Project` declares the record's parts.
 

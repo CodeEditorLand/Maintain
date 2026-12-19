@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one emitted route joining `Variant`, the table's `Wire`
-//!   string, and the emitting `Function`.
-//! - `MUST` state emission only: the record has no listener field
-//!   (mechanism: type).
-//! - Refuses a guessed wire: a variant the table does not state yields no
-//!   route (mechanism: `Channel::Extract::Closure`'s `Option`/`match`).
+//! - `Struct`: one emitted route joining `Variant`, the table's `Wire` string,
+//!   and the emitting `Function`.
+//! - `MUST` state emission only: the record has no listener field (mechanism:
+//!   type).
+//! - Refuses a guessed wire: a variant the table does not state yields no route
+//!   (mechanism: `Channel::Extract::Closure`'s `Option`/`match`).
 //!
 //! ## Limits
 //!

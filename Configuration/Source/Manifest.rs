@@ -1,32 +1,23 @@
 //! # Manifest: one declared dependency file and the entries it holds
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The shape of one dependency file a pass may rewrite: where it sits,
-//! which ecosystem owns it, whether it is vendored, and the child modules
-//! that read and write each of the three vocabularies.
+//! - `Struct`: one manifest: absolute `Path` and `Directory`, `Scope` relative
+//!   to the Land root, `Kind`, and `Dependent`.
+//! - `MUST` store an absolute `Path`, a forward-slash `Scope` and a
+//!   `Kind::Enum`; discovery decides `Dependent` once.
+//! - Refuses a fourth ecosystem: `Kind::Enum` has exactly `Cargo`, `NPM` and
+//!   `Python` (mechanism: enum type).
+//! - Refuses a relative path or re-derived scope: callers read the recorded
+//!   fields (mechanism: type).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The update pass works on three files that mean the same thing in three
-//! vocabularies: a `Cargo.toml` dependency section, a `package.json`
-//! dependency block and a `pyproject.toml`. Discovery answers where those
-//! files are; this context answers what one of them is once it is found, so
-//! the scanner, the writer and the report all speak one type instead of
-//! passing raw lines and parsed JSON around.
+//! - Does not validate that `Path` exists or that `Scope` matches `Directory`.
+//! - Does not classify a file; discovery supplies `Kind` and `Dependent`.
 //!
-//! ## What it refuses
-//!
-//! - A relative path: `Path` is absolute, so a verb can open it from any
-//!   working directory.
-//! - A scope spelling: `Scope` is the directory relative to the Land root with
-//!   forward slashes, decided once at discovery, never re-derived.
-//! - A guess at the boundary: `Dependent` is recorded by discovery, so no later
-//!   verb decides for itself whether a path is vendored.
-//! - A fourth kind: `Kind::Enum` names every ecosystem the pass understands, so
-//!   a file it cannot classify never becomes a manifest.
-//!
-//! Exports: `Struct`, the entry shape; its relations are the child modules.
+//! Because: the scanner, writer and report speak one type instead of raw
+//! lines and parsed JSON.
 
 use std::path::PathBuf;
 

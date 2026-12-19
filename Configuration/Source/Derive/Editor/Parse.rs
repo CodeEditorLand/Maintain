@@ -5,20 +5,20 @@
 //! - `Visit<Out>::Fn(&self, Program) -> Result<Out, Vec<String>>`: reads the
 //!   borrowed program while the arena is alive and returns owned data.
 //! - `Fn(Text, FilePath, Visitor) -> Result<Out, Vec<String>>`: parses one
-//!   source text and hands the program to a `Visitor:Visit<Out>`, returning
-//!   the visitor's owned result.
+//!   source text and hands the program to a `Visitor:Visit<Out>`, returning the
+//!   visitor's owned result.
 //! - `MUST` keep the arena inside `Fn`: no program or borrow from it escapes
 //!   (mechanism: lifetime of the local `Allocator`).
-//! - Refuses a parse with errors: returns the diagnostics as `Vec<String>`
-//!   and never calls the visitor (mechanism: `Result` and `match`).
+//! - Refuses a parse with errors: returns the diagnostics as `Vec<String>` and
+//!   never calls the visitor (mechanism: `Result` and `match`).
 //!
 //! ## Limits
 //!
 //! - Does not return the AST or allocator; only the visitor's owned result
 //!   leaves.
-//! - Does not infer the language beyond the extension table: `.ts`/`.mts`
-//!   map to TypeScript, `.tsx` to TSX, `.mjs`/`.cjs` to their source types,
-//!   `.jsx` to JSX, and `.js` and unknown extensions to `unambiguous`.
+//! - Does not infer the language beyond the extension table: `.ts`/`.mts` map
+//!   to TypeScript, `.tsx` to TSX, `.mjs`/`.cjs` to their source types, `.jsx`
+//!   to JSX, and `.js` and unknown extensions to `unambiguous`.
 //!
 //! Cohesive mechanism: `Visit` and `Fn` are the parse boundary; the private
 //! `Kind` helper maps a file extension to the source type for `Fn`.

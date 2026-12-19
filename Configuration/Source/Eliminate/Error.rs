@@ -4,11 +4,10 @@
 //!
 //! - `Enum`: the closed set of failures: `IO`, `Parse`, `Script` and
 //!   `GlobPattern`.
-//! - `MUST` keep each conversion's source error (mechanism: `#[from]` on
-//!   `IO` and `GlobPattern`; `Source` fields on `Parse` and `Script`).
-//! - `MUST` name the file in `Parse` and `Script` (mechanism: `Path` field
-//!   and `#[error(...)]` format); `IO` and `GlobPattern` carry the library
-//!   error.
+//! - `MUST` keep each conversion's source error (mechanism: `#[from]` on `IO`
+//!   and `GlobPattern`; `Source` fields on `Parse` and `Script`).
+//! - `MUST` name the file in `Parse` and `Script` (mechanism: `Path` field and
+//!   `#[error(...)]` format); `IO` and `GlobPattern` carry the library error.
 //!
 //! ## Limits
 //!

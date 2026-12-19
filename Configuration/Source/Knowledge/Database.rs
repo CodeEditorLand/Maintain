@@ -100,8 +100,8 @@ impl Type {
 	///
 	/// # Errors
 	///
-	/// Returns `Enum::Knowledge` when the transaction cannot start, a table cannot
-	/// be opened, an insert fails, or the commit fails.
+	/// Returns `Enum::Knowledge` when the transaction cannot start, a table
+	/// cannot be opened, an insert fails, or the commit fails.
 	pub fn Publish(
 		&self,
 
@@ -140,8 +140,8 @@ impl Type {
 	///
 	/// # Errors
 	///
-	/// Returns `Enum::Knowledge` when the transaction cannot start, a table cannot
-	/// be opened or emptied, an insert fails, or the commit fails.
+	/// Returns `Enum::Knowledge` when the transaction cannot start, a table
+	/// cannot be opened or emptied, an insert fails, or the commit fails.
 	pub fn Replace(
 		&self,
 
@@ -185,8 +185,8 @@ impl Type {
 	///
 	/// # Errors
 	///
-	/// Returns `Enum::Knowledge` when the read transaction cannot start, the table
-	/// cannot be opened, or the key lookup fails.
+	/// Returns `Enum::Knowledge` when the read transaction cannot start, the
+	/// table cannot be opened, or the key lookup fails.
 	pub fn Read(
 		&self,
 

@@ -3,15 +3,15 @@
 //! ## Contract
 //!
 //! - `Enum`: the closed set of maintenance verbs, one variant per command
-//!   spelling (`Policy`, `Scopes`, `Repository`, `Update`, `Format`,
-//!   `Codegen`, `Script`, `Release`, `Integration`, `List`, `Test`,
-//!   `Transfer`, `Debug`, `Build`, `Run`, `Eliminate`, `Legacy`, and the
-//!   remaining inspection and knowledge verbs).
+//!   spelling (`Policy`, `Scopes`, `Repository`, `Update`, `Format`, `Codegen`,
+//!   `Script`, `Release`, `Integration`, `List`, `Test`, `Transfer`, `Debug`,
+//!   `Build`, `Run`, `Eliminate`, `Legacy`, and the remaining inspection and
+//!   knowledge verbs).
 //! - `MUST` write out every command spelling with `#[command(name = "...")]`
 //!   and every value spelling with `#[value(name = "...")]` (mechanism:
 //!   explicit attributes; no `rename_all`).
-//! - `MUST` match this enum exhaustively in `CLI::Run::Fn` (mechanism:
-//!   `match` without a wildcard).
+//! - `MUST` match this enum exhaustively in `CLI::Run::Fn` (mechanism: `match`
+//!   without a wildcard).
 //! - Refuses a lowercase or derived command spelling when clap parses the
 //!   command line (mechanism: explicit `#[command(name = "...")]`).
 //!
@@ -19,8 +19,7 @@
 //!
 //! - Does not dispatch or implement a verb; `CLI::Run::Fn` matches this enum
 //!   and the contexts own the work.
-//! - Every long flag is PascalCase except `--By-Crate`, which carries a
-//!   hyphen.
+//! - Every long flag is PascalCase except `--By-Crate`, which carries a hyphen.
 //!
 //! Because: one enum means a verb cannot be added to the parser and
 //! forgotten by the dispatcher.

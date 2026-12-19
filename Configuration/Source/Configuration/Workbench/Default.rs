@@ -10,8 +10,8 @@
 //! ## Limits
 //!
 //! - Does not check the result against `Workbench.Available`.
-//! - Does not infer a workbench from the profile name: only the declared
-//!   fields are read.
+//! - Does not infer a workbench from the profile name: only the declared fields
+//!   are read.
 
 /// The workbench type a profile builds.
 pub fn Fn(Configuration:&crate::Configuration::Struct, Name:&str) -> String {

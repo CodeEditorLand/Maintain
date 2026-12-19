@@ -8,10 +8,10 @@
 //!   `Complete` coverage.
 //! - `MUST` digest the lockfile's own text rather than a parsed manifest
 //!   (mechanism: `Seal::Fn(Profile, &Name, Text.as_str())`).
-//! - `MUST` derive the namespace from `Domain::Name::Fn` with the
-//!   `Dependency` question (mechanism: fixed call).
-//! - Refuses a missing `Inventory.Lock`, naming the first probed absent path
-//!   or `the package` (mechanism: `Error::Enum::Refused`).
+//! - `MUST` derive the namespace from `Domain::Name::Fn` with the `Dependency`
+//!   question (mechanism: fixed call).
+//! - Refuses a missing `Inventory.Lock`, naming the first probed absent path or
+//!   `the package` (mechanism: `Error::Enum::Refused`).
 //! - Refuses an unreadable lockfile (mechanism: `Result` with
 //!   `Error::Enum::IO`).
 //!

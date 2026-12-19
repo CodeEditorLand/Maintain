@@ -1,30 +1,21 @@
 //! # Maintain: the Land maintenance library
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Maintain` is the one Rust entry point for Land maintenance: the policy,
-//! the repositories, the manifests, the dependency update, format, codegen,
-//! script, release, integration, inventory, test, transfer, debug, build,
-//! run and eliminate passes. This file is the crate root; it declares the
-//! bounded contexts and nothing else.
+//! - `MUST` declare each bounded context as a module; the root holds module
+//!   declarations and crate-wide `allow`s only.
+//! - `MUST NOT` re-export any item at any visibility, so the canonical path
+//!   stays the name.
+//! - `MUST NOT` define a public item at the root.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Every context is reached by one canonical path, so a caller names the
-//! leaf (`Policy::Load::Fn`) instead of importing a facade. The root holds
-//! only declarations, which keeps the module graph readable as the address
-//! grammar this tree implements.
+//! - Nothing at this level: crate root; each bounded context owns its contract.
 //!
-//! ## What it refuses
+//! Because: callers reach each context by one canonical path instead of a
+//! facade.
 //!
-//! - A re-export: nothing is re-exported at any visibility, so the path stays
-//!   the name.
-//! - A definition: the root is a schema index, and a definition here would have
-//!   no address.
-//! - Lowercase identifiers: the house style is PascalCase on every surface,
-//!   which is why the crate-wide allows above exist.
-//!
-//! Schema index: `Library` declares the bounded contexts of the crate.
+//! Crate root: `Library` declares the bounded contexts of the crate.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

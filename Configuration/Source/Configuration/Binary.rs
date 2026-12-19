@@ -6,13 +6,12 @@
 //!   `IdentifierTemplate`, `VersionFormat`, `Sign`, `Notarize` and `Updater`.
 //! - `MUST` pin every serde key with an explicit `#[serde(rename = "...")]`
 //!   (mechanism: per-field attributes).
-//! - `Schema index`: declares `Notarize`, `Sign` and `Updater` beside
-//!   `Struct`.
+//! - `Schema index`: declares `Notarize`, `Sign` and `Updater` beside `Struct`.
 //!
 //! ## Limits
 //!
-//! - Does not derive the product name or sign, notarize or update anything;
-//!   it declares the settings.
+//! - Does not derive the product name or sign, notarize or update anything; it
+//!   declares the settings.
 //! - Does not load the configuration; `Configuration::Load` owns the reader.
 //!
 //! Because: the product name is derived from the profile, and the derivation

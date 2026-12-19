@@ -3,19 +3,18 @@
 //! ## Contract
 //!
 //! - `Struct`: one compilation's parameters - target, host, profile,
-//!   optimisation, debug, panic strategy, target features, rustflags,
-//!   compiler identity and the unresolved inputs.
+//!   optimisation, debug, panic strategy, target features, rustflags, compiler
+//!   identity and the unresolved inputs.
 //! - `MUST` carry the inputs the capture could not observe in `Unresolved`
 //!   rather than omit them (mechanism: field `Unresolved:Vec<String>`).
 //! - Refuses a guessed parameter, a wall clock and a local path (mechanism:
-//!   `Read::Fn` returns `Result` refusals; the type has no time or path
-//!   field).
+//!   `Read::Fn` returns `Result` refusals; the type has no time or path field).
 //!
 //! ## Limits
 //!
-//! - Does not capture `linker`, `lto`, `codegen-units`, the native toolchain
-//!   or generated sources; it names them in `Unresolved` until a later
-//!   capture observes them.
+//! - Does not capture `linker`, `lto`, `codegen-units`, the native toolchain or
+//!   generated sources; it names them in `Unresolved` until a later capture
+//!   observes them.
 //! - Does not read or digest itself; `Read` and `Digest` own those.
 //!
 //! Because: two builds of one revision and one lockfile can still differ in

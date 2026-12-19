@@ -4,13 +4,13 @@
 //!
 //! - `Enum`: four coverage states: `Complete(Digest)`, `Partial(Digest)`,
 //!   `Unresolved` and `NotApplicable`.
-//! - `Enum::Digest(&self) -> Option<&Digest::Type>`: the digest for
-//!   `Complete` and `Partial`, `None` otherwise.
+//! - `Enum::Digest(&self) -> Option<&Digest::Type>`: the digest for `Complete`
+//!   and `Partial`, `None` otherwise.
 //! - `Enum::Word(&self) -> &'static str`: the wire word for the variant.
 //! - `MUST` carry a digest only in `Complete` and `Partial` (mechanism: enum
 //!   variants; `Unresolved` and `NotApplicable` have no payload).
-//! - `MUST` serialise as the v1 domain object with `Digest` and `Coverage`
-//!   keys and decode through `Digest::Parse` (mechanism: `Serialize` and
+//! - `MUST` serialise as the v1 domain object with `Digest` and `Coverage` keys
+//!   and decode through `Digest::Parse` (mechanism: `Serialize` and
 //!   `Deserialize` impls).
 //! - Refuses a non-digest under `Complete` or `Partial`, a non-empty digest
 //!   under `Unresolved` or `NotApplicable`, and an unknown coverage word

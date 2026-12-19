@@ -6,8 +6,8 @@
 //!   hexadecimal characters.
 //! - `MUST` use lowercase hexadecimal, two characters per byte (mechanism:
 //!   `format!("{Each:02x}")`).
-//! - Refuses a hash, uppercase, a prefix and truncation (mechanism: takes
-//!   bytes and returns the full lowercase string).
+//! - Refuses a hash, uppercase, a prefix and truncation (mechanism: takes bytes
+//!   and returns the full lowercase string).
 //!
 //! ## Limits
 //!

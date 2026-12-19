@@ -14,16 +14,16 @@
 //!   in order, marking `Ran` on `Ok` and `Refused` plus a stop on `Err`.
 //! - `Refresh_Derived(&Path) -> Result<(), String>`: refreshes `Cascade::Run`,
 //!   `Key::Collect` and the derived boundaries when the store exists.
-//! - `Refresh_Store(&Path) -> Result<(), String>`: refreshes derived tables
-//!   and runs `Store::Check::Run`; refuses on any diagnostic.
+//! - `Refresh_Store(&Path) -> Result<(), String>`: refreshes derived tables and
+//!   runs `Store::Check::Run`; refuses on any diagnostic.
 //! - `MUST` stop on the first refusal so later steps never claim to have run.
 //! - Refuses an unknown hook by name (mechanism: `match` returns `None`, then
 //!   `Run` returns `Err`).
 //! - Refuses an absent bundle or server tree on `package` (mechanism:
 //!   `M!(Guard(...))` returns `Err`).
-//! - Refuses a non-zero `Rest server` exit or an unclosed `Rest/Tree`
-//!   junction on `compile`, `stage` or the web `build` (mechanism: `match`
-//!   and `Result`).
+//! - Refuses a non-zero `Rest server` exit or an unclosed `Rest/Tree` junction
+//!   on `compile`, `stage` or the web `build` (mechanism: `match` and
+//!   `Result`).
 //! - Refuses a store with diagnostics on `verify` (mechanism: `Result` from
 //!   `Refresh_Store`).
 //!

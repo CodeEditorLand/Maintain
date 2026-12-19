@@ -37,7 +37,8 @@ struct Capability {
 	/// The allowed tier values for this capability.
 	Values:&'static [&'static str],
 
-	/// The value used when neither injected tiers nor the environment name one.
+	/// The value used when neither injected tiers nor the environment name
+	/// one.
 	Default:&'static str,
 }
 

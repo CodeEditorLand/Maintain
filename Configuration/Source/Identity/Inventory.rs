@@ -5,19 +5,19 @@
 //! - `Struct`: the package and repository, package-relative files and
 //!   directories, declared environment names with their class, repository
 //!   references, the absolute lockfile and recorded absent paths.
-//! - `Fn(&Path) -> Error::Result::Type<Struct>`: read the package root,
-//!   skip git-ignored entries, probe the nearest lockfile above the package,
-//!   record repository references and declare the fixed environment names.
+//! - `Fn(&Path) -> Error::Result::Type<Struct>`: read the package root, skip
+//!   git-ignored entries, probe the nearest lockfile above the package, record
+//!   repository references and declare the fixed environment names.
 //! - `MUST` declare the lockfile once: in `Files` when found or in `Absent`
-//!   when absent (mechanism: `Lockfile` probe; `Cargo.lock` skipped in the
-//!   root loop).
+//!   when absent (mechanism: `Lockfile` probe; `Cargo.lock` skipped in the root
+//!   loop).
 //! - `MUST` keep package files relative to the package and only the lockfile
 //!   absolute (mechanism: root entries use `file_name`; lockfile probe joins
 //!   from the package).
 //! - `MUST` record an empty `Repository` when the package belongs to no
 //!   repository (mechanism: `Default` fallback).
-//! - Refuses an unreadable package directory or entry (mechanism: `Result`
-//!   with `Error::Enum::IO`).
+//! - Refuses an unreadable package directory or entry (mechanism: `Result` with
+//!   `Error::Enum::IO`).
 //!
 //! ## Limits
 //!

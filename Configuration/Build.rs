@@ -4,8 +4,8 @@
 //!
 //! - `main() -> Result<(), Box<dyn std::error::Error>>`: watches the schema,
 //!   policy and manifest inputs, captures the build identity from the package
-//!   inventory, emits `LAND_BUILD_IDENTITY` and `LAND_BUILD_IDENTITY_JSON`,
-//!   and checks that the schema and manifest parse.
+//!   inventory, emits `LAND_BUILD_IDENTITY` and `LAND_BUILD_IDENTITY_JSON`, and
+//!   checks that the schema and manifest parse.
 //! - `MUST` every hashed input path is also watched: one inventory drives both
 //!   lists.
 //! - Refuses a schema artifact that does not parse when `serde_json::from_str`
@@ -15,8 +15,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not own the identity derivation; `Source/Identity/`, compiled here
-//!   by `#[path]`, owns it.
+//! - Does not own the identity derivation; `Source/Identity/`, compiled here by
+//!   `#[path]`, owns it.
 //! - Does not decide the package version; it only requires `Cargo.toml` to
 //!   state one.
 //! - Nothing at this level: capture errors propagate and fail the build.

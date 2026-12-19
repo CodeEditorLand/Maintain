@@ -4,16 +4,16 @@
 //!
 //! - `Struct`: one declared environment variable: `VarType`, `Description`,
 //!   `Values`, `Default`, `ConfigPath` and `Sensitive`, all optional.
-//! - `MUST` pin the serde keys to the shipped spellings `type`,
-//!   `description`, `values`, `default`, `config_path` and `sensitive`
-//!   (mechanism: `#[serde(rename = "...")]`).
+//! - `MUST` pin the serde keys to the shipped spellings `type`, `description`,
+//!   `values`, `default`, `config_path` and `sensitive` (mechanism:
+//!   `#[serde(rename = "...")]`).
 //!
 //! ## Limits
 //!
 //! - Does not carry a value: `Sensitive` marks a variable, it never holds the
 //!   secret.
-//! - Does not parse `Default` or validate it against `Values`: both are
-//!   strings the reader interprets.
+//! - Does not parse `Default` or validate it against `Values`: both are strings
+//!   the reader interprets.
 //! - Does not supply a default: an absent field deserialises to `None`.
 
 use serde::Deserialize;

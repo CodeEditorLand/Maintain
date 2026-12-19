@@ -6,8 +6,8 @@
 //!   TypeScript module with the `SwallowRule` interface and the `Rules` text
 //!   from `Store::Provider::Swallow_Map_Text`.
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read the provider rows
-//!   from `Target/Knowledge.redb`, validate each, render, and write
-//!   `Target` only when the text differs and `DryRun` is false.
+//!   from `Target/Knowledge.redb`, validate each, render, and write `Target`
+//!   only when the text differs and `DryRun` is false.
 //! - `MUST` validate every provider before writing (mechanism: loop over
 //!   `Providers` with `?`).
 //! - `MUST NOT` write in a dry run (mechanism: `if DryRun` early return).
@@ -16,8 +16,8 @@
 //!
 //! ## Limits
 //!
-//! - Treats an unreadable existing target as absent (mechanism: `Default`
-//!   after `read_to_string`), so it reports a change and rewrites.
+//! - Treats an unreadable existing target as absent (mechanism: `Default` after
+//!   `read_to_string`), so it reports a change and rewrites.
 //! - Does not check the result of `create_dir_all` on the parent directory.
 //! - Does not verify the generated TypeScript compiles.
 //!

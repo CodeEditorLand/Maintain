@@ -1,30 +1,27 @@
 //! # Manifest::Lock: what a `Cargo.lock` resolved, one version per name
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The highest version each package name resolved to in the lock file,
-//! keyed by name.
+//! - `Fn(LandRoot) -> Type<BBTreeMap<String, String>>`: scan `Cargo.lock` and
+//!   return the highest resolved version per package name.
+//! - `MUST` return an empty map when `Cargo.lock` is absent.
+//! - `MUST` keep the highest version by numeric release order when a name
+//!   appears more than once.
+//! - Refuses a read failure as `Enum::Manifest` carrying the path (mechanism:
+//!   `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A manifest states what a crate allows; the lock file states what the
-//! solver actually chose. A pass that widens a requirement needs the second
-//! answer to know whether the range it found is already satisfied, and a
-//! crate can appear more than once in one lock file at different versions,
-//! so the file cannot be read as a list of pairs. This module reduces it to
-//! the one answer a comparison needs.
+//! - Compares only the first three numeric parts; a prerelease or build suffix
+//!   does not affect ordering.
+//! - Scans lines matching `name = "..."` and `version = "..."`; does not parse
+//!   the lock file as TOML.
 //!
-//! ## What it refuses
+//! Because: a manifest states what a crate allows, while the lock states what
+//! the solver chose.
 //!
-//! - A missing file: a tree with no lock file yields an empty map, because an
-//!   unresolved workspace is a state the caller reports, not an error.
-//! - A duplicate: the highest version wins, decided by numeric release order,
-//!   so the answer does not depend on which block came first.
-//! - A parsed document: the file is scanned line by line, because the format's
-//!   own `[[package]]` blocks are the only structure that matters.
-//!
-//! Implementation detail: `LockFile`, `Field`, `Newer` and `Numbers` are
-//! used by `Fn` alone.
+//! Implementation detail: `LockFile`, `Field`, `Newer` and `Numbers` are used
+//! by `Fn` alone.
 
 use std::{fs, path::Path};
 
@@ -36,6 +33,11 @@ use crate::Runtime::Error::{Enum, Result::Type};
 const LockFile:&str = "Cargo.lock";
 
 /// The highest version each package name resolved to.
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` carrying the path when `Cargo.lock` exists but
+/// cannot be read.
 pub fn Fn(LandRoot:&Path) -> Type<BBTreeMap<String, String>> {
 	let At = LandRoot.join(LockFile);
 

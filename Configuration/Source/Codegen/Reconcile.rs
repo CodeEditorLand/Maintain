@@ -3,13 +3,12 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot:&Path) -> Type<bool>`: compare the Plan and the Export via
-//!   `Knowledge::Reconcile`, print the counts and every missing, stale,
-//!   failed and superseded entry, and return whether any missing, stale or
-//!   failed entry exists.
-//! - `MUST` print every entry in all four lists (mechanism: one loop per
-//!   list).
-//! - `MUST NOT` write or repair either database (mechanism: only the read
-//!   call and printing).
+//!   `Knowledge::Reconcile`, print the counts and every missing, stale, failed
+//!   and superseded entry, and return whether any missing, stale or failed
+//!   entry exists.
+//! - `MUST` print every entry in all four lists (mechanism: one loop per list).
+//! - `MUST NOT` write or repair either database (mechanism: only the read call
+//!   and printing).
 //! - Refuses a reconcile failure (mechanism: `Result` from
 //!   `Knowledge::Reconcile::Fn`).
 //!

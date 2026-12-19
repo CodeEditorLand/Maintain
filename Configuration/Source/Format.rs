@@ -6,8 +6,8 @@
 //!   `Kind::Enum`, the walk (`Tree`), the ownership table (`Dispatch`), the
 //!   generated-file fence (`Generated`), the native rules (`LineEnding`,
 //!   `Markdown`, `Blank`, `Keys`), the four program passes (`Shell`, `Rust`,
-//!   `TypeScript`, `Python`), the run (`Run`) and the report (`Show`,
-//!   `Report`, `Outcome`, `Target`).
+//!   `TypeScript`, `Python`), the run (`Run`) and the report (`Show`, `Report`,
+//!   `Outcome`, `Target`).
 //! - `MUST` route every external program through `Runtime::Command` (mechanism:
 //!   `Shell`, `Rust`, `TypeScript` and `Python` call `Command::Run::Fn`).
 //! - `MUST` hand each program a batch of paths, never one spawn per file

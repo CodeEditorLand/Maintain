@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Struct`: the resolved arguments of one inlining pass: `Path`, `Glob`,
-//!   `MaxSize` and the four switches `InlineComments`, `DryRun`, `Verbose`
-//!   and `Reformat`.
+//!   `MaxSize` and the four switches `InlineComments`, `DryRun`, `Verbose` and
+//!   `Reformat`.
 //! - `Struct::Default() -> Struct`: `Path` `.`, `Glob` from `Fallback::Glob`,
 //!   `MaxSize` from `Fallback::Size`, and every switch `false`.
 //! - `MUST` keep every field name PascalCase (mechanism: crate-level
@@ -12,8 +12,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not read a command line; `CLI::Eliminate` parses the flags and
-//!   fills this value.
+//! - Does not read a command line; `CLI::Eliminate` parses the flags and fills
+//!   this value.
 //! - Does not validate `Path`, `Glob` or `MaxSize`.
 //!
 //! Because: the transform receives this value, so one resolution decides the

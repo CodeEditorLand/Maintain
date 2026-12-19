@@ -15,8 +15,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not preserve JSON5 comments or original formatting; a changed file
-//!   is rewritten as tab-indented JSON.
+//! - Does not preserve JSON5 comments or original formatting; a changed file is
+//!   rewritten as tab-indented JSON.
 //! - Does not write when no value, sidecar entry or duplicate changed.
 //!
 //! Implementation detail: `DedupeJSON` is the recursive array dedupe `Fn`

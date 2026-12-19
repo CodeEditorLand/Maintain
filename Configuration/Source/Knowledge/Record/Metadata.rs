@@ -1,24 +1,19 @@
 //! # Knowledge::Record::Metadata: what wrote a database and what it covers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The identity of one knowledge database: the record schema it holds, the
-//! scope it belongs to, the derivation that produced it and the projection it
-//! belongs to.
+//! - `Type`: the identity of one knowledge database: record schema, scope,
+//!   derivation and projection.
+//! - `MUST` name the derivation that produced the records.
+//! - Refuses a timestamp or a path: neither field exists (mechanism: type).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A reader that opens a file without this record cannot tell a Map from a
-//! Plan, or a Plan built from one projection from a Plan built from another.
-//! The record is the file's own statement about itself, and its digest is the
-//! key the reader is opened with.
+//! - Does not reject an empty `Schema`, `Scope`, `Derivation` or `Projection`;
+//!   the caller supplies them.
 //!
-//! ## What it refuses
-//!
-//! - A timestamp: the identity of a database does not move with the clock.
-//! - A path: a checkout that moved did not become another database.
-//! - An unstated derivation: a record that cannot name what produced it is not
-//!   reusable evidence.
+//! Because: a reader that opens a file without this record cannot tell a Map
+//! from a Plan, or one projection from another.
 
 use serde::{Deserialize, Serialize};
 

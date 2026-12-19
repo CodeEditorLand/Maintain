@@ -4,16 +4,15 @@
 //!
 //! - `Fn(&Report::Struct, bool)`: print one `kind` count line per pass in
 //!   `Order`, then when `Report.Outcomes` is non-empty print `changed` and
-//!   `skipped` totals and, when `Detailed`, one `write` line per changed
-//!   path.
-//! - `MUST` print a count for all six passes in the fixed `Order`
-//!   (mechanism: loop over `Order`).
+//!   `skipped` totals and, when `Detailed`, one `write` line per changed path.
+//! - `MUST` print a count for all six passes in the fixed `Order` (mechanism:
+//!   loop over `Order`).
 //! - `MUST` name each pass with the clap value name `--Only` accepts
 //!   (mechanism: `Name` calls `to_possible_value().get_name()`).
-//! - `MUST NOT` print per-file rows when `Detailed` is false (mechanism:
-//!   `match Detailed` false arm).
-//! - Refuses a second name table or a judgement about the run (mechanism:
-//!   every line is derived from `Report` and `Kind`).
+//! - `MUST NOT` print per-file rows when `Detailed` is false (mechanism: `match
+//!   Detailed` false arm).
+//! - Refuses a second name table or a judgement about the run (mechanism: every
+//!   line is derived from `Report` and `Kind`).
 //!
 //! ## Limits
 //!

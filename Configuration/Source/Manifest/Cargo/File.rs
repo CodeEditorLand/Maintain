@@ -1,27 +1,18 @@
-//! # Manifest::CargoFile: a `Cargo.toml` split into lines and its entries
+//! # Manifest::Cargo::File: a `Cargo.toml` split into lines and its entries
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One `Cargo.toml` as the lines it was read from, plus the dependency
-//! declarations the scanner recognised in them.
+//! - `Struct`: a `Cargo.toml` as `Path`, `Lines` split on `\n`, and recognised
+//!   dependency `Entries`.
+//! - `Lines` MUST join with `\n` to reproduce the file exactly.
+//! - `Entries` MUST index lines in `Lines`.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A Cargo write has to leave every byte it did not decide alone: comments,
-//! key order, tabs, the features list beside a version, and an inline table
-//! that spans several lines. A parsed document cannot promise that, so the
-//! file is kept as the lines it was read from and a write replaces one token
-//! inside one of them. The entries are a view over those same lines, not a
-//! second copy of the file.
+//! - Does not know whether the file is a workspace root, a member or neither.
+//! - Does not parse TOML; `Entries` is a view over `Lines`.
 //!
-//! ## What it refuses
-//!
-//! - A parsed tree: a TOML round-trip would reorder and reformat, which is the
-//!   one thing a version write may not do.
-//! - A detached entry list: every entry indexes into `Lines`, so a write cannot
-//!   point at a line the file does not have.
-//! - An owner: the file does not know whether it is a workspace root, a member
-//!   or neither, because that is a question about the tree.
+//! Because: a write must leave every byte it did not decide alone.
 
 use std::path::PathBuf;
 

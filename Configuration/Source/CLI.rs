@@ -10,8 +10,8 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration-only schema index; the children own
-//!   the parser, verb enum and dispatch.
+//! - Nothing at this level: declaration-only schema index; the children own the
+//!   parser, verb enum and dispatch.
 //!
 //! Schema index: `CLI` declares the verb surface and its dispatch.
 

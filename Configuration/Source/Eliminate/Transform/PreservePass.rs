@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Working:&str, Options:&Options::Struct) -> Result::Type<Option<String>>`:
-//!   parse the working text, walk every block innermost first, inline the first
-//!   eligible binding whose read and declaration can be located by span, and
-//!   return the text after the two edits; `Ok(None)` when no binding was
-//!   eligible.
+//! - `Fn(Working:&str, Options:&Options::Struct) ->
+//!   Result::Type<Option<String>>`: parse the working text, walk every block
+//!   innermost first, inline the first eligible binding whose read and
+//!   declaration can be located by span, and return the text after the two
+//!   edits; `Ok(None)` when no binding was eligible.
 //! - `MUST` edit only the read (replaced by the initialiser's source text,
 //!   wrapped or prefixed as `Find` requires) and the declaration (removed)
 //!   (mechanism: two `Edit::Struct` values applied by `Edit::Fn`).

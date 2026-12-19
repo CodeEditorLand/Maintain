@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one menu entry naming its `Menu`, the referenced `Command`
-//!   and the optional `Group` it is placed in.
-//! - `MUST NOT` install a handler: the record has no handler field
-//!   (mechanism: type).
+//! - `Struct`: one menu entry naming its `Menu`, the referenced `Command` and
+//!   the optional `Group` it is placed in.
+//! - `MUST NOT` install a handler: the record has no handler field (mechanism:
+//!   type).
 //! - Refuses an entry without a resolvable `command.id`: `Extract` records it
 //!   in `Extraction::Unresolved` rather than inventing a command (mechanism:
 //!   `Extract`'s `Option`/`match`).

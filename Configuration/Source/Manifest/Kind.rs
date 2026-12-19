@@ -1,27 +1,21 @@
 //! # Manifest::Kind: which ecosystem owns one manifest
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A closed enum of the three dependency vocabularies the pass understands:
-//! a `Cargo.toml`, a `package.json` and a `pyproject.toml`.
+//! - `Enum`: the closed set `Cargo`, `NPM`, `Python`, each with an explicit
+//!   clap value name (`Cargo`, `NPM`, `Python`).
+//! - `MUST NOT` add a catch-all variant; an unclassified file never becomes a
+//!   manifest.
+//! - Refuses a free-form string: the ecosystem is the enum type, not a string
+//!   (mechanism: type).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Discovery finds a file by name, and every later step has to know which
-//! vocabulary that name belongs to: a Cargo section, an npm block, a Python
-//! requirement. Spelling that as a variant means the writer cannot be handed
-//! a `Cargo.toml` and asked for a `dependencies` block, and the report
-//! cannot invent a fourth word for a file it does not understand.
+//! - Does not map a file name or path to a variant; discovery decides the
+//!   `Kind`.
 //!
-//! ## What it refuses
-//!
-//! - A string: a caller that typed `"cargo"` would be a second vocabulary
-//!   beside this one.
-//! - A catch-all: there is no `Other`, so an unclassified file never becomes a
-//!   manifest and never reaches the writer.
-//! - A lowercase command value: the parser spells `Cargo`, `NPM` and `Python`
-//!   through the explicit value names, so the acronym is fully cased on the
-//!   command line as it is in the file name.
+//! Because: every later step must know which vocabulary the file's name
+//! belongs to.
 
 use clap::ValueEnum;
 

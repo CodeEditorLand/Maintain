@@ -8,23 +8,23 @@
 //! - `Scan`: what one line did: `Paren` and `Brace` deltas, the last code
 //!   character `Last`, and whether it ends inside a `Block` comment or a
 //!   `String`.
-//! - `Step(State:&mut State, Scan:&Scan)`: apply one line's deltas to the
-//!   depth state, recording the brace depth at each open parenthesis before
-//!   the line's own brace delta.
+//! - `Step(State:&mut State, Scan:&Scan)`: apply one line's deltas to the depth
+//!   state, recording the brace depth at each open parenthesis before the
+//!   line's own brace delta.
 //! - `Insert(State:&State, Last:Option<char>, Next:&str,
 //!   OpenBraceMaxDepth:usize) -> bool`: whether a blank line follows a line
 //!   that ended with `Last` before `Next`.
 //! - `Closing(Line:&str) -> bool` and `Chain(Line:&str) -> bool`: whether the
-//!   line continues the previous thought (a leading `}`, `)`, `]`, `,`, `;`
-//!   or `.`).
+//!   line continues the previous thought (a leading `}`, `)`, `]`, `,`, `;` or
+//!   `.`).
 //! - `MUST` return `false` from `Insert` when `Last` is `None`, `Next` is
 //!   blank, or `Next` starts with a closing delimiter or a chain (mechanism:
 //!   early return, `Closing`, `Chain`).
 //! - `MUST` return `true` from `Insert` after `;`, `}` or `)` only at paren
 //!   depth zero or when the brace depth exceeds the enclosing call's opening
-//!   brace depth, after `,` only at paren depth zero or at the enclosing
-//!   call's own brace depth, and after `{` only at paren depth zero and brace
-//!   depth at most `OpenBraceMaxDepth` (mechanism: `match`).
+//!   brace depth, after `,` only at paren depth zero or at the enclosing call's
+//!   own brace depth, and after `{` only at paren depth zero and brace depth at
+//!   most `OpenBraceMaxDepth` (mechanism: `match`).
 //!
 //! ## Limits
 //!

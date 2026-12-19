@@ -1,24 +1,22 @@
 //! # Knowledge::Record::Clock: which round ran, over which input, to which state
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One record per store: the round number, the input the round consumed, and
-//! the hash of the state it left behind.
+//! - `Type`: one record per store: round number, input digest, state hash and
+//!   settled count.
+//! - `MUST` record the round number counting from one.
+//! - `MUST` record the digest of the input the round consumed, empty when it
+//!   consumed none.
+//! - `MUST` record the state hash the round left behind.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The build is an automaton: every round reads the store, produces what
-//! changed, and stops when the state stops moving. That needs two things the
-//! other records cannot provide - a round counter, and the hash that says
-//! "nothing moved".
+//! - Does not reject an empty `Input`, an empty `State` or a zero `Round`; the
+//!   caller supplies them.
+//! - Does not enforce that `Settled` equals `Round`.
 //!
-//! ## What it refuses
-//!
-//! - A round without an input digest: a round that cannot name what it consumed
-//!   cannot be replayed, and a replay is the only proof the loop is a function.
-//! - A state hash without a round: a hash with no position in the sequence
-//!   cannot distinguish convergence from oscillation, which are different
-//!   outcomes.
+//! Because: the automaton needs a round counter and a state hash to tell
+//! convergence from oscillation.
 
 use serde::{Deserialize, Serialize};
 
@@ -30,6 +28,7 @@ pub const Schema:&str = "Land.Knowledge.Clock/0";
 /// One round of the automaton.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Type {
+	/// The record schema this module writes.
 	pub Schema:String,
 
 	/// Which round this is, counting from one.

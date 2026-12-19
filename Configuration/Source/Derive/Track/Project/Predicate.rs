@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the closed set of predicate forms: `Exact`, `Prefix`, `Suffix`
-//!   and `Other`.
+//! - `Enum`: the closed set of predicate forms: `Exact`, `Prefix`, `Suffix` and
+//!   `Other`.
 //! - `MUST` keep the form distinct: a prefix claim and an exact claim are not
 //!   interchangeable (mechanism: separate variants).
 //! - `MUST` record an unclassified condition as `Other` with its expression

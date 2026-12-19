@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the notarization settings of each platform; currently only
-//!   the optional `MacOS` block.
+//! - `Struct`: the notarization settings of each platform; currently only the
+//!   optional `MacOS` block.
 //! - `MUST` pin the serde key `macos` (mechanism: `#[serde(rename)]`).
 //!
 //! ## Limits

@@ -10,8 +10,8 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration-only schema index; the children own
-//!   the build transaction.
+//! - Nothing at this level: declaration-only schema index; the children own the
+//!   build transaction.
 //!
 //! Schema index: `Build` declares the pieces of one build transaction.
 

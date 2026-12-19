@@ -3,13 +3,13 @@
 //! ## Contract
 //!
 //! - `Fn(Target:&str, Stmts:&[Stmt]) -> (usize, bool, bool)`: count the reads
-//!   of `Target` in `Stmts`, and report whether a read sits inside a closure
-//!   or `async` body and whether one sits inside a loop body.
+//!   of `Target` in `Stmts`, and report whether a read sits inside a closure or
+//!   `async` body and whether one sits inside a loop body.
 //! - `Block_Shadows(Stmts:&[Stmt], Target:&str) -> bool` and
 //!   `Closure_Shadows(Closure:&ExprClosure, Target:&str) -> bool`: whether the
 //!   block's statements or the closure's parameters re-declare `Target`.
-//! - `MUST` stop counting at the first statement that re-declares `Target`
-//!   in the same block (mechanism: `IsTopLevelShadow`, `break`).
+//! - `MUST` stop counting at the first statement that re-declares `Target` in
+//!   the same block (mechanism: `IsTopLevelShadow`, `break`).
 //! - `MUST` skip an inner block or closure that re-declares `Target`
 //!   (mechanism: `Block_Shadows`, `Closure_Shadows`).
 //! - `MUST` count identifiers inside macro token streams and implicit
@@ -18,10 +18,10 @@
 //!
 //! ## Limits
 //!
-//! - Tracks bare paths and macro tokens only; a qualified path or a field
-//!   name is not a read of `Target`.
-//! - Reports loop and closure reads as flags; whether they forbid inlining
-//!   is `Eligible`'s decision.
+//! - Tracks bare paths and macro tokens only; a qualified path or a field name
+//!   is not a read of `Target`.
+//! - Reports loop and closure reads as flags; whether they forbid inlining is
+//!   `Eligible`'s decision.
 //! - Does not count a write or a borrow separately from a read.
 //!
 //! Implementation detail: `IsTopLevelShadow`, `ExprCounter`,

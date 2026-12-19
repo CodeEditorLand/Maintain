@@ -3,16 +3,16 @@
 //! ## Contract
 //!
 //! - `Struct`: one optional `HashMap<String, super::Info::Struct>` per layer:
-//!   `BuildFlags`, `BuildConfig`, `Node`, `Rust`, `Mountain`, `Tauri`,
-//!   `Apple`, `Android`, `CI`, `API` and `Other`.
+//!   `BuildFlags`, `BuildConfig`, `Node`, `Rust`, `Mountain`, `Tauri`, `Apple`,
+//!   `Android`, `CI`, `API` and `Other`.
 //! - `MUST` pin the serde keys to the shipped spellings `build_flags`,
 //!   `build_config`, `node`, `rust`, `mountain`, `tauri`, `apple`, `android`,
 //!   `ci`, `api` and `other` (mechanism: `#[serde(rename = "...")]`).
 //!
 //! ## Limits
 //!
-//! - Does not merge the layers or check that a variable appears in only one
-//!   of them.
+//! - Does not merge the layers or check that a variable appears in only one of
+//!   them.
 //! - Does not supply a default: an absent layer deserialises to `None`.
 //! - Does not read a variable or supply its runtime value;
 //!   `super::Info::Struct` describes each declared variable.

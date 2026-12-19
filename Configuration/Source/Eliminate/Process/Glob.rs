@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Pattern:&str) -> Result::Type<GlobSet>`: compile one glob pattern
-//!   into a matcher.
+//! - `Fn(Pattern:&str) -> Result::Type<GlobSet>`: compile one glob pattern into
+//!   a matcher.
 //! - `MUST` build the matcher once per run (mechanism: `Run` calls this once
 //!   before the walk).
 //! - Refuses an invalid pattern (mechanism: `Result` carrying `globset::Error`

@@ -3,13 +3,12 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares the codegen children `Contract`, `Emit`,
-//!   `Identity`, `SwallowRules`, `Product`, `Reconcile`, `Run`, `Show`,
-//!   `Sync`, `Table`, `Tier` and `Verb`; owns no definition.
+//!   `Identity`, `SwallowRules`, `Product`, `Reconcile`, `Run`, `Show`, `Sync`,
+//!   `Table`, `Tier` and `Verb`; owns no definition.
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; each child owns its own
-//!   contract.
+//! - Nothing at this level: declaration file; each child owns its own contract.
 //!
 //! Because: `--DryRun` is honoured once in `Run`, and the compiler forces a
 //! new generator to add an arm there instead of a second entry point.

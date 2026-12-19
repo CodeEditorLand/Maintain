@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot, Org, DryRun) -> Type<()>`: with `DryRun`, prints the org and
-//!   page size and returns; otherwise pages
-//!   `gh api orgs/{Org}/repos?type=forks` and prints a `REPOS_EXTRA=( ... )`
-//!   array of live forks.
+//!   page size and returns; otherwise pages `gh api
+//!   orgs/{Org}/repos?type=forks` and prints a `REPOS_EXTRA=( ... )` array of
+//!   live forks.
 //! - `MUST` filter to `fork == true` and `archived == false` through the jq
 //!   `Query`.
 //! - `MUST` stop paging only on an empty or short page; a full page always

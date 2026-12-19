@@ -1,24 +1,21 @@
 //! # Knowledge::Scope: which of the three databases a record belongs to
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The closed set of ownership scopes: the Map Maintain writes, the Plan one
-//! Element consumes, and the Export a build returns.
+//! - `Enum`: the closed set of ownership scopes: `Map`, `Plan`, `Export`.
+//! - `Enum::Text(&self) -> &'static str`: the word the database names for the
+//!   scope.
+//! - `MUST` stay a closed enum: adding a fourth scope is a variant every
+//!   `match` answers for (mechanism: `match`).
+//! - Refuses a free-form scope string (mechanism: enum type).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The three databases hold the same record shapes and answer different
-//! questions - what is known, what this Element requires, what actually
-//! happened - so a scope that could be any string would let a Plan be read as
-//! a Map and a receipt be mistaken for a requirement.
+//! - Does not map a scope to a database path; callers use `Text` and the
+//!   scope's own store.
 //!
-//! ## What it refuses
-//!
-//! - A free-form scope: the set is closed, and adding a fourth is a variant
-//!   every `match` answers for.
-//! - A synonym: `Map` is the global knowledge, `Plan` the projection, `Export`
-//!   the evidence; a second word for any of them would let two scopes claim one
-//!   database.
+//! Because: the three databases hold the same record shapes and answer
+//! different questions.
 
 /// One ownership scope of a knowledge database.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

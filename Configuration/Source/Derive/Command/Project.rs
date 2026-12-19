@@ -2,10 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Schema`: the record schema string `"Land.Command.Registration/0"`
-//!   these values are written against.
-//! - `Schema index`: declares `Contribution`, `Extraction` and
-//!   `Registration`.
+//! - `Schema`: the record schema string `"Land.Command.Registration/0"` these
+//!   values are written against.
+//! - `Schema index`: declares `Contribution`, `Extraction` and `Registration`.
 //! - Refuses a merged registration/contribution record: the two are distinct
 //!   types (mechanism: type).
 //! - Refuses a silent skip: unresolved calls are carried in

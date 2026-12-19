@@ -15,9 +15,9 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; `Parse` owns the parse,
-//!   `Extract` owns the projection, `Lower` owns the lowering vocabulary and
-//!   `Project` owns the records.
+//! - Nothing at this level: declaration file; `Parse` owns the parse, `Extract`
+//!   owns the projection, `Lower` owns the lowering vocabulary and `Project`
+//!   owns the records.
 //!
 //! Schema index: `Editor` declares the editor projection context.
 

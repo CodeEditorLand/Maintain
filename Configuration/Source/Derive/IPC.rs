@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Extract` (the operation reader), `Identity`
-//!   (the logical digest) and `Project` (the operation record).
-//! - `MUST` carry type annotations as the source's own text, not a lowered
-//!   type (mechanism: `Parameter::Type` and `Outcome::Type` are slices).
+//! - `Schema index`: declares `Extract` (the operation reader), `Identity` (the
+//!   logical digest) and `Project` (the operation record).
+//! - `MUST` carry type annotations as the source's own text, not a lowered type
+//!   (mechanism: `Parameter::Type` and `Outcome::Type` are slices).
 //! - Refuses a missing constant, class or method with `Err` naming what was
 //!   looked for (mechanism: `Result`).
 //!

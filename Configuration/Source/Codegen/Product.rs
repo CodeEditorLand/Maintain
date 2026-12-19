@@ -2,20 +2,20 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the product document as `Path`, the `Text` it was read from
-//!   and the parsed `Data`.
+//! - `Struct`: the product document as `Path`, the `Text` it was read from and
+//!   the parsed `Data`.
 //! - `MUST` keep the original text and parsed value together so an unchanged
-//!   write can be skipped and unknown keys survive a round trip (mechanism:
-//!   the three fields and `Merge`'s text comparison).
+//!   write can be skipped and unknown keys survive a round trip (mechanism: the
+//!   three fields and `Merge`'s text comparison).
 //! - `Schema index`: declares `Environment`, `Merge`, `Production` and `Read`
 //!   beside `Struct`; the children own the passes.
 //!
 //! ## Limits
 //!
-//! - Does not model a typed schema: `Data` is a generic JSON value, so a
-//!   field Land does not model is written back untouched.
-//! - Does not parse the document itself; `Read` owns the strict-JSON rule
-//!   and `Merge` owns the write.
+//! - Does not model a typed schema: `Data` is a generic JSON value, so a field
+//!   Land does not model is written back untouched.
+//! - Does not parse the document itself; `Read` owns the strict-JSON rule and
+//!   `Merge` owns the write.
 //!
 //! Because: `Element/Sky/Public/product.json` is the single source of truth
 //! for identity, and only the original text proves whether a write changed

@@ -9,8 +9,8 @@
 //! - `Type::Parse(&str) -> Option<Type>`: accept exactly 64 lowercase
 //!   hexadecimal characters, otherwise `None`.
 //! - `Type::Text(&self) -> &str`: the 64 characters.
-//! - `MUST` accept only 64 lowercase hexadecimal characters (mechanism:
-//!   `Parse` length and byte-range check; private field).
+//! - `MUST` accept only 64 lowercase hexadecimal characters (mechanism: `Parse`
+//!   length and byte-range check; private field).
 //! - Refuses a non-digest on deserialisation (mechanism: `Result` with
 //!   `serde::de::Error::custom`).
 //!

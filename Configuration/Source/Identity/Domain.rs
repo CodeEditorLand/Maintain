@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; `Name` owns the domain string
-//!   and `Question` owns the closed question set.
+//! - Nothing at this level: declaration file; `Name` owns the domain string and
+//!   `Question` owns the closed question set.
 //! - Does not hold the coverage value; `Coverage::Enum` owns it.
 
 pub mod Name;

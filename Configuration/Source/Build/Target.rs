@@ -8,8 +8,8 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration-only schema index; the children own
-//!   the platform table and detection.
+//! - Nothing at this level: declaration-only schema index; the children own the
+//!   platform table and detection.
 //!
 //! Schema index: `Target` declares the triple and the platform table.
 

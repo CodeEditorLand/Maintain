@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(Root:&Path, Matcher:&GlobSet) -> Vec<PathBuf>`: return `Root` itself
-//!   when it is a file, otherwise walk `Root` and keep every regular file
-//!   whose path relative to the root matches `Matcher`.
-//! - `MUST` prune `Target`, `target`, `node_modules`, `.git`, `Dependency`
-//!   and `Documentation` before entering them (mechanism: `Keep` as the
+//!   when it is a file, otherwise walk `Root` and keep every regular file whose
+//!   path relative to the root matches `Matcher`.
+//! - `MUST` prune `Target`, `target`, `node_modules`, `.git`, `Dependency` and
+//!   `Documentation` before entering them (mechanism: `Keep` as the
 //!   `Runtime::Walk` fence).
 //! - `MUST NOT` follow symlinks or return a directory (mechanism:
 //!   `Runtime::Walk` reads `DirEntry::file_type` and `Entry.File` filters).
@@ -15,8 +15,8 @@
 //!
 //! - A single-file `Root` is returned without testing it against `Matcher`.
 //! - A non-UTF-8 directory name is entered rather than pruned.
-//! - Does not order the result; `Runtime::Walk` returns a sorted,
-//!   de-duplicated list.
+//! - Does not order the result; `Runtime::Walk` returns a sorted, de-duplicated
+//!   list.
 //!
 //! Because: the relative path is what the glob is written against, and the
 //! walk hands every entry one; a linked tree could be walked twice or cycle.

@@ -15,8 +15,8 @@
 //!
 //! - Does not validate flag or variable values beyond clap's parsing; the
 //!   orchestration decides validity.
-//! - The directory, name and prefix defaults come from `Fallback`; the
-//!   compiler default `Rest` is stated here.
+//! - The directory, name and prefix defaults come from `Fallback`; the compiler
+//!   default `Rest` is stated here.
 //!
 //! Implementation detail: `DirEnvironmentVariable`, `NameEnvironmentVariable`,
 //! `PrefixEnvironmentVariable`, `BrowserEnvironmentVariable`,

@@ -1,24 +1,21 @@
 //! # Manifest::NPM::Write: serialise the document back to disk
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one write of a `package.json`: serialise the parsed document with
-//! tab indentation and a trailing newline, and touch the file only when the
-//! text differs from what was read.
+//! - `Fn(File) -> Type<bool>`: serialise `File.Data` with tab indentation and
+//!   one trailing newline; write only when it differs from `File.Text`,
+//!   returning whether it changed.
+//! - `MUST` render with tab indentation and a trailing newline.
+//! - Refuses a serialisation, UTF-8 or write failure as `Enum::Manifest`
+//!   (mechanism: `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A JSON rewrite is a whole-file rewrite, so the only protection against
-//! needless churn is the comparison. Keeping the renderer beside the write
-//! means one place decides the indentation the repository already uses.
+//! - Does not preserve original key order beyond what serde emits, and does not
+//!   create parent directories.
 //!
-//! ## What it refuses
-//!
-//! - A blind write: identical text is not written, and the answer says so.
-//! - A swallowed failure: a serialisation or write error is a manifest error,
-//!   never a silent success.
-//! - A different indentation: the tab is the form this tree emits, and no
-//!   caller may choose another.
+//! Because: a JSON rewrite is a whole-file rewrite, so the comparison against
+//! `File.Text` is the only guard against churn.
 //!
 //! Implementation detail: `Render` is used by `Fn` alone.
 
@@ -32,6 +29,11 @@ use crate::{
 };
 
 /// Write the file back, and report whether the text changed.
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` when serialisation, UTF-8 conversion or writing
+/// the file fails.
 pub fn Fn(File:&File::Struct) -> Type<bool> {
 	let Next = Render(&File.Data)?;
 

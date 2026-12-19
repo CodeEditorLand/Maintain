@@ -5,9 +5,9 @@
 //! - `Schema index:` declares the identity child modules and owns `Struct`.
 //! - `Struct`: the record a build states about itself, with schema, product,
 //!   version and the four domain coverages.
-//! - `MUST` keep the field declaration order canonical: `Canonical`
-//!   serialises exactly this sequence under `Declared` (mechanism:
-//!   `Canonical::Value` impl on `Struct`).
+//! - `MUST` keep the field declaration order canonical: `Canonical` serialises
+//!   exactly this sequence under `Declared` (mechanism: `Canonical::Value` impl
+//!   on `Struct`).
 //! - `MUST` state each domain as `Coverage::Enum`, so an absent domain is
 //!   `Unresolved` or `NotApplicable` rather than a missing field (mechanism:
 //!   non-optional `Coverage::Enum` fields).
@@ -17,8 +17,8 @@
 //!
 //! - Does not enforce digest validity or coverage decoding here; `Digest` and
 //!   `Coverage` own those boundaries.
-//! - Does not assemble or seal a record; `Capture` assembles and
-//!   `Fingerprint` seals.
+//! - Does not assemble or seal a record; `Capture` assembles and `Fingerprint`
+//!   seals.
 //! - Does not expose a builder or validator beyond the field values.
 //!
 //! Because: both the library (`Source/Library.rs`) and the build script

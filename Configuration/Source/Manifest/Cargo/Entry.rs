@@ -1,27 +1,22 @@
-//! # Manifest::CargoEntry: one dependency declaration of a `Cargo.toml`
+//! # Manifest::Cargo::Entry: one dependency declaration of a `Cargo.toml`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Where one Cargo dependency is declared: the section it sits under, the
-//! version it names, whether that version was already pinned, and the line
-//! it starts on.
+//! - `Struct`: one Cargo dependency declaration: `Name`, `Section`, `Version`,
+//!   `Exact` and zero-based `Line`.
+//! - `Exact` is `true` when the declared version starts with `=`; `Version` is
+//!   `None` when the declaration names none.
+//! - `Line` MUST index the declaration's starting line in the scanned
+//!   `File::Struct::Lines`.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A `Cargo.toml` declares a dependency in one of two spellings - a bare
-//! string, or an inline table with a `version` key - and a write has to
-//! reach the second one without disturbing the keys beside it. The scanner
-//! therefore records where the declaration is, not what the whole file
-//! means.
+//! - Does not parse a semantic version or validate `Version`; the string is
+//!   kept as the file holds it.
+//! - Does not rewrite the file; `SetVersion` owns the edit.
 //!
-//! ## What it refuses
-//!
-//! - A rewritten file: `Line` points at a line, so a write replaces one token
-//!   instead of re-serialising a document.
-//! - A guessed version: `Version` is empty when the declaration carries no
-//!   `version` key, and a write refuses rather than inventing one.
-//! - A semantic version: the value is the string the file holds, marker and
-//!   all, so `Exact` is a separate fact and not a parsed prefix.
+//! Because: a write must reach one version token without re-serialising the
+//! manifest.
 
 /// One dependency declaration of a `Cargo.toml`.
 #[derive(Debug, Clone)]

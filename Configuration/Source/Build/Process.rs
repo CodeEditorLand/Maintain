@@ -4,11 +4,10 @@
 //!
 //! - `Fn(&Argument::Struct) -> Result<(), Enum>`: validates the project
 //!   directory and configuration, guards `Cargo.toml` and the Tauri config,
-//!   derives the product name and bundle identifier from the flavours,
-//!   renames the manifest, reads the version, stages the Node.js sidecar,
-//!   edits the Tauri configuration, injects `LSEnvironment` on macOS, runs the
-//!   command, cleans the temporary sidecar directory and restores the guarded
-//!   files.
+//!   derives the product name and bundle identifier from the flavours, renames
+//!   the manifest, reads the version, stages the Node.js sidecar, edits the
+//!   Tauri configuration, injects `LSEnvironment` on macOS, runs the command,
+//!   cleans the temporary sidecar directory and restores the guarded files.
 //! - `MUST` each edited file has exactly one guard and is restored on drop.
 //! - `MUST` the first failure propagate and leave the guards to restore.
 //! - `MUST` forward `CargoFeatures` to a `pnpm tauri build` command only when

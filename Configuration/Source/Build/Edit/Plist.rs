@@ -4,7 +4,8 @@
 //!
 //! - `Fn(&Path, &BBTreeMap<String, String>) -> Result<bool, Enum>`: parses the
 //!   plist, replaces `LSEnvironment` with the given map, and writes canonical
-//!   XML with tab indentation and a trailing newline only when the bytes differ.
+//!   XML with tab indentation and a trailing newline only when the bytes
+//!   differ.
 //! - `MUST` replace the `LSEnvironment` dictionary, never append a duplicate.
 //! - Refuses a non-dictionary root (mechanism: `Result` with `Enum::IO`).
 //! - Refuses read, parse and write errors (mechanism: `Result` via `?` into

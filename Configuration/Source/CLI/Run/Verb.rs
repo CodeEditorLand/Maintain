@@ -4,15 +4,15 @@
 //!
 //! - `Enum`: the closed set of five development-run subcommands: `Run`,
 //!   `ListProfiles`, `ShowProfile`, `ValidateProfile` and `Resolve`.
-//! - `MUST` each variant state its `#[command(name = ...)]` and every long
-//!   flag be PascalCase.
+//! - `MUST` each variant state its `#[command(name = ...)]` and every long flag
+//!   be PascalCase.
 //! - Refuses a malformed profile in the `Run` subcommand when clap parses it
 //!   (mechanism: `value_parser = Profile::Fn`).
 //!
 //! ## Limits
 //!
-//! - Does not validate the profile names of `ShowProfile`, `ValidateProfile`
-//!   or `Resolve`; those take plain `String` arguments.
+//! - Does not validate the profile names of `ShowProfile`, `ValidateProfile` or
+//!   `Resolve`; those take plain `String` arguments.
 //! - Does not execute the subcommands; `CLI::Run::Fn` owns dispatch.
 //!
 //! Because: the subcommands are one closed enum, so the run parser and the

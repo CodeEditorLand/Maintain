@@ -8,8 +8,8 @@
 //! - `Lookup::Fn(Configuration, Name) -> Option<&Struct>`: the feature set
 //!   `Configuration.Workbench.Features` declares under `Name`, borrowed.
 //! - `MUST NOT` panic on a lookup miss: an absent `Workbench` block, an absent
-//!   `Features` map or an unknown `Name` is `None` (mechanism: `Option` and
-//!   the `match` arms).
+//!   `Features` map or an unknown `Name` is `None` (mechanism: `Option` and the
+//!   `match` arms).
 //! - `MUST` pin the serde keys to the shipped spellings `description`,
 //!   `coverage`, `complexity`, `polyfills`, `mountain_providers`,
 //!   `wind_services`, `electron_apis`, `recommended` and `recommended_for`

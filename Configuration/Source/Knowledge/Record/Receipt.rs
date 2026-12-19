@@ -1,23 +1,22 @@
 //! # Knowledge::Record::Receipt: what a generation actually produced
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One attempt, stated as a record: the operation it concerns, the artifact it
-//! wrote, how many bytes, the status, and the derivation that produced it.
+//! - `Type`: one generation attempt: schema, attempt digest, element,
+//!   projection, operation, artifact, bytes, status and evidence.
+//! - `Status` names what the attempt did: `Generated` or `Unchanged`.
+//! - `MUST` name `Artifact` relative to the Land root, not as a host path.
+//! - Refuses a timestamp or a host path field: neither exists (mechanism:
+//!   type).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A generated file on disk is not evidence that the generator succeeded: the
-//! file may be stale, partial or from another run. A receipt binds the attempt
-//! to the artifact it names, so a later epoch can tell "this was produced" from
-//! "this exists".
+//! - Does not reject an empty `Artifact` or `Evidence`, nor a `Status` outside
+//!   the two known values.
+//! - Does not record compilation; a build's result is a separate receipt.
 //!
-//! ## What it refuses
-//!
-//! - A timestamp: the record does not move with the clock.
-//! - A host path: the artifact is named relative to the Land root.
-//! - A claim about compilation: this receipt records generation, and a build's
-//!   own result is a separate receipt with a separate producer.
+//! Because: a file on disk may be stale, partial or from another run, and a
+//! receipt binds the attempt to the artifact it names.
 
 use serde::{Deserialize, Serialize};
 

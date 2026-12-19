@@ -10,8 +10,8 @@
 //! - `MUST` send at most `Batch` paths per `rustfmt` call (mechanism:
 //!   `Paths.chunks(Batch)`).
 //! - `MUST NOT` abort on a non-zero exit code: stderr is printed and the next
-//!   batch still runs (mechanism: `match Done.Code` with an empty `0` arm and
-//!   a printing `_` arm).
+//!   batch still runs (mechanism: `match Done.Code` with an empty `0` arm and a
+//!   printing `_` arm).
 //! - Refuses a program that cannot start (mechanism: `Result` from
 //!   `Command::Run::Fn` and `Pool::Async`).
 //!

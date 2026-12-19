@@ -9,8 +9,8 @@
 //! - `MUST` send at most `Batch` paths per `prettier` call (mechanism:
 //!   `Paths.chunks(Batch)`).
 //! - `MUST NOT` abort on a non-zero exit code: stderr is printed and the next
-//!   batch still runs (mechanism: `match Done.Code` with an empty `0` arm and
-//!   a printing `_` arm).
+//!   batch still runs (mechanism: `match Done.Code` with an empty `0` arm and a
+//!   printing `_` arm).
 //! - Refuses a program that cannot start (mechanism: `Result` from
 //!   `Command::Run::Fn` and `Pool::Async`).
 //!
@@ -18,8 +18,7 @@
 //!
 //! - Does not fall back to `node_modules/prettier/bin/prettier.cjs`; it runs
 //!   `prettier` from the search path.
-//! - Does not list the extensions it owns; `Dispatch` owns the extension
-//!   table.
+//! - Does not list the extensions it owns; `Dispatch` owns the extension table.
 //! - Does not format with a Rust implementation; `prettier` is the formatter.
 //!
 //! Because: one program owns the configured extension set, so splitting by

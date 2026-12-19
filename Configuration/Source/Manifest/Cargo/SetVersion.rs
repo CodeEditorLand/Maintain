@@ -1,26 +1,23 @@
 //! # Manifest::Cargo::SetVersion: write one version into one entry
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One in-place replacement: the quoted version token on the line the entry
-//! recorded, rewritten to the new version, pinned with `=` when either side
-//! asks for it.
+//! - `Fn(File, Entry, Version, Exact) -> bool`: replace the quoted version
+//!   token on `Entry.Line` with `Version`, prefixing `=` when `Exact` or
+//!   `Entry.Exact` asks for it; returns whether the token was replaced.
+//! - `MUST` replace only the recorded line and only when it holds the entry's
+//!   current quoted version.
+//! - Refuses an entry with no version (`Entry.Version` is `None`), an
+//!   out-of-range line, or a missing quoted token: returns `false` (mechanism:
+//!   `Let_Some` matches).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The scanner records a line, not a document, so the edit has to be the
-//! same shape: find the token on that line and replace it. Doing it here
-//! means the write cannot drift into re-serialising the file it was told to
-//! leave alone.
+//! - Does not add a version to an entry that had none, nor search other lines.
+//! - Does not update `Entry.Version` or `Entry.Exact` after the edit.
 //!
-//! ## What it refuses
-//!
-//! - A guessed line: when the recorded line no longer holds the quoted version,
-//!   the answer is a refusal, never a search elsewhere.
-//! - An invented version: an entry with no version is refused, so a write
-//!   cannot add one.
-//! - A silent success: the caller learns from the answer whether the token was
-//!   replaced.
+//! Because: the scanner records a line, so the edit finds the token on that
+//! line instead of re-serialising.
 
 use crate::Manifest::Cargo::{Entry, File};
 

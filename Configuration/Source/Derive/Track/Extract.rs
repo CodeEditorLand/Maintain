@@ -6,18 +6,16 @@
 //!   dispatcher at `Root` with `.rs` appended for the ordered
 //!   `Try!`/`TryDeclining!` sequence, then each `<Root>/<Name>.rs` for the
 //!   predicate its `Matches` states and the operations its `CreateEffect`
-//!   implements, returning one `Domain::Struct` per domain in dispatcher
-//!   order.
+//!   implements, returning one `Domain::Struct` per domain in dispatcher order.
 //! - `Compare(Domains:&[Domain::Struct]) -> Vec<Selection::Struct>`: for each
-//!   domain, compare the exact methods its predicate claims with the
-//!   operations its handler implements and report `Unimplemented` and
-//!   `Unclaimed`.
+//!   domain, compare the exact methods its predicate claims with the operations
+//!   its handler implements and report `Unimplemented` and `Unclaimed`.
 //! - `MUST` assign `Order` from the domain's position in the dispatcher
 //!   sequence (mechanism: enumeration index in `Fn`).
 //! - `MUST` read only the outer `match` on `MethodName` (mechanism: `Find`).
 //! - Refuses a missing dispatcher `Fn`, a missing `Try!` sequence, a missing
-//!   `Matches` or `CreateEffect`, an unreadable or unparseable file, and a
-//!   pool error (mechanism: `Result<_, Vec<String>>`).
+//!   `Matches` or `CreateEffect`, an unreadable or unparseable file, and a pool
+//!   error (mechanism: `Result<_, Vec<String>>`).
 //!
 //! ## Limits
 //!

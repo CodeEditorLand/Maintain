@@ -1,23 +1,20 @@
 //! # Manifest::Cargo::Write: put the edited lines back on disk
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one write of a `Cargo.toml`: compare the current text against the
-//! text the caller captured, and touch the file only when they differ.
+//! - `Fn(File, Original) -> Type<bool>`: write `File` only when its current
+//!   text differs from `Original`; returns whether it changed.
+//! - `MUST` leave the file untouched when the text is identical.
+//! - Refuses a write failure as `Enum::Manifest` carrying the path (mechanism:
+//!   `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A version pass opens every manifest it can see and changes very few of
-//! them. Comparing first is what keeps the tree untouched for the rest, so
-//! a review of the bump sees only the files that really moved.
+//! - Does not create parent directories or preserve file permissions beyond
+//!   `fs::write`.
 //!
-//! ## What it refuses
-//!
-//! - A blind write: identical text is not written, and the answer says so.
-//! - A swallowed failure: a write error is a manifest error carrying the path,
-//!   never a silent success.
-//! - A second renderer: the text comes from the lines, so the bytes on disk are
-//!   the bytes the editor produced.
+//! Because: a version pass opens every manifest and changes very few, so an
+//! unchanged file must not be rewritten.
 
 use std::fs;
 
@@ -27,6 +24,10 @@ use crate::{
 };
 
 /// Write the file back, and report whether the text changed.
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` carrying the path when writing the file fails.
 pub fn Fn(File:&File::Struct, Original:&str) -> Type<bool> {
 	let Next = crate::Manifest::Cargo::Text::Fn(File);
 

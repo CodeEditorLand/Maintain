@@ -16,8 +16,8 @@
 //!
 //! - Does not recompute domain digests; they arrive already taken.
 //! - Does not accept a profile in `Fn`; `Under::Fn` states another.
-//! - Does not include `Edition`, `Evaluation`, `Target` or `ArtifactRole`;
-//!   they are projections.
+//! - Does not include `Edition`, `Evaluation`, `Target` or `ArtifactRole`; they
+//!   are projections.
 //!
 //! Because: the build key is the only identity a cache or another Element
 //! may address this build by, and sealing the record keeps it independent of

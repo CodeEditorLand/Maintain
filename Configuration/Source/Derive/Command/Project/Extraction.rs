@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one module's `Registration` and `Contribution` records in
-//!   source order, plus the registrar calls in `Unresolved`.
+//! - `Struct`: one module's `Registration` and `Contribution` records in source
+//!   order, plus the registrar calls in `Unresolved`.
 //! - `MUST NOT` claim completeness: every unclassified call is listed in
 //!   `Unresolved` (mechanism: `Extract`'s `match` over registrar calls).
 //! - `MUST` keep each list in source order (mechanism: `Vec` push order).

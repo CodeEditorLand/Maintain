@@ -2,16 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one pass over one module, counting `Candidate` factory
-//!   members, `Recognized` readable members, and `Unsupported` the gap.
+//! - `Struct`: one pass over one module, counting `Candidate` factory members,
+//!   `Recognized` readable members, and `Unsupported` the gap.
 //! - `MUST` count at the member level: an unreadable member stays in
 //!   `Candidate` and is omitted from `Recognized`.
 //!
 //! ## Limits
 //!
 //! - Does not decide whether a gap matters.
-//! - Does not record a declaration count: `Candidate` is factory members, so
-//!   a missing or wrapped declaration reports `0 / 0 / 0`.
+//! - Does not record a declaration count: `Candidate` is factory members, so a
+//!   missing or wrapped declaration reports `0 / 0 / 0`.
 
 use serde::{Deserialize, Serialize};
 

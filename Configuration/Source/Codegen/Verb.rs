@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the closed set of seven codegen operations: `Product`,
-//!   `Identity`, `Sync`, `Contract`, `Reconcile`, `Tier` and `SwallowRules`.
+//! - `Enum`: the closed set of seven codegen operations: `Product`, `Identity`,
+//!   `Sync`, `Contract`, `Reconcile`, `Tier` and `SwallowRules`.
 //! - `MUST` each variant state its `#[value(name = "...")]` spelling
 //!   (mechanism: explicit attribute per variant).
 //! - Refuses a free-form operation name when clap parses the argument

@@ -2,12 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(FilePath:&Path, Options:&Options::Struct) -> Result::Type<(Stats::Struct, Option<String>)>`:
-//!   read the file, run the byte-preserving inliner (`TypeScript::Fn` for a
-//!   script extension, `Transform::Preserve::Counted` otherwise), format the
-//!   result when `Options.Reformat` is true, and write it back unless
-//!   `Options.DryRun` is true; the answer is this file's contribution and, on
-//!   a dry run, the preview text.
+//! - `Fn(FilePath:&Path, Options:&Options::Struct) ->
+//!   Result::Type<(Stats::Struct, Option<String>)>`: read the file, run the
+//!   byte-preserving inliner (`TypeScript::Fn` for a script extension,
+//!   `Transform::Preserve::Counted` otherwise), format the result when
+//!   `Options.Reformat` is true, and write it back unless `Options.DryRun` is
+//!   true; the answer is this file's contribution and, on a dry run, the
+//!   preview text.
 //! - `MUST` stamp the file path onto a parse error (mechanism: `map_err`).
 //! - `MUST NOT` print anything (mechanism: no output in this file; `Run`
 //!   prints).

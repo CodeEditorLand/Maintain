@@ -4,18 +4,18 @@
 //!
 //! - `Fn(&Path) -> Type<Vec<Target::Struct>>`: walk `LandRoot` with ignore
 //!   files read, prune `Prune` names, `Suffix` suffixes and
-//!   `Dependency/<Vendor>/Dependency/<Fork>` paths, skip generated files,
-//!   add each file's `Dispatch` pass, a `Markdown` pass for Markdown files,
-//!   and `Dos2Unix`, then sort by path.
+//!   `Dependency/<Vendor>/Dependency/<Fork>` paths, skip generated files, add
+//!   each file's `Dispatch` pass, a `Markdown` pass for Markdown files, and
+//!   `Dos2Unix`, then sort by path.
 //! - `MUST` exclude a file whose head carries the generator stamp from every
 //!   pass, including `Dos2Unix` (mechanism: `Generated::Fn` early return).
-//! - `MUST` prune `node_modules`, `Target`, `Generated`, `bin`, `dist`,
-//!   `.git` and the other `Prune` names at any depth (mechanism: `Keep` tests
-//!   the last path segment).
+//! - `MUST` prune `node_modules`, `Target`, `Generated`, `bin`, `dist`, `.git`
+//!   and the other `Prune` names at any depth (mechanism: `Keep` tests the last
+//!   path segment).
 //! - `MUST` read the tree's ignore files and walk dotfiles (mechanism:
 //!   `Request.Respect = Respect::Ignore`; no dotfile entry in `Prune`).
-//! - Refuses a `Policy::Fallback` exclude list and a `Model` rule
-//!   (mechanism: `Prune`, `Suffix`, `Vendored` and `Generated` decide).
+//! - Refuses a `Policy::Fallback` exclude list and a `Model` rule (mechanism:
+//!   `Prune`, `Suffix`, `Vendored` and `Generated` decide).
 //!
 //! ## Limits
 //!
@@ -23,8 +23,8 @@
 //!   tree.
 //! - Does not abort on one unreadable directory; the entry is skipped and the
 //!   walk continues.
-//! - Does not prune `Dependency/` by name; only the second `Dependency`
-//!   segment and below are treated as vendored.
+//! - Does not prune `Dependency/` by name; only the second `Dependency` segment
+//!   and below are treated as vendored.
 //! - Does not treat `Element/` specially; it is walked like any other source
 //!   directory.
 //! - Does not exclude projections by directory or extension; the file's own

@@ -11,8 +11,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not decide whether the file is text, generated or excluded; those
-//!   are `Generated`, `Tree` and each pass's own fence.
+//! - Does not decide whether the file is text, generated or excluded; those are
+//!   `Generated`, `Tree` and each pass's own fence.
 //! - Has no row for `Dos2Unix`; `Tree` adds the line-ending rule to every
 //!   target beside whichever formatter owns it.
 //! - Does not fall back to a default pass for an unclaimed extension.

@@ -2,15 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: scan the handler
-//!   symbols and the IPC registry tables, render the handler registry, the
-//!   Sky channel mirror, the Sky event mirror, the channel mirror, the route
-//!   mirror, the define mirror and the stub mirror, write them unless
-//!   `DryRun`, and return whether any changed.
-//! - `MUST` derive each wire and channel name once from the single source
-//!   table (mechanism: `ScanRows` with the declared aliases).
-//! - `MUST` fail on an unreadable source file or an empty scan rather than
-//!   skip it (mechanism: `fs::read_to_string` and empty-row check mapped to
+//! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: scan the handler symbols
+//!   and the IPC registry tables, render the handler registry, the Sky channel
+//!   mirror, the Sky event mirror, the channel mirror, the route mirror, the
+//!   define mirror and the stub mirror, write them unless `DryRun`, and return
+//!   whether any changed.
+//! - `MUST` derive each wire and channel name once from the single source table
+//!   (mechanism: `ScanRows` with the declared aliases).
+//! - `MUST` fail on an unreadable source file or an empty scan rather than skip
+//!   it (mechanism: `fs::read_to_string` and empty-row check mapped to
 //!   `Enum::Manifest`).
 //! - `MUST` print every channel with emitters but no listener, or a listener
 //!   but no emitter, as a warning without dropping it (mechanism: `Warn`).

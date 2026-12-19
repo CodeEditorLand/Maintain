@@ -9,25 +9,25 @@
 //!   coverage.
 //! - `MUST` ask `Lookup` only for names declared in `Inventory.Environment`
 //!   (mechanism: `Declared` is the only call site).
-//! - `MUST` name the five unobserved inputs in `Unresolved` and derive
-//!   coverage from that list (mechanism: `Unresolved` constant; `match
+//! - `MUST` name the five unobserved inputs in `Unresolved` and derive coverage
+//!   from that list (mechanism: `Unresolved` constant; `match
 //!   Value.Unresolved.is_empty()`).
 //! - `MUST` refuse a missing or undeclared required variable (mechanism:
 //!   `Result` with `Error::Enum::Refused`).
-//! - `MUST` run `RUSTC` (default `rustc`) with `-vV` and refuse a spawn
-//!   failure or a missing release line (mechanism: `Result` with
+//! - `MUST` run `RUSTC` (default `rustc`) with `-vV` and refuse a spawn failure
+//!   or a missing release line (mechanism: `Result` with
 //!   `Error::Enum::Command`).
 //! - Refuses the environment at large: only named variables are asked for
 //!   (mechanism: `Lookup` calls in `Declared`).
 //!
 //! ## Limits
 //!
-//! - Does not observe `linker`, `lto`, `codegen-units`, the native toolchain
-//!   or generated sources; it names them in `Unresolved`.
+//! - Does not observe `linker`, `lto`, `codegen-units`, the native toolchain or
+//!   generated sources; it names them in `Unresolved`.
 //! - Does not default a missing required variable; optional rustflags and
 //!   `RUSTC` fall back to empty and `rustc`.
-//! - Does not require a commit hash in `rustc -vV`; an empty commit leaves
-//!   the release string.
+//! - Does not require a commit hash in `rustc -vV`; an empty commit leaves the
+//!   release string.
 //!
 //! Because: Cargo knows the configuration and the build script does not, so
 //! the reader states what Cargo says and names what it cannot see.

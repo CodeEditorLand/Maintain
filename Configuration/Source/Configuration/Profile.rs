@@ -12,8 +12,8 @@
 //!
 //! - Does not store a build command: `Configuration::Build` reads
 //!   `Configuration.BuildCommands`.
-//! - Does not store aliases: `Configuration::CLI::Struct::ProfileAliases`
-//!   owns them.
+//! - Does not store aliases: `Configuration::CLI::Struct::ProfileAliases` owns
+//!   them.
 //! - Does not supply defaults: an absent field deserialises to `None`.
 
 use std::collections::HashMap;

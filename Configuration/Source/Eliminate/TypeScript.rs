@@ -5,16 +5,16 @@
 //! - `Fn(Source:&str, FilePath:&str, Options:&Options::Struct) ->
 //!   Result::Type<(Option<String>, usize)>`: parse one script file with OXC,
 //!   resolve every symbol through the semantic model, and inline the first
-//!   eligible `const`/`let` declaration per pass until none is left; return
-//!   the new text and how many bindings moved, or `(None, 0)`.
+//!   eligible `const`/`let` declaration per pass until none is left; return the
+//!   new text and how many bindings moved, or `(None, 0)`.
 //! - `MUST` inline only a binding that is not mutated, declared with a
 //!   `BindingIdentifier`, has an initialiser, has exactly one resolved
 //!   reference that is a read and not a write or type reference, is not
 //!   exported, passes `Safe`, fits `Options.MaxSize` and, unless
 //!   `Options.InlineComments` is set, has no leading comment (mechanism:
 //!   `continue` guards).
-//! - `MUST` keep an impure initialiser out of a loop, closure or function
-//!   body below the declaration (mechanism: `Pure`, `Escapes`).
+//! - `MUST` keep an impure initialiser out of a loop, closure or function body
+//!   below the declaration (mechanism: `Pure`, `Escapes`).
 //! - `MUST` accept a candidate only when the type checker, where it runs on
 //!   both texts, reports no error code with a higher count than the original
 //!   had (mechanism: `Validate`, `match`).

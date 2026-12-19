@@ -12,8 +12,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not write when old equals current or when no listed field matches
-//!   the old name; a missing name is only reported as a warning.
+//! - Does not write when old equals current or when no listed field matches the
+//!   old name; a missing name is only reported as a warning.
 //! - Does not rename occurrences outside the listed sections.
 //!
 //! Because: `toml_edit` preserves the untouched document byte-for-byte.

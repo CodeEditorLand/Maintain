@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the six passes `--Only` selects from, each with its CLI and
-//!   report word: `Shell`, `Rust`, `Prettier`, `Python`, `Markdown` and
-//!   `Dos2Unix` (mechanism: `#[value(name = "...")]` on every variant).
-//! - `MUST` stay a closed set with no catch-all variant (mechanism: `enum`
-//!   with no `Other`).
+//! - `Enum`: the six passes `--Only` selects from, each with its CLI and report
+//!   word: `Shell`, `Rust`, `Prettier`, `Python`, `Markdown` and `Dos2Unix`
+//!   (mechanism: `#[value(name = "...")]` on every variant).
+//! - `MUST` stay a closed set with no catch-all variant (mechanism: `enum` with
+//!   no `Other`).
 //!
 //! ## Limits
 //!

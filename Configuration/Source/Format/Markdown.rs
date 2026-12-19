@@ -8,12 +8,12 @@
 //! - `MUST` pad every cell to the widest cell in its column, never narrower
 //!   than three dashes, and keep the author's alignment colons (mechanism:
 //!   `Reflow`, `Ruler`).
-//! - `MUST` treat a bar behind a backslash or inside a code span as part of
-//!   the cell (mechanism: `Cells`).
+//! - `MUST` treat a bar behind a backslash or inside a code span as part of the
+//!   cell (mechanism: `Cells`).
 //! - `MUST` leave a ragged row (cell count differs from the header) as authored
 //!   (mechanism: `Row.len() != Marker.len()`).
-//! - `MUST` keep every character reference as written and emit only the em
-//!   quad as `&#x2001;` (mechanism: `Emit`).
+//! - `MUST` keep every character reference as written and emit only the em quad
+//!   as `&#x2001;` (mechanism: `Emit`).
 //! - Refuses a file that is not UTF-8 by reporting it skipped (mechanism:
 //!   `from_utf8`, `Done`).
 //!

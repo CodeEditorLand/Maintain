@@ -1,24 +1,23 @@
 //! # Knowledge::Record: the record families the tables store
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One module per record family. A family is a struct with a declaration
-//! order, because its canonical bytes are its identity.
+//! - `Schema`: the schema name `"Land.Knowledge.Metadata/0"` for metadata
+//!   records.
+//! - `ReceiptSchema`: the schema name `"Land.Knowledge.Receipt/0"` for receipt
+//!   records.
+//! - `MUST` declare each record family as a struct with a fixed declaration
+//!   order, because its canonical bytes are its identity.
+//! - Refuses a map-shaped record: key order would become part of the identity
+//!   (mechanism: struct declaration order and `Canonical::Value`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A record that is a map, a tuple or a builder has no canonical order, and a
-//! digest over it would move when the serializer changed rather than when the
-//! record did. Naming each family as a struct is what makes the bytes a
-//! function of the schema.
+//! - Only strings, integers and nested records can be canonicalised; a field
+//!   this context cannot canonicalise is not supported.
 //!
-//! ## What it refuses
-//!
-//! - A record that is a map: key order would become part of the identity.
-//! - A record that is only a table row: the struct is the schema, the table is
-//!   where it is stored.
-//! - A field this context cannot canonicalise: strings, integers and nested
-//!   records only.
+//! Because: a digest over an unordered map would move when the serializer
+//! changed rather than when the record did.
 //!
 //! Schema index: `Record` declares the families.
 

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Extract` (the registration reader) and
-//!   `Project` (the registration and receipt records).
+//! - `Schema index`: declares `Extract` (the registration reader) and `Project`
+//!   (the registration and receipt records).
 //! - `MUST` read registrations without interpreting the implementation behind
 //!   them (mechanism: `Extract` reads callee and argument names only).
 //! - Refuses a behavioural description and a runtime claim: a registration

@@ -3,13 +3,11 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot:&Path) -> Type<BBTreeMap<String, String>>`: resolve the
-//!   `.env.Land*` environment with the production answer from
-//!   `Production::Fn`.
+//!   `.env.Land*` environment with the production answer from `Production::Fn`.
 //! - `WithProduction(LandRoot:&Path, Release:bool) -> Type<BBTreeMap<String,
 //!   String>>`: resolve the same set with an explicit production answer.
-//! - `MUST` let a caller variable win only for `Tier*`, `Product*`,
-//!   `Network*` and the keys in `Caller` (mechanism: `CallerKey` passed to
-//!   `Resolve_Map`).
+//! - `MUST` let a caller variable win only for `Tier*`, `Product*`, `Network*`
+//!   and the keys in `Caller` (mechanism: `CallerKey` passed to `Resolve_Map`).
 //! - Refuses a malformed environment file or a value needing shell expansion
 //!   (mechanism: `Resolve_Map` error mapped to `Enum::Refused`).
 //!
@@ -18,8 +16,8 @@
 //! - Does not parse or order `.env.Land*` files itself;
 //!   `Connective::Environment::Resolve_Map` owns the file order and strict
 //!   parser.
-//! - Does not evaluate shell expansion; a `$` or backtick outside single
-//!   quotes is refused by `Resolve_Map`.
+//! - Does not evaluate shell expansion; a `$` or backtick outside single quotes
+//!   is refused by `Resolve_Map`.
 //!
 //! Implementation detail: the file order and strict parser live in
 //! `Connective::Environment::Resolve_Map`; this module keeps only the product

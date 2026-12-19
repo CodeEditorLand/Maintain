@@ -7,14 +7,13 @@
 //!   files, run `File::Fn` on each over `Runtime::Pool::Each`, print the
 //!   per-file `--Verbose` lines and dry-run previews in discovery order, and
 //!   return the summed totals.
-//! - `MUST` process every collected path and count it once (mechanism: `zip`
-//!   of `Files` with the pool results).
+//! - `MUST` process every collected path and count it once (mechanism: `zip` of
+//!   `Files` with the pool results).
 //! - `MUST` report the first failure in discovery order (mechanism:
 //!   `Pool::Each`).
 //! - `MUST NOT` let a worker print; this module owns the output order
 //!   (mechanism: `File::Fn` prints nothing).
-//! - Refuses an invalid pattern and any per-file failure (mechanism:
-//!   `Result`).
+//! - Refuses an invalid pattern and any per-file failure (mechanism: `Result`).
 //!
 //! ## Limits
 //!

@@ -12,13 +12,13 @@
 //!   arena appears here (mechanism: `String`/`Vec` fields).
 //! - `MUST NOT` omit a member silently: a refused member keeps its place with
 //!   `Unsupported` set (mechanism: `Operation::Unsupported`).
-//! - `MUST` record a TypeScript `number` decision and any interface collapse
-//!   in `Diagnostic::Note` (mechanism: `Extract`'s notes).
+//! - `MUST` record a TypeScript `number` decision and any interface collapse in
+//!   `Diagnostic::Note` (mechanism: `Extract`'s notes).
 //!
 //! ## Limits
 //!
-//! - Does not provide the consumer's reading types: consumers declare their
-//!   own and rely on the wire format's bytes.
+//! - Does not provide the consumer's reading types: consumers declare their own
+//!   and rely on the wire format's bytes.
 //! - Does not resolve types: fields and parameters carry the names `Extract`
 //!   declared.
 //! - Does not include a separate kind discriminator between a class and an

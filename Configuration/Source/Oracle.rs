@@ -1,60 +1,45 @@
 //! # Oracle: the declaration surface of upstream source, read from pinned text
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Report` is what one source module declares: every top-level interface,
-//! class, enum, type alias, function and object-literal binding, with the
-//! members each carries - its own plus every member inherited from a base
-//! declared in the same file. It also records the proxy identifiers a module
-//! binds, the modules it imports, and the names it exports. Every declaration
-//! carries `Evidence`: the file's SHA-256, the UTF-8 byte range of the
-//! declaration, its line range, and the SHA-256 of the exact bytes that range
-//! covers.
+//! - `Fn(Text, Path, Revision) -> Result<Report, String>`: parse one source
+//!   module with OXC and report its top-level declarations, members (declared
+//!   plus same-file inherited), proxies, imports, exports and unresolved items.
+//! - `Tree(Source) -> Corpus`: run `Fn` over every module a `Source` exposes,
+//!   recording skipped files and ignored extensions.
+//! - `Source`: a pinned source of module paths and bytes, labelled with one
+//!   revision.
+//! - `Working`: a working-tree source labelled with a caller-asserted revision.
+//! - `Git`: a source pinned to a 40-character commit ID in a Git repository.
+//! - `MUST` record `Evidence` for every declaration and member: source SHA-256,
+//!   byte range, line range and span SHA-256.
+//! - `MUST` return parse diagnostics instead of a partial report (mechanism:
+//!   `Result`).
+//! - Refuses an unsupported extension (`.vue`, etc.): `LanguageOf` returns an
+//!   error (mechanism: `Result`).
+//! - Refuses a top-level interface or class declared twice in one file
+//!   (mechanism: `Result`).
+//! - Refuses a heritage clause whose base is not declared in the same file:
+//!   named in `Unresolved` (mechanism: `match`).
+//! - Refuses a class `extends` expression that is not a bare identifier: named
+//!   in `Unresolved` (mechanism: `match`).
 //!
-//! `Tree` runs `Fn` over every source file under a root and answers a `Corpus`,
-//! so any Element can point this at the whole upstream checkout rather than at
-//! one hand-picked module.
+//! ## Limits
 //!
-//! ## Why it exists
+//! - Does not resolve imports or heritage across module boundaries; such names
+//!   are listed in `Unresolved` or `Demands`.
+//! - Does not infer a missing type annotation; records `Type: None`.
+//! - Records a top-level `const` only when it binds an object literal.
+//! - Does not report reachability: a declared operation that is never called is
+//!   still declared.
+//! - Does not treat a `Report` or `Corpus` as a Plan or as a qualification.
 //!
-//! Maintain has to know what an upstream module declares before it can judge a
-//! Land realization against it, and a name list is not a requirement. Reading a
-//! checkout by hand is what this programme exists to stop doing, and matching
-//! declarations by spelling is how an obligation quietly disappears. `Fn`
-//! answers with spans, so a consumer re-reads the bytes and checks the claim
-//! instead of trusting it.
+//! Because: a name list is not a requirement; spans let a consumer re-read
+//! and verify the claim.
 //!
-//! The protocol-specific shape this replaced knew two hardcoded context names
-//! and read interface methods only. The upstream protocol module declares 172
-//! proxies, but a checkout declares declarations by the tens of thousands
-//! across interfaces, classes and enums, and every Element needs a different
-//! slice of them. So the unit here is the module, not the protocol: a proxy
-//! binding is a facet of the report, never its subject.
-//!
-//! ## What it refuses
-//!
-//! - A source that does not parse: the diagnostics are returned, never a
-//!   partial report. `Tree` records such a file in `Skipped` with its reason,
-//!   so a corpus never silently omits a module.
-//! - An unsupported extension: refused rather than guessed. A `.vue` file is
-//!   not TypeScript, and treating it as one invents declarations.
-//! - A name declared twice at top level in the same kind: refused as ambiguous
-//!   rather than taking the first declaration.
-//! - A heritage clause whose base is declared in another file: named in
-//!   `Unresolved` and left unresolved, because resolving it by spelling is the
-//!   guess this module exists to prevent.
-//! - A class `extends` expression that is not a bare identifier: named in
-//!   `Unresolved` rather than recorded as a heritage name.
-//!
-//! Implementation detail: the text is parsed once and dropped inside `Fn`, so
-//! the report owns only strings and numbers and nothing borrows the allocator.
-//! A member without a type annotation is recorded with `Type: None` rather than
-//! inferred - an inferred type is a claim about semantics, which this module
-//! does not make. A top-level `const` is recorded only when it binds an object
-//! literal, because a scalar binding is not a structural declaration and
-//! recording every one would bury the surface in noise. `Tree` answers the
-//! declaration surface, not reachability: a declared operation that is never
-//! called is still declared.
+//! Cohesive mechanism: the report schema types, `Fn`, `Tree` and the `Source`
+//! implementations form one declaration-surface mechanism; splitting the
+//! schema types would weaken the contract.
 
 use std::{
 	path::{Path, PathBuf},
@@ -116,34 +101,47 @@ const Pruned:&[&str] = &[
 /// A declaration's position in a pinned source, and the digest of its bytes.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Evidence {
+	/// The source revision the bytes belong to.
 	pub Revision:String,
 
+	/// The source path, relative to the source origin.
 	pub Path:String,
 
+	/// SHA-256 of the whole source file.
 	pub SourceSha256:String,
 
+	/// Start byte offset of the declaration span.
 	pub StartByte:u32,
 
+	/// End byte offset (exclusive) of the declaration span.
 	pub EndByte:u32,
 
+	/// One-based start line of the span.
 	pub StartLine:u32,
 
+	/// One-based end line of the span.
 	pub EndLine:u32,
 
+	/// SHA-256 of the exact bytes in the span.
 	pub SpanSha256:String,
 }
 
 /// One parameter of a declared callable.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Parameter {
+	/// The parameter name, or its source text for a non-identifier pattern.
 	pub Name:String,
 
+	/// The declared type text, or `None` when unannotated.
 	pub Type:Option<String>,
 
+	/// Whether the parameter is marked optional.
 	pub Optional:bool,
 
+	/// Whether this is the rest parameter.
 	pub Rest:bool,
 
+	/// The default-value text, or `None` when absent.
 	pub Default:Option<String>,
 }
 
@@ -160,57 +158,76 @@ pub enum Coverage {
 /// What kind of declaration a top-level statement is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub enum Kind {
+	/// An interface declaration.
 	Interface,
 
+	/// A class declaration.
 	Class,
 
+	/// An enum declaration.
 	Enum,
 
+	/// A type alias declaration.
 	TypeAlias,
 
+	/// A function declaration.
 	Function,
 
+	/// A variable declaration binding an object literal.
 	Variable,
 }
 
 /// What kind of member a declaration carries.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub enum MemberKind {
+	/// A method or function signature.
 	Method,
 
+	/// A class constructor.
 	Constructor,
 
+	/// A property or object-literal member.
 	Property,
 
+	/// An enum member.
 	EnumMember,
 }
 
 /// One member of a declaration.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Member {
+	/// The member name.
 	pub Name:String,
 
+	/// What kind of member it is.
 	pub Kind:MemberKind,
 
+	/// The parameters, empty for a non-callable member.
 	pub Parameters:Vec<Parameter>,
 
 	/// The return type, the property type, or the enum initialiser text.
 	pub Type:Option<String>,
 
+	/// Whether the member is marked optional.
 	pub Optional:bool,
 
+	/// Whether the member is marked static.
 	pub Static:bool,
 
+	/// Whether the member is declared here or inherited.
 	pub Coverage:Coverage,
 
+	/// The member's source span and digest.
 	pub Evidence:Evidence,
 }
 
 /// One top-level declaration.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Declaration {
+	/// What kind of declaration it is.
 	pub Kind:Kind,
 
+	/// The declared name.
 	pub Name:String,
 
 	/// Direct heritage names, in declaration order.
@@ -219,8 +236,10 @@ pub struct Declaration {
 	/// The aliased type text, for a type alias. `None` otherwise.
 	pub Target:Option<String>,
 
+	/// The members carried by the declaration.
 	pub Members:Vec<Member>,
 
+	/// The declaration's source span and digest.
 	pub Evidence:Evidence,
 }
 
@@ -230,59 +249,80 @@ pub struct Proxy {
 	/// The object binding the proxy, when it sits in an object literal.
 	pub Context:String,
 
+	/// The object property name holding the proxy.
 	pub Property:String,
 
+	/// The proxy identifier name.
 	pub Proxy:String,
 
+	/// The proxy shape type argument.
 	pub Shape:String,
 
+	/// The proxy call's source span and digest.
 	pub Evidence:Evidence,
 }
 
 /// One imported module and the names taken from it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Import {
+	/// The module specifier string.
 	pub Specifier:String,
 
+	/// The imported names; defaults are `default:<name>` and namespaces
+	/// `*:<name>`.
 	pub Names:Vec<String>,
 
+	/// Whether the import is type-only.
 	pub TypeOnly:bool,
 }
 
 /// Everything one module declares.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Report {
+	/// The report schema name.
 	pub Schema:String,
 
+	/// The source revision the report belongs to.
 	pub Revision:String,
 
+	/// What the report observed.
 	pub Status:String,
 
+	/// The module path as the source named it.
 	pub Path:String,
 
+	/// The language name (`typescript` or `javascript`).
 	pub Language:String,
 
+	/// SHA-256 of the whole module text.
 	pub SourceSha256:String,
 
+	/// The top-level declarations found.
 	pub Declarations:Vec<Declaration>,
 
+	/// The `createProxyIdentifier` bindings found.
 	pub Proxies:Vec<Proxy>,
 
+	/// The module imports found.
 	pub Imports:Vec<Import>,
 
+	/// The exported names found.
 	pub Exports:Vec<String>,
 
 	/// What could not be resolved, named rather than described.
 	pub Unresolved:Vec<String>,
 
+	/// Open obligations the report does not resolve.
 	pub Demands:Vec<String>,
 }
 
 /// A file a corpus scan did not report.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Skip {
+	/// The path the source named.
 	pub Path:String,
 
+	/// Why the file was not reported.
 	pub Reason:String,
 }
 
@@ -292,10 +332,13 @@ pub struct Corpus {
 	/// Where the bytes came from, as the source names itself.
 	pub Origin:String,
 
+	/// The source revision the corpus belongs to.
 	pub Revision:String,
 
+	/// The modules reported.
 	pub Modules:Vec<Report>,
 
+	/// Files that could not be read or parsed, with reasons.
 	pub Skipped:Vec<Skip>,
 
 	/// Files that are not source at all, counted by extension. A `.json` is
@@ -303,6 +346,7 @@ pub struct Corpus {
 	/// list mean "these modules could not be read".
 	pub Ignored:BBTreeMap<String, usize>,
 
+	/// Open obligations the corpus does not resolve.
 	pub Demands:Vec<String>,
 }
 
@@ -364,6 +408,11 @@ enum Node<'a, 'b> {
 }
 
 /// Read one source module and answer what it declares.
+///
+/// # Errors
+///
+/// Returns an error for an unsupported extension, for any parse diagnostic, or
+/// for a top-level interface or class declared twice in the same file.
 pub fn Fn(Text:&str, Path:&str, Revision:&str) -> Result<Report, String> {
 	let Language = LanguageOf(Path)?;
 
@@ -594,9 +643,17 @@ pub trait Source {
 	/// Sorted, because directory traversal order is not a canonical identity: a
 	/// corpus that varied with the filesystem would make a record's position
 	/// depend on the machine that produced it.
+	///
+	/// # Errors
+	///
+	/// Returns an error when the source cannot enumerate its paths.
 	fn Paths(&self) -> Result<Vec<String>, String>;
 
 	/// The exact bytes at one path.
+	///
+	/// # Errors
+	///
+	/// Returns an error when the path cannot be read from the source.
 	fn Read(&self, Path:&str) -> Result<String, String>;
 }
 
@@ -607,8 +664,10 @@ pub trait Source {
 /// the pin to be a fact acquires the bytes from Git and supplies its own
 /// `Source`; this type exists so a developer scan can still be labelled.
 pub struct Working {
+	/// The working-tree root.
 	pub Root:PathBuf,
 
+	/// The revision label the caller asserts.
 	pub Label:String,
 }
 
@@ -686,6 +745,12 @@ pub struct Git {
 
 impl Git {
 	/// Open one commit. The revision must be a full commit ID present here.
+	///
+	/// # Errors
+	///
+	/// Returns an error when `Revision` is not a 40-character hex ID, when
+	/// `Root` is not a Git repository, when the commit is absent, or when its
+	/// tree cannot be read.
 	pub fn Open(Root:&Path, Revision:&str) -> Result<Self, String> {
 		match Revision.len() == 40
 			&& Revision.bytes().all(|Byte| Byte.is_ascii_hexdigit())

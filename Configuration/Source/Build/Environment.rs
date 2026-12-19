@@ -9,8 +9,8 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration-only schema index; the children own
-//!   the collector and the variable name.
+//! - Nothing at this level: declaration-only schema index; the children own the
+//!   collector and the variable name.
 //!
 //! Schema index: `Environment` declares the bundle environment.
 

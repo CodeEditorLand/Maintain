@@ -1,37 +1,25 @@
 //! # Manifest::NPM::SetVersion: write one specifier into one declaration
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One edit of the parsed document: the specifier of one package inside one
-//! dependency block, replaced in place.
+//! - `Fn(File, Group, Name, Version) -> bool`: replace the string value at
+//!   `Data[Group][Name]` with `Version`; returns whether the slot existed.
+//! - `MUST` write only into an existing package inside an existing object
+//!   block.
+//! - Refuses a missing or non-object block and a missing package: returns
+//!   `false` (mechanism: `match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The document is already parsed, so the edit is a slot assignment rather
-//! than a text search. Keeping it here means the write cannot add a block
-//! or a package that the file did not already declare.
+//! - Does not create a block or a package, and does not serialise the file.
 //!
-//! ## What it refuses
-//!
-//! - A new declaration: the package must already exist in the block, or the
-//!   answer is a refusal.
-//! - A missing block: a group the file does not carry is refused, never
-//!   created.
-//! - A non-object block: a block that is not a JSON object is refused, so a
-//!   malformed manifest is reported rather than rewritten.
+//! Because: the document is already parsed, so the edit is a slot assignment
+//! rather than a text search.
 
 use crate::Manifest::NPM::File;
 
 /// Write one version into one declaration, or refuse when it is absent.
-pub fn Fn(
-	File:&mut File::Struct,
-
-	Group:&str,
-
-	Name:&str,
-
-	Version:&str,
-) -> bool {
+pub fn Fn(File:&mut File::Struct, Group:&str, Name:&str, Version:&str) -> bool {
 	let Block = match File.Data.get_mut(Group) {
 		Some(serde_json::Value::Object(Block)) => Block,
 

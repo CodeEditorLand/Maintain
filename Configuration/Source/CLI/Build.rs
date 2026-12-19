@@ -3,13 +3,13 @@
 //! ## Contract
 //!
 //! - `Struct`: clap parser for a configuration-driven build: subcommand,
-//!   profile, configuration path, global overrides (`Workbench`,
-//!   `NodeVersion`, `Environment`, `Dependency`, repeatable `Env`), `DryRun`,
-//!   `Verbose`, `MergeEnvironment` and passthrough `BuildArgs`.
+//!   profile, configuration path, global overrides (`Workbench`, `NodeVersion`,
+//!   `Environment`, `Dependency`, repeatable `Env`), `DryRun`, `Verbose`,
+//!   `MergeEnvironment` and passthrough `BuildArgs`.
 //! - `Enum`: the five subcommands `Build`, `ListProfiles`, `ShowProfile`,
 //!   `ValidateProfile` and `Resolve`.
-//! - `MUST` every long flag and command name be written out in PascalCase;
-//!   no `rename_all`.
+//! - `MUST` every long flag and command name be written out in PascalCase; no
+//!   `rename_all`.
 //! - Refuses an invalid `--Profile` when `Configuration::Parse::Profile::Fn`
 //!   returns `Err` (mechanism: clap `value_parser`).
 //!
@@ -17,8 +17,8 @@
 //!
 //! - Does not execute a build; `Build::CLI::Fn` owns dispatch.
 //! - Does not validate the `ShowProfile`, `ValidateProfile` or `Resolve`
-//!   profile strings at parse time; only the root `--Profile` and
-//!   `Build --Profile` use `Profile::Fn`.
+//!   profile strings at parse time; only the root `--Profile` and `Build
+//!   --Profile` use `Profile::Fn`.
 //!
 //! Cohesive mechanism: `Struct` and `Enum` are the parser and its subcommand
 //! set; the flags and the subcommands they qualify stay in one file.

@@ -1,26 +1,22 @@
 //! # Manifest::Bare: the plain version a requirement names
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one form a manifest requirement and a lock entry share: `1.2.3` read
-//! out of `^1.2.3`, `=1.2.3` or `v1.2.3`, and none read out of a range.
+//! - `Fn(Version) -> Option<String>`: strip a leading `=`, `~`, `^` or `v` and
+//!   return the plain version when it is `major.minor.patch` with an optional
+//!   release tail.
+//! - `MUST` return `None` for a range, a partial version or any string that is
+//!   not three numeric parts.
+//! - Refuses a range (`>=1.2.3`, `1.2.x`, `*`, `latest`): returns `None`
+//!   (mechanism: `Numeric` match).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A manifest and a lock file spell the same version differently: the
-//! manifest says `^1.2.3` or `=1.2.3`, the lock says `1.2.3`. Comparing the
-//! two, or deciding whether a requirement has already moved, needs the one
-//! form they share. This module is that translation, and it is the only
-//! place the marker vocabulary is read.
+//! - Does not normalise the version or validate that the release tail is
+//!   meaningful.
+//! - Does not accept build metadata after `+`.
 //!
-//! ## What it refuses
-//!
-//! - A range: `>=1.2.3`, `1.2.x`, `*` and `latest` name no single version, so
-//!   the answer is none rather than the first number found.
-//! - A partial version: `1.2` is not a release, and treating it as one would
-//!   compare unequal things.
-//! - A guess: an unparseable string yields none, so a caller reports it instead
-//!   of writing something the manifest never meant.
+//! Because: a manifest and a lock file spell the same version differently.
 //!
 //! Implementation detail: `Numeric`, `Digits` and `Release` are used by `Fn`
 //! alone.

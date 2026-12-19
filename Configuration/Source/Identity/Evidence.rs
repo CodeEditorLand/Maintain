@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the readable values a capture read: `Snapshot`,
-//!   `Configuration` and `Lock`, each optional.
+//! - `Struct`: the readable values a capture read: `Snapshot`, `Configuration`
+//!   and `Lock`, each optional.
 //! - `MUST` keep an absent domain as `None` rather than an empty value
 //!   (mechanism: `Option` fields).
 //! - Refuses a digest in place of a value and a timestamp (mechanism: field
@@ -12,8 +12,8 @@
 //! ## Limits
 //!
 //! - Does not guarantee any value is present; each `Option` may be `None`.
-//! - Does not re-derive or verify a digest; the evidence is returned beside
-//!   the record.
+//! - Does not re-derive or verify a digest; the evidence is returned beside the
+//!   record.
 //! - Does not record the checkout path; the lockfile path is the only path it
 //!   carries.
 //!

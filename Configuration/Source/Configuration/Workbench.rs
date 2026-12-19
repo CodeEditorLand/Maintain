@@ -2,9 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the workbench settings: `Default`, `Available` and
-//!   `Features`, all optional; `Features` maps a workbench type to its
-//!   `Feature::Struct`.
+//! - `Struct`: the workbench settings: `Default`, `Available` and `Features`,
+//!   all optional; `Features` maps a workbench type to its `Feature::Struct`.
 //! - `MUST` pin the serde keys to the shipped spellings `default`, `available`
 //!   and `features` (mechanism: `#[serde(rename = "...")]`).
 //! - Declares the workbench relations `Default` and `Feature`.

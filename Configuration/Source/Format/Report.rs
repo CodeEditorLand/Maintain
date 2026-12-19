@@ -4,8 +4,8 @@
 //!
 //! - `Struct`: the walk's `Targets` and the native passes' `Outcomes` in one
 //!   value.
-//! - `MUST` keep `Targets` and `Outcomes` separate; neither is derived from
-//!   the other (mechanism: two independent fields).
+//! - `MUST` keep `Targets` and `Outcomes` separate; neither is derived from the
+//!   other (mechanism: two independent fields).
 //! - Refuses a summary string, a total and behaviour (mechanism: type only
 //!   holds two lists and has no methods).
 //!

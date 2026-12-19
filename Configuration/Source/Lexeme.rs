@@ -1,20 +1,21 @@
 //! # Maintain::Lexeme: Maintain's local lexeme
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Maintain's local `M!` lexeme: the shared Factory lexicon plus the one
-//! Maintain-only shape `Take_Ok_Unless`.
+//! - `M!`: the local Factory lexicon: shared shapes plus `Take_Ok_Unless`.
+//! - `Take_Ok_Unless(Value, Name, Cond, Fallback, Error_Body)`: expands to a
+//!   `match` returning `Name` on `Ok`, `Fallback` on `Err(_)` when `Cond`
+//!   holds, and `Error_Body` on the remaining `Err(Error)`.
+//! - `MUST NOT` define crate-specific shapes other than `Take_Ok_Unless`;
+//!   unknown lexemes fall back to the shared Factory lexicon.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The crate's call sites read `M!(...)` for the shared shapes, and one
-//! `Repository::Tree` walk needs an `Err` arm guarded by a condition that the
-//! shared `Take_Ok` cannot express.
+//! - Does not add a shape for the value branch; `Take_Ok_Unless` only guards
+//!   the `Err` arm.
 //!
-//! ## What it refuses
-//!
-//! - Crate-specific shapes other than `Take_Ok_Unless`: unknown lexemes fall
-//!   back to the shared Factory lexicon.
+//! Because: one `Repository::Tree` walk needs an `Err` arm guarded by a
+//! condition that the shared `Take_Ok` cannot express.
 
 use Lexeme::L;
 

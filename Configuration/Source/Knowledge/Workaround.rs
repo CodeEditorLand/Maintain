@@ -1,26 +1,22 @@
 //! # Knowledge::Workaround: declare the workaround rows Maintain authors
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `Workaround` rows Maintain writes into the knowledge store: one record
-//! per declared symptom kept because a walker, digester, deriver or owner is
-//! still improper, with its kind, regime, cause, retirement condition, witness
-//! and evidence.
+//! - `Rows() -> Vec<Type>`: the declared workaround rows Maintain authors.
+//! - `Obligations() -> Vec<Obligation>`: the obligations those causes name.
+//! - `Fn(Store) -> Result<(usize, usize), String>`: write obligations and rows
+//!   through `Store::Obligation::Write` and `Store::Workaround::Write_With`,
+//!   returning the rows-written and obligations-written counts.
+//! - `MUST` report the count it wrote; the write is never silent.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A workaround kept only in code is invisible debt. Maintain owns discovery
-//! and derivation, so the declared rows are authored here and written through
-//! `Store::Workaround::Write_With` with coverage counters; each Element then
-//! renders its own `Model/Workarounds.md` from the store.
+//! - Does not validate rows here; `Store::Workaround` owns the refusal of a
+//!   missing cause, retirement condition or witness, or an undeclared regime.
+//! - Does not render `Model/Workarounds.md`; each Element renders it from the
+//!   store.
 //!
-//! ## What it refuses
-//!
-//! - A row without a cause, retirement condition or witness: refused by
-//!   `Store::Workaround::Validate` at write.
-//! - A regime token outside the declared `Connective::Regime` axes: refused by
-//!   the same validation.
-//! - A silent skip: the write reports the count it wrote.
+//! Because: a workaround kept only in code is invisible debt.
 
 use std::path::Path;
 
@@ -700,6 +696,11 @@ pub fn Obligations() -> Vec<Obligation> {
 
 /// Write the declared workaround rows and their obligation causes into the
 /// store and report how many of each were written.
+///
+/// # Errors
+///
+/// Returns an error string when writing the obligations or the workaround
+/// rows fails.
 pub fn Fn(Store:&Path) -> Result<(usize, usize), String> {
 	let Rows = Rows();
 

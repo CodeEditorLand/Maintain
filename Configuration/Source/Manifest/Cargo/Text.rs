@@ -1,22 +1,17 @@
 //! # Manifest::Cargo::Text: the text a `Cargo.toml` holds right now
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The file's lines joined back into the exact text it was read from.
+//! - `Fn(File) -> String`: join `File.Lines` with `\n`.
+//! - `MUST` compute from the current lines, so edits since the read are
+//!   included.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A write is allowed to touch the disk only when the text actually
-//! changed, so a caller captures this before it edits and hands the answer
-//! back to the writer. Without it a pass that decided nothing would still
-//! rewrite every manifest it opened.
+//! - Does not re-render or normalise the document; the result is the bytes the
+//!   lines hold.
 //!
-//! ## What it refuses
-//!
-//! - A re-rendering: the lines are joined, not serialised, so the answer is the
-//!   bytes the file holds.
-//! - A cached copy: the answer is computed from the lines as they stand now, so
-//!   an edit made since the read is included.
+//! Because: a write may touch the disk only when the text actually changed.
 
 use crate::Manifest::Cargo::File;
 

@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Source:&str, Options:&Options::Struct) -> Result::Type<Option<String>>`:
-//!   inline single-use bindings without reformatting the file; `Ok(None)` when
-//!   nothing was inlined.
+//! - `Fn(Source:&str, Options:&Options::Struct) ->
+//!   Result::Type<Option<String>>`: inline single-use bindings without
+//!   reformatting the file; `Ok(None)` when nothing was inlined.
 //! - `Counted(Source:&str, Options:&Options::Struct) ->
 //!   Result::Type<(Option<String>, usize)>`: the same pass, paired with the
 //!   number of bindings removed.

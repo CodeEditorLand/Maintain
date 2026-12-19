@@ -13,8 +13,8 @@
 //!
 //! ## Limits
 //!
-//! - Declaration only: the backplane folds the named materials into the
-//!   Element graph; this file runs no assembly step.
+//! - Declaration only: the backplane folds the named materials into the Element
+//!   graph; this file runs no assembly step.
 
 Connective::Element_Assembly! {
 	Name: "Maintain",

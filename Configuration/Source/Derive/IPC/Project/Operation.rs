@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Operation`: the canonical record with `Schema`, `Identity`,
-//!   `Invocation`, `Parameter` (serialized as `Parameters`), `Outcome`
-//!   (serialized as `Result`), `Cancellation` and `Effect`.
+//! - `Operation`: the canonical record with `Schema`, `Identity`, `Invocation`,
+//!   `Parameter` (serialized as `Parameters`), `Outcome` (serialized as
+//!   `Result`), `Cancellation` and `Effect`.
 //! - `MUST` serialize `Parameter` as `Parameters` and `Outcome` as `Result`
 //!   (mechanism: `serde` rename attributes).
 //! - `MUST` keep `Identity` in `VSCode.<channel>.<method>` form; it names the

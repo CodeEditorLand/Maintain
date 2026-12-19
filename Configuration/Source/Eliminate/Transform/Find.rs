@@ -3,15 +3,14 @@
 //! ## Contract
 //!
 //! - `Struct`: the `Span` of the identifier token, and the flags `Wrap`
-//!   (parenthesise the replacement), `Shorthand` (write `X: <init>`),
-//!   `Literal` (a `{X}` format capture: the span covers the literal) and
-//!   `Borrow` (the read borrows, so an impure initialiser must not be
-//!   spliced there).
-//! - `Fn(Stmt:&Stmt, Target:&str, Initializer:&Expr) -> Option<Struct>`:
-//!   locate the first read of `Target` in `Stmt`, or return `None`.
+//!   (parenthesise the replacement), `Shorthand` (write `X: <init>`), `Literal`
+//!   (a `{X}` format capture: the span covers the literal) and `Borrow` (the
+//!   read borrows, so an impure initialiser must not be spliced there).
+//! - `Fn(Stmt:&Stmt, Target:&str, Initializer:&Expr) -> Option<Struct>`: locate
+//!   the first read of `Target` in `Stmt`, or return `None`.
 //! - `Is_Quote(Mac:&Macro) -> bool`: whether the macro is `quote!` or
-//!   `quote_spanned!`, whose token stream is interpolation and never a
-//!   splice site.
+//!   `quote_spanned!`, whose token stream is interpolation and never a splice
+//!   site.
 //! - `MUST` stop at the first match (mechanism: `Found` guard).
 //! - `MUST` skip an inner block or closure that re-declares `Target`
 //!   (mechanism: `Count::Block_Shadows`, `Count::Closure_Shadows`).

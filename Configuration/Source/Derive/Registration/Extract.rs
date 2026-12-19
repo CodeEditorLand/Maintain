@@ -21,11 +21,10 @@
 //!
 //! - Does not resolve argument types or interpret the implementation.
 //! - Reads registrations in top-level expression statements and in function
-//!   bodies reached from top-level or exported function declarations; does
-//!   not descend into classes, arrow callbacks or arbitrary expression trees.
-//! - A call whose callee is `registerSingleton` or `services.set` on
-//!   `services` counts as a candidate even when its arguments are not
-//!   readable.
+//!   bodies reached from top-level or exported function declarations; does not
+//!   descend into classes, arrow callbacks or arbitrary expression trees.
+//! - A call whose callee is `registerSingleton` or `services.set` on `services`
+//!   counts as a candidate even when its arguments are not readable.
 //!
 //! Cohesive mechanism: `Found`, `Fn` and `Receipt` are one selection pass;
 //! `Receipt` re-runs the same `Extractor` so records and counts agree, and the

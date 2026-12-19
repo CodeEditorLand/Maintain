@@ -4,8 +4,8 @@
 //!
 //! - `Schema index`: declares `Extract` (the `linesDiffComputers` reader) and
 //!   `Project` (the realization and receipt records).
-//! - `MUST` record selectable backends as data: name and producing
-//!   expression form, not qualification (mechanism: record types).
+//! - `MUST` record selectable backends as data: name and producing expression
+//!   form, not qualification (mechanism: record types).
 //!
 //! ## Limits
 //!

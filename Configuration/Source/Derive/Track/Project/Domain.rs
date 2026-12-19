@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Struct`: one domain's `Name`, its `Order` in the `Try!` sequence from
-//!   zero, the `Predicate` forms its `Matches` states, and the `Operation`
-//!   its `CreateEffect` implements.
+//!   zero, the `Predicate` forms its `Matches` states, and the `Operation` its
+//!   `CreateEffect` implements.
 //! - `MUST` keep `Order` as a list position, not a set, because precedence is
 //!   the semantics (mechanism: `Order:u32` field).
 //!

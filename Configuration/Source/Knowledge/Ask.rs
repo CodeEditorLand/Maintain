@@ -11,8 +11,8 @@
 //! - `MUST` read only; neither function writes to the store.
 //! - Refuses an absent or unreadable store and a malformed record (mechanism:
 //!   `Result<_, String>` from `Store::Ask` or the query).
-//! - Refuses a missing `Element`/`Kind` pair in `One` (mechanism:
-//!   `Result<_, String>`).
+//! - Refuses a missing `Element`/`Kind` pair in `One` (mechanism: `Result<_,
+//!   String>`).
 //!
 //! ## Limits
 //!

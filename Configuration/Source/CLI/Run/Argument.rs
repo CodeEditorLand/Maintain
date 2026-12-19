@@ -3,14 +3,13 @@
 //! ## Contract
 //!
 //! - `Struct`: the clap argument set for one configuration-driven run: the
-//!   optional `Verb::Enum` subcommand, the profile shortcut, the shared
-//!   global overrides and the run-only `HotReload`, `Watch` and
-//!   `LiveReloadPort` switches.
+//!   optional `Verb::Enum` subcommand, the profile shortcut, the shared global
+//!   overrides and the run-only `HotReload`, `Watch` and `LiveReloadPort`
+//!   switches.
 //! - `MUST` every long flag be PascalCase and shared flags keep the same
 //!   spelling as the build parser.
-//! - Refuses a malformed profile name or `KEY=VALUE` override when clap
-//!   parses them (mechanism: `value_parser = Profile::Fn` /
-//!   `KeyValue::Fn`).
+//! - Refuses a malformed profile name or `KEY=VALUE` override when clap parses
+//!   them (mechanism: `value_parser = Profile::Fn` / `KeyValue::Fn`).
 //!
 //! ## Limits
 //!

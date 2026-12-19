@@ -14,8 +14,7 @@
 //!
 //! - Does not resolve the Land root; the caller resolves it.
 //! - Does not enforce `DryRun` itself; each generator arm decides with it.
-//! - Does not spawn programs; the generator modules reach
-//!   `Runtime::Command`.
+//! - Does not spawn programs; the generator modules reach `Runtime::Command`.
 //!
 //! Because: one dispatch keeps the root and the write decision in one place
 //! and makes a new generator an arm the compiler insists on.

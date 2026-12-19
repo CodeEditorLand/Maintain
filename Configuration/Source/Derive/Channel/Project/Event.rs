@@ -9,8 +9,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not validate that `Wire` is a pattern-free literal or that
-//!   `Variant` keeps the source spelling; both are plain `String` fields.
+//! - Does not validate that `Wire` is a pattern-free literal or that `Variant`
+//!   keeps the source spelling; both are plain `String` fields.
 
 use serde::{Deserialize, Serialize};
 

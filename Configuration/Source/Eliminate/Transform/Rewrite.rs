@@ -9,8 +9,8 @@
 //!   (mechanism: `loop` in `Struct::Eliminate`).
 //! - `MUST` process inner blocks before the block that contains them
 //!   (mechanism: `visit_block_mut` recurses first).
-//! - `MUST` substitute the first read only, and refuse an impure replacement
-//!   in a borrowing position (mechanism: `Substitutor`).
+//! - `MUST` substitute the first read only, and refuse an impure replacement in
+//!   a borrowing position (mechanism: `Substitutor`).
 //! - `MUST NOT` splice into a `quote!` or `quote_spanned!` token stream
 //!   (mechanism: `Find::Is_Quote`).
 //!

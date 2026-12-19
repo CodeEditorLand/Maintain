@@ -1,28 +1,21 @@
-//! # Manifest::NPMFile: a `package.json` as text and as parsed data
+//! # Manifest::NPM::File: a `package.json` as text and as parsed data
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One `package.json` as the text it was read from and the strict JSON
-//! document parsed out of it.
+//! - `Struct`: one `package.json` with `Path`, the original `Text` and the
+//!   parsed strict-JSON `Data`.
+//! - `MUST` keep `Text` so a write can prove whether the serialised result
+//!   differs.
+//! - `Data` is a generic `serde_json::Value`, so unknown keys survive a round
+//!   trip.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A `package.json` is JSON, so the honest way to rewrite one is to parse
-//! it, change one value and serialise it again with the indentation the
-//! repository already uses. That leaves no room for a line scanner, but it
-//! does mean the file must keep the text it was read from: a write that
-//! produced identical text must not touch the disk, and only the original
-//! can prove that.
+//! - Does not know which blocks are dependency blocks; that vocabulary belongs
+//!   to `Entry`.
+//! - Does not parse JSON5; `Manifest::NPM::Fn` refuses it as `None`.
 //!
-//! ## What it refuses
-//!
-//! - A lenient parse: the value is strict JSON. A JSON5 manifest - comments,
-//!   trailing commas - is refused by the reader instead of being rewritten into
-//!   something the repository never wrote.
-//! - A typed schema: the document is a generic value, so a key this crate does
-//!   not know survives the round trip untouched.
-//! - An owner: the file does not know which blocks are dependency blocks,
-//!   because that vocabulary belongs to the reader.
+//! Because: a write that produces identical text must not touch the disk.
 
 use std::path::PathBuf;
 

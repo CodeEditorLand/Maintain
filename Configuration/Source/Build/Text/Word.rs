@@ -9,8 +9,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not split an acronym from a following capitalised word
-//!   (`XMLParser` stays one word).
+//! - Does not split an acronym from a following capitalised word (`XMLParser`
+//!   stays one word).
 //! - Lowercases ASCII only; non-ASCII characters are preserved unchanged.
 //!
 //! Implementation detail: the inline test names are the discovery identity

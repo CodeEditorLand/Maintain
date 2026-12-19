@@ -3,15 +3,14 @@
 //! ## Contract
 //!
 //! - `Fn(Stmts:&[Stmt], Target:&str) -> usize`: the index of the first
-//!   statement in `Stmts` that reads `Target`, or `Stmts.len()` when none
-//!   does.
+//!   statement in `Stmts` that reads `Target`, or `Stmts.len()` when none does.
 //! - `MUST` measure each statement through `Count::Fn` rather than a second
 //!   scan (mechanism: `Count::Fn` per statement).
 //!
 //! ## Limits
 //!
-//! - Returns a slice length when the name is not read, so a caller that
-//!   indexes with it must handle the out-of-range value.
+//! - Returns a slice length when the name is not read, so a caller that indexes
+//!   with it must handle the out-of-range value.
 //! - Does not report whether the read is inside a loop or closure.
 
 use syn::Stmt;
