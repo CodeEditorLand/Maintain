@@ -18,7 +18,7 @@
 //! - A cached copy: the answer is computed from the lines as they stand now, so
 //!   an edit made since the read is included.
 
-use crate::Manifest::CargoFile;
+use crate::Manifest::Cargo::File;
 
 /// The text the file holds as its lines stand now.
-pub fn Fn(File:&CargoFile::Struct) -> String { File.Lines.join("\n") }
+pub fn Fn(File:&File::Struct) -> String { File.Lines.join("\n") }

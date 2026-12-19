@@ -23,7 +23,7 @@
 //!
 //! Implementation detail: `Groups` is used by `Fn` alone.
 
-use crate::Manifest::{NPMEntry, NPMFile};
+use crate::Manifest::NPM::File;
 
 /// The dependency blocks a `package.json` may declare.
 const Groups:[&str; 4] = [
@@ -34,8 +34,8 @@ const Groups:[&str; 4] = [
 ];
 
 /// Every declared dependency of one package, flattened.
-pub fn Fn(File:&NPMFile::Struct) -> Vec<NPMEntry::Struct> {
-	let mut Out:Vec<NPMEntry::Struct> = Vec::new();
+pub fn Fn(File:&File::Struct) -> Vec<Struct> {
+	let mut Out:Vec<Struct> = Vec::new();
 
 	for Group in Groups {
 		let Block = M!(Let_Some(File.Data.get(Group), Block, {
@@ -49,7 +49,7 @@ pub fn Fn(File:&NPMFile::Struct) -> Vec<NPMEntry::Struct> {
 		for (Name, Version) in Block {
 			match Version.as_str() {
 				Some(Version) => {
-					Out.push(NPMEntry::Struct {
+					Out.push(Struct {
 						Group:Group.to_string(),
 						Name:Name.clone(),
 						Version:Version.to_string(),
@@ -62,4 +62,17 @@ pub fn Fn(File:&NPMFile::Struct) -> Vec<NPMEntry::Struct> {
 	}
 
 	Out
+}
+
+/// One dependency declaration of a `package.json`.
+#[derive(Debug, Clone)]
+pub struct Struct {
+	/// The dependency block the entry sits in.
+	pub Group:String,
+
+	/// The package name, as the key of the declaration.
+	pub Name:String,
+
+	/// The specifier string the declaration names.
+	pub Version:String,
 }

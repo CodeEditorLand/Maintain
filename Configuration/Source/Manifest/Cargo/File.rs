@@ -25,7 +25,7 @@
 
 use std::path::PathBuf;
 
-use crate::Manifest::CargoEntry;
+use crate::Manifest::Cargo::Entry;
 
 /// A `Cargo.toml` split into lines and the entries found in them.
 #[derive(Debug, Clone)]
@@ -37,5 +37,5 @@ pub struct Struct {
 	pub Lines:Vec<String>,
 
 	/// Every dependency declaration the scanner recognised.
-	pub Entries:Vec<CargoEntry::Struct>,
+	pub Entries:Vec<Entry::Struct>,
 }

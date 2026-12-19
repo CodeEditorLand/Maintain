@@ -494,8 +494,12 @@ fn ScanStubRows(LandRoot:&Path) -> Type<Vec<(String, String)>> {
 		Enum::Manifest(format!("{}: {}", At.display(), Cause))
 	})?;
 
-	let Row =
-		Compile(r##"(?m)^\s*\("([A-Za-z0-9_]+)",\s*r#"\{.*\}"#\),\s*$"##)?;
+	// `(?ms)`: a row may wrap over several lines (the table is rustfmt'd, so
+	// a long channel id puts the JSON on its own line); `.*?` without `s`
+	// silently skipped every wrapped row and the mirror lost those stubs.
+	let Row = Compile(
+		r##"(?ms)^\s*\(\s*"([A-Za-z0-9_]+)",\s*r#"\{(?:.|\n)*?\}"#\s*,?\s*\),\s*$"##,
+	)?;
 
 	let Rows:Vec<(String, String)> = Row
 		.captures_iter(&Text)

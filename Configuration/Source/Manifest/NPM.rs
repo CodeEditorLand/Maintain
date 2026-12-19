@@ -28,25 +28,27 @@
 use std::{fs, path::Path};
 
 use crate::{
-	Manifest::NPMFile,
+	Manifest::NPM::File,
 	Runtime::Error::{Enum, Result::Type},
 };
 
 pub mod Entry;
+
+pub mod File;
 
 pub mod SetVersion;
 
 pub mod Write;
 
 /// Read one `package.json`, or none when it is not strict JSON.
-pub fn Fn(At:&Path) -> Type<Option<NPMFile::Struct>> {
+pub fn Fn(At:&Path) -> Type<Option<File::Struct>> {
 	let Text = fs::read_to_string(At).map_err(|Cause| {
 		Enum::Manifest(format!("{}: {}", At.display(), Cause))
 	})?;
 
 	match serde_json::from_str::<serde_json::Value>(&Text) {
 		Ok(Data) => {
-			Ok(Some(NPMFile::Struct { Data, Path:At.to_path_buf(), Text }))
+			Ok(Some(File::Struct { Data, Path:At.to_path_buf(), Text }))
 		},
 
 		Err(_) => Ok(None),

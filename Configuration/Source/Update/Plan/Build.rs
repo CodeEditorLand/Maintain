@@ -57,7 +57,7 @@ use std::path::Path;
 use bbtree::unsync::BBTreeMap;
 
 use crate::{
-	Manifest::{Bare, Cargo, CargoEntry, Kind, Lock, NPM},
+	Manifest::{Bare, Cargo, Kind, Lock, NPM},
 	Policy::Mode,
 	Runtime::Error::{Enum, Result::Type},
 	Update::{
@@ -494,7 +494,7 @@ fn Pin(
 
 	Target:&crate::Manifest::Struct,
 
-	Entry:&CargoEntry::Struct,
+	Entry:&Cargo::Entry::Struct,
 
 	Version:&str,
 
@@ -543,7 +543,7 @@ fn Governed(
 
 	Target:&crate::Manifest::Struct,
 
-	Entry:&CargoEntry::Struct,
+	Entry:&Cargo::Entry::Struct,
 
 	Version:&str,
 

@@ -20,11 +20,11 @@
 //! - A non-object block: a block that is not a JSON object is refused, so a
 //!   malformed manifest is reported rather than rewritten.
 
-use crate::Manifest::NPMFile;
+use crate::Manifest::NPM::File;
 
 /// Write one version into one declaration, or refuse when it is absent.
 pub fn Fn(
-	File:&mut NPMFile::Struct,
+	File:&mut File::Struct,
 
 	Group:&str,
 

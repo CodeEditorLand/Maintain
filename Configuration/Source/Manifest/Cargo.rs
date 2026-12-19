@@ -37,10 +37,11 @@
 
 use std::{fs, path::Path};
 
-use crate::{
-	Manifest::{CargoEntry, CargoFile},
-	Runtime::Error::{Enum, Result::Type},
-};
+use crate::Runtime::Error::{Enum, Result::Type};
+
+pub mod Entry;
+
+pub mod File;
 
 pub mod SetVersion;
 
@@ -63,7 +64,7 @@ const Sections:[&str; 5] = [
 const Quote:char = '\u{22}';
 
 /// Read one `Cargo.toml` into its lines and the entries they declare.
-pub fn Fn(At:&Path) -> Type<CargoFile::Struct> {
+pub fn Fn(At:&Path) -> Type<File::Struct> {
 	let Text = fs::read_to_string(At).map_err(|Cause| {
 		Enum::Manifest(format!("{}: {}", At.display(), Cause))
 	})?;
@@ -71,7 +72,7 @@ pub fn Fn(At:&Path) -> Type<CargoFile::Struct> {
 	let Lines:Vec<String> =
 		Text.split('\n').map(|Line| Line.to_string()).collect();
 
-	let mut Entries:Vec<CargoEntry::Struct> = Vec::new();
+	let mut Entries:Vec<Entry::Struct> = Vec::new();
 
 	let mut Section = String::new();
 
@@ -106,7 +107,7 @@ pub fn Fn(At:&Path) -> Type<CargoFile::Struct> {
 
 		match Value(Rest) {
 			Some((Version, Exact)) => {
-				Entries.push(CargoEntry::Struct {
+				Entries.push(Entry::Struct {
 					Exact,
 					Line:Index,
 					Name:Name.to_string(),
@@ -121,7 +122,7 @@ pub fn Fn(At:&Path) -> Type<CargoFile::Struct> {
 		Open = Braces(Rest).max(0);
 	}
 
-	Ok(CargoFile::Struct { Entries, Lines, Path:At.to_path_buf() })
+	Ok(File::Struct { Entries, Lines, Path:At.to_path_buf() })
 }
 
 /// The section name a `[header]` line declares.

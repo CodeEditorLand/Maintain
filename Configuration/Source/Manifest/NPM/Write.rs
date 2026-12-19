@@ -27,12 +27,12 @@ use std::fs;
 use serde::Serialize;
 
 use crate::{
-	Manifest::NPMFile,
+	Manifest::NPM::File,
 	Runtime::Error::{Enum, Result::Type},
 };
 
 /// Write the file back, and report whether the text changed.
-pub fn Fn(File:&NPMFile::Struct) -> Type<bool> {
+pub fn Fn(File:&File::Struct) -> Type<bool> {
 	let Next = Render(&File.Data)?;
 
 	if Next == File.Text {

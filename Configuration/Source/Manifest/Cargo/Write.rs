@@ -22,12 +22,12 @@
 use std::fs;
 
 use crate::{
-	Manifest::CargoFile,
+	Manifest::Cargo::File,
 	Runtime::Error::{Enum, Result::Type},
 };
 
 /// Write the file back, and report whether the text changed.
-pub fn Fn(File:&CargoFile::Struct, Original:&str) -> Type<bool> {
+pub fn Fn(File:&File::Struct, Original:&str) -> Type<bool> {
 	let Next = crate::Manifest::Cargo::Text::Fn(File);
 
 	if Next == Original {

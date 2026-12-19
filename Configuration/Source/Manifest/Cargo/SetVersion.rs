@@ -22,13 +22,13 @@
 //! - A silent success: the caller learns from the answer whether the token was
 //!   replaced.
 
-use crate::Manifest::{CargoEntry, CargoFile};
+use crate::Manifest::Cargo::{Entry, File};
 
 /// Write one version into one entry, or refuse when the line disagrees.
 pub fn Fn(
-	File:&mut CargoFile::Struct,
+	File:&mut File::Struct,
 
-	Entry:&CargoEntry::Struct,
+	Entry:&Entry::Struct,
 
 	Version:&str,
 
