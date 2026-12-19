@@ -5,8 +5,9 @@
 //! One in-process runner over the vendored `tsrs` crates
 //! (`Dependency/Development/Dependency/tsrs`, a Rust port of the TypeScript 7
 //! compiler): it implements `tsrs_execute::tsc::System` over an in-memory
-//! buffer, calls `tsrs_execute::execute::command_line` with `--noEmit`, and
-//! parses the captured plain-text diagnostics into structured rows.
+//! buffer and installs the compiler's structured `diagnostic_sink`, so the
+//! checker hands back `tsrs_ast::Diagnostic` values directly - no printed
+//! line is ever parsed.
 //!
 //! ## Why it exists
 //!
@@ -21,6 +22,9 @@
 //! - A swallowed failure: the compiler's output is carried in the report.
 //! - A process: the driver runs in-process over `Capture`, which keeps the
 //!   compiler's writes in a buffer rather than stdout.
+//! - A text parse: diagnostics come from the compiler's sink as structured rows
+//!   (file, line, column, code, category, message), never from slicing its
+//!   printed output.
 
 use std::{
 	io::Write,
@@ -29,6 +33,9 @@ use std::{
 	time::{Duration, Instant},
 };
 
+use tsrs_ast::Diagnostic as Tsrs_Diagnostic;
+use tsrs_diagnostics::Category;
+use tsrs_core::P;
 use tsrs_execute::{
 	execute,
 	tsc::{ReadWriteCloser, System},
@@ -50,7 +57,7 @@ pub struct Diagnostic {
 	/// The diagnostic code, `TS` followed by digits.
 	pub Code:String,
 
-	/// `error`, `warning` or `message`.
+	/// `error`, `warning`, `suggestion` or `message`.
 	pub Severity:String,
 
 	/// The diagnostic text.
@@ -72,13 +79,19 @@ pub struct Report {
 	/// The compiler's exit status (`0` clean, `1` diagnostics present, ...).
 	pub Status:i32,
 
-	/// The raw compiler output.
+	/// The compiler's text output (warnings, notes; the sink owns
+	/// diagnostics).
 	pub Output:String,
 }
 
-/// A `System` that keeps everything the compiler writes in a buffer.
+/// A `System` that keeps everything the compiler writes in a buffer and
+/// receives every diagnostic through the compiler's structured sink.
 struct Capture {
 	Buffer:Arc<Mutex<String>>,
+
+	Diagnostics:Arc<Mutex<Vec<Diagnostic>>>,
+
+	Sink:Box<dyn Fn(P<Tsrs_Diagnostic>) + Sync>,
 
 	FS:Arc<dyn FS>,
 
@@ -87,6 +100,38 @@ struct Capture {
 	Cwd:String,
 
 	Start:Instant,
+}
+
+impl Capture {
+	/// Build the capture system for one compiler run in `Cwd`.
+	fn New(Cwd:String) -> Self {
+		let Diagnostics:Arc<Mutex<Vec<Diagnostic>>> =
+			Arc::new(Mutex::new(Vec::new()));
+
+		let Collected = Arc::clone(&Diagnostics);
+
+		Self {
+			Buffer:Arc::new(Mutex::new(String::new())),
+
+			Diagnostics,
+
+			Sink:Box::new(move |Each:P<Tsrs_Diagnostic>| {
+				match Collected.lock() {
+					Ok(mut List) => List.push(Convert(&Each)),
+
+					Err(_) => {},
+				}
+			}),
+
+			FS:Arc::new(bundled::wrap_fs(osvfs::fs())),
+
+			Library:bundled::default_lib_path(),
+
+			Cwd,
+
+			Start:Instant::now(),
+		}
+	}
 }
 
 impl System for Capture {
@@ -122,11 +167,8 @@ impl System for Capture {
 
 	fn spawn(
 		&self,
-
 		Command:&[String],
-
 		Dir:&str,
-
 		Stderr:Option<Box<dyn Write + Send>>,
 	) -> Result<ReadWriteCloser, String> {
 		tsrs_contentmapper::spawn_process(Command, Dir, Stderr)
@@ -135,6 +177,54 @@ impl System for Capture {
 	fn now(&self) -> Instant { Instant::now() }
 
 	fn since_start(&self) -> Duration { self.Start.elapsed() }
+
+	fn diagnostic_sink(&self) -> Option<&(dyn Fn(P<Tsrs_Diagnostic>) + Sync)> {
+		Some(&*self.Sink)
+	}
+}
+
+/// Turn one structured compiler diagnostic into a report row.
+fn Convert(Each:&Tsrs_Diagnostic) -> Diagnostic {
+	let Severity = match Each.category() {
+		Category::Error => "error",
+
+		Category::Warning => "warning",
+
+		Category::Suggestion => "suggestion",
+
+		Category::Message => "message",
+	};
+
+	let (Path, Line, Column) = match Each.file() {
+		Some(File) => {
+			let Limit = u32::try_from(File.text().len()).unwrap_or(u32::MAX);
+
+			let Position = Each.pos().unwrap_or(0).min(Limit);
+
+			let (Line, Character) =
+				tsrs_scanner::get_ecma_line_and_utf16_character_of_position(
+					&*File, Position,
+				);
+
+			(File.file_name().to_string(), Line + 1, Character as usize + 1)
+		},
+
+		None => (String::new(), 0, 0),
+	};
+
+	Diagnostic {
+		Path,
+
+		Line,
+
+		Column,
+
+		Code:format!("TS{}", Each.code()),
+
+		Severity:Severity.to_string(),
+
+		Message:Each.localize(),
+	}
 }
 
 /// Type-check a script file or a project directory in-process.
@@ -187,112 +277,45 @@ pub fn Fn(Path:&Path, Fast:bool, SkipLibCheck:bool) -> Result<Report, String> {
 		.display()
 		.to_string();
 
-	let Buffer:Arc<Mutex<String>> = Arc::new(Mutex::new(String::new()));
-
-	let Sys:&'static Capture = Box::leak(Box::new(Capture {
-		Buffer:Arc::clone(&Buffer),
-
-		FS:Arc::new(bundled::wrap_fs(osvfs::fs())),
-
-		Library:bundled::default_lib_path(),
-
-		Cwd,
-
-		Start:Instant::now(),
-	}));
+	let Sys:&'static Capture = Box::leak(Box::new(Capture::New(Cwd)));
 
 	let Context = tsrs_core::context::Context::default();
 
 	let Outcome = execute::command_line(&Context, Sys, Arguments);
 
-	let Text = match Buffer.lock() {
+	let Diagnostics = match Sys.Diagnostics.lock() {
+		Ok(Each) => Each.clone(),
+
+		Err(_) => Vec::new(),
+	};
+
+	let Output = match Sys.Buffer.lock() {
 		Ok(Each) => Each.clone(),
 
 		Err(_) => String::new(),
 	};
 
 	let mut Report = Report {
-		Output:Text.clone(),
+		Diagnostics,
 
 		Status:Outcome.status as i32,
+
+		Output,
 
 		..Report::default()
 	};
 
-	for Line in Text.lines() {
-		match Parse_Line(Line) {
-			Some(Each) => {
-				match Each.Severity.as_str() {
-					"error" => Report.Errors += 1,
+	for Each in &Report.Diagnostics {
+		match Each.Severity.as_str() {
+			"error" => Report.Errors += 1,
 
-					"warning" => Report.Warnings += 1,
+			"warning" => Report.Warnings += 1,
 
-					_ => {},
-				}
-
-				Report.Diagnostics.push(Each);
-			},
-
-			None => {},
+			_ => {},
 		}
 	}
 
 	Ok(Report)
-}
-
-/// Parse one plain-text diagnostic line:
-/// `file.ts(12,5): error TS2322: message`.
-fn Parse_Line(Line:&str) -> Option<Diagnostic> {
-	let Open = Line.rfind("): ")?;
-
-	let Before = &Line[..Open];
-
-	let Paren = Before.rfind('(')?;
-
-	let Path = Before[..Paren].to_string();
-
-	let Coordinates = &Before[Paren + 1..];
-
-	let mut Parts = Coordinates.split(',');
-
-	let LineNumber:usize = Parts.next()?.trim().parse().ok()?;
-
-	let Column:usize = Parts.next()?.trim().parse().ok()?;
-
-	let Rest = &Line[Open + 3..];
-
-	let (Severity, Rest) = match Rest.split_once(' ') {
-		Some((Each, Rest)) => (Each.to_string(), Rest),
-
-		None => (Rest.to_string(), ""),
-	};
-
-	let (Code, Message) = match Rest.split_once(": ") {
-		Some((Each, Rest)) => (Each.to_string(), Rest.to_string()),
-
-		None => (Rest.to_string(), String::new()),
-	};
-
-	// Only a TS diagnostic carries a code; summary lines do not.
-	match Code.starts_with("TS") {
-		true => {
-			Some(Diagnostic {
-				Path,
-
-				Line:LineNumber,
-
-				Column,
-
-				Code,
-
-				Severity,
-
-				Message,
-			})
-		},
-
-		false => None,
-	}
 }
 
 /// Whether a path names a script the checker reads.
