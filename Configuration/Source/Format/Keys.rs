@@ -135,11 +135,7 @@ pub fn Transform_TypeScript(Source:&str, Path:&Path) -> String {
 		false => return Source.to_string(),
 	}
 
-	let mut Collector = Script_Collector {
-		Source,
-
-		Containers:Vec::new(),
-	};
+	let mut Collector = Script_Collector { Source, Containers:Vec::new() };
 
 	oxc_ast_visit::Visit::visit_program(&mut Collector, &Parsed.program);
 
@@ -178,7 +174,6 @@ impl<'a, 'ast> syn::visit::Visit<'ast> for Collector<'a> {
 
 		syn::visit::visit_expr_macro(self, Node);
 	}
-
 }
 
 impl<'a> Collector<'a> {
@@ -372,7 +367,8 @@ impl<'a> oxc_ast_visit::Visit<'a> for Script_Collector<'a> {
 /// The comment ranges of one Rust source, from the rust-analyzer `syntax`
 /// crate's lossless tree.
 fn Rust_Comments(Source:&str) -> Vec<(usize, usize)> {
-	let Parsed = syntax::SourceFile::parse(Source, syntax::Edition::Edition2024);
+	let Parsed =
+		syntax::SourceFile::parse(Source, syntax::Edition::Edition2024);
 
 	let Tree = Parsed.syntax_node();
 
@@ -407,7 +403,9 @@ fn Rust_Comments(Source:&str) -> Vec<(usize, usize)> {
 /// after it (trailing), so comments travel with the key they document.
 fn Attach_Comments(
 	Source:&str,
+
 	Comments:&[(usize, usize)],
+
 	Entries:&mut [Entry],
 ) {
 	let Count = Entries.len();
@@ -494,7 +492,9 @@ fn Own_Line(Source:&str, At:usize) -> bool {
 /// Sort every collected container, nested ones included.
 fn Sort(
 	Source:&str,
+
 	Comments:&[(usize, usize)],
+
 	mut Containers:Vec<Container>,
 ) -> String {
 	for Each in &mut Containers {
@@ -553,7 +553,9 @@ fn Rewrite_Range(
 /// entry texts among the existing slots.
 fn Rewrite_Container(
 	Source:&str,
+
 	Container:&Container,
+
 	All:&[Container],
 ) -> String {
 	let Count = Container.Entries.len();
@@ -720,7 +722,8 @@ mod Tests {
 
 	#[test]
 	fn KeepsStructLiteralOrder() {
-		// Field order in a Rust struct literal is evaluation order: never sort it.
+		// Field order in a Rust struct literal is evaluation order: never sort
+		// it.
 		let Source = "fn f() { let X = Opts { Z:1, A:2, M:3 }; }\n";
 
 		assert_eq!(Rust(Source), Source);
@@ -779,11 +782,13 @@ mod Tests {
 
 	#[test]
 	fn CommentsTravelWithTheirKey() {
-		let Source = "fn f() {\n\tlet X = json!({\n\t\t// about b\n\t\t\"b\": 1,\n\t\t// about a\n\t\t\"a\": 2\n\t});\n}\n";
+		let Source = "fn f() {\n\tlet X = json!({\n\t\t// about b\n\t\t\"b\": \
+		              1,\n\t\t// about a\n\t\t\"a\": 2\n\t});\n}\n";
 
-		let Expected = "fn f() {\n\tlet X = json!({\n\t\t// about a\n\t\t\"a\": 2,\n\t\t// about b\n\t\t\"b\": 1\n\t});\n}\n";
+		let Expected = "fn f() {\n\tlet X = json!({\n\t\t// about \
+		                a\n\t\t\"a\": 2,\n\t\t// about b\n\t\t\"b\": \
+		                1\n\t});\n}\n";
 
 		assert_eq!(Rust(Source), Expected);
 	}
-
 }
