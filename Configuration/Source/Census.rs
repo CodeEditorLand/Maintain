@@ -71,6 +71,11 @@ pub struct Report {
 }
 
 /// Count each crate below `Element/*` and `Shared/*` under `Root`.
+///
+/// # Errors
+///
+/// Returns `Err` when a group or crate directory cannot be read, or when the
+/// census of a crate fails.
 pub fn By_Crate(Root:&Path) -> Result<Vec<(String, Report)>, String> {
 	let mut Out:Vec<(String, Report)> = Vec::new();
 
@@ -107,6 +112,11 @@ pub fn By_Crate(Root:&Path) -> Result<Vec<(String, Report)>, String> {
 }
 
 /// Count the Rust tree below `Root`.
+///
+/// # Errors
+///
+/// Returns `Err` when `Root` does not exist or a directory below it cannot
+/// be read.
 pub fn Fn(Root:&Path) -> Result<Report, String> {
 	M!(Guard(
 		Root.exists(),

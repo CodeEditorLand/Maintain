@@ -1,24 +1,27 @@
-//! # Codegen::Tier: one tier table, both Element mirrors
+//! # Codegen::Tier: one tier table, the Wind mirror
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The tier-gating capability table (`Tier<Capability>` values, allowed values
-//! and default) declared once, rendered into `Element/Cocoon/Source/Utility/
-//! Tier.ts` and `Element/Wind/Source/Utility/Tier.ts` - the two resolvers that
-//! read the same `.env.Land*` keys through their own runtime channel
-//! (`process.env` in Cocoon, `import.meta.env` in Wind).
+//! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: render the tier mirror
+//!   from the one `Capabilities` table, write it when its bytes differ and
+//!   `DryRun` is false, and return whether it changed.
+//! - `MUST` refuse a capability whose default is not one of its values before
+//!   rendering (mechanism: `Guard` mapped to `Enum::Manifest`).
+//! - `MUST NOT` write when `DryRun` is true (mechanism: `if !DryRun` guard).
+//! - Refuses a write or comparison failure (mechanism: `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The two mirrors were hand-kept and had already drifted (`FileWatcher`
-//! defaulted to `Layer4` in Cocoon and `Stub` in Wind). One table means a new
-//! tier or a changed default is one row, and the mirrors cannot disagree.
+//! - Does not generate a Cocoon mirror; `Mirrors` lists only Wind.
+//! - Does not verify the generated TypeScript compiles.
+//! - Does not check `Element` in `Render`; the parameter is currently unused.
 //!
-//! ## What it refuses
+//! Because: the two mirrors were hand-kept and had drifted (`FileWatcher`
+//! defaulted to `Layer4` in Cocoon and `Stub` in Wind); one table means a new
+//! tier or changed default is one row.
 //!
-//! - A capability without values or a default outside its values: refused
-//!   before rendering.
-//! - A write in a dry run: `--DryRun` compares and reports, never writes.
+//! Implementation detail: `Capability`, `Capabilities`, `Mirrors` and `Render`
+//! are used by `Fn` alone.
 
 use std::path::Path;
 
@@ -28,10 +31,13 @@ use super::Emit;
 /// One tier-gated capability: the property name, its allowed values and the
 /// default (which must be one of the values).
 struct Capability {
+	/// The capability name, as it appears in the generated `Tier` object.
 	Name:&'static str,
 
+	/// The allowed tier values for this capability.
 	Values:&'static [&'static str],
 
+	/// The value used when neither injected tiers nor the environment name one.
 	Default:&'static str,
 }
 
@@ -264,13 +270,18 @@ const Capabilities:&[Capability] = &[
 	},
 ];
 
-/// The Element that carries the generated mirror and how it resolves the
-/// environment. Cocoon's mirror is retired with its extension-host
-/// reimplementation; only Wind still reads the tier table.
+/// The Elements that carry a generated mirror and their target paths; only
+/// Wind still reads the tier table.
 const Mirrors:&[(&str, &str)] =
 	&[("Wind", "Element/Wind/Source/Utility/Tier.ts")];
 
 /// Emit the tier mirror from the one capability table.
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` when a capability default is not one of its
+/// values or the mirror cannot be rendered, and `Enum::IO` when it cannot be
+/// read or written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let mut Emits:Vec<Emit::Struct> = Vec::new();
 
@@ -291,7 +302,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	Ok(crate::Codegen::Show::Fn("tier", &Emits))
 }
 
-/// Render one Element's tier mirror.
+/// Render the tier mirror text; `Element` is accepted for the mirror list but
+/// currently unused.
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` when a capability default is not one of its
+/// values.
 fn Render(Element:&str) -> Type<String> {
 	for Each in Capabilities {
 		M!(Guard(

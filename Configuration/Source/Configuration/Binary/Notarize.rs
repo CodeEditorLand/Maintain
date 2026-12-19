@@ -1,44 +1,43 @@
 //! # Configuration::Binary::Notarize: how the product is notarized
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One block per platform that notarizes a product. macOS is the only one
-//! today.
+//! - `Struct`: the notarization settings of each platform; currently only
+//!   the optional `MacOS` block.
+//! - `MUST` pin the serde key `macos` (mechanism: `#[serde(rename)]`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Notarization is a shipping step with its own credentials, and keeping it
-//! separate from signing means a platform can sign without notarizing and
-//! the difference is visible in the file.
+//! - Covers macOS only today.
+//! - Does not notarize anything and does not carry a password; it names the
+//!   settings only.
 //!
-//! ## What it refuses
-//!
-//! - A merged signing block: the two steps use different material.
-//! - A secret: the block names where the credentials come from.
-//! - A derived key: the platform key is pinned.
+//! Because: notarization is a shipping step with its own credentials, and
+//! keeping it separate from signing makes a platform that signs without
+//! notarizing visible in the file.
 
 use serde::Deserialize;
 
 pub mod MacOS {
-	//! # Configuration::Binary::Notarize::MacOS: the macOS notarization settings
+	//! # Configuration::Binary::Notarize::MacOS: the macOS notarization
+	//! settings
 	//!
-	//! ## What this is
+	//! ## Contract
 	//!
-	//! The Apple ID, the environment variable that carries its password, and
-	//! the team identifier.
+	//! - `Struct`: the Apple ID, the environment variable carrying its
+	//!   password, and the team identifier, each optional.
+	//! - `MUST` pin the serde keys `apple_id`, `password_env` and `team_id`
+	//!   (mechanism: `#[serde(rename)]`).
+	//! - `MUST NOT` store the password itself (mechanism: the field is the
+	//!   variable name).
 	//!
-	//! ## Why it exists
+	//! ## Limits
 	//!
-	//! Notarization needs three values together, and one of them is a secret.
-	//! Naming the two identifiers and the variable that carries the password
+	//! - Does not resolve the environment variable or verify the credentials.
+	//! - An absent value is `None`.
+	//!
+	//! Because: one of the three values is a secret, and naming the variable
 	//! keeps the secret out of the configuration file.
-	//!
-	//! ## What it refuses
-	//!
-	//! - A password: only the variable that carries it is named.
-	//! - A derived key: every field pins the shipped spelling, including
-	//!   `apple_id`, `password_env` and `team_id`.
-	//! - A default: an absent value is `None`.
 
 	use serde::Deserialize;
 

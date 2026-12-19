@@ -28,6 +28,9 @@
 //!
 //! Because: this is the round trip the architecture exists to make routine:
 //! source, derivation, identity, storage, projection.
+//!
+//! Implementation detail: `Source`, `Consumers`, `Places` and `Evidence` are
+//! used by `Fn` alone.
 
 pub mod TypeScript {
 	//! # Codegen::Contract::TypeScript: the projection a consumer imports
@@ -51,6 +54,8 @@ pub mod TypeScript {
 	//! Because: Wind writes `localFilesystem` and `"stat"` by hand today, so a
 	//! generated module makes the source the authority instead of four copies
 	//! that drift.
+	//!
+	//! Implementation detail: `WirePrefix` and `Parts` are used by `Fn` alone.
 
 	use crate::Derive::IPC::Project::Operation::Operation;
 

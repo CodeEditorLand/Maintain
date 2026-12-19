@@ -1,21 +1,20 @@
 //! # Configuration::Binary::Sign: how each platform is signed
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One block per platform that signs a product: macOS, Windows and Linux.
+//! - `Struct`: the signing settings of each platform: optional `MacOS`,
+//!   `Windows` and `Linux` blocks.
+//! - `MUST` pin the serde keys `macos`, `windows` and `linux` (mechanism:
+//!   `#[serde(rename)]`).
+//! - `Schema index`: declares `Linux`, `MacOS` and `Windows` beside `Struct`.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The three platforms sign for different reasons and with different
-//! material, so each one gets its own typed block instead of a shared bag of
-//! keys.
+//! - Declares settings only; it never signs.
+//! - Does not load the configuration; `Configuration::Load` owns the reader.
 //!
-//! ## What it refuses
-//!
-//! - A shared block: a key that means one thing on one platform would mean
-//!   another elsewhere.
-//! - A secret: the blocks name where the material comes from.
-//! - A derived key: every field pins the shipped spelling.
+//! Because: the three platforms sign with different material, so each gets
+//! its own typed block instead of a shared bag of keys.
 
 use serde::Deserialize;
 

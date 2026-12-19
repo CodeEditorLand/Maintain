@@ -1,24 +1,23 @@
 //! # Codegen::Verb: the closed set of code-generation operations
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The four operations the `Codegen` command accepts, and the word each one
-//! is called by on the command line and in the help text.
+//! - `Enum`: the closed set of seven codegen operations: `Product`,
+//!   `Identity`, `Sync`, `Contract`, `Reconcile`, `Tier` and `SwallowRules`.
+//! - `MUST` each variant state its `#[value(name = "...")]` spelling
+//!   (mechanism: explicit attribute per variant).
+//! - Refuses a free-form operation name when clap parses the argument
+//!   (mechanism: `ValueEnum` over these variants).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A maintainer types one of these, and every one of them is a different
-//! generator over the same tree: the product document, the identity
-//! fan-out, the route manifest, and the cross-Element sync. Naming them as
-//! variants means `--DryRun` is honoured by one dispatcher instead of being
-//! re-implemented per generator, and the help text is the set rather than a
-//! list kept beside it.
+//! - Names the operation only, never its behaviour; `Codegen::Run::Fn`
+//!   dispatches and each generator owns its work.
+//! - Does not define the flag set; `CLI::Verb::Enum` carries `DryRun` and
+//!   `Check`.
 //!
-//! ## What it refuses
-//!
-//! - A free-form name: the parser accepts only these variants.
-//! - A second list: the dispatcher matches this enum exhaustively.
-//! - Behaviour: an operation names what to generate, never how.
+//! Because: one enum lets `Codegen::Run::Fn` match exhaustively, so a new
+//! generator cannot be parsed and silently ignored.
 
 use clap::ValueEnum;
 
@@ -33,7 +32,8 @@ pub enum Enum {
 	#[value(name = "Identity")]
 	Identity,
 
-	/// Emit the handler registry and the Sky channel mirror.
+	/// Emit the handler registry and the IPC channel, route, define and stub
+	/// mirrors.
 	#[value(name = "Sync")]
 	Sync,
 

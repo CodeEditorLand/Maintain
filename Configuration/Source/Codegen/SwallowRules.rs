@@ -1,23 +1,30 @@
 //! # Codegen::SwallowRules: the Wind SwallowMap rule table from Provider rows
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Renders `Element/Wind/Source/Generated/SwallowRules.ts` from the `Provider`
-//! rows in `Target/Knowledge.redb`: the typed `SwallowRule` interface and the
-//! `Rules` array `Store::Provider::Swallow_Map_Text` produces from the active
-//! providers.
+//! - `Render(Providers:&[Store::Provider::Type]) -> String`: render the
+//!   TypeScript module with the `SwallowRule` interface and the `Rules` text
+//!   from `Store::Provider::Swallow_Map_Text`.
+//! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read the provider rows
+//!   from `Target/Knowledge.redb`, validate each, render, and write
+//!   `Target` only when the text differs and `DryRun` is false.
+//! - `MUST` validate every provider before writing (mechanism: loop over
+//!   `Providers` with `?`).
+//! - `MUST NOT` write in a dry run (mechanism: `if DryRun` early return).
+//! - Refuses an unreadable store, an invalid provider or a write failure as
+//!   `Enum::Manifest` (mechanism: `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `SwallowMap.ts` carried a hand-written rule table beside the `Provider`
-//! inventory. One generator over the store makes the runtime shim's rules a
-//! projection of the rows, so a provider kind change re-emits the shim table
-//! instead of drifting from it.
+//! - Treats an unreadable existing target as absent (mechanism: `Default`
+//!   after `read_to_string`), so it reports a change and rewrites.
+//! - Does not check the result of `create_dir_all` on the parent directory.
+//! - Does not verify the generated TypeScript compiles.
 //!
-//! ## What it refuses
+//! Because: one generator over the store makes the runtime shim's rules a
+//! projection of the provider rows instead of a hand-written table.
 //!
-//! - Providers that do not validate: refused before anything is written.
-//! - A write in a dry run: `--DryRun` compares and reports, never writes.
+//! Implementation detail: `Target` is used by `Fn` alone.
 
 use std::path::Path;
 
@@ -42,6 +49,11 @@ pub fn Render(Providers:&[Store::Provider::Type]) -> String {
 }
 
 /// Emit the Wind SwallowMap rule table from the store's provider rows.
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` when the store cannot be read, a provider fails
+/// validation, or the target cannot be written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let StorePath = LandRoot.join("Target").join("Knowledge.redb");
 

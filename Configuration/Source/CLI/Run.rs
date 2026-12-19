@@ -1,29 +1,42 @@
 //! # CLI::Run: the one dispatcher
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One `match` over the verb enum, one arm per verb, each arm calling the
-//! function the context that owns the verb exposes.
+//! - `Fn(Verb:Option<Enum>) -> Type<()>`: dispatch each parsed verb to the
+//!   context that owns it; `None` returns `Ok(())` without doing anything.
+//! - `MUST` cover every `CLI::Verb::Enum` variant with a named arm
+//!   (mechanism: exhaustive `match`).
+//! - `MUST` map context errors into `Runtime::Error::Enum` (mechanism: `?`
+//!   and `map_err`).
+//! - Refuses a missing required flag with `Enum::Refused` (mechanism:
+//!   `ok_or_else` in the arm).
+//! - Refuses `Ask --Digest` without `--Element` and `--Kind`, a diverged
+//!   `Verify` replay, a failed `Gate`, and `Legacy` without a command
+//!   (mechanism: `Enum::Refused` from `match` / `Guard` / `ok_or_else`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The dispatcher is exhaustive over `CLI::Verb::Enum`, so a new verb
-//! cannot be parsed and then silently ignored. The arms hold no logic: they
-//! resolve the Land root, load the policy where the verb reads one, and
-//! hand the parsed values on.
+//! - Does not own verb behaviour; the context functions do. Arms still
+//!   resolve the default `Target/Knowledge.redb` store path, print output and
+//!   validate required options.
+//! - Exits the process with status 1 instead of returning an error when
+//!   `Codegen --Check` or `Template --Check` finds a difference.
+//! - Prints a `Corpus` write failure to stderr and continues instead of
+//!   failing the command.
+//! - Does not validate subcommand arguments beyond clap; `--Digest` is
+//!   checked here.
 //!
-//! ## What it refuses
+//! Because: an exhaustive `match` over `CLI::Verb::Enum` means a new verb
+//! cannot be parsed and then silently ignored.
 //!
-//! - A second copy of a verb body: the work belongs to the context.
-//! - An `if let`: a decision is a `match`, with a named `None` arm.
-//! - A swallowed error: every arm returns `Runtime::Error::Result::Type`.
+//! Implementation detail: `Read_File` and `Show_Record` are private helpers
+//! used by `Fn` alone.
 
 use crate::{
 	CLI::Verb::Enum,
 	Runtime::{Error::Result::Type, Root},
 };
 
-/// Dispatch one parsed verb to the context that owns it.
 /// Read a UTF-8 text file, mapping the IO failure into the runtime error.
 fn Read_File(
 	Path:&std::path::Path,
@@ -61,6 +74,15 @@ fn Show_Record<Item>(
 	Ok(())
 }
 
+/// Dispatch one parsed verb to the context that owns it.
+///
+/// `None` returns `Ok(())` without doing anything. Exits the process with
+/// status 1 when `Codegen --Check` or `Template --Check` finds a difference.
+///
+/// # Errors
+///
+/// Returns `Runtime::Error::Enum` from the selected context, a missing
+/// required flag, or a refused gate, replay or digest check.
 pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 	match Verb {
 		Some(Enum::Explore { Store }) => {

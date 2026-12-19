@@ -1,25 +1,26 @@
 //! # Configuration: the Land configuration file
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `land-config.json` as typed Rust: the profiles, the templates, the
-//! workbench feature sets, the binary and signing settings, the environment
-//! inventory, and the CLI settings. The file is JSON5, so it may carry
-//! comments.
+//! - `Struct`: the typed `land-config.json` root: `Version`, `Workbench`,
+//!   `Features`, `Binary`, `Profiles`, `Templates`, `EnvironmentPrefixes`,
+//!   `BuildCommands`, `EnvironmentVariables` and `CLI`.
+//! - `MUST` pin every serde key with an explicit `#[serde(rename = "...")]`
+//!   (mechanism: per-field attributes).
+//! - `Schema index`: declares `Binary`, `Build`, `CLI`, `Environment`,
+//!   `Feature`, `Load`, `Parse`, `Profile`, `Template`, `Workbench` and the
+//!   inline `Output::Format` beside `Struct`.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Every build and every development run reads the same file, and a second
-//! reader with its own shape would drift from the first. One root type plus
-//! one relation per section means the file has exactly one spelling in the
-//! crate.
+//! - Does not load or parse the file; `Configuration::Load` owns the JSON5
+//!   reader (comments included).
+//! - Does not supply defaults for absent keys; optional sections are
+//!   `Option` and the loader decides.
+//! - Derives `Deserialize` only, not `Serialize`.
 //!
-//! ## What it refuses
-//!
-//! - A derived serialization key: every field pins the key the shipped file
-//!   already uses, so a PascalCase identifier never renames the contract.
-//! - A second loader: `Configuration::Load` is the only reader.
-//! - A default in the type: an absent key is the loader's problem.
+//! Because: every build and development run reads the same file, and one
+//! root type plus one relation per section gives the file one spelling.
 
 use std::collections::HashMap;
 
@@ -46,6 +47,9 @@ pub mod Template;
 pub mod Workbench;
 
 pub mod Output {
+	//! # Configuration::Output: the output format declarations.
+
+	/// The output format setting.
 	pub mod Format;
 }
 

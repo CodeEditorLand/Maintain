@@ -24,6 +24,9 @@
 //! Implementation detail: the file order and strict parser live in
 //! `Connective::Environment::Resolve_Map`; this module keeps only the product
 //! caller-key policy (`Caller`, `CallerKey`) and adapts the result type.
+//!
+//! Cohesive mechanism: `Fn` delegates to `WithProduction`, and both share
+//! `CallerKey`; splitting them would duplicate the caller-key policy.
 
 use std::path::Path;
 

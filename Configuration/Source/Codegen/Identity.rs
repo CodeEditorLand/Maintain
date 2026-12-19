@@ -24,9 +24,9 @@
 //! - Does not create a missing destination directory beyond what
 //!   `Projective::File::Write_Changed*` does.
 //!
-//! Implementation detail: `Resolve`, `Required`, `Optional`, `Render`,
-//! `Constant`, `Pretty`, `Differs`, `Write` and `Copy` are used by `Fn`
-//! alone.
+//! Implementation detail: `Types`, `Destination`, `Resolve`, `Required`,
+//! `Optional`, `Render`, `Constant`, `Pretty`, `Differs`, `Write` and `Copy`
+//! are used by `Fn` alone.
 
 use std::{fs, path::Path};
 

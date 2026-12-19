@@ -1,21 +1,29 @@
 //! # CLI::Verb: every verb the binary understands
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one enum behind the command surface. Every variant states its
-//! command spelling and every flag states its long spelling, so the
-//! PascalCase surface survives a clap upgrade.
+//! - `Enum`: the closed set of maintenance verbs, one variant per command
+//!   spelling (`Policy`, `Scopes`, `Repository`, `Update`, `Format`,
+//!   `Codegen`, `Script`, `Release`, `Integration`, `List`, `Test`,
+//!   `Transfer`, `Debug`, `Build`, `Run`, `Eliminate`, `Legacy`, and the
+//!   remaining inspection and knowledge verbs).
+//! - `MUST` write out every command spelling with `#[command(name = "...")]`
+//!   and every value spelling with `#[value(name = "...")]` (mechanism:
+//!   explicit attributes; no `rename_all`).
+//! - `MUST` match this enum exhaustively in `CLI::Run::Fn` (mechanism:
+//!   `match` without a wildcard).
+//! - Refuses a lowercase or derived command spelling when clap parses the
+//!   command line (mechanism: explicit `#[command(name = "...")]`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! One enum means a verb cannot be added to the parser and forgotten by the
-//! dispatcher: `CLI::Run::Fn` matches this type exhaustively.
+//! - Does not dispatch or implement a verb; `CLI::Run::Fn` matches this enum
+//!   and the contexts own the work.
+//! - Every long flag is PascalCase except `--By-Crate`, which carries a
+//!   hyphen.
 //!
-//! ## What it refuses
-//!
-//! - `rename_all` and a derived spelling: the name is written out.
-//! - A lowercase flag: every `#[arg(long = ...)]` is PascalCase.
-//! - A second verb list: `Run` matches this enum and invents nothing.
+//! Because: one enum means a verb cannot be added to the parser and
+//! forgotten by the dispatcher.
 
 use clap::Subcommand;
 

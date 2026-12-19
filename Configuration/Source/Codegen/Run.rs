@@ -1,26 +1,24 @@
 //! # Codegen::Run: the `Codegen` verb, one generator over the tree
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The dispatcher: one operation, the root, and the answer to whether this
-//! run may write.
+//! - `Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool>`:
+//!   dispatch one codegen operation to its generator and return whether any
+//!   artefact changed.
+//! - `MUST` cover every `Verb::Enum` variant (mechanism: exhaustive `match`).
+//! - `MUST` forward `DryRun` to every generator that takes it; `Reconcile`
+//!   takes no flag (mechanism: per-arm call).
+//! - Refuses a missing arm at compile time (mechanism: exhaustive `match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Four generators ask four different questions about the same tree, and
-//! every one of them needs the same two things: the root, and the answer to
-//! whether this run may write. Putting the dispatch in one place means
-//! `--DryRun` is honoured once for every generator instead of being
-//! re-implemented per generator, and it means a new generator is one arm the
-//! compiler insists on rather than a second entry point.
+//! - Does not resolve the Land root; the caller resolves it.
+//! - Does not enforce `DryRun` itself; each generator arm decides with it.
+//! - Does not spawn programs; the generator modules reach
+//!   `Runtime::Command`.
 //!
-//! ## What it refuses
-//!
-//! - Its own root: the caller resolves it, so every generator reads the same
-//!   one.
-//! - A private dry run: every arm receives the flag and decides with it.
-//! - A second spawn site: the arms reach programs through their own modules,
-//!   which reach `Runtime::Command`.
+//! Because: one dispatch keeps the root and the write decision in one place
+//! and makes a new generator an arm the compiler insists on.
 
 use std::path::Path;
 
@@ -38,10 +36,15 @@ use super::{
 
 /// Run one code-generation operation over the tree.
 ///
-/// Returns whether any artefact would have changed, as a **value**. `--check`
+/// Returns whether any artefact would have changed, as a **value**. `--Check`
 /// is the caller that reads it; a plain run ignores it. The answer must not be
 /// a process-global: two generators in one process would reset each other's
 /// flag.
+///
+/// # Errors
+///
+/// Returns the selected generator's error when it cannot read, render or
+/// write its artefact.
 pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
 	match Operation {
 		Verb::Enum::Product => {

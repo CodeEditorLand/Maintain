@@ -1,21 +1,22 @@
 //! # Configuration::Binary: how the product is named and shipped
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The name, identifier and version templates of the product, plus the three
-//! blocks that decide how it is signed, notarized and updated.
+//! - `Struct`: the product naming and shipping settings: `NameTemplate`,
+//!   `IdentifierTemplate`, `VersionFormat`, `Sign`, `Notarize` and `Updater`.
+//! - `MUST` pin every serde key with an explicit `#[serde(rename = "...")]`
+//!   (mechanism: per-field attributes).
+//! - `Schema index`: declares `Notarize`, `Sign` and `Updater` beside
+//!   `Struct`.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The product name is derived from the profile, and the derivation must be
-//! the same for the build, the bundle and the updater. Keeping the templates
-//! and the three shipping blocks together means one place names the product.
+//! - Does not derive the product name or sign, notarize or update anything;
+//!   it declares the settings.
+//! - Does not load the configuration; `Configuration::Load` owns the reader.
 //!
-//! ## What it refuses
-//!
-//! - A hardcoded product name: the templates are the authority.
-//! - A derived key: every field pins the shipped spelling.
-//! - A signing decision: this declares the settings, it never signs.
+//! Because: the product name is derived from the profile, and the derivation
+//! must be the same for the build, the bundle and the updater.
 
 use serde::Deserialize;
 

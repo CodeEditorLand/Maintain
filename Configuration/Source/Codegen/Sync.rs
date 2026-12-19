@@ -1,35 +1,32 @@
-//! # Codegen::Sync: emit the handler registry and the channel mirror
+//! # Codegen::Sync: emit the handler registry and the channel mirrors
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The sync pass: scan every `handle_*` symbol in the IPC tree and every
-//! `sky://` channel on both sides, then write the handler registry, the
-//! Sky channel mirror and the Sky event mirror (from the Rust `SkyEvent`
-//! table in `Common/.../IPC/SkyEvent.rs`).
+//! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: scan the handler
+//!   symbols and the IPC registry tables, render the handler registry, the
+//!   Sky channel mirror, the Sky event mirror, the channel mirror, the route
+//!   mirror, the define mirror and the stub mirror, write them unless
+//!   `DryRun`, and return whether any changed.
+//! - `MUST` derive each wire and channel name once from the single source
+//!   table (mechanism: `ScanRows` with the declared aliases).
+//! - `MUST` fail on an unreadable source file or an empty scan rather than
+//!   skip it (mechanism: `fs::read_to_string` and empty-row check mapped to
+//!   `Enum::Manifest`).
+//! - `MUST` print every channel with emitters but no listener, or a listener
+//!   but no emitter, as a warning without dropping it (mechanism: `Warn`).
+//! - `MUST NOT` write when `DryRun` is true (mechanism: `match DryRun`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Two generated artefacts keep the Rust side and the TypeScript side from
-//! drifting: a registry of every `handle_*` symbol the IPC codegen will pick
-//! up, and a union of every `sky://` channel the workbench emits or listens
-//! for. The Node script that produced them walked the same trees with a
-//! small scanner and a regular expression per pattern. This pass is the same
-//! scan in Rust, so the build no longer needs a second interpreter to keep
-//! the two languages honest.
-//!
-//! ## What it refuses
-//!
-//! - A second vocabulary: the wire name and the channel name are derived here,
-//!   once, and both artefacts read the same scan.
-//! - A silent orphan: a channel with emitters and no listener, or the other way
-//!   round, is printed as a warning instead of being dropped.
-//! - A write in a dry run: the flag prints the two artefacts and touches
-//!   nothing.
+//! - Does not verify the generated TypeScript compiles.
+//! - Does not scan `Target`, `node_modules`, `.git` or `Generated` trees
+//!   (mechanism: `Keep`).
+//! - Does not add or repair a missing channel or listener; it only warns.
 //!
 //! Implementation detail: `Handler`, `Channel` and `Catalog` are the local
-//! JSON shapes `RenderRegistry` and `RenderChannels` serialise, and `Wire`,
-//! `Walk`, `Keep`, `Warn`, `Compile`, `Relative`, `Differs` and `Write` are
-//! used by `Fn` alone.
+//! JSON shapes, and all private helpers (`Scan*`, `Render*`, `Wire`, `Walk`,
+//! `Keep`, `Warn`, `Compile`, `Relative`) and the module constants are used
+//! by `Fn` alone.
 
 use std::{
 	fs,
@@ -111,20 +108,26 @@ const SkyEventAliases:&[(&str, &str)] =
 /// One `handle_*` symbol the IPC codegen will pick up.
 #[derive(Debug, Clone, Serialize)]
 struct Handler {
+	/// The Rust function name, including the `handle_` prefix.
 	FunctionName:String,
 
+	/// The wire name the router matches.
 	WireName:String,
 
+	/// The source file path relative to the Land root.
 	File:String,
 }
 
 /// One `sky://` channel and the sides that use it.
 #[derive(Debug, Clone, Serialize)]
 struct Channel {
+	/// The `sky://` channel address.
 	Name:String,
 
+	/// The Mountain or Vine files that emit the channel.
 	EmittedFrom:Vec<String>,
 
+	/// Whether Sky has a listener for the channel.
 	ListenedFromSky:bool,
 }
 
@@ -135,12 +138,19 @@ struct Catalog<'a> {
 	/// without trusting a comment elsewhere.
 	Source:&'static str,
 
+	/// The number of handler rows.
 	Total:usize,
 
+	/// The handler rows in wire-name order.
 	Handlers:&'a [Handler],
 }
 
 /// Emit the handler registry, the Sky channel mirror and the Sky event mirror.
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` when a source tree cannot be read, a scan yields
+/// no rows, or a generated file cannot be rendered or written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let Found = ScanHandlers(LandRoot)?;
 
@@ -698,8 +708,8 @@ fn ScanChannels(LandRoot:&Path) -> Type<Vec<Channel>> {
 	let SkyEvents = ScanSkyEvents(LandRoot)?;
 
 	// Each file is read and scanned on the pool; the per-file captures are
-	// merged below in walk order, so the channel map and each channel's
-	// emitter list keep the order the sequential scan produced.
+	// merged below in walk order, so each channel's emitter list keeps the
+	// order the sequential scan produced.
 	let MountainPaths = {
 		let mut Paths = Walk(&LandRoot.join(Mountain));
 
