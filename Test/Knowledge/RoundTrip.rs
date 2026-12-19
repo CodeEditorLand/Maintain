@@ -59,13 +59,13 @@ fn RoundTrip() {
 	let Store = Database::Type::Fn(&Root).expect("the database is created");
 
 	let Each = Record::Metadata::Type {
-		Schema:"Land.Knowledge.Metadata/0".to_string(),
-
-		Scope:Scope::Enum::Map.Text().to_string(),
-
 		Derivation:"Test".to_string(),
 
 		Projection:"Test".to_string(),
+
+		Schema:"Land.Knowledge.Metadata/0".to_string(),
+
+		Scope:Scope::Enum::Map.Text().to_string(),
 	};
 
 	let Bytes = serde_json::to_vec(&Each).expect("the record is serialisable");

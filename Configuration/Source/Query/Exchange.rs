@@ -234,13 +234,13 @@ fn Commit<T:Serialize + serde::de::DeserializeOwned>(
 		let Database = Database::Type::Fn(&Temporary)?;
 
 		let Metadata = Record::Metadata::Type {
-			Schema:Record::Schema.to_owned(),
-
-			Scope:ScopeName.Text().to_owned(),
-
 			Derivation:Derivation.to_owned(),
 
 			Projection:Schema.to_owned(),
+
+			Schema:Record::Schema.to_owned(),
+
+			Scope:ScopeName.Text().to_owned(),
 		};
 
 		let MetaBytes = serde_json::to_vec(&Metadata).map_err(Error)?;
@@ -471,21 +471,21 @@ fn Reconcile(
 	Offer:&Offer,
 ) -> Reconciled {
 	Reconciled {
-		Schema:Schema.to_owned(),
-
-		Receipt:Receipt.to_owned(),
+		ArtifactHash:Observation.ArtifactHash.clone(),
 
 		Offer:Observation.Offer.clone(),
 
 		Producer:Observation.Context.clone(),
 
+		Receipt:Receipt.to_owned(),
+
 		Revision:Offer.Revision.clone(),
 
-		ArtifactHash:Observation.ArtifactHash.clone(),
-
-		Surface:Observation.Surface.clone(),
+		Schema:Schema.to_owned(),
 
 		Stage:Observation.Stage.clone(),
+
+		Surface:Observation.Surface.clone(),
 	}
 }
 
@@ -559,20 +559,20 @@ pub fn Execute(
 			let Result = Session.Evaluate(&Stored, &Demand).map_err(Error)?;
 
 			let Offer = Offer {
-				Schema:Schema.to_owned(),
-
 				Context,
+
+				Demand,
+
+				Projection:serde_json::to_value(Result.Projection)
+					.map_err(Error)?,
 
 				RequireHash:Digest::Type::Fn(Require.as_bytes())
 					.Text()
 					.to_owned(),
 
-				Demand,
-
 				Revision:Pin,
 
-				Projection:serde_json::to_value(Result.Projection)
-					.map_err(Error)?,
+				Schema:Schema.to_owned(),
 			};
 
 			let Identity = Commit(Store, Scope::Enum::Plan, &Offer)?;
@@ -605,21 +605,21 @@ pub fn Execute(
 			let Observed = Surface(&Artifact)?;
 
 			let Observation = Observation {
-				Schema:Schema.to_owned(),
-
-				Stage:"Materialized".to_owned(),
-
-				Context,
-
-				Offer,
-
-				GeneratorSource,
+				Artifact,
 
 				ArtifactHash:Digest::Type::Fn(Artifact.as_bytes())
 					.Text()
 					.to_owned(),
 
-				Artifact,
+				Context,
+
+				GeneratorSource,
+
+				Offer,
+
+				Schema:Schema.to_owned(),
+
+				Stage:"Materialized".to_owned(),
 
 				Surface:Observed,
 			};
@@ -690,29 +690,29 @@ pub fn Execute(
 			let Actual:Reconciled = ReadRecord(Store, Scope::Enum::Map, &Map)?;
 
 			let Projection = ConsumerProjection {
-				Schema:Schema.to_owned(),
+				ArtifactHash:Actual.ArtifactHash,
 
 				Consumer:Context,
 
-				RequireHash:Digest::Type::Fn(Require.as_bytes())
-					.Text()
-					.to_owned(),
-
-				Receipt,
+				Demand:Offer.Demand,
 
 				Map,
 
 				Producer:Actual.Producer,
 
+				Receipt,
+
+				RequireHash:Digest::Type::Fn(Require.as_bytes())
+					.Text()
+					.to_owned(),
+
 				Revision:Pin,
 
-				Demand:Offer.Demand,
-
-				ArtifactHash:Actual.ArtifactHash,
-
-				Surface:Actual.Surface,
+				Schema:Schema.to_owned(),
 
 				Stage:Actual.Stage,
+
+				Surface:Actual.Surface,
 			};
 
 			let Identity = Commit(Store, Scope::Enum::Plan, &Projection)?;

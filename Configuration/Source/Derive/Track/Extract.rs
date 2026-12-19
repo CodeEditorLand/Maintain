@@ -97,11 +97,11 @@ fn Module(Base:&Path, Name:&str) -> Result<Domain::Struct, Vec<String>> {
 		Name:Name.to_string(),
 
 		// Replaced by the caller with the module's position in the plan.
+		Operation,
+
 		Order:0,
 
 		Predicate,
-
-		Operation,
 	})
 }
 
@@ -139,15 +139,15 @@ pub fn Compare(Domains:&[Domain::Struct]) -> Vec<Selection::Struct> {
 			.collect();
 
 		Selections.push(Selection::Struct {
-			Domain:Domain.Name.clone(),
-
 			Claimed,
+
+			Domain:Domain.Name.clone(),
 
 			Implemented,
 
-			Unimplemented,
-
 			Unclaimed,
+
+			Unimplemented,
 		});
 	}
 

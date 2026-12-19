@@ -15,8 +15,8 @@
 //! ## What it refuses
 //!
 //! - A silent reformat: `Ok(None)` means no binding was removed.
-//! - A capped loop: the loop runs until `Rewrite` reports no removal, so
-//!   every eligible binding is inlined.
+//! - A capped loop: the loop runs until `Rewrite` reports no removal, so every
+//!   eligible binding is inlined.
 //! - A false change: the output is returned only when `Rewrite` reports a
 //!   removal.
 

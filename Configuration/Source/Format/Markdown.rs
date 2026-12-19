@@ -82,11 +82,11 @@ pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
 /// The outcome of one file.
 fn Done(Target:&Target::Struct, Changed:bool, Skipped:bool) -> Outcome::Struct {
 	Outcome::Struct {
-		Path:Target.Path.clone(),
+		Changed,
 
 		Kind:Target.Kind,
 
-		Changed,
+		Path:Target.Path.clone(),
 
 		Skipped,
 	}
@@ -549,13 +549,13 @@ fn Parse(Source:&str) -> Option<Node> {
 /// One text node.
 fn Literal(Text:String) -> Node {
 	Node {
-		Name:String::new(),
-
 		Attrs:Vec::new(),
 
-		SelfClosing:false,
-
 		Children:Vec::new(),
+
+		Name:String::new(),
+
+		SelfClosing:false,
 
 		Text:Some(Text),
 	}
@@ -691,13 +691,13 @@ fn Element(Body:&str) -> Node {
 	}
 
 	Node {
-		SelfClosing:SelfClosing || Void(&Name),
-
-		Name,
-
 		Attrs,
 
 		Children:Vec::new(),
+
+		Name,
+
+		SelfClosing:SelfClosing || Void(&Name),
 
 		Text:None,
 	}

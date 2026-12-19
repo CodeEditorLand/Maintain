@@ -55,19 +55,19 @@ impl Struct {
 	/// method spelling is lowercase and every identifier here is PascalCase.
 	pub fn Default() -> Self {
 		Self {
-			Path:PathBuf::from("."),
+			DryRun:false,
 
 			Glob:Glob::Const.to_string(),
 
-			MaxSize:Size::Const,
-
 			InlineComments:false,
 
-			DryRun:false,
+			MaxSize:Size::Const,
 
-			Verbose:false,
+			Path:PathBuf::from("."),
 
 			Reformat:false,
+
+			Verbose:false,
 		}
 	}
 }

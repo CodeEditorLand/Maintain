@@ -14,11 +14,17 @@
 
 pub fn Fn() -> Store::Adapter::Type {
 	Store::Adapter::Type {
-		Id:String::from("Maintain"),
+		Apply:String::from("cargo test -p Maintain"),
+
+		Derive:String::from("cargo test -p Store --test Model"),
 
 		Element:String::from("Maintain"),
 
-		Root:String::from("Element/Maintain"),
+		Gate:String::from("cargo test -p Maintain"),
+
+		Id:String::from("Maintain"),
+
+		Metric:String::from("cargo test -p Maintain -- --list"),
 
 		Phases:vec![
 			String::from("derive"),
@@ -27,12 +33,6 @@ pub fn Fn() -> Store::Adapter::Type {
 			String::from("apply"),
 		],
 
-		Derive:String::from("cargo test -p Store --test Model"),
-
-		Gate:String::from("cargo test -p Maintain"),
-
-		Metric:String::from("cargo test -p Maintain -- --list"),
-
-		Apply:String::from("cargo test -p Maintain"),
+		Root:String::from("Element/Maintain"),
 	}
 }

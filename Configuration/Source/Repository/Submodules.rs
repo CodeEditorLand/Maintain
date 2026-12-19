@@ -112,15 +112,15 @@ pub fn Fn(
 		let Initialised = Target.Path.join(&Path).join(".git").exists();
 
 		Found.push(crate::Repository::Submodule::Struct {
+			Ignored,
+
+			Initialised,
+
 			Name,
 
 			Path:PathBuf::from(Path),
 
 			URL,
-
-			Ignored,
-
-			Initialised,
 		});
 	}
 

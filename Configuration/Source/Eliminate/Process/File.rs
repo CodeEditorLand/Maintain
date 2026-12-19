@@ -98,11 +98,11 @@ pub(super) fn Fn(
 	let Contribution = crate::Eliminate::Stats::Struct {
 		// The caller counts the file as processed whether or not it changed;
 		// this value is what the transform itself contributed.
-		FilesProcessed:0,
+		BindingsInlined:Inlined,
 
 		FilesModified:1,
 
-		BindingsInlined:Inlined,
+		FilesProcessed:0,
 	};
 
 	match Options.DryRun {

@@ -93,9 +93,9 @@ fn Resolve(Context:&Context) -> Result<Outcome, String> {
 	));
 
 	Ok(Outcome {
-		Digest,
-
 		Command:String::from("Constraint::From"),
+
+		Digest,
 
 		Gate:String::from("cargo test -p Store --test Constraint"),
 
@@ -111,9 +111,9 @@ fn Derive(Context:&Context) -> Result<Outcome, String> {
 	));
 
 	Ok(Outcome {
-		Digest,
-
 		Command:String::from("Selection::Derive"),
+
+		Digest,
 
 		Gate:String::from("cargo test -p Store --test Selection"),
 
@@ -160,9 +160,9 @@ fn Compile(Context:&Context) -> Result<Outcome, String> {
 	}
 
 	Ok(Outcome {
-		Digest:M!(One.Digest |> Default),
-
 		Command:format!("{} server", Context.Rest),
+
+		Digest:M!(One.Digest |> Default),
 
 		Gate:String::from("junction Rest/Tree closed"),
 
@@ -184,9 +184,9 @@ fn Stage(Context:&Context) -> Result<Outcome, String> {
 	}
 
 	Ok(Outcome {
-		Digest:M!(One.Digest |> Default),
-
 		Command:String::from("junction Rest/Tree"),
+
+		Digest:M!(One.Digest |> Default),
 
 		Gate:String::from("Rest/Tree closed"),
 
@@ -221,9 +221,9 @@ fn Build(Context:&Context) -> Result<Outcome, String> {
 		}
 
 		return Ok(Outcome {
-			Digest:M!(One.Digest |> Default),
-
 			Command:String::from("Rest server (web dispersion)"),
+
+			Digest:M!(One.Digest |> Default),
 
 			Gate:String::from("Rest/Tree closed"),
 
@@ -246,12 +246,12 @@ fn Build(Context:&Context) -> Result<Outcome, String> {
 		.unwrap_or("");
 
 	Ok(Outcome {
+		Command:String::from("Execute"),
+
 		Digest:Store::Model::Digest_Of(&format!(
 			"build|{}|{}",
 			Context.Profile, NodeEnv
 		)),
-
-		Command:String::from("Execute"),
 
 		Gate:String::from("build exit 0"),
 
@@ -289,9 +289,9 @@ fn Package(Context:&Context) -> Result<Outcome, String> {
 	let Digest = Store::Publish::Digest(&Path)?;
 
 	Ok(Outcome {
-		Digest,
-
 		Command:String::from("Publish::Digest"),
+
+		Digest,
 
 		Gate:String::from("bundle present"),
 
@@ -360,9 +360,9 @@ fn Verify(Context:&Context) -> Result<Outcome, String> {
 	Refresh_Store(&Context.Knowledge)?;
 
 	Ok(Outcome {
-		Digest:Store::Model::Digest_Of("checks=0"),
-
 		Command:String::from("Store::Check::Run"),
+
+		Digest:Store::Model::Digest_Of("checks=0"),
 
 		Gate:String::from("0 diagnostics"),
 
@@ -374,9 +374,9 @@ fn Verify(Context:&Context) -> Result<Outcome, String> {
 /// and gate.
 fn Settle(Context:&Context) -> Result<Outcome, String> {
 	Ok(Outcome {
-		Digest:Store::Model::Digest_Of(&format!("settle|{}", Context.Profile)),
-
 		Command:String::from("Export::Settle"),
+
+		Digest:Store::Model::Digest_Of(&format!("settle|{}", Context.Profile)),
 
 		Gate:String::from("Every_Settled_Step_Has_A_Receipt"),
 

@@ -95,7 +95,7 @@ pub fn Fn(LandRoot:&Path, Target:&str, Apply:bool) -> Type<Vec<Struct>> {
 				At.clone(),
 				Text,
 				Next,
-				Struct { Path:At, Name:Title, Version:Current },
+				Struct { Name:Title, Path:At, Version:Current },
 			)))
 		},
 	)?

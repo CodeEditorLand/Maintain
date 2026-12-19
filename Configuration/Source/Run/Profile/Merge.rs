@@ -15,14 +15,10 @@ use crate::Run::Profile::Entry::Struct as Profile;
 /// Merge two profiles, the second overriding the first.
 pub fn Fn(Base:&Profile, Override:&Profile) -> Profile {
 	Profile {
-		Name:Base.Name.clone(),
-
 		Description:Override
 			.Description
 			.clone()
 			.or_else(|| Base.Description.clone()),
-
-		Workbench:Override.Workbench.clone().or_else(|| Base.Workbench.clone()),
 
 		Environment:{
 			let mut Environment = M!(Base.Environment.clone() |> Default);
@@ -44,6 +40,10 @@ pub fn Fn(Base:&Profile, Override:&Profile) -> Profile {
 			}
 		},
 
+		Name:Base.Name.clone(),
+
 		RunConfig:Override.RunConfig.clone().or_else(|| Base.RunConfig.clone()),
+
+		Workbench:Override.Workbench.clone().or_else(|| Base.Workbench.clone()),
 	}
 }

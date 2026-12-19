@@ -65,9 +65,9 @@ pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
 
 	if Normalised == Text {
 		return Ok(Outcome::Struct {
-			Path:Target.Path.clone(),
-			Kind:Target.Kind,
 			Changed:false,
+			Kind:Target.Kind,
+			Path:Target.Path.clone(),
 			Skipped:false,
 		});
 	}
@@ -75,9 +75,9 @@ pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
 	fs::write(&Target.Path, Normalised.as_bytes())?;
 
 	Ok(Outcome::Struct {
-		Path:Target.Path.clone(),
-		Kind:Target.Kind,
 		Changed:true,
+		Kind:Target.Kind,
+		Path:Target.Path.clone(),
 		Skipped:false,
 	})
 }
@@ -85,11 +85,11 @@ pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
 /// The outcome of a file this pass will not rewrite.
 fn Skipped(Target:&Target::Struct) -> Outcome::Struct {
 	Outcome::Struct {
-		Path:Target.Path.clone(),
+		Changed:false,
 
 		Kind:Target.Kind,
 
-		Changed:false,
+		Path:Target.Path.clone(),
 
 		Skipped:true,
 	}

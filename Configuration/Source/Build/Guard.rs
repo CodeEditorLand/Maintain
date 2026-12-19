@@ -97,11 +97,11 @@ impl Struct {
 		}
 
 		Ok(Self {
-			Path:OriginalPath,
-			Store:BackupPath,
 			Active:BackupMade,
 			Armed:true,
 			Note:Description,
+			Path:OriginalPath,
+			Store:BackupPath,
 		})
 	}
 

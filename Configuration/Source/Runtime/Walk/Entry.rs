@@ -57,15 +57,15 @@ impl Struct {
 		File:bool,
 	) -> Self {
 		Self {
-			Path:Path.to_path_buf(),
-
-			Relative:Relative.to_path_buf(),
-
-			Name:Name.clone(),
-
 			Directory,
 
 			File,
+
+			Name:Name.clone(),
+
+			Path:Path.to_path_buf(),
+
+			Relative:Relative.to_path_buf(),
 		}
 	}
 }

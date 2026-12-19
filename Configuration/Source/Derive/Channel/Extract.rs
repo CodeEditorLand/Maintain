@@ -222,11 +222,11 @@ pub fn Closure(
 			};
 
 		Routes.push(Route::Struct {
+			Function:Each.Function.clone(),
+
 			Variant:Each.Variant.clone(),
 
 			Wire,
-
-			Function:Each.Function.clone(),
 		});
 	}
 
@@ -300,9 +300,9 @@ fn Visit(Expression:&syn::Expr, Function:&str, Calls:&mut Vec<Call::Struct>) {
 					match Variant(&Value.receiver) {
 						Some(Name) => {
 							Calls.push(Call::Struct {
-								Variant:Name,
-
 								Function:Function.to_string(),
+
+								Variant:Name,
 							})
 						},
 

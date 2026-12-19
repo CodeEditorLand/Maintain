@@ -49,17 +49,17 @@ fn Planned() -> Vec<Store::Step::Type> {
 /// The fixture context the handlers digest.
 fn Context() -> Infer::Context {
 	Infer::Context {
-		Profile:String::from("Infer"),
+		Environment:Vec::new(),
 
 		Knowledge:PathBuf::from("Knowledge.redb"),
 
 		// The test binary runs from the package root (`Element/Maintain`), so
 		// `../..` is the Land root that carries the pinned upstream.
-		Root:PathBuf::from("../.."),
+		Profile:String::from("Infer"),
 
 		Rest:String::from("Rest"),
 
-		Environment:Vec::new(),
+		Root:PathBuf::from("../.."),
 	}
 }
 
@@ -176,15 +176,15 @@ fn scan_refuses_an_absent_upstream_root() {
 	std::fs::create_dir_all(&Root).expect("scratch directory");
 
 	let Fixture = Infer::Context {
-		Profile:String::from("Infer"),
+		Environment:Vec::new(),
 
 		Knowledge:Root.join("Knowledge.redb"),
 
-		Root:Root.clone(),
+		Profile:String::from("Infer"),
 
 		Rest:String::from("Rest"),
 
-		Environment:Vec::new(),
+		Root:Root.clone(),
 	};
 
 	let Handler = Infer::Handler_For("scan").expect("scan handler");
@@ -243,15 +243,15 @@ fn lower_refuses_an_absent_store_and_an_absent_source() {
 	let Handler = Infer::Handler_For("lower").expect("lower handler");
 
 	let Fixture = Infer::Context {
-		Profile:String::from("Infer"),
+		Environment:Vec::new(),
 
 		Knowledge:Knowledge.clone(),
 
-		Root:Root.clone(),
+		Profile:String::from("Infer"),
 
 		Rest:String::from("Rest"),
 
-		Environment:Vec::new(),
+		Root:Root.clone(),
 	};
 
 	let Cause = match Handler(&Fixture) {

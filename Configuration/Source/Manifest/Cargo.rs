@@ -107,11 +107,11 @@ pub fn Fn(At:&Path) -> Type<CargoFile::Struct> {
 		match Value(Rest) {
 			Some((Version, Exact)) => {
 				Entries.push(CargoEntry::Struct {
+					Exact,
+					Line:Index,
 					Name:Name.to_string(),
 					Section:Section.clone(),
 					Version:Some(Version),
-					Exact,
-					Line:Index,
 				})
 			},
 
@@ -121,7 +121,7 @@ pub fn Fn(At:&Path) -> Type<CargoFile::Struct> {
 		Open = Braces(Rest).max(0);
 	}
 
-	Ok(CargoFile::Struct { Path:At.to_path_buf(), Lines, Entries })
+	Ok(CargoFile::Struct { Entries, Lines, Path:At.to_path_buf() })
 }
 
 /// The section name a `[header]` line declares.

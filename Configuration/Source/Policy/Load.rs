@@ -89,91 +89,91 @@ pub fn Fn(LandRoot:&Path) -> Type<crate::Policy::Struct> {
 /// The policy a file with no keys at all would resolve to.
 fn Base() -> crate::Policy::Struct {
 	crate::Policy::Struct {
-		Schema:None,
-
-		Comment:None,
-
-		Version:Version::Const,
-
-		Mode:Mode::Const,
-
-		Scope:crate::Policy::Scope::Struct {
-			Roots:Gather(&Root::Const),
-
-			Extra:Vec::new(),
-
-			Exclude:Gather(&Exclude::Const),
-
-			Comment:None,
-		},
-
-		Dangerous:crate::Policy::Dangerous::Struct {
-			Dependents:false,
-
+		Cargo:crate::Policy::Cargo::Struct {
 			Allow:Vec::new(),
 
-			Repos:Vec::new(),
-
-			Comment:None,
-		},
-
-		Cargo:crate::Policy::Cargo::Struct {
-			Incompatible:Incompatible::Const,
+			ExpandVersions:ExpandVersion::Const,
 
 			IgnoreRustVersion:IgnoreRustVersion::Const,
 
-			ExpandVersions:ExpandVersion::Const,
+			Incompatible:Incompatible::Const,
 
 			PinStyle:PinStyle::Const.to_string(),
 
 			Reject:Vec::new(),
-
-			Allow:Vec::new(),
 		},
 
+		Comment:None,
+
+		Dangerous:crate::Policy::Dangerous::Struct {
+			Allow:Vec::new(),
+
+			Comment:None,
+
+			Dependents:false,
+
+			Repos:Vec::new(),
+		},
+
+		Mode:Mode::Const,
+
 		NPM:crate::Policy::NPM::Struct {
-			DepGroups:Gather(&DepGroup::Const),
+			Allow:Vec::new(),
 
 			Concurrency:Concurrency::Const,
 
-			Target:Target::Const.to_string(),
+			DepGroups:Gather(&DepGroup::Const),
 
 			Reject:Vec::new(),
 
-			Allow:Vec::new(),
+			Target:Target::Const.to_string(),
 		},
 
 		Python:crate::Policy::Python::Struct {
-			Manager:Manager::Const.to_string(),
-
-			Reject:Vec::new(),
-
 			Allow:Vec::new(),
 
 			Comment:None,
-		},
 
-		Verify:crate::Policy::Verify::Struct {
-			Command:VerifyCommand::Const.to_string(),
+			Manager:Manager::Const.to_string(),
 
-			Timeout:VerifyTimeout::Const,
-
-			Comment:None,
+			Reject:Vec::new(),
 		},
 
 		Registry:crate::Policy::Registry::Struct {
-			ProtoOrdinate:ProtoOrdinate::Const.to_string(),
-
-			Providers:Gather(&Provider::Const),
-
 			Chain:Vec::new(),
+
+			Comment:None,
 
 			EffectiveLatest:BBTreeMap::new(),
 
 			Fallback:Lookup::Const.to_string(),
 
-			Comment:None,
+			ProtoOrdinate:ProtoOrdinate::Const.to_string(),
+
+			Providers:Gather(&Provider::Const),
 		},
+
+		Schema:None,
+
+		Scope:crate::Policy::Scope::Struct {
+			Comment:None,
+
+			Exclude:Gather(&Exclude::Const),
+
+			Extra:Vec::new(),
+
+			Roots:Gather(&Root::Const),
+		},
+
+		Verify:crate::Policy::Verify::Struct {
+			Command:VerifyCommand::Const.to_string(),
+
+			Comment:None,
+
+			Timeout:VerifyTimeout::Const,
+		},
+
+		Version:Version::Const,
 	}
 }
 

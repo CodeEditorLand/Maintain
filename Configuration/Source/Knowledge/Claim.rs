@@ -46,13 +46,13 @@ pub fn Declare(
 	}
 
 	let Claim = Store::Claim::Type {
-		Schema:Store::Claim::SCHEMA.to_string(),
-
 		Element:Element.to_string(),
 
 		From:From.to_string(),
 
 		Kind:Kind.to_string(),
+
+		Schema:Store::Claim::SCHEMA.to_string(),
 
 		Variant:Variant.to_string(),
 	};

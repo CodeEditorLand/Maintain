@@ -81,15 +81,15 @@ pub fn Fn(
 	Intent:Intent::Enum,
 ) -> Type<Struct> {
 	let mut Out = Struct {
+		Actions:Vec::new(),
+
 		Mode:Resolved.Mode,
 
-		Summary:String::new(),
-
-		Actions:Vec::new(),
+		Notes:Vec::new(),
 
 		Refusals:Vec::new(),
 
-		Notes:Vec::new(),
+		Summary:String::new(),
 	};
 
 	match Intent {
@@ -155,11 +155,11 @@ fn Refresh(
 
 	for Target in Owners(Targets) {
 		Out.Actions.push(Action::Enum::Command {
+			Args:vec!["update".to_string()],
+			Cwd:Target.Directory.clone(),
 			Ecosystem:Kind::Enum::Cargo,
 			Label:"cargo update (within declared ranges)".to_string(),
 			Program:"cargo".to_string(),
-			Args:vec!["update".to_string()],
-			Cwd:Target.Directory.clone(),
 		});
 	}
 }
@@ -181,11 +181,11 @@ fn Rewrite(
 			// `cargo upgrade` rewrites the manifest only. Without this
 			// the lock file stays stale and a `--locked` build fails.
 			Out.Actions.push(Action::Enum::Command {
+				Args:vec!["update".to_string()],
+				Cwd:Target.Directory.clone(),
 				Ecosystem:Kind::Enum::Cargo,
 				Label:"cargo update (lockfile)".to_string(),
 				Program:"cargo".to_string(),
-				Args:vec!["update".to_string()],
-				Cwd:Target.Directory.clone(),
 			});
 		}
 	}
@@ -232,15 +232,15 @@ fn Upgrade(
 	}
 
 	Action::Enum::Command {
+		Args,
+
+		Cwd:Target.Directory.clone(),
+
 		Ecosystem:Kind::Enum::Cargo,
 
 		Label:format!("cargo {}", Args.join(" ")),
 
 		Program:"cargo".to_string(),
-
-		Args,
-
-		Cwd:Target.Directory.clone(),
 	}
 }
 
@@ -269,15 +269,15 @@ fn Ncu(
 	}
 
 	Action::Enum::Command {
+		Args,
+
+		Cwd:Target.Directory.clone(),
+
 		Ecosystem:Kind::Enum::NPM,
 
 		Label:format!("ncu {}", Target.Scope),
 
 		Program:"ncu".to_string(),
-
-		Args,
-
-		Cwd:Target.Directory.clone(),
 	}
 }
 
@@ -365,11 +365,11 @@ fn Install(
 		};
 
 		Out.Actions.push(Action::Enum::Command {
+			Args,
+			Cwd:LandRoot.to_path_buf(),
 			Ecosystem:Kind::Enum::NPM,
 			Label:format!("pnpm {}", Args.join(" ")),
 			Program:"pnpm".to_string(),
-			Args,
-			Cwd:LandRoot.to_path_buf(),
 		});
 	}
 
@@ -383,11 +383,11 @@ fn Install(
 		};
 
 		Out.Actions.push(Action::Enum::Command {
+			Args,
+			Cwd:LandRoot.to_path_buf(),
 			Ecosystem:Kind::Enum::Cargo,
 			Label:format!("cargo {}", Args.join(" ")),
 			Program:"cargo".to_string(),
-			Args,
-			Cwd:LandRoot.to_path_buf(),
 		});
 	}
 
@@ -468,16 +468,16 @@ fn CargoWrites(
 
 				Out.Actions.push(Action::Enum::Write {
 					Ecosystem:Kind::Enum::Cargo,
+					Exact:Entry.Exact,
+					File:Target.Path.clone(),
+					From:Version.to_string(),
 					Label:format!(
 						"{} {} (restore rejected)",
 						Entry.Name, Version
 					),
-					File:Target.Path.clone(),
-					Section:Entry.Section.clone(),
 					Name:Entry.Name.clone(),
-					From:Version.to_string(),
+					Section:Entry.Section.clone(),
 					To:Restored,
-					Exact:Entry.Exact,
 				});
 			}
 
@@ -527,13 +527,13 @@ fn Pin(
 
 	Out.Actions.push(Action::Enum::Write {
 		Ecosystem:Kind::Enum::Cargo,
-		Label:format!("{} {} -> {} (expand)", Entry.Name, Version, Locked),
-		File:Target.Path.clone(),
-		Section:Entry.Section.clone(),
-		Name:Entry.Name.clone(),
-		From:Version.to_string(),
-		To:Locked.clone(),
 		Exact:false,
+		File:Target.Path.clone(),
+		From:Version.to_string(),
+		Label:format!("{} {} -> {} (expand)", Entry.Name, Version, Locked),
+		Name:Entry.Name.clone(),
+		Section:Entry.Section.clone(),
+		To:Locked.clone(),
 	});
 }
 
@@ -584,13 +584,13 @@ fn Governed(
 	if Rewrite {
 		Out.Actions.push(Action::Enum::Write {
 			Ecosystem:Kind::Enum::Cargo,
-			Label:format!("{} {} -> {} (registry)", Entry.Name, Version, To),
-			File:Target.Path.clone(),
-			Section:Entry.Section.clone(),
-			Name:Entry.Name.clone(),
-			From:Version.to_string(),
-			To:Latest.clone(),
 			Exact,
+			File:Target.Path.clone(),
+			From:Version.to_string(),
+			Label:format!("{} {} -> {} (registry)", Entry.Name, Version, To),
+			Name:Entry.Name.clone(),
+			Section:Entry.Section.clone(),
+			To:Latest.clone(),
 		});
 
 		return;
@@ -651,11 +651,11 @@ fn Python(
 
 	if Resolved.Python.Manager == "uv" {
 		Out.Actions.push(Action::Enum::Command {
+			Args:vec!["lock".to_string(), "--upgrade".to_string()],
+			Cwd:LandRoot.to_path_buf(),
 			Ecosystem:Kind::Enum::Python,
 			Label:"uv lock --upgrade".to_string(),
 			Program:"uv".to_string(),
-			Args:vec!["lock".to_string(), "--upgrade".to_string()],
-			Cwd:LandRoot.to_path_buf(),
 		});
 
 		return;
@@ -695,11 +695,11 @@ fn Verify(
 	}
 
 	Out.Actions.push(Action::Enum::Command {
+		Args:vec!["-c".to_string(), Resolved.Verify.Command.clone()],
+		Cwd:LandRoot.to_path_buf(),
 		Ecosystem:Kind::Enum::NPM,
 		Label:format!("verify: {}", Resolved.Verify.Command),
 		Program:"/bin/sh".to_string(),
-		Args:vec!["-c".to_string(), Resolved.Verify.Command.clone()],
-		Cwd:LandRoot.to_path_buf(),
 	});
 }
 

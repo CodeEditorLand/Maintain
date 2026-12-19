@@ -57,15 +57,15 @@ fn Stat() {
 		std::fs::read_to_string(&Path).expect("the pinned client is readable");
 
 	let Record = Extract::Fn(&Extract::Request {
-		Text:&Text,
-
-		Path:"src/vs/platform/files/common/diskFileSystemProviderClient.ts",
+		Class:"DiskFileSystemProviderClient",
 
 		Constant:"LOCAL_FILE_SYSTEM_CHANNEL_NAME",
 
-		Class:"DiskFileSystemProviderClient",
-
 		Method:"stat",
+
+		Path:"src/vs/platform/files/common/diskFileSystemProviderClient.ts",
+
+		Text:&Text,
 	})
 	.expect("the operation is extracted");
 

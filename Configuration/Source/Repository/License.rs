@@ -224,7 +224,7 @@ mod Tests {
 
 		(
 			Root.clone(),
-			crate::Repository::Struct { Path:Root, Name:"Test".to_string() },
+			crate::Repository::Struct { Name:"Test".to_string(), Path:Root },
 		)
 	}
 

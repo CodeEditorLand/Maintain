@@ -119,9 +119,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let Bytes = fs::read(&Document.Path)?;
 
 	let TypesEmit = Emit::Struct {
-		Path:At.clone(),
-
 		Changed:Differs(&At, Content.as_bytes())?,
+
+		Path:At.clone(),
 	};
 
 	let mut Copies:Vec<Emit::Struct> = Vec::new();
@@ -130,8 +130,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		let To = LandRoot.join(Each);
 
 		Copies.push(Emit::Struct {
-			Path:To.clone(),
 			Changed:Differs(&To, &Bytes)?,
+			Path:To.clone(),
 		});
 	}
 
@@ -163,22 +163,22 @@ fn Resolve(Data:&serde_json::Value) -> Type<Struct> {
 	}));
 
 	Ok(Struct {
-		NameShort:Required(Object, "nameShort")?,
-		NameLong:Required(Object, "nameLong")?,
 		ApplicationName:Required(Object, "applicationName")?,
-		DataFolderName:Required(Object, "dataFolderName")?,
-		Version:Required(Object, "version")?,
 		Commit:Required(Object, "commit")?,
-		Quality:Optional(Object, "quality"),
-		URLProtocol:Required(Object, "urlProtocol")?,
-		ServerApplicationName:Required(Object, "serverApplicationName")?,
-		EmbedderIdentifier:Optional(Object, "embedderIdentifier"),
-		DarwinBundleIdentifier:Optional(Object, "darwinBundleIdentifier"),
-		LicenseURL:Optional(Object, "licenseUrl"),
-		ReportIssueURL:Optional(Object, "reportIssueUrl"),
-		ServerDataFolderName:Optional(Object, "serverDataFolderName"),
-		ExtensionsGallery:M!(Object |> Key("extensionsGallery") |> Clone),
 		Configuration:Data.clone(),
+		DarwinBundleIdentifier:Optional(Object, "darwinBundleIdentifier"),
+		DataFolderName:Required(Object, "dataFolderName")?,
+		EmbedderIdentifier:Optional(Object, "embedderIdentifier"),
+		ExtensionsGallery:M!(Object |> Key("extensionsGallery") |> Clone),
+		LicenseURL:Optional(Object, "licenseUrl"),
+		NameLong:Required(Object, "nameLong")?,
+		NameShort:Required(Object, "nameShort")?,
+		Quality:Optional(Object, "quality"),
+		ReportIssueURL:Optional(Object, "reportIssueUrl"),
+		ServerApplicationName:Required(Object, "serverApplicationName")?,
+		ServerDataFolderName:Optional(Object, "serverDataFolderName"),
+		URLProtocol:Required(Object, "urlProtocol")?,
+		Version:Required(Object, "version")?,
 	})
 }
 

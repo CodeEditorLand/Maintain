@@ -68,8 +68,8 @@ fn WriteArtifact(Root:&Path) -> String {
 /// One record's canonical bytes.
 fn Bytes(Identity:&str) -> Vec<u8> {
 	serde_json::to_vec(&serde_json::json!({
-		"Schema": "Land.Protocol.Operation/0",
 		"Identity": Identity,
+		"Schema": "Land.Protocol.Operation/0",
 	}))
 	.expect("the record is serialisable")
 }
@@ -84,13 +84,13 @@ fn Plan(Root:&Path, Identities:&[&str]) {
 		.expect("the plan opens");
 
 	let Metadata = Record::Metadata::Type {
-		Schema:Record::Schema.to_string(),
-
-		Scope:Scope::Enum::Plan.Text().to_string(),
-
 		Derivation:"Test".to_string(),
 
 		Projection:"IPC".to_string(),
+
+		Schema:Record::Schema.to_string(),
+
+		Scope:Scope::Enum::Plan.Text().to_string(),
 	};
 
 	let MetadataBytes =
@@ -120,23 +120,23 @@ fn Receipt(Root:&Path, Identities:&[&str]) {
 
 	for Each in Identities {
 		let Value = Record::Receipt::Type {
-			Schema:Record::ReceiptSchema.to_string(),
+			Artifact:Artifact.to_string(),
 
 			Attempt:Attempt.clone(),
 
+			Bytes:Body.len() as u64,
+
 			Element:"Test".to_string(),
 
-			Projection:Projection(Root),
+			Evidence:"Test".to_string(),
 
 			Operation:Each.to_string(),
 
-			Artifact:Artifact.to_string(),
+			Projection:Projection(Root),
 
-			Bytes:Body.len() as u64,
+			Schema:Record::ReceiptSchema.to_string(),
 
 			Status:"Generated".to_string(),
-
-			Evidence:"Test".to_string(),
 		};
 
 		Export::Fn(Root, &Value).expect("the receipt is written");
@@ -146,23 +146,23 @@ fn Receipt(Root:&Path, Identities:&[&str]) {
 /// Write a receipt whose status is not a success status.
 fn WriteFailedReceipt(Root:&Path, Identity:&str) {
 	let Value = Record::Receipt::Type {
-		Schema:Record::ReceiptSchema.to_string(),
+		Artifact:"Target/Knowledge/Plan/IPCStat.ts".to_string(),
 
 		Attempt:"attempt".to_string(),
 
+		Bytes:0,
+
 		Element:"Test".to_string(),
 
-		Projection:Projection(Root),
+		Evidence:"Test".to_string(),
 
 		Operation:Identity.to_string(),
 
-		Artifact:"Target/Knowledge/Plan/IPCStat.ts".to_string(),
+		Projection:Projection(Root),
 
-		Bytes:0,
+		Schema:Record::ReceiptSchema.to_string(),
 
 		Status:"Failed".to_string(),
-
-		Evidence:"Test".to_string(),
 	};
 
 	Export::Fn(Root, &Value).expect("the receipt is written");
@@ -173,23 +173,23 @@ fn WriteLegacyReceipt(Root:&Path, Identity:&str) {
 	let Attempt = WriteArtifact(Root);
 
 	let Value = Record::Receipt::Type {
-		Schema:Record::ReceiptSchema.to_string(),
+		Artifact:Artifact.to_string(),
 
 		Attempt,
 
+		Bytes:Body.len() as u64,
+
 		Element:"Test".to_string(),
 
-		Projection:"IPC".to_string(),
+		Evidence:"Test".to_string(),
 
 		Operation:Identity.to_string(),
 
-		Artifact:Artifact.to_string(),
+		Projection:"IPC".to_string(),
 
-		Bytes:Body.len() as u64,
+		Schema:Record::ReceiptSchema.to_string(),
 
 		Status:"Generated".to_string(),
-
-		Evidence:"Test".to_string(),
 	};
 
 	Export::Fn(Root, &Value).expect("the receipt is written");
@@ -200,23 +200,23 @@ fn WriteForeignReceipt(Root:&Path, Identity:&str) {
 	let Attempt = WriteArtifact(Root);
 
 	let Value = Record::Receipt::Type {
-		Schema:Record::ReceiptSchema.to_string(),
+		Artifact:Artifact.to_string(),
 
 		Attempt,
 
+		Bytes:Body.len() as u64,
+
 		Element:"Test".to_string(),
 
-		Projection:"Other".to_string(),
+		Evidence:"Test".to_string(),
 
 		Operation:Identity.to_string(),
 
-		Artifact:Artifact.to_string(),
+		Projection:"Other".to_string(),
 
-		Bytes:Body.len() as u64,
+		Schema:Record::ReceiptSchema.to_string(),
 
 		Status:"Generated".to_string(),
-
-		Evidence:"Test".to_string(),
 	};
 
 	Export::Fn(Root, &Value).expect("the receipt is written");
@@ -485,13 +485,13 @@ fn ReplaceRemovesStaleRecords() {
 	let Store = Database::Type::Fn(&Path).expect("the plan opens");
 
 	let Metadata = Record::Metadata::Type {
-		Schema:Record::Schema.to_string(),
-
-		Scope:Scope::Enum::Plan.Text().to_string(),
-
 		Derivation:"Test".to_string(),
 
 		Projection:"IPC".to_string(),
+
+		Schema:Record::Schema.to_string(),
+
+		Scope:Scope::Enum::Plan.Text().to_string(),
 	};
 
 	let MetadataBytes =

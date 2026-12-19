@@ -64,14 +64,17 @@ pub fn Fn(
 		match Pass(&Working, FilePath, Options)? {
 			Some(Next) => {
 				let Valid = match &Baseline {
-					Some(Limit) => match Validate(&Next, Path) {
-						Some(Candidate) => Candidate
-							.iter()
-							.all(|(Code, Count)| {
-								*Count <= Limit.get(Code).copied().unwrap_or(0)
-							}),
+					Some(Limit) => {
+						match Validate(&Next, Path) {
+							Some(Candidate) => {
+								Candidate.iter().all(|(Code, Count)| {
+									*Count
+										<= Limit.get(Code).copied().unwrap_or(0)
+								})
+							},
 
-						None => true,
+							None => true,
+						}
 					},
 
 					None => true,
@@ -103,6 +106,7 @@ pub fn Fn(
 /// checker cannot run.
 fn Validate(
 	Text:&str,
+
 	Path:&std::path::Path,
 ) -> Option<std::collections::BTreeMap<String, usize>> {
 	match crate::TypeCheck::Text(Text, Path, false, true) {

@@ -230,7 +230,7 @@ fn CollectFreeIdentifiers(E:&Expr) -> Vec<String> {
 /// element, a return value or a `let` right-hand side transfers ownership.
 fn IsMovedInStmts(Target:&str, Stmts:&[Stmt], SkipOperators:bool) -> bool {
 	for Statement in Stmts {
-		let mut Detector = MoveDetector { Target, Found:false, SkipOperators };
+		let mut Detector = MoveDetector { Found:false, SkipOperators, Target };
 
 		Detector.visit_stmt(Statement);
 

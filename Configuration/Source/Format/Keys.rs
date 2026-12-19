@@ -16,17 +16,15 @@
 //!
 //! ## What it refuses
 //!
-//! - A text guess: the containers come from `syn` (Rust) and `oxc` (TS), so
-//!   a literal inside a string or comment is never reordered.
-//! - A partial object: a TS object with a spread or computed key is left
-//!   alone, and a Rust map with fewer than two `key: value` entries is left
-//!   alone.
-//! - A lost byte: only the entry spans are replaced; every other byte is
-//!   copied through.
+//! - A text guess: the containers come from `syn` (Rust) and `oxc` (TS), so a
+//!   literal inside a string or comment is never reordered.
+//! - A partial object: a TS object with a spread or computed key is left alone,
+//!   and a Rust map with fewer than two `key: value` entries is left alone.
+//! - A lost byte: only the entry spans are replaced; every other byte is copied
+//!   through.
 //! - A parse failure: a file the parser rejects is returned unchanged.
 
-use std::fs;
-use std::path::Path;
+use std::{fs, path::Path};
 
 use crate::{
 	Format::{Kind, Outcome, Target},
@@ -61,7 +59,9 @@ pub fn TypeScript(Target:&Target::Struct) -> Type<Outcome::Struct> {
 /// Whether the path is a script this pass reads.
 pub fn Is_Script(Path:&Path) -> bool {
 	match Path.extension().and_then(|Each| Each.to_str()) {
-		Some("ts" | "tsx" | "mts" | "cts" | "js" | "jsx" | "mjs" | "cjs") => true,
+		Some("ts" | "tsx" | "mts" | "cts" | "js" | "jsx" | "mjs" | "cjs") => {
+			true
+		},
 
 		_ => false,
 	}
@@ -70,6 +70,7 @@ pub fn Is_Script(Path:&Path) -> bool {
 /// Read, transform, and write back when the text changed.
 fn Apply(
 	Target:&Target::Struct,
+
 	Transform:fn(&str, &Path) -> String,
 ) -> Type<Outcome::Struct> {
 	match Keep(&Target.Path) {
@@ -107,11 +108,7 @@ pub fn Transform_Rust(Source:&str, _Path:&Path) -> String {
 		Err(_) => return Source.to_string(),
 	};
 
-	let mut Collector = Collector {
-		Source,
-
-		Containers:Vec::new(),
-	};
+	let mut Collector = Collector { Containers:Vec::new(), Source };
 
 	syn::visit::Visit::visit_file(&mut Collector, &Parsed);
 
@@ -186,9 +183,12 @@ impl<'a, 'ast> syn::visit::Visit<'ast> for Collector<'a> {
 					},
 				};
 
-				match crate::Eliminate::Transform::Span::Tokens(Each, self.Source) {
+				match crate::Eliminate::Transform::Span::Tokens(
+					Each,
+					self.Source,
+				) {
 					Some((Start, End)) => {
-						Entries.push(Entry { Start, End, Key });
+						Entries.push(Entry { End, Key, Start });
 					},
 
 					None => {
@@ -244,10 +244,12 @@ impl<'a> Collector<'a> {
 					Groups.push(Vec::new());
 				},
 
-				Other => match Groups.last_mut() {
-					Some(Each) => Each.push(Other),
+				Other => {
+					match Groups.last_mut() {
+						Some(Each) => Each.push(Other),
 
-					None => {},
+						None => {},
+					}
 				},
 			}
 		}
@@ -302,7 +304,7 @@ impl<'a> Collector<'a> {
 			};
 
 			match crate::Eliminate::Transform::Span::Fn(Joined, self.Source) {
-				Some((Start, End)) => Entries.push(Entry { Start, End, Key }),
+				Some((Start, End)) => Entries.push(Entry { End, Key, Start }),
 
 				None => return,
 			}
@@ -333,6 +335,7 @@ struct Script_Collector {
 impl<'a> oxc_ast_visit::Visit<'a> for Script_Collector {
 	fn visit_object_expression(
 		&mut self,
+
 		Node:&oxc_ast::ast::ObjectExpression<'a>,
 	) {
 		if Node.properties.len() >= 2 {
@@ -342,7 +345,9 @@ impl<'a> oxc_ast_visit::Visit<'a> for Script_Collector {
 
 			for Each in &Node.properties {
 				let Property = match Each {
-					oxc_ast::ast::ObjectPropertyKind::ObjectProperty(Each) => Each,
+					oxc_ast::ast::ObjectPropertyKind::ObjectProperty(Each) => {
+						Each
+					},
 
 					_ => {
 						Valid = false;
@@ -372,11 +377,11 @@ impl<'a> oxc_ast_visit::Visit<'a> for Script_Collector {
 				};
 
 				Entries.push(Entry {
-					Start:Property.span.start as usize,
-
 					End:Property.span.end as usize,
 
 					Key,
+
+					Start:Property.span.start as usize,
 				});
 			}
 
@@ -407,8 +412,11 @@ fn Sort(Source:&str, mut Containers:Vec<Container>) -> String {
 /// Rewrite one range of the source, handling containers at this level.
 fn Rewrite_Range(
 	Source:&str,
+
 	Start:usize,
+
 	End:usize,
+
 	All:&[Container],
 ) -> String {
 	let mut Out = String::new();
@@ -440,7 +448,11 @@ fn Rewrite_Range(
 
 /// Rewrite one container: recursively rewrite each entry, then reorder the
 /// entry texts among the existing slots.
-fn Rewrite_Container(Source:&str, Container:&Container, All:&[Container]) -> String {
+fn Rewrite_Container(
+	Source:&str,
+	Container:&Container,
+	All:&[Container],
+) -> String {
 	let Count = Container.Entries.len();
 
 	let mut Texts:Vec<(String, String)> = Vec::with_capacity(Count);
@@ -500,25 +512,29 @@ const Exclude:[&str; 15] = [
 
 /// Whether a path is outside every excluded directory.
 fn Keep(At:&Path) -> bool {
-	At.components().all(|Each| match Each {
-		std::path::Component::Normal(Name) => match Name.to_str() {
-			Some(Name) => !Exclude.contains(&Name),
+	At.components().all(|Each| {
+		match Each {
+			std::path::Component::Normal(Name) => {
+				match Name.to_str() {
+					Some(Name) => !Exclude.contains(&Name),
 
-			None => true,
-		},
+					None => true,
+				}
+			},
 
-		_ => true,
+			_ => true,
+		}
 	})
 }
 
 /// The outcome of a pass that rewrote the file.
 fn Changed(Target:&Target::Struct) -> Outcome::Struct {
 	Outcome::Struct {
-		Path:Target.Path.clone(),
+		Changed:true,
 
 		Kind:Target.Kind,
 
-		Changed:true,
+		Path:Target.Path.clone(),
 
 		Skipped:false,
 	}
@@ -527,11 +543,11 @@ fn Changed(Target:&Target::Struct) -> Outcome::Struct {
 /// The outcome of a pass that found nothing to change.
 fn Unchanged(Target:&Target::Struct) -> Outcome::Struct {
 	Outcome::Struct {
-		Path:Target.Path.clone(),
+		Changed:false,
 
 		Kind:Target.Kind,
 
-		Changed:false,
+		Path:Target.Path.clone(),
 
 		Skipped:false,
 	}
@@ -540,11 +556,11 @@ fn Unchanged(Target:&Target::Struct) -> Outcome::Struct {
 /// The outcome of a pass that left a file alone.
 fn Skipped(Target:&Target::Struct) -> Outcome::Struct {
 	Outcome::Struct {
-		Path:Target.Path.clone(),
+		Changed:false,
 
 		Kind:Target.Kind,
 
-		Changed:false,
+		Path:Target.Path.clone(),
 
 		Skipped:true,
 	}
@@ -579,19 +595,22 @@ mod Tests {
 
 	#[test]
 	fn SortsJsonKeys() {
-		let Source = "fn f() {\n\tlet X = json!({\n\t\t\"b\": 1,\n\t\t\"a\": 2\n\t});\n}\n";
+		let Source = "fn f() {\n\tlet X = json!({\n\t\t\"b\": 1,\n\t\t\"a\": \
+		              2\n\t});\n}\n";
 
-		let Expected =
-			"fn f() {\n\tlet X = json!({\n\t\t\"a\": 2,\n\t\t\"b\": 1\n\t});\n}\n";
+		let Expected = "fn f() {\n\tlet X = json!({\n\t\t\"a\": \
+		                2,\n\t\t\"b\": 1\n\t});\n}\n";
 
 		assert_eq!(Rust(Source), Expected);
 	}
 
 	#[test]
 	fn SortsNestedJsonKeys() {
-		let Source = "fn f() { let X = json!({ \"b\": { \"y\": 1, \"x\": 2 }, \"a\": 3 }); }\n";
+		let Source = "fn f() { let X = json!({ \"b\": { \"y\": 1, \"x\": 2 }, \
+		              \"a\": 3 }); }\n";
 
-		let Expected = "fn f() { let X = json!({ \"a\": 3, \"b\": { \"x\": 2, \"y\": 1 } }); }\n";
+		let Expected = "fn f() { let X = json!({ \"a\": 3, \"b\": { \"x\": 2, \
+		                \"y\": 1 } }); }\n";
 
 		assert_eq!(Rust(Source), Expected);
 	}
@@ -625,9 +644,26 @@ mod Tests {
 
 	#[test]
 	fn SortsTheUserExample() {
-		let Source = "fn f() {\n\tlet Tsconfig = serde_json::json!({\n\t\t\"extends\": EditorAbs.join(\"src\").join(\"tsconfig.json\").to_string_lossy(),\n\t\t\"exclude\": [\"**/test/**\", \"**/*.test.ts\"],\n\t\t\"compilerOptions\": {\n\t\t\t\"types\": Types,\n\t\t\t\"typeRoots\": [\"./node_modules/@types\", \"./node_modules\"],\n\t\t\t\"rootDir\": EditorAbs.join(\"src\").to_string_lossy(),\n\t\t\t\"noEmit\": true\n\t\t}\n\t});\n}\n";
+		let Source =
+			"fn f() {\n\tlet Tsconfig = serde_json::json!({\n\t\t\"extends\": \
+			 EditorAbs.join(\"src\").join(\"tsconfig.json\").\
+			 to_string_lossy(),\n\t\t\"exclude\": [\"**/test/**\", \
+			 \"**/*.test.ts\"],\n\t\t\"compilerOptions\": {\n\t\t\t\"types\": \
+			 Types,\n\t\t\t\"typeRoots\": [\"./node_modules/@types\", \
+			 \"./node_modules\"],\n\t\t\t\"rootDir\": \
+			 EditorAbs.join(\"src\").to_string_lossy(),\n\t\t\t\"noEmit\": \
+			 true\n\t\t}\n\t});\n}\n";
 
-		let Expected = "fn f() {\n\tlet Tsconfig = serde_json::json!({\n\t\t\"compilerOptions\": {\n\t\t\t\"noEmit\": true,\n\t\t\t\"rootDir\": EditorAbs.join(\"src\").to_string_lossy(),\n\t\t\t\"typeRoots\": [\"./node_modules/@types\", \"./node_modules\"],\n\t\t\t\"types\": Types\n\t\t},\n\t\t\"exclude\": [\"**/test/**\", \"**/*.test.ts\"],\n\t\t\"extends\": EditorAbs.join(\"src\").join(\"tsconfig.json\").to_string_lossy()\n\t});\n}\n";
+		let Expected = "fn f() {\n\tlet Tsconfig = \
+		                serde_json::json!({\n\t\t\"compilerOptions\": \
+		                {\n\t\t\t\"noEmit\": true,\n\t\t\t\"rootDir\": \
+		                EditorAbs.join(\"src\").to_string_lossy(),\n\t\t\t\"\
+		                typeRoots\": [\"./node_modules/@types\", \
+		                \"./node_modules\"],\n\t\t\t\"types\": \
+		                Types\n\t\t},\n\t\t\"exclude\": [\"**/test/**\", \
+		                \"**/*.test.ts\"],\n\t\t\"extends\": \
+		                EditorAbs.join(\"src\").join(\"tsconfig.json\").\
+		                to_string_lossy()\n\t});\n}\n";
 
 		assert_eq!(Rust(Source), Expected);
 	}

@@ -162,7 +162,7 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 
 		let Rendered = Render(&Document);
 
-		Ok(Outcome { File, Found, Warnings, Rendered, Held })
+		Ok(Outcome { File, Found, Held, Rendered, Warnings })
 	})?;
 
 	let mut Written = 0usize;
@@ -307,11 +307,11 @@ fn Reconcile(
 		}
 
 		Document.Sections.push(Section {
-			Name:Path.clone(),
-
 			Comments:Vec::new(),
 
 			Keys,
+
+			Name:Path.clone(),
 		});
 
 		Added.push(Path);
@@ -381,11 +381,11 @@ fn Parse(Text:&str) -> Type<Document> {
 				};
 
 				Out.Sections.push(Section {
-					Name,
-
 					Comments:Vec::new(),
 
 					Keys:Vec::new(),
+
+					Name,
 				});
 
 				continue;

@@ -62,7 +62,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		],
 	);
 
-	let mut Tally = Counts { Cloned:0, Already:0, Declared:0, Failed:0 };
+	let mut Tally = Counts { Already:0, Cloned:0, Declared:0, Failed:0 };
 
 	Walk(LandRoot, 0, DryRun, &mut Tally)?;
 

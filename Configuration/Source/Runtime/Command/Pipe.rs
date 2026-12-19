@@ -50,8 +50,8 @@ pub fn Fn(Program:&str, Args:&[&str], Cwd:&Path, Input:&str) -> Type<Struct> {
 	Ok(Struct {
 		Code:Done.status.code().unwrap_or(-1),
 
-		Stdout:String::from_utf8_lossy(&Done.stdout).into_owned(),
-
 		Stderr:String::from_utf8_lossy(&Done.stderr).into_owned(),
+
+		Stdout:String::from_utf8_lossy(&Done.stdout).into_owned(),
 	})
 }

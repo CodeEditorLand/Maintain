@@ -145,27 +145,27 @@ fn moves_the_store_and_leaves_a_working_pointer() {
 			.add(&git2::IndexEntry {
 				ctime:git2::IndexTime::new(0, 0),
 
-				mtime:git2::IndexTime::new(0, 0),
-
 				dev:0,
 
-				ino:0,
-
-				mode:0o160000,
-
-				uid:0,
-
-				gid:0,
-
 				file_size:0,
-
-				id:Head,
 
 				flags:0,
 
 				flags_extended:0,
 
+				gid:0,
+
+				id:Head,
+
+				ino:0,
+
+				mode:0o160000,
+
+				mtime:git2::IndexTime::new(0, 0),
+
 				path:b"Sub".to_vec(),
+
+				uid:0,
 			})
 			.expect("add gitlink");
 

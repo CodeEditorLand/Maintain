@@ -43,11 +43,11 @@ use crate::{
 pub fn Fn(Argument:&Argument) -> Type<()> {
 	let EnvironmentVariables = Resolve::Fn(
 		&Profile {
-			Name:Argument.Profile.clone(),
 			Description:None,
-			Workbench:Argument.Workbench.clone(),
 			Environment:None,
+			Name:Argument.Profile.clone(),
 			RunConfig:None,
+			Workbench:Argument.Workbench.clone(),
 		},
 		true,
 		&Argument.Environment,

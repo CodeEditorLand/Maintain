@@ -142,19 +142,19 @@ pub fn Fn(
 		};
 
 		Changed.push(Entry::Struct {
-			Path:Relative.to_string_lossy().replace('\\', "/"),
-
 			Digest:match Each.status().contains(Status::WT_DELETED) {
 				true => None,
 
 				false => File(&Package.join(&Relative))?,
 			},
+
+			Path:Relative.to_string_lossy().replace('\\', "/"),
 		});
 	}
 
 	Changed.sort_by(|Left, Right| Left.Path.cmp(&Right.Path));
 
-	Ok(Struct { Reference, Commit, Changed })
+	Ok(Struct { Changed, Commit, Reference })
 }
 
 /// The package-relative path of one status entry, or none when it is elsewhere.

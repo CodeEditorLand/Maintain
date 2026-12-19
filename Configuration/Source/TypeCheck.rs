@@ -115,7 +115,13 @@ impl Capture {
 		Self {
 			Buffer:Arc::new(Mutex::new(String::new())),
 
+			Cwd,
+
 			Diagnostics,
+
+			FS,
+
+			Library:bundled::default_lib_path(),
 
 			Sink:Box::new(move |Each:P<Tsrs_Diagnostic>| {
 				match Collected.lock() {
@@ -124,12 +130,6 @@ impl Capture {
 					Err(_) => {},
 				}
 			}),
-
-			FS,
-
-			Library:bundled::default_lib_path(),
-
-			Cwd,
 
 			Start:Instant::now(),
 		}
@@ -218,17 +218,17 @@ fn Convert(Each:&Tsrs_Diagnostic) -> Diagnostic {
 	};
 
 	Diagnostic {
-		Path,
-
-		Line,
+		Code:format!("TS{}", Each.code()),
 
 		Column,
 
-		Code:format!("TS{}", Each.code()),
-
-		Severity:Severity.to_string(),
+		Line,
 
 		Message:Each.localize(),
+
+		Path,
+
+		Severity:Severity.to_string(),
 	}
 }
 
@@ -248,8 +248,11 @@ pub fn Fn(Path:&Path, Fast:bool, SkipLibCheck:bool) -> Result<Report, String> {
 /// written. Used by `Eliminate` to validate each rewrite as it happens.
 pub fn Text(
 	Source:&str,
+
 	Path:&Path,
+
 	Fast:bool,
+
 	SkipLibCheck:bool,
 ) -> Result<Report, String> {
 	let Cwd = Current()?;
@@ -266,7 +269,8 @@ pub fn Text(
 		.map(|Each| Normalise(&Each.display().to_string()))
 		.unwrap_or_default();
 
-	let Inner:&'static dyn FS = Box::leak(Box::new(bundled::wrap_fs(osvfs::fs())));
+	let Inner:&'static dyn FS =
+		Box::leak(Box::new(bundled::wrap_fs(osvfs::fs())));
 
 	let Replacement = Source.to_string();
 
@@ -322,7 +326,9 @@ pub fn Text(
 /// The compiler arguments for `Path`.
 fn Arguments(
 	Path:&Path,
+
 	Fast:bool,
+
 	SkipLibCheck:bool,
 ) -> Result<Vec<String>, String> {
 	let mut Arguments:Vec<String> = vec![
@@ -402,9 +408,9 @@ fn Execute(Arguments:Vec<String>, Cwd:String, FS:Arc<dyn FS>) -> Report {
 	let mut Report = Report {
 		Diagnostics,
 
-		Status:Outcome.status as i32,
-
 		Output,
+
+		Status:Outcome.status as i32,
 
 		..Report::default()
 	};

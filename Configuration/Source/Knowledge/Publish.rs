@@ -50,18 +50,18 @@ pub fn Fn(
 	let Published = Store::Publish::Fn(Store, Element, Kind, At, Variant)?;
 
 	Ok(Record::Artefact::Type {
-		Schema:Record::Artefact::Schema.to_string(),
+		At:Published.At,
+
+		Digest:Published.Digest,
 
 		Element:Published.Element,
 
 		Kind:Published.Kind,
 
-		At:Published.At,
+		Round,
 
-		Digest:Published.Digest,
+		Schema:Record::Artefact::Schema.to_string(),
 
 		Variant:Published.Variant,
-
-		Round,
 	})
 }

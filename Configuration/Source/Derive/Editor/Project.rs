@@ -83,11 +83,11 @@ impl Default for GeneratorIdentity {
 	/// A plan that predates this field names no generator, and says so.
 	fn default() -> Self {
 		Self {
+			Build:"unrecorded".to_string(),
+
 			Name:"unrecorded".to_string(),
 
 			Version:"unrecorded".to_string(),
-
-			Build:"unrecorded".to_string(),
 		}
 	}
 }
@@ -96,13 +96,13 @@ impl GeneratorIdentity {
 	/// The identity of the running producer.
 	pub fn Current() -> Self {
 		Self {
-			Name:env!("CARGO_PKG_NAME").to_string(),
-
-			Version:env!("CARGO_PKG_VERSION").to_string(),
-
 			Build:option_env!("LAND_BUILD_IDENTITY")
 				.unwrap_or("unrecorded")
 				.to_string(),
+
+			Name:env!("CARGO_PKG_NAME").to_string(),
+
+			Version:env!("CARGO_PKG_VERSION").to_string(),
 		}
 	}
 }

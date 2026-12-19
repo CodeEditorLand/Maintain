@@ -153,13 +153,13 @@ impl Context {
 		Ok(Self {
 			Element:Read("CARGO_PKG_NAME")?,
 
-			Host:Read("HOST")?,
+			Features,
 
-			Target:Read("TARGET")?,
+			Host:Read("HOST")?,
 
 			Profile:Read("PROFILE")?,
 
-			Features,
+			Target:Read("TARGET")?,
 		})
 	}
 }
@@ -349,7 +349,7 @@ impl Client {
 		Connective::Build::Build::Emit_Watch(&Tool.display().to_string())?;
 
 		Ok(Some(Self {
-			Tool,
+			Context:Context::Cargo()?,
 
 			Editor,
 
@@ -357,7 +357,7 @@ impl Client {
 
 			Store,
 
-			Context:Context::Cargo()?,
+			Tool,
 		}))
 	}
 

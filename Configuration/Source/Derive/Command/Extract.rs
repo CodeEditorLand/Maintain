@@ -74,11 +74,11 @@ impl Parse::Visit<Extraction::Struct> for Extractor {
 							match Call.arguments.first().and_then(Text) {
 								Some(Command) => {
 									Registration.push(Registration::Struct {
-										Kind:"Command".to_string(),
-
 										Command:Command.to_string(),
 
 										Detail:None,
+
+										Kind:"Command".to_string(),
 									})
 								},
 
@@ -98,11 +98,11 @@ impl Parse::Visit<Extraction::Struct> for Extractor {
 							) {
 								(Some(Command), Some(Target)) => {
 									Registration.push(Registration::Struct {
-										Kind:"Alias".to_string(),
-
 										Command:Command.to_string(),
 
 										Detail:Some(Target.to_string()),
+
+										Kind:"Alias".to_string(),
 									})
 								},
 
@@ -167,11 +167,11 @@ impl Parse::Visit<Extraction::Struct> for Extractor {
 							match Command {
 								Some(Command) => {
 									Contribution.push(Contribution::Struct {
-										Menu,
-
 										Command,
 
 										Group,
+
+										Menu,
 									})
 								},
 
@@ -192,7 +192,7 @@ impl Parse::Visit<Extraction::Struct> for Extractor {
 			}
 		}
 
-		Ok(Extraction::Struct { Registration, Contribution, Unresolved })
+		Ok(Extraction::Struct { Contribution, Registration, Unresolved })
 	}
 }
 

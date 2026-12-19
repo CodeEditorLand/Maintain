@@ -446,9 +446,9 @@ fn TreeSkipsFailedModulesAndOnlyCountsNonSourceFiles() {
 		.expect("unsupported module");
 
 	let Corpus = Oracle::Tree(&Oracle::Working {
-		Root:Root.clone(),
-
 		Label:"0123456789012345678901234567890123456789".to_string(),
+
+		Root:Root.clone(),
 	});
 
 	assert_eq!(Corpus.Modules.len(), 1);
@@ -492,7 +492,7 @@ fn WorkingPathsAreSortedSoACorpusIsDeterministic() {
 	}
 
 	let Holder =
-		Oracle::Working { Root:Root.clone(), Label:"sorted".to_string() };
+		Oracle::Working { Label:"sorted".to_string(), Root:Root.clone() };
 
 	// Traversal order is not a canonical identity: the paths must not depend on
 	// the order the filesystem happens to return them in.
@@ -583,9 +583,9 @@ fn TheWholePinnedCheckoutIsScanned() {
 	// observes whatever the source hands it. A Git-backed source is what turns
 	// the revision into a fact.
 	let Corpus = Oracle::Tree(&Oracle::Working {
-		Root:Root.clone(),
-
 		Label:"ae1b7c7c0623bca7060a32be5702ef7a99716391".to_string(),
+
+		Root:Root.clone(),
 	});
 
 	let Parsed:usize = Corpus.Modules.len();

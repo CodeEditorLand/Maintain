@@ -52,33 +52,33 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 		})?;
 
 		let Record = Store::Service::Type {
+			Dependents:Each.Dependents,
+
+			Derivation:format!("ingest:{}", Facts.display()),
+
 			Id:Each.ID.clone(),
+
+			Line:None,
+
+			Module:Each.Module.clone(),
+
+			Resolution:Store::Service::Resolution {
+				Evidence:Resolution.Evidence.clone(),
+
+				Key:Resolution.Key.clone(),
+
+				Mechanism:Resolution.Mechanism.clone(),
+
+				Module:Resolution.Module.clone(),
+			},
+
+			Side:Each.Side.clone(),
+
+			SourceSha256:None,
 
 			Symbol:Each.Symbol.clone(),
 
 			Type:String::new(),
-
-			Module:Each.Module.clone(),
-
-			Side:Each.Side.clone(),
-
-			Dependents:Each.Dependents,
-
-			Line:None,
-
-			SourceSha256:None,
-
-			Resolution:Store::Service::Resolution {
-				Mechanism:Resolution.Mechanism.clone(),
-
-				Module:Resolution.Module.clone(),
-
-				Key:Resolution.Key.clone(),
-
-				Evidence:Resolution.Evidence.clone(),
-			},
-
-			Derivation:format!("ingest:{}", Facts.display()),
 		};
 
 		let Key = Record.Key().to_string();
@@ -89,13 +89,13 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 	}
 
 	let Metadata = Record::Metadata::Type {
-		Schema:Store::Service::SCHEMA.to_string(),
-
-		Scope:Scope.to_string(),
-
 		Derivation:format!("ingest:{}", Facts.display()),
 
 		Projection:String::from("services"),
+
+		Schema:Store::Service::SCHEMA.to_string(),
+
+		Scope:Scope.to_string(),
 	};
 
 	let MetadataBytes = M!(serde_json::to_vec(&Metadata) |> Text)?;

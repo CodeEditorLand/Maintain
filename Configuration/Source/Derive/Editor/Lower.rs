@@ -506,7 +506,7 @@ fn Bind(
 
 				Scope.Local.insert(Name.clone(), Type);
 
-				Out.push(Instruction::Let { Name, Value, Mutable:false });
+				Out.push(Instruction::Let { Mutable:false, Name, Value });
 			},
 
 			// A binding with no initialiser is legal only when the annotation
@@ -667,7 +667,7 @@ fn For_(
 		None => {},
 	}
 
-	Out.push(Instruction::While { Condition, Body });
+	Out.push(Instruction::While { Body, Condition });
 
 	Ok(Out)
 }
@@ -758,7 +758,7 @@ fn Conditional(
 		None => Vec::new(),
 	};
 
-	Ok(Instruction::If { Condition, Then, Otherwise })
+	Ok(Instruction::If { Condition, Otherwise, Then })
 }
 
 /// Lower one expression.
@@ -793,10 +793,10 @@ pub fn Value_(
 			// the consumer's `unwrap` is guarded by that short-circuit.
 			match Scope.TypeOf(&Target).as_deref() {
 				Some(Type) if Type.starts_with("Option:") => {
-					Ok(Expression::Narrowed { Value:Box::new(Target), Name })
+					Ok(Expression::Narrowed { Name, Value:Box::new(Target) })
 				},
 
-				_ => Ok(Expression::Member { Target:Box::new(Target), Name }),
+				_ => Ok(Expression::Member { Name, Target:Box::new(Target) }),
 			}
 		},
 
@@ -847,9 +847,9 @@ pub fn Value_(
 
 		ast::Expression::LogicalExpression(Logical) => {
 			Ok(Expression::Logic {
-				Operator:Logic_(Logical.operator)?,
-
 				Left:Box::new(Value_(&Logical.left, Scope)?),
+
+				Operator:Logic_(Logical.operator)?,
 
 				Right:Box::new(Value_(&Logical.right, Scope)?),
 			})
@@ -952,7 +952,7 @@ pub fn Value_(
 				},
 			};
 
-			Ok(Expression::Lambda { Parameter, Type, Body:Box::new(Body) })
+			Ok(Expression::Lambda { Body:Box::new(Body), Parameter, Type })
 		},
 
 		ast::Expression::TemplateLiteral(Template) => {
@@ -1021,7 +1021,7 @@ fn Construct(
 		Argument.push(Value_(Each.to_expression(), Scope)?);
 	}
 
-	Ok(Expression::Construct { Type:Name, Argument })
+	Ok(Expression::Construct { Argument, Type:Name })
 }
 
 /// Lower one object literal into a record.
@@ -1307,9 +1307,9 @@ fn Binary_(
 			};
 
 			Ok(Expression::Arithmetic {
-				Operator,
-
 				Left:Box::new(Left),
+
+				Operator,
 
 				Right:Box::new(Right),
 			})
@@ -1324,9 +1324,9 @@ fn Binary_(
 
 		Other => {
 			Ok(Expression::Compare {
-				Operator:Compare(Other)?,
-
 				Left:Box::new(Value_(&Binary.left, Scope)?),
+
+				Operator:Compare(Other)?,
 
 				Right:Box::new(Value_(&Binary.right, Scope)?),
 			})
@@ -1371,9 +1371,9 @@ fn Call_(
 			let Argument = Argument_(Call, Scope)?;
 
 			return Ok(Expression::Invoke {
-				Callee:Box::new(Callee),
-
 				Argument,
+
+				Callee:Box::new(Callee),
 			});
 		},
 
@@ -1408,9 +1408,9 @@ fn Call_(
 					match Scope.Operation.contains_key(&Property) {
 						true => {
 							Ok(Expression::Call {
-								Target,
-								Method:Property,
 								Argument,
+								Method:Property,
+								Target,
 							})
 						},
 
@@ -1480,7 +1480,7 @@ fn Method_(
 		},
 	}
 
-	Ok(Expression::Method { Name:Name.to_string(), Argument })
+	Ok(Expression::Method { Argument, Name:Name.to_string() })
 }
 
 /// Lower one qualified intrinsic.
@@ -1507,7 +1507,7 @@ fn Intrinsic_(
 	let Argument = Argument_(Call, Scope)?;
 
 	match Argument.len() == 2 {
-		true => Ok(Expression::Intrinsic { Intrinsic, Argument }),
+		true => Ok(Expression::Intrinsic { Argument, Intrinsic }),
 
 		false => {
 			Err(Refusal::New(format!(

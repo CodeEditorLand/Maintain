@@ -113,9 +113,9 @@ pub fn Write(
 			})?;
 
 			Ok(Observed {
-				ID:Id,
-
 				Digest:Digest::Type::Fn(&Bytes).Text().to_string(),
+
+				ID:Id,
 			})
 		})
 		.collect();
@@ -129,13 +129,13 @@ pub fn Write(
 	Observed.sort_by(|A, B| A.ID.cmp(&B.ID));
 
 	let Receipt = Type {
+		Observed,
+
 		Schema:Schema.to_string(),
 
 		Subject:Subject.to_string(),
 
 		Variant:Variant.to_string(),
-
-		Observed,
 
 		Verdict:Verdict.to_string(),
 	};
@@ -179,7 +179,7 @@ pub fn Observe(
 				Err(_) => String::from("absent"),
 			};
 
-			Observed { ID:Each.ID.clone(), Digest }
+			Observed { Digest, ID:Each.ID.clone() }
 		})
 		.collect();
 
@@ -188,13 +188,13 @@ pub fn Observe(
 	Observed.sort_by(|A, B| A.ID.cmp(&B.ID));
 
 	let Receipt = Type {
+		Observed,
+
 		Schema:Schema.to_string(),
 
 		Subject:Subject.to_string(),
 
 		Variant:Variant.to_string(),
-
-		Observed,
 
 		Verdict:String::from("observed"),
 	};

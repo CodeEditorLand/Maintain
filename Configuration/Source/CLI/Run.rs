@@ -903,11 +903,11 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				.iter()
 				.map(|Each| {
 					crate::Plan::Selection {
-						ID:Each.ID.clone(),
+						Digest:String::new(),
 
 						// Nothing is expected of a subject until it is observed
 						// once.
-						Digest:String::new(),
+						ID:Each.ID.clone(),
 					}
 				})
 				.collect();
@@ -1897,19 +1897,19 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 		Some(Enum::Eliminate { Argument }) => {
 			crate::Eliminate::Run::Fn(&crate::Eliminate::Options::Struct {
-				Path:Argument.Path,
+				DryRun:Argument.DryRun,
 
 				Glob:Argument.Glob,
 
-				MaxSize:Argument.MaxSize,
-
 				InlineComments:Argument.InlineComments,
 
-				DryRun:Argument.DryRun,
+				MaxSize:Argument.MaxSize,
 
-				Verbose:Argument.Verbose,
+				Path:Argument.Path,
 
 				Reformat:Argument.Reformat,
+
+				Verbose:Argument.Verbose,
 			})
 		},
 

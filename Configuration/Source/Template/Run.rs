@@ -54,11 +54,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 		let Model = Model::Struct {
 			Element:(*Name).to_string(),
 
+			Emoji:Registry::Emoji(Name).unwrap_or("").to_string(),
+
 			Name:(*Name).to_string(),
 
 			URL:format!("{Repository}/{Name}"),
-
-			Emoji:Registry::Emoji(Name).unwrap_or("").to_string(),
 		};
 
 		let Card = Registry::Render(Name, &Model).map_err(Enum::Refused)?;

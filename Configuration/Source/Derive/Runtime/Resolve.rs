@@ -50,12 +50,12 @@ pub fn Fn(
 		.map(|Each| Each.Version.clone());
 
 	Ok(Resolution::Struct {
-		Satisfied:Actual.as_deref() == Some(Requirement.as_str()),
-
-		Requirement,
+		Actual,
 
 		Arch:Arch.to_string(),
 
-		Actual,
+		Requirement,
+
+		Satisfied:Actual.as_deref() == Some(Requirement.as_str()),
 	})
 }

@@ -38,229 +38,229 @@ struct Capability {
 /// The declared capabilities, in the order both mirrors list them.
 const Capabilities:&[Capability] = &[
 	Capability {
+		Default:"gRPC",
+
 		Name:"RemoteProcedureCall",
 
 		Values:&["gRPC", "SharedMemory"],
-
-		Default:"gRPC",
 	},
 	Capability {
+		Default:"HandRolled",
+
 		Name:"HTTPProxy",
 
 		Values:&["HandRolled", "Hyper"],
-
-		Default:"HandRolled",
 	},
 	Capability {
+		Default:"Standard",
+
 		Name:"Logger",
 
 		Values:&["Standard", "Ring"],
-
-		Default:"Standard",
 	},
 	Capability {
+		Default:"Layer2",
+
 		Name:"FileSystem",
 
 		Values:&["Layer2", "Layer3", "Layer4"],
-
-		Default:"Layer2",
 	},
 	Capability {
+		Default:"Layer3",
+
 		Name:"FindFiles",
 
 		Values:&["Layer3", "Layer4"],
-
-		Default:"Layer3",
 	},
 	Capability {
+		Default:"JavaScript",
+
 		Name:"Glob",
 
 		Values:&["JavaScript", "Native"],
-
-		Default:"JavaScript",
 	},
 	Capability {
+		Default:"Layer4",
+
 		Name:"FileWatcher",
 
 		Values:&["Stub", "Layer4"],
-
-		Default:"Layer4",
 	},
 	Capability {
+		Default:"Embedded",
+
 		Name:"SchemeAssets",
 
 		Values:&["Embedded", "FileSystem", "Hybrid"],
-
-		Default:"Embedded",
 	},
 	Capability {
+		Default:"Cache",
+
 		Name:"Configuration",
 
 		Values:&["Cache", "Eager"],
-
-		Default:"Cache",
 	},
 	Capability {
+		Default:"Full",
+
 		Name:"Diagnostics",
 
 		Values:&["Full", "Delta"],
-
-		Default:"Full",
 	},
 	Capability {
+		Default:"Layer3",
+
 		Name:"Clipboard",
 
 		Values:&["Layer3", "Layer4", "Layer5"],
-
-		Default:"Layer3",
 	},
 	Capability {
+		Default:"Layer3",
+
 		Name:"OpenExternal",
 
 		Values:&["Layer3", "Layer4"],
-
-		Default:"Layer3",
 	},
 	Capability {
+		Default:"Full",
+
 		Name:"DocumentMirror",
 
 		Values:&["Full", "Lazy"],
-
-		Default:"Full",
 	},
 	Capability {
+		Default:"Parallel8",
+
 		Name:"ExtensionActivation",
 
 		Values:&["Sequential", "Parallel4", "Parallel8", "Parallel16"],
-
-		Default:"Parallel8",
 	},
 	Capability {
+		Default:"Sequential",
+
 		Name:"ExtensionScan",
 
 		Values:&["Sequential", "Parallel"],
-
-		Default:"Sequential",
 	},
 	Capability {
+		Default:"Simple",
+
 		Name:"ModuleCache",
 
 		Values:&["Off", "Simple", "Shared"],
-
-		Default:"Simple",
 	},
 	Capability {
+		Default:"Synchronous",
+
 		Name:"Telemetry",
 
 		Values:&["Synchronous", "Batched", "Off"],
-
-		Default:"Synchronous",
 	},
 	Capability {
+		Default:"Mountain",
+
 		Name:"IPC",
 
 		Values:&["Mountain", "NodeDeferred", "Node"],
-
-		Default:"Mountain",
 	},
 	Capability {
+		Default:"Mountain",
+
 		Name:"Terminal",
 
 		Values:&["Mountain", "Node"],
-
-		Default:"Mountain",
 	},
-	Capability { Name:"SCM", Values:&["Mountain", "Node"], Default:"Mountain" },
+	Capability { Default:"Mountain", Name:"SCM", Values:&["Mountain", "Node"] },
 	Capability {
+		Default:"Mountain",
+
 		Name:"Debug",
 
 		Values:&["Mountain", "Node"],
-
-		Default:"Mountain",
 	},
 	Capability {
+		Default:"Mountain",
+
 		Name:"LanguageFeatures",
 
 		Values:&["Mountain", "Node"],
-
-		Default:"Mountain",
 	},
 	Capability {
+		Default:"Mountain",
+
 		Name:"Search",
 
 		Values:&["Mountain", "Node"],
-
-		Default:"Mountain",
 	},
 	Capability {
+		Default:"Mountain",
+
 		Name:"OutputChannel",
 
 		Values:&["Mountain", "Node"],
-
-		Default:"Mountain",
 	},
 	Capability {
+		Default:"Mountain",
+
 		Name:"NativeHost",
 
 		Values:&["Mountain", "Node"],
-
-		Default:"Mountain",
 	},
 	Capability {
+		Default:"Mountain",
+
 		Name:"TreeView",
 
 		Values:&["Mountain", "Node"],
-
-		Default:"Mountain",
 	},
 	Capability {
+		Default:"Mountain",
+
 		Name:"Storage",
 
 		Values:&["Mountain", "Node"],
-
-		Default:"Mountain",
 	},
 	Capability {
+		Default:"Mountain",
+
 		Name:"Model",
 
 		Values:&["Mountain", "Node"],
-
-		Default:"Mountain",
 	},
 	Capability {
+		Default:"Node",
+
 		Name:"Tasks",
 
 		Values:&["Mountain", "Node", "WebSocket"],
-
-		Default:"Node",
 	},
 	Capability {
+		Default:"Node",
+
 		Name:"Auth",
 
 		Values:&["Mountain", "Node", "WebSocket"],
-
-		Default:"Node",
 	},
 	Capability {
+		Default:"Mountain",
+
 		Name:"Encryption",
 
 		Values:&["Mountain", "Node"],
-
-		Default:"Mountain",
 	},
 	Capability {
+		Default:"Process",
+
 		Name:"ExtensionHost",
 
 		Values:&["Process", "WebWorker", "Disabled"],
-
-		Default:"Process",
 	},
 	Capability {
+		Default:"Disabled",
+
 		Name:"WebSocket",
 
 		Values:&["Disabled", "Mountain", "Mist"],
-
-		Default:"Disabled",
 	},
 ];
 
@@ -285,7 +285,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 			super::Table::Write(&At, &Text)?;
 		}
 
-		Emits.push(Emit::Struct { Path:At, Changed });
+		Emits.push(Emit::Struct { Changed, Path:At });
 	}
 
 	Ok(crate::Codegen::Show::Fn("tier", &Emits))

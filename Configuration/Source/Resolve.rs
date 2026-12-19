@@ -142,13 +142,13 @@ pub fn Fn(Path:&Path) -> Result<Vec<Candidate>, Fault> {
 		.filter(|Each| Each.Side == "node")
 		.map(|Each| {
 			Candidate {
-				ID:Each.ID,
+				Dependents:Each.Dependents,
 
-				Symbol:Each.Symbol,
+				ID:Each.ID,
 
 				Module:Each.Module,
 
-				Dependents:Each.Dependents,
+				Symbol:Each.Symbol,
 			}
 		})
 		.collect();

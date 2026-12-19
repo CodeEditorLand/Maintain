@@ -98,32 +98,32 @@ pub struct Call {
 
 /// The six calls one repository receives, in the order the shell issued them.
 const Calls:[Call; 6] = [
-	Call { Method:"DELETE", Path:"branches/Current/protection", Field:&[] },
-	Call { Method:"DELETE", Path:"branches/Previous/protection", Field:&[] },
+	Call { Field:&[], Method:"DELETE", Path:"branches/Current/protection" },
+	Call { Field:&[], Method:"DELETE", Path:"branches/Previous/protection" },
 	Call {
+		Field:&[("access_level", "organization")],
+
 		Method:"PUT",
 
 		Path:"actions/permissions/access",
-
-		Field:&[("access_level", "organization")],
 	},
-	Call { Method:"PUT", Path:"", Field:&[] },
+	Call { Field:&[], Method:"PUT", Path:"" },
 	Call {
-		Method:"PUT",
-
-		Path:"actions/permissions/workflow",
-
 		Field:&[
 			("default_workflow_permissions", "write"),
 			("can_approve_pull_request_reviews", "true"),
 		],
+
+		Method:"PUT",
+
+		Path:"actions/permissions/workflow",
 	},
 	Call {
+		Field:&[("enabled", "true"), ("allowed_actions", "all")],
+
 		Method:"PUT",
 
 		Path:"actions/permissions",
-
-		Field:&[("enabled", "true"), ("allowed_actions", "all")],
 	},
 ];
 

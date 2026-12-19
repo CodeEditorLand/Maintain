@@ -66,7 +66,7 @@ struct Extractor;
 
 impl Parse::Visit<Found> for Extractor {
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Found, Vec<String>> {
-		let mut Out = Found { Records:Vec::new(), Candidate:0 };
+		let mut Out = Found { Candidate:0, Records:Vec::new() };
 
 		for Each in &Program.body {
 			Statement(Each, &mut Out);
@@ -171,7 +171,7 @@ fn Members(Properties:&[ast::ObjectPropertyKind<'_>], Out:&mut Found) {
 			continue;
 		}
 
-		Out.Records.push(Realization::Struct { Name, Expression });
+		Out.Records.push(Realization::Struct { Expression, Name });
 	}
 }
 

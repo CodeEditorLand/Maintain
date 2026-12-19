@@ -62,15 +62,15 @@ pub struct Struct {
 /// The first read of `Target` in `Stmt`, with its replacement's wrap rule.
 pub fn Fn(Stmt:&Stmt, Target:&str, Initializer:&Expr) -> Option<Struct> {
 	let mut Finder = Struct_Finder {
-		Target,
-
-		Initializer,
-
 		Found:None,
+
+		InBorrow:false,
 
 		InOperand:false,
 
-		InBorrow:false,
+		Initializer,
+
+		Target,
 	};
 
 	Finder.visit_stmt(Stmt);
@@ -108,18 +108,18 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 								match Identifier == self.Target {
 									true => {
 										self.Found = Some(Struct {
+											Borrow:self.InBorrow,
+
+											Literal:false,
+
+											Shorthand:false,
+
 											Span:Identifier.span(),
 
 											Wrap:self.InOperand
 												&& Paren::Need(
 													self.Initializer,
 												),
-
-											Shorthand:false,
-
-											Literal:false,
-
-											Borrow:self.InBorrow,
 										});
 
 										return;
@@ -383,15 +383,15 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 						match Identifier == self.Target {
 							true => {
 								self.Found = Some(Struct {
-									Span:Identifier.span(),
-
-									Wrap:false,
-
-									Shorthand:true,
+									Borrow:false,
 
 									Literal:false,
 
-									Borrow:false,
+									Shorthand:true,
+
+									Span:Identifier.span(),
+
+									Wrap:false,
 								});
 
 								return;
@@ -457,15 +457,15 @@ impl<'a> Struct_Finder<'a> {
 					match Identifier == self.Target {
 						true => {
 							self.Found = Some(Struct {
-								Span:Identifier.span(),
-
-								Wrap:Paren::Need(self.Initializer),
-
-								Shorthand:false,
+								Borrow:false,
 
 								Literal:false,
 
-								Borrow:false,
+								Shorthand:false,
+
+								Span:Identifier.span(),
+
+								Wrap:Paren::Need(self.Initializer),
 							});
 
 							return true;
@@ -494,15 +494,15 @@ impl<'a> Struct_Finder<'a> {
 							) {
 								true => {
 									self.Found = Some(Struct {
-										Span:Literal.span(),
-
-										Wrap:false,
-
-										Shorthand:false,
+										Borrow:false,
 
 										Literal:true,
 
-										Borrow:false,
+										Shorthand:false,
+
+										Span:Literal.span(),
+
+										Wrap:false,
 									});
 
 									return true;

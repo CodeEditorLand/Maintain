@@ -101,12 +101,12 @@ fn Resolve(Context:&Context) -> Result<Outcome, String> {
 	let Total:usize = Context.Consumers.values().sum();
 
 	Ok(Outcome {
+		Command:String::from("Store::Service::Read"),
+
 		Digest:Store::Model::Digest_Of(&format!(
 			"resolve|{}|{}|{}|{}",
 			Context.Service, Context.Side, Context.Holes, Total
 		)),
-
-		Command:String::from("Store::Service::Read"),
 
 		Gate:String::from("service declared"),
 
@@ -352,9 +352,9 @@ fn Contract(Context:&Context) -> Result<Outcome, String> {
 		Write_Contract(Context, &Out)?;
 
 		return Ok(Outcome {
-			Digest:Store::Model::Digest_Of(&Out),
-
 			Command:String::from("Schema::Members"),
+
+			Digest:Store::Model::Digest_Of(&Out),
 
 			Gate:String::from("boundary schemas present"),
 
@@ -442,9 +442,9 @@ fn Contract(Context:&Context) -> Result<Outcome, String> {
 	Write_Contract(Context, &Out)?;
 
 	Ok(Outcome {
-		Digest:Store::Model::Digest_Of(&Out),
-
 		Command:String::from("Contract::Derive"),
+
+		Digest:Store::Model::Digest_Of(&Out),
 
 		Gate:String::from("plan Editor present"),
 
@@ -616,9 +616,9 @@ fn Lower(Context:&Context) -> Result<Outcome, String> {
 	let Digest = Store::Model::Digest_Of(&Out);
 
 	Ok(Outcome {
-		Digest,
-
 		Command:String::from("Lower::Provider"),
+
+		Digest,
 
 		Gate:String::from("contract present"),
 
@@ -729,9 +729,9 @@ fn Wire(Context:&Context) -> Result<Outcome, String> {
 	let Digest = Store::Model::Digest_Of(&Text);
 
 	Ok(Outcome {
-		Digest,
-
 		Command:String::from(Command),
+
+		Digest,
 
 		Gate:String::from(Gate),
 
@@ -744,9 +744,9 @@ fn Verify(Context:&Context) -> Result<Outcome, String> {
 	crate::Build::Export::Refresh_Store(&Context.Knowledge)?;
 
 	Ok(Outcome {
-		Digest:Store::Model::Digest_Of("checks=0"),
-
 		Command:String::from("Store::Check::Run"),
+
+		Digest:Store::Model::Digest_Of("checks=0"),
 
 		Gate:String::from("0 diagnostics"),
 
@@ -757,9 +757,9 @@ fn Verify(Context:&Context) -> Result<Outcome, String> {
 /// The `settle` hook: digest the settle over the service key.
 fn Settle(Context:&Context) -> Result<Outcome, String> {
 	Ok(Outcome {
-		Digest:Store::Model::Digest_Of(&format!("settle|{}", Context.Service)),
-
 		Command:String::from("Substitute::Settle"),
+
+		Digest:Store::Model::Digest_Of(&format!("settle|{}", Context.Service)),
 
 		Gate:String::from("Every_Settled_Step_Has_A_Receipt"),
 
@@ -946,27 +946,27 @@ pub fn CLI(
 	}
 
 	let Context = Context {
-		Service:String::from(Service),
-
-		Symbol:Row.Symbol,
-
-		Module:Row.Module,
-
-		Side:Row.Side,
+		Consumers:Mix,
 
 		Dependents:Row.Dependents,
 
-		Holes,
+		Environment:Vec::new(),
 
-		Consumers:Mix,
+		Holes,
 
 		Knowledge:Knowledge.clone(),
 
-		Root:Root.clone(),
+		Module:Row.Module,
 
 		Rest:Constructive::Binary::Fn("Rest", &Root, false),
 
-		Environment:Vec::new(),
+		Root:Root.clone(),
+
+		Service:String::from(Service),
+
+		Side:Row.Side,
+
+		Symbol:Row.Symbol,
 	};
 
 	let (Steps, Outcome) = Run(&Plan, &Context);

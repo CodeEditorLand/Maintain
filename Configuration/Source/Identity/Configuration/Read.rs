@@ -72,27 +72,27 @@ pub fn Fn<Lookup:Fn(&str) -> Option<String>>(
 	let Stated = Declared(Inventory, &Lookup);
 
 	let Value = Struct {
-		Target:Variable(&Stated, "TARGET")?,
+		Debug:Variable(&Stated, "DEBUG")?,
+
+		Features:Features(&Variable(&Stated, "CARGO_CFG_TARGET_FEATURE")?),
 
 		Host:Variable(&Stated, "HOST")?,
 
-		Profile:Variable(&Stated, "PROFILE")?,
-
 		OptLevel:Variable(&Stated, "OPT_LEVEL")?,
-
-		Debug:Variable(&Stated, "DEBUG")?,
 
 		Panic:Variable(&Stated, "CARGO_CFG_PANIC")?,
 
-		Features:Features(&Variable(&Stated, "CARGO_CFG_TARGET_FEATURE")?),
+		Profile:Variable(&Stated, "PROFILE")?,
+
+		Rustc:Compiler(
+			&Optional(&Stated, "RUSTC").unwrap_or_else(|| "rustc".to_string()),
+		)?,
 
 		Rustflags:M!(Optional(&Stated, "CARGO_ENCODED_RUSTFLAGS")
 			.or_else(|| Optional(&Stated, "RUSTFLAGS"))
 			|> Default),
 
-		Rustc:Compiler(
-			&Optional(&Stated, "RUSTC").unwrap_or_else(|| "rustc".to_string()),
-		)?,
+		Target:Variable(&Stated, "TARGET")?,
 
 		Unresolved:Unresolved.iter().map(|Each| Each.to_string()).collect(),
 	};

@@ -41,7 +41,7 @@ pub fn Fn(
 		Error::Enum::Parse { Path:String::new(), Source:Cause }
 	})?;
 
-	let mut Search = Struct { Options, Working, Found:None };
+	let mut Search = Struct { Found:None, Options, Working };
 
 	Search.visit_file(&AST);
 
@@ -152,13 +152,13 @@ impl<'a> Struct<'a> {
 		};
 
 		let UseEdit = Edit::Struct {
-			Start:UseStart,
-
 			End:UseEnd,
 
 			Expected:self.Working.get(UseStart..UseEnd)?.to_string(),
 
 			Replacement,
+
+			Start:UseStart,
 		};
 
 		let LetStmt = Block.stmts.get(Each.Candidate.StmtIndex)?;
@@ -169,13 +169,13 @@ impl<'a> Struct<'a> {
 			Span::Delete(LetStart, LetEnd, self.Working);
 
 		let LetEdit = Edit::Struct {
-			Start:DeleteStart,
-
 			End:DeleteEnd,
 
 			Expected:self.Working.get(DeleteStart..DeleteEnd)?.to_string(),
 
 			Replacement:String::new(),
+
+			Start:DeleteStart,
 		};
 
 		Edit::Fn(self.Working, &[UseEdit, LetEdit])

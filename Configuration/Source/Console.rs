@@ -2199,13 +2199,13 @@ pub(crate) fn Dispatch(
 
 				None => {
 					Store::Rail::Type {
-						Id:Words[1].to_string(),
+						Digest:String::new(),
 
-						State:String::new(),
+						Id:Words[1].to_string(),
 
 						Seq:0,
 
-						Digest:String::new(),
+						State:String::new(),
 					}
 				},
 			};
@@ -3513,15 +3513,15 @@ fn Machine(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 	let mut Rows = Store::Machine::Read(Path)?;
 
 	let One = Store::Machine::Type {
-		Machine:Words[2].to_string(),
+		Event:Words[4].to_string(),
 
 		From:Words[3].to_string(),
 
-		Event:Words[4].to_string(),
+		Guard:Words[6].to_string(),
+
+		Machine:Words[2].to_string(),
 
 		To:Words[5].to_string(),
-
-		Guard:Words[6].to_string(),
 	};
 
 	Rows.retain(|Each| Each.Key() != One.Key());

@@ -30,9 +30,9 @@ use crate::{
 /// Render one repository's report: a summary, its changes, its submodules.
 pub fn Fn(Out:&mut String, Target:&crate::Repository::Struct) -> Type<()> {
 	let Summary = crate::Repository::Report::Struct {
-		Repository:Target.clone(),
-
 		Changes:crate::Repository::Status::Fn(Target)?,
+
+		Repository:Target.clone(),
 
 		Submodules:crate::Repository::Submodules::Fn(Target)?,
 	};

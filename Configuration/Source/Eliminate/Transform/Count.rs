@@ -60,8 +60,6 @@ pub fn Fn(Target:&str, Stmts:&[Stmt]) -> (usize, bool, bool) {
 		}
 
 		let mut Counter = ExprCounter {
-			Target,
-
 			Count:0,
 
 			InClosure:false,
@@ -69,6 +67,8 @@ pub fn Fn(Target:&str, Stmts:&[Stmt]) -> (usize, bool, bool) {
 			InLoop:false,
 
 			InsideLoop:false,
+
+			Target,
 		};
 
 		Counter.visit_stmt(Statement);

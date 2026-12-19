@@ -265,27 +265,27 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 				.add(&git2::IndexEntry {
 					ctime:git2::IndexTime::new(0, 0),
 
-					mtime:git2::IndexTime::new(0, 0),
-
 					dev:0,
 
-					ino:0,
-
-					mode:Link,
-
-					uid:0,
-
-					gid:0,
-
 					file_size:0,
-
-					id:Head,
 
 					flags:0,
 
 					flags_extended:0,
 
+					gid:0,
+
+					id:Head,
+
+					ino:0,
+
+					mode:Link,
+
+					mtime:git2::IndexTime::new(0, 0),
+
 					path:Sub.Path.to_string_lossy().as_bytes().to_vec(),
+
+					uid:0,
 				})
 				.map_err(|Cause| {
 					Enum::Git(format!("add {}: {}", Sub.Path.display(), Cause))

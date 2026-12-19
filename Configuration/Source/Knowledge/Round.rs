@@ -91,11 +91,11 @@ pub fn Fn(Store:&Path, Facts:Option<&Path>) -> Result<Outcome, String> {
 
 		if Round > Cap {
 			return Ok(Outcome {
-				Rounds:Round - 1,
-
 				Converged:false,
 
 				Oscillated:false,
+
+				Rounds:Round - 1,
 
 				State:Previous,
 			});
@@ -120,24 +120,24 @@ pub fn Fn(Store:&Path, Facts:Option<&Path>) -> Result<Outcome, String> {
 			Clock(
 				Store,
 				&Record::Clock::Type {
-					Schema:Record::Clock::Schema.to_string(),
+					Input:Input(Facts)?,
 
 					Round,
 
-					Input:Input(Facts)?,
-
-					State:Now.clone(),
+					Schema:Record::Clock::Schema.to_string(),
 
 					Settled:Round,
+
+					State:Now.clone(),
 				},
 			)?;
 
 			return Ok(Outcome {
-				Rounds:Round,
-
 				Converged:true,
 
 				Oscillated:false,
+
+				Rounds:Round,
 
 				State:Now,
 			});
@@ -146,11 +146,11 @@ pub fn Fn(Store:&Path, Facts:Option<&Path>) -> Result<Outcome, String> {
 		// A state that repeats an earlier round is a circle, not a fixed point.
 		if Seen.contains(&Now) {
 			return Ok(Outcome {
-				Rounds:Round,
-
 				Converged:false,
 
 				Oscillated:true,
+
+				Rounds:Round,
 
 				State:Now,
 			});

@@ -38,7 +38,7 @@ use super::{Count, Eligible, Live, Paren};
 
 /// Remove every eligible binding from a parsed file, inner blocks first.
 pub fn Fn(AST:&mut syn::File, Options:&Options::Struct) -> bool {
-	let mut Rewriter = Struct { Options, Changed:false };
+	let mut Rewriter = Struct { Changed:false, Options };
 
 	syn::visit_mut::visit_file_mut(&mut Rewriter, AST);
 
@@ -106,15 +106,15 @@ impl<'a> Struct<'a> {
 /// Substitute the first read of `Target` in `Stmts` with `Replacement`.
 fn Substitute(Stmts:&mut [Stmt], Target:&str, Replacement:&Expr) -> bool {
 	let mut Visitor = Substitutor {
-		Target,
+		InBorrowPosition:false,
+
+		InOperandPosition:false,
 
 		Replacement,
 
 		Substituted:false,
 
-		InOperandPosition:false,
-
-		InBorrowPosition:false,
+		Target,
 	};
 
 	for Statement in Stmts.iter_mut() {
@@ -178,9 +178,9 @@ impl<'a> VisitMut for Substitutor<'a> {
 						Expr::Paren(syn::ExprParen {
 							attrs:vec![],
 
-							paren_token:Default::default(),
-
 							expr:Box::new(self.Replacement.clone()),
+
+							paren_token:Default::default(),
 						})
 					},
 
@@ -540,9 +540,9 @@ impl<'a> Substitutor<'a> {
 									Expr::Paren(syn::ExprParen {
 										attrs:vec![],
 
-										paren_token:Default::default(),
-
 										expr:Box::new(self.Replacement.clone()),
+
+										paren_token:Default::default(),
 									})
 								},
 

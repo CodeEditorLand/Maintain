@@ -76,15 +76,15 @@ fn Seed(Store:&Path) {
 	Store::Mined::Write(
 		Store,
 		&[Store::Mined::Type {
-			Motif:String::from("registerFoo"),
+			Claimed:false,
 
 			Count:5,
 
 			Modules:2,
 
-			Sample:String::from("vs/example.ts:1"),
+			Motif:String::from("registerFoo"),
 
-			Claimed:false,
+			Sample:String::from("vs/example.ts:1"),
 		}],
 	)
 	.expect("mined");

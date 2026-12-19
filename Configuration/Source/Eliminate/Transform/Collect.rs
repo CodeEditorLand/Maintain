@@ -82,9 +82,9 @@ pub fn Fn(Block:&Block, InlineComments:bool) -> Vec<Candidate::Struct> {
 			Some(Candidate::Struct {
 				Identifier:Pattern.ident.to_string(),
 
-				StmtIndex:Index,
-
 				Initializer:*Initializer.expr.clone(),
+
+				StmtIndex:Index,
 			})
 		})
 		.collect()

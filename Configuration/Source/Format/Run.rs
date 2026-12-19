@@ -75,7 +75,7 @@ pub fn Fn(
 
 	Filter(&mut Targets, Only.as_deref());
 
-	let mut Report = Report::Struct { Targets, Outcomes:Vec::new() };
+	let mut Report = Report::Struct { Outcomes:Vec::new(), Targets };
 
 	match DryRun {
 		true => {
@@ -201,11 +201,11 @@ fn External(LandRoot:&Path, Targets:&[Target::Struct]) -> Type<()> {
 /// Combine two outcomes of the same file: changed if either changed.
 fn Merge(A:Outcome::Struct, B:Outcome::Struct) -> Outcome::Struct {
 	Outcome::Struct {
-		Path:B.Path.clone(),
+		Changed:A.Changed || B.Changed,
 
 		Kind:B.Kind,
 
-		Changed:A.Changed || B.Changed,
+		Path:B.Path.clone(),
 
 		Skipped:A.Skipped && B.Skipped,
 	}

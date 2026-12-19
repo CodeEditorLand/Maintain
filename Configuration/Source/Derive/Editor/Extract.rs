@@ -87,31 +87,31 @@ pub fn Fn(Request:&Request<'_>) -> Result<Projection, Vec<String>> {
 	let Found = Parse::Fn(
 		Request.Text,
 		Request.Path,
-		Extractor { Type:Request.Type, Known:Request.Known },
+		Extractor { Known:Request.Known, Type:Request.Type },
 	)?;
 
 	Ok(Projection {
-		Schema:super::Project::Schema.to_string(),
-
-		Source:SourceIdentity {
-			Path:Request.Path.to_string(),
-
-			Revision:Request.Revision.to_string(),
-
-			Fingerprint:Fingerprint(Request.Text),
-
-			Bytes:Request.Text.len(),
-
-			Language:"TypeScript".to_string(),
-
-			Dependency:Vec::new(),
-		},
-
-		Module:Found.Module,
-
 		Diagnostic:Found.Diagnostic,
 
 		Generator:GeneratorIdentity::Current(),
+
+		Module:Found.Module,
+
+		Schema:super::Project::Schema.to_string(),
+
+		Source:SourceIdentity {
+			Bytes:Request.Text.len(),
+
+			Dependency:Vec::new(),
+
+			Fingerprint:Fingerprint(Request.Text),
+
+			Language:"TypeScript".to_string(),
+
+			Path:Request.Path.to_string(),
+
+			Revision:Request.Revision.to_string(),
+		},
 	})
 }
 
@@ -245,6 +245,16 @@ impl Parse::Visit<Found> for Extractor<'_> {
 										let Symbol = 1usize;
 
 										return Ok(Found {
+											Diagnostic:Diagnostic {
+												Note,
+
+												Supported:Symbol,
+
+												Symbol,
+
+												Unsupported:0,
+											},
+
 											Module:Module {
 												Type:vec![Type {
 													Name:self.Type.to_string(),
@@ -264,16 +274,6 @@ impl Parse::Visit<Found> for Extractor<'_> {
 
 													Service:Some(Declared),
 												}],
-											},
-
-											Diagnostic:Diagnostic {
-												Symbol,
-
-												Supported:Symbol,
-
-												Unsupported:0,
-
-												Note,
 											},
 										});
 									},
@@ -484,6 +484,8 @@ impl Parse::Visit<Found> for Extractor<'_> {
 					Symbol += 1;
 
 					Fields.push(Field {
+						Inherited:false,
+
 						Name,
 
 						Type:TypeName(
@@ -492,8 +494,6 @@ impl Parse::Visit<Found> for Extractor<'_> {
 							Site::Field,
 							self.Known,
 						),
-
-						Inherited:false,
 					});
 				},
 
@@ -540,6 +540,8 @@ impl Parse::Visit<Found> for Extractor<'_> {
 								Declared += 1;
 
 								Fields.push(Field {
+									Inherited:false,
+
 									Name:ParameterName,
 
 									Type:TypeName(
@@ -548,8 +550,6 @@ impl Parse::Visit<Found> for Extractor<'_> {
 										Site::Field,
 										self.Known,
 									),
-
-									Inherited:false,
 								});
 							}
 
@@ -581,6 +581,8 @@ impl Parse::Visit<Found> for Extractor<'_> {
 						let Annotated = Each.type_annotation.as_deref();
 
 						Parameters.push(PendingParameter {
+							Default:Each.initializer.as_deref(),
+
 							Name:ParameterName,
 
 							Type:TypeName(
@@ -589,21 +591,19 @@ impl Parse::Visit<Found> for Extractor<'_> {
 								Site::Parameter,
 								self.Known,
 							),
-
-							Default:Each.initializer.as_deref(),
 						});
 					}
 
 					Pending.push(Pending {
-						Name,
-
-						Span:SpanOf(Method.span),
+						Body:Function.body.as_deref(),
 
 						Kind:match Method.r#static {
 							true => OperationKind::Static,
 
 							false => OperationKind::Instance,
 						},
+
+						Name,
 
 						Parameter:Parameters,
 
@@ -614,7 +614,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 							self.Known,
 						),
 
-						Body:Function.body.as_deref(),
+						Span:SpanOf(Method.span),
 
 						TypeParameter:M!(Function
 							.type_parameters
@@ -649,11 +649,11 @@ impl Parse::Visit<Found> for Extractor<'_> {
 							.iter()
 							.map(|Each| {
 								Field {
+									Inherited:true,
+
 									Name:Each.Name.clone(),
 
 									Type:Each.Type.clone(),
-
-									Inherited:true,
 								}
 							})
 							.collect();
@@ -721,19 +721,19 @@ impl Parse::Visit<Found> for Extractor<'_> {
 			}
 
 			Slot[Index] = Some(Operation {
-				Name:Definition.Name.clone(),
+				Body,
 
-				Span:Definition.Span,
+				Delegate:None,
 
 				Kind:Definition.Kind,
+
+				Name:Definition.Name.clone(),
 
 				Parameter,
 
 				Return,
 
-				Body,
-
-				Delegate:None,
+				Span:Definition.Span,
 
 				TypeParameter:Definition.TypeParameter.clone(),
 
@@ -769,19 +769,19 @@ impl Parse::Visit<Found> for Extractor<'_> {
 			}
 
 			Slot[Index] = Some(Operation {
-				Name:Definition.Name.clone(),
+				Body,
 
-				Span:Definition.Span,
+				Delegate:None,
 
 				Kind:Definition.Kind,
+
+				Name:Definition.Name.clone(),
 
 				Parameter,
 
 				Return,
 
-				Body,
-
-				Delegate:None,
+				Span:Definition.Span,
 
 				TypeParameter:Definition.TypeParameter.clone(),
 
@@ -815,19 +815,19 @@ impl Parse::Visit<Found> for Extractor<'_> {
 							})
 							.map(|Each| {
 								Operation {
-									Name:Each.Name.clone(),
+									Body:None,
 
-									Span:Each.Span,
+									Delegate:Some(Base.clone()),
 
 									Kind:OperationKind::Instance,
+
+									Name:Each.Name.clone(),
 
 									Parameter:Each.Parameter.clone(),
 
 									Return:Each.Return.clone(),
 
-									Body:None,
-
-									Delegate:Some(Base.clone()),
+									Span:Each.Span,
 
 									// The delegate forwards to the base's
 									// own realisation, which carries its
@@ -856,6 +856,8 @@ impl Parse::Visit<Found> for Extractor<'_> {
 		let Unsupported = Operations.len() - Supported;
 
 		Ok(Found {
+			Diagnostic:Diagnostic { Note, Supported, Symbol, Unsupported },
+
 			Module:Module {
 				Type:vec![Type {
 					Name:self.Type.to_string(),
@@ -875,8 +877,6 @@ impl Parse::Visit<Found> for Extractor<'_> {
 					Service:None,
 				}],
 			},
-
-			Diagnostic:Diagnostic { Symbol, Supported, Unsupported, Note },
 		})
 	}
 }
@@ -913,19 +913,19 @@ fn Attempt(
 	Known.insert(Owner.to_string(), Field.clone());
 
 	let mut Scope = Lower::Scope {
-		Parameter:BBTreeMap::new(),
-
-		Operation:Realised.clone(),
-
-		Signature:Signature.clone(),
+		Known,
 
 		Local:BBTreeMap::new(),
 
-		Known,
+		Operation:Realised.clone(),
 
 		Owner:Owner.to_string(),
 
+		Parameter:BBTreeMap::new(),
+
 		Return:Definition.Return.clone(),
+
+		Signature:Signature.clone(),
 	};
 
 	for Each in &Definition.Parameter {
@@ -1008,13 +1008,13 @@ fn Attempt(
 		};
 
 		Parameter.push(Parameter {
-			Name:Each.Name.clone(),
-
-			Type:Each.Type.clone(),
-
 			Default,
 
 			Mutable:false,
+
+			Name:Each.Name.clone(),
+
+			Type:Each.Type.clone(),
 		});
 	}
 
@@ -1347,7 +1347,7 @@ impl Parse::Visit<bool> for Probe<'_> {
 
 /// One byte range, in the projection's own spelling.
 fn SpanOf(Each:oxc_span::Span) -> Span {
-	Span { Start:Each.start, End:Each.end }
+	Span { End:Each.end, Start:Each.start }
 }
 
 /// The service one exported binding declares, when it declares one.
@@ -1406,7 +1406,7 @@ fn Decorator(Each:&ast::VariableDeclarator<'_>) -> Option<Service> {
 		_ => return None,
 	};
 
-	Some(Service { Name, Identity, Contract })
+	Some(Service { Contract, Identity, Name })
 }
 
 /// The carried type one reference name denotes, applying the interface

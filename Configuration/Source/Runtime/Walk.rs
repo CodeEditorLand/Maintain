@@ -87,15 +87,15 @@ where
 	}
 
 	let Shared = Shared {
-		Injector:&Injector,
+		Fence:&Fence,
 
-		Stealers:&Stealers,
+		Injector:&Injector,
 
 		Pending:&Pending,
 
 		Scanned:&Scanned,
 
-		Fence:&Fence,
+		Stealers:&Stealers,
 
 		Visit:&Visit,
 	};
@@ -133,11 +133,11 @@ where
 	Paths.dedup();
 
 	Found::Struct {
+		Elapsed:Started.elapsed(),
+
 		Paths,
 
 		Scanned:Scanned.load(Ordering::Relaxed),
-
-		Elapsed:Started.elapsed(),
 	}
 }
 

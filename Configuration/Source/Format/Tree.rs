@@ -162,8 +162,8 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Target::Struct>> {
 			match Dispatch::Fn(At) {
 				Some(Pass) => {
 					Out.push(Target::Struct {
-						Path:At.to_path_buf(),
 						Kind:Pass,
+						Path:At.to_path_buf(),
 					});
 
 					match Pass {
@@ -174,8 +174,8 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Target::Struct>> {
 							{
 								Some("md") | Some("markdown") => {
 									Out.push(Target::Struct {
-										Path:At.to_path_buf(),
 										Kind:Kind::Enum::Markdown,
+										Path:At.to_path_buf(),
 									});
 								},
 
@@ -191,8 +191,8 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Target::Struct>> {
 			}
 
 			Out.push(Target::Struct {
-				Path:At.to_path_buf(),
 				Kind:Kind::Enum::Dos2Unix,
+				Path:At.to_path_buf(),
 			});
 
 			Ok(Out)

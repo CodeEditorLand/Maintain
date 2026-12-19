@@ -173,7 +173,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
 		}
 	);
 
-	Ok(Emit::Struct { Path:At, Changed })
+	Ok(Emit::Struct { Changed, Path:At })
 }
 
 /// One value from the resolved environment, or the fallback.

@@ -64,27 +64,27 @@ fn Context() -> Substitute::Context {
 	Consumers.insert(String::from("browser/common"), 1usize);
 
 	Substitute::Context {
-		Service:String::from("terminalService@vs/terminal.ts"),
-
-		Symbol:String::from("ITerminalService"),
-
-		Module:String::from("vs/terminal.ts"),
-
-		Side:String::from("node"),
+		Consumers,
 
 		Dependents:3,
 
-		Holes:0,
+		Environment:Vec::new(),
 
-		Consumers,
+		Holes:0,
 
 		Knowledge:PathBuf::from("Knowledge.redb"),
 
-		Root:PathBuf::from("../.."),
+		Module:String::from("vs/terminal.ts"),
 
 		Rest:String::from("Rest"),
 
-		Environment:Vec::new(),
+		Root:PathBuf::from("../.."),
+
+		Service:String::from("terminalService@vs/terminal.ts"),
+
+		Side:String::from("node"),
+
+		Symbol:String::from("ITerminalService"),
 	}
 }
 
@@ -218,17 +218,17 @@ fn contract_renders_the_pilot_contract_from_the_editor_plan() {
 	Store::Plan::Write(
 		&Knowledge,
 		&[Store::Plan::Type {
-			Id:String::from("Editor"),
-
-			Schema:String::from("Land.BehaviouralIR/0"),
-
-			Revision:String::from("test"),
-
-			Text:String::from(Text),
+			Derivation:String::from("test"),
 
 			Digest:Store::Model::Digest_Of(Text),
 
-			Derivation:String::from("test"),
+			Id:String::from("Editor"),
+
+			Revision:String::from("test"),
+
+			Schema:String::from("Land.BehaviouralIR/0"),
+
+			Text:String::from(Text),
 		}],
 	)
 	.expect("writes the Editor plan");
@@ -342,53 +342,53 @@ fn wire_refuses_when_no_channel_reaches_and_renders_the_reaching_channels() {
 	let Knowledge = Root.join("Knowledge.redb");
 
 	let Service = Store::Service::Type {
+		Dependents:1,
+
+		Derivation:String::from("test"),
+
 		Id:String::from("terminalService"),
+
+		Line:Some(1),
+
+		Module:String::from("vs/terminal.ts"),
+
+		Resolution:Store::Service::Resolution {
+			Evidence:String::from("createDecorator"),
+
+			Key:String::from("Id"),
+
+			Mechanism:String::from("createDecorator"),
+
+			Module:String::from("vs/instantiation.ts"),
+		},
+
+		Side:String::from("node"),
+
+		SourceSha256:None,
 
 		Symbol:String::from("ITerminalService"),
 
 		Type:String::new(),
-
-		Module:String::from("vs/terminal.ts"),
-
-		Line:Some(1),
-
-		SourceSha256:None,
-
-		Side:String::from("node"),
-
-		Dependents:1,
-
-		Resolution:Store::Service::Resolution {
-			Mechanism:String::from("createDecorator"),
-
-			Module:String::from("vs/instantiation.ts"),
-
-			Key:String::from("Id"),
-
-			Evidence:String::from("createDecorator"),
-		},
-
-		Derivation:String::from("test"),
 	};
 
 	Store::Service::Write(&Knowledge, &[Service]).expect("writes the service");
 
 	let Channel = Store::Channel::Type {
+		Derivation:String::from("test"),
+
 		Id:String::from("terminal"),
-
-		Target:String::from("new TerminalChannel(terminalService)"),
-
-		Service:String::new(),
-
-		Module:String::from("vs/terminalIpc.ts"),
 
 		Line:Some(1),
 
-		SourceSha256:None,
+		Module:String::from("vs/terminalIpc.ts"),
+
+		Service:String::new(),
 
 		Side:String::from("node"),
 
-		Derivation:String::from("test"),
+		SourceSha256:None,
+
+		Target:String::from("new TerminalChannel(terminalService)"),
 	};
 
 	Store::Channel::Write(&Knowledge, &[Channel]).expect("writes the channel");
@@ -453,33 +453,33 @@ fn wire_renders_an_in_process_note_for_a_node_service_with_node_consumers() {
 	let Knowledge = Root.join("Knowledge.redb");
 
 	let Service = Store::Service::Type {
+		Dependents:2,
+
+		Derivation:String::from("test"),
+
 		Id:String::from("agentHostStateManager"),
+
+		Line:Some(1),
+
+		Module:String::from("vs/agentHostStateManager.ts"),
+
+		Resolution:Store::Service::Resolution {
+			Evidence:String::from("createDecorator"),
+
+			Key:String::from("Id"),
+
+			Mechanism:String::from("createDecorator"),
+
+			Module:String::from("vs/instantiation.ts"),
+		},
+
+		Side:String::from("node"),
+
+		SourceSha256:None,
 
 		Symbol:String::from("IAgentHostStateManager"),
 
 		Type:String::new(),
-
-		Module:String::from("vs/agentHostStateManager.ts"),
-
-		Line:Some(1),
-
-		SourceSha256:None,
-
-		Side:String::from("node"),
-
-		Dependents:2,
-
-		Resolution:Store::Service::Resolution {
-			Mechanism:String::from("createDecorator"),
-
-			Module:String::from("vs/instantiation.ts"),
-
-			Key:String::from("Id"),
-
-			Evidence:String::from("createDecorator"),
-		},
-
-		Derivation:String::from("test"),
 	};
 
 	Store::Service::Write(&Knowledge, &[Service]).expect("writes the service");
@@ -561,15 +561,15 @@ fn contract_renders_a_trait_from_the_boundary_schema_members() {
 	Store::Boundary::Write(
 		&Knowledge,
 		&[Store::Boundary::Type {
-			Service:Key.clone(),
-
 			Channels:Vec::new(),
+
+			Holes:0,
 
 			Proxies:Vec::new(),
 
 			Schemas:vec![format!("{Module}#ITerminal")],
 
-			Holes:0,
+			Service:Key.clone(),
 		}],
 	)
 	.expect("writes the boundary");
@@ -577,21 +577,17 @@ fn contract_renders_a_trait_from_the_boundary_schema_members() {
 	Store::Schema::Write(
 		&Knowledge,
 		&[Store::Schema::Type {
+			Derivation:String::from("test"),
+
+			Extends:Vec::new(),
+
+			Holes:Vec::new(),
+
 			Id:format!("{Module}#ITerminal"),
 
 			Kind:String::from("interface"),
 
-			Name:String::from("ITerminal"),
-
-			Module:String::from(Module),
-
 			Line:Some(1),
-
-			SourceSha256:None,
-
-			Side:String::from("both"),
-
-			Extends:Vec::new(),
 
 			Members:vec![
 				Store::Schema::Member {
@@ -635,9 +631,13 @@ fn contract_renders_a_trait_from_the_boundary_schema_members() {
 				},
 			],
 
-			Holes:Vec::new(),
+			Module:String::from(Module),
 
-			Derivation:String::from("test"),
+			Name:String::from("ITerminal"),
+
+			Side:String::from("both"),
+
+			SourceSha256:None,
 		}],
 	)
 	.expect("writes the schema");

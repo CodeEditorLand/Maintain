@@ -85,26 +85,26 @@ pub fn Fn<Lookup:Fn(&str) -> Option<String>>(
 
 	Ok((
 		super::Struct {
-			Schema,
-
-			Product:env!("CARGO_PKG_NAME").to_string(),
-
-			Version:env!("CARGO_PKG_VERSION").to_string(),
-
-			Revision,
-
-			Dependency,
-
 			Composition:super::Coverage::Enum::Unresolved,
 
 			Configuration:ConfigurationDomain,
+
+			Dependency,
+
+			Product:env!("CARGO_PKG_NAME").to_string(),
+
+			Revision,
+
+			Schema,
+
+			Version:env!("CARGO_PKG_VERSION").to_string(),
 		},
 		super::Evidence::Struct {
-			Snapshot,
-
 			Configuration:Some(Configuration),
 
 			Lock,
+
+			Snapshot,
 		},
 	))
 }

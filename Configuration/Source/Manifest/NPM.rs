@@ -46,7 +46,7 @@ pub fn Fn(At:&Path) -> Type<Option<NPMFile::Struct>> {
 
 	match serde_json::from_str::<serde_json::Value>(&Text) {
 		Ok(Data) => {
-			Ok(Some(NPMFile::Struct { Path:At.to_path_buf(), Text, Data }))
+			Ok(Some(NPMFile::Struct { Data, Path:At.to_path_buf(), Text }))
 		},
 
 		Err(_) => Ok(None),

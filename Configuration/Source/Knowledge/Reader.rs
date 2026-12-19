@@ -117,5 +117,5 @@ pub fn Fn(
 		},
 	}
 
-	Ok(Type { Store, Metadata })
+	Ok(Type { Metadata, Store })
 }

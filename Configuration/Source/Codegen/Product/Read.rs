@@ -36,5 +36,5 @@ pub fn Fn(LandRoot:&Path) -> Type<Struct> {
 		Enum::Manifest(format!("{}: {}", At.display(), Cause))
 	})?;
 
-	Ok(Struct { Path:At, Text, Data })
+	Ok(Struct { Data, Path:At, Text })
 }

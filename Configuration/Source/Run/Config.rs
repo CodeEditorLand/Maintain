@@ -73,19 +73,19 @@ impl Struct {
 		EnvironmentVariables:HashMap<String, String>,
 	) -> Self {
 		Self {
-			ProfileName:Argument.Profile.clone(),
-
-			Workbench:Argument.Workbench.clone(),
+			Command:Argument.Command.clone(),
 
 			EnvironmentVariables,
 
 			HotReload:Argument.HotReload,
 
-			Watch:Argument.Watch,
-
 			LiveReloadPort:Argument.LiveReloadPort,
 
-			Command:Argument.Command.clone(),
+			ProfileName:Argument.Profile.clone(),
+
+			Watch:Argument.Watch,
+
+			Workbench:Argument.Workbench.clone(),
 
 			WorkingDir:Argument.Directory.clone(),
 		}

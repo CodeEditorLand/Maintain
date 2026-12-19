@@ -151,5 +151,5 @@ pub fn Fn(Store:&Path, Cap:u32) -> Result<Outcome, String> {
 
 	let Row = Store::Round::Advance(Store)?;
 
-	Ok(Outcome { Rounds, Ran, Waiting, Round:Row.Round, Settled:Row.Settled })
+	Ok(Outcome { Ran, Round:Row.Round, Rounds, Settled:Row.Settled, Waiting })
 }

@@ -111,9 +111,9 @@ impl Fences {
 	/// The fences `Resolved` states.
 	fn Fn(Resolved:&crate::Policy::Struct) -> Self {
 		Self {
-			Excluded:Resolved.Scope.Exclude.clone(),
-
 			Dangerous:Resolved.Dangerous.Dependents,
+
+			Excluded:Resolved.Scope.Exclude.clone(),
 
 			Repos:Resolved.Dangerous.Repos.clone(),
 		}
@@ -224,15 +224,15 @@ fn Record(LandRoot:&Path, At:&Path) -> Option<Struct> {
 	};
 
 	Some(Struct {
-		Path:At.to_path_buf(),
+		Dependent:Rel.starts_with("Dependency/"),
 
 		Directory,
 
-		Scope,
-
 		Kind:Ecosystem,
 
-		Dependent:Rel.starts_with("Dependency/"),
+		Path:At.to_path_buf(),
+
+		Scope,
 	})
 }
 

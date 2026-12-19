@@ -333,21 +333,21 @@ impl Sheet<'_> {
 	/// The evidence for one span of this sheet.
 	fn Record(&self, Span:Span) -> Evidence {
 		Evidence {
-			Revision:self.Revision.to_string(),
-
-			Path:self.Path.to_string(),
-
-			SourceSha256:self.Digest.clone(),
-
-			StartByte:Span.start,
-
 			EndByte:Span.end,
-
-			StartLine:LineOf(self.Text, Span.start),
 
 			EndLine:LineOf(self.Text, Span.end),
 
+			Path:self.Path.to_string(),
+
+			Revision:self.Revision.to_string(),
+
+			SourceSha256:self.Digest.clone(),
+
 			SpanSha256:Hash(Slice(self.Text, Span).as_bytes()),
+
+			StartByte:Span.start,
+
+			StartLine:LineOf(self.Text, Span.start),
 		}
 	}
 }
@@ -387,7 +387,7 @@ pub fn Fn(Text:&str, Path:&str, Revision:&str) -> Result<Report, String> {
 
 	let Program = Parsed.program;
 
-	let Sheet = Sheet { Text, Path, Revision, Digest:Hash(Text.as_bytes()) };
+	let Sheet = Sheet { Digest:Hash(Text.as_bytes()), Path, Revision, Text };
 
 	// Two passes: heritage resolves against names, so every name has to be
 	// known before any member list is built.
@@ -445,29 +445,29 @@ pub fn Fn(Text:&str, Path:&str, Revision:&str) -> Result<Report, String> {
 	}
 
 	let mut Report = Report {
-		Schema:Schema.to_string(),
-
-		Revision:Revision.to_string(),
-
-		Status:Observed.to_string(),
-
-		Path:Path.to_string(),
-
-		Language:LanguageName(Path),
-
-		SourceSha256:Sheet.Digest.clone(),
-
 		Declarations:Vec::new(),
 
-		Proxies:Vec::new(),
-
-		Imports:Vec::new(),
+		Demands:Vec::new(),
 
 		Exports:Vec::new(),
 
-		Unresolved:Vec::new(),
+		Imports:Vec::new(),
 
-		Demands:Vec::new(),
+		Language:LanguageName(Path),
+
+		Path:Path.to_string(),
+
+		Proxies:Vec::new(),
+
+		Revision:Revision.to_string(),
+
+		Schema:Schema.to_string(),
+
+		SourceSha256:Sheet.Digest.clone(),
+
+		Status:Observed.to_string(),
+
+		Unresolved:Vec::new(),
 	};
 
 	for Each in &Program.body {
@@ -513,13 +513,11 @@ pub fn Fn(Text:&str, Path:&str, Revision:&str) -> Result<Report, String> {
 						});
 
 						Report.Declarations.push(Declaration {
-							Kind:Kind::Function,
-
-							Name,
+							Evidence:Sheet.Record(It.span),
 
 							Heritage:Vec::new(),
 
-							Target:None,
+							Kind:Kind::Function,
 
 							Members:vec![Member {
 								Name:"call".to_string(),
@@ -539,7 +537,9 @@ pub fn Fn(Text:&str, Path:&str, Revision:&str) -> Result<Report, String> {
 								Evidence:Sheet.Record(It.span),
 							}],
 
-							Evidence:Sheet.Record(It.span),
+							Name,
+
+							Target:None,
 						});
 					},
 
@@ -845,17 +845,17 @@ fn Collect(
 /// Read every module a source exposes.
 pub fn Tree(Source:&dyn Source) -> Corpus {
 	let mut Out = Corpus {
+		Demands:Vec::new(),
+
+		Ignored:BBTreeMap::new(),
+
+		Modules:Vec::new(),
+
 		Origin:Source.Origin(),
 
 		Revision:Source.Revision().to_string(),
 
-		Modules:Vec::new(),
-
 		Skipped:Vec::new(),
-
-		Ignored:BBTreeMap::new(),
-
-		Demands:Vec::new(),
 	};
 
 	let Paths = M!(Take_Ok(Source.Paths(), It, Cause, {
@@ -1086,17 +1086,17 @@ fn Declarations(
 			);
 
 			Report.Declarations.push(Declaration {
-				Kind:Kind::Interface,
-
-				Name,
+				Evidence:Sheet.Record(It.span),
 
 				Heritage,
 
-				Target:None,
+				Kind:Kind::Interface,
 
 				Members,
 
-				Evidence:Sheet.Record(It.span),
+				Name,
+
+				Target:None,
 			});
 		},
 
@@ -1207,51 +1207,51 @@ fn Declarations(
 			}
 
 			Report.Declarations.push(Declaration {
-				Kind:Kind::Class,
-
-				Name,
+				Evidence:Sheet.Record(It.span),
 
 				Heritage,
 
-				Target:None,
+				Kind:Kind::Class,
 
 				Members,
 
-				Evidence:Sheet.Record(It.span),
+				Name,
+
+				Target:None,
 			});
 		},
 
 		Node::Enum(It) => {
 			Report.Declarations.push(Declaration {
-				Kind:Kind::Enum,
-
-				Name:It.id.name.to_string(),
+				Evidence:Sheet.Record(It.span),
 
 				Heritage:Vec::new(),
 
-				Target:None,
+				Kind:Kind::Enum,
 
 				Members:EnumMembers(Sheet, It),
 
-				Evidence:Sheet.Record(It.span),
+				Name:It.id.name.to_string(),
+
+				Target:None,
 			});
 		},
 
 		Node::Alias(It) => {
 			Report.Declarations.push(Declaration {
-				Kind:Kind::TypeAlias,
-
-				Name:It.id.name.to_string(),
+				Evidence:Sheet.Record(It.span),
 
 				Heritage:Vec::new(),
+
+				Kind:Kind::TypeAlias,
+
+				Members:Vec::new(),
+
+				Name:It.id.name.to_string(),
 
 				Target:Some(
 					Slice(Sheet.Text, It.type_annotation.span()).to_string(),
 				),
-
-				Members:Vec::new(),
-
-				Evidence:Sheet.Record(It.span),
 			});
 		},
 	}
@@ -1304,36 +1304,36 @@ fn Variables(Sheet:&Sheet, Report:&mut Report, Statement:&VariableDeclaration) {
 			};
 
 			Members.push(Member {
-				Name:Key,
-
-				Kind:MemberKind::Property,
-
-				Parameters:Vec::new(),
-
-				Type:None,
-
-				Optional:false,
-
-				Static:false,
-
 				Coverage:Coverage::Declared,
 
 				Evidence:Sheet.Record(Entry.span),
+
+				Kind:MemberKind::Property,
+
+				Name:Key,
+
+				Optional:false,
+
+				Parameters:Vec::new(),
+
+				Static:false,
+
+				Type:None,
 			});
 		}
 
 		Report.Declarations.push(Declaration {
-			Kind:Kind::Variable,
-
-			Name,
+			Evidence:Sheet.Record(Each.span),
 
 			Heritage:Vec::new(),
 
-			Target:None,
+			Kind:Kind::Variable,
 
 			Members,
 
-			Evidence:Sheet.Record(Each.span),
+			Name,
+
+			Target:None,
 		});
 	}
 }
@@ -1425,13 +1425,13 @@ fn ProxyOf(
 	Some(Proxy {
 		Context:Context.to_string(),
 
+		Evidence:Sheet.Record(Entry.span),
+
 		Property:PropertyName,
 
 		Proxy,
 
 		Shape,
-
-		Evidence:Sheet.Record(Entry.span),
 	})
 }
 
@@ -1463,24 +1463,24 @@ fn InterfaceMembers(
 				};
 
 				Members.push(Member {
-					Name,
+					Coverage:Coverage::Declared,
+
+					Evidence:Sheet.Record(It.span),
 
 					Kind:MemberKind::Method,
 
+					Name,
+
+					Optional:It.optional,
+
 					Parameters:Parameters(Sheet, &It.params),
+
+					Static:false,
 
 					Type:It.return_type.as_ref().map(|Each| {
 						Slice(Sheet.Text, Each.type_annotation.span())
 							.to_string()
 					}),
-
-					Optional:It.optional,
-
-					Static:false,
-
-					Coverage:Coverage::Declared,
-
-					Evidence:Sheet.Record(It.span),
 				});
 			},
 
@@ -1592,24 +1592,24 @@ fn ClassMembers(
 				};
 
 				Members.push(Member {
-					Name,
+					Coverage:Coverage::Declared,
+
+					Evidence:Sheet.Record(It.span),
 
 					Kind,
 
+					Name,
+
+					Optional:It.optional,
+
 					Parameters:Parameters(Sheet, &It.value.params),
+
+					Static:It.r#static,
 
 					Type:It.value.return_type.as_ref().map(|Each| {
 						Slice(Sheet.Text, Each.type_annotation.span())
 							.to_string()
 					}),
-
-					Optional:It.optional,
-
-					Static:It.r#static,
-
-					Coverage:Coverage::Declared,
-
-					Evidence:Sheet.Record(It.span),
 				});
 			},
 
@@ -1629,24 +1629,24 @@ fn ClassMembers(
 				};
 
 				Members.push(Member {
-					Name,
+					Coverage:Coverage::Declared,
+
+					Evidence:Sheet.Record(It.span),
 
 					Kind:MemberKind::Property,
 
+					Name,
+
+					Optional:It.optional,
+
 					Parameters:Vec::new(),
+
+					Static:It.r#static,
 
 					Type:It.type_annotation.as_ref().map(|Each| {
 						Slice(Sheet.Text, Each.type_annotation.span())
 							.to_string()
 					}),
-
-					Optional:It.optional,
-
-					Static:It.r#static,
-
-					Coverage:Coverage::Declared,
-
-					Evidence:Sheet.Record(It.span),
 				});
 			},
 
@@ -1726,24 +1726,24 @@ fn EnumMembers(Sheet:&Sheet, Enum:&TSEnumDeclaration) -> Vec<Member> {
 		};
 
 		Members.push(Member {
-			Name,
+			Coverage:Coverage::Declared,
+
+			Evidence:Sheet.Record(Each.span),
 
 			Kind:MemberKind::EnumMember,
 
+			Name,
+
+			Optional:false,
+
 			Parameters:Vec::new(),
+
+			Static:false,
 
 			Type:Each
 				.initializer
 				.as_ref()
 				.map(|It| Slice(Sheet.Text, It.span()).to_string()),
-
-			Optional:false,
-
-			Static:false,
-
-			Coverage:Coverage::Declared,
-
-			Evidence:Sheet.Record(Each.span),
 		});
 	}
 
@@ -1759,23 +1759,23 @@ fn Property(Sheet:&Sheet, Signature:&TSPropertySignature) -> Member {
 	};
 
 	Member {
-		Name,
+		Coverage:Coverage::Declared,
+
+		Evidence:Sheet.Record(Signature.span),
 
 		Kind:MemberKind::Property,
 
+		Name,
+
+		Optional:Signature.optional,
+
 		Parameters:Vec::new(),
+
+		Static:false,
 
 		Type:Signature.type_annotation.as_ref().map(|Each| {
 			Slice(Sheet.Text, Each.type_annotation.span()).to_string()
 		}),
-
-		Optional:Signature.optional,
-
-		Static:false,
-
-		Coverage:Coverage::Declared,
-
-		Evidence:Sheet.Record(Signature.span),
 	}
 }
 
@@ -1785,37 +1785,37 @@ fn Parameters(Sheet:&Sheet, Params:&FormalParameters) -> Vec<Parameter> {
 
 	for Each in &Params.items {
 		Out.push(Parameter {
-			Name:PatternName(Sheet.Text, &Each.pattern),
+			Default:Each
+				.initializer
+				.as_ref()
+				.map(|It| Slice(Sheet.Text, It.span()).to_string()),
 
-			Type:Each.type_annotation.as_ref().map(|It| {
-				Slice(Sheet.Text, It.type_annotation.span()).to_string()
-			}),
+			Name:PatternName(Sheet.Text, &Each.pattern),
 
 			Optional:Each.optional,
 
 			Rest:false,
 
-			Default:Each
-				.initializer
-				.as_ref()
-				.map(|It| Slice(Sheet.Text, It.span()).to_string()),
+			Type:Each.type_annotation.as_ref().map(|It| {
+				Slice(Sheet.Text, It.type_annotation.span()).to_string()
+			}),
 		});
 	}
 
 	match &Params.rest {
 		Some(It) => {
 			Out.push(Parameter {
-				Name:Slice(Sheet.Text, It.rest.span()).to_string(),
+				Default:None,
 
-				Type:It.type_annotation.as_ref().map(|Each| {
-					Slice(Sheet.Text, Each.type_annotation.span()).to_string()
-				}),
+				Name:Slice(Sheet.Text, It.rest.span()).to_string(),
 
 				Optional:false,
 
 				Rest:true,
 
-				Default:None,
+				Type:It.type_annotation.as_ref().map(|Each| {
+					Slice(Sheet.Text, Each.type_annotation.span()).to_string()
+				}),
 			});
 		},
 
@@ -1862,9 +1862,9 @@ fn ImportOf(Statement:&ImportDeclaration) -> Import {
 	};
 
 	Import {
-		Specifier:Statement.source.value.as_str().unwrap_or("").to_string(),
-
 		Names,
+
+		Specifier:Statement.source.value.as_str().unwrap_or("").to_string(),
 
 		TypeOnly,
 	}

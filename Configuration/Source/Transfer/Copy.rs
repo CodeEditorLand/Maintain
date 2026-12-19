@@ -133,9 +133,9 @@ fn Build(Source:&Path, Destination:&Path) -> Type<Struct> {
 	Files.sort_by(|Left, Right| Left.Relative.cmp(&Right.Relative));
 
 	Ok(Struct {
-		Source:Source.to_path_buf(),
 		Destination:Destination.to_path_buf(),
 		Files,
+		Source:Source.to_path_buf(),
 	})
 }
 

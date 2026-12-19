@@ -19,13 +19,13 @@ use crate::Run::Profile::{
 pub fn Fn(Profile:&Profile) -> RunProfileConfig {
 	Profile.RunConfig.clone().unwrap_or({
 		RunProfileConfig {
-			HotReload:true,
+			Features:None,
 
-			Watch:true,
+			HotReload:true,
 
 			LiveReloadPort:3001,
 
-			Features:None,
+			Watch:true,
 		}
 	})
 }

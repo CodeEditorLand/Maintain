@@ -151,19 +151,19 @@ fn Complete(Label:&str) -> Coverage::Enum {
 /// A schema-2 record, so a test can seal one record under two profiles.
 fn Record() -> Maintain::Identity::Struct {
 	Maintain::Identity::Struct {
-		Schema:Schema::Type::Current,
-
-		Product:"Maintain".to_string(),
-
-		Version:"0.0.1".to_string(),
-
-		Revision:Complete("revision"),
-
-		Dependency:Complete("dependency"),
-
 		Composition:Complete("composition"),
 
 		Configuration:Complete("configuration"),
+
+		Dependency:Complete("dependency"),
+
+		Product:"Maintain".to_string(),
+
+		Revision:Complete("revision"),
+
+		Schema:Schema::Type::Current,
+
+		Version:"0.0.1".to_string(),
 	}
 }
 

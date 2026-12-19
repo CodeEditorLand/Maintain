@@ -111,8 +111,8 @@ pub fn Fn(
 		};
 
 		Changes.push(crate::Repository::Change::Struct {
-			Path:PathBuf::from(At),
 			Kind:Classify::Fn(Each.status()),
+			Path:PathBuf::from(At),
 		});
 	}
 

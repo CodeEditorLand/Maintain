@@ -90,12 +90,12 @@ fn Scan(Context:&Context) -> Result<Outcome, String> {
 	));
 
 	Ok(Outcome {
+		Command:String::from("Rest facts scan"),
+
 		Digest:Store::Model::Digest_Of(&format!(
 			"scan|{}|Dependency/Microsoft/Dependency/Editor",
 			Context.Profile
 		)),
-
-		Command:String::from("Rest facts scan"),
 
 		Gate:String::from("upstream present"),
 
@@ -142,12 +142,12 @@ fn Parse(Context:&Context) -> Result<Outcome, String> {
 	Run_Rest(Context, &["facts"])?;
 
 	Ok(Outcome {
+		Command:String::from("Rest facts"),
+
 		Digest:Store::Model::Digest_Of(&format!(
 			"parse|{}|Rest facts",
 			Context.Profile
 		)),
-
-		Command:String::from("Rest facts"),
 
 		Gate:String::from("Rest facts exited 0"),
 
@@ -165,13 +165,13 @@ fn Extract(Context:&Context) -> Result<Outcome, String> {
 	let Keys = Store::Key::Collect(&Context.Knowledge)?;
 
 	Ok(Outcome {
+		Command:String::from("Store::Key::Collect"),
+
 		Digest:Store::Model::Digest_Of(&format!(
 			"extract|{}|{}",
 			Context.Profile,
 			Keys.len()
 		)),
-
-		Command:String::from("Store::Key::Collect"),
 
 		Gate:String::from("fact tables readable"),
 
@@ -226,9 +226,9 @@ fn Lower(Context:&Context) -> Result<Outcome, String> {
 		}));
 
 	Ok(Outcome {
-		Digest:Plan.Digest.clone(),
-
 		Command:String::from("Derive::Run + Store::Plan::Ingest"),
+
+		Digest:Plan.Digest.clone(),
 
 		Gate:String::from("plan Editor ingested"),
 
@@ -272,12 +272,12 @@ fn Project(Context:&Context) -> Result<Outcome, String> {
 	Run_Rest(Context, &["model"])?;
 
 	Ok(Outcome {
+		Command:String::from("Rest model"),
+
 		Digest:Store::Model::Digest_Of(&format!(
 			"project|{}|Rest model",
 			Context.Profile
 		)),
-
-		Command:String::from("Rest model"),
 
 		Gate:String::from("Rest model exited 0"),
 
@@ -290,9 +290,9 @@ fn Verify(Context:&Context) -> Result<Outcome, String> {
 	crate::Build::Export::Refresh_Store(&Context.Knowledge)?;
 
 	Ok(Outcome {
-		Digest:Store::Model::Digest_Of("checks=0"),
-
 		Command:String::from("Store::Check::Run"),
+
+		Digest:Store::Model::Digest_Of("checks=0"),
 
 		Gate:String::from("0 diagnostics"),
 
@@ -303,9 +303,9 @@ fn Verify(Context:&Context) -> Result<Outcome, String> {
 /// The `settle` hook: digest the settle over the profile and name its gate.
 fn Settle(Context:&Context) -> Result<Outcome, String> {
 	Ok(Outcome {
-		Digest:Store::Model::Digest_Of(&format!("settle|{}", Context.Profile)),
-
 		Command:String::from("Infer::Settle"),
+
+		Digest:Store::Model::Digest_Of(&format!("settle|{}", Context.Profile)),
 
 		Gate:String::from("Every_Settled_Step_Has_A_Receipt"),
 
@@ -445,15 +445,15 @@ pub fn CLI(DryRun:bool) -> crate::Runtime::Error::Result::Type<()> {
 	}
 
 	let Context = Context {
-		Profile:Profile.clone(),
+		Environment:Vec::new(),
 
 		Knowledge:Knowledge.clone(),
 
-		Root:Root.clone(),
+		Profile:Profile.clone(),
 
 		Rest:Constructive::Binary::Fn("Rest", &Root, false),
 
-		Environment:Vec::new(),
+		Root:Root.clone(),
 	};
 
 	let (Steps, Outcome) = Run(&Plan, &Context);

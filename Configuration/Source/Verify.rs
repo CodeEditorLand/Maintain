@@ -130,11 +130,11 @@ pub mod Replay {
 
 					false => {
 						Ok(Some(Divergence {
-							Path:Key.clone(),
-
 							A:Show(&First),
 
 							B:Show(&Second),
+
+							Path:Key.clone(),
 						}))
 					},
 				}
@@ -160,11 +160,11 @@ pub mod Replay {
 		}
 
 		Ok(Report {
-			Identical:Divergences.is_empty(),
-
 			Compared:Keys.len(),
 
 			Divergences,
+
+			Identical:Divergences.is_empty(),
 
 			Truncated,
 		})

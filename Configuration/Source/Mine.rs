@@ -120,15 +120,15 @@ pub fn Propose(
 /// One `Ignore` decision row for a mined motif.
 fn Ignore_Row(Motif:&str, Why:&str) -> Store::Decision::Type {
 	Store::Decision::Type {
-		Id:format!("Ignore-{Motif}"),
+		Gate:String::from("review"),
 
-		Subject:Motif.to_string(),
+		Id:format!("Ignore-{Motif}"),
 
 		Kind:String::from("Ignore"),
 
-		Why:Why.to_string(),
+		Subject:Motif.to_string(),
 
-		Gate:String::from("review"),
+		Why:Why.to_string(),
 	}
 }
 
@@ -382,17 +382,13 @@ pub fn Promote(Store:&Path, Id:&str) -> Result<String, String> {
 	let Motif = One.Subject.clone();
 
 	let Row = Store::FactKind::Type {
-		Id:Motif.clone(),
-
-		Node:String::from("CallExpression"),
+		Arg:String::from("0"),
 
 		Callee:Motif.clone(),
 
-		Arg:String::from("0"),
+		Claimed:true,
 
-		Form:String::from("Any"),
-
-		Value:String::from("Literal"),
+		Derivation:String::from("mined"),
 
 		Field:vec![
 			String::from("Id"),
@@ -400,13 +396,17 @@ pub fn Promote(Store:&Path, Id:&str) -> Result<String, String> {
 			String::from("Line"),
 		],
 
+		Form:String::from("Any"),
+
+		Id:Motif.clone(),
+
 		Key:String::from("Id"),
+
+		Node:String::from("CallExpression"),
 
 		Side:String::from("both"),
 
-		Derivation:String::from("mined"),
-
-		Claimed:true,
+		Value:String::from("Literal"),
 	};
 
 	let mut Rows = M!(Store::FactKind::Read(Store) |> Default);
@@ -617,11 +617,11 @@ pub fn Round(
 					match Ledger {
 						Some(At) => {
 							let Line = serde_json::json!({
-								"session": Session,
-								"metric": Metric,
-								"proposed": Proposed,
 								"input": Input,
+								"metric": Metric,
 								"output": Output,
+								"proposed": Proposed,
+								"session": Session,
 							});
 
 							match At.parent() {

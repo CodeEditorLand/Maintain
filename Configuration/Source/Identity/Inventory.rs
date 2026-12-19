@@ -182,9 +182,7 @@ pub fn Fn(Package:&Path) -> super::Error::Result::Type<Struct> {
 	}
 
 	Ok(Struct {
-		Package:Package.display().to_string(),
-		Repository:M!(Workdir.map(|Each| Each.display().to_string()) |> Default),
-		Files,
+		Absent,
 		Directories,
 		Environment:vec![
 			Variable("TARGET", Class::Enum::Cargo),
@@ -198,15 +196,17 @@ pub fn Fn(Package:&Path) -> super::Error::Result::Type<Struct> {
 			Variable("RUSTFLAGS", Class::Enum::External),
 			Variable("RUSTC", Class::Enum::External),
 		],
-		References,
+		Files,
 		Lock,
-		Absent,
+		Package:Package.display().to_string(),
+		References,
+		Repository:M!(Workdir.map(|Each| Each.display().to_string()) |> Default),
 	})
 }
 
 /// One declared environment name, with the class that says who sets it.
 fn Variable(Name:&str, Class:Class::Enum) -> Environment::Struct {
-	Environment::Struct { Name:Name.to_string(), Class }
+	Environment::Struct { Class, Name:Name.to_string() }
 }
 
 /// The nearest lockfile above the package, and every path probed without one.

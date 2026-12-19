@@ -139,15 +139,15 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let Text = std::fs::read_to_string(&File).map_err(Enum::IO)?;
 
 	let Record = Extract::Fn(&Extract::Request {
-		Text:&Text,
-
-		Path:Source,
+		Class:"DiskFileSystemProviderClient",
 
 		Constant:"LOCAL_FILE_SYSTEM_CHANNEL_NAME",
 
-		Class:"DiskFileSystemProviderClient",
-
 		Method:"stat",
+
+		Path:Source,
+
+		Text:&Text,
 	})
 	.map_err(|Each| Enum::Refused(Each.join("; ")))?;
 
@@ -157,13 +157,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let Key = Identity::Fn(Profile::Enum::Declared, &Record).Text().to_string();
 
 	let Metadata = Record::Metadata::Type {
-		Schema:Record::Schema.to_string(),
-
-		Scope:Scope::Enum::Plan.Text().to_string(),
-
 		Derivation:"Codegen::Contract".to_string(),
 
 		Projection:"IPC".to_string(),
+
+		Schema:Record::Schema.to_string(),
+
+		Scope:Scope::Enum::Plan.Text().to_string(),
 	};
 
 	let MetadataBytes = serde_json::to_vec(&Metadata)
@@ -296,23 +296,23 @@ fn Evidence(
 	Status:&str,
 ) -> Type<()> {
 	let Value = Record::Receipt::Type {
-		Schema:Record::ReceiptSchema.to_string(),
+		Artifact:"Target/Knowledge/Plan/IPCStat.ts".to_string(),
 
 		Attempt:Digest::Type::Fn(Projection.as_bytes()).Text().to_string(),
 
+		Bytes:Projection.len() as u64,
+
 		Element:"Maintain".to_string(),
 
-		Projection:"IPC".to_string(),
+		Evidence:"Codegen::Contract".to_string(),
 
 		Operation:Each.Identity.clone(),
 
-		Artifact:"Target/Knowledge/Plan/IPCStat.ts".to_string(),
+		Projection:"IPC".to_string(),
 
-		Bytes:Projection.len() as u64,
+		Schema:Record::ReceiptSchema.to_string(),
 
 		Status:Status.to_string(),
-
-		Evidence:"Codegen::Contract".to_string(),
 	};
 
 	Export::Fn(LandRoot, &Value)?;

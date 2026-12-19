@@ -190,29 +190,29 @@ pub fn Fn(LandRoot:&Path) -> Type<Record::Reconciliation::Type> {
 		.partition(|Each| Satisfied.contains(Each));
 
 	Ok(Record::Reconciliation::Type {
-		Plan:PlanPath.display().to_string(),
+		Drifted,
 
 		Export:ExportPath.display().to_string(),
 
-		Projection,
-
-		Operation:Operation.len() as u32,
-
-		Receipt:Receipt.len() as u32,
-
-		Missing,
-
-		Stale,
-
 		Failed,
-
-		Superseded,
 
 		Foreign,
 
 		Legacy,
 
-		Drifted,
+		Missing,
+
+		Operation:Operation.len() as u32,
+
+		Plan:PlanPath.display().to_string(),
+
+		Projection,
+
+		Receipt:Receipt.len() as u32,
+
+		Stale,
+
+		Superseded,
 
 		Unverified,
 	})

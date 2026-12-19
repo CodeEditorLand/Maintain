@@ -47,13 +47,13 @@ pub fn Fn(LandRoot:&Path, Value:&Record::Receipt::Type) -> Type<bool> {
 		.to_string();
 
 	let Metadata = Record::Metadata::Type {
-		Schema:Record::Schema.to_string(),
-
-		Scope:Scope::Enum::Export.Text().to_string(),
-
 		Derivation:"Codegen::Contract".to_string(),
 
 		Projection:"IPC".to_string(),
+
+		Schema:Record::Schema.to_string(),
+
+		Scope:Scope::Enum::Export.Text().to_string(),
 	};
 
 	let MetadataBytes = serde_json::to_vec(&Metadata)

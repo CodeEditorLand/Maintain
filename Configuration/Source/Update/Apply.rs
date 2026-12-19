@@ -41,13 +41,13 @@ use crate::{
 /// Run every command of a plan, then every write.
 pub fn Fn(Plan:&Struct) -> Type<Outcome::Struct> {
 	let mut Out = Outcome::Struct {
-		Ran:Vec::new(),
+		Failed:None,
 
-		Written:Vec::new(),
+		Ran:Vec::new(),
 
 		Skipped:Vec::new(),
 
-		Failed:None,
+		Written:Vec::new(),
 	};
 
 	for Each in &Plan.Actions {

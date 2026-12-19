@@ -60,11 +60,11 @@ pub fn Fn(
 	let To = M!(Take_Some_Or(To, Each, Head));
 
 	let Plan = Struct {
-		Version:Version.to_string(),
-
 		Crates:Bump::Fn(LandRoot, Version, false)?,
 
 		Notes:Note::Fn(LandRoot, From, To)?,
+
+		Version:Version.to_string(),
 	};
 
 	Show(&Plan);

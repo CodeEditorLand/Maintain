@@ -50,61 +50,61 @@ fn Planned() -> Vec<Store::Step::Type> {
 /// The fixture context the handlers digest.
 fn Context() -> Export::Context {
 	Export::Context {
-		Profile:String::from("debug-mountain"),
+		BuildArgs:Vec::new(),
 
-		Knowledge:PathBuf::from("Knowledge.redb"),
+		Config:Maintain::Configuration::Struct {
+			Binary:None,
+
+			BuildCommands:None,
+
+			CLI:None,
+
+			EnvironmentPrefixes:None,
+
+			EnvironmentVariables:None,
+
+			Features:None,
+
+			Profiles:HashMap::new(),
+
+			Templates:None,
+
+			Version:String::from("1"),
+
+			Workbench:None,
+		},
 
 		Constraint:Store::Constraint::Type {
-			Id:String::from("Active"),
+			Forbidden:Vec::new(),
 
 			Host:String::from("Desktop"),
+
+			Id:String::from("Active"),
 
 			Required:vec![
 				String::from("CommandRelay"),
 				String::from("Window"),
 				String::from("DocumentService"),
 			],
-
-			Forbidden:Vec::new(),
 		},
-
-		Selection:Store::Selection::Type {
-			Id:String::from("Active"),
-
-			Composition:String::from("Desktop+Sky"),
-
-			Host:String::from("Desktop"),
-		},
-
-		Root:PathBuf::from("."),
-
-		Rest:String::from("Rest"),
 
 		Environment:HashMap::new(),
 
-		Config:Maintain::Configuration::Struct {
-			Version:String::from("1"),
+		Knowledge:PathBuf::from("Knowledge.redb"),
 
-			Workbench:None,
+		Profile:String::from("debug-mountain"),
 
-			Features:None,
+		Rest:String::from("Rest"),
 
-			Binary:None,
+		Root:PathBuf::from("."),
 
-			Profiles:HashMap::new(),
+		Selection:Store::Selection::Type {
+			Composition:String::from("Desktop+Sky"),
 
-			Templates:None,
+			Host:String::from("Desktop"),
 
-			EnvironmentPrefixes:None,
-
-			BuildCommands:None,
-
-			EnvironmentVariables:None,
-
-			CLI:None,
+			Id:String::from("Active"),
 		},
-
-		BuildArgs:Vec::new(),
 	}
 }
 

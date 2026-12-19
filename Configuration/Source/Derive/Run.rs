@@ -115,19 +115,19 @@ pub fn Fn(
 		let Identity = Record(LandRoot, &Path);
 
 		let Dep = Extract::Fn(&Extract::Request {
-			Text:&Text,
+			Known:&Known,
 
 			Path:&Identity,
 
 			Revision:Revision.unwrap_or("unknown"),
 
-			Type:&Type,
+			Text:&Text,
 
 			// A dependency is extracted with everything already carried, so a
 			// type it names from a module the primary also imports resolves.
 			// Without this, `Range` keeps its own `IPosition` parameters and
 			// the merged plan refuses them.
-			Known:&Known,
+			Type:&Type,
 		})
 		.map_err(|Errors| {
 			crate::Runtime::Error::Enum::Refused(format!(
@@ -152,15 +152,15 @@ pub fn Fn(
 	}
 
 	let mut Projection = Extract::Fn(&Extract::Request {
-		Text:&Text,
+		Known:&Known,
 
 		Path:&Identity,
 
 		Revision:Revision.unwrap_or("unknown"),
 
-		Type,
+		Text:&Text,
 
-		Known:&Known,
+		Type,
 	})
 	.map_err(|Errors| {
 		crate::Runtime::Error::Enum::Refused(format!(
@@ -192,13 +192,13 @@ pub fn Fn(
 		.iter()
 		.map(|Each| {
 			Fingerprint {
-				Source,
-
 				Behaviour:Behaviour(std::slice::from_ref(Each)),
 
 				Contract:Contract(std::slice::from_ref(Each)),
 
 				Documentation:Digest(Comments(&Text).as_bytes()),
+
+				Source,
 			}
 		})
 		.collect();
@@ -652,10 +652,10 @@ fn Behaviour(Type:&[Type]) -> u64 {
 	let mut Quiet = Type.to_vec();
 
 	for Each in &mut Quiet {
-		Each.Span = Span { Start:0, End:0 };
+		Each.Span = Span { End:0, Start:0 };
 
 		for One in &mut Each.Operation {
-			One.Span = Span { Start:0, End:0 };
+			One.Span = Span { End:0, Start:0 };
 		}
 	}
 

@@ -252,15 +252,15 @@ fn Probe(
 	};
 
 	Status::Struct {
-		Name:Name.to_string(),
+		Install:Preset(Installers).to_string(),
 
-		Version,
+		Name:Name.to_string(),
 
 		Present,
 
-		Why:Why.to_string(),
+		Version,
 
-		Install:Preset(Installers).to_string(),
+		Why:Why.to_string(),
 	}
 }
 

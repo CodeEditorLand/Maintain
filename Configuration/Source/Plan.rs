@@ -99,13 +99,13 @@ pub fn Write(
 	Selection.dedup_by(|A, B| A.ID == B.ID);
 
 	let Plan = Type {
-		Schema:Schema.to_string(),
-
-		Variant:Variant.to_string(),
-
 		Inputs,
 
+		Schema:Schema.to_string(),
+
 		Selection,
+
+		Variant:Variant.to_string(),
 	};
 
 	let Text = serde_json::to_string_pretty(&Plan)

@@ -55,7 +55,7 @@ pub fn Fn(Program:&str, Args:&[&str], Cwd:&Path, Seconds:u64) -> Type<Struct> {
 
 	let [Stdout, Stderr] = Reads.map(|Each| M!(Each.join() |> Default));
 
-	Ok(Struct { Code:Done?, Stdout, Stderr })
+	Ok(Struct { Code:Done?, Stderr, Stdout })
 }
 
 /// Wait for one child, killing it once the deadline passes.

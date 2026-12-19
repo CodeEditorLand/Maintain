@@ -168,15 +168,15 @@ fn Lower(
 	}
 
 	let Projection = match Extract::Fn(&Extract::Request {
-		Text:&Text,
+		Known:&[],
 
 		Path:&Locator,
 
 		Revision:&Revision,
 
-		Type:&Symbol,
+		Text:&Text,
 
-		Known:&[],
+		Type:&Symbol,
 	}) {
 		Ok(It) => It,
 
@@ -228,13 +228,13 @@ impl Session {
 		}
 
 		Ok(Self {
+			Inputs:RefCell::new(BBTreeMap::new()),
+
 			Repository,
 
 			Revision,
 
 			Store:Default::default(),
-
-			Inputs:RefCell::new(BBTreeMap::new()),
 		})
 	}
 
@@ -425,17 +425,17 @@ impl Session {
 		}
 
 		Ok(Reply {
-			Schema:"Land.Development.QueryReply/0",
-
-			Status:"Candidate",
+			Demand:Name.to_owned(),
 
 			Element:Request.Element.clone(),
 
-			Demand:Name.to_owned(),
+			Projection,
 
 			Revision,
 
-			Projection,
+			Schema:"Land.Development.QueryReply/0",
+
+			Status:"Candidate",
 		})
 	}
 }

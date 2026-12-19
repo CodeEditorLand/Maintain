@@ -61,7 +61,7 @@ struct Extractor;
 
 impl Parse::Visit<Found> for Extractor {
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Found, Vec<String>> {
-		let mut Out = Found { Records:Vec::new(), Candidate:0 };
+		let mut Out = Found { Candidate:0, Records:Vec::new() };
 
 		for Each in &Program.body {
 			Statement(Each, &mut Out);
@@ -187,13 +187,13 @@ fn Record(Each:&ast::CallExpression<'_>, Out:&mut Found, Kind:&str) {
 	};
 
 	Out.Records.push(Service::Struct {
-		Service,
-
 		Implementation,
+
+		Kind:Kind.to_string(),
 
 		Lifecycle,
 
-		Kind:Kind.to_string(),
+		Service,
 	});
 }
 

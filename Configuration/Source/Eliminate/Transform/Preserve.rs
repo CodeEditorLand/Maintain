@@ -16,8 +16,8 @@
 //!
 //! - A canonical rewrite: the untouched bytes stay untouched.
 //! - A capped loop: the loop runs until no binding is eligible, and every
-//!   candidate is re-parsed with `syn` before it is accepted, so a rewrite
-//!   that would not compile is never written.
+//!   candidate is re-parsed with `syn` before it is accepted, so a rewrite that
+//!   would not compile is never written.
 //! - A false change: `Ok(None)` means no binding was removed.
 
 use crate::Eliminate::{Options, Result};

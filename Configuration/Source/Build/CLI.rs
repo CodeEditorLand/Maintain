@@ -364,23 +364,23 @@ fn Build(
 				.is_some_and(|Each| Each == "production");
 
 			let Context = crate::Build::Export::Context {
-				Profile:Resolved.clone(),
-
-				Knowledge:Knowledge.clone(),
-
-				Constraint:Row.clone(),
-
-				Selection:Selection.clone(),
-
-				Root:Root.clone(),
-
-				Rest:Constructive::Binary::Fn("Rest", &Root, Release),
-
-				Environment:EnvironmentVariables.clone(),
+				BuildArgs:Argument.BuildArgs.clone(),
 
 				Config:Config.clone(),
 
-				BuildArgs:Argument.BuildArgs.clone(),
+				Constraint:Row.clone(),
+
+				Environment:EnvironmentVariables.clone(),
+
+				Knowledge:Knowledge.clone(),
+
+				Profile:Resolved.clone(),
+
+				Rest:Constructive::Binary::Fn("Rest", &Root, Release),
+
+				Root:Root.clone(),
+
+				Selection:Selection.clone(),
 			};
 
 			let (Steps, Outcome) = crate::Build::Export::Run(&Plan, &Context);
@@ -1319,14 +1319,14 @@ fn Server(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 	let Need = Store::Poll::Need { From:"Rest", Kind:"Tree", Variant:&Variant };
 
 	let Engine = Rest_Producer {
-		Program,
-
 		Directory:Root.join("Element/Rest"),
 
 		Environment:Pairs
 			.iter()
 			.map(|(Key, Value)| (Key.to_string(), Value.to_string()))
 			.collect(),
+
+		Program,
 	};
 
 	match Knowledge.is_file() {
@@ -1408,11 +1408,11 @@ fn Prepare(Environment:&HashMap<String, String>) -> Type<()> {
 	}
 
 	let Engine = Rest_Producer {
-		Program:Constructive::Binary::Fn("Rest", &Root, Release),
-
 		Directory:Root.join("Element/Rest"),
 
 		Environment:Vec::new(),
+
+		Program:Constructive::Binary::Fn("Rest", &Root, Release),
 	};
 
 	match Knowledge.is_file() {

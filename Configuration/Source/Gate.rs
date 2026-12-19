@@ -39,16 +39,16 @@ impl Outcome {
 		match Result {
 			Ok(()) => {
 				Self {
+					Detail:String::from("ok"),
+
 					Name:Name.to_string(),
 
 					Passed:true,
-
-					Detail:String::from("ok"),
 				}
 			},
 
 			Err(Why) => {
-				Self { Name:Name.to_string(), Passed:false, Detail:Why }
+				Self { Detail:Why, Name:Name.to_string(), Passed:false }
 			},
 		}
 	}
@@ -389,9 +389,9 @@ fn Pulse_Watch_Span() -> Result<(), String> {
 	let Entry = Pulse::Entry::New(Evidential::Word::Note, &["gate"]);
 
 	let Watch = Pulse::Watch {
-		Word:Some(Evidential::Word::Note),
-
 		Contains:Some("gat".to_string()),
+
+		Word:Some(Evidential::Word::Note),
 	};
 
 	match Watch.Matches(&Entry) {

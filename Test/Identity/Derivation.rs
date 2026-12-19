@@ -96,15 +96,15 @@ fn Cases() -> Vec<Case> {
 /// The axes a name needs, as the standard spells them.
 fn Address() -> Render::Address::Struct {
 	Render::Address::Struct {
-		Form:"CLI".to_string(),
+		ArtifactRole:"Executable".to_string(),
 
 		Edition:"Native".to_string(),
 
 		Evaluation:"Candidate".to_string(),
 
-		Target:"aarch64-apple-darwin".to_string(),
+		Form:"CLI".to_string(),
 
-		ArtifactRole:"Executable".to_string(),
+		Target:"aarch64-apple-darwin".to_string(),
 	}
 }
 
@@ -124,19 +124,19 @@ fn Complete(Label:&str) -> Coverage::Enum {
 /// A record built from scratch, so a test can move one field at a time.
 fn Record() -> Maintain::Identity::Struct {
 	Maintain::Identity::Struct {
-		Schema:Schema::Type::Current,
-
-		Product:"Maintain".to_string(),
-
-		Version:"0.0.1".to_string(),
-
-		Revision:Complete("revision"),
-
-		Dependency:Complete("dependency"),
-
 		Composition:Complete("composition"),
 
 		Configuration:Complete("configuration"),
+
+		Dependency:Complete("dependency"),
+
+		Product:"Maintain".to_string(),
+
+		Revision:Complete("revision"),
+
+		Schema:Schema::Type::Current,
+
+		Version:"0.0.1".to_string(),
 	}
 }
 

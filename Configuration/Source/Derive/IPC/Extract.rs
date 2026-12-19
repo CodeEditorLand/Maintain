@@ -61,10 +61,10 @@ pub fn Fn(Request:&Request<'_>) -> Result<Operation, Vec<String>> {
 		Request.Text,
 		Request.Path,
 		Extractor {
-			Text:Request.Text,
-			Constant:Request.Constant,
 			Class:Request.Class,
+			Constant:Request.Constant,
 			Method:Request.Method,
+			Text:Request.Text,
 		},
 	)
 }
@@ -219,9 +219,9 @@ impl Parse::Visit<Operation> for Extractor<'_> {
 			Parameter.push(Parameter {
 				Index:Index as u32,
 
-				Type,
-
 				Required:!Each.optional,
+
+				Type,
 			});
 		}
 
@@ -241,7 +241,9 @@ impl Parse::Visit<Operation> for Extractor<'_> {
 		let Asynchronous = ResultType.starts_with("Promise");
 
 		Ok(Operation {
-			Schema:Schema.to_string(),
+			Cancellation:Cancellation { ExplicitToken },
+
+			Effect:None,
 
 			Identity:format!("VSCode.{Channel}.{}", self.Method),
 
@@ -251,13 +253,11 @@ impl Parse::Visit<Operation> for Extractor<'_> {
 				false => "Unspecified".to_string(),
 			},
 
+			Outcome:Outcome { Asynchronous, Type:ResultType },
+
 			Parameter,
 
-			Outcome:Outcome { Type:ResultType, Asynchronous },
-
-			Cancellation:Cancellation { ExplicitToken },
-
-			Effect:None,
+			Schema:Schema.to_string(),
 		})
 	}
 }

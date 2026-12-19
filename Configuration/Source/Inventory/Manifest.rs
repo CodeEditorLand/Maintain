@@ -92,8 +92,8 @@ fn Identity(
 
 	Ok(crate::Inventory::Row::Struct {
 		Kind:Target.Kind,
-		Path:Target.Path.clone(),
 		Name,
+		Path:Target.Path.clone(),
 		Version,
 	})
 }

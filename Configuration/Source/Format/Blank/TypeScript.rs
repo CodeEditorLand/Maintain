@@ -429,8 +429,8 @@ fn Read(Line:&str, Mid:Mid) -> (Scan, Mid) {
 		Scanned,
 		Mid {
 			Block:InBlock,
-			Single:InSingle,
 			Double:InDouble,
+			Single:InSingle,
 			Template:InTemplateText,
 		},
 	)
@@ -559,11 +559,11 @@ mod Comment {
 /// The record of a file this pass rewrote.
 fn Changed(Target:&Target::Struct) -> Outcome::Struct {
 	Outcome::Struct {
-		Path:Target.Path.clone(),
+		Changed:true,
 
 		Kind:Target.Kind,
 
-		Changed:true,
+		Path:Target.Path.clone(),
 
 		Skipped:false,
 	}
@@ -572,11 +572,11 @@ fn Changed(Target:&Target::Struct) -> Outcome::Struct {
 /// The record of a file this pass read and left alone.
 fn Unchanged(Target:&Target::Struct) -> Outcome::Struct {
 	Outcome::Struct {
-		Path:Target.Path.clone(),
+		Changed:false,
 
 		Kind:Target.Kind,
 
-		Changed:false,
+		Path:Target.Path.clone(),
 
 		Skipped:false,
 	}
@@ -585,11 +585,11 @@ fn Unchanged(Target:&Target::Struct) -> Outcome::Struct {
 /// The record of a file this pass will not rewrite.
 fn Skipped(Target:&Target::Struct) -> Outcome::Struct {
 	Outcome::Struct {
-		Path:Target.Path.clone(),
+		Changed:false,
 
 		Kind:Target.Kind,
 
-		Changed:false,
+		Path:Target.Path.clone(),
 
 		Skipped:true,
 	}

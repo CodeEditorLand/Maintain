@@ -193,48 +193,48 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let StubAt = LandRoot.join(StubMirror);
 
 	let RegistryEmit = Emit::Struct {
-		Path:RegistryAt.clone(),
-
 		Changed:super::Table::Differs(&RegistryAt, RegistryText.as_bytes())?,
+
+		Path:RegistryAt.clone(),
 	};
 
 	let ChannelEmit = Emit::Struct {
-		Path:ChannelAt.clone(),
-
 		Changed:super::Table::Differs(&ChannelAt, ChannelText.as_bytes())?,
+
+		Path:ChannelAt.clone(),
 	};
 
 	let SkyEventEmit = Emit::Struct {
-		Path:SkyEventAt.clone(),
-
 		Changed:super::Table::Differs(&SkyEventAt, SkyEventText.as_bytes())?,
+
+		Path:SkyEventAt.clone(),
 	};
 
 	let ChannelMirrorEmit = Emit::Struct {
-		Path:ChannelMirrorAt.clone(),
-
 		Changed:super::Table::Differs(
 			&ChannelMirrorAt,
 			ChannelMirrorText.as_bytes(),
 		)?,
+
+		Path:ChannelMirrorAt.clone(),
 	};
 
 	let RouteEmit = Emit::Struct {
-		Path:RouteAt.clone(),
-
 		Changed:super::Table::Differs(&RouteAt, RouteText.as_bytes())?,
+
+		Path:RouteAt.clone(),
 	};
 
 	let DefineEmit = Emit::Struct {
-		Path:DefineAt.clone(),
-
 		Changed:super::Table::Differs(&DefineAt, DefineText.as_bytes())?,
+
+		Path:DefineAt.clone(),
 	};
 
 	let StubEmit = Emit::Struct {
-		Path:StubAt.clone(),
-
 		Changed:super::Table::Differs(&StubAt, StubText.as_bytes())?,
+
+		Path:StubAt.clone(),
 	};
 
 	match DryRun {
@@ -663,9 +663,9 @@ fn ScanHandlers(LandRoot:&Path) -> Type<Vec<Handler>> {
 				let Function = Capture[1].to_string();
 
 				Out.push(Handler {
-					WireName:Wire(&Function),
-					FunctionName:Function,
 					File:Relative(LandRoot, At),
+					FunctionName:Function,
+					WireName:Wire(&Function),
 				});
 			}
 
@@ -787,11 +787,11 @@ fn ScanChannels(LandRoot:&Path) -> Type<Vec<Channel>> {
 	for File in MountainFound {
 		for (Name, Path) in File {
 			let Entry = Found.entry(Name.clone()).or_insert(Channel {
-				Name,
-
 				EmittedFrom:Vec::new(),
 
 				ListenedFromSky:false,
+
+				Name,
 			});
 
 			Entry.EmittedFrom.push(Path);
@@ -801,11 +801,11 @@ fn ScanChannels(LandRoot:&Path) -> Type<Vec<Channel>> {
 	for File in SkyFound {
 		for Name in File {
 			let Entry = Found.entry(Name.clone()).or_insert(Channel {
-				Name,
-
 				EmittedFrom:Vec::new(),
 
 				ListenedFromSky:false,
+
+				Name,
 			});
 
 			Entry.ListenedFromSky = true;
@@ -879,11 +879,11 @@ fn Keep(Name:&str) -> bool {
 /// Render the handler registry as tab-indented JSON.
 fn RenderRegistry(Found:&[Handler]) -> Type<String> {
 	let Document = Catalog {
+		Handlers:Found,
+
 		Source:"Element/Maintain/Configuration/Source/Codegen/Sync.rs",
 
 		Total:Found.len(),
-
-		Handlers:Found,
 	};
 
 	let mut Out:Vec<u8> = Vec::new();
