@@ -1,15 +1,35 @@
 //! # Maintain::Test::Static: the miner round and its gate
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The Maintain environment over the assembly port: a scratch store with one
-//! mined motif; the gate refuses a store that fails its checks (naming the
-//! first diagnostics), and the proposal helper advances the frontier without
-//! repeating itself.
+//! - `Maintain::Mine::Round(&Store, None, true) -> Result<String, String>`:
+//!   over a seeded store whose checks fail, returns `Err` naming the refusal
+//!   and the first diagnostic (`Rails_Current`) and writes no candidate.
+//! - `Maintain::Mine::Propose(&Store, &Mined, &Candidates, DryRun)`: proposes
+//!   `motif-registerFoo` once with subject `registerFoo`, status `Proposed`
+//!   and gate `Rest-facts`, writes nothing under `DryRun`, and returns empty
+//!   when the candidate already exists.
+//! - `Maintain::Mine::Promote(&Store, &Id)`: refuses a candidate before
+//!   admission; after `Admit`, writes the claimed `FactKind` row (`Node`
+//!   `CallExpression`, `Arg` `0`) and claims the mined motif.
+//! - `Maintain::Mine::Ignore(&Store, &Motif, &Why)`: records an `Ignore`
+//!   decision with gate `review` and claims the motif; refuses an absent motif.
+//! - `Maintain::Mine::Triage(&Store, &Why)`: records and claims every
+//!   unclaimed motif, reporting `ignored=1` then `ignored=0` on a repeat.
+//! - `Maintain::Mine::Split(&Store, Units, &Dir)` / `Eval(&Dir)`: splits six
+//!   sessions identically into `Train.jsonl` and `Eval.jsonl` (each session on
+//!   one side), refuses `Units == 0`, and evaluates with `chain=ok`.
+//! - `MUST NOT` write under a dry run or repeat a proposed motif (mechanism:
+//!   `DryRun` branches and the candidate-id filter).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
+//! - Proves one mined motif in one seeded scratch store; it does not test
+//!   multiple motifs, multiple turns per session or a failing eval chain.
 //! - Nothing at this level: an assertion failure fails the test.
+//!
+//! Test harness: `Fixture`, `Seed` and the `Template` module (the `M!` lexeme)
+//! build and seed the scratch store for the six test cases.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -32,15 +52,19 @@
 
 use std::path::{Path, PathBuf};
 
+/// The `M!` lexeme macro, included from `Configuration/Source/Lexeme.rs`.
 #[macro_use]
 #[path = "../Configuration/Source/Lexeme.rs"]
 mod Template;
 
+/// A scratch directory that holds one test's `Knowledge.redb` store.
 struct Fixture {
+	/// The scratch directory path.
 	Root:PathBuf,
 }
 
 impl Fixture {
+	/// Create a fresh scratch directory for one test, removing any leftover.
 	fn New(Name:&str) -> Self {
 		let Root = std::env::temp_dir()
 			.join(format!("maintain-env-{Name}-{}", std::process::id()));
@@ -52,13 +76,18 @@ impl Fixture {
 		Self { Root }
 	}
 
+	/// The path of the test's `Knowledge.redb` store inside the scratch
+	/// directory.
 	fn Store(&self) -> PathBuf { self.Root.join("Knowledge.redb") }
 }
 
 impl Drop for Fixture {
+	/// Remove the scratch directory when the fixture is dropped.
 	fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Root); }
 }
 
+/// Write the default capability, composition, selection and route rows and one
+/// unclaimed mined motif.
 fn Seed(Store:&Path) {
 	Store::Open::Write(Store).expect("creates the scratch store");
 
@@ -90,6 +119,8 @@ fn Seed(Store:&Path) {
 	.expect("mined");
 }
 
+/// Assert a dry round over a store failing its checks is refused, names the
+/// first diagnostic and writes no candidate.
 #[test]
 fn a_dry_run_refuses_a_store_that_fails_its_checks() {
 	let Fixture = Fixture::New("dry");
@@ -114,6 +145,8 @@ fn a_dry_run_refuses_a_store_that_fails_its_checks() {
 	assert!(Candidates.is_empty(), "a dry run writes no candidate");
 }
 
+/// Assert `Propose` writes one `Proposed` candidate once, writes nothing on a
+/// dry run and returns empty on a repeat.
 #[test]
 fn proposing_advances_and_is_idempotent() {
 	let Fixture = Fixture::New("propose");
@@ -160,6 +193,8 @@ fn proposing_advances_and_is_idempotent() {
 	);
 }
 
+/// Assert `Promote` refuses an unadmitted candidate, then writes the claimed
+/// `FactKind` row and claims the motif after admission.
 #[test]
 fn promoting_needs_admission_and_writes_the_kind() {
 	let Fixture = Fixture::New("promote");
@@ -211,6 +246,8 @@ fn promoting_needs_admission_and_writes_the_kind() {
 	);
 }
 
+/// Assert `Ignore` records the `Ignore` decision, claims the motif and
+/// refuses an absent motif.
 #[test]
 fn ignoring_a_motif_records_a_decision_and_claims_it() {
 	let Fixture = Fixture::New("ignore");
@@ -252,6 +289,8 @@ fn ignoring_a_motif_records_a_decision_and_claims_it() {
 	);
 }
 
+/// Assert `Triage` ignores every unclaimed motif once and reports `ignored=0`
+/// on a second run.
 #[test]
 fn triage_ignores_every_unclaimed_motif() {
 	let Fixture = Fixture::New("triage");
@@ -285,6 +324,8 @@ fn triage_ignores_every_unclaimed_motif() {
 	assert!(Again.contains("triage\tignored=0"), "{Again}");
 }
 
+/// Assert `Split` is deterministic across runs, puts each session on one side,
+/// refuses zero units and `Eval` reports `chain=ok`.
 #[test]
 fn splitting_sessions_is_deterministic() {
 	let Fixture = Fixture::New("split");

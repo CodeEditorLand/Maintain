@@ -39,17 +39,19 @@ pub fn Fn(Cards:&[(String, String)]) -> Result<String, String> {
 	Lines.push(String::from("## Element\n\n"));
 
 	for (Index, Chunk) in Cards.chunks(Columns).enumerate() {
-		let mut Row = String::from("|");
+		let mut Cells:Vec<String> =
+			Chunk.iter().map(|Cell| Cell.1.clone()).collect();
 
-		for Cell in Chunk {
-			Row.push_str(&format!(" {} |", Cell.1));
-		}
+		let mut Widths:Vec<usize> =
+			Cells.iter().map(|Cell| Cell.chars().count()).collect();
 
 		for _ in Chunk.len()..Columns {
-			Row.push_str("  |");
+			Cells.push(String::new());
+
+			Widths.push(0);
 		}
 
-		Row.push('\n');
+		let Row = Hosted::Line::End(&Hosted::Markdown::Row(&Cells, &Widths));
 
 		Lines.push(Row);
 

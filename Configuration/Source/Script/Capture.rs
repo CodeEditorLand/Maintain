@@ -184,11 +184,7 @@ fn TraceID() -> String {
 
 /// One byte slice as lowercase hex, cut to thirty-two digits.
 fn Hex(Bytes:&[u8]) -> String {
-	let mut Out = String::new();
-
-	for Each in Bytes {
-		Out.push_str(&format!("{:02x}", Each));
-	}
+	let Out = Hosted::Hex::Fn(Bytes);
 
 	match Out.len() >= 32 {
 		true => Out[..32].to_string(),

@@ -1,15 +1,25 @@
 //! # Maintain::Test::Repository::Save: the staged bytes are what gets committed
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A scratch repository, two staged files, a work tree that diverges from the
-//! index, and the assertion that `Save` commits the **index** and leaves the
-//! author's index intact.
+//! - `Maintain::Repository::Save::Fn(&At, true, false) -> Result<(), Error>`:
+//!   commits the index, not the work tree: with two staged files and an
+//!   unstaged edit to `Both.txt`, the committed blob carries the staged bytes
+//!   `"staged\n"`, and the author's index still has two entries.
+//! - `MUST NOT` create a commit when nothing is staged (mechanism:
+//!   `parent_count` assertion on `HEAD`).
+//! - Refuses a commit built from work-tree bytes or a replaced index: the blob
+//!   content and index-length assertions fail (mechanism: `assert_eq!`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A commit that takes work-tree bytes instead of staged bytes, or that
-//!   disturbs the index: the assertion fails the test.
+//! - Proves one staged repository and one clean repository; it does not test
+//!   a conflicted index, push/pull or the multi-directory grouping.
+//! - Scratch directories live under the system temporary directory and are
+//!   removed at the end of each test.
+//!
+//! Test harness: `Scratch` and `Opened` build the scratch repository for the
+//! two test cases.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -65,6 +75,8 @@ fn Opened(At:&Path) -> git2::Repository {
 	Handle
 }
 
+/// Assert `Save` commits the staged blob bytes and leaves the author's index
+/// intact.
 #[test]
 fn commits_the_index_and_keeps_it() {
 	let At = Scratch("save");
@@ -104,7 +116,7 @@ fn commits_the_index_and_keeps_it() {
 		"the commit must carry the staged bytes, not the work tree"
 	);
 
-	// The author's index survives: still two entries, still staged content.
+	// The author's index survives: it still holds two entries.
 	let Index = Handle.index().expect("index");
 
 	assert_eq!(Index.len(), 2, "the real index must not be replaced");
@@ -112,6 +124,7 @@ fn commits_the_index_and_keeps_it() {
 	let _ = fs::remove_dir_all(&At);
 }
 
+/// Assert a repository with nothing staged gets no new commit.
 #[test]
 fn a_clean_repository_is_left_alone() {
 	let At = Scratch("save-clean");

@@ -263,7 +263,7 @@ pub fn Closed_Forms(Input:TokenStream) -> TokenStream {
 				.Rows
 				.iter()
 				.map(|(Name, Help)| {
-					quote!(Out.push_str(&format!("  {:<34} {}\\n", #Name, #Help));)
+					quote!(Out.Line(&format!("  {:<34} {}", #Name, #Help));)
 				})
 				.collect::<Vec<_>>()
 		})
@@ -319,11 +319,13 @@ pub fn Closed_Forms(Input:TokenStream) -> TokenStream {
 		}
 
 		pub fn Help() -> String {
-			let mut Out = String::from("commands:\\n");
+			let mut Out = Hosted::Text::Builder::New();
+
+			Out.Line("commands:");
 
 			#(#Form_Help)*
 
-			Out
+			Out.Finish()
 		}
 	}
 	.into()

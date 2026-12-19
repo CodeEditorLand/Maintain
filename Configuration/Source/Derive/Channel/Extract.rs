@@ -5,9 +5,11 @@
 //! - `Fn(Text, Path, Macro) -> Result<Vec<Event::Struct>, Vec<String>>`: parses
 //!   the Rust source and returns the `Variant => "wire"` pairs of the first
 //!   top-level `Macro` invocation, in source order.
-//! - `Relay(Text, Path) -> Result<Vec<Relay::Struct>, Vec<String>>`: reads
-//!   every top-level array-of-arrays pair whose first element is a string
-//!   literal and whose second is a call with a string-literal first argument.
+//! - `Relay(Text, Path, Events) -> Result<Vec<Relay::Struct>, Vec<String>>`:
+//!   reads every top-level array-of-arrays pair whose first element is a
+//!   string literal or a `SkyEvent.<Variant>` member resolved through
+//!   `Events`, and whose second is a call with a string-literal first
+//!   argument.
 //! - `Closure(Events, Calls) -> Vec<Route::Struct>`: joins each call's variant
 //!   to the wire name the table states; a call whose variant the table omits
 //!   yields no route.
@@ -24,7 +26,9 @@
 //! - Does not expand the macro; it parses the invocation tokens.
 //! - Reads only the first top-level item whose macro path is `Macro`.
 //! - `Relay` reads only top-level variable declarations whose initialiser is an
-//!   array; it does not verify that the call's argument is a DOM event.
+//!   array; it does not verify that the call's argument is a DOM event, and it
+//!   leaves out a pair whose channel is neither a string literal nor a known
+//!   `SkyEvent` variant.
 //! - `Call` descends only into `syn::Item::Fn` and `syn::Item::Impl` methods,
 //!   not into closures or nested functions.
 //!
@@ -122,25 +126,35 @@ impl Parse for Table {
 
 /// Read every relay pair in a TypeScript module.
 ///
-/// A relay is a top-level two-element array: a channel string and a call
-/// whose first argument is a string literal. Only that shape is read;
+/// A relay is a top-level two-element array: a channel (either a string
+/// literal or a `SkyEvent.<Variant>` member resolved through `Events`) and a
+/// call whose first argument is a string literal. Only that shape is read;
 /// anything else is left out rather than guessed.
 ///
 /// # Errors
 ///
 /// Returns `Err` when the module fails to parse, as reported by
 /// `Editor::Parse::Fn`.
-pub fn Relay(Text:&str, Path:&str) -> Result<Vec<Relay::Struct>, Vec<String>> {
+pub fn Relay(
+	Text:&str,
+
+	Path:&str,
+
+	Events:&[Event::Struct],
+) -> Result<Vec<Relay::Struct>, Vec<String>> {
 	use crate::Derive::Editor::Parse;
 
-	Parse::Fn(Text, Path, RelayExtractor)
+	Parse::Fn(Text, Path, RelayExtractor { Events })
 }
 
 /// The relay selection pass.
-struct RelayExtractor;
+struct RelayExtractor<'a> {
+	/// The event table that turns a variant name into its wire string.
+	Events:&'a [Event::Struct],
+}
 
 impl crate::Derive::Editor::Parse::Visit<Vec<Relay::Struct>>
-	for RelayExtractor
+	for RelayExtractor<'_>
 {
 	fn Fn(
 		&self,
@@ -158,7 +172,7 @@ impl crate::Derive::Editor::Parse::Visit<Vec<Relay::Struct>>
 								oxc_ast::ast::Expression::ArrayExpression(
 									Array,
 								),
-							) => Collect(&Array.elements, &mut Pairs),
+							) => Collect(&Array.elements, self.Events, &mut Pairs),
 
 							_ => {},
 						}
@@ -177,6 +191,8 @@ impl crate::Derive::Editor::Parse::Visit<Vec<Relay::Struct>>
 fn Collect<'a>(
 	Elements:&'a [oxc_ast::ast::ArrayExpressionElement<'a>],
 
+	Events:&[Event::Struct],
+
 	Pairs:&mut Vec<Relay::Struct>,
 ) {
 	for Each in Elements {
@@ -192,7 +208,34 @@ fn Collect<'a>(
 			Some(oxc_ast::ast::ArrayExpressionElement::StringLiteral(
 				Value,
 			)) => {
-				M!(Value.value.as_str() |> Map(|Each| Each.to_string()) |> Default)
+				match Value.value.as_str() {
+					Some(Each) => Each.to_string(),
+
+					None => continue,
+				}
+			},
+
+			Some(oxc_ast::ast::ArrayExpressionElement::StaticMemberExpression(
+				Value,
+			)) => {
+				let Variant = match &Value.object {
+					oxc_ast::ast::Expression::Identifier(Object)
+						if Object.name.as_str() == "SkyEvent" =>
+					{
+						Value.property.name.as_str()
+					},
+
+					_ => continue,
+				};
+
+				match Events
+					.iter()
+					.find(|Each| Each.Variant == Variant)
+				{
+					Some(Each) => Each.Wire.clone(),
+
+					None => continue,
+				}
 			},
 
 			_ => continue,

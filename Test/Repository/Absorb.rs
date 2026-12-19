@@ -1,17 +1,27 @@
 //! # Maintain::Test::Repository::Absorb: the embedded store moves and the pointer follows
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A parent repository with one submodule checked out as a full repository (a
-//! real `.git` directory), asserting that `Absorb` moves it into
-//! `.git/modules`, leaves a `gitdir:` pointer in its place and writes the
-//! `core.worktree` the moved store needs; the store is reopened and its work
-//! tree asserted.
+//! - `Maintain::Repository::Absorb::Fn(<At>, false) -> Result<String, Error>`:
+//!   over a parent with one initialised submodule whose `.git` is a real
+//!   directory, reports `absorbed 1`, moves the store to `.git/modules/Sub`,
+//!   leaves a `gitdir:` pointer in `Sub/.git` and writes `core.worktree`, so
+//!   the reopened store resolves to the moved store with `Sub` as its work
+//!   tree.
+//! - `MUST` report `absorbed 0` and `1 already` on a second run once `.git` is
+//!   a pointer file (mechanism: the report assertions).
+//! - Refuses a wrong relative pointer or a missing `core.worktree`: the
+//!   reopened-store and work-tree assertions fail (mechanism: `assert_eq!`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A wrong relative pointer path or a missing `core.worktree`: the reopened
-//!   store fails the assertion.
+//! - Proves one submodule in one scratch repository; it does not test the
+//!   existing-store refusal, a dry run, or more than one submodule.
+//! - Scratch directories live under the system temporary directory and are
+//!   removed at the end of the test.
+//!
+//! Test harness: `Scratch`, `Opened` and `Commit` build the scratch parent
+//! and submodule for `moves_the_store_and_leaves_a_working_pointer`.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -111,6 +121,8 @@ fn Commit(
 		.expect("commit")
 }
 
+/// Assert one absorb moves the store, writes a working pointer and is a
+/// no-op the second time.
 #[test]
 fn moves_the_store_and_leaves_a_working_pointer() {
 	let At = Scratch("absorb");

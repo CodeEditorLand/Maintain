@@ -426,30 +426,26 @@ fn Parse(Text:&str) -> Type<Document> {
 
 /// Render a document in the canonical shape, comments included.
 fn Render(Document:&Document) -> String {
-	let mut Out = String::new();
+	let mut Out = Hosted::Text::Builder::New();
 
 	for Comment in &Document.Prelude {
-		Out.push_str(Comment);
-
-		Out.push('\n');
+		Out.Line(Comment);
 	}
 
 	if !Document.Prelude.is_empty() {
-		Out.push('\n');
+		Out.Line("");
 	}
 
 	for (Index, Each) in Document.Sections.iter().enumerate() {
 		if Index > 0 {
-			Out.push('\n');
+			Out.Line("");
 		}
 
 		for Comment in &Each.Comments {
-			Out.push_str(Comment);
-
-			Out.push('\n');
+			Out.Line(Comment);
 		}
 
-		Out.push_str(&format!("[submodule \"{}\"]\n", Each.Name));
+		Out.Line(&format!("[submodule \"{}\"]", Each.Name));
 
 		let mut Keys = Each.Keys.clone();
 
@@ -463,11 +459,11 @@ fn Render(Document:&Document) -> String {
 		Keys.sort_by(|Left, Right| Order(&Left.0).cmp(&Order(&Right.0)));
 
 		for (Key, Value) in Keys {
-			Out.push_str(&format!("\t{} = {}\n", Key, Value));
+			Out.Line(&format!("	{} = {}", Key, Value));
 		}
 	}
 
-	Out
+	Out.Finish()
 }
 
 /// Where a key sorts: `path`, `url`, `ignore`, `branch`, then everything else

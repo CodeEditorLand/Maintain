@@ -9,7 +9,7 @@
 //!   `InputBoxShow` emitted in `ShowInputBox`.
 //! - `Extract::Closure(<Events>, <Calls>)`: joins variant, wire name and
 //!   enclosing function into one route.
-//! - `Extract::Relay(<Text>, "InstallSimpleRelays.ts")`: maps
+//! - `Extract::Relay(<Text>, "InstallSimpleRelays.ts", <Events>)`: maps
 //!   `sky://input-box/show` to `cel:input-box:show`.
 //!
 //! ## Limits
@@ -111,7 +111,7 @@ fn Table() {
 	let RelayText = std::fs::read_to_string(&RelayPath)
 		.expect("the relay table is readable");
 
-	let Pairs = Extract::Relay(&RelayText, "InstallSimpleRelays.ts")
+	let Pairs = Extract::Relay(&RelayText, "InstallSimpleRelays.ts", &Events)
 		.expect("the relays are extracted");
 
 	assert!(

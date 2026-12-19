@@ -1,21 +1,45 @@
-//! Tests for `Build::Substitute`, the substitution runner's functional
-//! driver.
+//! # Maintain::Test::Substitute: the substitution driver folds the plan and renders its artefacts
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Run` folds the derived substitution plan through
-//! `Store::Procedure::Advance`: `resolve` digests the service row with its
-//! boundary holes and consumer mix, `contract` is refused by name until its
-//! effect is wired, and the fold stops so the remaining steps stay `Pending`.
-//! Every hook in `Store::Procedure::Substitute_Handlers` has a handler arm and
-//! resolves to a handler; `settle` names its digest, command and gate;
-//! `verify` reports the zero-diagnostic outcome without a store.
+//! - `Store::Procedure::Plan(&Port, "Substitute", <Service>)`: derives one
+//!   `Pending` step per non-retire hook in port order: `resolve`, `contract`,
+//!   `lower`, `wire`, `verify`, `settle`.
+//! - `Substitute::Run(&Plan, &Context) -> (Vec<Store::Step::Type>,
+//!   Result<(), String>)`: marks `resolve` `Ran` with command
+//!   `Store::Service::Read` and gate `service declared`, refuses `contract`
+//!   when no store exists, and leaves later steps `Pending`.
+//! - `Substitute::Handler_For(&str) -> Option<Handler>`: resolves each hook in
+//!   `Store::Procedure::Substitute_Handlers` to a handler arm in
+//!   `Configuration/Source/Build/Substitute.rs`, and returns `None` for
+//!   `retire` and an unknown hook.
+//! - `contract` renders `Target/Substitute/Contract.rs` from the boundary
+//!   schemas (a `pub trait` per schema, private members omitted, overloads
+//!   deduplicated, modifier names resolved) or, with no schema rows, from the
+//!   `Editor` plan pilot (`pub struct` fields and operation comments).
+//! - `lower` renders `Target/Substitute/Provider.rs` from `Contract.rs` and
+//!   refuses an absent contract file by name; `wire` renders
+//!   `Target/Substitute/Wire.rs` from reaching channels or an in-process node
+//!   service with node consumers and refuses when none reaches; `settle`
+//!   digests `settle|<Service>` with gate
+//!   `Every_Settled_Step_Has_A_Receipt`; `verify` reports `Store::Check::Run`
+//!   and `0 diagnostics`.
+//! - `MUST NOT` accept a hand-written plan: every case drives the real
+//!   `Store::Procedure::Plan` and `Advance` (mechanism: `Planned` reads
+//!   `Store::Port::Defaults`).
+//! - Refuses a hook without a handler or an artefact render failure by its
+//!   own message (mechanism: `Result` asserted by message).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A hand-written plan: every case drives the real `Store::Procedure::Plan`
-//!   and `Advance`, so a hook that stops resolving fails by name.
-//! - A silent pass: a refusal is asserted by its own message.
+//! - Proves the driver and artefact text in scratch directories; it does not
+//!   test `Substitute::CLI`, the store persistence after `Run`, or a
+//!   successful `verify` against a populated store.
+//! - Scratch directories live under the system temporary directory and are
+//!   removed at the end of each test.
+//!
+//! Test harness: `Planned` and `Context` build the port plan and fixture
+//! context shared by the eleven test cases.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -40,7 +64,8 @@ use std::{collections::BTreeMap, path::PathBuf};
 
 use Maintain::Build::Substitute;
 
-/// The planned steps for `Procedure/Substitute`.
+/// The planned steps for `Procedure/Substitute`, read from
+/// `Store::Port::Defaults`.
 fn Planned() -> Vec<Store::Step::Type> {
 	let Port = Store::Port::Defaults()
 		.into_iter()
@@ -55,7 +80,8 @@ fn Planned() -> Vec<Store::Step::Type> {
 	.expect("plans the substitute steps")
 }
 
-/// The fixture context the handlers digest.
+/// The fixture context handed to the handlers: node and browser/common
+/// consumers for `terminalService@vs/terminal.ts`.
 fn Context() -> Substitute::Context {
 	let mut Consumers = BTreeMap::new();
 
@@ -88,6 +114,8 @@ fn Context() -> Substitute::Context {
 	}
 }
 
+/// Assert the plan derives one `Pending` step per non-retire substitute hook
+/// in port order.
 #[test]
 fn plan_derives_one_pending_step_per_substitute_hook_in_order() {
 	let Steps = Planned();
@@ -112,6 +140,8 @@ fn plan_derives_one_pending_step_per_substitute_hook_in_order() {
 	}
 }
 
+/// Assert `Run` marks `resolve` `Ran`, refuses `contract` by name without a
+/// store and leaves later steps `Pending`.
 #[test]
 fn run_folds_resolve_to_ran_and_refuses_contract_when_no_store() {
 	let Plan = Planned();
@@ -148,6 +178,8 @@ fn run_folds_resolve_to_ran_and_refuses_contract_when_no_store() {
 	}
 }
 
+/// Assert the `settle` handler digests `settle|<Service>` and names its
+/// command and gate.
 #[test]
 fn settle_handler_digests_the_service_key() {
 	let Handler = Substitute::Handler_For("settle").expect("settle handler");
@@ -164,6 +196,8 @@ fn settle_handler_digests_the_service_key() {
 	assert_eq!(Outcome.Gate, "Every_Settled_Step_Has_A_Receipt");
 }
 
+/// Assert the `verify` handler reports `Store::Check::Run` and `0 diagnostics`
+/// with no store file present.
 #[test]
 fn verify_handler_reports_zero_diagnostics_without_a_store() {
 	let Handler = Substitute::Handler_For("verify").expect("verify handler");
@@ -175,6 +209,8 @@ fn verify_handler_reports_zero_diagnostics_without_a_store() {
 	assert_eq!(Outcome.Gate, "0 diagnostics");
 }
 
+/// Assert every substitute hook has a handler arm in the runner source and
+/// `Handler_For` resolves it, while `retire` and unknown hooks return `None`.
 #[test]
 fn every_substitute_hook_has_a_handler_arm() {
 	let Source = include_str!("../Configuration/Source/Build/Substitute.rs");
@@ -202,6 +238,8 @@ fn every_substitute_hook_has_a_handler_arm() {
 	);
 }
 
+/// Assert `contract` renders the `Editor` plan pilot as structs and operation
+/// comments with a matching digest.
 #[test]
 fn contract_renders_the_pilot_contract_from_the_editor_plan() {
 	let Root = std::env::temp_dir()
@@ -273,6 +311,8 @@ fn contract_renders_the_pilot_contract_from_the_editor_plan() {
 	let _ = std::fs::remove_dir_all(&Root);
 }
 
+/// Assert `lower` refuses an absent contract and renders an impl with
+/// `todo!()` methods from a contract file.
 #[test]
 fn lower_renders_the_provider_from_the_contract() {
 	let Root = std::env::temp_dir()
@@ -330,6 +370,8 @@ fn lower_renders_the_provider_from_the_contract() {
 	let _ = std::fs::remove_dir_all(&Root);
 }
 
+/// Assert `wire` renders reaching channels and refuses a service no channel
+/// reaches by name.
 #[test]
 fn wire_refuses_when_no_channel_reaches_and_renders_the_reaching_channels() {
 	let Root = std::env::temp_dir()
@@ -441,6 +483,8 @@ fn wire_refuses_when_no_channel_reaches_and_renders_the_reaching_channels() {
 	let _ = std::fs::remove_dir_all(&Root);
 }
 
+/// Assert `wire` renders an in-process note with the node consumer count for a
+/// node service with node consumers.
 #[test]
 fn wire_renders_an_in_process_note_for_a_node_service_with_node_consumers() {
 	let Root = std::env::temp_dir()
@@ -543,6 +587,8 @@ fn wire_renders_an_in_process_note_for_a_node_service_with_node_consumers() {
 	let _ = std::fs::remove_dir_all(&Root);
 }
 
+/// Assert `contract` renders a trait from boundary schema members, omitting
+/// private members, deduplicating overloads and resolving modifier names.
 #[test]
 fn contract_renders_a_trait_from_the_boundary_schema_members() {
 	let Root = std::env::temp_dir()
@@ -699,6 +745,8 @@ fn contract_renders_a_trait_from_the_boundary_schema_members() {
 	let _ = std::fs::remove_dir_all(&Root);
 }
 
+/// Assert `lower` renders a provider struct and trait impl with `todo!()`
+/// methods for a trait contract.
 #[test]
 fn lower_renders_a_provider_impl_for_a_trait_contract() {
 	let Root = std::env::temp_dir().join(format!(
