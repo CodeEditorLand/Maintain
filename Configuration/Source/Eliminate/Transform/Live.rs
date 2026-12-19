@@ -1,29 +1,32 @@
 //! # Eliminate::Transform::Live: does every free variable survive
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The second half of the safety question: every bare identifier the
-//! initialiser reads is still live at the substitution site, so moving the
-//! initialiser there cannot use a value that has already been moved.
+//! - `Fn(Initializer:&Expr, StmtsBetween:&[Stmt]) -> bool`: whether every
+//!   free identifier the initialiser reads survives `StmtsBetween` to the use
+//!   site.
+//! - `AtUse(Initializer:&Expr, Use:&Stmt) -> bool`: whether the use statement
+//!   moves none of the initialiser's free variables before it reads them.
+//! - `Captures(Literal:&str, Target:&str) -> bool`: whether a string literal
+//!   token's text carries a `{Target}` capture.
+//! - `MUST` return `true` when the initialiser has no free identifier or
+//!   there are no statements between (mechanism: `match`).
+//! - `MUST` treat a by-value use in a call argument, struct field, array,
+//!   tuple, return value or `let` right-hand side as a move (mechanism:
+//!   `MoveDetector`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `let Display = Path.clone();` is only safe while `Path` is still there.
-//! If a statement between the declaration and the use consumes `Path`, the
-//! clone must be computed where it is written. The check is deliberately
-//! conservative: it tracks bare paths only, so it can keep a binding that
-//! would have been safe, never inline one that would not compile.
-//!
-//! ## What it refuses
-//!
-//! - A qualified path: `a::b` is not tracked.
-//! - A method receiver: `.foo()` is treated as a borrow.
-//! - A reference: `&x` borrows, so it does not consume.
-//! - A false inline: one move anywhere between the two sites keeps the binding.
+//! - Tracks bare paths and macro token names only; a qualified path (`a::b`)
+//!   is not tracked.
+//! - Treats a reference (`&x`) and a method receiver as borrows, not moves,
+//!   and skips arithmetic operands in `AtUse`.
+//! - Is conservative: keeping a safe binding is preferred to inlining one
+//!   whose free variable has been moved.
 //!
 //! Implementation detail: `FreeIdentifierCollector`, `CollectFreeIdentifiers`,
-//! `IsMovedInStmts` and `MoveDetector` are the two walks this file alone
-//! performs.
+//! `CollectTokenNames`, `CollectFormatNames`, `PushName`, `IsMovedInStmts`
+//! and `MoveDetector` are the walks this file alone performs.
 
 use proc_macro2::{Group, TokenStream, TokenTree};
 use syn::{Expr, Stmt, visit::Visit};
@@ -246,8 +249,10 @@ fn IsMovedInStmts(Target:&str, Stmts:&[Stmt], SkipOperators:bool) -> bool {
 
 /// The visitor that notices a by-value use of one identifier.
 struct MoveDetector<'a> {
+	/// The identifier name being watched.
 	Target:&'a str,
 
+	/// True once a by-value use has been seen.
 	Found:bool,
 
 	/// Whether arithmetic operands are treated as reads rather than moves.

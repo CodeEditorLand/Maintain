@@ -1,40 +1,34 @@
 //! # Format::Blank::TypeScript: the blank-line rule for TypeScript source
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The TypeScript half of the blank-line pass: a line scanner that knows
-//! the language's three string forms, its template interpolations and its
-//! block comments, and the shared boundary rule applied to its output.
+//! - `Fn(Target:&Target::Struct) -> Type<Option<Outcome::Struct>>`: apply the
+//!   blank-line rule to one file; `Ok(None)` when the extension is not `ts`,
+//!   `tsx`, `js` or `jsx`.
+//! - `Transform(Source:&str) -> String`: the source with a blank line after
+//!   every boundary that earns one.
+//! - `MUST` scan single-quoted, double-quoted and template literals, and
+//!   track `${...}` interpolation depth, so a delimiter inside a literal never
+//!   moves a depth (mechanism: `Read`, `Mid`).
+//! - `MUST` fence `import`/`export { ... }` blocks and comment lines so
+//!   neither earns a blank line (mechanism: `Import`, `Comment`).
+//! - `MUST` skip a path under an `Exclude` directory, a stem in `Compiled` or
+//!   carrying a `Generated` suffix, a `.js` beside a same-named `.ts` in an
+//!   `ESBuild` directory, and a file that is not UTF-8 (mechanism: `Owned`,
+//!   `Keep`, `std::str::from_utf8`).
+//! - `MUST` write the file only when `Transform` changed the text (mechanism:
+//!   `Done == Text`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A TypeScript line can hide a delimiter inside a single-quoted, a
-//! double-quoted or a template literal, and a template literal can contain a
-//! whole expression in `${...}`. The scanner reads the line once and
-//! reports only the delimiters that are code, so the shared rule can trust
-//! the depths it is handed.
+//! - Applies to `.ts`, `.tsx`, `.js` and `.jsx` only; JSON, CSS and the other
+//!   Prettier extensions are not this rule's to insert.
+//! - Does not track a regex literal, so a brace inside one can move a depth.
 //!
-//! One fence is TypeScript's own and lives here: an `import`/`export { ... }`
-//! block is one statement, so the commas between its names never earn a
-//! blank line.
-//!
-//! ## What it refuses
-//!
-//! - A file Prettier does not own: the rule is applied to `.ts`, `.tsx`, `.js`
-//!   and `.jsx`, and to nothing else, because a blank line inside JSON or CSS
-//!   is not this rule's to insert.
-//! - A compiled copy: a `*.js` in an `ESBuild` directory that has a same-named
-//!   `.ts` sibling, a `Generated` file stem and an `ESBuild` configuration file
-//!   are the compiled parallel copies the ported script skipped.
-//! - A vendored or generated tree: `Dependency`, `Documentation`, `Generated`,
-//!   `Target`, `dist` and their siblings are the exclusion set the ported
-//!   script applied, and the walk is not the only entry point.
-//! - A file it cannot read as UTF-8: the pass reports it as skipped rather than
-//!   rewriting bytes it did not understand.
-//!
-//! Implementation detail: `Exclude`, `Mid`, `Read`, `Transform`, `Owned`,
-//! `Keep`, `Changed`, `Unchanged` and `Skipped` are the module's own, used
-//! only by `Fn`.
+//! Implementation detail: `OpenBraceMaxDepth`, `Exclude`, `Compiled`,
+//! `Generated`, `ESBuild`, `Mid`, `Read`, `Owned`, `Keep`, `Import`,
+//! `Comment`, `Changed`, `Unchanged` and `Skipped` are the module's own, used
+//! only by `Fn` and `Transform`.
 
 use std::{
 	fs,
@@ -81,7 +75,7 @@ const Exclude:[&str; 21] = [
 	".turbo",
 ];
 
-/// The file stems that are compiled parallel copies of an authored file.
+/// The file stems that name an `ESBuild` configuration or parallel copy.
 const Compiled:[&str; 1] = ["ESBuild"];
 
 /// The file-stem suffixes that mark generated code.
@@ -91,6 +85,10 @@ const Generated:[&str; 2] = ["Generated", "BridgeShapeGenerated"];
 const ESBuild:&str = "ESBuild";
 
 /// Apply the blank-line rule to one file Prettier owns.
+///
+/// # Errors
+///
+/// Returns `Err` when the file cannot be read or written.
 pub fn Fn(Target:&Target::Struct) -> Type<Option<Outcome::Struct>> {
 	if !Owned(&Target.Path) {
 		return Ok(None);

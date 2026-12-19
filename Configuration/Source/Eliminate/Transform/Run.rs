@@ -1,29 +1,31 @@
 //! # Eliminate::Transform::Run: parse, eliminate, render
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The reformatting path: parse the source, run the `VisitMut` eliminator to
-//! a fixed point, and render the whole file through `prettyplease` when
-//! anything moved.
+//! - `Fn(Source:&str, Options:&Options::Struct) -> Result::Type<Option<String>>`:
+//!   parse the source, run `Rewrite::Fn` to a fixed point, and render the whole
+//!   file with `prettyplease` when anything moved; `Ok(None)` when nothing
+//!   moved.
+//! - `MUST` return `Ok(None)` for a clean file so it is never rewritten
+//!   (mechanism: `AnyChanged`).
+//! - Refuses a parse failure as `Error::Enum::Parse` with an empty `Path`
+//!   (mechanism: `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `--Reformat` asks for a canonical file. `prettyplease` is the one renderer
-//! that turns the mutated tree into stable text, and `Ok(None)` tells the
-//! caller no binding was removed so a clean file is never rewritten.
-//!
-//! ## What it refuses
-//!
-//! - A silent reformat: `Ok(None)` means no binding was removed.
-//! - A capped loop: the loop runs until `Rewrite` reports no removal, so every
-//!   eligible binding is inlined.
-//! - A false change: the output is returned only when `Rewrite` reports a
-//!   removal.
+//! - Does not preserve the author's formatting; the output is canonical.
+//! - Does not check the rewritten text for type errors.
+//! - Stamps no file path into the parse error; the caller does.
 
 use crate::Eliminate::{Error, Options, Result};
 use super::Rewrite;
 
 /// Inline single-use bindings and render the canonical file.
+///
+/// # Errors
+///
+/// Returns `Error::Enum::Parse` with an empty `Path` when the source does not
+/// parse.
 pub fn Fn(
 	Source:&str,
 

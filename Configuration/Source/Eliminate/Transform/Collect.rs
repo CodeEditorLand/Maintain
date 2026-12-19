@@ -2,20 +2,20 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Block:&Block, InlineComments:bool) -> Vec<Candidate::Struct>`:
-//!   return every `let` binding in `Block` that is structurally eligible, in
-//!   statement order.
+//! - `Fn(Block:&Block, InlineComments:bool) -> Vec<Candidate::Struct>`: return
+//!   every `let` binding in `Block` that is structurally eligible, in statement
+//!   order.
 //! - `MUST` accept only a `Stmt::Local` with an initialiser, a plain
 //!   `Pat::Ident` without `by_ref`, `mutability` or `subpat`, no diverging
-//!   `else`, and at least one statement after it (mechanism: `match`,
-//!   `filter`, `filter_map`).
+//!   `else`, and at least one statement after it (mechanism: `match`, `filter`,
+//!   `filter_map`).
 //! - `MUST` skip an attributed binding unless `InlineComments` is set
 //!   (mechanism: `match` on `!InlineComments && !Local.attrs.is_empty()`).
 //!
 //! ## Limits
 //!
-//! - Decides structure only; whether the binding is read once and may move
-//!   is `Eligible`'s question.
+//! - Decides structure only; whether the binding is read once and may move is
+//!   `Eligible`'s question.
 //! - Does not carry a type annotation to the use site, so a typed binding is
 //!   refused rather than rewritten.
 
@@ -90,6 +90,7 @@ pub fn Fn(Block:&Block, InlineComments:bool) -> Vec<Candidate::Struct> {
 mod Tests {
 	use super::*;
 
+	/// Parse `Source` and return the candidates of its first function body.
 	fn CollectFrom(Source:&str) -> Vec<Candidate::Struct> {
 		let File:syn::File = syn::parse_str(Source).expect("parse");
 
@@ -105,6 +106,7 @@ mod Tests {
 		vec![]
 	}
 
+	/// A plain single-use `let` is a candidate.
 	#[test]
 	fn SimpleLetIsCandidate() {
 		let Candidates = CollectFrom("fn f() { let X = 5; f(X); }");
@@ -114,6 +116,7 @@ mod Tests {
 		assert_eq!(Candidates[0].Identifier, "X");
 	}
 
+	/// A `mut` binding is not a candidate.
 	#[test]
 	fn MutLetExcluded() {
 		let Candidates = CollectFrom("fn f() { let mut X = 5; f(X); }");
@@ -121,6 +124,7 @@ mod Tests {
 		assert!(Candidates.is_empty());
 	}
 
+	/// A typed binding is not a candidate.
 	#[test]
 	fn TypedLetExcluded() {
 		let Candidates = CollectFrom("fn f() { let X: i32 = 5; g(X); }");
@@ -128,6 +132,7 @@ mod Tests {
 		assert!(Candidates.is_empty());
 	}
 
+	/// A destructured pattern is not a candidate.
 	#[test]
 	fn DestructuringExcluded() {
 		let Candidates = CollectFrom("fn f() { let (A, B) = pair; f(A); }");
@@ -135,6 +140,7 @@ mod Tests {
 		assert!(Candidates.is_empty());
 	}
 
+	/// A binding without an initialiser is not a candidate.
 	#[test]
 	fn NoInitExcluded() {
 		let Candidates = CollectFrom("fn f() { let X: i32; X = 5; f(X); }");
@@ -142,6 +148,7 @@ mod Tests {
 		assert!(Candidates.is_empty());
 	}
 
+	/// The last statement in a block is not a candidate.
 	#[test]
 	fn LastStmtExcluded() {
 		// X is the last statement: nothing follows to inline into.
@@ -150,6 +157,7 @@ mod Tests {
 		assert!(Candidates.is_empty());
 	}
 
+	/// A `let ... else` binding is not a candidate.
 	#[test]
 	fn LetElseExcluded() {
 		let Candidates = CollectFrom(
@@ -162,6 +170,7 @@ mod Tests {
 		assert!(Candidates.is_empty());
 	}
 
+	/// Two eligible bindings are reported in statement order.
 	#[test]
 	fn TwoConsecutiveCandidates() {
 		let Candidates = CollectFrom(
@@ -179,6 +188,7 @@ mod Tests {
 		assert_eq!(Candidates[1].Identifier, "B");
 	}
 
+	/// An attributed binding is skipped unless `InlineComments` is set.
 	#[test]
 	fn AttributedLetExcludedByDefault() {
 		let Candidates = CollectFrom(
@@ -192,6 +202,7 @@ mod Tests {
 		assert!(Candidates.is_empty());
 	}
 
+	/// An attributed binding is a candidate when `InlineComments` is set.
 	#[test]
 	fn AttributedLetIncludedWhenOptIn() {
 		let File:syn::File = syn::parse_str(

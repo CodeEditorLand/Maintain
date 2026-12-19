@@ -8,8 +8,8 @@
 //!   sorted by `Start`, in one pass, or return `None` for the whole set.
 //! - `MUST NOT` re-read a replacement as source; the result is built from the
 //!   source slices between edits (mechanism: `Cursor` into `Source`).
-//! - Refuses a reversed or out-of-range span, a span that splits a UTF-8
-//!   code point, an overlapping range and bytes that differ from `Expected`
+//! - Refuses a reversed or out-of-range span, a span that splits a UTF-8 code
+//!   point, an overlapping range and bytes that differ from `Expected`
 //!   (mechanism: `Option`, `match`).
 //!
 //! ## Limits

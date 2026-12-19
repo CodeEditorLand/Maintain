@@ -1,26 +1,25 @@
 //! # Eliminate::Transform::Test: what the rewriter must produce
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The battery that pins the inliner's behaviour: the cases that must be
-//! inlined, the cases that must be kept, the loop-body and move-safety
-//! regressions, and the idempotency check.
+//! - `Test harness:` the cases pin the rewriter's whole-text output:
+//!   `Transform::Run::Fn` over each input compared with `prettyplease`'s
+//!   rendering of the expected source.
+//! - `MUST` keep every test name as discovery identity (mechanism: `#[test]`
+//!   names).
+//! - `MUST` compare the whole rendered text, not a fragment (mechanism:
+//!   `AssertEliminates`, `AssertUnchanged`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The emitted source is the product. A test here compares the whole
-//! transformed text against a normalised expectation, so a change to the
-//! pass order, the safety predicates or the precedence wrapping fails a
-//! named case rather than passing unnoticed.
-//!
-//! ## What it refuses
-//!
-//! - A renamed case: every name here is discovery identity.
-//! - A loosened assertion: the comparison is the whole text.
-//! - A skipped regression: the loop-body and move-safety cases stay.
+//! - Exercises the reformatting path (`Transform::Run`) only; the
+//!   byte-preserving path has its own cases in `Preserve`.
+//! - Does not compile the transformed source; only parses and renders it.
 
 use crate::Eliminate::Options;
 
+/// Run the reformatting inliner and render the result, or the unchanged
+/// input when nothing moved.
 fn Transform(Source:&str) -> String {
 	let ResolvedOptions = Options::Struct::Default();
 
@@ -33,16 +32,20 @@ fn Transform(Source:&str) -> String {
 		})
 }
 
+/// Render one source through `prettyplease` so expectations compare like
+/// with like.
 fn Normalise(Source:&str) -> String {
 	let AST:syn::File = syn::parse_str(Source).unwrap();
 
 	prettyplease::unparse(&AST)
 }
 
+/// Assert the inliner rewrites `Input` to the rendering of `Expected`.
 fn AssertEliminates(Input:&str, Expected:&str) {
 	assert_eq!(Transform(Input), Normalise(Expected));
 }
 
+/// Assert the inliner reports no change for `Input`.
 fn AssertUnchanged(Input:&str) {
 	let ResolvedOptions = Options::Struct::Default();
 
@@ -56,11 +59,13 @@ fn AssertUnchanged(Input:&str) {
 	);
 }
 
+/// A single-use literal binding is replaced at its read.
 #[test]
 fn SimpleInline() {
 	AssertEliminates("fn f() { let X = 5; g(X); }", "fn f() { g(5); }");
 }
 
+/// A chain of bindings collapses to the final value in one run.
 #[test]
 fn ChainInline() {
 	AssertEliminates(
@@ -69,6 +74,7 @@ fn ChainInline() {
 	);
 }
 
+/// A binary initialiser in an operand position is parenthesised.
 #[test]
 fn BinaryExprParens() {
 	AssertEliminates(
@@ -77,6 +83,7 @@ fn BinaryExprParens() {
 	);
 }
 
+/// A binary initialiser as a call argument needs no parentheses.
 #[test]
 fn BinaryExprNoParensInFnArg() {
 	AssertEliminates(
@@ -85,6 +92,7 @@ fn BinaryExprNoParensInFnArg() {
 	);
 }
 
+/// A `?` expression is inlined without a wrap.
 #[test]
 fn QuestionMarkInlined() {
 	AssertEliminates(
@@ -94,6 +102,7 @@ fn QuestionMarkInlined() {
 	);
 }
 
+/// An identifier token inside a `json!` stream is replaced by the call.
 #[test]
 fn InlineIntoJSONMacro() {
 	AssertEliminates(
@@ -107,6 +116,7 @@ fn InlineIntoJSONMacro() {
 	);
 }
 
+/// A binding read in a macro and in an expression is kept.
 #[test]
 fn MacroAndExprMultiUseKept() {
 	AssertUnchanged(
@@ -118,6 +128,7 @@ fn MacroAndExprMultiUseKept() {
 	);
 }
 
+/// A binding read twice inside one macro is kept.
 #[test]
 fn MacroDoubleUseKept() {
 	AssertUnchanged(
@@ -140,6 +151,7 @@ fn LoopBodyBindingKept() {
 	);
 }
 
+/// A binding read only inside a `while` body is kept.
 #[test]
 fn WhileBodyBindingKept() {
 	AssertUnchanged(
@@ -150,6 +162,7 @@ fn WhileBodyBindingKept() {
 	);
 }
 
+/// A binding read only inside a `loop` body is kept.
 #[test]
 fn LoopExprBindingKept() {
 	AssertUnchanged(
@@ -160,6 +173,7 @@ fn LoopExprBindingKept() {
 	);
 }
 
+/// A literal binding read outside any loop is still inlined.
 #[test]
 fn OutsideLoopStillInlined() {
 	AssertEliminates("fn f() { let X = 5; g(X); }", "fn f() { g(5); }");
@@ -193,6 +207,7 @@ fn DisplayCloneKeptWhenOriginalMovedFirst() {
 	);
 }
 
+/// The same move-safety rule keeps a clone helper for a second field.
 #[test]
 fn SectionDisplayCloneKeptWhenOriginalMovedFirst() {
 	AssertUnchanged(
@@ -242,6 +257,7 @@ fn DisplayCloneInlinedWhenOriginalNotMoved() {
 	);
 }
 
+/// Two chained bindings around `?` inline into the call argument.
 #[test]
 fn URLPatternInlined() {
 	AssertEliminates(
@@ -303,11 +319,13 @@ fn URLPatternInlined() {
 	);
 }
 
+/// A binding read by two statements is kept.
 #[test]
 fn MultiUseKept() {
 	AssertUnchanged("fn f() { let X = foo(); bar(X); baz(X); }");
 }
 
+/// A `mut` binding is kept even when it is read once.
 #[test]
 fn MutKept() { AssertUnchanged("fn f() { let mut X = 5; X += 1; g(X); }"); }
 
@@ -321,6 +339,7 @@ fn ClosureCaptureKept() {
 	);
 }
 
+/// A second run over already-inlined output reports no change.
 #[test]
 fn Idempotent() {
 	let ResolvedOptions = Options::Struct::Default();

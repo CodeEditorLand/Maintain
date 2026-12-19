@@ -1,31 +1,21 @@
 //! # Format::Dispatch: which pass owns one file, from its extension
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one table that maps a file extension to the pass that owns it.
+//! - `Fn(At:&Path) -> Option<Kind::Enum>`: the pass that owns the file's
+//!   extension, matched case-insensitively, or `None` when no row claims it.
+//! - `MUST` map each extension to exactly one `Kind::Enum` through the `Owned`
+//!   table (mechanism: one `(extension, pass)` row per extension).
+//! - `MUST NOT` open the file; the decision reads the extension only
+//!   (mechanism: `Path::extension`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A formatter is chosen by the file's extension and by nothing else, so
-//! the whole decision is one table. Keeping it in one table means a
-//! language cannot be claimed by two passes, a new extension is one row,
-//! and the walk never has to know what a formatter is - it asks this
-//! module and records the answer.
-//!
-//! The line-ending rule is not in the table, because it is not a choice:
-//! it applies to every file the walk yields, beside whichever formatter
-//! owns it. That is why one file is two targets and why the table has no
-//! line-ending row to fall through to.
-//!
-//! ## What it refuses
-//!
-//! - A content read: an extension is a name, so this module never opens the
-//!   file; whether a file is text is decided where it is read, and that is why
-//!   a pass can report a skip.
-//! - A second table: the shell script, the Prettier glob and this table name
-//!   the same set, and this is the one the Rust pass reads.
-//! - A fallback: a file with no extension or an unclaimed one is not handed to
-//!   a formatter that would guess.
+//! - Does not decide whether the file is text, generated or excluded; those
+//!   are `Generated`, `Tree` and each pass's own fence.
+//! - Has no row for `Dos2Unix`; `Tree` adds the line-ending rule to every
+//!   target beside whichever formatter owns it.
+//! - Does not fall back to a default pass for an unclaimed extension.
 //!
 //! Implementation detail: `Owned` is the table, used only by `Fn`.
 

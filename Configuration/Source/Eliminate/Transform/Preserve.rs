@@ -1,29 +1,36 @@
 //! # Eliminate::Transform::Preserve: inlining without reformatting
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The default path: repeat one span-based preserve pass until it reports no
-//! change, or until the pass ceiling is reached.
+//! - `Fn(Source:&str, Options:&Options::Struct) -> Result::Type<Option<String>>`:
+//!   inline single-use bindings without reformatting the file; `Ok(None)` when
+//!   nothing was inlined.
+//! - `Counted(Source:&str, Options:&Options::Struct) ->
+//!   Result::Type<(Option<String>, usize)>`: the same pass, paired with the
+//!   number of bindings removed.
+//! - `MUST` repeat `PreservePass::Fn` until it returns `None` (mechanism:
+//!   `loop`), and `MUST` accept a candidate only when it re-parses with
+//!   `syn::parse_file`, stopping at the last good text otherwise (mechanism:
+//!   `match`).
+//! - Refuses a rewrite that does not parse by keeping the previous text
+//!   (mechanism: `match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A source file is mostly text the AST does not model - comments, section
-//! banners, alignment. Editing only the identifier occurrence and the
-//! declaration line is what makes the tool safe to run over a live tree, and
-//! a repeated pass is what collapses a chain of bindings.
-//!
-//! ## What it refuses
-//!
-//! - A canonical rewrite: the untouched bytes stay untouched.
-//! - A capped loop: the loop runs until no binding is eligible, and every
-//!   candidate is re-parsed with `syn` before it is accepted, so a rewrite that
-//!   would not compile is never written.
-//! - A false change: `Ok(None)` means no binding was removed.
+//! - Leaves every byte outside the edited ranges untouched; it never
+//!   canonicalises formatting.
+//! - Has no pass ceiling; the loop ends only when no binding is eligible or a
+//!   candidate fails to parse.
+//! - Does not validate types; parse success is the only check here.
 
 use crate::Eliminate::{Options, Result};
 use super::PreservePass;
 
 /// Inline single-use bindings without reformatting the file.
+///
+/// # Errors
+///
+/// Returns `Err` when a preserve pass cannot parse the working text.
 pub fn Fn(
 	Source:&str,
 
@@ -35,6 +42,10 @@ pub fn Fn(
 }
 
 /// Inline single-use bindings and report how many were removed.
+///
+/// # Errors
+///
+/// Returns `Err` when a preserve pass cannot parse the working text.
 pub fn Counted(
 	Source:&str,
 
@@ -75,6 +86,7 @@ pub fn Counted(
 mod Tests {
 	use super::*;
 
+	/// The inlined text keeps the author's tabs and newlines.
 	#[test]
 	fn KeepsTheAuthorsFormatting() {
 		assert_eq!(
@@ -87,6 +99,7 @@ mod Tests {
 		);
 	}
 
+	/// A binding read in an `if` scrutinee is inlined there.
 	#[test]
 	fn InlinesIntoIfScrutinee() {
 		let Input = concat!(
@@ -112,6 +125,7 @@ mod Tests {
 		);
 	}
 
+	/// A shorthand struct field becomes `Field: <init>`.
 	#[test]
 	fn ShorthandFieldGetsItsColon() {
 		let Input = concat!(
@@ -137,6 +151,7 @@ mod Tests {
 		);
 	}
 
+	/// A reference initialiser used as a receiver is parenthesised.
 	#[test]
 	fn WrapsAReceiverOperand() {
 		let Input = concat!(

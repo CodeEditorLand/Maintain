@@ -1,24 +1,25 @@
 //! # Eliminate::Transform::Span: a span or token list as byte offsets
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Convert `proc_macro2` spans into byte ranges in the source text: one span
-//! by its line/column endpoints, a tokenised node by joining its first and
-//! last token spans, and a statement's range by widening to its whole line
-//! when nothing else sits on that line.
+//! - `Fn(Each:Span, Source:&str) -> Option<(usize, usize)>`: the byte range a
+//!   `proc_macro2` span covers in `Source`, or `None` when it has no location.
+//! - `Tokens<T:ToTokens>(Node:&T, Source:&str) -> Option<(usize, usize)>`: the
+//!   byte range covering a node's first through last token.
+//! - `Delete(Start:usize, End:usize, Source:&str) -> (usize, usize)`: the range
+//!   to delete for a statement: the whole line when only whitespace surrounds
+//!   it, otherwise the statement and the spaces that follow it.
+//! - `MUST` convert one-based lines and zero-based character columns to byte
+//!   offsets one character at a time (mechanism: `LineColToByte`).
+//! - Refuses a span whose start and end are both zero, a line below one and a
+//!   column past the end of the line (mechanism: `Option`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The byte-preserving path edits the original text by range. `proc_macro2`
-//! reports one-based lines and character columns while a splice needs byte
-//! offsets, and a multi-line statement owns the line break that follows it.
-//! One place performs the conversion so no caller re-derives it.
-//!
-//! ## What it refuses
-//!
-//! - A call-site span: `0..0` is treated as "no location data".
-//! - A guessed column: an unrepresentable column returns `None`.
-//! - A byte slice: offsets are characters, converted one at a time.
+//! - Relies on `proc_macro2`'s line/column data; a synthetic span has no
+//!   location.
+//! - Does not validate the range against the token it came from; the caller
+//!   checks the bytes with `Edit::Fn`.
 
 use proc_macro2::Span as Macro_Span;
 use quote::ToTokens;

@@ -1,48 +1,38 @@
 //! # Format::Blank::Rust: the blank-line rule for Rust source
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The Rust half of the blank-line pass: a line scanner that knows the
-//! language's literals and comments, and the shared boundary rule applied
-//! to its output.
+//! - `Fn(Target:&Target::Struct) -> Type<Outcome::Struct>`: apply the
+//!   blank-line rule to one Rust file; return `Changed`, `Unchanged` or
+//!   `Skipped`.
+//! - `Transform(Source:&str) -> String`: the source with a blank line after
+//!   every boundary that earns one.
+//! - `MUST` leave a line inside a multi-line string, a raw string, a character
+//!   literal or a block comment as written (mechanism: `Mid`, `Scan::String`,
+//!   `Scan::Block`).
+//! - `MUST` skip a path under an `Exclude` directory, a file that is not UTF-8
+//!   and a file the walk cannot read (mechanism: `Keep`, `std::str::from_utf8`,
+//!   `match`).
+//! - `MUST` write the file only when `Transform` changed the text (mechanism:
+//!   `Done == Text`).
+//! - `MUST` fence attribute lists, `use` blocks, macro brace bodies, module
+//!   openers and comment lines so none of them earns a blank line, and `MUST`
+//!   treat a `local` preamble as a statement ending in `;` so the blank after
+//!   it separates the header from its shapes (mechanism: `Attribute`, `Use`,
+//!   `Macro`, `Module`, `Local`, `Comment`, `Insert`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A Rust line can hide a delimiter inside a string, a character literal, a
-//! raw string or a block comment, so a scanner that counted every `{` would
-//! move a depth on a brace that is text. A plain string or a raw string can
-//! span lines, so the scanner carries that state from one line to the next;
-//! lines inside a literal are preserved as written and never earn a blank.
-//! The scanner therefore reads the line once and reports only the delimiters
-//! that are code, which is what lets the shared rule trust the depths it is
-//! handed.
+//! - Scans line by line; a string, raw string or block comment spanning lines
+//!   is tracked through `Mid`, but nested block comments are not counted, so
+//!   the first `*/` closes the comment.
+//! - Does not decide whether the file is generated; `Tree` asks `Generated`
+//!   before a target reaches this pass.
 //!
-//! Four fences are Rust's own and live here: an attribute list
-//! (`#[derive(...)]`, `#![allow(...)]`) is not a macro call, and `rustfmt`
-//! re-collapses a blank line placed between its items, so inserting one is
-//! pure churn; a `use { ... }` block is one statement, so its braces never
-//! earn a blank line; a macro invocation's brace body is not a Rust block,
-//! so its opener never earns a blank line and the blank after a `local`
-//! preamble is the one that separates the header from its shapes; and a
-//! module's body opens under its own brace, where `rustfmt` keeps a blank
-//! line that it removes after every other block's brace, so the module
-//! opener earns none - a blank there would survive as a formatter artifact.
-//!
-//! ## What it refuses
-//!
-//! - A second blank line: the shared rule only inserts when the next line
-//!   already holds text.
-//! - A line inside a multi-line string: the literal's bytes are the author's,
-//!   so no blank is inserted, removed or normalised inside one.
-//! - A vendored or generated tree: `Dependency`, `Documentation`, `Generated`,
-//!   `Target`, `build` and their siblings are the exclusion set the ported
-//!   script applied, and the walk is not the only entry point.
-//! - A file it cannot read as UTF-8: the pass reports it as skipped rather than
-//!   rewriting bytes it did not understand.
-//!
-//! Implementation detail: `Exclude`, `Mid`, `Read`, `Transform`, `Local`,
-//! `Macro`, `Module`, `Keep`, `Changed`, `Unchanged` and `Skipped` are the
-//! module's own, used only by `Fn`.
+//! Implementation detail: `OpenBraceMaxDepth`, `Exclude`, `Mid`, `Read`,
+//! `Keep`, `Attribute`, `Use`, `Local`, `Macro`, `Module`, `Comment`,
+//! `Changed`, `Unchanged` and `Skipped` are the module's own, used only by
+//! `Fn` and `Transform`.
 
 use std::{
 	fs,
@@ -87,6 +77,10 @@ const Exclude:[&str; 17] = [
 ];
 
 /// Apply the blank-line rule to one Rust file.
+///
+/// # Errors
+///
+/// Returns `Err` when the file cannot be read or written.
 pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
 	if !Keep(&Target.Path) {
 		return Ok(Skipped(Target));

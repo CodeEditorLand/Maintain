@@ -1,30 +1,28 @@
 //! # Eliminate::Transform::PreservePass: one binding, one byte edit
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Parse the working text, walk every block, find the first eligible binding
-//! whose read and declaration can be located by span, and return the text
-//! after the two edits - the read replaced by the initialiser's own source
-//! and the declaration removed.
+//! - `Fn(Working:&str, Options:&Options::Struct) -> Result::Type<Option<String>>`:
+//!   parse the working text, walk every block innermost first, inline the first
+//!   eligible binding whose read and declaration can be located by span, and
+//!   return the text after the two edits; `Ok(None)` when no binding was
+//!   eligible.
+//! - `MUST` edit only the read (replaced by the initialiser's source text,
+//!   wrapped or prefixed as `Find` requires) and the declaration (removed)
+//!   (mechanism: two `Edit::Struct` values applied by `Edit::Fn`).
+//! - `MUST` refuse an impure initialiser in a borrowing position (mechanism:
+//!   `match` on `Found.Borrow && !Safe::Pure`).
+//! - Refuses a parse failure as `Error::Enum::Parse` with an empty `Path`, and
+//!   a drifted range through `Edit::Fn`'s `None` (mechanism: `Result`,
+//!   `Option`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! One edit per pass is what keeps the byte offsets honest: the text is
-//! re-parsed before the next binding is located, so a stale offset cannot
-//! corrupt the file. Locating the two ranges by `proc_macro2` spans is what
-//! lets the edit work on the author's formatting instead of a canonical
-//! rendering of the statement.
-//!
-//! ## What it refuses
-//!
-//! - A batched edit: offsets are recomputed by re-parsing.
-//! - A top-down visit: inner blocks are processed before the block that
-//!   contains them.
-//! - A guessed path: a parse failure carries no file name here; the caller
-//!   stamps it.
-//! - A silent change: `None` means no binding was eligible.
-//! - A drifted edit: `Edit::Fn` refuses a range whose bytes differ from the
-//!   expected text.
+//! - Applies one binding per call; offsets are recomputed by the caller's
+//!   re-parse before the next binding.
+//! - Does not stamp the file path into a parse error; the caller does.
+//! - Does not batch edits, so a second binding in the same block waits for the
+//!   next pass.
 
 use syn::visit::{self, Visit};
 
@@ -32,6 +30,11 @@ use crate::Eliminate::{Error, Options, Result};
 use super::{Edit, Eligible, Find, Span};
 
 /// Inline the first eligible binding in the source, or report none.
+///
+/// # Errors
+///
+/// Returns `Error::Enum::Parse` with an empty `Path` when `Working` does not
+/// parse.
 pub fn Fn(
 	Working:&str,
 
@@ -50,10 +53,13 @@ pub fn Fn(
 
 /// The visitor that stops at the first block with a usable binding.
 struct Struct<'a> {
+	/// The options the eligibility decision reads.
 	Options:&'a Options::Struct,
 
+	/// The source text the byte spans are resolved against.
 	Working:&'a str,
 
+	/// The text after the first usable binding, once one is found.
 	Found:Option<String>,
 }
 

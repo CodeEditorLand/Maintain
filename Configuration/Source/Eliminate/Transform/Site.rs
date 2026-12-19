@@ -1,23 +1,18 @@
 //! # Eliminate::Transform::Site: where the one read happens
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The index, within a slice of statements, of the first one that reads the
-//! target identifier.
+//! - `Fn(Stmts:&[Stmt], Target:&str) -> usize`: the index of the first
+//!   statement in `Stmts` that reads `Target`, or `Stmts.len()` when none
+//!   does.
+//! - `MUST` measure each statement through `Count::Fn` rather than a second
+//!   scan (mechanism: `Count::Fn` per statement).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The free-variable check reads only the statements between the declaration
-//! and the use site, so the boundary has to be found before the check can
-//! run. When nothing reads the name the answer is one past the end, which
-//! makes the checked slice the whole rest of the block - the conservative
-//! choice.
-//!
-//! ## What it refuses
-//!
-//! - A guessed site: the answer is measured by the counter.
-//! - A short slice: an unfound name returns the slice length.
-//! - A second scan: one pass over the statements.
+//! - Returns a slice length when the name is not read, so a caller that
+//!   indexes with it must handle the out-of-range value.
+//! - Does not report whether the read is inside a loop or closure.
 
 use syn::Stmt;
 

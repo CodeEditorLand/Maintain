@@ -1,30 +1,33 @@
 //! # Eliminate::Transform::Count: how often a name is read
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The reference count of one identifier across a slice of statements, plus
-//! the two facts that make a count of one unsafe: the name is read inside a
-//! closure body, or inside a loop body.
+//! - `Fn(Target:&str, Stmts:&[Stmt]) -> (usize, bool, bool)`: count the reads
+//!   of `Target` in `Stmts`, and report whether a read sits inside a closure
+//!   or `async` body and whether one sits inside a loop body.
+//! - `Block_Shadows(Stmts:&[Stmt], Target:&str) -> bool` and
+//!   `Closure_Shadows(Closure:&ExprClosure, Target:&str) -> bool`: whether the
+//!   block's statements or the closure's parameters re-declare `Target`.
+//! - `MUST` stop counting at the first statement that re-declares `Target`
+//!   in the same block (mechanism: `IsTopLevelShadow`, `break`).
+//! - `MUST` skip an inner block or closure that re-declares `Target`
+//!   (mechanism: `Block_Shadows`, `Closure_Shadows`).
+//! - `MUST` count identifiers inside macro token streams and implicit
+//!   `{Target}` format captures (mechanism: `CountIdentifiersInTokenStream`,
+//!   `CountIdentifierInFormatLiteral`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A single read is the whole premise of inlining. Counting stops at a
-//! shadow, skips an inner block that re-declares the name, and scans macro
-//! token streams, because `dev_log!("{}", X)` reads `X` just as plainly as
-//! an expression does.
-//!
-//! ## What it refuses
-//!
-//! - A shadowed read: counting stops at the re-declaration.
-//! - A closure capture: a read inside a closure is reported, not counted away.
-//! - A loop body: a read there is reported so the caller keeps the binding.
-//! - A literal miss: a format string's implicit `{X}` is scanned as a read.
+//! - Tracks bare paths and macro tokens only; a qualified path or a field
+//!   name is not a read of `Target`.
+//! - Reports loop and closure reads as flags; whether they forbid inlining
+//!   is `Eligible`'s decision.
+//! - Does not count a write or a borrow separately from a read.
 //!
 //! Implementation detail: `IsTopLevelShadow`, `ExprCounter`,
-//! `CountIdentifiersInTokenStream`, `CountIdentifierInFormatLiteral` and
-//! `Block_Shadows` are the walk this file alone performs; `Block_Shadows` and
-//! `Closure_Shadows` are shared with the rewriter and the locator so every
-//! path skips the same shadows.
+//! `CountIdentifiersInTokenStream` and `CountIdentifierInFormatLiteral` are
+//! the walk this file alone performs; `Block_Shadows` and `Closure_Shadows`
+//! are the exported predicates shared with `Find` and `Rewrite`.
 
 use proc_macro2::{TokenStream, TokenTree};
 use syn::{
@@ -108,8 +111,10 @@ fn IsTopLevelShadow(Stmt:&Stmt, Target:&str) -> bool {
 
 /// The visitor that counts one identifier.
 struct ExprCounter<'a> {
+	/// The identifier name being counted.
 	Target:&'a str,
 
+	/// How many reads have been seen so far.
 	Count:usize,
 
 	/// True when a read of the target sits inside a closure body.
@@ -364,6 +369,7 @@ pub fn Closure_Shadows(Closure:&syn::ExprClosure, Target:&str) -> bool {
 mod Tests {
 	use super::*;
 
+	/// Parse `Source` and return the statements of its first function body.
 	fn Stmts(Source:&str) -> Vec<Stmt> {
 		let File:syn::File = syn::parse_str(Source).expect("parse");
 
@@ -374,6 +380,7 @@ mod Tests {
 		}
 	}
 
+	/// One expression read is counted once, outside closures and loops.
 	#[test]
 	fn SingleUse() {
 		let S = Stmts("fn f() { let X = 1; g(X); }");
@@ -387,6 +394,7 @@ mod Tests {
 		assert!(!InLoop);
 	}
 
+	/// Two expression reads are counted as two.
 	#[test]
 	fn MultiUse() {
 		let S = Stmts("fn f() { let X = foo(); bar(X); baz(X); }");
@@ -396,6 +404,7 @@ mod Tests {
 		assert_eq!(Count, 2);
 	}
 
+	/// A binding that is never read counts zero.
 	#[test]
 	fn ZeroUse() {
 		let S = Stmts("fn f() { let X = 1; g(1); }");
@@ -405,6 +414,7 @@ mod Tests {
 		assert_eq!(Count, 0);
 	}
 
+	/// Counting stops at a statement that re-declares the name.
 	#[test]
 	fn ShadowStops() {
 		let S = Stmts("fn f() { let X = 1; f(X); let X = 2; g(X); }");
@@ -414,6 +424,7 @@ mod Tests {
 		assert_eq!(Count, 1);
 	}
 
+	/// An identifier token in a macro stream counts as one read.
 	#[test]
 	fn MacroCountsAsUse() {
 		let S = Stmts(r#"fn f() { let URI = "x"; dev_log!("{}", URI); }"#);
@@ -423,6 +434,7 @@ mod Tests {
 		assert_eq!(Count, 1);
 	}
 
+	/// A macro read and an expression read count as two.
 	#[test]
 	fn MacroAndExprBothCounted() {
 		let S = Stmts(
@@ -438,6 +450,7 @@ mod Tests {
 		assert_eq!(Count, 2, "URI used in macro + expression counts as 2");
 	}
 
+	/// A name read only inside a `json!` body counts once.
 	#[test]
 	fn MacroOnlyUse() {
 		let S = Stmts(
@@ -452,6 +465,7 @@ mod Tests {
 		assert_eq!(Count, 1);
 	}
 
+	/// Two reads inside one macro stream count as two.
 	#[test]
 	fn MacroDoubleUse() {
 		let S = Stmts(
@@ -466,6 +480,7 @@ mod Tests {
 		assert_eq!(Count, 2);
 	}
 
+	/// A read inside a closure body sets the closure flag.
 	#[test]
 	fn ClosureCaptureDetected() {
 		let S =
@@ -478,6 +493,7 @@ mod Tests {
 		assert!(InClosure, "X used inside closure sets InClosure");
 	}
 
+	/// A read inside an inner block that shadows the name counts zero.
 	#[test]
 	fn InnerBlockShadowSkipped() {
 		let S = Stmts(
@@ -492,6 +508,7 @@ mod Tests {
 		assert_eq!(Count, 0);
 	}
 
+	/// A closure parameter that shadows the name counts zero and sets no flag.
 	#[test]
 	fn ClosureParamShadowSkipped() {
 		let S = Stmts("fn f() { let X = 5; let _ = |X| X + 1; g(0); }");
@@ -503,6 +520,7 @@ mod Tests {
 		assert!(!InClosure);
 	}
 
+	/// A read inside a `for` body sets the loop flag.
 	#[test]
 	fn LoopBodySetsInLoop() {
 		let S = Stmts(
@@ -519,6 +537,7 @@ mod Tests {
 		assert!(InLoop, "X used inside for body sets InLoop");
 	}
 
+	/// A read inside a `while` body sets the loop flag.
 	#[test]
 	fn WhileBodySetsInLoop() {
 		let S = Stmts(
@@ -535,6 +554,7 @@ mod Tests {
 		assert!(InLoop, "X used inside while body sets InLoop");
 	}
 
+	/// A read inside a `loop` body sets the loop flag.
 	#[test]
 	fn LoopExprBodySetsInLoop() {
 		let S = Stmts(
@@ -551,6 +571,7 @@ mod Tests {
 		assert!(InLoop, "X used inside loop body sets InLoop");
 	}
 
+	/// A read outside any loop leaves the loop flag unset.
 	#[test]
 	fn OutsideLoopNotFlagged() {
 		let S = Stmts("fn f() { let X = 1; g(X); }");
@@ -560,6 +581,7 @@ mod Tests {
 		assert!(!InLoop);
 	}
 
+	/// A read outside and inside a loop counts two and sets the loop flag.
 	#[test]
 	fn UsedInsideAndOutsideLoop() {
 		let S = Stmts(
@@ -577,41 +599,50 @@ mod Tests {
 		assert!(InLoop);
 	}
 
+	/// A bare `{X}` capture in a literal counts once.
 	#[test]
 	fn FormatLiteralBasicCapture() {
 		assert_eq!(CountIdentifierInFormatLiteral("\"{X}\"", "X"), 1);
 	}
 
+	/// A capture with a format specifier counts once.
 	#[test]
 	fn FormatLiteralWithSpec() {
 		assert_eq!(CountIdentifierInFormatLiteral("\"{X:.2}\"", "X"), 1);
 	}
 
+	/// A capture with a trailing `!` counts once.
 	#[test]
 	fn FormatLiteralWithAlt() {
 		assert_eq!(CountIdentifierInFormatLiteral("\"{X!r:}\"", "X"), 1);
 	}
 
+	/// Two captures of the same name in one literal count two.
 	#[test]
 	fn FormatLiteralTwoCaptures() {
 		assert_eq!(CountIdentifierInFormatLiteral("\"{X} and {X}\"", "X"), 2);
 	}
 
+	/// An escaped `{{X}}` is not a capture.
 	#[test]
 	fn FormatLiteralEscapedBraceNotCounted() {
 		assert_eq!(CountIdentifierInFormatLiteral("\"{{X}}\"", "X"), 0);
 	}
 
+	/// A numeric literal carries no capture.
 	#[test]
 	fn FormatLiteralNumericNotCounted() {
 		assert_eq!(CountIdentifierInFormatLiteral("42", "X"), 0);
 	}
 
+	/// A longer capture name that starts with the target is not a capture of
+	/// the target.
 	#[test]
 	fn FormatLiteralSubstringNotCounted() {
 		assert_eq!(CountIdentifierInFormatLiteral("\"{XY}\"", "X"), 0);
 	}
 
+	/// A single implicit `{X}` capture in a `println!` counts once.
 	#[test]
 	fn ImplicitCaptureSingleUse() {
 		let S = Stmts(r#"fn f() { let X = 5; println!("{X}"); }"#);
@@ -621,6 +652,7 @@ mod Tests {
 		assert_eq!(Count, 1, "implicit capture {{X}} counts as one use");
 	}
 
+	/// An explicit and an implicit capture count as two.
 	#[test]
 	fn MixedImplicitAndExplicitCounts() {
 		let S = Stmts(
@@ -636,6 +668,7 @@ mod Tests {
 		assert_eq!(Count, 2, "old-style + implicit capture counts as 2");
 	}
 
+	/// Two separate implicit captures count two.
 	#[test]
 	fn TwoImplicitCaptures() {
 		let S = Stmts(
@@ -651,6 +684,7 @@ mod Tests {
 		assert_eq!(Count, 2);
 	}
 
+	/// An implicit capture plus a plain use counts as multi-use.
 	#[test]
 	fn ImplicitCaptureWithPlainUseIsMulti() {
 		let S = Stmts(
@@ -666,6 +700,7 @@ mod Tests {
 		assert_eq!(Count, 2);
 	}
 
+	/// Reads in two separate statements count two.
 	#[test]
 	fn TwoSeparateStmtsMultiUse() {
 		let S = Stmts("fn f() { let X = foo(); bar(X); baz(X); }");
@@ -675,6 +710,7 @@ mod Tests {
 		assert_eq!(Count, 2);
 	}
 
+	/// Two reads in the same call count two.
 	#[test]
 	fn TwoUsesInSameCall() {
 		let S = Stmts("fn f() { let X = foo(); bar(X, X); }");

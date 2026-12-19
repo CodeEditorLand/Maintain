@@ -1,26 +1,26 @@
 //! # Eliminate::Transform::Find: where the one read sits in a statement
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `Visit` twin of the rewriter's substitution visitor: it walks a
-//! statement until it meets the one read of the target identifier and returns
-//! that token's span and whether the initialiser needs parentheses there.
+//! - `Struct`: the `Span` of the identifier token, and the flags `Wrap`
+//!   (parenthesise the replacement), `Shorthand` (write `X: <init>`),
+//!   `Literal` (a `{X}` format capture: the span covers the literal) and
+//!   `Borrow` (the read borrows, so an impure initialiser must not be
+//!   spliced there).
+//! - `Fn(Stmt:&Stmt, Target:&str, Initializer:&Expr) -> Option<Struct>`:
+//!   locate the first read of `Target` in `Stmt`, or return `None`.
+//! - `Is_Quote(Mac:&Macro) -> bool`: whether the macro is `quote!` or
+//!   `quote_spanned!`, whose token stream is interpolation and never a
+//!   splice site.
+//! - `MUST` stop at the first match (mechanism: `Found` guard).
+//! - `MUST` skip an inner block or closure that re-declares `Target`
+//!   (mechanism: `Count::Block_Shadows`, `Count::Closure_Shadows`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The byte-preserving path edits text, so it needs the byte range of the
-//! identifier it replaces rather than a canonical rendering of the whole
-//! statement. Walking the same shapes the rewriter walks - plain paths,
-//! macro token streams, shadowing blocks and closure parameters - keeps the
-//! two paths in agreement.
-//!
-//! ## What it refuses
-//!
-//! - A second read: the visitor stops at the first match.
-//! - A macro miss: an identifier token inside a macro stream is located by its
-//!   own span.
-//! - A shadowed read: an inner block or closure that re-declares the name is
-//!   skipped.
+//! - Locates one read only; a second read is not reported.
+//! - Does not decide eligibility or rewrite the statement.
+//! - Does not descend into a `quote!` token stream.
 
 use proc_macro2::{Span, TokenStream, TokenTree};
 use syn::{
@@ -80,14 +80,19 @@ pub fn Fn(Stmt:&Stmt, Target:&str, Initializer:&Expr) -> Option<Struct> {
 
 /// The visitor that locates one identifier occurrence.
 struct Struct_Finder<'a> {
+	/// The identifier name to locate.
 	Target:&'a str,
 
+	/// The initialiser that will replace the read, used for the wrap rule.
 	Initializer:&'a Expr,
 
+	/// The located read, once the visitor has found one.
 	Found:Option<Struct>,
 
+	/// True while the visitor is inside an operand position.
 	InOperand:bool,
 
+	/// True while the visitor is inside a borrowing position.
 	InBorrow:bool,
 }
 

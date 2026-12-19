@@ -1,54 +1,34 @@
 //! # Format::Markdown: normalise the tables of a Markdown file
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The pass that rewrites a Markdown file's tables: every pipe table
-//! padded to its column widths with its delimiter row rebuilt, and every
-//! `<table>` block re-rendered one element per line.
+//! - `Fn(Target:&Target::Struct) -> Type<Outcome::Struct>`: rewrite every pipe
+//!   table to its column widths with the delimiter row rebuilt, and every
+//!   `<table>` block one element per line; write only when the text changed.
+//! - `MUST` pad every cell to the widest cell in its column, never narrower
+//!   than three dashes, and keep the author's alignment colons (mechanism:
+//!   `Reflow`, `Ruler`).
+//! - `MUST` treat a bar behind a backslash or inside a code span as part of
+//!   the cell (mechanism: `Cells`).
+//! - `MUST` leave a ragged row (cell count differs from the header) as authored
+//!   (mechanism: `Row.len() != Marker.len()`).
+//! - `MUST` keep every character reference as written and emit only the em
+//!   quad as `&#x2001;` (mechanism: `Emit`).
+//! - Refuses a file that is not UTF-8 by reporting it skipped (mechanism:
+//!   `from_utf8`, `Done`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A table is the one part of a Markdown file whose shape a formatter can
-//! decide without reading the prose around it, and this tree carries two
-//! kinds of them.
+//! - Does not touch prose outside a table.
+//! - Does not reflow a `<table>` block with no closing `</table>`; the scan
+//!   stops at the end of the text.
 //!
-//! A pipe table is a row of cells between bars with a delimiter row
-//! beneath it. The delimiter row is what states the alignment, and it is
-//! also the only row whose width is free, so normalising a pipe table
-//! means padding every cell to the widest one in its column, rebuilding
-//! the delimiter row at that width, and keeping the colons that mark left,
-//! right and centre alignment exactly where the author put them. Nothing
-//! else about the row is decided here: the cell text is trimmed and
-//! otherwise untouched, and a bar inside a code span or behind a backslash
-//! is a character in the cell, not a separator.
-//!
-//! An HTML table is a block of markup, and it is re-rendered the way the
-//! ported script rendered it: one element per line, one tab per nesting
-//! level, every attribute and every attribute value preserved verbatim, a
-//! void element closed in place, and an element whose only child is text
-//! written as three lines. The em quad this tree uses as a spacer between
-//! text and an emoji is written back as the entity `&#x2001;` so it stays
-//! visible in the source.
-//!
-//! ## What it refuses
-//!
-//! - A seam call: both shapes are text, so the pass reads and writes the file
-//!   itself and depends on no program being installed.
-//! - A character reference: the ported script decoded every entity in a cell
-//!   and re-emitted the decoded text, which turned `&amp;` into a bare
-//!   ampersand. A reference is left exactly as the author wrote it, so the only
-//!   one this pass writes is the em quad.
-//! - A ragged pipe table: a row whose cell count differs from the header ends
-//!   the table and is left as authored, because re-padding a row this pass
-//!   cannot align would move text it does not understand.
-//! - A line-ending rewrite: that is `LineEnding`'s rule and it runs first, so
-//!   this pass never has to think about a carriage return.
-//!
-//! Implementation detail: `Double`, `Single`, `Quad` and `Entity` are the
-//! bytes and strings both halves share; `Node`, `Element`, `End`, `Append`,
-//! `Shut`, `Literal`, `Render`, `Attributes`, `Strip` and `Emit` are the
-//! markup half, used only by `Blocks`; `Align`, `Pipes`, `Reflow`, `Pad`,
-//! `Ruler`, `Cells` and `Marks` are the pipe half, used only by `Table`.
+//! Implementation detail: `Double`, `Single`, `Quad` and `Entity` are the bytes
+//! and strings both halves share; `Table`, `Done`, `Find`, `Node`, `Parse`,
+//! `Element`, `End`, `Append`, `Shut`, `Literal`, `Render`, `Attributes`,
+//! `Strip`, `Emit`, `Blocks` and `Void` are the markup half, used only by
+//! `Fn`; `Align`, `Pipes`, `Reflow`, `Pad`, `Ruler`, `Cells` and `Marks` are
+//! the pipe half, used only by `Table`.
 
 use std::fs;
 
@@ -58,6 +38,10 @@ use crate::{
 };
 
 /// Normalise every table of one Markdown file.
+///
+/// # Errors
+///
+/// Returns `Err` when the file cannot be read or written.
 pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
 	let Bytes = fs::read(&Target.Path)?;
 
@@ -398,6 +382,7 @@ fn Marks(Line:&str) -> Option<Vec<Align>> {
 /// The em quad a table uses as a spacer, and the entity it is written as.
 const Quad:&str = "\u{2001}";
 
+/// The entity the em quad is written back as.
 const Entity:&str = "&#x2001;";
 
 /// The double quote byte, spelled numerically so no bare quote is written.
@@ -460,14 +445,19 @@ fn Find(Text:&str, From:usize, Pattern:&str) -> Option<usize> {
 
 /// One element or text node of a markup table.
 struct Node {
+	/// The lowercased element name, or empty for a text node.
 	Name:String,
 
+	/// The element's attributes as `(key, value)` pairs, in source order.
 	Attrs:Vec<(String, String)>,
 
+	/// True when the element closes in place and has no children.
 	SelfClosing:bool,
 
+	/// The element's child nodes, in source order.
 	Children:Vec<Node>,
 
+	/// The node's text, when it is a text node.
 	Text:Option<String>,
 }
 

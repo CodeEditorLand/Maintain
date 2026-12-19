@@ -1,28 +1,27 @@
 //! # Eliminate::Transform::Rewrite: the AST inliner
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `VisitMut` transformer that removes single-use bindings from a parsed
-//! file: for every block, innermost first, it asks `Eligible` for the bindings
-//! that may move, substitutes the first read of each into its initialiser,
-//! and removes the declaration. A block is revisited until it yields nothing.
+//! - `Fn(AST:&mut syn::File, Options:&Options::Struct) -> bool`: remove every
+//!   eligible binding from the parsed file, inner blocks first, and report
+//!   whether at least one binding was removed.
+//! - `MUST` revisit a block until `Eligible::Fn` yields no removable binding
+//!   (mechanism: `loop` in `Struct::Eliminate`).
+//! - `MUST` process inner blocks before the block that contains them
+//!   (mechanism: `visit_block_mut` recurses first).
+//! - `MUST` substitute the first read only, and refuse an impure replacement
+//!   in a borrowing position (mechanism: `Substitutor`).
+//! - `MUST NOT` splice into a `quote!` or `quote_spanned!` token stream
+//!   (mechanism: `Find::Is_Quote`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Rewriting the tree is the only way to reach a binding inside a nested
-//! block without parsing the source twice. Removing one binding can make the
-//! next one single-use, so a block has to be revisited after every removal,
-//! and processing inner blocks first is what lets an inner removal expose an
-//! outer one.
+//! - Does not render text; the caller unparses the mutated tree.
+//! - Does not check that the rewritten tree still compiles beyond what the
+//!   `Eligible` predicates state.
+//! - Reports one `bool`; it does not say how many bindings moved.
 //!
-//! ## What it refuses
-//!
-//! - A top-down visit: the inner block is processed first.
-//! - A second substitute: the visitor stops after its first replacement.
-//! - A silent success: the returned flag is the only signal anything moved.
-//!
-//! Implementation detail: `Substitute`, `Substitutor`,
-//! `ExprToTokenStream`, `SubstituteInTokenStream` and `IsTargetIdentifier`
+//! Implementation detail: `Substitute`, `Substitutor` and `IsTargetIdentifier`
 //! are the replacement walk this file alone performs.
 
 use proc_macro2::{Group, TokenStream, TokenTree};

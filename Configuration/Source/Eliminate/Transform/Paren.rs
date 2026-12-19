@@ -1,24 +1,21 @@
 //! # Eliminate::Transform::Paren: whether an initialiser needs wrapping
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The precedence rule for an initialiser that lands as an operand: a
-//! binary, range, closure, cast, or a block-like form (`match`, `if`,
-//! `block`, `loop`, `while`, `for`, `unsafe`, `async`, `try`, `const`,
-//! `let`, assignment) keeps its meaning only when parenthesised.
+//! - `Need(E:&Expr) -> bool`: whether the expression must be parenthesised
+//!   when it becomes an operand.
+//! - `MUST` return `true` for a binary, range, closure, cast, unary,
+//!   reference, `match`, `if`, block, `loop`, `while`, `for`, `unsafe`,
+//!   `async`, `try` block, `const`, `let` or assignment expression
+//!   (mechanism: `matches!`).
+//! - `MUST` return `false` for every other form (mechanism: `matches!`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `Y * X` with `X = A + B` must become `Y * (A + B)`, not `Y * A + B`, and
-//! `match x { ... } == y` must become `(match x { ... }) == y`, not a parse
-//! error. Both the AST rewriter and the byte-preserving splice ask the same
-//! question, so the answer is stated once.
-//!
-//! ## What it refuses
-//!
-//! - A guessed precedence: only the forms that change meaning are wrapped.
-//! - A position check: the caller decides whether the read sits in an operand
-//!   position.
+//! - Does not know the position the expression lands in; the caller decides
+//!   whether the read sits in an operand position.
+//! - Treats an already parenthesised expression (`Expr::Paren`) as needing
+//!   no wrap.
 
 use syn::Expr;
 

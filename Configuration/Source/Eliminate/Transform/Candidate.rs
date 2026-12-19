@@ -3,11 +3,11 @@
 //! ## Contract
 //!
 //! - `Struct`: one `let` binding that passed the structural filter: its
-//!   `Identifier` name, the `StmtIndex` of its `Stmt::Local` in the block,
-//!   and a cloned `Initializer`.
+//!   `Identifier` name, the `StmtIndex` of its `Stmt::Local` in the block, and
+//!   a cloned `Initializer`.
 //! - `MUST` hold a plain identifier name, an index inside the block and an
-//!   owned clone of the initialiser (mechanism: `Collect::Fn` builds the
-//!   value only for a `Pat::Ident` with an initialiser).
+//!   owned clone of the initialiser (mechanism: `Collect::Fn` builds the value
+//!   only for a `Pat::Ident` with an initialiser).
 //!
 //! ## Limits
 //!

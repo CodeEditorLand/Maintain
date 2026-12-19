@@ -1,29 +1,34 @@
 //! # Eliminate::TypeScript: inline single-use TS/JS bindings
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The Rust port of `@playform/eliminate`: parse a `.ts`/`.tsx`/`.js`/`.jsx`
-//! file with OXC, resolve every symbol through the semantic model, and inline
-//! the `const`/`let` declarations that are read exactly once and never written.
+//! - `Fn(Source:&str, FilePath:&str, Options:&Options::Struct) ->
+//!   Result::Type<(Option<String>, usize)>`: parse one script file with OXC,
+//!   resolve every symbol through the semantic model, and inline the first
+//!   eligible `const`/`let` declaration per pass until none is left; return
+//!   the new text and how many bindings moved, or `(None, 0)`.
+//! - `MUST` inline only a binding that is not mutated, declared with a
+//!   `BindingIdentifier`, has an initialiser, has exactly one resolved
+//!   reference that is a read and not a write or type reference, is not
+//!   exported, passes `Safe`, fits `Options.MaxSize` and, unless
+//!   `Options.InlineComments` is set, has no leading comment (mechanism:
+//!   `continue` guards).
+//! - `MUST` keep an impure initialiser out of a loop, closure or function
+//!   body below the declaration (mechanism: `Pure`, `Escapes`).
+//! - `MUST` accept a candidate only when the type checker, where it runs on
+//!   both texts, reports no error code with a higher count than the original
+//!   had (mechanism: `Validate`, `match`).
+//! - Refuses an unsupported extension and a parse diagnostic as
+//!   `Error::Enum::Script` (mechanism: `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The Rust inliner reads `syn` trees; scripts and the addon probe are
-//! TypeScript. One verb (`Maintain Eliminate`) handles both with the same
-//! options (size ceiling, comment guard) and the same safety rule: a pure
-//! initialiser (literal, name, member read) may move anywhere its single read
-//! is; an initialiser that calls, allocates or awaits may only move into the
-//! statement that immediately follows it.
-//!
-//! ## What it refuses
-//!
-//! - A written symbol: `symbol_is_mutated` keeps the binding.
-//! - A second read: only a single resolved reference is inlined.
-//! - A type-only read, an exported declaration, a destructuring pattern, a
-//!   declaration without an initialiser.
-//! - A reordered effect or a duplicated effect: an impure initialiser stays out
-//!   of loops, closures and past other statements.
-//! - A parse failure: diagnostics are returned as an error.
+//! - Inlines one binding per pass; the text is re-parsed before the next
+//!   binding is located.
+//! - Does not type-check when `TypeCheck::Text` cannot run; the candidate is
+//!   then accepted without that guard.
+//! - Does not guarantee the output compiles beyond the error-code count
+//!   comparison.
 
 use std::path::Path;
 
@@ -42,9 +47,14 @@ use crate::Eliminate::Options;
 /// One binding per pass: the text is re-parsed before the next binding is
 /// located, so an inlined initialiser that names another candidate is never
 /// copied stale. The loop runs until no binding is eligible, and every
-/// candidate is type-checked with `tsrs` before it is accepted: a rewrite
-/// that adds an error code the original did not have is refused and the pass
-/// stops at the last good text.
+/// candidate is checked with `TypeCheck::Text` before it is accepted: a
+/// rewrite that adds an error code the original did not have is refused and
+/// the pass stops at the last good text.
+///
+/// # Errors
+///
+/// Returns `Error::Enum::Script` for an unsupported extension, a parse
+/// diagnostic or an overlapping edit.
 pub fn Fn(
 	Source:&str,
 

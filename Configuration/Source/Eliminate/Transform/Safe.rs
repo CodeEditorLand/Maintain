@@ -1,24 +1,29 @@
 //! # Eliminate::Transform::Safe: is this initialiser small and sound
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The first half of the safety question: the initialiser's AST node count
-//! does not exceed the ceiling, and it contains no `unsafe` block.
+//! - `Fn(E:&Expr, MaxSize:usize) -> bool`: whether the expression's
+//!   expression-node count is at most `MaxSize` and it contains no `unsafe`
+//!   block.
+//! - `Pure(E:&Expr) -> bool`: whether the expression is a literal, a path, a
+//!   field of one, a parenthesised one or a reference to one; any call, index,
+//!   temporary, branch or block is impure.
+//! - `MUST` count every expression node the visitor reaches (mechanism:
+//!   `NodeCounter`).
+//! - `MUST` treat an `unsafe` block anywhere in the tree as unsafe (mechanism:
+//!   `UnsafeDetector`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Moving an expression to its use site duplicates it if the site is reached
-//! more than once, and an `unsafe` block moved out of the context that
-//! justified it is a review failure. Both are checked before the count.
+//! - Does not check whether a free variable is still live; that is `Live`.
+//! - Does not check the position the expression lands in; that is `Paren` and
+//!   the caller's borrow flag.
+//! - Counts expression nodes only; statements, patterns and types are not
+//!   counted.
 //!
-//! ## What it refuses
-//!
-//! - An oversized expression: the node count is the ceiling's evidence.
-//! - An `unsafe` block: the binding stays where the author put it.
-//! - A heuristic rewrite: the count is every node the visitor reaches.
-//!
-//! Implementation detail: `NodeCounter`, `NodeCount`, `UnsafeDetector` and
-//! `ContainsUnsafe` are the two walks this file alone performs.
+//! Implementation detail: `NodeCounter`, `NodeCount`, `UnsafeDetector`,
+//! `ContainsUnsafe` and `EffectDetector` are the walks this file alone
+//! performs.
 
 use syn::{
 	Expr,
@@ -120,10 +125,12 @@ fn ContainsUnsafe(E:&Expr) -> bool {
 mod Tests {
 	use super::*;
 
+	/// Parse one expression from `Source`.
 	fn ParseExpr(Source:&str) -> Expr {
 		syn::parse_str(Source).expect("parse expression")
 	}
 
+	/// Parse `Source` and return the statements of its first function body.
 	fn ParseStmts(Source:&str) -> Vec<Stmt> {
 		let File:syn::File = syn::parse_str(Source).expect("parse");
 
@@ -134,41 +141,49 @@ mod Tests {
 		}
 	}
 
+	/// A literal is within any ceiling and has no `unsafe`.
 	#[test]
 	fn LiteralIsSafe() {
 		assert!(Fn(&ParseExpr("42"), 100));
 	}
 
+	/// An `unsafe` block makes the initialiser unsafe.
 	#[test]
 	fn UnsafeBlockIsNotSafe() {
 		assert!(!Fn(&ParseExpr("unsafe { *ptr }"), 100));
 	}
 
+	/// A `?` expression has no `unsafe` and fits the ceiling.
 	#[test]
 	fn QuestionMarkIsSafe() {
 		assert!(Fn(&ParseExpr("foo().map_err(|e| e)?"), 100));
 	}
 
+	/// An `await` expression has no `unsafe` and fits the ceiling.
 	#[test]
 	fn AwaitIsSafe() {
 		assert!(Fn(&ParseExpr("service.call().await"), 100));
 	}
 
+	/// A closure has no `unsafe` and fits the ceiling.
 	#[test]
 	fn ClosureIsSafe() {
 		assert!(Fn(&ParseExpr("|| { 1 + 1 }"), 100));
 	}
 
+	/// A struct literal has no `unsafe` and fits the ceiling.
 	#[test]
 	fn StructLiteralIsSafe() {
 		assert!(Fn(&ParseExpr("Opts { a: 1, b: 2 }"), 100));
 	}
 
+	/// A macro call has no `unsafe` and fits the ceiling.
 	#[test]
 	fn MacroCallIsSafe() {
 		assert!(Fn(&ParseExpr(r#"json!({ "key": val })"#), 100));
 	}
 
+	/// An expression over the node ceiling is refused.
 	#[test]
 	fn OversizedExprFails() {
 		let Big = ParseExpr("a + b + c + d + e + f + g + h");
@@ -176,21 +191,25 @@ mod Tests {
 		assert!(!Fn(&Big, 5));
 	}
 
+	/// A literal is one expression node.
 	#[test]
 	fn NodeCountLiteral() {
 		assert_eq!(NodeCount(&ParseExpr("1")), 1);
 	}
 
+	/// A binary expression with two paths is three nodes.
 	#[test]
 	fn NodeCountBinary() {
 		assert_eq!(NodeCount(&ParseExpr("A + B")), 3);
 	}
 
+	/// A call with a path callee and two path arguments is four nodes.
 	#[test]
 	fn NodeCountCall() {
 		assert_eq!(NodeCount(&ParseExpr("f(A, B)")), 4);
 	}
 
+	/// A free variable is live when no statement sits between.
 	#[test]
 	fn FreeVarSafeWhenNoStmtsBetween() {
 		// `var.clone()` with nothing between declaration and use is safe.
@@ -200,6 +219,7 @@ mod Tests {
 		));
 	}
 
+	/// A borrow between declaration and use does not move the variable.
 	#[test]
 	fn FreeVarSafeWhenVarOnlyBorrowed() {
 		// `&var` between the two is a borrow, not a move.
@@ -211,6 +231,7 @@ mod Tests {
 		));
 	}
 
+	/// A call that takes the variable by value moves it.
 	#[test]
 	fn FreeVarUnsafeWhenMovedIntoCall() {
 		// A function that takes `x` by value consumes it.
@@ -222,6 +243,7 @@ mod Tests {
 		));
 	}
 
+	/// A struct field shorthand moves the value it names.
 	#[test]
 	fn FreeVarUnsafeWhenMovedIntoStructField() {
 		// A struct field shorthand moves the value it names.
@@ -233,6 +255,7 @@ mod Tests {
 		));
 	}
 
+	/// Moving a different variable leaves the checked one live.
 	#[test]
 	fn FreeVarSafeWhenDifferentVarMoved() {
 		// A different variable moves; the one under test is untouched.
@@ -244,6 +267,8 @@ mod Tests {
 		));
 	}
 
+	/// A request struct that moves the variable before the log line keeps the
+	/// clone out of the inliner.
 	#[test]
 	fn FreeVarUnsafeWhenMovedIntoRPCRequest() {
 		// The request struct moves `path` before the log line reads it.

@@ -1,40 +1,24 @@
 //! # Format::LineEnding: normalise a text file's endings and last newline
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The byte rule: every line of a text file ends with `\n`, and the last
-//! line ends with one too.
+//! - `Fn(Target:&Target::Struct) -> Type<Outcome::Struct>`: replace `\r\n` with
+//!   `\n` and append a final `\n` when missing, writing the file only when the
+//!   text changed.
+//! - `MUST` inspect at most the first 8000 bytes for a null byte and skip a
+//!   file that has one (mechanism: `Binary`, `Span`).
+//! - `MUST` skip a file that is not UTF-8 (mechanism: `std::str::from_utf8`).
+//! - `MUST` leave a file already ending its lines with `\n` untouched
+//!   (mechanism: `Normalised == Text`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! One rule in this repository is not a language and needs no program:
-//! every text file ends its lines with `\n` and ends its last line with
-//! one. The root `.editorconfig` states it once for the whole tree -
-//! `end_of_line = lf`, `insert_final_newline = true` - and this pass is
-//! that rule, written where the tree can be reformatted without a package
-//! manager present.
+//! - Does not strip a byte-order mark; the file keeps it.
+//! - Does not convert a lone `\r`; only the `\r\n` pair is replaced.
+//! - Spawns no program and does not depend on one being installed.
 //!
-//! The `[*.rs]` section unsets both keys, because `rustfmt` owns Rust
-//! whitespace. That is an editor instruction, not a fence: the ported
-//! line-ending step never consulted the file it converted, and a Rust file
-//! that arrives with a carriage return still has to lose it before
-//! `rustfmt` reads it.
-//!
-//! ## What it refuses
-//!
-//! - A seam call: this is a byte rule over a file the pass already opened, so
-//!   it never spawns a program and never depends on one being installed.
-//! - A binary file: the first eight kilobytes are inspected for a null byte,
-//!   which is the test the ported tool applied, so an image or an archive is
-//!   skipped and reported rather than rewritten.
-//! - A byte-order mark: the pass rewrites line endings only, so a file that
-//!   opens with one keeps it. Stripping it is a separate decision and not this
-//!   rule.
-//! - A write that changes nothing: a file already ending its lines with `\n` is
-//!   left untouched, so a run over a clean tree touches no inode.
-//!
-//! Implementation detail: `Span`, `Skipped`, `Binary` and `Normalise` are
-//! the rule's own, used only by `Fn`.
+//! Implementation detail: `Span`, `Skipped`, `Binary` and `Normalise` are the
+//! rule's own, used only by `Fn`.
 
 use std::fs;
 
@@ -47,6 +31,10 @@ use crate::{
 const Span:usize = 8000;
 
 /// Normalise one text file's line endings and final newline.
+///
+/// # Errors
+///
+/// Returns `Err` when the file cannot be read or written.
 pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
 	let Bytes = fs::read(&Target.Path)?;
 

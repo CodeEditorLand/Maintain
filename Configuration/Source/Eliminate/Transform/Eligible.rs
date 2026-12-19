@@ -7,8 +7,8 @@
 //! - `Fn(Block:&Block, Options:&Options::Struct) -> Vec<Struct>`: every
 //!   eligible binding in `Block`, in statement order.
 //! - `MUST` accept a binding only when `Safe::Fn` passes, `Count::Fn` reports
-//!   exactly one read, a loop read has a pure initialiser, a closure read has
-//!   a literal or bare-path initialiser, a pure initialiser or the statement
+//!   exactly one read, a loop read has a pure initialiser, a closure read has a
+//!   literal or bare-path initialiser, a pure initialiser or the statement
 //!   immediately after the binding holds the read, and `Live::Fn` and
 //!   `Live::AtUse` pass (mechanism: `continue` guards).
 //!
@@ -16,8 +16,8 @@
 //!
 //! - Does not rewrite anything; `Rewrite` and `PreservePass` apply the
 //!   decision.
-//! - Does not check whether the read sits in a borrowing position; the
-//!   caller checks `Find::Struct::Borrow`.
+//! - Does not check whether the read sits in a borrowing position; the caller
+//!   checks `Find::Struct::Borrow`.
 //! - Does not search for a second read; any count other than one refuses the
 //!   binding.
 //!

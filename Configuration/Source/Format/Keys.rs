@@ -1,28 +1,41 @@
 //! # Format::Keys: sort the keys of object-like literals
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The key-order pass for both source languages: object literals in
-//! TypeScript and `json!({ ... })` maps and struct literals in Rust are
-//! rewritten so their entries are ordered by key.
+//! - `Rust(Target:&Target::Struct) -> Type<Outcome::Struct>`: sort the keys of
+//!   `json!({ ... })` maps in one Rust file and return the outcome.
+//! - `TypeScript(Target:&Target::Struct) -> Type<Outcome::Struct>`: sort the
+//!   keys of object literals in one script file and return the outcome.
+//! - `Is_Script(Path:&Path) -> bool`: whether the path has a script extension
+//!   (`ts`, `tsx`, `mts`, `cts`, `js`, `jsx`, `mjs`, `cjs`).
+//! - `Transform_Rust(Source:&str, _Path:&Path) -> String` and
+//!   `Transform_TypeScript(Source:&str, Path:&Path) -> String`: the sorted
+//!   text, or the source unchanged when it does not parse.
+//! - `MUST` replace only the entry spans; every separator (comma, blank line,
+//!   indentation) stays in its slot (mechanism: `Rewrite_Container`).
+//! - `MUST` leave a container alone with fewer than two entries, and a TS
+//!   object with a spread or computed key (mechanism: `Entries.len() >= 2`,
+//!   `Valid`).
+//! - `MUST NOT` reorder a Rust struct literal; only `json!` brace groups are
+//!   collected (mechanism: `Collector::visit_expr_macro`).
+//! - Refuses a path under an `Exclude` directory and a file that is not UTF-8
+//!   by reporting `Skipped` (mechanism: `Keep`, `from_utf8`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A literal map is read by key, so its order is noise a reader pays for on
-//! every edit. Sorting is a rewrite of the entries' text only - the
-//! separators (commas, blank lines, indentation) stay in their slots - so
-//! the house formatting survives and `rustfmt`/Prettier then normalise the
-//! result.
+//! - Sorts `json!` maps only, not struct literals or `serde_json::Map`
+//!   construction.
+//! - Does not normalise spacing or indentation; `rustfmt` and Prettier do that
+//!   afterwards.
+//! - Attaches only leading comment-only lines and a same-line trailing comment
+//!   to an entry.
 //!
-//! ## What it refuses
+//! Cohesive mechanism: `Rust`, `TypeScript`, `Is_Script`, `Transform_Rust` and
+//! `Transform_TypeScript` share one `Sort` and `Rewrite_Range` walk over the
+//! entry spans; splitting them would duplicate the sort.
 //!
-//! - A text guess: the containers come from `syn` (Rust) and `oxc` (TS), so a
-//!   literal inside a string or comment is never reordered.
-//! - A partial object: a TS object with a spread or computed key is left alone,
-//!   and a Rust map with fewer than two `key: value` entries is left alone.
-//! - A lost byte: only the entry spans are replaced; every other byte is copied
-//!   through.
-//! - A parse failure: a file the parser rejects is returned unchanged.
+//! Because: a literal map is read by key, so its order is noise a reader pays
+//! for on every edit.
 
 use std::{fs, path::Path};
 
@@ -33,25 +46,36 @@ use crate::{
 
 /// One `key: value` entry: its byte range in the source and its sort key.
 struct Entry {
+	/// The first byte of the entry.
 	Start:usize,
 
+	/// The byte after the entry.
 	End:usize,
 
+	/// The key text the entry is sorted by.
 	Key:String,
 }
 
 /// One object-like container: its entries in source order.
 struct Container {
+	/// The container's entries, in source order.
 	Entries:Vec<Entry>,
 }
 
-/// Sort the keys of `json!({ ... })` maps and struct literals in one Rust
-/// file.
+/// Sort the keys of `json!({ ... })` maps in one Rust file.
+///
+/// # Errors
+///
+/// Returns `Err` when the file cannot be read or written.
 pub fn Rust(Target:&Target::Struct) -> Type<Outcome::Struct> {
 	Apply(Target, Transform_Rust)
 }
 
 /// Sort the keys of object literals in one script file.
+///
+/// # Errors
+///
+/// Returns `Err` when the file cannot be read or written.
 pub fn TypeScript(Target:&Target::Struct) -> Type<Outcome::Struct> {
 	Apply(Target, Transform_TypeScript)
 }
@@ -301,6 +325,8 @@ struct Script_Collector<'a> {
 }
 
 impl<'a> oxc_ast_visit::Visit<'a> for Script_Collector<'a> {
+	/// Collect one object literal whose properties are all static keys, then
+	/// walk its children.
 	fn visit_object_expression(
 		&mut self,
 
@@ -690,14 +716,17 @@ fn Language(Path:&Path) -> Option<oxc_span::SourceType> {
 mod Tests {
 	use super::*;
 
+	/// Sort the keys of a Rust source with a `.rs` test path.
 	fn Rust(Source:&str) -> String {
 		Transform_Rust(Source, Path::new("Test.rs"))
 	}
 
+	/// Sort the keys of a script source with a `.ts` test path.
 	fn Script(Source:&str) -> String {
 		Transform_TypeScript(Source, Path::new("Test.ts"))
 	}
 
+	/// A flat `json!` object is sorted by key.
 	#[test]
 	fn SortsJsonKeys() {
 		let Source = "fn f() {\n\tlet X = json!({\n\t\t\"b\": 1,\n\t\t\"a\": \
@@ -709,6 +738,7 @@ mod Tests {
 		assert_eq!(Rust(Source), Expected);
 	}
 
+	/// A nested `json!` object is sorted at both levels.
 	#[test]
 	fn SortsNestedJsonKeys() {
 		let Source = "fn f() { let X = json!({ \"b\": { \"y\": 1, \"x\": 2 }, \
@@ -720,6 +750,7 @@ mod Tests {
 		assert_eq!(Rust(Source), Expected);
 	}
 
+	/// A Rust struct literal keeps its source order.
 	#[test]
 	fn KeepsStructLiteralOrder() {
 		// Field order in a Rust struct literal is evaluation order: never sort
@@ -729,6 +760,7 @@ mod Tests {
 		assert_eq!(Rust(Source), Source);
 	}
 
+	/// A flat TypeScript object is sorted by key.
 	#[test]
 	fn SortsTypeScriptObjectKeys() {
 		let Source = "const X = { b: 1, a: 2 };\n";
@@ -738,6 +770,7 @@ mod Tests {
 		assert_eq!(Script(Source), Expected);
 	}
 
+	/// A nested TypeScript object is sorted at both levels.
 	#[test]
 	fn SortsNestedTypeScriptObjectKeys() {
 		let Source = "const X = { b: { y: 1, x: 2 }, a: 3 };\n";
@@ -747,6 +780,8 @@ mod Tests {
 		assert_eq!(Script(Source), Expected);
 	}
 
+	/// A `serde_json::json!` object with nested objects and arrays sorts at
+	/// every level.
 	#[test]
 	fn SortsTheUserExample() {
 		let Source =
@@ -773,6 +808,7 @@ mod Tests {
 		assert_eq!(Rust(Source), Expected);
 	}
 
+	/// A TypeScript object with a spread property is left alone.
 	#[test]
 	fn KeepsSpreadObjectAlone() {
 		let Source = "const X = { b: 1, ...Y };\n";
@@ -780,6 +816,7 @@ mod Tests {
 		assert_eq!(Script(Source), Source);
 	}
 
+	/// A leading comment moves with the key it documents.
 	#[test]
 	fn CommentsTravelWithTheirKey() {
 		let Source = "fn f() {\n\tlet X = json!({\n\t\t// about b\n\t\t\"b\": \

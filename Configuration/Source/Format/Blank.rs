@@ -1,38 +1,44 @@
 //! # Format::Blank: the blank line a statement boundary earns
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The line rule both source languages share: after a statement or a block
-//! opening, a blank line separates it from what follows, and the program
-//! that owns the language then normalises the result.
+//! - `State`: the depth one line leaves behind: `Block`, `Paren`, `Brace`,
+//!   `Import`, `InImport` and the `Stack` of brace depths at each open
+//!   parenthesis.
+//! - `Scan`: what one line did: `Paren` and `Brace` deltas, the last code
+//!   character `Last`, and whether it ends inside a `Block` comment or a
+//!   `String`.
+//! - `Step(State:&mut State, Scan:&Scan)`: apply one line's deltas to the
+//!   depth state, recording the brace depth at each open parenthesis before
+//!   the line's own brace delta.
+//! - `Insert(State:&State, Last:Option<char>, Next:&str,
+//!   OpenBraceMaxDepth:usize) -> bool`: whether a blank line follows a line
+//!   that ended with `Last` before `Next`.
+//! - `Closing(Line:&str) -> bool` and `Chain(Line:&str) -> bool`: whether the
+//!   line continues the previous thought (a leading `}`, `)`, `]`, `,`, `;`
+//!   or `.`).
+//! - `MUST` return `false` from `Insert` when `Last` is `None`, `Next` is
+//!   blank, or `Next` starts with a closing delimiter or a chain (mechanism:
+//!   early return, `Closing`, `Chain`).
+//! - `MUST` return `true` from `Insert` after `;`, `}` or `)` only at paren
+//!   depth zero or when the brace depth exceeds the enclosing call's opening
+//!   brace depth, after `,` only at paren depth zero or at the enclosing
+//!   call's own brace depth, and after `{` only at paren depth zero and brace
+//!   depth at most `OpenBraceMaxDepth` (mechanism: `match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `rustfmt` and Prettier decide a line's shape, not its breathing room:
-//! neither inserts a blank line between two statements, and the tree's
-//! style wants one. The rule is the same for both languages because it is a
-//! rule about boundaries, not about syntax: a `;`, a `}` or a top-level `{`
-//! ends a thought, and the next line starts a new one.
+//! - Decides boundaries only; the language scanner in `Rust` or `TypeScript`
+//!   decides which delimiters are code.
+//! - Does not remove an existing blank line.
 //!
-//! The pass runs first, on purpose. A blank line inserted after a boundary
-//! is one the program then folds into its own layout - `rustfmt` caps a run
-//! at one blank line - so the program decides the final shape and this pass
-//! only supplies the boundary. Running it afterwards would fight the
-//! program's own output.
+//! Cohesive mechanism: `State`, `Scan`, `Step`, `Insert`, `Closing` and
+//! `Chain` share the depth state the two dialect scanners feed; splitting
+//! them would separate the rule from the state it reads.
 //!
-//! ## What it refuses
-//!
-//! - A second blank line: an existing blank line is never doubled.
-//! - A closing delimiter or a chain: a line that starts with `}`, `)`, `]`,
-//!   `,`, `;` or `.` continues the previous thought, so no blank precedes it.
-//! - A string, a character, a raw string or a block comment: each dialect scans
-//!   its own literals, so a delimiter inside one never moves a depth.
-//! - A macro call's arguments, an attribute list, a `use`/`import` block or an
-//!   open parenthesis: those are one thought, so a comma inside them is not a
-//!   boundary.
-//!
-//! Implementation detail: `State`, `Scan`, `Step`, `Insert`, `Closing` and
-//! `Chain` are the rule's own, used by both dialects.
+//! Because: `rustfmt` and Prettier decide a line's shape, not its breathing
+//! room, so the boundary is inserted before the program folds it into its own
+//! layout.
 
 use std::cmp::max;
 

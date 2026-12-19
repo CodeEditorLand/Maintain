@@ -1,32 +1,23 @@
 //! # Format: the formatting pass and the values it decides
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The format context: the six passes the `Format` command can run, the
-//! pair the walk produces, the record of one pass over one file, the run
-//! that reads the tree and the renderer that prints it.
+//! - `Schema index:` declares the format context: the six passes of
+//!   `Kind::Enum`, the walk (`Tree`), the ownership table (`Dispatch`), the
+//!   generated-file fence (`Generated`), the native rules (`LineEnding`,
+//!   `Markdown`, `Blank`, `Keys`), the four program passes (`Shell`, `Rust`,
+//!   `TypeScript`, `Python`), the run (`Run`) and the report (`Show`,
+//!   `Report`, `Outcome`, `Target`).
+//! - `MUST` route every external program through `Runtime::Command` (mechanism:
+//!   `Shell`, `Rust`, `TypeScript` and `Python` call `Command::Run::Fn`).
+//! - `MUST` hand each program a batch of paths, never one spawn per file
+//!   (mechanism: `Batch` chunks in each program pass).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Formatting the tree is four questions that must not be answered twice:
-//! which files exist (the walk), which pass owns one (the extension), what
-//! the pass does (one module per pass), and what the run reports (one
-//! renderer). Keeping them apart means `--Only` selects from a finished
-//! list instead of re-walking the tree, and it means the passes written in
-//! Rust and the four programs the tree already trusts reach the files
-//! through the same targets.
-//!
-//! ## What it refuses
-//!
-//! - A second spawn site: every program below reaches the process seam in
-//!   `Runtime::Command`, so one subtree in this crate starts a process.
-//! - A per-file call: each program receives a batch, because a spawn per file
-//!   over this tree is the difference between seconds and minutes.
-//! - A formatter written here: the passes that are Rust are the ones whose
-//!   behaviour is a rule (`LineEnding`, `Markdown`, `Blank`); the four that
-//!   belong to a program stay a program, and each module says so.
-//!
-//! Schema index: `Format` declares the format context of the crate.
+//! - Nothing at this level: declaration file; the children own the passes.
+//! - Does not re-implement a formatter whose behaviour is a program's opinion;
+//!   `LineEnding`, `Markdown`, `Blank` and `Keys` are the rules written here.
 
 pub mod Blank;
 
