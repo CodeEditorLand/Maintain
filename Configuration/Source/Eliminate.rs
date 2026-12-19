@@ -38,3 +38,5 @@ pub mod Run;
 pub mod Stats;
 
 pub mod Transform;
+
+pub mod TypeScript;

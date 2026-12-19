@@ -197,6 +197,15 @@ fn CollectFormatNames(Literal:&str, Out:&mut Vec<String>) {
 	}
 }
 
+/// Whether a literal token's text carries a `{Name}` capture of `Target`.
+pub fn Captures(Literal:&str, Target:&str) -> bool {
+	let mut Names = Vec::new();
+
+	CollectFormatNames(Literal, &mut Names);
+
+	Names.iter().any(|Each| Each == Target)
+}
+
 /// Add `Name` to `Out` once.
 fn PushName(Name:&str, Out:&mut Vec<String>) {
 	match Out.iter().any(|Each| Each == Name) {

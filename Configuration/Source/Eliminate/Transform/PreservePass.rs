@@ -104,6 +104,14 @@ impl<'a> Struct<'a> {
 			&Each.Candidate.Initializer,
 		)?;
 
+		// An impure initialiser spliced into a borrowing position would have
+		// its temporary dropped before the borrow ends.
+		match Found.Borrow && !super::Safe::Pure(&Each.Candidate.Initializer) {
+			true => return None,
+
+			false => {},
+		}
+
 		let (UseStart, UseEnd) = Span::Fn(Found.Span, self.Working)?;
 
 		let (InitStart, InitEnd) =
@@ -111,14 +119,34 @@ impl<'a> Struct<'a> {
 
 		let InitText = self.Working.get(InitStart..InitEnd)?;
 
-		let Replacement = match Found.Shorthand {
-			true => format!("{}: {}", Each.Candidate.Identifier, InitText),
+		let Replacement = match Found.Literal {
+			true => {
+				let Literal = self.Working.get(UseStart..UseEnd)?.to_string();
+
+				Literal
+					.replace(
+						&format!("{{{}}}", Each.Candidate.Identifier),
+						&format!("{{{InitText}}}"),
+					)
+					.replace(
+						&format!("{{{}:", Each.Candidate.Identifier),
+						&format!("{{{InitText}:"),
+					)
+			},
 
 			false => {
-				match Found.Wrap {
-					true => format!("({InitText})"),
+				match Found.Shorthand {
+					true => {
+						format!("{}: {}", Each.Candidate.Identifier, InitText)
+					},
 
-					false => InitText.to_string(),
+					false => {
+						match Found.Wrap {
+							true => format!("({InitText})"),
+
+							false => InitText.to_string(),
+						}
+					},
 				}
 			},
 		};

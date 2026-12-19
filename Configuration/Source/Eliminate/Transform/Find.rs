@@ -22,14 +22,14 @@
 //! - A shadowed read: an inner block or closure that re-declares the name is
 //!   skipped.
 
-use proc_macro2::Span;
+use proc_macro2::{Span, TokenStream, TokenTree};
 use syn::{
 	Expr,
 	Stmt,
 	visit::{self, Visit},
 };
 
-use super::{Count, Paren};
+use super::{Count, Live, Paren};
 
 /// Where the one read sits, and whether its replacement must be wrapped.
 #[derive(Debug, Clone)]
@@ -46,12 +46,32 @@ pub struct Struct {
 	/// True when the read is a shorthand struct field (`Type { X }`), whose
 	/// replacement must be written `X: <init>` instead of a bare expression.
 	pub Shorthand:bool,
+
+	/// True when the read is a `{X}` format capture inside a string literal:
+	/// the span covers the whole literal and the replacement is the literal
+	/// text with the capture renamed.
+	pub Literal:bool,
+
+	/// True when the read sits in a borrowing position (a method receiver, a
+	/// field or index base, a reference base or a deref): an impure
+	/// initialiser must not be spliced there, or its temporary dies before
+	/// the borrow does.
+	pub Borrow:bool,
 }
 
 /// The first read of `Target` in `Stmt`, with its replacement's wrap rule.
 pub fn Fn(Stmt:&Stmt, Target:&str, Initializer:&Expr) -> Option<Struct> {
-	let mut Finder =
-		Struct_Finder { Target, Initializer, Found:None, InOperand:false };
+	let mut Finder = Struct_Finder {
+		Target,
+
+		Initializer,
+
+		Found:None,
+
+		InOperand:false,
+
+		InBorrow:false,
+	};
 
 	Finder.visit_stmt(Stmt);
 
@@ -67,6 +87,8 @@ struct Struct_Finder<'a> {
 	Found:Option<Struct>,
 
 	InOperand:bool,
+
+	InBorrow:bool,
 }
 
 impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
@@ -94,6 +116,10 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 												),
 
 											Shorthand:false,
+
+											Literal:false,
+
+											Borrow:self.InBorrow,
 										});
 
 										return;
@@ -106,6 +132,20 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 							None => {},
 						}
 					},
+
+					false => {},
+				}
+			},
+
+			Expr::Macro(Mac) => {
+				match Is_Quote(&Mac.mac) {
+					true => return,
+
+					false => {},
+				}
+
+				match self.Search_Tokens(&Mac.mac.tokens) {
+					true => return,
 
 					false => {},
 				}
@@ -134,21 +174,33 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 			Expr::Unary(Unary) => {
 				let Saved = self.InOperand;
 
+				let SavedBorrow = self.InBorrow;
+
 				self.InOperand = true;
+
+				self.InBorrow = matches!(Unary.op, syn::UnOp::Deref(_));
 
 				self.visit_expr(&Unary.expr);
 
 				self.InOperand = Saved;
+
+				self.InBorrow = SavedBorrow;
 			},
 
 			Expr::Reference(Reference) => {
 				let Saved = self.InOperand;
 
+				let SavedBorrow = self.InBorrow;
+
 				self.InOperand = true;
+
+				self.InBorrow = true;
 
 				self.visit_expr(&Reference.expr);
 
 				self.InOperand = Saved;
+
+				self.InBorrow = SavedBorrow;
 			},
 
 			Expr::Try(Try) => {
@@ -184,21 +236,33 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 			Expr::Field(Field) => {
 				let Saved = self.InOperand;
 
+				let SavedBorrow = self.InBorrow;
+
 				self.InOperand = true;
+
+				self.InBorrow = true;
 
 				self.visit_expr(&Field.base);
 
 				self.InOperand = Saved;
+
+				self.InBorrow = SavedBorrow;
 			},
 
 			Expr::Index(Index) => {
 				let Saved = self.InOperand;
 
+				let SavedBorrow = self.InBorrow;
+
 				self.InOperand = true;
+
+				self.InBorrow = true;
 
 				self.visit_expr(&Index.expr);
 
 				self.InOperand = Saved;
+
+				self.InBorrow = SavedBorrow;
 
 				match self.Found {
 					Some(_) => {},
@@ -228,6 +292,10 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 					None => {
 						self.InOperand = false;
 
+						let SavedBorrow = self.InBorrow;
+
+						self.InBorrow = false;
+
 						for Argument in &Call.args {
 							self.visit_expr(Argument);
 
@@ -239,6 +307,8 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 						}
 
 						self.InOperand = Saved;
+
+						self.InBorrow = SavedBorrow;
 					},
 				}
 			},
@@ -246,17 +316,27 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 			Expr::MethodCall(Call) => {
 				let Saved = self.InOperand;
 
+				let SavedBorrow = self.InBorrow;
+
 				self.InOperand = true;
+
+				self.InBorrow = true;
 
 				self.visit_expr(&Call.receiver);
 
 				self.InOperand = Saved;
+
+				self.InBorrow = SavedBorrow;
 
 				match self.Found {
 					Some(_) => {},
 
 					None => {
 						self.InOperand = false;
+
+						let SavedBorrow = self.InBorrow;
+
+						self.InBorrow = false;
 
 						for Argument in &Call.args {
 							self.visit_expr(Argument);
@@ -269,6 +349,8 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 						}
 
 						self.InOperand = Saved;
+
+						self.InBorrow = SavedBorrow;
 					},
 				}
 			},
@@ -306,6 +388,10 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 									Wrap:false,
 
 									Shorthand:true,
+
+									Literal:false,
+
+									Borrow:false,
 								});
 
 								return;
@@ -339,5 +425,116 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 
 			false => visit::visit_expr_closure(self, Node),
 		}
+	}
+
+	/// A macro statement (`format!(...)`, `dev_log!(...)`) reads the target
+	/// through its token stream, which the AST visitor never walks.
+	fn visit_stmt_macro(&mut self, Node:&'ast syn::StmtMacro) {
+		match self.Found {
+			Some(_) => return,
+
+			None => {},
+		}
+
+		match Is_Quote(&Node.mac) {
+			true => return,
+
+			false => {},
+		}
+
+		self.Search_Tokens(&Node.mac.tokens);
+	}
+}
+
+impl<'a> Struct_Finder<'a> {
+	/// Locate the target inside a macro token stream: a plain identifier
+	/// token is replaced by the initialiser, and a `{Name}` format capture
+	/// inside a string literal is renamed to a plain path or literal.
+	fn Search_Tokens(&mut self, Tokens:&TokenStream) -> bool {
+		for Tree in Tokens.clone() {
+			match Tree {
+				TokenTree::Ident(Identifier) => {
+					match Identifier == self.Target {
+						true => {
+							self.Found = Some(Struct {
+								Span:Identifier.span(),
+
+								Wrap:Paren::Need(self.Initializer),
+
+								Shorthand:false,
+
+								Literal:false,
+
+								Borrow:false,
+							});
+
+							return true;
+						},
+
+						false => {},
+					}
+				},
+
+				TokenTree::Group(Group) => {
+					match self.Search_Tokens(&Group.stream()) {
+						true => return true,
+
+						false => {},
+					}
+				},
+
+				TokenTree::Literal(Literal) => {
+					match Live::Captures(&Literal.to_string(), self.Target) {
+						true => {
+							// A format capture accepts only a name or a
+							// literal.
+							match matches!(
+								self.Initializer,
+								Expr::Path(_) | Expr::Lit(_)
+							) {
+								true => {
+									self.Found = Some(Struct {
+										Span:Literal.span(),
+
+										Wrap:false,
+
+										Shorthand:false,
+
+										Literal:true,
+
+										Borrow:false,
+									});
+
+									return true;
+								},
+
+								false => {},
+							}
+						},
+
+						false => {},
+					}
+				},
+
+				_ => {},
+			}
+		}
+
+		false
+	}
+}
+
+/// Whether the macro is `quote!`/`quote_spanned!`: its token stream is
+/// interpolation (`#name`), not ordinary expression positions, so a binding
+/// must never be spliced into it.
+pub fn Is_Quote(Mac:&syn::Macro) -> bool {
+	match Mac.path.segments.last() {
+		Some(Each) => {
+			let Name = Each.ident.to_string();
+
+			Name == "quote" || Name == "quote_spanned"
+		},
+
+		None => false,
 	}
 }

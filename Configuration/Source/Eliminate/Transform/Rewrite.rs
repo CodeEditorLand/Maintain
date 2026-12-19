@@ -25,6 +25,8 @@
 //! `ExprToTokenStream`, `SubstituteInTokenStream` and `IsTargetIdentifier`
 //! are the replacement walk this file alone performs.
 
+use proc_macro2::{Group, TokenStream, TokenTree};
+use quote::ToTokens;
 use syn::{
 	Expr,
 	Stmt,
@@ -32,7 +34,7 @@ use syn::{
 };
 
 use crate::Eliminate::Options;
-use super::{Count, Eligible, Paren};
+use super::{Count, Eligible, Live, Paren};
 
 /// Remove every eligible binding from a parsed file, inner blocks first.
 pub fn Fn(AST:&mut syn::File, Options:&Options::Struct) -> bool {
@@ -111,6 +113,8 @@ fn Substitute(Stmts:&mut [Stmt], Target:&str, Replacement:&Expr) -> bool {
 		Substituted:false,
 
 		InOperandPosition:false,
+
+		InBorrowPosition:false,
 	};
 
 	for Statement in Stmts.iter_mut() {
@@ -142,6 +146,11 @@ struct Substitutor<'a> {
 	/// `?` base, an await base, a cast base or a reference base), which
 	/// decides whether the replacement is wrapped.
 	InOperandPosition:bool,
+
+	/// True when the current position borrows its value (a method receiver, a
+	/// field or index base, a reference base or a deref): an impure
+	/// replacement would be a temporary dropped before the borrow ends.
+	InBorrowPosition:bool,
 }
 
 impl<'a> VisitMut for Substitutor<'a> {
@@ -154,6 +163,12 @@ impl<'a> VisitMut for Substitutor<'a> {
 
 		match IsTargetIdentifier(Node, self.Target) {
 			true => {
+				match !super::Safe::Pure(self.Replacement) && self.InBorrowPosition {
+					true => return,
+
+					false => {},
+				}
+
 				*Node = match self.InOperandPosition
 					&& Paren::Need(self.Replacement)
 				{
@@ -199,21 +214,33 @@ impl<'a> VisitMut for Substitutor<'a> {
 			Expr::Unary(Unary) => {
 				let Saved = self.InOperandPosition;
 
+				let SavedBorrow = self.InBorrowPosition;
+
 				self.InOperandPosition = true;
+
+				self.InBorrowPosition = matches!(Unary.op, syn::UnOp::Deref(_));
 
 				self.visit_expr_mut(&mut Unary.expr);
 
 				self.InOperandPosition = Saved;
+
+				self.InBorrowPosition = SavedBorrow;
 			},
 
 			Expr::Reference(Reference) => {
 				let Saved = self.InOperandPosition;
 
+				let SavedBorrow = self.InBorrowPosition;
+
 				self.InOperandPosition = true;
+
+				self.InBorrowPosition = true;
 
 				self.visit_expr_mut(&mut Reference.expr);
 
 				self.InOperandPosition = Saved;
+
+				self.InBorrowPosition = SavedBorrow;
 			},
 
 			Expr::Try(Try) => {
@@ -249,21 +276,33 @@ impl<'a> VisitMut for Substitutor<'a> {
 			Expr::Field(Field) => {
 				let Saved = self.InOperandPosition;
 
+				let SavedBorrow = self.InBorrowPosition;
+
 				self.InOperandPosition = true;
+
+				self.InBorrowPosition = true;
 
 				self.visit_expr_mut(&mut Field.base);
 
 				self.InOperandPosition = Saved;
+
+				self.InBorrowPosition = SavedBorrow;
 			},
 
 			Expr::Index(Index) => {
 				let Saved = self.InOperandPosition;
 
+				let SavedBorrow = self.InBorrowPosition;
+
 				self.InOperandPosition = true;
+
+				self.InBorrowPosition = true;
 
 				self.visit_expr_mut(&mut Index.expr);
 
 				self.InOperandPosition = Saved;
+
+				self.InBorrowPosition = SavedBorrow;
 
 				match self.Substituted {
 					true => {},
@@ -293,6 +332,10 @@ impl<'a> VisitMut for Substitutor<'a> {
 					false => {
 						self.InOperandPosition = false;
 
+						let SavedBorrow = self.InBorrowPosition;
+
+						self.InBorrowPosition = false;
+
 						for Argument in &mut Call.args {
 							self.visit_expr_mut(Argument);
 
@@ -304,6 +347,8 @@ impl<'a> VisitMut for Substitutor<'a> {
 						}
 
 						self.InOperandPosition = Saved;
+
+						self.InBorrowPosition = SavedBorrow;
 					},
 				}
 			},
@@ -311,17 +356,27 @@ impl<'a> VisitMut for Substitutor<'a> {
 			Expr::MethodCall(Call) => {
 				let Saved = self.InOperandPosition;
 
+				let SavedBorrow = self.InBorrowPosition;
+
 				self.InOperandPosition = true;
+
+				self.InBorrowPosition = true;
 
 				self.visit_expr_mut(&mut Call.receiver);
 
 				self.InOperandPosition = Saved;
+
+				self.InBorrowPosition = SavedBorrow;
 
 				match self.Substituted {
 					true => {},
 
 					false => {
 						self.InOperandPosition = false;
+
+						let SavedBorrow = self.InBorrowPosition;
+
+						self.InBorrowPosition = false;
 
 						for Argument in &mut Call.args {
 							self.visit_expr_mut(Argument);
@@ -334,7 +389,29 @@ impl<'a> VisitMut for Substitutor<'a> {
 						}
 
 						self.InOperandPosition = Saved;
+
+						self.InBorrowPosition = SavedBorrow;
 					},
+				}
+			},
+
+			Expr::Macro(Mac) => {
+				match super::Find::Is_Quote(&Mac.mac) {
+					true => return,
+
+					false => {},
+				}
+
+				let mut Tokens = Mac.mac.tokens.clone();
+
+				match self.Substitute_Tokens(&mut Tokens) {
+					true => {
+						Mac.mac.tokens = Tokens;
+
+						self.Substituted = true;
+					},
+
+					false => {},
 				}
 			},
 
@@ -347,6 +424,40 @@ impl<'a> VisitMut for Substitutor<'a> {
 
 				self.InOperandPosition = Saved;
 			},
+		}
+	}
+
+	/// A macro invocation reads the target through its token stream, which the
+	/// AST visitor never walks: substitute the token and mark the pass done.
+	fn visit_stmt_mut(&mut self, Node:&mut Stmt) {
+		match self.Substituted {
+			true => return,
+
+			false => {},
+		}
+
+		match Node {
+			Stmt::Macro(Mac) => {
+				match super::Find::Is_Quote(&Mac.mac) {
+					true => return,
+
+					false => {},
+				}
+
+				let mut Tokens = Mac.mac.tokens.clone();
+
+				match self.Substitute_Tokens(&mut Tokens) {
+					true => {
+						Mac.mac.tokens = Tokens;
+
+						self.Substituted = true;
+					},
+
+					false => {},
+				}
+			},
+
+			_ => visit_mut::visit_stmt_mut(self, Node),
 		}
 	}
 
@@ -404,6 +515,121 @@ impl<'a> VisitMut for Substitutor<'a> {
 			true => {},
 
 			false => visit_mut::visit_expr_closure_mut(self, Node),
+		}
+	}
+}
+
+impl<'a> Substitutor<'a> {
+	/// Replace the target inside a macro token stream: an identifier token
+	/// becomes the initialiser, and a `{Name}` format capture inside a string
+	/// literal is renamed when the initialiser is a plain path or literal.
+	fn Substitute_Tokens(&self, Tokens:&mut TokenStream) -> bool {
+		let mut Out = TokenStream::new();
+
+		let mut Replaced = false;
+
+		for Tree in Tokens.clone() {
+			match Tree.clone() {
+				TokenTree::Ident(Identifier) => {
+					match Identifier == self.Target {
+						true => {
+							let Wrapped = match Paren::Need(self.Replacement) {
+								true => {
+									Expr::Paren(syn::ExprParen {
+										attrs:vec![],
+
+										paren_token:Default::default(),
+
+										expr:Box::new(self.Replacement.clone()),
+									})
+								},
+
+								false => self.Replacement.clone(),
+							};
+
+							Wrapped.to_tokens(&mut Out);
+
+							Replaced = true;
+						},
+
+						false => Tree.to_tokens(&mut Out),
+					}
+				},
+
+				TokenTree::Group(Original) => {
+					let mut Inner = Original.stream();
+
+					match self.Substitute_Tokens(&mut Inner) {
+						true => Replaced = true,
+
+						false => {},
+					}
+
+					let mut New = Group::new(Original.delimiter(), Inner);
+
+					New.set_span(Original.span());
+
+					New.to_tokens(&mut Out);
+				},
+
+				TokenTree::Literal(Literal) => {
+					let Text = Literal.to_string();
+
+					match Live::Captures(&Text, self.Target) {
+						true => {
+							match matches!(
+								self.Replacement,
+								Expr::Path(_) | Expr::Lit(_)
+							) {
+								true => {
+									let InitText = self
+										.Replacement
+										.to_token_stream()
+										.to_string();
+
+									let Renamed = Text
+										.replace(
+											&format!("{{{}}}", self.Target),
+											&format!("{{{InitText}}}"),
+										)
+										.replace(
+											&format!("{{{}:", self.Target),
+											&format!("{{{InitText}:"),
+										);
+
+									match Renamed
+										.parse::<proc_macro2::Literal>()
+									{
+										Ok(New) => {
+											New.to_tokens(&mut Out);
+
+											Replaced = true;
+										},
+
+										Err(_) => Tree.to_tokens(&mut Out),
+									}
+								},
+
+								false => Tree.to_tokens(&mut Out),
+							}
+						},
+
+						false => Tree.to_tokens(&mut Out),
+					}
+				},
+
+				_ => Tree.to_tokens(&mut Out),
+			}
+		}
+
+		match Replaced {
+			true => {
+				*Tokens = Out;
+
+				true
+			},
+
+			false => false,
 		}
 	}
 }

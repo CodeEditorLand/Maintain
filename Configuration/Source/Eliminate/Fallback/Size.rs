@@ -17,4 +17,4 @@
 //! - An unbounded default: an oversized initialiser stays a binding.
 
 /// The default maximum AST node count for an inlinable initialiser.
-pub const Const:usize = 100;
+pub const Const:usize = 1000;

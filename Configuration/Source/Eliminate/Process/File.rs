@@ -42,21 +42,36 @@ pub(super) fn Fn(
 )> {
 	let Source = fs::read_to_string(FilePath)?;
 
-	let (Transformed, Inlined) =
-		crate::Eliminate::Transform::Preserve::Counted(&Source, Options)
-			.map_err(|Cause| {
-				match Cause {
-					crate::Eliminate::Error::Enum::Parse { Source, .. } => {
-						crate::Eliminate::Error::Enum::Parse {
-							Path:FilePath.display().to_string(),
+	let Script = match FilePath.extension().and_then(|Each| Each.to_str()) {
+		Some("ts" | "tsx" | "mts" | "cts" | "js" | "jsx" | "mjs" | "cjs") => true,
 
-							Source,
-						}
-					},
+		_ => false,
+	};
 
-					Other => Other,
-				}
-			})?;
+	let (Transformed, Inlined) = match Script {
+		true => crate::Eliminate::TypeScript::Fn(
+			&Source,
+			&FilePath.display().to_string(),
+			Options,
+		)?,
+
+		false => {
+			crate::Eliminate::Transform::Preserve::Counted(&Source, Options)
+				.map_err(|Cause| {
+					match Cause {
+						crate::Eliminate::Error::Enum::Parse { Source, .. } => {
+							crate::Eliminate::Error::Enum::Parse {
+								Path:FilePath.display().to_string(),
+
+								Source,
+							}
+						},
+
+						Other => Other,
+					}
+				})?
+		},
+	};
 
 	let Rewritten = M!(Let_Some(Transformed, Rewritten, {
 		return Ok((crate::Eliminate::Stats::Struct::default(), None));

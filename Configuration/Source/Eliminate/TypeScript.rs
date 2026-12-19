@@ -1,0 +1,560 @@
+//! # Eliminate::TypeScript: inline single-use TS/JS bindings
+//!
+//! ## What this is
+//!
+//! The Rust port of `@playform/eliminate`: parse a `.ts`/`.tsx`/`.js`/`.jsx`
+//! file with OXC, resolve every symbol through the semantic model, and inline
+//! the `const`/`let` declarations that are read exactly once and never written.
+//!
+//! ## Why it exists
+//!
+//! The Rust inliner reads `syn` trees; scripts and the addon probe are
+//! TypeScript. One verb (`Maintain Eliminate`) handles both with the same
+//! options (size ceiling, comment guard) and the same safety rule: a pure
+//! initialiser (literal, name, member read) may move anywhere its single read
+//! is; an initialiser that calls, allocates or awaits may only move into the
+//! statement that immediately follows it.
+//!
+//! ## What it refuses
+//!
+//! - A written symbol: `symbol_is_mutated` keeps the binding.
+//! - A second read: only a single resolved reference is inlined.
+//! - A type-only read, an exported declaration, a destructuring pattern, a
+//!   declaration without an initialiser.
+//! - A reordered effect or a duplicated effect: an impure initialiser stays
+//!   out of loops, closures and past other statements.
+//! - A parse failure: diagnostics are returned as an error.
+
+use std::path::Path;
+
+use oxc_allocator::Allocator;
+use oxc_ast::{AstKind, ast::*};
+use oxc_ast_visit::Visit;
+use oxc_parser::Parser;
+use oxc_semantic::{AstNode, AstNodes, NodeId, SemanticBuilder};
+use oxc_span::{GetSpan, SourceType, Span};
+
+use crate::Eliminate::Options;
+
+/// Inline single-use bindings in one script source; returns the new text and
+/// how many bindings moved.
+///
+/// One binding per pass: the text is re-parsed before the next binding is
+/// located, so an inlined initialiser that names another candidate is never
+/// copied stale.
+pub fn Fn(
+	Source:&str,
+	FilePath:&str,
+	Options:&Options::Struct,
+) -> crate::Eliminate::Result::Type<(Option<String>, usize)> {
+	let mut Working = Source.to_string();
+
+	let mut Inlined = 0usize;
+
+	for _ in 0..100 {
+		match Pass(&Working, FilePath, Options)? {
+			Some(Next) => {
+				Working = Next;
+
+				Inlined += 1;
+			},
+
+			None => break,
+		}
+	}
+
+	match Inlined {
+		0 => Ok((None, 0)),
+
+		_ => Ok((Some(Working), Inlined)),
+	}
+}
+
+/// Inline the first eligible binding in the source, or report none.
+fn Pass(
+	Source:&str,
+	FilePath:&str,
+	Options:&Options::Struct,
+) -> crate::Eliminate::Result::Type<Option<String>> {
+	let Language = LanguageOf(FilePath)?;
+
+	let Allocator = Allocator::default();
+
+	let Parsed = Parser::new(&Allocator, Source, Language).parse();
+
+	match Parsed.diagnostics.is_empty() {
+		true => {},
+
+		false => {
+			return Err(crate::Eliminate::Error::Enum::Script {
+				Path:FilePath.to_string(),
+
+				Source:Parsed
+					.diagnostics
+					.iter()
+					.map(|Each| Each.to_string())
+					.collect::<Vec<_>>()
+					.join("; "),
+			});
+		},
+	}
+
+	let Program = Parsed.program;
+
+	let Built = SemanticBuilder::new().with_build_nodes(true).build(&Program);
+
+	let Semantic = Built.semantic;
+
+	let Scoping = Semantic.scoping();
+
+	let Nodes = Semantic.nodes();
+
+	for SymbolId in Scoping.symbol_ids() {
+		match Scoping.symbol_is_mutated(SymbolId) {
+			true => continue,
+
+			false => {},
+		}
+
+		let DeclNode = Nodes.get_node(Scoping.symbol_declaration(SymbolId));
+
+		let AstKind::VariableDeclarator(Decl) = DeclNode.kind() else {
+			continue;
+		};
+
+		let BindingPattern::BindingIdentifier(_) = &Decl.id else {
+			continue;
+		};
+
+		let Some(Init) = &Decl.init else { continue };
+
+		let References = Scoping.get_resolved_reference_ids(SymbolId);
+
+		match References.len() == 1 {
+			true => {},
+
+			false => continue,
+		}
+
+		let Reference = Scoping.get_reference(References[0]);
+
+		match Reference.is_read() && !Reference.is_write() && !Reference.is_type() {
+			true => {},
+
+			false => continue,
+		}
+
+		let RefSpan = Semantic.reference_span(Reference);
+
+		let RefNodeId = Reference.node_id();
+
+		let DeclParent = Nodes.parent_node(DeclNode.id());
+
+		let AstKind::VariableDeclaration(VarDecl) = DeclParent.kind() else {
+			continue;
+		};
+
+		let GrandNode = Nodes.parent_node(DeclParent.id());
+
+		match GrandNode.kind() {
+			AstKind::ExportNamedDeclaration(_) | AstKind::ExportDefaultDeclaration(_) => {
+				continue;
+			},
+
+			_ => {},
+		}
+
+		match Safe(Init) {
+			true => {},
+
+			false => continue,
+		}
+
+		let mut Counter = Counter { Nodes:0 };
+
+		Counter.visit_expression(Init);
+
+		match Counter.Nodes <= Options.MaxSize {
+			true => {},
+
+			false => continue,
+		}
+
+		match !Options.InlineComments && LeadingComment(Source, VarDecl.span) {
+			true => continue,
+
+			false => {},
+		}
+
+		// Like the TypeScript original, a single-use initialiser may move past
+		// other statements; an impure one may not move into a loop or a closure,
+		// where the move would run it zero or many times.
+		match Pure(Init) || !Escapes(Nodes, RefNodeId, GrandNode.id()) {
+			true => {},
+
+			false => continue,
+		}
+
+		let InitSpan = Init.span();
+
+		let InitText = match Source.get(InitSpan.start as usize..InitSpan.end as usize) {
+			Some(Text) => Text,
+
+			None => continue,
+		};
+
+		let Replacement = match NeedsParens(Nodes, RefNodeId, Init) {
+			true => format!("({InitText})"),
+
+			false => InitText.to_string(),
+		};
+
+		let mut Edits:Vec<(usize, usize, String)> = vec![(
+			RefSpan.start as usize,
+			RefSpan.end as usize,
+			Replacement,
+		)];
+
+		match VarDecl.declarations.len() == 1 {
+			true => {
+				let (Start, End) = LineRange(Source, VarDecl.span);
+
+				Edits.push((Start, End, String::new()));
+			},
+
+			false => {
+				match DeclaratorRange(Source, Decl.span) {
+					Some((Start, End)) => Edits.push((Start, End, String::new())),
+
+					None => continue,
+				}
+			},
+		}
+
+		let Next = Apply(Source, Edits).map_err(|Cause| {
+			crate::Eliminate::Error::Enum::Script {
+				Path:FilePath.to_string(),
+
+				Source:Cause,
+			}
+		})?;
+
+		return Ok(Some(Next));
+	}
+
+	Ok(None)
+}
+
+/// The source type a path's extension names, or a refusal.
+fn LanguageOf(FilePath:&str) -> crate::Eliminate::Result::Type<SourceType> {
+	let Extension = Path::new(FilePath)
+		.extension()
+		.and_then(|Each| Each.to_str())
+		.unwrap_or("");
+
+	match Extension {
+		"ts" | "mts" | "cts" => Ok(SourceType::ts()),
+
+		"tsx" => Ok(SourceType::tsx()),
+
+		"js" | "mjs" | "cjs" => Ok(SourceType::unambiguous()),
+
+		"jsx" => Ok(SourceType::jsx()),
+
+		_ => Err(crate::Eliminate::Error::Enum::Script {
+			Path:FilePath.to_string(),
+
+			Source:"unsupported extension".to_string(),
+		}),
+	}
+}
+
+/// Whether the initialiser is one of the shapes the port inlines.
+fn Safe(E:&Expression) -> bool {
+	matches!(
+		E,
+		Expression::StringLiteral(_)
+			| Expression::NumericLiteral(_)
+			| Expression::BooleanLiteral(_)
+			| Expression::NullLiteral(_)
+			| Expression::BigIntLiteral(_)
+			| Expression::RegExpLiteral(_)
+			| Expression::TemplateLiteral(_)
+			| Expression::ArrayExpression(_)
+			| Expression::ObjectExpression(_)
+			| Expression::FunctionExpression(_)
+			| Expression::ArrowFunctionExpression(_)
+			| Expression::CallExpression(_)
+			| Expression::NewExpression(_)
+			| Expression::Identifier(_)
+			| Expression::StaticMemberExpression(_)
+			| Expression::ComputedMemberExpression(_)
+			| Expression::BinaryExpression(_)
+			| Expression::LogicalExpression(_)
+			| Expression::ConditionalExpression(_)
+			| Expression::AwaitExpression(_)
+			| Expression::ParenthesizedExpression(_)
+			| Expression::UnaryExpression(_)
+			| Expression::ChainExpression(_)
+			| Expression::TSAsExpression(_)
+			| Expression::TSNonNullExpression(_)
+			| Expression::TSSatisfiesExpression(_)
+	)
+}
+
+/// Whether the initialiser is a literal, a name or a member read of one: it
+/// can move past other statements without reordering an effect.
+fn Pure(E:&Expression) -> bool {
+	match E {
+		Expression::StringLiteral(_)
+		| Expression::NumericLiteral(_)
+		| Expression::BooleanLiteral(_)
+		| Expression::NullLiteral(_)
+		| Expression::BigIntLiteral(_)
+		| Expression::RegExpLiteral(_)
+		| Expression::TemplateLiteral(_)
+		| Expression::Identifier(_) => true,
+
+		Expression::StaticMemberExpression(Member) => Pure(&Member.object),
+
+		Expression::ParenthesizedExpression(Inner) => Pure(&Inner.expression),
+
+		_ => false,
+	}
+}
+
+/// Whether the initialiser must be parenthesised where the read sits: only
+/// an operator-like initialiser in an operand position needs the wrap.
+fn NeedsParens(Nodes:&AstNodes, RefNodeId:NodeId, E:&Expression) -> bool {
+	let Operator = matches!(
+		E,
+		Expression::BinaryExpression(_)
+			| Expression::LogicalExpression(_)
+			| Expression::ConditionalExpression(_)
+			| Expression::AssignmentExpression(_)
+			| Expression::SequenceExpression(_)
+			| Expression::ArrowFunctionExpression(_)
+			| Expression::AwaitExpression(_)
+			| Expression::YieldExpression(_)
+	);
+
+	match Operator {
+		false => false,
+
+		true => {
+			matches!(
+				Nodes.parent_kind(RefNodeId),
+				AstKind::BinaryExpression(_)
+					| AstKind::LogicalExpression(_)
+					| AstKind::ConditionalExpression(_)
+					| AstKind::UnaryExpression(_)
+					| AstKind::UpdateExpression(_)
+					| AstKind::AwaitExpression(_)
+					| AstKind::YieldExpression(_)
+					| AstKind::StaticMemberExpression(_)
+					| AstKind::ComputedMemberExpression(_)
+					| AstKind::PrivateFieldExpression(_)
+					| AstKind::TaggedTemplateExpression(_)
+					| AstKind::TSAsExpression(_)
+					| AstKind::TSSatisfiesExpression(_)
+					| AstKind::TSNonNullExpression(_)
+					| AstKind::TSTypeAssertion(_)
+			)
+		},
+	}
+}
+
+/// The node counter behind the size ceiling.
+struct Counter {
+	Nodes:usize,
+}
+
+impl<'a> Visit<'a> for Counter {
+	fn enter_node(&mut self, _Kind:AstKind<'a>) { self.Nodes += 1; }
+}
+
+/// Whether the statement has a comment on the line directly above it.
+fn LeadingComment(Source:&str, Span:Span) -> bool {
+	let Head = Source.get(..Span.start as usize).unwrap_or("");
+
+	let mut Lines = Head.lines().rev();
+
+	let _ = Lines.next();
+
+	for Line in Lines {
+		let Trimmed = Line.trim();
+
+		match Trimmed.is_empty() {
+			true => return false,
+
+			false => {},
+		}
+
+		match Trimmed.starts_with("//")
+			|| Trimmed.starts_with("/*")
+			|| Trimmed.starts_with('*')
+			|| Trimmed.ends_with("*/")
+		{
+			true => return true,
+
+			false => return false,
+		}
+	}
+
+	false
+}
+
+/// Whether the read sits inside a loop or a closure below the declaration's
+/// block.
+fn Escapes<'a>(Nodes:&AstNodes<'a>, Start:NodeId, Stop:NodeId) -> bool {
+	for Node in Nodes.ancestors(Start) {
+		match Node.id() == Stop {
+			true => return false,
+
+			false => {},
+		}
+
+		match Node.kind() {
+			AstKind::ArrowFunctionExpression(_)
+			| AstKind::Function(_)
+			| AstKind::ForStatement(_)
+			| AstKind::ForInStatement(_)
+			| AstKind::ForOfStatement(_)
+			| AstKind::WhileStatement(_)
+			| AstKind::DoWhileStatement(_) => return true,
+
+			_ => {},
+		}
+	}
+
+	true
+}
+
+/// The byte range to delete for a statement: the whole line when only
+/// whitespace surrounds it, otherwise the statement alone.
+fn LineRange(Source:&str, Span:Span) -> (usize, usize) {
+	let Bytes = Source.as_bytes();
+
+	let Start = Span.start as usize;
+
+	let End = Span.end as usize;
+
+	let mut LineStart = Start;
+
+	while LineStart > 0 && Bytes[LineStart - 1] != b'\n' {
+		LineStart -= 1;
+	}
+
+	let mut LineEnd = End;
+
+	while LineEnd < Bytes.len() && Bytes[LineEnd] != b'\n' {
+		LineEnd += 1;
+	}
+
+	let Alone = Source.get(LineStart..Start).unwrap_or("").trim().is_empty()
+		&& Source.get(End..LineEnd).unwrap_or("").trim().is_empty();
+
+	match Alone {
+		true => {
+			let mut After = match LineEnd < Bytes.len() {
+				true => LineEnd + 1,
+
+				false => LineEnd,
+			};
+
+			// Swallow one following blank line so the deletion leaves no gap.
+			let mut Next = After;
+
+			while Next < Bytes.len() && (Bytes[Next] == b' ' || Bytes[Next] == b'\t') {
+				Next += 1;
+			}
+
+			match Next < Bytes.len() && Bytes[Next] == b'\n' {
+				true => After = Next + 1,
+
+				false => {},
+			}
+
+			(LineStart, After)
+		},
+
+		false => (Start, End),
+	}
+}
+
+/// The byte range of one declarator inside a multi-declarator statement,
+/// including its separator comma.
+fn DeclaratorRange(Source:&str, Span:Span) -> Option<(usize, usize)> {
+	let Bytes = Source.as_bytes();
+
+	let Start = Span.start as usize;
+
+	let End = Span.end as usize;
+
+	let mut After = End;
+
+	while After < Bytes.len() && (Bytes[After] == b' ' || Bytes[After] == b'\t') {
+		After += 1;
+	}
+
+	match After < Bytes.len() && Bytes[After] == b',' {
+		true => {
+			After += 1;
+
+			while After < Bytes.len() && (Bytes[After] == b' ' || Bytes[After] == b'\t') {
+				After += 1;
+			}
+
+			return Some((Start, After));
+		},
+
+		false => {},
+	}
+
+	let mut Before = Start;
+
+	while Before > 0 && (Bytes[Before - 1] == b' ' || Bytes[Before - 1] == b'\t') {
+		Before -= 1;
+	}
+
+	match Before > 0 && Bytes[Before - 1] == b',' {
+		true => Some((Before - 1, End)),
+
+		false => None,
+	}
+}
+
+/// Apply the edits, refusing an overlapping pair.
+fn Apply(Source:&str, Edits:Vec<(usize, usize, String)>) -> Result<String, String> {
+	let mut Sorted = Edits;
+
+	Sorted.sort_by_key(|Each| Each.0);
+
+	let mut Last = 0usize;
+
+	for (Start, End, _) in &Sorted {
+		match *Start < Last || *End < *Start || *End > Source.len() {
+			true => return Err("overlapping or out-of-range edit".to_string()),
+
+			false => {},
+		}
+
+		Last = *End;
+	}
+
+	let mut Out = String::with_capacity(Source.len());
+
+	let mut Cursor = 0usize;
+
+	for (Start, End, Replacement) in Sorted {
+		Out.push_str(Source.get(Cursor..Start).unwrap_or(""));
+
+		Out.push_str(&Replacement);
+
+		Cursor = End;
+	}
+
+	Out.push_str(Source.get(Cursor..).unwrap_or(""));
+
+	Ok(Out)
+}

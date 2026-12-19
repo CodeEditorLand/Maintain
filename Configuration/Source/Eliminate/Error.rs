@@ -30,6 +30,10 @@ pub enum Enum {
 	#[error("Parse error in {Path}: {Source}")]
 	Parse { Path:String, Source:syn::Error },
 
+	/// A script file did not parse, or carries no supported extension.
+	#[error("Parse error in {Path}: {Source}")]
+	Script { Path:String, Source:String },
+
 	/// A glob pattern did not compile.
 	///
 	/// Two tokens because the failure is the pattern, not the glob library;

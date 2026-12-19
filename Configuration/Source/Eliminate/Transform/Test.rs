@@ -71,28 +71,37 @@ fn ChainInline() {
 
 #[test]
 fn BinaryExprParens() {
-	AssertUnchanged("fn f() { let X = A + B; let _ = Y * X; }");
+	AssertEliminates(
+		"fn f() { let X = A + B; let _ = Y * X; }",
+		"fn f() { let _ = Y * (A + B); }",
+	);
 }
 
 #[test]
 fn BinaryExprNoParensInFnArg() {
-	AssertUnchanged("fn f() { let X = A + B; foo(X); }");
+	AssertEliminates(
+		"fn f() { let X = A + B; foo(X); }",
+		"fn f() { foo(A + B); }",
+	);
 }
 
 #[test]
 fn QuestionMarkInlined() {
-	AssertUnchanged(concat!(
-		"async fn f() -> Result<(), E> { let X = foo()",
-		".map_err(|e| e)?; bar(X); Ok(()) }"
-	));
+	AssertEliminates(
+		"async fn f() -> Result<(), E> { let X = foo().map_err(|e| e)?; bar(X); Ok(()) }",
+		"async fn f() -> Result<(), E> { bar(foo().map_err(|e| e)?); Ok(()) }",
+	);
 }
 
 #[test]
 fn InlineIntoJSONMacro() {
-	AssertUnchanged(
+	AssertEliminates(
 		r#"fn f() {
 			let DataString = compute_data();
 			emit(json!({ "data": DataString }));
+		}"#,
+		r#"fn f() {
+			emit(json!({ "data": compute_data() }));
 		}"#,
 	);
 }
@@ -212,7 +221,7 @@ fn SectionDisplayCloneKeptWhenOriginalMovedFirst() {
 /// When the original is not moved, the clone helper is inlined normally.
 #[test]
 fn DisplayCloneInlinedWhenOriginalNotMoved() {
-	AssertUnchanged(
+	AssertEliminates(
 		r#"
 			pub async fn log_path(path: String) -> Result<(), E> {
 				let path_display = path.clone();
@@ -222,12 +231,19 @@ fn DisplayCloneInlinedWhenOriginalNotMoved() {
 				Ok(())
 			}
 		"#,
+		r#"
+			pub async fn log_path(path: String) -> Result<(), E> {
+				devlog!("{}", path.clone());
+
+				Ok(())
+			}
+		"#,
 	);
 }
 
 #[test]
 fn URLPatternInlined() {
-	AssertUnchanged(
+	AssertEliminates(
 		r#"
 		pub async fn Fn(
 			Service: &CocoonServiceImpl,
@@ -256,6 +272,33 @@ fn URLPatternInlined() {
 		}
 
 	"#,
+		r#"
+		pub async fn Fn(
+			Service: &CocoonServiceImpl,
+
+			Request: ProvideCodeLensesRequest,
+		) -> Result<Response<ProvideCodeLensesResponse>, Status> {
+			match Service.environment.ProvideCodeLenses(
+				URL::parse(
+					Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or("")
+				)
+				.map_err(|E| Status::invalid_argument(
+					format!("Invalid URI: {}", E)
+				))?
+			).await {
+				Ok(_) => Ok(Response::new(
+					ProvideCodeLensesResponse::default(),
+				)),
+
+				Err(Error) => Err(Status::internal(format!(
+					"Code lenses failed: {}",
+
+					Error
+				))),
+			}
+		}
+
+	"#,
 	);
 }
 
@@ -267,9 +310,14 @@ fn MultiUseKept() {
 #[test]
 fn MutKept() { AssertUnchanged("fn f() { let mut X = 5; X += 1; g(X); }"); }
 
+/// The closure value itself is single-use and inlines; the binding it
+/// captures (`X = heavy()`) is not moved into the closure body.
 #[test]
 fn ClosureCaptureKept() {
-	AssertUnchanged("fn f() { let X = heavy(); let F = move || X; call(F); }");
+	AssertEliminates(
+		"fn f() { let X = heavy(); let F = move || X; call(F); }",
+		"fn f() { let X = heavy(); call(move || X); }",
+	);
 }
 
 #[test]
