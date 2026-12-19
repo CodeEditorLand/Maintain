@@ -1,35 +1,33 @@
 //! # Repository::Configure: the `Source` remote, spelled one way
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `Configure` operation: every repository's fork remote resolved,
-//! normalised to `ssh://git@github.com/<owner>/<repo>.git`, and registered as
-//! `Source` - with a stray `origin` removed, since `origin` is not a name this
-//! tree uses - and the publishing defaults pointed at it: `remote.pushDefault`
-//! plus a `Current` and an `Integration` branch that track the fork.
+//! - `Fn(Root, Whole, DryRun) -> Type<()>`: for every repository in
+//!   `Scope::Fn`, resolves the URL from `Source` or `origin` (`Held::Fn`),
+//!   normalises it (`URL::Normalise::Fn`, falling back to trimmed text), names
+//!   it `Source` when `Owns::Fn` says ours else `Parent`, removes `origin`,
+//!   sets the remote URL, writes publishing defaults with `Adopt::Fn`, and adds
+//!   `Parent` from cached `Parent.Owner`/`Parent.Name` when absent.
+//! - `MUST NOT` rename `origin` to `Source` when the owner is not ours
+//!   (mechanism: `Owns::Fn` decides `Name`).
+//! - `MUST NOT` write when `DryRun` is true (mechanism: `if DryRun { continue; }`
+//!   and `if !DryRun`).
+//! - Counts a repository whose target remote already holds the canonical URL
+//!   and has no `origin` as clean and never touches it (mechanism:
+//!   `Canonical && !HasOrigin`).
+//! - Refuses to invent a `Parent`: it reports an existing one, or adds one only
+//!   from cached `Parent.Owner`/`Parent.Name` (mechanism: `match Cached`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Port of `Maintain/Fn/Configure/Remote.sh`. The script resolved the fork URL
-//! from `Source` or `origin`, rewrote the scp-style `git@github.com:` spelling
-//! into the `ssh://` one, deleted `origin`, and re-added `Source`. Doing it in
-//! the crate means the same normalisation runs over the whole tree from one
-//! verb, and a repository that is already correct is reported rather than
-//! rewritten.
+//! - Does not report a repository whose handle cannot be opened; it is skipped
+//!   (mechanism: `continue` on `Handle::Fn` error).
+//! - Does not skip a repository with no `Source` or `origin`; it reports it and
+//!   continues.
+//! - Does not guarantee `Adopt` succeeds; it warns `"pushDefault not written"`.
 //!
-//! ## What it refuses
-//!
-//! - An invented upstream: `Parent` is a fact about a fork's parent, and this
-//!   verb does not guess it. A `Parent` that exists is reported, one that does
-//!   not is reported as absent - the mapping that would supply it is a cache
-//!   this crate does not have yet.
-//! - A repository with neither remote: reported and skipped, because there is
-//!   nothing to resolve a fork URL from.
-//! - A write on `--DryRun`: the plan is printed and nothing changes.
-//! - A silent rewrite: a repository whose `Source` already holds the canonical
-//!   URL and which has no `origin` is counted as clean and never touched.
-//!
-//! Schema index: `Configure` declares the operation and its three relations.
+//! Because: a vendored upstream (`rollup/rollup`, `tc39/test262`) is not ours,
+//! so the owner decides whether the remote is named `Source` or `Parent`.
 
 use std::path::Path;
 

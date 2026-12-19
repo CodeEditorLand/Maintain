@@ -1,20 +1,20 @@
-//! # Policy::Fallback::ExpandVersion
+//! # Policy::Fallback::ExpandVersion: the default range expansion
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The default Land uses for whether a requirement is widened first.
+//! - `Const`: `true`, the default for `cargo.expandVersions`: whether a
+//!   requirement is widened to the locked version before it is rewritten.
+//! - `MUST` be the one default for that key: `Policy::Load::Base` reads it when
+//!   `Policy.json` omits the key.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `Policy.json` is allowed to be partial, so every key it omits must still
-//! resolve to the value Land has always behaved with. One file per default
-//! keeps the value and the reason beside each other.
+//! - Does not name a dependency version: a version is a decision, never a
+//!   default.
 //!
-//! ## What it refuses
-//!
-//! - A second default site: a verb that writes the value itself has moved a
-//!   default out of this family.
-//! - A dependency version: a version is a decision, never a default.
+//! Because: `Policy.json` is allowed to be partial, so an omitted key must
+//! still resolve to the value Land has always used.
 
-/// Whether a requirement is widened before it is rewritten.
+/// Whether a requirement is widened to the locked version before it is
+/// rewritten.
 pub const Const:bool = true;

@@ -1,20 +1,19 @@
-//! # Policy::Fallback::Mode
+//! # Policy::Fallback::Mode: the default mode
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The default Land uses for the pass that runs by default.
+//! - `Const`: `Mode::Enum::Defined`, the default for `mode`: the pass that runs
+//!   when the file names no mode.
+//! - `MUST` be the one default for that key: `Policy::Load::Base` reads it when
+//!   `Policy.json` omits the key.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `Policy.json` is allowed to be partial, so every key it omits must still
-//! resolve to the value Land has always behaved with. One file per default
-//! keeps the value and the reason beside each other.
+//! - Does not name a dependency version: a version is a decision, never a
+//!   default.
 //!
-//! ## What it refuses
-//!
-//! - A second default site: a verb that writes the value itself has moved a
-//!   default out of this family.
-//! - A dependency version: a version is a decision, never a default.
+//! Because: `Policy.json` is allowed to be partial, so an omitted key must
+//! still resolve to the value Land has always used.
 
 use crate::Policy::Mode::Enum;
 

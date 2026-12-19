@@ -1,33 +1,25 @@
 //! # Repository::CommitGraph: write the commit-graph cache
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `git commit-graph write --reachable --changed-paths`, run once per
-//! repository through the command seam.
+//! - `Fn(Target, DryRun) -> Type<String>`: on `DryRun` returns `"would run git
+//!   commit-graph write --reachable"`; otherwise runs `git commit-graph write
+//!   --reachable --changed-paths` in `Target.Path` through
+//!   `Runtime::Command::Run::Fn` and returns `Outcome::Fn("commit-graph write",
+//!   &Done)`.
+//! - `MUST NOT` write when `DryRun` is true (mechanism: early return before
+//!   `Command::Run::Fn`).
+//! - `MUST` route the call through `Runtime::Command` (mechanism: the seam call
+//!   is the whole body).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The commit-graph file is a binary index of ancestry that `git log`,
-//! `git merge-base` and every reachability query read instead of walking the
-//! object store. Writing it turns a deep history from a traversal into a
-//! lookup, and recording the paths each commit changed speeds up the
-//! history of a single file as well.
+//! - Does not handle a command failure itself; an error from
+//!   `Runtime::Command::Run::Fn` propagates to the caller.
+//! - Does not use libgit2; `git` is the producer for the on-disk format.
 //!
-//! ## Status
-//!
-//! The write is `git commit-graph write --reachable --changed-paths`,
-//! through `Runtime::Command`. libgit2 has no producer for the on-disk
-//! format: `git_revwalk` traverses ancestry and `git_graph_ahead_behind`
-//! answers one question about it, but neither writes the file. The module
-//! retires when libgit2 exposes a commit-graph writer.
-//!
-//! ## What it refuses
-//!
-//! - A silent shell-out: the seam call is the whole body, and this doc names
-//!   what would retire it.
-//! - A failure that stops the tree: a submodule with no pack file yet is
-//!   reported per repository, not fatal.
-//! - A write on a plan: `DryRun` returns before the seam is reached.
+//! Because: libgit2 has no producer for the commit-graph file, so the write
+//! shells out through the command seam.
 
 use crate::Runtime::Error::Result::Type;
 

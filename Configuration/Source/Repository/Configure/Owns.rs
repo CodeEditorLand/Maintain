@@ -1,24 +1,19 @@
 //! # Repository::Configure::Owns: whether a canonical URL is one of ours
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The predicate that decides whether a normalised GitHub URL belongs to an
-//! organisation of this tree, so `Configure` names the remote `Source`; any
-//! other owner is somebody else's repository and is named `Parent`.
+//! - `Fn(URL) -> bool`: true when `URL` starts with `ssh://git@github.com/`
+//!   and its owner segment ends with `CodeEditorLand`.
+//! - `MUST NOT` match a non-canonical URL or a vendored owner (mechanism:
+//!   `strip_prefix` and the suffix test).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The shell script this verb ports renamed `origin` to `Source`
-//! unconditionally, which mislabels a vendored upstream (`rollup/rollup`,
-//! `tc39/test262`) as ours. The owner is the only fact that separates the
-//! two, and it is one suffix test.
+//! - Does not normalise the URL; the caller passes a canonical one.
+//! - Does not verify that the repository exists.
 //!
-//! ## What it refuses
-//!
-//! - A non-canonical URL: `false`, because the caller has already normalised it
-//!   and a different spelling is not a fork of ours.
-//!
-//! Implementation detail: `Fn` is the only function here.
+//! Because: the owner is the only fact that separates a fork of ours from a
+//! vendored upstream such as `rollup/rollup` or `tc39/test262`.
 
 /// Whether a canonical URL points at one of our own organisations.
 pub fn Fn(URL:&str) -> bool {

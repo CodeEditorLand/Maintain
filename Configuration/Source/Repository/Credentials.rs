@@ -1,27 +1,21 @@
 //! # Repository::Credentials: the SSH agent every remote call uses
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One `RemoteCallbacks` builder: when the transport offers an SSH key, ask
-//! the agent; otherwise fall back to libgit2's default credentials.
+//! - `Fn() -> git2::RemoteCallbacks<'static>`: builds callbacks whose
+//!   credentials callback asks the SSH agent when `SSH_KEY` is allowed, and
+//!   otherwise falls back to `git2::Cred::default()`.
+//! - `MUST` never read a terminal or name a key file (mechanism: only
+//!   `Cred::ssh_key_from_agent` and `Cred::default`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Every network call in this crate - fetch, push, the pin's `ls-remote` -
-//! goes through libgit2, and libgit2's default callbacks carry no SSH key.
-//! The first push over `ssh://` failed with `authentication required but no
-//! callback set; class=Ssh (23); code=Auth (-16)`. One builder means every
-//! call presents the agent's key, and a fetch cannot work where a push does
-//! not.
+//! - Does not prompt for a password; authentication fails if the agent cannot
+//!   answer.
+//! - Does not choose a username beyond the offered one, defaulting to `"git"`.
 //!
-//! ## What it refuses
-//!
-//! - A password prompt: the agent answers, or the call fails; nothing here
-//!   reads a terminal.
-//! - A key file: the agent is the one holder of the key, so no path is named
-//!   here.
-//!
-//! Implementation detail: `Fn` is the only function here.
+//! Because: libgit2's default callbacks carry no SSH key, so every network call
+//! needs the agent's key presented.
 
 /// The SSH-agent callbacks every remote call uses.
 pub fn Fn() -> git2::RemoteCallbacks<'static> {

@@ -1,20 +1,21 @@
-//! # Policy::Fallback::Version
+//! # Policy::Fallback::Version: the default policy format version
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The default Land uses for the policy format version.
+//! - `Const`: `1`, the default for `version`: the policy format version this
+//!   build understands.
+//! - `MUST` be the one default for that key: `Policy::Load::Base` reads it when
+//!   `Policy.json` omits the key.
+//! - `MUST` be the version `Policy::Schema::Pin` writes into the schema as the
+//!   `version` constant (mechanism: `Policy::Schema::Text`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `Policy.json` is allowed to be partial, so every key it omits must still
-//! resolve to the value Land has always behaved with. One file per default
-//! keeps the value and the reason beside each other.
+//! - Does not name a dependency version: a version is a decision, never a
+//!   default.
 //!
-//! ## What it refuses
-//!
-//! - A second default site: a verb that writes the value itself has moved a
-//!   default out of this family.
-//! - A dependency version: a version is a decision, never a default.
+//! Because: `Policy.json` is allowed to be partial, so an omitted key must
+//! still resolve to the value Land has always used.
 
 /// The policy format version this build understands.
 pub const Const:u32 = 1;

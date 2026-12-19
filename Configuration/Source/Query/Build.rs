@@ -1,28 +1,22 @@
 //! # Query::Build: the build key, as a tracked query
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One tracked function: the build key of one input record, derived by the same
-//! `Identity::Fingerprint` the bootstrap build script calls, and returned as a
-//! `Digest` rather than as text.
+//! - `Fn(Database, Input) -> Digest::Type`: the tracked build key of one input
+//!   record, computed by `Identity::Fingerprint::Fn(Input.Record(Database))`.
+//! - `MUST` equal the pure `Identity::Fingerprint` result for the same record
+//!   (mechanism: the same function call).
+//! - Refuses its own hashing, a stored result, a projection and a string key
+//!   (mechanism: `Digest::Type` return and a single call to the kernel).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! This is the seam the two architectures share. The pure path calls the kernel
-//! directly and the query path calls it through Salsa, and because both call
-//! the same function the keys are equal by construction - which a test asserts
-//! rather than assumes.
+//! - Does not cache to disk; a fresh database recomputes and must agree.
+//! - Does not render the digest as console text; `Identity::Render` owns that.
+//! - Does not answer for a projection; it covers the whole record.
 //!
-//! ## What it refuses
-//!
-//! - Its own hashing: the key is `Identity::Fingerprint::Fn`, never a second
-//!   implementation.
-//! - A stored result: nothing is cached to disk, so a fresh database recomputes
-//!   and must agree.
-//! - A projection: this query answers for the whole record; the console string
-//!   is a rendering and lives in `Identity::Render`.
-//! - A string key: a `Digest` cannot be a truncated or malformed one, so the
-//!   query cannot memoise something the kernel would refuse.
+//! Because: the pure path and the query path share one kernel call, so the keys
+//! are equal by construction rather than by assumption.
 
 /// The build key of one record.
 #[salsa::tracked]

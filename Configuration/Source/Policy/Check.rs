@@ -1,27 +1,29 @@
 //! # Policy::Check: the policy file against its own schema
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The validator: `Policy.json` walked against the schema generated from the
-//! `Policy` structs, with the first violation named by its JSON path.
+//! - `Fn(<Document>) -> Type<()>`: walk one parsed policy document against the
+//!   schema embedded in `Policy::Schema::Embedded` and return the first
+//!   violation, prefixed with its JSON path.
+//! - `MUST` refuse an unknown key at any depth: a property the schema does not
+//!   name fails when the object is closed (mechanism: `Result` from `Walk`).
+//! - `MUST` refuse a wrong type, a value outside an `enum`, a value not equal
+//!   to a `const`, and a `oneOf` that does not match exactly one branch
+//!   (mechanism: `Result` from `Walk`).
+//! - `MUST NOT` carry a second schema: the document is read from
+//!   `Policy::Schema::Embedded`, never from a copy beside this module.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The schema is derived from the types and shipped in the binary, but the
-//! loader used to enforce only a hand-written list of eleven top-level keys -
-//! so a misspelled key inside `cargo`, `npm` or `registry` was silently
-//! dropped by serde while the file's own description claimed it was validated.
-//! Walking the document against the schema makes that claim true, and it
-//! retires the second list: the schema already says which keys exist and that
-//! every object is closed.
+//! - Enforces only `$ref`, `oneOf`, `const`, `enum`, `type`, `properties`,
+//!   `additionalProperties` and `items`; every other schema keyword is ignored,
+//!   and an unrecognised `type` name matches every value.
+//! - Does not enforce `minimum` or `format`: the generated schema constrains
+//!   `Concurrency` and `Timeout` with `minimum: 0`, and the `u32`/`u64` type
+//!   rejects a negative value only when `Policy::Load` deserializes.
 //!
-//! ## What it refuses
-//!
-//! - An unknown key: a property the schema does not name fails, at any depth.
-//! - A wrong type, enum or constant: reported with the path that carries it.
-//! - A silent pass: the first violation is an error, not a warning.
-//! - A second schema: the document comes from `Policy::Schema::POLICY`, never
-//!   from a copy beside this module.
+//! Because: serde drops an unknown key silently, so the document is walked
+//! against the embedded schema instead of a hand-written key list.
 //!
 //! Implementation detail: `Walk` and `Kind` are used by `Fn` alone.
 
@@ -30,6 +32,14 @@ use serde_json::Value;
 use crate::Runtime::Error::{Enum, Result::Type};
 
 /// Validate one policy document against the embedded schema.
+///
+/// `Document` is the parsed JSON value; the first violation is returned with
+/// the JSON path that carries it.
+///
+/// # Errors
+///
+/// Returns `Enum::Policy` when the embedded schema does not parse or when
+/// `Document` violates the schema.
 pub fn Fn(Document:&Value) -> Type<()> {
 	let Schema:Value = serde_json::from_str(crate::Policy::Schema::Embedded)
 		.map_err(|Cause| Enum::Policy(format!("schema: {}", Cause)))?;
@@ -37,7 +47,8 @@ pub fn Fn(Document:&Value) -> Type<()> {
 	Walk(Document, &Schema, &Schema, "$").map_err(Enum::Policy)
 }
 
-/// Walk one value against one schema node, returning the first violation.
+/// Walk one value against one schema node, resolving `$ref` against `Root`
+/// and prefixing any violation with `At`.
 fn Walk(
 	Document:&Value,
 
@@ -185,7 +196,8 @@ fn Walk(
 	Ok(())
 }
 
-/// Whether a document value is of one JSON schema type.
+/// Whether a document value is of one JSON schema type; an unrecognised
+/// type name matches every value.
 fn Kind(Document:&Value, Wanted:&str) -> bool {
 	match Wanted {
 		"object" => Document.is_object(),

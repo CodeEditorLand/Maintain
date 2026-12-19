@@ -1,36 +1,26 @@
 //! # Repository::Advance: pin, commit, push and sync, deepest first
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `Advance` operation: every repository of the tree, deepest first,
-//! pinned from its children, committed with the moved gitlinks, pushed to
-//! its fork, and synced from its own `.gitmodules`.
+//! - `Fn(Root, Whole, DryRun) -> Type<()>`: for every repository in
+//!   `Scope::Fn`, sorted deepest first, pins from its children, then on a real
+//!   run commits moved gitlinks with `Save::Pinned` and syncs `.gitmodules`
+//!   with `Sync::Fn(..., false)`; on `DryRun` it calls `Sync::Fn(..., true)`
+//!   and prints the plan.
+//! - `MUST` process repositories deepest first so a parent sees the child's new
+//!   HEAD (mechanism: `sort_by` on `Depth::Fn`).
+//! - `MUST NOT` write when `DryRun` is true (mechanism: `DryRun` branch skips
+//!   `Save::Pinned` and the non-dry `Sync`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A pin only advances a chain if the parent commits the gitlink before the
-//! grandparent reads it: a tree-wide `Pin` stages every level against the
-//! HEADs it saw at the start, so committing afterwards leaves each
-//! grandparent pointing at a pre-commit parent. This operation interleaves
-//! the commit and push inside the bottom-up walk, so the next repository up
-//! sees the child's new HEAD and its `Served` check can verify it.
+//! - Does not decide whether a pin or commit is possible; `Pin`, `Save` and
+//!   `Sync` own their refusals and reporting.
+//! - Does not report a repository with nothing pinned specially.
 //!
-//! The commit cannot be `Save`: its staged-path discovery reads libgit2
-//! statuses, and `ignore = all` hides the gitlink change. `Save::Pinned`
-//! reads the index directly and commits the moved gitlinks by path.
-//!
-//! ## What it refuses
-//!
-//! - A repository with nothing pinned: reported and left alone; no empty commit
-//!   is written.
-//! - A child whose commit the remote does not serve: `Pin` reports it and
-//!   leaves the gitlink alone, so the parent is not advanced over it.
-//! - A repository with no upstream: committed locally and reported, because the
-//!   parent cannot pin a commit that was never pushed.
-//! - A write on `--DryRun`: the pins and the sync are printed and nothing
-//!   moves.
-//!
-//! Implementation detail: `Fn` is the only function here.
+//! Because: `Save`'s staged-path discovery reads libgit2 statuses and
+//! `ignore = all` hides gitlink changes, so `Save::Pinned` reads the index
+//! directly and commits the moved gitlinks by path.
 
 use std::path::Path;
 

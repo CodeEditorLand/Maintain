@@ -1,25 +1,29 @@
 //! # Policy::Registry: where a chained dependency's version comes from
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The dependencies Land does not take from the public registry, the
-//! organisations that own their forks, and Land's own decision per name.
+//! - `Struct`: the dependencies Land does not take from the public registry,
+//!   the organisations that own their forks, Land's own decision per name, and
+//!   the lookup used outside the chain.
+//! - `Chain` names the dependencies Land decides: a crate whose name is in
+//!   `Chain` takes its version from `EffectiveLatest` or does not move
+//!   (mechanism: `Update::Plan::Build::Governed`).
+//! - `EffectiveLatest` MUST hold the only version a chained dependency may be
+//!   written to; a name in `Chain` with no entry is reported and left alone
+//!   (mechanism: `match` on the map lookup).
+//! - A name outside `Chain` is public and takes the expansion rule
+//!   (`Cargo::Struct::ExpandVersions`) (mechanism: `Update::Plan::Build::Pin`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! For a patched or vendored dependency the newest published version is the
-//! wrong answer, and Land's own decision is the only version a pass may
-//! write. Holding that decision per crate means a verb looks a name up
-//! instead of reasoning about forks.
+//! - `ProtoOrdinate`, `Providers` and `Fallback` are carried in the schema and
+//!   the default policy; no verb reads them yet.
+//! - Does not assemble a URL or contact a registry: it holds names and versions
+//!   only.
 //!
-//! ## What it refuses
-//!
-//! - A version outside the chain: a name not in `Chain` is public and goes to
-//!   the availability layer.
-//! - A chain entry with no decision: a missing `EffectiveLatest` entry means
-//!   the pass may not write that name.
-//! - A guessed provider: `Providers` names organisations, not a URL a verb
-//!   assembles.
+//! Because: for a patched or vendored dependency the newest published version
+//! is the wrong answer, and Land's own decision is the only one a pass may
+//! write.
 
 use bbtree::unsync::BBTreeMap;
 use serde::{Deserialize, Serialize};

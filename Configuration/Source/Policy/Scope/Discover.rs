@@ -1,39 +1,36 @@
 //! # Policy::Scope::Discover: the manifests the policy lets a pass see
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The discovery query: every manifest below the policy's roots that the tree
-//! shows of itself - tracked, and untracked but not ignored - sorted by path.
+//! - `Fn(LandRoot, Resolved) -> Type<Vec<Struct>>`: returns every manifest
+//!   below the policy's roots that the tree shows of itself - tracked, and
+//!   untracked but not ignored - sorted by path.
+//! - `MUST` return only files named `Cargo.toml`, `package.json` or
+//!   `pyproject.toml` under a cleaned policy root, with a Python manifest only
+//!   when `requirements.txt` sits in the same directory (mechanism: `Keep`,
+//!   `Classify`, `Record`).
+//! - `MUST NOT` enter a directory named in `Scope::Exclude` or the vendored
+//!   `Dependency` tree unless `Dangerous.Dependents` is set and the path
+//!   matches `Dangerous.Repos` (mechanism: `match` in `Fences::Enter`).
+//! - `MUST` honour the tree's own ignore files (mechanism: `Respect::Ignore` on
+//!   the walk request).
+//! - Refuses a `git` index read plus a worktree status pass per repository:
+//!   discovery is one pruned walk (mechanism: `Crawl::Fn` with `Enter`/`Keep`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Discovery is a query, not a list: a new crate or package joins the pass by
-//! existing, so nothing here names a manifest. The query is one pruned walk
-//! read through the tree's own ignore files, so build output and installed
-//! dependencies are refused at the directory itself and their whole subtrees
-//! are never opened.
+//! - Does not name manifests or keep a hand-kept list; the roots come from the
+//!   policy and the files from the walk.
+//! - Does not follow links or canonicalise paths; a manifest is reached once by
+//!   the walk.
+//! - Does not read manifest contents.
 //!
-//! Two questions decide the answer, and the walk asks them at the cheapest
-//! point each can be answered. "May this directory be entered" carries the
-//! policy's two fences - the names in `scope.exclude` and the vendored tree -
-//! and is asked once per directory, before it is opened. "Is this file a
-//! manifest" is answered from the file name alone, so an entry that is not a
-//! manifest costs three comparisons and no allocation.
+//! Because: the ignore files already answer what is ignored, without opening
+//! every ignored directory.
 //!
-//! ## What it refuses
-//!
-//! - A `git` index read plus a worktree status pass per repository: the status
-//!   pass opens every ignored directory to answer a question the ignore files
-//!   already answer, which made discovery the slowest part of every verb that
-//!   needs the scope.
-//! - A hand-kept list: the roots come from the policy and the files from the
-//!   walk, so neither can go stale.
-//! - A second spelling of one file: the walk never follows a link, so a
-//!   manifest is reached exactly once and needs no canonicalising pass.
-//!
-//! Implementation detail: `Fences`, `Enter`, `Keep`, `Record`, `Below`,
-//! `IsVendor`, `Cleaned`, `Clean`, `UnderRoots` and `Classify` are used by `Fn`
-//! alone.
+//! Implementation detail: `Names`, `Fences`, `Enter`, `Keep`, `Record`,
+//! `Below`, `IsVendor`, `Cleaned`, `Clean`, `UnderRoots` and `Classify` are
+//! used by `Fn` alone.
 
 use std::path::{Component, Path};
 

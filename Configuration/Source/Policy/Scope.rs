@@ -1,20 +1,22 @@
 //! # Policy::Scope: where Land looks for manifests
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The two decisions a walk needs: where to start, and what to walk past.
+//! - `Struct { Roots, Extra, Exclude, Comment }`: the two decisions a walk
+//!   needs - where to start (`Roots`, `Extra`) and what to walk past
+//!   (`Exclude`) - plus the prose `Comment`.
+//! - Refuses a manifest list and a depth limit: discovery is automatic from the
+//!   roots and exclusions (mechanism: type - no manifest or depth field
+//!   exists).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Discovery is automatic once the roots are known: every `Cargo.toml` and
-//! `package.json` below a root is a candidate. Holding only the roots and
-//! the exclusions means a verb never hardcodes a directory name of its own.
+//! - Does not name individual manifests; a new crate or package joins the pass
+//!   by existing.
+//! - Does not bound walk depth beyond the roots and exclusions.
 //!
-//! ## What it refuses
-//!
-//! - A manifest list: the walk finds manifests, the scope does not name them,
-//!   and a hand-written list would go stale on the first new crate.
-//! - A depth limit: the walk is bounded by the roots and the exclusions.
+//! Because: discovery is automatic once the roots are known, so a verb never
+//! hardcodes a directory name of its own.
 
 use serde::{Deserialize, Serialize};
 

@@ -1,44 +1,39 @@
 //! # Policy::Schema: the JSON Schema of the policy, derived from its types
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The schema of `Policy.json`, generated from the `Policy` structs by
-//! `schemars` instead of maintained beside them, the canonical copy of it
-//! inside the crate, the deployed copy the policy file points at, and the
-//! copy compiled into this binary.
+//! - `Fn(<LandRoot>, <Write>, <Out>, <Check>) -> Type<()>`: print, write or
+//!   check the schema of `Policy.json`.
+//! - `Text() -> Type<String>`: render the schema of `Policy::Struct` with
+//!   `schemars`, a title, a description and the pinned version.
+//! - `Embedded`: the canonical artifact compiled into the binary.
+//! - `MUST` derive the schema from `Policy::Struct`, never from a document kept
+//!   beside it.
+//! - `MUST` leave no property required and close every object that names
+//!   properties (mechanism: `Tighten` removes `required` and sets
+//!   `additionalProperties: false`).
+//! - Refuses a stale copy: `Current` returns `Enum::Refused` when the file
+//!   differs from `Text()` (mechanism: `Result`).
+//! - Refuses a binary older than the types: `--Check` without `--Out` returns
+//!   `Enum::Refused` when `Embedded` differs from `Text()`.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The schema is what an editor, a CI step or a deployed tool reads to learn
-//! the file's shape, and a hand-written copy drifts from the types the moment
-//! a field is added. Deriving it makes the structs the only authority:
-//! `Maintain Policy Schema --Write` regenerates both copies, `--Check` proves
-//! them current, and `--Out` provisions a copy for whatever consumes it.
+//! - `Write` is not consulted when `Out` is set: an `Out` path is written
+//!   unless `Check` is also set.
+//! - With `Out`, `Check` checks only that path; the embedded copy and the two
+//!   repository copies are checked only without `Out`.
 //!
-//! Two copies exist because a schema path has two readers. The crate owns the
-//! canonical one, versioned beside the types it describes; the policy file
-//! points at a deployed one under `Land/Maintain/`, because `Element` is a
-//! submodule and an editor resolves `$schema` through the document's own URI
-//! scheme - a path inside a submodule is served by that submodule's SCM view,
-//! not by Land's, so the reference has to land on a path Land tracks.
+//! Because: a hand-written schema drifts from the types the moment a field
+//! is added, so the structs are the only authority.
 //!
-//! ## What it refuses
+//! Cohesive mechanism: `Fn`, `Text` and `Embedded` share one rendering:
+//! `Text` renders it, `Embedded` is the compiled copy and `Fn` prints,
+//! writes or checks it.
 //!
-//! - A second shape: the schema comes from `crate::Policy::Struct`, never from
-//!   a document kept beside it.
-//! - A required key: the file may be partial and is merged over the defaults,
-//!   so no property is required and a fragment of the file stays valid.
-//! - An open object: every object that carries named properties is closed, so a
-//!   misspelled key is an error rather than a silently ignored one.
-//! - A binary older than the types: `--Check` fails until the crate is rebuilt,
-//!   so a shipped binary never carries a schema the tree has moved past.
-//! - A copy that disagrees: both copies are written from one rendering and both
-//!   are checked against it, so the canonical and deployed files cannot drift
-//!   apart.
-//!
-//! Implementation detail: `Text`, `Tighten`, `Pin`, `Tab`, `Place`, `Current`
-//! and `Target` are used by `Fn` alone; `Embedded` is the embedded copy the
-//! binary prints.
+//! Implementation detail: `Artifact`, `Deployed`, `Description`, `Place`,
+//! `Current`, `Tighten`, `Pin`, `Render`, `Write` and `Target` are used by
+//! `Fn` and `Text` alone.
 
 use std::{
 	fs,
@@ -52,7 +47,8 @@ use crate::Runtime::Error::{Enum, Result::Type};
 /// The canonical artifact, relative to the Land root.
 const Artifact:&str = "Element/Maintain/Schema/Policy.schema.json";
 
-/// The deployed copy `Policy.json` points at, relative to the Land root.
+/// The deployed copy of the schema, relative to the Land root, for a policy
+/// file's `$schema` to reference.
 const Deployed:&str = "Maintain/Update/Policy.schema.json";
 
 /// The prose the artifact carries for a human reader.
@@ -70,6 +66,17 @@ pub const Embedded:&str = include_str!(concat!(
 ));
 
 /// Print, write or check the schema of `Policy.json`.
+///
+/// With `Out`, `Check` compares that path with the generated schema and
+/// otherwise the path is written. Without `Out`, `Check` compares the
+/// embedded copy and both repository copies, `Write` regenerates both
+/// repository copies, and neither flag prints `Embedded`.
+///
+/// # Errors
+///
+/// Returns `Enum::IO` when a schema file cannot be read or written, and
+/// `Enum::Refused` when a checked copy differs from `Text()` or when the
+/// embedded copy is older than the generated schema.
 pub fn Fn(
 	LandRoot:&Path,
 
@@ -129,6 +136,11 @@ pub fn Fn(
 }
 
 /// The schema of `Policy.json`, rendered for both copies.
+///
+/// # Errors
+///
+/// Returns `Enum::Policy` when the generated schema cannot be serialised or
+/// its root is not an object.
 pub fn Text() -> Type<String> {
 	let Root = schemars::schema_for!(crate::Policy::Struct);
 
@@ -150,7 +162,12 @@ pub fn Text() -> Type<String> {
 	Ok(Render(&Value))
 }
 
-/// Write one rendering to one path.
+/// Write one rendering to one path, creating its parent directory and
+/// printing the path written.
+///
+/// # Errors
+///
+/// Returns `Enum::IO` when the directory or the file cannot be written.
 fn Place(At:&Path, Generated:&str) -> Type<()> {
 	match At.parent() {
 		Some(Parent) => {
@@ -167,7 +184,13 @@ fn Place(At:&Path, Generated:&str) -> Type<()> {
 	Ok(())
 }
 
-/// Fail unless `At` already holds the generated schema.
+/// Fail unless `At` already holds the generated schema, and print the path
+/// when it does.
+///
+/// # Errors
+///
+/// Returns `Enum::IO` when `At` cannot be read, and `Enum::Refused` when it
+/// differs from `Text()`.
 fn Current(At:&Path) -> Type<()> {
 	let Held = fs::read_to_string(At).map_err(Enum::IO)?;
 
@@ -214,7 +237,7 @@ fn Tighten(Value:&mut serde_json::Value) {
 	}
 }
 
-/// Pin the format version to the one this build understands.
+/// Pin the top-level `version` property to `Policy::Fallback::Version::Const`.
 fn Pin(Value:&mut serde_json::Value) {
 	let Properties =
 		match Value.get_mut("properties").and_then(|Each| Each.as_object_mut())
@@ -246,12 +269,9 @@ fn Pin(Value:&mut serde_json::Value) {
 /// Render the schema the way this tree writes JSON: tabs, a trailing newline,
 /// and a short array of scalars on one line.
 ///
-/// The rendering has to be byte-stable under both formatters that can touch
-/// the file - `dum Format` (Prettier, which owns `json` here) and an editor's
-/// format-on-save (VS Code's own JSON formatter). Prettier preserves the
-/// line breaks it is given, so the fixed point is VS Code's: it collapses a
-/// short array of scalars to one line and leaves everything else alone, so a
-/// file written this way survives either pass unchanged.
+/// The output must stay byte-stable under `dum Format` (Prettier) and an
+/// editor's format-on-save, so a short array of scalars is collapsed the way
+/// VS Code collapses it and every other line break is fixed.
 fn Render(Value:&serde_json::Value) -> String {
 	let mut Out = String::new();
 
@@ -262,7 +282,8 @@ fn Render(Value:&serde_json::Value) -> String {
 	Out
 }
 
-/// Write one value at `Indent`, with `Column` characters already on the line.
+/// Write one value at `Indent`, with `Column` characters already on the line;
+/// a short array of scalars stays inline when it fits in 80 columns.
 fn Write(Value:&serde_json::Value, Indent:&str, Column:usize, Out:&mut String) {
 	match Value {
 		serde_json::Value::Object(Map) if !Map.is_empty() => {

@@ -1,25 +1,24 @@
 //! # Repository::Configure::Adopt: point the publishing defaults at `Source`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The write of `remote.pushDefault`, and of the `remote` and `merge` keys
-//! of the `Current` and `Integration` branches that exist, to `Source`.
+//! - `Fn(Handle) -> bool`: sets `remote.pushDefault` to `Source` and, for each
+//!   existing local branch among `Current` and `Integration`, sets
+//!   `branch.<name>.remote` to `Source` and `branch.<name>.merge` to
+//!   `refs/heads/<name>`; returns true only when every write succeeded.
+//! - `MUST` skip a branch that does not exist (mechanism:
+//!   `find_reference(...).is_ok()` filter).
+//! - Refuses to abort on an unopenable config: returns `false` so the caller
+//!   warns (mechanism: `Take_Ok_Or(Handle.config(), ..., return false)`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A repository holding both `Parent` and `Source` has no push destination
-//! until one is named: `git push` refuses rather than guessing. The fork is
-//! the copy this tree publishes to, so the default is written here once and
-//! every branch that exists follows it.
+//! - Does not create branches; only existing ones get upstream keys.
+//! - Does not report which write failed; it returns one bool.
 //!
-//! ## What it refuses
-//!
-//! - A repository whose config cannot be opened: `false`, so the caller reports
-//!   the missing default rather than aborting the tree.
-//! - A branch that does not exist: skipped, because writing its upstream would
-//!   name a ref that is not there.
-//!
-//! Implementation detail: `Fn` is the only function here.
+//! Because: a repository holding both `Parent` and `Source` has no push
+//! destination until one is named, and the fork is the copy this tree
+//! publishes to.
 
 /// Point the publishing defaults at `Source`: the push destination, and the
 /// upstream of every branch this tree publishes.

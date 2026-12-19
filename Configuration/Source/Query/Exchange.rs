@@ -1,55 +1,48 @@
 //! # Query::Exchange: the three construction requests, published immutably
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The Maintain side of the construction exchange. One `Request` arrives on
-//! stdin, one `Reply` leaves on stdout, and every record it publishes is
-//! content-addressed by the SHA-256 of its own JSON.
+//! - `Execute(Editor, Pin, Store, Request) -> Type<Reply>`: answers one
+//!   `Query`, `Export` or `Consume` construction request and publishes its
+//!   content-addressed record(s).
+//! - `Run(Editor, Pin, Store) -> Type<()>`: reads one JSON request from stdin
+//!   (bounded by `Intake::Limit`) and writes one JSON reply to stdout.
+//! - `MUST` publish each record under the SHA-256 of its own JSON (mechanism:
+//!   `Seal` and `Commit`).
+//! - `MUST NOT` let an Element consume its own observation (mechanism:
+//!   `Observation.Context.Element != Context.Element` in `Consume`).
+//! - Refuses a non-absolute `Store`, a database whose metadata does not name
+//!   this derivation and projection, and a record whose bytes no longer hash to
+//!   its stored identity (mechanism: `match` and `Result` in `Execute` and
+//!   `ReadRecord`).
+//! - Refuses an export naming a missing offer, a generator that is not a
+//!   digest, an artifact above `Intake::ArtifactLimit`, an artifact that does
+//!   not parse as Rust or exposes no public surface, a consumption whose
+//!   producer, demand, stage, profile or features disagree with the receipt,
+//!   and an observation whose surface no longer re-derives (mechanism: `Result`
+//!   and `match`).
 //!
-//! Three requests, one per direction:
+//! ## Limits
 //!
-//! - `Query` derives a demand and publishes an immutable `Offer` in `Plan`.
-//! - `Export` parses the bytes an Element actually generated and publishes an
-//!   `Observation` in `Export` plus a reconciled record in `Map`.
-//! - `Consume` selects one observation for a downstream consumer and publishes
-//!   a `ConsumerProjection` in `Plan`.
+//! - Does not establish compilation or qualification; the stage is
+//!   `Materialized` only.
+//! - Does not compare `Host` or `Target` for a `Materialized` observation; only
+//!   profile and enabled features must agree (`Compatible`).
+//! - Does not make multi-scope publication one transaction; an orphan record
+//!   after a failure is harmless and needs eventual collection.
 //!
-//! ## Why it exists
+//! Because: a build script runs before the compiler, so it cannot establish
+//! compilation or qualification.
 //!
-//! A build is the primary client. The Console is another entry point into this
-//! same function, never the mechanism the programme depends on.
-//!
-//! The exchange exists so that an Element can report what it actually built
-//! without that report becoming an authority. The reconciled record is an
-//! observation of generated syntax; it is never an input to upstream contract
-//! derivation, and it can never be promoted to a qualified operation by being
-//! stored.
-//!
-//! ## What it refuses
-//!
-//! - A knowledge root that is not absolute: refused, because a record root that
-//!   moves with the build directory is not an identity.
-//! - A database whose metadata does not name this derivation and projection:
-//!   refused as foreign, so a Plan is never read as a Map.
-//! - A record whose bytes no longer hash to the identity it was stored under:
-//!   refused, because corruption must not be reinterpreted.
-//! - An export naming an offer that does not exist, a generator that is not a
-//!   digest, or an artifact above 4 MB: refused.
-//! - A generated artifact that does not parse as Rust, or that exposes no
-//!   public surface: refused, because an unparseable artifact establishes
-//!   nothing.
-//! - A consumption whose producer, target, host, profile or stage disagrees
-//!   with the receipt, or that would let an Element consume itself: refused.
-//! - An artifact whose surface no longer re-derives: refused, so a stored
-//!   observation cannot drift from the bytes it describes.
+//! Cohesive mechanism: `Execute`, `Run`, `ReadRecord`, `Commit`, `Reconcile`,
+//! `Surface` and `Compatible` form one construction exchange; the request
+//! surface and its immutable records share one contract.
 //!
 //! Implementation detail: publication stages a database in a temporary
 //! directory and publishes with a same-filesystem no-clobber hard link, so a
-//! concurrent writer cannot replace an existing record. Multi-scope publication
-//! is not one transaction: an orphan record after a failure is harmless and
-//! needs eventual collection. The stage is `Materialized` only - a build script
-//! runs before the compiler, so it cannot establish compilation or
-//! qualification, and it does not pretend to.
+//! concurrent writer cannot replace an existing record. The stage is
+//! `Materialized` only - a build script runs before the compiler, so it cannot
+//! establish compilation or qualification, and it does not pretend to.
 
 use std::{
 	io::{Read, Write},

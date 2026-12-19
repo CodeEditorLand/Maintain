@@ -1,39 +1,37 @@
 //! # Release::Bump: write one version into every manifest that states one
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The reader and the writer of a workspace release: read every manifest
-//! that states a version, replace that one value in place, and write the
-//! file only when the text actually changed.
+//! - `Fn(LandRoot, Target, Apply) -> Type<Vec<Struct>>`: reads the root
+//!   `Cargo.toml` and every `[workspace] members` manifest that declares its
+//!   own `package.version`, replaces the workspace and member versions with
+//!   `Target`, writes only when `Apply` is true, and returns the members that
+//!   declared a version with their previous version.
+//! - `MUST` preserve comments, key order and whitespace outside the replaced
+//!   version (mechanism: `toml_edit` document edit).
+//! - `MUST NOT` write when `Apply` is false (mechanism: `if Apply` in `Fn`).
+//! - `MUST` read and parse every manifest before the first write (mechanism:
+//!   the pool builds `Pending` before any `Commit`).
+//! - Refuses an unreadable or unparseable manifest, and a `[workspace]` or
+//!   `[workspace.package]` that is not a table (mechanism: `Enum::Manifest`).
+//! - Does not edit a member that inherits the workspace version or declares no
+//!   `package.version`, and omits it from the returned list (mechanism:
+//!   `Stamped` returning `None`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A workspace release changes a version in the root manifest and in every
-//! member that declares its own. The edit has to leave the rest of each file
-//! alone: comments explain why a crate is pinned, keys sit in the order a
-//! person chose, and a re-serialised document would reorder and reformat all
-//! of it. So each manifest is read as a document, one value is replaced in
-//! place, and the file is written only when the text actually changed.
+//! - Does not derive a version; `Target` is the caller's.
+//! - Does not walk directories; members come from the root's `[workspace]
+//!   members`.
+//! - Does not report whether the root file changed; `Commit`'s bool is
+//!   discarded.
 //!
-//! The member list is the root's own `[workspace] members`, because that is
-//! the authoritative answer to which crates a release owns; a directory walk
-//! would also find vendored forks the release must never touch.
-//!
-//! ## What it refuses
-//!
-//! - A round trip: `toml_edit` keeps comments, ordering and whitespace, so a
-//!   write that changes one value leaves the rest of the file byte for byte.
-//! - A guessed version: the version is the caller's, never one derived from the
-//!   value a file holds now.
-//! - A blind write: every manifest is read before the first one is written, so
-//!   a file that cannot be parsed stops the run before anything changes.
-//! - A silent inheritance: a member that inherits the workspace version is not
-//!   edited, and it does not appear in the returned list.
+//! Because: a re-serialised document would reorder and reformat comments and
+//! keys a person chose, so one value is replaced in place.
 //!
 //! Implementation detail: `Manifest`, `Version` and `Name` are the three
-//! keys the scanner reads, and `Read`, `Parse`, `Members`, `Rooted`,
-//! `Stamped`, `Named` and `Commit` are the seven steps of that one
-//! operation.
+//! constants the scanner reads, and `Read`, `Parse`, `Members`, `Rooted`,
+//! `Stamped`, `Named` and `Commit` are the seven steps of that one operation.
 
 use std::{
 	fs,

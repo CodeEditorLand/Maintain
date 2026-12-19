@@ -1,22 +1,34 @@
 //! # Receipt: what was actually observed
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A record of a tree as it was found: every file, its digest, and the verdict
-//! the observation supports. Written beside the plan it is compared against.
+//! - `Schema`: the schema identifier `Land.Receipt/0`.
+//! - `Write(Path, Subject, Variant, Tree, Verdict) -> Result<Type, Fault>`:
+//!   observes every file under `Tree` via `Verify::Replay::Collect`, hashes it,
+//!   sorts by `ID`, and writes the receipt.
+//! - `Observe(Path, Subject, Variant, Tree, Facts) -> Result<Type, Fault>`:
+//!   records each service ID from `Facts` with the digest of its module, or
+//!   `"absent"`, sorted by `ID`, with verdict `"observed"`.
+//! - `Show(Path) -> Result<Type, Fault>`: reads a receipt and checks its
+//!   schema.
+//! - `MUST` keep the persisted key spelling `Id` for `Observed::ID` (mechanism:
+//!   `#[serde(rename = "Id")]`).
+//! - Refuses a receipt whose schema differs from `Schema` (mechanism:
+//!   `Fault::Schema` in `Show`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Expected is not actual. A plan states what should be there; a receipt states
-//! what is. Keeping them apart is what lets a build refuse stale bytes instead
-//! of overwriting the expectation with whatever it happened to find.
+//! - Does not decide the verdict for `Write`; the caller passes it (`Observe`
+//!   records `"observed"`).
+//! - Does not validate `Subject`, `Variant` or `Verdict` content.
+//! - Does not walk with a different population than `Verify::Replay::Collect`.
 //!
-//! ## What it refuses
+//! Because: a receipt and a verification must compare the same population of
+//! files, or a difference could be an artefact of the walk.
 //!
-//! - A receipt without a subject: an observation that cannot name what it
-//!   observed is not evidence.
-//! - A verdict invented by this module: it is passed in, so the verifier
-//!   decides and the receipt only records.
+//! Cohesive mechanism: `Schema`, `Observed`, `Type`, `Fault`, `Write`,
+//! `Observe` and `Show` form one receipt mechanism; the document shape and its
+//! read/write operations share one contract.
 
 use std::{fmt, path::Path};
 

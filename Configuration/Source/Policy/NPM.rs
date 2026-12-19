@@ -1,22 +1,26 @@
 //! # Policy::NPM: how npm versions are written
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Every `package.json` dependency block a pass visits, how many registry
-//! lookups may run at once, and the packages it must leave alone.
+//! - `Struct`: every `package.json` dependency block a pass visits, how many
+//!   registry lookups may run at once, what a lookup asks for, and the packages
+//!   the pass leaves alone.
+//! - `MUST` pass the policy to `ncu`: `DepGroups` as `--dep`, `Concurrency` as
+//!   `--concurrency`, `Target` as `--target` and `Reject` as `--reject`
+//!   (mechanism: `Update::Plan::Build::Ncu`).
+//! - `Reject` names packages a pass must leave alone; `Allow` names packages it
+//!   may move even when `Reject` names them (mechanism: `Update::Refuse` checks
+//!   `Allow` first).
+//! - `Concurrency` is a `u32`, so unbounded work is not expressible (mechanism:
+//!   type).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A `package.json` carries five dependency blocks, and a pass that reads
-//! only `dependencies` leaves the rest behind. Naming every block here means
-//! the npm half of a pass is decided by the file, not by the verb.
+//! - Does not write `package.json` itself: in `Mode::Latest` the `ncu` command
+//!   moves the versions, and `Mode::Defined` leaves npm untouched.
 //!
-//! ## What it refuses
-//!
-//! - A guessed block: `DepGroups` is the complete list, and a block outside it
-//!   is not read.
-//! - Unbounded work: `Concurrency` is always a number.
-//! - A silent skip: `Reject` names a package the pass must leave alone.
+//! Because: a `package.json` carries five dependency blocks, and a pass that
+//! reads only `dependencies` leaves the rest behind.
 
 use serde::{Deserialize, Serialize};
 

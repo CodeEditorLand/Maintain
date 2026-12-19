@@ -1,23 +1,27 @@
 //! # Policy::Cargo: how Cargo versions are written
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The requirement spelling a Cargo write uses, the bounds it may cross, and
-//! the crates it must leave alone.
+//! - `Struct`: the requirement spelling a Cargo write uses, the bounds it may
+//!   cross, and the crates it leaves alone.
+//! - `MUST` keep one spelling: `PinStyle` is the only pin style; `exact` writes
+//!   `=<Version>` and any other value writes a bare version.
+//! - `Reject` names crates a pass must leave alone; `Allow` names crates it may
+//!   move even when `Reject` names them (mechanism: `Update::Refuse` checks
+//!   `Allow` first).
+//! - `Incompatible` and `IgnoreRustVersion` reach `cargo upgrade` as
+//!   `--incompatible` and `--ignore-rust-version`; `Reject` reaches it as one
+//!   `--exclude` pair per crate (mechanism: `Update::Plan::Build`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A Cargo requirement can be written many ways, and two passes that write
-//! it differently produce a diff on every run. Fixing the spelling and the
-//! exceptions here means every Cargo write in Land is the same write.
+//! - Does not name a toolchain or a resolved version: `IgnoreRustVersion` only
+//!   says whether a pass may cross the manifest's `rust-version`.
+//! - `ExpandVersions` applies only in `Mode::Latest` and only to a crate
+//!   outside `Registry::Chain`.
 //!
-//! ## What it refuses
-//!
-//! - A per-verb pin style: `PinStyle` is the only spelling a write may use.
-//! - A silent skip: `Reject` names a crate the pass must leave alone, and a
-//!   verb that ignores it is wrong rather than lenient.
-//! - A toolchain decision: `IgnoreRustVersion` says whether the pass may cross
-//!   a `rust-version` bound, not what the toolchain is.
+//! Because: a requirement can be written many ways, and one fixed spelling
+//! keeps two passes from producing a diff on every run.
 
 use serde::{Deserialize, Serialize};
 
@@ -34,11 +38,12 @@ pub struct Struct {
 	#[serde(default)]
 	pub IgnoreRustVersion:bool,
 
-	/// Whether a requirement is widened before it is rewritten.
+	/// Whether a requirement is widened to the locked version before it is
+	/// rewritten.
 	#[serde(default)]
 	pub ExpandVersions:bool,
 
-	/// The requirement spelling a write uses, such as `exact`.
+	/// The requirement spelling a write uses; `exact` writes `=<Version>`.
 	#[serde(default)]
 	pub PinStyle:String,
 

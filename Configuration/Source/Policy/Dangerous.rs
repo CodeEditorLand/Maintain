@@ -1,21 +1,24 @@
 //! # Policy::Dangerous: which writes Land refuses
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The boundary around the parts of the tree Land does not own: the
-//! vendored fork roots and the dependents of anything inside them.
+//! - `Struct`: the boundary around the vendored fork roots and the dependents
+//!   of anything inside them.
+//! - `Dependents` MUST be false unless the file says otherwise (mechanism:
+//!   `#[serde(default)]` on a `bool`, and `Policy::Load::Base` sets false).
+//! - `Repos` names the vendored fork roots a walk may enter when `Dependents`
+//!   is true (mechanism: `Policy::Scope::Discover::Fences`).
+//! - Refuses a write to a manifest inside `Dependency/` while `Dependents` is
+//!   false (mechanism: `Update::Refuse::Fn` returns a refusal).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Most of Land's tree is ours to update. Two regions are not, because an
-//! upstream bump can break a patch. Stating the boundary once means a verb
-//! asks the policy before writing instead of deciding per verb what is safe.
+//! - `Allow` is carried in the schema and the default policy; no verb reads it
+//!   yet.
+//! - `Repos` entries are paths relative to the Land root, not globs.
 //!
-//! ## What it refuses
-//!
-//! - An implicit yes: `Dependents` is false unless the file says otherwise.
-//! - A path pattern: the allow and repo lists are directory names relative to
-//!   the Land root, not globs a verb has to interpret.
+//! Because: an upstream bump can break a patch, so the boundary is stated
+//! once and asked before a write.
 
 use serde::{Deserialize, Serialize};
 
@@ -28,7 +31,7 @@ pub struct Struct {
 	#[serde(default)]
 	pub Dependents:bool,
 
-	/// Protected directories a write may still enter.
+	/// Directory names the policy exempts from the protected boundary.
 	#[serde(default)]
 	pub Allow:Vec<String>,
 

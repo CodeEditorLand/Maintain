@@ -1,25 +1,31 @@
 //! # Reconcile: plan against receipt, and the difference is the work
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Compares what a plan selected with what a receipt observed, and sorts the
-//! difference into three kinds: selected but not observed, observed but not
-//! selected, and observed with a different digest.
+//! - `Delta { Missing, Extra, Changed }`: the three ways a receipt can differ
+//!   from a plan.
+//! - `Delta::Empty(&self) -> bool`: true when all three lists are empty.
+//! - `Fn(PlanPath, ReceiptPath) -> Result<Delta, Fault>`: compares the plan's
+//!   selection with the receipt's observation; `Missing` is selected but not
+//!   observed, `Extra` is observed but not selected, `Changed` is selected and
+//!   observed with a different non-empty digest.
+//! - `MUST NOT` treat an empty expected digest as a match or a change
+//!   (mechanism: `!Digest.is_empty()` guard in `Fn`).
+//! - Refuses a receipt whose `Variant` differs from the plan's (mechanism:
+//!   `Fault::Variant`), and an unreadable plan or receipt (mechanism:
+//!   `Fault::Plan` / `Fault::Receipt`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Reconcile is the last step of the loop and the first of the next one: the
-//! delta it reports becomes the next requirement. Without it a plan and a
-//! receipt are two documents nobody compares, and the loop has no edge back to
-//! its start.
+//! - Does not sort `Missing`, `Extra` or `Changed` beyond map iteration order.
+//! - Does not read files other than the plan and the receipt.
 //!
-//! ## What it refuses
+//! Because: the delta becomes the next requirement, closing the plan/receipt
+//! loop.
 //!
-//! - An empty expected digest treated as a match: a plan that expects nothing
-//!   about a subject cannot be satisfied or violated by it, so it is neither
-//!   `Changed` nor silently accepted.
-//! - A receipt from another variant: comparing a plan for one product against
-//!   observations of another reports differences that are not defects.
+//! Cohesive mechanism: `Delta`, `Fault` and `Fn` form one reconciliation
+//! operation; the difference value and the comparison that produces it stay
+//! together.
 
 use std::{fmt, path::Path};
 

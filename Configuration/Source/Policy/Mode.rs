@@ -1,29 +1,29 @@
 //! # Policy::Mode: which authority wins when the sources disagree
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A closed enum of the three answers: the manifests, the policy, or the
-//! registry.
+//! - `Enum`: the three answers: `Defined` (the manifests), `Outdated` (the
+//!   committed tree) and `Latest` (the registry).
+//! - `MUST` round-trip one spelling per surface: `Policy.json` keeps `defined`,
+//!   `outdated` and `latest` (serde `lowercase`), the CLI spells `Defined`,
+//!   `Outdated` and `Latest` (`#[value(name = ...)]`), and `Display` writes the
+//!   file spelling.
+//! - Refuses an unknown mode: serde and clap reject a value outside the three
+//!   (mechanism: `Result` from deserialization and clap's parser).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Every update in Land answers that question first. Naming the answers
-//! means a verb cannot invent a fourth and cannot compare strings to find
-//! out which pass it is in.
+//! - Does not decide a version itself: the variant only names the authority;
+//!   `Update::Plan::Build` applies the choice.
 //!
-//! ## What it refuses
-//!
-//! - An unknown mode: serde and the parser both reject it, so a typo is a
-//!   policy error rather than a silent fallback to the default pass.
-//! - A free-form string: the file spelling is carried by serde and the command
-//!   spelling by the explicit value names.
-//! - A lowercase command value: `Policy.json` keeps `defined`, `outdated` and
-//!   `latest`, while the CLI spells `Defined`, `Outdated` and `Latest`.
+//! Because: every update answers this question first, and a closed enum
+//! stops a verb from inventing a fourth mode or comparing strings.
 
 use clap::ValueEnum;
 use serde::{Deserialize, Serialize};
 
-/// Which authority wins when the manifests and the policy disagree.
+/// Which authority decides a version: the manifests, the committed tree or
+/// the registry.
 #[derive(
 	Debug,
 	Clone,
@@ -38,11 +38,12 @@ use serde::{Deserialize, Serialize};
 #[schemars(rename = "Mode")]
 #[serde(rename_all = "lowercase")]
 pub enum Enum {
-	/// The manifests win; the pass only refreshes what they already allow.
+	/// The manifests win; the pass refreshes the lock file within the
+	/// declared ranges and rewrites nothing.
 	#[value(name = "Defined")]
 	Defined,
 
-	/// The policy wins where it names a version, the manifests elsewhere.
+	/// The committed tree wins; nothing is updated and an install is frozen.
 	#[value(name = "Outdated")]
 	Outdated,
 

@@ -1,31 +1,26 @@
 //! # Release::Plan: the `release` verb, print the plan, write on request
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The verb: build the whole release plan, print it in the terms a reader
-//! checks, and write it only when `--apply` was passed.
+//! - `Fn(LandRoot, Version, From, To, DryRun, Apply) -> Type<()>`: builds the
+//!   release plan (`Bump` with `Apply = false`, `Note` over `From..To` or
+//!   `HEAD`), prints it, and writes the new version only when `Apply` is true.
+//! - `MUST NOT` write unless `Apply` is true (mechanism: `match Apply`).
+//! - Refuses `DryRun` and `Apply` together (mechanism: `Enum::Refused`).
+//! - `MUST` print every crate and every note entry, plus totals (mechanism:
+//!   `Show`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A release is the one maintenance verb whose mistake is expensive: a
-//! version written into eleven manifests cannot be reviewed after the fact.
-//! So the verb builds the whole plan first, prints it in the terms a reader
-//! checks - the version, each manifest and the version it holds now, and the
-//! entries the changelog would carry - and only then, and only with
-//! `--apply`, runs the same reader again to write.
+//! - Does not resolve `LandRoot`; the caller supplies it.
+//! - Does not re-verify the written manifests; the `Changed` count comes from
+//!   the pre-write read.
 //!
-//! ## What it refuses
+//! Because: a version written into many manifests cannot be reviewed after the
+//! fact, so the whole plan is printed before anything is written.
 //!
-//! - A write without `--apply`: the plan is printed and the refusal says what
-//!   would unlock it.
-//! - Two contradictory flags: `--dry-run` and `--apply` together is an error,
-//!   because one of them has to be wrong.
-//! - A count instead of the work: every manifest and every entry is printed, so
-//!   a summary can never hide one.
-//! - Its own root: the caller resolves it, so every reader sees the same tree.
-//!
-//! Implementation detail: `Head` is the revision read when no end is named,
-//! and `Show` is used by `Fn` alone.
+//! Implementation detail: `Head` is the revision read when no end is named, and
+//! `Show` is used by `Fn` alone.
 
 use std::path::Path;
 

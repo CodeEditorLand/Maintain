@@ -1,22 +1,19 @@
 //! # Query::Input: the identity record, as a tracked input
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One Salsa input holding one identity record. Changing the record is the only
-//! way to invalidate the queries that read it.
+//! - `Struct { Record }`: one Salsa input carrying the whole `Identity::Struct`
+//!   record.
+//! - `MUST` be set by the caller, so no tracked query performs I/O (mechanism:
+//!   `#[salsa::input]` type).
+//! - Refuses a partial record: the input carries the whole record (mechanism:
+//!   type - one `Record` field).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Salsa invalidates from inputs, and the capture is the only thing that reads
-//! the world. Putting the record here means the boundary between "what the
-//! build observed" and "what the build derived" is a type, not a convention.
-//!
-//! ## What it refuses
-//!
-//! - A capture inside a query: the input is set by the caller, so no tracked
-//!   function performs I/O.
-//! - A partial record: the input carries the whole record, so a query cannot
-//!   read half of it and memoise an answer about the other half.
+//! - Does not capture or validate the record; the caller supplies it.
+//! - Does not guarantee invalidation beyond changing the input value; Salsa
+//!   owns that.
 
 /// One identity record, tracked.
 #[salsa::input]

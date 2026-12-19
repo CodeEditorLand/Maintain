@@ -1,30 +1,29 @@
 //! # Repository::Branch: every repository standing on one branch
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `Branch` operation: each repository of the tree created (when absent)
-//! and checked out on one named branch.
+//! - `Fn(Root, Whole, Name, DryRun) -> Type<()>`: for every repository in
+//!   `Scope::Fn`, creates local branch `Name` from `HEAD` when absent and
+//!   checks it out safely; reports moved, already and refused counts.
+//! - `MUST` use a safe checkout so uncommitted work the switch would overwrite
+//!   is refused and the repository left alone (mechanism:
+//!   `CheckoutBuilder::safe` + `Report::Warn`).
+//! - `MUST NOT` move a reference when `DryRun` is true (mechanism: `if DryRun {
+//!   continue; }`).
+//! - Refuses a branch with no commit to branch from (mechanism:
+//!   `Let_Some(Head)` increments `Refused` and warns).
+//! - Counts a repository already on `Name` as already and never touches it
+//!   (mechanism: `Here.as_deref() == Some(Name)`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Port of `Maintain/Switch/Branch.sh`. This tree's contract is two branch
-//! names - `Current`, the mirror of a fork's parent, and `Integration`, the
-//! branch that carries our patches - and a sweep that leaves the repositories
-//! on different branches makes the next verb read a tree that is half one
-//! thing and half another. Switching them together is one decision, so it is
-//! one verb.
+//! - Does not choose a default branch name; `Name` is the caller's.
+//! - Does not create a branch from a chosen start commit; it uses `HEAD`.
+//! - Does not report a repository whose handle cannot be opened; it is skipped
+//!   (mechanism: `continue` on `Handle::Fn` error).
 //!
-//! ## What it refuses
-//!
-//! - A lost working tree: the checkout is `safe()`, so a repository whose
-//!   uncommitted work the switch would overwrite is reported and left where it
-//!   is.
-//! - A guessed name: the branch is the caller's, and `Current` is only the
-//!   default when none is given.
-//! - A write on `--DryRun`: the plan is printed and no reference moves.
-//! - A repository already there: counted as such and never touched.
-//!
-//! Implementation detail: `Here` is used by `Fn` alone.
+//! Because: a sweep that leaves repositories on different branches makes the
+//! next verb read a tree that is half one thing and half another.
 
 use std::path::Path;
 

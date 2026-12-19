@@ -1,23 +1,23 @@
 //! # Policy::Python: how Python requirements are treated
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The manager that owns `requirements.txt` and the packages a pass leaves
-//! alone.
+//! - `Struct`: the manager that owns `requirements.txt` and the packages a pass
+//!   leaves alone.
+//! - `Manager` MUST be `uv` for a write: only `uv` runs `uv lock --upgrade`;
+//!   every other value, `none` included, is report-only (mechanism:
+//!   `Update::Plan::Build::Python` checks `Manager == "uv"`).
+//! - `Reject` names packages a pass must leave alone; `Allow` names packages it
+//!   may move even when `Reject` names them (mechanism: `Update::Refuse` checks
+//!   `Allow` first).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Python is the one ecosystem in Land with no lockfile, so a write cannot
-//! be proven by resolution. Naming the manager and the exceptions lets a
-//! verb report instead of guess when no manager is named.
+//! - Does not resolve or rewrite `requirements.txt`: Python has no lockfile, so
+//!   a write cannot be proven by resolution and the pass reports.
 //!
-//! ## What it refuses
-//!
-//! - An invented manager: `none` is a real value and means the pass is
-//!   report-only.
-//! - A write without a manager: a verb must check this field before it touches
-//!   `requirements.txt`.
-//! - A silent skip: `Reject` names a package the pass must leave alone.
+//! Because: Python is the one ecosystem in Land with no lockfile, so naming
+//! the manager lets a verb report instead of guess.
 
 use serde::{Deserialize, Serialize};
 
@@ -26,7 +26,8 @@ use serde::{Deserialize, Serialize};
 #[schemars(rename = "Python")]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
-	/// The manager that owns the requirements, or `none` for report-only.
+	/// The manager that owns the requirements; `uv` writes, any other value
+	/// is report-only.
 	#[serde(default)]
 	pub Manager:String,
 

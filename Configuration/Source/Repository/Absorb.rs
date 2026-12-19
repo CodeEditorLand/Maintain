@@ -1,41 +1,34 @@
 //! # Repository::Absorb: move an embedded `.git` into `.git/modules`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `git submodule absorbgitdirs`, done here: every initialised submodule whose
-//! `.git` is a real directory gets that directory moved into the parent's
-//! module store, a `gitdir:` pointer left in its place, and its `core.worktree`
-//! written so the moved store still knows where it is checked out.
+//! - `Fn(Target, DryRun) -> Type<String>`: for every initialised submodule
+//!   whose `.git` is a directory, moves it into `<parent git
+//!   dir>/modules/<name>`, writes a relative `gitdir:` pointer in its place,
+//!   sets `core.worktree` to the relative path back, and returns a summary
+//!   line.
+//! - `MUST` move the store before writing the pointer, and write both pointers
+//!   relative (mechanism: `fs::rename` before `fs::write`; `Relative::Fn`).
+//! - `MUST NOT` spawn `git` (mechanism: `fs` and `git2::Config` only).
+//! - `MUST NOT` write when `DryRun` is true (mechanism: `if DryRun { continue;
+//!   }`).
+//! - Refuses a submodule whose module store already exists: counted as refused
+//!   and left alone (mechanism: `Store.exists()` match).
+//! - Counts a `.git` file as already absorbed (mechanism:
+//!   `!Embedded.is_dir()`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A submodule checked out as a full repository carries a real `.git`
-//! directory instead of the `.git` file that points into the parent's
-//! `.git/modules` tree. The canonical layout is the pointer, and tooling that
-//! walks the parent's module store misses a submodule that keeps its own.
-//! Relocating the directory restores the layout in place.
+//! - Does not roll back a move if writing the pointer or config fails.
+//! - Does not remove an existing module store or merge two stores.
+//! - Does not recurse beyond the initialised submodules `Submodules::Fn`
+//!   reports.
 //!
-//! This used to be a `git` process because the doc claimed libgit2 has no such
-//! call. It still has none - but the operation is not a libgit2 one: it is a
-//! directory move, one line of pointer text, and one configuration key, all of
-//! which are available without a process. So the seam call is retired rather
-//! than documented, and the module now names the three steps instead of a
-//! command line.
+//! Because: libgit2 has no `absorbgitdirs` call, but the operation is only a
+//! directory move, one pointer line and one config key.
 //!
-//! ## What it refuses
-//!
-//! - A process: nothing here spawns `git`.
-//! - A second store: a module directory that already exists is reported and
-//!   left alone, because two stores for one submodule is a state to inspect and
-//!   not one to guess at.
-//! - A submodule that already points: a `.git` that is a file is the canonical
-//!   layout and is counted as already absorbed.
-//! - A write on a plan: `DryRun` counts and returns before anything moves.
-//! - A lost pointer: the move happens first and the pointer is written second,
-//!   so a failure to write leaves the store in place and reports, instead of
-//!   deleting the only pointer to it.
-//!
-//! Schema index: `Absorb` declares the operation and its one relation.
+//! Cohesive mechanism: `Fn` and the inline `Relative` module form one absorb
+//! operation; the relative-path calculation exists only for its two pointers.
 
 use std::fs;
 
@@ -44,24 +37,17 @@ use crate::Runtime::Error::{Enum, Result::Type};
 pub mod Relative {
 	//! # Repository::Absorb::Relative: the path from one directory to another
 	//!
-	//! ## What this is
+	//! ## Contract
 	//!
-	//! The relative path that leads from one absolute directory to another,
-	//! both already canonical.
+	//! - `Fn(From, To) -> PathBuf`: the relative path from `From` to `To`, both
+	//!   absolute and canonical.
+	//! - `MUST` compare components only; the caller already holds canonical
+	//!   paths (mechanism: `components`).
 	//!
-	//! ## Why it exists
+	//! ## Limits
 	//!
-	//! An absorbed submodule needs two pointers that survive a moved or cloned
-	//! parent: the `.git` file points at the store, and the store's
-	//! `core.worktree` points back. Both are relative, and both are this one
-	//! calculation.
-	//!
-	//! ## What it refuses
-	//!
-	//! - A second canonicalisation: the caller already holds canonical paths,
-	//!   so comparing components is enough.
-	//!
-	//! Implementation detail: `Fn` is the only function here.
+	//! - Does not canonicalise either path.
+	//! - Does not check that the result resolves to `To`.
 
 	use std::path::{Path, PathBuf};
 

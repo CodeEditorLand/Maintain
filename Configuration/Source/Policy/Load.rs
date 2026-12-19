@@ -1,30 +1,32 @@
 //! # Policy::Load: read `Policy.json` and resolve it
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one reader of the policy file: it reads the file, refuses a key it
-//! does not know, merges every present value over the defaults, and returns
-//! a complete policy.
+//! - `Fn(<LandRoot>) -> Type<Policy::Struct>`: read `Policy.json` below
+//!   `LandRoot`, check it against the schema, merge every present value over
+//!   the defaults and return a complete policy.
+//! - `MUST` refuse a document that violates the schema at any depth: the parsed
+//!   value is checked by `Policy::Check::Fn` before the merge (mechanism:
+//!   `Result` from `Check::Fn`).
+//! - `MUST` return a complete policy: the merge starts from `Base()`, so an
+//!   absent key keeps its default at every depth.
+//! - `MUST` refuse a malformed file: an unreadable file is `Enum::IO`, and
+//!   invalid JSON, a schema violation or a value serde rejects is
+//!   `Enum::Policy`, never a fallback.
+//! - `MUST NOT` be duplicated: no other module opens `Policy.json`.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The policy file is written by hand and is allowed to be partial. A verb
-//! must never see a missing field, so this is the one place that turns a
-//! file into a complete policy.
+//! - Does not merge arrays element by element: a present list replaces the
+//!   default list.
+//! - Checks the document as written, not the merged result; the defaults
+//!   themselves are Rust values and are not walked.
 //!
-//! ## What it refuses
+//! Because: the policy file is written by hand and may be partial, so a verb
+//! must never see a missing field.
 //!
-//! - An unknown top-level key: a misspelt `scope` would otherwise be silently
-//!   ignored and the pass would run on defaults.
-//! - A partial result: the merge starts from a complete default policy, so an
-//!   absent field keeps its default at every depth.
-//! - A malformed value: a bad mode, a string where a list belongs, or a top
-//!   level that is not an object is a policy error, never a fallback.
-//! - A second reader: no other module opens `Policy.json`.
-//!
-//! Implementation detail: `PolicyFile` names the file, `Known` lists the keys
-//! the top level may carry, and `Base`, `Gather` and `Merge` are used by `Fn`
-//! alone.
+//! Implementation detail: `PolicyFile` names the file, and `Base`, `Gather`
+//! and `Merge` are used by `Fn` alone.
 
 use std::{fs, path::Path};
 
@@ -57,13 +59,13 @@ use crate::{
 /// The file the policy lives in, relative to the Land root.
 const PolicyFile:&str = "Policy.json";
 
-/// Every key the policy file may carry at its top level.
-///
-/// Retired: the generated schema says which keys exist and that every object
-/// is closed, so `Check` enforces the shape at every depth instead of eleven
-/// names at the top one.
-
 /// Read the policy file below `LandRoot` and resolve it.
+///
+/// # Errors
+///
+/// Returns `Enum::IO` when `Policy.json` cannot be read, and `Enum::Policy`
+/// when it is not valid JSON, violates the schema, or does not deserialize
+/// into a `Policy::Struct`.
 pub fn Fn(LandRoot:&Path) -> Type<crate::Policy::Struct> {
 	let Path = LandRoot.join(PolicyFile);
 
@@ -182,7 +184,8 @@ fn Gather(Items:&[&str]) -> Vec<String> {
 	Items.iter().map(|Item| Item.to_string()).collect()
 }
 
-/// Merge `Source` over `Target`, descending into every shared object.
+/// Merge `Source` over `Target`, descending into every shared object; any
+/// other value replaces the target.
 fn Merge(Target:&mut Value, Source:&Value) {
 	match (Target, Source) {
 		(Value::Object(Slots), Value::Object(Field)) => {

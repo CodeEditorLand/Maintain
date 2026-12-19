@@ -1,25 +1,26 @@
 //! # Policy: the resolved dependency policy of Land
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Policy.json` after every default has been applied: every field present,
-//! every nested shape a named type.
+//! - `Struct`: `Policy.json` after every default has been applied; every nested
+//!   shape is a named type.
+//! - `MUST` keep one mode type: `Mode::Enum` is the only place the three modes
+//!   exist.
+//! - `MUST` keep the wire spelling: `#[serde(rename_all = "camelCase")]`, with
+//!   `$schema` for `Schema` and `npm` for `NPM` (mechanism: serde attributes).
+//! - `Schema` and `Comment` are the only optional fields; both default to
+//!   `None` (mechanism: `Option` and `#[serde(default)]`).
+//! - Refuses a partial document: only `Schema`, `Comment` and `Version` carry
+//!   `#[serde(default)]`, so a document missing any other field fails
+//!   deserialization (mechanism: serde).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The file is the single authority for every version decision, and it is
-//! allowed to be partial. Merging it over the defaults before it reaches
-//! this shape is the guarantee: a partial file yields a complete policy, and
-//! a complete policy is the only thing a verb ever sees.
+//! - Nothing at this level beyond the field types: the child modules own the
+//!   defaults, the merge and the schema check.
 //!
-//! ## What it refuses
-//!
-//! - Optional fields at this level: after resolution there are none.
-//! - A second mode list: `Mode` is the only place the three modes exist.
-//! - Free-form nesting: every nested shape below has a named type.
-//! - A version decided here: the policy names a rule, not a resolution.
-//!
-//! Exports: `Struct`, the entry shape; its relations are the child modules.
+//! Because: the policy file is allowed to be partial, and merging it over
+//! the defaults is what makes a resolved policy complete.
 
 use serde::{Deserialize, Serialize};
 
@@ -69,7 +70,8 @@ pub struct Struct {
 	#[serde(default)]
 	pub Version:u32,
 
-	/// Which authority wins when the manifests and the policy disagree.
+	/// Which authority decides a version: the manifests, the committed tree
+	/// or the registry.
 	pub Mode:Mode::Enum,
 
 	/// Where Land looks for manifests.

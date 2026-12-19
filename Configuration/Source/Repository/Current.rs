@@ -1,23 +1,17 @@
 //! # Repository::Current: the branch HEAD points at
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The shorthand of the branch `HEAD` resolves to, or `None` for a detached
-//! head.
+//! - `Fn(Handle) -> Option<String>`: the shorthand of the branch `HEAD`
+//!   resolves to, or `None` when `HEAD` is detached or unreadable.
+//! - `MUST` return `None` for a detached head, never the string `"HEAD"`
+//!   (mechanism: `Option` from `head().ok()?.shorthand().ok()`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `Save` read this fact three times with its own chain: once to name the
-//! branch a pin is pushed from, once to decide whether a push can happen at
-//! all, and once in its own helper. One definition means a detached head is
-//! the same absence everywhere.
-//!
-//! ## What it refuses
-//!
-//! - A detached head: `None`, never the string `HEAD` as if it were a branch
-//!   name.
-//!
-//! Implementation detail: `Fn` is the only function here.
+//! - Does not verify the branch exists beyond what `HEAD` resolves to.
+//! - Does not distinguish an unreadable repository from a detached head; both
+//!   return `None`.
 
 /// The branch `HEAD` points at, when it points at one.
 pub fn Fn(Handle:&git2::Repository) -> Option<String> {

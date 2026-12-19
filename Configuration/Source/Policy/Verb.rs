@@ -1,22 +1,19 @@
 //! # Policy::Verb: the closed set of policy operations
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The two questions the `Policy` command answers: what the resolved policy
-//! is, and what shape the file it was read from must have.
+//! - `Enum`: the two `Policy` command operations - `Show` prints the resolved
+//!   policy, `Schema` prints the generated JSON Schema.
+//! - `MUST NOT` accept a name other than `Show` or `Schema` (mechanism: clap
+//!   `ValueEnum`).
+//! - Refuses a free-form or lowercase command value: every variant states its
+//!   `#[value(name)]` in PascalCase (mechanism: clap parser).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Both answers come from the same types, and both are things a maintainer
-//! asks by name. Naming them as variants means the command surface is the set
-//! rather than a flag per question, and the help text is the enum.
-//!
-//! ## What it refuses
-//!
-//! - A free-form name: the parser accepts only these variants.
-//! - A lowercase command value: every variant states its `#[value(name)]`, so
-//!   the command surface is PascalCase.
-//! - Behaviour: an operation names what to answer, never how.
+//! - Does not carry behaviour; an operation names what to answer, never how.
+//! - Does not guarantee the resolved policy or schema content; the command
+//!   handlers own those answers.
 
 use clap::ValueEnum;
 

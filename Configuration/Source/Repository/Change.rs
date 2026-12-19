@@ -1,51 +1,39 @@
 //! # Repository::Change: one path a repository reports as different
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A path that differs, paired with the one kind of difference it carries.
+//! - `Struct { Path, Kind }`: one changed path relative to the work tree and
+//!   its single `Kind::Enum` difference.
+//! - `MUST NOT` carry a bitmask or a message; a report gets one closed kind and
+//!   the printing verb owns the wording (mechanism: type - `Kind::Enum`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A report is a list of paths, and every one of them needs the same two
-//! facts: where it is, and what kind of difference it carries. Keeping the
-//! kind beside the path means a caller never matches a bare path against a
-//! second list, and the closed set of kinds is the only vocabulary a
-//! report can print.
+//! - Does not compute changes or classify libgit2 status bits; `Status` does
+//!   that.
+//! - Does not format a change for output.
 //!
-//! ## What it refuses
-//!
-//! - An absolute path: the path is relative to the work tree, so one report
-//!   reads the same whichever directory the verb was started from.
-//! - A bitmask: libgit2 describes a path with several bits at once, and a
-//!   report needs one answer, so the choice is made before the value exists.
-//! - A message: a change is data, and the verb that prints it owns the wording.
+//! Cohesive mechanism: `Struct` and the inline `Kind` module form one change
+//! value; the path and its closed difference kind stay together.
 
 use std::path::PathBuf;
 
 pub mod Kind {
 	//! # Repository::Change::Kind: the closed set of differences a path carries
 	//!
-	//! ## What this is
+	//! ## Contract
 	//!
-	//! The six words a report can use for a changed path: added, modified,
-	//! deleted, renamed, untracked and conflicted.
+	//! - `Enum`: the six differences a path can carry - `Added`, `Modified`,
+	//!   `Deleted`, `Renamed`, `Untracked` and `Conflicted`.
+	//! - `MUST NOT` carry a string or an ignored kind (mechanism: closed enum;
+	//!   `Status` never produces one).
 	//!
-	//! ## Why it exists
+	//! ## Limits
 	//!
-	//! libgit2 reports a change as a bitmask: a path that was staged and then
-	//! edited again sets two bits at once. A report needs one word per path,
-	//! and that word has to mean the same thing on every machine, so the set is
-	//! closed here and the choice between overlapping bits is made once, in
-	//! `Status`.
-	//!
-	//! ## What it refuses
-	//!
-	//! - A string: a kind is a variant, so a verb cannot print a spelling the
-	//!   set does not contain.
-	//! - A second kind for the index and the work tree: `Modified` covers a
-	//!   path that differs in either, because a person reads one answer.
-	//! - An ignored kind: build output is not work in progress, so it never
-	//!   reaches this set.
+	//! - Does not encode index and work tree separately; `Modified` covers
+	//!   either.
+	//! - Does not classify itself; `Status` chooses the variant from libgit2
+	//!   status bits.
 
 	/// Which kind of difference a path carries.
 	#[derive(Debug, Clone, Copy, PartialEq, Eq)]

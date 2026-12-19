@@ -1,30 +1,27 @@
 //! # Repository::Default: the default branch every fork of ours declares
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `Default` operation: for every repository, the default branch GitHub
-//! advertises set to one name - `Current` unless the caller says otherwise.
+//! - `Fn(Root, Whole, Name, DryRun) -> Type<()>`: for every repository in
+//!   `Scope::Fn`, resolves its `Source` slug (`URL::Slug::Fn`) and runs
+//!   `gh repo edit --repo <slug> --default-branch <Name>` via `GitHub::API::Fn`,
+//!   or on `DryRun` prints the plan.
+//! - `MUST NOT` call GitHub on `DryRun` (mechanism: `if DryRun` returns before
+//!   `GitHub::API::Fn`).
+//! - Refuses a repository without a `Source` slug: reported as skipped
+//!   (mechanism: `Let_Some` increments `Skipped`).
+//! - Reports a failed `gh` call as a warning and continues to the next
+//!   repository (mechanism: `match` on `GitHub::API::Fn`).
+//! - `MUST` route every call through `Runtime::Command` (mechanism:
+//!   `GitHub::API::Fn`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Port of `Maintain/Default/Branch.sh`, which ran
-//! `gh repo edit --default-branch "$Branch"` per repository. A fork's default
-//! branch is what a clone checks out and what every link in the tree resolves
-//! against, so a fork that still advertises its parent's `main` puts a reader
-//! on the wrong branch. The local half of that discipline is
-//! `Repository::Branch`; this is the remote half.
+//! - Does not infer the slug; it comes from the `Source` remote.
+//! - Does not abort the sweep on failure.
 //!
-//! ## What it refuses
-//!
-//! - A guessed slug: it comes from the `Source` remote, and a repository
-//!   without one is reported and skipped.
-//! - A silent skip: every repository is reported with its slug and outcome, and
-//!   a failure does not stop the next one.
-//! - A network call on `--DryRun`: the calls are printed and nothing runs.
-//! - A second spawn site: every call goes through `Runtime::Command`.
-//!
-//! Schema index: `Default` declares the operation; its `gh` call is
-//! `GitHub::API`.
+//! Because: a fork that still advertises its parent's `main` puts a reader on
+//! the wrong branch, so the remote default branch must match the local one.
 
 use std::path::Path;
 

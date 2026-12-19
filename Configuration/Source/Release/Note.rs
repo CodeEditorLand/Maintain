@@ -1,24 +1,26 @@
 //! # Release::Note: the changelog entries one range of history holds
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The list of commits between two revisions, newest first, one line per
-//! commit, capped at a fixed length.
+//! - `Fn(LandRoot, From, To) -> Type<Vec<String>>`: walks commits reachable
+//!   from `To` and not from `From`, newest first, one `"<short> <summary>"`
+//!   line per commit, capped at `Cap` commits with a final `"... <N> more
+//!   commits"` entry.
+//! - `MUST` resolve `From` and `To` as commits (mechanism: `Resolve`).
+//! - `MUST NOT` look up a tag or include commit bodies; the range is the
+//!   caller's and each entry is one line (mechanism: `revwalk` range).
+//! - Refuses a repository that cannot be opened, a revision that cannot be
+//!   resolved, a revwalk failure, and a commit that cannot be read (mechanism:
+//!   `Enum::Git`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A release note is the list of commits since the last release, and the
-//! only honest source of it is the repository itself. Reading the log
-//! through libgit2 means the entries are the same on every machine, with no
-//! dependence on a `git log` format string or on the text of a subprocess.
+//! - Does not choose the range; `From` and `To` come from the caller.
+//! - Does not include full object IDs (first seven characters only) or commit
+//!   bodies.
 //!
-//! ## What it refuses
-//!
-//! - A tag lookup: the range is the two revisions the caller named, so the note
-//!   cannot silently describe a different range than the one asked for.
-//! - An unbounded list: a range with no start is capped, and the cap is printed
-//!   as its own entry instead of being applied in silence.
-//! - A body: one line per commit, because a changelog is a list of changes.
+//! Because: libgit2 keeps the entries the same on every machine, with no
+//! dependence on a `git log` format string or subprocess text.
 //!
 //! Implementation detail: `Cap` is the length the list stops at, and
 //! `Resolve` and `Short` are used by `Fn` alone.

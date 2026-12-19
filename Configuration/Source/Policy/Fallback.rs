@@ -1,27 +1,19 @@
 //! # Policy::Fallback: the values Land assumes when the policy is silent
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One file per default: the format version, the default mode, the scope
-//! roots and exclusions, the Cargo and npm write rules, the Python manager,
-//! the verification command and deadline, the registry chain defaults, and
-//! the lookup used outside the chain.
+//! - Each child owns one default constant the policy loader reads.
+//! - `MUST` be the one site for every default `Policy.json` may omit: the
+//!   loader merges the file over these values and nothing else supplies a
+//!   fallback.
+//! - `MUST NOT` name a dependency version: a version is a decision, never a
+//!   default.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `Policy.json` is allowed to be partial. Every key it omits must still
-//! resolve to the value Land has always behaved with, so a short file and a
-//! long file produce the same pass. These constants are that baseline: the
-//! loader merges the file over them and nothing else supplies a fallback.
-//!
-//! ## What it refuses
-//!
-//! - A second default site: a verb that writes `12` or `"latest"` itself has
-//!   moved a default out of this family.
-//! - A value the policy file decides: an empty list at the merge site means
-//!   "the file names the entries", not "the entries are empty by policy".
-//! - A dependency version: nothing here names a crate or package version,
-//!   because a version is a decision and never a default.
+//! - Nothing at this level: declaration file; each child owns one constant.
+//! - A list-valued default is not a policy decision; an empty list in
+//!   `Policy::Load::Base` means the file names the entries.
 //!
 //! Schema index: `Fallback` declares the defaults the policy loader reads.
 

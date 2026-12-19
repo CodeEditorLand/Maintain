@@ -1,20 +1,20 @@
 //! # Policy::Scope::Show: print the manifest table
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Prints one line per manifest the policy lets the pass see, then the total.
+//! - `Fn(LandRoot, Resolved, Only) -> Type<()>`: prints one tab-separated line
+//!   per manifest the policy lets the pass see (`ecosystem`, scope, path), then
+//!   a `total` line.
+//! - `MUST` print the total of the rows it printed (mechanism: `Found.len()`).
+//! - Refuses a second discovery: it delegates to `Policy::Scope::Discover::Fn`
+//!   (mechanism: call).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The `Scopes` verb answers one question: which manifests is the pass about
-//! to look at. Printing the answer here means the verb and any future reader
-//! share one format.
-//!
-//! ## What it refuses
-//!
-//! - A second discovery: the query lives in `Policy::Scope::Discover`.
-//! - A filtered count: the total counts what was printed.
-//! - A judgement: the table reports, it never decides.
+//! - Does not discover manifests itself; `Policy::Scope::Discover` owns the
+//!   query.
+//! - Does not filter the count separately from the printed rows.
+//! - Does not judge or annotate the manifests; the table reports only.
 //!
 //! Implementation detail: `Label` names the ecosystem word the table prints
 //! and is used by `Fn` alone.

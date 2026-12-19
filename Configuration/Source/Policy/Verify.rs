@@ -1,22 +1,19 @@
 //! # Policy::Verify: what runs after a write
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The command a writing verb runs to prove the graph still resolves, and
-//! how long it may run.
+//! - `Struct { Command, Timeout, Comment }`: the command a writing verb runs
+//!   after a write to prove the graph still resolves, its timeout in seconds,
+//!   and optional prose.
+//! - `MUST` treat an empty `Command` as verification disabled (mechanism:
+//!   documented field value; the writing verb checks it).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A write that leaves the graph unsolvable is worse than no write, and the
-//! cheap proof of a solvable graph is a resolution without a build. Naming
-//! the command and its deadline once means every writing verb verifies the
-//! same way.
-//!
-//! ## What it refuses
-//!
-//! - A build: the command resolves the graph, it does not compile it.
-//! - An unbounded run: `Timeout` is a value the verb must honour.
-//! - A silent skip: an empty command disables verification and says so.
+//! - Does not run the command or enforce `Timeout`; the writing verb honours
+//!   them.
+//! - Does not compile or build the graph; the command is a resolution only.
+//! - Does not require the command to resolve the graph; the caller chooses it.
 
 use serde::{Deserialize, Serialize};
 

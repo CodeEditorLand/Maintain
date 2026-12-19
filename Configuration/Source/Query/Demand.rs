@@ -1,44 +1,49 @@
 //! # Query::Demand: one upstream-authoritative development query
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A `Session` opens the pinned upstream repository, reads a `Require`
-//! document, and answers one named demand by lowering the named type through
-//! the existing OXC behavioral extractor. The lowering runs inside a tracked
-//! Salsa function, so a second demand over the same source does not re-extract
-//! it.
+//! - `Session::Open(Editor, Revision) -> Result<Self>`: opens the pinned
+//!   upstream repository; nothing is read from the tree until a demand asks.
+//! - `Session::Read(&self, Locator) -> Result<String>`: reads one pinned blob
+//!   under `src/` ending in `.ts`.
+//! - `Session::Evaluate(&self, Request, Name) -> Result<Reply>`: answers one
+//!   named demand by lowering its type through `Derive::Editor::Extract::Fn`
+//!   inside a tracked Salsa function.
+//! - `Load(Path) -> Result<Request>`: reads a `Require` TOML document from
+//!   disk.
+//! - `MUST` run lowering inside a tracked Salsa function so a second demand
+//!   over the same source does not re-extract it (mechanism:
+//!   `#[salsa::tracked]` `Lower` and `SourceInput`).
+//! - `MUST` reply with status `Candidate` (mechanism: `Reply` construction).
+//! - Refuses a revision that is not a full 40-hex commit ID or is absent from
+//!   the repository, a locator outside `src/`, containing `..`, a backslash, a
+//!   colon, an empty segment or not ending in `.ts`, a non-ordinary blob, a
+//!   blob above 8 MB, a module carrying an import, and a missing, ambiguous,
+//!   inherited or unlowered required type or member (mechanism: `match` and
+//!   `Result`).
+//! - Refuses an unsupported Require version, missing Element, unknown demand,
+//!   or a demand whose family, source or representation this pilot does not
+//!   implement (mechanism: `match` and `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! An Element should store the question it needs answered, not a second
-//! implementation of how to answer it. This is the evaluator behind that
-//! sentence: the Element writes `Require/Editor.toml`, and this turns one entry
-//! in it into a projection.
-//!
-//! The root and the pin come from trusted construction configuration, never
-//! from the Element's own query. An Element that could name its own upstream
-//! revision could make its obligation depend on whatever it happened to have
-//! checked out.
-//!
-//! ## What it refuses
-//!
-//! - A revision that is not a full commit ID, or that the repository does not
-//!   contain: refused before any read.
-//! - A locator outside `src/`, containing `..`, a backslash, a drive letter or
-//!   an empty segment: refused, because a tree path is not a filesystem path.
-//! - A source entry that is not an ordinary blob, or a blob above 8 MB:
+//! - Does not resolve the import closure; a module carrying an import is
 //!   refused.
-//! - A demand whose family, source or representation is not the one this pilot
-//!   implements: refused rather than reinterpreted.
-//! - A required type that is missing, ambiguous or inherited, and a required
-//!   member that is absent, unsupported or not lowered: refused. A demand that
-//!   returned a partial answer would be worse than one that fails.
-//! - A module carrying an import: refused. The import closure is not resolved
-//!   by this pilot, and pretending otherwise would invent a type.
+//! - Does not qualify the lowering; the reply's status is `Candidate`.
+//! - Does not accept a revision from the Element's own query; the root and pin
+//!   come from trusted construction configuration.
 //!
-//! Implementation detail: filesystem and Git I/O happen outside the tracked
-//! functions, and the interned input is created once per (scope, type) pair.
-//! The reply's status is `Candidate`: a lowering is not a qualification.
+//! Because: an Element should store the question it needs answered, not a
+//! second implementation of how to answer it.
+//!
+//! Cohesive mechanism: `Request`, `Demand`, `Reply`, `Session`, `Load` and the
+//! `Result` alias form one upstream-demand evaluation; splitting the stored
+//! schema from the session that answers it would separate one contract.
+//!
+//! Implementation detail: `Refused`, `Lower`, `SourceInput`, `Lowered` and
+//! `NoImports` are private to the session; filesystem and Git I/O happen
+//! outside the tracked functions, and the interned input is created once per
+//! (scope, type) pair.
 
 use std::{
 	cell::RefCell,
