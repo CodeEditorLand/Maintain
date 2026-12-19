@@ -1,30 +1,21 @@
 //! # Eliminate::Transform: the inlining pipeline
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Two entry points for the same decision. `Run` parses with `syn`, runs the
-//! `VisitMut` rewriter and renders the canonical file with `prettyplease`.
-//! `Preserve` finds the same bindings and applies span-located byte edits
-//! instead, which is the default and keeps every byte outside the affected
-//! ranges.
+//! - `Schema index:` declares the children of the inlining pipeline and owns no
+//!   definition.
+//! - `Run::Fn` parses with `syn`, runs the `Rewrite` `VisitMut` rewriter and
+//!   renders the canonical file with `prettyplease`; `Preserve::Fn` applies
+//!   span-located byte edits instead and is the default path.
+//! - `MUST` make both entry points inline the same set of bindings (mechanism:
+//!   one `Eligible` predicate over the shared `Find`, `Count`, `Live`, `Safe`
+//!   and `Paren` rules).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A binding is eligible when four independent predicates agree: it is a
-//! plain identifier, it is read once, its initialiser is small and safe, and
-//! no free variable it reads is moved before the use site. `Eligible` states
-//! that decision once so both entry points inline the same set, and `Find`
-//! and `Rewrite` walk the same shapes - paths, macro token streams,
-//! shadowing blocks and closure parameters - so the two paths agree on where
-//! the read sits.
-//!
-//! ## What it refuses
-//!
-//! - A reordered pass: the order is the contract.
-//! - A lost comment: the preserve path edits only the affected ranges.
-//! - A guess: `Ok(None)` means nothing was inlined, never "already clean".
-//!
-//! Schema index: `Transform` declares the inlining pipeline.
+//! - Nothing at this level: declaration file; `Eligible` owns the decision,
+//!   `Run` the reformatting path, `Preserve` the byte-preserving path.
+//! - Does not order the passes; each caller states the order it runs.
 
 pub mod Candidate;
 

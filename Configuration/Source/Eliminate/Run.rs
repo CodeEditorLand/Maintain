@@ -1,25 +1,35 @@
 //! # Eliminate::Run: one inlining pass, start to finish
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The verb: initialise the logger, walk the tree the options name, rewrite
-//! every file that has a single-use binding, and print the totals when the
-//! caller asked to see them.
+//! - `Fn(Options:&Options::Struct) -> Result::Type<()>`: run
+//!   `Eliminate::Process::Run::Fn` over `Options.Path` and `Options.Glob`,
+//!   print the totals when `Options.Verbose` or `Options.DryRun` is set, and
+//!   return `Ok(())`.
+//! - `MUST` print one fixed sentence: `<Files>` file(s) scanned, `<Modified>`
+//!   modified, `<Inlined>` binding(s) inlined, plus ` [dry-run]` when
+//!   `Options.DryRun` is set (mechanism: `println!` with `concat!`).
+//! - `MUST NOT` print when both `Verbose` and `DryRun` are false (mechanism:
+//!   `match`).
+//! - Refuses an `Eliminate::Error::Enum::IO` as `Runtime::Error::Enum::IO` and
+//!   every other failure as `Runtime::Error::Enum::Refused` carrying its
+//!   `to_string()` text (mechanism: `Result`, `map_err`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The parser states the options and this function spends them, so the
-//! transform itself never reads a command line. The totals are printed here
-//! because this is the only frame that holds the whole run.
-//!
-//! ## What it refuses
-//!
-//! - A second parse: the options are resolved by `CLI::Eliminate`.
-//! - A process exit: the dispatcher decides the status from the returned error,
-//!   so a caller can inline a file without losing the process.
-//! - A renamed total line: the printed sentence is the contract.
+//! - Does not parse a command line; `CLI::Eliminate` resolves `Options`.
+//! - Does not choose a process exit status; the dispatcher decides from the
+//!   returned error.
+//! - Returns no totals to the caller; the printed line is the only report.
 
 /// Run one inlining pass over the tree the options name.
+///
+/// Prints the totals when `Options.Verbose` or `Options.DryRun` is set.
+///
+/// # Errors
+///
+/// Returns `Runtime::Error::Enum::IO` for an `Eliminate` IO failure and
+/// `Runtime::Error::Enum::Refused` for any other `Eliminate` error.
 pub fn Fn(
 	Options:&crate::Eliminate::Options::Struct,
 ) -> crate::Runtime::Error::Result::Type<()> {

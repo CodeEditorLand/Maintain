@@ -1,27 +1,23 @@
 //! # Eliminate::Transform::Collect: the structural filter
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Scan a block's statement list and return every `let` binding that is
-//! structurally eligible: a plain identifier pattern, no `mut` or `ref`, an
-//! initialiser, no `else` branch, and at least one statement after it.
+//! - `Fn(Block:&Block, InlineComments:bool) -> Vec<Candidate::Struct>`:
+//!   return every `let` binding in `Block` that is structurally eligible, in
+//!   statement order.
+//! - `MUST` accept only a `Stmt::Local` with an initialiser, a plain
+//!   `Pat::Ident` without `by_ref`, `mutability` or `subpat`, no diverging
+//!   `else`, and at least one statement after it (mechanism: `match`,
+//!   `filter`, `filter_map`).
+//! - `MUST` skip an attributed binding unless `InlineComments` is set
+//!   (mechanism: `match` on `!InlineComments && !Local.attrs.is_empty()`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Structure alone decides whether a binding may be considered; how often it
-//! is read is a later question. Keeping the two apart means the count can be
-//! wrong for a reason the reader can see.
-//!
-//! ## What it refuses
-//!
-//! - A destructured pattern: a tuple or struct pattern has no one name.
-//! - A `mut` or `ref` binding: the qualifier would be lost.
-//! - A typed binding: the annotation is not carried to the use site, so an
-//!   initialiser whose type came from the annotation (`collect`, `into`,
-//!   `parse`, `from_str`) would stop compiling there.
-//! - A diverging `let ... else`: the pattern is not plain.
-//! - An attributed binding: skipped unless `InlineComments` is set.
-//! - The last statement: there is nothing after it to inline into.
+//! - Decides structure only; whether the binding is read once and may move
+//!   is `Eligible`'s question.
+//! - Does not carry a type annotation to the use site, so a typed binding is
+//!   refused rather than rewritten.
 
 use syn::{Block, Pat, Stmt};
 

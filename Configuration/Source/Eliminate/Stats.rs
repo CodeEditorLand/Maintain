@@ -1,19 +1,17 @@
 //! # Eliminate::Stats: what one inlining run did
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Three counters: how many files were read, how many were rewritten, and
-//! how many bindings were removed across all of them.
+//! - `Struct`: the three counters of one run: `FilesProcessed` files read,
+//!   `FilesModified` files rewritten and `BindingsInlined` bindings removed.
+//! - `MUST` count every processed file in `FilesProcessed` (mechanism:
+//!   `Eliminate::Process::Run::Fn` adds one per collected path).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The verb prints the totals under `--Verbose` and `--DryRun`, and the
-//! counters are the only evidence a run touched anything at all.
-//!
-//! ## What it refuses
-//!
-//! - A per-file record: the totals are the answer, not a log.
-//! - A hidden count: a rewritten file is always counted.
+//! - Keeps no per-file record; the totals are the whole answer.
+//! - Does not detect a rewrite the caller forgot to count; the counters are
+//!   summed from the per-file results.
 
 /// The totals one inlining run reports.
 #[derive(Debug, Default)]

@@ -1,21 +1,23 @@
 //! # Eliminate::Transform::Candidate: a binding worth considering
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One `let` binding that passed the structural filter: its name, where it
-//! sits in the block, and a clone of its initialiser.
+//! - `Struct`: one `let` binding that passed the structural filter: its
+//!   `Identifier` name, the `StmtIndex` of its `Stmt::Local` in the block,
+//!   and a cloned `Initializer`.
+//! - `MUST` hold a plain identifier name, an index inside the block and an
+//!   owned clone of the initialiser (mechanism: `Collect::Fn` builds the
+//!   value only for a `Pat::Ident` with an initialiser).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The initialiser is cloned so the reader can hold it while the statement
-//! list is mutated. The index is kept because the statement has to be
-//! removed from the same list it was found in.
+//! - Carries no `mut`, `ref` or `@` subpattern qualifier and no type
+//!   annotation; the structural filter refuses those bindings.
+//! - Carries no span or reference into the block; the statement index is the
+//!   only link back.
 //!
-//! ## What it refuses
-//!
-//! - A destructured pattern: only a plain identifier is a candidate.
-//! - A `mut` or `ref` binding: the qualifier is not carried.
-//! - A borrowed initialiser: the clone is owned.
+//! Because: the initialiser is cloned so a reader can hold it while the
+//! statement list is mutated, and the index locates the statement to remove.
 
 /// A `let` binding that may be inlinable.
 #[derive(Debug, Clone)]

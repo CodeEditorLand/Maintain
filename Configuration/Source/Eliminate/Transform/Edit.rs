@@ -1,25 +1,23 @@
 //! # Eliminate::Transform::Edit: validated byte-range edits
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One edit is a byte span, the bytes expected there, and the bytes that
-//! replace them. `Fn` applies an ordered, non-overlapping set in one pass and
-//! returns the new text, or refuses the whole set.
+//! - `Struct`: one edit: the byte span `Start..End`, the `Expected` bytes the
+//!   span must hold, and the `Replacement` bytes.
+//! - `Fn(Source:&str, Edits:&[Struct]) -> Option<String>`: apply the edits,
+//!   sorted by `Start`, in one pass, or return `None` for the whole set.
+//! - `MUST NOT` re-read a replacement as source; the result is built from the
+//!   source slices between edits (mechanism: `Cursor` into `Source`).
+//! - Refuses a reversed or out-of-range span, a span that splits a UTF-8
+//!   code point, an overlapping range and bytes that differ from `Expected`
+//!   (mechanism: `Option`, `match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The byte-preserving path edits the author's text by range. Carrying the
-//! bytes the span must hold before the edit applies turns a stale offset into
-//! a refusal instead of a corrupted file, and building the result from the
-//! source between edits means one edit's replacement is never re-read as
-//! source.
-//!
-//! ## What it refuses
-//!
-//! - A span outside the source or reversed.
-//! - A span that splits a UTF-8 code point.
-//! - An overlapping range.
-//! - Bytes that differ from `Expected`.
+//! - Does not report which edit was refused; the answer is one `None`.
+//! - Does not merge edits that start at the same offset; the second one is
+//!   refused as overlapping.
+//! - Does not validate the result as Rust; callers re-parse it.
 
 /// One validated range edit.
 #[derive(Debug, Clone, PartialEq, Eq)]
