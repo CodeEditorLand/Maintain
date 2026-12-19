@@ -156,6 +156,11 @@ oxc_ast = { workspace = true }
 oxc_parser = { workspace = true }
 oxc_span = { workspace = true }
 
+tsrs_contentmapper = { workspace = true }
+tsrs_core = { workspace = true }
+tsrs_execute = { workspace = true }
+tsrs_vfs = { workspace = true }
+
 # The shared parser. Maintain is a consumer, not an owner: the capability lives
 # below the Elements so every one of them can reach it.
 Syntactic = { workspace = true }

@@ -478,6 +478,22 @@ pub enum Enum {
 		At:Option<String>,
 	},
 
+	/// Type-check a TypeScript file or project with the tsrs compiler.
+	#[command(name = "TypeCheck")]
+	TypeCheck {
+		/// The file or project directory to check.
+		#[arg(long = "Path", short = 'p', default_value = ".")]
+		Path:std::path::PathBuf,
+
+		/// Enable tsrs fast mode.
+		#[arg(long = "Fast")]
+		Fast:bool,
+
+		/// Skip type checking of declaration files.
+		#[arg(long = "SkipLibCheck")]
+		SkipLibCheck:bool,
+	},
+
 	/// Declare one artefact: digest the address and write the record.
 	#[command(name = "Publish")]
 	Publish {

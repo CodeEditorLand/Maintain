@@ -516,7 +516,69 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				println!("  import     {Each}");
 			}
 
+			match crate::TypeCheck::Is_Script(std::path::Path::new(&At)) {
+				true => {
+					match crate::TypeCheck::Fn(std::path::Path::new(&At), false, true) {
+						Ok(Checked) => {
+							println!(
+								"  type check: {} error(s), {} warning(s) [tsrs]",
+								Checked.Errors, Checked.Warnings
+							);
+
+							for Each in &Checked.Diagnostics {
+								println!(
+									"  {}({},{}): {} {}: {}",
+									Each.Path,
+									Each.Line,
+									Each.Column,
+									Each.Severity,
+									Each.Code,
+									Each.Message
+								);
+							}
+						},
+
+						Err(Cause) => {
+							println!("  type check skipped: {Cause}");
+						},
+					}
+				},
+
+				false => {},
+			}
+
 			Ok(())
+		},
+
+		Some(Enum::TypeCheck { Path, Fast, SkipLibCheck }) => {
+			let Checked = crate::TypeCheck::Fn(&Path, Fast, SkipLibCheck)
+				.map_err(crate::Runtime::Error::Enum::Refused)?;
+
+			for Each in &Checked.Diagnostics {
+				println!(
+					"{}({},{}): {} {}: {}",
+					Each.Path,
+					Each.Line,
+					Each.Column,
+					Each.Severity,
+					Each.Code,
+					Each.Message
+				);
+			}
+
+			println!(
+				"TypeCheck: {} error(s), {} warning(s) [tsrs]",
+				Checked.Errors, Checked.Warnings
+			);
+
+			match Checked.Errors {
+				0 => Ok(()),
+
+				_ => Err(crate::Runtime::Error::Enum::Refused(format!(
+					"{} type error(s)",
+					Checked.Errors
+				))),
+			}
 		},
 
 		Some(Enum::Duplicates { Store }) => {

@@ -123,6 +123,8 @@ pub mod Script;
 
 pub mod Template;
 
+pub mod TypeCheck;
+
 pub mod Test;
 
 pub mod Transfer;
