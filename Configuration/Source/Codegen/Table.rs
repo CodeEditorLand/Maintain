@@ -62,21 +62,6 @@ pub fn Differs(At:&Path, Bytes:&[u8]) -> Type<bool> {
 
 /// Write one text file, and report whether it changed.
 pub fn Write(At:&Path, Content:&str) -> Type<bool> {
-	let Changed = Differs(At, Content.as_bytes())?;
-
-	if !Changed {
-		return Ok(false);
-	}
-
-	match At.parent() {
-		Some(Parent) => {
-			fs::create_dir_all(Parent)?;
-		},
-
-		None => {},
-	}
-
-	fs::write(At, Content)?;
-
-	Ok(true)
+	Projective::File::Write_Changed(At, Content)
+		.map_err(|Why| Enum::IO(std::io::Error::other(Why)))
 }

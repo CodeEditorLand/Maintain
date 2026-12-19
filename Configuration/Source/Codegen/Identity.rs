@@ -405,44 +405,14 @@ fn Differs(At:&Path, Bytes:&[u8]) -> Type<bool> {
 
 /// Write one text file, and report whether it changed.
 fn Write(At:&Path, Content:&str) -> Type<bool> {
-	let Changed = Differs(At, Content.as_bytes())?;
-
-	if !Changed {
-		return Ok(false);
-	}
-
-	match At.parent() {
-		Some(Parent) => {
-			fs::create_dir_all(Parent)?;
-		},
-
-		None => {},
-	}
-
-	fs::write(At, Content)?;
-
-	Ok(true)
+	Projective::File::Write_Changed(At, Content)
+		.map_err(|Why| Enum::IO(std::io::Error::other(Why)))
 }
 
 /// Copy one file, and report whether it changed.
 fn Copy(From:&Path, To:&Path) -> Type<bool> {
 	let Bytes = fs::read(From)?;
 
-	let Changed = Differs(To, &Bytes)?;
-
-	if !Changed {
-		return Ok(false);
-	}
-
-	match To.parent() {
-		Some(Parent) => {
-			fs::create_dir_all(Parent)?;
-		},
-
-		None => {},
-	}
-
-	fs::write(To, &Bytes)?;
-
-	Ok(true)
+	Projective::File::Write_Changed_Bytes(To, &Bytes)
+		.map_err(|Why| Enum::IO(std::io::Error::other(Why)))
 }

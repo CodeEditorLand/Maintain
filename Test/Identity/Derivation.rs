@@ -385,7 +385,7 @@ fn JsonCarriesTheFullKeyAndTheRecord() {
 		.expect("the minimal case");
 
 	let Rendered =
-		Render::Fn(Render::Projection::Enum::Json, &Each.Identity, &Each.Build);
+		Render::Fn(Render::Projection::Enum::JSON, &Each.Identity, &Each.Build);
 
 	let Parsed:serde_json::Value =
 		serde_json::from_str(&Rendered).expect("the envelope parses");
@@ -409,7 +409,7 @@ fn ShortKeyNeverReplacesTheFullOne() {
 	let Build = Fingerprint::Fn(&Identity);
 
 	let Envelope =
-		Render::Fn(Render::Projection::Enum::Json, &Identity, &Build);
+		Render::Fn(Render::Projection::Enum::JSON, &Identity, &Build);
 
 	assert!(Envelope.contains(Build.Text()));
 

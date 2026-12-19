@@ -14,7 +14,7 @@
 //!
 //! ## What it refuses
 //!
-//! - A variant per consumer: `Json` serves every machine reader, because a
+//! - A variant per consumer: `JSON` serves every machine reader, because a
 //!   consumer that wants a different shape wants a different *record*, not a
 //!   different rendering of this one.
 //! - A human-readable variant: prose belongs to a verb that prints a report,
@@ -35,7 +35,7 @@ pub enum Enum {
 	Version,
 
 	/// The record and its full key, one compact JSON object.
-	Json,
+	JSON,
 
 	/// `<product>/<form>/<edition>/<evaluation>/<version>/<target>/<role>/
 	/// <short key>`.

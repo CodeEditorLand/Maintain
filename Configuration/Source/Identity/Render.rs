@@ -22,7 +22,7 @@
 //! - A parse: nothing reads a rendered string back into an identity, so the
 //!   rendering direction is the only direction.
 //! - A truncated authority: `Version` and the qualified form carry twelve
-//!   characters, and `Json` always carries the full key, because the short form
+//!   characters, and `JSON` always carries the full key, because the short form
 //!   addresses nothing.
 //! - A positional grammar: the filesystem form joins its parts with hyphens and
 //!   is never split on them, since identifiers, prereleases and target triples
@@ -30,7 +30,7 @@
 //! - A local path: no projection states one.
 //! - A date: the standard says a date is not an identity, so no projection
 //!   invents one.
-//! - A second canonical form in the envelope: `Json` embeds the record under
+//! - A second canonical form in the envelope: `JSON` embeds the record under
 //!   the `Declared` profile, which is the shape the v1 vectors publish.
 //!
 //! Implementation detail: `Short` is used by every projection that shows a key.
@@ -59,7 +59,7 @@ pub fn Fn(
 			format!("{}+Build.{Key}", Identity.Version)
 		},
 
-		Projection::Enum::Json => {
+		Projection::Enum::JSON => {
 			format!(
 				"{{\"Identity\":{},\"Build\":\"{}\"}}",
 				super::Canonical::Fn(super::Profile::Enum::Declared, Identity),

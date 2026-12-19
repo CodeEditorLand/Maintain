@@ -82,14 +82,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 		&Build,
 	);
 
-	let Json = Identity::Render::Fn(
-		Identity::Render::Projection::Enum::Json,
+	let JSON = Identity::Render::Fn(
+		Identity::Render::Projection::Enum::JSON,
 		&Identity,
 		&Build,
 	);
 
 	Directives.Set("LAND_BUILD_IDENTITY", &Version);
-	Directives.Set("LAND_BUILD_IDENTITY_JSON", &Json);
+	Directives.Set("LAND_BUILD_IDENTITY_JSON", &JSON);
 	Directives.Warn(&format!("build identity {Build}"));
 
 	// An artifact that does not parse would ship a schema no editor can read,
