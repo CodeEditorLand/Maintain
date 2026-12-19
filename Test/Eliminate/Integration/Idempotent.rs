@@ -30,5 +30,5 @@ fn Idempotent() {
 	let Code =
 		format!("#![allow(unused, dead_code, non_snake_case)]\n{}", First);
 
-	super::compile(&Code, "Idempotent__Idempotent");
+	super::Compile(&Code, "Idempotent__Idempotent");
 }

@@ -195,7 +195,7 @@ impl Drop for ScratchDir {
 /// the scratch directory and source filename.
 ///
 /// Set `SKIP_COMPILE=1` to bypass the compile step.
-pub fn compile(Code:&str, Label:&str) {
+pub fn Compile(Code:&str, Label:&str) {
 	if std::env::var("SKIP_COMPILE").as_deref() == Ok("1") {
 		return;
 	}
@@ -274,7 +274,7 @@ pub fn assert_eliminates_and_compiles(
 		Preamble, Transformed
 	);
 
-	compile(&FullCode, Label);
+	Compile(&FullCode, Label);
 }
 
 /// Assert the input is unchanged AND that the (normalised) input compiles.
@@ -288,5 +288,5 @@ pub fn assert_unchanged_and_compiles(Input:&str, Preamble:&str, Label:&str) {
 		norm(Input)
 	);
 
-	compile(&FullCode, Label);
+	Compile(&FullCode, Label);
 }
