@@ -1,27 +1,26 @@
 //! # Repository::Submodule: one submodule a repository declares
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One `.gitmodules` section: the name it uses, the path it declares, the
-//! remote it names, and the two facts a report needs about it - whether git
-//! ignores it and whether a repository exists on disk.
+//! - `Struct { Name, Path, URL, Ignored, Initialised }`: one `.gitmodules`
+//!   section - its name, path, remote, ignore rule, and whether a repository
+//!   exists on disk.
+//! - `MUST` keep `Path` relative to the work tree that declares it (mechanism:
+//!   the field is the literal `.gitmodules` path).
+//! - `MUST NOT` conflate declaration with checkout: `Initialised` carries the
+//!   presence of a repository separately from the declaration.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A declaration and a checkout are two different facts. `.gitmodules` is
-//! committed, so a clone always carries the declaration; the repository
-//! underneath it exists only once the submodule has been initialised. A
-//! report that conflates them either claims a submodule is present when it
-//! is not, or refuses to run on a tree that is merely incomplete.
+//! - Does not guarantee `URL` is non-empty; `Submodules::Fn` defaults a missing
+//!   `url` key to an empty string.
+//! - Does not resolve `Path` to an absolute path or check that it exists.
+//! - Does not carry the gitlink commit; the declaration alone does not name
+//!   one.
 //!
-//! ## What it refuses
-//!
-//! - A single presence flag: `Initialised` says whether there is a repository
-//!   on disk, and a declaration without one is still reported.
-//! - An absent URL: a declared submodule always names a remote, so the URL is a
-//!   string and never an option at this boundary.
-//! - A resolved path: the path stays relative to the work tree that declares
-//!   it, because that is how `.gitmodules` states it.
+//! Because: `.gitmodules` is committed, so a clone always carries the
+//! declaration, while the repository underneath it exists only once the
+//! submodule has been initialised.
 
 use std::path::PathBuf;
 

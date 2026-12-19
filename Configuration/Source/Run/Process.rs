@@ -1,23 +1,16 @@
 //! # Run::Process: the development process
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The orchestration that resolves the environment, validates it, prints the
-//! header, decides the command, starts the development server, and the
-//! shutdown path beside it.
+//! - `Schema index:` declares the development process: `Orchestrate` (the run
+//!   orchestration) and `Shutdown` (the stop line).
+//! - `MUST NOT` define a process step at this level; the two children own the
+//!   run and the stop (mechanism: this file contains only module declarations).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The steps are ordered and each one depends on the previous: the profile
-//! decides the environment, the environment decides the validation, and the
-//! validation decides whether a command runs at all. Keeping them in one
-//! place makes that order the only order.
-//!
-//! ## What it refuses
-//!
-//! - A second resolution: the environment is merged once.
-//! - A silent partial run: the first failure propagates.
-//! - A guessed command: the caller states it, or the profile kind does.
+//! - Nothing at this level: declaration file; `Orchestrate` owns the run and
+//!   `Shutdown` owns the stop line.
 //!
 //! Schema index: `Process` declares the development process.
 

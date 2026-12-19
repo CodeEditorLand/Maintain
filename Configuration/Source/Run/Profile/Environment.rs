@@ -1,21 +1,29 @@
 //! # Run::Profile::Environment: a profile from the environment
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one constructor of a profile that is not declared in a file: the
-//! name, a fixed description, the workbench the environment names, and the
-//! environment itself.
+//! - `Fn(Name:&str, EnvironmentVariables:HashMap<String, String>) -> Profile`:
+//!   build a profile named `Name` with description `"Environment-based
+//!   profile"`, `Workbench` read from the map's `"Workbench"` key,
+//!   `Environment` set to the whole map, and no `RunConfig`.
+//! - `MUST` take the workbench from the `"Workbench"` key and copy the map into
+//!   `Profile.Environment` (mechanism: `Key("Workbench")` and the `Profile`
+//!   literal).
+//! - `MUST NOT` populate `RunConfig`; it is `None` (mechanism: the literal
+//!   `RunConfig: None`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A renamed workbench: the lookup is `Workbench`.
-//! - A hidden description: the profile says where it came from.
+//! - Yields `Workbench: None` when the map has no `"Workbench"` key (mechanism:
+//!   `Option`).
+//! - Does not validate `Name` or the workbench, and leaves the `"Workbench"`
+//!   key inside the copied environment map.
 
 use std::collections::HashMap;
 
 use crate::Run::Profile::Entry::Struct as Profile;
 
-/// Build a profile from an environment map.
+/// Build a profile from a name and an environment map.
 pub fn Fn(Name:&str, EnvironmentVariables:HashMap<String, String>) -> Profile {
 	Profile {
 		Description:Some("Environment-based profile".to_string()),

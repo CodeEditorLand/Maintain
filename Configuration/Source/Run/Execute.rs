@@ -1,29 +1,27 @@
 //! # Run::Execute: the standalone run entry
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one entry of the environment-driven run: initialise the logger, read
-//! the switches, orchestrate the run, and exit non-zero when it fails.
+//! - `Fn()`: parse `Run::Argument::Struct` from the process arguments, call
+//!   `Run::Process::Orchestrate::Fn`, report success, or log the failure and
+//!   exit with status 1.
+//! - `MUST` exit with status 1 when orchestration returns `Err`.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The wrapper scripts call a run as a program, so the entry decides the
-//! exit status. Keeping it apart from the orchestration means the failure
-//! policy (log, then exit 1) is stated once and the orchestration stays a
-//! value-returning function.
+//! - Does not initialise a logger or resolve the environment itself; the
+//!   orchestration belongs to `Run::Process::Orchestrate::Fn`.
+//! - Exits the process on failure instead of returning a value.
 //!
-//! ## What it refuses
-//!
-//! - A second orchestration: the work belongs to `Process`.
-//! - A swallowed failure: an error is logged and the process exits 1.
-//! - A silent logger: the initialiser runs before the first line.
+//! Because: wrapper scripts invoke a run as a program, so the entry owns the
+//! exit status.
 
 use clap::Parser;
 use Evidential::Word;
 
 use crate::{Run::Argument::Struct as Argument, Runtime::Report};
 
-/// Initialise the logger, read the switches, and run one development run.
+/// Parse the switches and run one development run.
 pub fn Fn() {
 	let Parsed = Argument::parse();
 

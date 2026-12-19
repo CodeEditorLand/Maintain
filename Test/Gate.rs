@@ -1,12 +1,15 @@
-//! # Maintain::Test::Gate
+//! # Maintain::Test::Gate: gate outcome test
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tests for `Maintain::Gate`: `Gate_Checks_All_Pass` asserts the gate reports
-//! a non-empty outcome list and that every outcome passed.
+//! - `Gate::Fn() -> Vec<...>`: returns a non-empty list of gate outcomes, each
+//!   with a `Passed` flag, `Name` and `Detail`.
+//! - `MUST` report every gate as passed.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
+//! - Proves only the aggregate gate result on this checkout; it does not
+//!   isolate which check failed or test a failing gate.
 //! - Nothing at this level: a failing gate or empty list fails the test.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -30,6 +33,7 @@
 
 use Maintain::Gate;
 
+/// Assert the gate reports a non-empty outcome list and every outcome passed.
 #[test]
 fn Gate_Checks_All_Pass() {
 	let Outcomes = Gate::Fn();

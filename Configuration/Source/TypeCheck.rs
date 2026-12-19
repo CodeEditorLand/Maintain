@@ -1,32 +1,33 @@
 //! # TypeCheck: type-check TypeScript with the tsrs compiler library
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One in-process runner over the vendored `tsrs` crates
-//! (`Dependency/Development/Dependency/tsrs`, a Rust port of the TypeScript 7
-//! compiler): it implements `tsrs_execute::tsc::System` over an in-memory
-//! buffer and installs the compiler's structured `diagnostic_sink`, so the
-//! checker hands back `tsrs_ast::Diagnostic` values directly - no printed
-//! line is ever parsed.
+//! - `Fn(<Path>, <Fast>, <SkipLibCheck>) -> Result<Report, String>`:
+//!   type-checks a script file or a project directory in-process through the
+//!   vendored `tsrs` crates.
+//! - `Text(<Source>, <Path>, <Fast>, <SkipLibCheck>) -> Result<Report,
+//!   String>`: type-checks `Source` as if it were the file at `Path`,
+//!   overlaying the text in memory through `wrapvfs` with no disk write.
+//! - `Is_Script(<Path>) -> bool`: whether the path has one of the eight script
+//!   extensions (`ts`, `tsx`, `mts`, `cts`, `js`, `jsx`, `mjs`, `cjs`).
+//! - `MUST` collect diagnostics from the compiler's structured
+//!   `diagnostic_sink`, never by parsing printed output (mechanism:
+//!   `Capture::diagnostic_sink`).
+//! - Refuses a directory without `tsconfig.json`: `Arguments` returns `Err`
+//!   (mechanism: `Result`).
+//! - Refuses a process per run: the compiler runs in-process over `Capture`,
+//!   which buffers writes and reports a non-TTY output (mechanism: `System`
+//!   impl).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! OXC parses TypeScript without types; `tsrs` is the type checker, linked as
-//! a library - no `tsrs` process is spawned. Every place in Maintain that
-//! reads a script (the `Parse` verb, the `TypeCheck` verb, `Eliminate`'s
-//! script pass) asks this module instead of building its own compiler run.
-//!
-//! ## What it refuses
-//!
-//! - A directory without `tsconfig.json`: `-p` needs a project file.
-//! - A swallowed failure: the compiler's output is carried in the report.
-//! - A process: the driver runs in-process over `Capture`, which keeps the
-//!   compiler's writes in a buffer rather than stdout.
-//! - A text parse: diagnostics come from the compiler's sink as structured rows
-//!   (file, line, column, code, category, message), never from slicing its
-//!   printed output.
-//! - A disk write: `Text` overlays the candidate source on the filesystem
-//!   through `wrapvfs`, so validating a rewrite touches no file.
+//! - Does not write files: both entry points pass `--noEmit`, and `Text`
+//!   overlays the source in memory.
+//! - Does not spawn a `tsrs` process; `Capture::spawn` delegates only to the
+//!   compiler's own `spawn_process` for child programs.
+//! - `Text` leaks its wrapped filesystem with `Box::leak` for the process
+//!   lifetime.
+//! - Does not print the compiler's output; it returns it in `Report::Output`.
 
 use std::{
 	io::Write,
@@ -78,7 +79,7 @@ pub struct Report {
 	/// How many diagnostics are warnings.
 	pub Warnings:usize,
 
-	/// The compiler's exit status (`0` clean, `1` diagnostics present, ...).
+	/// The compiler's exit status as an `i32`.
 	pub Status:i32,
 
 	/// The compiler's text output (warnings, notes; the sink owns
@@ -89,18 +90,25 @@ pub struct Report {
 /// A `System` that keeps everything the compiler writes in a buffer and
 /// receives every diagnostic through the compiler's structured sink.
 struct Capture {
+	/// The accumulated writes from `write` and `write_error`.
 	Buffer:Arc<Mutex<String>>,
 
+	/// The diagnostics collected by the sink, in arrival order.
 	Diagnostics:Arc<Mutex<Vec<Diagnostic>>>,
 
+	/// The structured sink handed to the compiler.
 	Sink:Box<dyn Fn(P<Tsrs_Diagnostic>) + Sync>,
 
+	/// The virtual filesystem the compiler reads through.
 	FS:Arc<dyn FS>,
 
+	/// The bundled default library path reported to the compiler.
 	Library:String,
 
+	/// The working directory reported to the compiler.
 	Cwd:String,
 
+	/// When this capture system was created, for `since_start`.
 	Start:Instant,
 }
 
@@ -233,6 +241,11 @@ fn Convert(Each:&Tsrs_Diagnostic) -> Diagnostic {
 }
 
 /// Type-check a script file or a project directory in-process.
+///
+/// # Errors
+///
+/// Returns `Err` when the current directory cannot be read, or when `Path` is
+/// a directory without `tsconfig.json`.
 pub fn Fn(Path:&Path, Fast:bool, SkipLibCheck:bool) -> Result<Report, String> {
 	let Arguments = Arguments(Path, Fast, SkipLibCheck)?;
 
@@ -246,6 +259,10 @@ pub fn Fn(Path:&Path, Fast:bool, SkipLibCheck:bool) -> Result<Report, String> {
 /// Type-check a script text as if it were the file at `Path`, in memory: the
 /// text is overlaid on the filesystem through `wrapvfs`, so no file is
 /// written. Used by `Eliminate` to validate each rewrite as it happens.
+///
+/// # Errors
+///
+/// Returns `Err` when the current directory cannot be read.
 pub fn Text(
 	Source:&str,
 

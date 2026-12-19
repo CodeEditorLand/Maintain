@@ -1,13 +1,15 @@
-//! # Maintain::Test::Eliminate::Integration::IfGuard
+//! # Maintain::Test::Eliminate::Integration::IfGuard: call initialisers are kept
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Integration test: a call/await initialiser is kept - a call is not a plain
-//! name (`InlineIntoIfGuard`).
+//! - `InlineIntoIfGuard`: assert an `await`/call initialiser feeding an `if`
+//!   condition is unchanged.
+//! - `MUST` keep it: a call is not a plain name (mechanism:
+//!   `assert_unchanged`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: an assertion failure fails the test.
+//! - Does not compile the snippet; the assertion is textual only.
 
 #![allow(
 	non_snake_case,
@@ -18,6 +20,7 @@
 	unused_variables
 )]
 
+/// Assert an `await`/call initialiser feeding an `if` condition is unchanged.
 #[test]
 fn InlineIntoIfGuard() {
 	super::assert_unchanged(

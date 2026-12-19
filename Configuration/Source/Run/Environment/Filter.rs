@@ -1,15 +1,18 @@
 //! # Run::Environment::Filter: the run-variable filter
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The subset of an environment a run owns: the Node.js, hot-reload, watch,
-//! live-reload, logging, workbench and flavour variables, by prefix.
+//! - `Fn(Environment:&HashMap<String, String>) -> HashMap<String, String>`:
+//!   keep entries whose key starts with a `Workbench::Names` entry or one of
+//!   `NODE_`, `HOT_`, `WATCH`, `LIVE_`, `AIR_`, `RUST_`, `Bundle`, `Clean`,
+//!   `Compile`, `Debug`, `Dependency` or `Level`.
+//! - `MUST` include every key that starts with a workbench name from
+//!   `Workbench::Names`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A renamed prefix: every prefix is the shipped spelling.
-//! - A dropped workbench: the workbench flags come from the one workbench
-//!   registry.
+//! - Prefix matching is case-sensitive and does not normalise values.
+//! - Does not merge or validate the environment.
 
 use std::collections::HashMap;
 

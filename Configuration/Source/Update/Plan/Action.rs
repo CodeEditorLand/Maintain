@@ -1,25 +1,19 @@
 //! # Update::Plan::Action: one thing an update run will do
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One move of a plan: a program that resolves versions, or a version
-//! Land writes itself, in plan order.
+//! - `Enum`: one command that resolves versions or one write of a version into
+//!   a manifest entry, in plan order.
+//! - `MUST` keep a command's program and arguments as a list, never a shell
+//!   string (mechanism: `Program: String` and `Args: Vec<String>`).
+//! - `MUST` carry the full address of a write (`File`, `Section`, `Name`,
+//!   `From`, `To`, `Exact`) so applying re-reads and edits one token
+//!   (mechanism: `Write` variant fields).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Both kinds live under one enum so the plan holds one list, which is
-//! what makes the order a fact: a tool that resolves versions always runs
-//! before the write that records what it resolved. A write also carries
-//! the entry it addresses - the file, the block and the name - so applying
-//! it re-reads the manifest and edits one token instead of trusting a copy
-//! captured while planning.
-//!
-//! ## What it refuses
-//!
-//! - A shell: the program and its arguments stay a list, so no argument is
-//!   re-parsed and no quoting rule is invented here.
-//! - A write without an address: a version never travels alone.
-//! - A third kind: an update either runs a tool or writes a version.
+//! - Does not execute or write anything; `Apply` performs the action.
+//! - Closed to two kinds: an update either runs a tool or writes a version.
 
 use std::path::PathBuf;
 

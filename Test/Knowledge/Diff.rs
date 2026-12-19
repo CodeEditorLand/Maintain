@@ -1,21 +1,20 @@
-//! # Derive::Diff: the four backends upstream already selects between
+//! # Maintain::Test::Knowledge::Diff: the four backends upstream already selects between
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Parses the pinned `linesDiffComputers.ts` and asserts the four selectable
-//! realizations by name.
+//! - `Extract::Fn(<Text>, "linesDiffComputers.ts")`: returns `getLegacy`,
+//!   `getDefault`, `getAdvancedExternal`, `getAdvancedWasm` in source order,
+//!   each with expression `Arrow`.
+//! - `Extract::Receipt(<Text>, "linesDiffComputers.ts")`: counts 4 candidates,
+//!   4 recognized and 0 unsupported.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! R16 claims upstream already implements realization selection for diff. A
-//! fixture that names all four members from the real file is the evidence; a
-//! count alone would pass on any object with four keys.
+//! - Proves selection exists, not that any backend is correct.
+//! - Reads the pinned upstream module only.
 //!
-//! ## What it refuses
-//!
-//! - A copied fixture: the source is the pinned upstream module.
-//! - A behavioural claim: this proves selection exists, not that any backend is
-//!   correct.
+//! Because: a fixture naming all four from the real file is evidence; a count
+//! alone would pass on any object with four keys.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

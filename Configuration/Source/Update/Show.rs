@@ -1,27 +1,21 @@
 //! # Update::Show: render a plan as the lines the verb prints
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The rendering of one plan: its summary line, every action in plan order,
-//! every refusal, and every note.
+//! - `Fn(Plan:&Struct)`: print the plan's summary, then every action in plan
+//!   order, then every refusal and every note.
+//! - `Word(&Kind::Enum) -> &'static str`: the printed word for one ecosystem
+//!   (`cargo`, `npm` or `python`).
+//! - `MUST` print every action, refusal and note rather than a count
+//!   (mechanism: one loop over each stored list).
+//! - `MUST NOT` reorder or re-decide the plan (mechanism: iterates the stored
+//!   `Actions`, `Refusals` and `Notes` without filtering or sorting).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A plan is a value, and `--DryRun` exists so that the value can be read
-//! without being carried out. That only holds if the printed plan is the
-//! same plan the apply would run, in the same order, with the same
-//! refusals - so the rendering lives beside the plan instead of inside the
-//! verb that happens to call it. Every line names the ecosystem it belongs
-//! to and the directory or file it touches, because one run covers the whole
-//! tree and an address is what makes a line actionable.
-//!
-//! ## What it refuses
-//!
-//! - A count instead of the work: every action and every refusal is printed, so
-//!   a summary can never hide one.
-//! - A second ordering: the lines follow the plan, which is the order the apply
-//!   will use.
-//! - A judgement: the rendering reports the plan, it never re-decides it.
+//! - Does not write or apply anything; it only prints to stdout.
+//! - Does not judge or modify the plan.
+//! - Refusal and note lines carry no ecosystem word; only actions do.
 //!
 //! Implementation detail: `Word` is used by `Fn` alone, and it is the one
 //! place an ecosystem's printed spelling lives.

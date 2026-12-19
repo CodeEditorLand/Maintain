@@ -1,26 +1,23 @@
 //! # Update::Require::Status: what one entry reports when probed
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The four facts one probe produces: the entry's name, the version the
-//! program reported, whether it was found, and the installer this platform
-//! would use.
+//! - `Struct`: the five facts one probe reports: `Name`, `Version`, `Present`,
+//!   `Why` and `Install`.
+//! - `MUST` keep `Name` as the name a maintainer knows the entry by, with its
+//!   version suffix when the entry is a pinned package (mechanism:
+//!   `Update::Tool::Inspect` formats packages as `<Name>@<Version>`).
+//! - `MUST NOT` guess a version: an absent entry carries an empty `Version`
+//!   (mechanism: `Update::Tool::Probe` assigns `String::new()` when absent).
+//! - `MUST NOT` decide or install: the fields report a finding only (mechanism:
+//!   the type has no methods and no side effects).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The `Tools` verb answers one question per entry - is it here, and at what
-//! version - and it answers it for a human who has to act. Keeping the
-//! facts together means the report is one list instead of four parallel
-//! ones, and the exit code is a count of the entries this type says are
-//! absent.
-//!
-//! A status is a finding, never a decision: nothing here installs anything.
-//!
-//! ## What it refuses
-//!
-//! - A verdict without a subject: the name and the reason travel with it.
-//! - A guessed version: an absent entry reports no version, not a default.
-//! - Behaviour: the probe that fills this shape lives in `Tools`.
+//! - Declaration only: the probe that fills this shape lives in `Update::Tool`;
+//!   nothing here runs a program.
+//! - Does not validate that `Install` names a runnable command; an empty string
+//!   marks a manual step.
 
 /// What one entry of the inventory reports when probed.
 #[derive(Debug, Clone)]

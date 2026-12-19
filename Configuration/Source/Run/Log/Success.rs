@@ -1,20 +1,23 @@
 //! # Run::Log::Success: the success line
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One green line, used by a caller that wants the colour without a second
-//! format.
+//! - `Fn(Message:&str)`: print one `Report::Line` `Word::Pass` record with
+//!   `Message` colored green.
+//! - `MUST` color the message green and use the `Pass` record word.
+//! - Refuses a plain line: `Message.green()` is applied unconditionally.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A plain line: the colour is the contract.
+//! - Does not add a prefix or choose another record word; both are fixed here.
+//! - Does not format `Message`; it is printed as given inside the colour.
 
 use colored::Colorize;
 use Evidential::Word;
 
 use crate::Runtime::Report;
 
-/// Print one success message.
+/// Print one success message in green.
 pub fn Fn(Message:&str) {
 	Report::Line(Word::Pass, &[&format!("{}", Message.green())]);
 }

@@ -1,59 +1,43 @@
 //! # Update::Ecosystem: which ecosystem one run covers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The filter a run applies: whether one ecosystem is in scope, and the
-//! manifests one scope covers. `Keep` is the predicate both answers rest
-//! on.
+//! - `Fn(<Targets>, <Scope>) -> Vec<Manifest::Struct>`: the manifests one scope
+//!   covers, in discovery order, filtered by `Keep::Fn`.
+//! - `MUST` ask `Keep::Fn` the membership question so a filtered plan and the
+//!   printed scope table agree (mechanism: single predicate).
+//! - Refuses a string ecosystem: ecosystems are `Manifest::Kind::Enum`
+//!   (mechanism: type).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `--Ecosystem=cargo` is the flag a maintainer reaches for when only one
-//! half of the tree may move, and the answer it needs is one predicate asked
-//! in two places: while a plan is built, so a filtered run never runs a
-//! command it would discard, and while the scope table is printed, so the
-//! list matches the run. One predicate means the two can never disagree, and
-//! a filtered plan is still one pass over the same targets.
+//! - Decides membership only; it never says what a run does.
+//! - Does not add an `All` variant: an absent `Scope` already means every
+//!   ecosystem.
 //!
-//! A run with no filter covers every ecosystem, which is why the answer is a
-//! question about a pair rather than a second enum with an `All` variant:
-//! absence already says "all of them", and a variant would be a second way
-//! to spell the same thing.
-//!
-//! ## What it refuses
-//!
-//! - A string: the ecosystems are `Manifest::Kind`, the one closed set the
-//!   whole crate shares.
-//! - A second list: no module keeps its own ecosystems beside this one.
-//! - Behaviour: the predicate decides membership, never what a run does.
-//!
-//! Exports: `Fn`, the filtering query; `Keep` is its predicate.
+//! Cohesive mechanism: `Keep::Fn` and `Fn` share the one membership
+//! predicate; splitting would let the plan filter and the scope table
+//! disagree.
 
 use crate::Manifest::Kind;
 
 pub mod Keep {
 	//! # Update::Ecosystem::Keep: whether one ecosystem is in scope
 	//!
-	//! ## What this is
+	//! ## Contract
 	//!
-	//! One predicate over a pair: an ecosystem, and the optional filter a run
-	//! was given.
+	//! - `Fn(<Each>, <Scope>) -> bool`: whether a run scoped to `Scope`
+	//!   includes `Each`; `None` includes every ecosystem.
+	//! - `MUST` treat `None` as every ecosystem rather than a second `All`
+	//!   variant (mechanism: `match`).
+	//! - Refuses a string ecosystem: both sides are `Manifest::Kind::Enum`
+	//!   (mechanism: type).
 	//!
-	//! ## Why it exists
+	//! ## Limits
 	//!
-	//! A plan and the scope table ask the same membership question, and two
-	//! spellings of it would eventually disagree. Keeping the answer in one
-	//! function is what makes a filtered plan and a filtered report describe
-	//! the same set of files.
-	//!
-	//! Absence of a filter means every ecosystem, so the answer is a question
-	//! about a pair rather than a second enum with an `All` variant.
-	//!
-	//! ## What it refuses
-	//!
-	//! - A string: the ecosystems are `Manifest::Kind`, the one closed set the
-	//!   crate shares.
-	//! - Behaviour: the predicate decides membership, never what a run does.
+	//! - Decides membership only; it never says what a run does.
+	//! - Does not keep its own ecosystem list: `Manifest::Kind` is the one
+	//!   closed set.
 
 	use crate::Manifest::Kind;
 

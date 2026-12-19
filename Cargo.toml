@@ -121,6 +121,7 @@ path = "Test/Substitute.rs"
 
 [build-dependencies]
 Connective = { workspace = true }
+Hosted = { workspace = true }
 Lexeme = { workspace = true }
 
 git2 = { workspace = true }
@@ -154,6 +155,7 @@ oxc_allocator = { workspace = true }
 oxc_ast_visit = { workspace = true }
 oxc_semantic = { workspace = true }
 oxc_ast = { workspace = true }
+oxc_codegen = { workspace = true }
 oxc_parser = { workspace = true }
 oxc_span = { workspace = true }
 
@@ -186,6 +188,10 @@ Grammar = { workspace = true }
 # One record vocabulary below the Elements: Maintain, Factory reports and dev
 # telemetry share the same tab grammar.
 Evidential = { workspace = true }
+
+# The canonical builders for text, lines, markdown, JSON, hex and Rust/TS
+# emission: every output is composed through this crate, never by hand.
+Hosted = { workspace = true }
 
 # The shared Console capability: telemetry pipe below every Element; only the
 # Console flips it on live.

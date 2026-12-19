@@ -1,35 +1,23 @@
 //! # Viewer::Document: a generated document, rendered through a Topcoat view
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One function: a document's text goes in as a view, and the view is rendered
-//! to a `String` by Topcoat's own pipeline - `view!` builds the tree,
-//! `ViewExt::single` resolves its non-live content, and `ViewHandle::render`
-//! is the string that comes out.
+//! - `Fn(Text:&str) -> Result<String, String>`: render `Text` as a Topcoat view
+//!   through `view!`, `ViewExt::single` and `ViewHandle::render`.
+//! - `MUST` insert `Text` unescaped through `Unescaped::new_unchecked`
+//!   (mechanism: the `view!` call; Topcoat would otherwise escape markup).
+//! - `MUST` build a current-thread runtime per call (mechanism:
+//!   `Builder::new_current_thread().build()`), so it works from a plain `main`.
+//! - Refuses a runtime build or view resolution failure as
+//!   `Err(format!("document view: {Cause}"))` (mechanism: `match` on both
+//!   `Result`s).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The module is named for what it does, not for the one file that uses it
-//! today: `Dockerfile` is the document, `Container/ConsoleViewer.Dockerfile` is
-//! the artefact, and this is the seam between them. A reader looking for the
-//! Dockerfile should find the document, not a Rust file wearing its name.
-//!
-//! ## What it refuses
-//!
-//! - A live view: `single` panics on one, and these documents never stream.
-//! - A runtime of its own: the render builds a current-thread runtime for one
-//!   document, so it works from a plain `main` and spawns no pool.
-//! - A silent error: a view failure is returned as the cause, never an empty
-//!   document.
-//!
-//! ## What the caller owes it
-//!
-//! The text enters through `Unescaped::new_unchecked` - the one door the view
-//! layer leaves open for text that is trusted markup by construction - because
-//! Topcoat escapes interpolated values by default, which is right for a page
-//! and wrong for a container build file whose `>` and `<` and `&` are
-//! instructions. The text comes from our own document, carried by
-//! `include_str!`, so nothing user-supplied reaches this path.
+//! - Does not escape or validate `Text`; the caller MUST pass trusted markup
+//!   (mechanism: `Unescaped::new_unchecked`).
+//! - Does not support a live view; `single` resolves non-live content only.
+//! - Does not own the document text; `Dockerfile` is supplied by the caller.
 
 use topcoat::{
 	context::Cx,
@@ -37,6 +25,11 @@ use topcoat::{
 };
 
 /// Render one document from its text.
+///
+/// # Errors
+///
+/// Returns `Err` when the current-thread runtime cannot be built or the view
+/// cannot be resolved.
 pub fn Fn(Text:&str) -> Result<String, String> {
 	let cx = Cx::new();
 

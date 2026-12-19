@@ -1,32 +1,19 @@
 //! # Update::Require: the tooling the update pass cannot work without
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The inventory once it is read: every program the pass needs, and every
-//! pinned package the availability layer needs. Its relations are the
-//! child modules.
+//! - `Struct`: the whole tooling inventory of Land: `Binaries` and `Packages`.
+//! - `MUST` deserialize with `camelCase` keys and default each list to empty
+//!   when absent (mechanism: `serde` attributes).
+//! - Refuses a guessed version: a pinned package states its `Version` in the
+//!   data (mechanism: `Package::Struct::Version`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A maintainer's machine is part of the build: `ncu` resolves the npm
-//! half, `cargo upgrade` the Rust half, and a fresh clone that lacks either
-//! fails in a way nobody can reproduce. The list of tools, the version each
-//! one is pinned to and the command that installs it are data - they live
-//! in two files under `Require/` - and this type is that data once it is
-//! read.
-//!
-//! Holding the inventory here means a version bump is one edit in one file,
-//! and the verb that reports it cannot carry a second copy of the list.
-//!
-//! ## What it refuses
-//!
-//! - A command line: an entry names a program, its probe and its installer, and
-//!   the seam that runs one lives under `Runtime`.
-//! - A guessed version: a pinned package states its version in the file.
-//! - Behaviour: no probe, no install and no file read lives here.
-//!
-//! Exports: `Struct`, the entry shape; its relations are the child
-//! modules.
+//! - Owns only the inventory shape; `Binary`, `Kind`, `Package` and `Status`
+//!   own the entries and their probes.
+//! - Does not probe, install or read a file; those live under `Runtime` and the
+//!   caller.
 
 use serde::{Deserialize, Serialize};
 

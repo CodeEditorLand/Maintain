@@ -1,24 +1,21 @@
-//! # Knowledge::Extraction: one operation, read from the pinned source
+//! # Maintain::Test::Knowledge::Extraction: one operation, read from the pinned source
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The extraction witness: the vendored VS Code client at the pinned revision
-//! is parsed, `localFilesystem.stat` is selected, and the record's channel,
-//! identity, parameter and result are asserted against the text that is
-//! actually on disk.
+//! - `Extract::Fn(<Request>)`: for `DiskFileSystemProviderClient::stat` returns
+//!   identity `VSCode.localFilesystem.stat`, invocation `RequestResponse`, one
+//!   `URI` parameter, an asynchronous `IStat` outcome, and no explicit
+//!   cancellation token.
+//! - `TypeScript::Fn(<Record>)`: renders a projection containing `export const
+//!   FileStat`, `"localFilesystem"` and `"stat"`.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A record built from a hand-written fixture proves the parser can parse the
-//! fixture. Reading the pinned file proves the extraction works on the source
-//! the construction will actually consume - and a revision drift fails here
-//! rather than in a generated artifact.
+//! - Reads one pinned vendored client and one operation; asserts source
+//!   annotation text, not lowered types.
 //!
-//! ## What it refuses
-//!
-//! - A copied fixture: the path is the vendored tree, not a test copy.
-//! - An assertion on a lowered type: the record carries the annotation text,
-//!   and the test asserts what the source writes.
+//! Because: a hand-written fixture proves only that the parser parses the
+//! fixture; the pinned file is the source the construction consumes.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

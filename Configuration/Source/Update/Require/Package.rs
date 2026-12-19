@@ -1,25 +1,23 @@
 //! # Update::Require::Package: one pinned package and its version
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One inventory entry for a package: the registry name, which installer
-//! owns it, the version the installer is given, the probe that proves it is
-//! present, and the installer each platform uses.
+//! - `Struct`: one pinned package: `Name`, `Kind`, `Version`, `Why`, `Probe`
+//!   and per-platform `Installers`.
+//! - `MUST` pin an exact `Version` string given to the installer, never a range
+//!   (mechanism: `Version: String`).
+//! - `MUST` keep `Probe` a program plus arguments, never a command line
+//!   (mechanism: `Vec<String>`).
+//! - `MUST` default `Installers` to empty when absent (mechanism:
+//!   `#[serde(default)]`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A binary reports its own version, so the inventory only has to prove it
-//! is there. A package is different: the version is the decision. `ncu`
-//! moves npm releases and `cargo-edit` provides `cargo upgrade`, and a
-//! machine with a different major of either behaves differently from the one
-//! a maintainer tested. Naming the version here means a bump is one edit in
-//! one file, and never a version carried in a script.
-//!
-//! ## What it refuses
-//!
-//! - A range: the version is the version the installer is given.
-//! - A shell: the probe is a program and its arguments, never a command line.
-//! - A silent absence: an installer that is empty is printed as a manual step.
+//! - Does not resolve or check the version; the installer is given the stated
+//!   string.
+//! - Does not interpret `Installers` or run `Probe`; the caller does.
+//! - Nothing at this level: declaration file; `Update::Require::Status` and the
+//!   caller own probing and install reporting.
 
 use bbtree::unsync::BBTreeMap;
 use serde::{Deserialize, Serialize};

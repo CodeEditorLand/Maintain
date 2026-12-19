@@ -1,22 +1,27 @@
-//! # Knowledge::Reconcile: a Plan and an Export that disagree
+//! # Maintain::Test::Knowledge::Reconcile: a Plan and an Export that disagree
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Two databases written by the same code the generator uses, then compared:
-//! one matching pair, and one pair where the Plan carries an operation the
-//! Export never received and the Export carries a receipt the Plan does not
-//! name.
+//! - `Reconcile::Fn(<Root>)`: reports no differences for a matching Plan and
+//!   Export, and reports `Missing` and `Stale` in both directions when they
+//!   disagree.
+//! - `MUST` classify a failed receipt as `Failed` and `Missing`, supersede it
+//!   after a later success, and reject receipts from another generation, legacy
+//!   bare name, foreign projection, drifted artifact or absent artifact.
+//! - `Database::Type::Replace(<Tables>, <Entries>)`: removes records the
+//!   previous publication selected, leaving one operation record.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The comparison is only worth having if it can be wrong in both directions.
-//! A test that only proves the matching case would pass on a function that
-//! returned "no differences" unconditionally.
+//! - Writes temporary fixture databases and artifacts through the real
+//!   boundary; tests one projection and one operation set at a time.
+//! - Does not repair discrepancies or test multiple projections in one root.
 //!
-//! ## What it refuses
+//! Test harness: the test functions share the `Root`, `Plan`, `Receipt` and
+//! record helper fixtures.
 //!
-//! - A fixture database: both sides are written through the real boundary.
-//! - A shared path: each run gets its own root, so a stale file cannot pass.
+//! Because: the comparison is only useful if it can be wrong in both
+//! directions.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

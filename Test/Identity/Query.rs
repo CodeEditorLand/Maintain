@@ -1,26 +1,24 @@
-//! # Query::Incremental: the same key, three ways
+//! # Maintain::Test::Identity::Query: memoised query agrees with the pure kernel
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The query path against the pure path: one record, a fresh store, a warm
-//! store and a mutated input, each compared with `Identity::Fingerprint` taken
-//! directly.
+//! - `Build::Fn(<Database>, <Input>)`: equals `Fingerprint::Fn(<Record>)` for
+//!   the same record on a fresh store.
+//! - `MUST` return the same key from two fresh databases, return the same key
+//!   on a repeated query, and move the key when the record is changed.
+//! - `MUST` equal the pure kernel after the record changes.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Salsa is only safe to adopt if it changes *when* the derivation runs and
-//! never *what* it produces. A memoised answer that differs from the direct one
-//! would be a second kernel by accident, and the only way to rule that out is
-//! to compare them on the same record.
+//! - Runs on the current checkout's captured record, not a pinned commit.
+//! - Does not test cache invalidation beyond setting a new record, or query
+//!   persistence across processes.
 //!
-//! ## What it refuses
+//! Test harness: the four test functions share the `Environment` and `Record`
+//! fixtures.
 //!
-//! - A hand-written expectation: every assertion compares against the pure
-//!   kernel, so a change to the kernel moves both sides together.
-//! - A pinned commit: the record comes from the real capture, so the test runs
-//!   on whatever checkout it is given.
-//! - A silent skip: the capture must succeed, and a failure is the test
-//!   failing.
+//! Because: Salsa is only safe if it changes when the derivation runs and
+//! never what it produces; a memoised answer must equal the direct kernel.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -84,6 +82,7 @@ fn Record() -> Maintain::Identity::Struct {
 		.0
 }
 
+/// Assert a query over a fresh database equals the pure fingerprint.
 #[test]
 fn TheQueryAgreesWithTheKernel() {
 	let Each = Record();
@@ -95,6 +94,7 @@ fn TheQueryAgreesWithTheKernel() {
 	assert_eq!(Build::Fn(&Database, Input).clone(), Fingerprint::Fn(&Each));
 }
 
+/// Assert two fresh databases return the same key for the same record.
 #[test]
 fn AFreshDatabaseAgrees() {
 	let Each = Record();
@@ -110,6 +110,7 @@ fn AFreshDatabaseAgrees() {
 	assert_eq!(Build::Fn(&First, One), Build::Fn(&Second, Other));
 }
 
+/// Assert a repeated query on one database returns the same key.
 #[test]
 fn ARepeatedQueryIsMemoised() {
 	let Each = Record();
@@ -125,6 +126,8 @@ fn ARepeatedQueryIsMemoised() {
 	assert_eq!(First, Second);
 }
 
+/// Assert changing the record moves the key and still equals the pure
+/// fingerprint.
 #[test]
 fn ChangingTheRecordMovesTheKey() {
 	let Each = Record();

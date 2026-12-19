@@ -1,24 +1,25 @@
 //! # Repository::Run::Show: the status rendering of one repository
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The multi-line block `Status` prints: the change and submodule counts,
-//! then one line per changed path and one per submodule.
+//! - `Fn(Out:&mut String, Target:&Repository::Struct) -> Type<()>`: append the
+//!   status block: `<Path>\t<count> changes\t<count> submodules`, one
+//!   `\t<label>\t<path>` line per change and one
+//!   `\tsubmodule\t<name>\t<path>\t<state>` line per submodule.
+//! - `MUST` take the changes and submodules from `Status::Fn` and
+//!   `Submodules::Fn`, never a second walk (mechanism: the two calls).
+//! - Refuses a status or submodule read failure by returning it (mechanism:
+//!   `Result` via `?`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The status block is the only rendering that is not one line. Keeping it
-//! separate from the dispatcher means the other operations stay a `Line`
-//! call, and the change and submodule vocabularies are named once.
-//!
-//! ## What it refuses
-//!
-//! - A second walk: the changes and submodules come from the shared status and
-//!   submodule readers.
-//! - A write failure: the `String` is already in memory, so `writeln!` has
+//! - Does not report a write failure: `Out` is a `String`, so `writeln!` has
 //!   nothing to fail on.
+//! - Does not sort the changes or submodules; the readers return them sorted.
+//! - Does not escape a name or path that contains a tab or newline.
 //!
-//! Implementation detail: `Fn` is the only function here.
+//! Because: the status block is the only rendering that is not one line, so
+//! keeping it separate leaves the other operations a `Line` call.
 
 use std::fmt::Write as _;
 
@@ -28,6 +29,11 @@ use crate::{
 };
 
 /// Render one repository's report: a summary, its changes, its submodules.
+///
+/// # Errors
+///
+/// Returns `Enum::Git` when `Status::Fn` or `Submodules::Fn` cannot read the
+/// repository.
 pub fn Fn(Out:&mut String, Target:&crate::Repository::Struct) -> Type<()> {
 	let Summary = crate::Repository::Report::Struct {
 		Changes:crate::Repository::Status::Fn(Target)?,

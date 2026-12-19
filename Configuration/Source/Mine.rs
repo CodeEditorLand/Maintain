@@ -249,11 +249,11 @@ pub fn Split(Store:&Path, Units:u32, Dir:&Path) -> Result<String, String> {
 		.map(|Each| Each.Id)
 		.collect();
 
-	let _ = std::fs::create_dir_all(Dir);
+	let _ = Hosted::File::Ensure(Dir);
 
-	let mut Train = String::new();
+	let mut Train = Hosted::Text::Builder::New();
 
-	let mut Eval = String::new();
+	let mut Eval = Hosted::Text::Builder::New();
 
 	let mut Train_Count = 0usize;
 
@@ -271,27 +271,31 @@ pub fn Split(Store:&Path, Units:u32, Dir:&Path) -> Result<String, String> {
 		let Byte = u32::from_str_radix(&Digest[..2], 16).unwrap_or(0);
 
 		if Byte % Units == 0 {
-			Eval.push_str(&Text);
+			match Text.ends_with('\n') {
+				true => Eval.Text(&Text),
 
-			if !Text.ends_with('\n') {
-				Eval.push('\n');
-			}
+				false => Eval.Line(&Text),
+			};
 
 			Eval_Count += 1;
 		} else {
-			Train.push_str(&Text);
+			match Text.ends_with('\n') {
+				true => Train.Text(&Text),
 
-			if !Text.ends_with('\n') {
-				Train.push('\n');
-			}
+				false => Train.Line(&Text),
+			};
 
 			Train_Count += 1;
 		}
 	}
 
-	M!(std::fs::write(Dir.join("Train.jsonl"), &Train) |> Text)?;
+	let Train = Train.Finish();
 
-	M!(std::fs::write(Dir.join("Eval.jsonl"), &Eval) |> Text)?;
+	let Eval = Eval.Finish();
+
+	Hosted::File::Write(&Dir.join("Train.jsonl"), &Train)?;
+
+	Hosted::File::Write(&Dir.join("Eval.jsonl"), &Eval)?;
 
 	let Split_Digest = Store::Model::Digest_Of(&format!(
 		"{Train_Count}:{Eval_Count}:{}:{}",
@@ -521,7 +525,7 @@ pub fn Round(
 
 	let mut State = String::from("Idle");
 
-	let mut Out = String::new();
+	let mut Out = Hosted::Text::Builder::New();
 
 	let mut Proposed:Vec<String> = Vec::new();
 
@@ -541,8 +545,8 @@ pub fn Round(
 
 		match Hook.as_str() {
 			"begin" => {
-				Out.push_str(&format!(
-					"begin\tmotifs={} unclaimed={} candidates={}\n",
+				Out.Line(&format!(
+					"begin	motifs={} unclaimed={} candidates={}",
 					Mined.len(),
 					Unclaimed.len(),
 					Candidates.len()
@@ -551,18 +555,18 @@ pub fn Round(
 
 			"derive" => {
 				if DryRun {
-					Out.push_str(&format!(
+					Out.Line(&format!(
 						"derive	stored mined rows: {} claimed, {} unclaimed \
-						 (dry run)\n",
+						 (dry run)",
 						Mined.len() - Unclaimed.len(),
 						Unclaimed.len()
 					));
 				} else {
 					let Keys = Store::Reducer::Run(Store, "Key::Collect")?;
 
-					Out.push_str(&format!(
+					Out.Line(&format!(
 						"derive	stored mined rows: {} claimed, {} unclaimed; \
-						 {}\n",
+						 {}",
 						Mined.len() - Unclaimed.len(),
 						Unclaimed.len(),
 						Keys
@@ -578,8 +582,8 @@ pub fn Round(
 					.filter(|Each| Each.Severity == "Error")
 					.count();
 
-				Out.push_str(&format!(
-					"gate\tdiagnostics={} errors={}\n",
+				Out.Line(&format!(
+					"gate	diagnostics={} errors={}",
 					Diagnostics.len(),
 					Errors
 				));
@@ -619,17 +623,17 @@ pub fn Round(
 					Admitted
 				);
 
-				Out.push_str(&format!("measure\t{Metric}\n"));
+				Out.Line(&format!("measure	{Metric}"));
 			},
 
 			"apply" => {
 				if Refused.is_some() {
-					Out.push_str("apply\tskipped (gate refused)\n");
+					Out.Line("apply	skipped (gate refused)");
 				} else {
 					Proposed = Propose(Store, &Mined, &Candidates, DryRun)?;
 
-					Out.push_str(&format!(
-						"apply\tproposed={} {}\n",
+					Out.Line(&format!(
+						"apply	proposed={} {}",
 						Proposed.len(),
 						if Proposed.is_empty() {
 							String::new()
@@ -642,7 +646,7 @@ pub fn Round(
 
 			"settle" => {
 				if DryRun || Refused.is_some() {
-					Out.push_str("settle\tdry run, nothing written\n");
+					Out.Line("settle	dry run, nothing written");
 				} else {
 					let Output = M!(Store::Replay::Fn(Store).map(|One| One.Digest) |> Default);
 
@@ -699,7 +703,9 @@ pub fn Round(
 									format!("ledger {}: {Why}", At.display())
 								})?;
 
-							writeln!(File, "{Line}").map_err(|Why| {
+							let Line = Hosted::Line::End(&Line.to_string());
+
+							File.write_all(Line.as_bytes()).map_err(|Why| {
 								format!("ledger {}: {Why}", At.display())
 							})?;
 						},
@@ -709,8 +715,8 @@ pub fn Round(
 
 					let Keys = Store::Reducer::Run(Store, "Key::Collect")?;
 
-					Out.push_str(&format!(
-						"settle	session={Session} turn=1 ledger={} keys={}\n",
+					Out.Line(&format!(
+						"settle	session={Session} turn=1 ledger={} keys={}",
 						Ledger
 							.map(|Each| Each.display().to_string())
 							.unwrap_or_else(|| String::from("-")),
@@ -720,11 +726,11 @@ pub fn Round(
 			},
 
 			"retire" => {
-				Out.push_str("retire\tnothing to retire\n");
+				Out.Line("retire	nothing to retire");
 			},
 
 			Other => {
-				Out.push_str(&format!("{Other}\tno step\n"));
+				Out.Line(&format!("{Other}	no step"));
 			},
 		}
 	}
@@ -737,7 +743,7 @@ pub fn Round(
 
 	match Refused {
 		Some(Why) => {
-			Out.push_str(&format!("refused	{Why}\n"));
+			Out.Line(&format!("refused	{Why}"));
 
 			return Err(Why);
 		},
@@ -745,7 +751,7 @@ pub fn Round(
 		None => {},
 	}
 
-	Ok(Out)
+	Ok(Out.Finish())
 }
 
 /// The default ledger path a caller may pass (no path is hardcoded here).

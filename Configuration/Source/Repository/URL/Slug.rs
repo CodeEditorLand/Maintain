@@ -1,25 +1,23 @@
 //! # Repository::URL::Slug: the `owner/repository` pair a GitHub URL names
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The owner and repository of a repository's `Source` remote, without the
-//! host, the transport or the `.git` suffix.
+//! - `Fn(Handle:&git2::Repository) -> Option<String>`: read the `Source` remote
+//!   URL, normalise it and return the `owner/repository` pair without the host,
+//!   transport or `.git` suffix; `None` otherwise.
+//! - `MUST` return `None` when `Source` has no URL or the URL is not a GitHub
+//!   URL (mechanism: `?` on `Option` from `Remote::URL::Fn` and
+//!   `Normalise::Fn`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `Rename`, `Default` and `Setting` all need the GitHub name of the
-//! repository they are acting on, and each carried its own copy of the
-//! parse. Composing `Normalise` with the prefix strip means a URL is
-//! classified once and every caller agrees about what the slug is.
+//! - Does not validate that the slug has both an owner and a repository
+//!   segment.
+//! - Does not strip only one `.git` suffix; `trim_end_matches` removes every
+//!   trailing repetition.
 //!
-//! ## What it refuses
-//!
-//! - A repository with no `Source` remote: `None`, because there is no fork to
-//!   name.
-//! - A non-GitHub URL: `None`, because another host's path is not a GitHub
-//!   slug.
-//!
-//! Implementation detail: `Fn` is the only function here.
+//! Because: `Rename`, `Default` and `Setting` all need the GitHub name of the
+//! repository they act on, and one parse keeps every caller agreeing.
 
 /// The `owner/repository` pair of the `Source` remote.
 pub fn Fn(Handle:&git2::Repository) -> Option<String> {

@@ -1,32 +1,27 @@
 //! # Update::Refuse: decide whether one write is refused, and say why
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one refusal rule an update pass asks before it writes: the vendored
-//! boundary, an unreadable manifest, and the policy's reject list, in that
-//! order.
+//! - `Fn(<Resolved>, <Target>, <Name>, <Parsed>) -> Option<Refusal::Struct>`:
+//!   decides whether one write to one entry is refused, in order: vendored
+//!   boundary, unreadable manifest, policy reject list.
+//! - `MUST` refuse a manifest inside `Dependency/` unless
+//!   `dangerous.dependents` is true, before any entry is judged (mechanism:
+//!   first branch returning `Some`).
+//! - `MUST` refuse an unparsed manifest under the name `*` (mechanism: `Parsed`
+//!   check).
+//! - `MUST` permit a name in the ecosystem's `Allow` list even when it also
+//!   appears in `Reject` (mechanism: `Permits` OR).
+//! - `MUST` return `None` only when every rule is satisfied (mechanism:
+//!   `Option`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Three rules can stop a write, and a pass that applies them in three
-//! places will eventually apply them differently: one verb forgetting the
-//! vendored boundary, another honouring a reject list, a third quietly
-//! skipping a manifest it could not read. Keeping the decision in one
-//! function means every refusal is the same decision taken the same way, and
-//! every one of them carries the reason a reader needs to change it. The
-//! order is part of the answer: a manifest inside the vendored tree is
-//! refused as vendored even when its entries are also rejected, because the
-//! boundary is the stronger fact, and an unreadable file is refused before
-//! any entry of it is judged.
-//!
-//! ## What it refuses
-//!
-//! - Silence: the answer is a refusal with a reason, or nothing, and nothing
-//!   means every rule was satisfied.
-//! - A second opinion: the plan asks here and does not re-derive the boundary
-//!   or the reject list itself.
-//! - A guess at intent: a name the policy allows is allowed, even when the same
-//!   list also rejects it.
+//! - Does not re-derive the boundary or the reject list elsewhere; the plan
+//!   asks here.
+//! - Does not judge or repair; a refusal carries the reason and is never acted
+//!   on.
+//! - Does not say why a permitted entry is permitted; it returns `None`.
 //!
 //! Implementation detail: `Unreadable`, `Rejected` and `Permits` are used by
 //! `Fn` alone, and each names one of the three rules.

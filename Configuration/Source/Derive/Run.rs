@@ -277,7 +277,7 @@ pub fn Fn(
 	// `.editorconfig` requires a final newline and serde writes none, so the
 	// plan file states the requirement instead of inheriting whatever the
 	// last writer happened to leave.
-	Text.push('\n');
+	let Text = Hosted::Line::End(&Text);
 
 	match DryRun {
 		true => {
@@ -608,54 +608,50 @@ fn Digest(Bytes:&[u8]) -> u64 {
 
 /// The comment text of one source, in order, with the code removed.
 ///
-/// Block state is tracked rather than guessed: a line beginning with `*` is
-/// comment text only while a block comment is open, and treating it as one
-/// unconditionally would read a multiplication at the start of a line as
-/// documentation.
+/// The rust-analyzer `syntax` crate's lossless tree yields every comment
+/// token, so a line beginning with `*` is never mistaken for documentation
+/// and a `//` inside a string or block comment is never read as a comment.
 fn Comments(Text:&str) -> String {
-	let mut Out = String::new();
+	let Parsed = syntax::SourceFile::parse(Text, syntax::Edition::Edition2024);
 
-	let mut InBlock = false;
+	let Tree = Parsed.syntax_node();
 
-	for Each in Text.lines() {
-		let Trimmed = Each.trim_start();
+	let mut Out = Hosted::Text::Builder::New();
 
-		match InBlock {
-			true => {
-				Out.push_str(Trimmed);
+	for Each in Tree.descendants_with_tokens() {
+		let Some(Token) = Each.into_token() else {
+			continue;
+		};
 
-				Out.push('\n');
+		if Token.kind() != syntax::SyntaxKind::COMMENT {
+			continue;
+		}
 
-				InBlock = !Trimmed.contains("*/");
-			},
+		let Range = Token.text_range();
 
-			false => {
-				match Trimmed.starts_with("//") {
-					true => {
-						Out.push_str(Trimmed);
+		let Start = u32::from(Range.start()) as usize;
 
-						Out.push('\n');
-					},
+		if !Own_Line(Text, Start) {
+			continue;
+		}
 
-					false => {
-						match Trimmed.starts_with("/*") {
-							true => {
-								Out.push_str(Trimmed);
-
-								Out.push('\n');
-
-								InBlock = !Trimmed.contains("*/");
-							},
-
-							false => {},
-						}
-					},
-				}
-			},
+		for Line in Token.text().lines() {
+			Out.Line(Line.trim_start());
 		}
 	}
 
-	Out
+	Out.Finish()
+}
+
+/// Whether only whitespace precedes a position on its line.
+fn Own_Line(Source:&str, At:usize) -> bool {
+	let Head = Source.get(..At).unwrap_or("");
+
+	match Head.rfind('\n') {
+		Some(Index) => Head[Index + 1..].trim().is_empty(),
+
+		None => Head.trim().is_empty(),
+	}
 }
 
 /// The digest of what the projection does, with position excluded.
@@ -682,53 +678,53 @@ fn Behaviour(Type:&[Type]) -> u64 {
 
 /// The digest of what the projection declares, with bodies excluded.
 fn Contract(Type:&[Type]) -> u64 {
-	let mut Written = String::new();
+	let mut Written = Hosted::Text::Builder::New();
 
 	for Each in Type {
-		Written.push_str(&Each.Name);
+		Written.Text(&Each.Name);
 
-		Written.push('|');
+		Written.Char('|');
 
 		for One in &Each.Field {
-			Written.push_str(&One.Name);
+			Written.Text(&One.Name);
 
-			Written.push(':');
+			Written.Char(':');
 
-			Written.push_str(&One.Type);
+			Written.Text(&One.Type);
 
-			Written.push(',');
+			Written.Char(',');
 		}
 
 		for One in &Each.Operation {
-			Written.push_str(&One.Name);
+			Written.Text(&One.Name);
 
-			Written.push('(');
+			Written.Char('(');
 
 			for Two in &One.Parameter {
-				Written.push_str(&Two.Type);
+				Written.Text(&Two.Type);
 
-				Written.push(',');
+				Written.Char(',');
 			}
 
-			Written.push_str(")->");
+			Written.Text(")->");
 
-			Written.push_str(&One.Return);
+			Written.Text(&One.Return);
 
-			Written.push(';');
+			Written.Char(';');
 		}
 
 		for One in &Each.Variant {
-			Written.push_str(&One.Name);
+			Written.Text(&One.Name);
 
-			Written.push('=');
+			Written.Char('=');
 
-			Written.push_str(&One.Value.to_string());
+			Written.Text(&One.Value.to_string());
 
-			Written.push_str(M!(One.Text.as_deref() |> Default));
+			Written.Text(M!(One.Text.as_deref() |> Default));
 
-			Written.push(',');
+			Written.Char(',');
 		}
 	}
 
-	Digest(Written.as_bytes())
+	Digest(Written.Finish().as_bytes())
 }

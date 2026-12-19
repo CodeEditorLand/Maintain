@@ -1,21 +1,26 @@
-//! # Knowledge::Channel: the wire name the emitter and the listener share
+//! # Maintain::Test::Knowledge::Channel: the wire name the emitter and the listener share
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The extraction witness over `Common/Source/IPC/SkyEvent.rs`: the table that
-//! expands into the event enum, read as data, with one exact pair asserted.
+//! - `Extract::Fn(<Text>, "SkyEvent.rs", "DefineSkyEvents")`: returns more than
+//!   20 events, including `InputBoxShow` with wire `sky://input-box/show` and
+//!   `UIShowMessageRequest`.
+//! - `Extract::Call(<Source>, "UserInterfaceProvider.rs")`: finds
+//!   `InputBoxShow` emitted in `ShowInputBox`.
+//! - `Extract::Closure(<Events>, <Calls>)`: joins variant, wire name and
+//!   enclosing function into one route.
+//! - `Extract::Relay(<Text>, "InstallSimpleRelays.ts")`: maps
+//!   `sky://input-box/show` to `cel:input-box:show`.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Mountain emits a variant and Sky listens for its wire string. A scanner that
-//! reads literals cannot join them, because neither side writes the literal.
-//! This test proves the join is derivable from the one authority both sides
-//! already agree on.
+//! - Reads the pinned Common, Mountain and Sky sources; it does not prove every
+//!   event or relay is covered.
+//! - Asserts one exact variant/wire pair and one call/relay pair, not the full
+//!   table.
 //!
-//! ## What it refuses
-//!
-//! - A copied table: the path is the Common source.
-//! - A prefix assertion: the exact wire string is asserted.
+//! Because: neither side writes the wire literal, so the join is derived from
+//! the shared event table.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -40,7 +45,8 @@ use std::path::PathBuf;
 
 use Maintain::Derive::Channel::Extract;
 
-/// Read the event table and assert one pair.
+/// Assert the event table yields the input-box wire name, call site, joined
+/// route and relay.
 #[test]
 fn Table() {
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))

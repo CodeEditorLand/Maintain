@@ -1,25 +1,31 @@
 //! # Repository::Run::Block: one repository's report for one operation
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The match that turns one `Verb` into the text block printed for one
-//! repository: a status rendering, or the message the verb returned.
+//! - `Fn(Target:&Repository::Struct, Operation:Verb::Enum, DryRun:bool) ->
+//!   Type<String>`: render one repository's block for `Operation`: `Show::Fn`
+//!   for `Status`, a `Line::Fn` over the operation's result for `Hooks`,
+//!   `Sync`, `Absorb`, `Garbage`, `CommitGraph`, `PruneRemote`, `Transport` and
+//!   `Origin`, and an empty string for every operation `Run::Fn` dispatches
+//!   itself.
+//! - `MUST` return the block as a value, never print from inside a worker
+//!   (mechanism: `Type<String>` return).
+//! - `MUST` name every `Verb::Enum` variant with an arm (mechanism: exhaustive
+//!   `match`).
+//! - Refuses a selected operation's failure by returning it (mechanism:
+//!   `Result` via `?`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The dispatcher runs one operation over every repository, and each
+//! - Does not run a tree-wide operation; its arm is empty because `Run::Fn`
+//!   dispatches those before a block is built. `Transport` is the exception:
+//!   `Run`'s Transport arm calls this block per target.
+//! - Does not decide the text of a line; `Line`, `Show` and each operation own
+//!   it.
+//!
+//! Because: the dispatcher runs one operation over every repository, and each
 //! repository renders its own block so a parallel pass prints in tree order
-//! without interleaving. Keeping the match here means the dispatcher names
-//! the operation once and the block owns the vocabulary.
-//!
-//! ## What it refuses
-//!
-//! - A tree-wide operation: its arm is empty, because those verbs walk the tree
-//!   themselves and never reach this block.
-//! - Interleaved output: the block is a value returned to the caller, not a
-//!   print from inside a worker.
-//!
-//! Implementation detail: `Fn` is the only function here.
+//! without interleaving.
 
 use crate::{
 	Repository::{
@@ -30,6 +36,11 @@ use crate::{
 };
 
 /// The report one repository produces for one operation.
+///
+/// # Errors
+///
+/// Returns the error of the selected operation, or of `Show::Fn` for
+/// `Status`.
 pub fn Fn(
 	Target:&crate::Repository::Struct,
 

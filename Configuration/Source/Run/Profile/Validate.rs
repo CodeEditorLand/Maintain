@@ -1,18 +1,30 @@
 //! # Run::Profile::Validate: the profile validator
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The two lists a profile produces: the warnings that do not stop a run and
-//! the issues that do.
+//! - `Fn(Profile:&Profile) -> (Vec<String>, Vec<String>)`: return the warning
+//!   messages and the blocking issue messages for one profile.
+//! - `MUST` report a missing description and an absent or empty environment as
+//!   warnings, and a missing workbench and a declared zero `LiveReloadPort` as
+//!   issues (mechanism: the `match` arms over the fields).
+//! - `MUST` return both lists without printing them (mechanism: the tuple
+//!   return; no `Report` call).
+//! - `MUST NOT` merge warnings and issues into one list (mechanism: two
+//!   separate `Vec<String>` values returned as a tuple).
+//! - Refuses to check `LiveReloadPort` when `RunConfig` is `None`: only a
+//!   declared block is checked (mechanism: `match &Profile.RunConfig` with a
+//!   `None` arm).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A printed result: the caller owns the output.
-//! - A merged list: a warning and an issue are different answers.
+//! - Does not check that `Workbench` names a known workbench, that
+//!   `Environment` has required keys, or that `Profile.Name` is non-empty.
+//! - Does not validate a defaulted `RunConfig`; an absent block produces no
+//!   port issue.
 
 use crate::Run::Profile::Entry::Struct as Profile;
 
-/// Validate one profile, returning its warnings and its issues.
+/// Return the warnings and issues for one profile.
 pub fn Fn(Profile:&Profile) -> (Vec<String>, Vec<String>) {
 	let mut Warnings = Vec::new();
 

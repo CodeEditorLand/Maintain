@@ -1,17 +1,26 @@
 //! # Maintain::Test::Export: tests for `Build::Export`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tests for the export runner's functional driver: `Run` folds the derived
-//! plan through `Store::Procedure::Advance` (`resolve`, `derive`), an unknown
-//! hook is refused by name so remaining steps stay `Pending`, every
-//! `Store::Procedure::Export_Handlers` hook has an arm, `package` digests a
-//! present bundle or refuses its absence, and `settle` names its digest,
-//! command and gate.
+//! - `Export::Run(<Plan>, <Context>)`: folds each planned step through its
+//!   handler; `resolve` and `derive` report `Ran` with a 64-character hex
+//!   digest, command and gate.
+//! - Refuses an unknown hook by name when no handler matches (mechanism:
+//!   `Result` carrying `unknown export hook: <Name>`).
+//! - `Export::Handler_For(<Hook>)`: resolves every
+//!   `Store::Procedure::Export_Handlers` hook and returns `None` for `retire`.
+//! - `MUST` digest a present bundle or refuse its absence naming the path, and
+//!   digest the profile for `settle`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
+//! - The refusal test uses a one-step plan, so it does not assert that later
+//!   steps stay `Pending`.
+//! - Uses a temporary fixture root and does not exercise a real bundle build.
 //! - Nothing at this level: an assertion failure fails the test.
+//!
+//! Test harness: the test functions share the `Planned` and `Context`
+//! fixtures.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -108,6 +117,8 @@ fn Context() -> Export::Context {
 	}
 }
 
+/// Assert the first two export steps run in plan order with digests,
+/// commands and gates.
 #[test]
 fn run_folds_the_first_two_steps_to_ran() {
 	let Plan:Vec<Store::Step::Type> = Planned().into_iter().take(2).collect();
@@ -181,6 +192,8 @@ fn run_folds_the_first_two_steps_to_ran() {
 	assert_eq!(Derive.Gate, "cargo test -p Store --test Selection");
 }
 
+/// Assert an unknown export hook is refused by name and kept as a
+/// `Refused` step.
 #[test]
 fn run_refuses_unknown_export_hook_by_name() {
 	let mut PlannedSteps = Planned();
@@ -210,6 +223,7 @@ fn run_refuses_unknown_export_hook_by_name() {
 	);
 }
 
+/// Assert every export hook name resolves to a handler.
 #[test]
 fn every_hook_resolves_to_a_handler() {
 	for Hook in [
@@ -223,6 +237,8 @@ fn every_hook_resolves_to_a_handler() {
 	}
 }
 
+/// Assert `package` refuses an absent bundle by path and digests a present
+/// one.
 #[test]
 fn package_digests_the_bundle_or_refuses_its_absence() {
 	let Root = std::env::temp_dir()
@@ -277,6 +293,7 @@ fn package_digests_the_bundle_or_refuses_its_absence() {
 	let _ = std::fs::remove_dir_all(&Root);
 }
 
+/// Assert `settle` reports the profile digest, command and gate.
 #[test]
 fn settle_handler_digests_the_profile() {
 	let Handler = Export::Handler_For("settle").expect("settle handler");
@@ -296,6 +313,8 @@ fn settle_handler_digests_the_profile() {
 	assert_eq!(Outcome.Gate, "Every_Settled_Step_Has_A_Receipt");
 }
 
+/// Assert every declared export hook has a source arm and a `Handler_For`
+/// entry.
 #[test]
 fn every_export_hook_has_a_handler_arm() {
 	let Source = include_str!("../Configuration/Source/Build/Export.rs");

@@ -1631,13 +1631,5 @@ fn TypeOf(
 fn Fingerprint(Text:&str) -> String {
 	use sha2::{Digest, Sha256};
 
-	let Bytes = Sha256::digest(Text.as_bytes());
-
-	let mut Out = String::with_capacity(Bytes.len() * 2);
-
-	for Each in Bytes {
-		Out.push_str(&format!("{Each:02x}"));
-	}
-
-	Out
+	Hosted::Hex::Fn(&Sha256::digest(Text.as_bytes()))
 }

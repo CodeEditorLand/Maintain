@@ -1,24 +1,21 @@
 //! # Template::Index: the Element index layout
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one layout the Element index targets share: a Markdown table whose
-//! rows hold `Columns` rendered cards each, in the order the cards arrive.
+//! - `Fn(<Cards>) -> Result<String, String>`: renders a `## Element` Markdown
+//!   table with `Columns` cards per row, padded with empty cells, in the order
+//!   the cards arrive, then resolves it through `Template::Render::Fn`.
+//! - `MUST` keep every row exactly `Columns` cells wide; the last row is padded
+//!   with empty cells (mechanism: fill loop).
+//! - Refuses a card that is not already rendered text: cells arrive as
+//!   `(String, String)` and are inserted verbatim (mechanism: type and
+//!   `Unescaped`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! An Element's template owns its own entry; the arrangement of entries is
-//! Maintain's, not the Element's. Keeping the layout here means a change to
-//! the grid is one file, and every Element's card flows through it without a
-//! per-Element edit.
-//!
-//! ## What it refuses
-//!
-//! - A short row: the last row is padded to `Columns`, so the table stays
-//!   well-formed whatever the Element count.
-//! - A cell that is not already rendered: cards arrive as text, so the layout
-//!   cannot re-enter a template and disagree with the registry's render.
-//! - A second writer: the layout returns text; `Run` owns the save.
+//! - Does not sort or order the cards; the caller's arrival order is kept.
+//! - Does not write the index; `Run` owns the save.
+//! - Does not validate the Markdown or the cell content.
 
 use topcoat::{
 	context::Cx,
@@ -28,7 +25,12 @@ use topcoat::{
 /// How many cards one row of the index holds.
 const Columns:usize = 4;
 
-/// Render the index layout from the Element cards, in name order.
+/// Render the index layout from the Element cards, in arrival order.
+///
+/// # Errors
+///
+/// Returns the error from `Template::Render::Fn` when the view cannot be
+/// resolved.
 pub fn Fn(Cards:&[(String, String)]) -> Result<String, String> {
 	let cx = Cx::new();
 

@@ -1,12 +1,13 @@
 //! # Run::Fallback::HotReloadEnvironmentVariable: the hot-reload switch
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The variable that turns hot reload on or off for a run.
+//! - `Const`: `"HOT_RELOAD"`, the variable that turns hot reload on or off for
+//!   a run.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A derived spelling: the value is the shipped literal.
+//! - Does not read or validate the variable; callers read the literal.
 
 /// The variable enabling hot reload.
 pub const Const:&str = "HOT_RELOAD";

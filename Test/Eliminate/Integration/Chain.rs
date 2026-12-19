@@ -1,13 +1,17 @@
-//! # Maintain::Test::Eliminate::Integration::Chain
+//! # Maintain::Test::Eliminate::Integration::Chain: chained bindings collapse
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Integration test: chained single-use bindings collapse across multiple
-//! passes (`ChainInline`, `ChainOfThreeInlined`).
+//! - `ChainInline`: assert `let A = 1u32; let B = A; g(B);` becomes `g(1u32);`
+//!   and compiles.
+//! - `ChainOfThreeInlined`: assert a three-binding chain becomes
+//!   `use_it(1u32);` and compiles.
+//! - `MUST` collapse chained single-use bindings across multiple passes
+//!   (mechanism: `assert_eliminates_and_compiles`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: an assertion failure fails the test.
+//! - Does not test a chain with more than three bindings.
 
 #![allow(
 	non_snake_case,
@@ -18,6 +22,7 @@
 	unused_variables
 )]
 
+/// Assert a two-binding chain collapses to the original constant.
 #[test]
 fn ChainInline() {
 	super::assert_eliminates_and_compiles(
@@ -28,6 +33,7 @@ fn ChainInline() {
 	);
 }
 
+/// Assert a three-binding chain collapses to the original constant.
 #[test]
 fn ChainOfThreeInlined() {
 	super::assert_eliminates_and_compiles(

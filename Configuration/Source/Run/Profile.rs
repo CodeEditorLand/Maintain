@@ -1,23 +1,18 @@
 //! # Run::Profile: the run profiles
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A run profile as the configuration declares it, its run settings, and the
-//! queries over a profile: load, alias, default, validate, merge, build from
-//! the environment, and read its settings.
+//! - `Schema index:` declares the run-profile surface: `Alias` (alias lookup),
+//!   `Config` (run settings), `Default` (default profile name), `Entry` (one
+//!   profile), `Environment` (profile from the environment), `Load` (profile
+//!   loader), `Merge` (profile merge), `Settings` (settings or defaults) and
+//!   `Validate` (warnings and issues).
+//! - `MUST NOT` define profile logic at this level; each child owns its own
+//!   contract (mechanism: this file contains only module declarations).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A profile is the unit a maintainer names, so it must carry everything a
-//! run needs and nothing a run derives. Keeping the shape and the queries in
-//! one family means the file's spelling and the code that reads it cannot
-//! drift.
-//!
-//! ## What it refuses
-//!
-//! - A derived key: every field pins the shipped spelling.
-//! - A second alias table: aliases are a parameter, not a global.
-//! - A silent merge: the second profile overrides the first, field by field.
+//! - Nothing at this level: declaration file; each child owns its contract.
 //!
 //! Schema index: `Profile` declares the run-profile surface.
 

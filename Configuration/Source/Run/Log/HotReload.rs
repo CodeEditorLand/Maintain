@@ -1,20 +1,25 @@
 //! # Run::Log::HotReload: the hot-reload status line
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one line that states whether hot reload is on, and the port it is on
-//! when it is.
+//! - `Fn(Enabled:bool, Port:u16)`: print one `Report::Detail` note stating
+//!   whether hot reload is on and, when it is, the port in cyan.
+//! - `MUST` print `Hot-reload enabled on port <Port>` when `Enabled` is true
+//!   and `Hot-reload disabled` otherwise.
+//! - Refuses any other wording: the `match` on `Enabled` selects one of two
+//!   fixed sentences.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A rewritten text: the two sentences are the contract.
+//! - Does not decide whether hot reload is enabled or choose the port; the
+//!   caller passes both.
 
 use colored::Colorize;
 use Evidential::Word;
 
 use crate::Runtime::Report;
 
-/// Print the hot-reload status of one run.
+/// Print the hot-reload status line of one run.
 pub fn Fn(Enabled:bool, Port:u16) {
 	match Enabled {
 		true => {

@@ -1,25 +1,27 @@
 //! # Template::Run: feed every Element's template, project the index, save it
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one pass behind `Maintain Template`: each Element that exports
-//! `Element/<X>/Source/Template.rs` (legacy `Element/<X>/Template.rs` while
-//! migrating) is fed a model, its card is rendered through Topcoat, the layout
-//! composes the cards, and the result is written when the bytes differ.
+//! - `Fn(<LandRoot>, <DryRun>, <Out>) -> Type<bool>`: feeds each Element in
+//!   `Registry::Names` a `Model::Struct`, renders its card, composes the index
+//!   through `Index::Fn`, writes it when the bytes differ and returns whether
+//!   it changed.
+//! - `MUST` build cards only for Elements in `Registry::Names`; an Element with
+//!   no exported template never gets an invented card (mechanism: loop over
+//!   `Registry::Names`).
+//! - Refuses a write when the rendered text equals the existing bytes: the
+//!   `(DryRun, Changed)` match skips `Project::Write` and reports `Skipped`
+//!   (mechanism: `match`).
+//! - Refuses a write under `DryRun`: the flag returns before `Project::Write`
+//!   (mechanism: `match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The three steps - feed, project, save - are one verb so a rerun is the
-//! whole cycle: no half-updated index, and `--DryRun`/`--Check` answer from the
-//! same render the write would use.
-//!
-//! ## What it refuses
-//!
-//! - A silent missing template: an Element with no exported template is not in
-//!   `Registry::Names`, so the run never invents a card for it.
-//! - A blind write: `Runtime::Project::Write` leaves identical bytes alone and
-//!   the record says `skipped`.
-//! - A write on `--DryRun`: the flag returns before `Project::Write`.
+//! - Does not update a card for an Element without an exported template.
+//! - Does not preserve formatting outside the rendered text; the whole target
+//!   file is replaced when it changes.
+//! - Does not create the Land root; `Project::Write` is given the resolved
+//!   target path.
 
 use std::path::Path;
 
@@ -41,6 +43,12 @@ const IndexFile:&str = "Element/README.md";
 const Repository:&str = "https://GitHub.Com/CodeEditorLand";
 
 /// Feed, project and save the Element index; answer whether it changed.
+///
+/// # Errors
+///
+/// Returns `Enum::Refused` when a template render, the index layout or
+/// `Project::Write` fails, and `Enum::IO` when the existing index cannot be
+/// read for a reason other than absence.
 pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 	let Target = match Out {
 		Some(Each) => Each.to_path_buf(),

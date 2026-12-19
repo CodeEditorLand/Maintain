@@ -1,35 +1,34 @@
 //! # Repository::Run: the `Repository` command, one operation over the tree
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The dispatch: resolve the tree, run one operation over every repository
-//! in parallel, and print each repository's block in walk order.
+//! - `Schema index:` declares the dispatcher (`Fn`) and its five relations:
+//!   `Block` renders one repository's block, `Label` names a change kind,
+//!   `Line` prints one repository line, `Show` renders the status block and
+//!   `State` names a submodule's presence.
+//! - `Fn(Root:&Path, Whole:bool, Operation:Verb::Enum, DryRun:bool,
+//!   Name:Option<&str>) -> Type<()>`: dispatch `Operation` to the context that
+//!   owns it; the per-repository operations run through `Block` on
+//!   `Runtime::Pool` and print in tree order.
+//! - `MUST` resolve the targets through `Scope::Fn`, never a second walk
+//!   (mechanism: the one `Scope::Fn` call on the fallback path).
+//! - `MUST NOT` interleave two repositories' output (mechanism: `Block::Fn`
+//!   returns a `String` built in the worker and printed in order).
+//! - Refuses a delegated operation's failure, and a scope, block or pool
+//!   failure, by returning it (mechanism: `Result` via `?`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Every operation below has the same shape, so putting it in one place
-//! means a new operation is a match arm rather than a second traversal, and
-//! it means `DryRun` is honoured once for every operation instead of being
-//! re-implemented in each verb.
+//! - Does not own any operation's behaviour; each `Repository::<Verb>::Fn`
+//!   does, and the operations that walk the tree themselves (`Init`, `Modules`,
+//!   `Configure`, `Branch`, `License`, `Reset`, `Identity`, `Setting`, `Merge`,
+//!   `Rebase`, `Pin`, `Default`, `Rename`, `Advance`, `Save`, `Transport`) have
+//!   their own arm rather than the pooled `Block` path.
+//! - Does not print an address for a line; `Block`, `Line` and `Show` do.
+//! - Does not honour `DryRun` for a delegated operation; the operation does.
 //!
-//! A repository operation is one git call or one status read, and the
-//! repositories of this tree do not depend on each other. The pass
-//! therefore runs through `Runtime::Pool`: each repository renders its own
-//! block, the blocks are printed in tree order, and the output is the same
-//! as a sequential run while the git work is spread over the machine.
-//!
-//! ## What it refuses
-//!
-//! - Its own root: the caller resolves it, so this verb reads the same root as
-//!   every other verb in the binary.
-//! - A private walk: the repositories come from `Tree`, never from a second
-//!   enumeration here.
-//! - Interleaved output: a worker builds a block and returns it, so one
-//!   repository's lines never land inside another's.
-//! - Output without an address: every line names the repository it is about,
-//!   because one run covers many.
-//!
-//! Schema index: `Run` declares the dispatcher and its five relations.
+//! Because: every operation has the same shape, so a new one is a match arm
+//! rather than a second traversal, and `DryRun` is honoured once.
 
 use std::path::Path;
 
@@ -49,6 +48,11 @@ pub mod Show;
 pub mod State;
 
 /// Run one repository operation over every repository of the tree.
+///
+/// # Errors
+///
+/// Returns the error of the selected operation, of `Scope::Fn`, `Block::Fn`
+/// or `Pool::Fn`.
 pub fn Fn(
 	Root:&Path,
 

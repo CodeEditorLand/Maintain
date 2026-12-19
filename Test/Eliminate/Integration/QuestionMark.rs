@@ -1,12 +1,16 @@
-//! # Maintain::Test::Eliminate::Integration::QuestionMark
+//! # Maintain::Test::Eliminate::Integration::QuestionMark: `?` initialiser stays unchanged
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Integration test: a `?`/method-call initialiser is kept - a method call is
-//! not a plain name (`QuestionMarkInlined`).
+//! - `assert_unchanged(<Input>)`: the Eliminate transform returns no
+//!   replacement for a `let` bound to a `map_err` call ending in `?`.
+//! - `MUST` keep the `QuestionMarkInlined` snippet unchanged because the
+//!   initialiser is a method call, not a plain name.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
+//! - Proves only this snippet; it does not prove the transform never rewrites a
+//!   `?` expression elsewhere.
 //! - Nothing at this level: an assertion failure fails the test.
 
 #![allow(
@@ -18,6 +22,7 @@
 	unused_variables
 )]
 
+/// Assert a `let` bound to a `map_err` call with `?` is unchanged.
 #[test]
 fn QuestionMarkInlined() {
 	super::assert_unchanged(

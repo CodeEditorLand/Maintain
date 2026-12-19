@@ -1,23 +1,21 @@
-//! # Knowledge::Command: the menu group that was never a command
+//! # Maintain::Test::Knowledge::Command: the menu group that was never a command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The extraction witness over the pinned `windowActions.ts`: one registration,
-//! one menu contribution, and the assertion that the group name is not a
-//! command.
+//! - `Extract::Fn(<Text>, "windowActions.ts")`: reads
+//!   `workbench.action.toggleConfirmBeforeClose` as a `Command` registration
+//!   and a `MenubarFileMenu` contribution with group `z_ConfirmClose`.
+//! - `MUST` keep group and command apart: no contribution's command equals
+//!   `z_ConfirmClose`.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The existing catalogue takes the first string literal in the argument list.
-//! In this file the menu entry's `group` precedes its `command.id`, so that
-//! rule reports `z_ConfirmClose` as a command. Reading the object by property
-//! name is the fix, and this test is the counterexample the research cited.
+//! - Reads the pinned Editor module only; it does not test other action files.
+//! - Asserts one registration and one menu contribution, not the full
+//!   catalogue.
 //!
-//! ## What it refuses
-//!
-//! - A fixture: the path is the pinned Editor source.
-//! - A shape-only assertion: the exact command identity is asserted, and the
-//!   group name is asserted absent from every contribution's command.
+//! Because: the menu entry's `group` precedes `command.id`, so taking the
+//! first string literal would report the group as a command.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

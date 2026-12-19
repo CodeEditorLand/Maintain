@@ -1,26 +1,23 @@
 //! # Repository::URL::Normalise: one GitHub URL, one spelling
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The rewrite from any GitHub URL form this tree carries - scp-style
-//! `git@github.com:`, `https://github.com/`, or `ssh://git@github.com/` - to
-//! the canonical `ssh://git@github.com/<owner>/<repo>.git` spelling.
+//! - `Fn(URL:&str) -> Option<String>`: trim `URL`, strip one of the scp
+//!   (`git@github.com:`), `https://github.com/` or `ssh://git@github.com/`
+//!   prefixes, drop trailing slashes, append `.git` when absent and return the
+//!   `ssh://git@github.com/<owner>/<repo>.git` spelling; `None` otherwise.
+//! - `MUST` return `None` for a non-GitHub host or an empty body (mechanism:
+//!   `match` on the prefixes, `if Body.is_empty()`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A remote URL is written by whoever cloned the repository, so the same
-//! fork can appear in three spellings. Normalising in one place means
-//! `Configure` and `Transport` agree about what "already correct" means,
-//! and a trailing slash or a missing `.git` cannot survive one verb and be
-//! rewritten by the other.
+//! - Does not verify that the body has both an owner and a repository segment;
+//!   any non-empty body is accepted.
+//! - Does not rewrite a URL whose host is not `github.com`, whatever its
+//!   spelling.
 //!
-//! ## What it refuses
-//!
-//! - A non-GitHub URL: returns `None`, because another host may spell its ssh
-//!   user and path differently.
-//! - An empty body: returns `None` rather than emitting a repository-less URL.
-//!
-//! Implementation detail: `Fn` is the only function here.
+//! Because: a remote URL is written by whoever cloned the repository, so the
+//! same fork can appear in three spellings.
 
 /// Rewrite one GitHub URL into the canonical `ssh://` spelling.
 pub fn Fn(URL:&str) -> Option<String> {

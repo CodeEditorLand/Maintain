@@ -1,15 +1,31 @@
 //! # Maintain::Test::Oracle: tests for `Rest::Oracle`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The fixture tests are the always-on gate (no upstream checkout needed);
-//! `Tree` is exercised against a directory this file owns under
-//! `CARGO_TARGET_TMPDIR`, cleared on entry so a stale file cannot make the skip
-//! assertions pass.
+//! - `Oracle::Fn(<Text>, <Path>, <Revision>)`: reports schema
+//!   `Maintain.Oracle/2`, status `ObservedSyntaxPlusSameFileHeritage`, language
+//!   `typescript`, source SHA-256, the fixture's top-level declaration kinds
+//!   (interface, class, enum, type alias, variable), members, parameters,
+//!   types, proxies, imports, exports and byte evidence.
+//! - `MUST` mark same-file base members `Inherited`, name external heritage in
+//!   `Unresolved`, and record byte offsets as UTF-8.
+//! - Refuses an unparseable source, an unsupported extension, and a duplicate
+//!   top-level name (mechanism: `Result` carrying the diagnostic).
+//! - `Oracle::Tree(<Working>)`: walks the tree, skips failed modules, counts
+//!   non-source extensions, and returns sorted paths.
+//! - `Oracle::Git::Open(<Path>, <Revision>)`: requires a full 40-character
+//!   commit ID and reads the pinned blob rather than the working tree.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
+//! - Fixture tests are always-on; the git-backed tests are ignored and read the
+//!   pinned upstream checkout only when run explicitly.
+//! - `Tree` observes whatever tree it is given, so its label is not a verified
+//!   revision unless the source is git-backed.
 //! - Nothing at this level: an assertion failure fails the test.
+//!
+//! Test harness: the test functions share the `Fixture`, `Read`, `Named` and
+//! `Member` fixtures.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -88,6 +104,8 @@ export default Client;
 
 ";
 
+/// Run the Oracle over `src/protocol.ts` and return the report, panicking on
+/// refusal.
 fn Read(Text:&str) -> Oracle::Report {
 	match Oracle::Fn(
 		Text,
@@ -100,6 +118,7 @@ fn Read(Text:&str) -> Oracle::Report {
 	}
 }
 
+/// Find the declaration named `Name`, panicking when absent.
 fn Named<'a>(Report:&'a Oracle::Report, Name:&str) -> &'a Oracle::Declaration {
 	match Report.Declarations.iter().find(|Each| Each.Name == Name) {
 		Some(It) => It,
@@ -108,6 +127,7 @@ fn Named<'a>(Report:&'a Oracle::Report, Name:&str) -> &'a Oracle::Declaration {
 	}
 }
 
+/// Find the member named `Name`, panicking when absent.
 fn Member<'a>(
 	Declaration:&'a Oracle::Declaration,
 
@@ -120,6 +140,8 @@ fn Member<'a>(
 	}
 }
 
+/// Assert every top-level declaration kind is reported with schema, status,
+/// language and source digest.
 #[test]
 fn EveryTopLevelDeclarationKindIsReported() {
 	let Report = Read(Fixture);
@@ -145,6 +167,8 @@ fn EveryTopLevelDeclarationKindIsReported() {
 	assert_eq!(Report.SourceSha256.len(), 64);
 }
 
+/// Assert a same-file base resolves and its members arrive as `Inherited`
+/// without an unresolved obligation.
 #[test]
 fn SameFileBaseMembersArriveMarkedInherited() {
 	let Report = Read(Fixture);
@@ -166,6 +190,7 @@ fn SameFileBaseMembersArriveMarkedInherited() {
 	assert!(!Report.Unresolved.iter().any(|Each| Each.contains("BaseShape")));
 }
 
+/// Assert external heritage names are recorded and reported as unresolved.
 #[test]
 fn ExternalHeritageIsNamedNotDescribed() {
 	let Report = Read(Fixture);
@@ -186,6 +211,8 @@ fn ExternalHeritageIsNamedNotDescribed() {
 	));
 }
 
+/// Assert a five-parameter method keeps every parameter name, optionality and
+/// type text.
 #[test]
 fn FiveParameterOperationKeepsEveryParameterAndItsText() {
 	let Report = Read(Fixture);
@@ -217,6 +244,7 @@ fn FiveParameterOperationKeepsEveryParameterAndItsText() {
 	assert_eq!(Hover.Type.as_deref(), Some("Promise<HoverWithId | undefined>"));
 }
 
+/// Assert an optional property signature is reported with its kind and type.
 #[test]
 fn OptionalPropertySignatureIsAMemberWithItsType() {
 	let Report = Read(Fixture);
@@ -230,6 +258,8 @@ fn OptionalPropertySignatureIsAMemberWithItsType() {
 	assert_eq!(Optional.Type.as_deref(), Some("string"));
 }
 
+/// Assert a class reports its constructor, static method, property and
+/// instance method.
 #[test]
 fn ClassMembersIncludeConstructorStaticAndProperty() {
 	let Report = Read(Fixture);
@@ -262,6 +292,7 @@ fn ClassMembersIncludeConstructorStaticAndProperty() {
 	assert_eq!(Stat.Type.as_deref(), Some("Promise<number>"));
 }
 
+/// Assert enum members carry their initialiser text.
 #[test]
 fn EnumMembersCarryTheirInitialisers() {
 	let Report = Read(Fixture);
@@ -280,6 +311,7 @@ fn EnumMembersCarryTheirInitialisers() {
 	assert_eq!(Member(Enumeration, "File").Type.as_deref(), Some("1"));
 }
 
+/// Assert a type alias records its target type text.
 #[test]
 fn TypeAliasRecordsItsTarget() {
 	let Report = Read(Fixture);
@@ -290,6 +322,7 @@ fn TypeAliasRecordsItsTarget() {
 	);
 }
 
+/// Assert a proxy binding reports its context, property, proxy and shape.
 #[test]
 fn ProxyBindingCarriesItsContextAndShape() {
 	let Report = Read(Fixture);
@@ -305,6 +338,7 @@ fn ProxyBindingCarriesItsContextAndShape() {
 	assert_eq!(Report.Proxies[0].Shape, "HoverShape");
 }
 
+/// Assert imports record specifier names and whether they are type-only.
 #[test]
 fn ImportsRecordSpecifierNamesAndTypeOnly() {
 	let Report = Read(Fixture);
@@ -324,6 +358,7 @@ fn ImportsRecordSpecifierNamesAndTypeOnly() {
 	assert_eq!(Report.Imports[1].TypeOnly, true);
 }
 
+/// Assert exports record both named and default forms.
 #[test]
 fn ExportsRecordNamedAndDefaultForms() {
 	let Report = Read(Fixture);
@@ -333,6 +368,8 @@ fn ExportsRecordNamedAndDefaultForms() {
 	assert!(Report.Exports.contains(&"default".to_string()));
 }
 
+/// Assert member evidence spans the exact declared bytes and carries distinct
+/// source and span digests.
 #[test]
 fn EvidenceSpanSlicesTheDeclaredBytes() {
 	let Report = Read(Fixture);
@@ -362,6 +399,7 @@ fn EvidenceSpanSlicesTheDeclaredBytes() {
 	assert_eq!(Evidence.SpanSha256.len(), 64);
 }
 
+/// Assert evidence offsets count UTF-8 bytes, not UTF-16 code units.
 #[test]
 fn ByteOffsetsAreUtf8NotUtf16() {
 	// The emoji is four UTF-8 bytes and two UTF-16 code units, so a UTF-16
@@ -380,6 +418,7 @@ fn ByteOffsetsAreUtf8NotUtf16() {
 	assert_eq!(Ping.Evidence.StartLine, 3);
 }
 
+/// Assert an unparseable source is refused with a parse diagnostic message.
 #[test]
 fn ASourceThatDoesNotParseIsRefused() {
 	match Oracle::Fn(
@@ -393,6 +432,7 @@ fn ASourceThatDoesNotParseIsRefused() {
 	}
 }
 
+/// Assert an unsupported extension is refused rather than read as TypeScript.
 #[test]
 fn AnUnsupportedExtensionIsRefusedNotGuessed() {
 	match Oracle::Fn("", "view.vue", "0123456789012345678901234567890123456789")
@@ -405,6 +445,8 @@ fn AnUnsupportedExtensionIsRefusedNotGuessed() {
 	}
 }
 
+/// Assert a name declared twice is refused with a diagnostic naming the
+/// duplicate.
 #[test]
 fn ANameDeclaredTwiceIsRefused() {
 	let Broken =
@@ -421,6 +463,8 @@ fn ANameDeclaredTwiceIsRefused() {
 	}
 }
 
+/// Assert `Tree` skips a module that fails to parse and counts non-source
+/// files without listing them as skipped.
 #[test]
 fn TreeSkipsFailedModulesAndOnlyCountsNonSourceFiles() {
 	let Root = Path::new(env!("CARGO_TARGET_TMPDIR")).join("Oracle-Tree");
@@ -471,6 +515,8 @@ fn TreeSkipsFailedModulesAndOnlyCountsNonSourceFiles() {
 	assert_eq!(Corpus.Ignored.get("vue"), Some(&1));
 }
 
+/// Assert source paths are returned in sorted order regardless of filesystem
+/// traversal order.
 #[test]
 fn WorkingPathsAreSortedSoACorpusIsDeterministic() {
 	let Root = Path::new(env!("CARGO_TARGET_TMPDIR")).join("Oracle-Sorted");
@@ -504,6 +550,8 @@ fn WorkingPathsAreSortedSoACorpusIsDeterministic() {
 	);
 }
 
+/// Assert a short revision is refused with a message naming the full
+/// 40-character commit ID requirement.
 #[test]
 fn AShortRevisionIsRefusedByTheGitSource() {
 	match Oracle::Git::Open(Path::new("."), "ae1b7c7c062") {
@@ -515,6 +563,8 @@ fn AShortRevisionIsRefusedByTheGitSource() {
 	}
 }
 
+/// Assert the git source reads the pinned commit's sorted blobs and refuses a
+/// path outside the commit; skipped without an upstream checkout.
 #[test]
 #[ignore = "reads the pinned upstream repository"]
 fn GitSourceReadsThePinnedBlobNotTheWorkingTree() {

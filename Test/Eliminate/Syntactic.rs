@@ -1,15 +1,29 @@
 //! # Maintain::Test::Eliminate::Syntactic: Eliminate syntactic test suite
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Exercises `Maintain::Eliminate::Transform::Preserve::Fn` with representative
-//! Rust snippets grouped by behaviour: `[INLINED]` (binding eliminated),
-//! `[KEPT]` (binding unchanged) and `[SPECIAL]` (edge cases, options,
-//! behavioural contracts).
+//! - `Transform::Preserve::Fn(<Input>, <Options>) -> Result<Option<String>>`:
+//!   returns replacement text when a single-use binding is inlined and `None`
+//!   when nothing changes.
+//! - `MUST` inline plain literals, chained bindings, borrows, loop-body
+//!   single-use bindings, and parenthesise inlined operands where precedence
+//!   requires it.
+//! - `MUST NOT` inline multi-use, mutable, destructuring, typed,
+//!   macro-referenced, captured, oversized, `unsafe`, or `let ... else`
+//!   bindings, or a non-plain initialiser.
+//! - Refuses an attributed binding when `InlineComments` is false (mechanism:
+//!   `Option::None`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A snippet whose output differs from its expected string: the test fails.
+//! - Covers representative snippets grouped as `[INLINED]`, `[KEPT]`,
+//!   `[SPECIAL]` and `[MOUNTAIN]`, not exhaustive Rust syntax.
+//! - Normalises through prettyplease, so whitespace differences are ignored,
+//!   and does not compile the snippets.
+//! - Nothing at this level: an assertion failure fails the test.
+//!
+//! Test harness: the test functions and local helpers share the Eliminate
+//! transform fixture.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -45,6 +59,7 @@ fn transform(Source:&str) -> String {
 	transform_with(Source, Options::Struct::Default())
 }
 
+/// Run the transform with explicit options and normalise the result.
 fn transform_with(Source:&str, ResolvedOptions:Options::Struct) -> String {
 	norm(&match Transform::Preserve::Fn(Source, &ResolvedOptions)
 		.expect("transform failed")
@@ -63,10 +78,12 @@ fn norm(Source:&str) -> String {
 	prettyplease::unparse(&Program)
 }
 
+/// Assert the transform output equals the normalised expected source.
 fn assert_eliminates(Input:&str, Expected:&str) {
 	assert_eq!(transform(Input), norm(Expected));
 }
 
+/// Assert the transform returns no replacement for the input.
 fn assert_unchanged(Input:&str) {
 	let Result = Transform::Preserve::Fn(Input, &Options::Struct::Default())
 		.expect("transform");
@@ -221,7 +238,8 @@ fn BorrowInlined() {
 	);
 }
 
-/// (21) Both `DocURI` and `PositionDTO_` are single-use - both are eliminated.
+/// Both bindings are single-use but kept: `DocURI` is a `?` result and
+/// `PositionDTO_` is a struct literal.
 #[test]
 fn PositionDtoInlined() {
 	assert_unchanged(
@@ -266,8 +284,8 @@ fn MacroDoubleReferenceKept() {
 	);
 }
 
-/// (8) `F` (the closure itself, single-use) is inlined; `X` (captured inside
-///     the closure body) is conservatively kept.
+/// (8) Both `F` and `X` are kept: `X` is captured by the closure and `F` is a
+///     closure initialiser.
 #[test]
 fn ClosureCaptureKept() {
 	assert_unchanged("fn f() { let X = heavy(); let F = move || X; call(F); }");
@@ -388,6 +406,7 @@ fn AttributedLetKeptByDefault() {
 // [MOUNTAIN] real-world patterns
 // ---------------------------------------------------------------------------
 
+/// Assert a single-use binding read inside a macro call is unchanged.
 #[test]
 fn MountainDataStringIntoJSONMacro() {
 	assert_unchanged(
@@ -408,6 +427,7 @@ fn MountainDataStringIntoJSONMacro() {
 	);
 }
 
+/// Assert `?`, call and macro initialisers passed to one call are unchanged.
 #[test]
 fn MountainContextDtoIntoFnArg() {
 	assert_unchanged(
@@ -431,16 +451,19 @@ fn MountainContextDtoIntoFnArg() {
 	);
 }
 
+/// Assert a cast initialiser is unchanged.
 #[test]
 fn CastExprInlined() {
 	assert_unchanged("fn f() { let Code = raw_val() as i32; app_exit(Code); }");
 }
 
+/// Assert a cast initialiser used in a binary expression is unchanged.
 #[test]
 fn CastExprNeedsParen() {
 	assert_unchanged("fn f() { let X = val() as u16; let _ = X + 1; }");
 }
 
+/// Assert a dereference of a `OnceLock` result used in a macro is unchanged.
 #[test]
 fn DerefOnceLockIntoJSONMacro() {
 	assert_unchanged(
@@ -451,6 +474,7 @@ fn DerefOnceLockIntoJSONMacro() {
 	);
 }
 
+/// Assert a call initialiser guarded by `!` is unchanged.
 #[test]
 fn NegatedBoolGuardInlined() {
 	assert_unchanged(
@@ -463,6 +487,7 @@ fn NegatedBoolGuardInlined() {
 	);
 }
 
+/// Assert a method-chain initialiser used as a match scrutinee is unchanged.
 #[test]
 fn OptionBindingIntoMatchScrutinee() {
 	assert_unchanged(
@@ -476,6 +501,7 @@ fn OptionBindingIntoMatchScrutinee() {
 	);
 }
 
+/// Assert a macro initialiser used as a match receiver is unchanged.
 #[test]
 fn ChainIntoMatchDiscriminant() {
 	assert_unchanged(
@@ -495,6 +521,7 @@ fn ChainIntoMatchDiscriminant() {
 	);
 }
 
+/// Assert closure-local bindings bound to method chains are unchanged.
 #[test]
 fn ClosureLocalBindingsInlined() {
 	assert_unchanged(
@@ -513,6 +540,7 @@ fn ClosureLocalBindingsInlined() {
 	);
 }
 
+/// Assert a binding read in both range bounds is unchanged.
 #[test]
 fn RangeDoubleBoundKept() {
 	assert_unchanged(
@@ -526,6 +554,7 @@ fn RangeDoubleBoundKept() {
 	);
 }
 
+/// Assert a cloned handle moved into a closure is unchanged.
 #[test]
 fn PreCloneForMoveClosureKept() {
 	assert_unchanged(
@@ -538,6 +567,7 @@ fn PreCloneForMoveClosureKept() {
 	);
 }
 
+/// Assert a single-use binding read in a loop body is inlined into the loop.
 #[test]
 fn LoopBodySingleUseInlined() {
 	assert_eliminates(
@@ -555,6 +585,8 @@ fn LoopBodySingleUseInlined() {
 	);
 }
 
+/// Assert an inlined shorthand struct field becomes an explicit
+/// `field: value`.
 #[test]
 fn ShorthandFieldBecomesExplicit() {
 	assert_eliminates(
@@ -568,6 +600,7 @@ fn ShorthandFieldBecomesExplicit() {
 	);
 }
 
+/// Assert an inlined reference operand is parenthesised as a method receiver.
 #[test]
 fn ReceiverOperandWrapped() {
 	assert_eliminates(
@@ -581,6 +614,7 @@ fn ReceiverOperandWrapped() {
 	);
 }
 
+/// Assert an inlined reference operand is parenthesised as a field base.
 #[test]
 fn FieldBaseOperandWrapped() {
 	assert_eliminates(
@@ -594,6 +628,7 @@ fn FieldBaseOperandWrapped() {
 	);
 }
 
+/// Assert an inlined reference operand is parenthesised as an index base.
 #[test]
 fn IndexOperandWrapped() {
 	assert_eliminates(
@@ -607,6 +642,7 @@ fn IndexOperandWrapped() {
 	);
 }
 
+/// Assert an inlined reference operand is parenthesised under `?`.
 #[test]
 fn TryOperandWrapped() {
 	assert_eliminates(
@@ -620,6 +656,7 @@ fn TryOperandWrapped() {
 	);
 }
 
+/// Assert an inlined reference operand is parenthesised under a cast.
 #[test]
 fn CastOperandWrapped() {
 	assert_eliminates(
@@ -633,6 +670,7 @@ fn CastOperandWrapped() {
 	);
 }
 
+/// Assert an inlined reference operand is parenthesised under `&`.
 #[test]
 fn ReferenceOperandWrapped() {
 	assert_eliminates(
@@ -646,6 +684,7 @@ fn ReferenceOperandWrapped() {
 	);
 }
 
+/// Assert a call initialiser with an intervening statement is unchanged.
 #[test]
 fn NonAdjacentCallKept() {
 	assert_unchanged(
@@ -657,6 +696,8 @@ fn NonAdjacentCallKept() {
 	);
 }
 
+/// Assert an inlined reference operand is parenthesised under a binary
+/// operator.
 #[test]
 fn ReferenceBinaryOperandWrapped() {
 	assert_eliminates(
@@ -670,6 +711,7 @@ fn ReferenceBinaryOperandWrapped() {
 	);
 }
 
+/// Assert a literal binding is inlined across an intervening statement.
 #[test]
 fn NonAdjacentLiteralInlined() {
 	assert_eliminates(
@@ -685,6 +727,7 @@ fn NonAdjacentLiteralInlined() {
 	);
 }
 
+/// Assert a binding interpolated in `quote!` is unchanged.
 #[test]
 fn QuoteInterpolationKept() {
 	assert_unchanged(
@@ -695,6 +738,7 @@ fn QuoteInterpolationKept() {
 	);
 }
 
+/// Assert a binding named in `stringify!` is unchanged.
 #[test]
 fn StringifyKept() {
 	assert_unchanged(
@@ -705,6 +749,7 @@ fn StringifyKept() {
 	);
 }
 
+/// Assert a closure initialiser passed into a macro call is unchanged.
 #[test]
 fn ClosureIntoShapeCallKept() {
 	assert_unchanged(

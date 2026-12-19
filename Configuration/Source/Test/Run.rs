@@ -1,39 +1,35 @@
 //! # Test::Run: run the crate's tests, or check it, through cargo
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One command line - `cargo test` or `cargo check` - sent through the
-//! process seam from the Land root, with its two streams reprinted and a
-//! non-zero exit reported as a refusal.
+//! - `Fn(<LandRoot>, <Check>, <DryRun>) -> Type<()>`: runs `cargo check` when
+//!   `Check` is true and `cargo test` otherwise from `LandRoot`, reprints both
+//!   streams, and fails on a non-zero exit.
+//! - `MUST` spawn only through `Runtime::Command::Run::Fn` (mechanism: single
+//!   call site).
+//! - `MUST NOT` run when `DryRun` is true: prints the command and returns
+//!   `Ok(())` (mechanism: `if DryRun` early return).
+//! - Refuses a non-zero exit: returns `Enum::Refused` naming the subcommand and
+//!   code (mechanism: `match` on `Done.Code`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The maintenance pass changes manifests and source trees, and the cheap
-//! proof that it did not break the crate is the crate's own suite. Running
-//! it is not a maintenance decision of its own - it is a call to the
-//! toolchain the tree already uses - so this module builds one command
-//! line, sends it through the seam, and reports what it said.
-//!
-//! ## Status
-//!
-//! The runner is `cargo test` or `cargo check`, through `Runtime::Command`.
-//! There is no in-process Rust test runner; the module retires when one
-//! exists.
-//!
-//! ## What it refuses
-//!
-//! - A second spawn site: the command goes through the process seam.
-//! - A hidden suite: the command is the crate's own `cargo test` or `cargo
-//!   check`, never a list of tests this crate maintains.
-//! - A silent pass: a non-zero exit is reported and the verb fails.
-//! - A run in the wrong place: the command runs from the Land root, so the
-//!   workspace it resolves is the tree the caller named.
+//! - Does not select tests; runs the crate's own `cargo test` or `cargo check`
+//!   only.
+//! - Uses the external `cargo` toolchain; there is no in-process Rust test
+//!   runner.
+//! - Does not capture or filter the child output; both streams are reprinted
+//!   verbatim.
 
 use std::path::Path;
 
 use crate::Runtime::Error::{Enum, Result::Type};
 
 /// Run the crate's tests, or check it, from the Land root.
+///
+/// # Errors
+///
+/// Returns `Err` when the cargo process cannot be started or exits non-zero.
 pub fn Fn(LandRoot:&Path, Check:bool, DryRun:bool) -> Type<()> {
 	let Args:[&str; 1] = match Check {
 		true => ["check"],

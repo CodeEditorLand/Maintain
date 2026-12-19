@@ -1,22 +1,21 @@
 //! # Run::Environment::Resolve: the four-layer merge
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one merge of a run's environment: the template defaults, then the
-//! shell variables the build system owns, then the profile's own values,
-//! then the command-line overrides.
+//! - `Fn(Profile:&Profile, MergeShell:bool, Overrides:&[(String, String)]) ->
+//!   Type<HashMap<String, String>>`: merge template defaults, then shell
+//!   variables when `MergeShell` is true, then `Profile.Environment`, then
+//!   `Overrides`, in that order.
+//! - `MUST` let later layers overwrite earlier ones: overrides beat the
+//!   profile, the profile beats the shell, and the shell beats the template
+//!   defaults.
+//! - `ShellVariables`: the shell variable names the build system owns; the
+//!   workbench flags come from `Workbench::Names`.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The order is the contract: a profile value beats a shell value, and a
-//! `KEY=VALUE` on the command line beats both. Stating the four layers in
-//! one function is what makes that order reviewable.
-//!
-//! ## What it refuses
-//!
-//! - A second order: the layers are applied here and nowhere else.
-//! - A renamed variable: the shell filter names the shipped literals.
-//! - A silent override: the last layer is the caller's own list.
+//! - Never returns `Err`; the `Type` signature matches the other run steps.
+//! - Does not validate the merged environment.
 //!
 //! Implementation detail: `ApplyTemplateDefaults` and `MergeShellEnvironment`
 //! are the two private layers `Fn` applies, and no other definition calls them.

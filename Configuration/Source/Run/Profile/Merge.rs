@@ -1,18 +1,29 @@
 //! # Run::Profile::Merge: the profile merge
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one merge of two profiles: the second overrides the first field by
-//! field, and an environment map is merged key by key.
+//! - `Fn(Base:&Profile, Override:&Profile) -> Profile`: return a profile whose
+//!   `Name` is `Base.Name`, whose `Description`, `Workbench` and `RunConfig`
+//!   are `Override`'s when present else `Base`'s, and whose `Environment` is
+//!   the key-by-key merge of both maps.
+//! - `MUST` keep `Base.Name` regardless of `Override.Name` (mechanism: `Name:
+//!   Base.Name.clone()`).
+//! - `MUST` merge `Environment` key by key, `Override` winning on a shared key,
+//!   and return `None` when the merged map is empty (mechanism: the insert loop
+//!   and `match Environment.is_empty()`).
+//! - Refuses a replaced environment map: the base map is cloned and each
+//!   override key inserted (mechanism: the merge loop).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A replaced map: the two environments merge rather than replace.
-//! - A renamed base: the merged profile keeps the base name.
+//! - Does not merge `RunConfig` field by field: an `Override.RunConfig`
+//!   replaces the base one whole.
+//! - Does not merge `Description` or `Workbench` beyond `Option` precedence.
 
 use crate::Run::Profile::Entry::Struct as Profile;
 
-/// Merge two profiles, the second overriding the first.
+/// Merge two profiles, the second overriding the first field by field and
+/// environment key by key.
 pub fn Fn(Base:&Profile, Override:&Profile) -> Profile {
 	Profile {
 		Description:Override

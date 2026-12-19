@@ -1,13 +1,13 @@
 //! # Run::Fallback::ProfileDefault: the default profile
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The profile a run resolves when neither `--Profile` nor `RUN_PROFILE`
-//! names one.
+//! - `Const`: `"debug"`, the profile a run resolves when neither `--Profile`
+//!   nor `RUN_PROFILE` names one.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A derived spelling: the value is the shipped literal.
+//! - Does not check that the profile exists in the configuration.
 
 /// The profile a run falls back to.
 pub const Const:&str = "debug";

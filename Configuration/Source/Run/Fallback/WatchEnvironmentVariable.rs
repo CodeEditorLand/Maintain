@@ -1,12 +1,13 @@
 //! # Run::Fallback::WatchEnvironmentVariable: the watch-mode switch
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The variable that turns watch mode on or off for a run.
+//! - `Const`: `"WATCH"`, the variable that turns watch mode on or off for a
+//!   run.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A derived spelling: the value is the shipped literal.
+//! - Does not read or validate the variable; callers read the literal.
 
 /// The variable enabling watch mode.
 pub const Const:&str = "WATCH";

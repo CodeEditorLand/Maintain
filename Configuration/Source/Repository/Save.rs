@@ -1,51 +1,47 @@
 //! # Repository::Save: commit, push and pull every repository of the tree
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `Save` operation: the staged paths of one repository, committed one
-//! directory at a time from a tree built beside the real index, then pushed
-//! and fast-forwarded - every step through `git2`, with no process spawned.
+//! - `Fn(LandRoot:&Path, Whole:bool, DryRun:bool) -> Type<()>`: for every
+//!   repository in `Scope::Fn`, commit the staged paths one directory at a time
+//!   from a tree built beside the real index, then push and fast-forward.
+//! - `Pinned(Target:&Repository::Struct) -> Type<String>`: commit the moved
+//!   gitlinks of one repository in a single commit and push the branch,
+//!   returning a summary line.
+//! - `MUST` build each commit's tree from a copy of the real index, never from
+//!   a re-hash of the work tree (mechanism: `fs::copy` of the index file into
+//!   the system temporary directory, removed after `TreeOf`).
+//! - `MUST NOT` spawn a process: add, commit, push and pull are all `git2`
+//!   calls (mechanism: no `Runtime::Command` call in the file).
+//! - `MUST NOT` commit a path the index does not report as staged (mechanism:
+//!   `Staged` filters on the `INDEX_*` status bits).
+//! - `MUST NOT` commit a repository with an unresolved conflict; it is warned
+//!   and left alone (mechanism: `Index::has_conflicts` -> early `return`).
+//! - `MUST NOT` force a pull: a diverged branch is warned and left alone
+//!   (mechanism: `graph_descendant_of` check -> early `return`), and the
+//!   checkout is `Options.safe()`.
+//! - Refuses an index, status, tree, commit, reference or copy failure as
+//!   `Enum::Git` or `Enum::IO` (mechanism: `Result` via `map_err` and `?`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A save has to commit exactly what the author staged, and a partially
-//! staged file is the case that decides how: the work tree may hold content
-//! the index does not, so a commit built by re-hashing the work tree commits
-//! the wrong bytes. Building each commit's tree from the real index's own
-//! entries keeps them, and building it in a *copy* of that index means the
-//! author's index is never moved, emptied or rewritten by the sweep.
+//! - Does not stage anything: `Staged` reads the existing index only.
+//! - Does not rebase or merge a diverged branch.
+//! - Does not continue after a repository fails; `One`'s error ends the pass.
+//! - Does not report a push or fetch failure as an error; it is warned.
+//! - Does not build one commit for the whole tree; a save is one commit per
+//!   directory, deepest first, and `Pinned` one commit for the gitlinks.
 //!
-//! One commit per directory, deepest first, is the shape the previous
-//! implementation settled on: one commit for a whole tree turns every change
-//! into an unreadable log, and a directory is the smallest unit whose message
-//! can be true.
+//! Because: a partially staged file is the case that decides the mechanism -
+//! the work tree may hold content the index does not, so building each commit
+//! from the index's own entries keeps the staged bytes and never moves the
+//! author's index.
 //!
-//! ## What it refuses
-//!
-//! - A subprocess: `git add`, `git commit`, `git push` and `git pull` are four
-//!   programs and four output formats to parse; `git2` answers all four.
-//! - A second index: the tree is built in a copy of the real index under the
-//!   system temporary directory, and the copy is removed before returning, so a
-//!   failed save cannot leave the author's index replaced by a sparse one.
-//! - A conflicted commit: a repository with an unresolved merge is reported and
-//!   left alone, because committing one side of a conflict is a decision no
-//!   sweep may make.
-//! - A force: the pull is a fast-forward or it is reported; a diverged branch
-//!   is not rebased, and the work tree is checked out safely so unstaged work
-//!   is never overwritten.
-//! - An unstaged path: only paths the index reports as staged are committed, so
-//!   a sweep never sweeps up work in progress.
-//!
-//! ## Why the helpers stay
-//!
-//! This verb is one mechanism, not a set of atoms: `One` opens the
-//! repository, reads the staged paths, groups them, builds each sparse tree
-//! from the real index, commits it, then pushes and pulls. `Sparse` calls
-//! `TreeOf`, which calls `HeadTree`; `Groups` calls `Depth`; `Message` calls
-//! `Label`. Splitting them into one-definition files would move the
-//! mechanism's private state across module boundaries without making any of
-//! them independently addressable, so the house style keeps them here and
-//! documents the exception.
+//! Cohesive mechanism: `Fn`, `Pinned` and the private helpers share the
+//! sparse-index commit path; `Sparse` calls `TreeOf`, which calls `HeadTree`,
+//! `Groups` calls `Depth`, and `Message` calls `Label`, so splitting them
+//! would move that state across module boundaries. `Pinned` is the separate
+//! gitlink commit path `Advance` calls.
 
 use std::{env, fs, path::Path};
 
@@ -58,6 +54,11 @@ use crate::Runtime::{
 };
 
 /// Save every repository of the tree.
+///
+/// # Errors
+///
+/// Returns an error when the scope cannot be resolved, or when a repository's
+/// handle, status, index, tree, commit or reference fails.
 pub fn Fn(LandRoot:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	let Tree = crate::Repository::Scope::Fn(LandRoot, Whole)?;
 
@@ -82,6 +83,12 @@ pub fn Fn(LandRoot:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 }
 
 /// Commit the gitlinks this repository's index moved, and push the branch.
+///
+/// # Errors
+///
+/// Returns `Enum::Git` when the handle, index, tree, commit or reference
+/// fails, and `Enum::IO` when the index copy cannot be written. A push
+/// refusal is warned, not returned.
 pub(crate) fn Pinned(Target:&crate::Repository::Struct) -> Type<String> {
 	let Handle = crate::Repository::Handle::Fn(Target)?;
 
@@ -332,9 +339,9 @@ fn Depth(Directory:&str) -> usize {
 /// Build the tree one commit carries: HEAD, with only this group's entries.
 ///
 /// The index is copied, not borrowed: `read_tree` replaces the copy's contents
-/// with HEAD's, the group's entries are replayed from the real index byte for
-/// byte (mode, object and stage included), and a path the real index does not
-/// hold is a deletion. The copy is removed before returning.
+/// with HEAD's, the group's entries are replayed from the real index (mode and
+/// object, stage 0), and a path the real index does not hold is removed. The
+/// copy is removed before returning.
 fn Sparse(
 	Handle:&git2::Repository,
 
@@ -367,7 +374,7 @@ fn Sparse(
 	Written
 }
 
-/// The body of the tree build, so the copy is removed on every path.
+/// The body of the tree build; `Sparse` removes the copy after it returns.
 ///
 /// `Head` is `None` for a repository with no commits yet: the copy is cleared
 /// instead of filled from a tree that does not exist, so the first save of a
@@ -613,6 +620,8 @@ fn Label(Directory:&str) -> &str {
 }
 
 /// The tree of the repository's HEAD commit.
+///
+/// Returns `Enum::Git` when HEAD has no tree.
 fn HeadTree(Handle:&git2::Repository) -> Type<git2::Tree<'_>> {
 	Handle
 		.head()

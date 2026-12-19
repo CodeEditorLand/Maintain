@@ -1,13 +1,21 @@
-//! # Maintain::Test::Eliminate::Integration::MultiUseKept
+//! # Maintain::Test::Eliminate::Integration::MultiUseKept: multi-use bindings stay unchanged and compile
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Integration test: multi-use bindings are kept unchanged and compile
-//! (`MultiUseKept`, `MutKept`).
+//! - `assert_unchanged_and_compiles(<Input>, <Preamble>, <Label>)`: the
+//!   transform leaves each multi-use binding unchanged and the snippet
+//!   compiles.
+//! - `MUST` keep bindings read twice, mutated, read twice in one call, or read
+//!   in both range bounds.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
+//! - Proves only these four snippets; the compile step is skipped when
+//!   `SKIP_COMPILE=1`.
 //! - Nothing at this level: an assertion failure fails the test.
+//!
+//! Test harness: the four test functions share the Eliminate transform
+//! fixture.
 
 #![allow(
 	non_snake_case,
@@ -18,6 +26,7 @@
 	unused_variables
 )]
 
+/// Assert a value read by two calls is unchanged and compiles.
 #[test]
 fn MultiUseKept() {
 	super::assert_unchanged_and_compiles(
@@ -27,6 +36,7 @@ fn MultiUseKept() {
 	);
 }
 
+/// Assert a mutated binding is unchanged and compiles.
 #[test]
 fn MutKept() {
 	super::assert_unchanged_and_compiles(
@@ -36,6 +46,7 @@ fn MutKept() {
 	);
 }
 
+/// Assert a value passed twice to one call is unchanged and compiles.
 #[test]
 fn TwoUsesInSameCallKept() {
 	super::assert_unchanged_and_compiles(
@@ -45,9 +56,10 @@ fn TwoUsesInSameCallKept() {
 	);
 }
 
+/// Assert a value read in both range bounds is unchanged and compiles.
 #[test]
 fn RangeDoubleBoundKept() {
-	// StartPort used in both bounds of `StartPort..StartPort + 100`.
+	// StartPort is read in both bounds of `StartPort..StartPort + 100`.
 	super::assert_unchanged_and_compiles(
 		r#"fn f() -> u16 {
             let StartPort = 9000u16;

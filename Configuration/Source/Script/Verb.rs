@@ -1,27 +1,22 @@
 //! # Script::Verb: the closed set of script operations
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The six scripts the `Script` command dispatches: the profile selector,
-//! the tier environment, the output-cache marker, the generated-artefact
-//! wipe, the telemetry capture and the bundle signer.
+//! - `Enum`: the six script operations the `Script` command dispatches:
+//!   profile, environment, marker, clean, capture and sign.
+//! - `MUST` declare a PascalCase `#[value(name)]` on every variant, so the
+//!   command surface is PascalCase like the rest of `Maintain`.
+//! - Refuses a free-form name: clap parses only the declared `ValueEnum`
+//!   variants (mechanism: `ValueEnum` derive).
+//! - Refuses a second list: the dispatcher matches this enum exhaustively
+//!   (mechanism: exhaustive `match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A maintainer types one of these, and every one of them is a script the
-//! build used to source. Every one also needs the same two things: the
-//! root, and the answer to whether this run may touch the disk. Naming them
-//! as variants means `--DryRun` is honoured by one dispatcher instead of
-//! being re-implemented per script, and the help text is this set rather
-//! than a list kept beside it.
-//!
-//! ## What it refuses
-//!
-//! - A free-form name: the parser accepts only these variants.
-//! - A second list: the dispatcher matches this enum exhaustively.
-//! - A lowercase command value: every variant states its `#[value(name)]`, so
-//!   the command surface is PascalCase like the rest of `Maintain`.
-//! - Behaviour: an operation names what to run, never how.
+//! - Names an operation only; it never says how the operation runs or whether
+//!   it may touch the disk.
+//! - Nothing at this level: declaration file; the `Script` command owns
+//!   dispatch and `--DryRun`.
 
 use clap::ValueEnum;
 

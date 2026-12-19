@@ -1,23 +1,32 @@
 //! # Grammar: Maintain's own proc macros
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Closed_Forms!` declares a closed Console command grammar (`Class("name" =>
-//! "help", ...)`) and expands the `Form` enum, `Classify` and `Help`;
-//! `Template!` scans every Element's `Source/Template.rs` (legacy
-//! `Template.rs`) and expands the template registry Maintain renders
-//! `Element/README.md` from.
+//! - `Closed_Forms!(Class("name" => "help", ...), ...) -> TokenStream`: expand
+//!   `Action`, `Form`, `FORMS`, per-class `FORMS_<CLASS>` consts, `Classify`,
+//!   `Has` and `Help`.
+//! - `Template!(Model: <Path>, Render: <Path>) -> TokenStream`: scan every
+//!   Element's `Source/Template.rs` (falling back to legacy `Template.rs`)
+//!   relative to the calling crate's parent directory and emit `pub mod
+//!   <Element>`, `Names`, `Emoji`, `Render` and `include_str!` watches.
+//! - `MUST` prefer `Template.rs` over `Source/Template.rs` when both exist
+//!   (mechanism: `if Legacy.is_file()`).
+//! - `MUST` emit a compile error naming the file for a missing/unreadable
+//!   template or an invalid Rust file (mechanism:
+//!   `syn::Error::to_compile_error`).
+//! - Refuses a malformed `Closed_Forms!` declaration or a malformed `Template!`
+//!   declaration (mechanism: `syn::parse` error converted to a compile error).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Both macros are Maintain-local: one consumer, one grammar, one registry.
-//! They live here rather than in a shared proc-macro crate.
+//! - Maintain-local macros only; nothing is shared through a separate
+//!   proc-macro crate.
+//! - `Template!` does not write files; it only expands code at compile time.
+//! - Does not guarantee a rebuild when a new Element directory appears unless
+//!   an existing `include_str!` watch changes.
 //!
-//! ## What it refuses
-//!
-//! - A closed-forms declaration that is not `Class("name" => "help", ...)`.
-//! - A template declaration missing `Model`/`Render`, a missing template file,
-//!   or a template file that does not parse: the error names the file.
+//! Crate root: `Grammar` declares the two proc-macro entry points and their
+//! parse helpers.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -49,8 +58,10 @@ use syn::{
 
 /// One class of closed forms: `Class("name" => "help", ...)`.
 struct FormClass {
+	/// The action name the class generates.
 	Class:Ident,
 
+	/// Each form name paired with its help text, in source order.
 	Rows:Vec<(String, String)>,
 }
 
@@ -84,6 +95,7 @@ impl Parse for FormClass {
 
 /// One `Closed_Forms!` declaration: every class, in source order.
 struct ClosedDecl {
+	/// The declared classes, in source order.
 	Forms:Vec<FormClass>,
 }
 
@@ -103,6 +115,7 @@ impl Parse for ClosedDecl {
 	}
 }
 
+/// Uppercase the first ASCII character of `Name`.
 fn Pascal(Name:&str) -> String {
 	let mut Chars = Name.chars();
 
@@ -116,7 +129,11 @@ fn Pascal(Name:&str) -> String {
 }
 
 /// Declare the closed Console command grammar: `Action`, `Form`, `FORMS`,
-/// `Classify` and `Help`.
+/// per-class `FORMS_<CLASS>` consts, `Classify`, `Has` and `Help`.
+///
+/// A declaration is `Class("name" => "help", ...)`. A malformed declaration
+/// produces a compile error (mechanism: `syn::parse` error converted with
+/// `to_compile_error`).
 #[proc_macro]
 pub fn Closed_Forms(Input:TokenStream) -> TokenStream {
 	let Decl = match syn::parse::<ClosedDecl>(Input) {
@@ -314,8 +331,10 @@ pub fn Closed_Forms(Input:TokenStream) -> TokenStream {
 
 /// One `Template!` declaration: the calling crate's model and renderer paths.
 struct TemplateDecl {
+	/// The model type the generated `Render` takes by reference.
 	Model:syn::Path,
 
+	/// The renderer function each Element module calls.
 	Render:syn::Path,
 }
 
@@ -378,12 +397,9 @@ fn TemplatePath(
 /// in with `include_str!`, so Cargo rebuilds when an Element edits its
 /// template.
 ///
-/// ## What it refuses
-///
-/// - A missing or unreadable template file: the error names the file.
-/// - A file that is not valid Rust: the error names the file and the parse
-///   failure.
-/// - A hand list of Elements: the directory is the list.
+/// A malformed declaration, a missing or unreadable template file, or a file
+/// that is not valid Rust produces a compile error naming the file
+/// (mechanism: `syn::Error::to_compile_error`).
 #[proc_macro]
 pub fn Template(Input:TokenStream) -> TokenStream {
 	let Declaration = match syn::parse::<TemplateDecl>(Input) {

@@ -1,28 +1,35 @@
 //! # Runtime::Command::Stream: run a program that owns the console
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The streaming seam: start one program with an explicit environment,
-//! inherit both streams and standard input, and return its exit code.
+//! - `Fn(Program:&str, Args:&[&str], Cwd:&Path, Environment:&[(&str, &str)]) ->
+//!   Type<i32>`: start `Program` with `Args` in `Cwd` and `Environment` added
+//!   to the child environment, inherit standard input, stdout and stderr, wait,
+//!   and return the exit code.
+//! - `MUST` return `Err(Enum::Command)` when the program cannot be started or
+//!   waited on; a non-zero exit is returned as `Ok(Code)` (mechanism: `map_err`
+//!   on `.status()`, `Result` and `i32`).
+//! - `MUST` leave stdout and stderr inherited so the child owns the console
+//!   (mechanism: `Stdio::inherit()`).
+//! - `MUST` pass `Environment` as explicit pairs (mechanism: `Command::envs`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The programs this seam starts are a development server and a nested
-//! build: they write to the terminal and must keep it until they exit. The
-//! environment is explicit because those programs are started with a merged
-//! one, not the parent's.
-//!
-//! ## What it refuses
-//!
-//! - A captured stream: the console belongs to the child.
-//! - An implicit environment: the caller states every variable it merges.
-//! - A non-zero exit as an error: the code is returned as data.
+//! - Does not clear or replace the parent environment; supplied pairs are added
+//!   or overridden on top of it.
+//! - Does not capture output or accept standard input from the caller; standard
+//!   input is inherited.
+//! - Does not enforce a deadline.
 
 use std::{path::Path, process::Stdio};
 
 use crate::Runtime::Error::{Enum, Result::Type};
 
 /// Run a program that owns the console, and return its exit code.
+///
+/// # Errors
+///
+/// Returns `Enum::Command` when the program cannot be started or waited on.
 pub fn Fn(
 	Program:&str,
 

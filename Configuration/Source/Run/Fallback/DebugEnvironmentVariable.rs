@@ -1,13 +1,13 @@
 //! # Run::Fallback::DebugEnvironmentVariable: the debug switch
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The variable that marks a run as a debug run, and so selects the debug
-//! development command.
+//! - `Const`: `"Debug"`, the variable that marks a run as a debug run and
+//!   selects the debug development command.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A derived spelling: the value is the shipped literal.
+//! - Does not read or validate the variable; callers read the literal.
 
 /// The variable enabling debug mode.
 pub const Const:&str = "Debug";

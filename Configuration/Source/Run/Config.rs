@@ -1,24 +1,21 @@
 //! # Run::Config: the resolved run configuration
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Everything one run has decided: the profile name, the workbench, the
-//! resolved environment, the hot-reload and watch switches, the live-reload
-//! port, the command, and the working directory.
+//! - `New(Argument:&Argument, EnvironmentVariables:HashMap<String, String>) ->
+//!   Self`: build one configuration from the argument switches and a resolved
+//!   environment.
+//! - `IsDebug(&self) -> bool`: true only when the debug variable equals
+//!   `"true"`.
+//! - `Selected(&self) -> Option<String>`: the explicit `Workbench`, otherwise
+//!   the first enabled name in `Workbench::Names` order.
+//! - `MUST` pin every serialized field spelling with `#[serde(rename = ...)]`.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The standalone entry resolves a profile into values once, then reads them
-//! from here. One struct means the header, the command and the child
-//! environment all read the same decision.
-//!
-//! ## What it refuses
-//!
-//! - A second default: the fallbacks live in `Fallback`.
-//! - A derived key: every field pins the shipped spelling, so a PascalCase
-//!   identifier never renames a serialized field.
-//! - A guessed workbench: an absent flag reads the environment in one fixed
-//!   order, from the one workbench registry.
+//! - Does not apply defaults or merge environment layers; those live in
+//!   `Run::Fallback` and `Run::Environment::Resolve`.
+//! - Does not validate the resolved configuration.
 
 use std::{collections::HashMap, path::PathBuf};
 

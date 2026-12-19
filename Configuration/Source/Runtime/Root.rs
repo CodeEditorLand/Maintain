@@ -1,30 +1,22 @@
 //! # Runtime::Root: find the Land root
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Walks up from `MAINTAIN_ROOT` - or the working directory when that is not
-//! set - until it finds the directory that owns `pnpm-workspace.yaml`, and
-//! returns that directory.
+//! - `Fn() -> Type<PathBuf>`: starts at `MAINTAIN_ROOT`, or the working
+//!   directory when that is unset, canonicalizes it, and walks up to the first
+//!   directory that holds `Marker`.
+//! - `MUST` return the first directory holding `Marker`, never its parent.
+//! - `MUST NOT` read `CARGO_MANIFEST_DIR`: the answer depends on where the
+//!   binary is started, not on this crate's depth in the tree.
+//! - Refuses a start that is neither `MAINTAIN_ROOT` nor a readable working
+//!   directory (mechanism: `Enum::Refused` in `Fn`).
+//! - Refuses a walk that reaches the file-system root without `Marker`
+//!   (mechanism: `Enum::Refused` in the `None` parent arm).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Every path Land reads or writes is relative to the Land root, and the
-//! binary may be started from anywhere: a debug build inside the tree, a
-//! release build beside it, a script from a subdirectory. Resolving the root
-//! once means no verb guesses a relative path or trusts the working
-//! directory.
-//!
-//! ## What it refuses
-//!
-//! - A build-time path: `CARGO_MANIFEST_DIR` is not read. It exists only for a
-//!   child cargo launches, and `../..` would encode this crate's depth in the
-//!   tree - a moved crate would resolve a different root silently.
-//! - A working-directory assumption: `MAINTAIN_ROOT` names the root when the
-//!   working directory is not inside the tree.
-//! - A partial match: the walk stops at the first directory that holds the
-//!   marker file, and the root is that directory, never its parent.
-//! - A silent fallback: reaching the file system root without the marker is a
-//!   refusal, not the current directory.
+//! - Does not verify that `Marker` is a workspace manifest; it checks only that
+//!   the file exists.
 //!
 //! Implementation detail: `Marker` names the file whose presence marks the
 //! root, and `Fn` is its only reader. The marker is the workspace manifest
@@ -38,7 +30,15 @@ use crate::Runtime::Error::{Enum, Result::Type};
 /// The file whose presence marks the Land root.
 const Marker:&str = "pnpm-workspace.yaml";
 
-/// Walk up from the crate's own location until the Land root is found.
+/// Walk up from `MAINTAIN_ROOT`, or the working directory, until the Land
+/// root is found.
+///
+/// # Errors
+///
+/// Returns `Enum::Refused` when neither `MAINTAIN_ROOT` nor the working
+/// directory names a start, or when the walk reaches the file-system root
+/// without `Marker`; returns `Enum::IO` when the start cannot be
+/// canonicalized.
 pub fn Fn() -> Type<PathBuf> {
 	// The caller says where to look, or the process does. `CARGO_MANIFEST_DIR`
 	// is deliberately not consulted: it is set only for a child cargo launches,

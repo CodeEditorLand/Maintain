@@ -1,13 +1,20 @@
-//! # Maintain::Test::Eliminate::Integration::StructLiteral
+//! # Maintain::Test::Eliminate::Integration::StructLiteral: struct-literal and operator initialisers stay unchanged
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Integration test: struct-literal and operator initialisers are kept - none
-//! is a plain name (`StructInlined`, `StructFieldsInlined`).
+//! - `assert_unchanged(<Input>)`: the Eliminate transform returns no
+//!   replacement for a `let` bound to a struct literal or a binary expression.
+//! - `MUST` keep the `StructInlined` and `StructFieldsInlined` snippets
+//!   unchanged because neither initialiser is a plain name.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
+//! - Proves only these two snippets; it does not prove the transform never
+//!   rewrites a struct field expression elsewhere.
 //! - Nothing at this level: an assertion failure fails the test.
+//!
+//! Test harness: the two test functions share the Eliminate transform
+//! fixture.
 
 #![allow(
 	non_snake_case,
@@ -18,6 +25,7 @@
 	unused_variables
 )]
 
+/// Assert a `let` bound to a struct literal is unchanged.
 #[test]
 fn StructInlined() {
 	super::assert_unchanged(
@@ -25,6 +33,8 @@ fn StructInlined() {
 	);
 }
 
+/// Assert `let` bindings bound to binary expressions used in struct fields
+/// are unchanged.
 #[test]
 fn StructFieldsInlined() {
 	super::assert_unchanged(

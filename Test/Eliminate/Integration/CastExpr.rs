@@ -1,13 +1,17 @@
-//! # Maintain::Test::Eliminate::Integration::CastExpr
+//! # Maintain::Test::Eliminate::Integration::CastExpr: cast initialisers are kept
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Integration test: a cast expression initialiser is kept - a cast is not a
-//! plain name (`CastExprInlined`, `CastExprNeedsParen`).
+//! - `CastExprInlined`: assert `let Code = 42u64 as i32; app_exit(Code);` is
+//!   unchanged.
+//! - `CastExprNeedsParen`: assert `let X = 10u64 as u16; let _ = X + 1;` is
+//!   unchanged.
+//! - `MUST` keep a cast-expression initialiser: a cast is not a plain name
+//!   (mechanism: `assert_unchanged`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: an assertion failure fails the test.
+//! - Does not compile these snippets; the assertions are textual only.
 
 #![allow(
 	non_snake_case,
@@ -18,6 +22,7 @@
 	unused_variables
 )]
 
+/// Assert a cast initialiser passed to a call is unchanged.
 #[test]
 fn CastExprInlined() {
 	super::assert_unchanged(
@@ -25,6 +30,7 @@ fn CastExprInlined() {
 	);
 }
 
+/// Assert a cast initialiser used in an addition is unchanged.
 #[test]
 fn CastExprNeedsParen() {
 	super::assert_unchanged("fn f() { let X = 10u64 as u16; let _ = X + 1; }");

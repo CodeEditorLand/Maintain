@@ -1,20 +1,26 @@
 //! # Runtime::Command::Run: run a program and capture its result
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The captured seam: start one program with a list of arguments in one
-//! directory, close its input, and return its exit code and both streams.
+//! - `Fn(Program:&str, Args:&[&str], Cwd:&Path) -> Type<Struct>`: spawn
+//!   `Program` with `Args` in `Cwd`, close standard input, wait, and return the
+//!   exit code and captured stdout and stderr.
+//! - `MUST` close standard input (`Stdio::null()`) so the child cannot block on
+//!   a prompt (mechanism: `.stdin(Stdio::null())`).
+//! - `MUST` return `Err(Enum::Command)` only when the program cannot be started
+//!   or its output cannot be collected; a non-zero exit is returned as `Code`
+//!   (mechanism: `map_err` on `.output()`, `Result` and `Output::Struct`).
+//! - `MUST` decode both streams as UTF-8 lossily (mechanism:
+//!   `String::from_utf8_lossy`).
+//! - Refuses a shell: arguments are a list (mechanism:
+//!   `std::process::Command::args`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A verb reads output, so the seam must capture it. Closing standard input
-//! is what makes a non-interactive run impossible to hang on a prompt.
-//!
-//! ## What it refuses
-//!
-//! - A shell: the arguments are a list.
-//! - Inherited streams: both are captured whole.
-//! - A non-zero exit as an error: only a program that will not start is.
+//! - Does not stream output; both streams are captured whole after the child
+//!   exits.
+//! - Does not enforce a deadline; a child that never exits blocks the call.
+//! - Does not distinguish a signalled process from exit code `-1`.
 
 use std::{path::Path, process::Stdio};
 
@@ -24,6 +30,11 @@ use crate::Runtime::{
 };
 
 /// Run a program to completion and capture its exit code and streams.
+///
+/// # Errors
+///
+/// Returns `Enum::Command` when the program cannot be started or its output
+/// cannot be collected.
 pub fn Fn(Program:&str, Args:&[&str], Cwd:&Path) -> Type<Struct> {
 	let Done = std::process::Command::new(Program)
 		.args(Args)

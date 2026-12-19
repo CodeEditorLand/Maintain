@@ -1,22 +1,28 @@
 //! # Runtime::Error: the one error type every verb returns
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A closed enum of the ways a maintenance verb fails: the policy, a
-//! manifest, a git call, the disk, an external program that will not start,
-//! and a refusal.
+//! - `Enum`: closed set of failure variants `Policy`, `Manifest`, `Git`, `IO`,
+//!   `Command`, `Refused` and `Knowledge`, each rendered with its layer prefix
+//!   by `thiserror`.
+//! - `Result::Type<T>`: alias for `std::result::Result<T, Enum>`.
+//! - `MUST` keep the list closed: a failure is returned as `Result::Type<T>`
+//!   and matched by variant, never parsed from a message (mechanism: `Enum` and
+//!   `Result::Type`).
+//! - `MUST` name the layer that failed: every variant is classified, not an
+//!   unclassified string (mechanism: the enum's variants).
+//! - Refuses a second error parameter: the enum is fixed by the path
+//!   (mechanism: `Result::Type`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! One enum keeps the list closed, so a new verb adds no error type and a
-//! caller matches instead of parsing a message. `IO` carries the operating
-//! system error rather than its rendering, so the cause stays inspectable.
+//! - Only `IO` retains a typed cause (`io::Error`); the remaining variants
+//!   carry a rendered `String`.
+//! - Does not classify, retry or render a failure; callers match on the
+//!   variant.
 //!
-//! ## What it refuses
-//!
-//! - Panics as control flow: a failure is a value, never a process abort.
-//! - Unclassified strings: every variant names the layer that failed.
-//! - Swallowing: a cause is kept, not rendered and dropped.
+//! Because: one enum keeps the list closed, so a new verb adds no error type
+//! and a caller matches instead of parsing a message.
 
 use std::io;
 
@@ -41,11 +47,12 @@ pub enum Enum {
 	#[error("io: {0}")]
 	IO(#[from] io::Error),
 
-	/// An external program could not be started.
+	/// An external program could not be started, waited on or finished before
+	/// its deadline.
 	#[error("command: {0}")]
 	Command(String),
 
-	/// Land refuses to act on what it found.
+	/// Land refuses to act on what it found, or a pool invariant failed.
 	#[error("refused: {0}")]
 	Refused(String),
 
@@ -57,19 +64,14 @@ pub enum Enum {
 pub mod Result {
 	//! # Runtime::Error::Result: the alias every fallible verb returns
 	//!
-	//! ## What this is
+	//! ## Contract
 	//!
-	//! `Type<T>` is `std::result::Result<T, Runtime::Error::Enum>`.
+	//! - `Type<T>`: alias for `std::result::Result<T, Runtime::Error::Enum>`.
 	//!
-	//! ## Why it exists
+	//! ## Limits
 	//!
-	//! A verb's signature then names one error type and one spelling, so a
-	//! caller reads `Type<()>` and knows which failure it will match.
-	//!
-	//! ## What it refuses
-	//!
-	//! - A second error parameter: the enum is fixed by the path.
-	//! - `anyhow`: the enum is the contract.
+	//! - Nothing at this level: type alias; `Runtime::Error::Enum` owns every
+	//!   failure variant.
 
 	/// The result every maintenance verb returns.
 	pub type Type<T> = std::result::Result<T, super::Enum>;

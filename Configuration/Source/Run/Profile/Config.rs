@@ -1,14 +1,20 @@
 //! # Run::Profile::Config: the run settings of a profile
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The run settings a profile may override: the hot-reload and watch
-//! switches, the live-reload port, and the feature flags.
+//! - `Struct`: the run settings of one profile with `HotReload`, `Watch`,
+//!   `LiveReloadPort` and `Features`, serialized as `hot_reload`, `watch`,
+//!   `live_reload_port` and `features`.
+//! - `MUST` pin every serialized key with `#[serde(rename = ...)]` and default
+//!   `HotReload` and `Watch` to `true` and `LiveReloadPort` to
+//!   `Run::Fallback::DefaultLiveReloadPort::Const`.
+//! - `MUST` accept every missing key by filling its serde default rather than
+//!   failing (mechanism: `#[serde(default)]` and `Option`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A derived key: every field pins the shipped spelling.
-//! - A zero port: the default is the shipped port.
+//! - Does not validate the port or resolve profile inheritance; it is the
+//!   deserialized shape only.
 //!
 //! Implementation detail: `True` and `ReloadPort` are the two serde defaults
 //! this struct's own fields read, and no other definition calls them.

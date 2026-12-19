@@ -1,21 +1,23 @@
 //! # Runtime::Command::Version: the first line of a program's version
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Runs `Program` with `Args` and returns the first line of its standard
-//! output, trimmed, or an empty string.
+//! - `Fn(Program:&str, Args:&[&str]) -> String`: run `Program` with `Args` in
+//!   the current directory and return the first line of its standard output,
+//!   trimmed, or an empty string when it fails or exits non-zero.
+//! - `MUST` fall back to `.` when the current directory cannot be read
+//!   (mechanism: `Take_Ok_Or`).
+//! - `MUST` return an empty string for a spawn failure, a non-zero exit or
+//!   empty stdout (mechanism: the `match` arms and `unwrap_or("")`).
+//! - Refuses to parse or validate version text: it returns the first line
+//!   trimmed (mechanism: `lines().next()` and `trim`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Every verb that reports a toolchain prints the same shape, so the shape
-//! is decided once. An empty answer means the program is missing or failed,
-//! which is a reportable fact rather than an error.
-//!
-//! ## What it refuses
-//!
-//! - A parse: the first line is reported, not interpreted.
-//! - An error: a missing program yields an empty string.
-//! - A second working directory: the current directory is used.
+//! - Does not report the failure cause; a missing program and a failing program
+//!   both yield an empty string.
+//! - Does not pass a custom working directory.
+//! - Does not enforce a deadline (delegates to `Run::Fn`, which has none).
 
 use std::path::PathBuf;
 

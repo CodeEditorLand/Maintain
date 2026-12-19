@@ -1,24 +1,28 @@
 //! # Resolve: the query that turns facts into a work queue
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads a services fact and answers one question: which substitutable services
-//! run on the node side and cost least to take over first.
+//! - `Load(Path:&Path) -> Result<Facts, Fault>`: read and parse a services
+//!   fact, refusing any `Schema` value other than `Land.Facts.Services/0`.
+//! - `Fn(Path:&Path) -> Result<Vec<Candidate>, Fault>`: return the `Side ==
+//!   "node"` services sorted by `Dependents` then `ID`.
+//! - `MUST` read the schema from `Schema` and refuse any other (mechanism: `if
+//!   Facts.Schema != Schema` -> `Fault::Schema`).
+//! - `MUST NOT` include a side other than `node` (mechanism: `filter` on `Side
+//!   == "node"`).
+//! - Refuses a missing, unreadable or wrongly-schemed fact as `Fault::Missing`,
+//!   `Fault::Read` or `Fault::Schema` (mechanism: `Result` via `Guard` and
+//!   `map_err`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The order in which VS Code is replaced must be derived, not chosen. Ranking
-//! by `side = node` and fewest dependents is a fact about the tree, so it
-//! belongs in a query rather than in a plan document somebody has to remember
-//! to update.
+//! - Does not use `Resolution` in ranking; the field is parsed only.
+//! - Does not exclude a service that lacks a `Resolution`.
+//! - Does not deduplicate candidates by `ID`.
+//! - Does not include `browser` or unknown-side services.
 //!
-//! ## What it refuses
-//!
-//! - A fact with an unknown schema: a reader that guesses the shape is a reader
-//!   that silently mis-reads one.
-//! - A side other than `node`: `browser` and `unknown` are excluded, because a
-//!   renderer service cannot be replaced by Rust without WASM and an unknown is
-//!   not a pass.
+//! Because: the order in which VS Code is replaced is derived from the fact
+//! tree, not chosen by a plan document somebody has to remember to update.
 
 use std::{fmt, path::Path};
 
@@ -30,8 +34,10 @@ pub const Schema:&str = "Land.Facts.Services/0";
 /// The document a producer writes beside its output.
 #[derive(Debug, Deserialize)]
 pub struct Facts {
+	/// The schema identifier the document declares.
 	pub Schema:String,
 
+	/// The services the producer derived; empty when absent.
 	#[serde(default)]
 	pub Services:Vec<Service>,
 }
@@ -43,15 +49,19 @@ pub struct Service {
 	#[serde(rename = "Id")]
 	pub ID:String,
 
+	/// The symbol the service is exposed as; empty when absent.
 	#[serde(default)]
 	pub Symbol:String,
 
+	/// The module that declares the service; empty when absent.
 	#[serde(default)]
 	pub Module:String,
 
+	/// The side the service runs on, `node` or `browser`; empty when absent.
 	#[serde(default)]
 	pub Side:String,
 
+	/// How many services depend on this one; zero when absent.
 	#[serde(default)]
 	pub Dependents:usize,
 
@@ -64,14 +74,19 @@ pub struct Service {
 /// The mechanism a service is resolved by, as the fact declares it.
 #[derive(Debug, Deserialize)]
 pub struct Resolution {
+	/// How the container resolves the service.
 	pub Mechanism:String,
 
+	/// The module the resolution is declared in; empty when absent.
 	#[serde(default)]
 	pub Module:String,
 
+	/// The key the resolution is registered under; empty when absent.
 	#[serde(default)]
 	pub Key:String,
 
+	/// The evidence the producer recorded for the resolution; empty when
+	/// absent.
 	#[serde(default)]
 	pub Evidence:String,
 }
@@ -79,22 +94,29 @@ pub struct Resolution {
 /// One ranked candidate.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Candidate {
+	/// The fact's own key.
 	pub ID:String,
 
+	/// The symbol the service is exposed as.
 	pub Symbol:String,
 
+	/// The module that declares the service.
 	pub Module:String,
 
+	/// How many services depend on this one.
 	pub Dependents:usize,
 }
 
 /// Why a resolution could not be performed.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Fault {
+	/// The fact file does not exist; carries the path.
 	Missing(String),
 
+	/// The fact file cannot be read or parsed; carries the cause.
 	Read(String),
 
+	/// The fact declares another schema; carries the declared value.
 	Schema(String),
 }
 
@@ -116,6 +138,12 @@ impl fmt::Display for Fault {
 ///
 /// Shared with `Receipt`: an observation that parsed the fact differently from
 /// the resolution would compare two different populations and call it a match.
+///
+/// # Errors
+///
+/// Returns `Fault::Missing` when `Path` is not a file, `Fault::Read` when it
+/// cannot be read or parsed, and `Fault::Schema` when the declared schema is
+/// not `Schema`.
 pub fn Load(Path:&Path) -> Result<Facts, Fault> {
 	M!(Guard(Path.is_file(), Fault::Missing(Path.display().to_string())));
 
@@ -133,6 +161,10 @@ pub fn Load(Path:&Path) -> Result<Facts, Fault> {
 }
 
 /// Rank the node-side services by how little depends on them.
+///
+/// # Errors
+///
+/// Returns any `Fault` from `Load`.
 pub fn Fn(Path:&Path) -> Result<Vec<Candidate>, Fault> {
 	let Facts = Load(Path)?;
 

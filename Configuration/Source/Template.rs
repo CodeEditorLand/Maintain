@@ -1,27 +1,23 @@
 //! # Template: an Element's exported template, rendered by Topcoat
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The context that collects the template every `Land/Element` exports
-//! (`Element/<X>/Source/Template.rs`, legacy `Element/<X>/Template.rs` while
-//! migrating), feeds it a model, renders it through Topcoat and writes the
-//! result when the bytes differ.
+//! - `MUST` feed every Element's exported template the one model shape
+//!   `Model::Struct` and render it through `Render::Fn`.
+//! - Refuses a template read at run time from a string: Rust templates are
+//!   compiled through `view!`, so a slot the model does not carry is a compile
+//!   error (mechanism: `view!` macro).
+//! - Refuses a write when the bytes already match: `Run` skips
+//!   `Runtime::Project::Write` and reports `skipped` (mechanism: `match` on the
+//!   compared text).
+//! - Refuses a second layout: `Index` is the one layout the index targets share
+//!   (mechanism: single module).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A README index is a projection like any other: the Element owns the shape
-//! of its own entry, Maintain owns the layout and the write. Putting the
-//! collection in one compile-time registry means a new Element is one file
-//! (`Element/<X>/Source/Template.rs`) and no hand list, and the same template
-//! can render Markdown now and HTML for the site later without a second copy.
-//!
-//! ## What it refuses
-//!
-//! - A template read at run time from a string: Rust templates are compiled
-//!   through `view!`, so a slot the model does not carry is a compile error.
-//! - A write when the bytes already match: `Runtime::Project::Write` answers
-//!   `skipped`, so a rerun is a no-op on a clean tree.
-//! - A second layout: `Index` is the one layout the index targets share.
+//! - Nothing at this level: declaration file; `Index`, `Model`, `Registry`,
+//!   `Render` and `Run` own the layout, values, collection, rendering and
+//!   write.
 //!
 //! Schema index: `Template` declares the template context of the crate.
 

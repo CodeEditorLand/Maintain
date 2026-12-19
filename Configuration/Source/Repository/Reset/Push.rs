@@ -1,22 +1,21 @@
 //! # Repository::Reset::Push: force the branch onto `Source`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The force-push that makes the fork's branch match the local branch a
-//! reset just moved onto the parent tip.
+//! - `Fn(Handle:&git2::Repository, Name:&str)`: force-push `Name` to `Source`
+//!   with the refspec `+refs/heads/<Name>:refs/heads/<Name>`.
+//! - `MUST NOT` return an error; a refused push is reported as a warning
+//!   (mechanism: `match` on `Result` -> `Report::Warn`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `Current` is a byte-exact copy of the parent, so the published branch is
-//! force-pushed rather than merged. A refusal is reported, because one
-//! repository's fork must not end the reset of the tree.
+//! - Does not check that `Source` exists before pushing; a missing remote is
+//!   warned like any other refusal.
+//! - Does not use a lease; the push is forced unconditionally.
 //!
-//! ## What it refuses
-//!
-//! - A repository with no `Source`: reported, not fatal.
-//! - A refused push: reported, not fatal.
-//!
-//! Implementation detail: `Fn` is the only function here.
+//! Because: `Current` is a byte-exact copy of the parent, so the published
+//! branch is force-pushed rather than merged, and one repository's fork must
+//! not end the reset of the tree.
 
 use Evidential::Word;
 

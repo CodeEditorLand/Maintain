@@ -1,26 +1,19 @@
 //! # Update::Require::Kind: how one package is installed
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A closed enum of the three installers the inventory names: a global npm
-//! package, a Rust binary, and a package the platform's own manager owns.
+//! - `Enum`: how one package is installed: `NPMGlobal`, `Cargo` or `System`.
+//! - `MUST` accept only the three declared kinds; an unknown kind fails to
+//!   parse (mechanism: `serde` enum, no catch-all).
+//! - `MUST` accept both the lowercase wire name and its PascalCase alias for
+//!   each variant (mechanism: `#[serde(rename, alias)]`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The inventory pins two packages today, and they are installed two
-//! different ways: a global npm package comes from `pnpm add -g`, a Rust
-//! binary from `cargo install --locked`. The kind is what lets the verb pick
-//! the command without reading the name, and it is a closed set so a typo in
-//! the file is refused when the file is read rather than silently producing
-//! no install at all.
-//!
-//! ## What it refuses
-//!
-//! - A string: the file's three spellings are declared here, once, beside the
-//!   variants they name.
-//! - A catch-all: an unknown kind fails to parse instead of becoming a package
-//!   nothing can install.
-//! - Behaviour: the command a kind implies is chosen where it is run.
+//! - Does not choose or run the install command; the command a kind implies is
+//!   chosen where it is run.
+//! - Does not describe the package itself; `Package::Struct` owns its name,
+//!   version and probe.
 
 use serde::{Deserialize, Serialize};
 

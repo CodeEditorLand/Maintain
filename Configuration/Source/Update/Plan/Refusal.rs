@@ -1,26 +1,19 @@
 //! # Update::Plan::Refusal: one entry the pass saw and did not touch
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The manifest, the dependency name and the reason a pass saw one
-//! declaration and left it alone.
+//! - `Struct`: one entry the pass saw and did not touch: `File`, `Name` and
+//!   `Reason`.
+//! - `MUST` carry a non-empty reason naming the rule that refused the entry
+//!   (mechanism: `Reason: String`).
+//! - `MUST` use `*` in `Name` when the whole file is refused (mechanism:
+//!   `Refuse::Fn`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A refusal answers the question an update run is tempted to hide: which
-//! declarations did it see and leave alone. A vendored fork, a crate the
-//! policy rejects and a manifest that will not parse all look the same from
-//! the outside - nothing changed - and the difference between them is the
-//! whole report. Recording the file, the name and the reason means a run
-//! cannot say "nothing changed" when what it means is "I skipped four
-//! things and did not mention them".
-//!
-//! ## What it refuses
-//!
-//! - Silence: a refusal without a reason is not a refusal, it is a bug.
-//! - A verdict: the entry is named, not judged; the reason says which rule
-//!   refused it and never argues with the policy.
-//! - A repair: a refusal is reported, never acted on.
+//! - Reports a refusal only; it never repairs or acts on it.
+//! - Does not judge the policy; `Reason` states the rule and what would allow
+//!   it.
 
 use std::path::PathBuf;
 

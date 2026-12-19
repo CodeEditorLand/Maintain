@@ -1,13 +1,15 @@
-//! # Maintain::Test::Eliminate::Integration::LoopURI
+//! # Maintain::Test::Eliminate::Integration::LoopURI: method-call initialisers are kept
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Integration test: a method-call initialiser is kept - a method call is not
-//! a plain name (`LoopURIIntoIfLetParse`).
+//! - `LoopURIIntoIfLetParse`: assert a method-call initialiser feeding an `if
+//!   let` inside a `for` loop is unchanged.
+//! - `MUST` keep it: a method call is not a plain name (mechanism:
+//!   `assert_unchanged`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: an assertion failure fails the test.
+//! - Does not compile the snippet; the assertion is textual only.
 
 #![allow(
 	non_snake_case,
@@ -18,6 +20,7 @@
 	unused_variables
 )]
 
+/// Assert a method-call initialiser feeding an `if let` in a loop is unchanged.
 #[test]
 fn LoopURIIntoIfLetParse() {
 	super::assert_unchanged(

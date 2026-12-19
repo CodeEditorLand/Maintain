@@ -1,24 +1,24 @@
 //! # Run::Argument: the environment-driven run switches
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Every switch the standalone `Run::Execute` entry accepts: the working
-//! directory, the profile, the hot-reload and watch switches, the
-//! live-reload port, the workbench and Node.js overrides, the `KEY=VALUE`
-//! environment overrides, and the command itself.
+//! - `Struct`: every switch the standalone `Run::Execute` entry accepts -
+//!   working directory, profile, hot-reload, watch, live-reload port,
+//!   workbench, debug, level, Node.js environment and version, dependency
+//!   source, `KEY=VALUE` environment overrides, verbose, dry-run and the
+//!   command.
+//! - `MUST` keep every `env` name as its shipped literal (mechanism: the `env =
+//!   ...` attributes and the `Run::Fallback` constants).
+//! - `MUST` keep every long flag name in PascalCase (mechanism: the explicit
+//!   `long = "..."` attribute on every field).
+//! - `MUST` parse the switches only through the derived `parse()` (mechanism:
+//!   `clap::Parser` derive).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The wrapper scripts describe a run entirely through variables, so each
-//! switch is both a flag and a variable. One struct means the flag and the
-//! variable cannot disagree about a name, and `Struct::parse()` is the only
-//! reader of either.
-//!
-//! ## What it refuses
-//!
-//! - A renamed variable: every `env` name is the shipped literal.
-//! - A derived flag name: each long name is written out in PascalCase.
-//! - A default outside `Fallback`: a value with a second consumer lives there.
+//! - Does not resolve a switch into a run configuration; `Run::Config` does.
+//! - Does not own a shared default; `Directory` and `Profile` read theirs from
+//!   `Run::Fallback`, the rest are inline.
 //!
 //! Implementation detail: `DirEnvironmentVariable`,
 //! `ProfileEnvironmentVariable`, `LiveReloadPortEnvironmentVariable`,

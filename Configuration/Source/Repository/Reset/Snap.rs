@@ -1,31 +1,31 @@
 //! # Repository::Reset::Snap: put every submodule back on its pin
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The recursive `git submodule update` of a reset: every initialised
-//! submodule is moved back to the commit the parent's index records, and
-//! its own children follow.
+//! - `Fn(Handle:&git2::Repository)`: recursively update every initialised
+//!   submodule to the commit the parent's index records, then its children.
+//! - `MUST` recurse into a submodule's own submodules (mechanism: `Fn(&Child)`
+//!   on every opened submodule).
+//! - `MUST NOT` return an error; a refused update is warned (mechanism: `match`
+//!   on `Result` -> `Report::Warn`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A reset checks out the parent tree, whose gitlinks name the commits the
-//! superproject pins. The work tree must match those links, not the tips the
-//! submodule repositories happen to be on.
+//! - Does not report a failure to list submodules; it returns silently
+//!   (mechanism: `Take_Ok_Or` -> `return`).
+//! - Does not report a submodule that cannot be opened; it is skipped
+//!   (mechanism: `match Found.open()` -> `continue`).
+//! - Does not recover a submodule whose name is not valid UTF-8; the warning
+//!   uses `?`.
 //!
-//! ## What it refuses
-//!
-//! - A submodule that cannot be opened: skipped, because there is nothing to
-//!   update.
-//! - A refused update: reported, not fatal; one submodule must not end the
-//!   reset of the others.
-//!
-//! Implementation detail: `Fn` is the only function here.
+//! Because: a reset checks out the parent tree, whose gitlinks name the
+//! commits the superproject pins, and the work tree must match those links.
 
 use Evidential::Word;
 
 use crate::Runtime::Report;
 
-/// Move every initialised submodule back to the pin this index records.
+/// Move every initialised submodule back to the pin the parent index records.
 pub fn Fn(Handle:&git2::Repository) {
 	let Each = M!(Take_Ok_Or(Handle.submodules(), Found, _, return));
 

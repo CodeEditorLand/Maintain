@@ -1,12 +1,12 @@
 //! # Run::Fallback::CompileEnvironmentVariable: the compile flavour switch
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The variable that turns on the compile flavour of a run.
+//! - `Const`: `"Compile"`, the variable enabling the compile flavour.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A derived spelling: the value is the shipped literal.
+//! - Does not read or validate the variable; callers read the literal.
 
 /// The variable enabling the compile flavour.
 pub const Const:&str = "Compile";

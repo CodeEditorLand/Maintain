@@ -1,29 +1,37 @@
 //! # Repository::Sync: copy `.gitmodules` URLs into the repository config
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Every declared submodule URL written over the local copy in one
-//! repository's configuration.
+//! - `Fn(Target:&Repository::Struct, DryRun:bool) -> Type<String>`: write every
+//!   declared non-empty submodule URL over `submodule.<Name>.url` in `Target`'s
+//!   git config and return a status line.
+//! - `MUST` treat `.gitmodules` as the authority and never rewrite it
+//!   (mechanism: the only write is `Settings.set_str`).
+//! - `MUST NOT` write when `DryRun` is true; the count is returned (mechanism:
+//!   `if DryRun` -> `return Ok(format!(...))`).
+//! - `MUST` skip a declaration whose URL is empty (mechanism: `filter(|Each|
+//!   !Each.URL.is_empty())`).
+//! - Refuses a submodule-list, handle, config or key-write failure as
+//!   `Enum::Git` (mechanism: `Result` via `?` and `map_err`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A submodule's URL is committed in `.gitmodules` and copied into the
-//! repository configuration when the submodule is cloned. When the
-//! committed URL is corrected, the local copy keeps the old one, so a fetch
-//! keeps talking to the wrong remote. Writing the declaration over the
-//! local copy repairs that without a re-clone, and libgit2 can write it.
+//! - Does not remove a local URL whose declaration was deleted.
+//! - Does not validate the URL or check that the remote is reachable.
+//! - Does not report each key written; it returns one summary line.
 //!
-//! ## What it refuses
-//!
-//! - A URL of its own: the declaration is the authority, and this module never
-//!   rewrites `.gitmodules`.
-//! - An empty URL: a declaration with no remote is skipped rather than written
-//!   as an empty string.
-//! - A write on a plan: `DryRun` reports the count and returns.
+//! Because: a submodule's URL is committed in `.gitmodules` and copied into
+//! the repository configuration at clone time, so a corrected declaration
+//! leaves the local copy pointing at the old remote.
 
 use crate::Runtime::Error::{Enum, Result::Type};
 
 /// Write every declared submodule URL into `Target`'s configuration.
+///
+/// # Errors
+///
+/// Returns `Enum::Git` when the submodule list, repository handle or config
+/// cannot be read, or when a `submodule.<Name>.url` key cannot be written.
 pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 	let Declared = crate::Repository::Submodules::Fn(Target)?;
 

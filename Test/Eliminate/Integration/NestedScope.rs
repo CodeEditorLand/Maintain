@@ -1,12 +1,15 @@
-//! # Maintain::Test::Eliminate::Integration::NestedScope
+//! # Maintain::Test::Eliminate::Integration::NestedScope: single-use bindings inline in nested scopes
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Integration test: inner and outer single-use bindings each eliminated in
-//! their respective scopes (`NestedScopeInlined`).
+//! - `assert_eliminates_and_compiles(<Input>, <Expected>, <Preamble>,
+//!   <Label>)`: the transform inlines inner and outer single-use bindings at
+//!   their use sites in each scope and the result compiles.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
+//! - Proves only this snippet; the compile step is skipped when
+//!   `SKIP_COMPILE=1`.
 //! - Nothing at this level: an assertion failure fails the test.
 
 #![allow(
@@ -18,6 +21,7 @@
 	unused_variables
 )]
 
+/// Assert inner and outer single-use bindings are inlined in their own scopes.
 #[test]
 fn NestedScopeInlined() {
 	super::assert_eliminates_and_compiles(

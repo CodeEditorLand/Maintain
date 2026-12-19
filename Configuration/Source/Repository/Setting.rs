@@ -1,32 +1,40 @@
 //! # Repository::Setting: the GitHub settings every fork of ours carries
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `Setting` operation: for every repository, the six `gh api` calls that
-//! make a fork usable in our organisation - branch protection dropped from
-//! `Current` and `Previous`, Actions access raised to the organisation,
-//! workflow permissions set to write, Actions enabled with all actions
-//! allowed, and the repository starred.
+//! - `Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()>`: for every
+//!   repository in `Scope::Fn`, resolve its `Source` slug and apply the six `gh
+//!   api` calls in `Calls` - drop branch protection from `Current` and
+//!   `Previous`, raise Actions access to the organisation, star the repository,
+//!   set workflow permissions to write, and enable Actions with all actions
+//!   allowed.
+//! - `Call { Method, Path, Field }`: one `gh api` call - its method, path
+//!   suffix and the `-f key=value` pairs it sends; an empty `Path` names the
+//!   starred-repository call.
+//! - `MUST` resolve the slug from the `Source` remote (mechanism:
+//!   `URL::Slug::Fn`); a repository without one is reported and skipped
+//!   (mechanism: `Let_Some` -> `Skipped += 1`, `continue`).
+//! - `MUST NOT` call GitHub when `DryRun` is true; each call is reported as a
+//!   plan (mechanism: `if DryRun` -> `Report::Detail`, `continue`).
+//! - `MUST NOT` stop on a failed call; it is warned and counted, and the next
+//!   repository follows (mechanism: `match API::Fn` -> `Report::Warn`).
+//! - `MUST` route every call through `Runtime::Command` (mechanism: `API::Fn`
+//!   delegates to `GitHub::API::Fn`, the crate's one `gh` seam).
+//! - Refuses a scope failure by returning it (mechanism: `Result` via `?`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Port of `Maintain/Fn/Setting/Dependency.sh`. A freshly forked repository
-//! inherits its parent's protection and its parent's Action policy, and both
-//! are wrong for a mirror that is force-pushed and built from CI; the shell
-//! issued the same six calls per repository, and doing it from the crate means
-//! the set is a table rather than six copies of a command line.
+//! - Does not create or fork a repository; it only edits settings of an
+//!   existing fork.
+//! - Does not verify that a call had an effect; it counts the exit status only.
+//! - Does not read the settings back.
 //!
-//! ## What it refuses
+//! Because: a freshly forked repository inherits its parent's protection and
+//! Action policy, and both are wrong for a mirror that is force-pushed and
+//! built from CI.
 //!
-//! - A silent skip: every call is reported with its repository and its outcome,
-//!   and a failure does not stop the next repository.
-//! - A guessed slug: it comes from the `Source` remote, and a repository
-//!   without one is reported and skipped.
-//! - A network call on `--DryRun`: the six calls are printed and nothing runs.
-//! - A second spawn site: every call goes through `Runtime::Command`.
-//!
-//! Schema index: `Setting` declares the operation, its calls and its `API`
-//! relation.
+//! Cohesive mechanism: `Fn`, `Call`, `Calls`, `Version` and `API::Fn` share
+//! the one settings table; `API::Fn` builds the argument list of one row.
 
 use std::path::Path;
 
@@ -40,27 +48,29 @@ use crate::Runtime::{
 pub mod API {
 	//! # Repository::Setting::API: build and run one `gh api` call
 	//!
-	//! ## What this is
+	//! ## Contract
 	//!
-	//! The argument list one repository setting needs - method, JSON accept
-	//! header, API version, path, `--silent`, then one `-f key=value` per field
-	//! - handed to the shared `gh` seam.
+	//! - `Fn(Path:&str, Each:&super::Call) -> Result<(), String>`: build the
+	//!   argument list - `api`, `--method`, the JSON accept header, the
+	//!   `Version` header, the path, `--silent`, then one `-f key=value` per
+	//!   field - and run it through `GitHub::API::Fn`.
+	//! - `MUST` pass the arguments as a list, never through a shell (mechanism:
+	//!   `&[String]` handed to the seam).
+	//! - Refuses a spawn or non-zero-exit failure as `Err(String)` (mechanism:
+	//!   `Result` from `GitHub::API::Fn`).
 	//!
-	//! ## Why it exists
+	//! ## Limits
 	//!
-	//! The six settings are one call shape with different fields. Keeping the
-	//! shape here means `Setting` names only the calls, and the invocation
-	//! itself is the same one `Rename` and `Default` use.
-	//!
-	//! ## What it refuses
-	//!
-	//! - A shell: the arguments are a list.
-	//! - A second seam: the run is delegated to `GitHub::API`, so the program
-	//!   and stdin policy stay in one place.
-	//!
-	//! Implementation detail: `Fn` is the only function here.
+	//! - Does not build a URL; `Path` is the whole API path the caller
+	//!   computed.
+	//! - Does not parse or validate the response; `--silent` discards it.
 
 	/// Run one `gh api` call through the crate's command seam.
+	///
+	/// # Errors
+	///
+	/// Returns the error text from `GitHub::API::Fn` when `gh` cannot be
+	/// started or exits non-zero.
 	pub fn Fn(Path:&str, Each:&super::Call) -> Result<(), String> {
 		let mut Args:Vec<String> = vec![
 			"api".to_string(),
@@ -89,10 +99,14 @@ const Version:&str = "X-GitHub-Api-Version: 2022-11-28";
 
 /// One `gh api` call: method, path suffix, and the fields it sends.
 pub struct Call {
+	/// The HTTP method of the call.
 	Method:&'static str,
 
+	/// The API path suffix under `repos/<owner>/<repository>/`, or empty for
+	/// the starred-repository call.
 	Path:&'static str,
 
+	/// The `-f key=value` pairs the call sends.
 	Field:&'static [(&'static str, &'static str)],
 }
 
@@ -128,6 +142,10 @@ const Calls:[Call; 6] = [
 ];
 
 /// Apply the GitHub settings of every repository of the tree.
+///
+/// # Errors
+///
+/// Returns an error when the repository scope cannot be resolved.
 pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	let Tree = crate::Repository::Scope::Fn(Root, Whole)?;
 

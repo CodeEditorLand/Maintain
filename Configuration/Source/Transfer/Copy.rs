@@ -1,35 +1,26 @@
 //! # Transfer::Copy: copy one tree into another, and only what differs
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The verb: walk the source under its own ignore rules, compare both sides
-//! of every file, print the plan, and copy the files whose bytes actually
-//! differ - only on request.
+//! - `Fn(<Source>, <Destination>, <DryRun>, <Apply>) -> Type<()>`: walks
+//!   `Source` under its own ignore rules, compares both sides of every file,
+//!   prints the plan and copies only the files whose bytes differ when `Apply`
+//!   is true.
+//! - `MUST` copy only when the two files' bytes differ; timestamps and sizes
+//!   are never consulted (mechanism: `Same` compares full bytes).
+//! - `MUST NOT` delete: the destination is written, never pruned.
+//! - Refuses contradictory flags: `DryRun` and `Apply` together returns
+//!   `Enum::Refused` (mechanism: `match` and `Result`).
+//! - Refuses a missing source directory: `Guard` returns `Enum::Refused`
+//!   (mechanism: `M!` guard).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A documentation transfer is a copy that is safe to repeat: the second run
-//! finds every file already equal and writes nothing. That only holds if
-//! sameness is decided by content, so the plan reads both sides of every
-//! file, records the answer, and the copy writes the files whose bytes
-//! actually differ.
-//!
-//! The walk is the tree's own ignore rules, because build output and
-//! installed dependencies are not documentation. A file the source tree
-//! hides from itself is a file the transfer does not carry. The engine is
-//! `prun`'s ignore mode, so the transfer reads a tree exactly as the format
-//! pass does.
-//!
-//! ## What it refuses
-//!
-//! - A deletion: the destination is written, never pruned, so a copy cannot
-//!   remove work the source does not know about.
-//! - A timestamp: a file is copied because its bytes differ, not because its
-//!   date does.
-//! - A write without `--apply`: the plan is printed and the refusal says what
-//!   would unlock it.
-//! - Two contradictory flags: `--dry-run` and `--apply` together is an error,
-//!   because one of them has to be wrong.
+//! - Does not delete files that exist only in the destination.
+//! - Without `Apply`, prints the plan and a `refuse` line but returns `Ok(())`;
+//!   writing is opt-in.
+//! - Does not report a source path that cannot be made relative to `Source`; it
+//!   is skipped.
 //!
 //! Implementation detail: `Build`, `Same`, `Carry`, `Differing` and `Show`
 //! are the five steps of that one operation.
@@ -51,6 +42,12 @@ use crate::{
 };
 
 /// Print the plan, then copy the files that differ only on request.
+///
+/// # Errors
+///
+/// Returns `Err` when `DryRun` and `Apply` are both set, when `Source` is not
+/// a directory, when the source cannot be read or walked, or when a
+/// destination file cannot be read or written.
 pub fn Fn(
 	Source:&Path,
 

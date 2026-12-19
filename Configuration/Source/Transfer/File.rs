@@ -1,26 +1,18 @@
 //! # Transfer::File: one file a transfer would carry
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One file of the source tree: where it sits, the path below the source
-//! root that the destination mirrors, and whether the destination already
-//! holds these exact bytes.
+//! - `Struct`: one source file a transfer would carry: `Path`, `Relative` and
+//!   `Same`.
+//! - `MUST` record sameness from a full byte comparison of both sides, never
+//!   from a timestamp or a size (mechanism: `Copy::Same`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A copy is only worth making when the bytes differ, and the only honest
-//! proof of that is a comparison of the two files. Recording the answer
-//! beside the path means the plan says `copy` or `same` for every file
-//! before a single byte moves, so a run that reports nothing to do is a run
-//! that read both sides.
-//!
-//! ## What it refuses
-//!
-//! - A timestamp: modification times do not prove two files hold the same
-//!   bytes, so they are never consulted.
-//! - A size: two files of equal length can still differ, so the comparison is
-//!   the whole content.
-//! - A decision: the file is described, and the caller decides what to do.
+//! - Describes one file only; the caller decides whether to copy it.
+//! - Does not compare the files itself; `Copy::Build` fills `Same`.
+//! - Nothing at this level: declaration file; `Copy` owns walking, comparing
+//!   and copying.
 
 use std::path::PathBuf;
 

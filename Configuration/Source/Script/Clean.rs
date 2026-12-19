@@ -1,30 +1,27 @@
 //! # Script::Clean: wipe every generated artefact before a clean build
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The wipe: the generated trees that are deleted, the bridge-shape files
-//! that are deleted one by one, the Rust generated directories that are
-//! only recreated, and the `.proto` files whose modification time is bumped
-//! so `cargo` reruns each `build.rs`.
+//! - `Fn(<LandRoot>, <DryRun>) -> Type<()>`: when `Clean` is `true`, removes
+//!   the generated TypeScript, JavaScript and compiled output trees, removes
+//!   the stale bridge-shape files, recreates the Rust generated directories and
+//!   bumps every `.proto` modification time.
+//! - `MUST` do nothing and print a skip when `Clean` is not `true` (mechanism:
+//!   the `Enabled` check in `Fn`).
+//! - `MUST NOT` touch anything when `<DryRun>` is true: every step prints and
+//!   returns `Ok(())` (mechanism: the `match DryRun` in `Remove`, `RemoveFile`,
+//!   `Create` and `Touch`).
+//! - `MUST` skip `.proto` files under `node_modules`, `Target`, `target`,
+//!   `Documentation` and `Dependency` (mechanism: `Keep` as the walk's fence).
+//! - `MUST` route a filesystem failure as `Enum::IO` (mechanism: `map_err` in
+//!   each step).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! This module replaces the `CleanGenerated` shell helper, which a build
-//! sourced when `Clean=true`. The shell wiped the TypeScript generated
-//! trees, recovered the Rust generated directories `tonic-prost` needs to
-//! exist, bumped every `.proto` mtime so `cargo` reruns each `build.rs`,
-//! and wiped the compiled VS Code and Sky trees that would otherwise keep last
-//! build's polyfilled bytes. Each of those is a file operation, so the
-//! native form is a list of paths and a walk, not a second shell.
-//!
-//! ## What it refuses
-//!
-//! - A write when `Clean` is not `true`: the helper is a no-op, which is what
-//!   the shell did when the variable was unset.
-//! - A blind wipe of the Rust generated trees: they hold a tracked `mod.rs`, so
-//!   the shell only recreated them and bumped the protos instead.
-//! - A write in a dry run: the flag prints every removal, creation and touch,
-//!   and touches nothing.
+//! - Does not wipe the Rust generated directories: they are recreated, not
+//!   removed, because they hold a tracked `mod.rs`.
+//! - Does not bump a `.proto` the walk could not enter, or one under an
+//!   excluded directory.
 //!
 //! Implementation detail: `Types`, `Rust`, `Scripts` and `Output` are the
 //! four path lists, and `Bridges`, `Protos`, `Keep`, `Remove`, `RemoveFile`,
@@ -40,29 +37,33 @@ use crate::Runtime::{
 	Walk::Entry::Struct as Entry,
 };
 
-/// The TypeScript generated trees the shell wiped.
+/// The TypeScript generated trees the clean step removes.
 const Types:[&str; 2] = [
 	"Element/Wind/Source/Effect/Generated",
 	"Element/Sky/Source/Function/Generated",
 ];
 
-/// The Rust generated trees the shell only recreated.
+/// The Rust generated trees the clean step recreates.
 const Rust:[&str; 3] = [
 	"Element/Mountain/Configuration/Source/IPC/Generated",
 	"Element/Air/Configuration/Source/Vine/Generated",
 	"Element/Grove/Configuration/Source/Protocol/Generated",
 ];
 
-/// The JavaScript codegen trees the shell wiped.
+/// The JavaScript codegen trees the clean step removes.
 const Scripts:[&str; 1] = ["Element/Wind/Configuration/Codegen"];
 
-/// The compiled VS Code and Sky trees the shell wiped.
+/// The compiled VS Code and Sky trees the clean step removes.
 const Output:[&str; 2] = [
 	"Element/Rest/Target/Microsoft/VSCode",
 	"Element/Sky/Target/Static/Application/vs",
 ];
 
 /// Wipe every generated artefact before a clean build.
+///
+/// # Errors
+///
+/// Returns `Enum::IO` when a removal, creation or touch fails.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	let Enabled =
 		std::env::var("Clean").map(|Each| Each == "true").unwrap_or(false);

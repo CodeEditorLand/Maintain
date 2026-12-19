@@ -1,20 +1,23 @@
 //! # Run::Log::Warning: the warning line
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One yellow line, used by a caller that wants the colour without a second
-//! format.
+//! - `Fn(Message:&str)`: report one non-fatal `Warn` on standard error under
+//!   the subject `"run"`, with `Message` colored yellow.
+//! - `MUST` route through `Report::Warn` with subject `"run"` and `Word::Warn`.
+//! - Refuses a plain message: `Message.yellow()` is applied unconditionally.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A plain line: the colour is the contract.
+//! - Does not stop the run or change the exit code; it prints a warning only.
+//! - Does not choose the subject or record word; both are fixed here.
 
 use colored::Colorize;
 use Evidential::Word;
 
 use crate::Runtime::Report;
 
-/// Print one warning message.
+/// Print one warning message in yellow.
 pub fn Fn(Message:&str) {
 	Report::Warn("run", Word::Warn, &format!("{}", Message.yellow()));
 }

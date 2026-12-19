@@ -1,19 +1,24 @@
 //! # Run::Log::Watch: the watch-mode status line
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one line that states whether watch mode is on.
+//! - `Fn(Enabled:bool)`: print one `Report::Detail` note stating whether watch
+//!   mode is on.
+//! - `MUST` print `Watch mode enabled` with `enabled` in green when `Enabled`
+//!   is true, and `Watch mode disabled` otherwise.
+//! - Refuses any other wording: the `match` on `Enabled` selects one of two
+//!   fixed sentences.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A rewritten text: the two sentences are the contract.
+//! - Does not decide whether watch mode is enabled; the caller passes it.
 
 use colored::Colorize;
 use Evidential::Word;
 
 use crate::Runtime::Report;
 
-/// Print the watch-mode status of one run.
+/// Print the watch-mode status line of one run.
 pub fn Fn(Enabled:bool) {
 	match Enabled {
 		true => {

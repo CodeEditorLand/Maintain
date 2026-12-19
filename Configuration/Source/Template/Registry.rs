@@ -1,27 +1,26 @@
 //! # Template::Registry: every Element's exported template, collected at build
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One macro invocation. `Grammar::Template!` scans
-//! `../<Element>/Source/Template.rs` relative to this crate (legacy
-//! `../<Element>/Template.rs` while Elements migrate), parses each file and
-//! emits `pub mod <Element>` plus `Names`, `Emoji(Name)` and `Render(Name,
-//! Model)`.
+//! - `Grammar::Template! { Model, Render }`: scans
+//!   `../<Element>/Source/Template.rs` relative to this crate (falling back to
+//!   the legacy `../<Element>/Template.rs` while Elements migrate), parses each
+//!   file and emits `pub mod <Element>`, `Names`, `Emoji(<Name>)` and
+//!   `Render(<Name>, <Model>) -> Result<String, String>`.
+//! - `MUST` treat the `Element/` directory as the list, never a hand-kept list
+//!   of Elements (mechanism: macro directory scan).
+//! - Refuses a template the model does not fit: the generated `Render` call
+//!   fails to compile against the template's signature (mechanism: type check).
+//! - `MUST` pull every template file in with `include_str!` so Cargo rebuilds
+//!   when one changes (mechanism: generated `include_str!`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Each Element owns the shape of its own entry; Maintain owns the collection
-//! and the layout. A compile-time scan means an Element's template is Rust
-//! checked against the model, and adding an Element is one file - never a line
-//! added to a list here.
-//!
-//! ## What it refuses
-//!
-//! - A hand list of Elements: the scan reads the directory.
-//! - A template the model does not fit: the generated `Render` call fails to
-//!   compile against the template's signature.
-//! - A stale build: every template file is pulled in with `include_str!`, so
-//!   Cargo rebuilds when one changes.
+//! - Does not validate a template's content beyond Rust parsing and the model
+//!   type check.
+//! - `Render` returns `Err` for a name no Element exports a template for.
+//! - When an Element has both `Template.rs` and `Source/Template.rs`, the
+//!   legacy card wins.
 
 Grammar::Template! {
 

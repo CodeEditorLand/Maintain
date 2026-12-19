@@ -1,52 +1,51 @@
 //! # Intake: the typed exchange between an Element build and Maintain
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The wire types and the host-side client for one construction exchange. An
-//! Element's `build.rs` sends one `Request` to the Maintain executable and
-//! receives one `Reply`; every record carries its own SHA-256 identity, so a
-//! reply can be verified against the bytes it names.
+//! - `Hash(Bytes:&[u8]) -> String`: lowercase hex SHA-256 of `Bytes`.
+//! - `Seal<T:Serialize>(Record:&T) -> Result<String>`: SHA-256 of the record's
+//!   JSON bytes; refuses a serialization failure.
+//! - `Context::Cargo() -> Result<Self>`: the build context from Cargo
+//!   environment variables.
+//! - `Client::Cargo() -> Result<Option<Self>>`: read the exchange
+//!   configuration; `Ok(None)` when `LAND_QUERY_MODE=Frozen`.
+//! - `Client::Call(&self, Request:&Request) -> Result<Reply>`: spawn the
+//!   Maintain tool's `Exchange` subcommand, send one JSON request on stdin and
+//!   parse one JSON reply.
+//! - `Client::ReadRequire(Path:&Path) -> Result<String>`: read and watch a
+//!   `Require` document.
+//! - `Client::RecordPath(&self, Scope:&str, Identity:&str) -> Result<PathBuf>`:
+//!   the path of one content-addressed record.
+//! - `WriteIfChanged(Path:&Path, Bytes:&[u8]) -> Result<()>`: atomically write
+//!   bytes unless the file already holds them.
+//! - `GeneratorSource(Root:&Path) -> Result<String>`: digest of every file
+//!   under `Cargo.toml` and `Configuration/Source/`.
+//! - `MUST` refuse a missing configuration variable in `Development` mode, a
+//!   relative path for the tool, Editor root or knowledge store, a revision
+//!   that is not a full 40-character commit ID, a request or reply above
+//!   `Limit`, a `Require` above `RequireLimit`, a generator source symlink or
+//!   non-UTF-8 path, and a record scope outside `Map`/`Plan`/`Export` or an
+//!   identity not 64 lowercase hex characters (mechanism: `Result` `Err` checks
+//!   in `Client::Cargo`, `Call`, `ReadRequire`, `RecordPath` and
+//!   `GeneratorSource`).
+//! - `MUST` emit `cargo:rerun-if-changed` for every tracked environment
+//!   variable, watched file and directory it reads (mechanism:
+//!   `Connective::Build::Build::Emit_Watch_Env` and `Emit_Watch`).
 //!
-//! Three requests, one per direction of the exchange:
+//! ## Limits
 //!
-//! - `Query` - the Element asks for a construction it declared in `Require/`.
-//! - `Export` - the Element returns the bytes it actually generated.
-//! - `Consume` - a downstream Element asks for a selected realization.
+//! - Does not set a subprocess timeout; a hung host blocks the build.
+//! - The protocol is one-shot JSON over stdin/stdout, with no streaming and no
+//!   length prefix; this client enforces `Limit` on request and reply.
+//! - Does not verify a reply's identity against the bytes it names; callers
+//!   check that.
+//! - `ArtifactLimit` is declared here but not enforced by this client.
 //!
-//! ## Why it exists
+//! Crate root: `Library.rs` declares `Feature` and owns the exchange wire
+//! types, `Client` and its helpers.
 //!
-//! Mountain and Rest must reach Maintain without inheriting its dependency
-//! closure. This crate depends on serde, serde_json, sha2 and hex - nothing
-//! else - so a build script can call Maintain without pulling OXC, Salsa, Git
-//! or redb into an Element's graph. The protocol is the seam: Maintain's
-//! internals may change freely on one side of it, and the Elements on the
-//! other.
-//!
-//! A build script is the caller, so this is a build-time client and not a
-//! runtime one. It prints `cargo:rerun-if-changed` for every input it reads,
-//! which is what makes Cargo skip the exchange when nothing relevant changed.
-//!
-//! ## What it refuses
-//!
-//! - A missing configuration variable in `Development` mode: refused, never a
-//!   silent fallback to a stale checked-in Plan.
-//! - A relative path for the tool, the Editor root or the knowledge store:
-//!   refused, because a build directory moves and the record root must not.
-//! - A revision that is not a full 40-character commit ID: refused, because a
-//!   branch or a short SHA would make the observation depend on mutable state.
-//! - A request or reply above its budget: refused, so a malformed exchange
-//!   cannot exhaust the build.
-//! - A generator source containing a symlink or a non-regular file: refused,
-//!   because the fingerprint would then describe something other than the bytes
-//!   that were compiled.
-//! - A record path with a scope outside `Plan`/`Export`/`Map` or an identifier
-//!   that is not 64 lowercase hex characters: refused.
-//!
-//! Implementation detail: the child reads its request to EOF before answering,
-//! so there is no streaming protocol and no length prefix. The 16 MB ceiling is
-//! enforced on both sides. There is no subprocess timeout here; a hung host
-//! blocks the build, which is the honest failure for a trusted local tool and a
-//! gap for an untrusted one.
+//! Implementation detail: `Read` is used by `Context::Cargo`; `Absolute` is
+//! used by `Client::Cargo`; `Walk` is used by `GeneratorSource`.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -116,6 +115,10 @@ pub fn Hash(Bytes:&[u8]) -> String {
 }
 
 /// The content address of a record: the SHA-256 of its own JSON.
+///
+/// # Errors
+///
+/// Returns `Err` when `Record` cannot be serialized to JSON.
 pub fn Seal<T:Serialize>(Record:&T) -> Result<String> {
 	match serde_json::to_vec(Record) {
 		Ok(It) => Ok(Hash(&It)),
@@ -128,12 +131,16 @@ pub fn Seal<T:Serialize>(Record:&T) -> Result<String> {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Context {
+	/// The Element package name.
 	pub Element:String,
 
+	/// The host triple the build runs on.
 	pub Host:String,
 
+	/// The target triple the build produces for.
 	pub Target:String,
 
+	/// The Cargo profile (`debug` or `release`).
 	pub Profile:String,
 
 	/// Enabled Cargo features, sorted, so the identity is order-independent.
@@ -142,6 +149,10 @@ pub struct Context {
 
 impl Context {
 	/// The context Cargo is currently building in.
+	///
+	/// # Errors
+	///
+	/// Returns `Err` when a required Cargo environment variable is absent.
 	pub fn Cargo() -> Result<Self> {
 		let mut Features:Vec<String> = env::vars()
 			.map(|(Key, _)| Key)
@@ -168,29 +179,42 @@ impl Context {
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(tag = "Kind", deny_unknown_fields)]
 pub enum Request {
+	/// Ask Maintain for a construction declared in a `Require` document.
 	Query {
+		/// The build identity the request is scoped to.
 		Context:Context,
 
+		/// The `Require` document text.
 		Require:String,
 
+		/// The demand name inside the requirement.
 		Demand:String,
 	},
 
+	/// Return the bytes an Element actually generated.
 	Export {
+		/// The build identity the request is scoped to.
 		Context:Context,
 
+		/// The offer the Element realizes.
 		Offer:String,
 
+		/// The generator source identity.
 		GeneratorSource:String,
 
+		/// The generated artifact bytes.
 		Artifact:String,
 	},
 
+	/// Ask for a realization selected for a downstream consumer.
 	Consume {
+		/// The build identity the request is scoped to.
 		Context:Context,
 
+		/// The `Require` document text.
 		Require:String,
 
+		/// The receipt of the producer.
 		Receipt:String,
 	},
 }
@@ -199,16 +223,22 @@ pub enum Request {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Offer {
+	/// The protocol schema identity.
 	pub Schema:String,
 
+	/// The build identity the offer is scoped to.
 	pub Context:Context,
 
+	/// The hash of the `Require` document that produced it.
 	pub RequireHash:String,
 
+	/// The demand name.
 	pub Demand:String,
 
+	/// The pinned upstream revision.
 	pub Revision:String,
 
+	/// The derived projection as JSON.
 	pub Projection:Value,
 }
 
@@ -216,19 +246,25 @@ pub struct Offer {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Observation {
+	/// The protocol schema identity.
 	pub Schema:String,
 
 	/// `Materialized` is the only stage a build script can establish.
 	pub Stage:String,
 
+	/// The build identity the observation is scoped to.
 	pub Context:Context,
 
+	/// The offer that was realized.
 	pub Offer:String,
 
+	/// The generator source identity.
 	pub GeneratorSource:String,
 
+	/// The digest of the artifact bytes.
 	pub ArtifactHash:String,
 
+	/// The generated artifact bytes.
 	pub Artifact:String,
 
 	/// The public surface, sorted. Syntactic only: never a qualification.
@@ -239,26 +275,37 @@ pub struct Observation {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ConsumerProjection {
+	/// The protocol schema identity.
 	pub Schema:String,
 
+	/// The downstream consumer's build identity.
 	pub Consumer:Context,
 
+	/// The hash of the consumer's `Require` document.
 	pub RequireHash:String,
 
+	/// The producer receipt.
 	pub Receipt:String,
 
+	/// The map identity.
 	pub Map:String,
 
+	/// The producer's build identity.
 	pub Producer:Context,
 
+	/// The pinned upstream revision.
 	pub Revision:String,
 
+	/// The demand name.
 	pub Demand:String,
 
+	/// The digest of the artifact bytes.
 	pub ArtifactHash:String,
 
+	/// The public surface, sorted.
 	pub Surface:Vec<String>,
 
+	/// The realization stage.
 	pub Stage:String,
 }
 
@@ -266,23 +313,52 @@ pub struct ConsumerProjection {
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(tag = "Kind", deny_unknown_fields)]
 pub enum Reply {
-	Offered { Identity:String, Offer:Offer },
+	/// The offer derived for a query.
+	Offered {
+		/// The content address of the reply record.
+		Identity:String,
 
-	Observed { Identity:String, Map:String, Observation:Observation },
+		/// The derived offer.
+		Offer:Offer,
+	},
 
-	Projected { Identity:String, Projection:ConsumerProjection },
+	/// The observation of an export.
+	Observed {
+		/// The content address of the reply record.
+		Identity:String,
+
+		/// The map identity.
+		Map:String,
+
+		/// The observed artifact.
+		Observation:Observation,
+	},
+
+	/// The projection selected for a consume request.
+	Projected {
+		/// The content address of the reply record.
+		Identity:String,
+
+		/// The consumer projection.
+		Projection:ConsumerProjection,
+	},
 }
 
 /// A configured development-mode exchange client.
 pub struct Client {
+	/// The Maintain executable to spawn.
 	Tool:PathBuf,
 
+	/// The Editor root directory.
 	Editor:PathBuf,
 
+	/// The pinned upstream revision, lowercased.
 	Pin:String,
 
+	/// The knowledge store root records publish into.
 	Store:PathBuf,
 
+	/// The build identity the client is scoped to.
 	pub Context:Context,
 }
 
@@ -292,6 +368,14 @@ impl Client {
 	/// `Ok(None)` means the caller explicitly chose `Frozen`: no exchange runs
 	/// and the Element uses its checked-in Plan. A missing configuration in
 	/// `Development` mode is a refusal, never a fallback.
+	///
+	/// # Errors
+	///
+	/// Returns `Err` when a tracked variable cannot be watched, when
+	/// `LAND_QUERY_MODE` is not `Development` or `Frozen`, when a required
+	/// variable is missing or relative, when `LAND_MAINTAIN` is not a file or
+	/// `LAND_EDITOR` is not a directory, or when `LAND_EDITOR_PIN` is not a
+	/// 40-character commit ID.
 	pub fn Cargo() -> Result<Option<Self>> {
 		for Key in Tracked {
 			Connective::Build::Build::Emit_Watch_Env(Key)?;
@@ -368,6 +452,12 @@ impl Client {
 	pub fn Store(&self) -> &Path { &self.Store }
 
 	/// Send one request to the host tool and return its reply.
+	///
+	/// # Errors
+	///
+	/// Returns `Err` when the request cannot be serialized or exceeds `Limit`,
+	/// when the tool cannot be spawned or written to, when it exits non-zero,
+	/// when the reply exceeds `Limit`, or when the reply is not valid JSON.
 	pub fn Call(&self, Request:&Request) -> Result<Reply> {
 		let Bytes = match serde_json::to_vec(Request) {
 			Ok(It) => It,
@@ -472,6 +562,11 @@ impl Client {
 	}
 
 	/// Read a `Require` document and declare it as a build input.
+	///
+	/// # Errors
+	///
+	/// Returns `Err` when the watch cannot be emitted, the file cannot be
+	/// read, or its length exceeds `RequireLimit`.
 	pub fn ReadRequire(Path:&Path) -> Result<String> {
 		Connective::Build::Build::Emit_Watch(&Path.display().to_string())?;
 
@@ -502,6 +597,11 @@ impl Client {
 	}
 
 	/// The path a content-addressed record lives at.
+	///
+	/// # Errors
+	///
+	/// Returns `Err` when `Scope` is not `Map`, `Plan` or `Export`, or when
+	/// `Identity` is not 64 lowercase hex characters.
 	pub fn RecordPath(&self, Scope:&str, Identity:&str) -> Result<PathBuf> {
 		match matches!(Scope, "Map" | "Plan" | "Export") {
 			true => {},
@@ -537,6 +637,11 @@ impl Client {
 ///
 /// The write is staged beside the destination and renamed into place, so a
 /// reader never observes a partial file. Only `OUT_DIR` is written here.
+///
+/// # Errors
+///
+/// Returns `Err` when the existing file cannot be read, the staged file
+/// cannot be created or written, or the rename fails.
 pub fn WriteIfChanged(Path:&Path, Bytes:&[u8]) -> Result<()> {
 	match fs::read(Path) {
 		Ok(Old) => {
@@ -613,8 +718,13 @@ pub fn WriteIfChanged(Path:&Path, Bytes:&[u8]) -> Result<()> {
 /// The identity of the code that generated an artifact.
 ///
 /// This is the generator's *source* identity: the digest of every file under
-/// `Cargo.toml` and `Source/`. It is not proof of the compiled macro binary or
-/// of the toolchain that built it.
+/// `Cargo.toml` and `Configuration/Source/`. It is not proof of the compiled
+/// macro binary or of the toolchain that built it.
+///
+/// # Errors
+///
+/// Returns `Err` when a watch cannot be emitted, a path is a symlink, a path
+/// is not UTF-8, or a file or directory cannot be read.
 pub fn GeneratorSource(Root:&Path) -> Result<String> {
 	let mut Parts:Vec<(String, String)> = Vec::new();
 

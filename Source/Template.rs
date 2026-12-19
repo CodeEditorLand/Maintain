@@ -1,23 +1,24 @@
 //! # Template: the Element index card for Maintain
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The card `Land/Element/README.md` shows for this Element: the emoji it
-//! leads with and the link to its repository, composed with Topcoat's `view!`
-//! from the model `Template::Model::Struct`.
+//! - `Emoji = "💪🏻"`: the emoji the index card leads with.
+//! - `Template(Model:&Model) -> impl View + use<'_>`: render the card `Emoji
+//!   [**<Name>**](<URL>)` from the model through Topcoat's `view!`.
+//! - `MUST` take the name and link from the model rather than literals
+//!   (mechanism: `Model.Name` and `Model.URL` are interpolated into the view).
+//! - Refuses a second card: the exported `Template` function is the only entry
+//!   (mechanism: only one `pub fn Template` exists).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The Element owns the shape of its own entry. `Maintain Template` collects
-//! this file through `Grammar::Template!`, feeds it the model and writes
-//! the index; the Element never edits the index by hand.
+//! - Does not write `Land/Element/README.md`; `Grammar::Template!` collects
+//!   this card and the caller writes the index.
+//! - Does not validate the model's URL or escaping beyond Topcoat's own
+//!   interpolation rules.
 //!
-//! ## What it refuses
-//!
-//! - A hand-typed name or link: both come from the model the registry feeds.
-//! - A second card: the one exported `Template` function is the entry.
-//! - Markdown that Topcoat escapes: the literal pieces are HTML-inert, and the
-//!   interpolated values are escaped by Topcoat, which is what a name needs.
+//! External contract: `Grammar::Template!` emits `Emoji` and `Template`
+//! calls by those names.
 
 use topcoat::{
 	context::Cx,

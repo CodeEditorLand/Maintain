@@ -1,15 +1,16 @@
 //! # Run::Log::Header: the run banner
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The three-line banner that opens a run, plus the workbench line when a
-//! workbench is known.
+//! - `Fn(Profile:&str, Workbench:Option<&str>)`: print a 40-`=` banner with
+//!   `Land Run: <Profile>` between the rules, then a `Workbench: <Chosen>`
+//!   detail line when `Workbench` is `Some`.
+//! - `MUST` keep the 40-character rule width and the label text.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A rewritten text: the rule width and the label are the contract.
-//! - A logger: the banner is a record, so it prints whether or not a log
-//!   backend was configured.
+//! - Does not print the profile description, environment or switches, and does
+//!   not consult configuration.
 
 use Evidential::Word;
 

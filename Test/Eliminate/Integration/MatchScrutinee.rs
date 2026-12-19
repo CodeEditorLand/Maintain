@@ -1,14 +1,21 @@
-//! # Maintain::Test::Eliminate::Integration::MatchScrutinee
+//! # Maintain::Test::Eliminate::Integration::MatchScrutinee: method-call and match initialisers stay unchanged
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Integration test: method-call and match initialisers are kept - neither is
-//! a plain name (`OptionBindingIntoMatchScrutinee`,
-//! `MatchArmWithEarlyReturnInlined`).
+//! - `assert_unchanged(<Input>)`: the Eliminate transform returns no
+//!   replacement for a `let` bound to a method call or a `match` expression.
+//! - `MUST` keep the `OptionBindingIntoMatchScrutinee` and
+//!   `MatchArmWithEarlyReturnInlined` snippets unchanged because neither
+//!   initialiser is a plain name.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
+//! - Proves only these two snippets; it does not prove the transform never
+//!   rewrites a scrutinee elsewhere.
 //! - Nothing at this level: an assertion failure fails the test.
+//!
+//! Test harness: the two test functions share the Eliminate transform
+//! fixture.
 
 #![allow(
 	non_snake_case,
@@ -19,6 +26,8 @@
 	unused_variables
 )]
 
+/// Assert a `let` bound to a method call used as a `match` scrutinee is
+/// unchanged.
 #[test]
 fn OptionBindingIntoMatchScrutinee() {
 	super::assert_unchanged(
@@ -32,6 +41,7 @@ fn OptionBindingIntoMatchScrutinee() {
 	);
 }
 
+/// Assert a `let` bound to a `match` whose arm returns early is unchanged.
 #[test]
 fn MatchArmWithEarlyReturnInlined() {
 	super::assert_unchanged(

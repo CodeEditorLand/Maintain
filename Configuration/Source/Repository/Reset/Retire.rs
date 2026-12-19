@@ -1,23 +1,25 @@
 //! # Repository::Reset::Retire: drop the superseded `Previous` branch
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The deletion of `Previous`, locally and on `Source`, unless the branch
-//! being reset is itself `Previous`.
+//! - `Fn(Handle:&git2::Repository, Name:&str)`: delete the local `Previous`
+//!   branch and, when `refs/remotes/Source/Previous` exists, delete it on
+//!   `Source`.
+//! - `MUST NOT` delete `Previous` when `Name` is itself `Previous` (mechanism:
+//!   `if Each == Name { continue; }`).
+//! - `MUST NOT` return an error; a refused remote deletion is warned
+//!   (mechanism: `match` on `Result` -> `Report::Warn`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `Previous` is the retired spelling of the branch this tree publishes.
-//! A reset must remove it from both sides, but only when the fork actually
-//! has it: deleting an absent ref is an error the caller would have to read
-//! as success.
+//! - Does not report a failed local deletion; the error is ignored (mechanism:
+//!   `Err(_) => {}`).
+//! - Does not ask `Source` about the branch when `refs/remotes/Source/Previous`
+//!   is absent; that tracking ref is the only test.
 //!
-//! ## What it refuses
-//!
-//! - A `Source` remote that is absent or refuses the deletion: reported,
-//!   because a local reset must not fail on a remote that cannot answer.
-//!
-//! Implementation detail: `Fn` is the only function here.
+//! Because: `Previous` is the retired spelling of the published branch, and
+//! deleting an absent ref is an error the caller would have to read as
+//! success.
 
 use Evidential::Word;
 

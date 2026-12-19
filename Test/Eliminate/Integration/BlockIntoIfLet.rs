@@ -1,13 +1,15 @@
-//! # Maintain::Test::Eliminate::Integration::BlockIntoIfLet
+//! # Maintain::Test::Eliminate::Integration::BlockIntoIfLet: block initialisers are kept
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Integration test: a block expression initialiser is kept - a block is not a
-//! plain name (`BlockExprIntoIfLetScrutinee`).
+//! - `BlockExprIntoIfLetScrutinee`: assert a block-expression initialiser
+//!   feeding an `if let` scrutinee is unchanged.
+//! - `MUST` keep a block-expression initialiser: a block is not a plain name
+//!   (mechanism: `assert_unchanged`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: an assertion failure fails the test.
+//! - Does not compile the snippet; the assertion is textual only.
 
 #![allow(
 	non_snake_case,
@@ -18,6 +20,8 @@
 	unused_variables
 )]
 
+/// Assert a block-expression initialiser into an `if let` scrutinee is
+/// unchanged.
 #[test]
 fn BlockExprIntoIfLetScrutinee() {
 	super::assert_unchanged(

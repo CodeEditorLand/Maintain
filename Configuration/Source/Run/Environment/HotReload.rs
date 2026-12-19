@@ -1,13 +1,14 @@
 //! # Run::Environment::HotReload: the hot-reload switch
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Whether the resolved environment enables hot reload, defaulting to on.
+//! - `Fn(Environment:&HashMap<String, String>) -> bool`: true when the
+//!   hot-reload variable equals `"true"`, and true when the variable is absent.
+//! - `MUST` treat any present value other than `"true"` as disabled.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A truthy value: only `true` counts.
-//! - A silent off: an absent flag means enabled.
+//! - Reads only the supplied map; does not read process environment or flags.
 
 use std::collections::HashMap;
 

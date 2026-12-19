@@ -1,26 +1,19 @@
 //! # Update::Plan::Outcome: the record of carrying one plan out
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! What one apply run ran, wrote, skipped and failed on, in the plan's own
-//! terms.
+//! - `Struct`: what one apply run ran, wrote, skipped and failed on, in the
+//!   plan's own terms.
+//! - `MUST` name the first command that stopped the run in `Failed` (mechanism:
+//!   `Option<String>` set by `Apply::Run`).
+//! - `MUST` record each skipped write with its reason in `Skipped` (mechanism:
+//!   `Vec<String>`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Applying a plan is a sequence with one rule: the first command that
-//! fails stops the run, because a half-applied update is worse than a
-//! refused one. The caller still has to be told what happened, and it has
-//! to be told in the plan's own terms - which commands ran, which versions
-//! were written, which writes were skipped and why, and which command
-//! failed. Keeping those four answers together means the report is one
-//! value instead of four prints that can disagree.
-//!
-//! ## What it refuses
-//!
-//! - An error for a non-zero exit: the code is a fact to report, so the run
-//!   ends with a name in `Failed`, not with a lost report.
-//! - A silent skip: a write that could not land is named with its reason.
-//! - A count without its names: every list holds the lines themselves.
+//! - Does not turn a non-zero command exit into an error; the code is reported
+//!   through `Failed`.
+//! - Nothing at this level: declaration file; `Apply` fills the four fields.
 
 /// What one apply run ran, wrote, skipped and failed on.
 #[derive(Debug, Clone)]

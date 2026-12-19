@@ -1,29 +1,43 @@
 //! # Maintain::Uses: sealed doors for tools the Console declares a Need for
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The sealed `Use_ast_grep` door naming the external tool Maintain may call
-//! (`ast-grep` / `ast_grep`); the brand token and the only constructor keep the
-//! raw crate name inside the wrapper so the Console's `Need` resolves to a
-//! declared tool only.
+//! - `Use_ast_grep::TOOL = "ast-grep"`: the tool name the Console declares.
+//! - `Use_ast_grep::CRATE = "ast_grep"`: the crate spelling behind the tool.
+//! - `Use_ast_grep::Token`: a sealed brand proving the tool was declared
+//!   (mechanism: its field is private to `sealed`, so only `New` constructs
+//!   it).
+//! - `Use_ast_grep::New() -> Token`: the only constructor.
+//! - `MUST NOT` expose a door for any tool not declared here (mechanism: no
+//!   module exists for it, so no `Token` can be produced).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any tool name not declared here: no door exists for it, so the `Need`
-//!   cannot be opened.
+//! - Declaration only: no Console `Need` resolution or tool invocation lives
+//!   here.
+//!
+//! Cohesive mechanism: `Use_ast_grep` owns the sealed token, its two names and
+//! the only constructor; splitting would expose the brand.
 
+/// The sealed door for the `ast-grep` tool.
 #[allow(dead_code)]
 pub mod Use_ast_grep {
+	/// The brand type only this module can construct.
 	mod sealed {
+		/// The unnameable token field that seals `Token`.
 		pub struct Brand;
 	}
 
+	/// The tool name the Console declares.
 	pub const TOOL:&str = "ast-grep";
 
+	/// The crate spelling behind the tool.
 	pub const CRATE:&str = "ast_grep";
 
+	/// Proof that the tool was declared; construct through `New`.
 	pub struct Token(sealed::Brand);
 
-	/// The only constructor: inside the sealed module.
+	/// The only constructor; the private brand field seals `Token` to this
+	/// module.
 	pub fn New() -> Token { Token(sealed::Brand) }
 }

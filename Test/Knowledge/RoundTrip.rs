@@ -1,25 +1,25 @@
-//! # Knowledge::RoundTrip: a record survives close and reopen
+//! # Maintain::Test::Knowledge::RoundTrip: a record survives close and reopen
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One metadata record written through the storage boundary, the handle
-//! dropped, the file reopened, and the record read back byte for byte under
-//! the identity it was written with.
+//! - `Database::Type::Fn(<Root>)` / `Write` / drop / `Open` / `Read`: returns
+//!   the exact written bytes for the metadata record.
+//! - `Reader::Fn(<Root>, Scope::Enum::Map)`: returns metadata with `Derivation`
+//!   equal to `"Test"`.
+//! - Refuses `Reader::Fn(<Root>, Scope::Enum::Plan)` when the database has no
+//!   metadata (mechanism: `Result` error).
+//! - `Identity::Fn(<Profile>, <Record>)`: returns a 64-character digest.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The storage boundary is only a boundary if the commit is durable: a write
-//! that returns before the transaction commits, or a read that depends on the
-//! writer's open handle, would pass an in-process test and lose the record on
-//! the next process. Reopening is what makes the test about the file rather
-//! than about the object.
+//! - Uses one metadata record in a temporary file and removes it afterwards; it
+//!   does not test concurrent access or other tables.
 //!
-//! ## What it refuses
+//! Test harness: the two test functions share the temporary database path and
+//! metadata fixture.
 //!
-//! - An in-memory store: the path is a real file, and the handle is dropped.
-//! - A comparison by shape: the bytes are compared, not the fields.
-//! - A silent absence: a missing record fails the test instead of yielding an
-//!   empty value.
+//! Because: reopening the file proves durability beyond the writer's object;
+//! the reader opens its own handle and needs the writer released.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

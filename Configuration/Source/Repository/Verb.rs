@@ -1,27 +1,26 @@
 //! # Repository::Verb: the closed set of repository operations
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The operations the `Repository` command dispatches, one variant per
-//! operation.
+//! - `Enum`: the closed set of repository operations `Repository::Run::Fn`
+//!   dispatches, one variant per operation, each with `#[value(name =
+//!   "<Variant>")]`.
+//! - `MUST` accept only these variants from the command line (mechanism:
+//!   `clap::ValueEnum` derive; a typo is refused before any repository opens).
+//! - `MUST` keep every `#[value(name)]` equal to its variant's PascalCase
+//!   spelling (mechanism: the explicit attribute on every variant).
+//! - `MUST NOT` carry behaviour: an operation names what to do, never how.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The `Repository` command takes one operation and runs it over the whole
-//! tree. Spelling that operation as a variant rather than a string means
-//! the dispatcher cannot reach a branch that does not exist, the help text
-//! lists exactly what is available, and adding an operation is one variant
-//! plus one match arm that the compiler insists on.
+//! - Does not validate an operation's flags or arguments; `Run::Fn` and each
+//!   operation own that.
+//! - Does not hold a second list: the help text and the dispatcher read this
+//!   enum.
 //!
-//! ## What it refuses
-//!
-//! - A free-form name: the parser accepts only these variants, so a typo is
-//!   refused before any repository is opened.
-//! - A second list: the help text and the dispatcher read this set, so there is
-//!   no parallel table to fall out of step.
-//! - A lowercase command value: every variant states its `#[value(name)]`, so
-//!   the command surface is PascalCase like the rest of `Maintain`.
-//! - Behaviour: an operation names what to do, never how.
+//! Because: a variant rather than a string means the dispatcher cannot reach a
+//! branch that does not exist, and adding an operation is one variant plus one
+//! match arm the compiler insists on.
 
 use clap::ValueEnum;
 
@@ -68,7 +67,7 @@ pub enum Enum {
 	#[value(name = "Rebase")]
 	Rebase,
 
-	/// Rewrite the moved submodule gitlinks this repository records.
+	/// Rewrite the moved submodule gitlinks in each repository's index.
 	#[value(name = "Pin")]
 	Pin,
 
@@ -88,7 +87,7 @@ pub enum Enum {
 	#[value(name = "Configure")]
 	Configure,
 
-	/// Rewrite every GitHub HTTPS remote onto the `ssh://` transport.
+	/// Rewrite every GitHub remote URL onto the canonical `ssh://` spelling.
 	#[value(name = "Transport")]
 	Transport,
 

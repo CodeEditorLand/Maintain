@@ -1,31 +1,24 @@
 //! # Update::Workspace: does a manifest own a Cargo workspace
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One question about one file: whether its text declares a `[workspace]`
-//! header, which makes it the root every member below it belongs to.
+//! - `Fn(At:&Path) -> bool`: true when a line of the manifest at `At`, trimmed,
+//!   equals `[workspace]`.
+//! - `MUST` answer from the file text, never from the path or directory name
+//!   (mechanism: reads `At` and scans its lines).
+//! - `MUST` treat a missing or unreadable manifest as owning nothing
+//!   (mechanism: `Take_Ok_Or(..., return false)`).
+//! - `MUST NOT` recognise any other header spelling (mechanism: exact
+//!   comparison against `Header`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The cargo half of a pass runs one command per workspace, not one per
-//! manifest: a member crate has no lock file of its own, so `cargo update`
-//! from its directory either fails or edits the workspace it belongs to. The
-//! ownership question is answered by the file itself - a manifest that
-//! declares a `[workspace]` header is the root, and every manifest below it
-//! is a member - so no verb has to guess from a directory name or keep a
-//! list of roots that goes stale on the next new crate.
+//! - Does not parse TOML; a header inside a comment or string that trims to
+//!   `[workspace]` would match, and `[workspace.dependencies]` does not.
+//! - Does not walk the tree or decide membership; only answers for one file.
 //!
-//! ## What it refuses
-//!
-//! - A path pattern: the answer comes from the text, not from where the file
-//!   sits, because a member may sit anywhere below its root.
-//! - A missing file: an unreadable manifest owns nothing, so a caller never
-//!   runs a command in a directory it could not read.
-//! - A second header list: `[workspace]` is the only spelling that makes an
-//!   owner, and it lives here alone.
-//!
-//! Implementation detail: `Header` is the one line this module looks for,
-//! and no other module may restate it.
+//! Implementation detail: `Header` is used by `Fn` alone, and no other
+//! module may restate it.
 
 use std::{fs, path::Path};
 

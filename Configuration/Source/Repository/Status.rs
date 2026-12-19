@@ -1,28 +1,29 @@
 //! # Repository::Status: every path one repository reports as different
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `status` query: every tracked, untracked and conflicted path of one
-//! repository, each with exactly one kind, sorted by path.
+//! - `Fn(Target:&Repository::Struct) -> Type<Vec<Change::Struct>>`: return
+//!   every tracked, untracked and conflicted path of one repository with
+//!   exactly one kind, sorted by path.
+//! - `MUST` exclude ignored paths and recurse untracked directories instead of
+//!   collapsing them (mechanism: `StatusOptions` flags).
+//! - `MUST` give each path exactly one kind (mechanism: `Classify::Fn`).
+//! - `MUST` return the changes sorted by path, not in libgit2's order
+//!   (mechanism: `sort_by` on `Path`).
+//! - Refuses a handle-open or status-list failure as `Enum::Git` (mechanism:
+//!   `Result` via `?` and `map_err`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! libgit2 reports a change as a bitmask: a path can be staged and then
-//! edited again, so two bits describe one file. A report needs one answer
-//! per path, and that answer has to be the same every run. This module
-//! makes the choice once, in a fixed order, so `Status` cannot print
-//! `modified` on one machine and `added` on another.
+//! - Does not report a path that is not valid UTF-8; the entry is skipped
+//!   (mechanism: `let Ok(At) = Each.path() else { continue; }`).
+//! - Does not stage or modify anything; it only reads the status list.
 //!
-//! ## What it refuses
+//! Because: libgit2 reports a change as a bitmask, so one fixed priority
+//! makes the single kind a report prints the same on every machine.
 //!
-//! - Ignored paths: a report is about work in progress, not about build output,
-//!   so ignored files are excluded and untracked directories are recursed
-//!   instead of collapsed.
-//! - A second bit: the first matching class wins, so a path appears once.
-//! - An order from libgit2: the result is sorted by path, because the object
-//!   store decides the raw order.
-//!
-//! Schema index: `Status` declares the query and its one relation.
+//! Cohesive mechanism: `Fn` and `Classify::Fn` share the one status
+//! classification; `Classify::Fn` is called only by `Fn`.
 
 use std::path::PathBuf;
 
@@ -34,25 +35,19 @@ use crate::{
 pub mod Classify {
 	//! # Repository::Status::Classify: one class per status bitmask
 	//!
-	//! ## What this is
+	//! ## Contract
 	//!
-	//! The fixed priority that turns libgit2's bitmask into the single kind a
-	//! report prints: conflicted, renamed, deleted, added, untracked, then
-	//! modified.
+	//! - `Fn(Bits:git2::Status) -> Kind::Enum`: return the first matching class
+	//!   in the priority order conflicted, renamed, deleted, added, untracked,
+	//!   modified.
+	//! - `MUST` return exactly one kind for every bitmask (mechanism:
+	//!   exhaustive `match` with a `_` arm).
 	//!
-	//! ## Why it exists
+	//! ## Limits
 	//!
-	//! A path can be staged and then edited again, so two bits describe one
-	//! file. A report needs one answer per path, and the answer has to be the
-	//! same every run; the priority is the answer, and it lives in one place.
-	//!
-	//! ## What it refuses
-	//!
-	//! - A second bit: the first matching guard wins, so a path appears once.
-	//! - A raw order from libgit2: the guards name the order, not the object
-	//!   store.
-	//!
-	//! Implementation detail: `Fn` is the only function here.
+	//! - Does not distinguish staged from unstaged within a class; both map to
+	//!   one kind.
+	//! - Does not report a type change as its own kind; it falls to `Modified`.
 
 	use crate::Repository::Change::Kind;
 
@@ -87,6 +82,11 @@ pub mod Classify {
 }
 
 /// Collect every change one repository reports, sorted by path.
+///
+/// # Errors
+///
+/// Returns `Enum::Git` when the repository handle cannot be opened or the
+/// status list cannot be read.
 pub fn Fn(
 	Target:&crate::Repository::Struct,
 ) -> Type<Vec<crate::Repository::Change::Struct>> {

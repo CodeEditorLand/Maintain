@@ -1,13 +1,14 @@
-//! # Maintain::Test::Eliminate::Integration::ClosureLocal
+//! # Maintain::Test::Eliminate::Integration::ClosureLocal: closure-local initialisers are kept
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Integration test: call/method/macro initialisers inside a closure body are
-//! kept - none is a plain name (`ClosureLocalBindingsInlined`).
+//! - `ClosureLocalBindingsInlined`: assert call, method-call and macro
+//!   initialisers inside a closure body are unchanged.
+//! - `MUST` keep them: none is a plain name (mechanism: `assert_unchanged`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: an assertion failure fails the test.
+//! - Does not compile the snippet; the assertion is textual only.
 
 #![allow(
 	non_snake_case,
@@ -18,6 +19,7 @@
 	unused_variables
 )]
 
+/// Assert call, method-call and macro initialisers in a closure are unchanged.
 #[test]
 fn ClosureLocalBindingsInlined() {
 	super::assert_unchanged(

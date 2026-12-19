@@ -1,20 +1,23 @@
-//! # Derive::Registration: the container's seams, read from source
+//! # Maintain::Test::Knowledge::Registration: the container's seams, read from source
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Parses a real upstream module and asserts that its `registerSingleton` calls
-//! become service records: the contract, the implementation, the lifecycle.
+//! - `Extract::Fn(<Text>, "extHost.common.services.ts")`: yields at least 30
+//!   `Singleton` records, including
+//!   `IExtHostCommands`/`ExtHostCommands`/`Eager` and
+//!   `ILoggerService`/`Delayed`.
+//! - `Extract::Receipt(<Text>, "extHost.common.services.ts")`: reports
+//!   `Recognized >= 30`, `Candidate == Recognized`, and `Unsupported == 0`.
+//! - `Extract::Fn(<Text>, "serverServices.ts")`: yields
+//!   `IFileService`/`fileService`/`Collection` and only `Collection` bindings.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The extraction is only useful if it reads the form Microsoft actually
-//! writes. A fixture written against a remembered shape would pass while the
+//! - Reads two pinned upstream modules only; it does not test other
+//!   registration shapes.
+//!
+//! Because: a fixture written against a remembered shape would pass while the
 //! real file produced nothing.
-//!
-//! ## What it refuses
-//!
-//! - A copied fixture: the source is the pinned upstream module.
-//! - A count-only assertion: one exact registration is named and checked.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

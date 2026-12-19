@@ -1,25 +1,20 @@
 //! # Test: the crate's own suite, and the tree-shake check over built output
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Two checks: the one wrapper around `cargo test` and `cargo check`, and the
-//! forbidden-symbol scan over the release output already on disk.
+//! - `MUST` run every command through the process seam `Runtime::Command`; this
+//!   module declares no spawn site of its own (mechanism: `Run` calls
+//!   `Runtime::Command::Run::Fn` only).
+//! - Refuses a hidden suite: `Run` invokes the crate's own `cargo test` or
+//!   `cargo check`, never a list of tests this crate maintains (mechanism:
+//!   fixed argument list).
+//! - Refuses a silent pass: a non-zero exit is reported and the verb fails
+//!   (mechanism: `Result` in `Run`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A maintenance pass that changes a manifest or a source tree has one cheap
-//! proof that it did not break the tree: the crate's own tests. A release
-//! build has a second proof: that the telemetry symbols the tier removed are
-//! actually gone from the bytes. Both are calls to something the tree already
-//! uses - the toolchain, and the output of the build before this one - so the
-//! family holds the two wrappers and no third mechanism.
-//!
-//! ## What it refuses
-//!
-//! - A second spawn site: the command goes through the process seam.
-//! - A hidden suite: the command is the crate's own `cargo test` or `cargo
-//!   check`, never a list of tests this crate maintains.
-//! - A silent pass: a non-zero exit is reported and the verb fails.
+//! - Nothing at this level: declaration file; `Run` owns the cargo wrapper and
+//!   `Telemetry` owns the forbidden-symbol scan over built output.
 //!
 //! Schema index: this file declares its children and holds no definition.
 

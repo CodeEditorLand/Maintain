@@ -1,29 +1,30 @@
 //! # Run: one development run
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Everything a development run needs: the standalone entry that reads the
-//! run switches, its argument set, the resolved run configuration, the
-//! fallback values, the error enum, the logger, the environment merge, the
-//! profile resolution, the process handling, and the configuration-driven
-//! sub-CLI.
+//! - `Schema index:` declares the pieces of one development run: `Argument`
+//!   (the environment-driven switches), `CLI` (the configuration-driven run),
+//!   `Config` (the resolved configuration), `Environment` (the environment
+//!   merge), `Error` (the failure enum), `Execute` (the standalone entry),
+//!   `Fallback` (the fallback literals), `Log` (the status lines), `Process`
+//!   (the development process) and `Profile` (the run profiles).
+//! - `MUST` merge the environment once, in the stated order, then apply the
+//!   explicit flag overrides (mechanism: `Environment` and `Config`).
+//! - `MUST NOT` rename the development command, the environment variable names,
+//!   the hot-reload flags or any printed line; they are the output contract
+//!   (mechanism: the literals in `Argument`, `Fallback` and `Log`).
+//! - `MUST` stop before the child process when `--DryRun` is true (mechanism:
+//!   the `DryRun` branch in `CLI`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A run is one transaction: it resolves a profile into an environment,
-//! starts the development server, and hands it the terminal until it exits.
-//! Keeping the pieces under one context means the printed header, the merged
-//! environment and the command that runs cannot disagree.
+//! - Nothing at this level: declaration file; the children own the run.
+//! - Does not define a second resolution of the environment; `Environment` owns
+//!   the merge.
 //!
-//! ## What it refuses
-//!
-//! - A second resolution: the environment is merged once, in the stated order,
-//!   then applied.
-//! - A renamed contract: the development command, the environment variable
-//!   names, the hot-reload flags and every printed line keep their spelling.
-//! - A silent dry run: `--DryRun` stops before the child process.
-//!
-//! Schema index: `Run` declares the pieces of one development run.
+//! Because: a run is one transaction - resolve a profile into an environment,
+//! start the development server, hand it the terminal - so the printed header,
+//! the merged environment and the command cannot disagree.
 
 pub mod Argument;
 

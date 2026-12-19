@@ -1,13 +1,14 @@
 //! # Run::Environment::Debug: the debug flag
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Whether the resolved environment marks the run as a debug run.
+//! - `Fn(Environment:&HashMap<String, String>) -> bool`: true only when the
+//!   debug variable equals `"true"`.
+//! - `MUST NOT` treat any other value or an absent variable as a debug run.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A truthy value: only `true` counts.
-//! - A guessed default: an absent flag is not a debug run.
+//! - Reads only the supplied map; does not read process environment or flags.
 
 use std::collections::HashMap;
 

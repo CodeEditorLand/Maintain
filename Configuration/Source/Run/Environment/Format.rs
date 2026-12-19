@@ -1,14 +1,17 @@
 //! # Run::Environment::Format: the display rendering
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The sorted `  KEY = value` rendering of a resolved environment, with an
-//! empty value printed as `(empty)`.
+//! - `Fn(Environment:&HashMap<String, String>) -> String`: render sorted `
+//!   <Key> = <Value>` lines joined by newlines; an empty value renders as
+//!   `(empty)`.
+//! - `MUST` sort the rendered lines by key.
+//! - `MUST` render an empty value as `(empty)`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A hidden empty value: it prints `(empty)`.
-//! - An unsorted list: the rendering is sorted by key.
+//! - Does not print; the caller owns the output.
+//! - Does not escape keys or values.
 
 use std::collections::HashMap;
 

@@ -1,16 +1,21 @@
 //! # Run::Profile::Entry: one run profile
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A named run profile as the configuration declares it: the name, the
-//! description, the workbench, the environment, and the optional run
-//! settings.
+//! - `Struct`: one run profile with `Name`, `Description`, `Workbench`,
+//!   `Environment` and optional `RunConfig`, serialized as `name`,
+//!   `description`, `workbench`, `env` and `run_config`.
+//! - `MUST` pin every serialized key with `#[serde(rename = ...)]`.
+//! - `MUST` require `Name`: `name` has no default (mechanism: serde requires
+//!   the field).
+//! - `MUST NOT` require `Description`, `Workbench`, `Environment` or
+//!   `RunConfig`; each defaults to `None` (mechanism: `#[serde(default)]` on
+//!   `Option`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A derived key: every field pins the shipped spelling, including
-//!   `run_config`.
-//! - A default in the type: an absent key is the loader's problem.
+//! - Does not validate the profile; `Run::Profile::Validate` owns the warnings
+//!   and issues.
 
 use std::collections::HashMap;
 

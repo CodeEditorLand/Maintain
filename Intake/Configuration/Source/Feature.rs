@@ -1,41 +1,30 @@
 //! # Feature: the mechanism graph, resolved to a Cargo feature list
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The dependency graph between Maintain's mechanisms, and the transitive
-//! closure of a requested subset of them. Ask for `Oracle` and it answers
-//! `Identity,Oracle`; ask for `Query` and it answers
-//! `Derive,Identity,Knowledge,Oracle,Query`.
+//! - `Graph`: the constant table of mechanisms and their direct requirements.
+//! - `Known() -> Vec<&'static str>`: every mechanism in `Graph`, sorted.
+//! - `Resolve(Required:&[&str]) -> Result<Vec<String>, String>`: the transitive
+//!   closure of `Required`, sorted and deduplicated.
+//! - `Line(Required:&[&str]) -> Result<String, String>`: the comma-separated
+//!   feature list a manifest or command line takes.
+//! - `Manifest(Required:&[&str], Path:&str) -> Result<String, String>`: the
+//!   `[build-dependencies]` line for one Element's manifest.
+//! - `MUST` refuse an empty request, an unknown mechanism and a graph that does
+//!   not terminate within depth 32 (mechanism: `Result` `Err` arms).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A `build.rs` cannot change the features of its own dependencies: Cargo
-//! resolves the feature graph before it runs a build script, so by the time an
-//! Element's build asks Maintain for something, Maintain has already been
-//! compiled with whatever features its manifest named.
+//! - Does not write a manifest; `Manifest` only returns the line.
+//! - Detects a cycle by a depth cap of 32, not by exact cycle tracking.
+//! - Has no dependencies of its own.
 //!
-//! That means the selection has to happen *before* Cargo, by a tool that does
-//! not depend on the thing it is selecting. This is that tool: it has no
-//! dependencies at all, so it compiles in seconds and can run first.
+//! Because: a generated graph would need a build step of its own, which is
+//! the problem this module exists to avoid.
 //!
-//! The consequence is measurable. Maintain compiled whole costs about six and a
-//! half minutes as a build dependency; an Element that needs only the observer
-//! should not pay for the query engine, the knowledge database or the scripting
-//! engine it never calls.
-//!
-//! ## What it refuses
-//!
-//! - An unknown mechanism: refused by name, never silently dropped, because a
-//!   typo that resolved to the empty set would build an Element against a
-//!   Maintain that has nothing in it.
-//! - An empty requirement: refused, because "no mechanisms" is never what a
-//!   caller meant.
-//! - A cycle in the graph: refused rather than resolved, because the closure
-//!   would depend on visit order.
-//!
-//! Implementation detail: the graph is a constant rather than a generated file.
-//! It is small, it changes rarely, and a generated graph would need a build
-//! step of its own - which is the problem this module exists to avoid.
+//! Cohesive mechanism: `Graph`, `Known`, `Resolve`, `Line`, `Manifest` and
+//! `Closure` share the one mechanism table; splitting would duplicate or hide
+//! it.
 
 /// One mechanism and the mechanisms it requires.
 ///
@@ -63,6 +52,11 @@ pub fn Known() -> Vec<&'static str> {
 }
 
 /// The mechanisms a request needs, transitively, sorted and deduplicated.
+///
+/// # Errors
+///
+/// Returns `Err` when the request is empty or names an unknown mechanism, or
+/// when the closure exceeds depth 32.
 pub fn Resolve(Required:&[&str]) -> Result<Vec<String>, String> {
 	match Required.is_empty() {
 		true => {
@@ -86,6 +80,9 @@ pub fn Resolve(Required:&[&str]) -> Result<Vec<String>, String> {
 }
 
 /// Add one mechanism and everything it requires.
+///
+/// Refuses an unknown name and a recursion depth above 32 (mechanism:
+/// `Result` `Err` arms).
 fn Closure(Name:&str, Into:&mut Vec<String>, Depth:u32) -> Result<(), String> {
 	match Depth > 32 {
 		true => {
@@ -120,6 +117,10 @@ fn Closure(Name:&str, Into:&mut Vec<String>, Depth:u32) -> Result<(), String> {
 }
 
 /// The comma-separated feature list a manifest or command line takes.
+///
+/// # Errors
+///
+/// Returns `Err` for the same reasons as `Resolve`.
 pub fn Line(Required:&[&str]) -> Result<String, String> {
 	Ok(Resolve(Required)?.join(","))
 }
@@ -129,6 +130,10 @@ pub fn Line(Required:&[&str]) -> Result<String, String> {
 /// Emitted rather than written: the manifest belongs to the Element, and a tool
 /// that rewrote it would be making a construction decision on the Element's
 /// behalf.
+///
+/// # Errors
+///
+/// Returns `Err` for the same reasons as `Resolve`.
 pub fn Manifest(Required:&[&str], Path:&str) -> Result<String, String> {
 	Ok(format!(
 		"Maintain = {{ path = \"{}\", default-features = false, features = \

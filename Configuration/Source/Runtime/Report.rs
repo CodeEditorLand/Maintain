@@ -1,51 +1,49 @@
 //! # Runtime::Report: the record vocabulary and the tab join
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The Maintain-facing name for the shared `Report` vocabulary. `Word`,
-//! `Text`, `Nested` and `Refused` live in `Substrate/Evidential` so Factory,
-//! the Connective and the dev telemetry ring use the same tab grammar; this
-//! module keeps Maintain's printing helpers (`Line`, `Detail`, `Warn`) and its
-//! phase vocabulary.
+//! - `Phase::Fn(<DryRun>, <Would>, <Did>) -> &'static str`: returns `<Would>`
+//!   when `<DryRun>` is true, `<Did>` otherwise.
+//! - `Capture(<Record>, <Field>)`: appends one record to the development
+//!   telemetry ring through `Pulse::Capture`.
+//! - `Drained() -> Vec<Entry>`: takes every captured record, oldest first,
+//!   through `Pulse::Drained`.
+//! - `Line(<Record>, <Field>)`: captures the record and prints
+//!   `Evidential::Text` on stdout.
+//! - `Detail(<Record>, <Field>)`: captures the record and prints
+//!   `Evidential::Nested`, indented, on stdout.
+//! - `Warn(<Subject>, <Record>, <Detail>)`: captures `<Subject>` and `<Detail>`
+//!   and prints `Evidential::Refused` on stderr.
+//! - `MUST` render every record through the shared `Evidential` grammar, so
+//!   Maintain and the other Elements spell a record the same way.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The output standard fixes the grammar; a grammar with a name table in
-//! every module is a grammar that drifts. The vocabulary is one enum below the
-//! Elements, so a new record is one variant and every producer spells it the
-//! same way.
+//! - Does not own the grammar: `Word`, `Text`, `Nested` and `Refused` live in
+//!   `Substrate/Evidential`, and `Evidential::Clean` folds tabs and newlines.
+//! - Does not guarantee the ring keeps a record: the ring is bounded and drops
+//!   the oldest entry on overflow.
 //!
-//! ## What it refuses
+//! Because: one vocabulary below the Elements keeps a new record one variant
+//! and every producer's spelling identical.
 //!
-//! - A format string: a caller passes fields, and the join is in `Report`.
-//! - A second spelling: the record word is the enum's own `Name`.
-//! - A tab or a newline in a field: `Clean` folds both to a space before the
-//!   join, so one record is always one line.
-//! - A prose line outside `note`: a sentence is a `note` record, not a
-//!   `println!` of its own.
+//! Cohesive mechanism: `Line`, `Detail` and `Warn` capture through `Capture`;
+//! splitting them would let a print skip the telemetry ring.
 
 pub mod Phase {
 	//! # Report::Phase: the word a dry run and a write share
 	//!
-	//! ## What this is
+	//! ## Contract
 	//!
-	//! The one choice between the plan's wording and the write's wording:
-	//! `would configure` in a dry run, `configured` in a write.
+	//! - `Fn(<DryRun>, <Would>, <Did>) -> &'static str`: returns `<Would>` when
+	//!   `<DryRun>` is true, `<Did>` otherwise.
+	//! - `MUST` return one of the two static spellings the caller passed, so a
+	//!   verb cannot build a word the report grammar does not know.
 	//!
-	//! ## Why it exists
+	//! ## Limits
 	//!
-	//! Every verb that honours `--DryRun` printed the same two-arm match, and
-	//! thirty copies of it were thirty chances for one verb to say `would` in a
-	//! write or the past tense in a plan. One function means the distinction is
-	//! made once.
-	//!
-	//! ## What it refuses
-	//!
-	//! - A third state: a verb either planned or wrote; there is no other arm.
-	//! - A formatted word: both spellings are static, so a caller cannot build
-	//!   a sentence the report grammar does not know.
-	//!
-	//! Implementation detail: `Fn` is the only function here.
+	//! - Does not validate `<Would>` or `<Did>`: both are caller-supplied
+	//!   `&'static str`.
 
 	/// The plan's word, or the write's word.
 	pub fn Fn(

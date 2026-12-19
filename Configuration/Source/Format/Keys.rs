@@ -548,9 +548,11 @@ fn Rewrite_Range(
 
 	All:&[Container],
 ) -> String {
-	let mut Out = String::new();
+	let Range = Source.get(Start..End).unwrap_or("");
 
 	let mut Cursor = Start;
+
+	let mut Edits:Vec<(usize, usize, String)> = Vec::new();
 
 	for Each in All {
 		let First = Each.Entries[0].Start;
@@ -563,16 +565,16 @@ fn Rewrite_Range(
 			false => {},
 		}
 
-		Out.push_str(Source.get(Cursor..First).unwrap_or(""));
-
-		Out.push_str(&Rewrite_Container(Source, Each, All));
+		Edits.push((
+			First - Start,
+			Last - Start,
+			Rewrite_Container(Source, Each, All),
+		));
 
 		Cursor = Last;
 	}
 
-	Out.push_str(Source.get(Cursor..End).unwrap_or(""));
-
-	Out
+	Hosted::Text::Splice(Range, &Edits).unwrap_or_else(|_| Range.to_string())
 }
 
 /// Rewrite one container: recursively rewrite each entry, then reorder the
@@ -598,14 +600,14 @@ fn Rewrite_Container(
 
 	Order.sort_by(|Left, Right| Texts[*Left].0.cmp(&Texts[*Right].0));
 
-	let mut Out = String::new();
+	let mut Out = Hosted::Text::Builder::New();
 
 	for Slot in 0..Count {
-		Out.push_str(&Texts[Order[Slot]].1);
+		Out.Text(&Texts[Order[Slot]].1);
 
 		match Slot + 1 < Count {
 			true => {
-				Out.push_str(
+				Out.Text(
 					Source
 						.get(
 							Container.Entries[Slot].End
@@ -619,7 +621,7 @@ fn Rewrite_Container(
 		}
 	}
 
-	Out
+	Out.Finish()
 }
 
 /// The directory names this pass never rewrites, at any depth.

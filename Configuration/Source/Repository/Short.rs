@@ -1,21 +1,19 @@
 //! # Repository::Short: the seven-character commit a report prints
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The short form of a commit ID, used by every report line that names one.
+//! - `Fn(ID:git2::Oid) -> String`: return the first seven hexadecimal
+//!   characters of `ID`.
+//! - `MUST` return exactly seven characters (mechanism: `git2::Oid` renders as
+//!   forty hexadecimal characters).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `Pin` and `Save` each carried a private copy, and `Reset` sliced the
-//! string inline. One definition means every report shows the same width,
-//! and a commit is never printed at two lengths in one run.
+//! - Does not accept a string or a shorter id; the parameter is a `git2::Oid`.
+//! - Does not resolve an abbreviated id; it only slices a full one.
 //!
-//! ## What it refuses
-//!
-//! - A variable width: a `git2::Oid` always renders as forty hexadecimal
-//!   characters, so the seven-character slice cannot be short.
-//!
-//! Implementation detail: `Fn` is the only function here.
+//! Because: `Pin` and `Save` each carried a private copy and `Reset` sliced
+//! the string inline, so one definition keeps every report at the same width.
 
 /// The short form of a commit, for a report line.
 pub fn Fn(ID:git2::Oid) -> String { ID.to_string()[..7].to_string() }

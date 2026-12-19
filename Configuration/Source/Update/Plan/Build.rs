@@ -1,43 +1,34 @@
 //! # Update::Plan::Build: build the plan one mode decides
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The builder: one mode, one intent and the manifests a pass may see,
-//! turned into the ordered actions, refusals and notes a plan holds.
+//! - `Fn(<LandRoot>, <Resolved>, <Targets>, <Ecosystem>, <Intent>) ->
+//!   Type<Plan::Struct>`: builds the ordered actions, refusals and notes one
+//!   mode and one intent decide, reading the manifests, the lock file and the
+//!   policy.
+//! - `MUST` read only: a plan names writes and never performs one (mechanism:
+//!   no write call in this file).
+//! - `MUST` take modes from `Policy::Mode::Enum` and intents from
+//!   `Intent::Enum`, never a string (mechanism: parameter types).
+//! - `MUST` record every entry seen and left alone as a `Refusal::Struct` with
+//!   its reason (mechanism: `Record` calls `Refuse::Fn`).
+//! - `MUST` take a chained dependency's version from `registry.effectiveLatest`
+//!   or leave it alone with a note (mechanism: `Governed`).
+//! - `MUST` push `cargo update` after `cargo upgrade` so the lock file is not
+//!   left stale (mechanism: `Rewrite` pushes both actions).
+//! - `MUST NOT` touch npm in `defined` mode: a note says `--mode latest` is the
+//!   only path to a rewrite (mechanism: `Writes` early return).
+//! - Refuses `Pin` under `outdated`: returns `Enum::Refused` because that mode
+//!   writes nothing (mechanism: `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The policy names three modes, and each one answers "who decides the
-//! version" differently. `defined` lets the manifests decide: one
-//! `cargo update` per workspace root, inside the ranges the manifests
-//! already declare, no rewrite of any file, npm untouched, and every chain
-//! pin reported as a pending note instead of written. `outdated` lets the
-//! committed tree decide: nothing is updated at all, because a fresh clone
-//! must reproduce exactly what was committed, vendored and possibly stale
-//! pins included. `latest` lets the registry decide: `cargo upgrade` moves
-//! every dependency, `cargo update` then re-resolves the lock file, `ncu`
-//! moves the npm half, and Land writes the pins only the policy may decide.
-//!
-//! A plan also serves one of three intents, and the intent is a separate
-//! question from the mode. `update` moves the versions, `pin` writes only
-//! what the policy decides itself, and `install` runs the package manager
-//! over the tree; the mode says who decides a version, the intent says
-//! what the run is doing.
-//!
-//! Building a plan touches no file it does not read. It reads the
-//! manifests, the lock file and the policy, and nothing else, so a plan
-//! can be printed and thrown away - which is what `--DryRun` does - and a
-//! reader can see every move before any of them happens.
-//!
-//! ## What it refuses
-//!
-//! - A write while planning: a plan names the writes, it never performs one.
-//! - A silent skip: every entry the pass sees and leaves alone is asked about
-//!   once, and a refusal is recorded with the reason it was refused.
-//! - A second mode list: the three modes come from `Mode`, never from a string
-//!   this file invents.
-//! - A chain version from the registry: a chained dependency takes its version
-//!   from `registry.effectiveLatest` or it does not move at all.
+//! - Does not write or execute anything; `Apply` carries out the plan.
+//! - Does not support writing Python manifests; a Python tree is report-only
+//!   unless `uv` is the manager.
+//! - Does not guarantee `cargo upgrade --exclude` is honoured by older
+//!   cargo-edit; a rejected Cargo entry outside `Dependency/` is restored by a
+//!   write after the command (second fence).
 //!
 //! Implementation detail: `cargo upgrade` has no exclude flag on older
 //! cargo-edit, and the comma form is ignored on every version, so a
@@ -69,6 +60,11 @@ use crate::{
 };
 
 /// Build the plan one mode and one intent decide, reading the manifests.
+///
+/// # Errors
+///
+/// Returns `Err` when the lock file cannot be read, or `Enum::Refused` when
+/// the intent is `Pin` under `outdated` mode.
 pub fn Fn(
 	LandRoot:&Path,
 
@@ -633,7 +629,8 @@ fn NPMWrites(
 	}
 }
 
-/// Plan the Python half, which reports rather than writes.
+/// Plan the Python half: a `uv lock --upgrade` command or a report-only
+/// note.
 fn Python(
 	Resolved:&crate::Policy::Struct,
 

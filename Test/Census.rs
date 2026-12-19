@@ -1,13 +1,24 @@
-//! # Maintain::Test::Census
+//! # Maintain::Test::Census: census counts over a fixture tree
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tests for `Maintain::Census`: a small temporary tree with known files,
-//! lines, tests and panic-prone tokens produces the exact counts.
+//! - `Census_Counts_Rust_Files_And_Tokens`: assert `Census::Fn` counts two Rust
+//!   files, three lines and one of each panic-prone token while ignoring
+//!   `Target` and non-Rust files.
+//! - `Census_Groups_By_Crate`: assert `Census::By_Crate` reports one row for
+//!   the single fixture crate with its file and line counts.
+//! - `Census_Refuses_A_Missing_Root`: assert `Census::Fn` returns `Err` for a
+//!   root that does not exist.
+//! - Refuses a wrong count or a missing-root `Ok` (mechanism: `assert_eq!` and
+//!   `assert!`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: an assertion failure fails the test.
+//! - Builds a temporary fixture under the system temp directory and removes it
+//!   after each test; it does not measure the real tree.
+//!
+//! Test harness: `Temp_Tree` is the shared fixture builder for the three
+//! tests.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -32,6 +43,8 @@ use std::{fs, path::PathBuf};
 
 use Maintain::Census;
 
+/// Create a scratch tree with two Rust files, an ignored `Target` file and a
+/// non-Rust file.
 fn Temp_Tree(Name:&str) -> PathBuf {
 	let Path = std::env::temp_dir()
 		.join(format!("land-census-{Name}-{}", std::process::id()));
@@ -61,6 +74,7 @@ fn Temp_Tree(Name:&str) -> PathBuf {
 	Path
 }
 
+/// Assert the census counts two files, three lines and one of each token.
 #[test]
 fn Census_Counts_Rust_Files_And_Tokens() {
 	let Path = Temp_Tree("counts");
@@ -88,6 +102,7 @@ fn Census_Counts_Rust_Files_And_Tokens() {
 	let _ = fs::remove_dir_all(&Path);
 }
 
+/// Assert `By_Crate` reports one row with the fixture crate's counts.
 #[test]
 fn Census_Groups_By_Crate() {
 	let Path = Temp_Tree("crates");
@@ -115,6 +130,7 @@ fn Census_Groups_By_Crate() {
 	let _ = fs::remove_dir_all(&Path);
 }
 
+/// Assert `Census::Fn` returns `Err` when the root does not exist.
 #[test]
 fn Census_Refuses_A_Missing_Root() {
 	let Path = std::env::temp_dir().join("land-census-missing-root");

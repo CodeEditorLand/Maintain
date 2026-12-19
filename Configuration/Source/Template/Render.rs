@@ -1,25 +1,21 @@
 //! # Template::Render: one Topcoat view, resolved to its text
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One function: a view goes in, and the string Topcoat renders for it comes
-//! out - `view!` builds the tree, `ViewExt::single` resolves its non-live
-//! content, and `ViewHandle::render` is the text.
+//! - `Fn(<Content>) -> Result<String, String>`: resolves one non-live view with
+//!   `ViewExt::single` on a current-thread Tokio runtime and returns the text
+//!   `ViewHandle::render` produces.
+//! - `MUST` return a view failure as `Err` naming the cause, never an empty
+//!   string (mechanism: `Result` and `match`).
+//! - `MUST` build a current-thread runtime for one view, so it works from a
+//!   plain `main` and spawns no pool (mechanism:
+//!   `Builder::new_current_thread`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Every template and every layout ends at the same pipeline, so a rendered
-//! card, a rendered index and a rendered HTML page cannot disagree about how a
-//! view becomes bytes. It is the same seam `Viewer::Document` uses, lifted out
-//! of that one caller so the template context owns it.
-//!
-//! ## What it refuses
-//!
-//! - A live view: `single` panics on one, and a template never streams.
-//! - A runtime of its own: the render builds a current-thread runtime for one
-//!   view, so it works from a plain `main` and spawns no pool.
-//! - A silent error: a view failure is returned as the cause, never an empty
-//!   string.
+//! - Does not stream or support a live view; only non-live content is resolved.
+//! - Does not reuse a runtime across calls; each call builds its own.
+//! - Does not add a runtime error context beyond the `template view:` prefix.
 
 use topcoat::{
 	context::Cx,
@@ -27,6 +23,11 @@ use topcoat::{
 };
 
 /// Resolve one non-live view to the text Topcoat renders for it.
+///
+/// # Errors
+///
+/// Returns `Err` when the current-thread runtime cannot be built or when the
+/// view fails to resolve.
 pub fn Fn<Content:View>(Content:Content) -> Result<String, String> {
 	let Runtime = M!(Take_Ok_Or(
 		tokio::runtime::Builder::new_current_thread().build(),

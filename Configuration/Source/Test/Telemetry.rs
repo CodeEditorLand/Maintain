@@ -1,36 +1,28 @@
 //! # Test::Telemetry: the tree-shake check over built output
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The forbidden-symbol scan: every built consumer, read as bytes or as a
-//! JavaScript bundle, searched for the telemetry names a production build
-//! must not contain.
+//! - `Fn(<LandRoot>, <Targets>, <DryRun>) -> Type<()>`: scans built binaries
+//!   (`mountain`) and JavaScript bundles (`sky`, `worker`) for six forbidden
+//!   telemetry names; an empty `Targets` defaults to `mountain`, `cocoon`,
+//!   `sky` and `worker`.
+//! - `MUST` treat a missing output as a skip, not a failure (mechanism: `Probe`
+//!   returns `None` and `Bundle` returns `(0, 0)`).
+//! - `MUST NOT` build anything: the scan reads only bytes already on disk.
+//! - Refuses a surviving forbidden name: returns `Enum::Refused` counting the
+//!   failed outputs (mechanism: `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A release build is supposed to drop telemetry when the tier says so, and
-//! a symbol that survives is a build that still phones home. The scan is the
-//! proof, and it reads the output that is already on disk rather than
-//! rebuilding: the release build is the step before this one.
+//! - Does not handle a target outside `mountain`, `sky` and `worker`; `cocoon`
+//!   from the default list and any other name print a warning and are not
+//!   scanned.
+//! - Does not scan `.map` files or `.js` files inside `node_modules` and
+//!   `Documentation`.
+//! - Under `DryRun` it prints the planned inspection and reports no hits.
 //!
-//! The pattern set is the one the ported script used - `posthog` (folded),
-//! the `phc_` key prefix, the ingestion host, the OTLP path, the capture
-//! path and the `land:` event-name prefix - and the skip set is the same:
-//! source maps are tree-shake metadata, and `node_modules` and
-//! `Documentation` are not this tree's output.
-//!
-//! ## What it refuses
-//!
-//! - A missing output: reported as a skip, because a consumer that was not
-//!   built is not a consumer that failed the check.
-//! - A rebuild: this verb inspects and never builds, so its verdict is about
-//!   the bytes on disk.
-//! - A silent pass: every hit is named, and any hit makes the verb fail.
-//! - A source map as evidence: `.map` files are skipped, because their symbol
-//!   tables are noisy by design.
-//!
-//! Implementation detail: `Patterns`, `Probe`, `Bundle`, `Hits` and `Lines`
-//! are the scan's own, used only by `Fn`.
+//! Implementation detail: `Patterns`, `Binaries`, `Probe`, `Bundle`, `Hits`
+//! and `Lines` are the scan's own, used only by `Fn`.
 
 use std::{
 	fs,
@@ -63,6 +55,11 @@ const Binaries:[(&str, &str); 6] = [
 ];
 
 /// Scan every chosen consumer and fail when a forbidden name survives.
+///
+/// # Errors
+///
+/// Returns `Enum::IO` when a chosen file cannot be read, and `Enum::Refused`
+/// when any scanned output contains a forbidden name.
 pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> Type<()> {
 	let Chosen:Vec<String> = match Targets.is_empty() {
 		true => {

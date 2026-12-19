@@ -1,38 +1,25 @@
 //! # Runtime::Walk: the work-stealing directory walk
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A parallel directory walk: every worker takes a directory from its own
-//! deque, scans it, and pushes the subdirectories it may enter back onto that
-//! deque; an idle worker steals from a busy one instead of waiting on a shared
-//! queue. `Fence` is asked about a directory and answers whether the walk may
-//! enter it, so a refused subtree is never opened. `Visit` is asked about every
-//! entry that was reached and answers whether its path belongs in the answer.
+//! - `Fn(<Root>, <Fence>, <Visit>) -> Found::Struct`: walks `Root` in parallel,
+//!   asks `Fence` whether a directory may be entered, and asks `Visit` whether
+//!   a reached entry belongs in the answer.
+//! - `MUST` ask `Fence` only for a directory, and `MUST NOT` open a directory
+//!   `Fence` refused.
+//! - `MUST` ask `Visit` for every entry the walk reached, and return the kept
+//!   paths sorted and de-duplicated.
+//! - `MUST NOT` follow a symbolic link: the entry is built from
+//!   `DirEntry::file_type`, which reports the link, not its target.
+//! - `MUST` count every entry the walk reached in `Scanned`, including the ones
+//!   `Visit` refused.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The walk is the base of every tree pass - discovery, formatting, codegen,
-//! elimination, licensing and telemetry - and a single central queue turns
-//! every directory into a lock acquisition for every worker. Work-stealing
-//! deques keep each worker's finds local, so a wide tree scales with the core
-//! count instead of with the mutex.
-//!
-//! The walk never follows a link and never opens a directory the fence refused.
-//! The entry type comes from the directory read itself, so on macOS the file
-//! type is answered without a second `stat`.
-//!
-//! ## What it refuses
-//!
-//! - A central queue: subdirectories go to the worker's own deque; the injector
-//!   carries only the root, and peers steal through `crossbeam_deque`.
-//! - A spin when the queue is empty: a worker leaves only when every deque is
-//!   empty and the pending count is zero, so no directory can still be on its
-//!   way in.
-//! - A leaked pending count: the guard decrements on unwind, so a panicking
-//!   visitor cannot leave every other worker waiting for work that will never
-//!   arrive.
-//! - A shared result vector: each worker collects its own paths and they are
-//!   merged once after the walk, so no entry pays for a result lock.
+//! - Does not report a directory or entry the read fails on: that entry is
+//!   skipped and the walk continues.
+//! - Does not guarantee a record of the tree for an unwind: a panicking visitor
+//!   resumes in the caller.
 //!
 //! Implementation detail: `Shared`, `Working` and `Next` are used by `Fn`
 //! alone. The two callbacks and the answer are the public surface.
@@ -54,9 +41,12 @@ use crate::Runtime::Pool;
 /// Crawl `Root`, asking `Fence` which directory may be entered and `Visit`
 /// which entry belongs in the answer.
 ///
-/// The answer is sorted and de-duplicated, matching the walk every tree pass
-/// consumed before. `Fence` is consulted only for a directory, and `Visit` for
-/// every entry that was reached.
+/// The answer is sorted and de-duplicated. `Fence` is consulted only for a
+/// directory, and `Visit` for every entry that was reached.
+///
+/// # Panics
+///
+/// Resumes a worker thread's panic in the caller.
 pub fn Fn<F, V>(Root:&std::path::Path, Fence:F, Visit:V) -> Found::Struct
 where
 	F: Fn(&Entry::Struct) -> bool + Sync,

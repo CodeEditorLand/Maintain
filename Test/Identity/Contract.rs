@@ -1,34 +1,34 @@
-//! # Identity::Contract: the types refuse what the vectors cannot show
+//! # Maintain::Test::Identity::Contract: the types refuse what the vectors cannot show
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The type-level contract behind the vectors: a digest that cannot hold a
-//! non-digest, a coverage that cannot be completed without one, a schema that
-//! cannot hold an undefined version, a profile that names the namespace it
-//! seals under, and the schema-2 vectors replayed under both profiles - plus
-//! the recorded sorted vectors the Sorted profile must reproduce.
+//! - `Digest::Type::Parse(<Text>)`: accepts exactly 64 lower-case hexadecimal
+//!   characters and refuses every other shape; serde decoding enforces the same
+//!   boundary.
+//! - `Coverage::Enum`: refuses `Complete` or `Partial` without a valid digest
+//!   and `Unresolved` or `NotApplicable` with one (mechanism: serde
+//!   deserialisation), and serialises as `{ Digest, Coverage }`.
+//! - `Schema::Type::Fn(<N>)`: accepts 1 and 2 and refuses 0 and 3; serde
+//!   matches.
+//! - `Domain::Name::Fn`: v1 names `Land.Identity.Build.v1`; v2 names
+//!   `Land.Identity.Build.v2.Declared` or `.Sorted`.
+//! - `Fingerprint::Fn(<Record>)`: equals the `Declared` profile key and differs
+//!   from the `Sorted` key.
+//! - `MUST` replay all 8 schema-2 vector cases and the 3 recorded sorted
+//!   vectors exactly.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The v1 vectors prove the derivation; they cannot prove that an invalid
-//! record is unconstructible, because they only contain valid ones. The audit
-//! found the opposite: `{ Digest: "", Coverage: Complete }` and
-//! `{ Digest: "not-a-digest", Coverage: Complete }` both compiled while the doc
-//! comment said they were refused. These tests make the refusal a fact of the
-//! code and of the decoding boundary.
+//! - Does not write or regenerate either vector file; the recorded digests are
+//!   the expectation.
+//! - Proves the type and decoding contract for the cases listed, not every
+//!   invalid record shape.
 //!
-//! The schema-2 vectors were produced by an independent implementation,
-//! reproduced byte for byte by `shasum -a 256` in the shell, and only then
-//! replayed here - the same three-implementation discipline the v1 vectors
-//! used. The recorded sorted vectors are replayed through the Sorted profile's
-//! own canonicalisation and separator.
+//! Test harness: the test functions share the `Vectors`, `Complete` and
+//! `Record` fixtures and the vector structs.
 //!
-//! ## What it refuses
-//!
-//! - A regenerated expectation: nothing here writes either vector file.
-//! - A doc-comment refusal: every claim below is an assertion, not a sentence.
-//! - A guessed profile: the sorted vectors are the recorded digests, and the
-//!   test compares against them rather than against a value it just produced.
+//! Because: an invalid record must be unconstructible at the type and decoding
+//! boundary, not merely absent from valid vectors.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -167,6 +167,8 @@ fn Record() -> Maintain::Identity::Struct {
 	}
 }
 
+/// Assert `Digest::Type::Parse` refuses every non-digest shape and accepts a
+/// published digest.
 #[test]
 fn DigestRejectsWhatIsNotADigest() {
 	assert!(Digest::Type::Parse("").is_none());
@@ -189,6 +191,7 @@ fn DigestRejectsWhatIsNotADigest() {
 	assert_eq!(Each.Text(), Text);
 }
 
+/// Assert serde rejects invalid digest strings and accepts a valid one.
 #[test]
 fn DigestIsValidatedAtTheDecodingBoundary() {
 	assert!(serde_json::from_str::<Digest::Type>("\"\"").is_err());
@@ -211,6 +214,8 @@ fn DigestIsValidatedAtTheDecodingBoundary() {
 	);
 }
 
+/// Assert deserialisation refuses coverage with a missing or invalid digest
+/// and coverage that carries a digest when it should not.
 #[test]
 fn CoverageCannotBeCompletedWithoutADigest() {
 	for Each in [
@@ -254,6 +259,8 @@ fn CoverageCannotBeCompletedWithoutADigest() {
 	}
 }
 
+/// Assert `Complete` and `Unresolved` coverage serialise as the published
+/// `{ Digest, Coverage }` object.
 #[test]
 fn CoverageSerialisesAsThePublishedDomainObject() {
 	let Text =
@@ -275,6 +282,8 @@ fn CoverageSerialisesAsThePublishedDomainObject() {
 	);
 }
 
+/// Assert schema 1 and 2 are accepted, 0 and 3 are refused by `Fn` and serde,
+/// and 2 is `Current`.
 #[test]
 fn SchemaRejectsWhatIsNotASchema() {
 	assert!(Schema::Type::Fn(0).is_none());
@@ -295,6 +304,8 @@ fn SchemaRejectsWhatIsNotASchema() {
 	);
 }
 
+/// Assert v1 names omit the profile and v2 names carry `Declared` or
+/// `Sorted`.
 #[test]
 fn TheNamespaceNamesTheSchemaAndTheProfile() {
 	let First = Schema::Type::Fn(1).expect("schema 1 is defined");
@@ -332,6 +343,8 @@ fn TheNamespaceNamesTheSchemaAndTheProfile() {
 	);
 }
 
+/// Assert the default fingerprint equals the `Declared` profile, differs from
+/// `Sorted`, and both are 64 characters.
 #[test]
 fn AProfileChangesTheKeyOfOneRecord() {
 	let Identity = Record();
@@ -351,6 +364,8 @@ fn AProfileChangesTheKeyOfOneRecord() {
 	assert_eq!(Other.Text().len(), 64);
 }
 
+/// Assert all 8 schema-2 cases match their recorded canonical bytes and build
+/// keys under both profiles.
 #[test]
 fn TheSchemaTwoVectorsReplay() {
 	let Vectors = Vectors();
@@ -388,6 +403,7 @@ fn TheSchemaTwoVectorsReplay() {
 	}
 }
 
+/// Assert the 3 recorded sorted vectors match the `Sorted` profile contract.
 #[test]
 fn TheSortedProfileReproducesTheRecordedVectors() {
 	let Vectors = Vectors();

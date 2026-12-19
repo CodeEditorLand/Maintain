@@ -1,22 +1,19 @@
 //! # Repository::Run::Line: one repository and the message its verb returned
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one-line block: the repository's work tree, a tab, and the message.
+//! - `Fn(Out:&mut String, Target:&Repository::Struct, Message:&str)`: append
+//!   `<Path>\t<Message>\n` to `Out`.
+//! - `MUST NOT` fail: the write target is a `String` (mechanism: `writeln!`
+//!   into a `String`, result discarded).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Every repository operation except `Status` reports one line. Keeping the
-//! join here means the dispatcher cannot invent a second separator, and the
-//! tab the report standard fixes lives in one place.
+//! - Does not escape or reject a `Message` containing a tab or newline; the
+//!   verb's message is expected to be one line.
 //!
-//! ## What it refuses
-//!
-//! - A message with a tab or newline: the verb's message is already a single
-//!   line; a caller that breaks that rule is a verb defect, not a printer
-//!   decision.
-//!
-//! Implementation detail: `Fn` is the only function here.
+//! Because: every repository operation except `Status` reports one line, and
+//! one separator keeps the tab the report standard fixes in one place.
 
 use std::fmt::Write as _;
 

@@ -1,27 +1,34 @@
 //! # Run::Process::Orchestrate: the development run itself
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one orchestration of a run: resolve the environment from the profile
-//! and the shell, validate it, print the header and the switches, decide the
-//! command, and hand the terminal to it.
+//! - `Fn(Argument:&Argument) -> Type<()>`: resolve the environment from the
+//!   profile and shell with `Argument.Environment` overrides, validate it,
+//!   print the header and switch lines, stop on `DryRun`, then start the chosen
+//!   command with the resolved environment.
+//! - `MUST` warn on every validation message and return
+//!   `Err(Enum::InvalidConfig)` before any child starts when validation reports
+//!   any problem (mechanism: `match ValidationErrors.is_empty()`).
+//! - `MUST` print the dry-run line and return `Ok(())` without starting a child
+//!   when `Argument.DryRun` is true (mechanism: `match Argument.DryRun`).
+//! - `MUST` use `Argument.Command` when non-empty, else `pnpm tauri dev` when
+//!   `RunConfig::IsDebug()` is true and `pnpm dev` otherwise (mechanism: the
+//!   `match` in `Determine`).
+//! - `MUST` give the child the resolved map plus `MAINTAIN_RUN_MODE=true`,
+//!   inherit stdin, stdout and stderr, and return `Err(Enum::ProcessStart)` on
+//!   a failed spawn or `Err(Enum::ProcessExit(Code))` on a non-zero exit
+//!   (mechanism: `Command::envs`/`.env`, `map_err`, `match Status.success()`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The header, the merged environment and the command that runs must not
-//! disagree. Keeping them in one function means the order of the four
-//! environment layers and the order of the printed lines are the code, not a
-//! convention.
+//! - Does not time out or kill the child; it waits for the child to exit.
+//! - Does not validate the environment itself; `Run::Environment::Validate`
+//!   owns the messages and any message stops the run.
+//! - Does not merge the environment itself; `Run::Environment::Resolve` owns
+//!   the four layers.
 //!
-//! ## What it refuses
-//!
-//! - A second validation: a failed environment stops before the child.
-//! - A guessed command: the caller's command wins, else the profile kind
-//!   decides.
-//! - An implicit environment: the child receives exactly the resolved map.
-//!
-//! Implementation detail: `Header`, `Determine`, `Execute` and `Watch` are
-//! the private steps `Fn` performs, and no other definition calls them.
+//! Implementation detail: `Header`, `Determine` and `Execute` are the private
+//! steps `Fn` performs, and `Watcher` is a private placeholder no entry calls.
 
 use std::{collections::HashMap, process::Stdio};
 
@@ -40,6 +47,12 @@ use crate::{
 };
 
 /// Resolve the environment, validate it, and run the development server.
+///
+/// # Errors
+///
+/// Returns `Enum::InvalidConfig` when environment validation reports any
+/// problem, `Enum::ProcessStart` when the command is empty or cannot be
+/// spawned, and `Enum::ProcessExit` when the child exits non-zero.
 pub fn Fn(Argument:&Argument) -> Type<()> {
 	let EnvironmentVariables = Resolve::Fn(
 		&Profile {
@@ -131,7 +144,8 @@ fn Header(Config:&RunConfig) {
 	Report::Detail(Word::Note, &[&format!("Watch mode: {}", WatchText)]);
 }
 
-/// The command a run executes: the caller's, else the profile kind's.
+/// The command a run executes: the caller's when non-empty, else `pnpm tauri
+/// dev` for a debug environment and `pnpm dev` otherwise.
 fn Determine(Config:&RunConfig) -> Vec<String> {
 	match Config.Command.is_empty() {
 		false => Config.Command.clone(),
@@ -153,6 +167,11 @@ fn Determine(Config:&RunConfig) -> Vec<String> {
 }
 
 /// Start the command with the resolved environment and report its exit.
+///
+/// # Errors
+///
+/// Returns `Enum::ProcessStart` when the command is empty or cannot be spawned,
+/// and `Enum::ProcessExit` with the code when it exits non-zero.
 fn Execute(
 	Command:&[String],
 
@@ -196,7 +215,8 @@ fn Execute(
 	}
 }
 
-/// Watch a set of directories for the changes a reload would follow.
+/// Report the directories a hot-reload watcher would watch; no watcher is
+/// started.
 fn Watcher(
 	WatchDirs:&[String],
 

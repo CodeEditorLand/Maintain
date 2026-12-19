@@ -1,26 +1,19 @@
 //! # Script::Action: the closed set of `Profile` operations
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The five actions the `Profile` script accepts: list every profile, show
-//! one, validate one, list the workbenches and list the features.
+//! - `Enum`: the five `Profile` actions: `List`, `Show`, `Validate`,
+//!   `Workbenches` and `Features`.
+//! - `MUST` accept only these five command words; an unknown word is a clap
+//!   parse error because there is no catch-all variant.
+//! - `MUST` expose every variant under its PascalCase `#[value(name)]`, so the
+//!   command surface matches the rest of `Maintain`.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The `Profile` script is the one script in this family that takes a
-//! second word. Naming the five as variants means the parser accepts
-//! exactly those words and the dispatcher matches them exhaustively
-//! instead of comparing strings, so a new action is one variant and one
-//! match arm the compiler insists on.
-//!
-//! ## What it refuses
-//!
-//! - A catch-all: there is no `Other`, so an unknown word is a parse error.
-//! - A second vocabulary: the dispatcher matches this enum, so the set is
-//!   stated once.
-//! - A lowercase command value: every variant states its `#[value(name)]`, so
-//!   the command surface is PascalCase like the rest of `Maintain`.
-//! - Behaviour: an action names what to print, never how.
+//! - Names what to print, never how: the `Profile` module owns the output.
+//! - Does not require a profile name: `Profile::Show` and `Profile::Validate`
+//!   refuse a missing one.
 
 use clap::ValueEnum;
 

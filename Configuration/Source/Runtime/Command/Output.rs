@@ -1,22 +1,20 @@
 //! # Runtime::Command::Output: the captured result of one command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The exit code and both streams of one finished external program.
+//! - `Struct`: the captured result of one finished command: `Code`, `Stdout`
+//!   and `Stderr`; `Code` is the exit code or `-1` when the process was
+//!   signalled.
+//! - `MUST NOT` interpret a non-zero code as an error (mechanism: the type has
+//!   no error variant and derives `Default`).
+//! - `MUST NOT` hold the command line (mechanism: the type has only three
+//!   fields).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Every program Land drives returns those three things, and keeping them
-//! together means a verb decides what a non-zero code means for its own
-//! work instead of the seam deciding for it.
-//!
-//! ## What it refuses
-//!
-//! - Interpretation: a non-zero code is a fact, not an error. `Command` in the
-//!   error enum means the program could not be started, nothing else.
-//! - Streaming: output is captured whole. A verb that needs a live stream uses
-//!   the streaming seam, not a flag on this type.
-//! - A command line: this type holds a result, never the program it ran.
+//! - Does not distinguish a signalled process from exit code `-1`.
+//! - Does not indicate truncation; callers capture the whole streams.
+//! - Does not carry the program name or arguments.
 
 /// The exit code and both streams of one finished command.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]

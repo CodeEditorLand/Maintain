@@ -1,14 +1,20 @@
-//! # Maintain::Test::Eliminate::Integration::BorrowInline
+//! # Maintain::Test::Eliminate::Integration::BorrowInline: borrows inline, method calls stay
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Integration test: a borrow initialiser (`&FOO`) is a plain reference and is
-//! inlined; a method-call initialiser (`Base.join(...)`) is kept
-//! (`BorrowInlined`, `BorrowOfInlineExprCompiles`).
+//! - `BorrowInlined`: assert `let X = &FOO; bar(X);` becomes `bar(&FOO);` and
+//!   compiles.
+//! - `BorrowOfInlineExprCompiles`: assert a method-call initialiser
+//!   (`Base.join("window1")`) is unchanged.
+//! - `MUST` inline a plain borrow initialiser (mechanism:
+//!   `assert_eliminates_and_compiles`).
+//! - `MUST` keep a method-call initialiser: it is not a plain name (mechanism:
+//!   `assert_unchanged`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: an assertion failure fails the test.
+//! - `BorrowOfInlineExprCompiles` does not compile its snippet; the assertion
+//!   is textual only.
 
 #![allow(
 	non_snake_case,
@@ -19,6 +25,7 @@
 	unused_variables
 )]
 
+/// Assert a plain borrow initialiser is inlined and the result compiles.
 #[test]
 fn BorrowInlined() {
 	super::assert_eliminates_and_compiles(
@@ -29,6 +36,7 @@ fn BorrowInlined() {
 	);
 }
 
+/// Assert a method-call initialiser is unchanged.
 #[test]
 fn BorrowOfInlineExprCompiles() {
 	super::assert_unchanged(

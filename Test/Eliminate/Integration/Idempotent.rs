@@ -1,16 +1,22 @@
-//! # Maintain::Test::Eliminate::Integration::Idempotent
+//! # Maintain::Test::Eliminate::Integration::Idempotent: a second pass is a no-op
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Integration test: running the transform twice produces no further change
-//! and the first-pass output compiles (`Idempotent`).
+//! - `Idempotent`: assert the first pass changes `fn f() -> i32 { let X = 5i32;
+//!   X }`, the second pass returns `None`, and the first-pass output compiles.
+//! - `MUST` produce no further change on its own output (mechanism:
+//!   `assert!(Second.is_none())`).
+//! - Refuses a first pass that makes no change (mechanism: `.expect(...)`
+//!   panics).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: an assertion failure fails the test.
+//! - Does not compile the second-pass input separately; only the first-pass
+//!   output is compiled.
 
 use Maintain::Eliminate::{Options, Transform};
 
+/// Assert the transform is idempotent and its first-pass output compiles.
 #[test]
 fn Idempotent() {
 	let ResolvedOptions = Options::Struct::Default();

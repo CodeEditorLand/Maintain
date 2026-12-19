@@ -1,16 +1,28 @@
 //! # Maintain::Test::Eliminate::Integration: Eliminate integration test suite
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Declares one sub-module per test group under `Integration/`; each asserts
-//! the transformed output equals the expected string and compiles the
-//! transformed snippet with `rustc --edition=2024 --crate-type=lib` (skipped
-//! with `SKIP_COMPILE=1`), so output is valid Rust, not only AST-equal.
+//! - Declares one sub-module per test group under `Integration/`; each asserts
+//!   the transformed output equals the expected string and compiles the
+//!   transformed snippet with `rustc --edition=2024 --crate-type=lib` (skipped
+//!   with `SKIP_COMPILE=1`), so output is valid Rust, not only AST-equal.
+//! - `transform(Source:&str) -> String`: run `Transform::Preserve::Fn` with
+//!   default options and normalise the output, falling back to the normalised
+//!   original when no transformation was applied.
+//! - `Compile(Code:&str, Label:&str)`: compile `Code` and panic on failure
+//!   unless `SKIP_COMPILE=1`.
+//! - Refuses a snippet that fails to compile or diverges from the expected
+//!   string (mechanism: `assert_eq!` and the `panic!` in `Compile`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A snippet that fails to compile or diverges from the expected string: the
-//!   test fails.
+//! - Does not run the compile step without `rustc` in `PATH` unless
+//!   `SKIP_COMPILE=1`.
+//! - Keeps the scratch directory when compilation fails, so the source rustc
+//!   saw survives the panic.
+//!
+//! Test harness: Integration declares the test sub-modules and the shared
+//! transform and compile helpers.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -37,9 +49,8 @@ use Maintain::Eliminate::{Options, Transform};
 // Sub-module declarations - one file per test or closely related test group
 // ---------------------------------------------------------------------------
 
-// When Integration.rs is the test-crate root, Rust resolves plain `mod X;`
-// as a sibling file (tests/Eliminate/X.rs).  Use explicit `#[path]` to point
-// into the Integration/ subdirectory instead.
+// `#[path]` entries are relative to this file's directory (`Test/Eliminate/`),
+// where `Integration/` holds the sub-module files.
 #[path = "Integration/BinaryParens.rs"]
 mod BinaryParens;
 
@@ -110,6 +121,8 @@ pub fn transform(Source:&str) -> String {
 	transform_with(Source, Options::Struct::Default())
 }
 
+/// Run the transform with explicit options and return the normalised output,
+/// falling back to the normalised original when no change was applied.
 pub fn transform_with(Source:&str, ResolvedOptions:Options::Struct) -> String {
 	let Out = Transform::Preserve::Fn(Source, &ResolvedOptions)
 		.expect("transform failed");
@@ -159,6 +172,7 @@ pub fn assert_unchanged(Input:&str) {
 struct ScratchDir(std::path::PathBuf);
 
 impl ScratchDir {
+	/// Create a fresh scratch directory tagged with `Label`.
 	fn New(Label:&str) -> Self {
 		use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -180,6 +194,7 @@ impl ScratchDir {
 		Self(At)
 	}
 
+	/// The directory path this guard owns.
 	fn At(&self) -> &std::path::Path { &self.0 }
 }
 

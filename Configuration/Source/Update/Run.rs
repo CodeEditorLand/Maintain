@@ -1,34 +1,26 @@
 //! # Update::Run: the `Update` verb, one intent over the whole tree
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The dispatcher: one operation, the root, the policy, the ecosystem
-//! filter, and the two flags every operation honours.
+//! - `Fn(LandRoot, Resolved, Operation, Ecosystem, DryRun, Install) ->
+//!   Type<()>`: dispatch one `Verb::Enum` to its operation; `Plan` prints only,
+//!   `Apply`/`Install`/`Pin` print then apply unless `DryRun`.
+//! - `MUST` resolve manifests only through `Policy::Scope::Discover` for the
+//!   four plan-carrying operations (mechanism: `Build` is called only from
+//!   `Print` and `Carry`).
+//! - `MUST NOT` run a program under `DryRun` (mechanism: `Carry` matches
+//!   `DryRun` before `Apply::Fn`; `Tool::Fn` and `Verify::Fn` receive
+//!   `DryRun`).
+//! - Refuses a discovery, plan, apply, tool or verify failure (mechanism:
+//!   `Type` `Result` propagated by `?`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Seven operations ask seven different questions about the same tree, and
-//! every one of them needs the same three things: the root, the policy and -
-//! except for the two that never look at a manifest - the scoped list of
-//! manifests. Putting the dispatch in one place means `--DryRun` is honoured
-//! once for every operation instead of being re-implemented per operation,
-//! and it means a new operation is one arm the compiler insists on rather
-//! than a second entry point.
-//!
-//! The manifest list is resolved only by the operations that read one, so
-//! `Update Tools` and `Update Verify` never open a repository index and never
-//! fail because one cannot be opened.
-//!
-//! ## What it refuses
-//!
-//! - Its own root: the caller resolves it, so every operation reads the same
-//!   root.
-//! - A private discovery: the manifests come from `Policy::Scope`, never from a
-//!   second enumeration here.
-//! - A dry run that runs: every arm that would change something prints the plan
-//!   and stops when `--DryRun` is set.
-//! - A second spawn site: the arms reach programs through their own modules,
-//!   which reach `Runtime::Command`.
+//! - Does not resolve `LandRoot`; the caller resolves it so every operation
+//!   reads the same root.
+//! - Does not own discovery, planning, rendering or command execution; those
+//!   live in the operation modules.
+//! - `Scopes` goes through `Policy::Scope::Show` directly, not `Plan`.
 //!
 //! Implementation detail: `Print`, `Carry` and `Build` are used by `Fn`
 //! alone, and each names one way an operation reaches a plan.

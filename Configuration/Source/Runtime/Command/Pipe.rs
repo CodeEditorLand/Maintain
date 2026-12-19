@@ -1,23 +1,29 @@
 //! # Runtime::Command::Pipe: run a program with text on standard input
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The filtered seam: start one program with a list of arguments in one
-//! directory, write the given text to its standard input, close the pipe,
-//! and return its exit code and both streams.
+//! - `Fn(Program:&str, Args:&[&str], Cwd:&Path, Input:&str) -> Type<Struct>`:
+//!   spawn `Program` with `Args` in `Cwd`, write `Input` to its standard input
+//!   and close the pipe, then wait and return the exit code and both captured
+//!   streams.
+//! - `MUST` close standard input after writing `Input` so the child sees end of
+//!   input (mechanism: `Child.stdin.take()` drops the handle at the end of its
+//!   arm).
+//! - `MUST` capture stdout and stderr whole as UTF-8 with lossy replacement
+//!   (mechanism: `wait_with_output()` and `String::from_utf8_lossy`).
+//! - `MUST` return `Err(Enum::Command)` only when the program cannot be
+//!   spawned; a non-zero exit is returned as `Code` (mechanism: `map_err` on
+//!   `spawn`, `Result` and `Output::Struct`).
+//! - `MUST` propagate an I/O failure while writing input or waiting as
+//!   `Enum::IO` (mechanism: `?` and `#[from] io::Error`).
+//! - Refuses a shell: arguments are a list (mechanism:
+//!   `std::process::Command::args`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A formatter that reads source text from standard input and writes the
-//! formatted text to standard output cannot be reached through `Run`, which
-//! closes standard input. Keeping the pipe here means the same process seam
-//! owns both forms, and a verb still never spawns a program itself.
-//!
-//! ## What it refuses
-//!
-//! - A shell: the arguments are a list.
-//! - An inherited stream: both output streams are captured whole.
-//! - A non-zero exit as an error: only a program that will not start is.
+//! - Does not stream output; both streams are buffered whole after exit.
+//! - Does not bound `Input` or output size.
+//! - Does not enforce a deadline; a child that never exits blocks the call.
 
 use std::{io::Write, path::Path, process::Stdio};
 
@@ -27,6 +33,11 @@ use crate::Runtime::{
 };
 
 /// Run a program with `Input` on standard input and capture the result.
+///
+/// # Errors
+///
+/// Returns `Enum::Command` when the program cannot be started, and `Enum::IO`
+/// when writing to standard input or waiting for the child fails.
 pub fn Fn(Program:&str, Args:&[&str], Cwd:&Path, Input:&str) -> Type<Struct> {
 	let mut Child = std::process::Command::new(Program)
 		.args(Args)

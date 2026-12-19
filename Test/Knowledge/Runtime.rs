@@ -1,21 +1,19 @@
-//! # Derive::Runtime: the pinned runtime is not the acquired runtime
+//! # Maintain::Test::Knowledge::Runtime: the pinned runtime is not the acquired runtime
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads SideCar's real `Cache.json` and resolves the upstream's declared Node
-//! version against it.
+//! - `Extract::Fn(<Text>, "Cache.json")`: finds an `aarch64-apple-darwin` entry
+//!   for major 24.
+//! - `Resolve::Fn(<Entries>, "24.22.3", "aarch64-apple-darwin")`: reports not
+//!   satisfied with actual `24.23.0`; resolving `24.23.0` is satisfied.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! This is the R23 finding as an executable check. The cache holds a newer
-//! patch under the same major directory, so "Node 24 is vendored" is true while
-//! "Node 24.22.3 is vendored" is false - and only a resolution can tell the two
-//! apart.
+//! - Reads the pinned SideCar cache only; asserts one architecture and one
+//!   major version.
 //!
-//! ## What it refuses
-//!
-//! - A fixture cache: the file read is the one the vendoring run wrote.
-//! - A directory listing: majors are not versions.
+//! Because: the cache holds a newer patch under the same major, and only a
+//! resolution distinguishes "Node 24" from "Node 24.22.3".
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

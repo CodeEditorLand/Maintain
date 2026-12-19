@@ -1,16 +1,18 @@
 //! # Maintain::Test::Assembly: Element assembly declaration test
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tests for `Maintain::Assembly` (the Maintain `Composite::Assembly`
-//! declaration) via `Connective::Element_Assembly_Test!`: `Assembly::Graph`
-//! must fold and validate, and the declaration must pass `Check` with every
-//! material carrying an address.
+//! - `Connective::Element_Assembly_Test!(Maintain, "Maintain")`: expand the
+//!   tests that `Maintain::Assembly::Graph` folds and validates, and that the
+//!   declaration passes `Check` with every material carrying an address.
+//! - Refuses a graph that fails to fold or a declaration with an unaddressed
+//!   material (mechanism: the macro-generated test panics on failure).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A graph that fails to fold or a declaration with an unaddressed material:
-//!   the macro-generated test fails.
+//! - Nothing at this level: the macro supplies every test.
+//!
+//! Test harness: `Connective::Element_Assembly_Test!` expands the only test.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

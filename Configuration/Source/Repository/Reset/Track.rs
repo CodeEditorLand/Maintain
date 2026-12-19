@@ -1,22 +1,21 @@
 //! # Repository::Reset::Track: point the branch at its fork upstream
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The upstream write that makes `Name` track `Source/Name` after a reset.
+//! - `Fn(Handle:&git2::Repository, Name:&str)`: set the upstream of local
+//!   branch `Name` to `Source/<Name>`.
+//! - `MUST NOT` return an error; a missing branch returns and a refused write
+//!   is warned (mechanism: `Take_Ok_Or` -> `return`, `match` ->
+//!   `Report::Warn`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A reset moves the local branch onto the parent tip; the branch it is
-//! published as is the fork's. Naming that upstream is what lets a later
-//! `git pull` read the copy the tree actually consumes.
+//! - Does not check that `Source/<Name>` exists on the `Source` remote;
+//!   `set_upstream` records the ref name only.
 //!
-//! ## What it refuses
-//!
-//! - A branch that does not exist locally: returns, because there is no branch
-//!   to point at an upstream.
-//! - A refused upstream write: reported, not fatal.
-//!
-//! Implementation detail: `Fn` is the only function here.
+//! Because: a reset moves the local branch onto the parent tip while the
+//! branch is published on the fork, so `Source/<Name>` is the copy the tree
+//! pulls from.
 
 use Evidential::Word;
 

@@ -1,23 +1,14 @@
 //! # Run::Environment: the run's environment
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The four-layer environment merge, the validator, and the queries a run
-//! asks of the result: the workbench, the debug flag, the hot-reload and
-//! watch switches, the display rendering and the run-variable filter.
+//! - `Debug::Fn`, `Filter::Fn`, `Format::Fn`, `HotReload::Fn`, `Resolve::Fn`,
+//!   `Validate::Fn`, `Watch::Fn` and `Workbench::Fn` expose the environment
+//!   merge and its queries.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A run's environment is assembled from the template, the shell, the
-//! profile and the command line, in that order, and every reader of the
-//! result must agree about the order. One context means the merge and its
-//! queries sit together and the order is stated once.
-//!
-//! ## What it refuses
-//!
-//! - A second merge: the order is the code.
-//! - A renamed variable: every literal is the shipped name.
-//! - A silent default: the template layer supplies every default a run has.
+//! - Nothing at this level: declaration file; each child owns its contract.
 //!
 //! Schema index: `Environment` declares the run's environment surface.
 

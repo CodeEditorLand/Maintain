@@ -1,12 +1,13 @@
 //! # Run::Fallback::DefaultDevServerPort: the development-server port
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The port a development server listens on unless a caller states one.
+//! - `Const`: `3000u16`, the port a development server listens on unless a
+//!   caller states one.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A derived spelling: the value is the shipped literal.
+//! - Does not bind or validate the port.
 
 /// The port a development server listens on.
 pub const Const:u16 = 3000;

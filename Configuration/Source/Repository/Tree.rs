@@ -1,26 +1,31 @@
 //! # Repository::Tree: the repositories of one tree, root first
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The walk: the repository that owns the root, then every initialised
-//! submodule it declares, then every submodule those declare.
+//! - `Fn(Root:&Path) -> Type<Vec<Repository::Struct>>`: breadth-first walk of
+//!   the repository owning `Root`, then every initialised submodule it
+//!   declares, then every submodule those declare, up to depth `Cap`.
+//! - `MUST` visit each resolved work tree once (mechanism: `BTreeSet` on
+//!   `Opened.Path`, the canonical work tree).
+//! - `MUST` stop descending past `Cap` (8) levels (mechanism: `if Depth >= Cap
+//!   { continue; }`).
+//! - `MUST NOT` follow a submodule whose `Initialised` is false (mechanism: `if
+//!   Each.Initialised`).
+//! - Refuses the root's open failure as `Enum::Git` (mechanism:
+//!   `Take_Ok_Unless` with `Depth > 0` false -> `return Err`).
+//! - Refuses a submodule-list read failure as `Enum::Git` (mechanism: `?` on
+//!   `Submodules::Fn`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Every repository verb runs over the same set. Defining that set once
-//! means `Status`, `Hooks`, `Sync` and the rest cannot disagree about what
-//! the tree contains, and a new verb gets the walk without restating it.
+//! - Does not report a nested submodule that cannot be opened; it is skipped
+//!   (mechanism: `Take_Ok_Unless` with `Depth > 0` -> `continue`).
+//! - Does not fail when `Root` is not a directory; it returns an empty list.
+//! - Does not follow a declared but absent submodule; `Submodules` reports it.
+//! - Does not order the result by path; it is breadth-first discovery order.
 //!
-//! ## What it refuses
-//!
-//! - A cycle: a submodule that points back at an ancestor is visited once,
-//!   because the guard is the resolved work tree, not the spelling.
-//! - An unbounded descent: the walk stops after a fixed depth, so a
-//!   pathological layout cannot become an endless one.
-//! - A declared but absent submodule: a submodule with no repository of its
-//!   own, or one whose repository cannot be opened, is reported by `Submodules`
-//!   and skipped here, because there is nothing to open. Only the root's
-//!   failure ends the pass.
+//! Because: every repository verb runs over the same set, so the walk is
+//! defined once and no two verbs disagree about what the tree contains.
 //!
 //! Implementation detail: `Cap` is used by `Fn` alone.
 
@@ -35,6 +40,11 @@ use crate::Runtime::Error::Result::Type;
 const Cap:usize = 8;
 
 /// Every repository of the tree rooted at `Root`, the root first.
+///
+/// # Errors
+///
+/// Returns `Enum::Git` when the root cannot be opened or a repository's
+/// submodule list cannot be read.
 pub fn Fn(Root:&Path) -> Type<Vec<crate::Repository::Struct>> {
 	let mut Seen:BTreeSet<PathBuf> = BTreeSet::new();
 

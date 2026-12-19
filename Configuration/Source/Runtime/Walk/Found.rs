@@ -1,29 +1,25 @@
 //! # Walk::Found: what one walk returned
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The paths the visitor kept, how many entries were scanned, and how long the
-//! walk took.
+//! - `Struct`: the kept `Paths`, the count of reached entries `Scanned` and the
+//!   walk's `Elapsed` time.
+//! - `MUST` count every entry the walk reached in `Scanned`, including the ones
+//!   the visitor refused (mechanism: `Walk::Fn` increments the counter for
+//!   every entry).
+//! - `MUST` hold `Paths` sorted and de-duplicated (mechanism: `Walk::Fn` sorts
+//!   and dedups before it builds the value).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A pass that reports its own cost needs the three facts together, and a
-//! caller that only wants paths reads one field. Returning them as one value
-//! means the walk and its caller cannot disagree about which run the numbers
-//! describe.
-//!
-//! ## What it refuses
-//!
-//! - A filtered count: `Scanned` counts every entry the walk reached, including
-//!   the ones the visitor refused.
-//! - A hidden order: when the caller asked for a sorted answer, `Paths` is
-//!   sorted and de-duplicated before it is returned.
+//! - Does not record the refused paths or why the visitor refused them.
+//! - Does not guarantee that `Scanned` equals the number of paths kept.
 
 use std::{path::PathBuf, time::Duration};
 
 /// One finished walk.
 pub struct Struct {
-	/// The paths the visitor kept, sorted when the caller asked.
+	/// The paths the visitor kept, sorted and de-duplicated.
 	pub Paths:Vec<PathBuf>,
 
 	/// How many entries the walk reached.

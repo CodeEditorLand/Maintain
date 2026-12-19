@@ -1,33 +1,32 @@
 //! # Repository::Submodules: what one repository declares as a submodule
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Every submodule one repository declares, read from the committed
-//! `.gitmodules`, each with its path, URL, ignore rule and whether a
-//! repository exists on disk.
+//! - `Fn(Target:&Repository::Struct) -> Type<Vec<Submodule::Struct>>`: read the
+//!   committed `.gitmodules`, return every declared submodule with its path,
+//!   URL, ignore rule and whether `<Path>/.git` exists, sorted by name.
+//! - `MUST` read the declaration as a file, not through libgit2's submodule
+//!   enumeration (mechanism: `git2::Config::open` on `.gitmodules`; nothing
+//!   opens the object database).
+//! - `MUST` report a declared submodule with no repository on disk as
+//!   `Initialised: false` rather than failing (mechanism: the `.git` existence
+//!   check).
+//! - `MUST` skip a section with no `path` key (mechanism: `get_string` `Err` ->
+//!   `continue`).
+//! - Refuses an unreadable `.gitmodules` entry list as `Enum::Git` (mechanism:
+//!   `Result` via `map_err` and `?`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `.gitmodules` is committed and the repository configuration is not, so the
-//! two can disagree: a clone carries the declaration and none of the local
-//! state that makes it real. Reading the declaration and checking the work tree
-//! means a verb can say which submodules exist on disk and which are only
-//! declared, instead of failing the moment one has never been initialised.
+//! - Does not report a missing or unopenable `.gitmodules`; it returns an empty
+//!   list (mechanism: `Read` returns `None`).
+//! - Does not validate a URL; a missing `url` key yields an empty string.
+//! - Does not read the gitlink commit or check the remote.
+//! - Does not report an entry whose name is not valid UTF-8; it is skipped.
 //!
-//! The declaration is read as a file, not through libgit2's submodule
-//! enumeration. That enumeration resolves each submodule's gitlink by
-//! abbreviated object id, and a loose object database answers an abbreviated id
-//! with one `access` per candidate object - so on this tree it was the whole
-//! cost of every verb that walks the repositories, for three facts the file
-//! already states.
-//!
-//! ## What it refuses
-//!
-//! - A failure for an uninitialised submodule: it is reported as declared and
-//!   not initialised, which is the fact a person needs to act on.
-//! - A guessed name: a section without a `path` is skipped rather than reported
-//!   under an empty one.
-//! - An object lookup: nothing here opens the object database.
+//! Because: the declaration is a file whose keys answer three facts, and
+//! libgit2's enumeration resolved every submodule's gitlink through the object
+//! database at a cost the file does not have.
 //!
 //! Implementation detail: `Read` is used by `Fn` alone.
 
@@ -36,6 +35,11 @@ use std::path::{Path, PathBuf};
 use crate::Runtime::Error::{Enum, Result::Type};
 
 /// The submodules one repository declares, initialised or not.
+///
+/// # Errors
+///
+/// Returns `Enum::Git` when the `.gitmodules` entries cannot be listed or
+/// iterated.
 pub fn Fn(
 	Target:&crate::Repository::Struct,
 ) -> Type<Vec<crate::Repository::Submodule::Struct>> {

@@ -1,14 +1,22 @@
-//! # Maintain::Test::Eliminate::Integration::MtimeChain
+//! # Maintain::Test::Eliminate::Integration::MtimeChain: method-chain and multi-use expressions stay unchanged
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Integration test: a method-chain initialiser is kept - a method call is not
-//! a plain name (`MtimeChainIntoStructField`); a multi-use value is kept with
-//! nothing inlined (`MultiUseDataKept`).
+//! - `assert_unchanged(<Input>)`: the Eliminate transform returns no
+//!   replacement for a `let` bound to a method chain used as a struct field.
+//! - `assert_unchanged_and_compiles(<Input>, <Preamble>, <Label>)`: the
+//!   transform leaves the struct-literal snippet unchanged and it compiles.
+//! - `MUST` keep the `MtimeChainIntoStructField` and `MultiUseDataKept`
+//!   snippets unchanged because neither initialiser is a plain name.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
+//! - Proves only these two snippets; the compile step is skipped when
+//!   `SKIP_COMPILE=1`.
 //! - Nothing at this level: an assertion failure fails the test.
+//!
+//! Test harness: the two test functions share the Eliminate transform
+//! fixture.
 
 #![allow(
 	non_snake_case,
@@ -19,6 +27,8 @@
 	unused_variables
 )]
 
+/// Assert a `let` bound to a method chain used in a struct literal is
+/// unchanged.
 #[test]
 fn MtimeChainIntoStructField() {
 	super::assert_unchanged(
@@ -37,7 +47,8 @@ fn MtimeChainIntoStructField() {
 	);
 }
 
-/// `Metadata` is multi-use (count + is_file + mtime chain); nothing is inlined.
+/// Assert a struct literal with three iterator chains is unchanged and
+/// compiles.
 #[test]
 fn MultiUseDataKept() {
 	super::assert_unchanged_and_compiles(

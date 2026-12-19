@@ -1,12 +1,13 @@
 //! # Run::Fallback::LogFile: the run log file
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The path a run writes its log to when it writes one.
+//! - `Const`: `"Target/run.log"`, the path a run writes its log to when it
+//!   writes one.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A derived spelling: the value is the shipped literal.
+//! - Does not create the file or its directory.
 
 /// The file a run logs to.
 pub const Const:&str = "Target/run.log";

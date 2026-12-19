@@ -1,12 +1,13 @@
 //! # Run::Fallback::ConfigFile: the configuration file a run reads
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The path of the configuration a run reads when `--Config` is absent.
+//! - `Const`: `".vscode/land-config.json"`, the configuration file a run reads
+//!   when `--Config` is absent.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A derived spelling: the value is the shipped literal.
+//! - Does not read or parse the file; callers open the literal path.
 
 /// The configuration file a run reads.
 pub const Const:&str = ".vscode/land-config.json";

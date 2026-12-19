@@ -1,12 +1,12 @@
 //! # Run::Fallback::BundleEnvironmentVariable: the bundle flavour switch
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The variable that turns on the bundle flavour of a run.
+//! - `Const`: `"Bundle"`, the variable enabling the bundle flavour.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A derived spelling: the value is the shipped literal.
+//! - Does not read or validate the variable; callers read the literal.
 
 /// The variable enabling the bundle flavour.
 pub const Const:&str = "Bundle";

@@ -1,14 +1,17 @@
 //! # Run::Environment::Workbench: the enabled workbench
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The name of the first workbench flag that is on, in the fixed order
-//! declared by `Names` (`Browser`, `Wind`, `Mountain`, `Electron`).
+//! - `Fn(Environment:&HashMap<String, String>) -> Option<String>`: the name of
+//!   the first entry in `Names` whose value is `"true"`.
+//! - `MUST` apply the fixed `Names` order: `Browser`, `Wind`, `Mountain`,
+//!   `Electron`.
+//! - `Names`: the workbench flag names in precedence order.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second order: the list is the order.
-//! - A truthy value: only `true` turns a workbench on.
+//! - Treats any value other than `"true"` as disabled.
+//! - Does not derive workbench names from profiles or configuration.
 
 use std::collections::HashMap;
 

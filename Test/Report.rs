@@ -1,13 +1,16 @@
-//! # Maintain::Test::Report
+//! # Maintain::Test::Report: dev telemetry capture drains back
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tests for `Runtime::Report`'s dev telemetry capture: a record captured
-//! through `Report::Capture` is drained back once by `Report::Drained`, with
-//! its word and fields intact (`Report_Capture_Drains`).
+//! - `Report::Capture(<Word>, <Fields>)`: queues a telemetry record with the
+//!   given word and fields.
+//! - `Report::Drained() -> Vec<...>`: returns the queued records; after an
+//!   initial drain, a captured `Note` with field `["one"]` is returned intact.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
+//! - Asserts one record and one drain; it does not test multiple queued
+//!   records, concurrent capture, or that a second drain is empty.
 //! - Nothing at this level: an assertion failure fails the test.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -32,6 +35,8 @@
 use Maintain::Runtime::Report;
 use Evidential::Word;
 
+/// Assert a captured `Note` record drains back with its word and one field
+/// intact.
 #[test]
 fn Report_Capture_Drains() {
 	let _ = Report::Drained();

@@ -1,23 +1,23 @@
 //! # Repository::URL: the one GitHub spelling this tree uses
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The relation between a remote URL as it was written and the canonical
-//! `ssh://git@github.com/<owner>/<repo>.git` spelling.
+//! - `Schema index:` declares the URL relation: `Normalise` rewrites any GitHub
+//!   URL form to the canonical `ssh://git@github.com/<owner>/<repo>.git`
+//!   spelling and `Slug` extracts the `owner/repository` pair of the `Source`
+//!   remote.
+//! - `MUST` classify every GitHub URL the same way whichever verb reads it
+//!   (mechanism: `Normalise::Fn` is the one rewrite).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `Configure` and `Transport` both rewrite GitHub remotes, and before this
-//! relation each carried its own copy of the rule: one accepted the scp,
-//! https and ssh forms, the other only https. One definition means a URL is
-//! classified the same way whichever verb reads it.
+//! - Nothing at this level: declaration file; `Normalise` and `Slug` own the
+//!   URL rules.
+//! - Does not handle a non-GitHub URL: `Normalise::Fn` returns `None` and the
+//!   caller decides.
 //!
-//! ## What it refuses
-//!
-//! - A non-GitHub URL: `Normalise` returns `None`, so the caller decides
-//!   whether to keep it or report it.
-//!
-//! Schema index: `URL` declares the relation and its child.
+//! Because: `Configure` and `Transport` both rewrite GitHub remotes, and one
+//! rule means they agree about what "already correct" means.
 
 pub mod Normalise;
 

@@ -1,27 +1,23 @@
 //! # Runtime: the error type, the process seam and the root resolver
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The three facts every verb shares: how a failure is spelled, how an
-//! external program is started, and which directory the Land root is.
+//! - `Schema index:` declares the runtime surface: `Command` (the process
+//!   seam), `Error` (the failure enum and `Result::Type`), `Pool` (the parallel
+//!   executors), `Report` (the record vocabulary and printing helpers), `Root`
+//!   (the Land root resolver), `Project` (the generated-file write) and `Walk`
+//!   (the directory walk).
+//! - `MUST NOT` define a runtime value at this level; each child owns its own
+//!   contract (mechanism: this file contains only module declarations).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A verb that invents its own error type, spawns its own child, or guesses
-//! a relative path is a verb nobody can audit. Keeping all three here means
-//! the process seam is one place to instrument and the root is resolved
-//! once.
+//! - Nothing at this level: declaration file; each child owns its contract.
+//! - Does not enforce a single spawn site: `Run::Process::Orchestrate` starts
+//!   the development child directly with `std::process::Command`.
 //!
-//! ## What it refuses
-//!
-//! - A second spawn site: every external program goes through
-//!   `Runtime::Command`.
-//! - A second error type: a verb returns `Runtime::Error::Result::Type`.
-//! - A working-directory assumption: `Runtime::Root::Resolve` finds the
-//!   directory that owns `Policy.json`.
-//!
-//! Schema index: `Runtime` declares the error type, the process seam and the
-//! root resolver.
+//! Schema index: `Runtime` declares the runtime modules and owns no
+//! definition.
 
 pub mod Command;
 

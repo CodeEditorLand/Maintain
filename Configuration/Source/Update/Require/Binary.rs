@@ -1,29 +1,20 @@
 //! # Update::Require::Binary: one program the pass needs, and its proof
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One inventory entry: the name a maintainer knows the program by, why the
-//! pass cannot run without it, the command that proves it is there, and the
-//! installer each platform uses.
+//! - `Struct`: one program the update pass needs: `Name`, `Why`, `Probe` and
+//!   per-platform `Installers`.
+//! - `MUST` keep `Probe` a program plus arguments, never a command line
+//!   (mechanism: `Vec<String>`).
+//! - `MUST` default `Installers` to empty when absent (mechanism:
+//!   `#[serde(default)]`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A binary entry answers three questions at once, and every one of them is
-//! data: what the program is called, why the pass cannot run without it, and
-//! which command proves it is there. `Probe` is both the presence check and
-//! the version report, so a maintainer who asks why a machine fails gets the
-//! same command the pass ran.
-//!
-//! The installer is keyed by platform because the way a program is
-//! installed is the one thing that genuinely differs between macOS, Linux
-//! and Windows; an empty command means "install this by hand" and the entry
-//! says so.
-//!
-//! ## What it refuses
-//!
-//! - A version: a program reports its own, so the entry never pins one.
-//! - A shell: the probe is a program and its arguments, never a command line.
-//! - A silent absence: an installer that is empty is printed as a manual step.
+//! - Does not pin a version; the program reports its own.
+//! - Does not interpret `Installers` or run `Probe`; the caller does.
+//! - Nothing at this level: declaration file; `Update::Require::Status` and the
+//!   caller own probing and install reporting.
 
 use bbtree::unsync::BBTreeMap;
 use serde::{Deserialize, Serialize};

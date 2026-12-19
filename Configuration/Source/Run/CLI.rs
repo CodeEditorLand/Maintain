@@ -1,29 +1,32 @@
 //! # Run::CLI: the configuration-driven run
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one driver of `Maintain Run`: it loads the configuration, then
-//! dispatches to the five subcommands, resolves a profile's environment,
-//! prints what a dry run would do, and starts the development command with
-//! that environment.
+//! - `Fn(Argument:&Struct, Subcommand:Option<Verb>) -> Type<()>`: load the
+//!   configuration, dispatch a subcommand when one is given, otherwise run
+//!   `Argument.Profile`; refuse when neither is given.
+//! - `MUST` resolve the environment once through `Dual`, then apply explicit
+//!   flag overrides through `Overrides`.
+//! - `MUST` stop before the child process when `DryRun` is true.
+//! - Refuses a missing or unreadable configuration file when
+//!   `Configuration::Load::Fn` fails (mechanism: `Result` mapped to
+//!   `Enum::Refused`).
+//! - Refuses an unknown profile name in `Run`, `Show`, `Validate` and `Resolve`
+//!   when `Config.Profiles.get` returns `None` (mechanism: `match` returning
+//!   `Enum::Refused`).
+//! - `MUST NOT` rename the printed header or the resolved-environment summary;
+//!   they are the output contract.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A profile is a named set of run decisions, and the driver is what turns
-//! those decisions into one child process. Keeping the whole path in one
-//! file means the printed header, the merged environment and the command
-//! that runs cannot disagree about what was resolved.
-//!
-//! ## What it refuses
-//!
-//! - A second resolution: the environment is merged once, then applied.
-//! - A run that ignores `--DryRun`: a dry run stops before the child.
-//! - A renamed printed line: the header and the summary are the contract.
+//! - Does not write or migrate the configuration file.
+//! - `List` omits profiles whose names start with neither `debug` nor
+//!   `production`, `release` or `web`.
 //!
 //! Implementation detail: `Dispatch`, `Run`, `List`, `Show`, `Validate`,
 //! `Resolve`, `Header`, `Print`, `Alias`, `Dual`, `Relevant`, `Overrides`
-//! and `Execute` are the private steps `Fn` performs, and no other
-//! definition calls them.
+//! and `Execute` are the private steps of the run, called only from this
+//! file.
 
 use std::{collections::HashMap, path::PathBuf};
 

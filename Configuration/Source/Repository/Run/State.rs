@@ -1,21 +1,19 @@
 //! # Repository::Run::State: the word a report uses for a submodule
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one lowercase word each submodule prints: `initialised` when its
-//! repository is on disk, `declared` when only `.gitmodules` names it.
+//! - `Fn(Initialised:bool) -> &'static str`: return `initialised` when true and
+//!   `declared` when false.
+//! - `MUST` return one of the two words (mechanism: exhaustive `match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The distinction is the reason `Submodules` carries a boolean at all;
-//! naming it once keeps the status block and any later reader saying the
-//! same word.
+//! - Does not distinguish any other state; a submodule is either initialised or
+//!   declared.
 //!
-//! ## What it refuses
-//!
-//! - A third state: a submodule is either initialised or declared.
-//!
-//! Implementation detail: `Fn` is the only function here.
+//! Because: `Submodules` carries the boolean precisely to keep the declaration
+//! and the checkout apart, and one word keeps every reader saying the same
+//! thing.
 
 /// The word a report uses for a submodule's presence on disk.
 pub fn Fn(Initialised:bool) -> &'static str {

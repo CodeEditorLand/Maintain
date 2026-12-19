@@ -1,37 +1,48 @@
-//! # Runtime::Pool: the two executors every parallel pass shares
+//! # Runtime::Pool: the executors every parallel pass shares
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Two executors over the same contract: a slice of work, a closure, and a
-//! result in the input's order. `Fn` runs CPU and file work on rayon's
-//! work-stealing pool; `Async` runs blocking work - a child process, a git
-//! call - on the tokio runtime with one `spawn_blocking` per item.
+//! - `Fn(Items:&[Item], Work:Work) -> Type<Vec<Out>>`: run CPU or file work on
+//!   the rayon pool, preserving input order and returning the first error in
+//!   input order.
+//! - `Each(Items:&[Item], Work:Work) -> Result<Vec<Out>, Cause>`: the same
+//!   ordered executor for a work closure with its own error type.
+//! - `Async(Items:Vec<Item>, Work:Arc<Work>) -> Type<Vec<Out>>`: run blocking
+//!   work on the tokio blocking pool with `Limit()` workers.
+//! - `Within(Items:Vec<Item>, Work:Arc<Work>, Workers:usize) ->
+//!   Type<Vec<Out>>`: run blocking work on at most `Workers` workers, clamped
+//!   to at least one and at most `Items.len()`, preserving input order.
+//! - `Workers() -> usize`: the worker limit: `MAINTAIN_WORKERS` when it parses
+//!   to a positive integer, else the machine's available parallelism, else 1.
+//! - `MUST` preserve input order in every returned `Vec` (mechanism: ordered
+//!   `collect` in `Fn`/`Each` and index-addressed `Slots` in `Within`).
+//! - `MUST` report an error after the workers join rather than drop it;
+//!   `Fn`/`Each` return the first failure in input order and `Within` returns a
+//!   failure recorded in `Failure` (mechanism: `Result` and the `Failure`
+//!   mutex).
+//! - `MUST` size the rayon and tokio pools once from `Limit()` (mechanism:
+//!   `OnceLock`).
+//! - `MUST` run sequentially when the rayon pool cannot be built (mechanism:
+//!   the `None` arm of `match Rayon()` in `Fn` and `Each`).
+//! - `MUST` return `Err(Enum::Refused)` when the tokio runtime is unavailable
+//!   or a slot is missing or poisoned (mechanism: `M!(Let_Some(...))` and the
+//!   slot `match` arms).
+//! - Refuses unbounded threads: workers are bounded by `Limit()` or the passed
+//!   `Workers` (mechanism: `ThreadPoolBuilder::num_threads`, `worker_threads`
+//!   and the `Workers` loop).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The tree passes are thousands of independent files and batches. Running
-//! them one at a time leaves every core but one idle, and a pool per pass
-//! would oversubscribe the machine. One executor, sized once from the
-//! machine, is the shape every pass reuses.
-//!
-//! The split is the kind of work, not the kind of pass. A pass that reads
-//! and rewrites a file is CPU and page-cache work and belongs on rayon; a
-//! pass that waits on a child or on libgit2 is blocking IO and belongs on
-//! the runtime's blocking pool, so a waiting worker does not hold a rayon
-//! thread. Nothing here knows what a formatter is.
-//!
-//! ## What it refuses
-//!
-//! - A thread per item: the workers are bounded, the items are not.
-//! - An unordered result: the output keeps the input's order, so a parallel
-//!   pass and a sequential one print the same report.
-//! - A lost failure: the first error is returned after the workers join, rather
-//!   than being folded into the successes.
-//! - An unbounded default: `Limit` reads `MAINTAIN_WORKERS`, else the machine's
-//!   parallelism, else one.
+//! - Does not guarantee which failure `Within` reports when several workers
+//!   fail; it stores whichever error last locks `Failure`.
+//! - Does not cancel other workers after one item fails in `Within`; the
+//!   failing worker stops and the others keep draining the queue.
+//! - Does not bound memory: `Within` keeps every item clone and output slot in
+//!   memory for the whole batch.
 //!
 //! Implementation detail: `Limit`, `Machine`, `Rayon` and `Runtime` are the
-//! executors' own, used only by `Fn`, `Async` and `Within`.
+//! private pool helpers shared by `Fn`, `Each`, `Async`, `Within` and
+//! `Workers`.
 
 use std::sync::{
 	Arc,
@@ -46,6 +57,11 @@ use rayon::prelude::*;
 use crate::Runtime::Error::{Enum, Result::Type};
 
 /// Run CPU or file work over every item, preserving the input order.
+///
+/// # Errors
+///
+/// Returns the first error from `Work` in input order, after all items have
+/// been evaluated.
 pub fn Fn<Item, Out, Work>(Items:&[Item], Work:Work) -> Type<Vec<Out>>
 where
 	Item: Sync,
@@ -74,6 +90,11 @@ where
 /// `Fn` exists for a pass whose failure is the crate's own error; this is the
 /// same executor for a family that keeps a closed error enum of its own, so a
 /// pass does not have to widen its vocabulary to be parallel.
+///
+/// # Errors
+///
+/// Returns the first `Err(Cause)` from `Work` in input order, after all items
+/// have been evaluated.
 pub fn Each<Item, Out, Cause, Work>(
 	Items:&[Item],
 
@@ -111,6 +132,11 @@ where
 ///
 /// The items are owned because a `spawn_blocking` task must be `'static`;
 /// a caller hands over the batches it already built, not a borrowed slice.
+///
+/// # Errors
+///
+/// Returns the error from `Work`, or `Enum::Refused` when the tokio runtime is
+/// unavailable or an item is not run.
 pub fn Async<Item, Out, Work>(
 	Items:Vec<Item>,
 
@@ -129,6 +155,11 @@ where
 /// threads of its own - is bounded here rather than by the machine's core
 /// count: past the point where the children are competing for the same cores,
 /// another worker makes every one of them slower.
+///
+/// # Errors
+///
+/// Returns the error from `Work`, or `Enum::Refused` when the tokio runtime is
+/// unavailable, a worker panics, or a slot is missing or poisoned.
 pub fn Within<Item, Out, Work>(
 	Items:Vec<Item>,
 
@@ -276,10 +307,10 @@ where
 /// How many workers this run may start.
 ///
 /// Public because the work-stealing walk sizes its deques from the same
-/// number, so one environment variable bounds both executors.
+/// number, so one environment variable bounds the pools.
 pub fn Workers() -> usize { Limit() }
 
-/// How many workers this run may start.
+/// The worker limit read from `MAINTAIN_WORKERS`, else the machine.
 fn Limit() -> usize {
 	match std::env::var("MAINTAIN_WORKERS") {
 		Ok(Value) => {

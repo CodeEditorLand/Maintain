@@ -1,34 +1,27 @@
 //! # Script::Sign: sign the Tauri bundle with the Mountain entitlements
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The signing pass: the entitlement check, the optional Air daemon, the
-//! extended-attribute strip, the ad-hoc `codesign` call, and the desktop
-//! copy the shell made when `CopyToDesktop` was set.
+//! - `Fn(<LandRoot>, <DryRun>) -> Type<()>`: checks the macOS host and
+//!   `Entitlements.plist`, finds the `.app` in `bundle/macos`, copies the
+//!   optional Air binary, strips extended attributes, re-signs with `codesign`
+//!   and, when `CopyToDesktop` is set, copies the bundle to `~/Desktop`.
+//! - `MUST` refuse a host that is not macOS (mechanism: the `cfg!(target_os =
+//!   "macos")` guard in `Fn`).
+//! - `MUST` refuse a missing or unparsable `Entitlements.plist` (mechanism:
+//!   `Enum::Refused` in `Fn`).
+//! - `MUST` skip with a printed line when `bundle/macos` holds no `.app`.
+//! - `MUST NOT` copy, strip or sign when `<DryRun>` is true (mechanism: the
+//!   `DryRun` checks in `Copy`, `CopyTree`, `Desktop`, `Executable` and `Run`).
+//! - `MUST` route `xattr` and `codesign` through `Runtime::Command` (mechanism:
+//!   `Run` calls `Command::Run::Fn`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! This module replaces the `SignBundle` shell helper, which the debug and
-//! release builds ran after the Tauri bundle was produced. Tauri's ad-hoc
-//! signature does not bind the entitlements in `Entitlements.plist`, so
-//! Cocoon's V8 crashes and the file pickers never get a TCC prompt. The
-//! shell bundled the optional Air daemon, stripped extended attributes and
-//! re-signed the bundle with an ad-hoc identity. Those are file copies and
-//! two external programs, so the native form is the same sequence.
-//!
-//! ## Status
-//!
-//! The signature is `codesign`, through `Runtime::Command`; it retires when
-//! the crate gains a native signing surface. Notarisation is the release
-//! pipeline's step, not this helper's.
-//!
-//! ## What it refuses
-//!
-//! - A second spawn site: every program goes through `Runtime::Command`.
-//! - A signature without entitlements: a missing or unparsable plist is a
-//!   refusal, not a bundle signed with the wrong rights.
-//! - A write in a dry run: the flag prints every copy and every command, and
-//!   starts nothing.
+//! - Does not notarise: notarisation is the release pipeline's step.
+//! - Does not report a desktop re-sign failure as an error: `Desktop` prints a
+//!   warning and continues.
+//! - Does not check that a `.app` entry is a directory.
 //!
 //! Implementation detail: `Desktop`, `Strip`, `Sign`, `Find`, `Copy`,
 //! `CopyTree`, `CopyEach`, `Executable`, `Run` and `Setting` are the steps,
@@ -45,6 +38,13 @@ use crate::Runtime::{
 };
 
 /// Sign the Tauri bundle with the Mountain entitlements.
+///
+/// # Errors
+///
+/// Returns `Enum::Refused` when the host is not macOS or when
+/// `Entitlements.plist` is missing or unparsable, `Enum::IO` when a copy,
+/// strip or sign step cannot touch the filesystem, and `Enum::Command` when
+/// `xattr` or `codesign` exits non-zero.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	M!(Guard(
 		cfg!(target_os = "macos"),
@@ -201,7 +201,8 @@ fn Sign(
 	)
 }
 
-/// Find the first `.app` directory directly inside one bundle directory.
+/// Find the first entry with an `app` extension directly inside one bundle
+/// directory.
 fn Find(Bundle:&Path) -> Type<Option<PathBuf>> {
 	let Entries = Connective::Recover! {
 		Result: fs::read_dir(Bundle),

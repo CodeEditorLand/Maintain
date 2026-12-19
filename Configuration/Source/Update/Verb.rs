@@ -1,26 +1,18 @@
 //! # Update::Verb: the closed set of update operations
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The seven operations the `Update` command dispatches: plan, apply,
-//! install, pin, verify, tools and scopes.
+//! - `Enum`: the seven `ValueEnum` operations `Plan`, `Apply`, `Install`,
+//!   `Pin`, `Verify`, `Tools` and `Scopes`.
+//! - `MUST` accept only these PascalCase command values (mechanism:
+//!   `#[value(name = ...)]` on every variant under clap's `ValueEnum`).
+//! - `MUST` be matched exhaustively by the dispatcher (mechanism: `match` in
+//!   `Update::Run::Fn`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A maintainer types one of these, and every one of them is a different
-//! question about the same tree: what would happen, do it, install the
-//! tree, write the pins, check the graph, report the tools, list the
-//! manifests. Naming them as variants means `--DryRun` and `--Ecosystem`
-//! are honoured by one dispatcher instead of being re-implemented per
-//! verb, and the help text is the set rather than a list kept beside it.
-//!
-//! ## What it refuses
-//!
-//! - A free-form name: the parser accepts only these variants.
-//! - A second list: the dispatcher matches this enum exhaustively.
-//! - A lowercase command value: every variant states its `#[value(name)]`, so
-//!   the command surface is PascalCase.
-//! - Behaviour: an operation names what to do, never how.
+//! - Names what to do only; it holds no behaviour and defines no dispatch.
+//! - Does not carry the help text; clap derives that from the variant docs.
 
 use clap::ValueEnum;
 

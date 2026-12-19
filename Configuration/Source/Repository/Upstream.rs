@@ -1,24 +1,23 @@
 //! # Repository::Upstream: the remote and branch HEAD tracks
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `(remote, branch)` pair behind the current branch's upstream, parsed
-//! from `refs/remotes/<remote>/<branch>`.
+//! - `Fn(Handle:&git2::Repository) -> Option<(String, String)>`: return the
+//!   `(remote, branch)` pair parsed from `refs/remotes/<remote>/<branch>` of
+//!   the current branch's upstream, or `None`.
+//! - `MUST` accept only a remote-tracking upstream (mechanism: `strip_prefix`
+//!   on `refs/remotes/` -> `Option`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `Save` used this pair to push and to fast-forward, and it parsed the
-//! remote-tracking ref itself. One definition means a push destination and a
-//! pull destination cannot disagree about which branch is tracked.
+//! - Does not distinguish a detached HEAD from a branch with no upstream; both
+//!   return `None`.
+//! - Does not verify that the remote-tracking ref exists in the object store.
+//! - Does not handle a remote name containing `/`; `split_once('/')` takes the
+//!   first segment as the remote.
 //!
-//! ## What it refuses
-//!
-//! - A branch with no upstream: `None`, so the caller can fall back to `Source`
-//!   or report that there is nowhere to push.
-//! - A non-remote upstream ref: `None`, because a local branch is not a remote
-//!   destination.
-//!
-//! Implementation detail: `Fn` is the only function here.
+//! Because: a push destination and a pull destination must not disagree about
+//! which branch is tracked.
 
 /// The remote and branch this repository's HEAD tracks.
 pub fn Fn(Handle:&git2::Repository) -> Option<(String, String)> {

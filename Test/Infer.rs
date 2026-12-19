@@ -1,16 +1,26 @@
 //! # Maintain::Test::Infer: tests for `Build::Infer`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tests for the inference runner's functional driver: `Run` folds the derived
-//! plan through `Store::Procedure::Advance` (`scan`, `parse`, `extract`,
-//! `settle`, `verify`); every `Store::Procedure::Infer_Handlers` hook has a
-//! handler arm, a failing `Rest facts` is refused by name and the fold stops so
-//! remaining steps stay `Pending`.
+//! - `Infer::Run(<Plan>, <Context>)`: folds the derived plan through
+//!   `Store::Procedure::Advance` in port order (`scan`, `parse`, `extract`,
+//!   `lower`, `project`, `verify`, `settle`).
+//! - Refuses a failing `Rest facts` command by name and stops the fold so later
+//!   steps stay `Pending` (mechanism: `Result` carrying the command and exit).
+//! - `Infer::Handler_For(<Hook>)`: resolves every
+//!   `Store::Procedure::Infer_Handlers` hook and returns `None` for `retire`
+//!   and unknown hooks.
+//! - `MUST` refuse an absent upstream root, an absent store, and an absent
+//!   source module, naming the cause.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
+//! - Proves only the fixture contexts and temporary directories here; it does
+//!   not run a real upstream scan or build a store from real input.
 //! - Nothing at this level: an assertion failure fails the test.
+//!
+//! Test harness: the test functions share the `Planned` and `Context`
+//! fixtures.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -63,6 +73,8 @@ fn Context() -> Infer::Context {
 	}
 }
 
+/// Assert the plan holds one pending digest step per non-retire infer hook
+/// in port order.
 #[test]
 fn plan_derives_one_pending_step_per_infer_hook_in_order() {
 	let Steps = Planned();
@@ -90,6 +102,8 @@ fn plan_derives_one_pending_step_per_infer_hook_in_order() {
 	}
 }
 
+/// Assert `scan` runs, a failing `Rest facts` refuses `parse` by name, and
+/// later steps stay pending.
 #[test]
 fn run_folds_scan_to_ran_and_refuses_parse_when_rest_fails() {
 	let Plan = Planned();
@@ -131,6 +145,7 @@ fn run_folds_scan_to_ran_and_refuses_parse_when_rest_fails() {
 	}
 }
 
+/// Assert `parse` runs `Rest facts` and `extract` refuses without a store.
 #[test]
 fn parse_runs_rest_facts_and_extract_refuses_without_a_store() {
 	let Plan = Planned();
@@ -166,6 +181,7 @@ fn parse_runs_rest_facts_and_extract_refuses_without_a_store() {
 	assert_eq!(Extract.Outcome, "Refused");
 }
 
+/// Assert the `scan` handler refuses a root with no upstream checkout.
 #[test]
 fn scan_refuses_an_absent_upstream_root() {
 	let Root = std::env::temp_dir()
@@ -203,6 +219,7 @@ fn scan_refuses_an_absent_upstream_root() {
 	let _ = std::fs::remove_dir_all(&Root);
 }
 
+/// Assert the `settle` handler reports the profile digest, command and gate.
 #[test]
 fn settle_handler_digests_the_profile() {
 	let Handler = Infer::Handler_For("settle").expect("settle handler");
@@ -218,6 +235,7 @@ fn settle_handler_digests_the_profile() {
 	assert_eq!(Outcome.Gate, "Every_Settled_Step_Has_A_Receipt");
 }
 
+/// Assert the `verify` handler reports zero diagnostics without a store.
 #[test]
 fn verify_handler_reports_zero_diagnostics_without_a_store() {
 	let Handler = Infer::Handler_For("verify").expect("verify handler");
@@ -229,6 +247,8 @@ fn verify_handler_reports_zero_diagnostics_without_a_store() {
 	assert_eq!(Outcome.Gate, "0 diagnostics");
 }
 
+/// Assert the `lower` handler refuses an absent store, then an absent source
+/// module after the store exists.
 #[test]
 fn lower_refuses_an_absent_store_and_an_absent_source() {
 	let Root = std::env::temp_dir()
@@ -282,6 +302,8 @@ fn lower_refuses_an_absent_store_and_an_absent_source() {
 	let _ = std::fs::remove_dir_all(&Root);
 }
 
+/// Assert every declared infer hook has a source arm and a `Handler_For`
+/// entry, while `retire` and an unknown hook have none.
 #[test]
 fn every_infer_hook_has_a_handler_arm() {
 	let Source = include_str!("../Configuration/Source/Build/Infer.rs");

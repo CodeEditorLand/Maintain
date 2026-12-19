@@ -1,12 +1,15 @@
-//! # Maintain::Test::Eliminate::Integration::Simple
+//! # Maintain::Test::Eliminate::Integration::Simple: literal inlined at its single use site
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Integration test: plain literal inlined at its single use site
-//! (`SimpleInline`).
+//! - `assert_eliminates_and_compiles(<Input>, <Expected>, <Preamble>,
+//!   <Label>)`: the transform inlines a plain literal binding at its single use
+//!   site and the result compiles.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
+//! - Proves only this snippet; the compile step is skipped when
+//!   `SKIP_COMPILE=1`.
 //! - Nothing at this level: an assertion failure fails the test.
 
 #![allow(
@@ -18,6 +21,7 @@
 	unused_variables
 )]
 
+/// Assert a single-use literal binding is inlined into the tail expression.
 #[test]
 fn SimpleInline() {
 	super::assert_eliminates_and_compiles(

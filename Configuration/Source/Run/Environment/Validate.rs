@@ -1,21 +1,17 @@
 //! # Run::Environment::Validate: the environment validator
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The checks a resolved environment must pass before a server starts: a
-//! Node.js version, a Node.js environment, at least one workbench, and a
-//! usable live-reload port.
+//! - `Fn(Environment:&HashMap<String, String>) -> Vec<String>`: return a
+//!   message for a missing `NODE_VERSION`, a missing `NODE_ENV`, no workbench
+//!   from `Workbench::Names` set to `"true"`, and a present `LIVE_RELOAD_PORT`
+//!   that is not a non-zero `u16`.
+//! - `MUST` return every message instead of printing it.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A missing workbench produces a server that starts and renders nothing, so
-//! the check belongs before the child process rather than after it. The
-//! messages are returned, not printed, so the caller owns the output.
-//!
-//! ## What it refuses
-//!
-//! - A printed message: the caller decides where it goes.
-//! - A silent pass: every failure is a returned sentence.
+//! - Accepts an absent `LIVE_RELOAD_PORT`; only a present value is parsed.
+//! - Does not validate values beyond presence, workbench flags and the port.
 
 use std::collections::HashMap;
 

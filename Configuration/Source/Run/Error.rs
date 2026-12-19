@@ -1,23 +1,16 @@
 //! # Run::Error: the ways a development run fails
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A closed enum of the ways a run fails: the configuration file, the
-//! profile, the environment, the file system, the JSON, the child process,
-//! the port, the hot-reload and watch setup, the dependency, and the
-//! arguments.
+//! - `Enum`: closed set of failure variants, each naming the layer that failed.
+//! - `IO` and `JSON` wrap `io::Error` and `serde_json::Error` via `#[from]` so
+//!   the cause keeps its type.
+//! - `Result::Type<T>` is `std::result::Result<T, Enum>`.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! One enum keeps the list closed, so a new failure adds a variant rather
-//! than a string. `IO` and `JSON` carry the underlying error rather than its
-//! rendering, so the cause stays inspectable.
-//!
-//! ## What it refuses
-//!
-//! - A panicking run: a failure is a value, never a process abort.
-//! - A rendered cause: the two wrapped errors keep their type.
-//! - A swallowed message: every variant names the layer that failed.
+//! - Does not classify, retry or render a failure; callers own handling.
+//! - A failure is a value; this type never panics or exits the process.
 
 use std::{io, path::PathBuf};
 
@@ -98,19 +91,14 @@ pub enum Enum {
 pub mod Result {
 	//! # Run::Error::Result: the alias every fallible run step returns
 	//!
-	//! ## What this is
+	//! ## Contract
 	//!
-	//! `Type<T>` is `std::result::Result<T, Run::Error::Enum>`.
+	//! - `Type<T>`: alias for `std::result::Result<T, Run::Error::Enum>`.
 	//!
-	//! ## Why it exists
+	//! ## Limits
 	//!
-	//! A step's signature then names one error type and one spelling, so a
-	//! caller reads `Type<()>` and knows which failure it will match.
-	//!
-	//! ## What it refuses
-	//!
-	//! - A second error parameter: the enum is fixed by the path.
-	//! - A rendered cause: the enum carries the error.
+	//! - Nothing at this level: type alias; `Run::Error::Enum` owns every
+	//!   failure variant.
 
 	/// The result every fallible run step returns.
 	pub type Type<T> = std::result::Result<T, super::Enum>;

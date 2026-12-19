@@ -1,31 +1,31 @@
 //! # Update::Apply: carry out a plan, in order, once
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The applier: every command of a plan, then every write, then the report
-//! of what happened.
+//! - `Fn(<Plan>) -> Type<Outcome::Struct>`: runs every `Command` action in plan
+//!   order, stops at the first failing command, then applies every `Write`
+//!   action and prints the report.
+//! - `MUST` keep the plan's order: all commands first, then all writes
+//!   (mechanism: two sequential loops over `Plan.Actions`).
+//! - `MUST` re-read each manifest before editing it, never trusting a
+//!   planning-time copy (mechanism: `Write` calls `Cargo::Fn`/`NPM::Fn` per
+//!   action).
+//! - `MUST` route every program through `Runtime::Command::Run::Fn` (mechanism:
+//!   single call site in `Run`).
+//! - Refuses a command failure: sets `Outcome.Failed` to its label, prints its
+//!   last lines and returns the partial outcome (mechanism: `match` on
+//!   `Done.Code`).
+//! - Refuses a write that cannot land: records it in `Outcome.Skipped` with the
+//!   reason (mechanism: `match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Commands run before writes, because a tool that resolves versions has to
-//! finish before Land pins what it resolved. A failing command stops the
-//! run: a half-applied update is worse than a refused one, and the caller
-//! still gets the report instead of an abandoned tree. Writes are per file
-//! and re-read immediately before editing, so two entries in one manifest
-//! never fight over a copy captured while planning.
-//!
-//! Every command goes through `Runtime::Command`, which is the only place in
-//! this crate that starts a process. That is what makes the run auditable:
-//! one seam, one place to look, one place to change.
-//!
-//! ## What it refuses
-//!
-//! - A second order: the plan's order is the run's order, so a printed plan and
-//!   an applied plan cannot disagree.
-//! - A stale copy: each write re-reads its file, so a command that changed the
-//!   manifest is seen rather than overwritten.
-//! - A silent skip: a write that could not land is named with its reason.
-//! - A blind write: a file whose text did not change is never touched.
+//! - Does not undo writes already applied when a command fails; the partial
+//!   outcome is returned.
+//! - Does not write Python manifests; a Python write is recorded as skipped
+//!   ("report only").
+//! - Does not fail the verb on a non-zero command exit; `Fn` returns
+//!   `Ok(Outcome)` with `Failed` set.
 //!
 //! Implementation detail: `Run`, `Write`, `Tail` and `Report` are used by
 //! `Fn` alone, and each names one step of the sequence.
@@ -39,6 +39,11 @@ use crate::{
 };
 
 /// Run every command of a plan, then every write.
+///
+/// # Errors
+///
+/// Returns `Err` when a command cannot be started or a manifest writer or
+/// parser fails through `?`.
 pub fn Fn(Plan:&Struct) -> Type<Outcome::Struct> {
 	let mut Out = Outcome::Struct {
 		Failed:None,

@@ -1,44 +1,38 @@
 //! # Viewer::Publish: the viewer's container, projected and launched
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Two operations over one artefact. `Maintain Console --Publish` renders
-//! the container's own files - its `Dockerfile`, `.dockerignore`, collector
-//! config and compose stack - from the plain documents beside this module into
-//! the crate's directory, and `Maintain Console --Run` builds that image and
-//! starts the stack. The `Dockerfile` goes through `Document`, a Topcoat view,
-//! so the artefact is rendered by the same pipeline the viewer itself uses.
+//! - `Fn(LandRoot:&Path) -> Result<(), String>`: render the Dockerfile and
+//!   compose documents, write `Container/ConsoleViewer.Dockerfile`,
+//!   `Container/ConsoleViewer/.dockerignore`, `Container/Console.yaml` and
+//!   `Container/ConsoleCollector.yaml`, and report each as `Write` or
+//!   `Skipped`.
+//! - `Run(LandRoot:&Path) -> Result<(), String>`: project the files, build
+//!   `Tag`, remove any existing `Name` container, run the compose stack and
+//!   verify the container stays up.
+//! - `MUST` overwrite a generated file only when its bytes differ (mechanism:
+//!   `Project::Write` returns the changed flag, mapped to `Word::Write` or
+//!   `Word::Skipped`).
+//! - `MUST` read the port from the Dockerfile's `EXPOSE` line (mechanism:
+//!   `Port` scans `Dockerfile.lines()` and errors when none is found).
+//! - Refuses a missing container crate directory, a failed `docker build`, a
+//!   failed compose start and a container that is not running (mechanism:
+//!   `Result` errors from `match` on `is_dir`, exit codes and `inspect`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The viewer could not be built into an image at all: its asset bundle is
-//! written by a bundler that ships as a library with no command, and the
-//! manifest it writes is keyed by hashes baked into one specific binary. A
-//! `Dockerfile` typed by hand would compile the viewer and then start a process
-//! that panics resolving an asset nothing produced. The file here is that
-//! Dockerfile - an ordinary one, with no holes - carried into the binary by
-//! `include_str!` and projected to where the build reads it, so there is one
-//! copy to edit and the step that writes the bundle cannot be forgotten.
+//! - Does not expose a Console command; only the `Maintain` binary reaches
+//!   docker.
+//! - Does not verify that the viewer answers HTTP, only that the container is
+//!   still running.
+//! - Does not manage the Docker daemon or create the container crate.
 //!
-//! The port is not a second spelling either: `EXPOSE` in the Dockerfile is the
-//! only place it is stated, and `Run` reads it from there.
+//! Because: the viewer's asset bundle is written by a bundler with no
+//! command, so a hand-typed Dockerfile would start a process that cannot
+//! resolve its assets.
 //!
-//! ## What it refuses
-//!
-//! - A Console command: the Console exposes only store and kernel internals;
-//!   only the `Maintain` binary reaches docker.
-//! - A hand-edited artefact: `Publish` overwrites
-//!   `Container/ConsoleViewer.Dockerfile`, `Container/Console.yaml` and
-//!   `Container/ConsoleCollector.yaml` from the documents beside this file
-//!   whenever the bytes differ.
-//! - A container that answers only on loopback: the document sets `HOST` to
-//!   `0.0.0.0`, because `topcoat::start` binds `127.0.0.1` when it is unset and
-//!   a published port would reach nothing.
-//! - A second container under the same name: an existing one is removed first,
-//!   so a rerun replaces rather than fails.
-//! - A success reported for a dead container: `docker run --detach` returns
-//!   zero the moment the container is created, so the container is asked
-//!   whether it is still running and its own last words are the failure.
+//! Cohesive mechanism: `Fn`, `Run` and the container constants share the one
+//! projected file set; `Run` calls `Fn` before building.
 
 use std::path::Path;
 

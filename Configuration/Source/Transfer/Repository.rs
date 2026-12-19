@@ -1,29 +1,27 @@
 //! # Transfer::Repository: move a repository between GitHub organisations
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One repository move: check that the source exists, that the destination
-//! does not already hold the name, then ask the GitHub API to transfer it.
+//! - `Fn(<LandRoot>, <SourceOrg>, <DestinationOrg>, <Repos>, <DryRun>) ->
+//!   Type<()>`: checks each repository with `gh repo view`, then posts
+//!   `repos/<Source>/transfer` with `new_owner=<DestinationOrg>` unless
+//!   `DryRun`.
+//! - `MUST` refuse an empty destination organisation before any call
+//!   (mechanism: `Result` returning `Enum::Refused`).
+//! - `MUST` report a missing source or an already-held destination name and
+//!   skip that repository (mechanism: `match` on `View`).
+//! - `MUST NOT` move anything when `DryRun` is true: only the `gh api` call is
+//!   printed (mechanism: `match` on `DryRun`).
+//! - `MUST` send the move through `Runtime::Command::Run::Fn` (mechanism:
+//!   single call site).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A transfer is not a copy: the repository keeps its history, issues and
-//! forks, and the old location becomes a redirect. It is also not
-//! idempotent - a second call fails once the first has moved the name - so
-//! the three checks are the operation: missing source, already transferred,
-//! and the move itself. Doing them by hand is how a half-moved organisation
-//! happens.
-//!
-//! `gh` is the program, because it already holds the caller's credentials.
-//! `--DryRun` prints the exact `gh api` call and moves nothing.
-//!
-//! ## What it refuses
-//!
-//! - A move without a destination organisation: refused before any call.
-//! - A missing source: reported and skipped, not attempted.
-//! - A name the destination already holds: reported and skipped, because the
-//!   API would refuse it and the reason would be lost.
-//! - A silent write: the move is printed only when it is performed.
+//! - Does not fail the verb on a non-zero `gh` exit; the failure is reported in
+//!   the summary and the loop continues.
+//! - Does not guarantee the move is repeatable; a second call after a
+//!   successful transfer sees the destination name taken.
+//! - Does not verify the transfer after the API call returns success.
 //!
 //! Implementation detail: `View` and `Plan` are the operation's own, used
 //! only by `Fn`.
@@ -39,6 +37,11 @@ use crate::Runtime::{
 };
 
 /// Move every named repository from `SourceOrg` to `DestinationOrg`.
+///
+/// # Errors
+///
+/// Returns `Err` when `DestinationOrg` is empty or when the `gh` process
+/// cannot be started; a non-zero exit is reported, not returned.
 pub fn Fn(
 	LandRoot:&Path,
 

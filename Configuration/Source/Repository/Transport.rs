@@ -1,67 +1,78 @@
 //! # Repository::Transport: every GitHub remote on the `ssh://` spelling
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `Transport` operation: every remote of every repository read, and each
-//! GitHub URL normalised to the `ssh://git@github.com/...` spelling this tree
-//! uses.
+//! - `Fn(Target:&Repository::Struct, DryRun:bool) -> Type<String>`: read every
+//!   remote of `Target` and normalise each GitHub URL - `url` and `pushurl` -
+//!   to the `ssh://git@github.com/...` spelling, also renaming each anonymous
+//!   promisor remote section; return a summary line.
+//! - `MUST` leave a non-GitHub URL alone and count it (mechanism: `None` from
+//!   `URL::Normalise::Fn` -> `Other += 1`).
+//! - `MUST` count a remote already on the canonical spelling as clean and not
+//!   rewrite it (mechanism: `Wanted == URL` -> `Clean += 1`).
+//! - `MUST NOT` write configuration when `DryRun` is true (mechanism: `if
+//!   !DryRun` around `remote_set_url`/`remote_set_pushurl`, and `if DryRun {
+//!   continue; }` before the section rename).
+//! - `MUST` route the promisor section rename through `Runtime::Command`
+//!   (mechanism: `Command::Run::Fn` runs `git config --local
+//!   --rename-section`).
+//! - Refuses a handle, remote-list, config-write or promisor-scan failure as
+//!   `Enum::Git`, and a command-seam failure as `Enum::Command` (mechanism:
+//!   `Result` via `?` and `map_err`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A clone taken over HTTPS keeps that URL in the repository configuration, so
-//! a later fetch authenticates over HTTPS and asks for a credential the agent
-//! cannot supply. The rewrite touches only the transport spelling of a URL:
-//! the repository content, its refs and every other configuration key stay as
-//! they are.
+//! - Does not count a non-GitHub `pushurl` or an already-canonical `pushurl` as
+//!   other or clean; both are left alone silently.
+//! - Does not fail on a remote that cannot be found; it is added to the change
+//!   list as `"<Name>: <cause>"`.
+//! - Does not report a non-zero `git config --rename-section` exit as an error;
+//!   it is appended to the change list through `Outcome::Fn`.
+//! - Does not touch the repository content, its refs or any other configuration
+//!   key.
 //!
-//! ## What it refuses
+//! Because: a clone taken over HTTPS keeps that URL in the repository
+//! configuration, so a later fetch asks for a credential the agent cannot
+//! supply.
 //!
-//! - A non-GitHub URL: left alone and counted, because another host may spell
-//!   its ssh user and path differently.
-//! - A remote that already holds the `ssh://` spelling: counted as clean and
-//!   not rewritten.
-//! - A write on `--DryRun`: the planned rewrites are printed and configuration
-//!   is untouched.
-//!
-//! An anonymous promisor remote, which a partial clone records by URL, has no
-//! `url` key and is therefore renamed rather than rewritten: the section name
-//! is the URL, so moving the section moves the URL and keeps the `promisor`
-//! and `partialclonefilter` keys.
-//!
-//! Schema index: `Transport` declares the operation and its one relation.
+//! Cohesive mechanism: `Fn` and `Promisor::Fn` share the remote rewrite;
+//! `Promisor::Fn` is called only by `Fn`.
 
 use crate::Runtime::Error::{Enum, Result::Type};
 
 pub mod Promisor {
 	//! # Repository::Transport::Promisor: the anonymous promisor remotes
 	//!
-	//! ## What this is
+	//! ## Contract
 	//!
-	//! The remote names a partial clone records by URL: a configuration section
-	//! whose name is the URL and whose keys are `promisor` and
-	//! `partialclonefilter`, with no `url` key for libgit2 to list.
+	//! - `Fn(Handle:&git2::Repository) -> Type<Vec<String>>`: return every
+	//!   local `remote.<URL>.promisor` section name, sorted and deduplicated.
+	//! - `MUST` include only `Local` configuration entries (mechanism:
+	//!   `Entry.level() != ConfigLevel::Local` -> `continue`).
+	//! - `MUST` return each section name once (mechanism: `BTreeSet`).
+	//! - Refuses a config-open or entry-list failure as `Enum::Git` (mechanism:
+	//!   `Result` via `map_err` and `?`).
 	//!
-	//! ## Why it exists
+	//! ## Limits
 	//!
-	//! `git remote -v` never shows such a remote, and libgit2's remote list
-	//! cannot either, so a transport pass that only walked the listed remotes
-	//! would leave one HTTPS URL behind. Reading the local configuration
-	//! directly is the only way to see it.
+	//! - Does not read the `promisor` value or `partialclonefilter`; any
+	//!   `remote.<URL>.promisor` key counts.
+	//! - Does not report an entry or entry name that cannot be read; it is
+	//!   skipped (mechanism: `Take_Ok_Or` -> `continue`).
 	//!
-	//! ## What it refuses
-	//!
-	//! - A non-local entry: only the repository's own configuration is renamed,
-	//!   so a global promisor is not touched.
-	//! - A duplicate name: the result is a `BTreeSet`, so one section is one
-	//!   entry.
-	//!
-	//! Implementation detail: `Fn` is the only function here.
+	//! Because: `git remote -v` and libgit2's remote list never show such a
+	//! remote, so reading the local configuration is the only way to see it.
 
 	use std::collections::BTreeSet;
 
 	use crate::Runtime::Error::{Enum, Result::Type};
 
 	/// The anonymous promisor remotes a partial clone records by URL.
+	///
+	/// # Errors
+	///
+	/// Returns `Enum::Git` when the repository configuration cannot be opened
+	/// or its entries cannot be listed.
 	pub fn Fn(Handle:&git2::Repository) -> Type<Vec<String>> {
 		let Settings = Handle
 			.config()
@@ -99,6 +110,12 @@ pub mod Promisor {
 }
 
 /// Rewrite every GitHub HTTPS URL of `Target`'s remotes onto `ssh://`.
+///
+/// # Errors
+///
+/// Returns `Enum::Git` when the handle, remote list, configuration write or
+/// promisor scan fails, and `Enum::Command` when `git` cannot be started for
+/// the section rename.
 pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 	let Handle = crate::Repository::Handle::Fn(Target)?;
 

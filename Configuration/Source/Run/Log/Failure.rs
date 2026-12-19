@@ -1,14 +1,14 @@
 //! # Run::Log::Failure: the error line
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One red line, used by a caller that wants the colour without a second
-//! format.
+//! - `Fn(Message:&str)`: print `Message` in red through `Report::Warn` with
+//!   scope `run` and `Word::Fail` on standard error.
+//! - `MUST` colour the message red.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A plain line: the colour is the contract.
-//! - A swallowed message: the text is the record's detail, on stderr.
+//! - Does not add detail beyond the report word and scope, and does not exit.
 
 use colored::Colorize;
 use Evidential::Word;

@@ -1,12 +1,16 @@
-//! # Maintain::Test::Eliminate::Integration::NegatedBool
+//! # Maintain::Test::Eliminate::Integration::NegatedBool: call initialiser stays unchanged
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Integration test: a call initialiser is kept - a call is not a plain name
-//! (`NegatedBoolGuardInlined`).
+//! - `assert_unchanged(<Input>)`: the Eliminate transform returns no
+//!   replacement for a `let` bound to a method call guarded by `!`.
+//! - `MUST` keep the `NegatedBoolGuardInlined` snippet unchanged because the
+//!   initialiser is not a plain name.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
+//! - Proves only this snippet; it does not prove the transform never rewrites a
+//!   negated guard elsewhere.
 //! - Nothing at this level: an assertion failure fails the test.
 
 #![allow(
@@ -18,6 +22,7 @@
 	unused_variables
 )]
 
+/// Assert a `let` bound to a call and tested with `!` is unchanged.
 #[test]
 fn NegatedBoolGuardInlined() {
 	super::assert_unchanged(

@@ -1,21 +1,26 @@
 //! # Run::Profile::Load: the profile loader
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one reader of the `profiles` block of a configuration file: every
-//! entry that parses, keyed by its declared name.
+//! - `Fn(ConfigPath:&Path) -> Type<HashMap<String, Profile>>`: read
+//!   `ConfigPath` as JSON, parse the `profiles` object, and return every entry
+//!   that deserializes as a `Profile`, keyed by the object key.
+//! - `MUST` return `Err(Enum::ConfigNotFound)` when the file cannot be read and
+//!   `Err(Enum::ConfigParse)` when the text is not JSON (mechanism: `map_err`
+//!   into `Result`).
+//! - `MUST` skip an entry that does not deserialize as a `Profile` instead of
+//!   failing the load (mechanism: `match serde_json::from_value` with an empty
+//!   `Err` arm).
+//! - `MUST` key each profile by its declared object key, not by `Profile.Name`
+//!   (mechanism: `Profiles.insert(Name.clone(), Found)`).
+//! - `MUST` return an empty map when `profiles` is absent or not an object
+//!   (mechanism: `match ... Objected` with a `None` arm).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A profile that does not parse must not abort the whole load, or one typo
-//! hides every other profile. The loader keeps the entries that parse and
-//! returns them, so a listing still works.
-//!
-//! ## What it refuses
-//!
-//! - A second reader: the file is read here and nowhere else.
-//! - A fatal entry: an unparsable profile is skipped, not fatal.
-//! - A renamed key: the block is `profiles`.
+//! - Does not report which entries were skipped; a malformed entry is silently
+//!   omitted.
+//! - Does not validate a loaded profile; `Run::Profile::Validate` owns that.
 
 use std::{collections::HashMap, path::Path};
 
@@ -25,6 +30,11 @@ use crate::Run::{
 };
 
 /// Load every profile a configuration file declares.
+///
+/// # Errors
+///
+/// Returns `Enum::ConfigNotFound` when `ConfigPath` cannot be read and
+/// `Enum::ConfigParse` when its text is not valid JSON.
 pub fn Fn(ConfigPath:&Path) -> Type<HashMap<String, Profile>> {
 	let Content = std::fs::read_to_string(ConfigPath)
 		.map_err(|_Cause| Enum::ConfigNotFound(ConfigPath.to_path_buf()))?;

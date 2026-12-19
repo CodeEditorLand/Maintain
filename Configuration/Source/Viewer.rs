@@ -1,27 +1,17 @@
 //! # Viewer: the ConsoleViewer container, projected and launched
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The development-only viewer container for the Console telemetry pipe: its
-//! `Dockerfile`, `.dockerignore` and compose stack, rendered from the plain
-//! documents beside this module, plus the docker build and run that start it.
+//! - `Document`: renders a generated container document through Topcoat.
+//! - `Publish`: projects the viewer container's files and launches the stack.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The viewer is a separate Rust binary (`Container/ConsoleViewer`), not a
-//! Console command. The Console exposes only store and kernel internals and
-//! must never be able to build or launch a container. Publishing the viewer is
-//! a `Maintain` CLI option on the `Console` verb (`Maintain Console --Publish`
-//! / `Maintain Console --Run`), outside the interactive Console.
+//! - Nothing at this level: declaration file; `Document` owns rendering and
+//!   `Publish` owns projection, build and run.
 //!
-//! ## What it refuses
-//!
-//! - A Console command: the Console has no `publish` or `run publish`; only the
-//!   binary reaches docker.
-//! - A hand-edited artefact: `Publish` overwrites the generated files whenever
-//!   their bytes differ.
-//!
-//! Schema index: `Viewer` declares the viewer-container context.
+//! Schema index: `Viewer` declares the viewer-container context and its two
+//! children.
 
 pub mod Document;
 

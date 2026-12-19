@@ -1,22 +1,22 @@
-//! # Knowledge::Track: the dispatcher read as data
+//! # Maintain::Test::Knowledge::Track: the dispatcher read as data
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The extraction witness: Mountain's real dispatcher and its domain modules
-//! are parsed, the `Try!` order is asserted, one domain's predicate and
-//! operations are compared, and the known discrepancies are counted.
+//! - `Extract::Fn(<Root>)`: returns 27 domains in dispatcher order, with `Shim`
+//!   first, `FileSystem` second, `UserInterface` at index 15 and `WindowUI` at
+//!   index 16.
+//! - `MUST` record `Keybinding.GetResolved` as both predicate and operation for
+//!   `Keybinding`, and two operations for `FileWatcher`.
+//! - `Extract::Compare(<Domains>)`: reports `FileWatcher` with 3 unimplemented
+//!   operations (`Watch`, `Unwatch`, `WatchStatus`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A fixture would prove the parser parses the fixture. Reading the dispatcher
-//! that runs proves the extraction agrees with the source the product executes,
-//! and a domain added or reordered fails here rather than in a generated table.
+//! - Reads the pinned Mountain dispatcher and its domain modules; counts known
+//!   discrepancies rather than fixing them.
 //!
-//! ## What it refuses
-//!
-//! - A copied fixture: the path is the Mountain tree.
-//! - A count without names: the order is asserted by name, not by length alone.
-//! - A repair: the discrepancies are counted, not fixed.
+//! Because: reading the dispatcher that runs proves the extraction agrees with
+//! the source the product executes.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

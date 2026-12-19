@@ -5,7 +5,7 @@
 //! - `Fn(Bytes:&[u8]) -> String`: encode every byte as two lowercase
 //!   hexadecimal characters.
 //! - `MUST` use lowercase hexadecimal, two characters per byte (mechanism:
-//!   `format!("{Each:02x}")`).
+//!   `Hosted::Hex::Fn`).
 //! - Refuses a hash, uppercase, a prefix and truncation (mechanism: takes bytes
 //!   and returns the full lowercase string).
 //!
@@ -18,12 +18,4 @@
 //! one spelling keeps a filename, a database value and a comparison equal.
 
 /// The lowercase hexadecimal spelling of the bytes, two characters per byte.
-pub fn Fn(Bytes:&[u8]) -> String {
-	let mut Out = String::with_capacity(Bytes.len() * 2);
-
-	for Each in Bytes {
-		Out.push_str(&format!("{Each:02x}"));
-	}
-
-	Out
-}
+pub fn Fn(Bytes:&[u8]) -> String { Hosted::Hex::Fn(Bytes) }

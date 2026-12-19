@@ -1,14 +1,17 @@
-//! # Maintain::Test::Eliminate::Integration::ClosureCaptureKept
+//! # Maintain::Test::Eliminate::Integration::ClosureCaptureKept: closures and captures are kept
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Integration test: a closure value and a captured variable are both kept - a
-//! closure initialiser is not a plain name and a captured read is refused
-//! (`ClosureCaptureKept`, `PreCloneClosureValueInlined`).
+//! - `ClosureCaptureKept`: assert a closure initialiser and its captured
+//!   variable are unchanged.
+//! - `PreCloneClosureValueInlined`: assert a captured local used inside an
+//!   immediately invoked closure is unchanged.
+//! - `MUST` keep a closure initialiser and a captured read: a closure is not a
+//!   plain name and a capture is not inlinable (mechanism: `assert_unchanged`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: an assertion failure fails the test.
+//! - Does not compile these snippets; the assertions are textual only.
 
 #![allow(
 	non_snake_case,
@@ -19,6 +22,7 @@
 	unused_variables
 )]
 
+/// Assert a closure initialiser and its capture are unchanged.
 #[test]
 fn ClosureCaptureKept() {
 	super::assert_unchanged(
@@ -26,6 +30,7 @@ fn ClosureCaptureKept() {
 	);
 }
 
+/// Assert a captured local used in an immediately invoked closure is unchanged.
 #[test]
 fn PreCloneClosureValueInlined() {
 	super::assert_unchanged(

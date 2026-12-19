@@ -1,26 +1,26 @@
 //! # Feature bin: resolve a mechanism request into a Cargo feature list
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The command-line face of `Intake::Feature`. It runs before Cargo,
-//! because it is the only moment at which the feature selection can still
-//! change what Cargo compiles.
+//! - `main()`: dispatch `known`, `line <mechanism>...` and `manifest <path>
+//!   <mechanism>...` to `Intake::Feature`, print the answer to stdout and exit
+//!   0, or print the cause to stderr and exit 1.
+//! - `MUST` print `Feature::Known()` lines for `known` and exit 0 (mechanism:
+//!   `match` on the first argument).
+//! - Refuses an unknown subcommand or a missing `manifest` path by printing
+//!   usage to stderr and exiting 1 (mechanism: `Usage(); 1` arms).
+//! - Refuses a failed answer from `Feature::Line` or `Feature::Manifest` by
+//!   printing the cause to stderr and exiting 1 (mechanism: `Report` matches
+//!   `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! An Element's `build.rs` cannot choose Maintain's features: by the time it
-//! runs, Maintain is already built. So the choice is made here, by a tool with
-//! no dependencies, and pasted into the Element's manifest or passed to Cargo.
+//! - Has no dependencies; does not write a manifest or change an
+//!   already-started Cargo build.
+//! - Does not accept a mechanism list before `manifest`'s path argument.
 //!
-//! This is the feature-gate Console: ask it what a request costs, and it
-//! answers with the exact closure rather than the whole of Maintain.
-//!
-//! ## What it refuses
-//!
-//! - An unknown mechanism, an empty request or an unusable graph: the reason is
-//!   printed to stderr and the exit status is 1, so a caller that pipes the
-//!   answer into a manifest cannot quietly write nothing.
-//! - An unknown subcommand: the usage is printed and the status is 1.
+//! Implementation detail: `Rest`, `Report` and `Usage` are used by `main`
+//! alone.
 
 // House style: identifiers are PascalCase, so the case lints are off here too.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -44,6 +44,7 @@
 
 use Intake::Feature;
 
+/// Entry point: dispatch the subcommand and exit with its status.
 fn main() {
 	let Arguments:Vec<String> = std::env::args().skip(1).collect();
 

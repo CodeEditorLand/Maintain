@@ -1,48 +1,40 @@
 //! # Repository::Reset: every mirror put back on its parent
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `Reset` operation: each mirror fetched from `Parent`, the work it
-//! carries preserved on `Integration`, its local branch moved to the parent
-//! tip, the work tree checked out over it with untracked and ignored files
-//! removed, the superseded `Previous` retired, the branch pointed at the fork
-//! it is published to, its submodules snapped back to the pins this index
-//! records, and the branch force-pushed to `Source`.
+//! - `Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()>`: for
+//!   every repository in `Scope::Fn`, fetch `Parent` (unless `DryRun`), move
+//!   `Name` to the `Parent/HEAD` commit, record the pre-reset commit on
+//!   `Integration` when absent, check the work tree out with untracked and
+//!   ignored files removed, retire `Previous`, point `Name` at `Source/Name`,
+//!   snap the submodules back to the pins the parent index records, and
+//!   force-push `Name` to `Source`.
+//! - `MUST` skip and count a repository with no `Parent` remote (mechanism:
+//!   `find_remote("Parent").is_err()` -> `continue`).
+//! - `MUST NOT` reset a repository carrying `Parent` and no `Source`; it is a
+//!   pinned dependency, not a mirror, and is reported and counted (mechanism:
+//!   `find_remote("Source").is_err()` -> `continue`).
+//! - `MUST NOT` move a reference or check out when `DryRun` is true (mechanism:
+//!   `if DryRun { continue; }` before the writes).
+//! - Refuses an unresolved `Parent/HEAD` by warning and counting the repository
+//!   (mechanism: `Let_Some` on `Parent::Fn`).
+//! - Refuses a scope, reference, HEAD or checkout failure as `Enum::Git`
+//!   (mechanism: `Result` via `map_err` and `?`); a failed fetch is warned and
+//!   counted instead (mechanism: `match Fetched`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Port of `Maintain/Reset/Dependency.sh`, which ran `git fetch Parent`,
-//! `git reset --hard Parent/$BranchParent`, `git clean -dfx` and
-//! `git push --set-upstream Source $Branch --force` for every fork. That is
-//! the mirror reset the two-branch contract asks for - `Current` is a
-//! byte-exact copy of the parent - and doing it from the crate means the
-//! parent's branch is read from the fetched `Parent/HEAD` instead of a cache
-//! the shell kept beside the scripts.
+//! - Does not move `Integration` when it already exists; it is left where it
+//!   is, and only `Previous` is retired.
+//! - Does not reset a repository whose handle cannot be opened; it is skipped
+//!   silently.
+//! - Does not create `Name`; it moves an existing local branch.
+//! - Does not fetch on `DryRun`: the plan reads whatever `Parent/HEAD` already
+//!   says.
 //!
-//! `Integration` is where the work lives. A reset moves `Current` onto the
-//! parent tip, so whatever `Current` held is recorded on `Integration` first:
-//! created at the pre-reset commit when it is absent, left exactly where it is
-//! when it already exists. Only `Previous`, the superseded spelling, is
-//! retired. `Current` then asks the fork it is published to for updates,
-//! because that is the copy the tree actually pulls from.
-//!
-//! ## What it refuses
-//!
-//! - A repository with no `Parent`: it is a repository of ours, not a mirror,
-//!   so it is reported and skipped.
-//! - A pinned dependency: a repository carrying `Parent` and no `Source` is not
-//!   a mirror but a commit its superproject pins. Resetting one moves it to the
-//!   parent tip and leaves the superproject recording bytes the checkout no
-//!   longer holds - measured on this tree, where the plan without this refusal
-//!   moved `rollup` and `test262` off the pins Rolldown records and onto the
-//!   upstream tip.
-//! - An unknown parent branch: `Parent/HEAD` is the parent's own answer; when
-//!   the fetch left none, the repository is reported instead of guessed at.
-//! - A write on `--DryRun`: the plan is printed and no reference moves.
-//! - A silent overwrite: the checkout is the destructive step, so the branch it
-//!   moves is named, and `--Name` decides which one.
-//!
-//! Schema index: `Reset` declares the operation and its five relations.
+//! Because: `Current` is a byte-exact copy of its parent, so a reset is a
+//! force-push rather than a merge, and the work `Current` held is recorded on
+//! `Integration` before the branch moves.
 
 use std::path::Path;
 
@@ -64,6 +56,11 @@ pub mod Snap;
 pub mod Track;
 
 /// Reset every mirror of the tree onto its parent.
+///
+/// # Errors
+///
+/// Returns an error when the repository scope cannot be resolved, or as
+/// `Enum::Git` when a reference, HEAD or checkout write fails for a mirror.
 pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 	let Tree = crate::Repository::Scope::Fn(Root, Whole)?;
 

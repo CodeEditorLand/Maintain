@@ -1,36 +1,27 @@
-//! # Identity::Derivation: the vectors another language must agree with
+//! # Maintain::Test::Identity::Derivation: the vectors another language must agree with
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The published identity vectors in `Fixture/Cases.json` replayed through the
-//! crate: each case's canonical bytes, each case's full build key, and the
-//! projections a console, a filename and a machine reader receive.
+//! - `Canonical::Fn(Profile::Enum::Declared, <Case>)`: equals the canonical
+//!   bytes recorded in `Fixture/Cases.json` for every case.
+//! - `Fingerprint::Fn(<Case>)`: equals the recorded build key, is 64 lower-case
+//!   hexadecimal characters, and is distinct per case.
+//! - `MUST` move the key for every field and for coverage kind.
+//! - `Render::Fn(<Projection>, <Record>, <Build>)`: produces the version,
+//!   minimal, qualified, filesystem and JSON projections with the full key
+//!   intact.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The vectors were produced by an independent implementation before this file
-//! existed, and the shell reproduced one of them byte for byte. A digest over a
-//! hand-assembled string drifts silently - both sides still produce 64
-//! characters - so the only useful assertion is the one a second language can
-//! also make. An independent implementation reads the same file; this test is
-//! the Rust side of that agreement, not a private unit test that happens to
-//! agree with itself.
+//! - Covers the schema-1 `Declared` contract only; schema-2 vectors under both
+//!   profiles live in `Identity/Contract.rs`.
+//! - Never writes the vector file, so it does not regenerate expectations.
 //!
-//! The file states schema 1, and schema 1 is the frozen contract: the
-//! `Declared` profile under the `Land.Identity.*.v1` domains. This file never
-//! writes the vectors, so a change in the derivation fails the test instead of
-//! editing the answer.
+//! Test harness: the test functions share the `Cases`, `Address`, `Complete`
+//! and `Record` fixtures and the vector structs.
 //!
-//! ## What it refuses
-//!
-//! - A regenerated expectation: nothing here writes the vector file, so a
-//!   change in the derivation fails the test instead of editing the answer.
-//! - A count of cases: every case is replayed, and a case added to the file is
-//!   a case this test runs.
-//! - A tolerance: the comparison is string equality on the canonical bytes and
-//!   on the key, because a fingerprint has no margin.
-//! - A second profile: these vectors are the `Declared` contract, and the
-//!   schema-2 vectors under both profiles live in `Fixture/Cases-v2.json`.
+//! Because: the vectors were produced independently and a digest over a
+//! hand-assembled string drifts silently; string equality has no margin.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -140,6 +131,7 @@ fn Record() -> Maintain::Identity::Struct {
 	}
 }
 
+/// Assert every case's `Declared` canonical bytes equal the recorded vector.
 #[test]
 fn CanonicalIsTheVectorBytes() {
 	for Each in Cases() {
@@ -152,6 +144,8 @@ fn CanonicalIsTheVectorBytes() {
 	}
 }
 
+/// Assert every case's build key equals the recorded key and is 64
+/// lower-case hexadecimal characters.
 #[test]
 fn BuildIsTheVectorKey() {
 	for Each in Cases() {
@@ -171,6 +165,7 @@ fn BuildIsTheVectorKey() {
 	}
 }
 
+/// Assert the 8 published keys replay, including the exact minimal key.
 #[test]
 fn TheIdentityProfileProducesTheEightPublishedKeys() {
 	let Cases = Cases();
@@ -192,6 +187,7 @@ fn TheIdentityProfileProducesTheEightPublishedKeys() {
 	}
 }
 
+/// Assert every pair of vector cases has a distinct build key.
 #[test]
 fn EveryCaseIsADistinctBuild() {
 	let Cases = Cases();
@@ -207,6 +203,7 @@ fn EveryCaseIsADistinctBuild() {
 	}
 }
 
+/// Assert one record and its clone produce the same fingerprint.
 #[test]
 fn OneRecordOneKey() {
 	let Identity = Record();
@@ -214,6 +211,7 @@ fn OneRecordOneKey() {
 	assert_eq!(Fingerprint::Fn(&Identity), Fingerprint::Fn(&Identity.clone()));
 }
 
+/// Assert moving each of the seven fields changes the fingerprint.
 #[test]
 fn EveryFieldMovesTheKey() {
 	let Base = Record();
@@ -277,6 +275,8 @@ fn EveryFieldMovesTheKey() {
 	}
 }
 
+/// Assert changing a domain from `Complete` to `Partial` changes the
+/// fingerprint.
 #[test]
 fn CoverageIsInTheKey() {
 	let Base = Record();
@@ -294,6 +294,7 @@ fn CoverageIsInTheKey() {
 	assert_ne!(Fingerprint::Fn(&Partial), Fingerprint::Fn(&Base));
 }
 
+/// Assert the unresolved vector case reports `Unresolved` with no digest.
 #[test]
 fn UnresolvedCarriesNoDigest() {
 	let Each = Cases()
@@ -306,6 +307,7 @@ fn UnresolvedCarriesNoDigest() {
 	assert!(Each.Identity.Composition.Digest().is_none());
 }
 
+/// Assert the version projection uses the short build key prefix.
 #[test]
 fn VersionIsAShortProjection() {
 	let Each = Cases()
@@ -324,6 +326,7 @@ fn VersionIsAShortProjection() {
 	assert!(Each.Build.Text().starts_with("957d875d139f"));
 }
 
+/// Assert the minimal projection is `product/short-key`.
 #[test]
 fn MinimalIsTheProductAndTheShortKey() {
 	let Each = Cases()
@@ -341,6 +344,7 @@ fn MinimalIsTheProductAndTheShortKey() {
 	);
 }
 
+/// Assert the qualified projection is the standard address path.
 #[test]
 fn QualifiedIsTheStandardAddress() {
 	let Each = Cases()
@@ -359,6 +363,7 @@ fn QualifiedIsTheStandardAddress() {
 	);
 }
 
+/// Assert the filesystem projection joins the address with hyphens.
 #[test]
 fn FilesystemJoinsTheAddress() {
 	let Each = Cases()
@@ -377,6 +382,7 @@ fn FilesystemJoinsTheAddress() {
 	);
 }
 
+/// Assert the JSON projection carries the full key and the record.
 #[test]
 fn JsonCarriesTheFullKeyAndTheRecord() {
 	let Each = Cases()
@@ -402,6 +408,8 @@ fn JsonCarriesTheFullKeyAndTheRecord() {
 	);
 }
 
+/// Assert the JSON projection contains the full key and no `+Build.` short
+/// form.
 #[test]
 fn ShortKeyNeverReplacesTheFullOne() {
 	let Identity = Record();

@@ -1,13 +1,15 @@
 //! # Run::Log::Complete: the completion line
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one line a finished development server prints: green when it exited
-//! zero, red when it did not.
+//! - `Fn(Success:bool)`: print the green `Run completed successfully` line when
+//!   `Success` is true, otherwise the red `Run completed with errors` line.
+//! - `MUST` keep the two sentences and their colours.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A rewritten text: the two sentences are the contract.
+//! - Does not inspect an exit code or exit the process; the caller supplies
+//!   `Success`.
 
 use colored::Colorize;
 use Evidential::Word;

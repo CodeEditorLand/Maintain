@@ -1,13 +1,15 @@
-//! # Maintain::Test::Eliminate::Integration::BinaryParens
+//! # Maintain::Test::Eliminate::Integration::BinaryParens: binary initialisers are kept
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Integration test: a binary expression initialiser is kept - an operator is
-//! not a plain name (`BinaryExprParens`, `BinaryExprNoParensInFnArg`).
+//! - `BinaryExprParens`: assert `let X = A + B; let _ = Y * X;` is unchanged.
+//! - `BinaryExprNoParensInFnArg`: assert `let X = A + B; foo(X);` is unchanged.
+//! - `MUST` keep a binary-expression initialiser: an operator is not a plain
+//!   name (mechanism: `assert_unchanged`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: an assertion failure fails the test.
+//! - Does not compile these snippets; the assertions are textual only.
 
 #![allow(
 	non_snake_case,
@@ -18,11 +20,13 @@
 	unused_variables
 )]
 
+/// Assert a binary initialiser is unchanged when used in a multiplication.
 #[test]
 fn BinaryExprParens() {
 	super::assert_unchanged("fn f() { let X = A + B; let _ = Y * X; }");
 }
 
+/// Assert a binary initialiser is unchanged when passed as a function argument.
 #[test]
 fn BinaryExprNoParensInFnArg() {
 	super::assert_unchanged("fn f() { let X = A + B; foo(X); }");

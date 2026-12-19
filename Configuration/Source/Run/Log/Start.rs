@@ -1,19 +1,22 @@
 //! # Run::Log::Start: the start line
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one line printed immediately before the development command starts,
-//! carrying the command as it will be typed.
+//! - `Fn(Command:&str)`: print one `Report::Line` note `Starting run:
+//!   <Command>`.
+//! - `MUST` emit the label `Starting run: ` before `<Command>` verbatim.
+//! - Refuses a rewritten label: the single `format!` literal is the only text.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A rewritten text: the label is the contract.
+//! - Does not quote, escape or split `Command`; it prints the string as given.
+//! - Does not start the command; the caller owns the process.
 
 use Evidential::Word;
 
 use crate::Runtime::Report;
 
-/// Print the start of one run command.
+/// Print the start line of one run command.
 pub fn Fn(Command:&str) {
 	Report::Line(Word::Note, &[&format!("Starting run: {}", Command)]);
 }

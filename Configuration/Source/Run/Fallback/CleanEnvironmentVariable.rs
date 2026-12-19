@@ -1,12 +1,12 @@
 //! # Run::Fallback::CleanEnvironmentVariable: the clean flavour switch
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The variable that turns on the clean flavour of a run.
+//! - `Const`: `"Clean"`, the variable enabling the clean flavour.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A derived spelling: the value is the shipped literal.
+//! - Does not read or validate the variable; callers read the literal.
 
 /// The variable enabling the clean flavour.
 pub const Const:&str = "Clean";

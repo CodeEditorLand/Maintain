@@ -1,31 +1,28 @@
 //! # Script::Environment: resolve the tier environment and merge the product
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The resolved tier environment printed in three sections, the Rust
-//! features those tiers select, the Cocoon `define` blob they produce, and
-//! the product merge that writes the result.
+//! - `Fn(<LandRoot>, <DryRun>) -> Type<()>`: resolves the environment through
+//!   `Codegen::Product::Environment`, prints the `Tier`, `Product` and
+//!   `Network` sections, `CargoFeatures` and `CocoonEsbuildDefine`, then runs
+//!   `Product::Merge::Fn`.
+//! - `MUST` read the `.env.Land*` files through `Codegen::Product`, never
+//!   through a second parser (mechanism: `Fn` calls
+//!   `Product::Environment::Fn`).
+//! - `MUST NOT` write when `<DryRun>` is true (mechanism: `<DryRun>` is passed
+//!   to `Product::Merge::Fn`).
+//! - `MUST` derive `CargoFeatures` from the twelve tier pairs plus
+//!   `TierExtensionScan=Parallel` (mechanism: `Features`).
+//! - Refuses an unreadable or unparsable environment (mechanism:
+//!   `Enum::Refused` from `Product::Environment::Fn`) and a `define` that
+//!   cannot be serialised (mechanism: `Enum::Manifest` in `Define`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! This module replaces the `TierEnvironment` shell helper, which every
-//! build sourced before it ran. The shell snapshotted the caller's
-//! variables, sourced `.env.Land` and its overlays, re-applied the
-//! snapshot, derived `CargoFeatures` and the Cocoon `define` blob, and then
-//! invoked the product merge. A child process cannot export a variable to
-//! its parent, so the native form does what a verb can do: it resolves the
-//! same set, prints it, and performs the one step that writes - the product
-//! merge - through the module that owns it.
-//!
-//! ## What it refuses
-//!
-//! - A second environment reader: the `.env.Land*` parse lives in
-//!   `Codegen::Product`, so this module and the product merge cannot disagree
-//!   about a value.
-//! - An exported variable: the verb prints the resolved set, because a child
-//!   cannot change its parent's environment.
-//! - A write in a dry run: the flag prints the set and the product plan, and
-//!   touches nothing.
+//! - Does not export a variable to the parent process: a child cannot change
+//!   its parent's environment, so the resolved set is printed.
+//! - Does not validate a tier value outside the twelve pairs; an unknown value
+//!   contributes no feature.
 //!
 //! Implementation detail: `Show`, `Features`, `Define` and `Token` are the
 //! four renderers, used by `Fn` alone.
@@ -40,6 +37,12 @@ use crate::{
 };
 
 /// Resolve the tier environment and merge the product identity.
+///
+/// # Errors
+///
+/// Returns `Enum::Refused` when the environment cannot be resolved,
+/// `Enum::Manifest` when the `define` blob or the product merge cannot be
+/// serialised, and `Enum::IO` when the product merge cannot write.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	let Environment = Product::Environment::Fn(LandRoot)?;
 

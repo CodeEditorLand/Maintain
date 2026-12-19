@@ -619,31 +619,5 @@ fn Apply(
 
 	Sorted.sort_by_key(|Each| Each.0);
 
-	let mut Last = 0usize;
-
-	for (Start, End, _) in &Sorted {
-		match *Start < Last || *End < *Start || *End > Source.len() {
-			true => return Err("overlapping or out-of-range edit".to_string()),
-
-			false => {},
-		}
-
-		Last = *End;
-	}
-
-	let mut Out = String::with_capacity(Source.len());
-
-	let mut Cursor = 0usize;
-
-	for (Start, End, Replacement) in Sorted {
-		Out.push_str(Source.get(Cursor..Start).unwrap_or(""));
-
-		Out.push_str(&Replacement);
-
-		Cursor = End;
-	}
-
-	Out.push_str(Source.get(Cursor..).unwrap_or(""));
-
-	Ok(Out)
+	Hosted::Text::Splice(Source, &Sorted)
 }

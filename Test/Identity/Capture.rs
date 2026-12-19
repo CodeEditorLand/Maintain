@@ -1,41 +1,32 @@
-//! # Identity::Capture: the record the real tree produces
+//! # Maintain::Test::Identity::Capture: the record the real tree produces
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The capture run against this checkout, with the inventory read from the
-//! package and the configuration stated by the test instead of by Cargo, and
-//! the assertions that its record is stable, that it names the product and
-//! version Cargo states, that every domain the capture cannot establish says so
-//! instead of pretending, that the readable evidence behind each digest comes
-//! back with it, and that the declaration - not a second list - decides what is
-//! read and what is watched.
+//! - `Capture::Fn(<Inventory>, <Environment>)`: reads snapshot, configuration,
+//!   dependency and revision for this package and returns the record with its
+//!   evidence.
+//! - `MUST` be stable across calls, report schema `Current`, product
+//!   `Maintain`, version `0.0.1`, and lower-case 64-character digests.
+//! - `MUST` report `Composition` as `Unresolved` and `Configuration` as
+//!   `Partial` when nothing selects providers.
+//! - `MUST NOT` watch an absent path or a Cargo-set variable as a Cargo
+//!   directive, while still moving the key when a Cargo value changes.
+//! - Refuses configuration when the caller cannot state a value or the
+//!   inventory omits a name (mechanism: `Result` with `Error::Enum::Refused`);
+//!   refuses a bad compiler lookup with `Error::Enum::Command`.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The vectors prove the derivation; this proves the reading. A capture that
-//! returned a different record on a second call, or that reported `Complete`
-//! for a domain nothing observed, would pass every vector and still be wrong
-//! about the only build anyone runs. The environment is supplied here because a
-//! test process is not a build script, and Cargo sets `TARGET` and `PROFILE`
-//! for the script only.
+//! - Runs against this checkout, not a pinned commit, so revision digests are
+//!   checked by shape rather than value.
+//! - Does not assert every evidence field, only the snapshot, configuration and
+//!   lock relationships.
 //!
-//! The declaration is asserted in both directions: the reader asks for every
-//! name the inventory lists and for nothing else, a name the inventory omits is
-//! refused rather than read, and the directive list watches the external class
-//! while still recording the Cargo class in the key.
+//! Test harness: the test functions share the `Environment`, `Package`,
+//! `InventoryOf` and `Captured` fixtures.
 //!
-//! ## What it refuses
-//!
-//! - A skipped run outside a repository: the capture degrades a domain to
-//!   `Unresolved`, so the assertion is about the record, not about the machine.
-//! - A pinned commit: the tree is committed to by other work, so the test
-//!   asserts the shape of a digest rather than its value.
-//! - A silent gap: `Composition` must be `Unresolved` while nothing selects
-//!   providers, and the configuration must admit its partial coverage.
-//! - A discarded value: the evidence is asserted, so a capture that hashed the
-//!   configuration and dropped it fails here.
-//! - A second list: no assertion here reads a hand-written name list, so a
-//!   reader that grew one would fail against the inventory.
+//! Because: a test process is not a build script, so the environment Cargo
+//! would supply is stated by the test.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -113,6 +104,7 @@ fn Captured() -> Struct {
 		.0
 }
 
+/// Assert the snapshot of this package is read without error.
 #[test]
 fn SnapshotReadsThisCheckout() {
 	match Snapshot::Fn(&InventoryOf()) {
@@ -122,6 +114,8 @@ fn SnapshotReadsThisCheckout() {
 	}
 }
 
+/// Assert the inventory declares the lockfile, `Source` directory,
+/// references, directives and a revision digest the capture reads.
 #[test]
 fn TheInventoryDeclaresWhatTheCaptureReads() {
 	let Inventory = InventoryOf();
@@ -149,6 +143,8 @@ fn TheInventoryDeclaresWhatTheCaptureReads() {
 	assert!(Record.Revision.Digest().is_some());
 }
 
+/// Assert an absent lockfile is declared and never emitted as a
+/// `rerun-if-changed` directive.
 #[test]
 fn AnAbsentPathIsDeclaredAndNotWatched() {
 	let Inventory = InventoryOf();
@@ -173,6 +169,8 @@ fn AnAbsentPathIsDeclaredAndNotWatched() {
 	}
 }
 
+/// Assert the reader asks for exactly the environment names the inventory
+/// declares.
 #[test]
 fn TheReaderAsksOnlyForTheDeclaredNames() {
 	let Inventory = InventoryOf();
@@ -205,6 +203,8 @@ fn TheReaderAsksOnlyForTheDeclaredNames() {
 	);
 }
 
+/// Assert a required name the inventory omits is refused with a reason
+/// naming it.
 #[test]
 fn ANameTheInventoryOmitsIsRefused() {
 	let mut Inventory = InventoryOf();
@@ -227,6 +227,8 @@ fn ANameTheInventoryOmitsIsRefused() {
 	}
 }
 
+/// Assert a compiler lookup that fails is refused as a command error naming
+/// the compiler path.
 #[test]
 fn TheCompilerIsReadThroughTheSameLookup() {
 	let Result = Configuration::Read::Fn(
@@ -253,6 +255,8 @@ fn TheCompilerIsReadThroughTheSameLookup() {
 	}
 }
 
+/// Assert a Cargo-set value is not watched as an environment directive, the
+/// external variables are watched, and changing it moves the key.
 #[test]
 fn ACargoValueIsNotWatchedButStillMovesTheKey() {
 	let Inventory = InventoryOf();
@@ -301,6 +305,8 @@ fn ACargoValueIsNotWatchedButStillMovesTheKey() {
 	assert_ne!(First.Digest(), Second.Digest());
 }
 
+/// Assert a missing lockfile degrades dependency coverage and creating it
+/// moves the identity.
 #[test]
 fn AMissingLockfileDegradesAndItsCreationMovesTheIdentity() {
 	let Package = std::env::temp_dir()
@@ -350,6 +356,8 @@ fn AMissingLockfileDegradesAndItsCreationMovesTheIdentity() {
 		.expect("the temporary package is removable");
 }
 
+/// Assert the returned evidence matches the record's revision and
+/// configuration digests and the inventory's lockfile.
 #[test]
 fn TheEvidenceIsReturned() {
 	let Inventory = InventoryOf();
@@ -383,6 +391,8 @@ fn TheEvidenceIsReturned() {
 	assert_eq!(Evidence.Lock, Inventory.Lock);
 }
 
+/// Assert the embedded version record round-trips and matches its build key
+/// and version projection.
 #[test]
 fn TheEmbeddedRecordIsTheSameIdentity() {
 	let Envelope:serde_json::Value =
@@ -407,6 +417,8 @@ fn TheEmbeddedRecordIsTheSameIdentity() {
 	);
 }
 
+/// Assert two captures of this checkout produce equal domain digests and
+/// fingerprint.
 #[test]
 fn CaptureIsStable() {
 	let First = Captured();
@@ -422,6 +434,8 @@ fn CaptureIsStable() {
 	assert_eq!(Fingerprint::Fn(&First), Fingerprint::Fn(&Second));
 }
 
+/// Assert the record names the current schema, `Maintain` and version
+/// `0.0.1`.
 #[test]
 fn ProductAndVersionComeFromCargo() {
 	let Each = Captured();
@@ -433,6 +447,7 @@ fn ProductAndVersionComeFromCargo() {
 	assert_eq!(Each.Version, "0.0.1");
 }
 
+/// Assert composition is `Unresolved` and carries no digest.
 #[test]
 fn CompositionIsUnresolved() {
 	let Each = Captured();
@@ -442,6 +457,7 @@ fn CompositionIsUnresolved() {
 	assert!(Each.Composition.Digest().is_none());
 }
 
+/// Assert configuration coverage is `Partial` with a 64-character digest.
 #[test]
 fn ConfigurationAdmitsItsGaps() {
 	let Each = Captured();
@@ -458,6 +474,7 @@ fn ConfigurationAdmitsItsGaps() {
 	);
 }
 
+/// Assert dependency coverage is `Complete` with a 64-character digest.
 #[test]
 fn DependencyIsTheLockfile() {
 	let Each = Captured();
@@ -474,6 +491,7 @@ fn DependencyIsTheLockfile() {
 	);
 }
 
+/// Assert the revision digest is 64 hexadecimal characters.
 #[test]
 fn RevisionIsASixtyFourCharacterDigest() {
 	let Each = Captured();
@@ -489,6 +507,7 @@ fn RevisionIsASixtyFourCharacterDigest() {
 	assert!(Text.chars().all(|Each| Each.is_ascii_hexdigit()));
 }
 
+/// Assert every domain digest is lower-case hexadecimal that parses back.
 #[test]
 fn EveryDomainDigestIsLowerCaseHexadecimal() {
 	let Each = Captured();
@@ -502,11 +521,14 @@ fn EveryDomainDigestIsLowerCaseHexadecimal() {
 	}
 }
 
+/// Assert the capture refuses when the caller states no configuration.
 #[test]
 fn AConfigurationTheCallerCannotStateIsRefused() {
 	assert!(Capture::Fn(&InventoryOf(), |_| None).is_err());
 }
 
+/// Assert changing the profile and optimisation level moves the configuration
+/// digest and fingerprint but not the revision.
 #[test]
 fn TheProfileMovesTheConfiguration() {
 	let Release = Captured();

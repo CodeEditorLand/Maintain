@@ -1,33 +1,31 @@
 //! # Script::Capture: record one telemetry event over HTTP
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The payload builder and the one post: the resolved environment decides
-//! whether a capture runs, the event and its `KEY=VALUE` properties become
-//! a PostHog payload, and `curl` carries it through the one command seam.
+//! - `Fn(<LandRoot>, <Event>, <Properties>, <DryRun>) -> Type<()>`: reads the
+//!   resolved environment, builds a PostHog payload and posts it with `curl`
+//!   through `Runtime::Command`.
+//! - `MUST` refuse a missing or empty `<Event>` (mechanism: `Enum::Refused` in
+//!   `Fn`).
+//! - `MUST` skip with a printed reason when `Capture` is `false`, `0` or `off`,
+//!   or when `Report` is `false` (mechanism: `Allowed` and the `Report` check
+//!   in `Fn`).
+//! - `MUST` refuse a property that is not `key=value` (mechanism:
+//!   `Enum::Refused` in `JSONProperties`).
+//! - `MUST NOT` start `curl` when `<DryRun>` is true: the payload is printed
+//!   and `Post` is not called.
+//! - `MUST` route the post through `Runtime::Command` (mechanism: `Post` calls
+//!   `Command::Run::Fn`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! This module replaces the `PostHogCapture` shell helper, which the build
-//! sourced to mark a milestone in PostHog. The shell built a JSON payload
-//! from positional key/value pairs and posted it with `curl`. The payload
-//! builder is native here; the transport is not, because this crate has no
-//! HTTP client and adding one is a dependency decision this module must not
-//! make.
+//! - Does not use a native HTTP client: the transport is `curl`, and the module
+//!   does not make that dependency decision.
+//! - Does not guarantee delivery: a non-zero `curl` exit is reported as
+//!   `Enum::Command`, and an HTTP error status is not inspected.
 //!
-//! ## Status
-//!
-//! The transport is `curl`, through `Runtime::Command`. The module retires
-//! when the crate gains a native HTTP client.
-//!
-//! ## What it refuses
-//!
-//! - A second transport: every post goes through `Runtime::Command`, so `curl`
-//!   is the one place the network is touched.
-//! - A guessed switch: `Capture` and `Report` are read from the resolved
-//!   environment, and a disabled pipe prints why it was skipped.
-//! - A write in a dry run: the flag prints the command and the payload, and
-//!   starts nothing.
+//! Because: this crate has no HTTP client, so the payload builder is native
+//! and the transport stays behind the one command seam.
 //!
 //! Implementation detail: `Allowed`, `DistinctID`, `TraceID`, `Hex`,
 //! `JSONProperties`, `Quote` and `Post` are used by `Fn` alone.
@@ -46,6 +44,12 @@ use crate::{
 };
 
 /// Record one telemetry event over HTTP.
+///
+/// # Errors
+///
+/// Returns `Enum::Refused` when `<Event>` is missing or empty, when a
+/// property is not `key=value`, or when the environment cannot be resolved;
+/// returns `Enum::Command` when `curl` cannot start or exits non-zero.
 pub fn Fn(
 	LandRoot:&Path,
 

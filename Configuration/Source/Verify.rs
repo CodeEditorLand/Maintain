@@ -1,49 +1,59 @@
 //! # Verify: compare what a derivation produced with what it produced before
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The gate that turns "same inputs, same bytes" from a claim into a
-//! measurement. Two trees, compared byte for byte; a divergence names the path
-//! and both digests.
+//! - `Fn(A, B) -> Result<Replay::Report, Fault>`: compare two trees through
+//!   `Replay::Fn`.
+//! - `Fault`: the two ways a comparison fails: `Missing(String)` for an absent
+//!   root and `Read(String)` for a failed read.
+//! - `MUST` compare bytes directly, not digests (mechanism: `One == Two` on
+//!   `fs::read` bytes; digests are computed only to name a divergence).
+//! - `MUST` refuse an absent root as `Fault::Missing` (mechanism:
+//!   `Guard(Root.is_dir(), ...)`).
+//! - `MUST` normalise relative paths to `/` (mechanism: `replace('\\', "/")`).
+//! - `MUST` record at most `Replay::Cap` divergences and set `Truncated` when
+//!   more exist (mechanism: `Divergences.len() == Cap` breaks the loop).
+//! - Refuses a read failure as `Fault::Read` (mechanism: `map_err` on
+//!   `read_dir` and its entries).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Every other property rests on the derivation being a function: substitution,
-//! provenance, quarantine, the Plan as a lockfile. If two runs differ, those
-//! are measuring noise. So the comparison is a verb, and its report is a
-//! receipt.
+//! - Does not compare metadata, permissions or timestamps, only relative paths
+//!   and bytes.
+//! - Does not guarantee a complete divergence list past `Replay::Cap`.
+//! - Does not write anything.
 //!
-//! ## What it refuses
-//!
-//! - A digest as the equality test: bytes are compared directly, because a hash
-//!   collision would report "identical" for two different trees.
-//! - A missing tree treated as empty: an absent root is a refusal, not a
-//!   divergence - otherwise deleting the output would pass the gate.
+//! Cohesive mechanism: `Fn`, `Fault` and `Replay` form one comparison
+//! mechanism; `Fn` delegates to `Replay::Fn` and both share `Fault`.
 
 use std::fmt;
 
 pub mod Replay {
 	//! # Verify::Replay: two trees, byte for byte
 	//!
-	//! ## What this is
+	//! ## Contract
 	//!
-	//! Walks both roots, matches files by relative path, compares their bytes,
-	//! and reports every divergence it finds up to a cap. The walk is shared
-	//! with `Receipt`, so "what files exist here" is answered in one place.
+	//! - `Fn(A:&Path, B:&Path) -> Result<Report, Fault>`: walk both roots,
+	//!   match files by relative path and compare their bytes.
+	//! - `Collect(Root:&Path) -> Result<BBTreeMap<String, PathBuf>, Fault>`:
+	//!   every file under `Root`, keyed by its `/`-normalised relative path.
+	//! - `Cap`: the maximum number of divergences recorded before the report
+	//!   stops collecting.
+	//! - `MUST` include `Truncated` in the result when more divergences exist
+	//!   than were recorded (mechanism: `Truncated = true` before `break`).
+	//! - `MUST` normalise paths to `/` so a Windows-built tree and a
+	//!   POSIX-built tree compare by the same names (mechanism: `replace('\\',
+	//!   "/")`).
+	//! - Refuses a missing root as `Fault::Missing` and a read failure as
+	//!   `Fault::Read` (mechanism: `Guard` and `map_err`).
 	//!
-	//! ## Why it exists
+	//! ## Limits
 	//!
-	//! A replay that only counts files or compares sizes passes for the wrong
-	//! reasons. Direct comparison cannot: two byte sequences are equal or they
-	//! are not, and the report says which.
+	//! - Does not report divergences beyond `Cap`; it only marks `Truncated`.
+	//! - Does not compare anything except relative paths and file bytes.
 	//!
-	//! ## What it refuses
-	//!
-	//! - A truncated report presented as complete: `Truncated` is part of the
-	//!   result.
-	//! - A path compared across separators: relative paths are normalised to
-	//!   `/`, so a Windows-built tree and a POSIX-built tree compare by the
-	//!   same names.
+	//! Because: a replay that only counts files or compares sizes passes for
+	//! the wrong reasons; direct comparison cannot.
 
 	use std::{
 		collections::BTreeSet,
@@ -89,6 +99,11 @@ pub mod Replay {
 	}
 
 	/// Compare two trees.
+	///
+	/// # Errors
+	///
+	/// Returns `Fault::Missing` when either root is not a directory, and
+	/// `Fault::Read` when a directory or file cannot be read.
 	pub fn Fn(A:&Path, B:&Path) -> Result<Report, Fault> {
 		let Left = Collect(A)?;
 
@@ -186,6 +201,11 @@ pub mod Replay {
 	/// Shared with `Receipt`: a receipt that walked the tree differently from
 	/// the verifier would compare two different populations and call it a
 	/// match.
+	///
+	/// # Errors
+	///
+	/// Returns `Fault::Missing` when `Root` is not a directory, and
+	/// `Fault::Read` when the walk cannot read a directory.
 	pub fn Collect(Root:&Path) -> Result<BBTreeMap<String, PathBuf>, Fault> {
 		M!(Guard(Root.is_dir(), Fault::Missing(Root.display().to_string())));
 
@@ -196,6 +216,8 @@ pub mod Replay {
 		Ok(Out)
 	}
 
+	/// Add every file below `One` to `Into`, keyed by its path relative to
+	/// `Base` with `\\` normalised to `/`.
 	fn Walk(
 		Base:&Path,
 
@@ -252,6 +274,11 @@ impl fmt::Display for Fault {
 }
 
 /// Compare two trees and report the first divergences.
+///
+/// # Errors
+///
+/// Returns `Fault::Missing` when either root is not a directory, and
+/// `Fault::Read` when a directory or file cannot be read.
 pub fn Fn(
 	A:&std::path::Path,
 

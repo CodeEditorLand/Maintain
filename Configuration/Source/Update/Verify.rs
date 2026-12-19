@@ -1,29 +1,28 @@
 //! # Update::Verify: run the policy's resolution check
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `Verify` operation: the policy's resolution command, run from the
-//! Land root under the policy's deadline, with its output reported.
+//! - `Fn(Resolved, LandRoot, DryRun) -> Type<()>`: run
+//!   `Resolved.Verify.Command` through `/bin/sh -c` from `LandRoot` with
+//!   `Resolved.Verify.Timeout`, print its stdout and stderr, and fail on a
+//!   non-zero exit.
+//! - `MUST` print a note and return `Ok(())` when the command is empty
+//!   (mechanism: early return on `Resolved.Verify.Command.is_empty()`).
+//! - `MUST NOT` run the command under `DryRun` (mechanism: prints the command
+//!   and returns before `Command::Limit::Fn`).
+//! - `MUST` run only the policy's command with the policy's timeout (mechanism:
+//!   both fields are read from `Resolved.Verify`; the run goes through
+//!   `Runtime::Command::Limit::Fn`).
+//! - Refuses a non-zero exit as `Enum::Refused("verify exited <Code>")`
+//!   (mechanism: `match Done.Code`).
+//! - Refuses a timeout or spawn failure (mechanism: `Command::Limit::Fn`
+//!   returns `Type` and `?` propagates it).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A write that leaves the dependency graph unsolvable is worse than no
-//! write, and the cheap proof of a solvable graph is a resolution without a
-//! build. The policy names that command and the time it may take; this
-//! operation runs exactly that command, from the Land root, and reports what
-//! it said.
-//!
-//! The deadline is the point of the operation: a resolution check that hangs
-//! is a check a maintainer kills by hand, so the policy's timeout reaches the
-//! seam and the child is stopped when the time is up.
-//!
-//! ## What it refuses
-//!
-//! - A command of its own: the check is `policy.verify.command`, never a
-//!   stronger or weaker one invented here.
-//! - An unbounded run: the policy's timeout is honoured or the run fails.
-//! - A silent skip: an empty command disables verification and says so.
-//! - A second spawn site: the command goes through `Runtime::Command`.
+//! - Does not invent a command, interpret the output or judge the result beyond
+//!   the exit code.
+//! - Does not bound a run beyond the policy's timeout.
 
 use std::path::Path;
 

@@ -1,33 +1,32 @@
 //! # Update::Tool: probe the inventory and install what is absent
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `Tools` operation: read both inventory files, probe every entry,
-//! install what was asked for, and report what is missing.
+//! - `Fn(LandRoot, Provision, DryRun) -> Type<()>`: load both inventory files,
+//!   optionally install every package, probe every entry, print one line per
+//!   finding, and fail when any entry is absent.
+//! - `MUST` read `<LandRoot>/Require/Binaries.json` and
+//!   `<LandRoot>/Require/Packages.json`; a missing file is an empty inventory
+//!   and malformed JSON is `Enum::Manifest` (mechanism: `Read` matches
+//!   `ErrorKind::NotFound` and maps `serde_json` errors).
+//! - `MUST` probe and install only through `Runtime::Command` and
+//!   `Runtime::Pool` (mechanism: `Command::Has`, `Command::Version`,
+//!   `Command::Run` and `Pool::Fn` are the only process seams used).
+//! - `MUST NOT` install an entry that is already present (mechanism: `Install`
+//!   returns early on `Command::Has::Fn`).
+//! - `MUST NOT` install anything without `Provision` (mechanism: the `if
+//!   Provision` guard around the install loop).
+//! - Refuses missing tools as `Enum::Refused("<Count> tool(s) missing")`
+//!   (mechanism: `match Missing` with a non-zero arm).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The update pass cannot run on a machine that lacks `ncu`, `cargo-edit` or
-//! a package manager, and the failure it produces without them is a command
-//! that exits non-zero for a reason nobody reads. So the pass starts by
-//! asking: every entry of the inventory is probed through the one seam that
-//! runs programs, reported as present or missing, and installed only when the
-//! caller asked for it and only at the version the inventory names.
-//!
-//! The inventory is data, so this module is the only reader of the two files
-//! under `Require/`. Nothing here carries a tool name, a version or an
-//! installer of its own.
-//!
-//! ## What it refuses
-//!
-//! - A second spawn site: every probe and every installer goes through
-//!   `Runtime::Command`.
-//! - A silent pass: an absent entry is printed as missing with the command that
-//!   fixes it, and the verb exits non-zero.
-//! - A blind install: an entry that is already present is never touched, so
-//!   re-running the verb is safe.
-//! - An install the caller did not ask for: without `--Install` nothing is run,
-//!   whatever is missing.
+//! - Carries no tool name, version or installer of its own; the inventory files
+//!   are the only source.
+//! - Cannot install a `Kind::Enum::System` package; `Install` returns
+//!   `Ok(false)` for it.
+//! - Under `DryRun` it prints the install command and reports current presence
+//!   without running the installer.
 //!
 //! Implementation detail: `Load`, `Inspect`, `Read`, `Empty`, `Install`,
 //! `Launch`, `Probe`, `Head`, `Preset`, `Platform` and `Word` are used by
@@ -282,7 +281,7 @@ fn Preset(Installers:&BBTreeMap<String, String>) -> &str {
 	}
 }
 
-/// The word the inventory files use for this platform.
+/// The word the inventory files use to key an installer map for this platform.
 fn Platform() -> &'static str { std::env::consts::OS }
 
 /// The word the report prints for one finding.

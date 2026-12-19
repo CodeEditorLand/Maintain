@@ -1,14 +1,20 @@
-//! # Maintain::Test::Eliminate::Integration::TypeAnnotation
+//! # Maintain::Test::Eliminate::Integration::TypeAnnotation: typed `let` bindings stay unchanged
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Integration test: a typed `let` binding is kept, because the annotation is
-//! not carried to the use site (`TypeAnnotationKept`,
-//! `TypeAnnotatedArrayKept`).
+//! - `assert_unchanged(<Input>)`: the Eliminate transform returns no
+//!   replacement for a `let` with a type annotation.
+//! - `MUST` keep the `TypeAnnotationKept` and `TypeAnnotatedArrayKept` snippets
+//!   unchanged because the annotation is not carried to the use site.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
+//! - Proves only these two snippets; it does not prove the transform preserves
+//!   annotations in every position.
 //! - Nothing at this level: an assertion failure fails the test.
+//!
+//! Test harness: the two test functions share the Eliminate transform
+//! fixture.
 
 #![allow(
 	non_snake_case,
@@ -19,11 +25,13 @@
 	unused_variables
 )]
 
+/// Assert a `let` with an explicit scalar type annotation is unchanged.
 #[test]
 fn TypeAnnotationKept() {
 	super::assert_unchanged("fn f() { let X: i32 = 5; g(X); }");
 }
 
+/// Assert a `let` with an array type annotation is unchanged.
 #[test]
 fn TypeAnnotatedArrayKept() {
 	super::assert_unchanged(

@@ -32,6 +32,8 @@
 
 use std::fs;
 
+use Hosted::Markdown::Align;
+
 use crate::{
 	Format::{Outcome, Target},
 	Runtime::Error::Result::Type,
@@ -82,22 +84,6 @@ fn Table(Text:&str) -> String { Blocks(&Pipes(Text)) }
 //=============================================================================//
 // Pipe tables
 //=============================================================================//
-
-/// One column's alignment, as its delimiter cell states it.
-#[derive(Clone, Copy)]
-enum Align {
-	/// No colon: the column is left-aligned by default.
-	Plain,
-
-	/// A leading colon only.
-	Left,
-
-	/// A trailing colon only.
-	Right,
-
-	/// A colon at both ends.
-	Center,
-}
 
 /// The text with every pipe table padded and its delimiter rows rebuilt.
 fn Pipes(Text:&str) -> String {
@@ -189,52 +175,12 @@ fn Reflow(Rows:&[Vec<String>], Marker:&[Align]) -> Vec<String> {
 
 /// One row, every cell padded to its column's width.
 fn Pad(Row:&[String], Widths:&[usize]) -> String {
-	let mut Out = String::from("|");
-
-	for (Index, Cell) in Row.iter().enumerate() {
-		let Fill = Widths[Index].saturating_sub(Cell.chars().count());
-
-		Out.push(' ');
-
-		Out.push_str(Cell);
-
-		for _ in 0..Fill {
-			Out.push(' ');
-		}
-
-		Out.push_str(" |");
-	}
-
-	Out
+	Hosted::Markdown::Row(Row, Widths)
 }
 
 /// The delimiter row, rebuilt at each column's width.
 fn Ruler(Marker:&[Align], Widths:&[usize]) -> String {
-	let mut Out = String::from("|");
-
-	for (Index, Each) in Marker.iter().enumerate() {
-		let Wide = Widths[Index].max(3);
-
-		let Dashes = match Each {
-			Align::Plain => "-".repeat(Wide),
-
-			Align::Left => format!(":{}", "-".repeat(Wide - 1)),
-
-			Align::Right => format!("{}:", "-".repeat(Wide - 1)),
-
-			Align::Center => {
-				format!(":{}:", "-".repeat(Wide - 2))
-			},
-		};
-
-		Out.push(' ');
-
-		Out.push_str(&Dashes);
-
-		Out.push_str(" |");
-	}
-
-	Out
+	Hosted::Markdown::Rule(Marker, Widths)
 }
 
 /// The cells of one row, or none when the line holds no separator.
@@ -393,7 +339,7 @@ const Single:u8 = 0x27;
 
 /// The text with every `<table>` block re-rendered.
 fn Blocks(Text:&str) -> String {
-	let mut Out = String::with_capacity(Text.len());
+	let mut Out = Hosted::Text::Builder::New();
 
 	let mut At = 0usize;
 
@@ -407,7 +353,7 @@ fn Blocks(Text:&str) -> String {
 		};
 
 		if !Named {
-			Out.push_str(&Text[At..After]);
+			Out.Text(&Text[At..After]);
 
 			At = After;
 
@@ -420,22 +366,24 @@ fn Blocks(Text:&str) -> String {
 			None => break,
 		};
 
-		Out.push_str(&Text[At..Start]);
+		Out.Text(&Text[At..Start]);
 
 		match Parse(&Text[Start..Stop]) {
 			Some(Root) => {
-				Out.push_str(&Render(&Root, 0).join("\n"));
+				Out.Text(&Hosted::Line::Join(&Render(&Root, 0)));
 			},
 
-			None => Out.push_str(&Text[Start..Stop]),
+			None => {
+				Out.Text(&Text[Start..Stop]);
+			},
 		}
 
 		At = Stop;
 	}
 
-	Out.push_str(&Text[At..]);
+	Out.Text(&Text[At..]);
 
-	Out
+	Out.Finish()
 }
 
 /// The first position of `Pattern` at or after `From`.
@@ -754,10 +702,9 @@ fn Render(Node:&Node, Depth:usize) -> Vec<String> {
 	match Node.SelfClosing {
 		true => {
 			Lines.push(format!(
-				"{}<{}{} />",
+				"{}{}",
 				Indent,
-				Node.Name,
-				Attributes(&Node.Attrs)
+				Hosted::Markdown::Tag(&Node.Name, &Node.Attrs, true)
 			));
 
 			return Lines;
@@ -774,8 +721,11 @@ fn Render(Node:&Node, Depth:usize) -> Vec<String> {
 
 			let Stripped = Strip(Child);
 
-			let Open =
-				format!("{}<{}{}>", Indent, Node.Name, Attributes(&Node.Attrs));
+			let Open = format!(
+				"{}{}",
+				Indent,
+				Hosted::Markdown::Tag(&Node.Name, &Node.Attrs, false)
+			);
 
 			match Stripped.is_empty() {
 				true => Lines.push(Open),
@@ -783,7 +733,7 @@ fn Render(Node:&Node, Depth:usize) -> Vec<String> {
 				false => {
 					Lines.push(Open);
 
-					Lines.push(format!("{}\t{}", Indent, Emit(&Stripped)));
+					Lines.push(format!("{}	{}", Indent, Emit(&Stripped)));
 
 					Lines.push(format!("{}</{}>", Indent, Node.Name));
 				},
@@ -792,10 +742,9 @@ fn Render(Node:&Node, Depth:usize) -> Vec<String> {
 
 		false => {
 			Lines.push(format!(
-				"{}<{}{}>",
+				"{}{}",
 				Indent,
-				Node.Name,
-				Attributes(&Node.Attrs)
+				Hosted::Markdown::Tag(&Node.Name, &Node.Attrs, false)
 			));
 
 			for Each in &Node.Children {
@@ -811,13 +760,7 @@ fn Render(Node:&Node, Depth:usize) -> Vec<String> {
 
 /// One element's attributes, every value quoted, in source order.
 fn Attributes(Attrs:&[(String, String)]) -> String {
-	let mut Out = String::new();
-
-	for (Key, Value) in Attrs {
-		Out.push_str(&format!(" {}=\"{}\"", Key, Value));
-	}
-
-	Out
+	Hosted::Markdown::Attributes(Attrs)
 }
 
 /// The text without the whitespace around it, keeping the em quad.

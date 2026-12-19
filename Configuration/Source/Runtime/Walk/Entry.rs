@@ -1,24 +1,20 @@
 //! # Walk::Entry: one directory entry the walk reached
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The four facts the walk's fence and visitor ask about: the absolute path,
-//! the path below the root, the file name and whether the entry is a
-//! directory or a regular file.
+//! - `Struct`: the facts a fence or visitor asks about: `Path`, `Relative`,
+//!   `Name`, `Directory` and `File`.
+//! - `Struct::Fn(<Path>, <Relative>, <Name>, <Directory>, <File>) -> Self`:
+//!   builds one entry from the facts a directory read already returned.
+//! - `MUST NOT` touch the filesystem: `Directory` and `File` are passed in,
+//!   never re-queried with another `metadata` call.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The two callbacks are the whole policy of a walk. Giving them one value
-//! with the facts they need means a fence can refuse a directory by name and
-//! a visitor can keep a file by extension without either touching the
-//! filesystem again.
-//!
-//! ## What it refuses
-//!
-//! - A followed link: the entry is built from `file_type`, so a symbolic link
-//!   is neither a directory to enter nor a file to keep.
-//! - A second stat: the type comes from the directory read that produced the
-//!   entry, never from another `metadata` call.
+//! - Does not inspect the entry: `Directory` and `File` are the caller's
+//!   answer, so a symbolic link is neither.
+//! - Does not validate that `Path`, `Relative` and `Name` describe the same
+//!   entry.
 
 use std::{
 	ffi::OsString,

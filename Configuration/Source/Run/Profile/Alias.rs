@@ -1,14 +1,18 @@
 //! # Run::Profile::Alias: the alias resolution
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one lookup that turns a name a maintainer typed into the profile it
-//! names, leaving an unknown name untouched.
+//! - `Fn(Name:&str, Aliases:&HashMap<String, String>) -> String`: return the
+//!   alias for `Name` when present, else `Name` unchanged.
+//! - `MUST` read only the caller's `Aliases` table; no alias is built in
+//!   (mechanism: the function reads only its parameter).
+//! - Refuses a rewritten name when no alias matches: `unwrap_or_else` returns
+//!   `Name.to_string()`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A hardcoded alias: the table is the caller's.
-//! - A rewritten name: an absent alias returns the name unchanged.
+//! - Does not follow chained aliases; one lookup only.
+//! - Does not detect cycles or validate the alias target.
 
 use std::collections::HashMap;
 

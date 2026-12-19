@@ -1,33 +1,27 @@
 //! # Transfer: a tree copied into another, or a repository moved
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Two operations behind one family: a tree copied into another, decided
-//! file by file before it is performed, and a repository moved between
-//! GitHub organisations, decided by three checks before the API call.
+//! - `Struct`: one tree copied into another, with `Source`, `Destination` and
+//!   every source file as `File::Struct` sorted by `Relative`.
+//! - `MUST` decide sameness by byte equality; timestamps and digests are never
+//!   consulted (mechanism: `Copy::Same` compares full bytes).
+//! - Refuses a deletion: the plan names files to write and never files to
+//!   remove, so extra destination files are left alone (mechanism: plan built
+//!   from the source walk only).
+//! - Refuses a write without `--apply`: `Copy::Fn` prints the plan and writes
+//!   only when `Apply` is true (mechanism: `match` on `Apply`).
+//! - Refuses a repository move without a destination organisation:
+//!   `Repository::Fn` returns `Enum::Refused` before any call (mechanism:
+//!   `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A documentation transfer is a copy that is safe to repeat: the second run
-//! finds every file already equal and writes nothing. That only holds if
-//! sameness is decided by content, so the family reads both sides, compares
-//! bytes, and copies the files that actually differ. A repository move is
-//! the opposite - it is not repeatable - so it is guarded by "does the
-//! source exist" and "does the destination already hold the name".
-//!
-//! ## What it refuses
-//!
-//! - A deletion: the plan names files to write and never files to remove, so a
-//!   destination that holds extra files is left alone.
-//! - A timestamp: a file is copied because its bytes differ, not because its
-//!   date does.
-//! - A digest: sameness is byte equality of the two files, so no hash can claim
-//!   two different files are the same.
-//! - A write without a decision: the plan is built first and the verb refuses
-//!   the copy when `--apply` is absent.
-//! - Behaviour: walking, comparing and copying live under the child modules.
-//!
-//! Exports: `Struct`, the entry shape; its relations are the child modules.
+//! - Owns only the `Struct` entry shape; `Copy`, `File` and `Repository` own
+//!   walking, comparing, copying and the move.
+//! - Does not make a repository move repeatable; `Repository` checks the source
+//!   and destination first because the API call is not idempotent.
+//! - Does not hash files; sameness is byte equality of the two sides.
 
 use std::path::PathBuf;
 

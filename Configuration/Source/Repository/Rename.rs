@@ -73,27 +73,7 @@ pub mod Wanted {
 			.collect();
 
 		// Case-insensitive, global replacement of `vscode` with `Land`.
-		let Lower = Joined.to_ascii_lowercase();
-
-		let mut Out = String::with_capacity(Joined.len());
-
-		let mut At = 0usize;
-
-		while At < Joined.len() {
-			if Lower[At..].starts_with("vscode") {
-				Out.push_str("Land");
-
-				At += 6;
-
-				continue;
-			}
-
-			Out.push(Joined.as_bytes()[At] as char);
-
-			At += 1;
-		}
-
-		Out
+		Hosted::Text::Replace_Case_Insensitive(&Joined, "vscode", "Land")
 	}
 }
 

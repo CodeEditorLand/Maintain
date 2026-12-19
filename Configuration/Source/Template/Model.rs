@@ -1,22 +1,19 @@
 //! # Template::Model: the values one Element's template is fed
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The plain, owned data a template receives: the Element's name, the link
-//! the index points at, and the emoji its template declares.
+//! - `Struct`: the owned strings one Element's template receives: `Element`,
+//!   `Name`, `URL` and `Emoji`.
+//! - `MUST` own every field as `String`, so the model crosses into the render
+//!   without borrowing (mechanism: field types).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A template is compiled code; the model is the `Send` data it is fed. One
-//! struct means every Element's template takes the same shape, so the registry
-//! can render any of them without a per-Element adapter.
-//!
-//! ## What it refuses
-//!
-//! - A borrowed field: the model crosses into the render, so it owns its
-//!   strings.
-//! - A field the index does not use yet: a slot is added here when a template
-//!   reads it, never speculatively.
+//! - Does not validate or normalise the values; the caller fills them.
+//! - Does not carry a slot no template reads; a field is added here when a
+//!   template needs it.
+//! - Nothing at this level: declaration file; `Run` fills the struct and
+//!   `Registry` feeds it to each template.
 
 /// The values one Element's template is fed.
 #[derive(Debug, Clone)]

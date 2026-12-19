@@ -1,30 +1,26 @@
 //! # Script::Marker: clean the output cache when the profile changed
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The profile marker: the comparison between the profile this run exported
-//! and the one the last build wrote, the cache wipe that difference
-//! implies, and the belt-and-braces check for an Electron build with no
-//! desktop workbench on disk.
+//! - `Fn(<LandRoot>, <DryRun>) -> Type<()>`: compares the `PROFILE` environment
+//!   variable with `Element/Rest/Target/.LastProfile`, wipes
+//!   `Element/Rest/Target/Microsoft`, recreates `Element/Rest/Target` and
+//!   writes the new marker when they differ.
+//! - `MUST` treat a missing or unreadable marker as an empty profile
+//!   (mechanism: the `Err(_) => String::new()` arm in `Fn`).
+//! - `MUST` also wipe `Element/Rest/Target/Microsoft` when `Electron` is `true`
+//!   and the desktop workbench file is absent.
+//! - `MUST NOT` touch anything when `<DryRun>` is true: every step prints and
+//!   returns `Ok(())` (mechanism: the `match DryRun` in `Remove`, `Create` and
+//!   `Write`).
+//! - Refuses a filesystem failure as `Enum::IO` (mechanism: `map_err` in
+//!   `Remove`, `Create` and `Write`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! This module replaces the `ProfileMarker` shell helper, which the debug
-//! and release builds sourced after they resolved `$PROFILE`. The shell
-//! compared the new profile with the marker the last build wrote and wiped
-//! the output cache when the two differed, so the next build regenerated
-//! the right entry point instead of reusing the other workbench's. The
-//! extra check is kept: an Electron build with no desktop workbench on disk
-//! is a cache the next build cannot use.
-//!
-//! ## What it refuses
-//!
-//! - A write in a dry run: the flag prints every removal, creation and marker
-//!   write, and touches nothing.
-//! - A guessed profile: the current profile is the `PROFILE` the caller
-//!   exported, which is what the shell required.
-//! - A missing marker: an absent marker reads as an empty profile, so the first
-//!   build cleans exactly once.
+//! - Does not validate `PROFILE`: any value is taken as the current profile.
+//! - Does not delete the output cache for any reason other than a profile
+//!   change or the Electron workbench check.
 //!
 //! Implementation detail: `Remove`, `Create` and `Write` are the three file
 //! steps, used by `Fn` alone.
@@ -34,6 +30,10 @@ use std::{fs, path::Path};
 use crate::Runtime::Error::{Enum, Result::Type};
 
 /// Clean the output cache when the profile changed.
+///
+/// # Errors
+///
+/// Returns `Enum::IO` when a removal, creation or marker write fails.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	let Marker = LandRoot.join("Element/Rest/Target/.LastProfile");
 

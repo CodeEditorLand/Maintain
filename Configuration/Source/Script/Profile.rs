@@ -1,24 +1,24 @@
 //! # Script::Profile: list, show or validate the build profiles
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The profile queries over `.vscode/land-config.json`: the list, one
-//! profile's environment and feature set, the validation, and the two static
-//! tables (workbenches, features).
+//! - `Fn(<LandRoot>, <Chosen>, <Name>, <DryRun>) -> Type<()>`: runs one
+//!   `Action::Enum` against `.vscode/land-config.json` or one of the two static
+//!   tables.
+//! - `MUST` read the profiles from `Configuration::Load::Workspace`, never a
+//!   second list (mechanism: `Load`).
+//! - `MUST` refuse a missing profile name for `Show` and `Validate` (mechanism:
+//!   `Enum::Refused` in `Show` and `Validate`).
+//! - `MUST` refuse an unknown profile name (mechanism: `Enum::Refused` in
+//!   `Show` and `Validate`).
+//! - `MUST NOT` write: every action prints, so `<DryRun>` is unused.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The profiles are declared in `.vscode/land-config.json`; this module used
-//! to carry a second hand-written copy of them in match arms. Now every query
-//! reads the configuration the build reads, so the list, the show and the
-//! validate cannot disagree with what `Maintain Build` runs.
-//!
-//! ## What it refuses
-//!
-//! - A guessed configuration: an absent file is an error naming the path.
-//! - A second list: the validation set is `Config.Profiles`.
-//! - A write: every action prints, and `--DryRun` is therefore the same pass
-//!   with the same output.
+//! - Does not validate a profile's environment or features against the build;
+//!   it only checks that the name is declared.
+//! - Does not read `.vscode/land-config.json` for `Workbenches` or `Features`:
+//!   those two tables are static text.
 //!
 //! Implementation detail: `Load`, `List`, `Show`, `Validate`, `Workbenches`,
 //! `Features` and `Header` are the renderers `Fn` calls.
@@ -32,6 +32,11 @@ use crate::{
 };
 
 /// Run one `profile` action.
+///
+/// # Errors
+///
+/// Returns `Enum::Refused` when the configuration cannot be loaded, when a
+/// required profile name is missing, or when the profile is unknown.
 pub fn Fn(
 	LandRoot:&Path,
 
