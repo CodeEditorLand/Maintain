@@ -52,39 +52,29 @@ panic = "abort"
 opt-level = 0
 incremental = false
 
-[profile.release]
-opt-level = 3
-codegen-units = 1
-debug = false
-# `lto = true` is fat LTO; it ICEd on rustc 1.102.0-nightly (e25a27c33) in
-# rustc_codegen_llvm::back::lto::thin_lto - set false if it returns.
-lto = true
-panic = "abort"
-strip = true
-
-# Grove: WASMtime linker stack size for WASM builds.
-[target.wasm32-wasi]
-rustflags = ["-C", "link-arg=-zstack-size=1048576"]
-
-# Apple: share monomorphised generics across crates (from every Element
-# configuration) plus Grove's dynamic_lookup link arguments.
-[target.x86_64-apple-darwin]
-rustflags = ["-Zshare-generics=y", "-C", "link-arg=-undefined", "-C", "link-arg=dynamic_lookup"]
-
-[target.aarch64-apple-darwin]
-rustflags = ["-Zshare-generics=y", "-C", "link-arg=-undefined", "-C", "link-arg=dynamic_lookup"]
-
 # ---------------------------------------------------------------------------
 # Maintain hot dev crates: built at -O3 in dev; every other dependency stays at
 # the template's `[profile.dev.package."*"] opt-level = 0`.
 # ---------------------------------------------------------------------------
+[profile.dev.package.syn]
+opt-level = 3
+
+[profile.dev.package.proc-macro2]
+opt-level = 3
+
+[profile.dev.package.quote]
+opt-level = 3
+
+[profile.dev.package.prettyplease]
+opt-level = 3
+
+[profile.dev.package.serde]
+opt-level = 3
+
+[profile.dev.package.serde_json]
+opt-level = 3
+
 [profile.dev.package.tokio]
-opt-level = 3
-
-[profile.dev.package.redb]
-opt-level = 3
-
-[profile.dev.package.salsa]
 opt-level = 3
 
 [profile.dev.package.git2]
@@ -102,46 +92,7 @@ opt-level = 3
 [profile.dev.package.oxc_span]
 opt-level = 3
 
-[profile.dev.package.syn]
-opt-level = 3
-
-[profile.dev.package.proc-macro2]
-opt-level = 3
-
-[profile.dev.package.quote]
-opt-level = 3
-
-[profile.dev.package.prettyplease]
-opt-level = 3
-
-[profile.dev.package.regex]
-opt-level = 3
-
 [profile.dev.package.rayon]
-opt-level = 3
-
-[profile.dev.package.walkdir]
-opt-level = 3
-
-[profile.dev.package.sha2]
-opt-level = 3
-
-[profile.dev.package.serde]
-opt-level = 3
-
-[profile.dev.package.serde_json]
-opt-level = 3
-
-[profile.dev.package.toml]
-opt-level = 3
-
-[profile.dev.package.toml_edit]
-opt-level = 3
-
-[profile.dev.package.clap]
-opt-level = 3
-
-[profile.dev.package.mimalloc]
 opt-level = 3
 
 [profile.dev.package.crossbeam-deque]
@@ -150,17 +101,57 @@ opt-level = 3
 [profile.dev.package.crossbeam-queue]
 opt-level = 3
 
+[profile.dev.package.regex]
+opt-level = 3
+
+[profile.dev.package.sha2]
+opt-level = 3
+
 [profile.dev.package.globset]
 opt-level = 3
 
-[profile.dev.package.plist]
+[profile.dev.package.redb]
 opt-level = 3
 
-[profile.dev.package.schemars]
+[profile.dev.package.salsa]
 opt-level = 3
 
-[profile.dev.package.chrono]
+[profile.dev.package.mimalloc]
 opt-level = 3
 
 [profile.dev.package.topcoat]
 opt-level = 3
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+debug = false
+# `lto = true` is fat LTO; it ICEd on rustc 1.102.0-nightly (e25a27c33) in
+# rustc_codegen_llvm::back::lto::thin_lto - set false if it returns.
+lto = true
+panic = "abort"
+strip = true
+
+# Grove: WASMtime linker stack size for WASM builds.
+[target.wasm32-wasi]
+rustflags = ["-C", "link-arg=-zstack-size=1048576"]
+
+# Apple: share monomorphised generics across crates (from every Element
+# configuration) plus Grove's dynamic_lookup link arguments.
+[target.x86_64-apple-darwin]
+rustflags = [
+	"-Zshare-generics=y",
+	"-C",
+	"link-arg=-undefined",
+	"-C",
+	"link-arg=dynamic_lookup"
+]
+
+[target.aarch64-apple-darwin]
+rustflags = [
+	"-Zshare-generics=y",
+	"-C",
+	"link-arg=-undefined",
+	"-C",
+	"link-arg=dynamic_lookup"
+]
