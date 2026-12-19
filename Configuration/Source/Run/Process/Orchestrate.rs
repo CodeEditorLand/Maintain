@@ -25,7 +25,7 @@
 
 use std::{collections::HashMap, process::Stdio};
 
-use ::Evidential::Word;
+use Evidential::Word;
 
 use crate::{
 	Run::{

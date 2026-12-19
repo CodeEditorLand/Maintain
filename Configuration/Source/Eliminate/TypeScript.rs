@@ -41,7 +41,10 @@ use crate::Eliminate::Options;
 ///
 /// One binding per pass: the text is re-parsed before the next binding is
 /// located, so an inlined initialiser that names another candidate is never
-/// copied stale.
+/// copied stale. The loop runs until no binding is eligible, and every
+/// candidate is type-checked with `tsrs` before it is accepted: a rewrite
+/// that adds an error code the original did not have is refused and the pass
+/// stops at the last good text.
 pub fn Fn(
 	Source:&str,
 
@@ -53,12 +56,36 @@ pub fn Fn(
 
 	let mut Inlined = 0usize;
 
-	for _ in 0..100 {
+	let Path = std::path::Path::new(FilePath);
+
+	let Baseline = Validate(&Working, Path);
+
+	loop {
 		match Pass(&Working, FilePath, Options)? {
 			Some(Next) => {
-				Working = Next;
+				let Valid = match &Baseline {
+					Some(Limit) => match Validate(&Next, Path) {
+						Some(Candidate) => Candidate
+							.iter()
+							.all(|(Code, Count)| {
+								*Count <= Limit.get(Code).copied().unwrap_or(0)
+							}),
 
-				Inlined += 1;
+						None => true,
+					},
+
+					None => true,
+				};
+
+				match Valid {
+					true => {
+						Working = Next;
+
+						Inlined += 1;
+					},
+
+					false => break,
+				}
 			},
 
 			None => break,
@@ -69,6 +96,33 @@ pub fn Fn(
 		0 => Ok((None, 0)),
 
 		_ => Ok((Some(Working), Inlined)),
+	}
+}
+
+/// Error codes and their counts for one candidate text, or `None` when the
+/// checker cannot run.
+fn Validate(
+	Text:&str,
+	Path:&std::path::Path,
+) -> Option<std::collections::BTreeMap<String, usize>> {
+	match crate::TypeCheck::Text(Text, Path, false, true) {
+		Ok(Report) => {
+			let mut Counts = std::collections::BTreeMap::new();
+
+			for Each in &Report.Diagnostics {
+				match Each.Severity.as_str() {
+					"error" => {
+						*Counts.entry(Each.Code.clone()).or_insert(0usize) += 1;
+					},
+
+					_ => {},
+				}
+			}
+
+			Some(Counts)
+		},
+
+		Err(_) => None,
 	}
 }
 

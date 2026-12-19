@@ -19,7 +19,7 @@
 //!
 //! Implementation detail: `Fn` is the only function here.
 
-use ::Evidential::Word;
+use Evidential::Word;
 
 use crate::Runtime::Report;
 

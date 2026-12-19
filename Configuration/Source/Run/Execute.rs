@@ -19,7 +19,7 @@
 //! - A silent logger: the initialiser runs before the first line.
 
 use clap::Parser;
-use ::Evidential::Word;
+use Evidential::Word;
 
 use crate::{Run::Argument::Struct as Argument, Runtime::Report};
 

@@ -25,22 +25,24 @@
 //! - A text parse: diagnostics come from the compiler's sink as structured rows
 //!   (file, line, column, code, category, message), never from slicing its
 //!   printed output.
+//! - A disk write: `Text` overlays the candidate source on the filesystem
+//!   through `wrapvfs`, so validating a rewrite touches no file.
 
 use std::{
 	io::Write,
-	path::Path,
+	path::{Path, PathBuf},
 	sync::{Arc, Mutex},
 	time::{Duration, Instant},
 };
 
 use tsrs_ast::Diagnostic as Tsrs_Diagnostic;
-use tsrs_diagnostics::Category;
 use tsrs_core::P;
+use tsrs_diagnostics::Category;
 use tsrs_execute::{
 	execute,
 	tsc::{ReadWriteCloser, System},
 };
-use tsrs_vfs::{FS, bundled, osvfs};
+use tsrs_vfs::{FS, bundled, osvfs, wrapvfs};
 
 /// One diagnostic reported by `tsrs`.
 #[derive(Debug, Clone)]
@@ -103,8 +105,8 @@ struct Capture {
 }
 
 impl Capture {
-	/// Build the capture system for one compiler run in `Cwd`.
-	fn New(Cwd:String) -> Self {
+	/// Build the capture system for one compiler run in `Cwd` over `FS`.
+	fn New(Cwd:String, FS:Arc<dyn FS>) -> Self {
 		let Diagnostics:Arc<Mutex<Vec<Diagnostic>>> =
 			Arc::new(Mutex::new(Vec::new()));
 
@@ -123,7 +125,7 @@ impl Capture {
 				}
 			}),
 
-			FS:Arc::new(bundled::wrap_fs(osvfs::fs())),
+			FS,
 
 			Library:bundled::default_lib_path(),
 
@@ -232,6 +234,97 @@ fn Convert(Each:&Tsrs_Diagnostic) -> Diagnostic {
 
 /// Type-check a script file or a project directory in-process.
 pub fn Fn(Path:&Path, Fast:bool, SkipLibCheck:bool) -> Result<Report, String> {
+	let Arguments = Arguments(Path, Fast, SkipLibCheck)?;
+
+	let Cwd = Current()?;
+
+	let FS:Arc<dyn FS> = Arc::new(bundled::wrap_fs(osvfs::fs()));
+
+	Ok(Execute(Arguments, Cwd, FS))
+}
+
+/// Type-check a script text as if it were the file at `Path`, in memory: the
+/// text is overlaid on the filesystem through `wrapvfs`, so no file is
+/// written. Used by `Eliminate` to validate each rewrite as it happens.
+pub fn Text(
+	Source:&str,
+	Path:&Path,
+	Fast:bool,
+	SkipLibCheck:bool,
+) -> Result<Report, String> {
+	let Cwd = Current()?;
+
+	let Absolute = match Path.is_absolute() {
+		true => Path.to_path_buf(),
+
+		false => PathBuf::from(&Cwd).join(Path),
+	};
+
+	let Overlay = Normalise(&Absolute.display().to_string());
+
+	let Canonical = std::fs::canonicalize(&Absolute)
+		.map(|Each| Normalise(&Each.display().to_string()))
+		.unwrap_or_default();
+
+	let Inner:&'static dyn FS = Box::leak(Box::new(bundled::wrap_fs(osvfs::fs())));
+
+	let Replacement = Source.to_string();
+
+	let OverlayKey = Overlay.clone();
+
+	let CanonicalKey = Canonical.clone();
+
+	let Wrapped = wrapvfs::wrap(
+		Inner,
+		wrapvfs::Replacements {
+			read_file:Some(Box::new(move |Name:&str| {
+				let Clean = Normalise(Name);
+
+				let Matches = Clean == OverlayKey
+					|| (!CanonicalKey.is_empty() && Clean == CanonicalKey);
+
+				match Matches {
+					true => Some(Replacement.clone()),
+
+					false => Inner.read_file(Name),
+				}
+			})),
+
+			..Default::default()
+		},
+	);
+
+	let mut Arguments = vec![
+		"--noEmit".to_string(),
+		"--pretty".to_string(),
+		"false".to_string(),
+	];
+
+	match Fast {
+		true => Arguments.push("--fast".to_string()),
+
+		false => {},
+	}
+
+	match SkipLibCheck {
+		true => Arguments.push("--skipLibCheck".to_string()),
+
+		false => {},
+	}
+
+	Arguments.push("--ignoreConfig".to_string());
+
+	Arguments.push(Overlay);
+
+	Ok(Execute(Arguments, Cwd, Arc::new(Wrapped)))
+}
+
+/// The compiler arguments for `Path`.
+fn Arguments(
+	Path:&Path,
+	Fast:bool,
+	SkipLibCheck:bool,
+) -> Result<Vec<String>, String> {
 	let mut Arguments:Vec<String> = vec![
 		"--noEmit".to_string(),
 		"--pretty".to_string(),
@@ -275,12 +368,20 @@ pub fn Fn(Path:&Path, Fast:bool, SkipLibCheck:bool) -> Result<Report, String> {
 		},
 	}
 
-	let Cwd = std::env::current_dir()
+	Ok(Arguments)
+}
+
+/// The working directory as a string.
+fn Current() -> Result<String, String> {
+	Ok(std::env::current_dir()
 		.map_err(|Cause| format!("current directory unreadable: {Cause}"))?
 		.display()
-		.to_string();
+		.to_string())
+}
 
-	let Sys:&'static Capture = Box::leak(Box::new(Capture::New(Cwd)));
+/// Run the compiler once over `Arguments` and collect its report.
+fn Execute(Arguments:Vec<String>, Cwd:String, FS:Arc<dyn FS>) -> Report {
+	let Sys:&'static Capture = Box::leak(Box::new(Capture::New(Cwd, FS)));
 
 	let Context = tsrs_core::context::Context::default();
 
@@ -318,7 +419,21 @@ pub fn Fn(Path:&Path, Fast:bool, SkipLibCheck:bool) -> Result<Report, String> {
 		}
 	}
 
-	Ok(Report)
+	Report
+}
+
+/// Normalise a path the way the compiler's VFS keys it: forward slashes and
+/// no leading `./`.
+fn Normalise(Path:&str) -> String {
+	let Forward = Path.replace('\\', "/");
+
+	let mut Out = Forward;
+
+	while Out.starts_with("./") {
+		Out = Out[2..].to_string();
+	}
+
+	Out
 }
 
 /// Whether a path names a script the checker reads.

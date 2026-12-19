@@ -27,7 +27,7 @@
 
 use std::path::Path;
 
-use ::Evidential::Word;
+use Evidential::Word;
 
 use crate::Runtime::Report;
 

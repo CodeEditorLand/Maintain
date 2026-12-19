@@ -35,7 +35,7 @@ use std::{
 	process::{Command as ProcessCommand, Stdio},
 };
 
-use ::Evidential::Word;
+use Evidential::Word;
 
 use crate::{
 	Build::{

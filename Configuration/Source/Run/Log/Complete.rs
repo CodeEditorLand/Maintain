@@ -10,7 +10,7 @@
 //! - A rewritten text: the two sentences are the contract.
 
 use colored::Colorize;
-use ::Evidential::Word;
+use Evidential::Word;
 
 use crate::Runtime::Report;
 

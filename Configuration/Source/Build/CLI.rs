@@ -1296,7 +1296,7 @@ fn Server(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 		Enum::Command(format!("current directory: {Cause}"))
 	})?;
 
-	let Program = ::Constructive::Binary::Fn(
+	let Program = Constructive::Binary::Fn(
 		"Rest",
 		&Root,
 		Environment
@@ -1570,11 +1570,11 @@ pub(crate) fn Execute(
 
 	// The path to the Maintain binary: absolute, profile-ordered.
 	let MaintainBinary =
-		::Constructive::Binary::Fn("Maintain", &SeamCwd, !IsDebug);
+		Constructive::Binary::Fn("Maintain", &SeamCwd, !IsDebug);
 
 	// The store binary the Sky build polls and publishes with: the same
 	// profile-ordered rule, so the build and its store step cannot disagree.
-	let StoreBinary = ::Constructive::Binary::Fn("store", &SeamCwd, !IsDebug);
+	let StoreBinary = Constructive::Binary::Fn("store", &SeamCwd, !IsDebug);
 
 	let SeamArgs:Vec<&str> =
 		MaintainArgs.iter().map(|Item| Item.as_str()).collect();

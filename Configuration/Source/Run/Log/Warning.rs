@@ -10,7 +10,7 @@
 //! - A plain line: the colour is the contract.
 
 use colored::Colorize;
-use ::Evidential::Word;
+use Evidential::Word;
 
 use crate::Runtime::Report;
 

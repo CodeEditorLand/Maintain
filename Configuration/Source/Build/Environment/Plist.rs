@@ -28,7 +28,7 @@
 use std::{env, fs, path::PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-use ::Evidential::Word;
+use Evidential::Word;
 
 use crate::Runtime::Report;
 

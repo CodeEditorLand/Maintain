@@ -27,7 +27,7 @@ use std::{fs, path::Path};
 
 use serde::Serialize;
 use serde_json::Value as JSONValue;
-use ::Evidential::Word;
+use Evidential::Word;
 
 use crate::{Build::Error::Enum, Runtime::Report};
 

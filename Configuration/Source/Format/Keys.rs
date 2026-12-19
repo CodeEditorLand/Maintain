@@ -1,0 +1,641 @@
+//! # Format::Keys: sort the keys of object-like literals
+//!
+//! ## What this is
+//!
+//! The key-order pass for both source languages: object literals in
+//! TypeScript and `json!({ ... })` maps and struct literals in Rust are
+//! rewritten so their entries are ordered by key.
+//!
+//! ## Why it exists
+//!
+//! A literal map is read by key, so its order is noise a reader pays for on
+//! every edit. Sorting is a rewrite of the entries' text only - the
+//! separators (commas, blank lines, indentation) stay in their slots - so
+//! the house formatting survives and `rustfmt`/Prettier then normalise the
+//! result.
+//!
+//! ## What it refuses
+//!
+//! - A text guess: the containers come from `syn` (Rust) and `oxc` (TS), so
+//!   a literal inside a string or comment is never reordered.
+//! - A partial object: a TS object with a spread or computed key is left
+//!   alone, and a Rust map with fewer than two `key: value` entries is left
+//!   alone.
+//! - A lost byte: only the entry spans are replaced; every other byte is
+//!   copied through.
+//! - A parse failure: a file the parser rejects is returned unchanged.
+
+use std::fs;
+use std::path::Path;
+
+use crate::{
+	Format::{Kind, Outcome, Target},
+	Runtime::Error::Result::Type,
+};
+
+/// One `key: value` entry: its byte range in the source and its sort key.
+struct Entry {
+	Start:usize,
+
+	End:usize,
+
+	Key:String,
+}
+
+/// One object-like container: its entries in source order.
+struct Container {
+	Entries:Vec<Entry>,
+}
+
+/// Sort the keys of `json!({ ... })` maps and struct literals in one Rust
+/// file.
+pub fn Rust(Target:&Target::Struct) -> Type<Outcome::Struct> {
+	Apply(Target, Transform_Rust)
+}
+
+/// Sort the keys of object literals in one script file.
+pub fn TypeScript(Target:&Target::Struct) -> Type<Outcome::Struct> {
+	Apply(Target, Transform_TypeScript)
+}
+
+/// Whether the path is a script this pass reads.
+pub fn Is_Script(Path:&Path) -> bool {
+	match Path.extension().and_then(|Each| Each.to_str()) {
+		Some("ts" | "tsx" | "mts" | "cts" | "js" | "jsx" | "mjs" | "cjs") => true,
+
+		_ => false,
+	}
+}
+
+/// Read, transform, and write back when the text changed.
+fn Apply(
+	Target:&Target::Struct,
+	Transform:fn(&str, &Path) -> String,
+) -> Type<Outcome::Struct> {
+	match Keep(&Target.Path) {
+		true => {},
+
+		false => return Ok(Skipped(Target)),
+	}
+
+	let Bytes = fs::read(&Target.Path)?;
+
+	let Text = match std::str::from_utf8(&Bytes) {
+		Ok(Each) => Each,
+
+		Err(_) => return Ok(Skipped(Target)),
+	};
+
+	let Done = Transform(Text, &Target.Path);
+
+	match Done == Text {
+		true => Ok(Unchanged(Target)),
+
+		false => {
+			fs::write(&Target.Path, Done.as_bytes())?;
+
+			Ok(Changed(Target))
+		},
+	}
+}
+
+/// Sort the keys of one Rust source.
+pub fn Transform_Rust(Source:&str, _Path:&Path) -> String {
+	let Parsed = match syn::parse_file(Source) {
+		Ok(Each) => Each,
+
+		Err(_) => return Source.to_string(),
+	};
+
+	let mut Collector = Collector {
+		Source,
+
+		Containers:Vec::new(),
+	};
+
+	syn::visit::Visit::visit_file(&mut Collector, &Parsed);
+
+	Sort(Source, Collector.Containers)
+}
+
+/// Sort the keys of one script source.
+pub fn Transform_TypeScript(Source:&str, Path:&Path) -> String {
+	let Language = match Language(Path) {
+		Some(Each) => Each,
+
+		None => return Source.to_string(),
+	};
+
+	let Allocator = oxc_allocator::Allocator::default();
+
+	let Parsed = oxc_parser::Parser::new(&Allocator, Source, Language).parse();
+
+	match Parsed.diagnostics.is_empty() {
+		true => {},
+
+		false => return Source.to_string(),
+	}
+
+	let mut Collector = Script_Collector { Containers:Vec::new() };
+
+	oxc_ast_visit::Visit::visit_program(&mut Collector, &Parsed.program);
+
+	Sort(Source, Collector.Containers)
+}
+
+/// The Rust AST walk: `json!` brace groups and struct literals.
+struct Collector<'a> {
+	Source:&'a str,
+
+	Containers:Vec<Container>,
+}
+
+impl<'a, 'ast> syn::visit::Visit<'ast> for Collector<'a> {
+	fn visit_expr_macro(&mut self, Node:&'ast syn::ExprMacro) {
+		let Name = Node
+			.mac
+			.path
+			.segments
+			.last()
+			.map(|Each| Each.ident.to_string())
+			.unwrap_or_default();
+
+		match Name.as_str() {
+			"json" => self.Scan_Tokens(&Node.mac.tokens),
+
+			_ => {},
+		}
+
+		syn::visit::visit_expr_macro(self, Node);
+	}
+
+	fn visit_expr_struct(&mut self, Node:&'ast syn::ExprStruct) {
+		if Node.fields.len() >= 2 {
+			let mut Entries:Vec<Entry> = Vec::new();
+
+			let mut Valid = true;
+
+			for Each in &Node.fields {
+				let Key = match &Each.member {
+					syn::Member::Named(Ident) => Ident.to_string(),
+
+					syn::Member::Unnamed(_) => {
+						Valid = false;
+
+						break;
+					},
+				};
+
+				match crate::Eliminate::Transform::Span::Tokens(Each, self.Source) {
+					Some((Start, End)) => {
+						Entries.push(Entry { Start, End, Key });
+					},
+
+					None => {
+						Valid = false;
+
+						break;
+					},
+				}
+			}
+
+			match Valid && Entries.len() >= 2 {
+				true => self.Containers.push(Container { Entries }),
+
+				false => {},
+			}
+		}
+
+		syn::visit::visit_expr_struct(self, Node);
+	}
+}
+
+impl<'a> Collector<'a> {
+	/// Walk a token stream for brace groups that hold `key: value` entries.
+	fn Scan_Tokens(&mut self, Tokens:&proc_macro2::TokenStream) {
+		use proc_macro2::{Delimiter, TokenTree};
+
+		for Tree in Tokens.clone() {
+			match Tree {
+				TokenTree::Group(Group) => {
+					match Group.delimiter() {
+						Delimiter::Brace => self.Scan_Object(&Group.stream()),
+
+						_ => {},
+					}
+
+					self.Scan_Tokens(&Group.stream());
+				},
+
+				_ => {},
+			}
+		}
+	}
+
+	/// Split one brace group's tokens into `key: value` entries.
+	fn Scan_Object(&mut self, Tokens:&proc_macro2::TokenStream) {
+		use proc_macro2::{TokenStream, TokenTree};
+
+		let mut Groups:Vec<Vec<TokenTree>> = vec![Vec::new()];
+
+		for Tree in Tokens.clone() {
+			match Tree {
+				TokenTree::Punct(Each) if Each.as_char() == ',' => {
+					Groups.push(Vec::new());
+				},
+
+				Other => match Groups.last_mut() {
+					Some(Each) => Each.push(Other),
+
+					None => {},
+				},
+			}
+		}
+
+		let mut Entries:Vec<Entry> = Vec::new();
+
+		for Each in Groups {
+			match Each.is_empty() {
+				true => continue,
+
+				false => {},
+			}
+
+			let Key = match Each.first() {
+				Some(TokenTree::Ident(Ident)) => Ident.to_string(),
+
+				Some(TokenTree::Literal(Literal)) => {
+					match Literal_Key(&Literal.to_string()) {
+						Some(Key) => Key,
+
+						None => return,
+					}
+				},
+
+				_ => return,
+			};
+
+			match Each.get(1) {
+				Some(TokenTree::Punct(Punct)) if Punct.as_char() == ':' => {},
+
+				_ => return,
+			}
+
+			let First = match Each.first() {
+				Some(TokenTree::Ident(Ident)) => Ident.span(),
+
+				Some(TokenTree::Literal(Literal)) => Literal.span(),
+
+				_ => return,
+			};
+
+			let Last = match Each.last() {
+				Some(Tree) => Tree.span(),
+
+				None => return,
+			};
+
+			let Joined = match First.join(Last) {
+				Some(Each) => Each,
+
+				None => return,
+			};
+
+			match crate::Eliminate::Transform::Span::Fn(Joined, self.Source) {
+				Some((Start, End)) => Entries.push(Entry { Start, End, Key }),
+
+				None => return,
+			}
+		}
+
+		match Entries.len() >= 2 {
+			true => self.Containers.push(Container { Entries }),
+
+			false => {},
+		}
+	}
+}
+
+/// The key text of a string literal token, without its quotes.
+fn Literal_Key(Text:&str) -> Option<String> {
+	let Trimmed = Text.trim_start_matches(['r', '#']);
+
+	let Inner = Trimmed.strip_prefix('"')?.strip_suffix('"')?;
+
+	Some(Inner.to_string())
+}
+
+/// The script AST walk: object literals whose properties are all static.
+struct Script_Collector {
+	Containers:Vec<Container>,
+}
+
+impl<'a> oxc_ast_visit::Visit<'a> for Script_Collector {
+	fn visit_object_expression(
+		&mut self,
+		Node:&oxc_ast::ast::ObjectExpression<'a>,
+	) {
+		if Node.properties.len() >= 2 {
+			let mut Entries:Vec<Entry> = Vec::new();
+
+			let mut Valid = true;
+
+			for Each in &Node.properties {
+				let Property = match Each {
+					oxc_ast::ast::ObjectPropertyKind::ObjectProperty(Each) => Each,
+
+					_ => {
+						Valid = false;
+
+						break;
+					},
+				};
+
+				let Key = match &Property.key {
+					oxc_ast::ast::PropertyKey::StaticIdentifier(Ident) => {
+						Ident.name.to_string()
+					},
+
+					oxc_ast::ast::PropertyKey::StaticStringLiteral(Text) => {
+						Text.value.as_str().unwrap_or("").to_string()
+					},
+
+					oxc_ast::ast::PropertyKey::StaticNumericLiteral(Number) => {
+						Number.value.to_string()
+					},
+
+					_ => {
+						Valid = false;
+
+						break;
+					},
+				};
+
+				Entries.push(Entry {
+					Start:Property.span.start as usize,
+
+					End:Property.span.end as usize,
+
+					Key,
+				});
+			}
+
+			match Valid && Entries.len() >= 2 {
+				true => self.Containers.push(Container { Entries }),
+
+				false => {},
+			}
+		}
+
+		oxc_ast_visit::walk::walk_object_expression(self, Node);
+	}
+}
+
+/// Sort every collected container, nested ones included.
+fn Sort(Source:&str, mut Containers:Vec<Container>) -> String {
+	Containers.retain(|Each| Each.Entries.len() >= 2);
+
+	Containers.sort_by_key(|Each| Each.Entries[0].Start);
+
+	match Containers.is_empty() {
+		true => Source.to_string(),
+
+		false => Rewrite_Range(Source, 0, Source.len(), &Containers),
+	}
+}
+
+/// Rewrite one range of the source, handling containers at this level.
+fn Rewrite_Range(
+	Source:&str,
+	Start:usize,
+	End:usize,
+	All:&[Container],
+) -> String {
+	let mut Out = String::new();
+
+	let mut Cursor = Start;
+
+	for Each in All {
+		let First = Each.Entries[0].Start;
+
+		let Last = Each.Entries[Each.Entries.len() - 1].End;
+
+		match First < Start || Last > End || First < Cursor {
+			true => continue,
+
+			false => {},
+		}
+
+		Out.push_str(Source.get(Cursor..First).unwrap_or(""));
+
+		Out.push_str(&Rewrite_Container(Source, Each, All));
+
+		Cursor = Last;
+	}
+
+	Out.push_str(Source.get(Cursor..End).unwrap_or(""));
+
+	Out
+}
+
+/// Rewrite one container: recursively rewrite each entry, then reorder the
+/// entry texts among the existing slots.
+fn Rewrite_Container(Source:&str, Container:&Container, All:&[Container]) -> String {
+	let Count = Container.Entries.len();
+
+	let mut Texts:Vec<(String, String)> = Vec::with_capacity(Count);
+
+	for Each in &Container.Entries {
+		let Text = Rewrite_Range(Source, Each.Start, Each.End, All);
+
+		Texts.push((Each.Key.clone(), Text));
+	}
+
+	let mut Order:Vec<usize> = (0..Count).collect();
+
+	Order.sort_by(|Left, Right| Texts[*Left].0.cmp(&Texts[*Right].0));
+
+	let mut Out = String::new();
+
+	for Slot in 0..Count {
+		Out.push_str(&Texts[Order[Slot]].1);
+
+		match Slot + 1 < Count {
+			true => {
+				Out.push_str(
+					Source
+						.get(
+							Container.Entries[Slot].End
+								..Container.Entries[Slot + 1].Start,
+						)
+						.unwrap_or(""),
+				);
+			},
+
+			false => {},
+		}
+	}
+
+	Out
+}
+
+/// The directory names this pass never rewrites, at any depth.
+const Exclude:[&str; 15] = [
+	"Archive",
+	"Dependency",
+	"Documentation",
+	"Generated",
+	"Target",
+	"target",
+	"node_modules",
+	".git",
+	".generated",
+	"gen",
+	"autogenerated",
+	"build",
+	"bin",
+	".fingerprint",
+	"incremental",
+];
+
+/// Whether a path is outside every excluded directory.
+fn Keep(At:&Path) -> bool {
+	At.components().all(|Each| match Each {
+		std::path::Component::Normal(Name) => match Name.to_str() {
+			Some(Name) => !Exclude.contains(&Name),
+
+			None => true,
+		},
+
+		_ => true,
+	})
+}
+
+/// The outcome of a pass that rewrote the file.
+fn Changed(Target:&Target::Struct) -> Outcome::Struct {
+	Outcome::Struct {
+		Path:Target.Path.clone(),
+
+		Kind:Target.Kind,
+
+		Changed:true,
+
+		Skipped:false,
+	}
+}
+
+/// The outcome of a pass that found nothing to change.
+fn Unchanged(Target:&Target::Struct) -> Outcome::Struct {
+	Outcome::Struct {
+		Path:Target.Path.clone(),
+
+		Kind:Target.Kind,
+
+		Changed:false,
+
+		Skipped:false,
+	}
+}
+
+/// The outcome of a pass that left a file alone.
+fn Skipped(Target:&Target::Struct) -> Outcome::Struct {
+	Outcome::Struct {
+		Path:Target.Path.clone(),
+
+		Kind:Target.Kind,
+
+		Changed:false,
+
+		Skipped:true,
+	}
+}
+
+/// The source type a path's extension names, or `None` for a non-script.
+fn Language(Path:&Path) -> Option<oxc_span::SourceType> {
+	match Path.extension().and_then(|Each| Each.to_str()) {
+		Some("ts" | "mts" | "cts") => Some(oxc_span::SourceType::ts()),
+
+		Some("tsx") => Some(oxc_span::SourceType::tsx()),
+
+		Some("js" | "mjs" | "cjs") => Some(oxc_span::SourceType::unambiguous()),
+
+		Some("jsx") => Some(oxc_span::SourceType::jsx()),
+
+		_ => None,
+	}
+}
+
+#[cfg(test)]
+mod Tests {
+	use super::*;
+
+	fn Rust(Source:&str) -> String {
+		Transform_Rust(Source, Path::new("Test.rs"))
+	}
+
+	fn Script(Source:&str) -> String {
+		Transform_TypeScript(Source, Path::new("Test.ts"))
+	}
+
+	#[test]
+	fn SortsJsonKeys() {
+		let Source = "fn f() {\n\tlet X = json!({\n\t\t\"b\": 1,\n\t\t\"a\": 2\n\t});\n}\n";
+
+		let Expected =
+			"fn f() {\n\tlet X = json!({\n\t\t\"a\": 2,\n\t\t\"b\": 1\n\t});\n}\n";
+
+		assert_eq!(Rust(Source), Expected);
+	}
+
+	#[test]
+	fn SortsNestedJsonKeys() {
+		let Source = "fn f() { let X = json!({ \"b\": { \"y\": 1, \"x\": 2 }, \"a\": 3 }); }\n";
+
+		let Expected = "fn f() { let X = json!({ \"a\": 3, \"b\": { \"x\": 2, \"y\": 1 } }); }\n";
+
+		assert_eq!(Rust(Source), Expected);
+	}
+
+	#[test]
+	fn SortsStructLiteralFields() {
+		let Source = "fn f() { let X = Opts { Z:1, A:2, M:3 }; }\n";
+
+		let Expected = "fn f() { let X = Opts { A:2, M:3, Z:1 }; }\n";
+
+		assert_eq!(Rust(Source), Expected);
+	}
+
+	#[test]
+	fn SortsTypeScriptObjectKeys() {
+		let Source = "const X = { b: 1, a: 2 };\n";
+
+		let Expected = "const X = { a: 2, b: 1 };\n";
+
+		assert_eq!(Script(Source), Expected);
+	}
+
+	#[test]
+	fn SortsNestedTypeScriptObjectKeys() {
+		let Source = "const X = { b: { y: 1, x: 2 }, a: 3 };\n";
+
+		let Expected = "const X = { a: 3, b: { x: 2, y: 1 } };\n";
+
+		assert_eq!(Script(Source), Expected);
+	}
+
+	#[test]
+	fn SortsTheUserExample() {
+		let Source = "fn f() {\n\tlet Tsconfig = serde_json::json!({\n\t\t\"extends\": EditorAbs.join(\"src\").join(\"tsconfig.json\").to_string_lossy(),\n\t\t\"exclude\": [\"**/test/**\", \"**/*.test.ts\"],\n\t\t\"compilerOptions\": {\n\t\t\t\"types\": Types,\n\t\t\t\"typeRoots\": [\"./node_modules/@types\", \"./node_modules\"],\n\t\t\t\"rootDir\": EditorAbs.join(\"src\").to_string_lossy(),\n\t\t\t\"noEmit\": true\n\t\t}\n\t});\n}\n";
+
+		let Expected = "fn f() {\n\tlet Tsconfig = serde_json::json!({\n\t\t\"compilerOptions\": {\n\t\t\t\"noEmit\": true,\n\t\t\t\"rootDir\": EditorAbs.join(\"src\").to_string_lossy(),\n\t\t\t\"typeRoots\": [\"./node_modules/@types\", \"./node_modules\"],\n\t\t\t\"types\": Types\n\t\t},\n\t\t\"exclude\": [\"**/test/**\", \"**/*.test.ts\"],\n\t\t\"extends\": EditorAbs.join(\"src\").join(\"tsconfig.json\").to_string_lossy()\n\t});\n}\n";
+
+		assert_eq!(Rust(Source), Expected);
+	}
+
+	#[test]
+	fn KeepsSpreadObjectAlone() {
+		let Source = "const X = { b: 1, ...Y };\n";
+
+		assert_eq!(Script(Source), Source);
+	}
+}

@@ -11,7 +11,7 @@
 //! - A swallowed message: the text is the record's detail, on stderr.
 
 use colored::Colorize;
-use ::Evidential::Word;
+use Evidential::Word;
 
 use crate::Runtime::Report;
 

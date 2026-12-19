@@ -9,7 +9,7 @@
 //!
 //! - A rewritten text: the sentence is the contract.
 
-use ::Evidential::Word;
+use Evidential::Word;
 
 use crate::Runtime::Report;
 

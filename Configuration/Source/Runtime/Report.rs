@@ -63,7 +63,7 @@ pub mod Phase {
 	}
 }
 
-use ::Evidential::{Nested, Refused, Text, Word};
+use Evidential::{Nested, Refused, Text, Word};
 use Pulse::Entry;
 
 /// Capture one record into the development telemetry ring.

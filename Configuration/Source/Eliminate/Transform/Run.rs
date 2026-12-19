@@ -15,16 +15,12 @@
 //! ## What it refuses
 //!
 //! - A silent reformat: `Ok(None)` means no binding was removed.
-//! - An unbounded loop: the pass ceiling is `Fallback::Const`.
+//! - A capped loop: the loop runs until `Rewrite` reports no removal, so
+//!   every eligible binding is inlined.
 //! - A false change: the output is returned only when `Rewrite` reports a
 //!   removal.
 
-use crate::Eliminate::{
-	Error,
-	Fallback::Const as MaxIterations,
-	Options,
-	Result,
-};
+use crate::Eliminate::{Error, Options, Result};
 use super::Rewrite;
 
 /// Inline single-use bindings and render the canonical file.
@@ -39,7 +35,7 @@ pub fn Fn(
 
 	let mut AnyChanged = false;
 
-	for _ in 0..MaxIterations {
+	loop {
 		match Rewrite::Fn(&mut AST, Options) {
 			true => AnyChanged = true,
 

@@ -46,6 +46,7 @@ use std::path::{Path, PathBuf};
 use crate::{
 	Format::{
 		Blank,
+		Keys,
 		Kind,
 		LineEnding,
 		Markdown,
@@ -143,9 +144,31 @@ fn Native(Targets:&[Target::Struct]) -> Type<Vec<Outcome::Struct>> {
 		match Each.Kind {
 			Kind::Enum::Markdown => Ok(Some(Markdown::Fn(Each)?)),
 
-			Kind::Enum::Rust => Ok(Some(Blank::Rust::Fn(Each)?)),
+			Kind::Enum::Rust => {
+				let Sorted = Keys::Rust(Each)?;
 
-			Kind::Enum::Prettier => Blank::TypeScript::Fn(Each),
+				let Blanked = Blank::Rust::Fn(Each)?;
+
+				Ok(Some(Merge(Sorted, Blanked)))
+			},
+
+			Kind::Enum::Prettier => {
+				let Blanked = Blank::TypeScript::Fn(Each)?;
+
+				match Keys::Is_Script(&Each.Path) {
+					true => {
+						let Sorted = Keys::TypeScript(Each)?;
+
+						Ok(Some(match Blanked {
+							Some(Blanked) => Merge(Sorted, Blanked),
+
+							None => Sorted,
+						}))
+					},
+
+					false => Ok(Blanked),
+				}
+			},
 
 			_ => Ok(None),
 		}
@@ -173,6 +196,19 @@ fn External(LandRoot:&Path, Targets:&[Target::Struct]) -> Type<()> {
 	Python::Fn(LandRoot, &Pythons)?;
 
 	Rust::Fn(LandRoot, &Crates)
+}
+
+/// Combine two outcomes of the same file: changed if either changed.
+fn Merge(A:Outcome::Struct, B:Outcome::Struct) -> Outcome::Struct {
+	Outcome::Struct {
+		Path:B.Path.clone(),
+
+		Kind:B.Kind,
+
+		Changed:A.Changed || B.Changed,
+
+		Skipped:A.Skipped && B.Skipped,
+	}
 }
 
 /// The paths of one pass, in walk order.

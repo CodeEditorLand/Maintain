@@ -26,7 +26,7 @@ use toml_edit::{
 	Item as TOMLItem,
 	Value as TOMLValue,
 };
-use ::Evidential::Word;
+use Evidential::Word;
 
 use crate::{Build::Error::Enum, Runtime::Report};
 

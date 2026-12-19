@@ -15,10 +15,12 @@
 //! ## What it refuses
 //!
 //! - A canonical rewrite: the untouched bytes stay untouched.
-//! - An unbounded loop: the pass ceiling is `Fallback::Const`.
+//! - A capped loop: the loop runs until no binding is eligible, and every
+//!   candidate is re-parsed with `syn` before it is accepted, so a rewrite
+//!   that would not compile is never written.
 //! - A false change: `Ok(None)` means no binding was removed.
 
-use crate::Eliminate::{Fallback::Const as MaxIterations, Options, Result};
+use crate::Eliminate::{Options, Result};
 use super::PreservePass;
 
 /// Inline single-use bindings without reformatting the file.
@@ -42,12 +44,20 @@ pub fn Counted(
 
 	let mut Inlined = 0usize;
 
-	for _ in 0..MaxIterations {
+	loop {
 		match PreservePass::Fn(&Working, Options)? {
 			Some(Next) => {
-				Working = Next;
+				// Validate the candidate: a rewrite that no longer parses is
+				// never accepted, and the pass stops at the last good text.
+				match syn::parse_file(&Next).is_ok() {
+					true => {
+						Working = Next;
 
-				Inlined += 1;
+						Inlined += 1;
+					},
+
+					false => break,
+				}
 			},
 
 			None => break,

@@ -34,6 +34,8 @@ pub mod Dispatch;
 
 pub mod Generated;
 
+pub mod Keys;
+
 pub mod Kind;
 
 pub mod LineEnding;
