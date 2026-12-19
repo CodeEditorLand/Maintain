@@ -5,7 +5,7 @@
 //! - `Fn(At:&Path) -> bool`: whether the file's head carries a line that says
 //!   `generated` and says `do not edit` or `do not modify`, in any comment
 //!   syntax.
-//! - `MUST` read at most the first 512 bytes (`Head`) of the file (mechanism:
+//! - `MUST` read at most the first 8192 bytes (`Head`) of the file (mechanism:
 //!   one `read` into a `Buffer` of `Head` bytes).
 //! - `MUST` compare the head case-insensitively (mechanism:
 //!   `to_ascii_lowercase`).
@@ -14,7 +14,7 @@
 //!
 //! ## Limits
 //!
-//! - Does not claim a file whose stamp lies past the first 512 bytes.
+//! - Does not claim a file whose stamp lies past the first 8192 bytes.
 //! - Does not report why a file could not be read; other fences report an
 //!   unreadable file.
 //! - Does not recognise a stamp that uses neither refusal phrase.
@@ -30,10 +30,12 @@ use std::{fs::File, io::Read, path::Path};
 
 /// How much of a file's head is read before it is treated as hand-written.
 ///
-/// A stamp is the first line a generator writes, and the longest one in this
-/// tree is 60 bytes; 512 leaves room for a shebang and a licence header
-/// without turning the fence into a read of every file it judges.
-const Head:u64 = 512;
+/// The generated Surface tiles and the fenced Markdown assets carry a
+/// documented contract header before their stamp, which pushes the line past
+/// 512 bytes (around 900 in the longest current tile); 8192 leaves room for a
+/// longer header without turning the fence into a read of every file it
+/// judges.
+const Head:u64 = 8192;
 
 /// The two spellings of the refusal a generated file carries.
 ///
