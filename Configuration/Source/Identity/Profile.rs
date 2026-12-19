@@ -1,70 +1,61 @@
 //! # Identity::Profile: how one value becomes canonical bytes
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Two named canonicalisation contracts, and the one function each of them
-//! states: the separator between a domain and its value, the canonical bytes of
-//! a value, and the digest those bytes produce.
+//! - `Enum` names the two published profiles: `Declared` (declaration order,
+//!   `0x0A` separator) and `Sorted` (sorted keys, `0x00` separator).
+//! - `Name(&self) -> &'static str`: returns the profile name used in a
+//!   schema-2 domain namespace.
+//! - `Separator(&self) -> u8`: returns the one byte between the domain and the
+//!   canonical value.
+//! - `Canonical(&self, <Value>) -> Error::Result::Type<String>`: encodes a JSON
+//!   tree under the profile; `Declared` serialises it as it stands and `Sorted`
+//!   uses `Encoding::Fn`.
+//! - `Contract(&self, <Domain>, <Value>) -> Error::Result::Type<Digest::Type>`:
+//!   seals a recorded foreign domain and a JSON tree.
+//! - `MUST` keep each profile's separator part of its contract rather than a
+//!   formatting choice.
+//! - `MUST` support only `Declared` and `Sorted`; a third profile would need
+//!   its own vectors before it could be named (mechanism: closed `Enum`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Two implementations already existed and disagreed without saying so. This
-//! context publishes declaration order and a `0x0A` separator; the recorded
-//! sorted vectors publish sorted object keys and a `0x00` separator. Both
-//! produce 64 characters, so a consumer that assumed the wrong one got a
-//! plausible digest of the wrong bytes. Naming the profile makes the choice
-//! explicit, and a schema-2 record names the profile in its domain namespace,
-//! so two profiles can never be mistaken for one another after the fact.
-//!
-//! ## What it refuses
-//!
-//! - A third profile: two contracts are published, and a third would need its
-//!   own vectors before it could be named.
-//! - An unnamed profile: `Name` is what enters a schema-2 domain, so a profile
-//!   that could not spell itself could not be sealed.
-//! - A shared separator: each profile states its own byte, because the
-//!   separator is part of the contract rather than a formatting choice.
-//! - A declaration order for a JSON tree: a tree has no declaration, so
-//!   `Canonical` under `Declared` serialises it as it stands and is used only
-//!   by a caller that already holds canonical order.
+//! - `Declared` does not sort object keys or validate portable integers; it
+//!   serialises the tree as it stands.
+//! - A profile is only the encoding contract; domain names live in `Domain`.
 //!
 //! Implementation detail: `Name` and `Separator` are read by `Domain::Name`
 //! and `Seal` alone.
+//!
+//! Cohesive mechanism: `Enum` and `Encoding::Fn` publish one profile contract
+//! and cannot diverge.
 
 pub mod Encoding {
 	//! # Identity::Profile::Encoding: the sorted canonical bytes of a JSON tree
 	//!
-	//! ## What this is
+	//! ## Contract
 	//!
-	//! Compact JSON with object keys sorted, no whitespace between tokens,
-	//! strings written as UTF-8 rather than escaped, and only the values the
-	//! sorted contract allows: null, booleans, integers in the portable range,
-	//! strings, arrays and objects with ASCII keys.
+	//! - `Fn(Value:&Value) -> Error::Result::Type<String>`: writes compact JSON
+	//!   with object keys sorted, no inter-token whitespace, non-ASCII string
+	//!   characters as UTF-8, and only null, booleans, portable integers,
+	//!   strings, arrays and objects with ASCII keys.
+	//! - `MUST` sort object keys and write non-ASCII string characters as UTF-8
+	//!   rather than `\u` escapes.
+	//! - Refuses a non-integer number or an integer outside `+/-(2^53 - 1)` when
+	//!   writing it (mechanism: `Error::Result::Type`).
+	//! - Refuses a non-ASCII object key when writing an object (mechanism:
+	//!   `Error::Result::Type`).
 	//!
-	//! ## Why it exists
+	//! ## Limits
 	//!
-	//! The recorded digests were published over exactly this encoding, and a
-	//! Rust implementation that used `serde_json`'s defaults would disagree on
-	//! key order and on non-ASCII strings without failing - both sides still
-	//! produce 64 characters. Writing the encoding here, and replaying the
-	//! recorded vectors against it, is what turns "the profiles are equivalent"
-	//! from an assumption into a test.
+	//! - Does not refuse duplicate object keys; `serde_json` collapses them before
+	//!   the tree reaches this encoder.
+	//! - Has one compact form; there is no pretty or indented output.
+	//! - Escapes quotes, backslashes and control characters, but not non-ASCII
+	//!   characters.
 	//!
-	//! ## What it refuses
-	//!
-	//! - A float: `1.0` and `1` have different spellings in different
-	//!   languages, so the contract carries integers only.
-	//! - An integer outside `+/- (2^53 - 1)`: a wider value has no portable
-	//!   spelling, so it is refused rather than rounded.
-	//! - A non-ASCII object key: the key is compared across languages, and an
-	//!   escaped and an unescaped spelling would sort differently.
-	//! - A duplicate key: `serde_json` collapses it before this function sees
-	//!   the tree, so the strict parser that produces the tree is where it is
-	//!   refused.
-	//! - A pretty form: there is one encoding, and indentation is not part of
-	//!   it.
-	//!
-	//! Implementation detail: `Write` and `Escape` are used by `Fn` alone.
+	//! Implementation detail: `Portable`, `Write` and `Escape` are used by `Fn`
+	//! alone.
 
 	use serde_json::Value;
 
@@ -74,6 +65,11 @@ pub mod Encoding {
 	const Portable:i64 = 9007199254740991;
 
 	/// The canonical bytes of one JSON tree.
+	///
+	/// # Errors
+	///
+	/// Returns `Error::Enum::Refused` for a non-integer number, an integer
+	/// outside the portable range, or a non-ASCII object key.
 	pub fn Fn(Value:&Value) -> Error::Result::Type<String> {
 		let mut Out = String::new();
 
@@ -245,6 +241,11 @@ impl Enum {
 	/// The Declared arm serialises the tree as it stands: declaration order is
 	/// a property of a typed record, and a tree has none. The Sorted arm is the
 	/// published sorted contract and validates the tree it is given.
+	///
+	/// # Errors
+	///
+	/// Returns `Error::Enum::Refused` when the `Sorted` encoding refuses the tree
+	/// or when `serde_json` cannot serialise the `Declared` form.
 	pub fn Canonical(
 		&self,
 
@@ -270,6 +271,10 @@ impl Enum {
 	/// rather than one of this context's sealed types. It is deliberately not
 	/// the path `Fingerprint` and `Seal` take, so an arbitrary `Serialize`
 	/// still cannot reach a build key.
+	///
+	/// # Errors
+	///
+	/// Returns the error from `Canonical` when the tree cannot be encoded.
 	pub fn Contract(
 		&self,
 

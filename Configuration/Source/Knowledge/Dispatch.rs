@@ -1,27 +1,29 @@
 //! # Knowledge::Dispatch: run the producers the round says are needed
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The runner the fixed-point loop was missing: `Fn` reads every claim,
-//! asks `Store::Poll` which ones are not ready, groups the waiting ones by
-//! their producer Element, and runs each producer's build command (the
-//! declared table `Producers`) from the Land root. It then re-evaluates
-//! readiness and repeats until every claim is ready, no producer is needed,
-//! or the round cap is reached.
+//! - `Fn(Store, Cap) -> Result<Outcome, String>`: reads every claim, evaluates
+//!   readiness through `Store::Poll::Fn`, groups waiting claims by producer,
+//!   runs each declared producer command from the Land root, and repeats until
+//!   no producer is needed or `Rounds > Cap`.
+//! - `Outcome` records evaluation rounds, producers run, still-waiting claims,
+//!   and the round row from `Store::Round::Advance`.
+//! - `MUST` run only producers in `Producers` and refuse an undeclared producer
+//!   by name (mechanism: `Result`).
+//! - Refuses an absent store (mechanism: `Result`), a failed producer start or
+//!   non-zero exit (mechanism: `Result`), and an unresolved Land root
+//!   (mechanism: `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The round could say who was ready; it could not run them. An Element's
-//! build is a separate process, so the dispatcher starts that process with
-//! the Element's own declared command and lets the build publish its own
-//! artefact; the next evaluation reads the published record, never a guess.
+//! - Does not retry a producer after a failed command; the first failure
+//!   returns.
+//! - Does not verify published artefacts beyond `Store::Poll` readiness.
+//! - A producer command runs through `sh -c`; shell interpretation is part of
+//!   the declared command.
 //!
-//! ## What it refuses
-//!
-//! - A producer with no declared command: refused by name, never skipped.
-//! - A producer whose build exits non-zero: the dispatcher stops and reports
-//!   the producer and exit status, never claiming the round progressed.
-//! - An absent store: reported, never read as "no claims".
+//! Cohesive mechanism: `Outcome` is the result of `Fn`; `Producers` and
+//! `Command_For` are its declaration table and lookup.
 
 use std::path::Path;
 
@@ -63,6 +65,12 @@ pub struct Outcome {
 }
 
 /// Run the waiting producers until the claims settle or `Cap` rounds pass.
+///
+/// # Errors
+///
+/// Returns a message when the store is absent, the Land root cannot be
+/// resolved, a producer has no declared command, a command cannot start, or a
+/// producer exits non-zero.
 pub fn Fn(Store:&Path, Cap:u32) -> Result<Outcome, String> {
 	if !Store.is_file() {
 		return Err(format!(

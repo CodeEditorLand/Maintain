@@ -1,30 +1,24 @@
 //! # Integration: what an integration decision reads before it merges
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The branch state of every repository in the tree, printed one block per
-//! repository: the branch, its upstream, the distance to it, and how much
-//! uncommitted work is in the way (`Fn`, with `Block`, `Head`, `Tracked`,
-//! `Distance`, `Target` and `Shown` as the six steps of that one report).
+//! - `Fn(LandRoot:&Path, Apply:bool) -> Type<()>`: prints one block per
+//!   repository with branch, upstream, ahead/behind distance and change count,
+//!   then a note that nothing was written.
+//! - `MUST NOT` merge, push or move a reference; the report is read-only.
+//! - Refuses `Apply = true` (mechanism: `Result` returns `Enum::Refused`).
+//! - `MUST` walk repositories through `Repository::Tree` and read changes
+//!   through `Repository::Status`.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Integrating a tree of repositories is a decision a person makes: which
-//! branch each repository is on, what it tracks, how far it has drifted from
-//! that, and how much uncommitted work sits in the way. Reading those facts
-//! is mechanical, and doing it by hand before every merge is how a
-//! repository gets merged from the wrong branch.
+//! - Ahead/behind distance collapses to `(0, 0)` when `graph_ahead_behind`
+//!   fails or a revision cannot be resolved.
+//! - Does not verify that the printed branch is safe to merge; the decision
+//!   stays the owner's.
 //!
-//! ## What it refuses
-//!
-//! - A merge: the plan names the state and never moves a reference, so the
-//!   decision stays the owner's.
-//! - A push: nothing here writes to a remote.
-//! - `--apply`: asking for a write is refused with the reason, because this
-//!   verb has no write to offer.
-//! - A second walk: the repositories come from the repository context, so this
-//!   family cannot disagree with `repository status` about what the tree
-//!   contains.
+//! Implementation detail: `Block`, `Head`, `Tracked`, `Distance`, `Target` and
+//! `Shown` are private steps of `Fn`.
 
 use std::{fmt::Write as _, path::Path};
 
@@ -37,6 +31,11 @@ use crate::{
 };
 
 /// Print the branch state of every repository, and never merge.
+///
+/// # Errors
+///
+/// Returns `Enum::Refused` when `Apply` is true, and propagates errors from
+/// `Repository::Tree`, the pool, repository open, status and git graph reads.
 pub fn Fn(LandRoot:&Path, Apply:bool) -> Type<()> {
 	if Apply {
 		return Err(Enum::Refused(

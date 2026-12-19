@@ -1,34 +1,24 @@
 //! # Identity::Evidence: the readable values a digest was taken from
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The source snapshot, the readable configuration and the lockfile path a
-//! capture read, returned beside the record rather than discarded after the
-//! seal.
+//! - `Struct`: the readable values a capture read: `Snapshot`,
+//!   `Configuration` and `Lock`, each optional.
+//! - `MUST` keep an absent domain as `None` rather than an empty value
+//!   (mechanism: `Option` fields).
+//! - Refuses a digest in place of a value and a timestamp (mechanism: field
+//!   types are readable structs and `Option`; there is no time field).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A digest answers "which", and sometimes the answer is not enough: a reader
-//! that wants to know which target triple or which rustflags produced a build
-//! had to re-run the capture, and a later card that stores identities had
-//! nothing to store but the hashes. Keeping the readable values makes the
-//! record a summary and this the evidence behind it, so a fine-grained query
-//! can read one field without re-deriving anything.
+//! - Does not guarantee any value is present; each `Option` may be `None`.
+//! - Does not re-derive or verify a digest; the evidence is returned beside
+//!   the record.
+//! - Does not record the checkout path; the lockfile path is the only path it
+//!   carries.
 //!
-//! ## What it refuses
-//!
-//! - A digest in place of the value: the point of the evidence is to be read,
-//!   and a digest is not readable.
-//! - An absent domain stated as a value: a snapshot or configuration that could
-//!   not be read is `None`, which is a different fact from an empty struct.
-//! - A guessed lockfile: the path is the one the inventory declared, so the
-//!   evidence cannot name a file the capture did not hash - and an absent
-//!   lockfile is `None`, which is a different fact from an empty path.
-//! - A timestamp or a path to the checkout: neither is evidence of what was
-//!   compiled.
-//!
-//! Implementation detail: the fields are the three reads `Capture` performs
-//! before it seals anything.
+//! Because: a digest answers "which" and not "what", so the readable values
+//! are kept for a consumer that needs one field without re-running capture.
 
 use serde::{Deserialize, Serialize};
 
@@ -42,7 +32,7 @@ pub struct Struct {
 	/// when they were read.
 	pub Configuration:Option<super::Configuration::Struct>,
 
-	/// The lockfile path the dependency digest was taken over, or none when
-	/// the inventory found no lockfile and the domain is `Unresolved`.
+	/// The lockfile path the inventory declared, or none when no lockfile
+	/// was found.
 	pub Lock:Option<String>,
 }

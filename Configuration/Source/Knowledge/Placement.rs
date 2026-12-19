@@ -1,33 +1,34 @@
 //! # Knowledge::Placement: apply the declared build placements
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The reducer that reads `Placement` rows, keeps the ones whose `Regime`
-//! matches the current environment, copies each `From` to its `To` (creating
-//! parent directories) and journals the run as a `Reduction`. The rows are
-//! seeded from `Placement::Defaults()` when the table is empty.
+//! - `Fn(Store) -> Result<usize, String>`: reads `Placement` rows, seeds
+//!   `Placement::Defaults()` when the table is empty, copies each active row's
+//!   `From` to `To` (creating parent directories), journals the touched rows as
+//!   a `Reduction`, and returns how many were placed.
+//! - `MUST` treat an empty regime as active, `Key=Value` as environment
+//!   equality, and a bare name as set and non-empty.
+//! - `MUST` run inside `Store::Family::Txn` so store writes and the journal are
+//!   one transaction.
+//! - Refuses a missing source for an active placement (mechanism:
+//!   `Result`/guard) and a destination or copy failure (mechanism: `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Build scripts carried ad-hoc `existsSync`/`copyFile` blocks beside the build
-//! they belonged to. A placement is a fact with an owner and a regime, not a
-//! line in a bundler hook: the declaration lives in the store, this reducer
-//! applies it, and the build only invokes the verb.
+//! - Does not roll back filesystem copies already made when a later placement
+//!   fails; only the store transaction is atomic.
+//! - Does not remove a destination when a placement is no longer active.
+//! - Does not validate placement rows beyond the source file check.
 //!
-//! ## What it refuses
-//!
-//! - A missing source for an active placement: refused by id and path, never
-//!   silently skipped.
-//! - A destination that cannot be written: refused with the path.
-//! - A partial run: the whole apply is one transaction, so a failure rolls the
-//!   journal back with the writes.
+//! Implementation detail: `Active` is used by `Fn` alone.
 
 use std::path::Path;
 
 /// Whether a placement's regime matches the current environment.
 ///
 /// Empty means every regime; `Key=Value` means the environment variable `Key`
-/// must equal `Value`.
+/// must equal `Value`; a bare name means that environment variable must be set
+/// and non-empty.
 fn Active(Regime:&str) -> bool {
 	if Regime.is_empty() {
 		return true;
@@ -46,6 +47,11 @@ fn Active(Regime:&str) -> bool {
 
 /// Apply every active placement in the store, seeding the defaults when the
 /// table is empty. Returns how many were placed.
+///
+/// # Errors
+///
+/// Returns a message when the store transaction fails, a source is missing, or
+/// a parent directory or copy cannot be created or written.
 pub fn Fn(Store:&Path) -> Result<usize, String> {
 	Store::Family::Txn(Store, || {
 		let mut Rows = Store::Placement::Read(Store)?;

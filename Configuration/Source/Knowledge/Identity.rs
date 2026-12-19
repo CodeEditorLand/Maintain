@@ -1,26 +1,24 @@
 //! # Knowledge::Identity: one record, one logical digest
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The logical identity of a knowledge record: the existing domain-separated
-//! SHA-256 kernel, sealed over the record's canonical bytes under the
-//! `Knowledge` question at the current schema.
+//! - `Fn(Profile, &Metadata::Type) -> Digest::Type`: logical identity of one
+//!   metadata record.
+//! - `Receipt(Profile, &Receipt::Type) -> Digest::Type`: logical identity of
+//!   one receipt record.
+//! - `MUST` derive the domain from `Domain::Name` under the `Knowledge`
+//!   question, `Schema::Type::Current` and the supplied profile, and seal
+//!   through `Identity::Seal`.
+//! - `MUST NOT` use page layout, file bytes or timestamps as inputs.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Two databases can hold the same records in different insertion orders and
-//! occupy different pages. The identity that addresses a record must therefore
-//! be derived from the record, not from the file - otherwise a rebuild that
-//! changed nothing but its order would invalidate every consumer.
+//! - Does not validate record contents beyond what `Seal::Fn` canonicalises.
+//! - Both functions share the same question and schema; the record shape
+//!   distinguishes them.
 //!
-//! ## What it refuses
-//!
-//! - A second hash: the seal is `Identity::Seal`, so there is one
-//!   implementation and one set of published vectors.
-//! - A caller-chosen namespace: the domain is built from the question, the
-//!   schema and the profile, so a typo cannot create one.
-//! - A physical identity: page layout, file bytes and timestamps are not inputs
-//!   here.
+//! Cohesive mechanism: `Fn` and `Receipt` share one domain/seal path for two
+//! record types.
 
 use crate::Identity::{Digest, Domain, Profile, Schema, Seal};
 use super::Record::{Metadata, Receipt};

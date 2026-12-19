@@ -1,27 +1,29 @@
 //! # Knowledge::Database: one file, one writer, read-only readers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The storage boundary over one redb file: create or open it, write one
-//! record or one record set in a single committed transaction, and read one
-//! record back as bytes.
+//! - `Type::Fn(Path) -> Result::Type<Type>`: creates a database at `Path`.
+//! - `Type::Open(Path) -> Result::Type<Type>`: opens an existing database at
+//!   `Path`.
+//! - `Type::Write(&self, Table, Key, Value) -> Result::Type<()>`: inserts one
+//!   record and commits before returning.
+//! - `Type::Publish(&self, Entries) -> Result::Type<()>`: inserts a record set
+//!   and commits once.
+//! - `Type::Replace(&self, Table, Entries) -> Result::Type<()>`: empties the
+//!   named tables and inserts entries in one transaction.
+//! - `Type::Read(&self, Table, Key) -> Result::Type<Option<Vec<u8>>>`: returns
+//!   the bytes, or `None` when the key is absent.
+//! - `MUST` commit every write before returning; a failure returns
+//!   `Enum::Knowledge`.
+//! - `MUST NOT` own a record schema; keys are `&str` and values are `&[u8]`
+//!   (mechanism: type).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A knowledge record is only durable if the commit is the unit - a write that
-//! returns before the transaction commits would let a reader see a record the
-//! writer believes it stored. Keeping the transaction inside this one type is
-//! what makes "the Map has one authorised writer" a property of the code
-//! rather than a rule someone remembers.
-//!
-//! ## What it refuses
-//!
-//! - A write without a commit: the transaction is committed before the call
-//!   returns, or the call returns the failure.
-//! - A typed value: records cross this boundary as canonical bytes, so the
-//!   storage engine never owns the schema.
-//! - A second writer: one handle per file, and every write goes through it.
-//! - A silent absence: a missing key is `None`, never an empty record.
+//! - Does not serialize or validate records; callers supply canonical bytes.
+//! - Does not enforce a process-wide single writer beyond redb's own file
+//!   semantics.
+//! - Maps every redb failure to `Enum::Knowledge` text, losing the typed cause.
 
 use std::path::Path;
 
@@ -36,6 +38,10 @@ pub struct Type {
 
 impl Type {
 	/// Create a database at this path.
+	///
+	/// # Errors
+	///
+	/// Returns `Enum::Knowledge` when redb cannot create the database.
 	pub fn Fn(Path:&Path) -> Result::Type<Type> {
 		let Inner = redb::Database::create(Path)
 			.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
@@ -44,6 +50,10 @@ impl Type {
 	}
 
 	/// Open an existing database at this path.
+	///
+	/// # Errors
+	///
+	/// Returns `Enum::Knowledge` when redb cannot open the database.
 	pub fn Open(Path:&Path) -> Result::Type<Type> {
 		let Inner = redb::Database::open(Path)
 			.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
@@ -52,6 +62,11 @@ impl Type {
 	}
 
 	/// Write one canonical record and commit before returning.
+	///
+	/// # Errors
+	///
+	/// Returns `Enum::Knowledge` when the transaction cannot start, the table
+	/// cannot be opened, the insert fails, or the commit fails.
 	pub fn Write(
 		&self,
 
@@ -82,6 +97,11 @@ impl Type {
 	///
 	/// Publication is the unit: two records written separately can be observed
 	/// between the two commits, and an interrupted run leaves half a Plan.
+	///
+	/// # Errors
+	///
+	/// Returns `Enum::Knowledge` when the transaction cannot start, a table cannot
+	/// be opened, an insert fails, or the commit fails.
 	pub fn Publish(
 		&self,
 
@@ -117,6 +137,11 @@ impl Type {
 	/// whole Plan". A stale key surviving a regeneration is a record the
 	/// selection no longer contains, and a receipt could then be satisfied by
 	/// evidence about something the Plan does not select.
+	///
+	/// # Errors
+	///
+	/// Returns `Enum::Knowledge` when the transaction cannot start, a table cannot
+	/// be opened or emptied, an insert fails, or the commit fails.
 	pub fn Replace(
 		&self,
 
@@ -157,6 +182,11 @@ impl Type {
 	}
 
 	/// Read one canonical record, or `None` when the key is absent.
+	///
+	/// # Errors
+	///
+	/// Returns `Enum::Knowledge` when the read transaction cannot start, the table
+	/// cannot be opened, or the key lookup fails.
 	pub fn Read(
 		&self,
 

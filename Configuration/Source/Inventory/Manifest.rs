@@ -1,27 +1,23 @@
 //! # Inventory::Manifest: every crate and package, with its identity
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The table: every manifest the policy lets the pass see, printed as one
-//! row of ecosystem, path, name and version, with the row count below it.
+//! - `Fn(LandRoot, &Policy::Struct) -> Type<()>`: discovers manifests through
+//!   `Policy::Scope::Discover`, reads Cargo `package`, Python `project` and NPM
+//!   `name`/`version`, and prints one row per manifest plus `total`.
+//! - `MUST` use the policy's scope so the inventory sees the same manifests as
+//!   the update pass.
+//! - `MUST NOT` read dependency blocks; only the manifest's own identity keys.
+//! - Refuses a manifest that cannot be read or parsed (mechanism: `Result` with
+//!   `Enum::Manifest`), and a discovery error (mechanism: `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The inventory joins two answers that already exist: discovery says which
-//! manifests the policy lets the pass see, and each manifest says what it
-//! calls itself. Reading the two keys a package declares about itself is the
-//! whole job, so a maintainer reads the tree's names and versions without
-//! opening a file, and the count printed below the table is the table.
-//!
-//! ## What it refuses
-//!
-//! - A second walk: the manifests come from the policy's scope, so the
-//!   inventory sees exactly what the update pass sees.
-//! - A second scanner: dependency entries belong to the manifest context; this
-//!   reads only `package` and `project`, never a dependency block.
-//! - An invented name: a manifest that declares none carries none, and the row
-//!   prints a dash.
-//! - A write: the inventory reads and prints.
+//! - Does not invent a name or version; an undeclared value prints `-`.
+//! - Cargo workspace inheritance is resolved only from the Land root's
+//!   `workspace.package.version`; other inheritance forms are not resolved.
+//! - Parallel row building preserves discovery order and reports the first
+//!   error in that order (mechanism: `Runtime::Pool::Fn`).
 //!
 //! Implementation detail: `Identity`, `NPM`, `Field`, `Document`, `Found`,
 //! `Key`, `Carried`, `Workspace`, `Word` and `Shown` are used by `Fn` alone.
@@ -36,6 +32,11 @@ use crate::{
 };
 
 /// Print every manifest the policy lets the pass see, with its identity.
+///
+/// # Errors
+///
+/// Returns the discovery error, and `Enum::Manifest` when a manifest cannot be
+/// read or parsed; the pool reports the first such error in discovery order.
 pub fn Fn(LandRoot:&Path, Resolved:&crate::Policy::Struct) -> Type<()> {
 	let Found = crate::Policy::Scope::Discover::Fn(LandRoot, Resolved)?;
 

@@ -1,57 +1,30 @@
 //! # Format::Rust: format every Rust file in one tree with `rustfmt`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The batch call to `rustfmt`, the edition argument, and the exit code it
-//! returned.
+//! - `Fn(&Path, &[PathBuf]) -> Type<()>`: return early when `Paths` is empty,
+//!   run `cargo fmt --all` in `LandRoot`, then run `rustfmt` in batches of
+//!   `Batch` over `Paths`.
+//! - `MUST` pass `--edition 2024` and `--config skip_children=true` to every
+//!   `rustfmt` call (mechanism: fixed leading arguments in `Args`).
+//! - `MUST` send at most `Batch` paths per `rustfmt` call (mechanism:
+//!   `Paths.chunks(Batch)`).
+//! - `MUST NOT` abort on a non-zero exit code: stderr is printed and the next
+//!   batch still runs (mechanism: `match Done.Code` with an empty `0` arm and
+//!   a printing `_` arm).
+//! - Refuses a program that cannot start (mechanism: `Result` from
+//!   `Command::Run::Fn` and `Pool::Async`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Rust has one formatter, it ships with the toolchain, and the tree's
-//! `rustfmt.toml` is written for it: tabs, eighty columns, a single blank
-//! line at most, and the paths under `ignore` that must never be rewritten.
-//! The pass therefore states the edition and hands over the files; every
-//! decision about shape is the configuration file's.
+//! - Does not name a configuration path; `rustfmt` walks up to find
+//!   `rustfmt.toml`.
+//! - Does not run `cargo fmt` when `Paths` is empty.
+//! - Does not format with a Rust implementation; `rustfmt` is the reference
+//!   implementation and tracks the compiler syntax.
 //!
-//! The direct pass exists because `cargo fmt` only reaches a file through a
-//! `mod` declaration, so a module that is planned but not yet wired into a
-//! crate root is invisible to it. Handing `rustfmt` the file list catches
-//! exactly those orphans, which is why the list comes from the walk rather
-//! than from a crate graph.
-//!
-//! Two calls, not one. `cargo fmt --all` formats each crate through its own
-//! root, which is the module-aware pass and the one that reads the crate
-//! graph; the direct `rustfmt` batch follows and reaches every file the
-//! graph does not declare. Either pass alone leaves a class of file
-//! unformatted, so the module runs both in the ported order.
-//!
-//! The direct batch passes `skip_children=true`, and that is not an
-//! optimisation of the output - the output is identical either way. Without
-//! it, `rustfmt` on a crate root formats every module below it, so a batch
-//! that contains `Library.rs` formats the whole crate, and the next batch
-//! formats it again through the next root. The pass would do the tree N
-//! times over and, with several workers, format the same file from several
-//! processes at once. With the flag each file is exactly one unit of work,
-//! which is what the batch size and the pool assume.
-//!
-//! ## Status
-//!
-//! The formatter is `rustfmt`, through `Runtime::Command`; the module
-//! retires when the tree stops using `rustfmt.toml`. A Rust rewrite is out
-//! of scope: `rustfmt` is the reference implementation of the language's
-//! style and tracks the compiler's syntax.
-//!
-//! ## What it refuses
-//!
-//! - A per-file call: `rustfmt` pays a startup cost per process, so the paths
-//!   arrive in batches and one call carries each batch.
-//! - A failure that aborts the run: a file whose `mod` declarations do not
-//!   resolve is reported and the next batch still runs, because the ported
-//!   script kept formatting after exactly that failure.
-//! - A configuration path: `rustfmt` finds `rustfmt.toml` by walking up from
-//!   each file, so naming the file here would be a second copy of the search.
-//!   The one `--config` key this pass sets is `skip_children`, which is a
-//!   unit-of-work choice rather than a second search.
+//! Because: `cargo fmt --all` reaches only modules declared in a crate root,
+//! while the direct `rustfmt` batch reaches orphan files the walk found.
 //!
 //! Implementation detail: `Batch` is the chunk size, used only by `Fn`.
 
@@ -64,13 +37,17 @@ use crate::Runtime::{Command, Error::Result::Type, Pool};
 
 /// How many files one `rustfmt` call receives.
 ///
-/// `rustfmt` is one process per call, and its startup is most of the cost on
-/// a tree this size: 2 580 files at 25 per call is 104 spawns. A larger
-/// batch is the same output - rustfmt formats each file independently - and
-/// a fifth of the processes.
+/// `rustfmt` is one process per call and its startup is most of the cost on a
+/// tree this size, so a larger batch amortises it. Output is identical
+/// because `rustfmt` formats each file independently.
 const Batch:usize = 200;
 
 /// Format every Rust file in one tree.
+///
+/// # Errors
+///
+/// Returns `Err` when `cargo fmt` or `rustfmt` cannot be started or the pool
+/// fails; non-zero exit codes are printed, not returned.
 pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
 	if Paths.is_empty() {
 		return Ok(());

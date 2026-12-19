@@ -1,27 +1,25 @@
 //! # Identity::Inventory::Environment: one variable the capture asks for
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One environment name and the class that says who sets it: a Cargo-provided
-//! value or one that arrives from outside Cargo.
+//! - `Struct` records one environment `Name` and the `Class` that says who sets
+//!   it.
+//! - `MUST` keep the name and its class in one entry so the reader and the
+//!   directive writer see the same list.
+//! - Refuses a name without a class when constructing `Struct` (mechanism: type
+//!   requires both fields).
+//! - `MUST NOT` store an environment value: this is the declaration, not the
+//!   read.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The inventory has to state both facts at once, because they are read by
-//! different consumers for different reasons. The configuration reader asks the
-//! lookup for the name; the directive writer decides from the class whether
-//! that name is watched. Keeping them in one entry means a name cannot be
-//! declared for the reader and forgotten by the writer, and it means the
-//! directive list is derived from the same list the reader walks.
+//! - Does not read or validate the variable's value; the caller's lookup
+//!   supplies it.
+//! - Does not enforce that `Class` matches a particular spelling; `Class::Enum`
+//!   owns the classes.
 //!
-//! ## What it refuses
-//!
-//! - A bare name: a name without its class does not compile, so the writer has
-//!   no entry it cannot classify.
-//! - A second spelling of the class: the entry holds `Class::Enum`, and no
-//!   module re-states it as a string.
-//! - A value: this is the declaration, not the read. The value comes from the
-//!   caller's lookup, so an inventory never carries a build's environment.
+//! Because: the reader and the directive writer consume different facts from
+//! one entry, so one list keeps them in step.
 
 /// One environment name the capture may read, with who sets it.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]

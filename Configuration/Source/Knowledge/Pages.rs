@@ -1,32 +1,37 @@
 //! # Knowledge::Pages: build Sky and publish its Pages artefact
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The Pages procedure as one call: read the `Rest/Tree` digest the build
-//! increments from (`Knowledge::Ask::One`), poll the store until the tree is
-//! closed (`Store::Poll::Fn`), run Sky's `astro build` with the increment and
-//! variant in its environment, and publish the `Sky/Pages` artefact
-//! (`Store::Publish::Fn`).
+//! - `Fn(LandRoot, Store, Variant) -> Result<String, String>`: reads the
+//!   `Rest/Tree` digest with `Knowledge::Ask::One`, checks `Store::Poll::Fn`
+//!   readiness, runs `pnpm exec astro build` in `Element/Sky` with
+//!   `NODE_OPTIONS`, `Increment`, `Variant` and optional `MaintainBinary`,
+//!   publishes `Sky/Pages`, records the producer edge, and returns a `pages
+//!   ...` summary.
+//! - `MUST` refuse an absent `Rest/Tree` artefact (mechanism: `Result` from
+//!   `Ask::One`) and a tree that is not closed (mechanism: `Result`/guard).
+//! - `MUST` refuse a build that cannot run or exits non-zero (mechanism:
+//!   `Result`), and a publish failure (mechanism: `Result` from
+//!   `Store::Publish::Fn`).
+//! - `MUST` record the `ProducedBy` edge only when the current executable path
+//!   is non-empty (mechanism: `match SelfBinary.is_empty()`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The Sky package carried the procedure as a shell string in
-//! `package.json#prepublishOnly` - four steps, two fallback binary paths and a
-//! `cross-env` wrapper. As a verb the steps are typed, the binaries come from
-//! the same `Constructive::Binary` rule the rest of the build uses, the
-//! placement hook inherits this exact binary, and a failure names the step.
-//!
-//! ## What it refuses
-//!
-//! - An absent `Rest/Tree` artefact: refused by name, never an empty increment.
-//! - A tree that is not closed: refused with the store's waiting sentence.
-//! - A build that exits non-zero: refused with its exit code.
-//! - A publish of a missing tree: refused by `Store::Publish` before any record
-//!   is written.
+//! - Depends on `pnpm` and the Sky package; it does not build Sky itself.
+//! - If the current executable path cannot be resolved, `SelfBinary` is empty
+//!   and both `MaintainBinary` and the producer edge are omitted.
+//! - Does not clean the target directory before the build.
 
 use std::path::Path;
 
 /// Build Sky for one variant and publish its Pages artefact.
+///
+/// # Errors
+///
+/// Returns a message when `Rest/Tree` is absent or not closed, the Sky build
+/// cannot run or exits non-zero, publishing fails, or the producer edge cannot
+/// be recorded.
 pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 	let One = crate::Knowledge::Ask::One(Store, "Rest", "Tree")?;
 

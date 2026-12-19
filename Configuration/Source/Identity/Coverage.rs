@@ -1,46 +1,35 @@
-//! # Identity::Coverage: how much of a domain the capture established, and its
-//! digest
+//! # Identity::Coverage: how much of a domain was captured, and its digest
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Four answers a domain can give about its own completeness - every input was
-//! observed, some were, none were, or the domain does not apply - and the
-//! digest of what was captured, carried by the two variants that have one.
+//! - `Enum`: four coverage states: `Complete(Digest)`, `Partial(Digest)`,
+//!   `Unresolved` and `NotApplicable`.
+//! - `Enum::Digest(&self) -> Option<&Digest::Type>`: the digest for
+//!   `Complete` and `Partial`, `None` otherwise.
+//! - `Enum::Word(&self) -> &'static str`: the wire word for the variant.
+//! - `MUST` carry a digest only in `Complete` and `Partial` (mechanism: enum
+//!   variants; `Unresolved` and `NotApplicable` have no payload).
+//! - `MUST` serialise as the v1 domain object with `Digest` and `Coverage`
+//!   keys and decode through `Digest::Parse` (mechanism: `Serialize` and
+//!   `Deserialize` impls).
+//! - Refuses a non-digest under `Complete` or `Partial`, a non-empty digest
+//!   under `Unresolved` or `NotApplicable`, and an unknown coverage word
+//!   (mechanism: `Result` with `serde::de::Error::custom`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A fingerprint is only as authoritative as the inputs it actually represents,
-//! and a build script cannot observe every transitive input - a native linker
-//! invocation, a generated source, a compiler argument Cargo never states. The
-//! alternative to this type is silence, and silence reads as completeness. A
-//! later evaluation policy can then accept `Partial` for a local build and
-//! refuse it for a release without the derivation changing at all.
+//! - Does not express coverage as a percentage; four words only.
+//! - Does not default a missing coverage.
+//! - Does not accept a fifth word or a synonym.
 //!
-//! The digest used to sit beside the coverage as a `String`, so `Unresolved`
-//! with `""` and `Complete` with `""` were both constructible. Here the digest
-//! is an argument of the two variants that have one, so `Complete` cannot be
-//! built without a valid `Digest`, and `Unresolved` cannot carry one at all.
-//!
-//! ## What it refuses
-//!
-//! - A percentage: a count of inputs nobody enumerated is a guess with a
-//!   decimal point, so the claim stays one of four words.
-//! - A default: a domain states its own coverage, and a domain that states
-//!   nothing is a missing field rather than a `Complete`.
-//! - A fifth word: `Complete` and `Partial` describe observation, `Unresolved`
-//!   describes its absence, and `NotApplicable` describes the domain - adding a
-//!   synonym would let two spellings mean one thing.
-//! - A digest under `Unresolved` or `NotApplicable`: a domain that established
-//!   nothing has nothing to digest, and the decoder refuses one that claims
-//!   otherwise.
-//! - A missing or malformed digest under `Complete` or `Partial`: the decoder
-//!   parses the text through `Digest::Parse`, so the empty string and
-//!   `not-a-digest` are refused at the boundary rather than carried.
+//! Because: a digest beside the coverage as a `String` let `Unresolved` and
+//! `Complete` both carry an empty string, while the enum makes the digest an
+//! argument of only the variants that have one.
 //!
 //! Implementation detail: `Wire`, `Held` and `Nothing` are used by the serde
-//! implementations alone. The wire shape is the published v1 domain object -
-//! `{"Digest": ..., "Coverage": ...}` - which is why the coverage serialises as
-//! its domain rather than as a bare word.
+//! implementations alone. The wire shape is the published v1 domain object,
+//! which is why the coverage serialises as its domain rather than a bare
+//! word.
 
 use serde::{Deserialize, Deserializer, Serialize, Serializer, de::Error as _};
 

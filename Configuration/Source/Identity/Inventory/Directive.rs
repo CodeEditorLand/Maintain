@@ -1,45 +1,28 @@
 //! # Identity::Inventory::Directive: the inventory, said the way Cargo reads it
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One function from an inventory to the `cargo:` lines that make a build
-//! script rerun when any of it moves: a `rerun-if-changed` line for every
-//! declared file, directory and repository reference, and a
-//! `rerun-if-env-changed` line for every environment name the caller sets.
+//! - `Fn(&Inventory::Struct) -> Vec<String>`: return the `cargo:` directive
+//!   lines for one inventory: `rerun-if-changed` for every file, directory
+//!   and repository reference, and `rerun-if-env-changed` for every
+//!   `External` environment name.
+//! - `MUST` emit one line per inventory entry in inventory order and keep
+//!   duplicates (mechanism: loop over the chained lists and `Out.Lines()`).
+//! - `MUST` emit nothing for a `Cargo` class environment name and for an
+//!   absent path (mechanism: empty `Cargo` match arm; `Absent` is never
+//!   iterated).
+//! - Refuses a glob, a deduplicated line and a watched absence (mechanism:
+//!   `Watch_Exact` and `Watch_Env_Exact`; no dedup or absence loop).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! This is the only place the mapping exists. A watched path and a hashed path
-//! are the same path stated once, so a binary cannot report an identity for
-//! bytes it no longer contains: editing one list can no longer leave the other
-//! out of date.
+//! - Does not watch `Absent` paths; Cargo treats a declared path that does
+//!   not exist as stale on every build.
+//! - Does not sort or deduplicate directive lines.
+//! - Does not emit directives for Cargo-set variables.
 //!
-//! The environment lines are filtered by class rather than emitted for every
-//! name, because Cargo sets `TARGET`, `HOST`, `PROFILE`, `OPT_LEVEL`, `DEBUG`
-//! and `CARGO_CFG_*` for the script on every build: a directive for one of them
-//! claims a dependency that does not exist. Those values still enter the record
-//! through the reader - the identity moves when the target does - and only the
-//! external class is watched.
-//!
-//! ## What it refuses
-//!
-//! - A directive of its own: every line is one inventory entry, in inventory
-//!   order, so a missing line means a missing entry and a test can say which.
-//! - A glob: Cargo states paths, and a pattern would hide what is watched.
-//! - A deduplicated line: a duplicate is visible evidence of a duplicate entry,
-//!   and hiding it would hide the defect.
-//! - A watched Cargo value: an entry whose class is `Cargo` emits nothing,
-//!   because Cargo already reruns the script for its own values.
-//! - A watched absence: a recorded absent path emits nothing, because Cargo
-//!   treats a declared path that does not exist as stale on every build - a
-//!   probe with one missing `rerun-if-changed` path reran the script twice in a
-//!   row - and the nearest directory containing one is the package root or
-//!   above, where watching it would loop on `Target/`. The absence is still
-//!   declared, so it is in the identity and creating it moves the key; it is
-//!   simply not itself a trigger.
-//!
-//! Implementation detail: the four path lists and the environment list are read
-//! by `Fn` alone.
+//! Because: a watched path and a hashed path are the same path stated once,
+//! so editing one list cannot leave the other out of date.
 
 use super::Class;
 

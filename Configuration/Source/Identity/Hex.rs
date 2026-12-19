@@ -1,31 +1,23 @@
 //! # Identity::Hex: bytes, spelled the one way every digest is spelled
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The lowercase hexadecimal spelling of the bytes it is given.
+//! - `Fn(Bytes:&[u8]) -> String`: encode every byte as two lowercase
+//!   hexadecimal characters.
+//! - `MUST` use lowercase hexadecimal, two characters per byte (mechanism:
+//!   `format!("{Each:02x}")`).
+//! - Refuses a hash, uppercase, a prefix and truncation (mechanism: takes
+//!   bytes and returns the full lowercase string).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Every digest in this context ends the same way - 32 bytes that have to
-//! become one string - and a digest that is uppercase in one place is a
-//! different string in a database, a filename and a comparison. One spelling,
-//! written once.
+//! - Does not hash the bytes; the caller supplies the digest bytes.
+//! - Does not add a `sha256:` prefix or truncate the result.
 //!
-//! ## What it refuses
-//!
-//! - A hash: this encodes what it is given and never hashes it again, because a
-//!   second pass over a digest is a different digest that looks the same
-//!   length.
-//! - Uppercase: `SHA256` and `sha256` name the same bytes and only one of them
-//!   is the spelling here, so a case-insensitive comparison is never needed.
-//! - A prefix: `sha256:` belongs to a format that names its algorithm inline,
-//!   and the domain string already names the question.
-//! - Truncation: a caller that wants twelve characters takes them from the full
-//!   string, so the shortening stays visible at the projection.
-//!
-//! Implementation detail: the fold is used by `Fn` alone.
+//! Because: every digest ends as 32 bytes that must become one string, and
+//! one spelling keeps a filename, a database value and a comparison equal.
 
-/// The hexadecimal spelling of the bytes, 64 characters for a SHA-256 digest.
+/// The lowercase hexadecimal spelling of the bytes, two characters per byte.
 pub fn Fn(Bytes:&[u8]) -> String {
 	let mut Out = String::with_capacity(Bytes.len() * 2);
 

@@ -1,33 +1,26 @@
 //! # Identity::Configuration: the parameters a compilation actually used
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The readable configuration of one compilation - target, host, profile,
-//! optimisation, debug level, panic strategy, target features, the rustflags
-//! that reached the compiler, and the compiler's own identity - together with
-//! the list of inputs the capture could not observe.
+//! - `Struct`: one compilation's parameters - target, host, profile,
+//!   optimisation, debug, panic strategy, target features, rustflags,
+//!   compiler identity and the unresolved inputs.
+//! - `MUST` carry the inputs the capture could not observe in `Unresolved`
+//!   rather than omit them (mechanism: field `Unresolved:Vec<String>`).
+//! - Refuses a guessed parameter, a wall clock and a local path (mechanism:
+//!   `Read::Fn` returns `Result` refusals; the type has no time or path
+//!   field).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Two builds of one revision with one lockfile can still differ in what they
-//! compiled: a different target, a different optimisation level, a different
-//! panic strategy. Without this domain those builds would share a key, and the
-//! key would be wrong about the only thing that changed. The `Unresolved` list
-//! is part of the value rather than a comment, so the seal covers the honesty
-//! claim as well as the facts.
+//! - Does not capture `linker`, `lto`, `codegen-units`, the native toolchain
+//!   or generated sources; it names them in `Unresolved` until a later
+//!   capture observes them.
+//! - Does not read or digest itself; `Read` and `Digest` own those.
 //!
-//! ## What it refuses
-//!
-//! - A guessed parameter: a variable Cargo does not set is a refusal, not a
-//!   default, because a default that is wrong is indistinguishable from a fact.
-//! - A silent gap: `linker`, `lto`, `codegen-units`, the native toolchain and
-//!   generated sources are named as unresolved until a card captures them.
-//! - A wall clock: nothing here reads the time.
-//! - A path: no field states a local directory, so a moved checkout keeps its
-//!   configuration.
-//!
-//! Exports: `Struct`, the readable configuration; its relations read and digest
-//! it.
+//! Because: two builds of one revision and one lockfile can still differ in
+//! target, optimisation or panic strategy, so those parameters belong in the
+//! identity.
 
 pub mod Digest;
 
@@ -42,7 +35,7 @@ pub struct Struct {
 	/// The triple the compiler itself runs on.
 	pub Host:String,
 
-	/// The Cargo profile name, `debug` or `release`.
+	/// The Cargo profile name.
 	pub Profile:String,
 
 	/// The optimisation level Cargo resolved.

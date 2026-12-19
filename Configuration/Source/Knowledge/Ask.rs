@@ -1,33 +1,36 @@
 //! # Knowledge::Ask: what an Element is given when it polls the store
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one function an Element calls to learn what exists: every published
-//! artefact, or only those published by one Element. It reads; it never writes.
+//! - `Fn(Store, Element) -> Result<Vec<Record::Artefact::Type>, String>`: reads
+//!   every published artefact, or only one Element's, through `Store::Ask` and
+//!   `Store::Query::Artefact::All`.
+//! - `One(Store, Element, Kind) -> Result<Record::Artefact::Type, String>`:
+//!   returns one artefact by element and kind, or an error naming the missing
+//!   pair.
+//! - `MUST` read only; neither function writes to the store.
+//! - Refuses an absent or unreadable store and a malformed record (mechanism:
+//!   `Result<_, String>` from `Store::Ask` or the query).
+//! - Refuses a missing `Element`/`Kind` pair in `One` (mechanism:
+//!   `Result<_, String>`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Today an Element learns about a sibling by spelling a path and hoping. This
-//! is the alternative: one call, one answer, with the digest attached - and the
-//! answer is the same for every Element, so there is nothing to keep in sync.
+//! - Does not verify an artefact's bytes against its recorded digest; it
+//!   returns the store row.
+//! - `Row` sets `Round` to `0` and the record's `Schema` to
+//!   `Record::Artefact::Schema`; it does not preserve a stored round.
 //!
-//! The rows are captured once and the question is answered by the tracked
-//! query in `Store::Query::Artefact`, so the graph lives below every Element
-//! and a second question over the same capture is memoised.
+//! Implementation detail: `Row` is used by `Fn` and `One` alone.
 //!
-//! ## What it refuses
-//!
-//! - An absent store: an Element that cannot read the store must be told so,
-//!   not handed an empty list. "No knowledge" and "knowledge says nothing" are
-//!   different answers, and confusing them is how a build proceeds on nothing.
-//! - A malformed record: a row that cannot be parsed is reported, never skipped
-//!   - a silently skipped artefact is a consumer that thinks it has everything.
+//! Cohesive mechanism: `Fn` and `One` share the artefact read path and row
+//! shaper.
 
 use std::path::Path;
 
 use crate::Knowledge::Record;
 
-/// Re-shape one store row into the record the CLI prints.
+/// Re-shape one store row into the record the CLI prints, setting `Round` to 0.
 fn Row(Each:&Store::Publish::Published) -> Record::Artefact::Type {
 	Record::Artefact::Type {
 		At:Each.At.clone(),
@@ -47,6 +50,11 @@ fn Row(Each:&Store::Publish::Published) -> Record::Artefact::Type {
 }
 
 /// Read every artefact record, or only one Element's.
+///
+/// # Errors
+///
+/// Returns the store error from `Store::Ask` or the artefact query, including
+/// an absent store or a malformed record.
 pub fn Fn(
 	Store:&Path,
 
@@ -79,6 +87,11 @@ pub fn Fn(
 
 /// Find one artefact by element and kind, which is what a consumer usually
 /// wants.
+///
+/// # Errors
+///
+/// Returns the store error from `Store::Ask` or the artefact query, or a
+/// message naming the missing `Element/Kind` pair.
 pub fn One(
 	Store:&Path,
 

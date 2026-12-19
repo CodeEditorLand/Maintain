@@ -1,47 +1,39 @@
 //! # Identity::Inventory: the inputs a build declares it read
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one list of everything the identity capture reads: the package and the
-//! repository it belongs to, the files and directories it hashes, the
-//! environment names it asks for - each with the class that says whether Cargo
-//! or the caller sets it - the repository paths whose movement changes a
-//! revision, and the paths whose absence is itself a fact.
+//! - `Struct`: the package and repository, package-relative files and
+//!   directories, declared environment names with their class, repository
+//!   references, the absolute lockfile and recorded absent paths.
+//! - `Fn(&Path) -> Error::Result::Type<Struct>`: read the package root,
+//!   skip git-ignored entries, probe the nearest lockfile above the package,
+//!   record repository references and declare the fixed environment names.
+//! - `MUST` declare the lockfile once: in `Files` when found or in `Absent`
+//!   when absent (mechanism: `Lockfile` probe; `Cargo.lock` skipped in the
+//!   root loop).
+//! - `MUST` keep package files relative to the package and only the lockfile
+//!   absolute (mechanism: root entries use `file_name`; lockfile probe joins
+//!   from the package).
+//! - `MUST` record an empty `Repository` when the package belongs to no
+//!   repository (mechanism: `Default` fallback).
+//! - Refuses an unreadable package directory or entry (mechanism: `Result`
+//!   with `Error::Enum::IO`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Cargo invalidates a build script from `rerun-if-changed` directives, and the
-//! identity is only correct if that list and the hashed list are the same list.
-//! Holding the list as a value means the build script prints it and every
-//! reader takes it as an argument, so a path cannot enter one and miss the
-//! other. The package and the repository are declared here for the same reason
-//! a path is: a snapshot that discovered its own repository could read a
-//! checkout this list never named.
+//! - Does not watch files created at the package root after the inventory is
+//!   read; Cargo cannot name the package directory without also watching
+//!   `Target/`, which every build writes.
+//! - Does not watch absent paths; they are declared in `Absent` but emit no
+//!   directive because Cargo treats a declared missing path as stale on every
+//!   build.
+//! - Does not include git-ignored entries.
 //!
-//! ## What it refuses
+//! Because: Cargo invalidates a build script from `rerun-if-changed`
+//! directives, and the identity is only correct if that list and the hashed
+//! list are the same list.
 //!
-//! - A second list: no module below states a watched path or a read name of its
-//!   own, and the readers take this value by signature.
-//! - An absolute package path: package files are named relative to the package,
-//!   so a moved checkout still names them. The one absolute file is the
-//!   lockfile, which is the workspace's and sits above the package.
-//! - An ignored file: the tree's own ignore rules decide what is source, and a
-//!   path git ignores is not declared here either.
-//! - A silent gap at the package root: every entry that exists is declared, so
-//!   a change to one is watched. A file *created* at the root after this
-//!   inventory was read is not watched until the build script runs again,
-//!   because Cargo watches the paths a script names and the package directory
-//!   cannot be named without also watching `Target/` - which every build
-//!   writes, and which would rerun the script forever. That is the residual
-//!   gap, stated rather than claimed closed.
-//! - An unrecorded absence: a path that was looked for and not found is
-//!   declared in `Absent`, because it is part of the identity and creating it
-//!   moves the key. It is not watched: Cargo treats a declared path that does
-//!   not exist as stale on every build, so a directive for one reruns the
-//!   script forever - the same residual gap, from the other side.
-//!
-//! Implementation detail: `Root`, `Lockfile` and `Variable` are used by `Fn`
-//! alone.
+//! Implementation detail: `Variable` and `Lockfile` are used by `Fn` alone.
 
 use std::path::{Path, PathBuf};
 
@@ -83,6 +75,11 @@ pub struct Struct {
 }
 
 /// The inventory of the package the caller names.
+///
+/// # Errors
+///
+/// Returns `Err` when the package directory or one of its entries cannot be
+/// read.
 pub fn Fn(Package:&Path) -> super::Error::Result::Type<Struct> {
 	let mut Files:Vec<String> = Vec::new();
 

@@ -1,42 +1,29 @@
 //! # Format::TypeScript: format every file Prettier owns with `prettier`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The batch call to `prettier --write`, and the exit code it returned.
+//! - `Fn(&Path, &[PathBuf]) -> Type<()>`: run `prettier --write --ignore-path
+//!   .prettierignore` in batches of `Batch` over `Paths` in `LandRoot`.
+//! - `MUST` pass `--ignore-path .prettierignore` on every call (mechanism:
+//!   fixed leading arguments in `Args`).
+//! - `MUST` send at most `Batch` paths per `prettier` call (mechanism:
+//!   `Paths.chunks(Batch)`).
+//! - `MUST NOT` abort on a non-zero exit code: stderr is printed and the next
+//!   batch still runs (mechanism: `match Done.Code` with an empty `0` arm and
+//!   a printing `_` arm).
+//! - Refuses a program that cannot start (mechanism: `Result` from
+//!   `Command::Run::Fn` and `Pool::Async`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! One program owns sixteen extensions here, and it owns them because they
-//! share a configuration: eighty columns, tabs, double quotes, trailing
-//! commas, and a plugin list that knows about Astro, Svelte, TOML, SQL and
-//! package metadata. Splitting that set by language would mean five modules
-//! that each restate the same configuration file, so the pass is one module
-//! for one program and the extension table is the only place the set is
-//! written down.
+//! - Does not fall back to `node_modules/prettier/bin/prettier.cjs`; it runs
+//!   `prettier` from the search path.
+//! - Does not list the extensions it owns; `Dispatch` owns the extension
+//!   table.
+//! - Does not format with a Rust implementation; `prettier` is the formatter.
 //!
-//! The ignore file is named explicitly. Prettier can resolve an ignore file
-//! of its own, but the tree's exclusion set is `.prettierignore` and the
-//! editor pins the same file, so the command line names it rather than
-//! trusting a default that a future version may change.
-//!
-//! ## Status
-//!
-//! The formatter is `prettier`, through `Runtime::Command`; the module
-//! retires the day the tree wants a formatter written in Rust for this set.
-//! That is a parser per language plus the plugin surface the configuration
-//! depends on, not a missing API.
-//!
-//! ## What it refuses
-//!
-//! - A per-file call: a spawn per file over this tree is minutes instead of
-//!   seconds, so the paths arrive in batches and one call carries each batch.
-//! - A failure that aborts the run: a file with a plugin error is reported and
-//!   the next batch still runs, because the ported script kept going for
-//!   exactly that reason - Rust and Python still had to be formatted.
-//! - A resolution ladder: the ported script fell back to
-//!   `node_modules/prettier/bin/prettier.cjs` when the `.bin` shim was not
-//!   executable. This pass runs `prettier` from the search path, so a tree
-//!   whose shim is broken is one install away from being formatted.
+//! Because: one program owns the configured extension set, so splitting by
+//! language would restate the same configuration file in several modules.
 //!
 //! Implementation detail: `Batch` is the chunk size, used only by `Fn`.
 
@@ -51,6 +38,11 @@ use crate::Runtime::{Command, Error::Result::Type, Pool};
 const Batch:usize = 100;
 
 /// Format every file Prettier owns in one tree.
+///
+/// # Errors
+///
+/// Returns `Err` when `prettier` cannot be started or the pool fails; a
+/// non-zero exit code is printed, not returned.
 pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
 	let Batches:Vec<Vec<PathBuf>> =
 		Paths.chunks(Batch).map(|Each| Each.to_vec()).collect();

@@ -1,28 +1,23 @@
 //! # Format::Outcome: the record of one pass over one file
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The file a pass read, the pass that read it, and the two answers it can
-//! give: it rewrote the file, or it left it alone.
+//! - `Struct`: one file, the pass that read it, whether it rewrote the file,
+//!   and whether it skipped it.
+//! - `MUST` record one outcome per file rather than fold it into a count
+//!   (mechanism: `Path` and `Kind` identify the file and pass).
+//! - Refuses a message, a duration and a count: the fields are `PathBuf`,
+//!   `Kind::Enum` and two `bool`s (mechanism: type).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A run that reports "nothing changed" because it silently skipped a file
-//! it could not read is worse than a run that fails, so the two answers a
-//! pass can give - it rewrote the file, or it left it alone - are recorded
-//! per file instead of being folded into a count. `Skipped` is the third
-//! answer and it is not an error: a binary file, a file that is not UTF-8
-//! text and a file the pass has nothing to say about are all reasons to
-//! leave a file untouched, and a reader is owed the difference between
-//! that and a pass that never ran.
+//! - Does not record why a file was skipped; the reason is the pass's.
+//! - Does not enforce that `Changed` and `Skipped` are exclusive; both are
+//!   independent booleans.
+//! - Does not tally outcomes; counting is the caller's.
 //!
-//! ## What it refuses
-//!
-//! - A message: the reason a file was skipped is the pass's business, and a
-//!   free-form string here would become a second log.
-//! - A duration: a formatter is measured by what it wrote, not by how long it
-//!   took.
-//! - A count: one outcome is one file, so the tally is the caller's.
+//! Because: a run that silently skipped a file it could not read would
+//! report nothing changed.
 
 use std::path::PathBuf;
 

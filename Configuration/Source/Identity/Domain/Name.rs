@@ -1,31 +1,30 @@
 //! # Identity::Domain::Name: the namespace one question is separated by
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The full domain string for one question, at one schema, under one profile:
-//! `Land.Identity.<Question>.v1` for the historical contract, and
-//! `Land.Identity.<Question>.v<Schema>.<Profile>` for every other combination.
+//! - `Type`: the domain string one question is separated by.
+//! - `Fn(Question, &Schema::Type, Profile) -> Type`: build
+//!   `Land.Identity.<Question>.v1` for schema 1 under `Declared`, and
+//!   `Land.Identity.<Question>.v<Schema>.<Profile>` for every other
+//!   combination.
+//! - `Type::Text(&self) -> &str`: the domain string itself.
+//! - `MUST` keep `Land.Identity.<Question>.v1` frozen for schema 1 under
+//!   `Declared` (mechanism: first `match` arm).
+//! - `MUST` include the profile in every other namespace (mechanism: second
+//!   arm format string).
+//! - Refuses a caller-supplied string and a schema-2 name without a profile
+//!   (mechanism: only constructor takes enum, schema and profile).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The v1 vectors publish `Land.Identity.Build.v1`, so schema 1 under the
-//! Declared profile has exactly one spelling and it must not move. A schema-2
-//! record may be sealed under either profile, and the two must never be
-//! confused, so from schema 2 on the namespace names both the schema and the
-//! profile - the profile is part of the sealed bytes rather than a note beside
-//! them.
+//! - Does not parse a namespace back into a question.
+//! - Does not validate schema values beyond `Schema::Value`.
 //!
-//! ## What it refuses
+//! Because: the v1 vectors publish `Land.Identity.Build.v1`, while schema 2
+//! must distinguish the two profiles so neither can stand in for the other.
 //!
-//! - A caller-supplied string: the namespace is built from the question enum,
-//!   the schema and the profile, so a typo cannot create a namespace.
-//! - A schema-2 name without its profile: two profiles over one record are two
-//!   different answers, so a namespace that did not name the profile would let
-//!   one stand in for the other.
-//! - A renamed v1 namespace: schema 1 under the Declared profile is the
-//!   published contract, and its spelling is frozen.
-//!
-//! Implementation detail: `Type` is read by `Seal` and `Name` alone.
+//! Cohesive mechanism: `Type` is the value `Fn` constructs and `Text` reads;
+//! both are the one domain-namespace definition.
 
 use super::super::{Profile, Schema};
 

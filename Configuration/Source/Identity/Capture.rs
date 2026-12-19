@@ -1,54 +1,44 @@
 //! # Identity::Capture: assemble the record a build can state
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one seam between the derivation and the world: given the inventory a
-//! caller has already read, it reads the source snapshot, the dependency
-//! resolution and the configuration, takes each domain's digest, and returns
-//! the record with the schema and the product the build belongs to - together
-//! with the readable evidence behind each digest.
+//! - `Fn(&Inventory::Struct, Lookup) -> Result<(Struct, Evidence)>`: read the
+//!   source snapshot, dependency resolution and configuration from
+//!   `Inventory` and `Lookup`, take each domain's digest, and return the
+//!   record with its readable evidence.
+//! - `MUST` write `Schema::Current` under the `Declared` profile (mechanism:
+//!   fixed `Schema` and `Profile` locals).
+//! - `MUST` record an unreadable snapshot or dependency as `Unresolved` with
+//!   no digest (mechanism: `match` and `Take_Ok_Or` map the error to
+//!   `Coverage::Enum::Unresolved`).
+//! - `MUST` set `Composition` to `Unresolved` (mechanism: literal field).
+//! - `MUST` take `Product` and `Version` from `CARGO_PKG_NAME` and
+//!   `CARGO_PKG_VERSION` (mechanism: `env!`).
+//! - Refuses a missing or undeclared configuration variable (mechanism:
+//!   `Result` propagated from `Configuration::Read::Fn` with `?`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The build script must be an adapter, not a derivation engine: it reads the
-//! inventory and prints what this returns. Keeping the assembly here means the
-//! same record is produced wherever a build states its identity - a build
-//! script today, a self-inspecting verb or another Element tomorrow - and no
-//! caller assembles four domains by hand and gets one of them wrong.
+//! - Does not read the inventory itself; the caller supplies it.
+//! - Does not select providers or composition; `Composition` is always
+//!   `Unresolved`.
+//! - Does not state why a snapshot or dependency failed; the reason stays in
+//!   that domain's reader and the record carries only `Unresolved`.
+//! - Does not read the clock or a local path beyond what the inventory and
+//!   evidence carry.
 //!
-//! The inventory is an argument rather than something this reads for itself, so
-//! every domain below is bounded by one declaration: a reader cannot discover a
-//! repository, a lockfile or an environment name the caller did not hand it.
-//!
-//! The evidence is returned rather than dropped because a digest answers
-//! "which" and not "what": a later card that stores identities, and a
-//! fine-grained query over one configuration field, both need the readable
-//! values the seal was taken over.
-//!
-//! ## What it refuses
-//!
-//! - A guessed domain: a source snapshot or lockfile that cannot be read
-//!   becomes `Unresolved` with no digest, so the build still compiles and says
-//!   what it does not know - including a package with no lockfile at all. The
-//!   reason stays available from that domain's own reader; the record states
-//!   the fact, not the sentence.
-//! - A guessed configuration: `TARGET`, `HOST` and `PROFILE` are always stated
-//!   by the caller that Cargo drives, so their absence means the configuration
-//!   cannot be named and the capture refuses rather than inventing a profile.
-//! - An invented composition: nothing selects providers yet, so the domain is
-//!   `Unresolved` and never a digest of an empty list.
-//! - A hardcoded product or version: both come from Cargo's own environment, so
-//!   there is no second authority to drift.
-//! - A timestamp: nothing here reads the clock.
-//! - A schema or profile the caller chooses: a capture writes `Schema::CURRENT`
-//!   under the `Declared` profile, so one binary states one contract.
-//! - An inventory of its own: the caller supplies it, so this cannot read a
-//!   path, a repository or a name the declaration omits.
+//! Because: the build script must be an adapter, not a derivation engine, so
+//! every caller produces the same record through one assembly.
 //!
 //! Implementation detail: `Schema`, `Profile` and `Lock` are used by `Fn`
 //! alone.
 
 /// The record this build can state about itself, and the evidence behind it.
+///
+/// # Errors
+///
+/// Returns `Err` when the configuration cannot be read: a required variable
+/// is unstated, a name is not declared by the inventory, or `rustc` fails.
 pub fn Fn<Lookup:Fn(&str) -> Option<String>>(
 	Inventory:&super::Inventory::Struct,
 

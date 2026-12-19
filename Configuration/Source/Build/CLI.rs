@@ -1668,7 +1668,7 @@ fn TauriConfigOverride(Environment:&HashMap<String, String>) -> Option<String> {
 
 	let mut Resources = serde_json::Map::new();
 
-	for Entry in Store::HostEntry::Read(&Knowledge).ok()? {
+	for Entry in Store::Host::Entry::Read(&Knowledge).ok()? {
 		if Entry.Host != Host || Entry.Mode != "Disk" {
 			continue;
 		}

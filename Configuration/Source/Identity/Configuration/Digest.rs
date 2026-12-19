@@ -1,25 +1,23 @@
 //! # Identity::Configuration::Digest: the configuration digest
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The seal over one configuration value, under the `Configuration` question,
-//! the record's schema and one profile.
+//! - `Fn(Schema, Profile, &Struct) -> Digest::Type`: seal the configuration
+//!   value under the `Configuration` question, the schema and the profile.
+//! - `MUST` derive the namespace from `Domain::Name::Fn` with the
+//!   `Configuration` question (mechanism: fixed call).
+//! - Refuses a rendered summary: the digest is taken over the value
+//!   (mechanism: `Seal::Fn(Profile, &Name, Configuration)`).
+//! - Refuses the build key's domain: the question is `Configuration`
+//!   (mechanism: `Domain::Question::Enum` argument).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The configuration digest is the answer to "compiled how", and it is what
-//! lets two builds of one revision be compared without reading either one's
-//! flags. Sealing the value rather than a formatted string keeps the digest a
-//! function of the fields a second language can also read.
+//! - Does not compute the whole-build key; `Fingerprint` owns it.
+//! - Does not spell a namespace of its own; `Domain::Name` owns the string.
 //!
-//! ## What it refuses
-//!
-//! - The build key's domain: a configuration digest is never the answer to the
-//!   whole-build question.
-//! - A rendered summary: the digest is taken over the value, so a summary can
-//!   change without a key moving and a field cannot.
-//! - A namespace of its own: the name comes from `Domain::Name`, so a schema-2
-//!   digest names its profile and cannot be read as a v1 digest.
+//! Because: sealing the value keeps the digest a function of the fields a
+//! second language can read.
 //!
 //! Implementation detail: `Name` is used by `Fn` alone.
 

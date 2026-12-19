@@ -1,72 +1,40 @@
 //! # Format::Tree: the files of one tree, each paired with its pass
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The pruned filesystem walk, and the two rules that decide which
-//! directories it never enters.
+//! - `Fn(&Path) -> Type<Vec<Target::Struct>>`: walk `LandRoot` with ignore
+//!   files read, prune `Prune` names, `Suffix` suffixes and
+//!   `Dependency/<Vendor>/Dependency/<Fork>` paths, skip generated files,
+//!   add each file's `Dispatch` pass, a `Markdown` pass for Markdown files,
+//!   and `Dos2Unix`, then sort by path.
+//! - `MUST` exclude a file whose head carries the generator stamp from every
+//!   pass, including `Dos2Unix` (mechanism: `Generated::Fn` early return).
+//! - `MUST` prune `node_modules`, `Target`, `Generated`, `bin`, `dist`,
+//!   `.git` and the other `Prune` names at any depth (mechanism: `Keep` tests
+//!   the last path segment).
+//! - `MUST` read the tree's ignore files and walk dotfiles (mechanism:
+//!   `Request.Respect = Respect::Ignore`; no dotfile entry in `Prune`).
+//! - Refuses a `Policy::Fallback` exclude list and a `Model` rule
+//!   (mechanism: `Prune`, `Suffix`, `Vendored` and `Generated` decide).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The pass formats what is on disk, not what a repository has recorded: an
-//! untracked file is still a file a reader will open, and a formatter that
-//! walked the index would leave the tree half-formatted. So the walk is a
-//! filesystem walk, and its fences are the three a formatter needs -
-//! `.gitignore`, which the tree already uses to say what is not source; the
-//! generated and installed directories named below, which no ignore rule
-//! covers because they are written inside a checkout that is theirs; and the
-//! stamp a generator puts in a file's head, which `Generated` reads. The
-//! last fence is the one that is not a list: a projection added by the next
-//! ingestion run is excluded because of what it says about itself, not
-//! because a path was added here.
+//! - Does not follow symlinks; a link to an ancestor cannot become an endless
+//!   tree.
+//! - Does not abort on one unreadable directory; the entry is skipped and the
+//!   walk continues.
+//! - Does not prune `Dependency/` by name; only the second `Dependency`
+//!   segment and below are treated as vendored.
+//! - Does not treat `Element/` specially; it is walked like any other source
+//!   directory.
+//! - Does not exclude projections by directory or extension; the file's own
+//!   stamp decides.
 //!
-//! The descent is pruned, not filtered. A walk that visited `node_modules`
-//! and then discarded the entries would still pay for every one of them;
-//! measured on this tree that is most of the walk, so the directory itself
-//! is refused and its children are never seen.
-//!
-//! The engine is `prun`'s ignore-backed walk, shared with every other pass in
-//! this crate: one parallel worker pool, the tree's own ignore files read
-//! before `Keep` is asked, and no second walker to drift from this one.
-//!
-//! `Dependency/` is deliberately not pruned by name. The wrapper files at
-//! `Dependency/<Vendor>/` - the README, the changelog, the licence - are
-//! this repository's own and are formatted. Only the fork below the second
-//! `Dependency` segment is vendored, and that shape is positional: the fork
-//! directories are named after the projects they contain, so no name list
-//! can express it. `Vendored` states that rule once, and it is the only
-//! place in the crate that knows the shape.
-//!
-//! `Element/` is walked like any other source directory. It holds the
-//! crates and packages this repository owns - the Rust, TypeScript and
-//! markup a reader opens - and a formatter that stopped at the submodule
-//! boundary would leave every one of them unformatted.
-//!
-//! A Markdown file is the one path with two targets: the native table
-//! normaliser and Prettier, in that order. A table is a rule this crate
-//! states and the prose is Prettier's, so both passes run on the same file
-//! and neither one owns the whole extension.
-//!
-//! ## What it refuses
-//!
-//! - The policy's exclude list: `Policy::Fallback` prunes `Dependency` and
-//!   `Documentation` wholesale, which is right for a version pass and wrong for
-//!   this one, because the wrapper manifests and the hand-written prose are
-//!   ours to format.
-//! - A `Model` rule: the projections are not excluded because of the directory
-//!   they sit in or the extension they carry, which is what a rule written here
-//!   used to do, and what would have left the next projection - written
-//!   elsewhere, or as a `.rs` module - in front of the formatter. The file's
-//!   own stamp decides, in `Generated`.
-//! - A hidden-file rule: the walk reads dotfiles, because `.editorconfig` and
-//!   `.prettierrc` are files this pass formats.
-//! - A symlink: the walk does not follow one, so a link that points at an
-//!   ancestor cannot become an endless tree.
-//! - An abort on one unreadable directory: the entry is skipped and the walk
-//!   continues, because a formatter that stops at the first unreadable path
-//!   formats nothing at all.
+//! Because: the pass formats what is on disk, not what a repository has
+//! recorded, and pruning at descent avoids paying for ignored subtrees.
 //!
 //! Implementation detail: `Prune`, `Suffix`, `Keep`, `Suffixed` and
-//! `Vendored` are the walk's fences, used only by `Fn`.
+//! `Vendored` are the walk's fences, private helpers of `Fn`.
 
 use std::path::{Component, Path};
 
@@ -126,8 +94,8 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Target::Struct>> {
 
 	let mut Request = Request::Fn(Base.clone());
 
-	// The tree's own ignore files are one of this pass's two fences, so the
-	// walk reads them; the other is `Keep`, which is asked per directory.
+	// The tree's own ignore files are one of this pass's fences, so the
+	// walk reads them; the other is `Keep`, which is asked per entry.
 	Request.Respect = Respect::Ignore;
 
 	// The answer is sorted below, so the walk does not pay for a second sort.

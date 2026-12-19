@@ -1,45 +1,36 @@
 //! # Format::Run: the `Format` verb, one pass over the whole tree
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The dispatcher: the walk, the `--Only` filter, the native passes, the
-//! four programs, and the renderer, in the order they run.
+//! - `Fn(&Path, Option<Vec<Kind::Enum>>, bool) -> Type<()>`: walk the tree,
+//!   filter targets, run the native passes and then the four external
+//!   programs, and render the report.
+//! - `MUST` filter the finished walk once rather than re-walk for `--Only`
+//!   (mechanism: `Tree::Fn` then `Filter`).
+//! - `MUST` run the line-ending pass before every other native pass
+//!   (mechanism: `Native` splits `Dos2Unix` targets first).
+//! - `MUST NOT` run a native or external pass or write anything when `DryRun`
+//!   is true (mechanism: `match DryRun` returns from the `true` arm after
+//!   `Show::Fn`).
+//! - Refuses a native or external failure that is not reported: the report
+//!   is rendered and the error returned (mechanism: `M!` and `match
+//!   External` returning `Err`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The pass is five questions asked of the same list: which files are
-//! there, which pass owns each one, what the rules written in Rust do to
-//! them, what the four programs do to them, and what the run reports.
-//! Putting the order in one place means `--DryRun` and `--Only` are
-//! honoured once for every pass instead of being re-implemented per pass,
-//! and it means a new formatter is one module and one table row rather than
-//! a second entry point.
+//! - Does not resolve `LandRoot`; the caller supplies one root for every pass.
+//! - Does not abort on a program's non-zero exit code; each program pass
+//!   prints stderr and continues.
+//! - Does not record external program work in `Report.Outcomes`; only native
+//!   passes produce outcomes.
 //!
-//! The order is the ported one, and it is not arbitrary. The line ending is
-//! normalised first, because a program that reads a file with a carriage
-//! return may write it back. The blank-line pass follows, because a
-//! boundary it inserts is one the program then folds into its own layout.
-//! Markdown tables follow, before Prettier sees a Markdown file's prose.
-//! The four programs run last, each over the files it owns, so no program
-//! is handed a language it does not own.
+//! Because: the order is the ported one; a program that reads a file with a
+//! carriage return may write it back, so line endings are normalised first,
+//! blank lines and Markdown tables follow, and the four programs run last.
 //!
-//! The targets are built once and filtered once. `--Only` therefore
-//! selects from a finished list rather than re-walking the tree, which is
-//! also why a dry run and the run it describes can never disagree about the
-//! set.
-//!
-//! ## What it refuses
-//!
-//! - Its own root: the caller resolves it, so every pass reads the same one.
-//! - A pass that aborts the run: a program that dislikes one file reports it
-//!   and the remaining passes still run, because a formatter that stops at the
-//!   first unparsable file formats nothing at all.
-//! - A dry run that writes: the branch that would run a pass is the branch that
-//!   prints the list and returns.
-//! - A second spawn site: every program below reaches `Runtime::Command`.
-//!
-//! Implementation detail: `Filter`, `Native`, `External` and `Collect` are
-//! the three steps of one run, used only by `Fn`.
+//! Implementation detail: `Filter`, `Native`, `External`, `Merge` and
+//! `Collect` are private helpers of `Fn`; `Merge` is called by `Native`
+//! alone.
 
 use std::path::{Path, PathBuf};
 
@@ -64,6 +55,10 @@ use crate::{
 };
 
 /// Format one tree, or print what a run would cover.
+///
+/// # Errors
+///
+/// Returns `Err` when the walk or a native or external pass fails.
 pub fn Fn(
 	LandRoot:&Path,
 

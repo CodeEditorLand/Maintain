@@ -1,28 +1,27 @@
 //! # Identity::Error: the four ways a capture can fail
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The context's own failure type: a repository that will not open, a file that
-//! will not read, a program that will not run, and a refusal. Each carries the
-//! one sentence that names what could not be established.
+//! - `Enum`: the context's failure type with four variants: `Git`, `IO`,
+//!   `Command` and `Refused`, each carrying one reason string.
+//! - `Result::Type<T>`: the context's result alias, `Result<T, Enum>`.
+//! - `MUST` flatten every failure to a message `String` (mechanism: variant
+//!   payloads are `String`, not foreign error types).
+//! - Refuses a fifth variant and a wrapped foreign error (mechanism: closed
+//!   enum; no source type).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! This context is compiled twice - once into the library and once into the
-//! build script, which shares these files by `#[path]` - and the build script
-//! has no `crate::Runtime`. An error type the kernel owns is what lets one body
-//! of code serve both, and it is the same separation a shared identity crate
-//! will need when the kernel is extracted.
+//! - Does not wrap `git2` or `std` errors or expose a cause chain.
+//! - Does not implement `Display` or `std::error::Error`; callers print the
+//!   stored message.
 //!
-//! ## What it refuses
+//! Because: this context is compiled into both the library and the build
+//! script (`Configuration/Build.rs`) by `#[path]`, and the build script has
+//! no `crate::Runtime`.
 //!
-//! - A silent fallback: a capture that cannot establish a fact returns here,
-//!   and the caller records the domain as `Unresolved` rather than guessing a
-//!   value.
-//! - A wrapped foreign error: `git2` and `std` errors are flattened to their
-//!   message, because the caller reports a reason and never inspects a cause.
-//! - A fifth variant: four kinds of failure cover the capture, and a synonym
-//!   would let two spellings mean one thing.
+//! Cohesive mechanism: `Enum` and `Result::Type` are the one failure type and
+//! its result alias.
 
 /// A capture failure, with the reason the caller reports.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -43,25 +42,23 @@ pub enum Enum {
 pub mod Result {
 	//! # Identity::Error::Result: the type every capture returns
 	//!
-	//! ## What this is
+	//! ## Contract
 	//!
-	//! One alias: `Type<T>` is `Result<T, Identity::Error::Enum>`.
+	//! - `Type<T>`: `std::result::Result<T, Identity::Error::Enum>`.
+	//! - `MUST` name the one result type every capture returns (mechanism:
+	//!   `pub type Type<T>`).
+	//! - Refuses a boxed error and a second alias (mechanism: the alias fixes
+	//!   the error to `Enum`).
 	//!
-	//! ## Why it exists
+	//! ## Limits
 	//!
-	//! A capture either establishes a fact or states why it could not, and
-	//! every signature in this context says which. Naming the pair once keeps a
-	//! caller from inventing a second failure type beside it, which is how two
-	//! error shapes end up describing one failure.
+	//! - Does not box or erase the error type; the reason is the `Enum`
+	//!   message.
+	//! - Does not catch a panic; callers return `Err` instead of panicking.
 	//!
-	//! ## What it refuses
-	//!
-	//! - A boxed error: the reason is a sentence the caller prints, not a cause
-	//!   it inspects.
-	//! - A panic: a capture that cannot establish a fact returns, so a build
-	//!   outside a repository can record `Unresolved` instead of stopping the
-	//!   compiler.
-	//! - A second alias: there is one result type in this context.
+	//! Because: every signature in this context says whether a capture
+	//! established a fact or why it could not, and one alias keeps a second
+	//! failure shape from describing the same failure.
 
 	/// A capture result: the value, or the reason there is none.
 	pub type Type<T> = std::result::Result<T, super::Enum>;

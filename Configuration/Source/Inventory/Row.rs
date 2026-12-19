@@ -1,24 +1,19 @@
 //! # Inventory::Row: one manifest as the inventory reports it
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One row of the table: the ecosystem that owns the manifest, the absolute
-//! path of the file, and the name and version it declares.
+//! - `Struct` carries one row: `Kind`, absolute `Path`, and `Name`/`Version`.
+//! - `MUST` represent an undeclared name or version as `None`, never an
+//!   invented value (mechanism: `Option<String>` fields).
+//! - `MUST` report only what the manifest declares or the workspace version it
+//!   inherits, never a registry answer.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The inventory answers one question per manifest: which ecosystem owns it,
-//! where it sits, and what it calls itself and its version. Keeping those
-//! four facts in one row means the table is the value, so the count printed
-//! below it can never disagree with the rows above it.
-//!
-//! ## What it refuses
-//!
-//! - A default name: a manifest that declares no name or no version carries
-//!   none, so the row prints a dash instead of an invented word.
-//! - A registry answer: the row reports what the manifest declares, or the
-//!   workspace version it inherits, never what a registry would supply.
-//! - Behaviour: reading and classifying live under the child modules.
+//! - Declaration only: reading, classifying and printing live under
+//!   `Inventory::Manifest`.
+//! - Does not validate that `Path` is absolute or that `Kind` matches the file
+//!   at `Path`; the producer supplies both.
 
 use std::path::PathBuf;
 

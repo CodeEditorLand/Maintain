@@ -1,39 +1,29 @@
 //! # Identity::Render: the same identity, said the way a consumer reads it
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One entry point over a closed set of projections: the minimal address, the
-//! console version string, the qualified build address, the filesystem name,
-//! and the machine-readable envelope that carries the record and its full key.
+//! - `Fn(Projection::Enum, &super::Struct, &super::Digest::Type) -> String`:
+//!   renders one projection over a closed set: minimal address, version string,
+//!   qualified build address, filesystem name, or JSON envelope.
+//! - `MUST` render the minimal, version, qualified and filesystem forms with
+//!   the first twelve hexadecimal characters of the build key, and `JSON` with
+//!   the full key.
+//! - `MUST` embed the record under the `Declared` profile in `JSON`.
+//! - `MUST NOT` parse a rendered string back into an identity, or include a
+//!   local path or date.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A name is a projection of an identity, not the identity itself. Before this
-//! file a consumer built the string it wanted and everyone else parsed it back,
-//! which is how a target triple's hyphens and a version's build metadata start
-//! meaning different things in different programs. Here every consumer asks for
-//! a projection by name and no consumer parses one.
+//! - Does not validate the caller-supplied `Address` axes or the `Identity`
+//!   fields; it formats them as given.
+//! - The filesystem form is not a positional grammar; it joins parts with
+//!   hyphens and is never split on them.
+//! - No projection invents a date or a local path.
 //!
-//! The key is a `Digest` rather than a `&str`, so a projection cannot be handed
-//! a value that is not a full key and then show twelve characters of it.
+//! Implementation detail: `Width` and `Short` are used by `Fn` alone.
 //!
-//! ## What it refuses
-//!
-//! - A parse: nothing reads a rendered string back into an identity, so the
-//!   rendering direction is the only direction.
-//! - A truncated authority: `Version` and the qualified form carry twelve
-//!   characters, and `JSON` always carries the full key, because the short form
-//!   addresses nothing.
-//! - A positional grammar: the filesystem form joins its parts with hyphens and
-//!   is never split on them, since identifiers, prereleases and target triples
-//!   all contain hyphens.
-//! - A local path: no projection states one.
-//! - A date: the standard says a date is not an identity, so no projection
-//!   invents one.
-//! - A second canonical form in the envelope: `JSON` embeds the record under
-//!   the `Declared` profile, which is the shape the v1 vectors publish.
-//!
-//! Implementation detail: `Short` is used by every projection that shows a key.
+//! Cohesive mechanism: `Fn` and its `Address` and `Projection` children define
+//! the one projection surface.
 
 pub mod Address;
 
@@ -43,6 +33,9 @@ pub mod Projection;
 const Width:usize = 12;
 
 /// Render one projection of one identity.
+///
+/// `Build` supplies the key; `Minimal`, `Version`, `Qualified` and `Filesystem`
+/// show its first twelve characters, while `JSON` carries the full key.
 pub fn Fn(
 	Projection:Projection::Enum,
 

@@ -1,25 +1,26 @@
 //! # Knowledge::Export: what a generation actually produced, stored
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The evidence database: a receipt is written under its own logical identity,
-//! next to the metadata record that says the file is an Export.
+//! - `Fn(LandRoot, &Record::Receipt::Type) -> Type<bool>`: writes a receipt and
+//!   its metadata into `Target/Knowledge/Export/IPC.redb` under the receipt's
+//!   logical identity, and returns whether the database changed.
+//! - `MUST` write the metadata and receipt in one transaction through
+//!   `Database::Publish`.
+//! - `MUST` return `false` without writing when the same receipt bytes already
+//!   exist under its key.
+//! - Refuses a receipt or metadata record that cannot be serialised (mechanism:
+//!   `Result` with `Enum::Refused`), and database or read errors (mechanism:
+//!   `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The Map is what Maintain knows, a Plan is what one Element requires, and an
-//! Export is what a run actually did. Keeping the three in separate files means
-//! a consumer cannot rewrite its own input, and a reconciliation can compare an
-//! Export against the Plan it was produced from without either file being
-//! authoritative for the other.
+//! - Does not verify the artifact bytes the receipt names; it stores the
+//!   receipt as given.
+//! - Does not remove stale receipts or reconcile against a Plan.
+//! - Metadata is fixed to derivation `Codegen::Contract` and projection `IPC`.
 //!
-//! ## What it refuses
-//!
-//! - A shared file: the Export is its own database, never the Plan.
-//! - A rewritten receipt: an attempt's identity is the receipt's content, so a
-//!   different result is a different record rather than an edit.
-//! - A silent replay: an identical receipt is reported unchanged, not written
-//!   again.
+//! Implementation detail: `Write` is used by `Fn` alone.
 
 use std::path::Path;
 
@@ -34,6 +35,11 @@ use crate::{
 /// Write one receipt into the Export database.
 ///
 /// Returns whether the database changed.
+///
+/// # Errors
+///
+/// Returns `Enum::Refused` when the receipt or metadata cannot be serialised,
+/// and propagates database open, read and write errors.
 pub fn Fn(LandRoot:&Path, Value:&Record::Receipt::Type) -> Type<bool> {
 	let Directory = LandRoot.join("Target/Knowledge/Export");
 

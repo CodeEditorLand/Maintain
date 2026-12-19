@@ -1,37 +1,34 @@
 //! # Identity::Snapshot: which source, exactly
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The working tree as a value: the reference `HEAD` names, the commit it
-//! resolves to, and the package-relative path and content digest of every file
-//! whose working-tree bytes differ from that commit - read from the repository
-//! and the package the inventory declares.
+//! - `Struct` records the `HEAD` reference, the commit it resolves to (empty
+//!   when unborn), and every changed `Entry` sorted by `Path`.
+//! - `Fn(&super::Inventory::Struct) -> super::Error::Result::Type<Struct>`:
+//!   opens the inventory's repository and reads status entries that strip to
+//!   the package, hashing each working-tree file.
+//! - `MUST` record only package-relative paths and working-tree byte digests;
+//!   `MUST NOT` record a modification time or which side of the index a change
+//!   was on.
+//! - `MUST` skip ignored files, paths outside the package, and entries whose
+//!   relative path is empty.
+//! - Refuses an inventory with no repository, a bare repository, a package
+//!   outside the work tree, or an unreadable status (mechanism: `Result`).
+//! - Refuses an absent file as `Digest: None` (mechanism: `Option`), and
+//!   reports other IO failures (mechanism: `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A commit is not a source. An uncommitted edit, a staged-but-unwritten change
-//! and an untracked file are all part of what the compiler read, and a snapshot
-//! that named only the commit would report one revision for two different
-//! sources. Hashing the bytes of the paths that differ is what makes a dirty
-//! tree distinguishable from another dirty tree, and restoring the bytes
-//! restores the revision.
+//! - Does not include ignored files or files outside the package.
+//! - Does not update the index or read commit contents; status is read with
+//!   `update_index(false)`.
+//! - A repository with no commit yields `Reference = "HEAD"` and `Commit = ""`.
 //!
-//! ## What it refuses
+//! Because: a commit alone does not identify a dirty working tree.
 //!
-//! - A modification time: two checkouts of one byte sequence would differ.
-//! - A staging state: a path added to the index is the same source as one that
-//!   was not, so the snapshot states bytes and never which side of the index
-//!   they were on. A `git add` by another process must not move a build key.
-//! - A path outside the package: another Element's file is not this build's
-//!   source, so a status entry that does not strip to the package is skipped.
-//! - An ignored file: the tree's own ignore rules decide what is source, and
-//!   the capture reads the same rules git does.
-//! - A silent empty commit: a repository with no commit yet states an empty
-//!   commit, and the caller records the coverage it deserves.
-//! - A discovered repository: the working tree is the one the inventory names,
-//!   so this reader cannot snapshot a checkout the inventory never declared.
+//! Implementation detail: `Status` and `File` are used by `Fn` alone.
 //!
-//! Implementation detail: `File` and `Status` are used by `Fn` alone.
+//! Cohesive mechanism: `Struct` and `Fn` are the snapshot value and its reader.
 
 use std::path::{Path, PathBuf};
 
@@ -50,7 +47,7 @@ pub struct Struct {
 	/// The commit the reference resolves to, or the empty string when unborn.
 	pub Commit:String,
 
-	/// Every path whose working-tree bytes differ from that commit, sorted.
+	/// Every status entry that strips to the package, sorted by path.
 	pub Changed:Vec<Entry::Struct>,
 }
 
@@ -59,6 +56,14 @@ impl super::Canonical::sealed::Sealed for Struct {}
 impl super::Canonical::Value for Struct {}
 
 /// Read the working tree the inventory declares.
+///
+/// # Errors
+///
+/// Returns `Error::Enum::Refused` when the inventory names no repository, the
+/// repository has no work tree, or the package is outside it;
+/// `Error::Enum::Git` when the repository cannot be opened or its status read;
+/// and `Error::Enum::IO` when a changed file cannot be read for a reason other
+/// than `NotFound`.
 pub fn Fn(
 	Inventory:&super::Inventory::Struct,
 ) -> super::Error::Result::Type<Struct> {
@@ -157,7 +162,8 @@ pub fn Fn(
 	Ok(Struct { Changed, Commit, Reference })
 }
 
-/// The package-relative path of one status entry, or none when it is elsewhere.
+/// The package-relative path of one status entry, or none when it is outside
+/// the prefix or equals it.
 fn Status(Prefix:&Path, At:&str) -> Option<PathBuf> {
 	let Relative = Path::new(At).strip_prefix(Prefix).ok()?.to_path_buf();
 

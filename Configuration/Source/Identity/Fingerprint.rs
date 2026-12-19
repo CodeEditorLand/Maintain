@@ -1,68 +1,54 @@
 //! # Identity::Fingerprint: the one digest that names a build
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The build key: the seal over the whole record, under the `Build` question,
-//! the record's own schema and the `Declared` profile, as a `Digest`.
+//! - `Fn(&Struct) -> Digest::Type`: the build key of one record under the
+//!   `Declared` profile, delegating to `Under::Fn`.
+//! - `Under::Fn(Profile, &Struct) -> Digest::Type`: the build key under a
+//!   stated profile, sealing the whole record under the `Build` question.
+//! - `MUST` derive the namespace from `Domain::Name::Fn` with the `Build`
+//!   question, the record's schema and the profile (mechanism: fixed call).
+//! - Refuses a short digest, a digest of a digest, a per-domain recomputation
+//!   and a naming input (mechanism: `Digest::Type` return; input is only the
+//!   record).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The build key is the only identity a cache, an evaluation record or another
-//! Element may address this build by. Taking it over the record rather than
-//! over a rendered name is what keeps it independent of naming: the console
-//! string can change shape without a single key moving. Domain separation keeps
-//! it from ever colliding with a digest of the same bytes taken for another
-//! purpose: a revision digest and a build key are different questions about
-//! different data.
+//! - Does not recompute domain digests; they arrive already taken.
+//! - Does not accept a profile in `Fn`; `Under::Fn` states another.
+//! - Does not include `Edition`, `Evaluation`, `Target` or `ArtifactRole`;
+//!   they are projections.
 //!
-//! `Fn` is the default: the profile `Capture` writes, so a record that does not
-//! state a profile is read the way it was produced. `Under` states one
-//! explicitly, which is what a schema-2 record sealed by another implementation
-//! needs.
+//! Because: the build key is the only identity a cache or another Element
+//! may address this build by, and sealing the record keeps it independent of
+//! a rendered name.
 //!
-//! ## What it refuses
-//!
-//! - A short digest: twelve characters are a projection for a console, and a
-//!   shortened key is never returned here.
-//! - A digest of a digest: the key is taken over the canonical record and
-//!   nothing else, so it can never include itself or the artifact it names.
-//! - A per-domain recomputation: this key answers for the whole record. The
-//!   domain digests arrive already taken, so two builds can be compared domain
-//!   by domain without this function knowing what any of them read.
-//! - A naming input: `Edition`, `Evaluation`, `Target` and `ArtifactRole` are
-//!   projections and never reach the seal.
-//! - A guessed profile: the default is named here, and `Under` is the only way
-//!   to state another.
-//!
-//! Implementation detail: `Under` is the one definition of the key; `Fn` is the
-//! default profile's name for it.
+//! Cohesive mechanism: `Under::Fn` is the one definition of the key; `Fn`
+//! delegates to it under the `Declared` profile.
 
 pub mod Under {
 	//! # Identity::Fingerprint::Under: the build key under a stated profile
 	//!
-	//! ## What this is
+	//! ## Contract
 	//!
-	//! The seal over the whole record under one profile the caller names, with
-	//! the domain namespace derived from the record's own schema and that
-	//! profile.
+	//! - `Fn(Profile:Profile::Enum, Identity:&super::super::Struct) ->
+	//!   Digest::Type`: seal the whole record under the stated profile, with
+	//!   the domain namespace derived from the record's schema and profile.
+	//! - `MUST` derive the namespace from `Domain::Name::Fn(Build, &Schema,
+	//!   Profile)` (mechanism: fixed call).
+	//! - Refuses a profile without a schema, a domain of its own and a
+	//!   re-hashed domain (mechanism: record schema, `Domain::Name::Fn` and
+	//!   `Seal::Fn`).
 	//!
-	//! ## Why it exists
+	//! ## Limits
 	//!
-	//! A schema-2 record may be sealed under either published profile, and the
-	//! two answers must be distinguishable after the fact. The namespace
-	//! `Land.Identity.Build.v<Schema>.<Profile>` is what makes them so: a
-	//! Sorted key and a Declared key over one record are different questions,
-	//! and neither can be read as the other.
+	//! - Does not choose a profile; the caller supplies it.
+	//! - Does not recompute domain digests; the key is taken over the record
+	//!   once.
 	//!
-	//! ## What it refuses
-	//!
-	//! - A profile without a schema: the record states its schema, and the
-	//!   namespace names both, so the key is a function of the record and not
-	//!   of a caller's guess.
-	//! - A domain of its own: the namespace is `Domain::Name::Fn`, so this file
-	//!   cannot spell one.
-	//! - A re-hashed domain: the record's domain digests arrive already taken,
-	//!   so the key is taken over the record exactly once.
+	//! Because: a record may be sealed under either published profile, and
+	//! the namespace `Land.Identity.Build.v<Schema>.<Profile>` keeps the two
+	//! answers distinguishable.
 	//!
 	//! Implementation detail: `Name` is used by `Fn` alone.
 

@@ -1,34 +1,26 @@
 //! # Format::Shell: format every shell script in one tree with `shfmt`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The batch call to `shfmt`, one argument list per batch, and the exit
-//! code it returned.
+//! - `Fn(&Path, &[PathBuf]) -> Type<()>`: run `shfmt -w` in batches of
+//!   `Batch` over `Paths` in `LandRoot`.
+//! - `MUST` pass each path as its own argument (mechanism: `Vec<String>` args
+//!   handed to `Command::Run::Fn`).
+//! - `MUST` send at most `Batch` paths per `shfmt` call (mechanism:
+//!   `Paths.chunks(Batch)`).
+//! - `MUST NOT` abort on a non-zero exit code: stderr is printed and the next
+//!   batch still runs (mechanism: `match Done.Code` with an empty `0` arm and
+//!   a printing `_` arm).
+//! - Refuses a program that cannot start (mechanism: `Result` from
+//!   `Command::Run::Fn` and `Pool::Async`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A shell script has no compiler and no standard shape, so its formatting
-//! is a tool's opinion rather than a rule this crate could state. `shfmt`
-//! is the tool the tree already runs, it reads the indent from
-//! `.editorconfig`, and it rewrites a file in place, so the whole module is
-//! the call: one program, the batch it was handed, and the exit code it
-//! returned.
+//! - Does not pass indentation options; `shfmt` reads `.editorconfig`.
+//! - Does not format with a Rust implementation; `shfmt` is the formatter.
 //!
-//! ## Status
-//!
-//! The formatter is `shfmt`, through `Runtime::Command`; the module retires
-//! the day the tree wants a shell formatter written in Rust. That is a
-//! parser for a language with no grammar document, not a missing API.
-//!
-//! ## What it refuses
-//!
-//! - A per-file call: a spawn per script over this tree is minutes instead of
-//!   seconds, so the paths arrive in batches and one call carries each batch.
-//! - A failure that aborts the run: a script `shfmt` cannot parse is reported
-//!   and the next batch still runs, which is what the ported script did and why
-//!   one broken file never costs a whole formatting pass.
-//! - An argument string: the paths stay a list, so no path is re-parsed by a
-//!   shell and a name with a space is still one argument.
+//! Because: a shell script has no compiler and no standard shape, so its
+//! formatting is a tool's opinion and the tree already runs `shfmt`.
 //!
 //! Implementation detail: `Batch` is the chunk size, used only by `Fn`.
 
@@ -43,6 +35,11 @@ use crate::Runtime::{Command, Error::Result::Type, Pool};
 const Batch:usize = 50;
 
 /// Format every shell script in one tree.
+///
+/// # Errors
+///
+/// Returns `Err` when `shfmt` cannot be started or the pool fails; a non-zero
+/// exit code is printed, not returned.
 pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
 	let Batches:Vec<Vec<PathBuf>> =
 		Paths.chunks(Batch).map(|Each| Each.to_vec()).collect();

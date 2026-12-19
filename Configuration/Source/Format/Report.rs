@@ -1,31 +1,22 @@
 //! # Format::Report: everything one run found and everything it did
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The targets the walk produced and the outcomes the native passes
-//! recorded, as one value.
+//! - `Struct`: the walk's `Targets` and the native passes' `Outcomes` in one
+//!   value.
+//! - `MUST` keep `Targets` and `Outcomes` separate; neither is derived from
+//!   the other (mechanism: two independent fields).
+//! - Refuses a summary string, a total and behaviour (mechanism: type only
+//!   holds two lists and has no methods).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `--DryRun` exists so the list can be read without being worked through,
-//! and that only holds if the printed list is the list the run would use.
-//! Holding the targets and the outcomes in one value means the dry run and
-//! the real run print through the same renderer, and it means a count is
-//! always printed beside the list it counts rather than in place of it.
+//! - Does not claim the work of external programs; they report an exit code,
+//!   not a file list.
+//! - Does not count or render anything; `Show` derives every line.
 //!
-//! The two fields answer two different questions and neither is derived
-//! from the other: a dry run has targets and no outcomes, and a real run
-//! has an outcome for every target the native passes read. The external
-//! programs report an exit code, not a file list, so their work is not
-//! claimed here.
-//!
-//! ## What it refuses
-//!
-//! - A summary string: the renderer derives every line from the two lists, so a
-//!   summary cannot drift from them.
-//! - A total: counting is the renderer's business, because a total without the
-//!   rows it counts hides the work.
-//! - Behaviour: this file states the shape of a run, never the run.
+//! Because: `--DryRun` must print the list the run would use, so targets and
+//! outcomes are printed by one renderer.
 
 /// Everything one run found and everything it did.
 #[derive(Debug, Clone)]

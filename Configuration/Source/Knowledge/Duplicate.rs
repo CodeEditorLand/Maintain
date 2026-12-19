@@ -1,23 +1,23 @@
 //! # Knowledge::Duplicate: two names for one thing
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Groups every published artefact by digest and reports the digests that
-//! appear under more than one key.
+//! - `Fn(Store) -> Result<Vec<Group>, String>`: groups published artefacts by
+//!   digest through `Ask::Fn` and returns digests claimed by more than one key,
+//!   each group with its keys sorted.
+//! - `MUST` ignore `Digest` values equal to `absent` or empty; they are broken
+//!   records, not shared content.
+//! - Refuses an absent or unreadable store (mechanism: `Result<_, String>` from
+//!   `Ask::Fn`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Keying artefacts by `Element/Kind` makes a duplicate *claim* impossible - a
-//! second publish replaces the first. It does not make duplicate *content*
-//! impossible: two Elements can publish the same bytes under different names
-//! and nothing complains. This is the query that complains.
+//! - An existing store with no artefacts returns an empty list, not an error.
+//! - Does not report a broken record whose digest is `absent`; it skips it.
+//! - Group order is by each group's first key, not by digest.
 //!
-//! ## What it refuses
-//!
-//! - A digest of `absent`: a record whose bytes are missing is not a duplicate,
-//!   it is a broken record, and counting it as shared would hide that.
-//! - An empty store: reported as an error, because "no duplicates" and "nothing
-//!   was ever published" are different answers.
+//! Cohesive mechanism: `Group` is the result shape of `Fn`; both share the
+//! duplicate-report contract.
 
 use std::path::Path;
 
@@ -29,12 +29,19 @@ use crate::Knowledge::Ask;
 /// One digest claimed by more than one key.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Group {
+	/// The digest shared by more than one key.
 	pub Digest:String,
 
+	/// Every artefact key claiming that digest, sorted.
 	pub Keys:Vec<String>,
 }
 
 /// Find digests shared by more than one key.
+///
+/// # Errors
+///
+/// Returns the store error from `Ask::Fn` when the store is absent or a record
+/// is malformed.
 pub fn Fn(Store:&Path) -> Result<Vec<Group>, String> {
 	let Artefacts = Ask::Fn(Store, None)?;
 

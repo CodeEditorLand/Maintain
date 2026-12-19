@@ -1,27 +1,18 @@
 //! # Identity::Snapshot::Entry: one path and the bytes it holds
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A package-relative path and the digest of its working-tree bytes, or a null
-//! digest when the path is named by the index and absent from the tree.
+//! - `Struct` records one package-relative `Path` with `/` separators and the
+//!   `Digest` of its working-tree bytes, or `None` when the path is absent.
+//! - `MUST` distinguish an absent path (`None`) from an empty file (the digest
+//!   of no bytes).
+//! - `MUST NOT` carry a modification time, absolute path or directory.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A dirty working tree has no commit to name it, so the only thing that can
-//! distinguish two dirty trees is the content of the files that differ. Hashing
-//! the bytes rather than recording a modification time is what makes the
-//! difference reproducible on another machine, in another checkout, at another
-//! time.
-//!
-//! ## What it refuses
-//!
-//! - A modification time: two checkouts of the same bytes would differ, and two
-//!   different bytes written in one second would not.
-//! - An absolute path: the path is relative to the package, so a checkout that
-//!   moved did not become another build.
-//! - An empty digest for an empty file: an empty file hashes to the digest of
-//!   no bytes, and an absent path is `None`, which is a different fact.
-//! - A directory: a directory has no bytes; only files appear here.
+//! - Does not enforce path relativity, separator form, or that the entry is a
+//!   file; `Snapshot::Fn` constructs entries from git status.
+//! - Does not hash bytes itself; the digest is supplied by the producer.
 
 use serde::{Deserialize, Serialize};
 

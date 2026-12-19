@@ -1,25 +1,23 @@
 //! # Knowledge::ReadOnly: one file, opened without the right to write
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A read-only handle over one knowledge database: the file is opened with an
-//! integrity check, and every read goes through a transaction that cannot
-//! commit.
+//! - `Open(Path) -> Result::Type<Type>`: opens an existing database read-only
+//!   with integrity checking enabled on open.
+//! - `Each(&self, Table) -> Result::Type<Vec<(String, Vec<u8>)>>`: reads every
+//!   key and bytes in a table.
+//! - `Read(&self, Table, Key) -> Result::Type<Option<Vec<u8>>>`: returns one
+//!   record's bytes, or `None` when absent.
+//! - `MUST NOT` expose any write or commit method (mechanism: type has only
+//!   read methods).
+//! - Refuses a missing or corrupt file when `open_read_only` fails (mechanism:
+//!   `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A consumer must not be able to rewrite the Plan it was given, and the type
-//! is what enforces that: there is no write method here, so "the reader opens
-//! the Plan read-only" is a property of the API rather than a promise in a
-//! document.
-//!
-//! ## What it refuses
-//!
-//! - A missing file: opening a path that is not a database is an error, never
-//!   an empty store.
-//! - A corrupt file: the open verifies the file's structure, so corruption is
-//!   reported at the boundary rather than at the first read that touches it.
-//! - A write: this type has no method that can commit.
+//! - Does not validate a record schema or metadata; `Reader::Fn` owns that
+//!   check.
+//! - Maps every redb failure to `Enum::Knowledge` text, losing the typed cause.
 
 use std::path::Path;
 
@@ -34,6 +32,11 @@ pub struct Type {
 
 impl Type {
 	/// Open an existing database read-only, verifying its integrity.
+	///
+	/// # Errors
+	///
+	/// Returns `Enum::Knowledge` when the file is missing, corrupt, or cannot
+	/// be opened read-only.
 	pub fn Open(Path:&Path) -> Result::Type<Type> {
 		let mut Builder = redb::Builder::new();
 
@@ -50,6 +53,11 @@ impl Type {
 	///
 	/// A reconciliation needs the whole table: the keys are content digests, so
 	/// a reader that does not already hold them cannot ask for them.
+	///
+	/// # Errors
+	///
+	/// Returns `Enum::Knowledge` when the read transaction or table cannot be
+	/// opened, or an entry cannot be read.
 	pub fn Each(
 		&self,
 
@@ -80,6 +88,11 @@ impl Type {
 	}
 
 	/// Read one canonical record, or `None` when the key is absent.
+	///
+	/// # Errors
+	///
+	/// Returns `Enum::Knowledge` when the read transaction or table cannot be
+	/// opened, or the key lookup fails.
 	pub fn Read(
 		&self,
 

@@ -1,32 +1,27 @@
 //! # Identity::Digest: a digest that cannot hold a non-digest
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A SHA-256 digest as a value: exactly 64 lowercase hexadecimal characters,
-//! constructed either by hashing bytes or by parsing text that already is one.
+//! - `Type`: a SHA-256 digest spelled as exactly 64 lowercase hexadecimal
+//!   characters.
+//! - `Type::Fn(&[u8]) -> Type`: hash the bytes with SHA-256 and encode them
+//!   through `Hex::Fn`.
+//! - `Type::Parse(&str) -> Option<Type>`: accept exactly 64 lowercase
+//!   hexadecimal characters, otherwise `None`.
+//! - `Type::Text(&self) -> &str`: the 64 characters.
+//! - `MUST` accept only 64 lowercase hexadecimal characters (mechanism:
+//!   `Parse` length and byte-range check; private field).
+//! - Refuses a non-digest on deserialisation (mechanism: `Result` with
+//!   `serde::de::Error::custom`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A domain used to hold its digest in a `String`, so the empty string, a
-//! sentence and a 63-character truncation were all the same type as a real
-//! digest. Every reader then re-checked the width by hand, and a record that
-//! carried `"not-a-digest"` under `Complete` compiled and sealed. Making the
-//! text impossible to hold is what moves the check from every reader to the one
-//! constructor, and it makes the decoding boundary the only place a bad digest
-//! can still arrive.
+//! - Does not accept uppercase, a `sha256:` prefix or any other length.
+//! - Does not hash a digest twice; `Parse` reads text and `Fn` hashes bytes.
+//! - Does not truncate; a caller projects from `Text`.
 //!
-//! ## What it refuses
-//!
-//! - The empty string: a digest of no characters is not a digest of no bytes.
-//! - Any length but 64: a truncated key addresses nothing, and a padded one
-//!   claims bytes that were never hashed.
-//! - Uppercase hexadecimal: `SHA256` and `sha256` name the same bytes, and one
-//!   spelling is the contract, so no comparison needs to fold case.
-//! - A non-hexadecimal character: the text has to be the encoding, not a name
-//!   for it.
-//! - A hash of a hash: `Parse` reads a digest, `Fn` takes one; neither hashes
-//!   twice, because a second pass is a different digest that looks the same
-//!   length.
+//! Because: a `String` field let an empty string or a sentence sit where a
+//! digest belongs, moving the check from every reader to one constructor.
 //!
 //! Implementation detail: `Width` is used by `Parse` alone.
 

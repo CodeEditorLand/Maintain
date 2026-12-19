@@ -1,20 +1,26 @@
 //! # Gate: re-runnable checks over the shared models
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A small set of validation gates that can be run from the CLI without
-//! touching the filesystem: the Composite catalogue shape, Maintain's own
-//! assembly declaration and graph, and a Connective round-trip smoke check.
+//! - `Outcome`: one named gate result with `Name`, `Passed` and `Detail`.
+//! - `Outcome::New(&str, Result<(), String>) -> Self`: build one outcome;
+//!   success sets `Detail` to `"ok"` and failure copies the error text.
+//! - `Fn() -> Vec<Outcome>`: run every shared-model gate and return one
+//!   named outcome per check; `CatalogueCount` requires 48 addresses.
+//! - `MUST` return a named outcome for every check and never stop at the
+//!   first failure (mechanism: `Fn` pushes every `Outcome::New` call).
+//! - Refuses a hidden failure: a failed check is an `Outcome` with
+//!   `Passed:false` and the error detail (mechanism: `Outcome::New` match).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A spike is closed by a re-runnable gate, not by prose. These checks give
-//! the shared models a single place to be re-verified and a receipt to print.
+//! - Does not aggregate the outcomes into one pass/fail; the caller decides.
+//! - Does not stop on a failing check or re-run it; every check runs once.
+//! - Does not promise that `CatalogueCount` tracks the catalogue; the
+//!   expected count 48 is a literal in this file.
 //!
-//! ## What it refuses
-//!
-//! - A hidden failure: every check returns a named outcome.
-//! - A partial pass: one failed check fails the gate.
+//! Because: a spike is closed by a re-runnable gate that prints a receipt
+//! instead of prose.
 
 use Connective::Connective as Graph_Type;
 
@@ -126,6 +132,7 @@ pub fn Fn() -> Vec<Outcome> {
 	Out
 }
 
+/// Parse one `Factory::Local` table from source and require one entry.
 fn Factory_Local() -> Result<(), String> {
 	let Source = r#"
 		L! {
@@ -143,6 +150,7 @@ fn Factory_Local() -> Result<(), String> {
 	}
 }
 
+/// Require empty cfg inputs to produce no emitted flags.
 fn Store_Emit() -> Result<(), String> {
 	match Store::Emit::Cfg_Flags_From(&[], &[]).is_empty() {
 		true => Ok(()),
@@ -151,6 +159,7 @@ fn Store_Emit() -> Result<(), String> {
 	}
 }
 
+/// Round-trip two cfg flags through `Check_Text` and `Parse_Check`.
 fn Cfg_Check_Lines() -> Result<(), String> {
 	let mut Set = Connective::Cfg::Cfg::New();
 
@@ -165,6 +174,8 @@ fn Cfg_Check_Lines() -> Result<(), String> {
 	}
 }
 
+/// Round-trip the assembly declaration through text and require equal
+/// normalised form and digest.
 fn Assembly_Round_Trip() -> Result<(), String> {
 	let Declaration = Assembly::Declaration();
 
@@ -182,6 +193,7 @@ fn Assembly_Round_Trip() -> Result<(), String> {
 	}
 }
 
+/// Require `Evidential::Error_Line` to format the tab-separated error line.
 fn Report_Error_Line() -> Result<(), String> {
 	let Line = Evidential::Error_Line("E1", "gate-fail", "gate", "detail");
 
@@ -192,6 +204,7 @@ fn Report_Error_Line() -> Result<(), String> {
 	}
 }
 
+/// Parse one `Error` and one `Flag` declaration and require two rows.
 fn Declarations() -> Result<(), String> {
 	let Source = r#"
 		Declare! { Error Gate { Code: "Land.Maintain.Gate.Pass", Message: "gate passes" } }
@@ -207,6 +220,8 @@ fn Declarations() -> Result<(), String> {
 	}
 }
 
+/// Round-trip a folded graph through text, validate it, and check closure,
+/// subgraph and merge.
 fn Connective_Round_Trip() -> Result<(), String> {
 	let Assembly = Connective::Node::Assembly("Gate".to_string());
 
@@ -254,6 +269,7 @@ fn Connective_Round_Trip() -> Result<(), String> {
 	}
 }
 
+/// Round-trip a cell through text and require equal value and digest.
 fn Cell_Round_Trip() -> Result<(), String> {
 	let Cell = Connective::Cell::New(
 		"gate".to_string(),
@@ -279,6 +295,7 @@ fn Cell_Round_Trip() -> Result<(), String> {
 	}
 }
 
+/// Build a completed activation receipt and require it to pass its checks.
 fn Activation_Round_Trip() -> Result<(), String> {
 	let Activation = Connective::Activation::Activation::New(
 		Connective::Activation::Cue::New(
@@ -309,6 +326,7 @@ fn Activation_Round_Trip() -> Result<(), String> {
 	}
 }
 
+/// Round-trip a build record through text and require equal text and digest.
 fn Build_Round_Trip() -> Result<(), String> {
 	let mut Build = Connective::Build::Build::New();
 
@@ -333,6 +351,7 @@ fn Build_Round_Trip() -> Result<(), String> {
 	}
 }
 
+/// Check coordinate join, delta reverse, seal verify and level depth.
 fn Composite_Pure() -> Result<(), String> {
 	let Coordinate = Composite::Coordinate::Coordinate::Parse("Core/Seal");
 
@@ -362,6 +381,7 @@ fn Composite_Pure() -> Result<(), String> {
 	Ok(())
 }
 
+/// Round-trip every `Evidential::Word` and validate message text, code and id.
 fn Report_Words() -> Result<(), String> {
 	for Each in Evidential::Word::All() {
 		if Evidential::Word::Parse(Each.Name()) != Some(Each) {
@@ -376,6 +396,7 @@ fn Report_Words() -> Result<(), String> {
 	Evidential::Message::ID("gate-pass")
 }
 
+/// Check span arithmetic and a `Pulse::Watch` match.
 fn Pulse_Watch_Span() -> Result<(), String> {
 	let One = Pulse::Span::New("gate", 1, 5);
 
@@ -401,6 +422,7 @@ fn Pulse_Watch_Span() -> Result<(), String> {
 	}
 }
 
+/// Require the store digest of a string to equal the backplane digest.
 fn Store_Digest() -> Result<(), String> {
 	match Store::Model::Digest_Of("gate") == Connective::Digest_Of("gate") {
 		true => Ok(()),
@@ -411,6 +433,7 @@ fn Store_Digest() -> Result<(), String> {
 	}
 }
 
+/// Parse one error declaration and require one row.
 fn Error_Declarations() -> Result<(), String> {
 	let Source = r#"
 		Declare! { Error Gate { Code: "Land.Maintain.Gate.Pass", Message: "gate passes" } }
@@ -427,6 +450,7 @@ fn Error_Declarations() -> Result<(), String> {
 	}
 }
 
+/// Round-trip a cfg set through validation, text and parse.
 fn Cfg_Round_Trip() -> Result<(), String> {
 	let mut Set = Connective::Cfg::Cfg::New();
 
@@ -443,6 +467,7 @@ fn Cfg_Round_Trip() -> Result<(), String> {
 	}
 }
 
+/// Check a qualified provider and require the provider list to be qualified.
 fn Provider_Qualified() -> Result<(), String> {
 	let Qualification =
 		Composite::Qualification::New("Notation/Seal", "gate:receipt");
@@ -461,6 +486,7 @@ fn Provider_Qualified() -> Result<(), String> {
 	Composite::Providers_Qualified(&[Provider])
 }
 
+/// Validate a message text, code and id.
 fn Report_Message() -> Result<(), String> {
 	Evidential::Message::Check("gate message is a single line")?;
 
@@ -469,6 +495,7 @@ fn Report_Message() -> Result<(), String> {
 	Evidential::Message::ID("gate-pass")
 }
 
+/// Push three entries into a two-slot ring and require bound and drop count.
 fn Pulse_Ring() -> Result<(), String> {
 	let mut Ring = Pulse::Ring::New(2);
 
@@ -485,6 +512,7 @@ fn Pulse_Ring() -> Result<(), String> {
 	}
 }
 
+/// Round-trip a manifest with one record and require its check.
 fn Factory_Manifest() -> Result<(), String> {
 	let mut Manifest = Factory::Report::Manifest::New();
 
@@ -508,6 +536,7 @@ fn Factory_Manifest() -> Result<(), String> {
 	}
 }
 
+/// Fold two nodes with one edge, validate, and require a matching digest.
 fn Connective_Fold() -> Result<(), String> {
 	let Graph = Graph_Type::Fold(
 		vec![

@@ -1,31 +1,28 @@
 //! # Inventory::Fork: the GitHub forks of one organisation, as one array
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Every non-archived fork of an organisation, read from the GitHub API and
-//! printed as a ready-to-paste `REPOS_EXTRA=( ... )` block.
+//! - `Fn(LandRoot, Org, DryRun) -> Type<()>`: with `DryRun`, prints the org and
+//!   page size and returns; otherwise pages
+//!   `gh api orgs/{Org}/repos?type=forks` and prints a `REPOS_EXTRA=( ... )`
+//!   array of live forks.
+//! - `MUST` filter to `fork == true` and `archived == false` through the jq
+//!   `Query`.
+//! - `MUST` stop paging only on an empty or short page; a full page always
+//!   requests the next page.
+//! - Refuses a non-zero `gh` exit (mechanism: `Result` returns `Enum::Command`)
+//!   and a command that cannot run (mechanism: `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A transfer names the repositories it moves, and the fork set changes as
-//! repositories are forked and archived. Asking the API for the current set
-//! is the only answer that cannot go stale, and printing it in the array
-//! syntax the transfer consumes means the list is pasted, not retyped.
+//! - Depends on `gh` being installed and authenticated as the caller; it stores
+//!   no credentials.
+//! - Does not write files; the array is printed for pasting into the transfer
+//!   scripts.
+//! - `DryRun` does not query GitHub; it prints only the page size.
 //!
-//! `gh` is the program, because it already holds the caller's credentials
-//! and paginates the organisation endpoint. The pass is a read: it prints
-//! and writes nothing.
-//!
-//! ## What it refuses
-//!
-//! - A second credential store: `gh auth` is the caller's, not this crate's.
-//! - An archived or non-fork repository: the query filters both, because a
-//!   transfer list that carries either is a list that fails halfway.
-//! - A truncated answer: pagination stops only when a page is short, so a full
-//!   page is always followed by the next one.
-//!
-//! Implementation detail: `PerPage`, `Page` and `Array` are the query's own,
-//! used only by `Fn`.
+//! Implementation detail: `PerPage`, `Query` and `Array` are used by `Fn`
+//! alone.
 
 use std::path::Path;
 
@@ -41,6 +38,11 @@ const PerPage:usize = 100;
 const Query:&str = ".[] | select(.fork == true and .archived == false) | .name";
 
 /// Print every live fork of `Org` as a `REPOS_EXTRA` array.
+///
+/// # Errors
+///
+/// Returns `Enum::Command` when `gh api` exits non-zero, and the command error
+/// when `gh` cannot be started.
 pub fn Fn(LandRoot:&Path, Org:&str, DryRun:bool) -> Type<()> {
 	if DryRun {
 		println!("  fork\t{}\tper_page\t{}", Org, PerPage);

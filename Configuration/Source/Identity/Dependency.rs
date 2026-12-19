@@ -1,38 +1,39 @@
 //! # Identity::Dependency: the resolution the build was made with
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The digest of the workspace lockfile, sealed under the `Dependency`
-//! question, the record's schema and one profile, as a domain with `Complete`
-//! coverage.
+//! - `Fn(Schema, Profile, &Inventory::Struct) ->
+//!   Error::Result::Type<Coverage::Enum>`: read the lockfile text named by
+//!   `Inventory.Lock`, seal it under the `Dependency` question, and return
+//!   `Complete` coverage.
+//! - `MUST` digest the lockfile's own text rather than a parsed manifest
+//!   (mechanism: `Seal::Fn(Profile, &Name, Text.as_str())`).
+//! - `MUST` derive the namespace from `Domain::Name::Fn` with the
+//!   `Dependency` question (mechanism: fixed call).
+//! - Refuses a missing `Inventory.Lock`, naming the first probed absent path
+//!   or `the package` (mechanism: `Error::Enum::Refused`).
+//! - Refuses an unreadable lockfile (mechanism: `Result` with
+//!   `Error::Enum::IO`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A build's bytes depend on which versions resolved, not on which versions
-//! were asked for. The lockfile is the one file that states the resolution, so
-//! its digest is the whole answer - and a build whose lockfile moved is a
-//! different build even when every source file is identical.
+//! - Does not search for the lockfile; `Inventory::Fn` resolved it.
+//! - Does not parse the lockfile or report per-crate versions.
+//! - Does not put a path into the digest; only the lockfile bytes enter.
 //!
-//! ## What it refuses
+//! Because: a build's bytes depend on which versions resolved, and the
+//! lockfile is the one file that states the resolution.
 //!
-//! - A manifest: `Cargo.toml` states a range, and a range is not a resolution.
-//! - A per-crate answer: the workspace resolves one graph, so one lockfile
-//!   answers for every member.
-//! - A missing lockfile: a library with no lockfile has no resolution to state,
-//!   so the reader refuses and the capture records the domain as `Unresolved`
-//!   instead of an empty digest claimed as complete. The build still succeeds,
-//!   and the absence is a declared negative lookup, so creating the file moves
-//!   the identity.
-//! - An absolute path in the value: the digest is over the bytes, so where the
-//!   file sat never enters it.
-//! - A digest of a parsed manifest: the lockfile's own text is the value, and
-//!   the text is what the closed canonical trait seals.
-//!
-//! Implementation detail: `Name` and `At` are used by `Fn` alone.
+//! Implementation detail: `Name` is used by `Fn` alone.
 
 use super::{Coverage, Digest, Domain, Inventory, Profile, Schema, Seal};
 
 /// The dependency resolution of the workspace the package belongs to.
+///
+/// # Errors
+///
+/// Returns `Err` when the inventory declares no lockfile or the lockfile
+/// cannot be read.
 pub fn Fn(
 	Schema:Schema::Type,
 

@@ -1,46 +1,39 @@
 //! # Format::Show: render a run as the lines the verb prints
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The renderer: the target count of each pass, the two totals, and - only
-//! when asked for - the file every native pass rewrote.
+//! - `Fn(&Report::Struct, bool)`: print one `kind` count line per pass in
+//!   `Order`, then when `Report.Outcomes` is non-empty print `changed` and
+//!   `skipped` totals and, when `Detailed`, one `write` line per changed
+//!   path.
+//! - `MUST` print a count for all six passes in the fixed `Order`
+//!   (mechanism: loop over `Order`).
+//! - `MUST` name each pass with the clap value name `--Only` accepts
+//!   (mechanism: `Name` calls `to_possible_value().get_name()`).
+//! - `MUST NOT` print per-file rows when `Detailed` is false (mechanism:
+//!   `match Detailed` false arm).
+//! - Refuses a second name table or a judgement about the run (mechanism:
+//!   every line is derived from `Report` and `Kind`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `--DryRun` exists so the list can be read without being worked through,
-//! and that only holds if the printed list is the list the run would use.
-//! The renderer therefore derives every line from the report: the target
-//! count of each pass, the file every native pass rewrote, then the totals.
-//! A reader can run the same command without the flag and see the same set
-//! of files under the same six names.
+//! - Does not print totals when `Report.Outcomes` is empty, even if `Detailed`
+//!   is true.
+//! - Does not count external program work; only `Report.Outcomes` (native
+//!   passes) are counted.
+//! - Does not buffer or return output; lines go to stdout.
 //!
-//! A real run over a formatted tree rewrites hundreds of files with their
-//! own bytes, so naming each one on a clean run is a log nobody reads: the
-//! totals answer the only question it has. The rows therefore print when
-//! the caller asks for them - a dry run, or a run that failed part way and
-//! needs the set it had reached.
+//! Because: a real run over a formatted tree rewrites hundreds of files, so
+//! rows print only when asked for while the totals answer a clean run.
 //!
-//! The count is printed for every pass, including the ones a run does not
-//! touch, because a zero is an answer: it says the tree holds no file of
-//! that kind, which is a different fact from a pass that was not asked to
-//! run.
-//!
-//! ## What it refuses
-//!
-//! - A summary instead of the rows when the rows were asked for: every
-//!   rewritten file is named, so a total can never hide one.
-//! - A second name table: the word a line prints for a pass is the word
-//!   `--Only` accepts, so the two cannot drift apart.
-//! - A judgement: the rendering reports the run, it never re-decides it.
-//!
-//! Implementation detail: `Order`, `Tally` and `Name` are the renderer's
-//! own, used only by `Fn`.
+//! Implementation detail: `Order`, `Tally` and `Name` are the renderer's own,
+//! used only by `Fn`.
 
 use clap::ValueEnum;
 
 use crate::Format::{Kind, Report, Target};
 
-/// The order the counts print in: the order a run performs the passes.
+/// The order the per-pass counts print in.
 const Order:[Kind::Enum; 6] = [
 	Kind::Enum::Dos2Unix,
 	Kind::Enum::Shell,
@@ -52,9 +45,9 @@ const Order:[Kind::Enum; 6] = [
 
 /// Render one run as the lines the verb prints.
 ///
-/// `Detailed` names every rewritten file. A dry run passes `true`, and so
-/// does a run that is about to report a failure; a clean run passes `false`
-/// and prints the counts alone.
+/// `Detailed` names every rewritten file when outcomes are present. A dry
+/// run passes `true`, and so does a run that is about to report a failure; a
+/// clean run passes `false` and omits the per-file rows.
 pub fn Fn(Report:&Report::Struct, Detailed:bool) {
 	for Each in Order {
 		println!("kind\t{}\t{}", Name(&Each), Tally(&Report.Targets, Each));

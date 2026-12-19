@@ -1,54 +1,39 @@
 //! # Identity::Configuration::Read: read the configuration the caller states
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The reader: the variables the inventory declares, read through the caller's
-//! lookup, folded with the target features Cargo resolved, the compiler's own
-//! version and commit, and the fixed list of inputs this reader cannot see -
-//! into one value, returned with its digest and coverage.
+//! - `Fn(Schema, Profile, &Inventory::Struct, Lookup) ->
+//!   Error::Result::Type<(Struct, Coverage::Enum)>`: read the inventory's
+//!   declared variables through `Lookup`, fold in target features and the
+//!   compiler's `-vV` identity, and return the value with its digest and
+//!   coverage.
+//! - `MUST` ask `Lookup` only for names declared in `Inventory.Environment`
+//!   (mechanism: `Declared` is the only call site).
+//! - `MUST` name the five unobserved inputs in `Unresolved` and derive
+//!   coverage from that list (mechanism: `Unresolved` constant; `match
+//!   Value.Unresolved.is_empty()`).
+//! - `MUST` refuse a missing or undeclared required variable (mechanism:
+//!   `Result` with `Error::Enum::Refused`).
+//! - `MUST` run `RUSTC` (default `rustc`) with `-vV` and refuse a spawn
+//!   failure or a missing release line (mechanism: `Result` with
+//!   `Error::Enum::Command`).
+//! - Refuses the environment at large: only named variables are asked for
+//!   (mechanism: `Lookup` calls in `Declared`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Cargo knows the configuration and the build script does not, so the only
-//! honest way to state it is to read what Cargo says and to name what it does
-//! not. The coverage is derived from that list rather than declared: an empty
-//! `Unresolved` is `Complete`, and anything else is `Partial`, so the claim can
-//! never be wider than the capture.
+//! - Does not observe `linker`, `lto`, `codegen-units`, the native toolchain
+//!   or generated sources; it names them in `Unresolved`.
+//! - Does not default a missing required variable; optional rustflags and
+//!   `RUSTC` fall back to empty and `rustc`.
+//! - Does not require a commit hash in `rustc -vV`; an empty commit leaves
+//!   the release string.
 //!
-//! The readable value is returned beside the digest. It used to be discarded
-//! after hashing, so a reader that wanted to know which target triple or which
-//! rustflags produced a build had to re-run the capture; the value is now the
-//! evidence a later card can store.
+//! Because: Cargo knows the configuration and the build script does not, so
+//! the reader states what Cargo says and names what it cannot see.
 //!
-//! The environment is an argument rather than a global read, because the same
-//! reader has to run inside a build script - where Cargo sets the variables -
-//! and inside a test, where it does not. A reader that can only be tested by
-//! being a build script is a reader nobody tests.
-//!
-//! The names are not stated here. The reader asks the lookup for the
-//! inventory's list and for nothing else, and then reads its fields out of what
-//! came back, so a name it needs and the inventory omits is a refusal rather
-//! than a second read. The compiler's own program name is one of those names:
-//! `RUSTC` is declared, looked up through the same seam, and never read from
-//! the process.
-//!
-//! ## What it refuses
-//!
-//! - A default for a missing variable: `TARGET`, `HOST` and `PROFILE` are
-//!   stated by the caller or the reader refuses, instead of inventing `debug`.
-//! - A name the inventory does not declare: the reader cannot ask for one, so a
-//!   required name the inventory omits is a refusal that says so.
-//! - A `rustc` that cannot be run: the compiler's identity is not optional, so
-//!   the failure is a `Command` refusal.
-//! - An unlisted gap: the five inputs below are named in the value, so the seal
-//!   covers the admission.
-//! - The environment at large: only named variables are asked for, never the
-//!   whole environment, so a stray `PATH` or `HOME` cannot move a key.
-//! - A digest without its value: the two are returned together, so a caller
-//!   cannot keep the key and lose what it names.
-//!
-//! Implementation detail: `Declared`, `Variable`, `Optional` and `Compiler` are
-//! used by `Fn` alone.
+//! Implementation detail: `Unresolved`, `Declared`, `Variable`, `Optional`,
+//! `Features` and `Compiler` are used by `Fn` alone.
 
 use super::{
 	super::{Coverage, Domain, Inventory, Profile, Schema},
@@ -59,7 +44,12 @@ use super::{
 const Unresolved:[&str; 5] =
 	["linker", "lto", "codegen-units", "native-toolchain", "generated-sources"];
 
-/// Read one compilation's configuration, as a value and its domain.
+/// Read one compilation's configuration, as a value and its coverage.
+///
+/// # Errors
+///
+/// Returns `Err` when a required variable is unstated, a name is not declared
+/// by the inventory, or the compiler command fails.
 pub fn Fn<Lookup:Fn(&str) -> Option<String>>(
 	Schema:Schema::Type,
 

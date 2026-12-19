@@ -1,24 +1,26 @@
 //! # Knowledge::Reader: a Plan that states what it is, or a refusal
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The validated entry point: open a database read-only, read the metadata
-//! record, check its schema and scope against what the caller asked for, and
-//! hand back a handle only when both agree.
+//! - `Fn(Path, Scope::Enum) -> Result::Type<Type>`: opens a database read-only,
+//!   reads and decodes its metadata record, checks its schema and scope, and
+//!   returns a handle only when both match.
+//! - `Type::Metadata(&self) -> &Metadata::Type`: returns the metadata the
+//!   database was opened with.
+//! - `Type::Each(&self, Table) -> Result::Type<Vec<(String, Vec<u8>)>>` and
+//!   `Type::Read(&self, Table, Key) -> Result::Type<Option<Vec<u8>>>`: read
+//!   through the read-only handle.
+//! - Refuses a missing metadata record, a metadata record that does not decode,
+//!   a schema mismatch, or a scope mismatch (mechanism: `Result` returns
+//!   `Enum::Knowledge`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A file that cannot name its schema or its scope is not a Plan, and a reader
-//! that opened it anyway would interpret one construction's records as
-//! another's. The check belongs at the open, where it can still be refused
-//! cheaply, not at the first read that happens to disagree.
+//! - Does not validate records in tables beyond the metadata check.
+//! - Has no write method; the handle is read-only (`ReadOnly::Type`).
 //!
-//! ## What it refuses
-//!
-//! - A database with no metadata: a file that cannot state what it is.
-//! - A schema this build does not define: an unsupported version, named.
-//! - A scope the caller did not ask for: a Map read as a Plan.
-//! - A metadata record that does not decode: corruption is not reinterpreted.
+//! Cohesive mechanism: `Type` is the validated handle `Fn` returns; its methods
+//! read through the same `ReadOnly` store.
 
 use std::path::Path;
 
@@ -42,6 +44,10 @@ impl Type {
 	pub fn Metadata(&self) -> &Metadata::Type { &self.Metadata }
 
 	/// Read every record in one table through the read-only handle.
+	///
+	/// # Errors
+	///
+	/// Propagates the read error from `ReadOnly::Type::Each`.
 	pub fn Each(
 		&self,
 
@@ -51,6 +57,10 @@ impl Type {
 	}
 
 	/// Read one canonical record through the read-only handle.
+	///
+	/// # Errors
+	///
+	/// Propagates the read error from `ReadOnly::Type::Read`.
 	pub fn Read(
 		&self,
 
@@ -63,6 +73,12 @@ impl Type {
 }
 
 /// Open a database read-only and validate its metadata.
+///
+/// # Errors
+///
+/// Returns `Enum::Knowledge` when the database cannot be opened, the metadata
+/// record is absent or does not decode, or its schema or scope differs from the
+/// requested one.
 pub fn Fn(
 	Path:&Path,
 

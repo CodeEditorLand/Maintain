@@ -1,27 +1,20 @@
 //! # Identity::Render::Address: the axes a name needs and a build cannot derive
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The five readable axes of the standard's logical build address - form,
-//! edition, evaluation, target and artifact role - supplied by the caller
-//! instead of being derived from the record.
+//! - `Struct` carries the five readable axes of one build address: `Form`,
+//!   `Edition`, `Evaluation`, `Target` and `ArtifactRole`.
+//! - `MUST` state every axis explicitly; no axis has a default (mechanism: type
+//!   requires all five fields).
+//! - `MUST` hold each axis as a word from the standard rather than deriving it
+//!   from the record.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `Product` and `Version` are facts the record already holds. These five are
-//! not: a target triple is a compilation input whose digest is in the record
-//! but whose spelling is not, an edition and an evaluation are declared
-//! intents, and an artifact role belongs to a file that does not exist yet.
-//! Passing them in keeps the record sealed - a record that carried them would
-//! make the name byte-affecting, and a name must never move a build key.
-//!
-//! ## What it refuses
-//!
-//! - A default: every axis is stated by the caller, because a guessed edition
-//!   or evaluation would be a naming authority in disguise.
-//! - A free-form string: each axis is one of the standard's words, and this
-//!   type holds the word rather than an enum, because the set grows with the
-//!   standard and a closed enum here would refuse a word the standard allows.
+//! - Does not validate that an axis is one of the standard's words; each field
+//!   is a plain `String` so the set can grow with the standard.
+//! - Does not keep these axes inside the sealed record; the caller supplies
+//!   them at render time so a name never moves a build key.
 
 /// The readable axes of one build address.
 #[derive(Debug, Clone, PartialEq, Eq)]

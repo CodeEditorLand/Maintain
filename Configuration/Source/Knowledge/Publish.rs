@@ -1,23 +1,23 @@
 //! # Knowledge::Publish: an Element says what it made, into the store
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Digests everything at an address and writes one `Artefact` record for it. No
-//! JSON: the record is the declaration, and the store is the only medium.
+//! - `Fn(Store, Element, Kind, At, Variant, Round) ->
+//!   Result<Record::Artefact::Type, String>`: delegates digesting and writing
+//!   to `Store::Publish::Fn` and returns the artefact record with the caller's
+//!   `Round` and the record schema.
+//! - `MUST` use `Store::Publish::Fn` as the only digest and store writer.
+//! - Refuses an empty element or kind, an absent address, or an address outside
+//!   the Land root when `Store::Publish::Fn` returns `Err` (mechanism:
+//!   `Result<_, String>`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A producer is the only thing that knows what it produced. Letting it write
-//! that fact once - with a digest - removes the convention where a consumer
-//! guesses a path and discovers the guess was wrong at package time.
-//!
-//! ## What it refuses
-//!
-//! - An absent address: publishing a path nothing produced is a phantom
-//!   mapping, and it is refused here rather than discovered by a failing
-//!   bundle.
-//! - A record without a digest: bytes that cannot be checked are not an
-//!   artefact, they are a directory name.
+//! - Does not compute or validate the digest itself; `Store::Publish::Fn` owns
+//!   that.
+//! - Does not verify the caller's `Round`; it copies the value into the
+//!   returned record.
+//! - Does not serialize JSON here; the returned record is a typed value.
 
 use std::path::Path;
 
@@ -34,6 +34,11 @@ use crate::{
 /// The digest and the write are `Store::Publish`'s: a second implementation of
 /// "what is this artefact's identity" is the duplication this workspace keeps
 /// removing.
+///
+/// # Errors
+///
+/// Returns the error from `Store::Publish::Fn` when the element or kind is
+/// empty, the address is absent or outside the Land root, or the write fails.
 pub fn Fn(
 	Store:&Path,
 

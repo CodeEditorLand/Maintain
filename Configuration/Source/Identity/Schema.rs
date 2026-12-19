@@ -1,32 +1,21 @@
 //! # Identity::Schema: the version a record is written against
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The schema number of an identity record, as a value that can only hold one
-//! of the versions this context defines, together with `CURRENT`, the version a
-//! new capture writes.
+//! - `Type::Current` is schema 2, the version a new capture writes.
+//! - `Type::Fn(u32) -> Option<Type>`: returns the schema when `Value` is in
+//!   `Known` (`1` or `2`), otherwise `None`.
+//! - `Type::Value(&self) -> u32`: returns the schema number.
+//! - `MUST` accept only the versions in `Known`; `1` is the published contract
+//!   and `2` the successor.
+//! - Refuses an unlisted version when constructing via `Type::Fn` (mechanism:
+//!   `Option`) or deserialising (mechanism: `Deserialize` returns an error).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The number decides which canonical profile and which domain namespace a
-//! record is sealed under, so a record that states `3` is not a record this
-//! context can read - and a record that states `0` is not a record at all.
-//! While the field was a bare `u32` a caller could write any number and every
-//! reader had to re-check it; the check belongs where the value is made.
-//!
-//! Version 1 is the published contract: the eight vectors in
-//! `Fixture/Cases.json`, declaration order, the `0x0A` separator and the
-//! `Land.Identity.*.v1` domains. Version 2 is the successor: the same record
-//! shape, a profile chosen explicitly, and a domain namespace that names the
-//! schema and the profile.
-//!
-//! ## What it refuses
-//!
-//! - Version 0: a record written against nothing has no canonical form.
-//! - An unlisted version: a number this context has not defined is a record it
-//!   cannot read, so it is refused rather than interpreted as the nearest one.
-//! - A non-integer: the field is a number, and a string that looks like one is
-//!   a different wire type.
+//! - Does not interpret a schema version or choose its canonical profile; the
+//!   record and `Domain` consumers do.
+//! - A non-integer wire value is refused by serde before `Type::Fn` runs.
 //!
 //! Implementation detail: `Known` is used by `Fn` and `Deserialize` alone.
 
