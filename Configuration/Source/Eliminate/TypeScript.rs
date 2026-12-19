@@ -544,6 +544,7 @@ fn DeclaratorRange(Source:&str, Span:Span) -> Option<(usize, usize)> {
 /// Apply the edits, refusing an overlapping pair.
 fn Apply(
 	Source:&str,
+
 	Edits:Vec<(usize, usize, String)>,
 ) -> Result<String, String> {
 	let mut Sorted = Edits;

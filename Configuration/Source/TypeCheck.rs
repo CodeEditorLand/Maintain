@@ -167,8 +167,11 @@ impl System for Capture {
 
 	fn spawn(
 		&self,
+
 		Command:&[String],
+
 		Dir:&str,
+
 		Stderr:Option<Box<dyn Write + Send>>,
 	) -> Result<ReadWriteCloser, String> {
 		tsrs_contentmapper::spawn_process(Command, Dir, Stderr)
