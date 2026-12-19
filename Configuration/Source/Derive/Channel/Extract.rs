@@ -6,10 +6,9 @@
 //!   the Rust source and returns the `Variant => "wire"` pairs of the first
 //!   top-level `Macro` invocation, in source order.
 //! - `Relay(Text, Path, Events) -> Result<Vec<Relay::Struct>, Vec<String>>`:
-//!   reads every top-level array-of-arrays pair whose first element is a
-//!   string literal or a `SkyEvent.<Variant>` member resolved through
-//!   `Events`, and whose second is a call with a string-literal first
-//!   argument.
+//!   reads every top-level array-of-arrays pair whose first element is a string
+//!   literal or a `SkyEvent.<Variant>` member resolved through `Events`, and
+//!   whose second is a call with a string-literal first argument.
 //! - `Closure(Events, Calls) -> Vec<Route::Struct>`: joins each call's variant
 //!   to the wire name the table states; a call whose variant the table omits
 //!   yields no route.
@@ -172,7 +171,13 @@ impl crate::Derive::Editor::Parse::Visit<Vec<Relay::Struct>>
 								oxc_ast::ast::Expression::ArrayExpression(
 									Array,
 								),
-							) => Collect(&Array.elements, self.Events, &mut Pairs),
+							) => {
+								Collect(
+									&Array.elements,
+									self.Events,
+									&mut Pairs,
+								)
+							},
 
 							_ => {},
 						}
@@ -215,9 +220,11 @@ fn Collect<'a>(
 				}
 			},
 
-			Some(oxc_ast::ast::ArrayExpressionElement::StaticMemberExpression(
-				Value,
-			)) => {
+			Some(
+				oxc_ast::ast::ArrayExpressionElement::StaticMemberExpression(
+					Value,
+				),
+			) => {
 				let Variant = match &Value.object {
 					oxc_ast::ast::Expression::Identifier(Object)
 						if Object.name.as_str() == "SkyEvent" =>
@@ -228,10 +235,7 @@ fn Collect<'a>(
 					_ => continue,
 				};
 
-				match Events
-					.iter()
-					.find(|Each| Each.Variant == Variant)
-				{
+				match Events.iter().find(|Each| Each.Variant == Variant) {
 					Some(Each) => Each.Wire.clone(),
 
 					None => continue,

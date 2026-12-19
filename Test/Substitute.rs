@@ -5,10 +5,10 @@
 //! - `Store::Procedure::Plan(&Port, "Substitute", <Service>)`: derives one
 //!   `Pending` step per non-retire hook in port order: `resolve`, `contract`,
 //!   `lower`, `wire`, `verify`, `settle`.
-//! - `Substitute::Run(&Plan, &Context) -> (Vec<Store::Step::Type>,
-//!   Result<(), String>)`: marks `resolve` `Ran` with command
-//!   `Store::Service::Read` and gate `service declared`, refuses `contract`
-//!   when no store exists, and leaves later steps `Pending`.
+//! - `Substitute::Run(&Plan, &Context) -> (Vec<Store::Step::Type>, Result<(),
+//!   String>)`: marks `resolve` `Ran` with command `Store::Service::Read` and
+//!   gate `service declared`, refuses `contract` when no store exists, and
+//!   leaves later steps `Pending`.
 //! - `Substitute::Handler_For(&str) -> Option<Handler>`: resolves each hook in
 //!   `Store::Procedure::Substitute_Handlers` to a handler arm in
 //!   `Configuration/Source/Build/Substitute.rs`, and returns `None` for
@@ -21,20 +21,19 @@
 //!   refuses an absent contract file by name; `wire` renders
 //!   `Target/Substitute/Wire.rs` from reaching channels or an in-process node
 //!   service with node consumers and refuses when none reaches; `settle`
-//!   digests `settle|<Service>` with gate
-//!   `Every_Settled_Step_Has_A_Receipt`; `verify` reports `Store::Check::Run`
-//!   and `0 diagnostics`.
+//!   digests `settle|<Service>` with gate `Every_Settled_Step_Has_A_Receipt`;
+//!   `verify` reports `Store::Check::Run` and `0 diagnostics`.
 //! - `MUST NOT` accept a hand-written plan: every case drives the real
 //!   `Store::Procedure::Plan` and `Advance` (mechanism: `Planned` reads
 //!   `Store::Port::Defaults`).
-//! - Refuses a hook without a handler or an artefact render failure by its
-//!   own message (mechanism: `Result` asserted by message).
+//! - Refuses a hook without a handler or an artefact render failure by its own
+//!   message (mechanism: `Result` asserted by message).
 //!
 //! ## Limits
 //!
 //! - Proves the driver and artefact text in scratch directories; it does not
-//!   test `Substitute::CLI`, the store persistence after `Run`, or a
-//!   successful `verify` against a populated store.
+//!   test `Substitute::CLI`, the store persistence after `Run`, or a successful
+//!   `verify` against a populated store.
 //! - Scratch directories live under the system temporary directory and are
 //!   removed at the end of each test.
 //!

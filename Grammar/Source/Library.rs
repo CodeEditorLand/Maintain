@@ -262,9 +262,9 @@ pub fn Closed_Forms(Input:TokenStream) -> TokenStream {
 			Class
 				.Rows
 				.iter()
-				.map(|(Name, Help)| {
-					quote!(Out.Line(&format!("  {:<34} {}", #Name, #Help));)
-				})
+				.map(
+					|(Name, Help)| quote!(Out.Line(&format!("  {:<34} {}", #Name, #Help));),
+				)
 				.collect::<Vec<_>>()
 		})
 		.collect();

@@ -6,16 +6,16 @@
 //!   over a seeded store whose checks fail, returns `Err` naming the refusal
 //!   and the first diagnostic (`Rails_Current`) and writes no candidate.
 //! - `Maintain::Mine::Propose(&Store, &Mined, &Candidates, DryRun)`: proposes
-//!   `motif-registerFoo` once with subject `registerFoo`, status `Proposed`
-//!   and gate `Rest-facts`, writes nothing under `DryRun`, and returns empty
-//!   when the candidate already exists.
+//!   `motif-registerFoo` once with subject `registerFoo`, status `Proposed` and
+//!   gate `Rest-facts`, writes nothing under `DryRun`, and returns empty when
+//!   the candidate already exists.
 //! - `Maintain::Mine::Promote(&Store, &Id)`: refuses a candidate before
 //!   admission; after `Admit`, writes the claimed `FactKind` row (`Node`
 //!   `CallExpression`, `Arg` `0`) and claims the mined motif.
 //! - `Maintain::Mine::Ignore(&Store, &Motif, &Why)`: records an `Ignore`
 //!   decision with gate `review` and claims the motif; refuses an absent motif.
-//! - `Maintain::Mine::Triage(&Store, &Why)`: records and claims every
-//!   unclaimed motif, reporting `ignored=1` then `ignored=0` on a repeat.
+//! - `Maintain::Mine::Triage(&Store, &Why)`: records and claims every unclaimed
+//!   motif, reporting `ignored=1` then `ignored=0` on a repeat.
 //! - `Maintain::Mine::Split(&Store, Units, &Dir)` / `Eval(&Dir)`: splits six
 //!   sessions identically into `Train.jsonl` and `Eval.jsonl` (each session on
 //!   one side), refuses `Units == 0`, and evaluates with `chain=ok`.

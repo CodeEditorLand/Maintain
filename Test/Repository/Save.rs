@@ -13,8 +13,8 @@
 //!
 //! ## Limits
 //!
-//! - Proves one staged repository and one clean repository; it does not test
-//!   a conflicted index, push/pull or the multi-directory grouping.
+//! - Proves one staged repository and one clean repository; it does not test a
+//!   conflicted index, push/pull or the multi-directory grouping.
 //! - Scratch directories live under the system temporary directory and are
 //!   removed at the end of each test.
 //!
