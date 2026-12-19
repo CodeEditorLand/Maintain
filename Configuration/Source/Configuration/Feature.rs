@@ -1,28 +1,26 @@
 //! # Configuration::Feature: one declared feature flag
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The description of a feature, its default value, and the features it
-//! depends on, plus `Fn` turning a resolved feature map into `FEATURE_*`
-//! environment variables (name upper-cased, dashes turned into underscores).
+//! - `Struct`: one declared feature flag: `Description`, `Default` and
+//!   `DependsOn`, all optional.
+//! - `Fn(Flags) -> HashMap<String, String>`: turns each resolved flag into a
+//!   `FEATURE_<NAME>` variable, where `NAME` is the flag name upper-cased with
+//!   `-` replaced by `_`, and the value is `bool::to_string()`.
+//! - `MUST` every entry of `Flags` become one variable (mechanism: `for` over
+//!   the map).
+//! - `MUST` pin the serde keys to the shipped spellings `description`,
+//!   `default` and `depends_on` (mechanism: `#[serde(rename = "...")]`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A profile turns features on and off by name, and a name with no
-//! declaration has no default. Declaring each flag once means the resolver
-//! can answer for every flag a profile mentions. The build reads its feature
-//! switches from the environment, so the spelling of a flag as a variable
-//! must be decided once.
+//! - Does not resolve `Default`: `Configuration::Profile::Feature::Fn` does.
+//! - Does not traverse `DependsOn`: this declares the edge, not its order.
+//! - Does not validate a flag name or detect two names that collide after the
+//!   transform.
 //!
-//! ## What it refuses
-//!
-//! - A flag without a default: `None` resolves to off.
-//! - A derived key: every field pins the shipped spelling, including
-//!   `depends_on`.
-//! - A dependency order: this declares the edge, not the traversal.
-//! - A second spelling of a flag variable: the transform is the contract.
-//! - A skipped flag: every entry becomes a variable.
-//! - A string parse: the value is the boolean's own rendering.
+//! Test harness: the inline `Tests` module holds the discovery identity
+//! `test_features_to_env` and is not renamed.
 
 use std::collections::HashMap;
 
@@ -44,7 +42,7 @@ pub struct Struct {
 	pub DependsOn:Option<Vec<String>>,
 }
 
-/// Turn a resolved feature map into `FEATURE_*` environment variables.
+/// Maps a feature map to `FEATURE_*` variables with boolean strings.
 pub fn Fn(Flags:&HashMap<String, bool>) -> HashMap<String, String> {
 	let mut Vars:HashMap<String, String> = HashMap::new();
 
@@ -57,10 +55,13 @@ pub fn Fn(Flags:&HashMap<String, bool>) -> HashMap<String, String> {
 	Vars
 }
 
+/// Proves `Fn` maps each flag to `FEATURE_<NAME>` with its boolean rendering.
 #[cfg(test)]
 mod Tests {
 	use super::*;
 
+	/// Asserts `tauri_ipc` and `wind_services` become `FEATURE_TAURI_IPC=true`
+	/// and `FEATURE_WIND_SERVICES=false`.
 	#[test]
 	fn test_features_to_env() {
 		let mut Features = HashMap::new();

@@ -1,22 +1,19 @@
 //! # Configuration::Binary::Sign::Windows: the Windows signing settings
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The certificate path, the timestamp server, and the URLs the timestamp
-//! authority may reach.
+//! - `Struct`: the Windows signing settings: `Certificate`, `TimestampServer`
+//!   and `TsaCanOnlyAccessURLs`, all optional.
+//! - `MUST` pin the serde keys to the shipped spellings `certificate`,
+//!   `timestamp_server` and `tsa_can_only_access_urls` (mechanism:
+//!   `#[serde(rename = "...")]`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A Windows signature without a timestamp expires with the certificate, and
-//! a timestamp call to an unexpected host is a supply-chain surprise. Naming
-//! both here makes each one a decision a maintainer can read.
-//!
-//! ## What it refuses
-//!
-//! - A password: the certificate path is a path, not a secret.
-//! - A derived key: every field pins the shipped spelling, including
-//!   `timestamp_server`.
-//! - An unrestricted authority: the URL list bounds what may be reached.
+//! - Does not carry a password: `Certificate` is a path, not a secret.
+//! - Does not enforce the timestamp authority's host list: the field bounds
+//!   what may be reached only when a reader applies it.
+//! - Does not supply a default: an absent field deserialises to `None`.
 
 use serde::Deserialize;
 

@@ -1,19 +1,16 @@
-//! # Derive::Channel::Project: one event and its wire name
+//! # Derive::Channel::Project::Event: one event and its wire name
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A variant identifier and the string it is transported as.
+//! - `Struct`: one event variant and the exact wire string it is transported
+//!   as.
+//! - `MUST NOT` interpret `Wire` as a pattern: it is the exact wire name
+//!   (mechanism: exact `String` equality at consumers).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The pair is the fact a bindback needs on both ends: Mountain emits the
-//! variant, Sky listens for the string. Holding them together means a route can
-//! be checked against the table instead of against a second literal.
-//!
-//! ## What it refuses
-//!
-//! - A pattern: the wire name is exact, not a prefix or a regex.
-//! - A renamed variant: the record keeps the source's spelling.
+//! - Does not validate that `Wire` is a pattern-free literal or that
+//!   `Variant` keeps the source spelling; both are plain `String` fields.
 
 use serde::{Deserialize, Serialize};
 

@@ -1,18 +1,16 @@
 //! # Derive::Channel::Project: the event table
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The schema constant and the record declaration for one channel table.
+//! - `Schema`: the record schema string `"Land.Channel.Event/0"` these values
+//!   are written against.
+//! - Declares the record children `Call`, `Event`, `Relay` and `Route`.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! One table, one module: the extraction produces a list of events, and a
-//! caller that wants the whole map does not need a second structure.
-//!
-//! ## What it refuses
-//!
-//! - A map keyed by string: order is the declaration order, and a map would
-//!   lose it.
+//! - Does not read or parse a table; `Extract` owns the parse.
+//! - Does not map by key: `Event` is a list in declaration order, and a map
+//!   would lose that order.
 
 pub mod Call;
 

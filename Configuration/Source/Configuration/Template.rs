@@ -1,21 +1,18 @@
 //! # Configuration::Template: the values every profile starts from
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The template environment: the variables a profile inherits before its own
-//! values are applied.
+//! - `Struct`: the template environment `Environment`, deserialised from the
+//!   key `env`.
+//! - `MUST` pin the serde key to the shipped spelling `env` (mechanism:
+//!   `#[serde(rename = "...")]`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Every profile needs the same handful of variables, and repeating them in
-//! each profile makes a change a many-line edit. One template means a shared
-//! value is written once and a profile overrides only what differs.
-//!
-//! ## What it refuses
-//!
-//! - A profile-specific value: those belong to the profile.
-//! - A derived key: the block pins `env`.
-//! - A default: an empty template is a value the file states.
+//! - Does not carry a profile-specific value; those belong to the profile.
+//! - Does not supply a default map: an absent `env` key fails to deserialise.
+//! - Does not apply the template; `Configuration::Profile::Environment::Fn`
+//!   layers a profile over it.
 
 use std::collections::HashMap;
 

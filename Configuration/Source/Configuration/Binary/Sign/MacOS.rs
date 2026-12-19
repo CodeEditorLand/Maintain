@@ -1,23 +1,18 @@
 //! # Configuration::Binary::Sign::MacOS: the macOS signing settings
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The signing identity, the entitlements file, the hardened-runtime switch
-//! and the Gatekeeper assessment switch.
+//! - `Struct`: the macOS signing settings: `Identity`, `Entitlements`,
+//!   `HardenedRuntime` and `GatekeeperAssess`, all optional.
+//! - `MUST` pin the serde keys to the shipped spellings `identity`,
+//!   `entitlements`, `hardenedRuntime` and `gatekeeper_assess` (mechanism:
+//!   `#[serde(rename = "...")]`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A macOS build that signs with the wrong identity, or without the hardened
-//! runtime, is refused at launch rather than at build time. Naming the four
-//! settings once makes that failure a configuration mistake a maintainer can
-//! read.
-//!
-//! ## What it refuses
-//!
-//! - A secret: the identity is a name, and the material stays in the keychain.
-//! - A derived key: `hardenedRuntime` keeps the file's camel spelling while
-//!   every other key is pinned too.
-//! - A default: an absent switch is `None`.
+//! - Does not carry a secret: the identity is a name and the signing material
+//!   stays in the keychain.
+//! - Does not supply a default: an absent switch deserialises to `None`.
 
 use serde::Deserialize;
 

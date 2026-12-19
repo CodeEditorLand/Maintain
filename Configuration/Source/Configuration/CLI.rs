@@ -1,23 +1,21 @@
 //! # Configuration::CLI: the CLI settings of the configuration file
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The default profile, the configuration file path, the log format, the
-//! colour and progress switches, the dry-run default, and the profile
-//! aliases.
+//! - `Struct`: the CLI settings: `DefaultProfile`, `ConfigFile`, `LogFormat`,
+//!   `Colors`, `Progress`, `DryRunDefault` and the `ProfileAliases` map, all
+//!   optional except `ProfileAliases`.
+//! - `MUST` pin the serde keys to the shipped spellings `default_profile`,
+//!   `config_file`, `log_format`, `colors`, `progress`, `dry_run_default` and
+//!   `profile_aliases` (mechanism: `#[serde(rename = "...")]`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! An alias such as `debug-mountain` is a shortcut a maintainer types, so it
-//! belongs to the file rather than to the parser. Reading it here means the
-//! build and the run resolve the same alias the same way.
-//!
-//! ## What it refuses
-//!
-//! - A hardcoded alias: the file names them.
-//! - A derived key: every field pins the shipped spelling, including
-//!   `default_profile` and `profile_aliases`.
-//! - A second default: `DryRunDefault` is a value the verb reads.
+//! - Does not resolve an alias: `ProfileAliases` is the table a caller reads.
+//! - Does not apply any setting; the build and run CLI read `DefaultProfile`
+//!   and `ProfileAliases`, and the remaining fields have no reader here.
+//! - Does not supply a default profile or default path: an absent field is
+//!   `None`.
 
 use std::collections::HashMap;
 
@@ -30,11 +28,11 @@ pub struct Struct {
 	#[serde(rename = "default_profile")]
 	pub DefaultProfile:Option<String>,
 
-	/// The configuration file path the CLI reads.
+	/// The configuration file path the file declares.
 	#[serde(rename = "config_file")]
 	pub ConfigFile:Option<String>,
 
-	/// The log format the build prints.
+	/// The log format the file declares.
 	#[serde(rename = "log_format")]
 	pub LogFormat:Option<String>,
 
@@ -42,7 +40,7 @@ pub struct Struct {
 	#[serde(rename = "colors")]
 	pub Colors:Option<bool>,
 
-	/// Whether the build prints progress.
+	/// Whether progress output is enabled.
 	#[serde(rename = "progress")]
 	pub Progress:Option<bool>,
 

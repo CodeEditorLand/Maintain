@@ -1,47 +1,49 @@
 //! # Configuration::Load: read `land-config.json`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one reader of the configuration file: it refuses a missing path, reads
-//! the bytes, and parses them as JSON5 so the file may carry comments.
+//! - `Fn(ConfigPath) -> Result<Configuration::Struct, String>`: reads the file
+//!   at `ConfigPath` and parses it as JSON5.
+//! - `Workspace::Fn(WorkspaceRoot) -> Result<Configuration::Struct, String>`:
+//!   joins `.vscode/land-config.json` onto `WorkspaceRoot` and delegates to
+//!   `Fn`.
+//! - `MUST` accept comments in the file (mechanism: `json5::from_str`).
+//! - Refuses a missing file, a read failure and a parse failure with
+//!   `Err(String)` (mechanism: `Result` and the `M` context macro).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Every build and every development run loads the same file, and a second
-//! reader would drift from the first. Keeping the read and the parse here
-//! means a parse error is reported once, with the path that caused it.
+//! - Does not supply defaults for absent keys: a missing file is an error, not
+//!   an empty configuration.
+//! - Does not search for the file: the caller names the path or the root.
 //!
-//! ## What it refuses
-//!
-//! - A silent default: a missing file is an error, not an empty config.
-//! - Strict JSON: comments are part of the shipped format.
-//! - A second path: the caller names the file.
-//!
-//! Implementation detail: the inline test name is the discovery identity of
-//! the case and is not renamed.
+//! Cohesive mechanism: `Workspace::Fn` joins the one relative path and
+//! delegates to `Fn`; both are the one reader.
+//! Test harness: the inline `Tests` module holds the discovery identity
+//! `test_load_config` and is not renamed.
 
 use std::path::Path;
 
 pub mod Workspace {
 	//! # Configuration::Load::Workspace: load from a workspace root
 	//!
-	//! ## What this is
+	//! ## Contract
 	//!
-	//! Joins `.vscode/land-config.json` onto a workspace root and loads it.
+	//! - `Fn(WorkspaceRoot) -> Result<Configuration::Struct, String>`: joins
+	//!   `.vscode/land-config.json` onto `WorkspaceRoot` and delegates to the
+	//!   parent `Fn`.
 	//!
-	//! ## Why it exists
+	//! ## Limits
 	//!
-	//! A caller that has a workspace root should not have to spell the relative
-	//! path, because two callers that spell it differently read two different
-	//! files.
-	//!
-	//! ## What it refuses
-	//!
-	//! - A second relative path: the file name lives here once.
-	//! - A search: the root is named, not discovered.
-	//! - A silent default: a missing file is an error.
+	//! - Does not search upward for a workspace root: the root is named.
+	//! - Does not supply a default: a missing file is an error.
 
 	/// Load the configuration file below `WorkspaceRoot`.
+	///
+	/// # Errors
+	///
+	/// Returns `Err` when the joined file is missing, unreadable or not valid
+	/// JSON5, as reported by `Fn`.
 	pub fn Fn(
 		WorkspaceRoot:&str,
 	) -> Result<crate::Configuration::Struct, String> {
@@ -54,6 +56,11 @@ pub mod Workspace {
 }
 
 /// Load the configuration file at `ConfigPath`.
+///
+/// # Errors
+///
+/// Returns `Err` when `ConfigPath` does not exist, cannot be read, or its
+/// contents are not valid JSON5.
 pub fn Fn(ConfigPath:&Path) -> Result<crate::Configuration::Struct, String> {
 	match ConfigPath.exists() {
 		true => {},
@@ -73,10 +80,12 @@ pub fn Fn(ConfigPath:&Path) -> Result<crate::Configuration::Struct, String> {
 	Ok(Config)
 }
 
+/// Empty placeholder; asserts nothing.
 #[cfg(test)]
 mod Tests {
 	use super::*;
 
+	/// Placeholder case: has no assertion.
 	#[test]
 	fn test_load_config() {}
 }

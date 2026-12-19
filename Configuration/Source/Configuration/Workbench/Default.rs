@@ -1,20 +1,17 @@
 //! # Configuration::Workbench::Default: the workbench a profile builds
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The workbench type a profile names, or the file's default, or `Browser`.
+//! - `Fn(Configuration, Name) -> String`: the profile's `Workbench`, else
+//!   `Workbench.Default`, else `"Browser"`.
+//! - `MUST NOT` return an empty string: the last resort is `"Browser"`
+//!   (mechanism: the final literal return).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Three readers need the same answer - the environment resolver, the
-//! feature resolver and the profile validator - so the fallback order is
-//! decided once.
-//!
-//! ## What it refuses
-//!
-//! - An empty answer: the last resort is `Browser`, never an empty string.
-//! - A guess from the profile name: only the declared fields are read.
-//! - A second default: the file's `workbench.default` is the one default.
+//! - Does not check the result against `Workbench.Available`.
+//! - Does not infer a workbench from the profile name: only the declared
+//!   fields are read.
 
 /// The workbench type a profile builds.
 pub fn Fn(Configuration:&crate::Configuration::Struct, Name:&str) -> String {

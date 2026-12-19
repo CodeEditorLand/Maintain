@@ -1,21 +1,19 @@
-//! # Derive::Command::Project::Contribution: one menu entry referencing a command
+//! # Derive::Command::Project::Contribution: one menu command reference
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The menu, the command the entry references, and the group the entry sits in.
+//! - `Struct`: one menu entry naming its `Menu`, the referenced `Command`
+//!   and the optional `Group` it is placed in.
+//! - `MUST NOT` install a handler: the record has no handler field
+//!   (mechanism: type).
+//! - Refuses an entry without a resolvable `command.id`: `Extract` records it
+//!   in `Extraction::Unresolved` rather than inventing a command (mechanism:
+//!   `Extract`'s `Option`/`match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A menu contribution is not a command implementation. The pinned source
-//! contains an entry whose `group` is `z_ConfirmClose` and whose `command.id`
-//! is `workbench.action.toggleConfirmBeforeClose`; a text-based extractor that
-//! takes the first literal reports the group as the command.
-//!
-//! ## What it refuses
-//!
-//! - A registration: this record never installs a handler.
-//! - A guessed command: an entry without a resolvable `command.id` is
-//!   unresolved, not invented.
+//! - Does not verify that the referenced command exists or is registered.
+//! - Does not record a source span.
 
 use serde::{Deserialize, Serialize};
 

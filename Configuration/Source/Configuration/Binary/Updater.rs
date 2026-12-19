@@ -1,21 +1,17 @@
 //! # Configuration::Binary::Updater: the in-app updater settings
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Whether the product updates itself, the endpoints it asks, and the public
-//! key a release must be signed with.
+//! - `Struct`: the in-app updater settings: `Enabled`, `Endpoints` and
+//!   `Pubkey`, all optional.
+//! - `MUST` pin the serde keys to the shipped spellings `enabled`, `endpoints`
+//!   and `pubkey` (mechanism: `#[serde(rename = "...")]`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! An updater without a pinned public key accepts any release the endpoint
-//! serves. Naming the key beside the endpoints makes that guarantee a
-//! configuration decision a maintainer can read.
-//!
-//! ## What it refuses
-//!
-//! - An unpinned key: the field exists so the guarantee can be stated.
-//! - A derived key: every field pins the shipped spelling.
-//! - An implicit enable: `enabled` is a value the build reads.
+//! - Does not verify a release signature: the public key is a declared value,
+//!   not an enforced check.
+//! - Does not supply a default: an absent field deserialises to `None`.
 
 use serde::Deserialize;
 

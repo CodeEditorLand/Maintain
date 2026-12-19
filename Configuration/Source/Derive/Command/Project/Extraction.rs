@@ -1,21 +1,17 @@
 //! # Derive::Command::Project::Extraction: what one module stated
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The registrations, the contributions, and the registrar calls this
-//! vocabulary could not classify.
+//! - `Struct`: one module's `Registration` and `Contribution` records in
+//!   source order, plus the registrar calls in `Unresolved`.
+//! - `MUST NOT` claim completeness: every unclassified call is listed in
+//!   `Unresolved` (mechanism: `Extract`'s `match` over registrar calls).
+//! - `MUST` keep each list in source order (mechanism: `Vec` push order).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A bounded extractor is only honest if its limits are part of its result. The
-//! unresolved list is that statement: a call the extractor did not understand
-//! is carried with its registrar name rather than silently omitted.
-//!
-//! ## What it refuses
-//!
-//! - A silent omission: every unclassified call is listed.
-//! - A total: the record does not claim the module's registrations are
-//!   complete.
+//! - Does not claim the module's registrations are complete.
+//! - Does not carry the source path or a span.
 
 use serde::{Deserialize, Serialize};
 

@@ -1,22 +1,20 @@
 //! # Configuration::Environment::Info: one declared variable
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The type of a variable, its description, the values it accepts, its
-//! default, the configuration path that sets it, and whether it is
-//! sensitive.
+//! - `Struct`: one declared environment variable: `VarType`, `Description`,
+//!   `Values`, `Default`, `ConfigPath` and `Sensitive`, all optional.
+//! - `MUST` pin the serde keys to the shipped spellings `type`,
+//!   `description`, `values`, `default`, `config_path` and `sensitive`
+//!   (mechanism: `#[serde(rename = "...")]`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A build reads dozens of variables, and a maintainer needs to know what
-//! each one accepts without reading the code that consumes it.
-//!
-//! ## What it refuses
-//!
-//! - A value: this describes the variable, it never carries the secret.
-//! - A derived key: `type` is pinned because it is a Rust keyword and the
-//!   file's spelling.
-//! - An untyped default: the default is a string the reader parses.
+//! - Does not carry a value: `Sensitive` marks a variable, it never holds the
+//!   secret.
+//! - Does not parse `Default` or validate it against `Values`: both are
+//!   strings the reader interprets.
+//! - Does not supply a default: an absent field deserialises to `None`.
 
 use serde::Deserialize;
 

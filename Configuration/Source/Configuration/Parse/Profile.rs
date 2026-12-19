@@ -1,23 +1,23 @@
 //! # Configuration::Parse::Profile: validate a profile name
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Trims a profile name, lower-cases it, and refuses an empty name or one
-//! that carries a space.
+//! - `Fn(Text) -> Result<String, String>`: trims `Text`, lower-cases it and
+//!   returns the result.
+//! - Refuses an empty name and a name containing an ASCII space (mechanism:
+//!   `Result` and the `match` on `is_empty` / `contains(' ')`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A profile name is a key in the configuration file, so a name the file
-//! cannot hold must be refused at the command line rather than at lookup
-//! time. Sharing the rule means every command refuses it the same way.
-//!
-//! ## What it refuses
-//!
-//! - An empty name: a profile with no name is not a key.
-//! - A space: the name is one token.
-//! - A silent repair: a bad name is an error, not a guess.
+//! - Does not reject other whitespace (tabs, newlines) beyond the trim at the
+//!   ends.
+//! - Does not resolve an alias or check that the profile exists in the file.
 
 /// Validate and normalise a profile name.
+///
+/// # Errors
+///
+/// Returns `Err` when the trimmed name is empty or still contains a space.
 pub(crate) fn Fn(Text:&str) -> Result<String, String> {
 	let Name = Text.trim().to_lowercase();
 

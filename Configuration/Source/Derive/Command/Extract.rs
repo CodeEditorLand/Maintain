@@ -1,28 +1,30 @@
 //! # Derive::Command::Extract: registrations read structurally
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The selection pass over one TypeScript module: every top-level call to a
-//! recognised registrar becomes a registration or a contribution, and every
-//! other registrar call is listed as unresolved.
+//! - `Fn(Text, Path) -> Result<Extraction::Struct, Vec<String>>`: parses one
+//!   TypeScript module and records top-level
+//!   `CommandsRegistry.registerCommand`,
+//!   `CommandsRegistry.registerCommandAlias` and
+//!   `MenuRegistry.appendMenuItem` calls.
+//! - `MUST` read `command.id` by property name, never by argument position
+//!   (mechanism: `Property` lookup).
+//! - `MUST` preserve source order in `Registration` and `Contribution`
+//!   (mechanism: `Vec` push order).
+//! - Refuses a registrar call whose identity is not a string literal or whose
+//!   entry is not an object literal: recorded in `Extraction::Unresolved`
+//!   (mechanism: `match`).
+//! - Refuses a call nested inside a handler: only statement-level calls are
+//!   read (mechanism: `match` over top-level `Program.body`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `MenuRegistry.appendMenuItem` takes an object whose `group` can precede its
-//! `command.id`. A first-literal rule reads the group as the command. Reading
-//! the property named `command`, then the property named `id` inside it, is the
-//! difference between the two.
+//! - Does not read calls inside function bodies or nested blocks.
+//! - Does not resolve an identifier, member expression or template identity.
+//! - Does not classify registrar functions outside the three names above.
 //!
-//! ## What it refuses
-//!
-//! - A nested call: only statement-level calls are read, so a call inside a
-//!   handler body is not an external registration.
-//! - A computed identity: an identifier, a member expression or a template is
-//!   unresolved unless it is a string literal.
-//! - A guessed property: `command.id` is read by name, not by position.
-//!
-//! Implementation detail: `Ident`, `Text` and `Property` are used by `Fn`
-//! alone.
+//! Implementation detail: `Extractor`, `Ident`, `Text`, `Value` and
+//! `Property` are used by `Fn` alone.
 
 use oxc_ast::ast;
 
@@ -30,6 +32,11 @@ use crate::Derive::Editor::Parse;
 use super::Project::{Contribution, Extraction, Registration};
 
 /// Read one module's registration facts.
+///
+/// # Errors
+///
+/// Returns `Err` when `Text` does not parse, as reported by
+/// `Editor::Parse::Fn`.
 pub fn Fn(Text:&str, Path:&str) -> Result<Extraction::Struct, Vec<String>> {
 	Parse::Fn(Text, Path, Extractor)
 }

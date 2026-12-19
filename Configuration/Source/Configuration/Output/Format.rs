@@ -1,21 +1,20 @@
 //! # Configuration::Output::Format: how a resolution is printed
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The three output formats the build and the run accept: a table, JSON, and
-//! the environment form.
+//! - `Enum`: the three output formats `Table`, `JSON` and `Environment`,
+//!   accepted by clap under the value names `Table`, `JSON` and `Env`.
+//! - `MUST` state each clap value name explicitly (mechanism:
+//!   `#[value(name = "...")]`).
+//! - `MUST` `Display` print exactly `table`, `json` and `env` (mechanism:
+//!   `match` in the `Display` impl).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The build parser and the run parser once carried a copy each. One enum
-//! means a format cannot exist on one command and be missing from the other,
-//! and the printed words are decided in one `Display`.
-//!
-//! ## What it refuses
-//!
-//! - A derived command value: each variant states its PascalCase name.
-//! - A second printed spelling: `Display` is the only place the words live.
-//! - A default here: the caller's `default_value` names the default.
+//! - Does not name a default: the caller's `default_value` does.
+//! - Does not use the variant name as the clap value or the printed word: the
+//!   clap value is `Env` and the printed word is `env`, not `Environment`.
+//! - Does not render a resolution; the caller owns the rows and the JSON.
 
 use clap::ValueEnum;
 

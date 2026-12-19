@@ -1,30 +1,48 @@
 //! # Derive::Channel::Extract: a macro table read as data
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Finds the event-table macro invocation and parses its
-//! `Variant => "wire",` repetition into owned records.
+//! - `Fn(Text, Path, Macro) -> Result<Vec<Event::Struct>, Vec<String>>`: parses
+//!   the Rust source and returns the `Variant => "wire"` pairs of the first
+//!   top-level `Macro` invocation, in source order.
+//! - `Relay(Text, Path) -> Result<Vec<Relay::Struct>, Vec<String>>`: reads
+//!   every top-level array-of-arrays pair whose first element is a string
+//!   literal and whose second is a call with a string-literal first argument.
+//! - `Closure(Events, Calls) -> Vec<Route::Struct>`: joins each call's variant
+//!   to the wire name the table states; a call whose variant the table omits
+//!   yields no route.
+//! - `Call(Text, Path) -> Result<Vec<Call::Struct>, Vec<String>>`: walks free
+//!   functions and `impl` methods for `SkyEvent::Enum::<Variant>.AsStr()`
+//!   calls.
+//! - `MUST` keep the table in declaration order (mechanism: `Vec`).
+//! - Refuses a source that does not parse, a table body that does not parse
+//!   and a missing invocation with `Err(Vec<String>)` prefixed with `Path`
+//!   (mechanism: `Result` and `syn`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The table is not a `match` or an enum with discriminants - it is a macro
-//! invocation whose body becomes both. A parser that reads the invocation's
-//! tokens sees exactly what the expansion will contain, without expanding it.
+//! - Does not expand the macro; it parses the invocation tokens.
+//! - Reads only the first top-level item whose macro path is `Macro`.
+//! - `Relay` reads only top-level variable declarations whose initialiser is
+//!   an array; it does not verify that the call's argument is a DOM event.
+//! - `Call` descends only into `syn::Item::Fn` and `syn::Item::Impl` methods,
+//!   not into closures or nested functions.
 //!
-//! ## What it refuses
-//!
-//! - An expanded guess: the invocation is parsed, not the macro definition.
-//! - A partial table: a body that does not parse is an error with the position,
-//!   never a shorter list.
-//!
-//! Implementation detail: `Table` is the invocation's grammar and is used by
-//! `Fn` alone.
+//! Cohesive mechanism: `Fn`, `Relay`, `Closure` and `Call` are the stages of
+//! one channel derivation; the private `Table`, `RelayExtractor`, `Collect`,
+//! `Channel`, `Walk`, `Visit` and `Variant` helpers serve only the stage
+//! beside them.
 
 use syn::parse::{Parse, ParseStream};
 
 use super::Project::{Call, Event, Relay, Route};
 
-/// Read one event table.
+/// Read the first event table the `Macro` invocation states.
+///
+/// # Errors
+///
+/// Returns `Err` when `Text` does not parse, the invocation body is not a
+/// `Variant => "wire"` table, or no top-level invocation of `Macro` exists.
 pub fn Fn(
 	Text:&str,
 
@@ -104,9 +122,14 @@ impl Parse for Table {
 
 /// Read every relay pair in a TypeScript module.
 ///
-/// A relay is a two-element array: a channel string and a call whose first
-/// argument is the DOM event. Only that shape is read; anything else is left
-/// out rather than guessed.
+/// A relay is a top-level two-element array: a channel string and a call
+/// whose first argument is a string literal. Only that shape is read;
+/// anything else is left out rather than guessed.
+///
+/// # Errors
+///
+/// Returns `Err` when the module fails to parse, as reported by
+/// `Editor::Parse::Fn`.
 pub fn Relay(Text:&str, Path:&str) -> Result<Vec<Relay::Struct>, Vec<String>> {
 	use crate::Derive::Editor::Parse;
 
@@ -234,6 +257,10 @@ pub fn Closure(
 }
 
 /// Read every `SkyEvent::Enum::<Variant>.AsStr()` call site.
+///
+/// # Errors
+///
+/// Returns `Err` when `Text` does not parse.
 pub fn Call(Text:&str, Path:&str) -> Result<Vec<Call::Struct>, Vec<String>> {
 	let Source = M!(Take_Ok(syn::parse_file(Text), Each, Each, {
 		return Err(vec![format!("{Path}: {Each}")]);

@@ -1,21 +1,19 @@
 //! # Derive::Command::Project::Registration: one installed command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The command identity a registrar installed, the kind of registration, and -
-//! for an alias - the command it forwards to.
+//! - `Struct`: one installed command registration: `Kind` (`Command` or
+//!   `Alias`), the `Command` identity, and the forwarding `Detail` for an
+//!   alias.
+//! - `MUST` keep duplicate occurrences as separate records (mechanism: one
+//!   `Struct` per call site in `Extraction`).
+//! - Refuses a handler body: the record states what was installed, not what
+//!   it does (mechanism: type has no body field).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Registration identity is not the same as command identity: the same command
-//! can be registered several times, and an alias is a registration that
-//! forwards. Keeping the occurrence as its own record is what lets duplicates
-//! stay distinct instead of collapsing into one name.
-//!
-//! ## What it refuses
-//!
-//! - A handler body: this record states what was installed, not what it does.
-//! - A merged duplicate: two occurrences are two records.
+//! - Does not merge duplicate registrations.
+//! - Does not verify that `Command` exists.
 
 use serde::{Deserialize, Serialize};
 

@@ -1,23 +1,35 @@
 //! # Derive::Diff::Extract: read the selectable diff backends
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Finds the `linesDiffComputers` object literal and records each member as a
-//! selectable realization, counting the members it could not read.
+//! - `Fn(Text, Path) -> Result<Vec<Realization::Struct>, Vec<String>>`:
+//!   parses one module, finds the `linesDiffComputers` object literal and
+//!   returns each readable member as a realization.
+//! - `Receipt(Text, Path) -> Result<Receipt::Struct, Vec<String>>`: counts
+//!   every factory member as `Candidate` and the readable ones as
+//!   `Recognized`, with `Unsupported` the gap.
+//! - `MUST` count coverage at the member level: a member whose expression
+//!   form is unreadable stays in `Candidate` and is omitted from `Records`.
+//! - Refuses a missing `linesDiffComputers` declaration by yielding no
+//!   records, not an error (mechanism: empty `Vec`).
+//! - Refuses to describe behaviour: only the expression form (`Arrow`,
+//!   `Call`, `New`, `Other`) is recorded (mechanism: `Form`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! R16's central finding is that upstream already separates contract,
-//! realization, selection and fallback for diff. Reading the factory gives Land
-//! that architecture as a fact instead of a design proposal.
+//! - Does not evaluate or describe what a backend computes.
+//! - Reads only a top-level variable declaration named `linesDiffComputers`,
+//!   including an `export` wrapper and `satisfies`, `as` and parenthesized
+//!   wrappers.
+//! - Counts only plain object-property members; a spread or other property
+//!   kind is skipped before `Candidate` is incremented.
+//! - A result with no `Records` cannot distinguish an absent declaration from
+//!   one with no readable members.
 //!
-//! ## What it refuses
-//!
-//! - A guessed body: the producing expression's form is recorded, not its
-//!   behaviour.
-//! - A missing object: an absent factory yields nothing rather than an error.
-//! - A second traversal: one parse produces both the records and the counts, so
-//!   they cannot disagree.
+//! Cohesive mechanism: `Found`, `Fn` and `Receipt` are the one selection pass;
+//! `Receipt` re-runs the same `Extractor` so records and counts agree, and the
+//! private `Extractor`, `Statement`, `Declarations`, `Unwrap`, `Members` and
+//! `Form` helpers serve that pass alone.
 
 use oxc_ast::ast;
 
@@ -29,11 +41,17 @@ pub struct Found {
 	/// The realizations it understood.
 	pub Records:Vec<Realization::Struct>,
 
-	/// Every member of the factory object, readable or not.
+	/// Every plain object-property member of the factory object, readable or
+	/// not.
 	pub Candidate:u32,
 }
 
 /// Read every selectable realization in one module.
+///
+/// # Errors
+///
+/// Returns `Err` when `Text` does not parse, as reported by
+/// `Editor::Parse::Fn`.
 pub fn Fn(
 	Text:&str,
 
@@ -47,6 +65,11 @@ pub fn Fn(
 /// Coverage is counted at the **member** level, so a factory with four members
 /// of which one is unreadable reports `4 / 3 / 1` - not "everything is fine"
 /// because the declaration was found.
+///
+/// # Errors
+///
+/// Returns `Err` when `Text` does not parse, as reported by
+/// `Editor::Parse::Fn`.
 pub fn Receipt(Text:&str, Path:&str) -> Result<Receipt::Struct, Vec<String>> {
 	let Each = Parse::Fn(Text, Path, Extractor)?;
 

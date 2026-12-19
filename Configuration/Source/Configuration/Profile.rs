@@ -1,22 +1,20 @@
 //! # Configuration::Profile: one build or run profile
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A named set of build decisions: the description, the workbench, the
-//! environment variables and the feature flags.
+//! - `Struct`: one profile: `Description`, `Workbench`, `Environment` and
+//!   `Features`, all optional.
+//! - `MUST` pin the serde keys to the shipped spellings `description`,
+//!   `workbench`, `env` and `features` (mechanism: `#[serde(rename = "...")]`).
+//! - Declares the profile relations `All`, `Environment`, `Feature` and `Get`.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A profile is the unit a maintainer names on the command line, so it must
-//! carry everything the build needs and nothing the build derives. Its
-//! relations are the queries over a profile and its collection.
-//!
-//! ## What it refuses
-//!
-//! - A build command: the command is derived from the profile kind, not stored
-//!   per profile.
-//! - A derived key: every field pins the shipped spelling.
-//! - A second alias table: aliases live in `Configuration::CLI`.
+//! - Does not store a build command: `Configuration::Build` reads
+//!   `Configuration.BuildCommands`.
+//! - Does not store aliases: `Configuration::CLI::Struct::ProfileAliases`
+//!   owns them.
+//! - Does not supply defaults: an absent field deserialises to `None`.
 
 use std::collections::HashMap;
 

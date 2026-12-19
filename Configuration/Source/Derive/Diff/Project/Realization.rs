@@ -1,21 +1,17 @@
 //! # Derive::Diff::Project::Realization: one selectable diff backend
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A member of upstream's `linesDiffComputers` factory: the selector name and
-//! the expression form that produces it.
+//! - `Struct`: one member of the `linesDiffComputers` factory: the selector
+//!   `Name` and the producing `Expression` form.
+//! - `MUST NOT` claim what a backend computes: only the selector and
+//!   expression form are stored (mechanism: type).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Microsoft already publishes four diff realizations behind one factory. That
-//! is the realization-selection pattern Land wants, in shipping code - so it is
-//! read as data rather than redesigned.
-//!
-//! ## What it refuses
-//!
-//! - A behavioural claim: the record says which backends are selectable, not
-//!   what each computes.
-//! - A guessed factory body: only the expression's form is recorded.
+//! - Does not record a guessed factory body; only the expression's form is
+//!   recorded.
+//! - Does not evaluate or compare the backend.
 
 use serde::{Deserialize, Serialize};
 

@@ -1,29 +1,44 @@
 //! # Console: the live Console over the Knowledge store
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A line-oriented Console over `Target/Knowledge.redb`: query the facts and
-//! model the build derives (capabilities, compositions, routes, manifests,
-//! commands, services, channels, conditions, proxies, schemas, machines, plans,
-//! changes), inspect and insert state-machine transitions, and advance a
-//! machine. It is the development surface for the rail/reducer/subscription
-//! model while the build runs.
+//! - `Fn(Store: Option<String>) -> Result<(), String>`: runs the line-oriented
+//!   Console over the store at `Store`, or `Target/Knowledge.redb` under the
+//!   resolved Land root, until `quit`, `exit`, EOF or a failed command.
+//! - `Dispatch(Path, Words, Watched) -> Result<(), String>`: classifies one
+//!   line through `Commands::Classify` and prints the command's answer.
+//! - `Condense::Fn(Store, Element, Predicate) -> Result<(), String>`: runs the
+//!   projector and records one `Change` row for each projection file under the
+//!   Land root whose digest changed.
+//! - `Commands`: the closed command-form grammar and the `help` table.
+//! - `MUST` pass every dispatched line through `Store::Turn::Record`
+//!   (mechanism: the call in `Fn`; its error is discarded).
+//! - `MUST NOT` add a Console command for `publish`, `run publish`,
+//!   `telemetry`, `digest`, `verify`, `condense` or `project`; those stay
+//!   internal (mechanism: the closed `Commands::Closed_Forms!` grammar). `land`
+//!   is a code form, not a Console command.
+//! - Refuses an unknown command by printing a hint to `help` and returning
+//!   `Ok(())` (mechanism: `Commands::Classify` returning `None` and the match
+//!   arm in `Dispatch`).
+//! - Refuses a failed command by returning `Err(String)` from `Fn`, which ends
+//!   the session (mechanism: `Result` and the match on `Outcome`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The store is the live state of the build; a Console lets a developer (human
-//! or agent) ask "what is the current capability of the system?" and change the
-//! machine table without editing source. Rest provisions the facts (OXC); the
-//! Console reads them.
+//! - Does not use the network or Docker.
+//! - Does not run a process except the Rest binary, for the `Rest/Scan` and
+//!   `Rest/Model` reducers.
+//! - Does not access files beyond the store path, the Land root and the
+//!   `Model/*.md` projections `Condense` snapshots and rewrites.
+//! - Does not make `advance` write a machine state: it reports the derived
+//!   transition; `rail` writes a rail and `machine add` writes a transition.
+//! - Does not reject a malformed `machine add` with an error: it prints the
+//!   expected shape and writes nothing.
+//! - Does not guarantee the `Turn` row is stored: the record call's error is
+//!   discarded.
 //!
-//! ## What it refuses
-//!
-//! - An unknown command: named, with a hint to `help`.
-//! - A malformed `machine add`: refused with the expected shape.
-//! - The outside world: no docker, no processes, no network, no arbitrary file
-//!   or folder access. `publish`/`run publish`, `telemetry`, `digest`,
-//!   `verify`, `condense`, `project` and `land` are not Console commands; their
-//!   functionality stays internal to the store/kernel and its tick triggers.
+//! Cohesive mechanism: `Fn`, `Dispatch`, `Commands`, `Condense` and the
+//! private section helpers all serve the one Console session over the store.
 
 use std::{
 	io::{BufRead, Write},
@@ -35,34 +50,34 @@ use bbtree::unsync::BBTreeMap;
 pub mod Condense {
 	//! # Console::Condense: one deliberate pass - regenerate and record (internal)
 	//!
-	//! ## What this is
+	//! ## Contract
 	//!
-	//! The internal finalize step: run the projection (`Store::Projector::Fn`)
-	//! and append a `Store::Change` row for every projection file whose bytes
-	//! changed. It is not a Console command: the Console exposes store and
-	//! kernel internals only, and condensing is an internal tick/trigger, not
-	//! an operator capability.
+	//! - `Fn(Store, Element, Predicate) -> Result<(), String>`: runs
+	//!   `Store::Projector::Fn` for `Element` and appends a `Store::Change` row
+	//!   for every returned file under the Land root whose digest differs from
+	//!   the snapshot taken before the run.
+	//! - `MUST` write no `Change` row for an unchanged file (mechanism: the
+	//!   `Before` digest comparison in `Fn`).
+	//! - Refuses a failed projection or row write with `Err(String)`
+	//!   (mechanism: `Result` and `?`).
 	//!
-	//! ## Why it exists
+	//! ## Limits
 	//!
-	//! A development session is exploratory: it reads the store, reduces and
-	//! projects and writes nothing to git. Nothing becomes commit-able by
-	//! accident - an internal trigger turns the current derivation into stored
-	//! rows.
-	//!
-	//! ## What it refuses
-	//!
-	//! - An unchanged projection: a file whose rendered bytes equal what was on
-	//!   disk before the run gets no `Change` row.
-	//! - A whole-tree sweep: only projection files (`Model/*.md` under the
-	//!   target) that the run changed get a row; nothing else in the work tree
-	//!   is touched.
+	//! - Does not scan the work tree: `Snapshot` digests only `Model/*.md`
+	//!   files under the target before the run, and only files the projector
+	//!   returns are compared.
+	//! - Does not expose a Console command; condensing is an internal pass.
 
 	use std::path::{Path, PathBuf};
 
 	use bbtree::unsync::BBTreeMap;
 
 	/// Regenerate `Element`'s projections, record the changed ones.
+	///
+	/// # Errors
+	///
+	/// Returns `Err` when the Land root cannot be resolved, the projector fails
+	/// or a `Change` row cannot be written.
 	pub fn Fn(Store:&Path, Element:&str, Predicate:&str) -> Result<(), String> {
 		let Root = M!(crate::Runtime::Root::Fn() |> Text)?;
 
@@ -210,6 +225,8 @@ pub mod Condense {
 	}
 }
 
+/// Resolve the store path: the explicit argument, or `Target/Knowledge.redb`
+/// under the Land root.
 fn Store_Path(Store:Option<String>) -> Result<PathBuf, String> {
 	match Store {
 		Some(Each) => Ok(PathBuf::from(Each)),
@@ -223,7 +240,12 @@ fn Store_Path(Store:Option<String>) -> Result<PathBuf, String> {
 	}
 }
 
-/// Run the Console until `quit`/`exit` or EOF.
+/// Run the Console until `quit`, `exit`, EOF or a failed command.
+///
+/// # Errors
+///
+/// Returns `Err` when the store path cannot be resolved or a dispatched
+/// command fails; the failed command ends the session.
 pub fn Fn(Store:Option<String>) -> Result<(), String> {
 	let Path = Store_Path(Store)?;
 
@@ -384,6 +406,14 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 	Ok(())
 }
 
+/// Classify one Console line and print the command's answer.
+///
+/// `Watched` is the number of `Change` rows the `watch` command has already
+/// printed; the command advances it.
+///
+/// # Errors
+///
+/// Returns `Err` when the dispatched store read or write fails.
 pub(crate) fn Dispatch(
 	Path:&std::path::Path,
 
@@ -3103,6 +3133,7 @@ pub(crate) fn Dispatch(
 	Ok(())
 }
 
+/// The closed command-form grammar and the `help` table.
 pub(crate) mod Commands {
 	Grammar::Closed_Forms! {
 			Observe(
@@ -3374,6 +3405,7 @@ fn Claims(
 	Out
 }
 
+/// Print the `Commands` help table.
 fn Help() {
 	print!("{}", Commands::Help());
 }
@@ -3428,6 +3460,7 @@ fn Rest_Reducer(Id:&str) -> Result<String, String> {
 	}
 }
 
+/// Print one `Family Count` pair per store family on one line.
 fn State(Path:&std::path::Path) -> Result<(), String> {
 	let mut Parts:Vec<String> = Vec::new();
 
@@ -3442,6 +3475,7 @@ fn State(Path:&std::path::Path) -> Result<(), String> {
 	Ok(())
 }
 
+/// Print the derived commands, optionally filtered by a substring, first 24.
 fn List_Commands(
 	Path:&std::path::Path,
 
@@ -3471,6 +3505,7 @@ fn List_Commands(
 	Ok(())
 }
 
+/// Print the derived services, optionally filtered by a substring, first 24.
 fn List_Services(
 	Path:&std::path::Path,
 
@@ -3497,6 +3532,8 @@ fn List_Services(
 	Ok(())
 }
 
+/// Handle `machine add <machine> <from> <event> <to> <guard>`, replacing a
+/// transition with the same key.
 fn Machine(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 	if Words.get(1) != Some(&"add") {
 		println!("usage: machine add <machine> <from> <event> <to> <guard>");

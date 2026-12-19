@@ -1,19 +1,15 @@
 //! # Configuration::Profile::All: every profile name
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The names of every profile the configuration declares, sorted.
+//! - `Fn(Config) -> Vec<&str>`: every key of `Config.Profiles`, sorted.
+//! - `MUST` return the names sorted (mechanism: `Vec::sort`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The listing verb needs the names in one stable order, so the sort lives
-//! here instead of in each printer.
-//!
-//! ## What it refuses
-//!
-//! - An unsorted answer: the order is the output contract.
-//! - A copy: the names borrow from the configuration.
-//! - A filter: a hidden profile is not a profile.
+//! - Does not filter: every declared profile is returned.
+//! - Borrows the names from `Config`; it does not copy them.
+//! - Does not resolve aliases: `Configuration::CLI` owns them.
 
 use crate::Configuration::Struct;
 

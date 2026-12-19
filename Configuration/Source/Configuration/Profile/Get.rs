@@ -1,20 +1,16 @@
 //! # Configuration::Profile::Get: one profile by name
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Looks a profile up by the name the configuration declares.
+//! - `Fn(Configuration, Name) -> Option<&Profile::Struct>`: the profile
+//!   `Configuration.Profiles` stores under `Name`, borrowed.
+//! - `MUST NOT` panic on a miss: an absent name is `None` (mechanism:
+//!   `HashMap::get` returning `Option`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Every verb that reads one profile asks the same question, and a verb that
-//! indexes the map directly panics on a miss. One lookup means a miss is an
-//! `Option` everywhere.
-//!
-//! ## What it refuses
-//!
-//! - A panic on a miss: the answer is `None`.
-//! - An alias resolution: the caller resolves the alias first.
-//! - A copy: the profile borrows from the configuration.
+//! - Does not resolve an alias: the caller resolves it first.
+//! - Does not copy the profile; the borrow is tied to `Configuration`.
 
 /// One profile, borrowed from the configuration.
 pub fn Fn<'a>(

@@ -1,20 +1,17 @@
 //! # Derive::Diff: upstream's own realization selection
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads the `linesDiffComputers` factory: the names of the selectable diff
-//! backends and the form of the expression that produces each.
+//! - `Schema index`: declares `Extract` (the `linesDiffComputers` reader) and
+//!   `Project` (the realization and receipt records).
+//! - `MUST` record selectable backends as data: name and producing
+//!   expression form, not qualification (mechanism: record types).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! R16's finding is that the pattern Land wants already ships: four
-//! realizations, one contract, an adapter and a verifier. Extracting the
-//! factory turns that into evidence rather than aspiration.
-//!
-//! ## What it refuses
-//!
-//! - A qualification: selection is not verification.
-//! - A behaviour: the record names backends, it does not describe them.
+//! - Nothing at this level: declaration file; `Extract` owns the parse and
+//!   `Project` owns the records.
+//! - Does not qualify or describe the behaviour of a backend.
 //!
 //! Schema index: `Diff` declares its child modules.
 

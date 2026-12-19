@@ -1,21 +1,20 @@
 //! # Configuration::Profile::Feature: the feature flags a profile resolves to
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Every declared feature at its default value, overridden by the profile's
-//! own flags.
+//! - `Fn(Config, Name) -> HashMap<String, bool>`: every declared feature at
+//!   its `Default` (or `false` when absent), overlaid by the profile's own
+//!   `Features` values.
+//! - `MUST` give every declared feature an answer (mechanism: the loop over
+//!   `Config.Features` with `unwrap_or(false)`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A flag the profile does not mention must still have an answer, and that
-//! answer is the declaration's default. Deciding it here means a verb never
-//! guesses and two verbs never disagree.
-//!
-//! ## What it refuses
-//!
-//! - An absent flag: a declared feature always resolves.
-//! - An undeclared flag: a profile cannot add a feature the file omits.
-//! - A string value: the answer is a boolean.
+//! - Does not require a profile flag to be declared: a flag the profile names
+//!   is inserted even when `Config.Features` omits it.
+//! - Does not apply `DependsOn` or check that a dependency is enabled.
+//! - Does not check that `Name` exists; an unknown name yields the declared
+//!   defaults.
 
 use std::collections::HashMap;
 

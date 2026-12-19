@@ -1,22 +1,20 @@
 //! # Configuration::Binary::Sign::Linux: the Linux signing settings
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The GPG key that signs a Linux package, and the environment variable that
-//! carries its passphrase.
+//! - `Struct`: the Linux package-signing settings: `GPGKey` and
+//!   `GPGPassphraseEnvironmentVariable`, both optional.
+//! - `MUST` pin the serde keys to the shipped spellings `gpg_key` and
+//!   `gpg_passphrase_env` (mechanism: `#[serde(rename = "...")]`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A Linux package is signed by a key, and the key's passphrase must come
-//! from the environment rather than the file. Naming both here keeps the
-//! passphrase out of the configuration.
+//! - Does not carry a passphrase: only the name of the environment variable
+//!   that holds it is declared.
+//! - Does not supply a default key: an absent field deserialises to `None`.
 //!
-//! ## What it refuses
-//!
-//! - A passphrase: only the variable that carries it is named.
-//! - A derived key: every field pins the shipped spelling, including `gpg_key`
-//!   and `gpg_passphrase_env`.
-//! - A default key: an absent key is `None`.
+//! Because: the passphrase must come from the environment, so naming the
+//! variable keeps it out of the configuration file.
 
 use serde::Deserialize;
 

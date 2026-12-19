@@ -1,27 +1,23 @@
 //! # Derive::Editor: the editor primitive projection
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The four stages of one projection: `Parse` owns the OXC arena for
-//! exactly one call, `Extract` walks the program into the selected type,
-//! `Lower` turns each member body into instructions or refuses it, and
-//! `Project` is the owned schema all three write through.
+//! - `Schema index`: declares `Parse` (arena and parse boundary), `Extract`
+//!   (selection and IR construction), `Lower` (body lowering) and `Project`
+//!   (the owned schema).
+//! - `MUST` keep the parsed program inside `Parse`: the visitor returns owned
+//!   data and no `'static` program escapes (mechanism: lifetime of
+//!   `Parse::Fn`).
+//! - `MUST NOT` approximate an unsupported construct in lowering: it is
+//!   recorded as an `Unsupported` reason (mechanism: `Refusal`).
+//! - `MUST` keep one wire description: `Project` owns the schema (mechanism:
+//!   `Project::Schema`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The stages are separate because each has one job and one refusal. A
-//! single module would have to mix an arena lifetime, a symbol selection,
-//! a lowering table and a wire format in one file, and the first thing to
-//! be lost would be the boundary that keeps the projection owned.
-//!
-//! ## What it refuses
-//!
-//! - A `'static` program: `Parse` hands the program to a visitor and returns
-//!   owned data, so no lifetime is fabricated.
-//! - A fallback arm in the lowering table: every unsupported construct is named
-//!   rather than approximated.
-//! - A second schema: `Project` is the only description of the wire format on
-//!   this side of the boundary.
+//! - Nothing at this level: declaration file; `Parse` owns the parse,
+//!   `Extract` owns the projection, `Lower` owns the lowering vocabulary and
+//!   `Project` owns the records.
 //!
 //! Schema index: `Editor` declares the editor projection context.
 

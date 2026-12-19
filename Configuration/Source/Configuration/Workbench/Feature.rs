@@ -1,43 +1,44 @@
 //! # Configuration::Workbench::Feature: one workbench's feature set
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The description, coverage and complexity of a workbench, and the four
-//! switches a build reads: polyfills, Mountain providers, Wind services and
-//! Electron APIs, plus the recommendation the listing prints.
+//! - `Struct`: one workbench's feature set: `Description`, `Coverage`,
+//!   `Complexity`, `Polyfills`, `MountainProviders`, `WindServices`,
+//!   `ElectronApis`, `Recommended` and `RecommendedFor`, all optional.
+//! - `Lookup::Fn(Configuration, Name) -> Option<&Struct>`: the feature set
+//!   `Configuration.Workbench.Features` declares under `Name`, borrowed.
+//! - `MUST NOT` panic on a lookup miss: an absent `Workbench` block, an absent
+//!   `Features` map or an unknown `Name` is `None` (mechanism: `Option` and
+//!   the `match` arms).
+//! - `MUST` pin the serde keys to the shipped spellings `description`,
+//!   `coverage`, `complexity`, `polyfills`, `mountain_providers`,
+//!   `wind_services`, `electron_apis`, `recommended` and `recommended_for`
+//!   (mechanism: `#[serde(rename = "...")]`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A workbench is more than a name: the build needs to know which providers
-//! it wires and which compatibility layer it carries. Keeping that in one
-//! typed block means a build asks the file instead of branching on a string.
+//! - Does not treat an absent switch as off: an absent switch is `None`, and
+//!   the reader decides.
 //!
-//! ## What it refuses
-//!
-//! - A free-form flag bag: every switch has a name and a type.
-//! - A derived key: every field pins the shipped spelling, including
-//!   `mountain_providers` and `wind_services`.
-//! - A default: an absent switch is `None`, which a reader treats as off.
+//! Cohesive mechanism: `Lookup::Fn` borrows the `Struct` it looks up; the
+//! record and its lookup stay in the one file.
 
 use serde::Deserialize;
 
 pub mod Lookup {
 	//! # Configuration::Workbench::Feature::Lookup: one workbench's features
 	//!
-	//! ## What this is
+	//! ## Contract
 	//!
-	//! Looks a workbench's feature set up by its type name.
+	//! - `Fn(Configuration, Name) -> Option<&Feature::Struct>`: the feature set
+	//!   `Configuration.Workbench.Features` declares under `Name`.
+	//! - `MUST NOT` panic on a miss: an absent block or an unknown name is
+	//!   `None` (mechanism: `Option` and the `match` arms).
 	//!
-	//! ## Why it exists
+	//! ## Limits
 	//!
-	//! The profile printer and the validator both ask this question, so a miss
-	//! is answered once, as `None`, instead of being indexed twice.
-	//!
-	//! ## What it refuses
-	//!
-	//! - A panic on a miss: the answer is `None`.
-	//! - An invented workbench: only declared types resolve.
-	//! - A copy: the features borrow from the configuration.
+	//! - Does not invent a workbench: only declared types resolve.
+	//! - Does not copy the features; the borrow is tied to `Configuration`.
 
 	/// One workbench's feature set, borrowed from the configuration.
 	pub fn Fn<'a>(

@@ -1,18 +1,19 @@
 //! # Derive::Diff::Project: the diff realization family
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The schema identity for one selectable diff backend.
+//! - `Schema`: the record schema string `"Land.Diff.Realization/0"` these
+//!   values are written against.
+//! - `Schema index`: declares `Realization` and `Receipt`.
+//! - Refuses a quality claim: the records state selection, not qualification
+//!   (mechanism: type: only name and expression form are stored).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A selection record is only useful if it can be compared across upstream
-//! revisions: which backends existed, and which are new. That requires an
-//! identity of its own.
+//! - Nothing at this level: declaration file; the child modules own the
+//!   records.
 //!
-//! ## What it refuses
-//!
-//! - A quality claim: selection is not qualification.
+//! Schema index: `Project` declares the records.
 
 pub mod Realization;
 

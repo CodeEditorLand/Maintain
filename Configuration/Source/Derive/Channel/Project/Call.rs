@@ -1,20 +1,19 @@
 //! # Derive::Channel::Project::Call: a variant used at a call site
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One `SkyEvent::Enum::<Variant>.AsStr()` occurrence and the function that
-//! contains it.
+//! - `Struct`: one `SkyEvent::Enum::<Variant>.AsStr()` call site, carrying
+//!   the variant name and the enclosing function.
+//! - `MUST NOT` store a wire string: the record exists because the call site
+//!   does not spell one (mechanism: type has no wire field).
+//! - Refuses a guessed owner: `Function` is the enclosing item, not a caller
+//!   (mechanism: `Extract::Call` walks functions and methods only).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The table states the wire name; a call site states which variant an Element
-//! actually emits. Joining the two is what turns the table into a route: the
-//! function name says who emits, the variant says on which channel.
-//!
-//! ## What it refuses
-//!
-//! - A literal: the record exists because the call site does not spell one.
-//! - A guessed owner: the function is the enclosing item, not a caller.
+//! - Does not join the variant to a wire name; `Channel::Extract::Closure`
+//!   owns that join.
+//! - Does not record the call's span or arguments.
 
 use serde::{Deserialize, Serialize};
 

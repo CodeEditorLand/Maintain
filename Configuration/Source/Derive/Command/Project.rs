@@ -1,21 +1,20 @@
 //! # Derive::Command::Project: the registration records
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Three records: one registration, one menu contribution, and the extraction
-//! that holds both plus everything it could not classify.
+//! - `Schema`: the record schema string `"Land.Command.Registration/0"`
+//!   these values are written against.
+//! - `Schema index`: declares `Contribution`, `Extraction` and
+//!   `Registration`.
+//! - Refuses a merged registration/contribution record: the two are distinct
+//!   types (mechanism: type).
+//! - Refuses a silent skip: unresolved calls are carried in
+//!   `Extraction::Unresolved` (mechanism: `Extraction` field).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A registration installs a handler; a contribution references a command from
-//! a menu. Keeping them apart is the whole point - collapsing them is how a
-//! group name became a command id in the existing catalogue.
-//!
-//! ## What it refuses
-//!
-//! - A merged record: the contribution names a menu and a command, the
-//!   registration names a command and a handler kind.
-//! - A silent skip: an unresolved call is carried, not dropped.
+//! - Nothing at this level: declaration file; the child modules own the
+//!   records.
 //!
 //! Schema index: `Project` declares the records.
 

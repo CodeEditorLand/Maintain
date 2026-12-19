@@ -1,21 +1,20 @@
 //! # Configuration::Workbench: the workbench settings
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The default workbench type, the types the file declares available, and
-//! the feature set of each one.
+//! - `Struct`: the workbench settings: `Default`, `Available` and
+//!   `Features`, all optional; `Features` maps a workbench type to its
+//!   `Feature::Struct`.
+//! - `MUST` pin the serde keys to the shipped spellings `default`, `available`
+//!   and `features` (mechanism: `#[serde(rename = "...")]`).
+//! - Declares the workbench relations `Default` and `Feature`.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A profile names a workbench, and the workbench decides which features and
-//! polyfills the build turns on. Keeping the declaration and the per-type
-//! feature sets together means a build resolves both from one block.
-//!
-//! ## What it refuses
-//!
-//! - A workbench the file does not declare: validation reports it.
-//! - A derived key: every field pins the shipped spelling.
-//! - A second feature table: `Features` is the only one.
+//! - Does not validate a profile's workbench against `Available`; the build
+//!   profile validator reports an undeclared workbench.
+//! - Does not supply a default workbench: an absent `Default` is `None`.
+//! - Does not resolve a feature set; `Feature::Lookup::Fn` does.
 
 use std::collections::HashMap;
 

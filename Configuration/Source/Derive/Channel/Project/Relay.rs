@@ -1,21 +1,17 @@
 //! # Derive::Channel::Project::Relay: a channel forwarded to a DOM event
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One relay pair: the Tauri event a listener receives, and the DOM event it is
-//! re-dispatched as.
+//! - `Struct`: one relay pair: the Tauri event channel `Source` and the DOM
+//!   event `Target` it is re-dispatched as.
+//! - `MUST NOT` represent a request-completing handler: a relay is a forward
+//!   (mechanism: type has no handler or request field).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! This is the listener half of a bindback. The emitter side names a variant
-//! and the table gives its wire string; this side says which DOM event that
-//! string becomes. Without it, a channel looks emitted and unheard.
-//!
-//! ## What it refuses
-//!
-//! - A registration: a relay is a forward, not a handler that completes a
-//!   request.
-//! - A guessed target: the pair is read from the table, not inferred.
+//! - Does not verify that `Target` was read from the table rather than
+//!   inferred; `Extract::Relay` reads top-level array pairs.
+//! - Does not represent a registration or a handler.
 
 use serde::{Deserialize, Serialize};
 

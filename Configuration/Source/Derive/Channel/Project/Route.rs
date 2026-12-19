@@ -1,20 +1,18 @@
 //! # Derive::Channel::Project::Route: a variant joined to its wire name
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One emitted route: the variant a function uses, the wire string the table
-//! gives it, and the function that emits it.
+//! - `Struct`: one emitted route joining `Variant`, the table's `Wire`
+//!   string, and the emitting `Function`.
+//! - `MUST` state emission only: the record has no listener field
+//!   (mechanism: type).
+//! - Refuses a guessed wire: a variant the table does not state yields no
+//!   route (mechanism: `Channel::Extract::Closure`'s `Option`/`match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Neither half is a route. The table knows the string, the call site knows the
-//! emitter, and only the join says "this function sends on this channel" -
-//! which is the fact a bindback needs on both ends.
-//!
-//! ## What it refuses
-//!
-//! - A guessed wire: a variant the table does not state yields no route.
-//! - A listener claim: this record is about emission only.
+//! - Does not perform the join itself; `Channel::Extract::Closure` owns it.
+//! - Does not verify the wire string beyond the table lookup.
 
 use serde::{Deserialize, Serialize};
 

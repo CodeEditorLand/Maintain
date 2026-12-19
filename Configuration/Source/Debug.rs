@@ -1,30 +1,22 @@
 //! # Debug: the four facts every verb reads, printed in one pass
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The dump: the root, the one-line policy summary, the policy fields a
-//! reader checks first, every repository with its submodules, and the
-//! manifest count of each ecosystem.
+//! - `Fn(LandRoot) -> Error::Result::Type<()>`: prints the root, the policy
+//!   summary, the policy fields, every repository with its submodules, and the
+//!   manifest counts per ecosystem.
+//! - `MUST` read each fact through its owning module: `Policy::Load`,
+//!   `Policy::Describe`, `Repository::Tree`, `Repository::Submodules` and
+//!   `Policy::Scope::Discover`.
+//! - Refuses a failed load or scan by returning `Err` (mechanism: `Result` and
+//!   `?`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Every verb reads the same four things: the resolved policy, the root it
-//! resolved, the repositories of the tree and the manifests the policy lets
-//! see. When one verb behaves differently from another, the first question
-//! is whether those four agree with what the reader expected, and answering
-//! it should not take four commands and a guess about which one disagrees.
-//!
-//! The dump reads each of the four through the module that owns it, so what
-//! it prints is what the verbs themselves see, not a second interpretation.
-//!
-//! ## What it refuses
-//!
-//! - A write: the dump reads and prints, and nothing else.
-//! - A second reader: the policy comes from the policy context, the
-//!   repositories from the repository context and the manifests from the
-//!   policy's scope.
-//! - A secret: only paths, counts and policy words are printed.
-//! - A judgement: the dump reports what is there and never repairs it.
+//! - Does not write, repair or judge anything: it only reads and prints.
+//! - Does not print secrets: only paths, counts and policy words.
+//! - Does not guarantee output order beyond the order of the underlying
+//!   repository and manifest readers.
 //!
 //! Implementation detail: `Words`, `Repositories`, `Manifests` and `Word`
 //! are the four sections `Fn` prints.

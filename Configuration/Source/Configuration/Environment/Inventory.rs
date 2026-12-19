@@ -1,23 +1,21 @@
 //! # Configuration::Environment::Inventory: the variables by layer
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One map per layer that reads environment variables: build flags, build
-//! configuration, Node, Rust, Mountain, Tauri, Apple signing, Android, CI,
-//! API, and everything else.
+//! - `Struct`: one optional `HashMap<String, super::Info::Struct>` per layer:
+//!   `BuildFlags`, `BuildConfig`, `Node`, `Rust`, `Mountain`, `Tauri`,
+//!   `Apple`, `Android`, `CI`, `API` and `Other`.
+//! - `MUST` pin the serde keys to the shipped spellings `build_flags`,
+//!   `build_config`, `node`, `rust`, `mountain`, `tauri`, `apple`, `android`,
+//!   `ci`, `api` and `other` (mechanism: `#[serde(rename = "...")]`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The layers change independently, and a maintainer looking for a Node
-//! variable should not read the Android block. Splitting by layer keeps each
-//! one a named relation of the inventory.
-//!
-//! ## What it refuses
-//!
-//! - A merged map: a variable belongs to one layer.
-//! - A derived key: every field pins the shipped spelling, including
-//!   `build_flags` and `build_config`.
-//! - A required layer: an absent block is `None`.
+//! - Does not merge the layers or check that a variable appears in only one
+//!   of them.
+//! - Does not supply a default: an absent layer deserialises to `None`.
+//! - Does not read a variable or supply its runtime value;
+//!   `super::Info::Struct` describes each declared variable.
 
 use std::collections::HashMap;
 

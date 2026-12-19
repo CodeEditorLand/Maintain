@@ -1,22 +1,21 @@
 //! # Configuration::Profile::Environment: the environment a profile resolves to
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The template values, overridden by the profile's own variables, plus the
-//! workbench variable set to `true`.
+//! - `Fn(Config, Name) -> HashMap<String, String>`: the template environment
+//!   values, overlaid by the profile's own `Environment` values, plus the
+//!   workbench name returned by `Workbench::Default::Fn` mapped to `true`.
+//! - `MUST` let the profile's value win over a template value for the same
+//!   key (mechanism: `HashMap::insert` after the template loop).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Two callers need the same answer - the build that prints it and the run
-//! that starts a child with it - so the layering is decided once instead of
-//! per verb.
-//!
-//! ## What it refuses
-//!
-//! - A shell read: merging the process environment is the caller's step.
-//! - A feature flag: flags become variables through
-//!   `Configuration::Feature::Fn`.
-//! - A second template site: the template block is the only starting point.
+//! - Does not read the process environment; merging it is the caller's step.
+//! - Does not include feature flags; `Configuration::Feature::Fn` turns those
+//!   into variables.
+//! - Does not expand shell syntax or resolve a template reference.
+//! - Does not check that `Name` exists; an unknown name yields the template
+//!   values plus the default workbench variable.
 
 use std::collections::HashMap;
 
