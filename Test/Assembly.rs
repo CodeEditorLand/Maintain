@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Connective::Element_Assembly_Test!(Maintain, "Maintain")`: expand the
+//! - `Compositional::Element_Assembly_Test!(Maintain, "Maintain")`: expand the
 //!   tests that `Maintain::Assembly::Graph` folds and validates, and that the
 //!   declaration passes `Check` with every material carrying an address.
 //! - Refuses a graph that fails to fold or a declaration with an unaddressed
@@ -12,7 +12,7 @@
 //!
 //! - Nothing at this level: the macro supplies every test.
 //!
-//! Test harness: `Connective::Element_Assembly_Test!` expands the only test.
+//! Test harness: `Compositional::Element_Assembly_Test!` expands the only test.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -33,4 +33,4 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-Connective::Element_Assembly_Test!(Maintain, "Maintain");
+Compositional::Element_Assembly_Test!(Maintain, "Maintain");

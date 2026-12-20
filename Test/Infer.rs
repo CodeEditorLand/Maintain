@@ -226,7 +226,7 @@ fn settle_handler_digests_the_profile() {
 
 	let Outcome = Handler(&Context()).expect("settle names its digest");
 
-	assert_eq!(Outcome.Digest, Store::Model::Digest_Of("settle|Infer"));
+	assert_eq!(Outcome.Digest, Projective::File::Digest_Of("settle|Infer"));
 
 	assert_eq!(Outcome.Digest.len(), 64);
 

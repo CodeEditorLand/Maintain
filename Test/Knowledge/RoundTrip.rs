@@ -46,7 +46,7 @@ use Maintain::{
 	Identity::Profile,
 	Knowledge::{Database, Identity, Reader, Record, Scope},
 };
-use Store::Table;
+use Tabular::Table;
 
 /// Write, close, reopen, read.
 #[test]

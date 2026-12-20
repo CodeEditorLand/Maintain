@@ -145,6 +145,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
 
 	let Next = Render(&Data)?;
 
+	let Next = crate::Codegen::Eliminated::Fn(&At, &Next)?;
+
 	let Changed = Next != Current;
 
 	match DryRun {
@@ -160,7 +162,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
 					None => {},
 				}
 
-				fs::write(&At, &Next)?;
+				crate::Codegen::Table::Write(&At, &Next)?;
 			}
 		},
 	}

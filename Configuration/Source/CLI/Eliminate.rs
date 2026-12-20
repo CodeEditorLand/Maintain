@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares the clap argument set `Struct` and Maintain's
-//!   filesystem layer `Format`, `Process` and `Run`; the text transform lives
+//!   filesystem layer `Format`, `Process`, `Run` and `Stats`; the text transform
+//!   lives
 //!   in the `Eliminate` crate.
 //! - `Struct`: the clap argument set for one inlining pass: `Path`, `Glob`,
 //!   `DryRun`, `MaxSize`, `InlineComments`, `Verbose` and `Reformat`.
@@ -31,6 +32,8 @@ pub mod Format;
 pub mod Process;
 
 pub mod Run;
+
+pub mod Stats;
 
 /// The argument set of one inlining pass.
 #[derive(Parser, Debug, Clone)]

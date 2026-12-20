@@ -150,7 +150,7 @@ fn run_folds_the_first_two_steps_to_ran() {
 
 	assert_eq!(
 		Resolve.Digest,
-		Store::Model::Digest_Of("Desktop|CommandRelay,Window,DocumentService|"),
+		Projective::File::Digest_Of("Desktop|CommandRelay,Window,DocumentService|"),
 		"resolve digests the constraint row"
 	);
 
@@ -175,7 +175,7 @@ fn run_folds_the_first_two_steps_to_ran() {
 
 	assert_eq!(
 		Derive.Digest,
-		Store::Model::Digest_Of("Desktop+Sky|Desktop"),
+		Projective::File::Digest_Of("Desktop+Sky|Desktop"),
 		"derive digests the selection row"
 	);
 
@@ -302,7 +302,7 @@ fn settle_handler_digests_the_profile() {
 
 	assert_eq!(
 		Outcome.Digest,
-		Store::Model::Digest_Of("settle|debug-mountain"),
+		Projective::File::Digest_Of("settle|debug-mountain"),
 		"settle digests the profile"
 	);
 

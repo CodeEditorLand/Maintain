@@ -1143,7 +1143,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Show_Record(
 				&Path,
 				"invocation",
-				Connective::Activation::Invocation::Parse,
+				Operational::Activation::Invocation::Parse,
 				|Each| Each.Check(),
 				|Each| Each.Digest(),
 			)
@@ -1153,7 +1153,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Show_Record(
 				&Path,
 				"receipt",
-				Connective::Activation::Receipt::Parse,
+				Operational::Activation::Receipt::Parse,
 				|Each| Each.Check(),
 				|Each| Each.Digest(),
 			)
@@ -1163,7 +1163,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Show_Record(
 				&Path,
 				"activation",
-				Connective::Activation::Activation::Parse,
+				Operational::Activation::Activation::Parse,
 				|Each| Each.Check(),
 				|Each| Each.Digest(),
 			)
@@ -1396,7 +1396,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Show_Record(
 				&Path,
 				"cell",
-				Connective::Cell::Parse,
+				Compositional::Graph::Cell::Parse,
 				|Each| Each.Check(),
 				|Each| Each.Digest(),
 			)
@@ -1486,8 +1486,9 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 					let Graph = crate::Assembly::Graph()
 						.map_err(crate::Runtime::Error::Enum::Refused)?;
 
-					let Root =
-						Connective::Node::Assembly(Declaration.Name.clone());
+					let Root = Compositional::Graph::Node::Assembly(
+						Declaration.Name.clone(),
+					);
 
 					crate::Runtime::Report::Line(
 						Evidential::Word::Kind,
@@ -1521,9 +1522,10 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				Some(Path) => {
 					let Text = Read_File(&Path)?;
 
-					let Parsed = Connective::Connective::Parse(&Text).map_err(
-						|Why| crate::Runtime::Error::Enum::Refused(Why.Text()),
-					)?;
+					let Parsed = Compositional::Graph::Connective::Parse(&Text)
+						.map_err(|Why| {
+							crate::Runtime::Error::Enum::Refused(Why.Text())
+						})?;
 
 					M!(Guard(
 						Parsed.Check_Digest(),
@@ -1908,7 +1910,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Eliminate { Argument }) => {
-			crate::CLI::Eliminate::Run::Fn(&Eliminate::Options::Struct {
+			crate::CLI::Eliminate::Run::Fn(&crate::CLI::Eliminate::Struct {
 				DryRun:Argument.DryRun,
 
 				Glob:Argument.Glob,

@@ -559,7 +559,7 @@ fn When(Store:&Path, Rest:&str) -> Result<(), String> {
 fn Resolve_Flag(Store:&Path, Flag:&str) -> Result<(), String> {
 	let Capabilities = M!(Store::Capability::Read(Store) |> Default);
 
-	let Feature = Connective::Cfg::Feature_From_Flag(Flag);
+	let Feature = Compositional::Cfg::Feature_From_Flag(Flag);
 
 	let Capability = Capabilities
 		.iter()
@@ -594,7 +594,7 @@ fn Resolve_Flag(Store:&Path, Flag:&str) -> Result<(), String> {
 				 (subscribed={Subscribed}); known flags: {}",
 				Capabilities
 					.iter()
-					.map(|Each| Connective::Cfg::Capability_Name(&Each.Feature))
+					.map(|Each| Compositional::Cfg::Capability_Name(&Each.Feature))
 					.collect::<Vec<_>>()
 					.join(", ")
 			)

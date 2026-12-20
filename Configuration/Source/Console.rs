@@ -107,7 +107,7 @@ pub mod Condense {
 				continue
 			));
 
-			let After = Store::Model::Digest_Of(&Text);
+			let After = Projective::File::Digest_Of(&Text);
 
 			match Before.get(&Key) {
 				Some(Was) => {
@@ -150,7 +150,7 @@ pub mod Condense {
 				&Relative,
 				Was,
 				Predicate,
-				"Store::Model::Gate",
+				"Projective::File::Gate",
 				"landed",
 				&At_Date,
 			)?;
@@ -216,7 +216,7 @@ pub mod Condense {
 				Ok(Text) => {
 					let Key = At.canonicalize().unwrap_or_else(|_| At.clone());
 
-					Out.insert(Key, Store::Model::Digest_Of(&Text));
+					Out.insert(Key, Projective::File::Digest_Of(&Text));
 				},
 
 				Err(_) => {},
@@ -1347,7 +1347,7 @@ pub(crate) fn Dispatch(
 				.map(|Each| Each.State.clone())
 				.unwrap_or_else(|| String::from("absent"));
 
-			let Flag = Connective::Cfg::Capability_Name(&One.Feature);
+			let Flag = Compositional::Cfg::Capability_Name(&One.Feature);
 
 			let Subscribed = M!(Store::Subscription::Read(&Path) |> Default)
 				.iter()
@@ -1595,7 +1595,7 @@ pub(crate) fn Dispatch(
 
 			Store::Rail::Write_Touches(&Path, &Touches)?;
 
-			let Digest = Store::Model::Digest_Of(
+			let Digest = Projective::File::Digest_Of(
 				&Rails
 					.iter()
 					.map(|Each| format!("{}={}", Each.Id, Each.State))
@@ -1697,7 +1697,7 @@ pub(crate) fn Dispatch(
 
 			Store::Rail::Write_Touches(&Path, &Touches)?;
 
-			let Digest = Store::Model::Digest_Of(
+			let Digest = Projective::File::Digest_Of(
 				&Rails
 					.iter()
 					.map(|Each| format!("{}={}", Each.Id, Each.State))
@@ -3025,11 +3025,11 @@ pub(crate) fn Dispatch(
 		crate::Console::Commands::Form::Families => {
 			for One in Store::Family::All() {
 				let Mode = match One.Key_Mode {
-					Store::Family::Key_Mode::Full => "Full",
+					Tabular::Descriptor::Key_Mode::Full => "Full",
 
-					Store::Family::Key_Mode::Summary => "Summary",
+					Tabular::Descriptor::Key_Mode::Summary => "Summary",
 
-					Store::Family::Key_Mode::None => "None",
+					Tabular::Descriptor::Key_Mode::None => "None",
 				};
 
 				println!(
@@ -3054,11 +3054,11 @@ pub(crate) fn Dispatch(
 			{
 				Some(One) => {
 					let Mode = match One.Key_Mode {
-						Store::Family::Key_Mode::Full => "Full",
+						Tabular::Descriptor::Key_Mode::Full => "Full",
 
-						Store::Family::Key_Mode::Summary => "Summary",
+						Tabular::Descriptor::Key_Mode::Summary => "Summary",
 
-						Store::Family::Key_Mode::None => "None",
+						Tabular::Descriptor::Key_Mode::None => "None",
 					};
 
 					println!(

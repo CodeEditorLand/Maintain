@@ -133,7 +133,7 @@ fn Protos(LandRoot:&Path) -> Vec<PathBuf> {
 
 /// Whether the walk may enter one path.
 fn Keep(At:&Path, LandRoot:&Path) -> bool {
-	let Rest = Connective::Recover! {
+	let Rest = Compositional::Recover! {
 		Result: At.strip_prefix(LandRoot),
 
 		Miss: return true,

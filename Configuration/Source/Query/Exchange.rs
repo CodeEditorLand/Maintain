@@ -62,7 +62,7 @@ use Intake::{
 	Request,
 	Schema,
 };
-use Store::Table;
+use Tabular::Table;
 
 use crate::{
 	Identity::Digest,

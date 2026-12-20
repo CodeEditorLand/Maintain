@@ -84,7 +84,7 @@ fn Scan(Context:&Context) -> Result<Outcome, String> {
 	Ok(Outcome {
 		Command:String::from("Rest facts scan"),
 
-		Digest:Store::Model::Digest_Of(&format!(
+		Digest:Projective::File::Digest_Of(&format!(
 			"scan|{}|Dependency/Microsoft/Dependency/Editor",
 			Context.Profile
 		)),
@@ -136,7 +136,7 @@ fn Parse(Context:&Context) -> Result<Outcome, String> {
 	Ok(Outcome {
 		Command:String::from("Rest facts"),
 
-		Digest:Store::Model::Digest_Of(&format!(
+		Digest:Projective::File::Digest_Of(&format!(
 			"parse|{}|Rest facts",
 			Context.Profile
 		)),
@@ -159,7 +159,7 @@ fn Extract(Context:&Context) -> Result<Outcome, String> {
 	Ok(Outcome {
 		Command:String::from("Store::Key::Collect"),
 
-		Digest:Store::Model::Digest_Of(&format!(
+		Digest:Projective::File::Digest_Of(&format!(
 			"extract|{}|{}",
 			Context.Profile,
 			Keys.len()
@@ -266,7 +266,7 @@ fn Project(Context:&Context) -> Result<Outcome, String> {
 	Ok(Outcome {
 		Command:String::from("Rest model"),
 
-		Digest:Store::Model::Digest_Of(&format!(
+		Digest:Projective::File::Digest_Of(&format!(
 			"project|{}|Rest model",
 			Context.Profile
 		)),
@@ -284,7 +284,7 @@ fn Verify(Context:&Context) -> Result<Outcome, String> {
 	Ok(Outcome {
 		Command:String::from("Store::Check::Run"),
 
-		Digest:Store::Model::Digest_Of("checks=0"),
+		Digest:Projective::File::Digest_Of("checks=0"),
 
 		Gate:String::from("0 diagnostics"),
 
@@ -297,7 +297,7 @@ fn Settle(Context:&Context) -> Result<Outcome, String> {
 	Ok(Outcome {
 		Command:String::from("Infer::Settle"),
 
-		Digest:Store::Model::Digest_Of(&format!("settle|{}", Context.Profile)),
+		Digest:Projective::File::Digest_Of(&format!("settle|{}", Context.Profile)),
 
 		Gate:String::from("Every_Settled_Step_Has_A_Receipt"),
 

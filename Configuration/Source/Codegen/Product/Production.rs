@@ -3,14 +3,14 @@
 //! ## Contract
 //!
 //! - `Fn() -> bool`: answer whether this run is a production build through
-//!   `Connective::Environment::Is_Production`.
+//!   `Compositional::Environment::Is_Production`.
 //! - `MUST` be the one place callers ask the production question (mechanism:
 //!   environment merge and script capture call this function).
 //!
 //! ## Limits
 //!
-//! - Does not read the environment itself; `Connective::Environment` owns the
-//!   variable test.
+//! - Does not read the environment itself; `Compositional::Environment` owns
+//!   the variable test.
 //! - Does not distinguish an unset variable from an empty one beyond what
 //!   `Is_Production` does.
 //!
@@ -19,4 +19,4 @@
 //! from disagreeing about which files a release reads.
 
 /// Whether the caller asked for a production build.
-pub fn Fn() -> bool { Connective::Environment::Is_Production() }
+pub fn Fn() -> bool { Compositional::Environment::Is_Production() }

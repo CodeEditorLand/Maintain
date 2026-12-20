@@ -28,7 +28,7 @@
 use std::path::Path;
 
 use redb::TableDefinition;
-use Store::Table;
+use Tabular::Table;
 
 use crate::{
 	Knowledge::{Database, ReadOnly, Record},

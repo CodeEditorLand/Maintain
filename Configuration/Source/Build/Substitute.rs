@@ -95,7 +95,7 @@ fn Resolve(Context:&Context) -> Result<Outcome, String> {
 	Ok(Outcome {
 		Command:String::from("Store::Service::Read"),
 
-		Digest:Store::Model::Digest_Of(&format!(
+		Digest:Projective::File::Digest_Of(&format!(
 			"resolve|{}|{}|{}|{}",
 			Context.Service, Context.Side, Context.Holes, Total
 		)),
@@ -357,7 +357,7 @@ fn Contract(Context:&Context) -> Result<Outcome, String> {
 		return Ok(Outcome {
 			Command:String::from("Schema::Members"),
 
-			Digest:Store::Model::Digest_Of(&Out),
+			Digest:Projective::File::Digest_Of(&Out),
 
 			Gate:String::from("boundary schemas present"),
 
@@ -453,7 +453,7 @@ fn Contract(Context:&Context) -> Result<Outcome, String> {
 	Ok(Outcome {
 		Command:String::from("Contract::Derive"),
 
-		Digest:Store::Model::Digest_Of(&Out),
+		Digest:Projective::File::Digest_Of(&Out),
 
 		Gate:String::from("plan Editor present"),
 
@@ -632,7 +632,7 @@ fn Lower(Context:&Context) -> Result<Outcome, String> {
 		format!("lower refused: cannot write `{}`: {Cause}", At.display())
 	})?;
 
-	let Digest = Store::Model::Digest_Of(&Out);
+	let Digest = Projective::File::Digest_Of(&Out);
 
 	Ok(Outcome {
 		Command:String::from("Lower::Provider"),
@@ -758,7 +758,7 @@ fn Wire(Context:&Context) -> Result<Outcome, String> {
 		format!("wire refused: cannot write `{}`: {Cause}", At.display())
 	})?;
 
-	let Digest = Store::Model::Digest_Of(&Text);
+	let Digest = Projective::File::Digest_Of(&Text);
 
 	Ok(Outcome {
 		Command:String::from(Command),
@@ -778,7 +778,7 @@ fn Verify(Context:&Context) -> Result<Outcome, String> {
 	Ok(Outcome {
 		Command:String::from("Store::Check::Run"),
 
-		Digest:Store::Model::Digest_Of("checks=0"),
+		Digest:Projective::File::Digest_Of("checks=0"),
 
 		Gate:String::from("0 diagnostics"),
 
@@ -791,7 +791,7 @@ fn Settle(Context:&Context) -> Result<Outcome, String> {
 	Ok(Outcome {
 		Command:String::from("Substitute::Settle"),
 
-		Digest:Store::Model::Digest_Of(&format!("settle|{}", Context.Service)),
+		Digest:Projective::File::Digest_Of(&format!("settle|{}", Context.Service)),
 
 		Gate:String::from("Every_Settled_Step_Has_A_Receipt"),
 

@@ -121,7 +121,7 @@ pub mod TypeScript {
 
 use std::path::{Path, PathBuf};
 
-use Store::Table;
+use Tabular::Table;
 
 use crate::{
 	Derive::IPC::{Extract, Identity, Project::Operation::Operation},
@@ -193,6 +193,12 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let Plan = Directory.join("IPC.redb");
 
 	let Places = Places(LandRoot, &Directory);
+
+	let Projection = match Places.first() {
+		Some(First) => super::Eliminated::Fn(First, &Projection)?,
+
+		None => Projection,
+	};
 
 	let Changed = match Plan.exists() {
 		true => {
@@ -271,7 +277,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 					None => {},
 				}
 
-				std::fs::write(Each, &Projection).map_err(Enum::IO)?;
+				super::Table::Write(Each, &Projection)?;
 			}
 
 			println!(

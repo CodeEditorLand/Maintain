@@ -30,7 +30,7 @@
 //!   `GeneratorSource`).
 //! - `MUST` emit `cargo:rerun-if-changed` for every tracked environment
 //!   variable, watched file and directory it reads (mechanism:
-//!   `Connective::Build::Build::Emit_Watch_Env` and `Emit_Watch`).
+//!   `Compositional::Build::Build::Emit_Watch_Env` and `Emit_Watch`).
 //!
 //! ## Limits
 //!
@@ -381,7 +381,7 @@ impl Client {
 	/// 40-character commit ID.
 	pub fn Cargo() -> Result<Option<Self>> {
 		for Key in Tracked {
-			Connective::Build::Build::Emit_Watch_Env(Key)?;
+			Compositional::Build::Build::Emit_Watch_Env(Key)?;
 		}
 
 		match env::var("LAND_QUERY_MODE").as_deref() {
@@ -433,7 +433,7 @@ impl Client {
 			},
 		}
 
-		Connective::Build::Build::Emit_Watch(&Tool.display().to_string())?;
+		Compositional::Build::Build::Emit_Watch(&Tool.display().to_string())?;
 
 		Ok(Some(Self {
 			Context:Context::Cargo()?,
@@ -571,7 +571,7 @@ impl Client {
 	/// Returns `Err` when the watch cannot be emitted, the file cannot be
 	/// read, or its length exceeds `RequireLimit`.
 	pub fn ReadRequire(Path:&Path) -> Result<String> {
-		Connective::Build::Build::Emit_Watch(&Path.display().to_string())?;
+		Compositional::Build::Build::Emit_Watch(&Path.display().to_string())?;
 
 		let Text = match fs::read_to_string(Path) {
 			Ok(It) => It,
@@ -734,7 +734,7 @@ pub fn GeneratorSource(Root:&Path) -> Result<String> {
 	for Each in ["Cargo.toml", "Configuration/Source"] {
 		let Path = Root.join(Each);
 
-		Connective::Build::Build::Emit_Watch(&Path.display().to_string())?;
+		Compositional::Build::Build::Emit_Watch(&Path.display().to_string())?;
 
 		Walk(Root, &Path, &mut Parts)?;
 	}

@@ -187,7 +187,7 @@ fn settle_handler_digests_the_service_key() {
 
 	assert_eq!(
 		Outcome.Digest,
-		Store::Model::Digest_Of("settle|terminalService@vs/terminal.ts")
+		Projective::File::Digest_Of("settle|terminalService@vs/terminal.ts")
 	);
 
 	assert_eq!(Outcome.Command, "Substitute::Settle");
@@ -257,7 +257,7 @@ fn contract_renders_the_pilot_contract_from_the_editor_plan() {
 		&[Store::Plan::Type {
 			Derivation:String::from("test"),
 
-			Digest:Store::Model::Digest_Of(Text),
+			Digest:Projective::File::Digest_Of(Text),
 
 			Id:String::from("Editor"),
 
@@ -305,7 +305,7 @@ fn contract_renders_the_pilot_contract_from_the_editor_plan() {
 
 	assert!(Written.contains("// operation Position::with"));
 
-	assert_eq!(Outcome.Digest, Store::Model::Digest_Of(&Written));
+	assert_eq!(Outcome.Digest, Projective::File::Digest_Of(&Written));
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
@@ -364,7 +364,7 @@ fn lower_renders_the_provider_from_the_contract() {
 
 	assert!(Written.contains("pub fn delta(&self)"));
 
-	assert_eq!(Outcome.Digest, Store::Model::Digest_Of(&Written));
+	assert_eq!(Outcome.Digest, Projective::File::Digest_Of(&Written));
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
@@ -458,7 +458,7 @@ fn wire_refuses_when_no_channel_reaches_and_renders_the_reaching_channels() {
 
 	assert!(Written.contains("terminal@vs/terminalIpc.ts"));
 
-	assert_eq!(Outcome.Digest, Store::Model::Digest_Of(&Written));
+	assert_eq!(Outcome.Digest, Projective::File::Digest_Of(&Written));
 
 	let mut Unreached = Context();
 
@@ -581,7 +581,7 @@ fn wire_renders_an_in_process_note_for_a_node_service_with_node_consumers() {
 
 	assert!(Written.contains("pub const CONSUMERS:usize = 2;"));
 
-	assert_eq!(Outcome.Digest, Store::Model::Digest_Of(&Written));
+	assert_eq!(Outcome.Digest, Projective::File::Digest_Of(&Written));
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
@@ -739,7 +739,7 @@ fn contract_renders_a_trait_from_the_boundary_schema_members() {
 			.contains("// property onDidChange: onDidChange: Event<ITerminal>")
 	);
 
-	assert_eq!(Outcome.Digest, Store::Model::Digest_Of(&Written));
+	assert_eq!(Outcome.Digest, Projective::File::Digest_Of(&Written));
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
@@ -791,7 +791,7 @@ fn lower_renders_a_provider_impl_for_a_trait_contract() {
 		"fn getLogger(&self) { todo!(\"ILoggerService::getLogger\") }"
 	));
 
-	assert_eq!(Outcome.Digest, Store::Model::Digest_Of(&Written));
+	assert_eq!(Outcome.Digest, Projective::File::Digest_Of(&Written));
 
 	let _ = std::fs::remove_dir_all(&Root);
 }

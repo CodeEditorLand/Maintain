@@ -121,6 +121,7 @@ path = "Test/Substitute.rs"
 
 [build-dependencies]
 Connective = { workspace = true }
+Compositional = { workspace = true }
 Hosted = { workspace = true }
 Lexeme = { workspace = true }
 
@@ -133,8 +134,11 @@ toml = { workspace = true }
 [dependencies]
 Lexeme = { workspace = true }
 Connective = { workspace = true }
+Compositional = { workspace = true }
+Operational = { workspace = true }
 Constructive = { workspace = true }
 Projective = { workspace = true }
+Tabular = { workspace = true }
 
 Factory = { workspace = true }
 Composite = { workspace = true }

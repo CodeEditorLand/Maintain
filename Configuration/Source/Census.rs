@@ -146,7 +146,7 @@ fn Walk(Directory:&Path, Out:&mut Report) -> Result<(), String> {
 		let Name = Name.to_string_lossy();
 
 		if Path.is_dir() {
-			if matches!(Name.as_ref(), "Target" | "node_modules" | ".git") {
+			if crate::Runtime::Walk::Skip::Build(Name.as_ref()) {
 				continue;
 			}
 

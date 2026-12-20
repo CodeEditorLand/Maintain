@@ -223,7 +223,7 @@ fn Build(
 						.find(|Each| Each.Id == "Procedure/Export")
 					{
 						Some(ExportPort) => {
-							let Input = Store::Model::Digest_Of(&format!(
+							let Input = Projective::File::Digest_Of(&format!(
 								"{}|{}|{}",
 								Row.Host,
 								Row.Required.join(","),
@@ -358,7 +358,7 @@ fn Build(
 					))
 				})?;
 
-			let Input = Store::Model::Digest_Of(&format!(
+			let Input = Projective::File::Digest_Of(&format!(
 				"{}|{}|{}",
 				Row.Host,
 				Row.Required.join(","),

@@ -22,7 +22,7 @@
 //! Because: a spike is closed by a re-runnable gate that prints a receipt
 //! instead of prose.
 
-use Connective::Connective as Graph_Type;
+use Compositional::Graph::Connective as Graph_Type;
 
 use crate::Assembly;
 
@@ -161,11 +161,11 @@ fn Store_Emit() -> Result<(), String> {
 
 /// Round-trip two cfg flags through `Check_Text` and `Parse_Check`.
 fn Cfg_Check_Lines() -> Result<(), String> {
-	let mut Set = Connective::Cfg::Cfg::New();
+	let mut Set = Compositional::Cfg::Cfg::New();
 
 	Set.Flag("alpha").Flag("beta");
 
-	let Parsed = Connective::Cfg::Cfg::Parse_Check(&Set.Check_Text())?;
+	let Parsed = Compositional::Cfg::Cfg::Parse_Check(&Set.Check_Text())?;
 
 	match Parsed.Len() == 2 && Parsed.Has("alpha") && Parsed.Has("beta") {
 		true => Ok(()),
@@ -223,15 +223,15 @@ fn Declarations() -> Result<(), String> {
 /// Round-trip a folded graph through text, validate it, and check closure,
 /// subgraph and merge.
 fn Connective_Round_Trip() -> Result<(), String> {
-	let Assembly = Connective::Node::Assembly("Gate".to_string());
+	let Assembly = Compositional::Graph::Node::Assembly("Gate".to_string());
 
-	let Material = Connective::Node::Material("Check".to_string());
+	let Material = Compositional::Graph::Node::Material("Check".to_string());
 
 	let Graph = Graph_Type::Fold(
 		vec![Assembly.clone(), Material.clone()],
-		vec![Connective::Connection::New(
+		vec![Compositional::Graph::Connection::New(
 			Assembly.clone(),
-			Connective::Edge::Uses,
+			Compositional::Graph::Edge::Uses,
 			Material.clone(),
 		)],
 	)
@@ -271,21 +271,21 @@ fn Connective_Round_Trip() -> Result<(), String> {
 
 /// Round-trip a cell through text and require equal value and digest.
 fn Cell_Round_Trip() -> Result<(), String> {
-	let Cell = Connective::Cell::New(
+	let Cell = Compositional::Graph::Cell::New(
 		"gate".to_string(),
-		vec![Connective::Port::New(
+		vec![Compositional::Graph::Port::New(
 			"in",
-			Connective::Port_Direction::In,
-			Connective::Port_Kind::Token,
+			Compositional::Graph::Port_Direction::In,
+			Compositional::Graph::Port_Kind::Token,
 		)],
-		vec![Connective::Attribute::New("k", "v")],
+		vec![Compositional::Graph::Attribute::New("k", "v")],
 		String::new(),
 		String::new(),
 	);
 
 	Cell.Check()?;
 
-	let Parsed = Connective::Cell::Parse(&Cell.Text())
+	let Parsed = Compositional::Graph::Cell::Parse(&Cell.Text())
 		.ok_or_else(|| String::from("cell did not parse"))?;
 
 	match Parsed == Cell && Parsed.Digest() == Cell.Digest() {
@@ -297,23 +297,23 @@ fn Cell_Round_Trip() -> Result<(), String> {
 
 /// Build a completed activation receipt and require it to pass its checks.
 fn Activation_Round_Trip() -> Result<(), String> {
-	let Activation = Connective::Activation::Activation::New(
-		Connective::Activation::Cue::New(
+	let Activation = Operational::Activation::Activation::New(
+		Operational::Activation::Cue::New(
 			"gate.cell",
-			Connective::Activation::Machine::Build,
+			Operational::Activation::Machine::Build,
 		),
-		Connective::Activation::Guard::New("allowed", true),
+		Operational::Activation::Guard::New("allowed", true),
 	);
 
 	Activation.Check()?;
 
-	let Attempt = Connective::Activation::Invocation::New(Activation);
+	let Attempt = Operational::Activation::Invocation::New(Activation);
 
 	Attempt.Check()?;
 
-	let Receipt = Connective::Activation::Receipt::New(
+	let Receipt = Operational::Activation::Receipt::New(
 		Attempt,
-		Connective::Activation::Outcome::Completed,
+		Operational::Activation::Outcome::Completed,
 		"digest",
 	);
 
@@ -328,7 +328,7 @@ fn Activation_Round_Trip() -> Result<(), String> {
 
 /// Round-trip a build record through text and require equal text and digest.
 fn Build_Round_Trip() -> Result<(), String> {
-	let mut Build = Connective::Build::Build::New();
+	let mut Build = Compositional::Build::Build::New();
 
 	Build
 		.Watch("Cargo.toml")
@@ -336,13 +336,13 @@ fn Build_Round_Trip() -> Result<(), String> {
 		.Set("KEY", "VALUE")
 		.Flag("alpha")
 		.Value("mode", "fast")
-		.Check(&Connective::Cfg::Capability_Name("gate"))
+		.Check(&Compositional::Cfg::Capability_Name("gate"))
 		.Warn("gate build");
 
 	Build.Validate()?;
 
 	let Parsed =
-		Connective::Build::Build::Parse(&Build.Text()).map_err(|Why| Why)?;
+		Compositional::Build::Build::Parse(&Build.Text()).map_err(|Why| Why)?;
 
 	match Parsed.Text() == Build.Text() && Parsed.Digest() == Build.Digest() {
 		true => Ok(()),
@@ -424,7 +424,7 @@ fn Pulse_Watch_Span() -> Result<(), String> {
 
 /// Require the store digest of a string to equal the backplane digest.
 fn Store_Digest() -> Result<(), String> {
-	match Store::Model::Digest_Of("gate") == Connective::Digest_Of("gate") {
+	match Projective::File::Digest_Of("gate") == Compositional::Graph::Digest_Of("gate") {
 		true => Ok(()),
 
 		false => {
@@ -452,13 +452,13 @@ fn Error_Declarations() -> Result<(), String> {
 
 /// Round-trip a cfg set through validation, text and parse.
 fn Cfg_Round_Trip() -> Result<(), String> {
-	let mut Set = Connective::Cfg::Cfg::New();
+	let mut Set = Compositional::Cfg::Cfg::New();
 
 	Set.Flag("alpha").Value("mode", "fast");
 
 	Set.Validate()?;
 
-	let Parsed = Connective::Cfg::Cfg::Parse(&Set.Text())?;
+	let Parsed = Compositional::Cfg::Cfg::Parse(&Set.Text())?;
 
 	match Parsed == Set {
 		true => Ok(()),
@@ -517,7 +517,7 @@ fn Factory_Manifest() -> Result<(), String> {
 	let mut Manifest = Factory::Report::Manifest::New();
 
 	Manifest.Push(Factory::Report::Record::New(
-		Factory::Report::Word::Expanded,
+		Evidential::Word::Expanded,
 		"gate",
 		0,
 		"Source/Gate.rs:1:1",
@@ -540,13 +540,13 @@ fn Factory_Manifest() -> Result<(), String> {
 fn Connective_Fold() -> Result<(), String> {
 	let Graph = Graph_Type::Fold(
 		vec![
-			Connective::Node::Assembly("Gate".to_string()),
-			Connective::Node::Material("Check".to_string()),
+			Compositional::Graph::Node::Assembly("Gate".to_string()),
+			Compositional::Graph::Node::Material("Check".to_string()),
 		],
-		vec![Connective::Connection::New(
-			Connective::Node::Assembly("Gate".to_string()),
-			Connective::Edge::Uses,
-			Connective::Node::Material("Check".to_string()),
+		vec![Compositional::Graph::Connection::New(
+			Compositional::Graph::Node::Assembly("Gate".to_string()),
+			Compositional::Graph::Edge::Uses,
+			Compositional::Graph::Node::Material("Check".to_string()),
 		)],
 	)
 	.map_err(|Why| Why.Text())?;

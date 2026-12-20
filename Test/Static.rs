@@ -89,7 +89,7 @@ impl Drop for Fixture {
 /// Write the default capability, composition, selection and route rows and one
 /// unclaimed mined motif.
 fn Seed(Store:&Path) {
-	Store::Open::Write(Store).expect("creates the scratch store");
+	Tabular::Open::Write(Store).expect("creates the scratch store");
 
 	Store::Capability::Write(Store, &Store::Capability::Defaults())
 		.expect("capabilities");
@@ -332,7 +332,7 @@ fn splitting_sessions_is_deterministic() {
 
 	let Store = Fixture.Store();
 
-	Store::Open::Write(&Store).expect("creates the scratch store");
+	Tabular::Open::Write(&Store).expect("creates the scratch store");
 
 	for Index in 0..6 {
 		let Id = format!("session-{Index}");

@@ -108,7 +108,7 @@ pub fn Fn(Store:&Path) -> Result<usize, String> {
 			Touched.push(format!("{}|{}|{}", Each.Id, Each.From, Each.To));
 		}
 
-		let Digest = Store::Model::Digest_Of(&Touched.join(";"));
+		let Digest = Projective::File::Digest_Of(&Touched.join(";"));
 
 		Store::Reduction::Append(Store, "Placement::Apply", &Digest, &Touched)?;
 

@@ -204,7 +204,7 @@ fn Sign(
 /// Find the first entry with an `app` extension directly inside one bundle
 /// directory.
 fn Find(Bundle:&Path) -> Type<Option<PathBuf>> {
-	let Entries = Connective::Recover! {
+	let Entries = Compositional::Recover! {
 		Result: fs::read_dir(Bundle),
 
 		Miss: return Ok(None),

@@ -266,7 +266,7 @@ pub fn Split(Store:&Path, Units:u32, Dir:&Path) -> Result<String, String> {
 			continue;
 		}
 
-		let Digest = Store::Model::Digest_Of(&Id);
+		let Digest = Projective::File::Digest_Of(&Id);
 
 		let Byte = u32::from_str_radix(&Digest[..2], 16).unwrap_or(0);
 
@@ -297,7 +297,7 @@ pub fn Split(Store:&Path, Units:u32, Dir:&Path) -> Result<String, String> {
 
 	Hosted::File::Write(&Dir.join("Eval.jsonl"), &Eval)?;
 
-	let Split_Digest = Store::Model::Digest_Of(&format!(
+	let Split_Digest = Projective::File::Digest_Of(&format!(
 		"{Train_Count}:{Eval_Count}:{}:{}",
 		Train.len(),
 		Eval.len()
@@ -401,7 +401,7 @@ pub fn Eval(Dir:&Path) -> Result<String, String> {
 		)
 	));
 
-	let Digest = Store::Model::Digest_Of(&format!("{Train}{Eval}"));
+	let Digest = Projective::File::Digest_Of(&format!("{Train}{Eval}"));
 
 	Ok(format!(
 		"eval\tsessions={} turns={Turns} chain=ok digest={Digest}",

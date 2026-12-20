@@ -32,7 +32,7 @@
 
 use std::{collections::HashSet, path::Path};
 
-use Store::Table;
+use Tabular::Table;
 
 use super::{Reader, Record, Scope};
 use crate::{

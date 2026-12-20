@@ -5,7 +5,7 @@
 //! - `Extract::Fn(<Text>, "Cache.json")`: finds an `aarch64-apple-darwin` entry
 //!   for major 24.
 //! - `Resolve::Fn(<Entries>, "24.22.3", "aarch64-apple-darwin")`: reports not
-//!   satisfied with actual `24.23.0`; resolving `24.23.0` is satisfied.
+//!   satisfied with actual `24.24.0`; resolving `24.24.0` is satisfied.
 //!
 //! ## Limits
 //!
@@ -63,7 +63,7 @@ fn ResolvesPinnedRuntime() {
 
 	assert_eq!(
 		Pinned.Actual.as_deref(),
-		Some("24.23.0"),
+		Some("24.24.0"),
 		"the cache holds a different patch under the same major"
 	);
 

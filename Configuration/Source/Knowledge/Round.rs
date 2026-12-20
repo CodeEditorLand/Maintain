@@ -29,7 +29,7 @@
 use std::{fmt, path::Path};
 
 use bbtree::unsync::BBTreeMap;
-use Store::Table;
+use Tabular::Table;
 
 use crate::{
 	Identity::Digest,

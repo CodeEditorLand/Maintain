@@ -92,7 +92,7 @@ pub type Handler = fn(&Context) -> Result<Outcome, String>;
 /// The `resolve` hook: digest the constraint row and name its command and
 /// gate.
 fn Resolve(Context:&Context) -> Result<Outcome, String> {
-	let Digest = Store::Model::Digest_Of(&format!(
+	let Digest = Projective::File::Digest_Of(&format!(
 		"{}|{}|{}",
 		Context.Constraint.Host,
 		Context.Constraint.Required.join(","),
@@ -112,7 +112,7 @@ fn Resolve(Context:&Context) -> Result<Outcome, String> {
 
 /// The `derive` hook: digest the selection row and name its command and gate.
 fn Derive(Context:&Context) -> Result<Outcome, String> {
-	let Digest = Store::Model::Digest_Of(&format!(
+	let Digest = Projective::File::Digest_Of(&format!(
 		"{}|{}",
 		Context.Selection.Composition, Context.Selection.Host,
 	));
@@ -255,7 +255,7 @@ fn Build(Context:&Context) -> Result<Outcome, String> {
 	Ok(Outcome {
 		Command:String::from("Execute"),
 
-		Digest:Store::Model::Digest_Of(&format!(
+		Digest:Projective::File::Digest_Of(&format!(
 			"build|{}|{}",
 			Context.Profile, NodeEnv
 		)),
@@ -379,7 +379,7 @@ fn Verify(Context:&Context) -> Result<Outcome, String> {
 	Ok(Outcome {
 		Command:String::from("Store::Check::Run"),
 
-		Digest:Store::Model::Digest_Of("checks=0"),
+		Digest:Projective::File::Digest_Of("checks=0"),
 
 		Gate:String::from("0 diagnostics"),
 
@@ -393,7 +393,7 @@ fn Settle(Context:&Context) -> Result<Outcome, String> {
 	Ok(Outcome {
 		Command:String::from("Export::Settle"),
 
-		Digest:Store::Model::Digest_Of(&format!("settle|{}", Context.Profile)),
+		Digest:Projective::File::Digest_Of(&format!("settle|{}", Context.Profile)),
 
 		Gate:String::from("Every_Settled_Step_Has_A_Receipt"),
 

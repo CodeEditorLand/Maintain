@@ -45,7 +45,7 @@ mod Template;
 #[path = "Source/Identity/Context.rs"]
 mod Identity;
 
-use Connective::Build::Build;
+use Compositional::Build::Build;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
 	let mut Directives = Build::New();

@@ -14,14 +14,15 @@
 //! ## Limits
 //!
 //! - Does not parse or order `.env.Land*` files itself;
-//!   `Connective::Environment::Resolve_Map` owns the file order and strict
+//!   `Compositional::Environment::Resolve_Map` owns the file order and strict
 //!   parser.
 //! - Does not evaluate shell expansion; a `$` or backtick outside single quotes
 //!   is refused by `Resolve_Map`.
 //!
 //! Implementation detail: the file order and strict parser live in
-//! `Connective::Environment::Resolve_Map`; this module keeps only the product
-//! caller-key policy (`Caller`, `CallerKey`) and adapts the result type.
+//! `Compositional::Environment::Resolve_Map`; this module keeps only the
+//! product caller-key policy (`Caller`, `CallerKey`) and adapts the result
+//! type.
 //!
 //! Cohesive mechanism: `Fn` delegates to `WithProduction`, and both share
 //! `CallerKey`; splitting them would duplicate the caller-key policy.
@@ -91,7 +92,7 @@ pub fn WithProduction(
 	Release:bool,
 ) -> Type<BBTreeMap<String, String>> {
 	let Resolved =
-		Connective::Environment::Resolve_Map(LandRoot, Release, CallerKey)
+		Compositional::Environment::Resolve_Map(LandRoot, Release, CallerKey)
 			.map_err(Enum::Refused)?;
 
 	let mut Out:BBTreeMap<String, String> = BBTreeMap::new();

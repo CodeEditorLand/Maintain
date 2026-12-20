@@ -24,7 +24,7 @@
 
 use std::path::Path;
 
-use Store::Table;
+use Tabular::Table;
 
 use super::{Database, ReadOnly, Record, Scope};
 use crate::{

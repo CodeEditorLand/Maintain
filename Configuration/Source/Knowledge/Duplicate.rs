@@ -22,7 +22,7 @@
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-use Store::Table;
+use Tabular::Table;
 
 use crate::Knowledge::Ask;
 
