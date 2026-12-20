@@ -10,11 +10,16 @@
 //! - `Text(<Hot>) -> Result<String, String>`: parses the shared source files
 //!   and `Hot` with `toml_edit`, merges the per-Element hot-crate tables into
 //!   `[profile.dev.package]`, appends the shared tail tables and renders the
-//!   document.
+//!   workspace-root document.
+//! - `Element(<Hot>) -> Result<String, String>`: renders an Element config,
+//!   which carries only its `[profile.dev.package.<hot>]` tables. The shared
+//!   block lives in the workspace root alone: Cargo merges configs upward and
+//!   concatenates arrays, so a repeated `[target.*] rustflags` block would
+//!   double every flag and a repeated `target-dir` would split the build into
+//!   a per-Element target directory.
 //! - `Write(<LandRoot>, <DryRun>) -> Result<bool, String>`: projects the
-//!   composed document onto `<LandRoot>/.cargo/config.toml` and every existing
-//!   `<LandRoot>/Element/<Name>/.cargo/config.toml`, preserving each Element's
-//!   hot-crate tables.
+//!   composed document onto `<LandRoot>/.cargo/config.toml` and each Element's
+//!   hot-crate tables onto `<LandRoot>/Element/<Name>/.cargo/config.toml`.
 //! - `MUST NOT` embed TOML text in this file: the source lives in the sibling
 //!   `.toml` files (mechanism: `include_str!` only).
 //!
@@ -45,7 +50,18 @@ fn Parse(Source:&str, Label:&str) -> Result<DocumentMut, String> {
 	Source.parse::<DocumentMut>().map_err(|Cause| format!("{Label}: {Cause}"))
 }
 
-/// Compose the parsed head, `Hot` tables and parsed tail as TOML text.
+/// Render `Hot` as a TOML fragment without a leading blank line.
+fn Hot_Text(Hot:&str) -> Result<String, String> {
+	if Hot.trim().is_empty() {
+		return Ok(String::new());
+	}
+
+	let HotDocument = Parse(Hot, "hot crates")?;
+
+	Ok(HotDocument.to_string().trim_start_matches('\n').to_string())
+}
+
+/// Compose the workspace-root document: parsed head, `Hot` tables, parsed tail.
 fn Compose(Hot:&str) -> Result<String, String> {
 	let HeadDocument = Parse(Head, "CargoConfig/Head.toml")?;
 
@@ -53,14 +69,10 @@ fn Compose(Hot:&str) -> Result<String, String> {
 
 	let mut Rendered = HeadDocument.to_string();
 
-	if !Hot.trim().is_empty() {
-		let HotDocument = Parse(Hot, "hot crates")?;
+	let HotText = Hot_Text(Hot)?;
 
-		let HotText = HotDocument.to_string();
-
-		let HotText = HotText.trim_start_matches('\n');
-
-		Rendered.push_str(HotText);
+	if !HotText.is_empty() {
+		Rendered.push_str(&HotText);
 
 		if !HotText.ends_with("\n\n") {
 			Rendered.push('\n');
@@ -87,6 +99,16 @@ pub fn Template(Text:String) -> impl View + use<> {
 ///
 /// Returns an error when a TOML source cannot be parsed.
 pub fn Text(Hot:&str) -> Result<String, String> { Compose(Hot) }
+
+/// Compose an Element config: only its `[profile.dev.package.<hot>]` tables.
+///
+/// The shared block stays in the workspace root so Cargo does not concatenate
+/// a second copy of every `rustflags` array or resolve a second `target-dir`.
+///
+/// # Errors
+///
+/// Returns an error when the hot tables cannot be parsed.
+pub fn Element(Hot:&str) -> Result<String, String> { Hot_Text(Hot) }
 
 /// Extract `[profile.dev.package.<hot>]` tables from an existing config.
 fn HotOf(Existing:&str) -> Result<Option<String>, String> {
@@ -145,8 +167,8 @@ fn HotOf(Existing:&str) -> Result<Option<String>, String> {
 /// Returns an error when a source cannot be parsed, an existing file cannot be
 /// read, or a write fails.
 pub fn Write(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
-	let mut Targets:Vec<std::path::PathBuf> =
-		vec![LandRoot.join(".cargo/config.toml")];
+	let mut Targets:Vec<(std::path::PathBuf, bool)> =
+		vec![(LandRoot.join(".cargo/config.toml"), true)];
 
 	let ElementRoot = LandRoot.join("Element");
 
@@ -160,13 +182,13 @@ pub fn Write(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 		let Config = Entry.join(".cargo/config.toml");
 
 		if Config.is_file() {
-			Targets.push(Config);
+			Targets.push((Config, false));
 		}
 	}
 
 	let mut Changed = false;
 
-	for Target in Targets {
+	for (Target, IsRoot) in Targets {
 		let Existing = match std::fs::read_to_string(&Target) {
 			Ok(Each) => Some(Each),
 
@@ -183,7 +205,9 @@ pub fn Write(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 			None => None,
 		};
 
-		let Text = Text(Hot.as_deref().unwrap_or(""))?;
+		let Hot = Hot.as_deref().unwrap_or("");
+
+		let Text = if IsRoot { Text(Hot)? } else { Element(Hot)? };
 
 		if Existing.as_deref() == Some(Text.as_str()) {
 			continue;
