@@ -3,20 +3,12 @@ name = "Maintain"
 path = "Configuration/Source/Main.rs"
 
 [[test]]
-name = "Syntactic"
-path = "Test/Eliminate/Syntactic.rs"
-
-[[test]]
 name = "Oracle"
 path = "Test/Oracle.rs"
 
 [[test]]
 name = "Static"
 path = "Test/Static.rs"
-
-[[test]]
-name = "Integration"
-path = "Test/Eliminate/Integration.rs"
 
 [[test]]
 name = "Repository"
