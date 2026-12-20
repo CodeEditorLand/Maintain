@@ -3,7 +3,8 @@
 # Maintain - Features
 
 revision: `working-tree`
-digest: `3c9141de6d8fae4214c7fcd81469e713c6bdc9c6c3725287a32f4915208fbee8`
 
-| Id | Element | Capability | Reducer | Macro | Type | Rails |
-|---|---|---|---|---|---|---|
+digest: `3d5f252132b2d04ef941ca4e0b59276c43943189c2de91ef9dab4ca8ad9ae280`
+
+| Id  | Element | Capability | Reducer | Macro | Type | Rails |
+| --- | ------- | ---------- | ------- | ----- | ---- | ----- |
