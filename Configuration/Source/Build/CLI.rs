@@ -294,7 +294,9 @@ fn Build(
 				// profile and its Route row, report the gap, and let the build
 				// take the legacy path instead of refusing the whole profile.
 				Err(Cause) if Cause.contains("has no destination yet") => {
-					println!("constraint gap: {Cause} (Route row still resolved)");
+					println!(
+						"constraint gap: {Cause} (Route row still resolved)"
+					);
 
 					None
 				},
