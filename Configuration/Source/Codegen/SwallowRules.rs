@@ -51,15 +51,6 @@ pub fn Render(Providers:&[Store::Provider::Type]) -> String {
 
 	let mut Out = Hosted::Text::Builder::New();
 
-	Out.Line(&Hosted::TS::ModuleComment(&Hosted::Provenance::BareFrom(
-		"Maintain Codegen SwallowRules",
-		"Knowledge.redb Provider rows",
-	)));
-
-	Out.Line(&Hosted::TS::ModuleComment("Do not edit."));
-
-	Out.Line(&Hosted::TS::Blank());
-
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::TypeAlias(
 		"SwallowAction",
 		&Hosted::TS::Union(&[
@@ -113,7 +104,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let TargetPath = LandRoot.join(Target);
 
-	match super::Table::Differs(&TargetPath, Text.as_bytes())? {
+	match super::Table::Differs(&TargetPath, Text.as_bytes(), "Maintain Codegen SwallowRules")? {
 		false => return Ok(false),
 
 		true => {},
@@ -123,7 +114,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		return Ok(true);
 	}
 
-	super::Table::Write(&TargetPath, &Text)?;
+	super::Table::Write(&TargetPath, &Text, "Maintain Codegen SwallowRules")?;
 
 	Ok(true)
 }

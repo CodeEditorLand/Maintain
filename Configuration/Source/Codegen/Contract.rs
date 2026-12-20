@@ -76,14 +76,14 @@ pub mod TypeScript {
 		let AwaitResult = Record.Outcome.Asynchronous;
 
 		Ok(format!(
-			"{Banner}\n\nexport const LocalFileSystemChannel = {Channel:?} \
+			"// Source: {Identity}\n\nexport const LocalFileSystemChannel = {Channel:?} \
 			 as const;\n\nexport const LocalFileSystemRoute = \
 			 {{\n	[LocalFileSystemChannel]: {WirePrefix:?},\n}} as \
 			 const;\n\nexport const FileStat = {{\n	Channel: \
 			 LocalFileSystemChannel,\n	Command: {Method:?},\n	Wire: \
 			 {Wire:?},\n	AwaitResult: {AwaitResult},\n	PropagateFailure: \
 			 true,\n}} as const;\n",
-			Banner = Hosted::Provenance::Sourced("Maintain", &Record.Identity),
+			Identity = Record.Identity,
 			Channel = Channel,
 			Method = Method,
 			Wire = format!("{WirePrefix}:{Method}"),
@@ -194,7 +194,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let Places = Places(LandRoot, &Directory);
 
 	let Projection = match Places.first() {
-		Some(First) => super::Eliminated::Fn(First, &Projection)?,
+		Some(First) => super::Eliminated::Fn(First, &Projection, "Maintain")?,
 
 		None => Projection,
 	};
@@ -276,7 +276,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 					None => {},
 				}
 
-				super::Table::Write(Each, &Projection)?;
+				super::Table::Write(Each, &Projection, "Maintain")?;
 			}
 
 			println!(

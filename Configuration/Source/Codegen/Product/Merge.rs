@@ -145,7 +145,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
 
 	let Next = Render(&Data)?;
 
-	let Next = crate::Codegen::Eliminated::Fn(&At, &Next)?;
+	let Next = crate::Codegen::Eliminated::Fn(&At, &Next, "Maintain Codegen Product")?;
 
 	let Changed = Next != Current;
 
@@ -162,7 +162,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
 					None => {},
 				}
 
-				crate::Codegen::Table::Write(&At, &Next)?;
+				crate::Codegen::Table::Write(&At, &Next, "Maintain Codegen Product")?;
 			}
 		},
 	}

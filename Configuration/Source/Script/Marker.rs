@@ -108,15 +108,9 @@ fn Write(At:&Path, Text:&str, DryRun:bool) -> Type<()> {
 		true => Ok(()),
 
 		false => {
-			match At.parent() {
-				Some(Parent) => {
-					fs::create_dir_all(Parent)?;
-				},
-
-				None => {},
-			}
-
-			fs::write(At, Text).map_err(Enum::IO)
+			Hosted::File::Write_Changed(At, Text)
+				.map(|_| ())
+				.map_err(|Why| Enum::IO(std::io::Error::other(Why)))
 		},
 	}
 }

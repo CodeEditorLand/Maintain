@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(At:&Path, Text:&str) -> Type<String>`: run
-//!   `Eliminate::Source::Checked(Text, At, Options::Struct::Default(),
-//!   TypeCheck::Counts)` and return the inlined text, or `Text` unchanged when
-//!   no binding moved.
+//! - `Fn(At:&Path, Text:&str, Producer:&str) -> Type<String>`: run
+//!   `Eliminate::Emit::Render_Checked(Text, At, Options::Struct::Default(),
+//!   TypeCheck::Counts, Producer)` and return the inlined, formatted and
+//!   provenance-stamped text.
 //! - `MUST` dispatch on `At`'s extension through the `Eliminate` library, never
 //!   on a local extension list (mechanism: `Eliminate::Source::Fn`).
 //! - Refuses a parse failure as `Enum::Manifest` naming `At` (mechanism:
@@ -29,16 +29,15 @@ use crate::Runtime::Error::{Enum, Result::Type};
 /// # Errors
 ///
 /// Returns `Enum::Manifest` when the text does not parse.
-pub fn Fn(At:&Path, Text:&str) -> Type<String> {
-	match Eliminate::Source::Checked(
+pub fn Fn(At:&Path, Text:&str, Producer:&str) -> Type<String> {
+	match Eliminate::Emit::Render_Checked(
+		At,
 		Text,
-		&At.to_string_lossy(),
 		&Eliminate::Options::Struct::Default(),
 		crate::TypeCheck::Counts,
+		Producer,
 	) {
-		Ok(Some(Done)) => Ok(Done),
-
-		Ok(None) => Ok(Text.to_string()),
+		Ok(Done) => Ok(Done),
 
 		Err(Cause) => {
 			Err(Enum::Manifest(format!("eliminate {}: {Cause}", At.display())))

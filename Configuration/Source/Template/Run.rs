@@ -30,7 +30,6 @@ use Evidential::Word;
 use crate::{
 	Runtime::{
 		Error::{Enum, Result::Type},
-		Project,
 		Report,
 	},
 	Template::{Index, Model, Registry},
@@ -74,9 +73,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 		Cards.push(((*Name).to_string(), Card));
 	}
 
-	let Text = Hosted::Markdown::Format::Fn(
+	let Text = Eliminate::Emit::Render(
+		&Target,
 		&Index::Fn(&Cards).map_err(Enum::Refused)?,
-	);
+		&Eliminate::Options::Struct::Default(),
+		"Maintain Template",
+	)
+	.map_err(|Each| Enum::Refused(Each.to_string()))?;
 
 	let Existing = match std::fs::read_to_string(&Target) {
 		Ok(Each) => Some(Each),
@@ -109,7 +112,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 		},
 
 		(false, true) => {
-			let _ = Project::Write(&Target, &Text).map_err(Enum::Refused)?;
+			Hosted::File::Write_Changed(&Target, &Text)
+				.map_err(|Each| Enum::IO(std::io::Error::other(Each)))?;
 
 			Report::Detail(Word::Write, &[&Path_Text]);
 		},

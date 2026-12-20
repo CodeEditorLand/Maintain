@@ -304,6 +304,7 @@ pub fn Fn(
 				&OutPath,
 				&Text,
 				&Eliminate::Options::Struct::Default(),
+				"Maintain Derive",
 			)
 			.map(|_| ())
 			.map_err(|Error| {

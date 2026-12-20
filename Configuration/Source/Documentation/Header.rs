@@ -39,13 +39,18 @@ pub fn Fn(LandRoot:&Path, Directory:&Path) -> Type<()> {
 
 	let File = Directory.join(Tree::Path).join("doc").join("_headers");
 
-	match std::fs::read_to_string(&File) {
-		Ok(Existing) if Existing == Wanted => Ok(()),
+	match File.parent().map(|Each| Each.is_dir()).unwrap_or(false) {
+		true => {},
 
-		_ => {
-			std::fs::write(&File, &Wanted)?;
-
-			Ok(())
+		false => {
+			return Err(Enum::IO(std::io::Error::new(
+				std::io::ErrorKind::NotFound,
+				format!("missing directory for {}", File.display()),
+			)));
 		},
 	}
+
+	Hosted::File::Write_Changed(&File, &Wanted)
+		.map(|_| ())
+		.map_err(|Why| Enum::IO(std::io::Error::other(Why)))
 }
