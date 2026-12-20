@@ -387,7 +387,7 @@ fn Meaning(Store:&Path, Rest:&str) -> Result<(), String> {
 	match Syntactic::TypeScript::Fn(Snippet) {
 		Ok(Summary) => {
 			println!(
-				"{} · {} byte(s) · {} item(s) · {} import(s)",
+				"{} \ {} byte(s) \ {} item(s) \ {} import(s)",
 				Summary.Language,
 				Summary.Bytes,
 				Summary.Items.len(),
@@ -620,7 +620,7 @@ fn Land(Store:&Path, Rest:&str) -> Result<(), String> {
 	match Syntactic::Rust::Fn(Snippet) {
 		Ok(Summary) => {
 			println!(
-				"{} · {} byte(s) · {} item(s) · {} import(s)",
+				"{} \ {} byte(s) \ {} item(s) \ {} import(s)",
 				Summary.Language,
 				Summary.Bytes,
 				Summary.Items.len(),

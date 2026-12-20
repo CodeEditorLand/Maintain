@@ -1718,7 +1718,7 @@ pub(crate) fn Dispatch(
 			);
 
 			println!(
-				"selected {} · {} rail(s), {} touch(es)",
+				"selected {} \ {} rail(s), {} touch(es)",
 				Words[1],
 				Rails.len(),
 				Touches.len()
@@ -2493,7 +2493,7 @@ pub(crate) fn Dispatch(
 			);
 
 			println!(
-				"manifest {} · included {} forbidden {}",
+				"manifest {} \ included {} forbidden {}",
 				Manifest.Composition,
 				Manifest.Included.len(),
 				Manifest.Forbidden.len()
@@ -3568,7 +3568,7 @@ fn Machine(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 	let Count = Store::Machine::Write(Path, &Rows)?;
 
 	println!(
-		"machine added: {} --{}--> {} (guard {}) · {} transition(s)",
+		"machine added: {} --{}--> {} (guard {}) \ {} transition(s)",
 		One.Machine, One.Event, One.To, One.Guard, Count
 	);
 
