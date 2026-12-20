@@ -5,7 +5,7 @@
 //! - `Fn(<LandRoot>, <DryRun>, <Out>) -> Type<bool>`: feeds each Element in
 //!   `Registry::Names` a `Model::Struct`, renders its card, composes the index
 //!   through `Index::Fn`, projects the canonical `.npmrc` through
-//!   `Npmrc::Write` onto the Land root and every Element repo, writes each when
+//!   `NPMrc::Write` onto the Land root and every Element repo, writes each when
 //!   the bytes differ and returns whether anything changed.
 //! - `MUST` build cards only for Elements in `Registry::Names`; an Element with
 //!   no exported template never gets an invented card (mechanism: loop over
@@ -123,11 +123,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 		},
 	}
 
-	let NpmrcChanged = match Out.is_some() {
+	let NPMrcChanged = match Out.is_some() {
 		true => false,
 
 		false => {
-			let Each = crate::Template::Npmrc::Write(LandRoot, DryRun)
+			let Each = crate::Template::NPMrc::Write(LandRoot, DryRun)
 				.map_err(Enum::Refused)?;
 
 			Report::Detail(
@@ -139,5 +139,5 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 		},
 	};
 
-	Ok(Changed || NpmrcChanged)
+	Ok(Changed || NPMrcChanged)
 }

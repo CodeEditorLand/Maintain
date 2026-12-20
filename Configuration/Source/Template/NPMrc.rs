@@ -1,4 +1,4 @@
-//! # Template::Npmrc: the one Topcoat view for every repository's `.npmrc`
+//! # Template::NPMrc: the one Topcoat view for every repository's `.npmrc`
 //!
 //! ## Contract
 //!

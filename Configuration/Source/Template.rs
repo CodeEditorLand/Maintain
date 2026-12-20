@@ -25,7 +25,7 @@ pub mod Index;
 
 pub mod Model;
 
-pub mod Npmrc;
+pub mod NPMrc;
 
 pub mod Registry;
 
