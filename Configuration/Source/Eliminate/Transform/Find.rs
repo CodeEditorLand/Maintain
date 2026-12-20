@@ -12,6 +12,9 @@
 //!   `quote_spanned!`, whose token stream is interpolation and never a splice
 //!   site.
 //! - `MUST` stop at the first match (mechanism: `Found` guard).
+//! - `MUST` infer `Borrow` inside a macro token stream from the neighbouring
+//!   tokens (`&`, `&mut`, `*`, `.`, `[`) because the AST visitor never walks
+//!   those tokens (mechanism: `Borrowed`).
 //! - `MUST` skip an inner block or closure that re-declares `Target`
 //!   (mechanism: `Count::Block_Shadows`, `Count::Closure_Shadows`).
 //!
@@ -21,7 +24,7 @@
 //! - Does not decide eligibility or rewrite the statement.
 //! - Does not descend into a `quote!` token stream.
 
-use proc_macro2::{Span, TokenStream, TokenTree};
+use proc_macro2::{Delimiter, Span, TokenStream, TokenTree};
 use syn::{
 	Expr,
 	Stmt,
@@ -455,13 +458,15 @@ impl<'a> Struct_Finder<'a> {
 	/// token is replaced by the initialiser, and a `{Name}` format capture
 	/// inside a string literal is renamed to a plain path or literal.
 	fn Search_Tokens(&mut self, Tokens:&TokenStream) -> bool {
-		for Tree in Tokens.clone() {
+		let Trees:Vec<TokenTree> = Tokens.clone().into_iter().collect();
+
+		for (Index, Tree) in Trees.iter().enumerate() {
 			match Tree {
 				TokenTree::Ident(Identifier) => {
 					match Identifier == self.Target {
 						true => {
 							self.Found = Some(Struct {
-								Borrow:false,
+								Borrow:Borrowed(&Trees, Index),
 
 								Literal:false,
 
@@ -526,6 +531,50 @@ impl<'a> Struct_Finder<'a> {
 
 		false
 	}
+}
+
+/// Whether the identifier at `Index` sits in a borrowing position of a macro
+/// token stream: `&X`, `&mut X`, `*X`, `X.field`, `X.method()` or `X[index]`.
+/// The AST visitor tracks these positions on parsed expressions; a macro's
+/// tokens are flat, so the neighbouring tokens decide instead.
+fn Borrowed(Trees:&[TokenTree], Index:usize) -> bool {
+	let Before = match Index {
+		0 => None,
+
+		_ => Trees.get(Index - 1),
+	};
+
+	let After = Trees.get(Index + 1);
+
+	let Reference = match Before {
+		Some(TokenTree::Punct(Punct)) => {
+			Punct.as_char() == '&' || Punct.as_char() == '*'
+		},
+
+		// `&mut X` is `&`, `mut`, `X`.
+		Some(TokenTree::Ident(Identifier)) => {
+			Identifier == "mut"
+				&& matches!(
+					match Index {
+						0 => None,
+
+						_ => Trees.get(Index - 2),
+					},
+					Some(TokenTree::Punct(Punct)) if Punct.as_char() == '&'
+				)
+		},
+
+		_ => false,
+	};
+
+	let Receiver = matches!(After, Some(TokenTree::Punct(Punct)) if Punct.as_char() == '.');
+
+	let Indexed = matches!(
+		After,
+		Some(TokenTree::Group(Group)) if Group.delimiter() == Delimiter::Bracket
+	);
+
+	Reference || Receiver || Indexed
 }
 
 /// Whether the macro is `quote!`/`quote_spanned!`: its token stream is

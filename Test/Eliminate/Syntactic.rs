@@ -427,6 +427,23 @@ fn MountainDataStringIntoJSONMacro() {
 	);
 }
 
+/// Assert an impure binding borrowed inside a macro call is unchanged: the
+/// macro's tokens are flat, so the borrow is recognised by `&` next to the
+/// read and the temporary is never spliced into the borrow.
+#[test]
+fn BorrowInsideMacroKept() {
+	assert_unchanged(
+		r#"fn Fn(Root: &Path) -> Result<(), String> {
+            let Parsed = Read(&Root.join(SOURCE))?;
+            let Function = M!(Take_Some_Or(Function::Fn(&Parsed, "Fn"), Each, {
+                return Err("no Fn".into());
+            }));
+            let _ = Function;
+            Ok(())
+        }"#,
+	);
+}
+
 /// Assert `?`, call and macro initialisers passed to one call are unchanged.
 #[test]
 fn MountainContextDtoIntoFnArg() {
