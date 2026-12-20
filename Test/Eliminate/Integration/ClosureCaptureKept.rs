@@ -2,12 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `ClosureCaptureKept`: assert a closure initialiser and its captured
-//!   variable are unchanged.
+//! - `ClosureCaptureKept`: assert a literal capture is inlined into the closure
+//!   while the impure closure binding itself is kept.
 //! - `PreCloneClosureValueInlined`: assert a captured local used inside an
 //!   immediately invoked closure is unchanged.
-//! - `MUST` keep a closure initialiser and a captured read: a closure is not a
-//!   plain name and a capture is not inlinable (mechanism: `assert_unchanged`).
+//! - `MUST` keep a closure initialiser: a closure is not a plain name; a
+//!   literal capture may still be inlined into the closure body (mechanism:
+//!   `assert_eliminates` and `assert_unchanged`).
 //!
 //! ## Limits
 //!
@@ -22,11 +23,13 @@
 	unused_variables
 )]
 
-/// Assert a closure initialiser and its capture are unchanged.
+/// Assert a literal capture is inlined into the closure and the closure
+/// binding is kept.
 #[test]
 fn ClosureCaptureKept() {
-	super::assert_unchanged(
+	super::assert_eliminates(
 		"fn f() { let X = 42i32; let F = move || X; call(F); }",
+		"fn f() { let F = move || 42i32; call(F); }",
 	);
 }
 
