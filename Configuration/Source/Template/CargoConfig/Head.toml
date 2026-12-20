@@ -1,0 +1,53 @@
+# Land build configuration - the shared template.
+#
+# Every `.cargo/config.toml` in Land (workspace root and each Element) carries
+# this block verbatim; an Element appends its own `[profile.dev.package.<hot>]`
+# entries at the end. Keep the template identical everywhere: matching flags
+# let sccache serve one Element's dependency artifacts to the next.
+
+[build]
+target-dir = "Target"
+rustdocflags = ["-Zunstable-options", "--enable-index-page"]
+jobs = 8
+
+[env]
+# Common / Mountain: pin the macOS deployment target for C dependencies.
+MACOSX_DEPLOYMENT_TARGET = { value = "10.13", force = true }
+# Mountain: Miri needs OS-call isolation disabled so Tauri's
+# `_NSGetExecutablePath` / `std::env::current_exe()` calls succeed.
+MIRIFLAGS = { value = "-Zmiri-disable-isolation", force = false }
+# Keep rustc ICE dumps out of the repository (compiler crashes, not project
+# files). Remove this once the nightly LTO ICE is resolved.
+RUSTC_ICE = "0"
+
+[net]
+git-fetch-with-cli = true
+
+[http]
+timeout = 60
+
+[registries.crates-io]
+protocol = "sparse"
+
+[cargo-new]
+vcs = "git"
+
+[unstable]
+rustdoc-scrape-examples = true
+
+[profile.dev]
+incremental = true
+split-debuginfo = "unpacked"
+debug = 0
+strip = "debuginfo"
+panic = "abort"
+
+# Dev dependencies: dev-default optimisation (0) and no incremental state.
+# Full `opt-level = 3` on all 600+ dependency crates made a cold dev build cost
+# as much as a release build, and `incremental` made every dependency
+# non-cacheable in sccache. Each Element names its hot crates at
+# `opt-level = 3` below; everything else stays at this fast default.
+[profile.dev.package."*"]
+opt-level = 0
+incremental = false
+

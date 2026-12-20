@@ -140,7 +140,8 @@ prints per-pass counts and changes nothing under `--DryRun`.
 `--DryRun` and `--Check`.
 
 **Template Rendering** - `Template` renders every Element's exported template
-into its Markdown index through `Grammar::Template!`, with `--DryRun`, `--Check`
+into its Markdown index through `Grammar::Template!`, and projects the shared
+`.npmrc` and `.cargo/config.toml` blocks across the root and Elements, with `--DryRun`, `--Check`
 and `--Out`.
 
 **Documentation Tree** - `Documentation` builds or verifies the rustdoc tree of

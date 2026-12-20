@@ -2,22 +2,27 @@
 //!
 //! ## Contract
 //!
-//! - `Template() -> impl View + use<>`: renders the canonical `.npmrc`
-//!   key/value lines through `view!` (one centralized template, no hand-copied
-//!   per-repository files).
+//! - `MUST` read the canonical `.npmrc` source from `NPMrc/Source.npmrc`
+//!   through `include_str!`; this module only parses and renders (mechanism:
+//!   `include_str!` + `view!`).
+//! - `Template() -> impl View + use<>`: renders the parsed key/value lines
+//!   through `view!` (one centralized template, no hand-copied per-repository
+//!   files).
 //! - `Text() -> Result<String, String>`: resolves `Template` through
 //!   `Template::Render::Fn`.
 //! - `Write(<LandRoot>, <DryRun>) -> Result<bool, String>`: writes the rendered
 //!   `.npmrc` to `<LandRoot>/.npmrc` and every
 //!   `<LandRoot>/Element/<Name>/.npmrc` when the bytes differ; returns whether
 //!   any file changed.
+//! - `MUST NOT` embed `.npmrc` text in this file: the source lives in the
+//!   sibling `NPMrc/Source.npmrc` file (mechanism: `include_str!` only).
 //! - `MUST NOT` hand-edit a repository `.npmrc`: every copy is a projection of
 //!   this template (mechanism: `Write` overwrites drift on the next run).
 //!
 //! ## Limits
 //!
-//! - Does not decide the values; the `Lines` table below is the current
-//!   decision projection until a Store decision row owns it.
+//! - Does not decide the values; `NPMrc/Source.npmrc` is the current decision
+//!   projection until a Store decision row owns it.
 //! - Does not descend into nested directories; only direct Element repositories
 //!   are projected.
 
@@ -28,38 +33,20 @@ use topcoat::{
 	view::{Unescaped, View, view},
 };
 
-/// The canonical `.npmrc` lines, in output order.
-pub const Lines:&[&str] = &[
-	"auto-install-peers=true",
-	"hoist=true",
-	"init-author-email=\"Source/Open@Editor.Land\"",
-	"init-author-name=\"Source/Open\"",
-	"init-author-url=\"https://Editor.Land\"",
-	"init-description=\"\"",
-	"init-license=\"SEE LICENSE IN LICENSE\"",
-	"init-version=0.0.1",
-	"legacy-peer-deps=true",
-	"link-workspace-packages=deep",
-	"minimum-release-age=0",
-	"node_options=--max-old-space-size=32768",
-	"node-linker=isolated",
-	"node-options=--max-old-space-size=32768",
-	"prefer-frozen-lockfile=false",
-	"prefer-workspace-packages=true",
-	"registry=https://registry.npmjs.org/",
-	"shamefully-hoist=true",
-	"shared-workspace-lockfile=true",
-	"strict-peer-dependencies=false",
-	"unsafe-perm=true",
-	"use-beta-cli=true",
-];
+/// The canonical `.npmrc` source, in output order.
+const Source:&str = include_str!("NPMrc/Source.npmrc");
+
+/// Parse the source into key/value lines, preserving order.
+fn Lines() -> Vec<&'static str> {
+	Source.lines().filter(|Each| !Each.trim().is_empty()).collect()
+}
 
 /// Render the canonical `.npmrc` as one Topcoat view.
 pub fn Template() -> impl View + use<> {
 	let cx = Cx::new();
 
 	let Rendered:Vec<String> =
-		Lines.iter().map(|Each| format!("{Each}\n")).collect();
+		Lines().into_iter().map(|Each| format!("{Each}\n")).collect();
 
 	view! {
 		for Line in Rendered {

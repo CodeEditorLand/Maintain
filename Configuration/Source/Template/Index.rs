@@ -2,9 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Cards>) -> Result<String, String>`: renders a `## Element` Markdown
-//!   table with `Columns` cards per row, padded with empty cells, in the order
-//!   the cards arrive, then resolves it through `Template::Render::Fn`.
+//! - `Fn(<Cards>) -> Result<String, String>`: renders the `Index/Heading.md`
+//!   heading followed by a Markdown table with `Columns` cards per row, padded
+//!   with empty cells, in the order the cards arrive, then resolves it through
+//!   `Template::Render::Fn`.
+//! - `MUST` read the heading source from `Index/Heading.md` through
+//!   `include_str!`; this module only lays out rows and cells (mechanism:
+//!   `include_str!` + `view!`).
 //! - `MUST` keep every row exactly `Columns` cells wide; the last row is padded
 //!   with empty cells (mechanism: fill loop).
 //! - Refuses a card that is not already rendered text: cells arrive as
@@ -22,6 +26,9 @@ use topcoat::{
 	view::{Unescaped, View, view},
 };
 
+/// The index heading source.
+const Heading:&str = include_str!("Index/Heading.md");
+
 /// How many cards one row of the index holds.
 const Columns:usize = 4;
 
@@ -36,7 +43,9 @@ pub fn Fn(Cards:&[(String, String)]) -> Result<String, String> {
 
 	let mut Lines:Vec<String> = Vec::new();
 
-	Lines.push(String::from("## Element\n\n"));
+	Lines.push(String::from(Heading));
+
+	let Separator = format!("|{}\n", " --- |".repeat(Columns));
 
 	for (Index, Chunk) in Cards.chunks(Columns).enumerate() {
 		let mut Cells:Vec<String> =
@@ -56,7 +65,7 @@ pub fn Fn(Cards:&[(String, String)]) -> Result<String, String> {
 		Lines.push(Row);
 
 		if Index == 0 {
-			Lines.push(String::from("| --- | --- | --- | --- |\n"));
+			Lines.push(Separator.clone());
 		}
 	}
 

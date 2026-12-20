@@ -384,7 +384,7 @@ fn FilesystemJoinsTheAddress() {
 
 /// Assert the JSON projection carries the full key and the record.
 #[test]
-fn JsonCarriesTheFullKeyAndTheRecord() {
+fn JSONCarriesTheFullKeyAndTheRecord() {
 	let Each = Cases()
 		.into_iter()
 		.find(|Each| Each.Name == "Minimal")

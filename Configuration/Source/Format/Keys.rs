@@ -730,7 +730,7 @@ mod Tests {
 
 	/// A flat `json!` object is sorted by key.
 	#[test]
-	fn SortsJsonKeys() {
+	fn SortsJSONKeys() {
 		let Source = "fn f() {\n\tlet X = json!({\n\t\t\"b\": 1,\n\t\t\"a\": \
 		              2\n\t});\n}\n";
 
@@ -742,7 +742,7 @@ mod Tests {
 
 	/// A nested `json!` object is sorted at both levels.
 	#[test]
-	fn SortsNestedJsonKeys() {
+	fn SortsNestedJSONKeys() {
 		let Source = "fn f() { let X = json!({ \"b\": { \"y\": 1, \"x\": 2 }, \
 		              \"a\": 3 }); }\n";
 

@@ -1,0 +1,32 @@
+[profile.release]
+opt-level = 3
+codegen-units = 1
+debug = false
+# `lto = true` is fat LTO; it ICEd on rustc 1.102.0-nightly (e25a27c33) in
+# rustc_codegen_llvm::back::lto::thin_lto - set false if it returns.
+lto = true
+panic = "abort"
+strip = true
+
+[target.wasm32-wasi]
+rustflags = ["-C", "link-arg=-zstack-size=1048576"]
+
+# Apple: share monomorphised generics across crates (from every Element
+# configuration) plus Grove's dynamic_lookup link arguments.
+[target.x86_64-apple-darwin]
+rustflags = [
+	"-Zshare-generics=y",
+	"-C",
+	"link-arg=-undefined",
+	"-C",
+	"link-arg=dynamic_lookup"
+]
+
+[target.aarch64-apple-darwin]
+rustflags = [
+	"-Zshare-generics=y",
+	"-C",
+	"link-arg=-undefined",
+	"-C",
+	"link-arg=dynamic_lookup"
+]

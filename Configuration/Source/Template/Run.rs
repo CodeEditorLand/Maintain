@@ -5,8 +5,9 @@
 //! - `Fn(<LandRoot>, <DryRun>, <Out>) -> Type<bool>`: feeds each Element in
 //!   `Registry::Names` a `Model::Struct`, renders its card, composes the index
 //!   through `Index::Fn`, projects the canonical `.npmrc` through
-//!   `NPMrc::Write` onto the Land root and every Element repo, writes each when
-//!   the bytes differ and returns whether anything changed.
+//!   `NPMrc::Write` and the shared `.cargo/config.toml` block through
+//!   `CargoConfig::Write` onto the Land root and every Element repo, writes
+//!   each when the bytes differ and returns whether anything changed.
 //! - `MUST` build cards only for Elements in `Registry::Names`; an Element with
 //!   no exported template never gets an invented card (mechanism: loop over
 //!   `Registry::Names`).
@@ -139,5 +140,21 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 		},
 	};
 
-	Ok(Changed || NPMrcChanged)
+	let CargoConfigChanged = match Out.is_some() {
+		true => false,
+
+		false => {
+			let Each = crate::Template::CargoConfig::Write(LandRoot, DryRun)
+				.map_err(Enum::Refused)?;
+
+			Report::Detail(
+				Word::Note,
+				&["cargo-config", if Each { "projected" } else { "unchanged" }],
+			);
+
+			Each
+		},
+	};
+
+	Ok(Changed || NPMrcChanged || CargoConfigChanged)
 }
