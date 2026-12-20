@@ -15,8 +15,8 @@
 //!   which carries only its `[profile.dev.package.<hot>]` tables. The shared
 //!   block lives in the workspace root alone: Cargo merges configs upward and
 //!   concatenates arrays, so a repeated `[target.*] rustflags` block would
-//!   double every flag and a repeated `target-dir` would split the build into
-//!   a per-Element target directory.
+//!   double every flag and a repeated `target-dir` would split the build into a
+//!   per-Element target directory.
 //! - `Write(<LandRoot>, <DryRun>) -> Result<bool, String>`: projects the
 //!   composed document onto `<LandRoot>/.cargo/config.toml` and each Element's
 //!   hot-crate tables onto `<LandRoot>/Element/<Name>/.cargo/config.toml`.

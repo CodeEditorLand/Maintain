@@ -24,9 +24,8 @@
 //! - Bundled profiles (`*-bundled`) carry `Boot=true` and the pack of their
 //!   layout (`electron`/`browser`/`workbench`); `debug-bundled-all` carries all
 //!   four packs.
-//! - `EXTRA_PROFILES` also preserves Wind's `release-server`,
-//!   `release-sidecar` and `release-minimal` (in Wind `Profiles`, not in
-//!   Mountain `PROFILES`).
+//! - `EXTRA_PROFILES` also preserves Wind's `release-server`, `release-sidecar`
+//!   and `release-minimal` (in Wind `Profiles`, not in Mountain `PROFILES`).
 //! - `MUST` refuse an unknown profile/overlay naming the known names.
 //!
 //! ## Limits
@@ -118,13 +117,9 @@ pub const RECORD:&str = "Element/Mountain/Configuration/Source/Route.rs";
 /// lifted into `Route.rs` by Mountain.
 pub const EXTRA_PROFILES:[(&str, &str); 5] = [
 	("oxc-bundle", "Bundled"),
-
 	("swc-bundle", "Bundled"),
-
 	("release-server", "Server"),
-
 	("release-sidecar", "Sidecar"),
-
 	("release-minimal", "Minimal"),
 ];
 
