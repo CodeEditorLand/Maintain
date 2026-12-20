@@ -305,10 +305,11 @@ pub fn Rows() -> Vec<Type> {
 
 			Evidence:String::from(
 				"Element/Grove/Configuration/Source/Transport/WASMTransport.\
-				 rs:270",
+				 rs:395 (CallWASMFunction); Test/WASMTransport.\
+				 test_call_wasm_function_invokes_export",
 			),
 
-			Status:String::from("Open"),
+			Status:String::from("Retired"),
 
 			Derivation:String::from("maintain:workaround"),
 		},
@@ -334,10 +335,11 @@ pub fn Rows() -> Vec<Type> {
 			Witness:String::from("Grove/Test/HostBridge::Callbacks_Dispatch"),
 
 			Evidence:String::from(
-				"Element/Grove/Configuration/Source/WASM/HostBridge.rs:253",
+				"Element/Grove/Configuration/Source/WASM/HostBridge.rs:274 \
+				 (HostBridgeImpl::new); Test/HostBridge::test_send_to_wasm_roundtrip",
 			),
 
-			Status:String::from("Open"),
+			Status:String::from("Retired"),
 
 			Derivation:String::from("maintain:workaround"),
 		},
@@ -612,7 +614,7 @@ pub fn Obligations() -> Vec<Obligation> {
 
 			Gate:String::from("cargo test -p Grove"),
 
-			Status:String::from("Open"),
+			Status:String::from("Closed"),
 		},
 		Obligation {
 			Id:String::from("Grove::Host_Bridge"),
@@ -631,7 +633,7 @@ pub fn Obligations() -> Vec<Obligation> {
 
 			Gate:String::from("cargo test -p Grove"),
 
-			Status:String::from("Open"),
+			Status:String::from("Closed"),
 		},
 		Obligation {
 			Id:String::from("Air::Auth_Health_Probe"),

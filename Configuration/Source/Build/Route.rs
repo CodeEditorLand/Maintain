@@ -289,72 +289,75 @@ pub fn Tables(LandRoot:&Path) -> Type<Tables> {
 		))
 	})?;
 
-	let Presets:Vec<Preset> = Entries(&Strip_Comments(&Block(&Source, "PRESETS")?))
-		.into_iter()
-		.map(|Entry| {
-			let Parts = Strings(&Entry);
+	let Presets:Vec<Preset> =
+		Entries(&Strip_Comments(&Block(&Source, "PRESETS")?))
+			.into_iter()
+			.map(|Entry| {
+				let Parts = Strings(&Entry);
 
-			if Parts.len() != 6 {
-				return Err(Enum::Refused(format!(
-					"{RECORD}: PRESETS entry expects 6 strings, got {Parts:?}"
-				)));
-			}
+				if Parts.len() != 6 {
+					return Err(Enum::Refused(format!(
+						"{RECORD}: PRESETS entry expects 6 strings, got {Parts:?}"
+					)));
+				}
 
-			Ok(Preset {
-				Name:Parts[0].clone(),
+				Ok(Preset {
+					Name:Parts[0].clone(),
 
-				Shell:Parts[1].clone(),
+					Shell:Parts[1].clone(),
 
-				Workbench:Parts[2].clone(),
+					Workbench:Parts[2].clone(),
 
-				ExtensionHost:Parts[3].clone(),
+					ExtensionHost:Parts[3].clone(),
 
-				Transport:Parts[4].clone(),
+					Transport:Parts[4].clone(),
 
-				Compile:Parts[5].clone(),
+					Compile:Parts[5].clone(),
+				})
 			})
-		})
-		.collect::<Result<Vec<_>, _>>()?;
+			.collect::<Result<Vec<_>, _>>()?;
 
-	let Profiles:Vec<Profile> = Entries(&Strip_Comments(&Block(&Source, "PROFILES")?))
-		.into_iter()
-		.map(|Entry| {
-			let Parts = Strings(&Entry);
+	let Profiles:Vec<Profile> =
+		Entries(&Strip_Comments(&Block(&Source, "PROFILES")?))
+			.into_iter()
+			.map(|Entry| {
+				let Parts = Strings(&Entry);
 
-			if Parts.len() != 2 {
-				return Err(Enum::Refused(format!(
-					"{RECORD}: PROFILES entry expects 2 strings, got {Parts:?}"
-				)));
-			}
+				if Parts.len() != 2 {
+					return Err(Enum::Refused(format!(
+						"{RECORD}: PROFILES entry expects 2 strings, got {Parts:?}"
+					)));
+				}
 
-			Ok(Profile { Name:Parts[0].clone(), Preset:Parts[1].clone() })
-		})
-		.collect::<Result<Vec<_>, _>>()?;
+				Ok(Profile { Name:Parts[0].clone(), Preset:Parts[1].clone() })
+			})
+			.collect::<Result<Vec<_>, _>>()?;
 
-	let Overlays:Vec<Overlay> = Entries(&Strip_Comments(&Block(&Source, "OVERLAYS")?))
-		.into_iter()
-		.map(|Entry| {
-			let Parts = Strings(&Entry);
+	let Overlays:Vec<Overlay> =
+		Entries(&Strip_Comments(&Block(&Source, "OVERLAYS")?))
+			.into_iter()
+			.map(|Entry| {
+				let Parts = Strings(&Entry);
 
-			match Parts.len() {
-				2 => {
-					Ok(Overlay {
-						Name:Parts[0].clone(),
+				match Parts.len() {
+					2 => {
+						Ok(Overlay {
+							Name:Parts[0].clone(),
 
-						Preset:Some(Parts[1].clone()),
-					})
-				},
+							Preset:Some(Parts[1].clone()),
+						})
+					},
 
-				1 => Ok(Overlay { Name:Parts[0].clone(), Preset:None }),
+					1 => Ok(Overlay { Name:Parts[0].clone(), Preset:None }),
 
-				_ => {
-					Err(Enum::Refused(format!(
-						"{RECORD}: OVERLAYS entry expects 1 or 2 strings, got {Parts:?}"
-					)))
-				},
-			}
-		})
-		.collect::<Result<Vec<_>, _>>()?;
+					_ => {
+						Err(Enum::Refused(format!(
+							"{RECORD}: OVERLAYS entry expects 1 or 2 strings, got {Parts:?}"
+						)))
+					},
+				}
+			})
+			.collect::<Result<Vec<_>, _>>()?;
 
 	Ok(Tables { Presets, Profiles, Overlays })
 }
@@ -508,11 +511,12 @@ pub fn For_Profile(LandRoot:&Path, Profile:&str) -> Type<Option<Route_Row>> {
 		Some(Each) => Each.Name.clone(),
 
 		None => {
-			let Extra = match EXTRA_PROFILES.iter().find(|Each| Each.0 == Profile) {
-				Some(Each) => Each.1,
+			let Extra =
+				match EXTRA_PROFILES.iter().find(|Each| Each.0 == Profile) {
+					Some(Each) => Each.1,
 
-				None => return Ok(None),
-			};
+					None => return Ok(None),
+				};
 
 			let Preset = Tables
 				.Presets
@@ -535,15 +539,14 @@ pub fn For_Profile(LandRoot:&Path, Profile:&str) -> Type<Option<Route_Row>> {
 		.map(|Each| Each.Preset.clone())
 		.unwrap_or_default();
 
-	let Preset = Tables
-		.Presets
-		.iter()
-		.find(|Each| Each.Name == PresetName)
-		.ok_or_else(|| {
-			Enum::Refused(format!(
-				"{RECORD}: profile {Profile} names unknown preset {PresetName}"
-			))
-		})?;
+	let Preset =
+		Tables.Presets.iter().find(|Each| Each.Name == PresetName).ok_or_else(
+			|| {
+				Enum::Refused(format!(
+					"{RECORD}: profile {Profile} names unknown preset {PresetName}"
+				))
+			},
+		)?;
 
 	Ok(Some(Row_Of(Profile, Preset)))
 }
@@ -598,6 +601,7 @@ pub fn All_Profiles(LandRoot:&Path) -> Type<Vec<Route_Row>> {
 /// sibling.
 fn Resolve_Overlay(
 	Tables:&Tables,
+
 	Overlay:&str,
 ) -> Option<(Option<String>, Option<Route_Row>)> {
 	let Lookup =
