@@ -4,7 +4,7 @@
 //!
 //! - `Struct`: one workbench's feature set: `Description`, `Coverage`,
 //!   `Complexity`, `Polyfills`, `MountainProviders`, `WindServices`,
-//!   `ElectronApis`, `Recommended` and `RecommendedFor`, all optional.
+//!   `ElectronAPIs`, `Recommended` and `RecommendedFor`, all optional.
 //! - `Lookup::Fn(Configuration, Name) -> Option<&Struct>`: the feature set
 //!   `Configuration.Workbench.Features` declares under `Name`, borrowed.
 //! - `MUST NOT` panic on a lookup miss: an absent `Workbench` block, an absent
@@ -91,7 +91,7 @@ pub struct Struct {
 
 	/// Whether the workbench uses Electron APIs.
 	#[serde(rename = "electron_apis")]
-	pub ElectronApis:Option<bool>,
+	pub ElectronAPIs:Option<bool>,
 
 	/// Whether the file recommends the workbench.
 	#[serde(rename = "recommended")]
