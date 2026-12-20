@@ -133,9 +133,8 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 
 	let At_Text = M!(At |> Lossy);
 
-	let Published = Retry(|| {
-		Store::Publish::Fn(Store, "Sky", "Pages", &At_Text, Variant)
-	})?;
+	let Published =
+		Retry(|| Store::Publish::Fn(Store, "Sky", "Pages", &At_Text, Variant))?;
 
 	// Record who produced the pages tree, at which profile, under which lock.
 	let ProductVariant = M!(std::env::var("ProductFlavor") |> Default);

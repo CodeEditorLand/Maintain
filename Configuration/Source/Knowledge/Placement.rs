@@ -62,7 +62,9 @@ fn Locked(Cause:&str) -> bool {
 }
 
 /// Apply the active placement rows; returns `(placed, touched)`.
-fn Apply(Rows:&[Store::Placement::Type]) -> Result<(usize, Vec<String>), String> {
+fn Apply(
+	Rows:&[Store::Placement::Type],
+) -> Result<(usize, Vec<String>), String> {
 	let mut Placed = 0usize;
 
 	let mut Touched:Vec<String> = Vec::new();
@@ -153,7 +155,12 @@ fn Fallback(Store:&Path) -> Result<usize, String> {
 
 		let Digest = Projective::File::Digest_Of(&Touched.join(";"));
 
-		let _ = Store::Reduction::Append(Store, "Placement::Apply", &Digest, &Touched);
+		let _ = Store::Reduction::Append(
+			Store,
+			"Placement::Apply",
+			&Digest,
+			&Touched,
+		);
 
 		Ok(Placed)
 	})();
