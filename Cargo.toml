@@ -47,6 +47,10 @@ name = "Boundary"
 path = "Test/Boundary.rs"
 
 [[test]]
+name = "Variant"
+path = "Test/Build/Variant.rs"
+
+[[test]]
 name = "Capture"
 path = "Test/Identity/Capture.rs"
 

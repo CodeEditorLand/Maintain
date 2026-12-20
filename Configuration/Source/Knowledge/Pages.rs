@@ -4,10 +4,13 @@
 //!
 //! - `Fn(LandRoot, Store, Variant) -> Result<String, String>`: reads the
 //!   `Rest/Tree` digest with `Knowledge::Ask::One`, checks `Store::Poll::Fn`
-//!   readiness, runs `pnpm exec astro build` in `Element/Sky` with
-//!   `NODE_OPTIONS`, `Increment`, `Variant` and optional `MaintainBinary`,
-//!   publishes `Sky/Pages`, records the producer edge, and returns a `pages
-//!   ...` summary.
+//!   readiness, resolves `Variant` through `Build::Variant::Route_Env` into the
+//!   Route record env (`LandRoute` for a Wind route id/preset or the shell's
+//!   representative route, plus the canonical `Variant` for a shell name;
+//!   unknown values refused naming the known shells/routes/presets), runs
+//!   `pnpm exec astro build` in `Element/Sky` with `NODE_OPTIONS`, `Increment`,
+//!   the Route env and optional `MaintainBinary`, publishes `Sky/Pages`,
+//!   records the producer edge, and returns a `pages ...` summary.
 //! - `MUST` refuse an absent `Rest/Tree` artefact (mechanism: `Result` from
 //!   `Ask::One`) and a tree that is not closed (mechanism: `Result`/guard).
 //! - `MUST` refuse a build that cannot run or exits non-zero (mechanism:
@@ -33,6 +36,17 @@ use std::path::Path;
 /// cannot run or exits non-zero, publishing fails, or the producer edge cannot
 /// be recorded.
 pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
+	// Sky consumes the Route record, not a raw variant name: `Route_Env` maps
+	// `--Variant` to `LandRoute` (and the canonical `Variant` for a shell name),
+	// refusing unknown values naming the known shells/routes/presets before any
+	// store or build work starts.
+	let RouteEnv = crate::Build::Variant::Route_Env(Variant)
+		.map_err(|Cause| match Cause {
+			crate::Runtime::Error::Enum::Refused(Message) => Message,
+
+			_ => "Variant resolution failed".to_string(),
+		})?;
+
 	let One = crate::Knowledge::Ask::One(Store, "Rest", "Tree")?;
 
 	let Increment = One.Digest;
@@ -57,8 +71,11 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 	let mut Environment:Vec<(&str, &str)> = vec![
 		("NODE_OPTIONS", "--max-old-space-size=16384"),
 		("Increment", Increment.as_str()),
-		("Variant", Variant),
 	];
+
+	for (Key, Value) in &RouteEnv {
+		Environment.push((Key, Value.as_str()));
+	}
 
 	if !SelfBinary.is_empty() {
 		Environment.push(("MaintainBinary", SelfBinary.as_str()));

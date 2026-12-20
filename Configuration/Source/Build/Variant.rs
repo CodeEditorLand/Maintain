@@ -8,7 +8,16 @@
 //!   and `.env.Land.*` flavor overlays, rejects mutually exclusive overlays,
 //!   and resolves the tier table and flavor digest before any build starts.
 //! - `MUST` accept exactly the ten shell names declared by Sky's
-//!   `Source/Shell/Variants.ts`.
+//!   `Source/Shell/RouteShell.ts` `ShellTable` (the mapping onto Wind's single
+//!   Route manifest); `Route_Of(Shell)` returns that shell's representative
+//!   Wind route id and `Apply_Shell` writes `LandRoute` alongside the canonical
+//!   `Variant`/`Pack`/`Boot`/flags.
+//! - `Route_Env(Name) -> Result<Vec<(&'static str, String)>, String>`: resolves
+//!   a `Pages --Variant` value to the Route record env for Sky's astro build:
+//!   a Wind route id (`R1`..`R43`) or preset becomes `LandRoute=<record>`, a
+//!   shell name becomes `LandRoute=<Route_Of(Shell)>` + `Variant=<canonical>`,
+//!   empty stays empty, and anything else is refused naming the known shells,
+//!   routes and presets.
 //! - `MUST` reject `RustOnly`, `NodeFirst` and `Full` selected together.
 //! - `MUST` print the resolved shell, workbench entry, tier table and flavor
 //!   digest so a build has one auditable answer.
@@ -27,7 +36,7 @@ use std::{
 
 use crate::Runtime::Error::{Enum, Result::Type};
 
-/// The ten shell variants declared by Sky.
+/// The ten shell variants declared by Sky's `Source/Shell/RouteShell.ts` `ShellTable`.
 pub const Shells:&[&str] = &[
 	"Browser",
 	"BrowserProxy",
@@ -40,6 +49,105 @@ pub const Shells:&[&str] = &[
 	"Bundled/Workbench",
 	"Mountain/WebviewHost",
 ];
+
+/// Wind route presets (the `LandRoute` names other than `R1`..`R43`).
+pub const Presets:&[&str] = &[
+	"Server",
+	"Static",
+	"Sidecar",
+	"Bundled",
+	"IPC",
+	"Remote",
+	"Legacy",
+	"Embedded",
+	"Minimal",
+	"Headless",
+	"Worker",
+	"Offline",
+];
+
+/// The representative Wind route id of a shell variant (`RouteShell.ShellTable`).
+pub fn Route_Of(Shell:&str) -> &'static str {
+	match Shell {
+		"Browser" => "R19",
+
+		"BrowserProxy" => "R8",
+
+		"Electron" => "R7",
+
+		"Mountain" => "R3",
+
+		"Node" => "R33",
+
+		"Bundled/Browser" => "R40",
+
+		"Bundled/Electron" => "R7",
+
+		"Bundled/Sessions" => "R40",
+
+		"Bundled/Workbench" => "R30",
+
+		"Mountain/WebviewHost" => "R35",
+
+		_ => "R3",
+	}
+}
+
+/// Canonicalise a Wind route id (`R1`..`R43`) or preset name; `None` when it is neither.
+pub fn Canonical_Route(Name:&str) -> Option<String> {
+	let Trimmed = Name.trim();
+
+	let Lower = Trimmed.to_ascii_lowercase();
+
+	if let Some(Digits) = Lower.strip_prefix('r') {
+		if !Digits.is_empty() && Digits.chars().all(|Each| Each.is_ascii_digit()) {
+			let Number:u32 = Digits.parse().ok()?;
+
+			if (1..=43).contains(&Number) {
+				return Some(format!("R{Number}"));
+			}
+
+			return None;
+		}
+	}
+
+	Presets
+		.iter()
+		.copied()
+		.find(|Each| Each.eq_ignore_ascii_case(Trimmed))
+		.map(str::to_string)
+}
+
+/// Resolve a `Pages --Variant` value to the Route record env for Sky's astro build.
+///
+/// # Errors
+///
+/// Returns `Enum::Refused` when the value is neither empty, a Wind route id
+/// (`R1`..`R43`), a Wind preset, nor one of the ten shell names.
+pub fn Route_Env(Name:&str) -> Type<Vec<(&'static str, String)>> {
+	let Trimmed = Name.trim();
+
+	if Trimmed.is_empty() {
+		return Ok(Vec::new());
+	}
+
+	if let Some(Route) = Canonical_Route(Trimmed) {
+		return Ok(vec![("LandRoute", Route)]);
+	}
+
+	if let Some(Shell) = Find_Shell(Trimmed) {
+		return Ok(vec![
+			("LandRoute", Route_Of(Shell).to_string()),
+			("Variant", Shell.to_string()),
+		]);
+	}
+
+	Err(Enum::Refused(format!(
+		"Unknown Variant '{Trimmed}'. Known variants: {}; routes: R1-R43; presets: {}",
+		Shells.join(", "),
+		Presets.join(", "),
+	)))
+}
 
 /// The flavor overlays that cannot be selected together.
 const Exclusive:&[&str] = &["RustOnly", "NodeFirst", "Full"];
@@ -352,8 +460,8 @@ fn Unquote(Value:&str) -> String {
 	}
 }
 
-/// Apply the shell's workbench flags, pack selection and single `Variant`.
-fn Apply_Shell(Shell:&str, Environment:&mut BTreeMap<String, String>) {
+/// Apply the shell's workbench flags, pack selection, `Variant` and `LandRoute`.
+pub fn Apply_Shell(Shell:&str, Environment:&mut BTreeMap<String, String>) {
 	for Key in [
 		"Browser",
 		"BrowserProxy",
@@ -362,6 +470,7 @@ fn Apply_Shell(Shell:&str, Environment:&mut BTreeMap<String, String>) {
 		"Wind",
 		"Pack",
 		"Boot",
+		"LandRoute",
 	] {
 		Environment.remove(Key);
 	}
@@ -413,6 +522,8 @@ fn Apply_Shell(Shell:&str, Environment:&mut BTreeMap<String, String>) {
 	}
 
 	Environment.insert("Variant".to_string(), Shell.to_string());
+
+	Environment.insert("LandRoute".to_string(), Route_Of(Shell).to_string());
 
 	Environment.insert("Pack".to_string(), Pack.unwrap_or("").to_string());
 
@@ -517,6 +628,11 @@ fn Digest_Of(
 	let mut Canonical = String::new();
 
 	Canonical.push_str(&format!("Variant={Shell}\n"));
+
+	Canonical.push_str(&format!(
+		"LandRoute={}\n",
+		Environment.get("LandRoute").map(String::as_str).unwrap_or("")
+	));
 
 	Canonical.push_str(&format!("Shell={ShellPage}\n"));
 
