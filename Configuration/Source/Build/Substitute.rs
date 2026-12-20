@@ -791,7 +791,10 @@ fn Settle(Context:&Context) -> Result<Outcome, String> {
 	Ok(Outcome {
 		Command:String::from("Substitute::Settle"),
 
-		Digest:Projective::File::Digest_Of(&format!("settle|{}", Context.Service)),
+		Digest:Projective::File::Digest_Of(&format!(
+			"settle|{}",
+			Context.Service
+		)),
 
 		Gate:String::from("Every_Settled_Step_Has_A_Receipt"),
 

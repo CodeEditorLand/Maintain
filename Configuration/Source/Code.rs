@@ -594,7 +594,9 @@ fn Resolve_Flag(Store:&Path, Flag:&str) -> Result<(), String> {
 				 (subscribed={Subscribed}); known flags: {}",
 				Capabilities
 					.iter()
-					.map(|Each| Compositional::Cfg::Capability_Name(&Each.Feature))
+					.map(|Each| {
+						Compositional::Cfg::Capability_Name(&Each.Feature)
+					})
 					.collect::<Vec<_>>()
 					.join(", ")
 			)

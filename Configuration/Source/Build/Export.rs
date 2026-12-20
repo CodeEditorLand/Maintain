@@ -393,7 +393,10 @@ fn Settle(Context:&Context) -> Result<Outcome, String> {
 	Ok(Outcome {
 		Command:String::from("Export::Settle"),
 
-		Digest:Projective::File::Digest_Of(&format!("settle|{}", Context.Profile)),
+		Digest:Projective::File::Digest_Of(&format!(
+			"settle|{}",
+			Context.Profile
+		)),
 
 		Gate:String::from("Every_Settled_Step_Has_A_Receipt"),
 

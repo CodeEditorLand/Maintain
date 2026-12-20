@@ -58,6 +58,7 @@ pub(super) fn Fn(
 
 		MaxSize:Options.MaxSize,
 	};
+
 	let Source = fs::read_to_string(FilePath)?;
 
 	let Script = matches!(

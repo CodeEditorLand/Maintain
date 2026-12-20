@@ -424,7 +424,9 @@ fn Pulse_Watch_Span() -> Result<(), String> {
 
 /// Require the store digest of a string to equal the backplane digest.
 fn Store_Digest() -> Result<(), String> {
-	match Projective::File::Digest_Of("gate") == Compositional::Graph::Digest_Of("gate") {
+	match Projective::File::Digest_Of("gate")
+		== Compositional::Graph::Digest_Of("gate")
+	{
 		true => Ok(()),
 
 		false => {

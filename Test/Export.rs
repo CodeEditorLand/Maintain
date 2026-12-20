@@ -150,7 +150,9 @@ fn run_folds_the_first_two_steps_to_ran() {
 
 	assert_eq!(
 		Resolve.Digest,
-		Projective::File::Digest_Of("Desktop|CommandRelay,Window,DocumentService|"),
+		Projective::File::Digest_Of(
+			"Desktop|CommandRelay,Window,DocumentService|"
+		),
 		"resolve digests the constraint row"
 	);
 
