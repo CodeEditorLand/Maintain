@@ -60,7 +60,7 @@ pub const Presets:&[&str] = &[
 /// (`RouteShell.ShellTable`).
 pub fn Route_Of(Shell:&str) -> &'static str {
 	match Shell {
-		"Browser" => "R19",
+		"Browser" => "R1",
 
 		"BrowserProxy" => "R8",
 

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Route_Of` matches Sky's `Source/Shell/RouteShell.ts` `ShellTable` for all
-//!   ten shell names (Browser R19, BrowserProxy R8, Electron R7, Mountain R3,
+//!   ten shell names (Browser R1, BrowserProxy R8, Electron R7, Mountain R3,
 //!   Node R33, Bundled/Browser R40, Bundled/Electron R7, Bundled/Sessions R40,
 //!   Bundled/Workbench R30, Mountain/WebviewHost R35).
 //! - `Canonical_Route` accepts Wind route ids `R1`..`R43` (case-insensitive)
@@ -57,7 +57,7 @@ use Maintain::{
 #[test]
 fn RouteTableMatchesSkyShellTable() {
 	let Expected = [
-		("Browser", "R19"),
+		("Browser", "R1"),
 		("BrowserProxy", "R8"),
 		("Electron", "R7"),
 		("Mountain", "R3"),
@@ -147,7 +147,7 @@ fn RouteEnvMapsShellsToLandRouteAndCanonicalVariant() {
 	assert_eq!(
 		Browser,
 		vec![
-			("LandRoute", "R19".to_string()),
+			("LandRoute", "R1".to_string()),
 			("Variant", "Browser".to_string()),
 		]
 	);

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Tables` parses the Route record owned by
-//!   `Element/Mountain/Configuration/Source/Route.rs`: 15 `PRESETS`, 35
+//!   `Element/Mountain/Configuration/Source/Route.rs`: 15 `PRESETS`, 37
 //!   `PROFILES`, 13 `OVERLAYS`.
 //! - Every profile declared in `Land/.vscode/land-config.json` is mapped by
 //!   `PROFILES` (none discarded; `oxc-bundle`/`swc-bundle` come from
@@ -19,8 +19,8 @@
 //!   Headless/R33/Node/ExtensionHost; debug-remote ->
 //!   Remote/R12/Mountain/Static; debug-worker -> Worker/R10/Mountain/Static;
 //!   debug-electron -> Electron/R7/Electron/Desktop; debug-browser-bundled ->
-//!   WorkerBrowser/R22/Bundled-Browser/browser/Boot; debug-bundled-all ->
-//!   Bundled/R39/Bundled-Workbench/four packs/Boot; web-browser ->
+//!   WorkerBrowser/R23/Bundled-Browser/browser/Boot; debug-bundled-all ->
+//!   Bundled/R14/Bundled-Workbench/four packs/Boot; web-browser ->
 //!   ServerBrowser/R1/Browser/Server; debug-mountain -> Sidecar/R3.
 //! - `Env_Pairs` carries `LandRoute`, `Variant`, `Pack`, `Boot`, `Product`.
 //! - `For_Overlay` maps `Bundled` to the Bundled preset row and keeps the
@@ -73,7 +73,7 @@ fn ParsesTheSingleRouteRecordTables() {
 	let Tables = Tables(&LandRoot()).expect("the Route record parses");
 
 	assert_eq!(Tables.Presets.len(), 15, "15 presets");
-	assert_eq!(Tables.Profiles.len(), 35, "35 profiles");
+	assert_eq!(Tables.Profiles.len(), 37, "37 profiles (Mountain Route.rs)");
 	assert_eq!(Tables.Overlays.len(), 13, "13 overlays");
 
 	for Preset in &Tables.Presets {
@@ -118,7 +118,9 @@ fn MapsEveryConfiguredProfileAndOverlay() {
 	// the Route record's PROFILES table.
 	let Start = Config.find("\"profiles\"").expect("profiles block");
 
-	let Block = &Config[Start..];
+	let End = Config.find("\"templates\"").expect("templates block");
+
+	let Block = &Config[Start..End];
 
 	let mut ConfigProfiles = 0;
 
@@ -217,7 +219,7 @@ fn MapsRepresentativeRouteProfiles() {
 		(
 			"debug-browser-bundled",
 			"WorkerBrowser",
-			"R22",
+			"R23",
 			"Bundled/Browser",
 			"browser",
 			true,
@@ -226,7 +228,7 @@ fn MapsRepresentativeRouteProfiles() {
 		(
 			"debug-bundled-all",
 			"Bundled",
-			"R39",
+			"R14",
 			"Bundled/Workbench",
 			"electron browser sessions workbench",
 			true,
@@ -278,7 +280,7 @@ fn MapsOverlaysToRowsOrTierOnly() {
 
 	let Row = Bundled.Row.expect("Bundled has a row");
 
-	assert_eq!(Row.LandRoute, "R39");
+	assert_eq!(Row.LandRoute, "R14");
 
 	assert_eq!(Row.Variant, "Bundled/Workbench");
 
@@ -320,7 +322,7 @@ fn MapsOverlaysToRowsOrTierOnly() {
 
 	assert_eq!(
 		ProductionBundled.Row.expect("row").LandRoute,
-		"R39",
+		"R14",
 		"Production.Bundled maps to the Bundled route"
 	);
 

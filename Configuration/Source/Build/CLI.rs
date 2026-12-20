@@ -290,6 +290,15 @@ fn Build(
 			match Store::Constraint::From(&Workbench, &Pairs) {
 				Ok(Row) => Some(Row),
 
+				// Known Store gap (Electron has no destination yet): keep the
+				// profile and its Route row, report the gap, and let the build
+				// take the legacy path instead of refusing the whole profile.
+				Err(Cause) if Cause.contains("has no destination yet") => {
+					println!("constraint gap: {Cause} (Route row still resolved)");
+
+					None
+				},
+
 				Err(Cause) => {
 					return Err(Enum::Refused(format!(
 						"profile {Resolved}: {Cause}"

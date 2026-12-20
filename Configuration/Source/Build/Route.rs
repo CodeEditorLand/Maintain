@@ -365,7 +365,7 @@ pub fn Tables(LandRoot:&Path) -> Type<Tables> {
 /// The representative Wind route id for a Mountain preset.
 pub fn Preset_Wind_Route(Preset:&str) -> &'static str {
 	match Preset {
-		"Bundled" => "R39",
+		"Bundled" => "R14",
 
 		"Electron" => "R7",
 
@@ -393,7 +393,7 @@ pub fn Preset_Wind_Route(Preset:&str) -> &'static str {
 
 		"Worker" => "R10",
 
-		"WorkerBrowser" => "R22",
+		"WorkerBrowser" => "R23",
 
 		_ => "R3",
 	}
