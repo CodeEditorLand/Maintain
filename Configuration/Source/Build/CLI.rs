@@ -186,33 +186,84 @@ fn Build(
 	// Resolve the profile name, following an alias when the file has one.
 	let Resolved = Alias(Name, Config);
 
-	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
-		return Err(Enum::Refused(format!(
-			"Profile '{}' not found. Available profiles: {}",
-			Resolved,
-			Config.Profiles.keys().cloned().collect::<Vec<_>>().join(", ")
-		)));
-	}));
+	// Map the profile onto the single Route record (`Element/Mountain/.../Route.rs`):
+	// every configured profile and every route profile resolves to a
+	// Route/Variant row (LandRoute/Variant/Pack/Boot/Product). A route profile
+	// not declared in `land-config.json` is synthesised from its row.
+	let LandRoot = crate::Runtime::Root::Fn()?;
 
-	// Print the build header.
-	Header(&Resolved, Entry);
+	let Route = crate::Build::Route::For_Profile(&LandRoot, &Resolved)?;
+
+	let Entry:Profile = match (Config.Profiles.get(&Resolved).cloned(), &Route) {
+		(Some(Found), _) => Found,
+
+		(None, Some(Row)) => {
+			let mut Environment:HashMap<String, String> = HashMap::new();
+
+			for (Key, Value) in crate::Build::Route::Env_Pairs(Row) {
+				Environment.insert(Key.to_string(), Value);
+			}
+
+			Profile {
+				Description:Some(format!(
+					"Route profile for preset {} (single Route record)",
+					Row.Preset
+				)),
+
+				Workbench:Some(Row.Variant.clone()),
+
+				Environment:Some(Environment),
+
+				Features:None,
+			}
+		},
+
+		(None, None) => {
+			return Err(Enum::Refused(format!(
+				"Profile '{}' not found. Available profiles: {}; route profiles: {}",
+				Resolved,
+				Config.Profiles.keys().cloned().collect::<Vec<_>>().join(", "),
+				match crate::Build::Route::All_Profiles(&LandRoot) {
+					Ok(Rows) =>
+						Rows.iter().map(|Each| Each.Profile.clone()).collect::<Vec<_>>().join(", "),
+
+					Err(_) => String::new(),
+				}
+			)));
+		},
+	};
+
+	// Print the build header and the Route row.
+	Header(&Resolved, &Entry);
+
+	if let Some(Row) = &Route {
+		println!("Route: {}", crate::Build::Route::Summary(Row));
+	}
 
 	// Resolve the environment with the dual-path merge.
 	let EnvironmentVariables = Dual(
-		Entry,
+		&Entry,
 		Config,
 		Argument.MergeEnvironment,
 		&Argument.EnvironmentOverride,
 	);
 
 	// Apply the explicit flag overrides.
-	let EnvironmentVariables = Overrides(
+	let mut EnvironmentVariables = Overrides(
 		EnvironmentVariables,
 		&Argument.Workbench,
 		&Argument.NodeVersion,
 		&Argument.Environment,
 		&Argument.Dependency,
 	);
+
+	// The Route record is authoritative for the route keys; profile env keeps
+	// its own keys (Bundle/Clean/Compile/tiers).
+	if let Some(Row) = &Route {
+		for (Key, Value) in crate::Build::Route::Env_Pairs(Row) {
+			EnvironmentVariables.insert(Key.to_string(), Value);
+		}
+	}
 
 	// Resolve the constraints the profile asks for when it declares features.
 	// The workbench names the host and the flags decide the constraints; a
@@ -555,7 +606,7 @@ fn Build(
 	// A profile that names the browser product builds the server tree
 	// instead of the Tauri app: the product already exists as `Rest server`,
 	// so this branch selects it and does not implement it.
-	if Web(&Resolved, Entry) {
+	if Web(&Resolved, &Entry) {
 		return Server(&Resolved, &EnvironmentVariables);
 	}
 
@@ -1008,6 +1059,16 @@ fn Resolve(
 	println!("\nResolved Profile:: {}", Resolved.green());
 
 	println!("{}\n", "=".repeat(50));
+
+	// The Route/Variant row from the single Route record, when the profile maps.
+	match crate::Runtime::Root::Fn()
+		.ok()
+		.and_then(|LandRoot| crate::Build::Route::For_Profile(&LandRoot, &Resolved).ok().flatten())
+	{
+		Some(Row) => println!("Route: {}\n", crate::Build::Route::Summary(&Row)),
+
+		None => {},
+	}
 
 	// Profile information.
 	match &Entry.Description {

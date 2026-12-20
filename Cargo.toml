@@ -51,6 +51,10 @@ name = "Variant"
 path = "Test/Build/Variant.rs"
 
 [[test]]
+name = "Route"
+path = "Test/Build/Route.rs"
+
+[[test]]
 name = "Capture"
 path = "Test/Identity/Capture.rs"
 
