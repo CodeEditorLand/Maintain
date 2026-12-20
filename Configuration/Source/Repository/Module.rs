@@ -36,10 +36,12 @@
 //! `Render`, `Order`, `Reconcile`, `URL` and `Branch` are used by `Fn` alone.
 
 use std::{
-	collections::{BTreeSet, VecDeque},
+	collections::VecDeque,
 	fs,
 	path::{Path, PathBuf},
 };
+
+use bbtree::unsync::BBTreeSet;
 
 use Evidential::Word;
 
@@ -256,7 +258,7 @@ fn Reconcile(
 		return Ok((Vec::new(), Vec::new()))
 	));
 
-	let Declared:BTreeSet<String> = Document
+	let Declared:BBTreeSet<String> = Document
 		.Sections
 		.iter()
 		.filter_map(|Each| {

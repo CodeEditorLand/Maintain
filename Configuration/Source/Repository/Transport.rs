@@ -49,7 +49,7 @@ pub mod Promisor {
 	//!   local `remote.<URL>.promisor` section name, sorted and deduplicated.
 	//! - `MUST` include only `Local` configuration entries (mechanism:
 	//!   `Entry.level() != ConfigLevel::Local` -> `continue`).
-	//! - `MUST` return each section name once (mechanism: `BTreeSet`).
+	//! - `MUST` return each section name once (mechanism: `BBTreeSet`).
 	//! - Refuses a config-open or entry-list failure as `Enum::Git` (mechanism:
 	//!   `Result` via `map_err` and `?`).
 	//!
@@ -63,7 +63,7 @@ pub mod Promisor {
 	//! Because: `git remote -v` and libgit2's remote list never show such a
 	//! remote, so reading the local configuration is the only way to see it.
 
-	use std::collections::BTreeSet;
+	use bbtree::unsync::BBTreeSet;
 
 	use crate::Runtime::Error::{Enum, Result::Type};
 
@@ -82,7 +82,7 @@ pub mod Promisor {
 			.entries(None)
 			.map_err(|Cause| Enum::Git(format!("entries: {}", Cause)))?;
 
-		let mut Found:BTreeSet<String> = BTreeSet::new();
+		let mut Found:BBTreeSet<String> = BBTreeSet::new();
 
 		while let Some(Each) = Entries.next() {
 			let Entry = M!(Take_Ok_Or(Each, Found, _, continue));

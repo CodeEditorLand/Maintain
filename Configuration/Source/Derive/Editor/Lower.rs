@@ -60,9 +60,7 @@
 //! and `Scope`'s private methods serve that vocabulary and splitting them
 //! would scatter the refusal rules.
 
-use std::collections::BTreeSet;
-
-use bbtree::unsync::BBTreeMap;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use oxc_ast::ast;
 
 use super::Project::{
@@ -341,7 +339,7 @@ pub fn Block(
 
 	// A binding that a later statement assigns must be mutable in Rust, and
 	// this is the only place that sees the whole block at once.
-	let mut Assigned:BTreeSet<String> = BTreeSet::new();
+	let mut Assigned:BBTreeSet<String> = BBTreeSet::new();
 
 	Assigned_(&Out, &mut Assigned);
 
@@ -359,7 +357,7 @@ pub fn Block(
 }
 
 /// Every name assigned anywhere in one block, including inside `if` arms.
-fn Assigned_(Nodes:&[Instruction], Into:&mut BTreeSet<String>) {
+fn Assigned_(Nodes:&[Instruction], Into:&mut BBTreeSet<String>) {
 	for Each in Nodes {
 		match Each {
 			Instruction::Assign { Name, .. } => {

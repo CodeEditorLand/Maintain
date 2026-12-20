@@ -43,8 +43,6 @@
 //! `Inferred`, `ContainsThis` and `Fingerprint` helpers serve only those
 //! entries, and splitting them would duplicate the type rules.
 
-use std::collections::BTreeSet;
-
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use oxc_ast::ast;
 
@@ -1056,7 +1054,7 @@ fn Attempt(
 					// A parameter the body appends to or assigns is bound
 					// `mut`; the consumer never sees the body, so this is the
 					// only place it can be known.
-					let mut Touched:BTreeSet<String> = BTreeSet::new();
+					let mut Touched:BBTreeSet<String> = BBTreeSet::new();
 
 					Mutated(&Instructions, &mut Touched);
 
@@ -1139,7 +1137,7 @@ fn Attempt(
 /// Used only to decide which parameters need a `mut` binding. The consumer
 /// never sees the body, and a parameter that is never written must not be
 /// declared mutable - a warning the source does not earn.
-fn Mutated(Instructions:&[Instruction], Into:&mut BTreeSet<String>) {
+fn Mutated(Instructions:&[Instruction], Into:&mut BBTreeSet<String>) {
 	for Each in Instructions {
 		match Each {
 			Instruction::Assign { Name, .. } => {

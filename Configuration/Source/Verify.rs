@@ -55,12 +55,9 @@ pub mod Replay {
 	//! Because: a replay that only counts files or compares sizes passes for
 	//! the wrong reasons; direct comparison cannot.
 
-	use std::{
-		collections::BTreeSet,
-		path::{Path, PathBuf},
-	};
+	use std::path::{Path, PathBuf};
 
-	use bbtree::unsync::BBTreeMap;
+	use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 	use crate::{Identity::Digest, Verify::Fault};
 
@@ -109,7 +106,7 @@ pub mod Replay {
 
 		let Right = Collect(B)?;
 
-		let mut Keys:BTreeSet<&String> = BTreeSet::new();
+		let mut Keys:BBTreeSet<&String> = BBTreeSet::new();
 
 		for Each in Left.keys().chain(Right.keys()) {
 			Keys.insert(Each);

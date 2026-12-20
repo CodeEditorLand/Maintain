@@ -479,10 +479,10 @@ pub fn Counts(
 	Source:&str,
 
 	Path:&Path,
-) -> Option<std::collections::BTreeMap<String, usize>> {
+) -> Option<bbtree::unsync::BBTreeMap<String, usize>> {
 	match Text(Source, Path, false, true) {
 		Ok(Report) => {
-			let mut Counts = std::collections::BTreeMap::new();
+			let mut Counts = bbtree::unsync::BBTreeMap::new();
 
 			for Each in &Report.Diagnostics {
 				match Each.Severity.as_str() {

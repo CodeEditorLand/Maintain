@@ -686,16 +686,18 @@ fn Walk(Store:&Path, Rest:&str) -> Result<(), String> {
 			return Hole(Store, Start);
 		}));
 
-	use std::collections::{BTreeSet, VecDeque};
+	use std::collections::VecDeque;
+
+	use bbtree::unsync::BBTreeSet;
 
 	let Known:BBTreeMap<&str, &Store::Schema::Type> =
 		Rows.iter().map(|Each| (Each.Name.as_str(), Each)).collect();
 
-	let mut Seen:BTreeSet<String> = BTreeSet::new();
+	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Edges:Vec<(String, String, String)> = Vec::new();
 
-	let mut Holes:BTreeSet<String> = BTreeSet::new();
+	let mut Holes:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Queue:VecDeque<(String, u8)> = VecDeque::new();
 

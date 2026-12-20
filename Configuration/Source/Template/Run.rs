@@ -73,10 +73,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 		Cards.push(((*Name).to_string(), Card));
 	}
 
-	let Text = Eliminate::Emit::Render(
+	let Text = Eliminate::Emit::Form(
 		&Target,
 		&Index::Fn(&Cards).map_err(Enum::Refused)?,
-		&Eliminate::Options::Struct::Default(),
 		"Maintain Template",
 	)
 	.map_err(|Each| Enum::Refused(Each.to_string()))?;

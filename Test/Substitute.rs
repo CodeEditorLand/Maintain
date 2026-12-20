@@ -59,7 +59,9 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use std::{collections::BTreeMap, path::PathBuf};
+use std::path::PathBuf;
+
+use bbtree::unsync::BBTreeMap;
 
 use Maintain::Build::Substitute;
 
@@ -82,7 +84,7 @@ fn Planned() -> Vec<Store::Step::Type> {
 /// The fixture context handed to the handlers: node and browser/common
 /// consumers for `terminalService@vs/terminal.ts`.
 fn Context() -> Substitute::Context {
-	let mut Consumers = BTreeMap::new();
+	let mut Consumers = BBTreeMap::new();
 
 	Consumers.insert(String::from("node"), 2usize);
 

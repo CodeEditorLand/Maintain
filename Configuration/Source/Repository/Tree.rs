@@ -5,7 +5,7 @@
 //! - `Fn(Root:&Path) -> Type<Vec<Repository::Struct>>`: breadth-first walk of
 //!   the repository owning `Root`, then every initialised submodule it
 //!   declares, then every submodule those declare, up to depth `Cap`.
-//! - `MUST` visit each resolved work tree once (mechanism: `BTreeSet` on
+//! - `MUST` visit each resolved work tree once (mechanism: `BBTreeSet` on
 //!   `Opened.Path`, the canonical work tree).
 //! - `MUST` stop descending past `Cap` (8) levels (mechanism: `if Depth >= Cap
 //!   { continue; }`).
@@ -30,9 +30,11 @@
 //! Implementation detail: `Cap` is used by `Fn` alone.
 
 use std::{
-	collections::{BTreeSet, VecDeque},
+	collections::VecDeque,
 	path::{Path, PathBuf},
 };
+
+use bbtree::unsync::BBTreeSet;
 
 use crate::Runtime::Error::Result::Type;
 
@@ -46,7 +48,7 @@ const Cap:usize = 8;
 /// Returns `Enum::Git` when the root cannot be opened or a repository's
 /// submodule list cannot be read.
 pub fn Fn(Root:&Path) -> Type<Vec<crate::Repository::Struct>> {
-	let mut Seen:BTreeSet<PathBuf> = BTreeSet::new();
+	let mut Seen:BBTreeSet<PathBuf> = BBTreeSet::new();
 
 	let mut Pending:VecDeque<(PathBuf, usize)> = VecDeque::new();
 

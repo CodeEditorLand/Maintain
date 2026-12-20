@@ -29,11 +29,9 @@
 //! Because: the producer must be runnable on its own, twice, with identical
 //! results, and against a mutated fixture as easily as upstream.
 
-use std::{
-	collections::BTreeSet,
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
 
+use bbtree::unsync::BBTreeSet;
 use serde::Serialize;
 
 use super::Editor::{
@@ -300,19 +298,14 @@ pub fn Fn(
 				None => {},
 			}
 
-			Eliminate::Emit::Fn(
-				&OutPath,
-				&Text,
-				&Eliminate::Options::Struct::Default(),
-				"Maintain Derive",
-			)
-			.map(|_| ())
-			.map_err(|Error| {
-				crate::Runtime::Error::Enum::Refused(format!(
-					"Derive: cannot write `{}`: {Error}",
-					OutPath.display()
-				))
-			})?;
+			Eliminate::Emit::Write(&OutPath, &Text, "Maintain Derive")
+				.map(|_| ())
+				.map_err(|Error| {
+					crate::Runtime::Error::Enum::Refused(format!(
+						"Derive: cannot write `{}`: {Error}",
+						OutPath.display()
+					))
+				})?;
 
 			println!("wrote {}", OutPath.display());
 
@@ -432,7 +425,7 @@ fn Record(LandRoot:&Path, Source:&Path) -> String {
 /// fails the consumer's build for a reason unrelated to what was asked for -
 /// which is what a module's unrelated imports produce.
 fn Closure(Primary:&[Type], Known:&[Type]) -> Vec<Type> {
-	let mut Needed:BTreeSet<String> = BTreeSet::new();
+	let mut Needed:BBTreeSet<String> = BBTreeSet::new();
 
 	for Each in Primary {
 		Needed.extend(Named(Each));
@@ -458,7 +451,7 @@ fn Closure(Primary:&[Type], Known:&[Type]) -> Vec<Type> {
 }
 
 /// Every type name one projected type mentions.
-fn Named(Type:&Type) -> BTreeSet<String> {
+fn Named(Type:&Type) -> BBTreeSet<String> {
 	let mut Written:Vec<String> = Vec::new();
 
 	for Each in &Type.Field {

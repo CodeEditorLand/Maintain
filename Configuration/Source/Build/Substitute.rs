@@ -31,7 +31,9 @@
 //! Cohesive mechanism: the handler table, fold and CLI entry point share the
 //! `Procedure/Substitute` plan and refusal format.
 
-use std::{collections::BTreeMap, path::PathBuf};
+use std::path::PathBuf;
+
+use bbtree::unsync::BBTreeMap;
 
 /// One substitution hook handler: a pure function of the run context.
 pub type Handler = fn(&Context) -> Result<Outcome, String>;
@@ -57,7 +59,7 @@ pub struct Context {
 	pub Holes:usize,
 
 	/// Consumer counts by context (node, browser/common, ...).
-	pub Consumers:BTreeMap<String, usize>,
+	pub Consumers:BBTreeMap<String, usize>,
 
 	/// The knowledge store path.
 	pub Knowledge:PathBuf,
@@ -980,7 +982,7 @@ pub fn CLI(
 		))
 	})?;
 
-	let mut Mix:BTreeMap<String, usize> = BTreeMap::new();
+	let mut Mix:BBTreeMap<String, usize> = BBTreeMap::new();
 
 	for One in Consumers.iter().filter(|Each| Each.Service == Service) {
 		*Mix.entry(One.Context.clone()).or_default() += 1;
