@@ -129,6 +129,7 @@ Connective = { workspace = true }
 Compositional = { workspace = true }
 Operational = { workspace = true }
 Constructive = { workspace = true }
+Lower = { workspace = true }
 Projective = { workspace = true }
 Tabular = { workspace = true }
 
