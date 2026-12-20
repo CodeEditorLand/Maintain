@@ -101,11 +101,7 @@ pub fn Fn(Argument:&Struct, Subcommand:Option<Verb>) -> Type<()> {
 }
 
 /// Build one shell variant through the single-name resolution path.
-fn VariantBuild(
-	Argument:&Struct,
-
-	Config:&Configuration::Struct,
-) -> Type<()> {
+fn VariantBuild(Argument:&Struct, Config:&Configuration::Struct) -> Type<()> {
 	let LandRoot = crate::Runtime::Root::Fn()?;
 
 	let Requested = Argument
@@ -129,10 +125,9 @@ fn VariantBuild(
 		Err(Cause) => return Err(Cause),
 	};
 
-	let ProfileName = Argument
-		.Profile
-		.clone()
-		.unwrap_or_else(|| crate::Build::Variant::Default_Profile(&Shell.Variant));
+	let ProfileName = Argument.Profile.clone().unwrap_or_else(|| {
+		crate::Build::Variant::Default_Profile(&Shell.Variant)
+	});
 
 	crate::Build::Variant::Print(&Shell);
 
@@ -147,9 +142,7 @@ fn VariantBuild(
 	Effective.Profile = Some(ProfileName.clone());
 
 	for (Key, Value) in &Shell.Environment {
-		Effective
-			.EnvironmentOverride
-			.push((Key.clone(), Value.clone()));
+		Effective.EnvironmentOverride.push((Key.clone(), Value.clone()));
 	}
 
 	Build(&Effective, &ProfileName, Config, false)

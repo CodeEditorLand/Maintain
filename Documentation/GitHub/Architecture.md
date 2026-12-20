@@ -37,19 +37,19 @@ driven by one exhaustive verb enum, not by shell scripts.
 
 ## Overview 📋
 
-| Component | Description | Implementation |
-| --- | --- | --- |
-| `CLI` | Verb dispatcher | `clap`, one `Verb` enum |
-| `Policy` / `Update` | Resolved policy and dependency updates | `Configuration/Source/Policy.rs`, `Update.rs` |
-| `Repository` | Closed git operations over the whole tree | `Configuration/Source/Repository.rs` |
-| `Format` | Shell, Rust, Prettier, Python, Markdown passes | `Configuration/Source/Format.rs` |
-| `Transfer` | Copy trees or move repositories | `Configuration/Source/Transfer.rs` |
-| `Test` | Cargo test/check wrapper and built-output telemetry scan | `Configuration/Source/Test.rs` |
-| `Codegen` | Product, Identity, Sync, Contract, Reconcile, Tier, SwallowRules generators | `Configuration/Source/Codegen.rs` |
-| `Template` / `Documentation` / `Derive` | Render templates, build/verify rustdoc, project behavioural IR | `Configuration/Source/{Template,Documentation,Derive}.rs` |
-| `Build` / `Run` | Configuration-driven builds and development runs | `Configuration/Source/Build.rs`, `Run.rs` |
-| `Knowledge` | Knowledge store, plans, receipts, reconcile, console | `Configuration/Source/Knowledge.rs` |
-| `Gate` / `Assembly` / `Census` / `Catalogue` | Shared-model gates and tree counts | `Configuration/Source/Gate.rs`, etc. |
+| Component                                    | Description                                                                 | Implementation                                            |
+| -------------------------------------------- | --------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `CLI`                                        | Verb dispatcher                                                             | `clap`, one `Verb` enum                                   |
+| `Policy` / `Update`                          | Resolved policy and dependency updates                                      | `Configuration/Source/Policy.rs`, `Update.rs`             |
+| `Repository`                                 | Closed git operations over the whole tree                                   | `Configuration/Source/Repository.rs`                      |
+| `Format`                                     | Shell, Rust, Prettier, Python, Markdown passes                              | `Configuration/Source/Format.rs`                          |
+| `Transfer`                                   | Copy trees or move repositories                                             | `Configuration/Source/Transfer.rs`                        |
+| `Test`                                       | Cargo test/check wrapper and built-output telemetry scan                    | `Configuration/Source/Test.rs`                            |
+| `Codegen`                                    | Product, Identity, Sync, Contract, Reconcile, Tier, SwallowRules generators | `Configuration/Source/Codegen.rs`                         |
+| `Template` / `Documentation` / `Derive`      | Render templates, build/verify rustdoc, project behavioural IR              | `Configuration/Source/{Template,Documentation,Derive}.rs` |
+| `Build` / `Run`                              | Configuration-driven builds and development runs                            | `Configuration/Source/Build.rs`, `Run.rs`                 |
+| `Knowledge`                                  | Knowledge store, plans, receipts, reconcile, console                        | `Configuration/Source/Knowledge.rs`                       |
+| `Gate` / `Assembly` / `Census` / `Catalogue` | Shared-model gates and tree counts                                          | `Configuration/Source/Gate.rs`, etc.                      |
 
 ---
 
@@ -117,13 +117,13 @@ graph TB
 
 ## Integration Points 🔌
 
-| Connecting Element | Direction | Mechanism | Description |
-| --- | --- | --- | --- |
-| **Mountain** | Build target | `cargo build` | Compiles Mountain in build groups |
-| **Air** | Build target | `cargo build` | Compiles the daemon |
-| **Echo** | Build target | `cargo build` | Compiles the scheduler |
-| **Rest** | Build target | `cargo build` | Builds the Rest compiler binary |
-| **SideCar** | Build target | `cargo build` | Builds the Node sidecar helper |
+| Connecting Element               | Direction     | Mechanism               | Description                                                |
+| -------------------------------- | ------------- | ----------------------- | ---------------------------------------------------------- |
+| **Mountain**                     | Build target  | `cargo build`           | Compiles Mountain in build groups                          |
+| **Air**                          | Build target  | `cargo build`           | Compiles the daemon                                        |
+| **Echo**                         | Build target  | `cargo build`           | Compiles the scheduler                                     |
+| **Rest**                         | Build target  | `cargo build`           | Builds the Rest compiler binary                            |
+| **SideCar**                      | Build target  | `cargo build`           | Builds the Node sidecar helper                             |
 | **Wind / Sky / Cocoon / Worker** | Build trigger | `pnpm` / Maintain verbs | Frontend and host packages built through Maintain profiles |
 
 > [!NOTE]
@@ -136,21 +136,21 @@ graph TB
 
 ## Platform Support 🌐
 
-`TargetArchitecture` supports `aarch64-apple-darwin`,
-`x86_64-apple-darwin`, `x86_64-unknown-linux-gnu`, and
-`x86_64-pc-windows-msvc`; unknown triples report `IsSupported = false`.
+`TargetArchitecture` supports `aarch64-apple-darwin`, `x86_64-apple-darwin`,
+`x86_64-unknown-linux-gnu`, and `x86_64-pc-windows-msvc`; unknown triples report
+`IsSupported = false`.
 
 ---
 
 ## Security 🛡️
 
-| Layer | Mechanism |
-| --- | --- |
-| Deterministic builds | Explicit environment declarations; no implicit tool versions |
-| AST transformation | `Eliminate/Transform/Safe` checks mutation, captures, and single-use |
-| Dry-run mode | `--DryRun` previews changes without writing |
-| Type safety | `toml_edit`, `json5`, and `plist` for structured edits |
-| Read-only Rhai | `get_env` exposes read-only environment access |
+| Layer                | Mechanism                                                            |
+| -------------------- | -------------------------------------------------------------------- |
+| Deterministic builds | Explicit environment declarations; no implicit tool versions         |
+| AST transformation   | `Eliminate/Transform/Safe` checks mutation, captures, and single-use |
+| Dry-run mode         | `--DryRun` previews changes without writing                          |
+| Type safety          | `toml_edit`, `json5`, and `plist` for structured edits               |
+| Read-only Rhai       | `get_env` exposes read-only environment access                       |
 
 ---
 

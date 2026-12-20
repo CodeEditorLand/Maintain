@@ -42,24 +42,24 @@ Maintain's definitions are atomic: one file per subject under
 
 ## Key Modules
 
-| Path | Description |
-| :--- | :--- |
-| `Configuration/Source/CLI/Verb.rs` | One verb enum with explicit command spellings |
-| `Configuration/Source/CLI/Run.rs` | Exhaustive verb dispatch |
-| `Configuration/Source/Policy.rs` | Resolved policy |
-| `Configuration/Source/Update.rs` | Dependency update planning/applying |
-| `Configuration/Source/Repository.rs` | Closed git operation set |
-| `Configuration/Source/Format.rs` | Tree format passes |
-| `Configuration/Source/Transfer.rs` | Tree copy and repository moves |
-| `Configuration/Source/Test.rs` | Cargo test/check wrapper and telemetry scan |
-| `Configuration/Source/Codegen.rs` | Generator dispatch |
-| `Configuration/Source/Template.rs` | Template rendering |
-| `Configuration/Source/Documentation.rs` | Rustdoc render/verify |
-| `Configuration/Source/Derive.rs` | Behavioural IR derivation |
+| Path                                           | Description                                      |
+| :--------------------------------------------- | :----------------------------------------------- |
+| `Configuration/Source/CLI/Verb.rs`             | One verb enum with explicit command spellings    |
+| `Configuration/Source/CLI/Run.rs`              | Exhaustive verb dispatch                         |
+| `Configuration/Source/Policy.rs`               | Resolved policy                                  |
+| `Configuration/Source/Update.rs`               | Dependency update planning/applying              |
+| `Configuration/Source/Repository.rs`           | Closed git operation set                         |
+| `Configuration/Source/Format.rs`               | Tree format passes                               |
+| `Configuration/Source/Transfer.rs`             | Tree copy and repository moves                   |
+| `Configuration/Source/Test.rs`                 | Cargo test/check wrapper and telemetry scan      |
+| `Configuration/Source/Codegen.rs`              | Generator dispatch                               |
+| `Configuration/Source/Template.rs`             | Template rendering                               |
+| `Configuration/Source/Documentation.rs`        | Rustdoc render/verify                            |
+| `Configuration/Source/Derive.rs`               | Behavioural IR derivation                        |
 | `Configuration/Source/Script.rs`, `Release.rs` | Environment/release scripts and version planning |
-| `Configuration/Source/Knowledge.rs` | Knowledge store and reconcile verbs |
-| `Configuration/Source/Build.rs`, `Run.rs` | Configuration-driven build and dev run |
-| `Configuration/Source/Gate.rs` | Shared-model gates |
+| `Configuration/Source/Knowledge.rs`            | Knowledge store and reconcile verbs              |
+| `Configuration/Source/Build.rs`, `Run.rs`      | Configuration-driven build and dev run           |
+| `Configuration/Source/Gate.rs`                 | Shared-model gates                               |
 
 ---
 
@@ -77,10 +77,10 @@ Maintain's definitions are atomic: one file per subject under
 
 ## Scripts and Release
 
-`Script` runs one environment or release script over the tree
-(`Profile`, `Environment`, `Marker`, `Clean`, `Capture`, `Sign`) and can list,
-show, or validate them. `Release` plans or writes the version, its crates, and
-its notes from a `--From`/`--To` range.
+`Script` runs one environment or release script over the tree (`Profile`,
+`Environment`, `Marker`, `Clean`, `Capture`, `Sign`) and can list, show, or
+validate them. `Release` plans or writes the version, its crates, and its notes
+from a `--From`/`--To` range.
 
 Maintain ships no `.sh` scripts. The only shell scripts in the workspace are
 each Element's `prepublishOnly.sh`, which invokes Maintain verbs.
@@ -89,26 +89,26 @@ each Element's `prepublishOnly.sh`, which invokes Maintain verbs.
 
 ## Integration Points
 
-| Connecting Element | Direction | Mechanism | Description |
-| :--- | :--- | :--- | :--- |
-| **Mountain** | Build target | `cargo build` | Native host |
-| **Air** | Build target | `cargo build` | Background daemon |
-| **Echo** | Build target | `cargo build` | Task scheduler |
-| **Rest** | Build target | `cargo build` | Compiler binary |
-| **SideCar** | Build target | `cargo build` | Node sidecar helper |
+| Connecting Element               | Direction     | Mechanism      | Description              |
+| :------------------------------- | :------------ | :------------- | :----------------------- |
+| **Mountain**                     | Build target  | `cargo build`  | Native host              |
+| **Air**                          | Build target  | `cargo build`  | Background daemon        |
+| **Echo**                         | Build target  | `cargo build`  | Task scheduler           |
+| **Rest**                         | Build target  | `cargo build`  | Compiler binary          |
+| **SideCar**                      | Build target  | `cargo build`  | Node sidecar helper      |
 | **Wind / Sky / Cocoon / Worker** | Build trigger | Maintain verbs | Frontend and host builds |
 
 ---
 
 ## Configuration
 
-| Option | CLI Flag | Description |
-| :--- | :--- | :--- |
-| Build profile | `--Profile` | Selects the configuration-driven build profile |
-| Variant | `--Variant` | Selects an Element variant (e.g. Sky pages) |
-| Dry run | `--DryRun` | Preview changes without writing |
-| Check | `--Check` | Verify generated output without rewriting |
-| Scope | `--Only` / `--Ecosystem` | Restrict a pass |
+| Option        | CLI Flag                 | Description                                    |
+| :------------ | :----------------------- | :--------------------------------------------- |
+| Build profile | `--Profile`              | Selects the configuration-driven build profile |
+| Variant       | `--Variant`              | Selects an Element variant (e.g. Sky pages)    |
+| Dry run       | `--DryRun`               | Preview changes without writing                |
+| Check         | `--Check`                | Verify generated output without rewriting      |
+| Scope         | `--Only` / `--Ecosystem` | Restrict a pass                                |
 
 ---
 

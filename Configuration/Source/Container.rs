@@ -12,7 +12,8 @@
 //! ## Limits
 //!
 //! - Does not install docker or pull images.
-//! - Does not start the ConsoleViewer image; `Maintain Console --Run` owns that.
+//! - Does not start the ConsoleViewer image; `Maintain Console --Run` owns
+//!   that.
 
 use std::path::Path;
 

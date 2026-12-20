@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Resolve(&Path, Option<&str>, Option<&str>, Option<&str>) -> Type<Resolution>`:
-//!   accepts one shell variant name (or a `+`-joined flavor expression), maps it
-//!   to its shell page, workbench entry, workbench flags and `.env.Land.*`
-//!   flavor overlays, rejects mutually exclusive overlays, and resolves the
-//!   tier table and flavor digest before any build starts.
+//! - `Resolve(&Path, Option<&str>, Option<&str>, Option<&str>) ->
+//!   Type<Resolution>`: accepts one shell variant name (or a `+`-joined flavor
+//!   expression), maps it to its shell page, workbench entry, workbench flags
+//!   and `.env.Land.*` flavor overlays, rejects mutually exclusive overlays,
+//!   and resolves the tier table and flavor digest before any build starts.
 //! - `MUST` accept exactly the ten shell names declared by Sky's
 //!   `Source/Shell/Variants.ts`.
 //! - `MUST` reject `RustOnly`, `NodeFirst` and `Full` selected together.
@@ -96,7 +96,9 @@ pub fn Resolve(
 	// such as `RustOnly+NodeFirst`. Keep the shell at the default so a conflict
 	// is reported before the build asks for a profile.
 	let (Shell, FlavorSpec) = match (Requested, NamedShell) {
-		(Some(Name), Some(Shell)) => (Shell.to_string(), Flavor.map(str::to_string)),
+		(Some(Name), Some(Shell)) => {
+			(Shell.to_string(), Flavor.map(str::to_string))
+		},
 
 		(Some(Name), None) => {
 			if !Looks_Like_Flavor(Name) {
@@ -112,15 +114,18 @@ pub fn Resolve(
 		(None, _) => ("Mountain".to_string(), Flavor.map(str::to_string)),
 	};
 
-	let mut Selected = match FlavorSpec.as_deref().filter(|Each| !Each.trim().is_empty()) {
-		Some(Spec) => Parse_Flavor(Spec)?,
+	let mut Selected =
+		match FlavorSpec.as_deref().filter(|Each| !Each.trim().is_empty()) {
+			Some(Spec) => Parse_Flavor(Spec)?,
 
-		None => Default_Flavor(&Shell),
-	};
+			None => Default_Flavor(&Shell),
+		};
 
 	// A bundled shell always carries the Bundled overlay, even when an explicit
 	// flavor list was supplied.
-	if Shell.starts_with("Bundled/") && !Selected.iter().any(|Each| Each == "Bundled") {
+	if Shell.starts_with("Bundled/")
+		&& !Selected.iter().any(|Each| Each == "Bundled")
+	{
 		Selected.push("Bundled".to_string());
 	}
 
@@ -128,13 +133,15 @@ pub fn Resolve(
 
 	let Release = Profile.is_some_and(|Name| {
 		let Lower = Name.to_ascii_lowercase();
+
 		Lower.contains("release") || Lower.contains("production")
 	});
 
-	let Base = crate::Codegen::Product::Environment::WithProduction(LandRoot, Release)?;
+	let Base = crate::Codegen::Product::Environment::WithProduction(
+		LandRoot, Release,
+	)?;
 
-	let mut Environment:BTreeMap<String, String> =
-		Base.into_iter().collect();
+	let mut Environment:BTreeMap<String, String> = Base.into_iter().collect();
 
 	for Name in &Selected {
 		Apply_Overlay(LandRoot, Name, &mut Environment)?;
@@ -152,10 +159,8 @@ pub fn Resolve(
 
 	let Shell_Page = Shell_Page(&Shell);
 
-	let ProductFlavor = Environment
-		.get("ProductFlavor")
-		.cloned()
-		.unwrap_or_default();
+	let ProductFlavor =
+		Environment.get("ProductFlavor").cloned().unwrap_or_default();
 
 	let Digest = Digest_Of(
 		&Shell,
@@ -215,18 +220,14 @@ pub fn Default_Profile(Shell:&str) -> String {
 
 /// Find a shell name case-insensitively.
 fn Find_Shell(Name:&str) -> Option<&'static str> {
-	Shells
-		.iter()
-		.copied()
-		.find(|Each| Each.eq_ignore_ascii_case(Name))
+	Shells.iter().copied().find(|Each| Each.eq_ignore_ascii_case(Name))
 }
 
 /// Whether a requested value names a known flavor overlay.
 fn Looks_Like_Flavor(Name:&str) -> bool {
-	Name.split(['+', ','])
-		.map(str::trim)
-		.filter(|Each| !Each.is_empty())
-		.all(|Each| Flavors.iter().any(|Known| Known.eq_ignore_ascii_case(Each)))
+	Name.split(['+', ',']).map(str::trim).filter(|Each| !Each.is_empty()).all(
+		|Each| Flavors.iter().any(|Known| Known.eq_ignore_ascii_case(Each)),
+	)
 }
 
 /// Parse a `+` or `,` separated flavor expression into canonical names.
@@ -268,9 +269,7 @@ fn Default_Flavor(Shell:&str) -> Vec<String> {
 
 		"Electron" => vec!["Full".to_string()],
 
-		"Bundled/Browser"
-		| "Bundled/Electron"
-		| "Bundled/Sessions"
+		"Bundled/Browser" | "Bundled/Electron" | "Bundled/Sessions"
 		| "Bundled/Workbench" => {
 			vec!["Full".to_string(), "Bundled".to_string()]
 		},
@@ -415,10 +414,7 @@ fn Apply_Shell(Shell:&str, Environment:&mut BTreeMap<String, String>) {
 
 	Environment.insert("Variant".to_string(), Shell.to_string());
 
-	Environment.insert(
-		"Pack".to_string(),
-		Pack.unwrap_or("").to_string(),
-	);
+	Environment.insert("Pack".to_string(), Pack.unwrap_or("").to_string());
 
 	Environment.insert(
 		"Boot".to_string(),
@@ -435,7 +431,9 @@ fn Workbench_Entry(Shell:&str) -> String {
 	let Relative = match Shell {
 		"Browser" => "Element/Sky/Source/Workbench/Browser.astro",
 
-		"BrowserProxy" => "Element/Sky/Source/Workbench/BrowserProxy/Layout.astro",
+		"BrowserProxy" => {
+			"Element/Sky/Source/Workbench/BrowserProxy/Layout.astro"
+		},
 
 		"Electron" => "Element/Sky/Source/Workbench/Electron/Layout.astro",
 

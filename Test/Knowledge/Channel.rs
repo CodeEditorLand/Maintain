@@ -14,8 +14,7 @@
 //!
 //! - Reads the pinned Common and Mountain sources; it does not prove every
 //!   event is covered.
-//! - Asserts one exact variant/wire pair and one call pair, not the full
-//!   table.
+//! - Asserts one exact variant/wire pair and one call pair, not the full table.
 //! - Does not assert the Sky bridge relay: the SkyBridge relay table is no
 //!   longer a CI/test gate (the source stays).
 //!
