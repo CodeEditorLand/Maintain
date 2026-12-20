@@ -38,7 +38,6 @@ pub mod Refusal;
 /// Everything one update run decided, in the order it decided it.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// Which authority the plan was built under.
 	pub Mode:Mode::Enum,
 

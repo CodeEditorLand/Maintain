@@ -39,15 +39,12 @@ const Skip:&[&str] = &["Target", "node_modules", ".git", "Dependency"];
 
 /// Collect every `.sh` under the owned trees.
 fn Scripts(LandRoot:&Path) -> Vec<std::path::PathBuf> {
-
 	let mut Out = Vec::new();
 
 	for Root in ["Element", "Substrate"] {
 		Out.extend(Hosted::Walk::Files_Any_Skipping(
 			&LandRoot.join(Root),
-
 			&["sh"],
-
 			Skip,
 		));
 	}
@@ -59,7 +56,6 @@ fn Scripts(LandRoot:&Path) -> Vec<std::path::PathBuf> {
 
 /// Every `.sh` filename must be in the allowlist.
 fn Allowlist(LandRoot:&Path) -> Result<(), String> {
-
 	let mut Offending = Vec::new();
 
 	for Script in Scripts(LandRoot) {
@@ -77,7 +73,6 @@ fn Allowlist(LandRoot:&Path) -> Result<(), String> {
 		false => {
 			Err(format!(
 				"only Run.sh and prepublishOnly.sh are allowed: {}",
-
 				Offending.join(", ")
 			))
 		},
@@ -86,7 +81,6 @@ fn Allowlist(LandRoot:&Path) -> Result<(), String> {
 
 /// Every `.sh` must start with the bash shebang.
 fn Shebang_Check(LandRoot:&Path) -> Result<(), String> {
-
 	let mut Offending = Vec::new();
 
 	for Script in Scripts(LandRoot) {
@@ -106,7 +100,6 @@ fn Shebang_Check(LandRoot:&Path) -> Result<(), String> {
 		false => {
 			Err(format!(
 				"every .sh must start with `{Shebang}`: {}",
-
 				Offending.join(", ")
 			))
 		},
@@ -115,7 +108,6 @@ fn Shebang_Check(LandRoot:&Path) -> Result<(), String> {
 
 /// Every package.json script naming a `.sh` must invoke it with `bash`.
 fn Invocation(LandRoot:&Path) -> Result<(), String> {
-
 	let mut Offending = Vec::new();
 
 	for Entry in Hosted::Walk::Entries(&LandRoot.join("Element")) {
@@ -137,7 +129,6 @@ fn Invocation(LandRoot:&Path) -> Result<(), String> {
 
 		let Some(Scripts) =
 			Value.get("scripts").and_then(|Each| Each.as_object())
-
 		else {
 			continue;
 		};
@@ -154,7 +145,6 @@ fn Invocation(LandRoot:&Path) -> Result<(), String> {
 			if !Command.trim_start().starts_with("bash ") {
 				Offending.push(format!(
 					"{} scripts.{Key}: `{Command}`",
-
 					Entry.display()
 				));
 			}
@@ -167,7 +157,6 @@ fn Invocation(LandRoot:&Path) -> Result<(), String> {
 		false => {
 			Err(format!(
 				"package.json .sh invocations must use bash: {}",
-
 				Offending.join(", ")
 			))
 		},
@@ -176,12 +165,9 @@ fn Invocation(LandRoot:&Path) -> Result<(), String> {
 
 /// Run the shell decision gates for one Land root.
 pub fn Fn(LandRoot:&Path) -> Vec<Outcome> {
-
 	vec![
 		Outcome::New("ShellAllowlist", Allowlist(LandRoot)),
-
 		Outcome::New("ShellShebang", Shebang_Check(LandRoot)),
-
 		Outcome::New("ShellInvocation", Invocation(LandRoot)),
 	]
 }

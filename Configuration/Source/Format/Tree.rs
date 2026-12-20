@@ -52,47 +52,26 @@ use crate::{
 /// The directory names the walk never enters, at any depth.
 const Prune:[&str; 22] = [
 	"node_modules",
-
 	".git",
-
 	"Target",
-
 	"target",
-
 	"Archive",
-
 	"dist",
-
 	"bin",
-
 	"Generated",
-
 	".generated",
-
 	"gen",
-
 	".turbo",
-
 	".astro",
-
 	".next",
-
 	".swc",
-
 	".parcel-cache",
-
 	".eslintcache",
-
 	".cache",
-
 	".fingerprint",
-
 	"incremental",
-
 	"deps",
-
 	"NODE",
-
 	"tauri.conf.json",
 ];
 
@@ -104,17 +83,13 @@ const Prune:[&str; 22] = [
 /// so it is listed as a one-segment suffix.
 const Suffix:[&[&str]; 4] = [
 	&["Documentation", "Rust", "doc"],
-
 	&["Documentation", "Rust", "debug"],
-
 	&["Documentation", "Rust", "release"],
-
 	&["tauri-codegen-assets"],
 ];
 
 /// Every file of the tree rooted at `LandRoot`, with its pass, by path.
 pub fn Fn(LandRoot:&Path) -> Type<Vec<Target::Struct>> {
-
 	let Base = LandRoot.to_path_buf();
 
 	let mut Request = Request::Fn(Base.clone());
@@ -128,12 +103,10 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Target::Struct>> {
 
 	let Walk = Crawl::Fn(
 		&Request,
-
 		// `Keep` is asked about the file as well as the directory: a file
 		// named `bin` or `target` is as much a build artefact as a directory
 		// is.
 		|Entry:&Entry| Keep(&Base, Entry.Path),
-
 		|Entry:&Entry| Entry.File && Keep(&Base, Entry.Path),
 	);
 
@@ -142,7 +115,6 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Target::Struct>> {
 	// below keeps a Markdown file's two passes in the order they were pushed.
 	let PerFile:Vec<Vec<Target::Struct>> = crate::Runtime::Pool::Fn(
 		&Walk.Paths,
-
 		|At:&std::path::PathBuf| -> Type<Vec<Target::Struct>> {
 			let mut Out:Vec<Target::Struct> = Vec::new();
 
@@ -167,7 +139,6 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Target::Struct>> {
 							match (At)
 								.extension()
 								.and_then(|Each| Each.to_str())
-
 							{
 								Some("md") | Some("markdown") => {
 									Out.push(Target::Struct {
@@ -205,7 +176,6 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Target::Struct>> {
 
 /// Whether the walk may enter and record `At`.
 fn Keep(Base:&Path, At:&Path) -> bool {
-
 	let Rest = M!(Take_Ok_Or(At.strip_prefix(Base), Rest, _, return true));
 
 	let Parts:Vec<String> = Rest
@@ -240,7 +210,6 @@ fn Keep(Base:&Path, At:&Path) -> bool {
 
 /// Whether `Parts` ends with one of the generated suffixes.
 fn Suffixed(Parts:&[String]) -> bool {
-
 	for Each in Suffix {
 		if Parts.len() < Each.len() {
 			continue;
@@ -270,7 +239,6 @@ fn Suffixed(Parts:&[String]) -> bool {
 /// path that continues past the second is inside it. A file sitting at the
 /// second segment itself is still the repository's own, so it is kept.
 fn Vendored(Parts:&[String]) -> bool {
-
 	let mut Seen = 0usize;
 
 	for (Index, Name) in Parts.iter().enumerate() {

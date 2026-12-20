@@ -34,22 +34,18 @@ mod Registry;
 mod Tauri;
 
 use Cfg::EmitCfgFlags;
-
 use Environment::PrewarmEnvironment;
-
 use Model::{
 	EmitEditorModel,
 	EmitTrackModel,
 	VerifyClaims,
 	VerifyProtocolAuthority,
 };
-
 use Registry::{
 	EmitRouteRegistration,
 	SettleExpandedRegistries,
 	SettleRegistries,
 };
-
 use Tauri::{Configure_Tauri, Ensure_Extensions_Manifest};
 
 /// The source-tree directory the generated tables are written to.
@@ -68,7 +64,6 @@ pub(super) fn Out(
 
 	Text:&str,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	Eliminate::Emit::Write(&Generated().join(File), Text, "Mountain Build")
 		.map(|_| ())
 		.map_err(|Each| -> Box<dyn std::error::Error> {
@@ -83,7 +78,6 @@ pub(super) fn Out(
 /// Returns the failing stage's message when any emitter, directive emission or
 /// manifest check fails.
 pub fn Fn(Root:&Path, IsDev:bool) -> Result<(), String> {
-
 	let Original = std::env::current_dir().map_err(|Each| Each.to_string())?;
 
 	let Absolute = match Root.is_absolute() {
@@ -105,7 +99,6 @@ pub fn Fn(Root:&Path, IsDev:bool) -> Result<(), String> {
 
 /// The pipeline body, run from the Mountain root.
 fn Run(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
-
 	if std::env::var("CARGO_FEATURE_WATER_GENERATED").is_ok() {
 		let Generated =
 			std::env::current_dir()?.join("Configuration").join("Generated");
@@ -142,9 +135,7 @@ fn Run(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
 
 	Compositional::Environment::Emit_Tiers(
 		&mut Directives,
-
 		&Environment,
-
 		&Compositional::Environment::Declared_Features(std::path::Path::new(
 			"Cargo.toml",
 		)),

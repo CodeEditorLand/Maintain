@@ -39,7 +39,6 @@ use std::path::{Path, PathBuf};
 /// must equal `Value`; a bare name means that environment variable must be set
 /// and non-empty.
 fn Active(Regime:&str) -> bool {
-
 	if Regime.is_empty() {
 		return true;
 	}
@@ -57,11 +56,8 @@ fn Active(Regime:&str) -> bool {
 
 /// Whether a store error is the redb file-lock refusal.
 fn Locked(Cause:&str) -> bool {
-
 	Cause.contains("Database already open")
-
 		|| Cause.contains("Cannot acquire lock")
-
 		|| Cause.to_lowercase().contains("lock")
 }
 
@@ -69,7 +65,6 @@ fn Locked(Cause:&str) -> bool {
 fn Apply(
 	Rows:&[Store::Placement::Type],
 ) -> Result<(usize, Vec<String>), String> {
-
 	let mut Placed = 0usize;
 
 	let mut Touched:Vec<String> = Vec::new();
@@ -86,9 +81,7 @@ fn Apply(
 		if !From.is_file() {
 			return Err(format!(
 				"placement `{}`: source {} does not exist",
-
 				Each.Id,
-
 				From.display()
 			));
 		}
@@ -97,9 +90,7 @@ fn Apply(
 			std::fs::create_dir_all(Parent).map_err(|Cause| {
 				format!(
 					"placement `{}`: cannot create {}: {Cause}",
-
 					Each.Id,
-
 					Parent.display()
 				)
 			})?;
@@ -108,11 +99,8 @@ fn Apply(
 		std::fs::copy(From, To).map_err(|Cause| {
 			format!(
 				"placement `{}`: cannot copy {} -> {}: {Cause}",
-
 				Each.Id,
-
 				From.display(),
-
 				To.display()
 			)
 		})?;
@@ -128,15 +116,12 @@ fn Apply(
 /// Copy the store to a sibling snapshot path so it can be read while another
 /// process holds the write lock; returns the snapshot path.
 fn Snapshot(Store:&Path) -> Result<PathBuf, String> {
-
 	let Name = format!(
 		".{}.place-{}.snapshot",
-
 		Store
 			.file_name()
 			.map(|Each| Each.to_string_lossy().into_owned())
 			.unwrap_or_else(|| "store".to_string()),
-
 		std::process::id()
 	);
 
@@ -145,9 +130,7 @@ fn Snapshot(Store:&Path) -> Result<PathBuf, String> {
 	std::fs::copy(Store, &At).map_err(|Cause| {
 		format!(
 			"placement: cannot snapshot {} to {}: {Cause}",
-
 			Store.display(),
-
 			At.display()
 		)
 	})?;
@@ -159,7 +142,6 @@ fn Snapshot(Store:&Path) -> Result<PathBuf, String> {
 /// locked by another process (e.g. `Rest Server`). Journal append is
 /// best-effort; the snapshot is always removed.
 fn Fallback(Store:&Path) -> Result<usize, String> {
-
 	let Snapshot = Snapshot(Store)?;
 
 	let Result = (|| {
@@ -175,11 +157,8 @@ fn Fallback(Store:&Path) -> Result<usize, String> {
 
 		let _ = Store::Reduction::Append(
 			Store,
-
 			"Placement::Apply",
-
 			&Digest,
-
 			&Touched,
 		);
 
@@ -200,7 +179,6 @@ fn Fallback(Store:&Path) -> Result<usize, String> {
 /// by another process), a source is missing, or a parent directory or copy
 /// cannot be created or written.
 pub fn Fn(Store:&Path) -> Result<usize, String> {
-
 	match Store::Family::Txn(Store, || {
 		let mut Rows = Store::Placement::Read(Store)?;
 

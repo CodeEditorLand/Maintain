@@ -34,7 +34,6 @@ use std::path::PathBuf;
 /// The product document as text and as parsed data.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// The absolute path of the file.
 	pub Path:PathBuf,
 

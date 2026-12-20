@@ -25,6 +25,5 @@ pub fn Fn(
 
 	Input:super::Input::Struct,
 ) -> crate::Identity::Digest::Type {
-
 	crate::Identity::Fingerprint::Fn(Input.Record(Database))
 }

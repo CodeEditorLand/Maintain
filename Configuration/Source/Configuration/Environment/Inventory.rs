@@ -24,7 +24,6 @@ use serde::Deserialize;
 /// The environment variables the build knows, by layer.
 #[derive(Debug, Deserialize, Clone)]
 pub struct Struct {
-
 	/// The build flag variables.
 	#[serde(rename = "build_flags")]
 	pub BuildFlags:Option<HashMap<String, super::Info::Struct>>,

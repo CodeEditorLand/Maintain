@@ -74,7 +74,6 @@ pub mod Snapshot;
 /// declaration moves every published vector.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// The schema this record was written against.
 	pub Schema:Schema::Type,
 

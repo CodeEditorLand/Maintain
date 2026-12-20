@@ -62,7 +62,6 @@ use crate::{
 /// write, settle, receipt, junction or child build fails; `Enum::Command` when
 /// the current directory or child process cannot be resolved.
 pub fn Fn(Argument:&Struct, Subcommand:Option<Verb>) -> Type<()> {
-
 	let ConfigPath = Argument
 		.Config
 		.clone()
@@ -95,7 +94,6 @@ pub fn Fn(Argument:&Struct, Subcommand:Option<Verb>) -> Type<()> {
 	Err(Enum::Refused(
 		concat!(
 			"No command specified. Use --Profile <name> to build or ",
-
 			"--help for usage."
 		)
 		.to_string(),
@@ -104,7 +102,6 @@ pub fn Fn(Argument:&Struct, Subcommand:Option<Verb>) -> Type<()> {
 
 /// Build one shell variant through the single-name resolution path.
 fn VariantBuild(Argument:&Struct, Config:&Configuration::Struct) -> Type<()> {
-
 	let LandRoot = crate::Runtime::Root::Fn()?;
 
 	let Requested = Argument
@@ -115,11 +112,8 @@ fn VariantBuild(Argument:&Struct, Config:&Configuration::Struct) -> Type<()> {
 
 	let Shell = match crate::Build::Variant::Resolve(
 		&LandRoot,
-
 		Some(Requested),
-
 		Argument.Flavor.as_deref(),
-
 		Argument.Profile.as_deref(),
 	) {
 		Ok(Resolution) => Resolution,
@@ -162,7 +156,6 @@ fn Dispatch(
 
 	Config:&Configuration::Struct,
 ) -> Type<()> {
-
 	match Command {
 		Verb::Build { Profile, DryRun } => {
 			Build(Argument, Profile, Config, *DryRun)
@@ -190,7 +183,6 @@ fn Build(
 
 	DryRun:bool,
 ) -> Type<()> {
-
 	// Resolve the profile name, following an alias when the file has one.
 	let Resolved = Alias(Name, Config);
 
@@ -204,7 +196,6 @@ fn Build(
 	let Route = crate::Build::Route::For_Profile(&LandRoot, &Resolved)?;
 
 	let Entry:Profile = match (Config.Profiles.get(&Resolved).cloned(), &Route)
-
 	{
 		(Some(Found), _) => Found,
 
@@ -218,7 +209,6 @@ fn Build(
 			Profile {
 				Description:Some(format!(
 					"Route profile for preset {} (single Route record)",
-
 					Row.Preset
 				)),
 
@@ -233,11 +223,8 @@ fn Build(
 		(None, None) => {
 			return Err(Enum::Refused(format!(
 				"Profile '{}' not found. Available profiles: {}; route profiles: {}",
-
 				Resolved,
-
 				Config.Profiles.keys().cloned().collect::<Vec<_>>().join(", "),
-
 				match crate::Build::Route::All_Profiles(&LandRoot) {
 					Ok(Rows) =>
 						Rows.iter()
@@ -261,24 +248,17 @@ fn Build(
 	// Resolve the environment with the dual-path merge.
 	let EnvironmentVariables = Dual(
 		&Entry,
-
 		Config,
-
 		Argument.MergeEnvironment,
-
 		&Argument.EnvironmentOverride,
 	);
 
 	// Apply the explicit flag overrides.
 	let mut EnvironmentVariables = Overrides(
 		EnvironmentVariables,
-
 		&Argument.Workbench,
-
 		&Argument.NodeVersion,
-
 		&Argument.Environment,
-
 		&Argument.Dependency,
 	);
 
@@ -344,19 +324,14 @@ fn Build(
 
 			println!(
 				"constraint Host={} Required=[{}] Forbidden=[{}]",
-
 				Row.Host,
-
 				Required.join(", "),
-
 				Forbidden.join(", ")
 			);
 
 			match Store::Selection::Derive(
 				&Row,
-
 				&Store::Composition::Defaults(),
-
 				&Store::Capability::Defaults(),
 			) {
 				Ok(Selection) => {
@@ -365,46 +340,34 @@ fn Build(
 					match Store::Port::Defaults()
 						.into_iter()
 						.find(|Each| Each.Id == "Procedure/Export")
-
 					{
 						Some(ExportPort) => {
 							let Input = Projective::File::Digest_Of(&format!(
 								"{}|{}|{}",
-
 								Row.Host,
-
 								Row.Required.join(","),
-
 								Selection.Composition
 							));
 
 							match Store::Procedure::Plan(
 								&ExportPort,
-
 								&Resolved,
-
 								&Input,
 							) {
 								Ok(Steps) => {
 									println!(
 										"export plan {}",
-
 										Store::Procedure::Plan_Digest(&Steps)
 									);
 
 									for (Index, Step) in
 										Steps.iter().enumerate()
-
 									{
 										println!(
 											"export step {}/{} {} digest={}",
-
 											Index + 1,
-
 											Steps.len(),
-
 											Step.Id,
-
 											&Step.Digest[..12]
 										);
 									}
@@ -495,9 +458,7 @@ fn Build(
 
 			let Selection = Store::Selection::Derive(
 				Row,
-
 				&Store::Composition::Defaults(),
-
 				&Store::Capability::Defaults(),
 			)
 			.map_err(|Cause| {
@@ -518,11 +479,8 @@ fn Build(
 
 			let Input = Projective::File::Digest_Of(&format!(
 				"{}|{}|{}",
-
 				Row.Host,
-
 				Row.Required.join(","),
-
 				Selection.Composition
 			));
 
@@ -583,9 +541,7 @@ fn Build(
 				Ok(()) => {
 					let Receipt_Id = format!(
 						"{}-{}",
-
 						Resolved,
-
 						&Store::Procedure::Plan_Digest(&Steps)[..12]
 					);
 
@@ -625,11 +581,8 @@ fn Build(
 
 						Store::Reduction::Append(
 							&Knowledge,
-
 							"Procedure/Export",
-
 							&Receipt.Output,
-
 							&[],
 						)
 						.map_err(|Cause| {
@@ -682,7 +635,6 @@ fn Build(
 
 /// List every profile the configuration declares.
 fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
-
 	println!("\nLand Build System - Available Profiles");
 
 	println!("{}\n", "=".repeat(50));
@@ -699,9 +651,7 @@ fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
 		.iter()
 		.filter(|(Key, _)| {
 			Key.starts_with("production")
-
 				|| Key.starts_with("release")
-
 				|| Key.starts_with("web")
 		})
 		.collect();
@@ -711,9 +661,7 @@ fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
 		.iter()
 		.filter(|(Key, _)| {
 			Key.contains("bundler")
-
 				|| Key.contains("swc")
-
 				|| Key.contains("oxc")
 		})
 		.collect();
@@ -747,11 +695,8 @@ fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
 
 		println!(
 			"  {:<20} - {}{}",
-
 			Name.green(),
-
 			Entry.Description.as_deref().unwrap_or("No description"),
-
 			Marker.bright_magenta()
 		);
 
@@ -775,11 +720,8 @@ fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
 
 						println!(
 							"    {:>20} {} = {}",
-
 							Feature.cyan(),
-
 							Status,
-
 							Enabled
 						);
 					}
@@ -796,9 +738,7 @@ fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
 	for (Name, Entry) in &ReleaseProfiles {
 		println!(
 			"  {:<20} - {}",
-
 			Name.green(),
-
 			Entry.Description.as_deref().unwrap_or("No description")
 		);
 
@@ -823,9 +763,7 @@ fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
 			for (Name, Entry) in &BundlerProfiles {
 				println!(
 					"  {:<20} - {}",
-
 					Name.green(),
-
 					Entry.Description.as_deref().unwrap_or("No description")
 				);
 			}
@@ -858,13 +796,11 @@ fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
 
 /// Show the details of one profile.
 fn Show(Name:&str, Config:&Configuration::Struct) -> Type<()> {
-
 	let Resolved = Alias(Name, Config);
 
 	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
 		return Err(Enum::Refused(format!(
 			"Profile '{}' not found.",
-
 			Resolved
 		)));
 	}));
@@ -962,7 +898,6 @@ fn Show(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 
 /// Print the feature set of one workbench.
 fn PrintWorkbench(Found:&crate::Configuration::Workbench::Feature::Struct) {
-
 	match &Found.Coverage {
 		Some(Coverage) => {
 			println!("  Coverage: {}", Coverage);
@@ -1006,13 +941,11 @@ fn PrintWorkbench(Found:&crate::Configuration::Workbench::Feature::Struct) {
 
 /// Validate one profile's configuration.
 fn Validate(Name:&str, Config:&Configuration::Struct) -> Type<()> {
-
 	let Resolved = Alias(Name, Config);
 
 	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
 		return Err(Enum::Refused(format!(
 			"Profile '{}' not found.",
-
 			Resolved
 		)));
 	}));
@@ -1046,12 +979,9 @@ fn Validate(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 									Issues.push(format!(
 										concat!(
 											"Workbench '{}' not ",
-
 											"defined in workbench ",
-
 											"configuration"
 										),
-
 										Workbench
 									));
 								},
@@ -1097,7 +1027,6 @@ fn Validate(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 				false => {
 					println!(
 						"\n{} Warnings:",
-
 						Warnings.len().to_string().yellow()
 					);
 
@@ -1134,13 +1063,11 @@ fn Resolve(
 
 	_Format:Option<String>,
 ) -> Type<()> {
-
 	let Resolved = Alias(Name, Config);
 
 	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
 		return Err(Enum::Refused(format!(
 			"Profile '{}' not found.",
-
 			Resolved
 		)));
 	}));
@@ -1217,7 +1144,6 @@ fn Resolve(
 
 /// Print the header of one build.
 fn Header(Name:&str, Entry:&Profile) {
-
 	println!("\n========================================");
 
 	println!("Land Build: {}", Name);
@@ -1243,7 +1169,6 @@ fn Header(Name:&str, Entry:&Profile) {
 
 /// Print a resolved environment map.
 fn Print(EnvironmentVariables:&HashMap<String, String>) {
-
 	println!("\nResolved Environment:");
 
 	let mut SortedEnvironment:Vec<_> = EnvironmentVariables.iter().collect();
@@ -1263,7 +1188,6 @@ fn Print(EnvironmentVariables:&HashMap<String, String>) {
 
 /// Resolve a profile name, following an alias when the file has one.
 fn Alias(Name:&str, Config:&Configuration::Struct) -> String {
-
 	match &Config.CLI {
 		Some(CLIConfig) => {
 			match CLIConfig.ProfileAliases.get(Name) {
@@ -1283,14 +1207,10 @@ fn Alias(Name:&str, Config:&Configuration::Struct) -> String {
 
 /// The build command a profile kind runs.
 fn Command(Name:&str, Config:&Configuration::Struct) -> String {
-
 	// Determine the command from the profile kind.
 	let CommandKey = if Name.starts_with("production")
-
 		|| Name.starts_with("release")
-
 		|| Name.starts_with("web")
-
 	{
 		"production"
 	} else {
@@ -1335,7 +1255,6 @@ fn Dual(
 
 	Overrides:&[(String, String)],
 ) -> HashMap<String, String> {
-
 	let mut Environment = HashMap::new();
 
 	// The compiler every profile uses unless a later layer says otherwise.
@@ -1395,14 +1314,12 @@ fn Dual(
 
 /// Whether a variable belongs to the build system.
 fn Relevant(Key:&str) -> bool {
-
 	if crate::Run::Environment::Workbench::Names.contains(&Key) {
 		return true;
 	}
 
 	matches!(
 		Key,
-
 		"Bundle"
 			| "CargoFeatures"
 			| "Clean"
@@ -1435,7 +1352,6 @@ fn Overrides(
 
 	Dependency:&Option<String>,
 ) -> HashMap<String, String> {
-
 	match Workbench {
 		Some(Chosen) => {
 			// Clear every workbench flag, then set the chosen one.
@@ -1485,7 +1401,6 @@ fn Overrides(
 /// (workbench `Browser` with `tauri_ipc` and `mountain_providers` off) is
 /// the same product.
 fn Web(Name:&str, Entry:&Profile) -> bool {
-
 	if Name == "web-browser" {
 		return true;
 	}
@@ -1494,7 +1409,6 @@ fn Web(Name:&str, Entry:&Profile) -> bool {
 
 	let NoTauri = Entry.Features.as_ref().is_some_and(|Each| {
 		M!(Each |> Key("tauri_ipc")) == Some(&false)
-
 			&& M!(Each |> Key("mountain_providers")) == Some(&false)
 	});
 
@@ -1508,16 +1422,13 @@ fn Web(Name:&str, Entry:&Profile) -> bool {
 /// the store exists, naming the profile (mechanism: `Result` from
 /// `Store::Junction::Close`); without a store the producer runs directly.
 fn Server(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
-
 	let Root = std::env::current_dir().map_err(|Cause| {
 		Enum::Command(format!("current directory: {Cause}"))
 	})?;
 
 	let Program = Constructive::Binary::Fn(
 		"Rest",
-
 		&Root,
-
 		Environment
 			.get("NODE_ENV")
 			.map(|Each| Each == "production")
@@ -1573,7 +1484,6 @@ fn Server(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 
 	println!(
 		"\n{}\nThe server tree is at Element/Rest/Target/Microsoft/VSCode.",
-
 		"Build completed successfully!".green()
 	);
 
@@ -1589,7 +1499,6 @@ fn Server(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 /// exists (mechanism: `Result` from `Store::Junction::Close`); without a store
 /// the producer runs directly.
 fn Prepare(Environment:&HashMap<String, String>) -> Type<()> {
-
 	let Root = std::env::current_dir().map_err(|Cause| {
 		Enum::Command(format!("current directory: {Cause}"))
 	})?;
@@ -1648,7 +1557,6 @@ fn Prepare(Environment:&HashMap<String, String>) -> Type<()> {
 /// asked for. `Prepare()` passes an empty environment because the Tauri path
 /// has no profile to resolve one from.
 struct Rest_Producer {
-
 	/// The resolved `Rest` binary to run as `Rest server`.
 	Program:String,
 
@@ -1660,7 +1568,6 @@ struct Rest_Producer {
 }
 
 impl Store::Junction::Producer for Rest_Producer {
-
 	fn Produce(
 		&self,
 
@@ -1708,7 +1615,6 @@ pub(crate) fn Execute(
 
 	BuildArgs:&[String],
 ) -> Type<()> {
-
 	// The command this profile kind runs.
 	let BuildCommand = Command(Name, Config);
 
@@ -1816,17 +1722,13 @@ pub(crate) fn Execute(
 
 	let Code = Stream::Fn(
 		MaintainBinary.as_str(),
-
 		&SeamArgs,
-
 		&SeamCwd,
-
 		&SeamEnvironment,
 	)
 	.map_err(|Cause| {
 		Enum::Command(format!(
 			"Failed to execute Maintain binary ({}): {}",
-
 			MaintainBinary, Cause
 		))
 	})?;
@@ -1849,7 +1751,6 @@ pub(crate) fn Execute(
 /// embedded) whose `Host` and `Host_Entry` records give `frontendDist` and
 /// the resource map.
 fn TauriConfigOverride(Environment:&HashMap<String, String>) -> Option<String> {
-
 	let Cwd = std::env::current_dir().ok()?;
 
 	let NodeEnv = M!(Environment
@@ -1864,7 +1765,6 @@ fn TauriConfigOverride(Environment:&HashMap<String, String>) -> Option<String> {
 
 	let Release = NodeEnv == "production"
 		|| ProfileName.contains("release")
-
 		|| ProfileName.contains("Release");
 
 	let Resolved =
@@ -1906,13 +1806,10 @@ fn TauriConfigOverride(Environment:&HashMap<String, String>) -> Option<String> {
 
 		// A named variant places only its own Sky/Target entry.
 		if !Variant.is_empty()
-
 			&& matches!(
 				Entry.To.as_str(),
-
 				"Favicon" | "Isolation" | "Manifest.json"
 			)
-
 			&& Entry.To != Variant
 		{
 			continue;

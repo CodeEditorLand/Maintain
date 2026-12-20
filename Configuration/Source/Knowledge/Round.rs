@@ -29,7 +29,6 @@
 use std::{fmt, path::Path};
 
 use bbtree::unsync::BBTreeMap;
-
 use Tabular::Table;
 
 use crate::{
@@ -43,7 +42,6 @@ pub const Cap:u64 = 16;
 /// How one run ended.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Outcome {
-
 	/// Rounds that actually ran.
 	pub Rounds:u64,
 
@@ -58,7 +56,6 @@ pub struct Outcome {
 }
 
 impl fmt::Display for Outcome {
-
 	fn fmt(&self, Form:&mut fmt::Formatter<'_>) -> fmt::Result {
 		let How = match (self.Converged, self.Oscillated) {
 			(true, _) => "converged",
@@ -70,9 +67,7 @@ impl fmt::Display for Outcome {
 
 		write!(
 			Form,
-
 			"{How} after {} round(s), state {}",
-
 			self.Rounds, self.State
 		)
 	}
@@ -90,7 +85,6 @@ impl fmt::Display for Outcome {
 /// Returns an error string when opening or reading the store fails, when
 /// `Facts` cannot be read, or when ingesting or writing the clock fails.
 pub fn Fn(Store:&Path, Facts:Option<&Path>) -> Result<Outcome, String> {
-
 	// The state before any round runs; each round is compared against the one
 	// before it, so "settled" means a round that produced no change - not a
 	// round that ran.
@@ -133,7 +127,6 @@ pub fn Fn(Store:&Path, Facts:Option<&Path>) -> Result<Outcome, String> {
 		if Now == Previous {
 			Clock(
 				Store,
-
 				&Record::Clock::Type {
 					Input:Input(Facts)?,
 
@@ -183,7 +176,6 @@ pub fn Fn(Store:&Path, Facts:Option<&Path>) -> Result<Outcome, String> {
 ///
 /// Returns an error string when opening or reading the store's tables fails.
 pub fn State(Store:&Path) -> Result<String, String> {
-
 	if !Store.is_file() {
 		return Ok(String::from("empty"));
 	}
@@ -228,7 +220,6 @@ pub fn State(Store:&Path) -> Result<String, String> {
 
 /// The digest of the input a round would consume.
 fn Input(Facts:Option<&Path>) -> Result<String, String> {
-
 	match Facts {
 		None => Ok(String::new()),
 
@@ -243,7 +234,6 @@ fn Input(Facts:Option<&Path>) -> Result<String, String> {
 
 /// The input digest the clock recorded, if any.
 fn Recorded(Store:&Path) -> Result<Option<String>, String> {
-
 	if !Store.is_file() {
 		return Ok(None);
 	}
@@ -265,14 +255,10 @@ fn Recorded(Store:&Path) -> Result<Option<String>, String> {
 
 /// Write the clock record for this round.
 fn Clock(Store:&Path, Clock:&Record::Clock::Type) -> Result<(), String> {
-
 	let Database = M!(Take_Ok_Or(
 		Database::Type::Open(Store),
-
 		Each,
-
 		_,
-
 		M!(Database::Type::Fn(Store) |> Text)?
 	));
 

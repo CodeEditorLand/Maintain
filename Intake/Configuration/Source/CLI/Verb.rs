@@ -27,7 +27,6 @@ use clap::Subcommand;
 /// The Feature verbs, one command seam at a time.
 #[derive(Subcommand, Debug, Clone)]
 pub enum Enum {
-
 	/// List every mechanism
 	#[command(name = "Known")]
 	Known,

@@ -35,7 +35,6 @@ const Source:&str = include_str!("TsconfigCheck/Source.json.template");
 
 /// The per-Element decisions substituted into the shared source.
 pub struct Model {
-
 	/// The `compilerOptions.rootDir` value.
 	pub RootDir:&'static str,
 
@@ -57,11 +56,9 @@ pub struct Model {
 
 /// The decision table keyed by Element directory name.
 fn Models() -> Vec<(&'static str, Model)> {
-
 	vec![
 		(
 			"Cocoon",
-
 			Model {
 				RootDir:".",
 
@@ -76,10 +73,8 @@ fn Models() -> Vec<(&'static str, Model)> {
 				TypeRoots:None,
 			},
 		),
-
 		(
 			"Common",
-
 			Model {
 				RootDir:".",
 
@@ -94,10 +89,8 @@ fn Models() -> Vec<(&'static str, Model)> {
 				TypeRoots:None,
 			},
 		),
-
 		(
 			"Sky",
-
 			Model {
 				RootDir:".",
 
@@ -111,19 +104,14 @@ fn Models() -> Vec<(&'static str, Model)> {
 
 				TypeRoots:Some(&[
 					"./node_modules/@types",
-
 					"./node_modules",
-
 					"../../node_modules/@types",
-
 					"../../node_modules",
 				]),
 			},
 		),
-
 		(
 			"Wind",
-
 			Model {
 				RootDir:"..",
 
@@ -142,10 +130,8 @@ fn Models() -> Vec<(&'static str, Model)> {
 				TypeRoots:None,
 			},
 		),
-
 		(
 			"Worker",
-
 			Model {
 				RootDir:".",
 
@@ -165,7 +151,6 @@ fn Models() -> Vec<(&'static str, Model)> {
 
 /// Render the substituted config through Topcoat.
 pub fn Template(Text:String) -> impl View + use<> {
-
 	let cx = Cx::new();
 
 	view! {
@@ -179,7 +164,6 @@ pub fn Template(Text:String) -> impl View + use<> {
 ///
 /// Returns an error when the substituted JSON does not parse.
 pub fn Text(Name:&str, Model:&Model) -> Result<String, String> {
-
 	let Declaration = match Model.Declaration {
 		Some(Value) => {
 			format!(
@@ -237,14 +221,12 @@ pub fn Text(Name:&str, Model:&Model) -> Result<String, String> {
 ///
 /// Returns an error when rendering, reading or writing fails.
 pub fn Write(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
-
 	let Models = Models();
 
 	let mut Changed = false;
 
 	for Entry in Hosted::Walk::Entries(&LandRoot.join("Element")) {
 		let Some(Name) = Entry.file_name().and_then(|Each| Each.to_str())
-
 		else {
 			continue;
 		};
@@ -256,7 +238,6 @@ pub fn Write(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 		}
 
 		let Some((_, Model)) = Models.iter().find(|(Key, _)| *Key == Name)
-
 		else {
 			continue;
 		};

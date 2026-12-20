@@ -45,7 +45,6 @@ pub fn Fn(
 
 	Parsed:bool,
 ) -> Option<Refusal::Struct> {
-
 	if Target.Dependent && !Resolved.Dangerous.Dependents {
 		return Some(Refusal::Struct {
 			File:Target.Path.clone(),
@@ -76,7 +75,6 @@ pub fn Fn(
 
 /// The reason a manifest cannot be planned against at all.
 fn Unreadable(Kind:&Kind::Enum) -> &'static str {
-
 	match Kind {
 		Kind::Enum::Cargo => "not readable as a Cargo manifest",
 
@@ -88,7 +86,6 @@ fn Unreadable(Kind:&Kind::Enum) -> &'static str {
 
 /// The policy list that refuses a name in this ecosystem.
 fn Rejected(Kind:&Kind::Enum) -> &'static str {
-
 	match Kind {
 		Kind::Enum::Cargo => "Policy.cargo.reject",
 
@@ -106,7 +103,6 @@ fn Permits(
 
 	Name:&str,
 ) -> bool {
-
 	let (Allow, Reject) = match Kind {
 		Kind::Enum::Cargo => (&Resolved.Cargo.Allow, &Resolved.Cargo.Reject),
 
@@ -116,6 +112,5 @@ fn Permits(
 	};
 
 	Allow.iter().any(|Each| Each.as_str() == Name)
-
 		|| !Reject.iter().any(|Each| Each.as_str() == Name)
 }

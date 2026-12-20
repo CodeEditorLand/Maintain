@@ -40,7 +40,6 @@ pub const Schema:&str = "Land.BehaviouralIR/0";
 /// One selected source module, projected.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Projection {
-
 	/// The schema this projection was written as.
 	pub Schema:String,
 
@@ -67,7 +66,6 @@ pub struct Projection {
 /// The identity of the program that wrote a projection.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct GeneratorIdentity {
-
 	/// The producer's crate name.
 	pub Name:String,
 
@@ -82,7 +80,6 @@ pub struct GeneratorIdentity {
 }
 
 impl Default for GeneratorIdentity {
-
 	/// A plan that predates this field names no generator, and says so.
 	fn default() -> Self {
 		Self {
@@ -96,7 +93,6 @@ impl Default for GeneratorIdentity {
 }
 
 impl GeneratorIdentity {
-
 	/// The identity of the running producer.
 	pub fn Current() -> Self {
 		Self {
@@ -119,7 +115,6 @@ impl GeneratorIdentity {
 /// span is the part of that warrant the producer can always supply.
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Span {
-
 	/// The first byte of the construct.
 	pub Start:u32,
 
@@ -130,7 +125,6 @@ pub struct Span {
 /// The identity of the source text one projection was derived from.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct SourceIdentity {
-
 	/// Repository-relative path, so a reader can go and look.
 	pub Path:String,
 
@@ -160,7 +154,6 @@ pub struct SourceIdentity {
 /// The types one projection selects.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Module {
-
 	/// The selected types, in source order.
 	pub Type:Vec<Type>,
 }
@@ -168,7 +161,6 @@ pub struct Module {
 /// One type the consumer will emit.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Type {
-
 	/// The type name.
 	pub Name:String,
 
@@ -216,7 +208,6 @@ pub struct Type {
 /// One service identity.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Service {
-
 	/// The exported name, e.g. `ICommandService`.
 	pub Name:String,
 
@@ -239,7 +230,6 @@ pub struct Service {
 /// Salsa session would compare against, not the session itself.
 #[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
 pub struct Fingerprint {
-
 	/// The source text, byte for byte.
 	pub Source:u64,
 
@@ -261,7 +251,6 @@ pub struct Fingerprint {
 /// One enum variant.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Variant {
-
 	/// The variant name.
 	pub Name:String,
 
@@ -284,7 +273,6 @@ pub struct Variant {
 /// One owned field.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Field {
-
 	/// The field name, in upstream spelling.
 	pub Name:String,
 
@@ -305,7 +293,6 @@ pub struct Field {
 /// One operation parameter.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Parameter {
-
 	/// The parameter name, in upstream spelling.
 	pub Name:String,
 
@@ -332,7 +319,6 @@ pub struct Parameter {
 /// Whether an operation is reached through the type or through an instance.
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OperationKind {
-
 	/// A static member: reached as `Type::name`.
 	Static,
 
@@ -343,7 +329,6 @@ pub enum OperationKind {
 /// One member of the selected type.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Operation {
-
 	/// The member name, in upstream spelling.
 	pub Name:String,
 
@@ -388,7 +373,6 @@ pub struct Operation {
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(tag = "Kind")]
 pub enum Instruction {
-
 	/// Return one expression.
 	Return {
 		/// The returned expression.
@@ -486,7 +470,6 @@ pub enum Instruction {
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(tag = "Kind")]
 pub enum Expression {
-
 	/// Read a field from a value: `target.name`.
 	Member {
 		/// The value the field is read from.
@@ -720,7 +703,6 @@ pub enum Expression {
 /// One named value in a record literal.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct RecordField {
-
 	/// The key, in upstream spelling.
 	pub Name:String,
 
@@ -731,7 +713,6 @@ pub struct RecordField {
 /// An arithmetic operation the consumer has a lowering for.
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Arithmetic {
-
 	/// `a + b` over signed or literal operands.
 	Add,
 
@@ -751,7 +732,6 @@ pub enum Arithmetic {
 /// A qualified intrinsic the consumer has a lowering for.
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Intrinsic {
-
 	/// `Math.max(a, b)`
 	Max,
 
@@ -762,7 +742,6 @@ pub enum Intrinsic {
 /// A comparison the consumer has a lowering for.
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Comparison {
-
 	/// `a < b`
 	LessThan,
 
@@ -791,7 +770,6 @@ pub enum Comparison {
 /// A boolean connective the consumer has a lowering for.
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Logic {
-
 	/// `a && b`
 	And,
 
@@ -802,7 +780,6 @@ pub enum Logic {
 /// What the producer managed to do with one module.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Diagnostic {
-
 	/// How many symbols the producer saw (fields, operations, variants or
 	/// one service).
 	pub Symbol:usize,

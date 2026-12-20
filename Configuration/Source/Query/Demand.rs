@@ -51,9 +51,7 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
-
 use git2::{Oid, Repository};
-
 use serde::{Deserialize, Serialize};
 
 use crate::Derive::Editor::{Extract, Parse, Project::Projection};
@@ -65,7 +63,6 @@ pub type Result<T> = std::result::Result<T, String>;
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Request {
-
 	/// The Require document version; only `1` is accepted.
 	pub Version:u32,
 
@@ -80,7 +77,6 @@ pub struct Request {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Demand {
-
 	/// The demand family; this pilot answers `Type.Resolve`.
 	pub Family:String,
 
@@ -103,7 +99,6 @@ pub struct Demand {
 /// One answered question.
 #[derive(Debug, Serialize)]
 pub struct Reply {
-
 	/// The reply schema identifier, `Land.Development.QueryReply/0`.
 	pub Schema:&'static str,
 
@@ -125,7 +120,6 @@ pub struct Reply {
 
 /// One pinned upstream repository and its memoized lowerings.
 pub struct Session {
-
 	/// The opened upstream repository.
 	Repository:Repository,
 
@@ -142,7 +136,6 @@ pub struct Session {
 /// The interned source one lowering reads.
 #[salsa::input]
 struct SourceInput {
-
 	/// The repository-relative locator of the source file.
 	Locator:String,
 
@@ -164,7 +157,6 @@ struct SourceInput {
 /// the envelope keeps the refusal reason without that constraint.
 #[derive(Serialize, Deserialize)]
 enum Lowered {
-
 	/// A lowered projection serialised as JSON.
 	Projection(Projection),
 
@@ -174,14 +166,10 @@ enum Lowered {
 
 /// Serialise a refusal so the tracked function can carry it.
 fn Refused(Reason:String) -> String {
-
 	M!(Take_Ok_Or(
 		serde_json::to_string(&Lowered::Refused(Reason)),
-
 		It,
-
 		Cause,
-
 		format!("{{\"Refused\":\"{}\"}}", Cause)
 	))
 }
@@ -193,7 +181,6 @@ fn Lower(
 
 	Input:SourceInput,
 ) -> String {
-
 	let Text = Input.Text(Database);
 
 	let Locator = Input.Locator(Database);
@@ -232,17 +219,13 @@ fn Lower(
 	// second hashing pass here: one kernel, one identity.
 	M!(Take_Ok_Or(
 		serde_json::to_string(&Lowered::Projection(Projection)),
-
 		It,
-
 		Cause,
-
 		Refused(Cause.to_string())
 	))
 }
 
 impl Session {
-
 	/// Open the pinned repository. Nothing is read until a demand asks.
 	///
 	/// # Errors
@@ -252,7 +235,6 @@ impl Session {
 	pub fn Open(Editor:&Path, Revision:&str) -> Result<Self> {
 		match Revision.len() == 40
 			&& Revision.bytes().all(|Byte| Byte.is_ascii_hexdigit())
-
 		{
 			true => {},
 
@@ -275,7 +257,6 @@ impl Session {
 			Err(Cause) => {
 				return Err(format!(
 					"{}: the pin is not in this repository: {}",
-
 					Revision, Cause
 				));
 			},
@@ -301,28 +282,20 @@ impl Session {
 	/// content.
 	pub fn Read(&self, Locator:&str) -> Result<String> {
 		match Locator.is_empty()
-
 			|| Locator.contains('\\')
-
 			|| Locator.contains(':')
-
 			|| Locator.split('/').any(|Segment| {
 				Segment.is_empty() || Segment == "." || Segment == ".."
 			})
-
 			|| !Path::new(Locator)
 				.components()
 				.all(|Each| matches!(Each, Component::Normal(_)))
-
 			|| !Locator.starts_with("src/")
-
 			|| !Locator.ends_with(".ts")
-
 		{
 			true => {
 				return Err(format!(
 					"unsupported upstream locator: {}",
-
 					Locator
 				));
 			},
@@ -332,11 +305,8 @@ impl Session {
 
 		let Commit = M!(Take_Ok(
 			self.Repository.find_commit(self.Revision),
-
 			It,
-
 			Cause,
-
 			{
 				return Err(Cause.to_string());
 			}
@@ -357,7 +327,6 @@ impl Session {
 			Other => {
 				return Err(format!(
 					"{}: mode {:o} is not an ordinary Git blob",
-
 					Locator, Other
 				));
 			},
@@ -409,9 +378,7 @@ impl Session {
 			&& Demand.Source == "VSCode"
 			&& Demand.Representation == crate::Derive::Editor::Project::Schema
 			&& !Demand.Required.is_empty()
-
 			&& !Demand.Type.is_empty()
-
 		{
 			true => {},
 
@@ -435,13 +402,9 @@ impl Session {
 
 			let Interned = SourceInput::new(
 				&self.Store,
-
 				Demand.Scope.clone(),
-
 				Revision.clone(),
-
 				Demand.Type.clone(),
-
 				Text,
 			);
 
@@ -452,11 +415,8 @@ impl Session {
 
 		let Decoded:Lowered = M!(Take_Ok(
 			serde_json::from_str(&Lower(&self.Store, Input)),
-
 			It,
-
 			Cause,
-
 			{
 				return Err(Cause.to_string());
 			}
@@ -483,7 +443,6 @@ impl Session {
 			false => {
 				return Err(format!(
 					"required type `{}` is missing, ambiguous or inherited",
-
 					Demand.Type
 				));
 			},
@@ -498,14 +457,12 @@ impl Session {
 			.collect();
 
 			match Members.is_empty()
-
 				|| Members.iter().any(|Member| {
 					Member.Unsupported.is_some() || Member.Body.is_none()
 				}) {
 				true => {
 					return Err(format!(
 						"required member `{}` is not lowered",
-
 						Each
 					));
 				},
@@ -534,7 +491,6 @@ impl Session {
 struct NoImports;
 
 impl Parse::Visit<()> for NoImports {
-
 	fn Fn(
 		&self,
 
@@ -561,7 +517,6 @@ impl Parse::Visit<()> for NoImports {
 /// Returns an error when the file cannot be read, exceeds 64 KB, is not UTF-8,
 /// or is not valid TOML.
 pub fn Load(Path:&Path) -> Result<Request> {
-
 	let Bytes = M!(Take_Ok(std::fs::read(Path), It, Cause, {
 		return Err(format!("{}: {}", Path.display(), Cause));
 	}));
@@ -572,7 +527,6 @@ pub fn Load(Path:&Path) -> Result<Request> {
 		false => {
 			return Err(format!(
 				"{} exceeds the Require budget",
-
 				Path.display()
 			));
 		},

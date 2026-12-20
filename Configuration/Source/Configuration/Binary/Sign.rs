@@ -27,7 +27,6 @@ pub mod Windows;
 /// The signing settings of each platform.
 #[derive(Debug, Deserialize, Clone)]
 pub struct Struct {
-
 	/// The macOS signing settings.
 	#[serde(rename = "macos")]
 	pub MacOS:Option<MacOS::Struct>,

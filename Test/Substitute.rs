@@ -130,7 +130,6 @@ fn plan_derives_one_pending_step_per_substitute_hook_in_order() {
 			"Procedure/Substitute/verify",
 			"Procedure/Substitute/settle",
 		],
-
 		"the plan has one step per non-retire substitute hook, in port order"
 	);
 
@@ -145,7 +144,6 @@ fn plan_derives_one_pending_step_per_substitute_hook_in_order() {
 /// store and leaves later steps `Pending`.
 #[test]
 fn run_folds_resolve_to_ran_and_refuses_contract_when_no_store() {
-
 	let Plan = Planned();
 
 	let (Steps, Outcome) = Substitute::Run(&Plan, &Context());
@@ -154,7 +152,6 @@ fn run_folds_resolve_to_ran_and_refuses_contract_when_no_store() {
 
 	assert!(
 		Cause.contains("contract refused"),
-
 		"the refusal names the contract cause, got: {Cause}"
 	);
 
@@ -185,14 +182,12 @@ fn run_folds_resolve_to_ran_and_refuses_contract_when_no_store() {
 /// command and gate.
 #[test]
 fn settle_handler_digests_the_service_key() {
-
 	let Handler = Substitute::Handler_For("settle").expect("settle handler");
 
 	let Outcome = Handler(&Context()).expect("settle names its digest");
 
 	assert_eq!(
 		Outcome.Digest,
-
 		Projective::File::Digest_Of("settle|terminalService@vs/terminal.ts")
 	);
 
@@ -205,7 +200,6 @@ fn settle_handler_digests_the_service_key() {
 /// with no store file present.
 #[test]
 fn verify_handler_reports_zero_diagnostics_without_a_store() {
-
 	let Handler = Substitute::Handler_For("verify").expect("verify handler");
 
 	let Outcome = Handler(&Context()).expect("verify without a store");
@@ -219,32 +213,27 @@ fn verify_handler_reports_zero_diagnostics_without_a_store() {
 /// `Handler_For` resolves it, while `retire` and unknown hooks return `None`.
 #[test]
 fn every_substitute_hook_has_a_handler_arm() {
-
 	let Source = include_str!("../Configuration/Source/Build/Substitute.rs");
 
 	for Hook in Store::Procedure::Substitute_Handlers {
 		assert!(
 			Source.contains(&format!("\"{Hook}\"")),
-
 			"the substitute runner has a handler arm for `{Hook}`"
 		);
 
 		assert!(
 			Substitute::Handler_For(Hook).is_some(),
-
 			"Handler_For resolves `{Hook}`"
 		);
 	}
 
 	assert!(
 		Substitute::Handler_For("retire").is_none(),
-
 		"retire is terminal and has no handler"
 	);
 
 	assert!(
 		Substitute::Handler_For("bogus").is_none(),
-
 		"an unknown hook has no handler"
 	);
 }
@@ -253,7 +242,6 @@ fn every_substitute_hook_has_a_handler_arm() {
 /// comments with a matching digest.
 #[test]
 fn contract_renders_the_pilot_contract_from_the_editor_plan() {
-
 	let Root = std::env::temp_dir()
 		.join(format!("maintain-substitute-contract-{}", std::process::id()));
 
@@ -267,7 +255,6 @@ fn contract_renders_the_pilot_contract_from_the_editor_plan() {
 
 	Store::Plan::Write(
 		&Knowledge,
-
 		&[Store::Plan::Type {
 			Derivation:String::from("test"),
 
@@ -308,7 +295,6 @@ fn contract_renders_the_pilot_contract_from_the_editor_plan() {
 
 	assert!(
 		Written.contains("contract for terminalService@vs/terminal.ts"),
-
 		"the contract names the service it belongs to"
 	);
 
@@ -329,7 +315,6 @@ fn contract_renders_the_pilot_contract_from_the_editor_plan() {
 /// `todo!()` methods from a contract file.
 #[test]
 fn lower_renders_the_provider_from_the_contract() {
-
 	let Root = std::env::temp_dir()
 		.join(format!("maintain-substitute-lower-{}", std::process::id()));
 
@@ -352,7 +337,6 @@ fn lower_renders_the_provider_from_the_contract() {
 
 	assert!(
 		Cause.contains("contract file is absent"),
-
 		"the refusal names the absent contract, got: {Cause}"
 	);
 
@@ -390,7 +374,6 @@ fn lower_renders_the_provider_from_the_contract() {
 /// reaches by name.
 #[test]
 fn wire_refuses_when_no_channel_reaches_and_renders_the_reaching_channels() {
-
 	let Root = std::env::temp_dir()
 		.join(format!("maintain-substitute-wire-{}", std::process::id()));
 
@@ -494,7 +477,6 @@ fn wire_refuses_when_no_channel_reaches_and_renders_the_reaching_channels() {
 
 	assert!(
 		Cause.contains("wire refused: no channel reaches"),
-
 		"the refusal names the missing reach, got: {Cause}"
 	);
 
@@ -505,7 +487,6 @@ fn wire_refuses_when_no_channel_reaches_and_renders_the_reaching_channels() {
 /// node service with node consumers.
 #[test]
 fn wire_renders_an_in_process_note_for_a_node_service_with_node_consumers() {
-
 	let Root = std::env::temp_dir()
 		.join(format!("maintain-substitute-inprocess-{}", std::process::id()));
 
@@ -559,7 +540,6 @@ fn wire_renders_an_in_process_note_for_a_node_service_with_node_consumers() {
 
 			Context:String::from("node"),
 		},
-
 		Store::Consumer::Type {
 			Service:String::from(Key),
 
@@ -611,7 +591,6 @@ fn wire_renders_an_in_process_note_for_a_node_service_with_node_consumers() {
 /// private members, deduplicating overloads and resolving modifier names.
 #[test]
 fn contract_renders_a_trait_from_the_boundary_schema_members() {
-
 	let Root = std::env::temp_dir()
 		.join(format!("maintain-substitute-schema-{}", std::process::id()));
 
@@ -627,7 +606,6 @@ fn contract_renders_a_trait_from_the_boundary_schema_members() {
 
 	Store::Boundary::Write(
 		&Knowledge,
-
 		&[Store::Boundary::Type {
 			Channels:Vec::new(),
 
@@ -644,7 +622,6 @@ fn contract_renders_a_trait_from_the_boundary_schema_members() {
 
 	Store::Schema::Write(
 		&Knowledge,
-
 		&[Store::Schema::Type {
 			Derivation:String::from("test"),
 
@@ -738,28 +715,23 @@ fn contract_renders_a_trait_from_the_boundary_schema_members() {
 
 	assert!(
 		!Written.contains("getLoggerEntry"),
-
 		"a private member is left out of the public contract"
 	);
 
 	assert!(
 		Written.contains("fn download(&self);"),
-
 		"a modifier recorded as the member name resolves to the real name in \
 		 the signature"
 	);
 
 	assert!(
 		!Written.contains("fn async(&self);"),
-
 		"the modifier word is not rendered as a method name"
 	);
 
 	assert_eq!(
 		Written.matches("fn get(&self);").count(),
-
 		1,
-
 		"overloads with the same name render once"
 	);
 
@@ -777,10 +749,8 @@ fn contract_renders_a_trait_from_the_boundary_schema_members() {
 /// methods for a trait contract.
 #[test]
 fn lower_renders_a_provider_impl_for_a_trait_contract() {
-
 	let Root = std::env::temp_dir().join(format!(
 		"maintain-substitute-lower-trait-{}",
-
 		std::process::id()
 	));
 

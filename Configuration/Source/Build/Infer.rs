@@ -40,7 +40,6 @@ pub type Handler = fn(&Context) -> Result<Outcome, String>;
 
 /// What one inference hook is handed.
 pub struct Context {
-
 	/// The profile name the plan was derived for.
 	pub Profile:String,
 
@@ -59,7 +58,6 @@ pub struct Context {
 
 /// What one inference hook produced.
 pub struct Outcome {
-
 	/// The digest of what the hook produced.
 	pub Digest:String,
 
@@ -76,12 +74,10 @@ pub struct Outcome {
 /// The `scan` hook: the pinned upstream root must exist; digest the scan
 /// input over the profile and the upstream address.
 fn Scan(Context:&Context) -> Result<Outcome, String> {
-
 	let Upstream = Context.Root.join("Dependency/Microsoft/Dependency/Editor");
 
 	M!(Guard(
 		Upstream.is_dir(),
-
 		format!("upstream absent: {}", Upstream.display())
 	));
 
@@ -90,7 +86,6 @@ fn Scan(Context:&Context) -> Result<Outcome, String> {
 
 		Digest:Projective::File::Digest_Of(&format!(
 			"scan|{}|Dependency/Microsoft/Dependency/Editor",
-
 			Context.Profile
 		)),
 
@@ -103,7 +98,6 @@ fn Scan(Context:&Context) -> Result<Outcome, String> {
 /// Run one child command in the Rest directory with the profile environment,
 /// refusing a non-zero exit by name.
 fn Run_Rest(Context:&Context, Args:&[&str]) -> Result<(), String> {
-
 	let Directory = Context.Root.join("Element/Rest");
 
 	let Pairs:Vec<(&str, &str)> = Context
@@ -116,11 +110,8 @@ fn Run_Rest(Context:&Context, Args:&[&str]) -> Result<(), String> {
 
 	let Code = crate::Runtime::Command::Stream::Fn(
 		&Context.Rest,
-
 		Args,
-
 		&Directory,
-
 		&Pairs,
 	)
 	.map_err(|Cause| format!("{Command} could not run: {Cause}"))?;
@@ -140,7 +131,6 @@ fn Run_Rest(Context:&Context, Args:&[&str]) -> Result<(), String> {
 /// The `parse` hook: run `Rest facts` (one OXC walk over the pinned source
 /// writing the fact tables), then digest the pass over the profile.
 fn Parse(Context:&Context) -> Result<Outcome, String> {
-
 	Run_Rest(Context, &["facts"])?;
 
 	Ok(Outcome {
@@ -148,7 +138,6 @@ fn Parse(Context:&Context) -> Result<Outcome, String> {
 
 		Digest:Projective::File::Digest_Of(&format!(
 			"parse|{}|Rest facts",
-
 			Context.Profile
 		)),
 
@@ -160,10 +149,8 @@ fn Parse(Context:&Context) -> Result<Outcome, String> {
 
 /// The `extract` hook: digest the refreshed key space of the fact tables.
 fn Extract(Context:&Context) -> Result<Outcome, String> {
-
 	M!(Guard(
 		Context.Knowledge.is_file(),
-
 		format!("store absent: {}", Context.Knowledge.display())
 	));
 
@@ -174,9 +161,7 @@ fn Extract(Context:&Context) -> Result<Outcome, String> {
 
 		Digest:Projective::File::Digest_Of(&format!(
 			"extract|{}|{}",
-
 			Context.Profile,
-
 			Keys.len()
 		)),
 
@@ -191,10 +176,8 @@ fn Extract(Context:&Context) -> Result<Outcome, String> {
 /// into a plan file, ingest it as the `Editor` row (`Store::Plan::Ingest`)
 /// and digest it.
 fn Lower(Context:&Context) -> Result<Outcome, String> {
-
 	M!(Guard(
 		Context.Knowledge.is_file(),
-
 		format!("store absent: {}", Context.Knowledge.display())
 	));
 
@@ -207,17 +190,11 @@ fn Lower(Context:&Context) -> Result<Outcome, String> {
 
 	crate::Derive::Run::Fn(
 		&Context.Root,
-
 		Source,
-
 		Out,
-
 		Some(&Revision),
-
 		"Position",
-
 		&[],
-
 		false,
 	)
 	.map_err(|Cause| format!("derive Editor plan: {Cause}"))?;
@@ -226,13 +203,9 @@ fn Lower(Context:&Context) -> Result<Outcome, String> {
 
 	Store::Plan::Ingest(
 		&Context.Knowledge,
-
 		"Editor",
-
 		&File,
-
 		"working-tree",
-
 		"maintain:derive",
 	)
 	.map_err(|Cause| format!("ingest Editor plan: {Cause}"))?;
@@ -258,19 +231,14 @@ fn Lower(Context:&Context) -> Result<Outcome, String> {
 /// The pinned upstream revision: `git -C <upstream> rev-parse --short=11
 /// HEAD`, or `unknown` when git cannot answer.
 fn Upstream_Revision(Root:&std::path::Path) -> String {
-
 	let Upstream = Root.join("Dependency/Microsoft/Dependency/Editor");
 
 	let Output = std::process::Command::new("git")
 		.args([
 			"-C",
-
 			&Upstream.to_string_lossy(),
-
 			"rev-parse",
-
 			"--short=11",
-
 			"HEAD",
 		])
 		.output();
@@ -293,7 +261,6 @@ fn Upstream_Revision(Root:&std::path::Path) -> String {
 /// The `project` hook: run `Rest model` (re-emit the Element's projections
 /// from the store), then digest the pass over the profile.
 fn Project(Context:&Context) -> Result<Outcome, String> {
-
 	Run_Rest(Context, &["model"])?;
 
 	Ok(Outcome {
@@ -301,7 +268,6 @@ fn Project(Context:&Context) -> Result<Outcome, String> {
 
 		Digest:Projective::File::Digest_Of(&format!(
 			"project|{}|Rest model",
-
 			Context.Profile
 		)),
 
@@ -313,7 +279,6 @@ fn Project(Context:&Context) -> Result<Outcome, String> {
 
 /// The `verify` hook: refresh the derived tables and run the store checks.
 fn Verify(Context:&Context) -> Result<Outcome, String> {
-
 	crate::Build::Export::Refresh_Store(&Context.Knowledge)?;
 
 	Ok(Outcome {
@@ -329,13 +294,11 @@ fn Verify(Context:&Context) -> Result<Outcome, String> {
 
 /// The `settle` hook: digest the settle over the profile and name its gate.
 fn Settle(Context:&Context) -> Result<Outcome, String> {
-
 	Ok(Outcome {
 		Command:String::from("Infer::Settle"),
 
 		Digest:Projective::File::Digest_Of(&format!(
 			"settle|{}",
-
 			Context.Profile
 		)),
 
@@ -348,7 +311,6 @@ fn Settle(Context:&Context) -> Result<Outcome, String> {
 /// Resolve one inference hook to its handler, or `None` when the hook is not
 /// one of the seven non-retire hooks the runner wires.
 pub fn Handler_For(Hook:&str) -> Option<Handler> {
-
 	match Hook {
 		"scan" => Some(Scan as Handler),
 
@@ -377,7 +339,6 @@ pub fn Run(
 
 	Context:&Context,
 ) -> (Vec<Store::Step::Type>, Result<(), String>) {
-
 	let mut Steps:Vec<Store::Step::Type> = Plan.to_vec();
 
 	for Step in Plan {
@@ -389,17 +350,11 @@ pub fn Run(
 					Ok(One) => {
 						match Store::Procedure::Advance(
 							&Steps,
-
 							Hook,
-
 							"Ran",
-
 							&One.Digest,
-
 							&One.Command,
-
 							&One.Gate,
-
 							&One.Receipt,
 						) {
 							Ok(Next) => Steps = Next,
@@ -452,7 +407,6 @@ pub fn Run(
 /// cannot be derived, the fold refuses, or a store write, settle, receipt,
 /// reduction or key refresh fails.
 pub fn CLI(DryRun:bool) -> crate::Runtime::Error::Result::Type<()> {
-
 	let Root = crate::Runtime::Root::Fn()?;
 
 	let Knowledge = Root.join("Target/Knowledge.redb");
@@ -479,13 +433,9 @@ pub fn CLI(DryRun:bool) -> crate::Runtime::Error::Result::Type<()> {
 		for (Index, Step) in Plan.iter().enumerate() {
 			println!(
 				"infer step {}/{} {} digest={}",
-
 				Index + 1,
-
 				Plan.len(),
-
 				Step.Id,
-
 				&Step.Digest[..12]
 			);
 		}
@@ -529,7 +479,6 @@ pub fn CLI(DryRun:bool) -> crate::Runtime::Error::Result::Type<()> {
 		Ok(()) => {
 			let Receipt_Id = format!(
 				"infer-{}",
-
 				&Store::Procedure::Plan_Digest(&Steps)[..12]
 			);
 
@@ -565,11 +514,8 @@ pub fn CLI(DryRun:bool) -> crate::Runtime::Error::Result::Type<()> {
 
 				Store::Reduction::Append(
 					&Knowledge,
-
 					"Procedure/Infer",
-
 					&Receipt.Output,
-
 					&[],
 				)
 				.map_err(|Cause| {

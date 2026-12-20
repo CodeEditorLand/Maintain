@@ -43,7 +43,6 @@ use std::{collections::HashMap, path::PathBuf};
 /// program, the profile environment, the loaded configuration and the build
 /// arguments.
 pub struct Context {
-
 	/// The resolved profile name the plan runs for.
 	pub Profile:String,
 
@@ -74,7 +73,6 @@ pub struct Context {
 
 /// What one handler produces: the step's digest, command, gate and receipt.
 pub struct Outcome {
-
 	/// The digest of what the hook produced.
 	pub Digest:String,
 
@@ -94,14 +92,10 @@ pub type Handler = fn(&Context) -> Result<Outcome, String>;
 /// The `resolve` hook: digest the constraint row and name its command and
 /// gate.
 fn Resolve(Context:&Context) -> Result<Outcome, String> {
-
 	let Digest = Projective::File::Digest_Of(&format!(
 		"{}|{}|{}",
-
 		Context.Constraint.Host,
-
 		Context.Constraint.Required.join(","),
-
 		Context.Constraint.Forbidden.join(","),
 	));
 
@@ -118,10 +112,8 @@ fn Resolve(Context:&Context) -> Result<Outcome, String> {
 
 /// The `derive` hook: digest the selection row and name its command and gate.
 fn Derive(Context:&Context) -> Result<Outcome, String> {
-
 	let Digest = Projective::File::Digest_Of(&format!(
 		"{}|{}",
-
 		Context.Selection.Composition, Context.Selection.Host,
 	));
 
@@ -139,7 +131,6 @@ fn Derive(Context:&Context) -> Result<Outcome, String> {
 /// The `compile` hook: run `Rest server` with the profile environment, then
 /// resolve the `Rest/Tree` junction against the store.
 fn Compile(Context:&Context) -> Result<Outcome, String> {
-
 	let Pairs:Vec<(&str, &str)> = Context
 		.Environment
 		.iter()
@@ -148,11 +139,8 @@ fn Compile(Context:&Context) -> Result<Outcome, String> {
 
 	let Code = crate::Runtime::Command::Stream::Fn(
 		&Context.Rest,
-
 		&["Server"],
-
 		&Context.Root.join("Element/Rest"),
-
 		&Pairs,
 	)
 	.map_err(|Cause| format!("Rest server could not run: {Cause}"))?;
@@ -174,7 +162,6 @@ fn Compile(Context:&Context) -> Result<Outcome, String> {
 	if One.State != Store::Junction::State::Closed {
 		return Err(format!(
 			"Rest/Tree not closed after compile: {}",
-
 			One.Sentence()
 		));
 	}
@@ -192,7 +179,6 @@ fn Compile(Context:&Context) -> Result<Outcome, String> {
 
 /// The `stage` hook: resolve the `Rest/Tree` junction against the store.
 fn Stage(Context:&Context) -> Result<Outcome, String> {
-
 	let Need = Store::Poll::Need { From:"Rest", Kind:"Tree", Variant:"" };
 
 	let One = Store::Junction::Fn(&Context.Knowledge, &Need)?;
@@ -200,7 +186,6 @@ fn Stage(Context:&Context) -> Result<Outcome, String> {
 	if One.State != Store::Junction::State::Closed {
 		return Err(format!(
 			"Rest/Tree not closed after stage: {}",
-
 			One.Sentence()
 		));
 	}
@@ -224,7 +209,6 @@ fn Stage(Context:&Context) -> Result<Outcome, String> {
 /// server tree `compile`/`stage` already produced, so the hook resolves the
 /// `Rest/Tree` junction instead of calling `Execute`.
 fn Build(Context:&Context) -> Result<Outcome, String> {
-
 	if Context.Profile == "web-browser" {
 		let Variant = Context
 			.Environment
@@ -239,7 +223,6 @@ fn Build(Context:&Context) -> Result<Outcome, String> {
 		if One.State != Store::Junction::State::Closed {
 			return Err(format!(
 				"Rest/Tree not closed after compile: {}",
-
 				One.Sentence()
 			));
 		}
@@ -257,11 +240,8 @@ fn Build(Context:&Context) -> Result<Outcome, String> {
 
 	crate::Build::CLI::Execute(
 		&Context.Profile,
-
 		&Context.Config,
-
 		&Context.Environment,
-
 		&Context.BuildArgs,
 	)
 	.map_err(|Cause| Cause.to_string())?;
@@ -277,7 +257,6 @@ fn Build(Context:&Context) -> Result<Outcome, String> {
 
 		Digest:Projective::File::Digest_Of(&format!(
 			"build|{}|{}",
-
 			Context.Profile, NodeEnv
 		)),
 
@@ -291,7 +270,6 @@ fn Build(Context:&Context) -> Result<Outcome, String> {
 /// `web-browser` profile, the Mountain app bundle otherwise - and refuse an
 /// absent artefact by path.
 fn Package(Context:&Context) -> Result<Outcome, String> {
-
 	let Release = Context
 		.Environment
 		.get("NODE_ENV")
@@ -339,7 +317,6 @@ fn Package(Context:&Context) -> Result<Outcome, String> {
 pub(crate) fn Refresh_Derived(
 	Knowledge:&std::path::Path,
 ) -> Result<(), String> {
-
 	match Knowledge.is_file() {
 		true => {
 			Store::Reducer::Run(Knowledge, "Cascade::Run")
@@ -370,7 +347,6 @@ pub(crate) fn Refresh_Derived(
 /// Returns the refresh failure, a check failure, or a message naming the
 /// diagnostic count, check and subject when the store is not clean.
 pub(crate) fn Refresh_Store(Knowledge:&std::path::Path) -> Result<(), String> {
-
 	Refresh_Derived(Knowledge)?;
 
 	let Diagnostics = match Knowledge.is_file() {
@@ -383,11 +359,8 @@ pub(crate) fn Refresh_Store(Knowledge:&std::path::Path) -> Result<(), String> {
 		Some(First) => {
 			return Err(format!(
 				"{} diagnostic(s) on the store: {} at {}",
-
 				Diagnostics.len(),
-
 				First.Check,
-
 				First.Subject
 			));
 		},
@@ -401,7 +374,6 @@ pub(crate) fn Refresh_Store(Knowledge:&std::path::Path) -> Result<(), String> {
 /// The `verify` hook: refresh the derived tables and run the store checks
 /// through `Refresh_Store`, reporting the zero-diagnostic outcome.
 fn Verify(Context:&Context) -> Result<Outcome, String> {
-
 	Refresh_Store(&Context.Knowledge)?;
 
 	Ok(Outcome {
@@ -418,13 +390,11 @@ fn Verify(Context:&Context) -> Result<Outcome, String> {
 /// The `settle` hook: digest the settle over the profile and name its command
 /// and gate.
 fn Settle(Context:&Context) -> Result<Outcome, String> {
-
 	Ok(Outcome {
 		Command:String::from("Export::Settle"),
 
 		Digest:Projective::File::Digest_Of(&format!(
 			"settle|{}",
-
 			Context.Profile
 		)),
 
@@ -437,7 +407,6 @@ fn Settle(Context:&Context) -> Result<Outcome, String> {
 /// Resolve one export hook to its handler, or `None` when the hook is not one
 /// of the eight non-retire hooks the runner wires.
 pub fn Handler_For(Hook:&str) -> Option<Handler> {
-
 	match Hook {
 		"resolve" => Some(Resolve as Handler),
 
@@ -468,7 +437,6 @@ pub fn Run(
 
 	Context:&Context,
 ) -> (Vec<Store::Step::Type>, Result<(), String>) {
-
 	let mut Steps:Vec<Store::Step::Type> = Plan.to_vec();
 
 	for Step in Plan {
@@ -480,17 +448,11 @@ pub fn Run(
 					Ok(One) => {
 						match Store::Procedure::Advance(
 							&Steps,
-
 							Hook,
-
 							"Ran",
-
 							&One.Digest,
-
 							&One.Command,
-
 							&One.Gate,
-
 							&One.Receipt,
 						) {
 							Ok(Next) => Steps = Next,

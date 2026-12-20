@@ -23,7 +23,6 @@
 
 /// The plain version a requirement names, or none when it names a range.
 pub fn Fn(Version:&str) -> Option<String> {
-
 	let Trimmed = Version.trim();
 
 	let Rest = match Trimmed.chars().next() {
@@ -43,7 +42,6 @@ pub fn Fn(Version:&str) -> Option<String> {
 
 /// Whether `Text` is `major.minor.patch` with an optional release tail.
 fn Numeric(Text:&str) -> bool {
-
 	let (Core, Tail) = match Text.split_once('-') {
 		Some((Core, Tail)) => (Core, Some(Tail)),
 
@@ -77,12 +75,10 @@ fn Numeric(Text:&str) -> bool {
 
 /// Whether `Part` is one or more decimal digits.
 fn Digits(Part:&str) -> bool {
-
 	!Part.is_empty() && Part.chars().all(|Each| Each.is_ascii_digit())
 }
 
 /// Whether one character of a release tail is allowed to appear in it.
 fn Release(Each:char) -> bool {
-
 	Each.is_ascii_alphanumeric() || Each == '.' || Each == '-'
 }

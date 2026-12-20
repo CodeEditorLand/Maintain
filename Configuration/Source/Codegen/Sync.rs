@@ -34,9 +34,7 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
-
 use regex::Regex;
-
 use serde::Serialize;
 
 use crate::{
@@ -46,7 +44,6 @@ use crate::{
 		Walk::Entry::Struct as Entry,
 	},
 };
-
 use super::Show;
 
 /// The provenance producer stamped on every file this generator writes.
@@ -114,7 +111,6 @@ const SkyEventAliases:&[(&str, &str)] =
 /// One `handle_*` symbol the IPC codegen will pick up.
 #[derive(Debug, Clone, Serialize)]
 struct Handler {
-
 	/// The Rust function name, including the `handle_` prefix.
 	FunctionName:String,
 
@@ -128,7 +124,6 @@ struct Handler {
 /// One `sky://` channel and the sides that use it.
 #[derive(Debug, Clone, Serialize)]
 struct Channel {
-
 	/// The `sky://` channel address.
 	Name:String,
 
@@ -142,7 +137,6 @@ struct Channel {
 /// The registry document, in the order the Node script wrote it.
 #[derive(Debug, Serialize)]
 struct Catalog<'a> {
-
 	/// The generator that wrote this file, so a reader knows its source
 	/// without trusting a comment elsewhere.
 	Source:&'static str,
@@ -161,7 +155,6 @@ struct Catalog<'a> {
 /// Returns `Enum::Manifest` when a source tree cannot be read, a scan yields
 /// no rows, or a generated file cannot be rendered or written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
-
 	let Found = ScanHandlers(LandRoot)?;
 
 	let Named = ScanChannels(LandRoot)?;
@@ -182,24 +175,18 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let SkyEventText = super::Table::Validate(
 		"SkyEvent",
-
 		&super::Table::Render(
 			"Element/Common/Configuration/Source/IPC/SkyEvent.rs",
-
 			&SkyEvents,
-
 			"Readonly<Record<string, `sky://${string}`>>",
 		),
 	)?;
 
 	let ChannelMirrorText = super::Table::Validate(
 		"Channel",
-
 		&super::Table::Render(
 			"Element/Common/Configuration/Source/IPC/Channel.rs",
-
 			&Channels_,
-
 			"Readonly<Record<string, string>>",
 		),
 	)?;
@@ -227,9 +214,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let RegistryEmit = Emit::Struct {
 		Changed:super::Table::Differs(
 			&RegistryAt,
-
 			RegistryText.as_bytes(),
-
 			Producer,
 		)?,
 
@@ -239,9 +224,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let ChannelEmit = Emit::Struct {
 		Changed:super::Table::Differs(
 			&ChannelAt,
-
 			ChannelText.as_bytes(),
-
 			Producer,
 		)?,
 
@@ -251,9 +234,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let SkyEventEmit = Emit::Struct {
 		Changed:super::Table::Differs(
 			&SkyEventAt,
-
 			SkyEventText.as_bytes(),
-
 			Producer,
 		)?,
 
@@ -263,9 +244,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let ChannelMirrorEmit = Emit::Struct {
 		Changed:super::Table::Differs(
 			&ChannelMirrorAt,
-
 			ChannelMirrorText.as_bytes(),
-
 			Producer,
 		)?,
 
@@ -275,9 +254,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let RouteEmit = Emit::Struct {
 		Changed:super::Table::Differs(
 			&RouteAt,
-
 			RouteText.as_bytes(),
-
 			Producer,
 		)?,
 
@@ -287,9 +264,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let DefineEmit = Emit::Struct {
 		Changed:super::Table::Differs(
 			&DefineAt,
-
 			DefineText.as_bytes(),
-
 			Producer,
 		)?,
 
@@ -314,9 +289,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 			super::Table::Write(
 				&ChannelMirrorAt,
-
 				&ChannelMirrorText,
-
 				Producer,
 			)?;
 
@@ -357,14 +330,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 /// Every `Variant => "wire",` row of a Rust registry table, applying the
 /// declared TypeScript aliases.
 fn ScanChannelRows(LandRoot:&Path) -> Type<Vec<(String, String)>> {
-
 	ScanRows(
 		&LandRoot.join(ChannelSource),
-
 		r#"(?m)^\s*([A-Za-z0-9_]+)\s*=>\s*"([^"]+)",\s*$"#,
-
 		ChannelAliases,
-
 		"channel",
 	)
 }
@@ -372,7 +341,6 @@ fn ScanChannelRows(LandRoot:&Path) -> Type<Vec<(String, String)>> {
 /// Every `("channel", "prefix"),` alias and `"prefix",` predicate entry in
 /// the `Route` module of `Common/.../IPC/Channel.rs`.
 fn ScanRouteRows(LandRoot:&Path) -> Type<(Vec<(String, String)>, Vec<String>)> {
-
 	let At = LandRoot.join(ChannelSource);
 
 	let Text = fs::read_to_string(&At).map_err(|Cause| {
@@ -414,7 +382,6 @@ fn ScanRouteRows(LandRoot:&Path) -> Type<(Vec<(String, String)>, Vec<String>)> {
 	if Aliases.is_empty() || Predicates.is_empty() {
 		return Err(Enum::Manifest(format!(
 			"{}: no route metadata rows found",
-
 			At.display()
 		)));
 	}
@@ -428,7 +395,6 @@ fn RenderRoute(
 
 	Predicates:&[String],
 ) -> Type<String> {
-
 	let mut Out = Hosted::Text::Builder::New();
 
 	Out.Line(&Hosted::TS::Comment(&format!(
@@ -447,9 +413,7 @@ fn RenderRoute(
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
 		"ChannelRouteAlias",
-
 		Some("Readonly<Record<string, string>>"),
-
 		&Hosted::TS::Object_Spaced(&AliasMembers),
 	)));
 
@@ -460,9 +424,7 @@ fn RenderRoute(
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
 		"RoutePredicatePrefixes",
-
 		Some("readonly string[]"),
-
 		&Hosted::TS::Array_Spaced(&PrefixItems),
 	)));
 
@@ -475,7 +437,6 @@ fn RenderRoute(
 fn ScanDefineRows(
 	LandRoot:&Path,
 ) -> Type<Vec<(String, String, String, String)>> {
-
 	let At = LandRoot.join(DefineSource);
 
 	let Text = fs::read_to_string(&At).map_err(|Cause| {
@@ -491,11 +452,8 @@ fn ScanDefineRows(
 		.map(|Capture| {
 			(
 				Capture[1].to_string(),
-
 				Capture[2].to_string(),
-
 				Capture[3].to_string(),
-
 				Capture[4].to_string(),
 			)
 		})
@@ -504,7 +462,6 @@ fn ScanDefineRows(
 	if Rows.is_empty() {
 		return Err(Enum::Manifest(format!(
 			"{}: no define rows found",
-
 			At.display()
 		)));
 	}
@@ -514,7 +471,6 @@ fn ScanDefineRows(
 
 /// Render the build-time define mirror (table + resolver) as TypeScript.
 fn RenderDefines(Rows:&[(String, String, String, String)]) -> Type<String> {
-
 	let mut Out = Hosted::Text::Builder::New();
 
 	Out.Line(&Hosted::TS::Comment(&format!(
@@ -526,12 +482,9 @@ fn RenderDefines(Rows:&[(String, String, String, String)]) -> Type<String> {
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::TypeAlias(
 		"DefineKind",
-
 		&Hosted::TS::Union(&[
 			Hosted::TS::Quote("Dev"),
-
 			Hosted::TS::Quote("Build"),
-
 			Hosted::TS::Quote("Env"),
 		]),
 	)));
@@ -540,11 +493,8 @@ fn RenderDefines(Rows:&[(String, String, String, String)]) -> Type<String> {
 
 	let RowType = Hosted::TS::TypeLiteral(&[
 		Hosted::TS::Field("Define", "string", false),
-
 		Hosted::TS::Field("Env", "string", false),
-
 		Hosted::TS::Field("Default", "string", false),
-
 		Hosted::TS::Field("Kind", "DefineKind", false),
 	]);
 
@@ -553,11 +503,8 @@ fn RenderDefines(Rows:&[(String, String, String, String)]) -> Type<String> {
 		.map(|(Define, Env, Default, Kind)| {
 			Hosted::TS::InlineObject(&[
 				Hosted::TS::Property("Define", &Hosted::TS::Quote(Define)),
-
 				Hosted::TS::Property("Env", &Hosted::TS::Quote(Env)),
-
 				Hosted::TS::Property("Default", &Hosted::TS::Quote(Default)),
-
 				Hosted::TS::Property("Kind", &Hosted::TS::Quote(Kind)),
 			])
 		})
@@ -565,9 +512,7 @@ fn RenderDefines(Rows:&[(String, String, String, String)]) -> Type<String> {
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
 		"DefineTable",
-
 		Some(&format!("ReadonlyArray<{RowType}>")),
-
 		&Hosted::TS::Array(&RowItems),
 	)));
 
@@ -579,59 +524,44 @@ fn RenderDefines(Rows:&[(String, String, String, String)]) -> Type<String> {
 
 	let DevAssign = Hosted::TS::Assign(
 		"Out[Row.Define]",
-
 		"JSON.stringify(\n	Value !== \"production\" || \
 		 Env[\"TAURI_ENV_DEBUG\"] === \"true\",\n)",
 	);
 
 	let BuildAssign = Hosted::TS::Assign(
 		"Out[Row.Define]",
-
 		"JSON.stringify(\n	`${Value === \"production\" ? \"PRODUCTION\" : \
 		 \"DEVELOPMENT\"}-${Env[\"Increment\"] ?? \"Unversioned\"}`,\n)",
 	);
 
 	let ElseAssign = Hosted::TS::Assign(
 		"Out[Row.Define]",
-
 		"JSON.stringify(Value ?? Row.Default)",
 	);
 
 	let Branch = Hosted::TS::If(
 		"Row.Kind === \"Dev\"",
-
 		&Hosted::TS::Block(&[DevAssign]),
-
 		Some(&Hosted::TS::If(
 			"Row.Kind === \"Build\"",
-
 			&Hosted::TS::Block(&[BuildAssign]),
-
 			Some(&Hosted::TS::Block(&[ElseAssign])),
 		)),
 	);
 
 	let Body = Hosted::TS::Block(&[
 		Hosted::TS::Const("Out", Some("Record<string, string>"), "{}"),
-
 		Hosted::TS::Blank(),
-
 		Hosted::TS::ForOf(
 			"Row",
-
 			"DefineTable",
-
 			&Hosted::TS::Block(&[
 				Hosted::TS::Const("Value", None, "Env[Row.Env]"),
-
 				Hosted::TS::Blank(),
-
 				Branch,
 			]),
 		),
-
 		Hosted::TS::Blank(),
-
 		Hosted::TS::Return("Out"),
 	]);
 
@@ -647,7 +577,6 @@ fn RenderDefines(Rows:&[(String, String, String, String)]) -> Type<String> {
 
 /// Every `("channel", r#"<json>"#),` row of `IPC/ChannelStub.rs`.
 fn ScanStubRows(LandRoot:&Path) -> Type<Vec<(String, String)>> {
-
 	let At = LandRoot.join(StubSource);
 
 	let Text = fs::read_to_string(&At).map_err(|Cause| {
@@ -676,7 +605,6 @@ fn ScanStubRows(LandRoot:&Path) -> Type<Vec<(String, String)>> {
 	if Rows.is_empty() {
 		return Err(Enum::Manifest(format!(
 			"{}: no stub rows found",
-
 			At.display()
 		)));
 	}
@@ -686,7 +614,6 @@ fn ScanStubRows(LandRoot:&Path) -> Type<Vec<(String, String)>> {
 
 /// Render the channel stub mirror (rows + sentinel-hydrating loader).
 fn RenderStubMap(Rows:&[(String, String)]) -> Type<String> {
-
 	let mut Out = Hosted::Text::Builder::New();
 
 	Out.Line(&Hosted::TS::Comment(&format!(
@@ -698,10 +625,8 @@ fn RenderStubMap(Rows:&[(String, String)]) -> Type<String> {
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::TypeAlias(
 		"StubRow",
-
 		&Hosted::TS::InlineTypeLiteral(&[
 			format!("{};", Hosted::TS::Property("Channel", "string")),
-
 			Hosted::TS::Property("Methods", "Record<string, unknown>"),
 		]),
 	)));
@@ -713,7 +638,6 @@ fn RenderStubMap(Rows:&[(String, String)]) -> Type<String> {
 		.map(|(Channel, Methods)| {
 			Hosted::TS::InlineObject(&[
 				Hosted::TS::Property("Channel", &Hosted::TS::Quote(Channel)),
-
 				Hosted::TS::Property("Methods", Methods),
 			])
 		})
@@ -721,9 +645,7 @@ fn RenderStubMap(Rows:&[(String, String)]) -> Type<String> {
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
 		"StubRows",
-
 		Some("ReadonlyArray<StubRow>"),
-
 		&Hosted::TS::Array(&RowItems),
 	)));
 
@@ -733,16 +655,13 @@ fn RenderStubMap(Rows:&[(String, String)]) -> Type<String> {
 		"Turn `{\"__Stub\":\"Undefined\"}` / \
 		 `{\"__Stub\":\"Resolved\",\"Value\":...}` back "
 			.to_string(),
-
 		"into `undefined` and a settled Promise.".to_string(),
 	]));
 
 	let StubCheck = |Value:&str| {
 		format!(
 			"Obj[{}] === {}",
-
 			Hosted::TS::Quote("__Stub"),
-
 			Hosted::TS::Quote(Value)
 		)
 	};
@@ -750,78 +669,50 @@ fn RenderStubMap(Rows:&[(String, String)]) -> Type<String> {
 	let HydrateBody = Hosted::TS::Block(&[
 		Hosted::TS::If(
 			"Value === null || typeof Value !== \"object\"",
-
 			&Hosted::TS::Return("Value"),
-
 			None,
 		),
-
 		Hosted::TS::Blank(),
-
 		Hosted::TS::If(
 			"Array.isArray(Value)",
-
 			&Hosted::TS::Return("Value.map(HydrateValue)"),
-
 			None,
 		),
-
 		Hosted::TS::Blank(),
-
 		Hosted::TS::Const(
 			"Obj",
-
 			Some("Record<string, unknown>"),
-
 			"Value as Record<string, unknown>",
 		),
-
 		Hosted::TS::Blank(),
-
 		Hosted::TS::If(
 			&StubCheck("Undefined"),
-
 			&Hosted::TS::Return("undefined"),
-
 			None,
 		),
-
 		Hosted::TS::Blank(),
-
 		Hosted::TS::If(
 			&StubCheck("Resolved"),
-
 			&Hosted::TS::Return(&format!(
 				"Promise.resolve(HydrateValue(Obj[{}]))",
-
 				Hosted::TS::Quote("Value")
 			)),
-
 			None,
 		),
-
 		Hosted::TS::Blank(),
-
 		Hosted::TS::Const("Out", Some("Record<string, unknown>"), "{}"),
-
 		Hosted::TS::Blank(),
-
 		Hosted::TS::ForOf(
 			"[Key, Each]",
-
 			"Object.entries(Obj)",
-
 			&Hosted::TS::Assign("Out[Key]", "HydrateValue(Each)"),
 		),
-
 		Hosted::TS::Blank(),
-
 		Hosted::TS::Return("Out"),
 	]);
 
 	Out.Line(&Hosted::TS::Method(
 		"function HydrateValue(Value: unknown): unknown",
-
 		Some(&HydrateBody),
 	));
 
@@ -834,28 +725,19 @@ fn RenderStubMap(Rows:&[(String, String)]) -> Type<String> {
 	let HydrateStubBody = Hosted::TS::Block(&[
 		Hosted::TS::Const(
 			"Out",
-
 			Some("Record<string, Record<string, unknown>>"),
-
 			"{}",
 		),
-
 		Hosted::TS::Blank(),
-
 		Hosted::TS::ForOf(
 			"Row",
-
 			"Rows",
-
 			&Hosted::TS::Block(&[Hosted::TS::Assign(
 				"Out[Row.Channel]",
-
 				"HydrateValue(Row.Methods) as Record<string, unknown>",
 			)]),
 		),
-
 		Hosted::TS::Blank(),
-
 		Hosted::TS::Return("Out"),
 	]);
 
@@ -865,7 +747,6 @@ fn RenderStubMap(Rows:&[(String, String)]) -> Type<String> {
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::Method(
 		HydrateStubSignature,
-
 		Some(&HydrateStubBody),
 	)));
 
@@ -876,14 +757,10 @@ fn RenderStubMap(Rows:&[(String, String)]) -> Type<String> {
 
 /// Every `Variant => "sky://...",` row of `Common/.../IPC/SkyEvent.rs`.
 fn ScanSkyEvents(LandRoot:&Path) -> Type<Vec<(String, String)>> {
-
 	ScanRows(
 		&LandRoot.join(SkyEventSource),
-
 		r#"(?m)^\s*([A-Za-z0-9_]+)\s*=>\s*"(sky://[^"]+)",\s*$"#,
-
 		SkyEventAliases,
-
 		"Sky event",
 	)
 }
@@ -898,7 +775,6 @@ fn ScanRows(
 
 	Label:&str,
 ) -> Type<Vec<(String, String)>> {
-
 	let Text = fs::read_to_string(At).map_err(|Cause| {
 		Enum::Manifest(format!("{}: {}", At.display(), Cause))
 	})?;
@@ -922,7 +798,6 @@ fn ScanRows(
 	if Out.is_empty() {
 		return Err(Enum::Manifest(format!(
 			"{}: no {Label} rows found",
-
 			At.display()
 		)));
 	}
@@ -932,7 +807,6 @@ fn ScanRows(
 
 /// Every `handle_*` symbol the IPC codegen will pick up.
 fn ScanHandlers(LandRoot:&Path) -> Type<Vec<Handler>> {
-
 	let Directory = LandRoot.join(Handlers);
 
 	let Pattern = Compile(r"pub\s+async\s+fn\s+(handle_[a-zA-Z0-9_]+)\s*\(")?;
@@ -943,11 +817,9 @@ fn ScanHandlers(LandRoot:&Path) -> Type<Vec<Handler>> {
 	// and the handler list is merged in walk order before the stable sort.
 	let PerFile:Vec<Vec<Handler>> = crate::Runtime::Pool::Fn(
 		&Paths,
-
 		|At:&PathBuf| -> Type<Vec<Handler>> {
 			if !matches!(
 				Eliminate::Language::Of(At),
-
 				Some(Eliminate::Language::Enum::Rust)
 			) {
 				return Ok(Vec::new());
@@ -985,7 +857,6 @@ fn ScanHandlers(LandRoot:&Path) -> Type<Vec<Handler>> {
 
 /// Every `sky://` channel and the sides that use it.
 fn ScanChannels(LandRoot:&Path) -> Type<Vec<Channel>> {
-
 	let Emitted = Compile(
 		r#"(?:Emit\w*|emit_str|emit)\s*\(\s*\x22(sky://[^\x22]+)\x22"#,
 	)?;
@@ -1010,11 +881,9 @@ fn ScanChannels(LandRoot:&Path) -> Type<Vec<Channel>> {
 
 	let MountainFound:Vec<Vec<(String, String)>> = crate::Runtime::Pool::Fn(
 		&MountainPaths,
-
 		|At:&PathBuf| -> Type<Vec<(String, String)>> {
 			if !matches!(
 				Eliminate::Language::Of(At),
-
 				Some(Eliminate::Language::Enum::Rust)
 			) {
 				return Ok(Vec::new());
@@ -1043,7 +912,6 @@ fn ScanChannels(LandRoot:&Path) -> Type<Vec<Channel>> {
 
 	let SkyFound:Vec<Vec<String>> = crate::Runtime::Pool::Fn(
 		&SkyPaths,
-
 		move |At:&PathBuf| -> Type<Vec<String>> {
 			match (At).extension().and_then(|Each| Each.to_str()) {
 				Some("ts") | Some("tsx") => {},
@@ -1064,9 +932,7 @@ fn ScanChannels(LandRoot:&Path) -> Type<Vec<Channel>> {
 					let Trimmed = Line.trim_start();
 
 					!Trimmed.starts_with("//")
-
 						&& !Trimmed.starts_with('*')
-
 						&& !Trimmed.starts_with("/*")
 				})
 				.collect::<Vec<_>>()
@@ -1083,7 +949,6 @@ fn ScanChannels(LandRoot:&Path) -> Type<Vec<Channel>> {
 
 				if let Some((_, Wire)) =
 					SkyEvents.iter().find(|(Each, _)| Each == Name)
-
 				{
 					Out.push(Wire.clone());
 				}
@@ -1128,7 +993,6 @@ fn ScanChannels(LandRoot:&Path) -> Type<Vec<Channel>> {
 
 /// Turn one handler symbol into the wire name the router matches.
 fn Wire(Function:&str) -> String {
-
 	let Stripped =
 		M!(Take_Some_Or(Function.strip_prefix("handle_"), Rest, Function));
 
@@ -1169,10 +1033,8 @@ fn Wire(Function:&str) -> String {
 
 /// Every file under `Root`, never entering a build or vendor directory.
 fn Walk(Root:&Path) -> Vec<PathBuf> {
-
 	crate::Runtime::Walk::Fn(
 		Root,
-
 		|Entry:&Entry| {
 			match Entry.Name.to_str() {
 				Some(Name) => Keep(Name),
@@ -1180,7 +1042,6 @@ fn Walk(Root:&Path) -> Vec<PathBuf> {
 				None => true,
 			}
 		},
-
 		|Entry:&Entry| Entry.File,
 	)
 	.Paths
@@ -1188,15 +1049,12 @@ fn Walk(Root:&Path) -> Vec<PathBuf> {
 
 /// Whether the walk may enter one directory name.
 fn Keep(Name:&str) -> bool {
-
 	!crate::Runtime::Walk::Skip::Build(Name)
-
 		&& !crate::Runtime::Walk::Skip::Generated(Name)
 }
 
 /// Render the handler registry as tab-indented JSON.
 fn RenderRegistry(Found:&[Handler]) -> Type<String> {
-
 	let Document = Catalog {
 		Handlers:Found,
 
@@ -1228,7 +1086,6 @@ fn RenderRegistry(Found:&[Handler]) -> Type<String> {
 
 /// Render the Sky channel mirror as TypeScript.
 fn RenderChannels(Found:&[Channel]) -> Type<String> {
-
 	let mut Out = Hosted::Text::Builder::New();
 
 	Out.Line(&Hosted::TS::Comment(
@@ -1261,9 +1118,7 @@ fn RenderChannels(Found:&[Channel]) -> Type<String> {
 
 	let RowType = Hosted::TS::TypeLiteral(&[
 		Hosted::TS::Field("Name", "SkyChannelName", false),
-
 		Hosted::TS::Field("EmittedFrom", "ReadonlyArray<string>", false),
-
 		Hosted::TS::Field("ListenedFromSky", "boolean", false),
 	]);
 
@@ -1283,9 +1138,7 @@ fn RenderChannels(Found:&[Channel]) -> Type<String> {
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
 		"SkyChannels",
-
 		Some(&format!("ReadonlyArray<{RowType}>")),
-
 		&format!("{Text} as const"),
 	)));
 
@@ -1293,9 +1146,7 @@ fn RenderChannels(Found:&[Channel]) -> Type<String> {
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
 		"SkyChannelCount",
-
 		None,
-
 		&Found.len().to_string(),
 	)));
 
@@ -1306,7 +1157,6 @@ fn RenderChannels(Found:&[Channel]) -> Type<String> {
 
 /// Print the channels one side uses without the other.
 fn Warn(Found:&[Channel]) {
-
 	let EmitterOnly:Vec<&Channel> = Found
 		.iter()
 		.filter(|Each| !Each.EmittedFrom.is_empty() && !Each.ListenedFromSky)
@@ -1327,9 +1177,7 @@ fn Warn(Found:&[Channel]) {
 		for Each in EmitterOnly {
 			println!(
 				"  - {} (emitted from {} site(s))",
-
 				Each.Name,
-
 				Each.EmittedFrom.len()
 			);
 		}
@@ -1339,10 +1187,8 @@ fn Warn(Found:&[Channel]) {
 		println!(
 			concat!(
 				"codegen	warn	{} sky:// channels have Sky listeners ",
-
 				"but no Mountain emitter:"
 			),
-
 			ListenerOnly.len()
 		);
 
@@ -1354,13 +1200,11 @@ fn Warn(Found:&[Channel]) {
 
 /// Compile one scan pattern.
 fn Compile(Pattern:&str) -> Type<Regex> {
-
 	Regex::new(Pattern).map_err(|Cause| Enum::Manifest(Cause.to_string()))
 }
 
 /// One path relative to the Land root.
 fn Relative(LandRoot:&Path, At:&Path) -> String {
-
 	match At.strip_prefix(LandRoot) {
 		Ok(Rest) => Rest.display().to_string(),
 

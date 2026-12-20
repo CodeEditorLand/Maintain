@@ -26,7 +26,6 @@ use globset::{GlobSet, GlobSetBuilder};
 /// Returns `Err` when the pattern is not a valid glob, as reported by
 /// `globset`.
 pub(super) fn Fn(Pattern:&str) -> crate::Runtime::Error::Result::Type<GlobSet> {
-
 	let mut Builder = GlobSetBuilder::new();
 
 	let Glob = globset::Glob::new(Pattern).map_err(|Why| {

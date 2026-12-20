@@ -40,16 +40,13 @@ use crate::Runtime::{
 /// The TypeScript generated trees the clean step removes.
 const Types:[&str; 2] = [
 	"Element/Wind/Source/Effect/Generated",
-
 	"Element/Sky/Source/Function/Generated",
 ];
 
 /// The Rust generated trees the clean step recreates.
 const Rust:[&str; 3] = [
 	"Element/Mountain/Configuration/Source/IPC/Generated",
-
 	"Element/Air/Configuration/Source/Vine/Generated",
-
 	"Element/Grove/Configuration/Source/Protocol/Generated",
 ];
 
@@ -59,7 +56,6 @@ const Scripts:[&str; 1] = ["Element/Wind/Configuration/Codegen"];
 /// The compiled VS Code and Sky trees the clean step removes.
 const Output:[&str; 2] = [
 	"Element/Rest/Target/Microsoft/VSCode",
-
 	"Element/Sky/Target/Static/Application/vs",
 ];
 
@@ -69,7 +65,6 @@ const Output:[&str; 2] = [
 ///
 /// Returns `Enum::IO` when a removal, creation or touch fails.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
-
 	let Enabled =
 		std::env::var("Clean").map(|Each| Each == "true").unwrap_or(false);
 
@@ -108,12 +103,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 /// The stale bridge-shape files the shell removed one by one.
 fn Bridges(Directory:&Path) -> Vec<PathBuf> {
-
 	crate::Runtime::Walk::Fn(
 		Directory,
-
 		|_:&Entry| true,
-
 		|Entry:&Entry| {
 			Entry.File
 				&& Entry
@@ -127,16 +119,12 @@ fn Bridges(Directory:&Path) -> Vec<PathBuf> {
 
 /// Every `.proto` file the shell bumped, outside a vendor or build tree.
 fn Protos(LandRoot:&Path) -> Vec<PathBuf> {
-
 	crate::Runtime::Walk::Fn(
 		&LandRoot.join("Element"),
-
 		|Entry:&Entry| Keep(&Entry.Path, LandRoot),
-
 		|Entry:&Entry| {
 			Entry.File
 				&& (Entry.Path).extension().and_then(|Each| Each.to_str())
-
 					== Some("proto")
 		},
 	)
@@ -145,7 +133,6 @@ fn Protos(LandRoot:&Path) -> Vec<PathBuf> {
 
 /// Whether the walk may enter one path.
 fn Keep(At:&Path, LandRoot:&Path) -> bool {
-
 	let Rest = Compositional::Recover! {
 		Result: At.strip_prefix(LandRoot),
 
@@ -168,7 +155,6 @@ fn Keep(At:&Path, LandRoot:&Path) -> bool {
 	!Parts.iter().any(|Each| {
 		matches!(
 			Each.as_str(),
-
 			"node_modules"
 				| "Target"
 				| "target"
@@ -180,7 +166,6 @@ fn Keep(At:&Path, LandRoot:&Path) -> bool {
 
 /// Remove one directory, when it is present.
 fn Remove(At:&Path, DryRun:bool) -> Type<()> {
-
 	if !At.is_dir() {
 		return Ok(());
 	}
@@ -196,7 +181,6 @@ fn Remove(At:&Path, DryRun:bool) -> Type<()> {
 
 /// Remove one stale file.
 fn RemoveFile(At:&Path, DryRun:bool) -> Type<()> {
-
 	println!("clean\tremove\t{}", At.display());
 
 	match DryRun {
@@ -208,7 +192,6 @@ fn RemoveFile(At:&Path, DryRun:bool) -> Type<()> {
 
 /// Recreate one directory `tonic-prost` needs to exist.
 fn Create(At:&Path, DryRun:bool) -> Type<()> {
-
 	println!("clean\tcreate\t{}", At.display());
 
 	match DryRun {
@@ -220,7 +203,6 @@ fn Create(At:&Path, DryRun:bool) -> Type<()> {
 
 /// Bump one file's modification time.
 fn Touch(At:&Path, DryRun:bool) -> Type<()> {
-
 	println!("clean\ttouch\t{}", At.display());
 
 	match DryRun {

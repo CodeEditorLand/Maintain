@@ -227,19 +227,16 @@ fn CoverageCannotBeCompletedWithoutADigest() {
 	] {
 		assert!(
 			serde_json::from_str::<Coverage::Enum>(Each).is_err(),
-
 			"{Each} is refused"
 		);
 	}
 
 	for Each in [
 		r#"{"Digest":"bc1fafb66b38e7099166b200aed76d483b6c1f7460c06d7402380aa24b768e36","Coverage":"Unresolved"}"#,
-
 		r#"{"Digest":"bc1fafb66b38e7099166b200aed76d483b6c1f7460c06d7402380aa24b768e36","Coverage":"NotApplicable"}"#,
 	] {
 		assert!(
 			serde_json::from_str::<Coverage::Enum>(Each).is_err(),
-
 			"{Each} is refused"
 		);
 	}
@@ -253,12 +250,10 @@ fn CoverageCannotBeCompletedWithoutADigest() {
 
 	for Each in [
 		r#"{"Digest":"","Coverage":"Unresolved"}"#,
-
 		r#"{"Digest":"","Coverage":"NotApplicable"}"#,
 	] {
 		assert!(
 			serde_json::from_str::<Coverage::Enum>(Each).is_ok(),
-
 			"{Each} parses"
 		);
 	}
@@ -268,7 +263,6 @@ fn CoverageCannotBeCompletedWithoutADigest() {
 /// `{ Digest, Coverage }` object.
 #[test]
 fn CoverageSerialisesAsThePublishedDomainObject() {
-
 	let Text =
 		"bc1fafb66b38e7099166b200aed76d483b6c1f7460c06d7402380aa24b768e36";
 
@@ -278,14 +272,12 @@ fn CoverageSerialisesAsThePublishedDomainObject() {
 
 	assert_eq!(
 		serde_json::to_string(&Complete).expect("the coverage serialises"),
-
 		format!(r#"{{"Digest":"{Text}","Coverage":"Complete"}}"#)
 	);
 
 	assert_eq!(
 		serde_json::to_string(&Coverage::Enum::Unresolved)
 			.expect("the coverage serialises"),
-
 		r#"{"Digest":"","Coverage":"Unresolved"}"#
 	);
 }
@@ -294,7 +286,6 @@ fn CoverageSerialisesAsThePublishedDomainObject() {
 /// and 2 is `Current`.
 #[test]
 fn SchemaRejectsWhatIsNotASchema() {
-
 	assert!(Schema::Type::Fn(0).is_none());
 
 	assert!(Schema::Type::Fn(3).is_none());
@@ -309,7 +300,6 @@ fn SchemaRejectsWhatIsNotASchema() {
 
 	assert_eq!(
 		serde_json::from_str::<Schema::Type>("2").expect("schema 2 is defined"),
-
 		Schema::Type::Current
 	);
 }
@@ -318,7 +308,6 @@ fn SchemaRejectsWhatIsNotASchema() {
 /// `Sorted`.
 #[test]
 fn TheNamespaceNamesTheSchemaAndTheProfile() {
-
 	let First = Schema::Type::Fn(1).expect("schema 1 is defined");
 
 	let Second = Schema::Type::Current;
@@ -326,39 +315,30 @@ fn TheNamespaceNamesTheSchemaAndTheProfile() {
 	assert_eq!(
 		Domain::Name::Fn(
 			Domain::Question::Enum::Build,
-
 			&First,
-
 			Profile::Enum::Declared
 		)
 		.Text(),
-
 		"Land.Identity.Build.v1"
 	);
 
 	assert_eq!(
 		Domain::Name::Fn(
 			Domain::Question::Enum::Build,
-
 			&Second,
-
 			Profile::Enum::Declared
 		)
 		.Text(),
-
 		"Land.Identity.Build.v2.Declared"
 	);
 
 	assert_eq!(
 		Domain::Name::Fn(
 			Domain::Question::Enum::Build,
-
 			&Second,
-
 			Profile::Enum::Sorted
 		)
 		.Text(),
-
 		"Land.Identity.Build.v2.Sorted"
 	);
 }
@@ -367,7 +347,6 @@ fn TheNamespaceNamesTheSchemaAndTheProfile() {
 /// `Sorted`, and both are 64 characters.
 #[test]
 fn AProfileChangesTheKeyOfOneRecord() {
-
 	let Identity = Record();
 
 	let Default = Fingerprint::Fn(&Identity);
@@ -389,7 +368,6 @@ fn AProfileChangesTheKeyOfOneRecord() {
 /// keys under both profiles.
 #[test]
 fn TheSchemaTwoVectorsReplay() {
-
 	let Vectors = Vectors();
 
 	assert_eq!(Vectors.Cases.len(), 8, "the schema-2 vector count");
@@ -397,41 +375,29 @@ fn TheSchemaTwoVectorsReplay() {
 	for Each in Vectors.Cases {
 		assert_eq!(
 			Canonical::Fn(Profile::Enum::Declared, &Each.Identity),
-
 			Each.Canonical.Declared,
-
 			"Identity canonical bytes of {}",
-
 			Each.Name
 		);
 
 		assert_eq!(
 			Canonical::Fn(Profile::Enum::Sorted, &Each.Identity),
-
 			Each.Canonical.Sorted,
-
 			"Sorted canonical bytes of {}",
-
 			Each.Name
 		);
 
 		assert_eq!(
 			Fingerprint::Under::Fn(Profile::Enum::Declared, &Each.Identity),
-
 			Each.Build.Declared,
-
 			"Identity key of {}",
-
 			Each.Name
 		);
 
 		assert_eq!(
 			Fingerprint::Under::Fn(Profile::Enum::Sorted, &Each.Identity),
-
 			Each.Build.Sorted,
-
 			"Sorted key of {}",
-
 			Each.Name
 		);
 	}
@@ -440,7 +406,6 @@ fn TheSchemaTwoVectorsReplay() {
 /// Assert the 3 recorded sorted vectors match the `Sorted` profile contract.
 #[test]
 fn TheSortedProfileReproducesTheRecordedVectors() {
-
 	let Vectors = Vectors();
 
 	assert_eq!(Vectors.Sorted.Vectors.len(), 3, "the recorded sorted vectors");

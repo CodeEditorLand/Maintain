@@ -296,7 +296,7 @@ graph LR
 | Element build → Maintain 💪🏻 (`Intake`) | Typed request/reply/record exchange | Construction queries from an Element build                       |
 | Maintain 💪🏻 → `Mountain` ⛰️            | Profile-driven build and run        | Configuration-driven build, run and Tauri invocation             |
 | Maintain 💪🏻 → rustdoc tree             | `Documentation` render and verify   | Per-Element and aggregate documentation currency                 |
-| `Grammar` 🧬 → Maintain 💪🏻              | Proc macros at compile time         | Closed Console command grammar and the Element template registry |
+| `Grammar` 🧬 → Maintain 💪🏻             | Proc macros at compile time         | Closed Console command grammar and the Element template registry |
 
 ---
 
@@ -451,14 +451,14 @@ builds and runs **Mountain** ⛰️ from profiles.
 
 ### Integration 🔗
 
-| Consumer        | How Maintain is Used                                                                                                                                                 |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Land** 🏞️     | `Land/package.json` scripts `Format` and `Update` call `Maintain Format` and `Maintain Update`, so `dum Format` / `pnpm run Format` use the same PascalCase surface. |
+| Consumer         | How Maintain is Used                                                                                                                                                 |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Land** 🏞️      | `Land/package.json` scripts `Format` and `Update` call `Maintain Format` and `Maintain Update`, so `dum Format` / `pnpm run Format` use the same PascalCase surface. |
 | **Elements** 🧩  | Each Element's `Documentation`, `Template`, `Policy` and `Format` passes are driven from here; `Census` counts them.                                                 |
-| **Mountain** ⛰️ | `Build` and `Run` read the profile, resolve it, invoke the configuration-driven build and start the development server.                                              |
+| **Mountain** ⛰️  | `Build` and `Run` read the profile, resolve it, invoke the configuration-driven build and start the development server.                                              |
 | **Factory** 🏭   | `Manifest` reads and validates a Factory expansion manifest, its record count and digest.                                                                            |
-| **Store** 🗄️    | Maintain keeps the verbs; the table names live below every Element so an Element polls the same tables.                                                              |
-| **Console** 🖥️  | `Console` and `Code` query and advance the Knowledge store live as you develop.                                                                                      |
+| **Store** 🗄️     | Maintain keeps the verbs; the table names live below every Element so an Element polls the same tables.                                                              |
+| **Console** 🖥️   | `Console` and `Code` query and advance the Knowledge store live as you develop.                                                                                      |
 | **Composite** 🧱 | `Catalogue` and `Assembly` validate the catalogue addresses and the Element assembly declarations.                                                                   |
 | **Intake** 📥    | The typed construction exchange an Element build uses to ask Maintain for construction records.                                                                      |
 
@@ -637,14 +637,14 @@ for Outcome in Gate::Fn() {
 
 Maintain is designed to be compatible with:
 
-| Target          | Integration                                                                                                       |
-| --------------- | ----------------------------------------------------------------------------------------------------------------- |
-| **Land** 🏞️     | `package.json` scripts `Format` and `Update` call the same PascalCase surface.                                    |
+| Target           | Integration                                                                                                       |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------- |
+| **Land** 🏞️      | `package.json` scripts `Format` and `Update` call the same PascalCase surface.                                    |
 | **Elements** 🧩  | `Documentation`, `Template`, `Policy`, `Format` and `Census` enter each Element through the same address grammar. |
-| **Mountain** ⛰️ | `Build` and `Run` resolve the profile, invoke the configuration-driven build and start the development server.    |
+| **Mountain** ⛰️  | `Build` and `Run` resolve the profile, invoke the configuration-driven build and start the development server.    |
 | **Factory** 🏭   | `Manifest` reads and validates a Factory expansion manifest, its record count and digest.                         |
-| **Store** 🗄️    | The table names live below every Element so an Element polls the same tables Maintain keeps the verbs for.        |
-| **Console** 🖥️  | `Console` and `Code` query and advance the Knowledge store live.                                                  |
+| **Store** 🗄️     | The table names live below every Element so an Element polls the same tables Maintain keeps the verbs for.        |
+| **Console** 🖥️   | `Console` and `Code` query and advance the Knowledge store live.                                                  |
 | **Composite** 🧱 | `Catalogue` and `Assembly` validate the catalogue addresses and the Element assembly declarations.                |
 | **Intake** 📥    | The typed construction exchange between an Element build and Maintain.                                            |
 

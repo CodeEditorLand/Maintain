@@ -60,114 +60,67 @@ pub const Owner:&str = "Maintain";
 /// Research/driver/Water artifacts Maintain must never reference.
 pub const FORBIDDEN_TOKENS:[&str; 10] = [
 	"Keys.json",
-
 	"Keys.rs",
-
 	"Research/",
-
 	"Classification.json",
-
 	"RouteState.json",
-
 	"Coverage.json",
-
 	"Parity.json",
-
 	"Replay.json",
-
 	"Unobservable.json",
-
 	"Water Emit",
 ];
 
 /// Research/driver artifacts every product Element must never reference.
 pub const ELEMENT_FORBIDDEN_TOKENS:[&str; 11] = [
 	"Keys.json",
-
 	"Keys.rs",
-
 	"Research/",
-
 	"ResearchKeys",
-
 	"Classification.json",
-
 	"Policy.json",
-
 	"Schema.json",
-
 	"Dictionary.json",
-
 	"Protocol.json",
-
 	"Shortcuts.json",
-
 	"RouteState.json",
 ];
 
 /// Crates Maintain must never depend on.
 pub const FORBIDDEN_DEPS:[&str; 17] = [
 	"Water",
-
 	"Schema",
-
 	"Policy",
-
 	"Extension",
-
 	"Harness",
-
 	"Oracle",
-
 	"Shock",
-
 	"Coverage",
-
 	"Parity",
-
 	"Reverse",
-
 	"Flow",
-
 	"Addon",
-
 	"Script",
-
 	"Compile",
-
 	"Keys",
-
 	"Research",
-
 	"Driver",
 ];
 
 /// Artifact files no Element may keep under its own tree.
 pub const ELEMENT_FORBIDDEN_FILES:[&str; 13] = [
 	"Keys.json",
-
 	"Keys.rs",
-
 	"Classification.json",
-
 	"RouteState.json",
-
 	"Coverage.json",
-
 	"Policy.json",
-
 	"Schema.json",
-
 	"Dictionary.json",
-
 	"Protocol.json",
-
 	"Shortcuts.json",
-
 	"Parity.json",
-
 	"Replay.json",
-
 	"Unobservable.json",
 ];
 
@@ -181,7 +134,6 @@ pub const MANIFEST_NAME:&str = ".Water_Emit.json";
 /// Maintain plane boundary report.
 #[derive(Clone, Debug, Default)]
 pub struct Summary {
-
 	/// Product files scanned.
 	pub Files_Scanned:usize,
 
@@ -199,15 +151,11 @@ pub struct Summary {
 }
 
 impl Summary {
-
 	/// Whether every Maintain boundary condition holds.
 	pub fn Passed(&self) -> bool {
 		self.Forbidden_Refs.is_empty()
-
 			&& self.Research_Files.is_empty()
-
 			&& self.Forbidden_Deps.is_empty()
-
 			&& self.Facades.is_empty()
 	}
 
@@ -215,19 +163,12 @@ impl Summary {
 	pub fn Detail(&self) -> String {
 		format!(
 			"plane {} owner {}; files {} scanned; forbidden refs {} files {} deps {}; facades {}",
-
 			Plane,
-
 			Owner,
-
 			self.Files_Scanned,
-
 			self.Forbidden_Refs.len(),
-
 			self.Research_Files.len(),
-
 			self.Forbidden_Deps.len(),
-
 			self.Facades.len(),
 		)
 	}
@@ -237,7 +178,6 @@ impl Summary {
 ///
 /// `//` comments are not facts and are skipped.
 pub fn Scan_Text(Text:&str) -> Vec<(usize, &'static str)> {
-
 	Scan_Tokens(Text, &FORBIDDEN_TOKENS)
 }
 
@@ -247,18 +187,14 @@ fn Scan_Tokens(
 
 	Tokens:&[&'static str],
 ) -> Vec<(usize, &'static str)> {
-
 	let mut Out = Vec::new();
 
 	for (Index, Line) in Text.lines().enumerate() {
 		let Trimmed = Line.trim_start();
 
 		if Trimmed.starts_with("//")
-
 			|| Trimmed.starts_with('*')
-
 			|| Trimmed.starts_with("/*")
-
 		{
 			continue;
 		}
@@ -281,7 +217,6 @@ fn Scan_Tokens(
 
 /// Forbidden dependency names declared in a Cargo manifest.
 pub fn Deps_Of(Manifest:&str) -> Vec<String> {
-
 	let Ok(Parsed) = toml::from_str::<Value>(Manifest) else {
 		return Vec::new();
 	};
@@ -305,7 +240,6 @@ pub fn Deps_Of(Manifest:&str) -> Vec<String> {
 
 /// Whether a package name crosses the research/keys/Water boundary.
 fn Forbidden_Package(Name:&str) -> bool {
-
 	let Lower = Name.to_ascii_lowercase();
 
 	let Compact:String =
@@ -322,7 +256,6 @@ fn Forbidden_Package(Name:&str) -> bool {
 
 /// Forbidden package names declared in a `package.json` manifest.
 pub fn Package_Deps_Of(Manifest:&str) -> Vec<String> {
-
 	let Ok(Parsed) = Manifest.parse::<serde_json::Value>() else {
 		return Vec::new();
 	};
@@ -331,16 +264,12 @@ pub fn Package_Deps_Of(Manifest:&str) -> Vec<String> {
 
 	for Section in [
 		"dependencies",
-
 		"devDependencies",
-
 		"peerDependencies",
-
 		"optionalDependencies",
 	] {
 		let Some(Table) =
 			Parsed.get(Section).and_then(serde_json::Value::as_object)
-
 		else {
 			continue;
 		};
@@ -359,7 +288,6 @@ pub fn Package_Deps_Of(Manifest:&str) -> Vec<String> {
 
 /// Collects files under `Dir` whose path contains one of `Names`.
 fn Named_Files(Dir:&Path, Names:&[&str], Out:&mut Vec<String>) {
-
 	let Ok(Entries) = std::fs::read_dir(Dir) else {
 		return;
 	};
@@ -397,7 +325,6 @@ fn Named_Files(Dir:&Path, Names:&[&str], Out:&mut Vec<String>) {
 
 /// Resolve the Maintain crate root from either LandRoot or MaintainRoot.
 fn Crate_Root(LandRoot:&Path) -> PathBuf {
-
 	let Candidate = LandRoot.join("Element/Maintain");
 
 	match Candidate.is_dir() {
@@ -413,7 +340,6 @@ fn Crate_Root(LandRoot:&Path) -> PathBuf {
 ///
 /// Returns an error when `Cargo.toml` cannot be read or parsed.
 pub fn Report(LandRoot:&Path) -> Result<Summary, String> {
-
 	let Root = Crate_Root(LandRoot);
 
 	let ManifestPath = Root.join("Cargo.toml");
@@ -426,31 +352,21 @@ pub fn Report(LandRoot:&Path) -> Result<Summary, String> {
 
 	Named_Files(
 		&Root.join("Configuration"),
-
 		&[
 			"Keys.json",
-
 			"Classification.json",
-
 			"RouteState.json",
-
 			"Coverage.json",
-
 			"Parity.json",
-
 			"Replay.json",
-
 			"Unobservable.json",
 		],
-
 		&mut Summary.Research_Files,
 	);
 
 	let Sources = [
 		Root.join("Configuration/Source"),
-
 		Root.join("Configuration/Override"),
-
 		Root.join("Configuration/Generated"),
 	];
 
@@ -461,9 +377,7 @@ pub fn Report(LandRoot:&Path) -> Result<Summary, String> {
 
 		for File in Hosted::Walk::Files_Any_Skipping(
 			&Source,
-
 			&["rs"],
-
 			&["Target", "node_modules", ".git"],
 		) {
 			if File == Root.join("Configuration/Source/Boundary.rs") {
@@ -485,11 +399,8 @@ pub fn Report(LandRoot:&Path) -> Result<Summary, String> {
 				if Line.trim_start().starts_with("pub use ") {
 					Summary.Facades.push(format!(
 						"{}:{}: {}",
-
 						File.display(),
-
 						Index + 1,
-
 						Line.trim()
 					));
 				}
@@ -510,19 +421,16 @@ pub fn Report(LandRoot:&Path) -> Result<Summary, String> {
 
 /// Relative path with forward slashes from `Root`.
 fn Relative_Text(Root:&Path, Path:&Path) -> String {
-
 	Path.strip_prefix(Root).unwrap_or(Path).to_string_lossy().replace('\\', "/")
 }
 
 /// Whether `Relative` is Maintain's key-sorting formatter, not research keys.
 fn Allowed_File(Element:&str, Relative:&str) -> bool {
-
 	Element == "Maintain" && Relative == "Configuration/Source/Format/Keys.rs"
 }
 
 /// Audit one `Configuration/Generated` tree against its `.Water_Emit.json`.
 fn Check_Manifest(Generated:&Path, Out:&mut Vec<String>) {
-
 	if !Generated.is_dir() {
 		return;
 	}
@@ -551,7 +459,6 @@ fn Check_Manifest(Generated:&Path, Out:&mut Vec<String>) {
 		Err(Cause) => {
 			Out.push(format!(
 				"{}: invalid manifest: {Cause}",
-
 				ManifestPath.display()
 			));
 
@@ -560,11 +467,9 @@ fn Check_Manifest(Generated:&Path, Out:&mut Vec<String>) {
 	};
 
 	let Some(Files) = Parsed.get("files").and_then(serde_json::Value::as_array)
-
 	else {
 		Out.push(format!(
 			"{}: manifest missing files array",
-
 			ManifestPath.display()
 		));
 
@@ -580,7 +485,6 @@ fn Check_Manifest(Generated:&Path, Out:&mut Vec<String>) {
 			None => {
 				Out.push(format!(
 					"{}: manifest file entry is not a string",
-
 					ManifestPath.display()
 				))
 			},
@@ -595,7 +499,6 @@ fn Check_Manifest(Generated:&Path, Out:&mut Vec<String>) {
 		if !Generated.join(Relative).is_file() {
 			Out.push(format!(
 				"{}: manifest lists missing file {Relative}",
-
 				ManifestPath.display()
 			));
 		}
@@ -614,7 +517,6 @@ fn Check_Manifest(Generated:&Path, Out:&mut Vec<String>) {
 		if !Listed.contains(&Relative) {
 			Out.push(format!(
 				"{}: unlisted generated file {Relative}",
-
 				ManifestPath.display()
 			));
 		}
@@ -624,7 +526,6 @@ fn Check_Manifest(Generated:&Path, Out:&mut Vec<String>) {
 /// One Element's boundary summary.
 #[derive(Clone, Debug, Default)]
 pub struct ElementSummary {
-
 	/// Element directory name.
 	pub Name:String,
 
@@ -652,21 +553,15 @@ pub struct ElementSummary {
 }
 
 impl ElementSummary {
-
 	/// Whether the Element declares its plane and carries no forbidden
 	/// artifacts.
 	pub fn Passed(&self) -> bool {
 		self.Declared
 			&& self.Forbidden_Refs.is_empty()
-
 			&& self.Forbidden_Files.is_empty()
-
 			&& self.Forbidden_Deps.is_empty()
-
 			&& self.Forbidden_Packages.is_empty()
-
 			&& self.Facades.is_empty()
-
 			&& self.Manifests.is_empty()
 	}
 
@@ -674,21 +569,13 @@ impl ElementSummary {
 	pub fn Detail(&self) -> String {
 		format!(
 			"{}: declared {}; forbidden refs {} files {} deps {} packages {}; facades {}; manifests {}",
-
 			self.Name,
-
 			self.Declared,
-
 			self.Forbidden_Refs.len(),
-
 			self.Forbidden_Files.len(),
-
 			self.Forbidden_Deps.len(),
-
 			self.Forbidden_Packages.len(),
-
 			self.Facades.len(),
-
 			self.Manifests.len(),
 		)
 	}
@@ -704,12 +591,10 @@ impl ElementSummary {
 /// Returns an error when an Element README or Cargo manifest cannot be read or
 /// parsed.
 pub fn Elements(LandRoot:&Path) -> Result<Vec<ElementSummary>, String> {
-
 	let mut Out = Vec::new();
 
 	for Entry in Hosted::Walk::Entries(&LandRoot.join("Element")) {
 		let Some(Name) = Entry.file_name().and_then(|Each| Each.to_str())
-
 		else {
 			continue;
 		};
@@ -724,7 +609,6 @@ pub fn Elements(LandRoot:&Path) -> Result<Vec<ElementSummary>, String> {
 			.map_err(|Cause| format!("{}: {Cause}", ReadmePath.display()))?;
 
 		let Declared = Readme.contains("Plane")
-
 			&& (Readme.contains("Owner") || Readme.contains("Plane:"));
 
 		let ManifestPath = Entry.join("Cargo.toml");
@@ -773,26 +657,18 @@ pub fn Elements(LandRoot:&Path) -> Result<Vec<ElementSummary>, String> {
 		if Name != "Water" {
 			for File in Hosted::Walk::Files_Any_Skipping(
 				&Entry,
-
 				&[],
-
 				&[
 					"Target",
-
 					"node_modules",
-
 					".git",
-
 					"Documentation",
-
 					"Research",
-
 					"Test",
 				],
 			) {
 				let Some(FileName) =
 					File.file_name().and_then(|Each| Each.to_str())
-
 				else {
 					continue;
 				};
@@ -809,27 +685,18 @@ pub fn Elements(LandRoot:&Path) -> Result<Vec<ElementSummary>, String> {
 
 		for File in Hosted::Walk::Files_Any_Skipping(
 			&Entry,
-
 			&["rs", "ts"],
-
 			&[
 				"Target",
-
 				"node_modules",
-
 				".git",
-
 				"Documentation",
-
 				"Research",
-
 				"Test",
 			],
 		) {
 			if File.file_name().and_then(|Each| Each.to_str())
-
 				== Some("Boundary.rs")
-
 			{
 				continue;
 			}
@@ -840,7 +707,6 @@ pub fn Elements(LandRoot:&Path) -> Result<Vec<ElementSummary>, String> {
 			if Name != "Water" {
 				for (Line, Token) in
 					Scan_Tokens(&Text, &ELEMENT_FORBIDDEN_TOKENS)
-
 				{
 					Forbidden_Refs
 						.push(format!("{}:{Line}: {Token}", File.display()));
@@ -851,11 +717,8 @@ pub fn Elements(LandRoot:&Path) -> Result<Vec<ElementSummary>, String> {
 				if Line.trim_start().starts_with("pub use ") {
 					Facades.push(format!(
 						"{}:{}: {}",
-
 						File.display(),
-
 						Index + 1,
-
 						Line.trim()
 					));
 				}
@@ -898,7 +761,6 @@ pub fn Elements(LandRoot:&Path) -> Result<Vec<ElementSummary>, String> {
 /// Returns the failing Element details when any Element is undeclared or
 /// carries forbidden references/files/dependencies/packages/facades/manifests.
 pub fn Check_Elements(LandRoot:&Path) -> Result<String, String> {
-
 	let Summaries = Elements(LandRoot)?;
 
 	let Failed:Vec<String> = Summaries
@@ -914,7 +776,6 @@ pub fn Check_Elements(LandRoot:&Path) -> Result<String, String> {
 			if !Each.Forbidden_Files.is_empty() {
 				Parts.push(format!(
 					"files: {}",
-
 					Each.Forbidden_Files.join(", ")
 				));
 			}
@@ -926,7 +787,6 @@ pub fn Check_Elements(LandRoot:&Path) -> Result<String, String> {
 			if !Each.Forbidden_Packages.is_empty() {
 				Parts.push(format!(
 					"packages: {}",
-
 					Each.Forbidden_Packages.join(", ")
 				));
 			}
@@ -947,7 +807,6 @@ pub fn Check_Elements(LandRoot:&Path) -> Result<String, String> {
 		true => {
 			Ok(format!(
 				"{} Elements audited; all declare plane/owner and carry no forbidden artifacts",
-
 				Summaries.len()
 			))
 		},
@@ -955,9 +814,7 @@ pub fn Check_Elements(LandRoot:&Path) -> Result<String, String> {
 		false => {
 			Err(format!(
 				"{} Element boundary failure(s): {}",
-
 				Failed.len(),
-
 				Failed.join(" | ")
 			))
 		},
@@ -971,7 +828,6 @@ pub fn Check_Elements(LandRoot:&Path) -> Result<String, String> {
 /// Returns the boundary detail when any forbidden reference, file, dependency
 /// or facade is present, or when the report cannot be produced.
 pub fn Check(LandRoot:&Path) -> Result<String, String> {
-
 	let Summary = Report(LandRoot)?;
 
 	match Summary.Passed() {
@@ -983,7 +839,6 @@ pub fn Check(LandRoot:&Path) -> Result<String, String> {
 			if !Summary.Forbidden_Refs.is_empty() {
 				Parts.push(format!(
 					"forbidden refs: {}",
-
 					Summary.Forbidden_Refs.join(", ")
 				));
 			}
@@ -991,7 +846,6 @@ pub fn Check(LandRoot:&Path) -> Result<String, String> {
 			if !Summary.Research_Files.is_empty() {
 				Parts.push(format!(
 					"forbidden files: {}",
-
 					Summary.Research_Files.join(", ")
 				));
 			}
@@ -999,7 +853,6 @@ pub fn Check(LandRoot:&Path) -> Result<String, String> {
 			if !Summary.Forbidden_Deps.is_empty() {
 				Parts.push(format!(
 					"forbidden deps: {}",
-
 					Summary.Forbidden_Deps.join(", ")
 				));
 			}

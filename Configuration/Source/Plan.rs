@@ -34,7 +34,6 @@ pub const Schema:&str = "Land.Plan/0";
 /// One input the resolution read.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Input {
-
 	/// The input's key, pinned to the plan file's `Id` spelling.
 	#[serde(rename = "Id")]
 	pub ID:String,
@@ -46,7 +45,6 @@ pub struct Input {
 /// One subject the plan selects.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Selection {
-
 	/// The subject's key, pinned to the plan file's `Id` spelling.
 	#[serde(rename = "Id")]
 	pub ID:String,
@@ -58,7 +56,6 @@ pub struct Selection {
 /// A frozen resolution.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Type {
-
 	/// The schema this plan declares.
 	pub Schema:String,
 
@@ -75,7 +72,6 @@ pub struct Type {
 /// Why a plan could not be written or read.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Fault {
-
 	/// The plan could not be serialised or written.
 	Write(String),
 
@@ -87,7 +83,6 @@ pub enum Fault {
 }
 
 impl fmt::Display for Fault {
-
 	fn fmt(&self, Form:&mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
 			Fault::Write(Why) => write!(Form, "plan unwritable: {Why}"),
@@ -115,7 +110,6 @@ pub fn Write(
 
 	mut Selection:Vec<Selection>,
 ) -> Result<Type, Fault> {
-
 	Inputs.sort_by(|A, B| A.ID.cmp(&B.ID));
 
 	Selection.sort_by(|A, B| A.ID.cmp(&B.ID));
@@ -148,7 +142,6 @@ pub fn Write(
 /// Returns `Fault::Read` when the file cannot be read or parsed, and
 /// `Fault::Schema` when the declared schema is not `Schema`.
 pub fn Check(Path:&Path) -> Result<Type, Fault> {
-
 	let Text = std::fs::read_to_string(Path)
 		.map_err(|Each| Fault::Read(format!("{}: {Each}", Path.display())))?;
 

@@ -45,13 +45,9 @@ pub mod Write;
 /// The section headers whose entries are dependency declarations.
 const Sections:[&str; 5] = [
 	"workspace.dependencies",
-
 	"dependencies",
-
 	"dev-dependencies",
-
 	"build-dependencies",
-
 	"patch.crates-io",
 ];
 
@@ -66,7 +62,6 @@ const Quote:char = '\u{22}';
 ///
 /// Returns `Enum::Manifest` carrying the path when the file cannot be read.
 pub fn Fn(At:&Path) -> Type<File::Struct> {
-
 	let Text = fs::read_to_string(At).map_err(|Cause| {
 		Enum::Manifest(format!("{}: {}", At.display(), Cause))
 	})?;
@@ -129,7 +124,6 @@ pub fn Fn(At:&Path) -> Type<File::Struct> {
 
 /// The section name a `[header]` line declares.
 fn Header(Line:&str) -> Option<String> {
-
 	let Inner = Line.strip_prefix('[')?.strip_suffix(']')?;
 
 	if Inner.is_empty() || Inner.contains('[') || Inner.contains(']') {
@@ -141,15 +135,10 @@ fn Header(Line:&str) -> Option<String> {
 
 /// Whether entries under `Section` are dependency declarations.
 fn Dependency(Section:&str) -> bool {
-
 	Sections.contains(&Section)
-
 		|| Section.starts_with("target.")
-
 		|| Section.ends_with(".dependencies")
-
 		|| Section.ends_with(".dev-dependencies")
-
 		|| Section.ends_with(".build-dependencies")
 }
 
@@ -159,7 +148,6 @@ fn Dependency(Section:&str) -> bool {
 /// quote, so a feature name carrying either cannot be mistaken for the end
 /// of the table that declares it.
 fn Braces(Line:&str) -> i32 {
-
 	let mut Depth = 0i32;
 
 	let mut Quoted = false;
@@ -201,7 +189,6 @@ fn Braces(Line:&str) -> i32 {
 
 /// Split a `key = value` line at its first `=`.
 fn Split(Line:&str) -> Option<(&str, &str)> {
-
 	let At = Line.find('=')?;
 
 	let Name = Line[..At].trim_end();
@@ -217,12 +204,9 @@ fn Split(Line:&str) -> Option<(&str, &str)> {
 
 /// Whether `Name` is a dependency key rather than prose or a header.
 fn Key(Name:&str) -> bool {
-
 	!Name.is_empty()
-
 		&& Name.chars().all(|Each| {
 			Each.is_ascii_alphanumeric()
-
 				|| Each == '_'
 				|| Each == '.'
 				|| Each == '-'
@@ -231,7 +215,6 @@ fn Key(Name:&str) -> bool {
 
 /// The version a declaration's value names, and whether it is pinned.
 fn Value(Rest:&str) -> Option<(String, bool)> {
-
 	let Version = match Rest.chars().next() {
 		Some(Quote) => Quoted(Rest),
 
@@ -251,7 +234,6 @@ fn Value(Rest:&str) -> Option<(String, bool)> {
 
 /// The version a bare string value holds.
 fn Quoted(Rest:&str) -> Option<String> {
-
 	let Body = Rest.strip_prefix(Quote)?;
 
 	let End = Body.find(Quote)?;
@@ -261,7 +243,6 @@ fn Quoted(Rest:&str) -> Option<String> {
 
 /// The version an inline table names, if it names one.
 fn Inline(Rest:&str) -> Option<String> {
-
 	let At = Rest.find("version")?;
 
 	let Tail = Rest[At + "version".len()..].trim_start();

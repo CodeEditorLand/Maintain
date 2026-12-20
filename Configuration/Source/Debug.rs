@@ -27,7 +27,6 @@ use crate::{Manifest::Kind, Runtime::Error::Result::Type};
 
 /// Print the policy, the root, the repositories and the manifest counts.
 pub fn Fn(LandRoot:&Path) -> Type<()> {
-
 	let Resolved = crate::Policy::Defaults::Fn();
 
 	println!("root\t{}", LandRoot.display());
@@ -45,7 +44,6 @@ pub fn Fn(LandRoot:&Path) -> Type<()> {
 
 /// Print the policy fields a reader checks first.
 fn Words(Resolved:&crate::Policy::Struct) {
-
 	println!("scope.roots\t{}", Resolved.Scope.Roots.join(", "));
 
 	println!("scope.extra\t{}", Resolved.Scope.Extra.join(", "));
@@ -65,7 +63,6 @@ fn Words(Resolved:&crate::Policy::Struct) {
 
 /// Print every repository of the tree and the submodules it declares.
 fn Repositories(LandRoot:&Path) -> Type<()> {
-
 	for Each in crate::Repository::Tree::Fn(LandRoot)? {
 		println!("repo\t{}\t{}", Each.Name, Each.Path.display());
 
@@ -78,13 +75,9 @@ fn Repositories(LandRoot:&Path) -> Type<()> {
 
 			println!(
 				"  submodule\t{}\t{}\t{}\t{}",
-
 				Nested.Name,
-
 				Nested.Path.display(),
-
 				State,
-
 				Nested.URL
 			);
 		}
@@ -95,7 +88,6 @@ fn Repositories(LandRoot:&Path) -> Type<()> {
 
 /// Print how many manifests of each ecosystem the policy lets see.
 fn Manifests(LandRoot:&Path, Resolved:&crate::Policy::Struct) -> Type<()> {
-
 	let Found = crate::Policy::Scope::Discover::Fn(LandRoot, Resolved)?;
 
 	for Each in [Kind::Enum::Cargo, Kind::Enum::NPM, Kind::Enum::Python] {
@@ -111,7 +103,6 @@ fn Manifests(LandRoot:&Path, Resolved:&crate::Policy::Struct) -> Type<()> {
 
 /// The word the dump prints for one ecosystem.
 fn Word(Kind:&Kind::Enum) -> &'static str {
-
 	match Kind {
 		Kind::Enum::Cargo => "cargo",
 

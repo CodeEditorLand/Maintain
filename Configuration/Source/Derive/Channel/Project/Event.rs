@@ -17,7 +17,6 @@ use serde::{Deserialize, Serialize};
 /// One event variant and its wire string.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// The variant identifier, as the table spells it.
 	pub Variant:String,
 

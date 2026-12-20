@@ -50,7 +50,6 @@ pub fn Declare(
 
 	Variant:&str,
 ) -> Result<Store::Claim::Type, String> {
-
 	if Element == From {
 		return Err(format!(
 			"`{Element}` claims its own `{Kind}`: a consumer of its own \
@@ -74,11 +73,8 @@ pub fn Declare(
 
 	let Database = M!(Take_Ok_Or(
 		Database::Type::Open(Store),
-
 		Each,
-
 		_,
-
 		M!(Database::Type::Fn(Store) |> Text)?
 	));
 
@@ -94,7 +90,6 @@ pub fn Declare(
 /// Returns a message when the store file is absent or the snapshot cannot be
 /// loaded.
 pub fn All(Store:&Path) -> Result<Vec<Store::Claim::Type>, String> {
-
 	M!(Guard(Store.is_file(), format!("store absent: `{}`", Store.display())));
 
 	let Snapshot = Store::Snapshot::Load(Store)?;
@@ -114,7 +109,6 @@ pub fn All(Store:&Path) -> Result<Vec<Store::Claim::Type>, String> {
 /// Returns a message from `All` or from `Store::Poll::Fn` when a claim cannot
 /// be evaluated.
 pub fn Ready(Store:&Path) -> Result<(Vec<String>, Vec<String>), String> {
-
 	let Claim = All(Store)?;
 
 	let mut Ready = Vec::new();
@@ -124,7 +118,6 @@ pub fn Ready(Store:&Path) -> Result<(Vec<String>, Vec<String>), String> {
 	for Each in &Claim {
 		let Outcome = Store::Poll::Fn(
 			Store,
-
 			&[Store::Poll::Need {
 				From:&Each.From,
 
@@ -157,7 +150,6 @@ const Declared:&[(&str, &str, &str, &str)] =
 ///
 /// Returns the first error from `Declare`.
 pub fn Declare_All(Store:&Path) -> Result<usize, String> {
-
 	let mut Count = 0usize;
 
 	for &(Element, From, Kind, Variant) in Declared {

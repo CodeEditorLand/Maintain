@@ -62,14 +62,12 @@ pub mod Workspace {
 /// Returns `Err` when `ConfigPath` does not exist, cannot be read, or its
 /// contents are not valid JSON5.
 pub fn Fn(ConfigPath:&Path) -> Result<crate::Configuration::Struct, String> {
-
 	match ConfigPath.exists() {
 		true => {},
 
 		false => {
 			return Err(format!(
 				"Configuration file not found: {}",
-
 				ConfigPath.display()
 			));
 		},

@@ -22,7 +22,6 @@ use crate::Manifest::Kind;
 /// One command or write an update run performs, in plan order.
 #[derive(Debug, Clone)]
 pub enum Enum {
-
 	/// Run one external program that resolves versions.
 	Command {
 		/// Which ecosystem the command serves.

@@ -63,7 +63,6 @@ const Name:&str = "name";
 ///
 /// Returns `Enum::Manifest` when a manifest cannot be read, parsed, or edited.
 pub fn Fn(LandRoot:&Path, Target:&str, Apply:bool) -> Type<Vec<Struct>> {
-
 	let Root = LandRoot.join(Manifest);
 
 	let Before = Read(&Root)?;
@@ -79,7 +78,6 @@ pub fn Fn(LandRoot:&Path, Target:&str, Apply:bool) -> Type<Vec<Struct>> {
 	// sequential and in the same order.
 	let Pending:Vec<(PathBuf, String, DocumentMut, Struct)> = Pool::Fn(
 		&Listed,
-
 		|Each:&String| -> Type<Option<(PathBuf, String, DocumentMut, Struct)>> {
 			let At = LandRoot.join(Each).join(Manifest);
 
@@ -89,9 +87,7 @@ pub fn Fn(LandRoot:&Path, Target:&str, Apply:bool) -> Type<Vec<Struct>> {
 
 			let Current = M!(Take_Some_Or(
 				Stamped(&mut Next, Target),
-
 				Current,
-
 				return Ok(None)
 			));
 
@@ -99,11 +95,8 @@ pub fn Fn(LandRoot:&Path, Target:&str, Apply:bool) -> Type<Vec<Struct>> {
 
 			Ok(Some((
 				At.clone(),
-
 				Text,
-
 				Next,
-
 				Struct { Name:Title, Path:At, Version:Current },
 			)))
 		},
@@ -131,21 +124,18 @@ pub fn Fn(LandRoot:&Path, Target:&str, Apply:bool) -> Type<Vec<Struct>> {
 
 /// Read one manifest as text.
 fn Read(At:&Path) -> Type<String> {
-
 	fs::read_to_string(At)
 		.map_err(|Cause| Enum::Manifest(format!("{}: {}", At.display(), Cause)))
 }
 
 /// Parse one manifest as a document that keeps its comments and order.
 fn Parse(Text:&str, At:&Path) -> Type<DocumentMut> {
-
 	Text.parse::<DocumentMut>()
 		.map_err(|Cause| Enum::Manifest(format!("{}: {}", At.display(), Cause)))
 }
 
 /// The member directories the root declares, in the order it declares them.
 fn Members(Document:&DocumentMut) -> Vec<String> {
-
 	let Workspace = match Document.as_table().get("workspace") {
 		Some(Item::Table(Each)) => Each,
 
@@ -173,7 +163,6 @@ fn Members(Document:&DocumentMut) -> Vec<String> {
 
 /// Stamp the workspace version, creating the table when the root has none.
 fn Rooted(Document:&mut DocumentMut, Target:&str) -> Type<()> {
-
 	let Root = Document.as_table_mut();
 
 	if !Root.contains_key("workspace") {
@@ -211,7 +200,6 @@ fn Rooted(Document:&mut DocumentMut, Target:&str) -> Type<()> {
 
 /// Replace the version a member declares, or none when it declares none.
 fn Stamped(Document:&mut DocumentMut, Target:&str) -> Option<String> {
-
 	let Package = match Document.as_table_mut().get_mut("package") {
 		Some(Item::Table(Each)) => Each,
 
@@ -231,7 +219,6 @@ fn Stamped(Document:&mut DocumentMut, Target:&str) -> Option<String> {
 
 /// The name a member declares, or none when it declares none.
 fn Named(Document:&DocumentMut) -> Option<String> {
-
 	let Package = match Document.as_table().get("package") {
 		Some(Item::Table(Each)) => Each,
 
@@ -249,7 +236,6 @@ fn Named(Document:&DocumentMut) -> Option<String> {
 
 /// Write the document back, and report whether the text changed.
 fn Commit(At:&Path, Before:&str, Document:&DocumentMut) -> Type<bool> {
-
 	let Next = Document.to_string();
 
 	if Next == Before {

@@ -39,7 +39,6 @@ const Columns:usize = 4;
 /// Returns the error from `Template::Render::Fn` when the view cannot be
 /// resolved.
 pub fn Fn(Cards:&[(String, String)]) -> Result<String, String> {
-
 	let cx = Cx::new();
 
 	let mut Lines:Vec<String> = Vec::new();

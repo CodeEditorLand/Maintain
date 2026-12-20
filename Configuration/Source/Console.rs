@@ -102,11 +102,8 @@ pub mod Condense {
 
 			let Text = M!(Take_Ok_Or(
 				std::fs::read_to_string(&Key),
-
 				Each,
-
 				_,
-
 				continue
 			));
 
@@ -149,19 +146,12 @@ pub mod Condense {
 
 			Store::Change::Landed(
 				Store,
-
 				&Root,
-
 				&Relative,
-
 				Was,
-
 				Predicate,
-
 				"Projective::File::Gate",
-
 				"landed",
-
 				&At_Date,
 			)?;
 
@@ -197,7 +187,6 @@ pub mod Condense {
 
 				Snapshot_Dir(
 					&Root.join("Shared").join("Store").join("Model"),
-
 					&mut Out,
 				);
 			},
@@ -239,7 +228,6 @@ pub mod Condense {
 /// Resolve the store path: the explicit argument, or `Target/Knowledge.redb`
 /// under the Land root.
 fn Store_Path(Store:Option<String>) -> Result<PathBuf, String> {
-
 	match Store {
 		Some(Each) => Ok(PathBuf::from(Each)),
 
@@ -259,7 +247,6 @@ fn Store_Path(Store:Option<String>) -> Result<PathBuf, String> {
 /// Returns `Err` when the store path cannot be resolved or a dispatched
 /// command fails; the failed command ends the session.
 pub fn Fn(Store:Option<String>) -> Result<(), String> {
-
 	let Path = Store_Path(Store)?;
 
 	println!("Land Console - store {}", Path.display());
@@ -279,7 +266,6 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 
 	let Session = format!(
 		"session-{}",
-
 		std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
 			.map(|Each| Each.as_secs())
@@ -396,21 +382,13 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 
 		let _ = Store::Turn::Record(
 			&Path,
-
 			&Session,
-
 			"Model",
-
 			Words[0],
-
 			&Args,
-
 			&Before,
-
 			&After,
-
 			&[],
-
 			Verdict,
 		);
 
@@ -443,7 +421,6 @@ pub(crate) fn Dispatch(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	let Form =
 		M!(Take_Some_Or(crate::Console::Commands::Classify(Words[0]), Each, {
 			println!("unknown command `{}`; type `help`", Words[0]);
@@ -466,7 +443,6 @@ pub(crate) fn Dispatch(
 				for Each in &Rows[*Watched..] {
 					println!(
 						"  {}  {}  {}  {}",
-
 						Each.At, Each.Path, Each.Predicate, Each.Verdict
 					);
 				}
@@ -486,20 +462,15 @@ pub(crate) fn Dispatch(
 
 			for Each in &Rows {
 				if !Filter.is_empty()
-
 					&& !Each.Id.to_lowercase().contains(&Filter)
-
 					&& !Each.Owner.to_lowercase().contains(&Filter)
-
 					&& !Each.Kind.to_lowercase().contains(&Filter)
-
 				{
 					continue;
 				}
 
 				println!(
 					"  {:<24} {:<9} {:<9} {}  code={}",
-
 					Each.Id, Each.Owner, Each.Kind, Each.Trigger, Each.Code
 				);
 			}
@@ -520,17 +491,11 @@ pub(crate) fn Dispatch(
 						"{} owner={} kind={} trigger={} code={} cleanup={} \
 						 gate={}",
 						One.Id,
-
 						One.Owner,
-
 						One.Kind,
-
 						One.Trigger,
-
 						One.Code,
-
 						One.Cleanup.join(" -> "),
-
 						One.Gate
 					)
 				},
@@ -558,17 +523,11 @@ pub(crate) fn Dispatch(
 			for Each in &Rows {
 				println!(
 					"  {:<28} {:<14} {:<8} {}  when={} recovery={}",
-
 					Each.Id,
-
 					Each.Boundary,
-
 					Each.Kind,
-
 					Each.Code,
-
 					Each.When,
-
 					Each.Recovery
 				);
 			}
@@ -588,22 +547,16 @@ pub(crate) fn Dispatch(
 
 			println!(
 				"ipc: channels {} proxies {} services {} routes {} ({} routed)",
-
 				Channels.len(),
-
 				Proxies.len(),
-
 				Services.len(),
-
 				Routes.len(),
-
 				Routed
 			);
 
 			for Each in Proxies.iter().take(12) {
 				println!(
 					"  proxy {:<32} interface={} side={}",
-
 					Each.Id, Each.Interface, Each.Side
 				);
 			}
@@ -627,7 +580,6 @@ pub(crate) fn Dispatch(
 
 					println!(
 						"  {:<12} derived {:<6} implemented {:<4} ({:.2}%)",
-
 						One.Family, One.Discovered, One.Implemented, Pct
 					);
 				}
@@ -663,15 +615,10 @@ pub(crate) fn Dispatch(
 
 			for (Family, Derived, Implemented) in [
 				("commands", Commands, Routes),
-
 				("services", Services, Capabilities.len()),
-
 				("channels", Channels, 0),
-
 				("proxies", Proxies, 0),
-
 				("schemas", Schemas, 0),
-
 				("machines", 0, Machines),
 			] {
 				let Pct = if Derived > 0 {
@@ -682,14 +629,12 @@ pub(crate) fn Dispatch(
 
 				println!(
 					"  {:<10} derived {:<6} implemented {:<4} ({:.2}%)",
-
 					Family, Derived, Implemented, Pct
 				);
 			}
 
 			println!(
 				"  routes {} routed {} compiled capabilities {}",
-
 				Routes, Routed, Compiled
 			);
 		},
@@ -737,17 +682,11 @@ pub(crate) fn Dispatch(
 				"  authored  routes {} ({} routed, {} stub)  capabilities {} \
 				 ({} compiled)  features {} ({} typed)",
 				Routes.len(),
-
 				Routed,
-
 				Stub,
-
 				Capabilities.len(),
-
 				Compiled,
-
 				Features.len(),
-
 				Typed
 			);
 
@@ -761,9 +700,7 @@ pub(crate) fn Dispatch(
 				"  coverage  routes {:.2}% of commands, capabilities {} of {} \
 				 services",
 				Route_Pct,
-
 				Capabilities.len(),
-
 				Services
 			);
 		},
@@ -775,24 +712,17 @@ pub(crate) fn Dispatch(
 
 			for Each in Store::Capability::Read(&Path)? {
 				if !Filter.is_empty()
-
 					&& !Each.Id.to_lowercase().contains(&Filter)
-
 					&& !Each.Feature.to_lowercase().contains(&Filter)
-
 				{
 					continue;
 				}
 
 				println!(
 					"{:<16} compiled={} feature={} tokens={}",
-
 					Each.Id,
-
 					Each.Compiled,
-
 					Each.Feature,
-
 					Each.Tokens.len()
 				);
 			}
@@ -809,17 +739,11 @@ pub(crate) fn Dispatch(
 
 			match Store::Candidate::Propose(
 				&Path,
-
 				Words[1],
-
 				Words[2],
-
 				Words[3],
-
 				"proposed during review",
-
 				&Evidence,
-
 				Words[4],
 			) {
 				Ok(One) => {
@@ -828,7 +752,6 @@ pub(crate) fn Dispatch(
 
 					println!(
 						"candidate {} status={} {Keys}",
-
 						One.Id, One.Status
 					);
 				},
@@ -861,13 +784,9 @@ pub(crate) fn Dispatch(
 			for Each in Rows {
 				println!(
 					"{} hooks={} machine={} contract={}",
-
 					Each.Id,
-
 					Each.Hooks.join(","),
-
 					Each.Lifecycle,
-
 					Each.Contract
 				);
 			}
@@ -884,9 +803,7 @@ pub(crate) fn Dispatch(
 
 			let One = M!(Let_Some(
 				Rows.iter().find(|Each| Each.Id == Words[1]),
-
 				One,
-
 				{
 					println!("port `{}` is absent", Words[1]);
 
@@ -896,20 +813,15 @@ pub(crate) fn Dispatch(
 
 			println!(
 				"{} hooks={} machine={} contract={}",
-
 				One.Id,
-
 				One.Hooks.join(","),
-
 				One.Lifecycle,
-
 				One.Contract
 			);
 
 			for Each in Store::Port::Lifecycle(One) {
 				println!(
 					"  {} --{}--> {} [{}]",
-
 					Each.From, Each.Event, Each.To, Each.Guard
 				);
 			}
@@ -930,16 +842,13 @@ pub(crate) fn Dispatch(
 
 			println!(
 				"review: {} proposed, {} admitted candidate(s)",
-
 				Proposed.len(),
-
 				Admitted
 			);
 
 			for Each in &Proposed {
 				println!(
 					"  {:<28} kind={:<8} score={} subject={} gate={}",
-
 					Each.Id, Each.Kind, Each.Score, Each.Subject, Each.Gate
 				);
 			}
@@ -955,7 +864,6 @@ pub(crate) fn Dispatch(
 			for Each in &Open {
 				println!(
 					"  {:<32} count={} modules={} sample={}",
-
 					Each.Motif, Each.Count, Each.Modules, Each.Sample
 				);
 			}
@@ -996,7 +904,6 @@ pub(crate) fn Dispatch(
 				Ok(One) => {
 					println!(
 						"candidate {} -> {} tool={} input={}",
-
 						One.Id, One.Status, One.Tool, One.Input
 					)
 				},
@@ -1039,7 +946,6 @@ pub(crate) fn Dispatch(
 			for Each in Turns
 				.iter()
 				.filter(|Each| Each.Session == Session && Each.Side == "Model")
-
 			{
 				let mut Line:Vec<&str> = Vec::new();
 
@@ -1060,15 +966,10 @@ pub(crate) fn Dispatch(
 
 					println!(
 						"  mismatch {}#{} {} after={} recorded={}",
-
 						Each.Session,
-
 						Each.Seq,
-
 						Each.Form,
-
 						After,
-
 						Each.Output_Digest
 					);
 				}
@@ -1084,7 +985,6 @@ pub(crate) fn Dispatch(
 
 			println!(
 				"replay {}: {} match(es), {} mismatch(es)",
-
 				Session, Match, Diff
 			);
 		},
@@ -1100,7 +1000,6 @@ pub(crate) fn Dispatch(
 				match &Filter {
 					Some(Needle) => {
 						Each.Subject.contains(&Needle[..])
-
 							|| Each.Id.contains(&Needle[..])
 					},
 
@@ -1109,7 +1008,6 @@ pub(crate) fn Dispatch(
 			}) {
 				println!(
 					"{:<28} status={:<8} kind={:<8} subject={} gate={}",
-
 					Each.Id, Each.Status, Each.Kind, Each.Subject, Each.Gate
 				);
 			}
@@ -1126,9 +1024,7 @@ pub(crate) fn Dispatch(
 
 			let One = M!(Let_Some(
 				Rows.iter().find(|Each| Each.Id == Words[1]),
-
 				One,
-
 				{
 					println!("candidate `{}` is absent", Words[1]);
 
@@ -1140,25 +1036,15 @@ pub(crate) fn Dispatch(
 				"{} status={} kind={} subject={} score={} why={} evidence={} \
 				 gate={} tool={} input={} output={}",
 				One.Id,
-
 				One.Status,
-
 				One.Kind,
-
 				One.Subject,
-
 				One.Score,
-
 				One.Why,
-
 				One.Evidence.join(","),
-
 				One.Gate,
-
 				One.Tool,
-
 				One.Input,
-
 				One.Output
 			);
 		},
@@ -1171,15 +1057,10 @@ pub(crate) fn Dispatch(
 			for Each in Rows {
 				println!(
 					"{:<24} digest={} reads={} writes={} gate={}",
-
 					Each.Id,
-
 					Each.Digest,
-
 					Each.Reads.join(","),
-
 					Each.Writes.join(","),
-
 					Each.Gate
 				);
 			}
@@ -1196,9 +1077,7 @@ pub(crate) fn Dispatch(
 
 			let One = M!(Let_Some(
 				Rows.iter().find(|Each| Each.Id == Words[1]),
-
 				One,
-
 				{
 					println!("tool `{}` is absent", Words[1]);
 
@@ -1208,15 +1087,10 @@ pub(crate) fn Dispatch(
 
 			println!(
 				"{} digest={} reads={} writes={} gate={}",
-
 				One.Id,
-
 				One.Digest,
-
 				One.Reads.join(","),
-
 				One.Writes.join(","),
-
 				One.Gate
 			);
 		},
@@ -1229,15 +1103,10 @@ pub(crate) fn Dispatch(
 			for Each in Rows {
 				println!(
 					"{} started={} ended={} revision={} selection={}",
-
 					Each.Id,
-
 					Each.Started,
-
 					Each.Ended,
-
 					Each.Revision,
-
 					Each.Selection
 				);
 			}
@@ -1254,9 +1123,7 @@ pub(crate) fn Dispatch(
 
 			let One = M!(Let_Some(
 				Rows.iter().find(|Each| Each.Id == Words[1]),
-
 				One,
-
 				{
 					println!("session `{}` is absent", Words[1]);
 
@@ -1266,7 +1133,6 @@ pub(crate) fn Dispatch(
 
 			println!(
 				"{} started={} ended={} revision={} selection={}",
-
 				One.Id, One.Started, One.Ended, One.Revision, One.Selection
 			);
 		},
@@ -1287,19 +1153,12 @@ pub(crate) fn Dispatch(
 					"{}#{} side={} form={} args={} input={} output={} \
 					 verdict={}",
 					Each.Session,
-
 					Each.Seq,
-
 					Each.Side,
-
 					Each.Form,
-
 					Each.Args.join(" "),
-
 					Each.Input_Digest,
-
 					Each.Output_Digest,
-
 					Each.Verdict
 				);
 			}
@@ -1313,17 +1172,11 @@ pub(crate) fn Dispatch(
 			for Each in Rows {
 				println!(
 					"{:<24} node={} callee={} arg={} fields={} claimed={}",
-
 					Each.Id,
-
 					Each.Node,
-
 					Each.Callee,
-
 					Each.Arg,
-
 					Each.Field.join(","),
-
 					Each.Claimed
 				);
 			}
@@ -1345,15 +1198,10 @@ pub(crate) fn Dispatch(
 			}) {
 				println!(
 					"{:<32} count={} modules={} claimed={} sample={}",
-
 					Each.Motif,
-
 					Each.Count,
-
 					Each.Modules,
-
 					Each.Claimed,
-
 					Each.Sample
 				);
 			}
@@ -1377,15 +1225,10 @@ pub(crate) fn Dispatch(
 					"{:<24} element={:<8} services={} schemas={} commands={} \
 					 prefixes={}",
 					Each.Id,
-
 					Each.Element,
-
 					Each.Services,
-
 					Each.Schemas,
-
 					Each.Commands,
-
 					Each.Prefixes.join(",")
 				);
 			}
@@ -1402,9 +1245,7 @@ pub(crate) fn Dispatch(
 
 			let One = M!(Let_Some(
 				Rows.iter().find(|Each| Each.Id == Words[1]),
-
 				One,
-
 				{
 					println!("tree `{}` is absent", Words[1]);
 
@@ -1417,31 +1258,18 @@ pub(crate) fn Dispatch(
 				 schemas={} commands={} conditions={} events={} \
 				 statefamilies={} keybindings={} extensionpoints={} menus={}",
 				One.Id,
-
 				One.Element,
-
 				One.Prefixes.join(","),
-
 				One.Services,
-
 				One.Channels,
-
 				One.Proxies,
-
 				One.Schemas,
-
 				One.Commands,
-
 				One.Conditions,
-
 				One.Events,
-
 				One.StateFamilies,
-
 				One.Keybindings,
-
 				One.ExtensionPoints,
-
 				One.Menus
 			);
 		},
@@ -1454,7 +1282,6 @@ pub(crate) fn Dispatch(
 			for Each in Rows {
 				println!(
 					"{:<24} element={:<8} root={} gate={}",
-
 					Each.Id, Each.Element, Each.Root, Each.Gate
 				);
 			}
@@ -1471,9 +1298,7 @@ pub(crate) fn Dispatch(
 
 			let One = M!(Let_Some(
 				Rows.iter().find(|Each| Each.Id == Words[1]),
-
 				One,
-
 				{
 					println!("adapter `{}` is absent", Words[1]);
 
@@ -1485,19 +1310,12 @@ pub(crate) fn Dispatch(
 				"{} element={} root={} phases={} derive={} gate={} metric={} \
 				 apply={}",
 				One.Id,
-
 				One.Element,
-
 				One.Root,
-
 				One.Phases.join(","),
-
 				One.Derive,
-
 				One.Gate,
-
 				One.Metric,
-
 				One.Apply
 			);
 		},
@@ -1513,9 +1331,7 @@ pub(crate) fn Dispatch(
 
 			let One = M!(Let_Some(
 				Rows.iter().find(|Each| Each.Id == Words[1]),
-
 				One,
-
 				{
 					println!("capability `{}` is absent", Words[1]);
 
@@ -1541,19 +1357,12 @@ pub(crate) fn Dispatch(
 				"{} provided_by={} compiled={} feature={} rail={} flag={} \
 				 subscribed={} tokens={}",
 				One.Id,
-
 				One.Provided_By,
-
 				One.Compiled,
-
 				One.Feature,
-
 				State,
-
 				Flag,
-
 				Subscribed,
-
 				One.Tokens.join(",")
 			);
 		},
@@ -1575,9 +1384,7 @@ pub(crate) fn Dispatch(
 
 			let One = M!(Let_Some(
 				Rows.iter().find(|Each| Each.Command == Words[1]),
-
 				One,
-
 				{
 					println!("route `{}` is absent", Words[1]);
 
@@ -1595,17 +1402,11 @@ pub(crate) fn Dispatch(
 
 			println!(
 				"{} handler={} owner={} capability={} state={} rail={}",
-
 				One.Command,
-
 				One.Handler,
-
 				One.Owner,
-
 				One.Capability,
-
 				One.State,
-
 				Rail
 			);
 		},
@@ -1614,15 +1415,10 @@ pub(crate) fn Dispatch(
 			for Each in Store::Route::Read(&Path)? {
 				println!(
 					"{:<44} {:<18} {:<10} {:<14} {}",
-
 					Each.Command,
-
 					Each.Handler,
-
 					Each.Owner,
-
 					Each.Capability,
-
 					Each.State
 				);
 			}
@@ -1632,11 +1428,8 @@ pub(crate) fn Dispatch(
 			for Each in Store::Manifest::Read(&Path)? {
 				println!(
 					"{:<16} included {} forbidden {}",
-
 					Each.Composition,
-
 					Each.Included.len(),
-
 					Each.Forbidden.len()
 				);
 			}
@@ -1665,17 +1458,11 @@ pub(crate) fn Dispatch(
 			for Each in Found {
 				println!(
 					"{} symbol={} side={} dependents={} at {}:{}",
-
 					Each.Id,
-
 					Each.Symbol,
-
 					Each.Side,
-
 					Each.Dependents,
-
 					Each.Module,
-
 					Each.Line.unwrap_or(0)
 				);
 			}
@@ -1704,15 +1491,10 @@ pub(crate) fn Dispatch(
 			for Each in Found {
 				println!(
 					"{} service={} side={} at {}:{}",
-
 					Each.Id,
-
 					Each.Service,
-
 					Each.Side,
-
 					Each.Module,
-
 					Each.Line.unwrap_or(0)
 				);
 			}
@@ -1722,7 +1504,6 @@ pub(crate) fn Dispatch(
 			for Each in Store::Channel::Read(&Path)? {
 				println!(
 					"{:<32} {:<24} {:<8} {}",
-
 					Each.Id, Each.Service, Each.Side, Each.Module
 				);
 			}
@@ -1736,11 +1517,8 @@ pub(crate) fn Dispatch(
 			for Each in Rows.iter().take(12) {
 				println!(
 					"  {:<18} {}:{}",
-
 					Each.Kind,
-
 					Each.Module,
-
 					Each.Line.unwrap_or(0)
 				);
 			}
@@ -1765,15 +1543,10 @@ pub(crate) fn Dispatch(
 			for Each in Found {
 				println!(
 					"{} interface={} side={} at {}:{}",
-
 					Each.Id,
-
 					Each.Interface,
-
 					Each.Side,
-
 					Each.Module,
-
 					Each.Line.unwrap_or(0)
 				);
 			}
@@ -1812,13 +1585,9 @@ pub(crate) fn Dispatch(
 
 			let (Rails, Touches) = Store::Rail::Reduce(
 				&Capabilities,
-
 				&Compositions,
-
 				&Routes,
-
 				&Active.Composition,
-
 				&Existing,
 			)?;
 
@@ -1841,26 +1610,19 @@ pub(crate) fn Dispatch(
 
 			let _ = Store::Reduction::Append(
 				&Path,
-
 				"Rail::Reduce",
-
 				&Digest,
-
 				&Touch_Keys,
 			);
 
 			println!(
 				"{} rail(s), {} touch(es) for {}",
-
 				Rails.len(),
-
 				Touches.len(),
-
 				Active.Composition
 			);
 
 			for Each in Rails.iter().filter(|Each| Each.State == "On").take(16)
-
 			{
 				println!("  {} = {} #{}", Each.Id, Each.State, Each.Seq);
 			}
@@ -1870,7 +1632,6 @@ pub(crate) fn Dispatch(
 			for Each in Store::Subscription::Read(&Path)? {
 				println!(
 					"{:<24} {:<32} {:<12} {}",
-
 					Each.Id, Each.Rail, Each.Consumer, Each.Detail
 				);
 			}
@@ -1884,7 +1645,6 @@ pub(crate) fn Dispatch(
 			for Each in Rows.iter().rev().take(16) {
 				println!(
 					"  {:<44} {} {} #{}",
-
 					Each.Rail, Each.Event, Each.State, Each.Seq
 				);
 			}
@@ -1927,13 +1687,9 @@ pub(crate) fn Dispatch(
 
 			let (Rails, Touches) = Store::Rail::Reduce(
 				&Capabilities,
-
 				&Compositions,
-
 				&Routes,
-
 				Words[1],
-
 				&Existing,
 			)?;
 
@@ -1956,21 +1712,15 @@ pub(crate) fn Dispatch(
 
 			let _ = Store::Reduction::Append(
 				&Path,
-
 				"Rail::Reduce",
-
 				&Digest,
-
 				&Touch_Keys,
 			);
 
 			println!(
 				"selected {} \\ {} rail(s), {} touch(es)",
-
 				Words[1],
-
 				Rails.len(),
-
 				Touches.len()
 			);
 		},
@@ -1986,13 +1736,10 @@ pub(crate) fn Dispatch(
 
 			for Each in
 				Rails.iter().filter(|Each| Each.Id.starts_with("Route/"))
-
 			{
 				println!(
 					"route {:<44} {}",
-
 					Each.Id.trim_start_matches("Route/"),
-
 					Each.State
 				);
 			}
@@ -2002,7 +1749,6 @@ pub(crate) fn Dispatch(
 			for Family in Store::Derived::Families {
 				println!(
 					"{Family}/<id>  by={}",
-
 					match *Family {
 						"Rail" => "Rail::Reduce",
 
@@ -2023,9 +1769,7 @@ pub(crate) fn Dispatch(
 				match &Filter {
 					Some(Filter) => {
 						if !Each.Subject.contains(&Filter[..])
-
 							&& !Each.Id.contains(&Filter[..])
-
 						{
 							continue;
 						}
@@ -2036,7 +1780,6 @@ pub(crate) fn Dispatch(
 
 				println!(
 					"{} kind={} subject={} gate={} why={}",
-
 					Each.Id, Each.Kind, Each.Subject, Each.Gate, Each.Why
 				);
 			}
@@ -2049,9 +1792,7 @@ pub(crate) fn Dispatch(
 				match &Filter {
 					Some(Filter) => {
 						if !Each.Boundary.contains(&Filter[..])
-
 							&& !Each.Id.contains(&Filter[..])
-
 						{
 							continue;
 						}
@@ -2064,15 +1805,10 @@ pub(crate) fn Dispatch(
 					"{} boundary={} contract={} impl={} verification={} \
 					 retired={}",
 					Each.Id,
-
 					Each.Boundary,
-
 					Each.Contract,
-
 					Each.Impl,
-
 					Each.Verification,
-
 					Each.Retired
 				);
 			}
@@ -2098,20 +1834,14 @@ pub(crate) fn Dispatch(
 			match Store::Boundary::Read(&Path)?
 				.into_iter()
 				.find(|Each| Each.Service == *Name)
-
 			{
 				Some(One) => {
 					println!(
 						"{} channels={} proxies={} schemas={} holes={}",
-
 						One.Service,
-
 						One.Channels.join(","),
-
 						One.Proxies.join(","),
-
 						One.Schemas.join(","),
-
 						One.Holes
 					);
 				},
@@ -2136,7 +1866,6 @@ pub(crate) fn Dispatch(
 					for Each in Rows {
 						println!(
 							"{Name} {} --{}--> {} guard={}",
-
 							Each.From, Each.Event, Each.To, Each.Guard
 						);
 					}
@@ -2158,12 +1887,10 @@ pub(crate) fn Dispatch(
 			match Rows
 				.into_iter()
 				.find(|Each| Each.From == Words[2] && Each.Event == Words[3])
-
 			{
 				Some(One) => {
 					println!(
 						"{} {} --{}--> {} guard={}",
-
 						Words[1], One.From, One.Event, One.To, One.Guard
 					)
 				},
@@ -2171,7 +1898,6 @@ pub(crate) fn Dispatch(
 				None => {
 					println!(
 						"advance: {} has no transition `{}` from `{}`",
-
 						Words[1], Words[3], Words[2]
 					)
 				},
@@ -2182,13 +1908,9 @@ pub(crate) fn Dispatch(
 			for Each in Store::ExtensionPoint::Read(&Path)? {
 				println!(
 					"{} owner={} module={}:{}",
-
 					Each.Id,
-
 					Each.Owner,
-
 					Each.Module,
-
 					Each.Line.unwrap_or(0)
 				);
 			}
@@ -2210,17 +1932,11 @@ pub(crate) fn Dispatch(
 
 				println!(
 					"{} key={} when={} platform={} module={}:{}",
-
 					Each.Command,
-
 					Each.Key,
-
 					Each.When,
-
 					Each.Platform,
-
 					Each.Module,
-
 					Each.Line.unwrap_or(0)
 				);
 			}
@@ -2242,15 +1958,10 @@ pub(crate) fn Dispatch(
 
 				println!(
 					"{} group={} when={} module={}:{}",
-
 					Each.Command,
-
 					Each.Group,
-
 					Each.When,
-
 					Each.Module,
-
 					Each.Line.unwrap_or(0)
 				);
 			}
@@ -2301,9 +2012,7 @@ pub(crate) fn Dispatch(
 
 				println!(
 					"{} key(s) in {} families",
-
 					Rows.len(),
-
 					Families.len()
 				);
 
@@ -2321,7 +2030,6 @@ pub(crate) fn Dispatch(
 				for Each in Hits.iter().take(40) {
 					println!(
 						"  {:<14} {:<44} {}",
-
 						Each.Family, Each.Id, Each.Source
 					);
 				}
@@ -2349,7 +2057,6 @@ pub(crate) fn Dispatch(
 			for Each in Hits.iter().take(40) {
 				println!(
 					"  {:<14} {:<44} {}",
-
 					Each.Family, Each.Id, Each.Source
 				);
 			}
@@ -2375,9 +2082,7 @@ pub(crate) fn Dispatch(
 				"holes: {} feature type hole(s), {} stub route(s), {} \
 				 uncompiled capability(ies)",
 				Features.len(),
-
 				Stubs.len(),
-
 				Uncompiled.len()
 			);
 
@@ -2392,7 +2097,6 @@ pub(crate) fn Dispatch(
 			for Each in &Stubs {
 				println!(
 					"  route        {} state=Stub (no handler)",
-
 					Each.Command
 				);
 			}
@@ -2400,7 +2104,6 @@ pub(crate) fn Dispatch(
 			for Each in &Uncompiled {
 				println!(
 					"  capability   {} compiled=false (no feature flag)",
-
 					Each.Id
 				);
 			}
@@ -2414,7 +2117,6 @@ pub(crate) fn Dispatch(
 			for Each in Rows {
 				println!(
 					"{:<28} {:<10} {:<36} {}",
-
 					Each.Id, Each.Severity, Each.Subject, Each.Message
 				);
 			}
@@ -2458,13 +2160,9 @@ pub(crate) fn Dispatch(
 				for Each in &Diagnostics {
 					println!(
 						"{}[{}]: {} at {}",
-
 						Each.Severity.to_lowercase(),
-
 						Each.Check,
-
 						Each.Message,
-
 						Each.Subject
 					);
 				}
@@ -2480,9 +2178,7 @@ pub(crate) fn Dispatch(
 
 			println!(
 				"derive features -> {} row(s) written from {} derived",
-
 				Count,
-
 				Rows.len()
 			);
 		},
@@ -2507,13 +2203,9 @@ pub(crate) fn Dispatch(
 				for Each in &Diagnostics {
 					println!(
 						"gate: {}[{}]: {} at {}",
-
 						Each.Severity.to_lowercase(),
-
 						Each.Check,
-
 						Each.Message,
-
 						Each.Subject
 					);
 				}
@@ -2532,7 +2224,6 @@ pub(crate) fn Dispatch(
 			let Existing = Store::Rail::Read(&Path)?;
 
 			let mut Row = match Existing.iter().find(|Each| Each.Id == Words[1])
-
 			{
 				Some(Found) => Found.clone(),
 
@@ -2557,7 +2248,6 @@ pub(crate) fn Dispatch(
 
 			println!(
 				"rail {} -> {} ({} row(s) written)",
-
 				Words[1], Words[2], Count
 			);
 		},
@@ -2570,13 +2260,9 @@ pub(crate) fn Dispatch(
 			for Each in &Rows {
 				println!(
 					"{}[{}]: {} at {}",
-
 					Each.Severity.to_lowercase(),
-
 					Each.Check,
-
 					Each.Message,
-
 					Each.Subject
 				);
 			}
@@ -2597,7 +2283,6 @@ pub(crate) fn Dispatch(
 			if Rows.is_empty() {
 				println!(
 					"reducer `{}` has no reduction yet (reducers)",
-
 					Words[1]
 				);
 			}
@@ -2608,15 +2293,10 @@ pub(crate) fn Dispatch(
 
 				println!(
 					"{} #{} digest={} touches={} [{}]",
-
 					Each.Reducer,
-
 					Each.Seq,
-
 					Short,
-
 					Each.Touches.len(),
-
 					Each.Touches
 						.iter()
 						.take(4)
@@ -2635,13 +2315,9 @@ pub(crate) fn Dispatch(
 			for Each in Rows.iter().rev().take(12) {
 				println!(
 					"  {:<20} #{} {} touch(es) {}",
-
 					Each.Reducer,
-
 					Each.Seq,
-
 					Each.Touches.len(),
-
 					Each.Output_Digest.chars().take(12).collect::<String>()
 				);
 			}
@@ -2653,15 +2329,10 @@ pub(crate) fn Dispatch(
 			for Each in Rows {
 				println!(
 					"{:<30} {:<10} {:<8} reads {:<64} writes {}",
-
 					Each.Id,
-
 					Each.Element,
-
 					Each.Kind,
-
 					Each.Reads.join(","),
-
 					Each.Writes.join(",")
 				);
 			}
@@ -2678,9 +2349,7 @@ pub(crate) fn Dispatch(
 
 			let One = M!(Let_Some(
 				Rows.iter().find(|Each| Each.Id == Words[1]),
-
 				One,
-
 				{
 					println!("feature `{}` is absent", Words[1]);
 
@@ -2708,19 +2377,12 @@ pub(crate) fn Dispatch(
 				"{} element={} capability={} reducer={} macro={} checks={} \
 				 type={} rails=[{}]",
 				One.Id,
-
 				One.Element,
-
 				One.Capability,
-
 				One.Reducer,
-
 				One.Macro,
-
 				One.Checks.join(","),
-
 				if One.Type.is_empty() { "hole" } else { &One.Type },
-
 				States.join(", ")
 			);
 		},
@@ -2732,11 +2394,8 @@ pub(crate) fn Dispatch(
 
 			for Each in Rows {
 				if !Filter.is_empty()
-
 					&& !Each.Id.to_lowercase().contains(&Filter)
-
 					&& !Each.Element.to_lowercase().contains(&Filter)
-
 				{
 					continue;
 				}
@@ -2745,19 +2404,12 @@ pub(crate) fn Dispatch(
 					"{:<16} {:<10} capability={} reducer={} macro={} \
 					 checks={} type={} rails={}",
 					Each.Id,
-
 					Each.Element,
-
 					Each.Capability,
-
 					Each.Reducer,
-
 					Each.Macro,
-
 					Each.Checks.join(","),
-
 					if Each.Type.is_empty() { "hole" } else { &Each.Type },
-
 					Each.Rails.join(",")
 				);
 			}
@@ -2817,9 +2469,7 @@ pub(crate) fn Dispatch(
 
 			let Composition = M!(Let_Some(
 				Compositions.iter().find(|Each| Each.Id == Words[1]),
-
 				Composition,
-
 				{
 					println!("composition `{}` is absent", Words[1]);
 
@@ -2829,33 +2479,23 @@ pub(crate) fn Dispatch(
 
 			let (Rails, _) = Store::Rail::Reduce(
 				&Capabilities,
-
 				&Compositions,
-
 				&Routes,
-
 				&Composition.Id,
-
 				&[],
 			)?;
 
 			let Manifest = Store::Manifest::Derive_From_Rails(
 				Composition,
-
 				&Rails,
-
 				&Capabilities,
-
 				&Routes,
 			);
 
 			println!(
 				"manifest {} \\ included {} forbidden {}",
-
 				Manifest.Composition,
-
 				Manifest.Included.len(),
-
 				Manifest.Forbidden.len()
 			);
 
@@ -2881,13 +2521,9 @@ pub(crate) fn Dispatch(
 
 			let (Expected, _) = Store::Rail::Reduce(
 				&Capabilities,
-
 				&Compositions,
-
 				&Routes,
-
 				&Active.Composition,
-
 				&Rails,
 			)?;
 
@@ -2900,7 +2536,6 @@ pub(crate) fn Dispatch(
 					Some(Found) => {
 						println!(
 							"~ {} {} -> {}",
-
 							One.Id, Found.State, One.State
 						);
 
@@ -2918,35 +2553,26 @@ pub(crate) fn Dispatch(
 			let Manifests = M!(Store::Manifest::Read(&Path) |> Default);
 
 			match Compositions.iter().find(|Each| Each.Id == Active.Composition)
-
 			{
 				Some(Composition) => {
 					let (Fresh, _) = Store::Rail::Reduce(
 						&Capabilities,
-
 						&Compositions,
-
 						&Routes,
-
 						&Composition.Id,
-
 						&[],
 					)?;
 
 					let Expected_Manifest = Store::Manifest::Derive_From_Rails(
 						Composition,
-
 						&Fresh,
-
 						&Capabilities,
-
 						&Routes,
 					);
 
 					match Manifests
 						.iter()
 						.find(|Each| Each.Composition == Composition.Id)
-
 					{
 						Some(Found) if *Found == Expected_Manifest => {},
 
@@ -2990,11 +2616,8 @@ pub(crate) fn Dispatch(
 				.into_iter()
 				.filter(|Each| {
 					Filter.is_empty()
-
 						|| Each.Element.to_lowercase().contains(&Filter)
-
 						|| Each.Id.to_lowercase().contains(&Filter)
-
 						|| Each.Status.to_lowercase().contains(&Filter)
 				})
 				.collect();
@@ -3004,15 +2627,10 @@ pub(crate) fn Dispatch(
 			for Each in &Rows {
 				println!(
 					"{:<32} {:<8} {:<24} {:<48} {}",
-
 					Each.Id,
-
 					Each.Status,
-
 					Each.Predicate,
-
 					Each.Subject,
-
 					Each.Gate
 				);
 			}
@@ -3025,11 +2643,8 @@ pub(crate) fn Dispatch(
 				.into_iter()
 				.filter(|Each| {
 					Filter.is_empty()
-
 						|| Each.Element.to_lowercase().contains(&Filter)
-
 						|| Each.Rule.to_lowercase().contains(&Filter)
-
 						|| Each.Verdict.to_lowercase().contains(&Filter)
 				})
 				.collect();
@@ -3041,17 +2656,11 @@ pub(crate) fn Dispatch(
 
 				println!(
 					"{:<10} {:<32} {:<22} {:<12} {:<10} {}",
-
 					Each.Element,
-
 					Each.Id,
-
 					Each.Rule,
-
 					Short,
-
 					Each.Verdict,
-
 					Each.Gate
 				);
 			}
@@ -3063,7 +2672,6 @@ pub(crate) fn Dispatch(
 			for Each in Rows {
 				println!(
 					"{} composition={} host={}",
-
 					Each.Id, Each.Composition, Each.Host
 				);
 			}
@@ -3074,11 +2682,8 @@ pub(crate) fn Dispatch(
 
 			println!(
 				"  {} → module Use_ast_grep crate={} tool={}",
-
 				crate::Uses::Use_ast_grep::TOOL,
-
 				crate::Uses::Use_ast_grep::CRATE,
-
 				crate::Uses::Use_ast_grep::TOOL
 			);
 		},
@@ -3091,7 +2696,6 @@ pub(crate) fn Dispatch(
 			for Each in &Rows {
 				println!(
 					"  {:<14} use={} reason={} gate={}",
-
 					Each.Tool, Each.Use, Each.Reason, Each.Gate
 				);
 			}
@@ -3112,9 +2716,7 @@ pub(crate) fn Dispatch(
 
 			crate::Code::Eval(
 				&Path,
-
 				&format!("type {}", Words[1..].join(" ")),
-
 				Watched,
 			)?;
 		},
@@ -3128,9 +2730,7 @@ pub(crate) fn Dispatch(
 
 			crate::Code::Eval(
 				&Path,
-
 				&format!("walk {}", Words[1..].join(" ")),
-
 				Watched,
 			)?;
 		},
@@ -3150,13 +2750,9 @@ pub(crate) fn Dispatch(
 
 					println!(
 						"{} {}:{} [{}]",
-
 						Each.Name,
-
 						Each.Module,
-
 						Each.Line,
-
 						Each.Members.join(",")
 					);
 				}
@@ -3173,15 +2769,12 @@ pub(crate) fn Dispatch(
 
 			for Each in Store::Event::Read(&Path)? {
 				if Filter.is_empty()
-
 					|| Each.Service.to_lowercase().contains(&Filter)
-
 				{
 					Count += 1;
 
 					println!(
 						"{} {}:{} {}",
-
 						Each.Service, Each.Name, Each.Module, Each.Line
 					);
 				}
@@ -3276,23 +2869,16 @@ pub(crate) fn Dispatch(
 
 			for Each in Store::Env::Read(&Path)? {
 				if Filter.is_empty()
-
 					|| Each.Key.to_lowercase().contains(&Filter)
-
 				{
 					Count += 1;
 
 					println!(
 						"{} [{}] = {} {} {}",
-
 						Each.Key,
-
 						Each.Profiles.join(","),
-
 						Each.Value,
-
 						Each.Verdict,
-
 						Each.Reader
 					);
 				}
@@ -3309,7 +2895,6 @@ pub(crate) fn Dispatch(
 
 				println!(
 					"round {} input={Input} state={State} settled={}",
-
 					Each.Round, Each.Settled
 				);
 			}
@@ -3355,7 +2940,6 @@ pub(crate) fn Dispatch(
 
 			println!(
 				"round {} input={Input} state={State} settled={}",
-
 				Row.Round, Row.Settled
 			);
 		},
@@ -3370,17 +2954,13 @@ pub(crate) fn Dispatch(
 
 			println!(
 				"dispatch	{} round(s), {} producer(s) ran, {} claim(s) waiting",
-
 				Outcome.Rounds,
-
 				Outcome.Ran.len(),
-
 				Outcome.Waiting.len()
 			);
 
 			println!(
 				"  round    {} settled={}",
-
 				Outcome.Round, Outcome.Settled
 			);
 
@@ -3409,13 +2989,9 @@ pub(crate) fn Dispatch(
 
 				println!(
 					"{} {} [{}] family={}",
-
 					Each.Id,
-
 					Each.Source,
-
 					Each.Concepts.join(","),
-
 					Each.Family
 				);
 			}
@@ -3431,18 +3007,13 @@ pub(crate) fn Dispatch(
 			match Store::Reference::Read(&Path)?
 				.into_iter()
 				.find(|Each| Each.Id == *Id)
-
 			{
 				Some(Each) => {
 					println!(
 						"{} source={} concepts={} family={}",
-
 						Each.Id,
-
 						Each.Source,
-
 						Each.Concepts.join(", "),
-
 						Each.Family
 					)
 				},
@@ -3463,11 +3034,8 @@ pub(crate) fn Dispatch(
 
 				println!(
 					"{} title={} rows={} keys={Mode}",
-
 					One.Name,
-
 					One.Title,
-
 					(One.Count)(&Path).unwrap_or(0)
 				);
 			}
@@ -3483,7 +3051,6 @@ pub(crate) fn Dispatch(
 			match Store::Family::All()
 				.iter()
 				.find(|Each| Each.Name == &Name[..])
-
 			{
 				Some(One) => {
 					let Mode = match One.Key_Mode {
@@ -3498,13 +3065,9 @@ pub(crate) fn Dispatch(
 						"family {} schema={} title={} check={} keys={Mode} \
 						 rows={}",
 						One.Name,
-
 						One.Schema,
-
 						One.Title,
-
 						One.Check,
-
 						(One.Count)(&Path).unwrap_or(0)
 					);
 
@@ -3527,7 +3090,6 @@ pub(crate) fn Dispatch(
 			for Each in Store::Plan::Read(&Path)? {
 				println!(
 					"{:<16} {:<24} {} {}",
-
 					Each.Id, Each.Schema, Each.Digest, Each.Revision
 				);
 			}
@@ -3548,7 +3110,6 @@ pub(crate) fn Dispatch(
 			for Each in Rows.iter().take(12) {
 				println!(
 					"  {:<48} {} {}",
-
 					Each.Path, Each.Predicate, Each.Verdict
 				);
 			}
@@ -3820,7 +3381,6 @@ pub(crate) mod Commands {
 fn Claims(
 	Store:&std::path::Path,
 ) -> Vec<(String, Vec<(String, String, String)>)> {
-
 	let mut Out:Vec<(String, Vec<(String, String, String)>)> = Vec::new();
 
 	let Ok(Rows) = crate::Knowledge::Claim::All(Store) else {
@@ -3834,7 +3394,6 @@ fn Claims(
 			None => {
 				Out.push((
 					Each.Element,
-
 					vec![(Each.From, Each.Kind, Each.Variant)],
 				))
 			},
@@ -3848,7 +3407,6 @@ fn Claims(
 
 /// Print the `Commands` help table.
 fn Help() {
-
 	print!("{}", Commands::Help());
 }
 
@@ -3856,7 +3414,6 @@ fn Help() {
 /// handlers. Maintain does not depend on Rest, so the Console reaches a
 /// Rest-owned reducer by running the verb that owns the work.
 fn Rest_Reducer(Id:&str) -> Result<String, String> {
-
 	let Verb = match Id {
 		"Rest/Scan" => "facts",
 
@@ -3889,7 +3446,6 @@ fn Rest_Reducer(Id:&str) -> Result<String, String> {
 		true => {
 			Ok(format!(
 				"derive {Id} -> Rest {Verb} ran ({} byte(s) of output)",
-
 				Output.stdout.len()
 			))
 		},
@@ -3897,9 +3453,7 @@ fn Rest_Reducer(Id:&str) -> Result<String, String> {
 		false => {
 			Err(format!(
 				"Rest {Verb} exited {}: {}",
-
 				Output.status,
-
 				String::from_utf8_lossy(&Output.stderr).trim()
 			))
 		},
@@ -3908,7 +3462,6 @@ fn Rest_Reducer(Id:&str) -> Result<String, String> {
 
 /// Print one `Family Count` pair per store family on one line.
 fn State(Path:&std::path::Path) -> Result<(), String> {
-
 	let mut Parts:Vec<String> = Vec::new();
 
 	for One in Store::Family::All() {
@@ -3928,7 +3481,6 @@ fn List_Commands(
 
 	Filter:Option<&str>,
 ) -> Result<(), String> {
-
 	let Rows = Store::Command::Read(Path)?;
 
 	let Filtered:Vec<_> = Rows
@@ -3943,13 +3495,9 @@ fn List_Commands(
 	for Each in Filtered.iter().take(24) {
 		println!(
 			"  {:<48} {:<8} {}:{}",
-
 			Each.Id,
-
 			Each.Side,
-
 			Each.Module,
-
 			Each.Line.unwrap_or(0)
 		);
 	}
@@ -3963,7 +3511,6 @@ fn List_Services(
 
 	Filter:Option<&str>,
 ) -> Result<(), String> {
-
 	let Rows = Store::Service::Read(Path)?;
 
 	let Filtered:Vec<_> = Rows
@@ -3978,7 +3525,6 @@ fn List_Services(
 	for Each in Filtered.iter().take(24) {
 		println!(
 			"  {:<40} {:<10} {:<8} {}",
-
 			Each.Id, Each.Symbol, Each.Side, Each.Module
 		);
 	}
@@ -3989,7 +3535,6 @@ fn List_Services(
 /// Handle `machine add <machine> <from> <event> <to> <guard>`, replacing a
 /// transition with the same key.
 fn Machine(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
-
 	if Words.get(1) != Some(&"add") {
 		println!("usage: machine add <machine> <from> <event> <to> <guard>");
 
@@ -4024,7 +3569,6 @@ fn Machine(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 
 	println!(
 		"machine added: {} --{}--> {} (guard {}) \\ {} transition(s)",
-
 		One.Machine, One.Event, One.To, One.Guard, Count
 	);
 

@@ -47,7 +47,6 @@ pub fn Fn(
 
 	Install:bool,
 ) -> Type<()> {
-
 	match Operation {
 		Verb::Enum::Tools => Tool::Fn(LandRoot, Install, DryRun),
 
@@ -85,7 +84,6 @@ fn Print(
 
 	Intent:Intent::Enum,
 ) -> Type<()> {
-
 	Show::Fn(&Build(LandRoot, Resolved, Ecosystem, Intent)?);
 
 	Ok(())
@@ -103,7 +101,6 @@ fn Carry(
 
 	DryRun:bool,
 ) -> Type<()> {
-
 	let Decided = Build(LandRoot, Resolved, Ecosystem, Intent)?;
 
 	Show::Fn(&Decided);
@@ -129,7 +126,6 @@ fn Build(
 
 	Intent:Intent::Enum,
 ) -> Type<Plan::Struct> {
-
 	let Targets = crate::Policy::Scope::Discover::Fn(LandRoot, Resolved)?;
 
 	Plan::Build::Fn(LandRoot, Resolved, &Targets, Ecosystem, Intent)

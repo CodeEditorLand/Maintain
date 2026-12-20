@@ -19,7 +19,6 @@
 
 /// The SSH-agent callbacks every remote call uses.
 pub fn Fn() -> git2::RemoteCallbacks<'static> {
-
 	let mut Callbacks = git2::RemoteCallbacks::new();
 
 	Callbacks.credentials(|_Url, Username, Allowed| {

@@ -46,7 +46,6 @@ use crate::{
 
 /// One `key: value` entry: its byte range in the source and its sort key.
 struct Entry {
-
 	/// The first byte of the entry.
 	Start:usize,
 
@@ -59,7 +58,6 @@ struct Entry {
 
 /// One object-like container: its entries in source order.
 struct Container {
-
 	/// The container's entries, in source order.
 	Entries:Vec<Entry>,
 }
@@ -70,7 +68,6 @@ struct Container {
 ///
 /// Returns `Err` when the file cannot be read or written.
 pub fn Rust(Target:&Target::Struct) -> Type<Outcome::Struct> {
-
 	Apply(Target, Transform_Rust)
 }
 
@@ -80,13 +77,11 @@ pub fn Rust(Target:&Target::Struct) -> Type<Outcome::Struct> {
 ///
 /// Returns `Err` when the file cannot be read or written.
 pub fn TypeScript(Target:&Target::Struct) -> Type<Outcome::Struct> {
-
 	Apply(Target, Transform_TypeScript)
 }
 
 /// Whether the path is a script this pass reads.
 pub fn Is_Script(Path:&Path) -> bool {
-
 	match Path.extension().and_then(|Each| Each.to_str()) {
 		Some("ts" | "tsx" | "mts" | "cts" | "js" | "jsx" | "mjs" | "cjs") => {
 			true
@@ -102,7 +97,6 @@ fn Apply(
 
 	Transform:fn(&str, &Path) -> String,
 ) -> Type<Outcome::Struct> {
-
 	match Keep(&Target.Path) {
 		true => {},
 
@@ -132,7 +126,6 @@ fn Apply(
 
 /// Sort the keys of one Rust source.
 pub fn Transform_Rust(Source:&str, _Path:&Path) -> String {
-
 	let Parsed = match syn::parse_file(Source) {
 		Ok(Each) => Each,
 
@@ -150,7 +143,6 @@ pub fn Transform_Rust(Source:&str, _Path:&Path) -> String {
 
 /// Sort the keys of one script source.
 pub fn Transform_TypeScript(Source:&str, Path:&Path) -> String {
-
 	let Language = match Language(Path) {
 		Some(Each) => Each,
 
@@ -183,14 +175,12 @@ pub fn Transform_TypeScript(Source:&str, Path:&Path) -> String {
 
 /// The Rust AST walk: `json!` brace groups and struct literals.
 struct Collector<'a> {
-
 	Source:&'a str,
 
 	Containers:Vec<Container>,
 }
 
 impl<'a, 'ast> syn::visit::Visit<'ast> for Collector<'a> {
-
 	fn visit_expr_macro(&mut self, Node:&'ast syn::ExprMacro) {
 		let Name = Node
 			.mac
@@ -211,7 +201,6 @@ impl<'a, 'ast> syn::visit::Visit<'ast> for Collector<'a> {
 }
 
 impl<'a> Collector<'a> {
-
 	/// Walk a token stream for brace groups that hold `key: value` entries.
 	fn Scan_Tokens(&mut self, Tokens:&proc_macro2::TokenStream) {
 		use proc_macro2::{Delimiter, TokenTree};
@@ -321,7 +310,6 @@ impl<'a> Collector<'a> {
 
 /// The key text of a string literal token, without its quotes.
 fn Literal_Key(Text:&str) -> Option<String> {
-
 	let Trimmed = Text.trim_start_matches(['r', '#']);
 
 	let Inner = Trimmed.strip_prefix('"')?.strip_suffix('"')?;
@@ -331,14 +319,12 @@ fn Literal_Key(Text:&str) -> Option<String> {
 
 /// The script AST walk: object literals whose properties are all static.
 struct Script_Collector<'a> {
-
 	Source:&'a str,
 
 	Containers:Vec<Container>,
 }
 
 impl<'a> oxc_ast_visit::Visit<'a> for Script_Collector<'a> {
-
 	/// Collect one object literal whose properties are all static keys, then
 	/// walk its children.
 	fn visit_object_expression(
@@ -407,7 +393,6 @@ impl<'a> oxc_ast_visit::Visit<'a> for Script_Collector<'a> {
 /// The comment ranges of one Rust source, from the rust-analyzer `syntax`
 /// crate's lossless tree.
 fn Rust_Comments(Source:&str) -> Vec<(usize, usize)> {
-
 	let Parsed =
 		syntax::SourceFile::parse(Source, syntax::Edition::Edition2024);
 
@@ -424,7 +409,6 @@ fn Rust_Comments(Source:&str) -> Vec<(usize, usize)> {
 
 						Out.push((
 							u32::from(Range.start()) as usize,
-
 							u32::from(Range.end()) as usize,
 						));
 					},
@@ -450,7 +434,6 @@ fn Attach_Comments(
 
 	Entries:&mut [Entry],
 ) {
-
 	let Count = Entries.len();
 
 	for Index in 0..Count {
@@ -475,7 +458,6 @@ fn Attach_Comments(
 				let Gap = Source.get(*End..Start).unwrap_or("");
 
 				let Clean = Gap.chars().all(|Each| Each.is_whitespace())
-
 					&& Gap.matches('\n').count() <= 1;
 
 				match Clean && Own_Line(Source, *Begin) {
@@ -524,7 +506,6 @@ fn Attach_Comments(
 
 /// Whether only whitespace precedes a comment on its line.
 fn Own_Line(Source:&str, At:usize) -> bool {
-
 	let Head = Source.get(..At).unwrap_or("");
 
 	match Head.rfind('\n') {
@@ -542,7 +523,6 @@ fn Sort(
 
 	mut Containers:Vec<Container>,
 ) -> String {
-
 	for Each in &mut Containers {
 		Attach_Comments(Source, Comments, &mut Each.Entries);
 	}
@@ -568,7 +548,6 @@ fn Rewrite_Range(
 
 	All:&[Container],
 ) -> String {
-
 	let Range = Source.get(Start..End).unwrap_or("");
 
 	let mut Cursor = Start;
@@ -588,9 +567,7 @@ fn Rewrite_Range(
 
 		Edits.push((
 			First - Start,
-
 			Last - Start,
-
 			Rewrite_Container(Source, Each, All),
 		));
 
@@ -609,7 +586,6 @@ fn Rewrite_Container(
 
 	All:&[Container],
 ) -> String {
-
 	let Count = Container.Entries.len();
 
 	let mut Texts:Vec<(String, String)> = Vec::with_capacity(Count);
@@ -651,39 +627,24 @@ fn Rewrite_Container(
 /// The directory names this pass never rewrites, at any depth.
 const Exclude:[&str; 15] = [
 	"Archive",
-
 	"Dependency",
-
 	"Documentation",
-
 	"Generated",
-
 	"Target",
-
 	"target",
-
 	"node_modules",
-
 	".git",
-
 	".generated",
-
 	"gen",
-
 	"autogenerated",
-
 	"build",
-
 	"bin",
-
 	".fingerprint",
-
 	"incremental",
 ];
 
 /// Whether a path is outside every excluded directory.
 fn Keep(At:&Path) -> bool {
-
 	At.components().all(|Each| {
 		match Each {
 			std::path::Component::Normal(Name) => {
@@ -701,7 +662,6 @@ fn Keep(At:&Path) -> bool {
 
 /// The outcome of a pass that rewrote the file.
 fn Changed(Target:&Target::Struct) -> Outcome::Struct {
-
 	Outcome::Struct {
 		Changed:true,
 
@@ -715,7 +675,6 @@ fn Changed(Target:&Target::Struct) -> Outcome::Struct {
 
 /// The outcome of a pass that found nothing to change.
 fn Unchanged(Target:&Target::Struct) -> Outcome::Struct {
-
 	Outcome::Struct {
 		Changed:false,
 
@@ -729,7 +688,6 @@ fn Unchanged(Target:&Target::Struct) -> Outcome::Struct {
 
 /// The outcome of a pass that left a file alone.
 fn Skipped(Target:&Target::Struct) -> Outcome::Struct {
-
 	Outcome::Struct {
 		Changed:false,
 
@@ -743,7 +701,6 @@ fn Skipped(Target:&Target::Struct) -> Outcome::Struct {
 
 /// The source type a path's extension names, or `None` for a non-script.
 fn Language(Path:&Path) -> Option<oxc_span::SourceType> {
-
 	match Path.extension().and_then(|Each| Each.to_str()) {
 		Some("ts" | "mts" | "cts") => Some(oxc_span::SourceType::ts()),
 

@@ -46,7 +46,6 @@
 use std::{env, fs, path::Path};
 
 use bbtree::unsync::BBTreeMap;
-
 use Evidential::Word;
 
 use crate::Runtime::{
@@ -61,12 +60,10 @@ use crate::Runtime::{
 /// Returns an error when the scope cannot be resolved, or when a repository's
 /// handle, status, index, tree, commit or reference fails.
 pub fn Fn(LandRoot:&Path, Whole:bool, DryRun:bool) -> Type<()> {
-
 	let Tree = crate::Repository::Scope::Fn(LandRoot, Whole)?;
 
 	Report::Line(
 		Word::Save,
-
 		&["repositories", &Tree.len().to_string(), "git2", "sparse"],
 	);
 
@@ -93,7 +90,6 @@ pub fn Fn(LandRoot:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 /// fails, and `Enum::IO` when the index copy cannot be written. A push
 /// refusal is warned, not returned.
 pub(crate) fn Pinned(Target:&crate::Repository::Struct) -> Type<String> {
-
 	let Handle = crate::Repository::Handle::Fn(Target)?;
 
 	let Paths = Changed(&Handle)?;
@@ -106,11 +102,8 @@ pub(crate) fn Pinned(Target:&crate::Repository::Struct) -> Type<String> {
 
 			let Message = format!(
 				"pin({}): {} submodule(s)\n\n{}",
-
 				Target.Name,
-
 				Paths.len(),
-
 				Paths
 					.iter()
 					.map(|Each| format!("- {}", Each))
@@ -142,7 +135,6 @@ pub(crate) fn Pinned(Target:&crate::Repository::Struct) -> Type<String> {
 						false => {
 							Report::Detail(
 								Word::Skip,
-
 								&["no upstream and no Source - not pushed"],
 							);
 
@@ -164,9 +156,7 @@ pub(crate) fn Pinned(Target:&crate::Repository::Struct) -> Type<String> {
 		Some(Oid) => {
 			format!(
 				"committed {} ({} submodule(s)), ",
-
 				crate::Repository::Short::Fn(Oid),
-
 				Paths.len()
 			)
 		},
@@ -179,7 +169,6 @@ pub(crate) fn Pinned(Target:&crate::Repository::Struct) -> Type<String> {
 
 /// The gitlink paths whose index entry differs from HEAD's tree.
 fn Changed(Handle:&git2::Repository) -> Type<Vec<String>> {
-
 	let Head = Handle.head().ok().and_then(|Each| Each.peel_to_tree().ok());
 
 	let Index = Handle
@@ -213,7 +202,6 @@ fn Changed(Handle:&git2::Repository) -> Type<Vec<String>> {
 
 /// Save one repository: one commit per directory, then push, then pull.
 fn One(Target:&crate::Repository::Struct, DryRun:bool) -> Type<()> {
-
 	let Handle = crate::Repository::Handle::Fn(Target)?;
 
 	let Conflicted =
@@ -222,9 +210,7 @@ fn One(Target:&crate::Repository::Struct, DryRun:bool) -> Type<()> {
 	if Conflicted {
 		Report::Warn(
 			&Target.Path.display().to_string(),
-
 			Word::Skip,
-
 			"unresolved conflict - left alone",
 		);
 
@@ -243,7 +229,6 @@ fn One(Target:&crate::Repository::Struct, DryRun:bool) -> Type<()> {
 		if DryRun {
 			Report::Detail(
 				Word::Plan,
-
 				&[Label(Directory), &Files.len().to_string()],
 			);
 
@@ -256,12 +241,9 @@ fn One(Target:&crate::Repository::Struct, DryRun:bool) -> Type<()> {
 
 		Report::Detail(
 			Word::Commit,
-
 			&[
 				Label(Directory),
-
 				&crate::Repository::Short::Fn(Oid),
-
 				&Files.len().to_string(),
 			],
 		);
@@ -292,7 +274,6 @@ fn Staged(
 
 	Target:&crate::Repository::Struct,
 ) -> Type<Vec<String>> {
-
 	let mut Options = git2::StatusOptions::new();
 
 	Options
@@ -325,7 +306,6 @@ fn Staged(
 
 /// The staged paths, grouped by directory, deepest first.
 fn Groups(Staged:&[String]) -> Vec<(String, Vec<String>)> {
-
 	let mut Map:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
 	for Each in Staged {
@@ -349,7 +329,6 @@ fn Groups(Staged:&[String]) -> Vec<(String, Vec<String>)> {
 
 /// How deep a directory sits, for the deepest-first order.
 fn Depth(Directory:&str) -> usize {
-
 	match Directory.is_empty() {
 		true => 0,
 
@@ -370,7 +349,6 @@ fn Sparse(
 
 	Group:usize,
 ) -> Type<git2::Oid> {
-
 	let Head = HeadTree(Handle).ok();
 
 	let Real = Handle
@@ -383,9 +361,7 @@ fn Sparse(
 
 	let Copy = env::temp_dir().join(format!(
 		"maintain-save-{}-{}.index",
-
 		std::process::id(),
-
 		Group
 	));
 
@@ -414,7 +390,6 @@ fn TreeOf(
 
 	Handle:&git2::Repository,
 ) -> Type<git2::Oid> {
-
 	let mut Temp = git2::Index::open(Copy).map_err(|Cause| {
 		Enum::Git(format!("open {}: {}", Copy.display(), Cause))
 	})?;
@@ -459,7 +434,6 @@ fn Commit(
 
 	Message:&str,
 ) -> Type<git2::Oid> {
-
 	let Object = Handle
 		.find_tree(Tree)
 		.map_err(|Cause| Enum::Git(format!("tree {}: {}", Tree, Cause)))?;
@@ -513,7 +487,6 @@ fn Commit(
 
 /// Push the current branch to its upstream branch, reporting a refusal.
 fn Push(Handle:&git2::Repository, Remote:&str, Branch:&str) {
-
 	let Local = crate::Repository::Current::Fn(Handle)
 		.unwrap_or_else(|| "HEAD".to_string());
 
@@ -529,9 +502,7 @@ fn Push(Handle:&git2::Repository, Remote:&str, Branch:&str) {
 		Err(Cause) => {
 			Report::Warn(
 				&Handle.path().display().to_string(),
-
 				Word::Upstream,
-
 				&Cause,
 			);
 		},
@@ -540,14 +511,10 @@ fn Push(Handle:&git2::Repository, Remote:&str, Branch:&str) {
 
 /// Fetch the upstream and fast-forward to it, or report why not.
 fn Pull(Handle:&git2::Repository, Remote:&str, Branch:&str) {
-
 	let Fetched = crate::Repository::Remote::Fetch::Fn(
 		Handle,
-
 		Remote,
-
 		&[Branch],
-
 		git2::AutotagOption::Unspecified,
 	);
 
@@ -557,9 +524,7 @@ fn Pull(Handle:&git2::Repository, Remote:&str, Branch:&str) {
 		Err(Cause) => {
 			Report::Warn(
 				&Handle.path().display().to_string(),
-
 				Word::Upstream,
-
 				&Cause,
 			);
 
@@ -585,9 +550,7 @@ fn Pull(Handle:&git2::Repository, Remote:&str, Branch:&str) {
 	if !Handle.graph_descendant_of(Wanted, Head.id()).unwrap_or(false) {
 		Report::Warn(
 			&Handle.path().display().to_string(),
-
 			Word::Behind,
-
 			"diverged from upstream - left alone",
 		);
 
@@ -606,9 +569,7 @@ fn Pull(Handle:&git2::Repository, Remote:&str, Branch:&str) {
 		Err(Cause) => {
 			Report::Warn(
 				&Handle.path().display().to_string(),
-
 				Word::Upstream,
-
 				&format!("fast-forward {}: {}", Name, Cause),
 			);
 
@@ -628,9 +589,7 @@ fn Pull(Handle:&git2::Repository, Remote:&str, Branch:&str) {
 		Err(Cause) => {
 			Report::Warn(
 				&Handle.path().display().to_string(),
-
 				Word::Upstream,
-
 				&format!("checkout: {} - branch moved, work tree not", Cause),
 			);
 		},
@@ -639,7 +598,6 @@ fn Pull(Handle:&git2::Repository, Remote:&str, Branch:&str) {
 
 /// The message one group's commit carries.
 fn Message(Directory:&str, Files:&[String]) -> String {
-
 	let mut Out =
 		format!("save({}): {} file(s)", Label(Directory), Files.len());
 
@@ -654,7 +612,6 @@ fn Message(Directory:&str, Files:&[String]) -> String {
 
 /// The directory a commit names, or the repository root.
 fn Label(Directory:&str) -> &str {
-
 	match Directory.is_empty() {
 		true => "(repository root)",
 
@@ -666,7 +623,6 @@ fn Label(Directory:&str) -> &str {
 ///
 /// Returns `Enum::Git` when HEAD has no tree.
 fn HeadTree(Handle:&git2::Repository) -> Type<git2::Tree<'_>> {
-
 	Handle
 		.head()
 		.ok()

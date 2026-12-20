@@ -50,7 +50,6 @@ pub mod Signature;
 /// Returns `Enum::Git` when the repository scope cannot be resolved or when a
 /// signature, index, tree or commit operation fails.
 pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
-
 	let Tree = crate::Repository::Scope::Fn(Root, Whole)?;
 
 	Report::Line(Word::Upstream, &["merge"]);
@@ -66,11 +65,8 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	for Target in &Tree {
 		let Handle = M!(Take_Ok_Or(
 			crate::Repository::Handle::Fn(Target),
-
 			Found,
-
 			_,
-
 			continue
 		));
 
@@ -83,11 +79,8 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 		if !DryRun {
 			let Fetched = crate::Repository::Remote::Fetch::Fn(
 				&Handle,
-
 				"Parent",
-
 				&[],
-
 				git2::AutotagOption::None,
 			);
 
@@ -97,9 +90,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 				Err(Cause) => {
 					Report::Warn(
 						&Target.Path.display().to_string(),
-
 						Word::Upstream,
-
 						&Cause,
 					);
 
@@ -113,9 +104,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 			Report::Warn(
 				&Target.Path.display().to_string(),
-
 				Word::Upstream,
-
 				"Parent/HEAD could not be resolved",
 			);
 
@@ -133,7 +122,6 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 		if Head.id() == Wanted
 			|| Handle.graph_descendant_of(Head.id(), Wanted).unwrap_or(false)
-
 		{
 			Already += 1;
 
@@ -144,23 +132,16 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 		Report::Detail(
 			Word::Upstream,
-
 			&[
 				&Target.Name,
-
 				&format!(
 					"{} into {}",
-
 					&crate::Repository::Short::Fn(Wanted),
-
 					&crate::Repository::Short::Fn(Head.id())
 				),
-
 				crate::Runtime::Report::Phase::Fn(
 					DryRun,
-
 					"would merge",
-
 					"merged",
 				),
 			],
@@ -183,9 +164,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 				Report::Warn(
 					&Target.Path.display().to_string(),
-
 					Word::Upstream,
-
 					&format!("merge: {}", Cause),
 				);
 
@@ -233,12 +212,9 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 			Report::Warn(
 				&Target.Path.display().to_string(),
-
 				Word::Upstream,
-
 				&format!(
 					"{} conflicted path(s) - merge abandoned",
-
 					Conflict::Fn(&Mut)
 				),
 			);
@@ -265,15 +241,10 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 		Handle
 			.commit(
 				Some("HEAD"),
-
 				&Signature,
-
 				&Signature,
-
 				&format!("merge: Parent into {}", Target.Name),
-
 				&Object,
-
 				&[&Head, &Theirs],
 			)
 			.map_err(|Cause| {
@@ -289,22 +260,14 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 	Report::Detail(
 		Word::Done,
-
 		&[
 			&Merged.to_string(),
-
 			crate::Runtime::Report::Phase::Fn(DryRun, "to merge", "merged"),
-
 			&Already.to_string(),
-
 			"already",
-
 			&Conflicted.to_string(),
-
 			"conflicted",
-
 			&Skipped.to_string(),
-
 			"skipped",
 		],
 	);

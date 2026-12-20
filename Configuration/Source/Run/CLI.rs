@@ -44,7 +44,6 @@ use crate::{
 
 /// Run one configuration-driven development run, or one of its subcommands.
 pub fn Fn(Argument:&Struct, Subcommand:Option<Verb>) -> Type<()> {
-
 	let ConfigPath = Argument
 		.Config
 		.clone()
@@ -73,7 +72,6 @@ pub fn Fn(Argument:&Struct, Subcommand:Option<Verb>) -> Type<()> {
 	Err(Enum::Refused(
 		concat!(
 			"No command specified. Use --Profile <name> to run or ",
-
 			"--help for usage."
 		)
 		.to_string(),
@@ -88,7 +86,6 @@ fn Dispatch(
 
 	Config:&Configuration::Struct,
 ) -> Type<()> {
-
 	match Command {
 		Verb::Run { Profile, HotReload: _HotReload, DryRun } => {
 			Run(Argument, Profile, Config, *DryRun)
@@ -116,16 +113,13 @@ fn Run(
 
 	DryRun:bool,
 ) -> Type<()> {
-
 	// Resolve the profile name, following an alias when the file has one.
 	let Resolved = Alias(Name, Config);
 
 	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
 		return Err(Enum::Refused(format!(
 			"Profile '{}' not found. Available profiles: {}",
-
 			Resolved,
-
 			Config.Profiles.keys().cloned().collect::<Vec<_>>().join(", ")
 		)));
 	}));
@@ -136,24 +130,17 @@ fn Run(
 	// Resolve the environment with the dual-path merge.
 	let EnvironmentVariables = Dual(
 		Entry,
-
 		Config,
-
 		Argument.MergeEnvironment,
-
 		&Argument.EnvironmentOverride,
 	);
 
 	// Apply the explicit flag overrides.
 	let EnvironmentVariables = Overrides(
 		EnvironmentVariables,
-
 		&Argument.Workbench,
-
 		&Argument.NodeVersion,
-
 		&Argument.Environment,
-
 		&Argument.Dependency,
 	);
 
@@ -179,7 +166,6 @@ fn Run(
 
 /// List every profile the configuration declares.
 fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
-
 	println!("\nLand Run System - Available Profiles");
 
 	println!("{}\n", "=".repeat(50));
@@ -196,9 +182,7 @@ fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
 		.iter()
 		.filter(|(Key, _)| {
 			Key.starts_with("production")
-
 				|| Key.starts_with("release")
-
 				|| Key.starts_with("web")
 		})
 		.collect();
@@ -230,11 +214,8 @@ fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
 
 		println!(
 			" {:<20} - {}{}",
-
 			Name.green(),
-
 			Entry.Description.as_deref().unwrap_or("No description"),
-
 			Marker.bright_magenta()
 		);
 
@@ -259,11 +240,8 @@ fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
 
 							println!(
 								" {:>20} {} = {}",
-
 								Feature.cyan(),
-
 								Status,
-
 								Enabled
 							);
 						}
@@ -283,9 +261,7 @@ fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
 	for (Name, Entry) in &ReleaseProfiles {
 		println!(
 			" {:<20} - {}",
-
 			Name.green(),
-
 			Entry.Description.as_deref().unwrap_or("No description")
 		);
 
@@ -330,13 +306,11 @@ fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
 
 /// Show the details of one profile.
 fn Show(Name:&str, Config:&Configuration::Struct) -> Type<()> {
-
 	let Resolved = Alias(Name, Config);
 
 	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
 		return Err(Enum::Refused(format!(
 			"Profile '{}' not found.",
-
 			Resolved
 		)));
 	}));
@@ -409,13 +383,11 @@ fn Show(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 
 /// Validate one profile's configuration.
 fn Validate(Name:&str, Config:&Configuration::Struct) -> Type<()> {
-
 	let Resolved = Alias(Name, Config);
 
 	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
 		return Err(Enum::Refused(format!(
 			"Profile '{}' not found.",
-
 			Resolved
 		)));
 	}));
@@ -476,7 +448,6 @@ fn Validate(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 				false => {
 					println!(
 						"\n{} Warnings:",
-
 						Warnings.len().to_string().yellow()
 					);
 
@@ -513,13 +484,11 @@ fn Resolve(
 
 	_Format:Option<String>,
 ) -> Type<()> {
-
 	let Resolved = Alias(Name, Config);
 
 	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
 		return Err(Enum::Refused(format!(
 			"Profile '{}' not found.",
-
 			Resolved
 		)));
 	}));
@@ -584,7 +553,6 @@ fn Resolve(
 
 /// Print the header of one run.
 fn Header(Name:&str, Entry:&Profile) {
-
 	println!("\n========================================");
 
 	println!("Land Run: {}", Name);
@@ -610,7 +578,6 @@ fn Header(Name:&str, Entry:&Profile) {
 
 /// Print a resolved environment map.
 fn Print(EnvironmentVariables:&HashMap<String, String>) {
-
 	println!("\nResolved Environment:");
 
 	let mut SortedEnvironment:Vec<_> = EnvironmentVariables.iter().collect();
@@ -630,7 +597,6 @@ fn Print(EnvironmentVariables:&HashMap<String, String>) {
 
 /// Resolve a profile name, following an alias when the file has one.
 fn Alias(Name:&str, Config:&Configuration::Struct) -> String {
-
 	match &Config.CLI {
 		Some(Settings) => {
 			match Settings.ProfileAliases.get(Name) {
@@ -658,7 +624,6 @@ fn Dual(
 
 	Overrides:&[(String, String)],
 ) -> HashMap<String, String> {
-
 	let mut Environment = HashMap::new();
 
 	// Layer 1: the template defaults are the lowest priority.
@@ -710,11 +675,8 @@ fn Dual(
 
 /// Whether a variable belongs to the run system.
 fn Relevant(Key:&str) -> bool {
-
 	if crate::Run::Environment::Resolve::ShellVariables.contains(&Key)
-
 		|| crate::Run::Environment::Workbench::Names.contains(&Key)
-
 	{
 		return true;
 	}
@@ -734,7 +696,6 @@ fn Overrides(
 
 	Dependency:&Option<String>,
 ) -> HashMap<String, String> {
-
 	match Workbench {
 		Some(Chosen) => {
 			// Clear every workbench flag, then set the chosen one.
@@ -787,7 +748,6 @@ fn Execute(
 
 	RunArgs:&[String],
 ) -> Type<()> {
-
 	// Whether the profile kind is a debug run.
 	let IsDebug = Name.starts_with("debug");
 
@@ -840,17 +800,13 @@ fn Execute(
 
 	let Code = Stream::Fn(
 		ShellCommand.as_str(),
-
 		&SeamArgs,
-
 		&SeamCwd,
-
 		&SeamEnvironment,
 	)
 	.map_err(|Cause| {
 		Enum::Command(format!(
 			"Failed to execute run command ({}): {}",
-
 			ShellCommand, Cause
 		))
 	})?;

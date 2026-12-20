@@ -39,7 +39,6 @@ use crate::Runtime::{
 /// Returns an error from `Scope::Fn`; per-repository `gh` failures are reported
 /// as warnings.
 pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
-
 	let Tree = crate::Repository::Scope::Fn(Root, Whole)?;
 
 	Report::Line(Word::Branch, &["default", Name]);
@@ -53,11 +52,8 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 	for Target in &Tree {
 		let Handle = M!(Take_Ok_Or(
 			crate::Repository::Handle::Fn(Target),
-
 			Found,
-
 			_,
-
 			continue
 		));
 
@@ -72,15 +68,10 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 
 		let Args = [
 			"repo".to_string(),
-
 			"edit".to_string(),
-
 			"--repo".to_string(),
-
 			Slug.clone(),
-
 			"--default-branch".to_string(),
-
 			Name.to_string(),
 		];
 
@@ -89,7 +80,6 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 
 			Report::Detail(
 				Word::Plan,
-
 				&[&Slug, &format!("would default to {}", Name)],
 			);
 
@@ -108,9 +98,7 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 
 				Report::Warn(
 					&Target.Path.display().to_string(),
-
 					Word::Branch,
-
 					&format!("{}: {}", Slug, Cause),
 				);
 			},
@@ -119,18 +107,12 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 
 	Report::Detail(
 		Word::Done,
-
 		&[
 			&Done.to_string(),
-
 			crate::Runtime::Report::Phase::Fn(DryRun, "to set", "set"),
-
 			&Failed.to_string(),
-
 			"failed",
-
 			&Skipped.to_string(),
-
 			"skipped",
 		],
 	);

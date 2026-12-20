@@ -43,7 +43,6 @@ const Batch:usize = 100;
 /// Returns `Err` when `prettier` cannot be started or the pool fails; a
 /// non-zero exit code is printed, not returned.
 pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
-
 	let Batches:Vec<Vec<PathBuf>> =
 		Paths.chunks(Batch).map(|Each| Each.to_vec()).collect();
 

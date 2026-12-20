@@ -44,7 +44,6 @@ pub fn Fn(
 
 	Options:&crate::CLI::Eliminate::Struct,
 ) -> crate::Runtime::Error::Result::Type<crate::CLI::Eliminate::Stats::Struct> {
-
 	let Matcher = super::Glob::Fn(Pattern)?;
 
 	let Files = super::Collect::Fn(Root, &Matcher);
@@ -68,7 +67,6 @@ pub fn Fn(
 
 				Report::Detail(
 					Word::Changed,
-
 					&[&FilePath.display().to_string(), &Count],
 				);
 			},
@@ -82,9 +80,7 @@ pub fn Fn(
 			Some(Text) => {
 				println!(
 					"--- {} (dry-run, not written) ---\n{}",
-
 					FilePath.display(),
-
 					Text
 				);
 			},

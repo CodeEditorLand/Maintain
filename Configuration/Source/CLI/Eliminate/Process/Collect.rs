@@ -30,7 +30,6 @@ use crate::Runtime::Walk::Entry::Struct as Entry;
 /// Every file under `Root` that the matcher selects; a `Root` that is already
 /// a file is returned as-is.
 pub(super) fn Fn(Root:&Path, Matcher:&GlobSet) -> Vec<PathBuf> {
-
 	match Root.is_file() {
 		true => return vec![Root.to_path_buf()],
 
@@ -39,7 +38,6 @@ pub(super) fn Fn(Root:&Path, Matcher:&GlobSet) -> Vec<PathBuf> {
 
 	crate::Runtime::Walk::Fn(
 		Root,
-
 		|Entry:&Entry| {
 			match Entry.Name.to_str() {
 				Some(Name) => Keep(Name),
@@ -47,7 +45,6 @@ pub(super) fn Fn(Root:&Path, Matcher:&GlobSet) -> Vec<PathBuf> {
 				None => true,
 			}
 		},
-
 		|Entry:&Entry| Entry.File && Matcher.is_match(&Entry.Relative),
 	)
 	.Paths

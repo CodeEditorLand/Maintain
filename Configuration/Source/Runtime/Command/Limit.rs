@@ -43,7 +43,6 @@ use crate::Runtime::{
 /// Returns `Enum::Command` when the program cannot be started, when waiting
 /// for it fails, or when the deadline expires.
 pub fn Fn(Program:&str, Args:&[&str], Cwd:&Path, Seconds:u64) -> Type<Struct> {
-
 	let mut Child = std::process::Command::new(Program)
 		.args(Args)
 		.current_dir(Cwd)
@@ -59,7 +58,6 @@ pub fn Fn(Program:&str, Args:&[&str], Cwd:&Path, Seconds:u64) -> Type<Struct> {
 
 	let Reads = [
 		std::thread::spawn(move || Drain(OutStream)),
-
 		std::thread::spawn(move || Drain(ErrStream)),
 	];
 
@@ -79,7 +77,6 @@ fn Wait(
 
 	Seconds:u64,
 ) -> Type<i32> {
-
 	if Seconds == 0 {
 		let Status = Child.wait().map_err(|Cause| {
 			Enum::Command(format!("{}: {}", Program, Cause))
@@ -109,7 +106,6 @@ fn Wait(
 
 			return Err(Enum::Command(format!(
 				"{}: timed out after {}s",
-
 				Program, Seconds
 			)));
 		}
@@ -120,7 +116,6 @@ fn Wait(
 
 /// Read one captured stream to its end, ignoring read errors.
 fn Drain<T:std::io::Read>(Stream:Option<T>) -> String {
-
 	let mut Buffer = String::new();
 
 	match Stream {

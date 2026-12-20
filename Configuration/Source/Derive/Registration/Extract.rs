@@ -34,12 +34,10 @@
 use oxc_ast::ast;
 
 use super::Project::{Receipt, Service};
-
 use crate::Derive::Editor::Parse;
 
 /// What one pass produced.
 pub struct Found {
-
 	/// The registrations it understood.
 	pub Records:Vec<Service::Struct>,
 
@@ -55,7 +53,6 @@ pub struct Found {
 /// Returns `Err` when `Text` does not parse, as reported by
 /// `Editor::Parse::Fn`.
 pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Service::Struct>, Vec<String>> {
-
 	Parse::Fn(Text, Path, Extractor).map(|Each| Each.Records)
 }
 
@@ -66,7 +63,6 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Service::Struct>, Vec<String>> {
 /// Returns `Err` when `Text` does not parse, as reported by
 /// `Editor::Parse::Fn`.
 pub fn Receipt(Text:&str, Path:&str) -> Result<Receipt::Struct, Vec<String>> {
-
 	let Each = Parse::Fn(Text, Path, Extractor)?;
 
 	let Recognized = Each.Records.len() as u32;
@@ -84,7 +80,6 @@ pub fn Receipt(Text:&str, Path:&str) -> Result<Receipt::Struct, Vec<String>> {
 struct Extractor;
 
 impl Parse::Visit<Found> for Extractor {
-
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Found, Vec<String>> {
 		let mut Out = Found { Candidate:0, Records:Vec::new() };
 
@@ -98,7 +93,6 @@ impl Parse::Visit<Found> for Extractor {
 
 /// Walk one statement.
 fn Statement(Value:&ast::Statement<'_>, Out:&mut Found) {
-
 	match Value {
 		ast::Statement::ExpressionStatement(Each) => {
 			Expression(&Each.expression, Out)
@@ -123,7 +117,6 @@ fn Statement(Value:&ast::Statement<'_>, Out:&mut Found) {
 
 /// Walk one function body.
 fn Body(Value:&ast::Function<'_>, Out:&mut Found) {
-
 	let Block = M!(Take_Some_Or(&Value.body, Each, return));
 
 	for Each in &Block.statements {
@@ -133,7 +126,6 @@ fn Body(Value:&ast::Function<'_>, Out:&mut Found) {
 
 /// Walk one expression, recording registrations.
 fn Expression(Value:&ast::Expression<'_>, Out:&mut Found) {
-
 	match Value {
 		ast::Expression::CallExpression(Each) => {
 			match Callee(&Each.callee) {
@@ -170,7 +162,6 @@ fn Expression(Value:&ast::Expression<'_>, Out:&mut Found) {
 
 /// The object an expression is a member of, when it is one.
 fn Member<'a>(Value:&'a ast::Expression<'a>) -> Option<&'a str> {
-
 	match Value {
 		ast::Expression::StaticMemberExpression(Each) => {
 			match &Each.object {
@@ -188,7 +179,6 @@ fn Member<'a>(Value:&'a ast::Expression<'a>) -> Option<&'a str> {
 
 /// Record one registration call.
 fn Record(Each:&ast::CallExpression<'_>, Out:&mut Found, Kind:&str) {
-
 	let Service =
 		M!(Take_Some_Or(Each.arguments.first().and_then(Name), Each, return));
 
@@ -229,7 +219,6 @@ fn Record(Each:&ast::CallExpression<'_>, Out:&mut Found, Kind:&str) {
 
 /// The name a callee expression denotes.
 fn Callee<'a>(Value:&'a ast::Expression<'a>) -> Option<&'a str> {
-
 	match Value {
 		ast::Expression::Identifier(Each) => Some(Each.name.as_str()),
 
@@ -243,7 +232,6 @@ fn Callee<'a>(Value:&'a ast::Expression<'a>) -> Option<&'a str> {
 
 /// The name an argument denotes, qualified when it is a member expression.
 fn Name(Value:&ast::Argument<'_>) -> Option<String> {
-
 	match Value {
 		ast::Argument::Identifier(Each) => Some(Each.name.to_string()),
 

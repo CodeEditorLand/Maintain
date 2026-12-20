@@ -62,7 +62,6 @@ const ESBuild:&str = "ESBuild";
 ///
 /// Returns `Err` when the file cannot be read or written.
 pub fn Fn(Target:&Target::Struct) -> Type<Option<Outcome::Struct>> {
-
 	if !Owned(&Target.Path) {
 		return Ok(None);
 	}
@@ -75,11 +74,8 @@ pub fn Fn(Target:&Target::Struct) -> Type<Option<Outcome::Struct>> {
 
 	let Text = M!(Take_Ok_Or(
 		std::str::from_utf8(&Bytes),
-
 		Text,
-
 		_,
-
 		return Ok(Some(Skipped(Target)))
 	));
 
@@ -96,7 +92,6 @@ pub fn Fn(Target:&Target::Struct) -> Type<Option<Outcome::Struct>> {
 
 /// The source with a blank line after every boundary that earns one.
 pub fn Transform(Source:&str) -> String {
-
 	let Lines:Vec<&str> = Source.split('\n').collect();
 
 	let mut Out:Vec<&str> = Vec::with_capacity(Lines.len() * 2);
@@ -147,7 +142,6 @@ pub fn Transform(Source:&str) -> String {
 /// The string and comment state a line leaves open.
 #[derive(Debug, Clone, Copy, Default)]
 struct Mid {
-
 	/// Whether the line starts or ends inside a `/* */` comment.
 	Block:bool,
 
@@ -163,7 +157,6 @@ struct Mid {
 
 /// Read one TypeScript line, reporting only the delimiters that are code.
 fn Read(Line:&str, Mid:Mid) -> (Scan, Mid) {
-
 	let Chars:Vec<char> = Line.chars().collect();
 
 	let Length = Chars.len();
@@ -404,7 +397,6 @@ fn Read(Line:&str, Mid:Mid) -> (Scan, Mid) {
 
 	(
 		Scanned,
-
 		Mid {
 			Block:InBlock,
 			Double:InDouble,
@@ -416,7 +408,6 @@ fn Read(Line:&str, Mid:Mid) -> (Scan, Mid) {
 
 /// Whether the blank-line rule applies to `At`.
 fn Owned(At:&Path) -> bool {
-
 	match (At).extension().and_then(|Each| Each.to_str()) {
 		Some("ts") | Some("tsx") | Some("js") | Some("jsx") => true,
 
@@ -426,7 +417,6 @@ fn Owned(At:&Path) -> bool {
 
 /// Whether the pass may rewrite `At`.
 fn Keep(At:&Path) -> bool {
-
 	for Each in At.components() {
 		match Each {
 			Component::Normal(Name) => {
@@ -443,9 +433,7 @@ fn Keep(At:&Path) -> bool {
 
 	let Stem = M!(Take_Some_Or(
 		At.file_stem().and_then(|Each| Each.to_str()),
-
 		Stem,
-
 		return false
 	));
 
@@ -463,7 +451,6 @@ fn Keep(At:&Path) -> bool {
 				.parent()
 				.and_then(|Each| Each.file_name())
 				.and_then(|Each| Each.to_str())
-
 			{
 				Some(Directory) => Directory,
 
@@ -541,7 +528,6 @@ mod Comment {
 
 /// The record of a file this pass rewrote.
 fn Changed(Target:&Target::Struct) -> Outcome::Struct {
-
 	Outcome::Struct {
 		Changed:true,
 
@@ -555,7 +541,6 @@ fn Changed(Target:&Target::Struct) -> Outcome::Struct {
 
 /// The record of a file this pass read and left alone.
 fn Unchanged(Target:&Target::Struct) -> Outcome::Struct {
-
 	Outcome::Struct {
 		Changed:false,
 
@@ -569,7 +554,6 @@ fn Unchanged(Target:&Target::Struct) -> Outcome::Struct {
 
 /// The record of a file this pass will not rewrite.
 fn Skipped(Target:&Target::Struct) -> Outcome::Struct {
-
 	Outcome::Struct {
 		Changed:false,
 

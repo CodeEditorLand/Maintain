@@ -22,7 +22,6 @@ use crate::Manifest::Kind;
 /// One manifest as the inventory reports it.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// Which ecosystem owns the manifest.
 	pub Kind:Kind::Enum,
 

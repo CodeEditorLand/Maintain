@@ -37,16 +37,13 @@ use super::*;
 pub(super) fn SettleExpandedRegistries(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 
 	let Dir = Generated();
 
 	let Count = Constructive::Emit::Settle_Expanded_Registries(
 		Directives,
-
 		Knowledge,
-
 		Some(&Dir),
 	)
 	.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
@@ -65,12 +62,9 @@ pub(super) fn SettleExpandedRegistries(
 pub(super) fn EmitRouteRegistration(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	Constructive::Emit::Emit_Route_Registration(
 		Directives,
-
 		std::path::Path::new("../../Target/Knowledge.redb"),
-
 		Some(&Generated()),
 	)
 	.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
@@ -86,16 +80,13 @@ pub(super) fn EmitRouteRegistration(
 pub(super) fn SettleRegistries(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 
 	let Dir = Generated();
 
 	let Passes = Constructive::Emit::Settle_Registries(
 		Directives,
-
 		Knowledge,
-
 		Some(&Dir),
 	)
 	.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;

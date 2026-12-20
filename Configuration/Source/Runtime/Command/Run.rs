@@ -36,7 +36,6 @@ use crate::Runtime::{
 /// Returns `Enum::Command` when the program cannot be started or its output
 /// cannot be collected.
 pub fn Fn(Program:&str, Args:&[&str], Cwd:&Path) -> Type<Struct> {
-
 	let Done = std::process::Command::new(Program)
 		.args(Args)
 		.current_dir(Cwd)

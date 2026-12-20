@@ -33,12 +33,10 @@ use crate::Runtime::Error::{Enum, Result};
 
 /// One open knowledge database.
 pub struct Type {
-
 	Inner:redb::Database,
 }
 
 impl Type {
-
 	/// Create a database at this path.
 	///
 	/// # Errors
@@ -109,9 +107,7 @@ impl Type {
 
 		Entries:&[(
 			TableDefinition<'static, &'static str, &'static [u8]>,
-
 			&str,
-
 			&[u8],
 		)],
 	) -> Result::Type<()> {
@@ -153,9 +149,7 @@ impl Type {
 
 		Entries:&[(
 			TableDefinition<'static, &'static str, &'static [u8]>,
-
 			&str,
-
 			&[u8],
 		)],
 	) -> Result::Type<()> {
