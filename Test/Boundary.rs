@@ -210,6 +210,7 @@ fn Element_Boundary_Refuses_All_New_Violations() {
 
 	std::fs::write(
 		Air.join("Cargo.toml"),
+
 		"[package]\nname = \"Air\"\nversion = \"0.1.0\"\n\n[dependencies]\nWater = { workspace = true }\n",
 	)
 	.expect("write Cargo.toml");
