@@ -293,7 +293,7 @@ impl<'a> Collector<'a> {
 				None => return,
 			};
 
-			match crate::Eliminate::Transform::Span::Fn(Joined, self.Source) {
+			match Eliminate::Transform::Span::Fn(Joined, self.Source) {
 				Some((Start, End)) => Entries.push(Entry { End, Key, Start }),
 
 				None => return,
@@ -786,8 +786,7 @@ mod Tests {
 	/// every level.
 	#[test]
 	fn SortsTheUserExample() {
-		let Source =
-			"fn f() {\n\tlet Tsconfig = serde_json::json!({\n\t\t\"extends\": \
+		let Source = "fn f() {\n\tlet Tsconfig = serde_json::json!({\n\t\t\"extends\": \
 			 EditorAbs.join(\"src\").join(\"tsconfig.json\").\
 			 to_string_lossy(),\n\t\t\"exclude\": [\"**/test/**\", \
 			 \"**/*.test.ts\"],\n\t\t\"compilerOptions\": {\n\t\t\t\"types\": \

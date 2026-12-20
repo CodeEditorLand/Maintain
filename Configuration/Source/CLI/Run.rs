@@ -1908,7 +1908,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Eliminate { Argument }) => {
-			crate::Eliminate::Run::Fn(&crate::Eliminate::Options::Struct {
+			crate::CLI::Eliminate::Run::Fn(&Eliminate::Options::Struct {
 				DryRun:Argument.DryRun,
 
 				Glob:Argument.Glob,

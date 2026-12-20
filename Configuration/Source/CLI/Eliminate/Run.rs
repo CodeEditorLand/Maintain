@@ -1,11 +1,10 @@
-//! # Eliminate::Run: one inlining pass, start to finish
+//! # CLI::Eliminate::Run: one inlining pass, start to finish
 //!
 //! ## Contract
 //!
-//! - `Fn(Options:&Options::Struct) -> Result::Type<()>`: run
-//!   `Eliminate::Process::Run::Fn` over `Options.Path` and `Options.Glob`,
-//!   print the totals when `Options.Verbose` or `Options.DryRun` is set, and
-//!   return `Ok(())`.
+//! - `Fn(Options:&Options::Struct) -> Result::Type<()>`: run `Process::Run::Fn`
+//!   over `Options.Path` and `Options.Glob`, print the totals when
+//!   `Options.Verbose` or `Options.DryRun` is set, and return `Ok(())`.
 //! - `MUST` print one fixed sentence: `<Files>` file(s) scanned, `<Modified>`
 //!   modified, `<Inlined>` binding(s) inlined, plus ` [dry-run]` when
 //!   `Options.DryRun` is set (mechanism: `println!` with `concat!`).
@@ -31,22 +30,20 @@
 /// Returns `Runtime::Error::Enum::IO` for an `Eliminate` IO failure and
 /// `Runtime::Error::Enum::Refused` for any other `Eliminate` error.
 pub fn Fn(
-	Options:&crate::Eliminate::Options::Struct,
+	Options:&Eliminate::Options::Struct,
 ) -> crate::Runtime::Error::Result::Type<()> {
-	let Stats = crate::Eliminate::Process::Run::Fn(
-		&Options.Path,
-		&Options.Glob,
-		Options,
-	)
-	.map_err(|Cause| {
-		match Cause {
-			crate::Eliminate::Error::Enum::IO(Inner) => {
-				crate::Runtime::Error::Enum::IO(Inner)
-			},
+	let Stats = super::Process::Run::Fn(&Options.Path, &Options.Glob, Options)
+		.map_err(|Cause| {
+			match Cause {
+				Eliminate::Error::Enum::IO(Inner) => {
+					crate::Runtime::Error::Enum::IO(Inner)
+				},
 
-			Other => crate::Runtime::Error::Enum::Refused(Other.to_string()),
-		}
-	})?;
+				Other => {
+					crate::Runtime::Error::Enum::Refused(Other.to_string())
+				},
+			}
+		})?;
 
 	match Options.Verbose || Options.DryRun {
 		true => {

@@ -967,24 +967,23 @@ fn Attempt(
 		.map(|Each| Each.Type.as_str())
 		.find(|Each| matches!(*Each, "Any" | "Unknown" | "Unsupported"));
 
-	let mut Refusal:Option<String> = match (Any && !All, Unspellable) {
-		(true, _) => {
-			Some(
+	let mut Refusal:Option<String> =
+		match (Any && !All, Unspellable) {
+			(true, _) => Some(
 				"some but not all parameters have defaults: a partial default \
 				 call is not representable"
 					.to_string(),
-			)
-		},
+			),
 
-		(false, Some(Type)) => {
-			Some(format!(
-				"parameter `{Type}` has no native representation, so this \
+			(false, Some(Type)) => {
+				Some(format!(
+					"parameter `{Type}` has no native representation, so this \
 				 member cannot be emitted"
-			))
-		},
+				))
+			},
 
-		(false, None) => None,
-	};
+			(false, None) => None,
+		};
 
 	let mut Parameter:Vec<Parameter> =
 		Vec::with_capacity(Definition.Parameter.len());

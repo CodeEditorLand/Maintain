@@ -14,7 +14,7 @@
 //! - Does not compile the second-pass input separately; only the first-pass
 //!   output is compiled.
 
-use Maintain::Eliminate::{Options, Transform};
+use Eliminate::{Options, Transform};
 
 /// Assert the transform is idempotent and its first-pass output compiles.
 #[test]

@@ -1,4 +1,4 @@
-//! # Eliminate::Process::Glob: the compiled file matcher
+//! # CLI::Eliminate::Process::Glob: the compiled file matcher
 //!
 //! ## Contract
 //!
@@ -25,7 +25,7 @@ use globset::{GlobSet, GlobSetBuilder};
 ///
 /// Returns `Err` when the pattern is not a valid glob, as reported by
 /// `globset`.
-pub(super) fn Fn(Pattern:&str) -> crate::Eliminate::Result::Type<GlobSet> {
+pub(super) fn Fn(Pattern:&str) -> Eliminate::Result::Type<GlobSet> {
 	let mut Builder = GlobSetBuilder::new();
 
 	Builder.add(globset::Glob::new(Pattern)?);

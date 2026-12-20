@@ -68,8 +68,6 @@ pub mod Derive;
 
 pub mod Documentation;
 
-pub mod Eliminate;
-
 pub mod Format;
 
 /// The build-identity context, loaded by an explicit path so the build script

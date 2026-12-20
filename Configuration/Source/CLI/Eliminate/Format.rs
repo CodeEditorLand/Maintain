@@ -1,4 +1,4 @@
-//! # Eliminate::Format: render a reformatted file in the repository's style
+//! # CLI::Eliminate::Format: render a reformatted file in the repository's style
 //!
 //! ## Contract
 //!

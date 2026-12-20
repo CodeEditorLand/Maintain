@@ -1,4 +1,4 @@
-//! # Eliminate::Process: file discovery and per-file rewriting
+//! # CLI::Eliminate::Process: file discovery and per-file rewriting
 //!
 //! ## Contract
 //!

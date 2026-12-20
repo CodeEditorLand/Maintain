@@ -1,4 +1,4 @@
-//! # Eliminate::Process::Run: walk the tree and rewrite it
+//! # CLI::Eliminate::Process::Run: walk the tree and rewrite it
 //!
 //! ## Contract
 //!
@@ -42,8 +42,8 @@ pub fn Fn(
 
 	Pattern:&str,
 
-	Options:&crate::Eliminate::Options::Struct,
-) -> crate::Eliminate::Result::Type<crate::Eliminate::Stats::Struct> {
+	Options:&Eliminate::Options::Struct,
+) -> Eliminate::Result::Type<Eliminate::Stats::Struct> {
 	let Matcher = super::Glob::Fn(Pattern)?;
 
 	let Files = super::Collect::Fn(Root, &Matcher);
@@ -53,7 +53,7 @@ pub fn Fn(
 			super::File::Fn(FilePath, Options)
 		})?;
 
-	let mut Totals = crate::Eliminate::Stats::Struct::default();
+	let mut Totals = Eliminate::Stats::Struct::default();
 
 	for (FilePath, Each) in Files.iter().zip(Done) {
 		// `Pool::Each` already unwrapped the per-file results: it returns the

@@ -43,7 +43,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Maintain::Eliminate::{Options, Transform};
+use Eliminate::{Options, Transform};
 
 // ---------------------------------------------------------------------------
 // Sub-module declarations - one file per test or closely related test group

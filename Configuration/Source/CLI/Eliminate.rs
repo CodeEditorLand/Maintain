@@ -2,6 +2,9 @@
 //!
 //! ## Contract
 //!
+//! - `Schema index`: declares the clap argument set `Struct` and Maintain's
+//!   filesystem layer `Format`, `Process` and `Run`; the text transform lives
+//!   in the `Eliminate` crate.
 //! - `Struct`: the clap argument set for one inlining pass: `Path`, `Glob`,
 //!   `DryRun`, `MaxSize`, `InlineComments`, `Verbose` and `Reformat`.
 //! - `MUST` every long flag be PascalCase and the `Glob`/`MaxSize` defaults
@@ -15,14 +18,19 @@
 //!   only when it is false.
 //! - Does not validate `Glob` or `MaxSize`; the transform pipeline consumes
 //!   them as given.
-//! - Nothing at this level: declaration file; `Eliminate::Run` owns the pass.
+//! - Nothing at this level: declaration file; `Run` owns the pass.
 //!
 //! Because: clap derives a parser from one struct, so the pipeline receives
 //! resolved values instead of the command line.
 
 use clap::Parser;
+use Eliminate::Fallback::{Glob, Size};
 
-use crate::Eliminate::Fallback::{Glob, Size};
+pub mod Format;
+
+pub mod Process;
+
+pub mod Run;
 
 /// The argument set of one inlining pass.
 #[derive(Parser, Debug, Clone)]

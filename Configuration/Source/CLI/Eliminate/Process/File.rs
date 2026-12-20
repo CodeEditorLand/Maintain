@@ -1,4 +1,4 @@
-//! # Eliminate::Process::File: one file, read, transformed, written
+//! # CLI::Eliminate::Process::File: one file, read, transformed, written
 //!
 //! ## Contract
 //!
@@ -71,11 +71,8 @@ fn Validate(
 pub(super) fn Fn(
 	FilePath:&Path,
 
-	Options:&crate::Eliminate::Options::Struct,
-) -> crate::Eliminate::Result::Type<(
-	crate::Eliminate::Stats::Struct,
-	Option<String>,
-)> {
+	Options:&Eliminate::Options::Struct,
+) -> Eliminate::Result::Type<(Eliminate::Stats::Struct, Option<String>)> {
 	let Source = fs::read_to_string(FilePath)?;
 
 	let Script = match FilePath.extension().and_then(|Each| Each.to_str()) {
@@ -88,7 +85,7 @@ pub(super) fn Fn(
 
 	let (Transformed, Inlined) = match Script {
 		true => {
-			crate::Eliminate::TypeScript::Checked(
+			Eliminate::TypeScript::Checked(
 				&Source,
 				&FilePath.display().to_string(),
 				Options,
@@ -97,13 +94,11 @@ pub(super) fn Fn(
 		},
 
 		false => {
-			crate::Eliminate::Transform::Preserve::Counted(&Source, Options)
-				.map_err(|Cause| {
+			Eliminate::Transform::Preserve::Counted(&Source, Options).map_err(
+				|Cause| {
 					match Cause {
-						crate::Eliminate::Error::Enum::Parse {
-							Source, ..
-						} => {
-							crate::Eliminate::Error::Enum::Parse {
+						Eliminate::Error::Enum::Parse { Source, .. } => {
+							Eliminate::Error::Enum::Parse {
 								Path:FilePath.display().to_string(),
 
 								Source,
@@ -112,18 +107,19 @@ pub(super) fn Fn(
 
 						Other => Other,
 					}
-				})?
+				},
+			)?
 		},
 	};
 
 	let Rewritten = M!(Let_Some(Transformed, Rewritten, {
-		return Ok((crate::Eliminate::Stats::Struct::default(), None));
+		return Ok((Eliminate::Stats::Struct::default(), None));
 	}));
 
 	let Rewritten = match Options.Reformat {
 		true => {
 			M!(Take_Some_Or(
-				crate::Eliminate::Format::Fn(&Rewritten),
+				crate::CLI::Eliminate::Format::Fn(&Rewritten),
 				Formatted,
 				Rewritten
 			))
@@ -132,7 +128,7 @@ pub(super) fn Fn(
 		false => Rewritten,
 	};
 
-	let Contribution = crate::Eliminate::Stats::Struct {
+	let Contribution = Eliminate::Stats::Struct {
 		// The caller counts the file as processed whether or not it changed;
 		// this value is what the transform itself contributed.
 		BindingsInlined:Inlined,

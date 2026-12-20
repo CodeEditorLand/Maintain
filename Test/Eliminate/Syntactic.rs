@@ -49,7 +49,7 @@
 #[macro_use]
 #[path = "../../Configuration/Source/Lexeme.rs"]
 mod Template;
-use Maintain::Eliminate::{Options, Transform};
+use Eliminate::{Options, Transform};
 
 // ---------------------------------------------------------------------------
 // Test helpers

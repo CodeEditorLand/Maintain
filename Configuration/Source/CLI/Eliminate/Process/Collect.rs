@@ -1,4 +1,4 @@
-//! # Eliminate::Process::Collect: the files the matcher selects
+//! # CLI::Eliminate::Process::Collect: the files the matcher selects
 //!
 //! ## Contract
 //!
