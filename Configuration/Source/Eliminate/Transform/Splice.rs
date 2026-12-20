@@ -7,9 +7,8 @@
 //! - `MUST` allow only a literal or a bare path inside a macro token stream:
 //!   the macro's own expansion decides how it borrows or captures the value
 //!   (mechanism: `Found.Macro` match).
-//! - `MUST` refuse an impure initialiser in a borrowing position: its
-//!   temporary would drop before the borrow ends (mechanism: `Found.Borrow`
-//!   match).
+//! - `MUST` refuse an impure initialiser in a borrowing position: its temporary
+//!   would drop before the borrow ends (mechanism: `Found.Borrow` match).
 //! - `MUST` refuse an impure initialiser in a statement that awaits: the
 //!   temporary would live across the await point (mechanism: `Awaiting`).
 //! - `MUST` refuse an initialiser whose free variables also appear in `Use`:
@@ -19,9 +18,8 @@
 //!
 //! ## Limits
 //!
-//! - Reads the statement's syntax only; a collision between two distinct
-//!   values that share a spelling in different scopes is refused
-//!   conservatively.
+//! - Reads the statement's syntax only; a collision between two distinct values
+//!   that share a spelling in different scopes is refused conservatively.
 //! - Does not check the position's wrap rule; `Find` carries that.
 //! - Does not type-check, so a borrow conflict that shares no identifier
 //!   (`self.field` vs `self`) is not seen.

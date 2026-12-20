@@ -96,9 +96,7 @@ pub fn Collides(Initializer:&Expr, Use:&Stmt) -> bool {
 
 	Collector.visit_stmt(Use);
 
-	FreeVars
-		.iter()
-		.any(|Name| Collector.Identifiers.contains(Name))
+	FreeVars.iter().any(|Name| Collector.Identifiers.contains(Name))
 }
 
 /// The visitor that collects the bare identifiers an expression reads.

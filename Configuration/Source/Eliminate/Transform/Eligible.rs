@@ -14,9 +14,9 @@
 //!   pass, and `Find::Fn` plus `Splice::Fn` accept the read (mechanism:
 //!   `continue` guards).
 //! - `MUST NOT` inline an impure initialiser: a call, method, macro, operator,
-//!   constructor or block can create a temporary whose borrow a use site
-//!   relies on, and inlining it shortens that lifetime (mechanism:
-//!   `Safe::Pure` guard).
+//!   constructor or block can create a temporary whose borrow a use site relies
+//!   on, and inlining it shortens that lifetime (mechanism: `Safe::Pure`
+//!   guard).
 //!
 //! ## Limits
 //!
@@ -112,13 +112,13 @@ pub fn Fn(Block:&syn::Block, Options:&Options::Struct) -> Vec<Struct> {
 			false => continue,
 		}
 
-		let Some(Found) =
+		let Some(Located) =
 			Find::Fn(UseStmt, &Candidate.Identifier, &Candidate.Initializer)
 		else {
 			continue;
 		};
 
-		match Splice::Fn(&Candidate.Initializer, UseStmt, &Found) {
+		match Splice::Fn(&Candidate.Initializer, UseStmt, &Located) {
 			true => {},
 
 			false => continue,

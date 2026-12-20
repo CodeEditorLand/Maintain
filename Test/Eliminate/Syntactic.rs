@@ -427,6 +427,51 @@ fn MountainDataStringIntoJSONMacro() {
 	);
 }
 
+/// Assert a field read is not moved past a statement that moves the base:
+/// the read copies the field while leaving the base movable.
+#[test]
+fn FieldReadNotMovedPastBaseMove() {
+	assert_unchanged(
+		r#"fn f() {
+            let X = Options.CanPickMany;
+            consume(Options);
+            use_value(X);
+        }"#,
+	);
+}
+
+/// Assert a field read is not spliced next to another use of its base: the
+/// statement moves `A` before reading the field.
+#[test]
+fn FieldReadCollidesWithBaseUse() {
+	assert_unchanged("fn f() { let X = A.b; g(A, X); }");
+}
+
+/// Assert an impure binding spliced into a call argument that shares its free
+/// variable with the receiver is kept.
+#[test]
+fn CallArgumentCollidesWithReceiver() {
+	assert_unchanged(
+		r#"fn f() {
+            let X = Stack.is_empty();
+            Stack.truncate(X);
+        }"#,
+	);
+}
+
+/// Assert a reference initialiser is not spliced into a macro token stream:
+/// the macro's expansion decides how it borrows the value.
+#[test]
+fn ReferenceIntoMacroKept() {
+	assert_unchanged("fn f() { let X = &a; g!(X); }");
+}
+
+/// Assert a literal initialiser is still spliced into a macro token stream.
+#[test]
+fn LiteralIntoMacroInlined() {
+	assert_eliminates("fn f() { let X = 5; g!(X); }", "fn f() { g!(5); }");
+}
+
 /// Assert an impure binding borrowed inside a macro call is unchanged: the
 /// macro's tokens are flat, so the borrow is recognised by `&` next to the
 /// read and the temporary is never spliced into the borrow.

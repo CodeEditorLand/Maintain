@@ -4,10 +4,10 @@
 //!
 //! - `Struct`: the `Span` of the identifier token, and the flags `Wrap`
 //!   (parenthesise the replacement), `Shorthand` (write `X: <init>`), `Literal`
-//!   (a `{X}` format capture: the span covers the literal), `Borrow` (the
-//!   read borrows, so an impure initialiser must not be spliced there) and
-//!   `Macro` (the read sits inside a macro token stream, where only a literal
-//!   or a bare path may be spliced).
+//!   (a `{X}` format capture: the span covers the literal), `Borrow` (the read
+//!   borrows, so an impure initialiser must not be spliced there) and `Macro`
+//!   (the read sits inside a macro token stream, where only a literal or a bare
+//!   path may be spliced).
 //! - `Fn(Stmt:&Stmt, Target:&str, Initializer:&Expr) -> Option<Struct>`: locate
 //!   the first read of `Target` in `Stmt`, or return `None`.
 //! - `Is_Quote(Mac:&Macro) -> bool`: whether the macro is `quote!` or
@@ -122,15 +122,15 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 								match Identifier == self.Target {
 									true => {
 										self.Found = Some(Struct {
-										Borrow:self.InBorrow,
+											Borrow:self.InBorrow,
 
-										Literal:false,
+											Literal:false,
 
-										Macro:false,
+											Macro:false,
 
-										Shorthand:false,
+											Shorthand:false,
 
-										Span:Identifier.span(),
+											Span:Identifier.span(),
 
 											Wrap:self.InOperand
 												&& Paren::Need(
@@ -399,15 +399,15 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 						match Identifier == self.Target {
 							true => {
 								self.Found = Some(Struct {
-								Borrow:false,
+									Borrow:false,
 
-								Literal:false,
+									Literal:false,
 
-								Macro:false,
+									Macro:false,
 
-								Shorthand:true,
+									Shorthand:true,
 
-								Span:Identifier.span(),
+									Span:Identifier.span(),
 
 									Wrap:false,
 								});
