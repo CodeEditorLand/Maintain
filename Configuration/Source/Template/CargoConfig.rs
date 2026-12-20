@@ -48,13 +48,16 @@ fn Parse(Source:&str, Label:&str) -> Result<DocumentMut, String> {
 /// Compose the parsed head, `Hot` tables and parsed tail as TOML text.
 fn Compose(Hot:&str) -> Result<String, String> {
 	let HeadDocument = Parse(Head, "CargoConfig/Head.toml")?;
+
 	let TailDocument = Parse(Tail, "CargoConfig/Tail.toml")?;
 
 	let mut Rendered = HeadDocument.to_string();
 
 	if !Hot.trim().is_empty() {
 		let HotDocument = Parse(Hot, "hot crates")?;
+
 		let HotText = HotDocument.to_string();
+
 		let HotText = HotText.trim_start_matches('\n');
 
 		Rendered.push_str(HotText);
@@ -103,11 +106,15 @@ fn HotOf(Existing:&str) -> Result<Option<String>, String> {
 	let mut Hot = DocumentMut::new();
 
 	let mut Profile = Table::new();
+
 	let mut Dev = Table::new();
+
 	let mut Package = Table::new();
 
 	Profile.set_implicit(true);
+
 	Dev.set_implicit(true);
+
 	Package.set_implicit(true);
 
 	for (Key, Item) in Packages.iter() {
@@ -123,7 +130,9 @@ fn HotOf(Existing:&str) -> Result<Option<String>, String> {
 	}
 
 	Dev.insert("package", Item::Table(Package));
+
 	Profile.insert("dev", Item::Table(Dev));
+
 	Hot.insert("profile", Item::Table(Profile));
 
 	Ok(Some(Hot.to_string()))

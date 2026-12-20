@@ -24,9 +24,13 @@ use std::path::{Path, PathBuf};
 use Compositional::Build::Build;
 
 mod Cfg;
+
 mod Environment;
+
 mod Model;
+
 mod Registry;
+
 mod Tauri;
 
 use Cfg::EmitCfgFlags;
@@ -96,9 +100,8 @@ pub fn Fn(Root:&Path, IsDev:bool) -> Result<(), String> {
 /// The pipeline body, run from the Mountain root.
 fn Run(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
 	if std::env::var("CARGO_FEATURE_WATER_GENERATED").is_ok() {
-		let Generated = std::env::current_dir()?
-			.join("Configuration")
-			.join("Generated");
+		let Generated =
+			std::env::current_dir()?.join("Configuration").join("Generated");
 
 		println!("cargo:rerun-if-changed={}", Generated.display());
 	}
