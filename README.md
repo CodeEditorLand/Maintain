@@ -190,9 +190,10 @@ summarises one source file's declarations and imports.
 version, environment, dependency, TOML/JSON/plist editing, the Rhai engine and
 target detection. `Build` resolves, lists, shows and validates profiles.
 
-**AST Inliner** - `Eliminate` inlines single-use Rust `let` bindings across a
-file or tree with `syn` + `prettyplease`, the span-splice path and the safety
-predicates (`--Path`, `--Glob`, `--DryRun`, `--MaxSize`, `--Reformat`).
+**AST Inliner** - `Eliminate` inlines single-use Rust and TypeScript bindings.
+The text transform is the `Eliminate` library crate (`Eliminate::Source::Fn`),
+so an emitter can inline its own output before writing; Maintain adds the
+filesystem layer (`--Path`, `--Glob`, `--DryRun`, `--MaxSize`, `--Reformat`).
 
 **Procedures** - `Infer` runs the inference procedure (`Procedure/Infer`) or
 prints its plan; `Substitute` runs the substitution procedure
@@ -315,7 +316,7 @@ graph LR
 | Debug         | `Configuration/Source/Debug.rs`                           | The diagnostic dump of the resolved policy, the repositories and the manifests.                                                                                                                                            |
 | Build         | `Configuration/Source/Build.rs`, `Build/`                 | The configuration-driven build: profiles, Tauri invocation, TOML/JSON/plist editing, the Rhai engine, target detection, infer and substitute.                                                                              |
 | Run           | `Configuration/Source/Run.rs`, `Run/`                     | The development run: the dev server, environment merge, profile resolution, process handling.                                                                                                                              |
-| Eliminate     | `Configuration/Source/Eliminate.rs`, `Eliminate/`         | The AST inliner: `syn` + `prettyplease`, the span-splice path, the safety predicates and the TypeScript pass.                                                                                                              |
+| Eliminate     | `Configuration/Source/CLI/Eliminate.rs`, `CLI/Eliminate/` | Maintain's filesystem layer for the inliner (walk, format, verb); the text transform is the `Eliminate` library crate (`Eliminate::Source::Fn`).                                                                            |
 | Knowledge     | `Configuration/Source/Knowledge.rs`, `Knowledge/`         | The knowledge store verbs: `Ask`, `Claim`, `Data` and the store round trip.                                                                                                                                                |
 | Console       | `Configuration/Source/Console.rs`, `Code.rs`              | The live Console over the Knowledge store and its typed code mode.                                                                                                                                                         |
 | Mine          | `Configuration/Source/Mine.rs`                            | One miner round over the assembly port (begin, derive, gate, measure, apply, settle, retire).                                                                                                                              |
@@ -362,13 +363,12 @@ Maintain/
 │   └── Source/                 # Crate root: bounded contexts, CLI, top-level modules
 │       ├── Library.rs          # Schema index - declares children, re-exports nothing
 │       ├── Main.rs             # Binary entry
-│       ├── CLI/                # Verb.rs, Root.rs, Version.rs, Build.rs, Run/, Eliminate.rs
+│       ├── CLI/                # Verb.rs, Root.rs, Version.rs, Build.rs, Run/, Eliminate.rs + Eliminate/
 │       ├── Build/              # Profiles, Tauri invocation, TOML/JSON/plist, Rhai, targets
 │       ├── Codegen/            # Product, Identity, Sync, Contract, Reconcile, Tier, SwallowRules
 │       ├── Configuration/      # .vscode/land-config.json model
 │       ├── Derive/             # Channel, Command, Diff, Editor, IPC, Registration, Runtime, Track
 │       ├── Documentation/      # rustdoc render, verify, policy, scope, tree
-│       ├── Eliminate/          # syn + prettyplease inliner, span splice, TypeScript pass
 │       ├── Format/             # Shell, Rust, Prettier, Python, Markdown, line endings, tables
 │       ├── Identity/           # Canonical, Capture, Coverage, Digest, Evidence, Seal, Snapshot
 │       ├── Inventory/          # Fork, Manifest, Row
