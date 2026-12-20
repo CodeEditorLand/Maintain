@@ -30,6 +30,9 @@ use std::path::Path;
 
 use crate::Runtime::Error::{Enum, Result::Type};
 
+/// The provenance producer stamped on the SwallowRules mirror.
+const Producer:&str = "Maintain Codegen SwallowRules";
+
 /// The generated SwallowMap rule table.
 const Target:&str = "Element/Wind/Source/Generated/SwallowRules.ts";
 
@@ -104,7 +107,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let TargetPath = LandRoot.join(Target);
 
-	match super::Table::Differs(&TargetPath, Text.as_bytes(), "Maintain Codegen SwallowRules")? {
+	match super::Table::Differs(&TargetPath, Text.as_bytes(), Producer)? {
 		false => return Ok(false),
 
 		true => {},
@@ -114,7 +117,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		return Ok(true);
 	}
 
-	super::Table::Write(&TargetPath, &Text, "Maintain Codegen SwallowRules")?;
+	super::Table::Write(&TargetPath, &Text, Producer)?;
 
 	Ok(true)
 }

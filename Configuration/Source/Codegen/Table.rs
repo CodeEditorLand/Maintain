@@ -10,8 +10,9 @@
 //!   text unchanged when parsing succeeds.
 //! - `Differs(At:&Path, Bytes:&[u8]) -> Type<bool>`: report whether the inlined
 //!   bytes on disk differ, treating a missing file as empty.
-//! - `Write(At:&Path, Content:&str) -> Type<bool>`: inline the content, write
-//!   through `Projective::File::Write_Changed` and report whether it changed.
+//! - `Write(At:&Path, Content:&str, Producer:&str) -> Type<bool>`: inline the
+//!   content, write through `Hosted::File::Write_Changed` and report whether it
+//!   changed.
 //! - Refuses invalid TypeScript as `Enum::Manifest` and a disk read error other
 //!   than `NotFound` as `Enum::IO` (mechanism: `Result`).
 //!
@@ -122,6 +123,6 @@ pub fn Differs(At:&Path, Bytes:&[u8], Producer:&str) -> Type<bool> {
 pub fn Write(At:&Path, Content:&str, Producer:&str) -> Type<bool> {
 	let Final = super::Eliminated::Fn(At, Content, Producer)?;
 
-	Projective::File::Write_Changed(At, &Final)
+	Hosted::File::Write_Changed(At, &Final)
 		.map_err(|Why| Enum::IO(std::io::Error::other(Why)))
 }

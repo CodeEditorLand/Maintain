@@ -13,7 +13,8 @@
 //! ## Limits
 //!
 //! - Does not write or compare; `Table::Write`/`Table::Differs` own those.
-//! - Does not format the text; the generators render formatted output.
+//! - Does not validate beyond the script error-count guard
+//!   (`TypeCheck::Counts`).
 //!
 //! Because: generated text is inlined once before it is diffed and written, so
 //! the on-disk bytes and the changed answer agree and no later pass has to

@@ -22,7 +22,7 @@
 //!   as absent by `Optional`.
 //! - Does not verify the generated TypeScript compiles.
 //! - Does not create a missing destination directory beyond what
-//!   `Projective::File::Write_Changed*` does.
+//!   `Hosted::File::Write_Changed*` does.
 //!
 //! Implementation detail: `Types`, `Destination`, `Resolve`, `Required`,
 //! `Optional`, `Render`, `Constant`, `Pretty`, `Differs`, `Write` and `Copy`
@@ -34,6 +34,10 @@ use crate::{
 	Codegen::{Emit, Product, Show},
 	Runtime::Error::{Enum, Result::Type},
 };
+
+/// The provenance producer stamped on every identity file this generator
+/// writes.
+const Producer:&str = "Maintain Codegen Identity";
 
 /// The typed identity constants a product document yields.
 #[derive(Debug, Clone)]
@@ -407,18 +411,18 @@ fn Pretty(Value:&serde_json::Value) -> Type<String> {
 
 /// Whether the bytes on disk differ from the bytes a run would write.
 fn Differs(At:&Path, Bytes:&[u8]) -> Type<bool> {
-	super::Table::Differs(At, Bytes, "Maintain Codegen Identity")
+	super::Table::Differs(At, Bytes, Producer)
 }
 
 /// Write one text file, and report whether it changed.
 fn Write(At:&Path, Content:&str) -> Type<bool> {
-	super::Table::Write(At, Content, "Maintain Codegen Identity")
+	super::Table::Write(At, Content, Producer)
 }
 
 /// Copy one file, and report whether it changed.
 fn Copy(From:&Path, To:&Path) -> Type<bool> {
 	let Bytes = fs::read(From)?;
 
-	Projective::File::Write_Changed_Bytes(To, &Bytes)
+	Hosted::File::Write_Changed_Bytes(To, &Bytes)
 		.map_err(|Why| Enum::IO(std::io::Error::other(Why)))
 }

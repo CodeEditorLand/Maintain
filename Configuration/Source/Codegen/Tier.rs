@@ -28,6 +28,9 @@ use std::path::Path;
 use crate::Runtime::Error::{Enum, Result::Type};
 use super::Emit;
 
+/// The provenance producer stamped on every mirror this generator writes.
+const Producer:&str = "Maintain Codegen Tier";
+
 /// One tier-gated capability: the property name, its allowed values and the
 /// default (which must be one of the values).
 struct Capability {
@@ -291,10 +294,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 		let At = LandRoot.join(Relative);
 
-		let Changed = super::Table::Differs(&At, Text.as_bytes(), "Maintain Codegen Tier")?;
+		let Changed = super::Table::Differs(&At, Text.as_bytes(), Producer)?;
 
 		if !DryRun {
-			super::Table::Write(&At, &Text, "Maintain Codegen Tier")?;
+			super::Table::Write(&At, &Text, Producer)?;
 		}
 
 		Emits.push(Emit::Struct { Changed, Path:At });

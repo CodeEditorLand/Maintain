@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Write(At:&Path, Text:&str) -> Result<bool, String>`: write `Text` to `At`
-//!   through `Projective::File::Write_Changed`, creating missing parents, and
+//!   through `Hosted::File::Write_Changed`, creating missing parents, and
 //!   return `Ok(true)` when the bytes changed or `Ok(false)` when the file
 //!   already held them.
 //! - `MUST` leave identical bytes untouched and return `Ok(false)` (mechanism:
@@ -25,5 +25,5 @@ use std::path::Path;
 /// Returns `Err(String)` with the path and cause when a parent directory
 /// cannot be created or the file cannot be written.
 pub fn Write(At:&Path, Text:&str) -> Result<bool, String> {
-	Projective::File::Write_Changed(At, Text)
+	Hosted::File::Write_Changed(At, Text)
 }

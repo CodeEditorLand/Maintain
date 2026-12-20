@@ -46,6 +46,9 @@ use crate::{
 };
 use super::Show;
 
+/// The provenance producer stamped on every file this generator writes.
+const Producer:&str = "Maintain Codegen Sync";
+
 /// The directory the IPC handlers live in.
 const Handlers:&str =
 	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers";
@@ -209,19 +212,31 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let StubAt = LandRoot.join(StubMirror);
 
 	let RegistryEmit = Emit::Struct {
-		Changed:super::Table::Differs(&RegistryAt, RegistryText.as_bytes(), "Maintain Codegen Sync")?,
+		Changed:super::Table::Differs(
+			&RegistryAt,
+			RegistryText.as_bytes(),
+			Producer,
+		)?,
 
 		Path:RegistryAt.clone(),
 	};
 
 	let ChannelEmit = Emit::Struct {
-		Changed:super::Table::Differs(&ChannelAt, ChannelText.as_bytes(), "Maintain Codegen Sync")?,
+		Changed:super::Table::Differs(
+			&ChannelAt,
+			ChannelText.as_bytes(),
+			Producer,
+		)?,
 
 		Path:ChannelAt.clone(),
 	};
 
 	let SkyEventEmit = Emit::Struct {
-		Changed:super::Table::Differs(&SkyEventAt, SkyEventText.as_bytes(), "Maintain Codegen Sync")?,
+		Changed:super::Table::Differs(
+			&SkyEventAt,
+			SkyEventText.as_bytes(),
+			Producer,
+		)?,
 
 		Path:SkyEventAt.clone(),
 	};
@@ -230,26 +245,34 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		Changed:super::Table::Differs(
 			&ChannelMirrorAt,
 			ChannelMirrorText.as_bytes(),
-			"Maintain Codegen Sync",
+			Producer,
 		)?,
 
 		Path:ChannelMirrorAt.clone(),
 	};
 
 	let RouteEmit = Emit::Struct {
-		Changed:super::Table::Differs(&RouteAt, RouteText.as_bytes(), "Maintain Codegen Sync")?,
+		Changed:super::Table::Differs(
+			&RouteAt,
+			RouteText.as_bytes(),
+			Producer,
+		)?,
 
 		Path:RouteAt.clone(),
 	};
 
 	let DefineEmit = Emit::Struct {
-		Changed:super::Table::Differs(&DefineAt, DefineText.as_bytes(), "Maintain Codegen Sync")?,
+		Changed:super::Table::Differs(
+			&DefineAt,
+			DefineText.as_bytes(),
+			Producer,
+		)?,
 
 		Path:DefineAt.clone(),
 	};
 
 	let StubEmit = Emit::Struct {
-		Changed:super::Table::Differs(&StubAt, StubText.as_bytes(), "Maintain Codegen Sync")?,
+		Changed:super::Table::Differs(&StubAt, StubText.as_bytes(), Producer)?,
 
 		Path:StubAt.clone(),
 	};
@@ -258,19 +281,23 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		true => {},
 
 		false => {
-			super::Table::Write(&RegistryAt, &RegistryText, "Maintain Codegen Sync")?;
+			super::Table::Write(&RegistryAt, &RegistryText, Producer)?;
 
-			super::Table::Write(&ChannelAt, &ChannelText, "Maintain Codegen Sync")?;
+			super::Table::Write(&ChannelAt, &ChannelText, Producer)?;
 
-			super::Table::Write(&SkyEventAt, &SkyEventText, "Maintain Codegen Sync")?;
+			super::Table::Write(&SkyEventAt, &SkyEventText, Producer)?;
 
-			super::Table::Write(&ChannelMirrorAt, &ChannelMirrorText, "Maintain Codegen Sync")?;
+			super::Table::Write(
+				&ChannelMirrorAt,
+				&ChannelMirrorText,
+				Producer,
+			)?;
 
-			super::Table::Write(&RouteAt, &RouteText, "Maintain Codegen Sync")?;
+			super::Table::Write(&RouteAt, &RouteText, Producer)?;
 
-			super::Table::Write(&DefineAt, &DefineText, "Maintain Codegen Sync")?;
+			super::Table::Write(&DefineAt, &DefineText, Producer)?;
 
-			super::Table::Write(&StubAt, &StubText, "Maintain Codegen Sync")?;
+			super::Table::Write(&StubAt, &StubText, Producer)?;
 		},
 	}
 
@@ -791,10 +818,11 @@ fn ScanHandlers(LandRoot:&Path) -> Type<Vec<Handler>> {
 	let PerFile:Vec<Vec<Handler>> = crate::Runtime::Pool::Fn(
 		&Paths,
 		|At:&PathBuf| -> Type<Vec<Handler>> {
-			match (At).extension().and_then(|Each| Each.to_str()) {
-				Some("rs") => {},
-
-				_ => return Ok(Vec::new()),
+			if !matches!(
+				Eliminate::Language::Of(At),
+				Some(Eliminate::Language::Enum::Rust)
+			) {
+				return Ok(Vec::new());
 			}
 
 			// A file that exists and cannot be read is a failure, not a
@@ -854,10 +882,11 @@ fn ScanChannels(LandRoot:&Path) -> Type<Vec<Channel>> {
 	let MountainFound:Vec<Vec<(String, String)>> = crate::Runtime::Pool::Fn(
 		&MountainPaths,
 		|At:&PathBuf| -> Type<Vec<(String, String)>> {
-			match (At).extension().and_then(|Each| Each.to_str()) {
-				Some("rs") => {},
-
-				_ => return Ok(Vec::new()),
+			if !matches!(
+				Eliminate::Language::Of(At),
+				Some(Eliminate::Language::Enum::Rust)
+			) {
+				return Ok(Vec::new());
 			}
 
 			// A file that exists and cannot be read is a failure, not a

@@ -36,6 +36,9 @@ use crate::{
 };
 use super::Environment;
 
+/// The provenance producer stamped on the merged product document.
+const Producer:&str = "Maintain Codegen Product";
+
 /// Merge the `Product*` variables into `product.json`.
 ///
 /// # Errors
@@ -145,7 +148,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
 
 	let Next = Render(&Data)?;
 
-	let Next = crate::Codegen::Eliminated::Fn(&At, &Next, "Maintain Codegen Product")?;
+	let Next = crate::Codegen::Eliminated::Fn(&At, &Next, Producer)?;
 
 	let Changed = Next != Current;
 
@@ -154,15 +157,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
 
 		false => {
 			if Changed {
-				match At.parent() {
-					Some(Parent) => {
-						fs::create_dir_all(Parent)?;
-					},
-
-					None => {},
-				}
-
-				crate::Codegen::Table::Write(&At, &Next, "Maintain Codegen Product")?;
+				Hosted::File::Write_Changed(&At, &Next)
+					.map_err(|Why| Enum::IO(std::io::Error::other(Why)))?;
 			}
 		},
 	}

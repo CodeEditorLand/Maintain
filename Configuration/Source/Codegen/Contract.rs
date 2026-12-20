@@ -129,6 +129,9 @@ use crate::{
 	Runtime::Error::{Enum, Result::Type},
 };
 
+/// The provenance producer stamped on the contract projection.
+const Producer:&str = "Maintain";
+
 /// The pinned client this generator reads.
 const Source:&str = "Dependency/Microsoft/Dependency/Editor/src/vs/platform/\
                      files/common/diskFileSystemProviderClient.ts";
@@ -194,7 +197,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let Places = Places(LandRoot, &Directory);
 
 	let Projection = match Places.first() {
-		Some(First) => super::Eliminated::Fn(First, &Projection, "Maintain")?,
+		Some(First) => super::Eliminated::Fn(First, &Projection, Producer)?,
 
 		None => Projection,
 	};
@@ -268,15 +271,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 			])?;
 
 			for Each in &Places {
-				match Each.parent() {
-					Some(Parent) => {
-						std::fs::create_dir_all(Parent).map_err(Enum::IO)?;
-					},
-
-					None => {},
-				}
-
-				super::Table::Write(Each, &Projection, "Maintain")?;
+				Hosted::File::Write_Changed(Each, &Projection)
+					.map_err(|Why| Enum::IO(std::io::Error::other(Why)))?;
 			}
 
 			println!(

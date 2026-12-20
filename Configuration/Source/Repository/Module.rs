@@ -42,7 +42,6 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeSet;
-
 use Evidential::Word;
 
 use crate::Runtime::{
