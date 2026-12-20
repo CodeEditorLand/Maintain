@@ -28,6 +28,37 @@
 
 use std::path::Path;
 
+/// Whether a store error is the redb file-lock refusal.
+fn Locked(Cause:&str) -> bool {
+	Cause.contains("Database already open")
+		|| Cause.contains("Cannot acquire lock")
+		|| Cause.to_lowercase().contains("lock")
+}
+
+/// Retry a store operation that fails only because another process holds the
+/// store lock, with bounded exponential backoff (8 attempts, ≈15 s total).
+fn Retry<T>(Op:impl Fn() -> Result<T, String>) -> Result<T, String> {
+	let mut Delay = 100u64;
+
+	let mut Attempt = 0usize;
+
+	loop {
+		match Op() {
+			Ok(Value) => return Ok(Value),
+
+			Err(Cause) if Locked(&Cause) && Attempt < 8 => {
+				std::thread::sleep(std::time::Duration::from_millis(Delay));
+
+				Delay = (Delay * 2).min(2000);
+
+				Attempt += 1;
+			},
+
+			Err(Cause) => return Err(Cause),
+		}
+	}
+}
+
 /// Build Sky for one variant and publish its Pages artefact.
 ///
 /// # Errors
@@ -49,13 +80,16 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 			}
 		})?;
 
-	let One = crate::Knowledge::Ask::One(Store, "Rest", "Tree")?;
+	let One = Retry(|| {
+		crate::Knowledge::Ask::One(Store, "Rest", "Tree")
+			.map_err(|Cause| Cause.to_string())
+	})?;
 
 	let Increment = One.Digest;
 
 	let Need = Store::Poll::Need { From:"Rest", Kind:"Tree", Variant:"" };
 
-	let Readiness = Store::Poll::Fn(Store, &[Need])?;
+	let Readiness = Retry(|| Store::Poll::Fn(Store, &[Need.clone()]))?;
 
 	M!(Guard(
 		Readiness.Ready,
@@ -99,8 +133,9 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 
 	let At_Text = M!(At |> Lossy);
 
-	let Published =
-		Store::Publish::Fn(Store, "Sky", "Pages", &At_Text, Variant)?;
+	let Published = Retry(|| {
+		Store::Publish::Fn(Store, "Sky", "Pages", &At_Text, Variant)
+	})?;
 
 	// Record who produced the pages tree, at which profile, under which lock.
 	let ProductVariant = M!(std::env::var("ProductFlavor") |> Default);
