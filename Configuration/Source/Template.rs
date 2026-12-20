@@ -33,4 +33,6 @@ pub mod Registry;
 
 pub mod Render;
 
+pub mod TsconfigCheck;
+
 pub mod Run;

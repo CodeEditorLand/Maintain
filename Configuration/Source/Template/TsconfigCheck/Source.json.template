@@ -1,0 +1,11 @@
+{
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"composite": true,
+{{DeclarationBlock}}		"incremental": true,
+		"noEmit": true,
+{{EmitDeclarationOnlyBlock}}		"checkJs": false,
+		"rootDir": "{{RootDir}}"{{TypeBlock}}
+	},
+	"include": {{Include}}
+}

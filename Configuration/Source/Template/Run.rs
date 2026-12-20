@@ -156,5 +156,24 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 		},
 	};
 
-	Ok(Changed || NPMrcChanged || CargoConfigChanged)
+	let TsconfigCheckChanged = match Out.is_some() {
+		true => false,
+
+		false => {
+			let Each = crate::Template::TsconfigCheck::Write(LandRoot, DryRun)
+				.map_err(Enum::Refused)?;
+
+			Report::Detail(
+				Word::Note,
+				&[
+					"tsconfig-check",
+					if Each { "projected" } else { "unchanged" },
+				],
+			);
+
+			Each
+		},
+	};
+
+	Ok(Changed || NPMrcChanged || CargoConfigChanged || TsconfigCheckChanged)
 }
