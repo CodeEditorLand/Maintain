@@ -264,6 +264,8 @@ fn UnitLikeBlock(Block:&syn::Block) -> bool {
 			}
 		},
 
+		Some(Stmt::Macro(Mac)) => Mac.semi_token.is_some(),
+
 		_ => false,
 	}
 }

@@ -520,14 +520,14 @@ RUST_LOG=debug cargo test
 ```sh
 # print the resolved policy, or the schema generated from its types
 cargo run -p Maintain -- Policy
-cargo run -p Maintain -- Policy --Operation Schema
+cargo run -p Maintain -- Policy Schema
 
 # list the manifests the policy lets the update pass see
 cargo run -p Maintain -- Scopes
 
 # inspect or repair the tree's repositories
-cargo run -p Maintain -- Repository --Operation Status
-cargo run -p Maintain -- Repository --Operation Rebase
+cargo run -p Maintain -- Repository Status
+cargo run -p Maintain -- Repository Rebase
 
 # plan the dependency update without writing anything
 cargo run -p Maintain -- Update --Mode Outdated --Ecosystem Cargo --DryRun
@@ -536,16 +536,16 @@ cargo run -p Maintain -- Update --Mode Outdated --Ecosystem Cargo --DryRun
 cargo run -p Maintain -- Format --DryRun
 
 # run one generator over the tree
-cargo run -p Maintain -- Codegen --Operation Product --Check
+cargo run -p Maintain -- Codegen Product --Check
 
 # render every Element's exported template into its Markdown index
 cargo run -p Maintain -- Template --Check
 
 # build or verify the rustdoc tree of every Element
-cargo run -p Maintain -- Documentation --Operation Verify --Only Maintain
+cargo run -p Maintain -- Documentation Verify --Only Maintain
 
 # run an environment or release script
-cargo run -p Maintain -- Script --Operation Environment --Action Validate
+cargo run -p Maintain -- Script Environment --Action Validate
 
 # plan a release from a range
 cargo run -p Maintain -- Release --Version 1.2.0 --From v1.1.0 --To Current --DryRun

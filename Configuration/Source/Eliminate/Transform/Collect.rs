@@ -13,6 +13,9 @@
 //!   the inliner can wrap the replacement (mechanism: `Pat::Type` match).
 //! - `MUST` skip an attributed binding unless `InlineComments` is set
 //!   (mechanism: `match` on `!InlineComments && !Local.attrs.is_empty()`).
+//! - `MUST` skip the synthetic `Eliminated` binding a typed replacement emits,
+//!   so the typed block is never inlined into itself (mechanism: `Identifier ==
+//!   "Eliminated"` match).
 //!
 //! ## Limits
 //!
@@ -82,6 +85,14 @@ pub fn Fn(Block:&Block, InlineComments:bool) -> Vec<Candidate::Struct> {
 				|| Pattern.subpat.is_some();
 
 			match Qualified {
+				true => return None,
+
+				false => {},
+			}
+
+			// The typed replacement's own binding is synthetic; inlining it
+			// again would recurse.
+			match Pattern.ident == "Eliminated" {
 				true => return None,
 
 				false => {},
