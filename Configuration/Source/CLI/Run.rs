@@ -523,7 +523,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				})?;
 
 			println!(
-				"{} \ {} byte(s) \ {} item(s) \ {} import(s)",
+				"{} \\ {} byte(s) \\ {} item(s) \\ {} import(s)",
 				Summary.Language,
 				Summary.Bytes,
 				Summary.Items.len(),
@@ -1102,7 +1102,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			}
 
 			println!(
-				"missing {} \ extra {} \ changed {}",
+				"missing {} \\ extra {} \\ changed {}",
 				Delta.Missing.len(),
 				Delta.Extra.len(),
 				Delta.Changed.len()

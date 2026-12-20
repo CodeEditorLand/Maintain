@@ -228,7 +228,7 @@ pub fn Fn(
 	Projection.Diagnostic.Note.extend(Note);
 
 	println!(
-		"{Type} \ {Identity} \ {} symbol \ {} realised \ {} refused \ {} bytes",
+		"{Type} \\ {Identity} \\ {} symbol \\ {} realised \\ {} refused \\ {} bytes",
 		Projection.Diagnostic.Symbol,
 		Projection.Diagnostic.Supported,
 		Projection.Diagnostic.Unsupported,
@@ -237,8 +237,8 @@ pub fn Fn(
 
 	for Each in &Projection.Module.Type {
 		println!(
-			"  fingerprint \ {} \ source {:016x} \ behaviour {:016x} \ \
-			 contract {:016x} \ documentation {:016x}",
+			"  fingerprint \\ {} \\ source {:016x} \\ behaviour {:016x} \\ \
+			 contract {:016x} \\ documentation {:016x}",
 			Each.Name,
 			Each.Fingerprint.Source,
 			Each.Fingerprint.Behaviour,
@@ -248,7 +248,7 @@ pub fn Fn(
 	}
 
 	for Each in &Projection.Diagnostic.Note {
-		println!("  \ {Each}");
+		println!("  \\ {Each}");
 	}
 
 	// Tab-indented, matching the JSON this tree already writes: Mountain's
