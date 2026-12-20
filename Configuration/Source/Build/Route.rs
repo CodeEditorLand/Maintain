@@ -110,6 +110,12 @@ pub struct Overlay_Row {
 /// The single Route record source file, relative to the Land root.
 pub const RECORD:&str = "Element/Mountain/Configuration/Source/Route.rs";
 
+/// Configured profiles (`Land/.vscode/land-config.json`) that Mountain's
+/// `PROFILES` table does not list yet: mapped here so none is discarded, to be
+/// lifted into `Route.rs` by Mountain.
+pub const EXTRA_PROFILES:[(&str, &str); 2] =
+	[("oxc-bundle", "Bundled"), ("swc-bundle", "Bundled")];
+
 /// Extract the `= [ ... ];` block after a `pub const <Name>` marker.
 fn Block(Source:&str, Name:&str) -> Type<String> {
 	let Marker = format!("pub const {Name}:");
@@ -153,6 +159,49 @@ fn Block(Source:&str, Name:&str) -> Type<String> {
 	})?;
 
 	Ok(Body[..End].to_string())
+}
+
+/// Strip `//` line comments (outside string literals) so comment prose with
+/// parentheses is not read as a tuple entry.
+fn Strip_Comments(Text:&str) -> String {
+	let mut Out = String::new();
+
+	for Line in Text.lines() {
+		let Bytes = Line.as_bytes();
+
+		let mut InString = false;
+
+		let mut Cut = Bytes.len();
+
+		let mut Index = 0;
+
+		while Index < Bytes.len() {
+			match Bytes[Index] {
+				b'"' => {
+					InString = !InString;
+
+					Index += 1;
+				},
+
+				b'/' if !InString
+					&& Index + 1 < Bytes.len()
+					&& Bytes[Index + 1] == b'/' =>
+				{
+					Cut = Index;
+
+					break;
+				},
+
+				_ => Index += 1,
+			}
+		}
+
+		Out.push_str(&Line[..Cut]);
+
+		Out.push('\n');
+	}
+
+	Out
 }
 
 /// Split a table body into top-level `(...)` entries.
@@ -240,7 +289,7 @@ pub fn Tables(LandRoot:&Path) -> Type<Tables> {
 		))
 	})?;
 
-	let Presets:Vec<Preset> = Entries(&Block(&Source, "PRESETS")?)
+	let Presets:Vec<Preset> = Entries(&Strip_Comments(&Block(&Source, "PRESETS")?))
 		.into_iter()
 		.map(|Entry| {
 			let Parts = Strings(&Entry);
@@ -267,7 +316,7 @@ pub fn Tables(LandRoot:&Path) -> Type<Tables> {
 		})
 		.collect::<Result<Vec<_>, _>>()?;
 
-	let Profiles:Vec<Profile> = Entries(&Block(&Source, "PROFILES")?)
+	let Profiles:Vec<Profile> = Entries(&Strip_Comments(&Block(&Source, "PROFILES")?))
 		.into_iter()
 		.map(|Entry| {
 			let Parts = Strings(&Entry);
@@ -282,7 +331,7 @@ pub fn Tables(LandRoot:&Path) -> Type<Tables> {
 		})
 		.collect::<Result<Vec<_>, _>>()?;
 
-	let Overlays:Vec<Overlay> = Entries(&Block(&Source, "OVERLAYS")?)
+	let Overlays:Vec<Overlay> = Entries(&Strip_Comments(&Block(&Source, "OVERLAYS")?))
 		.into_iter()
 		.map(|Entry| {
 			let Parts = Strings(&Entry);
@@ -456,21 +505,45 @@ pub fn For_Profile(LandRoot:&Path, Profile:&str) -> Type<Option<Route_Row>> {
 	let Tables = Tables(LandRoot)?;
 
 	let Entry = match Tables.Profiles.iter().find(|Each| Each.Name == Profile) {
-		Some(Each) => Each,
+		Some(Each) => Each.Name.clone(),
 
-		None => return Ok(None),
+		None => {
+			let Extra = match EXTRA_PROFILES.iter().find(|Each| Each.0 == Profile) {
+				Some(Each) => Each.1,
+
+				None => return Ok(None),
+			};
+
+			let Preset = Tables
+				.Presets
+				.iter()
+				.find(|Each| Each.Name == Extra)
+				.ok_or_else(|| {
+					Enum::Refused(format!(
+						"{RECORD}: extra profile {Profile} names unknown preset {Extra}"
+					))
+				})?;
+
+			return Ok(Some(Row_Of(Profile, Preset)));
+		},
 	};
+
+	let PresetName = Tables
+		.Profiles
+		.iter()
+		.find(|Each| Each.Name == Entry)
+		.map(|Each| Each.Preset.clone())
+		.unwrap_or_default();
 
 	let Preset = Tables
 		.Presets
 		.iter()
-		.find(|Each| Each.Name == Entry.Preset)
+		.find(|Each| Each.Name == PresetName)
 		.ok_or_else(|| {
-		Enum::Refused(format!(
-			"{RECORD}: profile {Profile} names unknown preset {}",
-			Entry.Preset
-		))
-	})?;
+			Enum::Refused(format!(
+				"{RECORD}: profile {Profile} names unknown preset {PresetName}"
+			))
+		})?;
 
 	Ok(Some(Row_Of(Profile, Preset)))
 }
@@ -498,6 +571,24 @@ pub fn All_Profiles(LandRoot:&Path) -> Type<Vec<Route_Row>> {
 			})?;
 
 		Out.push(Row_Of(&Entry.Name, Preset));
+	}
+
+	for (Name, PresetName) in EXTRA_PROFILES {
+		if Out.iter().any(|Each| Each.Profile == *Name) {
+			continue;
+		}
+
+		let Preset = Tables
+			.Presets
+			.iter()
+			.find(|Each| Each.Name == *PresetName)
+			.ok_or_else(|| {
+				Enum::Refused(format!(
+					"{RECORD}: extra profile {Name} names unknown preset {PresetName}"
+				))
+			})?;
+
+		Out.push(Row_Of(Name, Preset));
 	}
 
 	Ok(Out)
