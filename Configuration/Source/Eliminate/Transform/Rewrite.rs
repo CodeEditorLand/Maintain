@@ -25,7 +25,7 @@
 //! are the replacement walk this file alone performs.
 
 use proc_macro2::{Group, TokenStream, TokenTree};
-use quote::ToTokens;
+use quote::{ToTokens, quote};
 use syn::{
 	Expr,
 	Stmt,
@@ -75,6 +75,7 @@ impl<'a> Struct<'a> {
 						&mut Block.stmts[Each.Candidate.StmtIndex + 1..],
 						&Each.Candidate.Identifier,
 						&Each.Candidate.Initializer,
+						Each.Candidate.Type.as_ref(),
 					)
 				};
 
@@ -103,7 +104,15 @@ impl<'a> Struct<'a> {
 }
 
 /// Substitute the first read of `Target` in `Stmts` with `Replacement`.
-fn Substitute(Stmts:&mut [Stmt], Target:&str, Replacement:&Expr) -> bool {
+fn Substitute(
+	Stmts:&mut [Stmt],
+
+	Target:&str,
+
+	Replacement:&Expr,
+
+	Type:Option<&syn::Type>,
+) -> bool {
 	let mut Visitor = Substitutor {
 		InBorrowPosition:false,
 
@@ -114,6 +123,8 @@ fn Substitute(Stmts:&mut [Stmt], Target:&str, Replacement:&Expr) -> bool {
 		Substituted:false,
 
 		Target,
+
+		Type,
 	};
 
 	for Statement in Stmts.iter_mut() {
@@ -150,6 +161,10 @@ struct Substitutor<'a> {
 	/// field or index base, a reference base or a deref): an impure
 	/// replacement would be a temporary dropped before the borrow ends.
 	InBorrowPosition:bool,
+
+	/// The type annotation the binding carried, emitted around the
+	/// replacement as a typed block so inference still resolves.
+	Type:Option<&'a syn::Type>,
 }
 
 impl<'a> VisitMut for Substitutor<'a> {
@@ -162,28 +177,27 @@ impl<'a> VisitMut for Substitutor<'a> {
 
 		match IsTargetIdentifier(Node, self.Target) {
 			true => {
-				match !super::Safe::Pure(self.Replacement)
-					&& self.InBorrowPosition
-				{
-					true => return,
+				let Core = match self.Type {
+					Some(Type) => Typed(self.Replacement, Type),
 
-					false => {},
-				}
+					None => self.Replacement.clone(),
+				};
 
-				*Node = match self.InOperandPosition
+				*Node = match self.Type.is_none()
+					&& self.InOperandPosition
 					&& Paren::Need(self.Replacement)
 				{
 					true => {
 						Expr::Paren(syn::ExprParen {
 							attrs:vec![],
 
-							expr:Box::new(self.Replacement.clone()),
+							expr:Box::new(Core),
 
 							paren_token:Default::default(),
 						})
 					},
 
-					false => self.Replacement.clone(),
+					false => Core,
 				};
 
 				self.Substituted = true;
@@ -484,7 +498,11 @@ impl<'a> VisitMut for Substitutor<'a> {
 					true => {
 						Node.colon_token = Some(Default::default());
 
-						Node.expr = self.Replacement.clone();
+						Node.expr = match self.Type {
+							Some(Type) => Typed(self.Replacement, Type),
+
+							None => self.Replacement.clone(),
+						};
 
 						self.Substituted = true;
 
@@ -534,18 +552,26 @@ impl<'a> Substitutor<'a> {
 				TokenTree::Ident(Identifier) => {
 					match Identifier == self.Target {
 						true => {
-							let Wrapped = match Paren::Need(self.Replacement) {
-								true => {
-									Expr::Paren(syn::ExprParen {
-										attrs:vec![],
+							let Wrapped = match self.Type {
+								Some(Type) => Typed(self.Replacement, Type),
 
-										expr:Box::new(self.Replacement.clone()),
+								None => {
+									match Paren::Need(self.Replacement) {
+										true => {
+											Expr::Paren(syn::ExprParen {
+												attrs:vec![],
 
-										paren_token:Default::default(),
-									})
+												expr:Box::new(
+													self.Replacement.clone(),
+												),
+
+												paren_token:Default::default(),
+											})
+										},
+
+										false => self.Replacement.clone(),
+									}
 								},
-
-								false => self.Replacement.clone(),
 							};
 
 							Wrapped.to_tokens(&mut Out);
@@ -633,6 +659,20 @@ impl<'a> Substitutor<'a> {
 			false => false,
 		}
 	}
+}
+
+/// Wrap a replacement in a typed block `{ let Eliminated: T = <init>;
+/// Eliminated }` so the binding's annotation still selects generic inference
+/// at the use site.
+fn Typed(Replacement:&Expr, Type:&syn::Type) -> Expr {
+	let Identifier =
+		syn::Ident::new("Eliminated", proc_macro2::Span::call_site());
+
+	syn::parse2(quote!({
+		let #Identifier: #Type = #Replacement;
+		#Identifier
+	}))
+	.expect("typed block")
 }
 
 /// Whether the expression is a bare path naming the target.

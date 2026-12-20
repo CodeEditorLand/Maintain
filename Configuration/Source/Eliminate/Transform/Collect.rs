@@ -9,8 +9,8 @@
 //!   `Pat::Ident` (or a `Pat::Type` wrapping one) without `by_ref`,
 //!   `mutability` or `subpat`, no diverging `else`, and at least one statement
 //!   after it (mechanism: `match`, `filter`, `filter_map`).
-//! - `MUST` carry a binding's type annotation into `Candidate::Struct::Type`
-//!   so the inliner can wrap the replacement (mechanism: `Pat::Type` match).
+//! - `MUST` carry a binding's type annotation into `Candidate::Struct::Type` so
+//!   the inliner can wrap the replacement (mechanism: `Pat::Type` match).
 //! - `MUST` skip an attributed binding unless `InlineComments` is set
 //!   (mechanism: `match` on `!InlineComments && !Local.attrs.is_empty()`).
 //!
@@ -64,12 +64,14 @@ pub fn Fn(Block:&Block, InlineComments:bool) -> Vec<Candidate::Struct> {
 			let (Pattern, Type) = match &Local.pat {
 				Pat::Ident(Identifier) => (Identifier, None),
 
-				Pat::Type(Typed) => match &*Typed.pat {
-					Pat::Ident(Identifier) => {
-						(Identifier, Some((*Typed.ty).clone()))
-					},
+				Pat::Type(Typed) => {
+					match &*Typed.pat {
+						Pat::Ident(Identifier) => {
+							(Identifier, Some((*Typed.ty).clone()))
+						},
 
-					_ => return None,
+						_ => return None,
+					}
 				},
 
 				_ => return None,

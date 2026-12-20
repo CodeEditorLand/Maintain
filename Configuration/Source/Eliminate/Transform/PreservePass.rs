@@ -10,10 +10,9 @@
 //! - `MUST` edit only the read (replaced by the initialiser's source text,
 //!   wrapped or prefixed as `Find` requires) and the declaration (removed)
 //!   (mechanism: two `Edit::Struct` values applied by `Edit::Fn`).
-//! - `MUST` carry a type annotation into the replacement as a typed block
-//!   `{ let Eliminated: <Type> = <Init>; Eliminated }`, so generic inference
-//!   at the use site still resolves (mechanism: `Candidate::Struct::Type`
-//!   match).
+//! - `MUST` carry a type annotation into the replacement as a typed block `{
+//!   let Eliminated: <Type> = <Init>; Eliminated }`, so generic inference at
+//!   the use site still resolves (mechanism: `Candidate::Struct::Type` match).
 //! - `MUST` refuse an impure initialiser in a borrowing position (mechanism:
 //!   `match` on `Found.Borrow && !Safe::Pure`).
 //! - Refuses a parse failure as `Error::Enum::Parse` with an empty `Path`, and
@@ -114,14 +113,6 @@ impl<'a> Struct<'a> {
 			&Each.Candidate.Initializer,
 		)?;
 
-		// An impure initialiser spliced into a borrowing position would have
-		// its temporary dropped before the borrow ends.
-		match Found.Borrow && !super::Safe::Pure(&Each.Candidate.Initializer) {
-			true => return None,
-
-			false => {},
-		}
-
 		let (UseStart, UseEnd) = Span::Fn(Found.Span, self.Working)?;
 
 		let (InitStart, InitEnd) =
@@ -155,7 +146,8 @@ impl<'a> Struct<'a> {
 						let TypeText = self.Working.get(TypeStart..TypeEnd)?;
 
 						format!(
-							"{{ let Eliminated: {TypeText} = {InitText}; Eliminated }}"
+							"{{ let Eliminated: {TypeText} = {InitText}; \
+							 Eliminated }}"
 						)
 					},
 

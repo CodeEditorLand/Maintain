@@ -66,6 +66,10 @@ pub struct Struct {
 	/// expansion decides how it borrows or captures the value, so only a
 	/// literal or a bare path may be spliced there.
 	pub Macro:bool,
+
+	/// The last path segment of the macro whose token stream holds the read,
+	/// when `Macro` is true.
+	pub MacroPath:Option<String>,
 }
 
 /// The first read of `Target` in `Stmt`, with its replacement's wrap rule.
@@ -78,6 +82,8 @@ pub fn Fn(Stmt:&Stmt, Target:&str, Initializer:&Expr) -> Option<Struct> {
 		InOperand:false,
 
 		Initializer,
+
+		MacroName:None,
 
 		Target,
 	};
@@ -103,6 +109,9 @@ struct Struct_Finder<'a> {
 
 	/// True while the visitor is inside a borrowing position.
 	InBorrow:bool,
+
+	/// The last path segment of the macro whose tokens are being searched.
+	MacroName:Option<String>,
 }
 
 impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
@@ -127,6 +136,8 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 											Literal:false,
 
 											Macro:false,
+
+											MacroPath:None,
 
 											Shorthand:false,
 
@@ -159,6 +170,8 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 
 					false => {},
 				}
+
+				self.MacroName = MacroName(&Mac.mac);
 
 				match self.Search_Tokens(&Mac.mac.tokens) {
 					true => return,
@@ -405,6 +418,8 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 
 									Macro:false,
 
+									MacroPath:None,
+
 									Shorthand:true,
 
 									Span:Identifier.span(),
@@ -460,6 +475,8 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 			false => {},
 		}
 
+		self.MacroName = MacroName(&Node.mac);
+
 		self.Search_Tokens(&Node.mac.tokens);
 	}
 }
@@ -482,6 +499,8 @@ impl<'a> Struct_Finder<'a> {
 								Literal:false,
 
 								Macro:true,
+
+								MacroPath:self.MacroName.clone(),
 
 								Shorthand:false,
 
@@ -521,6 +540,8 @@ impl<'a> Struct_Finder<'a> {
 										Literal:true,
 
 										Macro:true,
+
+										MacroPath:self.MacroName.clone(),
 
 										Shorthand:false,
 
@@ -590,6 +611,12 @@ fn Borrowed(Trees:&[TokenTree], Index:usize) -> bool {
 	);
 
 	Reference || Receiver || Indexed
+}
+
+/// The last path segment of a macro's invocation path, e.g. `json` for
+/// `serde_json::json!`.
+fn MacroName(Mac:&syn::Macro) -> Option<String> {
+	Mac.path.segments.last().map(|Each| Each.ident.to_string())
 }
 
 /// Whether the macro is `quote!`/`quote_spanned!`: its token stream is

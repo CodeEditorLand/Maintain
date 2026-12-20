@@ -7,16 +7,15 @@
 //! - `Fn(Block:&Block, Options:&Options::Struct) -> Vec<Struct>`: every
 //!   eligible binding in `Block`, in statement order.
 //! - `MUST` accept a binding only when `Safe::Fn` passes, `Count::Fn` reports
-//!   exactly one read, the initialiser is `Safe::Pure`, a loop read has a
-//!   literal initialiser, a closure read has a literal or bare-path
-//!   initialiser, a non-movable initialiser (`Safe::Movable`) sits in the
-//!   statement immediately after the binding, `Live::Fn` and `Live::AtUse`
-//!   pass, and `Find::Fn` plus `Splice::Fn` accept the read (mechanism:
-//!   `continue` guards).
-//! - `MUST NOT` inline an impure initialiser: a call, method, macro, operator,
-//!   constructor or block can create a temporary whose borrow a use site relies
-//!   on, and inlining it into a statement whose earlier operands evaluate first
-//!   would also reorder its side effects.
+//!   exactly one read, a loop read has a pure initialiser, a closure read has a
+//!   literal or bare-path initialiser, a non-movable initialiser
+//!   (`Safe::Movable`) sits in the statement immediately after the binding,
+//!   `Live::Fn` and `Live::AtUse` pass, and `Find::Fn` plus `Splice::Fn` accept
+//!   the read (mechanism: `continue` guards).
+//! - `MUST` keep an impure initialiser out of a macro token stream unless the
+//!   macro is an expression macro, out of a borrow that escapes the statement,
+//!   and out of any position that is not evaluated before earlier effects;
+//!   `Splice` owns those refusals.
 //!
 //! ## Limits
 //!
@@ -57,23 +56,19 @@ pub fn Fn(Block:&syn::Block, Options:&Options::Struct) -> Vec<Struct> {
 			false => continue,
 		}
 
-		// Only a plain initialiser may move: a call, method, macro, operator,
-		// constructor or block can create a temporary whose borrow a use site
-		// relies on, and inlining it into a statement whose earlier operands
-		// evaluate first would also reorder its side effects.
-		match Safe::Pure(&Candidate.Initializer) {
-			true => {},
-
-			false => continue,
-		}
+		// A pure initialiser (a name, literal or field of one) may move past
+		// other statements; anything else may only move into the statement
+		// that immediately follows the binding, and `Splice` still refuses it
+		// where the read is not evaluated first, borrows into the statement's
+		// value, or collides with a free variable.
+		let Pure = Safe::Pure(&Candidate.Initializer);
 
 		let StmtsAfter = &Block.stmts[Candidate.StmtIndex + 1..];
 
 		let (RefCount, InClosure, InLoop) =
 			Count::Fn(&Candidate.Identifier, StmtsAfter);
 
-		let LoopUnsafe =
-			InLoop && !matches!(&Candidate.Initializer, syn::Expr::Lit(_));
+		let LoopUnsafe = InLoop && !Pure;
 
 		let ClosureUnsafe = InClosure
 			&& !matches!(
@@ -119,7 +114,12 @@ pub fn Fn(Block:&syn::Block, Options:&Options::Struct) -> Vec<Struct> {
 			continue;
 		};
 
-		match Splice::Fn(&Candidate.Initializer, UseStmt, &Located) {
+		match Splice::Fn(
+			&Candidate.Initializer,
+			UseStmt,
+			&Located,
+			Candidate.Type.is_some(),
+		) {
 			true => {},
 
 			false => continue,
