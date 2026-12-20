@@ -4,10 +4,10 @@
 //!
 //! - `Enum`: the three answers: `Defined` (the manifests), `Outdated` (the
 //!   committed tree) and `Latest` (the registry).
-//! - `MUST` round-trip one spelling per surface: `Policy.json` keeps `defined`,
-//!   `outdated` and `latest` (serde `lowercase`), the CLI spells `Defined`,
+//! - `MUST` round-trip one spelling per surface: serde keeps `defined`,
+//!   `outdated` and `latest` (`lowercase`), the CLI spells `Defined`,
 //!   `Outdated` and `Latest` (`#[value(name = ...)]`), and `Display` writes the
-//!   file spelling.
+//!   wire spelling.
 //! - Refuses an unknown mode: serde and clap reject a value outside the three
 //!   (mechanism: `Result` from deserialization and clap's parser).
 //!

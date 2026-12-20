@@ -74,34 +74,44 @@ fn ChainInline() {
 	);
 }
 
-/// An impure binary initialiser is kept.
+/// A binary initialiser in an operand position is parenthesised.
 #[test]
 fn BinaryExprParens() {
-	AssertUnchanged("fn f() { let X = A + B; let _ = Y * X; }");
+	AssertEliminates(
+		"fn f() { let X = A + B; let _ = Y * X; }",
+		"fn f() { let _ = Y * (A + B); }",
+	);
 }
 
 /// A binary initialiser as a call argument needs no parentheses.
 #[test]
 fn BinaryExprNoParensInFnArg() {
-	AssertUnchanged("fn f() { let X = A + B; foo(X); }");
-}
-
-/// A `?` initialiser is impure and kept.
-#[test]
-fn QuestionMarkInlined() {
-	AssertUnchanged(
-		"async fn f() -> Result<(), E> { let X = foo().map_err(|e| e)?; \
-		 bar(X); Ok(()) }",
+	AssertEliminates(
+		"fn f() { let X = A + B; foo(X); }",
+		"fn f() { foo(A + B); }",
 	);
 }
 
-/// An impure call initialiser is kept out of a `json!` stream.
+/// A `?` expression is inlined without a wrap.
+#[test]
+fn QuestionMarkInlined() {
+	AssertEliminates(
+		"async fn f() -> Result<(), E> { let X = foo().map_err(|e| e)?; \
+		 bar(X); Ok(()) }",
+		"async fn f() -> Result<(), E> { bar(foo().map_err(|e| e)?); Ok(()) }",
+	);
+}
+
+/// An identifier token inside a `json!` stream is replaced by the call.
 #[test]
 fn InlineIntoJSONMacro() {
-	AssertUnchanged(
+	AssertEliminates(
 		r#"fn f() {
 			let DataString = compute_data();
 			emit(json!({ "data": DataString }));
+		}"#,
+		r#"fn f() {
+			emit(json!({ "data": compute_data() }));
 		}"#,
 	);
 }
@@ -240,10 +250,10 @@ fn DisplayCloneInlinedWhenOriginalNotMoved() {
 	);
 }
 
-/// Two chained impure bindings around `?` are kept.
+/// Two chained bindings around `?` inline into the call argument.
 #[test]
 fn URLPatternInlined() {
-	AssertUnchanged(
+	AssertEliminates(
 		r#"
 		pub async fn Fn(
 			Service: &CocoonServiceImpl,
@@ -272,6 +282,27 @@ fn URLPatternInlined() {
 		}
 
 	"#,
+		r#"
+		pub async fn Fn(
+			Service: &CocoonServiceImpl,
+
+			Request: ProvideCodeLensesRequest,
+		) -> Result<Response<ProvideCodeLensesResponse>, Status> {
+			match Service
+				.environment
+				.ProvideCodeLenses(
+					URL::parse(Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or(""))
+						.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?,
+				)
+				.await
+			{
+				Ok(_) => Ok(Response::new(ProvideCodeLensesResponse::default())),
+
+				Err(Error) => Err(Status::internal(format!("Code lenses failed: {}", Error))),
+			}
+		}
+
+	"#,
 	);
 }
 
@@ -285,11 +316,14 @@ fn MultiUseKept() {
 #[test]
 fn MutKept() { AssertUnchanged("fn f() { let mut X = 5; X += 1; g(X); }"); }
 
-/// A closure initialiser is impure and kept; the captured binding is not
-/// moved into the closure body either.
+/// The closure value itself is single-use and inlines; the binding it
+/// captures (`X = heavy()`) is not moved into the closure body.
 #[test]
 fn ClosureCaptureKept() {
-	AssertUnchanged("fn f() { let X = heavy(); let F = move || X; call(F); }");
+	AssertEliminates(
+		"fn f() { let X = heavy(); let F = move || X; call(F); }",
+		"fn f() { let X = heavy(); call(move || X); }",
+	);
 }
 
 /// A second run over already-inlined output reports no change.

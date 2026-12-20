@@ -1,9 +1,9 @@
-//! # Policy: the resolved dependency policy of Land
+//! # Policy: the compiled dependency policy of Land
 //!
 //! ## Contract
 //!
-//! - `Struct`: `Policy.json` after every default has been applied; every nested
-//!   shape is a named type.
+//! - `Struct`: the complete policy every verb reads; each key takes its
+//!   `Policy::Fallback` default and `Policy::Defaults::Fn` constructs it.
 //! - `MUST` keep one mode type: `Mode::Enum` is the only place the three modes
 //!   exist.
 //! - `MUST` keep the wire spelling: `#[serde(rename_all = "camelCase")]`, with
@@ -17,24 +17,22 @@
 //! ## Limits
 //!
 //! - Nothing at this level beyond the field types: the child modules own the
-//!   defaults, the merge and the schema check.
+//!   defaults and the scope.
 //!
-//! Because: the policy file is allowed to be partial, and merging it over
-//! the defaults is what makes a resolved policy complete.
+//! Because: `Policy.json` is retired; the policy is the compiled defaults, so
+//! a verb never depends on a file in the tree.
 
 use serde::{Deserialize, Serialize};
 
 pub mod Cargo;
 
-pub mod Check;
-
 pub mod Dangerous;
+
+pub mod Defaults;
 
 pub mod Describe;
 
 pub mod Fallback;
-
-pub mod Load;
 
 pub mod Mode;
 
@@ -44,13 +42,7 @@ pub mod Python;
 
 pub mod Registry;
 
-pub mod Run;
-
-pub mod Schema;
-
 pub mod Scope;
-
-pub mod Verb;
 
 pub mod Verify;
 

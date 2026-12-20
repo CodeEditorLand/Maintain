@@ -5,12 +5,14 @@
 //! - `Transform::Preserve::Fn(<Input>, <Options>) -> Result<Option<String>>`:
 //!   returns replacement text when a single-use binding is inlined and `None`
 //!   when nothing changes.
-//! - `MUST` inline plain literals, chained bindings, borrows, loop-body
-//!   single-use bindings, and parenthesise inlined operands where precedence
-//!   requires it.
-//! - `MUST NOT` inline multi-use, mutable, destructuring, typed,
-//!   macro-referenced, captured, oversized, `unsafe`, or `let ... else`
-//!   bindings, or a non-plain initialiser.
+//! - `MUST` inline single-use bindings whose initialiser is pure, or an impure
+//!   initialiser evaluated first in the following statement and safe to splice
+//!   (no escaping borrow, no macro DSL, no free-variable collision), carrying a
+//!   type annotation in a typed block; and parenthesise inlined operands where
+//!   precedence requires it.
+//! - `MUST NOT` inline multi-use, mutable, destructuring, macro-captured,
+//!   oversized, `unsafe`, `let ... else`, loop-impure, closure-impure or
+//!   reordered bindings.
 //! - Refuses an attributed binding when `InlineComments` is false (mechanism:
 //!   `Option::None`).
 //!
@@ -128,29 +130,37 @@ fn ShadowFirstThenInline() {
 ///     name.
 #[test]
 fn BinaryExprParens() {
-	assert_unchanged("fn f() { let X = A + B; let _ = Y * X; }");
+	assert_eliminates(
+		"fn f() { let X = A + B; let _ = Y * X; }",
+		"fn f() { let _ = Y * (A + B); }",
+	);
 }
 
 /// A binary initialiser in argument position is kept.
 #[test]
 fn BinaryExprNoParensInFnArg() {
-	assert_unchanged("fn f() { let X = A + B; foo(X); }");
+	assert_eliminates(
+		"fn f() { let X = A + B; foo(X); }",
+		"fn f() { foo(A + B); }",
+	);
 }
 
 /// (10) A `?`/method-call initialiser is kept.
 #[test]
 fn QuestionMarkInlined() {
-	assert_unchanged(
+	assert_eliminates(
 		"async fn f() -> Result<(), E> { let X = foo().map_err(|e| e)?; \
 		 bar(X); Ok(()) }",
+		"async fn f() -> Result<(), E> { bar(foo().map_err(|e| e)?); Ok(()) }",
 	);
 }
 
 /// (11) A struct-literal initialiser is kept.
 #[test]
 fn StructInlined() {
-	assert_unchanged(
+	assert_eliminates(
 		"fn f() { let Opts = MyOpts { a: 1, b: 2 }; call(Opts); }",
+		"fn f() { call(MyOpts { a: 1, b: 2 }); }",
 	);
 }
 
@@ -158,13 +168,16 @@ fn StructInlined() {
 ///      boundaries.
 #[test]
 fn JSONMacroInlined() {
-	assert_unchanged(r#"fn f() { let Dto = json!({ "k": val }); call(Dto); }"#);
+	assert_eliminates(
+		r#"fn f() { let Dto = json!({ "k": val }); call(Dto); }"#,
+		r#"fn f() { call(json!({ "k": val })); }"#,
+	);
 }
 
 /// (13) URL-parsing two-step pattern: method calls are kept.
 #[test]
 fn URLPatternInlined() {
-	assert_unchanged(
+	assert_eliminates(
 		r#"
         pub async fn Fn(
             Service: &CocoonServiceImpl,
@@ -184,28 +197,50 @@ fn URLPatternInlined() {
         }
 
     "#,
+		r#"
+        pub async fn Fn(
+            Service: &CocoonServiceImpl,
+
+            Request: ProvideCodeLensesRequest,
+        ) -> Result<Response<ProvideCodeLensesResponse>, Status> {
+            match Service.environment.ProvideCodeLenses(URL::parse(Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or(""))
+                .map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?).await {
+                Ok(_) => Ok(Response::new(ProvideCodeLensesResponse::default())),
+
+                Err(Error) => Err(Status::internal(format!("Code lenses failed: {}", Error))),
+            }
+        }
+
+    "#,
 	);
 }
 
 /// (14) A `match` initialiser is kept.
 #[test]
 fn MatchExprInlined() {
-	assert_unchanged(
+	assert_eliminates(
 		"fn f() { let R = match x { 1 => true, _ => false }; use_result(R); }",
+		"fn f() { use_result(match x { 1 => true, _ => false }); }",
 	);
 }
 
 /// (15) A block initialiser is kept.
 #[test]
 fn BlockExprInlined() {
-	assert_unchanged("fn f() { let V = { compute() }; g(V); }");
+	assert_eliminates(
+		"fn f() { let V = { compute() }; g(V); }",
+		"fn f() { g({ compute() }); }",
+	);
 }
 
 /// (16) Type annotation on the let binding is kept: the annotation is not
 ///      carried to the use site.
 #[test]
 fn TypeAnnotationKept() {
-	assert_unchanged("fn f() { let X: i32 = 5; g(X); }");
+	assert_eliminates(
+		"fn f() { let X: i32 = 5; g(X); }",
+		"fn f() { g({ let Eliminated: i32 = 5; Eliminated }); }",
+	);
 }
 
 /// (19) Both inner and outer single-use bindings are eliminated: Inner in the
@@ -242,11 +277,16 @@ fn BorrowInlined() {
 /// `PositionDTO_` is a struct literal.
 #[test]
 fn PositionDtoInlined() {
-	assert_unchanged(
+	assert_eliminates(
 		r#"async fn f() -> Result<(), E> {
             let DocURI = parse_uri()?;
             let PositionDTO_ = PositionDTO { LineNumber: 0, Column: 0 };
             env.ProvideHover(DocURI, PositionDTO_).await?;
+            Ok(())
+        }"#,
+		r#"async fn f() -> Result<(), E> {
+            let PositionDTO_ = PositionDTO { LineNumber: 0, Column: 0 };
+            env.ProvideHover(parse_uri()?, PositionDTO_).await?;
             Ok(())
         }"#,
 	);
@@ -288,7 +328,10 @@ fn MacroDoubleReferenceKept() {
 ///     closure initialiser.
 #[test]
 fn ClosureCaptureKept() {
-	assert_unchanged("fn f() { let X = heavy(); let F = move || X; call(F); }");
+	assert_eliminates(
+		"fn f() { let X = heavy(); let F = move || X; call(F); }",
+		"fn f() { let X = heavy(); call(move || X); }",
+	);
 }
 
 /// (22) Initialiser exceeding `MaxSize` is kept.
@@ -492,7 +535,7 @@ fn BorrowInsideMacroKept() {
 /// Assert `?`, call and macro initialisers passed to one call are unchanged.
 #[test]
 fn MountainContextDtoIntoFnArg() {
-	assert_unchanged(
+	assert_eliminates(
 		r#"pub async fn Fn(
             Service: &CocoonServiceImpl,
 
@@ -510,28 +553,139 @@ fn MountainContextDtoIntoFnArg() {
                 Err(E) => Err(Status::internal(E.to_string())),
             }
         }"#,
+		r#"pub async fn Fn(
+            Service: &CocoonServiceImpl,
+
+            Request: ProvideReferencesRequest,
+        ) -> Result<Response<ProvideReferencesResponse>, Status> {
+            let ContextDTO = json!({ "includeDeclaration": true });
+            match Service.environment.ProvideReferences(parse_uri(&Request)?, build_position(&Request), ContextDTO).await {
+                Ok(_) => Ok(Response::new(ProvideReferencesResponse::default())),
+
+                Err(E) => Err(Status::internal(E.to_string())),
+            }
+        }"#,
+	);
+}
+
+/// Assert an initialiser whose free variable is mentioned only after the read
+/// (a `match` arm) inlines, and a `dev_log!` macro read is spliced.
+#[test]
+fn PayloadInlinesIntoAwaitCall() {
+	assert_eliminates(
+		r#"async fn f(uri: &Url) {
+            let payload = json!([uri.to_string()]);
+
+            match Send(payload).await {
+                Err(error) => {
+                    dev_log!("model", "error: {}", uri);
+                },
+
+                Ok(_) => {},
+            }
+        }"#,
+		r#"async fn f(uri: &Url) {
+            match Send(json!([uri.to_string()])).await {
+                Err(error) => {
+                    dev_log!("model", "error: {}", uri);
+                },
+
+                Ok(_) => {},
+            }
+        }"#,
+	);
+}
+
+/// Assert a guard-holding match initialiser is not merged into a following
+/// match whose arms await: the guard temporary would live across the await.
+#[test]
+fn GuardBindingAcrossAwaitKept() {
+	assert_unchanged(
+		r#"async fn f(Entry: &Entry) {
+            let Target = match Entry.Bound.lock() {
+                Ok(Guard) => Guard.clone(),
+                Err(_) => Target::Unbound,
+            };
+
+            match Target {
+                Target::Search(SearchID) => {
+                    send(SearchID).await;
+                },
+
+                _ => {},
+            }
+        }"#,
+	);
+}
+
+/// Assert a typed provider binding read as the receiver of the awaited call
+/// chain itself is inlined with its annotation carried.
+#[test]
+fn TypedProviderIntoAwaitReceiverInlined() {
+	assert_eliminates(
+		r#"async fn f(Environment: &Env) {
+            let Provider: Arc<dyn Trait> = Environment.Require();
+
+            match Provider.Send("x").await {
+                Ok(_) => {},
+
+                Err(_) => {},
+            }
+        }"#,
+		r#"async fn f(Environment: &Env) {
+            match { let Eliminated: Arc<dyn Trait> = Environment.Require(); Eliminated }.Send("x").await {
+                Ok(_) => {},
+
+                Err(_) => {},
+            }
+        }"#,
+	);
+}
+
+/// Assert a field read moves past an effect-free statement.
+#[test]
+fn FieldPastEffectlessStmt() {
+	assert_eliminates(
+		r#"fn f() {
+            let X = A.b;
+            let Y = 5;
+            g(X);
+        }"#,
+		r#"fn f() {
+            let Y = 5;
+            g(A.b);
+        }"#,
 	);
 }
 
 /// Assert a cast initialiser is unchanged.
 #[test]
 fn CastExprInlined() {
-	assert_unchanged("fn f() { let Code = raw_val() as i32; app_exit(Code); }");
+	assert_eliminates(
+		"fn f() { let Code = raw_val() as i32; app_exit(Code); }",
+		"fn f() { app_exit(raw_val() as i32); }",
+	);
 }
 
 /// Assert a cast initialiser used in a binary expression is unchanged.
 #[test]
 fn CastExprNeedsParen() {
-	assert_unchanged("fn f() { let X = val() as u16; let _ = X + 1; }");
+	assert_eliminates(
+		"fn f() { let X = val() as u16; let _ = X + 1; }",
+		"fn f() { let _ = (val() as u16) + 1; }",
+	);
 }
 
 /// Assert a dereference of a `OnceLock` result used in a macro is unchanged.
 #[test]
 fn DerefOnceLockIntoJSONMacro() {
-	assert_unchanged(
+	assert_eliminates(
 		r#"fn f() {
             let Dark = *DARK_MODE.get_or_init(detect_dark_mode);
             Ok(json!({ "dark": Dark, "highContrast": false }))
+        }"#,
+		r#"fn f() {
+            Ok(json!({ "dark": (*DARK_MODE.get_or_init(detect_dark_mode)), "highContrast": false }))
         }"#,
 	);
 }
@@ -539,10 +693,15 @@ fn DerefOnceLockIntoJSONMacro() {
 /// Assert a call initialiser guarded by `!` is unchanged.
 #[test]
 fn NegatedBoolGuardInlined() {
-	assert_unchanged(
+	assert_eliminates(
 		r#"fn f() {
             let IsKnown = ALLOWED.contains(&Scheme.as_str());
             if !IsKnown {
+                return Err("unknown scheme".into());
+            }
+        }"#,
+		r#"fn f() {
+            if !ALLOWED.contains(&Scheme.as_str()) {
                 return Err("unknown scheme".into());
             }
         }"#,
@@ -552,10 +711,16 @@ fn NegatedBoolGuardInlined() {
 /// Assert a method-chain initialiser used as a match scrutinee is unchanged.
 #[test]
 fn OptionBindingIntoMatchScrutinee() {
-	assert_unchanged(
+	assert_eliminates(
 		r#"fn f(Response: &Value) -> Result<u64, String> {
             let TermID = Response.get("id").and_then(Value::as_u64);
             match TermID {
+                Some(ID) if ID > 0 => Ok(ID),
+                _ => Err("invalid id".into()),
+            }
+        }"#,
+		r#"fn f(Response: &Value) -> Result<u64, String> {
+            match Response.get("id").and_then(Value::as_u64) {
                 Some(ID) if ID > 0 => Ok(ID),
                 _ => Err("invalid id".into()),
             }
@@ -566,7 +731,7 @@ fn OptionBindingIntoMatchScrutinee() {
 /// Assert a macro initialiser used as a match receiver is unchanged.
 #[test]
 fn ChainIntoMatchDiscriminant() {
-	assert_unchanged(
+	assert_eliminates(
 		r#"fn f(Options: &Value) -> MessageKind {
             let DialogType = M!(Options
                 .get("type")
@@ -580,13 +745,25 @@ fn ChainIntoMatchDiscriminant() {
             };
             Kind
         }"#,
+		r#"fn f(Options: &Value) -> MessageKind {
+            let DialogType = M!(Options
+                .get("type")
+                .and_then(Value::as_str)
+                .map(|S| S.to_lowercase())
+                |> Default);
+            match DialogType.as_str() {
+                "warning" => MessageKind::Warning,
+                "error"   => MessageKind::Error,
+                _         => MessageKind::Info,
+            }
+        }"#,
 	);
 }
 
 /// Assert closure-local bindings bound to method chains are unchanged.
 #[test]
 fn ClosureLocalBindingsInlined() {
-	assert_unchanged(
+	assert_eliminates(
 		r#"fn f(Items: &[Value]) -> Vec<TreeItem> {
             Items
                 .iter()
@@ -596,6 +773,15 @@ fn ClosureLocalBindingsInlined() {
                     let Label  = Item.get("label").and_then(Value::as_str).unwrap_or("").to_string();
 
                     TreeItem { handle: Handle, label: Label }
+                })
+                .collect()
+        }"#,
+		r#"fn f(Items: &[Value]) -> Vec<TreeItem> {
+            Items
+                .iter()
+                .map(|Item| {
+                    let Label = Item.get("label").and_then(Value::as_str).unwrap_or("").to_string();
+                    TreeItem { handle: Item.get("handle").and_then(Value::as_str).unwrap_or("").to_string(), label: Label }
                 })
                 .collect()
         }"#,
@@ -625,6 +811,35 @@ fn PreCloneForMoveClosureKept() {
             tokio::task::spawn_blocking(move || {
                 let _ = Handle.dialog().message("hello").show();
             });
+        }"#,
+	);
+}
+
+/// Assert a method-chain initialiser used as a method receiver in a tail
+/// expression returning an owned value is inlined.
+#[test]
+fn ResolveLogLevelInlined() {
+	assert_eliminates(
+		r#"pub fn Resolve() -> LevelFilter {
+            let EnvironmentLogLevel = std::env::var("RUST_LOG")
+                .ok()
+                .and_then(|s| s.parse::<LevelFilter>().ok());
+
+            EnvironmentLogLevel.unwrap_or(if cfg!(debug_assertions) {
+                LevelFilter::Debug
+            } else {
+                LevelFilter::Info
+            })
+        }"#,
+		r#"pub fn Resolve() -> LevelFilter {
+            std::env::var("RUST_LOG")
+                .ok()
+                .and_then(|s| s.parse::<LevelFilter>().ok())
+                .unwrap_or(if cfg!(debug_assertions) {
+                    LevelFilter::Debug
+                } else {
+                    LevelFilter::Info
+                })
         }"#,
 	);
 }

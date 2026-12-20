@@ -1,11 +1,11 @@
-//! # Maintain::Test::Eliminate::Integration::BlockIntoIfLet: block initialisers are kept
+//! # Maintain::Test::Eliminate::Integration::BlockIntoIfLet: block initialisers inline
 //!
 //! ## Contract
 //!
 //! - `BlockExprIntoIfLetScrutinee`: assert a block-expression initialiser
-//!   feeding an `if let` scrutinee is unchanged.
-//! - `MUST` keep a block-expression initialiser: a block is not a plain name
-//!   (mechanism: `assert_unchanged`).
+//!   feeding an `if let` scrutinee is inlined into the scrutinee.
+//! - `MUST` inline a block-expression initialiser into the following statement
+//!   when it is evaluated first (mechanism: `assert_eliminates`).
 //!
 //! ## Limits
 //!
@@ -20,11 +20,10 @@
 	unused_variables
 )]
 
-/// Assert a block-expression initialiser into an `if let` scrutinee is
-/// unchanged.
+/// Assert a block-expression initialiser into an `if let` scrutinee inlines.
 #[test]
 fn BlockExprIntoIfLetScrutinee() {
-	super::assert_unchanged(
+	super::assert_eliminates(
 		r#"fn f(key: &str) -> Option<String> {
             let MaybePrimary = {
                 let v = vec!["alpha".to_string(), "beta".to_string()];
@@ -32,6 +31,17 @@ fn BlockExprIntoIfLetScrutinee() {
                 v.iter().find(|s| s.as_str() == key).cloned()
             };
             if let Some(PrimaryHandle) = MaybePrimary {
+                Some(PrimaryHandle)
+            } else {
+                None
+            }
+        }"#,
+		r#"fn f(key: &str) -> Option<String> {
+            if let Some(PrimaryHandle) = {
+                let v = vec!["alpha".to_string(), "beta".to_string()];
+
+                v.iter().find(|s| s.as_str() == key).cloned()
+            } {
                 Some(PrimaryHandle)
             } else {
                 None

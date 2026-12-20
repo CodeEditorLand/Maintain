@@ -2,14 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `main() -> Result<(), Box<dyn std::error::Error>>`: watches the schema,
-//!   policy and manifest inputs, captures the build identity from the package
-//!   inventory, emits `LAND_BUILD_IDENTITY` and `LAND_BUILD_IDENTITY_JSON`, and
-//!   checks that the schema and manifest parse.
+//! - `main() -> Result<(), Box<dyn std::error::Error>>`: watches the policy and
+//!   manifest inputs, captures the build identity from the package inventory,
+//!   emits `LAND_BUILD_IDENTITY` and `LAND_BUILD_IDENTITY_JSON`, and checks
+//!   that the manifest parses.
 //! - `MUST` every hashed input path is also watched: one inventory drives both
 //!   lists.
-//! - Refuses a schema artifact that does not parse when `serde_json::from_str`
-//!   fails (mechanism: `Result` propagation).
 //! - Refuses a manifest without `package.version` when the lookup returns
 //!   `None` (mechanism: `Result` via `ok_or`).
 //!
@@ -52,9 +50,7 @@ use Connective::Build::Build;
 fn main() -> Result<(), Box<dyn std::error::Error>> {
 	let mut Directives = Build::New();
 
-	// The schema artifact is compiled in by `Policy::Schema::Embedded`, so a
-	// changed artifact or a changed policy type has to rebuild the crate.
-	Directives.Watch("Schema/Policy.schema.json");
+	// A changed policy type or manifest has to rebuild the crate.
 	Directives.Watch("Configuration/Source/Policy.rs");
 	Directives.Watch("Configuration/Source/Policy");
 	Directives.Watch("Cargo.toml");
@@ -101,12 +97,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	Directives.Set("LAND_BUILD_IDENTITY", &Version);
 	Directives.Set("LAND_BUILD_IDENTITY_JSON", &JSON);
 	Directives.Warn(&format!("build identity {Build}"));
-
-	// An artifact that does not parse would ship a schema no editor can read,
-	// so the build refuses it here instead of at the consumer.
-	serde_json::from_str::<serde_json::Value>(&std::fs::read_to_string(
-		"Schema/Policy.schema.json",
-	)?)?;
 
 	// The package version stays Cargo's. It is read here only so a manifest
 	// that states no version is refused at build time rather than at release

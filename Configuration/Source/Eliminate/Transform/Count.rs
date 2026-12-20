@@ -9,9 +9,12 @@
 //!   `Closure_Shadows(Closure:&ExprClosure, Target:&str) -> bool`: whether the
 //!   block's statements or the closure's parameters re-declare `Target`.
 //! - `MUST` stop counting at the first statement that re-declares `Target` in
-//!   the same block (mechanism: `IsTopLevelShadow`, `break`).
-//! - `MUST` skip an inner block or closure that re-declares `Target`
-//!   (mechanism: `Block_Shadows`, `Closure_Shadows`).
+//!   the same block, but count the reads in that binding's own initialiser,
+//!   which still refers to the outer binding (mechanism: `IsTopLevelShadow`,
+//!   `break`).
+//! - `MUST` skip the statements after an inner block or closure re-declares
+//!   `Target`, but count the shadowing binding's initialiser reads (mechanism:
+//!   `IsTopLevelShadow` walk in `visit_block`, `Closure_Shadows`).
 //! - `MUST` count identifiers inside macro token streams and implicit
 //!   `{Target}` format captures (mechanism: `CountIdentifiersInTokenStream`,
 //!   `CountIdentifierInFormatLiteral`).
@@ -57,7 +60,43 @@ pub fn Fn(Target:&str, Stmts:&[Stmt]) -> (usize, bool, bool) {
 
 	for Statement in Stmts {
 		match IsTopLevelShadow(Statement, Target) {
-			true => break,
+			true => {
+				// The shadowing binding's own initialiser still reads the
+				// outer binding.
+				if let Stmt::Local(Local) = Statement {
+					if let Some(Init) = &Local.init {
+						let mut Counter = ExprCounter {
+							Count:0,
+
+							InClosure:false,
+
+							InLoop:false,
+
+							InsideLoop:false,
+
+							Target,
+						};
+
+						Counter.visit_expr(&Init.expr);
+
+						Total += Counter.Count;
+
+						match Counter.InClosure {
+							true => InClosure = true,
+
+							false => {},
+						}
+
+						match Counter.InLoop {
+							true => InLoop = true,
+
+							false => {},
+						}
+					}
+				}
+
+				break;
+			},
 
 			false => {},
 		}
@@ -189,10 +228,24 @@ impl<'ast> Visit<'ast> for ExprCounter<'ast> {
 	}
 
 	fn visit_block(&mut self, Node:&'ast syn::Block) {
-		match Block_Shadows(&Node.stmts, self.Target) {
-			true => {},
+		for Statement in &Node.stmts {
+			match IsTopLevelShadow(Statement, self.Target) {
+				true => {
+					// The shadowing binding's initialiser reads the outer
+					// binding; later statements read the inner one.
+					if let Stmt::Local(Local) = Statement {
+						if let Some(Init) = &Local.init {
+							self.visit_expr(&Init.expr);
+						}
+					}
 
-			false => visit_block(self, Node),
+					return;
+				},
+
+				false => {},
+			}
+
+			self.visit_stmt(Statement);
 		}
 	}
 
@@ -491,6 +544,22 @@ mod Tests {
 		assert_eq!(Count, 1);
 
 		assert!(InClosure, "X used inside closure sets InClosure");
+	}
+
+	/// A shadowing binding's own initialiser counts as a read of the outer
+	/// binding.
+	#[test]
+	fn ShadowInitializerReadsOuter() {
+		let S = Stmts(
+			r#"fn f() {
+                let X = 1;
+                { let X = X + 1; g(X); }
+            }"#,
+		);
+
+		let (Count, ..) = Fn("X", &S[1..]);
+
+		assert_eq!(Count, 1);
 	}
 
 	/// A read inside an inner block that shadows the name counts zero.

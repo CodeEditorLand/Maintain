@@ -1,20 +1,17 @@
-//! # Maintain::Test::Eliminate::Integration::TypeAnnotation: typed `let` bindings stay unchanged
+//! # Maintain::Test::Eliminate::Integration::TypeAnnotation: typed bindings inline with the type carried
 //!
 //! ## Contract
 //!
-//! - `assert_unchanged(<Input>)`: the Eliminate transform returns no
-//!   replacement for a `let` with a type annotation.
-//! - `MUST` keep the `TypeAnnotationKept` and `TypeAnnotatedArrayKept` snippets
-//!   unchanged because the annotation is not carried to the use site.
+//! - `TypeAnnotationKept` and `TypeAnnotatedArrayKept`: assert a typed `let`
+//!   inlines with its annotation carried in a typed block `{ let Eliminated: T
+//!   = init; Eliminated }`.
+//! - `MUST` carry the annotation to the use site (mechanism:
+//!   `assert_eliminates`).
 //!
 //! ## Limits
 //!
-//! - Proves only these two snippets; it does not prove the transform preserves
-//!   annotations in every position.
-//! - Nothing at this level: an assertion failure fails the test.
-//!
-//! Test harness: the two test functions share the Eliminate transform
-//! fixture.
+//! - Proves only these two snippets; it does not prove every typed binding
+//!   inlines where a typed block is legal.
 
 #![allow(
 	non_snake_case,
@@ -25,17 +22,24 @@
 	unused_variables
 )]
 
-/// Assert a `let` with an explicit scalar type annotation is unchanged.
+/// Assert a `let` with an explicit scalar type annotation inlines with the
+/// annotation carried.
 #[test]
 fn TypeAnnotationKept() {
-	super::assert_unchanged("fn f() { let X: i32 = 5; g(X); }");
+	super::assert_eliminates(
+		"fn f() { let X: i32 = 5; g(X); }",
+		"fn f() { g({ let Eliminated: i32 = 5; Eliminated }); }",
+	);
 }
 
-/// Assert a `let` with an array type annotation is unchanged.
+/// Assert a `let` with an array type annotation inlines with the annotation
+/// carried.
 #[test]
 fn TypeAnnotatedArrayKept() {
-	super::assert_unchanged(
+	super::assert_eliminates(
 		"fn f(B: &[u8]) { let Nonce: [u8; 4] = B[..4].try_into().unwrap(); \
 		 use_nonce(Nonce); }",
+		"fn f(B: &[u8]) { use_nonce({ let Eliminated: [u8; 4] = \
+		 B[..4].try_into().unwrap(); Eliminated }); }",
 	);
 }

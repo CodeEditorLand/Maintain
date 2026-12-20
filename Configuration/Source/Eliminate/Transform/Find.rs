@@ -596,6 +596,7 @@ fn Borrowed(Trees:&[TokenTree], Index:usize) -> bool {
 
 						_ => Trees.get(Index - 2),
 					},
+
 					Some(TokenTree::Punct(Punct)) if Punct.as_char() == '&'
 				)
 		},
@@ -607,6 +608,7 @@ fn Borrowed(Trees:&[TokenTree], Index:usize) -> bool {
 
 	let Indexed = matches!(
 		After,
+
 		Some(TokenTree::Group(Group)) if Group.delimiter() == Delimiter::Bracket
 	);
 

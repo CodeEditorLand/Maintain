@@ -1,17 +1,16 @@
-//! # Maintain::Test::Eliminate::Integration::NegatedBool: call initialiser stays unchanged
+//! # Maintain::Test::Eliminate::Integration::NegatedBool: call initialisers inline into negated guards
 //!
 //! ## Contract
 //!
-//! - `assert_unchanged(<Input>)`: the Eliminate transform returns no
-//!   replacement for a `let` bound to a method call guarded by `!`.
-//! - `MUST` keep the `NegatedBoolGuardInlined` snippet unchanged because the
-//!   initialiser is not a plain name.
+//! - `NegatedBoolGuardInlined`: assert a `let` bound to a method call guarded
+//!   by `!` inlines into the guard.
+//! - `MUST` inline it when the read is evaluated first (mechanism:
+//!   `assert_eliminates`).
 //!
 //! ## Limits
 //!
-//! - Proves only this snippet; it does not prove the transform never rewrites a
+//! - Proves only this snippet; it does not prove the transform inlines every
 //!   negated guard elsewhere.
-//! - Nothing at this level: an assertion failure fails the test.
 
 #![allow(
 	non_snake_case,
@@ -22,13 +21,19 @@
 	unused_variables
 )]
 
-/// Assert a `let` bound to a call and tested with `!` is unchanged.
+/// Assert a `let` bound to a call and tested with `!` inlines.
 #[test]
 fn NegatedBoolGuardInlined() {
-	super::assert_unchanged(
+	super::assert_eliminates(
 		r#"fn f(Scheme: &str) -> Result<(), String> {
             let IsKnown = ALLOWED.contains(&Scheme);
             if !IsKnown {
+                return Err("unknown scheme".into());
+            }
+            Ok(())
+        }"#,
+		r#"fn f(Scheme: &str) -> Result<(), String> {
+            if !ALLOWED.contains(&Scheme) {
                 return Err("unknown scheme".into());
             }
             Ok(())

@@ -2,10 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Each child owns one default constant the policy loader reads.
-//! - `MUST` be the one site for every default `Policy.json` may omit: the
-//!   loader merges the file over these values and nothing else supplies a
-//!   fallback.
+//! - Each child owns one default constant the policy builder reads.
+//! - `MUST` be the one site for every default key: `Policy::Defaults::Fn` reads
+//!   these values and nothing else supplies a fallback.
 //! - `MUST NOT` name a dependency version: a version is a decision, never a
 //!   default.
 //!
@@ -13,9 +12,9 @@
 //!
 //! - Nothing at this level: declaration file; each child owns one constant.
 //! - A list-valued default is not a policy decision; an empty list in
-//!   `Policy::Load::Base` means the file names the entries.
+//!   `Policy::Defaults::Fn` means no entry is declared.
 //!
-//! Schema index: `Fallback` declares the defaults the policy loader reads.
+//! Schema index: `Fallback` declares the defaults the policy builder reads.
 
 pub mod Concurrency;
 

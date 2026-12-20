@@ -1,11 +1,11 @@
-//! # Maintain::Test::Eliminate::Integration::IfGuard: call initialisers are kept
+//! # Maintain::Test::Eliminate::Integration::IfGuard: call initialisers inline into if guards
 //!
 //! ## Contract
 //!
 //! - `InlineIntoIfGuard`: assert an `await`/call initialiser feeding an `if`
-//!   condition is unchanged.
-//! - `MUST` keep it: a call is not a plain name (mechanism:
-//!   `assert_unchanged`).
+//!   condition is inlined into the condition.
+//! - `MUST` inline it when the read is evaluated first (mechanism:
+//!   `assert_eliminates`).
 //!
 //! ## Limits
 //!
@@ -20,13 +20,20 @@
 	unused_variables
 )]
 
-/// Assert an `await`/call initialiser feeding an `if` condition is unchanged.
+/// Assert an `await`/call initialiser feeding an `if` condition inlines.
 #[test]
 fn InlineIntoIfGuard() {
-	super::assert_unchanged(
+	super::assert_eliminates(
 		r#"async fn f(val: u32) -> Result<(), String> {
             let Status = check(val).await.map_err(|e: String| e)?;
             if Status {
+                Ok(())
+            } else {
+                Err("failed".into())
+            }
+        }"#,
+		r#"async fn f(val: u32) -> Result<(), String> {
+            if check(val).await.map_err(|e: String| e)? {
                 Ok(())
             } else {
                 Err("failed".into())

@@ -29,25 +29,9 @@ use clap::Subcommand;
 /// The maintenance verbs, one command seam at a time.
 #[derive(Subcommand, Debug, Clone)]
 pub enum Enum {
-	/// Print the resolved policy, or the schema generated from its types.
+	/// Print the resolved policy: mode, scope roots and chain length.
 	#[command(name = "Policy")]
-	Policy {
-		/// The policy operation to run, or `Show` when it is omitted.
-		#[arg(value_enum)]
-		Operation:Option<crate::Policy::Verb::Enum>,
-
-		/// Write the generated schema to the crate's tracked artifact.
-		#[arg(long = "Write")]
-		Write:bool,
-
-		/// Write the generated schema to this path instead.
-		#[arg(long = "Out")]
-		Out:Option<std::path::PathBuf>,
-
-		/// Fail when the tracked artifact differs from the generated schema.
-		#[arg(long = "Check")]
-		Check:bool,
-	},
+	Policy,
 
 	/// List every manifest the policy lets the update pass see.
 	#[command(name = "Scopes")]

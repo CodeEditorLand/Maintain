@@ -8,9 +8,10 @@
 //!   moves none of the initialiser's free variables before it reads them.
 //! - `Captures(Literal:&str, Target:&str) -> bool`: whether a string literal
 //!   token's text carries a `{Target}` capture.
-//! - `Collides(Initializer:&Expr, Use:&Stmt) -> bool`: whether a free
-//!   identifier of the initialiser also appears in the use statement, so the
-//!   spliced text would share the statement with another read of the value.
+//! - `CollidesBefore(Initializer:&Expr, Use:&Stmt, Read:Span) -> bool`: whether
+//!   a free identifier of the initialiser also appears in an expression
+//!   evaluated before `Read`, so the spliced text would read or move the value
+//!   next to an earlier use of it.
 //! - `MUST` return `true` when the initialiser has no free identifier or there
 //!   are no statements between (mechanism: `match`).
 //! - `MUST` treat a by-value use in a call argument, struct field, array,
@@ -31,7 +32,7 @@
 //! and `MoveDetector` are the walks this file alone performs.
 
 use proc_macro2::{Group, TokenStream, TokenTree};
-use syn::{Expr, Stmt, visit::Visit};
+use syn::{Expr, Stmt, spanned::Spanned, visit::Visit};
 
 /// Whether every free variable of the initialiser survives to the use site.
 pub fn Fn(Initializer:&Expr, StmtsBetween:&[Stmt]) -> bool {
@@ -74,16 +75,21 @@ pub fn AtUse(Initializer:&Expr, Use:&Stmt) -> bool {
 	true
 }
 
-/// Whether a free identifier of the initialiser also appears in the use
-/// statement.
+/// Whether a free identifier of the initialiser also appears in an expression
+/// evaluated before `Read`.
 ///
-/// An inlined replacement evaluates inside the use statement, next to another
-/// read of the same value: `Stack.truncate(if Stack.is_empty() ...)` borrows
-/// `Stack` mutably for the call and immutably for the argument, and
-/// `ShowQuickPick(Some(Options), Options.CanPickMany)` moves `Options` before
-/// reading its field. A shared name is the syntactic tell; the check is
-/// deliberately conservative because it has no types.
-pub fn Collides(Initializer:&Expr, Use:&Stmt) -> bool {
+/// An inlined replacement evaluates at the read site: `g(A, X)` where the
+/// initialiser reads `A` moves `A` before the read, while `g(X, A)` or a
+/// `match` arm after the scrutinee reads `A` after it and is harmless. Only
+/// expressions ending before the read are compared, so a later mention of the
+/// same name no longer refuses the splice.
+pub fn CollidesBefore(
+	Initializer:&Expr,
+
+	Use:&Stmt,
+
+	Read:proc_macro2::Span,
+) -> bool {
 	let FreeVars = CollectFreeIdentifiers(Initializer);
 
 	match FreeVars.is_empty() {
@@ -92,11 +98,105 @@ pub fn Collides(Initializer:&Expr, Use:&Stmt) -> bool {
 		false => {},
 	}
 
-	let mut Collector = FreeIdentifierCollector { Identifiers:vec![] };
+	let Start = Read.start();
+
+	let mut Collector =
+		BeforeIdentifiers { Names:vec![], Read:(Start.line, Start.column) };
 
 	Collector.visit_stmt(Use);
 
-	FreeVars.iter().any(|Name| Collector.Identifiers.contains(Name))
+	FreeVars.iter().any(|Name| Collector.Names.contains(Name))
+}
+
+/// The visitor that collects identifiers of expressions ending before the
+/// read.
+struct BeforeIdentifiers {
+	/// Line and column the read begins at.
+	Read:(usize, usize),
+
+	/// Every name read before `Read`.
+	Names:Vec<String>,
+}
+
+impl<'ast> Visit<'ast> for BeforeIdentifiers {
+	fn visit_expr_path(&mut self, Node:&'ast syn::ExprPath) {
+		match Node.qself.is_none() {
+			true => {
+				match Node.path.get_ident() {
+					Some(Identifier) => {
+						let End = Node.span().end();
+
+						match (End.line, End.column) <= self.Read {
+							true => {
+								PushName(
+									&Identifier.to_string(),
+									&mut self.Names,
+								)
+							},
+
+							false => {},
+						}
+					},
+
+					None => {},
+				}
+			},
+
+			false => {},
+		}
+
+		syn::visit::visit_expr_path(self, Node);
+	}
+
+	fn visit_expr_macro(&mut self, Node:&'ast syn::ExprMacro) {
+		CollectBefore(&Node.mac.tokens, self.Read, &mut self.Names);
+	}
+
+	fn visit_stmt_macro(&mut self, Node:&'ast syn::StmtMacro) {
+		CollectBefore(&Node.mac.tokens, self.Read, &mut self.Names);
+	}
+}
+
+/// Collect identifiers and format captures inside tokens that end before the
+/// read.
+fn CollectBefore(
+	Tokens:&TokenStream,
+
+	Read:(usize, usize),
+
+	Out:&mut Vec<String>,
+) {
+	for Tree in Tokens.clone() {
+		match Tree {
+			TokenTree::Ident(Identifier) => {
+				let End = Identifier.span().end();
+
+				match (End.line, End.column) <= Read {
+					true => PushName(&Identifier.to_string(), Out),
+
+					false => {},
+				}
+			},
+
+			TokenTree::Group(Group) => {
+				CollectBefore(&Group.stream(), Read, Out);
+			},
+
+			TokenTree::Literal(Literal) => {
+				let End = Literal.span().end();
+
+				match (End.line, End.column) <= Read {
+					true => {
+						CollectFormatNames(&Literal.to_string(), Out);
+					},
+
+					false => {},
+				}
+			},
+
+			_ => {},
+		}
+	}
 }
 
 /// The visitor that collects the bare identifiers an expression reads.

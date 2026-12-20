@@ -1,11 +1,14 @@
-//! # Maintain::Test::Eliminate::Integration::BinaryParens: binary initialisers are kept
+//! # Maintain::Test::Eliminate::Integration::BinaryParens: binary initialisers inline with parens
 //!
 //! ## Contract
 //!
-//! - `BinaryExprParens`: assert `let X = A + B; let _ = Y * X;` is unchanged.
-//! - `BinaryExprNoParensInFnArg`: assert `let X = A + B; foo(X);` is unchanged.
-//! - `MUST` keep a binary-expression initialiser: an operator is not a plain
-//!   name (mechanism: `assert_unchanged`).
+//! - `BinaryExprParens`: assert `let X = A + B; let _ = Y * X;` becomes `let _
+//!   = Y * (A + B);`.
+//! - `BinaryExprNoParensInFnArg`: assert `let X = A + B; foo(X);` becomes
+//!   `foo(A + B);`.
+//! - `MUST` inline a binary-expression initialiser into the statement that
+//!   follows and parenthesise it where precedence requires (mechanism:
+//!   `assert_eliminates`).
 //!
 //! ## Limits
 //!
@@ -20,14 +23,20 @@
 	unused_variables
 )]
 
-/// Assert a binary initialiser is unchanged when used in a multiplication.
+/// Assert a binary initialiser is inlined with parentheses in a product.
 #[test]
 fn BinaryExprParens() {
-	super::assert_unchanged("fn f() { let X = A + B; let _ = Y * X; }");
+	super::assert_eliminates(
+		"fn f() { let X = A + B; let _ = Y * X; }",
+		"fn f() { let _ = Y * (A + B); }",
+	);
 }
 
-/// Assert a binary initialiser is unchanged when passed as a function argument.
+/// Assert a binary initialiser is inlined without parentheses as an argument.
 #[test]
 fn BinaryExprNoParensInFnArg() {
-	super::assert_unchanged("fn f() { let X = A + B; foo(X); }");
+	super::assert_eliminates(
+		"fn f() { let X = A + B; foo(X); }",
+		"fn f() { foo(A + B); }",
+	);
 }

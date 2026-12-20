@@ -5,7 +5,7 @@
 //! - `Fn(LandRoot) -> Error::Result::Type<()>`: prints the root, the policy
 //!   summary, the policy fields, every repository with its submodules, and the
 //!   manifest counts per ecosystem.
-//! - `MUST` read each fact through its owning module: `Policy::Load`,
+//! - `MUST` read each fact through its owning module: `Policy::Defaults`,
 //!   `Policy::Describe`, `Repository::Tree`, `Repository::Submodules` and
 //!   `Policy::Scope::Discover`.
 //! - Refuses a failed load or scan by returning `Err` (mechanism: `Result` and
@@ -27,7 +27,7 @@ use crate::{Manifest::Kind, Runtime::Error::Result::Type};
 
 /// Print the policy, the root, the repositories and the manifest counts.
 pub fn Fn(LandRoot:&Path) -> Type<()> {
-	let Resolved = crate::Policy::Load::Fn(LandRoot)?;
+	let Resolved = crate::Policy::Defaults::Fn();
 
 	println!("root\t{}", LandRoot.display());
 

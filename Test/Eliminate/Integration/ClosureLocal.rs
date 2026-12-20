@@ -1,10 +1,11 @@
-//! # Maintain::Test::Eliminate::Integration::ClosureLocal: closure-local initialisers are kept
+//! # Maintain::Test::Eliminate::Integration::ClosureLocal: closure-local initialisers inline
 //!
 //! ## Contract
 //!
 //! - `ClosureLocalBindingsInlined`: assert call, method-call and macro
-//!   initialisers inside a closure body are unchanged.
-//! - `MUST` keep them: none is a plain name (mechanism: `assert_unchanged`).
+//!   initialisers inside a closure body all inline into the struct literal.
+//! - `MUST` inline them when the read is evaluated first and earlier fields
+//!   mention none of their free variables (mechanism: `assert_eliminates`).
 //!
 //! ## Limits
 //!
@@ -19,10 +20,10 @@
 	unused_variables
 )]
 
-/// Assert call, method-call and macro initialisers in a closure are unchanged.
+/// Assert call, method-call and macro initialisers in a closure inline.
 #[test]
 fn ClosureLocalBindingsInlined() {
-	super::assert_unchanged(
+	super::assert_eliminates(
 		r#"fn f(items: &[u32]) -> Vec<Item> {
             items
                 .iter()
@@ -32,6 +33,15 @@ fn ClosureLocalBindingsInlined() {
                     let Label = format!("item-{}", val);
 
                     Item { handle: Handle, label: Label }
+                })
+                .collect()
+        }"#,
+		r#"fn f(items: &[u32]) -> Vec<Item> {
+            items
+                .iter()
+                .map(|val| {
+                    let Label = format!("item-{}", val);
+                    Item { handle: val.to_string(), label: Label }
                 })
                 .collect()
         }"#,

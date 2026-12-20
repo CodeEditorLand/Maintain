@@ -84,9 +84,14 @@ pub fn Fn(Block:&syn::Block, Options:&Options::Struct) -> Vec<Struct> {
 
 		let Site = Site::Fn(StmtsAfter, &Candidate.Identifier);
 
-		// A field read copies the field and leaves the base movable, so it
-		// may not move past a statement that could move the base.
-		let Reordered = !Safe::Movable(&Candidate.Initializer) && Site != 0;
+		// An impure initialiser may cross intervening statements only when they
+		// contain no effectful expression; a non-movable pure read (a field
+		// whose base could move) relies on `Live::Fn` for the base.
+		let Reordered = match Safe::Movable(&Candidate.Initializer) {
+			true => false,
+
+			false => Site != 0 && !Splice::Effectless(&StmtsAfter[..Site]),
+		};
 
 		match Reordered {
 			true => continue,

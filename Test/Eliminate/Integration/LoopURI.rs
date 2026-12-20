@@ -1,11 +1,11 @@
-//! # Maintain::Test::Eliminate::Integration::LoopURI: method-call initialisers are kept
+//! # Maintain::Test::Eliminate::Integration::LoopURI: method-call initialisers inline into if let
 //!
 //! ## Contract
 //!
 //! - `LoopURIIntoIfLetParse`: assert a method-call initialiser feeding an `if
-//!   let` inside a `for` loop is unchanged.
-//! - `MUST` keep it: a method call is not a plain name (mechanism:
-//!   `assert_unchanged`).
+//!   let` inside a `for` loop is inlined into the scrutinee.
+//! - `MUST` inline it when the read is evaluated first (mechanism:
+//!   `assert_eliminates`).
 //!
 //! ## Limits
 //!
@@ -20,15 +20,22 @@
 	unused_variables
 )]
 
-/// Assert a method-call initialiser feeding an `if let` in a loop is unchanged.
+/// Assert a method-call initialiser feeding an `if let` in a loop inlines.
 #[test]
 fn LoopURIIntoIfLetParse() {
-	super::assert_unchanged(
+	super::assert_eliminates(
 		r#"fn f(additions: &[String], folders: &mut Vec<String>) {
             for addition in additions {
                 let URI = addition.as_str();
 
                 if let Some(Parsed) = URI.strip_prefix("file://") {
+                    folders.push(Parsed.to_string());
+                }
+            }
+        }"#,
+		r#"fn f(additions: &[String], folders: &mut Vec<String>) {
+            for addition in additions {
+                if let Some(Parsed) = addition.as_str().strip_prefix("file://") {
                     folders.push(Parsed.to_string());
                 }
             }

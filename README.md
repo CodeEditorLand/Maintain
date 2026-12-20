@@ -74,7 +74,7 @@ The source tree is **atomic**: one independent definition per file, addressed by
 `Configuration/Source/<Context>/<Operation>/<Relation...>/Subject.rs`, with the
 kind named by the export (`Fn`, `Struct`, `Enum`, `Const`, `Trait`, `Type`).
 `Configuration/Source/Library.rs` is a schema index - it declares its children
-and re-exports nothing - so a caller names the leaf (`Policy::Load::Fn`,
+and re-exports nothing - so a caller names the leaf (`Policy::Defaults::Fn`,
 `Census::Fn`) and the path grammar and the `//!` module docs are the
 architecture.
 
@@ -84,8 +84,8 @@ a verb cannot be added to the parser and forgotten.
 
 **Maintain is engineered to:**
 
-1. **Own the Policy** - Resolve `Policy.json` once, list the manifests it lets
-   the pass see, and drive the update plan from it (`Policy`, `Update`).
+1. **Own the Policy** - Read the compiled policy once, list the manifests it
+   lets the pass see, and drive the update plan from it (`Policy`, `Update`).
 2. **Keep the Tree** - Inspect and repair the git repositories, format every
    language pass, copy trees, and run the cargo test/check wrapper
    (`Repository`, `Format`, `Transfer`, `Test`).
@@ -119,10 +119,10 @@ exhaustively and invents nothing.
 export names the kind and the `//!` doc states the contract, what it refuses and
 why it exists. `Library.rs` holds only declarations.
 
-**Policy and Update** - `Policy` prints the resolved policy or the schema
-generated from its types (`Show`, `Schema`); `Update` plans, applies or inspects
-the dependency update across ecosystems, with `--DryRun`, `--Mode` and
-`--Ecosystem`, and `Scopes` lists the manifests the policy lets the pass see.
+**Policy and Update** - `Policy` prints the resolved policy (the compiled
+defaults); `Update` plans, applies or inspects the dependency update across
+ecosystems, with `--DryRun`, `--Mode` and `--Ecosystem`, and `Scopes` lists the
+manifests the policy lets the pass see.
 
 **Repository Operations** - `Repository` dispatches one closed operation over
 the whole tree: `Status`, `Hooks`, `Init`, `Modules`, `License`, `Reset`,
@@ -203,15 +203,15 @@ legacy build path.
 
 ## Core Architecture Principles 🏗️
 
-| Principle                       | Description                                                                                                                                                                         | Key Components                     |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
-| **Path Is The Address**         | One independent definition per file at `Configuration/Source/<Context>/<Operation>/<Relation...>/Subject.rs`; the export names the kind, the `//!` doc names the contract.          | `Library`, every context           |
-| **PascalCase Surface**          | Every verb, long flag and value-enum spelling is written out PascalCase; a lowercase flag or a derived `rename_all` is refused.                                                     | `CLI::Verb`, `CLI::Root`           |
-| **One Enum, One Dispatcher**    | `CLI::Verb::Enum` is the only verb list and `CLI::Run::Fn` matches it exhaustively, so a verb cannot be parsed and then forgotten.                                                  | `CLI`, `Runtime`                   |
-| **Library Is A Schema Index**   | `Library.rs` declares its children and re-exports nothing, so the module graph stays readable as the address grammar the tree implements.                                           | `Library`                          |
-| **Typed Construction Exchange** | `Intake` is the typed request/reply/record exchange between an Element build and Maintain; the table names live below every Element in `Store` so an Element polls the same tables. | `Intake`, `Knowledge`, `Store`     |
-| **External Contracts Pinned**   | `Policy.json` keys, environment variables, external tool arguments and file paths keep their shipped spelling; only the internal surface is PascalCase.                             | `Policy`, `Configuration`, `Build` |
-| **Explicit Refusal**            | Every module documents what it refuses and returns a named error instead of guessing or silently dropping a row.                                                                    | All contexts                       |
+| Principle                       | Description                                                                                                                                                                         | Key Components                 |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| **Path Is The Address**         | One independent definition per file at `Configuration/Source/<Context>/<Operation>/<Relation...>/Subject.rs`; the export names the kind, the `//!` doc names the contract.          | `Library`, every context       |
+| **PascalCase Surface**          | Every verb, long flag and value-enum spelling is written out PascalCase; a lowercase flag or a derived `rename_all` is refused.                                                     | `CLI::Verb`, `CLI::Root`       |
+| **One Enum, One Dispatcher**    | `CLI::Verb::Enum` is the only verb list and `CLI::Run::Fn` matches it exhaustively, so a verb cannot be parsed and then forgotten.                                                  | `CLI`, `Runtime`               |
+| **Library Is A Schema Index**   | `Library.rs` declares its children and re-exports nothing, so the module graph stays readable as the address grammar the tree implements.                                           | `Library`                      |
+| **Typed Construction Exchange** | `Intake` is the typed request/reply/record exchange between an Element build and Maintain; the table names live below every Element in `Store` so an Element polls the same tables. | `Intake`, `Knowledge`, `Store` |
+| **External Contracts Pinned**   | Environment variables, external tool arguments and file paths keep their shipped spelling; only the internal surface is PascalCase.                                                 | `Configuration`, `Build`       |
+| **Explicit Refusal**            | Every module documents what it refuses and returns a named error instead of guessing or silently dropping a row.                                                                    | All contexts                   |
 
 ---
 
@@ -244,7 +244,7 @@ graph LR
 
     subgraph STORES["Stores and Outputs"]
         KnowledgeStore["Knowledge.redb - facts, rails, machines"]:::store
-        PolicyFile["Policy.json / .vscode/land-config.json"]:::store
+        PolicyFile[".vscode/land-config.json"]:::store
         Docs["Documentation/Rust/doc - rustdoc tree"]:::store
         Model["Model/*.md - rendered templates"]:::store
     end
@@ -297,7 +297,7 @@ graph LR
 | CLI Root      | `Configuration/Source/CLI/Root.rs`                        | The parser, the PascalCase spelling rules and the exhaustive dispatch.                                                                                                                                                     |
 | CLI Version   | `Configuration/Source/CLI/Version.rs`                     | The version line the binary reports.                                                                                                                                                                                       |
 | Runtime       | `Configuration/Source/Runtime.rs`, `Runtime/`             | The `Error` enum, the one process seam (`Command`) and `Root/Resolve`.                                                                                                                                                     |
-| Policy        | `Configuration/Source/Policy.rs`, `Policy/`               | `Policy.json`: the resolved policy, its sections, `Show` and `Schema`.                                                                                                                                                     |
+| Policy        | `Configuration/Source/Policy.rs`, `Policy/`               | The compiled policy: its sections and defaults.                                                                                                                                                                            |
 | Configuration | `Configuration/Source/Configuration/`                     | `.vscode/land-config.json`: the profile, workbench, feature and environment model.                                                                                                                                         |
 | Repository    | `Configuration/Source/Repository.rs`, `Repository/`       | The git operations: status, hooks, init, modules, license, reset, identity, setting, merge, rebase, pin, default, rename, sync, configure, transport, origin, advance, branch, absorb, garbage, commit-graph, prune, save. |
 | Update        | `Configuration/Source/Update/`                            | The plan/apply/refuse decision and the tooling inventory (`Plan`, `Apply`, `Install`, `Pin`, `Verify`, `Tools`, `Scopes`).                                                                                                 |
@@ -374,7 +374,7 @@ Maintain/
 │       ├── Inventory/          # Fork, Manifest, Row
 │       ├── Knowledge/          # Ask, Claim, Data and the store round trip
 │       ├── Manifest/           # Factory expansion manifest
-│       ├── Policy/             # Policy.json, Show, Schema
+│       ├── Policy/             # compiled policy and defaults
 │       ├── Query/              # Typed construction exchange
 │       ├── Release/            # Version, members, notes
 │       ├── Repository/         # Git operations (Status ... Save)
@@ -415,8 +415,6 @@ Maintain/
 │       ├── Feature.rs
 │       └── Bin/Feature.rs
 ├── Model/                      # Generated Markdown: Changes.md, Features.md, Reductions.md
-├── Schema/
-│   └── Policy.schema.json      # The policy schema
 ├── Source/
 │   └── Template.rs             # The template source rendered by Grammar::Template!
 ├── Test/                       # Assembly, Census, Gate, Oracle, Report, Static, Eliminate/, Identity/, Knowledge/, Repository/, Documentation/, Format/
@@ -457,8 +455,7 @@ builds and runs **Mountain** ⛰️ from profiles.
 Internal spelling is **PascalCase** everywhere: verbs, long flags, value enums,
 modules, files and exports. External contracts are pinned, not renamed:
 
-- `Policy.json` keys and `.vscode/land-config.json` keys keep their shipped
-  spelling
+- `.vscode/land-config.json` keys keep their shipped spelling
 - environment variables keep their shipped spelling
 - external tool arguments (`cargo`, `prettier`, `git`, `pnpm`) keep theirs
 - file paths on disk keep theirs
@@ -518,9 +515,8 @@ RUST_LOG=debug cargo test
 ### CLI 📟
 
 ```sh
-# print the resolved policy, or the schema generated from its types
+# print the resolved policy
 cargo run -p Maintain -- Policy
-cargo run -p Maintain -- Policy Schema
 
 # list the manifests the policy lets the update pass see
 cargo run -p Maintain -- Scopes
@@ -608,7 +604,7 @@ for Outcome in Gate::Fn() {
 | Crate                                            | Purpose                                                       |
 | ------------------------------------------------ | ------------------------------------------------------------- |
 | `clap`                                           | CLI parsing for the `Maintain` binary                         |
-| `serde`, `serde_json`, `schemars`                | Canonical JSON rows, reports and the policy schema            |
+| `serde`, `serde_json`, `schemars`                | Canonical JSON rows and reports                               |
 | `syn`, `prettyplease`, `quote`, `proc-macro2`    | The `Eliminate` inliner and the emitted Rust source           |
 | `oxc_ast`, `oxc_parser`, `oxc_span`              | The shared parser the TypeScript and source passes read       |
 | `tsrs_*`                                         | In-process TypeScript type-checking (`TypeCheck`)             |
@@ -629,16 +625,16 @@ for Outcome in Gate::Fn() {
 
 Maintain is designed to be compatible with:
 
-| Target           | Integration                                                                                                         |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------- |
-| **Land** 🏞️      | `package.json` scripts `Format` and `Update` call the same PascalCase surface; `Policy.json` is read from the tree. |
-| **Elements** 🧩  | `Documentation`, `Template`, `Policy`, `Format` and `Census` enter each Element through the same address grammar.   |
-| **Mountain** ⛰️  | `Build` and `Run` resolve the profile, invoke the configuration-driven build and start the development server.      |
-| **Factory** 🏭   | `Manifest` reads and validates a Factory expansion manifest, its record count and digest.                           |
-| **Store** 🗄️     | The table names live below every Element so an Element polls the same tables Maintain keeps the verbs for.          |
-| **Console** 🖥️   | `Console` and `Code` query and advance the Knowledge store live.                                                    |
-| **Composite** 🧱 | `Catalogue` and `Assembly` validate the catalogue addresses and the Element assembly declarations.                  |
-| **Intake** 📥    | The typed construction exchange between an Element build and Maintain.                                              |
+| Target           | Integration                                                                                                       |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------- |
+| **Land** 🏞️      | `package.json` scripts `Format` and `Update` call the same PascalCase surface.                                    |
+| **Elements** 🧩  | `Documentation`, `Template`, `Policy`, `Format` and `Census` enter each Element through the same address grammar. |
+| **Mountain** ⛰️  | `Build` and `Run` resolve the profile, invoke the configuration-driven build and start the development server.    |
+| **Factory** 🏭   | `Manifest` reads and validates a Factory expansion manifest, its record count and digest.                         |
+| **Store** 🗄️     | The table names live below every Element so an Element polls the same tables Maintain keeps the verbs for.        |
+| **Console** 🖥️   | `Console` and `Code` query and advance the Knowledge store live.                                                  |
+| **Composite** 🧱 | `Catalogue` and `Assembly` validate the catalogue addresses and the Element assembly declarations.                |
+| **Intake** 📥    | The typed construction exchange between an Element build and Maintain.                                            |
 
 ---
 

@@ -670,6 +670,7 @@ fn Typed(Replacement:&Expr, Type:&syn::Type) -> Expr {
 
 	syn::parse2(quote!({
 		let #Identifier: #Type = #Replacement;
+
 		#Identifier
 	}))
 	.expect("typed block")

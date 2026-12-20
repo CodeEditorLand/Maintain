@@ -1,17 +1,16 @@
-//! # Maintain::Test::Eliminate::Integration::QuestionMark: `?` initialiser stays unchanged
+//! # Maintain::Test::Eliminate::Integration::QuestionMark: `?` initialisers inline
 //!
 //! ## Contract
 //!
-//! - `assert_unchanged(<Input>)`: the Eliminate transform returns no
-//!   replacement for a `let` bound to a `map_err` call ending in `?`.
-//! - `MUST` keep the `QuestionMarkInlined` snippet unchanged because the
-//!   initialiser is a method call, not a plain name.
+//! - `QuestionMarkInlined`: assert a `let` bound to a `map_err` call ending in
+//!   `?` inlines into the call that reads it.
+//! - `MUST` inline it when the read is evaluated first (mechanism:
+//!   `assert_eliminates`).
 //!
 //! ## Limits
 //!
-//! - Proves only this snippet; it does not prove the transform never rewrites a
+//! - Proves only this snippet; it does not prove the transform inlines every
 //!   `?` expression elsewhere.
-//! - Nothing at this level: an assertion failure fails the test.
 
 #![allow(
 	non_snake_case,
@@ -22,15 +21,22 @@
 	unused_variables
 )]
 
-/// Assert a `let` bound to a `map_err` call with `?` is unchanged.
+/// Assert a `let` bound to a `map_err` call with `?` inlines.
 #[test]
 fn QuestionMarkInlined() {
-	super::assert_unchanged(
+	super::assert_eliminates(
 		r#"
             async fn f() -> Result<(), String> {
                 let X = foo().map_err(|e: String| e)?;
 
                 bar(X);
+
+                Ok(())
+            }
+        "#,
+		r#"
+            async fn f() -> Result<(), String> {
+                bar(foo().map_err(|e: String| e)?);
 
                 Ok(())
             }

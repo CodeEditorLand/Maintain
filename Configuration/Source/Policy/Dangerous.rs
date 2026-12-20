@@ -4,8 +4,8 @@
 //!
 //! - `Struct`: the boundary around the vendored fork roots and the dependents
 //!   of anything inside them.
-//! - `Dependents` MUST be false unless the file says otherwise (mechanism:
-//!   `#[serde(default)]` on a `bool`, and `Policy::Load::Base` sets false).
+//! - `Dependents` MUST be false unless a caller sets it (mechanism:
+//!   `#[serde(default)]` on a `bool`, and `Policy::Defaults::Fn` sets false).
 //! - `Repos` names the vendored fork roots a walk may enter when `Dependents`
 //!   is true (mechanism: `Policy::Scope::Discover::Fences`).
 //! - Refuses a write to a manifest inside `Dependency/` while `Dependents` is

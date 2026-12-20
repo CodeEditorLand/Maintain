@@ -10,15 +10,21 @@
 //!   evaluated first (mechanism: `Found.Macro` match, `First`).
 //! - `MUST` refuse an impure initialiser unless the read is evaluated before
 //!   any effectful expression in `Use` (mechanism: `First`).
+//! - `MUST` refuse an impure initialiser when `Use` awaits a future whose base
+//!   does not contain the read: the initialiser's temporaries would live across
+//!   the await point (mechanism: `AwaitingOutside`).
 //! - `MUST` refuse an impure initialiser in a borrowing position when the
 //!   statement's value can carry the borrow out of the statement (mechanism:
 //!   `Found.Borrow` and `Escapes`).
-//! - `MUST` refuse an initialiser whose free variables also appear in `Use`:
-//!   the spliced text would share the statement with another read of the same
-//!   value, and a call that borrows or moves it conflicts with that read
-//!   (mechanism: `Live::Collides`).
-//! - `MUST` refuse a typed binding used as a format capture: a typed block
-//!   cannot be interpolated into `{Name}` (mechanism: `Typed &&
+//! - `MUST` refuse an initialiser whose free variables also appear in an
+//!   expression evaluated before the read: the spliced text would read or move
+//!   the value next to an earlier use of it; a mention after the read is
+//!   harmless (mechanism: `Live::CollidesBefore`).
+//! - `Effectless(Stmts) -> bool`: whether the statements contain no effectful
+//!   expression, so an impure initialiser may move past them.
+//! - `MUST` refuse a typed binding inside a macro token stream or as a format
+//!   capture: a typed block is a `{ let ... }` the macro grammar may read as an
+//!   object literal (mechanism: `Typed && (Found.Literal || Found.Macro)`).
 //!   Found.Literal`).
 //!
 //! ## Limits
@@ -28,7 +34,8 @@
 //! - Treats a call to an allowlisted method (`PureMethod`) as effect-free; a
 //!   user impl that logs inside `clone` or `to_string` is not seen.
 //! - Does not type-check, so a borrow conflict that shares no identifier
-//!   (`self.field` vs `self`) is not seen.
+//!   (`self.field` vs `self`) is not seen; an escaping tail is allowed only
+//!   when its outer call is in `OwnedMethod` (owned result, not a borrow).
 //!
 //! Because: the AST rewriter and the byte-preserving splice must accept the
 //! same reads, so the decision is one predicate over `Find`'s answer.
@@ -52,7 +59,7 @@ pub fn Fn(
 
 	Typed:bool,
 ) -> bool {
-	match Typed && Found.Literal {
+	match Typed && (Found.Literal || Found.Macro) {
 		true => return false,
 
 		false => {},
@@ -104,13 +111,106 @@ pub fn Fn(
 		},
 	}
 
-	match Live::Collides(Initializer, Use) {
+	match !Safe::Pure(Initializer) && AwaitingOutside(Use, Found.Span) {
+		true => return false,
+
+		false => {},
+	}
+
+	match Live::CollidesBefore(Initializer, Use, Found.Span) {
 		true => return false,
 
 		false => {},
 	}
 
 	true
+}
+
+/// Whether an `await` in `Use` awaits a future whose base does not contain the
+/// read: merging the binding into that statement would extend the
+/// initialiser's temporaries across the await point (`MutexGuard` held over an
+/// await makes the future `!Send`).
+fn AwaitingOutside(Use:&Stmt, Read:proc_macro2::Span) -> bool {
+	let Start = Read.start();
+
+	let End = Read.end();
+
+	let mut Walker = AwaitCheck {
+		Found:false,
+
+		Read:((Start.line, Start.column), (End.line, End.column)),
+	};
+
+	Walker.visit_stmt(Use);
+
+	Walker.Found
+}
+
+/// The visitor that notices an `await` whose base excludes the read.
+struct AwaitCheck {
+	/// True once such an `await` is seen.
+	Found:bool,
+
+	/// Start and end line/column of the read.
+	Read:((usize, usize), (usize, usize)),
+}
+
+impl<'ast> Visit<'ast> for AwaitCheck {
+	fn visit_expr_await(&mut self, Node:&'ast syn::ExprAwait) {
+		match self.Found {
+			true => return,
+
+			false => {},
+		}
+
+		let Base = Node.base.span();
+
+		let Start = Base.start();
+
+		let End = Base.end();
+
+		let Contains = (Start.line, Start.column) <= self.Read.0
+			&& (End.line, End.column) >= self.Read.1;
+
+		match Contains {
+			true => visit::visit_expr_await(self, Node),
+
+			false => self.Found = true,
+		}
+	}
+}
+
+/// Whether the statements contain no effectful expression.
+pub fn Effectless(Stmts:&[Stmt]) -> bool {
+	let mut Walker = Effects { Found:false };
+
+	for Statement in Stmts {
+		Walker.visit_stmt(Statement);
+	}
+
+	!Walker.Found
+}
+
+/// The visitor that notices any effectful expression.
+struct Effects {
+	/// True once an effectful expression is seen.
+	Found:bool,
+}
+
+impl<'ast> Visit<'ast> for Effects {
+	fn visit_expr(&mut self, Node:&'ast Expr) {
+		match self.Found {
+			true => return,
+
+			false => {},
+		}
+
+		match Effectful(Node) {
+			true => self.Found = true,
+
+			false => visit::visit_expr(self, Node),
+		}
+	}
 }
 
 /// Whether the read is evaluated before any effectful expression in `Use`:
@@ -213,12 +313,54 @@ fn Escapes(Use:&Stmt) -> bool {
 			match Semicolon.is_some() {
 				true => false,
 
-				false => !UnitLike(Node),
+				false => !UnitLike(Node) && !Owned(Node),
 			}
 		},
 
 		_ => false,
 	}
+}
+
+/// Whether the expression yields an owned value: a method in `OwnedMethod`
+/// whose result cannot borrow the receiver, so a receiver borrow does not
+/// outlive the statement.
+fn Owned(E:&Expr) -> bool {
+	match E {
+		Expr::MethodCall(Call) => OwnedMethod(&Call.method.to_string()),
+
+		Expr::Paren(Inner) => Owned(&Inner.expr),
+
+		Expr::Await(Inner) => Owned(&Inner.base),
+
+		_ => false,
+	}
+}
+
+/// Methods whose result is owned, never a borrow of the receiver.
+fn OwnedMethod(Name:&str) -> bool {
+	matches!(
+		Name,
+		"unwrap_or"
+			| "unwrap_or_default"
+			| "unwrap_or_else"
+			| "map"
+			| "map_err"
+			| "and_then"
+			| "or"
+			| "or_else"
+			| "collect"
+			| "to_string"
+			| "to_owned"
+			| "clone"
+			| "len"
+			| "is_empty"
+			| "to_lowercase"
+			| "to_uppercase"
+			| "join"
+			| "find_map"
+			| "filter"
+			| "filter_map"
+	)
 }
 
 /// Whether the expression's value is unit-like: a block ending in a
@@ -324,8 +466,6 @@ fn MacroAllowed(Name:&str) -> bool {
 			| "format"
 			| "vec"
 			| "matches"
-			| "stringify"
-			| "concat"
 			| "print"
 			| "println"
 			| "eprint"
@@ -337,5 +477,12 @@ fn MacroAllowed(Name:&str) -> bool {
 			| "assert_eq"
 			| "assert_ne"
 			| "format_args"
+			| "dev_log"
+			| "log"
+			| "debug"
+			| "info"
+			| "warn"
+			| "error"
+			| "trace"
 	)
 }

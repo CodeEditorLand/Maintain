@@ -1123,28 +1123,18 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Ok(())
 		},
 
-		Some(Enum::Policy { Operation, Write, Out, Check }) => {
-			let LandRoot = Root::Fn()?;
+		Some(Enum::Policy) => {
+			let Resolved = crate::Policy::Defaults::Fn();
 
-			let Operation = M!(Take_Some_Or(
-				Operation,
-				Chosen,
-				crate::Policy::Verb::Enum::Show
-			));
+			println!("{}", crate::Policy::Describe::Fn(&Resolved));
 
-			crate::Policy::Run::Fn(
-				&LandRoot,
-				Operation,
-				Write,
-				Out.as_deref(),
-				Check,
-			)
+			Ok(())
 		},
 
 		Some(Enum::Scopes) => {
 			let LandRoot = Root::Fn()?;
 
-			let Resolved = crate::Policy::Load::Fn(&LandRoot)?;
+			let Resolved = crate::Policy::Defaults::Fn();
 
 			crate::Policy::Scope::Show::Fn(&LandRoot, &Resolved, None)
 		},
@@ -1670,7 +1660,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		}) => {
 			let LandRoot = Root::Fn()?;
 
-			let mut Resolved = crate::Policy::Load::Fn(&LandRoot)?;
+			let mut Resolved = crate::Policy::Defaults::Fn();
 
 			match Mode {
 				Some(Chosen) => Resolved.Mode = Chosen,
@@ -1819,7 +1809,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				true => crate::Inventory::Fork::Fn(&LandRoot, &Org, DryRun),
 
 				false => {
-					let Resolved = crate::Policy::Load::Fn(&LandRoot)?;
+					let Resolved = crate::Policy::Defaults::Fn();
 
 					crate::Inventory::Manifest::Fn(&LandRoot, &Resolved)
 				},

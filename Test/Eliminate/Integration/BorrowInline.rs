@@ -1,15 +1,14 @@
-//! # Maintain::Test::Eliminate::Integration::BorrowInline: borrows inline, method calls stay
+//! # Maintain::Test::Eliminate::Integration::BorrowInline: borrows inline, method calls inline into borrows
 //!
 //! ## Contract
 //!
 //! - `BorrowInlined`: assert `let X = &FOO; bar(X);` becomes `bar(&FOO);` and
 //!   compiles.
 //! - `BorrowOfInlineExprCompiles`: assert a method-call initialiser
-//!   (`Base.join("window1")`) is unchanged.
-//! - `MUST` inline a plain borrow initialiser (mechanism:
-//!   `assert_eliminates_and_compiles`).
-//! - `MUST` keep a method-call initialiser: it is not a plain name (mechanism:
-//!   `assert_unchanged`).
+//!   (`Base.join("window1")`) is inlined into the borrow that uses it.
+//! - `MUST` inline a plain borrow initialiser and a call initialiser evaluated
+//!   first in the following statement (mechanism:
+//!   `assert_eliminates_and_compiles`, `assert_eliminates`).
 //!
 //! ## Limits
 //!
@@ -36,16 +35,24 @@ fn BorrowInlined() {
 	);
 }
 
-/// Assert a method-call initialiser is unchanged.
+/// Assert a method-call initialiser is inlined into the borrow that uses it.
 #[test]
 fn BorrowOfInlineExprCompiles() {
-	super::assert_unchanged(
+	super::assert_eliminates(
 		r#"
             use std::path::PathBuf;
             pub fn Fn(Base: &PathBuf) -> std::io::Result<()> {
                 let Directory = Base.join("window1");
 
                 std::fs::create_dir_all(&Directory)?;
+
+                Ok(())
+            }
+        "#,
+		r#"
+            use std::path::PathBuf;
+            pub fn Fn(Base: &PathBuf) -> std::io::Result<()> {
+                std::fs::create_dir_all(&Base.join("window1"))?;
 
                 Ok(())
             }

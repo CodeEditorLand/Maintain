@@ -1,14 +1,13 @@
-//! # Maintain::Test::Eliminate::Integration::ClosureCaptureKept: closures and captures are kept
+//! # Maintain::Test::Eliminate::Integration::ClosureCaptureKept: closure values inline, captures stay
 //!
 //! ## Contract
 //!
-//! - `ClosureCaptureKept`: assert a literal capture is inlined into the closure
-//!   while the impure closure binding itself is kept.
-//! - `PreCloneClosureValueInlined`: assert a captured local used inside an
-//!   immediately invoked closure is unchanged.
-//! - `MUST` keep a closure initialiser: a closure is not a plain name; a
-//!   literal capture may still be inlined into the closure body (mechanism:
-//!   `assert_eliminates` and `assert_unchanged`).
+//! - `ClosureCaptureKept`: assert the literal capture and the single-use
+//!   closure binding both inline into the call.
+//! - `PreCloneClosureValueInlined`: assert the result binding inlines while the
+//!   captured local stays outside the closure body.
+//! - `MUST` keep a captured impure binding out of a closure body (mechanism:
+//!   `assert_eliminates`).
 //!
 //! ## Limits
 //!
@@ -23,24 +22,27 @@
 	unused_variables
 )]
 
-/// Assert a literal capture is inlined into the closure and the closure
-/// binding is kept.
+/// Assert a literal capture and the closure binding inline into the call.
 #[test]
 fn ClosureCaptureKept() {
 	super::assert_eliminates(
 		"fn f() { let X = 42i32; let F = move || X; call(F); }",
-		"fn f() { let F = move || 42i32; call(F); }",
+		"fn f() { call(move || 42i32); }",
 	);
 }
 
-/// Assert a captured local used in an immediately invoked closure is unchanged.
+/// Assert the result binding inlines while the captured local stays put.
 #[test]
 fn PreCloneClosureValueInlined() {
-	super::assert_unchanged(
+	super::assert_eliminates(
 		r#"fn f(val: i32) -> i32 {
             let Clone = val.wrapping_add(1);
             let Result = (move || Clone)();
             Result
+        }"#,
+		r#"fn f(val: i32) -> i32 {
+            let Clone = val.wrapping_add(1);
+            (move || Clone)()
         }"#,
 	);
 }
