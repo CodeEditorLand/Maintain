@@ -1,45 +1,37 @@
-//! # Eliminate: inline single-use Rust `let` bindings
+//! # Eliminate: Maintain's wrapper around the `Eliminate` library
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares the AST inliner's stages: `Error`, `Fallback`,
-//!   `Format`, `Options`, `Process`, `Result`, `Run`, `Stats`, `Transform` and
-//!   `TypeScript`.
-//! - `MUST` inline only a `let` binding read exactly once that passes the
-//!   safety predicates: small, free of `unsafe`, with every free variable live
-//!   at the use site, and not moved past another statement unless its
-//!   initialiser is pure (mechanism: `Transform::Eligible`).
-//! - `MUST` keep a non-pure initialiser out of a loop or closure body, and a
-//!   closure capture to a literal or bare path (mechanism:
-//!   `Transform::Eligible`).
-//! - `MUST` preserve every byte the default path does not rewrite (mechanism:
-//!   `Transform::Preserve`).
+//! - `Schema index`: re-exports the `Eliminate` crate's text-level inliner
+//!   (`Error`, `Fallback`, `Options`, `Result`, `Source`, `Stats`, `Transform`,
+//!   `TypeScript`) and adds Maintain's filesystem layer: `Format`, `Process`
+//!   and `Run`.
+//! - `MUST` keep every text transform in the `Eliminate` crate; this module
+//!   owns only the walk, the formatter, the counters and the CLI verb.
+//! - `MUST` let an emitter inline its own output by calling
+//!   `Eliminate::Source::Fn(Text, FilePath, Options)` before writing.
 //!
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; `Run` owns the verb and `Process`
 //!   owns the walk.
 //!
-//! Because: a binding read once is a name the reader holds for no reason.
-//!
-//! Schema index: `Eliminate` declares the single-use inliner.
+//! Because: the same inliner is a library every emitter can call, so
+//! generated trees never need a post-hoc tree-wide pass.
 
-pub mod Error;
-
-pub mod Fallback;
+pub use ::Eliminate::{
+	Error,
+	Fallback,
+	Options,
+	Result,
+	Source,
+	Stats,
+	Transform,
+	TypeScript,
+};
 
 pub mod Format;
 
-pub mod Options;
-
 pub mod Process;
 
-pub mod Result;
-
 pub mod Run;
-
-pub mod Stats;
-
-pub mod Transform;
-
-pub mod TypeScript;

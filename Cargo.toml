@@ -171,6 +171,9 @@ tsrs_vfs = { workspace = true }
 # below the Elements so every one of them can reach it.
 syntax = { workspace = true }
 
+# The single-use inliner as a library: any emitter calls it on its own output.
+Eliminate = { workspace = true }
+
 Syntactic = { workspace = true }
 
 # The typed construction exchange between an Element build and Maintain: the
