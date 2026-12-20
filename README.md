@@ -417,7 +417,7 @@ Maintain/
 ├── Model/                      # Generated Markdown: Changes.md, Features.md, Reductions.md
 ├── Source/
 │   └── Template.rs             # The template source rendered by Grammar::Template!
-├── Test/                       # Assembly, Census, Gate, Oracle, Report, Static, Eliminate/, Identity/, Knowledge/, Repository/, Documentation/, Format/
+├── Test/                       # Assembly, Census, Gate, Oracle, Report, Static, Identity/, Knowledge/, Repository/, Documentation/, Format/ (Eliminate tests live in Substrate/Eliminate/Test/)
 ├── Documentation/              # GitHub/ (Architecture.md, DeepDive.md) and Rust/doc
 ├── examples/                   # Empty
 ├── Cargo.toml

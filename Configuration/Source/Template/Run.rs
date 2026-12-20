@@ -74,7 +74,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 		Cards.push(((*Name).to_string(), Card));
 	}
 
-	let Text = Index::Fn(&Cards).map_err(Enum::Refused)?;
+	let Text = Hosted::Markdown::Format::Fn(
+		&Index::Fn(&Cards).map_err(Enum::Refused)?,
+	);
 
 	let Existing = match std::fs::read_to_string(&Target) {
 		Ok(Each) => Some(Each),
