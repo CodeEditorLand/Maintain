@@ -142,7 +142,9 @@ prints per-pass counts and changes nothing under `--DryRun`.
 **Template Rendering** - `Template` renders every Element's exported template
 into its Markdown index through `Grammar::Template!`, and projects the shared
 `.npmrc` and `.cargo/config.toml` blocks across the root and Elements, with
-`--DryRun`, `--Check` and `--Out`.
+`--DryRun`, `--Check` and `--Out`. Template source lives in sibling assets
+(`Template/CargoConfig/{Head,Tail}.toml`, `Template/NPMrc/Source.npmrc`,
+`Template/Index/Heading.md`); the Rust modules only parse, lay out and render.
 
 **Documentation Tree** - `Documentation` builds or verifies the rustdoc tree of
 every Element (`Render`, `Verify`), with `--Only` to restrict the scope.
