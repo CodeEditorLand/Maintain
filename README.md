@@ -176,9 +176,11 @@ facts, rails and machines, insert machines and advance reducers as you develop.
 tools the Console declares a need for.
 
 **Shared-Model Gates** - `Gate` runs the re-runnable checks over the shared
-models and reports pass/fail; `Catalogue` prints every Division/Operation
-address in the `Composite` catalogue; `Assembly` and `Graph` parse, validate and
-digest an assembly or graph file (or Maintain's own when `--Path` is absent).
+models plus the shell decision checks (`ShellAllowlist`, `ShellShebang`,
+`ShellInvocation`) over the Element/Substrate tree and reports pass/fail;
+`Catalogue` prints every Division/Operation address in the `Composite`
+catalogue; `Assembly` and `Graph` parse, validate and digest an assembly or
+graph file (or Maintain's own when `--Path` is absent).
 
 **Tree Census** - `Census` counts Rust files, lines, tests and panic-prone
 tokens, writes a report with `--Out` and reports per Element/Shared crate with

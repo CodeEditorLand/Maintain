@@ -1214,7 +1214,11 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Gate { Out }) => {
-			let Outcomes = crate::Gate::Fn();
+			let LandRoot = Root::Fn()?;
+
+			let mut Outcomes = crate::Gate::Fn();
+
+			Outcomes.extend(crate::Gate::Shell::Fn(&LandRoot));
 
 			let mut Failed:Vec<String> = Vec::new();
 

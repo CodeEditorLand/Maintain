@@ -7,6 +7,9 @@
 //!   success sets `Detail` to `"ok"` and failure copies the error text.
 //! - `Fn() -> Vec<Outcome>`: run every shared-model gate and return one named
 //!   outcome per check; `CatalogueCount` requires 48 addresses.
+//! - `Shell::Fn(<LandRoot>) -> Vec<Outcome>`: check the explicit shell
+//!   decisions (allowlisted `.sh` names, bash shebang, `bash` package
+//!   invocations) and return one named outcome per check.
 //! - `MUST` return a named outcome for every check and never stop at the first
 //!   failure (mechanism: `Fn` pushes every `Outcome::New` call).
 //! - Refuses a hidden failure: a failed check is an `Outcome` with
@@ -25,6 +28,8 @@
 use Compositional::Graph::Connective as Graph_Type;
 
 use crate::Assembly;
+
+pub mod Shell;
 
 /// One named gate result.
 #[derive(Debug, Clone, PartialEq, Eq)]
