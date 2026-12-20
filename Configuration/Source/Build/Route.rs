@@ -24,6 +24,9 @@
 //! - Bundled profiles (`*-bundled`) carry `Boot=true` and the pack of their
 //!   layout (`electron`/`browser`/`workbench`); `debug-bundled-all` carries all
 //!   four packs.
+//! - `EXTRA_PROFILES` also preserves Wind's `release-server`,
+//!   `release-sidecar` and `release-minimal` (in Wind `Profiles`, not in
+//!   Mountain `PROFILES`).
 //! - `MUST` refuse an unknown profile/overlay naming the known names.
 //!
 //! ## Limits
@@ -113,8 +116,17 @@ pub const RECORD:&str = "Element/Mountain/Configuration/Source/Route.rs";
 /// Configured profiles (`Land/.vscode/land-config.json`) that Mountain's
 /// `PROFILES` table does not list yet: mapped here so none is discarded, to be
 /// lifted into `Route.rs` by Mountain.
-pub const EXTRA_PROFILES:[(&str, &str); 2] =
-	[("oxc-bundle", "Bundled"), ("swc-bundle", "Bundled")];
+pub const EXTRA_PROFILES:[(&str, &str); 5] = [
+	("oxc-bundle", "Bundled"),
+
+	("swc-bundle", "Bundled"),
+
+	("release-server", "Server"),
+
+	("release-sidecar", "Sidecar"),
+
+	("release-minimal", "Minimal"),
+];
 
 /// Extract the `= [ ... ];` block after a `pub const <Name>` marker.
 fn Block(Source:&str, Name:&str) -> Type<String> {
