@@ -41,6 +41,7 @@ use crate::{
 fn Read_File(
 	Path:&std::path::Path,
 ) -> Result<String, crate::Runtime::Error::Enum> {
+
 	std::fs::read_to_string(Path).map_err(crate::Runtime::Error::Enum::IO)
 }
 
@@ -56,6 +57,7 @@ fn Show_Record<Item>(
 
 	Digest:impl Fn(&Item) -> String,
 ) -> crate::Runtime::Error::Result::Type<()> {
+
 	let Text = Read_File(Path)?;
 
 	let Parsed = Parse(&Text).ok_or_else(|| {
@@ -68,6 +70,7 @@ fn Show_Record<Item>(
 
 	crate::Runtime::Report::Line(
 		Evidential::Word::Done,
+
 		&[&Path.display().to_string(), &Digest(&Parsed)],
 	);
 
@@ -84,6 +87,7 @@ fn Show_Record<Item>(
 /// Returns `Runtime::Error::Enum` from the selected context, a missing
 /// required flag, or a refused gate, replay or digest check.
 pub fn Fn(Verb:Option<Enum>) -> Type<()> {
+
 	match Verb {
 		Some(Enum::Explore { Store }) => {
 			let LandRoot = Root::Fn()?;
@@ -101,6 +105,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			println!(
 				"round {} input={} state={} settled={}",
+
 				Row.Round, Row.Input, Row.State, Row.Settled
 			);
 
@@ -120,19 +125,24 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			let Outcome = crate::Knowledge::Dispatch::Fn(
 				std::path::Path::new(&Store),
+
 				Cap,
 			)
 			.map_err(crate::Runtime::Error::Enum::Knowledge)?;
 
 			println!(
 				"dispatch	{} round(s), {} producer(s) ran, {} claim(s) waiting",
+
 				Outcome.Rounds,
+
 				Outcome.Ran.len(),
+
 				Outcome.Waiting.len()
 			);
 
 			println!(
 				"  round    {} settled={}",
+
 				Outcome.Round, Outcome.Settled
 			);
 
@@ -174,13 +184,16 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			println!(
 				"review: {} proposed, {} admitted candidate(s)",
+
 				Proposed.len(),
+
 				Admitted
 			);
 
 			for Each in &Proposed {
 				println!(
 					"  {:<28} kind={:<8} score={} subject={} gate={}",
+
 					Each.Id, Each.Kind, Each.Score, Each.Subject, Each.Gate
 				);
 			}
@@ -196,6 +209,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			for Each in &Open {
 				println!(
 					"  {:<32} count={} modules={} sample={}",
+
 					Each.Motif, Each.Count, Each.Modules, Each.Sample
 				);
 			}
@@ -258,7 +272,9 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			match crate::Mine::Ignore(
 				std::path::Path::new(&Store),
+
 				&Motif,
+
 				&Why,
 			) {
 				Ok(Text) => {
@@ -426,7 +442,9 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			let Summary = crate::Knowledge::Pages::Fn(
 				&LandRoot,
+
 				std::path::Path::new(&Store),
+
 				&Variant,
 			)
 			.map_err(crate::Runtime::Error::Enum::Knowledge)?;
@@ -495,15 +513,20 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			let Claim = crate::Knowledge::Claim::Declare(
 				std::path::Path::new(&Store),
+
 				&Element,
+
 				&From,
+
 				&Kind,
+
 				&Variant,
 			)
 			.map_err(crate::Runtime::Error::Enum::Knowledge)?;
 
 			println!(
 				"claimed {} needs {} from {}",
+
 				Claim.Element, Claim.Kind, Claim.From
 			);
 
@@ -524,9 +547,13 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			println!(
 				"{} \\ {} byte(s) \\ {} item(s) \\ {} import(s)",
+
 				Summary.Language,
+
 				Summary.Bytes,
+
 				Summary.Items.len(),
+
 				Summary.Imports.len()
 			);
 
@@ -542,7 +569,9 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				true => {
 					match crate::TypeCheck::Fn(
 						std::path::Path::new(&At),
+
 						false,
+
 						true,
 					) {
 						Ok(Checked) => {
@@ -555,11 +584,17 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 							for Each in &Checked.Diagnostics {
 								println!(
 									"  {}({},{}): {} {}: {}",
+
 									Each.Path,
+
 									Each.Line,
+
 									Each.Column,
+
 									Each.Severity,
+
 									Each.Code,
+
 									Each.Message
 								);
 							}
@@ -584,17 +619,24 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			for Each in &Checked.Diagnostics {
 				println!(
 					"{}({},{}): {} {}: {}",
+
 					Each.Path,
+
 					Each.Line,
+
 					Each.Column,
+
 					Each.Severity,
+
 					Each.Code,
+
 					Each.Message
 				);
 			}
 
 			println!(
 				"TypeCheck: {} error(s), {} warning(s) [tsrs]",
+
 				Checked.Errors, Checked.Warnings
 			);
 
@@ -604,6 +646,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				_ => {
 					Err(crate::Runtime::Error::Enum::Refused(format!(
 						"{} type error(s)",
+
 						Checked.Errors
 					)))
 				},
@@ -667,16 +710,22 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			let Artefact = crate::Knowledge::Publish::Fn(
 				std::path::Path::new(&Store),
+
 				&Element,
+
 				&Kind,
+
 				&At,
+
 				&Variant,
+
 				0,
 			)
 			.map_err(crate::Runtime::Error::Enum::Knowledge)?;
 
 			println!(
 				"published {} {} at {} digest {}",
+
 				Artefact.Element, Artefact.Kind, Artefact.At, Artefact.Digest
 			);
 
@@ -714,7 +763,9 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 				let One = crate::Knowledge::Ask::One(
 					std::path::Path::new(&Store),
+
 					Element,
+
 					Kind,
 				)
 				.map_err(crate::Runtime::Error::Enum::Knowledge)?;
@@ -726,6 +777,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			let Artefacts = crate::Knowledge::Ask::Fn(
 				std::path::Path::new(&Store),
+
 				Element.as_deref(),
 			)
 			.map_err(crate::Runtime::Error::Enum::Knowledge)?;
@@ -746,6 +798,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			for Each in &Artefacts {
 				println!(
 					"  {:<18} {:<8} {:<44} {}",
+
 					Each.Element, Each.Kind, Each.At, Each.Digest
 				);
 			}
@@ -766,6 +819,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			let Outcome = crate::Knowledge::Round::Fn(
 				std::path::Path::new(&Store),
+
 				Facts.as_ref().map(|Each| std::path::Path::new(Each)),
 			)
 			.map_err(crate::Runtime::Error::Enum::Knowledge)?;
@@ -778,7 +832,9 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			println!(
 				"{} claim(s) ready, {} waiting",
+
 				Ready.len(),
+
 				Waiting.len()
 			);
 
@@ -793,6 +849,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			// An unsettled or oscillating automaton is a failure, not a report.
 			M!(Guard(
 				Outcome.Converged,
+
 				crate::Runtime::Error::Enum::Refused(format!(
 					"the loop did not settle: {Outcome}"
 				))
@@ -837,6 +894,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			let Count = crate::Knowledge::Ingest::Fn(
 				std::path::Path::new(&Store),
+
 				std::path::Path::new(&Ingest),
 			)
 			.map_err(crate::Runtime::Error::Enum::Knowledge)?;
@@ -863,9 +921,13 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			for (At, Each) in Queue.iter().enumerate() {
 				println!(
 					"{:>3}  {:<44} {:>4} dependent(s)  {}",
+
 					At + 1,
+
 					Each.ID,
+
 					Each.Dependents,
+
 					Each.Module
 				);
 			}
@@ -890,9 +952,13 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 				println!(
 					"plan {} variant={} inputs={} selection={}",
+
 					Plan.Schema,
+
 					Plan.Variant,
+
 					Plan.Inputs.len(),
+
 					Plan.Selection.len()
 				);
 
@@ -936,8 +1002,11 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			let Plan = crate::Plan::Write(
 				std::path::Path::new(&Out),
+
 				&Variant,
+
 				Inputs,
+
 				Selection,
 			)
 			.map_err(|Each| {
@@ -946,8 +1015,11 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			println!(
 				"plan written: {} (variant {}, {} selected)",
+
 				Out,
+
 				Plan.Variant,
+
 				Plan.Selection.len()
 			);
 
@@ -971,10 +1043,15 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 				println!(
 					"receipt {} subject={} variant={} observed={} verdict={}",
+
 					Receipt.Schema,
+
 					Receipt.Subject,
+
 					Receipt.Variant,
+
 					Receipt.Observed.len(),
+
 					Receipt.Verdict
 				);
 
@@ -991,9 +1068,13 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				Some(Facts) => {
 					crate::Receipt::Observe(
 						std::path::Path::new(&Out),
+
 						&Subject,
+
 						&Variant,
+
 						std::path::Path::new(&Tree),
+
 						std::path::Path::new(Facts),
 					)
 				},
@@ -1001,9 +1082,13 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				None => {
 					crate::Receipt::Write(
 						std::path::Path::new(&Out),
+
 						&Subject,
+
 						&Variant,
+
 						std::path::Path::new(&Tree),
+
 						"observed",
 					)
 				},
@@ -1014,9 +1099,13 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			println!(
 				"receipt written: {} ({} row(s), subject {}, verdict {})",
+
 				Out,
+
 				Receipt.Observed.len(),
+
 				Receipt.Subject,
+
 				Receipt.Verdict
 			);
 
@@ -1038,6 +1127,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			let Report = crate::Verify::Fn(
 				std::path::Path::new(&A),
+
 				std::path::Path::new(&B),
 			)
 			.map_err(|Each| {
@@ -1052,7 +1142,9 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			println!(
 				"diverged: {} of {} file(s)",
+
 				Report.Divergences.len(),
+
 				Report.Compared
 			);
 
@@ -1063,6 +1155,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			if Report.Truncated {
 				println!(
 					"  (truncated at {} divergences)",
+
 					crate::Verify::Replay::Cap
 				);
 			}
@@ -1070,6 +1163,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			// A gate that reports a divergence must fail, or it is a log line.
 			Err(crate::Runtime::Error::Enum::Refused(format!(
 				"replay diverged: {} file(s)",
+
 				Report.Divergences.len()
 			)))
 		},
@@ -1089,6 +1183,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			let Delta = crate::Reconcile::Fn(
 				std::path::Path::new(&Plan),
+
 				std::path::Path::new(&Receipt),
 			)
 			.map_err(|Each| {
@@ -1103,8 +1198,11 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			println!(
 				"missing {} \\ extra {} \\ changed {}",
+
 				Delta.Missing.len(),
+
 				Delta.Extra.len(),
+
 				Delta.Changed.len()
 			);
 
@@ -1142,9 +1240,13 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		Some(Enum::Invocation { Path }) => {
 			Show_Record(
 				&Path,
+
 				"invocation",
+
 				Operational::Activation::Invocation::Parse,
+
 				|Each| Each.Check(),
+
 				|Each| Each.Digest(),
 			)
 		},
@@ -1152,9 +1254,13 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		Some(Enum::ReceiptFile { Path }) => {
 			Show_Record(
 				&Path,
+
 				"receipt",
+
 				Operational::Activation::Receipt::Parse,
+
 				|Each| Each.Check(),
+
 				|Each| Each.Digest(),
 			)
 		},
@@ -1162,9 +1268,13 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		Some(Enum::Activation { Path }) => {
 			Show_Record(
 				&Path,
+
 				"activation",
+
 				Operational::Activation::Activation::Parse,
+
 				|Each| Each.Check(),
+
 				|Each| Each.Digest(),
 			)
 		},
@@ -1178,15 +1288,19 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 				crate::Runtime::Report::Line(
 					Evidential::Word::Kind,
+
 					&["Declarations", &Rows.len().to_string()],
 				);
 
 				for Each in &Rows {
 					crate::Runtime::Report::Line(
 						Evidential::Word::Note,
+
 						&[
 							&Each.Kind,
+
 							&Each.Name,
+
 							&Each.Field.len().to_string(),
 						],
 					);
@@ -1200,12 +1314,14 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			crate::Runtime::Report::Line(
 				Evidential::Word::Kind,
+
 				&["Errors", &Errors.len().to_string()],
 			);
 
 			for Each in &Errors {
 				crate::Runtime::Report::Line(
 					Evidential::Word::Note,
+
 					&[&Each.Name, &Each.Code, &Each.Message],
 				);
 			}
@@ -1271,6 +1387,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 				Lines.push_str(&Evidential::Text(
 					Word,
+
 					&[&Each.Name, &Each.Detail],
 				));
 
@@ -1296,6 +1413,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				false => {
 					Err(crate::Runtime::Error::Enum::Refused(format!(
 						"gates failed: {}",
+
 						Failed.join(", ")
 					)))
 				},
@@ -1315,10 +1433,14 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				for (Name, Each) in &Rows {
 					crate::Runtime::Report::Line(
 						Evidential::Word::Note,
+
 						&[
 							Name,
+
 							&Each.Files.to_string(),
+
 							&Each.Lines.to_string(),
+
 							&Each.Tests.to_string(),
 						],
 					);
@@ -1332,21 +1454,31 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			crate::Runtime::Report::Line(
 				Evidential::Word::Kind,
+
 				&[
 					"Census",
+
 					&Counts.Files.to_string(),
+
 					&Counts.Lines.to_string(),
+
 					&Counts.Tests.to_string(),
 				],
 			);
 
 			let Panic = [
 				"Panic",
+
 				&Counts.Unwraps.to_string(),
+
 				&Counts.Expects.to_string(),
+
 				&Counts.Panics.to_string(),
+
 				&Counts.Unreachables.to_string(),
+
 				&Counts.Todos.to_string(),
+
 				&Counts.Unimplementeds.to_string(),
 			];
 
@@ -1354,9 +1486,13 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			let Central = [
 				"Census",
+
 				&Counts.Raw_Cfg.to_string(),
+
 				&Counts.Build_Script_Lines.to_string(),
+
 				&Counts.Element_Assemblies.to_string(),
+
 				&Counts.Materials.to_string(),
 			];
 
@@ -1366,16 +1502,23 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				Some(Out) => {
 					let Text = format!(
 						"{}\n{}\n{}\n",
+
 						Evidential::Text(
 							Evidential::Word::Kind,
+
 							&[
 								"Census",
+
 								&Counts.Files.to_string(),
+
 								&Counts.Lines.to_string(),
+
 								&Counts.Tests.to_string(),
 							],
 						),
+
 						Evidential::Text(Evidential::Word::Note, &Panic),
+
 						Evidential::Text(Evidential::Word::Kind, &Central)
 					);
 
@@ -1397,15 +1540,19 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			crate::Runtime::Report::Line(
 				Evidential::Word::Kind,
+
 				&["Catalogue", &Composite::Catalogue::Count().to_string()],
 			);
 
 			for Each in Composite::Catalogue::Division::All() {
 				crate::Runtime::Report::Line(
 					Evidential::Word::Note,
+
 					&[
 						Each.Number(),
+
 						Each.Name(),
+
 						&Each.Operations().len().to_string(),
 					],
 				);
@@ -1426,6 +1573,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			crate::Runtime::Report::Line(
 				Evidential::Word::Kind,
+
 				&["Manifest", &Parsed.Len().to_string(), &Parsed.Digest()],
 			);
 
@@ -1435,9 +1583,13 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		Some(Enum::Cell { Path }) => {
 			Show_Record(
 				&Path,
+
 				"cell",
+
 				Compositional::Graph::Cell::Parse,
+
 				|Each| Each.Check(),
+
 				|Each| Each.Digest(),
 			)
 		},
@@ -1456,6 +1608,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			crate::Runtime::Report::Line(
 				Evidential::Word::Done,
+
 				&[&Path.display().to_string(), &Parsed.Name, &Parsed.Operation],
 			);
 
@@ -1478,6 +1631,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			crate::Runtime::Report::Line(
 				Evidential::Word::Done,
+
 				&[&Path.display().to_string(), &Address],
 			);
 
@@ -1502,15 +1656,20 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 					crate::Runtime::Report::Line(
 						Evidential::Word::Done,
+
 						&[&Path.display().to_string(), &Parsed.Digest()],
 					);
 
 					crate::Runtime::Report::Line(
 						Evidential::Word::Note,
+
 						&[
 							"Declaration",
+
 							&Parsed.Materials.len().to_string(),
+
 							&Parsed.Requires.len().to_string(),
+
 							&Parsed.Provides.len().to_string(),
 						],
 					);
@@ -1532,22 +1691,32 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 					crate::Runtime::Report::Line(
 						Evidential::Word::Kind,
+
 						&[
 							"Assembly",
+
 							&Declaration.Name,
+
 							&crate::Assembly::Addresses().len().to_string(),
+
 							&Graph.Nodes.len().to_string(),
+
 							&Graph.Connections.len().to_string(),
+
 							&Graph.Closure(&Root).len().to_string(),
 						],
 					);
 
 					crate::Runtime::Report::Line(
 						Evidential::Word::Note,
+
 						&[
 							"Declaration",
+
 							&Declaration.Materials.len().to_string(),
+
 							&Declaration.Requires.len().to_string(),
+
 							&Declaration.Provides.len().to_string(),
 						],
 					);
@@ -1569,6 +1738,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 					M!(Guard(
 						Parsed.Check_Digest(),
+
 						crate::Runtime::Error::Enum::Refused(
 							"graph digest does not match its text".to_string()
 						)
@@ -1580,6 +1750,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 					crate::Runtime::Report::Line(
 						Evidential::Word::Done,
+
 						&[&Path.display().to_string(), &Parsed.Digest],
 					);
 
@@ -1592,6 +1763,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 					crate::Runtime::Report::Line(
 						Evidential::Word::Done,
+
 						&["Maintain", &Out.Digest],
 					);
 
@@ -1601,11 +1773,16 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			crate::Runtime::Report::Line(
 				Evidential::Word::Kind,
+
 				&[
 					"Graph",
+
 					&Parsed.Nodes.len().to_string(),
+
 					&Parsed.Connections.len().to_string(),
+
 					&Parsed.Roots().len().to_string(),
+
 					&Parsed.Leaves().len().to_string(),
 				],
 			);
@@ -1615,14 +1792,19 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 				let Degree = format!(
 					"{}/{}/{}/{}",
+
 					Parsed.Out(Each).len(),
+
 					Parsed.In(Each).len(),
+
 					Parsed.Neighbors(Each).len(),
+
 					Parsed.Closure(Each).len()
 				);
 
 				crate::Runtime::Report::Line(
 					Evidential::Word::Note,
+
 					&[&Label, &Degree],
 				);
 			}
@@ -1643,11 +1825,13 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			crate::Runtime::Report::Line(
 				Evidential::Word::Note,
+
 				&["Roots", &Roots],
 			);
 
 			crate::Runtime::Report::Line(
 				Evidential::Word::Note,
+
 				&["Leaves", &Leaves],
 			);
 
@@ -1685,9 +1869,13 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			crate::Repository::Run::Fn(
 				&Scope,
+
 				Tree,
+
 				Operation,
+
 				DryRun,
+
 				Name.as_deref(),
 			)
 		},
@@ -1718,7 +1906,9 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			let Operation = M!(Take_Some_Or(
 				Operation,
+
 				Chosen,
+
 				crate::Update::Verb::Enum::Apply
 			));
 
@@ -1755,7 +1945,9 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			let Operation = M!(Take_Some_Or(
 				Operation,
+
 				Chosen,
+
 				crate::Documentation::Verb::Enum::Render
 			));
 
@@ -1767,7 +1959,9 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			let Changed = crate::Template::Run::Fn(
 				&LandRoot,
+
 				DryRun || Check,
+
 				Out.as_deref(),
 			)?;
 
@@ -1795,11 +1989,17 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			crate::Derive::Run::Fn(
 				&LandRoot,
+
 				&Source,
+
 				&Out,
+
 				Revision.as_deref(),
+
 				&Type,
+
 				&Dependency,
+
 				DryRun,
 			)
 		},
@@ -1816,11 +2016,17 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			crate::Script::Run::Fn(
 				&LandRoot,
+
 				Operation,
+
 				Action,
+
 				Name.as_deref(),
+
 				Event.as_deref(),
+
 				&Property,
+
 				DryRun,
 			)
 		},
@@ -1830,10 +2036,15 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			crate::Release::Plan::Fn(
 				&LandRoot,
+
 				&Version,
+
 				From.as_deref(),
+
 				To.as_deref(),
+
 				DryRun,
+
 				Apply,
 			)
 		},
@@ -1885,9 +2096,13 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 					crate::Transfer::Repository::Fn(
 						&LandRoot,
+
 						&SourceOrg,
+
 						&DestinationOrg,
+
 						&Repository,
+
 						DryRun || !Apply,
 					)
 				},
@@ -1899,8 +2114,11 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 					crate::Transfer::Copy::Fn(
 						std::path::Path::new(&Source),
+
 						std::path::Path::new(&Destination),
+
 						DryRun,
+
 						Apply,
 					)
 				},
@@ -2001,6 +2219,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				Code => {
 					Err(crate::Runtime::Error::Enum::Refused(format!(
 						"legacy: {} exited {}",
+
 						Program, Code
 					)))
 				},

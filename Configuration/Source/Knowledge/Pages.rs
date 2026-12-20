@@ -30,14 +30,18 @@ use std::path::Path;
 
 /// Whether a store error is the redb file-lock refusal.
 fn Locked(Cause:&str) -> bool {
+
 	Cause.contains("Database already open")
+
 		|| Cause.contains("Cannot acquire lock")
+
 		|| Cause.to_lowercase().contains("lock")
 }
 
 /// Retry a store operation that fails only because another process holds the
 /// store lock, with bounded exponential backoff (8 attempts, ≈15 s total).
 fn Retry<T>(Op:impl Fn() -> Result<T, String>) -> Result<T, String> {
+
 	let mut Delay = 100u64;
 
 	let mut Attempt = 0usize;
@@ -67,6 +71,7 @@ fn Retry<T>(Op:impl Fn() -> Result<T, String>) -> Result<T, String> {
 /// cannot run or exits non-zero, publishing fails, or the producer edge cannot
 /// be recorded.
 pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
+
 	// Sky consumes the Route record, not a raw variant name: `Route_Env` maps
 	// `--Variant` to `LandRoute` (and the canonical `Variant` for a shell
 	// name), refusing unknown values naming the known shells/routes/presets
@@ -93,6 +98,7 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 
 	M!(Guard(
 		Readiness.Ready,
+
 		format!("Rest/Tree is not closed: {}", Readiness.Waiting.join(", "))
 	));
 
@@ -100,12 +106,15 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 
 	let SelfBinary = M!(Take_Some_Or(
 		std::env::current_exe().ok().map(|Each| M!(Each |> Lossy)),
+
 		Each,
+
 		String::new()
 	));
 
 	let mut Environment:Vec<(&str, &str)> = vec![
 		("NODE_OPTIONS", "--max-old-space-size=16384"),
+
 		("Increment", Increment.as_str()),
 	];
 
@@ -119,8 +128,11 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 
 	let Code = crate::Runtime::Command::Stream::Fn(
 		"pnpm",
+
 		&["exec", "astro", "build"],
+
 		&Sky,
+
 		&Environment,
 	)
 	.map_err(|Cause| format!("Sky build could not run: {Cause}"))?;
@@ -151,10 +163,15 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 
 			Store::ProducedBy::Record(
 				Store,
+
 				"Element/Sky/Target",
+
 				"Sky build",
+
 				Profile,
+
 				std::path::Path::new(&SelfBinary),
+
 				&Lock_Digest,
 			)
 			.map_err(|Cause| {
@@ -167,6 +184,7 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 
 	Ok(format!(
 		"pages	{} {} {} {}",
+
 		Published.Element, Published.Kind, Published.At, Published.Digest
 	))
 }

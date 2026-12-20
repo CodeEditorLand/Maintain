@@ -23,6 +23,7 @@
 /// Point the publishing defaults at `Source`: the push destination, and the
 /// upstream of every branch this tree publishes.
 pub fn Fn(Handle:&git2::Repository) -> bool {
+
 	let mut Settings = M!(Take_Ok_Or(Handle.config(), Found, _, return false));
 
 	let Wrote = Settings.set_str("remote.pushDefault", "Source").is_ok();
@@ -40,6 +41,7 @@ pub fn Fn(Handle:&git2::Repository) -> bool {
 			let Merge = Settings
 				.set_str(
 					&format!("branch.{}.merge", Each),
+
 					&format!("refs/heads/{}", Each),
 				)
 				.is_ok();

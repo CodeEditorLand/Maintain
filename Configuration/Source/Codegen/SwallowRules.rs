@@ -38,14 +38,18 @@ const Target:&str = "Element/Wind/Source/Generated/SwallowRules.ts";
 
 /// Render the TypeScript module text from the provider rows.
 pub fn Render(Providers:&[Store::Provider::Type]) -> String {
+
 	let Rules:Vec<String> = Store::Provider::Swallow_Rules(Providers)
 		.into_iter()
 		.map(|(Pattern, Action, Redirect)| {
 			Hosted::TS::InlineObject(&[
 				Hosted::TS::Property("pattern", &Hosted::TS::Quote(&Pattern)),
+
 				Hosted::TS::Property("action", &Hosted::TS::Quote(&Action)),
+
 				Hosted::TS::Property(
 					"redirectTo",
+
 					&Hosted::TS::Quote(&Redirect),
 				),
 			])
@@ -56,9 +60,12 @@ pub fn Render(Providers:&[Store::Provider::Type]) -> String {
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::TypeAlias(
 		"SwallowAction",
+
 		&Hosted::TS::Union(&[
 			Hosted::TS::Quote("SWALLOW"),
+
 			Hosted::TS::Quote("PASSTHROUGH"),
+
 			Hosted::TS::Quote("DISCARD"),
 		]),
 	)));
@@ -67,9 +74,12 @@ pub fn Render(Providers:&[Store::Provider::Type]) -> String {
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::Interface(
 		"SwallowRule",
+
 		&[
 			Hosted::TS::Field("pattern", "string", false),
+
 			Hosted::TS::Field("action", "SwallowAction", false),
+
 			Hosted::TS::Field("redirectTo", "string", false),
 		],
 	)));
@@ -78,7 +88,9 @@ pub fn Render(Providers:&[Store::Provider::Type]) -> String {
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
 		"Rules",
+
 		None,
+
 		&Hosted::TS::Array(&Rules),
 	)));
 
@@ -92,6 +104,7 @@ pub fn Render(Providers:&[Store::Provider::Type]) -> String {
 /// Returns `Enum::Manifest` when the store cannot be read, a provider fails
 /// validation, or the target cannot be written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
+
 	let StorePath = LandRoot.join("Target").join("Knowledge.redb");
 
 	let Providers = Store::Provider::Read(&StorePath).map_err(|Why| {

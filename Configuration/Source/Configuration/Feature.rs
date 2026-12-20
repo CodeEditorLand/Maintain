@@ -29,6 +29,7 @@ use serde::Deserialize;
 /// One declared feature flag.
 #[derive(Debug, Deserialize, Clone)]
 pub struct Struct {
+
 	/// The prose that describes the feature.
 	#[serde(rename = "description")]
 	pub Description:Option<String>,
@@ -44,6 +45,7 @@ pub struct Struct {
 
 /// Maps a feature map to `FEATURE_*` variables with boolean strings.
 pub fn Fn(Flags:&HashMap<String, bool>) -> HashMap<String, String> {
+
 	let mut Vars:HashMap<String, String> = HashMap::new();
 
 	for (Name, Value) in Flags {
@@ -74,11 +76,13 @@ mod Tests {
 
 		assert_eq!(
 			Environment.get("FEATURE_TAURI_IPC"),
+
 			Some(&"true".to_string())
 		);
 
 		assert_eq!(
 			Environment.get("FEATURE_WIND_SERVICES"),
+
 			Some(&"false".to_string())
 		);
 	}

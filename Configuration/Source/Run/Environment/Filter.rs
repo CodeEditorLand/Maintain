@@ -18,18 +18,30 @@ use std::collections::HashMap;
 
 /// Keep only the variables a run owns.
 pub fn Fn(Environment:&HashMap<String, String>) -> HashMap<String, String> {
+
 	let RunPrefixes = [
 		"NODE_",
+
 		"HOT_",
+
 		"WATCH",
+
 		"LIVE_",
+
 		"AIR_",
+
 		"RUST_",
+
 		"Bundle",
+
 		"Clean",
+
 		"Compile",
+
 		"Debug",
+
 		"Dependency",
+
 		"Level",
 	];
 
@@ -37,6 +49,7 @@ pub fn Fn(Environment:&HashMap<String, String>) -> HashMap<String, String> {
 		.iter()
 		.filter(|(Key, _)| {
 			super::Workbench::Names.iter().any(|Name| Key.starts_with(Name))
+
 				|| RunPrefixes.iter().any(|Prefix| Key.starts_with(Prefix))
 		})
 		.map(|(Key, Value)| (Key.clone(), Value.clone()))

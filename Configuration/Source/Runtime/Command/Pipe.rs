@@ -39,6 +39,7 @@ use crate::Runtime::{
 /// Returns `Enum::Command` when the program cannot be started, and `Enum::IO`
 /// when writing to standard input or waiting for the child fails.
 pub fn Fn(Program:&str, Args:&[&str], Cwd:&Path, Input:&str) -> Type<Struct> {
+
 	let mut Child = std::process::Command::new(Program)
 		.args(Args)
 		.current_dir(Cwd)

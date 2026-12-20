@@ -90,6 +90,7 @@ fn plan_derives_one_pending_step_per_infer_hook_in_order() {
 			"Procedure/Infer/verify",
 			"Procedure/Infer/settle",
 		],
+
 		"the plan has one step per non-retire infer hook, in port order"
 	);
 
@@ -106,6 +107,7 @@ fn plan_derives_one_pending_step_per_infer_hook_in_order() {
 /// later steps stay pending.
 #[test]
 fn run_folds_scan_to_ran_and_refuses_parse_when_rest_fails() {
+
 	let Plan = Planned();
 
 	let Fixture =
@@ -119,6 +121,7 @@ fn run_folds_scan_to_ran_and_refuses_parse_when_rest_fails() {
 		Cause.contains("Rest facts")
 			&& Cause.contains("exited")
 			&& Cause.contains("did not complete"),
+
 		"the refusal names the command and exit, got: {Cause}"
 	);
 
@@ -148,6 +151,7 @@ fn run_folds_scan_to_ran_and_refuses_parse_when_rest_fails() {
 /// Assert `parse` runs `Rest facts` and `extract` refuses without a store.
 #[test]
 fn parse_runs_rest_facts_and_extract_refuses_without_a_store() {
+
 	let Plan = Planned();
 
 	let Fixture =
@@ -159,6 +163,7 @@ fn parse_runs_rest_facts_and_extract_refuses_without_a_store() {
 
 	assert!(
 		Cause.contains("store absent"),
+
 		"the refusal names the absent store, got: {Cause}"
 	);
 
@@ -184,6 +189,7 @@ fn parse_runs_rest_facts_and_extract_refuses_without_a_store() {
 /// Assert the `scan` handler refuses a root with no upstream checkout.
 #[test]
 fn scan_refuses_an_absent_upstream_root() {
+
 	let Root = std::env::temp_dir()
 		.join(format!("maintain-infer-absent-{}", std::process::id()));
 
@@ -213,6 +219,7 @@ fn scan_refuses_an_absent_upstream_root() {
 
 	assert!(
 		Cause.contains("upstream absent"),
+
 		"the refusal names the absence, got: {Cause}"
 	);
 
@@ -222,6 +229,7 @@ fn scan_refuses_an_absent_upstream_root() {
 /// Assert the `settle` handler reports the profile digest, command and gate.
 #[test]
 fn settle_handler_digests_the_profile() {
+
 	let Handler = Infer::Handler_For("settle").expect("settle handler");
 
 	let Outcome = Handler(&Context()).expect("settle names its digest");
@@ -238,6 +246,7 @@ fn settle_handler_digests_the_profile() {
 /// Assert the `verify` handler reports zero diagnostics without a store.
 #[test]
 fn verify_handler_reports_zero_diagnostics_without_a_store() {
+
 	let Handler = Infer::Handler_For("verify").expect("verify handler");
 
 	let Outcome = Handler(&Context()).expect("verify without a store");
@@ -251,6 +260,7 @@ fn verify_handler_reports_zero_diagnostics_without_a_store() {
 /// module after the store exists.
 #[test]
 fn lower_refuses_an_absent_store_and_an_absent_source() {
+
 	let Root = std::env::temp_dir()
 		.join(format!("maintain-infer-lower-{}", std::process::id()));
 
@@ -282,6 +292,7 @@ fn lower_refuses_an_absent_store_and_an_absent_source() {
 
 	assert!(
 		Cause.contains("store absent"),
+
 		"the refusal names the absent store, got: {Cause}"
 	);
 
@@ -296,6 +307,7 @@ fn lower_refuses_an_absent_store_and_an_absent_source() {
 
 	assert!(
 		Cause.contains("derive Editor plan"),
+
 		"the refusal names the derive cause, got: {Cause}"
 	);
 
@@ -306,27 +318,32 @@ fn lower_refuses_an_absent_store_and_an_absent_source() {
 /// entry, while `retire` and an unknown hook have none.
 #[test]
 fn every_infer_hook_has_a_handler_arm() {
+
 	let Source = include_str!("../Configuration/Source/Build/Infer.rs");
 
 	for Hook in Store::Procedure::Infer_Handlers {
 		assert!(
 			Source.contains(&format!("\"{Hook}\"")),
+
 			"the infer runner has a handler arm for `{Hook}`"
 		);
 
 		assert!(
 			Infer::Handler_For(Hook).is_some(),
+
 			"Handler_For resolves `{Hook}`"
 		);
 	}
 
 	assert!(
 		Infer::Handler_For("retire").is_none(),
+
 		"retire is terminal and has no handler"
 	);
 
 	assert!(
 		Infer::Handler_For("bogus").is_none(),
+
 		"an unknown hook has no handler"
 	);
 }

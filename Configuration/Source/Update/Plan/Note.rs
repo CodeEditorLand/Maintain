@@ -15,6 +15,7 @@
 /// Something a reader is owed that is not an action.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// The one line the plan prints for this note.
 	pub Text:String,
 }

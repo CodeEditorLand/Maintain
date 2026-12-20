@@ -19,6 +19,7 @@ use serde::Deserialize;
 /// The macOS signing settings.
 #[derive(Debug, Deserialize, Clone)]
 pub struct Struct {
+
 	/// The signing identity the build uses.
 	#[serde(rename = "identity")]
 	pub Identity:Option<String>,

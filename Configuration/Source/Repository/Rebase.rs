@@ -44,6 +44,7 @@ const Patch:&str = "Integration";
 
 /// How far one repository's two branches sit apart, and the commits they name.
 struct Distance {
+
 	/// Commits `Patch` carries that `Mirror` does not.
 	Ahead:usize,
 
@@ -63,6 +64,7 @@ struct Distance {
 ///
 /// Returns an error when the repository scope cannot be resolved.
 pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
+
 	let Tree = crate::Repository::Scope::Fn(Root, Whole)?;
 
 	Report::Line(Word::Branch, &[Patch, "onto", Mirror]);
@@ -82,8 +84,11 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	for Each in &Tree {
 		let Handle = M!(Take_Ok_Or(
 			git2::Repository::open(&Each.Path),
+
 			Found,
+
 			_,
+
 			continue
 		));
 
@@ -98,7 +103,9 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 			Report::Warn(
 				&Each.Path.display().to_string(),
+
 				Word::Branch,
+
 				&format!("no {} branch to bring it up to", Mirror),
 			);
 
@@ -118,10 +125,14 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 			Report::Detail(
 				Word::Branch,
+
 				&[
 					&Each.Name,
+
 					Patch,
+
 					&format!("fast-forward {} commit(s)", Distance.Behind),
+
 					crate::Runtime::Report::Phase::Fn(
 						DryRun, "planned", "done",
 					),
@@ -140,7 +151,9 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 					Report::Warn(
 						&Each.Path.display().to_string(),
+
 						Word::Branch,
+
 						&Why,
 					);
 				},
@@ -153,10 +166,14 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 		Report::Detail(
 			Word::Branch,
+
 			&[
 				&Each.Name,
+
 				Patch,
+
 				&format!("replay {} commit(s) onto {}", Distance.Ahead, Mirror),
+
 				crate::Runtime::Report::Phase::Fn(DryRun, "planned", "done"),
 			],
 		);
@@ -173,7 +190,9 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 				Report::Warn(
 					&Each.Path.display().to_string(),
+
 					Word::Branch,
+
 					&Why,
 				);
 			},
@@ -182,22 +201,36 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 	Report::Detail(
 		Word::Done,
+
 		&[
 			&Moved.to_string(),
+
 			crate::Runtime::Report::Phase::Fn(
 				DryRun,
+
 				"to fast-forward",
+
 				"fast-forwarded",
 			),
+
 			&Replayed.to_string(),
+
 			crate::Runtime::Report::Phase::Fn(DryRun, "to replay", "replayed"),
+
 			&Already.to_string(),
+
 			"already",
+
 			&Skipped.to_string(),
+
 			"no integration",
+
 			&Missing.to_string(),
+
 			"no current",
+
 			&Failed.to_string(),
+
 			"failed",
 		],
 	);
@@ -207,6 +240,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 /// How far `Patch` sits from `Mirror`, or `None` when either is absent.
 fn Measure(Handle:&git2::Repository) -> Option<Distance> {
+
 	let Onto = Tip(Handle, Mirror)?;
 
 	let From = Tip(Handle, Patch)?;
@@ -218,6 +252,7 @@ fn Measure(Handle:&git2::Repository) -> Option<Distance> {
 
 /// The commit one local branch names.
 fn Tip(Handle:&git2::Repository, Name:&str) -> Option<git2::Oid> {
+
 	Handle
 		.find_branch(Name, git2::BranchType::Local)
 		.ok()
@@ -227,6 +262,7 @@ fn Tip(Handle:&git2::Repository, Name:&str) -> Option<git2::Oid> {
 
 /// The branch the repository's head names, or `None` when it names none.
 fn Here(Handle:&git2::Repository) -> Option<String> {
+
 	Handle
 		.head()
 		.ok()
@@ -241,6 +277,7 @@ fn Move(
 
 	Tip:git2::Oid,
 ) -> Result<(), String> {
+
 	let Standing = Here(Handle).as_deref() == Some(Patch);
 
 	if Standing {
@@ -284,6 +321,7 @@ fn Replay(
 
 	Onto:git2::Oid,
 ) -> Result<(), String> {
+
 	let Signature = M!(Handle
 		.signature()
 		.or_else(|_| git2::Signature::now("Maintain", "Maintain@Editor.Land"))
@@ -327,7 +365,9 @@ fn Replay(
 		if Index.has_conflicts() {
 			return Err(format!(
 				"{} conflicted path(s) replaying {}",
+
 				Conflicts(&Index),
+
 				&crate::Repository::Short::Fn(Commit.id())
 			));
 		}
@@ -368,6 +408,7 @@ fn Walk(
 
 	Onto:git2::Oid,
 ) -> Result<Vec<git2::Oid>, String> {
+
 	let mut Walk = M!(Handle.revwalk() |> Context("revwalk"))?;
 
 	Walk.push(From).map_err(|Cause| format!("walk {}: {}", From, Cause))?;
@@ -383,6 +424,7 @@ fn Walk(
 
 /// The tree with no entries, for a commit that has no parent.
 fn Empty(Handle:&git2::Repository) -> Result<git2::Tree<'_>, String> {
+
 	let Written = M!(Handle
 		.treebuilder(None)
 		.and_then(|Builder| Builder.write())
@@ -393,6 +435,7 @@ fn Empty(Handle:&git2::Repository) -> Result<git2::Tree<'_>, String> {
 
 /// Whether the work tree has any change other than an untracked path.
 fn Dirty(Target:&crate::Repository::Struct) -> Type<bool> {
+
 	let Changes = crate::Repository::Status::Fn(Target)?;
 
 	Ok(Changes.iter().any(|Each| {
@@ -402,5 +445,6 @@ fn Dirty(Target:&crate::Repository::Struct) -> Type<bool> {
 
 /// How many paths the index reports as conflicted.
 fn Conflicts(Index:&git2::Index) -> usize {
+
 	Index.conflicts().map(|Each| Each.flatten().count()).unwrap_or(0)
 }

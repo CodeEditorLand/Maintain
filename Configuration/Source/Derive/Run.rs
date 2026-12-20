@@ -32,6 +32,7 @@
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
+
 use serde::Serialize;
 
 use super::Editor::{
@@ -69,6 +70,7 @@ pub fn Fn(
 
 	DryRun:bool,
 ) -> crate::Runtime::Error::Result::Type<()> {
+
 	let SourcePath = Resolve(LandRoot, Source);
 
 	let OutPath = Resolve(LandRoot, Out);
@@ -76,6 +78,7 @@ pub fn Fn(
 	let Text = std::fs::read_to_string(&SourcePath).map_err(|Error| {
 		crate::Runtime::Error::Enum::Refused(format!(
 			"Derive: cannot read `{}`: {Error}",
+
 			SourcePath.display()
 		))
 	})?;
@@ -120,6 +123,7 @@ pub fn Fn(
 		let Text = std::fs::read_to_string(&Path).map_err(|Error| {
 			crate::Runtime::Error::Enum::Refused(format!(
 				"Derive: cannot read `{}`: {Error}",
+
 				Path.display()
 			))
 		})?;
@@ -144,6 +148,7 @@ pub fn Fn(
 		.map_err(|Errors| {
 			crate::Runtime::Error::Enum::Refused(format!(
 				"Derive: {Identity} did not parse:\n{}",
+
 				Errors.join("\n")
 			))
 		})?;
@@ -177,6 +182,7 @@ pub fn Fn(
 	.map_err(|Errors| {
 		crate::Runtime::Error::Enum::Refused(format!(
 			"Derive: {Identity} did not parse:\n{}",
+
 			Errors.join("\n")
 		))
 	})?;
@@ -229,9 +235,13 @@ pub fn Fn(
 
 	println!(
 		"{Type} \\ {Identity} \\ {} symbol \\ {} realised \\ {} refused \\ {} bytes",
+
 		Projection.Diagnostic.Symbol,
+
 		Projection.Diagnostic.Supported,
+
 		Projection.Diagnostic.Unsupported,
+
 		Projection.Source.Bytes,
 	);
 
@@ -240,9 +250,13 @@ pub fn Fn(
 			"  fingerprint \\ {} \\ source {:016x} \\ behaviour {:016x} \\ \
 			 contract {:016x} \\ documentation {:016x}",
 			Each.Name,
+
 			Each.Fingerprint.Source,
+
 			Each.Fingerprint.Behaviour,
+
 			Each.Fingerprint.Contract,
+
 			Each.Fingerprint.Documentation,
 		);
 	}
@@ -256,6 +270,7 @@ pub fn Fn(
 	// and a build file read alike.
 	let mut Serializer = serde_json::Serializer::with_formatter(
 		Vec::new(),
+
 		serde_json::ser::PrettyFormatter::with_indent(b"\t"),
 	);
 
@@ -290,6 +305,7 @@ pub fn Fn(
 					std::fs::create_dir_all(Parent).map_err(|Error| {
 						crate::Runtime::Error::Enum::Refused(format!(
 							"Derive: cannot create `{}`: {Error}",
+
 							Parent.display()
 						))
 					})?;
@@ -303,6 +319,7 @@ pub fn Fn(
 				.map_err(|Error| {
 					crate::Runtime::Error::Enum::Refused(format!(
 						"Derive: cannot write `{}`: {Error}",
+
 						OutPath.display()
 					))
 				})?;
@@ -316,6 +333,7 @@ pub fn Fn(
 
 /// The path a caller wrote, resolved against the Land root.
 fn Resolve(LandRoot:&Path, Written:&str) -> PathBuf {
+
 	let Candidate = Path::new(Written);
 
 	match Candidate.is_absolute() {
@@ -338,6 +356,7 @@ fn Imported(
 
 	Text:&str,
 ) -> crate::Runtime::Error::Result::Type<Vec<String>> {
+
 	let Identity = Record(LandRoot, Source);
 
 	let Dir = Source.parent().unwrap_or(LandRoot);
@@ -347,6 +366,7 @@ fn Imported(
 	for Each in Extract::Import(Text, &Identity).map_err(|Errors| {
 		crate::Runtime::Error::Enum::Refused(format!(
 			"Derive: {Identity} did not parse:\n{}",
+
 			Errors.join("\n")
 		))
 	})? {
@@ -367,6 +387,7 @@ fn Imported(
 		let Declared = std::fs::read_to_string(&File).map_err(|Error| {
 			crate::Runtime::Error::Enum::Refused(format!(
 				"Derive: cannot read `{}`: {Error}",
+
 				File.display()
 			))
 		})?;
@@ -377,6 +398,7 @@ fn Imported(
 			|Errors| {
 				crate::Runtime::Error::Enum::Refused(format!(
 					"Derive: {Relative} did not parse:\n{}",
+
 					Errors.join("\n")
 				))
 			},
@@ -396,6 +418,7 @@ fn Imported(
 fn Split(
 	Written:&str,
 ) -> crate::Runtime::Error::Result::Type<(String, String)> {
+
 	match Written.rsplit_once(':') {
 		Some((Path, Type)) if !Path.is_empty() && !Type.is_empty() => {
 			Ok((Path.to_string(), Type.to_string()))
@@ -411,6 +434,7 @@ fn Split(
 
 /// The repository-relative path a projection records.
 fn Record(LandRoot:&Path, Source:&Path) -> String {
+
 	match Source.strip_prefix(LandRoot) {
 		Ok(Relative) => Relative.display().to_string(),
 
@@ -425,6 +449,7 @@ fn Record(LandRoot:&Path, Source:&Path) -> String {
 /// fails the consumer's build for a reason unrelated to what was asked for -
 /// which is what a module's unrelated imports produce.
 fn Closure(Primary:&[Type], Known:&[Type]) -> Vec<Type> {
+
 	let mut Needed:BBTreeSet<String> = BBTreeSet::new();
 
 	for Each in Primary {
@@ -452,6 +477,7 @@ fn Closure(Primary:&[Type], Known:&[Type]) -> Vec<Type> {
 
 /// Every type name one projected type mentions.
 fn Named(Type:&Type) -> BBTreeSet<String> {
+
 	let mut Written:Vec<String> = Vec::new();
 
 	for Each in &Type.Field {
@@ -485,6 +511,7 @@ fn Named(Type:&Type) -> BBTreeSet<String> {
 ///
 /// `Vec<Position>` needs `Position` carried exactly as a bare `Position` does.
 fn Bare(Written:&str) -> String {
+
 	let mut Each = Written.trim();
 
 	loop {
@@ -505,9 +532,12 @@ fn Bare(Written:&str) -> String {
 
 /// Collect every type one instruction constructs or names.
 fn Walk(Instruction:&Instruction, Into:&mut Vec<String>) {
+
 	match Instruction {
 		Instruction::Return { Value }
+
 		| Instruction::Let { Value, .. }
+
 		| Instruction::Assign { Value, .. } => Value_(Value, Into),
 
 		Instruction::If { Condition, Then, Otherwise } => {
@@ -536,6 +566,7 @@ fn Walk(Instruction:&Instruction, Into:&mut Vec<String>) {
 
 /// Collect every type one expression constructs or names.
 fn Value_(Expression:&Expression, Into:&mut Vec<String>) {
+
 	match Expression {
 		Expression::Construct { Type, Argument } => {
 			Into.push(Type.clone());
@@ -548,8 +579,11 @@ fn Value_(Expression:&Expression, Into:&mut Vec<String>) {
 		Expression::Member { Target, .. } => Value_(Target, Into),
 
 		Expression::Arithmetic { Left, Right, .. }
+
 		| Expression::Compare { Left, Right, .. }
+
 		| Expression::Logic { Left, Right, .. }
+
 		| Expression::Concat { Left, Right } => {
 			Value_(Left, Into);
 
@@ -557,7 +591,9 @@ fn Value_(Expression:&Expression, Into:&mut Vec<String>) {
 		},
 
 		Expression::Call { Argument, .. }
+
 		| Expression::Method { Argument, .. }
+
 		| Expression::Intrinsic { Argument, .. } => {
 			for Each in Argument {
 				Value_(Each, Into);
@@ -565,9 +601,13 @@ fn Value_(Expression:&Expression, Into:&mut Vec<String>) {
 		},
 
 		Expression::Int32Coerce { Value }
+
 		| Expression::Not { Value }
+
 		| Expression::IsNone { Value }
+
 		| Expression::Some { Value }
+
 		| Expression::Narrowed { Value, .. } => Value_(Value, Into),
 
 		Expression::Length { Target } => Value_(Target, Into),
@@ -595,6 +635,7 @@ fn Value_(Expression:&Expression, Into:&mut Vec<String>) {
 /// A digest rather than a cryptographic hash, deliberately: this is an identity
 /// for change detection inside one build, not a security boundary.
 fn Digest(Bytes:&[u8]) -> u64 {
+
 	let mut Hash:u64 = 0xCBF2_9CE4_8422_2325;
 
 	for Each in Bytes {
@@ -612,6 +653,7 @@ fn Digest(Bytes:&[u8]) -> u64 {
 /// token, so a line beginning with `*` is never mistaken for documentation
 /// and a `//` inside a string or block comment is never read as a comment.
 fn Comments(Text:&str) -> String {
+
 	let Parsed = syntax::SourceFile::parse(Text, syntax::Edition::Edition2024);
 
 	let Tree = Parsed.syntax_node();
@@ -645,6 +687,7 @@ fn Comments(Text:&str) -> String {
 
 /// Whether only whitespace precedes a position on its line.
 fn Own_Line(Source:&str, At:usize) -> bool {
+
 	let Head = Source.get(..At).unwrap_or("");
 
 	match Head.rfind('\n') {
@@ -659,6 +702,7 @@ fn Own_Line(Source:&str, At:usize) -> bool {
 /// Spans are zeroed first: moving a member down a file changes where it sits,
 /// not what it does, and a consumer must not rebuild for that.
 fn Behaviour(Type:&[Type]) -> u64 {
+
 	let mut Quiet = Type.to_vec();
 
 	for Each in &mut Quiet {
@@ -678,6 +722,7 @@ fn Behaviour(Type:&[Type]) -> u64 {
 
 /// The digest of what the projection declares, with bodies excluded.
 fn Contract(Type:&[Type]) -> u64 {
+
 	let mut Written = Hosted::Text::Builder::New();
 
 	for Each in Type {

@@ -31,13 +31,16 @@
 use std::{fs, path::Path};
 
 use oxc_codegen::Codegen;
+
 use oxc_parser::Parser;
+
 use oxc_span::SourceType;
 
 use crate::Runtime::Error::{Enum, Result::Type};
 
 /// Render a TypeScript object table mirroring a Rust registry.
 pub fn Render(Source:&str, Rows:&[(String, String)], Tail:&str) -> String {
+
 	let Members:Vec<String> = Rows
 		.iter()
 		.map(|(Name, Value)| {
@@ -56,6 +59,7 @@ pub fn Render(Source:&str, Rows:&[(String, String)], Tail:&str) -> String {
 
 	Out.Line(&Hosted::TS::ExportDefault(&format!(
 		"{} as const satisfies {Tail}",
+
 		Hosted::TS::Object_Spaced(&Members)
 	)));
 
@@ -70,6 +74,7 @@ pub fn Render(Source:&str, Rows:&[(String, String)], Tail:&str) -> String {
 /// Returns `Enum::Manifest` naming `Label` and the parser diagnostics when the
 /// emitted TypeScript does not parse.
 pub fn Validate(Label:&str, Text:&str) -> Type<String> {
+
 	let Allocator = oxc_allocator::Allocator::default();
 
 	let Parsed = Parser::new(&Allocator, Text, SourceType::ts()).parse();
@@ -100,6 +105,7 @@ pub fn Validate(Label:&str, Text:&str) -> Type<String> {
 ///
 /// Returns `Enum::IO` when the path exists but cannot be read.
 pub fn Differs(At:&Path, Bytes:&[u8], Producer:&str) -> Type<bool> {
+
 	let Existing = M!(Take_Ok(fs::read(At), Existing, Cause, {
 		match Cause.kind() {
 			std::io::ErrorKind::NotFound => Vec::new(),
@@ -121,6 +127,7 @@ pub fn Differs(At:&Path, Bytes:&[u8], Producer:&str) -> Type<bool> {
 ///
 /// Returns `Enum::IO` when the file cannot be written.
 pub fn Write(At:&Path, Content:&str, Producer:&str) -> Type<bool> {
+
 	let Final = super::Eliminated::Fn(At, Content, Producer)?;
 
 	Hosted::File::Write_Changed(At, &Final)

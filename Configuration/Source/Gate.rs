@@ -34,6 +34,7 @@ pub mod Shell;
 /// One named gate result.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Outcome {
+
 	/// The check name.
 	pub Name:String,
 
@@ -45,6 +46,7 @@ pub struct Outcome {
 }
 
 impl Outcome {
+
 	/// Build one outcome from a result.
 	pub fn New(Name:&str, Result:Result<(), String>) -> Self {
 		match Result {
@@ -67,18 +69,21 @@ impl Outcome {
 
 /// Run every shared-model gate.
 pub fn Fn() -> Vec<Outcome> {
+
 	let mut Out = Vec::new();
 
 	Out.push(Outcome::New("Catalogue", Composite::Catalogue::Validate()));
 
 	Out.push(Outcome::New(
 		"CatalogueCount",
+
 		match Composite::Catalogue::Count() == 48 {
 			true => Ok(()),
 
 			false => {
 				Err(format!(
 					"catalogue has {} addresses, expected 48",
+
 					Composite::Catalogue::Count()
 				))
 			},
@@ -87,6 +92,7 @@ pub fn Fn() -> Vec<Outcome> {
 
 	Out.push(Outcome::New(
 		"AssemblyDeclaration",
+
 		Assembly::Declaration().Check(),
 	));
 
@@ -139,6 +145,7 @@ pub fn Fn() -> Vec<Outcome> {
 
 /// Parse one `Factory::Local` table from source and require one entry.
 fn Factory_Local() -> Result<(), String> {
+
 	let Source = r#"
 		L! {
 			local M
@@ -157,6 +164,7 @@ fn Factory_Local() -> Result<(), String> {
 
 /// Require empty cfg inputs to produce no emitted flags.
 fn Store_Emit() -> Result<(), String> {
+
 	match Store::Emit::Cfg_Flags_From(&[], &[]).is_empty() {
 		true => Ok(()),
 
@@ -166,6 +174,7 @@ fn Store_Emit() -> Result<(), String> {
 
 /// Round-trip two cfg flags through `Check_Text` and `Parse_Check`.
 fn Cfg_Check_Lines() -> Result<(), String> {
+
 	let mut Set = Compositional::Cfg::Cfg::New();
 
 	Set.Flag("alpha").Flag("beta");
@@ -182,6 +191,7 @@ fn Cfg_Check_Lines() -> Result<(), String> {
 /// Round-trip the assembly declaration through text and require equal
 /// normalised form and digest.
 fn Assembly_Round_Trip() -> Result<(), String> {
+
 	let Declaration = Assembly::Declaration();
 
 	let Text = Declaration.Normalise().Text();
@@ -190,7 +200,9 @@ fn Assembly_Round_Trip() -> Result<(), String> {
 		.ok_or_else(|| String::from("assembly text did not parse"))?;
 
 	match Parsed == Declaration.Normalise()
+
 		&& Parsed.Digest() == Declaration.Digest()
+
 	{
 		true => Ok(()),
 
@@ -200,6 +212,7 @@ fn Assembly_Round_Trip() -> Result<(), String> {
 
 /// Require `Evidential::Error_Line` to format the tab-separated error line.
 fn Report_Error_Line() -> Result<(), String> {
+
 	let Line = Evidential::Error_Line("E1", "gate-fail", "gate", "detail");
 
 	match Line == "error	E1	gate-fail	gate	detail" {
@@ -211,6 +224,7 @@ fn Report_Error_Line() -> Result<(), String> {
 
 /// Parse one `Error` and one `Flag` declaration and require two rows.
 fn Declarations() -> Result<(), String> {
+
 	let Source = r#"
 		Declare! { Error Gate { Code: "Land.Maintain.Gate.Pass", Message: "gate passes" } }
 		Declare! { Flag Gate { Value: "on" } }
@@ -228,15 +242,19 @@ fn Declarations() -> Result<(), String> {
 /// Round-trip a folded graph through text, validate it, and check closure,
 /// subgraph and merge.
 fn Connective_Round_Trip() -> Result<(), String> {
+
 	let Assembly = Compositional::Graph::Node::Assembly("Gate".to_string());
 
 	let Material = Compositional::Graph::Node::Material("Check".to_string());
 
 	let Graph = Graph_Type::Fold(
 		vec![Assembly.clone(), Material.clone()],
+
 		vec![Compositional::Graph::Connection::New(
 			Assembly.clone(),
+
 			Compositional::Graph::Edge::Uses,
+
 			Material.clone(),
 		)],
 	)
@@ -248,6 +266,7 @@ fn Connective_Round_Trip() -> Result<(), String> {
 
 	M!(Guard(
 		Parsed.Check_Digest(),
+
 		String::from("parsed graph digest does not match")
 	));
 
@@ -260,6 +279,7 @@ fn Connective_Round_Trip() -> Result<(), String> {
 		.map_err(|Why| Why.Text())?
 		.Nodes
 		.len()
+
 		!= 1
 	{
 		return Err(String::from("subgraph kept the wrong nodes"));
@@ -276,15 +296,22 @@ fn Connective_Round_Trip() -> Result<(), String> {
 
 /// Round-trip a cell through text and require equal value and digest.
 fn Cell_Round_Trip() -> Result<(), String> {
+
 	let Cell = Compositional::Graph::Cell::New(
 		"gate".to_string(),
+
 		vec![Compositional::Graph::Port::New(
 			"in",
+
 			Compositional::Graph::Port_Direction::In,
+
 			Compositional::Graph::Port_Kind::Token,
 		)],
+
 		vec![Compositional::Graph::Attribute::New("k", "v")],
+
 		String::new(),
+
 		String::new(),
 	);
 
@@ -302,11 +329,14 @@ fn Cell_Round_Trip() -> Result<(), String> {
 
 /// Build a completed activation receipt and require it to pass its checks.
 fn Activation_Round_Trip() -> Result<(), String> {
+
 	let Activation = Operational::Activation::Activation::New(
 		Operational::Activation::Cue::New(
 			"gate.cell",
+
 			Operational::Activation::Machine::Build,
 		),
+
 		Operational::Activation::Guard::New("allowed", true),
 	);
 
@@ -318,7 +348,9 @@ fn Activation_Round_Trip() -> Result<(), String> {
 
 	let Receipt = Operational::Activation::Receipt::New(
 		Attempt,
+
 		Operational::Activation::Outcome::Completed,
+
 		"digest",
 	);
 
@@ -333,6 +365,7 @@ fn Activation_Round_Trip() -> Result<(), String> {
 
 /// Round-trip a build record through text and require equal text and digest.
 fn Build_Round_Trip() -> Result<(), String> {
+
 	let mut Build = Compositional::Build::Build::New();
 
 	Build
@@ -358,6 +391,7 @@ fn Build_Round_Trip() -> Result<(), String> {
 
 /// Check coordinate join, delta reverse, seal verify and level depth.
 fn Composite_Pure() -> Result<(), String> {
+
 	let Coordinate = Composite::Coordinate::Coordinate::Parse("Core/Seal");
 
 	Coordinate.Validate()?;
@@ -367,7 +401,9 @@ fn Composite_Pure() -> Result<(), String> {
 	}
 
 	if Composite::Delta::Delta::Added(1).Reverse()
+
 		!= Composite::Delta::Delta::Removed(1)
+
 	{
 		return Err(String::from("delta reverse is wrong"));
 	}
@@ -376,6 +412,7 @@ fn Composite_Pure() -> Result<(), String> {
 
 	M!(Guard(
 		Composite::Seal::Verify("gate", &Digest),
+
 		String::from("seal verify failed")
 	));
 
@@ -388,6 +425,7 @@ fn Composite_Pure() -> Result<(), String> {
 
 /// Round-trip every `Evidential::Word` and validate message text, code and id.
 fn Report_Words() -> Result<(), String> {
+
 	for Each in Evidential::Word::All() {
 		if Evidential::Word::Parse(Each.Name()) != Some(Each) {
 			return Err(format!("word `{}` did not round-trip", Each.Name()));
@@ -403,12 +441,14 @@ fn Report_Words() -> Result<(), String> {
 
 /// Check span arithmetic and a `Pulse::Watch` match.
 fn Pulse_Watch_Span() -> Result<(), String> {
+
 	let One = Pulse::Span::New("gate", 1, 5);
 
 	let Two = Pulse::Span::New("gate2", 4, 8);
 
 	M!(Guard(
 		One.Live() && One.Ticks() == 4 && One.Overlaps(&Two),
+
 		String::from("span arithmetic is wrong")
 	));
 
@@ -429,8 +469,11 @@ fn Pulse_Watch_Span() -> Result<(), String> {
 
 /// Require the store digest of a string to equal the backplane digest.
 fn Store_Digest() -> Result<(), String> {
+
 	match Projective::File::Digest_Of("gate")
+
 		== Compositional::Graph::Digest_Of("gate")
+
 	{
 		true => Ok(()),
 
@@ -442,6 +485,7 @@ fn Store_Digest() -> Result<(), String> {
 
 /// Parse one error declaration and require one row.
 fn Error_Declarations() -> Result<(), String> {
+
 	let Source = r#"
 		Declare! { Error Gate { Code: "Land.Maintain.Gate.Pass", Message: "gate passes" } }
 	"#;
@@ -459,6 +503,7 @@ fn Error_Declarations() -> Result<(), String> {
 
 /// Round-trip a cfg set through validation, text and parse.
 fn Cfg_Round_Trip() -> Result<(), String> {
+
 	let mut Set = Compositional::Cfg::Cfg::New();
 
 	Set.Flag("alpha").Value("mode", "fast");
@@ -476,6 +521,7 @@ fn Cfg_Round_Trip() -> Result<(), String> {
 
 /// Check a qualified provider and require the provider list to be qualified.
 fn Provider_Qualified() -> Result<(), String> {
+
 	let Qualification =
 		Composite::Qualification::New("Notation/Seal", "gate:receipt");
 
@@ -483,8 +529,11 @@ fn Provider_Qualified() -> Result<(), String> {
 
 	let Provider = Composite::Provider::New(
 		"GateProvider",
+
 		"Notation/Seal",
+
 		"Maintain::Gate",
+
 		Qualification,
 	);
 
@@ -495,6 +544,7 @@ fn Provider_Qualified() -> Result<(), String> {
 
 /// Validate a message text, code and id.
 fn Report_Message() -> Result<(), String> {
+
 	Evidential::Message::Check("gate message is a single line")?;
 
 	Evidential::Message::Code("Land.Maintain.Gate.Pass")?;
@@ -504,6 +554,7 @@ fn Report_Message() -> Result<(), String> {
 
 /// Push three entries into a two-slot ring and require bound and drop count.
 fn Pulse_Ring() -> Result<(), String> {
+
 	let mut Ring = Pulse::Ring::New(2);
 
 	Ring.Push(Evidential::Word::Note, &["one"]);
@@ -521,16 +572,24 @@ fn Pulse_Ring() -> Result<(), String> {
 
 /// Round-trip a manifest with one record and require its check.
 fn Factory_Manifest() -> Result<(), String> {
+
 	let mut Manifest = Factory::Report::Manifest::New();
 
 	Manifest.Push(Factory::Report::Record::New(
 		Evidential::Word::Expanded,
+
 		"gate",
+
 		0,
+
 		"Source/Gate.rs:1:1",
+
 		"Out/Gate.rs:1:1",
+
 		"origin",
+
 		"in",
+
 		"out",
 	));
 
@@ -545,14 +604,19 @@ fn Factory_Manifest() -> Result<(), String> {
 
 /// Fold two nodes with one edge, validate, and require a matching digest.
 fn Connective_Fold() -> Result<(), String> {
+
 	let Graph = Graph_Type::Fold(
 		vec![
 			Compositional::Graph::Node::Assembly("Gate".to_string()),
+
 			Compositional::Graph::Node::Material("Check".to_string()),
 		],
+
 		vec![Compositional::Graph::Connection::New(
 			Compositional::Graph::Node::Assembly("Gate".to_string()),
+
 			Compositional::Graph::Edge::Uses,
+
 			Compositional::Graph::Node::Material("Check".to_string()),
 		)],
 	)

@@ -15,6 +15,7 @@ use std::path::Path;
 
 /// The directory name a report prints for a work tree.
 pub fn Fn(At:&Path) -> String {
+
 	At.file_name()
 		.map(|Part| Part.to_string_lossy().into_owned())
 		.unwrap_or_else(|| At.display().to_string())

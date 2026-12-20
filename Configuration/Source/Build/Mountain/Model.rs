@@ -59,6 +59,7 @@ const TrackModel_Header_Text:&str = include_str!("TrackModel.md");
 pub(super) fn EmitEditorModel(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
+
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 
 	Directives.Watch(&Knowledge.to_string_lossy());
@@ -121,9 +122,12 @@ pub(super) fn EmitEditorModel(
 pub(super) fn VerifyProtocolAuthority(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
+
 	Constructive::Emit::Verify_Protocol_Authority(
 		Directives,
+
 		std::path::Path::new("Proto/Vine.proto"),
+
 		std::path::Path::new("../Vine/Proto/Vine.proto"),
 	)
 	.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
@@ -139,6 +143,7 @@ pub(super) fn VerifyProtocolAuthority(
 pub(super) fn EmitTrackModel(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
+
 	Directives
 		.Watch("Configuration/Source/Track/Effect/CreateEffectForRequest.rs");
 
@@ -179,6 +184,7 @@ pub(super) fn EmitTrackModel(
 /// Returns an error naming the waiting artefacts when a claim is not ready;
 /// an absent store skips the check.
 pub(super) fn VerifyClaims() -> Result<(), Box<dyn std::error::Error>> {
+
 	Constructive::Emit::Verify_Claims(std::path::Path::new(
 		"../../Target/Knowledge.redb",
 	))

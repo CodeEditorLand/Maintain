@@ -28,6 +28,7 @@ pub const Schema:&str = "Land.Knowledge.Artefact/0";
 /// One artefact, as its producer declared it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Type {
+
 	/// The record schema this module writes.
 	pub Schema:String,
 
@@ -52,6 +53,7 @@ pub struct Type {
 }
 
 impl Type {
+
 	/// The store key: one artefact per element and kind.
 	pub fn Key(&self) -> String { format!("{}/{}", self.Element, self.Kind) }
 }

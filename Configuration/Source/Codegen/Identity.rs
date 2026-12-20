@@ -42,6 +42,7 @@ const Producer:&str = "Maintain Codegen Identity";
 /// The typed identity constants a product document yields.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// The short display name.
 	pub NameShort:String,
 
@@ -97,9 +98,13 @@ const Types:&str = "Element/Sky/Source/Function/Generated/ProductIdentity.ts";
 /// The five files every Element reads at run time.
 const Destination:[&str; 5] = [
 	"Element/Mountain/Target/release/product.json",
+
 	"Element/Mountain/Target/debug/product.json",
+
 	"Element/Sky/Target/product.json",
+
 	"Target/release/product.json",
+
 	"Target/debug/product.json",
 ];
 
@@ -110,6 +115,7 @@ const Destination:[&str; 5] = [
 /// Returns `Enum::IO` on a read or write failure and `Enum::Manifest` when
 /// `product.json` is not an object or a required field is missing.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
+
 	let Document = Product::Read::Fn(LandRoot)?;
 
 	let Resolved = Resolve(&Document.Data)?;
@@ -158,6 +164,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 /// Resolve the typed identity from one product document.
 fn Resolve(Data:&serde_json::Value) -> Type<Struct> {
+
 	let Object = M!(Take_Some_Or(Data.as_object(), Object, {
 		return Err(Enum::Manifest(
 			"product.json is not an object".to_string(),
@@ -190,12 +197,14 @@ fn Required(
 
 	Key:&str,
 ) -> Type<String> {
+
 	match Object.get(Key) {
 		Some(serde_json::Value::String(Value)) => Ok(Value.clone()),
 
 		_ => {
 			Err(Enum::Manifest(format!(
 				"product.json: `{}` is missing or not a string",
+
 				Key
 			)))
 		},
@@ -208,6 +217,7 @@ fn Optional(
 
 	Key:&str,
 ) -> Option<String> {
+
 	match Object.get(Key) {
 		Some(serde_json::Value::String(Value)) => Some(Value.clone()),
 
@@ -217,16 +227,24 @@ fn Optional(
 
 /// Render the typed constants from one resolved identity.
 fn Render(Identity:&Struct) -> Type<String> {
+
 	let mut Out = Hosted::Text::Builder::New();
 
 	for Line in [
 		"Single source of truth: Element/Sky/Public/product.json",
+
 		"",
+
 		"Every TypeScript consumer imports these constants instead of",
+
 		"hardcoding identity strings. Build-time consumer:",
+
 		"  - Wind's ResolveConfiguration.ts (runtime fetch from /product.json)",
+
 		"  - Output plugins that need to reference product identity",
+
 		"  - Cocoon's extension host init data",
+
 		"",
 	] {
 		Out.Line(&Hosted::TS::Comment(Line));
@@ -236,37 +254,49 @@ fn Render(Identity:&Struct) -> Type<String> {
 
 	Out.Text(&Constant(
 		"Short display name (e.g. \"FIDDEE\")",
+
 		"ProductNameShort",
+
 		&Identity.NameShort,
 	)?);
 
 	Out.Text(&Constant(
 		"Long display name (e.g. \"FIDDEE\")",
+
 		"ProductNameLong",
+
 		&Identity.NameLong,
 	)?);
 
 	Out.Text(&Constant(
 		"Filesystem-safe app name (e.g. \"fiddee\")",
+
 		"ProductApplicationName",
+
 		&Identity.ApplicationName,
 	)?);
 
 	Out.Text(&Constant(
 		"User data folder name (e.g. \".fiddee\")",
+
 		"ProductDataFolderName",
+
 		&Identity.DataFolderName,
 	)?);
 
 	Out.Text(&Constant(
 		"Semver version string (e.g. \"1.118.0\")",
+
 		"ProductVersion",
+
 		&Identity.Version,
 	)?);
 
 	Out.Text(&Constant(
 		"Build commit hash (e.g. \"dev\" or a SHA)",
+
 		"ProductCommit",
+
 		&Identity.Commit,
 	)?);
 
@@ -274,7 +304,9 @@ fn Render(Identity:&Struct) -> Type<String> {
 		Some(Quality) => {
 			Out.Text(&Constant(
 				"Release quality (\"stable\" | \"insider\" | \"development\")",
+
 				"ProductQuality",
+
 				Quality,
 			)?);
 		},
@@ -284,13 +316,17 @@ fn Render(Identity:&Struct) -> Type<String> {
 
 	Out.Text(&Constant(
 		"URL protocol scheme (e.g. \"fiddee\")",
+
 		"ProductUrlProtocol",
+
 		&Identity.URLProtocol,
 	)?);
 
 	Out.Text(&Constant(
 		"Server application name (e.g. \"fiddee-server\")",
+
 		"ProductServerApplicationName",
+
 		&Identity.ServerApplicationName,
 	)?);
 
@@ -298,7 +334,9 @@ fn Render(Identity:&Struct) -> Type<String> {
 		Some(Embedder) => {
 			Out.Text(&Constant(
 				"Embedder identifier (e.g. \"fiddee-desktop\")",
+
 				"ProductEmbedderIdentifier",
+
 				Embedder,
 			)?);
 		},
@@ -310,7 +348,9 @@ fn Render(Identity:&Struct) -> Type<String> {
 		Some(Bundle) => {
 			Out.Text(&Constant(
 				"macOS bundle identifier (e.g. \"fiddee.editor\")",
+
 				"ProductDarwinBundleIdentifier",
+
 				Bundle,
 			)?);
 		},
@@ -330,7 +370,9 @@ fn Render(Identity:&Struct) -> Type<String> {
 		Some(Report) => {
 			Out.Text(&Constant(
 				"Issue reporting URL",
+
 				"ProductReportIssueUrl",
+
 				Report,
 			)?);
 		},
@@ -342,7 +384,9 @@ fn Render(Identity:&Struct) -> Type<String> {
 		Some(Server) => {
 			Out.Text(&Constant(
 				"Server data folder name (e.g. \".land-server\")",
+
 				"ProductServerDataFolderName",
+
 				Server,
 			)?);
 		},
@@ -354,8 +398,11 @@ fn Render(Identity:&Struct) -> Type<String> {
 		Some(Gallery) => {
 			Out.Text(&Documented(
 				"Extension gallery configuration",
+
 				"ProductExtensionsGallery",
+
 				None,
+
 				&format!("{} as const", Pretty(Gallery)?),
 			));
 		},
@@ -365,8 +412,11 @@ fn Render(Identity:&Struct) -> Type<String> {
 
 	Out.Text(&Documented(
 		"Complete product configuration object",
+
 		"ProductConfiguration",
+
 		None,
+
 		&format!("{} as const", Pretty(&Identity.Configuration)?),
 	));
 
@@ -377,6 +427,7 @@ fn Render(Identity:&Struct) -> Type<String> {
 
 /// One typed string constant, with its comment and its blank lines.
 fn Constant(Comment:&str, Name:&str, Value:&str) -> Type<String> {
+
 	Ok(Documented(Comment, Name, Some("string"), &Hosted::TS::Quote(Value)))
 }
 
@@ -390,6 +441,7 @@ fn Documented(
 
 	Value:&str,
 ) -> String {
+
 	let mut Out = Hosted::Text::Builder::New();
 
 	Out.Line(&Hosted::TS::Doc(Comment));
@@ -405,22 +457,26 @@ fn Documented(
 
 /// One JSON value in the crate's two-space form.
 fn Pretty(Value:&serde_json::Value) -> Type<String> {
+
 	serde_json::to_string_pretty(Value)
 		.map_err(|Cause| Enum::Manifest(Cause.to_string()))
 }
 
 /// Whether the bytes on disk differ from the bytes a run would write.
 fn Differs(At:&Path, Bytes:&[u8]) -> Type<bool> {
+
 	super::Table::Differs(At, Bytes, Producer)
 }
 
 /// Write one text file, and report whether it changed.
 fn Write(At:&Path, Content:&str) -> Type<bool> {
+
 	super::Table::Write(At, Content, Producer)
 }
 
 /// Copy one file, and report whether it changed.
 fn Copy(From:&Path, To:&Path) -> Type<bool> {
+
 	let Bytes = fs::read(From)?;
 
 	Hosted::File::Write_Changed_Bytes(To, &Bytes)

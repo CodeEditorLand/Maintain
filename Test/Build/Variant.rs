@@ -80,6 +80,7 @@ fn RouteTableMatchesSkyShellTable() {
 
 #[test]
 fn CanonicalRouteAcceptsIdsAndPresets() {
+
 	assert_eq!(Canonical_Route("R30").as_deref(), Some("R30"));
 
 	assert_eq!(Canonical_Route("r5").as_deref(), Some("R5"));
@@ -103,6 +104,7 @@ fn CanonicalRouteAcceptsIdsAndPresets() {
 
 #[test]
 fn RouteEnvAcceptsRouteIdsAndPresets() {
+
 	let Route = Route_Env("R30").expect("R30 resolves");
 
 	assert_eq!(Route, vec![("LandRoute", "R30".to_string())]);
@@ -122,12 +124,15 @@ fn RouteEnvAcceptsRouteIdsAndPresets() {
 
 #[test]
 fn RouteEnvMapsShellsToLandRouteAndCanonicalVariant() {
+
 	let Mountain = Route_Env("mountain").expect("mountain resolves");
 
 	assert_eq!(
 		Mountain,
+
 		vec![
 			("LandRoute", "R3".to_string()),
+
 			("Variant", "Mountain".to_string()),
 		]
 	);
@@ -136,8 +141,10 @@ fn RouteEnvMapsShellsToLandRouteAndCanonicalVariant() {
 
 	assert_eq!(
 		Bundled,
+
 		vec![
 			("LandRoute", "R30".to_string()),
+
 			("Variant", "Bundled/Workbench".to_string()),
 		]
 	);
@@ -146,8 +153,10 @@ fn RouteEnvMapsShellsToLandRouteAndCanonicalVariant() {
 
 	assert_eq!(
 		Browser,
+
 		vec![
 			("LandRoute", "R1".to_string()),
+
 			("Variant", "Browser".to_string()),
 		]
 	);
@@ -155,22 +164,26 @@ fn RouteEnvMapsShellsToLandRouteAndCanonicalVariant() {
 
 #[test]
 fn RouteEnvRefusesUnknownNamingKnown() {
+
 	let Error = Route_Env("Nope").expect_err("unknown is refused");
 
 	match Error {
 		Enum::Refused(Message) => {
 			assert!(
 				Message.contains("Unknown Variant 'Nope'"),
+
 				"names the refused value: {Message}"
 			);
 
 			assert!(
 				Message.contains("routes: R1-R43"),
+
 				"names the route range: {Message}"
 			);
 
 			assert!(
 				Message.contains("presets: Server"),
+
 				"names the presets: {Message}"
 			);
 		},
@@ -181,6 +194,7 @@ fn RouteEnvRefusesUnknownNamingKnown() {
 
 #[test]
 fn ApplyShellCarriesLandRoute() {
+
 	let mut Mountain = BBTreeMap::new();
 
 	Apply_Shell("Mountain", &mut Mountain);

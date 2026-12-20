@@ -25,9 +25,13 @@
 pub(crate) fn Fn<K, V>(Text:&str) -> Result<(K, V), String>
 where
 	K: std::str::FromStr,
+
 	V: std::str::FromStr,
+
 	K::Err: std::fmt::Display,
+
 	V::Err: std::fmt::Display, {
+
 	let At = Text.find('=').ok_or_else(|| {
 		format!("invalid KEY=value: no `=` found in `{Text}`")
 	})?;
@@ -36,6 +40,7 @@ where
 		Text[..At]
 			.parse()
 			.map_err(|Cause| format!("key parse error: {Cause}"))?,
+
 		Text[At + 1..]
 			.parse()
 			.map_err(|Cause| format!("value parse error: {Cause}"))?,

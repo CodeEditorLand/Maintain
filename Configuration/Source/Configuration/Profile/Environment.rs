@@ -23,6 +23,7 @@ use crate::Configuration::Struct;
 
 /// Resolve the environment variables one profile contributes.
 pub fn Fn(Config:&Struct, Name:&str) -> HashMap<String, String> {
+
 	let mut Vars:HashMap<String, String> = HashMap::new();
 
 	match &Config.Templates {

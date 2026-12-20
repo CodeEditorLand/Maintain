@@ -18,5 +18,6 @@ use crate::Runtime::Report;
 
 /// Print the start line of one run command.
 pub fn Fn(Command:&str) {
+
 	Report::Line(Word::Note, &[&format!("Starting run: {}", Command)]);
 }

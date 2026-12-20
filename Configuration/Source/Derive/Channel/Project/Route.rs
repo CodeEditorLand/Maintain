@@ -19,6 +19,7 @@ use serde::{Deserialize, Serialize};
 /// One emitted route.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// The variant the emitter names.
 	pub Variant:String,
 

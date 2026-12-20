@@ -23,6 +23,7 @@ use crate::Runtime::Report;
 
 /// Force the branch onto `Source`, reporting a refusal rather than failing.
 pub fn Fn(Handle:&git2::Repository, Name:&str) {
+
 	let RefSpec = format!("+refs/heads/{0}:refs/heads/{0}", Name);
 
 	match crate::Repository::Remote::Push::Fn(&Handle, "Source", &RefSpec) {
@@ -31,7 +32,9 @@ pub fn Fn(Handle:&git2::Repository, Name:&str) {
 		Err(Cause) => {
 			Report::Warn(
 				&Handle.path().display().to_string(),
+
 				Word::Upstream,
+
 				&Cause,
 			);
 		},

@@ -90,6 +90,7 @@ pub mod Classify {
 pub fn Fn(
 	Target:&crate::Repository::Struct,
 ) -> Type<Vec<crate::Repository::Change::Struct>> {
+
 	let Handle = crate::Repository::Handle::Fn(Target)?;
 
 	let mut Options = git2::StatusOptions::new();

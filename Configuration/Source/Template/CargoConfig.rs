@@ -34,6 +34,7 @@
 use std::path::Path;
 
 use toml_edit::{DocumentMut, Item, Table, TableLike};
+
 use topcoat::{
 	context::Cx,
 	view::{Unescaped, View, view},
@@ -47,11 +48,13 @@ const Tail:&str = include_str!("CargoConfig/Tail.toml");
 
 /// Parse a TOML source with `toml_edit`, preserving comments and ordering.
 fn Parse(Source:&str, Label:&str) -> Result<DocumentMut, String> {
+
 	Source.parse::<DocumentMut>().map_err(|Cause| format!("{Label}: {Cause}"))
 }
 
 /// Render `Hot` as a TOML fragment without a leading blank line.
 fn Hot_Text(Hot:&str) -> Result<String, String> {
+
 	if Hot.trim().is_empty() {
 		return Ok(String::new());
 	}
@@ -63,6 +66,7 @@ fn Hot_Text(Hot:&str) -> Result<String, String> {
 
 /// Compose the workspace-root document: parsed head, `Hot` tables, parsed tail.
 fn Compose(Hot:&str) -> Result<String, String> {
+
 	let HeadDocument = Parse(Head, "CargoConfig/Head.toml")?;
 
 	let TailDocument = Parse(Tail, "CargoConfig/Tail.toml")?;
@@ -86,6 +90,7 @@ fn Compose(Hot:&str) -> Result<String, String> {
 
 /// Render the composed Cargo config through Topcoat.
 pub fn Template(Text:String) -> impl View + use<> {
+
 	let cx = Cx::new();
 
 	view! {
@@ -112,6 +117,7 @@ pub fn Element(Hot:&str) -> Result<String, String> { Hot_Text(Hot) }
 
 /// Extract `[profile.dev.package.<hot>]` tables from an existing config.
 fn HotOf(Existing:&str) -> Result<Option<String>, String> {
+
 	let ExistingDocument = Parse(Existing, "existing .cargo/config.toml")?;
 
 	let Some(Packages) = ExistingDocument
@@ -121,6 +127,7 @@ fn HotOf(Existing:&str) -> Result<Option<String>, String> {
 		.and_then(Item::as_table)
 		.and_then(|Dev| Dev.get("package"))
 		.and_then(Item::as_table)
+
 	else {
 		return Ok(None);
 	};
@@ -167,6 +174,7 @@ fn HotOf(Existing:&str) -> Result<Option<String>, String> {
 /// Returns an error when a source cannot be parsed, an existing file cannot be
 /// read, or a write fails.
 pub fn Write(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
+
 	let mut Targets:Vec<(std::path::PathBuf, bool)> =
 		vec![(LandRoot.join(".cargo/config.toml"), true)];
 

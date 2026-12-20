@@ -35,6 +35,7 @@ use std::{collections::HashSet, path::Path};
 use Tabular::Table;
 
 use super::{Reader, Record, Scope};
+
 use crate::{
 	Identity::Digest,
 	Runtime::Error::{Enum, Result::Type},
@@ -42,6 +43,7 @@ use crate::{
 
 /// Whether a receipt's artifact still matches its recorded attempt.
 enum Verdict {
+
 	/// The bytes hash to the recorded attempt.
 	Match,
 
@@ -60,6 +62,7 @@ enum Verdict {
 /// decode or lacks a string field, and propagates `Reader` errors for a wrong
 /// scope or unreadable database.
 pub fn Fn(LandRoot:&Path) -> Type<Record::Reconciliation::Type> {
+
 	let PlanPath = LandRoot.join("Target/Knowledge/Plan/IPC.redb");
 
 	let ExportPath = LandRoot.join("Target/Knowledge/Export/IPC.redb");
@@ -71,6 +74,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Record::Reconciliation::Type> {
 			false => {
 				return Err(Enum::Refused(format!(
 					"{}: missing; generate the Plan and the Export first",
+
 					Each.display()
 				)));
 			},
@@ -228,6 +232,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Record::Reconciliation::Type> {
 /// Propagates `Reader` errors when the Plan database is missing, unreadable, or
 /// has the wrong scope.
 pub fn Projection(LandRoot:&Path) -> Type<String> {
+
 	let PlanPath = LandRoot.join("Target/Knowledge/Plan/IPC.redb");
 
 	let Name = PlanPath
@@ -247,6 +252,7 @@ pub fn Projection(LandRoot:&Path) -> Type<String> {
 ///
 /// The name says which family this is; the generation says which selection.
 pub fn Generation(Name:&str, Operation:&[(String, Vec<u8>)]) -> String {
+
 	let mut Sorted:Vec<(&String, &Vec<u8>)> =
 		Operation.iter().map(|(Key, Value)| (Key, Value)).collect();
 
@@ -273,6 +279,7 @@ pub fn Generation(Name:&str, Operation:&[(String, Vec<u8>)]) -> String {
 
 /// Whether a receipt's artifact still holds the bytes its attempt recorded.
 fn Verify(LandRoot:&Path, Bytes:&[u8]) -> Type<Verdict> {
+
 	let Artifact = Field(Bytes, "Artifact")?;
 
 	let Attempt = Field(Bytes, "Attempt")?;
@@ -296,6 +303,7 @@ fn Verify(LandRoot:&Path, Bytes:&[u8]) -> Type<Verdict> {
 
 /// One named field of a canonical record.
 fn Field(Bytes:&[u8], Name:&str) -> Type<String> {
+
 	let Value:serde_json::Value =
 		M!(Take_Ok(serde_json::from_slice(Bytes), Each, Each, {
 			return Err(Enum::Refused(format!(

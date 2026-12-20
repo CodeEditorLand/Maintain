@@ -42,6 +42,7 @@ use crate::Runtime::Error::{Enum, Result::Type};
 /// One Mountain route preset row.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Preset {
+
 	pub Name:String,
 
 	pub Shell:String,
@@ -58,6 +59,7 @@ pub struct Preset {
 /// One profile -> preset row.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Profile {
+
 	pub Name:String,
 
 	pub Preset:String,
@@ -66,6 +68,7 @@ pub struct Profile {
 /// One overlay -> implied preset row (`None` for tier-only overlays).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Overlay {
+
 	pub Name:String,
 
 	pub Preset:Option<String>,
@@ -74,6 +77,7 @@ pub struct Overlay {
 /// The parsed Route record tables.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Tables {
+
 	pub Presets:Vec<Preset>,
 
 	pub Profiles:Vec<Profile>,
@@ -84,6 +88,7 @@ pub struct Tables {
 /// One profile mapped onto a Route/Variant row.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Route_Row {
+
 	pub Profile:String,
 
 	pub Preset:String,
@@ -102,6 +107,7 @@ pub struct Route_Row {
 /// One overlay mapped onto a Route/Variant row (or tier-only).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Overlay_Row {
+
 	pub Overlay:String,
 
 	pub Preset:Option<String>,
@@ -117,14 +123,19 @@ pub const RECORD:&str = "Element/Mountain/Configuration/Source/Route.rs";
 /// lifted into `Route.rs` by Mountain.
 pub const EXTRA_PROFILES:[(&str, &str); 5] = [
 	("oxc-bundle", "Bundled"),
+
 	("swc-bundle", "Bundled"),
+
 	("release-server", "Server"),
+
 	("release-sidecar", "Sidecar"),
+
 	("release-minimal", "Minimal"),
 ];
 
 /// Extract the `= [ ... ];` block after a `pub const <Name>` marker.
 fn Block(Source:&str, Name:&str) -> Type<String> {
+
 	let Marker = format!("pub const {Name}:");
 
 	let At = Source.find(&Marker).ok_or_else(|| {
@@ -171,6 +182,7 @@ fn Block(Source:&str, Name:&str) -> Type<String> {
 /// Strip `//` line comments (outside string literals) so comment prose with
 /// parentheses is not read as a tuple entry.
 fn Strip_Comments(Text:&str) -> String {
+
 	let mut Out = String::new();
 
 	for Line in Text.lines() {
@@ -192,6 +204,7 @@ fn Strip_Comments(Text:&str) -> String {
 
 				b'/' if !InString
 					&& Index + 1 < Bytes.len()
+
 					&& Bytes[Index + 1] == b'/' =>
 				{
 					Cut = Index;
@@ -213,6 +226,7 @@ fn Strip_Comments(Text:&str) -> String {
 
 /// Split a table body into top-level `(...)` entries.
 fn Entries(Body:&str) -> Vec<String> {
+
 	let mut Out:Vec<String> = Vec::new();
 
 	let mut Depth:usize = 0;
@@ -248,6 +262,7 @@ fn Entries(Body:&str) -> Vec<String> {
 
 /// Extract every quoted string in order.
 fn Strings(Text:&str) -> Vec<String> {
+
 	let mut Out:Vec<String> = Vec::new();
 
 	let mut Chars = Text.chars().peekable();
@@ -287,11 +302,13 @@ fn Strings(Text:&str) -> Vec<String> {
 /// Returns `Enum::Refused` when the file is unreadable or a table is missing,
 /// unclosed or malformed.
 pub fn Tables(LandRoot:&Path) -> Type<Tables> {
+
 	let At = LandRoot.join(RECORD);
 
 	let Source = std::fs::read_to_string(&At).map_err(|Cause| {
 		Enum::Refused(format!(
 			"Route record {} unreadable: {Cause}",
+
 			At.display()
 		))
 	})?;
@@ -371,6 +388,7 @@ pub fn Tables(LandRoot:&Path) -> Type<Tables> {
 
 /// The representative Wind route id for a Mountain preset.
 pub fn Preset_Wind_Route(Preset:&str) -> &'static str {
+
 	match Preset {
 		"Bundled" => "R14",
 
@@ -412,6 +430,7 @@ pub fn Preset_Wind_Route(Preset:&str) -> &'static str {
 
 /// The Rest `Product` flavour for a preset's compile set.
 fn Rest_Of(Preset:&Preset) -> String {
+
 	if Preset.Compile.contains("Server") {
 		return "Server".to_string();
 	}
@@ -444,6 +463,7 @@ fn Is_Bundled_Profile(Name:&str) -> bool { Name.contains("bundled") }
 
 /// Map a profile and its preset onto a Route/Variant row.
 pub fn Row_Of(Profile:&str, Preset:&Preset) -> Route_Row {
+
 	let BundledProfile = Is_Bundled_Profile(Profile);
 
 	let (Variant, Pack, Boot) = match Preset.Shell.as_str() {
@@ -516,6 +536,7 @@ pub fn Row_Of(Profile:&str, Preset:&Preset) -> Route_Row {
 ///
 /// Returns `Enum::Refused` when the Route record cannot be parsed.
 pub fn For_Profile(LandRoot:&Path, Profile:&str) -> Type<Option<Route_Row>> {
+
 	let Tables = Tables(LandRoot)?;
 
 	let Entry = match Tables.Profiles.iter().find(|Each| Each.Name == Profile) {
@@ -568,6 +589,7 @@ pub fn For_Profile(LandRoot:&Path, Profile:&str) -> Type<Option<Route_Row>> {
 ///
 /// Returns `Enum::Refused` when the Route record cannot be parsed.
 pub fn All_Profiles(LandRoot:&Path) -> Type<Vec<Route_Row>> {
+
 	let Tables = Tables(LandRoot)?;
 
 	let mut Out:Vec<Route_Row> = Vec::new();
@@ -580,6 +602,7 @@ pub fn All_Profiles(LandRoot:&Path) -> Type<Vec<Route_Row>> {
 			.ok_or_else(|| {
 				Enum::Refused(format!(
 					"{RECORD}: profile {} names unknown preset {}",
+
 					Entry.Name, Entry.Preset
 				))
 			})?;
@@ -615,6 +638,7 @@ fn Resolve_Overlay(
 
 	Overlay:&str,
 ) -> Option<(Option<String>, Option<Route_Row>)> {
+
 	let Lookup =
 		|Name:&str| Tables.Overlays.iter().find(|Each| Each.Name == Name);
 
@@ -637,6 +661,7 @@ fn Resolve_Overlay(
 
 			Some((
 				Some(Name.clone()),
+
 				Some(Row_Of(&format!("overlay-{Overlay}"), Preset)),
 			))
 		},
@@ -653,6 +678,7 @@ fn Resolve_Overlay(
 ///
 /// Returns `Enum::Refused` when the Route record cannot be parsed.
 pub fn For_Overlay(LandRoot:&Path, Overlay:&str) -> Type<Option<Overlay_Row>> {
+
 	let Tables = Tables(LandRoot)?;
 
 	match Resolve_Overlay(&Tables, Overlay) {
@@ -671,6 +697,7 @@ pub fn For_Overlay(LandRoot:&Path, Overlay:&str) -> Type<Option<Overlay_Row>> {
 ///
 /// Returns `Enum::Refused` when the Route record cannot be parsed.
 pub fn All_Overlays(LandRoot:&Path) -> Type<Vec<Overlay_Row>> {
+
 	let Tables = Tables(LandRoot)?;
 
 	let mut Names:Vec<String> =
@@ -704,36 +731,50 @@ pub fn All_Overlays(LandRoot:&Path) -> Type<Vec<Overlay_Row>> {
 
 /// The env pairs a Route/Variant row contributes to the build.
 pub fn Env_Pairs(Row:&Route_Row) -> Vec<(&'static str, String)> {
+
 	vec![
 		("LandRoute", Row.LandRoute.clone()),
+
 		("Variant", Row.Variant.clone()),
+
 		("Pack", Row.Pack.clone()),
+
 		(
 			"Boot",
+
 			match Row.Boot {
 				true => "true".to_string(),
 
 				false => "false".to_string(),
 			},
 		),
+
 		("Product", Row.Rest.clone()),
 	]
 }
 
 /// One-line summary of a Route/Variant row for build output.
 pub fn Summary(Row:&Route_Row) -> String {
+
 	format!(
 		"route {} preset={} LandRoute={} Variant={} Pack={} Boot={} Rest={}",
+
 		Row.Profile,
+
 		Row.Preset,
+
 		Row.LandRoute,
+
 		Row.Variant,
+
 		match Row.Pack.is_empty() {
 			true => "(empty)",
 
 			false => Row.Pack.as_str(),
 		},
+
 		Row.Boot,
+
 		Row.Rest
 	)
 }

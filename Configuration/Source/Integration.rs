@@ -37,6 +37,7 @@ use crate::{
 /// Returns `Enum::Refused` when `Apply` is true, and propagates errors from
 /// `Repository::Tree`, the pool, repository open, status and git graph reads.
 pub fn Fn(LandRoot:&Path, Apply:bool) -> Type<()> {
+
 	if Apply {
 		return Err(Enum::Refused(
 			"merges stay the owner's action: this verb plans only".to_string(),
@@ -58,6 +59,7 @@ pub fn Fn(LandRoot:&Path, Apply:bool) -> Type<()> {
 
 /// Render one repository's branch, its upstream and the distance to it.
 fn Block(Target:&crate::Repository::Struct) -> Type<String> {
+
 	let mut Out = String::new();
 
 	let Handle = git2::Repository::open(&Target.Path).map_err(|Cause| {
@@ -76,11 +78,17 @@ fn Block(Target:&crate::Repository::Struct) -> Type<String> {
 
 	let _ = writeln!(
 		Out,
+
 		"  branch\t{}\tupstream\t{}\tahead\t{}\tbehind\t{}\tchanges\t{}",
+
 		Branch,
+
 		Shown(Upstream.as_deref()),
+
 		Ahead,
+
 		Behind,
+
 		Changes
 	);
 
@@ -89,6 +97,7 @@ fn Block(Target:&crate::Repository::Struct) -> Type<String> {
 
 /// The branch the repository's head names, or a word when it names none.
 fn Head(Handle:&git2::Repository) -> String {
+
 	let Reference = Compositional::Recover! {
 		Result: Handle.head(),
 
@@ -104,6 +113,7 @@ fn Head(Handle:&git2::Repository) -> String {
 
 /// The remote-tracking branch a local branch tracks, when it tracks one.
 fn Tracked(Handle:&git2::Repository, Branch:&str) -> Option<String> {
+
 	let Local = Compositional::Recover! {
 		Result: Handle.find_branch(Branch, git2::BranchType::Local),
 
@@ -127,6 +137,7 @@ fn Distance(
 
 	Upstream:Option<&str>,
 ) -> (usize, usize) {
+
 	let Upstream = M!(Take_Some_Or(Upstream, Each, return (0, 0)));
 
 	let Local = M!(Take_Some_Or(Target(Handle, Branch), Each, return (0, 0)));
@@ -151,6 +162,7 @@ fn Distance(
 
 /// The commit one revision names.
 fn Target(Handle:&git2::Repository, Rev:&str) -> Option<git2::Oid> {
+
 	let Object =
 		M!(Take_Ok_Or(Handle.revparse_single(Rev), Each, _, return None));
 
@@ -163,5 +175,6 @@ fn Target(Handle:&git2::Repository, Rev:&str) -> Option<git2::Oid> {
 
 /// The word a report prints for an absent upstream.
 fn Shown(Upstream:Option<&str>) -> &str {
+
 	M!(Take_Some_Or(Upstream, Each, "-"))
 }

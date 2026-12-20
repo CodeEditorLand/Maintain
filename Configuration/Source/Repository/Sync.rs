@@ -33,6 +33,7 @@ use crate::Runtime::Error::{Enum, Result::Type};
 /// Returns `Enum::Git` when the submodule list, repository handle or config
 /// cannot be read, or when a `submodule.<Name>.url` key cannot be written.
 pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
+
 	let Declared = crate::Repository::Submodules::Fn(Target)?;
 
 	if Declared.is_empty() {

@@ -24,6 +24,7 @@
 use std::fs::read_to_string;
 
 use serde::Serialize;
+
 use serde_json::Value;
 
 use super::*;
@@ -42,6 +43,7 @@ pub(super) fn Configure_Tauri(
 
 	IsDev:bool,
 ) -> Result<(), Box<dyn std::error::Error>> {
+
 	if IsDev {
 		return Ok(());
 	}
@@ -62,8 +64,11 @@ pub(super) fn Configure_Tauri(
 
 	let mut Tauri:Value = M!(Take_Ok_Or(
 		json5::from_str(&Content),
+
 		Value,
+
 		_,
+
 		serde_json::from_str(&Content)?
 	));
 
@@ -173,10 +178,13 @@ pub(super) fn Configure_Tauri(
 
 				// A named variant places only its own Sky/Target entry.
 				if !Variant.is_empty()
+
 					&& matches!(
 						Entry.To.as_str(),
+
 						"Favicon" | "Isolation" | "Manifest.json"
 					)
+
 					&& Entry.To != Variant
 				{
 					continue;
@@ -217,6 +225,7 @@ pub(super) fn Configure_Tauri(
 
 	let mut Serializer = serde_json::Serializer::with_formatter(
 		Vec::new(),
+
 		serde_json::ser::PrettyFormatter::with_indent(b"\t"),
 	);
 
@@ -231,6 +240,7 @@ pub(super) fn Configure_Tauri(
 /// resource keys relative to `Element/Mountain`, where `tauri.conf.json`
 /// lives.
 fn Resource_Key(From:&str) -> String {
+
 	match From.strip_prefix("Element/Mountain/") {
 		Some(Rest) => Rest.to_string(),
 
@@ -258,13 +268,16 @@ fn Resource_Key(From:&str) -> String {
 /// Panics when no Tauri `Host_Entry` places `extensions.manifest.json` or when
 /// the manifest file does not exist at its resolved path.
 pub(super) fn Ensure_Extensions_Manifest() {
+
 	let Entries = Store::Host::Entry::Defaults();
 
 	let Entry = M!(Let_Some(
 		Entries.iter().find(|Each| {
 			Each.Host == "Tauri" && Each.To == "extensions.manifest.json"
 		}),
+
 		Entry,
+
 		{
 			panic!(
 				"no Tauri Host_Entry places extensions.manifest.json in the \

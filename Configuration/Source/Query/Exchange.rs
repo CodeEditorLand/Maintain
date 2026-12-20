@@ -51,7 +51,9 @@ use std::{
 };
 
 use quote::ToTokens;
+
 use serde::{Deserialize, Serialize};
+
 use Intake::{
 	ConsumerProjection,
 	Context,
@@ -62,6 +64,7 @@ use Intake::{
 	Request,
 	Schema,
 };
+
 use Tabular::Table;
 
 use crate::{
@@ -69,6 +72,7 @@ use crate::{
 	Knowledge::{Database, Reader, Record, Scope},
 	Runtime::Error::{Enum, Result::Type},
 };
+
 use super::Demand::Session;
 
 /// The derivation name every record this module writes carries.
@@ -76,11 +80,13 @@ const Derivation:&str = "Query::Exchange";
 
 /// A refusal reason.
 fn Error(Cause:impl std::fmt::Display) -> Enum {
+
 	Enum::Refused(Cause.to_string())
 }
 
 /// The content address of one record.
 fn Seal<T:Serialize>(Record:&T) -> Type<String> {
+
 	let Bytes = serde_json::to_vec(Record).map_err(Error)?;
 
 	Ok(Digest::Type::Fn(&Bytes).Text().to_owned())
@@ -91,6 +97,7 @@ static Serial:AtomicU64 = AtomicU64::new(0);
 
 /// The path one content-addressed record lives at.
 fn File(Store:&Path, ScopeName:&str, Identity:&str) -> Type<PathBuf> {
+
 	match Digest::Type::Parse(Identity).is_some() {
 		true => {},
 
@@ -114,6 +121,7 @@ fn ReadRecord<T:serde::de::DeserializeOwned + Serialize>(
 
 	Identity:&str,
 ) -> Type<T> {
+
 	let Path = File(Store, ScopeName.Text(), Identity)?;
 
 	let Database = Reader::Fn(&Path, ScopeName)?;
@@ -124,7 +132,9 @@ fn ReadRecord<T:serde::de::DeserializeOwned + Serialize>(
 		false => {
 			return Err(Error(format!(
 				"{}: foreign derivation `{}`",
+
 				Path.display(),
+
 				Database.Metadata().Derivation
 			)));
 		},
@@ -136,8 +146,11 @@ fn ReadRecord<T:serde::de::DeserializeOwned + Serialize>(
 		false => {
 			return Err(Error(format!(
 				"{}: projection `{}` is not `{}`",
+
 				Path.display(),
+
 				Database.Metadata().Projection,
+
 				Schema
 			)));
 		},
@@ -147,6 +160,7 @@ fn ReadRecord<T:serde::de::DeserializeOwned + Serialize>(
 		M!(Take_Some_Or(Database.Read(Table::Receipt, Identity)?, It, {
 			return Err(Error(format!(
 				"{}: missing immutable record",
+
 				Path.display()
 			)));
 		}));
@@ -159,6 +173,7 @@ fn ReadRecord<T:serde::de::DeserializeOwned + Serialize>(
 		false => {
 			Err(Error(format!(
 				"{}: record identity does not match its bytes",
+
 				Path.display()
 			)))
 		},
@@ -174,6 +189,7 @@ fn Commit<T:Serialize + serde::de::DeserializeOwned>(
 
 	Record:&T,
 ) -> Type<String> {
+
 	let Identity = Seal(Record)?;
 
 	let Path = File(Store, ScopeName.Text(), &Identity)?;
@@ -199,7 +215,9 @@ fn Commit<T:Serialize + serde::de::DeserializeOwned>(
 	let Stage = loop {
 		let Candidate = Parent.join(format!(
 			".stage-{}-{}",
+
 			std::process::id(),
+
 			Serial.fetch_add(1, Ordering::Relaxed)
 		));
 
@@ -243,6 +261,7 @@ fn Commit<T:Serialize + serde::de::DeserializeOwned>(
 
 		Database.Publish(&[
 			(Table::Metadata, Table::MetadataKey, &MetaBytes),
+
 			(Table::Receipt, &Identity, &Bytes),
 		])?;
 
@@ -286,17 +305,24 @@ fn Commit<T:Serialize + serde::de::DeserializeOwned>(
 /// caller that introduces such a stage must compare `Host` and `Target` as
 /// well: a Windows binary cannot be consumed as a macOS realization.
 fn Compatible(Producer:&Context, Consumer:&Context) -> bool {
+
 	Producer.Profile == Consumer.Profile
 		&& Producer.Features == Consumer.Features
 }
 
 /// Reject a build context that cannot scope a record.
 fn ContextValid(Context:&Context) -> Type<()> {
+
 	match Context.Element.is_empty()
+
 		|| Context.Host.is_empty()
+
 		|| Context.Target.is_empty()
+
 		|| Context.Profile.is_empty()
+
 		|| Context.Features.windows(2).any(|Pair| Pair[0] >= Pair[1])
+
 	{
 		true => Err(Error("invalid build context")),
 
@@ -306,6 +332,7 @@ fn ContextValid(Context:&Context) -> Type<()> {
 
 /// The public surface of generated Rust. Syntactic only, never a qualification.
 fn Surface(Text:&str) -> Type<Vec<String>> {
+
 	let File = syn::parse_file(Text).map_err(Error)?;
 
 	let mut Out:Vec<String> = Vec::new();
@@ -320,16 +347,20 @@ fn Surface(Text:&str) -> Type<Vec<String>> {
 						for Field in It.fields {
 							match matches!(
 								Field.vis,
+
 								syn::Visibility::Public(_)
 							) {
 								true => {
 									Out.push(format!(
 										"{}::{}: {}",
+
 										It.ident,
+
 										M!(Field
 											.ident
 											.map(|Each| Each.to_string())
 											|> Default),
+
 										Field.ty.to_token_stream()
 									));
 								},
@@ -351,7 +382,9 @@ fn Surface(Text:&str) -> Type<Vec<String>> {
 						for Variant in It.variants {
 							Out.push(format!(
 								"{}::{}",
+
 								It.ident,
+
 								Variant.to_token_stream()
 							));
 						}
@@ -381,12 +414,15 @@ fn Surface(Text:&str) -> Type<Vec<String>> {
 								syn::ImplItem::Fn(Inner) => {
 									match matches!(
 										Inner.vis,
+
 										syn::Visibility::Public(_)
 									) {
 										true => {
 											Out.push(format!(
 												"{}::{}",
+
 												Owner,
+
 												Inner.sig.to_token_stream()
 											));
 										},
@@ -398,13 +434,17 @@ fn Surface(Text:&str) -> Type<Vec<String>> {
 								syn::ImplItem::Const(Inner) => {
 									match matches!(
 										Inner.vis,
+
 										syn::Visibility::Public(_)
 									) {
 										true => {
 											Out.push(format!(
 												"{}::const {}: {}",
+
 												Owner,
+
 												Inner.ident,
+
 												Inner.ty.to_token_stream()
 											));
 										},
@@ -439,6 +479,7 @@ fn Surface(Text:&str) -> Type<Vec<String>> {
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Reconciled {
+
 	/// The schema identifier the reconciled record carries.
 	Schema:String,
 
@@ -472,6 +513,7 @@ fn Reconcile(
 
 	Offer:&Offer,
 ) -> Reconciled {
+
 	Reconciled {
 		ArtifactHash:Observation.ArtifactHash.clone(),
 
@@ -495,6 +537,7 @@ fn Reconcile(
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct ConsumerRequire {
+
 	/// The consumer Require version; only `1` is accepted.
 	Version:u32,
 
@@ -527,6 +570,7 @@ pub fn Execute(
 
 	Request:Request,
 ) -> Type<Reply> {
+
 	match Store.is_absolute() {
 		true => {},
 
@@ -564,6 +608,7 @@ pub fn Execute(
 				false => {
 					return Err(Error(format!(
 						"the Require names `{}` but the build is `{}`",
+
 						Stored.Element, Context.Element
 					)));
 				},
@@ -602,6 +647,7 @@ pub fn Execute(
 				&& Input.Context == Context
 				&& Input.Revision == Pin
 				&& Digest::Type::Parse(&GeneratorSource).is_some()
+
 				&& Artifact.len() <= Intake::ArtifactLimit
 			{
 				true => {},
@@ -641,7 +687,9 @@ pub fn Execute(
 
 			let Map = Commit(
 				Store,
+
 				Scope::Enum::Map,
+
 				&Reconcile(&Identity, &Observation, &Input),
 			)?;
 
@@ -681,8 +729,10 @@ pub fn Execute(
 				&& Offer.Context == Observation.Context
 				&& Offer.Revision == Pin
 				&& Compatible(&Observation.Context, &Context)
+
 				&& Observation.Context.Element != Context.Element
 				&& Digest::Type::Fn(Observation.Artifact.as_bytes()).Text()
+
 					== Observation.ArtifactHash
 				&& Surface(&Observation.Artifact)? == Observation.Surface
 			{
@@ -742,6 +792,7 @@ pub fn Execute(
 /// Returns an error when stdin exceeds `Intake::Limit`, the JSON cannot be
 /// parsed or written, or `Execute` refuses the request.
 pub fn Run(Editor:&Path, Pin:&str, Store:&Path) -> Type<()> {
+
 	let mut Bytes:Vec<u8> = Vec::new();
 
 	std::io::stdin()

@@ -37,17 +37,22 @@ use std::{
 };
 
 use tsrs_ast::Diagnostic as Tsrs_Diagnostic;
+
 use tsrs_core::P;
+
 use tsrs_diagnostics::Category;
+
 use tsrs_execute::{
 	execute,
 	tsc::{ReadWriteCloser, System},
 };
+
 use tsrs_vfs::{FS, bundled, osvfs, wrapvfs};
 
 /// One diagnostic reported by `tsrs`.
 #[derive(Debug, Clone)]
 pub struct Diagnostic {
+
 	/// The file the diagnostic points at.
 	pub Path:String,
 
@@ -70,6 +75,7 @@ pub struct Diagnostic {
 /// What one check reported.
 #[derive(Debug, Clone, Default)]
 pub struct Report {
+
 	/// Every diagnostic, in compiler order.
 	pub Diagnostics:Vec<Diagnostic>,
 
@@ -90,6 +96,7 @@ pub struct Report {
 /// A `System` that keeps everything the compiler writes in a buffer and
 /// receives every diagnostic through the compiler's structured sink.
 struct Capture {
+
 	/// The accumulated writes from `write` and `write_error`.
 	Buffer:Arc<Mutex<String>>,
 
@@ -113,6 +120,7 @@ struct Capture {
 }
 
 impl Capture {
+
 	/// Build the capture system for one compiler run in `Cwd` over `FS`.
 	fn New(Cwd:String, FS:Arc<dyn FS>) -> Self {
 		let Diagnostics:Arc<Mutex<Vec<Diagnostic>>> =
@@ -145,6 +153,7 @@ impl Capture {
 }
 
 impl System for Capture {
+
 	fn fs(&self) -> Arc<dyn FS> { Arc::clone(&self.FS) }
 
 	fn default_library_path(&self) -> &str { &self.Library }
@@ -198,6 +207,7 @@ impl System for Capture {
 
 /// Turn one structured compiler diagnostic into a report row.
 fn Convert(Each:&Tsrs_Diagnostic) -> Diagnostic {
+
 	let Severity = match Each.category() {
 		Category::Error => "error",
 
@@ -247,6 +257,7 @@ fn Convert(Each:&Tsrs_Diagnostic) -> Diagnostic {
 /// Returns `Err` when the current directory cannot be read, or when `Path` is
 /// a directory without `tsconfig.json`.
 pub fn Fn(Path:&Path, Fast:bool, SkipLibCheck:bool) -> Result<Report, String> {
+
 	let Arguments = Arguments(Path, Fast, SkipLibCheck)?;
 
 	let Cwd = Current()?;
@@ -272,6 +283,7 @@ pub fn Text(
 
 	SkipLibCheck:bool,
 ) -> Result<Report, String> {
+
 	let Cwd = Current()?;
 
 	let Absolute = match Path.is_absolute() {
@@ -297,6 +309,7 @@ pub fn Text(
 
 	let Wrapped = wrapvfs::wrap(
 		Inner,
+
 		wrapvfs::Replacements {
 			read_file:Some(Box::new(move |Name:&str| {
 				let Clean = Normalise(Name);
@@ -317,7 +330,9 @@ pub fn Text(
 
 	let mut Arguments = vec![
 		"--noEmit".to_string(),
+
 		"--pretty".to_string(),
+
 		"false".to_string(),
 	];
 
@@ -348,9 +363,12 @@ fn Arguments(
 
 	SkipLibCheck:bool,
 ) -> Result<Vec<String>, String> {
+
 	let mut Arguments:Vec<String> = vec![
 		"--noEmit".to_string(),
+
 		"--pretty".to_string(),
+
 		"false".to_string(),
 	];
 
@@ -378,6 +396,7 @@ fn Arguments(
 				false => {
 					return Err(format!(
 						"{}: a directory needs a tsconfig.json (-p)",
+
 						Path.display()
 					));
 				},
@@ -396,6 +415,7 @@ fn Arguments(
 
 /// The working directory as a string.
 fn Current() -> Result<String, String> {
+
 	Ok(std::env::current_dir()
 		.map_err(|Cause| format!("current directory unreadable: {Cause}"))?
 		.display()
@@ -404,6 +424,7 @@ fn Current() -> Result<String, String> {
 
 /// Run the compiler once over `Arguments` and collect its report.
 fn Execute(Arguments:Vec<String>, Cwd:String, FS:Arc<dyn FS>) -> Report {
+
 	let Sys:&'static Capture = Box::leak(Box::new(Capture::New(Cwd, FS)));
 
 	let Context = tsrs_core::context::Context::default();
@@ -448,6 +469,7 @@ fn Execute(Arguments:Vec<String>, Cwd:String, FS:Arc<dyn FS>) -> Report {
 /// Normalise a path the way the compiler's VFS keys it: forward slashes and
 /// no leading `./`.
 fn Normalise(Path:&str) -> String {
+
 	let Forward = Path.replace('\\', "/");
 
 	let mut Out = Forward;
@@ -461,8 +483,10 @@ fn Normalise(Path:&str) -> String {
 
 /// Whether a path names a script the checker reads.
 pub fn Is_Script(Path:&Path) -> bool {
+
 	matches!(
 		Eliminate::Language::Of(Path),
+
 		Some(
 			Eliminate::Language::Enum::TS
 				| Eliminate::Language::Enum::TSX
@@ -480,6 +504,7 @@ pub fn Counts(
 
 	Path:&Path,
 ) -> Option<bbtree::unsync::BBTreeMap<String, usize>> {
+
 	match Text(Source, Path, false, true) {
 		Ok(Report) => {
 			let mut Counts = bbtree::unsync::BBTreeMap::new();

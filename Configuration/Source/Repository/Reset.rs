@@ -62,6 +62,7 @@ pub mod Track;
 /// Returns an error when the repository scope cannot be resolved, or as
 /// `Enum::Git` when a reference, HEAD or checkout write fails for a mirror.
 pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
+
 	let Tree = crate::Repository::Scope::Fn(Root, Whole)?;
 
 	Report::Line(Word::Upstream, &["reset", Name]);
@@ -77,8 +78,11 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 	for Target in &Tree {
 		let Handle = M!(Take_Ok_Or(
 			crate::Repository::Handle::Fn(Target),
+
 			Found,
+
 			_,
+
 			continue
 		));
 
@@ -95,6 +99,7 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 
 			Report::Detail(
 				Word::Upstream,
+
 				&[&Target.Name, "pinned", "not a mirror"],
 			);
 
@@ -107,8 +112,11 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 		if !DryRun {
 			let Fetched = crate::Repository::Remote::Fetch::Fn(
 				&Handle,
+
 				"Parent",
+
 				&[],
+
 				git2::AutotagOption::None,
 			);
 
@@ -120,7 +128,9 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 
 					Report::Warn(
 						&Target.Path.display().to_string(),
+
 						Word::Upstream,
+
 						&Cause,
 					);
 
@@ -134,7 +144,9 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 
 			Report::Warn(
 				&Target.Path.display().to_string(),
+
 				Word::Upstream,
+
 				"Parent/HEAD could not be resolved",
 			);
 
@@ -143,12 +155,17 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 
 		Report::Detail(
 			Word::Upstream,
+
 			&[
 				&Target.Name,
+
 				&format!("{}..{}", Name, &crate::Repository::Short::Fn(Wanted)),
+
 				crate::Runtime::Report::Phase::Fn(
 					DryRun,
+
 					"would reset",
+
 					"reset",
 				),
 			],
@@ -158,14 +175,19 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 
 		if Name != "Previous"
 			&& Handle.find_reference("refs/heads/Previous").is_ok()
+
 		{
 			Report::Detail(
 				Word::Branch,
+
 				&[
 					"Previous",
+
 					crate::Runtime::Report::Phase::Fn(
 						DryRun,
+
 						"would retire",
+
 						"retire",
 					),
 				],
@@ -187,16 +209,23 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 				Some(Each) => {
 					Report::Detail(
 						Word::Branch,
+
 						&[
 							"Integration",
+
 							crate::Runtime::Report::Phase::Fn(
 								DryRun,
+
 								"would keep",
+
 								"kept",
 							),
+
 							&format!(
 								"{} at {}",
+
 								Name,
+
 								&crate::Repository::Short::Fn(Each)
 							),
 						],
@@ -217,13 +246,17 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 					Handle
 						.reference(
 							"refs/heads/Integration",
+
 							Each,
+
 							true,
+
 							"Reset: keep Integration",
 						)
 						.map_err(|Cause| {
 							Enum::Git(format!(
 								"keep Integration {}: {}",
+
 								Target.Name, Cause
 							))
 						})?;
@@ -262,14 +295,22 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 
 	Report::Detail(
 		Word::Done,
+
 		&[
 			&Moved.to_string(),
+
 			crate::Runtime::Report::Phase::Fn(DryRun, "to reset", "reset"),
+
 			&Skipped.to_string(),
+
 			"without a Parent",
+
 			&Pinned.to_string(),
+
 			"pinned",
+
 			&Failed.to_string(),
+
 			"unresolved",
 		],
 	);

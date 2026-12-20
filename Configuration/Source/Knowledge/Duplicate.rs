@@ -22,6 +22,7 @@
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
+
 use Tabular::Table;
 
 use crate::Knowledge::Ask;
@@ -29,6 +30,7 @@ use crate::Knowledge::Ask;
 /// One digest claimed by more than one key.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Group {
+
 	/// The digest shared by more than one key.
 	pub Digest:String,
 
@@ -43,6 +45,7 @@ pub struct Group {
 /// Returns the store error from `Ask::Fn` when the store is absent or a record
 /// is malformed.
 pub fn Fn(Store:&Path) -> Result<Vec<Group>, String> {
+
 	let Artefacts = Ask::Fn(Store, None)?;
 
 	let mut ByDigest:BBTreeMap<String, Vec<String>> = BBTreeMap::new();

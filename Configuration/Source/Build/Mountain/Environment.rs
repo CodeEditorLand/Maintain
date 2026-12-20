@@ -30,11 +30,15 @@ pub(super) fn PrewarmEnvironment(
 
 	Discovered:&BBTreeSet<String>,
 ) -> Result<(), Box<dyn std::error::Error>> {
+
 	Out(
 		"Environment.rs",
+
 		&Compositional::Environment::Prewarm(
 			Directives,
+
 			Environment,
+
 			Discovered,
 		),
 	)?;

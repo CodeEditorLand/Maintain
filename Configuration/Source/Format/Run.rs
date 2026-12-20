@@ -66,6 +66,7 @@ pub fn Fn(
 
 	DryRun:bool,
 ) -> Type<()> {
+
 	let mut Targets = Tree::Fn(LandRoot)?;
 
 	Filter(&mut Targets, Only.as_deref());
@@ -108,6 +109,7 @@ pub fn Fn(
 
 /// Keep only the passes `--Only` names, or every pass when it names none.
 fn Filter(Targets:&mut Vec<Target::Struct>, Only:Option<&[Kind::Enum]>) {
+
 	let Only = M!(Let_Some(Only, Only, {
 		return;
 	}));
@@ -122,6 +124,7 @@ fn Filter(Targets:&mut Vec<Target::Struct>, Only:Option<&[Kind::Enum]>) {
 /// seen yet. Both loops go through `Runtime::Pool`, so the work is spread
 /// over the machine and the outcomes still arrive in walk order.
 fn Native(Targets:&[Target::Struct]) -> Type<Vec<Outcome::Struct>> {
+
 	let Ends:Vec<usize> = (0..Targets.len())
 		.filter(|Index| Targets[*Index].Kind == Kind::Enum::Dos2Unix)
 		.collect();
@@ -176,6 +179,7 @@ fn Native(Targets:&[Target::Struct]) -> Type<Vec<Outcome::Struct>> {
 
 /// Hand each file to the program that owns its language.
 fn External(LandRoot:&Path, Targets:&[Target::Struct]) -> Type<()> {
+
 	let Shells = Collect(Targets, Kind::Enum::Shell);
 
 	let Scripts = Collect(Targets, Kind::Enum::Prettier);
@@ -195,6 +199,7 @@ fn External(LandRoot:&Path, Targets:&[Target::Struct]) -> Type<()> {
 
 /// Combine two outcomes of the same file: changed if either changed.
 fn Merge(A:Outcome::Struct, B:Outcome::Struct) -> Outcome::Struct {
+
 	Outcome::Struct {
 		Changed:A.Changed || B.Changed,
 
@@ -208,6 +213,7 @@ fn Merge(A:Outcome::Struct, B:Outcome::Struct) -> Outcome::Struct {
 
 /// The paths of one pass, in walk order.
 fn Collect(Targets:&[Target::Struct], Pass:Kind::Enum) -> Vec<PathBuf> {
+
 	let mut Out:Vec<PathBuf> = Vec::new();
 
 	for Each in Targets {

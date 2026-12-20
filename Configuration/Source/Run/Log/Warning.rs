@@ -13,11 +13,13 @@
 //! - Does not choose the subject or record word; both are fixed here.
 
 use colored::Colorize;
+
 use Evidential::Word;
 
 use crate::Runtime::Report;
 
 /// Print one warning message in yellow.
 pub fn Fn(Message:&str) {
+
 	Report::Warn("run", Word::Warn, &format!("{}", Message.yellow()));
 }

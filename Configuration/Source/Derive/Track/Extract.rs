@@ -50,6 +50,7 @@ use super::Project::{Domain, Predicate, Selection};
 /// lacks `Fn` or a `Try!` sequence, when a domain lacks `Matches` or
 /// `CreateEffect`, or when the pool reports an error.
 pub fn Fn(Root:&Path) -> Result<Vec<Domain::Struct>, Vec<String>> {
+
 	let Dispatcher = Root.with_extension("rs");
 
 	let Source = Read(&Dispatcher)?;
@@ -63,8 +64,10 @@ pub fn Fn(Root:&Path) -> Result<Vec<Domain::Struct>, Vec<String>> {
 
 	let Done = match crate::Runtime::Pool::Fn(
 		&Order,
+
 		|Name:&String| -> crate::Runtime::Error::Result::Type<
 			Result<Domain::Struct, Vec<String>>,
+
 		> { Ok(Module(&Base, Name)) },
 	) {
 		Ok(Done) => Done,
@@ -89,6 +92,7 @@ pub fn Fn(Root:&Path) -> Result<Vec<Domain::Struct>, Vec<String>> {
 
 /// Read one domain module and the two functions a domain must carry.
 fn Module(Base:&Path, Name:&str) -> Result<Domain::Struct, Vec<String>> {
+
 	let Module = Read(&Base.join(format!("{Name}.rs")))?;
 
 	let Predicate = match Function(&Module, "Matches") {
@@ -123,6 +127,7 @@ fn Module(Base:&Path, Name:&str) -> Result<Domain::Struct, Vec<String>> {
 
 /// The disagreement between what each domain claims and what it implements.
 pub fn Compare(Domains:&[Domain::Struct]) -> Vec<Selection::Struct> {
+
 	let mut Selections:Vec<Selection::Struct> = Vec::new();
 
 	for Domain in Domains {
@@ -172,6 +177,7 @@ pub fn Compare(Domains:&[Domain::Struct]) -> Vec<Selection::Struct> {
 
 /// Whether one predicate form accepts a method name.
 fn Accepts(Form:&Predicate::Enum, Method:&str) -> bool {
+
 	match Form {
 		Predicate::Enum::Exact(Text) => Text == Method,
 
@@ -185,6 +191,7 @@ fn Accepts(Form:&Predicate::Enum, Method:&str) -> bool {
 
 /// Read and parse one Rust file.
 fn Read(Path:&Path) -> Result<File, Vec<String>> {
+
 	let Text = M!(Take_Ok(std::fs::read_to_string(Path), Each, Each, {
 		return Err(vec![format!("{}: {Each}", Path.display())]);
 	}));
@@ -198,6 +205,7 @@ fn Read(Path:&Path) -> Result<File, Vec<String>> {
 
 /// The `Try!`/`TryDeclining!` sequence, in source order.
 fn Order(Source:&File) -> Result<Vec<String>, Vec<String>> {
+
 	let Function = M!(Take_Some_Or(Function(Source, "Fn"), Each, {
 		return Err(vec!["the dispatcher has no `Fn` function".to_string()]);
 	}));
@@ -208,6 +216,7 @@ fn Order(Source:&File) -> Result<Vec<String>, Vec<String>> {
 		match Each {
 			Stmt::Macro(Value) => {
 				let Attempt = Value.mac.path.is_ident("Try")
+
 					|| Value.mac.path.is_ident("TryDeclining");
 
 				match Attempt {
@@ -240,6 +249,7 @@ fn Order(Source:&File) -> Result<Vec<String>, Vec<String>> {
 
 /// One named function in a file.
 fn Function<'a>(Source:&'a File, Name:&str) -> Option<&'a syn::ItemFn> {
+
 	for Each in &Source.items {
 		match Each {
 			Item::Fn(Value) => {
@@ -259,6 +269,7 @@ fn Function<'a>(Source:&'a File, Name:&str) -> Option<&'a syn::ItemFn> {
 
 /// The outer `match MethodName` of one block.
 fn Find<'a>(Statements:&'a [Stmt]) -> Option<&'a syn::ExprMatch> {
+
 	for Each in Statements {
 		match Each {
 			Stmt::Expr(Expr::Match(Value), _) => {
@@ -278,6 +289,7 @@ fn Find<'a>(Statements:&'a [Stmt]) -> Option<&'a syn::ExprMatch> {
 
 /// The predicate forms one `Matches` body states.
 fn Forms(Statements:&[Stmt]) -> Vec<Predicate::Enum> {
+
 	match Find(Statements) {
 		Some(Value) => {
 			let mut Forms:Vec<Predicate::Enum> = Vec::new();
@@ -324,6 +336,7 @@ fn Forms(Statements:&[Stmt]) -> Vec<Predicate::Enum> {
 /// The predicate forms one expression states, when the predicate is not a
 /// match.
 fn ExprForms(Expression:&Expr) -> Vec<Predicate::Enum> {
+
 	match Expression {
 		Expr::Paren(Each) => ExprForms(&Each.expr),
 
@@ -340,6 +353,7 @@ fn ExprForms(Expression:&Expr) -> Vec<Predicate::Enum> {
 				syn::BinOp::Eq(_) => {
 					match (
 						IsMethod(&Each.left, "MethodName"),
+
 						Literal(&Each.right),
 					) {
 						(true, Some(Text)) => {
@@ -349,6 +363,7 @@ fn ExprForms(Expression:&Expr) -> Vec<Predicate::Enum> {
 						_ => {
 							match (
 								IsMethod(&Each.right, "MethodName"),
+
 								Literal(&Each.left),
 							) {
 								(true, Some(Text)) => {
@@ -397,6 +412,7 @@ fn ExprForms(Expression:&Expr) -> Vec<Predicate::Enum> {
 
 /// The operation literals one `CreateEffect` body implements.
 fn Arms(Statements:&[Stmt]) -> Vec<String> {
+
 	match Find(Statements) {
 		Some(Value) => {
 			let mut Operations:Vec<String> = Vec::new();
@@ -414,6 +430,7 @@ fn Arms(Statements:&[Stmt]) -> Vec<String> {
 
 /// The string literals one pattern names.
 fn Patterns(Pattern:&Pat) -> Vec<String> {
+
 	match Pattern {
 		Pat::Lit(Each) => {
 			match &Each.lit {
@@ -433,6 +450,7 @@ fn Patterns(Pattern:&Pat) -> Vec<String> {
 
 /// Whether an expression is the named binding.
 fn IsMethod(Expression:&Expr, Name:&str) -> bool {
+
 	match Expression {
 		Expr::Path(Each) => {
 			match Each.path.segments.last() {
@@ -448,6 +466,7 @@ fn IsMethod(Expression:&Expr, Name:&str) -> bool {
 
 /// The string literal an expression is, when it is one.
 fn Literal(Expression:&Expr) -> Option<String> {
+
 	match Expression {
 		Expr::Lit(Each) => {
 			match &Each.lit {
@@ -463,6 +482,7 @@ fn Literal(Expression:&Expr) -> Option<String> {
 
 /// The source text of one expression, for an unclassified form.
 fn Text(Expression:&Expr) -> String {
+
 	use quote::ToTokens;
 
 	Expression.to_token_stream().to_string()

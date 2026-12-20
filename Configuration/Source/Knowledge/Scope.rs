@@ -20,6 +20,7 @@
 /// One ownership scope of a knowledge database.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Enum {
+
 	/// The global knowledge Maintain owns.
 	Map,
 
@@ -31,6 +32,7 @@ pub enum Enum {
 }
 
 impl Enum {
+
 	/// The word the database names for this scope.
 	pub fn Text(&self) -> &'static str {
 		match self {

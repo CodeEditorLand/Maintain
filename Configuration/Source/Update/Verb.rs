@@ -19,6 +19,7 @@ use clap::ValueEnum;
 /// One update operation the `Update` command dispatches.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum Enum {
+
 	/// Print the plan and change nothing.
 	#[value(name = "Plan")]
 	Plan,

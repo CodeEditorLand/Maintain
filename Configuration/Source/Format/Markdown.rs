@@ -33,6 +33,7 @@ use crate::{
 ///
 /// Returns `Err` when the file cannot be read or written.
 pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
+
 	let Bytes = fs::read(&Target.Path)?;
 
 	let Text = match std::str::from_utf8(&Bytes) {
@@ -56,6 +57,7 @@ pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
 
 /// The outcome of one file.
 fn Done(Target:&Target::Struct, Changed:bool, Skipped:bool) -> Outcome::Struct {
+
 	Outcome::Struct {
 		Changed,
 

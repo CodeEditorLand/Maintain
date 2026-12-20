@@ -15,6 +15,7 @@ use crate::Configuration::Struct;
 
 /// List every profile name, sorted.
 pub fn Fn(Config:&Struct) -> Vec<&str> {
+
 	let mut Profiles:Vec<&str> =
 		Config.Profiles.keys().map(|Name| Name.as_str()).collect();
 

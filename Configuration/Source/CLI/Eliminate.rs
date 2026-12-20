@@ -24,6 +24,7 @@
 //! resolved values instead of the command line.
 
 use clap::Parser;
+
 use Eliminate::Fallback::{Glob, Size};
 
 pub mod Format;

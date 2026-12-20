@@ -27,13 +27,17 @@ use crate::Manifest::NPM::File;
 /// The dependency blocks a `package.json` may declare.
 const Groups:[&str; 4] = [
 	"dependencies",
+
 	"devDependencies",
+
 	"optionalDependencies",
+
 	"peerDependencies",
 ];
 
 /// Every declared dependency of one package, flattened.
 pub fn Fn(File:&File::Struct) -> Vec<Struct> {
+
 	let mut Out:Vec<Struct> = Vec::new();
 
 	for Group in Groups {
@@ -66,6 +70,7 @@ pub fn Fn(File:&File::Struct) -> Vec<Struct> {
 /// One dependency declaration of a `package.json`.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// The dependency block the entry sits in.
 	pub Group:String,
 

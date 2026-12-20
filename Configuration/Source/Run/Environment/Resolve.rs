@@ -37,6 +37,7 @@ pub fn Fn(
 
 	Overrides:&[(String, String)],
 ) -> Type<HashMap<String, String>> {
+
 	let mut Environment = HashMap::new();
 
 	ApplyTemplateDefaults(&mut Environment);
@@ -68,6 +69,7 @@ pub fn Fn(
 
 /// Populate the template defaults, the lowest-priority layer.
 fn ApplyTemplateDefaults(Environment:&mut HashMap<String, String>) {
+
 	Environment.entry("NODE_VERSION".to_string()).or_insert("22".to_string());
 
 	Environment
@@ -92,29 +94,46 @@ fn ApplyTemplateDefaults(Environment:&mut HashMap<String, String>) {
 /// registry.
 pub const ShellVariables:&[&str] = &[
 	"Bundle",
+
 	"Clean",
+
 	"Compile",
+
 	"Debug",
+
 	"Dependency",
+
 	"BrowserProxy",
+
 	"NODE_ENV",
+
 	"NODE_VERSION",
+
 	"NODE_OPTIONS",
+
 	"RUST_LOG",
+
 	"AIR_LOG_JSON",
+
 	"AIR_LOG_FILE",
+
 	"Level",
+
 	"HOT_RELOAD",
+
 	"WATCH",
+
 	"LIVE_RELOAD_PORT",
 ];
 
 /// Merge the shell variables the build system owns, the second layer.
 fn MergeShellEnvironment(Environment:&mut HashMap<String, String>) {
+
 	for Variable in ShellVariables
 		.iter()
 		.copied()
 		.chain(super::Workbench::Names.iter().copied())
+
 	{
 		match std::env::var(Variable) {
 			Ok(Value) => {

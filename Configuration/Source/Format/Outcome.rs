@@ -24,6 +24,7 @@ use std::path::PathBuf;
 /// The record of one pass over one file.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// The file the pass read.
 	pub Path:PathBuf,
 

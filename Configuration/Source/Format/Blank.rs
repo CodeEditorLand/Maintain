@@ -49,6 +49,7 @@ pub mod TypeScript;
 /// The depth a line leaves behind for the next one.
 #[derive(Debug, Clone, Default)]
 pub struct State {
+
 	/// Whether the previous line ended inside a `/* */` comment.
 	pub Block:bool,
 
@@ -71,6 +72,7 @@ pub struct State {
 /// What one line did to the depths.
 #[derive(Debug, Clone, Default)]
 pub struct Scan {
+
 	/// How many parentheses the line opened, less how many it closed.
 	pub Paren:i64,
 
@@ -94,6 +96,7 @@ pub struct Scan {
 /// before the line's own brace delta is applied, which is what makes the
 /// relative depth of a `{` opened by the same line zero.
 pub fn Step(State:&mut State, Scan:&Scan) {
+
 	let Close = max(0, -Scan.Paren);
 
 	for _ in 0..Close {
@@ -121,6 +124,7 @@ pub fn Insert(
 
 	OpenBraceMaxDepth:usize,
 ) -> bool {
+
 	let Last = M!(Take_Some_Or(Last, Last, return false));
 
 	if Next.trim().is_empty() {
@@ -170,6 +174,7 @@ pub fn Insert(
 
 /// Whether `Line` begins with a delimiter that continues the previous line.
 pub fn Closing(Line:&str) -> bool {
+
 	match Line.trim_start().chars().next() {
 		Some('}') | Some(')') | Some(']') | Some(',') | Some(';') => true,
 

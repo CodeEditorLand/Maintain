@@ -53,11 +53,13 @@ use bbtree::unsync::BBTreeMap;
 /// `define*`, `declare*`, `contribute*`, `provide*`, `appendMenu*` first,
 /// `create*` second, everything else last.
 pub fn Rank(Motif:&str) -> u8 {
+
 	let Lower = Motif.to_lowercase();
 
 	if ["register", "define", "declare", "contribute", "provide", "appendmenu"]
 		.iter()
 		.any(|Each| Lower.starts_with(Each))
+
 	{
 		0
 	} else if Lower.starts_with("create") {
@@ -70,21 +72,27 @@ pub fn Rank(Motif:&str) -> u8 {
 /// Whether a motif's sample comes from a test path: test fixtures call the
 /// same names but rank after production declaration surfaces.
 fn Test_Sample(Sample:&str) -> bool {
+
 	Sample.contains("/test/") || Sample.starts_with("test/")
 }
 
 /// The unclaimed mined motifs in review order: declaration-shaped first, then
 /// production samples before test samples, then by frequency, modules, name.
 pub fn Unclaimed(Mined:&[Store::Mined::Type]) -> Vec<&Store::Mined::Type> {
+
 	let mut Open:Vec<&Store::Mined::Type> =
 		Mined.iter().filter(|Each| !Each.Claimed).collect();
 
 	Open.sort_by_cached_key(|Each| {
 		(
 			Rank(&Each.Motif),
+
 			Test_Sample(&Each.Sample),
+
 			std::cmp::Reverse(Each.Count),
+
 			std::cmp::Reverse(Each.Modules),
+
 			Each.Motif.clone(),
 		)
 	});
@@ -107,6 +115,7 @@ pub fn Propose(
 
 	DryRun:bool,
 ) -> Result<Vec<String>, String> {
+
 	let mut Proposed = Vec::new();
 
 	for Each in Unclaimed(Mined)
@@ -117,22 +126,30 @@ pub fn Propose(
 			!Candidates.iter().any(|One| One.Id == Id)
 		})
 		.take(3)
+
 	{
 		let Id = format!("motif-{}", Each.Motif);
 
 		if !DryRun {
 			let Evidence = vec![format!(
 				"count={} modules={} sample={}",
+
 				Each.Count, Each.Modules, Each.Sample
 			)];
 
 			Store::Candidate::Propose(
 				Store,
+
 				&Id,
+
 				&Each.Motif,
+
 				"FactKind",
+
 				"mined",
+
 				&Evidence,
+
 				"Rest-facts",
 			)?;
 		}
@@ -145,6 +162,7 @@ pub fn Propose(
 
 /// One `Ignore` decision row for a mined motif.
 fn Ignore_Row(Motif:&str, Why:&str) -> Store::Decision::Type {
+
 	Store::Decision::Type {
 		Gate:String::from("review"),
 
@@ -167,6 +185,7 @@ fn Ignore_Row(Motif:&str, Why:&str) -> Store::Decision::Type {
 /// Returns an error string when reading or writing the decisions or mined
 /// rows, or running the reducer, fails.
 pub fn Triage(Store:&Path, Why:&str) -> Result<String, String> {
+
 	let mut Mined = Store::Mined::Read(Store)?;
 
 	let mut Decisions = M!(Store::Decision::Read(Store) |> Default);
@@ -209,6 +228,7 @@ pub fn Triage(Store:&Path, Why:&str) -> Result<String, String> {
 /// Returns an error string when reading or writing decisions, claiming the
 /// motif, or running the reducer fails.
 pub fn Ignore(Store:&Path, Motif:&str, Why:&str) -> Result<String, String> {
+
 	let mut Rows = M!(Store::Decision::Read(Store) |> Default);
 
 	let Row = Ignore_Row(Motif, Why);
@@ -240,6 +260,7 @@ pub fn Ignore(Store:&Path, Motif:&str, Why:&str) -> Result<String, String> {
 /// Returns an error string when `Units` is zero, when reading sessions fails,
 /// or when writing either output file fails.
 pub fn Split(Store:&Path, Units:u32, Dir:&Path) -> Result<String, String> {
+
 	if Units == 0 {
 		return Err(String::from("split needs a positive unit count"));
 	}
@@ -299,7 +320,9 @@ pub fn Split(Store:&Path, Units:u32, Dir:&Path) -> Result<String, String> {
 
 	let Split_Digest = Projective::File::Digest_Of(&format!(
 		"{Train_Count}:{Eval_Count}:{}:{}",
+
 		Train.len(),
+
 		Eval.len()
 	));
 
@@ -319,6 +342,7 @@ pub fn Split(Store:&Path, Units:u32, Dir:&Path) -> Result<String, String> {
 /// Returns an error string when a JSON line cannot be parsed, when a session
 /// appears on both sides, or when a chain check fails.
 pub fn Eval(Dir:&Path) -> Result<String, String> {
+
 	let Train = M!(std::fs::read_to_string(Dir.join("Train.jsonl")) |> Default);
 
 	let Eval = M!(std::fs::read_to_string(Dir.join("Eval.jsonl")) |> Default);
@@ -396,6 +420,7 @@ pub fn Eval(Dir:&Path) -> Result<String, String> {
 
 	M!(Guard(
 		Chain,
+
 		String::from(
 			"an eval session's turns are not a contiguous chain with digests"
 		)
@@ -405,6 +430,7 @@ pub fn Eval(Dir:&Path) -> Result<String, String> {
 
 	Ok(format!(
 		"eval\tsessions={} turns={Turns} chain=ok digest={Digest}",
+
 		Eval_Sessions.len()
 	))
 }
@@ -418,6 +444,7 @@ pub fn Eval(Dir:&Path) -> Result<String, String> {
 /// Returns an error string when the candidate is absent, not a `FactKind`,
 /// not `Admitted`, or when writing or reducing fails.
 pub fn Promote(Store:&Path, Id:&str) -> Result<String, String> {
+
 	let Candidates = Store::Candidate::Read(Store)?;
 
 	let One =
@@ -432,6 +459,7 @@ pub fn Promote(Store:&Path, Id:&str) -> Result<String, String> {
 	if One.Status != "Admitted" {
 		return Err(format!(
 			"candidate `{Id}` is not admitted (status `{}`)",
+
 			One.Status
 		));
 	}
@@ -449,7 +477,9 @@ pub fn Promote(Store:&Path, Id:&str) -> Result<String, String> {
 
 		Field:vec![
 			String::from("Id"),
+
 			String::from("Module"),
+
 			String::from("Line"),
 		],
 
@@ -497,6 +527,7 @@ pub fn Round(
 
 	DryRun:bool,
 ) -> Result<String, String> {
+
 	let Port = Store::Port::Defaults()
 		.into_iter()
 		.find(|Each| Each.Id == "Procedure/Assembly")
@@ -547,8 +578,11 @@ pub fn Round(
 			"begin" => {
 				Out.Line(&format!(
 					"begin	motifs={} unclaimed={} candidates={}",
+
 					Mined.len(),
+
 					Unclaimed.len(),
+
 					Candidates.len()
 				));
 			},
@@ -559,6 +593,7 @@ pub fn Round(
 						"derive	stored mined rows: {} claimed, {} unclaimed \
 						 (dry run)",
 						Mined.len() - Unclaimed.len(),
+
 						Unclaimed.len()
 					));
 				} else {
@@ -568,7 +603,9 @@ pub fn Round(
 						"derive	stored mined rows: {} claimed, {} unclaimed; \
 						 {}",
 						Mined.len() - Unclaimed.len(),
+
 						Unclaimed.len(),
+
 						Keys
 					));
 				}
@@ -584,7 +621,9 @@ pub fn Round(
 
 				Out.Line(&format!(
 					"gate	diagnostics={} errors={}",
+
 					Diagnostics.len(),
+
 					Errors
 				));
 
@@ -596,6 +635,7 @@ pub fn Round(
 						.map(|Each| {
 							format!(
 								"{} {}: {}",
+
 								Each.Check, Each.Subject, Each.Message
 							)
 						})
@@ -617,9 +657,13 @@ pub fn Round(
 
 				Metric = format!(
 					"motifs={} unclaimed={} candidates={} admitted={}",
+
 					Mined.len(),
+
 					Unclaimed.len(),
+
 					Candidates.len(),
+
 					Admitted
 				);
 
@@ -634,7 +678,9 @@ pub fn Round(
 
 					Out.Line(&format!(
 						"apply	proposed={} {}",
+
 						Proposed.len(),
+
 						if Proposed.is_empty() {
 							String::new()
 						} else {
@@ -659,21 +705,33 @@ pub fn Round(
 
 					Store::Session::Ensure(
 						Store,
+
 						&Session,
+
 						&Now.to_string(),
+
 						"1",
+
 						"Active",
 					)?;
 
 					Store::Turn::Record(
 						Store,
+
 						&Session,
+
 						"Model",
+
 						"mine",
+
 						&[],
+
 						&Input,
+
 						&Output,
+
 						&Proposed,
+
 						"ok",
 					)?;
 
@@ -717,9 +775,11 @@ pub fn Round(
 
 					Out.Line(&format!(
 						"settle	session={Session} turn=1 ledger={} keys={}",
+
 						Ledger
 							.map(|Each| Each.display().to_string())
 							.unwrap_or_else(|| String::from("-")),
+
 						Keys
 					));
 				}

@@ -22,6 +22,7 @@ use serde::{Deserialize, Serialize};
 /// One requirement checked against one architecture.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// The exact version required, without the leading `v`.
 	pub Requirement:String,
 

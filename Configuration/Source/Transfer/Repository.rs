@@ -53,6 +53,7 @@ pub fn Fn(
 
 	DryRun:bool,
 ) -> Type<()> {
+
 	if DestinationOrg.is_empty() {
 		return Err(Enum::Refused(
 			"transfer: --DestinationOrg is required".to_string(),
@@ -88,6 +89,7 @@ pub fn Fn(
 			true => {
 				Report::Detail(
 					Word::Skip,
+
 					&[Repository, &format!("already in {}", DestinationOrg)],
 				);
 
@@ -107,14 +109,21 @@ pub fn Fn(
 
 		let Done = Command::Run::Fn(
 			"gh",
+
 			&[
 				"api",
+
 				"--method",
+
 				"POST",
+
 				&format!("repos/{}/transfer", Source),
+
 				"-f",
+
 				&format!("new_owner={}", DestinationOrg),
 			],
+
 			LandRoot,
 		)?;
 
@@ -128,9 +137,12 @@ pub fn Fn(
 			Code => {
 				Report::Detail(
 					Word::Fail,
+
 					&[
 						Repository,
+
 						&format!("exited {}", Code),
+
 						Done.Stderr.trim(),
 					],
 				);
@@ -140,12 +152,18 @@ pub fn Fn(
 
 	Report::Detail(
 		Word::Done,
+
 		&[
 			"moved",
+
 			&Moved.to_string(),
+
 			"skipped",
+
 			&Skipped.to_string(),
+
 			"missing",
+
 			&Missing.to_string(),
 		],
 	);
@@ -155,6 +173,7 @@ pub fn Fn(
 
 /// Whether `Full` names a repository the caller can see.
 fn View(Cwd:&Path, Full:&str) -> bool {
+
 	match Command::Run::Fn("gh", &["repo", "view", Full], Cwd) {
 		Ok(Done) => Done.Code == 0,
 
@@ -164,10 +183,13 @@ fn View(Cwd:&Path, Full:&str) -> bool {
 
 /// Print the call a dry run would make.
 fn Plan(Source:&str, DestinationOrg:&str) {
+
 	Report::Detail(
 		Word::Plan,
+
 		&[&format!(
 			"gh api --method POST repos/{}/transfer -f new_owner={}",
+
 			Source, DestinationOrg
 		)],
 	);

@@ -41,6 +41,7 @@ use crate::Policy::Fallback::{
 
 /// The resolved policy: every key at its compiled default.
 pub fn Fn() -> crate::Policy::Struct {
+
 	crate::Policy::Struct {
 		Cargo:crate::Policy::Cargo::Struct {
 			Allow:Vec::new(),
@@ -132,5 +133,6 @@ pub fn Fn() -> crate::Policy::Struct {
 
 /// Copy a constant list into the owned list the policy holds.
 fn Gather(Items:&[&str]) -> Vec<String> {
+
 	Items.iter().map(|Item| Item.to_string()).collect()
 }

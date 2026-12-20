@@ -18,6 +18,7 @@ use serde::Deserialize;
 /// The in-app updater settings.
 #[derive(Debug, Deserialize, Clone)]
 pub struct Struct {
+
 	/// Whether the product updates itself.
 	#[serde(rename = "enabled")]
 	pub Enabled:Option<bool>,

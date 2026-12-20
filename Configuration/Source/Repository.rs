@@ -106,6 +106,7 @@ pub mod Verb;
 /// The work tree of one repository and the name a report prints.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	/// The resolved work tree, never the `.git` directory.
 	pub Path:PathBuf,
 

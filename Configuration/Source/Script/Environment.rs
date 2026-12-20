@@ -44,6 +44,7 @@ use crate::{
 /// `Enum::Manifest` when the `define` blob or the product merge cannot be
 /// serialised, and `Enum::IO` when the product merge cannot write.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
+
 	let Environment = Product::Environment::Fn(LandRoot)?;
 
 	let Production = Product::Production::Fn();
@@ -71,6 +72,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 /// Print one prefix of the resolved environment, sorted by key.
 fn Show(Environment:&BBTreeMap<String, String>, Prefix:&str) {
+
 	for (Key, Value) in Environment {
 		if Key.starts_with(Prefix) {
 			println!("{}\t{}\t{}", Prefix.to_ascii_lowercase(), Key, Value);
@@ -80,22 +82,36 @@ fn Show(Environment:&BBTreeMap<String, String>, Prefix:&str) {
 
 /// The Rust features the resolved tiers select.
 fn Features(Environment:&BBTreeMap<String, String>) -> String {
+
 	let Pairs:[(&str, &str, &str); 12] = [
 		(
 			"TierRemoteProcedureCall",
+
 			"SharedMemory",
+
 			"TierRemoteProcedureCallSharedMemory",
 		),
+
 		("TierHTTPProxy", "Hyper", "TierHTTPProxyHyper"),
+
 		("TierLogger", "Ring", "TierLoggerRing"),
+
 		("TierFileSystem", "Layer4", "TierFileSystemLayer4"),
+
 		("TierFindFiles", "Layer4", "TierFindFilesLayer4"),
+
 		("TierGlob", "Native", "TierGlobNative"),
+
 		("TierFileWatcher", "Layer4", "TierFileWatcherLayer4"),
+
 		("TierSchemeAssets", "Hybrid", "TierSchemeAssetsHybrid"),
+
 		("TierConfiguration", "Eager", "TierConfigurationEager"),
+
 		("TierDiagnostics", "Delta", "TierDiagnosticsDelta"),
+
 		("TierClipboard", "Layer4", "TierClipboardLayer4"),
+
 		("TierOpenExternal", "Layer4", "TierOpenExternalLayer4"),
 	];
 
@@ -103,7 +119,9 @@ fn Features(Environment:&BBTreeMap<String, String>) -> String {
 
 	for (Key, Value, Feature) in Pairs {
 		if M!(Environment |> Key(Key) |> Map(|Each| Each.as_str()))
+
 			== Some(Value)
+
 		{
 			Out.push(Feature);
 		}
@@ -112,7 +130,9 @@ fn Features(Environment:&BBTreeMap<String, String>) -> String {
 	if M!(Environment
 		|> Key("TierExtensionScan")
 		|> Map(|Each| Each.as_str()))
+
 		== Some("Parallel")
+
 	{
 		Out.push("TierExtensionScanParallel");
 	}
@@ -122,6 +142,7 @@ fn Features(Environment:&BBTreeMap<String, String>) -> String {
 
 /// The Cocoon `define` blob the resolved environment produces.
 fn Define(Environment:&BBTreeMap<String, String>) -> Type<String> {
+
 	let mut Out:serde_json::Map<String, serde_json::Value> =
 		serde_json::Map::new();
 
@@ -140,6 +161,7 @@ fn Define(Environment:&BBTreeMap<String, String>) -> Type<String> {
 
 /// The `__Land<Section>_<Key>__` token one variable becomes.
 fn Token(Key:&str) -> Option<String> {
+
 	for (Source, Name) in
 		[("Tier", "Tier"), ("Product", "Product"), ("Network", "Network")]
 	{

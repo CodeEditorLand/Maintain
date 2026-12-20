@@ -18,6 +18,7 @@
 /// One identity record, tracked.
 #[salsa::input]
 pub struct Struct {
+
 	/// The record the build captured.
 	pub Record:crate::Identity::Struct,
 }

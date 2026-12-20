@@ -17,12 +17,14 @@
 //! exit status.
 
 use clap::Parser;
+
 use Evidential::Word;
 
 use crate::{Run::Argument::Struct as Argument, Runtime::Report};
 
 /// Parse the switches and run one development run.
 pub fn Fn() {
+
 	let Parsed = Argument::parse();
 
 	match crate::Run::Process::Orchestrate::Fn(&Parsed) {

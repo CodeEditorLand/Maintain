@@ -21,6 +21,7 @@ use clap::ValueEnum;
 /// The output format of a resolution.
 #[derive(Debug, Clone, ValueEnum)]
 pub enum Enum {
+
 	/// One aligned row per value.
 	#[value(name = "Table")]
 	Table,
@@ -35,6 +36,7 @@ pub enum Enum {
 }
 
 impl std::fmt::Display for Enum {
+
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		match self {
 			Enum::Table => write!(Formatter, "table"),

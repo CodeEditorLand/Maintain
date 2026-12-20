@@ -36,6 +36,7 @@ const Cap:usize = 8;
 
 /// What one run did, in the order the report prints it.
 struct Counts {
+
 	/// Submodules cloned in this run.
 	Cloned:usize,
 
@@ -56,11 +57,15 @@ struct Counts {
 /// Returns an error when the repository scope cannot be resolved or when a
 /// repository's submodule list cannot be read.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
+
 	Report::Line(
 		Word::Submodule,
+
 		&[
 			"init",
+
 			"recursive",
+
 			crate::Runtime::Report::Phase::Fn(DryRun, "dry-run", "apply"),
 		],
 	);
@@ -71,14 +76,22 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 	Report::Detail(
 		Word::Done,
+
 		&[
 			&Tally.Cloned.to_string(),
+
 			"cloned",
+
 			&Tally.Already.to_string(),
+
 			"already",
+
 			&Tally.Declared.to_string(),
+
 			"declared-only",
+
 			&Tally.Failed.to_string(),
+
 			"failed",
 		],
 	);
@@ -88,6 +101,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 /// Initialise one repository's submodules, then descend into each of them.
 fn Walk(At:&Path, Depth:usize, DryRun:bool, Tally:&mut Counts) -> Type<()> {
+
 	if Depth > Cap || !At.is_dir() {
 		return Ok(());
 	}
@@ -122,7 +136,9 @@ fn Walk(At:&Path, Depth:usize, DryRun:bool, Tally:&mut Counts) -> Type<()> {
 
 			Report::Warn(
 				&Where.display().to_string(),
+
 				Word::Submodule,
+
 				"declared in .gitmodules but not in the index",
 			);
 
@@ -144,6 +160,7 @@ fn Walk(At:&Path, Depth:usize, DryRun:bool, Tally:&mut Counts) -> Type<()> {
 			// even an empty one left behind by an interrupted run - plain
 			// `git submodule update --init` clears it, so do the same.
 			let Empty = Where.is_dir()
+
 				&& std::fs::read_dir(&Where)
 					.map(|mut Entries| Entries.next().is_none())
 					.unwrap_or(false);
@@ -164,7 +181,9 @@ fn Walk(At:&Path, Depth:usize, DryRun:bool, Tally:&mut Counts) -> Type<()> {
 
 					Report::Warn(
 						&Where.display().to_string(),
+
 						Word::Submodule,
+
 						&format!("clone: {}", Cause),
 					);
 				},

@@ -51,6 +51,7 @@ pub fn Fn(
 
 	Apply:bool,
 ) -> Type<()> {
+
 	if DryRun && Apply {
 		return Err(Enum::Refused(
 			"--dry-run and --apply contradict each other".to_string(),
@@ -93,14 +94,19 @@ pub fn Fn(
 
 /// Render one release plan as the lines the verb prints.
 fn Show(Plan:&Struct) {
+
 	println!("release\t{}", Plan.Version);
 
 	for Each in &Plan.Crates {
 		println!(
 			"  crate\t{}\t{}\t{} -> {}",
+
 			Each.Name,
+
 			Each.Path.display(),
+
 			Each.Version,
+
 			Plan.Version
 		);
 	}
@@ -111,7 +117,9 @@ fn Show(Plan:&Struct) {
 
 	println!(
 		"total\t{}\tmanifests\t{}\tentries",
+
 		Plan.Crates.len(),
+
 		Plan.Notes.len()
 	);
 }

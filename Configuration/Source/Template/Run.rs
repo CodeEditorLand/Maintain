@@ -51,6 +51,7 @@ const Repository:&str = "https://GitHub.Com/CodeEditorLand";
 /// `Project::Write` fails, and `Enum::IO` when the existing index cannot be
 /// read for a reason other than absence.
 pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
+
 	let Target = match Out {
 		Some(Each) => Each.to_path_buf(),
 
@@ -77,7 +78,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 
 	let Text = Eliminate::Emit::Form(
 		&Target,
+
 		&Index::Fn(&Cards).map_err(Enum::Refused)?,
+
 		"Maintain Template",
 	)
 	.map_err(|Each| Enum::Refused(Each.to_string()))?;
@@ -98,6 +101,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 
 	Report::Line(
 		Word::Note,
+
 		&["template", &format!("{} element template(s)", Cards.len())],
 	);
 
@@ -133,6 +137,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 
 			Report::Detail(
 				Word::Note,
+
 				&["npmrc", if Each { "projected" } else { "unchanged" }],
 			);
 
@@ -149,6 +154,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 
 			Report::Detail(
 				Word::Note,
+
 				&["cargo-config", if Each { "projected" } else { "unchanged" }],
 			);
 
@@ -165,8 +171,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 
 			Report::Detail(
 				Word::Note,
+
 				&[
 					"tsconfig-check",
+
 					if Each { "projected" } else { "unchanged" },
 				],
 			);

@@ -20,6 +20,7 @@ use serde::Deserialize;
 /// The Windows signing settings.
 #[derive(Debug, Deserialize, Clone)]
 pub struct Struct {
+
 	/// The path of the signing certificate.
 	#[serde(rename = "certificate")]
 	pub Certificate:Option<String>,

@@ -121,11 +121,14 @@ fn Context() -> Export::Context {
 /// commands and gates.
 #[test]
 fn run_folds_the_first_two_steps_to_ran() {
+
 	let Plan:Vec<Store::Step::Type> = Planned().into_iter().take(2).collect();
 
 	assert_eq!(
 		Plan.iter().map(|Each| Each.Id.as_str()).collect::<Vec<_>>(),
+
 		vec!["Procedure/Export/resolve", "Procedure/Export/derive"],
+
 		"the plan holds the first two steps"
 	);
 
@@ -137,7 +140,9 @@ fn run_folds_the_first_two_steps_to_ran() {
 
 	assert_eq!(
 		Steps.iter().map(|Each| Each.Id.as_str()).collect::<Vec<_>>(),
+
 		vec!["Procedure/Export/resolve", "Procedure/Export/derive"],
+
 		"the fold keeps the plan order"
 	);
 
@@ -150,9 +155,11 @@ fn run_folds_the_first_two_steps_to_ran() {
 
 	assert_eq!(
 		Resolve.Digest,
+
 		Projective::File::Digest_Of(
 			"Desktop|CommandRelay,Window,DocumentService|"
 		),
+
 		"resolve digests the constraint row"
 	);
 
@@ -160,7 +167,9 @@ fn run_folds_the_first_two_steps_to_ran() {
 
 	assert!(
 		Resolve.Digest.chars().all(|Char| Char.is_ascii_hexdigit()),
+
 		"resolve digest `{}` is hex",
+
 		Resolve.Digest
 	);
 
@@ -177,7 +186,9 @@ fn run_folds_the_first_two_steps_to_ran() {
 
 	assert_eq!(
 		Derive.Digest,
+
 		Projective::File::Digest_Of("Desktop+Sky|Desktop"),
+
 		"derive digests the selection row"
 	);
 
@@ -185,7 +196,9 @@ fn run_folds_the_first_two_steps_to_ran() {
 
 	assert!(
 		Derive.Digest.chars().all(|Char| Char.is_ascii_hexdigit()),
+
 		"derive digest `{}` is hex",
+
 		Derive.Digest
 	);
 
@@ -198,6 +211,7 @@ fn run_folds_the_first_two_steps_to_ran() {
 /// `Refused` step.
 #[test]
 fn run_refuses_unknown_export_hook_by_name() {
+
 	let mut PlannedSteps = Planned();
 
 	let mut Step = PlannedSteps.remove(0);
@@ -221,6 +235,7 @@ fn run_refuses_unknown_export_hook_by_name() {
 
 	assert_eq!(
 		Cause, "unknown export hook: widget",
+
 		"the refusal names the unknown hook, got: {Cause}"
 	);
 }
@@ -228,12 +243,15 @@ fn run_refuses_unknown_export_hook_by_name() {
 /// Assert every export hook name resolves to a handler.
 #[test]
 fn every_hook_resolves_to_a_handler() {
+
 	for Hook in [
 		"resolve", "derive", "compile", "stage", "build", "package", "verify",
+
 		"settle",
 	] {
 		assert!(
 			Export::Handler_For(Hook).is_some(),
+
 			"Handler_For resolves `{Hook}`"
 		);
 	}
@@ -243,6 +261,7 @@ fn every_hook_resolves_to_a_handler() {
 /// one.
 #[test]
 fn package_digests_the_bundle_or_refuses_its_absence() {
+
 	let Root = std::env::temp_dir()
 		.join(format!("maintain-export-package-{}", std::process::id()));
 
@@ -265,11 +284,13 @@ fn package_digests_the_bundle_or_refuses_its_absence() {
 
 	assert!(
 		Cause.contains("bundle absent"),
+
 		"the refusal names the absence, got: {Cause}"
 	);
 
 	assert!(
 		Cause.contains(&Bundle.display().to_string()),
+
 		"the refusal names the path, got: {Cause}"
 	);
 
@@ -284,7 +305,9 @@ fn package_digests_the_bundle_or_refuses_its_absence() {
 
 	assert!(
 		Outcome.Digest.chars().all(|Char| Char.is_ascii_hexdigit()),
+
 		"package digest `{}` is hex",
+
 		Outcome.Digest
 	);
 
@@ -298,13 +321,16 @@ fn package_digests_the_bundle_or_refuses_its_absence() {
 /// Assert `settle` reports the profile digest, command and gate.
 #[test]
 fn settle_handler_digests_the_profile() {
+
 	let Handler = Export::Handler_For("settle").expect("settle handler");
 
 	let Outcome = Handler(&Context()).expect("settle names its digest");
 
 	assert_eq!(
 		Outcome.Digest,
+
 		Projective::File::Digest_Of("settle|debug-mountain"),
+
 		"settle digests the profile"
 	);
 
@@ -319,22 +345,26 @@ fn settle_handler_digests_the_profile() {
 /// entry.
 #[test]
 fn every_export_hook_has_a_handler_arm() {
+
 	let Source = include_str!("../Configuration/Source/Build/Export.rs");
 
 	for Hook in Store::Procedure::Export_Handlers {
 		assert!(
 			Source.contains(&format!("\"{Hook}\"")),
+
 			"the export runner has a handler arm for `{Hook}`"
 		);
 
 		assert!(
 			Export::Handler_For(Hook).is_some(),
+
 			"Handler_For resolves `{Hook}`"
 		);
 	}
 
 	assert!(
 		Export::Handler_For("retire").is_none(),
+
 		"retire is terminal and has no handler"
 	);
 }

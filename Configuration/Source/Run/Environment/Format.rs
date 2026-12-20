@@ -17,6 +17,7 @@ use std::collections::HashMap;
 
 /// Render a resolved environment for display.
 pub fn Fn(Environment:&HashMap<String, String>) -> String {
+
 	let mut Lines:Vec<String> = Environment
 		.iter()
 		.map(|(Key, Value)| {

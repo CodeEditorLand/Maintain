@@ -34,6 +34,7 @@ pub const Schema:&str = "Land.Facts.Services/0";
 /// The document a producer writes beside its output.
 #[derive(Debug, Deserialize)]
 pub struct Facts {
+
 	/// The schema identifier the document declares.
 	pub Schema:String,
 
@@ -45,6 +46,7 @@ pub struct Facts {
 /// One service, as the producer derived it.
 #[derive(Debug, Deserialize)]
 pub struct Service {
+
 	/// The fact's own key, pinned to the producer's `Id` spelling.
 	#[serde(rename = "Id")]
 	pub ID:String,
@@ -74,6 +76,7 @@ pub struct Service {
 /// The mechanism a service is resolved by, as the fact declares it.
 #[derive(Debug, Deserialize)]
 pub struct Resolution {
+
 	/// How the container resolves the service.
 	pub Mechanism:String,
 
@@ -94,6 +97,7 @@ pub struct Resolution {
 /// One ranked candidate.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Candidate {
+
 	/// The fact's own key.
 	pub ID:String,
 
@@ -110,6 +114,7 @@ pub struct Candidate {
 /// Why a resolution could not be performed.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Fault {
+
 	/// The fact file does not exist; carries the path.
 	Missing(String),
 
@@ -121,6 +126,7 @@ pub enum Fault {
 }
 
 impl fmt::Display for Fault {
+
 	fn fmt(&self, Form:&mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
 			Fault::Missing(At) => write!(Form, "fact absent: `{At}`"),
@@ -145,6 +151,7 @@ impl fmt::Display for Fault {
 /// cannot be read or parsed, and `Fault::Schema` when the declared schema is
 /// not `Schema`.
 pub fn Load(Path:&Path) -> Result<Facts, Fault> {
+
 	M!(Guard(Path.is_file(), Fault::Missing(Path.display().to_string())));
 
 	let Text = std::fs::read_to_string(Path)
@@ -166,6 +173,7 @@ pub fn Load(Path:&Path) -> Result<Facts, Fault> {
 ///
 /// Returns any `Fault` from `Load`.
 pub fn Fn(Path:&Path) -> Result<Vec<Candidate>, Fault> {
+
 	let Facts = Load(Path)?;
 
 	let mut Out:Vec<Candidate> = Facts

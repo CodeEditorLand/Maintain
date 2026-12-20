@@ -56,6 +56,7 @@ pub fn Fn(
 
 	DryRun:bool,
 ) -> Type<()> {
+
 	let Event = match Event {
 		Some(Event) if !Event.is_empty() => Event,
 
@@ -90,18 +91,30 @@ pub fn Fn(
 	let Payload = format!(
 		concat!(
 			"{{\"resourceSpans\":[{{\"resource\":{{\"attributes\":[",
+
 			"{{\"key\":\"service.name\",\"value\":{{\"stringValue\":",
+
 			"\"land-maintain\"}}}}]}},\"scopeSpans\":[{{\"scope\":",
+
 			"{{\"name\":\"Maintain::Script::Capture\"}},\"spans\":[",
+
 			"{{\"traceId\":\"{}\",\"spanId\":\"{}\",\"name\":{},\"kind\":1,",
+
 			"\"startTimeUnixNano\":\"{}\",\"endTimeUnixNano\":\"{}\",",
+
 			"\"attributes\":[{}]}}]}}]}}]}}"
 		),
+
 		Trace,
+
 		Span,
+
 		Quote(Event),
+
 		Now,
+
 		Now,
+
 		Attributes
 	);
 
@@ -124,6 +137,7 @@ pub fn Fn(
 
 /// Whether the master telemetry switch allows a capture.
 fn Allowed(Environment:&BBTreeMap<String, String>) -> bool {
+
 	match M!(Environment |> Key("Capture") |> Map(|Each| Each.as_str())) {
 		Some("false") | Some("0") | Some("off") => false,
 
@@ -133,6 +147,7 @@ fn Allowed(Environment:&BBTreeMap<String, String>) -> bool {
 
 /// A per-run trace id: sixteen random bytes as thirty-two hex digits.
 fn TraceID() -> String {
+
 	let mut Bytes = [0u8; 16];
 
 	match fs::File::open("/dev/urandom") {
@@ -147,7 +162,9 @@ fn TraceID() -> String {
 
 	let Seed = format!(
 		"{}{}",
+
 		std::process::id(),
+
 		std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
 			.map(|Each| Each.as_nanos())
@@ -159,6 +176,7 @@ fn TraceID() -> String {
 
 /// One byte slice as lowercase hex, cut to thirty-two digits.
 fn Hex(Bytes:&[u8]) -> String {
+
 	let Out = Hosted::Hex::Fn(Bytes);
 
 	match Out.len() >= 32 {
@@ -170,19 +188,23 @@ fn Hex(Bytes:&[u8]) -> String {
 
 /// The positional `key=value` pairs as OTLP attribute objects.
 fn JSONAttributes(Properties:&[String]) -> Type<String> {
+
 	let mut Out:Vec<String> = Vec::new();
 
 	for Each in Properties {
 		let (Key, Value) = M!(Take_Some_Or(Each.split_once('='), Pair, {
 			return Err(Enum::Refused(format!(
 				"property `{}` is not key=value",
+
 				Each
 			)));
 		}));
 
 		Out.push(format!(
 			"{{\"key\":{},\"value\":{{\"stringValue\":{}}}}}",
+
 			Quote(Key),
+
 			Quote(Value)
 		));
 	}
@@ -192,24 +214,36 @@ fn JSONAttributes(Properties:&[String]) -> Type<String> {
 
 /// One string as a JSON string literal.
 fn Quote(Value:&str) -> String {
+
 	M!(Take_Ok_Or(serde_json::to_string(Value), Quoted, _, "\"\"".to_string()))
 }
 
 /// Post one payload with `curl`, through the one command seam.
 fn Post(LandRoot:&Path, URL:&str, Payload:&str) -> Type<()> {
+
 	let Done = Command::Run::Fn(
 		"curl",
+
 		&[
 			"--silent",
+
 			"--show-error",
+
 			"--max-time",
+
 			"3",
+
 			"-H",
+
 			"Content-Type: application/json",
+
 			"-d",
+
 			Payload,
+
 			URL,
 		],
+
 		LandRoot,
 	)?;
 
