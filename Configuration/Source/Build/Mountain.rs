@@ -96,7 +96,7 @@ pub fn Fn(Root:&Path, IsDev:bool) -> Result<(), String> {
 /// The pipeline body, run from the Mountain root.
 fn Run(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
 	if std::env::var("CARGO_FEATURE_WATER_GENERATED").is_ok() {
-		let Generated = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+		let Generated = std::env::current_dir()?
 			.join("Configuration")
 			.join("Generated");
 
