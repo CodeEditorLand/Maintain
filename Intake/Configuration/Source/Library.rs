@@ -68,6 +68,9 @@
 
 pub mod Feature;
 
+/// The parser tree and the dispatch.
+pub mod CLI;
+
 use std::{
 	env,
 	fs,

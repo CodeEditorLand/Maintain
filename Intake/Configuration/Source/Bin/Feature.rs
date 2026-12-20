@@ -1,28 +1,21 @@
-//! # Feature bin: resolve a mechanism request into a Cargo feature list
+//! # Feature: the binary entry point
 //!
 //! ## Contract
 //!
-//! - `main()`: dispatch `known`, `line <mechanism>...` and `manifest <path>
-//!   <mechanism>...` to `Intake::Feature`, print the answer to stdout and exit
-//!   0, or print the cause to stderr and exit 1.
-//! - `MUST` print `Feature::Known()` lines for `known` and exit 0 (mechanism:
-//!   `match` on the first argument).
-//! - Refuses an unknown subcommand or a missing `manifest` path by printing
-//!   usage to stderr and exiting 1 (mechanism: `Usage(); 1` arms).
-//! - Refuses a failed answer from `Feature::Line` or `Feature::Manifest` by
-//!   printing the cause to stderr and exiting 1 (mechanism: `Report` matches
-//!   `Result`).
+//! - `main()`: parses the PascalCase verb surface with
+//!   `CLI::Root::Struct::parse` and dispatches through `CLI::Run::Fn`.
+//! - `MUST` print a dispatch error to standard error and exit non-zero.
+//! - `MUST NOT` keep a second verb table, mode detection or dispatcher.
 //!
 //! ## Limits
 //!
-//! - Has no dependencies; does not write a manifest or change an
-//!   already-started Cargo build.
-//! - Does not accept a mechanism list before `manifest`'s path argument.
+//! - Nothing beyond process setup: verb parsing and dispatch live in
+//!   `CLI::Run::Fn`.
 //!
-//! Implementation detail: `Rest`, `Report` and `Usage` are used by `main`
-//! alone.
+//! Because: argument parsing and dispatch stay beside the verbs they name.
+//!
+//! Crate root: `Feature` declares the binary entry point only.
 
-// House style: identifiers are PascalCase, so the case lints are off here too.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
 	non_snake_case,
@@ -42,76 +35,19 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Intake::Feature;
+use clap::Parser;
+use Intake::CLI;
 
-/// Entry point: dispatch the subcommand and exit with its status.
 fn main() {
-	let Arguments:Vec<String> = std::env::args().skip(1).collect();
+	let Parsed = CLI::Root::Struct::parse();
 
-	let Status = match Arguments.first().map(|Each| Each.as_str()) {
-		Some("known") => {
-			for Each in Feature::Known() {
-				println!("{}", Each);
-			}
-
-			0
-		},
-
-		Some("line") => Report(Feature::Line(&Rest(&Arguments))),
-
-		Some("manifest") => {
-			match Rest(&Arguments).split_first() {
-				Some((Path, Required)) => {
-					Report(Feature::Manifest(Required, Path))
-				},
-
-				None => {
-					Usage();
-
-					1
-				},
-			}
-		},
-
-		_ => {
-			Usage();
-
-			1
-		},
-	};
-
-	std::process::exit(Status);
-}
-
-/// Everything after the subcommand.
-fn Rest(Arguments:&[String]) -> Vec<&str> {
-	Arguments.iter().skip(1).map(|Each| Each.as_str()).collect()
-}
-
-/// Print an answer, or the reason there is none.
-fn Report(Answer:Result<String, String>) -> i32 {
-	match Answer {
-		Ok(It) => {
-			println!("{}", It);
-
-			0
-		},
+	match CLI::Run::Fn(Parsed.Verb) {
+		Ok(()) => {},
 
 		Err(Cause) => {
-			eprintln!("{}", Cause);
+			eprintln!("Error: {}", Cause);
 
-			1
+			std::process::exit(1);
 		},
 	}
-}
-
-/// The command surface.
-fn Usage() {
-	eprintln!(
-		"usage:\n  Feature known                      list every mechanism\n  \
-		 Feature line <mechanism>...        the feature list to pass to \
-		 Cargo\n  Feature manifest <path> <mechanism>...  the \
-		 build-dependencies line\n\nMechanisms are resolved transitively: \
-		 `Oracle` implies `Identity`."
-	);
 }

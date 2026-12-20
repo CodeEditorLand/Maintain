@@ -20,6 +20,7 @@ path = "Configuration/Source/Bin/Feature.rs"
 [dependencies]
 Connective = { workspace = true }
 
+clap = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
 sha2 = { workspace = true }
