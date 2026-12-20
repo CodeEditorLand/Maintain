@@ -230,7 +230,7 @@ pub fn Deps_Of(Manifest:&str) -> Vec<String> {
 
 		for Name in Table.keys() {
 			if FORBIDDEN_DEPS.contains(&Name.as_str()) {
-				Out.push(format!("{Section}:{Name}"));
+				Out.push(format!("[{Section}]:{Name}"));
 			}
 		}
 	}
