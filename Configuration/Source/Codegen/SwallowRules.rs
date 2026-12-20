@@ -113,23 +113,17 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let TargetPath = LandRoot.join(Target);
 
-	let Existing = M!(std::fs::read_to_string(&TargetPath) |> Default);
+	match super::Table::Differs(&TargetPath, Text.as_bytes())? {
+		false => return Ok(false),
 
-	if Existing == Text {
-		return Ok(false);
+		true => {},
 	}
 
 	if DryRun {
 		return Ok(true);
 	}
 
-	if let Some(Parent) = TargetPath.parent() {
-		let _ = std::fs::create_dir_all(Parent);
-	}
-
-	std::fs::write(&TargetPath, Text).map_err(|Why| {
-		Enum::Manifest(format!("swallow rules: not written: {Why}"))
-	})?;
+	super::Table::Write(&TargetPath, &Text)?;
 
 	Ok(true)
 }

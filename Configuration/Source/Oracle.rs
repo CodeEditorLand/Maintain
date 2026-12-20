@@ -86,18 +86,6 @@ pub const Schema:&str = "Maintain.Oracle/2";
 /// What the report observed, and how far it got.
 pub const Observed:&str = "ObservedSyntaxPlusSameFileHeritage";
 
-/// Directories a corpus scan never descends into.
-const Pruned:&[&str] = &[
-	"node_modules",
-	".git",
-	"out",
-	"dist",
-	"build",
-	"Target",
-	"target",
-	".turbo",
-];
-
 /// A declaration's position in a pinned source, and the digest of its bytes.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Evidence {
@@ -683,7 +671,10 @@ impl Source for Working {
 			match Each.file_type().is_dir() {
 				true => {
 					match Each.file_name().to_str() {
-						Some(Name) => !Pruned.contains(&Name),
+						Some(Name) => {
+							!crate::Runtime::Walk::Skip::Build(&Name)
+								&& !crate::Runtime::Walk::Skip::Cache(&Name)
+						},
 
 						None => true,
 					}

@@ -28,6 +28,8 @@ pub mod Entry;
 
 pub mod Found;
 
+pub mod Skip;
+
 use std::{
 	path::PathBuf,
 	sync::atomic::{AtomicUsize, Ordering},

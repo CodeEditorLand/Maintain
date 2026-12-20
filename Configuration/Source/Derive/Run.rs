@@ -300,7 +300,13 @@ pub fn Fn(
 				None => {},
 			}
 
-			std::fs::write(&OutPath, Text).map_err(|Error| {
+			Eliminate::Emit::Fn(
+				&OutPath,
+				&Text,
+				&Eliminate::Options::Struct::Default(),
+			)
+			.map(|_| ())
+			.map_err(|Error| {
 				crate::Runtime::Error::Enum::Refused(format!(
 					"Derive: cannot write `{}`: {Error}",
 					OutPath.display()

@@ -3,10 +3,7 @@
 # Maintain - Features
 
 revision: `working-tree`
-digest: `262c70aeaa32196107d67199630d10c5bdd12c994bbf4ec95e865efde75695bf`
+digest: `3c9141de6d8fae4214c7fcd81469e713c6bdc9c6c3725287a32f4915208fbee8`
 
 | Id | Element | Capability | Reducer | Macro | Type | Rails |
 |---|---|---|---|---|---|---|
-| `CommandRelay` | `Wind` | `CommandRelay` | `Rail::Reduce` | `Wind/Macro` | `vs/platform/commands/common/commands.ts#ICommandService` | `Capability/CommandRelay,Route/workbench.action.closeActiveEditor` |
-| `DocumentService` | `Wind` | `DocumentService` | `Rail::Reduce` | `Wind/Macro` | `vs/platform/files/common/files.ts#IFileService` | `Capability/DocumentService` |
-| `Window` | `Wind` | `Window` | `Rail::Reduce` | `Wind/Macro` | `vs/platform/windows/electron-main/windows.ts#IWindowsMainService` | `Capability/Window` |

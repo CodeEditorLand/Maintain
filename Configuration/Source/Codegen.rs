@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares the codegen children `Contract`, `Emit`,
-//!   `Identity`, `SwallowRules`, `Product`, `Reconcile`, `Run`, `Show`, `Sync`,
-//!   `Table`, `Tier` and `Verb`; owns no definition.
+//! - `Schema index`: declares the codegen children `Contract`, `Eliminated`,
+//!   `Emit`, `Identity`, `SwallowRules`, `Product`, `Reconcile`, `Run`, `Show`,
+//!   `Sync`, `Table`, `Tier` and `Verb`; owns no definition.
 //!
 //! ## Limits
 //!
@@ -16,6 +16,8 @@
 //! Schema index: `Codegen` declares the codegen context of the crate.
 
 pub mod Contract;
+
+pub mod Eliminated;
 
 pub mod Emit;
 

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(FilePath:&Path, Options:&Options::Struct) ->
+//! - `Fn(FilePath:&Path, Options:&CLI::Eliminate::Struct) ->
 //!   Result::Type<(Stats::Struct, Option<String>)>`: read the file, run the
 //!   byte-preserving inliner (`TypeScript::Checked` with `Validate` for a
 //!   script extension, `Transform::Preserve::Counted` otherwise), format the
@@ -58,6 +58,11 @@ fn Validate(
 	}
 }
 
+/// Map a library failure into the CLI's runtime error.
+fn Refused(Cause:Eliminate::Error::Enum) -> crate::Runtime::Error::Enum {
+	crate::Runtime::Error::Enum::Refused(Cause.to_string())
+}
+
 /// Transform one file and write it back unless the pass is a dry run.
 ///
 /// The answer is what this file contributed, and - on a dry run - the text it
@@ -71,31 +76,42 @@ fn Validate(
 pub(super) fn Fn(
 	FilePath:&Path,
 
-	Options:&Eliminate::Options::Struct,
-) -> Eliminate::Result::Type<(Eliminate::Stats::Struct, Option<String>)> {
+	Options:&crate::CLI::Eliminate::Struct,
+) -> crate::Runtime::Error::Result::Type<(
+	crate::CLI::Eliminate::Stats::Struct,
+	Option<String>,
+)> {
+	let Rules = Eliminate::Options::Struct {
+		InlineComments:Options.InlineComments,
+
+		MaxSize:Options.MaxSize,
+	};
 	let Source = fs::read_to_string(FilePath)?;
 
-	let Script = match FilePath.extension().and_then(|Each| Each.to_str()) {
-		Some("ts" | "tsx" | "mts" | "cts" | "js" | "jsx" | "mjs" | "cjs") => {
-			true
-		},
-
-		_ => false,
-	};
+	let Script = matches!(
+		Eliminate::Language::Of(FilePath),
+		Some(
+			Eliminate::Language::Enum::TS
+				| Eliminate::Language::Enum::TSX
+				| Eliminate::Language::Enum::JS
+				| Eliminate::Language::Enum::JSX
+		)
+	);
 
 	let (Transformed, Inlined) = match Script {
 		true => {
 			Eliminate::TypeScript::Checked(
 				&Source,
 				&FilePath.display().to_string(),
-				Options,
+				&Rules,
 				Validate,
-			)?
+			)
+			.map_err(Refused)?
 		},
 
 		false => {
-			Eliminate::Transform::Preserve::Counted(&Source, Options).map_err(
-				|Cause| {
+			Eliminate::Transform::Preserve::Counted(&Source, &Rules)
+				.map_err(|Cause| {
 					match Cause {
 						Eliminate::Error::Enum::Parse { Source, .. } => {
 							Eliminate::Error::Enum::Parse {
@@ -107,13 +123,13 @@ pub(super) fn Fn(
 
 						Other => Other,
 					}
-				},
-			)?
+				})
+				.map_err(Refused)?
 		},
 	};
 
 	let Rewritten = M!(Let_Some(Transformed, Rewritten, {
-		return Ok((Eliminate::Stats::Struct::default(), None));
+		return Ok((crate::CLI::Eliminate::Stats::Struct::default(), None));
 	}));
 
 	let Rewritten = match Options.Reformat {
@@ -128,7 +144,7 @@ pub(super) fn Fn(
 		false => Rewritten,
 	};
 
-	let Contribution = Eliminate::Stats::Struct {
+	let Contribution = crate::CLI::Eliminate::Stats::Struct {
 		// The caller counts the file as processed whether or not it changed;
 		// this value is what the transform itself contributed.
 		BindingsInlined:Inlined,

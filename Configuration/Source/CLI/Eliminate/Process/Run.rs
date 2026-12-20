@@ -42,8 +42,8 @@ pub fn Fn(
 
 	Pattern:&str,
 
-	Options:&Eliminate::Options::Struct,
-) -> Eliminate::Result::Type<Eliminate::Stats::Struct> {
+	Options:&crate::CLI::Eliminate::Struct,
+) -> crate::Runtime::Error::Result::Type<crate::CLI::Eliminate::Stats::Struct> {
 	let Matcher = super::Glob::Fn(Pattern)?;
 
 	let Files = super::Collect::Fn(Root, &Matcher);
@@ -53,7 +53,7 @@ pub fn Fn(
 			super::File::Fn(FilePath, Options)
 		})?;
 
-	let mut Totals = Eliminate::Stats::Struct::default();
+	let mut Totals = crate::CLI::Eliminate::Stats::Struct::default();
 
 	for (FilePath, Each) in Files.iter().zip(Done) {
 		// `Pool::Each` already unwrapped the per-file results: it returns the

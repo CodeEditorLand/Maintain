@@ -5,9 +5,9 @@
 //! - `Fn(Root:&Path, Matcher:&GlobSet) -> Vec<PathBuf>`: return `Root` itself
 //!   when it is a file, otherwise walk `Root` and keep every regular file whose
 //!   path relative to the root matches `Matcher`.
-//! - `MUST` prune `Target`, `target`, `node_modules`, `.git`, `Dependency` and
-//!   `Documentation` before entering them (mechanism: `Keep` as the
-//!   `Runtime::Walk` fence).
+//! - `MUST` prune build outputs and vendored trees before entering them
+//!   (mechanism: `Runtime::Walk::Skip::Keep` as the `Runtime::Walk` fence);
+//!   generated trees are walked because their emitters ran the Eliminate stage.
 //! - `MUST NOT` follow symlinks or return a directory (mechanism:
 //!   `Runtime::Walk` reads `DirEntry::file_type` and `Entry.File` filters).
 //!
@@ -51,14 +51,4 @@ pub(super) fn Fn(Root:&Path, Matcher:&GlobSet) -> Vec<PathBuf> {
 }
 
 /// Whether the walk may enter one directory name.
-fn Keep(Name:&str) -> bool {
-	!matches!(
-		Name,
-		"Target"
-			| "target"
-			| "node_modules"
-			| ".git"
-			| "Dependency"
-			| "Documentation"
-	)
-}
+fn Keep(Name:&str) -> bool { crate::Runtime::Walk::Skip::Keep(Name) }

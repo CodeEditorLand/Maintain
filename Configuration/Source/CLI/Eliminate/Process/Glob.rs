@@ -7,7 +7,7 @@
 //! - `MUST` build the matcher once per run (mechanism: `Run` calls this once
 //!   before the walk).
 //! - Refuses an invalid pattern (mechanism: `Result` carrying `globset::Error`
-//!   via `Error::Enum::GlobPattern`).
+//!   as `Runtime::Error::Enum::Refused`).
 //!
 //! ## Limits
 //!
@@ -25,10 +25,20 @@ use globset::{GlobSet, GlobSetBuilder};
 ///
 /// Returns `Err` when the pattern is not a valid glob, as reported by
 /// `globset`.
-pub(super) fn Fn(Pattern:&str) -> Eliminate::Result::Type<GlobSet> {
+pub(super) fn Fn(Pattern:&str) -> crate::Runtime::Error::Result::Type<GlobSet> {
 	let mut Builder = GlobSetBuilder::new();
 
-	Builder.add(globset::Glob::new(Pattern)?);
+	let Glob = globset::Glob::new(Pattern).map_err(|Why| {
+		crate::Runtime::Error::Enum::Refused(format!(
+			"Glob pattern error: {Why}"
+		))
+	})?;
 
-	Ok(Builder.build()?)
+	Builder.add(Glob);
+
+	Builder.build().map_err(|Why| {
+		crate::Runtime::Error::Enum::Refused(format!(
+			"Glob pattern error: {Why}"
+		))
+	})
 }

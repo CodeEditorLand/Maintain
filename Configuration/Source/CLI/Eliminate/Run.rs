@@ -10,9 +10,8 @@
 //!   `Options.DryRun` is set (mechanism: `println!` with `concat!`).
 //! - `MUST NOT` print when both `Verbose` and `DryRun` are false (mechanism:
 //!   `match`).
-//! - Refuses an `Eliminate::Error::Enum::IO` as `Runtime::Error::Enum::IO` and
-//!   every other failure as `Runtime::Error::Enum::Refused` carrying its
-//!   `to_string()` text (mechanism: `Result`, `map_err`).
+//! - Propagates `Runtime::Error::Enum::IO` for a read/write failure and
+//!   `Runtime::Error::Enum::Refused` for a transform or pattern failure.
 //!
 //! ## Limits
 //!
@@ -27,23 +26,12 @@
 ///
 /// # Errors
 ///
-/// Returns `Runtime::Error::Enum::IO` for an `Eliminate` IO failure and
-/// `Runtime::Error::Enum::Refused` for any other `Eliminate` error.
+/// Returns `Runtime::Error::Enum::IO` for a file failure and
+/// `Runtime::Error::Enum::Refused` for a transform or pattern failure.
 pub fn Fn(
-	Options:&Eliminate::Options::Struct,
+	Options:&crate::CLI::Eliminate::Struct,
 ) -> crate::Runtime::Error::Result::Type<()> {
-	let Stats = super::Process::Run::Fn(&Options.Path, &Options.Glob, Options)
-		.map_err(|Cause| {
-			match Cause {
-				Eliminate::Error::Enum::IO(Inner) => {
-					crate::Runtime::Error::Enum::IO(Inner)
-				},
-
-				Other => {
-					crate::Runtime::Error::Enum::Refused(Other.to_string())
-				},
-			}
-		})?;
+	let Stats = super::Process::Run::Fn(&Options.Path, &Options.Glob, Options)?;
 
 	match Options.Verbose || Options.DryRun {
 		true => {
