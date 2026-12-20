@@ -2,27 +2,28 @@
 //!
 //! ## Contract
 //!
-//! - Reads the single Route record owned by `Element/Mountain/Configuration/Source/Route.rs`
-//!   (`PRESETS` 15, `PROFILES` 35, `OVERLAYS` 13) - nothing is copied or
-//!   discarded here; a parse failure is `Enum::Refused` naming the file/table.
+//! - Reads the single Route record owned by
+//!   `Element/Mountain/Configuration/Source/Route.rs` (`PRESETS` 15, `PROFILES`
+//!   35, `OVERLAYS` 13) - nothing is copied or discarded here; a parse failure
+//!   is `Enum::Refused` naming the file/table.
 //! - `For_Profile(LandRoot, Profile) -> Option<Route_Row>`: maps every profile
 //!   (existing and route profiles) through its preset to a Route/Variant row:
 //!   `LandRoute` (representative Wind route id `R1`..`R43`), `Variant` (Sky
 //!   shell variant), `Pack`/`Boot` (bundled packs), `Rest` (`Product` flavour)
 //!   and `Overlays` (the `.env.Land.*` overlays the profile loads).
 //! - `For_Overlay(LandRoot, Overlay) -> Option<Overlay_Row>`: maps every
-//!   `.env.Land.*` overlay to its implied preset row (`Bundled` -> Bundled)
-//!   or a tier-only row (`Preset: None`) - every overlay is preserved.
-//! - `Env_Pairs(&Route_Row)` returns the env the build receives:
-//!   `LandRoute`, `Variant`, `Pack`, `Boot`, `Product`.
+//!   `.env.Land.*` overlay to its implied preset row (`Bundled` -> Bundled) or
+//!   a tier-only row (`Preset: None`) - every overlay is preserved.
+//! - `Env_Pairs(&Route_Row)` returns the env the build receives: `LandRoute`,
+//!   `Variant`, `Pack`, `Boot`, `Product`.
 //! - `Preset_Wind_Route(Preset)` maps Mountain's 15 presets to Wind route ids
 //!   (`Bundled` R39, `Electron` R7, `Embedded` R30, `Headless` R33, `Ipc` R5,
-//!   `Minimal` R31, `Remote` R12, `Server` R2, `ServerBrowser` R1,
-//!   `ServerNode` R33, `Sidecar` R3, `Sky` R25, `Static` R4, `Worker` R10,
-//!   `WorkerBrowser` R22).
+//!   `Minimal` R31, `Remote` R12, `Server` R2, `ServerBrowser` R1, `ServerNode`
+//!   R33, `Sidecar` R3, `Sky` R25, `Static` R4, `Worker` R10, `WorkerBrowser`
+//!   R22).
 //! - Bundled profiles (`*-bundled`) carry `Boot=true` and the pack of their
-//!   layout (`electron`/`browser`/`workbench`); `debug-bundled-all` carries
-//!   all four packs.
+//!   layout (`electron`/`browser`/`workbench`); `debug-bundled-all` carries all
+//!   four packs.
 //! - `MUST` refuse an unknown profile/overlay naming the known names.
 //!
 //! ## Limits
@@ -222,7 +223,8 @@ fn Strings(Text:&str) -> Vec<String> {
 	Out
 }
 
-/// Parse the Route record tables from `Element/Mountain/Configuration/Source/Route.rs`.
+/// Parse the Route record tables from
+/// `Element/Mountain/Configuration/Source/Route.rs`.
 ///
 /// # Errors
 ///
@@ -232,7 +234,10 @@ pub fn Tables(LandRoot:&Path) -> Type<Tables> {
 	let At = LandRoot.join(RECORD);
 
 	let Source = std::fs::read_to_string(&At).map_err(|Cause| {
-		Enum::Refused(format!("Route record {} unreadable: {Cause}", At.display()))
+		Enum::Refused(format!(
+			"Route record {} unreadable: {Cause}",
+			At.display()
+		))
 	})?;
 
 	let Presets:Vec<Preset> = Entries(&Block(&Source, "PRESETS")?)
@@ -283,17 +288,21 @@ pub fn Tables(LandRoot:&Path) -> Type<Tables> {
 			let Parts = Strings(&Entry);
 
 			match Parts.len() {
-				2 => Ok(Overlay {
-					Name:Parts[0].clone(),
+				2 => {
+					Ok(Overlay {
+						Name:Parts[0].clone(),
 
-					Preset:Some(Parts[1].clone()),
-				}),
+						Preset:Some(Parts[1].clone()),
+					})
+				},
 
 				1 => Ok(Overlay { Name:Parts[0].clone(), Preset:None }),
 
-				_ => Err(Enum::Refused(format!(
-					"{RECORD}: OVERLAYS entry expects 1 or 2 strings, got {Parts:?}"
-				))),
+				_ => {
+					Err(Enum::Refused(format!(
+						"{RECORD}: OVERLAYS entry expects 1 or 2 strings, got {Parts:?}"
+					)))
+				},
 			}
 		})
 		.collect::<Result<Vec<_>, _>>()?;
@@ -368,9 +377,7 @@ fn Rest_Of(Preset:&Preset) -> String {
 }
 
 /// Whether a profile name carries the bundled pack (`*-bundled`).
-fn Is_Bundled_Profile(Name:&str) -> bool {
-	Name.contains("bundled")
-}
+fn Is_Bundled_Profile(Name:&str) -> bool { Name.contains("bundled") }
 
 /// Map a profile and its preset onto a Route/Variant row.
 pub fn Row_Of(Profile:&str, Preset:&Preset) -> Route_Row {
@@ -439,7 +446,8 @@ pub fn Row_Of(Profile:&str, Preset:&Preset) -> Route_Row {
 	}
 }
 
-/// Map one profile name onto its Route/Variant row; `None` for an unknown profile.
+/// Map one profile name onto its Route/Variant row; `None` for an unknown
+/// profile.
 ///
 /// # Errors
 ///
@@ -458,11 +466,11 @@ pub fn For_Profile(LandRoot:&Path, Profile:&str) -> Type<Option<Route_Row>> {
 		.iter()
 		.find(|Each| Each.Name == Entry.Preset)
 		.ok_or_else(|| {
-			Enum::Refused(format!(
-				"{RECORD}: profile {Profile} names unknown preset {}",
-				Entry.Preset
-			))
-		})?;
+		Enum::Refused(format!(
+			"{RECORD}: profile {Profile} names unknown preset {}",
+			Entry.Preset
+		))
+	})?;
 
 	Ok(Some(Row_Of(Profile, Preset)))
 }
@@ -495,23 +503,31 @@ pub fn All_Profiles(LandRoot:&Path) -> Type<Vec<Route_Row>> {
 	Ok(Out)
 }
 
-/// Resolve one overlay entry from the record, or its `Production.<Base>` sibling.
-fn Resolve_Overlay(Tables:&Tables, Overlay:&str) -> Option<(Option<String>, Option<Route_Row>)> {
-	let Lookup = |Name:&str| Tables.Overlays.iter().find(|Each| Each.Name == Name);
+/// Resolve one overlay entry from the record, or its `Production.<Base>`
+/// sibling.
+fn Resolve_Overlay(
+	Tables:&Tables,
+	Overlay:&str,
+) -> Option<(Option<String>, Option<Route_Row>)> {
+	let Lookup =
+		|Name:&str| Tables.Overlays.iter().find(|Each| Each.Name == Name);
 
 	let Entry = match Lookup(Overlay) {
 		Some(Each) => Each,
 
-		None => match Overlay.strip_prefix("Production.") {
-			Some(Base) => Lookup(Base)?,
+		None => {
+			match Overlay.strip_prefix("Production.") {
+				Some(Base) => Lookup(Base)?,
 
-			None => return None,
+				None => return None,
+			}
 		},
 	};
 
 	match &Entry.Preset {
 		Some(Name) => {
-			let Preset = Tables.Presets.iter().find(|Each| Each.Name == *Name)?;
+			let Preset =
+				Tables.Presets.iter().find(|Each| Each.Name == *Name)?;
 
 			Some((
 				Some(Name.clone()),
@@ -534,13 +550,9 @@ pub fn For_Overlay(LandRoot:&Path, Overlay:&str) -> Type<Option<Overlay_Row>> {
 	let Tables = Tables(LandRoot)?;
 
 	match Resolve_Overlay(&Tables, Overlay) {
-		Some((Preset, Row)) => Ok(Some(Overlay_Row {
-			Overlay:Overlay.to_string(),
-
-			Preset,
-
-			Row,
-		})),
+		Some((Preset, Row)) => {
+			Ok(Some(Overlay_Row { Overlay:Overlay.to_string(), Preset, Row }))
+		},
 
 		None => Ok(None),
 	}
@@ -571,9 +583,12 @@ pub fn All_Overlays(LandRoot:&Path) -> Type<Vec<Overlay_Row>> {
 	let mut Out:Vec<Overlay_Row> = Vec::new();
 
 	for Name in Names {
-		let (Preset, Row) = Resolve_Overlay(&Tables, &Name).ok_or_else(|| {
-			Enum::Refused(format!("{RECORD}: overlay {Name} does not resolve"))
-		})?;
+		let (Preset, Row) =
+			Resolve_Overlay(&Tables, &Name).ok_or_else(|| {
+				Enum::Refused(format!(
+					"{RECORD}: overlay {Name} does not resolve"
+				))
+			})?;
 
 		Out.push(Overlay_Row { Overlay:Name, Preset, Row });
 	}

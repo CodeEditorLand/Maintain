@@ -186,15 +186,17 @@ fn Build(
 	// Resolve the profile name, following an alias when the file has one.
 	let Resolved = Alias(Name, Config);
 
-	// Map the profile onto the single Route record (`Element/Mountain/.../Route.rs`):
-	// every configured profile and every route profile resolves to a
-	// Route/Variant row (LandRoute/Variant/Pack/Boot/Product). A route profile
-	// not declared in `land-config.json` is synthesised from its row.
+	// Map the profile onto the single Route record
+	// (`Element/Mountain/.../Route.rs`): every configured profile and every
+	// route profile resolves to a Route/Variant row
+	// (LandRoute/Variant/Pack/Boot/Product). A route profile not declared in
+	// `land-config.json` is synthesised from its row.
 	let LandRoot = crate::Runtime::Root::Fn()?;
 
 	let Route = crate::Build::Route::For_Profile(&LandRoot, &Resolved)?;
 
-	let Entry:Profile = match (Config.Profiles.get(&Resolved).cloned(), &Route) {
+	let Entry:Profile = match (Config.Profiles.get(&Resolved).cloned(), &Route)
+	{
 		(Some(Found), _) => Found,
 
 		(None, Some(Row)) => {
@@ -225,7 +227,10 @@ fn Build(
 				Config.Profiles.keys().cloned().collect::<Vec<_>>().join(", "),
 				match crate::Build::Route::All_Profiles(&LandRoot) {
 					Ok(Rows) =>
-						Rows.iter().map(|Each| Each.Profile.clone()).collect::<Vec<_>>().join(", "),
+						Rows.iter()
+							.map(|Each| Each.Profile.clone())
+							.collect::<Vec<_>>()
+							.join(", "),
 
 					Err(_) => String::new(),
 				}
@@ -1060,12 +1065,14 @@ fn Resolve(
 
 	println!("{}\n", "=".repeat(50));
 
-	// The Route/Variant row from the single Route record, when the profile maps.
-	match crate::Runtime::Root::Fn()
-		.ok()
-		.and_then(|LandRoot| crate::Build::Route::For_Profile(&LandRoot, &Resolved).ok().flatten())
-	{
-		Some(Row) => println!("Route: {}\n", crate::Build::Route::Summary(&Row)),
+	// The Route/Variant row from the single Route record, when the profile
+	// maps.
+	match crate::Runtime::Root::Fn().ok().and_then(|LandRoot| {
+		crate::Build::Route::For_Profile(&LandRoot, &Resolved).ok().flatten()
+	}) {
+		Some(Row) => {
+			println!("Route: {}\n", crate::Build::Route::Summary(&Row))
+		},
 
 		None => {},
 	}

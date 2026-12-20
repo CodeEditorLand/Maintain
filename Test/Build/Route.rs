@@ -14,9 +14,9 @@
 //!   debug-ipc -> Ipc/R5/Bundled-Workbench/workbench/Boot; debug-embedded ->
 //!   Embedded/R30/Bundled-Workbench/workbench/Boot; debug-minimal ->
 //!   Minimal/R31/Bundled-Workbench/workbench/Boot; debug-headless ->
-//!   Headless/R33/Node/ExtensionHost; debug-remote -> Remote/R12/Mountain/Static;
-//!   debug-worker -> Worker/R10/Mountain/Static; debug-electron ->
-//!   Electron/R7/Electron/Desktop; debug-browser-bundled ->
+//!   Headless/R33/Node/ExtensionHost; debug-remote ->
+//!   Remote/R12/Mountain/Static; debug-worker -> Worker/R10/Mountain/Static;
+//!   debug-electron -> Electron/R7/Electron/Desktop; debug-browser-bundled ->
 //!   WorkerBrowser/R22/Bundled-Browser/browser/Boot; debug-bundled-all ->
 //!   Bundled/R39/Bundled-Workbench/four packs/Boot; web-browser ->
 //!   ServerBrowser/R1/Browser/Server; debug-mountain -> Sidecar/R3.
@@ -28,8 +28,8 @@
 //!
 //! ## Limits
 //!
-//! - Reads the Route record source and the Land config/overlay listing; it
-//!   does not run a build.
+//! - Reads the Route record source and the Land config/overlay listing; it does
+//!   not run a build.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -53,7 +53,12 @@
 use std::path::{Path, PathBuf};
 
 use Maintain::Build::Route::{
-	All_Overlays, All_Profiles, Env_Pairs, For_Overlay, For_Profile, Preset_Wind_Route,
+	All_Overlays,
+	All_Profiles,
+	Env_Pairs,
+	For_Overlay,
+	For_Profile,
+	Preset_Wind_Route,
 	Tables,
 };
 
@@ -87,7 +92,8 @@ fn MapsEveryConfiguredProfileAndOverlay() {
 
 	let Profiles = All_Profiles(&Root).expect("profiles map");
 
-	let Names:Vec<&str> = Profiles.iter().map(|Each| Each.Profile.as_str()).collect();
+	let Names:Vec<&str> =
+		Profiles.iter().map(|Each| Each.Profile.as_str()).collect();
 
 	for Expected in [
 		"bundler-preparation",
@@ -143,7 +149,8 @@ fn MapsEveryConfiguredProfileAndOverlay() {
 		Overlays.iter().map(|Each| Each.Overlay.as_str()).collect();
 
 	for Entry in std::fs::read_dir(&Root).expect("Land is readable") {
-		let Name = Entry.expect("dir entry").file_name().to_string_lossy().to_string();
+		let Name =
+			Entry.expect("dir entry").file_name().to_string_lossy().to_string();
 
 		if !Name.starts_with(".env.Land.") || Name.ends_with(".Sample") {
 			continue;
@@ -166,7 +173,15 @@ fn MapsRepresentativeRouteProfiles() {
 		("debug-server", "Server", "R2", "Mountain", "", false, "Server"),
 		("debug-sidecar", "Sidecar", "R3", "Mountain", "", false, "Static"),
 		("debug-static", "Static", "R4", "Mountain", "", false, "Static"),
-		("debug-ipc", "Ipc", "R5", "Bundled/Workbench", "workbench", true, "IPC"),
+		(
+			"debug-ipc",
+			"Ipc",
+			"R5",
+			"Bundled/Workbench",
+			"workbench",
+			true,
+			"IPC",
+		),
 		(
 			"debug-embedded",
 			"Embedded",
@@ -185,7 +200,15 @@ fn MapsRepresentativeRouteProfiles() {
 			true,
 			"Static",
 		),
-		("debug-headless", "Headless", "R33", "Node", "", false, "ExtensionHost"),
+		(
+			"debug-headless",
+			"Headless",
+			"R33",
+			"Node",
+			"",
+			false,
+			"ExtensionHost",
+		),
 		("debug-remote", "Remote", "R12", "Mountain", "", false, "Static"),
 		("debug-worker", "Worker", "R10", "Mountain", "", false, "Static"),
 		("debug-electron", "Electron", "R7", "Electron", "", false, "Desktop"),
@@ -217,10 +240,15 @@ fn MapsRepresentativeRouteProfiles() {
 			.unwrap_or_else(|| panic!("profile {Profile} maps to a row"));
 
 		assert_eq!(Row.Preset, Preset, "{Profile} preset");
+
 		assert_eq!(Row.LandRoute, Route, "{Profile} LandRoute");
+
 		assert_eq!(Row.Variant, Variant, "{Profile} Variant");
+
 		assert_eq!(Row.Pack, Pack, "{Profile} Pack");
+
 		assert_eq!(Row.Boot, Boot, "{Profile} Boot");
+
 		assert_eq!(Row.Rest, Rest, "{Profile} Rest");
 
 		let Pairs = Env_Pairs(&Row);
@@ -249,8 +277,11 @@ fn MapsOverlaysToRowsOrTierOnly() {
 	let Row = Bundled.Row.expect("Bundled has a row");
 
 	assert_eq!(Row.LandRoute, "R39");
+
 	assert_eq!(Row.Variant, "Bundled/Workbench");
+
 	assert_eq!(Row.Pack, "workbench");
+
 	assert!(Row.Boot);
 
 	for TierOnly in [
@@ -272,6 +303,7 @@ fn MapsOverlaysToRowsOrTierOnly() {
 			.unwrap_or_else(|| panic!("overlay {TierOnly} is mapped"));
 
 		assert_eq!(Overlay.Preset, None, "{TierOnly} is tier-only");
+
 		assert!(Overlay.Row.is_none(), "{TierOnly} has no route row");
 	}
 
@@ -283,6 +315,7 @@ fn MapsOverlaysToRowsOrTierOnly() {
 		.expect("Production.Bundled is mapped");
 
 	assert_eq!(ProductionBundled.Preset.as_deref(), Some("Bundled"));
+
 	assert_eq!(
 		ProductionBundled.Row.expect("row").LandRoute,
 		"R39",

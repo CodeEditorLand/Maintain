@@ -13,8 +13,8 @@
 //!   Wind route id and `Apply_Shell` writes `LandRoute` alongside the canonical
 //!   `Variant`/`Pack`/`Boot`/flags.
 //! - `Route_Env(Name) -> Result<Vec<(&'static str, String)>, String>`: resolves
-//!   a `Pages --Variant` value to the Route record env for Sky's astro build:
-//!   a Wind route id (`R1`..`R43`) or preset becomes `LandRoute=<record>`, a
+//!   a `Pages --Variant` value to the Route record env for Sky's astro build: a
+//!   Wind route id (`R1`..`R43`) or preset becomes `LandRoute=<record>`, a
 //!   shell name becomes `LandRoute=<Route_Of(Shell)>` + `Variant=<canonical>`,
 //!   empty stays empty, and anything else is refused naming the known shells,
 //!   routes and presets.
@@ -29,14 +29,14 @@
 //!   then applies only the flavor overlay files named by the resolution.
 //! - Does not infer a shell from a workbench flag when no variant is named.
 
-use std::{
-	collections::BTreeMap,
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeMap;
 
 use crate::Runtime::Error::{Enum, Result::Type};
 
-/// The ten shell variants declared by Sky's `Source/Shell/RouteShell.ts` `ShellTable`.
+/// The ten shell variants declared by Sky's `Source/Shell/RouteShell.ts`
+/// `ShellTable`.
 pub const Shells:&[&str] = &[
 	"Browser",
 	"BrowserProxy",
@@ -52,21 +52,12 @@ pub const Shells:&[&str] = &[
 
 /// Wind route presets (the `LandRoute` names other than `R1`..`R43`).
 pub const Presets:&[&str] = &[
-	"Server",
-	"Static",
-	"Sidecar",
-	"Bundled",
-	"IPC",
-	"Remote",
-	"Legacy",
-	"Embedded",
-	"Minimal",
-	"Headless",
-	"Worker",
-	"Offline",
+	"Server", "Static", "Sidecar", "Bundled", "IPC", "Remote", "Legacy",
+	"Embedded", "Minimal", "Headless", "Worker", "Offline",
 ];
 
-/// The representative Wind route id of a shell variant (`RouteShell.ShellTable`).
+/// The representative Wind route id of a shell variant
+/// (`RouteShell.ShellTable`).
 pub fn Route_Of(Shell:&str) -> &'static str {
 	match Shell {
 		"Browser" => "R19",
@@ -93,14 +84,17 @@ pub fn Route_Of(Shell:&str) -> &'static str {
 	}
 }
 
-/// Canonicalise a Wind route id (`R1`..`R43`) or preset name; `None` when it is neither.
+/// Canonicalise a Wind route id (`R1`..`R43`) or preset name; `None` when it is
+/// neither.
 pub fn Canonical_Route(Name:&str) -> Option<String> {
 	let Trimmed = Name.trim();
 
 	let Lower = Trimmed.to_ascii_lowercase();
 
 	if let Some(Digits) = Lower.strip_prefix('r') {
-		if !Digits.is_empty() && Digits.chars().all(|Each| Each.is_ascii_digit()) {
+		if !Digits.is_empty()
+			&& Digits.chars().all(|Each| Each.is_ascii_digit())
+		{
 			let Number:u32 = Digits.parse().ok()?;
 
 			if (1..=43).contains(&Number) {
@@ -118,7 +112,8 @@ pub fn Canonical_Route(Name:&str) -> Option<String> {
 		.map(str::to_string)
 }
 
-/// Resolve a `Pages --Variant` value to the Route record env for Sky's astro build.
+/// Resolve a `Pages --Variant` value to the Route record env for Sky's astro
+/// build.
 ///
 /// # Errors
 ///
@@ -171,10 +166,10 @@ pub struct Resolution {
 	pub Flavor:Vec<String>,
 
 	/// The resolved environment the build receives.
-	pub Environment:BTreeMap<String, String>,
+	pub Environment:BBTreeMap<String, String>,
 
 	/// The resolved `Tier*` table, sorted by key.
-	pub Tiers:BTreeMap<String, String>,
+	pub Tiers:BBTreeMap<String, String>,
 
 	/// The stable digest of the resolved flavor.
 	pub Digest:String,
@@ -249,7 +244,7 @@ pub fn Resolve(
 		LandRoot, Release,
 	)?;
 
-	let mut Environment:BTreeMap<String, String> = Base.into_iter().collect();
+	let mut Environment:BBTreeMap<String, String> = Base.into_iter().collect();
 
 	for Name in &Selected {
 		Apply_Overlay(LandRoot, Name, &mut Environment)?;
@@ -257,7 +252,7 @@ pub fn Resolve(
 
 	Apply_Shell(&Shell, &mut Environment);
 
-	let Tiers:BTreeMap<String, String> = Environment
+	let Tiers:BBTreeMap<String, String> = Environment
 		.iter()
 		.filter(|(Key, _)| Key.starts_with("Tier"))
 		.map(|(Key, Value)| (Key.clone(), Value.clone()))
@@ -410,7 +405,7 @@ fn Apply_Overlay(
 
 	Name:&str,
 
-	Environment:&mut BTreeMap<String, String>,
+	Environment:&mut BBTreeMap<String, String>,
 ) -> Type<()> {
 	let At = LandRoot.join(format!(".env.Land.{Name}"));
 
@@ -460,8 +455,9 @@ fn Unquote(Value:&str) -> String {
 	}
 }
 
-/// Apply the shell's workbench flags, pack selection, `Variant` and `LandRoute`.
-pub fn Apply_Shell(Shell:&str, Environment:&mut BTreeMap<String, String>) {
+/// Apply the shell's workbench flags, pack selection, `Variant` and
+/// `LandRoute`.
+pub fn Apply_Shell(Shell:&str, Environment:&mut BBTreeMap<String, String>) {
 	for Key in [
 		"Browser",
 		"BrowserProxy",
@@ -621,9 +617,9 @@ fn Digest_Of(
 
 	Flavor:&[String],
 
-	Environment:&BTreeMap<String, String>,
+	Environment:&BBTreeMap<String, String>,
 
-	Tiers:&BTreeMap<String, String>,
+	Tiers:&BBTreeMap<String, String>,
 ) -> String {
 	let mut Canonical = String::new();
 

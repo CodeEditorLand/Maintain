@@ -10,12 +10,12 @@
 //!   and the twelve presets, and returns `None` for `R0`, `R44`, `R`, and
 //!   non-preset names.
 //! - `Route_Env` maps a Wind route id or preset to `LandRoute=<record>`, a
-//!   shell name to `LandRoute=<Route_Of(Shell)>` + `Variant=<canonical>`,
-//!   empty to no env, and refuses anything else naming the known shells,
-//!   routes and presets.
+//!   shell name to `LandRoute=<Route_Of(Shell)>` + `Variant=<canonical>`, empty
+//!   to no env, and refuses anything else naming the known shells, routes and
+//!   presets.
 //! - `Apply_Shell` writes `Variant`, `LandRoute`, `Pack`, `Boot` and the
-//!   workbench flag for a shell (Bundled/Workbench -> Pack `workbench`,
-//!   Boot `true`, LandRoute `R30`).
+//!   workbench flag for a shell (Bundled/Workbench -> Pack `workbench`, Boot
+//!   `true`, LandRoute `R30`).
 //! - `MUST` fail on any violation; no silent skip.
 //!
 //! ## Limits
@@ -42,12 +42,17 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use std::collections::BTreeMap;
-
-use Maintain::Build::Variant::{
-	Apply_Shell, Canonical_Route, Route_Env, Route_Of, Shells,
+use bbtree::unsync::BBTreeMap;
+use Maintain::{
+	Build::Variant::{
+		Apply_Shell,
+		Canonical_Route,
+		Route_Env,
+		Route_Of,
+		Shells,
+	},
+	Runtime::Error::Enum,
 };
-use Maintain::Runtime::Error::Enum;
 
 #[test]
 fn RouteTableMatchesSkyShellTable() {
@@ -67,10 +72,7 @@ fn RouteTableMatchesSkyShellTable() {
 	assert_eq!(Shells.len(), Expected.len(), "ten shells are mapped");
 
 	for (Shell, Route) in Expected {
-		assert!(
-			Shells.contains(&Shell),
-			"shell {Shell} is declared in Shells"
-		);
+		assert!(Shells.contains(&Shell), "shell {Shell} is declared in Shells");
 
 		assert_eq!(Route_Of(Shell), Route, "shell {Shell} maps to {Route}");
 	}
@@ -79,14 +81,23 @@ fn RouteTableMatchesSkyShellTable() {
 #[test]
 fn CanonicalRouteAcceptsIdsAndPresets() {
 	assert_eq!(Canonical_Route("R30").as_deref(), Some("R30"));
+
 	assert_eq!(Canonical_Route("r5").as_deref(), Some("R5"));
+
 	assert_eq!(Canonical_Route("R1").as_deref(), Some("R1"));
+
 	assert_eq!(Canonical_Route("R43").as_deref(), Some("R43"));
+
 	assert_eq!(Canonical_Route("sidecar").as_deref(), Some("Sidecar"));
+
 	assert_eq!(Canonical_Route("Offline").as_deref(), Some("Offline"));
+
 	assert_eq!(Canonical_Route("R0"), None);
+
 	assert_eq!(Canonical_Route("R44"), None);
+
 	assert_eq!(Canonical_Route("R"), None);
+
 	assert_eq!(Canonical_Route("Nope"), None);
 }
 
@@ -105,6 +116,7 @@ fn RouteEnvAcceptsRouteIdsAndPresets() {
 	assert_eq!(Preset, vec![("LandRoute", "Sidecar".to_string())]);
 
 	assert!(Route_Env("").expect("empty resolves").is_empty());
+
 	assert!(Route_Env("   ").expect("blank resolves").is_empty());
 }
 
@@ -169,41 +181,37 @@ fn RouteEnvRefusesUnknownNamingKnown() {
 
 #[test]
 fn ApplyShellCarriesLandRoute() {
-	let mut Mountain = BTreeMap::new();
+	let mut Mountain = BBTreeMap::new();
 
 	Apply_Shell("Mountain", &mut Mountain);
 
-	assert_eq!(
-		Mountain.get("Variant").map(String::as_str),
-		Some("Mountain")
-	);
-	assert_eq!(
-		Mountain.get("LandRoute").map(String::as_str),
-		Some("R3")
-	);
+	assert_eq!(Mountain.get("Variant").map(String::as_str), Some("Mountain"));
+
+	assert_eq!(Mountain.get("LandRoute").map(String::as_str), Some("R3"));
+
 	assert_eq!(Mountain.get("Pack").map(String::as_str), Some(""));
+
 	assert_eq!(Mountain.get("Boot").map(String::as_str), Some("false"));
+
 	assert_eq!(Mountain.get("Mountain").map(String::as_str), Some("true"));
 
-	let mut Bundled = BTreeMap::new();
+	let mut Bundled = BBTreeMap::new();
 
 	Apply_Shell("Bundled/Workbench", &mut Bundled);
 
-	assert_eq!(
-		Bundled.get("LandRoute").map(String::as_str),
-		Some("R30")
-	);
-	assert_eq!(
-		Bundled.get("Pack").map(String::as_str),
-		Some("workbench")
-	);
+	assert_eq!(Bundled.get("LandRoute").map(String::as_str), Some("R30"));
+
+	assert_eq!(Bundled.get("Pack").map(String::as_str), Some("workbench"));
+
 	assert_eq!(Bundled.get("Boot").map(String::as_str), Some("true"));
+
 	assert_eq!(Bundled.get("Mountain").map(String::as_str), Some("true"));
 
-	let mut Node = BTreeMap::new();
+	let mut Node = BBTreeMap::new();
 
 	Apply_Shell("Node", &mut Node);
 
 	assert_eq!(Node.get("LandRoute").map(String::as_str), Some("R33"));
+
 	assert_eq!(Node.get("Browser").map(String::as_str), Some("true"));
 }

@@ -7,10 +7,10 @@
 //!   readiness, resolves `Variant` through `Build::Variant::Route_Env` into the
 //!   Route record env (`LandRoute` for a Wind route id/preset or the shell's
 //!   representative route, plus the canonical `Variant` for a shell name;
-//!   unknown values refused naming the known shells/routes/presets), runs
-//!   `pnpm exec astro build` in `Element/Sky` with `NODE_OPTIONS`, `Increment`,
-//!   the Route env and optional `MaintainBinary`, publishes `Sky/Pages`,
-//!   records the producer edge, and returns a `pages ...` summary.
+//!   unknown values refused naming the known shells/routes/presets), runs `pnpm
+//!   exec astro build` in `Element/Sky` with `NODE_OPTIONS`, `Increment`, the
+//!   Route env and optional `MaintainBinary`, publishes `Sky/Pages`, records
+//!   the producer edge, and returns a `pages ...` summary.
 //! - `MUST` refuse an absent `Rest/Tree` artefact (mechanism: `Result` from
 //!   `Ask::One`) and a tree that is not closed (mechanism: `Result`/guard).
 //! - `MUST` refuse a build that cannot run or exits non-zero (mechanism:
@@ -37,14 +37,16 @@ use std::path::Path;
 /// be recorded.
 pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 	// Sky consumes the Route record, not a raw variant name: `Route_Env` maps
-	// `--Variant` to `LandRoute` (and the canonical `Variant` for a shell name),
-	// refusing unknown values naming the known shells/routes/presets before any
-	// store or build work starts.
-	let RouteEnv = crate::Build::Variant::Route_Env(Variant)
-		.map_err(|Cause| match Cause {
-			crate::Runtime::Error::Enum::Refused(Message) => Message,
+	// `--Variant` to `LandRoute` (and the canonical `Variant` for a shell
+	// name), refusing unknown values naming the known shells/routes/presets
+	// before any store or build work starts.
+	let RouteEnv =
+		crate::Build::Variant::Route_Env(Variant).map_err(|Cause| {
+			match Cause {
+				crate::Runtime::Error::Enum::Refused(Message) => Message,
 
-			_ => "Variant resolution failed".to_string(),
+				_ => "Variant resolution failed".to_string(),
+			}
 		})?;
 
 	let One = crate::Knowledge::Ask::One(Store, "Rest", "Tree")?;
