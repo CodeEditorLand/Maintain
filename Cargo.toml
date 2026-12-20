@@ -43,6 +43,10 @@ name = "Gate"
 path = "Test/Gate.rs"
 
 [[test]]
+name = "Boundary"
+path = "Test/Boundary.rs"
+
+[[test]]
 name = "Capture"
 path = "Test/Identity/Capture.rs"
 

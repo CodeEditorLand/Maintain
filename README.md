@@ -70,6 +70,12 @@ format, codegen, documentation, template, derivation, script, release,
 integration, inventory, test, transfer, debug, build, run, knowledge and
 eliminate passes.
 
+**Plane / Owner** - Maintain is the **Maintenance** plane, owner `Maintain`: it
+acts on product repositories, manifests and maintenance outputs, never reads
+`Research/Keys` or Water/Route ledgers, and carries no driver/Water dependency.
+`Maintain::Boundary::Check` (reported as the `MaintainBoundary` gate) enforces
+the boundary and `Test/Boundary.rs` pins it.
+
 The source tree is **atomic**: one independent definition per file, addressed by
 `Configuration/Source/<Context>/<Operation>/<Relation...>/Subject.rs`, with the
 kind named by the export (`Fn`, `Struct`, `Enum`, `Const`, `Trait`, `Type`).

@@ -1220,6 +1220,42 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			Outcomes.extend(crate::Gate::Shell::Fn(&LandRoot));
 
+			match crate::Boundary::Check(&LandRoot) {
+				Ok(Detail) => {
+					Outcomes.push(crate::Gate::Outcome {
+						Detail,
+						Name:"MaintainBoundary".to_string(),
+						Passed:true,
+					});
+				},
+
+				Err(Detail) => {
+					Outcomes.push(crate::Gate::Outcome {
+						Detail,
+						Name:"MaintainBoundary".to_string(),
+						Passed:false,
+					});
+				},
+			}
+
+			match crate::Boundary::Check_Elements(&LandRoot) {
+				Ok(Detail) => {
+					Outcomes.push(crate::Gate::Outcome {
+						Detail,
+						Name:"ElementBoundary".to_string(),
+						Passed:true,
+					});
+				},
+
+				Err(Detail) => {
+					Outcomes.push(crate::Gate::Outcome {
+						Detail,
+						Name:"ElementBoundary".to_string(),
+						Passed:false,
+					});
+				},
+			}
+
 			let mut Failed:Vec<String> = Vec::new();
 
 			let mut Lines = String::new();

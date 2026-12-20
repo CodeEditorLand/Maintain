@@ -43,6 +43,8 @@ pub mod Lexeme;
 
 pub mod Adapter;
 
+pub mod Boundary;
+
 pub mod Build;
 
 /// Live Console over the Knowledge store.
