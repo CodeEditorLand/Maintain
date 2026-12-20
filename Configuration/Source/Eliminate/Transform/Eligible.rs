@@ -15,8 +15,8 @@
 //!   `continue` guards).
 //! - `MUST NOT` inline an impure initialiser: a call, method, macro, operator,
 //!   constructor or block can create a temporary whose borrow a use site relies
-//!   on, and inlining it shortens that lifetime (mechanism: `Safe::Pure`
-//!   guard).
+//!   on, and inlining it into a statement whose earlier operands evaluate first
+//!   would also reorder its side effects.
 //!
 //! ## Limits
 //!
@@ -59,7 +59,8 @@ pub fn Fn(Block:&syn::Block, Options:&Options::Struct) -> Vec<Struct> {
 
 		// Only a plain initialiser may move: a call, method, macro, operator,
 		// constructor or block can create a temporary whose borrow a use site
-		// relies on, and inlining it shortens that lifetime.
+		// relies on, and inlining it into a statement whose earlier operands
+		// evaluate first would also reorder its side effects.
 		match Safe::Pure(&Candidate.Initializer) {
 			true => {},
 
