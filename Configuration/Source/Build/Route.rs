@@ -371,6 +371,10 @@ pub fn Preset_Wind_Route(Preset:&str) -> &'static str {
 
 		"Embedded" => "R30",
 
+		"Grove" => "R6",
+
+		"GroveWeb" => "R18",
+
 		"Headless" => "R33",
 
 		"Ipc" => "R5",
