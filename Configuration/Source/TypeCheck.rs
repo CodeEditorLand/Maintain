@@ -461,11 +461,42 @@ fn Normalise(Path:&str) -> String {
 
 /// Whether a path names a script the checker reads.
 pub fn Is_Script(Path:&Path) -> bool {
-	match Path.extension().and_then(|Each| Each.to_str()) {
-		Some("ts" | "tsx" | "mts" | "cts" | "js" | "jsx" | "mjs" | "cjs") => {
-			true
+	matches!(
+		Eliminate::Language::Of(Path),
+		Some(
+			Eliminate::Language::Enum::TS
+				| Eliminate::Language::Enum::TSX
+				| Eliminate::Language::Enum::JS
+				| Eliminate::Language::Enum::JSX
+		)
+	)
+}
+
+/// Error codes and their counts for one script text, or `None` when the
+/// checker cannot run. The one validator both `CLI::Eliminate::Process::File`
+/// and `Codegen::Eliminated` hand to the `Eliminate` library.
+pub fn Counts(
+	Source:&str,
+
+	Path:&Path,
+) -> Option<std::collections::BTreeMap<String, usize>> {
+	match Text(Source, Path, false, true) {
+		Ok(Report) => {
+			let mut Counts = std::collections::BTreeMap::new();
+
+			for Each in &Report.Diagnostics {
+				match Each.Severity.as_str() {
+					"error" => {
+						*Counts.entry(Each.Code.clone()).or_insert(0usize) += 1;
+					},
+
+					_ => {},
+				}
+			}
+
+			Some(Counts)
 		},
 
-		_ => false,
+		Err(_) => None,
 	}
 }

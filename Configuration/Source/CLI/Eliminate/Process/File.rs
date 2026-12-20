@@ -4,9 +4,9 @@
 //!
 //! - `Fn(FilePath:&Path, Options:&CLI::Eliminate::Struct) ->
 //!   Result::Type<(Stats::Struct, Option<String>)>`: read the file, run the
-//!   byte-preserving inliner (`TypeScript::Checked` with `Validate` for a
-//!   script extension, `Transform::Preserve::Counted` otherwise), format the
-//!   result when `Options.Reformat` is true, and write it back unless
+//!   byte-preserving inliner (`TypeScript::Checked` with `TypeCheck::Counts`
+//!   for a script extension, `Transform::Preserve::Counted` otherwise), format
+//!   the result when `Options.Reformat` is true, and write it back unless
 //!   `Options.DryRun` is true; the answer is this file's contribution and, on a
 //!   dry run, the preview text.
 //! - `MUST` stamp the file path onto a parse error (mechanism: `map_err`).
@@ -29,34 +29,6 @@
 //! AST renderer drops, and the caller owns the printed order.
 
 use std::{fs, path::Path};
-
-/// Error codes and their counts for one script text through Maintain's
-/// `TypeCheck`, or `None` when the checker cannot run.
-fn Validate(
-	Text:&str,
-
-	Path:&std::path::Path,
-) -> Option<std::collections::BTreeMap<String, usize>> {
-	match crate::TypeCheck::Text(Text, Path, false, true) {
-		Ok(Report) => {
-			let mut Counts = std::collections::BTreeMap::new();
-
-			for Each in &Report.Diagnostics {
-				match Each.Severity.as_str() {
-					"error" => {
-						*Counts.entry(Each.Code.clone()).or_insert(0usize) += 1;
-					},
-
-					_ => {},
-				}
-			}
-
-			Some(Counts)
-		},
-
-		Err(_) => None,
-	}
-}
 
 /// Map a library failure into the CLI's runtime error.
 fn Refused(Cause:Eliminate::Error::Enum) -> crate::Runtime::Error::Enum {
@@ -104,7 +76,7 @@ pub(super) fn Fn(
 				&Source,
 				&FilePath.display().to_string(),
 				&Rules,
-				Validate,
+				crate::TypeCheck::Counts,
 			)
 			.map_err(Refused)?
 		},
