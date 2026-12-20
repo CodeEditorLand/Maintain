@@ -263,7 +263,7 @@ const Capabilities:&[Capability] = &[
 
 		Name:"ExtensionHost",
 
-		Values:&["Process", "WebWorker", "Disabled"],
+		Values:&["Process", "Disabled"],
 	},
 	Capability {
 		Default:"Disabled",

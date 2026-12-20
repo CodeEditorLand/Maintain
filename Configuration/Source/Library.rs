@@ -54,6 +54,8 @@ pub mod Console;
 
 pub mod CLI;
 
+pub mod Container;
+
 pub mod Census;
 
 pub mod Gate;

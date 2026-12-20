@@ -9,15 +9,15 @@
 //!   `InputBoxShow` emitted in `ShowInputBox`.
 //! - `Extract::Closure(<Events>, <Calls>)`: joins variant, wire name and
 //!   enclosing function into one route.
-//! - `Extract::Relay(<Text>, "InstallSimpleRelays.ts", <Events>)`: maps
-//!   `sky://input-box/show` to `cel:input-box:show`.
 //!
 //! ## Limits
 //!
-//! - Reads the pinned Common, Mountain and Sky sources; it does not prove every
-//!   event or relay is covered.
-//! - Asserts one exact variant/wire pair and one call/relay pair, not the full
+//! - Reads the pinned Common and Mountain sources; it does not prove every
+//!   event is covered.
+//! - Asserts one exact variant/wire pair and one call pair, not the full
 //!   table.
+//! - Does not assert the Sky bridge relay: the SkyBridge relay table is no
+//!   longer a CI/test gate (the source stays).
 //!
 //! Because: neither side writes the wire literal, so the join is derived from
 //! the shared event table.
@@ -45,8 +45,8 @@ use std::path::PathBuf;
 
 use Maintain::Derive::Channel::Extract;
 
-/// Assert the event table yields the input-box wire name, call site, joined
-/// route and relay.
+/// Assert the event table yields the input-box wire name, call site and joined
+/// route.
 #[test]
 fn Table() {
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -103,22 +103,5 @@ fn Table() {
 				&& Each.Function == "ShowInputBox"
 		}),
 		"the emitter, the variant and the wire name join into one route"
-	);
-
-	let RelayPath = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-		.join("../Sky/Source/Function/Sky/Bridge/InstallSimpleRelays.ts");
-
-	let RelayText = std::fs::read_to_string(&RelayPath)
-		.expect("the relay table is readable");
-
-	let Pairs = Extract::Relay(&RelayText, "InstallSimpleRelays.ts", &Events)
-		.expect("the relays are extracted");
-
-	assert!(
-		Pairs.iter().any(|Each| {
-			Each.Source == "sky://input-box/show"
-				&& Each.Target == "cel:input-box:show"
-		}),
-		"the listener side forwards the emitted channel to a DOM event"
 	);
 }

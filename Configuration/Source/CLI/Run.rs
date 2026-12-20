@@ -1927,6 +1927,12 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			})
 		},
 
+		Some(Enum::Container { Operation }) => {
+			let LandRoot = Root::Fn()?;
+
+			crate::Container::Run_Fn(&LandRoot, Operation)
+		},
+
 		Some(Enum::Legacy { Command }) => {
 			let LandRoot = Root::Fn()?;
 

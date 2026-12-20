@@ -3,15 +3,14 @@
 //! ## Contract
 //!
 //! - `Fn(<LandRoot>, <Event>, <Properties>, <DryRun>) -> Type<()>`: reads the
-//!   resolved environment, builds a PostHog payload and posts it with `curl`
-//!   through `Runtime::Command`.
+//!   resolved environment, builds one OTLP span payload and posts it with
+//!   `curl` through `Runtime::Command`.
 //! - `MUST` refuse a missing or empty `<Event>` (mechanism: `Enum::Refused` in
 //!   `Fn`).
-//! - `MUST` skip with a printed reason when `Capture` is `false`, `0` or `off`,
-//!   or when `Report` is `false` (mechanism: `Allowed` and the `Report` check
-//!   in `Fn`).
+//! - `MUST` skip with a printed reason when `Capture` is `false`, `0` or `off`
+//!   (mechanism: `Allowed` in `Fn`).
 //! - `MUST` refuse a property that is not `key=value` (mechanism:
-//!   `Enum::Refused` in `JSONProperties`).
+//!   `Enum::Refused` in `JSONAttributes`).
 //! - `MUST NOT` start `curl` when `<DryRun>` is true: the payload is printed
 //!   and `Post` is not called.
 //! - `MUST` route the post through `Runtime::Command` (mechanism: `Post` calls
@@ -23,17 +22,15 @@
 //!   does not make that dependency decision.
 //! - Does not guarantee delivery: a non-zero `curl` exit is reported as
 //!   `Enum::Command`, and an HTTP error status is not inspected.
+//! - PostHog is decommissioned; only OTLP (`Pipe`, default `http://127.0.0.1:4318/v1/traces`)
+//!   is sent.
 //!
 //! Because: this crate has no HTTP client, so the payload builder is native
 //! and the transport stays behind the one command seam.
-//!
-//! Implementation detail: `Allowed`, `DistinctID`, `TraceID`, `Hex`,
-//! `JSONProperties`, `Quote` and `Post` are used by `Fn` alone.
 
 use std::{fs, io::Read, path::Path};
 
 use bbtree::unsync::BBTreeMap;
-use chrono::Utc;
 
 use crate::{
 	Codegen::Product,
@@ -43,7 +40,7 @@ use crate::{
 	},
 };
 
-/// Record one telemetry event over HTTP.
+/// Record one telemetry span over HTTP.
 ///
 /// # Errors
 ///
@@ -73,46 +70,42 @@ pub fn Fn(
 		return Ok(());
 	}
 
-	if M!(Environment |> Key("Report") |> Map(|Each| Each.as_str()))
-		== Some("false")
-	{
-		println!("capture	skipped	Report is off");
+	let Endpoint = match M!(Environment |> Key("Pipe")) {
+		Some(Pipe) if !Pipe.is_empty() => Pipe.clone(),
 
-		return Ok(());
-	}
-
-	let Key = M!(Environment |> Key("Authorize") |> Clone |> Default);
-
-	let Host = match M!(Environment |> Key("Beam")) {
-		Some(Beam) if !Beam.is_empty() => Beam.clone(),
-
-		_ => concat!("https:", "/", "/eu.i.posthog.com").to_string(),
+		_ => "http://127.0.0.1:4318/v1/traces".to_string(),
 	};
-
-	let Distinct = DistinctID(&Environment);
-
-	let Timestamp = Utc::now().format("%Y-%m-%dT%H:%M:%SZ").to_string();
 
 	let Trace = TraceID();
 
-	let Extra = JSONProperties(Properties)?;
+	let Span = format!("{:0>16}", &Trace[..16]);
+
+	let Now = std::time::SystemTime::now()
+		.duration_since(std::time::UNIX_EPOCH)
+		.map(|Each| Each.as_nanos())
+		.unwrap_or(0);
+
+	let Attributes = JSONAttributes(Properties)?;
 
 	let Payload = format!(
 		concat!(
-			"{{\"api_key\":{},\"event\":{},\"timestamp\":{},",
-			"\"distinct_id\":{},\"properties\":{{\"$app\":\"land-editor\",",
-			"\"$component\":\"build\",\"$tier\":\"build\",",
-			"\"$lib\":\"maintain-telemetry\",\"$trace_id\":{}{}}}}}",
+			"{{\"resourceSpans\":[{{\"resource\":{{\"attributes\":[",
+			"{{\"key\":\"service.name\",\"value\":{{\"stringValue\":",
+			"\"land-maintain\"}}}}]}},\"scopeSpans\":[{{\"scope\":",
+			"{{\"name\":\"Maintain::Script::Capture\"}},\"spans\":[",
+			"{{\"traceId\":\"{}\",\"spanId\":\"{}\",\"name\":{},\"kind\":1,",
+			"\"startTimeUnixNano\":\"{}\",\"endTimeUnixNano\":\"{}\",",
+			"\"attributes\":[{}]}}]}}]}}]}}"
 		),
-		Quote(&Key),
+		Trace,
+		Span,
 		Quote(Event),
-		Quote(&Timestamp),
-		Quote(&Distinct),
-		Quote(&Trace),
-		Extra
+		Now,
+		Now,
+		Attributes
 	);
 
-	let URL = format!("{}/capture/", Host);
+	let URL = Endpoint;
 
 	println!("capture\tevent\t{}", Event);
 
@@ -135,24 +128,6 @@ fn Allowed(Environment:&BBTreeMap<String, String>) -> bool {
 		Some("false") | Some("0") | Some("off") => false,
 
 		_ => true,
-	}
-}
-
-/// The distinct id the shell derived, or the brand the caller set.
-fn DistinctID(Environment:&BBTreeMap<String, String>) -> String {
-	match M!(Environment |> Key("Brand")) {
-		Some(Brand) if !Brand.is_empty() => Brand.clone(),
-
-		_ => {
-			let User =
-				std::env::var("USER").unwrap_or_else(|_| "unknown".to_string());
-
-			let Host = std::env::var("HOSTNAME")
-				.or_else(|_| std::env::var("HOST"))
-				.unwrap_or_else(|_| "host".to_string());
-
-			format!("land-dev-{}-{}", User, Host)
-		},
 	}
 }
 
@@ -193,9 +168,9 @@ fn Hex(Bytes:&[u8]) -> String {
 	}
 }
 
-/// The positional `key=value` pairs as a JSON property suffix.
-fn JSONProperties(Properties:&[String]) -> Type<String> {
-	let mut Out = String::new();
+/// The positional `key=value` pairs as OTLP attribute objects.
+fn JSONAttributes(Properties:&[String]) -> Type<String> {
+	let mut Out:Vec<String> = Vec::new();
 
 	for Each in Properties {
 		let (Key, Value) = M!(Take_Some_Or(Each.split_once('='), Pair, {
@@ -205,16 +180,14 @@ fn JSONProperties(Properties:&[String]) -> Type<String> {
 			)));
 		}));
 
-		Out.push(',');
-
-		Out.push_str(&Quote(Key));
-
-		Out.push(':');
-
-		Out.push_str(&Quote(Value));
+		Out.push(format!(
+			"{{\"key\":{},\"value\":{{\"stringValue\":{}}}}}",
+			Quote(Key),
+			Quote(Value)
+		));
 	}
 
-	Ok(Out)
+	Ok(Out.join(","))
 }
 
 /// One string as a JSON string literal.

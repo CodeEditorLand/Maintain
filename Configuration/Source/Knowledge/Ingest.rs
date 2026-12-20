@@ -118,26 +118,26 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 		M!(Database::Type::Fn(Store) |> Text)?
 	));
 
-	let mut Entries:Vec<(
+	let MetadataKey = Table::Metadata_For("services");
+
+	// Borrow keys and bytes straight from `Records`: `Replace` writes them
+	// before `Records` or `MetadataKey` are dropped, so no second copy is
+	// needed.
+	let mut Borrowed:Vec<(
 		TableDefinition<'static, &'static str, &'static [u8]>,
-		String,
-		Vec<u8>,
+		&str,
+		&[u8],
 	)> = Vec::with_capacity(Records.len() + 1);
 
 	for (Key, Bytes) in Records.iter() {
-		Entries.push((Table::Service, Key.clone(), Bytes.clone()));
+		Borrowed.push((Table::Service, Key.as_str(), Bytes.as_slice()));
 	}
 
-	Entries.push((
+	Borrowed.push((
 		Table::Metadata,
-		Table::Metadata_For("services"),
-		MetadataBytes,
+		MetadataKey.as_str(),
+		MetadataBytes.as_slice(),
 	));
-
-	let Borrowed:Vec<_> = Entries
-		.iter()
-		.map(|(At, Key, Bytes)| (*At, Key.as_str(), Bytes.as_slice()))
-		.collect();
 
 	// Replace, not append: a service that left the fact must leave the store.
 	M!(Database.Replace(&[Table::Service, Table::Metadata], &Borrowed) |> Text)?;

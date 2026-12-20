@@ -862,6 +862,14 @@ pub enum Enum {
 		Argument:crate::CLI::Eliminate::Struct,
 	},
 
+	/// Bring up, tear down or inspect the development container stacks.
+	#[command(name = "Container")]
+	Container {
+		/// The stack operation to run.
+		#[arg(value_enum)]
+		Operation:crate::Container::Verb::Enum,
+	},
+
 	/// Run the environment-driven legacy build path.
 	#[command(name = "Legacy")]
 	Legacy {

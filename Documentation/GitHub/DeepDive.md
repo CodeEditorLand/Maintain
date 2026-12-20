@@ -1,155 +1,118 @@
 # Maintain: Deep Dive
 
-Maintain provides the technical foundation build system and CI/CD toolkit within
-the Land ecosystem. **Maintain** orchestrates builds across all Land elements,
-embeds a Rhai scripting engine for flexible automation, and provides type-safe
-TOML/JSON5 configuration editing.
+Maintain is the Rust CLI and library that maintains the Land tree. It is not a
+shell-script collection: every operation is a CLI verb matched exhaustively in
+`Configuration/Source/CLI/Verb.rs`.
 
 ---
 
 ## Architecture
 
-Maintain is a Rust binary and library. The CLI layer accepts subcommands and
-delegates to the Rhai scripting engine or direct build functions. Configuration
-editing is performed through `toml_edit` and `json5` for structured, non-lossy
-modifications to project configuration files.
-
 ```mermaid
 graph TB
-    subgraph "Maintain Build System"
-        LibraryRS["Source/Library.rs\nEntry point"]
-        CLI["Source/Build/CLI.rs\nCommand-line interface (clap)"]
-        Constant["Source/Build/Constant.rs\nBuild constants"]
-        Definition["Source/Build/Definition.rs\nBuild group definitions"]
-        FnRS["Source/Build/Fn.rs\nBuild function dispatch"]
-        Error["Source/Build/Error.rs\nError types"]
-        Logger["Source/Build/Logger.rs\nColored terminal output"]
-        Process["Source/Build/Process.rs\nChild process management"]
-        TomlEdit["Source/Build/TomlEdit.rs\nCargo.toml editor"]
-        JsonEdit["Source/Build/JsonEdit.rs\nJSON5 editor"]
-        Pascalize["Source/Build/Pascalize.rs\nPascalCase naming utilities"]
-        GetTauri["Source/Build/GetTauriTargetTriple.rs\nPlatform detection"]
-        EnvResolve["Source/Build/EnvironmentResolver.rs\nEnvironment variable resolution"]
+    subgraph "Maintain CLI"
+        Verb["Configuration/Source/CLI/Verb.rs<br/>62 verbs"]
+        Dispatch["CLI::Run::Fn<br/>exhaustive dispatch"]
+        Policy["Policy / Update"]
+        Repository["Repository"]
+        Format["Format"]
+        Transfer["Transfer / Test"]
+        Codegen["Codegen / Template / Documentation / Derive"]
+        Knowledge["Knowledge / Plan / Receipt / Reconcile"]
+        Build["Build / Run / Eliminate / Infer / Substitute"]
+        Gates["Gate / Assembly / Census / Catalogue"]
     end
 
-    subgraph "Rhai Scripting"
-        ConfigLoader["Source/Build/Rhai/ConfigLoader.rs\nConfiguration file loading"]
-        ScriptRunner["Source/Build/Rhai/ScriptRunner.rs\nScript execution engine"]
-        RhaiEnvResolve["Source/Build/Rhai/EnvironmentResolver.rs\nEnvironment in scripts"]
-    end
-
-    subgraph "Shell Scripts"
-        DebugSh["Maintain Build\nDebug build entry"]
-        DevMountain["Dev-Mountain.sh\nMountain development mode"]
-        ReleaseSh["Maintain Build\nRelease build entry"]
-        ProfileSh["Maintain Script Profile\nPerformance profiling"]
-        DebugAll["Debug/All.sh"]
-        DebugBuild["Maintain Build"]
-        DebugRun["Maintain Run"]
-        DebugWind["Debug/Wind.sh"]
-    end
-
-    LibraryRS --> CLI
-    CLI --> FnRS
-    CLI --> ConfigLoader
-    CLI --> ScriptRunner
-    FnRS --> Process
-    FnRS --> TomlEdit
-    FnRS --> JsonEdit
-    ScriptRunner --> RhaiEnvResolve
-    ConfigLoader --> ScriptRunner
-    DebugSh --> CLI
-    DevMountain --> CLI
-    ReleaseSh --> CLI
+    Verb --> Dispatch
+    Dispatch --> Policy
+    Dispatch --> Repository
+    Dispatch --> Format
+    Dispatch --> Transfer
+    Dispatch --> Codegen
+    Dispatch --> Knowledge
+    Dispatch --> Build
+    Dispatch --> Gates
 ```
+
+Maintain's definitions are atomic: one file per subject under
+`Configuration/Source/<Context>/<Operation>/<Relation...>/Subject.rs`, with
+`Library.rs` holding declarations only.
 
 ---
 
 ## Key Modules
 
-| Path                                       | Description                                                                  |
-| :----------------------------------------- | :--------------------------------------------------------------------------- |
-| `Source/Library.rs`                        | Binary entry point; wires together CLI, logging, and error handling          |
-| `Source/Build/CLI.rs`                      | `clap`-based CLI with subcommands: debug, release, profile, dev              |
-| `Source/Build/Definition.rs`               | Build group definitions: which elements to build, in what order              |
-| `Source/Build/Fn.rs`                       | Core build function dispatch: clean, compile, link, post-process             |
-| `Source/Build/Process.rs`                  | Child process spawning with stdout/stderr capture and exit code handling     |
-| `Source/Build/TomlEdit.rs`                 | Non-lossy TOML editing for `Cargo.toml` version bumps and dependency changes |
-| `Source/Build/JsonEdit.rs`                 | JSON5-aware configuration editing for `package.json` and `.json5` files      |
-| `Source/Build/Pascalize.rs`                | PascalCase ↔ words conversion utilities for naming convention enforcement    |
-| `Source/Build/GetTauriTargetTriple.rs`     | Detects current Rust target triple for SideCar binary selection              |
-| `Source/Build/EnvironmentResolver.rs`      | Resolves environment variables with fallbacks for build-time configuration   |
-| `Source/Build/Logger.rs`                   | Colored terminal output using the `colored` crate                            |
-| `Source/Build/Error.rs`                    | Unified error type for build failures                                        |
-| `Source/Build/Rhai/ConfigLoader.rs`        | Loads and parses Rhai build configuration scripts                            |
-| `Source/Build/Rhai/ScriptRunner.rs`        | Executes Rhai scripts within the build context with Land API bindings        |
-| `Source/Build/Rhai/EnvironmentResolver.rs` | Exposes environment variable resolution to Rhai scripts                      |
+| Path | Description |
+| :--- | :--- |
+| `Configuration/Source/CLI/Verb.rs` | One verb enum with explicit command spellings |
+| `Configuration/Source/CLI/Run.rs` | Exhaustive verb dispatch |
+| `Configuration/Source/Policy.rs` | Resolved policy |
+| `Configuration/Source/Update.rs` | Dependency update planning/applying |
+| `Configuration/Source/Repository.rs` | Closed git operation set |
+| `Configuration/Source/Format.rs` | Tree format passes |
+| `Configuration/Source/Transfer.rs` | Tree copy and repository moves |
+| `Configuration/Source/Test.rs` | Cargo test/check wrapper and telemetry scan |
+| `Configuration/Source/Codegen.rs` | Generator dispatch |
+| `Configuration/Source/Template.rs` | Template rendering |
+| `Configuration/Source/Documentation.rs` | Rustdoc render/verify |
+| `Configuration/Source/Derive.rs` | Behavioural IR derivation |
+| `Configuration/Source/Script.rs`, `Release.rs` | Environment/release scripts and version planning |
+| `Configuration/Source/Knowledge.rs` | Knowledge store and reconcile verbs |
+| `Configuration/Source/Build.rs`, `Run.rs` | Configuration-driven build and dev run |
+| `Configuration/Source/Gate.rs` | Shared-model gates |
 
 ---
 
-## Data Flow
+## Verb Groups
 
-```mermaid
-sequenceDiagram
-    participant Developer as Developer / CI
-    participant CLI as Maintain CLI
-    participant Rhai as Rhai Engine
-    participant Process as Process Manager
-    participant Config as Config Editor
+1. **Plan from policy** - `Policy`, `Update`, `Scopes`.
+2. **Keep the tree** - `Repository`, `Format`, `Transfer`, `Test`.
+3. **Generate and render** - `Codegen`, `Template`, `Documentation`, `Derive`.
+4. **Guard shared models** - `Gate`, `Assembly`, `Census`, `Catalogue`.
+5. **Read and reconcile** - `Knowledge`, `Plan`, `Receipt`, `Reconcile`,
+   `Resolve`, `Console`, `Mine`.
+6. **Build and run** - `Build`, `Run`, `Eliminate`, `Infer`, `Substitute`.
 
-    Developer->>CLI: Maintain Build --target aarch64-apple-darwin
-    CLI->>Rhai: Load build configuration script
-    Rhai->>CLI: Build group definition
-    CLI->>Config: Read Cargo.toml / package.json
-    Config->>CLI: Current version and dependencies
-    loop For each element in build group
-        CLI->>Process: spawn("cargo build --release -p Mountain")
-        Process->>CLI: Exit code + output
-    end
-    CLI->>Config: Write updated Cargo.toml (if version bump)
-    CLI->>Developer: Build summary with timing
-```
+---
+
+## Scripts and Release
+
+`Script` runs one environment or release script over the tree
+(`Profile`, `Environment`, `Marker`, `Clean`, `Capture`, `Sign`) and can list,
+show, or validate them. `Release` plans or writes the version, its crates, and
+its notes from a `--From`/`--To` range.
+
+Maintain ships no `.sh` scripts. The only shell scripts in the workspace are
+each Element's `prepublishOnly.sh`, which invokes Maintain verbs.
 
 ---
 
 ## Integration Points
 
-| Connecting Element | Direction     | Mechanism                            | Description                                              |
-| :----------------- | :------------ | :----------------------------------- | :------------------------------------------------------- |
-| **Mountain**       | Build target  | `cargo build` subprocess             | Maintain compiles Mountain as part of the Build profiles |
-| **Air**            | Build target  | `cargo build` subprocess             | Air daemon compiled alongside Mountain                   |
-| **Echo**           | Build target  | `cargo build` subprocess             | Echo scheduler compiled as a dependency of Mountain      |
-| **Rest**           | Build target  | `cargo build` subprocess             | Rest compiler binary built for use by Output             |
-| **SideCar**        | Build target  | `cargo build` subprocess             | SideCar Download tool compiled and run as part of setup  |
-| **Output**         | Build trigger | `pnpm run prepublishOnly` subprocess | Maintain triggers TypeScript builds via pnpm             |
-| **Wind / Sky**     | Build trigger | `pnpm run prepublishOnly` subprocess | Frontend packages built through Turborepo via Maintain   |
+| Connecting Element | Direction | Mechanism | Description |
+| :--- | :--- | :--- | :--- |
+| **Mountain** | Build target | `cargo build` | Native host |
+| **Air** | Build target | `cargo build` | Background daemon |
+| **Echo** | Build target | `cargo build` | Task scheduler |
+| **Rest** | Build target | `cargo build` | Compiler binary |
+| **SideCar** | Build target | `cargo build` | Node sidecar helper |
+| **Wind / Sky / Cocoon / Worker** | Build trigger | Maintain verbs | Frontend and host builds |
 
 ---
 
 ## Configuration
 
-| Option         | CLI Flag                       | Description                                              |
-| :------------- | :----------------------------- | :------------------------------------------------------- |
-| Build mode     | `debug` / `release` subcommand | Controls `--release` flag and optimization level         |
-| Target triple  | `--target`                     | Rust target triple for cross-compilation                 |
-| Element filter | `--element`                    | Build only a specific element rather than the full group |
-| Script path    | `--script`                     | Override the default Rhai build configuration script     |
-| Verbosity      | `--verbose`                    | Enable detailed subprocess output logging                |
-
-**Shell script entry points:**
-
-| Script                    | Purpose                                      |
-| :------------------------ | :------------------------------------------- |
-| `Maintain Build`          | Full debug build of all elements             |
-| `Dev-Mountain.sh`         | Hot-reload development mode for Mountain     |
-| `Maintain Build`          | Optimized release build with all elements    |
-| `Maintain Script Profile` | Release build with profiling instrumentation |
-| `Debug/All.sh`            | Debug all components including frontend      |
-| `Debug/Wind.sh`           | Debug Wind TypeScript service layer only     |
+| Option | CLI Flag | Description |
+| :--- | :--- | :--- |
+| Build profile | `--Profile` | Selects the configuration-driven build profile |
+| Variant | `--Variant` | Selects an Element variant (e.g. Sky pages) |
+| Dry run | `--DryRun` | Preview changes without writing |
+| Check | `--Check` | Verify generated output without rewriting |
+| Scope | `--Only` / `--Ecosystem` | Restrict a pass |
 
 ---
 
 **Project Maintainers:** Source Open
 ([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
-[GitHub Repository](https://github.com/CodeEditorLand/Land) |
-[Report an Issue](https://github.com/CodeEditorLand/Land/issues)
+[GitHub Repository](https://github.com/CodeEditorLand/Maintain) |
+[Report an Issue](https://github.com/CodeEditorLand/Maintain/issues)

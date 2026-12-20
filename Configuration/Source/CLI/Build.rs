@@ -57,6 +57,16 @@ pub struct Struct {
 	#[arg(long = "Config", short = 'c', global = true)]
 	pub Config:Option<std::path::PathBuf>,
 
+	/// Build one shell variant by name, resolving its workbench entry and
+	/// tier set at build time.
+	#[arg(long = "Variant", global = true)]
+	pub Variant:Option<String>,
+
+	/// Select flavor overlays (`RustOnly`, `NodeFirst`, `Full`, `Bundled`),
+	/// joined by `+`; mutually exclusive overlays are rejected.
+	#[arg(long = "Flavor", global = true)]
+	pub Flavor:Option<String>,
+
 	/// Override the workbench type.
 	#[arg(long = "Workbench", short = 'w', global = true)]
 	pub Workbench:Option<String>,

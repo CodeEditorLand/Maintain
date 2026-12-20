@@ -79,6 +79,10 @@ pub fn Fn(Argument:&Struct, Subcommand:Option<Verb>) -> Type<()> {
 		None => {},
 	}
 
+	if Argument.Variant.is_some() || Argument.Flavor.is_some() {
+		return VariantBuild(Argument, &Config);
+	}
+
 	match &Argument.Profile {
 		Some(Name) => {
 			return Build(Argument, Name, &Config, Argument.DryRun);
@@ -94,6 +98,61 @@ pub fn Fn(Argument:&Struct, Subcommand:Option<Verb>) -> Type<()> {
 		)
 		.to_string(),
 	))
+}
+
+/// Build one shell variant through the single-name resolution path.
+fn VariantBuild(
+	Argument:&Struct,
+
+	Config:&Configuration::Struct,
+) -> Type<()> {
+	let LandRoot = crate::Runtime::Root::Fn()?;
+
+	let Requested = Argument
+		.Variant
+		.as_deref()
+		.or(Argument.Flavor.as_deref())
+		.unwrap_or("Mountain");
+
+	let Shell = match crate::Build::Variant::Resolve(
+		&LandRoot,
+		Some(Requested),
+		Argument.Flavor.as_deref(),
+		Argument.Profile.as_deref(),
+	) {
+		Ok(Resolution) => Resolution,
+
+		Err(Enum::Refused(Cause)) => {
+			return Err(Enum::Refused(Cause));
+		},
+
+		Err(Cause) => return Err(Cause),
+	};
+
+	let ProfileName = Argument
+		.Profile
+		.clone()
+		.unwrap_or_else(|| crate::Build::Variant::Default_Profile(&Shell.Variant));
+
+	crate::Build::Variant::Print(&Shell);
+
+	if Argument.DryRun {
+		println!("\nDry run complete. No changes made.");
+
+		return Ok(());
+	}
+
+	let mut Effective = Argument.clone();
+
+	Effective.Profile = Some(ProfileName.clone());
+
+	for (Key, Value) in &Shell.Environment {
+		Effective
+			.EnvironmentOverride
+			.push((Key.clone(), Value.clone()));
+	}
+
+	Build(&Effective, &ProfileName, Config, false)
 }
 
 /// Dispatch one build subcommand.
