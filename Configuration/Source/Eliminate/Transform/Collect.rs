@@ -6,9 +6,11 @@
 //!   every `let` binding in `Block` that is structurally eligible, in statement
 //!   order.
 //! - `MUST` accept only a `Stmt::Local` with an initialiser, a plain
-//!   `Pat::Ident` without `by_ref`, `mutability` or `subpat`, no diverging
-//!   `else`, and at least one statement after it (mechanism: `match`, `filter`,
-//!   `filter_map`).
+//!   `Pat::Ident` (or a `Pat::Type` wrapping one) without `by_ref`,
+//!   `mutability` or `subpat`, no diverging `else`, and at least one statement
+//!   after it (mechanism: `match`, `filter`, `filter_map`).
+//! - `MUST` carry a binding's type annotation into `Candidate::Struct::Type`
+//!   so the inliner can wrap the replacement (mechanism: `Pat::Type` match).
 //! - `MUST` skip an attributed binding unless `InlineComments` is set
 //!   (mechanism: `match` on `!InlineComments && !Local.attrs.is_empty()`).
 //!
@@ -16,8 +18,8 @@
 //!
 //! - Decides structure only; whether the binding is read once and may move is
 //!   `Eligible`'s question.
-//! - Does not carry a type annotation to the use site, so a typed binding is
-//!   refused rather than rewritten.
+//! - Does not validate that the annotation is legal at the use site; `Splice`
+//!   refuses a typed binding used as a format capture.
 
 use syn::{Block, Pat, Stmt};
 
@@ -57,10 +59,18 @@ pub fn Fn(Block:&Block, InlineComments:bool) -> Vec<Candidate::Struct> {
 				false => {},
 			}
 
-			// The pattern must be a plain identifier. A typed binding is
-			// refused: the annotation is not carried to the use site.
-			let Pattern = match &Local.pat {
-				Pat::Ident(Identifier) => Identifier,
+			// The pattern must be a plain identifier, optionally wrapped in a
+			// type annotation; the annotation is carried to the use site.
+			let (Pattern, Type) = match &Local.pat {
+				Pat::Ident(Identifier) => (Identifier, None),
+
+				Pat::Type(Typed) => match &*Typed.pat {
+					Pat::Ident(Identifier) => {
+						(Identifier, Some((*Typed.ty).clone()))
+					},
+
+					_ => return None,
+				},
 
 				_ => return None,
 			};
@@ -81,6 +91,8 @@ pub fn Fn(Block:&Block, InlineComments:bool) -> Vec<Candidate::Struct> {
 				Initializer:*Initializer.expr.clone(),
 
 				StmtIndex:Index,
+
+				Type,
 			})
 		})
 		.collect()
@@ -124,12 +136,14 @@ mod Tests {
 		assert!(Candidates.is_empty());
 	}
 
-	/// A typed binding is not a candidate.
+	/// A typed binding is a candidate and carries its annotation.
 	#[test]
 	fn TypedLetExcluded() {
 		let Candidates = CollectFrom("fn f() { let X: i32 = 5; g(X); }");
 
-		assert!(Candidates.is_empty());
+		assert_eq!(Candidates.len(), 1);
+
+		assert!(Candidates[0].Type.is_some());
 	}
 
 	/// A destructured pattern is not a candidate.
