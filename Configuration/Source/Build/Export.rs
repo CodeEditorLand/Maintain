@@ -139,7 +139,7 @@ fn Compile(Context:&Context) -> Result<Outcome, String> {
 
 	let Code = crate::Runtime::Command::Stream::Fn(
 		&Context.Rest,
-		&["server"],
+		&["Server"],
 		&Context.Root.join("Element/Rest"),
 		&Pairs,
 	)

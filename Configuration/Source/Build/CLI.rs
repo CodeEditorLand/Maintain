@@ -1582,7 +1582,7 @@ impl Store::Junction::Producer for Rest_Producer {
 			.collect();
 
 		let Code =
-			Stream::Fn(&self.Program, &["server"], &self.Directory, &Pairs)
+			Stream::Fn(&self.Program, &["Server"], &self.Directory, &Pairs)
 				.map_err(|Cause| {
 					format!("Rest server could not run: {Cause}")
 				})?;
