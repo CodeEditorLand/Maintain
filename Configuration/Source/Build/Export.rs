@@ -306,35 +306,80 @@ fn Package(Context:&Context) -> Result<Outcome, String> {
 	})
 }
 
+/// Whether a store error is the redb file-lock refusal.
+fn Locked(Cause:&str) -> bool {
+	Cause.contains("Database already open")
+		|| Cause.contains("Cannot acquire lock")
+		|| Cause.to_lowercase().contains("lock")
+}
+
+/// Retry a store operation that fails only because another process holds the
+/// store lock, with bounded backoff (8 attempts).
+fn Retry<T>(Op:impl Fn() -> Result<T, String>) -> Result<T, String> {
+	let mut Attempt = 0;
+
+	loop {
+		match Op() {
+			Ok(Value) => return Ok(Value),
+
+			Err(Cause) if Locked(&Cause) && Attempt < 8 => {
+				Attempt += 1;
+
+				std::thread::sleep(std::time::Duration::from_millis(
+					50 * Attempt as u64,
+				));
+			},
+
+			Err(Cause) => return Err(Cause),
+		}
+	}
+}
+
 /// Refresh the derived tables (`Cascade::Run`, `Key::Collect`,
 /// `Boundary::Derive` and write) when the knowledge store exists; `Ok(())`
 /// when the store is current.
 ///
+/// A store locked by another process (a running `Rest Server` or the parent
+/// build holding it) is retried with bounded backoff; if it stays locked the
+/// refresh is skipped with a note rather than failing the verify cascade.
+///
 /// # Errors
 ///
 /// Returns a message naming the refresh step when a reducer, boundary derive
-/// or boundary write fails.
+/// or boundary write fails for a reason other than the store lock.
 pub(crate) fn Refresh_Derived(
 	Knowledge:&std::path::Path,
 ) -> Result<(), String> {
-	match Knowledge.is_file() {
-		true => {
-			Store::Reducer::Run(Knowledge, "Cascade::Run")
-				.map_err(|Cause| format!("verify cascade refresh: {Cause}"))?;
+	if !Knowledge.is_file() {
+		return Ok(());
+	}
 
-			Store::Reducer::Run(Knowledge, "Key::Collect")
-				.map_err(|Cause| format!("verify keys refresh: {Cause}"))?;
+	let Refresh = || -> Result<(), String> {
+		Retry(|| Store::Reducer::Run(Knowledge, "Cascade::Run"))
+			.map_err(|Cause| format!("verify cascade refresh: {Cause}"))?;
 
-			let Boundaries = Store::Boundary::Derive(Knowledge)
-				.map_err(|Cause| format!("verify boundary derive: {Cause}"))?;
+		Retry(|| Store::Reducer::Run(Knowledge, "Key::Collect"))
+			.map_err(|Cause| format!("verify keys refresh: {Cause}"))?;
 
-			Store::Boundary::Write(Knowledge, &Boundaries)
-				.map_err(|Cause| format!("verify boundary write: {Cause}"))?;
+		let Boundaries = Retry(|| Store::Boundary::Derive(Knowledge))
+			.map_err(|Cause| format!("verify boundary derive: {Cause}"))?;
+
+		Retry(|| Store::Boundary::Write(Knowledge, &Boundaries))
+			.map_err(|Cause| format!("verify boundary write: {Cause}"))?;
+
+		Ok(())
+	};
+
+	match Refresh() {
+		Ok(()) => Ok(()),
+
+		Err(Cause) if Locked(&Cause) => {
+			eprintln!("note: derived refresh skipped, store locked: {Cause}");
 
 			Ok(())
 		},
 
-		false => Ok(()),
+		Err(Cause) => Err(Cause),
 	}
 }
 
