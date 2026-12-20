@@ -4,8 +4,10 @@
 //!
 //! - `Struct`: the `Span` of the identifier token, and the flags `Wrap`
 //!   (parenthesise the replacement), `Shorthand` (write `X: <init>`), `Literal`
-//!   (a `{X}` format capture: the span covers the literal) and `Borrow` (the
-//!   read borrows, so an impure initialiser must not be spliced there).
+//!   (a `{X}` format capture: the span covers the literal), `Borrow` (the
+//!   read borrows, so an impure initialiser must not be spliced there) and
+//!   `Macro` (the read sits inside a macro token stream, where only a literal
+//!   or a bare path may be spliced).
 //! - `Fn(Stmt:&Stmt, Target:&str, Initializer:&Expr) -> Option<Struct>`: locate
 //!   the first read of `Target` in `Stmt`, or return `None`.
 //! - `Is_Quote(Mac:&Macro) -> bool`: whether the macro is `quote!` or
@@ -59,6 +61,11 @@ pub struct Struct {
 	/// initialiser must not be spliced there, or its temporary dies before
 	/// the borrow does.
 	pub Borrow:bool,
+
+	/// True when the read sits inside a macro token stream: the macro's own
+	/// expansion decides how it borrows or captures the value, so only a
+	/// literal or a bare path may be spliced there.
+	pub Macro:bool,
 }
 
 /// The first read of `Target` in `Stmt`, with its replacement's wrap rule.
@@ -115,13 +122,15 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 								match Identifier == self.Target {
 									true => {
 										self.Found = Some(Struct {
-											Borrow:self.InBorrow,
+										Borrow:self.InBorrow,
 
-											Literal:false,
+										Literal:false,
 
-											Shorthand:false,
+										Macro:false,
 
-											Span:Identifier.span(),
+										Shorthand:false,
+
+										Span:Identifier.span(),
 
 											Wrap:self.InOperand
 												&& Paren::Need(
@@ -390,13 +399,15 @@ impl<'a, 'ast> Visit<'ast> for Struct_Finder<'a> {
 						match Identifier == self.Target {
 							true => {
 								self.Found = Some(Struct {
-									Borrow:false,
+								Borrow:false,
 
-									Literal:false,
+								Literal:false,
 
-									Shorthand:true,
+								Macro:false,
 
-									Span:Identifier.span(),
+								Shorthand:true,
+
+								Span:Identifier.span(),
 
 									Wrap:false,
 								});
@@ -470,6 +481,8 @@ impl<'a> Struct_Finder<'a> {
 
 								Literal:false,
 
+								Macro:true,
+
 								Shorthand:false,
 
 								Span:Identifier.span(),
@@ -506,6 +519,8 @@ impl<'a> Struct_Finder<'a> {
 										Borrow:false,
 
 										Literal:true,
+
+										Macro:true,
 
 										Shorthand:false,
 

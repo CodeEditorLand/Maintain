@@ -8,6 +8,9 @@
 //!   moves none of the initialiser's free variables before it reads them.
 //! - `Captures(Literal:&str, Target:&str) -> bool`: whether a string literal
 //!   token's text carries a `{Target}` capture.
+//! - `Collides(Initializer:&Expr, Use:&Stmt) -> bool`: whether a free
+//!   identifier of the initialiser also appears in the use statement, so the
+//!   spliced text would share the statement with another read of the value.
 //! - `MUST` return `true` when the initialiser has no free identifier or there
 //!   are no statements between (mechanism: `match`).
 //! - `MUST` treat a by-value use in a call argument, struct field, array,
@@ -69,6 +72,33 @@ pub fn AtUse(Initializer:&Expr, Use:&Stmt) -> bool {
 	}
 
 	true
+}
+
+/// Whether a free identifier of the initialiser also appears in the use
+/// statement.
+///
+/// An inlined replacement evaluates inside the use statement, next to another
+/// read of the same value: `Stack.truncate(if Stack.is_empty() ...)` borrows
+/// `Stack` mutably for the call and immutably for the argument, and
+/// `ShowQuickPick(Some(Options), Options.CanPickMany)` moves `Options` before
+/// reading its field. A shared name is the syntactic tell; the check is
+/// deliberately conservative because it has no types.
+pub fn Collides(Initializer:&Expr, Use:&Stmt) -> bool {
+	let FreeVars = CollectFreeIdentifiers(Initializer);
+
+	match FreeVars.is_empty() {
+		true => return false,
+
+		false => {},
+	}
+
+	let mut Collector = FreeIdentifierCollector { Identifiers:vec![] };
+
+	Collector.visit_stmt(Use);
+
+	FreeVars
+		.iter()
+		.any(|Name| Collector.Identifiers.contains(Name))
 }
 
 /// The visitor that collects the bare identifiers an expression reads.

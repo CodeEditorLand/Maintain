@@ -7,17 +7,23 @@
 //! - `Fn(Block:&Block, Options:&Options::Struct) -> Vec<Struct>`: every
 //!   eligible binding in `Block`, in statement order.
 //! - `MUST` accept a binding only when `Safe::Fn` passes, `Count::Fn` reports
-//!   exactly one read, a loop read has a pure initialiser, a closure read has a
-//!   literal or bare-path initialiser, a pure initialiser or the statement
-//!   immediately after the binding holds the read, and `Live::Fn` and
-//!   `Live::AtUse` pass (mechanism: `continue` guards).
+//!   exactly one read, the initialiser is `Safe::Pure`, a loop read has a
+//!   literal initialiser, a closure read has a literal or bare-path
+//!   initialiser, a non-movable initialiser (`Safe::Movable`) sits in the
+//!   statement immediately after the binding, `Live::Fn` and `Live::AtUse`
+//!   pass, and `Find::Fn` plus `Splice::Fn` accept the read (mechanism:
+//!   `continue` guards).
+//! - `MUST NOT` inline an impure initialiser: a call, method, macro, operator,
+//!   constructor or block can create a temporary whose borrow a use site
+//!   relies on, and inlining it shortens that lifetime (mechanism:
+//!   `Safe::Pure` guard).
 //!
 //! ## Limits
 //!
 //! - Does not rewrite anything; `Rewrite` and `PreservePass` apply the
 //!   decision.
-//! - Does not check whether the read sits in a borrowing position; the caller
-//!   checks `Find::Struct::Borrow`.
+//! - Does not check whether the read sits in a borrowing position; that is
+//!   `Splice`'s question over `Find`'s answer.
 //! - Does not search for a second read; any count other than one refuses the
 //!   binding.
 //!
@@ -25,7 +31,7 @@
 //! same set, so the decision is stated once.
 
 use crate::Eliminate::Options;
-use super::{Candidate, Collect, Count, Live, Safe, Site};
+use super::{Candidate, Collect, Count, Find, Live, Safe, Site, Splice};
 
 /// One binding that passed every predicate and the statement that reads it.
 #[derive(Debug, Clone)]
@@ -51,17 +57,22 @@ pub fn Fn(Block:&syn::Block, Options:&Options::Struct) -> Vec<Struct> {
 			false => continue,
 		}
 
-		// A pure initialiser (a name, literal or field of one) may move past
-		// other statements; anything else may only move into the statement
-		// that immediately follows the binding.
-		let Pure = Safe::Pure(&Candidate.Initializer);
+		// Only a plain initialiser may move: a call, method, macro, operator,
+		// constructor or block can create a temporary whose borrow a use site
+		// relies on, and inlining it shortens that lifetime.
+		match Safe::Pure(&Candidate.Initializer) {
+			true => {},
+
+			false => continue,
+		}
 
 		let StmtsAfter = &Block.stmts[Candidate.StmtIndex + 1..];
 
 		let (RefCount, InClosure, InLoop) =
 			Count::Fn(&Candidate.Identifier, StmtsAfter);
 
-		let LoopUnsafe = InLoop && !Pure;
+		let LoopUnsafe =
+			InLoop && !matches!(&Candidate.Initializer, syn::Expr::Lit(_));
 
 		let ClosureUnsafe = InClosure
 			&& !matches!(
@@ -77,7 +88,9 @@ pub fn Fn(Block:&syn::Block, Options:&Options::Struct) -> Vec<Struct> {
 
 		let Site = Site::Fn(StmtsAfter, &Candidate.Identifier);
 
-		let Reordered = !Pure && Site != 0;
+		// A field read copies the field and leaves the base movable, so it
+		// may not move past a statement that could move the base.
+		let Reordered = !Safe::Movable(&Candidate.Initializer) && Site != 0;
 
 		match Reordered {
 			true => continue,
@@ -94,6 +107,18 @@ pub fn Fn(Block:&syn::Block, Options:&Options::Struct) -> Vec<Struct> {
 		let UseStmt = M!(Take_Some_Or(StmtsAfter.get(Site), Each, continue));
 
 		match Live::AtUse(&Candidate.Initializer, UseStmt) {
+			true => {},
+
+			false => continue,
+		}
+
+		let Some(Found) =
+			Find::Fn(UseStmt, &Candidate.Identifier, &Candidate.Initializer)
+		else {
+			continue;
+		};
+
+		match Splice::Fn(&Candidate.Initializer, UseStmt, &Found) {
 			true => {},
 
 			false => continue,

@@ -47,5 +47,7 @@ pub mod Site;
 
 pub mod Span;
 
+pub mod Splice;
+
 #[cfg(test)]
 pub mod Test;

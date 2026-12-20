@@ -8,6 +8,10 @@
 //! - `Pure(E:&Expr) -> bool`: whether the expression is a literal, a path, a
 //!   field of one, a parenthesised one or a reference to one; any call, index,
 //!   temporary, branch or block is impure.
+//! - `Movable(E:&Expr) -> bool`: whether the expression may move past an
+//!   intervening statement - a literal, a bare path, a parenthesised one or a
+//!   reference to one; a field read is not movable because it copies the field
+//!   and leaves the base movable.
 //! - `MUST` count every expression node the visitor reaches (mechanism:
 //!   `NodeCounter`).
 //! - `MUST` treat an `unsafe` block anywhere in the tree as unsafe (mechanism:
@@ -49,6 +53,24 @@ pub fn Pure(E:&Expr) -> bool {
 	Detector.visit_expr(E);
 
 	Detector.Pure
+}
+
+/// Whether an initialiser may move past an intervening statement.
+///
+/// A field read (`A.b`) is excluded even though it is pure: it copies the
+/// field while leaving `A` movable, so moving it past a statement that moves
+/// `A` reads a moved value. A literal, a bare path or a reference to one may
+/// move because the binding itself already owns or borrows what it reads.
+pub fn Movable(E:&Expr) -> bool {
+	match E {
+		Expr::Lit(_) | Expr::Path(_) => true,
+
+		Expr::Paren(Inner) => Movable(&Inner.expr),
+
+		Expr::Reference(Inner) => Movable(&Inner.expr),
+
+		_ => false,
+	}
 }
 
 /// The visitor that refuses every expression form that can act, borrow a
