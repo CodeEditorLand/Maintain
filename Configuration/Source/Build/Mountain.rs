@@ -41,15 +41,19 @@ mod Registry;
 
 mod Tauri;
 
+mod TauriConfig;
+
 use Cfg::EmitCfgFlags;
 use Agent::EmitAgentDirectories;
 use Constants::EmitConstants;
+use TauriConfig::EmitTauriConfig;
 use Lifecycle::EmitLifecycle;
 use EffectClaims::EmitEffectClaims;
 use Environment::PrewarmEnvironment;
 use Model::{
 	EmitEditorModel,
 	EmitTrackModel,
+	VerifyChannelMirror,
 	VerifyClaims,
 	VerifyProtocolAuthority,
 };
@@ -210,6 +214,8 @@ fn Run(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
 
 	EmitConstants(&mut Directives)?;
 
+	EmitTauriConfig(&mut Directives)?;
+
 	EmitLifecycle(&mut Directives)?;
 
 	EmitEffectClaims(&mut Directives)?;
@@ -221,6 +227,8 @@ fn Run(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
 	SettleRegistries(&mut Directives)?;
 
 	VerifyProtocolAuthority(&mut Directives)?;
+
+	VerifyChannelMirror(&mut Directives)?;
 
 	VerifyClaims()?;
 

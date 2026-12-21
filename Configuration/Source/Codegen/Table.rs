@@ -45,21 +45,18 @@ pub fn Render(Source:&str, Rows:&[(String, String)], Tail:&str) -> String {
 		})
 		.collect();
 
-	let mut Out = Hosted::Text::Builder::New();
+	let Rendered = Hosted::TS::Document(&[
+		Hosted::TS::Comment(&format!(
+			"TS mirror of {Source} (single source of truth; add entries there, \
+			 never here)."
+		)),
+		Hosted::TS::ExportDefault(&Hosted::TS::Const_Satisfies(
+			&Hosted::TS::Object_Spaced(&Members),
+			Tail,
+		)),
+	]);
 
-	Out.Line(&Hosted::TS::Comment(&format!(
-		"TS mirror of {Source} (single source of truth; add entries there, \
-		 never here)."
-	)));
-
-	Out.Line(&Hosted::TS::Blank());
-
-	Out.Line(&Hosted::TS::ExportDefault(&format!(
-		"{} as const satisfies {Tail}",
-		Hosted::TS::Object_Spaced(&Members)
-	)));
-
-	Out.Finish()
+	Rendered
 }
 
 /// Parse emitted TypeScript with OXC and re-emit it through codegen, returning

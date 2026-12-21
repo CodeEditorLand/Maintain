@@ -3,28 +3,29 @@
 //! ## Contract
 //!
 //! - `Fn(Text:&str, Path:&str) -> Result<(Vec<Alias::Struct>,
-//!   Vec<Predicate::Struct>), Vec<String>>`: parses the Rust source, finds the
-//!   `Route` module and returns the `Alias` and `Predicate` constants' rows in
-//!   declaration order.
+//!   Vec<Predicate::Struct>, Vec<Tier::Struct>), Vec<String>>`: parses the Rust
+//!   source, finds the `Route` module and returns the `Alias`, `Predicate` and
+//!   `Tier` constants' rows in declaration order.
 //! - `MUST` read the rows from the constants' initialisers, never from a regex
 //!   over the file text (mechanism: `syn::parse_file` and
 //!   `Derive::Table::Array`).
 //! - Refuses a source that does not parse, a missing `Route` module, a missing
-//!   `Alias` or `Predicate` constant, a non-string field and a row of the wrong
-//!   arity with `Err(Vec<String>)` prefixed with `Path` (mechanism: `Result`).
+//!   `Alias`, `Predicate` or `Tier` constant, a non-string field and a row of
+//!   the wrong arity with `Err(Vec<String>)` prefixed with `Path` (mechanism:
+//!   `Result`).
 //!
 //! ## Limits
 //!
-//! - Reads only `Route::Alias` (two-element string tuples) and
-//!   `Route::Predicate` (string list); other constants in the module are
-//!   ignored.
+//! - Reads only `Route::Alias` (two-element string tuples), `Route::Predicate`
+//!   (string list) and `Route::Tier` (two-element string tuples); other
+//!   constants in the module are ignored.
 //! - Does not evaluate a constant path; a row built from a named constant is
 //!   refused rather than guessed.
 //!
-//! Cohesive mechanism: `Fn`, `Const`, `Aliases` and `Predicates` are one
-//! extraction pass over the `Route` module.
+//! Cohesive mechanism: `Fn`, `Const`, `Aliases`, `Predicates` and `Tiers` are
+//! one extraction pass over the `Route` module.
 
-use super::super::Project::{Alias, Predicate};
+use super::super::Project::{Alias, Predicate, Tier};
 
 /// Read the route metadata from one Rust module.
 ///
@@ -36,7 +37,10 @@ pub fn Fn(
 	Text:&str,
 
 	Path:&str,
-) -> Result<(Vec<Alias::Struct>, Vec<Predicate::Struct>), Vec<String>> {
+) -> Result<
+	(Vec<Alias::Struct>, Vec<Predicate::Struct>, Vec<Tier::Struct>),
+	Vec<String>,
+> {
 	let Source = M!(Take_Ok(syn::parse_file(Text), Each, Each, {
 		return Err(vec![format!("{Path}: {Each}")]);
 	}));
@@ -62,7 +66,14 @@ pub fn Fn(
 		vec![format!("{Path}: no `Route::Predicate` constant")]
 	})?;
 
-	Ok((Aliases(AliasExpr, Path)?, Predicates(PredicateExpr, Path)?))
+	let TierExpr = Const(Items, "Tier")
+		.ok_or_else(|| vec![format!("{Path}: no `Route::Tier` constant")])?;
+
+	Ok((
+		Aliases(AliasExpr, Path)?,
+		Predicates(PredicateExpr, Path)?,
+		Tiers(TierExpr, Path)?,
+	))
 }
 
 /// The initialiser of one named constant in the module's items.
@@ -148,6 +159,59 @@ fn Predicates(
 			None => {
 				return Err(vec![format!(
 					"{Path}: predicate row is not a string"
+				)]);
+			},
+		}
+	}
+
+	Ok(Out)
+}
+
+/// Read the `(Prefix, Capability)` rows of the `Tier` constant.
+fn Tiers(
+	Expression:&syn::Expr,
+
+	Path:&str,
+) -> Result<Vec<Tier::Struct>, Vec<String>> {
+	let Array = crate::Derive::Table::Array::Fn(Expression, Path)?;
+
+	let mut Out:Vec<Tier::Struct> = Vec::new();
+
+	for Each in &Array.elems {
+		let Fields = match Each {
+			syn::Expr::Tuple(Value) => &Value.elems,
+
+			_ => {
+				return Err(vec![format!("{Path}: tier row is not a tuple")]);
+			},
+		};
+
+		let mut Texts:Vec<String> = Vec::new();
+
+		for Field in Fields {
+			match crate::Derive::Table::Str::Fn(Field) {
+				Some(Value) => Texts.push(Value),
+
+				None => {
+					return Err(vec![format!(
+						"{Path}: tier row has a non-string field"
+					)]);
+				},
+			}
+		}
+
+		match Texts.as_slice() {
+			[Prefix, Capability] => {
+				Out.push(Tier::Struct {
+					Prefix:Prefix.clone(),
+
+					Capability:Capability.clone(),
+				})
+			},
+
+			_ => {
+				return Err(vec![format!(
+					"{Path}: tier row does not have two fields"
 				)]);
 			},
 		}

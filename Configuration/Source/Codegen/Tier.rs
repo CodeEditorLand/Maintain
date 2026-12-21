@@ -363,125 +363,216 @@ fn Render(Element:&str) -> Type<String> {
 
 	let _ = Element;
 
-	let mut Out = Hosted::Text::Builder::New();
+	let RecordString = Hosted::TS::Generic(
+		"Record",
+		&["string".to_string(), "string".to_string()],
+	);
 
-	Out.Line(&Hosted::TS::Comment(
-		"Source: Element/Maintain/Configuration/Source/Codegen/Tier.rs",
-	));
+	let RecordUnknown = Hosted::TS::Generic(
+		"Record",
+		&["string".to_string(), "unknown".to_string()],
+	);
 
-	Out.Line(&Hosted::TS::Blank());
+	let RecordOptional = Hosted::TS::Generic(
+		"Record",
+		&[
+			"string".to_string(),
+			Hosted::TS::Union(&[
+				"string".to_string(),
+				"undefined".to_string(),
+			]),
+		],
+	);
 
-	Out.Line(&Hosted::TS::Comment("Allowed values per capability."));
+	let EnvShape = Hosted::TS::InlineTypeLiteral(&[Hosted::TS::Property(
+		"env?",
+		&RecordString,
+	)]);
 
-	for Each in Capabilities {
-		let Values:Vec<String> =
-			Each.Values.iter().map(|Value| Hosted::TS::Quote(Value)).collect();
-
-		Out.Line(&Hosted::TS::Export(&Hosted::TS::TypeAlias(
-			&format!("Tier{}Value", Each.Name),
-			&Hosted::TS::Union(&Values),
-		)));
-
-		Out.Line(&Hosted::TS::Blank());
-	}
-
-	Out.Line(&Hosted::TS::Comment(
-		"Resolution: injected tiers first, then the environment, then the \
-		 default.",
-	));
-
-	Out.Line(&Hosted::TS::Const(
+	let EnvMeta = Hosted::TS::Const(
 		"EnvMeta",
 		None,
-		"((import.meta as unknown as { env?: Record<string, string> })\n	.env \
-		 ?? {}) as Record<string, string | undefined>",
-	));
+		&Hosted::TS::As(
+			&Hosted::TS::Paren(&Hosted::TS::Binary(
+				&Hosted::TS::Member(
+					&Hosted::TS::Paren(&Hosted::TS::As(
+						&Hosted::TS::As(
+							&Hosted::TS::Member("import", "meta"),
+							"unknown",
+						),
+						&EnvShape,
+					)),
+					"env",
+				),
+				"??",
+				&Hosted::TS::InlineObject(&[]),
+			)),
+			&RecordOptional,
+		),
+	);
 
-	Out.Line(&Hosted::TS::Blank());
-
-	Out.Line(&Hosted::TS::Const(
+	let Injected = Hosted::TS::Const(
 		"Injected",
 		None,
-		"\n	(globalThis as { __LandTiers?: Record<string, unknown> \
-		 }).__LandTiers ?? {}",
-	));
+		&Hosted::TS::Binary(
+			&Hosted::TS::Member(
+				&Hosted::TS::Paren(&Hosted::TS::As(
+					"globalThis",
+					&Hosted::TS::InlineTypeLiteral(&[Hosted::TS::Property(
+						"__LandTiers?",
+						&RecordUnknown,
+					)]),
+				)),
+				"__LandTiers",
+			),
+			"??",
+			&Hosted::TS::InlineObject(&[]),
+		),
+	);
 
-	Out.Line(&Hosted::TS::Blank());
+	let NonEmptyString = |Name:&str| {
+		Hosted::TS::Binary(
+			&Hosted::TS::Binary(
+				&Hosted::TS::Unary("typeof", Name),
+				"===",
+				&Hosted::TS::Quote("string"),
+			),
+			"&&",
+			&Hosted::TS::Binary(
+				&Hosted::TS::Member(Name, "length"),
+				">",
+				&Hosted::TS::Number(0),
+			),
+		)
+	};
 
 	let PickBody = Hosted::TS::Block(&[
-		Hosted::TS::Const("FromInjected", None, "Injected[Capability]"),
+		Hosted::TS::Const(
+			"FromInjected",
+			None,
+			&Hosted::TS::Index("Injected", "Capability"),
+		),
 		Hosted::TS::Blank(),
 		Hosted::TS::If(
-			"typeof FromInjected === \"string\" && FromInjected.length > 0",
-			&Hosted::TS::Block(&[Hosted::TS::Return("FromInjected as T")]),
+			&NonEmptyString("FromInjected"),
+			&Hosted::TS::Block(&[Hosted::TS::Return(&Hosted::TS::As(
+				"FromInjected",
+				"T",
+			))]),
 			None,
 		),
 		Hosted::TS::Blank(),
-		Hosted::TS::Const("FromEnv", None, "EnvMeta[`Tier${Capability}`]"),
+		Hosted::TS::Const(
+			"FromEnv",
+			None,
+			&Hosted::TS::Index(
+				"EnvMeta",
+				&Hosted::TS::Template(&["Tier", ""], &["Capability".to_string()]),
+			),
+		),
 		Hosted::TS::Blank(),
 		Hosted::TS::If(
-			"typeof FromEnv === \"string\" && FromEnv.length > 0",
-			&Hosted::TS::Block(&[Hosted::TS::Return("FromEnv as T")]),
+			&NonEmptyString("FromEnv"),
+			&Hosted::TS::Block(&[Hosted::TS::Return(&Hosted::TS::As(
+				"FromEnv",
+				"T",
+			))]),
 			None,
 		),
 		Hosted::TS::Blank(),
 		Hosted::TS::Return("Fallback"),
 	]);
 
-	Out.Line(&Hosted::TS::Const(
+	let Pick = Hosted::TS::Const(
 		"Pick",
 		None,
-		&format!(
-			"<T extends string>(Capability: string, Fallback: T): T => \
-			 {PickBody}"
+		&Hosted::TS::Arrow(
+			Some("T extends string"),
+			&[
+				Hosted::TS::Param("Capability", "string"),
+				Hosted::TS::Param("Fallback", "T"),
+			],
+			Some("T"),
+			&PickBody,
 		),
-	));
-
-	Out.Line(&Hosted::TS::Blank());
+	);
 
 	let TierMembers:Vec<String> = Capabilities
 		.iter()
 		.map(|Each| {
 			Hosted::TS::Property(
 				Each.Name,
-				&format!(
-					"Pick<Tier{}Value>({}, {})",
-					Each.Name,
-					Hosted::TS::Quote(Each.Name),
-					Hosted::TS::Quote(Each.Default),
+				&Hosted::TS::Invoke_Function(
+					&Hosted::TS::Generic(
+						"Pick",
+						&[format!("Tier{}Value", Each.Name)],
+					),
+					&Hosted::TS::Args(&[
+						Hosted::TS::Quote(Each.Name),
+						Hosted::TS::Quote(Each.Default),
+					]),
 				),
 			)
 		})
 		.collect();
 
-	Out.Line(&Hosted::TS::Const(
+	let Tier = Hosted::TS::Const(
 		"Tier",
 		None,
-		&format!("{} as const", Hosted::TS::Object_Spaced(&TierMembers)),
-	));
+		&Hosted::TS::As(&Hosted::TS::Object_Spaced(&TierMembers), "const"),
+	);
 
-	Out.Line(&Hosted::TS::Blank());
-
-	Out.Line(&Hosted::TS::Try(
+	let Log = Hosted::TS::Try(
 		&Hosted::TS::Block(&[Hosted::TS::Call(
 			"console",
 			"info",
-			&format!(
-				"{}, Tier",
-				Hosted::TS::Quote("[LandFix:Tier] Wind tier set resolved:")
-			),
+			&Hosted::TS::Args(&[
+				Hosted::TS::Quote("[LandFix:Tier] Wind tier set resolved:"),
+				"Tier".to_string(),
+			]),
 			false,
 		)]),
 		&Hosted::TS::Block(&[Hosted::TS::Comment(
 			"Production bundles may strip `console`.",
 		)]),
-	));
+	);
 
-	Out.Line(&Hosted::TS::Blank());
+	let mut Blocks:Vec<String> = vec![
+		Hosted::TS::Comment(
+			"Source: Element/Maintain/Configuration/Source/Codegen/Tier.rs",
+		),
+		Hosted::TS::Comment("Allowed values per capability."),
+	];
 
-	Out.Line(&Hosted::TS::ExportDefault("Tier"));
+	for Each in Capabilities {
+		let Values:Vec<String> =
+			Each.Values.iter().map(|Value| Hosted::TS::Quote(Value)).collect();
 
-	let Rendered = Out.Finish();
+		Blocks.push(Hosted::TS::Export(&Hosted::TS::TypeAlias(
+			&format!("Tier{}Value", Each.Name),
+			&Hosted::TS::Union(&Values),
+		)));
+	}
+
+	Blocks.push(Hosted::TS::Lines(&[
+		Hosted::TS::Comment(
+			"Resolution: injected tiers first, then the environment, then the \
+			 default.",
+		),
+		EnvMeta,
+	]));
+
+	Blocks.push(Injected);
+
+	Blocks.push(Pick);
+
+	Blocks.push(Tier);
+
+	Blocks.push(Log);
+
+	Blocks.push(Hosted::TS::ExportDefault("Tier"));
+
+	let Rendered = Hosted::TS::Document(&Blocks);
 
 	super::Table::Validate("Tier", &Rendered)
 }

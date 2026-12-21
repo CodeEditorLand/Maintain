@@ -250,6 +250,10 @@ name = "Route"
 path = "Test/Build/Route.rs"
 
 [[test]]
+name = "TauriConfig"
+path = "Test/Build/TauriConfig.rs"
+
+[[test]]
 name = "Runtime"
 path = "Test/Knowledge/Runtime.rs"
 

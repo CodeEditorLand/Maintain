@@ -5,7 +5,7 @@
 //! - `Schema`: the record schema string `"Land.Channel.Event/0"` these values
 //!   are written against.
 //! - Declares the record children `Alias`, `Call`, `Event`, `Predicate`,
-//!   `Relay` and `Route`.
+//!   `Relay`, `Route` and `Tier`.
 //!
 //! ## Limits
 //!
@@ -24,6 +24,8 @@ pub mod Predicate;
 pub mod Relay;
 
 pub mod Route;
+
+pub mod Tier;
 
 /// The record schema these values are written against.
 pub const Schema:&str = "Land.Channel.Event/0";

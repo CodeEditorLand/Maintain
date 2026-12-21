@@ -14,6 +14,10 @@
 //! - `VerifyClaims() -> Result<(), Box<dyn std::error::Error>>`: refuses when a
 //!   `Mountain` claim in `Knowledge.redb` is not ready, naming the missing
 //!   artefact.
+//! - `VerifyChannelMirror(<Directives>) -> Result<(), Box<dyn
+//!   std::error::Error>>`: renders `ChannelRouteMap.ts` from Common's `Route`
+//!   table (`Alias`, `Predicate`, `Tier`) and refuses when the on-disk mirror
+//!   differs, naming the fix.
 //! - `MUST` watch `Knowledge.redb`, `Proto/Vine.proto`,
 //!   `Configuration/Source/Track/Effect/CreateEffectForRequest.rs` and its
 //!   directory, and every file the track derivation reads.
@@ -197,4 +201,36 @@ pub(super) fn VerifyClaims() -> Result<(), Box<dyn std::error::Error>> {
 		"../../Target/Knowledge.redb",
 	))
 	.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
+}
+
+/// Verifies the generated `ChannelRouteMap.ts` mirror agrees with Common's
+/// `Route` table (`Alias`, `Predicate`, `Tier`).
+///
+/// # Errors
+///
+/// Returns an error naming the mirror when its bytes differ from what
+/// `Codegen::Sync::Route` renders.
+pub(super) fn VerifyChannelMirror(
+	Directives:&mut Build,
+) -> Result<(), Box<dyn std::error::Error>> {
+	Directives.Watch("../Common/Configuration/Source/IPC/Channel.rs");
+
+	Directives.Watch("../Wind/Source/IPC/ChannelRouteMap.ts");
+
+	let LandRoot = std::path::Path::new("../..");
+
+	let Artefact = crate::Codegen::Sync::Route::Fn(LandRoot)
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+
+	let OnDisk = std::fs::read_to_string(&Artefact.Path).unwrap_or_default();
+
+	if OnDisk != Artefact.Text {
+		return Err(format!(
+			"{}: drifted from Common's Route table; run `Maintain Codegen Sync`",
+			Artefact.Path.display()
+		)
+		.into());
+	}
+
+	Ok(())
 }

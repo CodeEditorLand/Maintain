@@ -65,7 +65,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let ChannelPlan = Channel::Fn(LandRoot)?;
 
-	let ChannelEventPlan = ChannelEvent::Fn(LandRoot, &SkyChannelOutput.Channels)?;
+	let ChannelEventPlan =
+		ChannelEvent::Fn(LandRoot, &SkyChannelOutput.Channels)?;
 
 	let RoutePlan = Route::Fn(LandRoot)?;
 

@@ -62,26 +62,6 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Artefact> {
 
 /// Render the build-time define mirror (table + resolver) as TypeScript.
 fn Render(Rows:&[Row::Struct]) -> Type<String> {
-	let mut Out = Hosted::Text::Builder::New();
-
-	Out.Line(&Hosted::TS::Comment(&format!(
-		"TS mirror of `Build::Define::Table` in {Source} (single source \
-		 of truth; add entries there, never here)."
-	)));
-
-	Out.Line(&Hosted::TS::Blank());
-
-	Out.Line(&Hosted::TS::Export(&Hosted::TS::TypeAlias(
-		"DefineKind",
-		&Hosted::TS::Union(&[
-			Hosted::TS::Quote("Dev"),
-			Hosted::TS::Quote("Build"),
-			Hosted::TS::Quote("Env"),
-		]),
-	)));
-
-	Out.Line(&Hosted::TS::Blank());
-
 	let RowType = Hosted::TS::TypeLiteral(&[
 		Hosted::TS::Field("Define", "string", false),
 		Hosted::TS::Field("Env", "string", false),
@@ -111,66 +91,145 @@ fn Render(Rows:&[Row::Struct]) -> Type<String> {
 		})
 		.collect();
 
-	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
-		"DefineTable",
-		Some(&format!("ReadonlyArray<{RowType}>")),
-		&Hosted::TS::Array(&RowItems),
-	)));
+	let Target = Hosted::TS::Index("Out", &Hosted::TS::Member("Row", "Define"));
 
-	Out.Line(&Hosted::TS::Blank());
+	let DevValue = Hosted::TS::Binary(
+		&Hosted::TS::Binary("Value", "!==", &Hosted::TS::Quote("production")),
+		"||",
+		&Hosted::TS::Binary(
+			&Hosted::TS::Index("Env", &Hosted::TS::Quote("TAURI_ENV_DEBUG")),
+			"===",
+			&Hosted::TS::Quote("true"),
+		),
+	);
 
-	Out.Line(&Hosted::TS::Doc(
-		"Resolve the define vocabulary to esbuild/Vite `define` values.",
+	let DevAssign =
+		Hosted::TS::Assign(&Target, &Hosted::TS::Call_Function_Lines(
+			"JSON.stringify",
+			&[DevValue],
+		));
+
+	let BuildValue = Hosted::TS::Template(
+		&["", "-", ""],
+		&[
+			Hosted::TS::Ternary(
+				&Hosted::TS::Binary(
+					"Value",
+					"===",
+					&Hosted::TS::Quote("production"),
+				),
+				&Hosted::TS::Quote("PRODUCTION"),
+				&Hosted::TS::Quote("DEVELOPMENT"),
+			),
+			Hosted::TS::Binary(
+				&Hosted::TS::Index("Env", &Hosted::TS::Quote("Increment")),
+				"??",
+				&Hosted::TS::Quote("Unversioned"),
+			),
+		],
+	);
+
+	let BuildAssign = Hosted::TS::Assign(&Target, &Hosted::TS::Call_Function_Lines(
+		"JSON.stringify",
+		&[BuildValue],
 	));
 
-	let DevAssign = Hosted::TS::Assign(
-		"Out[Row.Define]",
-		"JSON.stringify(\n\tValue !== \"production\" || \
-		 Env[\"TAURI_ENV_DEBUG\"] === \"true\",\n)",
-	);
-
-	let BuildAssign = Hosted::TS::Assign(
-		"Out[Row.Define]",
-		"JSON.stringify(\n\t`${Value === \"production\" ? \"PRODUCTION\" : \
-		 \"DEVELOPMENT\"}-${Env[\"Increment\"] ?? \"Unversioned\"}`,\n)",
-	);
-
-	let ElseAssign = Hosted::TS::Assign(
-		"Out[Row.Define]",
-		"JSON.stringify(Value ?? Row.Default)",
-	);
+	let ElseAssign = Hosted::TS::Assign(&Target, &Hosted::TS::Invoke_Function(
+		"JSON.stringify",
+		&Hosted::TS::Binary("Value", "??", &Hosted::TS::Member("Row", "Default")),
+	));
 
 	let Branch = Hosted::TS::If(
-		"Row.Kind === \"Dev\"",
+		&Hosted::TS::Binary(
+			&Hosted::TS::Member("Row", "Kind"),
+			"===",
+			&Hosted::TS::Quote("Dev"),
+		),
 		&Hosted::TS::Block(&[DevAssign]),
 		Some(&Hosted::TS::If(
-			"Row.Kind === \"Build\"",
+			&Hosted::TS::Binary(
+				&Hosted::TS::Member("Row", "Kind"),
+				"===",
+				&Hosted::TS::Quote("Build"),
+			),
 			&Hosted::TS::Block(&[BuildAssign]),
 			Some(&Hosted::TS::Block(&[ElseAssign])),
 		)),
 	);
 
-	Out.Line(&Hosted::TS::Export(&Hosted::TS::Method(
-		"function ResolveDefines(\n\tEnv: Readonly<Record<string, \
-	                 string | undefined>>,\n): Record<string, string>",
-		Some(&Hosted::TS::Block(&[
-			Hosted::TS::Const("Out", Some("Record<string, string>"), "{}"),
-			Hosted::TS::Blank(),
-			Hosted::TS::ForOf(
-				"Row",
-				"DefineTable",
-				&Hosted::TS::Block(&[
-					Hosted::TS::Const("Value", None, "Env[Row.Env]"),
-					Hosted::TS::Blank(),
-					Branch,
-				]),
-			),
-			Hosted::TS::Blank(),
-			Hosted::TS::Return("Out"),
-		])),
-	)));
+	let StringRecord = Hosted::TS::Generic(
+		"Record",
+		&["string".to_string(), "string".to_string()],
+	);
 
-	let Rendered = Out.Finish();
+	let EnvType = Hosted::TS::Generic("Readonly", &[Hosted::TS::Generic(
+		"Record",
+		&[
+			"string".to_string(),
+			Hosted::TS::Union(&[
+				"string".to_string(),
+				"undefined".to_string(),
+			]),
+		],
+	)]);
+
+	let Resolve = Hosted::TS::Lines(&[
+		Hosted::TS::Doc(
+			"Resolve the define vocabulary to esbuild/Vite `define` values.",
+		),
+		Hosted::TS::Export(&Hosted::TS::Function_Lines(
+			"ResolveDefines",
+			&[Hosted::TS::Param("Env", &EnvType)],
+			Some(&StringRecord),
+			&Hosted::TS::Block(&[
+				Hosted::TS::Const(
+					"Out",
+					Some(&StringRecord),
+					&Hosted::TS::InlineObject(&[]),
+				),
+				Hosted::TS::Blank(),
+				Hosted::TS::ForOf(
+					"Row",
+					"DefineTable",
+					&Hosted::TS::Block(&[
+						Hosted::TS::Const(
+							"Value",
+							None,
+							&Hosted::TS::Index(
+								"Env",
+								&Hosted::TS::Member("Row", "Env"),
+							),
+						),
+						Hosted::TS::Blank(),
+						Branch,
+					]),
+				),
+				Hosted::TS::Blank(),
+				Hosted::TS::Return("Out"),
+			]),
+		)),
+	]);
+
+	let Rendered = Hosted::TS::Document(&[
+		Hosted::TS::Comment(&format!(
+			"TS mirror of `Build::Define::Table` in {Source} (single source \
+			 of truth; add entries there, never here)."
+		)),
+		Hosted::TS::Export(&Hosted::TS::TypeAlias(
+			"DefineKind",
+			&Hosted::TS::Union(&[
+				Hosted::TS::Quote("Dev"),
+				Hosted::TS::Quote("Build"),
+				Hosted::TS::Quote("Env"),
+			]),
+		)),
+		Hosted::TS::Export(&Hosted::TS::Const(
+			"DefineTable",
+			Some(&Hosted::TS::Generic("ReadonlyArray", &[RowType])),
+			&Hosted::TS::Array(&RowItems),
+		)),
+		Resolve,
+	]);
 
 	super::super::Table::Validate("Defines", &Rendered)
 }

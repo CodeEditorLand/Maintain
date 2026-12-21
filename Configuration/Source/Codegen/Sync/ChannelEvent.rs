@@ -7,8 +7,8 @@
 //!   table (`SkyEvent.rs` variant → wire), the channel registry (`Channel.rs`
 //!   channels plus `Route` aliases/predicates) and the Mountain `sky://` emit
 //!   set, returning one row per binding.
-//! - `Fn(LandRoot:&Path, Emitted:&[Channel::Struct]) -> Type<Artefact>`:
-//!   render `Element/Wind/Source/IPC/Generated/ChannelEvent.ts` from `Rows`.
+//! - `Fn(LandRoot:&Path, Emitted:&[Channel::Struct]) -> Type<Artefact>`: render
+//!   `Element/Wind/Source/IPC/Generated/ChannelEvent.ts` from `Rows`.
 //! - `MUST` resolve every wire from the `DefineSkyEvents` table through
 //!   `Derive::Channel::Extract::Fn`, never from a literal or a regex over the
 //!   file text (mechanism: the `Mirror::Rows` call).
@@ -34,7 +34,10 @@
 use std::path::Path;
 
 use crate::{
-	Derive::{Channel::Project::Event, SkyChannel::Project::Channel},
+	Derive::{
+		Channel::Project::Event,
+		SkyChannel::Project::Channel as ChannelRow,
+	},
 	Runtime::Error::{Enum, Result::Type},
 };
 
@@ -42,7 +45,8 @@ use crate::{
 const ChannelSource:&str = "Element/Common/Configuration/Source/IPC/Channel.rs";
 
 /// The single source of truth for the Sky event registry.
-const SkyEventSource:&str = "Element/Common/Configuration/Source/IPC/SkyEvent.rs";
+const SkyEventSource:&str =
+	"Element/Common/Configuration/Source/IPC/SkyEvent.rs";
 
 /// The macro that declares the channel variant-to-wire table.
 const ChannelMacro:&str = "DefineChannels";
@@ -156,7 +160,7 @@ pub struct Row {
 /// Returns `Enum::Manifest` when a source cannot be read or parsed, a variant
 /// is missing from the Sky event table, a channel is missing from the channel
 /// registry or its route aliases/predicates, or a wire has no Mountain emitter.
-pub fn Rows(LandRoot:&Path, Emitted:&[Channel]) -> Type<Vec<Row>> {
+pub fn Rows(LandRoot:&Path, Emitted:&[ChannelRow::Struct]) -> Type<Vec<Row>> {
 	let Events = super::SkyEvent::Spelled(LandRoot)?;
 
 	let Channels =
@@ -166,20 +170,18 @@ pub fn Rows(LandRoot:&Path, Emitted:&[Channel]) -> Type<Vec<Row>> {
 
 	let Text = super::Read::Fn(&At)?;
 
-	let (Aliases, Predicates) =
+	let (Aliases, Predicates, _) =
 		crate::Derive::Channel::Extract::RouteTable::Fn(&Text, ChannelSource)
 			.map_err(|Each| Enum::Manifest(Each.join("; ")))?;
 
 	let KnownChannel = |Name:&str| -> bool {
-		Channels.iter().any(|Each| {
-			Each.Wire.split(':').next() == Some(Name)
-		}) || Aliases.iter().any(|Each| Each.Channel == Name)
+		Channels.iter().any(|Each| Each.Wire.split(':').next() == Some(Name))
+			|| Aliases.iter().any(|Each| Each.Channel == Name)
 			|| Predicates.iter().any(|Each| Each.Prefix == Name)
 	};
 
-	let EmittedWire = |Wire:&str| -> bool {
-		Emitted.iter().any(|Each| Each.Name == Wire)
-	};
+	let EmittedWire =
+		|Wire:&str| -> bool { Emitted.iter().any(|Each| Each.Name == Wire) };
 
 	let mut Out:Vec<Row> = Vec::with_capacity(Bindings.len());
 
@@ -229,14 +231,13 @@ pub fn Rows(LandRoot:&Path, Emitted:&[Channel]) -> Type<Vec<Row>> {
 ///
 /// Returns `Enum::Manifest` when the rows cannot be derived or the rendered
 /// TypeScript does not parse.
-pub fn Fn(LandRoot:&Path, Emitted:&[Channel]) -> Type<super::Artefact> {
+pub fn Fn(
+	LandRoot:&Path,
+	Emitted:&[ChannelRow::Struct],
+) -> Type<super::Artefact> {
 	let Rows = Rows(LandRoot, Emitted)?;
 
-	Ok(super::Artefact {
-		Path:LandRoot.join(Destination),
-
-		Text:Render(&Rows)?,
-	})
+	Ok(super::Artefact { Path:LandRoot.join(Destination), Text:Render(&Rows)? })
 }
 
 /// Render the derived rows as TypeScript.

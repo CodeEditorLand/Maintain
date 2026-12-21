@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Channel` / `RouteTable` / `Define` / `Stub`: the syntax-aware extractors
-//!   read the pinned Common tables and return the rows the Sync mirrors render.
+//!   read the pinned Common tables and return the rows the Sync mirrors render
+//!   (`RouteTable` returns the `Alias`, `Predicate` and `Tier` rows).
 //! - `Handler`: a synthetic `pub async fn handle_*` fixture yields one record
 //!   with its derived wire name; private and non-async spellings are ignored.
 //! - `SkyChannel`: the Rust emit reader resolves string literals,
@@ -75,7 +76,7 @@ fn Tables() {
 		"the command channel is derived from its variant"
 	);
 
-	let (Aliases, Predicates) = RouteTable::Fn(&Channel, "Channel.rs")
+	let (Aliases, Predicates, Tiers) = RouteTable::Fn(&Channel, "Channel.rs")
 		.expect("the route metadata is extracted");
 
 	assert!(
@@ -88,6 +89,13 @@ fn Tables() {
 	assert!(
 		Predicates.iter().any(|Each| Each.Prefix == "extensionHostStarter"),
 		"the extension-host prefix is derived from the Route module"
+	);
+
+	assert!(
+		Tiers.iter().any(|Each| {
+			Each.Prefix == "file" && Each.Capability == "FileSystem"
+		}),
+		"the file tier capability is derived from the Route module"
 	);
 
 	assert!(
@@ -390,11 +398,9 @@ fn Channel_Event_Bridge() {
 	let Output = Maintain::Codegen::Sync::SkyChannel::Fn(LandRoot)
 		.expect("the sky channels render");
 
-	let Rows = Maintain::Codegen::Sync::ChannelEvent::Rows(
-		LandRoot,
-		&Output.Channels,
-	)
-	.expect("the channel-event rows derive");
+	let Rows =
+		Maintain::Codegen::Sync::ChannelEvent::Rows(LandRoot, &Output.Channels)
+			.expect("the channel-event rows derive");
 
 	let Row = |Channel:&str, Event:&str| {
 		Rows.iter()

@@ -214,9 +214,7 @@ fn Optional(
 
 /// Render the typed constants from one resolved identity.
 fn Render(Identity:&Struct) -> Type<String> {
-	let mut Out = Hosted::Text::Builder::New();
-
-	for Line in [
+	let Header:Vec<String> = [
 		"Single source of truth: Element/Sky/Public/product.json",
 		"",
 		"Every TypeScript consumer imports these constants instead of",
@@ -225,179 +223,132 @@ fn Render(Identity:&Struct) -> Type<String> {
 		"  - Output plugins that need to reference product identity",
 		"  - Cocoon's extension host init data",
 		"",
-	] {
-		Out.Line(&Hosted::TS::Comment(Line));
-	}
+	]
+	.iter()
+	.map(|Line| Hosted::TS::Comment(Line))
+	.collect();
 
-	Out.Line(&Hosted::TS::Blank());
+	let mut Blocks:Vec<String> = vec![Hosted::TS::Lines(&Header)];
 
-	Out.Text(&Constant(
+	let mut Push = |Comment:&str, Name:&str, Value:&str| {
+		Blocks.push(Hosted::TS::Doc(Comment));
+
+		Blocks.push(Hosted::TS::Export(&Hosted::TS::Const(
+			Name,
+			Some("string"),
+			&Hosted::TS::Quote(Value),
+		)));
+	};
+
+	Push(
 		"Short display name (e.g. \"FIDDEE\")",
 		"ProductNameShort",
 		&Identity.NameShort,
-	)?);
+	);
 
-	Out.Text(&Constant(
+	Push(
 		"Long display name (e.g. \"FIDDEE\")",
 		"ProductNameLong",
 		&Identity.NameLong,
-	)?);
+	);
 
-	Out.Text(&Constant(
+	Push(
 		"Filesystem-safe app name (e.g. \"fiddee\")",
 		"ProductApplicationName",
 		&Identity.ApplicationName,
-	)?);
+	);
 
-	Out.Text(&Constant(
+	Push(
 		"User data folder name (e.g. \".fiddee\")",
 		"ProductDataFolderName",
 		&Identity.DataFolderName,
-	)?);
+	);
 
-	Out.Text(&Constant(
+	Push(
 		"Semver version string (e.g. \"1.118.0\")",
 		"ProductVersion",
 		&Identity.Version,
-	)?);
+	);
 
-	Out.Text(&Constant(
+	Push(
 		"Build commit hash (e.g. \"dev\" or a SHA)",
 		"ProductCommit",
 		&Identity.Commit,
-	)?);
+	);
 
-	match &Identity.Quality {
-		Some(Quality) => {
-			Out.Text(&Constant(
-				"Release quality (\"stable\" | \"insider\" | \"development\")",
-				"ProductQuality",
-				Quality,
-			)?);
-		},
-
-		None => {},
+	if let Some(Quality) = &Identity.Quality {
+		Push(
+			"Release quality (\"stable\" | \"insider\" | \"development\")",
+			"ProductQuality",
+			Quality,
+		);
 	}
 
-	Out.Text(&Constant(
+	Push(
 		"URL protocol scheme (e.g. \"fiddee\")",
 		"ProductUrlProtocol",
 		&Identity.URLProtocol,
-	)?);
+	);
 
-	Out.Text(&Constant(
+	Push(
 		"Server application name (e.g. \"fiddee-server\")",
 		"ProductServerApplicationName",
 		&Identity.ServerApplicationName,
-	)?);
+	);
 
-	match &Identity.EmbedderIdentifier {
-		Some(Embedder) => {
-			Out.Text(&Constant(
-				"Embedder identifier (e.g. \"fiddee-desktop\")",
-				"ProductEmbedderIdentifier",
-				Embedder,
-			)?);
-		},
-
-		None => {},
+	if let Some(Embedder) = &Identity.EmbedderIdentifier {
+		Push(
+			"Embedder identifier (e.g. \"fiddee-desktop\")",
+			"ProductEmbedderIdentifier",
+			Embedder,
+		);
 	}
 
-	match &Identity.DarwinBundleIdentifier {
-		Some(Bundle) => {
-			Out.Text(&Constant(
-				"macOS bundle identifier (e.g. \"fiddee.editor\")",
-				"ProductDarwinBundleIdentifier",
-				Bundle,
-			)?);
-		},
-
-		None => {},
+	if let Some(Bundle) = &Identity.DarwinBundleIdentifier {
+		Push(
+			"macOS bundle identifier (e.g. \"fiddee.editor\")",
+			"ProductDarwinBundleIdentifier",
+			Bundle,
+		);
 	}
 
-	match &Identity.LicenseURL {
-		Some(License) => {
-			Out.Text(&Constant("License URL", "ProductLicenseUrl", License)?);
-		},
-
-		None => {},
+	if let Some(License) = &Identity.LicenseURL {
+		Push("License URL", "ProductLicenseUrl", License);
 	}
 
-	match &Identity.ReportIssueURL {
-		Some(Report) => {
-			Out.Text(&Constant(
-				"Issue reporting URL",
-				"ProductReportIssueUrl",
-				Report,
-			)?);
-		},
-
-		None => {},
+	if let Some(Report) = &Identity.ReportIssueURL {
+		Push("Issue reporting URL", "ProductReportIssueUrl", Report);
 	}
 
-	match &Identity.ServerDataFolderName {
-		Some(Server) => {
-			Out.Text(&Constant(
-				"Server data folder name (e.g. \".land-server\")",
-				"ProductServerDataFolderName",
-				Server,
-			)?);
-		},
-
-		None => {},
+	if let Some(Server) = &Identity.ServerDataFolderName {
+		Push(
+			"Server data folder name (e.g. \".land-server\")",
+			"ProductServerDataFolderName",
+			Server,
+		);
 	}
 
-	match &Identity.ExtensionsGallery {
-		Some(Gallery) => {
-			Out.Text(&Documented(
-				"Extension gallery configuration",
-				"ProductExtensionsGallery",
-				None,
-				&format!("{} as const", Pretty(Gallery)?),
-			));
-		},
+	if let Some(Gallery) = &Identity.ExtensionsGallery {
+		Blocks.push(Hosted::TS::Doc("Extension gallery configuration"));
 
-		None => {},
+		Blocks.push(Hosted::TS::Export(&Hosted::TS::Const(
+			"ProductExtensionsGallery",
+			None,
+			&Hosted::TS::As(&Pretty(Gallery)?, "const"),
+		)));
 	}
 
-	Out.Text(&Documented(
-		"Complete product configuration object",
+	Blocks.push(Hosted::TS::Doc("Complete product configuration object"));
+
+	Blocks.push(Hosted::TS::Export(&Hosted::TS::Const(
 		"ProductConfiguration",
 		None,
-		&format!("{} as const", Pretty(&Identity.Configuration)?),
-	));
+		&Hosted::TS::As(&Pretty(&Identity.Configuration)?, "const"),
+	)));
 
-	let Rendered = Out.Finish();
+	let Rendered = Hosted::TS::Document(&Blocks);
 
 	super::Table::Validate("Identity", &Rendered)
-}
-
-/// One typed string constant, with its comment and its blank lines.
-fn Constant(Comment:&str, Name:&str, Value:&str) -> Type<String> {
-	Ok(Documented(Comment, Name, Some("string"), &Hosted::TS::Quote(Value)))
-}
-
-/// One documented exported constant, with its comment and its blank lines.
-fn Documented(
-	Comment:&str,
-
-	Name:&str,
-
-	Type:Option<&str>,
-
-	Value:&str,
-) -> String {
-	let mut Out = Hosted::Text::Builder::New();
-
-	Out.Line(&Hosted::TS::Doc(Comment));
-
-	Out.Line(&Hosted::TS::Blank());
-
-	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(Name, Type, Value)));
-
-	Out.Line(&Hosted::TS::Blank());
-
-	Out.Finish()
 }
 
 /// One JSON value in the crate's two-space form.

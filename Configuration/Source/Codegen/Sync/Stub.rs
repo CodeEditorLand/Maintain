@@ -54,25 +54,6 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Artefact> {
 
 /// Render the channel stub mirror (rows + sentinel-hydrating loader).
 fn Render(Rows:&[Row::Struct]) -> Type<String> {
-	let mut Out = Hosted::Text::Builder::New();
-
-	Out.Line(&Hosted::TS::Comment(&format!(
-		"TS mirror of `IPC::ChannelStub::Table` in {Source} (single \
-		 source of truth; add entries there, never here)."
-	)));
-
-	Out.Line(&Hosted::TS::Blank());
-
-	Out.Line(&Hosted::TS::Export(&Hosted::TS::TypeAlias(
-		"StubRow",
-		&Hosted::TS::InlineTypeLiteral(&[
-			format!("{};", Hosted::TS::Property("Channel", "string")),
-			Hosted::TS::Property("Methods", "Record<string, unknown>"),
-		]),
-	)));
-
-	Out.Line(&Hosted::TS::Blank());
-
 	let mut Sorted:Vec<&Row::Struct> = Rows.iter().collect();
 
 	Sorted.sort_by(|Left, Right| Left.Channel.cmp(&Right.Channel));
@@ -90,108 +71,161 @@ fn Render(Rows:&[Row::Struct]) -> Type<String> {
 		})
 		.collect();
 
-	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
-		"StubRows",
-		Some("ReadonlyArray<StubRow>"),
-		&Hosted::TS::Array(&RowItems),
-	)));
-
-	Out.Line(&Hosted::TS::Blank());
-
-	Out.Line(&Hosted::TS::DocBlock(&[
-		"Turn `{\"__Stub\":\"Undefined\"}` / \
-		 `{\"__Stub\":\"Resolved\",\"Value\":...}` back "
-			.to_string(),
-		"into `undefined` and a settled Promise.".to_string(),
-	]));
-
 	let StubCheck = |Value:&str| {
-		format!(
-			"Obj[{}] === {}",
-			Hosted::TS::Quote("__Stub"),
-			Hosted::TS::Quote(Value)
+		Hosted::TS::Binary(
+			&Hosted::TS::Index("Obj", &Hosted::TS::Quote("__Stub")),
+			"===",
+			&Hosted::TS::Quote(Value),
 		)
 	};
 
-	Out.Line(&Hosted::TS::Method(
-		"function HydrateValue(Value: unknown): unknown",
-		Some(&Hosted::TS::Block(&[
+	let RecordType = Hosted::TS::Generic(
+		"Record",
+		&["string".to_string(), "unknown".to_string()],
+	);
+
+	let NestedRecord = Hosted::TS::Generic(
+		"Record",
+		&[
+			"string".to_string(),
+			Hosted::TS::Generic(
+				"Record",
+				&["string".to_string(), "unknown".to_string()],
+			),
+		],
+	);
+
+	let HydrateValue = Hosted::TS::Function(
+		"HydrateValue",
+		&[Hosted::TS::Param("Value", "unknown")],
+		Some("unknown"),
+		&Hosted::TS::Block(&[
 			Hosted::TS::If(
-				"Value === null || typeof Value !== \"object\"",
+				&Hosted::TS::Binary(
+					&Hosted::TS::Binary("Value", "===", &Hosted::TS::Null()),
+					"||",
+					&Hosted::TS::Binary(
+						&Hosted::TS::Unary("typeof", "Value"),
+						"!==",
+						&Hosted::TS::Quote("object"),
+					),
+				),
 				&Hosted::TS::Return("Value"),
 				None,
 			),
 			Hosted::TS::Blank(),
 			Hosted::TS::If(
-				"Array.isArray(Value)",
+				&Hosted::TS::Invoke_Function("Array.isArray", "Value"),
 				&Hosted::TS::Return("Value.map(HydrateValue)"),
 				None,
 			),
 			Hosted::TS::Blank(),
 			Hosted::TS::Const(
 				"Obj",
-				Some("Record<string, unknown>"),
-				"Value as Record<string, unknown>",
+				Some(&RecordType),
+				&Hosted::TS::As("Value", &RecordType),
 			),
 			Hosted::TS::Blank(),
 			Hosted::TS::If(
 				&StubCheck("Undefined"),
-				&Hosted::TS::Return("undefined"),
+				&Hosted::TS::Return(&Hosted::TS::Undefined()),
 				None,
 			),
 			Hosted::TS::Blank(),
 			Hosted::TS::If(
 				&StubCheck("Resolved"),
-				&Hosted::TS::Return(&format!(
-					"Promise.resolve(HydrateValue(Obj[{}]))",
-					Hosted::TS::Quote("Value")
+				&Hosted::TS::Return(&Hosted::TS::Invoke_Function(
+					"Promise.resolve",
+					&Hosted::TS::Invoke_Function(
+						"HydrateValue",
+						&Hosted::TS::Index("Obj", &Hosted::TS::Quote("Value")),
+					),
 				)),
 				None,
 			),
 			Hosted::TS::Blank(),
-			Hosted::TS::Const("Out", Some("Record<string, unknown>"), "{}"),
+			Hosted::TS::Const("Out", Some(&RecordType), &Hosted::TS::InlineObject(&[])),
 			Hosted::TS::Blank(),
 			Hosted::TS::ForOf(
 				"[Key, Each]",
 				"Object.entries(Obj)",
-				&Hosted::TS::Assign("Out[Key]", "HydrateValue(Each)"),
+				&Hosted::TS::Assign(
+					&Hosted::TS::Index("Out", "Key"),
+					&Hosted::TS::Invoke_Function("HydrateValue", "Each"),
+				),
 			),
 			Hosted::TS::Blank(),
 			Hosted::TS::Return("Out"),
-		])),
-	));
+		]),
+	);
 
-	Out.Line(&Hosted::TS::Blank());
-
-	Out.Line(&Hosted::TS::Doc(
-		"The hydrated stub table: channel id → method → value.",
-	));
-
-	Out.Line(&Hosted::TS::Export(&Hosted::TS::Method(
-		"function HydrateStub(\n\tRows: \
-	                            ReadonlyArray<StubRow> = StubRows,\n): \
-	                            Record<string, Record<string, unknown>>",
-		Some(&Hosted::TS::Block(&[
-			Hosted::TS::Const(
-				"Out",
-				Some("Record<string, Record<string, unknown>>"),
-				"{}",
-			),
-			Hosted::TS::Blank(),
-			Hosted::TS::ForOf(
-				"Row",
+	let HydrateStub = Hosted::TS::Lines(&[
+		Hosted::TS::Doc(
+			"The hydrated stub table: channel id → method → value.",
+		),
+		Hosted::TS::Export(&Hosted::TS::Function_Lines(
+			"HydrateStub",
+			&[Hosted::TS::Param_Default(
 				"Rows",
-				&Hosted::TS::Block(&[Hosted::TS::Assign(
-					"Out[Row.Channel]",
-					"HydrateValue(Row.Methods) as Record<string, unknown>",
-				)]),
-			),
-			Hosted::TS::Blank(),
-			Hosted::TS::Return("Out"),
-		])),
-	)));
+				&Hosted::TS::Generic(
+					"ReadonlyArray",
+					&["StubRow".to_string()],
+				),
+				"StubRows",
+			)],
+			Some(&NestedRecord),
+			&Hosted::TS::Block(&[
+				Hosted::TS::Const("Out", Some(&NestedRecord), &Hosted::TS::InlineObject(&[])),
+				Hosted::TS::Blank(),
+				Hosted::TS::ForOf(
+					"Row",
+					"Rows",
+					&Hosted::TS::Block(&[Hosted::TS::Assign(
+						&Hosted::TS::Index(
+							"Out",
+							&Hosted::TS::Member("Row", "Channel"),
+						),
+						&Hosted::TS::As(
+							&Hosted::TS::Invoke_Function(
+								"HydrateValue",
+								&Hosted::TS::Member("Row", "Methods"),
+							),
+							&RecordType,
+						),
+					)]),
+				),
+				Hosted::TS::Blank(),
+				Hosted::TS::Return("Out"),
+			]),
+		)),
+	]);
 
-	let Rendered = Out.Finish();
+	let Rendered = Hosted::TS::Document(&[
+		Hosted::TS::Comment(&format!(
+			"TS mirror of `IPC::ChannelStub::Table` in {Source} (single \
+			 source of truth; add entries there, never here)."
+		)),
+		Hosted::TS::Export(&Hosted::TS::TypeAlias(
+			"StubRow",
+			&Hosted::TS::InlineTypeLiteral(&[
+				Hosted::TS::Field("Channel", "string", false),
+				Hosted::TS::Property("Methods", &RecordType),
+			]),
+		)),
+		Hosted::TS::Export(&Hosted::TS::Const(
+			"StubRows",
+			Some(&Hosted::TS::Generic("ReadonlyArray", &["StubRow".to_string()])),
+			&Hosted::TS::Array(&RowItems),
+		)),
+		Hosted::TS::DocBlock(&[
+			"Turn `{\"__Stub\":\"Undefined\"}` / \
+			 `{\"__Stub\":\"Resolved\",\"Value\":...}` back "
+				.to_string(),
+			"into `undefined` and a settled Promise.".to_string(),
+		]),
+		HydrateValue,
+		HydrateStub,
+	]);
 
 	super::super::Table::Validate("ChannelStubMap", &Rendered)
 }

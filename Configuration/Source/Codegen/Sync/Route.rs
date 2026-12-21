@@ -2,12 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot:&Path) -> Type<Artefact>`: read the `Route::Alias` and
-//!   `Route::Predicate` constants through
+//! - `Fn(LandRoot:&Path) -> Type<Artefact>`: read the `Route::Alias`,
+//!   `Route::Predicate` and `Route::Tier` constants through
 //!   `Derive::Channel::Extract::RouteTable`, render `ChannelRouteMap.ts` and
 //!   return its path and text.
-//! - `MUST` sort the alias rows by channel and the predicate rows by prefix,
-//!   so the mirror is independent of declaration order (mechanism: `sort_by`).
+//! - `MUST` sort the alias rows by channel, the predicate rows by prefix and
+//!   the tier rows by prefix, so the mirror is independent of declaration order
+//!   (mechanism: `sort_by`).
 //! - `MUST` derive the rows from the syntax-aware extractor, never from a regex
 //!   over the file text (mechanism: the one extract call).
 //! - `MUST` refuse empty alias or predicate sets naming the source path
@@ -45,11 +46,11 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Artefact> {
 
 	let Text = super::Read::Fn(&At)?;
 
-	let (Aliases, Predicates) =
+	let (Aliases, Predicates, Tiers) =
 		crate::Derive::Channel::Extract::RouteTable::Fn(&Text, Source)
 			.map_err(|Each| Enum::Manifest(Each.join("; ")))?;
 
-	if Aliases.is_empty() || Predicates.is_empty() {
+	if Aliases.is_empty() || Predicates.is_empty() || Tiers.is_empty() {
 		return Err(Enum::Manifest(format!(
 			"{}: no route metadata rows found",
 			At.display()
@@ -58,7 +59,7 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Artefact> {
 
 	Ok(super::Artefact {
 		Path:LandRoot.join(Destination),
-		Text:Render(&Aliases, &Predicates)?,
+		Text:Render(&Aliases, &Predicates, &Tiers)?,
 	})
 }
 
@@ -67,16 +68,9 @@ fn Render(
 	Aliases:&[crate::Derive::Channel::Project::Alias::Struct],
 
 	Predicates:&[crate::Derive::Channel::Project::Predicate::Struct],
+
+	Tiers:&[crate::Derive::Channel::Project::Tier::Struct],
 ) -> Type<String> {
-	let mut Out = Hosted::Text::Builder::New();
-
-	Out.Line(&Hosted::TS::Comment(&format!(
-		"TS mirror of the `Route` module in {Source} (single source of \
-		 truth; add entries there, never here)."
-	)));
-
-	Out.Line(&Hosted::TS::Blank());
-
 	let mut SortedAliases:Vec<&crate::Derive::Channel::Project::Alias::Struct> =
 		Aliases.iter().collect();
 
@@ -92,14 +86,6 @@ fn Render(
 		})
 		.collect();
 
-	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
-		"ChannelRouteAlias",
-		Some("Readonly<Record<string, string>>"),
-		&Hosted::TS::Object_Spaced(&AliasMembers),
-	)));
-
-	Out.Line(&Hosted::TS::Blank());
-
 	let mut SortedPredicates:Vec<
 		&crate::Derive::Channel::Project::Predicate::Struct,
 	> = Predicates.iter().collect();
@@ -111,13 +97,47 @@ fn Render(
 		.map(|Each| Hosted::TS::Quote(&Each.Prefix))
 		.collect();
 
-	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
-		"RoutePredicatePrefixes",
-		Some("readonly string[]"),
-		&Hosted::TS::Array_Spaced(&PrefixItems),
-	)));
+	let mut SortedTiers:Vec<&crate::Derive::Channel::Project::Tier::Struct> =
+		Tiers.iter().collect();
 
-	let Rendered = Out.Finish();
+	SortedTiers.sort_by(|Left, Right| Left.Prefix.cmp(&Right.Prefix));
+
+	let TierMembers:Vec<String> = SortedTiers
+		.iter()
+		.map(|Each| {
+			Hosted::TS::Property(
+				&Each.Prefix,
+				&Hosted::TS::Quote(&Each.Capability),
+			)
+		})
+		.collect();
+
+	let MapType = Hosted::TS::Generic("Readonly", &[Hosted::TS::Generic(
+		"Record",
+		&["string".to_string(), "string".to_string()],
+	)]);
+
+	let Rendered = Hosted::TS::Document(&[
+		Hosted::TS::Comment(&format!(
+			"TS mirror of the `Route` module in {Source} (single source of \
+			 truth; add entries there, never here)."
+		)),
+		Hosted::TS::Export(&Hosted::TS::Const(
+			"ChannelRouteAlias",
+			Some(&MapType),
+			&Hosted::TS::Object_Spaced(&AliasMembers),
+		)),
+		Hosted::TS::Export(&Hosted::TS::Const(
+			"RoutePredicatePrefixes",
+			Some("readonly string[]"),
+			&Hosted::TS::Array_Spaced(&PrefixItems),
+		)),
+		Hosted::TS::Export(&Hosted::TS::Const(
+			"ChannelRouteTier",
+			Some(&MapType),
+			&Hosted::TS::Object_Spaced(&TierMembers),
+		)),
+	]);
 
 	super::super::Table::Validate("ChannelRouteMap", &Rendered)
 }

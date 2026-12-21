@@ -134,35 +134,14 @@ pub fn Fn(LandRoot:&Path) -> Type<Output> {
 
 /// Render the Sky channel mirror as TypeScript.
 fn Render(Found:&[Channel::Struct]) -> Type<String> {
-	let mut Out = Hosted::Text::Builder::New();
+	let Names:Vec<String> = match Found.is_empty() {
+		true => vec!["string".to_string()],
 
-	Out.Line(&Hosted::TS::Comment(
-		"Mirror of every `Mountain.emit(\"sky://...\")` call site, plus",
-	));
-
-	Out.Line(&Hosted::TS::Comment(
-		"whether Sky has a listener installed for it.",
-	));
-
-	Out.Line(&Hosted::TS::Blank());
-
-	Out.Line(&Hosted::TS::Export("type SkyChannelName ="));
-
-	match Found.is_empty() {
-		true => {
-			Out.Line("\t| string;");
-		},
-
-		false => {
-			for Each in Found {
-				Out.Line(&format!("\t| {}", Hosted::TS::Quote(&Each.Name)));
-			}
-
-			Out.Line(";");
-		},
-	}
-
-	Out.Line(&Hosted::TS::Blank());
+		false => Found
+			.iter()
+			.map(|Each| Hosted::TS::Quote(&Each.Name))
+			.collect(),
+	};
 
 	let RowType = Hosted::TS::TypeLiteral(&[
 		Hosted::TS::Field("Name", "SkyChannelName", false),
@@ -173,21 +152,30 @@ fn Render(Found:&[Channel::Struct]) -> Type<String> {
 	let Text =
 		Tabular::JSON::Tabbed(Found).map_err(|Cause| Enum::Manifest(Cause))?;
 
-	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
-		"SkyChannels",
-		Some(&format!("ReadonlyArray<{RowType}>")),
-		&format!("{Text} as const"),
-	)));
-
-	Out.Line(&Hosted::TS::Blank());
-
-	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
-		"SkyChannelCount",
-		None,
-		&Found.len().to_string(),
-	)));
-
-	let Rendered = Out.Finish();
+	let Rendered = Hosted::TS::Document(&[
+		Hosted::TS::Lines(&[
+			Hosted::TS::Comment(
+				"Mirror of every `Mountain.emit(\"sky://...\")` call site, plus",
+			),
+			Hosted::TS::Comment(
+				"whether Sky has a listener installed for it.",
+			),
+		]),
+		Hosted::TS::Export(&Hosted::TS::TypeAlias_Lines(
+			"SkyChannelName",
+			&Names,
+		)),
+		Hosted::TS::Export(&Hosted::TS::Const(
+			"SkyChannels",
+			Some(&Hosted::TS::Generic("ReadonlyArray", &[RowType])),
+			&Hosted::TS::As(&Text, "const"),
+		)),
+		Hosted::TS::Export(&Hosted::TS::Const(
+			"SkyChannelCount",
+			None,
+			&Hosted::TS::Number(Found.len()),
+		)),
+	]);
 
 	super::super::Table::Validate("SkyChannels", &Rendered)
 }

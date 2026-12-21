@@ -192,12 +192,12 @@ fn Materialize_Static_Application() -> Result<(), Box<dyn std::error::Error>> {
 	}
 
 	// The workbench's `importAMDNodeModule` resolves `vs/../../node_modules` or
-	// `vs/../../node_modules.asar` (when `platform.isElectron`, which the preload
-	// shim reports) from `_VSCODE_FILE_ROOT` (`/Static/Application/`) →
+	// `vs/../../node_modules.asar` (when `platform.isElectron`, which the
+	// preload shim reports) from `_VSCODE_FILE_ROOT` (`/Static/Application/`) →
 	// `/Static/node_modules[.asar]`; link the Rest tree's full `node_modules`
 	// there under both names so `@xterm/xterm` and its addons load (the tree's
-	// `node_modules.asar` only carries `@xterm/xterm`; without the full link the
-	// addon requests fall back to index.html: "Unexpected token '<'").
+	// `node_modules.asar` only carries `@xterm/xterm`; without the full link
+	// the addon requests fall back to index.html: "Unexpected token '<'").
 	let NodeModules = Rest.join("node_modules");
 
 	for Name in ["Static/node_modules", "Static/node_modules.asar"] {

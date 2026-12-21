@@ -52,37 +52,31 @@ pub fn Render(Providers:&[Store::Provider::Type]) -> String {
 		})
 		.collect();
 
-	let mut Out = Hosted::Text::Builder::New();
+	let Rendered = Hosted::TS::Document(&[
+		Hosted::TS::Export(&Hosted::TS::TypeAlias(
+			"SwallowAction",
+			&Hosted::TS::Union(&[
+				Hosted::TS::Quote("SWALLOW"),
+				Hosted::TS::Quote("PASSTHROUGH"),
+				Hosted::TS::Quote("DISCARD"),
+			]),
+		)),
+		Hosted::TS::Export(&Hosted::TS::Interface(
+			"SwallowRule",
+			&[
+				Hosted::TS::Field("pattern", "string", false),
+				Hosted::TS::Field("action", "SwallowAction", false),
+				Hosted::TS::Field("redirectTo", "string", false),
+			],
+		)),
+		Hosted::TS::Export(&Hosted::TS::Const(
+			"Rules",
+			None,
+			&Hosted::TS::Array(&Rules),
+		)),
+	]);
 
-	Out.Line(&Hosted::TS::Export(&Hosted::TS::TypeAlias(
-		"SwallowAction",
-		&Hosted::TS::Union(&[
-			Hosted::TS::Quote("SWALLOW"),
-			Hosted::TS::Quote("PASSTHROUGH"),
-			Hosted::TS::Quote("DISCARD"),
-		]),
-	)));
-
-	Out.Line(&Hosted::TS::Blank());
-
-	Out.Line(&Hosted::TS::Export(&Hosted::TS::Interface(
-		"SwallowRule",
-		&[
-			Hosted::TS::Field("pattern", "string", false),
-			Hosted::TS::Field("action", "SwallowAction", false),
-			Hosted::TS::Field("redirectTo", "string", false),
-		],
-	)));
-
-	Out.Line(&Hosted::TS::Blank());
-
-	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
-		"Rules",
-		None,
-		&Hosted::TS::Array(&Rules),
-	)));
-
-	Out.Finish()
+	Rendered
 }
 
 /// Emit the Wind SwallowMap rule table from the store's provider rows.
