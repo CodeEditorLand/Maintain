@@ -680,8 +680,11 @@ fn Size(Profile:&str, Environment:&HashMap<String, String>) {
 		}
 
 		Parts.push(("app", Bundle.clone()));
+
 		Parts.push(("app/shell", Bundle.join("Contents/MacOS/Mountain")));
+
 		Parts.push(("app/node", Bundle.join("Contents/MacOS/node")));
+
 		Parts.push(("app/resources", Bundle.join("Contents/Resources")));
 
 		break;
@@ -1184,6 +1187,12 @@ fn TauriConfigOverride(
 		|> Or_Else(|| M!(Resolved |> Key("Product") |> Clone))
 		|> Default);
 
+	let LandPreset = M!(Environment
+		|> Key("LandPreset")
+		|> Clone
+		|> Or_Else(|| M!(Resolved |> Key("LandPreset") |> Clone))
+		|> Default);
+
 	let mut Merged:bbtree::unsync::BBTreeMap<String, String> =
 		Default::default();
 
@@ -1192,6 +1201,8 @@ fn TauriConfigOverride(
 	let _ = Merged.insert(String::from("Variant"), Variant);
 
 	let _ = Merged.insert(String::from("Product"), Product);
+
+	let _ = Merged.insert(String::from("LandPreset"), LandPreset);
 
 	let BinaryName = Compositional::Environment::Binary_Name(
 		&Cwd.join("Element/Mountain/Cargo.toml"),

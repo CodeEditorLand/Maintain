@@ -116,7 +116,8 @@ pub fn Resolve(
 	// for a Tauri page, `Static/Application/*` only for a non-Server workbench,
 	// and `node_modules.asar` only for the Electron shell. Without a preset
 	// (`LandPreset` unset, e.g. a plain cargo build) every disk entry is kept.
-	let Preset_Name = Environment.get("LandPreset").cloned().unwrap_or_default();
+	let Preset_Name =
+		Environment.get("LandPreset").cloned().unwrap_or_default();
 
 	let Preset = match Preset_Name.is_empty() {
 		true => None,
