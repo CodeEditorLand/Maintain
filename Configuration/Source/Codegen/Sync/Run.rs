@@ -11,8 +11,8 @@
 //!   `Table::Write`).
 //! - `MUST` keep the printed class order `sync-handlers`, `sync-channels`,
 //!   `sync-sky-events`, `sync-channel-mirror`, `sync-channel-route`,
-//!   `sync-defines`, `sync-channel-stub`, `sync-discard-vocabulary`
-//!   (mechanism: the `Show::Fn` order).
+//!   `sync-defines`, `sync-channel-stub`, `sync-discard-vocabulary` (mechanism:
+//!   the `Show::Fn` order).
 //! - `MUST` print the channel warnings after the artefact lines (mechanism:
 //!   `SkyChannel::Warn` after the `Show::Fn` calls).
 //! - `MUST NOT` write when `DryRun` is true (mechanism: `match DryRun`).
@@ -124,8 +124,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let StubChanged = Show::Fn("sync-channel-stub", &[StubEmit]);
 
-	let DiscardChanged =
-		Show::Fn("sync-discard-vocabulary", &[DiscardEmit]);
+	let DiscardChanged = Show::Fn("sync-discard-vocabulary", &[DiscardEmit]);
 
 	SkyChannel::Warn(&SkyChannelOutput.Channels);
 

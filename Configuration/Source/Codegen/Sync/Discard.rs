@@ -6,8 +6,8 @@
 //!   read every intentional null acknowledgement through
 //!   `Derive::Discard::Extract`, sort the rows by (Reason, File) and render the
 //!   tab-indented JSON vocabulary.
-//! - `MUST` derive the rows from `Derive::Discard::Extract`, never from a
-//!   regex over the file text (mechanism: the one extract call).
+//! - `MUST` derive the rows from `Derive::Discard::Extract`, never from a regex
+//!   over the file text (mechanism: the one extract call).
 //! - `MUST` sort by `Reason` then `File` so the output is independent of walk
 //!   order (mechanism: `sort_by`).
 //! - `MUST` fail on an unreadable file (mechanism: `Read::Fn`).
@@ -39,8 +39,7 @@ const Source:&str =
 	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers";
 
 /// The generated discard vocabulary.
-const Destination:&str =
-	"Element/Mountain/Configuration/Source/IPC/Generated/DiscardVocabulary.json";
+const Destination:&str = "Element/Mountain/Configuration/Source/IPC/Generated/DiscardVocabulary.json";
 
 /// The generator address the vocabulary document names.
 const Producer:&str = "Element/Maintain/Configuration/Source/Codegen/Sync.rs";
@@ -94,9 +93,7 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Artefact> {
 	let mut Found:Vec<Record::Struct> = PerFile.into_iter().flatten().collect();
 
 	Found.sort_by(|Left, Right| {
-		Left.Reason
-			.cmp(&Right.Reason)
-			.then_with(|| Left.File.cmp(&Right.File))
+		Left.Reason.cmp(&Right.Reason).then_with(|| Left.File.cmp(&Right.File))
 	});
 
 	let Text = Render(&Found)?;

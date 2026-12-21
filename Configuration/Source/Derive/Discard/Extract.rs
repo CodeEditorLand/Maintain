@@ -6,10 +6,10 @@
 //!   parses the Rust source and returns one record per
 //!   `Discard::Ack(Reason::New("..."))` call site, with the literal reason and
 //!   the file it was written in, sorted by (File, Reason) and deduplicated.
-//! - `MUST` recognise the acknowledgement by its syntax (`syn::Expr::Call`
-//!   with a path ending in `Discard::Ack` or `Ack`, whose single argument is a
-//!   `Reason::New` call with a string literal first argument), never by a
-//!   regex (mechanism: `syn::visit::Visit`).
+//! - `MUST` recognise the acknowledgement by its syntax (`syn::Expr::Call` with
+//!   a path ending in `Discard::Ack` or `Ack`, whose single argument is a
+//!   `Reason::New` call with a string literal first argument), never by a regex
+//!   (mechanism: `syn::visit::Visit`).
 //! - `MUST` also read call sites inside macro token streams
 //!   (`Compositional::Trigger!` rows and `macro_rules!` bodies) because `syn`
 //!   does not parse macro DSL bodies as expressions (mechanism: recursive
@@ -49,9 +49,7 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Record::Struct>, Vec<String>> {
 	syn::visit::Visit::visit_file(&mut Collector, &Source);
 
 	Collector.Found.sort_by(|Left, Right| {
-		Left.File
-			.cmp(&Right.File)
-			.then_with(|| Left.Reason.cmp(&Right.Reason))
+		Left.File.cmp(&Right.File).then_with(|| Left.Reason.cmp(&Right.Reason))
 	});
 
 	Collector.Found.dedup();
@@ -131,10 +129,12 @@ fn Reason_Of(Node:&syn::ExprCall) -> Option<String> {
 	}
 
 	match Argument.args.first()? {
-		syn::Expr::Lit(Value) => match &Value.lit {
-			syn::Lit::Str(Text) => Some(Text.value()),
+		syn::Expr::Lit(Value) => {
+			match &Value.lit {
+				syn::Lit::Str(Text) => Some(Text.value()),
 
-			_ => None,
+				_ => None,
+			}
 		},
 
 		_ => None,
@@ -232,10 +232,9 @@ fn Scan_Ack(
 fn First_Literal(Tokens:proc_macro2::TokenStream) -> Option<String> {
 	for Tree in Tokens {
 		if let proc_macro2::TokenTree::Literal(Value) = Tree {
-			let Stream =
-				proc_macro2::TokenStream::from(proc_macro2::TokenTree::Literal(
-					Value,
-				));
+			let Stream = proc_macro2::TokenStream::from(
+				proc_macro2::TokenTree::Literal(Value),
+			);
 
 			if let Ok(Text) = syn::parse2::<syn::LitStr>(Stream) {
 				return Some(Text.value());
