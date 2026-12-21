@@ -9,6 +9,11 @@
 //!   subcommand), dispatches a subcommand or builds the named profile, merges
 //!   the profile environment, resolves the constraint and selection when the
 //!   profile declares features, and starts the legacy child build.
+//! - `Build` runs `Codegen::Sync` before `Prepare` (skipped on `--DryRun`) so
+//!   every generated TS mirror is derived by the build itself.
+//! - `Prepare` compiles Wind first (`Compile_Wind`) and keys the `Rest/Tree`
+//!   reuse marker on `Product|Wind_Ipc_Digest` (`Wind_Ipc_Digest`), so the
+//!   Rest tree always bundles the current Wind channel tables.
 //! - `Execute(&str, &Configuration::Struct, &HashMap<String, String>,
 //!   &[String]) -> Type<()>`: starts the `Maintain` binary with `Legacy --
 //!   <command>` and the resolved environment.
@@ -875,56 +880,9 @@ fn Prepare(Environment:&HashMap<String, String>) -> Type<()> {
 	// Wind/Target can never be baked into Rest/Tree.
 	let Product = Environment.get("Product").cloned().unwrap_or_default();
 
-	let WindDirectory = Root.join("Element/Wind");
+	Compile_Wind(&Root, Environment)?;
 
-	let WindPath = match std::env::var("PATH") {
-		Ok(Current) => {
-			format!("{}/node_modules/.bin:{Current}", WindDirectory.display())
-		},
-
-		Err(_) => format!("{}/node_modules/.bin", WindDirectory.display()),
-	};
-
-	let WindStatus = std::process::Command::new("sh")
-		.arg("Source/prepublishOnly.sh")
-		.current_dir(&WindDirectory)
-		.envs(
-			Environment.iter().map(|(Key, Value)| (Key.clone(), Value.clone())),
-		)
-		.env("PATH", WindPath)
-		.status()
-		.map_err(|Cause| {
-			Enum::Command(format!("wind prepublishOnly: {Cause}"))
-		})?;
-
-	if !WindStatus.success() {
-		return Err(Enum::Refused(format!(
-			"wind prepublishOnly failed: {WindStatus}"
-		)));
-	}
-
-	let WindIpcDigest = {
-		let mut Hasher = std::collections::hash_map::DefaultHasher::new();
-
-		let Ipc = Root.join("Element/Wind/Target/IPC");
-
-		let mut Names:Vec<std::ffi::OsString> = std::fs::read_dir(&Ipc)
-			.map(|Each| {
-				Each.filter_map(|Entry| Entry.ok().map(|E| E.file_name()))
-					.collect()
-			})
-			.unwrap_or_default();
-
-		Names.sort();
-
-		for Name in Names {
-			if let Ok(Bytes) = std::fs::read(Ipc.join(&Name)) {
-				std::hash::Hash::hash(&Bytes, &mut Hasher);
-			}
-		}
-
-		format!("{:016x}", std::hash::Hasher::finish(&Hasher))
-	};
+	let WindIpcDigest = Wind_Ipc_Digest(&Root);
 
 	let MarkerValue = format!("{Product}|{WindIpcDigest}");
 
@@ -993,6 +951,69 @@ fn Prepare(Environment:&HashMap<String, String>) -> Type<()> {
 	}
 
 	Outcome
+}
+
+/// Compile Wind (Rest compile + tsc) so its `Target/IPC` tables are current
+/// before any consumer (Rest tree, polyfill bundle) reads them.
+fn Compile_Wind(
+	Root:&std::path::Path,
+
+	Environment:&HashMap<String, String>,
+) -> Type<()> {
+	let WindDirectory = Root.join("Element/Wind");
+
+	let WindPath = match std::env::var("PATH") {
+		Ok(Current) => {
+			format!("{}/node_modules/.bin:{Current}", WindDirectory.display())
+		},
+
+		Err(_) => format!("{}/node_modules/.bin", WindDirectory.display()),
+	};
+
+	let WindStatus = std::process::Command::new("sh")
+		.arg("Source/prepublishOnly.sh")
+		.current_dir(&WindDirectory)
+		.envs(
+			Environment.iter().map(|(Key, Value)| (Key.clone(), Value.clone())),
+		)
+		.env("PATH", WindPath)
+		.status()
+		.map_err(|Cause| {
+			Enum::Command(format!("wind prepublishOnly: {Cause}"))
+		})?;
+
+	if !WindStatus.success() {
+		return Err(Enum::Refused(format!(
+			"wind prepublishOnly failed: {WindStatus}"
+		)));
+	}
+
+	Ok(())
+}
+
+/// Digest of Wind's compiled IPC tables: the Rest tree marker keys on it so a
+/// channel-registry change rebuilds the tree.
+fn Wind_Ipc_Digest(Root:&std::path::Path) -> String {
+	let mut Hasher = std::collections::hash_map::DefaultHasher::new();
+
+	let Ipc = Root.join("Element/Wind/Target/IPC");
+
+	let mut Names:Vec<std::ffi::OsString> = std::fs::read_dir(&Ipc)
+		.map(|Each| {
+			Each.filter_map(|Entry| Entry.ok().map(|E| E.file_name()))
+				.collect()
+		})
+		.unwrap_or_default();
+
+	Names.sort();
+
+	for Name in Names {
+		if let Ok(Bytes) = std::fs::read(Ipc.join(&Name)) {
+			std::hash::Hash::hash(&Bytes, &mut Hasher);
+		}
+	}
+
+	format!("{:016x}", std::hash::Hasher::finish(&Hasher))
 }
 
 /// The producer side of the `Rest/Tree` junction: the one place that knows how
