@@ -4,13 +4,17 @@
 //!
 //! - `Schema`: the record schema string `"Land.Handler.Record/0"` these values
 //!   are written against.
-//! - Declares the record child `Handler` and the derivation `Wire`.
+//! - Declares the record children `Handler` and `Call` and the derivation
+//!   `Wire`.
 //!
 //! ## Limits
 //!
 //! - Does not read or parse a module; `Extract` owns the parse.
 //! - Does not join the symbol to the router's dispatch table; `Wire` derives
-//!   the name from the `handle_*` spelling alone.
+//!   the name from the `handle_*` spelling alone, while `Call` carries the
+//!   dispatch arm target `Extract::Join` matches against the exports.
+
+pub mod Call;
 
 pub mod Handler;
 

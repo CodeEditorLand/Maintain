@@ -9,11 +9,13 @@
 //!   back.
 //! - `Materialize_Static_Application()`: ensures
 //!   `Element/Sky/Target/Static/Application/{vs,extensions,extensions.manifest.
-//!   json,node_modules.asar}` exist as links (symlinks on Unix) to the Rest
-//!   tree before Mountain compiles, so the embedded `frontendDist`
-//!   (`../Sky/Target`) serves `/Static/Application/*` instead of falling back
-//!   to `index.html`. Skips when `Sky/Target` does not exist; refuses when the
-//!   Rest tree is missing `out/vs` (names the Rest server producer).
+//!   json,node_modules.asar,product.json}` and `Sky/Target/Static/node_modules`
+//!   (the `importAMDNodeModule` root: `_VSCODE_FILE_ROOT` + `vs/../../node_modules`)
+//!   exist as links (symlinks on Unix) to the Rest tree before Mountain
+//!   compiles, so the embedded `frontendDist` (`../Sky/Target`) serves
+//!   `/Static/Application/*` and `/Static/node_modules/*` instead of falling
+//!   back to `index.html`. Skips when `Sky/Target` does not exist; refuses when
+//!   the Rest tree is missing `out/vs` (names the Rest server producer).
 //! - `Ensure_Extensions_Manifest()`: panics when no Tauri `Host_Entry` places
 //!   `extensions.manifest.json` or when that file is missing.
 //! - `MUST` leave the build-variant shape (`build.frontendDist`,
@@ -186,6 +188,26 @@ fn Materialize_Static_Application() -> Result<(), Box<dyn std::error::Error>> {
 		}
 
 		Link_Or_Copy(&std::fs::canonicalize(Source)?, &Dest)?;
+	}
+
+	// The workbench's `importAMDNodeModule` resolves `vs/../../node_modules`
+	// from `_VSCODE_FILE_ROOT` (`/Static/Application/`) → `/Static/node_modules`;
+	// link the Rest tree's node_modules there so `@xterm/xterm` and friends load
+	// (without it the request falls back to index.html: "Unexpected token '<'").
+	let NodeModules = Rest.join("node_modules");
+
+	if NodeModules.is_dir() {
+		let Dest = Target.join("Static/node_modules");
+
+		if let Ok(Metadata) = std::fs::symlink_metadata(&Dest) {
+			if Metadata.is_dir() && !Metadata.file_type().is_symlink() {
+				std::fs::remove_dir_all(&Dest)?;
+			} else {
+				std::fs::remove_file(&Dest)?;
+			}
+		}
+
+		Link_Or_Copy(&std::fs::canonicalize(&NodeModules)?, &Dest)?;
 	}
 
 	// Worker runtime under the frontend root: the page loads `/Worker.js`,

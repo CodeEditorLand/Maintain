@@ -145,6 +145,57 @@ fn Handler_Rows() {
 	assert_eq!(Found[1].WireName, "storage:getItems");
 }
 
+/// An ARRT handler export yields one row with its module path and derived wire.
+#[test]
+fn Handler_ArrT_Exports() {
+	let Path = "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Commands/Execute.rs";
+
+	let Found = Handler::Extract::Fn(
+		concat!(
+			"pub async fn Fn() {}\n",
+			"pub fn Route() {}\n",
+			"fn Fn() {}\n",
+			"pub async fn helper() {}\n",
+		),
+		Path,
+	)
+	.expect("the fixture parses");
+
+	assert_eq!(Found.len(), 2);
+
+	assert_eq!(Found[0].FunctionName, "Fn");
+
+	assert_eq!(Found[0].WireName, "commands:execute");
+
+	assert_eq!(Found[0].Module, "Commands::Execute");
+
+	assert_eq!(Found[1].FunctionName, "Route");
+
+	let Outside = Handler::Extract::Fn("pub async fn Fn() {}\n", "Fixture.rs")
+		.expect("the fixture parses");
+
+	assert!(Outside.is_empty(), "an ARRT export outside the tree is ignored");
+
+	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+
+	let Real = std::fs::read_to_string(
+		Root.join("../Mountain/Configuration/Source/IPC/WindServiceHandlers/Commands/Execute.rs"),
+	)
+	.expect("the pinned handler is readable");
+
+	let Rows =
+		Handler::Extract::Fn(&Real, Path).expect("the pinned handler parses");
+
+	assert!(
+		Rows.iter().any(|Row| {
+			Row.Module == "Commands::Execute"
+				&& Row.FunctionName == "Fn"
+				&& Row.WireName == "commands:execute"
+		}),
+		"the pinned Commands::Execute export is extracted"
+	);
+}
+
 /// The Rust emit reader descends into macro DSL token groups.
 #[test]
 fn Sky_Macro_Emits() {

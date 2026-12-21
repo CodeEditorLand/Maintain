@@ -16,9 +16,10 @@
 //!
 //! ## Limits
 //!
-//! - Recognises only the `pub async fn handle_*` spelling; a tree whose
-//!   handlers are ARRT `Fn` exports dispatched by `DispatchMatch.rs` yields an
-//!   empty registry, which is the current Mountain state.
+//! - The ARRT wire name is derived from the module path alone, not joined
+//!   against `Store::Vocabulary::IPC`/`Common::IPC::Channel`; a module whose
+//!   wire differs in spelling (`localPty:*`, `textfile:*`) still gets a row
+//!   with the path-derived wire.
 //! - Does not verify the router dispatches a derived wire name.
 //!
 //! Because: the registry is a projection of one derived fact family, so the
