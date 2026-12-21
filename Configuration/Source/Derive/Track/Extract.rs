@@ -184,17 +184,7 @@ fn Accepts(Form:&Predicate::Enum, Method:&str) -> bool {
 }
 
 /// Read and parse one Rust file.
-fn Read(Path:&Path) -> Result<File, Vec<String>> {
-	let Text = M!(Take_Ok(std::fs::read_to_string(Path), Each, Each, {
-		return Err(vec![format!("{}: {Each}", Path.display())]);
-	}));
-
-	match syn::parse_file(&Text) {
-		Ok(Each) => Ok(Each),
-
-		Err(Each) => Err(vec![format!("{}: {Each}", Path.display())]),
-	}
-}
+fn Read(Path:&Path) -> Result<File, Vec<String>> { Hosted::Code::Parse(Path) }
 
 /// The `Try!`/`TryDeclining!` sequence, in source order.
 fn Order(Source:&File) -> Result<Vec<String>, Vec<String>> {
