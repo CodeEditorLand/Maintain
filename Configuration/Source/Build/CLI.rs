@@ -35,10 +35,11 @@
 //! - Does not honour a non-default `Resolve` format; the format argument is
 //!   ignored and the printed resolution is fixed.
 //!
-//! Implementation detail: `Dispatch`, `Build`, `List`, `Show`, `Validate`,
-//! `Resolve`, `Header`, `Print`, `Alias`, `Command`, `Dual`, `Relevant`,
-//! `Overrides`, `Web`, `Server`, `Prepare`, `TauriConfigOverride` and
-//! `Rest_Producer` are the private steps `Fn` and `Execute` use; `Execute` is
+//! Implementation detail: `Dispatch`, `Build`, `VariantBuild`, `Relevant`,
+//! `Web`, `Server`, `Prepare`, `TauriConfigOverride` and `Rest_Producer` are
+//! the private steps `Fn` and `Execute` use; `List`, `Show`, `Validate`,
+//! `Resolve`, `Header`, `Print`, `Alias`, `Command`, `Dual`, `Overrides` and
+//! `Print_Workbench` live in `Configuration::Profile::CLI`; `Execute` is
 //! `pub(crate)` and is also called by `Build::Export`.
 
 use std::{collections::HashMap, path::PathBuf};
@@ -209,14 +210,25 @@ fn Dispatch(
 			Build(Argument, Profile, Config, *DryRun)
 		},
 
-		Verb::ListProfiles { Verbose } => List(Config, *Verbose),
+		Verb::ListProfiles { Verbose } => crate::Configuration::Profile::CLI::List(
+			"Land Build System - Available Profiles",
+			Config,
+			*Verbose,
+			"  ",
+			"    ",
+			true,
+		),
 
-		Verb::ShowProfile { Profile } => Show(Profile, Config),
+		Verb::ShowProfile { Profile } => {
+			crate::Configuration::Profile::CLI::Show(Profile, Config, "  ", true, true)
+		},
 
-		Verb::ValidateProfile { Profile } => Validate(Profile, Config),
+		Verb::ValidateProfile { Profile } => {
+			crate::Configuration::Profile::CLI::Validate(Profile, Config, "  ", true)
+		},
 
-		Verb::Resolve { Profile, Format } => {
-			Resolve(Profile, Config, Some(Format.to_string()))
+		Verb::Resolve { Profile, Format: _Format } => {
+			crate::Configuration::Profile::CLI::Resolve(Profile, Config, "  ", true)
 		},
 	}
 }
@@ -287,19 +299,28 @@ fn Build(
 	};
 
 	// Print the build header and the Route row.
-	Header(&Resolved, &Entry);
+	crate::Configuration::Profile::CLI::Header("Build", &Resolved, &Entry);
 
 	if let Some(Row) = &Route {
 		println!("Route: {}", crate::Build::Route::Summary(Row));
 	}
 
 	// Resolve the environment with the dual-path merge.
-	let EnvironmentVariables = Dual(
+	let mut EnvironmentVariables = crate::Configuration::Profile::CLI::Dual(
 		&Entry,
 		Config,
 		Argument.MergeEnvironment,
 		&Argument.EnvironmentOverride,
+		Relevant,
 	);
+
+	// The compiler every profile uses unless a later layer says otherwise.
+	// Rest compiles a project once per root (~6 s for the whole editor) where
+	// esbuild's loader is the slower path, so it is the default rather than an
+	// opt-in: a profile, a template or `--Env Compiler=...` still wins.
+	EnvironmentVariables
+		.entry("Compiler".to_string())
+		.or_insert_with(|| "Rest".to_string());
 
 	// Apply the explicit flag overrides.
 	let mut EnvironmentVariables =
@@ -480,7 +501,7 @@ fn Build(
 
 	// Print the resolved configuration.
 	if Argument.Verbose || DryRun {
-		Print(&EnvironmentVariables);
+		crate::Configuration::Profile::CLI::Print(&EnvironmentVariables, "  ");
 	}
 
 	// A dry run stops here.
@@ -602,666 +623,6 @@ fn Build(
 
 	// Execute the build.
 	Execute(&Resolved, Config, &EnvironmentVariables, &Argument.BuildArgs)
-}
-
-/// List every profile the configuration declares.
-fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
-	println!("\nLand Build System - Available Profiles");
-
-	println!("{}\n", "=".repeat(50));
-
-	// Group the profiles by kind.
-	let mut DebugProfiles:Vec<_> = Config
-		.Profiles
-		.iter()
-		.filter(|(Key, _)| Key.starts_with("debug"))
-		.collect();
-
-	let mut ReleaseProfiles:Vec<_> = Config
-		.Profiles
-		.iter()
-		.filter(|(Key, _)| {
-			Key.starts_with("production")
-				|| Key.starts_with("release")
-				|| Key.starts_with("web")
-		})
-		.collect();
-
-	let mut BundlerProfiles:Vec<_> = Config
-		.Profiles
-		.iter()
-		.filter(|(Key, _)| {
-			Key.contains("bundler")
-				|| Key.contains("swc")
-				|| Key.contains("oxc")
-		})
-		.collect();
-
-	DebugProfiles.sort_by_key(|(Key, _)| Key.as_str());
-
-	ReleaseProfiles.sort_by_key(|(Key, _)| Key.as_str());
-
-	BundlerProfiles.sort_by_key(|(Key, _)| Key.as_str());
-
-	// Print the debug profiles.
-	println!("{}:", "Debug Profiles".yellow());
-
-	println!();
-
-	for (Name, Entry) in &DebugProfiles {
-		let DefaultProfile = Config
-			.CLI
-			.as_ref()
-			.and_then(|Settings| Settings.DefaultProfile.as_ref())
-			.map(|Text| Text.as_str())
-			.unwrap_or("");
-
-		let Recommended = DefaultProfile == Name.as_str();
-
-		let Marker = match Recommended {
-			true => " [RECOMMENDED]",
-
-			false => "",
-		};
-
-		println!(
-			"  {:<20} - {}{}",
-			Name.green(),
-			Entry.Description.as_deref().unwrap_or("No description"),
-			Marker.bright_magenta()
-		);
-
-		if Verbose {
-			match &Entry.Workbench {
-				Some(Workbench) => {
-					println!("    Workbench: {}", Workbench);
-				},
-
-				None => {},
-			}
-
-			match &Entry.Features {
-				Some(Features) => {
-					for (Feature, Enabled) in Features {
-						let Status = match *Enabled {
-							true => "[X]",
-
-							false => "[ ]",
-						};
-
-						println!(
-							"    {:>20} {} = {}",
-							Feature.cyan(),
-							Status,
-							Enabled
-						);
-					}
-				},
-
-				None => {},
-			}
-		}
-	}
-
-	// Print the release profiles.
-	println!("\nRelease Profiles:");
-
-	for (Name, Entry) in &ReleaseProfiles {
-		println!(
-			"  {:<20} - {}",
-			Name.green(),
-			Entry.Description.as_deref().unwrap_or("No description")
-		);
-
-		if Verbose {
-			match &Entry.Workbench {
-				Some(Workbench) => {
-					println!("    Workbench: {}", Workbench);
-				},
-
-				None => {},
-			}
-		}
-	}
-
-	// Print the bundler profiles.
-	match BundlerProfiles.is_empty() {
-		true => {},
-
-		false => {
-			println!("\nBundler Profiles:");
-
-			for (Name, Entry) in &BundlerProfiles {
-				println!(
-					"  {:<20} - {}",
-					Name.green(),
-					Entry.Description.as_deref().unwrap_or("No description")
-				);
-			}
-		},
-	}
-
-	// Print the CLI aliases, when the file declares any.
-	match &Config.CLI {
-		Some(CLIConfig) => {
-			match CLIConfig.ProfileAliases.is_empty() {
-				true => {},
-
-				false => {
-					println!("\nProfile Aliases:");
-
-					for (AliasName, Target) in &CLIConfig.ProfileAliases {
-						println!("  {:<10} -> {}", AliasName.cyan(), Target);
-					}
-				},
-			}
-		},
-
-		None => {},
-	}
-
-	println!();
-
-	Ok(())
-}
-
-/// Show the details of one profile.
-fn Show(Name:&str, Config:&Configuration::Struct) -> Type<()> {
-	let Resolved = crate::Configuration::Profile::CLI::Alias(Name, Config);
-
-	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
-		return Err(Enum::Refused(format!(
-			"Profile '{}' not found.",
-			Resolved
-		)));
-	}));
-
-	println!("\nProfile:: {}", Resolved.green());
-
-	println!("{}\n", "=".repeat(50));
-
-	// Description.
-	match &Entry.Description {
-		Some(Description) => {
-			println!("Description: {}", Description);
-		},
-
-		None => {},
-	}
-
-	// Workbench.
-	match &Entry.Workbench {
-		Some(Workbench) => {
-			println!("\nWorkbench:");
-
-			println!("  Type: {}", Workbench);
-
-			match &Config.Workbench {
-				Some(WorkbenchConfig) => {
-					match &WorkbenchConfig.Features {
-						Some(Features) => {
-							match Features.get(Workbench) {
-								Some(Found) => {
-									PrintWorkbench(Found);
-								},
-
-								None => {},
-							}
-						},
-
-						None => {},
-					}
-				},
-
-				None => {},
-			}
-		},
-
-		None => {},
-	}
-
-	// Environment variables.
-	println!("\nEnvironment Variables:");
-
-	match &Entry.Environment {
-		Some(Environment) => {
-			let mut SortedEnvironment:Vec<_> = Environment.iter().collect();
-
-			SortedEnvironment.sort_by_key(|(Key, _)| Key.as_str());
-
-			for (Key, Value) in SortedEnvironment {
-				println!("  {:<25} = {}", Key, Value);
-			}
-		},
-
-		None => {},
-	}
-
-	// Features.
-	match &Entry.Features {
-		Some(Features) => {
-			println!("\nFeatures:");
-
-			println!("\n  Enabled:");
-
-			let mut SortedFeatures:Vec<_> =
-				Features.iter().filter(|(_, Enabled)| **Enabled).collect();
-
-			SortedFeatures.sort_by_key(|(Key, _)| Key.as_str());
-
-			for (Feature, _) in &SortedFeatures {
-				println!("  {:<30}", Feature.green());
-			}
-		},
-
-		None => {},
-	}
-
-	// Build command.
-	let BuildCommand = Command(&Resolved, Config);
-
-	println!("\nBuild Command: {}", BuildCommand);
-
-	println!();
-
-	Ok(())
-}
-
-/// Print the feature set of one workbench.
-fn PrintWorkbench(Found:&crate::Configuration::Workbench::Feature::Struct) {
-	match &Found.Coverage {
-		Some(Coverage) => {
-			println!("  Coverage: {}", Coverage);
-		},
-
-		None => {},
-	}
-
-	match &Found.Complexity {
-		Some(Complexity) => {
-			println!("  Complexity: {}", Complexity);
-		},
-
-		None => {},
-	}
-
-	match Found.Polyfills.unwrap_or(false) {
-		true => {
-			println!("  Polyfills: enabled");
-		},
-
-		false => {},
-	}
-
-	match Found.MountainProviders.unwrap_or(false) {
-		true => {
-			println!("  Mountain Providers: enabled");
-		},
-
-		false => {},
-	}
-
-	match Found.WindServices.unwrap_or(false) {
-		true => {
-			println!("  Wind Services: enabled");
-		},
-
-		false => {},
-	}
-}
-
-/// Validate one profile's configuration.
-fn Validate(Name:&str, Config:&Configuration::Struct) -> Type<()> {
-	let Resolved = crate::Configuration::Profile::CLI::Alias(Name, Config);
-
-	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
-		return Err(Enum::Refused(format!(
-			"Profile '{}' not found.",
-			Resolved
-		)));
-	}));
-
-	println!("\nValidating Profile:: {}", Resolved.green());
-
-	println!("{}\n", "=".repeat(50));
-
-	let mut Issues = Vec::new();
-
-	let mut Warnings = Vec::new();
-
-	// Description.
-	match Entry.Description.is_none() {
-		true => {
-			Warnings.push("Profile has no description".to_string());
-		},
-
-		false => {},
-	}
-
-	// Workbench.
-	match &Entry.Workbench {
-		Some(Workbench) => {
-			match &Config.Workbench {
-				Some(WorkbenchConfig) => {
-					match &WorkbenchConfig.Available {
-						Some(Available) => {
-							match !Available.contains(Workbench) {
-								true => {
-									Issues.push(format!(
-										concat!(
-											"Workbench '{}' not ",
-											"defined in workbench ",
-											"configuration"
-										),
-										Workbench
-									));
-								},
-
-								false => {},
-							}
-						},
-
-						None => {},
-					}
-				},
-
-				None => {},
-			}
-		},
-
-		None => {
-			Issues.push("Profile has no workbench type specified".to_string());
-		},
-	}
-
-	// Environment variables.
-	match Entry.Environment.as_ref().is_none_or(|Each| Each.is_empty()) {
-		true => {
-			Warnings.push(
-				"Profile has no environment variables defined".to_string(),
-			);
-		},
-
-		false => {},
-	}
-
-	// Display the result.
-	match Issues.is_empty() && Warnings.is_empty() {
-		true => {
-			println!("{}", "Profile is valid!".green());
-		},
-
-		false => {
-			match Warnings.is_empty() {
-				true => {},
-
-				false => {
-					println!(
-						"\n{} Warnings:",
-						Warnings.len().to_string().yellow()
-					);
-
-					for Warning in &Warnings {
-						println!("  - {}", Warning.yellow());
-					}
-				},
-			}
-
-			match Issues.is_empty() {
-				true => {},
-
-				false => {
-					println!("\n{} Issues:", Issues.len().to_string().red());
-
-					for Issue in &Issues {
-						println!("  - {}", Issue.red());
-					}
-				},
-			}
-		},
-	}
-
-	println!();
-
-	Ok(())
-}
-
-/// Show the environment resolution of one profile.
-fn Resolve(
-	Name:&str,
-
-	Config:&Configuration::Struct,
-
-	_Format:Option<String>,
-) -> Type<()> {
-	let Resolved = crate::Configuration::Profile::CLI::Alias(Name, Config);
-
-	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
-		return Err(Enum::Refused(format!(
-			"Profile '{}' not found.",
-			Resolved
-		)));
-	}));
-
-	println!("\nResolved Profile:: {}", Resolved.green());
-
-	println!("{}\n", "=".repeat(50));
-
-	// The Route/Variant row from the single Route record, when the profile
-	// maps.
-	match crate::Runtime::Root::Fn().ok().and_then(|LandRoot| {
-		crate::Build::Route::For_Profile(&LandRoot, &Resolved).ok().flatten()
-	}) {
-		Some(Row) => {
-			println!("Route: {}\n", crate::Build::Route::Summary(&Row))
-		},
-
-		None => {},
-	}
-
-	// Profile information.
-	match &Entry.Description {
-		Some(Description) => {
-			println!("Description: {}", Description);
-		},
-
-		None => {},
-	}
-
-	match &Entry.Workbench {
-		Some(Workbench) => {
-			println!("Workbench: {}", Workbench);
-		},
-
-		None => {},
-	}
-
-	// Environment variables.
-	match &Entry.Environment {
-		Some(Environment) => {
-			println!("\nEnvironment Variables ({}):", Environment.len());
-
-			for (Key, Value) in Environment {
-				println!("  {} = {}", Key.green(), Value);
-			}
-		},
-
-		None => {},
-	}
-
-	// Features.
-	match &Entry.Features {
-		Some(Features) => {
-			println!("\nFeatures ({}):", Features.len());
-
-			for (Feature, Enabled) in Features {
-				let Status = match *Enabled {
-					true => "[X]",
-
-					false => "[ ]",
-				};
-
-				println!("  {} {}", Status, Feature);
-			}
-		},
-
-		None => {},
-	}
-
-	println!();
-
-	Ok(())
-}
-
-/// Print the header of one build.
-fn Header(Name:&str, Entry:&Profile) {
-	println!("\n========================================");
-
-	println!("Land Build: {}", Name);
-
-	println!("========================================");
-
-	match &Entry.Description {
-		Some(Description) => {
-			println!("Description: {}", Description);
-		},
-
-		None => {},
-	}
-
-	match &Entry.Workbench {
-		Some(Workbench) => {
-			println!("Workbench: {}", Workbench);
-		},
-
-		None => {},
-	}
-}
-
-/// Print a resolved environment map.
-fn Print(EnvironmentVariables:&HashMap<String, String>) {
-	println!("\nResolved Environment:");
-
-	let mut SortedEnvironment:Vec<_> = EnvironmentVariables.iter().collect();
-
-	SortedEnvironment.sort_by_key(|(Key, _)| Key.as_str());
-
-	for (Key, Value) in SortedEnvironment {
-		let DisplayValue = match Value.is_empty() {
-			true => "(empty)",
-
-			false => Value,
-		};
-
-		println!("  {:<25} = {}", Key, DisplayValue);
-	}
-}
-
-/// The build command a profile kind runs.
-fn Command(Name:&str, Config:&Configuration::Struct) -> String {
-	// Determine the command from the profile kind.
-	let CommandKey = if Name.starts_with("production")
-		|| Name.starts_with("release")
-		|| Name.starts_with("web")
-	{
-		"production"
-	} else {
-		Name.split('-').next().unwrap_or("debug")
-	};
-
-	let Fallback = |_Key:&str| -> String {
-		match Name.starts_with("web") {
-			// The browser profile has no Tauri build: its product is the
-			// server tree `Rest server` produces.
-			true => "Rest server".to_string(),
-
-			false => {
-				match Name.starts_with("production") {
-					true => "pnpm tauri build".to_string(),
-
-					false => "pnpm tauri build --debug".to_string(),
-				}
-			},
-		}
-	};
-
-	match &Config.BuildCommands {
-		Some(BuildCommands) => {
-			BuildCommands
-				.get(CommandKey)
-				.cloned()
-				.unwrap_or_else(|| Fallback(CommandKey))
-		},
-
-		None => Fallback(CommandKey),
-	}
-}
-
-/// Merge the environment with the dual-path rule.
-fn Dual(
-	Entry:&Profile,
-
-	Config:&Configuration::Struct,
-
-	MergeEnvironment:bool,
-
-	Overrides:&[(String, String)],
-) -> HashMap<String, String> {
-	let mut Environment = HashMap::new();
-
-	// The compiler every profile uses unless a later layer says otherwise.
-	// Rest compiles a project once per root (~6 s for the whole editor) where
-	// esbuild's loader is the slower path, so it is the default rather than an
-	// opt-in: a profile, a template or `--Env Compiler=...` still wins.
-	Environment
-		.entry("Compiler".to_string())
-		.or_insert_with(|| "Rest".to_string());
-
-	// Layer 1: the template defaults are the lowest priority.
-	match &Config.Templates {
-		Some(Templates) => {
-			for (Key, Value) in &Templates.Environment {
-				Environment.insert(Key.clone(), Value.clone());
-			}
-		},
-
-		None => {},
-	}
-
-	// Layer 2: merge the shell environment, when it was asked for.
-	match MergeEnvironment {
-		true => {
-			for (Key, Value) in std::env::vars() {
-				match Relevant(&Key) {
-					true => {
-						Environment.insert(Key, Value);
-					},
-
-					false => {},
-				}
-			}
-		},
-
-		false => {},
-	}
-
-	// Layer 3: the profile environment overrides the shell.
-	match &Entry.Environment {
-		Some(ProfileEnvironment) => {
-			for (Key, Value) in ProfileEnvironment {
-				Environment.insert(Key.clone(), Value.clone());
-			}
-		},
-
-		None => {},
-	}
-
-	// Layer 4: the CLI overrides are the highest priority.
-	for (Key, Value) in Overrides {
-		Environment.insert(Key.clone(), Value.clone());
-	}
-
-	Environment
 }
 
 /// Whether a variable belongs to the build system.
@@ -1541,7 +902,7 @@ pub(crate) fn Execute(
 	BuildArgs:&[String],
 ) -> Type<()> {
 	// The command this profile kind runs.
-	let BuildCommand = Command(Name, Config);
+	let BuildCommand = crate::Configuration::Profile::CLI::Command(Name, Config);
 
 	// Whether the command is a debug build.
 	let IsDebug = BuildCommand.to_lowercase().contains("--debug");
