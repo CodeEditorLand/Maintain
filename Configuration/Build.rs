@@ -62,15 +62,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	// The package version stays Cargo's. It is read here only so a manifest
 	// that states no version is refused at build time rather than at release
-	// time.
-	let Package_Manifest:toml::Value =
-		toml::from_str(&std::fs::read_to_string("Cargo.toml")?)?;
+	// time; an inherited `version.workspace = true` resolves from the
+	// workspace root.
+	let Package_Manifest =
+		std::fs::read_to_string("Cargo.toml")?;
 
-	Package_Manifest
-		.get("package")
-		.and_then(|Each| Each.get("version"))
-		.and_then(|Each| Each.as_str())
-		.ok_or("Cargo.toml has no package.version")?;
+	Compositional::Environment::Manifest_Version(&Package_Manifest)
+		.map_err(|Each| std::io::Error::other(Each))?;
 
 	Directives.Emit()?;
 

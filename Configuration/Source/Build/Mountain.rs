@@ -51,6 +51,75 @@ use Tauri::{Configure_Tauri, Ensure_Extensions_Manifest};
 /// The source-tree directory the generated tables are written to.
 pub(super) const SourceGeneratedRoot:&str = "Configuration/Source/Generated";
 
+/// Emit the `Route*` cfg features the resolved preset needs.
+///
+/// The five route gates (`RouteServer`, `RouteWindow`, `RouteEmbedded`,
+/// `RouteIpc`, `RouteCocoon`) are declared in Mountain's `Cargo.toml` but not
+/// in `default`; the build script emits the ones the preset's route
+/// dimensions require, so a `Server` build does not compile the Cocoon/Vine
+/// or IPC branches. With no `LandPreset` (a plain `cargo build`/`cargo test`)
+/// all five are emitted, keeping the reference build whole.
+fn Emit_Route_Features(
+	Directives:&mut Build,
+
+	Environment:&bbtree::unsync::BBTreeMap<String, String>,
+) -> Result<(), Box<dyn std::error::Error>> {
+	let Preset_Name =
+		Environment.get("LandPreset").cloned().unwrap_or_default();
+
+	Directives.Watch_Env("LandPreset");
+
+	if Preset_Name.is_empty() {
+		for Feature in [
+			"RouteServer",
+			"RouteWindow",
+			"RouteEmbedded",
+			"RouteIpc",
+			"RouteCocoon",
+		] {
+			Directives.Cfg_Value("feature", Feature);
+		}
+
+		return Ok(());
+	}
+
+	let LandRoot = crate::Runtime::Root::Fn()
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.to_string().into() })?;
+
+	let Preset = crate::Build::Route::Preset_Row(&LandRoot, &Preset_Name)
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.to_string().into() })?
+		.ok_or_else(|| -> Box<dyn std::error::Error> {
+			format!("no route preset `{Preset_Name}` for route features").into()
+		})?;
+
+	if Preset.Workbench == "Server" {
+		Directives.Cfg_Value("feature", "RouteServer");
+	}
+
+	if Preset.Shell == "Tauri" && Preset.Workbench != "None" {
+		Directives.Cfg_Value("feature", "RouteWindow");
+	}
+
+	if Preset.Workbench == "Embedded" {
+		Directives.Cfg_Value("feature", "RouteEmbedded");
+	}
+
+	if matches!(Preset.Transport.as_str(), "TauriChannel" | "TauriIPC")
+		&& Preset.Workbench != "Sky"
+	{
+		Directives.Cfg_Value("feature", "RouteIpc");
+	}
+
+	if matches!(
+		Preset.ExtensionHost.as_str(),
+		"CocoonNode" | "CocoonInProcess"
+	) {
+		Directives.Cfg_Value("feature", "RouteCocoon");
+	}
+
+	Ok(())
+}
+
 /// The source-tree directory the generated tables are written to.
 pub(super) fn Generated() -> PathBuf { PathBuf::from(SourceGeneratedRoot) }
 
@@ -142,6 +211,8 @@ fn Run(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
 			"Cargo.toml",
 		)),
 	);
+
+	Emit_Route_Features(&mut Directives, &Environment)?;
 
 	Compositional::Environment::Emit_Profile(&mut Directives, &Environment);
 
