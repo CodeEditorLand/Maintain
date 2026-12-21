@@ -12,7 +12,9 @@
 //!   Route env and optional `MaintainBinary`, publishes `Sky/Pages`, records
 //!   the producer edge, and returns a `pages ...` summary.
 //! - `MUST` refuse an absent `Rest/Tree` artefact (mechanism: `Result` from
-//!   `Ask::One`) and a tree that is not closed (mechanism: `Result`/guard).
+//!   `Ask::One`) and a tree that is not closed (mechanism: `Result`/guard);
+//!   `MUST` refuse a missing `Element/Rest/Target/Microsoft/VSCode/out/vs`
+//!   before the build in every case, including the store-absent path.
 //! - `MUST` refuse a build that cannot run or exits non-zero (mechanism:
 //!   `Result`), and a publish failure (mechanism: `Result` from
 //!   `Store::Publish::Fn`).
@@ -120,6 +122,26 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 			String::from("store-absent")
 		},
 	};
+
+	// The tree Sky's pages reference must exist before the build: with the
+	// store present `Rest/Tree` readiness already gates it; with the store
+	// absent this is the one gate (Maintain owns the Rest-tree check now that
+	// Sky no longer asserts it).
+	let Rest = LandRoot
+		.join("Element")
+		.join("Rest")
+		.join("Target")
+		.join("Microsoft")
+		.join("VSCode")
+		.join("out")
+		.join("vs");
+
+	if !Rest.is_dir() {
+		return Err(format!(
+			"Rest tree incomplete at {}: run Rest server before building Sky",
+			Rest.display()
+		));
+	}
 
 	let Sky = LandRoot.join("Element").join("Sky");
 
