@@ -155,6 +155,24 @@ fn Compile(Context:&Context) -> Result<Outcome, String> {
 		.map(|Value| Value.as_str())
 		.unwrap_or("");
 
+	// R17: with `Knowledge.redb` absent there is no junction to resolve; the
+	// Rest server still ran, so report the step with an explicit note.
+	if !Context.Knowledge.is_file() {
+		println!("note: compile store absent; Rest/Tree junction not checked");
+
+		return Ok(Outcome {
+			Command:format!("{} server", Context.Rest),
+
+			Digest:Projective::File::Digest_Of(&format!(
+				"compile|store-absent|{Variant}"
+			)),
+
+			Gate:String::from("store absent (R17): junction not checked"),
+
+			Receipt:String::new(),
+		});
+	}
+
 	let Need = Store::Poll::Need { From:"Rest", Kind:"Tree", Variant };
 
 	let One = Store::Junction::Fn(&Context.Knowledge, &Need)?;
@@ -179,6 +197,21 @@ fn Compile(Context:&Context) -> Result<Outcome, String> {
 
 /// The `stage` hook: resolve the `Rest/Tree` junction against the store.
 fn Stage(Context:&Context) -> Result<Outcome, String> {
+	// R17: no store, no junction to resolve.
+	if !Context.Knowledge.is_file() {
+		println!("note: stage store absent; Rest/Tree junction not checked");
+
+		return Ok(Outcome {
+			Command:String::from("junction Rest/Tree"),
+
+			Digest:Projective::File::Digest_Of("stage|store-absent"),
+
+			Gate:String::from("store absent (R17): junction not checked"),
+
+			Receipt:String::new(),
+		});
+	}
+
 	let Need = Store::Poll::Need { From:"Rest", Kind:"Tree", Variant:"" };
 
 	let One = Store::Junction::Fn(&Context.Knowledge, &Need)?;
@@ -215,6 +248,23 @@ fn Build(Context:&Context) -> Result<Outcome, String> {
 			.get("Product")
 			.map(|Value| Value.as_str())
 			.unwrap_or("");
+
+		// R17: no store, no junction to resolve.
+		if !Context.Knowledge.is_file() {
+			println!("note: build store absent; Rest/Tree junction not checked");
+
+			return Ok(Outcome {
+				Command:String::from("Rest server (web dispersion)"),
+
+				Digest:Projective::File::Digest_Of(&format!(
+					"build|web|store-absent|{Variant}"
+				)),
+
+				Gate:String::from("store absent (R17): junction not checked"),
+
+				Receipt:String::new(),
+			});
+		}
 
 		let Need = Store::Poll::Need { From:"Rest", Kind:"Tree", Variant };
 
