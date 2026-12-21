@@ -25,6 +25,8 @@ use Compositional::Build::Build;
 
 mod Cfg;
 
+mod Agent;
+
 mod Environment;
 
 mod Model;
@@ -34,6 +36,7 @@ mod Registry;
 mod Tauri;
 
 use Cfg::EmitCfgFlags;
+use Agent::EmitAgentDirectories;
 use Environment::PrewarmEnvironment;
 use Model::{
 	EmitEditorModel,
@@ -190,6 +193,8 @@ fn Run(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
 	EmitTrackModel(&mut Directives)?;
 
 	EmitCfgFlags(&mut Directives)?;
+
+	EmitAgentDirectories(&mut Directives)?;
 
 	SettleExpandedRegistries(&mut Directives)?;
 
