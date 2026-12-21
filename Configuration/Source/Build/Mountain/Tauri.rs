@@ -84,7 +84,8 @@ pub(super) fn Configure_Tauri(
 	//               files; everything else baked into the binary via
 	//               EmbeddedAssets / asset_resolver).
 	//
-	//  FileSystem → frontendDist: null
+	//  FileSystem → frontendDist: "../Sky/Target" (kept, never null: null gave a
+	//               blank window with "asset not found: index.html")
 	//               resources: full disk layout (vs/, _astro/, etc.)
 	//               so Contents/Resources/ holds the complete tree and
 	//               the localhost plugin / vscode-file scheme serve
@@ -116,11 +117,17 @@ pub(super) fn Configure_Tauri(
 
 	let Entries = Store::Host::Entry::Defaults();
 
-	// Patch build.frontendDist from the host row (empty -> null).
+	// Patch build.frontendDist from the host row (empty -> ../Sky/Target).
+	//
+	// The FileSystem host row leaves `FrontendDist` empty, which used to write
+	// `null`: Tauri then had no asset resolver root and the window came up
+	// blank (`asset not found: index.html`). Serve the Sky pages from the Sky
+	// target in both tier schemes; the disk resource map below still copies the
+	// full tree for the localhost plugin / vscode-file scheme.
 	let FrontendDist = match Host_Row.map(|Each| Each.FrontendDist.as_str()) {
 		Some(Dist) if !Dist.is_empty() => Value::String(Dist.to_string()),
 
-		_ => Value::Null,
+		_ => Value::String(String::from("../Sky/Target")),
 	};
 
 	match Tauri.get_mut("build") {

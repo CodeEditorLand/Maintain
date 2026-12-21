@@ -1846,8 +1846,11 @@ fn TauriConfigOverride(Environment:&HashMap<String, String>) -> Option<String> {
 		Resources.insert(Key, serde_json::Value::String(Entry.To));
 	}
 
+	// The FileSystem host row leaves `FrontendDist` empty; never pass `null`
+	// (Tauri then serves no index.html and the window is blank): keep the Sky
+	// target as the asset resolver root for both tier schemes.
 	let FrontendDist = match HostRow.FrontendDist.is_empty() {
-		true => serde_json::Value::Null,
+		true => serde_json::Value::String(String::from("../Sky/Target")),
 
 		false => serde_json::Value::String(HostRow.FrontendDist),
 	};
