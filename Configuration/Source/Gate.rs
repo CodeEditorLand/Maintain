@@ -248,6 +248,25 @@ fn Mountain_Source_Generated_Check() -> Result<(), String> {
 	Store::Reducer::Run(&TempStore, "Cascade::Run")
 		.map_err(|Cause| format!("temp cascade: {Cause}"))?;
 
+	// Derive the boundary table the way Export's Refresh_Derived does, and run
+	// the freeze/lock/concept reducers the store CLI runs after seeding.
+	let Boundaries = Store::Boundary::Derive(&TempStore)
+		.map_err(|Cause| format!("temp boundary derive: {Cause}"))?;
+
+	Store::Boundary::Write(&TempStore, &Boundaries)
+		.map_err(|Cause| format!("temp boundary write: {Cause}"))?;
+
+	for Id in [
+		"Freeze::Derive",
+		"Lock::Write",
+		"Lock::Verify",
+		"Concept::Fold",
+		"Concept::Seal",
+	] {
+		Store::Reducer::Run(&TempStore, Id)
+			.map_err(|Cause| format!("temp reducer {Id}: {Cause}"))?;
+	}
+
 	let mut Directives = Compositional::Build::Build::New();
 
 	// `Settle_Registries` writes the expanded form under `OUT_DIR/Expanded`,
@@ -295,8 +314,7 @@ fn Mountain_Source_Generated_Check() -> Result<(), String> {
 	// yet (the committed mirrors keep the richer legacy rows). They stay
 	// documented as the Water canonical fact-coverage follow-up and are not
 	// compared here.
-	const Authored:[&str; 13] = [
-		"Boundaries.rs",
+	const Authored:[&str; 12] = [
 		"Columns.rs",
 		"Concepts.rs",
 		"Connections.rs",
