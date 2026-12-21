@@ -82,11 +82,19 @@ pub fn Resolve(
 
 	let Product = Environment.get("Product").cloned().unwrap_or_default();
 
+	// The `Embedded` and `Minimal` presets load the workbench from the Tauri
+	// asset protocol (`WebviewUrl::App("index.html")`), which needs the
+	// frontend embedded in the binary whatever the tier scheme says.
+	let Embedded_Preset = matches!(
+		Environment.get("LandPreset").map(String::as_str),
+		Some("Embedded") | Some("Minimal")
+	);
+
 	let Host = match Product == "Server" {
 		true => "Tauri-Server",
 
 		false => {
-			match TierSchemeAssets == "FileSystem" {
+			match TierSchemeAssets == "FileSystem" && !Embedded_Preset {
 				true => "Tauri",
 
 				false => "Tauri-Embed",

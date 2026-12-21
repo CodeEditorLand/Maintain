@@ -625,10 +625,22 @@ fn Build(
 		None => {},
 	}
 
-	// A profile that names the browser product builds the server tree
-	// instead of the Tauri app: the product already exists as `Rest server`,
-	// so this branch selects it and does not implement it.
-	if Web(&Resolved, &Entry) {
+	// A profile whose route has a non-Tauri shell (Browser, Node) builds the
+	// server tree instead of the Tauri app: the product already exists as
+	// `Rest server`, so this branch selects it and does not implement it.
+	let Server_Shell = Route.as_ref().is_some_and(|Row| {
+		matches!(
+			Row.Preset.as_str(),
+			"ServerBrowser"
+				| "ServerNode"
+				| "WorkerBrowser"
+				| "GroveWeb"
+				| "Headless"
+				| "HeadlessWorker"
+		)
+	});
+
+	if Web(&Resolved, &Entry) || Server_Shell {
 		return Server(&Resolved, &EnvironmentVariables);
 	}
 

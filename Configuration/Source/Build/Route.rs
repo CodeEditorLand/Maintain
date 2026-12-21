@@ -115,12 +115,20 @@ pub const RECORD:&str = "Element/Mountain/Configuration/Source/Route.rs";
 /// Configured profiles (`Land/.vscode/land-config.json`) that Mountain's
 /// `PROFILES` table does not list yet: mapped here so none is discarded, to be
 /// lifted into `Route.rs` by Mountain.
-pub const EXTRA_PROFILES:[(&str, &str); 5] = [
+pub const EXTRA_PROFILES:[(&str, &str); 11] = [
 	("oxc-bundle", "Bundled"),
 	("swc-bundle", "Bundled"),
 	("release-server", "Server"),
 	("release-sidecar", "Sidecar"),
 	("release-minimal", "Minimal"),
+	// Presets Mountain's `PROFILES` does not name a profile for yet: each
+	// preset stays reachable through `--Profile <name>`.
+	("debug-server-node", "ServerNode"),
+	("production-server-node", "ServerNode"),
+	("debug-grove", "Grove"),
+	("production-grove", "Grove"),
+	("debug-grove-web", "GroveWeb"),
+	("production-grove-web", "GroveWeb"),
 ];
 
 /// Extract the `= [ ... ];` block after a `pub const <Name>` marker.
