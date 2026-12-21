@@ -278,7 +278,7 @@
 							"id": "document.save",
 							"role": "Candidate",
 							"implementation": "mountain.document",
-							"version": "0.1.0",
+							"version": "0.0.1",
 							"digest": "5b88d7c28e87b6748dd488f34967299a0ae3b34f81cf72b20c44dc2a0a74229d",
 							"dependencies": ["filesystem.write"],
 							"probes": []
@@ -287,7 +287,7 @@
 							"id": "filesystem.write",
 							"role": "Reference",
 							"implementation": "upstream.filesystem",
-							"version": "0.1.0",
+							"version": "0.0.1",
 							"digest": "909ce8cd6fe03d3bfea70fe7af566266627ffccf55b1508b03108f7a09c88a1c",
 							"dependencies": [],
 							"probes": []
