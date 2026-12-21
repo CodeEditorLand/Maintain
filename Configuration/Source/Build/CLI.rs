@@ -354,6 +354,14 @@ fn Build(
 		}
 	}
 
+	// Derive every generated mirror from its source registry before the build
+	// consumes it (channel registry, channel routes, defines, IPC handlers,
+	// stubs, Sky events, product identity, tier and swallow rules): the build
+	// system is the only producer, so no mirror is hand-edited or hand-synced.
+	if !DryRun {
+		crate::Build::Derive::Fn(&LandRoot)?;
+	}
+
 	// Resolve the constraints the profile asks for when it declares features.
 	// The workbench names the host and the flags decide the constraints; a
 	// profile without features has no host, so no desired row is resolved.
@@ -861,10 +869,62 @@ fn Prepare(Environment:&HashMap<String, String>) -> Type<()> {
 
 	let Need = Store::Poll::Need { From:"Rest", Kind:"Tree", Variant:"" };
 
-	// The Rest tree is a function of the Product gate. Reuse it when the
-	// previous build already produced the same Product; a different Product
-	// (or a missing marker) runs the producer again.
+	// The Rest tree is a function of the Product gate and of Wind's compiled
+	// IPC tables (the workbench bundle inlines the channel registry and route
+	// tables). Wind compiles first, then the marker keys on both, so a stale
+	// Wind/Target can never be baked into Rest/Tree.
 	let Product = Environment.get("Product").cloned().unwrap_or_default();
+
+	let WindDirectory = Root.join("Element/Wind");
+
+	let WindPath = match std::env::var("PATH") {
+		Ok(Current) => format!("{}/node_modules/.bin:{Current}", WindDirectory.display()),
+
+		Err(_) => format!("{}/node_modules/.bin", WindDirectory.display()),
+	};
+
+	let WindStatus = std::process::Command::new("sh")
+		.arg("Source/prepublishOnly.sh")
+		.current_dir(&WindDirectory)
+		.envs(
+			Environment
+				.iter()
+				.map(|(Key, Value)| (Key.clone(), Value.clone())),
+		)
+		.env("PATH", WindPath)
+		.status()
+		.map_err(|Cause| Enum::Command(format!("wind prepublishOnly: {Cause}")))?;
+
+	if !WindStatus.success() {
+		return Err(Enum::Refused(format!(
+			"wind prepublishOnly failed: {WindStatus}"
+		)));
+	}
+
+	let WindIpcDigest = {
+		let mut Hasher = std::collections::hash_map::DefaultHasher::new();
+
+		let Ipc = Root.join("Element/Wind/Target/IPC");
+
+		let mut Names:Vec<std::ffi::OsString> = std::fs::read_dir(&Ipc)
+			.map(|Each| {
+				Each.filter_map(|Entry| Entry.ok().map(|E| E.file_name()))
+					.collect()
+			})
+			.unwrap_or_default();
+
+		Names.sort();
+
+		for Name in Names {
+			if let Ok(Bytes) = std::fs::read(Ipc.join(&Name)) {
+				std::hash::Hash::hash(&Bytes, &mut Hasher);
+			}
+		}
+
+		format!("{:016x}", std::hash::Hasher::finish(&Hasher))
+	};
+
+	let MarkerValue = format!("{Product}|{WindIpcDigest}");
 
 	let Marker = Root.join("Element/Rest/Target/.LandRestProduct");
 
@@ -872,11 +932,12 @@ fn Prepare(Environment:&HashMap<String, String>) -> Type<()> {
 
 	if Tree.exists()
 		&& std::fs::read_to_string(&Marker).ok().as_deref()
-			== Some(Product.as_str())
+			== Some(MarkerValue.as_str())
 	{
 		println!(
-			"\nReusing: Rest/Tree for Product={} (marker {})",
+			"\nReusing: Rest/Tree for Product={} wind-ipc={} (marker {})",
 			Product,
+			WindIpcDigest,
 			Marker.display()
 		);
 
@@ -926,7 +987,7 @@ fn Prepare(Environment:&HashMap<String, String>) -> Type<()> {
 	};
 
 	if Outcome.is_ok() {
-		let _ = std::fs::write(&Marker, &Product);
+		let _ = std::fs::write(&Marker, &MarkerValue);
 	}
 
 	Outcome

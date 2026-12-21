@@ -279,6 +279,43 @@ const Capabilities:&[Capability] = &[
 const Mirrors:&[(&str, &str)] =
 	&[("Wind", "Element/Wind/Source/Utility/Tier.ts")];
 
+/// The tier-to-Cargo-feature mapping: one row per capability value that
+/// enables a Cargo feature in a consumer crate (`Tier<Capability><Value>`).
+pub const CargoFeatures:&[(&str, &str, &str)] = &[
+	(
+		"TierRemoteProcedureCall",
+		"SharedMemory",
+		"TierRemoteProcedureCallSharedMemory",
+	),
+	("TierHTTPProxy", "Hyper", "TierHTTPProxyHyper"),
+	("TierLogger", "Ring", "TierLoggerRing"),
+	("TierFileSystem", "Layer4", "TierFileSystemLayer4"),
+	("TierFindFiles", "Layer4", "TierFindFilesLayer4"),
+	("TierGlob", "Native", "TierGlobNative"),
+	("TierFileWatcher", "Layer4", "TierFileWatcherLayer4"),
+	("TierSchemeAssets", "Hybrid", "TierSchemeAssetsHybrid"),
+	("TierConfiguration", "Eager", "TierConfigurationEager"),
+	("TierDiagnostics", "Delta", "TierDiagnosticsDelta"),
+	("TierClipboard", "Layer4", "TierClipboardLayer4"),
+	("TierOpenExternal", "Layer4", "TierOpenExternalLayer4"),
+	("TierExtensionScan", "Parallel", "TierExtensionScanParallel"),
+];
+
+/// The comma-joined Cargo features the resolved tier environment selects.
+pub fn Features(
+	Environment:&bbtree::unsync::BBTreeMap<String, String>,
+) -> String {
+	let mut Out:Vec<&str> = Vec::new();
+
+	for (Key, Value, Feature) in CargoFeatures {
+		if Environment.get(*Key).map(|Each| Each.as_str()) == Some(*Value) {
+			Out.push(Feature);
+		}
+	}
+
+	Out.join(",")
+}
+
 /// Emit the tier mirror from the one capability table.
 ///
 /// # Errors

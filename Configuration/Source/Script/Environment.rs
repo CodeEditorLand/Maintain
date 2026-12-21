@@ -11,8 +11,8 @@
 //!   `Product::Environment::Fn`).
 //! - `MUST NOT` write when `<DryRun>` is true (mechanism: `<DryRun>` is passed
 //!   to `Product::Merge::Fn`).
-//! - `MUST` derive `CargoFeatures` from the twelve tier pairs plus
-//!   `TierExtensionScan=Parallel` (mechanism: `Features`).
+//! - `MUST` derive `CargoFeatures` from `Codegen::Tier::Features`, the
+//!   capability table's one feature mapping (mechanism: the one call).
 //! - Refuses an unreadable or unparsable environment (mechanism:
 //!   `Enum::Refused` from `Product::Environment::Fn`) and a `define` that
 //!   cannot be serialised (mechanism: `Enum::Manifest` in `Define`).
@@ -56,9 +56,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 	Show(&Environment, "Network");
 
-	let Features = Features(&Environment);
+	let Features = crate::Codegen::Tier::Features(&Environment);
 
-	println!("environment\tCargoFeatures\t{}", Features);
+	println!("environment	CargoFeatures	{}", Features);
 
 	let Define = Define(&Environment)?;
 
@@ -76,48 +76,6 @@ fn Show(Environment:&BBTreeMap<String, String>, Prefix:&str) {
 			println!("{}\t{}\t{}", Prefix.to_ascii_lowercase(), Key, Value);
 		}
 	}
-}
-
-/// The Rust features the resolved tiers select.
-fn Features(Environment:&BBTreeMap<String, String>) -> String {
-	let Pairs:[(&str, &str, &str); 12] = [
-		(
-			"TierRemoteProcedureCall",
-			"SharedMemory",
-			"TierRemoteProcedureCallSharedMemory",
-		),
-		("TierHTTPProxy", "Hyper", "TierHTTPProxyHyper"),
-		("TierLogger", "Ring", "TierLoggerRing"),
-		("TierFileSystem", "Layer4", "TierFileSystemLayer4"),
-		("TierFindFiles", "Layer4", "TierFindFilesLayer4"),
-		("TierGlob", "Native", "TierGlobNative"),
-		("TierFileWatcher", "Layer4", "TierFileWatcherLayer4"),
-		("TierSchemeAssets", "Hybrid", "TierSchemeAssetsHybrid"),
-		("TierConfiguration", "Eager", "TierConfigurationEager"),
-		("TierDiagnostics", "Delta", "TierDiagnosticsDelta"),
-		("TierClipboard", "Layer4", "TierClipboardLayer4"),
-		("TierOpenExternal", "Layer4", "TierOpenExternalLayer4"),
-	];
-
-	let mut Out:Vec<&str> = Vec::new();
-
-	for (Key, Value, Feature) in Pairs {
-		if M!(Environment |> Key(Key) |> Map(|Each| Each.as_str()))
-			== Some(Value)
-		{
-			Out.push(Feature);
-		}
-	}
-
-	if M!(Environment
-		|> Key("TierExtensionScan")
-		|> Map(|Each| Each.as_str()))
-		== Some("Parallel")
-	{
-		Out.push("TierExtensionScanParallel");
-	}
-
-	Out.join(",")
 }
 
 /// The Cocoon `define` blob the resolved environment produces.

@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - Declares the modules of one build transaction: `Argument`, `CLI`, `Edit`,
-//!   `Environment`, `Error`, `Export`, `Infer`, `Procedure`, `Substitute`,
-//!   `Fallback`, `Guard`, `Manifest`, `Process`, `Run`, `Target` and `Text`.
+//! - Declares the modules of one build transaction: `Argument`, `CLI`,
+//!   `Derive`, `Edit`, `Environment`, `Error`, `Export`, `Infer`, `Procedure`,
+//!   `Substitute`, `Fallback`, `Guard`, `Manifest`, `Process`, `Run`, `Target`
+//!   and `Text`.
 //! - `MUST` this module declare only those children; each child owns its
 //!   definitions and invariants.
 //!
@@ -18,6 +19,8 @@
 pub mod Argument;
 
 pub mod CLI;
+
+pub mod Derive;
 
 pub mod Edit;
 

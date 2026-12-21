@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Extract` (the table reader and call-site reader)
-//!   and `Project` (the record declarations).
+//! - `Schema index`: declares `Extract` (the table reader, call-site reader and
+//!   route-metadata reader) and `Project` (the record declarations).
 //! - `MUST` the event table be the single authority for the variant-to-wire
 //!   map: `Extract` reads the macro invocation and `Closure` joins call sites
 //!   to the wire names it states.

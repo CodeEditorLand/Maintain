@@ -16,6 +16,8 @@
 //!   functions and `impl` methods for `SkyEvent::Enum::<Variant>.AsStr()`
 //!   calls.
 //! - `MUST` keep the table in declaration order (mechanism: `Vec`).
+//! - `RouteTable::Fn(Text, Path)`: reads the `Route::Alias` and
+//!   `Route::Predicate` constants of the same Rust module as typed rows.
 //! - Refuses a source that does not parse, a table body that does not parse and
 //!   a missing invocation with `Err(Vec<String>)` prefixed with `Path`
 //!   (mechanism: `Result` and `syn`).
@@ -39,6 +41,8 @@
 use syn::parse::{Parse, ParseStream};
 
 use super::Project::{Call, Event, Relay, Route};
+
+pub mod RouteTable;
 
 /// Read the first event table the `Macro` invocation states.
 ///

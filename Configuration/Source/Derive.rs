@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares the projection context `Channel`, `Command`,
-//!   `Editor`, `Diff`, `IPC`, `Registration`, `Run`, `Runtime` and `Track`.
+//!   `Define`, `Editor`, `Diff`, `Handler`, `IPC`, `Registration`, `Run`,
+//!   `Runtime`, `SkyChannel`, `Stub`, `Table` and `Track`.
 //! - `MUST` every projection hand over owned facts that outlive the parse;
 //!   `Editor::Parse` owns the OXC arena for one call.
 //!
@@ -20,9 +21,13 @@ pub mod Channel;
 
 pub mod Command;
 
+pub mod Define;
+
 pub mod Editor;
 
 pub mod Diff;
+
+pub mod Handler;
 
 pub mod IPC;
 
@@ -31,5 +36,11 @@ pub mod Registration;
 pub mod Run;
 
 pub mod Runtime;
+
+pub mod SkyChannel;
+
+pub mod Stub;
+
+pub mod Table;
 
 pub mod Track;

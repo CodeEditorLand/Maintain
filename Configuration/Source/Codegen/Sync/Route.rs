@@ -1,0 +1,107 @@
+//! # Codegen::Sync::Route: the channel route mirror from Derive::Channel
+//!
+//! ## Contract
+//!
+//! - `Fn(LandRoot:&Path) -> Type<Artefact>`: read the `Route::Alias` and
+//!   `Route::Predicate` constants through
+//!   `Derive::Channel::Extract::RouteTable`, render `ChannelRouteMap.ts` and
+//!   return its path and text.
+//! - `MUST` derive the rows from the syntax-aware extractor, never from a regex
+//!   over the file text (mechanism: the one extract call).
+//! - `MUST` refuse empty alias or predicate sets naming the source path
+//!   (mechanism: empty check mapped to `Enum::Manifest`).
+//! - `MUST NOT` write; the caller owns the dry-run and write decision
+//!   (mechanism: returns an `Artefact`).
+//!
+//! ## Limits
+//!
+//! - Does not resolve a channel prefix to a wire; Wind's `ChannelRoute.ts` owns
+//!   that.
+//! - Does not validate the TypeScript beyond `Codegen::Table::Validate`.
+//!
+//! Because: the route metadata is data in one Rust module, so the build can
+//! render the mirror without a human running a generator.
+
+use std::path::Path;
+
+use crate::Runtime::Error::{Enum, Result::Type};
+
+/// The single source of truth for the Wind ↔ Mountain IPC channel registry.
+const Source:&str = "Element/Common/Configuration/Source/IPC/Channel.rs";
+
+/// The generated TypeScript mirror of the channel route metadata.
+const Destination:&str = "Element/Wind/Source/IPC/ChannelRouteMap.ts";
+
+/// Render the channel route metadata mirror as TypeScript.
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` when the source cannot be read or parsed, either
+/// metadata constant is empty, or the rendered TypeScript does not parse.
+pub fn Fn(LandRoot:&Path) -> Type<super::Artefact> {
+	let At = LandRoot.join(Source);
+
+	let Text = super::Read::Fn(&At)?;
+
+	let (Aliases, Predicates) =
+		crate::Derive::Channel::Extract::RouteTable::Fn(&Text, Source)
+			.map_err(|Each| Enum::Manifest(Each.join("; ")))?;
+
+	if Aliases.is_empty() || Predicates.is_empty() {
+		return Err(Enum::Manifest(format!(
+			"{}: no route metadata rows found",
+			At.display()
+		)));
+	}
+
+	let Rendered = Render(&Aliases, &Predicates)?;
+
+	Ok(super::Artefact { Path:LandRoot.join(Destination), Text:Rendered })
+}
+
+/// Render the channel route metadata mirror as TypeScript.
+fn Render(
+	Aliases:&[crate::Derive::Channel::Project::Alias::Struct],
+
+	Predicates:&[crate::Derive::Channel::Project::Predicate::Struct],
+) -> Type<String> {
+	let mut Out = Hosted::Text::Builder::New();
+
+	Out.Line(&Hosted::TS::Comment(&format!(
+		"TS mirror of the `Route` module in {Source} (single source of \
+		 truth; add entries there, never here)."
+	)));
+
+	Out.Line(&Hosted::TS::Blank());
+
+	let AliasMembers:Vec<String> = Aliases
+		.iter()
+		.map(|Each| {
+			Hosted::TS::Property(
+				&Each.Channel,
+				&Hosted::TS::Quote(&Each.Prefix),
+			)
+		})
+		.collect();
+
+	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
+		"ChannelRouteAlias",
+		Some("Readonly<Record<string, string>>"),
+		&Hosted::TS::Object_Spaced(&AliasMembers),
+	)));
+
+	Out.Line(&Hosted::TS::Blank());
+
+	let PrefixItems:Vec<String> =
+		Predicates.iter().map(|Each| Hosted::TS::Quote(&Each.Prefix)).collect();
+
+	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
+		"RoutePredicatePrefixes",
+		Some("readonly string[]"),
+		&Hosted::TS::Array_Spaced(&PrefixItems),
+	)));
+
+	let Rendered = Out.Finish();
+
+	super::super::Table::Validate("ChannelRouteMap", &Rendered)
+}

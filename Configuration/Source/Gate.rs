@@ -559,23 +559,8 @@ fn Codegen_Check() -> Result<(), String> {
 	let LandRoot =
 		crate::Runtime::Root::Fn().map_err(|Each| Each.to_string())?;
 
-	let mut Changed:Vec<&str> = Vec::new();
-
-	for (Name, Operation) in [
-		("Product", crate::Codegen::Verb::Enum::Product),
-		("Identity", crate::Codegen::Verb::Enum::Identity),
-		("Sync", crate::Codegen::Verb::Enum::Sync),
-		("Contract", crate::Codegen::Verb::Enum::Contract),
-		("Tier", crate::Codegen::Verb::Enum::Tier),
-		("SwallowRules", crate::Codegen::Verb::Enum::SwallowRules),
-	] {
-		let One = crate::Codegen::Run::Fn(&LandRoot, Operation, true)
-			.map_err(|Each| format!("{Name}: {Each}"))?;
-
-		if One {
-			Changed.push(Name);
-		}
-	}
+	let Changed = crate::Codegen::All::Fn(&LandRoot, true)
+		.map_err(|Each| Each.to_string())?;
 
 	match Changed.is_empty() {
 		true => Ok(()),

@@ -52,7 +52,7 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
 
 		Verb::Enum::Identity => Identity::Fn(LandRoot, DryRun),
 
-		Verb::Enum::Sync => Sync::Fn(LandRoot, DryRun),
+		Verb::Enum::Sync => Sync::Run::Fn(LandRoot, DryRun),
 
 		Verb::Enum::Contract => Contract::Fn(LandRoot, DryRun),
 
