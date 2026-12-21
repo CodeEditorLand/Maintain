@@ -20,8 +20,9 @@
 //!
 //! ## Limits
 //!
-//! - An absent `Knowledge.redb` emits empty tables rather than failing the
-//!   build.
+//! - R17: an absent `Knowledge.redb` keeps the existing `Generated` tables
+//!   (checked-in generated trees) and prints a note rather than emitting empty
+//!   tables that break the Mountain build.
 //!
 //! Because: one place names the store path and `Generated`, so adding a table
 //! in `Constructive::Emit` is one line and this script does not change.
@@ -38,6 +39,15 @@ pub(super) fn SettleExpandedRegistries(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
+
+	if !Knowledge.is_file() {
+		println!(
+			"note: registry store absent ({}); keeping existing Generated tables",
+			Knowledge.display()
+		);
+
+		return Ok(());
+	}
 
 	let Dir = Generated();
 
@@ -62,6 +72,14 @@ pub(super) fn SettleExpandedRegistries(
 pub(super) fn EmitRouteRegistration(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
+	if !std::path::Path::new("../../Target/Knowledge.redb").is_file() {
+		println!(
+			"note: registry store absent; keeping existing Generated routes"
+		);
+
+		return Ok(());
+	}
+
 	Constructive::Emit::Emit_Route_Registration(
 		Directives,
 		std::path::Path::new("../../Target/Knowledge.redb"),
@@ -81,6 +99,15 @@ pub(super) fn SettleRegistries(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
+
+	if !Knowledge.is_file() {
+		println!(
+			"note: registry store absent ({}); keeping existing Generated tables",
+			Knowledge.display()
+		);
+
+		return Ok(());
+	}
 
 	let Dir = Generated();
 
