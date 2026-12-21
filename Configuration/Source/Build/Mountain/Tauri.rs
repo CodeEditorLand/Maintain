@@ -4,7 +4,16 @@
 //!
 //! - `Configure_Tauri(<Directives>, <Environment>) -> Result<(), Box<dyn
 //!   std::error::Error>>`: mutates the Tauri configuration for the active tier
-//!   scheme, sets the package version, and writes the file back.
+//!   scheme, sets the package version, materializes
+//!   `Sky/Target/Static/Application` from the Rest tree, and writes the file
+//!   back.
+//! - `Materialize_Static_Application()`: ensures
+//!   `Element/Sky/Target/Static/Application/{vs,extensions,extensions.manifest.json,node_modules.asar}`
+//!   exist as links (symlinks on Unix) to the Rest tree before Mountain
+//!   compiles, so the embedded `frontendDist` (`../Sky/Target`) serves
+//!   `/Static/Application/*` instead of falling back to `index.html`. Skips
+//!   when `Sky/Target` does not exist; refuses when the Rest tree is missing
+//!   `out/vs` (names the Rest server producer).
 //! - `Ensure_Extensions_Manifest()`: panics when no Tauri `Host_Entry` places
 //!   `extensions.manifest.json` or when that file is missing.
 //! - `MUST` derive the host adapter (`Tauri` for `FileSystem`, `Tauri-Embed`
@@ -231,6 +240,11 @@ pub(super) fn Configure_Tauri(
 
 	let Rendered = String::from_utf8(Serializer.into_inner())?;
 
+	// R23/R24: make sure the embedded frontendDist carries the workbench tree
+	// before Mountain compiles, even when Sky's CopyVSCodeAssets did not run
+	// (clean Sky/Target or a build that skipped beforeBuildCommand).
+	Materialize_Static_Application()?;
+
 	// R24 ordering: `tauri.conf.json` is watched by the build script, so
 	// rewriting identical bytes would bump its mtime on every build, re-run
 	// the build script and force Cargo to recompile Mountain each time. Write
@@ -241,6 +255,116 @@ pub(super) fn Configure_Tauri(
 	}
 
 	Ok(())
+}
+
+/// Materialize `Sky/Target/Static/Application` from the Rest tree.
+///
+/// Embedded `frontendDist` (`../Sky/Target`) serves `/Static/Application/*`
+/// from the embedded asset map; `Contents/Resources/Static/Application` alone
+/// is never read by `tauri://localhost`. Links let Tauri's embedded walker and
+/// the localhost plugin serve the Rest tree in place. Runs inside the Mountain
+/// build script before compile, so `Sky/Target/Static/Application` exists
+/// before Mountain compiles.
+///
+/// # Errors
+///
+/// Returns an error when the Rest tree is missing `out/vs` (run `Rest server`)
+/// or when a link cannot be created.
+fn Materialize_Static_Application() -> Result<(), Box<dyn std::error::Error>> {
+	// Paths are relative to `Element/Mountain` (the build script cwd).
+	let Target = std::path::Path::new("../Sky/Target");
+
+	if !Target.is_dir() {
+		return Ok(());
+	}
+
+	let Rest = std::path::Path::new("../Rest/Target/Microsoft/VSCode");
+
+	let Vs = Rest.join("out/vs");
+
+	if !Vs.is_dir() {
+		return Err(format!(
+			"Static/Application: Rest tree incomplete at {}: run Rest server \
+			 before building Mountain",
+			Vs.display()
+		)
+		.into());
+	}
+
+	let Application = Target.join("Static/Application");
+
+	std::fs::create_dir_all(&Application)?;
+
+	let Extensions = Rest.join("extensions");
+
+	let Manifest = Rest.join("extensions.manifest.json");
+
+	let Asar = Rest.join("node_modules.asar");
+
+	let Links: [(&std::path::Path, &str); 4] = [
+		(&Vs, "vs"),
+		(&Extensions, "extensions"),
+		(&Manifest, "extensions.manifest.json"),
+		(&Asar, "node_modules.asar"),
+	];
+
+	for (Source, Name) in Links {
+		if !Source.exists() {
+			continue;
+		}
+
+		let Dest = Application.join(Name);
+
+		if let Ok(Metadata) = std::fs::symlink_metadata(&Dest) {
+			if Metadata.is_dir() && !Metadata.file_type().is_symlink() {
+				std::fs::remove_dir_all(&Dest)?;
+			} else {
+				std::fs::remove_file(&Dest)?;
+			}
+		}
+
+		let Absolute = std::fs::canonicalize(Source)?;
+
+		Link_Or_Copy(&Absolute, &Dest)?;
+	}
+
+	Ok(())
+}
+
+/// Links `Dest` to `Source`; copies on platforms without unprivileged symlinks.
+#[cfg(unix)]
+fn Link_Or_Copy(
+	Source:&std::path::Path,
+
+	Dest:&std::path::Path,
+) -> std::io::Result<()> {
+	std::os::unix::fs::symlink(Source, Dest)
+}
+
+/// Windows symlinks need privileges; copy the tree instead.
+#[cfg(not(unix))]
+fn Link_Or_Copy(
+	Source:&std::path::Path,
+
+	Dest:&std::path::Path,
+) -> std::io::Result<()> {
+	fn Copy_Tree(From:&std::path::Path, To:&std::path::Path) -> std::io::Result<()> {
+		if From.is_dir() {
+			std::fs::create_dir_all(To)?;
+
+			for Entry in std::fs::read_dir(From)? {
+				let Entry = Entry?;
+
+				Copy_Tree(&Entry.path(), &To.join(Entry.file_name()))?;
+			}
+
+			Ok(())
+		} else {
+			std::fs::copy(From, To).map(|_| ())
+		}
+	}
+
+	Copy_Tree(Source, Dest)
 }
 
 /// The tauri resource key of a repo-relative source address: Tauri resolves
