@@ -140,7 +140,51 @@ pub fn Fn() -> Vec<Outcome> {
 
 	Out.push(Outcome::New("WaterSelfcheck", Water_Check()));
 
+	Out.push(Outcome::New("WaterEmitCheck", Water_Emit_Check()));
+
 	Out
+}
+
+/// Water's `Emit --Check` (R22): the committed
+/// `Mountain/Configuration/Generated` tree must be what Water's generator would
+/// write (emits to a temp tree and compares; ~410 files).
+fn Water_Emit_Check() -> Result<(), String> {
+	let LandRoot =
+		crate::Runtime::Root::Fn().map_err(|Each| Each.to_string())?;
+
+	let Mountain = LandRoot.join("Element/Mountain");
+
+	let WaterDir = LandRoot.join("Element/Water/Target");
+
+	let Program = Constructive::Binary::Fn("Water", &LandRoot, false);
+
+	let MountainText = Mountain.to_string_lossy().into_owned();
+
+	let WaterText = WaterDir.to_string_lossy().into_owned();
+
+	let Output = std::process::Command::new(&Program)
+		.arg("Emit")
+		.arg("--Mountain")
+		.arg(&MountainText)
+		.arg("--WaterDir")
+		.arg(&WaterText)
+		.arg("--Check")
+		.output()
+		.map_err(|Each| format!("water emit-check failed to start: {Each}"))?;
+
+	if Output.status.success() {
+		return Ok(());
+	}
+
+	let Stdout = String::from_utf8_lossy(&Output.stdout);
+
+	let Stderr = String::from_utf8_lossy(&Output.stderr);
+
+	Err(format!(
+		"water emit-check failed: {} {}",
+		Stdout.trim(),
+		Stderr.trim()
+	))
 }
 
 /// `Water Selfcheck --WaterDir <LandRoot>/Element/Water/Target` (R19/R17):
