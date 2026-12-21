@@ -215,6 +215,14 @@ fn Run(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
 
 	Emit_Route_Features(&mut Directives, &Environment)?;
 
+	// Dev logging is a debug-profile capability: a product/release build has
+	// no `dev_log!` body compiled in at all (feature-gated, not runtime-gated).
+	Directives.Watch_Env("PROFILE");
+
+	if std::env::var("PROFILE").as_deref() == Ok("debug") {
+		Directives.Cfg_Value("feature", "DevLog");
+	}
+
 	Compositional::Environment::Emit_Profile(&mut Directives, &Environment);
 
 	Compositional::Environment::Emit_Telemetry(&mut Directives, &Environment);
