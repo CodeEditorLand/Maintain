@@ -30,6 +30,8 @@
 
 pub mod Channel;
 
+pub mod ChannelEvent;
+
 pub mod Define;
 
 pub mod Discard;

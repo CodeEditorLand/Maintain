@@ -36,6 +36,7 @@ use crate::{
 use super::{
 	Artefact,
 	Channel,
+	ChannelEvent,
 	Define,
 	Discard,
 	Handler,
@@ -64,6 +65,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let ChannelPlan = Channel::Fn(LandRoot)?;
 
+	let ChannelEventPlan = ChannelEvent::Fn(LandRoot, &SkyChannelOutput.Channels)?;
+
 	let RoutePlan = Route::Fn(LandRoot)?;
 
 	let DefinePlan = Define::Fn(LandRoot)?;
@@ -79,6 +82,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let SkyEventEmit = Changed(&SkyEventPlan)?;
 
 	let ChannelEmit = Changed(&ChannelPlan)?;
+
+	let ChannelEventEmit = Changed(&ChannelEventPlan)?;
 
 	let RouteEmit = Changed(&RoutePlan)?;
 
@@ -100,6 +105,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 			Write(&ChannelPlan)?;
 
+			Write(&ChannelEventPlan)?;
+
 			Write(&RoutePlan)?;
 
 			Write(&DefinePlan)?;
@@ -118,6 +125,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let ChannelMirrorChanged = Show::Fn("sync-channel-mirror", &[ChannelEmit]);
 
+	let ChannelEventChanged =
+		Show::Fn("sync-channel-event", &[ChannelEventEmit]);
+
 	let RouteChanged = Show::Fn("sync-channel-route", &[RouteEmit]);
 
 	let DefineChanged = Show::Fn("sync-defines", &[DefineEmit]);
@@ -132,6 +142,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		|| ChannelChanged
 		|| SkyEventChanged
 		|| ChannelMirrorChanged
+		|| ChannelEventChanged
 		|| RouteChanged
 		|| DefineChanged
 		|| StubChanged
