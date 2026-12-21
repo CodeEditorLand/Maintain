@@ -270,7 +270,7 @@ fn Contract(Context:&Context) -> Result<Outcome, String> {
 		.map(|Each| Each.Schemas.clone())
 		|> Default);
 
-	let All_Schemas = M!(Store::Schema::Read(&Context.Knowledge) |> Default);
+	let All_Schemas = M!(crate::Build::Facts::Read(&Context.Knowledge, "schemas", Store::Schema::Read) |> Default);
 
 	let Own:Vec<&Store::Schema::Type> = All_Schemas
 		.iter()
@@ -655,12 +655,12 @@ fn Lower(Context:&Context) -> Result<Outcome, String> {
 /// `Target/Substitute/Wire.rs` and digest it.
 fn Wire(Context:&Context) -> Result<Outcome, String> {
 	let Channels =
-		Store::Channel::Read(&Context.Knowledge).map_err(|Cause| {
+		crate::Build::Facts::Read(&Context.Knowledge, "channels", Store::Channel::Read).map_err(|Cause| {
 			format!("wire refused: channels unreadable: {Cause}")
 		})?;
 
 	let Services =
-		Store::Service::Read(&Context.Knowledge).map_err(|Cause| {
+		crate::Build::Facts::Read(&Context.Knowledge, "services", Store::Service::Read).map_err(|Cause| {
 			format!("wire refused: services unreadable: {Cause}")
 		})?;
 
@@ -701,7 +701,7 @@ fn Wire(Context:&Context) -> Result<Outcome, String> {
 				.unwrap_or(false);
 
 			let Consumers =
-				Store::Consumer::Read(&Context.Knowledge).map_err(|Cause| {
+				crate::Build::Facts::Read(&Context.Knowledge, "consumers", Store::Consumer::Read).map_err(|Cause| {
 					format!("wire refused: consumers unreadable: {Cause}")
 				})?;
 
@@ -949,7 +949,7 @@ pub fn CLI(
 		return Ok(());
 	}
 
-	let Services = Store::Service::Read(&Knowledge).map_err(|Cause| {
+	let Services = crate::Build::Facts::Read(&Knowledge, "services", Store::Service::Read).map_err(|Cause| {
 		crate::Runtime::Error::Enum::Refused(format!(
 			"substitute {Service}: services unreadable: {Cause}"
 		))
@@ -979,7 +979,7 @@ pub fn CLI(
 		.map(|Each| Each.Holes)
 		.unwrap_or(0);
 
-	let Consumers = Store::Consumer::Read(&Knowledge).map_err(|Cause| {
+	let Consumers = crate::Build::Facts::Read(&Knowledge, "consumers", Store::Consumer::Read).map_err(|Cause| {
 		crate::Runtime::Error::Enum::Refused(format!(
 			"substitute {Service}: consumers unreadable: {Cause}"
 		))

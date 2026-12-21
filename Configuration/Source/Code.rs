@@ -176,7 +176,7 @@ pub(crate) fn Abilities() {
 
 /// Read the type schema rows from the store.
 fn Rows(Store:&Path) -> Result<Vec<Store::Schema::Type>, String> {
-	Store::Schema::Read(Store)
+	crate::Build::Facts::Read(Store, "schemas", Store::Schema::Read)
 }
 
 /// Find one schema declaration by exact name.

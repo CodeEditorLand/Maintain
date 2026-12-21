@@ -25,6 +25,8 @@ pub mod Environment;
 
 pub mod Error;
 
+pub mod Facts;
+
 pub mod Export;
 
 pub mod Infer;
