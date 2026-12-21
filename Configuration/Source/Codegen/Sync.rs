@@ -602,12 +602,8 @@ fn ScanStubRows(LandRoot:&Path) -> Type<Vec<(String, String)>> {
 		})
 		.collect();
 
-	if Rows.is_empty() {
-		return Err(Enum::Manifest(format!(
-			"{}: no stub rows found",
-			At.display()
-		)));
-	}
+	// An empty table is the burn-down goal: every channel is served by a
+	// Mountain handler, so the mirror carries no inert rows.
 
 	Ok(Rows)
 }
