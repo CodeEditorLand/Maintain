@@ -23,10 +23,10 @@
 //! - `List` omits profiles whose names start with neither `debug` nor
 //!   `production`, `release` or `web`.
 //!
-//! Implementation detail: `Dispatch`, `Run`, `List`, `Show`, `Validate`,
-//! `Resolve`, `Header`, `Print`, `Alias`, `Dual`, `Relevant`, `Overrides`
-//! and `Execute` are the private steps of the run, called only from this
-//! file.
+//! Implementation detail: `Dispatch`, `Run`, `Relevant` and `Execute` are the
+//! private steps of the run; `List`, `Show`, `Validate`, `Resolve`, `Header`,
+//! `Print`, `Alias`, `Dual` and `Overrides` live in
+//! `Configuration::Profile::CLI`.
 
 use std::{collections::HashMap, path::PathBuf};
 
@@ -91,14 +91,25 @@ fn Dispatch(
 			Run(Argument, Profile, Config, *DryRun)
 		},
 
-		Verb::ListProfiles { Verbose } => List(Config, *Verbose),
+		Verb::ListProfiles { Verbose } => crate::Configuration::Profile::CLI::List(
+			"Land Run System - Available Profiles",
+			Config,
+			*Verbose,
+			" ",
+			" ",
+			false,
+		),
 
-		Verb::ShowProfile { Profile } => Show(Profile, Config),
+		Verb::ShowProfile { Profile } => {
+			crate::Configuration::Profile::CLI::Show(Profile, Config, " ", false, false)
+		},
 
-		Verb::ValidateProfile { Profile } => Validate(Profile, Config),
+		Verb::ValidateProfile { Profile } => {
+			crate::Configuration::Profile::CLI::Validate(Profile, Config, " ", false)
+		},
 
-		Verb::Resolve { Profile, Format } => {
-			Resolve(Profile, Config, Some(Format.to_string()))
+		Verb::Resolve { Profile, Format: _Format } => {
+			crate::Configuration::Profile::CLI::Resolve(Profile, Config, " ", false)
 		},
 	}
 }
@@ -125,14 +136,15 @@ fn Run(
 	}));
 
 	// Print the run header.
-	Header(&Resolved, Entry);
+	crate::Configuration::Profile::CLI::Header("Run", &Resolved, Entry);
 
 	// Resolve the environment with the dual-path merge.
-	let EnvironmentVariables = Dual(
+	let EnvironmentVariables = crate::Configuration::Profile::CLI::Dual(
 		Entry,
 		Config,
 		Argument.MergeEnvironment,
 		&Argument.EnvironmentOverride,
+		Relevant,
 	);
 
 	// Apply the explicit flag overrides.
@@ -146,7 +158,7 @@ fn Run(
 
 	// Print the resolved configuration.
 	if Argument.Verbose || DryRun {
-		Print(&EnvironmentVariables);
+		crate::Configuration::Profile::CLI::Print(&EnvironmentVariables, " ");
 	}
 
 	// A dry run stops here.
