@@ -1,48 +1,50 @@
-/Target/*
+# =============================================================================
+# Git Ignore Configuration for Maintain
+# =============================================================================
 
-!/Target/debug
-!/Target/release
-!/Target/x86_64-pc-windows-msvc
+# Build output
+/Target/
+Cargo.lock
+.turbo/
 
-/Target/debug/*
-/Target/release/*
-/Target/x86_64-pc-windows-msvc/*
+# Rust formatter backup files
+*.rs.bk
 
-!/Target/debug/bundle
-!/Target/debug/bundle/nsis
-!/Target/debug/bundle/msi
-!/Target/debug/bundle/appimage
+# Backup files
+*.backup
 
-!/Target/debug/bundle/nsis/*.exe
-!/Target/debug/bundle/msi/*.msi
-!/Target/debug/bundle/appimage/*.AppImage
-
-!/Target/debug/*.exe
-
-!/Target/release/bundle
-!/Target/release/bundle/nsis
-!/Target/release/bundle/msi
-!/Target/release/bundle/appimage
-
-!/Target/release/bundle/nsis/*.exe
-!/Target/release/bundle/msi/*.msi
-!/Target/release/bundle/appimage/*.AppImage
-
-!/Target/release/*.exe
-
-!/Target/x86_64-pc-windows-msvc/bundle
-!/Target/x86_64-pc-windows-msvc/bundle/nsis
-!/Target/x86_64-pc-windows-msvc/bundle/msi
-!/Target/x86_64-pc-windows-msvc/bundle/appimage
-
-!/Target/x86_64-pc-windows-msvc/bundle/nsis/*.exe
-!/Target/x86_64-pc-windows-msvc/bundle/msi/*.msi
-!/Target/x86_64-pc-windows-msvc/bundle/appimage/*.AppImage
-
-!/Target/x86_64-pc-windows-msvc/*.exe
-
+# Documentation build output (Documentation/Rust cargo target directory)
 Documentation/Rust/debug
 Documentation/Rust/release
 Documentation/Rust/.rustc_info.json
 Documentation/Rust/.rustdoc_fingerprint.json
 Documentation/Rust/CACHEDIR.TAG
+
+# Node.js / TypeScript
+node_modules/
+tsconfig.tsbuildinfo
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# IDE
+.vscode/
+.idea/
+*.iml
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Authored Rust under Configuration/Source/Build/Target/ is source, not build
+# output (protect it from a global Target/ ignore)
+!Configuration/Source/Build/Target/
