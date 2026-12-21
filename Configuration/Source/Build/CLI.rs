@@ -4,11 +4,10 @@
 //!
 //! - `Fn(&Struct, Option<Verb>) -> Type<()>`: loads the configuration (default
 //!   `.vscode/land-config.json`), takes the per-store build lock
-//!   (`Build::Lock`, `Target/Knowledge.build.lock`) for a real build (not a
-//!   dry run or a subcommand), dispatches a subcommand or builds the named
-//!   profile, merges the profile environment, resolves the constraint and
-//!   selection when the profile declares features, and starts the legacy child
-//!   build.
+//!   (`Build::Lock`, `Target/Knowledge.build.lock`) for a real build (not a dry
+//!   run or a subcommand), dispatches a subcommand or builds the named profile,
+//!   merges the profile environment, resolves the constraint and selection when
+//!   the profile declares features, and starts the legacy child build.
 //! - `Execute(&str, &Configuration::Struct, &HashMap<String, String>,
 //!   &[String]) -> Type<()>`: starts the `Maintain` binary with `Legacy --
 //!   <command>` and the resolved environment.
@@ -74,7 +73,8 @@ pub fn Fn(Argument:&Struct, Subcommand:Option<Verb>) -> Type<()> {
 	})?;
 
 	// R15: one real build per store. A second `Maintain Build` is refused here,
-	// naming the lock owner, instead of contending on `Knowledge.redb` mid-ingest.
+	// naming the lock owner, instead of contending on `Knowledge.redb`
+	// mid-ingest.
 	let _BuildLock = match (Subcommand.is_none(), Argument.DryRun) {
 		(true, false) => {
 			let LandRoot = crate::Runtime::Root::Fn()?;

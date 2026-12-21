@@ -14,7 +14,8 @@
 //! ## Limits
 //!
 //! - A crashed build leaves the lock file behind; the refusal names the path so
-//!   it can be removed by hand. Does not test whether the recorded pid is alive.
+//!   it can be removed by hand. Does not test whether the recorded pid is
+//!   alive.
 
 use std::{
 	fs::{File, OpenOptions},
@@ -67,11 +68,13 @@ pub fn Fn(LandRoot:&Path) -> Result<Guard, Enum> {
 			)))
 		},
 
-		Err(Cause) => Err(Enum::Refused(format!(
-			"cannot create the build lock {}: {}",
-			Lock.display(),
-			Cause
-		))),
+		Err(Cause) => {
+			Err(Enum::Refused(format!(
+				"cannot create the build lock {}: {}",
+				Lock.display(),
+				Cause
+			)))
+		},
 	}
 }
 
@@ -83,10 +86,8 @@ mod Test {
 
 	#[test]
 	fn SecondAcquireIsRefusedUntilTheFirstGuardDrops() {
-		let Root = std::env::temp_dir().join(format!(
-			"maintain-build-lock-{}",
-			std::process::id()
-		));
+		let Root = std::env::temp_dir()
+			.join(format!("maintain-build-lock-{}", std::process::id()));
 
 		let _ = std::fs::create_dir_all(Root.join("Target"));
 
