@@ -64,8 +64,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	// that states no version is refused at build time rather than at release
 	// time; an inherited `version.workspace = true` resolves from the
 	// workspace root.
-	let Package_Manifest =
-		std::fs::read_to_string("Cargo.toml")?;
+	let Package_Manifest = std::fs::read_to_string("Cargo.toml")?;
 
 	Compositional::Environment::Manifest_Version(&Package_Manifest)
 		.map_err(|Each| std::io::Error::other(Each))?;

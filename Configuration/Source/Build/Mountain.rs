@@ -83,11 +83,14 @@ fn Emit_Route_Features(
 		return Ok(());
 	}
 
-	let LandRoot = crate::Runtime::Root::Fn()
-		.map_err(|Each| -> Box<dyn std::error::Error> { Each.to_string().into() })?;
+	let LandRoot = crate::Runtime::Root::Fn().map_err(
+		|Each| -> Box<dyn std::error::Error> { Each.to_string().into() },
+	)?;
 
 	let Preset = crate::Build::Route::Preset_Row(&LandRoot, &Preset_Name)
-		.map_err(|Each| -> Box<dyn std::error::Error> { Each.to_string().into() })?
+		.map_err(|Each| -> Box<dyn std::error::Error> {
+			Each.to_string().into()
+		})?
 		.ok_or_else(|| -> Box<dyn std::error::Error> {
 			format!("no route preset `{Preset_Name}` for route features").into()
 		})?;
@@ -110,10 +113,8 @@ fn Emit_Route_Features(
 		Directives.Cfg_Value("feature", "RouteIpc");
 	}
 
-	if matches!(
-		Preset.ExtensionHost.as_str(),
-		"CocoonNode" | "CocoonInProcess"
-	) {
+	if matches!(Preset.ExtensionHost.as_str(), "CocoonNode" | "CocoonInProcess")
+	{
 		Directives.Cfg_Value("feature", "RouteCocoon");
 	}
 
