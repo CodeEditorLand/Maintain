@@ -12,13 +12,12 @@
 //!   json,node_modules.asar,product.json}` and `Sky/Target/Static/node_modules`
 //!   (the `importAMDNodeModule` root: `_VSCODE_FILE_ROOT` +
 //!   `vs/../../node_modules`) exist as real files copied from the Rest tree
-//!   before Mountain compiles, so the embedded `frontendDist`
-//!   (`../Sky/Target`) serves `/Static/Application/*` and
-//!   `/Static/node_modules/*` instead of falling back to `index.html`. No
-//!   symlinks: the bundle is self-contained and a link into another Element's
-//!   `Target` would dangle when that tree is cleaned. Skips when `Sky/Target`
-//!   does not exist; refuses when the Rest tree is missing `out/vs` (names the
-//!   Rest server producer).
+//!   before Mountain compiles, so the embedded `frontendDist` (`../Sky/Target`)
+//!   serves `/Static/Application/*` and `/Static/node_modules/*` instead of
+//!   falling back to `index.html`. No symlinks: the bundle is self-contained
+//!   and a link into another Element's `Target` would dangle when that tree is
+//!   cleaned. Skips when `Sky/Target` does not exist; refuses when the Rest
+//!   tree is missing `out/vs` (names the Rest server producer).
 //! - `Ensure_Extensions_Manifest()`: panics when no Tauri `Host_Entry` places
 //!   `extensions.manifest.json` or when that file is missing.
 //! - `MUST` leave the build-variant shape (`build.frontendDist`,
@@ -315,8 +314,7 @@ fn Copy_Or_Replace(
 	if let (Ok(Src), Ok(Dst)) =
 		(std::fs::metadata(Source), std::fs::metadata(Dest))
 	{
-		if Src.len() == Dst.len()
-			&& Src.modified().ok() == Dst.modified().ok()
+		if Src.len() == Dst.len() && Src.modified().ok() == Dst.modified().ok()
 		{
 			return Ok(());
 		}

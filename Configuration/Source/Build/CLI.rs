@@ -942,8 +942,9 @@ fn Prepare(Environment:&HashMap<String, String>) -> Type<()> {
 
 /// Build Cocoon's bootstrap bundle when the route spawns the Cocoon extension
 /// host (`ExtensionHost` is `CocoonNode` or `CocoonInProcess`), so a fresh
-/// build produces `Element/Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js`
-/// before Tauri packages the `Cocoon/` resources.
+/// build produces
+/// `Element/Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js` before Tauri
+/// packages the `Cocoon/` resources.
 ///
 /// `Compiler` is left out of the child environment: the Cocoon script's
 /// default esbuild path is the one that produces the shipped bundle.
