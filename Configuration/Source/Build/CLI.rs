@@ -12,8 +12,8 @@
 //! - `Build` runs `Codegen::Sync` before `Prepare` (skipped on `--DryRun`) so
 //!   every generated TS mirror is derived by the build itself.
 //! - `Prepare` compiles Wind first (`Compile_Wind`) and keys the `Rest/Tree`
-//!   reuse marker on `Product|Wind_Ipc_Digest` (`Wind_Ipc_Digest`), so the
-//!   Rest tree always bundles the current Wind channel tables.
+//!   reuse marker on `Product|Wind_Ipc_Digest` (`Wind_Ipc_Digest`), so the Rest
+//!   tree always bundles the current Wind channel tables.
 //! - `Execute(&str, &Configuration::Struct, &HashMap<String, String>,
 //!   &[String]) -> Type<()>`: starts the `Maintain` binary with `Legacy --
 //!   <command>` and the resolved environment.
@@ -1000,8 +1000,7 @@ fn Wind_Ipc_Digest(Root:&std::path::Path) -> String {
 
 	let mut Names:Vec<std::ffi::OsString> = std::fs::read_dir(&Ipc)
 		.map(|Each| {
-			Each.filter_map(|Entry| Entry.ok().map(|E| E.file_name()))
-				.collect()
+			Each.filter_map(|Entry| Entry.ok().map(|E| E.file_name())).collect()
 		})
 		.unwrap_or_default();
 

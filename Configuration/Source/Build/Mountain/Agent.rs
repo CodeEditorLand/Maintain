@@ -8,8 +8,8 @@
 //!   shared record `Common::Agent::Directory::Row`, join every row with
 //!   `Common::Agent::Directory` policy and extras, and write
 //!   `Configuration/Source/Generated/AgentDirectories.rs`.
-//! - `Fn(Facts:&Path) -> Result<String, String>`: render that module text;
-//!   every row carries its `Origin` pointer into the upstream source.
+//! - `Fn(At:&Path) -> Result<String, String>`: render that module text; every
+//!   row carries its `Origin` pointer into the upstream source.
 //! - `MUST` keep the upstream paths out of this file: only the fact path and
 //!   the policy selectors are literals (mechanism: the join over `FactRow`).
 //! - `MUST` keep the existing generated file and warn when the fact is absent
@@ -80,12 +80,12 @@ pub(super) fn EmitAgentDirectories(
 /// # Errors
 ///
 /// Returns a message naming the file when it cannot be read or parsed.
-pub(super) fn Fn(Facts:&Path) -> Result<String, String> {
-	let Text = std::fs::read_to_string(Facts)
-		.map_err(|Each| format!("{}: {Each}", Facts.display()))?;
+pub(super) fn Fn(At:&Path) -> Result<String, String> {
+	let Text = std::fs::read_to_string(At)
+		.map_err(|Each| format!("{}: {Each}", At.display()))?;
 
 	let Parsed:Vec<Common::Agent::Directory::Row> = serde_json::from_str(&Text)
-		.map_err(|Each| format!("{}: {Each}", Facts.display()))?;
+		.map_err(|Each| format!("{}: {Each}", At.display()))?;
 
 	let mut Rows:Vec<Row> = Vec::new();
 
