@@ -103,11 +103,10 @@ fn Render(Rows:&[Row::Struct]) -> Type<String> {
 		),
 	);
 
-	let DevAssign =
-		Hosted::TS::Assign(&Target, &Hosted::TS::Call_Function_Lines(
-			"JSON.stringify",
-			&[DevValue],
-		));
+	let DevAssign = Hosted::TS::Assign(
+		&Target,
+		&Hosted::TS::Call_Function_Lines("JSON.stringify", &[DevValue]),
+	);
 
 	let BuildValue = Hosted::TS::Template(
 		&["", "-", ""],
@@ -129,15 +128,22 @@ fn Render(Rows:&[Row::Struct]) -> Type<String> {
 		],
 	);
 
-	let BuildAssign = Hosted::TS::Assign(&Target, &Hosted::TS::Call_Function_Lines(
-		"JSON.stringify",
-		&[BuildValue],
-	));
+	let BuildAssign = Hosted::TS::Assign(
+		&Target,
+		&Hosted::TS::Call_Function_Lines("JSON.stringify", &[BuildValue]),
+	);
 
-	let ElseAssign = Hosted::TS::Assign(&Target, &Hosted::TS::Invoke_Function(
-		"JSON.stringify",
-		&Hosted::TS::Binary("Value", "??", &Hosted::TS::Member("Row", "Default")),
-	));
+	let ElseAssign = Hosted::TS::Assign(
+		&Target,
+		&Hosted::TS::Invoke_Function(
+			"JSON.stringify",
+			&Hosted::TS::Binary(
+				"Value",
+				"??",
+				&Hosted::TS::Member("Row", "Default"),
+			),
+		),
+	);
 
 	let Branch = Hosted::TS::If(
 		&Hosted::TS::Binary(
@@ -162,16 +168,19 @@ fn Render(Rows:&[Row::Struct]) -> Type<String> {
 		&["string".to_string(), "string".to_string()],
 	);
 
-	let EnvType = Hosted::TS::Generic("Readonly", &[Hosted::TS::Generic(
-		"Record",
-		&[
-			"string".to_string(),
-			Hosted::TS::Union(&[
+	let EnvType = Hosted::TS::Generic(
+		"Readonly",
+		&[Hosted::TS::Generic(
+			"Record",
+			&[
 				"string".to_string(),
-				"undefined".to_string(),
-			]),
-		],
-	)]);
+				Hosted::TS::Union(&[
+					"string".to_string(),
+					"undefined".to_string(),
+				]),
+			],
+		)],
+	);
 
 	let Resolve = Hosted::TS::Lines(&[
 		Hosted::TS::Doc(

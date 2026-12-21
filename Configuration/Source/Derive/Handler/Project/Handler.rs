@@ -15,8 +15,8 @@
 //! ## Limits
 //!
 //! - Does not prove the router dispatches the wire name; `Extract::Calls` and
-//!   `Extract::Join` attach wires only when a dispatch arm names the module
-//!   and export.
+//!   `Extract::Join` attach wires only when a dispatch arm names the module and
+//!   export.
 
 use serde::{Deserialize, Serialize};
 

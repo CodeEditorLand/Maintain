@@ -73,67 +73,93 @@ struct Binding {
 const Bindings:&[Binding] = &[
 	Binding {
 		Channel:"configuration",
+
 		Event:"onDidChangeConfiguration",
+
 		Variant:"ConfigurationChanged",
 	},
 	Binding {
 		Channel:"extensions",
+
 		Event:"onDidInstallExtension",
+
 		Variant:"ExtensionsInstalled",
 	},
 	Binding {
 		Channel:"extensions",
+
 		Event:"onDidUninstallExtension",
+
 		Variant:"ExtensionsUninstalled",
 	},
 	Binding {
 		Channel:"lifecycle",
+
 		Event:"onDidChangePhase",
+
 		Variant:"LifecyclePhaseChanged",
 	},
 	Binding {
 		Channel:"lifecycle",
+
 		Event:"onWillShutdown",
+
 		Variant:"LifecycleWillShutdown",
 	},
 	Binding {
 		Channel:"localFilesystem",
+
 		Event:"fileChange",
+
 		Variant:"VFSFileChange",
 	},
 	Binding {
 		Channel:"localPty",
+
 		Event:"onProcessData",
+
 		Variant:"TerminalData",
 	},
 	Binding {
 		Channel:"localPty",
+
 		Event:"onProcessExit",
+
 		Variant:"TerminalExit",
 	},
 	Binding {
 		Channel:"localPty",
+
 		Event:"onProcessReady",
+
 		Variant:"TerminalCreate",
 	},
 	Binding {
 		Channel:"terminal",
+
 		Event:"onTerminalCreate",
+
 		Variant:"TerminalCreate",
 	},
 	Binding {
 		Channel:"terminal",
+
 		Event:"onTerminalData",
+
 		Variant:"TerminalData",
 	},
 	Binding {
 		Channel:"terminal",
+
 		Event:"onTerminalExit",
+
 		Variant:"TerminalExit",
 	},
 	Binding {
 		Channel:"workspaces",
+
 		Event:"onDidChangeWorkspaceFolders",
+
 		Variant:"WorkSpacesChanged",
 	},
 ];
@@ -233,6 +259,7 @@ pub fn Rows(LandRoot:&Path, Emitted:&[ChannelRow::Struct]) -> Type<Vec<Row>> {
 /// TypeScript does not parse.
 pub fn Fn(
 	LandRoot:&Path,
+
 	Emitted:&[ChannelRow::Struct],
 ) -> Type<super::Artefact> {
 	let Rows = Rows(LandRoot, Emitted)?;

@@ -137,10 +137,9 @@ fn Render(Found:&[Channel::Struct]) -> Type<String> {
 	let Names:Vec<String> = match Found.is_empty() {
 		true => vec!["string".to_string()],
 
-		false => Found
-			.iter()
-			.map(|Each| Hosted::TS::Quote(&Each.Name))
-			.collect(),
+		false => {
+			Found.iter().map(|Each| Hosted::TS::Quote(&Each.Name)).collect()
+		},
 	};
 
 	let RowType = Hosted::TS::TypeLiteral(&[
@@ -157,9 +156,7 @@ fn Render(Found:&[Channel::Struct]) -> Type<String> {
 			Hosted::TS::Comment(
 				"Mirror of every `Mountain.emit(\"sky://...\")` call site, plus",
 			),
-			Hosted::TS::Comment(
-				"whether Sky has a listener installed for it.",
-			),
+			Hosted::TS::Comment("whether Sky has a listener installed for it."),
 		]),
 		Hosted::TS::Export(&Hosted::TS::TypeAlias_Lines(
 			"SkyChannelName",

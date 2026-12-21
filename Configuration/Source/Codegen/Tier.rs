@@ -377,10 +377,7 @@ fn Render(Element:&str) -> Type<String> {
 		"Record",
 		&[
 			"string".to_string(),
-			Hosted::TS::Union(&[
-				"string".to_string(),
-				"undefined".to_string(),
-			]),
+			Hosted::TS::Union(&["string".to_string(), "undefined".to_string()]),
 		],
 	);
 
@@ -467,15 +464,17 @@ fn Render(Element:&str) -> Type<String> {
 			None,
 			&Hosted::TS::Index(
 				"EnvMeta",
-				&Hosted::TS::Template(&["Tier", ""], &["Capability".to_string()]),
+				&Hosted::TS::Template(
+					&["Tier", ""],
+					&["Capability".to_string()],
+				),
 			),
 		),
 		Hosted::TS::Blank(),
 		Hosted::TS::If(
 			&NonEmptyString("FromEnv"),
 			&Hosted::TS::Block(&[Hosted::TS::Return(&Hosted::TS::As(
-				"FromEnv",
-				"T",
+				"FromEnv", "T",
 			))]),
 			None,
 		),

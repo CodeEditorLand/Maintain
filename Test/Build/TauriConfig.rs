@@ -4,8 +4,8 @@
 //!
 //! - `GeneratedTauriConfigMatchesTheFact`: every selected row of
 //!   `Element/Rest/Generated/Facts/tauriConfig.json` appears in
-//!   `Element/Mountain/Configuration/Source/Generated/TauriConfig.rs` with
-//!   the same value and `Origin`.
+//!   `Element/Mountain/Configuration/Source/Generated/TauriConfig.rs` with the
+//!   same value and `Origin`.
 //! - `MUST` skip with `NotEvaluated` when the fact is absent (a fresh checkout
 //!   before `Rest Facts`), never fail on absence.
 //!
@@ -53,8 +53,8 @@ fn GeneratedTauriConfigMatchesTheFact() {
 
 	let FactAt = Root.join("Element/Rest/Generated/Facts/tauriConfig.json");
 
-	let GenAt =
-		Root.join("Element/Mountain/Configuration/Source/Generated/TauriConfig.rs");
+	let GenAt = Root
+		.join("Element/Mountain/Configuration/Source/Generated/TauriConfig.rs");
 
 	let Text = match std::fs::read_to_string(&FactAt) {
 		Ok(Text) => Text,

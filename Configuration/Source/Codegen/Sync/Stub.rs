@@ -144,7 +144,11 @@ fn Render(Rows:&[Row::Struct]) -> Type<String> {
 				None,
 			),
 			Hosted::TS::Blank(),
-			Hosted::TS::Const("Out", Some(&RecordType), &Hosted::TS::InlineObject(&[])),
+			Hosted::TS::Const(
+				"Out",
+				Some(&RecordType),
+				&Hosted::TS::InlineObject(&[]),
+			),
 			Hosted::TS::Blank(),
 			Hosted::TS::ForOf(
 				"[Key, Each]",
@@ -167,15 +171,16 @@ fn Render(Rows:&[Row::Struct]) -> Type<String> {
 			"HydrateStub",
 			&[Hosted::TS::Param_Default(
 				"Rows",
-				&Hosted::TS::Generic(
-					"ReadonlyArray",
-					&["StubRow".to_string()],
-				),
+				&Hosted::TS::Generic("ReadonlyArray", &["StubRow".to_string()]),
 				"StubRows",
 			)],
 			Some(&NestedRecord),
 			&Hosted::TS::Block(&[
-				Hosted::TS::Const("Out", Some(&NestedRecord), &Hosted::TS::InlineObject(&[])),
+				Hosted::TS::Const(
+					"Out",
+					Some(&NestedRecord),
+					&Hosted::TS::InlineObject(&[]),
+				),
 				Hosted::TS::Blank(),
 				Hosted::TS::ForOf(
 					"Row",
@@ -214,7 +219,10 @@ fn Render(Rows:&[Row::Struct]) -> Type<String> {
 		)),
 		Hosted::TS::Export(&Hosted::TS::Const(
 			"StubRows",
-			Some(&Hosted::TS::Generic("ReadonlyArray", &["StubRow".to_string()])),
+			Some(&Hosted::TS::Generic(
+				"ReadonlyArray",
+				&["StubRow".to_string()],
+			)),
 			&Hosted::TS::Array(&RowItems),
 		)),
 		Hosted::TS::DocBlock(&[

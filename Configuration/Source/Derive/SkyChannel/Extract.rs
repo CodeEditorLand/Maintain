@@ -2,14 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Rust(Text:&str, Path:&str, Events:&[Event::Struct]) -> Result<Vec<Emit::Struct>, Vec<String>>`:
-//!   parses one Rust module and returns every call whose callee is
-//!   `Emit*`/`emit`/`emit_str` (channel is the first argument) or
-//!   `LogSkyEmit` (channel is the second argument), whose channel resolves to
-//!   a `sky://` wire: a string literal, a `SkyEvent::Enum::<Variant>.AsStr()`
-//!   path resolved through `Events` (optionally wrapped in
-//!   `.to_string()`/`.to_owned()`), or a local `let` binding to one of those,
-//!   in source order.
+//! - `Rust(Text:&str, Path:&str, Events:&[Event::Struct]) ->
+//!   Result<Vec<Emit::Struct>, Vec<String>>`: parses one Rust module and
+//!   returns every call whose callee is `Emit*`/`emit`/`emit_str` (channel is
+//!   the first argument) or `LogSkyEmit` (channel is the second argument),
+//!   whose channel resolves to a `sky://` wire: a string literal, a
+//!   `SkyEvent::Enum::<Variant>.AsStr()` path resolved through `Events`
+//!   (optionally wrapped in `.to_string()`/`.to_owned()`), or a local `let`
+//!   binding to one of those, in source order.
 //! - `TypeScript(Text:&str, Path:&str, Events:&[Event::Struct]) ->
 //!   Result<Vec<Listen::Struct>, Vec<String>>`: parses one TypeScript module
 //!   and returns every `listen`/`Register` call with a `sky://` string literal
@@ -31,8 +31,8 @@
 //!   pointer that emits the channel is invisible.
 //! - `Rust` accepts a method call (`self.emit(...)`) and a free/path call
 //!   (`Host.EmitToRenderer(...)`), not a call whose argument is a named
-//!   constant, a `format!`, or a parameter passed into the function; `LogSkyEmit`
-//!   is the only wrapper whose channel argument is read.
+//!   constant, a `format!`, or a parameter passed into the function;
+//!   `LogSkyEmit` is the only wrapper whose channel argument is read.
 //! - `Rust` resolves `SkyEvent::Enum::<Variant>` only when `Events` carries the
 //!   variant; an unknown variant yields no emit row rather than a guess.
 //! - `Rust` tracks a local `let` binding only inside the block that declares
@@ -66,7 +66,9 @@ use super::Project::{Channel, Emit, Listen};
 /// Returns `Err` when `Text` does not parse.
 pub fn Rust(
 	Text:&str,
+
 	Path:&str,
+
 	Events:&[Event::Struct],
 ) -> Result<Vec<Emit::Struct>, Vec<String>> {
 	let Source = M!(Take_Ok(syn::parse_file(Text), Each, Each, {
@@ -269,7 +271,8 @@ fn Visit_Group(
 }
 
 impl RustCollector<'_> {
-	/// Record one call when its argument at `Index` resolves to a `sky://` wire.
+	/// Record one call when its argument at `Index` resolves to a `sky://`
+	/// wire.
 	fn Record(
 		&mut self,
 
@@ -329,8 +332,7 @@ impl RustCollector<'_> {
 						.find_map(|Each| Each.get(&Segments[0]).cloned());
 				}
 
-				if Segments.len() >= 2
-					&& Segments[Segments.len() - 2] == "Enum"
+				if Segments.len() >= 2 && Segments[Segments.len() - 2] == "Enum"
 				{
 					let Variant = &Segments[Segments.len() - 1];
 

@@ -112,10 +112,13 @@ fn Render(
 		})
 		.collect();
 
-	let MapType = Hosted::TS::Generic("Readonly", &[Hosted::TS::Generic(
-		"Record",
-		&["string".to_string(), "string".to_string()],
-	)]);
+	let MapType = Hosted::TS::Generic(
+		"Readonly",
+		&[Hosted::TS::Generic(
+			"Record",
+			&["string".to_string(), "string".to_string()],
+		)],
+	);
 
 	let Rendered = Hosted::TS::Document(&[
 		Hosted::TS::Comment(&format!(
