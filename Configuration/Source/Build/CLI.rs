@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Struct, Option<Verb>) -> Type<()>`: loads the configuration (default
-//!   `.vscode/land-config.json`), takes the per-store build lock
+//! - `Fn(&Struct, Option<Verb>) -> Type<()>`: loads the optional configuration
+//!   (default `.vscode/land-config.json`; an absent file uses an empty root so
+//!   Route-record profiles still resolve), takes the per-store build lock
 //!   (`Build::Lock`, `Target/Build.lock`) for a real build (not a dry
 //!   run or a subcommand), dispatches a subcommand or builds the named profile,
 //!   merges the profile environment, resolves the constraint and selection when
@@ -68,9 +69,33 @@ pub fn Fn(Argument:&Struct, Subcommand:Option<Verb>) -> Type<()> {
 		.clone()
 		.unwrap_or_else(|| PathBuf::from(".vscode/land-config.json"));
 
-	let Config = Configuration::Load::Fn(&ConfigPath).map_err(|Cause| {
-		Enum::Refused(format!("Failed to load configuration: {}", Cause))
-	})?;
+	let Config = match Configuration::Load::Fn(&ConfigPath) {
+		Ok(Config) => Config,
+
+		Err(_Cause) if Argument.Config.is_none() && !ConfigPath.exists() => {
+			// The Route record is the single source of profiles; a missing
+			// legacy land-config.json is an empty root, not a build refusal.
+			Configuration::Struct {
+				Version:String::new(),
+				Workbench:None,
+				Features:None,
+				Binary:None,
+				Profiles:HashMap::new(),
+				Templates:None,
+				EnvironmentPrefixes:None,
+				BuildCommands:None,
+				EnvironmentVariables:None,
+				CLI:None,
+			}
+		},
+
+		Err(Cause) => {
+			return Err(Enum::Refused(format!(
+				"Failed to load configuration: {}",
+				Cause
+			)));
+		},
+	};
 
 	// R15: one real build per store. A second `Maintain Build` is refused here,
 	// naming the lock owner, instead of contending on `Knowledge.redb`
