@@ -762,33 +762,15 @@ fn Wire(Context:&Context) -> Result<Outcome, String> {
 
 /// The `verify` hook: refresh the derived tables and run the store checks.
 fn Verify(Context:&Context) -> Result<Outcome, String> {
-	crate::Build::Export::Refresh_Store(&Context.Knowledge)?;
-
-	Ok(Outcome {
-		Command:String::from("Store::Check::Run"),
-
-		Digest:Projective::File::Digest_Of("checks=0"),
-
-		Gate:String::from("0 diagnostics"),
-
-		Receipt:String::new(),
-	})
+	crate::Build::Procedure::Verify(&Context.Knowledge)
 }
 
 /// The `settle` hook: digest the settle over the service key.
 fn Settle(Context:&Context) -> Result<Outcome, String> {
-	Ok(Outcome {
-		Command:String::from("Substitute::Settle"),
-
-		Digest:Projective::File::Digest_Of(&format!(
-			"settle|{}",
-			Context.Service
-		)),
-
-		Gate:String::from("Every_Settled_Step_Has_A_Receipt"),
-
-		Receipt:String::new(),
-	})
+	Ok(crate::Build::Procedure::Settle_Outcome(
+		"Substitute::Settle",
+		&Context.Service,
+	))
 }
 
 /// Resolve one substitution hook to its handler, or `None` when the hook is

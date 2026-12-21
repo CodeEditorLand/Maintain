@@ -263,33 +263,15 @@ fn Project(Context:&Context) -> Result<Outcome, String> {
 
 /// The `verify` hook: refresh the derived tables and run the store checks.
 fn Verify(Context:&Context) -> Result<Outcome, String> {
-	crate::Build::Export::Refresh_Store(&Context.Knowledge)?;
-
-	Ok(Outcome {
-		Command:String::from("Store::Check::Run"),
-
-		Digest:Projective::File::Digest_Of("checks=0"),
-
-		Gate:String::from("0 diagnostics"),
-
-		Receipt:String::new(),
-	})
+	crate::Build::Procedure::Verify(&Context.Knowledge)
 }
 
 /// The `settle` hook: digest the settle over the profile and name its gate.
 fn Settle(Context:&Context) -> Result<Outcome, String> {
-	Ok(Outcome {
-		Command:String::from("Infer::Settle"),
-
-		Digest:Projective::File::Digest_Of(&format!(
-			"settle|{}",
-			Context.Profile
-		)),
-
-		Gate:String::from("Every_Settled_Step_Has_A_Receipt"),
-
-		Receipt:String::new(),
-	})
+	Ok(crate::Build::Procedure::Settle_Outcome(
+		"Infer::Settle",
+		&Context.Profile,
+	))
 }
 
 /// Resolve one inference hook to its handler, or `None` when the hook is not

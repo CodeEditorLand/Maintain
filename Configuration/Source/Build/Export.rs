@@ -487,34 +487,16 @@ pub(crate) fn Refresh_Store(Knowledge:&std::path::Path) -> Result<(), String> {
 /// The `verify` hook: refresh the derived tables and run the store checks
 /// through `Refresh_Store`, reporting the zero-diagnostic outcome.
 fn Verify(Context:&Context) -> Result<Outcome, String> {
-	Refresh_Store(&Context.Knowledge)?;
-
-	Ok(Outcome {
-		Command:String::from("Store::Check::Run"),
-
-		Digest:Projective::File::Digest_Of("checks=0"),
-
-		Gate:String::from("0 diagnostics"),
-
-		Receipt:String::new(),
-	})
+	crate::Build::Procedure::Verify(&Context.Knowledge)
 }
 
 /// The `settle` hook: digest the settle over the profile and name its command
 /// and gate.
 fn Settle(Context:&Context) -> Result<Outcome, String> {
-	Ok(Outcome {
-		Command:String::from("Export::Settle"),
-
-		Digest:Projective::File::Digest_Of(&format!(
-			"settle|{}",
-			Context.Profile
-		)),
-
-		Gate:String::from("Every_Settled_Step_Has_A_Receipt"),
-
-		Receipt:String::new(),
-	})
+	Ok(crate::Build::Procedure::Settle_Outcome(
+		"Export::Settle",
+		&Context.Profile,
+	))
 }
 
 /// Resolve one export hook to its handler, or `None` when the hook is not one

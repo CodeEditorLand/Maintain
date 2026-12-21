@@ -49,6 +49,36 @@ pub struct Outcome {
 /// One hook handler: a pure function of the run context.
 pub type Handler<Context> = fn(&Context) -> Result<Outcome, String>;
 
+/// The `verify` hook every procedure shares: refresh the derived tables and
+/// run the store checks, reporting the zero-diagnostic outcome.
+pub fn Verify(Knowledge:&Path) -> Result<Outcome, String> {
+	crate::Build::Export::Refresh_Store(Knowledge)?;
+
+	Ok(Outcome {
+		Command:String::from("Store::Check::Run"),
+
+		Digest:Projective::File::Digest_Of("checks=0"),
+
+		Gate:String::from("0 diagnostics"),
+
+		Receipt:String::new(),
+	})
+}
+
+/// The `settle` hook every procedure shares: digest the settle over `Key` and
+/// name `Command` and its gate.
+pub fn Settle_Outcome(Command:&str, Key:&str) -> Outcome {
+	Outcome {
+		Command:String::from(Command),
+
+		Digest:Projective::File::Digest_Of(&format!("settle|{Key}")),
+
+		Gate:String::from("Every_Settled_Step_Has_A_Receipt"),
+
+		Receipt:String::new(),
+	}
+}
+
 /// The names one procedure settles under: its label, port id, receipt prefix,
 /// short subject and scope phrase.
 pub struct Settle<'a> {
