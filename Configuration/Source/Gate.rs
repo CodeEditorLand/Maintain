@@ -6,7 +6,9 @@
 //! - `Outcome::New(&str, Result<(), String>) -> Self`: build one outcome;
 //!   success sets `Detail` to `"ok"` and failure copies the error text.
 //! - `Fn() -> Vec<Outcome>`: run every shared-model gate and return one named
-//!   outcome per check; `CatalogueCount` requires 48 addresses.
+//!   outcome per check; `CatalogueCount` requires 48 addresses. The final
+//!   gates are `CodegenCheck` (R19) and `WaterSelfcheck` (R19/R17: Water is
+//!   the canonical inference owner and its Selfcheck must pass).
 //! - `Shell::Fn(<LandRoot>) -> Vec<Outcome>`: check the explicit shell
 //!   decisions (allowlisted `.sh` names, bash shebang, `bash` package
 //!   invocations) and return one named outcome per check.
@@ -136,7 +138,79 @@ pub fn Fn() -> Vec<Outcome> {
 
 	Out.push(Outcome::New("CodegenCheck", Codegen_Check()));
 
+	Out.push(Outcome::New("WaterSelfcheck", Water_Check()));
+
 	Out
+}
+
+/// `Water Selfcheck --WaterDir <LandRoot>/Element/Water/Target` (R19/R17):
+/// Water owns canonical inference, so its selfcheck is part of the gate chain
+/// alongside `CodegenCheck`.
+fn Water_Check() -> Result<(), String> {
+	let LandRoot =
+		crate::Runtime::Root::Fn().map_err(|Each| Each.to_string())?;
+
+	let Candidates = [
+		LandRoot.join("Target").join("debug").join("Water"),
+
+		LandRoot
+			.join("Element")
+			.join("Water")
+			.join("Target")
+			.join("debug")
+			.join("Water"),
+	];
+
+	let Binary = Candidates
+		.iter()
+		.find(|Each| Each.is_file())
+		.cloned()
+		.ok_or_else(|| {
+			format!(
+				"Water binary missing; looked in {}",
+				Candidates
+					.iter()
+					.map(|Each| Each.display().to_string())
+					.collect::<Vec<_>>()
+					.join(", ")
+			)
+		})?;
+
+	let WaterDir = LandRoot.join("Element").join("Water").join("Target");
+
+	let Output = std::process::Command::new(&Binary)
+		.arg("Selfcheck")
+		.arg("--WaterDir")
+		.arg(&WaterDir)
+		.output()
+		.map_err(|Each| format!("Water Selfcheck failed to start: {Each}"))?;
+
+	if Output.status.success() {
+		return Ok(());
+	}
+
+	let Stdout = String::from_utf8_lossy(&Output.stdout);
+
+	let Stderr = String::from_utf8_lossy(&Output.stderr);
+
+	let Tail = |Text:&str| {
+		Text.lines()
+			.rev()
+			.take(6)
+			.collect::<Vec<_>>()
+			.into_iter()
+			.rev()
+			.collect::<Vec<_>>()
+			.join(" | ")
+	};
+
+	Err(format!(
+		"Water Selfcheck failed ({}): {}{}{}",
+		Output.status,
+		Tail(&Stdout),
+		if Tail(&Stderr).is_empty() { "" } else { " | stderr: " },
+		Tail(&Stderr)
+	))
 }
 
 /// `Maintain Codegen --Check` for every generator (R19): the committed trees
