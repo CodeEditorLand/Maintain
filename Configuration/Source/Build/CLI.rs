@@ -1816,11 +1816,7 @@ fn TauriConfigOverride(Environment:&HashMap<String, String>) -> Result<String, S
 		false => "Tauri-Embed",
 	};
 
-	let Knowledge = Cwd.join("Target/Knowledge.redb");
-
-	let Hosts = Store::Host::Read(&Knowledge).map_err(|Cause| {
-		format!("TauriConfigOverride: Store::Host::Read: {Cause}")
-	})?;
+	let Hosts = Store::Host::Defaults();
 
 	let HostRow = Hosts.into_iter().find(|Each| Each.Id == Host).ok_or_else(
 		|| format!("TauriConfigOverride: no Host row `{Host}` in Store::Host"),
@@ -1828,9 +1824,7 @@ fn TauriConfigOverride(Environment:&HashMap<String, String>) -> Result<String, S
 
 	let mut Resources = serde_json::Map::new();
 
-	for Entry in Store::Host::Entry::Read(&Knowledge).map_err(|Cause| {
-		format!("TauriConfigOverride: Store::Host::Entry::Read: {Cause}")
-	})? {
+	for Entry in Store::Host::Entry::Defaults() {
 		if Entry.Host != Host || Entry.Mode != "Disk" {
 			continue;
 		}
