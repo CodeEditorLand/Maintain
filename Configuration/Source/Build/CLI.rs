@@ -5,10 +5,10 @@
 //! - `Fn(&Struct, Option<Verb>) -> Type<()>`: loads the optional configuration
 //!   (default `.vscode/land-config.json`; an absent file uses an empty root so
 //!   Route-record profiles still resolve), takes the per-store build lock
-//!   (`Build::Lock`, `Target/Build.lock`) for a real build (not a dry
-//!   run or a subcommand), dispatches a subcommand or builds the named profile,
-//!   merges the profile environment, resolves the constraint and selection when
-//!   the profile declares features, and starts the legacy child build.
+//!   (`Build::Lock`, `Target/Build.lock`) for a real build (not a dry run or a
+//!   subcommand), dispatches a subcommand or builds the named profile, merges
+//!   the profile environment, resolves the constraint and selection when the
+//!   profile declares features, and starts the legacy child build.
 //! - `Execute(&str, &Configuration::Struct, &HashMap<String, String>,
 //!   &[String]) -> Type<()>`: starts the `Maintain` binary with `Legacy --
 //!   <command>` and the resolved environment.
@@ -77,14 +77,23 @@ pub fn Fn(Argument:&Struct, Subcommand:Option<Verb>) -> Type<()> {
 			// legacy land-config.json is an empty root, not a build refusal.
 			Configuration::Struct {
 				Version:String::new(),
+
 				Workbench:None,
+
 				Features:None,
+
 				Binary:None,
+
 				Profiles:HashMap::new(),
+
 				Templates:None,
+
 				EnvironmentPrefixes:None,
+
 				BuildCommands:None,
+
 				EnvironmentVariables:None,
+
 				CLI:None,
 			}
 		},
@@ -223,7 +232,7 @@ fn Build(
 	DryRun:bool,
 ) -> Type<()> {
 	// Resolve the profile name, following an alias when the file has one.
-	let Resolved = Alias(Name, Config);
+	let Resolved = crate::Configuration::Profile::Cli::Alias(Name, Config);
 
 	// Map the profile onto the single Route record
 	// (`Element/Mountain/.../Route.rs`): every configured profile and every
@@ -293,13 +302,14 @@ fn Build(
 	);
 
 	// Apply the explicit flag overrides.
-	let mut EnvironmentVariables = Overrides(
-		EnvironmentVariables,
-		&Argument.Workbench,
-		&Argument.NodeVersion,
-		&Argument.Environment,
-		&Argument.Dependency,
-	);
+	let mut EnvironmentVariables =
+		crate::Configuration::Profile::Cli::Overrides(
+			EnvironmentVariables,
+			&Argument.Workbench,
+			&Argument.NodeVersion,
+			&Argument.Environment,
+			&Argument.Dependency,
+		);
 
 	// The Route record is authoritative for the route keys; profile env keeps
 	// its own keys (Bundle/Clean/Compile/tiers).
@@ -757,7 +767,7 @@ fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
 
 /// Show the details of one profile.
 fn Show(Name:&str, Config:&Configuration::Struct) -> Type<()> {
-	let Resolved = Alias(Name, Config);
+	let Resolved = crate::Configuration::Profile::Cli::Alias(Name, Config);
 
 	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
 		return Err(Enum::Refused(format!(
@@ -902,7 +912,7 @@ fn PrintWorkbench(Found:&crate::Configuration::Workbench::Feature::Struct) {
 
 /// Validate one profile's configuration.
 fn Validate(Name:&str, Config:&Configuration::Struct) -> Type<()> {
-	let Resolved = Alias(Name, Config);
+	let Resolved = crate::Configuration::Profile::Cli::Alias(Name, Config);
 
 	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
 		return Err(Enum::Refused(format!(
@@ -1024,7 +1034,7 @@ fn Resolve(
 
 	_Format:Option<String>,
 ) -> Type<()> {
-	let Resolved = Alias(Name, Config);
+	let Resolved = crate::Configuration::Profile::Cli::Alias(Name, Config);
 
 	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
 		return Err(Enum::Refused(format!(
@@ -1145,25 +1155,6 @@ fn Print(EnvironmentVariables:&HashMap<String, String>) {
 
 		println!("  {:<25} = {}", Key, DisplayValue);
 	}
-}
-
-/// Resolve a profile name, following an alias when the file has one.
-fn Alias(Name:&str, Config:&Configuration::Struct) -> String {
-	match &Config.CLI {
-		Some(CLIConfig) => {
-			match CLIConfig.ProfileAliases.get(Name) {
-				Some(Resolved) => {
-					return Resolved.clone();
-				},
-
-				None => {},
-			}
-		},
-
-		None => {},
-	}
-
-	Name.to_string()
 }
 
 /// The build command a profile kind runs.
@@ -1301,60 +1292,6 @@ fn Relevant(Key:&str) -> bool {
 	)
 }
 
-/// Apply the explicit flag overrides to a resolved environment.
-fn Overrides(
-	mut Environment:HashMap<String, String>,
-
-	Workbench:&Option<String>,
-
-	NodeVersion:&Option<String>,
-
-	EnvironmentName:&Option<String>,
-
-	Dependency:&Option<String>,
-) -> HashMap<String, String> {
-	match Workbench {
-		Some(Chosen) => {
-			// Clear every workbench flag, then set the chosen one.
-			for Name in crate::Run::Environment::Workbench::Names {
-				Environment.remove(*Name);
-			}
-
-			Environment.remove("BrowserProxy");
-
-			Environment.insert(Chosen.clone(), "true".to_string());
-		},
-
-		None => {},
-	}
-
-	match NodeVersion {
-		Some(Version) => {
-			Environment.insert("NODE_VERSION".to_string(), Version.clone());
-		},
-
-		None => {},
-	}
-
-	match EnvironmentName {
-		Some(Value) => {
-			Environment.insert("NODE_ENV".to_string(), Value.clone());
-		},
-
-		None => {},
-	}
-
-	match Dependency {
-		Some(Value) => {
-			Environment.insert("Dependency".to_string(), Value.clone());
-		},
-
-		None => {},
-	}
-
-	Environment
-}
-
 /// Whether a profile builds the node server product instead of the Tauri app.
 ///
 /// The `web-browser` profile is the browser deployment without Tauri
@@ -1476,10 +1413,7 @@ fn Prepare(Environment:&HashMap<String, String>) -> Type<()> {
 	// The Rest tree is a function of the Product gate. Reuse it when the
 	// previous build already produced the same Product; a different Product
 	// (or a missing marker) runs the producer again.
-	let Product = Environment
-		.get("Product")
-		.cloned()
-		.unwrap_or_default();
+	let Product = Environment.get("Product").cloned().unwrap_or_default();
 
 	let Marker = Root.join("Element/Rest/Target/.LandRestProduct");
 
@@ -1519,14 +1453,18 @@ fn Prepare(Environment:&HashMap<String, String>) -> Type<()> {
 	};
 
 	let Outcome = match !crate::Build::Export::Absent(&Knowledge) {
-		true => Store::Junction::Close(&Knowledge, &Need, &Engine)
-			.map(|_| ())
-			.map_err(Enum::Refused),
+		true => {
+			Store::Junction::Close(&Knowledge, &Need, &Engine)
+				.map(|_| ())
+				.map_err(Enum::Refused)
+		},
 
 		// No store yet: there is nothing to verify the tree against, so the
 		// producer runs directly.
-		false => Store::Junction::Producer::Produce(&Engine, Need, &Knowledge)
-			.map_err(Enum::Refused),
+		false => {
+			Store::Junction::Producer::Produce(&Engine, Need, &Knowledge)
+				.map_err(Enum::Refused)
+		},
 	};
 
 	if Outcome.is_ok() {
@@ -1746,7 +1684,9 @@ pub(crate) fn Execute(
 /// environment, or the `Host`/`Host_Entry` store reads fail, or when the
 /// selected host row is absent. The caller refuses the build instead of
 /// silently dropping `--config`.
-fn TauriConfigOverride(Environment:&HashMap<String, String>) -> Result<String, String> {
+fn TauriConfigOverride(
+	Environment:&HashMap<String, String>,
+) -> Result<String, String> {
 	let Cwd = std::env::current_dir().map_err(|Cause| {
 		format!("TauriConfigOverride: no working directory: {Cause}")
 	})?;
@@ -1793,18 +1733,21 @@ fn TauriConfigOverride(Environment:&HashMap<String, String>) -> Result<String, S
 	{
 		true => "Tauri-Server",
 
-		false => match Disk {
-			true => "Tauri",
+		false => {
+			match Disk {
+				true => "Tauri",
 
-			false => "Tauri-Embed",
+				false => "Tauri-Embed",
+			}
 		},
 	};
 
 	let Hosts = Store::Host::Defaults();
 
-	let HostRow = Hosts.into_iter().find(|Each| Each.Id == Host).ok_or_else(
-		|| format!("TauriConfigOverride: no Host row `{Host}` in Store::Host"),
-	)?;
+	let HostRow =
+		Hosts.into_iter().find(|Each| Each.Id == Host).ok_or_else(|| {
+			format!("TauriConfigOverride: no Host row `{Host}` in Store::Host")
+		})?;
 
 	let mut Resources = serde_json::Map::new();
 

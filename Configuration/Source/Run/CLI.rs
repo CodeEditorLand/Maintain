@@ -114,7 +114,7 @@ fn Run(
 	DryRun:bool,
 ) -> Type<()> {
 	// Resolve the profile name, following an alias when the file has one.
-	let Resolved = Alias(Name, Config);
+	let Resolved = crate::Configuration::Profile::Cli::Alias(Name, Config);
 
 	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
 		return Err(Enum::Refused(format!(
@@ -136,7 +136,7 @@ fn Run(
 	);
 
 	// Apply the explicit flag overrides.
-	let EnvironmentVariables = Overrides(
+	let EnvironmentVariables = crate::Configuration::Profile::Cli::Overrides(
 		EnvironmentVariables,
 		&Argument.Workbench,
 		&Argument.NodeVersion,
@@ -306,7 +306,7 @@ fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
 
 /// Show the details of one profile.
 fn Show(Name:&str, Config:&Configuration::Struct) -> Type<()> {
-	let Resolved = Alias(Name, Config);
+	let Resolved = crate::Configuration::Profile::Cli::Alias(Name, Config);
 
 	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
 		return Err(Enum::Refused(format!(
@@ -383,7 +383,7 @@ fn Show(Name:&str, Config:&Configuration::Struct) -> Type<()> {
 
 /// Validate one profile's configuration.
 fn Validate(Name:&str, Config:&Configuration::Struct) -> Type<()> {
-	let Resolved = Alias(Name, Config);
+	let Resolved = crate::Configuration::Profile::Cli::Alias(Name, Config);
 
 	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
 		return Err(Enum::Refused(format!(
@@ -484,7 +484,7 @@ fn Resolve(
 
 	_Format:Option<String>,
 ) -> Type<()> {
-	let Resolved = Alias(Name, Config);
+	let Resolved = crate::Configuration::Profile::Cli::Alias(Name, Config);
 
 	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
 		return Err(Enum::Refused(format!(
@@ -595,25 +595,6 @@ fn Print(EnvironmentVariables:&HashMap<String, String>) {
 	}
 }
 
-/// Resolve a profile name, following an alias when the file has one.
-fn Alias(Name:&str, Config:&Configuration::Struct) -> String {
-	match &Config.CLI {
-		Some(Settings) => {
-			match Settings.ProfileAliases.get(Name) {
-				Some(Resolved) => {
-					return Resolved.clone();
-				},
-
-				None => {},
-			}
-		},
-
-		None => {},
-	}
-
-	Name.to_string()
-}
-
 /// Merge the environment with the dual-path rule.
 fn Dual(
 	Entry:&Profile,
@@ -682,60 +663,6 @@ fn Relevant(Key:&str) -> bool {
 	}
 
 	matches!(Key, "Name" | "Prefix")
-}
-
-/// Apply the explicit flag overrides to a resolved environment.
-fn Overrides(
-	mut Environment:HashMap<String, String>,
-
-	Workbench:&Option<String>,
-
-	NodeVersion:&Option<String>,
-
-	EnvironmentName:&Option<String>,
-
-	Dependency:&Option<String>,
-) -> HashMap<String, String> {
-	match Workbench {
-		Some(Chosen) => {
-			// Clear every workbench flag, then set the chosen one.
-			for Name in crate::Run::Environment::Workbench::Names {
-				Environment.remove(*Name);
-			}
-
-			Environment.remove("BrowserProxy");
-
-			Environment.insert(Chosen.clone(), "true".to_string());
-		},
-
-		None => {},
-	}
-
-	match NodeVersion {
-		Some(Version) => {
-			Environment.insert("NODE_VERSION".to_string(), Version.clone());
-		},
-
-		None => {},
-	}
-
-	match EnvironmentName {
-		Some(Value) => {
-			Environment.insert("NODE_ENV".to_string(), Value.clone());
-		},
-
-		None => {},
-	}
-
-	match Dependency {
-		Some(Value) => {
-			Environment.insert("Dependency".to_string(), Value.clone());
-		},
-
-		None => {},
-	}
-
-	Environment
 }
 
 /// Start the development command with the resolved environment.

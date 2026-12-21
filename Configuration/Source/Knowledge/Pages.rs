@@ -183,9 +183,7 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 			Store.display()
 		);
 
-		return Ok(String::from(
-			"pages	store absent; Sky/Pages not published",
-		));
+		return Ok(String::from("pages	store absent; Sky/Pages not published"));
 	}
 
 	let At = Sky.join("Target");

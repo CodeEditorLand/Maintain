@@ -6,7 +6,8 @@
 //!   `Features`, all optional.
 //! - `MUST` pin the serde keys to the shipped spellings `description`,
 //!   `workbench`, `env` and `features` (mechanism: `#[serde(rename = "...")]`).
-//! - Declares the profile relations `All`, `Environment`, `Feature` and `Get`.
+//! - Declares the profile relations `All`, `Cli`, `Environment`, `Feature` and
+//!   `Get`.
 //!
 //! ## Limits
 //!
@@ -21,6 +22,8 @@ use std::collections::HashMap;
 use serde::Deserialize;
 
 pub mod All;
+
+pub mod Cli;
 
 pub mod Environment;
 

@@ -258,14 +258,9 @@ fn MapsRepresentativeRouteProfiles() {
 
 		let Pairs = Env_Pairs(&Row);
 
-		for Key in [
-			"LandRoute",
-			"LandPreset",
-			"Variant",
-			"Pack",
-			"Boot",
-			"Product",
-		] {
+		for Key in
+			["LandRoute", "LandPreset", "Variant", "Pack", "Boot", "Product"]
+		{
 			assert!(
 				Pairs.iter().any(|(Name, _)| *Name == Key),
 				"{Profile} env carries {Key}"

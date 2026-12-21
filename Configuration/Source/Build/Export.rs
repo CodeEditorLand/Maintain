@@ -143,6 +143,7 @@ fn Compile(Context:&Context) -> Result<Outcome, String> {
 	// Rest server still ran, so report the step with an explicit note.
 	if Absent(&Context.Knowledge) {
 		println!("note: compile store absent; Rest/Tree junction not checked");
+
 		return Ok(Outcome {
 			Command:format!("{} server", Context.Rest),
 
@@ -234,7 +235,9 @@ fn Build(Context:&Context) -> Result<Outcome, String> {
 
 		// R17: no store, no junction to resolve.
 		if Absent(&Context.Knowledge) {
-			println!("note: build store absent; Rest/Tree junction not checked");
+			println!(
+				"note: build store absent; Rest/Tree junction not checked"
+			);
 
 			return Ok(Outcome {
 				Command:String::from("Rest server (web dispersion)"),
@@ -322,9 +325,9 @@ fn Package(Context:&Context) -> Result<Outcome, String> {
 				"Element/Mountain/Target/{Tier}/bundle/macos/Mountain.app"
 			));
 
-			let Workspace = Context.Root.join(format!(
-				"Target/{Tier}/bundle/macos/Mountain.app"
-			));
+			let Workspace = Context
+				.Root
+				.join(format!("Target/{Tier}/bundle/macos/Mountain.app"));
 
 			// `Mountain` is a member of the Land Cargo workspace, so a
 			// workspace `tauri build` writes the bundle under `Land/Target`;

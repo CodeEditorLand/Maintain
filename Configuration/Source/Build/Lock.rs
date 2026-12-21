@@ -3,15 +3,15 @@
 //! ## Contract
 //!
 //! - `Fn(<LandRoot>) -> Result<Guard, Enum>`: opens
-//!   `<LandRoot>/Target/Build.lock`, takes an exclusive advisory lock
-//!   on it (`File::try_lock`) and writes the current pid into the file.
-//! - Refuses when another live build holds the lock: the refusal names the owner
-//!   pid read from the file and the lock path (mechanism:
+//!   `<LandRoot>/Target/Build.lock`, takes an exclusive advisory lock on it
+//!   (`File::try_lock`) and writes the current pid into the file.
+//! - Refuses when another live build holds the lock: the refusal names the
+//!   owner pid read from the file and the lock path (mechanism:
 //!   `TryLockError::WouldBlock` + `Enum::Refused`).
 //! - **Stale lock recovery (R18)**: the lock is the OS advisory lock, released
-//!   by the kernel when the owning process exits (including SIGTERM/SIGKILL), so
-//!   a lock file left behind by a killed build is taken over automatically - the
-//!   file is rewritten with the new pid - and no manual removal is needed.
+//!   by the kernel when the owning process exits (including SIGTERM/SIGKILL),
+//!   so a lock file left behind by a killed build is taken over automatically -
+//!   the file is rewritten with the new pid - and no manual removal is needed.
 //! - **R17**: the lock lives at `Target/Build.lock`, not keyed to
 //!   `Knowledge.redb`; the build path's lock does not depend on the store.
 //! - `Guard` keeps the file open for the build's lifetime and removes the lock
@@ -21,8 +21,8 @@
 //!
 //! - Advisory only: a process that opens the file without `try_lock` (an older
 //!   Maintain binary) does not see the lock; every current build uses `Fn`.
-//! - A build killed between opening the file and writing its pid leaves an empty
-//!   file; the next build takes it over and writes its own pid.
+//! - A build killed between opening the file and writing its pid leaves an
+//!   empty file; the next build takes it over and writes its own pid.
 
 use std::{
 	fs::{File, OpenOptions, TryLockError},
@@ -37,7 +37,8 @@ pub struct Guard {
 	/// The lock file path that this guard owns.
 	Path:PathBuf,
 
-	/// The open file whose advisory lock is held; closing it releases the lock.
+	/// The open file whose advisory lock is held; closing it releases the
+	/// lock.
 	_File:File,
 }
 
@@ -105,16 +106,18 @@ pub fn Fn(LandRoot:&Path) -> Result<Guard, Enum> {
 			)))
 		},
 
-		Err(TryLockError::Error(Cause)) => Err(Enum::Refused(format!(
-			"cannot lock the build lock {}: {}",
-			Lock.display(),
-			Cause
-		))),
+		Err(TryLockError::Error(Cause)) => {
+			Err(Enum::Refused(format!(
+				"cannot lock the build lock {}: {}",
+				Lock.display(),
+				Cause
+			)))
+		},
 	}
 }
 
-/// Reject a second `Fn` call while the first guard is alive, allow one after the
-/// guard drops, and take over a stale lock file left by a dead build.
+/// Reject a second `Fn` call while the first guard is alive, allow one after
+/// the guard drops, and take over a stale lock file left by a dead build.
 #[cfg(test)]
 mod Test {
 	use super::*;
@@ -157,19 +160,14 @@ mod Test {
 
 	#[test]
 	fn StaleLockFileFromADeadBuildIsTakenOver() {
-		let Root = std::env::temp_dir().join(format!(
-			"maintain-build-stale-lock-{}",
-			std::process::id()
-		));
+		let Root = std::env::temp_dir()
+			.join(format!("maintain-build-stale-lock-{}", std::process::id()));
 
 		let _ = std::fs::create_dir_all(Root.join("Target"));
 
 		// A killed build leaves the file behind with its pid, but no live
 		// process holds the advisory lock.
-		let _ = std::fs::write(
-			Root.join("Target/Build.lock"),
-			"999999\n",
-		);
+		let _ = std::fs::write(Root.join("Target/Build.lock"), "999999\n");
 
 		let Taken = Fn(&Root);
 
@@ -180,8 +178,7 @@ mod Test {
 		);
 
 		let Text =
-			std::fs::read_to_string(Root.join("Target/Build.lock"))
-				.unwrap();
+			std::fs::read_to_string(Root.join("Target/Build.lock")).unwrap();
 
 		assert_eq!(Text.trim(), std::process::id().to_string());
 

@@ -638,15 +638,19 @@ fn Lower(Context:&Context) -> Result<Outcome, String> {
 /// `Channel::Reach`; refuse when none does, else render the wiring note into
 /// `Target/Substitute/Wire.rs` and digest it.
 fn Wire(Context:&Context) -> Result<Outcome, String> {
-	let Channels =
-		crate::Build::Facts::Read(&Context.Knowledge, "channels", Store::Channel::Read).map_err(|Cause| {
-			format!("wire refused: channels unreadable: {Cause}")
-		})?;
+	let Channels = crate::Build::Facts::Read(
+		&Context.Knowledge,
+		"channels",
+		Store::Channel::Read,
+	)
+	.map_err(|Cause| format!("wire refused: channels unreadable: {Cause}"))?;
 
-	let Services =
-		crate::Build::Facts::Read(&Context.Knowledge, "services", Store::Service::Read).map_err(|Cause| {
-			format!("wire refused: services unreadable: {Cause}")
-		})?;
+	let Services = crate::Build::Facts::Read(
+		&Context.Knowledge,
+		"services",
+		Store::Service::Read,
+	)
+	.map_err(|Cause| format!("wire refused: services unreadable: {Cause}"))?;
 
 	let Reached:Vec<String> = Store::Channel::Reach(&Channels, &Services)
 		.into_iter()
@@ -684,10 +688,14 @@ fn Wire(Context:&Context) -> Result<Outcome, String> {
 				.map(|Each| Each.Side == "node")
 				.unwrap_or(false);
 
-			let Consumers =
-				crate::Build::Facts::Read(&Context.Knowledge, "consumers", Store::Consumer::Read).map_err(|Cause| {
-					format!("wire refused: consumers unreadable: {Cause}")
-				})?;
+			let Consumers = crate::Build::Facts::Read(
+				&Context.Knowledge,
+				"consumers",
+				Store::Consumer::Read,
+			)
+			.map_err(|Cause| {
+				format!("wire refused: consumers unreadable: {Cause}")
+			})?;
 
 			let Node_Consumers = Consumers
 				.iter()
@@ -858,11 +866,13 @@ pub fn CLI(
 		return Ok(());
 	}
 
-	let Services = crate::Build::Facts::Read(&Knowledge, "services", Store::Service::Read).map_err(|Cause| {
-		crate::Runtime::Error::Enum::Refused(format!(
-			"substitute {Service}: services unreadable: {Cause}"
-		))
-	})?;
+	let Services =
+		crate::Build::Facts::Read(&Knowledge, "services", Store::Service::Read)
+			.map_err(|Cause| {
+				crate::Runtime::Error::Enum::Refused(format!(
+					"substitute {Service}: services unreadable: {Cause}"
+				))
+			})?;
 
 	let Row = M!(Let_Some(
 		Services
@@ -888,7 +898,12 @@ pub fn CLI(
 		.map(|Each| Each.Holes)
 		.unwrap_or(0);
 
-	let Consumers = crate::Build::Facts::Read(&Knowledge, "consumers", Store::Consumer::Read).map_err(|Cause| {
+	let Consumers = crate::Build::Facts::Read(
+		&Knowledge,
+		"consumers",
+		Store::Consumer::Read,
+	)
+	.map_err(|Cause| {
 		crate::Runtime::Error::Enum::Refused(format!(
 			"substitute {Service}: consumers unreadable: {Cause}"
 		))

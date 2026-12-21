@@ -1446,7 +1446,11 @@ pub(crate) fn Dispatch(
 				return Ok(());
 			}
 
-			let Rows = crate::Build::Facts::Read(&Path, "services", Store::Service::Read)?;
+			let Rows = crate::Build::Facts::Read(
+				&Path,
+				"services",
+				Store::Service::Read,
+			)?;
 
 			let Found:Vec<_> =
 				Rows.iter().filter(|Each| Each.Id == Words[1]).collect();
@@ -1479,7 +1483,11 @@ pub(crate) fn Dispatch(
 				return Ok(());
 			}
 
-			let Rows = crate::Build::Facts::Read(&Path, "channels", Store::Channel::Read)?;
+			let Rows = crate::Build::Facts::Read(
+				&Path,
+				"channels",
+				Store::Channel::Read,
+			)?;
 
 			let Found:Vec<_> =
 				Rows.iter().filter(|Each| Each.Id == Words[1]).collect();
@@ -1501,7 +1509,11 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::Console::Commands::Form::Channels => {
-			for Each in crate::Build::Facts::Read(&Path, "channels", Store::Channel::Read)? {
+			for Each in crate::Build::Facts::Read(
+				&Path,
+				"channels",
+				Store::Channel::Read,
+			)? {
 				println!(
 					"{:<32} {:<24} {:<8} {}",
 					Each.Id, Each.Service, Each.Side, Each.Module
@@ -1531,7 +1543,11 @@ pub(crate) fn Dispatch(
 				return Ok(());
 			}
 
-			let Rows = crate::Build::Facts::Read(&Path, "proxies", Store::Proxy::Read)?;
+			let Rows = crate::Build::Facts::Read(
+				&Path,
+				"proxies",
+				Store::Proxy::Read,
+			)?;
 
 			let Found:Vec<_> =
 				Rows.iter().filter(|Each| Each.Id == Words[1]).collect();
@@ -1553,7 +1569,11 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::Console::Commands::Form::Proxies => {
-			let Rows = crate::Build::Facts::Read(&Path, "proxies", Store::Proxy::Read)?;
+			let Rows = crate::Build::Facts::Read(
+				&Path,
+				"proxies",
+				Store::Proxy::Read,
+			)?;
 
 			println!("{} proxy(s)", Rows.len());
 
@@ -1563,7 +1583,11 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::Console::Commands::Form::Schemas => {
-			let Rows = crate::Build::Facts::Read(&Path, "schemas", Store::Schema::Read)?;
+			let Rows = crate::Build::Facts::Read(
+				&Path,
+				"schemas",
+				Store::Schema::Read,
+			)?;
 
 			println!("{} schema record(s)", Rows.len());
 

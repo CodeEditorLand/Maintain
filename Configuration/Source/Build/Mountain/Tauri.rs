@@ -8,12 +8,12 @@
 //!   `Sky/Target/Static/Application` from the Rest tree, and writes the file
 //!   back.
 //! - `Materialize_Static_Application()`: ensures
-//!   `Element/Sky/Target/Static/Application/{vs,extensions,extensions.manifest.json,node_modules.asar}`
-//!   exist as links (symlinks on Unix) to the Rest tree before Mountain
-//!   compiles, so the embedded `frontendDist` (`../Sky/Target`) serves
-//!   `/Static/Application/*` instead of falling back to `index.html`. Skips
-//!   when `Sky/Target` does not exist; refuses when the Rest tree is missing
-//!   `out/vs` (names the Rest server producer).
+//!   `Element/Sky/Target/Static/Application/{vs,extensions,extensions.manifest.
+//!   json,node_modules.asar}` exist as links (symlinks on Unix) to the Rest
+//!   tree before Mountain compiles, so the embedded `frontendDist`
+//!   (`../Sky/Target`) serves `/Static/Application/*` instead of falling back
+//!   to `index.html`. Skips when `Sky/Target` does not exist; refuses when the
+//!   Rest tree is missing `out/vs` (names the Rest server producer).
 //! - `Ensure_Extensions_Manifest()`: panics when no Tauri `Host_Entry` places
 //!   `extensions.manifest.json` or when that file is missing.
 //! - `MUST` derive the host adapter (`Tauri` for `FileSystem`, `Tauri-Embed`
@@ -93,8 +93,8 @@ pub(super) fn Configure_Tauri(
 	//               files; everything else baked into the binary via
 	//               EmbeddedAssets / asset_resolver).
 	//
-	//  FileSystem → frontendDist: "../Sky/Target" (kept, never null: null gave a
-	//               blank window with "asset not found: index.html")
+	//  FileSystem → frontendDist: "../Sky/Target" (kept, never null: null gave
+	// a               blank window with "asset not found: index.html")
 	//               resources: full disk layout (vs/, _astro/, etc.)
 	//               so Contents/Resources/ holds the complete tree and
 	//               the localhost plugin / vscode-file scheme serve
@@ -315,7 +315,7 @@ fn Materialize_Static_Application() -> Result<(), Box<dyn std::error::Error>> {
 	// link the embedded asset resolver falls back to `index.html`.
 	let Product = Rest.join("product.json");
 
-	let Links: [(&std::path::Path, &str); 5] = [
+	let Links:[(&std::path::Path, &str); 5] = [
 		(&Vs, "vs"),
 		(&Extensions, "extensions"),
 		(&Manifest, "extensions.manifest.json"),
@@ -363,7 +363,10 @@ fn Link_Or_Copy(
 
 	Dest:&std::path::Path,
 ) -> std::io::Result<()> {
-	fn Copy_Tree(From:&std::path::Path, To:&std::path::Path) -> std::io::Result<()> {
+	fn Copy_Tree(
+		From:&std::path::Path,
+		To:&std::path::Path,
+	) -> std::io::Result<()> {
 		if From.is_dir() {
 			std::fs::create_dir_all(To)?;
 

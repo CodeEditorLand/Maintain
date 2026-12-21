@@ -37,12 +37,13 @@ pub fn Legacy() -> bool {
 /// generated file cannot be parsed.
 pub fn Read<T>(
 	Store:&Path,
+
 	Name:&str,
+
 	From_Store:fn(&Path) -> Result<Vec<T>, String>,
 ) -> Result<Vec<T>, String>
 where
-	T: serde::de::DeserializeOwned,
-{
+	T: serde::de::DeserializeOwned, {
 	if Legacy() && Store.is_file() {
 		return From_Store(Store);
 	}
@@ -58,13 +59,14 @@ where
 		None => return Ok(Vec::new()),
 	};
 
-	let Path = Root
-		.join("Element/Rest/Generated/Facts")
-		.join(format!("{Name}.json"));
+	let Path =
+		Root.join("Element/Rest/Generated/Facts").join(format!("{Name}.json"));
 
 	match std::fs::read_to_string(&Path) {
-		Ok(Text) => serde_json::from_str(&Text)
-			.map_err(|Cause| format!("fact tree {Name}: {Cause}")),
+		Ok(Text) => {
+			serde_json::from_str(&Text)
+				.map_err(|Cause| format!("fact tree {Name}: {Cause}"))
+		},
 
 		Err(_) => Ok(Vec::new()),
 	}

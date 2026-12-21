@@ -97,9 +97,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	// R17: the store is legacy-only; without it the compiled-in Provider
 	// defaults are the same rows the store is seeded from.
 	let Providers = match crate::Build::Facts::Legacy() && StorePath.is_file() {
-		true => Store::Provider::Read(&StorePath).map_err(|Why| {
-			Enum::Manifest(format!("swallow rules: providers not read: {Why}"))
-		})?,
+		true => {
+			Store::Provider::Read(&StorePath).map_err(|Why| {
+				Enum::Manifest(format!(
+					"swallow rules: providers not read: {Why}"
+				))
+			})?
+		},
 
 		false => Store::Provider::Defaults(),
 	};

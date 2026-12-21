@@ -5,10 +5,11 @@
 //! - `Outcome`: what one hook produced: `Digest`, `Command`, `Gate` and
 //!   `Receipt`.
 //! - `Handler<Context>`: `fn(&Context) -> Result<Outcome, String>`.
-//! - `Run(&[Store::Step::Type], &Context, Handler_For, Name) -> (Vec<Store::Step::Type>,
-//!   Result<(), String>)`: folds the plan through `Store::Procedure::Advance`
-//!   in order, marking `Ran` on `Ok` and `Refused` plus a stop on `Err`; an
-//!   unknown hook is refused as `unknown <Name> hook: <Hook>`.
+//! - `Run(&[Store::Step::Type], &Context, Handler_For, Name) ->
+//!   (Vec<Store::Step::Type>, Result<(), String>)`: folds the plan through
+//!   `Store::Procedure::Advance` in order, marking `Ran` on `Ok` and `Refused`
+//!   plus a stop on `Err`; an unknown hook is refused as `unknown <Name> hook:
+//!   <Hook>`.
 //! - `Finish(&Path, &[Store::Step::Type], Result<(), String>, bool, &Settle)`:
 //!   persists the folded steps and refreshes derived tables when the store is
 //!   present, settles a fully ran plan under `<Receipt_Prefix>-<digest12>`,
@@ -219,9 +220,7 @@ pub fn Finish(
 
 			let Settled = Store::Procedure::Settle(Steps, &Receipt_Id)
 				.map_err(|Cause| {
-					Enum::Refused(format!(
-						"{Name} settle for {Scope}: {Cause}"
-					))
+					Enum::Refused(format!("{Name} settle for {Scope}: {Cause}"))
 				})?;
 
 			let Receipt =
@@ -273,10 +272,7 @@ pub fn Finish(
 		},
 
 		Err(Cause) => {
-			Err(Enum::Refused(format!(
-				"{Name} {}: {Cause}",
-				Settle.Subject
-			)))
+			Err(Enum::Refused(format!("{Name} {}: {Cause}", Settle.Subject)))
 		},
 	}
 }

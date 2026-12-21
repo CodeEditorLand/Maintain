@@ -6,9 +6,9 @@
 //! - `Outcome::New(&str, Result<(), String>) -> Self`: build one outcome;
 //!   success sets `Detail` to `"ok"` and failure copies the error text.
 //! - `Fn() -> Vec<Outcome>`: run every shared-model gate and return one named
-//!   outcome per check; `CatalogueCount` requires 48 addresses. The final
-//!   gates are `CodegenCheck` (R19) and `WaterSelfcheck` (R19/R17: Water is
-//!   the canonical inference owner and its Selfcheck must pass).
+//!   outcome per check; `CatalogueCount` requires 48 addresses. The final gates
+//!   are `CodegenCheck` (R19) and `WaterSelfcheck` (R19/R17: Water is the
+//!   canonical inference owner and its Selfcheck must pass).
 //! - `Shell::Fn(<LandRoot>) -> Vec<Outcome>`: check the explicit shell
 //!   decisions (allowlisted `.sh` names, bash shebang, `bash` package
 //!   invocations) and return one named outcome per check.
@@ -168,8 +168,9 @@ fn Mountain_Source_Generated_Check() -> Result<(), String> {
 
 	let TempDir = Temp.join("Generated");
 
-	std::fs::create_dir_all(&TempDir)
-		.map_err(|Cause| format!("mountain generated gate temp dir: {Cause}"))?;
+	std::fs::create_dir_all(&TempDir).map_err(|Cause| {
+		format!("mountain generated gate temp dir: {Cause}")
+	})?;
 
 	let Facts = LandRoot.join("Element/Rest/Generated/Facts");
 
@@ -179,9 +180,11 @@ fn Mountain_Source_Generated_Check() -> Result<(), String> {
 
 			let Rows:Vec<Store::$Family::Type> =
 				match std::fs::read_to_string(&Path) {
-					Ok(Text) => serde_json::from_str(&Text).map_err(
-						|Cause| format!("fact tree {}: {Cause}", $Name),
-					)?,
+					Ok(Text) => {
+						serde_json::from_str(&Text).map_err(|Cause| {
+							format!("fact tree {}: {Cause}", $Name)
+						})?
+					},
 
 					Err(_) => Vec::new(),
 				};
@@ -201,38 +204,69 @@ fn Mountain_Source_Generated_Check() -> Result<(), String> {
 	}
 
 	Facts_Seed!(Service, "services");
+
 	Facts_Seed!(Consumer, "consumers");
+
 	Facts_Seed!(Channel, "channels");
+
 	Facts_Seed!(Schema, "schemas");
+
 	Facts_Seed!(Proxy, "proxies");
+
 	Facts_Seed!(Condition, "conditions");
+
 	Facts_Seed!(Command, "commands");
+
 	Facts_Seed!(Keybinding, "keybindings");
+
 	Facts_Seed!(ExtensionPoint, "extensionpoints");
+
 	Facts_Seed!(Menu, "menus");
+
 	Facts_Seed!(StateFamily, "statefamilies");
+
 	Facts_Seed!(Event, "events");
+
 	Facts_Seed!(Mined, "mined");
 
 	Default_Seed!(Boundary);
+
 	Default_Seed!(Capability);
+
 	Default_Seed!(Composition);
+
 	Default_Seed!(Selection);
+
 	Default_Seed!(Connection);
+
 	Default_Seed!(Freeze);
+
 	Default_Seed!(Lock);
+
 	Default_Seed!(View);
+
 	Default_Seed!(Concept);
+
 	Default_Seed!(Column);
+
 	Default_Seed!(Filter);
+
 	Default_Seed!(Listener);
+
 	Default_Seed!(Index);
+
 	Default_Seed!(Hook);
+
 	Default_Seed!(Requirement);
+
 	Default_Seed!(Host);
+
 	Default_Seed!(Terminal);
+
 	Default_Seed!(Rail);
+
 	Default_Seed!(Subscription);
+
 	Default_Seed!(Extension);
 
 	Store::Host::Entry::Write(&TempStore, &Store::Host::Entry::Defaults())
@@ -242,7 +276,9 @@ fn Mountain_Source_Generated_Check() -> Result<(), String> {
 	// (Rails, Views, Boundaries, Connections, ...) are derived from the facts
 	// rows exactly as the legacy store build derived them.
 	Default_Seed!(Reducer);
+
 	Default_Seed!(Constraint);
+
 	Default_Seed!(Check);
 
 	Store::Reducer::Run(&TempStore, "Cascade::Run")
@@ -362,11 +398,13 @@ fn Mountain_Source_Generated_Check() -> Result<(), String> {
 	match Diff.is_empty() {
 		true => Ok(()),
 
-		false => Err(format!(
-			"Mountain Source/Generated differs from the facts-tree emit ({}): {}",
-			Diff.len(),
-			Diff.join(", ")
-		)),
+		false => {
+			Err(format!(
+				"Mountain Source/Generated differs from the facts-tree emit ({}): {}",
+				Diff.len(),
+				Diff.join(", ")
+			))
+		},
 	}
 }
 
@@ -374,7 +412,9 @@ fn Mountain_Source_Generated_Check() -> Result<(), String> {
 /// the file bytes.
 fn Gate_Files(
 	Root:&std::path::Path,
+
 	Dir:&std::path::Path,
+
 	Each:&mut impl FnMut(String, Vec<u8>),
 ) -> Result<(), String> {
 	let Entries = match std::fs::read_dir(Dir) {
@@ -396,11 +436,8 @@ fn Gate_Files(
 			continue;
 		}
 
-		let Relative = At
-			.strip_prefix(Root)
-			.unwrap_or(&At)
-			.to_string_lossy()
-			.into_owned();
+		let Relative =
+			At.strip_prefix(Root).unwrap_or(&At).to_string_lossy().into_owned();
 
 		if let Ok(Bytes) = std::fs::read(&At) {
 			Each(Relative, Bytes);
@@ -445,11 +482,7 @@ fn Water_Emit_Check() -> Result<(), String> {
 
 	let Stderr = String::from_utf8_lossy(&Output.stderr);
 
-	Err(format!(
-		"water emit-check failed: {} {}",
-		Stdout.trim(),
-		Stderr.trim()
-	))
+	Err(format!("water emit-check failed: {} {}", Stdout.trim(), Stderr.trim()))
 }
 
 /// `Water Selfcheck --WaterDir <LandRoot>/Element/Water/Target` (R19/R17):
@@ -461,7 +494,6 @@ fn Water_Check() -> Result<(), String> {
 
 	let Candidates = [
 		LandRoot.join("Target").join("debug").join("Water"),
-
 		LandRoot
 			.join("Element")
 			.join("Water")
@@ -470,20 +502,19 @@ fn Water_Check() -> Result<(), String> {
 			.join("Water"),
 	];
 
-	let Binary = Candidates
-		.iter()
-		.find(|Each| Each.is_file())
-		.cloned()
-		.ok_or_else(|| {
-			format!(
-				"Water binary missing; looked in {}",
-				Candidates
-					.iter()
-					.map(|Each| Each.display().to_string())
-					.collect::<Vec<_>>()
-					.join(", ")
-			)
-		})?;
+	let Binary =
+		Candidates.iter().find(|Each| Each.is_file()).cloned().ok_or_else(
+			|| {
+				format!(
+					"Water binary missing; looked in {}",
+					Candidates
+						.iter()
+						.map(|Each| Each.display().to_string())
+						.collect::<Vec<_>>()
+						.join(", ")
+				)
+			},
+		)?;
 
 	let WaterDir = LandRoot.join("Element").join("Water").join("Target");
 
@@ -549,10 +580,12 @@ fn Codegen_Check() -> Result<(), String> {
 	match Changed.is_empty() {
 		true => Ok(()),
 
-		false => Err(format!(
-			"codegen tree differs from the generator: {}",
-			Changed.join(", ")
-		)),
+		false => {
+			Err(format!(
+				"codegen tree differs from the generator: {}",
+				Changed.join(", ")
+			))
+		},
 	}
 }
 
