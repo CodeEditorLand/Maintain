@@ -45,6 +45,7 @@ Query = ["dep:salsa", "dep:Intake"]
 [dependencies]
 # --- Workspace crates ---
 Composite = { workspace = true }
+Common = { workspace = true }
 Compositional = { workspace = true }
 Connective = { workspace = true }
 # The shared Console capability: telemetry pipe below every Element; only the

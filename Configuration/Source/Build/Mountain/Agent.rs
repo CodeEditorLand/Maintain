@@ -4,8 +4,9 @@
 //!
 //! - `EmitAgentDirectories(&mut Build) -> Result<(), Box<dyn
 //!   std::error::Error>>`: read `../Rest/Generated/Facts/promptLocations.json`
-//!   (Rest's compile-time reflection of `promptFileLocations.ts`), join every
-//!   row with `Common::Agent::Directory` policy and extras, and write
+//!   (Rest's compile-time reflection of `promptFileLocations.ts`) into the one
+//!   shared record `Common::Agent::Directory::Row`, join every row with
+//!   `Common::Agent::Directory` policy and extras, and write
 //!   `Configuration/Source/Generated/AgentDirectories.rs`.
 //! - `Fn(Facts:&Path) -> Result<String, String>`: render that module text;
 //!   every row carries its `Origin` pointer into the upstream source.
@@ -28,29 +29,6 @@ const Facts:&str = "../Rest/Generated/Facts/promptLocations.json";
 
 /// The generated file in `Generated()`.
 const File:&str = "AgentDirectories.rs";
-
-/// One row of Rest's `promptLocations` fact.
-#[derive(serde::Deserialize)]
-#[allow(dead_code)]
-struct FactRow {
-	/// The upstream declaring array, or `Folder` for a constant.
-	Family:String,
-
-	/// The upstream symbol (`Array[index]` or the constant name).
-	Name:String,
-
-	/// The resolved upstream path.
-	Path:String,
-
-	/// The upstream `PromptFileSource` member, or empty.
-	Source:String,
-
-	/// The upstream `PromptsStorage` member, or empty.
-	Storage:String,
-
-	/// The upstream `<file>:<line>` pointer.
-	Origin:String,
-}
 
 /// One row of the generated module.
 struct Row {
@@ -106,7 +84,7 @@ pub(super) fn Fn(Facts:&Path) -> Result<String, String> {
 	let Text = std::fs::read_to_string(Facts)
 		.map_err(|Each| format!("{}: {Each}", Facts.display()))?;
 
-	let Parsed:Vec<FactRow> = serde_json::from_str(&Text)
+	let Parsed:Vec<Common::Agent::Directory::Row> = serde_json::from_str(&Text)
 		.map_err(|Each| format!("{}: {Each}", Facts.display()))?;
 
 	let mut Rows:Vec<Row> = Vec::new();
