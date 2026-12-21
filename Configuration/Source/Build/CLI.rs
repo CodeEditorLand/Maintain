@@ -1112,7 +1112,8 @@ fn TauriConfigOverride(
 		|> Or_Else(|| M!(Resolved |> Key("Product") |> Clone))
 		|> Default);
 
-	let mut Merged:bbtree::unsync::BBTreeMap<String, String> = Default::default();
+	let mut Merged:bbtree::unsync::BBTreeMap<String, String> =
+		Default::default();
 
 	let _ = Merged.insert(String::from("TierSchemeAssets"), TierSchemeAssets);
 
@@ -1150,17 +1151,23 @@ fn TauriConfigOverride(
 /// `--config` deep-merges with the file, so a resource map left by a previous
 /// variant would otherwise survive the merge and ship beside this variant's
 /// tree.
-fn Apply_Tauri_Config(Environment:&HashMap<String, String>) -> Result<(), String> {
-	let Cwd = std::env::current_dir()
-		.map_err(|Cause| format!("TauriConfig: no working directory: {Cause}"))?;
+fn Apply_Tauri_Config(
+	Environment:&HashMap<String, String>,
+) -> Result<(), String> {
+	let Cwd = std::env::current_dir().map_err(|Cause| {
+		format!("TauriConfig: no working directory: {Cause}")
+	})?;
 
 	let File = Cwd.join("Element/Mountain/tauri.conf.json");
 
-	let Content = std::fs::read_to_string(&File)
-		.map_err(|Cause| format!("TauriConfig: read {}: {Cause}", File.display()))?;
+	let Content = std::fs::read_to_string(&File).map_err(|Cause| {
+		format!("TauriConfig: read {}: {Cause}", File.display())
+	})?;
 
-	let mut Value:serde_json::Value = serde_json::from_str(&Content)
-		.map_err(|Cause| format!("TauriConfig: parse {}: {Cause}", File.display()))?;
+	let mut Value:serde_json::Value =
+		serde_json::from_str(&Content).map_err(|Cause| {
+			format!("TauriConfig: parse {}: {Cause}", File.display())
+		})?;
 
 	let Override:serde_json::Value =
 		serde_json::from_str(&TauriConfigOverride(Environment)?)
@@ -1182,9 +1189,11 @@ fn Apply_Tauri_Config(Environment:&HashMap<String, String>) -> Result<(), String
 	let Rendered = Tabular::JSON::Tabbed(&Value)
 		.map_err(|Cause| format!("TauriConfig: render: {Cause}"))?;
 
-	if std::fs::read_to_string(&File).ok().as_deref() != Some(Rendered.as_str()) {
-		std::fs::write(&File, Rendered)
-			.map_err(|Cause| format!("TauriConfig: write {}: {Cause}", File.display()))?;
+	if std::fs::read_to_string(&File).ok().as_deref() != Some(Rendered.as_str())
+	{
+		std::fs::write(&File, Rendered).map_err(|Cause| {
+			format!("TauriConfig: write {}: {Cause}", File.display())
+		})?;
 	}
 
 	Ok(())
