@@ -7,9 +7,9 @@
 //!   plus the sentinel hydrator) and return its path and text.
 //! - `MUST` sort the rows by `Channel` so the mirror is independent of
 //!   declaration order (mechanism: `sort_by`).
-//! - `MUST` render through the sibling `ChannelStubMap.ts` template compiled
-//!   by `Compile::Template!`, substituting `__SOURCE__` and `__ROWS__`
-//!   (mechanism: one `Hosted::Template::Apply` call).
+//! - `MUST` render through the sibling `ChannelStubMap.ts` template compiled by
+//!   `Compile::Template!`, substituting `__SOURCE__` and `__ROWS__` (mechanism:
+//!   one `Hosted::Template::Apply` call).
 //! - `MUST` derive the rows from the syntax-aware extractor, never from a regex
 //!   over the file text (mechanism: the one extract call).
 //! - `MUST` accept an empty table: every channel served by a Mountain handler
@@ -40,9 +40,8 @@ const Destination:&str = "Element/Wind/Source/IPC/ChannelStubMap.ts";
 const _Template_Source:&str = include_str!("ChannelStubMap.ts");
 
 /// Compiled `ChannelStubMap.ts` template (Rest, build time).
-const Template:&str = Compile::Template!(
-	"Configuration/Source/Codegen/Sync/ChannelStubMap.ts"
-);
+const Template:&str =
+	Compile::Template!("Configuration/Source/Codegen/Sync/ChannelStubMap.ts");
 
 /// Render the channel stub mirror (rows + sentinel-hydrating loader).
 ///
@@ -84,10 +83,10 @@ fn Render(Rows:&[Row::Struct]) -> Type<String> {
 
 	let Rows_Text = Hosted::Template::Items(&RowItems, "\t");
 
-	let Rendered = Hosted::Template::Apply(Template, &[
-		("__SOURCE__", Source),
-		("__ROWS__", &Rows_Text),
-	]);
+	let Rendered = Hosted::Template::Apply(
+		Template,
+		&[("__SOURCE__", Source), ("__ROWS__", &Rows_Text)],
+	);
 
 	super::super::Table::Validate("ChannelStubMap", &Rendered)
 }

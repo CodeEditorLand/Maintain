@@ -36,7 +36,8 @@ const Producer:&str = "Maintain Codegen Tier";
 const _Template_Source:&str = include_str!("Tier.ts");
 
 /// Compiled `Tier.ts` template (Rest, build time).
-const Template:&str = Compile::Template!("Configuration/Source/Codegen/Tier.ts");
+const Template:&str =
+	Compile::Template!("Configuration/Source/Codegen/Tier.ts");
 
 /// One tier-gated capability: the property name, its allowed values and the
 /// default (which must be one of the values).
@@ -373,8 +374,11 @@ fn Render(Element:&str) -> Type<String> {
 	let Aliases:Vec<String> = Capabilities
 		.iter()
 		.map(|Each| {
-			let Values:Vec<String> =
-				Each.Values.iter().map(|Value| Hosted::TS::Quote(Value)).collect();
+			let Values:Vec<String> = Each
+				.Values
+				.iter()
+				.map(|Value| Hosted::TS::Quote(Value))
+				.collect();
 
 			Hosted::TS::Export(&Hosted::TS::TypeAlias(
 				&format!("Tier{}Value", Each.Name),
@@ -404,12 +408,13 @@ fn Render(Element:&str) -> Type<String> {
 
 	let Aliases_Text = Aliases.join("\n\n");
 
-	let Tier_Text = Hosted::TS::As(&Hosted::TS::Object_Spaced(&TierMembers), "const");
+	let Tier_Text =
+		Hosted::TS::As(&Hosted::TS::Object_Spaced(&TierMembers), "const");
 
-	let Rendered = Hosted::Template::Apply(Template, &[
-		("__ALIASES__", &Aliases_Text),
-		("__TIER__", &Tier_Text),
-	]);
+	let Rendered = Hosted::Template::Apply(
+		Template,
+		&[("__ALIASES__", &Aliases_Text), ("__TIER__", &Tier_Text)],
+	);
 
 	super::Table::Validate("Tier", &Rendered)
 }

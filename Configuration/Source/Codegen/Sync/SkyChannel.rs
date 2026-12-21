@@ -13,8 +13,8 @@
 //! - `MUST` every channel name come from parsed syntax or the event table,
 //!   never from a regex over the file text (mechanism: the two extract calls).
 //! - `MUST` render through the sibling `SkyChannels.ts` template compiled by
-//!   `Compile::Template!`, substituting `__NAMES__`, `__ROWS__` and
-//!   `__COUNT__` (mechanism: one `Hosted::Template::Apply` call).
+//!   `Compile::Template!`, substituting `__NAMES__`, `__ROWS__` and `__COUNT__`
+//!   (mechanism: one `Hosted::Template::Apply` call).
 //! - `MUST` fail on an unreadable file (mechanism: `Read::Fn`).
 //! - `MUST NOT` write; the caller owns the dry-run and write decision
 //!   (mechanism: returns an `Artefact`).
@@ -162,11 +162,14 @@ fn Render(Found:&[Channel::Struct]) -> Type<String> {
 
 	let Rows_Text = Hosted::TS::As(&Text, "const");
 
-	let Rendered = Hosted::Template::Apply(Template, &[
-		("__NAMES__", &Names_Text),
-		("__ROWS__", &Rows_Text),
-		("__COUNT__", &Hosted::TS::Number(Found.len())),
-	]);
+	let Rendered = Hosted::Template::Apply(
+		Template,
+		&[
+			("__NAMES__", &Names_Text),
+			("__ROWS__", &Rows_Text),
+			("__COUNT__", &Hosted::TS::Number(Found.len())),
+		],
+	);
 
 	super::super::Table::Validate("SkyChannels", &Rendered)
 }

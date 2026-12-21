@@ -12,8 +12,8 @@
 //! - `MUST` refuse an empty table naming the source path (mechanism: empty
 //!   check mapped to `Enum::Manifest`).
 //! - `MUST` render through the sibling `Defines.ts` template compiled by
-//!   `Compile::Template!`, substituting `__SOURCE__` and `__ROWS__`
-//!   (mechanism: one `Hosted::Template::Apply` call).
+//!   `Compile::Template!`, substituting `__SOURCE__` and `__ROWS__` (mechanism:
+//!   one `Hosted::Template::Apply` call).
 //! - `MUST NOT` write; the caller owns the dry-run and write decision
 //!   (mechanism: returns an `Artefact`).
 //!
@@ -96,10 +96,10 @@ fn Render(Rows:&[Row::Struct]) -> Type<String> {
 
 	let Rows_Text = Hosted::Template::Items(&RowItems, "\t");
 
-	let Rendered = Hosted::Template::Apply(Template, &[
-		("__SOURCE__", Source),
-		("__ROWS__", &Rows_Text),
-	]);
+	let Rendered = Hosted::Template::Apply(
+		Template,
+		&[("__SOURCE__", Source), ("__ROWS__", &Rows_Text)],
+	);
 
 	super::super::Table::Validate("Defines", &Rendered)
 }

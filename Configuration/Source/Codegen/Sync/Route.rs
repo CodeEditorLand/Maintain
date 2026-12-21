@@ -43,9 +43,8 @@ const Destination:&str = "Element/Wind/Source/IPC/ChannelRouteMap.ts";
 const _Template_Source:&str = include_str!("ChannelRouteMap.ts");
 
 /// Compiled `ChannelRouteMap.ts` template (Rest, build time).
-const Template:&str = Compile::Template!(
-	"Configuration/Source/Codegen/Sync/ChannelRouteMap.ts"
-);
+const Template:&str =
+	Compile::Template!("Configuration/Source/Codegen/Sync/ChannelRouteMap.ts");
 
 /// Render the channel route metadata mirror as TypeScript.
 ///
@@ -130,12 +129,15 @@ fn Render(
 
 	let Tier_Text = Hosted::TS::Object_Spaced(&TierMembers);
 
-	let Rendered = Hosted::Template::Apply(Template, &[
-		("__SOURCE__", Source),
-		("__ALIAS__", &Alias_Text),
-		("__PREFIXES__", &Prefix_Text),
-		("__TIER__", &Tier_Text),
-	]);
+	let Rendered = Hosted::Template::Apply(
+		Template,
+		&[
+			("__SOURCE__", Source),
+			("__ALIAS__", &Alias_Text),
+			("__PREFIXES__", &Prefix_Text),
+			("__TIER__", &Tier_Text),
+		],
+	);
 
 	super::super::Table::Validate("ChannelRouteMap", &Rendered)
 }

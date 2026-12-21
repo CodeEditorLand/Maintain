@@ -283,3 +283,7 @@ path = "Test/Knowledge/Track.rs"
 [[test]]
 name = "Variant"
 path = "Test/Build/Variant.rs"
+
+[[test]]
+name = "ExtractorEnvironment"
+path = "Test/Knowledge/ExtractorEnvironment.rs"

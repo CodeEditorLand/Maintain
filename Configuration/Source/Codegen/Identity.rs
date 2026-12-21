@@ -45,9 +45,8 @@ const Producer:&str = "Maintain Codegen Identity";
 const _Template_Source:&str = include_str!("ProductIdentity.ts");
 
 /// Compiled `ProductIdentity.ts` template (Rest, build time).
-const Template:&str = Compile::Template!(
-	"Configuration/Source/Codegen/ProductIdentity.ts"
-);
+const Template:&str =
+	Compile::Template!("Configuration/Source/Codegen/ProductIdentity.ts");
 
 /// The typed identity constants a product document yields.
 #[derive(Debug, Clone)]
@@ -350,8 +349,10 @@ fn Render(Identity:&Struct) -> Type<String> {
 
 	let Constants_Text = Blocks.join("\n\n");
 
-	let Rendered =
-		Hosted::Template::Apply(Template, &[("__CONSTANTS__", &Constants_Text)]);
+	let Rendered = Hosted::Template::Apply(
+		Template,
+		&[("__CONSTANTS__", &Constants_Text)],
+	);
 
 	super::Table::Validate("Identity", &Rendered)
 }
