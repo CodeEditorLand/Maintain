@@ -421,7 +421,7 @@ fn Build(
 
 			let Knowledge = Root.join("Target/Knowledge.redb");
 
-			if Knowledge.is_file() {
+			if !crate::Build::Export::Absent(&Knowledge) {
 				Store::Constraint::Write(&Knowledge, &[Row.clone()]).map_err(
 					|Cause| {
 						Enum::Refused(format!(
@@ -532,7 +532,7 @@ fn Build(
 			// Persist the folded steps when the store exists: a `Ran` row for
 			// each hook that succeeded and a `Refused` row for the hook that
 			// stopped the fold.
-			if Knowledge.is_file() {
+			if !crate::Build::Export::Absent(&Knowledge) {
 				Store::Step::Write(&Knowledge, &Steps).map_err(|Cause| {
 					Enum::Refused(format!(
 						"export steps for profile {Resolved}: {Cause}"
@@ -575,7 +575,7 @@ fn Build(
 						},
 					)?;
 
-					if Knowledge.is_file() {
+					if !crate::Build::Export::Absent(&Knowledge) {
 						Store::Step::Write(&Knowledge, &Settled).map_err(
 							|Cause| {
 								Enum::Refused(format!(
@@ -1473,7 +1473,7 @@ fn Server(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 		Program,
 	};
 
-	match Knowledge.is_file() {
+	match !crate::Build::Export::Absent(&Knowledge) {
 		true => {
 			Store::Junction::Close(&Knowledge, &Need, &Engine).map_err(
 				|Cause| {
@@ -1526,7 +1526,7 @@ fn Prepare(Environment:&HashMap<String, String>) -> Type<()> {
 
 	let Need = Store::Poll::Need { From:"Rest", Kind:"Tree", Variant:"" };
 
-	if Knowledge.is_file() {
+	if !crate::Build::Export::Absent(&Knowledge) {
 		let One = Store::Junction::Fn(&Knowledge, &Need).map_err(|Cause| {
 			Enum::Refused(format!("poll Rest/Tree: {Cause}"))
 		})?;
@@ -1546,7 +1546,7 @@ fn Prepare(Environment:&HashMap<String, String>) -> Type<()> {
 		Program:Constructive::Binary::Fn("Rest", &Root, Release),
 	};
 
-	match Knowledge.is_file() {
+	match !crate::Build::Export::Absent(&Knowledge) {
 		true => {
 			Store::Junction::Close(&Knowledge, &Need, &Engine)
 				.map_err(Enum::Refused)?;

@@ -181,7 +181,7 @@ fn Fallback(Store:&Path) -> Result<usize, String> {
 pub fn Fn(Store:&Path) -> Result<usize, String> {
 	// R17: with `Knowledge.redb` absent the declared placements are applied
 	// from the compiled-in defaults without opening or creating the store.
-	if !Store.is_file() {
+	if crate::Build::Export::Absent(Store) {
 		let Rows = Store::Placement::Defaults();
 
 		let (Placed, _Touched) = Apply(&Rows)?;

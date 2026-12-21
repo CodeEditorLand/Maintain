@@ -83,7 +83,7 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 	// R17: with `Knowledge.redb` absent there is no Rest/Tree publication to
 	// read or poll; the Sky build still runs and the publish step below is an
 	// explicit no-op with a note.
-	let Increment = match Store.is_file() {
+	let Increment = match !crate::Build::Export::Absent(Store) {
 		true => {
 			let One = Retry(|| {
 				crate::Knowledge::Ask::One(Store, "Rest", "Tree")
@@ -177,7 +177,7 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 	}
 
 	// R17: no store, no publication to record.
-	if !Store.is_file() {
+	if crate::Build::Export::Absent(Store) {
 		println!(
 			"pages	store absent ({}); Sky/Pages not published",
 			Store.display()

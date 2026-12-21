@@ -157,9 +157,8 @@ fn Compile(Context:&Context) -> Result<Outcome, String> {
 
 	// R17: with `Knowledge.redb` absent there is no junction to resolve; the
 	// Rest server still ran, so report the step with an explicit note.
-	if !Context.Knowledge.is_file() {
+	if Absent(&Context.Knowledge) {
 		println!("note: compile store absent; Rest/Tree junction not checked");
-
 		return Ok(Outcome {
 			Command:format!("{} server", Context.Rest),
 
@@ -198,7 +197,7 @@ fn Compile(Context:&Context) -> Result<Outcome, String> {
 /// The `stage` hook: resolve the `Rest/Tree` junction against the store.
 fn Stage(Context:&Context) -> Result<Outcome, String> {
 	// R17: no store, no junction to resolve.
-	if !Context.Knowledge.is_file() {
+	if Absent(&Context.Knowledge) {
 		println!("note: stage store absent; Rest/Tree junction not checked");
 
 		return Ok(Outcome {
@@ -250,7 +249,7 @@ fn Build(Context:&Context) -> Result<Outcome, String> {
 			.unwrap_or("");
 
 		// R17: no store, no junction to resolve.
-		if !Context.Knowledge.is_file() {
+		if Absent(&Context.Knowledge) {
 			println!("note: build store absent; Rest/Tree junction not checked");
 
 			return Ok(Outcome {
@@ -401,6 +400,18 @@ fn Retry<T>(Op:impl Fn() -> Result<T, String>) -> Result<T, String> {
 	}
 }
 
+/// Whether the store is absent or unseeded (no `Composition` rows yet).
+///
+/// An empty `Knowledge.redb` that another process created but never seeded is
+/// treated like an absent store by the build: opening its reducer cascade would
+/// fail with `no Active constraint row`, so the R17 store-less path applies.
+pub(crate) fn Absent(Knowledge:&std::path::Path) -> bool {
+	!Knowledge.is_file()
+		|| Store::Composition::Read(Knowledge)
+			.map(|Rows| Rows.is_empty())
+			.unwrap_or(true)
+}
+
 /// Refresh the derived tables (`Cascade::Run`, `Key::Collect`,
 /// `Boundary::Derive` and write) when the knowledge store exists; `Ok(())`
 /// when the store is current.
@@ -416,7 +427,7 @@ fn Retry<T>(Op:impl Fn() -> Result<T, String>) -> Result<T, String> {
 pub(crate) fn Refresh_Derived(
 	Knowledge:&std::path::Path,
 ) -> Result<(), String> {
-	if !Knowledge.is_file() {
+	if Absent(Knowledge) {
 		return Ok(());
 	}
 
@@ -460,7 +471,7 @@ pub(crate) fn Refresh_Derived(
 pub(crate) fn Refresh_Store(Knowledge:&std::path::Path) -> Result<(), String> {
 	Refresh_Derived(Knowledge)?;
 
-	let Diagnostics = match Knowledge.is_file() {
+	let Diagnostics = match !Absent(Knowledge) {
 		true => Store::Check::Run(Knowledge)?,
 
 		false => Vec::new(),
