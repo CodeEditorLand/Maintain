@@ -35,22 +35,13 @@ const File:&str = "Constants.rs";
 const Selected:&[(&str, &str)] = &[
 	("MANAGED_SETTINGS_MACOS_FILE_PATH", "ManagedSettingsMacOS"),
 	("MANAGED_SETTINGS_LINUX_FILE_PATH", "ManagedSettingsLinux"),
-	(
-		"MANAGED_SETTINGS_WINDOWS_DIR",
-		"ManagedSettingsWindowsVendor",
-	),
+	("MANAGED_SETTINGS_WINDOWS_DIR", "ManagedSettingsWindowsVendor"),
 	("FOLDER_CONFIG_FOLDER_NAME", "FolderConfigFolderName"),
 	("FOLDER_SETTINGS_NAME", "FolderSettingsName"),
 	("FOLDER_SETTINGS_PATH", "FolderSettingsPath"),
 	("EXTENSIONS_CONFIG", "ExtensionsConfig"),
-	(
-		"DISABLED_EXTENSIONS_STORAGE_PATH",
-		"DisabledExtensionsStoragePath",
-	),
-	(
-		"ENABLED_EXTENSIONS_STORAGE_PATH",
-		"EnabledExtensionsStoragePath",
-	),
+	("DISABLED_EXTENSIONS_STORAGE_PATH", "DisabledExtensionsStoragePath"),
+	("ENABLED_EXTENSIONS_STORAGE_PATH", "EnabledExtensionsStoragePath"),
 ];
 
 /// The upstream symbol whose basename names the managed-settings file.
@@ -147,11 +138,8 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 
 	let PathRow = Find(&Parsed, ManagedSettingsPathSymbol, At)?;
 
-	let FileName = PathRow
-		.Value
-		.rsplit(['/', '\\'])
-		.next()
-		.unwrap_or(&PathRow.Value);
+	let FileName =
+		PathRow.Value.rsplit(['/', '\\']).next().unwrap_or(&PathRow.Value);
 
 	Out.Line(&Hosted::Rust::Blank());
 
@@ -169,9 +157,12 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 }
 
 /// Find one selected symbol in the parsed fact rows.
-fn Find<'a>(Parsed:&'a [Row], Symbol:&str, At:&Path) -> Result<&'a Row, String> {
-	Parsed
-		.iter()
-		.find(|Each| Each.Name == Symbol)
-		.ok_or_else(|| format!("{}: {Symbol} is not in the constants fact", At.display()))
+fn Find<'a>(
+	Parsed:&'a [Row],
+	Symbol:&str,
+	At:&Path,
+) -> Result<&'a Row, String> {
+	Parsed.iter().find(|Each| Each.Name == Symbol).ok_or_else(|| {
+		format!("{}: {Symbol} is not in the constants fact", At.display())
+	})
 }
