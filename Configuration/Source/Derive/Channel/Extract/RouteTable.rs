@@ -70,8 +70,8 @@ fn Const<'a>(Items:&'a [syn::Item], Name:&str) -> Option<&'a syn::Expr> {
 	Items.iter().find_map(|Item| {
 		match Item {
 			syn::Item::Const(Value) if Value.ident == Name => {
-			Some(Value.expr.as_ref())
-		},
+				Some(Value.expr.as_ref())
+			},
 
 			_ => None,
 		}

@@ -210,6 +210,7 @@ impl RustCollector {
 	/// Record one call when its first argument is a `sky://` string literal.
 	fn Record(
 		&mut self,
+
 		Arguments:&syn::punctuated::Punctuated<syn::Expr, syn::Token![,]>,
 	) {
 		let Wire = match FirstString(Arguments) {

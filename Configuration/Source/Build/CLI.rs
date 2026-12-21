@@ -878,7 +878,9 @@ fn Prepare(Environment:&HashMap<String, String>) -> Type<()> {
 	let WindDirectory = Root.join("Element/Wind");
 
 	let WindPath = match std::env::var("PATH") {
-		Ok(Current) => format!("{}/node_modules/.bin:{Current}", WindDirectory.display()),
+		Ok(Current) => {
+			format!("{}/node_modules/.bin:{Current}", WindDirectory.display())
+		},
 
 		Err(_) => format!("{}/node_modules/.bin", WindDirectory.display()),
 	};
@@ -887,13 +889,13 @@ fn Prepare(Environment:&HashMap<String, String>) -> Type<()> {
 		.arg("Source/prepublishOnly.sh")
 		.current_dir(&WindDirectory)
 		.envs(
-			Environment
-				.iter()
-				.map(|(Key, Value)| (Key.clone(), Value.clone())),
+			Environment.iter().map(|(Key, Value)| (Key.clone(), Value.clone())),
 		)
 		.env("PATH", WindPath)
 		.status()
-		.map_err(|Cause| Enum::Command(format!("wind prepublishOnly: {Cause}")))?;
+		.map_err(|Cause| {
+			Enum::Command(format!("wind prepublishOnly: {Cause}"))
+		})?;
 
 	if !WindStatus.success() {
 		return Err(Enum::Refused(format!(
