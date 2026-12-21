@@ -210,25 +210,33 @@ fn Dispatch(
 			Build(Argument, Profile, Config, *DryRun)
 		},
 
-		Verb::ListProfiles { Verbose } => crate::Configuration::Profile::CLI::List(
-			"Land Build System - Available Profiles",
-			Config,
-			*Verbose,
-			"  ",
-			"    ",
-			true,
-		),
+		Verb::ListProfiles { Verbose } => {
+			crate::Configuration::Profile::CLI::List(
+				"Land Build System - Available Profiles",
+				Config,
+				*Verbose,
+				"  ",
+				"    ",
+				true,
+			)
+		},
 
 		Verb::ShowProfile { Profile } => {
-			crate::Configuration::Profile::CLI::Show(Profile, Config, "  ", true, true)
+			crate::Configuration::Profile::CLI::Show(
+				Profile, Config, "  ", true, true,
+			)
 		},
 
 		Verb::ValidateProfile { Profile } => {
-			crate::Configuration::Profile::CLI::Validate(Profile, Config, "  ", true)
+			crate::Configuration::Profile::CLI::Validate(
+				Profile, Config, "  ", true,
+			)
 		},
 
 		Verb::Resolve { Profile, Format: _Format } => {
-			crate::Configuration::Profile::CLI::Resolve(Profile, Config, "  ", true)
+			crate::Configuration::Profile::CLI::Resolve(
+				Profile, Config, "  ", true,
+			)
 		},
 	}
 }
@@ -902,7 +910,8 @@ pub(crate) fn Execute(
 	BuildArgs:&[String],
 ) -> Type<()> {
 	// The command this profile kind runs.
-	let BuildCommand = crate::Configuration::Profile::CLI::Command(Name, Config);
+	let BuildCommand =
+		crate::Configuration::Profile::CLI::Command(Name, Config);
 
 	// Whether the command is a debug build.
 	let IsDebug = BuildCommand.to_lowercase().contains("--debug");

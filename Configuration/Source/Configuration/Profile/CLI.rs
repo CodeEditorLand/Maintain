@@ -261,15 +261,17 @@ pub fn List(
 		.collect();
 
 	let mut BundlerProfiles:Vec<_> = match Bundlers {
-		true => Config
-			.Profiles
-			.iter()
-			.filter(|(Key, _)| {
-				Key.contains("bundler")
-					|| Key.contains("swc")
-					|| Key.contains("oxc")
-			})
-			.collect(),
+		true => {
+			Config
+				.Profiles
+				.iter()
+				.filter(|(Key, _)| {
+					Key.contains("bundler")
+						|| Key.contains("swc")
+						|| Key.contains("oxc")
+				})
+				.collect()
+		},
 
 		false => Vec::new(),
 	};
@@ -388,7 +390,11 @@ pub fn List(
 					println!("\nProfile Aliases:");
 
 					for (AliasName, Target) in &CLIConfig.ProfileAliases {
-						println!("{Indent}{:<10} -> {}", AliasName.cyan(), Target);
+						println!(
+							"{Indent}{:<10} -> {}",
+							AliasName.cyan(),
+							Target
+						);
 					}
 				},
 			}
@@ -519,7 +525,9 @@ pub fn Show(
 }
 
 /// Print the feature set of one workbench.
-pub fn Print_Workbench(Found:&crate::Configuration::Workbench::Feature::Struct) {
+pub fn Print_Workbench(
+	Found:&crate::Configuration::Workbench::Feature::Struct,
+) {
 	match &Found.Coverage {
 		Some(Coverage) => {
 			println!("  Coverage: {}", Coverage);
@@ -714,7 +722,9 @@ pub fn Resolve(
 	// maps.
 	if Route {
 		match crate::Runtime::Root::Fn().ok().and_then(|LandRoot| {
-			crate::Build::Route::For_Profile(&LandRoot, &Resolved).ok().flatten()
+			crate::Build::Route::For_Profile(&LandRoot, &Resolved)
+				.ok()
+				.flatten()
 		}) {
 			Some(Row) => {
 				println!("Route: {}\n", crate::Build::Route::Summary(&Row))

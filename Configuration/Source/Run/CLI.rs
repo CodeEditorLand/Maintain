@@ -91,25 +91,33 @@ fn Dispatch(
 			Run(Argument, Profile, Config, *DryRun)
 		},
 
-		Verb::ListProfiles { Verbose } => crate::Configuration::Profile::CLI::List(
-			"Land Run System - Available Profiles",
-			Config,
-			*Verbose,
-			" ",
-			" ",
-			false,
-		),
+		Verb::ListProfiles { Verbose } => {
+			crate::Configuration::Profile::CLI::List(
+				"Land Run System - Available Profiles",
+				Config,
+				*Verbose,
+				" ",
+				" ",
+				false,
+			)
+		},
 
 		Verb::ShowProfile { Profile } => {
-			crate::Configuration::Profile::CLI::Show(Profile, Config, " ", false, false)
+			crate::Configuration::Profile::CLI::Show(
+				Profile, Config, " ", false, false,
+			)
 		},
 
 		Verb::ValidateProfile { Profile } => {
-			crate::Configuration::Profile::CLI::Validate(Profile, Config, " ", false)
+			crate::Configuration::Profile::CLI::Validate(
+				Profile, Config, " ", false,
+			)
 		},
 
 		Verb::Resolve { Profile, Format: _Format } => {
-			crate::Configuration::Profile::CLI::Resolve(Profile, Config, " ", false)
+			crate::Configuration::Profile::CLI::Resolve(
+				Profile, Config, " ", false,
+			)
 		},
 	}
 }
