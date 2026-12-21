@@ -63,6 +63,14 @@ pub(super) fn EmitEditorModel(
 
 	Directives.Watch(&Knowledge.to_string_lossy());
 
+	if !crate::Build::Facts::Legacy() {
+		println!(
+			"cargo:warning=store legacy disabled; reusing existing EditorModel.rs"
+		);
+
+		return Ok(());
+	}
+
 	let Plans = match Store::Plan::Read(Knowledge) {
 		Ok(Plans) => Plans,
 
@@ -179,6 +187,12 @@ pub(super) fn EmitTrackModel(
 /// Returns an error naming the waiting artefacts when a claim is not ready;
 /// an absent store skips the check.
 pub(super) fn VerifyClaims() -> Result<(), Box<dyn std::error::Error>> {
+	if !crate::Build::Facts::Legacy() {
+		println!("cargo:warning=store legacy disabled; claim check skipped");
+
+		return Ok(());
+	}
+
 	Constructive::Emit::Verify_Claims(std::path::Path::new(
 		"../../Target/Knowledge.redb",
 	))

@@ -406,6 +406,13 @@ fn Retry<T>(Op:impl Fn() -> Result<T, String>) -> Result<T, String> {
 /// treated like an absent store by the build: opening its reducer cascade would
 /// fail with `no Active constraint row`, so the R17 store-less path applies.
 pub(crate) fn Absent(Knowledge:&std::path::Path) -> bool {
+	// R17: the store is legacy-only. Unless `LAND_STORE_LEGACY=1` the build
+	// treats the store path as absent and uses the generated trees instead;
+	// the store stays read-only/legacy.
+	if !crate::Build::Facts::Legacy() {
+		return true;
+	}
+
 	!Knowledge.is_file()
 		|| Store::Composition::Read(Knowledge)
 			.map(|Rows| Rows.is_empty())

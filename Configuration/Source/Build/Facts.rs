@@ -20,8 +20,16 @@
 
 use std::path::Path;
 
-/// Read a fact table from the store when it exists, else from Rest's
-/// generated `Element/Rest/Generated/Facts/<Name>.json` tree.
+/// Whether the legacy store path is explicitly enabled (`LAND_STORE_LEGACY=1`).
+/// R17: by default the build reads the generated trees only; the store stays
+/// read-only/legacy unless this is set.
+pub fn Legacy() -> bool {
+	std::env::var("LAND_STORE_LEGACY").is_ok_and(|Value| Value == "1")
+}
+
+/// Read a fact table from the store when the legacy store path is enabled and
+/// the store exists, else from Rest's generated
+/// `Element/Rest/Generated/Facts/<Name>.json` tree.
 ///
 /// # Errors
 ///
@@ -35,7 +43,7 @@ pub fn Read<T>(
 where
 	T: serde::de::DeserializeOwned,
 {
-	if Store.is_file() {
+	if Legacy() && Store.is_file() {
 		return From_Store(Store);
 	}
 
