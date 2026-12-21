@@ -70,9 +70,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 			URL:format!("{Repository}/{Name}"),
 		};
 
-		let Card = Registry::Render(Name, &Model).map_err(Enum::Refused)?;
-
-		Cards.push(((*Name).to_string(), Card));
+		Cards.push((
+			(*Name).to_string(),
+			Registry::Render(Name, &Model).map_err(Enum::Refused)?,
+		));
 	}
 
 	let Text = Eliminate::Emit::Form(
@@ -82,15 +83,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 	)
 	.map_err(|Each| Enum::Refused(Each.to_string()))?;
 
-	let Existing = match std::fs::read_to_string(&Target) {
+	let Changed = match match std::fs::read_to_string(&Target) {
 		Ok(Each) => Some(Each),
 
 		Err(Cause) if Cause.kind() == std::io::ErrorKind::NotFound => None,
 
 		Err(Cause) => return Err(Enum::IO(Cause)),
-	};
-
-	let Changed = match Existing {
+	} {
 		Some(Each) => Each != Text,
 
 		None => true,
@@ -124,56 +123,58 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 		},
 	}
 
-	let NPMrcChanged = match Out.is_some() {
-		true => false,
+	Ok(Changed
+		|| (match Out.is_some() {
+			true => false,
 
-		false => {
-			let Each = crate::Template::NPMrc::Write(LandRoot, DryRun)
-				.map_err(Enum::Refused)?;
+			false => {
+				let Each = crate::Template::NPMrc::Write(LandRoot, DryRun)
+					.map_err(Enum::Refused)?;
 
-			Report::Detail(
-				Word::Note,
-				&["npmrc", if Each { "projected" } else { "unchanged" }],
-			);
+				Report::Detail(
+					Word::Note,
+					&["npmrc", if Each { "projected" } else { "unchanged" }],
+				);
 
-			Each
-		},
-	};
+				Each
+			},
+		})
+		|| (match Out.is_some() {
+			true => false,
 
-	let CargoConfigChanged = match Out.is_some() {
-		true => false,
+			false => {
+				let Each =
+					crate::Template::CargoConfig::Write(LandRoot, DryRun)
+						.map_err(Enum::Refused)?;
 
-		false => {
-			let Each = crate::Template::CargoConfig::Write(LandRoot, DryRun)
-				.map_err(Enum::Refused)?;
+				Report::Detail(
+					Word::Note,
+					&[
+						"cargo-config",
+						if Each { "projected" } else { "unchanged" },
+					],
+				);
 
-			Report::Detail(
-				Word::Note,
-				&["cargo-config", if Each { "projected" } else { "unchanged" }],
-			);
+				Each
+			},
+		})
+		|| (match Out.is_some() {
+			true => false,
 
-			Each
-		},
-	};
+			false => {
+				let Each =
+					crate::Template::TsconfigCheck::Write(LandRoot, DryRun)
+						.map_err(Enum::Refused)?;
 
-	let TsconfigCheckChanged = match Out.is_some() {
-		true => false,
+				Report::Detail(
+					Word::Note,
+					&[
+						"tsconfig-check",
+						if Each { "projected" } else { "unchanged" },
+					],
+				);
 
-		false => {
-			let Each = crate::Template::TsconfigCheck::Write(LandRoot, DryRun)
-				.map_err(Enum::Refused)?;
-
-			Report::Detail(
-				Word::Note,
-				&[
-					"tsconfig-check",
-					if Each { "projected" } else { "unchanged" },
-				],
-			);
-
-			Each
-		},
-	};
-
-	Ok(Changed || NPMrcChanged || CargoConfigChanged || TsconfigCheckChanged)
+				Each
+			},
+		}))
 }

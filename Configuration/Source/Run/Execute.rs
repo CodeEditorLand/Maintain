@@ -23,9 +23,7 @@ use crate::{Run::Argument::Struct as Argument, Runtime::Report};
 
 /// Parse the switches and run one development run.
 pub fn Fn() {
-	let Parsed = Argument::parse();
-
-	match crate::Run::Process::Orchestrate::Fn(&Parsed) {
+	match crate::Run::Process::Orchestrate::Fn(&Argument::parse()) {
 		Ok(_) => {
 			Report::Line(Word::Done, &["Run process completed successfully."]);
 		},

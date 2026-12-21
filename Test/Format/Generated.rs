@@ -93,22 +93,18 @@ fn SkipsAStampAndKeepsItsNeighbour() {
 		"the walk keeps the hand-written file and drops the two stamps"
 	);
 
-	let Markdown = Targets.iter().any(|Each| {
-		Relative(&Root, &Each.Path) == "Model/Handwritten.md"
-			&& Each.Kind == Kind::Enum::Markdown
-	});
-
 	assert!(
-		Markdown,
+		Targets.iter().any(|Each| {
+			Relative(&Root, &Each.Path) == "Model/Handwritten.md"
+				&& Each.Kind == Kind::Enum::Markdown
+		}),
 		"a hand-written Markdown file in a `Model` directory is still a target"
 	);
 
-	let Ends = Targets
-		.iter()
-		.any(|Each| Relative(&Root, &Each.Path) == "Model/Changes.md");
-
 	assert!(
-		!Ends,
+		!Targets
+			.iter()
+			.any(|Each| Relative(&Root, &Each.Path) == "Model/Changes.md"),
 		"a projection is not a target of the line-ending rule either: its \
 		 bytes are the digest a gate compares"
 	);
@@ -126,15 +122,13 @@ fn ClaimsAStampPastTheFirst512Bytes() {
 	let Asset = Root.join("Emit/Module.md");
 
 	for At in [&Tile, &Asset] {
-		let Text = fs::read_to_string(At).expect("the fixture file is read");
-
-		let Offset = Text
-			.to_ascii_lowercase()
-			.find("do not edit")
-			.expect("the fixture carries a refusal");
-
 		assert!(
-			Offset > 512,
+			fs::read_to_string(At)
+				.expect("the fixture file is read")
+				.to_ascii_lowercase()
+				.find("do not edit")
+				.expect("the fixture carries a refusal")
+				> 512,
 			"the fixture's stamp lies past the first 512 bytes"
 		);
 

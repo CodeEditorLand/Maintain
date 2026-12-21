@@ -32,7 +32,7 @@ pub fn Fn(Handle:&git2::Repository) {
 	for mut Found in Each {
 		let Name = Found.name().unwrap_or("?").to_string();
 
-		let Opened = match Found.open() {
+		if !(match Found.open() {
 			Ok(Child) => {
 				Fn(&Child);
 
@@ -40,9 +40,7 @@ pub fn Fn(Handle:&git2::Repository) {
 			},
 
 			Err(_) => false,
-		};
-
-		if !Opened {
+		}) {
 			continue;
 		}
 

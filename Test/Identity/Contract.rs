@@ -186,9 +186,10 @@ fn DigestRejectsWhatIsNotADigest() {
 	let Text =
 		"bc1fafb66b38e7099166b200aed76d483b6c1f7460c06d7402380aa24b768e36";
 
-	let Each = Digest::Type::Parse(Text).expect("the published digest parses");
-
-	assert_eq!(Each.Text(), Text);
+	assert_eq!(
+		Digest::Type::Parse(Text).expect("the published digest parses").Text(),
+		Text
+	);
 }
 
 /// Assert serde rejects invalid digest strings and accepts a valid one.
@@ -241,12 +242,10 @@ fn CoverageCannotBeCompletedWithoutADigest() {
 		);
 	}
 
-	let Complete = serde_json::from_str::<Coverage::Enum>(
+	assert!(serde_json::from_str::<Coverage::Enum>(
 		r#"{"Digest":"bc1fafb66b38e7099166b200aed76d483b6c1f7460c06d7402380aa24b768e36","Coverage":"Complete"}"#,
 	)
-	.expect("a complete coverage with a digest parses");
-
-	assert!(Complete.Digest().is_some());
+	.expect("a complete coverage with a digest parses").Digest().is_some());
 
 	for Each in [
 		r#"{"Digest":"","Coverage":"Unresolved"}"#,
@@ -266,12 +265,11 @@ fn CoverageSerialisesAsThePublishedDomainObject() {
 	let Text =
 		"bc1fafb66b38e7099166b200aed76d483b6c1f7460c06d7402380aa24b768e36";
 
-	let Complete = Coverage::Enum::Complete(
-		Digest::Type::Parse(Text).expect("the published digest parses"),
-	);
-
 	assert_eq!(
-		serde_json::to_string(&Complete).expect("the coverage serialises"),
+		serde_json::to_string(&Coverage::Enum::Complete(
+			Digest::Type::Parse(Text).expect("the published digest parses"),
+		))
+		.expect("the coverage serialises"),
 		format!(r#"{{"Digest":"{Text}","Coverage":"Complete"}}"#)
 	);
 
@@ -308,14 +306,12 @@ fn SchemaRejectsWhatIsNotASchema() {
 /// `Sorted`.
 #[test]
 fn TheNamespaceNamesTheSchemaAndTheProfile() {
-	let First = Schema::Type::Fn(1).expect("schema 1 is defined");
-
 	let Second = Schema::Type::Current;
 
 	assert_eq!(
 		Domain::Name::Fn(
 			Domain::Question::Enum::Build,
-			&First,
+			&Schema::Type::Fn(1).expect("schema 1 is defined"),
 			Profile::Enum::Declared
 		)
 		.Text(),
@@ -411,10 +407,13 @@ fn TheSortedProfileReproducesTheRecordedVectors() {
 	assert_eq!(Vectors.Sorted.Vectors.len(), 3, "the recorded sorted vectors");
 
 	for Each in Vectors.Sorted.Vectors {
-		let Observed = Profile::Enum::Sorted
-			.Contract(&Each.Domain, &Each.Value)
-			.expect("the recorded value is canonical");
-
-		assert_eq!(Observed, Each.Digest, "the recorded {} digest", Each.Name);
+		assert_eq!(
+			Profile::Enum::Sorted
+				.Contract(&Each.Domain, &Each.Value)
+				.expect("the recorded value is canonical"),
+			Each.Digest,
+			"the recorded {} digest",
+			Each.Name
+		);
 	}
 }

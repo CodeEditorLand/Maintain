@@ -46,13 +46,11 @@ pub fn Fn(Profile:&Profile) -> (Vec<String>, Vec<String>) {
 		false => {},
 	}
 
-	let NoEnvironment = match &Profile.Environment {
+	match match &Profile.Environment {
 		Some(Declared) => Declared.is_empty(),
 
 		None => true,
-	};
-
-	match NoEnvironment {
+	} {
 		true => {
 			Warnings.push(
 				"Profile has no environment variables defined".to_string(),

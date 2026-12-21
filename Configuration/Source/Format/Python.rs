@@ -40,37 +40,39 @@ const Batch:usize = 100;
 /// Returns `Err` when `ruff` cannot be started or the pool fails; a non-zero
 /// exit code is printed, not returned.
 pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
-	let Batches:Vec<Vec<PathBuf>> =
-		Paths.chunks(Batch).map(|Each| Each.to_vec()).collect();
-
 	let Root = LandRoot.to_path_buf();
 
-	let Work = Arc::new(move |Each:&Vec<PathBuf>| -> Type<()> {
-		let mut Args:Vec<String> = vec!["format".to_string()];
+	Pool::Async(
+		{
+			let Eliminated:Vec<Vec<PathBuf>> =
+				Paths.chunks(Batch).map(|Each| Each.to_vec()).collect();
+			Eliminated
+		},
+		Arc::new(move |Each:&Vec<PathBuf>| -> Type<()> {
+			let mut Args:Vec<String> = vec!["format".to_string()];
 
-		for At in Each.iter() {
-			Args.push(At.display().to_string());
-		}
+			for At in Each.iter() {
+				Args.push(At.display().to_string());
+			}
 
-		let Borrowed:Vec<&str> =
-			Args.iter().map(|Argument| Argument.as_str()).collect();
+			let Borrowed:Vec<&str> =
+				Args.iter().map(|Argument| Argument.as_str()).collect();
 
-		let Done = Command::Run::Fn("ruff", &Borrowed, &Root)?;
+			let Done = Command::Run::Fn("ruff", &Borrowed, &Root)?;
 
-		match Done.Code {
-			0 => {},
+			match Done.Code {
+				0 => {},
 
-			_ => {
-				for Line in Done.Stderr.lines() {
-					eprintln!("ruff	{}", Line);
-				}
-			},
-		}
+				_ => {
+					for Line in Done.Stderr.lines() {
+						eprintln!("ruff	{}", Line);
+					}
+				},
+			}
 
-		Ok(())
-	});
-
-	Pool::Async(Batches, Work)?;
+			Ok(())
+		}),
+	)?;
 
 	let Done = Command::Run::Fn("ruff", &["check", "--fix", "."], LandRoot)?;
 

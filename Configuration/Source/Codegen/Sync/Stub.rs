@@ -47,9 +47,7 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Artefact> {
 			crate::Runtime::Error::Enum::Manifest(Each.join("; "))
 		})?;
 
-	let Rendered = Render(&Rows)?;
-
-	Ok(super::Artefact { Path:LandRoot.join(Destination), Text:Rendered })
+	Ok(super::Artefact { Path:LandRoot.join(Destination), Text:Render(&Rows)? })
 }
 
 /// Render the channel stub mirror (rows + sentinel-hydrating loader).
@@ -109,54 +107,52 @@ fn Render(Rows:&[Row::Struct]) -> Type<String> {
 		)
 	};
 
-	let HydrateBody = Hosted::TS::Block(&[
-		Hosted::TS::If(
-			"Value === null || typeof Value !== \"object\"",
-			&Hosted::TS::Return("Value"),
-			None,
-		),
-		Hosted::TS::Blank(),
-		Hosted::TS::If(
-			"Array.isArray(Value)",
-			&Hosted::TS::Return("Value.map(HydrateValue)"),
-			None,
-		),
-		Hosted::TS::Blank(),
-		Hosted::TS::Const(
-			"Obj",
-			Some("Record<string, unknown>"),
-			"Value as Record<string, unknown>",
-		),
-		Hosted::TS::Blank(),
-		Hosted::TS::If(
-			&StubCheck("Undefined"),
-			&Hosted::TS::Return("undefined"),
-			None,
-		),
-		Hosted::TS::Blank(),
-		Hosted::TS::If(
-			&StubCheck("Resolved"),
-			&Hosted::TS::Return(&format!(
-				"Promise.resolve(HydrateValue(Obj[{}]))",
-				Hosted::TS::Quote("Value")
-			)),
-			None,
-		),
-		Hosted::TS::Blank(),
-		Hosted::TS::Const("Out", Some("Record<string, unknown>"), "{}"),
-		Hosted::TS::Blank(),
-		Hosted::TS::ForOf(
-			"[Key, Each]",
-			"Object.entries(Obj)",
-			&Hosted::TS::Assign("Out[Key]", "HydrateValue(Each)"),
-		),
-		Hosted::TS::Blank(),
-		Hosted::TS::Return("Out"),
-	]);
-
 	Out.Line(&Hosted::TS::Method(
 		"function HydrateValue(Value: unknown): unknown",
-		Some(&HydrateBody),
+		Some(&Hosted::TS::Block(&[
+			Hosted::TS::If(
+				"Value === null || typeof Value !== \"object\"",
+				&Hosted::TS::Return("Value"),
+				None,
+			),
+			Hosted::TS::Blank(),
+			Hosted::TS::If(
+				"Array.isArray(Value)",
+				&Hosted::TS::Return("Value.map(HydrateValue)"),
+				None,
+			),
+			Hosted::TS::Blank(),
+			Hosted::TS::Const(
+				"Obj",
+				Some("Record<string, unknown>"),
+				"Value as Record<string, unknown>",
+			),
+			Hosted::TS::Blank(),
+			Hosted::TS::If(
+				&StubCheck("Undefined"),
+				&Hosted::TS::Return("undefined"),
+				None,
+			),
+			Hosted::TS::Blank(),
+			Hosted::TS::If(
+				&StubCheck("Resolved"),
+				&Hosted::TS::Return(&format!(
+					"Promise.resolve(HydrateValue(Obj[{}]))",
+					Hosted::TS::Quote("Value")
+				)),
+				None,
+			),
+			Hosted::TS::Blank(),
+			Hosted::TS::Const("Out", Some("Record<string, unknown>"), "{}"),
+			Hosted::TS::Blank(),
+			Hosted::TS::ForOf(
+				"[Key, Each]",
+				"Object.entries(Obj)",
+				&Hosted::TS::Assign("Out[Key]", "HydrateValue(Each)"),
+			),
+			Hosted::TS::Blank(),
+			Hosted::TS::Return("Out"),
+		])),
 	));
 
 	Out.Line(&Hosted::TS::Blank());
@@ -165,32 +161,28 @@ fn Render(Rows:&[Row::Struct]) -> Type<String> {
 		"The hydrated stub table: channel id → method → value.",
 	));
 
-	let HydrateStubBody = Hosted::TS::Block(&[
-		Hosted::TS::Const(
-			"Out",
-			Some("Record<string, Record<string, unknown>>"),
-			"{}",
-		),
-		Hosted::TS::Blank(),
-		Hosted::TS::ForOf(
-			"Row",
-			"Rows",
-			&Hosted::TS::Block(&[Hosted::TS::Assign(
-				"Out[Row.Channel]",
-				"HydrateValue(Row.Methods) as Record<string, unknown>",
-			)]),
-		),
-		Hosted::TS::Blank(),
-		Hosted::TS::Return("Out"),
-	]);
-
-	let HydrateStubSignature = "function HydrateStub(\n\tRows: \
-	                            ReadonlyArray<StubRow> = StubRows,\n): \
-	                            Record<string, Record<string, unknown>>";
-
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::Method(
-		HydrateStubSignature,
-		Some(&HydrateStubBody),
+		"function HydrateStub(\n\tRows: \
+	                            ReadonlyArray<StubRow> = StubRows,\n): \
+	                            Record<string, Record<string, unknown>>",
+		Some(&Hosted::TS::Block(&[
+			Hosted::TS::Const(
+				"Out",
+				Some("Record<string, Record<string, unknown>>"),
+				"{}",
+			),
+			Hosted::TS::Blank(),
+			Hosted::TS::ForOf(
+				"Row",
+				"Rows",
+				&Hosted::TS::Block(&[Hosted::TS::Assign(
+					"Out[Row.Channel]",
+					"HydrateValue(Row.Methods) as Record<string, unknown>",
+				)]),
+			),
+			Hosted::TS::Blank(),
+			Hosted::TS::Return("Out"),
+		])),
 	)));
 
 	let Rendered = Out.Finish();

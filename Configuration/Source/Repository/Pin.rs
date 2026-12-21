@@ -90,13 +90,11 @@ pub mod Served {
 			)
 			.map_err(|Cause| Cause.to_string())?;
 
-		let Served = Remote
+		Ok(Remote
 			.list()
 			.map_err(|Cause| Cause.to_string())?
 			.iter()
-			.any(|Each| Each.oid() == Wanted);
-
-		Ok(Served)
+			.any(|Each| Each.oid() == Wanted))
 	}
 }
 

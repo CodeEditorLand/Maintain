@@ -166,12 +166,14 @@ fn run_folds_resolve_to_ran_and_refuses_contract_when_no_store() {
 
 	assert_eq!(Resolve.Gate, "service declared");
 
-	let Contract = Steps
-		.iter()
-		.find(|Each| Each.ID == "Procedure/Substitute/contract")
-		.expect("the contract step survives");
-
-	assert_eq!(Contract.Outcome, "Refused");
+	assert_eq!(
+		Steps
+			.iter()
+			.find(|Each| Each.ID == "Procedure/Substitute/contract")
+			.expect("the contract step survives")
+			.Outcome,
+		"Refused"
+	);
 
 	for Step in Steps.iter().skip(2) {
 		assert_eq!(Step.Outcome, "Pending", "later steps stay pending");
@@ -340,12 +342,13 @@ fn lower_renders_the_provider_from_the_contract() {
 		"the refusal names the absent contract, got: {Cause}"
 	);
 
-	let Contract = "// generated\n\npub struct Position {\n	pub lineNumber: \
+	std::fs::write(
+		Root.join("Target/Substitute/Contract.rs"),
+		"// generated\n\npub struct Position {\n	pub lineNumber: \
 	                u32,\n}\n// operation Position::with\n// operation \
-	                Position::delta\n";
-
-	std::fs::write(Root.join("Target/Substitute/Contract.rs"), Contract)
-		.expect("writes the contract");
+	                Position::delta\n",
+	)
+	.expect("writes the contract");
 
 	let Outcome = Handler(&Fixture).expect("renders the provider");
 
@@ -383,57 +386,61 @@ fn wire_refuses_when_no_channel_reaches_and_renders_the_reaching_channels() {
 
 	let Knowledge = Root.join("Knowledge.redb");
 
-	let Service = Store::Service::Type {
-		Dependents:1,
+	Store::Service::Write(
+		&Knowledge,
+		&[Store::Service::Type {
+			Dependents:1,
 
-		Derivation:String::from("test"),
+			Derivation:String::from("test"),
 
-		ID:String::from("terminalService"),
+			ID:String::from("terminalService"),
 
-		Line:Some(1),
+			Line:Some(1),
 
-		Module:String::from("vs/terminal.ts"),
+			Module:String::from("vs/terminal.ts"),
 
-		Resolution:Store::Service::Resolution {
-			Evidence:String::from("createDecorator"),
+			Resolution:Store::Service::Resolution {
+				Evidence:String::from("createDecorator"),
 
-			Key:String::from("Id"),
+				Key:String::from("Id"),
 
-			Mechanism:String::from("createDecorator"),
+				Mechanism:String::from("createDecorator"),
 
-			Module:String::from("vs/instantiation.ts"),
-		},
+				Module:String::from("vs/instantiation.ts"),
+			},
 
-		Side:String::from("node"),
+			Side:String::from("node"),
 
-		SourceSha256:None,
+			SourceSha256:None,
 
-		Symbol:String::from("ITerminalService"),
+			Symbol:String::from("ITerminalService"),
 
-		Type:String::new(),
-	};
+			Type:String::new(),
+		}],
+	)
+	.expect("writes the service");
 
-	Store::Service::Write(&Knowledge, &[Service]).expect("writes the service");
+	Store::Channel::Write(
+		&Knowledge,
+		&[Store::Channel::Type {
+			Derivation:String::from("test"),
 
-	let Channel = Store::Channel::Type {
-		Derivation:String::from("test"),
+			ID:String::from("terminal"),
 
-		ID:String::from("terminal"),
+			Line:Some(1),
 
-		Line:Some(1),
+			Module:String::from("vs/terminalIpc.ts"),
 
-		Module:String::from("vs/terminalIpc.ts"),
+			Service:String::new(),
 
-		Service:String::new(),
+			Side:String::from("node"),
 
-		Side:String::from("node"),
+			SourceSha256:None,
 
-		SourceSha256:None,
-
-		Target:String::from("new TerminalChannel(terminalService)"),
-	};
-
-	Store::Channel::Write(&Knowledge, &[Channel]).expect("writes the channel");
+			Target:String::from("new TerminalChannel(terminalService)"),
+		}],
+	)
+	.expect("writes the channel");
 
 	let mut Fixture = Context();
 
@@ -530,31 +537,32 @@ fn wire_renders_an_in_process_note_for_a_node_service_with_node_consumers() {
 
 	let Key = "agentHostStateManager@vs/agentHostStateManager.ts";
 
-	let Consumers = vec![
-		Store::Consumer::Type {
-			Service:String::from(Key),
+	Store::Consumer::Write(
+		&Knowledge,
+		&vec![
+			Store::Consumer::Type {
+				Service:String::from(Key),
 
-			Symbol:String::from("IAgentHostStateManager"),
+				Symbol:String::from("IAgentHostStateManager"),
 
-			Module:String::from("vs/agentHost/node/agentHostMain.ts"),
+				Module:String::from("vs/agentHost/node/agentHostMain.ts"),
 
-			Context:String::from("node"),
-		},
-		Store::Consumer::Type {
-			Service:String::from(Key),
+				Context:String::from("node"),
+			},
+			Store::Consumer::Type {
+				Service:String::from(Key),
 
-			Symbol:String::from("IAgentHostStateManager"),
+				Symbol:String::from("IAgentHostStateManager"),
 
-			Module:String::from(
-				"vs/agentHost/node/agentHostChatOwnershipService.ts",
-			),
+				Module:String::from(
+					"vs/agentHost/node/agentHostChatOwnershipService.ts",
+				),
 
-			Context:String::from("node"),
-		},
-	];
-
-	Store::Consumer::Write(&Knowledge, &Consumers)
-		.expect("writes the consumers");
+				Context:String::from("node"),
+			},
+		],
+	)
+	.expect("writes the consumers");
 
 	let mut Fixture = Context();
 
@@ -759,12 +767,13 @@ fn lower_renders_a_provider_impl_for_a_trait_contract() {
 	std::fs::create_dir_all(Root.join("Target/Substitute"))
 		.expect("scratch directory");
 
-	let Contract = "// generated\n\npub trait ILoggerService {\n	fn \
+	std::fs::write(
+		Root.join("Target/Substitute/Contract.rs"),
+		"// generated\n\npub trait ILoggerService {\n	fn \
 	                createLogger(&self); // createLogger(...)\n	fn \
-	                getLogger(&self); // getLogger(...)\n}\n";
-
-	std::fs::write(Root.join("Target/Substitute/Contract.rs"), Contract)
-		.expect("writes contract");
+	                getLogger(&self); // getLogger(...)\n}\n",
+	)
+	.expect("writes contract");
 
 	let mut Fixture = Context();
 

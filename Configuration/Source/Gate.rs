@@ -478,11 +478,11 @@ fn Water_Emit_Check() -> Result<(), String> {
 		return Ok(());
 	}
 
-	let Stdout = String::from_utf8_lossy(&Output.stdout);
-
-	let Stderr = String::from_utf8_lossy(&Output.stderr);
-
-	Err(format!("water emit-check failed: {} {}", Stdout.trim(), Stderr.trim()))
+	Err(format!(
+		"water emit-check failed: {} {}",
+		String::from_utf8_lossy(&Output.stdout).trim(),
+		String::from_utf8_lossy(&Output.stderr).trim()
+	))
 }
 
 /// `Water Selfcheck --WaterDir <LandRoot>/Element/Water/Target` (R19/R17):
@@ -576,14 +576,14 @@ fn Codegen_Check() -> Result<(), String> {
 
 /// Parse one `Factory::Local` table from source and require one entry.
 fn Factory_Local() -> Result<(), String> {
-	let Source = r#"
+	let Table = Factory::Local::Fn(
+		r#"
 		L! {
 			local M
 			shape Gate(Value, At) = quote { (#Value).get(#At) };
 		}
-	"#;
-
-	let Table = Factory::Local::Fn(Source)?;
+	"#,
+	)?;
 
 	match Table.len() == 1 {
 		true => Ok(()),
@@ -648,12 +648,12 @@ fn Report_Error_Line() -> Result<(), String> {
 
 /// Parse one `Error` and one `Flag` declaration and require two rows.
 fn Declarations() -> Result<(), String> {
-	let Source = r#"
+	let Rows = Factory::Declaration::All(
+		r#"
 		Declare! { Error Gate { Code: "Land.Maintain.Gate.Pass", Message: "gate passes" } }
 		Declare! { Flag Gate { Value: "on" } }
-	"#;
-
-	let Rows = Factory::Declaration::All(Source)?;
+	"#,
+	)?;
 
 	match Rows.len() == 2 {
 		true => Ok(()),
@@ -879,11 +879,11 @@ fn Store_Digest() -> Result<(), String> {
 
 /// Parse one error declaration and require one row.
 fn Error_Declarations() -> Result<(), String> {
-	let Source = r#"
+	let Rows = Factory::Declaration::Errors(
+		r#"
 		Declare! { Error Gate { Code: "Land.Maintain.Gate.Pass", Message: "gate passes" } }
-	"#;
-
-	let Rows = Factory::Declaration::Errors(Source)?;
+	"#,
+	)?;
 
 	match Rows.len() == 1 {
 		true => Ok(()),
@@ -902,9 +902,7 @@ fn Cfg_Round_Trip() -> Result<(), String> {
 
 	Set.Validate()?;
 
-	let Parsed = Compositional::Cfg::Cfg::Parse(&Set.Text())?;
-
-	match Parsed == Set {
+	match Compositional::Cfg::Cfg::Parse(&Set.Text())? == Set {
 		true => Ok(()),
 
 		false => Err(String::from("cfg did not round-trip")),

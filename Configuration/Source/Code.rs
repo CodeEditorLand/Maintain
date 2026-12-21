@@ -397,10 +397,7 @@ fn Meaning(Store:&Path, Rest:&str) -> Result<(), String> {
 			let Known_Rows = Rows(Store)?;
 
 			for Item in &Summary.Items {
-				let Known =
-					Known_Rows.iter().find(|Each| Each.Name == Item.Name);
-
-				match Known {
+				match Known_Rows.iter().find(|Each| Each.Name == Item.Name) {
 					Some(Each) => {
 						println!(
 							"  {:<8} {:<28} known: {} @ {}:{} ({} member(s))",
@@ -649,9 +646,7 @@ fn Land(Store:&Path, Rest:&str) -> Result<(), String> {
 
 		match Mut[Start..].find('"') {
 			Some(End) => {
-				let Flag = &Mut[Start..Start + End];
-
-				Resolve_Flag(Store, Flag)?;
+				Resolve_Flag(Store, &Mut[Start..Start + End])?;
 
 				From = Start + End + 1;
 			},

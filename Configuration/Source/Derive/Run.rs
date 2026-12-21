@@ -361,16 +361,14 @@ fn Imported(
 
 		let Relative = Record(LandRoot, &File);
 
-		let Found = Extract::Has(&Declared, &Relative, &Each.Name).map_err(
+		match Extract::Has(&Declared, &Relative, &Each.Name).map_err(
 			|Errors| {
 				crate::Runtime::Error::Enum::Refused(format!(
 					"Derive: {Relative} did not parse:\n{}",
 					Errors.join("\n")
 				))
 			},
-		)?;
-
-		match Found {
+		)? {
 			true => Out.push(format!("{Relative}:{}", Each.Name)),
 
 			false => {},
@@ -615,11 +613,10 @@ fn Comments(Text:&str) -> String {
 			continue;
 		}
 
-		let Range = Token.text_range();
-
-		let Start = u32::from(Range.start()) as usize;
-
-		if !crate::Format::Keys::Own_Line(Text, Start) {
+		if !crate::Format::Keys::Own_Line(
+			Text,
+			u32::from(Token.text_range().start()) as usize,
+		) {
 			continue;
 		}
 

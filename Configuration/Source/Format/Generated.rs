@@ -74,10 +74,9 @@ fn Says(Text:&str) -> bool {
 	for Line in Text.lines() {
 		let Line = Line.to_ascii_lowercase();
 
-		let Claim = Line.contains(Generated)
-			&& Refusals.iter().any(|Each| Line.contains(Each));
-
-		match Claim {
+		match Line.contains(Generated)
+			&& Refusals.iter().any(|Each| Line.contains(Each))
+		{
 			true => return true,
 
 			false => {},

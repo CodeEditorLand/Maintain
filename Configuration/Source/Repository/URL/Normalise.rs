@@ -42,11 +42,12 @@ pub fn Fn(URL:&str) -> Option<String> {
 		return None;
 	}
 
-	let Body = match Body.ends_with(".git") {
-		true => Body.to_string(),
+	Some(format!(
+		"ssh://git@github.com/{}",
+		(match Body.ends_with(".git") {
+			true => Body.to_string(),
 
-		false => format!("{}.git", Body),
-	};
-
-	Some(format!("ssh://git@github.com/{}", Body))
+			false => format!("{}.git", Body),
+		})
+	))
 }

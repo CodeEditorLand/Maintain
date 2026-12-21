@@ -259,9 +259,8 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 				true => {},
 
 				false => {
-					let PascalVersion = format!("{}NodeVersion", Version);
-
-					NamePartsForProductName.push(PascalVersion.clone());
+					NamePartsForProductName
+						.push(format!("{}NodeVersion", Version).clone());
 
 					NamePartsForID.push("node".to_string());
 
@@ -521,12 +520,11 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 
 	let mut CommandArguments:Vec<String> = Argument.Command.clone();
 
-	let IsTauriBuild = CommandArguments.len() >= 3
+	match CommandArguments.len() >= 3
 		&& CommandArguments[0] == "pnpm"
 		&& CommandArguments[1] == "tauri"
-		&& CommandArguments[2] == "build";
-
-	match IsTauriBuild {
+		&& CommandArguments[2] == "build"
+	{
 		true => {
 			match Argument
 				.CargoFeatures
@@ -534,11 +532,10 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 				.filter(|Value| !Value.is_empty())
 			{
 				Some(Features) => {
-					let AlreadyPresent = CommandArguments
+					match CommandArguments
 						.iter()
-						.any(|Item| Item == "--features" || Item == "-f");
-
-					match AlreadyPresent {
+						.any(|Item| Item == "--features" || Item == "-f")
+					{
 						true => {},
 
 						false => {

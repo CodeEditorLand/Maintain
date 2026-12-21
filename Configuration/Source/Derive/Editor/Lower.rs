@@ -197,11 +197,9 @@ impl Scope {
 			},
 
 			Expression::Arithmetic { Left, Right, .. } => {
-				let Left = self.TypeOf(Left)?;
-
-				let Right = self.TypeOf(Right)?;
-
-				Combine(&Left, &Right).ok().map(|Each| Each.to_string())
+				Combine(&self.TypeOf(Left)?, &self.TypeOf(Right)?)
+					.ok()
+					.map(|Each| Each.to_string())
 			},
 
 			Expression::Call { Method, .. } => {
@@ -219,9 +217,9 @@ impl Scope {
 				// number and skip the coercion the declared result needs.
 				let Left = self.TypeOf(Argument.first()?)?;
 
-				let Right = self.TypeOf(Argument.get(1)?)?;
-
-				Combine(&Left, &Right).ok().map(|Each| Each.to_string())
+				Combine(&Left, &self.TypeOf(Argument.get(1)?)?)
+					.ok()
+					.map(|Each| Each.to_string())
 			},
 
 			Expression::Construct { Type, .. } => Some(Type.clone()),
@@ -451,25 +449,25 @@ pub fn One(
 						ast::Expression::StaticMemberExpression(Member) => {
 							match Member.property.name.as_str() == "push" {
 								true => {
-									let Target = Value_(&Member.object, Scope)?;
-
-									let Value = match Call.arguments.first() {
-										Some(Each) => {
-											Value_(Each.to_expression(), Scope)?
-										},
-
-										None => {
-											return Err(Refusal::New(
-												"`push()` without an argument \
-												 is outside the P0 vocabulary"
-													.to_string(),
-											));
-										},
-									};
-
 									return Ok(vec![Instruction::Push {
-										Target,
-										Value,
+										Target:Value_(&Member.object, Scope)?,
+
+										Value:match Call.arguments.first() {
+											Some(Each) => {
+												Value_(
+													Each.to_expression(),
+													Scope,
+												)?
+											},
+
+											None => {
+												return Err(Refusal::New(
+													"`push()` without an argument \
+													 is outside the P0 vocabulary"
+														.to_string(),
+												));
+											},
+										},
 									}]);
 								},
 
@@ -627,9 +625,10 @@ fn Assign(
 		},
 	}
 
-	let Value = Value_(&Assignment.right, Scope)?;
-
-	Ok(vec![Instruction::Assign { Name, Value }])
+	Ok(vec![Instruction::Assign {
+		Name,
+		Value:Value_(&Assignment.right, Scope)?,
+	}])
 }
 
 /// Lower one `for` into its initialiser, a loop, and the update.
@@ -730,17 +729,17 @@ fn Update_(
 		},
 	}
 
-	let Operator = match Update.operator {
-		ast::UpdateOperator::Increment => Arithmetic::SaturatingAdd,
-
-		ast::UpdateOperator::Decrement => Arithmetic::SaturatingSubtract,
-	};
-
 	Ok(vec![Instruction::Assign {
 		Name:Name.clone(),
 
 		Value:Expression::Arithmetic {
-			Operator,
+			Operator:match Update.operator {
+				ast::UpdateOperator::Increment => Arithmetic::SaturatingAdd,
+
+				ast::UpdateOperator::Decrement => {
+					Arithmetic::SaturatingSubtract
+				},
+			},
 
 			Left:Box::new(Expression::Local { Name }),
 
@@ -767,21 +766,23 @@ fn Conditional(
 		},
 	};
 
-	let Otherwise = match &If.alternate {
-		Some(ast::Statement::BlockStatement(Inner)) => {
-			Block(&Inner.body, Scope)?
+	Ok(Instruction::If {
+		Condition,
+		Otherwise:match &If.alternate {
+			Some(ast::Statement::BlockStatement(Inner)) => {
+				Block(&Inner.body, Scope)?
+			},
+
+			Some(Other) => {
+				let mut Working = Scope.clone();
+
+				One(Other, &mut Working)?
+			},
+
+			None => Vec::new(),
 		},
-
-		Some(Other) => {
-			let mut Working = Scope.clone();
-
-			One(Other, &mut Working)?
-		},
-
-		None => Vec::new(),
-	};
-
-	Ok(Instruction::If { Condition, Otherwise, Then })
+		Then,
+	})
 }
 
 /// Lower one expression.
@@ -893,21 +894,20 @@ pub fn Value_(
 		ast::Expression::ArrowFunctionExpression(Arrow) => {
 			let (Parameter, Type) = match Arrow.params.items.first() {
 				Some(Each) => {
-					let Name = match &Each.pattern {
-						ast::BindingPattern::BindingIdentifier(Identifier) => {
-							Identifier.name.as_str().to_string()
-						},
+					(
+						match &Each.pattern {
+							ast::BindingPattern::BindingIdentifier(
+								Identifier,
+							) => Identifier.name.as_str().to_string(),
 
-						_ => {
-							return Err(Refusal::New(
+							_ => {
+								return Err(Refusal::New(
 								"an arrow function whose parameter is not a \
 								 plain name is outside the vocabulary"
 									.to_string(),
 							));
+							},
 						},
-					};
-
-					let Type =
 						Each.type_annotation.as_deref().and_then(|Each| {
 							match &Each.type_annotation {
 								ast::TSType::TSNumberKeyword(_) => {
@@ -929,9 +929,8 @@ pub fn Value_(
 								// parameter.
 								_ => None,
 							}
-						});
-
-					(Name, Type)
+						}),
+					)
 				},
 
 				None => {
@@ -1075,20 +1074,21 @@ fn Record(
 			},
 		};
 
-		let Name = match &Property.key {
-			ast::PropertyKey::StaticIdentifier(Identifier) => {
-				Identifier.name.as_str().to_string()
-			},
+		Field.push(RecordField {
+			Name:match &Property.key {
+				ast::PropertyKey::StaticIdentifier(Identifier) => {
+					Identifier.name.as_str().to_string()
+				},
 
-			_ => {
-				return Err(Refusal::New(
-					"an object literal key that is not a plain name is \
+				_ => {
+					return Err(Refusal::New(
+						"an object literal key that is not a plain name is \
 					 outside the P0 vocabulary",
-				));
+					));
+				},
 			},
-		};
-
-		Field.push(RecordField { Name, Value:Value_(&Property.value, Scope)? });
+			Value:Value_(&Property.value, Scope)?,
+		});
 	}
 
 	Ok(Expression::Record { Field })
@@ -1139,14 +1139,16 @@ fn Template_(
 	let mut Part:Vec<Expression> = Vec::new();
 
 	for (Index, Each) in Template.quasis.iter().enumerate() {
-		let Text = Each
-			.value
-			.cooked
-			.as_ref()
-			.map(|Each| M!(Each.as_str() |> Map(|s| s.to_string()) |> Default))
-			.unwrap_or_else(|| Each.value.raw.as_str().to_string());
-
-		Part.push(Expression::Text { Value:Text });
+		Part.push(Expression::Text {
+			Value:Each
+				.value
+				.cooked
+				.as_ref()
+				.map(
+					|Each| M!(Each.as_str() |> Map(|s| s.to_string()) |> Default),
+				)
+				.unwrap_or_else(|| Each.value.raw.as_str().to_string()),
+		});
 
 		match Template.expressions.get(Index) {
 			Some(Value) => {
@@ -1260,13 +1262,11 @@ fn Binary_(
 ) -> Result<Expression, Refusal> {
 	match Binary.operator {
 		ast::BinaryOperator::BitwiseOR => {
-			let Zero = match &Binary.right {
+			match match &Binary.right {
 				ast::Expression::NumericLiteral(Value) => Value.value == 0.0,
 
 				_ => false,
-			};
-
-			match Zero {
+			} {
 				true => {
 					Ok(Expression::Int32Coerce {
 						Value:Box::new(Value_(&Binary.left, Scope)?),
@@ -1316,23 +1316,24 @@ fn Binary_(
 				});
 			}
 
-			let Domain = Combine(&LeftType, &RightType)?;
+			let Operator =
+				match (Binary.operator, Combine(&LeftType, &RightType)?) {
+					(ast::BinaryOperator::Addition, "U32") => {
+						Arithmetic::SaturatingAdd
+					},
 
-			let Operator = match (Binary.operator, Domain) {
-				(ast::BinaryOperator::Addition, "U32") => {
-					Arithmetic::SaturatingAdd
-				},
+					(ast::BinaryOperator::Addition, _) => Arithmetic::Add,
 
-				(ast::BinaryOperator::Addition, _) => Arithmetic::Add,
+					(ast::BinaryOperator::Subtraction, "U32") => {
+						Arithmetic::SaturatingSubtract
+					},
 
-				(ast::BinaryOperator::Subtraction, "U32") => {
-					Arithmetic::SaturatingSubtract
-				},
+					(ast::BinaryOperator::Subtraction, _) => {
+						Arithmetic::Subtract
+					},
 
-				(ast::BinaryOperator::Subtraction, _) => Arithmetic::Subtract,
-
-				(..) => Arithmetic::Multiply,
-			};
+					(..) => Arithmetic::Multiply,
+				};
 
 			Ok(Expression::Arithmetic {
 				Left:Box::new(Left),
@@ -1397,10 +1398,8 @@ fn Call_(
 		{
 			let Callee = Value_(&Call.callee, Scope)?;
 
-			let Argument = Argument_(Call, Scope)?;
-
 			return Ok(Expression::Invoke {
-				Argument,
+				Argument:Argument_(Call, Scope)?,
 
 				Callee:Box::new(Callee),
 			});

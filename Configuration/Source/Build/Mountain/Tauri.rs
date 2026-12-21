@@ -160,15 +160,16 @@ fn Materialize_Static_Application() -> Result<(), Box<dyn std::error::Error>> {
 	// link the embedded asset resolver falls back to `index.html`.
 	let Product = Rest.join("product.json");
 
-	let Links:[(&std::path::Path, &str); 5] = [
-		(&Vs, "vs"),
-		(&Extensions, "extensions"),
-		(&Manifest, "extensions.manifest.json"),
-		(&Asar, "node_modules.asar"),
-		(&Product, "product.json"),
-	];
-
-	for (Source, Name) in Links {
+	for (Source, Name) in {
+		let Eliminated:[(&std::path::Path, &str); 5] = [
+			(&Vs, "vs"),
+			(&Extensions, "extensions"),
+			(&Manifest, "extensions.manifest.json"),
+			(&Asar, "node_modules.asar"),
+			(&Product, "product.json"),
+		];
+		Eliminated
+	} {
 		if !Source.exists() {
 			continue;
 		}
@@ -183,9 +184,7 @@ fn Materialize_Static_Application() -> Result<(), Box<dyn std::error::Error>> {
 			}
 		}
 
-		let Absolute = std::fs::canonicalize(Source)?;
-
-		Link_Or_Copy(&Absolute, &Dest)?;
+		Link_Or_Copy(&std::fs::canonicalize(Source)?, &Dest)?;
 	}
 
 	// Worker runtime under the frontend root: the page loads `/Worker.js`,
@@ -215,9 +214,7 @@ fn Materialize_Static_Application() -> Result<(), Box<dyn std::error::Error>> {
 			}
 		}
 
-		let Absolute = std::fs::canonicalize(Source)?;
-
-		Link_Or_Copy(&Absolute, &Dest)?;
+		Link_Or_Copy(&std::fs::canonicalize(Source)?, &Dest)?;
 	}
 
 	Ok(())

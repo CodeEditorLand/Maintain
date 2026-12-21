@@ -206,28 +206,21 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		true => {
 			let Store = ReadOnly::Type::Open(&Plan)?;
 
-			let OperationChanged = match Store.Read(Table::Operation, &Key)? {
+			(match Store.Read(Table::Operation, &Key)? {
 				Some(Each) => Each != Bytes,
 
 				None => true,
-			};
+			}) || (match Store.Read(Table::Metadata, Table::MetadataKey)? {
+				Some(Each) => Each != MetadataBytes,
 
-			let MetadataChanged =
-				match Store.Read(Table::Metadata, Table::MetadataKey)? {
-					Some(Each) => Each != MetadataBytes,
-
-					None => true,
-				};
-
-			let ProjectionChanged = Places.iter().any(|Each| {
+				None => true,
+			}) || Places.iter().any(|Each| {
 				match std::fs::read_to_string(Each) {
 					Ok(Text) => Text != Projection,
 
 					Err(_) => true,
 				}
-			});
-
-			OperationChanged || MetadataChanged || ProjectionChanged
+			})
 		},
 
 		false => true,
@@ -259,13 +252,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		(false, true) => {
 			std::fs::create_dir_all(&Directory).map_err(Enum::IO)?;
 
-			let Store = Database::Type::Fn(&Plan)?;
-
 			// Incremental: this generator adds one operation per run, so it
 			// cannot claim to publish a complete Plan. A caller that owns the
 			// whole selection must use `Database::Replace`, which empties the
 			// named tables first.
-			Store.Publish(&[
+			Database::Type::Fn(&Plan)?.Publish(&[
 				(Table::Metadata, Table::MetadataKey, MetadataBytes.as_slice()),
 				(Table::Operation, Key.as_str(), Bytes.as_slice()),
 			])?;
@@ -312,27 +303,28 @@ fn Evidence(
 
 	Status:&str,
 ) -> Type<()> {
-	let Value = Record::Receipt::Type {
-		Artifact:"Target/Knowledge/Plan/IPCStat.ts".to_string(),
+	Export::Fn(
+		LandRoot,
+		&Record::Receipt::Type {
+			Artifact:"Target/Knowledge/Plan/IPCStat.ts".to_string(),
 
-		Attempt:Digest::Type::Fn(Projection.as_bytes()).Text().to_string(),
+			Attempt:Digest::Type::Fn(Projection.as_bytes()).Text().to_string(),
 
-		Bytes:Projection.len() as u64,
+			Bytes:Projection.len() as u64,
 
-		Element:"Maintain".to_string(),
+			Element:"Maintain".to_string(),
 
-		Evidence:"Codegen::Contract".to_string(),
+			Evidence:"Codegen::Contract".to_string(),
 
-		Operation:Each.Identity.clone(),
+			Operation:Each.Identity.clone(),
 
-		Projection:"IPC".to_string(),
+			Projection:"IPC".to_string(),
 
-		Schema:Record::ReceiptSchema.to_string(),
+			Schema:Record::ReceiptSchema.to_string(),
 
-		Status:Status.to_string(),
-	};
-
-	Export::Fn(LandRoot, &Value)?;
+			Status:Status.to_string(),
+		},
+	)?;
 
 	Ok(())
 }

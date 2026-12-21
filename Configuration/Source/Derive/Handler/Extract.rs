@@ -56,13 +56,12 @@ struct Collector {
 impl<'ast> syn::visit::Visit<'ast> for Collector {
 	/// Record one item function whose spelling is a handler symbol.
 	fn visit_item_fn(&mut self, Node:&'ast syn::ItemFn) {
-		let Public = matches!(Node.vis, syn::Visibility::Public(_));
-
-		let Async = Node.sig.asyncness.is_some();
-
 		let Name = Node.sig.ident.to_string();
 
-		if Public && Async && Name.starts_with("handle_") {
+		if matches!(Node.vis, syn::Visibility::Public(_))
+			&& Node.sig.asyncness.is_some()
+			&& Name.starts_with("handle_")
+		{
 			self.Found.push(Handler::Struct {
 				FunctionName:Name.clone(),
 

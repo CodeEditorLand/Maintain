@@ -65,9 +65,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		))
 	));
 
-	let EntitlementsText = fs::read(&Entitlements).map_err(Enum::IO)?;
-
-	match plist::from_bytes::<plist::Value>(&EntitlementsText) {
+	match plist::from_bytes::<plist::Value>(
+		&fs::read(&Entitlements).map_err(Enum::IO)?,
+	) {
 		Ok(_) => {},
 
 		Err(Cause) => {
@@ -132,9 +132,9 @@ fn Desktop(
 
 	DryRun:bool,
 ) -> Type<()> {
-	let Home = M!(std::env::var("HOME") |> Default);
-
-	let At = PathBuf::from(Home).join("Desktop").join(AppName);
+	let At = PathBuf::from(M!(std::env::var("HOME") |> Default))
+		.join("Desktop")
+		.join(AppName);
 
 	println!("sign\tdesktop\t{}", At.display());
 
@@ -261,9 +261,7 @@ fn CopyTree(From:&Path, To:&Path, DryRun:bool) -> Type<()> {
 
 /// Copy one path, recursing when it is a directory.
 fn CopyEach(From:&Path, To:&Path) -> Type<()> {
-	let Meta = fs::metadata(From).map_err(Enum::IO)?;
-
-	if Meta.is_dir() {
+	if fs::metadata(From).map_err(Enum::IO)?.is_dir() {
 		fs::create_dir_all(To)?;
 
 		for Each in fs::read_dir(From).map_err(Enum::IO)? {

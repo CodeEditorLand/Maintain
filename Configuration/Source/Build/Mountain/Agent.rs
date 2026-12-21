@@ -130,22 +130,6 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 		Hosted::Rust::Field("Origin", "&'static str"),
 	];
 
-	let Values:Vec<String> = Rows
-		.iter()
-		.map(|Each| {
-			Hosted::Rust::Value(
-				"Row",
-				&[
-					("Path", Hosted::Rust::Quote(&Each.Path)),
-					("Create", Each.Create.to_string()),
-					("Benign", Hosted::Rust::Quote(&Each.Benign)),
-					("Toggle", Hosted::Rust::Quote(&Each.Toggle)),
-					("Origin", Hosted::Rust::Quote(&Each.Origin)),
-				],
-			)
-		})
-		.collect();
-
 	let Enabled = Hosted::Rust::Fn(
 		"pub fn Enabled(Row:&Row) -> bool",
 		&Hosted::Rust::Block(&[String::from(
@@ -182,7 +166,24 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 
 	Out.Line(&Hosted::Rust::Blank());
 
-	Out.Line(&Hosted::Rust::Const_Table("Rows", "Row", &Values));
+	Out.Line(&Hosted::Rust::Const_Table("Rows", "Row", &{
+		let Eliminated:Vec<String> = Rows
+			.iter()
+			.map(|Each| {
+				Hosted::Rust::Value(
+					"Row",
+					&[
+						("Path", Hosted::Rust::Quote(&Each.Path)),
+						("Create", Each.Create.to_string()),
+						("Benign", Hosted::Rust::Quote(&Each.Benign)),
+						("Toggle", Hosted::Rust::Quote(&Each.Toggle)),
+						("Origin", Hosted::Rust::Quote(&Each.Origin)),
+					],
+				)
+			})
+			.collect();
+		Eliminated
+	}));
 
 	Out.Line(&Hosted::Rust::Blank());
 

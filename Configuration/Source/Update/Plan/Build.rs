@@ -417,9 +417,14 @@ fn Pinned(
 		));
 	}
 
-	let Locked = Lock::Fn(LandRoot)?;
-
-	CargoSide(Resolved, Targets, &Locked, Ecosystem, true, &mut Out);
+	CargoSide(
+		Resolved,
+		Targets,
+		&Lock::Fn(LandRoot)?,
+		Ecosystem,
+		true,
+		&mut Out,
+	);
 
 	Out.Summary = "pin: write the registry pins and expand the unfinished \
 	               ranges"
@@ -569,13 +574,15 @@ fn Governed(
 
 	let Exact = Resolved.Cargo.PinStyle == "exact";
 
-	let Marker = match Exact {
-		true => "=",
+	let To = format!(
+		"{}{}",
+		(match Exact {
+			true => "=",
 
-		false => "",
-	};
-
-	let To = format!("{}{}", Marker, Latest);
+			false => "",
+		}),
+		Latest
+	);
 
 	if Rewrite {
 		Out.Actions.push(Action::Enum::Write {
@@ -742,9 +749,8 @@ fn Record(
 
 /// Whether a requirement is a range the manifest never finished.
 fn Need(Version:&str) -> bool {
-	let Marked = ["=", "<", ">", "^", "~", "*"]
+	!["=", "<", ">", "^", "~", "*"]
 		.iter()
-		.any(|Prefix| Version.starts_with(Prefix));
-
-	!Marked && Version.split('.').count() < 3
+		.any(|Prefix| Version.starts_with(Prefix))
+		&& Version.split('.').count() < 3
 }

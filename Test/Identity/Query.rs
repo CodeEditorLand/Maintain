@@ -119,11 +119,10 @@ fn ARepeatedQueryIsMemoised() {
 
 	let Input = Input::Struct::new(&Database, Each);
 
-	let First = Build::Fn(&Database, Input).clone();
-
-	let Second = Build::Fn(&Database, Input).clone();
-
-	assert_eq!(First, Second);
+	assert_eq!(
+		Build::Fn(&Database, Input).clone(),
+		Build::Fn(&Database, Input).clone()
+	);
 }
 
 /// Assert changing the record moves the key and still equals the pure

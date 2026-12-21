@@ -84,12 +84,11 @@ pub fn Fn(LandRoot:&Path) -> Type<Output> {
 				return Ok(Vec::new());
 			}
 
-			let Text = super::Read::Fn(At)?;
-
-			let Path = super::Relative::Fn(LandRoot, At);
-
-			crate::Derive::SkyChannel::Extract::Rust(&Text, &Path)
-				.map_err(|Each| Enum::Manifest(Each.join("; ")))
+			crate::Derive::SkyChannel::Extract::Rust(
+				&super::Read::Fn(At)?,
+				&super::Relative::Fn(LandRoot, At),
+			)
+			.map_err(|Each| Enum::Manifest(Each.join("; ")))
 		},
 	)?;
 
@@ -104,12 +103,10 @@ pub fn Fn(LandRoot:&Path) -> Type<Output> {
 				_ => return Ok(Vec::new()),
 			}
 
-			let Text = super::Read::Fn(At)?;
-
-			let Path = super::Relative::Fn(LandRoot, At);
-
 			crate::Derive::SkyChannel::Extract::TypeScript(
-				&Text, &Path, &Spelled,
+				&super::Read::Fn(At)?,
+				&super::Relative::Fn(LandRoot, At),
+				&Spelled,
 			)
 			.map_err(|Each| Enum::Manifest(Each.join("; ")))
 		},

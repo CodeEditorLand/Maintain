@@ -70,8 +70,6 @@ fn Block(Target:&crate::Repository::Struct) -> Type<String> {
 
 	let (Ahead, Behind) = Distance(&Handle, &Branch, Upstream.as_deref());
 
-	let Changes = Status::Fn(Target)?.len();
-
 	let _ = writeln!(Out, "  repo\t{}\t{}", Target.Name, Target.Path.display());
 
 	let _ = writeln!(
@@ -81,7 +79,7 @@ fn Block(Target:&crate::Repository::Struct) -> Type<String> {
 		Shown(Upstream.as_deref()),
 		Ahead,
 		Behind,
-		Changes
+		Status::Fn(Target)?.len()
 	);
 
 	Ok(Out)
@@ -110,13 +108,14 @@ fn Tracked(Handle:&git2::Repository, Branch:&str) -> Option<String> {
 		Miss: return None,
 	};
 
-	let Upstream = Compositional::Recover! {
+	Compositional::Recover! {
 		Result: Local.upstream(),
 
 		Miss: return None,
-	};
-
-	Upstream.name().ok().map(str::to_string)
+	}
+	.name()
+	.ok()
+	.map(str::to_string)
 }
 
 /// How far a local branch is ahead of and behind its upstream.

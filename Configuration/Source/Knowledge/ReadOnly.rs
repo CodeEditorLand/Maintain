@@ -42,11 +42,11 @@ impl Type {
 
 		Builder.set_check_integrity_on_open(true);
 
-		let Inner = Builder
-			.open_read_only(Path)
-			.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
-
-		Ok(Type { Inner })
+		Ok(Type {
+			Inner:Builder
+				.open_read_only(Path)
+				.map_err(|Each| Enum::Knowledge(format!("{Each}")))?,
+		})
 	}
 
 	/// Read every record in one table, as key and bytes.
@@ -109,10 +109,10 @@ impl Type {
 			.open_table(Table)
 			.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
 
-		let Value =
-			Each.get(Key).map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
-
-		match Value {
+		match Each
+			.get(Key)
+			.map_err(|Each| Enum::Knowledge(format!("{Each}")))?
+		{
 			Some(Guard) => Ok(Some(Guard.value().to_vec())),
 
 			None => Ok(None),

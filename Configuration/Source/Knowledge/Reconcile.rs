@@ -234,11 +234,15 @@ pub fn Projection(LandRoot:&Path) -> Type<String> {
 		.unwrap_or("")
 		.to_string();
 
-	let Plan = Reader::Fn(&PlanPath, Scope::Enum::Plan)?;
-
-	let Operation = Plan.Each(Table::Operation)?;
-
-	Ok(format!("{}#{}", Name, Generation(&Name, &Operation)))
+	Ok(format!(
+		"{}#{}",
+		Name,
+		Generation(
+			&Name,
+			&Reader::Fn(&PlanPath, Scope::Enum::Plan)?
+				.Each(Table::Operation)?
+		)
+	))
 }
 
 /// The generation of a Plan: a digest over its own selected records.
@@ -279,9 +283,7 @@ fn Verify(LandRoot:&Path, Bytes:&[u8]) -> Type<Verdict> {
 
 	match std::fs::read(&Path) {
 		Ok(Each) => {
-			let Digest = Digest::Type::Fn(&Each).Text().to_string();
-
-			match Digest == Attempt {
+			match Digest::Type::Fn(&Each).Text().to_string() == Attempt {
 				true => Ok(Verdict::Match),
 
 				false => Ok(Verdict::Drift),

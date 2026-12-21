@@ -168,9 +168,7 @@ pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 
 	match PackageChange || LibraryChange || BinaryChange || DefaultChange {
 		true => {
-			let Output = Parsed.to_string();
-
-			fs::write(File, Output)?;
+			fs::write(File, Parsed.to_string())?;
 
 			let mut ModifiedItems = Vec::new();
 

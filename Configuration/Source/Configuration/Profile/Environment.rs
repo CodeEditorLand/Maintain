@@ -51,9 +51,10 @@ pub fn Fn(Config:&Struct, Name:&str) -> HashMap<String, String> {
 		None => {},
 	}
 
-	let Workbench = crate::Configuration::Workbench::Default::Fn(Config, Name);
-
-	Vars.insert(Workbench, "true".to_string());
+	Vars.insert(
+		crate::Configuration::Workbench::Default::Fn(Config, Name),
+		"true".to_string(),
+	);
 
 	Vars
 }

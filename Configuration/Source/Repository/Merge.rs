@@ -77,14 +77,12 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 		}
 
 		if !DryRun {
-			let Fetched = crate::Repository::Remote::Fetch::Fn(
+			match crate::Repository::Remote::Fetch::Fn(
 				&Handle,
 				"Parent",
 				&[],
 				git2::AutotagOption::None,
-			);
-
-			match Fetched {
+			) {
 				Ok(()) => {},
 
 				Err(Cause) => {

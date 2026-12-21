@@ -99,10 +99,10 @@ pub fn By_Crate(Root:&Path) -> Result<Vec<(String, Report)>, String> {
 				continue;
 			}
 
-			let Name =
-				format!("{Group}/{}", Entry.file_name().to_string_lossy());
-
-			Out.push((Name, Fn(&Path)?));
+			Out.push((
+				format!("{Group}/{}", Entry.file_name().to_string_lossy()),
+				Fn(&Path)?,
+			));
 		}
 	}
 

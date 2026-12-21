@@ -54,9 +54,7 @@ pub fn Fn(LandRoot:&Path, From:Option<&str>, To:&str) -> Type<Vec<String>> {
 
 	match From {
 		Some(From) => {
-			let Stop = Resolve(&Handle, From)?;
-
-			Walk.hide(Stop).map_err(|Cause| {
+			Walk.hide(Resolve(&Handle, From)?).map_err(|Cause| {
 				Enum::Git(format!("hide {}: {}", From, Cause))
 			})?;
 		},
@@ -86,9 +84,11 @@ pub fn Fn(LandRoot:&Path, From:Option<&str>, To:&str) -> Type<Vec<String>> {
 			.find_commit(Oid)
 			.map_err(|Cause| Enum::Git(format!("commit {}: {}", Oid, Cause)))?;
 
-		let Summary = Commit.summary().ok().flatten().unwrap_or("(no summary)");
-
-		Found.push(format!("{} {}", Short(&Oid), Summary));
+		Found.push(format!(
+			"{} {}",
+			Short(&Oid),
+			Commit.summary().ok().flatten().unwrap_or("(no summary)")
+		));
 	}
 
 	if Rest > 0 {

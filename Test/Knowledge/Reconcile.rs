@@ -175,12 +175,10 @@ fn WriteFailedReceipt(Root:&Path, Identity:&str) {
 
 /// Write a v1 receipt: the family name without a generation.
 fn WriteLegacyReceipt(Root:&Path, Identity:&str) {
-	let Attempt = WriteArtifact(Root);
-
 	let Value = Record::Receipt::Type {
 		Artifact:Artifact.to_string(),
 
-		Attempt,
+		Attempt:WriteArtifact(Root),
 
 		Bytes:Body.len() as u64,
 
@@ -202,12 +200,10 @@ fn WriteLegacyReceipt(Root:&Path, Identity:&str) {
 
 /// Write a receipt that names a different projection.
 fn WriteForeignReceipt(Root:&Path, Identity:&str) {
-	let Attempt = WriteArtifact(Root);
-
 	let Value = Record::Receipt::Type {
 		Artifact:Artifact.to_string(),
 
-		Attempt,
+		Attempt:WriteArtifact(Root),
 
 		Bytes:Body.len() as u64,
 
@@ -355,9 +351,10 @@ fn SameNameDifferentGenerationIsRefused() {
 
 	Receipt(&Each, &["A"]);
 
-	let First = Reconcile::Fn(&Each).expect("the pair reconciles");
-
-	assert!(First.Missing.is_empty(), "the first generation is satisfied");
+	assert!(
+		Reconcile::Fn(&Each).expect("the pair reconciles").Missing.is_empty(),
+		"the first generation is satisfied"
+	);
 
 	// The selection changes; the file keeps its name.
 	Plan(&Each, &["B"]);
@@ -502,37 +499,37 @@ fn ReplaceRemovesStaleRecords() {
 	let MetadataBytes =
 		serde_json::to_vec(&Metadata).expect("the metadata serialises");
 
-	let First = Bytes("A");
-
 	Store
 		.Replace(
 			&[Table::Operation, Table::Metadata],
 			&[
 				(Table::Metadata, Table::MetadataKey, MetadataBytes.as_slice()),
-				(Table::Operation, "key:A", First.as_slice()),
+				(Table::Operation, "key:A", Bytes("A").as_slice()),
 			],
 		)
 		.expect("the first plan is published");
 
-	let Second = Bytes("B");
-
 	Store
 		.Replace(
 			&[Table::Operation, Table::Metadata],
 			&[
 				(Table::Metadata, Table::MetadataKey, MetadataBytes.as_slice()),
-				(Table::Operation, "key:B", Second.as_slice()),
+				(Table::Operation, "key:B", Bytes("B").as_slice()),
 			],
 		)
 		.expect("the second plan is published");
 
 	drop(Store);
 
-	let Plan = Reader::Fn(&Path, Scope::Enum::Plan).expect("the plan reads");
-
-	let Operations = Plan.Each(Table::Operation).expect("the table reads");
-
-	assert_eq!(Operations.len(), 1, "the stale record is gone");
+	assert_eq!(
+		Reader::Fn(&Path, Scope::Enum::Plan)
+			.expect("the plan reads")
+			.Each(Table::Operation)
+			.expect("the table reads")
+			.len(),
+		1,
+		"the stale record is gone"
+	);
 
 	let _ = std::fs::remove_dir_all(&Root);
 }

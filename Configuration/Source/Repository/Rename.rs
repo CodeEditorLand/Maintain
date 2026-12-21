@@ -143,16 +143,14 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 			continue;
 		}
 
-		let Args = [
+		match crate::Repository::GitHub::API::Fn(&[
 			"repo".to_string(),
 			"rename".to_string(),
 			"--repo".to_string(),
 			Slug.clone(),
 			Wanted.clone(),
 			"--yes".to_string(),
-		];
-
-		match crate::Repository::GitHub::API::Fn(&Args) {
+		]) {
 			Ok(()) => {},
 
 			Err(Cause) => {

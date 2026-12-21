@@ -115,56 +115,59 @@ pub(crate) fn Pinned(Target:&crate::Repository::Struct) -> Type<String> {
 		},
 	};
 
-	let Pushed = match crate::Repository::Upstream::Fn(&Handle) {
-		Some((Remote, Branch)) => {
-			Push(&Handle, &Remote, &Branch);
+	Ok(format!(
+		"{}{}",
+		(match Oid {
+			Some(Oid) => {
+				format!(
+					"committed {} ({} submodule(s)), ",
+					crate::Repository::Short::Fn(Oid),
+					Paths.len()
+				)
+			},
 
-			format!("pushed {}/{}", Remote, Branch)
-		},
+			None => "no pinned gitlink, ".to_string(),
+		}),
+		(match crate::Repository::Upstream::Fn(&Handle) {
+			Some((Remote, Branch)) => {
+				Push(&Handle, &Remote, &Branch);
 
-		None => {
-			match crate::Repository::Current::Fn(&Handle) {
-				Some(Branch) => {
-					match Handle.find_remote("Source").is_ok() {
-						true => {
-							Push(&Handle, "Source", &Branch);
+				format!("pushed {}/{}", Remote, Branch)
+			},
 
-							format!("pushed Source/{}", Branch)
-						},
+			None => {
+				match crate::Repository::Current::Fn(&Handle) {
+					Some(Branch) => {
+						match Handle.find_remote("Source").is_ok() {
+							true => {
+								Push(&Handle, "Source", &Branch);
 
-						false => {
-							Report::Detail(
-								Word::Skip,
-								&["no upstream and no Source - not pushed"],
-							);
+								format!("pushed Source/{}", Branch)
+							},
 
-							"not pushed".to_string()
-						},
-					}
-				},
+							false => {
+								Report::Detail(
+									Word::Skip,
+									&["no upstream and no Source - not pushed"],
+								);
 
-				None => {
-					Report::Detail(Word::Skip, &["detached HEAD - not pushed"]);
+								"not pushed".to_string()
+							},
+						}
+					},
 
-					"not pushed".to_string()
-				},
-			}
-		},
-	};
+					None => {
+						Report::Detail(
+							Word::Skip,
+							&["detached HEAD - not pushed"],
+						);
 
-	let Committed = match Oid {
-		Some(Oid) => {
-			format!(
-				"committed {} ({} submodule(s)), ",
-				crate::Repository::Short::Fn(Oid),
-				Paths.len()
-			)
-		},
-
-		None => "no pinned gitlink, ".to_string(),
-	};
-
-	Ok(format!("{}{}", Committed, Pushed))
+						"not pushed".to_string()
+					},
+				}
+			},
+		})
+	))
 }
 
 /// The gitlink paths whose index entry differs from HEAD's tree.
@@ -204,10 +207,7 @@ fn Changed(Handle:&git2::Repository) -> Type<Vec<String>> {
 fn One(Target:&crate::Repository::Struct, DryRun:bool) -> Type<()> {
 	let Handle = crate::Repository::Handle::Fn(Target)?;
 
-	let Conflicted =
-		Handle.index().map(|Index| Index.has_conflicts()).unwrap_or(false);
-
-	if Conflicted {
+	if Handle.index().map(|Index| Index.has_conflicts()).unwrap_or(false) {
 		Report::Warn(
 			&Target.Path.display().to_string(),
 			Word::Skip,
@@ -309,13 +309,13 @@ fn Groups(Staged:&[String]) -> Vec<(String, Vec<String>)> {
 	let mut Map:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
 	for Each in Staged {
-		let Directory = match Path::new(Each).parent() {
+		Map.entry(match Path::new(Each).parent() {
 			Some(Parent) => Parent.to_string_lossy().into_owned(),
 
 			None => String::new(),
-		};
-
-		Map.entry(Directory).or_default().push(Each.clone());
+		})
+		.or_default()
+		.push(Each.clone());
 	}
 
 	let mut Groups:Vec<(String, Vec<String>)> = Map.into_iter().collect();
@@ -445,14 +445,15 @@ fn Commit(
 
 	let (Parent, Name) = match Handle.head() {
 		Ok(Current) => {
-			let Parent = Current.peel_to_commit().ok();
-
-			let Name = Current
-				.name()
-				.map_err(|Cause| Enum::Git(format!("head name: {}", Cause)))?
-				.to_string();
-
-			(Parent, Name)
+			(
+				Current.peel_to_commit().ok(),
+				Current
+					.name()
+					.map_err(|Cause| {
+						Enum::Git(format!("head name: {}", Cause))
+					})?
+					.to_string(),
+			)
 		},
 
 		// An unborn HEAD is a repository with no commits yet: the branch to
@@ -462,13 +463,16 @@ fn Commit(
 				.find_reference("HEAD")
 				.map_err(|Cause| Enum::Git(format!("HEAD: {}", Cause)))?;
 
-			let Name = Symbolic
-				.symbolic_target()
-				.map_err(|Cause| Enum::Git(format!("HEAD: {}", Cause)))?
-				.ok_or_else(|| Enum::Git("HEAD is not symbolic".to_string()))?
-				.to_string();
-
-			(None, Name)
+			(
+				None,
+				Symbolic
+					.symbolic_target()
+					.map_err(|Cause| Enum::Git(format!("HEAD: {}", Cause)))?
+					.ok_or_else(|| {
+						Enum::Git("HEAD is not symbolic".to_string())
+					})?
+					.to_string(),
+			)
 		},
 	};
 
@@ -487,14 +491,14 @@ fn Commit(
 
 /// Push the current branch to its upstream branch, reporting a refusal.
 fn Push(Handle:&git2::Repository, Remote:&str, Branch:&str) {
-	let Local = crate::Repository::Current::Fn(Handle)
-		.unwrap_or_else(|| "HEAD".to_string());
+	let RefSpec = format!(
+		"refs/heads/{}:refs/heads/{}",
+		crate::Repository::Current::Fn(Handle)
+			.unwrap_or_else(|| "HEAD".to_string()),
+		Branch
+	);
 
-	let RefSpec = format!("refs/heads/{}:refs/heads/{}", Local, Branch);
-
-	let Pushed = crate::Repository::Remote::Push::Fn(Handle, Remote, &RefSpec);
-
-	match Pushed {
+	match crate::Repository::Remote::Push::Fn(Handle, Remote, &RefSpec) {
 		Ok(()) => {
 			Report::Detail(Word::Upstream, &[Remote, Branch, "pushed"]);
 		},
@@ -511,14 +515,12 @@ fn Push(Handle:&git2::Repository, Remote:&str, Branch:&str) {
 
 /// Fetch the upstream and fast-forward to it, or report why not.
 fn Pull(Handle:&git2::Repository, Remote:&str, Branch:&str) {
-	let Fetched = crate::Repository::Remote::Fetch::Fn(
+	match crate::Repository::Remote::Fetch::Fn(
 		Handle,
 		Remote,
 		&[Branch],
 		git2::AutotagOption::Unspecified,
-	);
-
-	match Fetched {
+	) {
 		Ok(()) => {},
 
 		Err(Cause) => {

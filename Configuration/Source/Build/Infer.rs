@@ -165,16 +165,14 @@ fn Lower(Context:&Context) -> Result<Outcome, String> {
 		format!("store absent: {}", Context.Knowledge.display())
 	));
 
-	let Source = "Dependency/Microsoft/Dependency/Editor/src/vs/editor/common/\
-	              core/position.ts";
-
 	let Out = "Target/Infer/Editor.json";
 
 	let Revision = Upstream_Revision(&Context.Root);
 
 	crate::Derive::Run::Fn(
 		&Context.Root,
-		Source,
+		"Dependency/Microsoft/Dependency/Editor/src/vs/editor/common/\
+	              core/position.ts",
 		Out,
 		Some(&Revision),
 		"Position",
@@ -217,7 +215,7 @@ fn Lower(Context:&Context) -> Result<Outcome, String> {
 fn Upstream_Revision(Root:&std::path::Path) -> String {
 	let Upstream = Root.join("Dependency/Microsoft/Dependency/Editor");
 
-	let Output = std::process::Command::new("git")
+	match std::process::Command::new("git")
 		.args([
 			"-C",
 			&Upstream.to_string_lossy(),
@@ -225,9 +223,8 @@ fn Upstream_Revision(Root:&std::path::Path) -> String {
 			"--short=11",
 			"HEAD",
 		])
-		.output();
-
-	match Output {
+		.output()
+	{
 		Ok(Each) if Each.status.success() => {
 			let Text = String::from_utf8_lossy(&Each.stdout).trim().to_string();
 

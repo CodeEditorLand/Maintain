@@ -21,15 +21,23 @@
 //!   `Minimal` R31, `Remote` R12, `Server` R2, `ServerBrowser` R1, `ServerNode`
 //!   R33, `Sidecar` R3, `Sky` R25, `Static` R4, `Worker` R10, `WorkerBrowser`
 //!   R22).
-//! - `Shells`/`Presets`/`Route_Of(Shell)`: the single Sky shell list (the ten
-//!   `Source/Shell/RouteShell.ts` `ShellTable` variants), the Wind route preset
-//!   names and the shell -> representative Wind route id mapping
-//!   (`ShellTable[Variant].RouteID`). Authored here rather than derived: the
-//!   shell table lives in Sky's TypeScript and Wind's `RoutePresets` carries
-//!   presets Mountain's `PRESETS` omits (`Legacy`, `Offline`), so neither can
-//!   be read from the Route record; candidate Rest facts from
-//!   `Sky/Source/Shell/RouteShell.ts` and `Wind/Source/Configuration/Route.ts`.
-//!   `Build::Variant` re-exposes these names and declares none of its own.
+//! - `Shells()`/`Route_Of(Shell)`: read the reflected `routeShell.json` fact
+//!   (`Element/Rest/Generated/Facts/routeShell.json`, rows of
+//!   `Common::RouteShell::Row::Row` with `Origin`) at runtime, locating it from
+//!   the cwd (`Rest/Generated/Facts/routeShell.json`,
+//!   `Element/Rest/Generated/Facts/routeShell.json`,
+//!   `../Rest/Generated/Facts/routeShell.json`) through a `OnceLock` cache.
+//!   `Shells()` returns the ten fact `Variant`s; `Route_Of(Shell)` looks up the
+//!   row by `Variant` and returns its `RouteID` (e.g. Browser R1, Mountain R3,
+//!   Node R33). The authored lists below are fallback only: when the fact is
+//!   absent, unreadable or empty the authored shell list and mapping are used
+//!   and one warning is printed. `Build::Variant` re-exposes these names and
+//!   declares none of its own.
+//! - `Presets`: the Wind route preset names stay authored for now because
+//!   Wind's `Route.ts` `RoutePresets` is not yet reflected as a Rest fact, and
+//!   Wind's `RoutePresets` carries presets Mountain's `PRESETS` omits
+//!   (`Legacy`, `Offline`); candidate Rest fact from
+//!   `Wind/Source/Configuration/Route.ts`.
 //! - Bundled profiles (`*-bundled`) carry `Boot=true` and the pack of their
 //!   layout (`electron`/`browser`/`workbench`); `debug-bundled-all` carries all
 //!   four packs.
@@ -44,7 +52,7 @@
 //! - Does not read `.env.Land*` files; overlays are names mapped to rows, the
 //!   env merge stays in `Build::Variant`/`Configuration`.
 
-use std::path::Path;
+use std::{path::Path, sync::OnceLock};
 
 use crate::Runtime::Error::{Enum, Result::Type};
 
@@ -313,82 +321,117 @@ pub fn Tables(LandRoot:&Path) -> Type<Tables> {
 		))
 	})?;
 
-	let Preset_Rows:Vec<Preset> =
-		Entries(&Strip_Comments(&Block(&Source, "PRESETS")?))
-			.into_iter()
-			.map(|Entry| {
-				let Parts = Strings(&Entry);
+	Ok(Tables {
+		Presets:{
+			let Eliminated:Vec<Preset> =
+				Entries(&Strip_Comments(&Block(&Source, "PRESETS")?))
+					.into_iter()
+					.map(|Entry| {
+						let Parts = Strings(&Entry);
 
-				if Parts.len() != 6 {
-					return Err(Enum::Refused(format!(
-						"{RECORD}: PRESETS entry expects 6 strings, got {Parts:?}"
-					)));
-				}
+						if Parts.len() != 6 {
+							return Err(Enum::Refused(format!(
+								"{RECORD}: PRESETS entry expects 6 strings, got {Parts:?}"
+							)));
+						}
 
-				Ok(Preset {
-					Name:Parts[0].clone(),
-
-					Shell:Parts[1].clone(),
-
-					Workbench:Parts[2].clone(),
-
-					ExtensionHost:Parts[3].clone(),
-
-					Transport:Parts[4].clone(),
-
-					Compile:Parts[5].clone(),
-				})
-			})
-			.collect::<Result<Vec<_>, _>>()?;
-
-	let Profiles:Vec<Profile> =
-		Entries(&Strip_Comments(&Block(&Source, "PROFILES")?))
-			.into_iter()
-			.map(|Entry| {
-				let Parts = Strings(&Entry);
-
-				if Parts.len() != 2 {
-					return Err(Enum::Refused(format!(
-						"{RECORD}: PROFILES entry expects 2 strings, got {Parts:?}"
-					)));
-				}
-
-				Ok(Profile { Name:Parts[0].clone(), Preset:Parts[1].clone() })
-			})
-			.collect::<Result<Vec<_>, _>>()?;
-
-	let Overlays:Vec<Overlay> =
-		Entries(&Strip_Comments(&Block(&Source, "OVERLAYS")?))
-			.into_iter()
-			.map(|Entry| {
-				let Parts = Strings(&Entry);
-
-				match Parts.len() {
-					2 => {
-						Ok(Overlay {
+						Ok(Preset {
 							Name:Parts[0].clone(),
 
-							Preset:Some(Parts[1].clone()),
+							Shell:Parts[1].clone(),
+
+							Workbench:Parts[2].clone(),
+
+							ExtensionHost:Parts[3].clone(),
+
+							Transport:Parts[4].clone(),
+
+							Compile:Parts[5].clone(),
 						})
-					},
+					})
+					.collect::<Result<Vec<_>, _>>()?;
+			Eliminated
+		},
+		Profiles:{
+			let Eliminated:Vec<Profile> =
+				Entries(&Strip_Comments(&Block(&Source, "PROFILES")?))
+					.into_iter()
+					.map(|Entry| {
+						let Parts = Strings(&Entry);
 
-					1 => Ok(Overlay { Name:Parts[0].clone(), Preset:None }),
+						if Parts.len() != 2 {
+							return Err(Enum::Refused(format!(
+								"{RECORD}: PROFILES entry expects 2 strings, got {Parts:?}"
+							)));
+						}
 
-					_ => {
-						Err(Enum::Refused(format!(
-							"{RECORD}: OVERLAYS entry expects 1 or 2 strings, got {Parts:?}"
-						)))
-					},
-				}
-			})
-			.collect::<Result<Vec<_>, _>>()?;
+						Ok(Profile {
+							Name:Parts[0].clone(),
+							Preset:Parts[1].clone(),
+						})
+					})
+					.collect::<Result<Vec<_>, _>>()?;
+			Eliminated
+		},
+		Overlays:{
+			let Eliminated:Vec<Overlay> =
+				Entries(&Strip_Comments(&Block(&Source, "OVERLAYS")?))
+					.into_iter()
+					.map(|Entry| {
+						let Parts = Strings(&Entry);
 
-	Ok(Tables { Presets:Preset_Rows, Profiles, Overlays })
+						match Parts.len() {
+							2 => {
+								Ok(Overlay {
+									Name:Parts[0].clone(),
+
+									Preset:Some(Parts[1].clone()),
+								})
+							},
+
+							1 => {
+								Ok(Overlay {
+									Name:Parts[0].clone(),
+									Preset:None,
+								})
+							},
+
+							_ => {
+								Err(Enum::Refused(format!(
+									"{RECORD}: OVERLAYS entry expects 1 or 2 strings, got {Parts:?}"
+								)))
+							},
+						}
+					})
+					.collect::<Result<Vec<_>, _>>()?;
+			Eliminated
+		},
+	})
 }
 
-/// The ten shell variants declared by Sky's `Source/Shell/RouteShell.ts`
-/// `ShellTable` (the mapping onto Wind's single Route manifest).
-pub const Shells:&[&str] = &[
+/// Candidate locations of the reflected `routeShell.json` fact relative to the
+/// process cwd (the Maintain binary runs at the Land root or
+/// `Element/Maintain`).
+const ROUTE_SHELL_FACT_PATHS:[&str; 3] = [
+	"Rest/Generated/Facts/routeShell.json",
+	"Element/Rest/Generated/Facts/routeShell.json",
+	"../Rest/Generated/Facts/routeShell.json",
+];
+
+/// The reflected `routeShell.json` rows, loaded once from the Land root.
+static ROUTE_SHELL_FACT:OnceLock<Vec<Common::RouteShell::Row::Row>> =
+	OnceLock::new();
+
+/// The shell list, derived once from the fact (authored fallback when absent).
+static SHELLS:OnceLock<Vec<String>> = OnceLock::new();
+
+/// The shell -> representative route id pairs, derived once from the fact
+/// (authored fallback when absent).
+static SHELL_ROUTES:OnceLock<Vec<(String, &'static str)>> = OnceLock::new();
+
+/// The authored fallback shell list (Sky's `Source/Shell/RouteShell.ts`
+/// `ShellTable`) used only when the reflected fact is absent/unreadable.
+const AUTHORED_SHELLS:&[&str] = &[
 	"Browser",
 	"BrowserProxy",
 	"Electron",
@@ -401,19 +444,140 @@ pub const Shells:&[&str] = &[
 	"Mountain/WebviewHost",
 ];
 
+/// The authored fallback shell -> representative Wind route id mapping used
+/// only when the reflected fact is absent/unreadable.
+const AUTHORED_ROUTES:&[(&str, &str)] = &[
+	("Browser", "R1"),
+	("BrowserProxy", "R8"),
+	("Electron", "R7"),
+	("Mountain", "R3"),
+	("Node", "R33"),
+	("Bundled/Browser", "R40"),
+	("Bundled/Electron", "R7"),
+	("Bundled/Sessions", "R40"),
+	("Bundled/Workbench", "R30"),
+	("Mountain/WebviewHost", "R35"),
+];
+
+/// Load the reflected `routeShell.json` fact from the Land root once.
+///
+/// An absent, unreadable, empty or malformed fact yields an empty slice so the
+/// callers fall back to the authored lists; a single warning is printed.
+fn Route_Shell_Fact() -> &'static [Common::RouteShell::Row::Row] {
+	ROUTE_SHELL_FACT.get_or_init(|| {
+		let Ok(Cwd) = std::env::current_dir() else {
+			eprintln!(
+				"Build::Route: cannot read cwd; using authored shell table fallback"
+			);
+
+			return Vec::new();
+		};
+
+		for Relative in ROUTE_SHELL_FACT_PATHS {
+			let At = Cwd.join(Relative);
+
+			let Ok(Text) = std::fs::read_to_string(&At) else {
+				continue;
+			};
+
+			match serde_json::from_str::<Vec<Common::RouteShell::Row::Row>>(
+				&Text,
+			) {
+				Ok(Rows) if !Rows.is_empty() => return Rows,
+
+				Ok(_) => {
+					eprintln!(
+						"Build::Route: {} is empty; using authored shell table fallback",
+						At.display()
+					);
+
+					return Vec::new();
+				},
+
+				Err(Cause) => {
+					eprintln!(
+						"Build::Route: {} unreadable as routeShell fact ({Cause}); using authored shell table fallback",
+						At.display()
+					);
+
+					return Vec::new();
+				},
+			}
+		}
+
+		eprintln!(
+			"Build::Route: routeShell.json not found from {}; using authored shell table fallback",
+			Cwd.display()
+		);
+
+		Vec::new()
+	})
+}
+
+/// The ten shell variants reflected from Sky's `Source/Shell/RouteShell.ts`
+/// `ShellTable` into `routeShell.json` (the mapping onto Wind's single Route
+/// manifest); authored fallback when the fact is absent/unreadable.
+pub fn Shells() -> &'static [String] {
+	SHELLS.get_or_init(|| {
+		let Fact = Route_Shell_Fact();
+
+		if Fact.is_empty() {
+			return AUTHORED_SHELLS
+				.iter()
+				.map(|Each| (*Each).to_string())
+				.collect();
+		}
+
+		Fact.iter().map(|Row| Row.Variant.clone()).collect()
+	})
+}
+
 /// Wind route presets (the `LandRoute` names other than `R1`..`R43`).
 ///
 /// Authored from Wind's `RoutePresets` (`Wind/Source/Configuration/Route.ts`),
 /// not derived from Mountain's `PRESETS`: the record omits `Legacy` and
-/// `Offline` and uses Mountain's own vocabulary.
+/// `Offline` and uses Mountain's own vocabulary. Stays authored for now because
+/// Wind's `RoutePresets` is not yet a reflected Rest fact.
 pub const Presets:&[&str] = &[
 	"Server", "Static", "Sidecar", "Bundled", "IPC", "Remote", "Legacy",
 	"Embedded", "Minimal", "Headless", "Worker", "Offline",
 ];
 
-/// The representative Wind route id of a shell variant
-/// (`RouteShell.ShellTable[Variant].RouteID`).
+/// The shell -> representative Wind route id pairs from the reflected fact
+/// (authored fallback when absent/unreadable).
+fn Shell_Routes() -> &'static [(String, &'static str)] {
+	SHELL_ROUTES.get_or_init(|| {
+		let Fact = Route_Shell_Fact();
+
+		if Fact.is_empty() {
+			return AUTHORED_ROUTES
+				.iter()
+				.map(|(Shell, Route)| ((*Shell).to_string(), *Route))
+				.collect();
+		}
+
+		Fact.iter()
+			.map(|Row| {
+				(
+					Row.Variant.clone(),
+					Box::leak(Row.RouteID.clone().into_boxed_str())
+						as &'static str,
+				)
+			})
+			.collect()
+	})
+}
+
+/// The representative Wind route id of a shell variant, read from the
+/// reflected `routeShell.json` fact (`Row.RouteID` looked up by `Variant`);
+/// authored fallback when the fact is absent/unreadable.
 pub fn Route_Of(Shell:&str) -> &'static str {
+	if let Some((_, Route)) =
+		Shell_Routes().iter().find(|(Variant, _)| Variant == Shell)
+	{
+		return *Route;
+	}
+
 	match Shell {
 		"Browser" => "R1",
 

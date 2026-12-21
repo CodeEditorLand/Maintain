@@ -149,11 +149,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		},
 	}
 
-	let TypesChanged = Show::Fn("identity-types", &[TypesEmit]);
-
-	let CopyChanged = Show::Fn("identity-copy", &Copies);
-
-	Ok(TypesChanged || CopyChanged)
+	Ok(Show::Fn("identity-types", &[TypesEmit])
+		|| Show::Fn("identity-copy", &Copies))
 }
 
 /// Resolve the typed identity from one product document.
@@ -421,8 +418,6 @@ fn Write(At:&Path, Content:&str) -> Type<bool> {
 
 /// Copy one file, and report whether it changed.
 fn Copy(From:&Path, To:&Path) -> Type<bool> {
-	let Bytes = fs::read(From)?;
-
-	Hosted::File::Write_Changed_Bytes(To, &Bytes)
+	Hosted::File::Write_Changed_Bytes(To, &fs::read(From)?)
 		.map_err(|Why| Enum::IO(std::io::Error::other(Why)))
 }

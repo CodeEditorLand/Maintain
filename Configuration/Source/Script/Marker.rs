@@ -55,16 +55,14 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		Write(&Marker, &Current, DryRun)?;
 	}
 
-	let Electron =
-		std::env::var("Electron").map(|Each| Each == "true").unwrap_or(false);
-
-	if Electron {
-		let Workbench = LandRoot.join(concat!(
-			"Element/Rest/Target/Microsoft/VSCode/out/vs/workbench/",
-			"workbench.desktop.main.js",
-		));
-
-		if !Workbench.is_file() {
+	if std::env::var("Electron").map(|Each| Each == "true").unwrap_or(false) {
+		if !LandRoot
+			.join(concat!(
+				"Element/Rest/Target/Microsoft/VSCode/out/vs/workbench/",
+				"workbench.desktop.main.js",
+			))
+			.is_file()
+		{
 			println!("marker	electron	desktop workbench missing");
 
 			Remove(&LandRoot.join("Element/Rest/Target/Microsoft"), DryRun)?;

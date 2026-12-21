@@ -710,14 +710,15 @@ pub fn Fn(Store:&Path) -> Result<(usize, usize), String> {
 
 	let Obligation_Count = Store::Obligation::Write(Store, &Causes)?;
 
-	let Count = Store::Workaround::Write_With(
-		Store,
-		&Rows,
-		Rows.len(),
-		0,
-		"maintain:workaround",
-		"workarounds",
-	)?;
-
-	Ok((Count, Obligation_Count))
+	Ok((
+		Store::Workaround::Write_With(
+			Store,
+			&Rows,
+			Rows.len(),
+			0,
+			"maintain:workaround",
+			"workarounds",
+		)?,
+		Obligation_Count,
+	))
 }

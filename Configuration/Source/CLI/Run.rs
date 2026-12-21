@@ -167,15 +167,13 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				.filter(|Each| Each.Status == "Proposed")
 				.collect();
 
-			let Admitted = Candidates
-				.iter()
-				.filter(|Each| Each.Status == "Admitted")
-				.count();
-
 			println!(
 				"review: {} proposed, {} admitted candidate(s)",
 				Proposed.len(),
-				Admitted
+				Candidates
+					.iter()
+					.filter(|Each| Each.Status == "Admitted")
+					.count()
 			);
 
 			for Each in &Proposed {
@@ -304,11 +302,13 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 					.to_string()
 			});
 
-			let Path = std::path::Path::new(&Store);
-
 			let At = Ledger.map(std::path::PathBuf::from);
 
-			match crate::Mine::Round(Path, At.as_deref(), DryRun) {
+			match crate::Mine::Round(
+				std::path::Path::new(&Store),
+				At.as_deref(),
+				DryRun,
+			) {
 				Ok(Text) => {
 					print!("{Text}");
 
@@ -712,14 +712,16 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 						},
 					};
 
-				let One = crate::Knowledge::Ask::One(
-					std::path::Path::new(&Store),
-					Element,
-					Kind,
-				)
-				.map_err(crate::Runtime::Error::Enum::Knowledge)?;
-
-				println!("{}", One.Digest);
+				println!(
+					"{}",
+					crate::Knowledge::Ask::One(
+						std::path::Path::new(&Store),
+						Element,
+						Kind,
+					)
+					.map_err(crate::Runtime::Error::Enum::Knowledge)?
+					.Digest
+				);
 
 				return Ok(());
 			}
@@ -835,13 +837,15 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				))
 			})?;
 
-			let Count = crate::Knowledge::Ingest::Fn(
-				std::path::Path::new(&Store),
-				std::path::Path::new(&Ingest),
-			)
-			.map_err(crate::Runtime::Error::Enum::Knowledge)?;
-
-			println!("ingested {} service record(s) into {}", Count, Store);
+			println!(
+				"ingested {} service record(s) into {}",
+				crate::Knowledge::Ingest::Fn(
+					std::path::Path::new(&Store),
+					std::path::Path::new(&Ingest),
+				)
+				.map_err(crate::Runtime::Error::Enum::Knowledge)?,
+				Store
+			);
 
 			Ok(())
 		},
@@ -1122,9 +1126,10 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Policy) => {
-			let Resolved = crate::Policy::Defaults::Fn();
-
-			println!("{}", crate::Policy::Describe::Fn(&Resolved));
+			println!(
+				"{}",
+				crate::Policy::Describe::Fn(&crate::Policy::Defaults::Fn())
+			);
 
 			Ok(())
 		},
@@ -1362,23 +1367,24 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			match Out {
 				Some(Out) => {
-					let Text = format!(
-						"{}\n{}\n{}\n",
-						Evidential::Text(
-							Evidential::Word::Kind,
-							&[
-								"Census",
-								&Counts.Files.to_string(),
-								&Counts.Lines.to_string(),
-								&Counts.Tests.to_string(),
-							],
+					std::fs::write(
+						&Out,
+						format!(
+							"{}\n{}\n{}\n",
+							Evidential::Text(
+								Evidential::Word::Kind,
+								&[
+									"Census",
+									&Counts.Files.to_string(),
+									&Counts.Lines.to_string(),
+									&Counts.Tests.to_string(),
+								],
+							),
+							Evidential::Text(Evidential::Word::Note, &Panic),
+							Evidential::Text(Evidential::Word::Kind, &Central)
 						),
-						Evidential::Text(Evidential::Word::Note, &Panic),
-						Evidential::Text(Evidential::Word::Kind, &Central)
-					);
-
-					std::fs::write(&Out, Text)
-						.map_err(crate::Runtime::Error::Enum::IO)?;
+					)
+					.map_err(crate::Runtime::Error::Enum::IO)?;
 				},
 
 				None => {},
@@ -1609,8 +1615,6 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			);
 
 			for Each in &Parsed.Nodes {
-				let Label = format!("{Each:?}");
-
 				let Degree = format!(
 					"{}/{}/{}/{}",
 					Parsed.Out(Each).len(),
@@ -1621,7 +1625,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 				crate::Runtime::Report::Line(
 					Evidential::Word::Note,
-					&[&Label, &Degree],
+					&[&format!("{Each:?}"), &Degree],
 				);
 			}
 
@@ -1732,12 +1736,12 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Codegen { Operation, DryRun, Check }) => {
-			let LandRoot = Root::Fn()?;
-
-			let Changed =
-				crate::Codegen::Run::Fn(&LandRoot, Operation, DryRun || Check)?;
-
-			if Check && Changed {
+			if Check
+				&& crate::Codegen::Run::Fn(
+					&Root::Fn()?,
+					Operation,
+					DryRun || Check,
+				)? {
 				eprintln!(
 					"codegen: the tree is not what the generator would write"
 				);
@@ -1761,15 +1765,12 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Template { DryRun, Check, Out }) => {
-			let LandRoot = Root::Fn()?;
-
-			let Changed = crate::Template::Run::Fn(
-				&LandRoot,
-				DryRun || Check,
-				Out.as_deref(),
-			)?;
-
-			if Check && Changed {
+			if Check
+				&& crate::Template::Run::Fn(
+					&Root::Fn()?,
+					DryRun || Check,
+					Out.as_deref(),
+				)? {
 				eprintln!(
 					"template: an Element index is not what its templates \
 					 render"

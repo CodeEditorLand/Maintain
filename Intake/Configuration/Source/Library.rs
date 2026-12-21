@@ -776,15 +776,18 @@ fn Walk(Root:&Path, Path:&Path, Into:&mut Vec<(String, String)>) -> Result<()> {
 			};
 
 			for Each in Entries {
-				let Entry = match Each {
-					Ok(It) => It,
+				Walk(
+					Root,
+					&(match Each {
+						Ok(It) => It,
 
-					Err(Cause) => {
-						return Err(Cause.to_string());
-					},
-				};
-
-				Walk(Root, &Entry.path(), Into)?;
+						Err(Cause) => {
+							return Err(Cause.to_string());
+						},
+					})
+					.path(),
+					Into,
+				)?;
 			}
 
 			Ok(())
@@ -808,15 +811,22 @@ fn Walk(Root:&Path, Path:&Path, Into:&mut Vec<(String, String)>) -> Result<()> {
 				},
 			};
 
-			let Bytes = match fs::read(Path) {
-				Ok(It) => It,
+			Into.push((
+				Name,
+				Hash(
+					&(match fs::read(Path) {
+						Ok(It) => It,
 
-				Err(Cause) => {
-					return Err(format!("{}: {}", Path.display(), Cause));
-				},
-			};
-
-			Into.push((Name, Hash(&Bytes)));
+						Err(Cause) => {
+							return Err(format!(
+								"{}: {}",
+								Path.display(),
+								Cause
+							));
+						},
+					}),
+				),
+			));
 
 			Ok(())
 		},
@@ -834,7 +844,7 @@ fn Read(Key:&str) -> Result<String> {
 
 /// An environment variable that must name an absolute path.
 fn Absolute(Key:&str) -> Result<PathBuf> {
-	let Text = match env::var(Key) {
+	let Path = PathBuf::from(match env::var(Key) {
 		Ok(It) => It,
 
 		Err(_) => {
@@ -844,9 +854,7 @@ fn Absolute(Key:&str) -> Result<PathBuf> {
 				Key
 			));
 		},
-	};
-
-	let Path = PathBuf::from(Text);
+	});
 
 	match Path.is_absolute() {
 		true => Ok(Path),

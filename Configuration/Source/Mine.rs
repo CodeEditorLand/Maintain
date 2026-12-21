@@ -266,11 +266,11 @@ pub fn Split(Store:&Path, Units:u32, Dir:&Path) -> Result<String, String> {
 			continue;
 		}
 
-		let Digest = Projective::File::Digest_Of(&ID);
-
-		let Byte = u32::from_str_radix(&Digest[..2], 16).unwrap_or(0);
-
-		if Byte % Units == 0 {
+		if u32::from_str_radix(&Projective::File::Digest_Of(&ID)[..2], 16)
+			.unwrap_or(0)
+			% Units
+			== 0
+		{
 			match Text.ends_with('\n') {
 				true => Eval.Text(&Text),
 
@@ -368,9 +368,11 @@ pub fn Eval(Dir:&Path) -> Result<String, String> {
 						.enumerate()
 						.all(|(Index, Seq)| *Seq == Index as u64 + 1);
 
-					let Digests = Turns.iter().all(|(_, Has)| *Has);
-
-					(Session, Seqs, Contiguous && Digests)
+					(
+						Session,
+						Seqs,
+						Contiguous && Turns.iter().all(|(_, Has)| *Has),
+					)
 				})
 				.collect())
 		};
@@ -562,14 +564,12 @@ pub fn Round(
 						Unclaimed.len()
 					));
 				} else {
-					let Keys = Store::Reducer::Run(Store, "Key::Collect")?;
-
 					Out.Line(&format!(
 						"derive	stored mined rows: {} claimed, {} unclaimed; \
 						 {}",
 						Mined.len() - Unclaimed.len(),
 						Unclaimed.len(),
-						Keys
+						Store::Reducer::Run(Store, "Key::Collect")?
 					));
 				}
 			},
@@ -703,9 +703,10 @@ pub fn Round(
 									format!("ledger {}: {Why}", At.display())
 								})?;
 
-							let Line = Hosted::Line::End(&Line.to_string());
-
-							File.write_all(Line.as_bytes()).map_err(|Why| {
+							File.write_all(
+								Hosted::Line::End(&Line.to_string()).as_bytes(),
+							)
+							.map_err(|Why| {
 								format!("ledger {}: {Why}", At.display())
 							})?;
 						},
@@ -713,14 +714,12 @@ pub fn Round(
 						None => {},
 					}
 
-					let Keys = Store::Reducer::Run(Store, "Key::Collect")?;
-
 					Out.Line(&format!(
 						"settle	session={Session} turn=1 ledger={} keys={}",
 						Ledger
 							.map(|Each| Each.display().to_string())
 							.unwrap_or_else(|| String::from("-")),
-						Keys
+						Store::Reducer::Run(Store, "Key::Collect")?
 					));
 				}
 			},

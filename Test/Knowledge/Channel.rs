@@ -93,10 +93,8 @@ fn Table() {
 		 owner"
 	);
 
-	let Routes = Extract::Closure(&Events, &Calls);
-
 	assert!(
-		Routes.iter().any(|Each| {
+		Extract::Closure(&Events, &Calls).iter().any(|Each| {
 			Each.Variant == "InputBoxShow"
 				&& Each.Wire == "sky://input-box/show"
 				&& Each.Function == "ShowInputBox"

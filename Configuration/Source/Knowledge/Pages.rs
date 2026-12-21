@@ -70,8 +70,6 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 					.map_err(|Cause| Cause.to_string())
 			})?;
 
-			let Increment = One.Digest;
-
 			let Need =
 				Store::Poll::Need { From:"Rest", Kind:"Tree", Variant:"" };
 
@@ -110,7 +108,7 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 				)
 			));
 
-			Increment
+			One.Digest
 		},
 
 		false => {
@@ -200,17 +198,15 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 
 	match SelfBinary.is_empty() {
 		false => {
-			let Profile = match cfg!(debug_assertions) {
-				true => "debug",
-
-				false => "release",
-			};
-
 			Store::ProducedBy::Record(
 				Store,
 				"Element/Sky/Target",
 				"Sky build",
-				Profile,
+				match cfg!(debug_assertions) {
+					true => "debug",
+
+					false => "release",
+				},
 				std::path::Path::new(&SelfBinary),
 				&Lock_Digest,
 			)

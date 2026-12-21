@@ -73,22 +73,24 @@ fn Dispatcher() {
 		Keybinding.Operation.contains(&"Keybinding.GetResolved".to_string())
 	);
 
-	let FileWatcher = Domains
-		.iter()
-		.find(|Each| Each.Name == "FileWatcher")
-		.expect("FileWatcher is a domain");
-
-	assert_eq!(FileWatcher.Operation.len(), 2, "two arms are implemented");
-
-	let Selections = Extract::Compare(&Domains);
-
-	let Watcher = Selections
-		.iter()
-		.find(|Each| Each.Domain == "FileWatcher")
-		.expect("FileWatcher has a selection");
+	assert_eq!(
+		Domains
+			.iter()
+			.find(|Each| Each.Name == "FileWatcher")
+			.expect("FileWatcher is a domain")
+			.Operation
+			.len(),
+		2,
+		"two arms are implemented"
+	);
 
 	assert_eq!(
-		Watcher.Unimplemented.len(),
+		Extract::Compare(&Domains)
+			.iter()
+			.find(|Each| Each.Domain == "FileWatcher")
+			.expect("FileWatcher has a selection")
+			.Unimplemented
+			.len(),
 		3,
 		"Watch, Unwatch and WatchStatus are claimed but unimplemented"
 	);

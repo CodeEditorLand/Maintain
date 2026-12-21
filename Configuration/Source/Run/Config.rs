@@ -107,13 +107,12 @@ impl Struct {
 		}
 
 		for Name in crate::Run::Environment::Workbench::Names {
-			let Enabled = self
+			match self
 				.EnvironmentVariables
 				.get(*Name)
 				.map(|Value| Value == "true")
-				.unwrap_or(false);
-
-			match Enabled {
+				.unwrap_or(false)
+			{
 				true => {
 					return Some((*Name).to_string());
 				},

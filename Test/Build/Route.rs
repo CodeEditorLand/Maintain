@@ -27,6 +27,10 @@
 //! - `For_Overlay` maps `Bundled` to the Bundled preset row and keeps the
 //!   tier-only overlays with `Preset: None`; an unknown profile/overlay is
 //!   `None`.
+//! - `Shells()` and `Route_Of` read the reflected `routeShell.json` fact when
+//!   present: `Shells()` equals the ten fact `Variant`s and
+//!   `Route_Of("Browser") == "R1"`, `Route_Of("Mountain") == "R3"`,
+//!   `Route_Of("Node") == "R33"`; the test skips when the fact is absent.
 //! - `MUST` fail on any violation; no silent skip.
 //!
 //! ## Limits
@@ -62,6 +66,8 @@ use Maintain::Build::Route::{
 	For_Overlay,
 	For_Profile,
 	Preset_Wind_Route,
+	Route_Of,
+	Shells,
 	Tables,
 };
 
@@ -130,9 +136,7 @@ fn MapsEveryConfiguredProfileAndOverlay() {
 			continue;
 		}
 
-		let Trimmed = Line.trim();
-
-		if let Some(Rest) = Trimmed.strip_prefix('"') {
+		if let Some(Rest) = Line.trim().strip_prefix('"') {
 			if let Some(End) = Rest.find("\": {") {
 				let Name = &Rest[..End];
 
@@ -174,7 +178,7 @@ fn MapsEveryConfiguredProfileAndOverlay() {
 fn MapsRepresentativeRouteProfiles() {
 	let Root = LandRoot();
 
-	let Expected = [
+	for (Profile, Preset, Route, Variant, Pack, Boot, Rest) in [
 		("debug-server", "Server", "R2", "Mountain", "", false, "Server"),
 		("debug-sidecar", "Sidecar", "R3", "Mountain", "", false, "Static"),
 		("debug-static", "Static", "R4", "Mountain", "", false, "Static"),
@@ -237,9 +241,7 @@ fn MapsRepresentativeRouteProfiles() {
 		),
 		("web-browser", "ServerBrowser", "R1", "Browser", "", false, "Server"),
 		("debug-mountain", "Sidecar", "R3", "Mountain", "", false, "Static"),
-	];
-
-	for (Profile, Preset, Route, Variant, Pack, Boot, Rest) in Expected {
+	] {
 		let Row = For_Profile(&Root, Profile)
 			.expect("Route record parses")
 			.unwrap_or_else(|| panic!("profile {Profile} maps to a row"));
@@ -329,9 +331,61 @@ fn MapsOverlaysToRowsOrTierOnly() {
 		"Production.Bundled maps to the Bundled route"
 	);
 
-	let ProductionDiagnostics = For_Overlay(&Root, "Production.Diagnostics")
-		.expect("Route record parses")
-		.expect("Production.Diagnostics is mapped");
+	assert_eq!(
+		For_Overlay(&Root, "Production.Diagnostics")
+			.expect("Route record parses")
+			.expect("Production.Diagnostics is mapped")
+			.Preset,
+		None
+	);
+}
 
-	assert_eq!(ProductionDiagnostics.Preset, None);
+#[test]
+fn ShellsAndRouteOfReadTheReflectedRouteShellFact() {
+	let Root = LandRoot();
+
+	let FactPath = Root.join("Element/Rest/Generated/Facts/routeShell.json");
+
+	let Ok(Text) = std::fs::read_to_string(&FactPath) else {
+		return;
+	};
+
+	let Ok(Rows) =
+		serde_json::from_str::<Vec<Common::RouteShell::Row::Row>>(&Text)
+	else {
+		return;
+	};
+
+	if Rows.is_empty() {
+		return;
+	}
+
+	let Previous = std::env::current_dir().ok();
+
+	std::env::set_current_dir(&Root).expect("Land root is a directory");
+
+	let ReflectedShells = Shells();
+
+	let Variants:Vec<&str> =
+		Rows.iter().map(|Row| Row.Variant.as_str()).collect();
+
+	let Reflected:Vec<&str> =
+		ReflectedShells.iter().map(String::as_str).collect();
+
+	assert_eq!(
+		Reflected, Variants,
+		"Shells() equals the routeShell.json Variants"
+	);
+
+	assert_eq!(Reflected.len(), 10, "ten reflected shells");
+
+	assert_eq!(Route_Of("Browser"), "R1");
+
+	assert_eq!(Route_Of("Mountain"), "R3");
+
+	assert_eq!(Route_Of("Node"), "R33");
+
+	if let Some(Path) = Previous {
+		let _ = std::env::set_current_dir(Path);
+	}
 }

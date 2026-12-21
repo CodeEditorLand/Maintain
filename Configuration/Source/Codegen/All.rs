@@ -48,10 +48,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Vec<&'static str>> {
 	let mut Changed:Vec<&'static str> = Vec::new();
 
 	for (Name, Operation) in Operations {
-		let One = super::Run::Fn(LandRoot, *Operation, DryRun)
-			.map_err(|Each| Enum::Refused(format!("{Name}: {Each}")))?;
-
-		if One {
+		if super::Run::Fn(LandRoot, *Operation, DryRun)
+			.map_err(|Each| Enum::Refused(format!("{Name}: {Each}")))?
+		{
 			Changed.push(*Name);
 		}
 	}

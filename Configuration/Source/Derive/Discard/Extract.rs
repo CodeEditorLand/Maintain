@@ -106,9 +106,9 @@ fn Reason_Of(Node:&syn::ExprCall) -> Option<String> {
 		_ => return None,
 	};
 
-	let Ack = Path_Ends(Func, &["Discard", "Ack"]) || Path_Ends(Func, &["Ack"]);
-
-	if !Ack || Node.args.len() != 1 {
+	if !(Path_Ends(Func, &["Discard", "Ack"]) || Path_Ends(Func, &["Ack"]))
+		|| Node.args.len() != 1
+	{
 		return None;
 	}
 
@@ -232,11 +232,10 @@ fn Scan_Ack(
 fn First_Literal(Tokens:proc_macro2::TokenStream) -> Option<String> {
 	for Tree in Tokens {
 		if let proc_macro2::TokenTree::Literal(Value) = Tree {
-			let Stream = proc_macro2::TokenStream::from(
-				proc_macro2::TokenTree::Literal(Value),
-			);
-
-			if let Ok(Text) = syn::parse2::<syn::LitStr>(Stream) {
+			if let Ok(Text) =
+				syn::parse2::<syn::LitStr>(proc_macro2::TokenStream::from(
+					proc_macro2::TokenTree::Literal(Value),
+				)) {
 				return Some(Text.value());
 			}
 		}

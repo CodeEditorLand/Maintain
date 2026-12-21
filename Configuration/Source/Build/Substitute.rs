@@ -406,12 +406,15 @@ fn Contract(Context:&Context) -> Result<Outcome, String> {
 			let Field_Name =
 				Field.get("Name").and_then(|Each| Each.as_str()).unwrap_or("");
 
-			let Field_Type = Field
-				.get("Type")
-				.and_then(|Each| Each.as_str())
-				.unwrap_or("String");
-
-			Out.Line(&format!("	pub {Field_Name}: {},", Rust_Type(Field_Type)));
+			Out.Line(&format!(
+				"	pub {Field_Name}: {},",
+				Rust_Type(
+					Field
+						.get("Type")
+						.and_then(|Each| Each.as_str())
+						.unwrap_or("String")
+				)
+			));
 		}
 
 		Out.Line("}");
@@ -658,7 +661,7 @@ fn Wire(Context:&Context) -> Result<Outcome, String> {
 		.map(|(Channel, _)| Channel)
 		.collect();
 
-	let Out = match Reached.is_empty() {
+	let (Text, Command, Gate) = match Reached.is_empty() {
 		false => {
 			let mut Text = Hosted::Text::Builder::New();
 
@@ -733,8 +736,6 @@ fn Wire(Context:&Context) -> Result<Outcome, String> {
 			}
 		},
 	};
-
-	let (Text, Command, Gate) = Out;
 
 	let At = Context.Root.join("Target/Substitute/Wire.rs");
 

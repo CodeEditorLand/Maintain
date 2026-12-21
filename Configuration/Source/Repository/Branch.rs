@@ -60,11 +60,13 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 			continue
 		));
 
-		let Here = Handle.head().ok().and_then(|Each| {
-			Each.shorthand().ok().map(|Each| Each.to_string())
-		});
-
-		if Here.as_deref() == Some(Name) {
+		if Handle
+			.head()
+			.ok()
+			.and_then(|Each| Each.shorthand().ok().map(|Each| Each.to_string()))
+			.as_deref()
+			== Some(Name)
+		{
 			Already += 1;
 
 			continue;
@@ -98,21 +100,28 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 			let Head =
 				Handle.head().ok().and_then(|Each| Each.peel_to_commit().ok());
 
-			let Head = M!(Let_Some(Head, Head, {
-				Refused += 1;
+			Handle
+				.branch(
+					Name,
+					&M!(Let_Some(Head, Head, {
+						Refused += 1;
 
-				Report::Warn(
-					&Target.Path.display().to_string(),
-					Word::Branch,
-					"no commit to branch from",
-				);
+						Report::Warn(
+							&Target.Path.display().to_string(),
+							Word::Branch,
+							"no commit to branch from",
+						);
 
-				continue;
-			}));
-
-			Handle.branch(Name, &Head, false).map_err(|Cause| {
-				Enum::Git(format!("branch {} {}: {}", Name, Target.Name, Cause))
-			})?;
+						continue;
+					})),
+					false,
+				)
+				.map_err(|Cause| {
+					Enum::Git(format!(
+						"branch {} {}: {}",
+						Name, Target.Name, Cause
+					))
+				})?;
 		}
 
 		Handle.set_head(&format!("refs/heads/{}", Name)).map_err(|Cause| {

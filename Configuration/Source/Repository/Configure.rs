@@ -183,15 +183,13 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 		// `Parent.Owner` and `Parent.Name`. A fork with no `Parent` remote can
 		// therefore be given one instead of being reported as unparented.
 		if Handle.find_remote("Parent").is_err() {
-			let Cached = Handle.config().ok().and_then(|Each| {
-				let Owner = Each.get_string("Parent.Owner").ok()?;
-
-				let Name = Each.get_string("Parent.Name").ok()?;
-
-				Some(format!("ssh://git@github.com/{}/{}.git", Owner, Name))
-			});
-
-			match Cached {
+			match Handle.config().ok().and_then(|Each| {
+				Some(format!(
+					"ssh://git@github.com/{}/{}.git",
+					Each.get_string("Parent.Owner").ok()?,
+					Each.get_string("Parent.Name").ok()?
+				))
+			}) {
 				Some(URL) => {
 					Report::Detail(
 						Word::Upstream,

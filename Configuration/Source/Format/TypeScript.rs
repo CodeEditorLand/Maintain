@@ -43,41 +43,43 @@ const Batch:usize = 100;
 /// Returns `Err` when `prettier` cannot be started or the pool fails; a
 /// non-zero exit code is printed, not returned.
 pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
-	let Batches:Vec<Vec<PathBuf>> =
-		Paths.chunks(Batch).map(|Each| Each.to_vec()).collect();
-
 	let Root = LandRoot.to_path_buf();
 
-	let Work = Arc::new(move |Each:&Vec<PathBuf>| -> Type<()> {
-		let mut Args:Vec<String> = vec![
-			"--write".to_string(),
-			"--ignore-path".to_string(),
-			".prettierignore".to_string(),
-		];
+	Pool::Async(
+		{
+			let Eliminated:Vec<Vec<PathBuf>> =
+				Paths.chunks(Batch).map(|Each| Each.to_vec()).collect();
+			Eliminated
+		},
+		Arc::new(move |Each:&Vec<PathBuf>| -> Type<()> {
+			let mut Args:Vec<String> = vec![
+				"--write".to_string(),
+				"--ignore-path".to_string(),
+				".prettierignore".to_string(),
+			];
 
-		for At in Each.iter() {
-			Args.push(At.display().to_string());
-		}
+			for At in Each.iter() {
+				Args.push(At.display().to_string());
+			}
 
-		let Borrowed:Vec<&str> =
-			Args.iter().map(|Argument| Argument.as_str()).collect();
+			let Borrowed:Vec<&str> =
+				Args.iter().map(|Argument| Argument.as_str()).collect();
 
-		let Done = Command::Run::Fn("prettier", &Borrowed, &Root)?;
+			let Done = Command::Run::Fn("prettier", &Borrowed, &Root)?;
 
-		match Done.Code {
-			0 => {},
+			match Done.Code {
+				0 => {},
 
-			_ => {
-				for Line in Done.Stderr.lines() {
-					eprintln!("prettier	{}", Line);
-				}
-			},
-		}
+				_ => {
+					for Line in Done.Stderr.lines() {
+						eprintln!("prettier	{}", Line);
+					}
+				},
+			}
 
-		Ok(())
-	});
-
-	Pool::Async(Batches, Work)?;
+			Ok(())
+		}),
+	)?;
 
 	Ok(())
 }

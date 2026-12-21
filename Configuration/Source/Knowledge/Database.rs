@@ -43,10 +43,10 @@ impl Type {
 	///
 	/// Returns `Enum::Knowledge` when redb cannot create the database.
 	pub fn Fn(Path:&Path) -> Result::Type<Type> {
-		let Inner = redb::Database::create(Path)
-			.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
-
-		Ok(Type { Inner })
+		Ok(Type {
+			Inner:redb::Database::create(Path)
+				.map_err(|Each| Enum::Knowledge(format!("{Each}")))?,
+		})
 	}
 
 	/// Open an existing database at this path.
@@ -55,10 +55,10 @@ impl Type {
 	///
 	/// Returns `Enum::Knowledge` when redb cannot open the database.
 	pub fn Open(Path:&Path) -> Result::Type<Type> {
-		let Inner = redb::Database::open(Path)
-			.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
-
-		Ok(Type { Inner })
+		Ok(Type {
+			Inner:redb::Database::open(Path)
+				.map_err(|Each| Enum::Knowledge(format!("{Each}")))?,
+		})
 	}
 
 	/// Write one canonical record and commit before returning.
@@ -203,10 +203,10 @@ impl Type {
 			.open_table(Table)
 			.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
 
-		let Value =
-			Each.get(Key).map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
-
-		match Value {
+		match Each
+			.get(Key)
+			.map_err(|Each| Enum::Knowledge(format!("{Each}")))?
+		{
 			Some(Guard) => Ok(Some(Guard.value().to_vec())),
 
 			None => Ok(None),

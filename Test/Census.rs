@@ -133,7 +133,8 @@ fn Census_Groups_By_Crate() {
 /// Assert `Census::Fn` returns `Err` when the root does not exist.
 #[test]
 fn Census_Refuses_A_Missing_Root() {
-	let Path = std::env::temp_dir().join("land-census-missing-root");
-
-	assert!(Census::Fn(&Path).is_err());
+	assert!(
+		Census::Fn(&std::env::temp_dir().join("land-census-missing-root"))
+			.is_err()
+	);
 }

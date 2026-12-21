@@ -105,9 +105,7 @@ fn Write(Export:&Path, Key:&str, Bytes:&[u8], MetadataBytes:&[u8]) -> Type<()> {
 		None => {},
 	}
 
-	let Store = Database::Type::Fn(Export)?;
-
-	Store.Publish(&[
+	Database::Type::Fn(Export)?.Publish(&[
 		(Table::Metadata, Table::MetadataKey, MetadataBytes),
 		(Table::Receipt, Key, Bytes),
 	])?;

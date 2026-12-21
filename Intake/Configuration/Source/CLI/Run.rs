@@ -38,9 +38,7 @@ pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 			let Required:Vec<&str> =
 				Mechanism.iter().map(|Each| Each.as_str()).collect();
 
-			let Answer = crate::Feature::Line(&Required)?;
-
-			println!("{}", Answer);
+			println!("{}", crate::Feature::Line(&Required)?);
 
 			Ok(())
 		},
@@ -49,11 +47,13 @@ pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 			let Required:Vec<&str> =
 				Mechanism.iter().map(|Each| Each.as_str()).collect();
 
-			let Path = Path.display().to_string();
-
-			let Answer = crate::Feature::Manifest(&Required, &Path)?;
-
-			println!("{}", Answer);
+			println!(
+				"{}",
+				crate::Feature::Manifest(
+					&Required,
+					&Path.display().to_string()
+				)?
+			);
 
 			Ok(())
 		},

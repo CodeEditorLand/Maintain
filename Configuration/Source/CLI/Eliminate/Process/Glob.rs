@@ -28,13 +28,11 @@ use globset::{GlobSet, GlobSetBuilder};
 pub(super) fn Fn(Pattern:&str) -> crate::Runtime::Error::Result::Type<GlobSet> {
 	let mut Builder = GlobSetBuilder::new();
 
-	let Glob = globset::Glob::new(Pattern).map_err(|Why| {
+	Builder.add(globset::Glob::new(Pattern).map_err(|Why| {
 		crate::Runtime::Error::Enum::Refused(format!(
 			"Glob pattern error: {Why}"
 		))
-	})?;
-
-	Builder.add(Glob);
+	})?);
 
 	Builder.build().map_err(|Why| {
 		crate::Runtime::Error::Enum::Refused(format!(

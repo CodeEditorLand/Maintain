@@ -90,11 +90,10 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 			Type:String::new(),
 		};
 
-		let Key = Record.Key().to_string();
-
-		let Bytes = M!(serde_json::to_vec(&Record) |> Text)?;
-
-		Records.push((Key, Bytes));
+		Records.push((
+			Record.Key().to_string(),
+			M!(serde_json::to_vec(&Record) |> Text)?,
+		));
 	}
 
 	let Metadata = Record::Metadata::Type {

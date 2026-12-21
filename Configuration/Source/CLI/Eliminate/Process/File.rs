@@ -61,7 +61,7 @@ pub(super) fn Fn(
 
 	let Source = fs::read_to_string(FilePath)?;
 
-	let Script = matches!(
+	let (Transformed, Inlined) = match matches!(
 		Eliminate::Language::Of(FilePath),
 		Some(
 			Eliminate::Language::Enum::TS
@@ -69,9 +69,7 @@ pub(super) fn Fn(
 				| Eliminate::Language::Enum::JS
 				| Eliminate::Language::Enum::JSX
 		)
-	);
-
-	let (Transformed, Inlined) = match Script {
+	) {
 		true => {
 			Eliminate::TypeScript::Checked(
 				&Source,

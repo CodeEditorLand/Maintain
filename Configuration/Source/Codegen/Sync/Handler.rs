@@ -81,12 +81,11 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Artefact> {
 				return Ok(Vec::new());
 			}
 
-			let Text = super::Read::Fn(At)?;
-
-			let Path = super::Relative::Fn(LandRoot, At);
-
-			crate::Derive::Handler::Extract::Fn(&Text, &Path)
-				.map_err(|Each| Enum::Manifest(Each.join("; ")))
+			crate::Derive::Handler::Extract::Fn(
+				&super::Read::Fn(At)?,
+				&super::Relative::Fn(LandRoot, At),
+			)
+			.map_err(|Each| Enum::Manifest(Each.join("; ")))
 		},
 	)?;
 
@@ -94,9 +93,10 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Artefact> {
 
 	Found.sort_by(|Left, Right| Left.WireName.cmp(&Right.WireName));
 
-	let Text = Render(&Found)?;
-
-	Ok(super::Artefact { Path:LandRoot.join(Destination), Text })
+	Ok(super::Artefact {
+		Path:LandRoot.join(Destination),
+		Text:Render(&Found)?,
+	})
 }
 
 /// Render the handler registry as tab-indented JSON.

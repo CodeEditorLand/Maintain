@@ -101,11 +101,11 @@ fn Write_Element(Root:&Path, Name:&str) -> PathBuf {
 /// The Maintain boundary gate passes on the current tree.
 #[test]
 fn Maintain_Boundary_Passes() {
-	let Root = Land_Root();
-
-	let Detail = Boundary::Check(&Root).expect("boundary gate");
-
-	assert!(Detail.contains("plane Maintenance owner Maintain"));
+	assert!(
+		Boundary::Check(&Land_Root())
+			.expect("boundary gate")
+			.contains("plane Maintenance owner Maintain")
+	);
 }
 
 /// The cross-Element boundary audit passes on the current tree.
@@ -154,10 +154,10 @@ fn Scan_Text_Refuses_Code_And_Skips_Comments() {
 /// Cargo dependency scan reports only forbidden crates.
 #[test]
 fn Deps_Of_Reports_Only_Forbidden_Dependencies() {
-	let Manifest = "[package]\nname = \"Air\"\n\n[dependencies]\nCommon = { workspace = true }\nWater = { workspace = true }\n\n[build-dependencies]\nKeys = { workspace = true }\n\n[dev-dependencies]\nDriver = { workspace = true }\n";
-
 	assert_eq!(
-		Boundary::Deps_Of(Manifest),
+		Boundary::Deps_Of(
+			"[package]\nname = \"Air\"\n\n[dependencies]\nCommon = { workspace = true }\nWater = { workspace = true }\n\n[build-dependencies]\nKeys = { workspace = true }\n\n[dev-dependencies]\nDriver = { workspace = true }\n"
+		),
 		vec![
 			"[dependencies]:Water".to_string(),
 			"[build-dependencies]:Keys".to_string(),
@@ -169,7 +169,9 @@ fn Deps_Of_Reports_Only_Forbidden_Dependencies() {
 /// npm dependency scan reports only forbidden packages.
 #[test]
 fn Package_Deps_Of_Reports_Only_Forbidden_Packages() {
-	let Manifest = r#"{
+	assert_eq!(
+		Boundary::Package_Deps_Of(
+			r#"{
 		"dependencies": {
 			"@codeeditorland/common": "0.0.1",
 			"@codeeditorland/water": "0.0.1"
@@ -184,10 +186,8 @@ fn Package_Deps_Of_Reports_Only_Forbidden_Packages() {
 		"optionalDependencies": {
 			"driver-tools": "0.0.1"
 		}
-	}"#;
-
-	assert_eq!(
-		Boundary::Package_Deps_Of(Manifest),
+	}"#
+		),
 		vec![
 			"dependencies:@codeeditorland/water".to_string(),
 			"devDependencies:@codeeditorland/researchkeys".to_string(),

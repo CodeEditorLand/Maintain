@@ -85,8 +85,6 @@ pub fn Fn(
 		.map(|Each| Each.as_nanos())
 		.unwrap_or(0);
 
-	let Attributes = JSONAttributes(Properties)?;
-
 	let Payload = format!(
 		concat!(
 			"{{\"resourceSpans\":[{{\"resource\":{{\"attributes\":[",
@@ -102,7 +100,7 @@ pub fn Fn(
 		Quote(Event),
 		Now,
 		Now,
-		Attributes
+		JSONAttributes(Properties)?
 	);
 
 	let URL = Endpoint;

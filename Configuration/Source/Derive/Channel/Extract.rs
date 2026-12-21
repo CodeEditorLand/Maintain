@@ -66,22 +66,18 @@ pub fn Fn(
 			syn::Item::Macro(Value) => {
 				match Value.mac.path.is_ident(Macro) {
 					true => {
-						let Table = M!(Take_Ok(
+						return Ok(M!(Take_Ok(
 							Value.mac.parse_body::<Table>(),
 							Each,
 							Each,
 							{
 								return Err(vec![format!("{Path}: {Each}")]);
 							}
-						));
-
-						return Ok(Table
-							.Pair
-							.into_iter()
-							.map(|(Variant, Wire)| {
-								Event::Struct { Variant, Wire }
-							})
-							.collect());
+						))
+						.Pair
+						.into_iter()
+						.map(|(Variant, Wire)| Event::Struct { Variant, Wire })
+						.collect());
 					},
 
 					false => {},
@@ -110,9 +106,14 @@ impl Parse for Table {
 
 			Input.parse::<syn::Token![=>]>()?;
 
-			let Wire:syn::LitStr = Input.parse()?;
-
-			Pair.push((Variant.to_string(), Wire.value()));
+			Pair.push((
+				Variant.to_string(),
+				{
+					let Eliminated:syn::LitStr = Input.parse()?;
+					Eliminated
+				}
+				.value(),
+			));
 
 			match Input.peek(syn::Token![,]) {
 				true => {
@@ -213,7 +214,7 @@ fn Collect<'a>(
 			_ => continue,
 		};
 
-		let Source = match Inner.elements.first() {
+		Pairs.push(Relay::Struct { Source: match Inner.elements.first() {
 			Some(oxc_ast::ast::ArrayExpressionElement::StringLiteral(
 				Value,
 			)) => {
@@ -247,9 +248,7 @@ fn Collect<'a>(
 			},
 
 			_ => continue,
-		};
-
-		let Target = match Inner.elements.get(1) {
+		}, Target: match Inner.elements.get(1) {
 			Some(oxc_ast::ast::ArrayExpressionElement::CallExpression(
 				Value,
 			)) => {
@@ -261,9 +260,7 @@ fn Collect<'a>(
 			},
 
 			_ => continue,
-		};
-
-		Pairs.push(Relay::Struct { Source, Target });
+		} });
 	}
 }
 

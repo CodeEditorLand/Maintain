@@ -79,8 +79,6 @@ struct Section {
 fn Walk(Root:&Path) -> Vec<PathBuf> {
 	const Skipped:&[&str] = &["Target", "node_modules", ".git", "vendor"];
 
-	const Depth:usize = 6;
-
 	let mut Found = Vec::new();
 
 	let mut Queue = VecDeque::from([(Root.to_path_buf(), 0usize)]);
@@ -90,7 +88,10 @@ fn Walk(Root:&Path) -> Vec<PathBuf> {
 			Found.push(Dir.clone());
 		}
 
-		if Level >= Depth {
+		if Level >= {
+			let Eliminated:usize = 6;
+			Eliminated
+		} {
 			continue;
 		}
 
@@ -159,9 +160,7 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 
 		let (Found, Warnings) = Reconcile(Target, &mut Document)?;
 
-		let Rendered = Render(&Document);
-
-		Ok(Outcome { File, Found, Held, Rendered, Warnings })
+		Ok(Outcome { File, Found, Held, Rendered:Render(&Document), Warnings })
 	})?;
 
 	let mut Written = 0usize;
@@ -341,9 +340,13 @@ fn URL(Handle:&git2::Repository, At:&Path, Path:&str) -> Option<String> {
 
 /// The branch a missing section should carry, when the child is on one.
 fn Branch(At:&Path, Path:&str) -> Option<String> {
-	let Child = git2::Repository::open(At.join(Path)).ok()?;
-
-	Child.head().ok()?.shorthand().ok().map(str::to_string)
+	git2::Repository::open(At.join(Path))
+		.ok()?
+		.head()
+		.ok()?
+		.shorthand()
+		.ok()
+		.map(str::to_string)
 }
 
 /// Read a `.gitmodules` file into its comments and sections.
@@ -470,17 +473,18 @@ fn Render(Document:&Document) -> String {
 /// Where a key sorts: `path`, `url`, `ignore`, `branch`, then everything else
 /// by name.
 fn Order(Key:&str) -> (u8, String) {
-	let Rank = match Key {
-		"path" => 0,
+	(
+		match Key {
+			"path" => 0,
 
-		"url" => 1,
+			"url" => 1,
 
-		"ignore" => 2,
+			"ignore" => 2,
 
-		"branch" => 3,
+			"branch" => 3,
 
-		_ => 4,
-	};
-
-	(Rank, Key.to_string())
+			_ => 4,
+		},
+		Key.to_string(),
+	)
 }

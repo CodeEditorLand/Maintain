@@ -67,14 +67,16 @@ fn ResolvesPinnedRuntime() {
 		"the cache holds a different patch under the same major"
 	);
 
-	let Held = match Pinned.Actual.as_deref() {
-		Some(Each) => {
-			Resolve::Fn(&Entries, Each, "aarch64-apple-darwin")
-				.expect("the held version resolves")
-		},
+	assert!(
+		(match Pinned.Actual.as_deref() {
+			Some(Each) => {
+				Resolve::Fn(&Entries, Each, "aarch64-apple-darwin")
+					.expect("the held version resolves")
+			},
 
-		None => panic!("a v24 entry exists"),
-	};
-
-	assert!(Held.Satisfied, "the version actually held is satisfied");
+			None => panic!("a v24 entry exists"),
+		})
+		.Satisfied,
+		"the version actually held is satisfied"
+	);
 }

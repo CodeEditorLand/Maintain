@@ -77,9 +77,7 @@ pub fn Fn(
 
 	match Apply {
 		true => {
-			let Written = Carry(&Plan)?;
-
-			println!("  written\t{}", Written);
+			println!("  written\t{}", Carry(&Plan)?);
 
 			Ok(())
 		},
@@ -202,13 +200,15 @@ fn Show(Plan:&Struct) {
 	);
 
 	for Each in &Plan.Files {
-		let Word = match Each.Same {
-			true => "same",
+		println!(
+			"  {}\t{}",
+			(match Each.Same {
+				true => "same",
 
-			false => "copy",
-		};
-
-		println!("  {}\t{}", Word, Each.Relative.display());
+				false => "copy",
+			}),
+			Each.Relative.display()
+		);
 	}
 
 	println!("total\t{}", Plan.Files.len());

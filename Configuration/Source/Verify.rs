@@ -132,13 +132,11 @@ pub mod Replay {
 
 				let Second = R.map(|At| std::fs::read(At));
 
-				let Same = match (&First, &Second) {
+				match match (&First, &Second) {
 					(Some(Ok(One)), Some(Ok(Two))) => One == Two,
 
 					_ => false,
-				};
-
-				match Same {
+				} {
 					true => Ok(None),
 
 					false => {

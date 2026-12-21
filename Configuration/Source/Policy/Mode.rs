@@ -54,14 +54,12 @@ pub enum Enum {
 
 impl std::fmt::Display for Enum {
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-		let Text = match self {
+		Formatter.write_str(match self {
 			Enum::Defined => "defined",
 
 			Enum::Outdated => "outdated",
 
 			Enum::Latest => "latest",
-		};
-
-		Formatter.write_str(Text)
+		})
 	}
 }

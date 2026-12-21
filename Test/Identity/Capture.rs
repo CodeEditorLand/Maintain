@@ -231,7 +231,7 @@ fn ANameTheInventoryOmitsIsRefused() {
 /// the compiler path.
 #[test]
 fn TheCompilerIsReadThroughTheSameLookup() {
-	let Result = Configuration::Read::Fn(
+	match Configuration::Read::Fn(
 		Schema::Type::Current,
 		Profile::Enum::Declared,
 		&InventoryOf(),
@@ -242,9 +242,7 @@ fn TheCompilerIsReadThroughTheSameLookup() {
 				_ => Environment(Name),
 			}
 		},
-	);
-
-	match Result {
+	) {
 		Err(Error::Enum::Command(Reason)) => {
 			assert!(Reason.contains("/nonexistent/rustc-maintain"), "{Reason}");
 		},
@@ -278,31 +276,32 @@ fn ACargoValueIsNotWatchedButStillMovesTheKey() {
 		);
 	}
 
-	let First = Configuration::Read::Fn(
-		Schema::Type::Current,
-		Profile::Enum::Declared,
-		&Inventory,
-		Environment,
-	)
-	.expect("the configuration is stated")
-	.1;
+	assert_ne!(
+		Configuration::Read::Fn(
+			Schema::Type::Current,
+			Profile::Enum::Declared,
+			&Inventory,
+			Environment,
+		)
+		.expect("the configuration is stated")
+		.1
+		.Digest(),
+		Configuration::Read::Fn(
+			Schema::Type::Current,
+			Profile::Enum::Declared,
+			&Inventory,
+			|Name| {
+				match Name {
+					"TARGET" => Some("x86_64-unknown-linux-gnu".to_string()),
 
-	let Second = Configuration::Read::Fn(
-		Schema::Type::Current,
-		Profile::Enum::Declared,
-		&Inventory,
-		|Name| {
-			match Name {
-				"TARGET" => Some("x86_64-unknown-linux-gnu".to_string()),
-
-				_ => Environment(Name),
-			}
-		},
-	)
-	.expect("the configuration is stated")
-	.1;
-
-	assert_ne!(First.Digest(), Second.Digest());
+					_ => Environment(Name),
+				}
+			},
+		)
+		.expect("the configuration is stated")
+		.1
+		.Digest()
+	);
 }
 
 /// Assert a missing lockfile degrades dependency coverage and creating it

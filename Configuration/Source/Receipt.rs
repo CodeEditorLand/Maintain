@@ -198,26 +198,30 @@ pub fn Observe(
 	let Facts = crate::Resolve::Load(Facts)
 		.map_err(|Each| Fault::Tree(format!("{Each}")))?;
 
-	let Hashed:Vec<Observed> = Facts
-		.Services
-		.par_iter()
-		.map(|Each| {
-			let At = Tree.join(&Each.Module);
+	let mut Observed = {
+		let Eliminated:Vec<Observed> = Facts
+			.Services
+			.par_iter()
+			.map(|Each| {
+				let At = Tree.join(&Each.Module);
 
-			let Digest = match std::fs::read(&At) {
-				Ok(Bytes) => Digest::Type::Fn(&Bytes).Text().to_string(),
+				Observed {
+					Digest:match std::fs::read(&At) {
+						Ok(Bytes) => {
+							Digest::Type::Fn(&Bytes).Text().to_string()
+						},
 
-				// A service whose module is absent is recorded as absent, not
-				// skipped: a row that vanishes is indistinguishable from a row
-				// that passed.
-				Err(_) => String::from("absent"),
-			};
-
-			Observed { Digest, ID:Each.ID.clone() }
-		})
-		.collect();
-
-	let mut Observed = Hashed;
+						// A service whose module is absent is recorded as
+						// absent, not skipped: a row that vanishes is
+						// indistinguishable from a row that passed.
+						Err(_) => String::from("absent"),
+					},
+					ID:Each.ID.clone(),
+				}
+			})
+			.collect();
+		Eliminated
+	};
 
 	Observed.sort_by(|A, B| A.ID.cmp(&B.ID));
 
@@ -238,11 +242,13 @@ pub fn Observe(
 
 /// Write a receipt document, canonically.
 fn Persist(Path:&Path, Receipt:&Type) -> Result<Type, Fault> {
-	let Text = serde_json::to_string_pretty(Receipt)
-		.map_err(|Each| Fault::Write(format!("{Each}")))?;
-
-	std::fs::write(Path, Text + "\n")
-		.map_err(|Each| Fault::Write(format!("{}: {Each}", Path.display())))?;
+	std::fs::write(
+		Path,
+		serde_json::to_string_pretty(Receipt)
+			.map_err(|Each| Fault::Write(format!("{Each}")))?
+			+ "\n",
+	)
+	.map_err(|Each| Fault::Write(format!("{}: {Each}", Path.display())))?;
 
 	Ok(Receipt.clone())
 }

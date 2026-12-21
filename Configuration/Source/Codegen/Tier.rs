@@ -462,21 +462,20 @@ fn Render(Element:&str) -> Type<String> {
 
 	Out.Line(&Hosted::TS::Blank());
 
-	let TryBody = Hosted::TS::Block(&[Hosted::TS::Call(
-		"console",
-		"info",
-		&format!(
-			"{}, Tier",
-			Hosted::TS::Quote("[LandFix:Tier] Wind tier set resolved:")
-		),
-		false,
-	)]);
-
-	let CatchBody = Hosted::TS::Block(&[Hosted::TS::Comment(
-		"Production bundles may strip `console`.",
-	)]);
-
-	Out.Line(&Hosted::TS::Try(&TryBody, &CatchBody));
+	Out.Line(&Hosted::TS::Try(
+		&Hosted::TS::Block(&[Hosted::TS::Call(
+			"console",
+			"info",
+			&format!(
+				"{}, Tier",
+				Hosted::TS::Quote("[LandFix:Tier] Wind tier set resolved:")
+			),
+			false,
+		)]),
+		&Hosted::TS::Block(&[Hosted::TS::Comment(
+			"Production bundles may strip `console`.",
+		)]),
+	));
 
 	Out.Line(&Hosted::TS::Blank());
 

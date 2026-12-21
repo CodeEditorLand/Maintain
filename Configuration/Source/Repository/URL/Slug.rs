@@ -21,11 +21,9 @@
 
 /// The `owner/repository` pair of the `Source` remote.
 pub fn Fn(Handle:&git2::Repository) -> Option<String> {
-	let URL = crate::Repository::Remote::URL::Fn(Handle, "Source")?;
-
-	let Normal = crate::Repository::URL::Normalise::Fn(&URL)?;
-
-	Normal
-		.strip_prefix("ssh://git@github.com/")
-		.map(|Body| Body.trim_end_matches(".git").to_string())
+	crate::Repository::URL::Normalise::Fn(&crate::Repository::Remote::URL::Fn(
+		Handle, "Source",
+	)?)?
+	.strip_prefix("ssh://git@github.com/")
+	.map(|Body| Body.trim_end_matches(".git").to_string())
 }

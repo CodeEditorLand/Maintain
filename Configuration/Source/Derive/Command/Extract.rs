@@ -241,7 +241,7 @@ fn Property<'a>(
 	for Each in &Object.properties {
 		match Each {
 			ast::ObjectPropertyKind::ObjectProperty(Value) => {
-				let Key = match &Value.key {
+				match (match &Value.key {
 					ast::PropertyKey::StaticIdentifier(Ident) => {
 						Ident.name.as_str()
 					},
@@ -254,9 +254,8 @@ fn Property<'a>(
 					},
 
 					_ => continue,
-				};
-
-				match Key == Name {
+				}) == Name
+				{
 					true => return Some(&Value.value),
 
 					false => {},

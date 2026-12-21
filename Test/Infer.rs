@@ -133,12 +133,14 @@ fn run_folds_scan_to_ran_and_refuses_parse_when_rest_fails() {
 
 	assert_eq!(Scan.Gate, "upstream present");
 
-	let Parse = Steps
-		.iter()
-		.find(|Each| Each.ID == "Procedure/Infer/parse")
-		.expect("the parse step survives");
-
-	assert_eq!(Parse.Outcome, "Refused");
+	assert_eq!(
+		Steps
+			.iter()
+			.find(|Each| Each.ID == "Procedure/Infer/parse")
+			.expect("the parse step survives")
+			.Outcome,
+		"Refused"
+	);
 
 	for Step in Steps.iter().skip(2) {
 		assert_eq!(Step.Outcome, "Pending", "later steps stay pending");
@@ -173,12 +175,14 @@ fn parse_runs_rest_facts_and_extract_refuses_without_a_store() {
 
 	assert_eq!(Parse.Gate, "Rest facts exited 0");
 
-	let Extract = Steps
-		.iter()
-		.find(|Each| Each.ID == "Procedure/Infer/extract")
-		.expect("the extract step survives");
-
-	assert_eq!(Extract.Outcome, "Refused");
+	assert_eq!(
+		Steps
+			.iter()
+			.find(|Each| Each.ID == "Procedure/Infer/extract")
+			.expect("the extract step survives")
+			.Outcome,
+		"Refused"
+	);
 }
 
 /// Assert the `scan` handler refuses a root with no upstream checkout.
@@ -203,13 +207,12 @@ fn scan_refuses_an_absent_upstream_root() {
 		Root:Root.clone(),
 	};
 
-	let Handler = Infer::Handler_For("scan").expect("scan handler");
+	let Cause =
+		match Infer::Handler_For("scan").expect("scan handler")(&Fixture) {
+			Ok(_) => panic!("the upstream root is absent"),
 
-	let Cause = match Handler(&Fixture) {
-		Ok(_) => panic!("the upstream root is absent"),
-
-		Err(Cause) => Cause,
-	};
+			Err(Cause) => Cause,
+		};
 
 	assert!(
 		Cause.contains("upstream absent"),

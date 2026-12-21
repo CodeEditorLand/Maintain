@@ -37,13 +37,11 @@ pub fn Fn(Text:&str) -> Result<String, String> {
 		(Unescaped::new_unchecked(Text.to_string()))
 	};
 
-	let Done = match tokio::runtime::Builder::new_current_thread().build() {
+	match match tokio::runtime::Builder::new_current_thread().build() {
 		Ok(Runtime) => Runtime.block_on(async { Document.single().await }),
 
 		Err(Cause) => return Err(format!("document view: {Cause}")),
-	};
-
-	match Done {
+	} {
 		Ok(Handle) => Ok(Handle.render(&Cx::new())),
 
 		Err(Cause) => Err(format!("document view: {Cause}")),

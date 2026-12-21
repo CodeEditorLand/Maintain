@@ -140,9 +140,10 @@ fn a_dry_run_refuses_a_store_that_fails_its_checks() {
 		"the refusal names the first diagnostic: {Why}"
 	);
 
-	let Candidates = M!(Store::Candidate::Read(&Store) |> Default);
-
-	assert!(Candidates.is_empty(), "a dry run writes no candidate");
+	assert!(
+		M!(Store::Candidate::Read(&Store) |> Default).is_empty(),
+		"a dry run writes no candidate"
+	);
 }
 
 /// Assert `Propose` writes one `Proposed` candidate once, writes nothing on a
@@ -157,20 +158,21 @@ fn proposing_advances_and_is_idempotent() {
 
 	let Mined = M!(Store::Mined::Read(&Store) |> Default);
 
-	let Dry = Maintain::Mine::Propose(&Store, &Mined, &[], true)
-		.expect("dry propose");
-
-	assert_eq!(Dry, vec![String::from("motif-registerFoo")]);
+	assert_eq!(
+		Maintain::Mine::Propose(&Store, &Mined, &[], true)
+			.expect("dry propose"),
+		vec![String::from("motif-registerFoo")]
+	);
 
 	assert!(
 		M!(Store::Candidate::Read(&Store) |> Default).is_empty(),
 		"a dry propose writes nothing"
 	);
 
-	let First =
-		Maintain::Mine::Propose(&Store, &Mined, &[], false).expect("propose");
-
-	assert_eq!(First, vec![String::from("motif-registerFoo")]);
+	assert_eq!(
+		Maintain::Mine::Propose(&Store, &Mined, &[], false).expect("propose"),
+		vec![String::from("motif-registerFoo")]
+	);
 
 	let Candidates = M!(Store::Candidate::Read(&Store) |> Default);
 
@@ -184,11 +186,10 @@ fn proposing_advances_and_is_idempotent() {
 
 	assert_eq!(Candidates[0].Gate, "Rest-facts");
 
-	let Second = Maintain::Mine::Propose(&Store, &Mined, &Candidates, false)
-		.expect("second");
-
 	assert!(
-		Second.is_empty(),
+		Maintain::Mine::Propose(&Store, &Mined, &Candidates, false)
+			.expect("second")
+			.is_empty(),
 		"an already proposed motif is not proposed again"
 	);
 }
@@ -238,10 +239,10 @@ fn promoting_needs_admission_and_writes_the_kind() {
 
 	assert!(Row.Claimed, "the promoted kind is claimed");
 
-	let Mined = M!(Store::Mined::Read(&Store) |> Default);
-
 	assert!(
-		Mined.iter().any(|Each| Each.Motif == "registerFoo" && Each.Claimed),
+		M!(Store::Mined::Read(&Store) |> Default)
+			.iter()
+			.any(|Each| Each.Motif == "registerFoo" && Each.Claimed),
 		"the mined motif is claimed"
 	);
 }
@@ -276,10 +277,10 @@ fn ignoring_a_motif_records_a_decision_and_claims_it() {
 
 	assert_eq!(Row.Gate, "review");
 
-	let Mined = M!(Store::Mined::Read(&Store) |> Default);
-
 	assert!(
-		Mined.iter().any(|Each| Each.Motif == "registerFoo" && Each.Claimed),
+		M!(Store::Mined::Read(&Store) |> Default)
+			.iter()
+			.any(|Each| Each.Motif == "registerFoo" && Each.Claimed),
 		"the ignored motif is claimed"
 	);
 
@@ -304,9 +305,12 @@ fn triage_ignores_every_unclaimed_motif() {
 
 	assert!(Text.contains("triage\tignored=1"), "{Text}");
 
-	let Mined = M!(Store::Mined::Read(&Store) |> Default);
-
-	assert!(Mined.iter().all(|Each| Each.Claimed), "every motif is claimed");
+	assert!(
+		M!(Store::Mined::Read(&Store) |> Default)
+			.iter()
+			.all(|Each| Each.Claimed),
+		"every motif is claimed"
+	);
 
 	let Decisions = M!(Store::Decision::Read(&Store) |> Default);
 
@@ -360,11 +364,12 @@ fn splitting_sessions_is_deterministic() {
 
 	let First = Maintain::Mine::Split(&Store, 2, &A).expect("split A");
 
-	let Second = Maintain::Mine::Split(&Store, 2, &B).expect("split B");
-
 	assert_eq!(
 		First.split(" out=").next(),
-		Second.split(" out=").next(),
+		Maintain::Mine::Split(&Store, 2, &B)
+			.expect("split B")
+			.split(" out=")
+			.next(),
 		"the same store splits the same way (same counts and digest)"
 	);
 
@@ -375,27 +380,33 @@ fn splitting_sessions_is_deterministic() {
 
 	let Eval_A = std::fs::read_to_string(A.join("Eval.jsonl")).expect("eval");
 
-	let Train_B =
-		std::fs::read_to_string(B.join("Train.jsonl")).expect("train");
+	assert_eq!(
+		Train_A,
+		std::fs::read_to_string(B.join("Train.jsonl")).expect("train"),
+		"train is identical across runs"
+	);
 
-	let Eval_B = std::fs::read_to_string(B.join("Eval.jsonl")).expect("eval");
+	assert_eq!(
+		Eval_A,
+		std::fs::read_to_string(B.join("Eval.jsonl")).expect("eval"),
+		"eval is identical across runs"
+	);
 
-	assert_eq!(Train_A, Train_B, "train is identical across runs");
-
-	assert_eq!(Eval_A, Eval_B, "eval is identical across runs");
-
-	let Total = Train_A.lines().count() + Eval_A.lines().count();
-
-	assert_eq!(Total, 6, "every session lands on one side");
+	assert_eq!(
+		(Train_A.lines().count() + Eval_A.lines().count()),
+		6,
+		"every session lands on one side"
+	);
 
 	for Index in 0..6 {
 		let ID = format!("session-{Index}");
 
-		let In_Train = Train_A.contains(&ID);
-
 		let In_Eval = Eval_A.contains(&ID);
 
-		assert!(In_Train ^ In_Eval, "session `{ID}` is on exactly one side");
+		assert!(
+			Train_A.contains(&ID) ^ In_Eval,
+			"session `{ID}` is on exactly one side"
+		);
 	}
 
 	assert!(

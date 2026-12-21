@@ -467,13 +467,14 @@ pub fn Template(Input:TokenStream) -> TokenStream {
 			continue;
 		}
 
-		let Name = match Directory.file_name().and_then(|Each| Each.to_str()) {
-			Some(Each) => Each.to_string(),
+		Found.push((
+			match Directory.file_name().and_then(|Each| Each.to_str()) {
+				Some(Each) => Each.to_string(),
 
-			None => continue,
-		};
-
-		Found.push((Name, File));
+				None => continue,
+			},
+			File,
+		));
 	}
 
 	Found.sort_by(|A, B| A.0.cmp(&B.0));

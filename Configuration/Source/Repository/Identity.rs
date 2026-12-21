@@ -93,7 +93,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 			continue
 		));
 
-		let Mut = M!(Take_Ok(Handle.config(), Found, Cause, {
+		let mut Mut = M!(Take_Ok(Handle.config(), Found, Cause, {
 			Unknown += 1;
 
 			Report::Warn(
@@ -104,8 +104,6 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 			continue;
 		}));
-
-		let mut Mut = Mut;
 
 		for (Remote, Prefix) in [("Source", "Source"), ("Parent", "Parent")] {
 			let URL = crate::Repository::Remote::URL::Fn(&Handle, Remote);
@@ -136,9 +134,9 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 			]
 			.into_iter()
 			.try_for_each(|(Key, Value)| {
-				let Held = Mut.get_string(&Key).ok();
-
-				match Held.as_deref() == Some(Value.as_str()) {
+				match Mut.get_string(&Key).ok().as_deref()
+					== Some(Value.as_str())
+				{
 					true => {
 						Clean += 1;
 

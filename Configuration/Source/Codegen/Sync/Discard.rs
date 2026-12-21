@@ -81,12 +81,11 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Artefact> {
 				return Ok(Vec::new());
 			}
 
-			let Text = super::Read::Fn(At)?;
-
-			let Path = super::Relative::Fn(LandRoot, At);
-
-			crate::Derive::Discard::Extract::Fn(&Text, &Path)
-				.map_err(|Each| Enum::Manifest(Each.join("; ")))
+			crate::Derive::Discard::Extract::Fn(
+				&super::Read::Fn(At)?,
+				&super::Relative::Fn(LandRoot, At),
+			)
+			.map_err(|Each| Enum::Manifest(Each.join("; ")))
 		},
 	)?;
 
@@ -96,9 +95,10 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Artefact> {
 		Left.Reason.cmp(&Right.Reason).then_with(|| Left.File.cmp(&Right.File))
 	});
 
-	let Text = Render(&Found)?;
-
-	Ok(super::Artefact { Path:LandRoot.join(Destination), Text })
+	Ok(super::Artefact {
+		Path:LandRoot.join(Destination),
+		Text:Render(&Found)?,
+	})
 }
 
 /// Render the discard vocabulary as tab-indented JSON.

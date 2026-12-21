@@ -172,13 +172,13 @@ fn TheIdentityProfileProducesTheEightPublishedKeys() {
 
 	assert_eq!(Cases.len(), 8, "the published vector count");
 
-	let Minimal = Cases
-		.iter()
-		.find(|Each| Each.Name == "Minimal")
-		.expect("the minimal case");
-
 	assert_eq!(
-		Minimal.Build.Text(),
+		Cases
+			.iter()
+			.find(|Each| Each.Name == "Minimal")
+			.expect("the minimal case")
+			.Build
+			.Text(),
 		"957d875d139f5a5a6a78ae140d69ed7aac447516aeb6ed5465ae78d422b81020"
 	);
 
@@ -275,17 +275,18 @@ fn EveryFieldMovesTheKey() {
 fn CoverageIsInTheKey() {
 	let Base = Record();
 
-	let Partial = Identity::Struct {
-		Configuration:Coverage::Enum::Partial(
-			Base.Configuration
-				.Digest()
-				.expect("a complete configuration carries a digest")
-				.clone(),
-		),
-		..Base.clone()
-	};
-
-	assert_ne!(Fingerprint::Fn(&Partial), Fingerprint::Fn(&Base));
+	assert_ne!(
+		Fingerprint::Fn(&Identity::Struct {
+			Configuration:Coverage::Enum::Partial(
+				Base.Configuration
+					.Digest()
+					.expect("a complete configuration carries a digest")
+					.clone(),
+			),
+			..Base.clone()
+		}),
+		Fingerprint::Fn(&Base)
+	);
 }
 
 /// Assert the unresolved vector case reports `Unresolved` with no digest.
@@ -309,13 +310,14 @@ fn VersionIsAShortProjection() {
 		.find(|Each| Each.Name == "Minimal")
 		.expect("the minimal case");
 
-	let Rendered = Render::Fn(
-		Render::Projection::Enum::Version,
-		&Each.Identity,
-		&Each.Build,
+	assert_eq!(
+		Render::Fn(
+			Render::Projection::Enum::Version,
+			&Each.Identity,
+			&Each.Build,
+		),
+		"0.0.1+Build.957d875d139f"
 	);
-
-	assert_eq!(Rendered, "0.0.1+Build.957d875d139f");
 
 	assert!(Each.Build.Text().starts_with("957d875d139f"));
 }

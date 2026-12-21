@@ -99,9 +99,7 @@ impl<'ast> syn::visit::Visit<'ast> for RustCollector {
 
 	/// Record a method call whose method is an emitter.
 	fn visit_expr_method_call(&mut self, Node:&'ast syn::ExprMethodCall) {
-		let Name = Node.method.to_string();
-
-		if Emitter(&Name) {
+		if Emitter(&Node.method.to_string()) {
 			self.Record(&Node.args);
 		}
 
@@ -187,9 +185,9 @@ fn Visit_Group(
 		return true;
 	}
 
-	let Wrapped = quote::quote! { match __Land { #Stream } };
-
-	if let Ok(Expression) = syn::parse2::<syn::Expr>(Wrapped) {
+	if let Ok(Expression) =
+		syn::parse2::<syn::Expr>(quote::quote! { match __Land { #Stream } })
+	{
 		let mut Collector = RustCollector {
 			File:File.to_string(),
 
@@ -335,10 +333,10 @@ impl<'a> oxc_ast_visit::Visit<'a> for TypeScriptCollector<'a> {
 	) {
 		if let oxc_ast::ast::Expression::Identifier(Object) = &Node.object {
 			if Object.name.as_str() == "SkyEvent" {
-				let Variant = Node.property.name.as_str();
-
-				if let Some(Each) =
-					self.Events.iter().find(|Each| Each.Variant == Variant)
+				if let Some(Each) = self
+					.Events
+					.iter()
+					.find(|Each| Each.Variant == Node.property.name.as_str())
 				{
 					self.Found.push(Listen::Struct {
 						File:self.File.to_string(),
@@ -388,31 +386,34 @@ pub fn Join(
 	let mut Found:BBTreeMap<String, Channel::Struct> = BBTreeMap::new();
 
 	for Each in Emits {
-		let Entry = Found.entry(Each.Name.clone()).or_insert_with(|| {
-			Channel::Struct {
-				EmittedFrom:Vec::new(),
+		Found
+			.entry(Each.Name.clone())
+			.or_insert_with(|| {
+				Channel::Struct {
+					EmittedFrom:Vec::new(),
 
-				ListenedFromSky:false,
+					ListenedFromSky:false,
 
-				Name:Each.Name.clone(),
-			}
-		});
-
-		Entry.EmittedFrom.push(Each.File.clone());
+					Name:Each.Name.clone(),
+				}
+			})
+			.EmittedFrom
+			.push(Each.File.clone());
 	}
 
 	for Each in Listens {
-		let Entry = Found.entry(Each.Name.clone()).or_insert_with(|| {
-			Channel::Struct {
-				EmittedFrom:Vec::new(),
+		Found
+			.entry(Each.Name.clone())
+			.or_insert_with(|| {
+				Channel::Struct {
+					EmittedFrom:Vec::new(),
 
-				ListenedFromSky:false,
+					ListenedFromSky:false,
 
-				Name:Each.Name.clone(),
-			}
-		});
-
-		Entry.ListenedFromSky = true;
+					Name:Each.Name.clone(),
+				}
+			})
+			.ListenedFromSky = true;
 	}
 
 	Found.into_values().collect()

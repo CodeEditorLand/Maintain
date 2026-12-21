@@ -203,9 +203,12 @@ pub fn Fn(Store:&Path) -> Result<usize, String> {
 
 		let (Placed, Touched) = Apply(&Rows)?;
 
-		let Digest = Projective::File::Digest_Of(&Touched.join(";"));
-
-		Store::Reduction::Append(Store, "Placement::Apply", &Digest, &Touched)?;
+		Store::Reduction::Append(
+			Store,
+			"Placement::Apply",
+			&Projective::File::Digest_Of(&Touched.join(";")),
+			&Touched,
+		)?;
 
 		Ok(Placed)
 	}) {

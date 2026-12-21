@@ -115,9 +115,10 @@ pub fn Transform(Source:&str) -> String {
 
 		Out.push(Line);
 
-		let Comment = State.Block || Comment::Line(Line);
-
-		if Comment || State.InImport || Scanned.String {
+		if (State.Block || Comment::Line(Line))
+			|| State.InImport
+			|| Scanned.String
+		{
 			continue;
 		}
 
@@ -129,9 +130,7 @@ pub fn Transform(Source:&str) -> String {
 			continue;
 		}
 
-		let Next = Lines[Index + 1];
-
-		if Insert(&State, Scanned.Last, Next, OpenBraceMaxDepth) {
+		if Insert(&State, Scanned.Last, Lines[Index + 1], OpenBraceMaxDepth) {
 			Out.push("");
 		}
 	}
@@ -445,9 +444,9 @@ fn Keep(At:&Path) -> bool {
 		return false;
 	}
 
-	let CompiledCopy = match At.extension().and_then(|Each| Each.to_str()) {
+	!(match At.extension().and_then(|Each| Each.to_str()) {
 		Some("js") => {
-			let Directory = match At
+			(match At
 				.parent()
 				.and_then(|Each| Each.file_name())
 				.and_then(|Each| Each.to_str())
@@ -455,15 +454,12 @@ fn Keep(At:&Path) -> bool {
 				Some(Directory) => Directory,
 
 				None => return true,
-			};
-
-			Directory == ESBuild && At.with_extension("ts").exists()
+			}) == ESBuild
+				&& At.with_extension("ts").exists()
 		},
 
 		_ => false,
-	};
-
-	!CompiledCopy
+	})
 }
 
 /// The `import`/`export` fence: a `{ ... }` block is one statement.

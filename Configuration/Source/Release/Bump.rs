@@ -183,7 +183,7 @@ fn Rooted(Document:&mut DocumentMut, Target:&str) -> Type<()> {
 		Workspace.insert("package", Item::Table(Table::new()));
 	}
 
-	let Package = match Workspace.get_mut("package") {
+	(match Workspace.get_mut("package") {
 		Some(Item::Table(Each)) => Each,
 
 		_ => {
@@ -191,9 +191,8 @@ fn Rooted(Document:&mut DocumentMut, Target:&str) -> Type<()> {
 				"[workspace.package] is not a table".to_string(),
 			));
 		},
-	};
-
-	Package.insert(Version, value(Target));
+	})
+	.insert(Version, value(Target));
 
 	Ok(())
 }

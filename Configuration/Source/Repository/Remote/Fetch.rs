@@ -62,12 +62,10 @@ pub fn Fn(
 			crate::Repository::Remote::Head::Fn(Handle, Remote)
 		{
 			if let Some(Branch) = Target.strip_prefix("refs/heads/") {
-				let Tracking = format!("refs/remotes/{}/{}", Remote, Branch);
-
 				Handle
 					.reference_symbolic(
 						&Link,
-						&Tracking,
+						&format!("refs/remotes/{}/{}", Remote, Branch),
 						true,
 						"fetch: record remote HEAD",
 					)

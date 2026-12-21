@@ -488,20 +488,18 @@ impl Parse::Visit<Found> for Extractor<'_> {
 						false => {},
 					}
 
-					let Name = match &Property.key {
-						ast::PropertyKey::StaticIdentifier(Identifier) => {
-							Identifier.name.as_str().to_string()
-						},
-
-						_ => continue,
-					};
-
 					Symbol += 1;
 
 					Fields.push(Field {
 						Inherited:false,
 
-						Name,
+						Name:match &Property.key {
+							ast::PropertyKey::StaticIdentifier(Identifier) => {
+								Identifier.name.as_str().to_string()
+							},
+
+							_ => continue,
+						},
 
 						Type:TypeName(
 							Property.type_annotation.as_deref(),
@@ -542,14 +540,6 @@ impl Parse::Visit<Found> for Extractor<'_> {
 									false => continue,
 								}
 
-								let ParameterName = match &Each.pattern {
-									ast::BindingPattern::BindingIdentifier(
-										Identifier,
-									) => Identifier.name.as_str().to_string(),
-
-									_ => continue,
-								};
-
 								Symbol += 1;
 
 								Declared += 1;
@@ -557,7 +547,13 @@ impl Parse::Visit<Found> for Extractor<'_> {
 								Fields.push(Field {
 									Inherited:false,
 
-									Name:ParameterName,
+									Name:match &Each.pattern {
+									ast::BindingPattern::BindingIdentifier(
+										Identifier,
+									) => Identifier.name.as_str().to_string(),
+
+									_ => continue,
+								},
 
 									Type:TypeName(
 										Each.type_annotation.as_deref(),
@@ -987,42 +983,42 @@ fn Attempt(
 		Vec::with_capacity(Definition.Parameter.len());
 
 	for Each in &Definition.Parameter {
-		let Default = match Each.Default {
-			Some(Source) => {
-				match Lower::Value_(Source, &Scope) {
-					Ok(Value) => {
-						match Definition.Kind {
-							OperationKind::Static if ContainsThis(&Value) => {
-								Refusal = Some(format!(
-									"parameter `{}` defaults to `this`, which \
-									 a static operation has no receiver for",
-									Each.Name
-								));
-
-								None
-							},
-
-							_ => Some(Value),
-						}
-					},
-
-					Err(Why) => {
-						Refusal = Some(format!(
-							"parameter `{}` has a default outside the \
-							 vocabulary: {}",
-							Each.Name, Why.Reason
-						));
-
-						None
-					},
-				}
-			},
-
-			None => None,
-		};
-
 		Parameter.push(Parameter {
-			Default,
+			Default:match Each.Default {
+				Some(Source) => {
+					match Lower::Value_(Source, &Scope) {
+						Ok(Value) => {
+							match Definition.Kind {
+								OperationKind::Static
+									if ContainsThis(&Value) =>
+								{
+									Refusal = Some(format!(
+										"parameter `{}` defaults to `this`, which \
+									 a static operation has no receiver for",
+										Each.Name
+									));
+
+									None
+								},
+
+								_ => Some(Value),
+							}
+						},
+
+						Err(Why) => {
+							Refusal = Some(format!(
+								"parameter `{}` has a default outside the \
+							 vocabulary: {}",
+								Each.Name, Why.Reason
+							));
+
+							None
+						},
+					}
+				},
+
+				None => None,
+			},
 
 			Mutable:false,
 
@@ -1291,29 +1287,31 @@ impl Parse::Visit<Vec<Import>> for Imports {
 				M!(Take_Some_Or(&Declaration.specifiers, Specifiers, continue));
 
 			for Each in Specifiers {
-				let Specifier = match Each {
-					ast::ImportDeclarationSpecifier::ImportSpecifier(
-						Specifier,
-					) => Specifier,
+				Out.push(Import {
+					From:From.clone(),
+					Name:(match &(match Each {
+						ast::ImportDeclarationSpecifier::ImportSpecifier(
+							Specifier,
+						) => Specifier,
 
-					_ => continue,
-				};
+						_ => continue,
+					})
+					.imported
+					{
+						ast::ModuleExportName::IdentifierName(Identifier) => {
+							Identifier.name.as_str()
+						},
 
-				let Name = match &Specifier.imported {
-					ast::ModuleExportName::IdentifierName(Identifier) => {
-						Identifier.name.as_str()
-					},
+						ast::ModuleExportName::IdentifierReference(
+							Identifier,
+						) => Identifier.name.as_str(),
 
-					ast::ModuleExportName::IdentifierReference(Identifier) => {
-						Identifier.name.as_str()
-					},
-
-					ast::ModuleExportName::StringLiteral(Literal) => {
-						M!(Literal.value.as_str() |> Default)
-					},
-				};
-
-				Out.push(Import { From:From.clone(), Name:Name.to_string() });
+						ast::ModuleExportName::StringLiteral(Literal) => {
+							M!(Literal.value.as_str() |> Default)
+						},
+					})
+					.to_string(),
+				});
 			}
 		}
 
@@ -1344,19 +1342,19 @@ struct Probe<'a> {
 impl Parse::Visit<bool> for Probe<'_> {
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<bool, Vec<String>> {
 		for Each in &Program.body {
-			let Export = match Each {
+			match &(match &(match Each {
 				ast::Statement::ExportDeclaration(Export) => Export,
 
 				_ => continue,
-			};
-
-			let Declaration = match &Export.declaration {
+			})
+			.declaration
+			{
 				ast::Declaration::ClassDeclaration(Declaration) => Declaration,
 
 				_ => continue,
-			};
-
-			match &Declaration.id {
+			})
+			.id
+			{
 				Some(Identifier) if Identifier.name.as_str() == self.Type => {
 					return Ok(true);
 				},
@@ -1422,15 +1420,17 @@ fn Decorator(Each:&ast::VariableDeclarator<'_>) -> Option<Service> {
 			_ => return None,
 		};
 
-	let Identity = match Call.arguments.first() {
-		Some(ast::Argument::StringLiteral(Text)) => {
-			M!(Text.value.as_str() |> Map(|Each| Each.to_string()) |> Default)
+	Some(Service {
+		Contract,
+		Identity:match Call.arguments.first() {
+			Some(ast::Argument::StringLiteral(Text)) => {
+				M!(Text.value.as_str() |> Map(|Each| Each.to_string()) |> Default)
+			},
+
+			_ => return None,
 		},
-
-		_ => return None,
-	};
-
-	Some(Service { Contract, Identity, Name })
+		Name,
+	})
 }
 
 /// The carried type one reference name denotes, applying the interface
@@ -1442,10 +1442,9 @@ fn Decorator(Each:&ast::VariableDeclarator<'_>) -> Option<Service> {
 fn Collapse(Name:&str, Selected:&str, Known:&[Type]) -> String {
 	let Bare = Name.strip_prefix('I').unwrap_or(Name);
 
-	let Carried =
-		Bare == Selected || Known.iter().any(|Each| Each.Name == Bare);
-
-	match Carried && Bare.len() < Name.len() {
+	match (Bare == Selected || Known.iter().any(|Each| Each.Name == Bare))
+		&& Bare.len() < Name.len()
+	{
 		true => Bare.to_string(),
 
 		false => Name.to_string(),
@@ -1590,14 +1589,16 @@ fn TypeOf(
 				})
 				.collect();
 
-			let Return = TypeOf(
-				&Function.return_type.type_annotation,
-				Selected,
-				Site::Return,
-				Known,
-			);
-
-			format!("Fn~{}~{}", Argument.join(","), Return)
+			format!(
+				"Fn~{}~{}",
+				Argument.join(","),
+				TypeOf(
+					&Function.return_type.type_annotation,
+					Selected,
+					Site::Return,
+					Known,
+				)
+			)
 		},
 
 		// `readonly T[]` restricts mutation; it does not name a different type.

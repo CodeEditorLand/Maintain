@@ -241,9 +241,7 @@ fn Move(
 
 	Tip:git2::Oid,
 ) -> Result<(), String> {
-	let Standing = Here(Handle).as_deref() == Some(Patch);
-
-	if Standing {
+	if Here(Handle).as_deref() == Some(Patch) {
 		// The files have to follow the branch, so the tree is checked out
 		// before the reference moves: `HEAD` is still the old tip here, which
 		// is what makes libgit2 see a difference to write. A checkout that

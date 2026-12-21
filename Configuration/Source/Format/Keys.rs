@@ -287,13 +287,14 @@ impl<'a> Collector<'a> {
 				None => return,
 			};
 
-			let Joined = match First.join(Last) {
-				Some(Each) => Each,
+			match Eliminate::Transform::Span::Fn(
+				match First.join(Last) {
+					Some(Each) => Each,
 
-				None => return,
-			};
-
-			match Eliminate::Transform::Span::Fn(Joined, self.Source) {
+					None => return,
+				},
+				self.Source,
+			) {
 				Some((Start, End)) => Entries.push(Entry { End, Key, Start }),
 
 				None => return,
@@ -457,10 +458,10 @@ fn Attach_Comments(
 
 				let Gap = Source.get(*End..Start).unwrap_or("");
 
-				let Clean = Gap.chars().all(|Each| Each.is_whitespace())
-					&& Gap.matches('\n').count() <= 1;
-
-				match Clean && Own_Line(Source, *Begin) {
+				match (Gap.chars().all(|Each| Each.is_whitespace())
+					&& Gap.matches('\n').count() <= 1)
+					&& Own_Line(Source, *Begin)
+				{
 					true => Found = Some(*Begin),
 
 					false => {},
@@ -485,13 +486,12 @@ fn Attach_Comments(
 				false => {},
 			}
 
-			let Gap = Source.get(End..*Begin).unwrap_or("");
-
-			let Clean = Gap
+			match Source
+				.get(End..*Begin)
+				.unwrap_or("")
 				.chars()
-				.all(|Each| Each == ',' || Each == ' ' || Each == '\t');
-
-			match Clean {
+				.all(|Each| Each == ',' || Each == ' ' || Each == '\t')
+			{
 				true => {
 					Entries[Index].End = *Finish;
 
@@ -731,25 +731,27 @@ mod Tests {
 	/// A flat `json!` object is sorted by key.
 	#[test]
 	fn SortsJSONKeys() {
-		let Source = "fn f() {\n\tlet X = json!({\n\t\t\"b\": 1,\n\t\t\"a\": \
-		              2\n\t});\n}\n";
-
-		let Expected = "fn f() {\n\tlet X = json!({\n\t\t\"a\": \
-		                2,\n\t\t\"b\": 1\n\t});\n}\n";
-
-		assert_eq!(Rust(Source), Expected);
+		assert_eq!(
+			Rust(
+				"fn f() {\n\tlet X = json!({\n\t\t\"b\": 1,\n\t\t\"a\": \
+		              2\n\t});\n}\n"
+			),
+			"fn f() {\n\tlet X = json!({\n\t\t\"a\": \
+		                2,\n\t\t\"b\": 1\n\t});\n}\n"
+		);
 	}
 
 	/// A nested `json!` object is sorted at both levels.
 	#[test]
 	fn SortsNestedJSONKeys() {
-		let Source = "fn f() { let X = json!({ \"b\": { \"y\": 1, \"x\": 2 }, \
-		              \"a\": 3 }); }\n";
-
-		let Expected = "fn f() { let X = json!({ \"a\": 3, \"b\": { \"x\": 2, \
-		                \"y\": 1 } }); }\n";
-
-		assert_eq!(Rust(Source), Expected);
+		assert_eq!(
+			Rust(
+				"fn f() { let X = json!({ \"b\": { \"y\": 1, \"x\": 2 }, \
+		              \"a\": 3 }); }\n"
+			),
+			"fn f() { let X = json!({ \"a\": 3, \"b\": { \"x\": 2, \
+		                \"y\": 1 } }); }\n"
+		);
 	}
 
 	/// A Rust struct literal keeps its source order.
@@ -765,37 +767,37 @@ mod Tests {
 	/// A flat TypeScript object is sorted by key.
 	#[test]
 	fn SortsTypeScriptObjectKeys() {
-		let Source = "const X = { b: 1, a: 2 };\n";
-
-		let Expected = "const X = { a: 2, b: 1 };\n";
-
-		assert_eq!(Script(Source), Expected);
+		assert_eq!(
+			Script("const X = { b: 1, a: 2 };\n"),
+			"const X = { a: 2, b: 1 };\n"
+		);
 	}
 
 	/// A nested TypeScript object is sorted at both levels.
 	#[test]
 	fn SortsNestedTypeScriptObjectKeys() {
-		let Source = "const X = { b: { y: 1, x: 2 }, a: 3 };\n";
-
-		let Expected = "const X = { a: 3, b: { x: 2, y: 1 } };\n";
-
-		assert_eq!(Script(Source), Expected);
+		assert_eq!(
+			Script("const X = { b: { y: 1, x: 2 }, a: 3 };\n"),
+			"const X = { a: 3, b: { x: 2, y: 1 } };\n"
+		);
 	}
 
 	/// A `serde_json::json!` object with nested objects and arrays sorts at
 	/// every level.
 	#[test]
 	fn SortsTheUserExample() {
-		let Source = "fn f() {\n\tlet Tsconfig = serde_json::json!({\n\t\t\"extends\": \
+		assert_eq!(
+			Rust(
+				"fn f() {\n\tlet Tsconfig = serde_json::json!({\n\t\t\"extends\": \
 			 EditorAbs.join(\"src\").join(\"tsconfig.json\").\
 			 to_string_lossy(),\n\t\t\"exclude\": [\"**/test/**\", \
 			 \"**/*.test.ts\"],\n\t\t\"compilerOptions\": {\n\t\t\t\"types\": \
 			 Types,\n\t\t\t\"typeRoots\": [\"./node_modules/@types\", \
 			 \"./node_modules\"],\n\t\t\t\"rootDir\": \
 			 EditorAbs.join(\"src\").to_string_lossy(),\n\t\t\t\"noEmit\": \
-			 true\n\t\t}\n\t});\n}\n";
-
-		let Expected = "fn f() {\n\tlet Tsconfig = \
+			 true\n\t\t}\n\t});\n}\n"
+			),
+			"fn f() {\n\tlet Tsconfig = \
 		                serde_json::json!({\n\t\t\"compilerOptions\": \
 		                {\n\t\t\t\"noEmit\": true,\n\t\t\t\"rootDir\": \
 		                EditorAbs.join(\"src\").to_string_lossy(),\n\t\t\t\"\
@@ -804,9 +806,8 @@ mod Tests {
 		                Types\n\t\t},\n\t\t\"exclude\": [\"**/test/**\", \
 		                \"**/*.test.ts\"],\n\t\t\"extends\": \
 		                EditorAbs.join(\"src\").join(\"tsconfig.json\").\
-		                to_string_lossy()\n\t});\n}\n";
-
-		assert_eq!(Rust(Source), Expected);
+		                to_string_lossy()\n\t});\n}\n"
+		);
 	}
 
 	/// A TypeScript object with a spread property is left alone.
@@ -820,13 +821,14 @@ mod Tests {
 	/// A leading comment moves with the key it documents.
 	#[test]
 	fn CommentsTravelWithTheirKey() {
-		let Source = "fn f() {\n\tlet X = json!({\n\t\t// about b\n\t\t\"b\": \
-		              1,\n\t\t// about a\n\t\t\"a\": 2\n\t});\n}\n";
-
-		let Expected = "fn f() {\n\tlet X = json!({\n\t\t// about \
+		assert_eq!(
+			Rust(
+				"fn f() {\n\tlet X = json!({\n\t\t// about b\n\t\t\"b\": \
+		              1,\n\t\t// about a\n\t\t\"a\": 2\n\t});\n}\n"
+			),
+			"fn f() {\n\tlet X = json!({\n\t\t// about \
 		                a\n\t\t\"a\": 2,\n\t\t// about b\n\t\t\"b\": \
-		                1\n\t});\n}\n";
-
-		assert_eq!(Rust(Source), Expected);
+		                1\n\t});\n}\n"
+		);
 	}
 }

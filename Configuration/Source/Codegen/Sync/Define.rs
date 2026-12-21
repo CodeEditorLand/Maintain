@@ -55,9 +55,7 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Artefact> {
 		)));
 	}
 
-	let Rendered = Render(&Rows)?;
-
-	Ok(super::Artefact { Path:LandRoot.join(Destination), Text:Rendered })
+	Ok(super::Artefact { Path:LandRoot.join(Destination), Text:Render(&Rows)? })
 }
 
 /// Render the build-time define mirror (table + resolver) as TypeScript.
@@ -146,26 +144,25 @@ fn Render(Rows:&[Row::Struct]) -> Type<String> {
 		)),
 	);
 
-	let Body = Hosted::TS::Block(&[
-		Hosted::TS::Const("Out", Some("Record<string, string>"), "{}"),
-		Hosted::TS::Blank(),
-		Hosted::TS::ForOf(
-			"Row",
-			"DefineTable",
-			&Hosted::TS::Block(&[
-				Hosted::TS::Const("Value", None, "Env[Row.Env]"),
-				Hosted::TS::Blank(),
-				Branch,
-			]),
-		),
-		Hosted::TS::Blank(),
-		Hosted::TS::Return("Out"),
-	]);
-
-	let Signature = "function ResolveDefines(\n\tEnv: Readonly<Record<string, \
-	                 string | undefined>>,\n): Record<string, string>";
-
-	Out.Line(&Hosted::TS::Export(&Hosted::TS::Method(Signature, Some(&Body))));
+	Out.Line(&Hosted::TS::Export(&Hosted::TS::Method(
+		"function ResolveDefines(\n\tEnv: Readonly<Record<string, \
+	                 string | undefined>>,\n): Record<string, string>",
+		Some(&Hosted::TS::Block(&[
+			Hosted::TS::Const("Out", Some("Record<string, string>"), "{}"),
+			Hosted::TS::Blank(),
+			Hosted::TS::ForOf(
+				"Row",
+				"DefineTable",
+				&Hosted::TS::Block(&[
+					Hosted::TS::Const("Value", None, "Env[Row.Env]"),
+					Hosted::TS::Blank(),
+					Branch,
+				]),
+			),
+			Hosted::TS::Blank(),
+			Hosted::TS::Return("Out"),
+		])),
+	)));
 
 	let Rendered = Out.Finish();
 

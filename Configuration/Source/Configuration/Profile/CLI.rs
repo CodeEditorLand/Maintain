@@ -217,13 +217,15 @@ pub fn Print(EnvironmentVariables:&HashMap<String, String>, Indent:&str) {
 	SortedEnvironment.sort_by_key(|(Key, _)| Key.as_str());
 
 	for (Key, Value) in SortedEnvironment {
-		let DisplayValue = match Value.is_empty() {
-			true => "(empty)",
+		println!(
+			"{Indent}{:<25} = {}",
+			Key,
+			(match Value.is_empty() {
+				true => "(empty)",
 
-			false => Value,
-		};
-
-		println!("{Indent}{:<25} = {}", Key, DisplayValue);
+				false => Value,
+			})
+		);
 	}
 }
 
@@ -290,16 +292,14 @@ pub fn List(
 	println!();
 
 	for (Name, Entry) in &DebugProfiles {
-		let DefaultProfile = Config
+		let Marker = match Config
 			.CLI
 			.as_ref()
 			.and_then(|Settings| Settings.DefaultProfile.as_ref())
 			.map(|Text| Text.as_str())
-			.unwrap_or("");
-
-		let Recommended = DefaultProfile == Name.as_str();
-
-		let Marker = match Recommended {
+			.unwrap_or("")
+			== Name.as_str()
+		{
 			true => " [RECOMMENDED]",
 
 			false => "",
@@ -324,16 +324,14 @@ pub fn List(
 			match &Entry.Features {
 				Some(Features) => {
 					for (Feature, Enabled) in Features {
-						let Status = match *Enabled {
-							true => "[X]",
-
-							false => "[ ]",
-						};
-
 						println!(
 							"{Verbose_Indent}{:>20} {} = {}",
 							Feature.cyan(),
-							Status,
+							(match *Enabled {
+								true => "[X]",
+
+								false => "[ ]",
+							}),
 							Enabled
 						);
 					}
@@ -516,9 +514,7 @@ pub fn Show(
 
 	// Build command.
 	if Build_Command {
-		let BuildCommand = Command(&Resolved, Config);
-
-		println!("\nBuild Command: {}", BuildCommand);
+		println!("\nBuild Command: {}", Command(&Resolved, Config));
 	}
 
 	println!();
@@ -772,13 +768,15 @@ pub fn Resolve(
 			println!("\nFeatures ({}):", Features.len());
 
 			for (Feature, Enabled) in Features {
-				let Status = match *Enabled {
-					true => "[X]",
+				println!(
+					"{Indent}{} {}",
+					(match *Enabled {
+						true => "[X]",
 
-					false => "[ ]",
-				};
-
-				println!("{Indent}{} {}", Status, Feature);
+						false => "[ ]",
+					}),
+					Feature
+				);
 			}
 		},
 

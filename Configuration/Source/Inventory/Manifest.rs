@@ -119,11 +119,11 @@ fn Field(Data:&serde_json::Value, Name:&str) -> Option<String> {
 
 /// Read one TOML manifest as a document.
 fn Document(At:&Path) -> Type<DocumentMut> {
-	let Text = fs::read_to_string(At).map_err(|Cause| {
-		Enum::Manifest(format!("{}: {}", At.display(), Cause))
-	})?;
-
-	Text.parse::<DocumentMut>()
+	fs::read_to_string(At)
+		.map_err(|Cause| {
+			Enum::Manifest(format!("{}: {}", At.display(), Cause))
+		})?
+		.parse::<DocumentMut>()
 		.map_err(|Cause| Enum::Manifest(format!("{}: {}", At.display(), Cause)))
 }
 

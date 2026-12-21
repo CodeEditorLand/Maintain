@@ -191,13 +191,13 @@ fn Keep(Base:&Path, At:&Path) -> bool {
 		})
 		.collect();
 
-	let Last = match Parts.last() {
-		Some(Last) => Last.as_str(),
+	if Prune.contains(
+		&(match Parts.last() {
+			Some(Last) => Last.as_str(),
 
-		None => return true,
-	};
-
-	if Prune.contains(&Last) {
+			None => return true,
+		}),
+	) {
 		return false;
 	}
 
@@ -217,12 +217,11 @@ fn Suffixed(Parts:&[String]) -> bool {
 
 		let Start = Parts.len() - Each.len();
 
-		let Matches = Each
+		match Each
 			.iter()
 			.enumerate()
-			.all(|(Index, Name)| Parts[Start + Index] == *Name);
-
-		match Matches {
+			.all(|(Index, Name)| Parts[Start + Index] == *Name)
+		{
 			true => return true,
 
 			false => {},

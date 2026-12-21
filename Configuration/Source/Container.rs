@@ -88,9 +88,7 @@ pub fn Run_Fn(LandRoot:&Path, Operation:Verb::Enum) -> Type<()> {
 		.map(|Each| Each.Code == 0)
 		.unwrap_or(false);
 
-	let Legacy = !Plugin && Has::Fn("docker-compose");
-
-	if !Plugin && !Legacy {
+	if !Plugin && !(!Plugin && Has::Fn("docker-compose")) {
 		eprintln!(
 			"[Land/Container] WARN: no docker compose implementation - skipping."
 		);

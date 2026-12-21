@@ -63,7 +63,10 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 		.set_str(Key, Tracked)
 		.map_err(|Cause| Enum::Git(format!("set {}: {}", Key, Cause)))?;
 
-	let Marked = Mark::Fn(&Folder);
-
-	Ok(format!("set {}={}, {} hooks marked executable", Key, Tracked, Marked))
+	Ok(format!(
+		"set {}={}, {} hooks marked executable",
+		Key,
+		Tracked,
+		Mark::Fn(&Folder)
+	))
 }

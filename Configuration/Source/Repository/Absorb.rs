@@ -146,10 +146,11 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 				Enum::Git(format!("config {}: {}", Store.display(), Cause))
 			})?;
 
-		let Back = Relative::Fn(&Store, &Work);
-
 		Settings
-			.set_str("core.worktree", &Back.display().to_string())
+			.set_str(
+				"core.worktree",
+				&Relative::Fn(&Store, &Work).display().to_string(),
+			)
 			.map_err(|Cause| Enum::Git(format!("core.worktree: {}", Cause)))?;
 	}
 

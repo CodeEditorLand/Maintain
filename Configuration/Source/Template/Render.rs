@@ -36,9 +36,7 @@ pub fn Fn<Content:View>(Content:Content) -> Result<String, String> {
 		return Err(format!("template view: {Cause}"))
 	));
 
-	let Done = Runtime.block_on(async { Content.single().await });
-
-	match Done {
+	match Runtime.block_on(async { Content.single().await }) {
 		Ok(Handle) => Ok(Handle.render(&Cx::new())),
 
 		Err(Cause) => Err(format!("template view: {Cause}")),

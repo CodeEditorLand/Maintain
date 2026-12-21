@@ -55,9 +55,11 @@ pub fn Fn(Handle:&git2::Repository, Name:&str) {
 			continue;
 		}
 
-		let RefSpec = format!(":refs/heads/{}", Each);
-
-		match crate::Repository::Remote::Push::Fn(&Handle, "Source", &RefSpec) {
+		match crate::Repository::Remote::Push::Fn(
+			&Handle,
+			"Source",
+			&format!(":refs/heads/{}", Each),
+		) {
 			Ok(()) => {},
 
 			Err(Cause) => {

@@ -126,11 +126,13 @@ pub fn Write(
 		Variant:Variant.to_string(),
 	};
 
-	let Text = serde_json::to_string_pretty(&Plan)
-		.map_err(|Each| Fault::Write(format!("{Each}")))?;
-
-	std::fs::write(Path, Text + "\n")
-		.map_err(|Each| Fault::Write(format!("{}: {Each}", Path.display())))?;
+	std::fs::write(
+		Path,
+		serde_json::to_string_pretty(&Plan)
+			.map_err(|Each| Fault::Write(format!("{Each}")))?
+			+ "\n",
+	)
+	.map_err(|Each| Fault::Write(format!("{}: {Each}", Path.display())))?;
 
 	Ok(Plan)
 }

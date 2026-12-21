@@ -102,16 +102,21 @@ fn commits_the_index_and_keeps_it() {
 
 	Maintain::Repository::Save::Fn(&At, true, false).expect("save");
 
-	let Head = Handle.head().expect("head").peel_to_commit().expect("commit");
-
-	let Tree = Head.tree().expect("tree");
-
-	let Entry = Tree.get_path(Path::new("Both.txt")).expect("path");
-
-	let Blob = Entry.to_object(&Handle).expect("object");
-
 	assert_eq!(
-		Blob.as_blob().expect("blob").content(),
+		Handle
+			.head()
+			.expect("head")
+			.peel_to_commit()
+			.expect("commit")
+			.tree()
+			.expect("tree")
+			.get_path(Path::new("Both.txt"))
+			.expect("path")
+			.to_object(&Handle)
+			.expect("object")
+			.as_blob()
+			.expect("blob")
+			.content(),
 		b"staged\n",
 		"the commit must carry the staged bytes, not the work tree"
 	);
@@ -152,14 +157,16 @@ fn a_clean_repository_is_left_alone() {
 
 	Maintain::Repository::Save::Fn(&At, true, false).expect("save");
 
-	let Count = Handle
-		.head()
-		.expect("head")
-		.peel_to_commit()
-		.expect("commit")
-		.parent_count();
-
-	assert_eq!(Count, 0, "nothing staged means no commit");
+	assert_eq!(
+		Handle
+			.head()
+			.expect("head")
+			.peel_to_commit()
+			.expect("commit")
+			.parent_count(),
+		0,
+		"nothing staged means no commit"
+	);
 
 	let _ = fs::remove_dir_all(&At);
 }

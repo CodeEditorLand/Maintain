@@ -75,9 +75,10 @@ pub fn Fn(ConfigPath:&Path) -> Result<crate::Configuration::Struct, String> {
 
 	let Content = M!(std::fs::read_to_string(ConfigPath) |> Context("Failed to read config file"))?;
 
-	let Config:crate::Configuration::Struct = M!(json5::from_str(&Content) |> Context("Failed to parse config JSON"))?;
-
-	Ok(Config)
+	Ok({
+		let Eliminated:crate::Configuration::Struct = M!(json5::from_str(&Content) |> Context("Failed to parse config JSON"))?;
+		Eliminated
+	})
 }
 
 /// Empty placeholder; asserts nothing.

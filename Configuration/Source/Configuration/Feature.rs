@@ -47,9 +47,10 @@ pub fn Fn(Flags:&HashMap<String, bool>) -> HashMap<String, String> {
 	let mut Vars:HashMap<String, String> = HashMap::new();
 
 	for (Name, Value) in Flags {
-		let Key = format!("FEATURE_{}", Name.to_uppercase().replace("-", "_"));
-
-		Vars.insert(Key, Value.to_string());
+		Vars.insert(
+			format!("FEATURE_{}", Name.to_uppercase().replace("-", "_")),
+			Value.to_string(),
+		);
 	}
 
 	Vars

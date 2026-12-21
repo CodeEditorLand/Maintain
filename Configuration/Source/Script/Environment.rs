@@ -46,9 +46,7 @@ use crate::{
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	let Environment = Product::Environment::Fn(LandRoot)?;
 
-	let Production = Product::Production::Fn();
-
-	println!("environment\tproduction\t{}", Production);
+	println!("environment\tproduction\t{}", Product::Production::Fn());
 
 	Show(&Environment, "Tier");
 
@@ -56,13 +54,12 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 	Show(&Environment, "Network");
 
-	let Features = crate::Codegen::Tier::Features(&Environment);
+	println!(
+		"environment	CargoFeatures	{}",
+		crate::Codegen::Tier::Features(&Environment)
+	);
 
-	println!("environment	CargoFeatures	{}", Features);
-
-	let Define = Define(&Environment)?;
-
-	println!("environment\tCocoonEsbuildDefine\t{}", Define);
+	println!("environment\tCocoonEsbuildDefine\t{}", Define(&Environment)?);
 
 	Product::Merge::Fn(LandRoot, DryRun)?;
 
@@ -86,10 +83,13 @@ fn Define(Environment:&BBTreeMap<String, String>) -> Type<String> {
 	for (Key, Value) in Environment {
 		let Token = M!(Take_Some_Or(Token(Key), Token, continue));
 
-		let Quoted = serde_json::to_string(Value)
-			.map_err(|Cause| Enum::Manifest(Cause.to_string()))?;
-
-		Out.insert(Token, serde_json::Value::String(Quoted));
+		Out.insert(
+			Token,
+			serde_json::Value::String(
+				serde_json::to_string(Value)
+					.map_err(|Cause| Enum::Manifest(Cause.to_string()))?,
+			),
+		);
 	}
 
 	serde_json::to_string(&Out)

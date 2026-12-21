@@ -242,10 +242,13 @@ pub fn Deps_Of(Manifest:&str) -> Vec<String> {
 fn Forbidden_Package(Name:&str) -> bool {
 	let Lower = Name.to_ascii_lowercase();
 
-	let Compact:String =
-		Lower.chars().filter(|Each| Each.is_ascii_alphanumeric()).collect();
-
-	if Compact.contains("researchkeys") {
+	if {
+		let Eliminated:String =
+			Lower.chars().filter(|Each| Each.is_ascii_alphanumeric()).collect();
+		Eliminated
+	}
+	.contains("researchkeys")
+	{
 		return true;
 	}
 
@@ -314,10 +317,9 @@ fn Named_Files(Dir:&Path, Names:&[&str], Out:&mut Vec<String>) {
 			continue;
 		}
 
-		let Name =
-			Path.file_name().and_then(|Each| Each.to_str()).unwrap_or("");
-
-		if Names.contains(&Name) {
+		if Names.contains(
+			&Path.file_name().and_then(|Each| Each.to_str()).unwrap_or(""),
+		) {
 			Out.push(Path.display().to_string());
 		}
 	}
@@ -674,9 +676,7 @@ pub fn Elements(LandRoot:&Path) -> Result<Vec<ElementSummary>, String> {
 				};
 
 				if ELEMENT_FORBIDDEN_FILES.contains(&FileName) {
-					let Relative = Relative_Text(&Entry, &File);
-
-					if !Allowed_File(Name, &Relative) {
+					if !Allowed_File(Name, &Relative_Text(&Entry, &File)) {
 						Forbidden_Files.push(File.display().to_string());
 					}
 				}

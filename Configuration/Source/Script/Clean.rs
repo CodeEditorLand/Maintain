@@ -61,10 +61,7 @@ const Output:[&str; 2] = [
 ///
 /// Returns `Enum::IO` when a removal, creation or touch fails.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
-	let Enabled =
-		std::env::var("Clean").map(|Each| Each == "true").unwrap_or(false);
-
-	if !Enabled {
+	if !std::env::var("Clean").map(|Each| Each == "true").unwrap_or(false) {
 		println!("clean\tskipped\tClean is not true");
 
 		return Ok(());
@@ -174,12 +171,12 @@ fn Touch(At:&Path, DryRun:bool) -> Type<()> {
 		true => Ok(()),
 
 		false => {
-			let File = fs::OpenOptions::new()
+			fs::OpenOptions::new()
 				.write(true)
 				.open(At)
-				.map_err(Enum::IO)?;
-
-			File.set_modified(std::time::SystemTime::now()).map_err(Enum::IO)
+				.map_err(Enum::IO)?
+				.set_modified(std::time::SystemTime::now())
+				.map_err(Enum::IO)
 		},
 	}
 }

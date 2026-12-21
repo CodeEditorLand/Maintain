@@ -65,42 +65,44 @@ pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
 		},
 	}
 
-	let Batches:Vec<Vec<PathBuf>> =
-		Paths.chunks(Batch).map(|Each| Each.to_vec()).collect();
-
 	let Root = LandRoot.to_path_buf();
 
-	let Work = Arc::new(move |Each:&Vec<PathBuf>| -> Type<()> {
-		let mut Args:Vec<String> = vec![
-			"--edition".to_string(),
-			"2024".to_string(),
-			"--config".to_string(),
-			"skip_children=true".to_string(),
-		];
+	Pool::Async(
+		{
+			let Eliminated:Vec<Vec<PathBuf>> =
+				Paths.chunks(Batch).map(|Each| Each.to_vec()).collect();
+			Eliminated
+		},
+		Arc::new(move |Each:&Vec<PathBuf>| -> Type<()> {
+			let mut Args:Vec<String> = vec![
+				"--edition".to_string(),
+				"2024".to_string(),
+				"--config".to_string(),
+				"skip_children=true".to_string(),
+			];
 
-		for At in Each.iter() {
-			Args.push(At.display().to_string());
-		}
+			for At in Each.iter() {
+				Args.push(At.display().to_string());
+			}
 
-		let Borrowed:Vec<&str> =
-			Args.iter().map(|Argument| Argument.as_str()).collect();
+			let Borrowed:Vec<&str> =
+				Args.iter().map(|Argument| Argument.as_str()).collect();
 
-		let Done = Command::Run::Fn("rustfmt", &Borrowed, &Root)?;
+			let Done = Command::Run::Fn("rustfmt", &Borrowed, &Root)?;
 
-		match Done.Code {
-			0 => {},
+			match Done.Code {
+				0 => {},
 
-			_ => {
-				for Line in Done.Stderr.lines() {
-					eprintln!("rustfmt	{}", Line);
-				}
-			},
-		}
+				_ => {
+					for Line in Done.Stderr.lines() {
+						eprintln!("rustfmt	{}", Line);
+					}
+				},
+			}
 
-		Ok(())
-	});
-
-	Pool::Async(Batches, Work)?;
+			Ok(())
+		}),
+	)?;
 
 	Ok(())
 }

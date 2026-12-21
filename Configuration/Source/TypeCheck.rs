@@ -212,11 +212,10 @@ fn Convert(Each:&Tsrs_Diagnostic) -> Diagnostic {
 		Some(File) => {
 			let Limit = u32::try_from(File.text().len()).unwrap_or(u32::MAX);
 
-			let Position = Each.pos().unwrap_or(0).min(Limit);
-
 			let (Line, Character) =
 				tsrs_scanner::get_ecma_line_and_utf16_character_of_position(
-					&*File, Position,
+					&*File,
+					Each.pos().unwrap_or(0).min(Limit),
 				);
 
 			(File.file_name().to_string(), Line + 1, Character as usize + 1)
@@ -247,13 +246,10 @@ fn Convert(Each:&Tsrs_Diagnostic) -> Diagnostic {
 /// Returns `Err` when the current directory cannot be read, or when `Path` is
 /// a directory without `tsconfig.json`.
 pub fn Fn(Path:&Path, Fast:bool, SkipLibCheck:bool) -> Result<Report, String> {
-	let Arguments = Arguments(Path, Fast, SkipLibCheck)?;
-
-	let Cwd = Current()?;
-
-	let FS:Arc<dyn FS> = Arc::new(bundled::wrap_fs(osvfs::fs()));
-
-	Ok(Execute(Arguments, Cwd, FS))
+	Ok(Execute(Arguments(Path, Fast, SkipLibCheck)?, Current()?, {
+		let Eliminated:Arc<dyn FS> = Arc::new(bundled::wrap_fs(osvfs::fs()));
+		Eliminated
+	}))
 }
 
 /// Type-check a script text as if it were the file at `Path`, in memory: the
@@ -301,10 +297,9 @@ pub fn Text(
 			read_file:Some(Box::new(move |Name:&str| {
 				let Clean = Normalise(Name);
 
-				let Matches = Clean == OverlayKey
-					|| (!CanonicalKey.is_empty() && Clean == CanonicalKey);
-
-				match Matches {
+				match Clean == OverlayKey
+					|| (!CanonicalKey.is_empty() && Clean == CanonicalKey)
+				{
 					true => Some(Replacement.clone()),
 
 					false => Inner.read_file(Name),
@@ -410,22 +405,18 @@ fn Execute(Arguments:Vec<String>, Cwd:String, FS:Arc<dyn FS>) -> Report {
 
 	let Outcome = execute::command_line(&Context, Sys, Arguments);
 
-	let Diagnostics = match Sys.Diagnostics.lock() {
-		Ok(Each) => Each.clone(),
-
-		Err(_) => Vec::new(),
-	};
-
-	let Output = match Sys.Buffer.lock() {
-		Ok(Each) => Each.clone(),
-
-		Err(_) => String::new(),
-	};
-
 	let mut Report = Report {
-		Diagnostics,
+		Diagnostics:match Sys.Diagnostics.lock() {
+			Ok(Each) => Each.clone(),
 
-		Output,
+			Err(_) => Vec::new(),
+		},
+
+		Output:match Sys.Buffer.lock() {
+			Ok(Each) => Each.clone(),
+
+			Err(_) => String::new(),
+		},
 
 		Status:Outcome.status as i32,
 
@@ -448,9 +439,7 @@ fn Execute(Arguments:Vec<String>, Cwd:String, FS:Arc<dyn FS>) -> Report {
 /// Normalise a path the way the compiler's VFS keys it: forward slashes and
 /// no leading `./`.
 fn Normalise(Path:&str) -> String {
-	let Forward = Path.replace('\\', "/");
-
-	let mut Out = Forward;
+	let mut Out = Path.replace('\\', "/");
 
 	while Out.starts_with("./") {
 		Out = Out[2..].to_string();

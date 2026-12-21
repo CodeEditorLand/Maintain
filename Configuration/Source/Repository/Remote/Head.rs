@@ -21,11 +21,12 @@ use crate::Repository::Credentials;
 pub fn Fn(Handle:&git2::Repository, Remote:&str) -> Option<String> {
 	let mut Found = Handle.find_remote(Remote).ok()?;
 
-	let Connection = Found
+	Found
 		.connect_auth(git2::Direction::Fetch, Some(Credentials::Fn()), None)
-		.ok()?;
-
-	let Target = Connection.default_branch().ok()?;
-
-	Target.as_str().ok().map(str::to_string)
+		.ok()?
+		.default_branch()
+		.ok()?
+		.as_str()
+		.ok()
+		.map(str::to_string)
 }

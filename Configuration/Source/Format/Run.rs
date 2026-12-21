@@ -129,47 +129,53 @@ fn Native(Targets:&[Target::Struct]) -> Type<Vec<Outcome::Struct>> {
 	let mut Outcomes =
 		Pool::Fn(&Ends, |Index| LineEnding::Fn(&Targets[*Index]))?;
 
-	let Language:Vec<usize> = (0..Targets.len())
-		.filter(|Index| Targets[*Index].Kind != Kind::Enum::Dos2Unix)
-		.collect();
-
-	let Done = Pool::Fn(&Language, |Index| {
-		let Each = &Targets[*Index];
-
-		match Each.Kind {
-			Kind::Enum::Markdown => Ok(Some(Markdown::Fn(Each)?)),
-
-			Kind::Enum::Rust => {
-				let Sorted = Keys::Rust(Each)?;
-
-				let Blanked = Blank::Rust::Fn(Each)?;
-
-				Ok(Some(Merge(Sorted, Blanked)))
+	Outcomes.extend(
+		Pool::Fn(
+			&{
+				let Eliminated:Vec<usize> = (0..Targets.len())
+					.filter(|Index| {
+						Targets[*Index].Kind != Kind::Enum::Dos2Unix
+					})
+					.collect();
+				Eliminated
 			},
+			|Index| {
+				let Each = &Targets[*Index];
 
-			Kind::Enum::Prettier => {
-				let Blanked = Blank::TypeScript::Fn(Each)?;
+				match Each.Kind {
+					Kind::Enum::Markdown => Ok(Some(Markdown::Fn(Each)?)),
 
-				match Keys::Is_Script(&Each.Path) {
-					true => {
-						let Sorted = Keys::TypeScript(Each)?;
+					Kind::Enum::Rust => {
+						let Sorted = Keys::Rust(Each)?;
 
-						Ok(Some(match Blanked {
-							Some(Blanked) => Merge(Sorted, Blanked),
-
-							None => Sorted,
-						}))
+						Ok(Some(Merge(Sorted, Blank::Rust::Fn(Each)?)))
 					},
 
-					false => Ok(Blanked),
+					Kind::Enum::Prettier => {
+						let Blanked = Blank::TypeScript::Fn(Each)?;
+
+						match Keys::Is_Script(&Each.Path) {
+							true => {
+								let Sorted = Keys::TypeScript(Each)?;
+
+								Ok(Some(match Blanked {
+									Some(Blanked) => Merge(Sorted, Blanked),
+
+									None => Sorted,
+								}))
+							},
+
+							false => Ok(Blanked),
+						}
+					},
+
+					_ => Ok(None),
 				}
 			},
-
-			_ => Ok(None),
-		}
-	})?;
-
-	Outcomes.extend(Done.into_iter().flatten());
+		)?
+		.into_iter()
+		.flatten(),
+	);
 
 	Ok(Outcomes)
 }

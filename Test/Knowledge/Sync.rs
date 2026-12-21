@@ -87,16 +87,17 @@ fn Tables() {
 		"the extension-host prefix is derived from the Route module"
 	);
 
-	let DefineText = std::fs::read_to_string(
-		Root.join("../Common/Configuration/Source/Build/Define.rs"),
-	)
-	.expect("the define table is readable");
-
-	let Defines = Define::Extract::Fn(&DefineText, "Define.rs")
-		.expect("the define table is extracted");
-
 	assert!(
-		Defines.iter().any(|Each| {
+		Define::Extract::Fn(
+			&std::fs::read_to_string(
+				Root.join("../Common/Configuration/Source/Build/Define.rs"),
+			)
+			.expect("the define table is readable"),
+			"Define.rs"
+		)
+		.expect("the define table is extracted")
+		.iter()
+		.any(|Each| {
 			Each.Define == "__DEV__"
 				&& Each.Env == "NODE_ENV"
 				&& Each.Default == "production"
@@ -105,29 +106,33 @@ fn Tables() {
 		"the dev define row is derived from the Table constant"
 	);
 
-	let StubText = std::fs::read_to_string(
-		Root.join("../Common/Configuration/Source/IPC/ChannelStub.rs"),
-	)
-	.expect("the stub table is readable");
-
-	let Stubs = Stub::Extract::Fn(&StubText, "ChannelStub.rs")
-		.expect("an empty stub table is extracted, not refused");
-
-	assert!(Stubs.is_empty(), "the stub table is burned down to no rows");
+	assert!(
+		Stub::Extract::Fn(
+			&std::fs::read_to_string(
+				Root.join("../Common/Configuration/Source/IPC/ChannelStub.rs"),
+			)
+			.expect("the stub table is readable"),
+			"ChannelStub.rs"
+		)
+		.expect("an empty stub table is extracted, not refused")
+		.is_empty(),
+		"the stub table is burned down to no rows"
+	);
 }
 
 /// A synthetic handler fixture yields one record with its wire name.
 #[test]
 fn Handler_Rows() {
-	let Text = concat!(
-		"pub async fn handle_file_read() {}\n",
-		"async fn handle_private() {}\n",
-		"pub fn handle_sync() {}\n",
-		"pub async fn handle_storage_get_items() {}\n",
-	);
-
-	let Found =
-		Handler::Extract::Fn(Text, "Fixture.rs").expect("the fixture parses");
+	let Found = Handler::Extract::Fn(
+		concat!(
+			"pub async fn handle_file_read() {}\n",
+			"async fn handle_private() {}\n",
+			"pub fn handle_sync() {}\n",
+			"pub async fn handle_storage_get_items() {}\n",
+		),
+		"Fixture.rs",
+	)
+	.expect("the fixture parses");
 
 	assert_eq!(Found.len(), 2);
 
@@ -143,16 +148,17 @@ fn Handler_Rows() {
 /// The Rust emit reader descends into macro DSL token groups.
 #[test]
 fn Sky_Macro_Emits() {
-	let Fixture = concat!(
-		"fn f() {\n",
-		"\teffect!(run_time, {\n",
-		"\t\tlet _ = handle.emit(\"sky://fixture/macro\", &payload);\n",
-		"\t});\n",
-		"}\n",
-	);
-
-	let Emits = SkyChannel::Extract::Rust(Fixture, "Fixture.rs")
-		.expect("the fixture parses");
+	let Emits = SkyChannel::Extract::Rust(
+		concat!(
+			"fn f() {\n",
+			"\teffect!(run_time, {\n",
+			"\t\tlet _ = handle.emit(\"sky://fixture/macro\", &payload);\n",
+			"\t});\n",
+			"}\n",
+		),
+		"Fixture.rs",
+	)
+	.expect("the fixture parses");
 
 	assert_eq!(Emits.len(), 1);
 

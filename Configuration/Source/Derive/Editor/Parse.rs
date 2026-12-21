@@ -76,12 +76,11 @@ pub fn Fn<Out, Visitor:Visit<Out>>(
 
 /// The source type the file's extension names.
 fn Kind(FilePath:&str) -> SourceType {
-	let Extension = std::path::Path::new(FilePath)
+	match std::path::Path::new(FilePath)
 		.extension()
 		.and_then(|Each| Each.to_str())
-		.unwrap_or("");
-
-	match Extension {
+		.unwrap_or("")
+	{
 		"ts" | "mts" => SourceType::ts(),
 
 		"tsx" => SourceType::tsx(),

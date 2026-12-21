@@ -86,7 +86,7 @@ pub fn Write(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 	let mut Changed = false;
 
 	for Target in Targets {
-		let Existing = match std::fs::read_to_string(&Target) {
+		if !((match std::fs::read_to_string(&Target) {
 			Ok(Each) => Some(Each),
 
 			Err(Cause) if Cause.kind() == std::io::ErrorKind::NotFound => None,
@@ -94,11 +94,10 @@ pub fn Write(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 			Err(Cause) => {
 				return Err(format!("{}: {Cause}", Target.display()));
 			},
-		};
-
-		let Differs = Existing.as_deref() != Some(Text.as_str());
-
-		if !Differs {
+		})
+		.as_deref()
+			!= Some(Text.as_str()))
+		{
 			continue;
 		}
 

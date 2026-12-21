@@ -28,11 +28,10 @@ use crate::Runtime::Error::{Enum, Result::Type};
 pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 	let Handle = crate::Repository::Handle::Fn(Target)?;
 
-	let HasOrigin = Handle.find_remote("origin").is_ok();
-
-	let HasSource = Handle.find_remote("Source").is_ok();
-
-	match (HasOrigin, HasSource) {
+	match (
+		Handle.find_remote("origin").is_ok(),
+		Handle.find_remote("Source").is_ok(),
+	) {
 		(false, _) => Ok("no origin, left alone".to_string()),
 
 		(true, true) => {

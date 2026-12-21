@@ -69,11 +69,9 @@ pub fn Fn(
 
 /// Load the workspace configuration whose profiles this module reports.
 fn Load(LandRoot:&Path) -> Type<Configuration::Struct> {
-	let Root = M!(LandRoot |> Lossy);
-
-	Configuration::Load::Workspace::Fn(&Root).map_err(|Cause| {
-		Enum::Refused(format!("configuration not loaded: {Cause}"))
-	})
+	Configuration::Load::Workspace::Fn(&M!(LandRoot |> Lossy)).map_err(
+		|Cause| Enum::Refused(format!("configuration not loaded: {Cause}")),
+	)
 }
 
 /// List every build profile the configuration declares.

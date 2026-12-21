@@ -59,10 +59,9 @@ fn Allowlist(LandRoot:&Path) -> Result<(), String> {
 	let mut Offending = Vec::new();
 
 	for Script in Scripts(LandRoot) {
-		let Name =
-			Script.file_name().and_then(|Each| Each.to_str()).unwrap_or("");
-
-		if !Allowed.contains(&Name) {
+		if !Allowed.contains(
+			&Script.file_name().and_then(|Each| Each.to_str()).unwrap_or(""),
+		) {
 			Offending.push(Script.display().to_string());
 		}
 	}

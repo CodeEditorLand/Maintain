@@ -293,15 +293,13 @@ fn Lines(At:&Path) -> Vec<String> {
 	for (Index, Line) in Text.lines().enumerate() {
 		let Lower = Line.to_lowercase();
 
-		let Hit = Patterns.iter().any(|(Pattern, Case)| {
+		match Patterns.iter().any(|(Pattern, Case)| {
 			match Case {
 				true => Lower.contains(Pattern),
 
 				false => Line.contains(Pattern),
 			}
-		});
-
-		match Hit {
+		}) {
 			true => Out.push(format!("{}: {}", Index + 1, Line.trim())),
 
 			false => {},

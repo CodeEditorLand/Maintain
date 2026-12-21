@@ -75,13 +75,6 @@ pub fn Resolve(
 
 	WorkbenchRoute:&str,
 ) -> Type<Resolution> {
-	let TierSchemeAssets = Environment
-		.get("TierSchemeAssets")
-		.cloned()
-		.unwrap_or_else(|| String::from("Embedded"));
-
-	let Product = Environment.get("Product").cloned().unwrap_or_default();
-
 	// The `Embedded` and `Minimal` presets load the workbench from the Tauri
 	// asset protocol (`WebviewUrl::App("index.html")`), which needs the
 	// frontend embedded in the binary whatever the tier scheme says.
@@ -90,11 +83,19 @@ pub fn Resolve(
 		Some("Embedded") | Some("Minimal")
 	);
 
-	let Host = match Product == "Server" {
+	let Host = match Environment.get("Product").cloned().unwrap_or_default()
+		== "Server"
+	{
 		true => "Tauri-Server",
 
 		false => {
-			match TierSchemeAssets == "FileSystem" && !Embedded_Preset {
+			match Environment
+				.get("TierSchemeAssets")
+				.cloned()
+				.unwrap_or_else(|| String::from("Embedded"))
+				== "FileSystem"
+				&& !Embedded_Preset
+			{
 				true => "Tauri",
 
 				false => "Tauri-Embed",
@@ -193,9 +194,7 @@ fn Needed(
 ) -> bool {
 	let To = Entry.To.as_str();
 
-	let From = Entry.From.as_str();
-
-	if To.starts_with("Cocoon/") || From.contains("/Cocoon/") {
+	if To.starts_with("Cocoon/") || Entry.From.as_str().contains("/Cocoon/") {
 		return Preset.ExtensionHost == "CocoonNode"
 			|| Preset.ExtensionHost == "CocoonInProcess";
 	}

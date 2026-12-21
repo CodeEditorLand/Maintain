@@ -281,15 +281,14 @@ fn Constant(
 	Name:&str,
 ) -> Result<Option<String>, Vec<String>> {
 	for Each in &Declaration.declarations {
-		let Declared = match &Each.id {
+		match (match &Each.id {
 			ast::BindingPattern::BindingIdentifier(Identifier) => {
 				Identifier.name.as_str()
 			},
 
 			_ => continue,
-		};
-
-		match Declared == Name {
+		}) == Name
+		{
 			true => {
 				return Ok(Some(match &Each.init {
 					Some(ast::Expression::StringLiteral(Text)) => {

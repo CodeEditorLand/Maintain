@@ -12,8 +12,10 @@
 //! - `Build` runs `Codegen::Sync` before `Prepare` (skipped on `--DryRun`) so
 //!   every generated TS mirror is derived by the build itself.
 //! - `Prepare` compiles Wind first (`Compile_Wind`) and keys the `Rest/Tree`
-//!   reuse marker on `Product|Wind_Ipc_Digest` (`Wind_Ipc_Digest`), so the Rest
-//!   tree always bundles the current Wind channel tables.
+//!   reuse marker on `Product|Wind_Ipc_Digest|Rest_Rewrite_Digest`
+//!   (`Wind_Ipc_Digest`, `Rest_Rewrite_Digest`), so the Rest tree always bundles
+//!   the current Wind channel tables and the current Rewrite program/polyfill
+//!   sources.
 //! - `Execute(&str, &Configuration::Struct, &HashMap<String, String>,
 //!   &[String]) -> Type<()>`: starts the `Maintain` binary with `Legacy --
 //!   <command>` and the resolved environment.
@@ -162,15 +164,15 @@ pub fn Fn(Argument:&Struct, Subcommand:Option<Verb>) -> Type<()> {
 fn VariantBuild(Argument:&Struct, Config:&Configuration::Struct) -> Type<()> {
 	let LandRoot = crate::Runtime::Root::Fn()?;
 
-	let Requested = Argument
-		.Variant
-		.as_deref()
-		.or(Argument.Flavor.as_deref())
-		.unwrap_or("Mountain");
-
 	let Shell = match crate::Build::Variant::Resolve(
 		&LandRoot,
-		Some(Requested),
+		Some(
+			Argument
+				.Variant
+				.as_deref()
+				.or(Argument.Flavor.as_deref())
+				.unwrap_or("Mountain"),
+		),
 		Argument.Flavor.as_deref(),
 		Argument.Profile.as_deref(),
 	) {
@@ -727,9 +729,7 @@ fn Dir_Bytes(At:&std::path::Path) -> std::io::Result<u64> {
 	let mut Total = 0u64;
 
 	for Entry in std::fs::read_dir(At)? {
-		let Entry = Entry?;
-
-		Total += Dir_Bytes(&Entry.path()).unwrap_or(0);
+		Total += Dir_Bytes(&Entry?.path()).unwrap_or(0);
 	}
 
 	Ok(Total)
@@ -754,14 +754,11 @@ fn Web(Name:&str, Entry:&Profile) -> bool {
 		return true;
 	}
 
-	let Browser = Entry.Workbench.as_deref() == Some("Browser");
-
-	let NoTauri = Entry.Features.as_ref().is_some_and(|Each| {
-		M!(Each |> Key("tauri_ipc")) == Some(&false)
-			&& M!(Each |> Key("mountain_providers")) == Some(&false)
-	});
-
-	Browser && NoTauri
+	(Entry.Workbench.as_deref() == Some("Browser"))
+		&& Entry.Features.as_ref().is_some_and(|Each| {
+			M!(Each |> Key("tauri_ipc")) == Some(&false)
+				&& M!(Each |> Key("mountain_providers")) == Some(&false)
+		})
 }
 
 /// Build the node server product for a browser profile: `Rest server` owns
@@ -871,20 +868,21 @@ fn Prepare(Environment:&HashMap<String, String>) -> Type<()> {
 
 	let WindIpcDigest = Wind_Ipc_Digest(&Root);
 
-	let MarkerValue = format!("{Product}|{WindIpcDigest}");
+	let RewriteDigest = Rest_Rewrite_Digest(&Root);
+
+	let MarkerValue = format!("{Product}|{WindIpcDigest}|{RewriteDigest}");
 
 	let Marker = Root.join("Element/Rest/Target/.LandRestProduct");
 
-	let Tree = Root.join("Element/Rest/Target/Microsoft/VSCode/out/vs");
-
-	if Tree.exists()
+	if Root.join("Element/Rest/Target/Microsoft/VSCode/out/vs").exists()
 		&& std::fs::read_to_string(&Marker).ok().as_deref()
 			== Some(MarkerValue.as_str())
 	{
 		println!(
-			"\nReusing: Rest/Tree for Product={} wind-ipc={} (marker {})",
+			"\nReusing: Rest/Tree for Product={} wind-ipc={} rewrite={} (marker {})",
 			Product,
 			WindIpcDigest,
+			RewriteDigest,
 			Marker.display()
 		);
 
@@ -976,6 +974,56 @@ fn Compile_Wind(
 	}
 
 	Ok(())
+}
+
+/// Digest of the Rest Rewrite program and polyfill sources: the Rest tree
+/// applies them to the VS Code tree (and the Rest binary embeds them), so the
+/// tree marker keys on it and a Rewrite change rebuilds the tree instead of
+/// reusing a stale `workbench.js`.
+fn Rest_Rewrite_Digest(Root:&std::path::Path) -> String {
+	let mut Hasher = std::collections::hash_map::DefaultHasher::new();
+
+	let mut Paths:Vec<std::path::PathBuf> = Vec::new();
+
+	Collect_Rewrite_Sources(
+		&Root.join("Element/Rest/Configuration/Source/Rewrite"),
+		&mut Paths,
+	);
+
+	Paths.sort();
+
+	for Path in Paths {
+		std::hash::Hash::hash(&Path.to_string_lossy().to_string(), &mut Hasher);
+
+		if let Ok(Bytes) = std::fs::read(&Path) {
+			std::hash::Hash::hash(&Bytes, &mut Hasher);
+		}
+	}
+
+	format!("{:016x}", std::hash::Hasher::finish(&Hasher))
+}
+
+/// Collects every `.ts` source under `Dir` into `Out`.
+fn Collect_Rewrite_Sources(
+	Dir:&std::path::Path,
+
+	Out:&mut Vec<std::path::PathBuf>,
+) {
+	let Ok(Entries) = std::fs::read_dir(Dir) else {
+		return;
+	};
+
+	for Entry in Entries.flatten() {
+		let Path = Entry.path();
+
+		if Path.is_dir() {
+			Collect_Rewrite_Sources(&Path, Out);
+		} else if Path.extension().and_then(|Extension| Extension.to_str())
+			== Some("ts")
+		{
+			Out.push(Path);
+		}
+	}
 }
 
 /// Digest of Wind's compiled IPC tables: the Rest tree marker keys on it so a
@@ -1242,15 +1290,15 @@ fn TauriConfigOverride(
 		|> Map(|Each| Each.as_str())
 		|> Default);
 
-	let Release = NodeEnv == "production"
-		|| ProfileName.contains("release")
-		|| ProfileName.contains("Release");
-
-	let Resolved =
-		crate::Codegen::Product::Environment::WithProduction(&Cwd, Release)
-			.map_err(|Cause| {
-				format!("TauriConfigOverride: product environment: {Cause}")
-			})?;
+	let Resolved = crate::Codegen::Product::Environment::WithProduction(
+		&Cwd,
+		NodeEnv == "production"
+			|| ProfileName.contains("release")
+			|| ProfileName.contains("Release"),
+	)
+	.map_err(|Cause| {
+		format!("TauriConfigOverride: product environment: {Cause}")
+	})?;
 
 	let TierSchemeAssets = M!(Environment
 		|> Key("TierSchemeAssets")

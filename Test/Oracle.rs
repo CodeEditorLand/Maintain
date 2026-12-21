@@ -195,10 +195,8 @@ fn SameFileBaseMembersArriveMarkedInherited() {
 fn ExternalHeritageIsNamedNotDescribed() {
 	let Report = Read(Fixture);
 
-	let Client = Named(&Report, "Client");
-
 	assert_eq!(
-		Client.Heritage,
+		Named(&Report, "Client").Heritage,
 		vec!["BaseClient".to_string(), "IDisposable".to_string()]
 	);
 
@@ -314,10 +312,8 @@ fn EnumMembersCarryTheirInitialisers() {
 /// Assert a type alias records its target type text.
 #[test]
 fn TypeAliasRecordsItsTarget() {
-	let Report = Read(Fixture);
-
 	assert_eq!(
-		Named(&Report, "Position").Target.as_deref(),
+		Named(&Read(Fixture), "Position").Target.as_deref(),
 		Some("{ line: number; character: number }")
 	);
 }
@@ -598,13 +594,14 @@ fn GitSourceReadsThePinnedBlobNotTheWorkingTree() {
 	// Sorted, and every path is one the commit knows - not a directory listing.
 	assert!(Paths.windows(2).all(|Pair| Pair[0] <= Pair[1]));
 
-	let Text = Oracle::Source::Read(
-		&Holder,
-		"src/vs/workbench/api/common/extHost.protocol.ts",
-	)
-	.expect("the protocol module");
-
-	assert!(Text.contains("createProxyIdentifier"));
+	assert!(
+		Oracle::Source::Read(
+			&Holder,
+			"src/vs/workbench/api/common/extHost.protocol.ts",
+		)
+		.expect("the protocol module")
+		.contains("createProxyIdentifier")
+	);
 
 	// A path outside the commit is a refusal, never an empty read.
 	assert!(Oracle::Source::Read(&Holder, "src/does/not/exist.ts").is_err());

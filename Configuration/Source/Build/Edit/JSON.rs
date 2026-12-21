@@ -121,10 +121,7 @@ pub fn Fn(
 					))
 				})?;
 
-			let AlreadyPresent =
-				Bins.iter().any(|Entry| Entry.as_str() == Some(Where));
-
-			match AlreadyPresent {
+			match Bins.iter().any(|Entry| Entry.as_str() == Some(Where)) {
 				true => {},
 
 				false => {
@@ -152,10 +149,11 @@ pub fn Fn(
 	// Write the file if any change was made.
 	match Modified {
 		true => {
-			let Text = Tabular::JSON::Tabbed(&Parsed)
-				.map_err(|Cause| Enum::IO(std::io::Error::other(Cause)))?;
-
-			fs::write(File, Text)?;
+			fs::write(
+				File,
+				Tabular::JSON::Tabbed(&Parsed)
+					.map_err(|Cause| Enum::IO(std::io::Error::other(Cause)))?,
+			)?;
 
 			Report::Detail(
 				Word::Changed,

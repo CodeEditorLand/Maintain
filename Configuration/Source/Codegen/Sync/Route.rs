@@ -54,9 +54,10 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Artefact> {
 		)));
 	}
 
-	let Rendered = Render(&Aliases, &Predicates)?;
-
-	Ok(super::Artefact { Path:LandRoot.join(Destination), Text:Rendered })
+	Ok(super::Artefact {
+		Path:LandRoot.join(Destination),
+		Text:Render(&Aliases, &Predicates)?,
+	})
 }
 
 /// Render the channel route metadata mirror as TypeScript.

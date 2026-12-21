@@ -52,9 +52,12 @@ pub fn Fn(LandRoot:&Path, Provision:bool, DryRun:bool) -> Type<()> {
 
 	if Provision {
 		for Each in &Require.Packages {
-			let Present = Install(Each, LandRoot, DryRun)?;
-
-			println!("\t{}\t{}@{}", Word(Present), Each.Name, Each.Version);
+			println!(
+				"\t{}\t{}@{}",
+				Word(Install(Each, LandRoot, DryRun)?),
+				Each.Name,
+				Each.Version
+			);
 		}
 	}
 
@@ -132,16 +135,19 @@ fn Inspect(Require:&Struct) -> Type<Vec<Status::Struct>> {
 
 /// Read one inventory file, or an empty inventory when it is absent.
 fn Read(At:&Path) -> Type<Struct> {
-	let Text = M!(Take_Ok(std::fs::read_to_string(At), Text, Cause, {
-		match Cause.kind() {
-			std::io::ErrorKind::NotFound => return Ok(Empty()),
+	serde_json::from_str(&M!(Take_Ok(
+		std::fs::read_to_string(At),
+		Text,
+		Cause,
+		{
+			match Cause.kind() {
+				std::io::ErrorKind::NotFound => return Ok(Empty()),
 
-			_ => return Err(Enum::IO(Cause)),
+				_ => return Err(Enum::IO(Cause)),
+			}
 		}
-	}));
-
-	serde_json::from_str(&Text)
-		.map_err(|Cause| Enum::Manifest(format!("{}: {}", At.display(), Cause)))
+	)))
+	.map_err(|Cause| Enum::Manifest(format!("{}: {}", At.display(), Cause)))
 }
 
 /// An inventory with nothing in it.

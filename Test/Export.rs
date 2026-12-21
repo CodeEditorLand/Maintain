@@ -210,12 +210,14 @@ fn run_refuses_unknown_export_hook_by_name() {
 
 	assert_eq!(Steps.len(), Plan.len(), "the fold keeps every step");
 
-	let Refused = Steps
-		.iter()
-		.find(|Each| Each.ID == "Procedure/Export/widget")
-		.expect("the fabricated step survives");
-
-	assert_eq!(Refused.Outcome, "Refused");
+	assert_eq!(
+		Steps
+			.iter()
+			.find(|Each| Each.ID == "Procedure/Export/widget")
+			.expect("the fabricated step survives")
+			.Outcome,
+		"Refused"
+	);
 
 	let Cause = Result.unwrap_err();
 

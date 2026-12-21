@@ -133,9 +133,11 @@ pub fn Transform(Source:&str) -> String {
 
 		AfterModule = false;
 
-		let Comment = State.Block || Comment::Line(Line);
-
-		if Inside || Comment || State.InImport || Scanned.String {
+		if Inside
+			|| (State.Block || Comment::Line(Line))
+			|| State.InImport
+			|| Scanned.String
+		{
 			continue;
 		}
 

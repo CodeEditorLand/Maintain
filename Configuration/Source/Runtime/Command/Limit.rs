@@ -78,11 +78,11 @@ fn Wait(
 	Seconds:u64,
 ) -> Type<i32> {
 	if Seconds == 0 {
-		let Status = Child.wait().map_err(|Cause| {
-			Enum::Command(format!("{}: {}", Program, Cause))
-		})?;
-
-		return Ok(Status.code().unwrap_or(-1));
+		return Ok(Child
+			.wait()
+			.map_err(|Cause| Enum::Command(format!("{}: {}", Program, Cause)))?
+			.code()
+			.unwrap_or(-1));
 	}
 
 	let Deadline =

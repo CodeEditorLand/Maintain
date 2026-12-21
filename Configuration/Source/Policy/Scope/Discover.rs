@@ -128,10 +128,7 @@ impl Fences {
 	fn Enter(&self, Each:&Entry) -> bool {
 		let Name = Each.Name.to_string_lossy();
 
-		let Excluded =
-			self.Excluded.iter().any(|Each| Each.as_str() == Name.as_ref());
-
-		match Excluded {
+		match self.Excluded.iter().any(|Each| Each.as_str() == Name.as_ref()) {
 			false => {},
 
 			// Only the vendored tree itself is re-opened by `dangerous`, and
@@ -146,9 +143,7 @@ impl Fences {
 			},
 		}
 
-		let Vendored = Each.Relative.components().any(|Part| IsVendor(Part));
-
-		match Vendored {
+		match Each.Relative.components().any(|Part| IsVendor(Part)) {
 			false => return true,
 
 			true => {},
@@ -201,9 +196,7 @@ fn Keep(Each:&Entry, Roots:&[String]) -> bool {
 
 /// The manifest `At` declares, when its name and its directory make it one.
 fn Record(LandRoot:&Path, At:&Path) -> Option<Struct> {
-	let Relative = At.strip_prefix(LandRoot).ok()?;
-
-	let Rel = Below(Relative);
+	let Rel = Below(At.strip_prefix(LandRoot).ok()?);
 
 	let Ecosystem = Classify(&Rel)?;
 
@@ -284,9 +277,9 @@ fn Clean(Root:&str) -> String {
 		return String::new();
 	}
 
-	let Rest = M!(Take_Some_Or(Root.strip_prefix("./"), Rest, Root));
-
-	Rest.trim_end_matches('/').to_string()
+	M!(Take_Some_Or(Root.strip_prefix("./"), Rest, Root))
+		.trim_end_matches('/')
+		.to_string()
 }
 
 /// Whether `Rel` sits under one of the policy's roots.

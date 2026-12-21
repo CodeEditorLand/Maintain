@@ -60,20 +60,16 @@ pub fn Fn(Cards:&[(String, String)]) -> Result<String, String> {
 			Widths.push(0);
 		}
 
-		let Row = Hosted::Line::End(&Hosted::Markdown::Row(&Cells, &Widths));
-
-		Lines.push(Row);
+		Lines.push(Hosted::Line::End(&Hosted::Markdown::Row(&Cells, &Widths)));
 
 		if Index == 0 {
 			Lines.push(Separator.clone());
 		}
 	}
 
-	let Body = view! {
+	super::Render::Fn(view! {
 		for Line in Lines {
 			(Unescaped::new_unchecked(Line))
 		}
-	};
-
-	super::Render::Fn(Body)
+	})
 }

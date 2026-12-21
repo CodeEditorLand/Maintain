@@ -99,7 +99,7 @@ pub fn Fn(Store:&Path, Cap:u32) -> Result<Outcome, String> {
 		Waiting.clear();
 
 		for Each in &Claims {
-			let Readiness = Store::Poll::Fn(
+			if Store::Poll::Fn(
 				Store,
 				&[Store::Poll::Need {
 					From:&Each.From,
@@ -108,9 +108,9 @@ pub fn Fn(Store:&Path, Cap:u32) -> Result<Outcome, String> {
 
 					Variant:&Each.Variant,
 				}],
-			)?;
-
-			if Readiness.Ready {
+			)?
+			.Ready
+			{
 				continue;
 			}
 

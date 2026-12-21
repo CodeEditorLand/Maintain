@@ -20,13 +20,15 @@ pub fn Fn(Environment:&HashMap<String, String>) -> String {
 	let mut Lines:Vec<String> = Environment
 		.iter()
 		.map(|(Key, Value)| {
-			let DisplayValue = match Value.is_empty() {
-				true => "(empty)".to_string(),
+			format!(
+				"  {} = {}",
+				Key,
+				(match Value.is_empty() {
+					true => "(empty)".to_string(),
 
-				false => Value.clone(),
-			};
-
-			format!("  {} = {}", Key, DisplayValue)
+					false => Value.clone(),
+				})
+			)
 		})
 		.collect();
 

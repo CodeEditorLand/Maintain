@@ -163,13 +163,14 @@ fn Rename(
 
 /// Whether a path carries one of the spellings this pass renames.
 fn Wanted(At:&Path) -> bool {
-	let Name = At
-		.file_name()
-		.and_then(|Each| Each.to_str())
-		.unwrap_or("")
-		.to_ascii_lowercase();
-
-	matches!(Name.as_str(), "license.txt" | "license.md")
+	matches!(
+		At.file_name()
+			.and_then(|Each| Each.to_str())
+			.unwrap_or("")
+			.to_ascii_lowercase()
+			.as_str(),
+		"license.txt" | "license.md"
+	)
 }
 
 /// Whether a directory is one the walk never enters.
@@ -177,10 +178,8 @@ fn Wanted(At:&Path) -> bool {
 /// A nested repository is pruned too: `Repository::Tree` visits it as its own
 /// target, so descending into it here would report the same file twice.
 fn Prune(At:&Path, Root:&Path) -> bool {
-	let Name = At.file_name().and_then(|Each| Each.to_str()).unwrap_or("");
-
 	if matches!(
-		Name,
+		At.file_name().and_then(|Each| Each.to_str()).unwrap_or(""),
 		"node_modules"
 			| ".git"
 			| "Target"

@@ -7,18 +7,19 @@
 //!   expression), maps it to its shell page, workbench entry, workbench flags
 //!   and `.env.Land.*` flavor overlays, rejects mutually exclusive overlays,
 //!   and resolves the tier table and flavor digest before any build starts.
-//! - `MUST` accept exactly the ten shell names owned by `Build::Route::Shells`
-//!   (Sky's `Source/Shell/RouteShell.ts` `ShellTable`, mapped onto Wind's
-//!   single Route manifest); `Shells`, `Presets` and `Route_Of(Shell)` are the
-//!   single tables owned by `Build::Route` and only re-exposed here, and
-//!   `Apply_Shell` writes `LandRoute` alongside the canonical
+//! - `MUST` accept exactly the ten shell names returned by
+//!   `Build::Route::Shells()` (reflected from `routeShell.json`, with the
+//!   authored Sky `ShellTable` list as fallback); `Shells()`, `Presets` and
+//!   `Route_Of(Shell)` are owned by `Build::Route` and only re-exposed here,
+//!   and `Apply_Shell` writes `LandRoute` alongside the canonical
 //!   `Variant`/`Pack`/`Boot`/flags.
 //! - `Route_Env(Name) -> Result<Vec<(&'static str, String)>, String>`: resolves
 //!   a `Pages --Variant` value to the Route record env for Sky's astro build: a
 //!   Wind route id (`R1`..`R43`) or preset becomes `LandRoute=<record>`, a
-//!   shell name becomes `LandRoute=<Route_Of(Shell)>` + `Variant=<canonical>`,
-//!   empty stays empty, and anything else is refused naming the known shells,
-//!   routes and presets.
+//!   shell name becomes `LandRoute=<Route_Of(Shell)>` + `Variant=<canonical>`
+//!   (`Route_Of` reads the reflected `routeShell.json` `RouteID`), empty stays
+//!   empty, and anything else is refused naming the known shells, routes and
+//!   presets.
 //! - `MUST` reject `RustOnly`, `NodeFirst` and `Full` selected together.
 //! - `MUST` print the resolved shell, workbench entry, tier table and flavor
 //!   digest so a build has one auditable answer.
@@ -36,16 +37,18 @@ use bbtree::unsync::BBTreeMap;
 
 use crate::Runtime::Error::{Enum, Result::Type};
 
-/// The ten shell variants declared by Sky's `Source/Shell/RouteShell.ts`
-/// `ShellTable`; owned by `Build::Route`.
-pub const Shells:&[&str] = super::Route::Shells;
+/// The ten shell variants reflected from Sky's `Source/Shell/RouteShell.ts`
+/// `ShellTable` into `routeShell.json` (authored fallback when the fact is
+/// absent); owned by `Build::Route`.
+pub fn Shells() -> &'static [String] { super::Route::Shells() }
 
 /// Wind route presets (the `LandRoute` names other than `R1`..`R43`); owned by
-/// `Build::Route`.
+/// `Build::Route` and authored there until Wind's `RoutePresets` is a fact.
 pub const Presets:&[&str] = super::Route::Presets;
 
-/// The representative Wind route id of a shell variant
-/// (`RouteShell.ShellTable`); owned by `Build::Route`.
+/// The representative Wind route id of a shell variant, read from the
+/// reflected `routeShell.json` fact (authored fallback when absent); owned by
+/// `Build::Route`.
 pub fn Route_Of(Shell:&str) -> &'static str { super::Route::Route_Of(Shell) }
 
 /// Canonicalise a Wind route id (`R1`..`R43`) or preset name; `None` when it is
@@ -53,9 +56,7 @@ pub fn Route_Of(Shell:&str) -> &'static str { super::Route::Route_Of(Shell) }
 pub fn Canonical_Route(Name:&str) -> Option<String> {
 	let Trimmed = Name.trim();
 
-	let Lower = Trimmed.to_ascii_lowercase();
-
-	if let Some(Digits) = Lower.strip_prefix('r') {
+	if let Some(Digits) = Trimmed.to_ascii_lowercase().strip_prefix('r') {
 		if !Digits.is_empty()
 			&& Digits.chars().all(|Each| Each.is_ascii_digit())
 		{
@@ -103,7 +104,7 @@ pub fn Route_Env(Name:&str) -> Type<Vec<(&'static str, String)>> {
 
 	Err(Enum::Refused(format!(
 		"Unknown Variant '{Trimmed}'. Known variants: {}; routes: R1-R43; presets: {}",
-		Shells.join(", "),
+		Shells().join(", "),
 		Presets.join(", "),
 	)))
 }
@@ -171,7 +172,7 @@ pub fn Resolve(
 			if !Looks_Like_Flavor(Name) {
 				return Err(Enum::Refused(format!(
 					"Unknown Variant '{Name}'. Known variants: {}",
-					Shells.join(", ")
+					Shells().join(", ")
 				)));
 			}
 
@@ -198,14 +199,13 @@ pub fn Resolve(
 
 	Validate_Flavor(&Selected)?;
 
-	let Release = Profile.is_some_and(|Name| {
-		let Lower = Name.to_ascii_lowercase();
-
-		Lower.contains("release") || Lower.contains("production")
-	});
-
 	let Base = crate::Codegen::Product::Environment::WithProduction(
-		LandRoot, Release,
+		LandRoot,
+		Profile.is_some_and(|Name| {
+			let Lower = Name.to_ascii_lowercase();
+
+			Lower.contains("release") || Lower.contains("production")
+		}),
 	)?;
 
 	let mut Environment:BBTreeMap<String, String> = Base.into_iter().collect();
@@ -257,13 +257,14 @@ pub fn Print(Resolution:&Resolution) {
 
 	println!("Workbench: {}", Resolution.Workbench);
 
-	let Flavor = match Resolution.Flavor.is_empty() {
-		true => "Default".to_string(),
+	println!(
+		"Flavor: {}",
+		(match Resolution.Flavor.is_empty() {
+			true => "Default".to_string(),
 
-		false => Resolution.Flavor.join("+"),
-	};
-
-	println!("Flavor: {}", Flavor);
+			false => Resolution.Flavor.join("+"),
+		})
+	);
 
 	println!("Flavor Digest: {}", Resolution.Digest);
 
@@ -287,7 +288,10 @@ pub fn Default_Profile(Shell:&str) -> String {
 
 /// Find a shell name case-insensitively.
 fn Find_Shell(Name:&str) -> Option<&'static str> {
-	Shells.iter().copied().find(|Each| Each.eq_ignore_ascii_case(Name))
+	Shells()
+		.iter()
+		.map(String::as_str)
+		.find(|Each| Each.eq_ignore_ascii_case(Name))
 }
 
 /// Whether a requested value names a known flavor overlay.
@@ -397,11 +401,9 @@ fn Apply_Overlay(
 			))
 		})?;
 
-		let Key = Key.trim();
-
 		let Value = Unquote(Value.trim());
 
-		Environment.insert(Key.to_string(), Value);
+		Environment.insert(Key.trim().to_string(), Value);
 	}
 
 	Ok(())
@@ -499,7 +501,7 @@ pub fn Apply_Shell(Shell:&str, Environment:&mut BBTreeMap<String, String>) {
 
 /// The workbench entry a shell variant compiles.
 fn Workbench_Entry(Shell:&str) -> String {
-	let Relative = match Shell {
+	(match Shell {
 		"Browser" => "Element/Sky/Source/Workbench/Browser.astro",
 
 		"BrowserProxy" => {
@@ -533,14 +535,13 @@ fn Workbench_Entry(Shell:&str) -> String {
 		},
 
 		_ => "Element/Sky/Source/Workbench/Mountain.astro",
-	};
-
-	Relative.to_string()
+	})
+	.to_string()
 }
 
 /// The shell page a shell variant emits.
 fn Shell_Page(Shell:&str) -> String {
-	let Relative = match Shell {
+	(match Shell {
 		"Browser" => "Element/Sky/Source/Shell/Browser.astro",
 
 		"BrowserProxy" => "Element/Sky/Source/Shell/BrowserProxy.astro",
@@ -566,9 +567,8 @@ fn Shell_Page(Shell:&str) -> String {
 		},
 
 		_ => "Element/Sky/Source/Shell/Mountain.astro",
-	};
-
-	Relative.to_string()
+	})
+	.to_string()
 }
 
 /// The stable digest of the resolved flavor: entries, overlays and tiers.

@@ -93,16 +93,17 @@ pub mod Promisor {
 
 			let Name = M!(Take_Ok_Or(Entry.name(), Found, _, continue));
 
-			let Remote = M!(Let_Some(
-				Name.strip_prefix("remote.")
-					.and_then(|Each| Each.strip_suffix(".promisor")),
-				Remote,
-				{
-					continue;
-				}
-			));
-
-			Found.insert(Remote.to_string());
+			Found.insert(
+				M!(Let_Some(
+					Name.strip_prefix("remote.")
+						.and_then(|Each| Each.strip_suffix(".promisor")),
+					Remote,
+					{
+						continue;
+					}
+				))
+				.to_string(),
+			);
 		}
 
 		Ok(Found.into_iter().collect())

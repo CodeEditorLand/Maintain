@@ -92,16 +92,14 @@ pub fn Fn(LandRoot:&Path) -> Result<Guard, Enum> {
 
 			let Owner = Owner.trim().to_string();
 
-			let Owner = match Owner.is_empty() {
-				true => String::from("unknown"),
-
-				false => Owner,
-			};
-
 			Err(Enum::Refused(format!(
 				"another Maintain Build (pid {}) holds the build lock {}; wait for \
 				 it to finish",
-				Owner,
+				(match Owner.is_empty() {
+					true => String::from("unknown"),
+
+					false => Owner,
+				}),
 				Lock.display()
 			)))
 		},
@@ -177,10 +175,12 @@ mod Test {
 			Taken.err().map(|Each| Each.to_string())
 		);
 
-		let Text =
-			std::fs::read_to_string(Root.join("Target/Build.lock")).unwrap();
-
-		assert_eq!(Text.trim(), std::process::id().to_string());
+		assert_eq!(
+			std::fs::read_to_string(Root.join("Target/Build.lock"))
+				.unwrap()
+				.trim(),
+			std::process::id().to_string()
+		);
 
 		drop(Taken);
 

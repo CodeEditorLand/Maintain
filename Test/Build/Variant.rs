@@ -2,10 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Route_Of` matches Sky's `Source/Shell/RouteShell.ts` `ShellTable` for all
-//!   ten shell names (Browser R1, BrowserProxy R8, Electron R7, Mountain R3,
-//!   Node R33, Bundled/Browser R40, Bundled/Electron R7, Bundled/Sessions R40,
-//!   Bundled/Workbench R30, Mountain/WebviewHost R35).
+//! - `Route_Of` and `Shells` read the reflected `routeShell.json` fact
+//!   (`Element/Rest/Generated/Facts/routeShell.json`), matching Sky's
+//!   `Source/Shell/RouteShell.ts` `ShellTable` for all ten shell names (Browser
+//!   R1, BrowserProxy R8, Electron R7, Mountain R3, Node R33, Bundled/Browser
+//!   R40, Bundled/Electron R7, Bundled/Sessions R40, Bundled/Workbench R30,
+//!   Mountain/WebviewHost R35); the authored list is fallback only.
 //! - `Canonical_Route` accepts Wind route ids `R1`..`R43` (case-insensitive)
 //!   and the twelve presets, and returns `None` for `R0`, `R44`, `R`, and
 //!   non-preset names.
@@ -69,10 +71,13 @@ fn RouteTableMatchesSkyShellTable() {
 		("Mountain/WebviewHost", "R35"),
 	];
 
-	assert_eq!(Shells.len(), Expected.len(), "ten shells are mapped");
+	assert_eq!(Shells().len(), Expected.len(), "ten shells are mapped");
 
 	for (Shell, Route) in Expected {
-		assert!(Shells.contains(&Shell), "shell {Shell} is declared in Shells");
+		assert!(
+			Shells().iter().any(|Each| Each == Shell),
+			"shell {Shell} is declared in Shells"
+		);
 
 		assert_eq!(Route_Of(Shell), Route, "shell {Shell} maps to {Route}");
 	}
@@ -103,17 +108,20 @@ fn CanonicalRouteAcceptsIDsAndPresets() {
 
 #[test]
 fn RouteEnvAcceptsRouteIDsAndPresets() {
-	let Route = Route_Env("R30").expect("R30 resolves");
+	assert_eq!(
+		Route_Env("R30").expect("R30 resolves"),
+		vec![("LandRoute", "R30".to_string())]
+	);
 
-	assert_eq!(Route, vec![("LandRoute", "R30".to_string())]);
+	assert_eq!(
+		Route_Env("r5").expect("r5 resolves"),
+		vec![("LandRoute", "R5".to_string())]
+	);
 
-	let Lower = Route_Env("r5").expect("r5 resolves");
-
-	assert_eq!(Lower, vec![("LandRoute", "R5".to_string())]);
-
-	let Preset = Route_Env("sidecar").expect("sidecar resolves");
-
-	assert_eq!(Preset, vec![("LandRoute", "Sidecar".to_string())]);
+	assert_eq!(
+		Route_Env("sidecar").expect("sidecar resolves"),
+		vec![("LandRoute", "Sidecar".to_string())]
+	);
 
 	assert!(Route_Env("").expect("empty resolves").is_empty());
 
@@ -122,30 +130,24 @@ fn RouteEnvAcceptsRouteIDsAndPresets() {
 
 #[test]
 fn RouteEnvMapsShellsToLandRouteAndCanonicalVariant() {
-	let Mountain = Route_Env("mountain").expect("mountain resolves");
-
 	assert_eq!(
-		Mountain,
+		Route_Env("mountain").expect("mountain resolves"),
 		vec![
 			("LandRoute", "R3".to_string()),
 			("Variant", "Mountain".to_string()),
 		]
 	);
 
-	let Bundled = Route_Env("Bundled/Workbench").expect("bundled resolves");
-
 	assert_eq!(
-		Bundled,
+		Route_Env("Bundled/Workbench").expect("bundled resolves"),
 		vec![
 			("LandRoute", "R30".to_string()),
 			("Variant", "Bundled/Workbench".to_string()),
 		]
 	);
 
-	let Browser = Route_Env("browser").expect("browser resolves");
-
 	assert_eq!(
-		Browser,
+		Route_Env("browser").expect("browser resolves"),
 		vec![
 			("LandRoute", "R1".to_string()),
 			("Variant", "Browser".to_string()),
@@ -155,9 +157,7 @@ fn RouteEnvMapsShellsToLandRouteAndCanonicalVariant() {
 
 #[test]
 fn RouteEnvRefusesUnknownNamingKnown() {
-	let Error = Route_Env("Nope").expect_err("unknown is refused");
-
-	match Error {
+	match Route_Env("Nope").expect_err("unknown is refused") {
 		Enum::Refused(Message) => {
 			assert!(
 				Message.contains("Unknown Variant 'Nope'"),

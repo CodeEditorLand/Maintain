@@ -697,13 +697,11 @@ impl Source for Working {
 				},
 			}
 
-			let Relative = match Entry.path().strip_prefix(&self.Root) {
+			Out.push(match Entry.path().strip_prefix(&self.Root) {
 				Ok(It) => It.display().to_string().replace('\\', "/"),
 
 				Err(_) => Entry.path().display().to_string(),
-			};
-
-			Out.push(Relative);
+			});
 		}
 
 		Out.sort();
@@ -884,11 +882,14 @@ fn Collect(
 						return Err(Cause.to_string());
 					}));
 
-				let Inner = M!(Take_Ok(Inner.into_tree(), It, _, {
-					return Err(format!("{}: not a tree", Path));
-				}));
-
-				Collect(Repository, &Inner, &Path, Into)?;
+				Collect(
+					Repository,
+					&M!(Take_Ok(Inner.into_tree(), It, _, {
+						return Err(format!("{}: not a tree", Path));
+					})),
+					&Path,
+					Into,
+				)?;
 			},
 
 			_ => {},
@@ -940,13 +941,15 @@ pub fn Tree(Source:&dyn Source) -> Corpus {
 				Ok(_) => {},
 
 				Err(_) => {
-					let Extension = Path::new(Relative)
-						.extension()
-						.and_then(|Each| Each.to_str())
-						.unwrap_or("")
-						.to_ascii_lowercase();
-
-					*Out.Ignored.entry(Extension).or_insert(0) += 1;
+					*Out.Ignored
+						.entry(
+							Path::new(Relative)
+								.extension()
+								.and_then(|Each| Each.to_str())
+								.unwrap_or("")
+								.to_ascii_lowercase(),
+						)
+						.or_insert(0) += 1;
 
 					continue;
 				},
@@ -1941,12 +1944,11 @@ fn NameOfExport(Name:&ModuleExportName) -> String {
 
 /// The source type a path's extension names, or a refusal.
 fn LanguageOf(FilePath:&str) -> Result<SourceType, String> {
-	let Extension = Path::new(FilePath)
+	match Path::new(FilePath)
 		.extension()
 		.and_then(|Each| Each.to_str())
-		.unwrap_or("");
-
-	match Extension {
+		.unwrap_or("")
+	{
 		"ts" | "mts" | "cts" => Ok(SourceType::ts()),
 
 		"tsx" => Ok(SourceType::tsx()),
@@ -1961,12 +1963,11 @@ fn LanguageOf(FilePath:&str) -> Result<SourceType, String> {
 
 /// The language name a report carries.
 fn LanguageName(FilePath:&str) -> String {
-	let Extension = Path::new(FilePath)
+	match Path::new(FilePath)
 		.extension()
 		.and_then(|Each| Each.to_str())
-		.unwrap_or("");
-
-	match Extension {
+		.unwrap_or("")
+	{
 		"ts" | "mts" | "cts" | "tsx" => "typescript".to_string(),
 
 		_ => "javascript".to_string(),

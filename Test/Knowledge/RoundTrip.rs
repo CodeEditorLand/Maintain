@@ -70,9 +70,11 @@ fn RoundTrip() {
 
 	let Bytes = serde_json::to_vec(&Each).expect("the record is serialisable");
 
-	let Key = Identity::Fn(Profile::Enum::Declared, &Each).Text().to_string();
-
-	assert_eq!(Key.len(), 64, "a logical identity is a full SHA-256 digest");
+	assert_eq!(
+		Identity::Fn(Profile::Enum::Declared, &Each).Text().to_string().len(),
+		64,
+		"a logical identity is a full SHA-256 digest"
+	);
 
 	Store
 		.Write(Table::Metadata, Table::MetadataKey, &Bytes)
@@ -82,21 +84,25 @@ fn RoundTrip() {
 
 	let Store = Database::Type::Open(&Root).expect("the database reopens");
 
-	let Read = Store
-		.Read(Table::Metadata, Table::MetadataKey)
-		.expect("the record is read")
-		.expect("the record is present");
-
-	assert_eq!(Read, Bytes);
+	assert_eq!(
+		Store
+			.Read(Table::Metadata, Table::MetadataKey)
+			.expect("the record is read")
+			.expect("the record is present"),
+		Bytes
+	);
 
 	// The reader opens its own handle; the writer must be released first or the
 	// read-only open cannot acquire the file lock.
 	drop(Store);
 
-	let Opened =
-		Reader::Fn(&Root, Scope::Enum::Map).expect("the database is a Map");
-
-	assert_eq!(Opened.Metadata().Derivation, "Test");
+	assert_eq!(
+		Reader::Fn(&Root, Scope::Enum::Map)
+			.expect("the database is a Map")
+			.Metadata()
+			.Derivation,
+		"Test"
+	);
 
 	let _ = std::fs::remove_file(&Root);
 }

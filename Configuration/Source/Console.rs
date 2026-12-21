@@ -107,11 +107,9 @@ pub mod Condense {
 				continue
 			));
 
-			let After = Projective::File::Digest_Of(&Text);
-
 			match Before.get(&Key) {
 				Some(Was) => {
-					if *Was == After {
+					if *Was == Projective::File::Digest_Of(&Text) {
 						continue;
 					}
 				},
@@ -214,9 +212,10 @@ pub mod Condense {
 
 			match std::fs::read_to_string(&At) {
 				Ok(Text) => {
-					let Key = At.canonicalize().unwrap_or_else(|_| At.clone());
-
-					Out.insert(Key, Projective::File::Digest_Of(&Text));
+					Out.insert(
+						At.canonicalize().unwrap_or_else(|_| At.clone()),
+						Projective::File::Digest_Of(&Text),
+					);
 				},
 
 				Err(_) => {},
@@ -283,9 +282,7 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 
 		Line.clear();
 
-		let Read = M!(Take_Ok_Or(Input.read_line(&mut Line), Value, _, break));
-
-		if Read == 0 {
+		if M!(Take_Ok_Or(Input.read_line(&mut Line), Value, _, break)) == 0 {
 			break;
 		}
 
@@ -306,9 +303,7 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 				break;
 			}
 
-			let Outcome = crate::Code::Eval(&Path, &Trimmed, &mut Watched);
-
-			match Outcome {
+			match crate::Code::Eval(&Path, &Trimmed, &mut Watched) {
 				Err(Why) => {
 					println!("code: {Why}");
 				},
@@ -321,9 +316,7 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 
 		match Trimmed.strip_prefix(':') {
 			Some(Rest) => {
-				let Outcome = crate::Code::Eval(&Path, Rest, &mut Watched);
-
-				match Outcome {
+				match crate::Code::Eval(&Path, Rest, &mut Watched) {
 					Err(Why) => {
 						println!("code: {Why}");
 					},
@@ -606,9 +599,6 @@ pub(crate) fn Dispatch(
 
 			let Capabilities = M!(Store::Capability::Read(&Path) |> Default);
 
-			let Compiled =
-				Capabilities.iter().filter(|Each| Each.Compiled).count();
-
 			let Machines = M!(Store::Machine::Read(&Path) |> Default).len();
 
 			println!("position: derived -> modelled -> implemented");
@@ -635,7 +625,9 @@ pub(crate) fn Dispatch(
 
 			println!(
 				"  routes {} routed {} compiled capabilities {}",
-				Routes, Routed, Compiled
+				Routes,
+				Routed,
+				Capabilities.iter().filter(|Each| Each.Compiled).count()
 			);
 		},
 
@@ -690,16 +682,14 @@ pub(crate) fn Dispatch(
 				Typed
 			);
 
-			let Route_Pct = if Commands > 0 {
-				Routes.len() as f64 * 100.0 / Commands as f64
-			} else {
-				0.0
-			};
-
 			println!(
 				"  coverage  routes {:.2}% of commands, capabilities {} of {} \
 				 services",
-				Route_Pct,
+				(if Commands > 0 {
+					Routes.len() as f64 * 100.0 / Commands as f64
+				} else {
+					0.0
+				}),
 				Capabilities.len(),
 				Services
 			);
@@ -835,15 +825,13 @@ pub(crate) fn Dispatch(
 				.filter(|Each| Each.Status == "Proposed")
 				.collect();
 
-			let Admitted = Candidates
-				.iter()
-				.filter(|Each| Each.Status == "Admitted")
-				.count();
-
 			println!(
 				"review: {} proposed, {} admitted candidate(s)",
 				Proposed.len(),
-				Admitted
+				Candidates
+					.iter()
+					.filter(|Each| Each.Status == "Admitted")
+					.count()
 			);
 
 			for Each in &Proposed {
@@ -888,7 +876,7 @@ pub(crate) fn Dispatch(
 				return Ok(());
 			}
 
-			let Outcome = match Status {
+			match match Status {
 				"Admitted" => {
 					let Digest = M!(Store::Replay::Fn(&Path).map(|One| One.Digest) |> Default);
 
@@ -898,9 +886,7 @@ pub(crate) fn Dispatch(
 				},
 
 				_ => Store::Candidate::Transition(&Path, Words[1], Status),
-			};
-
-			match Outcome {
+			} {
 				Ok(One) => {
 					println!(
 						"candidate {} -> {} tool={} input={}",
@@ -2147,9 +2133,7 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::Console::Commands::Form::Cascade => {
-			let Order = Store::Cascade::Order(&Path)?;
-
-			println!("order: {}", Order.join(" -> "));
+			println!("order: {}", Store::Cascade::Order(&Path)?.join(" -> "));
 
 			let Steps = Store::Cascade::Run(&Path)?;
 
@@ -2198,11 +2182,9 @@ pub(crate) fn Dispatch(
 		crate::Console::Commands::Form::Derive => {
 			let Rows = Store::Feature::Derive(&Path)?;
 
-			let Count = Store::Feature::Write(&Path, &Rows)?;
-
 			println!(
 				"derive features -> {} row(s) written from {} derived",
-				Count,
+				Store::Feature::Write(&Path, &Rows)?,
 				Rows.len()
 			);
 		},
@@ -2268,11 +2250,11 @@ pub(crate) fn Dispatch(
 
 			Row.Seq += 1;
 
-			let Count = Store::Rail::Write(&Path, &[Row])?;
-
 			println!(
 				"rail {} -> {} ({} row(s) written)",
-				Words[1], Words[2], Count
+				Words[1],
+				Words[2],
+				Store::Rail::Write(&Path, &[Row])?
 			);
 		},
 
@@ -2766,10 +2748,11 @@ pub(crate) fn Dispatch(
 			let mut Count = 0usize;
 
 			for Each in Store::StateFamily::Read(&Path)? {
-				let Haystack =
-					format!("{} {}", Each.Name, Each.Module).to_lowercase();
-
-				if Filter.is_empty() || Haystack.contains(&Filter) {
+				if Filter.is_empty()
+					|| format!("{} {}", Each.Name, Each.Module)
+						.to_lowercase()
+						.contains(&Filter)
+				{
 					Count += 1;
 
 					println!(
@@ -2969,12 +2952,13 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::Console::Commands::Form::Dispatch => {
-			let Cap = Words
-				.get(1)
-				.and_then(|Each| Each.parse::<u32>().ok())
-				.unwrap_or(8);
-
-			let Outcome = crate::Knowledge::Dispatch::Fn(&Path, Cap)?;
+			let Outcome = crate::Knowledge::Dispatch::Fn(
+				&Path,
+				Words
+					.get(1)
+					.and_then(|Each| Each.parse::<u32>().ok())
+					.unwrap_or(8),
+			)?;
 
 			println!(
 				"dispatch	{} round(s), {} producer(s) ran, {} claim(s) waiting",
@@ -3589,11 +3573,13 @@ fn Machine(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 
 	Rows.push(One.clone());
 
-	let Count = Store::Machine::Write(Path, &Rows)?;
-
 	println!(
 		"machine added: {} --{}--> {} (guard {}) \\ {} transition(s)",
-		One.Machine, One.Event, One.To, One.Guard, Count
+		One.Machine,
+		One.Event,
+		One.To,
+		One.Guard,
+		Store::Machine::Write(Path, &Rows)?
 	);
 
 	Ok(())

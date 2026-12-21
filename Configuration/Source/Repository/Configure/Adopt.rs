@@ -33,17 +33,15 @@ pub fn Fn(Handle:&git2::Repository) -> bool {
 			Handle.find_reference(&format!("refs/heads/{}", Each)).is_ok()
 		})
 		.fold(Wrote, |Wrote, Each| {
-			let Remote = Settings
-				.set_str(&format!("branch.{}.remote", Each), "Source")
-				.is_ok();
-
-			let Merge = Settings
-				.set_str(
-					&format!("branch.{}.merge", Each),
-					&format!("refs/heads/{}", Each),
-				)
-				.is_ok();
-
-			Wrote && Remote && Merge
+			Wrote
+				&& Settings
+					.set_str(&format!("branch.{}.remote", Each), "Source")
+					.is_ok()
+				&& Settings
+					.set_str(
+						&format!("branch.{}.merge", Each),
+						&format!("refs/heads/{}", Each),
+					)
+					.is_ok()
 		})
 }

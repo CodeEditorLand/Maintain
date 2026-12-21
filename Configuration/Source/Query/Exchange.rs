@@ -227,23 +227,26 @@ fn Commit<T:Serialize + serde::de::DeserializeOwned>(
 	let Result = (|| -> Type<()> {
 		let Database = Database::Type::Fn(&Temporary)?;
 
-		let Metadata = Record::Metadata::Type {
-			Derivation:Derivation.to_owned(),
-
-			Projection:Schema.to_owned(),
-
-			Schema:Record::Schema.to_owned(),
-
-			Scope:ScopeName.Text().to_owned(),
-		};
-
-		let MetaBytes = serde_json::to_vec(&Metadata).map_err(Error)?;
-
-		let Bytes = serde_json::to_vec(Record).map_err(Error)?;
-
 		Database.Publish(&[
-			(Table::Metadata, Table::MetadataKey, &MetaBytes),
-			(Table::Receipt, &Identity, &Bytes),
+			(
+				Table::Metadata,
+				Table::MetadataKey,
+				&serde_json::to_vec(&Record::Metadata::Type {
+					Derivation:Derivation.to_owned(),
+
+					Projection:Schema.to_owned(),
+
+					Schema:Record::Schema.to_owned(),
+
+					Scope:ScopeName.Text().to_owned(),
+				})
+				.map_err(Error)?,
+			),
+			(
+				Table::Receipt,
+				&Identity,
+				&serde_json::to_vec(Record).map_err(Error)?,
+			),
 		])?;
 
 		drop(Database);
@@ -758,9 +761,11 @@ pub fn Run(Editor:&Path, Pin:&str, Store:&Path) -> Type<()> {
 		},
 	}
 
-	let Request:Request = serde_json::from_slice(&Bytes).map_err(Error)?;
-
-	let Reply = Execute(Editor, Pin, Store, Request)?;
+	let Reply = Execute(Editor, Pin, Store, {
+		let Eliminated:Request =
+			serde_json::from_slice(&Bytes).map_err(Error)?;
+		Eliminated
+	})?;
 
 	let mut Out = std::io::stdout().lock();
 

@@ -72,15 +72,15 @@ pub fn Fn(Report:&Report::Struct, Detailed:bool) {
 				false => {},
 			}
 
-			let Changed =
-				Report.Outcomes.iter().filter(|Each| Each.Changed).count();
+			println!(
+				"changed\t{}",
+				Report.Outcomes.iter().filter(|Each| Each.Changed).count()
+			);
 
-			let Skipped =
-				Report.Outcomes.iter().filter(|Each| Each.Skipped).count();
-
-			println!("changed\t{}", Changed);
-
-			println!("skipped\t{}", Skipped);
+			println!(
+				"skipped\t{}",
+				Report.Outcomes.iter().filter(|Each| Each.Skipped).count()
+			);
 		},
 	}
 }
