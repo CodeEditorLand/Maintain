@@ -1022,14 +1022,21 @@ pub(crate) fn Execute(
 		true => {
 			// The profile's build command already carries `--debug` (that is
 			// what `IsDebug` reads), so only the bundle set is added here.
-			// A debug build is not shipped. `bundle.targets` in the generated
-			// configuration says the same thing, but the CLI decides the
-			// bundle set before the crate's build script rewrites that file,
-			// so the flag is what actually prevents a disk image - which then
-			// fails whenever a previous image is still mounted.
+			// A debug build is not shipped; the flag is what actually
+			// prevents a disk image - which then fails whenever a previous
+			// image is still mounted. `app` is the macOS bundle type; Windows
+			// bundles `nsis` and Linux `deb`, so the set follows the host.
+			let Bundle = match std::env::consts::OS {
+				"macos" => "app",
+
+				"windows" => "nsis",
+
+				_ => "deb",
+			};
+
 			MaintainArgs.push("--bundles".to_string());
 
-			MaintainArgs.push("app".to_string());
+			MaintainArgs.push(Bundle.to_string());
 		},
 
 		false => {},

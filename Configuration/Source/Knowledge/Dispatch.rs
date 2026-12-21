@@ -29,9 +29,9 @@ use std::path::Path;
 
 /// Each producer's build command, run from the Land root.
 const Producers:&[(&str, &str)] = &[
-	("Rest", "bash Element/Rest/prepublishOnly.sh"),
-	("Wind", "bash Element/Wind/Source/prepublishOnly.sh"),
-	("Worker", "bash Element/Worker/Source/prepublishOnly.sh"),
+	("Rest", "sh Element/Rest/prepublishOnly.sh"),
+	("Wind", "sh Element/Wind/Source/prepublishOnly.sh"),
+	("Worker", "sh Element/Worker/Source/prepublishOnly.sh"),
 	("Common", "pnpm --dir Element/Common run prepublishOnly"),
 	("Sky", "pnpm --dir Element/Sky run prepublishOnly"),
 	("Mountain", "cargo build -p Mountain"),

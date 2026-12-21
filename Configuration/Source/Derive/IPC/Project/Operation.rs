@@ -55,6 +55,6 @@ pub struct Operation {
 	pub Effect:Option<String>,
 }
 
-impl crate::Identity::Canonical::sealed::Sealed for Operation {}
+impl Identity::Canonical::sealed::Sealed for Operation {}
 
-impl crate::Identity::Canonical::Value for Operation {}
+impl Identity::Canonical::Value for Operation {}

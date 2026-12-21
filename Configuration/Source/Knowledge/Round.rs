@@ -30,11 +30,9 @@ use std::{fmt, path::Path};
 
 use bbtree::unsync::BBTreeMap;
 use Tabular::Table;
+use Identity::Digest;
 
-use crate::{
-	Identity::Digest,
-	Knowledge::{Database, Ingest, ReadOnly, Record},
-};
+use crate::Knowledge::{Database, Ingest, ReadOnly, Record};
 
 /// How many rounds a run may take before it is declared non-convergent.
 pub const Cap:u64 = 16;

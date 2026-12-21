@@ -20,7 +20,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::Identity::Canonical;
+use Identity::Canonical;
 
 /// The record schema this module writes.
 pub const Schema:&str = "Land.Knowledge.Artefact/0";

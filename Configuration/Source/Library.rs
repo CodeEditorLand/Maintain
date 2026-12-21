@@ -74,11 +74,6 @@ pub mod Documentation;
 
 pub mod Format;
 
-/// The build-identity context, loaded by an explicit path so the build script
-/// can compile the same files by `#[path]` without a second copy.
-#[path = "Identity/Context.rs"]
-pub mod Identity;
-
 pub mod Integration;
 
 pub mod Inventory;

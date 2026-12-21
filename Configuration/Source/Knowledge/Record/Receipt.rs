@@ -20,7 +20,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::Identity::Canonical;
+use Identity::Canonical;
 
 /// One generation attempt.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

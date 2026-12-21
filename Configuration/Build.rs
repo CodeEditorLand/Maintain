@@ -13,8 +13,7 @@
 //!
 //! ## Limits
 //!
-//! - Does not own the identity derivation; `Source/Identity/`, compiled here by
-//!   `#[path]`, owns it.
+//! - Does not own the identity derivation; the `Identity` crate owns it.
 //! - Does not decide the package version; it only requires `Cargo.toml` to
 //!   state one.
 //! - Nothing at this level: capture errors propagate and fail the build.
@@ -41,9 +40,6 @@
 #[macro_use]
 #[path = "Source/Lexeme.rs"]
 mod Template;
-
-#[path = "Source/Identity/Context.rs"]
-mod Identity;
 
 use Compositional::Build::Build;
 

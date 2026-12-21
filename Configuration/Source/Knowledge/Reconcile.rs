@@ -33,12 +33,10 @@
 use std::{collections::HashSet, path::Path};
 
 use Tabular::Table;
+use Identity::Digest;
 
 use super::{Reader, Record, Scope};
-use crate::{
-	Identity::Digest,
-	Runtime::Error::{Enum, Result::Type},
-};
+use crate::Runtime::Error::{Enum, Result::Type};
 
 /// Whether a receipt's artifact still matches its recorded attempt.
 enum Verdict {

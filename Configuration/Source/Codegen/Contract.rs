@@ -121,10 +121,10 @@ pub mod TypeScript {
 use std::path::{Path, PathBuf};
 
 use Tabular::Table;
+use ::Identity::{Digest, Profile};
 
 use crate::{
 	Derive::IPC::{Extract, Identity, Project::Operation::Operation},
-	Identity::{Digest, Profile},
 	Knowledge::{Database, Export, ReadOnly, Record, Scope},
 	Runtime::Error::{Enum, Result::Type},
 };

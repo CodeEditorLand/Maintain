@@ -19,5 +19,5 @@
 #[salsa::input]
 pub struct Struct {
 	/// The record the build captured.
-	pub Record:crate::Identity::Struct,
+	pub Record:Identity::Struct,
 }

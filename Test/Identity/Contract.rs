@@ -50,7 +50,7 @@
 )]
 
 use serde::Deserialize;
-use Maintain::Identity::{
+use Identity::{
 	Canonical,
 	Coverage,
 	Digest,
@@ -67,7 +67,7 @@ struct Case {
 	Name:String,
 
 	/// The record the case is derived from.
-	Identity:Maintain::Identity::Struct,
+	Identity:Identity::Struct,
 
 	/// The canonical bytes under each profile.
 	Canonical:Text,
@@ -149,8 +149,8 @@ fn Complete(Label:&str) -> Coverage::Enum {
 }
 
 /// A schema-2 record, so a test can seal one record under two profiles.
-fn Record() -> Maintain::Identity::Struct {
-	Maintain::Identity::Struct {
+fn Record() -> Identity::Struct {
+	Identity::Struct {
 		Composition:Complete("composition"),
 
 		Configuration:Complete("configuration"),

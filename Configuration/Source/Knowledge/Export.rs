@@ -25,12 +25,10 @@
 use std::path::Path;
 
 use Tabular::Table;
+use Identity::Profile;
 
 use super::{Database, ReadOnly, Record, Scope};
-use crate::{
-	Identity::Profile,
-	Runtime::Error::{Enum, Result::Type},
-};
+use crate::Runtime::Error::{Enum, Result::Type};
 
 /// Write one receipt into the Export database.
 ///

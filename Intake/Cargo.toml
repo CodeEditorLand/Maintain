@@ -2,6 +2,7 @@
 workspace = true
 
 [package]
+build = "Configuration/Build.rs"
 name = "Intake"
 version = "0.0.1"
 edition = "2024"
@@ -27,3 +28,6 @@ serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
 sha2 = { workspace = true }
 hex = { workspace = true }
+
+[build-dependencies]
+Identity = { workspace = true }

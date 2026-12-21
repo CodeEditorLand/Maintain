@@ -20,7 +20,7 @@
 //! Cohesive mechanism: `Fn` and `Receipt` share one domain/seal path for two
 //! record types.
 
-use crate::Identity::{Digest, Domain, Profile, Schema, Seal};
+use Identity::{Digest, Domain, Profile, Schema, Seal};
 use super::Record::{Metadata, Receipt};
 
 /// The logical identity of one metadata record.

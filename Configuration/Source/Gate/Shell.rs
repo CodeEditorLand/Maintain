@@ -6,9 +6,9 @@
 //!   shell decision:
 //!   - `ShellAllowlist`: every `.sh` under `Element/` or `Substrate/` is named
 //!     `Run.sh` or `prepublishOnly.sh`.
-//!   - `ShellShebang`: every `.sh` starts with `#!/usr/bin/env bash`.
+//!   - `ShellShebang`: every `.sh` starts with `#!/usr/bin/env sh`.
 //!   - `ShellInvocation`: every `package.json` script that names a `.sh` file
-//!     invokes it with `bash`.
+//!     invokes it with `sh`.
 //! - `MUST` walk the tree fresh on each call and never keep a hand list of
 //!   scripts (mechanism: `Hosted::Walk::Files_Any_Skipping` and
 //!   `Hosted::Walk::Entries`).
@@ -32,7 +32,7 @@ use crate::Gate::Outcome;
 const Allowed:&[&str] = &["Run.sh", "prepublishOnly.sh"];
 
 /// The required shebang for every shell script.
-const Shebang:&str = "#!/usr/bin/env bash";
+const Shebang:&str = "#!/usr/bin/env sh";
 
 /// Directory names the walk never descends into.
 const Skip:&[&str] = &["Target", "node_modules", ".git", "Dependency"];
@@ -79,7 +79,7 @@ fn Allowlist(LandRoot:&Path) -> Result<(), String> {
 	}
 }
 
-/// Every `.sh` must start with the bash shebang.
+/// Every `.sh` must start with the sh shebang.
 fn Shebang_Check(LandRoot:&Path) -> Result<(), String> {
 	let mut Offending = Vec::new();
 
@@ -106,7 +106,7 @@ fn Shebang_Check(LandRoot:&Path) -> Result<(), String> {
 	}
 }
 
-/// Every package.json script naming a `.sh` must invoke it with `bash`.
+/// Every package.json script naming a `.sh` must invoke it with `sh`.
 fn Invocation(LandRoot:&Path) -> Result<(), String> {
 	let mut Offending = Vec::new();
 
@@ -142,7 +142,7 @@ fn Invocation(LandRoot:&Path) -> Result<(), String> {
 				continue;
 			}
 
-			if !Command.trim_start().starts_with("bash ") {
+			if !Command.trim_start().starts_with("sh ") {
 				Offending.push(format!(
 					"{} scripts.{Key}: `{Command}`",
 					Entry.display()
@@ -156,7 +156,7 @@ fn Invocation(LandRoot:&Path) -> Result<(), String> {
 
 		false => {
 			Err(format!(
-				"package.json .sh invocations must use bash: {}",
+				"package.json .sh invocations must use sh: {}",
 				Offending.join(", ")
 			))
 		},

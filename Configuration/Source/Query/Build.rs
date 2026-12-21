@@ -24,6 +24,6 @@ pub fn Fn(
 	Database:&dyn Store::Query::Database::DB,
 
 	Input:super::Input::Struct,
-) -> crate::Identity::Digest::Type {
-	crate::Identity::Fingerprint::Fn(Input.Record(Database))
+) -> Identity::Digest::Type {
+	Identity::Fingerprint::Fn(Input.Record(Database))
 }

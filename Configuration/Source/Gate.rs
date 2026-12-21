@@ -10,7 +10,7 @@
 //!   are `CodegenCheck` (R19) and `WaterSelfcheck` (R19/R17: Water is the
 //!   canonical inference owner and its Selfcheck must pass).
 //! - `Shell::Fn(<LandRoot>) -> Vec<Outcome>`: check the explicit shell
-//!   decisions (allowlisted `.sh` names, bash shebang, `bash` package
+//!   decisions (allowlisted `.sh` names, sh shebang, `sh` package
 //!   invocations) and return one named outcome per check.
 //! - `MUST` return a named outcome for every check and never stop at the first
 //!   failure (mechanism: `Fn` pushes every `Outcome::New` call).

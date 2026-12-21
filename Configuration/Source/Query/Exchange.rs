@@ -63,9 +63,9 @@ use Intake::{
 	Schema,
 };
 use Tabular::Table;
+use Identity::Digest;
 
 use crate::{
-	Identity::Digest,
 	Knowledge::{Database, Reader, Record, Scope},
 	Runtime::Error::{Enum, Result::Type},
 };

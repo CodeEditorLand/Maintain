@@ -35,7 +35,9 @@ use std::{fmt, path::Path};
 use serde::{Deserialize, Serialize};
 use rayon::prelude::*;
 
-use crate::{Identity::Digest, Verify::Replay};
+use Identity::Digest;
+
+use crate::Verify::Replay;
 
 /// The schema this module writes.
 pub const Schema:&str = "Land.Receipt/0";

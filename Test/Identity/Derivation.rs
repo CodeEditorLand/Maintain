@@ -43,7 +43,7 @@
 )]
 
 use serde::Deserialize;
-use Maintain::Identity::{
+use Identity::{
 	Canonical,
 	Coverage,
 	Digest,
@@ -61,7 +61,7 @@ struct Case {
 	Name:String,
 
 	/// The record the case is derived from.
-	Identity:Maintain::Identity::Struct,
+	Identity:Identity::Struct,
 
 	/// The canonical bytes the record must produce.
 	Canonical:String,
@@ -113,8 +113,8 @@ fn Complete(Label:&str) -> Coverage::Enum {
 }
 
 /// A record built from scratch, so a test can move one field at a time.
-fn Record() -> Maintain::Identity::Struct {
-	Maintain::Identity::Struct {
+fn Record() -> Identity::Struct {
+	Identity::Struct {
 		Composition:Complete("composition"),
 
 		Configuration:Complete("configuration"),
@@ -218,52 +218,52 @@ fn EveryFieldMovesTheKey() {
 
 	let Key = Fingerprint::Fn(&Base);
 
-	let Mutations:[(&str, Maintain::Identity::Struct); 7] = [
+	let Mutations:[(&str, Identity::Struct); 7] = [
 		(
 			"Schema",
-			Maintain::Identity::Struct {
+			Identity::Struct {
 				Schema:Schema::Type::Fn(1).expect("schema 1 is defined"),
 				..Base.clone()
 			},
 		),
 		(
 			"Product",
-			Maintain::Identity::Struct {
+			Identity::Struct {
 				Product:"FIDDEE".to_string(),
 				..Base.clone()
 			},
 		),
 		(
 			"Version",
-			Maintain::Identity::Struct {
+			Identity::Struct {
 				Version:"0.0.2".to_string(),
 				..Base.clone()
 			},
 		),
 		(
 			"Revision",
-			Maintain::Identity::Struct {
+			Identity::Struct {
 				Revision:Complete("revision-moved"),
 				..Base.clone()
 			},
 		),
 		(
 			"Dependency",
-			Maintain::Identity::Struct {
+			Identity::Struct {
 				Dependency:Complete("dependency-moved"),
 				..Base.clone()
 			},
 		),
 		(
 			"Composition",
-			Maintain::Identity::Struct {
+			Identity::Struct {
 				Composition:Complete("composition-moved"),
 				..Base.clone()
 			},
 		),
 		(
 			"Configuration",
-			Maintain::Identity::Struct {
+			Identity::Struct {
 				Configuration:Complete("configuration-moved"),
 				..Base.clone()
 			},
@@ -281,7 +281,7 @@ fn EveryFieldMovesTheKey() {
 fn CoverageIsInTheKey() {
 	let Base = Record();
 
-	let Partial = Maintain::Identity::Struct {
+	let Partial = Identity::Struct {
 		Configuration:Coverage::Enum::Partial(
 			Base.Configuration
 				.Digest()

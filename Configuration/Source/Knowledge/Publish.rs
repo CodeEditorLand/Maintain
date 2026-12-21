@@ -22,9 +22,9 @@
 use std::path::Path;
 
 use Tabular::Table;
+use Identity::Digest;
 
 use crate::{
-	Identity::Digest,
 	Knowledge::{Database, Record},
 	Verify::Replay,
 };

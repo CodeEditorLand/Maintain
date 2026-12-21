@@ -59,7 +59,9 @@ pub mod Replay {
 
 	use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
-	use crate::{Identity::Digest, Verify::Fault};
+	use Identity::Digest;
+
+	use crate::Verify::Fault;
 
 	/// How many divergences are recorded before the report stops collecting
 	/// them.

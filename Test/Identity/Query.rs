@@ -70,11 +70,11 @@ fn Environment(Name:&str) -> Option<String> {
 }
 
 /// The record this checkout produces.
-fn Record() -> Maintain::Identity::Struct {
+fn Record() -> Identity::Struct {
 	let Package =
 		std::env::current_dir().expect("the test has a working directory");
 
-	let Inventory = Maintain::Identity::Inventory::Fn(&Package)
+	let Inventory = Identity::Inventory::Fn(&Package)
 		.expect("the inventory reads this package");
 
 	Capture::Fn(&Inventory, Environment)
@@ -138,7 +138,7 @@ fn ChangingTheRecordMovesTheKey() {
 
 	let Before = Build::Fn(&Database, Input).clone();
 
-	let Moved = Maintain::Identity::Struct {
+	let Moved = Identity::Struct {
 		Version:"0.0.2".to_string(),
 		..Each.clone()
 	};

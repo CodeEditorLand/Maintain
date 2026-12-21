@@ -17,7 +17,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::Identity::Canonical;
+use Identity::Canonical;
 
 /// The identity of one knowledge database.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

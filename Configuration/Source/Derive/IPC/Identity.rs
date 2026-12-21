@@ -18,7 +18,7 @@
 //! - Does not define the canonical bytes; `Identity::Canonical::Value` on
 //!   `Operation` owns that.
 
-use crate::Identity::{Digest, Domain, Profile, Schema, Seal};
+use Identity::{Digest, Domain, Profile, Schema, Seal};
 use super::Project::Operation::Operation;
 
 /// The logical identity of one operation record.

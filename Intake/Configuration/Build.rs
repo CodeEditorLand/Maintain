@@ -1,0 +1,23 @@
+//! # Maintain::Intake::Build: emit the package version and build identity
+//!
+//! ## Contract
+//!
+//! - `main() -> Result<(), Box<dyn std::error::Error>>`: emits
+//!   `CARGO_PKG_VERSION` from the manifest and the identity directives
+//!   (`LAND_BUILD_IDENTITY`, `LAND_BUILD_IDENTITY_JSON`) for this package.
+//! - `MUST` derive the identity through `Identity::Emit::Fn`, so the watch list
+//!   and the hashed list are the same list.
+//! - Refuses an unreadable manifest or an identity capture failure (mechanism:
+//!   `Result` propagated with `?`).
+//!
+//! ## Limits
+//!
+//! - Does not own the identity derivation; the `Identity` crate owns it.
+//! - Does not decide the package version; it only requires `Cargo.toml` to
+//!   state one.
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+	Identity::Emit::Standard()?;
+
+	Ok(())
+}

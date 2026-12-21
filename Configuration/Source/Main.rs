@@ -35,7 +35,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use clap::Parser;
 use Maintain::CLI;
 
 /// The allocator every pass runs under.
@@ -47,16 +46,4 @@ use Maintain::CLI;
 #[global_allocator]
 static Allocator:mimalloc::MiMalloc = mimalloc::MiMalloc;
 
-fn main() {
-	let Parsed = CLI::Root::Struct::parse();
-
-	match CLI::Run::Fn(Parsed.Verb) {
-		Ok(()) => {},
-
-		Err(Cause) => {
-			eprintln!("Error: {}", Cause);
-
-			std::process::exit(1);
-		},
-	}
-}
+Hosted::CLI_Main!(CLI);

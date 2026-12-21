@@ -124,15 +124,10 @@ name = "Substitute"
 path = "Test/Substitute.rs"
 
 [build-dependencies]
-Connective = { workspace = true }
 Compositional = { workspace = true }
-Hosted = { workspace = true }
+Identity = { workspace = true }
 Lexeme = { workspace = true }
 
-git2 = { workspace = true }
-serde = { workspace = true, features = ["derive"] }
-serde_json = { workspace = true }
-sha2 = { workspace = true }
 toml = { workspace = true }
 
 [dependencies]
@@ -142,6 +137,7 @@ Compositional = { workspace = true }
 Operational = { workspace = true }
 Constructive = { workspace = true }
 Lower = { workspace = true }
+Identity = { workspace = true }
 Projective = { workspace = true }
 Tabular = { workspace = true }
 

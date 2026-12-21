@@ -49,7 +49,7 @@
 
 use std::cell::RefCell;
 
-use Maintain::Identity::{
+use Identity::{
 	Capture,
 	Configuration,
 	Coverage,
@@ -372,7 +372,7 @@ fn TheEvidenceIsReturned() {
 
 	assert_eq!(
 		Record.Revision.Digest().expect("a revision digest"),
-		&Maintain::Identity::Snapshot::Digest::Fn(
+		&Identity::Snapshot::Digest::Fn(
 			Record.Schema,
 			Profile::Enum::Declared,
 			&Snapshot
@@ -381,7 +381,7 @@ fn TheEvidenceIsReturned() {
 
 	assert_eq!(
 		Record.Configuration.Digest().expect("a configuration digest"),
-		&Maintain::Identity::Configuration::Digest::Fn(
+		&Identity::Configuration::Digest::Fn(
 			Record.Schema,
 			Profile::Enum::Declared,
 			&Configuration
@@ -409,7 +409,7 @@ fn TheEmbeddedRecordIsTheSameIdentity() {
 	let Record:Struct = serde_json::from_value(Envelope["Identity"].clone())
 		.expect("the record round-trips");
 
-	assert_eq!(Maintain::Identity::Fingerprint::Fn(&Record).Text(), Build);
+	assert_eq!(Identity::Fingerprint::Fn(&Record).Text(), Build);
 
 	assert_eq!(
 		Maintain::CLI::Version::Identity,
