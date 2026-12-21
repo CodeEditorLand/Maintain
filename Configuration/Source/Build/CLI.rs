@@ -1551,6 +1551,31 @@ fn Prepare(Environment:&HashMap<String, String>) -> Type<()> {
 
 	let Need = Store::Poll::Need { From:"Rest", Kind:"Tree", Variant:"" };
 
+	// The Rest tree is a function of the Product gate. Reuse it when the
+	// previous build already produced the same Product; a different Product
+	// (or a missing marker) runs the producer again.
+	let Product = Environment
+		.get("Product")
+		.cloned()
+		.unwrap_or_default();
+
+	let Marker = Root.join("Element/Rest/Target/.LandRestProduct");
+
+	let Tree = Root.join("Element/Rest/Target/Microsoft/VSCode/out/vs");
+
+	if Tree.exists()
+		&& std::fs::read_to_string(&Marker).ok().as_deref()
+			== Some(Product.as_str())
+	{
+		println!(
+			"\nReusing: Rest/Tree for Product={} (marker {})",
+			Product,
+			Marker.display()
+		);
+
+		return Ok(());
+	}
+
 	if !crate::Build::Export::Absent(&Knowledge) {
 		let One = Store::Junction::Fn(&Knowledge, &Need).map_err(|Cause| {
 			Enum::Refused(format!("poll Rest/Tree: {Cause}"))
@@ -1571,21 +1596,22 @@ fn Prepare(Environment:&HashMap<String, String>) -> Type<()> {
 		Program:Constructive::Binary::Fn("Rest", &Root, Release),
 	};
 
-	match !crate::Build::Export::Absent(&Knowledge) {
-		true => {
-			Store::Junction::Close(&Knowledge, &Need, &Engine)
-				.map_err(Enum::Refused)?;
-
-			Ok(())
-		},
+	let Outcome = match !crate::Build::Export::Absent(&Knowledge) {
+		true => Store::Junction::Close(&Knowledge, &Need, &Engine)
+			.map(|_| ())
+			.map_err(Enum::Refused),
 
 		// No store yet: there is nothing to verify the tree against, so the
 		// producer runs directly.
-		false => {
-			Store::Junction::Producer::Produce(&Engine, Need, &Knowledge)
-				.map_err(Enum::Refused)
-		},
+		false => Store::Junction::Producer::Produce(&Engine, Need, &Knowledge)
+			.map_err(Enum::Refused),
+	};
+
+	if Outcome.is_ok() {
+		let _ = std::fs::write(&Marker, &Product);
 	}
+
+	Outcome
 }
 
 /// The producer side of the `Rest/Tree` junction: the one place that knows how
