@@ -6,7 +6,7 @@
 //!   `Features`, all optional.
 //! - `MUST` pin the serde keys to the shipped spellings `description`,
 //!   `workbench`, `env` and `features` (mechanism: `#[serde(rename = "...")]`).
-//! - Declares the profile relations `All`, `Cli`, `Environment`, `Feature` and
+//! - Declares the profile relations `All`, `CLI`, `Environment`, `Feature` and
 //!   `Get`.
 //!
 //! ## Limits
