@@ -7,8 +7,10 @@
 //!   from `Store::Provider::Swallow_Map_Text` through the sibling
 //!   `SwallowRules.ts` template compiled by `Compile::Template!`.
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read the provider rows
-//!   from `Target/Knowledge.redb`, validate each, render, and write `Target`
-//!   only when the text differs and `DryRun` is false.
+//!   from `Target/Knowledge.redb` when the legacy store exists, otherwise
+//!   derive them through `Derive::Provider::Fn` from `Common::Route::Swallow`,
+//!   validate each, render, and write `Target` only when the text differs and
+//!   `DryRun` is false.
 //! - `MUST` validate every provider before writing (mechanism: loop over
 //!   `Providers` with `?`).
 //! - `MUST NOT` write in a dry run (mechanism: `if DryRun` early return).
@@ -77,8 +79,8 @@ pub fn Render(Providers:&[Store::Provider::Type]) -> String {
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let StorePath = LandRoot.join("Target").join("Knowledge.redb");
 
-	// R17: the store is legacy-only; without it the compiled-in Provider
-	// defaults are the same rows the store is seeded from.
+	// R17: the store is legacy-only; without it the provider rows are derived
+	// from `Common::Route::Swallow`, the single declaration of the policy.
 	let Providers = match crate::Build::Facts::Legacy() && StorePath.is_file() {
 		true => {
 			Store::Provider::Read(&StorePath).map_err(|Why| {
@@ -88,7 +90,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 			})?
 		},
 
-		false => Store::Provider::Defaults(),
+		false => crate::Derive::Provider::Fn(LandRoot).map_err(|Why| {
+			Enum::Manifest(format!("swallow rules: {Why}"))
+		})?,
 	};
 
 	for Each in &Providers {

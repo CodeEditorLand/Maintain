@@ -40,7 +40,7 @@ pub(super) fn SettleExpandedRegistries(
 ) -> Result<(), Box<dyn std::error::Error>> {
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 
-	if !crate::Build::Facts::Legacy() || !Knowledge.is_file() {
+	if !crate::Build::Fact::Legacy() || !Knowledge.is_file() {
 		println!(
 			"note: registry store absent or legacy disabled ({}); keeping \
 			 existing Generated tables",
@@ -73,7 +73,7 @@ pub(super) fn SettleExpandedRegistries(
 pub(super) fn EmitRouteRegistration(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
-	if !crate::Build::Facts::Legacy()
+	if !crate::Build::Fact::Legacy()
 		|| !std::path::Path::new("../../Target/Knowledge.redb").is_file()
 	{
 		println!(
@@ -104,7 +104,7 @@ pub(super) fn SettleRegistries(
 ) -> Result<(), Box<dyn std::error::Error>> {
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 
-	if !crate::Build::Facts::Legacy() || !Knowledge.is_file() {
+	if !crate::Build::Fact::Legacy() || !Knowledge.is_file() {
 		println!(
 			"note: registry store absent or legacy disabled ({}); keeping \
 			 existing Generated tables",

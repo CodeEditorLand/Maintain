@@ -11,7 +11,7 @@ export const DefineTable: ReadonlyArray<{
 	Default: string;
 
 	Kind: DefineKind;
-}> = [/* __ROWS__ */];
+}> = [__ROWS__];
 
 /** Resolve the define vocabulary to esbuild/Vite `define` values. */
 export function ResolveDefines(

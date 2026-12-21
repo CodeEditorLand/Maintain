@@ -22,11 +22,11 @@
 //!   R33, `Sidecar` R3, `Sky` R25, `Static` R4, `Worker` R10, `WorkerBrowser`
 //!   R22).
 //! - `Shells()`/`Route_Of(Shell)`: read the reflected `routeShell.json` fact
-//!   (`Element/Rest/Generated/Facts/routeShell.json`, rows of
+//!   (`Element/Rest/Generated/Fact/routeShell.json`, rows of
 //!   `Common::RouteShell::Row::Row` with `Origin`) at runtime, locating it from
-//!   the cwd (`Rest/Generated/Facts/routeShell.json`,
-//!   `Element/Rest/Generated/Facts/routeShell.json`,
-//!   `../Rest/Generated/Facts/routeShell.json`) through a `OnceLock` cache.
+//!   the cwd (`Rest/Generated/Fact/routeShell.json`,
+//!   `Element/Rest/Generated/Fact/routeShell.json`,
+//!   `../Rest/Generated/Fact/routeShell.json`) through a `OnceLock` cache.
 //!   `Shells()` returns the ten fact `Variant`s; `Route_Of(Shell)` looks up the
 //!   row by `Variant` and returns its `RouteID` (e.g. Browser R1, Mountain R3,
 //!   Node R33). The authored lists below are fallback only: when the fact is
@@ -416,9 +416,9 @@ pub fn Tables(LandRoot:&Path) -> Type<Tables> {
 /// process cwd (the Maintain binary runs at the Land root or
 /// `Element/Maintain`).
 const ROUTE_SHELL_FACT_PATHS:[&str; 3] = [
-	"Rest/Generated/Facts/routeShell.json",
-	"Element/Rest/Generated/Facts/routeShell.json",
-	"../Rest/Generated/Facts/routeShell.json",
+	"Rest/Generated/Fact/routeShell.json",
+	"Element/Rest/Generated/Fact/routeShell.json",
+	"../Rest/Generated/Fact/routeShell.json",
 ];
 
 /// The reflected `routeShell.json` rows, loaded once from the Land root.

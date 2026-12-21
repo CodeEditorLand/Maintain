@@ -3,29 +3,31 @@
 //! ## Contract
 //!
 //! - `Fn(Text:&str, Path:&str) -> Result<(Vec<Alias::Struct>,
-//!   Vec<Predicate::Struct>, Vec<Tier::Struct>), Vec<String>>`: parses the Rust
-//!   source, finds the `Route` module and returns the `Alias`, `Predicate` and
-//!   `Tier` constants' rows in declaration order.
+//!   Vec<Predicate::Struct>, Vec<Tier::Struct>, Vec<Swallow::Struct>),
+//!   Vec<String>>`: parses the Rust source, finds the `Route` module and
+//!   returns the `Alias`, `Predicate`, `Tier` and `Swallow` constants' rows in
+//!   declaration order.
 //! - `MUST` read the rows from the constants' initialisers, never from a regex
 //!   over the file text (mechanism: `syn::parse_file` and
 //!   `Derive::Table::Array`).
 //! - Refuses a source that does not parse, a missing `Route` module, a missing
-//!   `Alias`, `Predicate` or `Tier` constant, a non-string field and a row of
-//!   the wrong arity with `Err(Vec<String>)` prefixed with `Path` (mechanism:
-//!   `Result`).
+//!   `Alias`, `Predicate`, `Tier` or `Swallow` constant, a non-string field and
+//!   a row of the wrong arity with `Err(Vec<String>)` prefixed with `Path`
+//!   (mechanism: `Result`).
 //!
 //! ## Limits
 //!
 //! - Reads only `Route::Alias` (two-element string tuples), `Route::Predicate`
-//!   (string list) and `Route::Tier` (two-element string tuples); other
-//!   constants in the module are ignored.
+//!   (string list), `Route::Tier` (two-element string tuples) and
+//!   `Route::Swallow` (three-element string tuples); other constants in the
+//!   module are ignored.
 //! - Does not evaluate a constant path; a row built from a named constant is
 //!   refused rather than guessed.
 //!
-//! Cohesive mechanism: `Fn`, `Const`, `Aliases`, `Predicates` and `Tiers` are
-//! one extraction pass over the `Route` module.
+//! Cohesive mechanism: `Fn`, `Const`, `Aliases`, `Predicates`, `Tiers` and
+//! `Swallows` are one extraction pass over the `Route` module.
 
-use super::super::Project::{Alias, Predicate, Tier};
+use super::super::Project::{Alias, Predicate, Swallow, Tier};
 
 /// Read the route metadata from one Rust module.
 ///
@@ -38,7 +40,12 @@ pub fn Fn(
 
 	Path:&str,
 ) -> Result<
-	(Vec<Alias::Struct>, Vec<Predicate::Struct>, Vec<Tier::Struct>),
+	(
+		Vec<Alias::Struct>,
+		Vec<Predicate::Struct>,
+		Vec<Tier::Struct>,
+		Vec<Swallow::Struct>,
+	),
 	Vec<String>,
 > {
 	let Source = M!(Take_Ok(syn::parse_file(Text), Each, Each, {
@@ -69,10 +76,15 @@ pub fn Fn(
 	let TierExpr = Const(Items, "Tier")
 		.ok_or_else(|| vec![format!("{Path}: no `Route::Tier` constant")])?;
 
+	let SwallowExpr = Const(Items, "Swallow").ok_or_else(|| {
+		vec![format!("{Path}: no `Route::Swallow` constant")]
+	})?;
+
 	Ok((
 		Aliases(AliasExpr, Path)?,
 		Predicates(PredicateExpr, Path)?,
 		Tiers(TierExpr, Path)?,
+		Swallows(SwallowExpr, Path)?,
 	))
 }
 
@@ -212,6 +224,63 @@ fn Tiers(
 			_ => {
 				return Err(vec![format!(
 					"{Path}: tier row does not have two fields"
+				)]);
+			},
+		}
+	}
+
+	Ok(Out)
+}
+
+/// Read the `(Channel, Kind, Owner)` rows of the `Swallow` constant.
+fn Swallows(
+	Expression:&syn::Expr,
+
+	Path:&str,
+) -> Result<Vec<Swallow::Struct>, Vec<String>> {
+	let Array = crate::Derive::Table::Array::Fn(Expression, Path)?;
+
+	let mut Out:Vec<Swallow::Struct> = Vec::new();
+
+	for Each in &Array.elems {
+		let Fields = match Each {
+			syn::Expr::Tuple(Value) => &Value.elems,
+
+			_ => {
+				return Err(vec![format!(
+					"{Path}: swallow row is not a tuple"
+				)]);
+			},
+		};
+
+		let mut Texts:Vec<String> = Vec::new();
+
+		for Field in Fields {
+			match crate::Derive::Table::Str::Fn(Field) {
+				Some(Value) => Texts.push(Value),
+
+				None => {
+					return Err(vec![format!(
+						"{Path}: swallow row has a non-string field"
+					)]);
+				},
+			}
+		}
+
+		match Texts.as_slice() {
+			[Channel, Kind, Owner] => {
+				Out.push(Swallow::Struct {
+					Channel:Channel.clone(),
+
+					Kind:Kind.clone(),
+
+					Owner:Owner.clone(),
+				})
+			},
+
+			_ => {
+				return Err(vec![format!(
+					"{Path}: swallow row does not have three fields"
 				)]);
 			},
 		}

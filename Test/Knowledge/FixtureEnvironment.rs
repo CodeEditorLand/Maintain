@@ -16,6 +16,11 @@
 //!   compares.
 //! - `No_Test_Fixtures`: no ingested `Channel` or `Service` row comes from a
 //!   test path (`test`/`tests`/`__tests__` segment, `*.test.ts` name).
+//! - `Poison_Table`: every row of `Environment::Poisons()` runs over a scratch
+//!   copy; semantic poisons (`tamper-store-row`, `empty-channel-id`,
+//!   `digest-mismatch`, `missing-module`, `line-past-end`, `test-path-row`,
+//!   `duplicate-row`, `truncated-store`) are detected and cosmetic poisons
+//!   (`append-comment`, `append-whitespace`) leave extracted facts unchanged.
 //!
 //! ## Limits
 //!
@@ -116,4 +121,35 @@ fn No_Test_Fixtures() {
 	}
 
 	Environment::No_Test_Fixtures(&Store()).expect("no test fixtures");
+}
+
+/// Every poison row meets its expected outcome in its direction.
+#[test]
+fn Poison_Table() {
+	if !Store().exists() {
+		println!("NotEvaluated: store missing");
+
+		return;
+	}
+
+	let Rows = Environment::Poison_Table(&Store(), &Source());
+
+	assert!(!Rows.is_empty(), "the poison table has rows");
+
+	let Semantic =
+		Rows.iter().filter(|(_, Kind, _)| Kind == "semantic").count();
+
+	let Cosmetic =
+		Rows.iter().filter(|(_, Kind, _)| Kind == "cosmetic").count();
+
+	assert!(Semantic > 0, "the table has semantic poisons");
+
+	assert!(Cosmetic > 0, "the table has cosmetic poisons");
+
+	for (Name, Kind, Passed) in &Rows {
+		assert!(
+			*Passed,
+			"{Kind} poison `{Name}` did not meet its expected outcome"
+		);
+	}
 }

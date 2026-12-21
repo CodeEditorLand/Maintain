@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `GeneratedAgentDirectoriesMatchTheFact`: every row of
-//!   `Element/Rest/Generated/Facts/promptLocations.json` appears in
+//!   `Element/Rest/Generated/Fact/promptLocations.json` appears in
 //!   `Element/Mountain/Configuration/Source/Generated/AgentDirectories.rs`
 //!   (home-relative `Path` and its `Origin`), and the two personal agent
 //!   directories are `Create:true`.
@@ -44,7 +44,7 @@ use std::path::PathBuf;
 fn GeneratedAgentDirectoriesMatchTheFact() {
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
 
-	let FactAt = Root.join("Element/Rest/Generated/Facts/promptLocations.json");
+	let FactAt = Root.join("Element/Rest/Generated/Fact/promptLocations.json");
 
 	let GenAt = Root.join(
 		"Element/Mountain/Configuration/Source/Generated/AgentDirectories.rs",

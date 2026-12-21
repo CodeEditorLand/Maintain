@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `GeneratedTauriConfigMatchesTheFact`: every selected row of
-//!   `Element/Rest/Generated/Facts/tauriConfig.json` appears in
+//!   `Element/Rest/Generated/Fact/tauriConfig.json` appears in
 //!   `Element/Mountain/Configuration/Source/Generated/TauriConfig.rs` with the
 //!   same value and `Origin`.
 //! - `MUST` skip with `NotEvaluated` when the fact is absent (a fresh checkout
@@ -51,7 +51,7 @@ const Selected:&[(&str, &str)] = &[
 fn GeneratedTauriConfigMatchesTheFact() {
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
 
-	let FactAt = Root.join("Element/Rest/Generated/Facts/tauriConfig.json");
+	let FactAt = Root.join("Element/Rest/Generated/Fact/tauriConfig.json");
 
 	let GenAt = Root
 		.join("Element/Mountain/Configuration/Source/Generated/TauriConfig.rs");

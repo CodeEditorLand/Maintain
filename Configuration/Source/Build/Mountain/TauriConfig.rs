@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `EmitTauriConfig(&mut Build) -> Result<(), Box<dyn std::error::Error>>`:
-//!   read `../Rest/Generated/Facts/tauriConfig.json` (Rest's compile-time
+//!   read `../Rest/Generated/Fact/tauriConfig.json` (Rest's compile-time
 //!   reflection of `Element/Mountain/tauri.conf.json`) and write
 //!   `Configuration/Source/Generated/TauriConfig.rs` with the named consts
 //!   Mountain reads.
@@ -26,7 +26,7 @@
 use super::*;
 
 /// The upstream fact Rest writes for Mountain's Tauri configuration.
-const Facts:&str = "../Rest/Generated/Facts/tauriConfig.json";
+const Facts:&str = "../Rest/Generated/Fact/tauriConfig.json";
 
 /// The generated file in `Generated()`.
 const File:&str = "TauriConfig.rs";

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `EmitLifecycle(&mut Build) -> Result<(), Box<dyn std::error::Error>>`:
-//!   read `../Rest/Generated/Facts/lifecyclePhase.json` (Rest's compile-time
+//!   read `../Rest/Generated/Fact/lifecyclePhase.json` (Rest's compile-time
 //!   reflection of VS Code's `LifecyclePhase` enum) and write
 //!   `Configuration/Source/Generated/Lifecycle.rs` with the named `u8` consts
 //!   Mountain reads.
@@ -25,7 +25,7 @@
 use super::*;
 
 /// The upstream fact Rest writes for VS Code's lifecycle phases.
-const Facts:&str = "../Rest/Generated/Facts/lifecyclePhase.json";
+const Facts:&str = "../Rest/Generated/Fact/lifecyclePhase.json";
 
 /// The generated file in `Generated()`.
 const File:&str = "Lifecycle.rs";

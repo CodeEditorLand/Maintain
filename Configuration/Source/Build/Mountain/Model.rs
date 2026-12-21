@@ -67,7 +67,7 @@ pub(super) fn EmitEditorModel(
 
 	Directives.Watch(&Knowledge.to_string_lossy());
 
-	if !crate::Build::Facts::Legacy() {
+	if !crate::Build::Fact::Legacy() {
 		println!(
 			"cargo:warning=store legacy disabled; reusing existing EditorModel.rs"
 		);
@@ -191,7 +191,7 @@ pub(super) fn EmitTrackModel(
 /// Returns an error naming the waiting artefacts when a claim is not ready;
 /// an absent store skips the check.
 pub(super) fn VerifyClaims() -> Result<(), Box<dyn std::error::Error>> {
-	if !crate::Build::Facts::Legacy() {
+	if !crate::Build::Fact::Legacy() {
 		println!("cargo:warning=store legacy disabled; claim check skipped");
 
 		return Ok(());
@@ -217,14 +217,23 @@ pub(super) fn VerifyChannelMirror(
 
 	Directives.Watch("../Wind/Source/IPC/ChannelRouteMap.ts");
 
-	let LandRoot = std::path::Path::new("../..");
+	let LandRoot = crate::Runtime::Root::Fn().map_err(
+		|Each| -> Box<dyn std::error::Error> { Each.to_string().into() },
+	)?;
 
-	let Artefact = crate::Codegen::Sync::Route::Fn(LandRoot)
+	let Artefact = crate::Codegen::Sync::Route::Fn(&LandRoot)
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
-	let OnDisk = std::fs::read_to_string(&Artefact.Path).unwrap_or_default();
+	let Drifted = crate::Codegen::Table::Differs(
+		&Artefact.Path,
+		Artefact.Text.as_bytes(),
+		"Maintain Codegen Sync",
+	)
+	.map_err(|Each| -> Box<dyn std::error::Error> {
+		Each.to_string().into()
+	})?;
 
-	if OnDisk != Artefact.Text {
+	if Drifted {
 		return Err(format!(
 			"{}: drifted from Common's Route table; run `Maintain Codegen Sync`",
 			Artefact.Path.display()

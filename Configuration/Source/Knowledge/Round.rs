@@ -2,24 +2,27 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Store, Facts) -> Result<Outcome, String>`: run rounds until the state
-//!   hash stops moving, oscillates, or exceeds `Cap`.
+//! - `Fn(Store, Facts) -> Result<Outcome, String>`: express one round as a
+//!   `Step(&State, Pass)` and drive it with `Kernel::Fix::Fix` (at most `Cap`
+//!   passes) until the state hash stops moving, oscillates, or the cap is
+//!   reached.
 //! - `State(Store) -> Result<String, String>`: digest the sorted Service,
 //!   Artefact and Claim rows; a non-file store hashes as `"empty"`.
 //! - `MUST` ingest `Facts` only when its digest differs from the recorded clock
 //!   input.
 //! - `MUST NOT` include the Clock table in the state hash.
 //! - `MUST` stop at `Cap` rounds and report `Converged: false`, `Oscillated:
-//!   false`.
+//!   false` (mechanism: `Kernel::Fix::Fix_Error::Unsettled`).
 //! - Refuses oscillation as success: a repeated state hash returns `Oscillated:
-//!   true` (mechanism: `Seen` match).
+//!   true` (mechanism: `Kernel::Fix::Fix_Error::Oscillates`).
 //! - `Converged` is set only when a round's state equals the previous state
-//!   (mechanism: `Now == Previous` match).
+//!   (mechanism: `Kernel::Fix::Fix` fixed point, `Now == Previous`).
 //!
 //! ## Limits
 //!
-//! - `Cap` bounds the loop at 16 rounds; a run not settled by then is reported
-//!   unsettled.
+//! - `Cap` bounds the `Kernel::Fix::Fix` driver at 16 passes; a run not settled
+//!   by then is reported unsettled. Equality is `String` equality on the state
+//!   hash.
 //! - Does not validate that `Facts` exists before reading; read errors are
 //!   returned as `String` messages.
 //!
@@ -86,26 +89,10 @@ pub fn Fn(Store:&Path, Facts:Option<&Path>) -> Result<Outcome, String> {
 	// The state before any round runs; each round is compared against the one
 	// before it, so "settled" means a round that produced no change - not a
 	// round that ran.
-	let mut Previous = State(Store)?;
+	let Initial = State(Store)?;
 
-	let mut Seen:Vec<String> = vec![Previous.clone()];
-
-	let mut Round = 0u64;
-
-	loop {
-		Round += 1;
-
-		if Round > Cap {
-			return Ok(Outcome {
-				Converged:false,
-
-				Oscillated:false,
-
-				Rounds:Round - 1,
-
-				State:Previous,
-			});
-		}
+	let Result = Kernel::Fix::Fix(Initial, Cap as usize, |Previous, Pass| {
+		let Round = Pass as u64;
 
 		// The transition: ingest only when the input is new to this store.
 		match Facts {
@@ -122,7 +109,8 @@ pub fn Fn(Store:&Path, Facts:Option<&Path>) -> Result<Outcome, String> {
 
 		let Now = State(Store)?;
 
-		if Now == Previous {
+		// The clock records the settled round only once the state stops moving.
+		if Now == *Previous {
 			Clock(
 				Store,
 				&Record::Clock::Type {
@@ -137,34 +125,48 @@ pub fn Fn(Store:&Path, Facts:Option<&Path>) -> Result<Outcome, String> {
 					State:Now.clone(),
 				},
 			)?;
-
-			return Ok(Outcome {
-				Converged:true,
-
-				Oscillated:false,
-
-				Rounds:Round,
-
-				State:Now,
-			});
 		}
 
+		Ok(Now)
+	});
+
+	match Result {
+		Ok((Settled, Pass)) => Ok(Outcome {
+			Converged:true,
+
+			Oscillated:false,
+
+			Rounds:Pass as u64,
+
+			State:Settled,
+		}),
+
+		Err(Kernel::Fix::Fix_Error::Step(Why)) => Err(Why),
+
 		// A state that repeats an earlier round is a circle, not a fixed point.
-		if Seen.contains(&Now) {
-			return Ok(Outcome {
+		Err(Kernel::Fix::Fix_Error::Oscillates { Passes, State }) => {
+			Ok(Outcome {
 				Converged:false,
 
 				Oscillated:true,
 
-				Rounds:Round,
+				Rounds:Passes as u64,
 
-				State:Now,
-			});
-		}
+				State,
+			})
+		},
 
-		Seen.push(Now.clone());
+		Err(Kernel::Fix::Fix_Error::Unsettled { Passes, State }) => {
+			Ok(Outcome {
+				Converged:false,
 
-		Previous = Now;
+				Oscillated:false,
+
+				Rounds:Passes as u64,
+
+				State,
+			})
+		},
 	}
 }
 

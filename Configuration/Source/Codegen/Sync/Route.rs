@@ -3,20 +3,20 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot:&Path) -> Type<Artefact>`: read the `Route::Alias`,
-//!   `Route::Predicate` and `Route::Tier` constants through
+//!   `Route::Predicate`, `Route::Tier` and `Route::Swallow` constants through
 //!   `Derive::Channel::Extract::RouteTable`, render `ChannelRouteMap.ts` and
 //!   return its path and text.
-//! - `MUST` sort the alias rows by channel, the predicate rows by prefix and
-//!   the tier rows by prefix, so the mirror is independent of declaration order
-//!   (mechanism: `sort_by`).
+//! - `MUST` sort the alias rows by channel, the predicate rows by prefix, the
+//!   tier rows by prefix and the swallow rows by channel, so the mirror is
+//!   independent of declaration order (mechanism: `sort_by`).
 //! - `MUST` render through the sibling `ChannelRouteMap.ts` template compiled
 //!   by `Compile::Template!`, substituting `__SOURCE__`, `__ALIAS__`,
-//!   `__PREFIXES__` and `__TIER__` (mechanism: one `Hosted::Template::Apply`
-//!   call).
+//!   `__PREFIXES__`, `__TIER__` and `__SWALLOW__` (mechanism: one
+//!   `Hosted::Template::Apply` call).
 //! - `MUST` derive the rows from the syntax-aware extractor, never from a regex
 //!   over the file text (mechanism: the one extract call).
-//! - `MUST` refuse empty alias or predicate sets naming the source path
-//!   (mechanism: empty check mapped to `Enum::Manifest`).
+//! - `MUST` refuse empty alias, predicate, tier or swallow sets naming the
+//!   source path (mechanism: empty check mapped to `Enum::Manifest`).
 //! - `MUST NOT` write; the caller owns the dry-run and write decision
 //!   (mechanism: returns an `Artefact`).
 //!
@@ -57,11 +57,15 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Artefact> {
 
 	let Text = super::Read::Fn(&At)?;
 
-	let (Aliases, Predicates, Tiers) =
+	let (Aliases, Predicates, Tiers, Swallows) =
 		crate::Derive::Channel::Extract::RouteTable::Fn(&Text, Source)
 			.map_err(|Each| Enum::Manifest(Each.join("; ")))?;
 
-	if Aliases.is_empty() || Predicates.is_empty() || Tiers.is_empty() {
+	if Aliases.is_empty()
+		|| Predicates.is_empty()
+		|| Tiers.is_empty()
+		|| Swallows.is_empty()
+	{
 		return Err(Enum::Manifest(format!(
 			"{}: no route metadata rows found",
 			At.display()
@@ -70,7 +74,7 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Artefact> {
 
 	Ok(super::Artefact {
 		Path:LandRoot.join(Destination),
-		Text:Render(&Aliases, &Predicates, &Tiers)?,
+		Text:Render(&Aliases, &Predicates, &Tiers, &Swallows)?,
 	})
 }
 
@@ -81,6 +85,8 @@ fn Render(
 	Predicates:&[crate::Derive::Channel::Project::Predicate::Struct],
 
 	Tiers:&[crate::Derive::Channel::Project::Tier::Struct],
+
+	Swallows:&[crate::Derive::Channel::Project::Swallow::Struct],
 ) -> Type<String> {
 	let mut SortedAliases:Vec<&crate::Derive::Channel::Project::Alias::Struct> =
 		Aliases.iter().collect();
@@ -123,11 +129,30 @@ fn Render(
 		})
 		.collect();
 
+	let mut SortedSwallows:Vec<
+		&crate::Derive::Channel::Project::Swallow::Struct,
+	> = Swallows.iter().collect();
+
+	SortedSwallows.sort_by(|Left, Right| Left.Channel.cmp(&Right.Channel));
+
+	let SwallowItems:Vec<String> = SortedSwallows
+		.iter()
+		.map(|Each| {
+			Hosted::TS::InlineArray(&[
+				Hosted::TS::Quote(&Each.Channel),
+				Hosted::TS::Quote(&Each.Kind),
+				Hosted::TS::Quote(&Each.Owner),
+			])
+		})
+		.collect();
+
 	let Alias_Text = Hosted::TS::Object_Spaced(&AliasMembers);
 
 	let Prefix_Text = Hosted::TS::Array_Spaced(&PrefixItems);
 
 	let Tier_Text = Hosted::TS::Object_Spaced(&TierMembers);
+
+	let Swallow_Text = Hosted::TS::Array_Spaced(&SwallowItems);
 
 	let Rendered = Hosted::Template::Apply(
 		Template,
@@ -136,6 +161,7 @@ fn Render(
 			("__ALIAS__", &Alias_Text),
 			("__PREFIXES__", &Prefix_Text),
 			("__TIER__", &Tier_Text),
+			("__SWALLOW__", &Swallow_Text),
 		],
 	);
 

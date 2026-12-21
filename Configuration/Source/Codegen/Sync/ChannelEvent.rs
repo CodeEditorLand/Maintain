@@ -196,7 +196,7 @@ pub fn Rows(LandRoot:&Path, Emitted:&[ChannelRow::Struct]) -> Type<Vec<Row>> {
 
 	let Text = super::Read::Fn(&At)?;
 
-	let (Aliases, Predicates, _) =
+	let (Aliases, Predicates, _, _) =
 		crate::Derive::Channel::Extract::RouteTable::Fn(&Text, ChannelSource)
 			.map_err(|Each| Enum::Manifest(Each.join("; ")))?;
 

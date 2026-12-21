@@ -29,11 +29,11 @@ use std::{fmt, path::Path};
 use serde::Deserialize;
 
 /// The fact schema this query reads.
-pub const Schema:&str = "Land.Facts.Services/0";
+pub const Schema:&str = "Land.Fact.Services/0";
 
 /// The document a producer writes beside its output.
 #[derive(Debug, Deserialize)]
-pub struct Facts {
+pub struct Fact {
 	/// The schema identifier the document declares.
 	pub Schema:String,
 
@@ -144,20 +144,20 @@ impl fmt::Display for Fault {
 /// Returns `Fault::Missing` when `Path` is not a file, `Fault::Read` when it
 /// cannot be read or parsed, and `Fault::Schema` when the declared schema is
 /// not `Schema`.
-pub fn Load(Path:&Path) -> Result<Facts, Fault> {
+pub fn Load(Path:&Path) -> Result<Fact, Fault> {
 	M!(Guard(Path.is_file(), Fault::Missing(Path.display().to_string())));
 
 	let Text = std::fs::read_to_string(Path)
 		.map_err(|Each| Fault::Read(format!("{}: {Each}", Path.display())))?;
 
-	let Facts:Facts = serde_json::from_str(&Text)
+	let Fact:Fact = serde_json::from_str(&Text)
 		.map_err(|Each| Fault::Read(format!("{}: {Each}", Path.display())))?;
 
-	if Facts.Schema != Schema {
-		return Err(Fault::Schema(Facts.Schema));
+	if Fact.Schema != Schema {
+		return Err(Fault::Schema(Fact.Schema));
 	}
 
-	Ok(Facts)
+	Ok(Fact)
 }
 
 /// Rank the node-side services by how little depends on them.
@@ -166,9 +166,9 @@ pub fn Load(Path:&Path) -> Result<Facts, Fault> {
 ///
 /// Returns any `Fault` from `Load`.
 pub fn Fn(Path:&Path) -> Result<Vec<Candidate>, Fault> {
-	let Facts = Load(Path)?;
+	let Fact = Load(Path)?;
 
-	let mut Out:Vec<Candidate> = Facts
+	let mut Out:Vec<Candidate> = Fact
 		.Services
 		.into_iter()
 		.filter(|Each| Each.Side == "node")

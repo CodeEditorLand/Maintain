@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `EmitAgentDirectories(&mut Build) -> Result<(), Box<dyn
-//!   std::error::Error>>`: read `../Rest/Generated/Facts/promptLocations.json`
+//!   std::error::Error>>`: read `../Rest/Generated/Fact/promptLocations.json`
 //!   (Rest's compile-time reflection of `promptFileLocations.ts`) into the one
 //!   shared record `Common::Agent::Directory::Row`, join every row with
 //!   `Common::Agent::Directory` policy and extras, and write
@@ -25,7 +25,7 @@
 use super::*;
 
 /// The upstream fact Rest writes for the prompt and agent paths.
-const Facts:&str = "../Rest/Generated/Facts/promptLocations.json";
+const Facts:&str = "../Rest/Generated/Fact/promptLocations.json";
 
 /// The generated file in `Generated()`.
 const File:&str = "AgentDirectories.rs";

@@ -213,7 +213,10 @@ fn Needed(
 			&& Preset.Workbench != "None";
 	}
 
-	if To.starts_with("Static/Application/") {
+	if To.starts_with("Static/Application/")
+		|| To == "Static/extensions"
+		|| To.starts_with("Static/extensions/")
+	{
 		return Preset.Workbench != "Server" && Preset.Workbench != "None";
 	}
 

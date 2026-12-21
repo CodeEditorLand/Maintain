@@ -71,6 +71,9 @@ Identity = { workspace = true }
 # The typed construction exchange between an Element build and Maintain: the
 # request, reply and record shapes `Query::Exchange` reads and writes.
 Intake = { workspace = true, optional = true }
+# The common library below every substrate: the fixpoint driver that drives
+# Knowledge::Round.
+Kernel = { workspace = true }
 Lexeme = { workspace = true }
 Lower = { workspace = true }
 Operational = { workspace = true }
@@ -287,3 +290,11 @@ path = "Test/Build/Variant.rs"
 [[test]]
 name = "ExtractorEnvironment"
 path = "Test/Knowledge/ExtractorEnvironment.rs"
+
+[[test]]
+name = "SampledExtractorContract"
+path = "Test/Knowledge/SampledExtractorContract.rs"
+
+[[test]]
+name = "DispatchRoutes"
+path = "Test/DispatchRoutes.rs"

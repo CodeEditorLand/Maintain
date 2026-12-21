@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `EmitConstants(&mut Build) -> Result<(), Box<dyn std::error::Error>>`:
-//!   read `../Rest/Generated/Facts/constants.json` (Rest's compile-time
+//!   read `../Rest/Generated/Fact/constants.json` (Rest's compile-time
 //!   reflection of `Fact::Constants`' pointer list) and write
 //!   `Configuration/Source/Generated/Constants.rs` with the named consts
 //!   Mountain reads.
@@ -26,7 +26,7 @@
 use super::*;
 
 /// The upstream fact Rest writes for the mirrored constants.
-const Facts:&str = "../Rest/Generated/Facts/constants.json";
+const Facts:&str = "../Rest/Generated/Fact/constants.json";
 
 /// The generated file in `Generated()`.
 const File:&str = "Constants.rs";

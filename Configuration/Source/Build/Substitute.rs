@@ -254,7 +254,7 @@ fn Contract(Context:&Context) -> Result<Outcome, String> {
 		.map(|Each| Each.Schemas.clone())
 		|> Default);
 
-	let All_Schemas = M!(crate::Build::Facts::Read(&Context.Knowledge, "schemas", Store::Schema::Read) |> Default);
+	let All_Schemas = M!(crate::Build::Fact::Read(&Context.Knowledge, "schemas", Store::Schema::Read) |> Default);
 
 	let Own:Vec<&Store::Schema::Type> = All_Schemas
 		.iter()
@@ -641,14 +641,14 @@ fn Lower(Context:&Context) -> Result<Outcome, String> {
 /// `Channel::Reach`; refuse when none does, else render the wiring note into
 /// `Target/Substitute/Wire.rs` and digest it.
 fn Wire(Context:&Context) -> Result<Outcome, String> {
-	let Channels = crate::Build::Facts::Read(
+	let Channels = crate::Build::Fact::Read(
 		&Context.Knowledge,
 		"channels",
 		Store::Channel::Read,
 	)
 	.map_err(|Cause| format!("wire refused: channels unreadable: {Cause}"))?;
 
-	let Services = crate::Build::Facts::Read(
+	let Services = crate::Build::Fact::Read(
 		&Context.Knowledge,
 		"services",
 		Store::Service::Read,
@@ -691,7 +691,7 @@ fn Wire(Context:&Context) -> Result<Outcome, String> {
 				.map(|Each| Each.Side == "node")
 				.unwrap_or(false);
 
-			let Consumers = crate::Build::Facts::Read(
+			let Consumers = crate::Build::Fact::Read(
 				&Context.Knowledge,
 				"consumers",
 				Store::Consumer::Read,
@@ -868,7 +868,7 @@ pub fn CLI(
 	}
 
 	let Services =
-		crate::Build::Facts::Read(&Knowledge, "services", Store::Service::Read)
+		crate::Build::Fact::Read(&Knowledge, "services", Store::Service::Read)
 			.map_err(|Cause| {
 				crate::Runtime::Error::Enum::Refused(format!(
 					"substitute {Service}: services unreadable: {Cause}"
@@ -899,7 +899,7 @@ pub fn CLI(
 		.map(|Each| Each.Holes)
 		.unwrap_or(0);
 
-	let Consumers = crate::Build::Facts::Read(
+	let Consumers = crate::Build::Fact::Read(
 		&Knowledge,
 		"consumers",
 		Store::Consumer::Read,

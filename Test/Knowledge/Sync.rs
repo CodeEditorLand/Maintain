@@ -4,7 +4,8 @@
 //!
 //! - `Channel` / `RouteTable` / `Define` / `Stub`: the syntax-aware extractors
 //!   read the pinned Common tables and return the rows the Sync mirrors render
-//!   (`RouteTable` returns the `Alias`, `Predicate` and `Tier` rows).
+//!   (`RouteTable` returns the `Alias`, `Predicate`, `Tier` and `Swallow`
+//!   rows).
 //! - `Handler`: a synthetic `pub async fn handle_*` fixture yields one record
 //!   with its derived wire name; private and non-async spellings are ignored.
 //! - `SkyChannel`: the Rust emit reader resolves string literals,
@@ -76,8 +77,9 @@ fn Tables() {
 		"the command channel is derived from its variant"
 	);
 
-	let (Aliases, Predicates, Tiers) = RouteTable::Fn(&Channel, "Channel.rs")
-		.expect("the route metadata is extracted");
+	let (Aliases, Predicates, Tiers, Swallows) =
+		RouteTable::Fn(&Channel, "Channel.rs")
+			.expect("the route metadata is extracted");
 
 	assert!(
 		Aliases.iter().any(|Each| {
@@ -96,6 +98,15 @@ fn Tables() {
 			Each.Prefix == "file" && Each.Capability == "FileSystem"
 		}),
 		"the file tier capability is derived from the Route module"
+	);
+
+	assert!(
+		Swallows.iter().any(|Each| {
+			Each.Channel == "statusbar:set"
+				&& Each.Kind == "Native"
+				&& Each.Owner == "Wind"
+		}),
+		"the status bar swallow row is derived from the Route module"
 	);
 
 	assert!(

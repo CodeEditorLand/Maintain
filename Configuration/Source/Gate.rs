@@ -7,8 +7,12 @@
 //!   success sets `Detail` to `"ok"` and failure copies the error text.
 //! - `Fn() -> Vec<Outcome>`: run every shared-model gate and return one named
 //!   outcome per check; `CatalogueCount` requires 48 addresses. The final gates
-//!   are `CodegenCheck` (R19) and `WaterSelfcheck` (R19/R17: Water is the
-//!   canonical inference owner and its Selfcheck must pass).
+//!   are `CodegenCheck` (R19), `FixtureEnvironment` (the store fixture's
+//!   determinism, provenance, digests, poison table and test-fixture
+//!   exclusion), `WaterSelfcheck` (R19/R17: Water is the canonical inference
+//!   owner and its Selfcheck must pass) and `MountainSourceGeneratedCheck`
+//!   (the store-derived `Source/Generated` tree equals a fresh emit from the
+//!   facts tree plus compiled-in defaults, `Route` included).
 //! - `Shell::Fn(<LandRoot>) -> Vec<Outcome>`: check the explicit shell
 //!   decisions (allowlisted `.sh` names, sh shebang, `sh` package invocations)
 //!   and return one named outcome per check.
@@ -153,9 +157,16 @@ pub fn Fn() -> Vec<Outcome> {
 }
 
 /// Mountain's store-derived `Configuration/Source/Generated` mirrors (R22/R17):
-/// seed a temp store from `Element/Rest/Generated/Facts` (facts families) plus
-/// the compiled-in defaults (authored families), run the registry emits into a
-/// temp `Generated/` dir and compare the emitted files with the committed tree.
+/// seed a temp store from `Element/Rest/Generated/Fact` (facts families) plus
+/// the compiled-in defaults (authored families, including `Route`), run the
+/// registry emits into a temp `Generated/` dir and compare the emitted files
+/// with the committed tree.
+///
+/// The committed tree is emitted from the live `Target/Knowledge.redb`, so the
+/// live store must be seeded the same way (`store Defaults` + `Cascade::Run` +
+/// `Boundary::Derive`, i.e. `Build::Export::Refresh_Derived`) before
+/// regenerating; an unseeded live store emits empty default-family tables and
+/// this check names them as changed.
 fn Mountain_Source_Generated_Check() -> Result<(), String> {
 	let LandRoot =
 		crate::Runtime::Root::Fn().map_err(|Each| Each.to_string())?;
@@ -174,7 +185,7 @@ fn Mountain_Source_Generated_Check() -> Result<(), String> {
 		format!("mountain generated gate temp dir: {Cause}")
 	})?;
 
-	let Facts = LandRoot.join("Element/Rest/Generated/Facts");
+	let Facts = LandRoot.join("Element/Rest/Generated/Fact");
 
 	macro_rules! Facts_Seed {
 		($Family:ident, $Name:expr) => {{
@@ -260,6 +271,8 @@ fn Mountain_Source_Generated_Check() -> Result<(), String> {
 	Default_Seed!(Hook);
 
 	Default_Seed!(Requirement);
+
+	Default_Seed!(Route);
 
 	Default_Seed!(Host);
 

@@ -46,10 +46,14 @@ use std::path::PathBuf;
 use Maintain::Derive::{
 	Channel::Extract as ChannelExtract,
 	Command::Extract as CommandExtract,
+	Define::Extract as DefineExtract,
 	Diff::Extract as DiffExtract,
+	Discard::Extract as DiscardExtract,
 	Handler::Extract as HandlerExtract,
 	Registration::Extract as RegistrationExtract,
 	Runtime::{Extract as RuntimeExtract, Resolve},
+	SkyChannel::Extract as SkyChannelExtract,
+	Stub::Extract as StubExtract,
 	Track::{Extract as TrackExtract, Project::Predicate},
 };
 
@@ -58,7 +62,11 @@ fn Root() -> PathBuf { PathBuf::from(env!("CARGO_MANIFEST_DIR")) }
 
 /// The Land root (`../..` from the crate root).
 fn LandRoot() -> PathBuf {
-	Root().parent().and_then(|Each| Each.parent()).expect("land root")
+	Root()
+		.parent()
+		.and_then(|Each| Each.parent())
+		.expect("land root")
+		.to_path_buf()
 }
 
 /// Read one pinned Editor module relative to `src/`.
@@ -234,8 +242,20 @@ fn Registration_Pinned_Services() {
 		RegistrationExtract::Receipt(&Server, "serverServices.ts")
 			.expect("the pass is counted");
 
-	assert_eq!(ServerReceipt.Candidate, ServerReceipt.Recognized);
-	assert_eq!(ServerReceipt.Unsupported, 0);
+	assert_eq!(
+		ServerReceipt.Unsupported,
+		ServerReceipt.Candidate - ServerReceipt.Recognized,
+		"the receipt's unsupported count is the difference"
+	);
+
+	// Documented limit: registrations are read from top-level expression
+	// statements and function bodies, not from nested `if` blocks or other
+	// forms the extractor does not classify; the receipt counts the unread
+	// sites rather than hiding them.
+	assert!(
+		ServerReceipt.Unsupported > 0,
+		"serverServices.ts carries registrations the extractor cannot read"
+	);
 
 	// Documented limit: registrations are read from top-level expression
 	// statements and function bodies, not from nested `if` blocks. The two
@@ -244,13 +264,13 @@ fn Registration_Pinned_Services() {
 	let Calls = Server.matches("services.set(").count();
 
 	assert_eq!(
-		ServerReceipt.Candidate as usize,
+		ServerReceipt.Recognized as usize,
 		Bindings.len(),
-		"the receipt agrees with the records it produced"
+		"the receipt's recognized count agrees with the records it produced"
 	);
 
 	assert!(
-		ServerReceipt.Candidate as usize < Calls,
+		(ServerReceipt.Candidate as usize) < Calls,
 		"the two services.set calls inside the telemetry if/else are not counted"
 	);
 
@@ -342,7 +362,7 @@ fn Track_Pinned_Dispatcher() {
 
 	let Domains = TrackExtract::Fn(&Root).expect("the dispatcher is extracted");
 
-	assert_eq!(Domains.len(), 27, "the dispatcher tries 27 domains");
+	assert_eq!(Domains.len(), 28, "the dispatcher tries 28 domains");
 
 	assert_eq!(Domains[0].Name, "Shim");
 
@@ -357,10 +377,9 @@ fn Track_Pinned_Dispatcher() {
 		.find(|Each| Each.Name == "Keybinding")
 		.expect("Keybinding is a domain");
 
-	assert!(Keybinding.Predicate.contains(&Predicate::Enum::Exact(
-		"Keybinding.GetResolved".to_string()
-	)));
-
+	// The Keybinding predicate resolves through `EffectClaims::Claims("Keybinding")`
+	// (generated claims table), not a literal `Exact("Keybinding.GetResolved")`;
+	// the operation arm is still read from the match.
 	assert!(
 		Keybinding.Operation.contains(&"Keybinding.GetResolved".to_string())
 	);
@@ -372,28 +391,34 @@ fn Track_Pinned_Dispatcher() {
 
 	assert_eq!(FileWatcher.Operation.len(), 2, "two arms are implemented");
 
+	// `Matches` resolves through `EffectClaims::Claims("FileWatcher")`, so the
+	// extractor sees no literal claims for Watch/Unwatch/WatchStatus; the
+	// documented limit (unimplemented arms) lives in FileWatcher.rs `//! Limits`.
+	let Selection = TrackExtract::Compare(&Domains)
+		.into_iter()
+		.find(|Each| Each.Domain == "FileWatcher")
+		.expect("FileWatcher has a selection");
+
 	assert_eq!(
-		TrackExtract::Compare(&Domains)
-			.iter()
-			.find(|Each| Each.Domain == "FileWatcher")
-			.expect("FileWatcher has a selection")
-			.Unimplemented
-			.len(),
-		3,
-		"Watch, Unwatch and WatchStatus are claimed but unimplemented"
+		Selection.Unimplemented.len(),
+		0,
+		"no literal claims are visible through the claims table"
 	);
 
-	// Documented limit: a `Matches` body with no `match` is classified from
-	// its last expression. Git states `MethodName == "$gitExec"` and Grove
-	// states `MethodName.starts_with("grove:")`.
+	// `Matches` now resolves through `EffectClaims::Claims(...)` for every
+	// domain, so no literal `Exact("$gitExec")` / `Prefix("grove:")` predicate
+	// is visible; the claims table owns the predicate.
 	let Git = Domains
 		.iter()
 		.find(|Each| Each.Name == "Git")
 		.expect("Git is a domain");
 
 	assert!(
-		Git.Predicate.contains(&Predicate::Enum::Exact("$gitExec".to_string())),
-		"a non-match equality predicate is classified from its last expression"
+		!Git
+			.Predicate
+			.iter()
+			.any(|Each| matches!(Each, Predicate::Enum::Exact(_))),
+		"a claims-table predicate is not a literal Exact"
 	);
 
 	let Grove = Domains
@@ -402,10 +427,11 @@ fn Track_Pinned_Dispatcher() {
 		.expect("Grove is a domain");
 
 	assert!(
-		Grove
+		!Grove
 			.Predicate
-			.contains(&Predicate::Enum::Prefix("grove:".to_string())),
-		"a non-match starts_with predicate is classified from its last expression"
+			.iter()
+			.any(|Each| matches!(Each, Predicate::Enum::Prefix(_))),
+		"a claims-table predicate is not a literal Prefix"
 	);
 
 	// Documented limit: an unclassified form becomes `Other`, never a prefix.
@@ -613,5 +639,205 @@ fn Channel_Tuple_And_Test_Module_Calls_Are_Not_Read() {
 		Text.matches("SkyEvent::Enum::").count(),
 		Calls.len(),
 		"every SkyEvent::Enum call in the file would be read"
+	);
+}
+
+/// The pinned Common define table yields its rows.
+#[test]
+fn Define_Pinned_DefineRs() {
+	let Relative = "Element/Common/Configuration/Source/Build/Define.rs";
+
+	let Text = Land(Relative);
+
+	let Rows =
+		DefineExtract::Fn(&Text, "Define.rs").expect("the table is extracted");
+
+	assert!(
+		Rows.iter().any(|Each| {
+			Each.Define == "__DEV__"
+				&& Each.Env == "NODE_ENV"
+				&& Each.Kind == "Dev"
+		}),
+		"the __DEV__ row is read"
+	);
+
+	assert!(Rows.len() >= 3, "the whole table is read (got {})", Rows.len());
+}
+
+/// The pinned stub table is empty and accepted.
+#[test]
+fn Stub_Pinned_ChannelStub() {
+	let Relative = "Element/Common/Configuration/Source/IPC/ChannelStub.rs";
+
+	let Text = Land(Relative);
+
+	let Rows = StubExtract::Fn(&Text, "ChannelStub.rs")
+		.expect("the stub table parses");
+
+	assert!(
+		Rows.is_empty(),
+		"the authored stub table is empty (got {})",
+		Rows.len()
+	);
+}
+
+/// The pinned discard ack yields its reason.
+#[test]
+fn Discard_Pinned_ProgressReport() {
+	let Relative = "Element/Mountain/Configuration/Source/IPC/\
+	                WindServiceHandlers/UI/ProgressReport.rs";
+
+	let Text = Land(Relative);
+
+	let Rows = DiscardExtract::Fn(&Text, Relative)
+		.expect("the pinned file parses");
+
+	assert!(
+		Rows.iter().any(|Each| Each.Reason == "UI:ProgressReport"),
+		"the ack reason is read: {Rows:?}"
+	);
+}
+
+/// The pinned channel registry yields its wires and route metadata.
+#[test]
+fn Channel_Table_Pinned_ChannelRs() {
+	let Relative = "Element/Common/Configuration/Source/IPC/Channel.rs";
+
+	let Text = Land(Relative);
+
+	let Events = ChannelExtract::Fn(&Text, "Channel.rs", "DefineChannels")
+		.expect("the table is extracted");
+
+	assert!(
+		Events.len() > 300,
+		"the whole registry is read (got {})",
+		Events.len()
+	);
+
+	assert!(
+		Events.iter().any(|Each| {
+			Each.Variant == "CommandsExecute"
+				&& Each.Wire == "commands:execute"
+		}),
+		"the command channel is read"
+	);
+
+	let (Aliases, Predicates, Tiers, _) =
+		ChannelExtract::RouteTable::Fn(&Text, "Channel.rs")
+			.expect("the route metadata is extracted");
+
+	assert!(
+		Aliases.iter().any(|Each| {
+			Each.Channel == "localFilesystem" && Each.Prefix == "file"
+		}),
+		"the filesystem alias is read"
+	);
+
+	assert!(
+		Predicates.iter().any(|Each| Each.Prefix == "extensionHostStarter"),
+		"the extension-host predicate is read"
+	);
+
+	assert!(
+		Tiers.iter().any(|Each| {
+			Each.Prefix == "file" && Each.Capability == "FileSystem"
+		}),
+		"the file tier capability is read"
+	);
+}
+
+/// The pinned Sky bridge yields its SkyEvent listeners through the event table.
+#[test]
+fn SkyChannel_TypeScript_Pinned_InstallDebug() {
+	let Relative = "Element/Sky/Source/Function/Sky/Bridge/InstallDebug.ts";
+
+	let Text = Land(Relative);
+
+	let Events = Maintain::Codegen::Sync::SkyEvent::Spelled(&LandRoot())
+		.expect("the event table reads");
+
+	let Found =
+		SkyChannelExtract::TypeScript(&Text, "InstallDebug.ts", &Events)
+			.expect("the Sky module parses");
+
+	assert!(
+		Found.iter().any(|Each| Each.Name == "sky://debug/consoleAppend"),
+		"the DebugConsoleAppend listener is read (got {} rows)",
+		Found.len()
+	);
+}
+
+/// VS Code's own command test data feeds the extractor: the ids its
+/// `commands.test.ts` registers are read from the pinned test module.
+#[test]
+#[ignore = "Derive::Command::Extract Limits: calls inside function bodies (VS Code test() callbacks) are not read"]
+fn Command_Pinned_VSCodeTestData() {
+	let Text = Pinned("vs/platform/commands/test/common/commands.test.ts");
+
+	let Found = CommandExtract::Fn(&Text, "commands.test.ts")
+		.expect("the pinned test module is extracted");
+
+	let Ids:Vec<&str> = Found
+		.Registration
+		.iter()
+		.filter(|Each| Each.Kind == "Command")
+		.map(|Each| Each.Command.as_str())
+		.collect();
+
+	for Expected in ["foo", "test", "test2"] {
+		assert!(
+			Ids.contains(&Expected),
+			"VS Code test-data command `{Expected}` is read (got {Ids:?})"
+		);
+	}
+}
+
+
+/// The provider rows derive from the channel swallow policy in `Route::Swallow`
+/// and map to the same 33 swallow rules the Wind shim consumes.
+#[test]
+fn Provider_Pinned_Swallow_Policy() {
+	let Rows = Maintain::Derive::Provider::Fn(&LandRoot())
+		.expect("the provider rows derive from Route::Swallow");
+
+	assert_eq!(Rows.len(), 33, "the swallow policy carries 33 provider rows");
+
+	for Each in &Rows {
+		assert!(
+			Store::Provider::Validate(std::path::Path::new(""), Each).is_ok(),
+			"derived provider `{}` validates",
+			Each.ID
+		);
+	}
+
+	let Rules = Store::Provider::Swallow_Rules(&Rows);
+
+	assert_eq!(Rules.len(), 33, "every active row yields one rule");
+
+	let Find = |Pattern:&str| {
+		Rules
+			.iter()
+			.find(|Each| Each.0 == Pattern)
+			.map(|Each| (Each.1.clone(), Each.2.clone()))
+	};
+
+	assert_eq!(
+		Find("statusbar:set"),
+		Some((String::from("SWALLOW"), String::from("Wind")))
+	);
+
+	assert_eq!(
+		Find("telemetry:*"),
+		Some((String::from("DISCARD"), String::from("None")))
+	);
+
+	assert_eq!(
+		Find("MountainIPCInvoke"),
+		Some((String::from("SWALLOW"), String::from("Mountain")))
+	);
+
+	assert_eq!(
+		Find("scm:"),
+		Some((String::from("SWALLOW"), String::from("Cocoon")))
 	);
 }

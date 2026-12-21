@@ -527,11 +527,11 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::Console::Commands::Form::IPC => {
-			let Channels = M!(crate::Build::Facts::Read(&Path, "channels", Store::Channel::Read) |> Default);
+			let Channels = M!(crate::Build::Fact::Read(&Path, "channels", Store::Channel::Read) |> Default);
 
-			let Proxies = M!(crate::Build::Facts::Read(&Path, "proxies", Store::Proxy::Read) |> Default);
+			let Proxies = M!(crate::Build::Fact::Read(&Path, "proxies", Store::Proxy::Read) |> Default);
 
-			let Services = M!(crate::Build::Facts::Read(&Path, "services", Store::Service::Read) |> Default);
+			let Services = M!(crate::Build::Fact::Read(&Path, "services", Store::Service::Read) |> Default);
 
 			let Routes = M!(Store::Route::Read(&Path) |> Default);
 
@@ -580,15 +580,15 @@ pub(crate) fn Dispatch(
 				return Ok(());
 			}
 
-			let Commands = M!(crate::Build::Facts::Read(&Path, "commands", Store::Command::Read) |> Default).len();
+			let Commands = M!(crate::Build::Fact::Read(&Path, "commands", Store::Command::Read) |> Default).len();
 
-			let Services = M!(crate::Build::Facts::Read(&Path, "services", Store::Service::Read) |> Default).len();
+			let Services = M!(crate::Build::Fact::Read(&Path, "services", Store::Service::Read) |> Default).len();
 
-			let Channels = M!(crate::Build::Facts::Read(&Path, "channels", Store::Channel::Read) |> Default).len();
+			let Channels = M!(crate::Build::Fact::Read(&Path, "channels", Store::Channel::Read) |> Default).len();
 
-			let Proxies = M!(crate::Build::Facts::Read(&Path, "proxies", Store::Proxy::Read) |> Default).len();
+			let Proxies = M!(crate::Build::Fact::Read(&Path, "proxies", Store::Proxy::Read) |> Default).len();
 
-			let Schemas = M!(crate::Build::Facts::Read(&Path, "schemas", Store::Schema::Read) |> Default).len();
+			let Schemas = M!(crate::Build::Fact::Read(&Path, "schemas", Store::Schema::Read) |> Default).len();
 
 			let Routes = M!(Store::Route::Read(&Path) |> Default).len();
 
@@ -632,15 +632,15 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::Console::Commands::Form::Inventory => {
-			let Commands = M!(crate::Build::Facts::Read(&Path, "commands", Store::Command::Read) |> Default).len();
+			let Commands = M!(crate::Build::Fact::Read(&Path, "commands", Store::Command::Read) |> Default).len();
 
-			let Services = M!(crate::Build::Facts::Read(&Path, "services", Store::Service::Read) |> Default).len();
+			let Services = M!(crate::Build::Fact::Read(&Path, "services", Store::Service::Read) |> Default).len();
 
-			let Channels = M!(crate::Build::Facts::Read(&Path, "channels", Store::Channel::Read) |> Default).len();
+			let Channels = M!(crate::Build::Fact::Read(&Path, "channels", Store::Channel::Read) |> Default).len();
 
-			let Schemas = M!(crate::Build::Facts::Read(&Path, "schemas", Store::Schema::Read) |> Default).len();
+			let Schemas = M!(crate::Build::Fact::Read(&Path, "schemas", Store::Schema::Read) |> Default).len();
 
-			let Proxies = M!(crate::Build::Facts::Read(&Path, "proxies", Store::Proxy::Read) |> Default).len();
+			let Proxies = M!(crate::Build::Fact::Read(&Path, "proxies", Store::Proxy::Read) |> Default).len();
 
 			let Conditions = M!(Store::Condition::Read(&Path) |> Default).len();
 
@@ -1432,7 +1432,7 @@ pub(crate) fn Dispatch(
 				return Ok(());
 			}
 
-			let Rows = crate::Build::Facts::Read(
+			let Rows = crate::Build::Fact::Read(
 				&Path,
 				"services",
 				Store::Service::Read,
@@ -1469,7 +1469,7 @@ pub(crate) fn Dispatch(
 				return Ok(());
 			}
 
-			let Rows = crate::Build::Facts::Read(
+			let Rows = crate::Build::Fact::Read(
 				&Path,
 				"channels",
 				Store::Channel::Read,
@@ -1495,7 +1495,7 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::Console::Commands::Form::Channels => {
-			for Each in crate::Build::Facts::Read(
+			for Each in crate::Build::Fact::Read(
 				&Path,
 				"channels",
 				Store::Channel::Read,
@@ -1529,7 +1529,7 @@ pub(crate) fn Dispatch(
 				return Ok(());
 			}
 
-			let Rows = crate::Build::Facts::Read(
+			let Rows = crate::Build::Fact::Read(
 				&Path,
 				"proxies",
 				Store::Proxy::Read,
@@ -1555,7 +1555,7 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::Console::Commands::Form::Proxies => {
-			let Rows = crate::Build::Facts::Read(
+			let Rows = crate::Build::Fact::Read(
 				&Path,
 				"proxies",
 				Store::Proxy::Read,
@@ -1569,7 +1569,7 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::Console::Commands::Form::Schemas => {
-			let Rows = crate::Build::Facts::Read(
+			let Rows = crate::Build::Fact::Read(
 				&Path,
 				"schemas",
 				Store::Schema::Read,

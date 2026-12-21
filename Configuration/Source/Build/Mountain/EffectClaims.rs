@@ -3,13 +3,14 @@
 //! ## Contract
 //!
 //! - `EmitEffectClaims(&mut Build) -> Result<(), Box<dyn std::error::Error>>`:
-//!   read `../Rest/Generated/Facts/effectClaims.json` (Rest's reflection of
+//!   read `../Rest/Generated/Fact/effectClaims.json` (Rest's reflection of
 //!   every `CreateEffectForRequest` domain's `Matches` predicate) and write
 //!   `Configuration/Source/Generated/EffectClaims.rs`.
 //! - `Fn(At:&Path) -> Result<String, String>`: render that module: a `Rows`
 //!   table, `Claims(Domain)` for the exact methods a domain claims,
-//!   `Claimed(MethodName)` for the dispatcher's pre-check and `Domain` for the
-//!   first matching domain.
+//!   `Kinds(Domain)` for its `(method, kind)` pairs, `Matches(Domain, Method)`
+//!   for the kind-aware domain predicate, `Claimed(MethodName)` for the
+//!   dispatcher's pre-check and `Domain` for the first matching domain.
 //! - `MUST` keep every wire name out of this file: only the fact path and the
 //!   row rendering are literals (mechanism: join over `Row`).
 //! - `MUST` keep the existing generated file and warn when the fact is absent
@@ -26,7 +27,7 @@ use std::collections::BTreeMap;
 use super::*;
 
 /// The upstream fact Rest writes for the effect claim table.
-const Facts:&str = "../Rest/Generated/Facts/effectClaims.json";
+const Facts:&str = "../Rest/Generated/Fact/effectClaims.json";
 
 /// The generated file in `Generated()`.
 const File:&str = "EffectClaims.rs";
@@ -88,6 +89,8 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 
 	let mut Exact:BTreeMap<&str, Vec<&str>> = BTreeMap::new();
 
+	let mut Kinds:BTreeMap<&str, Vec<(&str, &str)>> = BTreeMap::new();
+
 	for Each in &Parsed {
 		if Each.Kind == "Exact" {
 			Exact
@@ -95,6 +98,11 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 				.or_default()
 				.push(Each.Method.as_str());
 		}
+
+		Kinds
+			.entry(Each.Domain.as_str())
+			.or_default()
+			.push((Each.Method.as_str(), Each.Kind.as_str()));
 	}
 
 	let mut Out = Hosted::Text::Builder::New();
@@ -143,9 +151,57 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 		Out.Line(&format!("\t\t{Domain:?} => &[{List}],"));
 	}
 
-	Out.Line("\t\t_ => &[],");
+	Out.Line("		_ => &[],");
 
-	Out.Line("\t}");
+	Out.Line("	}");
+
+	Out.Line("}");
+
+	Out.Line(&Hosted::Rust::Blank());
+
+	Out.Line("/// The `(method, kind)` claims `Domain` makes.");
+
+	Out.Line(
+		"pub fn Kinds(Domain:&str) -> &'static [(&'static str, &'static str)] {",
+	);
+
+	Out.Line("	match Domain {");
+
+	for (Domain, Rows) in &Kinds {
+		let List = Rows
+			.iter()
+			.map(|(Method, Kind)| format!("({Method:?}, {Kind:?})"))
+			.collect::<Vec<_>>()
+			.join(", ");
+
+		Out.Line(&format!("		{Domain:?} => &[{List}],"));
+	}
+
+	Out.Line("		_ => &[],");
+
+	Out.Line("	}");
+
+	Out.Line("}");
+
+	Out.Line(&Hosted::Rust::Blank());
+
+	Out.Line("/// Whether `Domain` claims `MethodName` under its claim kind.");
+
+	Out.Line("pub fn Matches(Domain:&str, MethodName:&str) -> bool {");
+
+	Out.Line("	Kinds(Domain).iter().any(|(Method, Kind)| match *Kind {");
+
+	Out.Line("		\"Exact\" => *Method == MethodName,");
+
+	Out.Line("		\"Prefix\" => MethodName.starts_with(Method),");
+
+	Out.Line("		\"Suffix\" => MethodName.ends_with(Method),");
+
+	Out.Line("		\"Gate\" => true,");
+
+	Out.Line("		_ => false,");
+
+	Out.Line("	})");
 
 	Out.Line("}");
 

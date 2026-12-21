@@ -198,10 +198,21 @@ fn Materialize_Static_Application() -> Result<(), Box<dyn std::error::Error>> {
 	// there under both names so `@xterm/xterm` and its addons load (the tree's
 	// `node_modules.asar` only carries `@xterm/xterm`; without the full link
 	// the addon requests fall back to index.html: "Unexpected token '<'").
+	// The renderer's `ExtensionsScannerService` scans `builtinExtensionsPath`
+	// = `FileAccess.asFileUri("") + "/../extensions"` → `/Static/extensions`
+	// (the builtin extensions list); link the Rest tree's `extensions` there
+	// too, otherwise builtin extensions scan as zero (no file icons, no themes).
 	let NodeModules = Rest.join("node_modules");
 
-	for Name in ["Static/node_modules", "Static/node_modules.asar"] {
-		if !NodeModules.is_dir() {
+	let StaticLinks:[(&std::path::Path, &str); 4] = [
+		(&NodeModules, "Static/node_modules"),
+		(&NodeModules, "Static/node_modules.asar"),
+		(&Rest.join("extensions"), "Static/extensions"),
+		(&Rest.join("extensions.manifest.json"), "Static/extensions.manifest.json"),
+	];
+
+	for (Source, Name) in StaticLinks {
+		if !Source.exists() {
 			continue;
 		}
 
@@ -215,7 +226,7 @@ fn Materialize_Static_Application() -> Result<(), Box<dyn std::error::Error>> {
 			}
 		}
 
-		Link_Or_Copy(&std::fs::canonicalize(&NodeModules)?, &Dest)?;
+		Link_Or_Copy(&std::fs::canonicalize(Source)?, &Dest)?;
 	}
 
 	// Worker runtime under the frontend root: the page loads `/Worker.js`,

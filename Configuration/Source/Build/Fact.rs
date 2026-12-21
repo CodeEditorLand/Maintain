@@ -1,11 +1,11 @@
-//! # Build::Facts: read a fact table from the store or Rest's generated tree
+//! # Build::Fact: read a fact table from the store or Rest's generated tree
 //!
 //! ## Contract
 //!
 //! - `Read<T>(Store, Name, From_Store)`: when `Store` (`Knowledge.redb`)
 //!   exists, reads the rows through `From_Store` (the store reader); when the
 //!   store file is absent, reads
-//!   `<LandRoot>/Element/Rest/Generated/Facts/<Name>.json` (written by Rest's
+//!   `<LandRoot>/Element/Rest/Generated/Fact/<Name>.json` (written by Rest's
 //!   `Server::Fact` via `FactTable::Tree`, R17) into `Vec<T>`.
 //! - `MUST` return an empty row set when the generated file is missing.
 //! - The Land root is derived from the store path (`Target/Knowledge.redb` ->
@@ -29,7 +29,7 @@ pub fn Legacy() -> bool {
 
 /// Read a fact table from the store when the legacy store path is enabled and
 /// the store exists, else from Rest's generated
-/// `Element/Rest/Generated/Facts/<Name>.json` tree.
+/// `Element/Rest/Generated/Fact/<Name>.json` tree.
 ///
 /// # Errors
 ///
@@ -60,7 +60,7 @@ where
 	};
 
 	let Path =
-		Root.join("Element/Rest/Generated/Facts").join(format!("{Name}.json"));
+		Root.join("Element/Rest/Generated/Fact").join(format!("{Name}.json"));
 
 	match std::fs::read_to_string(&Path) {
 		Ok(Text) => {
