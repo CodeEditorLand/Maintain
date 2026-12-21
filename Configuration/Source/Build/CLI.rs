@@ -1091,6 +1091,10 @@ pub(crate) fn Execute(
 	// profile-ordered rule, so the build and its store step cannot disagree.
 	let StoreBinary = Constructive::Binary::Fn("store", &SeamCwd, !IsDebug);
 
+	// The compiler the Element scripts run: absolute, profile-ordered, so no
+	// script hardcodes `../../Target/debug/Rest`.
+	let RestBinary = Constructive::Binary::Fn("Rest", &SeamCwd, !IsDebug);
+
 	let SeamArgs:Vec<&str> =
 		MaintainArgs.iter().map(|Item| Item.as_str()).collect();
 
@@ -1109,6 +1113,8 @@ pub(crate) fn Execute(
 	SeamEnvironment.push(("MaintainBinary", MaintainBinary.as_str()));
 
 	SeamEnvironment.push(("StoreBinary", StoreBinary.as_str()));
+
+	SeamEnvironment.push(("RestBinary", RestBinary.as_str()));
 
 	let Code = Stream::Fn(
 		MaintainBinary.as_str(),
