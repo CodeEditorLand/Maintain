@@ -179,6 +179,23 @@ fn Fallback(Store:&Path) -> Result<usize, String> {
 /// by another process), a source is missing, or a parent directory or copy
 /// cannot be created or written.
 pub fn Fn(Store:&Path) -> Result<usize, String> {
+	// R17: with `Knowledge.redb` absent the declared placements are applied
+	// from the compiled-in defaults without opening or creating the store.
+	if !Store.is_file() {
+		let Rows = Store::Placement::Defaults();
+
+		let (Placed, _Touched) = Apply(&Rows)?;
+
+		println!(
+			"note: placement store absent ({}); {} placement(s) applied from \
+			 defaults",
+			Store.display(),
+			Placed
+		);
+
+		return Ok(Placed);
+	}
+
 	match Store::Family::Txn(Store, || {
 		let mut Rows = Store::Placement::Read(Store)?;
 

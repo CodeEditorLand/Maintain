@@ -80,37 +80,68 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 			}
 		})?;
 
-	let One = Retry(|| {
-		crate::Knowledge::Ask::One(Store, "Rest", "Tree")
-			.map_err(|Cause| Cause.to_string())
-	})?;
+	// R17: with `Knowledge.redb` absent there is no Rest/Tree publication to
+	// read or poll; the Sky build still runs and the publish step below is an
+	// explicit no-op with a note.
+	let Increment = match Store.is_file() {
+		true => {
+			let One = Retry(|| {
+				crate::Knowledge::Ask::One(Store, "Rest", "Tree")
+					.map_err(|Cause| Cause.to_string())
+			})?;
 
-	let Increment = One.Digest;
+			let Increment = One.Digest;
 
-	let Need = Store::Poll::Need { From:"Rest", Kind:"Tree", Variant:"" };
+			let Need =
+				Store::Poll::Need { From:"Rest", Kind:"Tree", Variant:"" };
 
-	let mut Readiness = Retry(|| Store::Poll::Fn(Store, &[Need.clone()]))?;
+			let mut Readiness =
+				Retry(|| Store::Poll::Fn(Store, &[Need.clone()]))?;
 
-	// A nested `rest` prepublishOnly in the same turbo run recompiles the Rest
-	// tree after `Rest Server` published it, so the recorded digest can lag the
-	// bytes on disk. Refresh the publication record from the recorded address
-	// (recomputing the digest over the current tree) and re-poll before
-	// refusing; a tree that is genuinely absent or invalid still refuses.
-	if !Readiness.Ready && !One.At.is_empty() {
-		let Refreshed = Retry(|| {
-			Store::Publish::Fn(Store, "Rest", "Tree", &One.At, &One.Variant)
-				.map(|_| ())
-		});
+			// A nested `rest` prepublishOnly in the same turbo run recompiles
+			// the Rest tree after `Rest Server` published it, so the recorded
+			// digest can lag the bytes on disk. Refresh the publication record
+			// from the recorded address (recomputing the digest over the
+			// current tree) and re-poll before refusing; a tree that is
+			// genuinely absent or invalid still refuses.
+			if !Readiness.Ready && !One.At.is_empty() {
+				let Refreshed = Retry(|| {
+					Store::Publish::Fn(
+						Store,
+						"Rest",
+						"Tree",
+						&One.At,
+						&One.Variant,
+					)
+					.map(|_| ())
+				});
 
-		if Refreshed.is_ok() {
-			Readiness = Retry(|| Store::Poll::Fn(Store, &[Need.clone()]))?;
-		}
-	}
+				if Refreshed.is_ok() {
+					Readiness =
+						Retry(|| Store::Poll::Fn(Store, &[Need.clone()]))?;
+				}
+			}
 
-	M!(Guard(
-		Readiness.Ready,
-		format!("Rest/Tree is not closed: {}", Readiness.Waiting.join(", "))
-	));
+			M!(Guard(
+				Readiness.Ready,
+				format!(
+					"Rest/Tree is not closed: {}",
+					Readiness.Waiting.join(", ")
+				)
+			));
+
+			Increment
+		},
+
+		false => {
+			println!(
+				"note: pages store absent ({}); Rest/Tree readiness not checked",
+				Store.display()
+			);
+
+			String::from("store-absent")
+		},
+	};
 
 	let Sky = LandRoot.join("Element").join("Sky");
 
@@ -143,6 +174,18 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 
 	if Code != 0 {
 		return Err(format!("Sky build exited {Code}"));
+	}
+
+	// R17: no store, no publication to record.
+	if !Store.is_file() {
+		println!(
+			"pages	store absent ({}); Sky/Pages not published",
+			Store.display()
+		);
+
+		return Ok(String::from(
+			"pages	store absent; Sky/Pages not published",
+		));
 	}
 
 	let At = Sky.join("Target");
