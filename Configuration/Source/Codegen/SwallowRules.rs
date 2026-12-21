@@ -81,7 +81,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	// R17: the store is legacy-only; without it the provider rows are derived
 	// from `Common::Route::Swallow`, the single declaration of the policy.
-	let Providers = match crate::Build::Facts::Legacy() && StorePath.is_file() {
+	let Providers = match crate::Build::Fact::Legacy() && StorePath.is_file() {
 		true => {
 			Store::Provider::Read(&StorePath).map_err(|Why| {
 				Enum::Manifest(format!(
