@@ -188,6 +188,38 @@ fn Materialize_Static_Application() -> Result<(), Box<dyn std::error::Error>> {
 		Link_Or_Copy(&Absolute, &Dest)?;
 	}
 
+	// Worker runtime under the frontend root: the page loads `/Worker.js`,
+	// `/Worker/CSS/Load.js`, `/Worker/Policy.js`, `/Worker/Register.js` and
+	// `/Telemetry/Bridge.js` from it (embedded via `frontendDist`, or served
+	// from Resources on the disk host).
+	let Worker = std::path::Path::new("../Worker/Target");
+
+	let WorkerLinks:[(&std::path::Path, &str); 3] = [
+		(&Worker.join("Worker.js"), "Worker.js"),
+		(&Worker.join("Worker"), "Worker"),
+		(&Worker.join("Telemetry"), "Telemetry"),
+	];
+
+	for (Source, Name) in WorkerLinks {
+		if !Source.exists() {
+			continue;
+		}
+
+		let Dest = Target.join(Name);
+
+		if let Ok(Metadata) = std::fs::symlink_metadata(&Dest) {
+			if Metadata.is_dir() && !Metadata.file_type().is_symlink() {
+				std::fs::remove_dir_all(&Dest)?;
+			} else {
+				std::fs::remove_file(&Dest)?;
+			}
+		}
+
+		let Absolute = std::fs::canonicalize(Source)?;
+
+		Link_Or_Copy(&Absolute, &Dest)?;
+	}
+
 	Ok(())
 }
 

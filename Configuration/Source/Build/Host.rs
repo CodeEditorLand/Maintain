@@ -208,7 +208,7 @@ fn Needed(
 		return Preset.Shell == "Electron";
 	}
 
-	if To == "Worker.js" {
+	if To == "Worker.js" || To == "Worker" || To == "Telemetry" {
 		return Preset.Shell == "Tauri"
 			&& Preset.Workbench != "Server"
 			&& Preset.Workbench != "None";
