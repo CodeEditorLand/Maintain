@@ -30,6 +30,8 @@
 //! - Refuses a `Rest/Tree` junction that is not closed after its producer runs
 //!   when the store exists (mechanism: `Result` from `Store::Junction::Close`);
 //!   without a store the producer runs directly.
+//! - `Relevant`: whether a key belongs to the build system, read from
+//!   `Common::Environment::Keys::Build`.
 //!
 //! ## Limits
 //!
@@ -39,6 +41,8 @@
 //!   absent.
 //! - Does not honour a non-default `Resolve` format; the format argument is
 //!   ignored and the printed resolution is fixed.
+//! - Does not own the build-key vocabulary; `Common::Environment::Keys` owns
+//!   it.
 //!
 //! Implementation detail: `Dispatch`, `Build`, `VariantBuild`, `Relevant`,
 //! `Web`, `Server`, `Prepare`, `TauriConfigOverride` and `Rest_Producer` are
@@ -733,27 +737,10 @@ fn Dir_Bytes(At:&std::path::Path) -> std::io::Result<u64> {
 
 /// Whether a variable belongs to the build system.
 fn Relevant(Key:&str) -> bool {
-	const Build_Keys:&[&str] = &[
-		"Bundle",
-		"CargoFeatures",
-		"Clean",
-		"CocoonEsbuildDefine",
-		"Compile",
-		"Debug",
-		"Dependency",
-		"BrowserProxy",
-		"NODE_ENV",
-		"NODE_VERSION",
-		"NODE_OPTIONS",
-		"RUST_LOG",
-		"AIR_LOG_JSON",
-		"AIR_LOG_FILE",
-		"Level",
-		"Name",
-		"Prefix",
-	];
-
-	crate::Configuration::Profile::CLI::Relevant(Key, &[Build_Keys])
+	crate::Configuration::Profile::CLI::Relevant(
+		Key,
+		&[Common::Environment::Keys::Build],
+	)
 }
 
 /// Whether a profile builds the node server product instead of the Tauri app.

@@ -27,6 +27,8 @@ mod Cfg;
 
 mod Agent;
 
+mod Constants;
+
 mod Environment;
 
 mod Model;
@@ -37,6 +39,7 @@ mod Tauri;
 
 use Cfg::EmitCfgFlags;
 use Agent::EmitAgentDirectories;
+use Constants::EmitConstants;
 use Environment::PrewarmEnvironment;
 use Model::{
 	EmitEditorModel,
@@ -195,6 +198,8 @@ fn Run(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
 	EmitCfgFlags(&mut Directives)?;
 
 	EmitAgentDirectories(&mut Directives)?;
+
+	EmitConstants(&mut Directives)?;
 
 	SettleExpandedRegistries(&mut Directives)?;
 

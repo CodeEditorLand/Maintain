@@ -21,6 +21,15 @@
 //!   `Minimal` R31, `Remote` R12, `Server` R2, `ServerBrowser` R1, `ServerNode`
 //!   R33, `Sidecar` R3, `Sky` R25, `Static` R4, `Worker` R10, `WorkerBrowser`
 //!   R22).
+//! - `Shells`/`Presets`/`Route_Of(Shell)`: the single Sky shell list (the ten
+//!   `Source/Shell/RouteShell.ts` `ShellTable` variants), the Wind route preset
+//!   names and the shell -> representative Wind route id mapping
+//!   (`ShellTable[Variant].RouteID`). Authored here rather than derived: the
+//!   shell table lives in Sky's TypeScript and Wind's `RoutePresets` carries
+//!   presets Mountain's `PRESETS` omits (`Legacy`, `Offline`), so neither can
+//!   be read from the Route record; candidate Rest facts from
+//!   `Sky/Source/Shell/RouteShell.ts` and `Wind/Source/Configuration/Route.ts`.
+//!   `Build::Variant` re-exposes these names and declares none of its own.
 //! - Bundled profiles (`*-bundled`) carry `Boot=true` and the pack of their
 //!   layout (`electron`/`browser`/`workbench`); `debug-bundled-all` carries all
 //!   four packs.
@@ -304,7 +313,7 @@ pub fn Tables(LandRoot:&Path) -> Type<Tables> {
 		))
 	})?;
 
-	let Presets:Vec<Preset> =
+	let Preset_Rows:Vec<Preset> =
 		Entries(&Strip_Comments(&Block(&Source, "PRESETS")?))
 			.into_iter()
 			.map(|Entry| {
@@ -374,7 +383,60 @@ pub fn Tables(LandRoot:&Path) -> Type<Tables> {
 			})
 			.collect::<Result<Vec<_>, _>>()?;
 
-	Ok(Tables { Presets, Profiles, Overlays })
+	Ok(Tables { Presets:Preset_Rows, Profiles, Overlays })
+}
+
+/// The ten shell variants declared by Sky's `Source/Shell/RouteShell.ts`
+/// `ShellTable` (the mapping onto Wind's single Route manifest).
+pub const Shells:&[&str] = &[
+	"Browser",
+	"BrowserProxy",
+	"Electron",
+	"Mountain",
+	"Node",
+	"Bundled/Browser",
+	"Bundled/Electron",
+	"Bundled/Sessions",
+	"Bundled/Workbench",
+	"Mountain/WebviewHost",
+];
+
+/// Wind route presets (the `LandRoute` names other than `R1`..`R43`).
+///
+/// Authored from Wind's `RoutePresets` (`Wind/Source/Configuration/Route.ts`),
+/// not derived from Mountain's `PRESETS`: the record omits `Legacy` and
+/// `Offline` and uses Mountain's own vocabulary.
+pub const Presets:&[&str] = &[
+	"Server", "Static", "Sidecar", "Bundled", "IPC", "Remote", "Legacy",
+	"Embedded", "Minimal", "Headless", "Worker", "Offline",
+];
+
+/// The representative Wind route id of a shell variant
+/// (`RouteShell.ShellTable[Variant].RouteID`).
+pub fn Route_Of(Shell:&str) -> &'static str {
+	match Shell {
+		"Browser" => "R1",
+
+		"BrowserProxy" => "R8",
+
+		"Electron" => "R7",
+
+		"Mountain" => "R3",
+
+		"Node" => "R33",
+
+		"Bundled/Browser" => "R40",
+
+		"Bundled/Electron" => "R7",
+
+		"Bundled/Sessions" => "R40",
+
+		"Bundled/Workbench" => "R30",
+
+		"Mountain/WebviewHost" => "R35",
+
+		_ => "R3",
+	}
 }
 
 /// The representative Wind route id for a Mountain preset.

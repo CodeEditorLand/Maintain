@@ -242,6 +242,10 @@ name = "Repository"
 path = "Test/Repository/Save.rs"
 
 [[test]]
+name = "Agent"
+path = "Test/Build/Agent.rs"
+
+[[test]]
 name = "Route"
 path = "Test/Build/Route.rs"
 

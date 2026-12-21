@@ -7,10 +7,11 @@
 //!   expression), maps it to its shell page, workbench entry, workbench flags
 //!   and `.env.Land.*` flavor overlays, rejects mutually exclusive overlays,
 //!   and resolves the tier table and flavor digest before any build starts.
-//! - `MUST` accept exactly the ten shell names declared by Sky's
-//!   `Source/Shell/RouteShell.ts` `ShellTable` (the mapping onto Wind's single
-//!   Route manifest); `Route_Of(Shell)` returns that shell's representative
-//!   Wind route id and `Apply_Shell` writes `LandRoute` alongside the canonical
+//! - `MUST` accept exactly the ten shell names owned by `Build::Route::Shells`
+//!   (Sky's `Source/Shell/RouteShell.ts` `ShellTable`, mapped onto Wind's
+//!   single Route manifest); `Shells`, `Presets` and `Route_Of(Shell)` are the
+//!   single tables owned by `Build::Route` and only re-exposed here, and
+//!   `Apply_Shell` writes `LandRoute` alongside the canonical
 //!   `Variant`/`Pack`/`Boot`/flags.
 //! - `Route_Env(Name) -> Result<Vec<(&'static str, String)>, String>`: resolves
 //!   a `Pages --Variant` value to the Route record env for Sky's astro build: a
@@ -36,53 +37,16 @@ use bbtree::unsync::BBTreeMap;
 use crate::Runtime::Error::{Enum, Result::Type};
 
 /// The ten shell variants declared by Sky's `Source/Shell/RouteShell.ts`
-/// `ShellTable`.
-pub const Shells:&[&str] = &[
-	"Browser",
-	"BrowserProxy",
-	"Electron",
-	"Mountain",
-	"Node",
-	"Bundled/Browser",
-	"Bundled/Electron",
-	"Bundled/Sessions",
-	"Bundled/Workbench",
-	"Mountain/WebviewHost",
-];
+/// `ShellTable`; owned by `Build::Route`.
+pub const Shells:&[&str] = super::Route::Shells;
 
-/// Wind route presets (the `LandRoute` names other than `R1`..`R43`).
-pub const Presets:&[&str] = &[
-	"Server", "Static", "Sidecar", "Bundled", "IPC", "Remote", "Legacy",
-	"Embedded", "Minimal", "Headless", "Worker", "Offline",
-];
+/// Wind route presets (the `LandRoute` names other than `R1`..`R43`); owned by
+/// `Build::Route`.
+pub const Presets:&[&str] = super::Route::Presets;
 
 /// The representative Wind route id of a shell variant
-/// (`RouteShell.ShellTable`).
-pub fn Route_Of(Shell:&str) -> &'static str {
-	match Shell {
-		"Browser" => "R1",
-
-		"BrowserProxy" => "R8",
-
-		"Electron" => "R7",
-
-		"Mountain" => "R3",
-
-		"Node" => "R33",
-
-		"Bundled/Browser" => "R40",
-
-		"Bundled/Electron" => "R7",
-
-		"Bundled/Sessions" => "R40",
-
-		"Bundled/Workbench" => "R30",
-
-		"Mountain/WebviewHost" => "R35",
-
-		_ => "R3",
-	}
-}
+/// (`RouteShell.ShellTable`); owned by `Build::Route`.
+pub fn Route_Of(Shell:&str) -> &'static str { super::Route::Route_Of(Shell) }
 
 /// Canonicalise a Wind route id (`R1`..`R43`) or preset name; `None` when it is
 /// neither.

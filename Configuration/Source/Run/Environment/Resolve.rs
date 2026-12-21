@@ -9,13 +9,16 @@
 //! - `MUST` let later layers overwrite earlier ones: overrides beat the
 //!   profile, the profile beats the shell, and the shell beats the template
 //!   defaults.
-//! - `ShellVariables`: the shell variable names the build system owns; the
-//!   workbench flags come from `Workbench::Names`.
+//! - `ShellVariables`: the shell variable names the build system owns, read
+//!   from `Common::Environment::Keys::Shell`; the workbench flags come from
+//!   `Workbench::Names`.
 //!
 //! ## Limits
 //!
 //! - Never returns `Err`; the `Type` signature matches the other run steps.
 //! - Does not validate the merged environment.
+//! - Does not own the shell-key vocabulary; `Common::Environment::Keys` owns
+//!   it.
 //!
 //! Implementation detail: `ApplyTemplateDefaults` and `MergeShellEnvironment`
 //! are the two private layers `Fn` applies, and no other definition calls them.
@@ -90,24 +93,7 @@ fn ApplyTemplateDefaults(Environment:&mut HashMap<String, String>) {
 /// The shell variables the build system owns, read by every run-side
 /// consumer from this one list; the workbench flags come from the workbench
 /// registry.
-pub const ShellVariables:&[&str] = &[
-	"Bundle",
-	"Clean",
-	"Compile",
-	"Debug",
-	"Dependency",
-	"BrowserProxy",
-	"NODE_ENV",
-	"NODE_VERSION",
-	"NODE_OPTIONS",
-	"RUST_LOG",
-	"AIR_LOG_JSON",
-	"AIR_LOG_FILE",
-	"Level",
-	"HOT_RELOAD",
-	"WATCH",
-	"LIVE_RELOAD_PORT",
-];
+pub const ShellVariables:&[&str] = Common::Environment::Keys::Shell;
 
 /// Merge the shell variables the build system owns, the second layer.
 fn MergeShellEnvironment(Environment:&mut HashMap<String, String>) {

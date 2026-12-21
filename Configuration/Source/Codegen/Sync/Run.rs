@@ -11,7 +11,8 @@
 //!   `Table::Write`).
 //! - `MUST` keep the printed class order `sync-handlers`, `sync-channels`,
 //!   `sync-sky-events`, `sync-channel-mirror`, `sync-channel-route`,
-//!   `sync-defines`, `sync-channel-stub` (mechanism: the `Show::Fn` order).
+//!   `sync-defines`, `sync-channel-stub`, `sync-discard-vocabulary`
+//!   (mechanism: the `Show::Fn` order).
 //! - `MUST` print the channel warnings after the artefact lines (mechanism:
 //!   `SkyChannel::Warn` after the `Show::Fn` calls).
 //! - `MUST NOT` write when `DryRun` is true (mechanism: `match DryRun`).
@@ -36,6 +37,7 @@ use super::{
 	Artefact,
 	Channel,
 	Define,
+	Discard,
 	Handler,
 	Route,
 	SkyChannel,
@@ -66,6 +68,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let DefinePlan = Define::Fn(LandRoot)?;
 
+	let DiscardPlan = Discard::Fn(LandRoot)?;
+
 	let StubPlan = Stub::Fn(LandRoot)?;
 
 	let HandlerEmit = Changed(&HandlerPlan)?;
@@ -79,6 +83,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let RouteEmit = Changed(&RoutePlan)?;
 
 	let DefineEmit = Changed(&DefinePlan)?;
+
+	let DiscardEmit = Changed(&DiscardPlan)?;
 
 	let StubEmit = Changed(&StubPlan)?;
 
@@ -98,6 +104,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 			Write(&DefinePlan)?;
 
+			Write(&DiscardPlan)?;
+
 			Write(&StubPlan)?;
 		},
 	}
@@ -116,6 +124,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let StubChanged = Show::Fn("sync-channel-stub", &[StubEmit]);
 
+	let DiscardChanged =
+		Show::Fn("sync-discard-vocabulary", &[DiscardEmit]);
+
 	SkyChannel::Warn(&SkyChannelOutput.Channels);
 
 	Ok(HandlerChanged
@@ -124,7 +135,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		|| ChannelMirrorChanged
 		|| RouteChanged
 		|| DefineChanged
-		|| StubChanged)
+		|| StubChanged
+		|| DiscardChanged)
 }
 
 /// Compare one rendered artefact against the bytes on disk.

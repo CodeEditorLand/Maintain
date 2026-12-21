@@ -4,9 +4,9 @@
 //!
 //! - `Fn() -> BBTreeMap<String, String>`: reads the first existing of
 //!   `.env.Land` and `.env.Land.Sample`, skips blank and `#` lines and drops
-//!   `CargoFeatures`, `CocoonEsbuildDefine` and `NODE_ENV`, then supplements
-//!   `Trace`, `Record`, `Inspect` and `Disable` from the process environment
-//!   when absent.
+//!   the keys in `Common::Environment::Keys::PlistSkip` (`CargoFeatures`,
+//!   `CocoonEsbuildDefine`, `NODE_ENV`), then supplements `Trace`, `Record`,
+//!   `Inspect` and `Disable` from the process environment when absent.
 //! - `MUST` the first file that exists be the only file read.
 //! - `MUST` a key already supplied by the file keep the file's value.
 //!
@@ -18,6 +18,8 @@
 //!   outer quotes.
 //! - Does not report a missing file; it returns the switches the process
 //!   environment supplies.
+//! - Does not own the skipped-key vocabulary; `Common::Environment::Keys` owns
+//!   it.
 //!
 //! Implementation detail: `LandTraceEnvironmentVariable`,
 //! `LandRecordEnvironmentVariable`, `LandInspectEnvironmentVariable`
@@ -48,7 +50,7 @@ pub fn Fn() -> BBTreeMap<String, String> {
 	let mut EnvironmentVariables = BBTreeMap::new();
 
 	// Build-time keys that must not leak into the bundle.
-	let SkipKeys = ["CargoFeatures", "CocoonEsbuildDefine", "NODE_ENV"];
+	let SkipKeys = Common::Environment::Keys::PlistSkip;
 
 	// Primary source: the `.env.Land` file at the repository root.
 	for Source in [".env.Land", ".env.Land.Sample"] {

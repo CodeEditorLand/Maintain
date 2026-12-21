@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares the artefact children `Channel`, `Define`,
-//!   `Handler`, `Route`, `SkyChannel`, `SkyEvent` and `Stub`, the shared
-//!   helpers `Mirror`, `Read`, `Relative` and `Walk`, and the one entry point
-//!   `Run`; owns no generator itself.
+//!   `Discard`, `Handler`, `Route`, `SkyChannel`, `SkyEvent` and `Stub`, the
+//!   shared helpers `Mirror`, `Read`, `Relative` and `Walk`, and the one entry
+//!   point `Run`; owns no generator itself.
 //! - `Artefact`: one rendered file before the write decision, its `Path` and
 //!   `Text`.
 //! - `MUST` every fact come from a `Derive` module and every render pass go
@@ -21,7 +21,7 @@
 //! - Does not choose consumer destinations; each child names the path it writes
 //!   so the migration to consumer-local projections can move one at a time.
 //!
-//! Because: the seven mirrors share one operation (`Maintain Codegen Sync`)
+//! Because: the eight mirrors share one operation (`Maintain Codegen Sync`)
 //! and one producer stamp, and the legacy verb must stay a thin renderer over
 //! typed facts until the per-artefact verbs and consumer-local destinations
 //! land.
@@ -31,6 +31,8 @@
 pub mod Channel;
 
 pub mod Define;
+
+pub mod Discard;
 
 pub mod Handler;
 
