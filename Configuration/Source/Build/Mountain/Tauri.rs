@@ -16,8 +16,9 @@
 //!   Rest tree is missing `out/vs` (names the Rest server producer).
 //! - `Ensure_Extensions_Manifest()`: panics when no Tauri `Host_Entry` places
 //!   `extensions.manifest.json` or when that file is missing.
-//! - `MUST` derive the host adapter (`Tauri` for `FileSystem`, `Tauri-Embed`
-//!   for `Embedded`) and resource placements from the compiled-in `Store::Host`
+//! - `MUST` derive the host adapter (`Tauri-Server` for `Product=Server`,
+//!   `Tauri` for `FileSystem`, `Tauri-Embed` for `Embedded`) and resource
+//!   placements from `Build::Host::Resolve` over the compiled-in `Store::Host`
 //!   / `Store::Host_Entry` defaults; the old `Knowledge.redb` read is retired
 //!   (Store inference no longer supplies host rows).
 //! - `MUST` watch `Cargo.toml`, `tauri.conf.json` and `tauri.conf.json5` as
@@ -84,70 +85,21 @@ pub(super) fn Configure_Tauri(
 		None => {},
 	}
 
-	// -------------------------------------------------------------------
-	// TierSchemeAssets gate: mutate tauri.conf.json so that the right
-	// frontendDist + bundle.resources are active at build time.
-	//
-	//  Embedded   → frontendDist: "../Sky/Target"
-	//               resources: original small list (only Cocoon-needed
-	//               files; everything else baked into the binary via
-	//               EmbeddedAssets / asset_resolver).
-	//
-	//  FileSystem → frontendDist: "../Sky/Target" (kept, never null: null gave
-	// a               blank window with "asset not found: index.html")
-	//               resources: full disk layout (vs/, _astro/, etc.)
-	//               so Contents/Resources/ holds the complete tree and
-	//               the localhost plugin / vscode-file scheme serve
-	//               from disk via the static_root fallback.
-	// -------------------------------------------------------------------
-	// Priority: process env → .env.Land file → default "Embedded".
-	// Reading the file directly guards against a stale shell env (e.g.
-	// the previous tier was exported but .env.Land was since updated).
-	// This matches the logic in PropagateTierGating which also walks up
-	// from CARGO_MANIFEST_DIR to find the env file.
-	let TierSchemeAssets = Environment
-		.get("TierSchemeAssets")
-		.cloned()
-		.unwrap_or_else(|| "Embedded".into());
+	// The host adapter, frontendDist and resource map come from the one
+	// resolver (`Build::Host::Resolve`): the CLI `--config` override and this
+	// rewrite read the same host facts and cannot disagree. The host rows are
+	// the compiled-in `Store::Host` / `Store::Host::Entry` defaults; the old
+	// `Knowledge.redb` read is retired.
+	let BinaryName = Compositional::Environment::Binary_Name(
+		std::path::Path::new("Cargo.toml"),
+	)
+	.unwrap_or_else(|| String::from("Mountain"));
 
-	// The host adapter selected by the tier scheme owns the frontendDist and
-	// the resource placements. These are compiled-in host facts; the old
-	// `Knowledge.redb` read is retired (Store inference no longer supplies
-	// host rows). The `Server` product selects `Tauri-Server`: its host row
-	// carries a URL `FrontendDist` (the window loads the node server URL, so
-	// nothing is embedded) and its entries place the server tree.
-	let Product = Environment.get("Product").cloned().unwrap_or_default();
+	let WorkbenchRoute = crate::Build::Host::Workbench_Route(&BinaryName);
 
-	let Host_Id = match Product == "Server" {
-		true => "Tauri-Server",
+	let Resolution = crate::Build::Host::Resolve(Environment, &WorkbenchRoute)?;
 
-		false => {
-			match TierSchemeAssets == "FileSystem" {
-				true => "Tauri",
-
-				false => "Tauri-Embed",
-			}
-		},
-	};
-
-	let Hosts = Store::Host::Defaults();
-
-	let Host_Row = Hosts.iter().find(|Each| Each.Id == Host_Id);
-
-	let Entries = Store::Host::Entry::Defaults();
-
-	// Patch build.frontendDist from the host row (empty -> ../Sky/Target).
-	//
-	// The FileSystem host row leaves `FrontendDist` empty, which used to write
-	// `null`: Tauri then had no asset resolver root and the window came up
-	// blank (`asset not found: index.html`). Serve the Sky pages from the Sky
-	// target in both tier schemes; the disk resource map below still copies the
-	// full tree for the localhost plugin / vscode-file scheme.
-	let FrontendDist = match Host_Row.map(|Each| Each.FrontendDist.as_str()) {
-		Some(Dist) if !Dist.is_empty() => Value::String(Dist.to_string()),
-
-		_ => Value::String(String::from("../Sky/Target")),
-	};
+	let FrontendDist = Value::String(Resolution.FrontendDist.clone());
 
 	match Tauri.get_mut("build") {
 		Some(Build) => {
@@ -166,56 +118,10 @@ pub(super) fn Configure_Tauri(
 	// Patch bundle.resources
 	match Tauri.get_mut("bundle") {
 		Some(Bundle) => {
-			// A resource destination named exactly like the executable
-			// collides with the binary in `target/<profile>/` because
-			// `tauri_build::build()` copies every resource there before
-			// cargo links. Derive the collision from the manifest's own
-			// binary name and route the resource beside it instead of
-			// hardcoding a debug-only exception.
-			let BinaryName = Compositional::Environment::Binary_Name(
-				std::path::Path::new("Cargo.toml"),
-			)
-			.unwrap_or_else(|| String::from("Mountain"));
-
-			let WorkbenchRoute = match BinaryName.as_str() {
-				"Mountain" => String::from("MountainRoute"),
-
-				_ => BinaryName.clone(),
-			};
-
-			// The resource surface is assembled from the host's `Host_Entry`
-			// rows (Mode `Disk` only: the embedded tier bakes the rest into
-			// the binary). Each placement is one row; a variant that does not
-			// emit a shell never names it, and a file nothing generates is
-			// never claimed.
-			let Variant = M!(std::env::var("Variant") |> Default);
-
 			let mut Resources = serde_json::Map::new();
 
-			for Entry in &Entries {
-				if Entry.Host != Host_Id || Entry.Mode != "Disk" {
-					continue;
-				}
-
-				// A named variant places only its own Sky/Target entry.
-				if !Variant.is_empty()
-					&& matches!(
-						Entry.To.as_str(),
-						"Favicon" | "Isolation" | "Manifest.json"
-					)
-					&& Entry.To != Variant
-				{
-					continue;
-				}
-
-				// The workbench route follows the manifest's binary name.
-				let To = match Entry.To.strip_prefix("MountainRoute/") {
-					Some(Rest) => format!("{WorkbenchRoute}/{Rest}"),
-
-					None => Entry.To.clone(),
-				};
-
-				Resources.insert(Resource_Key(&Entry.From), Value::String(To));
+			for (Key, To) in &Resolution.Resources {
+				Resources.insert(Key.clone(), Value::String(To.clone()));
 			}
 
 			let Resources = Value::Object(Resources);
@@ -379,23 +285,6 @@ fn Link_Or_Copy(
 	Copy_Tree(Source, Dest)
 }
 
-/// The tauri resource key of a repo-relative source address: Tauri resolves
-/// resource keys relative to `Element/Mountain`, where `tauri.conf.json`
-/// lives.
-fn Resource_Key(From:&str) -> String {
-	match From.strip_prefix("Element/Mountain/") {
-		Some(Rest) => Rest.to_string(),
-
-		None => {
-			match From.strip_prefix("Element/") {
-				Some(Rest) => format!("../{Rest}"),
-
-				None => From.to_string(),
-			}
-		},
-	}
-}
-
 /// Refuse a missing `extensions.manifest.json` before `tauri_build::build()`
 /// validates resource paths.
 ///
@@ -425,7 +314,8 @@ pub(super) fn Ensure_Extensions_Manifest() {
 		}
 	));
 
-	let Manifest = std::path::PathBuf::from(Resource_Key(&Entry.From));
+	let Manifest =
+		std::path::PathBuf::from(crate::Build::Host::Resource_Key(&Entry.From));
 
 	if !Manifest.exists() {
 		panic!(

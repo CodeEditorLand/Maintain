@@ -29,6 +29,8 @@ pub mod Facts;
 
 pub mod Export;
 
+pub mod Host;
+
 pub mod Infer;
 
 /// One real build per store.

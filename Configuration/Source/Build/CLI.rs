@@ -218,13 +218,19 @@ fn Dispatch(
 				"  ",
 				"    ",
 				true,
-			)
+			)?;
+
+			Route_Profiles(Config)
 		},
 
 		Verb::ShowProfile { Profile } => {
-			crate::Configuration::Profile::CLI::Show(
+			match crate::Configuration::Profile::CLI::Show(
 				Profile, Config, "  ", true, true,
-			)
+			) {
+				Ok(()) => Ok(()),
+
+				Err(Cause) => Route_Show(Profile, &Cause),
+			}
 		},
 
 		Verb::ValidateProfile { Profile } => {
@@ -960,6 +966,13 @@ pub(crate) fn Execute(
 			let Override = TauriConfigOverride(EnvironmentVariables)
 				.map_err(|Cause| Enum::Refused(Cause))?;
 
+			// `--config` deep-merges with the file, so a resource map left
+			// by a previous variant would survive the merge and ship beside
+			// this variant's tree. Write the resolved shape into the file
+			// first, then pass the same shape as the override.
+			Apply_Tauri_Config(EnvironmentVariables)
+				.map_err(|Cause| Enum::Refused(Cause))?;
+
 			MaintainArgs.push("--config".to_string());
 
 			MaintainArgs.push(Override);
@@ -1087,86 +1100,155 @@ fn TauriConfigOverride(
 		|> Or_Else(|| M!(Resolved |> Key("TierSchemeAssets") |> Clone))
 		|> Or(String::from("Embedded")));
 
-	let Disk = TierSchemeAssets == "FileSystem";
-
 	let Variant = M!(Environment
 		|> Key("Variant")
 		|> Clone
 		|> Or_Else(|| M!(Resolved |> Key("Variant") |> Clone))
 		|> Default);
 
-	let Host = match M!(Environment
+	let Product = M!(Environment
 		|> Key("Product")
-		|> Map(|Each| Each.as_str())
-		|> Default)
-		== "Server"
-	{
-		true => "Tauri-Server",
+		|> Clone
+		|> Or_Else(|| M!(Resolved |> Key("Product") |> Clone))
+		|> Default);
 
-		false => {
-			match Disk {
-				true => "Tauri",
+	let mut Merged:bbtree::unsync::BBTreeMap<String, String> = Default::default();
 
-				false => "Tauri-Embed",
-			}
-		},
-	};
+	let _ = Merged.insert(String::from("TierSchemeAssets"), TierSchemeAssets);
 
-	let Hosts = Store::Host::Defaults();
+	let _ = Merged.insert(String::from("Variant"), Variant);
 
-	let HostRow =
-		Hosts.into_iter().find(|Each| Each.Id == Host).ok_or_else(|| {
-			format!("TauriConfigOverride: no Host row `{Host}` in Store::Host")
-		})?;
+	let _ = Merged.insert(String::from("Product"), Product);
+
+	let BinaryName = Compositional::Environment::Binary_Name(
+		&Cwd.join("Element/Mountain/Cargo.toml"),
+	)
+	.unwrap_or_else(|| String::from("Mountain"));
+
+	let WorkbenchRoute = crate::Build::Host::Workbench_Route(&BinaryName);
+
+	let Resolution = crate::Build::Host::Resolve(&Merged, &WorkbenchRoute)
+		.map_err(|Cause| format!("TauriConfigOverride: {Cause}"))?;
 
 	let mut Resources = serde_json::Map::new();
 
-	for Entry in Store::Host::Entry::Defaults() {
-		if Entry.Host != Host || Entry.Mode != "Disk" {
-			continue;
-		}
-
-		// A named variant places only its own Sky/Target entry.
-		if !Variant.is_empty()
-			&& matches!(
-				Entry.To.as_str(),
-				"Favicon" | "Isolation" | "Manifest.json"
-			)
-			&& Entry.To != Variant
-		{
-			continue;
-		}
-
-		// Tauri resolves resource keys relative to `Element/Mountain`, where
-		// `tauri.conf.json` lives; the record holds the repo-relative address.
-		let Key = match Entry.From.strip_prefix("Element/Mountain/") {
-			Some(Rest) => Rest.to_string(),
-
-			None => {
-				match Entry.From.strip_prefix("Element/") {
-					Some(Rest) => format!("../{}", Rest),
-
-					None => Entry.From.clone(),
-				}
-			},
-		};
-
-		Resources.insert(Key, serde_json::Value::String(Entry.To));
+	for (Key, To) in Resolution.Resources {
+		Resources.insert(Key, serde_json::Value::String(To));
 	}
 
-	// The FileSystem host row leaves `FrontendDist` empty; never pass `null`
-	// (Tauri then serves no index.html and the window is blank): keep the Sky
-	// target as the asset resolver root for both tier schemes.
-	let FrontendDist = match HostRow.FrontendDist.is_empty() {
-		true => serde_json::Value::String(String::from("../Sky/Target")),
-
-		false => serde_json::Value::String(HostRow.FrontendDist),
-	};
-
 	let Config = serde_json::json!({
-		"build": { "frontendDist": FrontendDist },
+		"build": { "frontendDist": Resolution.FrontendDist },
 		"bundle": { "resources": serde_json::Value::Object(Resources) },
 	});
 
 	Ok(Config.to_string())
+}
+
+/// Write the resolved host shape (`build.frontendDist`, `bundle.resources`)
+/// into `Element/Mountain/tauri.conf.json` before the Tauri CLI reads it.
+///
+/// `--config` deep-merges with the file, so a resource map left by a previous
+/// variant would otherwise survive the merge and ship beside this variant's
+/// tree.
+fn Apply_Tauri_Config(Environment:&HashMap<String, String>) -> Result<(), String> {
+	let Cwd = std::env::current_dir()
+		.map_err(|Cause| format!("TauriConfig: no working directory: {Cause}"))?;
+
+	let File = Cwd.join("Element/Mountain/tauri.conf.json");
+
+	let Content = std::fs::read_to_string(&File)
+		.map_err(|Cause| format!("TauriConfig: read {}: {Cause}", File.display()))?;
+
+	let mut Value:serde_json::Value = serde_json::from_str(&Content)
+		.map_err(|Cause| format!("TauriConfig: parse {}: {Cause}", File.display()))?;
+
+	let Override:serde_json::Value =
+		serde_json::from_str(&TauriConfigOverride(Environment)?)
+			.map_err(|Cause| format!("TauriConfig: override: {Cause}"))?;
+
+	for Section in ["build", "bundle"] {
+		let (Some(Target), Some(Source)) = (
+			Value.get_mut(Section).and_then(|Each| Each.as_object_mut()),
+			Override.get(Section).and_then(|Each| Each.as_object()),
+		) else {
+			continue;
+		};
+
+		for (Key, Val) in Source {
+			Target.insert(Key.clone(), Val.clone());
+		}
+	}
+
+	let Rendered = Tabular::JSON::Tabbed(&Value)
+		.map_err(|Cause| format!("TauriConfig: render: {Cause}"))?;
+
+	if std::fs::read_to_string(&File).ok().as_deref() != Some(Rendered.as_str()) {
+		std::fs::write(&File, Rendered)
+			.map_err(|Cause| format!("TauriConfig: write {}: {Cause}", File.display()))?;
+	}
+
+	Ok(())
+}
+
+/// List the route profiles the single Route record declares and the
+/// configuration does not name (`debug-server`, `production-server`, ...).
+fn Route_Profiles(Config:&Configuration::Struct) -> Type<()> {
+	let LandRoot = crate::Runtime::Root::Fn()?;
+
+	let Rows = crate::Build::Route::All_Profiles(&LandRoot)?;
+
+	let Extra:Vec<_> = Rows
+		.iter()
+		.filter(|Each| !Config.Profiles.contains_key(&Each.Profile))
+		.collect();
+
+	if Extra.is_empty() {
+		return Ok(());
+	}
+
+	println!(
+		"\nRoute Profiles (single Route record, not in .vscode/land-config.json):"
+	);
+
+	println!();
+
+	for Row in Extra {
+		println!(
+			"  {:<24} - preset {} (route {}, variant {})",
+			Row.Profile, Row.Preset, Row.LandRoute, Row.Variant
+		);
+	}
+
+	Ok(())
+}
+
+/// Show a route profile the configuration does not declare: its preset row and
+/// the env pairs the build receives.
+fn Route_Show(Name:&str, Cause:&Enum) -> Type<()> {
+	let LandRoot = crate::Runtime::Root::Fn()?;
+
+	let Some(Row) = crate::Build::Route::For_Profile(&LandRoot, Name)? else {
+		return Err(Enum::Refused(Cause.to_string()));
+	};
+
+	println!("\nProfile:: {}", Name.green());
+
+	println!("{}\n", "=".repeat(50));
+
+	println!(
+		"Description: Route profile for preset {} (single Route record)",
+		Row.Preset
+	);
+
+	println!("\nRoute:");
+
+	println!("  {}", crate::Build::Route::Summary(&Row));
+
+	println!("\nEnvironment:");
+
+	for (Key, Value) in crate::Build::Route::Env_Pairs(&Row) {
+		println!("  {Key} = {Value}");
+	}
+
+	Ok(())
 }
