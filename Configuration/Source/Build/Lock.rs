@@ -1,9 +1,9 @@
-//! # Build::Lock: one real build per store
+//! # Build::Lock: one real build per tree
 //!
 //! ## Contract
 //!
 //! - `Fn(<LandRoot>) -> Result<Guard, Enum>`: opens
-//!   `<LandRoot>/Target/Knowledge.build.lock`, takes an exclusive advisory lock
+//!   `<LandRoot>/Target/Build.lock`, takes an exclusive advisory lock
 //!   on it (`File::try_lock`) and writes the current pid into the file.
 //! - Refuses when another live build holds the lock: the refusal names the owner
 //!   pid read from the file and the lock path (mechanism:
@@ -12,6 +12,8 @@
 //!   by the kernel when the owning process exits (including SIGTERM/SIGKILL), so
 //!   a lock file left behind by a killed build is taken over automatically - the
 //!   file is rewritten with the new pid - and no manual removal is needed.
+//! - **R17**: the lock lives at `Target/Build.lock`, not keyed to
+//!   `Knowledge.redb`; the build path's lock does not depend on the store.
 //! - `Guard` keeps the file open for the build's lifetime and removes the lock
 //!   file on drop; the kernel releases the lock when the file closes.
 //!
@@ -53,7 +55,7 @@ impl Drop for Guard {
 pub fn Fn(LandRoot:&Path) -> Result<Guard, Enum> {
 	let Target = LandRoot.join("Target");
 
-	let Lock = Target.join("Knowledge.build.lock");
+	let Lock = Target.join("Build.lock");
 
 	let mut File = OpenOptions::new()
 		.read(true)
@@ -165,7 +167,7 @@ mod Test {
 		// A killed build leaves the file behind with its pid, but no live
 		// process holds the advisory lock.
 		let _ = std::fs::write(
-			Root.join("Target/Knowledge.build.lock"),
+			Root.join("Target/Build.lock"),
 			"999999\n",
 		);
 
@@ -178,7 +180,7 @@ mod Test {
 		);
 
 		let Text =
-			std::fs::read_to_string(Root.join("Target/Knowledge.build.lock"))
+			std::fs::read_to_string(Root.join("Target/Build.lock"))
 				.unwrap();
 
 		assert_eq!(Text.trim(), std::process::id().to_string());
