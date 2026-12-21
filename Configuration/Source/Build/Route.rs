@@ -15,7 +15,7 @@
 //!   `.env.Land.*` overlay to its implied preset row (`Bundled` -> Bundled) or
 //!   a tier-only row (`Preset: None`) - every overlay is preserved.
 //! - `Env_Pairs(&Route_Row)` returns the env the build receives: `LandRoute`,
-//!   `Variant`, `Pack`, `Boot`, `Product`.
+//!   `LandPreset`, `Variant`, `Pack`, `Boot`, `Product`.
 //! - `Preset_Wind_Route(Preset)` maps Mountain's 15 presets to Wind route ids
 //!   (`Bundled` R39, `Electron` R7, `Embedded` R30, `Headless` R33, `Ipc` R5,
 //!   `Minimal` R31, `Remote` R12, `Server` R2, `ServerBrowser` R1, `ServerNode`
@@ -703,9 +703,15 @@ pub fn All_Overlays(LandRoot:&Path) -> Type<Vec<Overlay_Row>> {
 }
 
 /// The env pairs a Route/Variant row contributes to the build.
+///
+/// `LandPreset` names the preset in Mountain's own vocabulary (`Server`,
+/// `Sidecar`, ...) while `LandRoute` carries the Wind route id (`R2`, `R3`);
+/// Mountain's build bakes the preset into its default route so the packaged
+/// app opens the route it was built for.
 pub fn Env_Pairs(Row:&Route_Row) -> Vec<(&'static str, String)> {
 	vec![
 		("LandRoute", Row.LandRoute.clone()),
+		("LandPreset", Row.Preset.clone()),
 		("Variant", Row.Variant.clone()),
 		("Pack", Row.Pack.clone()),
 		(

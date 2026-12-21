@@ -1814,7 +1814,9 @@ pub(crate) fn Execute(
 /// The tier-dependent Tauri configuration shape, resolved before the CLI
 /// starts: `TierSchemeAssets` selects the host (`Tauri` on disk, `Tauri-Embed`
 /// embedded) whose `Host` and `Host_Entry` records give `frontendDist` and
-/// the resource map.
+/// the resource map. The `Server` product selects `Tauri-Server`, which
+/// places the node server tree and embeds no frontend (its `FrontendDist` is
+/// the server URL).
 ///
 /// # Errors
 ///
@@ -1861,10 +1863,19 @@ fn TauriConfigOverride(Environment:&HashMap<String, String>) -> Result<String, S
 		|> Or_Else(|| M!(Resolved |> Key("Variant") |> Clone))
 		|> Default);
 
-	let Host = match Disk {
-		true => "Tauri",
+	let Host = match M!(Environment
+		|> Key("Product")
+		|> Map(|Each| Each.as_str())
+		|> Default)
+		== "Server"
+	{
+		true => "Tauri-Server",
 
-		false => "Tauri-Embed",
+		false => match Disk {
+			true => "Tauri",
+
+			false => "Tauri-Embed",
+		},
 	};
 
 	let Hosts = Store::Host::Defaults();

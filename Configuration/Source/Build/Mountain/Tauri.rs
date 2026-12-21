@@ -113,11 +113,21 @@ pub(super) fn Configure_Tauri(
 	// The host adapter selected by the tier scheme owns the frontendDist and
 	// the resource placements. These are compiled-in host facts; the old
 	// `Knowledge.redb` read is retired (Store inference no longer supplies
-	// host rows).
-	let Host_Id = match TierSchemeAssets == "FileSystem" {
-		true => "Tauri",
+	// host rows). The `Server` product selects `Tauri-Server`: its host row
+	// carries a URL `FrontendDist` (the window loads the node server URL, so
+	// nothing is embedded) and its entries place the server tree.
+	let Product = Environment.get("Product").cloned().unwrap_or_default();
 
-		false => "Tauri-Embed",
+	let Host_Id = match Product == "Server" {
+		true => "Tauri-Server",
+
+		false => {
+			match TierSchemeAssets == "FileSystem" {
+				true => "Tauri",
+
+				false => "Tauri-Embed",
+			}
+		},
 	};
 
 	let Hosts = Store::Host::Defaults();
