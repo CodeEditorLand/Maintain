@@ -35,8 +35,7 @@
 
 use std::path::PathBuf;
 
-/// One inference hook handler: a pure function of the run context.
-pub type Handler = fn(&Context) -> Result<Outcome, String>;
+use crate::Build::Procedure::{Handler, Outcome};
 
 /// What one inference hook is handed.
 pub struct Context {
@@ -54,21 +53,6 @@ pub struct Context {
 
 	/// The profile environment pairs passed to child processes.
 	pub Environment:Vec<(String, String)>,
-}
-
-/// What one inference hook produced.
-pub struct Outcome {
-	/// The digest of what the hook produced.
-	pub Digest:String,
-
-	/// The command that produced it.
-	pub Command:String,
-
-	/// The gate that judged it.
-	pub Gate:String,
-
-	/// The receipt id, empty until settle.
-	pub Receipt:String,
 }
 
 /// The `scan` hook: the pinned upstream root must exist; digest the scan
@@ -310,21 +294,21 @@ fn Settle(Context:&Context) -> Result<Outcome, String> {
 
 /// Resolve one inference hook to its handler, or `None` when the hook is not
 /// one of the seven non-retire hooks the runner wires.
-pub fn Handler_For(Hook:&str) -> Option<Handler> {
+pub fn Handler_For(Hook:&str) -> Option<Handler<Context>> {
 	match Hook {
-		"scan" => Some(Scan as Handler),
+		"scan" => Some(Scan as Handler<Context>),
 
-		"parse" => Some(Parse as Handler),
+		"parse" => Some(Parse as Handler<Context>),
 
-		"extract" => Some(Extract as Handler),
+		"extract" => Some(Extract as Handler<Context>),
 
-		"lower" => Some(Lower as Handler),
+		"lower" => Some(Lower as Handler<Context>),
 
-		"project" => Some(Project as Handler),
+		"project" => Some(Project as Handler<Context>),
 
-		"verify" => Some(Verify as Handler),
+		"verify" => Some(Verify as Handler<Context>),
 
-		"settle" => Some(Settle as Handler),
+		"settle" => Some(Settle as Handler<Context>),
 
 		_ => None,
 	}
@@ -339,61 +323,7 @@ pub fn Run(
 
 	Context:&Context,
 ) -> (Vec<Store::Step::Type>, Result<(), String>) {
-	let mut Steps:Vec<Store::Step::Type> = Plan.to_vec();
-
-	for Step in Plan {
-		let Hook = Step.Id.rsplit('/').next().unwrap_or("");
-
-		match Handler_For(Hook) {
-			Some(Handler) => {
-				match Handler(Context) {
-					Ok(One) => {
-						match Store::Procedure::Advance(
-							&Steps,
-							Hook,
-							"Ran",
-							&One.Digest,
-							&One.Command,
-							&One.Gate,
-							&One.Receipt,
-						) {
-							Ok(Next) => Steps = Next,
-
-							Err(Cause) => return (Steps, Err(Cause)),
-						}
-					},
-
-					Err(Cause) => {
-						match Store::Procedure::Advance(
-							&Steps, Hook, "Refused", "", "", "", "",
-						) {
-							Ok(Next) => Steps = Next,
-
-							Err(Advance_Cause) => {
-								return (Steps, Err(Advance_Cause));
-							},
-						}
-
-						return (Steps, Err(Cause));
-					},
-				}
-			},
-
-			None => {
-				match Store::Procedure::Advance(
-					&Steps, Hook, "Refused", "", "", "", "",
-				) {
-					Ok(Next) => Steps = Next,
-
-					Err(Cause) => return (Steps, Err(Cause)),
-				}
-
-				return (Steps, Err(format!("unknown infer hook: {Hook}")));
-			},
-		}
-	}
-
-	(Steps, Ok(()))
+	crate::Build::Procedure::Run(Plan, Context, Handler_For, "infer")
 }
 
 /// The `Maintain Infer [--DryRun]` entry point: derive the inference plan from
@@ -459,89 +389,23 @@ pub fn CLI(DryRun:bool) -> crate::Runtime::Error::Result::Type<()> {
 
 	let (Steps, Outcome) = Run(&Plan, &Context);
 
-	if Knowledge.is_file() {
-		Store::Step::Write(&Knowledge, &Steps).map_err(|Cause| {
-			crate::Runtime::Error::Enum::Refused(format!(
-				"infer steps for profile {Profile}: {Cause}"
-			))
-		})?;
+	crate::Build::Procedure::Finish(
+		&Knowledge,
+		&Steps,
+		Outcome,
+		Knowledge.is_file(),
+		&crate::Build::Procedure::Settle {
+			Name:"infer",
 
-		// A refused fold leaves the rows behind too, so the derived tables and
-		// keys must be current before the run returns.
-		crate::Build::Export::Refresh_Derived(&Knowledge).map_err(|Cause| {
-			crate::Runtime::Error::Enum::Refused(format!(
-				"infer derived refresh for profile {Profile}: {Cause}"
-			))
-		})?;
-	}
+			Procedure:"Procedure/Infer",
 
-	match Outcome {
-		Ok(()) => {
-			let Receipt_Id = format!(
-				"infer-{}",
-				&Store::Procedure::Plan_Digest(&Steps)[..12]
-			);
+			Receipt_Prefix:"infer",
 
-			let Settled = Store::Procedure::Settle(&Steps, &Receipt_Id)
-				.map_err(|Cause| {
-					crate::Runtime::Error::Enum::Refused(format!(
-						"infer settle for profile {Profile}: {Cause}"
-					))
-				})?;
+			Subject:&Profile,
 
-			let Receipt =
-				Store::Procedure::Receipt(&Settled).map_err(|Cause| {
-					crate::Runtime::Error::Enum::Refused(format!(
-						"infer receipt for profile {Profile}: {Cause}"
-					))
-				})?;
-
-			if Knowledge.is_file() {
-				Store::Step::Write(&Knowledge, &Settled).map_err(|Cause| {
-					crate::Runtime::Error::Enum::Refused(format!(
-						"infer settled steps for profile {Profile}: {Cause}"
-					))
-				})?;
-
-				Store::Receipt::Write(&Knowledge, &[Receipt.clone()]).map_err(
-					|Cause| {
-						crate::Runtime::Error::Enum::Refused(format!(
-							"infer receipt write for profile {Profile}: \
-							 {Cause}"
-						))
-					},
-				)?;
-
-				Store::Reduction::Append(
-					&Knowledge,
-					"Procedure/Infer",
-					&Receipt.Output,
-					&[],
-				)
-				.map_err(|Cause| {
-					crate::Runtime::Error::Enum::Refused(format!(
-						"infer reduction for profile {Profile}: {Cause}"
-					))
-				})?;
-
-				Store::Reducer::Run(&Knowledge, "Key::Collect").map_err(
-					|Cause| {
-						crate::Runtime::Error::Enum::Refused(format!(
-							"infer keys refresh for profile {Profile}: {Cause}"
-						))
-					},
-				)?;
-			}
-
-			println!("infer settled {Receipt_Id}");
-
-			Ok(())
+			Scope:&format!("profile {Profile}"),
 		},
+	)?;
 
-		Err(Cause) => {
-			Err(crate::Runtime::Error::Enum::Refused(format!(
-				"infer {Profile}: {Cause}"
-			)))
-		},
-	}
+	Ok(())
 }

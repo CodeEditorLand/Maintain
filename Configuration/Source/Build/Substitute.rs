@@ -35,11 +35,10 @@ use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
 
+use crate::Build::Procedure::{Handler, Outcome};
+
 /// The provenance producer stamped on every substitute artefact.
 const Producer:&str = "Maintain Substitute";
-
-/// One substitution hook handler: a pure function of the run context.
-pub type Handler = fn(&Context) -> Result<Outcome, String>;
 
 /// What one substitution hook is handed.
 pub struct Context {
@@ -75,21 +74,6 @@ pub struct Context {
 
 	/// The profile environment pairs passed to child processes.
 	pub Environment:Vec<(String, String)>,
-}
-
-/// What one substitution hook produced.
-pub struct Outcome {
-	/// The digest of what the hook produced.
-	pub Digest:String,
-
-	/// The command that produced it.
-	pub Command:String,
-
-	/// The gate that judged it.
-	pub Gate:String,
-
-	/// The receipt id, empty until settle.
-	pub Receipt:String,
 }
 
 /// The `resolve` hook: digest the service row with its boundary holes and
@@ -809,19 +793,19 @@ fn Settle(Context:&Context) -> Result<Outcome, String> {
 
 /// Resolve one substitution hook to its handler, or `None` when the hook is
 /// not one of the six non-retire hooks the runner wires.
-pub fn Handler_For(Hook:&str) -> Option<Handler> {
+pub fn Handler_For(Hook:&str) -> Option<Handler<Context>> {
 	match Hook {
-		"resolve" => Some(Resolve as Handler),
+		"resolve" => Some(Resolve as Handler<Context>),
 
-		"contract" => Some(Contract as Handler),
+		"contract" => Some(Contract as Handler<Context>),
 
-		"lower" => Some(Lower as Handler),
+		"lower" => Some(Lower as Handler<Context>),
 
-		"wire" => Some(Wire as Handler),
+		"wire" => Some(Wire as Handler<Context>),
 
-		"verify" => Some(Verify as Handler),
+		"verify" => Some(Verify as Handler<Context>),
 
-		"settle" => Some(Settle as Handler),
+		"settle" => Some(Settle as Handler<Context>),
 
 		_ => None,
 	}
@@ -836,64 +820,7 @@ pub fn Run(
 
 	Context:&Context,
 ) -> (Vec<Store::Step::Type>, Result<(), String>) {
-	let mut Steps:Vec<Store::Step::Type> = Plan.to_vec();
-
-	for Step in Plan {
-		let Hook = Step.Id.rsplit('/').next().unwrap_or("");
-
-		match Handler_For(Hook) {
-			Some(Handler) => {
-				match Handler(Context) {
-					Ok(One) => {
-						match Store::Procedure::Advance(
-							&Steps,
-							Hook,
-							"Ran",
-							&One.Digest,
-							&One.Command,
-							&One.Gate,
-							&One.Receipt,
-						) {
-							Ok(Next) => Steps = Next,
-
-							Err(Cause) => return (Steps, Err(Cause)),
-						}
-					},
-
-					Err(Cause) => {
-						match Store::Procedure::Advance(
-							&Steps, Hook, "Refused", "", "", "", "",
-						) {
-							Ok(Next) => Steps = Next,
-
-							Err(Advance_Cause) => {
-								return (Steps, Err(Advance_Cause));
-							},
-						}
-
-						return (Steps, Err(Cause));
-					},
-				}
-			},
-
-			None => {
-				match Store::Procedure::Advance(
-					&Steps, Hook, "Refused", "", "", "", "",
-				) {
-					Ok(Next) => Steps = Next,
-
-					Err(Cause) => return (Steps, Err(Cause)),
-				}
-
-				return (
-					Steps,
-					Err(format!("unknown substitute hook: {Hook}")),
-				);
-			},
-		}
-	}
-
-	(Steps, Ok(()))
+	crate::Build::Procedure::Run(Plan, Context, Handler_For, "substitute")
 }
 
 /// The `Maintain Substitute --Service <Id@Module> [--DryRun]` entry point:
@@ -1017,86 +944,23 @@ pub fn CLI(
 
 	let (Steps, Outcome) = Run(&Plan, &Context);
 
-	if Knowledge.is_file() {
-		Store::Step::Write(&Knowledge, &Steps).map_err(|Cause| {
-			crate::Runtime::Error::Enum::Refused(format!(
-				"substitute steps for {Service}: {Cause}"
-			))
-		})?;
+	crate::Build::Procedure::Finish(
+		&Knowledge,
+		&Steps,
+		Outcome,
+		Knowledge.is_file(),
+		&crate::Build::Procedure::Settle {
+			Name:"substitute",
 
-		crate::Build::Export::Refresh_Derived(&Knowledge).map_err(|Cause| {
-			crate::Runtime::Error::Enum::Refused(format!(
-				"substitute derived refresh for {Service}: {Cause}"
-			))
-		})?;
-	}
+			Procedure:"Procedure/Substitute",
 
-	match Outcome {
-		Ok(()) => {
-			let Receipt_Id = format!(
-				"substitute-{}",
-				&Store::Procedure::Plan_Digest(&Steps)[..12]
-			);
+			Receipt_Prefix:"substitute",
 
-			let Settled = Store::Procedure::Settle(&Steps, &Receipt_Id)
-				.map_err(|Cause| {
-					crate::Runtime::Error::Enum::Refused(format!(
-						"substitute settle for {Service}: {Cause}"
-					))
-				})?;
+			Subject:Service,
 
-			let Receipt =
-				Store::Procedure::Receipt(&Settled).map_err(|Cause| {
-					crate::Runtime::Error::Enum::Refused(format!(
-						"substitute receipt for {Service}: {Cause}"
-					))
-				})?;
-
-			if Knowledge.is_file() {
-				Store::Step::Write(&Knowledge, &Settled).map_err(|Cause| {
-					crate::Runtime::Error::Enum::Refused(format!(
-						"substitute settled steps for {Service}: {Cause}"
-					))
-				})?;
-
-				Store::Receipt::Write(&Knowledge, &[Receipt.clone()]).map_err(
-					|Cause| {
-						crate::Runtime::Error::Enum::Refused(format!(
-							"substitute receipt write for {Service}: {Cause}"
-						))
-					},
-				)?;
-
-				Store::Reduction::Append(
-					&Knowledge,
-					"Procedure/Substitute",
-					&Receipt.Output,
-					&[],
-				)
-				.map_err(|Cause| {
-					crate::Runtime::Error::Enum::Refused(format!(
-						"substitute reduction for {Service}: {Cause}"
-					))
-				})?;
-
-				Store::Reducer::Run(&Knowledge, "Key::Collect").map_err(
-					|Cause| {
-						crate::Runtime::Error::Enum::Refused(format!(
-							"substitute keys refresh for {Service}: {Cause}"
-						))
-					},
-				)?;
-			}
-
-			println!("substitute settled {Receipt_Id}");
-
-			Ok(())
+			Scope:Service,
 		},
+	)?;
 
-		Err(Cause) => {
-			Err(crate::Runtime::Error::Enum::Refused(format!(
-				"substitute {Service}: {Cause}"
-			)))
-		},
-	}
+	Ok(())
 }

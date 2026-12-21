@@ -554,103 +554,25 @@ fn Build(
 
 			let (Steps, Outcome) = crate::Build::Export::Run(&Plan, &Context);
 
-			// Persist the folded steps when the store exists: a `Ran` row for
-			// each hook that succeeded and a `Refused` row for the hook that
-			// stopped the fold.
-			if !crate::Build::Export::Absent(&Knowledge) {
-				Store::Step::Write(&Knowledge, &Steps).map_err(|Cause| {
-					Enum::Refused(format!(
-						"export steps for profile {Resolved}: {Cause}"
-					))
-				})?;
+			crate::Build::Procedure::Finish(
+				&Knowledge,
+				&Steps,
+				Outcome,
+				!crate::Build::Export::Absent(&Knowledge),
+				&crate::Build::Procedure::Settle {
+					Name:"export",
 
-				// A refused fold leaves the rows behind too, so the derived
-				// tables and keys must be current before the run returns.
-				crate::Build::Export::Refresh_Derived(&Knowledge).map_err(
-					|Cause| {
-						Enum::Refused(format!(
-							"export derived refresh for profile {Resolved}: \
-							 {Cause}"
-						))
-					},
-				)?;
-			}
+					Procedure:"Procedure/Export",
 
-			match Outcome {
-				Ok(()) => {
-					let Receipt_Id = format!(
-						"{}-{}",
-						Resolved,
-						&Store::Procedure::Plan_Digest(&Steps)[..12]
-					);
+					Receipt_Prefix:&Resolved,
 
-					let Settled = Store::Procedure::Settle(&Steps, &Receipt_Id)
-						.map_err(|Cause| {
-							Enum::Refused(format!(
-								"export settle for profile {Resolved}: {Cause}"
-							))
-						})?;
+					Subject:&Resolved,
 
-					let Receipt = Store::Procedure::Receipt(&Settled).map_err(
-						|Cause| {
-							Enum::Refused(format!(
-								"export receipt for profile {Resolved}: \
-								 {Cause}"
-							))
-						},
-					)?;
-
-					if !crate::Build::Export::Absent(&Knowledge) {
-						Store::Step::Write(&Knowledge, &Settled).map_err(
-							|Cause| {
-								Enum::Refused(format!(
-									"export settled steps for profile \
-									 {Resolved}: {Cause}"
-								))
-							},
-						)?;
-
-						Store::Receipt::Write(&Knowledge, &[Receipt.clone()])
-							.map_err(|Cause| {
-							Enum::Refused(format!(
-								"export receipt write for profile {Resolved}: \
-								 {Cause}"
-							))
-						})?;
-
-						Store::Reduction::Append(
-							&Knowledge,
-							"Procedure/Export",
-							&Receipt.Output,
-							&[],
-						)
-						.map_err(|Cause| {
-							Enum::Refused(format!(
-								"export reduction for profile {Resolved}: \
-								 {Cause}"
-							))
-						})?;
-
-						Store::Reducer::Run(&Knowledge, "Key::Collect")
-							.map_err(|Cause| {
-								Enum::Refused(format!(
-									"export keys refresh for profile \
-									 {Resolved}: {Cause}"
-								))
-							})?;
-					}
-
-					println!("export settled {Receipt_Id}");
-
-					return Ok(());
+					Scope:&format!("profile {Resolved}"),
 				},
+			)?;
 
-				Err(Cause) => {
-					return Err(Enum::Refused(format!(
-						"export {Resolved}: {Cause}"
-					)));
-				},
-			}
+			return Ok(());
 		},
 
 		// A profile without features has no constraint, so no export plan:

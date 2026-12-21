@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the modules of one build transaction: `Argument`, `CLI`, `Edit`,
-//!   `Environment`, `Error`, `Export`, `Infer`, `Substitute`, `Fallback`,
-//!   `Guard`, `Manifest`, `Process`, `Run`, `Target` and `Text`.
+//!   `Environment`, `Error`, `Export`, `Infer`, `Procedure`, `Substitute`,
+//!   `Fallback`, `Guard`, `Manifest`, `Process`, `Run`, `Target` and `Text`.
 //! - `MUST` this module declare only those children; each child owns its
 //!   definitions and invariants.
 //!
@@ -33,6 +33,9 @@ pub mod Infer;
 
 /// One real build per store.
 pub mod Lock;
+
+/// The hook fold and settle pipeline every Build procedure shares.
+pub mod Procedure;
 
 pub mod Substitute;
 

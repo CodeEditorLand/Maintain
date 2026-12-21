@@ -38,6 +38,8 @@
 
 use std::{collections::HashMap, path::PathBuf};
 
+use crate::Build::Procedure::{Handler, Outcome};
+
 /// The inputs one export handler reads: the profile, the knowledge store path,
 /// the two pure rows the first two hooks digest, the Land root, the Rest
 /// program, the profile environment, the loaded configuration and the build
@@ -70,24 +72,6 @@ pub struct Context {
 	/// Arguments passed through to the build command.
 	pub BuildArgs:Vec<String>,
 }
-
-/// What one handler produces: the step's digest, command, gate and receipt.
-pub struct Outcome {
-	/// The digest of what the hook produced.
-	pub Digest:String,
-
-	/// The command that produced it.
-	pub Command:String,
-
-	/// The gate that judged it.
-	pub Gate:String,
-
-	/// The receipt id, empty until settle.
-	pub Receipt:String,
-}
-
-/// One export hook handler: a pure function of the run context.
-pub type Handler = fn(&Context) -> Result<Outcome, String>;
 
 /// The `resolve` hook: digest the constraint row and name its command and
 /// gate.
@@ -535,23 +519,23 @@ fn Settle(Context:&Context) -> Result<Outcome, String> {
 
 /// Resolve one export hook to its handler, or `None` when the hook is not one
 /// of the eight non-retire hooks the runner wires.
-pub fn Handler_For(Hook:&str) -> Option<Handler> {
+pub fn Handler_For(Hook:&str) -> Option<Handler<Context>> {
 	match Hook {
-		"resolve" => Some(Resolve as Handler),
+		"resolve" => Some(Resolve as Handler<Context>),
 
-		"derive" => Some(Derive as Handler),
+		"derive" => Some(Derive as Handler<Context>),
 
-		"compile" => Some(Compile as Handler),
+		"compile" => Some(Compile as Handler<Context>),
 
-		"stage" => Some(Stage as Handler),
+		"stage" => Some(Stage as Handler<Context>),
 
-		"build" => Some(Build as Handler),
+		"build" => Some(Build as Handler<Context>),
 
-		"package" => Some(Package as Handler),
+		"package" => Some(Package as Handler<Context>),
 
-		"verify" => Some(Verify as Handler),
+		"verify" => Some(Verify as Handler<Context>),
 
-		"settle" => Some(Settle as Handler),
+		"settle" => Some(Settle as Handler<Context>),
 
 		_ => None,
 	}
@@ -566,59 +550,5 @@ pub fn Run(
 
 	Context:&Context,
 ) -> (Vec<Store::Step::Type>, Result<(), String>) {
-	let mut Steps:Vec<Store::Step::Type> = Plan.to_vec();
-
-	for Step in Plan {
-		let Hook = Step.Id.rsplit('/').next().unwrap_or("");
-
-		match Handler_For(Hook) {
-			Some(Handler) => {
-				match Handler(Context) {
-					Ok(One) => {
-						match Store::Procedure::Advance(
-							&Steps,
-							Hook,
-							"Ran",
-							&One.Digest,
-							&One.Command,
-							&One.Gate,
-							&One.Receipt,
-						) {
-							Ok(Next) => Steps = Next,
-
-							Err(Cause) => return (Steps, Err(Cause)),
-						}
-					},
-
-					Err(Cause) => {
-						match Store::Procedure::Advance(
-							&Steps, Hook, "Refused", "", "", "", "",
-						) {
-							Ok(Next) => Steps = Next,
-
-							Err(Advance_Cause) => {
-								return (Steps, Err(Advance_Cause));
-							},
-						}
-
-						return (Steps, Err(Cause));
-					},
-				}
-			},
-
-			None => {
-				match Store::Procedure::Advance(
-					&Steps, Hook, "Refused", "", "", "", "",
-				) {
-					Ok(Next) => Steps = Next,
-
-					Err(Cause) => return (Steps, Err(Cause)),
-				}
-
-				return (Steps, Err(format!("unknown export hook: {Hook}")));
-			},
-		}
-	}
-
-	(Steps, Ok(()))
+	crate::Build::Procedure::Run(Plan, Context, Handler_For, "export")
 }
