@@ -23,7 +23,7 @@ use serde::Deserialize;
 
 pub mod All;
 
-pub mod Cli;
+pub mod CLI;
 
 pub mod Environment;
 

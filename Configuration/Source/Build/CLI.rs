@@ -232,7 +232,7 @@ fn Build(
 	DryRun:bool,
 ) -> Type<()> {
 	// Resolve the profile name, following an alias when the file has one.
-	let Resolved = crate::Configuration::Profile::Cli::Alias(Name, Config);
+	let Resolved = crate::Configuration::Profile::CLI::Alias(Name, Config);
 
 	// Map the profile onto the single Route record
 	// (`Element/Mountain/.../Route.rs`): every configured profile and every
@@ -303,7 +303,7 @@ fn Build(
 
 	// Apply the explicit flag overrides.
 	let mut EnvironmentVariables =
-		crate::Configuration::Profile::Cli::Overrides(
+		crate::Configuration::Profile::CLI::Overrides(
 			EnvironmentVariables,
 			&Argument.Workbench,
 			&Argument.NodeVersion,
@@ -767,7 +767,7 @@ fn List(Config:&Configuration::Struct, Verbose:bool) -> Type<()> {
 
 /// Show the details of one profile.
 fn Show(Name:&str, Config:&Configuration::Struct) -> Type<()> {
-	let Resolved = crate::Configuration::Profile::Cli::Alias(Name, Config);
+	let Resolved = crate::Configuration::Profile::CLI::Alias(Name, Config);
 
 	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
 		return Err(Enum::Refused(format!(
@@ -912,7 +912,7 @@ fn PrintWorkbench(Found:&crate::Configuration::Workbench::Feature::Struct) {
 
 /// Validate one profile's configuration.
 fn Validate(Name:&str, Config:&Configuration::Struct) -> Type<()> {
-	let Resolved = crate::Configuration::Profile::Cli::Alias(Name, Config);
+	let Resolved = crate::Configuration::Profile::CLI::Alias(Name, Config);
 
 	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
 		return Err(Enum::Refused(format!(
@@ -1034,7 +1034,7 @@ fn Resolve(
 
 	_Format:Option<String>,
 ) -> Type<()> {
-	let Resolved = crate::Configuration::Profile::Cli::Alias(Name, Config);
+	let Resolved = crate::Configuration::Profile::CLI::Alias(Name, Config);
 
 	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
 		return Err(Enum::Refused(format!(
