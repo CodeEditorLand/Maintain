@@ -2,33 +2,41 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<LandRoot>) -> Result<Guard, Enum>`: creates
-//!   `<LandRoot>/Target/Knowledge.build.lock` atomically (`create_new`) and
-//!   writes the current pid into it.
-//! - Refuses when the lock file already exists: the refusal names the owner pid
-//!   read from the file (or `unknown` when unreadable) and the lock path, so a
-//!   second `Maintain Build` stops before it contends on `Knowledge.redb`
-//!   (mechanism: `create_new` + `Enum::Refused`).
-//! - `Guard` removes the lock file when dropped, including on error paths.
+//! - `Fn(<LandRoot>) -> Result<Guard, Enum>`: opens
+//!   `<LandRoot>/Target/Knowledge.build.lock`, takes an exclusive advisory lock
+//!   on it (`File::try_lock`) and writes the current pid into the file.
+//! - Refuses when another live build holds the lock: the refusal names the owner
+//!   pid read from the file and the lock path (mechanism:
+//!   `TryLockError::WouldBlock` + `Enum::Refused`).
+//! - **Stale lock recovery (R18)**: the lock is the OS advisory lock, released
+//!   by the kernel when the owning process exits (including SIGTERM/SIGKILL), so
+//!   a lock file left behind by a killed build is taken over automatically - the
+//!   file is rewritten with the new pid - and no manual removal is needed.
+//! - `Guard` keeps the file open for the build's lifetime and removes the lock
+//!   file on drop; the kernel releases the lock when the file closes.
 //!
 //! ## Limits
 //!
-//! - A crashed build leaves the lock file behind; the refusal names the path so
-//!   it can be removed by hand. Does not test whether the recorded pid is
-//!   alive.
+//! - Advisory only: a process that opens the file without `try_lock` (an older
+//!   Maintain binary) does not see the lock; every current build uses `Fn`.
+//! - A build killed between opening the file and writing its pid leaves an empty
+//!   file; the next build takes it over and writes its own pid.
 
 use std::{
-	fs::{File, OpenOptions},
-	io::Write,
+	fs::{File, OpenOptions, TryLockError},
+	io::{Read, Seek, SeekFrom, Write},
 	path::{Path, PathBuf},
 };
 
 use crate::Runtime::Error::Enum;
 
-/// Removes the lock file when the build finishes or fails.
+/// Holds the lock file open (and therefore locked) until the build finishes.
 pub struct Guard {
 	/// The lock file path that this guard owns.
 	Path:PathBuf,
+
+	/// The open file whose advisory lock is held; closing it releases the lock.
+	_File:File,
 }
 
 impl Drop for Guard {
@@ -39,47 +47,72 @@ impl Drop for Guard {
 ///
 /// # Errors
 ///
-/// Returns `Enum::Refused` when another build holds the lock (the message names
-/// the owner pid and the lock path) or when the lock file cannot be created.
+/// Returns `Enum::Refused` when another live build holds the lock (the message
+/// names the owner pid and the lock path) or when the lock file cannot be
+/// opened or locked.
 pub fn Fn(LandRoot:&Path) -> Result<Guard, Enum> {
 	let Target = LandRoot.join("Target");
 
 	let Lock = Target.join("Knowledge.build.lock");
 
-	match OpenOptions::new().write(true).create_new(true).open(&Lock) {
-		Ok(mut File) => {
+	let mut File = OpenOptions::new()
+		.read(true)
+		.write(true)
+		.create(true)
+		.truncate(false)
+		.open(&Lock)
+		.map_err(|Cause| {
+			Enum::Refused(format!(
+				"cannot open the build lock {}: {}",
+				Lock.display(),
+				Cause
+			))
+		})?;
+
+	match File.try_lock() {
+		Ok(()) => {
+			let _ = File.set_len(0);
+
+			let _ = File.seek(SeekFrom::Start(0));
+
 			let _ = write!(File, "{}\n", std::process::id());
 
-			Ok(Guard { Path:Lock })
+			let _ = File.flush();
+
+			Ok(Guard { Path:Lock, _File:File })
 		},
 
-		Err(Cause) if Cause.kind() == std::io::ErrorKind::AlreadyExists => {
-			let Owner = std::fs::read_to_string(&Lock)
-				.ok()
-				.map(|Text| Text.trim().to_string())
-				.filter(|Text| !Text.is_empty())
-				.unwrap_or_else(|| String::from("unknown"));
+		Err(TryLockError::WouldBlock) => {
+			let mut Owner = String::new();
+
+			let _ = File.read_to_string(&mut Owner);
+
+			let Owner = Owner.trim().to_string();
+
+			let Owner = match Owner.is_empty() {
+				true => String::from("unknown"),
+
+				false => Owner,
+			};
 
 			Err(Enum::Refused(format!(
 				"another Maintain Build (pid {}) holds the build lock {}; wait for \
-				 it to finish or remove the lock file if the process is gone",
+				 it to finish",
 				Owner,
 				Lock.display()
 			)))
 		},
 
-		Err(Cause) => {
-			Err(Enum::Refused(format!(
-				"cannot create the build lock {}: {}",
-				Lock.display(),
-				Cause
-			)))
-		},
+		Err(TryLockError::Error(Cause)) => Err(Enum::Refused(format!(
+			"cannot lock the build lock {}: {}",
+			Lock.display(),
+			Cause
+		))),
 	}
 }
 
-/// Reject a second `Fn` call while the first guard is alive, and allow one
-/// after the guard drops.
+/// Reject a second `Fn` call while the first guard is alive, allow one after the
+/// guard drops, and take over a stale lock file left by a dead build.
 #[cfg(test)]
 mod Test {
 	use super::*;
@@ -116,6 +149,41 @@ mod Test {
 		assert!(Third.is_ok(), "lock is free after the guard drops");
 
 		drop(Third);
+
+		let _ = std::fs::remove_dir_all(&Root);
+	}
+
+	#[test]
+	fn StaleLockFileFromADeadBuildIsTakenOver() {
+		let Root = std::env::temp_dir().join(format!(
+			"maintain-build-stale-lock-{}",
+			std::process::id()
+		));
+
+		let _ = std::fs::create_dir_all(Root.join("Target"));
+
+		// A killed build leaves the file behind with its pid, but no live
+		// process holds the advisory lock.
+		let _ = std::fs::write(
+			Root.join("Target/Knowledge.build.lock"),
+			"999999\n",
+		);
+
+		let Taken = Fn(&Root);
+
+		assert!(
+			Taken.is_ok(),
+			"a stale lock file must be taken over: {:?}",
+			Taken.err().map(|Each| Each.to_string())
+		);
+
+		let Text =
+			std::fs::read_to_string(Root.join("Target/Knowledge.build.lock"))
+				.unwrap();
+
+		assert_eq!(Text.trim(), std::process::id().to_string());
+
+		drop(Taken);
 
 		let _ = std::fs::remove_dir_all(&Root);
 	}
