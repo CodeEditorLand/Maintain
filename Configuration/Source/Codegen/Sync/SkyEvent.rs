@@ -5,6 +5,9 @@
 //! - `Fn(LandRoot:&Path) -> Type<Artefact>`: render the `DefineSkyEvents!`
 //!   table through `Codegen::Sync::Mirror` with the Sky event destination,
 //!   aliases and `satisfies` type.
+//! - `Raw(LandRoot:&Path) -> Type<Vec<Event::Struct>>`: the same table with
+//!   the Rust variant spelling, for consumers that resolve a
+//!   `SkyEvent::Enum::<Variant>` path in Rust source.
 //! - `Spelled(LandRoot:&Path) -> Type<Vec<Event::Struct>>`: the same table with
 //!   the TypeScript property spelling, for consumers that match a
 //!   `SkyEvent.<Variant>` reference in TypeScript source.
@@ -67,6 +70,16 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Artefact> {
 			Tail:"Readonly<Record<string, `sky://${string}`>>",
 		},
 	)
+}
+
+/// The event table with the Rust variant spelling.
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` when the source cannot be read or parsed or the
+/// table is empty.
+pub fn Raw(LandRoot:&Path) -> Type<Vec<Event::Struct>> {
+	super::Mirror::Rows(LandRoot, Source, Macro, "Sky event")
 }
 
 /// The event table with the TypeScript property spelling.

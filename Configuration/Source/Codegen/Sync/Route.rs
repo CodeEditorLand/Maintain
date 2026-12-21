@@ -6,6 +6,8 @@
 //!   `Route::Predicate` constants through
 //!   `Derive::Channel::Extract::RouteTable`, render `ChannelRouteMap.ts` and
 //!   return its path and text.
+//! - `MUST` sort the alias rows by channel and the predicate rows by prefix,
+//!   so the mirror is independent of declaration order (mechanism: `sort_by`).
 //! - `MUST` derive the rows from the syntax-aware extractor, never from a regex
 //!   over the file text (mechanism: the one extract call).
 //! - `MUST` refuse empty alias or predicate sets naming the source path
@@ -75,7 +77,12 @@ fn Render(
 
 	Out.Line(&Hosted::TS::Blank());
 
-	let AliasMembers:Vec<String> = Aliases
+	let mut SortedAliases:Vec<&crate::Derive::Channel::Project::Alias::Struct> =
+		Aliases.iter().collect();
+
+	SortedAliases.sort_by(|Left, Right| Left.Channel.cmp(&Right.Channel));
+
+	let AliasMembers:Vec<String> = SortedAliases
 		.iter()
 		.map(|Each| {
 			Hosted::TS::Property(
@@ -93,8 +100,16 @@ fn Render(
 
 	Out.Line(&Hosted::TS::Blank());
 
-	let PrefixItems:Vec<String> =
-		Predicates.iter().map(|Each| Hosted::TS::Quote(&Each.Prefix)).collect();
+	let mut SortedPredicates:Vec<
+		&crate::Derive::Channel::Project::Predicate::Struct,
+	> = Predicates.iter().collect();
+
+	SortedPredicates.sort_by(|Left, Right| Left.Prefix.cmp(&Right.Prefix));
+
+	let PrefixItems:Vec<String> = SortedPredicates
+		.iter()
+		.map(|Each| Hosted::TS::Quote(&Each.Prefix))
+		.collect();
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
 		"RoutePredicatePrefixes",

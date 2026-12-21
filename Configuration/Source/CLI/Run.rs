@@ -1736,12 +1736,13 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		},
 
 		Some(Enum::Codegen { Operation, DryRun, Check }) => {
-			if Check
-				&& crate::Codegen::Run::Fn(
-					&Root::Fn()?,
-					Operation,
-					DryRun || Check,
-				)? {
+			let Drift = crate::Codegen::Run::Fn(
+				&Root::Fn()?,
+				Operation,
+				DryRun || Check,
+			)?;
+
+			if Check && Drift {
 				eprintln!(
 					"codegen: the tree is not what the generator would write"
 				);

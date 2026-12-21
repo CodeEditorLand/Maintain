@@ -10,12 +10,13 @@
 //! - `Materialize_Static_Application()`: ensures
 //!   `Element/Sky/Target/Static/Application/{vs,extensions,extensions.manifest.
 //!   json,node_modules.asar,product.json}` and `Sky/Target/Static/node_modules`
-//!   (the `importAMDNodeModule` root: `_VSCODE_FILE_ROOT` + `vs/../../node_modules`)
-//!   exist as links (symlinks on Unix) to the Rest tree before Mountain
-//!   compiles, so the embedded `frontendDist` (`../Sky/Target`) serves
-//!   `/Static/Application/*` and `/Static/node_modules/*` instead of falling
-//!   back to `index.html`. Skips when `Sky/Target` does not exist; refuses when
-//!   the Rest tree is missing `out/vs` (names the Rest server producer).
+//!   (the `importAMDNodeModule` root: `_VSCODE_FILE_ROOT` +
+//!   `vs/../../node_modules`) exist as links (symlinks on Unix) to the Rest
+//!   tree before Mountain compiles, so the embedded `frontendDist`
+//!   (`../Sky/Target`) serves `/Static/Application/*` and
+//!   `/Static/node_modules/*` instead of falling back to `index.html`. Skips
+//!   when `Sky/Target` does not exist; refuses when the Rest tree is missing
+//!   `out/vs` (names the Rest server producer).
 //! - `Ensure_Extensions_Manifest()`: panics when no Tauri `Host_Entry` places
 //!   `extensions.manifest.json` or when that file is missing.
 //! - `MUST` leave the build-variant shape (`build.frontendDist`,
@@ -193,14 +194,14 @@ fn Materialize_Static_Application() -> Result<(), Box<dyn std::error::Error>> {
 	// The workbench's `importAMDNodeModule` resolves `vs/../../node_modules` or
 	// `vs/../../node_modules.asar` (when `platform.isElectron`, which the preload
 	// shim reports) from `_VSCODE_FILE_ROOT` (`/Static/Application/`) →
-	// `/Static/node_modules[.asar]`; link the Rest tree's copies there so
-	// `@xterm/xterm` and friends load (without them the request falls back to
-	// index.html: "Unexpected token '<'").
-	for (Source, Name) in [
-		(Rest.join("node_modules"), "Static/node_modules"),
-		(Rest.join("node_modules.asar"), "Static/node_modules.asar"),
-	] {
-		if !Source.is_dir() {
+	// `/Static/node_modules[.asar]`; link the Rest tree's full `node_modules`
+	// there under both names so `@xterm/xterm` and its addons load (the tree's
+	// `node_modules.asar` only carries `@xterm/xterm`; without the full link the
+	// addon requests fall back to index.html: "Unexpected token '<'").
+	let NodeModules = Rest.join("node_modules");
+
+	for Name in ["Static/node_modules", "Static/node_modules.asar"] {
+		if !NodeModules.is_dir() {
 			continue;
 		}
 
@@ -214,7 +215,7 @@ fn Materialize_Static_Application() -> Result<(), Box<dyn std::error::Error>> {
 			}
 		}
 
-		Link_Or_Copy(&std::fs::canonicalize(&Source)?, &Dest)?;
+		Link_Or_Copy(&std::fs::canonicalize(&NodeModules)?, &Dest)?;
 	}
 
 	// Worker runtime under the frontend root: the page loads `/Worker.js`,

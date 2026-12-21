@@ -18,17 +18,18 @@
 //!
 //! - ARRT exports are recognised only when `Path` is under
 //!   `WindServiceHandlers/`; a file outside that tree yields no ARRT row.
-//! - The ARRT wire name is derived from the module path alone (first segment
-//!   lower-first, later segments camel-cased and `:`-joined, with a repeated
-//!   leading segment stripped), so it matches `commands:execute` and
-//!   `terminal:create` but not wires that differ in spelling (`localPty:*`,
-//!   `textfile:*`); the dispatch join (`Extract::Calls`/`Join`) is the exact
-//!   authority and is not implemented here.
+//! - The ARRT wire name is path-derived by default; `Join` resolves it through
+//!   a `Wires` table built from `Store::Vocabulary::IPC` and
+//!   `Common::IPC::Channel` by alphanumeric lower-case name (so
+//!   `LocalPTYCreateProcess` matches `Local_Pty_Create_Process`), and keeps the
+//!   path-derived wire when no unique match exists.
 //! - Does not descend into trait default bodies or closures; only item
 //!   functions (including those nested in modules and `impl` blocks).
 //!
 //! Cohesive mechanism: `Fn` and the private `Collector` visitor are one
 //! selection pass over the parsed file.
+
+use std::collections::{HashMap, HashSet};
 
 use super::Project::{Handler, Wire};
 
@@ -38,12 +39,155 @@ const Tree:&str = "WindServiceHandlers/";
 /// The ARRT export names a handler module answers with.
 const Exports:[&str; 2] = ["Fn", "Route"];
 
-/// Read every handler symbol in one Rust module.
+/// The vocabulary and channel wire strings an ARRT handler can resolve to.
+///
+/// Keys are the alphanumeric lower-case spelling of a `Store::Vocabulary::IPC`
+/// constant name or a `Channel::Enum` variant name, so acronym runs and
+/// underscore spellings meet (`LocalPTYCreateProcess` and
+/// `Local_Pty_Create_Process` both key as `localptycreateprocess`). A key
+/// claimed by two different wires is dropped as ambiguous.
+#[derive(Debug, Default)]
+pub struct Wires {
+	/// Normalised name to exact wire string.
+	Map:HashMap<String, String>,
+}
+
+/// Read the vocabulary constant names and the channel variant names into a
+/// wire table.
+///
+/// The vocabulary source is read as Rust and only the `pub const` string
+/// literals under `mod IPC` are taken; the channel source is read through
+/// `Derive::Channel::Extract` so the `Variant => "wire"` table keeps one
+/// owner. An unparseable source yields an empty table rather than an error,
+/// so the registry falls back to the path-derived wires.
+pub fn Wires(Vocabulary:&str, Channel:&str) -> Wires {
+	let mut Map:HashMap<String, String> = HashMap::new();
+
+	let mut Clashes:HashSet<String> = HashSet::new();
+
+	let mut Add = |Name:&str, Wire:&str| {
+		let Key = Normalise(Name);
+
+		if Key.is_empty() || Clashes.contains(&Key) {
+			return;
+		}
+
+		match Map.get(&Key) {
+			Some(Existing) if Existing != Wire => {
+				Map.remove(&Key);
+
+				Clashes.insert(Key);
+			},
+
+			Some(_) => {},
+
+			None => {
+				Map.insert(Key, Wire.to_string());
+			},
+		}
+	};
+
+	if let Ok(Source) = syn::parse_file(Vocabulary) {
+		for Item in &Source.items {
+			if let syn::Item::Mod(Module) = Item {
+				if !Module.ident.eq("IPC") {
+					continue;
+				}
+
+				if let Some((_, Items)) = &Module.content {
+					for Each in Items {
+						if let syn::Item::Const(Constant) = Each {
+							if let syn::Expr::Lit(Literal) = &*Constant.expr {
+								if let syn::Lit::Str(Value) = &Literal.lit {
+									Add(
+										&Constant.ident.to_string(),
+										&Value.value(),
+									);
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	if let Ok(Events) = crate::Derive::Channel::Extract::Fn(
+		Channel,
+		"Channel.rs",
+		"DefineChannels",
+	) {
+		for Event in Events {
+			Add(&Event.Variant, &Event.Wire);
+		}
+	}
+
+	Wires { Map }
+}
+
+/// The alphanumeric lower-case spelling of a name, so acronym runs, camel
+/// case and underscores normalise to the same key.
+fn Normalise(Name:&str) -> String {
+	Name.chars()
+		.filter(|C:&char| C.is_alphanumeric())
+		.flat_map(char::to_lowercase)
+		.collect()
+}
+
+impl Wires {
+	/// Resolve one `::`-joined ARRT module path to its vocabulary or channel
+	/// wire, trying the whole path then its leaf segment.
+	fn Resolve(&self, Module:&str) -> Option<String> {
+		let Full = Normalise(Module);
+
+		if let Some(Wire) = self.Map.get(&Full) {
+			return Some(Wire.clone());
+		}
+
+		let Leaf = Module.rsplit("::").next().unwrap_or(Module);
+
+		let LeafKey = Normalise(Leaf);
+
+		// A short leaf (`Get`, `Set`) is too generic to stand alone.
+		if LeafKey.len() < 8 {
+			return None;
+		}
+
+		self.Map.get(&LeafKey).cloned()
+	}
+}
+
+/// Read every handler symbol in one Rust module, deriving ARRT wires from
+/// the module path alone.
 ///
 /// # Errors
 ///
 /// Returns `Err` when `Text` does not parse.
 pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Handler::Struct>, Vec<String>> {
+	Read(Text, Path, None)
+}
+
+/// Read every handler symbol in one Rust module, resolving ARRT wires
+/// through a vocabulary/channel table when one matches and keeping the
+/// path-derived wire otherwise.
+///
+/// # Errors
+///
+/// Returns `Err` when `Text` does not parse.
+pub fn Join(
+	Text:&str,
+	Path:&str,
+	Wires:&Wires,
+) -> Result<Vec<Handler::Struct>, Vec<String>> {
+	Read(Text, Path, Some(Wires))
+}
+
+/// The one parse and selection pass shared by `Fn` and `Join`.
+fn Read(
+	Text:&str,
+	Path:&str,
+	Wires:Option<&Wires>,
+) -> Result<Vec<Handler::Struct>, Vec<String>> {
 	let Source = M!(Take_Ok(syn::parse_file(Text), Each, Each, {
 		return Err(vec![format!("{Path}: {Each}")]);
 	}));
@@ -51,7 +195,7 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Handler::Struct>, Vec<String>> {
 	let Module = ModuleOf(Path);
 
 	let mut Collector =
-		Collector { File:Path.to_string(), Module, Found:Vec::new() };
+		Collector { File:Path.to_string(), Module, Wires, Found:Vec::new() };
 
 	syn::visit::Visit::visit_file(&mut Collector, &Source);
 
@@ -114,18 +258,21 @@ fn WireOf(Module:&str) -> String {
 }
 
 /// The one selection pass over the parsed file.
-struct Collector {
+struct Collector<'a> {
 	/// The repository-relative file the symbols were read from.
 	File:String,
 
 	/// The `::`-joined ARRT module path, when the file is under the tree.
 	Module:Option<String>,
 
+	/// The vocabulary/channel wires to resolve an ARRT module against.
+	Wires:Option<&'a Wires>,
+
 	/// The symbols found, in source order.
 	Found:Vec<Handler::Struct>,
 }
 
-impl<'ast> syn::visit::Visit<'ast> for Collector {
+impl<'ast> syn::visit::Visit<'ast> for Collector<'_> {
 	/// Record one item function whose spelling is a handler symbol.
 	fn visit_item_fn(&mut self, Node:&'ast syn::ItemFn) {
 		let Name = Node.sig.ident.to_string();
@@ -143,10 +290,15 @@ impl<'ast> syn::visit::Visit<'ast> for Collector {
 				});
 			} else if let Some(Module) = self.Module.as_deref() {
 				if Exports.contains(&Name.as_str()) {
+					let WireName = self
+						.Wires
+						.and_then(|Table| Table.Resolve(Module))
+						.unwrap_or_else(|| WireOf(Module));
+
 					self.Found.push(Handler::Struct {
 						FunctionName:Name.clone(),
 
-						WireName:WireOf(Module),
+						WireName,
 
 						File:self.File.clone(),
 

@@ -4,9 +4,10 @@
 //!
 //! - `Fn(LandRoot:&Path) -> Type<Output>`: read the `DefineSkyEvents!` table
 //!   for the variant-to-wire map, scan the Mountain and Vine Rust call sites
-//!   through `Derive::SkyChannel::Extract::Rust`, scan the Sky TypeScript uses
-//!   through `Derive::SkyChannel::Extract::TypeScript`, join them with
-//!   `Derive::SkyChannel::Extract::Join`, and render `SkyChannels.ts`.
+//!   through `Derive::SkyChannel::Extract::Rust` with that table, scan the Sky
+//!   TypeScript uses through `Derive::SkyChannel::Extract::TypeScript`, join
+//!   them with `Derive::SkyChannel::Extract::Join`, and render
+//!   `SkyChannels.ts`.
 //! - `Warn(Found:&[Channel::Struct])`: print every channel with an emitter and
 //!   no listener, or a listener and no emitter, without dropping it.
 //! - `MUST` every channel name come from parsed syntax or the event table,
@@ -60,8 +61,11 @@ pub struct Output {
 /// table is empty, or the rendered TypeScript does not parse.
 pub fn Fn(LandRoot:&Path) -> Type<Output> {
 	// The listener scan matches the TypeScript property the code writes, so
-	// resolve `SkyEvent.<Variant>` through the mirror's spelling.
+	// resolve `SkyEvent.<Variant>` through the mirror's spelling; the Rust
+	// scan resolves `SkyEvent::Enum::<Variant>` through the raw variant names.
 	let Spelled = super::SkyEvent::Spelled(LandRoot)?;
+
+	let Raw = super::SkyEvent::Raw(LandRoot)?;
 
 	let MountainPaths = {
 		let mut Paths = super::Walk::Fn(&LandRoot.join(Mountain));
@@ -87,6 +91,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Output> {
 			crate::Derive::SkyChannel::Extract::Rust(
 				&super::Read::Fn(At)?,
 				&super::Relative::Fn(LandRoot, At),
+				&Raw,
 			)
 			.map_err(|Each| Enum::Manifest(Each.join("; ")))
 		},

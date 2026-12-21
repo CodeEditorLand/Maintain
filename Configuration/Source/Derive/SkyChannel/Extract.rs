@@ -2,10 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Rust(Text:&str, Path:&str) -> Result<Vec<Emit::Struct>, Vec<String>>`:
+//! - `Rust(Text:&str, Path:&str, Events:&[Event::Struct]) -> Result<Vec<Emit::Struct>, Vec<String>>`:
 //!   parses one Rust module and returns every call whose callee is
-//!   `Emit*`/`emit`/`emit_str` and whose first argument is a `sky://` string
-//!   literal, in source order.
+//!   `Emit*`/`emit`/`emit_str` (channel is the first argument) or
+//!   `LogSkyEmit` (channel is the second argument), whose channel resolves to
+//!   a `sky://` wire: a string literal, a `SkyEvent::Enum::<Variant>.AsStr()`
+//!   path resolved through `Events` (optionally wrapped in
+//!   `.to_string()`/`.to_owned()`), or a local `let` binding to one of those,
+//!   in source order.
 //! - `TypeScript(Text:&str, Path:&str, Events:&[Event::Struct]) ->
 //!   Result<Vec<Listen::Struct>, Vec<String>>`: parses one TypeScript module
 //!   and returns every `listen`/`Register` call with a `sky://` string literal
@@ -27,7 +31,12 @@
 //!   pointer that emits the channel is invisible.
 //! - `Rust` accepts a method call (`self.emit(...)`) and a free/path call
 //!   (`Host.EmitToRenderer(...)`), not a call whose argument is a named
-//!   constant or a `format!`.
+//!   constant, a `format!`, or a parameter passed into the function; `LogSkyEmit`
+//!   is the only wrapper whose channel argument is read.
+//! - `Rust` resolves `SkyEvent::Enum::<Variant>` only when `Events` carries the
+//!   variant; an unknown variant yields no emit row rather than a guess.
+//! - `Rust` tracks a local `let` binding only inside the block that declares
+//!   it, and does not follow a rebinding or a mutation.
 //! - `Rust` descends into macro token groups whose tokens parse as a block or
 //!   as match arms (`Compositional::Trigger!`, `Compositional::Lookup!`,
 //!   `effect!`); a group whose DSL tokens parse as neither is descended token
@@ -42,8 +51,8 @@
 //!
 //! Cohesive mechanism: the two visitors, `MacroTokens` and `Join` are one
 //! derivation of the channel set from its call sites; the private `Emitter`,
-//! `FirstString`, `Visit_Group`, `CallName`, `FirstArgument` and `Event`
-//! helpers serve those passes alone.
+//! `Wire`, `Visit_Group`, `CallName`, `FirstArgument` and `Event` helpers
+//! serve those passes alone.
 
 use bbtree::unsync::BBTreeMap;
 
@@ -55,13 +64,24 @@ use super::Project::{Channel, Emit, Listen};
 /// # Errors
 ///
 /// Returns `Err` when `Text` does not parse.
-pub fn Rust(Text:&str, Path:&str) -> Result<Vec<Emit::Struct>, Vec<String>> {
+pub fn Rust(
+	Text:&str,
+	Path:&str,
+	Events:&[Event::Struct],
+) -> Result<Vec<Emit::Struct>, Vec<String>> {
 	let Source = M!(Take_Ok(syn::parse_file(Text), Each, Each, {
 		return Err(vec![format!("{Path}: {Each}")]);
 	}));
 
-	let mut Collector =
-		RustCollector { File:Path.to_string(), Found:Vec::new() };
+	let mut Collector = RustCollector {
+		File:Path.to_string(),
+
+		Found:Vec::new(),
+
+		Events,
+
+		Scopes:Vec::new(),
+	};
 
 	syn::visit::Visit::visit_file(&mut Collector, &Source);
 
@@ -69,15 +89,21 @@ pub fn Rust(Text:&str, Path:&str) -> Result<Vec<Emit::Struct>, Vec<String>> {
 }
 
 /// The one selection pass over a parsed Rust module.
-struct RustCollector {
+struct RustCollector<'a> {
 	/// The repository-relative file the call sites were read from.
 	File:String,
 
 	/// The emit call sites found, in source order.
 	Found:Vec<Emit::Struct>,
+
+	/// The event table that resolves a `SkyEvent::Enum::<Variant>` argument.
+	Events:&'a [Event::Struct],
+
+	/// The local `let` bindings per open block that hold a resolved wire.
+	Scopes:Vec<BBTreeMap<String, String>>,
 }
 
-impl<'ast> syn::visit::Visit<'ast> for RustCollector {
+impl<'ast, 'a> syn::visit::Visit<'ast> for RustCollector<'a> {
 	/// Record a free or path call whose callee is an emitter.
 	fn visit_expr_call(&mut self, Node:&'ast syn::ExprCall) {
 		let Name = match &*Node.func {
@@ -89,8 +115,10 @@ impl<'ast> syn::visit::Visit<'ast> for RustCollector {
 		};
 
 		if let Some(Name) = Name {
-			if Emitter(&Name) {
-				self.Record(&Node.args);
+			if Name == "LogSkyEmit" {
+				self.Record(&Node.args, 1);
+			} else if Emitter(&Name) {
+				self.Record(&Node.args, 0);
 			}
 		}
 
@@ -100,30 +128,54 @@ impl<'ast> syn::visit::Visit<'ast> for RustCollector {
 	/// Record a method call whose method is an emitter.
 	fn visit_expr_method_call(&mut self, Node:&'ast syn::ExprMethodCall) {
 		if Emitter(&Node.method.to_string()) {
-			self.Record(&Node.args);
+			self.Record(&Node.args, 0);
 		}
 
 		syn::visit::visit_expr_method_call(self, Node);
 	}
 
+	/// Push a scope for a block, visit it, and drop its local bindings.
+	fn visit_block(&mut self, Node:&'ast syn::Block) {
+		self.Scopes.push(BBTreeMap::new());
+
+		syn::visit::visit_block(self, Node);
+
+		self.Scopes.pop();
+	}
+
+	/// Record a `let` binding whose initializer resolves to a `sky://` wire.
+	fn visit_local(&mut self, Node:&'ast syn::Local) {
+		if let (syn::Pat::Ident(Ident), Some(Init)) = (&Node.pat, &Node.init) {
+			if let Some(Wire) = self.Wire(&Init.expr) {
+				if Wire.starts_with("sky://") {
+					if let Some(Scope) = self.Scopes.last_mut() {
+						Scope.insert(Ident.ident.to_string(), Wire);
+					}
+				}
+			}
+		}
+
+		syn::visit::visit_local(self, Node);
+	}
+
 	/// Descend into an expression-position macro's token stream for Rust the
 	/// syntax tree cannot see (macro DSLs such as `Compositional::Trigger!`).
 	fn visit_expr_macro(&mut self, Node:&'ast syn::ExprMacro) {
-		MacroTokens(&Node.mac.tokens, &self.File, &mut self.Found);
+		MacroTokens(&Node.mac.tokens, &self.File, self.Events, &mut self.Found);
 
 		syn::visit::visit_expr_macro(self, Node);
 	}
 
 	/// Descend into a statement-position macro's token stream.
 	fn visit_stmt_macro(&mut self, Node:&'ast syn::StmtMacro) {
-		MacroTokens(&Node.mac.tokens, &self.File, &mut self.Found);
+		MacroTokens(&Node.mac.tokens, &self.File, self.Events, &mut self.Found);
 
 		syn::visit::visit_stmt_macro(self, Node);
 	}
 
 	/// Descend into an item-position macro's token stream.
 	fn visit_item_macro(&mut self, Node:&'ast syn::ItemMacro) {
-		MacroTokens(&Node.mac.tokens, &self.File, &mut self.Found);
+		MacroTokens(&Node.mac.tokens, &self.File, self.Events, &mut self.Found);
 
 		syn::visit::visit_item_macro(self, Node);
 	}
@@ -143,6 +195,8 @@ fn MacroTokens(
 
 	File:&str,
 
+	Events:&[Event::Struct],
+
 	Found:&mut Vec<Emit::Struct>,
 ) {
 	for Tree in Tokens.clone() {
@@ -154,11 +208,11 @@ fn MacroTokens(
 
 		let Stream = Group.stream();
 
-		if Visit_Group(&Stream, File, Found) {
+		if Visit_Group(&Stream, File, Events, Found) {
 			continue;
 		}
 
-		MacroTokens(&Stream, File, Found);
+		MacroTokens(&Stream, File, Events, Found);
 	}
 }
 
@@ -168,6 +222,8 @@ fn Visit_Group(
 
 	File:&str,
 
+	Events:&[Event::Struct],
+
 	Found:&mut Vec<Emit::Struct>,
 ) -> bool {
 	if let Ok(Block) = syn::parse2::<syn::Block>(quote::quote! { { #Stream } })
@@ -176,6 +232,10 @@ fn Visit_Group(
 			File:File.to_string(),
 
 			Found:std::mem::take(Found),
+
+			Events,
+
+			Scopes:Vec::new(),
 		};
 
 		syn::visit::Visit::visit_block(&mut Collector, &Block);
@@ -192,6 +252,10 @@ fn Visit_Group(
 			File:File.to_string(),
 
 			Found:std::mem::take(Found),
+
+			Events,
+
+			Scopes:Vec::new(),
 		};
 
 		syn::visit::Visit::visit_expr(&mut Collector, &Expression);
@@ -204,14 +268,20 @@ fn Visit_Group(
 	false
 }
 
-impl RustCollector {
-	/// Record one call when its first argument is a `sky://` string literal.
+impl RustCollector<'_> {
+	/// Record one call when its argument at `Index` resolves to a `sky://` wire.
 	fn Record(
 		&mut self,
 
 		Arguments:&syn::punctuated::Punctuated<syn::Expr, syn::Token![,]>,
+
+		Index:usize,
 	) {
-		let Wire = match FirstString(Arguments) {
+		let Wire = match Arguments
+			.iter()
+			.nth(Index)
+			.and_then(|Each| self.Wire(Each))
+		{
 			Some(Value) => Value,
 
 			None => return,
@@ -223,22 +293,65 @@ impl RustCollector {
 
 		self.Found.push(Emit::Struct { File:self.File.clone(), Name:Wire });
 	}
+
+	/// The `sky://` wire an expression resolves to, when it resolves.
+	fn Wire(&self, Expression:&syn::Expr) -> Option<String> {
+		match Expression {
+			syn::Expr::Lit(_) => crate::Derive::Table::Str::Fn(Expression),
+
+			syn::Expr::Paren(Value) => self.Wire(&Value.expr),
+
+			syn::Expr::Reference(Value) => self.Wire(&Value.expr),
+
+			syn::Expr::MethodCall(Value) => {
+				match Value.method.to_string().as_str() {
+					"AsStr" | "to_string" | "to_owned" => {
+						self.Wire(&Value.receiver)
+					},
+
+					_ => None,
+				}
+			},
+
+			syn::Expr::Path(Value) => {
+				let Segments:Vec<String> = Value
+					.path
+					.segments
+					.iter()
+					.map(|Each| Each.ident.to_string())
+					.collect();
+
+				if Segments.len() == 1 {
+					return self
+						.Scopes
+						.iter()
+						.rev()
+						.find_map(|Each| Each.get(&Segments[0]).cloned());
+				}
+
+				if Segments.len() >= 2
+					&& Segments[Segments.len() - 2] == "Enum"
+				{
+					let Variant = &Segments[Segments.len() - 1];
+
+					return self
+						.Events
+						.iter()
+						.find(|Each| &Each.Variant == Variant)
+						.map(|Each| Each.Wire.clone());
+				}
+
+				None
+			},
+
+			_ => None,
+		}
+	}
 }
 
 /// Whether one callee identifier is an emitter call.
 fn Emitter(Name:&str) -> bool {
 	Name.starts_with("Emit") || Name == "emit" || Name == "emit_str"
-}
-
-/// The first argument as a string, when it is a string literal.
-fn FirstString(
-	Arguments:&syn::punctuated::Punctuated<syn::Expr, syn::Token![,]>,
-) -> Option<String> {
-	match Arguments.first() {
-		Some(Expression) => crate::Derive::Table::Str::Fn(Expression),
-
-		None => None,
-	}
 }
 
 /// Read every listener use in one TypeScript module.

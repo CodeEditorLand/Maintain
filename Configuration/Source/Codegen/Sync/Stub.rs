@@ -5,6 +5,8 @@
 //! - `Fn(LandRoot:&Path) -> Type<Artefact>`: read the `ChannelStub::Table`
 //!   constant through `Derive::Stub::Extract`, render `ChannelStubMap.ts` (rows
 //!   plus the sentinel hydrator) and return its path and text.
+//! - `MUST` sort the rows by `Channel` so the mirror is independent of
+//!   declaration order (mechanism: `sort_by`).
 //! - `MUST` derive the rows from the syntax-aware extractor, never from a regex
 //!   over the file text (mechanism: the one extract call).
 //! - `MUST` accept an empty table: every channel served by a Mountain handler
@@ -71,7 +73,11 @@ fn Render(Rows:&[Row::Struct]) -> Type<String> {
 
 	Out.Line(&Hosted::TS::Blank());
 
-	let RowItems:Vec<String> = Rows
+	let mut Sorted:Vec<&Row::Struct> = Rows.iter().collect();
+
+	Sorted.sort_by(|Left, Right| Left.Channel.cmp(&Right.Channel));
+
+	let RowItems:Vec<String> = Sorted
 		.iter()
 		.map(|Each| {
 			Hosted::TS::InlineObject(&[

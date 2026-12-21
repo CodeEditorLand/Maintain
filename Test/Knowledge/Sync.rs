@@ -6,8 +6,11 @@
 //!   read the pinned Common tables and return the rows the Sync mirrors render.
 //! - `Handler`: a synthetic `pub async fn handle_*` fixture yields one record
 //!   with its derived wire name; private and non-async spellings are ignored.
-//! - `SkyChannel`: the Rust emit reader finds the `sky://storage/changed` call
-//!   site in the pinned `DispatchMatch.rs`.
+//! - `SkyChannel`: the Rust emit reader resolves string literals,
+//!   `SkyEvent::Enum::<Variant>.AsStr()` through the event table, `LogSkyEmit`
+//!   channel arguments and local `let` bindings; it finds the
+//!   `sky://storage/changed` call site in the pinned `DispatchMatch.rs` and
+//!   `sky://documents/open` in `OpenDocument.rs`.
 //!
 //! ## Limits
 //!
@@ -196,17 +199,61 @@ fn Handler_ArrT_Exports() {
 	);
 }
 
-/// Temporary: regenerate the handler registry through the generator.
+/// An ARRT handler row resolves to the real IPC vocabulary wire when its
+/// normalised module name matches, including acronym spellings, and falls
+/// back to the path-derived wire when no vocabulary wire matches.
 #[test]
-fn Temp_Regenerate() {
-	if std::env::var("LAND_WRITE_HANDLER_REGISTRY").is_ok() {
-		let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+fn Handler_Vocabulary_Wires() {
+	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
-		let LandRoot = Root.parent().and_then(|Each| Each.parent()).expect("land root");
+	let Vocabulary = std::fs::read_to_string(
+		Root.join("../../Substrate/Store/Source/Vocabulary.rs"),
+	)
+	.expect("the IPC vocabulary is readable");
 
-		let _ = Maintain::Codegen::Sync::Run::Fn(LandRoot, false)
-			.expect("the sync generator runs");
-	}
+	let Channel = std::fs::read_to_string(
+		Root.join("../Common/Configuration/Source/IPC/Channel.rs"),
+	)
+	.expect("the channel table is readable");
+
+	let Wires = Handler::Extract::Wires(&Vocabulary, &Channel);
+
+	let Base = "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers";
+
+	let Wire = |Path:&str| -> String {
+		let Rows = Handler::Extract::Join(
+			"pub async fn Fn() {}\n",
+			&format!("{Base}/{Path}"),
+			&Wires,
+		)
+		.expect("the fixture parses");
+
+		Rows.first().expect("one row").WireName.clone()
+	};
+
+	assert_eq!(Wire("Terminal/TerminalCreate.rs"), "terminal:create");
+
+	assert_eq!(
+		Wire("Terminal/LocalPTYCreateProcess.rs"),
+		"localPty:createProcess"
+	);
+
+	assert_eq!(Wire("Model/TextfileRead.rs"), "textFile:read");
+
+	assert_eq!(Wire("UI/WorkSpacesGetFolders.rs"), "workspaces:getFolders");
+
+	assert_eq!(
+		Wire("Workspaces/EnterWorkSpace.rs"),
+		"workspaces:enterWorkspace"
+	);
+
+	assert_eq!(Wire("Commands/Execute.rs"), "commands:execute");
+
+	assert_eq!(
+		Wire("Utilities/LocalhostURL/Get.rs"),
+		"utilities:localhostURL:get",
+		"an unmatched module keeps its path-derived wire"
+	);
 }
 
 /// The Rust emit reader descends into macro DSL token groups.
@@ -215,12 +262,13 @@ fn Sky_Macro_Emits() {
 	let Emits = SkyChannel::Extract::Rust(
 		concat!(
 			"fn f() {\n",
-			"\teffect!(run_time, {\n",
-			"\t\tlet _ = handle.emit(\"sky://fixture/macro\", &payload);\n",
-			"\t});\n",
+			"	effect!(run_time, {\n",
+			"		let _ = handle.emit(\"sky://fixture/macro\", &payload);\n",
+			"	});\n",
 			"}\n",
 		),
 		"Fixture.rs",
+		&[],
 	)
 	.expect("the fixture parses");
 
@@ -235,13 +283,78 @@ fn Sky_Macro_Emits() {
 	))
 	.expect("the track effect file is readable");
 
-	let TrackEmits = SkyChannel::Extract::Rust(&Track, "Debug.rs")
+	let TrackEmits = SkyChannel::Extract::Rust(&Track, "Debug.rs", &[])
 		.expect("the track effect file parses");
 
 	assert!(
 		TrackEmits.iter().any(|Each| Each.Name == "sky://debug/dap-message"),
 		"the effect! body emit is read (got {} emits)",
 		TrackEmits.len()
+	);
+}
+
+/// The Rust emit reader resolves `SkyEvent::Enum::<Variant>.AsStr()` through
+/// the event table, the `LogSkyEmit` channel argument and a local `let`.
+#[test]
+fn Sky_Enum_Emits() {
+	let Events = vec![
+		Maintain::Derive::Channel::Project::Event::Struct {
+			Variant:"DocumentsOpen".to_string(),
+
+			Wire:"sky://documents/open".to_string(),
+		},
+		Maintain::Derive::Channel::Project::Event::Struct {
+			Variant:"TreeViewCreate".to_string(),
+
+			Wire:"sky://treeview/create".to_string(),
+		},
+	];
+
+	let Emits = SkyChannel::Extract::Rust(
+		concat!(
+			"fn f() {\n",
+			"	handle.emit(SkyEvent::Enum::DocumentsOpen.AsStr(), payload);\n",
+			"	LogSkyEmit(&handle, SkyEvent::Enum::DocumentsOpen.AsStr(), payload);\n",
+			"	let Event_Name = SkyEvent::Enum::TreeViewCreate.AsStr().to_string();\n",
+			"	handle.emit(Event_Name, payload);\n",
+			"}\n",
+		),
+		"Fixture.rs",
+		&Events,
+	)
+	.expect("the fixture parses");
+
+	let Names:Vec<&str> = Emits.iter().map(|Each| Each.Name.as_str()).collect();
+
+	assert_eq!(
+		Names,
+		vec![
+			"sky://documents/open",
+			"sky://documents/open",
+			"sky://treeview/create"
+		]
+	);
+
+	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+
+	let LandRoot =
+		Root.parent().and_then(|Each| Each.parent()).expect("land root");
+
+	let Raw = Maintain::Codegen::Sync::SkyEvent::Raw(LandRoot)
+		.expect("the event table reads");
+
+	let Open = std::fs::read_to_string(Root.join(
+		"../Mountain/Configuration/Source/Environment/DocumentProvider/OpenDocument.rs",
+	))
+	.expect("OpenDocument.rs is readable");
+
+	let Found = SkyChannel::Extract::Rust(&Open, "OpenDocument.rs", &Raw)
+		.expect("OpenDocument.rs parses");
+
+	assert!(
+		Found.iter().any(|Each| Each.Name == "sky://documents/open"),
+		"the document open emit is read through the event table (got {} emits)",
+		Found.len()
 	);
 }
 
@@ -255,7 +368,7 @@ fn Sky_Emits() {
 	))
 	.expect("the dispatch file is readable");
 
-	let Emits = SkyChannel::Extract::Rust(&Dispatch, "DispatchMatch.rs")
+	let Emits = SkyChannel::Extract::Rust(&Dispatch, "DispatchMatch.rs", &[])
 		.expect("the dispatch file parses");
 
 	assert!(

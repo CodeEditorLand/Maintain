@@ -31,6 +31,8 @@ mod Constants;
 
 mod Lifecycle;
 
+mod EffectClaims;
+
 mod Environment;
 
 mod Model;
@@ -43,6 +45,7 @@ use Cfg::EmitCfgFlags;
 use Agent::EmitAgentDirectories;
 use Constants::EmitConstants;
 use Lifecycle::EmitLifecycle;
+use EffectClaims::EmitEffectClaims;
 use Environment::PrewarmEnvironment;
 use Model::{
 	EmitEditorModel,
@@ -208,6 +211,8 @@ fn Run(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
 	EmitConstants(&mut Directives)?;
 
 	EmitLifecycle(&mut Directives)?;
+
+	EmitEffectClaims(&mut Directives)?;
 
 	SettleExpandedRegistries(&mut Directives)?;
 

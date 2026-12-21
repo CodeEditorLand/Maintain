@@ -16,10 +16,10 @@
 //!
 //! ## Limits
 //!
-//! - The ARRT wire name is derived from the module path alone, not joined
-//!   against `Store::Vocabulary::IPC`/`Common::IPC::Channel`; a module whose
-//!   wire differs in spelling (`localPty:*`, `textfile:*`) still gets a row
-//!   with the path-derived wire.
+//! - The ARRT wire name resolves through `Store::Vocabulary::IPC` and
+//!   `Common::IPC::Channel` by normalised module name; a module with no unique
+//!   match keeps the path-derived wire (`localPty:*`, `textfile:*` now match
+//!   their vocabulary spelling).
 //! - Does not verify the router dispatches a derived wire name.
 //!
 //! Because: the registry is a projection of one derived fact family, so the
@@ -41,6 +41,12 @@ const Source:&str =
 /// The generated handler registry.
 const Destination:&str =
 	"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.json";
+
+/// The vocabulary table the ARRT handler wires resolve against.
+const Vocabulary:&str = "Substrate/Store/Source/Vocabulary.rs";
+
+/// The channel table the ARRT handler wires resolve against.
+const Channel:&str = "Element/Common/Configuration/Source/IPC/Channel.rs";
 
 /// The generator address the registry document names.
 const Producer:&str = "Element/Maintain/Configuration/Source/Codegen/Sync.rs";
@@ -70,6 +76,11 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Artefact> {
 
 	let Paths = super::Walk::Fn(&Directory);
 
+	let Wires = crate::Derive::Handler::Extract::Wires(
+		&super::Read::Fn(&LandRoot.join(Vocabulary))?,
+		&super::Read::Fn(&LandRoot.join(Channel))?,
+	);
+
 	// Every file is its own read and parse, so the scan runs on the pool and
 	// the handler list is merged in walk order before the stable sort.
 	let PerFile:Vec<Vec<Record::Struct>> = crate::Runtime::Pool::Fn(
@@ -82,9 +93,10 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Artefact> {
 				return Ok(Vec::new());
 			}
 
-			crate::Derive::Handler::Extract::Fn(
+			crate::Derive::Handler::Extract::Join(
 				&super::Read::Fn(At)?,
 				&super::Relative::Fn(LandRoot, At),
+				&Wires,
 			)
 			.map_err(|Each| Enum::Manifest(Each.join("; ")))
 		},

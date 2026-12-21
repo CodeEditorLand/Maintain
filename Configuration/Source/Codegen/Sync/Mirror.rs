@@ -14,6 +14,8 @@
 //!   `Codegen::Table::Validate`.
 //! - `Name(Variant:&str, Aliases:&[(&str, &str)]) -> String`: the TypeScript
 //!   property spelling of one Rust variant.
+//! - `MUST` sort the pairs by wire name, then variant, so the mirror is
+//!   independent of declaration order (mechanism: `sort_by`).
 //! - `MUST` read the table through the syntax-aware extractor, never a regex
 //!   over the file text (mechanism: the one `Derive::Channel::Extract::Fn`
 //!   call).
@@ -103,10 +105,14 @@ pub fn Rows(
 pub fn Fn(LandRoot:&Path, Request:Request<'_>) -> Type<super::Artefact> {
 	let Events = Rows(LandRoot, Request.Source, Request.Macro, Request.Kind)?;
 
-	let Pairs:Vec<(String, String)> = Events
+	let mut Pairs:Vec<(String, String)> = Events
 		.iter()
 		.map(|Each| (Name(&Each.Variant, Request.Aliases), Each.Wire.clone()))
 		.collect();
+
+	Pairs.sort_by(|Left, Right| {
+		Left.1.cmp(&Right.1).then_with(|| Left.0.cmp(&Right.0))
+	});
 
 	let Rendered = super::super::Table::Validate(
 		Request.Tag,
