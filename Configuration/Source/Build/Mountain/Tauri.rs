@@ -121,10 +121,12 @@ pub(super) fn Configure_Tauri(
 ///
 /// Embedded `frontendDist` (`../Sky/Target`) serves `/Static/Application/*`
 /// from the embedded asset map; `Contents/Resources/Static/Application` alone
-/// is never read by `tauri://localhost`. Links let Tauri's embedded walker and
-/// the localhost plugin serve the Rest tree in place. Runs inside the Mountain
-/// build script before compile, so `Sky/Target/Static/Application` exists
-/// before Mountain compiles.
+/// is never read by `tauri://localhost`. Both the `Tauri` and `Tauri-Embed`
+/// hosts embed `../Sky/Target`, so the localhost plugin and the asset protocol
+/// read the same map. Links let Tauri's embedded walker and the localhost
+/// plugin serve the Rest tree in place. Runs inside the Mountain build script
+/// before compile, so `Sky/Target/Static/Application` exists before Mountain
+/// compiles.
 ///
 /// # Errors
 ///

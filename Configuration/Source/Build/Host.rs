@@ -10,6 +10,9 @@
 //!   `Favicon`/`Isolation`/`Manifest.json` entries, rewrites `MountainRoute/`
 //!   to `{WorkbenchRoute}/`, and returns the host id, the `frontendDist` value
 //!   and the resource map (key relative to `Element/Mountain`, destination).
+//!   Both Tauri hosts (`Tauri`, `Tauri-Embed`) resolve `frontendDist` to the
+//!   embedded `../Sky/Target` directory because the localhost plugin serves
+//!   only Tauri's embedded asset map; only `Tauri-Server` resolves to a URL.
 //! - `MUST` be the one resolver: `Build::CLI::TauriConfigOverride` (the
 //!   `--config` override) and `Build::Mountain::Tauri::Configure_Tauri` (the
 //!   `tauri.conf.json` rewrite) both consume it, so the two cannot disagree.
@@ -31,8 +34,9 @@ pub struct Resolution {
 	/// The host adapter id (`Tauri`, `Tauri-Embed`, `Tauri-Server`).
 	pub Host:String,
 
-	/// The `build.frontendDist` value (a directory for the embedded tier, a
-	/// URL for the disk and server tiers so nothing is embedded).
+	/// The `build.frontendDist` value (a directory for the embedded asset map
+	/// - `Tauri` and `Tauri-Embed` - a URL for the server tier so nothing is
+	/// embedded).
 	pub FrontendDist:String,
 
 	/// `(key relative to Element/Mountain, destination)` pairs, in row order.

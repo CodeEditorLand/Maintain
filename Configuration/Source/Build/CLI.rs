@@ -17,8 +17,9 @@
 //!   bundles the current Wind channel tables and the current Rewrite
 //!   program/polyfill sources.
 //! - `Execute(&str, &Configuration::Struct, &HashMap<String, String>,
-//!   &[String]) -> Type<()>`: starts the `Maintain` binary with `Legacy --
-//!   <command>` and the resolved environment.
+//!   &[String]) -> Type<()>`: builds Cocoon (`Compile_Cocoon`) when the route
+//!   spawns the Cocoon extension host, then starts the `Maintain` binary with
+//!   `Legacy -- <command>` and the resolved environment.
 //! - `MUST` a dry run stop before the child process and write no store rows or
 //!   receipts.
 //! - `MUST` the profile environment be merged in layer order: compiler default,
@@ -47,11 +48,12 @@
 //!   it.
 //!
 //! Implementation detail: `Dispatch`, `Build`, `VariantBuild`, `Relevant`,
-//! `Web`, `Server`, `Prepare`, `TauriConfigOverride` and `Rest_Producer` are
-//! the private steps `Fn` and `Execute` use; `List`, `Show`, `Validate`,
-//! `Resolve`, `Header`, `Print`, `Alias`, `Command`, `Dual`, `Overrides` and
-//! `Print_Workbench` live in `Configuration::Profile::CLI`; `Execute` is
-//! `pub(crate)` and is also called by `Build::Export`.
+//! `Web`, `Server`, `Prepare`, `Compile_Cocoon`, `TauriConfigOverride` and
+//! `Rest_Producer` are the private steps `Fn` and `Execute` use; `List`,
+//! `Show`, `Validate`, `Resolve`, `Header`, `Print`, `Alias`, `Command`,
+//! `Dual`, `Overrides` and `Print_Workbench` live in
+//! `Configuration::Profile::CLI`; `Execute` is `pub(crate)` and is also called
+//! by `Build::Export`.
 
 use std::{collections::HashMap, path::PathBuf};
 
@@ -938,6 +940,81 @@ fn Prepare(Environment:&HashMap<String, String>) -> Type<()> {
 	Outcome
 }
 
+/// Build Cocoon's bootstrap bundle when the route spawns the Cocoon extension
+/// host (`ExtensionHost` is `CocoonNode` or `CocoonInProcess`), so a fresh
+/// build produces `Element/Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js`
+/// before Tauri packages the `Cocoon/` resources.
+///
+/// `Compiler` is left out of the child environment: the Cocoon script's
+/// default esbuild path is the one that produces the shipped bundle.
+fn Compile_Cocoon(
+	Root:&std::path::Path,
+
+	Environment:&HashMap<String, String>,
+) -> Type<()> {
+	let Preset_Name = Environment
+		.get("LandPreset")
+		.cloned()
+		.filter(|Each| !Each.trim().is_empty())
+		.unwrap_or_else(|| String::from("Sidecar"));
+
+	let Preset = crate::Build::Route::Preset_Row(Root, &Preset_Name)?
+		.ok_or_else(|| {
+			Enum::Refused(format!(
+				"cocoon: no route preset `{Preset_Name}` for the extension host"
+			))
+		})?;
+
+	if !matches!(
+		Preset.ExtensionHost.as_str(),
+		"CocoonNode" | "CocoonInProcess"
+	) {
+		return Ok(());
+	}
+
+	let CocoonDirectory = Root.join("Element/Cocoon");
+
+	let Script = CocoonDirectory.join("Source/prepublishOnly.sh");
+
+	if !Script.is_file() {
+		return Err(Enum::Refused(format!(
+			"cocoon: missing {}",
+			Script.display()
+		)));
+	}
+
+	let CurrentPath = std::env::var("PATH").unwrap_or_default();
+
+	let CocoonPath = format!(
+		"{}/node_modules/.bin:{}/node_modules/.bin:{CurrentPath}",
+		CocoonDirectory.display(),
+		Root.display()
+	);
+
+	let Status = std::process::Command::new("sh")
+		.arg("Source/prepublishOnly.sh")
+		.current_dir(&CocoonDirectory)
+		.envs(
+			Environment
+				.iter()
+				.filter(|(Key, _)| Key.as_str() != "Compiler")
+				.map(|(Key, Value)| (Key.clone(), Value.clone())),
+		)
+		.env("PATH", CocoonPath)
+		.status()
+		.map_err(|Cause| {
+			Enum::Command(format!("cocoon prepublishOnly: {Cause}"))
+		})?;
+
+	if !Status.success() {
+		return Err(Enum::Refused(format!(
+			"cocoon prepublishOnly failed: {Status}"
+		)));
+	}
+
+	Ok(())
+}
+
 /// Compile Wind (Rest compile + tsc) so its `Target/IPC` tables are current
 /// before any consumer (Rest tree, polyfill bundle) reads them.
 fn Compile_Wind(
@@ -1200,6 +1277,11 @@ pub(crate) fn Execute(
 	let SeamCwd = std::env::current_dir().map_err(|Cause| {
 		Enum::Refused(format!("No working directory: {}", Cause))
 	})?;
+
+	// The Tauri `beforeBuildCommand` runs turbo's `prepublishOnly` for Sky
+	// only; Cocoon is not a Sky dependency, so its bootstrap bundle must be
+	// produced here before Tauri packages the `Cocoon/` resources.
+	Compile_Cocoon(&SeamCwd, EnvironmentVariables)?;
 
 	// The path to the Maintain binary: absolute, profile-ordered.
 	let MaintainBinary =
