@@ -23,7 +23,7 @@ pub fn Fn() -> Store::Adapter::Type {
 
 		Gate:String::from("cargo test -p Maintain"),
 
-		Id:String::from("Maintain"),
+		ID:String::from("Maintain"),
 
 		Metric:String::from("cargo test -p Maintain -- --list"),
 

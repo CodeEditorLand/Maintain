@@ -83,7 +83,7 @@ pub(super) fn EmitEditorModel(
 		},
 	};
 
-	let Some(Plan) = Plans.iter().find(|Each| Each.Id == "Editor") else {
+	let Some(Plan) = Plans.iter().find(|Each| Each.ID == "Editor") else {
 		println!(
 			"cargo:warning=Store plan `Editor` was absent from Knowledge.redb; reusing existing EditorModel.rs"
 		);

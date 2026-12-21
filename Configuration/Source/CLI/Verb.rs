@@ -767,7 +767,7 @@ pub enum Enum {
 	#[command(name = "Promote")]
 	Promote {
 		/// The admitted candidate id.
-		Id:String,
+		ID:String,
 
 		/// The store to read and write, or Target/Knowledge.redb under the
 		/// Land root.
@@ -837,7 +837,7 @@ pub enum Enum {
 	/// service.
 	#[command(name = "Substitute")]
 	Substitute {
-		/// The service row key (`Id@Module`).
+		/// The service row key (`ID@Module`).
 		#[arg(long = "Service")]
 		Service:String,
 

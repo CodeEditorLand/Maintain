@@ -22,7 +22,7 @@
 //!   byte modulo `Units`.
 //! - `Eval(Dir) -> Result<String, String>`: verify the split has no shared
 //!   session and each eval session is a contiguous turn chain with digests.
-//! - `Promote(Store, Id) -> Result<String, String>`: promote an admitted
+//! - `Promote(Store, ID) -> Result<String, String>`: promote an admitted
 //!   `FactKind` candidate, claim its motif and refresh keys.
 //! - `Ledger_Path(Base) -> PathBuf`: default ledger path `Base/Ledger.jsonl`.
 //! - `MUST` refuse a gate with error diagnostics before proposing (`Refused`
@@ -112,13 +112,13 @@ pub fn Propose(
 	for Each in Unclaimed(Mined)
 		.iter()
 		.filter(|Each| {
-			let Id = format!("motif-{}", Each.Motif);
+			let ID = format!("motif-{}", Each.Motif);
 
-			!Candidates.iter().any(|One| One.Id == Id)
+			!Candidates.iter().any(|One| One.ID == ID)
 		})
 		.take(3)
 	{
-		let Id = format!("motif-{}", Each.Motif);
+		let ID = format!("motif-{}", Each.Motif);
 
 		if !DryRun {
 			let Evidence = vec![format!(
@@ -128,7 +128,7 @@ pub fn Propose(
 
 			Store::Candidate::Propose(
 				Store,
-				&Id,
+				&ID,
 				&Each.Motif,
 				"FactKind",
 				"mined",
@@ -137,7 +137,7 @@ pub fn Propose(
 			)?;
 		}
 
-		Proposed.push(Id);
+		Proposed.push(ID);
 	}
 
 	Ok(Proposed)
@@ -148,7 +148,7 @@ fn Ignore_Row(Motif:&str, Why:&str) -> Store::Decision::Type {
 	Store::Decision::Type {
 		Gate:String::from("review"),
 
-		Id:format!("Ignore-{Motif}"),
+		ID:format!("Ignore-{Motif}"),
 
 		Kind:String::from("Ignore"),
 
@@ -180,7 +180,7 @@ pub fn Triage(Store:&Path, Why:&str) -> Result<String, String> {
 
 		let Decision = Ignore_Row(&Row.Motif, Why);
 
-		match Decisions.iter().position(|Each| Each.Id == Decision.Id) {
+		match Decisions.iter().position(|Each| Each.ID == Decision.ID) {
 			Some(Index) => Decisions[Index] = Decision,
 
 			None => Decisions.push(Decision),
@@ -213,9 +213,9 @@ pub fn Ignore(Store:&Path, Motif:&str, Why:&str) -> Result<String, String> {
 
 	let Row = Ignore_Row(Motif, Why);
 
-	let Id = Row.Id.clone();
+	let ID = Row.ID.clone();
 
-	match Rows.iter().position(|Each| Each.Id == Row.Id) {
+	match Rows.iter().position(|Each| Each.ID == Row.ID) {
 		Some(Index) => Rows[Index] = Row,
 
 		None => Rows.push(Row),
@@ -227,7 +227,7 @@ pub fn Ignore(Store:&Path, Motif:&str, Why:&str) -> Result<String, String> {
 
 	let Keys = Store::Reducer::Run(Store, "Key::Collect")?;
 
-	Ok(format!("ignored\tdecision={Id} motif={Motif} {Keys}"))
+	Ok(format!("ignored\tdecision={ID} motif={Motif} {Keys}"))
 }
 
 /// Deterministic held-out split: a session whose digest's first byte modulo
@@ -246,7 +246,7 @@ pub fn Split(Store:&Path, Units:u32, Dir:&Path) -> Result<String, String> {
 
 	let Sessions:Vec<String> = M!(Store::Session::Read(Store) |> Default)
 		.into_iter()
-		.map(|Each| Each.Id)
+		.map(|Each| Each.ID)
 		.collect();
 
 	let _ = Hosted::File::Ensure(Dir);
@@ -259,14 +259,14 @@ pub fn Split(Store:&Path, Units:u32, Dir:&Path) -> Result<String, String> {
 
 	let mut Eval_Count = 0usize;
 
-	for Id in Sessions {
-		let Text = M!(Store::Turn::Export(Store, &Id) |> Default);
+	for ID in Sessions {
+		let Text = M!(Store::Turn::Export(Store, &ID) |> Default);
 
 		if Text.is_empty() {
 			continue;
 		}
 
-		let Digest = Projective::File::Digest_Of(&Id);
+		let Digest = Projective::File::Digest_Of(&ID);
 
 		let Byte = u32::from_str_radix(&Digest[..2], 16).unwrap_or(0);
 
@@ -380,12 +380,12 @@ pub fn Eval(Dir:&Path) -> Result<String, String> {
 	let Eval_Sessions = Sessions(&Eval)?;
 
 	let Mut:bbtree::unsync::BBTreeSet<&str> =
-		Train_Sessions.iter().map(|(Id, ..)| Id.as_str()).collect();
+		Train_Sessions.iter().map(|(ID, ..)| ID.as_str()).collect();
 
-	for (Id, ..) in &Eval_Sessions {
-		if Mut.contains(Id.as_str()) {
+	for (ID, ..) in &Eval_Sessions {
+		if Mut.contains(ID.as_str()) {
 			return Err(format!(
-				"session `{Id}` appears on both sides of the split"
+				"session `{ID}` appears on both sides of the split"
 			));
 		}
 	}
@@ -417,21 +417,21 @@ pub fn Eval(Dir:&Path) -> Result<String, String> {
 ///
 /// Returns an error string when the candidate is absent, not a `FactKind`,
 /// not `Admitted`, or when writing or reducing fails.
-pub fn Promote(Store:&Path, Id:&str) -> Result<String, String> {
+pub fn Promote(Store:&Path, ID:&str) -> Result<String, String> {
 	let Candidates = Store::Candidate::Read(Store)?;
 
 	let One =
-		M!(Let_Some(Candidates.iter().find(|Each| Each.Id == Id), One, {
-			return Err(format!("candidate `{Id}` is absent"));
+		M!(Let_Some(Candidates.iter().find(|Each| Each.ID == ID), One, {
+			return Err(format!("candidate `{ID}` is absent"));
 		}));
 
 	if One.Kind != "FactKind" {
-		return Err(format!("candidate `{Id}` is not a FactKind"));
+		return Err(format!("candidate `{ID}` is not a FactKind"));
 	}
 
 	if One.Status != "Admitted" {
 		return Err(format!(
-			"candidate `{Id}` is not admitted (status `{}`)",
+			"candidate `{ID}` is not admitted (status `{}`)",
 			One.Status
 		));
 	}
@@ -455,7 +455,7 @@ pub fn Promote(Store:&Path, Id:&str) -> Result<String, String> {
 
 		Form:String::from("Any"),
 
-		Id:Motif.clone(),
+		ID:Motif.clone(),
 
 		Key:String::from("Id"),
 
@@ -468,7 +468,7 @@ pub fn Promote(Store:&Path, Id:&str) -> Result<String, String> {
 
 	let mut Rows = M!(Store::FactKind::Read(Store) |> Default);
 
-	match Rows.iter().position(|Each| Each.Id == Row.Id) {
+	match Rows.iter().position(|Each| Each.ID == Row.ID) {
 		Some(Index) => Rows[Index] = Row,
 
 		None => Rows.push(Row),
@@ -480,7 +480,7 @@ pub fn Promote(Store:&Path, Id:&str) -> Result<String, String> {
 
 	let Keys = Store::Reducer::Run(Store, "Key::Collect")?;
 
-	Ok(format!("promoted\tcandidate={Id} factkind={Motif} claimed=true {Keys}"))
+	Ok(format!("promoted\tcandidate={ID} factkind={Motif} claimed=true {Keys}"))
 }
 
 /// One miner round. Returns the printed summary; `--DryRun` writes nothing.
@@ -499,7 +499,7 @@ pub fn Round(
 ) -> Result<String, String> {
 	let Port = Store::Port::Defaults()
 		.into_iter()
-		.find(|Each| Each.Id == "Procedure/Assembly")
+		.find(|Each| Each.ID == "Procedure/Assembly")
 		.ok_or_else(|| String::from("the assembly port is not declared"))?;
 
 	let Machine = Store::Port::Lifecycle(&Port);

@@ -69,7 +69,7 @@ use Maintain::Build::Substitute;
 fn Planned() -> Vec<Store::Step::Type> {
 	let Port = Store::Port::Defaults()
 		.into_iter()
-		.find(|Each| Each.Id == "Procedure/Substitute")
+		.find(|Each| Each.ID == "Procedure/Substitute")
 		.expect("the substitute port is declared");
 
 	Store::Procedure::Plan(
@@ -121,7 +121,7 @@ fn plan_derives_one_pending_step_per_substitute_hook_in_order() {
 	let Steps = Planned();
 
 	assert_eq!(
-		Steps.iter().map(|Each| Each.Id.as_str()).collect::<Vec<_>>(),
+		Steps.iter().map(|Each| Each.ID.as_str()).collect::<Vec<_>>(),
 		vec![
 			"Procedure/Substitute/resolve",
 			"Procedure/Substitute/contract",
@@ -157,7 +157,7 @@ fn run_folds_resolve_to_ran_and_refuses_contract_when_no_store() {
 
 	let Resolve = Steps
 		.iter()
-		.find(|Each| Each.Id == "Procedure/Substitute/resolve")
+		.find(|Each| Each.ID == "Procedure/Substitute/resolve")
 		.expect("the resolve step survives");
 
 	assert_eq!(Resolve.Outcome, "Ran");
@@ -168,7 +168,7 @@ fn run_folds_resolve_to_ran_and_refuses_contract_when_no_store() {
 
 	let Contract = Steps
 		.iter()
-		.find(|Each| Each.Id == "Procedure/Substitute/contract")
+		.find(|Each| Each.ID == "Procedure/Substitute/contract")
 		.expect("the contract step survives");
 
 	assert_eq!(Contract.Outcome, "Refused");
@@ -260,7 +260,7 @@ fn contract_renders_the_pilot_contract_from_the_editor_plan() {
 
 			Digest:Projective::File::Digest_Of(Text),
 
-			Id:String::from("Editor"),
+			ID:String::from("Editor"),
 
 			Revision:String::from("test"),
 
@@ -388,7 +388,7 @@ fn wire_refuses_when_no_channel_reaches_and_renders_the_reaching_channels() {
 
 		Derivation:String::from("test"),
 
-		Id:String::from("terminalService"),
+		ID:String::from("terminalService"),
 
 		Line:Some(1),
 
@@ -418,7 +418,7 @@ fn wire_refuses_when_no_channel_reaches_and_renders_the_reaching_channels() {
 	let Channel = Store::Channel::Type {
 		Derivation:String::from("test"),
 
-		Id:String::from("terminal"),
+		ID:String::from("terminal"),
 
 		Line:Some(1),
 
@@ -501,7 +501,7 @@ fn wire_renders_an_in_process_note_for_a_node_service_with_node_consumers() {
 
 		Derivation:String::from("test"),
 
-		Id:String::from("agentHostStateManager"),
+		ID:String::from("agentHostStateManager"),
 
 		Line:Some(1),
 
@@ -629,7 +629,7 @@ fn contract_renders_a_trait_from_the_boundary_schema_members() {
 
 			Holes:Vec::new(),
 
-			Id:format!("{Module}#ITerminal"),
+			ID:format!("{Module}#ITerminal"),
 
 			Kind:String::from("interface"),
 

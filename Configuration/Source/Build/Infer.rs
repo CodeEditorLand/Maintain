@@ -197,7 +197,7 @@ fn Lower(Context:&Context) -> Result<Outcome, String> {
 	let Plans = Store::Plan::Read(&Context.Knowledge)?;
 
 	let Plan =
-		M!(Let_Some(Plans.iter().find(|Each| Each.Id == "Editor"), Plan, {
+		M!(Let_Some(Plans.iter().find(|Each| Each.ID == "Editor"), Plan, {
 			return Err(String::from("plan `Editor` is absent after ingest"));
 		}));
 
@@ -327,7 +327,7 @@ pub fn CLI(DryRun:bool) -> crate::Runtime::Error::Result::Type<()> {
 
 	let Port = Store::Port::Defaults()
 		.into_iter()
-		.find(|Each| Each.Id == "Procedure/Infer")
+		.find(|Each| Each.ID == "Procedure/Infer")
 		.ok_or_else(|| {
 			crate::Runtime::Error::Enum::Refused(String::from(
 				"infer plan refused: port `Procedure/Infer` is not declared",
@@ -347,7 +347,7 @@ pub fn CLI(DryRun:bool) -> crate::Runtime::Error::Result::Type<()> {
 				"infer step {}/{} {} digest={}",
 				Index + 1,
 				Plan.len(),
-				Step.Id,
+				Step.ID,
 				&Step.Digest[..12]
 			);
 		}

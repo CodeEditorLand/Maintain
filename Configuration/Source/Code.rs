@@ -459,9 +459,9 @@ fn Feature(Store:&Path, Rest:&str) -> Result<(), String> {
 	let Capability = Capabilities
 		.iter()
 		.find(|One| {
-			One.Id == Each.Name || One.Id.eq_ignore_ascii_case(&Each.Name)
+			One.ID == Each.Name || One.ID.eq_ignore_ascii_case(&Each.Name)
 		})
-		.map(|One| One.Id.clone());
+		.map(|One| One.ID.clone());
 
 	let mut Owner:Option<String> = None;
 
@@ -563,7 +563,7 @@ fn Resolve_Flag(Store:&Path, Flag:&str) -> Result<(), String> {
 
 	let Capability = Capabilities
 		.iter()
-		.find(|Each| Each.Feature == Feature || Each.Id == Feature);
+		.find(|Each| Each.Feature == Feature || Each.ID == Feature);
 
 	let Subscriptions = M!(Store::Subscription::Read(Store) |> Default);
 
@@ -577,14 +577,14 @@ fn Resolve_Flag(Store:&Path, Flag:&str) -> Result<(), String> {
 		Some(One) => {
 			let Rail = Rails
 				.iter()
-				.find(|Each| Each.Id == format!("Capability/{}", One.Id))
+				.find(|Each| Each.ID == format!("Capability/{}", One.ID))
 				.map(|Each| Each.State.clone())
 				.unwrap_or_else(|| String::from("absent"));
 
 			println!(
 				"when(\"{Flag}\") → capability={} provided_by={} compiled={} \
 				 rail={} subscribed={}",
-				One.Id, One.Provided_By, One.Compiled, Rail, Subscribed
+				One.ID, One.Provided_By, One.Compiled, Rail, Subscribed
 			);
 		},
 

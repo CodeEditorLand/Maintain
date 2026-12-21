@@ -9,7 +9,7 @@
 //!   `motif-registerFoo` once with subject `registerFoo`, status `Proposed` and
 //!   gate `Rest-facts`, writes nothing under `DryRun`, and returns empty when
 //!   the candidate already exists.
-//! - `Maintain::Mine::Promote(&Store, &Id)`: refuses a candidate before
+//! - `Maintain::Mine::Promote(&Store, &ID)`: refuses a candidate before
 //!   admission; after `Admit`, writes the claimed `FactKind` row (`Node`
 //!   `CallExpression`, `Arg` `0`) and claims the mined motif.
 //! - `Maintain::Mine::Ignore(&Store, &Motif, &Why)`: records an `Ignore`
@@ -176,7 +176,7 @@ fn proposing_advances_and_is_idempotent() {
 
 	assert_eq!(Candidates.len(), 1, "one proposed candidate");
 
-	assert_eq!(Candidates[0].Id, "motif-registerFoo");
+	assert_eq!(Candidates[0].ID, "motif-registerFoo");
 
 	assert_eq!(Candidates[0].Subject, "registerFoo");
 
@@ -205,19 +205,19 @@ fn promoting_needs_admission_and_writes_the_kind() {
 
 	let Mined = M!(Store::Mined::Read(&Store) |> Default);
 
-	let Id = Maintain::Mine::Propose(&Store, &Mined, &[], false)
+	let ID = Maintain::Mine::Propose(&Store, &Mined, &[], false)
 		.expect("propose")
 		.remove(0);
 
 	assert!(
-		Maintain::Mine::Promote(&Store, &Id).is_err(),
+		Maintain::Mine::Promote(&Store, &ID).is_err(),
 		"a proposed candidate is not promoted before admission"
 	);
 
-	Store::Candidate::Admit(&Store, &Id, "review", "in", "out")
+	Store::Candidate::Admit(&Store, &ID, "review", "in", "out")
 		.expect("admits");
 
-	let Text = Maintain::Mine::Promote(&Store, &Id).expect("promotes");
+	let Text = Maintain::Mine::Promote(&Store, &ID).expect("promotes");
 
 	assert!(Text.contains("promoted	candidate=motif-registerFoo"), "{Text}");
 
@@ -227,7 +227,7 @@ fn promoting_needs_admission_and_writes_the_kind() {
 
 	let Row = Kinds
 		.iter()
-		.find(|Each| Each.Id == "registerFoo")
+		.find(|Each| Each.ID == "registerFoo")
 		.expect("the fact kind row is written");
 
 	assert_eq!(Row.Callee, "registerFoo");
@@ -265,7 +265,7 @@ fn ignoring_a_motif_records_a_decision_and_claims_it() {
 
 	let Row = Decisions
 		.iter()
-		.find(|Each| Each.Id == "Ignore-registerFoo")
+		.find(|Each| Each.ID == "Ignore-registerFoo")
 		.expect("the decision is recorded");
 
 	assert_eq!(Row.Subject, "registerFoo");
@@ -312,7 +312,7 @@ fn triage_ignores_every_unclaimed_motif() {
 
 	let Row = Decisions
 		.iter()
-		.find(|Each| Each.Id == "Ignore-registerFoo")
+		.find(|Each| Each.ID == "Ignore-registerFoo")
 		.expect("the ignore decision is recorded");
 
 	assert_eq!(Row.Kind, "Ignore");
@@ -335,14 +335,14 @@ fn splitting_sessions_is_deterministic() {
 	Tabular::Open::Write(&Store).expect("creates the scratch store");
 
 	for Index in 0..6 {
-		let Id = format!("session-{Index}");
+		let ID = format!("session-{Index}");
 
-		Store::Session::Ensure(&Store, &Id, "t0", "1", "Active")
+		Store::Session::Ensure(&Store, &ID, "t0", "1", "Active")
 			.expect("session");
 
 		Store::Turn::Record(
 			&Store,
-			&Id,
+			&ID,
 			"Model",
 			"state",
 			&[],
@@ -389,13 +389,13 @@ fn splitting_sessions_is_deterministic() {
 	assert_eq!(Total, 6, "every session lands on one side");
 
 	for Index in 0..6 {
-		let Id = format!("session-{Index}");
+		let ID = format!("session-{Index}");
 
-		let In_Train = Train_A.contains(&Id);
+		let In_Train = Train_A.contains(&ID);
 
-		let In_Eval = Eval_A.contains(&Id);
+		let In_Eval = Eval_A.contains(&ID);
 
-		assert!(In_Train ^ In_Eval, "session `{Id}` is on exactly one side");
+		assert!(In_Train ^ In_Eval, "session `{ID}` is on exactly one side");
 	}
 
 	assert!(

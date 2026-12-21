@@ -423,7 +423,7 @@ fn Build(
 
 					match Store::Port::Defaults()
 						.into_iter()
-						.find(|Each| Each.Id == "Procedure/Export")
+						.find(|Each| Each.ID == "Procedure/Export")
 					{
 						Some(ExportPort) => {
 							let Input = Projective::File::Digest_Of(&format!(
@@ -451,7 +451,7 @@ fn Build(
 											"export step {}/{} {} digest={}",
 											Index + 1,
 											Steps.len(),
-											Step.Id,
+											Step.ID,
 											&Step.Digest[..12]
 										);
 									}
@@ -553,7 +553,7 @@ fn Build(
 
 			let ExportPort = Store::Port::Defaults()
 				.into_iter()
-				.find(|Each| Each.Id == "Procedure/Export")
+				.find(|Each| Each.ID == "Procedure/Export")
 				.ok_or_else(|| {
 					Enum::Refused(format!(
 						"export plan refused: port `Procedure/Export` is not \

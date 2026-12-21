@@ -17,7 +17,7 @@
 //! - `Env_Pairs(&Route_Row)` returns the env the build receives: `LandRoute`,
 //!   `LandPreset`, `Variant`, `Pack`, `Boot`, `Product`.
 //! - `Preset_Wind_Route(Preset)` maps Mountain's 15 presets to Wind route ids
-//!   (`Bundled` R39, `Electron` R7, `Embedded` R30, `Headless` R33, `Ipc` R5,
+//!   (`Bundled` R39, `Electron` R7, `Embedded` R30, `Headless` R33, `IPC` R5,
 //!   `Minimal` R31, `Remote` R12, `Server` R2, `ServerBrowser` R1, `ServerNode`
 //!   R33, `Sidecar` R3, `Sky` R25, `Static` R4, `Worker` R10, `WorkerBrowser`
 //!   R22).
@@ -392,7 +392,7 @@ pub fn Preset_Wind_Route(Preset:&str) -> &'static str {
 
 		"Headless" => "R33",
 
-		"Ipc" => "R5",
+		"IPC" => "R5",
 
 		"Minimal" => "R31",
 

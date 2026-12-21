@@ -115,22 +115,22 @@ pub fn Fn(PlanPath:&Path, ReceiptPath:&Path) -> Result<Delta, Fault> {
 
 	let mut Delta = Delta::default();
 
-	for (Id, Digest) in &Expected {
-		match Observed.get(Id) {
-			None => Delta.Missing.push((*Id).to_string()),
+	for (ID, Digest) in &Expected {
+		match Observed.get(ID) {
+			None => Delta.Missing.push((*ID).to_string()),
 
 			Some(Found) => {
 				// An empty expectation is not a match and not a violation.
 				if !Digest.is_empty() && Digest != Found {
-					Delta.Changed.push((*Id).to_string());
+					Delta.Changed.push((*ID).to_string());
 				}
 			},
 		}
 	}
 
-	for Id in Observed.keys() {
-		if !Expected.contains_key(Id) {
-			Delta.Extra.push((*Id).to_string());
+	for ID in Observed.keys() {
+		if !Expected.contains_key(ID) {
+			Delta.Extra.push((*ID).to_string());
 		}
 	}
 

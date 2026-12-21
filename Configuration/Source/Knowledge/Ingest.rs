@@ -65,7 +65,7 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 
 			Derivation:format!("ingest:{}", Facts.display()),
 
-			Id:Each.ID.clone(),
+			ID:Each.ID.clone(),
 
 			Line:None,
 

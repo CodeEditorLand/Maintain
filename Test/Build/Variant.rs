@@ -79,7 +79,7 @@ fn RouteTableMatchesSkyShellTable() {
 }
 
 #[test]
-fn CanonicalRouteAcceptsIdsAndPresets() {
+fn CanonicalRouteAcceptsIDsAndPresets() {
 	assert_eq!(Canonical_Route("R30").as_deref(), Some("R30"));
 
 	assert_eq!(Canonical_Route("r5").as_deref(), Some("R5"));
@@ -102,7 +102,7 @@ fn CanonicalRouteAcceptsIdsAndPresets() {
 }
 
 #[test]
-fn RouteEnvAcceptsRouteIdsAndPresets() {
+fn RouteEnvAcceptsRouteIDsAndPresets() {
 	let Route = Route_Env("R30").expect("R30 resolves");
 
 	assert_eq!(Route, vec![("LandRoute", "R30".to_string())]);

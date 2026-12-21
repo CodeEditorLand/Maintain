@@ -283,7 +283,7 @@ fn Reconcile(
 			continue;
 		}
 
-		let Url = M!(Let_Some(URL(&Handle, At, &Path), Url, {
+		let URL = M!(Let_Some(URL(&Handle, At, &Path), URL, {
 			Warnings.push(format!(
 				"{} has no recorded URL - section not added",
 				Path
@@ -294,7 +294,7 @@ fn Reconcile(
 
 		let mut Keys:Vec<(String, String)> = vec![
 			("path".to_string(), Path.clone()),
-			("url".to_string(), Url),
+			("url".to_string(), URL),
 			("ignore".to_string(), "all".to_string()),
 		];
 

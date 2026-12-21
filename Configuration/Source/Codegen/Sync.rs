@@ -785,7 +785,7 @@ fn ScanRows(
 		let Name = Aliases
 			.iter()
 			.find(|(RustName, _)| *RustName == Rust)
-			.map(|(_, TsName)| (*TsName).to_string())
+			.map(|(_, TSName)| (*TSName).to_string())
 			.unwrap_or(Rust);
 
 		Out.push((Name, Capture[2].to_string()));

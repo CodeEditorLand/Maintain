@@ -462,7 +462,7 @@ pub(crate) fn Dispatch(
 
 			for Each in &Rows {
 				if !Filter.is_empty()
-					&& !Each.Id.to_lowercase().contains(&Filter)
+					&& !Each.ID.to_lowercase().contains(&Filter)
 					&& !Each.Owner.to_lowercase().contains(&Filter)
 					&& !Each.Kind.to_lowercase().contains(&Filter)
 				{
@@ -471,7 +471,7 @@ pub(crate) fn Dispatch(
 
 				println!(
 					"  {:<24} {:<9} {:<9} {}  code={}",
-					Each.Id, Each.Owner, Each.Kind, Each.Trigger, Each.Code
+					Each.ID, Each.Owner, Each.Kind, Each.Trigger, Each.Code
 				);
 			}
 		},
@@ -485,12 +485,12 @@ pub(crate) fn Dispatch(
 
 			let Rows = M!(Store::Terminal::Read(&Path) |> Default);
 
-			match Rows.iter().find(|Each| Each.Id == Words[1]) {
+			match Rows.iter().find(|Each| Each.ID == Words[1]) {
 				Some(One) => {
 					println!(
 						"{} owner={} kind={} trigger={} code={} cleanup={} \
 						 gate={}",
-						One.Id,
+						One.ID,
 						One.Owner,
 						One.Kind,
 						One.Trigger,
@@ -511,7 +511,7 @@ pub(crate) fn Dispatch(
 				.into_iter()
 				.filter(|Each| {
 					match Filter {
-						Some(Id) => Each.Id == Id,
+						Some(ID) => Each.ID == ID,
 
 						None => true,
 					}
@@ -523,7 +523,7 @@ pub(crate) fn Dispatch(
 			for Each in &Rows {
 				println!(
 					"  {:<28} {:<14} {:<8} {}  when={} recovery={}",
-					Each.Id,
+					Each.ID,
 					Each.Boundary,
 					Each.Kind,
 					Each.Code,
@@ -533,7 +533,7 @@ pub(crate) fn Dispatch(
 			}
 		},
 
-		crate::Console::Commands::Form::Ipc => {
+		crate::Console::Commands::Form::IPC => {
 			let Channels = M!(crate::Build::Facts::Read(&Path, "channels", Store::Channel::Read) |> Default);
 
 			let Proxies = M!(crate::Build::Facts::Read(&Path, "proxies", Store::Proxy::Read) |> Default);
@@ -557,7 +557,7 @@ pub(crate) fn Dispatch(
 			for Each in Proxies.iter().take(12) {
 				println!(
 					"  proxy {:<32} interface={} side={}",
-					Each.Id, Each.Interface, Each.Side
+					Each.ID, Each.Interface, Each.Side
 				);
 			}
 		},
@@ -712,7 +712,7 @@ pub(crate) fn Dispatch(
 
 			for Each in Store::Capability::Read(&Path)? {
 				if !Filter.is_empty()
-					&& !Each.Id.to_lowercase().contains(&Filter)
+					&& !Each.ID.to_lowercase().contains(&Filter)
 					&& !Each.Feature.to_lowercase().contains(&Filter)
 				{
 					continue;
@@ -720,7 +720,7 @@ pub(crate) fn Dispatch(
 
 				println!(
 					"{:<16} compiled={} feature={} tokens={}",
-					Each.Id,
+					Each.ID,
 					Each.Compiled,
 					Each.Feature,
 					Each.Tokens.len()
@@ -752,7 +752,7 @@ pub(crate) fn Dispatch(
 
 					println!(
 						"candidate {} status={} {Keys}",
-						One.Id, One.Status
+						One.ID, One.Status
 					);
 				},
 
@@ -784,7 +784,7 @@ pub(crate) fn Dispatch(
 			for Each in Rows {
 				println!(
 					"{} hooks={} machine={} contract={}",
-					Each.Id,
+					Each.ID,
 					Each.Hooks.join(","),
 					Each.Lifecycle,
 					Each.Contract
@@ -802,7 +802,7 @@ pub(crate) fn Dispatch(
 			let Rows = M!(Store::Port::Read(&Path) |> Default);
 
 			let One = M!(Let_Some(
-				Rows.iter().find(|Each| Each.Id == Words[1]),
+				Rows.iter().find(|Each| Each.ID == Words[1]),
 				One,
 				{
 					println!("port `{}` is absent", Words[1]);
@@ -813,7 +813,7 @@ pub(crate) fn Dispatch(
 
 			println!(
 				"{} hooks={} machine={} contract={}",
-				One.Id,
+				One.ID,
 				One.Hooks.join(","),
 				One.Lifecycle,
 				One.Contract
@@ -849,7 +849,7 @@ pub(crate) fn Dispatch(
 			for Each in &Proposed {
 				println!(
 					"  {:<28} kind={:<8} score={} subject={} gate={}",
-					Each.Id, Each.Kind, Each.Score, Each.Subject, Each.Gate
+					Each.ID, Each.Kind, Each.Score, Each.Subject, Each.Gate
 				);
 			}
 
@@ -904,7 +904,7 @@ pub(crate) fn Dispatch(
 				Ok(One) => {
 					println!(
 						"candidate {} -> {} tool={} input={}",
-						One.Id, One.Status, One.Tool, One.Input
+						One.ID, One.Status, One.Tool, One.Input
 					)
 				},
 
@@ -1000,7 +1000,7 @@ pub(crate) fn Dispatch(
 				match &Filter {
 					Some(Needle) => {
 						Each.Subject.contains(&Needle[..])
-							|| Each.Id.contains(&Needle[..])
+							|| Each.ID.contains(&Needle[..])
 					},
 
 					None => true,
@@ -1008,7 +1008,7 @@ pub(crate) fn Dispatch(
 			}) {
 				println!(
 					"{:<28} status={:<8} kind={:<8} subject={} gate={}",
-					Each.Id, Each.Status, Each.Kind, Each.Subject, Each.Gate
+					Each.ID, Each.Status, Each.Kind, Each.Subject, Each.Gate
 				);
 			}
 		},
@@ -1023,7 +1023,7 @@ pub(crate) fn Dispatch(
 			let Rows = M!(Store::Candidate::Read(&Path) |> Default);
 
 			let One = M!(Let_Some(
-				Rows.iter().find(|Each| Each.Id == Words[1]),
+				Rows.iter().find(|Each| Each.ID == Words[1]),
 				One,
 				{
 					println!("candidate `{}` is absent", Words[1]);
@@ -1035,7 +1035,7 @@ pub(crate) fn Dispatch(
 			println!(
 				"{} status={} kind={} subject={} score={} why={} evidence={} \
 				 gate={} tool={} input={} output={}",
-				One.Id,
+				One.ID,
 				One.Status,
 				One.Kind,
 				One.Subject,
@@ -1057,7 +1057,7 @@ pub(crate) fn Dispatch(
 			for Each in Rows {
 				println!(
 					"{:<24} digest={} reads={} writes={} gate={}",
-					Each.Id,
+					Each.ID,
 					Each.Digest,
 					Each.Reads.join(","),
 					Each.Writes.join(","),
@@ -1076,7 +1076,7 @@ pub(crate) fn Dispatch(
 			let Rows = M!(Store::Tool::Read(&Path) |> Default);
 
 			let One = M!(Let_Some(
-				Rows.iter().find(|Each| Each.Id == Words[1]),
+				Rows.iter().find(|Each| Each.ID == Words[1]),
 				One,
 				{
 					println!("tool `{}` is absent", Words[1]);
@@ -1087,7 +1087,7 @@ pub(crate) fn Dispatch(
 
 			println!(
 				"{} digest={} reads={} writes={} gate={}",
-				One.Id,
+				One.ID,
 				One.Digest,
 				One.Reads.join(","),
 				One.Writes.join(","),
@@ -1103,7 +1103,7 @@ pub(crate) fn Dispatch(
 			for Each in Rows {
 				println!(
 					"{} started={} ended={} revision={} selection={}",
-					Each.Id,
+					Each.ID,
 					Each.Started,
 					Each.Ended,
 					Each.Revision,
@@ -1122,7 +1122,7 @@ pub(crate) fn Dispatch(
 			let Rows = M!(Store::Session::Read(&Path) |> Default);
 
 			let One = M!(Let_Some(
-				Rows.iter().find(|Each| Each.Id == Words[1]),
+				Rows.iter().find(|Each| Each.ID == Words[1]),
 				One,
 				{
 					println!("session `{}` is absent", Words[1]);
@@ -1133,7 +1133,7 @@ pub(crate) fn Dispatch(
 
 			println!(
 				"{} started={} ended={} revision={} selection={}",
-				One.Id, One.Started, One.Ended, One.Revision, One.Selection
+				One.ID, One.Started, One.Ended, One.Revision, One.Selection
 			);
 		},
 
@@ -1172,7 +1172,7 @@ pub(crate) fn Dispatch(
 			for Each in Rows {
 				println!(
 					"{:<24} node={} callee={} arg={} fields={} claimed={}",
-					Each.Id,
+					Each.ID,
 					Each.Node,
 					Each.Callee,
 					Each.Arg,
@@ -1216,7 +1216,7 @@ pub(crate) fn Dispatch(
 
 			for Each in Rows.iter().filter(|Each| {
 				match &Filter {
-					Some(Needle) => Each.Id.contains(&Needle[..]),
+					Some(Needle) => Each.ID.contains(&Needle[..]),
 
 					None => true,
 				}
@@ -1224,7 +1224,7 @@ pub(crate) fn Dispatch(
 				println!(
 					"{:<24} element={:<8} services={} schemas={} commands={} \
 					 prefixes={}",
-					Each.Id,
+					Each.ID,
 					Each.Element,
 					Each.Services,
 					Each.Schemas,
@@ -1244,7 +1244,7 @@ pub(crate) fn Dispatch(
 			let Rows = M!(Store::Tree::Read(&Path) |> Default);
 
 			let One = M!(Let_Some(
-				Rows.iter().find(|Each| Each.Id == Words[1]),
+				Rows.iter().find(|Each| Each.ID == Words[1]),
 				One,
 				{
 					println!("tree `{}` is absent", Words[1]);
@@ -1257,7 +1257,7 @@ pub(crate) fn Dispatch(
 				"{} element={} prefixes={} services={} channels={} proxies={} \
 				 schemas={} commands={} conditions={} events={} \
 				 statefamilies={} keybindings={} extensionpoints={} menus={}",
-				One.Id,
+				One.ID,
 				One.Element,
 				One.Prefixes.join(","),
 				One.Services,
@@ -1282,7 +1282,7 @@ pub(crate) fn Dispatch(
 			for Each in Rows {
 				println!(
 					"{:<24} element={:<8} root={} gate={}",
-					Each.Id, Each.Element, Each.Root, Each.Gate
+					Each.ID, Each.Element, Each.Root, Each.Gate
 				);
 			}
 		},
@@ -1297,7 +1297,7 @@ pub(crate) fn Dispatch(
 			let Rows = M!(Store::Adapter::Read(&Path) |> Default);
 
 			let One = M!(Let_Some(
-				Rows.iter().find(|Each| Each.Id == Words[1]),
+				Rows.iter().find(|Each| Each.ID == Words[1]),
 				One,
 				{
 					println!("adapter `{}` is absent", Words[1]);
@@ -1309,7 +1309,7 @@ pub(crate) fn Dispatch(
 			println!(
 				"{} element={} root={} phases={} derive={} gate={} metric={} \
 				 apply={}",
-				One.Id,
+				One.ID,
 				One.Element,
 				One.Root,
 				One.Phases.join(","),
@@ -1330,7 +1330,7 @@ pub(crate) fn Dispatch(
 			let Rows = Store::Capability::Read(&Path)?;
 
 			let One = M!(Let_Some(
-				Rows.iter().find(|Each| Each.Id == Words[1]),
+				Rows.iter().find(|Each| Each.ID == Words[1]),
 				One,
 				{
 					println!("capability `{}` is absent", Words[1]);
@@ -1343,7 +1343,7 @@ pub(crate) fn Dispatch(
 
 			let State = Rail
 				.iter()
-				.find(|Each| Each.Id == format!("Capability/{}", One.Id))
+				.find(|Each| Each.ID == format!("Capability/{}", One.ID))
 				.map(|Each| Each.State.clone())
 				.unwrap_or_else(|| String::from("absent"));
 
@@ -1356,7 +1356,7 @@ pub(crate) fn Dispatch(
 			println!(
 				"{} provided_by={} compiled={} feature={} rail={} flag={} \
 				 subscribed={} tokens={}",
-				One.Id,
+				One.ID,
 				One.Provided_By,
 				One.Compiled,
 				One.Feature,
@@ -1369,7 +1369,7 @@ pub(crate) fn Dispatch(
 
 		crate::Console::Commands::Form::Compositions => {
 			for Each in Store::Composition::Read(&Path)? {
-				println!("{:<16} {}", Each.Id, Each.Capabilities.join(", "));
+				println!("{:<16} {}", Each.ID, Each.Capabilities.join(", "));
 			}
 		},
 
@@ -1396,7 +1396,7 @@ pub(crate) fn Dispatch(
 
 			let Rail = Rails
 				.iter()
-				.find(|Each| Each.Id == format!("Route/{}", One.Command))
+				.find(|Each| Each.ID == format!("Route/{}", One.Command))
 				.map(|Each| Each.State.clone())
 				.unwrap_or_else(|| String::from("absent"));
 
@@ -1453,7 +1453,7 @@ pub(crate) fn Dispatch(
 			)?;
 
 			let Found:Vec<_> =
-				Rows.iter().filter(|Each| Each.Id == Words[1]).collect();
+				Rows.iter().filter(|Each| Each.ID == Words[1]).collect();
 
 			if Found.is_empty() {
 				println!("service `{}` is absent", Words[1]);
@@ -1462,7 +1462,7 @@ pub(crate) fn Dispatch(
 			for Each in Found {
 				println!(
 					"{} symbol={} side={} dependents={} at {}:{}",
-					Each.Id,
+					Each.ID,
 					Each.Symbol,
 					Each.Side,
 					Each.Dependents,
@@ -1490,7 +1490,7 @@ pub(crate) fn Dispatch(
 			)?;
 
 			let Found:Vec<_> =
-				Rows.iter().filter(|Each| Each.Id == Words[1]).collect();
+				Rows.iter().filter(|Each| Each.ID == Words[1]).collect();
 
 			if Found.is_empty() {
 				println!("channel `{}` is absent", Words[1]);
@@ -1499,7 +1499,7 @@ pub(crate) fn Dispatch(
 			for Each in Found {
 				println!(
 					"{} service={} side={} at {}:{}",
-					Each.Id,
+					Each.ID,
 					Each.Service,
 					Each.Side,
 					Each.Module,
@@ -1516,7 +1516,7 @@ pub(crate) fn Dispatch(
 			)? {
 				println!(
 					"{:<32} {:<24} {:<8} {}",
-					Each.Id, Each.Service, Each.Side, Each.Module
+					Each.ID, Each.Service, Each.Side, Each.Module
 				);
 			}
 		},
@@ -1550,7 +1550,7 @@ pub(crate) fn Dispatch(
 			)?;
 
 			let Found:Vec<_> =
-				Rows.iter().filter(|Each| Each.Id == Words[1]).collect();
+				Rows.iter().filter(|Each| Each.ID == Words[1]).collect();
 
 			if Found.is_empty() {
 				println!("proxy `{}` is absent", Words[1]);
@@ -1559,7 +1559,7 @@ pub(crate) fn Dispatch(
 			for Each in Found {
 				println!(
 					"{} interface={} side={} at {}:{}",
-					Each.Id,
+					Each.ID,
 					Each.Interface,
 					Each.Side,
 					Each.Module,
@@ -1578,7 +1578,7 @@ pub(crate) fn Dispatch(
 			println!("{} proxy(s)", Rows.len());
 
 			for Each in Rows.iter().take(12) {
-				println!("  {:<36} {}", Each.Id, Each.Interface);
+				println!("  {:<36} {}", Each.ID, Each.Interface);
 			}
 		},
 
@@ -1592,7 +1592,7 @@ pub(crate) fn Dispatch(
 			println!("{} schema record(s)", Rows.len());
 
 			for Each in Rows.iter().take(12) {
-				println!("  {:<12} {:<48} {}", Each.Kind, Each.Id, Each.Module);
+				println!("  {:<12} {:<48} {}", Each.Kind, Each.ID, Each.Module);
 			}
 		},
 
@@ -1622,7 +1622,7 @@ pub(crate) fn Dispatch(
 			let Digest = Projective::File::Digest_Of(
 				&Rails
 					.iter()
-					.map(|Each| format!("{}={}", Each.Id, Each.State))
+					.map(|Each| format!("{}={}", Each.ID, Each.State))
 					.collect::<Vec<_>>()
 					.join(";"),
 			);
@@ -1648,7 +1648,7 @@ pub(crate) fn Dispatch(
 
 			for Each in Rails.iter().filter(|Each| Each.State == "On").take(16)
 			{
-				println!("  {} = {} #{}", Each.Id, Each.State, Each.Seq);
+				println!("  {} = {} #{}", Each.ID, Each.State, Each.Seq);
 			}
 		},
 
@@ -1656,7 +1656,7 @@ pub(crate) fn Dispatch(
 			for Each in Store::Subscription::Read(&Path)? {
 				println!(
 					"{:<24} {:<32} {:<12} {}",
-					Each.Id, Each.Rail, Each.Consumer, Each.Detail
+					Each.ID, Each.Rail, Each.Consumer, Each.Detail
 				);
 			}
 		},
@@ -1683,7 +1683,7 @@ pub(crate) fn Dispatch(
 
 			let Compositions = Store::Composition::Read(&Path)?;
 
-			if !Compositions.iter().any(|Each| Each.Id == Words[1]) {
+			if !Compositions.iter().any(|Each| Each.ID == Words[1]) {
 				println!("composition `{}` is absent", Words[1]);
 
 				return Ok(());
@@ -1696,7 +1696,7 @@ pub(crate) fn Dispatch(
 			}
 
 			for Each in Rows.iter_mut() {
-				if Each.Id == "Active" {
+				if Each.ID == "Active" {
 					Each.Composition = Words[1].to_string();
 				}
 			}
@@ -1724,7 +1724,7 @@ pub(crate) fn Dispatch(
 			let Digest = Projective::File::Digest_Of(
 				&Rails
 					.iter()
-					.map(|Each| format!("{}={}", Each.Id, Each.State))
+					.map(|Each| format!("{}={}", Each.ID, Each.State))
 					.collect::<Vec<_>>()
 					.join(";"),
 			);
@@ -1759,11 +1759,11 @@ pub(crate) fn Dispatch(
 			print!("{}", Store::Emit::Cfg_Flags_From(&Rails, &Subscriptions));
 
 			for Each in
-				Rails.iter().filter(|Each| Each.Id.starts_with("Route/"))
+				Rails.iter().filter(|Each| Each.ID.starts_with("Route/"))
 			{
 				println!(
 					"route {:<44} {}",
-					Each.Id.trim_start_matches("Route/"),
+					Each.ID.trim_start_matches("Route/"),
 					Each.State
 				);
 			}
@@ -1793,7 +1793,7 @@ pub(crate) fn Dispatch(
 				match &Filter {
 					Some(Filter) => {
 						if !Each.Subject.contains(&Filter[..])
-							&& !Each.Id.contains(&Filter[..])
+							&& !Each.ID.contains(&Filter[..])
 						{
 							continue;
 						}
@@ -1804,7 +1804,7 @@ pub(crate) fn Dispatch(
 
 				println!(
 					"{} kind={} subject={} gate={} why={}",
-					Each.Id, Each.Kind, Each.Subject, Each.Gate, Each.Why
+					Each.ID, Each.Kind, Each.Subject, Each.Gate, Each.Why
 				);
 			}
 		},
@@ -1816,7 +1816,7 @@ pub(crate) fn Dispatch(
 				match &Filter {
 					Some(Filter) => {
 						if !Each.Boundary.contains(&Filter[..])
-							&& !Each.Id.contains(&Filter[..])
+							&& !Each.ID.contains(&Filter[..])
 						{
 							continue;
 						}
@@ -1828,7 +1828,7 @@ pub(crate) fn Dispatch(
 				println!(
 					"{} boundary={} contract={} impl={} verification={} \
 					 retired={}",
-					Each.Id,
+					Each.ID,
 					Each.Boundary,
 					Each.Contract,
 					Each.Impl,
@@ -1932,7 +1932,7 @@ pub(crate) fn Dispatch(
 			for Each in Store::ExtensionPoint::Read(&Path)? {
 				println!(
 					"{} owner={} module={}:{}",
-					Each.Id,
+					Each.ID,
 					Each.Owner,
 					Each.Module,
 					Each.Line.unwrap_or(0)
@@ -2054,7 +2054,7 @@ pub(crate) fn Dispatch(
 				for Each in Hits.iter().take(40) {
 					println!(
 						"  {:<14} {:<44} {}",
-						Each.Family, Each.Id, Each.Source
+						Each.Family, Each.ID, Each.Source
 					);
 				}
 			}
@@ -2073,7 +2073,7 @@ pub(crate) fn Dispatch(
 
 			let Hits:Vec<_> = Rows
 				.iter()
-				.filter(|Each| Each.Id.to_lowercase().contains(&Needle))
+				.filter(|Each| Each.ID.to_lowercase().contains(&Needle))
 				.collect();
 
 			println!("{} key(s) matching `{}`", Hits.len(), Words[1]);
@@ -2081,7 +2081,7 @@ pub(crate) fn Dispatch(
 			for Each in Hits.iter().take(40) {
 				println!(
 					"  {:<14} {:<44} {}",
-					Each.Family, Each.Id, Each.Source
+					Each.Family, Each.ID, Each.Source
 				);
 			}
 		},
@@ -2114,7 +2114,7 @@ pub(crate) fn Dispatch(
 				println!(
 					"  feature      {} type=hole (no VSCode declaration named \
 					 it)",
-					Each.Id
+					Each.ID
 				);
 			}
 
@@ -2128,7 +2128,7 @@ pub(crate) fn Dispatch(
 			for Each in &Uncompiled {
 				println!(
 					"  capability   {} compiled=false (no feature flag)",
-					Each.Id
+					Each.ID
 				);
 			}
 		},
@@ -2141,7 +2141,7 @@ pub(crate) fn Dispatch(
 			for Each in Rows {
 				println!(
 					"{:<28} {:<10} {:<36} {}",
-					Each.Id, Each.Severity, Each.Subject, Each.Message
+					Each.ID, Each.Severity, Each.Subject, Each.Message
 				);
 			}
 		},
@@ -2171,7 +2171,7 @@ pub(crate) fn Dispatch(
 				.into_iter()
 				.filter(|Each| {
 					match Filter {
-						Some(Id) => Each.Check == Id,
+						Some(ID) => Each.Check == ID,
 
 						None => true,
 					}
@@ -2214,7 +2214,7 @@ pub(crate) fn Dispatch(
 				.into_iter()
 				.filter(|Each| {
 					match Filter {
-						Some(Id) => Each.Check == Id,
+						Some(ID) => Each.Check == ID,
 
 						None => true,
 					}
@@ -2247,7 +2247,7 @@ pub(crate) fn Dispatch(
 
 			let Existing = Store::Rail::Read(&Path)?;
 
-			let mut Row = match Existing.iter().find(|Each| Each.Id == Words[1])
+			let mut Row = match Existing.iter().find(|Each| Each.ID == Words[1])
 			{
 				Some(Found) => Found.clone(),
 
@@ -2255,7 +2255,7 @@ pub(crate) fn Dispatch(
 					Store::Rail::Type {
 						Digest:String::new(),
 
-						Id:Words[1].to_string(),
+						ID:Words[1].to_string(),
 
 						Seq:0,
 
@@ -2353,7 +2353,7 @@ pub(crate) fn Dispatch(
 			for Each in Rows {
 				println!(
 					"{:<30} {:<10} {:<8} reads {:<64} writes {}",
-					Each.Id,
+					Each.ID,
 					Each.Element,
 					Each.Kind,
 					Each.Reads.join(","),
@@ -2372,7 +2372,7 @@ pub(crate) fn Dispatch(
 			let Rows = M!(Store::Feature::Read(&Path) |> Default);
 
 			let One = M!(Let_Some(
-				Rows.iter().find(|Each| Each.Id == Words[1]),
+				Rows.iter().find(|Each| Each.ID == Words[1]),
 				One,
 				{
 					println!("feature `{}` is absent", Words[1]);
@@ -2389,7 +2389,7 @@ pub(crate) fn Dispatch(
 				.map(|Rail| {
 					let State = Rails
 						.iter()
-						.find(|Each| Each.Id == *Rail)
+						.find(|Each| Each.ID == *Rail)
 						.map(|Each| Each.State.clone())
 						.unwrap_or_else(|| String::from("absent"));
 
@@ -2400,7 +2400,7 @@ pub(crate) fn Dispatch(
 			println!(
 				"{} element={} capability={} reducer={} macro={} checks={} \
 				 type={} rails=[{}]",
-				One.Id,
+				One.ID,
 				One.Element,
 				One.Capability,
 				One.Reducer,
@@ -2418,7 +2418,7 @@ pub(crate) fn Dispatch(
 
 			for Each in Rows {
 				if !Filter.is_empty()
-					&& !Each.Id.to_lowercase().contains(&Filter)
+					&& !Each.ID.to_lowercase().contains(&Filter)
 					&& !Each.Element.to_lowercase().contains(&Filter)
 				{
 					continue;
@@ -2427,7 +2427,7 @@ pub(crate) fn Dispatch(
 				println!(
 					"{:<16} {:<10} capability={} reducer={} macro={} \
 					 checks={} type={} rails={}",
-					Each.Id,
+					Each.ID,
 					Each.Element,
 					Each.Capability,
 					Each.Reducer,
@@ -2453,7 +2453,7 @@ pub(crate) fn Dispatch(
 					let Element =
 						Store::Reducer::Read(&Path).ok().and_then(|Rows| {
 							Rows.into_iter()
-								.find(|Each| Each.Id == Words[1])
+								.find(|Each| Each.ID == Words[1])
 								.map(|Each| Each.Element)
 						});
 
@@ -2492,7 +2492,7 @@ pub(crate) fn Dispatch(
 			let Routes = Store::Route::Read(&Path)?;
 
 			let Composition = M!(Let_Some(
-				Compositions.iter().find(|Each| Each.Id == Words[1]),
+				Compositions.iter().find(|Each| Each.ID == Words[1]),
 				Composition,
 				{
 					println!("composition `{}` is absent", Words[1]);
@@ -2505,7 +2505,7 @@ pub(crate) fn Dispatch(
 				&Capabilities,
 				&Compositions,
 				&Routes,
-				&Composition.Id,
+				&Composition.ID,
 				&[],
 			)?;
 
@@ -2554,20 +2554,20 @@ pub(crate) fn Dispatch(
 			let mut Drift = 0;
 
 			for One in &Expected {
-				match Rails.iter().find(|Each| Each.Id == One.Id) {
+				match Rails.iter().find(|Each| Each.ID == One.ID) {
 					Some(Found) if Found.State == One.State => {},
 
 					Some(Found) => {
 						println!(
 							"~ {} {} -> {}",
-							One.Id, Found.State, One.State
+							One.ID, Found.State, One.State
 						);
 
 						Drift += 1;
 					},
 
 					None => {
-						println!("+ {} {}", One.Id, One.State);
+						println!("+ {} {}", One.ID, One.State);
 
 						Drift += 1;
 					},
@@ -2576,14 +2576,14 @@ pub(crate) fn Dispatch(
 
 			let Manifests = M!(Store::Manifest::Read(&Path) |> Default);
 
-			match Compositions.iter().find(|Each| Each.Id == Active.Composition)
+			match Compositions.iter().find(|Each| Each.ID == Active.Composition)
 			{
 				Some(Composition) => {
 					let (Fresh, _) = Store::Rail::Reduce(
 						&Capabilities,
 						&Compositions,
 						&Routes,
-						&Composition.Id,
+						&Composition.ID,
 						&[],
 					)?;
 
@@ -2596,12 +2596,12 @@ pub(crate) fn Dispatch(
 
 					match Manifests
 						.iter()
-						.find(|Each| Each.Composition == Composition.Id)
+						.find(|Each| Each.Composition == Composition.ID)
 					{
 						Some(Found) if *Found == Expected_Manifest => {},
 
 						_ => {
-							println!("~ manifest {} stale", Composition.Id);
+							println!("~ manifest {} stale", Composition.ID);
 
 							Drift += 1;
 						},
@@ -2641,7 +2641,7 @@ pub(crate) fn Dispatch(
 				.filter(|Each| {
 					Filter.is_empty()
 						|| Each.Element.to_lowercase().contains(&Filter)
-						|| Each.Id.to_lowercase().contains(&Filter)
+						|| Each.ID.to_lowercase().contains(&Filter)
 						|| Each.Status.to_lowercase().contains(&Filter)
 				})
 				.collect();
@@ -2651,7 +2651,7 @@ pub(crate) fn Dispatch(
 			for Each in &Rows {
 				println!(
 					"{:<32} {:<8} {:<24} {:<48} {}",
-					Each.Id,
+					Each.ID,
 					Each.Status,
 					Each.Predicate,
 					Each.Subject,
@@ -2681,7 +2681,7 @@ pub(crate) fn Dispatch(
 				println!(
 					"{:<10} {:<32} {:<22} {:<12} {:<10} {}",
 					Each.Element,
-					Each.Id,
+					Each.ID,
 					Each.Rule,
 					Short,
 					Each.Verdict,
@@ -2696,7 +2696,7 @@ pub(crate) fn Dispatch(
 			for Each in Rows {
 				println!(
 					"{} composition={} host={}",
-					Each.Id, Each.Composition, Each.Host
+					Each.ID, Each.Composition, Each.Host
 				);
 			}
 		},
@@ -3013,7 +3013,7 @@ pub(crate) fn Dispatch(
 
 				println!(
 					"{} {} [{}] family={}",
-					Each.Id,
+					Each.ID,
 					Each.Source,
 					Each.Concepts.join(","),
 					Each.Family
@@ -3022,7 +3022,7 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::Console::Commands::Form::Reference => {
-			let Id = M!(Let_Some(Words.get(1), Id, {
+			let ID = M!(Let_Some(Words.get(1), ID, {
 				println!("usage: reference <id>");
 
 				return Ok(());
@@ -3030,19 +3030,19 @@ pub(crate) fn Dispatch(
 
 			match Store::Reference::Read(&Path)?
 				.into_iter()
-				.find(|Each| Each.Id == *Id)
+				.find(|Each| Each.ID == *ID)
 			{
 				Some(Each) => {
 					println!(
 						"{} source={} concepts={} family={}",
-						Each.Id,
+						Each.ID,
 						Each.Source,
 						Each.Concepts.join(", "),
 						Each.Family
 					)
 				},
 
-				None => println!("reference: '{Id}' is absent"),
+				None => println!("reference: '{ID}' is absent"),
 			}
 		},
 
@@ -3114,7 +3114,7 @@ pub(crate) fn Dispatch(
 			for Each in Store::Plan::Read(&Path)? {
 				println!(
 					"{:<16} {:<24} {} {}",
-					Each.Id, Each.Schema, Each.Digest, Each.Revision
+					Each.ID, Each.Schema, Each.Digest, Each.Revision
 				);
 			}
 		},
@@ -3437,8 +3437,8 @@ fn Help() {
 /// Run a Rest reducer through the Rest binary, which links Rest's own
 /// handlers. Maintain does not depend on Rest, so the Console reaches a
 /// Rest-owned reducer by running the verb that owns the work.
-fn Rest_Reducer(Id:&str) -> Result<String, String> {
-	let Verb = match Id {
+fn Rest_Reducer(ID:&str) -> Result<String, String> {
+	let Verb = match ID {
 		"Rest/Scan" => "facts",
 
 		"Rest/Model" => "model",
@@ -3469,7 +3469,7 @@ fn Rest_Reducer(Id:&str) -> Result<String, String> {
 	match Output.status.success() {
 		true => {
 			Ok(format!(
-				"derive {Id} -> Rest {Verb} ran ({} byte(s) of output)",
+				"derive {ID} -> Rest {Verb} ran ({} byte(s) of output)",
 				Output.stdout.len()
 			))
 		},
@@ -3510,7 +3510,7 @@ fn List_Commands(
 	let Filtered:Vec<_> = Rows
 		.iter()
 		.filter(|Each| {
-			Filter.map(|Needle| Each.Id.contains(Needle)).unwrap_or(true)
+			Filter.map(|Needle| Each.ID.contains(Needle)).unwrap_or(true)
 		})
 		.collect();
 
@@ -3519,7 +3519,7 @@ fn List_Commands(
 	for Each in Filtered.iter().take(24) {
 		println!(
 			"  {:<48} {:<8} {}:{}",
-			Each.Id,
+			Each.ID,
 			Each.Side,
 			Each.Module,
 			Each.Line.unwrap_or(0)
@@ -3540,7 +3540,7 @@ fn List_Services(
 	let Filtered:Vec<_> = Rows
 		.iter()
 		.filter(|Each| {
-			Filter.map(|Needle| Each.Id.contains(Needle)).unwrap_or(true)
+			Filter.map(|Needle| Each.ID.contains(Needle)).unwrap_or(true)
 		})
 		.collect();
 
@@ -3549,7 +3549,7 @@ fn List_Services(
 	for Each in Filtered.iter().take(24) {
 		println!(
 			"  {:<40} {:<10} {:<8} {}",
-			Each.Id, Each.Symbol, Each.Side, Each.Module
+			Each.ID, Each.Symbol, Each.Side, Each.Module
 		);
 	}
 

@@ -49,7 +49,7 @@ use Maintain::Build::Infer;
 fn Planned() -> Vec<Store::Step::Type> {
 	let Port = Store::Port::Defaults()
 		.into_iter()
-		.find(|Each| Each.Id == "Procedure/Infer")
+		.find(|Each| Each.ID == "Procedure/Infer")
 		.expect("the infer port is declared");
 
 	Store::Procedure::Plan(&Port, "Infer", "working-tree")
@@ -80,7 +80,7 @@ fn plan_derives_one_pending_step_per_infer_hook_in_order() {
 	let Steps = Planned();
 
 	assert_eq!(
-		Steps.iter().map(|Each| Each.Id.as_str()).collect::<Vec<_>>(),
+		Steps.iter().map(|Each| Each.ID.as_str()).collect::<Vec<_>>(),
 		vec![
 			"Procedure/Infer/scan",
 			"Procedure/Infer/parse",
@@ -124,7 +124,7 @@ fn run_folds_scan_to_ran_and_refuses_parse_when_rest_fails() {
 
 	let Scan = Steps
 		.iter()
-		.find(|Each| Each.Id == "Procedure/Infer/scan")
+		.find(|Each| Each.ID == "Procedure/Infer/scan")
 		.expect("the scan step survives");
 
 	assert_eq!(Scan.Outcome, "Ran");
@@ -135,7 +135,7 @@ fn run_folds_scan_to_ran_and_refuses_parse_when_rest_fails() {
 
 	let Parse = Steps
 		.iter()
-		.find(|Each| Each.Id == "Procedure/Infer/parse")
+		.find(|Each| Each.ID == "Procedure/Infer/parse")
 		.expect("the parse step survives");
 
 	assert_eq!(Parse.Outcome, "Refused");
@@ -164,7 +164,7 @@ fn parse_runs_rest_facts_and_extract_refuses_without_a_store() {
 
 	let Parse = Steps
 		.iter()
-		.find(|Each| Each.Id == "Procedure/Infer/parse")
+		.find(|Each| Each.ID == "Procedure/Infer/parse")
 		.expect("the parse step survives");
 
 	assert_eq!(Parse.Outcome, "Ran");
@@ -175,7 +175,7 @@ fn parse_runs_rest_facts_and_extract_refuses_without_a_store() {
 
 	let Extract = Steps
 		.iter()
-		.find(|Each| Each.Id == "Procedure/Infer/extract")
+		.find(|Each| Each.ID == "Procedure/Infer/extract")
 		.expect("the extract step survives");
 
 	assert_eq!(Extract.Outcome, "Refused");

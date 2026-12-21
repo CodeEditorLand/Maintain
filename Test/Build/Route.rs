@@ -13,7 +13,7 @@
 //! - `For_Profile` maps representative route profiles onto Route/Variant rows:
 //!   debug-server -> Server/R2/Mountain/Server; debug-sidecar ->
 //!   Sidecar/R3/Mountain/Static; debug-static -> Static/R4/Mountain/Static;
-//!   debug-ipc -> Ipc/R5/Bundled-Workbench/workbench/Boot; debug-embedded ->
+//!   debug-ipc -> IPC/R5/Bundled-Workbench/workbench/Boot; debug-embedded ->
 //!   Embedded/R30/Bundled-Workbench/workbench/Boot; debug-minimal ->
 //!   Minimal/R31/Bundled-Workbench/workbench/Boot; debug-headless ->
 //!   Headless/R33/Node/ExtensionHost; debug-remote ->
@@ -180,7 +180,7 @@ fn MapsRepresentativeRouteProfiles() {
 		("debug-static", "Static", "R4", "Mountain", "", false, "Static"),
 		(
 			"debug-ipc",
-			"Ipc",
+			"IPC",
 			"R5",
 			"Bundled/Workbench",
 			"workbench",

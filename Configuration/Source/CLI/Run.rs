@@ -181,7 +181,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			for Each in &Proposed {
 				println!(
 					"  {:<28} kind={:<8} score={} subject={} gate={}",
-					Each.Id, Each.Kind, Each.Score, Each.Subject, Each.Gate
+					Each.ID, Each.Kind, Each.Score, Each.Subject, Each.Gate
 				);
 			}
 
@@ -271,7 +271,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			}
 		},
 
-		Some(Enum::Promote { Id, Store }) => {
+		Some(Enum::Promote { ID, Store }) => {
 			let LandRoot = Root::Fn()?;
 
 			let Store = Store.unwrap_or_else(|| {
@@ -282,7 +282,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 					.to_string()
 			});
 
-			match crate::Mine::Promote(std::path::Path::new(&Store), &Id) {
+			match crate::Mine::Promote(std::path::Path::new(&Store), &ID) {
 				Ok(Text) => {
 					println!("{Text}");
 
@@ -338,7 +338,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				None => {
 					M!(Store::Session::Read(Path) |> Default)
 						.into_iter()
-						.map(|Each| Each.Id)
+						.map(|Each| Each.ID)
 						.collect()
 				},
 			};
@@ -366,20 +366,20 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			let mut Written = 0usize;
 
-			for Id in Sessions {
-				let Text = M!(Store::Turn::Export(Path, &Id) |> Default);
+			for ID in Sessions {
+				let Text = M!(Store::Turn::Export(Path, &ID) |> Default);
 
 				if Text.is_empty() {
 					continue;
 				}
 
-				let At = Dir.join(format!("{Id}.jsonl"));
+				let At = Dir.join(format!("{ID}.jsonl"));
 
 				match std::fs::write(&At, Text) {
 					Ok(()) => {
 						Written += 1;
 
-						println!("corpus {} -> {}", Id, At.display());
+						println!("corpus {} -> {}", ID, At.display());
 					},
 
 					Err(Why) => {

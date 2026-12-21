@@ -11,7 +11,7 @@
 //!   `"absent"`, sorted by `ID`, with verdict `"observed"`.
 //! - `Show(Path) -> Result<Type, Fault>`: reads a receipt and checks its
 //!   schema.
-//! - `MUST` keep the persisted key spelling `Id` for `Observed::ID` (mechanism:
+//! - `MUST` keep the persisted key spelling `ID` for `Observed::ID` (mechanism:
 //!   `#[serde(rename = "Id")]`).
 //! - Refuses a receipt whose schema differs from `Schema` (mechanism:
 //!   `Fault::Schema` in `Show`).
@@ -44,7 +44,7 @@ pub const Schema:&str = "Land.Receipt/0";
 /// One observed file.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Observed {
-	/// The tree-relative path; the persisted receipt key keeps the `Id`
+	/// The tree-relative path; the persisted receipt key keeps the `ID`
 	/// spelling.
 	#[serde(rename = "Id")]
 	pub ID:String,
@@ -136,7 +136,7 @@ pub fn Write(
 		.into_iter()
 		.collect::<Vec<_>>()
 		.into_par_iter()
-		.map(|(Id, At)| -> Result<Observed, Fault> {
+		.map(|(ID, At)| -> Result<Observed, Fault> {
 			let Bytes = std::fs::read(&At).map_err(|Each| {
 				Fault::Tree(format!("{}: {Each}", At.display()))
 			})?;
@@ -144,7 +144,7 @@ pub fn Write(
 			Ok(Observed {
 				Digest:Digest::Type::Fn(&Bytes).Text().to_string(),
 
-				ID:Id,
+				ID,
 			})
 		})
 		.collect();

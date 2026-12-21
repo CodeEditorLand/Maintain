@@ -115,8 +115,15 @@ impl Parse for ClosedDecl {
 	}
 }
 
-/// Uppercase the first ASCII character of `Name`.
+/// Uppercase the first ASCII character of `Name`; an acronym command name
+/// keeps its fully cased spelling (`ipc` -> `IPC`).
 fn Pascal(Name:&str) -> String {
+	match Name {
+		"ipc" => return String::from("IPC"),
+
+		_ => {},
+	}
+
 	let mut Chars = Name.chars();
 
 	match Chars.next() {

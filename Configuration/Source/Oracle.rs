@@ -453,8 +453,8 @@ pub fn Fn(Text:&str, Path:&str, Revision:&str) -> Result<Report, String> {
 
 			Some(Node::Class(It)) => {
 				match &It.id {
-					Some(Id) => {
-						let Name = Id.name.as_str();
+					Some(ID) => {
+						let Name = ID.name.as_str();
 
 						match Classes
 							.iter()
@@ -541,8 +541,8 @@ pub fn Fn(Text:&str, Path:&str, Revision:&str) -> Result<Report, String> {
 		match Each {
 			Statement::FunctionDeclaration(It) => {
 				match &It.id {
-					Some(Id) => {
-						let Name = Id.name.to_string();
+					Some(ID) => {
+						let Name = ID.name.to_string();
 
 						let Returns = It.return_type.as_ref().map(|Each| {
 							Slice(Sheet.Text, Each.type_annotation.span())
@@ -1158,7 +1158,7 @@ fn Declarations(
 
 		Node::Class(It) => {
 			let Name = match &It.id {
-				Some(Id) => Id.name.to_string(),
+				Some(ID) => ID.name.to_string(),
 
 				None => "default".to_string(),
 			};

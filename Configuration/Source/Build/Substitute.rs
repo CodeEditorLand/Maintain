@@ -11,7 +11,7 @@
 //!   Result<(), String>)`: folds the plan through `Store::Procedure::Advance`
 //!   in order, marking `Ran` on `Ok` and `Refused` plus a stop on `Err`.
 //! - `CLI(&str, bool) -> Result<(), crate::Runtime::Error::Enum>`: the
-//!   `Maintain Substitute --Service <Id@Module> [--DryRun]` entry point.
+//!   `Maintain Substitute --Service <ID@Module> [--DryRun]` entry point.
 //! - `MUST` a dry run print the plan and change nothing.
 //! - `MUST` stop on the first refusal so later steps never claim to have run.
 //! - Refuses an unknown hook by name (mechanism: `match` returns `None`, then
@@ -42,7 +42,7 @@ const Producer:&str = "Maintain Substitute";
 
 /// What one substitution hook is handed.
 pub struct Context {
-	/// The service row key (`Id@Module`).
+	/// The service row key (`ID@Module`).
 	pub Service:String,
 
 	/// The service symbol the referrers name.
@@ -258,7 +258,7 @@ fn Contract(Context:&Context) -> Result<Outcome, String> {
 
 	let Own:Vec<&Store::Schema::Type> = All_Schemas
 		.iter()
-		.filter(|Each| Schema_Ids.iter().any(|Id| Id == &Each.Id))
+		.filter(|Each| Schema_Ids.iter().any(|ID| ID == &Each.ID))
 		.collect();
 
 	if !Own.is_empty() {
@@ -357,7 +357,7 @@ fn Contract(Context:&Context) -> Result<Outcome, String> {
 		.map_err(|Cause| format!("contract refused: {Cause}"))?;
 
 	let Plan =
-		M!(Let_Some(Plans.iter().find(|Each| Each.Id == "Editor"), Plan, {
+		M!(Let_Some(Plans.iter().find(|Each| Each.ID == "Editor"), Plan, {
 			return Err(String::from(
 				"contract refused: plan `Editor` is absent from the store",
 			));
@@ -683,7 +683,7 @@ fn Wire(Context:&Context) -> Result<Outcome, String> {
 			let Node = Services
 				.iter()
 				.find(|Each| {
-					format!("{}@{}", Each.Id, Each.Module) == Context.Service
+					format!("{}@{}", Each.ID, Each.Module) == Context.Service
 				})
 				.map(|Each| Each.Side == "node")
 				.unwrap_or(false);
@@ -813,7 +813,7 @@ pub fn Run(
 	crate::Build::Procedure::Run(Plan, Context, Handler_For, "substitute")
 }
 
-/// The `Maintain Substitute --Service <Id@Module> [--DryRun]` entry point:
+/// The `Maintain Substitute --Service <ID@Module> [--DryRun]` entry point:
 /// derive the substitution plan from the `Procedure/Substitute` port, print
 /// it on a dry run, or resolve the service from the store, fold the plan,
 /// persist the `Step` rows, settle, derive and write the receipt, append the
@@ -837,7 +837,7 @@ pub fn CLI(
 
 	let Port = Store::Port::Defaults()
 		.into_iter()
-		.find(|Each| Each.Id == "Procedure/Substitute")
+		.find(|Each| Each.ID == "Procedure/Substitute")
 		.ok_or_else(|| {
 			crate::Runtime::Error::Enum::Refused(String::from(
 				"substitute plan refused: port `Procedure/Substitute` is not \
@@ -856,7 +856,7 @@ pub fn CLI(
 				"substitute step {}/{} {} digest={}",
 				Index + 1,
 				Plan.len(),
-				Step.Id,
+				Step.ID,
 				&Step.Digest[..12]
 			);
 		}
@@ -877,7 +877,7 @@ pub fn CLI(
 	let Row = M!(Let_Some(
 		Services
 			.into_iter()
-			.find(|Each| format!("{}@{}", Each.Id, Each.Module) == Service),
+			.find(|Each| format!("{}@{}", Each.ID, Each.Module) == Service),
 		Row,
 		{
 			return Err(crate::Runtime::Error::Enum::Refused(format!(

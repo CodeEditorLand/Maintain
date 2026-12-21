@@ -54,7 +54,7 @@ pub(super) const SourceGeneratedRoot:&str = "Configuration/Source/Generated";
 /// Emit the `Route*` cfg features the resolved preset needs.
 ///
 /// The five route gates (`RouteServer`, `RouteWindow`, `RouteEmbedded`,
-/// `RouteIpc`, `RouteCocoon`) are declared in Mountain's `Cargo.toml` but not
+/// `RouteIPC`, `RouteCocoon`) are declared in Mountain's `Cargo.toml` but not
 /// in `default`; the build script emits the ones the preset's route
 /// dimensions require, so a `Server` build does not compile the Cocoon/Vine
 /// or IPC branches. With no `LandPreset` (a plain `cargo build`/`cargo test`)
@@ -74,7 +74,7 @@ fn Emit_Route_Features(
 			"RouteServer",
 			"RouteWindow",
 			"RouteEmbedded",
-			"RouteIpc",
+			"RouteIPC",
 			"RouteCocoon",
 		] {
 			Directives.Cfg_Value("feature", Feature);
@@ -110,7 +110,7 @@ fn Emit_Route_Features(
 	if matches!(Preset.Transport.as_str(), "TauriChannel" | "TauriIPC")
 		&& Preset.Workbench != "Sky"
 	{
-		Directives.Cfg_Value("feature", "RouteIpc");
+		Directives.Cfg_Value("feature", "RouteIPC");
 	}
 
 	if matches!(Preset.ExtensionHost.as_str(), "CocoonNode" | "CocoonInProcess")

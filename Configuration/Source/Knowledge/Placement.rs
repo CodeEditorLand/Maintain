@@ -77,7 +77,7 @@ fn Apply(
 		if !From.is_file() {
 			return Err(format!(
 				"placement `{}`: source {} does not exist",
-				Each.Id,
+				Each.ID,
 				From.display()
 			));
 		}
@@ -86,7 +86,7 @@ fn Apply(
 			std::fs::create_dir_all(Parent).map_err(|Cause| {
 				format!(
 					"placement `{}`: cannot create {}: {Cause}",
-					Each.Id,
+					Each.ID,
 					Parent.display()
 				)
 			})?;
@@ -95,7 +95,7 @@ fn Apply(
 		std::fs::copy(From, To).map_err(|Cause| {
 			format!(
 				"placement `{}`: cannot copy {} -> {}: {Cause}",
-				Each.Id,
+				Each.ID,
 				From.display(),
 				To.display()
 			)
@@ -103,7 +103,7 @@ fn Apply(
 
 		Placed += 1;
 
-		Touched.push(format!("{}|{}|{}", Each.Id, Each.From, Each.To));
+		Touched.push(format!("{}|{}|{}", Each.ID, Each.From, Each.To));
 	}
 
 	Ok((Placed, Touched))

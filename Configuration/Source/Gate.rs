@@ -292,15 +292,15 @@ fn Mountain_Source_Generated_Check() -> Result<(), String> {
 	Store::Boundary::Write(&TempStore, &Boundaries)
 		.map_err(|Cause| format!("temp boundary write: {Cause}"))?;
 
-	for Id in [
+	for ID in [
 		"Freeze::Derive",
 		"Lock::Write",
 		"Lock::Verify",
 		"Concept::Fold",
 		"Concept::Seal",
 	] {
-		Store::Reducer::Run(&TempStore, Id)
-			.map_err(|Cause| format!("temp reducer {Id}: {Cause}"))?;
+		Store::Reducer::Run(&TempStore, ID)
+			.map_err(|Cause| format!("temp reducer {ID}: {Cause}"))?;
 	}
 
 	let mut Directives = Compositional::Build::Build::New();
