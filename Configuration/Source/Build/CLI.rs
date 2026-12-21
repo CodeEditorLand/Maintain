@@ -1673,15 +1673,15 @@ pub(crate) fn Execute(
 	// the build script cannot disagree about the asset layout.
 	match IsTauri {
 		true => {
-			match TauriConfigOverride(EnvironmentVariables) {
-				Some(Override) => {
-					MaintainArgs.push("--config".to_string());
+			// R24: a failed override resolution must refuse the build, never
+			// silently omit `--config` and let the bundler read a stale
+			// `tauri.conf.json` while the build script rewrites it.
+			let Override = TauriConfigOverride(EnvironmentVariables)
+				.map_err(|Cause| Enum::Refused(Cause))?;
 
-					MaintainArgs.push(Override);
-				},
+			MaintainArgs.push("--config".to_string());
 
-				None => {},
-			}
+			MaintainArgs.push(Override);
 		},
 
 		false => {},
@@ -1764,8 +1764,17 @@ pub(crate) fn Execute(
 /// starts: `TierSchemeAssets` selects the host (`Tauri` on disk, `Tauri-Embed`
 /// embedded) whose `Host` and `Host_Entry` records give `frontendDist` and
 /// the resource map.
-fn TauriConfigOverride(Environment:&HashMap<String, String>) -> Option<String> {
-	let Cwd = std::env::current_dir().ok()?;
+///
+/// # Errors
+///
+/// Returns a refusal message when the working directory, the product
+/// environment, or the `Host`/`Host_Entry` store reads fail, or when the
+/// selected host row is absent. The caller refuses the build instead of
+/// silently dropping `--config`.
+fn TauriConfigOverride(Environment:&HashMap<String, String>) -> Result<String, String> {
+	let Cwd = std::env::current_dir().map_err(|Cause| {
+		format!("TauriConfigOverride: no working directory: {Cause}")
+	})?;
 
 	let NodeEnv = M!(Environment
 		|> Key("NODE_ENV")
@@ -1783,7 +1792,9 @@ fn TauriConfigOverride(Environment:&HashMap<String, String>) -> Option<String> {
 
 	let Resolved =
 		crate::Codegen::Product::Environment::WithProduction(&Cwd, Release)
-			.ok()?;
+			.map_err(|Cause| {
+				format!("TauriConfigOverride: product environment: {Cause}")
+			})?;
 
 	let TierSchemeAssets = M!(Environment
 		|> Key("TierSchemeAssets")
@@ -1807,13 +1818,19 @@ fn TauriConfigOverride(Environment:&HashMap<String, String>) -> Option<String> {
 
 	let Knowledge = Cwd.join("Target/Knowledge.redb");
 
-	let Hosts = Store::Host::Read(&Knowledge).ok()?;
+	let Hosts = Store::Host::Read(&Knowledge).map_err(|Cause| {
+		format!("TauriConfigOverride: Store::Host::Read: {Cause}")
+	})?;
 
-	let HostRow = Hosts.into_iter().find(|Each| Each.Id == Host)?;
+	let HostRow = Hosts.into_iter().find(|Each| Each.Id == Host).ok_or_else(
+		|| format!("TauriConfigOverride: no Host row `{Host}` in Store::Host"),
+	)?;
 
 	let mut Resources = serde_json::Map::new();
 
-	for Entry in Store::Host::Entry::Read(&Knowledge).ok()? {
+	for Entry in Store::Host::Entry::Read(&Knowledge).map_err(|Cause| {
+		format!("TauriConfigOverride: Store::Host::Entry::Read: {Cause}")
+	})? {
 		if Entry.Host != Host || Entry.Mode != "Disk" {
 			continue;
 		}
@@ -1860,5 +1877,5 @@ fn TauriConfigOverride(Environment:&HashMap<String, String>) -> Option<String> {
 		"bundle": { "resources": serde_json::Value::Object(Resources) },
 	});
 
-	Some(Config.to_string())
+	Ok(Config.to_string())
 }
