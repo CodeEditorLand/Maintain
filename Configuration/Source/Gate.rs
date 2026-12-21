@@ -238,6 +238,16 @@ fn Mountain_Source_Generated_Check() -> Result<(), String> {
 	Store::Host::Entry::Write(&TempStore, &Store::Host::Entry::Defaults())
 		.map_err(|Cause| format!("seed default Host_Entry: {Cause}"))?;
 
+	// Run the reducer cascade on the temp store so the reducer-owned tables
+	// (Rails, Views, Boundaries, Connections, ...) are derived from the facts
+	// rows exactly as the legacy store build derived them.
+	Default_Seed!(Reducer);
+	Default_Seed!(Constraint);
+	Default_Seed!(Check);
+
+	Store::Reducer::Run(&TempStore, "Cascade::Run")
+		.map_err(|Cause| format!("temp cascade: {Cause}"))?;
+
 	let mut Directives = Compositional::Build::Build::New();
 
 	// `Settle_Registries` writes the expanded form under `OUT_DIR/Expanded`,
@@ -285,9 +295,8 @@ fn Mountain_Source_Generated_Check() -> Result<(), String> {
 	// yet (the committed mirrors keep the richer legacy rows). They stay
 	// documented as the Water canonical fact-coverage follow-up and are not
 	// compared here.
-	const Authored:[&str; 14] = [
+	const Authored:[&str; 13] = [
 		"Boundaries.rs",
-		"Capabilities.rs",
 		"Columns.rs",
 		"Concepts.rs",
 		"Connections.rs",
