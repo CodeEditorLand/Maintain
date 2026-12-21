@@ -230,6 +230,7 @@ fn Mountain_Source_Generated_Check() -> Result<(), String> {
 	Default_Seed!(Hook);
 	Default_Seed!(Requirement);
 	Default_Seed!(Host);
+	Default_Seed!(Terminal);
 	Default_Seed!(Rail);
 	Default_Seed!(Subscription);
 	Default_Seed!(Extension);
@@ -284,7 +285,7 @@ fn Mountain_Source_Generated_Check() -> Result<(), String> {
 	// yet (the committed mirrors keep the richer legacy rows). They stay
 	// documented as the Water canonical fact-coverage follow-up and are not
 	// compared here.
-	const Authored:[&str; 15] = [
+	const Authored:[&str; 14] = [
 		"Boundaries.rs",
 		"Capabilities.rs",
 		"Columns.rs",
@@ -298,7 +299,6 @@ fn Mountain_Source_Generated_Check() -> Result<(), String> {
 		"Rails.rs",
 		"Requirement.rs",
 		"Settlement.rs",
-		"Terminals.rs",
 		"Views.rs",
 	];
 
