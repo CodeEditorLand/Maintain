@@ -138,10 +138,8 @@ fn ChangingTheRecordMovesTheKey() {
 
 	let Before = Build::Fn(&Database, Input).clone();
 
-	let Moved = Identity::Struct {
-		Version:"0.0.2".to_string(),
-		..Each.clone()
-	};
+	let Moved =
+		Identity::Struct { Version:"0.0.2".to_string(), ..Each.clone() };
 
 	Input.set_Record(&mut Database).to(Moved.clone());
 

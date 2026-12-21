@@ -619,7 +619,7 @@ fn Comments(Text:&str) -> String {
 
 		let Start = u32::from(Range.start()) as usize;
 
-		if !Own_Line(Text, Start) {
+		if !crate::Format::Keys::Own_Line(Text, Start) {
 			continue;
 		}
 
@@ -629,17 +629,6 @@ fn Comments(Text:&str) -> String {
 	}
 
 	Out.Finish()
-}
-
-/// Whether only whitespace precedes a position on its line.
-fn Own_Line(Source:&str, At:usize) -> bool {
-	let Head = Source.get(..At).unwrap_or("");
-
-	match Head.rfind('\n') {
-		Some(Index) => Head[Index + 1..].trim().is_empty(),
-
-		None => Head.trim().is_empty(),
-	}
 }
 
 /// The digest of what the projection does, with position excluded.

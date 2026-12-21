@@ -228,17 +228,11 @@ fn EveryFieldMovesTheKey() {
 		),
 		(
 			"Product",
-			Identity::Struct {
-				Product:"FIDDEE".to_string(),
-				..Base.clone()
-			},
+			Identity::Struct { Product:"FIDDEE".to_string(), ..Base.clone() },
 		),
 		(
 			"Version",
-			Identity::Struct {
-				Version:"0.0.2".to_string(),
-				..Base.clone()
-			},
+			Identity::Struct { Version:"0.0.2".to_string(), ..Base.clone() },
 		),
 		(
 			"Revision",

@@ -58,7 +58,6 @@ pub mod Replay {
 	use std::path::{Path, PathBuf};
 
 	use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 	use Identity::Digest;
 
 	use crate::Verify::Fault;

@@ -19,6 +19,7 @@
 //!   `Operation` owns that.
 
 use Identity::{Digest, Domain, Profile, Schema, Seal};
+
 use super::Project::Operation::Operation;
 
 /// The logical identity of one operation record.

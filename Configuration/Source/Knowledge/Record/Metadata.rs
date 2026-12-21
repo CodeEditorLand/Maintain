@@ -16,7 +16,6 @@
 //! from a Plan, or one projection from another.
 
 use serde::{Deserialize, Serialize};
-
 use Identity::Canonical;
 
 /// The identity of one knowledge database.

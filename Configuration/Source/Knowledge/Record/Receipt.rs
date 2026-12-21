@@ -19,7 +19,6 @@
 //! receipt binds the attempt to the artifact it names.
 
 use serde::{Deserialize, Serialize};
-
 use Identity::Canonical;
 
 /// One generation attempt.

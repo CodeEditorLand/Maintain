@@ -21,6 +21,7 @@
 //! record types.
 
 use Identity::{Digest, Domain, Profile, Schema, Seal};
+
 use super::Record::{Metadata, Receipt};
 
 /// The logical identity of one metadata record.

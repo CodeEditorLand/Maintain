@@ -505,7 +505,7 @@ fn Attach_Comments(
 }
 
 /// Whether only whitespace precedes a comment on its line.
-fn Own_Line(Source:&str, At:usize) -> bool {
+pub(crate) fn Own_Line(Source:&str, At:usize) -> bool {
 	let Head = Source.get(..At).unwrap_or("");
 
 	match Head.rfind('\n') {

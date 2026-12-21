@@ -19,7 +19,6 @@
 //! instead of guessing a directory path.
 
 use serde::{Deserialize, Serialize};
-
 use Identity::Canonical;
 
 /// The record schema this module writes.

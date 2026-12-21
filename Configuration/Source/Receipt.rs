@@ -34,7 +34,6 @@ use std::{fmt, path::Path};
 
 use serde::{Deserialize, Serialize};
 use rayon::prelude::*;
-
 use Identity::Digest;
 
 use crate::Verify::Replay;

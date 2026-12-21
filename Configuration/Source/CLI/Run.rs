@@ -916,9 +916,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			let Inputs = vec![crate::Plan::Input {
 				ID:Facts.clone(),
 
-				Digest:Identity::Digest::Type::Fn(&Bytes)
-					.Text()
-					.to_string(),
+				Digest:Identity::Digest::Type::Fn(&Bytes).Text().to_string(),
 			}];
 
 			let Selection = Queue
