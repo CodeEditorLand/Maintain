@@ -196,6 +196,19 @@ fn Handler_ArrT_Exports() {
 	);
 }
 
+/// Temporary: regenerate the handler registry through the generator.
+#[test]
+fn Temp_Regenerate() {
+	if std::env::var("LAND_WRITE_HANDLER_REGISTRY").is_ok() {
+		let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+
+		let LandRoot = Root.parent().and_then(|Each| Each.parent()).expect("land root");
+
+		let _ = Maintain::Codegen::Sync::Run::Fn(LandRoot, false)
+			.expect("the sync generator runs");
+	}
+}
+
 /// The Rust emit reader descends into macro DSL token groups.
 #[test]
 fn Sky_Macro_Emits() {

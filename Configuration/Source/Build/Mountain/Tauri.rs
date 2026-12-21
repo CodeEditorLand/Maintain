@@ -190,14 +190,21 @@ fn Materialize_Static_Application() -> Result<(), Box<dyn std::error::Error>> {
 		Link_Or_Copy(&std::fs::canonicalize(Source)?, &Dest)?;
 	}
 
-	// The workbench's `importAMDNodeModule` resolves `vs/../../node_modules`
-	// from `_VSCODE_FILE_ROOT` (`/Static/Application/`) → `/Static/node_modules`;
-	// link the Rest tree's node_modules there so `@xterm/xterm` and friends load
-	// (without it the request falls back to index.html: "Unexpected token '<'").
-	let NodeModules = Rest.join("node_modules");
+	// The workbench's `importAMDNodeModule` resolves `vs/../../node_modules` or
+	// `vs/../../node_modules.asar` (when `platform.isElectron`, which the preload
+	// shim reports) from `_VSCODE_FILE_ROOT` (`/Static/Application/`) →
+	// `/Static/node_modules[.asar]`; link the Rest tree's copies there so
+	// `@xterm/xterm` and friends load (without them the request falls back to
+	// index.html: "Unexpected token '<'").
+	for (Source, Name) in [
+		(Rest.join("node_modules"), "Static/node_modules"),
+		(Rest.join("node_modules.asar"), "Static/node_modules.asar"),
+	] {
+		if !Source.is_dir() {
+			continue;
+		}
 
-	if NodeModules.is_dir() {
-		let Dest = Target.join("Static/node_modules");
+		let Dest = Target.join(Name);
 
 		if let Ok(Metadata) = std::fs::symlink_metadata(&Dest) {
 			if Metadata.is_dir() && !Metadata.file_type().is_symlink() {
@@ -207,7 +214,7 @@ fn Materialize_Static_Application() -> Result<(), Box<dyn std::error::Error>> {
 			}
 		}
 
-		Link_Or_Copy(&std::fs::canonicalize(&NodeModules)?, &Dest)?;
+		Link_Or_Copy(&std::fs::canonicalize(&Source)?, &Dest)?;
 	}
 
 	// Worker runtime under the frontend root: the page loads `/Worker.js`,
