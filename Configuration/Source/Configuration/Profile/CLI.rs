@@ -24,6 +24,8 @@
 //!   environment; `Route` prints the Route record row when the profile maps.
 //! - `Command(Name, Config) -> String`: the build command a profile kind runs.
 //! - `Print_Workbench(Found)`: print one workbench feature set.
+//! - `Relevant(Key, Sets) -> bool`: whether `Key` is a workbench flag or a
+//!   member of any extra key set.
 //! - `MUST` each `Indent` parameter keep the caller's exact output spacing.
 //!
 //! ## Limits
@@ -826,4 +828,14 @@ pub fn Command(Name:&str, Config:&Configuration::Struct) -> String {
 
 		None => Fallback(CommandKey),
 	}
+}
+
+/// Whether `Key` belongs to the build or run environment: a workbench flag or
+/// a member of any extra key set.
+pub fn Relevant(Key:&str, Sets:&[&[&str]]) -> bool {
+	if crate::Run::Environment::Workbench::Names.contains(&Key) {
+		return true;
+	}
+
+	Sets.iter().any(|Set| Set.contains(&Key))
 }

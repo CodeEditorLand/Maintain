@@ -108,6 +108,8 @@ fn Run(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
 
 	let mut Directives = Build::New();
 
+	crate::Identity::Emit::Fn(&mut Directives, &std::env::current_dir()?)?;
+
 	let (Environment, Discovered) =
 		Compositional::Environment::Resolve(&mut Directives)?;
 

@@ -186,13 +186,12 @@ fn Run(
 
 /// Whether a variable belongs to the run system.
 fn Relevant(Key:&str) -> bool {
-	if crate::Run::Environment::Resolve::ShellVariables.contains(&Key)
-		|| crate::Run::Environment::Workbench::Names.contains(&Key)
-	{
-		return true;
-	}
+	const Run_Keys:&[&str] = &["Name", "Prefix"];
 
-	matches!(Key, "Name" | "Prefix")
+	crate::Configuration::Profile::CLI::Relevant(
+		Key,
+		&[crate::Run::Environment::Resolve::ShellVariables, Run_Keys],
+	)
 }
 
 /// Start the development command with the resolved environment.

@@ -16,11 +16,11 @@
 //!   Rest tree is missing `out/vs` (names the Rest server producer).
 //! - `Ensure_Extensions_Manifest()`: panics when no Tauri `Host_Entry` places
 //!   `extensions.manifest.json` or when that file is missing.
-//! - `MUST` derive the host adapter (`Tauri-Server` for `Product=Server`,
-//!   `Tauri` for `FileSystem`, `Tauri-Embed` for `Embedded`) and resource
-//!   placements from `Build::Host::Resolve` over the compiled-in `Store::Host`
-//!   / `Store::Host_Entry` defaults; the old `Knowledge.redb` read is retired
-//!   (Store inference no longer supplies host rows).
+//! - `MUST` leave the build-variant shape (`build.frontendDist`,
+//!   `bundle.resources`) out of the tracked `tauri.conf.json`: the CLI
+//!   `--config` override (`Build::Host::Resolve`) carries it and Tauri passes
+//!   the merged config through `TAURI_CONFIG` to the build script and
+//!   `generate_context!`.
 //! - `MUST` watch `Cargo.toml`, `tauri.conf.json` and `tauri.conf.json5` as
 //!   build inputs.
 //! - Refuses a missing manifest before `tauri_build::build()` validates
@@ -48,7 +48,7 @@ use super::*;
 pub(super) fn Configure_Tauri(
 	Directives:&mut Build,
 
-	Environment:&bbtree::unsync::BBTreeMap<String, String>,
+	_Environment:&bbtree::unsync::BBTreeMap<String, String>,
 
 	IsDev:bool,
 ) -> Result<(), Box<dyn std::error::Error>> {
@@ -85,67 +85,13 @@ pub(super) fn Configure_Tauri(
 		None => {},
 	}
 
-	// The host adapter, frontendDist and resource map come from the one
-	// resolver (`Build::Host::Resolve`): the CLI `--config` override and this
-	// rewrite read the same host facts and cannot disagree. The host rows are
-	// the compiled-in `Store::Host` / `Store::Host::Entry` defaults; the old
-	// `Knowledge.redb` read is retired.
-	let BinaryName = Compositional::Environment::Binary_Name(
-		std::path::Path::new("Cargo.toml"),
-	)
-	.unwrap_or_else(|| String::from("Mountain"));
-
-	let WorkbenchRoute = crate::Build::Host::Workbench_Route(&BinaryName);
-
-	let Resolution = crate::Build::Host::Resolve(Environment, &WorkbenchRoute)?;
-
-	let FrontendDist = Value::String(Resolution.FrontendDist.clone());
-
-	match Tauri.get_mut("build") {
-		Some(Build) => {
-			match Build.as_object_mut() {
-				Some(B) => {
-					B.insert("frontendDist".into(), FrontendDist);
-				},
-
-				_ => {},
-			}
-		},
-
-		None => {},
-	}
-
-	// Patch bundle.resources
-	match Tauri.get_mut("bundle") {
-		Some(Bundle) => {
-			let mut Resources = serde_json::Map::new();
-
-			for (Key, To) in &Resolution.Resources {
-				Resources.insert(Key.clone(), Value::String(To.clone()));
-			}
-
-			let Resources = Value::Object(Resources);
-
-			match Bundle.as_object_mut() {
-				Some(B) => {
-					B.insert("resources".into(), Resources);
-
-					// A debug build is not shipped: a disk image of a dev
-					// bundle costs minutes and fails whenever a previous
-					// image is still mounted (`hdiutil: couldn't unmount
-					// disk4 - Resource busy`). Build the .app only, and
-					// leave the DMG to the release profiles.
-					if M!(std::env::var("Debug") |> Default) == "true" {
-						B.insert("targets".into(), serde_json::json!(["app"]));
-					}
-				},
-
-				_ => {},
-			}
-		},
-
-		None => {},
-	}
+	// The build-variant shape (`build.frontendDist`, `bundle.resources`) is
+	// NOT written into the tracked `tauri.conf.json`: the CLI `--config`
+	// override (`Build::CLI::TauriConfigOverride`, from `Build::Host::Resolve`)
+	// carries it and Tauri hands the merged config to this build script and to
+	// `generate_context!` through `TAURI_CONFIG`. Writing it here made the
+	// tracked file churn with every variant and let a previous variant's
+	// resource map merge into the next build.
 
 	let Rendered = Tabular::JSON::Tabbed(&Tauri)?;
 

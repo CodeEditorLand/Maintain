@@ -5,6 +5,8 @@
 //! - `Schema index:` declares the identity child modules and owns `Struct`.
 //! - `Struct`: the record a build states about itself, with schema, product,
 //!   version and the four domain coverages.
+//! - `Emit::Fn(Directives, Package)`: captures the identity for `Package` and
+//!   sets the `LAND_BUILD_IDENTITY`/`_JSON` directives.
 //! - `MUST` keep the field declaration order canonical: `Canonical` serialises
 //!   exactly this sequence under `Declared` (mechanism: `Canonical::Value` impl
 //!   on `Struct`).
@@ -41,6 +43,8 @@ pub mod Dependency;
 pub mod Digest;
 
 pub mod Domain;
+
+pub mod Emit;
 
 pub mod Error;
 

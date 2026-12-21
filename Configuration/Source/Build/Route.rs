@@ -734,6 +734,14 @@ pub fn Env_Pairs(Row:&Route_Row) -> Vec<(&'static str, String)> {
 	]
 }
 
+/// The preset dimensions for a preset name (`Shell`, `Workbench`,
+/// `ExtensionHost`, `Transport`, `Compile`) from the single Route record.
+pub fn Preset_Row(LandRoot:&Path, Preset:&str) -> Type<Option<Preset>> {
+	let Tables = Tables(LandRoot)?;
+
+	Ok(Tables.Presets.into_iter().find(|Each| Each.Name == Preset))
+}
+
 /// One-line summary of a Route/Variant row for build output.
 pub fn Summary(Row:&Route_Row) -> String {
 	format!(

@@ -60,43 +60,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	// is.
 	let Package = std::env::current_dir()?;
 
-	let Inventory = Identity::Inventory::Fn(&Package).map_err(|Each| {
-		format!("the build inventory cannot be read: {Each:?}")
-	})?;
-
-	let (Identity, _Evidence) =
-		Identity::Capture::Fn(&Inventory, |Name| std::env::var(Name).ok())
-			.map_err(|Each| {
-				format!("the build identity cannot be captured: {Each:?}")
-			})?;
-
-	// The directive list and the hashed input list are one list: every line
-	// below is one entry of the inventory the capture just read, so a path
-	// cannot be hashed without being watched.
-	let DirectiveText =
-		Identity::Inventory::Directive::Fn(&Inventory).join("\n");
-
-	let InventoryDirectives = Build::Parse(&DirectiveText)?;
-
-	Directives.Merge(&InventoryDirectives);
-
-	let Build = Identity::Fingerprint::Fn(&Identity);
-
-	let Version = Identity::Render::Fn(
-		Identity::Render::Projection::Enum::Version,
-		&Identity,
-		&Build,
-	);
-
-	let JSON = Identity::Render::Fn(
-		Identity::Render::Projection::Enum::JSON,
-		&Identity,
-		&Build,
-	);
-
-	Directives.Set("LAND_BUILD_IDENTITY", &Version);
-	Directives.Set("LAND_BUILD_IDENTITY_JSON", &JSON);
-	Directives.Warn(&format!("build identity {Build}"));
+	// Capture the identity, merge the inventory's watch/rerun directives and
+	// set `LAND_BUILD_IDENTITY`/`_JSON`.
+	Identity::Emit::Fn(&mut Directives, &Package)?;
 
 	// The package version stays Cargo's. It is read here only so a manifest
 	// that states no version is refused at build time rather than at release

@@ -648,35 +648,96 @@ fn Build(
 	Prepare(&EnvironmentVariables)?;
 
 	// Execute the build.
-	Execute(&Resolved, Config, &EnvironmentVariables, &Argument.BuildArgs)
+	Execute(&Resolved, Config, &EnvironmentVariables, &Argument.BuildArgs)?;
+
+	Size(&Resolved, &EnvironmentVariables);
+
+	Ok(())
+}
+
+/// Print the part sizes of the built product (one `size` receipt per build).
+fn Size(Profile:&str, Environment:&HashMap<String, String>) {
+	let Ok(Root) = std::env::current_dir() else {
+		return;
+	};
+
+	let Product = Environment.get("Product").cloned().unwrap_or_default();
+
+	let Rest_Tree = Root.join("Element/Rest/Target/Microsoft/VSCode");
+
+	let mut Parts:Vec<(&str, PathBuf)> = vec![
+		("rest/out", Rest_Tree.join("out")),
+		("rest/extensions", Rest_Tree.join("extensions")),
+		("rest/node_modules", Rest_Tree.join("node_modules")),
+	];
+
+	for Bundle in [
+		Root.join("Target/debug/bundle/macos/Mountain.app"),
+		Root.join("Target/release/bundle/macos/Mountain.app"),
+	] {
+		if !Bundle.is_dir() {
+			continue;
+		}
+
+		Parts.push(("app", Bundle.clone()));
+		Parts.push(("app/shell", Bundle.join("Contents/MacOS/Mountain")));
+		Parts.push(("app/node", Bundle.join("Contents/MacOS/node")));
+		Parts.push(("app/resources", Bundle.join("Contents/Resources")));
+
+		break;
+	}
+
+	println!("\nsize	{Profile}	product={Product}");
+
+	for (Name, At) in Parts {
+		if let Ok(Bytes) = Dir_Bytes(&At) {
+			println!("	{Name}	{:.1} MB", Bytes as f64 / 1_048_576.0);
+		}
+	}
+}
+
+/// Total bytes of a file or a tree.
+fn Dir_Bytes(At:&std::path::Path) -> std::io::Result<u64> {
+	let Meta = std::fs::metadata(At)?;
+
+	if Meta.is_file() {
+		return Ok(Meta.len());
+	}
+
+	let mut Total = 0u64;
+
+	for Entry in std::fs::read_dir(At)? {
+		let Entry = Entry?;
+
+		Total += Dir_Bytes(&Entry.path()).unwrap_or(0);
+	}
+
+	Ok(Total)
 }
 
 /// Whether a variable belongs to the build system.
 fn Relevant(Key:&str) -> bool {
-	if crate::Run::Environment::Workbench::Names.contains(&Key) {
-		return true;
-	}
+	const Build_Keys:&[&str] = &[
+		"Bundle",
+		"CargoFeatures",
+		"Clean",
+		"CocoonEsbuildDefine",
+		"Compile",
+		"Debug",
+		"Dependency",
+		"BrowserProxy",
+		"NODE_ENV",
+		"NODE_VERSION",
+		"NODE_OPTIONS",
+		"RUST_LOG",
+		"AIR_LOG_JSON",
+		"AIR_LOG_FILE",
+		"Level",
+		"Name",
+		"Prefix",
+	];
 
-	matches!(
-		Key,
-		"Bundle"
-			| "CargoFeatures"
-			| "Clean"
-			| "CocoonEsbuildDefine"
-			| "Compile"
-			| "Debug"
-			| "Dependency"
-			| "BrowserProxy"
-			| "NODE_ENV"
-			| "NODE_VERSION"
-			| "NODE_OPTIONS"
-			| "RUST_LOG"
-			| "AIR_LOG_JSON"
-			| "AIR_LOG_FILE"
-			| "Level"
-			| "Name"
-			| "Prefix"
-	)
+	crate::Configuration::Profile::CLI::Relevant(Key, &[Build_Keys])
 }
 
 /// Whether a profile builds the node server product instead of the Tauri app.
@@ -834,7 +895,14 @@ fn Prepare(Environment:&HashMap<String, String>) -> Type<()> {
 	let Engine = Rest_Producer {
 		Directory:Root.join("Element/Rest"),
 
-		Environment:Vec::new(),
+		// The resolved build environment is the producer's input: `Product`
+		// (and `LandPreset`, `Clean`, `Disable`, `DisableUIFixes`,
+		// `SourceMaps`) must reach `Rest server`, or the tree is built for
+		// the default product instead of the profile's.
+		Environment:Environment
+			.iter()
+			.map(|(Key, Value)| (Key.clone(), Value.clone()))
+			.collect(),
 
 		Program:Constructive::Binary::Fn("Rest", &Root, Release),
 	};
@@ -866,8 +934,7 @@ fn Prepare(Environment:&HashMap<String, String>) -> Type<()> {
 ///
 /// The profile environment is the producer's input: every pair is passed to
 /// `Rest server`, so the tree closed through the seam is the one the profile
-/// asked for. `Prepare()` passes an empty environment because the Tauri path
-/// has no profile to resolve one from.
+/// asked for (`Prepare()` forwards the resolved environment).
 struct Rest_Producer {
 	/// The resolved `Rest` binary to run as `Rest server`.
 	Program:String,
@@ -976,13 +1043,6 @@ pub(crate) fn Execute(
 			// silently omit `--config` and let the bundler read a stale
 			// `tauri.conf.json` while the build script rewrites it.
 			let Override = TauriConfigOverride(EnvironmentVariables)
-				.map_err(|Cause| Enum::Refused(Cause))?;
-
-			// `--config` deep-merges with the file, so a resource map left
-			// by a previous variant would survive the merge and ship beside
-			// this variant's tree. Write the resolved shape into the file
-			// first, then pass the same shape as the override.
-			Apply_Tauri_Config(EnvironmentVariables)
 				.map_err(|Cause| Enum::Refused(Cause))?;
 
 			MaintainArgs.push("--config".to_string());
@@ -1155,60 +1215,6 @@ fn TauriConfigOverride(
 	});
 
 	Ok(Config.to_string())
-}
-
-/// Write the resolved host shape (`build.frontendDist`, `bundle.resources`)
-/// into `Element/Mountain/tauri.conf.json` before the Tauri CLI reads it.
-///
-/// `--config` deep-merges with the file, so a resource map left by a previous
-/// variant would otherwise survive the merge and ship beside this variant's
-/// tree.
-fn Apply_Tauri_Config(
-	Environment:&HashMap<String, String>,
-) -> Result<(), String> {
-	let Cwd = std::env::current_dir().map_err(|Cause| {
-		format!("TauriConfig: no working directory: {Cause}")
-	})?;
-
-	let File = Cwd.join("Element/Mountain/tauri.conf.json");
-
-	let Content = std::fs::read_to_string(&File).map_err(|Cause| {
-		format!("TauriConfig: read {}: {Cause}", File.display())
-	})?;
-
-	let mut Value:serde_json::Value =
-		serde_json::from_str(&Content).map_err(|Cause| {
-			format!("TauriConfig: parse {}: {Cause}", File.display())
-		})?;
-
-	let Override:serde_json::Value =
-		serde_json::from_str(&TauriConfigOverride(Environment)?)
-			.map_err(|Cause| format!("TauriConfig: override: {Cause}"))?;
-
-	for Section in ["build", "bundle"] {
-		let (Some(Target), Some(Source)) = (
-			Value.get_mut(Section).and_then(|Each| Each.as_object_mut()),
-			Override.get(Section).and_then(|Each| Each.as_object()),
-		) else {
-			continue;
-		};
-
-		for (Key, Val) in Source {
-			Target.insert(Key.clone(), Val.clone());
-		}
-	}
-
-	let Rendered = Tabular::JSON::Tabbed(&Value)
-		.map_err(|Cause| format!("TauriConfig: render: {Cause}"))?;
-
-	if std::fs::read_to_string(&File).ok().as_deref() != Some(Rendered.as_str())
-	{
-		std::fs::write(&File, Rendered).map_err(|Cause| {
-			format!("TauriConfig: write {}: {Cause}", File.display())
-		})?;
-	}
-
-	Ok(())
 }
 
 /// List the route profiles the single Route record declares and the

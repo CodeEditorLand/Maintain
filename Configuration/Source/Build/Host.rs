@@ -111,6 +111,23 @@ pub fn Resolve(
 
 	let Variant = Environment.get("Variant").cloned().unwrap_or_default();
 
+	// The preset's dimensions decide which host entries the variant needs:
+	// `Cocoon`/`Vine.proto` only for a Cocoon extension host, `Worker.js` only
+	// for a Tauri page, `Static/Application/*` only for a non-Server workbench,
+	// and `node_modules.asar` only for the Electron shell. Without a preset
+	// (`LandPreset` unset, e.g. a plain cargo build) every disk entry is kept.
+	let Preset_Name = Environment.get("LandPreset").cloned().unwrap_or_default();
+
+	let Preset = match Preset_Name.is_empty() {
+		true => None,
+
+		false => {
+			let LandRoot = crate::Runtime::Root::Fn()?;
+
+			crate::Build::Route::Preset_Row(&LandRoot, &Preset_Name)?
+		},
+	};
+
 	let mut Resources:Vec<(String, String)> = Vec::new();
 
 	for Entry in Store::Host::Entry::Defaults() {
@@ -127,6 +144,12 @@ pub fn Resolve(
 			&& Entry.To != Variant
 		{
 			continue;
+		}
+
+		if let Some(Preset) = &Preset {
+			if !Needed(&Entry, Preset) {
+				continue;
+			}
 		}
 
 		// The workbench route follows the manifest's binary name.
@@ -159,4 +182,40 @@ pub fn Server_Entry() -> String {
 		})
 		.map(|Each| Each.To)
 		.unwrap_or_default()
+}
+
+/// Whether a host entry's artefact is needed by the preset's dimensions.
+fn Needed(
+	Entry:&Store::Host::Entry::Type,
+
+	Preset:&crate::Build::Route::Preset,
+) -> bool {
+	let To = Entry.To.as_str();
+
+	let From = Entry.From.as_str();
+
+	if To.starts_with("Cocoon/") || From.contains("/Cocoon/") {
+		return Preset.ExtensionHost == "CocoonNode"
+			|| Preset.ExtensionHost == "CocoonInProcess";
+	}
+
+	if To.ends_with("Vine.proto") {
+		return Preset.ExtensionHost == "CocoonNode";
+	}
+
+	if To.ends_with("node_modules.asar") {
+		return Preset.Shell == "Electron";
+	}
+
+	if To == "Worker.js" {
+		return Preset.Shell == "Tauri"
+			&& Preset.Workbench != "Server"
+			&& Preset.Workbench != "None";
+	}
+
+	if To.starts_with("Static/Application/") {
+		return Preset.Workbench != "Server" && Preset.Workbench != "None";
+	}
+
+	true
 }
