@@ -42,10 +42,8 @@
 
 use std::path::PathBuf;
 
-use Maintain::{
-	Identity::Profile,
-	Knowledge::{Database, Identity, Reader, Record, Scope},
-};
+use ::Identity::Profile;
+use Maintain::Knowledge::{Database, Identity, Reader, Record, Scope};
 use Tabular::Table;
 
 /// Write, close, reopen, read.

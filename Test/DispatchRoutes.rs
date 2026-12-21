@@ -170,7 +170,7 @@ fn WalkTokens(Tokens:&proc_macro2::TokenStream, Out:&mut Extracted) {
 				for Arm in &Match.arms {
 					let Tokens = quote::ToTokens::to_token_stream(&Arm.pat);
 
-					LiteralTokens(&Tokens, Out);
+					LiteralTokens(&Tokens, &mut Out.Literals);
 				}
 			}
 

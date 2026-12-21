@@ -29,11 +29,11 @@ pub enum Enum {
 	IO(#[from] io::Error),
 
 	/// A TOML document could not be edited.
-	#[error("Toml Editing: {0}")]
+	#[error("TOML Editing: {0}")]
 	Edit(#[from] toml_edit::TomlError),
 
 	/// A TOML file could not be deserialised.
-	#[error("Toml Parsing: {0}")]
+	#[error("TOML Parsing: {0}")]
 	Parse(#[from] toml::de::Error),
 
 	/// A JSON file could not be parsed or written.

@@ -2133,9 +2133,9 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::Console::Commands::Form::Cascade => {
-			println!("order: {}", Store::Cascade::Order(&Path)?.join(" -> "));
+			println!("order: {}", Store::Cascade::Run::Order(&Path)?.join(" -> "));
 
-			let Steps = Store::Cascade::Run(&Path)?;
+			let Steps = Store::Cascade::Run::Fn(&Path)?;
 
 			if Steps.is_empty() {
 				println!("cascade: at fixed point (no new reductions)");
@@ -2939,7 +2939,7 @@ pub(crate) fn Dispatch(
 				println!("{Element} -> [{List}] : {Verdict}");
 			}
 
-			let Row = Store::Round::Advance(&Path)?;
+			let Row = Store::Round::Advance::Fn(&Path)?;
 
 			let Input:String = Row.Input.chars().take(12).collect();
 
@@ -3251,7 +3251,7 @@ pub(crate) mod Commands {
 
 				"rounds" => "Round rows: round, input digest, state hash, settled",
 
-				"explore" => "poll every claim, then run one round (Round::Advance)",
+				"explore" => "poll every claim, then run one round (Round::Advance::Fn)",
 
 				"dispatch" => "run the producer builds the claims say are needed: dispatch [cap]",
 

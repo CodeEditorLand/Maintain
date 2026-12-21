@@ -7,7 +7,7 @@
 //!   runs each declared producer command from the Land root, and repeats until
 //!   no producer is needed or `Rounds > Cap`.
 //! - `Outcome` records evaluation rounds, producers run, still-waiting claims,
-//!   and the round row from `Store::Round::Advance`.
+//!   and the round row from `Store::Round::Advance::Fn`.
 //! - `MUST` run only producers in `Producers` and refuse an undeclared producer
 //!   by name (mechanism: `Result`).
 //! - Refuses an absent store (mechanism: `Result`), a failed producer start or
@@ -57,7 +57,7 @@ pub struct Outcome {
 	/// Claims still waiting when the run stopped.
 	pub Waiting:Vec<String>,
 
-	/// The round row written after the run (`Store::Round::Advance`).
+	/// The round row written after the run (`Store::Round::Advance::Fn`).
 	pub Round:u64,
 
 	/// Whether that round found the state unchanged.
@@ -157,7 +157,7 @@ pub fn Fn(Store:&Path, Cap:u32) -> Result<Outcome, String> {
 		}
 	}
 
-	let Row = Store::Round::Advance(Store)?;
+	let Row = Store::Round::Advance::Fn(Store)?;
 
 	Ok(Outcome { Ran, Round:Row.Round, Rounds, Settled:Row.Settled, Waiting })
 }

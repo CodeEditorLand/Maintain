@@ -12,8 +12,8 @@
 //! - `Build` runs `Codegen::Sync` before `Prepare` (skipped on `--DryRun`) so
 //!   every generated TS mirror is derived by the build itself.
 //! - `Prepare` compiles Wind first (`Compile_Wind`) and keys the `Rest/Tree`
-//!   reuse marker on `Product|Wind_Ipc_Digest|Rest_Rewrite_Digest`
-//!   (`Wind_Ipc_Digest`, `Rest_Rewrite_Digest`), so the Rest tree always
+//!   reuse marker on `Product|Wind_IPC_Digest|Rest_Rewrite_Digest`
+//!   (`Wind_IPC_Digest`, `Rest_Rewrite_Digest`), so the Rest tree always
 //!   bundles the current Wind channel tables and the current Rewrite
 //!   program/polyfill sources.
 //! - `Execute(&str, &Configuration::Struct, &HashMap<String, String>,
@@ -866,11 +866,11 @@ fn Prepare(Environment:&HashMap<String, String>) -> Type<()> {
 
 	Compile_Wind(&Root, Environment)?;
 
-	let WindIpcDigest = Wind_Ipc_Digest(&Root);
+	let WindIPCDigest = Wind_IPC_Digest(&Root);
 
 	let RewriteDigest = Rest_Rewrite_Digest(&Root);
 
-	let MarkerValue = format!("{Product}|{WindIpcDigest}|{RewriteDigest}");
+	let MarkerValue = format!("{Product}|{WindIPCDigest}|{RewriteDigest}");
 
 	let Marker = Root.join("Element/Rest/Target/.LandRestProduct");
 
@@ -881,7 +881,7 @@ fn Prepare(Environment:&HashMap<String, String>) -> Type<()> {
 		println!(
 			"\nReusing: Rest/Tree for Product={} wind-ipc={} rewrite={} (marker {})",
 			Product,
-			WindIpcDigest,
+			WindIPCDigest,
 			RewriteDigest,
 			Marker.display()
 		);
@@ -1028,12 +1028,12 @@ fn Collect_Rewrite_Sources(
 
 /// Digest of Wind's compiled IPC tables: the Rest tree marker keys on it so a
 /// channel-registry change rebuilds the tree.
-fn Wind_Ipc_Digest(Root:&std::path::Path) -> String {
+fn Wind_IPC_Digest(Root:&std::path::Path) -> String {
 	let mut Hasher = std::collections::hash_map::DefaultHasher::new();
 
-	let Ipc = Root.join("Element/Wind/Target/IPC");
+	let IPC = Root.join("Element/Wind/Target/IPC");
 
-	let mut Names:Vec<std::ffi::OsString> = std::fs::read_dir(&Ipc)
+	let mut Names:Vec<std::ffi::OsString> = std::fs::read_dir(&IPC)
 		.map(|Each| {
 			Each.filter_map(|Entry| Entry.ok().map(|E| E.file_name())).collect()
 		})
@@ -1042,7 +1042,7 @@ fn Wind_Ipc_Digest(Root:&std::path::Path) -> String {
 	Names.sort();
 
 	for Name in Names {
-		if let Ok(Bytes) = std::fs::read(Ipc.join(&Name)) {
+		if let Ok(Bytes) = std::fs::read(IPC.join(&Name)) {
 			std::hash::Hash::hash(&Bytes, &mut Hasher);
 		}
 	}

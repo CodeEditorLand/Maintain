@@ -429,7 +429,7 @@ fn wire_refuses_when_no_channel_reaches_and_renders_the_reaching_channels() {
 
 			Line:Some(1),
 
-			Module:String::from("vs/terminalIpc.ts"),
+			Module:String::from("vs/terminalIPC.ts"),
 
 			Service:String::new(),
 
@@ -464,7 +464,7 @@ fn wire_refuses_when_no_channel_reaches_and_renders_the_reaching_channels() {
 
 	assert!(Written.contains("pub const CHANNELS"));
 
-	assert!(Written.contains("terminal@vs/terminalIpc.ts"));
+	assert!(Written.contains("terminal@vs/terminalIPC.ts"));
 
 	assert_eq!(Outcome.Digest, Projective::File::Digest_Of(&Written));
 
