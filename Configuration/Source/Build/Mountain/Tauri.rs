@@ -229,7 +229,16 @@ pub(super) fn Configure_Tauri(
 
 	Tauri.serialize(&mut Serializer)?;
 
-	std::fs::write(File, String::from_utf8(Serializer.into_inner())?)?;
+	let Rendered = String::from_utf8(Serializer.into_inner())?;
+
+	// R24 ordering: `tauri.conf.json` is watched by the build script, so
+	// rewriting identical bytes would bump its mtime on every build, re-run
+	// the build script and force Cargo to recompile Mountain each time. Write
+	// only when the effective config actually changed.
+	if std::fs::read_to_string(File).ok().as_deref() != Some(Rendered.as_str())
+	{
+		std::fs::write(File, Rendered)?;
+	}
 
 	Ok(())
 }
