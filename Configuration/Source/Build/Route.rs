@@ -350,6 +350,7 @@ pub fn Tables(LandRoot:&Path) -> Type<Tables> {
 						})
 					})
 					.collect::<Result<Vec<_>, _>>()?;
+
 			Eliminated
 		},
 		Profiles:{
@@ -371,6 +372,7 @@ pub fn Tables(LandRoot:&Path) -> Type<Tables> {
 						})
 					})
 					.collect::<Result<Vec<_>, _>>()?;
+
 			Eliminated
 		},
 		Overlays:{
@@ -404,6 +406,7 @@ pub fn Tables(LandRoot:&Path) -> Type<Tables> {
 						}
 					})
 					.collect::<Result<Vec<_>, _>>()?;
+
 			Eliminated
 		},
 	})
@@ -488,6 +491,7 @@ fn Route_Shell_Fact() -> &'static [Common::RouteShell::Row::Row] {
 				Ok(_) => {
 					eprintln!(
 						"Build::Route: {} is empty; using authored shell table fallback",
+
 						At.display()
 					);
 
@@ -497,6 +501,7 @@ fn Route_Shell_Fact() -> &'static [Common::RouteShell::Row::Row] {
 				Err(Cause) => {
 					eprintln!(
 						"Build::Route: {} unreadable as routeShell fact ({Cause}); using authored shell table fallback",
+
 						At.display()
 					);
 
@@ -507,6 +512,7 @@ fn Route_Shell_Fact() -> &'static [Common::RouteShell::Row::Row] {
 
 		eprintln!(
 			"Build::Route: routeShell.json not found from {}; using authored shell table fallback",
+
 			Cwd.display()
 		);
 

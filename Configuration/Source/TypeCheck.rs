@@ -248,6 +248,7 @@ fn Convert(Each:&Tsrs_Diagnostic) -> Diagnostic {
 pub fn Fn(Path:&Path, Fast:bool, SkipLibCheck:bool) -> Result<Report, String> {
 	Ok(Execute(Arguments(Path, Fast, SkipLibCheck)?, Current()?, {
 		let Eliminated:Arc<dyn FS> = Arc::new(bundled::wrap_fs(osvfs::fs()));
+
 		Eliminated
 	}))
 }

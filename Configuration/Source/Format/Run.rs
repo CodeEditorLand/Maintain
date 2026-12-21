@@ -137,6 +137,7 @@ fn Native(Targets:&[Target::Struct]) -> Type<Vec<Outcome::Struct>> {
 						Targets[*Index].Kind != Kind::Enum::Dos2Unix
 					})
 					.collect();
+
 				Eliminated
 			},
 			|Index| {

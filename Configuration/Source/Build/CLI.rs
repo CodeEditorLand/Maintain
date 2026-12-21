@@ -13,9 +13,9 @@
 //!   every generated TS mirror is derived by the build itself.
 //! - `Prepare` compiles Wind first (`Compile_Wind`) and keys the `Rest/Tree`
 //!   reuse marker on `Product|Wind_Ipc_Digest|Rest_Rewrite_Digest`
-//!   (`Wind_Ipc_Digest`, `Rest_Rewrite_Digest`), so the Rest tree always bundles
-//!   the current Wind channel tables and the current Rewrite program/polyfill
-//!   sources.
+//!   (`Wind_Ipc_Digest`, `Rest_Rewrite_Digest`), so the Rest tree always
+//!   bundles the current Wind channel tables and the current Rewrite
+//!   program/polyfill sources.
 //! - `Execute(&str, &Configuration::Struct, &HashMap<String, String>,
 //!   &[String]) -> Type<()>`: starts the `Maintain` binary with `Legacy --
 //!   <command>` and the resolved environment.

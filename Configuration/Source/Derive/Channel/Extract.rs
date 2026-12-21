@@ -110,6 +110,7 @@ impl Parse for Table {
 				Variant.to_string(),
 				{
 					let Eliminated:syn::LitStr = Input.parse()?;
+
 					Eliminated
 				}
 				.value(),
@@ -232,6 +233,7 @@ fn Collect<'a>(
 			) => {
 				let Variant = match &Value.object {
 					oxc_ast::ast::Expression::Identifier(Object)
+
 						if Object.name.as_str() == "SkyEvent" =>
 					{
 						Value.property.name.as_str()

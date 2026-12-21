@@ -168,6 +168,7 @@ fn Materialize_Static_Application() -> Result<(), Box<dyn std::error::Error>> {
 			(&Asar, "node_modules.asar"),
 			(&Product, "product.json"),
 		];
+
 		Eliminated
 	} {
 		if !Source.exists() {

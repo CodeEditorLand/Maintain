@@ -764,6 +764,7 @@ pub fn Run(Editor:&Path, Pin:&str, Store:&Path) -> Type<()> {
 	let Reply = Execute(Editor, Pin, Store, {
 		let Eliminated:Request =
 			serde_json::from_slice(&Bytes).map_err(Error)?;
+
 		Eliminated
 	})?;
 

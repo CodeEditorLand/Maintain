@@ -557,8 +557,11 @@ impl Parse::Visit<Found> for Extractor<'_> {
 
 									Type:TypeName(
 										Each.type_annotation.as_deref(),
+
 										self.Type,
+
 										Site::Field,
+
 										self.Known,
 									),
 								});

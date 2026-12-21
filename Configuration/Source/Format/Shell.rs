@@ -47,6 +47,7 @@ pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
 		{
 			let Eliminated:Vec<Vec<PathBuf>> =
 				Paths.chunks(Batch).map(|Each| Each.to_vec()).collect();
+
 			Eliminated
 		},
 		Arc::new(move |Each:&Vec<PathBuf>| -> Type<()> {

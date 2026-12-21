@@ -90,6 +90,7 @@ fn Walk(Root:&Path) -> Vec<PathBuf> {
 
 		if Level >= {
 			let Eliminated:usize = 6;
+
 			Eliminated
 		} {
 			continue;

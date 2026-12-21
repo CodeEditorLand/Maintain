@@ -245,6 +245,7 @@ fn Forbidden_Package(Name:&str) -> bool {
 	if {
 		let Eliminated:String =
 			Lower.chars().filter(|Each| Each.is_ascii_alphanumeric()).collect();
+
 		Eliminated
 	}
 	.contains("researchkeys")

@@ -77,6 +77,7 @@ pub fn Fn(ConfigPath:&Path) -> Result<crate::Configuration::Struct, String> {
 
 	Ok({
 		let Eliminated:crate::Configuration::Struct = M!(json5::from_str(&Content) |> Context("Failed to parse config JSON"))?;
+
 		Eliminated
 	})
 }
