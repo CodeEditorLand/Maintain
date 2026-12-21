@@ -301,11 +301,16 @@ fn Materialize_Static_Application() -> Result<(), Box<dyn std::error::Error>> {
 
 	let Asar = Rest.join("node_modules.asar");
 
-	let Links: [(&std::path::Path, &str); 4] = [
+	// R23: the workbench reads `/Static/Application/product.json`; without this
+	// link the embedded asset resolver falls back to `index.html`.
+	let Product = Rest.join("product.json");
+
+	let Links: [(&std::path::Path, &str); 5] = [
 		(&Vs, "vs"),
 		(&Extensions, "extensions"),
 		(&Manifest, "extensions.manifest.json"),
 		(&Asar, "node_modules.asar"),
+		(&Product, "product.json"),
 	];
 
 	for (Source, Name) in Links {

@@ -94,9 +94,15 @@ pub fn Render(Providers:&[Store::Provider::Type]) -> String {
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let StorePath = LandRoot.join("Target").join("Knowledge.redb");
 
-	let Providers = Store::Provider::Read(&StorePath).map_err(|Why| {
-		Enum::Manifest(format!("swallow rules: providers not read: {Why}"))
-	})?;
+	// R17: the store is legacy-only; without it the compiled-in Provider
+	// defaults are the same rows the store is seeded from.
+	let Providers = match crate::Build::Facts::Legacy() && StorePath.is_file() {
+		true => Store::Provider::Read(&StorePath).map_err(|Why| {
+			Enum::Manifest(format!("swallow rules: providers not read: {Why}"))
+		})?,
+
+		false => Store::Provider::Defaults(),
+	};
 
 	for Each in &Providers {
 		Store::Provider::Validate(Path::new(""), Each)

@@ -134,7 +134,43 @@ pub fn Fn() -> Vec<Outcome> {
 
 	Out.push(Outcome::New("FactoryLocal", Factory_Local()));
 
+	Out.push(Outcome::New("CodegenCheck", Codegen_Check()));
+
 	Out
+}
+
+/// `Maintain Codegen --Check` for every generator (R19): the committed trees
+/// must be what the generator would write.
+fn Codegen_Check() -> Result<(), String> {
+	let LandRoot =
+		crate::Runtime::Root::Fn().map_err(|Each| Each.to_string())?;
+
+	let mut Changed:Vec<&str> = Vec::new();
+
+	for (Name, Operation) in [
+		("Product", crate::Codegen::Verb::Enum::Product),
+		("Identity", crate::Codegen::Verb::Enum::Identity),
+		("Sync", crate::Codegen::Verb::Enum::Sync),
+		("Contract", crate::Codegen::Verb::Enum::Contract),
+		("Tier", crate::Codegen::Verb::Enum::Tier),
+		("SwallowRules", crate::Codegen::Verb::Enum::SwallowRules),
+	] {
+		let One = crate::Codegen::Run::Fn(&LandRoot, Operation, true)
+			.map_err(|Each| format!("{Name}: {Each}"))?;
+
+		if One {
+			Changed.push(Name);
+		}
+	}
+
+	match Changed.is_empty() {
+		true => Ok(()),
+
+		false => Err(format!(
+			"codegen tree differs from the generator: {}",
+			Changed.join(", ")
+		)),
+	}
 }
 
 /// Parse one `Factory::Local` table from source and require one entry.
