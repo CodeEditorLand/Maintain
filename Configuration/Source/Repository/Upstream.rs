@@ -27,7 +27,7 @@ pub fn Fn(Handle:&git2::Repository) -> Option<(String, String)> {
 
 	let Upstream = Branch.upstream().ok()?;
 
-	let Name = Upstream.name().ok()??;
+	let Name = Upstream.name().ok()?;
 
 	let Rest = Name.strip_prefix("refs/remotes/")?;
 

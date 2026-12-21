@@ -116,7 +116,7 @@ fn Tracked(Handle:&git2::Repository, Branch:&str) -> Option<String> {
 		Miss: return None,
 	};
 
-	Upstream.name().ok().flatten().map(str::to_string)
+	Upstream.name().ok().map(str::to_string)
 }
 
 /// How far a local branch is ahead of and behind its upstream.

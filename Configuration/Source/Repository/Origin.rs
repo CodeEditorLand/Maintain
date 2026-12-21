@@ -59,7 +59,7 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 						Count => {
 							let Named:Vec<String> = Problems
 								.iter()
-								.filter_map(|Each| Each.ok().flatten())
+								.filter_map(|Each| Each.ok())
 								.map(|Each| Each.to_string())
 								.collect();
 

@@ -125,7 +125,7 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 
 	let Names:Vec<String> = Declared
 		.iter()
-		.filter_map(|Each| Each.ok().flatten())
+		.filter_map(|Each| Each.ok())
 		.map(|Name| Name.to_string())
 		.collect();
 
