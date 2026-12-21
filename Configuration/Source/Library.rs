@@ -72,6 +72,8 @@ pub mod Derive;
 
 pub mod Documentation;
 
+pub mod Fixture;
+
 pub mod Format;
 
 pub mod Integration;

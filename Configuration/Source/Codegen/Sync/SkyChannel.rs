@@ -12,6 +12,9 @@
 //!   no listener, or a listener and no emitter, without dropping it.
 //! - `MUST` every channel name come from parsed syntax or the event table,
 //!   never from a regex over the file text (mechanism: the two extract calls).
+//! - `MUST` render through the sibling `SkyChannels.ts` template compiled by
+//!   `Compile::Template!`, substituting `__NAMES__`, `__ROWS__` and
+//!   `__COUNT__` (mechanism: one `Hosted::Template::Apply` call).
 //! - `MUST` fail on an unreadable file (mechanism: `Read::Fn`).
 //! - `MUST NOT` write; the caller owns the dry-run and write decision
 //!   (mechanism: returns an `Artefact`).
@@ -43,6 +46,13 @@ const Sky:&str = "Element/Sky/Source";
 
 /// The generated Sky channel mirror.
 const Destination:&str = "Element/Sky/Source/Function/Generated/SkyChannels.ts";
+
+/// Tracks the TypeScript template so cargo rebuilds when it changes.
+const _Template_Source:&str = include_str!("SkyChannels.ts");
+
+/// Compiled `SkyChannels.ts` template (Rest, build time).
+const Template:&str =
+	Compile::Template!("Configuration/Source/Codegen/Sync/SkyChannels.ts");
 
 /// The rendered mirror and the channel rows the warning pass prints.
 pub struct Output {
@@ -134,44 +144,28 @@ pub fn Fn(LandRoot:&Path) -> Type<Output> {
 
 /// Render the Sky channel mirror as TypeScript.
 fn Render(Found:&[Channel::Struct]) -> Type<String> {
-	let Names:Vec<String> = match Found.is_empty() {
-		true => vec!["string".to_string()],
+	let Names_Text = match Found.is_empty() {
+		true => "string".to_string(),
 
 		false => {
-			Found.iter().map(|Each| Hosted::TS::Quote(&Each.Name)).collect()
+			let Values:Vec<String> = Found
+				.iter()
+				.map(|Each| Hosted::TS::Quote(&Each.Name))
+				.collect();
+
+			Hosted::TS::Union_Lines(&Values)
 		},
 	};
-
-	let RowType = Hosted::TS::TypeLiteral(&[
-		Hosted::TS::Field("Name", "SkyChannelName", false),
-		Hosted::TS::Field("EmittedFrom", "ReadonlyArray<string>", false),
-		Hosted::TS::Field("ListenedFromSky", "boolean", false),
-	]);
 
 	let Text =
 		Tabular::JSON::Tabbed(Found).map_err(|Cause| Enum::Manifest(Cause))?;
 
-	let Rendered = Hosted::TS::Document(&[
-		Hosted::TS::Lines(&[
-			Hosted::TS::Comment(
-				"Mirror of every `Mountain.emit(\"sky://...\")` call site, plus",
-			),
-			Hosted::TS::Comment("whether Sky has a listener installed for it."),
-		]),
-		Hosted::TS::Export(&Hosted::TS::TypeAlias_Lines(
-			"SkyChannelName",
-			&Names,
-		)),
-		Hosted::TS::Export(&Hosted::TS::Const(
-			"SkyChannels",
-			Some(&Hosted::TS::Generic("ReadonlyArray", &[RowType])),
-			&Hosted::TS::As(&Text, "const"),
-		)),
-		Hosted::TS::Export(&Hosted::TS::Const(
-			"SkyChannelCount",
-			None,
-			&Hosted::TS::Number(Found.len()),
-		)),
+	let Rows_Text = Hosted::TS::As(&Text, "const");
+
+	let Rendered = Hosted::Template::Apply(Template, &[
+		("__NAMES__", &Names_Text),
+		("__ROWS__", &Rows_Text),
+		("__COUNT__", &Hosted::TS::Number(Found.len())),
 	]);
 
 	super::super::Table::Validate("SkyChannels", &Rendered)

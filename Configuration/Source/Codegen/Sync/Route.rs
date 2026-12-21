@@ -9,6 +9,10 @@
 //! - `MUST` sort the alias rows by channel, the predicate rows by prefix and
 //!   the tier rows by prefix, so the mirror is independent of declaration order
 //!   (mechanism: `sort_by`).
+//! - `MUST` render through the sibling `ChannelRouteMap.ts` template compiled
+//!   by `Compile::Template!`, substituting `__SOURCE__`, `__ALIAS__`,
+//!   `__PREFIXES__` and `__TIER__` (mechanism: one `Hosted::Template::Apply`
+//!   call).
 //! - `MUST` derive the rows from the syntax-aware extractor, never from a regex
 //!   over the file text (mechanism: the one extract call).
 //! - `MUST` refuse empty alias or predicate sets naming the source path
@@ -34,6 +38,14 @@ const Source:&str = "Element/Common/Configuration/Source/IPC/Channel.rs";
 
 /// The generated TypeScript mirror of the channel route metadata.
 const Destination:&str = "Element/Wind/Source/IPC/ChannelRouteMap.ts";
+
+/// Tracks the TypeScript template so cargo rebuilds when it changes.
+const _Template_Source:&str = include_str!("ChannelRouteMap.ts");
+
+/// Compiled `ChannelRouteMap.ts` template (Rest, build time).
+const Template:&str = Compile::Template!(
+	"Configuration/Source/Codegen/Sync/ChannelRouteMap.ts"
+);
 
 /// Render the channel route metadata mirror as TypeScript.
 ///
@@ -112,34 +124,17 @@ fn Render(
 		})
 		.collect();
 
-	let MapType = Hosted::TS::Generic(
-		"Readonly",
-		&[Hosted::TS::Generic(
-			"Record",
-			&["string".to_string(), "string".to_string()],
-		)],
-	);
+	let Alias_Text = Hosted::TS::Object_Spaced(&AliasMembers);
 
-	let Rendered = Hosted::TS::Document(&[
-		Hosted::TS::Comment(&format!(
-			"TS mirror of the `Route` module in {Source} (single source of \
-			 truth; add entries there, never here)."
-		)),
-		Hosted::TS::Export(&Hosted::TS::Const(
-			"ChannelRouteAlias",
-			Some(&MapType),
-			&Hosted::TS::Object_Spaced(&AliasMembers),
-		)),
-		Hosted::TS::Export(&Hosted::TS::Const(
-			"RoutePredicatePrefixes",
-			Some("readonly string[]"),
-			&Hosted::TS::Array_Spaced(&PrefixItems),
-		)),
-		Hosted::TS::Export(&Hosted::TS::Const(
-			"ChannelRouteTier",
-			Some(&MapType),
-			&Hosted::TS::Object_Spaced(&TierMembers),
-		)),
+	let Prefix_Text = Hosted::TS::Array_Spaced(&PrefixItems);
+
+	let Tier_Text = Hosted::TS::Object_Spaced(&TierMembers);
+
+	let Rendered = Hosted::Template::Apply(Template, &[
+		("__SOURCE__", Source),
+		("__ALIAS__", &Alias_Text),
+		("__PREFIXES__", &Prefix_Text),
+		("__TIER__", &Tier_Text),
 	]);
 
 	super::super::Table::Validate("ChannelRouteMap", &Rendered)

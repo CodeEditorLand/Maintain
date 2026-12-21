@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: render the tier mirror
-//!   from the one `Capabilities` table, write it when its bytes differ and
+//!   from the one `Capabilities` table through the sibling `Tier.ts` template
+//!   compiled by `Compile::Template!`, write it when its bytes differ and
 //!   `DryRun` is false, and return whether it changed.
 //! - `MUST` refuse a capability whose default is not one of its values before
 //!   rendering (mechanism: `Guard` mapped to `Enum::Manifest`).
@@ -30,6 +31,12 @@ use super::Emit;
 
 /// The provenance producer stamped on every mirror this generator writes.
 const Producer:&str = "Maintain Codegen Tier";
+
+/// Tracks the TypeScript template so cargo rebuilds when it changes.
+const _Template_Source:&str = include_str!("Tier.ts");
+
+/// Compiled `Tier.ts` template (Rest, build time).
+const Template:&str = Compile::Template!("Configuration/Source/Codegen/Tier.ts");
 
 /// One tier-gated capability: the property name, its allowed values and the
 /// default (which must be one of the values).
@@ -363,138 +370,18 @@ fn Render(Element:&str) -> Type<String> {
 
 	let _ = Element;
 
-	let RecordString = Hosted::TS::Generic(
-		"Record",
-		&["string".to_string(), "string".to_string()],
-	);
+	let Aliases:Vec<String> = Capabilities
+		.iter()
+		.map(|Each| {
+			let Values:Vec<String> =
+				Each.Values.iter().map(|Value| Hosted::TS::Quote(Value)).collect();
 
-	let RecordUnknown = Hosted::TS::Generic(
-		"Record",
-		&["string".to_string(), "unknown".to_string()],
-	);
-
-	let RecordOptional = Hosted::TS::Generic(
-		"Record",
-		&[
-			"string".to_string(),
-			Hosted::TS::Union(&["string".to_string(), "undefined".to_string()]),
-		],
-	);
-
-	let EnvShape = Hosted::TS::InlineTypeLiteral(&[Hosted::TS::Property(
-		"env?",
-		&RecordString,
-	)]);
-
-	let EnvMeta = Hosted::TS::Const(
-		"EnvMeta",
-		None,
-		&Hosted::TS::As(
-			&Hosted::TS::Paren(&Hosted::TS::Binary(
-				&Hosted::TS::Member(
-					&Hosted::TS::Paren(&Hosted::TS::As(
-						&Hosted::TS::As(
-							&Hosted::TS::Member("import", "meta"),
-							"unknown",
-						),
-						&EnvShape,
-					)),
-					"env",
-				),
-				"??",
-				&Hosted::TS::InlineObject(&[]),
-			)),
-			&RecordOptional,
-		),
-	);
-
-	let Injected = Hosted::TS::Const(
-		"Injected",
-		None,
-		&Hosted::TS::Binary(
-			&Hosted::TS::Member(
-				&Hosted::TS::Paren(&Hosted::TS::As(
-					"globalThis",
-					&Hosted::TS::InlineTypeLiteral(&[Hosted::TS::Property(
-						"__LandTiers?",
-						&RecordUnknown,
-					)]),
-				)),
-				"__LandTiers",
-			),
-			"??",
-			&Hosted::TS::InlineObject(&[]),
-		),
-	);
-
-	let NonEmptyString = |Name:&str| {
-		Hosted::TS::Binary(
-			&Hosted::TS::Binary(
-				&Hosted::TS::Unary("typeof", Name),
-				"===",
-				&Hosted::TS::Quote("string"),
-			),
-			"&&",
-			&Hosted::TS::Binary(
-				&Hosted::TS::Member(Name, "length"),
-				">",
-				&Hosted::TS::Number(0),
-			),
-		)
-	};
-
-	let PickBody = Hosted::TS::Block(&[
-		Hosted::TS::Const(
-			"FromInjected",
-			None,
-			&Hosted::TS::Index("Injected", "Capability"),
-		),
-		Hosted::TS::Blank(),
-		Hosted::TS::If(
-			&NonEmptyString("FromInjected"),
-			&Hosted::TS::Block(&[Hosted::TS::Return(&Hosted::TS::As(
-				"FromInjected",
-				"T",
-			))]),
-			None,
-		),
-		Hosted::TS::Blank(),
-		Hosted::TS::Const(
-			"FromEnv",
-			None,
-			&Hosted::TS::Index(
-				"EnvMeta",
-				&Hosted::TS::Template(
-					&["Tier", ""],
-					&["Capability".to_string()],
-				),
-			),
-		),
-		Hosted::TS::Blank(),
-		Hosted::TS::If(
-			&NonEmptyString("FromEnv"),
-			&Hosted::TS::Block(&[Hosted::TS::Return(&Hosted::TS::As(
-				"FromEnv", "T",
-			))]),
-			None,
-		),
-		Hosted::TS::Blank(),
-		Hosted::TS::Return("Fallback"),
-	]);
-
-	let Pick = Hosted::TS::Const(
-		"Pick",
-		None,
-		&Hosted::TS::Arrow(
-			Some("T extends string"),
-			&[
-				Hosted::TS::Param("Capability", "string"),
-				Hosted::TS::Param("Fallback", "T"),
-			],
-			Some("T"),
-			&PickBody,
-		),
-	);
+			Hosted::TS::Export(&Hosted::TS::TypeAlias(
+				&format!("Tier{}Value", Each.Name),
+				&Hosted::TS::Union(&Values),
+			))
+		})
+		.collect();
 
 	let TierMembers:Vec<String> = Capabilities
 		.iter()
@@ -515,63 +402,14 @@ fn Render(Element:&str) -> Type<String> {
 		})
 		.collect();
 
-	let Tier = Hosted::TS::Const(
-		"Tier",
-		None,
-		&Hosted::TS::As(&Hosted::TS::Object_Spaced(&TierMembers), "const"),
-	);
+	let Aliases_Text = Aliases.join("\n\n");
 
-	let Log = Hosted::TS::Try(
-		&Hosted::TS::Block(&[Hosted::TS::Call(
-			"console",
-			"info",
-			&Hosted::TS::Args(&[
-				Hosted::TS::Quote("[LandFix:Tier] Wind tier set resolved:"),
-				"Tier".to_string(),
-			]),
-			false,
-		)]),
-		&Hosted::TS::Block(&[Hosted::TS::Comment(
-			"Production bundles may strip `console`.",
-		)]),
-	);
+	let Tier_Text = Hosted::TS::As(&Hosted::TS::Object_Spaced(&TierMembers), "const");
 
-	let mut Blocks:Vec<String> = vec![
-		Hosted::TS::Comment(
-			"Source: Element/Maintain/Configuration/Source/Codegen/Tier.rs",
-		),
-		Hosted::TS::Comment("Allowed values per capability."),
-	];
-
-	for Each in Capabilities {
-		let Values:Vec<String> =
-			Each.Values.iter().map(|Value| Hosted::TS::Quote(Value)).collect();
-
-		Blocks.push(Hosted::TS::Export(&Hosted::TS::TypeAlias(
-			&format!("Tier{}Value", Each.Name),
-			&Hosted::TS::Union(&Values),
-		)));
-	}
-
-	Blocks.push(Hosted::TS::Lines(&[
-		Hosted::TS::Comment(
-			"Resolution: injected tiers first, then the environment, then the \
-			 default.",
-		),
-		EnvMeta,
-	]));
-
-	Blocks.push(Injected);
-
-	Blocks.push(Pick);
-
-	Blocks.push(Tier);
-
-	Blocks.push(Log);
-
-	Blocks.push(Hosted::TS::ExportDefault("Tier"));
-
-	let Rendered = Hosted::TS::Document(&Blocks);
+	let Rendered = Hosted::Template::Apply(Template, &[
+		("__ALIASES__", &Aliases_Text),
+		("__TIER__", &Tier_Text),
+	]);
 
 	super::Table::Validate("Tier", &Rendered)
 }

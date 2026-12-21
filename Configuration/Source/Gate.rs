@@ -138,6 +138,8 @@ pub fn Fn() -> Vec<Outcome> {
 
 	Out.push(Outcome::New("CodegenCheck", Codegen_Check()));
 
+	Out.push(Outcome::New("FixtureEnvironment", Fixture_Environment()));
+
 	Out.push(Outcome::New("WaterSelfcheck", Water_Check()));
 
 	Out.push(Outcome::New("WaterEmitCheck", Water_Emit_Check()));
@@ -572,6 +574,18 @@ fn Codegen_Check() -> Result<(), String> {
 			))
 		},
 	}
+}
+
+/// The store fixture's environment: determinism, provenance, digests, poison
+/// detection and the test-fixture exclusion.
+fn Fixture_Environment() -> Result<(), String> {
+	let LandRoot =
+		crate::Runtime::Root::Fn().map_err(|Each| Each.to_string())?;
+
+	crate::Fixture::Environment::Check(
+		&LandRoot.join("Target/Knowledge.redb"),
+		&LandRoot.join("Dependency/Microsoft/Dependency/Editor/src"),
+	)
 }
 
 /// Parse one `Factory::Local` table from source and require one entry.

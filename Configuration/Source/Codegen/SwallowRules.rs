@@ -4,7 +4,8 @@
 //!
 //! - `Render(Providers:&[Store::Provider::Type]) -> String`: render the
 //!   TypeScript module with the `SwallowRule` interface and the `Rules` text
-//!   from `Store::Provider::Swallow_Map_Text`.
+//!   from `Store::Provider::Swallow_Map_Text` through the sibling
+//!   `SwallowRules.ts` template compiled by `Compile::Template!`.
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read the provider rows
 //!   from `Target/Knowledge.redb`, validate each, render, and write `Target`
 //!   only when the text differs and `DryRun` is false.
@@ -36,6 +37,13 @@ const Producer:&str = "Maintain Codegen SwallowRules";
 /// The generated SwallowMap rule table.
 const Target:&str = "Element/Wind/Source/Generated/SwallowRules.ts";
 
+/// Tracks the TypeScript template so cargo rebuilds when it changes.
+const _Template_Source:&str = include_str!("SwallowRules.ts");
+
+/// Compiled `SwallowRules.ts` template (Rest, build time).
+const Template:&str =
+	Compile::Template!("Configuration/Source/Codegen/SwallowRules.ts");
+
 /// Render the TypeScript module text from the provider rows.
 pub fn Render(Providers:&[Store::Provider::Type]) -> String {
 	let Rules:Vec<String> = Store::Provider::Swallow_Rules(Providers)
@@ -52,29 +60,10 @@ pub fn Render(Providers:&[Store::Provider::Type]) -> String {
 		})
 		.collect();
 
-	let Rendered = Hosted::TS::Document(&[
-		Hosted::TS::Export(&Hosted::TS::TypeAlias(
-			"SwallowAction",
-			&Hosted::TS::Union(&[
-				Hosted::TS::Quote("SWALLOW"),
-				Hosted::TS::Quote("PASSTHROUGH"),
-				Hosted::TS::Quote("DISCARD"),
-			]),
-		)),
-		Hosted::TS::Export(&Hosted::TS::Interface(
-			"SwallowRule",
-			&[
-				Hosted::TS::Field("pattern", "string", false),
-				Hosted::TS::Field("action", "SwallowAction", false),
-				Hosted::TS::Field("redirectTo", "string", false),
-			],
-		)),
-		Hosted::TS::Export(&Hosted::TS::Const(
-			"Rules",
-			None,
-			&Hosted::TS::Array(&Rules),
-		)),
-	]);
+	let Rules_Text = Hosted::TS::Array(&Rules);
+
+	let Rendered =
+		Hosted::Template::Apply(Template, &[("__RULES__", &Rules_Text)]);
 
 	Rendered
 }

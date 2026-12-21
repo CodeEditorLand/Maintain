@@ -7,6 +7,9 @@
 //!   plus the sentinel hydrator) and return its path and text.
 //! - `MUST` sort the rows by `Channel` so the mirror is independent of
 //!   declaration order (mechanism: `sort_by`).
+//! - `MUST` render through the sibling `ChannelStubMap.ts` template compiled
+//!   by `Compile::Template!`, substituting `__SOURCE__` and `__ROWS__`
+//!   (mechanism: one `Hosted::Template::Apply` call).
 //! - `MUST` derive the rows from the syntax-aware extractor, never from a regex
 //!   over the file text (mechanism: the one extract call).
 //! - `MUST` accept an empty table: every channel served by a Mountain handler
@@ -32,6 +35,14 @@ const Source:&str = "Element/Common/Configuration/Source/IPC/ChannelStub.rs";
 
 /// The generated TypeScript mirror of the channel stub table.
 const Destination:&str = "Element/Wind/Source/IPC/ChannelStubMap.ts";
+
+/// Tracks the TypeScript template so cargo rebuilds when it changes.
+const _Template_Source:&str = include_str!("ChannelStubMap.ts");
+
+/// Compiled `ChannelStubMap.ts` template (Rest, build time).
+const Template:&str = Compile::Template!(
+	"Configuration/Source/Codegen/Sync/ChannelStubMap.ts"
+);
 
 /// Render the channel stub mirror (rows + sentinel-hydrating loader).
 ///
@@ -71,168 +82,11 @@ fn Render(Rows:&[Row::Struct]) -> Type<String> {
 		})
 		.collect();
 
-	let StubCheck = |Value:&str| {
-		Hosted::TS::Binary(
-			&Hosted::TS::Index("Obj", &Hosted::TS::Quote("__Stub")),
-			"===",
-			&Hosted::TS::Quote(Value),
-		)
-	};
+	let Rows_Text = Hosted::Template::Items(&RowItems, "\t");
 
-	let RecordType = Hosted::TS::Generic(
-		"Record",
-		&["string".to_string(), "unknown".to_string()],
-	);
-
-	let NestedRecord = Hosted::TS::Generic(
-		"Record",
-		&[
-			"string".to_string(),
-			Hosted::TS::Generic(
-				"Record",
-				&["string".to_string(), "unknown".to_string()],
-			),
-		],
-	);
-
-	let HydrateValue = Hosted::TS::Function(
-		"HydrateValue",
-		&[Hosted::TS::Param("Value", "unknown")],
-		Some("unknown"),
-		&Hosted::TS::Block(&[
-			Hosted::TS::If(
-				&Hosted::TS::Binary(
-					&Hosted::TS::Binary("Value", "===", &Hosted::TS::Null()),
-					"||",
-					&Hosted::TS::Binary(
-						&Hosted::TS::Unary("typeof", "Value"),
-						"!==",
-						&Hosted::TS::Quote("object"),
-					),
-				),
-				&Hosted::TS::Return("Value"),
-				None,
-			),
-			Hosted::TS::Blank(),
-			Hosted::TS::If(
-				&Hosted::TS::Invoke_Function("Array.isArray", "Value"),
-				&Hosted::TS::Return("Value.map(HydrateValue)"),
-				None,
-			),
-			Hosted::TS::Blank(),
-			Hosted::TS::Const(
-				"Obj",
-				Some(&RecordType),
-				&Hosted::TS::As("Value", &RecordType),
-			),
-			Hosted::TS::Blank(),
-			Hosted::TS::If(
-				&StubCheck("Undefined"),
-				&Hosted::TS::Return(&Hosted::TS::Undefined()),
-				None,
-			),
-			Hosted::TS::Blank(),
-			Hosted::TS::If(
-				&StubCheck("Resolved"),
-				&Hosted::TS::Return(&Hosted::TS::Invoke_Function(
-					"Promise.resolve",
-					&Hosted::TS::Invoke_Function(
-						"HydrateValue",
-						&Hosted::TS::Index("Obj", &Hosted::TS::Quote("Value")),
-					),
-				)),
-				None,
-			),
-			Hosted::TS::Blank(),
-			Hosted::TS::Const(
-				"Out",
-				Some(&RecordType),
-				&Hosted::TS::InlineObject(&[]),
-			),
-			Hosted::TS::Blank(),
-			Hosted::TS::ForOf(
-				"[Key, Each]",
-				"Object.entries(Obj)",
-				&Hosted::TS::Assign(
-					&Hosted::TS::Index("Out", "Key"),
-					&Hosted::TS::Invoke_Function("HydrateValue", "Each"),
-				),
-			),
-			Hosted::TS::Blank(),
-			Hosted::TS::Return("Out"),
-		]),
-	);
-
-	let HydrateStub = Hosted::TS::Lines(&[
-		Hosted::TS::Doc(
-			"The hydrated stub table: channel id → method → value.",
-		),
-		Hosted::TS::Export(&Hosted::TS::Function_Lines(
-			"HydrateStub",
-			&[Hosted::TS::Param_Default(
-				"Rows",
-				&Hosted::TS::Generic("ReadonlyArray", &["StubRow".to_string()]),
-				"StubRows",
-			)],
-			Some(&NestedRecord),
-			&Hosted::TS::Block(&[
-				Hosted::TS::Const(
-					"Out",
-					Some(&NestedRecord),
-					&Hosted::TS::InlineObject(&[]),
-				),
-				Hosted::TS::Blank(),
-				Hosted::TS::ForOf(
-					"Row",
-					"Rows",
-					&Hosted::TS::Block(&[Hosted::TS::Assign(
-						&Hosted::TS::Index(
-							"Out",
-							&Hosted::TS::Member("Row", "Channel"),
-						),
-						&Hosted::TS::As(
-							&Hosted::TS::Invoke_Function(
-								"HydrateValue",
-								&Hosted::TS::Member("Row", "Methods"),
-							),
-							&RecordType,
-						),
-					)]),
-				),
-				Hosted::TS::Blank(),
-				Hosted::TS::Return("Out"),
-			]),
-		)),
-	]);
-
-	let Rendered = Hosted::TS::Document(&[
-		Hosted::TS::Comment(&format!(
-			"TS mirror of `IPC::ChannelStub::Table` in {Source} (single \
-			 source of truth; add entries there, never here)."
-		)),
-		Hosted::TS::Export(&Hosted::TS::TypeAlias(
-			"StubRow",
-			&Hosted::TS::InlineTypeLiteral(&[
-				Hosted::TS::Field("Channel", "string", false),
-				Hosted::TS::Property("Methods", &RecordType),
-			]),
-		)),
-		Hosted::TS::Export(&Hosted::TS::Const(
-			"StubRows",
-			Some(&Hosted::TS::Generic(
-				"ReadonlyArray",
-				&["StubRow".to_string()],
-			)),
-			&Hosted::TS::Array(&RowItems),
-		)),
-		Hosted::TS::DocBlock(&[
-			"Turn `{\"__Stub\":\"Undefined\"}` / \
-			 `{\"__Stub\":\"Resolved\",\"Value\":...}` back "
-				.to_string(),
-			"into `undefined` and a settled Promise.".to_string(),
-		]),
-		HydrateValue,
-		HydrateStub,
+	let Rendered = Hosted::Template::Apply(Template, &[
+		("__SOURCE__", Source),
+		("__ROWS__", &Rows_Text),
 	]);
 
 	super::super::Table::Validate("ChannelStubMap", &Rendered)

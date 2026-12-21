@@ -3,8 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read `product.json`,
-//!   render the one TypeScript identity module, copy the document to the five
-//!   `Destination` paths, and return whether any output changed.
+//!   render the one TypeScript identity module through the sibling
+//!   `ProductIdentity.ts` template compiled by `Compile::Template!`, copy the
+//!   document to the five `Destination` paths, and return whether any output
+//!   changed.
 //! - `MUST` read the one `product.json` through `Product::Read` (mechanism:
 //!   single reader call).
 //! - `MUST` write only when the bytes on disk differ from the produced bytes
@@ -38,6 +40,14 @@ use crate::{
 /// The provenance producer stamped on every identity file this generator
 /// writes.
 const Producer:&str = "Maintain Codegen Identity";
+
+/// Tracks the TypeScript template so cargo rebuilds when it changes.
+const _Template_Source:&str = include_str!("ProductIdentity.ts");
+
+/// Compiled `ProductIdentity.ts` template (Rest, build time).
+const Template:&str = Compile::Template!(
+	"Configuration/Source/Codegen/ProductIdentity.ts"
+);
 
 /// The typed identity constants a product document yields.
 #[derive(Debug, Clone)]
@@ -214,30 +224,18 @@ fn Optional(
 
 /// Render the typed constants from one resolved identity.
 fn Render(Identity:&Struct) -> Type<String> {
-	let Header:Vec<String> = [
-		"Single source of truth: Element/Sky/Public/product.json",
-		"",
-		"Every TypeScript consumer imports these constants instead of",
-		"hardcoding identity strings. Build-time consumer:",
-		"  - Wind's ResolveConfiguration.ts (runtime fetch from /product.json)",
-		"  - Output plugins that need to reference product identity",
-		"  - Cocoon's extension host init data",
-		"",
-	]
-	.iter()
-	.map(|Line| Hosted::TS::Comment(Line))
-	.collect();
-
-	let mut Blocks:Vec<String> = vec![Hosted::TS::Lines(&Header)];
+	let mut Blocks:Vec<String> = Vec::new();
 
 	let mut Push = |Comment:&str, Name:&str, Value:&str| {
-		Blocks.push(Hosted::TS::Doc(Comment));
-
-		Blocks.push(Hosted::TS::Export(&Hosted::TS::Const(
-			Name,
-			Some("string"),
-			&Hosted::TS::Quote(Value),
-		)));
+		Blocks.push(format!(
+			"{}\n\n{}",
+			Hosted::TS::Doc(Comment),
+			Hosted::TS::Export(&Hosted::TS::Const(
+				Name,
+				Some("string"),
+				&Hosted::TS::Quote(Value),
+			)),
+		));
 	};
 
 	Push(
@@ -329,24 +327,31 @@ fn Render(Identity:&Struct) -> Type<String> {
 	}
 
 	if let Some(Gallery) = &Identity.ExtensionsGallery {
-		Blocks.push(Hosted::TS::Doc("Extension gallery configuration"));
-
-		Blocks.push(Hosted::TS::Export(&Hosted::TS::Const(
-			"ProductExtensionsGallery",
-			None,
-			&Hosted::TS::As(&Pretty(Gallery)?, "const"),
-		)));
+		Blocks.push(format!(
+			"{}\n\n{}",
+			Hosted::TS::Doc("Extension gallery configuration"),
+			Hosted::TS::Export(&Hosted::TS::Const(
+				"ProductExtensionsGallery",
+				None,
+				&Hosted::TS::As(&Pretty(Gallery)?, "const"),
+			)),
+		));
 	}
 
-	Blocks.push(Hosted::TS::Doc("Complete product configuration object"));
+	Blocks.push(format!(
+		"{}\n\n{}",
+		Hosted::TS::Doc("Complete product configuration object"),
+		Hosted::TS::Export(&Hosted::TS::Const(
+			"ProductConfiguration",
+			None,
+			&Hosted::TS::As(&Pretty(&Identity.Configuration)?, "const"),
+		)),
+	));
 
-	Blocks.push(Hosted::TS::Export(&Hosted::TS::Const(
-		"ProductConfiguration",
-		None,
-		&Hosted::TS::As(&Pretty(&Identity.Configuration)?, "const"),
-	)));
+	let Constants_Text = Blocks.join("\n\n");
 
-	let Rendered = Hosted::TS::Document(&Blocks);
+	let Rendered =
+		Hosted::Template::Apply(Template, &[("__CONSTANTS__", &Constants_Text)]);
 
 	super::Table::Validate("Identity", &Rendered)
 }
