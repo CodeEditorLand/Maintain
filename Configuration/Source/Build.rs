@@ -29,6 +29,9 @@ pub mod Export;
 
 pub mod Infer;
 
+/// One real build per store.
+pub mod Lock;
+
 pub mod Substitute;
 
 pub mod Fallback;
