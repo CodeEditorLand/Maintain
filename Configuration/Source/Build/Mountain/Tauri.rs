@@ -241,14 +241,7 @@ pub(super) fn Configure_Tauri(
 		None => {},
 	}
 
-	let mut Serializer = serde_json::Serializer::with_formatter(
-		Vec::new(),
-		serde_json::ser::PrettyFormatter::with_indent(b"\t"),
-	);
-
-	Tauri.serialize(&mut Serializer)?;
-
-	let Rendered = String::from_utf8(Serializer.into_inner())?;
+	let Rendered = Tabular::JSON::Tabbed(&Tauri)?;
 
 	// R23/R24: make sure the embedded frontendDist carries the workbench tree
 	// before Mountain compiles, even when Sky's CopyVSCodeAssets did not run

@@ -50,18 +50,7 @@ pub fn Fn(File:&File::Struct) -> Type<bool> {
 
 /// Serialise a document with tab indentation and one trailing newline.
 fn Render(Data:&serde_json::Value) -> Type<String> {
-	let mut Out:Vec<u8> = Vec::new();
-
-	let Formatter = serde_json::ser::PrettyFormatter::with_indent(b"\t");
-
-	let mut Writer =
-		serde_json::Serializer::with_formatter(&mut Out, Formatter);
-
-	Data.serialize(&mut Writer)
-		.map_err(|Cause| Enum::Manifest(Cause.to_string()))?;
-
-	let mut Text = String::from_utf8(Out)
-		.map_err(|Cause| Enum::Manifest(Cause.to_string()))?;
+	let mut Text = Tabular::JSON::Tabbed(Data).map_err(Enum::Manifest)?;
 
 	Text.push('\n');
 

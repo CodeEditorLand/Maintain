@@ -22,6 +22,9 @@
 //!   mutex).
 //! - `MUST` size the rayon and tokio pools once from `Limit()` (mechanism:
 //!   `OnceLock`).
+//! - `MUST` give every rayon worker a 64 MiB stack (mechanism: `Stack`):
+//!   parsing a deeply nested source recurses past the 2 MiB default only when
+//!   the whole tree is walked on the pool.
 //! - `MUST` run sequentially when the rayon pool cannot be built (mechanism:
 //!   the `None` arm of `match Rayon()` in `Fn` and `Each`).
 //! - `MUST` return `Err(Enum::Refused)` when the tokio runtime is unavailable
@@ -340,13 +343,26 @@ fn Machine() -> usize {
 	}
 }
 
+/// The stack size every rayon worker gets.
+///
+/// A parser recursing over a deeply nested source can exhaust the 2 MiB
+/// default thread stack: measured on this tree, `syn` and `oxc_parser` each
+/// overflowed only when the whole tree was walked on the pool. A worker stack
+/// is virtual and committed lazily, so the larger reservation costs nothing
+/// until it is used.
+const Stack:usize = 64 * 1024 * 1024;
+
 /// The rayon pool, sized once from `Limit`.
 fn Rayon() -> Option<&'static rayon::ThreadPool> {
 	static Threads:OnceLock<Option<rayon::ThreadPool>> = OnceLock::new();
 
 	Threads
 		.get_or_init(|| {
-			rayon::ThreadPoolBuilder::new().num_threads(Limit()).build().ok()
+			rayon::ThreadPoolBuilder::new()
+				.num_threads(Limit())
+				.stack_size(Stack)
+				.build()
+				.ok()
 		})
 		.as_ref()
 }

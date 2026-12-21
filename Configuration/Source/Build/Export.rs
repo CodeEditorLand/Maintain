@@ -357,34 +357,12 @@ fn Package(Context:&Context) -> Result<Outcome, String> {
 }
 
 /// Whether a store error is the redb file-lock refusal.
-fn Locked(Cause:&str) -> bool {
-	Cause.contains("Database already open")
-		|| Cause.contains("Cannot acquire lock")
-		|| Cause.to_lowercase().contains("lock")
-}
+fn Locked(Cause:&str) -> bool { Tabular::Open::Locked(Cause) }
 
 /// Retry a store operation that fails only because another process holds the
-/// store lock, with bounded backoff (8 attempts).
+/// store lock, with bounded backoff.
 fn Retry<T>(Op:impl Fn() -> Result<T, String>) -> Result<T, String> {
-	let mut Attempt = 0usize;
-
-	let mut Delay = 100u64;
-
-	loop {
-		match Op() {
-			Ok(Value) => return Ok(Value),
-
-			Err(Cause) if Locked(&Cause) && Attempt < 12 => {
-				std::thread::sleep(std::time::Duration::from_millis(Delay));
-
-				Delay = (Delay * 2).min(4000);
-
-				Attempt += 1;
-			},
-
-			Err(Cause) => return Err(Cause),
-		}
-	}
+	Tabular::Open::Retry(Op)
 }
 
 /// Whether the store is absent or unseeded (no `Composition` rows yet).

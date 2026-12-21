@@ -55,11 +55,7 @@ fn Active(Regime:&str) -> bool {
 }
 
 /// Whether a store error is the redb file-lock refusal.
-fn Locked(Cause:&str) -> bool {
-	Cause.contains("Database already open")
-		|| Cause.contains("Cannot acquire lock")
-		|| Cause.to_lowercase().contains("lock")
-}
+fn Locked(Cause:&str) -> bool { Tabular::Open::Locked(Cause) }
 
 /// Apply the active placement rows; returns `(placed, touched)`.
 fn Apply(

@@ -29,34 +29,12 @@
 use std::path::Path;
 
 /// Whether a store error is the redb file-lock refusal.
-fn Locked(Cause:&str) -> bool {
-	Cause.contains("Database already open")
-		|| Cause.contains("Cannot acquire lock")
-		|| Cause.to_lowercase().contains("lock")
-}
+fn Locked(Cause:&str) -> bool { Tabular::Open::Locked(Cause) }
 
 /// Retry a store operation that fails only because another process holds the
-/// store lock, with bounded exponential backoff (12 attempts, ≈30 s total).
+/// store lock, with bounded exponential backoff.
 fn Retry<T>(Op:impl Fn() -> Result<T, String>) -> Result<T, String> {
-	let mut Delay = 100u64;
-
-	let mut Attempt = 0usize;
-
-	loop {
-		match Op() {
-			Ok(Value) => return Ok(Value),
-
-			Err(Cause) if Locked(&Cause) && Attempt < 12 => {
-				std::thread::sleep(std::time::Duration::from_millis(Delay));
-
-				Delay = (Delay * 2).min(4000);
-
-				Attempt += 1;
-			},
-
-			Err(Cause) => return Err(Cause),
-		}
-	}
+	Tabular::Open::Retry(Op)
 }
 
 /// Build Sky for one variant and publish its Pages artefact.

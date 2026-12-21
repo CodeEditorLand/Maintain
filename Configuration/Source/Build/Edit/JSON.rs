@@ -152,17 +152,10 @@ pub fn Fn(
 	// Write the file if any change was made.
 	match Modified {
 		true => {
-			let mut Buffer = Vec::new();
+			let Text = Tabular::JSON::Tabbed(&Parsed)
+				.map_err(|Cause| Enum::IO(std::io::Error::other(Cause)))?;
 
-			let Formatter =
-				serde_json::ser::PrettyFormatter::with_indent(b"\t");
-
-			let mut Serializer =
-				serde_json::Serializer::with_formatter(&mut Buffer, Formatter);
-
-			Parsed.serialize(&mut Serializer)?;
-
-			fs::write(File, String::from_utf8(Buffer)?)?;
+			fs::write(File, Text)?;
 
 			Report::Detail(
 				Word::Changed,

@@ -254,23 +254,11 @@ pub fn Fn(
 	// Tab-indented, matching the JSON this tree already writes: Mountain's
 	// `build.rs` uses the same formatter for `tauri.conf.json`, so a plan file
 	// and a build file read alike.
-	let mut Serializer = serde_json::Serializer::with_formatter(
-		Vec::new(),
-		serde_json::ser::PrettyFormatter::with_indent(b"\t"),
-	);
-
-	Projection.serialize(&mut Serializer).map_err(|Error| {
+	let mut Text = Tabular::JSON::Tabbed(&Projection).map_err(|Error| {
 		crate::Runtime::Error::Enum::Refused(format!(
 			"Derive: cannot serialise the projection: {Error}"
 		))
 	})?;
-
-	let mut Text =
-		String::from_utf8(Serializer.into_inner()).map_err(|Error| {
-			crate::Runtime::Error::Enum::Refused(format!(
-				"Derive: cannot encode the projection: {Error}"
-			))
-		})?;
 
 	// `.editorconfig` requires a final newline and serde writes none, so the
 	// plan file states the requirement instead of inheriting whatever the

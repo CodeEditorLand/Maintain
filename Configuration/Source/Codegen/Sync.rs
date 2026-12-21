@@ -1059,19 +1059,8 @@ fn RenderRegistry(Found:&[Handler]) -> Type<String> {
 		Total:Found.len(),
 	};
 
-	let mut Out:Vec<u8> = Vec::new();
-
-	let Formatter = serde_json::ser::PrettyFormatter::with_indent(b"\t");
-
-	let mut Writer =
-		serde_json::Serializer::with_formatter(&mut Out, Formatter);
-
-	Document
-		.serialize(&mut Writer)
-		.map_err(|Cause| Enum::Manifest(Cause.to_string()))?;
-
-	let Text = String::from_utf8(Out)
-		.map_err(|Cause| Enum::Manifest(Cause.to_string()))?;
+	let Text = Tabular::JSON::Tabbed(&Document)
+		.map_err(|Cause| Enum::Manifest(Cause))?;
 
 	let mut Builder = Hosted::Text::Builder::New();
 
@@ -1118,19 +1107,8 @@ fn RenderChannels(Found:&[Channel]) -> Type<String> {
 		Hosted::TS::Field("ListenedFromSky", "boolean", false),
 	]);
 
-	let mut Bytes:Vec<u8> = Vec::new();
-
-	let Formatter = serde_json::ser::PrettyFormatter::with_indent(b"	");
-
-	let mut Writer =
-		serde_json::Serializer::with_formatter(&mut Bytes, Formatter);
-
-	Found
-		.serialize(&mut Writer)
-		.map_err(|Cause| Enum::Manifest(Cause.to_string()))?;
-
-	let Text = String::from_utf8(Bytes)
-		.map_err(|Cause| Enum::Manifest(Cause.to_string()))?;
+	let Text =
+		Tabular::JSON::Tabbed(Found).map_err(|Cause| Enum::Manifest(Cause))?;
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
 		"SkyChannels",
