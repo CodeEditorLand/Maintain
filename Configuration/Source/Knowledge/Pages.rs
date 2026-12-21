@@ -36,7 +36,7 @@ fn Locked(Cause:&str) -> bool {
 }
 
 /// Retry a store operation that fails only because another process holds the
-/// store lock, with bounded exponential backoff (8 attempts, ≈15 s total).
+/// store lock, with bounded exponential backoff (12 attempts, ≈30 s total).
 fn Retry<T>(Op:impl Fn() -> Result<T, String>) -> Result<T, String> {
 	let mut Delay = 100u64;
 
@@ -46,10 +46,10 @@ fn Retry<T>(Op:impl Fn() -> Result<T, String>) -> Result<T, String> {
 		match Op() {
 			Ok(Value) => return Ok(Value),
 
-			Err(Cause) if Locked(&Cause) && Attempt < 8 => {
+			Err(Cause) if Locked(&Cause) && Attempt < 12 => {
 				std::thread::sleep(std::time::Duration::from_millis(Delay));
 
-				Delay = (Delay * 2).min(2000);
+				Delay = (Delay * 2).min(4000);
 
 				Attempt += 1;
 			},
@@ -89,7 +89,23 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 
 	let Need = Store::Poll::Need { From:"Rest", Kind:"Tree", Variant:"" };
 
-	let Readiness = Retry(|| Store::Poll::Fn(Store, &[Need.clone()]))?;
+	let mut Readiness = Retry(|| Store::Poll::Fn(Store, &[Need.clone()]))?;
+
+	// A nested `rest` prepublishOnly in the same turbo run recompiles the Rest
+	// tree after `Rest Server` published it, so the recorded digest can lag the
+	// bytes on disk. Refresh the publication record from the recorded address
+	// (recomputing the digest over the current tree) and re-poll before
+	// refusing; a tree that is genuinely absent or invalid still refuses.
+	if !Readiness.Ready && !One.At.is_empty() {
+		let Refreshed = Retry(|| {
+			Store::Publish::Fn(Store, "Rest", "Tree", &One.At, &One.Variant)
+				.map(|_| ())
+		});
+
+		if Refreshed.is_ok() {
+			Readiness = Retry(|| Store::Poll::Fn(Store, &[Need.clone()]))?;
+		}
+	}
 
 	M!(Guard(
 		Readiness.Ready,

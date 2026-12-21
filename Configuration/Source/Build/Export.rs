@@ -316,18 +316,20 @@ fn Locked(Cause:&str) -> bool {
 /// Retry a store operation that fails only because another process holds the
 /// store lock, with bounded backoff (8 attempts).
 fn Retry<T>(Op:impl Fn() -> Result<T, String>) -> Result<T, String> {
-	let mut Attempt = 0;
+	let mut Attempt = 0usize;
+
+	let mut Delay = 100u64;
 
 	loop {
 		match Op() {
 			Ok(Value) => return Ok(Value),
 
-			Err(Cause) if Locked(&Cause) && Attempt < 8 => {
-				Attempt += 1;
+			Err(Cause) if Locked(&Cause) && Attempt < 12 => {
+				std::thread::sleep(std::time::Duration::from_millis(Delay));
 
-				std::thread::sleep(std::time::Duration::from_millis(
-					50 * Attempt as u64,
-				));
+				Delay = (Delay * 2).min(4000);
+
+				Attempt += 1;
 			},
 
 			Err(Cause) => return Err(Cause),
