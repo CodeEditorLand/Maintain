@@ -123,7 +123,9 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 /// Find one selected symbol in the parsed fact rows.
 fn Find<'a>(
 	Parsed:&'a [Row],
+
 	Symbol:&str,
+
 	At:&Path,
 ) -> Result<&'a Row, String> {
 	Parsed.iter().find(|Each| Each.Name == Symbol).ok_or_else(|| {
