@@ -11,12 +11,14 @@
 //!   `Element/Sky/Target/Static/Application/{vs,extensions,extensions.manifest.
 //!   json,node_modules.asar,product.json}` and `Sky/Target/Static/node_modules`
 //!   (the `importAMDNodeModule` root: `_VSCODE_FILE_ROOT` +
-//!   `vs/../../node_modules`) exist as links (symlinks on Unix) to the Rest
-//!   tree before Mountain compiles, so the embedded `frontendDist`
+//!   `vs/../../node_modules`) exist as real files copied from the Rest tree
+//!   before Mountain compiles, so the embedded `frontendDist`
 //!   (`../Sky/Target`) serves `/Static/Application/*` and
-//!   `/Static/node_modules/*` instead of falling back to `index.html`. Skips
-//!   when `Sky/Target` does not exist; refuses when the Rest tree is missing
-//!   `out/vs` (names the Rest server producer).
+//!   `/Static/node_modules/*` instead of falling back to `index.html`. No
+//!   symlinks: the bundle is self-contained and a link into another Element's
+//!   `Target` would dangle when that tree is cleaned. Skips when `Sky/Target`
+//!   does not exist; refuses when the Rest tree is missing `out/vs` (names the
+//!   Rest server producer).
 //! - `Ensure_Extensions_Manifest()`: panics when no Tauri `Host_Entry` places
 //!   `extensions.manifest.json` or when that file is missing.
 //! - `MUST` leave the build-variant shape (`build.frontendDist`,
@@ -188,7 +190,7 @@ fn Materialize_Static_Application() -> Result<(), Box<dyn std::error::Error>> {
 			}
 		}
 
-		Link_Or_Copy(&std::fs::canonicalize(Source)?, &Dest)?;
+		Copy_Or_Replace(&std::fs::canonicalize(Source)?, &Dest)?;
 	}
 
 	// The workbench's `importAMDNodeModule` resolves `vs/../../node_modules` or
@@ -230,7 +232,7 @@ fn Materialize_Static_Application() -> Result<(), Box<dyn std::error::Error>> {
 			}
 		}
 
-		Link_Or_Copy(&std::fs::canonicalize(Source)?, &Dest)?;
+		Copy_Or_Replace(&std::fs::canonicalize(Source)?, &Dest)?;
 	}
 
 	// Worker runtime under the frontend root: the page loads `/Worker.js`,
@@ -260,50 +262,65 @@ fn Materialize_Static_Application() -> Result<(), Box<dyn std::error::Error>> {
 			}
 		}
 
-		Link_Or_Copy(&std::fs::canonicalize(Source)?, &Dest)?;
+		Copy_Or_Replace(&std::fs::canonicalize(Source)?, &Dest)?;
 	}
 
 	Ok(())
 }
 
-/// Links `Dest` to `Source`; copies on platforms without unprivileged symlinks.
-#[cfg(unix)]
-fn Link_Or_Copy(
+/// Copies `Source` to `Dest` as real files; never creates a symlink.
+///
+/// A symlink into another Element's `Target` is not a bundle: it dangles as
+/// soon as that tree is cleaned, and a `.app` that leaves the repo cannot
+/// resolve it. The copy is incremental - a file whose destination already has
+/// the same size and mtime is left alone - so a rebuild does not rewrite an
+/// unchanged tree.
+fn Copy_Or_Replace(
 	Source:&std::path::Path,
 
 	Dest:&std::path::Path,
 ) -> std::io::Result<()> {
-	std::os::unix::fs::symlink(Source, Dest)
-}
+	let Metadata = std::fs::symlink_metadata(Source)?;
 
-/// Windows symlinks need privileges; copy the tree instead.
-#[cfg(not(unix))]
-fn Link_Or_Copy(
-	Source:&std::path::Path,
-
-	Dest:&std::path::Path,
-) -> std::io::Result<()> {
-	fn Copy_Tree(
-		From:&std::path::Path,
-
-		To:&std::path::Path,
-	) -> std::io::Result<()> {
-		if From.is_dir() {
-			std::fs::create_dir_all(To)?;
-
-			for Entry in std::fs::read_dir(From)? {
-				let Entry = Entry?;
-
-				Copy_Tree(&Entry.path(), &To.join(Entry.file_name()))?;
-			}
-
-			Ok(())
-		} else {
-			std::fs::copy(From, To).map(|_| ())
+	// A stale symlink at the destination is removed first: `create_dir_all`
+	// and `copy` would otherwise follow it and write through to its target.
+	if let Ok(Existing) = std::fs::symlink_metadata(Dest) {
+		if Existing.file_type().is_symlink() {
+			std::fs::remove_file(Dest)?;
 		}
 	}
 
-	Copy_Tree(Source, Dest)
+	if Metadata.is_dir() {
+		std::fs::create_dir_all(Dest)?;
+
+		for Entry in std::fs::read_dir(Source)? {
+			let Entry = Entry?;
+
+			Copy_Or_Replace(&Entry.path(), &Dest.join(Entry.file_name()))?;
+		}
+
+		return Ok(());
+	}
+
+	// A destination that exists as a directory (a stale layout) is replaced,
+	// not merged into.
+	if let Ok(Existing) = std::fs::symlink_metadata(Dest) {
+		if Existing.is_dir() && !Existing.file_type().is_symlink() {
+			std::fs::remove_dir_all(Dest)?;
+		}
+	}
+
+	if let (Ok(Src), Ok(Dst)) =
+		(std::fs::metadata(Source), std::fs::metadata(Dest))
+	{
+		if Src.len() == Dst.len()
+			&& Src.modified().ok() == Dst.modified().ok()
+		{
+			return Ok(());
+		}
+	}
+
+	std::fs::copy(Source, Dest).map(|_| ())
 }
 
 /// Refuse a missing `extensions.manifest.json` before `tauri_build::build()`
