@@ -285,9 +285,23 @@ fn Package(Context:&Context) -> Result<Outcome, String> {
 				false => "debug",
 			};
 
-			Context.Root.join(format!(
+			let Crate = Context.Root.join(format!(
 				"Element/Mountain/Target/{Tier}/bundle/macos/Mountain.app"
-			))
+			));
+
+			let Workspace = Context.Root.join(format!(
+				"Target/{Tier}/bundle/macos/Mountain.app"
+			));
+
+			// `Mountain` is a member of the Land Cargo workspace, so a
+			// workspace `tauri build` writes the bundle under `Land/Target`;
+			// a standalone crate build writes under `Element/Mountain/Target`.
+			// Accept whichever exists.
+			match Crate.exists() {
+				true => Crate,
+
+				false => Workspace,
+			}
 		},
 	};
 
