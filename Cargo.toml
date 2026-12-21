@@ -1,224 +1,117 @@
+# Maintain - the Land maintenance library.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+build = "Configuration/Build.rs"
+default-run = "Maintain"
+description = "Maintain 💪🏻 - The Land maintenance library: build, knowledge, repository and documentation verbs."
+documentation = "https://Documentation.Maintain.Editor.Land"
+edition.workspace = true
+homepage = "https://Maintain.Editor.Land"
+license.workspace = true
+name = "Maintain"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[package.metadata.docs.rs]
+all-features = true
+cargo-args = ["-Zunstable-options", "-Zrustdoc-scrape-examples"]
+default-target = "x86_64-unknown-linux-gnu"
+targets = [
+	"x86_64-unknown-linux-gnu",
+	"x86_64-apple-darwin",
+	"aarch64-apple-darwin",
+]
+
+[lints]
+workspace = true
+
+[lib]
+path = "Configuration/Source/Library.rs"
+
 [[bin]]
 name = "Maintain"
 path = "Configuration/Source/Main.rs"
 
-[[test]]
-name = "Oracle"
-path = "Test/Oracle.rs"
-
-[[test]]
-name = "Static"
-path = "Test/Static.rs"
-
-[[test]]
-name = "Repository"
-path = "Test/Repository/Save.rs"
-
-[[test]]
-name = "Rebase"
-path = "Test/Repository/Rebase.rs"
-
-[[test]]
-name = "Absorb"
-path = "Test/Repository/Absorb.rs"
-
-[[test]]
-name = "Derivation"
-path = "Test/Identity/Derivation.rs"
-
-[[test]]
-name = "Assembly"
-path = "Test/Assembly.rs"
-
-[[test]]
-name = "Report"
-path = "Test/Report.rs"
-
-[[test]]
-name = "Census"
-path = "Test/Census.rs"
-
-[[test]]
-name = "Gate"
-path = "Test/Gate.rs"
-
-[[test]]
-name = "Boundary"
-path = "Test/Boundary.rs"
-
-[[test]]
-name = "Variant"
-path = "Test/Build/Variant.rs"
-
-[[test]]
-name = "Route"
-path = "Test/Build/Route.rs"
-
-[[test]]
-name = "Capture"
-path = "Test/Identity/Capture.rs"
-
-[[test]]
-name = "Contract"
-path = "Test/Identity/Contract.rs"
-
-[[test]]
-name = "Documentation"
-path = "Test/Documentation/Documentation.rs"
-
-[[test]]
-name = "Query"
-path = "Test/Identity/Query.rs"
-required-features = ["Query"]
-
-[[test]]
-name = "Knowledge"
-path = "Test/Knowledge/RoundTrip.rs"
-
-[[test]]
-name = "Extraction"
-path = "Test/Knowledge/Extraction.rs"
-
-[[test]]
-name = "Track"
-path = "Test/Knowledge/Track.rs"
-
-[[test]]
-name = "Command"
-path = "Test/Knowledge/Command.rs"
-
-[[test]]
-name = "Channel"
-path = "Test/Knowledge/Channel.rs"
-
-[[test]]
-name = "Reconcile"
-path = "Test/Knowledge/Reconcile.rs"
-
-[[test]]
-name = "Registration"
-path = "Test/Knowledge/Registration.rs"
-
-[[test]]
-name = "Runtime"
-path = "Test/Knowledge/Runtime.rs"
-
-[[test]]
-name = "Diff"
-path = "Test/Knowledge/Diff.rs"
-
-[[test]]
-name = "Generated"
-path = "Test/Format/Generated.rs"
-
-[[test]]
-name = "Export"
-path = "Test/Export.rs"
-
-[[test]]
-name = "Infer"
-path = "Test/Infer.rs"
-
-[[test]]
-name = "Substitute"
-path = "Test/Substitute.rs"
-
-[build-dependencies]
-Compositional = { workspace = true }
-Identity = { workspace = true }
-Lexeme = { workspace = true }
-
-toml = { workspace = true }
+[features]
+Query = ["dep:salsa", "dep:Intake"]
 
 [dependencies]
-Lexeme = { workspace = true }
-Connective = { workspace = true }
-Compositional = { workspace = true }
-Operational = { workspace = true }
-Constructive = { workspace = true }
-Lower = { workspace = true }
-Identity = { workspace = true }
-Projective = { workspace = true }
-Tabular = { workspace = true }
-
-Factory = { workspace = true }
+# --- Workspace crates ---
 Composite = { workspace = true }
+Compositional = { workspace = true }
+Connective = { workspace = true }
+# The shared Console capability: telemetry pipe below every Element; only the
+# Console flips it on live.
+Console = { workspace = true }
+Constructive = { workspace = true }
+# The single-use inliner as a library: any emitter calls it on its own output.
+Eliminate = { workspace = true }
+# One record vocabulary below the Elements: Maintain, Factory reports and dev
+# telemetry share the same tab grammar.
+Evidential = { workspace = true }
+Factory = { workspace = true }
+# Maintain's own proc macros: the closed Console command grammar and the Element
+# template registry. One consumer, so they live with Maintain.
+Grammar = { workspace = true }
+# The canonical builders for text, lines, markdown, JSON, hex and Rust/TS
+# emission: every output is composed through this crate, never by hand.
+Hosted = { workspace = true }
+Identity = { workspace = true }
+# The typed construction exchange between an Element build and Maintain: the
+# request, reply and record shapes `Query::Exchange` reads and writes.
+Intake = { workspace = true, optional = true }
+Lexeme = { workspace = true }
+Lower = { workspace = true }
+Operational = { workspace = true }
+Projective = { workspace = true }
 Pulse = { workspace = true }
-
-clap = { workspace = true }
-colored = { workspace = true }
-topcoat = { workspace = true, default-features = false, features = ["view"] }
-crossbeam-deque = { workspace = true }
-crossbeam-queue = { workspace = true }
-chrono = { workspace = true }
-git2 = { workspace = true }
-globset = { workspace = true }
-json5 = { workspace = true }
-mimalloc = { workspace = true }
-
-oxc_allocator = { workspace = true }
-oxc_ast_visit = { workspace = true }
-oxc_semantic = { workspace = true }
-oxc_ast = { workspace = true }
-oxc_codegen = { workspace = true }
-oxc_parser = { workspace = true }
-oxc_span = { workspace = true }
-
-tsrs_ast = { workspace = true }
-tsrs_contentmapper = { workspace = true }
-tsrs_core = { workspace = true }
-tsrs_diagnostics = { workspace = true }
-tsrs_execute = { workspace = true }
-tsrs_scanner = { workspace = true }
-tsrs_vfs = { workspace = true }
-
+# The store's schema. Maintain keeps the verbs; the table names live below every
+# Element so an Element can poll the same tables.
+Store = { workspace = true, features = ["Console", "Query"] }
+Syntactic = { workspace = true }
+Tabular = { workspace = true }
 # The shared parser. Maintain is a consumer, not an owner: the capability lives
 # below the Elements so every one of them can reach it.
 syntax = { workspace = true }
 
-# The single-use inliner as a library: any emitter calls it on its own output.
-Eliminate = { workspace = true }
-
-Syntactic = { workspace = true }
-
-# The typed construction exchange between an Element build and Maintain: the
-# request, reply and record shapes `Query::Exchange` reads and writes.
-Intake = { workspace = true, optional = true }
-
-# The store's schema. Maintain keeps the verbs; the table names live below every
-# Element so an Element can poll the same tables.
-Store = { workspace = true, features = ["Console", "Query"] }
-
-# Maintain's own proc macros: the closed Console command grammar and the Element
-# template registry. One consumer, so they live with Maintain.
-Grammar = { workspace = true }
-
-# One record vocabulary below the Elements: Maintain, Factory reports and dev
-# telemetry share the same tab grammar.
-Evidential = { workspace = true }
-
-# The canonical builders for text, lines, markdown, JSON, hex and Rust/TS
-# emission: every output is composed through this crate, never by hand.
-Hosted = { workspace = true }
-
-# The shared Console capability: telemetry pipe below every Element; only the
-# Console flips it on live.
-Console = { workspace = true }
+# --- External crates ---
+bbtree = { workspace = true }
+chrono = { workspace = true }
+clap = { workspace = true }
+colored = { workspace = true }
+crossbeam-deque = { workspace = true }
+crossbeam-queue = { workspace = true }
+git2 = { workspace = true }
+globset = { workspace = true }
+hex = { workspace = true }
+json5 = { workspace = true }
+mimalloc = { workspace = true }
+oxc_allocator = { workspace = true }
+oxc_ast = { workspace = true }
+oxc_ast_visit = { workspace = true }
+oxc_codegen = { workspace = true }
+oxc_parser = { workspace = true }
+oxc_semantic = { workspace = true }
+oxc_span = { workspace = true }
 plist = { workspace = true }
 prettyplease = { workspace = true }
 proc-macro2 = { workspace = true }
 prun = { workspace = true, features = ["Ignore"] }
 quote = { workspace = true }
-walkdir = { workspace = true }
-hex = { workspace = true }
-bbtree = { workspace = true }
 rayon = { workspace = true }
 redb = { workspace = true }
 regex = { workspace = true }
+salsa = { workspace = true, optional = true }
 schemars = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
-salsa = { workspace = true, optional = true }
 sha2 = { workspace = true }
 syn = { workspace = true, features = [
 	"full",
@@ -230,39 +123,143 @@ thiserror = { workspace = true }
 tokio = { workspace = true }
 toml = { workspace = true }
 toml_edit = { workspace = true }
+topcoat = { workspace = true, default-features = false, features = ["view"] }
+tsrs_ast = { workspace = true }
+tsrs_contentmapper = { workspace = true }
+tsrs_core = { workspace = true }
+tsrs_diagnostics = { workspace = true }
+tsrs_execute = { workspace = true }
+tsrs_scanner = { workspace = true }
+tsrs_vfs = { workspace = true }
+walkdir = { workspace = true }
 
-[features]
-Query = ["dep:salsa", "dep:Intake"]
+[build-dependencies]
+# --- Workspace crates ---
+Compositional = { workspace = true }
+Identity = { workspace = true }
+Lexeme = { workspace = true }
 
-[lib]
-path = "Configuration/Source/Library.rs"
+# --- External crates ---
+toml = { workspace = true }
 
-[lints]
-workspace = true
+# Tests live under Test/ (not Cargo's default tests/), so each target is declared here.
+[[test]]
+name = "Absorb"
+path = "Test/Repository/Absorb.rs"
 
-[package]
-build = "Configuration/Build.rs"
-autobenches = false
-autobins = false
-autoexamples = false
-autotests = false
-default-run = "Maintain"
-description = "Maintain 💪🏻"
-documentation = "https://Documentation.Maintain.Editor.Land"
-edition = "2024"
-homepage = "https://Maintain.Editor.Land"
-license-file = "LICENSE"
-name = "Maintain"
-publish = false
-repository = "https://github.com/CodeEditorLand/Maintain"
-version = "0.0.1"
+[[test]]
+name = "Assembly"
+path = "Test/Assembly.rs"
 
-[package.metadata.docs.rs]
-cargo-args = ["-Zunstable-options", "-Zrustdoc-scrape-examples"]
-all-features = true
-default-target = "x86_64-unknown-linux-gnu"
-targets = [
-	"x86_64-unknown-linux-gnu",
-	"x86_64-apple-darwin",
-	"aarch64-apple-darwin",
-]
+[[test]]
+name = "Boundary"
+path = "Test/Boundary.rs"
+
+[[test]]
+name = "Capture"
+path = "Test/Identity/Capture.rs"
+
+[[test]]
+name = "Census"
+path = "Test/Census.rs"
+
+[[test]]
+name = "Channel"
+path = "Test/Knowledge/Channel.rs"
+
+[[test]]
+name = "Command"
+path = "Test/Knowledge/Command.rs"
+
+[[test]]
+name = "Contract"
+path = "Test/Identity/Contract.rs"
+
+[[test]]
+name = "Derivation"
+path = "Test/Identity/Derivation.rs"
+
+[[test]]
+name = "Diff"
+path = "Test/Knowledge/Diff.rs"
+
+[[test]]
+name = "Documentation"
+path = "Test/Documentation/Documentation.rs"
+
+[[test]]
+name = "Export"
+path = "Test/Export.rs"
+
+[[test]]
+name = "Extraction"
+path = "Test/Knowledge/Extraction.rs"
+
+[[test]]
+name = "Gate"
+path = "Test/Gate.rs"
+
+[[test]]
+name = "Generated"
+path = "Test/Format/Generated.rs"
+
+[[test]]
+name = "Infer"
+path = "Test/Infer.rs"
+
+[[test]]
+name = "Knowledge"
+path = "Test/Knowledge/RoundTrip.rs"
+
+[[test]]
+name = "Oracle"
+path = "Test/Oracle.rs"
+
+[[test]]
+name = "Query"
+path = "Test/Identity/Query.rs"
+required-features = ["Query"]
+
+[[test]]
+name = "Rebase"
+path = "Test/Repository/Rebase.rs"
+
+[[test]]
+name = "Reconcile"
+path = "Test/Knowledge/Reconcile.rs"
+
+[[test]]
+name = "Registration"
+path = "Test/Knowledge/Registration.rs"
+
+[[test]]
+name = "Report"
+path = "Test/Report.rs"
+
+[[test]]
+name = "Repository"
+path = "Test/Repository/Save.rs"
+
+[[test]]
+name = "Route"
+path = "Test/Build/Route.rs"
+
+[[test]]
+name = "Runtime"
+path = "Test/Knowledge/Runtime.rs"
+
+[[test]]
+name = "Static"
+path = "Test/Static.rs"
+
+[[test]]
+name = "Substitute"
+path = "Test/Substitute.rs"
+
+[[test]]
+name = "Track"
+path = "Test/Knowledge/Track.rs"
+
+[[test]]
+name = "Variant"
+path = "Test/Build/Variant.rs"

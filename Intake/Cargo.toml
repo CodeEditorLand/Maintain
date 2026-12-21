@@ -1,14 +1,19 @@
-[lints]
-workspace = true
+# Intake - the typed construction exchange between an Element build and Maintain.
 
 [package]
+authors.workspace = true
 build = "Configuration/Build.rs"
+description = "Intake 📥 - The typed construction exchange between an Element build and Maintain."
+edition.workspace = true
+license.workspace = true
 name = "Intake"
-version = "0.0.1"
-edition = "2024"
-license-file = "../LICENSE"
-description = "Typed construction exchange between an Element build and Maintain"
-repository = "https://github.com/CodeEditorLand/Maintain.git"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
 
 [lib]
 name = "Intake"
@@ -19,15 +24,17 @@ name = "Feature"
 path = "Configuration/Source/Bin/Feature.rs"
 
 [dependencies]
-Connective = { workspace = true }
+# --- Workspace crates ---
 Compositional = { workspace = true }
+Connective = { workspace = true }
 Hosted = { workspace = true }
 
+# --- External crates ---
 clap = { workspace = true }
+hex = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
 sha2 = { workspace = true }
-hex = { workspace = true }
 
 [build-dependencies]
 Identity = { workspace = true }

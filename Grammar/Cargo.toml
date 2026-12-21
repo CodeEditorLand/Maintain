@@ -1,10 +1,18 @@
-[lints]
-workspace = true
+# Grammar - Maintain's own proc macros.
 
 [package]
+authors.workspace = true
+description = "Grammar 🔣 - Maintain's own proc macros: the closed Console command grammar and Element template registry."
+edition.workspace = true
+license.workspace = true
 name = "Grammar"
-version = "0.0.1"
-edition = "2021"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
 
 [lib]
 name = "Grammar"
@@ -12,6 +20,7 @@ path = "Source/Library.rs"
 proc-macro = true
 
 [dependencies]
+# --- External crates ---
 proc-macro2 = { workspace = true }
 quote = { workspace = true }
 syn = { workspace = true }
