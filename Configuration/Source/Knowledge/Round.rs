@@ -131,15 +131,17 @@ pub fn Fn(Store:&Path, Facts:Option<&Path>) -> Result<Outcome, String> {
 	});
 
 	match Result {
-		Ok((Settled, Pass)) => Ok(Outcome {
-			Converged:true,
+		Ok((Settled, Pass)) => {
+			Ok(Outcome {
+				Converged:true,
 
-			Oscillated:false,
+				Oscillated:false,
 
-			Rounds:Pass as u64,
+				Rounds:Pass as u64,
 
-			State:Settled,
-		}),
+				State:Settled,
+			})
+		},
 
 		Err(Kernel::Fix::Fix_Error::Step(Why)) => Err(Why),
 

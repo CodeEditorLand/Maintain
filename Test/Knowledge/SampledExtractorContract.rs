@@ -6,13 +6,13 @@
 //!   every product `.ts`/`.tsx` file under
 //!   `Dependency/Microsoft/Dependency/Editor/src` that mentions a construct,
 //!   stratified by construct kind (`registerCommand`, `services.set` /
-//!   `registerSingleton`), sorted by relative path and sampled every
-//!   `len / 5`-th file (deterministic).
-//! - Expected values stay independent of the extractor: a simple lexical
-//!   reader (first quoted literal after the callee) supplies the expected
-//!   command ids; oracle-free invariants hold - every recognized command id
-//!   appears in the sampled file text, `Receipt.Candidate == Recognized +
-//!   Unsupported`, and `Candidate <=` the simple call-site count.
+//!   `registerSingleton`), sorted by relative path and sampled every `len /
+//!   5`-th file (deterministic).
+//! - Expected values stay independent of the extractor: a simple lexical reader
+//!   (first quoted literal after the callee) supplies the expected command ids;
+//!   oracle-free invariants hold - every recognized command id appears in the
+//!   sampled file text, `Receipt.Candidate == Recognized + Unsupported`, and
+//!   `Candidate <=` the simple call-site count.
 //! - Reports per-kind coverage (sites in corpus vs recognized vs unsupported)
 //!   and writes the manifest to `Target/ExtractorSample.json`.
 //!
@@ -50,9 +50,7 @@ use Maintain::Derive::{
 };
 
 /// The crate root (`Element/Maintain`).
-fn Root() -> PathBuf {
-	PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-}
+fn Root() -> PathBuf { PathBuf::from(env!("CARGO_MANIFEST_DIR")) }
 
 /// The Land root (`../..` from the crate root).
 fn LandRoot() -> PathBuf {
@@ -86,7 +84,8 @@ fn IsTest(Relative:&str) -> bool {
 		|| Name.ends_with(".test.mts")
 }
 
-/// Every product `.ts`/`.tsx` file mentioning `Needle`, sorted by relative path.
+/// Every product `.ts`/`.tsx` file mentioning `Needle`, sorted by relative
+/// path.
 fn Files(Needle:&str) -> Vec<(PathBuf, String)> {
 	let Source = Upstream();
 
@@ -255,8 +254,8 @@ fn Command_RegisterCommand_Sampled() {
 		Recognized_Total += Ids.len();
 
 		Rows.push(serde_json::json!({
-			"File":Relative,
 			"Corpus":Oracle.len(),
+			"File":Relative,
 			"Recognized":Ids.len(),
 		}));
 	}
@@ -271,13 +270,13 @@ fn Command_RegisterCommand_Sampled() {
 	);
 
 	Manifest(&serde_json::json!({
-		"Kind":"registerCommand",
-		"Files":Corpus.len(),
-		"Sampled":Picked.len(),
 		"Corpus":Corpus_Total,
+		"Files":Corpus.len(),
+		"Kind":"registerCommand",
 		"Recognized":Recognized_Total,
-		"Unsupported":Unsupported,
 		"Rows":Rows,
+		"Sampled":Picked.len(),
+		"Unsupported":Unsupported,
 	}));
 }
 
@@ -331,9 +330,9 @@ fn Registration_Sampled_Invariants() {
 		Recognized_Total += Receipt.Recognized as usize;
 
 		Rows.push(serde_json::json!({
-			"File":Relative,
 			"Calls":Calls,
 			"Candidate":Receipt.Candidate,
+			"File":Relative,
 			"Recognized":Receipt.Recognized,
 			"Unsupported":Receipt.Unsupported,
 		}));
@@ -350,13 +349,13 @@ fn Registration_Sampled_Invariants() {
 	);
 
 	Manifest(&serde_json::json!({
-		"Kind":"services.set",
-		"Files":Corpus.len(),
-		"Sampled":Picked.len(),
-		"Corpus":Corpus_Total,
 		"Candidate":Candidate_Total,
+		"Corpus":Corpus_Total,
+		"Files":Corpus.len(),
+		"Kind":"services.set",
 		"Recognized":Recognized_Total,
-		"Unsupported":Unsupported,
 		"Rows":Rows,
+		"Sampled":Picked.len(),
+		"Unsupported":Unsupported,
 	}));
 }

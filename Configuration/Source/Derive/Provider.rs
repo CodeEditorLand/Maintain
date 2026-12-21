@@ -43,8 +43,8 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<Store::Provider::Type>, String> {
 	let Text = std::fs::read_to_string(&At)
 		.map_err(|Why| format!("{}: {Why}", At.display()))?;
 
-	let (_, _, _, Swallows) = RouteTable::Fn(&Text, Source)
-		.map_err(|Each| Each.join("; "))?;
+	let (_, _, _, Swallows) =
+		RouteTable::Fn(&Text, Source).map_err(|Each| Each.join("; "))?;
 
 	let mut Out:Vec<Store::Provider::Type> = Vec::with_capacity(Swallows.len());
 

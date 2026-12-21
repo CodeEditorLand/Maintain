@@ -325,62 +325,92 @@ pub fn Poisons() -> &'static [Poison] {
 	&[
 		Poison {
 			Name:"tamper-store-row",
+
 			Kind:"semantic",
+
 			Expect:"detected",
+
 			Apply:Poison_Tamper_Row,
 		},
 		Poison {
 			Name:"empty-channel-id",
+
 			Kind:"semantic",
+
 			Expect:"refused",
+
 			Apply:Poison_Empty_Channel_ID,
 		},
 		Poison {
 			Name:"digest-mismatch",
+
 			Kind:"semantic",
+
 			Expect:"detected",
+
 			Apply:Poison_Digest_Mismatch,
 		},
 		Poison {
 			Name:"missing-module",
+
 			Kind:"semantic",
+
 			Expect:"detected",
+
 			Apply:Poison_Missing_Module,
 		},
 		Poison {
 			Name:"line-past-end",
+
 			Kind:"semantic",
+
 			Expect:"detected",
+
 			Apply:Poison_Line_Past_End,
 		},
 		Poison {
 			Name:"test-path-row",
+
 			Kind:"semantic",
+
 			Expect:"detected",
+
 			Apply:Poison_Test_Path,
 		},
 		Poison {
 			Name:"duplicate-row",
+
 			Kind:"semantic",
+
 			Expect:"refused",
+
 			Apply:Poison_Duplicate_Row,
 		},
 		Poison {
 			Name:"truncated-store",
+
 			Kind:"semantic",
+
 			Expect:"detected",
+
 			Apply:Poison_Truncated_Store,
 		},
 		Poison {
 			Name:"append-comment",
+
 			Kind:"cosmetic",
+
 			Expect:"unchanged",
+
 			Apply:Poison_Append_Comment,
 		},
 		Poison {
 			Name:"append-whitespace",
+
 			Kind:"cosmetic",
+
 			Expect:"unchanged",
+
 			Apply:Poison_Append_Whitespace,
 		},
 	]
@@ -465,6 +495,7 @@ fn Channel_Rows(Scratch:&Path) -> Result<Vec<Store::Channel::Type>, String> {
 /// Write the channel rows of a scratch store.
 fn Write_Channel_Rows(
 	Scratch:&Path,
+
 	Rows:&[Store::Channel::Type],
 ) -> Result<(), String> {
 	Store::Channel::Write(Scratch, Rows)
@@ -501,6 +532,7 @@ fn Poison_Tamper_Row(StorePath:&Path, _SourceRoot:&Path) -> Result<(), String> {
 /// An empty channel id is refused by `Store::Channel::Write`.
 fn Poison_Empty_Channel_ID(
 	StorePath:&Path,
+
 	_SourceRoot:&Path,
 ) -> Result<(), String> {
 	With_Scratch(StorePath, "empty-channel-id", |Scratch| {
@@ -525,6 +557,7 @@ fn Poison_Empty_Channel_ID(
 /// A recorded source digest that differs from the module file is detected.
 fn Poison_Digest_Mismatch(
 	StorePath:&Path,
+
 	SourceRoot:&Path,
 ) -> Result<(), String> {
 	With_Scratch(StorePath, "digest-mismatch", |Scratch| {
@@ -561,6 +594,7 @@ fn Poison_Digest_Mismatch(
 /// A module missing under the pinned source fails provenance.
 fn Poison_Missing_Module(
 	StorePath:&Path,
+
 	SourceRoot:&Path,
 ) -> Result<(), String> {
 	With_Scratch(StorePath, "missing-module", |Scratch| {
@@ -589,6 +623,7 @@ fn Poison_Missing_Module(
 /// A line past the end of the module fails provenance.
 fn Poison_Line_Past_End(
 	StorePath:&Path,
+
 	SourceRoot:&Path,
 ) -> Result<(), String> {
 	With_Scratch(StorePath, "line-past-end", |Scratch| {
@@ -641,6 +676,7 @@ fn Poison_Test_Path(StorePath:&Path, _SourceRoot:&Path) -> Result<(), String> {
 /// A duplicate row key is refused by `Store::Channel::Write`.
 fn Poison_Duplicate_Row(
 	StorePath:&Path,
+
 	_SourceRoot:&Path,
 ) -> Result<(), String> {
 	With_Scratch(StorePath, "duplicate-row", |Scratch| {
@@ -665,6 +701,7 @@ fn Poison_Duplicate_Row(
 /// A truncated store is detected when the environment cannot read it.
 fn Poison_Truncated_Store(
 	StorePath:&Path,
+
 	SourceRoot:&Path,
 ) -> Result<(), String> {
 	With_Scratch(StorePath, "truncated-store", |Scratch| {
@@ -681,8 +718,7 @@ fn Poison_Truncated_Store(
 
 		let Keep = std::cmp::min(Length / 2, 4096);
 
-		File.set_len(Keep)
-			.map_err(|Each| format!("store truncate: {Each}"))?;
+		File.set_len(Keep).map_err(|Each| format!("store truncate: {Each}"))?;
 
 		// Detection is either a failed baseline check or a fixture text that
 		// differs from the unpoisoned store: a truncated store may still open
@@ -726,6 +762,7 @@ const Pinned:&str = "vs/workbench/browser/actions/windowActions.ts";
 /// Appended comment line (cosmetic: facts must stay equal).
 fn Poison_Append_Comment(
 	_StorePath:&Path,
+
 	SourceRoot:&Path,
 ) -> Result<(), String> {
 	Cosmetic(SourceRoot, "append-comment", |Text| {
@@ -736,6 +773,7 @@ fn Poison_Append_Comment(
 /// Appended whitespace (cosmetic: facts must stay equal).
 fn Poison_Append_Whitespace(
 	_StorePath:&Path,
+
 	SourceRoot:&Path,
 ) -> Result<(), String> {
 	Cosmetic(SourceRoot, "append-whitespace", |Text| {

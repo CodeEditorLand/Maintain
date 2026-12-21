@@ -10,9 +10,9 @@
 //!   are `CodegenCheck` (R19), `FixtureEnvironment` (the store fixture's
 //!   determinism, provenance, digests, poison table and test-fixture
 //!   exclusion), `WaterSelfcheck` (R19/R17: Water is the canonical inference
-//!   owner and its Selfcheck must pass) and `MountainSourceGeneratedCheck`
-//!   (the store-derived `Source/Generated` tree equals a fresh emit from the
-//!   facts tree plus compiled-in defaults, `Route` included).
+//!   owner and its Selfcheck must pass) and `MountainSourceGeneratedCheck` (the
+//!   store-derived `Source/Generated` tree equals a fresh emit from the facts
+//!   tree plus compiled-in defaults, `Route` included).
 //! - `Shell::Fn(<LandRoot>) -> Vec<Outcome>`: check the explicit shell
 //!   decisions (allowlisted `.sh` names, sh shebang, `sh` package invocations)
 //!   and return one named outcome per check.

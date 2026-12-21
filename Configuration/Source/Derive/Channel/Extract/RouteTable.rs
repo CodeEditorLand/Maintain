@@ -76,9 +76,8 @@ pub fn Fn(
 	let TierExpr = Const(Items, "Tier")
 		.ok_or_else(|| vec![format!("{Path}: no `Route::Tier` constant")])?;
 
-	let SwallowExpr = Const(Items, "Swallow").ok_or_else(|| {
-		vec![format!("{Path}: no `Route::Swallow` constant")]
-	})?;
+	let SwallowExpr = Const(Items, "Swallow")
+		.ok_or_else(|| vec![format!("{Path}: no `Route::Swallow` constant")])?;
 
 	Ok((
 		Aliases(AliasExpr, Path)?,

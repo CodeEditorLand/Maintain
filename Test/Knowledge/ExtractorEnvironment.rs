@@ -377,9 +377,10 @@ fn Track_Pinned_Dispatcher() {
 		.find(|Each| Each.Name == "Keybinding")
 		.expect("Keybinding is a domain");
 
-	// The Keybinding predicate resolves through `EffectClaims::Claims("Keybinding")`
-	// (generated claims table), not a literal `Exact("Keybinding.GetResolved")`;
-	// the operation arm is still read from the match.
+	// The Keybinding predicate resolves through
+	// `EffectClaims::Claims("Keybinding")` (generated claims table), not a
+	// literal `Exact("Keybinding.GetResolved")`; the operation arm is still
+	// read from the match.
 	assert!(
 		Keybinding.Operation.contains(&"Keybinding.GetResolved".to_string())
 	);
@@ -393,7 +394,8 @@ fn Track_Pinned_Dispatcher() {
 
 	// `Matches` resolves through `EffectClaims::Claims("FileWatcher")`, so the
 	// extractor sees no literal claims for Watch/Unwatch/WatchStatus; the
-	// documented limit (unimplemented arms) lives in FileWatcher.rs `//! Limits`.
+	// documented limit (unimplemented arms) lives in FileWatcher.rs `//!
+	// Limits`.
 	let Selection = TrackExtract::Compare(&Domains)
 		.into_iter()
 		.find(|Each| Each.Domain == "FileWatcher")
@@ -414,8 +416,7 @@ fn Track_Pinned_Dispatcher() {
 		.expect("Git is a domain");
 
 	assert!(
-		!Git
-			.Predicate
+		!Git.Predicate
 			.iter()
 			.any(|Each| matches!(Each, Predicate::Enum::Exact(_))),
 		"a claims-table predicate is not a literal Exact"
@@ -689,8 +690,8 @@ fn Discard_Pinned_ProgressReport() {
 
 	let Text = Land(Relative);
 
-	let Rows = DiscardExtract::Fn(&Text, Relative)
-		.expect("the pinned file parses");
+	let Rows =
+		DiscardExtract::Fn(&Text, Relative).expect("the pinned file parses");
 
 	assert!(
 		Rows.iter().any(|Each| Each.Reason == "UI:ProgressReport"),
@@ -716,8 +717,7 @@ fn Channel_Table_Pinned_ChannelRs() {
 
 	assert!(
 		Events.iter().any(|Each| {
-			Each.Variant == "CommandsExecute"
-				&& Each.Wire == "commands:execute"
+			Each.Variant == "CommandsExecute" && Each.Wire == "commands:execute"
 		}),
 		"the command channel is read"
 	);
@@ -791,7 +791,6 @@ fn Command_Pinned_VSCodeTestData() {
 		);
 	}
 }
-
 
 /// The provider rows derive from the channel swallow policy in `Route::Swallow`
 /// and map to the same 33 swallow rules the Wind shim consumes.

@@ -201,14 +201,18 @@ fn Materialize_Static_Application() -> Result<(), Box<dyn std::error::Error>> {
 	// The renderer's `ExtensionsScannerService` scans `builtinExtensionsPath`
 	// = `FileAccess.asFileUri("") + "/../extensions"` → `/Static/extensions`
 	// (the builtin extensions list); link the Rest tree's `extensions` there
-	// too, otherwise builtin extensions scan as zero (no file icons, no themes).
+	// too, otherwise builtin extensions scan as zero (no file icons, no
+	// themes).
 	let NodeModules = Rest.join("node_modules");
 
 	let StaticLinks:[(&std::path::Path, &str); 4] = [
 		(&NodeModules, "Static/node_modules"),
 		(&NodeModules, "Static/node_modules.asar"),
 		(&Rest.join("extensions"), "Static/extensions"),
-		(&Rest.join("extensions.manifest.json"), "Static/extensions.manifest.json"),
+		(
+			&Rest.join("extensions.manifest.json"),
+			"Static/extensions.manifest.json",
+		),
 	];
 
 	for (Source, Name) in StaticLinks {

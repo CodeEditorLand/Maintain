@@ -90,9 +90,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 			})?
 		},
 
-		false => crate::Derive::Provider::Fn(LandRoot).map_err(|Why| {
-			Enum::Manifest(format!("swallow rules: {Why}"))
-		})?,
+		false => {
+			crate::Derive::Provider::Fn(LandRoot).map_err(|Why| {
+				Enum::Manifest(format!("swallow rules: {Why}"))
+			})?
+		},
 	};
 
 	for Each in &Providers {

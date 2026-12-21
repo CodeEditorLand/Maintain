@@ -1529,11 +1529,8 @@ pub(crate) fn Dispatch(
 				return Ok(());
 			}
 
-			let Rows = crate::Build::Fact::Read(
-				&Path,
-				"proxies",
-				Store::Proxy::Read,
-			)?;
+			let Rows =
+				crate::Build::Fact::Read(&Path, "proxies", Store::Proxy::Read)?;
 
 			let Found:Vec<_> =
 				Rows.iter().filter(|Each| Each.ID == Words[1]).collect();
@@ -1555,11 +1552,8 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::Console::Commands::Form::Proxies => {
-			let Rows = crate::Build::Fact::Read(
-				&Path,
-				"proxies",
-				Store::Proxy::Read,
-			)?;
+			let Rows =
+				crate::Build::Fact::Read(&Path, "proxies", Store::Proxy::Read)?;
 
 			println!("{} proxy(s)", Rows.len());
 
@@ -2133,7 +2127,10 @@ pub(crate) fn Dispatch(
 		},
 
 		crate::Console::Commands::Form::Cascade => {
-			println!("order: {}", Store::Cascade::Run::Order(&Path)?.join(" -> "));
+			println!(
+				"order: {}",
+				Store::Cascade::Run::Order(&Path)?.join(" -> ")
+			);
 
 			let Steps = Store::Cascade::Run::Fn(&Path)?;
 
