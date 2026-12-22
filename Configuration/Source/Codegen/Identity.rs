@@ -347,11 +347,16 @@ fn Render(Identity:&Struct) -> Type<String> {
 		)),
 	));
 
+	// Every block already ends with `;` (`Hosted::TS::Const::Fn`); the
+	// template supplies the terminator for the placeholder (`__CONSTANTS__;`),
+	// so trim the last block's `;` to keep one terminator, not `;;`.
 	let Constants_Text = Blocks.join("\n\n");
+
+	let Constants_Text = Constants_Text.trim_end_matches(';');
 
 	let Rendered = Hosted::Template::Apply::Fn(
 		Template,
-		&[("__CONSTANTS__", &Constants_Text)],
+		&[("__CONSTANTS__", Constants_Text)],
 	);
 
 	super::Table::Validate("Identity", &Rendered)
