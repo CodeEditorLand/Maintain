@@ -116,26 +116,31 @@ pub(super) fn Configure_Tauri(
 	Ok(())
 }
 
-/// Materialize `Sky/Target/Static/Application` from the Rest tree.
+/// Materialize the private frontend (`Target/frontend`) from `Sky/Target` and
+/// the Rest tree.
 ///
-/// Embedded `frontendDist` (`../Sky/Target`) serves `/Static/Application/*`
+/// Embedded `frontendDist` (`Target/frontend`) serves `/Static/Application/*`
 /// from the embedded asset map; `Contents/Resources/Static/Application` alone
 /// is never read by `tauri://localhost`. Both the `Tauri` and `Tauri-Embed`
-/// hosts embed `../Sky/Target`, so the localhost plugin and the asset protocol
-/// read the same map. Links let Tauri's embedded walker and the localhost
-/// plugin serve the Rest tree in place. Runs inside the Mountain build script
-/// before compile, so `Sky/Target/Static/Application` exists before Mountain
-/// compiles.
+/// hosts embed `Target/frontend`, so the localhost plugin and the asset
+/// protocol read the same map. The directory is a private copy of the Astro
+/// output (`../Sky/Target` minus `Static`) plus the Rest tree's
+/// `Static/Application/{vs,extensions,extensions.manifest.json,node_modules.asar,product.json}`,
+/// `Static/{node_modules,node_modules.asar,extensions,extensions.manifest.json}`
+/// and the Worker runtime, copied as real files. Runs inside the Mountain
+/// build script before compile, so `Target/frontend` exists before Mountain
+/// compiles; a concurrent Sky rebuild (Astro wipes `../Sky/Target`) cannot
+/// remove the files `tauri-codegen` embeds during the compile.
 ///
 /// # Errors
 ///
 /// Returns an error when the Rest tree is missing `out/vs` (run `Rest server`)
-/// or when a link cannot be created.
+/// or when a file cannot be copied.
 fn Materialize_Static_Application() -> Result<(), Box<dyn std::error::Error>> {
 	// Paths are relative to `Element/Mountain` (the build script cwd).
-	let Target = std::path::Path::new("../Sky/Target");
+	let Source = std::path::Path::new("../Sky/Target");
 
-	if !Target.is_dir() {
+	if !Source.is_dir() {
 		return Ok(());
 	}
 
@@ -150,6 +155,22 @@ fn Materialize_Static_Application() -> Result<(), Box<dyn std::error::Error>> {
 			Vs.display()
 		)
 		.into());
+	}
+
+	let Target = std::path::Path::new("Target/frontend");
+
+	std::fs::create_dir_all(Target)?;
+
+	for Entry in std::fs::read_dir(Source)? {
+		let Entry = Entry?;
+
+		// `Static` is assembled from the Rest tree below; the Astro output's
+		// other entries are the page shell.
+		if Entry.file_name() == "Static" {
+			continue;
+		}
+
+		Copy_Or_Replace(&Entry.path(), &Target.join(Entry.file_name()))?;
 	}
 
 	let Application = Target.join("Static/Application");

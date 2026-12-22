@@ -105,13 +105,13 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 			));
 		}
 
-		Out.Line(&Hosted::Rust::Blank());
+		Out.Line(&Hosted::Rust::Blank::Fn());
 
-		Out.Line(&Hosted::Rust::Doc(&format!("`{Key}` ({}).", Row.Origin)));
+		Out.Line(&Hosted::Rust::Doc::Fn(&format!("`{Key}` ({}).", Row.Origin)));
 
 		Out.Line(&format!(
 			"pub const {Name}:&str = {};",
-			Hosted::Rust::Quote(&Row.Value)
+			Hosted::Rust::Quote::Fn(&Row.Value)
 		));
 	}
 

@@ -107,9 +107,9 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 			)
 		})?;
 
-		Out.Line(&Hosted::Rust::Blank());
+		Out.Line(&Hosted::Rust::Blank::Fn());
 
-		Out.Line(&Hosted::Rust::Doc(&format!(
+		Out.Line(&Hosted::Rust::Doc::Fn(&format!(
 			"`{Name}` from `{}`.",
 			Row.Origin
 		)));

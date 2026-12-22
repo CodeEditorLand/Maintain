@@ -114,7 +114,7 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 
 	Out.Line("// Do not edit by hand.");
 
-	Out.Line(&Hosted::Rust::Blank());
+	Out.Line(&Hosted::Rust::Blank::Fn());
 
 	Out.Line(
 		"/// Every claim row: `(domain, method, kind)` with `kind` one of",
@@ -133,7 +133,7 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 
 	Out.Line("];");
 
-	Out.Line(&Hosted::Rust::Blank());
+	Out.Line(&Hosted::Rust::Blank::Fn());
 
 	Out.Line("/// The exact methods `Domain` claims.");
 
@@ -157,7 +157,7 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 
 	Out.Line("}");
 
-	Out.Line(&Hosted::Rust::Blank());
+	Out.Line(&Hosted::Rust::Blank::Fn());
 
 	Out.Line("/// The `(method, kind)` claims `Domain` makes.");
 
@@ -183,7 +183,7 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 
 	Out.Line("}");
 
-	Out.Line(&Hosted::Rust::Blank());
+	Out.Line(&Hosted::Rust::Blank::Fn());
 
 	Out.Line("/// Whether `Domain` claims `MethodName` under its claim kind.");
 
@@ -205,7 +205,7 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 
 	Out.Line("}");
 
-	Out.Line(&Hosted::Rust::Blank());
+	Out.Line(&Hosted::Rust::Blank::Fn());
 
 	Out.Line("/// Whether any domain claims `MethodName`.");
 
@@ -233,7 +233,7 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 
 	Out.Line("}");
 
-	Out.Line(&Hosted::Rust::Blank());
+	Out.Line(&Hosted::Rust::Blank::Fn());
 
 	Out.Line("/// The first domain whose claim accepts `MethodName`.");
 

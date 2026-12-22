@@ -123,30 +123,30 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 	}
 
 	let Fields:Vec<String> = vec![
-		Hosted::Rust::Field("Path", "&'static str"),
-		Hosted::Rust::Field("Create", "bool"),
-		Hosted::Rust::Field("Benign", "&'static str"),
-		Hosted::Rust::Field("Toggle", "&'static str"),
-		Hosted::Rust::Field("Origin", "&'static str"),
+		Hosted::Rust::Field::Fn("Path", "&'static str"),
+		Hosted::Rust::Field::Fn("Create", "bool"),
+		Hosted::Rust::Field::Fn("Benign", "&'static str"),
+		Hosted::Rust::Field::Fn("Toggle", "&'static str"),
+		Hosted::Rust::Field::Fn("Origin", "&'static str"),
 	];
 
-	let Enabled = Hosted::Rust::Fn(
+	let Enabled = Hosted::Rust::Fn::Fn(
 		"pub fn Enabled(Row:&Row) -> bool",
-		&Hosted::Rust::Block(&[String::from(
+		&Hosted::Rust::Block::Fn(&[String::from(
 			"Common::Agent::Directory::Enabled(Row.Toggle)",
 		)]),
 	);
 
-	let Creatable = Hosted::Rust::Fn(
+	let Creatable = Hosted::Rust::Fn::Fn(
 		"pub fn Creatable() -> Vec<&'static Row>",
-		&Hosted::Rust::Block(&[String::from(
+		&Hosted::Rust::Block::Fn(&[String::from(
 			"Rows.iter().filter(|Row| Row.Create && Enabled(Row)).collect()",
 		)]),
 	);
 
-	let Benign = Hosted::Rust::Fn(
+	let Benign = Hosted::Rust::Fn::Fn(
 		"pub fn Benign() -> impl Iterator<Item = &'static str>",
-		&Hosted::Rust::Block(&[String::from(
+		&Hosted::Rust::Block::Fn(&[String::from(
 			"Rows.iter().map(|Row| Row.Benign).filter(|Each| !Each.is_empty())",
 		)]),
 	);
@@ -160,24 +160,24 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 
 	Out.Line("// promptLocations fact and Common::Agent::Directory policy.");
 
-	Out.Line(&Hosted::Rust::Blank());
+	Out.Line(&Hosted::Rust::Blank::Fn());
 
-	Out.Line(&Hosted::Rust::Struct("Row", &Fields));
+	Out.Line(&Hosted::Rust::Struct::Fn("Row", &Fields));
 
-	Out.Line(&Hosted::Rust::Blank());
+	Out.Line(&Hosted::Rust::Blank::Fn());
 
-	Out.Line(&Hosted::Rust::Const_Table("Rows", "Row", &{
+	Out.Line(&Hosted::Rust::ConstTable::Fn("Rows", "Row", &{
 		let Eliminated:Vec<String> = Rows
 			.iter()
 			.map(|Each| {
-				Hosted::Rust::Value(
+				Hosted::Rust::Value::Fn(
 					"Row",
 					&[
-						("Path", Hosted::Rust::Quote(&Each.Path)),
+						("Path", Hosted::Rust::Quote::Fn(&Each.Path)),
 						("Create", Each.Create.to_string()),
-						("Benign", Hosted::Rust::Quote(&Each.Benign)),
-						("Toggle", Hosted::Rust::Quote(&Each.Toggle)),
-						("Origin", Hosted::Rust::Quote(&Each.Origin)),
+						("Benign", Hosted::Rust::Quote::Fn(&Each.Benign)),
+						("Toggle", Hosted::Rust::Quote::Fn(&Each.Toggle)),
+						("Origin", Hosted::Rust::Quote::Fn(&Each.Origin)),
 					],
 				)
 			})
@@ -186,25 +186,25 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 		Eliminated
 	}));
 
-	Out.Line(&Hosted::Rust::Blank());
+	Out.Line(&Hosted::Rust::Blank::Fn());
 
-	Out.Line(&Hosted::Rust::Doc(
+	Out.Line(&Hosted::Rust::Doc::Fn(
 		"Whether one row is switched on (the one toggle parser).",
 	));
 
 	Out.Line(&Enabled);
 
-	Out.Line(&Hosted::Rust::Blank());
+	Out.Line(&Hosted::Rust::Blank::Fn());
 
-	Out.Line(&Hosted::Rust::Doc(
+	Out.Line(&Hosted::Rust::Doc::Fn(
 		"The startup directories: enabled rows with `Create`.",
 	));
 
 	Out.Line(&Creatable);
 
-	Out.Line(&Hosted::Rust::Blank());
+	Out.Line(&Hosted::Rust::Blank::Fn());
 
-	Out.Line(&Hosted::Rust::Doc(
+	Out.Line(&Hosted::Rust::Doc::Fn(
 		"The benign-`ENOENT` substrings of the agent family.",
 	));
 

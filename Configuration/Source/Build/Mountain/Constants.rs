@@ -123,16 +123,16 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 	for (Symbol, Name) in Selected {
 		let Row = Find(&Parsed, Symbol, At)?;
 
-		Out.Line(&Hosted::Rust::Blank());
+		Out.Line(&Hosted::Rust::Blank::Fn());
 
-		Out.Line(&Hosted::Rust::Doc(&format!(
+		Out.Line(&Hosted::Rust::Doc::Fn(&format!(
 			"`{Symbol}` from `{}` ({}).",
 			Row.Family, Row.Origin
 		)));
 
 		Out.Line(&format!(
 			"pub const {Name}:&str = {};",
-			Hosted::Rust::Quote(&Row.Value)
+			Hosted::Rust::Quote::Fn(&Row.Value)
 		));
 	}
 
@@ -141,16 +141,16 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 	let FileName =
 		PathRow.Value.rsplit(['/', '\\']).next().unwrap_or(&PathRow.Value);
 
-	Out.Line(&Hosted::Rust::Blank());
+	Out.Line(&Hosted::Rust::Blank::Fn());
 
-	Out.Line(&Hosted::Rust::Doc(&format!(
+	Out.Line(&Hosted::Rust::Doc::Fn(&format!(
 		"Basename of `{ManagedSettingsPathSymbol}` ({}).",
 		PathRow.Origin
 	)));
 
 	Out.Line(&format!(
 		"pub const {ManagedSettingsFileNameConst}:&str = {};",
-		Hosted::Rust::Quote(FileName)
+		Hosted::Rust::Quote::Fn(FileName)
 	));
 
 	Ok(Out.Finish())
