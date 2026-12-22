@@ -843,7 +843,7 @@ pub(crate) fn Dispatch(
 
 			let Mined = M!(Store::Mined::Read(&Path) |> Default);
 
-			let mut Open = crate::Mine::Unclaimed(&Mined);
+			let mut Open = crate::Mine::Unclaimed::Fn(&Mined);
 
 			Open.truncate(10);
 

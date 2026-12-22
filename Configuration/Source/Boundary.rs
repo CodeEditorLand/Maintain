@@ -378,7 +378,7 @@ pub fn Report(LandRoot:&Path) -> Result<Summary, String> {
 			continue;
 		}
 
-		for File in Hosted::Walk::Files_Any_Skipping(
+		for File in Hosted::Walk::FilesAnySkipping::Fn(
 			&Source,
 			&["rs"],
 			&["Target", "node_modules", ".git"],
@@ -508,7 +508,7 @@ fn Check_Manifest(Generated:&Path, Out:&mut Vec<String>) {
 	}
 
 	let mut Actual:Vec<String> =
-		Hosted::Walk::Files_Any_Skipping(Generated, &[], &[])
+		Hosted::Walk::FilesAnySkipping::Fn(Generated, &[], &[])
 			.into_iter()
 			.map(|Path| Relative_Text(Generated, &Path))
 			.filter(|Relative| Relative != MANIFEST_NAME)
@@ -596,7 +596,7 @@ impl ElementSummary {
 pub fn Elements(LandRoot:&Path) -> Result<Vec<ElementSummary>, String> {
 	let mut Out = Vec::new();
 
-	for Entry in Hosted::Walk::Entries(&LandRoot.join("Element")) {
+	for Entry in Hosted::Walk::Entries::Fn(&LandRoot.join("Element")) {
 		let Some(Name) = Entry.file_name().and_then(|Each| Each.to_str())
 		else {
 			continue;
@@ -658,7 +658,7 @@ pub fn Elements(LandRoot:&Path) -> Result<Vec<ElementSummary>, String> {
 		let mut Facades = Vec::new();
 
 		if Name != "Water" {
-			for File in Hosted::Walk::Files_Any_Skipping(
+			for File in Hosted::Walk::FilesAnySkipping::Fn(
 				&Entry,
 				&[],
 				&[
@@ -684,7 +684,7 @@ pub fn Elements(LandRoot:&Path) -> Result<Vec<ElementSummary>, String> {
 			}
 		}
 
-		for File in Hosted::Walk::Files_Any_Skipping(
+		for File in Hosted::Walk::FilesAnySkipping::Fn(
 			&Entry,
 			&["rs", "ts"],
 			&[
