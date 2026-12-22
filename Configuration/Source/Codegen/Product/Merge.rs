@@ -157,7 +157,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
 
 		false => {
 			if Changed {
-				Hosted::File::Write_Changed(&At, &Next)
+				Hosted::File::WriteChanged::Fn(&At, &Next)
 					.map_err(|Why| Enum::IO(std::io::Error::other(Why)))?;
 			}
 		},
