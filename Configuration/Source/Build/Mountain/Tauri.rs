@@ -34,6 +34,9 @@
 //!
 //! - Leaves the configuration untouched when `tauri_build::is_dev()` holds.
 //! - Does not verify that resource source files exist.
+//! - Does not select `tauri.conf.prod.json`: the tracked `tauri.conf.json` is
+//!   the base config and the per-host `--config` override carries the
+//!   effective release and dev shape.
 
 use std::fs::read_to_string;
 
