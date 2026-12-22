@@ -25,5 +25,5 @@ use std::path::Path;
 /// Returns `Err(String)` with the path and cause when a parent directory
 /// cannot be created or the file cannot be written.
 pub fn Write(At:&Path, Text:&str) -> Result<bool, String> {
-	Hosted::File::Write_Changed(At, Text)
+	Hosted::File::WriteChanged::Fn(At, Text)
 }
