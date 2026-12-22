@@ -185,7 +185,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			let Mined = M!(Store::Mined::Read(Path) |> Default);
 
-			let mut Open = crate::Mine::Unclaimed(&Mined);
+			let mut Open = crate::Mine::Unclaimed::Fn(&Mined);
 
 			Open.truncate(10);
 
@@ -212,7 +212,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 					.to_string()
 			});
 
-			match crate::Mine::Triage(std::path::Path::new(&Store), &Why) {
+			match crate::Mine::Triage::Fn(std::path::Path::new(&Store), &Why) {
 				Ok(Text) => {
 					println!("{Text}");
 
@@ -232,7 +232,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				None => LandRoot.join("Target").join("Sessions"),
 			};
 
-			match crate::Mine::Eval(&Dir) {
+			match crate::Mine::Eval::Fn(&Dir) {
 				Ok(Text) => {
 					println!("{Text}");
 
@@ -254,7 +254,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 					.to_string()
 			});
 
-			match crate::Mine::Ignore(
+			match crate::Mine::Ignore::Fn(
 				std::path::Path::new(&Store),
 				&Motif,
 				&Why,
@@ -280,7 +280,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 					.to_string()
 			});
 
-			match crate::Mine::Promote(std::path::Path::new(&Store), &ID) {
+			match crate::Mine::Promote::Fn(std::path::Path::new(&Store), &ID) {
 				Ok(Text) => {
 					println!("{Text}");
 
@@ -304,7 +304,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			let At = Ledger.map(std::path::PathBuf::from);
 
-			match crate::Mine::Round(
+			match crate::Mine::Round::Fn(
 				std::path::Path::new(&Store),
 				At.as_deref(),
 				DryRun,
@@ -353,7 +353,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 			match Split {
 				Some(Units) => {
-					let Text = crate::Mine::Split(Path, Units, &Dir)
+					let Text = crate::Mine::Split::Fn(Path, Units, &Dir)
 						.map_err(crate::Runtime::Error::Enum::Knowledge)?;
 
 					println!("{Text}");
