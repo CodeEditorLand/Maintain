@@ -67,7 +67,7 @@ pub fn Fn(Target:&Target::Struct) -> Type<Option<Outcome::Struct>> {
 	}
 
 	if !Keep(&Target.Path) {
-		return Ok(Some(Skipped(Target)));
+		return Ok(Some(Outcome::Struct::Skipped(Target)));
 	}
 
 	let Bytes = fs::read(&Target.Path)?;
@@ -76,18 +76,18 @@ pub fn Fn(Target:&Target::Struct) -> Type<Option<Outcome::Struct>> {
 		std::str::from_utf8(&Bytes),
 		Text,
 		_,
-		return Ok(Some(Skipped(Target)))
+		return Ok(Some(Outcome::Struct::Skipped(Target)))
 	));
 
 	let Done = Transform(Text);
 
 	if Done == Text {
-		return Ok(Some(Unchanged(Target)));
+		return Ok(Some(Outcome::Struct::Unchanged(Target)));
 	}
 
 	fs::write(&Target.Path, Done.as_bytes())?;
 
-	Ok(Some(Changed(Target)))
+	Ok(Some(Outcome::Struct::Changed(Target)))
 }
 
 /// The source with a blank line after every boundary that earns one.
@@ -519,44 +519,5 @@ mod Comment {
 		let Trimmed = Line.trim_start();
 
 		Trimmed.starts_with("//") || Trimmed.starts_with('*')
-	}
-}
-
-/// The record of a file this pass rewrote.
-fn Changed(Target:&Target::Struct) -> Outcome::Struct {
-	Outcome::Struct {
-		Changed:true,
-
-		Kind:Target.Kind,
-
-		Path:Target.Path.clone(),
-
-		Skipped:false,
-	}
-}
-
-/// The record of a file this pass read and left alone.
-fn Unchanged(Target:&Target::Struct) -> Outcome::Struct {
-	Outcome::Struct {
-		Changed:false,
-
-		Kind:Target.Kind,
-
-		Path:Target.Path.clone(),
-
-		Skipped:false,
-	}
-}
-
-/// The record of a file this pass will not rewrite.
-fn Skipped(Target:&Target::Struct) -> Outcome::Struct {
-	Outcome::Struct {
-		Changed:false,
-
-		Kind:Target.Kind,
-
-		Path:Target.Path.clone(),
-
-		Skipped:true,
 	}
 }
