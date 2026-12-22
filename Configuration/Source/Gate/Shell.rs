@@ -10,8 +10,8 @@
 //!   - `ShellInvocation`: every `package.json` script that names a `.sh` file
 //!     invokes it with `sh`.
 //! - `MUST` walk the tree fresh on each call and never keep a hand list of
-//!   scripts (mechanism: `Hosted::Walk::Files_Any_Skipping` and
-//!   `Hosted::Walk::Entries`).
+//!   scripts (mechanism: `Hosted::Walk::FilesAnySkipping::Fn` and
+//!   `Hosted::Walk::Entries::Fn`).
 //! - `MUST` report every offending path/script in the outcome detail and never
 //!   stop at the first violation (mechanism: collect then join).
 //! - `MUST NOT` execute any shell script or package script (mechanism:
@@ -42,7 +42,7 @@ fn Scripts(LandRoot:&Path) -> Vec<std::path::PathBuf> {
 	let mut Out = Vec::new();
 
 	for Root in ["Element", "Substrate"] {
-		Out.extend(Hosted::Walk::Files_Any_Skipping(
+		Out.extend(Hosted::Walk::FilesAnySkipping::Fn(
 			&LandRoot.join(Root),
 			&["sh"],
 			Skip,
@@ -109,7 +109,7 @@ fn Shebang_Check(LandRoot:&Path) -> Result<(), String> {
 fn Invocation(LandRoot:&Path) -> Result<(), String> {
 	let mut Offending = Vec::new();
 
-	for Entry in Hosted::Walk::Entries(&LandRoot.join("Element")) {
+	for Entry in Hosted::Walk::Entries::Fn(&LandRoot.join("Element")) {
 		if !Entry.is_dir() {
 			continue;
 		}
