@@ -93,12 +93,16 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		None => "App.app".to_string(),
 	};
 
-	let Air = LandRoot.join("Element/Air/Target").join(&Level).join("Air");
+	// The Air binary carries the host executable suffix (`Air.exe` on Windows)
+	// while the bundle resource keeps the same name the runtime resolves.
+	let AirName = format!("Air{}", std::env::consts::EXE_SUFFIX);
+
+	let Air = LandRoot.join("Element/Air/Target").join(&Level).join(&AirName);
 
 	if Air.is_file() {
 		println!("sign\tair\t{}", Air.display());
 
-		let At = App.join("Contents/Resources/Air");
+		let At = App.join("Contents/Resources").join(&AirName);
 
 		Copy(&Air, &At, DryRun)?;
 

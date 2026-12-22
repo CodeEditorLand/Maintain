@@ -165,7 +165,9 @@ fn Walk(Directory:&Path, Out:&mut Report) -> Result<(), String> {
 
 		Out.Lines += Text.lines().count();
 
-		let Where = Path.to_string_lossy();
+		// Slash-normalise before matching the repository layout: a native
+		// Windows path uses `\` and would miss both build-script rules.
+		let Where = Spatial::Path::Slash(&Path.to_string_lossy());
 
 		if Where.ends_with("/Configuration/Build.rs")
 			|| Where.contains("/Configuration/Build/")

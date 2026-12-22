@@ -135,19 +135,21 @@ pub fn Fn(Store:&Path, Cap:u32) -> Result<Outcome, String> {
 				)
 			})?;
 
-			let Status =
-				std::process::Command::new(crate::Runtime::Shell::Program())
-					.arg("-c")
-					.arg(Command)
-					.current_dir(&Root)
-					.env("PATH", crate::Runtime::Shell::Path(&[]))
-					.status()
-					.map_err(|Error| {
-						format!(
-							"dispatch: running `{Command}` for `{Producer}` \
-							 failed to start: {Error}"
-						)
-					})?;
+			let mut Child =
+				std::process::Command::new(crate::Runtime::Shell::Program());
+
+			Child.arg("-c").arg(Command).current_dir(&Root);
+
+			if crate::Runtime::Shell::Present() {
+				Child.env("PATH", crate::Runtime::Shell::Path(&[]));
+			}
+
+			let Status = Child.status().map_err(|Error| {
+				format!(
+					"dispatch: running `{Command}` for `{Producer}` failed to \
+					 start: {Error}"
+				)
+			})?;
 
 			if !Status.success() {
 				return Err(format!(

@@ -4,9 +4,9 @@
 //!
 //! - `Fn(LandRoot:&Path) -> Result<(), String>`: render the Dockerfile and
 //!   compose documents, write `Container/ConsoleViewer.Dockerfile`,
-//!   `Container/ConsoleViewer/.dockerignore`, `Container/Console.yaml` and
-//!   `Container/ConsoleCollector.yaml`, and report each as `Write` or
-//!   `Skipped`.
+//!   `Container/ConsoleViewer.Dockerfile.dockerignore`,
+//!   `Container/Console.yaml` and `Container/ConsoleCollector.yaml`, and
+//!   report each as `Write` or `Skipped`.
 //! - `Run(LandRoot:&Path) -> Result<(), String>`: project the files, build
 //!   `Tag`, remove any existing `Name` container, run the compose stack and
 //!   verify the container stays up.
@@ -95,9 +95,15 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 
 	let Compose_Text = Document::Fn(Compose)?;
 
-	// The compose stack builds `../ConsoleViewer.Dockerfile` from this context,
-	// so the image file sits beside the crate rather than inside it.
+	// The compose stack builds `Container/ConsoleViewer.Dockerfile` from the
+	// Land root context, so the image file sits beside the crate rather than
+	// inside it.
 	let Dockerfile_Path = LandRoot.join("Container/ConsoleViewer.Dockerfile");
+
+	// A Dockerfile-specific ignore sits beside the Dockerfile and applies to the
+	// Land-root build context the compose stack names.
+	let Ignore_Path = LandRoot
+		.join("Container/ConsoleViewer.Dockerfile.dockerignore");
 
 	let Compose_Path = LandRoot.join("Container/Console.yaml");
 
@@ -107,7 +113,7 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 		Project::Write(&Dockerfile_Path, &Dockerfile_Text)?;
 
 	let Ignore_Changed =
-		Project::Write(&At.join(".dockerignore"), Dockerignore)?;
+		Project::Write(&Ignore_Path, Dockerignore)?;
 
 	let Compose_Changed = Project::Write(&Compose_Path, &Compose_Text)?;
 
@@ -130,7 +136,7 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 
 	Report::Detail(
 		Record(Ignore_Changed),
-		&[&At.join(".dockerignore").display().to_string()],
+		&[&Ignore_Path.display().to_string()],
 	);
 
 	Report::Detail(
@@ -163,9 +169,16 @@ pub fn Run(LandRoot:&Path) -> Result<(), String> {
 	let Build = M!(Run::Fn(
 		"docker",
 
-		&["build", "--tag", Tag, "--file", "../ConsoleViewer.Dockerfile", "."],
+		&[
+			"build",
+			"--tag",
+			Tag,
+			"--file",
+			"Container/ConsoleViewer.Dockerfile",
+			"."
+		],
 
-		&At,
+		LandRoot,
 	)
 	|> Text)?;
 
@@ -183,9 +196,9 @@ pub fn Run(LandRoot:&Path) -> Result<(), String> {
 	// A rerun replaces the running container rather than failing on the name.
 	let _ = Run::Fn("docker", &["rm", "--force", Name], &At);
 
-	let Compose_Path = LandRoot.join("Container/Console.yaml");
-
-	let Compose_File = Compose_Path.display().to_string();
+	// The compose file is named relative to the Land root so the command line
+	// carries no host-specific absolute path.
+	let Compose_File = "Container/Console.yaml";
 
 	// The collector reaches the viewer by service name on the compose network;
 	// a bare `docker run` leaves the viewer on the default bridge where
@@ -193,16 +206,16 @@ pub fn Run(LandRoot:&Path) -> Result<(), String> {
 	// the up below recreates them on the shared network.
 	let _ = Run::Fn(
 		"docker",
-		&["compose", "-f", Compose_File.as_str(), "down"],
-		&At,
+		&["compose", "-f", Compose_File, "down"],
+		LandRoot,
 	);
 
 	let Start = M!(Run::Fn(
 		"docker",
 
-		&["compose", "-f", Compose_File.as_str(), "up", "-d", "--no-build"],
+		&["compose", "-f", Compose_File, "up", "-d", "--no-build"],
 
-		&At,
+		LandRoot,
 	)
 	|> Text)?;
 

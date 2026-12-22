@@ -98,7 +98,7 @@ fn Augment(Base:Vec<PathBuf>, Prefixes:&[PathBuf]) -> Vec<PathBuf> {
 
 /// Add one entry when it is not already present.
 fn Push(Into:&mut Vec<PathBuf>, At:&Std_Path) {
-	if !Into.iter().any(|Each| Each == At) {
+	if !Into.iter().any(|Each| Each.as_path() == At) {
 		Into.push(At.to_path_buf());
 	}
 }
