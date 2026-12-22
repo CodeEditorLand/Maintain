@@ -18,6 +18,7 @@ use serde::{Deserialize, Serialize};
 /// One selectable realization.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// The selector name, as the factory spells it.
 	pub Name:String,
 

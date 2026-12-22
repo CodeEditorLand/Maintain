@@ -19,6 +19,7 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
+
 	let Rails = M!(Store::Rail::Read(&Path) |> Default);
 
 	let Subscriptions = M!(Store::Subscription::Read(&Path) |> Default);
@@ -30,7 +31,9 @@ pub(crate) fn Fn(
 	for Each in Rails.iter().filter(|Each| Each.ID.starts_with("Route/")) {
 		println!(
 			"route {:<44} {}",
+
 			Each.ID.trim_start_matches("Route/"),
+
 			Each.State
 		);
 	}

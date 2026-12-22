@@ -13,11 +13,16 @@ use crate::Runtime::Error::Result::Type;
 
 /// Parse a cell file, check it and print its digest.
 pub fn Fn(Path:std::path::PathBuf) -> Type<()> {
+
 	super::Show_Record(
 		&Path,
+
 		"cell",
+
 		Compositional::Graph::Cell::Parse,
+
 		|Each| Each.Check(),
+
 		|Each| Each.Digest(),
 	)
 }

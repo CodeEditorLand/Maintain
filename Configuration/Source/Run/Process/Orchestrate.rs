@@ -54,6 +54,7 @@ use crate::{
 /// problem, `Enum::ProcessStart` when the command is empty or cannot be
 /// spawned, and `Enum::ProcessExit` when the child exits non-zero.
 pub fn Fn(Argument:&Argument) -> Type<()> {
+
 	let EnvironmentVariables = Resolve::Fn(
 		&Profile {
 			Description:None,
@@ -62,7 +63,9 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 			RunConfig:None,
 			Workbench:Argument.Workbench.clone(),
 		},
+
 		true,
+
 		&Argument.Environment,
 	)?;
 
@@ -94,6 +97,7 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 		true => {
 			Report::Line(
 				Word::Note,
+
 				&["Dry run mode - showing configuration without executing"],
 			);
 
@@ -110,10 +114,12 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 
 /// Print the header of one run.
 fn Header(Config:&RunConfig) {
+
 	Report::Line(Word::Section, &["========================================"]);
 
 	Report::Line(
 		Word::Section,
+
 		&[&format!("Land Run: {}", Config.ProfileName)],
 	);
 
@@ -147,6 +153,7 @@ fn Header(Config:&RunConfig) {
 /// The command a run executes: the caller's when non-empty, else `pnpm tauri
 /// dev` for a debug environment and `pnpm dev` otherwise.
 fn Determine(Config:&RunConfig) -> Vec<String> {
+
 	match Config.Command.is_empty() {
 		false => Config.Command.clone(),
 
@@ -155,7 +162,9 @@ fn Determine(Config:&RunConfig) -> Vec<String> {
 				true => {
 					vec![
 						"pnpm".to_string(),
+
 						"tauri".to_string(),
+
 						"dev".to_string(),
 					]
 				},
@@ -177,6 +186,7 @@ fn Execute(
 
 	EnvironmentVariables:&HashMap<String, String>,
 ) -> Type<()> {
+
 	let Some((Program, Args)) = Command.split_first() else {
 		return Err(Enum::ProcessStart("Empty command".to_string()));
 	};
@@ -230,8 +240,10 @@ fn Watcher(
 
 	_Callback:impl Fn() + Send + 'static,
 ) -> Type<()> {
+
 	Report::Detail(
 		Word::Note,
+
 		&[&format!("Hot-reload watcher would watch: {:?}", WatchDirs)],
 	);
 

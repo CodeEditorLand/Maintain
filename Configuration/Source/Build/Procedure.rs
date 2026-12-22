@@ -34,6 +34,7 @@ use crate::Runtime::Error::Enum;
 
 /// What one hook produced: the step's digest, command, gate and receipt id.
 pub struct Outcome {
+
 	/// The digest of what the hook produced.
 	pub Digest:String,
 
@@ -53,6 +54,7 @@ pub type Handler<Context> = fn(&Context) -> Result<Outcome, String>;
 /// The `verify` hook every procedure shares: refresh the derived tables and
 /// run the store checks, reporting the zero-diagnostic outcome.
 pub fn Verify(Knowledge:&Path) -> Result<Outcome, String> {
+
 	crate::Build::Export::Refresh_Store(Knowledge)?;
 
 	Ok(Outcome {
@@ -69,6 +71,7 @@ pub fn Verify(Knowledge:&Path) -> Result<Outcome, String> {
 /// The `settle` hook every procedure shares: digest the settle over `Key` and
 /// name `Command` and its gate.
 pub fn Settle_Outcome(Command:&str, Key:&str) -> Outcome {
+
 	Outcome {
 		Command:String::from(Command),
 
@@ -83,6 +86,7 @@ pub fn Settle_Outcome(Command:&str, Key:&str) -> Outcome {
 /// The names one procedure settles under: its label, port id, receipt prefix,
 /// short subject and scope phrase.
 pub struct Settle<'a> {
+
 	/// The procedure label used in output and refusals (`export`, `infer`,
 	/// `substitute`).
 	pub Name:&'a str,
@@ -115,6 +119,7 @@ pub fn Run<Context>(
 
 	Name:&str,
 ) -> (Vec<Store::Step::Type>, Result<(), String>) {
+
 	let mut Steps:Vec<Store::Step::Type> = Plan.to_vec();
 
 	for Step in Plan {
@@ -126,11 +131,17 @@ pub fn Run<Context>(
 					Ok(One) => {
 						match Store::Procedure::Advance(
 							&Steps,
+
 							Hook,
+
 							"Ran",
+
 							&One.Digest,
+
 							&One.Command,
+
 							&One.Gate,
+
 							&One.Receipt,
 						) {
 							Ok(Next) => Steps = Next,
@@ -192,6 +203,7 @@ pub fn Finish(
 
 	Settle:&Settle<'_>,
 ) -> Result<String, Enum> {
+
 	let Name = Settle.Name;
 
 	let Scope = Settle.Scope;
@@ -214,7 +226,9 @@ pub fn Finish(
 		Ok(()) => {
 			let Receipt_Id = format!(
 				"{}-{}",
+
 				Settle.Receipt_Prefix,
+
 				&Store::Procedure::Plan_Digest(Steps)[..12]
 			);
 
@@ -247,8 +261,11 @@ pub fn Finish(
 
 				Store::Reduction::Append(
 					Knowledge,
+
 					Settle.Procedure,
+
 					&Receipt.Output,
+
 					&[],
 				)
 				.map_err(|Cause| {

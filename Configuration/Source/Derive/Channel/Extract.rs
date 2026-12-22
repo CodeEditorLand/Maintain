@@ -58,6 +58,7 @@ pub fn Fn(
 
 	Macro:&str,
 ) -> Result<Vec<Event::Struct>, Vec<String>> {
+
 	let Source = M!(Take_Ok(syn::parse_file(Text), Each, Each, {
 		return Err(vec![format!("{Path}: {Each}")]);
 	}));
@@ -69,8 +70,11 @@ pub fn Fn(
 					true => {
 						return Ok(M!(Take_Ok(
 							Value.mac.parse_body::<Table>(),
+
 							Each,
+
 							Each,
+
 							{
 								return Err(vec![format!("{Path}: {Each}")]);
 							}
@@ -94,11 +98,13 @@ pub fn Fn(
 
 /// The invocation's grammar: `Variant => "wire",` repeated.
 struct Table {
+
 	/// The pairs, in source order.
 	Pair:Vec<(String, String)>,
 }
 
 impl Parse for Table {
+
 	fn parse(Input:ParseStream<'_>) -> syn::Result<Self> {
 		let mut Pair:Vec<(String, String)> = Vec::new();
 
@@ -109,6 +115,7 @@ impl Parse for Table {
 
 			Pair.push((
 				Variant.to_string(),
+
 				{
 					let Eliminated:syn::LitStr = Input.parse()?;
 
@@ -148,6 +155,7 @@ pub fn Relay(
 
 	Events:&[Event::Struct],
 ) -> Result<Vec<Relay::Struct>, Vec<String>> {
+
 	use crate::Derive::Editor::Parse;
 
 	Parse::Fn(Text, Path, RelayExtractor { Events })
@@ -155,6 +163,7 @@ pub fn Relay(
 
 /// The relay selection pass.
 struct RelayExtractor<'a> {
+
 	/// The event table that turns a variant name into its wire string.
 	Events:&'a [Event::Struct],
 }
@@ -162,6 +171,7 @@ struct RelayExtractor<'a> {
 impl crate::Derive::Editor::Parse::Visit<Vec<Relay::Struct>>
 	for RelayExtractor<'_>
 {
+
 	fn Fn(
 		&self,
 
@@ -181,7 +191,9 @@ impl crate::Derive::Editor::Parse::Visit<Vec<Relay::Struct>>
 							) => {
 								Collect(
 									&Array.elements,
+
 									self.Events,
+
 									&mut Pairs,
 								)
 							},
@@ -207,6 +219,7 @@ fn Collect<'a>(
 
 	Pairs:&mut Vec<Relay::Struct>,
 ) {
+
 	for Each in Elements {
 		let Inner = match Each {
 			oxc_ast::ast::ArrayExpressionElement::ArrayExpression(Value) => {
@@ -269,6 +282,7 @@ fn Collect<'a>(
 
 /// The string literal an argument is, when it is one.
 fn Channel<'a>(Argument:&'a oxc_ast::ast::Argument<'a>) -> Option<&'a str> {
+
 	match Argument {
 		oxc_ast::ast::Argument::StringLiteral(Value) => Value.value.as_str(),
 
@@ -285,6 +299,7 @@ pub fn Closure(
 
 	Calls:&[Call::Struct],
 ) -> Vec<Route::Struct> {
+
 	let mut Routes:Vec<Route::Struct> = Vec::new();
 
 	for Each in Calls {
@@ -313,6 +328,7 @@ pub fn Closure(
 ///
 /// Returns `Err` when `Text` does not parse.
 pub fn Call(Text:&str, Path:&str) -> Result<Vec<Call::Struct>, Vec<String>> {
+
 	let Source = M!(Take_Ok(syn::parse_file(Text), Each, Each, {
 		return Err(vec![format!("{Path}: {Each}")]);
 	}));
@@ -333,7 +349,9 @@ pub fn Call(Text:&str, Path:&str) -> Result<Vec<Call::Struct>, Vec<String>> {
 						syn::ImplItem::Fn(Function) => {
 							Walk(
 								&Function.block,
+
 								&Function.sig.ident.to_string(),
+
 								&mut Calls,
 							);
 						},
@@ -352,6 +370,7 @@ pub fn Call(Text:&str, Path:&str) -> Result<Vec<Call::Struct>, Vec<String>> {
 
 /// Walk one block for variant uses.
 fn Walk(Block:&syn::Block, Function:&str, Calls:&mut Vec<Call::Struct>) {
+
 	for Each in &Block.stmts {
 		match Each {
 			syn::Stmt::Local(Value) => {
@@ -371,6 +390,7 @@ fn Walk(Block:&syn::Block, Function:&str, Calls:&mut Vec<Call::Struct>) {
 
 /// Walk one expression for variant uses.
 fn Visit(Expression:&syn::Expr, Function:&str, Calls:&mut Vec<Call::Struct>) {
+
 	match Expression {
 		syn::Expr::MethodCall(Value) => {
 			match Value.method.to_string().as_str() {
@@ -454,6 +474,7 @@ fn Visit(Expression:&syn::Expr, Function:&str, Calls:&mut Vec<Call::Struct>) {
 
 /// The variant a `SkyEvent::Enum::<Variant>` path names.
 fn Variant(Expression:&syn::Expr) -> Option<String> {
+
 	match Expression {
 		syn::Expr::Path(Value) => {
 			let Segments:Vec<String> = Value

@@ -7,6 +7,8 @@
 //!   `Target` and non-Rust files.
 //! - `Census_Groups_By_Crate`: assert `Census::By_Crate` reports one row for
 //!   the single fixture crate with its file and line counts.
+//! - `Census_Groups_Substrate_Crates`: assert `Census::By_Crate` also reports
+//!   crates below `Substrate/*` beside the Element crates.
 //! - `Census_Refuses_A_Missing_Root`: assert `Census::Fn` returns `Err` for a
 //!   root that does not exist.
 //! - Refuses a wrong count or a missing-root `Ok` (mechanism: `assert_eq!` and
@@ -137,4 +139,32 @@ fn Census_Refuses_A_Missing_Root() {
 		Census::Fn(&std::env::temp_dir().join("land-census-missing-root"))
 			.is_err()
 	);
+}
+
+/// Assert `By_Crate` includes the crates below `Substrate/*`.
+#[test]
+fn Census_Groups_Substrate_Crates() {
+	let Path = Temp_Tree("substrate");
+
+	fs::create_dir_all(Path.join("Substrate/Bar")).unwrap();
+
+	fs::write(
+		Path.join("Substrate/Bar/Cargo.toml"),
+		"[package]\nname = \"Bar\"\n",
+	)
+	.unwrap();
+
+	fs::write(Path.join("Substrate/Bar/Lib.rs"), "pub fn One() {}\n").unwrap();
+
+	let Rows = Census::By_Crate(&Path).expect("by crate");
+
+	assert_eq!(Rows.len(), 1);
+
+	assert_eq!(Rows[0].0, "Substrate/Bar");
+
+	assert_eq!(Rows[0].1.Files, 1);
+
+	assert_eq!(Rows[0].1.Lines, 1);
+
+	let _ = fs::remove_dir_all(&Path);
 }

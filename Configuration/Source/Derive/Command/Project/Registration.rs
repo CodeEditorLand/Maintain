@@ -20,6 +20,7 @@ use serde::{Deserialize, Serialize};
 /// One command registration.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// The registration kind: `Command` or `Alias`.
 	pub Kind:String,
 

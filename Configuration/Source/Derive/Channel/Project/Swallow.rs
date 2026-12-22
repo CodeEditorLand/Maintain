@@ -18,6 +18,7 @@ use serde::{Deserialize, Serialize};
 /// One channel swallow policy row.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// The channel or channel prefix the renderer swallows.
 	pub Channel:String,
 

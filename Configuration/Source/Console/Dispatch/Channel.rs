@@ -19,6 +19,7 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
+
 	if Words.len() < 2 {
 		println!("usage: channel <id>");
 
@@ -37,10 +38,15 @@ pub(crate) fn Fn(
 	for Each in Found {
 		println!(
 			"{} service={} side={} at {}:{}",
+
 			Each.ID,
+
 			Each.Service,
+
 			Each.Side,
+
 			Each.Module,
+
 			Each.Line.unwrap_or(0)
 		);
 	}

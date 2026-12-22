@@ -46,6 +46,7 @@ pub fn Fn(
 
 	_DryRun:bool,
 ) -> Type<()> {
+
 	match Chosen {
 		Action::Enum::List => List(LandRoot),
 
@@ -69,6 +70,7 @@ pub fn Fn(
 
 /// Load the workspace configuration whose profiles this module reports.
 fn Load(LandRoot:&Path) -> Type<Configuration::Struct> {
+
 	Configuration::Load::Workspace::Fn(&M!(LandRoot |> Lossy)).map_err(
 		|Cause| Enum::Refused(format!("configuration not loaded: {Cause}")),
 	)
@@ -76,6 +78,7 @@ fn Load(LandRoot:&Path) -> Type<Configuration::Struct> {
 
 /// List every build profile the configuration declares.
 fn List(LandRoot:&Path) -> Type<()> {
+
 	let Config = Load(LandRoot)?;
 
 	let mut Names:Vec<&String> = Config.Profiles.keys().collect();
@@ -91,8 +94,11 @@ fn List(LandRoot:&Path) -> Type<()> {
 
 		println!(
 			"  {:<24} - {} [{}]",
+
 			Name,
+
 			Entry.Description.as_deref().unwrap_or("-"),
+
 			Entry.Workbench.as_deref().unwrap_or("-")
 		);
 	}
@@ -102,6 +108,7 @@ fn List(LandRoot:&Path) -> Type<()> {
 
 /// Show one build profile.
 fn Show(LandRoot:&Path, Name:Option<&str>) -> Type<()> {
+
 	let Name = M!(Take_Some_Or(Name, Name, {
 		return Err(Enum::Refused(
 			"profile name required for show".to_string(),
@@ -161,6 +168,7 @@ fn Show(LandRoot:&Path, Name:Option<&str>) -> Type<()> {
 
 /// Validate one build profile.
 fn Validate(LandRoot:&Path, Name:Option<&str>) -> Type<()> {
+
 	let Name = M!(Take_Some_Or(Name, Name, {
 		return Err(Enum::Refused(
 			"profile name required for validate".to_string(),
@@ -182,6 +190,7 @@ fn Validate(LandRoot:&Path, Name:Option<&str>) -> Type<()> {
 
 		println!(
 			"Known profiles: {}",
+
 			Known
 				.iter()
 				.map(|Each| Each.as_str())
@@ -201,6 +210,7 @@ fn Validate(LandRoot:&Path, Name:Option<&str>) -> Type<()> {
 
 /// List every workbench.
 fn Workbenches() {
+
 	Header("Available Workbenches");
 
 	println!();
@@ -215,11 +225,13 @@ fn Workbenches() {
 
 	println!(concat!(
 		"  Features: Direct Mountain IPC, Wind services, ",
+
 		"Effect-TS bootstrap",
 	));
 
 	println!(concat!(
 		"  Use for: Tauri desktop, Production use, Maximum ",
+
 		"compatibility",
 	));
 
@@ -237,6 +249,7 @@ fn Workbenches() {
 
 	println!(concat!(
 		"  Use for: Web deployment, Quick testing, Minimal ",
+
 		"setup",
 	));
 
@@ -252,6 +265,7 @@ fn Workbenches() {
 
 	println!(concat!(
 		"  Features: Native components, Custom workbench, ",
+
 		"Wind services",
 	));
 
@@ -269,11 +283,13 @@ fn Workbenches() {
 
 	println!(concat!(
 		"  Features: Full Electron APIs, Comprehensive ",
+
 		"polyfills",
 	));
 
 	println!(concat!(
 		"  Use for: Maximum VSCode compatibility, Extension ",
+
 		"support",
 	));
 
@@ -294,6 +310,7 @@ fn Workbenches() {
 
 /// List every feature.
 fn Features() {
+
 	Header("Available Features");
 
 	println!();
@@ -302,16 +319,19 @@ fn Features() {
 
 	println!(concat!(
 		"  tauri_ipc          - Enable Tauri IPC ",
+
 		"communication",
 	));
 
 	println!(concat!(
 		"  wind_services      - Enable Wind service ",
+
 		"integration",
 	));
 
 	println!(concat!(
 		"  mountain_providers - Enable Mountain provider ",
+
 		"integration",
 	));
 
@@ -321,11 +341,13 @@ fn Features() {
 
 	println!(concat!(
 		"  electron_polyfills - Enable Electron API ",
+
 		"polyfills",
 	));
 
 	println!(concat!(
 		"  vscode_protocols   - Enable VSCode protocol ",
+
 		"handlers",
 	));
 
@@ -335,42 +357,50 @@ fn Features() {
 
 	println!(concat!(
 		"  webview_panels       - Enable webview panel ",
+
 		"support",
 	));
 
 	println!(concat!(
 		"  integrated_terminal  - Enable integrated ",
+
 		"terminal",
 	));
 
 	println!(concat!(
 		"  language_servers     - Enable language server ",
+
 		"support",
 	));
 
 	println!(concat!(
 		"  debugger_integration - Enable debugger ",
+
 		"integration",
 	));
 
 	println!(concat!(
 		"  source_control       - Enable source control ",
+
 		"integration",
 	));
 
 	println!(concat!(
 		"  extension_host       - Enable extension host ",
+
 		"support",
 	));
 
 	println!(concat!(
 		"  remote_development   - Enable remote development ",
+
 		"support",
 	));
 }
 
 /// The three-line heading every table opens with.
 fn Header(Title:&str) {
+
 	println!("========================================");
 
 	println!("{}", Title);

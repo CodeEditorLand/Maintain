@@ -44,6 +44,7 @@ use crate::{
 /// `Enum::Manifest` when the `define` blob or the product merge cannot be
 /// serialised, and `Enum::IO` when the product merge cannot write.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
+
 	let Environment = Product::Environment::Fn(LandRoot)?;
 
 	println!("environment\tproduction\t{}", Product::Production::Fn());
@@ -56,6 +57,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 	println!(
 		"environment	CargoFeatures	{}",
+
 		crate::Codegen::Tier::Features(&Environment)
 	);
 
@@ -68,6 +70,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 /// Print one prefix of the resolved environment, sorted by key.
 fn Show(Environment:&BBTreeMap<String, String>, Prefix:&str) {
+
 	for (Key, Value) in Environment {
 		if Key.starts_with(Prefix) {
 			println!("{}\t{}\t{}", Prefix.to_ascii_lowercase(), Key, Value);
@@ -77,6 +80,7 @@ fn Show(Environment:&BBTreeMap<String, String>, Prefix:&str) {
 
 /// The Cocoon `define` blob the resolved environment produces.
 fn Define(Environment:&BBTreeMap<String, String>) -> Type<String> {
+
 	let mut Out:serde_json::Map<String, serde_json::Value> =
 		serde_json::Map::new();
 
@@ -85,6 +89,7 @@ fn Define(Environment:&BBTreeMap<String, String>) -> Type<String> {
 
 		Out.insert(
 			Token,
+
 			serde_json::Value::String(
 				serde_json::to_string(Value)
 					.map_err(|Cause| Enum::Manifest(Cause.to_string()))?,
@@ -98,6 +103,7 @@ fn Define(Environment:&BBTreeMap<String, String>) -> Type<String> {
 
 /// The `__Land<Section>_<Key>__` token one variable becomes.
 fn Token(Key:&str) -> Option<String> {
+
 	for (Source, Name) in
 		[("Tier", "Tier"), ("Product", "Product"), ("Network", "Network")]
 	{

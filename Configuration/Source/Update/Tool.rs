@@ -48,14 +48,18 @@ use crate::{
 
 /// The `Tools` operation: install what was asked for, then report.
 pub fn Fn(LandRoot:&Path, Provision:bool, DryRun:bool) -> Type<()> {
+
 	let Require = Load(LandRoot)?;
 
 	if Provision {
 		for Each in &Require.Packages {
 			println!(
 				"\t{}\t{}@{}",
+
 				Word(Install(Each, LandRoot, DryRun)?),
+
 				Each.Name,
+
 				Each.Version
 			);
 		}
@@ -72,9 +76,13 @@ pub fn Fn(LandRoot:&Path, Provision:bool, DryRun:bool) -> Type<()> {
 
 		println!(
 			"\t{}\t{}\t{}\t{}",
+
 			Word(Each.Present),
+
 			Each.Name,
+
 			Each.Version,
+
 			Each.Why
 		);
 
@@ -92,6 +100,7 @@ pub fn Fn(LandRoot:&Path, Provision:bool, DryRun:bool) -> Type<()> {
 
 /// Read both inventory files under `Require/` into one requirement.
 fn Load(LandRoot:&Path) -> Type<Struct> {
+
 	let Base = LandRoot.join("Require");
 
 	let Binaries = Read(&Base.join("Binaries.json"))?;
@@ -103,18 +112,25 @@ fn Load(LandRoot:&Path) -> Type<Struct> {
 
 /// Probe every entry of one requirement, in inventory order.
 fn Inspect(Require:&Struct) -> Type<Vec<Status::Struct>> {
+
 	let mut Probes:Vec<(
 		String,
+
 		Vec<String>,
+
 		String,
+
 		BBTreeMap<String, String>,
 	)> = Vec::new();
 
 	for Each in &Require.Binaries {
 		Probes.push((
 			Each.Name.clone(),
+
 			Each.Probe.clone(),
+
 			Each.Why.clone(),
+
 			Each.Installers.clone(),
 		));
 	}
@@ -122,8 +138,11 @@ fn Inspect(Require:&Struct) -> Type<Vec<Status::Struct>> {
 	for Each in &Require.Packages {
 		Probes.push((
 			format!("{}@{}", Each.Name, Each.Version),
+
 			Each.Probe.clone(),
+
 			Each.Why.clone(),
+
 			Each.Installers.clone(),
 		));
 	}
@@ -135,10 +154,14 @@ fn Inspect(Require:&Struct) -> Type<Vec<Status::Struct>> {
 
 /// Read one inventory file, or an empty inventory when it is absent.
 fn Read(At:&Path) -> Type<Struct> {
+
 	serde_json::from_str(&M!(Take_Ok(
 		std::fs::read_to_string(At),
+
 		Text,
+
 		Cause,
+
 		{
 			match Cause.kind() {
 				std::io::ErrorKind::NotFound => return Ok(Empty()),
@@ -161,6 +184,7 @@ fn Install(
 
 	DryRun:bool,
 ) -> Type<bool> {
+
 	let Program = Head(&Package.Probe);
 
 	if Command::Has::Fn(Program) {
@@ -181,9 +205,13 @@ fn Install(
 
 			Launch(
 				"pnpm",
+
 				&["add", "-g", Spec.as_str()],
+
 				LandRoot,
+
 				Program,
+
 				DryRun,
 			)
 		},
@@ -191,15 +219,23 @@ fn Install(
 		Kind::Enum::Cargo => {
 			Launch(
 				"cargo",
+
 				&[
 					"install",
+
 					"--locked",
+
 					Package.Name.as_str(),
+
 					"--version",
+
 					Package.Version.as_str(),
 				],
+
 				LandRoot,
+
 				Program,
+
 				DryRun,
 			)
 		},
@@ -220,6 +256,7 @@ fn Launch(
 
 	DryRun:bool,
 ) -> Type<bool> {
+
 	println!("\t$ {} {}", Program, Args.join(" "));
 
 	if DryRun {
@@ -245,6 +282,7 @@ fn Probe(
 
 	Installers:&BBTreeMap<String, String>,
 ) -> Status::Struct {
+
 	let Program = Head(Args);
 
 	let Rest:Vec<&str> =
@@ -273,6 +311,7 @@ fn Probe(
 
 /// The program a probe names, or an empty string when it names none.
 fn Head(Args:&[String]) -> &str {
+
 	match Args.first() {
 		Some(First) => First.as_str(),
 
@@ -282,6 +321,7 @@ fn Head(Args:&[String]) -> &str {
 
 /// The installer this platform uses for one entry, or an empty string.
 fn Preset(Installers:&BBTreeMap<String, String>) -> &str {
+
 	match Installers.get(Platform()) {
 		Some(Found) => Found.as_str(),
 
@@ -294,6 +334,7 @@ fn Platform() -> &'static str { std::env::consts::OS }
 
 /// The word the report prints for one finding.
 fn Word(Present:bool) -> &'static str {
+
 	match Present {
 		true => "ok",
 

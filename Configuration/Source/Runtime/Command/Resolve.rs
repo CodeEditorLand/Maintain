@@ -30,13 +30,18 @@ use std::path::{Path as Std_Path, PathBuf};
 
 /// The full path of `Program` when it is a bare name found on `PATH`.
 pub fn Path(Program:&str) -> Option<PathBuf> {
+
 	let Name = Std_Path::new(Program);
 
 	if Program.is_empty()
+
 		|| Name.is_absolute()
+
 		|| Name.components().count() > 1
 		|| Program.contains('/')
+
 		|| Program.contains('\\')
+
 	{
 		return None;
 	}
@@ -68,6 +73,7 @@ pub fn Path(Program:&str) -> Option<PathBuf> {
 
 /// The resolved spelling a child should run, or `Program` unchanged.
 pub fn Fn(Program:&str) -> String {
+
 	match Path(Program) {
 		Some(Path) => Path.to_string_lossy().into_owned(),
 
@@ -77,6 +83,7 @@ pub fn Fn(Program:&str) -> String {
 
 /// The suffixes tried after a bare name, in lookup order.
 fn Suffixes(Program:&str) -> Vec<String> {
+
 	if Std_Path::new(Program).extension().is_some() {
 		return vec![String::new()];
 	}

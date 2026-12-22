@@ -36,6 +36,7 @@ const Selected:&[&str] = &["Starting", "Ready", "Restored", "Eventually"];
 /// One row of Rest's lifecyclePhase fact.
 #[derive(Debug, Clone, serde::Deserialize)]
 struct Row {
+
 	/// The upstream enum member name.
 	Name:String,
 
@@ -55,6 +56,7 @@ struct Row {
 pub(super) fn EmitLifecycle(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
+
 	Directives.Watch(Facts);
 
 	if !Path::new(Facts).is_file() {
@@ -81,6 +83,7 @@ pub(super) fn EmitLifecycle(
 /// naming a selected symbol that the fact does not carry or a value that does
 /// not fit `u8`.
 pub(super) fn Fn(At:&Path) -> Result<String, String> {
+
 	let Text = std::fs::read_to_string(At)
 		.map_err(|Each| format!("{}: {Each}", At.display()))?;
 
@@ -102,7 +105,9 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 		let Value = u8::try_from(Row.Value).map_err(|_| {
 			format!(
 				"{}: {Name} value {} does not fit u8",
+
 				At.display(),
+
 				Row.Value
 			)
 		})?;
@@ -111,6 +116,7 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 
 		Out.Line(&Hosted::Rust::Doc::Fn(&format!(
 			"`{Name}` from `{}`.",
+
 			Row.Origin
 		)));
 
@@ -128,6 +134,7 @@ fn Find<'a>(
 
 	At:&Path,
 ) -> Result<&'a Row, String> {
+
 	Parsed.iter().find(|Each| Each.Name == Symbol).ok_or_else(|| {
 		format!("{}: {Symbol} is not in the lifecyclePhase fact", At.display())
 	})

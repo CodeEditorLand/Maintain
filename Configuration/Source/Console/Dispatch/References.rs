@@ -20,6 +20,7 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
+
 	let Filter = Words.get(1).cloned();
 
 	for Each in Store::Reference::Read(&Path)? {
@@ -35,9 +36,13 @@ pub(crate) fn Fn(
 
 		println!(
 			"{} {} [{}] family={}",
+
 			Each.ID,
+
 			Each.Source,
+
 			Each.Concepts.join(","),
+
 			Each.Family
 		);
 	}

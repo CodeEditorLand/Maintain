@@ -16,6 +16,7 @@ use super::{Channel_Rows, Fixture, With_Scratch, Write_Channel_Rows};
 
 /// A tampered channel id changes the fixture text.
 pub fn Fn(StorePath:&Path, _SourceRoot:&Path) -> Result<(), String> {
+
 	With_Scratch::Fn(StorePath, "tamper-store-row", |Scratch| {
 		let Before = Fixture(StorePath);
 

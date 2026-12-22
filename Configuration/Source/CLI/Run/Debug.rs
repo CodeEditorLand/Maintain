@@ -13,6 +13,7 @@ use crate::Runtime::{Error::Result::Type, Root};
 
 /// Print the resolved policy, the repositories and the manifests.
 pub fn Fn() -> Type<()> {
+
 	let LandRoot = Root::Fn()?;
 
 	crate::Debug::Fn(&LandRoot)

@@ -273,6 +273,7 @@ fn EveryFieldMovesTheKey() {
 /// fingerprint.
 #[test]
 fn CoverageIsInTheKey() {
+
 	let Base = Record();
 
 	assert_ne!(
@@ -285,6 +286,7 @@ fn CoverageIsInTheKey() {
 			),
 			..Base.clone()
 		}),
+
 		Fingerprint::Fn(&Base)
 	);
 }
@@ -292,6 +294,7 @@ fn CoverageIsInTheKey() {
 /// Assert the unresolved vector case reports `Unresolved` with no digest.
 #[test]
 fn UnresolvedCarriesNoDigest() {
+
 	let Each = Cases()
 		.into_iter()
 		.find(|Each| Each.Name == "Unresolved")
@@ -305,6 +308,7 @@ fn UnresolvedCarriesNoDigest() {
 /// Assert the version projection uses the short build key prefix.
 #[test]
 fn VersionIsAShortProjection() {
+
 	let Each = Cases()
 		.into_iter()
 		.find(|Each| Each.Name == "Minimal")
@@ -313,9 +317,12 @@ fn VersionIsAShortProjection() {
 	assert_eq!(
 		Render::Fn(
 			Render::Projection::Enum::Version,
+
 			&Each.Identity,
+
 			&Each.Build,
 		),
+
 		"0.0.1+Build.957d875d139f"
 	);
 
@@ -325,6 +332,7 @@ fn VersionIsAShortProjection() {
 /// Assert the minimal projection is `product/short-key`.
 #[test]
 fn MinimalIsTheProductAndTheShortKey() {
+
 	let Each = Cases()
 		.into_iter()
 		.find(|Each| Each.Name == "Minimal")
@@ -333,9 +341,12 @@ fn MinimalIsTheProductAndTheShortKey() {
 	assert_eq!(
 		Render::Fn(
 			Render::Projection::Enum::Minimal,
+
 			&Each.Identity,
+
 			&Each.Build
 		),
+
 		"Maintain/957d875d139f"
 	);
 }
@@ -343,6 +354,7 @@ fn MinimalIsTheProductAndTheShortKey() {
 /// Assert the qualified projection is the standard address path.
 #[test]
 fn QualifiedIsTheStandardAddress() {
+
 	let Each = Cases()
 		.into_iter()
 		.find(|Each| Each.Name == "Minimal")
@@ -351,9 +363,12 @@ fn QualifiedIsTheStandardAddress() {
 	assert_eq!(
 		Render::Fn(
 			Render::Projection::Enum::Qualified(Address()),
+
 			&Each.Identity,
+
 			&Each.Build
 		),
+
 		"Maintain/CLI/Native/Candidate/0.0.1/aarch64-apple-darwin/Executable/\
 		 957d875d139f"
 	);
@@ -362,6 +377,7 @@ fn QualifiedIsTheStandardAddress() {
 /// Assert the filesystem projection joins the address with hyphens.
 #[test]
 fn FilesystemJoinsTheAddress() {
+
 	let Each = Cases()
 		.into_iter()
 		.find(|Each| Each.Name == "Minimal")
@@ -370,9 +386,12 @@ fn FilesystemJoinsTheAddress() {
 	assert_eq!(
 		Render::Fn(
 			Render::Projection::Enum::Filesystem(Address()),
+
 			&Each.Identity,
+
 			&Each.Build
 		),
+
 		"Maintain-CLI-Native-Candidate-0.0.\
 		 1-aarch64-apple-darwin-Executable-957d875d139f"
 	);
@@ -381,6 +400,7 @@ fn FilesystemJoinsTheAddress() {
 /// Assert the JSON projection carries the full key and the record.
 #[test]
 fn JSONCarriesTheFullKeyAndTheRecord() {
+
 	let Each = Cases()
 		.into_iter()
 		.find(|Each| Each.Name == "Minimal")
@@ -394,11 +414,13 @@ fn JSONCarriesTheFullKeyAndTheRecord() {
 
 	assert_eq!(
 		Parsed["Build"],
+
 		serde_json::Value::String(Each.Build.Text().to_string())
 	);
 
 	assert_eq!(
 		Parsed["Identity"],
+
 		serde_json::from_str::<serde_json::Value>(&Each.Canonical)
 			.expect("the canonical parses")
 	);
@@ -408,6 +430,7 @@ fn JSONCarriesTheFullKeyAndTheRecord() {
 /// form.
 #[test]
 fn ShortKeyNeverReplacesTheFullOne() {
+
 	let Identity = Record();
 
 	let Build = Fingerprint::Fn(&Identity);

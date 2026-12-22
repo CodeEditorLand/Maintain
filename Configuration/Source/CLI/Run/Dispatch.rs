@@ -13,6 +13,7 @@ use crate::Runtime::{Error::Result::Type, Root};
 
 /// Run the producer builds the claims say are needed, until they settle.
 pub fn Fn(Cap:u32, Store:Option<String>) -> Type<()> {
+
 	let LandRoot = Root::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
@@ -25,8 +26,11 @@ pub fn Fn(Cap:u32, Store:Option<String>) -> Type<()> {
 
 	println!(
 		"dispatch	{} round(s), {} producer(s) ran, {} claim(s) waiting",
+
 		Outcome.Rounds,
+
 		Outcome.Ran.len(),
+
 		Outcome.Waiting.len()
 	);
 

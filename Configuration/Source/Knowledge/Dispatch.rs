@@ -31,15 +31,21 @@ use std::path::Path;
 /// Each producer's build command, run from the Land root.
 const Producers:&[(&str, &str)] = &[
 	("Rest", "sh Element/Rest/prepublishOnly.sh"),
+
 	("Wind", "sh Element/Wind/Source/prepublishOnly.sh"),
+
 	("Worker", "sh Element/Worker/Source/prepublishOnly.sh"),
+
 	("Common", "pnpm --dir Element/Common run prepublishOnly"),
+
 	("Sky", "pnpm --dir Element/Sky run prepublishOnly"),
+
 	("Mountain", "cargo build -p Mountain"),
 ];
 
 /// The declared command for `Element`, when one is declared.
 fn Command_For(Element:&str) -> Option<&'static str> {
+
 	Producers
 		.iter()
 		.find(|(Known, _)| *Known == Element)
@@ -49,6 +55,7 @@ fn Command_For(Element:&str) -> Option<&'static str> {
 /// What one dispatch run did.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Outcome {
+
 	/// Evaluation rounds performed.
 	pub Rounds:u32,
 
@@ -73,9 +80,11 @@ pub struct Outcome {
 /// resolved, a producer has no declared command, a command cannot start, or a
 /// producer exits non-zero.
 pub fn Fn(Store:&Path, Cap:u32) -> Result<Outcome, String> {
+
 	if !Store.is_file() {
 		return Err(format!(
 			"dispatch: store {} does not exist",
+
 			Store.display()
 		));
 	}
@@ -102,6 +111,7 @@ pub fn Fn(Store:&Path, Cap:u32) -> Result<Outcome, String> {
 		for Each in &Claims {
 			if Store::Poll::Fn(
 				Store,
+
 				&[Store::Poll::Need {
 					From:&Each.From,
 
@@ -154,6 +164,7 @@ pub fn Fn(Store:&Path, Cap:u32) -> Result<Outcome, String> {
 			if !Status.success() {
 				return Err(format!(
 					"dispatch: `{Producer}` build (`{Command}`) exited {}",
+
 					Status
 				));
 			}

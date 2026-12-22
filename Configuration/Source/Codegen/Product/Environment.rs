@@ -35,6 +35,7 @@ use std::path::Path;
 use bbtree::unsync::BBTreeMap;
 
 use crate::Runtime::Error::{Enum, Result::Type};
+
 use super::Production;
 
 /// Read every `.env.Land*` file and resolve one environment.
@@ -44,6 +45,7 @@ use super::Production;
 /// Returns `Enum::Refused` when a file cannot be read or parsed, or needs
 /// shell expansion.
 pub fn Fn(LandRoot:&Path) -> Type<BBTreeMap<String, String>> {
+
 	WithProduction(LandRoot, Production::Fn())
 }
 
@@ -58,6 +60,7 @@ pub fn WithProduction(
 
 	Release:bool,
 ) -> Type<BBTreeMap<String, String>> {
+
 	let Resolved =
 		Compositional::Environment::Resolve_Map(LandRoot, Release, CallerKey)
 			.map_err(Enum::Refused)?;
@@ -73,8 +76,12 @@ pub fn WithProduction(
 
 /// Whether the caller's own exported variable wins over the files.
 fn CallerKey(Key:&str) -> bool {
+
 	Key.starts_with("Tier")
+
 		|| Key.starts_with("Product")
+
 		|| Key.starts_with("Network")
+
 		|| Common::Environment::Keys::Caller.contains(&Key)
 }

@@ -51,6 +51,7 @@ use crate::{
 
 /// Resolve a profile name, following an alias when the file has one.
 pub fn Alias(Name:&str, Config:&Configuration::Struct) -> String {
+
 	match &Config.CLI {
 		Some(Settings) => {
 			match Settings.ProfileAliases.get(Name) {
@@ -80,6 +81,7 @@ pub fn Overrides(
 
 	Dependency:&Option<String>,
 ) -> HashMap<String, String> {
+
 	match Workbench {
 		Some(Chosen) => {
 			// Clear every workbench flag, then set the chosen one.
@@ -134,6 +136,7 @@ pub fn Dual(
 
 	Relevant:fn(&str) -> bool,
 ) -> HashMap<String, String> {
+
 	let mut Environment = HashMap::new();
 
 	// Layer 1: the template defaults are the lowest priority.
@@ -185,6 +188,7 @@ pub fn Dual(
 
 /// Print the header of one build or run.
 pub fn Header(Verb:&str, Name:&str, Entry:&Profile) {
+
 	println!("\n========================================");
 
 	println!("Land {Verb}: {Name}");
@@ -210,6 +214,7 @@ pub fn Header(Verb:&str, Name:&str, Entry:&Profile) {
 
 /// Print a resolved environment map.
 pub fn Print(EnvironmentVariables:&HashMap<String, String>, Indent:&str) {
+
 	println!("\nResolved Environment:");
 
 	let mut SortedEnvironment:Vec<_> = EnvironmentVariables.iter().collect();
@@ -219,7 +224,9 @@ pub fn Print(EnvironmentVariables:&HashMap<String, String>, Indent:&str) {
 	for (Key, Value) in SortedEnvironment {
 		println!(
 			"{Indent}{:<25} = {}",
+
 			Key,
+
 			(match Value.is_empty() {
 				true => "(empty)",
 
@@ -243,6 +250,7 @@ pub fn List(
 
 	Bundlers:bool,
 ) -> Type<()> {
+
 	println!("\n{Title}");
 
 	println!("{}\n", "=".repeat(50));
@@ -259,7 +267,9 @@ pub fn List(
 		.iter()
 		.filter(|(Key, _)| {
 			Key.starts_with("production")
+
 				|| Key.starts_with("release")
+
 				|| Key.starts_with("web")
 		})
 		.collect();
@@ -271,7 +281,9 @@ pub fn List(
 				.iter()
 				.filter(|(Key, _)| {
 					Key.contains("bundler")
+
 						|| Key.contains("swc")
+
 						|| Key.contains("oxc")
 				})
 				.collect()
@@ -298,7 +310,9 @@ pub fn List(
 			.and_then(|Settings| Settings.DefaultProfile.as_ref())
 			.map(|Text| Text.as_str())
 			.unwrap_or("")
+
 			== Name.as_str()
+
 		{
 			true => " [RECOMMENDED]",
 
@@ -307,8 +321,11 @@ pub fn List(
 
 		println!(
 			"{Indent}{:<20} - {}{}",
+
 			Name.green(),
+
 			Entry.Description.as_deref().unwrap_or("No description"),
+
 			Marker.bright_magenta()
 		);
 
@@ -326,12 +343,15 @@ pub fn List(
 					for (Feature, Enabled) in Features {
 						println!(
 							"{Verbose_Indent}{:>20} {} = {}",
+
 							Feature.cyan(),
+
 							(match *Enabled {
 								true => "[X]",
 
 								false => "[ ]",
 							}),
+
 							Enabled
 						);
 					}
@@ -348,7 +368,9 @@ pub fn List(
 	for (Name, Entry) in &ReleaseProfiles {
 		println!(
 			"{Indent}{:<20} - {}",
+
 			Name.green(),
+
 			Entry.Description.as_deref().unwrap_or("No description")
 		);
 
@@ -373,7 +395,9 @@ pub fn List(
 			for (Name, Entry) in &BundlerProfiles {
 				println!(
 					"{Indent}{:<20} - {}",
+
 					Name.green(),
+
 					Entry.Description.as_deref().unwrap_or("No description")
 				);
 			}
@@ -392,7 +416,9 @@ pub fn List(
 					for (AliasName, Target) in &CLIConfig.ProfileAliases {
 						println!(
 							"{Indent}{:<10} -> {}",
+
 							AliasName.cyan(),
+
 							Target
 						);
 					}
@@ -420,11 +446,13 @@ pub fn Show(
 
 	Build_Command:bool,
 ) -> Type<()> {
+
 	let Resolved = Alias(Name, Config);
 
 	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
 		return Err(Enum::Refused(format!(
 			"Profile '{}' not found.",
+
 			Resolved
 		)));
 	}));
@@ -526,6 +554,7 @@ pub fn Show(
 pub fn Print_Workbench(
 	Found:&crate::Configuration::Workbench::Feature::Struct,
 ) {
+
 	match &Found.Coverage {
 		Some(Coverage) => {
 			println!("  Coverage: {}", Coverage);
@@ -577,11 +606,13 @@ pub fn Validate(
 
 	Check_Workbench:bool,
 ) -> Type<()> {
+
 	let Resolved = Alias(Name, Config);
 
 	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
 		return Err(Enum::Refused(format!(
 			"Profile '{}' not found.",
+
 			Resolved
 		)));
 	}));
@@ -616,9 +647,12 @@ pub fn Validate(
 										Issues.push(format!(
 											concat!(
 												"Workbench '{}' not ",
+
 												"defined in workbench ",
+
 												"configuration"
 											),
+
 											Workbench
 										));
 									},
@@ -665,6 +699,7 @@ pub fn Validate(
 				false => {
 					println!(
 						"\n{} Warnings:",
+
 						Warnings.len().to_string().yellow()
 					);
 
@@ -703,11 +738,13 @@ pub fn Resolve(
 
 	Route:bool,
 ) -> Type<()> {
+
 	let Resolved = Alias(Name, Config);
 
 	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
 		return Err(Enum::Refused(format!(
 			"Profile '{}' not found.",
+
 			Resolved
 		)));
 	}));
@@ -770,11 +807,13 @@ pub fn Resolve(
 			for (Feature, Enabled) in Features {
 				println!(
 					"{Indent}{} {}",
+
 					(match *Enabled {
 						true => "[X]",
 
 						false => "[ ]",
 					}),
+
 					Feature
 				);
 			}
@@ -790,10 +829,14 @@ pub fn Resolve(
 
 /// The build command a profile kind runs.
 pub fn Command(Name:&str, Config:&Configuration::Struct) -> String {
+
 	// Determine the command from the profile kind.
 	let CommandKey = if Name.starts_with("production")
+
 		|| Name.starts_with("release")
+
 		|| Name.starts_with("web")
+
 	{
 		"production"
 	} else {
@@ -831,6 +874,7 @@ pub fn Command(Name:&str, Config:&Configuration::Struct) -> String {
 /// Whether `Key` belongs to the build or run environment: a workbench flag or
 /// a member of any extra key set.
 pub fn Relevant(Key:&str, Sets:&[&[&str]]) -> bool {
+
 	if crate::Run::Environment::Workbench::Names.contains(&Key) {
 		return true;
 	}

@@ -19,6 +19,7 @@
 /// The exit code and both streams of one finished command.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Struct {
+
 	/// The process exit code, or `-1` when the process was signalled.
 	pub Code:i32,
 

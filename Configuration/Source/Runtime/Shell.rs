@@ -33,6 +33,7 @@ use std::path::{Path as Std_Path, PathBuf};
 
 /// The POSIX shell a `.sh` child runs under.
 pub fn Program() -> String {
+
 	match Found() {
 		Some(Path) => Path.to_string_lossy().into_owned(),
 
@@ -42,17 +43,21 @@ pub fn Program() -> String {
 
 /// The directory of the resolved shell when it is an absolute path.
 pub fn Directory() -> Option<PathBuf> {
+
 	Found().and_then(|Path| Path.parent().map(Std_Path::to_path_buf))
 }
 
 /// Whether a child needs an explicit `PATH`.
 pub fn Present() -> bool {
+
 	Directory().is_some()
+
 		|| (cfg!(windows) && std::env::var_os("PATH").is_some())
 }
 
 /// The `PATH` for a child that may run a `.sh` script.
 pub fn Path(Prefixes:&[PathBuf]) -> String {
+
 	let Base = std::env::var_os("PATH").unwrap_or_default();
 
 	let Text = Base.to_string_lossy().into_owned();
@@ -64,6 +69,7 @@ pub fn Path(Prefixes:&[PathBuf]) -> String {
 
 /// The same over an explicit base `PATH` value.
 pub fn Path_Value(Base:&str, Prefixes:&[PathBuf]) -> String {
+
 	let Parts = Augment(std::env::split_paths(Base).collect(), Prefixes);
 
 	Join(&Parts, Base)
@@ -71,6 +77,7 @@ pub fn Path_Value(Base:&str, Prefixes:&[PathBuf]) -> String {
 
 /// Join the parts with the host separator, or fall back unchanged.
 fn Join(Parts:&[PathBuf], Fallback:&str) -> String {
+
 	match std::env::join_paths(Parts) {
 		Ok(Value) => Value.to_string_lossy().into_owned(),
 
@@ -80,6 +87,7 @@ fn Join(Parts:&[PathBuf], Fallback:&str) -> String {
 
 /// Prefixes, then the shell directory, then the base entries, each once.
 fn Augment(Base:Vec<PathBuf>, Prefixes:&[PathBuf]) -> Vec<PathBuf> {
+
 	let mut Out:Vec<PathBuf> = Vec::new();
 
 	for Each in Prefixes {
@@ -99,6 +107,7 @@ fn Augment(Base:Vec<PathBuf>, Prefixes:&[PathBuf]) -> Vec<PathBuf> {
 
 /// Add one entry when it is not already present.
 fn Push(Into:&mut Vec<PathBuf>, At:&Std_Path) {
+
 	if !Into.iter().any(|Each| Each.as_path() == At) {
 		Into.push(At.to_path_buf());
 	}
@@ -106,6 +115,7 @@ fn Push(Into:&mut Vec<PathBuf>, At:&Std_Path) {
 
 /// The resolved shell path, when one is found beyond the bare name.
 fn Found() -> Option<PathBuf> {
+
 	#[cfg(windows)]
 	{
 		if let Some(Path) = crate::Runtime::Command::Resolve::Path("sh") {
@@ -131,6 +141,7 @@ fn Found() -> Option<PathBuf> {
 /// implied by any `git.exe` on `PATH`, in probe order.
 #[cfg(windows)]
 fn Git_Locations() -> Vec<PathBuf> {
+
 	let mut Roots:Vec<PathBuf> = Vec::new();
 
 	for Variable in

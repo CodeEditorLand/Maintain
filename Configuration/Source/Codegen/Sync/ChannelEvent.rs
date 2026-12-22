@@ -59,6 +59,7 @@ const Destination:&str = "Element/Wind/Source/IPC/Generated/ChannelEvent.ts";
 
 /// One authored channel-event binding; the wire is resolved from `SkyEvent.rs`.
 struct Binding {
+
 	/// The Wind channel name the renderer service subscribes on.
 	Channel:&'static str,
 
@@ -72,90 +73,115 @@ struct Binding {
 /// The authored semantic bindings (channel → event method → Sky event variant).
 const Bindings:&[Binding] = &[
 	Binding {
+
 		Channel:"configuration",
 
 		Event:"onDidChangeConfiguration",
 
 		Variant:"ConfigurationChanged",
 	},
+
 	Binding {
+
 		Channel:"extensions",
 
 		Event:"onDidInstallExtension",
 
 		Variant:"ExtensionsInstalled",
 	},
+
 	Binding {
+
 		Channel:"extensions",
 
 		Event:"onDidUninstallExtension",
 
 		Variant:"ExtensionsUninstalled",
 	},
+
 	Binding {
+
 		Channel:"lifecycle",
 
 		Event:"onDidChangePhase",
 
 		Variant:"LifecyclePhaseChanged",
 	},
+
 	Binding {
+
 		Channel:"lifecycle",
 
 		Event:"onWillShutdown",
 
 		Variant:"LifecycleWillShutdown",
 	},
+
 	Binding {
+
 		Channel:"localFilesystem",
 
 		Event:"fileChange",
 
 		Variant:"VFSFileChange",
 	},
+
 	Binding {
+
 		Channel:"localPty",
 
 		Event:"onProcessData",
 
 		Variant:"TerminalData",
 	},
+
 	Binding {
+
 		Channel:"localPty",
 
 		Event:"onProcessExit",
 
 		Variant:"TerminalExit",
 	},
+
 	Binding {
+
 		Channel:"localPty",
 
 		Event:"onProcessReady",
 
 		Variant:"TerminalCreate",
 	},
+
 	Binding {
+
 		Channel:"terminal",
 
 		Event:"onTerminalCreate",
 
 		Variant:"TerminalCreate",
 	},
+
 	Binding {
+
 		Channel:"terminal",
 
 		Event:"onTerminalData",
 
 		Variant:"TerminalData",
 	},
+
 	Binding {
+
 		Channel:"terminal",
 
 		Event:"onTerminalExit",
 
 		Variant:"TerminalExit",
 	},
+
 	Binding {
+
 		Channel:"workspaces",
 
 		Event:"onDidChangeWorkspaceFolders",
@@ -166,6 +192,7 @@ const Bindings:&[Binding] = &[
 
 /// One derived bridge row.
 pub struct Row {
+
 	/// The Wind channel name.
 	pub Channel:String,
 
@@ -187,12 +214,16 @@ pub struct Row {
 /// is missing from the Sky event table, a channel is missing from the channel
 /// registry or its route aliases/predicates, or a wire has no Mountain emitter.
 pub fn Rows(LandRoot:&Path, Emitted:&[ChannelRow::Struct]) -> Type<Vec<Row>> {
+
 	let Events = super::SkyEvent::Spelled(LandRoot)?;
 
 	let Channels = super::Mirror::Rows::Fn(
 		LandRoot,
+
 		ChannelSource,
+
 		ChannelMacro,
+
 		"channel",
 	)?;
 
@@ -206,7 +237,9 @@ pub fn Rows(LandRoot:&Path, Emitted:&[ChannelRow::Struct]) -> Type<Vec<Row>> {
 
 	let KnownChannel = |Name:&str| -> bool {
 		Channels.iter().any(|Each| Each.Wire.split(':').next() == Some(Name))
+
 			|| Aliases.iter().any(|Each| Each.Channel == Name)
+
 			|| Predicates.iter().any(|Each| Each.Prefix == Name)
 	};
 
@@ -219,6 +252,7 @@ pub fn Rows(LandRoot:&Path, Emitted:&[ChannelRow::Struct]) -> Type<Vec<Row>> {
 		if !KnownChannel(Each.Channel) {
 			return Err(Enum::Manifest(format!(
 				"{}: unknown channel `{}` for `{}::{}`",
+
 				ChannelSource, Each.Channel, Each.Channel, Each.Event
 			)));
 		}
@@ -230,6 +264,7 @@ pub fn Rows(LandRoot:&Path, Emitted:&[ChannelRow::Struct]) -> Type<Vec<Row>> {
 			.ok_or_else(|| {
 				Enum::Manifest(format!(
 					"{}: unknown SkyEvent variant `{}` for `{}::{}`",
+
 					SkyEventSource, Each.Variant, Each.Channel, Each.Event
 				))
 			})?;
@@ -237,6 +272,7 @@ pub fn Rows(LandRoot:&Path, Emitted:&[ChannelRow::Struct]) -> Type<Vec<Row>> {
 		if !EmittedWire(&Wire) {
 			return Err(Enum::Manifest(format!(
 				"{}: no Mountain emitter for `{}` (`{}::{}`)",
+
 				Wire, Wire, Each.Channel, Each.Event
 			)));
 		}
@@ -266,6 +302,7 @@ pub fn Fn(
 
 	Emitted:&[ChannelRow::Struct],
 ) -> Type<super::Artefact> {
+
 	let Rows = Rows(LandRoot, Emitted)?;
 
 	Ok(super::Artefact { Path:LandRoot.join(Destination), Text:Render(&Rows)? })
@@ -273,6 +310,7 @@ pub fn Fn(
 
 /// Render the derived rows as TypeScript.
 fn Render(Rows:&[Row]) -> Type<String> {
+
 	let mut Out = Hosted::Text::Builder::New();
 
 	Out.Line(&Hosted::TS::Comment::Fn(
@@ -291,6 +329,7 @@ fn Render(Rows:&[Row]) -> Type<String> {
 
 	Out.Line(&Hosted::TS::Export::Fn(&Hosted::TS::TypeAlias::Fn(
 		"ChannelEventBridgeRow",
+
 		"{\n\treadonly Channel: string;\n}",
 	)));
 
@@ -313,9 +352,11 @@ fn Render(Rows:&[Row]) -> Type<String> {
 				.map(|Each| {
 					Hosted::TS::Property::Fn(
 						&Each.Event,
+
 						&Hosted::TS::InlineObject::Fn(&[
 							Hosted::TS::Property::Fn(
 								"Channel",
+
 								&Hosted::TS::Quote::Fn(&Each.Wire),
 							),
 						]),
@@ -325,6 +366,7 @@ fn Render(Rows:&[Row]) -> Type<String> {
 
 			Hosted::TS::Property::Fn(
 				Channel,
+
 				&Hosted::TS::Object_Spaced::Fn(&EventMembers),
 			)
 		})
@@ -332,9 +374,11 @@ fn Render(Rows:&[Row]) -> Type<String> {
 
 	Out.Line(&Hosted::TS::Export::Fn(&Hosted::TS::Const::Fn(
 		"ChannelEventRows",
+
 		Some(
 			"Readonly<Record<string, Readonly<Record<string, ChannelEventBridgeRow>>>>",
 		),
+
 		&Hosted::TS::Object_Spaced::Fn(&ChannelMembers),
 	)));
 

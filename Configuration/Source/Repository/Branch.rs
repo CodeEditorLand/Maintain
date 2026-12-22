@@ -42,6 +42,7 @@ use crate::Runtime::{
 /// Returns an error from `Scope::Fn`, or `Enum::Git` when a branch or head
 /// reference cannot be created or set.
 pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
+
 	let Tree = crate::Repository::Scope::Fn(Root, Whole)?;
 
 	Report::Line(Word::Branch, &[Name]);
@@ -55,8 +56,11 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 	for Target in &Tree {
 		let Handle = M!(Take_Ok_Or(
 			crate::Repository::Handle::Fn(Target),
+
 			Found,
+
 			_,
+
 			continue
 		));
 
@@ -65,7 +69,9 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 			.ok()
 			.and_then(|Each| Each.shorthand().ok().map(|Each| Each.to_string()))
 			.as_deref()
+
 			== Some(Name)
+
 		{
 			Already += 1;
 
@@ -78,8 +84,10 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 
 		Report::Detail(
 			Word::Branch,
+
 			&[
 				&Target.Name,
+
 				match (Exists, DryRun) {
 					(true, true) => "would switch",
 
@@ -103,22 +111,27 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 			Handle
 				.branch(
 					Name,
+
 					&M!(Let_Some(Head, Head, {
 						Refused += 1;
 
 						Report::Warn(
 							&Target.Path.display().to_string(),
+
 							Word::Branch,
+
 							"no commit to branch from",
 						);
 
 						continue;
 					})),
+
 					false,
 				)
 				.map_err(|Cause| {
 					Enum::Git(format!(
 						"branch {} {}: {}",
+
 						Name, Target.Name, Cause
 					))
 				})?;
@@ -140,9 +153,12 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 
 				Report::Warn(
 					&Target.Path.display().to_string(),
+
 					Word::Branch,
+
 					&format!(
 						"checkout {}: {} - work tree left alone",
+
 						Name, Cause
 					),
 				);
@@ -152,12 +168,18 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 
 	Report::Detail(
 		Word::Done,
+
 		&[
 			&Moved.to_string(),
+
 			crate::Runtime::Report::Phase::Fn(DryRun, "to move", "moved"),
+
 			&Already.to_string(),
+
 			"already",
+
 			&Refused.to_string(),
+
 			"refused",
 		],
 	);

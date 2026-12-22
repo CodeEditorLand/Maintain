@@ -19,6 +19,7 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
+
 	let Filter = M!(Words.get(1).map(|Each| Each.to_lowercase()) |> Default);
 
 	let mut Count = 0usize;
@@ -29,10 +30,15 @@ pub(crate) fn Fn(
 
 			println!(
 				"{} [{}] = {} {} {}",
+
 				Each.Key,
+
 				Each.Profiles.join(","),
+
 				Each.Value,
+
 				Each.Verdict,
+
 				Each.Reader
 			);
 		}

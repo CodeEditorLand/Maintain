@@ -20,6 +20,7 @@ use serde::{Deserialize, Serialize};
 /// One use of an event variant.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// The variant the call site names.
 	pub Variant:String,
 

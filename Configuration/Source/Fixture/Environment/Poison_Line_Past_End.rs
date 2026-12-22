@@ -18,12 +18,14 @@ use super::{
 
 /// A line past the end of the module fails provenance.
 pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
+
 	With_Scratch::Fn(StorePath, "line-past-end", |Scratch| {
 		let mut Rows = Channel_Rows::Fn(Scratch)?;
 
 		let Some(Row) = Rows
 			.iter_mut()
 			.find(|Each| Resolves(SourceRoot, &Each.Module, None))
+
 		else {
 			return Err(String::from("no channel row resolves to a module"));
 		};

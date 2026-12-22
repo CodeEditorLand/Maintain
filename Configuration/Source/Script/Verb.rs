@@ -23,6 +23,7 @@ use clap::ValueEnum;
 /// One script operation the `Script` command dispatches.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum Enum {
+
 	/// List, show or validate the build profiles.
 	#[value(name = "Profile")]
 	Profile,

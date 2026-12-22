@@ -35,6 +35,7 @@ use crate::Runtime::Error::{Enum, Result::Type};
 ///
 /// Returns `Enum::IO` when a removal, creation or marker write fails.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
+
 	let Marker = LandRoot.join("Element/Rest/Target/.LastProfile");
 
 	let Last = match fs::read_to_string(&Marker) {
@@ -59,9 +60,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		if !LandRoot
 			.join(concat!(
 				"Element/Rest/Target/Microsoft/VSCode/out/vs/workbench/",
+
 				"workbench.desktop.main.js",
 			))
 			.is_file()
+
 		{
 			println!("marker	electron	desktop workbench missing");
 
@@ -74,6 +77,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 /// Remove one directory, when it is present.
 fn Remove(At:&Path, DryRun:bool) -> Type<()> {
+
 	if !At.exists() {
 		return Ok(());
 	}
@@ -89,6 +93,7 @@ fn Remove(At:&Path, DryRun:bool) -> Type<()> {
 
 /// Create one directory, when it is absent.
 fn Create(At:&Path, DryRun:bool) -> Type<()> {
+
 	println!("marker\tcreate\t{}", At.display());
 
 	match DryRun {
@@ -100,6 +105,7 @@ fn Create(At:&Path, DryRun:bool) -> Type<()> {
 
 /// Write the profile marker.
 fn Write(At:&Path, Text:&str, DryRun:bool) -> Type<()> {
+
 	println!("marker\twrite\t{}", At.display());
 
 	match DryRun {

@@ -22,6 +22,7 @@
 /// What one entry of the inventory reports when probed.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// The name a maintainer knows the entry by, with its version if pinned.
 	pub Name:String,
 

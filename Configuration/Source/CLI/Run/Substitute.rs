@@ -13,5 +13,6 @@ use crate::Runtime::Error::Result::Type;
 
 /// Run the substitution procedure (`Procedure/Substitute`) for one service.
 pub fn Fn(Service:String, DryRun:bool) -> Type<()> {
+
 	crate::Build::Substitute::CLI(&Service, DryRun)
 }

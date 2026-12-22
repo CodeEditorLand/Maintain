@@ -38,11 +38,13 @@ const Source:&str = include_str!("NPMrc/Source.npmrc");
 
 /// Parse the source into key/value lines, preserving order.
 fn Lines() -> Vec<&'static str> {
+
 	Source.lines().filter(|Each| !Each.trim().is_empty()).collect()
 }
 
 /// Render the canonical `.npmrc` as one Topcoat view.
 pub fn Template() -> impl View + use<> {
+
 	let cx = Cx::new();
 
 	let Rendered:Vec<String> =
@@ -69,6 +71,7 @@ pub fn Text() -> Result<String, String> { super::Render::Fn(Template()) }
 /// Returns an error when the template cannot be rendered, an existing file
 /// cannot be read, or a write fails.
 pub fn Write(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
+
 	let Text = Text()?;
 
 	let mut Targets:Vec<std::path::PathBuf> = vec![LandRoot.join(".npmrc")];
@@ -97,6 +100,7 @@ pub fn Write(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 		})
 		.as_deref()
 			!= Some(Text.as_str()))
+
 		{
 			continue;
 		}

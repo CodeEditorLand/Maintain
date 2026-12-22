@@ -42,7 +42,9 @@ const Types:[&str; 1] = ["Element/Sky/Source/Function/Generated"];
 /// The Rust generated trees the clean step recreates.
 const Rust:[&str; 3] = [
 	"Element/Mountain/Configuration/Source/IPC/Generated",
+
 	"Element/Air/Configuration/Source/Vine/Generated",
+
 	"Element/Grove/Configuration/Source/Protocol/Generated",
 ];
 
@@ -52,6 +54,7 @@ const Scripts:[&str; 1] = ["Element/Wind/Configuration/Codegen"];
 /// The compiled VS Code and Sky trees the clean step removes.
 const Output:[&str; 2] = [
 	"Element/Rest/Target/Microsoft/VSCode",
+
 	"Element/Sky/Target/Static/Application/vs",
 ];
 
@@ -61,6 +64,7 @@ const Output:[&str; 2] = [
 ///
 /// Returns `Enum::IO` when a removal, creation or touch fails.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
+
 	if !std::env::var("Clean").map(|Each| Each == "true").unwrap_or(false) {
 		println!("clean\tskipped\tClean is not true");
 
@@ -92,12 +96,16 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 /// Every `.proto` file the shell bumped, outside a vendor or build tree.
 fn Protos(LandRoot:&Path) -> Vec<PathBuf> {
+
 	crate::Runtime::Walk::Fn(
 		&LandRoot.join("Element"),
+
 		|Entry:&Entry| Keep(&Entry.Path, LandRoot),
+
 		|Entry:&Entry| {
 			Entry.File
 				&& (Entry.Path).extension().and_then(|Each| Each.to_str())
+
 					== Some("proto")
 		},
 	)
@@ -106,6 +114,7 @@ fn Protos(LandRoot:&Path) -> Vec<PathBuf> {
 
 /// Whether the walk may enter one path.
 fn Keep(At:&Path, LandRoot:&Path) -> bool {
+
 	let Rest = Compositional::Recover! {
 		Result: At.strip_prefix(LandRoot),
 
@@ -128,6 +137,7 @@ fn Keep(At:&Path, LandRoot:&Path) -> bool {
 	!Parts.iter().any(|Each| {
 		matches!(
 			Each.as_str(),
+
 			"node_modules"
 				| "Target"
 				| "target"
@@ -139,6 +149,7 @@ fn Keep(At:&Path, LandRoot:&Path) -> bool {
 
 /// Remove one directory, when it is present.
 fn Remove(At:&Path, DryRun:bool) -> Type<()> {
+
 	if !At.is_dir() {
 		return Ok(());
 	}
@@ -154,6 +165,7 @@ fn Remove(At:&Path, DryRun:bool) -> Type<()> {
 
 /// Recreate one directory `tonic-prost` needs to exist.
 fn Create(At:&Path, DryRun:bool) -> Type<()> {
+
 	println!("clean\tcreate\t{}", At.display());
 
 	match DryRun {
@@ -165,6 +177,7 @@ fn Create(At:&Path, DryRun:bool) -> Type<()> {
 
 /// Bump one file's modification time.
 fn Touch(At:&Path, DryRun:bool) -> Type<()> {
+
 	println!("clean\ttouch\t{}", At.display());
 
 	match DryRun {

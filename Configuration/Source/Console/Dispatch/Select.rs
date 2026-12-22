@@ -19,6 +19,7 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
+
 	if Words.len() < 2 {
 		println!("usage: select <composition>");
 
@@ -55,9 +56,13 @@ pub(crate) fn Fn(
 
 	let (Rails, Touches) = Store::Rail::Reduce(
 		&Capabilities,
+
 		&Compositions,
+
 		&Routes,
+
 		Words[1],
+
 		&Existing,
 	)?;
 
@@ -83,8 +88,11 @@ pub(crate) fn Fn(
 
 	println!(
 		"selected {} \\ {} rail(s), {} touch(es)",
+
 		Words[1],
+
 		Rails.len(),
+
 		Touches.len()
 	);
 

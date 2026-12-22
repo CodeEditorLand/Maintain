@@ -33,7 +33,9 @@
 use std::{fmt, path::Path};
 
 use serde::{Deserialize, Serialize};
+
 use rayon::prelude::*;
+
 use Identity::Digest;
 
 use crate::Verify::Replay;
@@ -44,6 +46,7 @@ pub const Schema:&str = "Land.Receipt/0";
 /// One observed file.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Observed {
+
 	/// The tree-relative path; the persisted receipt key keeps the `ID`
 	/// spelling.
 	#[serde(rename = "Id")]
@@ -56,6 +59,7 @@ pub struct Observed {
 /// One observation of one tree.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Type {
+
 	/// The schema identifier, `Land.Receipt/0`.
 	pub Schema:String,
 
@@ -76,6 +80,7 @@ pub struct Type {
 /// Why a receipt could not be written or read.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Fault {
+
 	/// The receipt could not be written.
 	Write(String),
 
@@ -90,6 +95,7 @@ pub enum Fault {
 }
 
 impl fmt::Display for Fault {
+
 	fn fmt(&self, Form:&mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
 			Fault::Write(Why) => write!(Form, "receipt unwritable: {Why}"),
@@ -126,6 +132,7 @@ pub fn Write(
 
 	Verdict:&str,
 ) -> Result<Type, Fault> {
+
 	let Files =
 		Replay::Collect(Tree).map_err(|Each| Fault::Tree(format!("{Each}")))?;
 
@@ -195,6 +202,7 @@ pub fn Observe(
 
 	Facts:&Path,
 ) -> Result<Type, Fault> {
+
 	let Facts = crate::Resolve::Load(Facts)
 		.map_err(|Each| Fault::Tree(format!("{Each}")))?;
 
@@ -243,8 +251,10 @@ pub fn Observe(
 
 /// Write a receipt document, canonically.
 fn Persist(Path:&Path, Receipt:&Type) -> Result<Type, Fault> {
+
 	std::fs::write(
 		Path,
+
 		serde_json::to_string_pretty(Receipt)
 			.map_err(|Each| Fault::Write(format!("{Each}")))?
 			+ "\n",
@@ -261,6 +271,7 @@ fn Persist(Path:&Path, Receipt:&Type) -> Result<Type, Fault> {
 /// Returns `Fault::Read` when the file cannot be read or parsed, and
 /// `Fault::Schema` when its schema differs from `Schema`.
 pub fn Show(Path:&Path) -> Result<Type, Fault> {
+
 	let Text = std::fs::read_to_string(Path)
 		.map_err(|Each| Fault::Read(format!("{}: {Each}", Path.display())))?;
 

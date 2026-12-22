@@ -12,6 +12,7 @@ use super::{Channel_Rows, Digests_Match, With_Scratch, Write_Channel_Rows};
 
 /// A recorded source digest that differs from the module file is detected.
 pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
+
 	With_Scratch::Fn(StorePath, "digest-mismatch", |Scratch| {
 		let mut Rows = Channel_Rows::Fn(Scratch)?;
 

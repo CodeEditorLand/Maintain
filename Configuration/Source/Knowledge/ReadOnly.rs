@@ -27,10 +27,12 @@ use crate::Runtime::Error::{Enum, Result};
 
 /// One open knowledge database, without the right to write.
 pub struct Type {
+
 	Inner:redb::ReadOnlyDatabase,
 }
 
 impl Type {
+
 	/// Open an existing database read-only, verifying its integrity.
 	///
 	/// # Errors

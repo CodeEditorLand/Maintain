@@ -48,6 +48,7 @@ const Canonical:&str = "LICENSE";
 /// Returns an error when the repository scope or worker pool cannot run, or
 /// when a rename fails with an I/O error.
 pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
+
 	let Tree = crate::Repository::Scope::Fn(Root, Whole)?;
 
 	Report::Line(Word::Repository, &["license", "rename"]);
@@ -72,10 +73,14 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 	Report::Detail(
 		Word::Done,
+
 		&[
 			&Moved.to_string(),
+
 			crate::Runtime::Report::Phase::Fn(DryRun, "to rename", "renamed"),
+
 			&Refused.to_string(),
+
 			"kept (LICENSE present)",
 		],
 	);
@@ -89,6 +94,7 @@ fn Rename(
 
 	DryRun:bool,
 ) -> Type<(String, Vec<String>, usize, usize)> {
+
 	let mut Block = String::new();
 
 	let mut Warnings:Vec<String> = Vec::new();
@@ -113,7 +119,9 @@ fn Rename(
 
 	let Found = crate::Runtime::Walk::Fn(
 		&Here,
+
 		|Entry:&Entry| !Prune(&Entry.Path, &Here),
+
 		|Entry:&Entry| Entry.File && Wanted(&Entry.Path),
 	);
 
@@ -127,7 +135,9 @@ fn Rename(
 
 			Warnings.push(Evidential::Refused(
 				&At.display().to_string(),
+
 				Word::Skip,
+
 				&format!("{} already exists", Canonical),
 			));
 
@@ -138,12 +148,17 @@ fn Rename(
 
 		Block.push_str(&Evidential::Nested(
 			Word::Moved,
+
 			&[
 				&At.display().to_string(),
+
 				&Destination.display().to_string(),
+
 				crate::Runtime::Report::Phase::Fn(
 					DryRun,
+
 					"would rename",
+
 					"renamed",
 				),
 			],
@@ -163,12 +178,14 @@ fn Rename(
 
 /// Whether a path carries one of the spellings this pass renames.
 fn Wanted(At:&Path) -> bool {
+
 	matches!(
 		At.file_name()
 			.and_then(|Each| Each.to_str())
 			.unwrap_or("")
 			.to_ascii_lowercase()
 			.as_str(),
+
 		"license.txt" | "license.md"
 	)
 }
@@ -178,8 +195,10 @@ fn Wanted(At:&Path) -> bool {
 /// A nested repository is pruned too: `Repository::Tree` visits it as its own
 /// target, so descending into it here would report the same file twice.
 fn Prune(At:&Path, Root:&Path) -> bool {
+
 	if matches!(
 		At.file_name().and_then(|Each| Each.to_str()).unwrap_or(""),
+
 		"node_modules"
 			| ".git"
 			| "Target"
@@ -207,7 +226,9 @@ mod Tests {
 	fn Repository(Label:&str) -> (PathBuf, crate::Repository::Struct) {
 		let Root = std::env::temp_dir().join(format!(
 			"maintain_license_test_{}_{}",
+
 			Label,
+
 			std::process::id()
 		));
 
@@ -222,6 +243,7 @@ mod Tests {
 
 		(
 			Root.clone(),
+
 			crate::Repository::Struct { Name:"Test".to_string(), Path:Root },
 		)
 	}

@@ -19,6 +19,7 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
+
 	for One in Store::Family::All() {
 		let Mode = match One.Key_Mode {
 			Tabular::Descriptor::Key_Mode::Full => "Full",
@@ -30,8 +31,11 @@ pub(crate) fn Fn(
 
 		println!(
 			"{} title={} rows={} keys={Mode}",
+
 			One.Name,
+
 			One.Title,
+
 			(One.Count)(&Path).unwrap_or(0)
 		);
 	}

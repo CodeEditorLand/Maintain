@@ -19,6 +19,7 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
+
 	if Words.len() < 2 {
 		println!("usage: manifest <composition>");
 
@@ -33,7 +34,9 @@ pub(crate) fn Fn(
 
 	let Composition = M!(Let_Some(
 		Compositions.iter().find(|Each| Each.ID == Words[1]),
+
 		Composition,
+
 		{
 			println!("composition `{}` is absent", Words[1]);
 
@@ -43,23 +46,33 @@ pub(crate) fn Fn(
 
 	let (Rails, _) = Store::Rail::Reduce(
 		&Capabilities,
+
 		&Compositions,
+
 		&Routes,
+
 		&Composition.ID,
+
 		&[],
 	)?;
 
 	let Manifest = Store::Manifest::Derive_From_Rails(
 		Composition,
+
 		&Rails,
+
 		&Capabilities,
+
 		&Routes,
 	);
 
 	println!(
 		"manifest {} \\ included {} forbidden {}",
+
 		Manifest.Composition,
+
 		Manifest.Included.len(),
+
 		Manifest.Forbidden.len()
 	);
 

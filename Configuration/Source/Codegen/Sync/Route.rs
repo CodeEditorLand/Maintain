@@ -53,6 +53,7 @@ const Template:&str =
 /// Returns `Enum::Manifest` when the source cannot be read or parsed, either
 /// metadata constant is empty, or the rendered TypeScript does not parse.
 pub fn Fn(LandRoot:&Path) -> Type<super::Artefact> {
+
 	let At = LandRoot.join(Source);
 
 	let Text = super::Read::Fn(&At)?;
@@ -62,12 +63,17 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Artefact> {
 			.map_err(|Each| Enum::Manifest(Each.join("; ")))?;
 
 	if Aliases.is_empty()
+
 		|| Predicates.is_empty()
+
 		|| Tiers.is_empty()
+
 		|| Swallows.is_empty()
+
 	{
 		return Err(Enum::Manifest(format!(
 			"{}: no route metadata rows found",
+
 			At.display()
 		)));
 	}
@@ -88,6 +94,7 @@ fn Render(
 
 	Swallows:&[crate::Derive::Channel::Project::Swallow::Struct],
 ) -> Type<String> {
+
 	let mut SortedAliases:Vec<&crate::Derive::Channel::Project::Alias::Struct> =
 		Aliases.iter().collect();
 
@@ -98,6 +105,7 @@ fn Render(
 		.map(|Each| {
 			Hosted::TS::Property::Fn(
 				&Each.Channel,
+
 				&Hosted::TS::Quote::Fn(&Each.Prefix),
 			)
 		})
@@ -105,6 +113,7 @@ fn Render(
 
 	let mut SortedPredicates:Vec<
 		&crate::Derive::Channel::Project::Predicate::Struct,
+
 	> = Predicates.iter().collect();
 
 	SortedPredicates.sort_by(|Left, Right| Left.Prefix.cmp(&Right.Prefix));
@@ -124,6 +133,7 @@ fn Render(
 		.map(|Each| {
 			Hosted::TS::Property::Fn(
 				&Each.Prefix,
+
 				&Hosted::TS::Quote::Fn(&Each.Capability),
 			)
 		})
@@ -131,6 +141,7 @@ fn Render(
 
 	let mut SortedSwallows:Vec<
 		&crate::Derive::Channel::Project::Swallow::Struct,
+
 	> = Swallows.iter().collect();
 
 	SortedSwallows.sort_by(|Left, Right| Left.Channel.cmp(&Right.Channel));
@@ -140,7 +151,9 @@ fn Render(
 		.map(|Each| {
 			Hosted::TS::InlineArray::Fn(&[
 				Hosted::TS::Quote::Fn(&Each.Channel),
+
 				Hosted::TS::Quote::Fn(&Each.Kind),
+
 				Hosted::TS::Quote::Fn(&Each.Owner),
 			])
 		})
@@ -156,11 +169,16 @@ fn Render(
 
 	let Rendered = Hosted::Template::Apply::Fn(
 		Template,
+
 		&[
 			("__SOURCE__", Source),
+
 			("__ALIAS__", &Alias_Text),
+
 			("__PREFIXES__", &Prefix_Text),
+
 			("__TIER__", &Tier_Text),
+
 			("__SWALLOW__", &Swallow_Text),
 		],
 	);

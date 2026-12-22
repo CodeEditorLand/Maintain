@@ -12,16 +12,19 @@
 //!   `Success`.
 
 use colored::Colorize;
+
 use Evidential::Word;
 
 use crate::Runtime::Report;
 
 /// Print the completion of one run.
 pub fn Fn(Success:bool) {
+
 	match Success {
 		true => {
 			Report::Line(
 				Word::Done,
+
 				&[&format!("{}", "Run completed successfully".green())],
 			);
 		},
@@ -29,6 +32,7 @@ pub fn Fn(Success:bool) {
 		false => {
 			Report::Line(
 				Word::Fail,
+
 				&[&format!("{}", "Run completed with errors".red())],
 			);
 		},

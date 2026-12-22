@@ -61,6 +61,7 @@ const OpenBraceMaxDepth:usize = 1;
 ///
 /// Returns `Err` when the file cannot be read or written.
 pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
+
 	if !Keep(&Target.Path) {
 		return Ok(Outcome::Struct::Skipped(Target));
 	}
@@ -69,8 +70,11 @@ pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
 
 	let Text = M!(Take_Ok_Or(
 		std::str::from_utf8(&Bytes),
+
 		Text,
+
 		_,
+
 		return Ok(Outcome::Struct::Skipped(Target))
 	));
 
@@ -87,6 +91,7 @@ pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
 
 /// The source with a blank line after every boundary that earns one.
 pub fn Transform(Source:&str) -> String {
+
 	let Lines:Vec<&str> = Source.split('\n').collect();
 
 	let mut Out:Vec<&str> = Vec::with_capacity(Lines.len() * 2);
@@ -117,6 +122,7 @@ pub fn Transform(Source:&str) -> String {
 		}
 
 		let Blank = Line.trim_end().is_empty()
+
 			&& !Scanned.String
 			&& !State.Block
 			&& !Inside;
@@ -135,6 +141,7 @@ pub fn Transform(Source:&str) -> String {
 
 		if Inside
 			|| (State.Block || Comment::Line(Line))
+
 			|| State.InImport
 			|| Scanned.String
 		{
@@ -184,6 +191,7 @@ pub fn Transform(Source:&str) -> String {
 /// The string and comment state a line leaves open.
 #[derive(Debug, Clone, Copy, Default)]
 struct Mid {
+
 	/// Whether the line starts or ends inside a `/* */` comment.
 	Block:bool,
 
@@ -196,6 +204,7 @@ struct Mid {
 
 /// Read one Rust line, reporting only the delimiters that are code.
 fn Read(Line:&str, Mid:Mid) -> (Scan, Mid) {
+
 	let Chars:Vec<char> = Line.chars().collect();
 
 	let Length = Chars.len();
@@ -428,6 +437,7 @@ fn Read(Line:&str, Mid:Mid) -> (Scan, Mid) {
 
 	(
 		Scanned,
+
 		Mid {
 			Block,
 			Double:InDouble,
@@ -438,6 +448,7 @@ fn Read(Line:&str, Mid:Mid) -> (Scan, Mid) {
 
 /// Whether the pass may rewrite `At`.
 fn Keep(At:&Path) -> bool {
+
 	for Each in At.components() {
 		match Each {
 			Component::Normal(Name) => {
@@ -506,7 +517,9 @@ mod Use {
 	fn Open(Line:&str) -> bool {
 		let Rest = M!(Take_Some_Or(
 			Line.trim_start().strip_prefix("use"),
+
 			Rest,
+
 			return false
 		));
 
@@ -544,6 +557,7 @@ mod Local {
 		let Name = Rest.trim();
 
 		!Name.is_empty()
+
 			&& Name.chars().all(|Each| Each.is_alphanumeric() || Each == '_')
 	}
 }
@@ -620,7 +634,9 @@ mod Comment {
 		let Trimmed = Line.trim_start();
 
 		Trimmed.starts_with("//")
+
 			|| Trimmed.starts_with("/*")
+
 			|| Trimmed.starts_with('*')
 	}
 }

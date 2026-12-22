@@ -34,6 +34,7 @@ use crate::Runtime::Error::Enum;
 
 /// Holds the lock file open (and therefore locked) until the build finishes.
 pub struct Guard {
+
 	/// The lock file path that this guard owns.
 	Path:PathBuf,
 
@@ -43,6 +44,7 @@ pub struct Guard {
 }
 
 impl Drop for Guard {
+
 	fn drop(&mut self) { let _ = std::fs::remove_file(&self.Path); }
 }
 
@@ -54,6 +56,7 @@ impl Drop for Guard {
 /// names the owner pid and the lock path) or when the lock file cannot be
 /// opened or locked.
 pub fn Fn(LandRoot:&Path) -> Result<Guard, Enum> {
+
 	let Target = LandRoot.join("Target");
 
 	let Lock = Target.join("Build.lock");
@@ -67,7 +70,9 @@ pub fn Fn(LandRoot:&Path) -> Result<Guard, Enum> {
 		.map_err(|Cause| {
 			Enum::Refused(format!(
 				"cannot open the build lock {}: {}",
+
 				Lock.display(),
+
 				Cause
 			))
 		})?;
@@ -100,6 +105,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Guard, Enum> {
 
 					false => Owner,
 				}),
+
 				Lock.display()
 			)))
 		},
@@ -107,7 +113,9 @@ pub fn Fn(LandRoot:&Path) -> Result<Guard, Enum> {
 		Err(TryLockError::Error(Cause)) => {
 			Err(Enum::Refused(format!(
 				"cannot lock the build lock {}: {}",
+
 				Lock.display(),
+
 				Cause
 			)))
 		},
@@ -137,11 +145,13 @@ mod Test {
 
 		assert!(
 			Message.contains("holds the build lock"),
+
 			"refusal names the lock: {Message}"
 		);
 
 		assert!(
 			Message.contains(&std::process::id().to_string()),
+
 			"refusal names the owner pid: {Message}"
 		);
 
@@ -171,7 +181,9 @@ mod Test {
 
 		assert!(
 			Taken.is_ok(),
+
 			"a stale lock file must be taken over: {:?}",
+
 			Taken.err().map(|Each| Each.to_string())
 		);
 
@@ -179,6 +191,7 @@ mod Test {
 			std::fs::read_to_string(Root.join("Target/Build.lock"))
 				.unwrap()
 				.trim(),
+
 			std::process::id().to_string()
 		);
 

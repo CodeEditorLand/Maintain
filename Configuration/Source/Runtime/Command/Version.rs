@@ -23,6 +23,7 @@ use std::path::PathBuf;
 
 /// Report the first line of a program's version output, or an empty string.
 pub fn Fn(Program:&str, Args:&[&str]) -> String {
+
 	let Cwd =
 		M!(Take_Ok_Or(std::env::current_dir(), Cwd, _, PathBuf::from(".")));
 

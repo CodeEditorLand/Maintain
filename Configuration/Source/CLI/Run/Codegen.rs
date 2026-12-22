@@ -19,6 +19,7 @@ pub fn Fn(
 
 	Check:bool,
 ) -> Type<()> {
+
 	// A plain run writes; `--DryRun` and `--Check` ask the generator for the
 	// comparison only (`DryRun || Check`), and `--Check` fails on a difference.
 	let Changed =

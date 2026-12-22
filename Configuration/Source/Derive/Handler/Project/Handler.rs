@@ -23,6 +23,7 @@ use serde::{Deserialize, Serialize};
 /// One Mountain IPC handler symbol.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// The Rust function name, including the `handle_` prefix.
 	pub FunctionName:String,
 

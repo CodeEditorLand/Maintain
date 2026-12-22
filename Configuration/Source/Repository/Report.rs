@@ -16,6 +16,7 @@
 /// Everything one repository reports about itself.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	/// The repository this report describes.
 	pub Repository:crate::Repository::Struct,
 

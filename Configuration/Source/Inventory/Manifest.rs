@@ -38,6 +38,7 @@ use crate::{
 /// Returns the discovery error, and `Enum::Manifest` when a manifest cannot be
 /// read or parsed; the pool reports the first such error in discovery order.
 pub fn Fn(LandRoot:&Path, Resolved:&crate::Policy::Struct) -> Type<()> {
+
 	let Found = crate::Policy::Scope::Discover::Fn(LandRoot, Resolved)?;
 
 	let Inherited = Workspace(LandRoot);
@@ -54,9 +55,13 @@ pub fn Fn(LandRoot:&Path, Resolved:&crate::Policy::Struct) -> Type<()> {
 	for Row in Rows {
 		println!(
 			"{}	{}	{}	{}",
+
 			Word(&Row.Kind),
+
 			Row.Path.display(),
+
 			Shown(Row.Name.as_deref()),
+
 			Shown(Row.Version.as_deref())
 		);
 	}
@@ -72,6 +77,7 @@ fn Identity(
 
 	Inherited:Option<&str>,
 ) -> Type<crate::Inventory::Row::Struct> {
+
 	let (Name, Version) = match Target.Kind {
 		Kind::Enum::NPM => NPM(&Target.Path)?,
 
@@ -86,6 +92,7 @@ fn Identity(
 
 			(
 				Key(&Document, "project", "name"),
+
 				Key(&Document, "project", "version"),
 			)
 		},
@@ -101,6 +108,7 @@ fn Identity(
 
 /// The name and version one `package.json` declares.
 fn NPM(At:&Path) -> Type<(Option<String>, Option<String>)> {
+
 	let File = crate::Manifest::NPM::Fn(At)?;
 
 	let File = M!(Take_Some_Or(File, Each, return Ok((None, None))));
@@ -110,6 +118,7 @@ fn NPM(At:&Path) -> Type<(Option<String>, Option<String>)> {
 
 /// One string field of a parsed JSON document.
 fn Field(Data:&serde_json::Value, Name:&str) -> Option<String> {
+
 	match Data.get(Name) {
 		Some(serde_json::Value::String(Each)) => Some(Each.clone()),
 
@@ -119,6 +128,7 @@ fn Field(Data:&serde_json::Value, Name:&str) -> Option<String> {
 
 /// Read one TOML manifest as a document.
 fn Document(At:&Path) -> Type<DocumentMut> {
+
 	fs::read_to_string(At)
 		.map_err(|Cause| {
 			Enum::Manifest(format!("{}: {}", At.display(), Cause))
@@ -133,6 +143,7 @@ fn Found<'A>(
 
 	Section:&str,
 ) -> Option<&'A dyn TableLike> {
+
 	match Document.as_table().get(Section) {
 		Some(Item::Table(Each)) => Some(Each),
 
@@ -142,6 +153,7 @@ fn Found<'A>(
 
 /// One string value under one table of a document.
 fn Key(Document:&DocumentMut, Section:&str, Name:&str) -> Option<String> {
+
 	let Table = Found(Document, Section)?;
 
 	match Table.get(Name) {
@@ -155,6 +167,7 @@ fn Key(Document:&DocumentMut, Section:&str, Name:&str) -> Option<String> {
 
 /// The version a Cargo package declares, resolving the workspace form.
 fn Carried(Document:&DocumentMut, Inherited:Option<&str>) -> Option<String> {
+
 	let Package = Found(Document, "package")?;
 
 	match Package.get("version") {
@@ -182,6 +195,7 @@ fn Carried(Document:&DocumentMut, Inherited:Option<&str>) -> Option<String> {
 
 /// The version the workspace root declares for its members.
 fn Workspace(LandRoot:&Path) -> Option<String> {
+
 	let Document = Document(&LandRoot.join("Cargo.toml")).ok()?;
 
 	let Workspace = Found(&Document, "workspace")?;
@@ -203,6 +217,7 @@ fn Workspace(LandRoot:&Path) -> Option<String> {
 
 /// The word the table prints for one ecosystem.
 fn Word(Kind:&Kind::Enum) -> &'static str {
+
 	match Kind {
 		Kind::Enum::Cargo => "cargo",
 

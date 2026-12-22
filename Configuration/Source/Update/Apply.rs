@@ -45,6 +45,7 @@ use crate::{
 /// Returns `Err` when a command cannot be started or a manifest writer or
 /// parser fails through `?`.
 pub fn Fn(Plan:&Struct) -> Type<Outcome::Struct> {
+
 	let mut Out = Outcome::Struct {
 		Failed:None,
 
@@ -107,6 +108,7 @@ fn Run(
 
 	Out:&mut Outcome::Struct,
 ) -> Type<bool> {
+
 	let Borrowed:Vec<&str> = Args.iter().map(|Each| Each.as_str()).collect();
 
 	let Done = crate::Runtime::Command::Run::Fn(Program, &Borrowed, Cwd)?;
@@ -144,11 +146,13 @@ fn Write(
 
 	Out:&mut Outcome::Struct,
 ) -> Type<()> {
+
 	match Ecosystem {
 		Kind::Enum::Cargo => {
 			let mut Manifest = M!(Take_Ok(Cargo::Fn(File), Manifest, _, {
 				Out.Skipped.push(format!(
 					"{}: not readable as a Cargo manifest",
+
 					File.display()
 				));
 
@@ -163,7 +167,9 @@ fn Write(
 				None => {
 					Out.Skipped.push(format!(
 						"{}: entry vanished from {}",
+
 						Name,
+
 						File.display()
 					));
 
@@ -176,7 +182,9 @@ fn Write(
 			if !Cargo::SetVersion::Fn(&mut Manifest, &Entry, To, Exact) {
 				Out.Skipped.push(format!(
 					"{}: {} entry cannot be edited safely",
+
 					Name,
+
 					File.display()
 				));
 
@@ -186,8 +194,11 @@ fn Write(
 			if Cargo::Write::Fn(&Manifest, &Original)? {
 				Out.Written.push(format!(
 					"{}: {} -> {}",
+
 					File.display(),
+
 					Name,
+
 					To
 				));
 			}
@@ -206,7 +217,9 @@ fn Write(
 			if !NPM::SetVersion::Fn(&mut Package, Section, Name, To) {
 				Out.Skipped.push(format!(
 					"{}: not present in {}",
+
 					Name,
+
 					File.display()
 				));
 
@@ -216,8 +229,11 @@ fn Write(
 			if NPM::Write::Fn(&Package)? {
 				Out.Written.push(format!(
 					"{}: {} -> {}",
+
 					File.display(),
+
 					Name,
+
 					To
 				));
 			}
@@ -228,6 +244,7 @@ fn Write(
 		Kind::Enum::Python => {
 			Out.Skipped.push(format!(
 				"{}: python has no version writer - report only",
+
 				File.display()
 			));
 
@@ -238,6 +255,7 @@ fn Write(
 
 /// Print the last lines a failing program wrote.
 fn Tail(Done:&Output::Struct) {
+
 	let Lines:Vec<&str> =
 		Done.Stdout.lines().chain(Done.Stderr.lines()).collect();
 
@@ -250,6 +268,7 @@ fn Tail(Done:&Output::Struct) {
 
 /// Print what the run did, and what it could not.
 fn Report(Out:&Outcome::Struct) {
+
 	let Failed = match &Out.Failed {
 		Some(Label) => Label.as_str(),
 
@@ -258,9 +277,13 @@ fn Report(Out:&Outcome::Struct) {
 
 	println!(
 		"ran {}\twritten {}\tskipped {}\tfailed {}",
+
 		Out.Ran.len(),
+
 		Out.Written.len(),
+
 		Out.Skipped.len(),
+
 		Failed
 	);
 

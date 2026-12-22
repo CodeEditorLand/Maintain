@@ -48,20 +48,26 @@ const Template:&str =
 
 /// Render the TypeScript module text from the provider rows.
 pub fn Render(Providers:&[Store::Provider::Type]) -> String {
+
 	let Rules:Vec<String> = Store::Provider::Swallow_Rules(Providers)
 		.into_iter()
 		.map(|(Pattern, Action, Redirect)| {
 			Hosted::TS::InlineObject::Fn(&[
 				Hosted::TS::Property::Fn(
 					"pattern",
+
 					&Hosted::TS::Quote::Fn(&Pattern),
 				),
+
 				Hosted::TS::Property::Fn(
 					"action",
+
 					&Hosted::TS::Quote::Fn(&Action),
 				),
+
 				Hosted::TS::Property::Fn(
 					"redirectTo",
+
 					&Hosted::TS::Quote::Fn(&Redirect),
 				),
 			])
@@ -80,6 +86,7 @@ pub fn Render(Providers:&[Store::Provider::Type]) -> String {
 /// Returns `Enum::Manifest` when the store cannot be read, a provider fails
 /// validation, or the target cannot be written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
+
 	let StorePath = LandRoot.join("Target").join("Knowledge.redb");
 
 	// R17: the store is legacy-only; without it the provider rows are derived

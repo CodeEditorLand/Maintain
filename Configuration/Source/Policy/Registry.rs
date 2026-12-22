@@ -26,6 +26,7 @@
 //! write.
 
 use bbtree::unsync::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
 
 /// Where each chained dependency's version comes from.
@@ -33,6 +34,7 @@ use serde::{Deserialize, Serialize};
 #[schemars(rename = "Registry")]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
+
 	/// The workspace package that names the protocol Land targets.
 	#[serde(default)]
 	pub ProtoOrdinate:String,

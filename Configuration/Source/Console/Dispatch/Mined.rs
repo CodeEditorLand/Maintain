@@ -19,6 +19,7 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
+
 	let Filter = Words.get(1).cloned();
 
 	let Rows = M!(Store::Mined::Read(&Path) |> Default);
@@ -34,6 +35,7 @@ pub(crate) fn Fn(
 	}) {
 		println!(
 			"{:<32} count={} modules={} claimed={} sample={}",
+
 			Each.Motif, Each.Count, Each.Modules, Each.Claimed, Each.Sample
 		);
 	}

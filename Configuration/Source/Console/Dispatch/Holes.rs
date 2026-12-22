@@ -20,6 +20,7 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
+
 	let Features:Vec<_> = Store::Feature::Read(&Path)?
 		.into_iter()
 		.filter(|Each| Each.Type.is_empty())
@@ -39,7 +40,9 @@ pub(crate) fn Fn(
 		"holes: {} feature type hole(s), {} stub route(s), {} \
 		 uncompiled capability(ies)",
 		Features.len(),
+
 		Stubs.len(),
+
 		Uncompiled.len()
 	);
 

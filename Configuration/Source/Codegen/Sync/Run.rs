@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Run: the one entry point for the seven Sync artefacts
+//! # Codegen::Sync::Run: the one entry point for the nine Sync artefacts
 //!
 //! ## Contract
 //!
@@ -10,9 +10,9 @@
 //!   generator leaves the tree untouched (mechanism: all `Plan` calls precede
 //!   `Table::Write`).
 //! - `MUST` keep the printed class order `sync-handlers`, `sync-channels`,
-//!   `sync-sky-events`, `sync-channel-mirror`, `sync-channel-route`,
-//!   `sync-defines`, `sync-channel-stub`, `sync-discard-vocabulary` (mechanism:
-//!   the `Show::Fn` order).
+//!   `sync-sky-events`, `sync-channel-mirror`, `sync-channel-event`,
+//!   `sync-channel-route`, `sync-defines`, `sync-channel-stub`,
+//!   `sync-discard-vocabulary` (mechanism: the `Show::Fn` order).
 //! - `MUST` print the channel warnings after the artefact lines (mechanism:
 //!   `SkyChannel::Warn` after the `Show::Fn` calls).
 //! - `MUST NOT` write when `DryRun` is true (mechanism: `match DryRun`).
@@ -33,6 +33,7 @@ use crate::{
 	Codegen::{Emit, Show, Table},
 	Runtime::Error::Result::Type,
 };
+
 use super::{
 	Artefact,
 	Channel,
@@ -57,6 +58,7 @@ const Producer:&str = "Maintain Codegen Sync";
 /// no rows where the source requires them, or a generated file cannot be
 /// rendered, validated or written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
+
 	let HandlerPlan = Handler::Fn(LandRoot)?;
 
 	let SkyChannelOutput = SkyChannel::Fn(LandRoot)?;
@@ -152,6 +154,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 /// Compare one rendered artefact against the bytes on disk.
 fn Changed(Plan:&Artefact) -> Type<Emit::Struct> {
+
 	Ok(Emit::Struct {
 		Changed:Table::Differs(&Plan.Path, Plan.Text.as_bytes(), Producer)?,
 
@@ -161,5 +164,6 @@ fn Changed(Plan:&Artefact) -> Type<Emit::Struct> {
 
 /// Write one rendered artefact.
 fn Write(Plan:&Artefact) -> Type<()> {
+
 	Table::Write(&Plan.Path, &Plan.Text, Producer).map(|_| ())
 }

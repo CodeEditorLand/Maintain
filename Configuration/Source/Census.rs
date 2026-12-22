@@ -6,7 +6,7 @@
 //!   files, lines, tests, panic-prone tokens, raw capability attributes and
 //!   Element assembly declarations.
 //! - `By_Crate(Root:&Path) -> Result<Vec<(String, Report)>, String>`: run `Fn`
-//!   on each crate directory below `Element/*` and `Shared/*`.
+//!   on each crate directory below `Element/*` and `Substrate/*`.
 //! - `MUST` skip `Target`, `node_modules` and `.git` directories (mechanism:
 //!   `matches!` guard in the walk).
 //! - Refuses a missing root or an unreadable directory (mechanism: `Guard` and
@@ -19,7 +19,7 @@
 //! - Does not parse Rust: every count is a textual match, so tokens inside
 //!   comments and strings are counted too.
 //! - Does not follow a fixed crate list; only directories holding a
-//!   `Cargo.toml` under `Element` or `Shared` are reported.
+//!   `Cargo.toml` under `Element` or `Substrate` are reported.
 //! - Does not write anything.
 //!
 //! Because: centralisation claims are numbers, and one function produces the
@@ -30,6 +30,7 @@ use std::{fs, path::Path};
 /// The counts for one tree walk.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Report {
+
 	/// Number of `.rs` files read.
 	pub Files:usize,
 
@@ -70,16 +71,17 @@ pub struct Report {
 	pub Materials:usize,
 }
 
-/// Count each crate below `Element/*` and `Shared/*` under `Root`.
+/// Count each crate below `Element/*` and `Substrate/*` under `Root`.
 ///
 /// # Errors
 ///
 /// Returns `Err` when a group or crate directory cannot be read, or when the
 /// census of a crate fails.
 pub fn By_Crate(Root:&Path) -> Result<Vec<(String, Report)>, String> {
+
 	let mut Out:Vec<(String, Report)> = Vec::new();
 
-	for Group in ["Element", "Shared"] {
+	for Group in ["Element", "Substrate"] {
 		let Directory = Root.join(Group);
 
 		if !Directory.is_dir() {
@@ -101,6 +103,7 @@ pub fn By_Crate(Root:&Path) -> Result<Vec<(String, Report)>, String> {
 
 			Out.push((
 				format!("{Group}/{}", Entry.file_name().to_string_lossy()),
+
 				Fn(&Path)?,
 			));
 		}
@@ -118,8 +121,10 @@ pub fn By_Crate(Root:&Path) -> Result<Vec<(String, Report)>, String> {
 /// Returns `Err` when `Root` does not exist or a directory below it cannot
 /// be read.
 pub fn Fn(Root:&Path) -> Result<Report, String> {
+
 	M!(Guard(
 		Root.exists(),
+
 		format!("census root `{}` does not exist", Root.display())
 	));
 
@@ -132,6 +137,7 @@ pub fn Fn(Root:&Path) -> Result<Report, String> {
 
 /// Accumulate the counts for one directory tree into `Out`.
 fn Walk(Directory:&Path, Out:&mut Report) -> Result<(), String> {
+
 	let Entries = fs::read_dir(Directory).map_err(|Why| {
 		format!("cannot read `{}`: {Why}", Directory.display())
 	})?;
@@ -170,7 +176,9 @@ fn Walk(Directory:&Path, Out:&mut Report) -> Result<(), String> {
 		let Where = Spatial::Path::Slash(&Path.to_string_lossy());
 
 		if Where.ends_with("/Configuration/Build.rs")
+
 			|| Where.contains("/Configuration/Build/")
+
 		{
 			Out.Build_Script_Lines += Text.lines().count();
 		}

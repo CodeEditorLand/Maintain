@@ -39,6 +39,7 @@ use crate::Build::Procedure::{Handler, Outcome};
 
 /// What one inference hook is handed.
 pub struct Context {
+
 	/// The profile name the plan was derived for.
 	pub Profile:String,
 
@@ -58,10 +59,12 @@ pub struct Context {
 /// The `scan` hook: the pinned upstream root must exist; digest the scan
 /// input over the profile and the upstream address.
 fn Scan(Context:&Context) -> Result<Outcome, String> {
+
 	let Upstream = Context.Root.join("Dependency/Microsoft/Dependency/Editor");
 
 	M!(Guard(
 		Upstream.is_dir(),
+
 		format!("upstream absent: {}", Upstream.display())
 	));
 
@@ -70,6 +73,7 @@ fn Scan(Context:&Context) -> Result<Outcome, String> {
 
 		Digest:Projective::File::Digest_Of(&format!(
 			"scan|{}|Dependency/Microsoft/Dependency/Editor",
+
 			Context.Profile
 		)),
 
@@ -82,6 +86,7 @@ fn Scan(Context:&Context) -> Result<Outcome, String> {
 /// Run one child command in the Rest directory with the profile environment,
 /// refusing a non-zero exit by name.
 fn Run_Rest(Context:&Context, Args:&[&str]) -> Result<(), String> {
+
 	let Directory = Context.Root.join("Element/Rest");
 
 	let Pairs:Vec<(&str, &str)> = Context
@@ -94,8 +99,11 @@ fn Run_Rest(Context:&Context, Args:&[&str]) -> Result<(), String> {
 
 	let Code = crate::Runtime::Command::Stream::Fn(
 		&Context.Rest,
+
 		Args,
+
 		&Directory,
+
 		&Pairs,
 	)
 	.map_err(|Cause| format!("{Command} could not run: {Cause}"))?;
@@ -115,6 +123,7 @@ fn Run_Rest(Context:&Context, Args:&[&str]) -> Result<(), String> {
 /// The `parse` hook: run `Rest facts` (one OXC walk over the pinned source
 /// writing the fact tables), then digest the pass over the profile.
 fn Parse(Context:&Context) -> Result<Outcome, String> {
+
 	Run_Rest(Context, &["facts"])?;
 
 	Ok(Outcome {
@@ -122,6 +131,7 @@ fn Parse(Context:&Context) -> Result<Outcome, String> {
 
 		Digest:Projective::File::Digest_Of(&format!(
 			"parse|{}|Rest facts",
+
 			Context.Profile
 		)),
 
@@ -133,8 +143,10 @@ fn Parse(Context:&Context) -> Result<Outcome, String> {
 
 /// The `extract` hook: digest the refreshed key space of the fact tables.
 fn Extract(Context:&Context) -> Result<Outcome, String> {
+
 	M!(Guard(
 		Context.Knowledge.is_file(),
+
 		format!("store absent: {}", Context.Knowledge.display())
 	));
 
@@ -145,7 +157,9 @@ fn Extract(Context:&Context) -> Result<Outcome, String> {
 
 		Digest:Projective::File::Digest_Of(&format!(
 			"extract|{}|{}",
+
 			Context.Profile,
+
 			Keys.len()
 		)),
 
@@ -160,8 +174,10 @@ fn Extract(Context:&Context) -> Result<Outcome, String> {
 /// into a plan file, ingest it as the `Editor` row (`Store::Plan::Ingest`)
 /// and digest it.
 fn Lower(Context:&Context) -> Result<Outcome, String> {
+
 	M!(Guard(
 		Context.Knowledge.is_file(),
+
 		format!("store absent: {}", Context.Knowledge.display())
 	));
 
@@ -171,12 +187,17 @@ fn Lower(Context:&Context) -> Result<Outcome, String> {
 
 	crate::Derive::Run::Fn(
 		&Context.Root,
+
 		"Dependency/Microsoft/Dependency/Editor/src/vs/editor/common/\
 	              core/position.ts",
 		Out,
+
 		Some(&Revision),
+
 		"Position",
+
 		&[],
+
 		false,
 	)
 	.map_err(|Cause| format!("derive Editor plan: {Cause}"))?;
@@ -185,9 +206,13 @@ fn Lower(Context:&Context) -> Result<Outcome, String> {
 
 	Store::Plan::Ingest(
 		&Context.Knowledge,
+
 		"Editor",
+
 		&File,
+
 		"working-tree",
+
 		"maintain:derive",
 	)
 	.map_err(|Cause| format!("ingest Editor plan: {Cause}"))?;
@@ -213,17 +238,23 @@ fn Lower(Context:&Context) -> Result<Outcome, String> {
 /// The pinned upstream revision: `git -C <upstream> rev-parse --short=11
 /// HEAD`, or `unknown` when git cannot answer.
 fn Upstream_Revision(Root:&std::path::Path) -> String {
+
 	let Upstream = Root.join("Dependency/Microsoft/Dependency/Editor");
 
 	match std::process::Command::new("git")
 		.args([
 			"-C",
+
 			&Upstream.to_string_lossy(),
+
 			"rev-parse",
+
 			"--short=11",
+
 			"HEAD",
 		])
 		.output()
+
 	{
 		Ok(Each) if Each.status.success() => {
 			let Text = String::from_utf8_lossy(&Each.stdout).trim().to_string();
@@ -242,6 +273,7 @@ fn Upstream_Revision(Root:&std::path::Path) -> String {
 /// The `project` hook: run `Rest model` (re-emit the Element's projections
 /// from the store), then digest the pass over the profile.
 fn Project(Context:&Context) -> Result<Outcome, String> {
+
 	Run_Rest(Context, &["model"])?;
 
 	Ok(Outcome {
@@ -249,6 +281,7 @@ fn Project(Context:&Context) -> Result<Outcome, String> {
 
 		Digest:Projective::File::Digest_Of(&format!(
 			"project|{}|Rest model",
+
 			Context.Profile
 		)),
 
@@ -260,13 +293,16 @@ fn Project(Context:&Context) -> Result<Outcome, String> {
 
 /// The `verify` hook: refresh the derived tables and run the store checks.
 fn Verify(Context:&Context) -> Result<Outcome, String> {
+
 	crate::Build::Procedure::Verify(&Context.Knowledge)
 }
 
 /// The `settle` hook: digest the settle over the profile and name its gate.
 fn Settle(Context:&Context) -> Result<Outcome, String> {
+
 	Ok(crate::Build::Procedure::Settle_Outcome(
 		"Infer::Settle",
+
 		&Context.Profile,
 	))
 }
@@ -274,6 +310,7 @@ fn Settle(Context:&Context) -> Result<Outcome, String> {
 /// Resolve one inference hook to its handler, or `None` when the hook is not
 /// one of the seven non-retire hooks the runner wires.
 pub fn Handler_For(Hook:&str) -> Option<Handler<Context>> {
+
 	match Hook {
 		"scan" => Some(Scan as Handler<Context>),
 
@@ -302,6 +339,7 @@ pub fn Run(
 
 	Context:&Context,
 ) -> (Vec<Store::Step::Type>, Result<(), String>) {
+
 	crate::Build::Procedure::Run(Plan, Context, Handler_For, "infer")
 }
 
@@ -316,6 +354,7 @@ pub fn Run(
 /// cannot be derived, the fold refuses, or a store write, settle, receipt,
 /// reduction or key refresh fails.
 pub fn CLI(DryRun:bool) -> crate::Runtime::Error::Result::Type<()> {
+
 	let Root = crate::Runtime::Root::Fn()?;
 
 	let Knowledge = Root.join("Target/Knowledge.redb");
@@ -342,9 +381,13 @@ pub fn CLI(DryRun:bool) -> crate::Runtime::Error::Result::Type<()> {
 		for (Index, Step) in Plan.iter().enumerate() {
 			println!(
 				"infer step {}/{} {} digest={}",
+
 				Index + 1,
+
 				Plan.len(),
+
 				Step.ID,
+
 				&Step.Digest[..12]
 			);
 		}
@@ -370,9 +413,13 @@ pub fn CLI(DryRun:bool) -> crate::Runtime::Error::Result::Type<()> {
 
 	crate::Build::Procedure::Finish(
 		&Knowledge,
+
 		&Steps,
+
 		Outcome,
+
 		Knowledge.is_file(),
+
 		&crate::Build::Procedure::Settle {
 			Name:"infer",
 

@@ -32,6 +32,7 @@ const File:&str = "AgentDirectories.rs";
 
 /// One row of the generated module.
 struct Row {
+
 	/// The home-relative path.
 	Path:String,
 
@@ -57,6 +58,7 @@ struct Row {
 pub(super) fn EmitAgentDirectories(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
+
 	Directives.Watch(Facts);
 
 	if !Path::new(Facts).is_file() {
@@ -81,6 +83,7 @@ pub(super) fn EmitAgentDirectories(
 ///
 /// Returns a message naming the file when it cannot be read or parsed.
 pub(super) fn Fn(At:&Path) -> Result<String, String> {
+
 	let Text = std::fs::read_to_string(At)
 		.map_err(|Each| format!("{}: {Each}", At.display()))?;
 
@@ -124,14 +127,19 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 
 	let Fields:Vec<String> = vec![
 		Hosted::Rust::Field::Fn("Path", "&'static str"),
+
 		Hosted::Rust::Field::Fn("Create", "bool"),
+
 		Hosted::Rust::Field::Fn("Benign", "&'static str"),
+
 		Hosted::Rust::Field::Fn("Toggle", "&'static str"),
+
 		Hosted::Rust::Field::Fn("Origin", "&'static str"),
 	];
 
 	let Enabled = Hosted::Rust::Fn::Fn(
 		"pub fn Enabled(Row:&Row) -> bool",
+
 		&Hosted::Rust::Block::Fn(&[String::from(
 			"Common::Agent::Directory::Enabled(Row.Toggle)",
 		)]),
@@ -139,6 +147,7 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 
 	let Creatable = Hosted::Rust::Fn::Fn(
 		"pub fn Creatable() -> Vec<&'static Row>",
+
 		&Hosted::Rust::Block::Fn(&[String::from(
 			"Rows.iter().filter(|Row| Row.Create && Enabled(Row)).collect()",
 		)]),
@@ -146,6 +155,7 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 
 	let Benign = Hosted::Rust::Fn::Fn(
 		"pub fn Benign() -> impl Iterator<Item = &'static str>",
+
 		&Hosted::Rust::Block::Fn(&[String::from(
 			"Rows.iter().map(|Row| Row.Benign).filter(|Each| !Each.is_empty())",
 		)]),
@@ -172,11 +182,16 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 			.map(|Each| {
 				Hosted::Rust::Value::Fn(
 					"Row",
+
 					&[
 						("Path", Hosted::Rust::Quote::Fn(&Each.Path)),
+
 						("Create", Each.Create.to_string()),
+
 						("Benign", Hosted::Rust::Quote::Fn(&Each.Benign)),
+
 						("Toggle", Hosted::Rust::Quote::Fn(&Each.Toggle)),
+
 						("Origin", Hosted::Rust::Quote::Fn(&Each.Origin)),
 					],
 				)

@@ -38,6 +38,7 @@ const Source:&str = "Element/Common/Configuration/Source/IPC/Channel.rs";
 /// Returns `Err` when `Channel.rs` cannot be read or its `Route::Swallow`
 /// table cannot be extracted.
 pub fn Fn(LandRoot:&Path) -> Result<Vec<Store::Provider::Type>, String> {
+
 	let At = LandRoot.join(Source);
 
 	let Text = std::fs::read_to_string(&At)

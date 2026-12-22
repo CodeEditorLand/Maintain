@@ -19,6 +19,7 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
+
 	if Words.len() < 2 {
 		println!("usage: terminal <id>");
 
@@ -33,11 +34,17 @@ pub(crate) fn Fn(
 				"{} owner={} kind={} trigger={} code={} cleanup={} \
 				 gate={}",
 				One.ID,
+
 				One.Owner,
+
 				One.Kind,
+
 				One.Trigger,
+
 				One.Code,
+
 				One.Cleanup.join(" -> "),
+
 				One.Gate
 			)
 		},

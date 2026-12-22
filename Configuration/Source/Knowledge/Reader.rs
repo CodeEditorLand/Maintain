@@ -34,12 +34,14 @@ use super::{
 
 /// One opened database, with the metadata that names it.
 pub struct Type {
+
 	Store:ReadOnly::Type,
 
 	Metadata:Metadata::Type,
 }
 
 impl Type {
+
 	/// The metadata record this database was opened with.
 	pub fn Metadata(&self) -> &Metadata::Type { &self.Metadata }
 
@@ -84,13 +86,16 @@ pub fn Fn(
 
 	Scope:Scope::Enum,
 ) -> crate::Runtime::Error::Result::Type<Type> {
+
 	use crate::Runtime::Error::Enum;
 
 	let Store = ReadOnly::Type::Open(Path)?;
 
 	let Bytes = M!(Take_Some_Or(
 		Store.Read(Table::Metadata, Table::MetadataKey)?,
+
 		Each,
+
 		{
 			return Err(Enum::Knowledge(format!(
 				"{}: no metadata record; the file cannot state its schema or \
@@ -104,6 +109,7 @@ pub fn Fn(
 		M!(Take_Ok(serde_json::from_slice(&Bytes), Each, Each, {
 			return Err(Enum::Knowledge(format!(
 				"{}: metadata does not decode: {Each}",
+
 				Path.display()
 			)));
 		}));
@@ -114,7 +120,9 @@ pub fn Fn(
 		false => {
 			return Err(Enum::Knowledge(format!(
 				"{}: schema `{}` is not `{Schema}`",
+
 				Path.display(),
+
 				Metadata.Schema
 			)));
 		},
@@ -126,8 +134,11 @@ pub fn Fn(
 		false => {
 			return Err(Enum::Knowledge(format!(
 				"{}: scope `{}` was opened as `{}`",
+
 				Path.display(),
+
 				Metadata.Scope,
+
 				Scope.Text()
 			)));
 		},

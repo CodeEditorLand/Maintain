@@ -13,11 +13,16 @@ use crate::Runtime::Error::Result::Type;
 
 /// Parse an activation file, check it and print its digest.
 pub fn Fn(Path:std::path::PathBuf) -> Type<()> {
+
 	super::Show_Record(
 		&Path,
+
 		"activation",
+
 		Operational::Activation::Activation::Parse,
+
 		|Each| Each.Check(),
+
 		|Each| Each.Digest(),
 	)
 }

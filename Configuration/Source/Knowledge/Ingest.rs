@@ -28,6 +28,7 @@
 use std::path::Path;
 
 use redb::TableDefinition;
+
 use Tabular::Table;
 
 use crate::{
@@ -46,6 +47,7 @@ pub const Scope:&str = "global";
 /// Returns a message when `Resolve::Load` fails, a service has no `Resolution`,
 /// serialisation fails, or the store cannot be opened, created, or replaced.
 pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
+
 	let Facts_ = M!(Resolve::Load(Facts) |> Text)?;
 
 	let mut Records:Vec<(String, Vec<u8>)> =
@@ -92,6 +94,7 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 
 		Records.push((
 			Record.Key().to_string(),
+
 			M!(serde_json::to_vec(&Record) |> Text)?,
 		));
 	}
@@ -112,8 +115,11 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 	// truncate a store that already holds something.
 	let Database = M!(Take_Ok_Or(
 		Database::Type::Open(Store),
+
 		Each,
+
 		_,
+
 		M!(Database::Type::Fn(Store) |> Text)?
 	));
 
@@ -124,7 +130,9 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 	// needed.
 	let mut Borrowed:Vec<(
 		TableDefinition<'static, &'static str, &'static [u8]>,
+
 		&str,
+
 		&[u8],
 	)> = Vec::with_capacity(Records.len() + 1);
 
@@ -134,7 +142,9 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 
 	Borrowed.push((
 		Table::Metadata,
+
 		MetadataKey.as_str(),
+
 		MetadataBytes.as_slice(),
 	));
 
@@ -150,6 +160,7 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 ///
 /// Returns a message when the store is absent or cannot be opened or read.
 pub fn Show(Store:&Path) -> Result<(usize, Vec<String>), String> {
+
 	M!(Guard(Store.is_file(), format!("store absent: `{}`", Store.display())));
 
 	let Store_ = M!(ReadOnly::Type::Open(Store) |> Text)?;

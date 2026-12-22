@@ -23,6 +23,7 @@ pub fn Fn<T>(
 
 	Work:impl FnOnce(&Path) -> Result<T, String>,
 ) -> Result<T, String> {
+
 	let At = Scratch_Store::Fn(StorePath, Name)?;
 
 	let Outcome = Work(&At);

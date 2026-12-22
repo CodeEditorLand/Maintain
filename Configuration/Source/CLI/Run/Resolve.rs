@@ -13,6 +13,7 @@ use crate::Runtime::Error::Result::Type;
 
 /// Rank the node-side services a fact declares: the substitution queue.
 pub fn Fn(Facts:Option<String>) -> Type<()> {
+
 	let Facts = Facts.ok_or_else(|| {
 		crate::Runtime::Error::Enum::Refused(String::from(
 			"Resolve needs --Facts <services.json>",
@@ -29,9 +30,13 @@ pub fn Fn(Facts:Option<String>) -> Type<()> {
 	for (At, Each) in Queue.iter().enumerate() {
 		println!(
 			"{:>3}  {:<44} {:>4} dependent(s)  {}",
+
 			At + 1,
+
 			Each.ID,
+
 			Each.Dependents,
+
 			Each.Module
 		);
 	}

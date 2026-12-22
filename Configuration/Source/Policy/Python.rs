@@ -26,6 +26,7 @@ use serde::{Deserialize, Serialize};
 #[schemars(rename = "Python")]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
+
 	/// The manager that owns the requirements; `uv` writes, any other value
 	/// is report-only.
 	#[serde(default)]

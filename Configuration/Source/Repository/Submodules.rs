@@ -43,6 +43,7 @@ use crate::Runtime::Error::{Enum, Result::Type};
 pub fn Fn(
 	Target:&crate::Repository::Struct,
 ) -> Type<Vec<crate::Repository::Submodule::Struct>> {
+
 	let mut Found:Vec<crate::Repository::Submodule::Struct> = Vec::new();
 
 	let Settings = M!(Let_Some(Read(&Target.Path), Settings, {
@@ -62,6 +63,7 @@ pub fn Fn(
 			Some(Err(Cause)) => {
 				return Err(Enum::Git(format!(
 					"submodules {}: {Cause}",
+
 					Target.Path.display()
 				)));
 			},
@@ -135,6 +137,7 @@ pub fn Fn(
 
 /// Open the declaration file a repository commits, when it has one.
 fn Read(At:&Path) -> Option<git2::Config> {
+
 	let File = At.join(".gitmodules");
 
 	if !File.is_file() {

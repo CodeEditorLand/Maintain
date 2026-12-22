@@ -19,6 +19,7 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
+
 	let Rows = Store::Change::Read(&Path)?;
 
 	if Rows.len() <= *Watched {
@@ -27,6 +28,7 @@ pub(crate) fn Fn(
 		for Each in &Rows[*Watched..] {
 			println!(
 				"  {}  {}  {}  {}",
+
 				Each.At, Each.Path, Each.Predicate, Each.Verdict
 			);
 		}

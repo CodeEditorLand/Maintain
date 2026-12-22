@@ -42,6 +42,7 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeSet;
+
 use Evidential::Word;
 
 use crate::Runtime::{
@@ -52,6 +53,7 @@ use crate::Runtime::{
 
 /// One `.gitmodules` file: its comments and its sections.
 struct Document {
+
 	/// Comment lines before the first section.
 	Prelude:Vec<String>,
 
@@ -61,6 +63,7 @@ struct Document {
 
 /// One `[submodule "..."]` section, its own comments and the keys it carries.
 struct Section {
+
 	/// The submodule name from the section header.
 	Name:String,
 
@@ -77,6 +80,7 @@ struct Section {
 /// The skip list keeps a build directory's copy of a dependency's own
 /// `.gitmodules` out of the rewrite.
 fn Walk(Root:&Path) -> Vec<PathBuf> {
+
 	const Skipped:&[&str] = &["Target", "node_modules", ".git", "vendor"];
 
 	let mut Found = Vec::new();
@@ -121,6 +125,7 @@ fn Walk(Root:&Path) -> Vec<PathBuf> {
 /// What one `.gitmodules` file's pass produced before anything is printed or
 /// written.
 struct Outcome {
+
 	/// The `.gitmodules` path.
 	File:PathBuf,
 
@@ -144,6 +149,7 @@ struct Outcome {
 /// Returns `Enum::IO` when a file cannot be read or written, or
 /// `Enum::Manifest` when a file cannot be parsed.
 pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
+
 	let Tree = Walk(Root);
 
 	// Every file is its own read, parse, index reconcile and render, so the
@@ -180,13 +186,18 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 		for Each in &Outcome.Found {
 			Report::Detail(
 				Word::Write,
+
 				&[
 					&File.display().to_string(),
+
 					crate::Runtime::Report::Phase::Fn(
 						DryRun,
+
 						"would add",
+
 						"added",
 					),
+
 					Each,
 				],
 			);
@@ -204,11 +215,15 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 
 		Report::Detail(
 			Word::Write,
+
 			&[
 				&File.display().to_string(),
+
 				crate::Runtime::Report::Phase::Fn(
 					DryRun,
+
 					"would normalise",
+
 					"normalised",
 				),
 			],
@@ -223,12 +238,18 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 
 	Report::Detail(
 		Word::Done,
+
 		&[
 			&Written.to_string(),
+
 			crate::Runtime::Report::Phase::Fn(DryRun, "to write", "written"),
+
 			&Clean.to_string(),
+
 			"already",
+
 			&Added.to_string(),
+
 			"sections added",
 		],
 	);
@@ -243,17 +264,24 @@ fn Reconcile(
 
 	Document:&mut Document,
 ) -> Type<(Vec<String>, Vec<String>)> {
+
 	let Handle = M!(Take_Ok_Or(
 		git2::Repository::open(At),
+
 		Found,
+
 		_,
+
 		return Ok((Vec::new(), Vec::new()))
 	));
 
 	let Index = M!(Take_Ok_Or(
 		Handle.index(),
+
 		Found,
+
 		_,
+
 		return Ok((Vec::new(), Vec::new()))
 	));
 
@@ -286,6 +314,7 @@ fn Reconcile(
 		let URL = M!(Let_Some(URL(&Handle, At, &Path), URL, {
 			Warnings.push(format!(
 				"{} has no recorded URL - section not added",
+
 				Path
 			));
 
@@ -294,7 +323,9 @@ fn Reconcile(
 
 		let mut Keys:Vec<(String, String)> = vec![
 			("path".to_string(), Path.clone()),
+
 			("url".to_string(), URL),
+
 			("ignore".to_string(), "all".to_string()),
 		];
 
@@ -322,6 +353,7 @@ fn Reconcile(
 
 /// The URL a missing section should carry.
 fn URL(Handle:&git2::Repository, At:&Path, Path:&str) -> Option<String> {
+
 	match Handle.config() {
 		Ok(Settings) => {
 			match Settings.get_string(&format!("submodule.{}.url", Path)) {
@@ -341,6 +373,7 @@ fn URL(Handle:&git2::Repository, At:&Path, Path:&str) -> Option<String> {
 
 /// The branch a missing section should carry, when the child is on one.
 fn Branch(At:&Path, Path:&str) -> Option<String> {
+
 	git2::Repository::open(At.join(Path))
 		.ok()?
 		.head()
@@ -357,6 +390,7 @@ fn Branch(At:&Path, Path:&str) -> Option<String> {
 /// Returns `Enum::Manifest` for an unterminated section, a line outside a
 /// section, or a line that is not a `key = value` pair.
 fn Parse(Text:&str) -> Type<Document> {
+
 	let mut Out = Document { Prelude:Vec::new(), Sections:Vec::new() };
 
 	for Line in Text.lines() {
@@ -384,6 +418,7 @@ fn Parse(Text:&str) -> Type<Document> {
 					None => {
 						return Err(Enum::Manifest(format!(
 							"gitmodules: unterminated section '{}'",
+
 							Trimmed
 						)));
 					},
@@ -406,6 +441,7 @@ fn Parse(Text:&str) -> Type<Document> {
 		let Current = M!(Let_Some(Out.Sections.last_mut(), Current, {
 			return Err(Enum::Manifest(format!(
 				"gitmodules: '{}' outside a section",
+
 				Trimmed
 			)));
 		}));
@@ -418,6 +454,7 @@ fn Parse(Text:&str) -> Type<Document> {
 			None => {
 				return Err(Enum::Manifest(format!(
 					"gitmodules: '{}' is not a key",
+
 					Trimmed
 				)));
 			},
@@ -431,6 +468,7 @@ fn Parse(Text:&str) -> Type<Document> {
 
 /// Render a document in the canonical shape, comments included.
 fn Render(Document:&Document) -> String {
+
 	let mut Out = Hosted::Text::Builder::New();
 
 	for Comment in &Document.Prelude {
@@ -474,6 +512,7 @@ fn Render(Document:&Document) -> String {
 /// Where a key sorts: `path`, `url`, `ignore`, `branch`, then everything else
 /// by name.
 fn Order(Key:&str) -> (u8, String) {
+
 	(
 		match Key {
 			"path" => 0,
@@ -486,6 +525,7 @@ fn Order(Key:&str) -> (u8, String) {
 
 			_ => 4,
 		},
+
 		Key.to_string(),
 	)
 }

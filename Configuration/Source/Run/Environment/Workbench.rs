@@ -21,11 +21,13 @@ pub const Names:&[&str] = &["Browser", "Wind", "Mountain", "Electron"];
 
 /// The name of the first workbench the environment enables.
 pub fn Fn(Environment:&HashMap<String, String>) -> Option<String> {
+
 	for Name in Names {
 		match Environment
 			.get(*Name)
 			.map(|Value| Value == "true")
 			.unwrap_or(false)
+
 		{
 			true => {
 				return Some((*Name).to_string());

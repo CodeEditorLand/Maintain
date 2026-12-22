@@ -25,6 +25,7 @@ pub fn Fn(
 
 	Show:bool,
 ) -> Type<()> {
+
 	let Out = Out.ok_or_else(|| {
 		crate::Runtime::Error::Enum::Refused(String::from(
 			"Receipt needs --Out <receipt.json>",
@@ -39,10 +40,15 @@ pub fn Fn(
 
 		println!(
 			"receipt {} subject={} variant={} observed={} verdict={}",
+
 			Receipt.Schema,
+
 			Receipt.Subject,
+
 			Receipt.Variant,
+
 			Receipt.Observed.len(),
+
 			Receipt.Verdict
 		);
 
@@ -59,9 +65,13 @@ pub fn Fn(
 		Some(Facts) => {
 			crate::Receipt::Observe(
 				std::path::Path::new(&Out),
+
 				&Subject,
+
 				&Variant,
+
 				std::path::Path::new(&Tree),
+
 				std::path::Path::new(Facts),
 			)
 		},
@@ -69,9 +79,13 @@ pub fn Fn(
 		None => {
 			crate::Receipt::Write(
 				std::path::Path::new(&Out),
+
 				&Subject,
+
 				&Variant,
+
 				std::path::Path::new(&Tree),
+
 				"observed",
 			)
 		},
@@ -82,9 +96,13 @@ pub fn Fn(
 
 	println!(
 		"receipt written: {} ({} row(s), subject {}, verdict {})",
+
 		Out,
+
 		Receipt.Observed.len(),
+
 		Receipt.Subject,
+
 		Receipt.Verdict
 	);
 

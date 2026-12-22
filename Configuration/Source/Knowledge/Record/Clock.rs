@@ -19,6 +19,7 @@
 //! convergence from oscillation.
 
 use serde::{Deserialize, Serialize};
+
 use Identity::Canonical;
 
 /// The record schema this module writes.
@@ -27,6 +28,7 @@ pub const Schema:&str = "Land.Knowledge.Clock/0";
 /// One round of the automaton.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Type {
+
 	/// The record schema this module writes.
 	pub Schema:String,
 

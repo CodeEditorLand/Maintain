@@ -37,6 +37,7 @@ const BackupSuffix:&str = ".Backup";
 
 /// The backup of one file, restored when the guard is dropped.
 pub struct Struct {
+
 	/// The path to the file that will be modified.
 	Path:PathBuf,
 
@@ -54,6 +55,7 @@ pub struct Struct {
 }
 
 impl Struct {
+
 	/// Back up `OriginalPath` and prepare to restore it.
 	///
 	/// # Errors
@@ -63,7 +65,9 @@ impl Struct {
 	pub fn New(OriginalPath:PathBuf, Description:String) -> Result<Self, Enum> {
 		let BackupPath = OriginalPath.with_extension(format!(
 			"{}{}",
+
 			M!(OriginalPath.extension() |> Default).to_str().unwrap_or(""),
+
 			BackupSuffix
 		));
 
@@ -71,7 +75,9 @@ impl Struct {
 			true => {
 				Report::Warn(
 					&BackupPath.display().to_string(),
+
 					Word::Fail,
+
 					"Backup file already exists.",
 				);
 
@@ -89,9 +95,12 @@ impl Struct {
 
 				Report::Detail(
 					Word::Note,
+
 					&[&format!(
 						"Backed {} to {}",
+
 						OriginalPath.display(),
+
 						BackupPath.display()
 					)],
 				);
@@ -133,15 +142,19 @@ impl Struct {
 
 /// Restore the original file when the guard leaves scope.
 impl Drop for Struct {
+
 	fn drop(&mut self) {
 		// Only restore if armed (build failed) and a backup is active.
 		match self.Armed && self.Active && self.Store.exists() {
 			true => {
 				Report::Detail(
 					Word::Note,
+
 					&[&format!(
 						"Restoring {} from {}...",
+
 						self.Path.display(),
+
 						self.Store.display()
 					)],
 				);
@@ -156,7 +169,9 @@ impl Drop for Struct {
 							Err(Cause) => {
 								Report::Warn(
 									&self.Store.display().to_string(),
+
 									Word::Fail,
+
 									&format!(
 										"Failed to delete backup: {Cause}"
 									),
@@ -168,7 +183,9 @@ impl Drop for Struct {
 					Err(Cause) => {
 						Report::Warn(
 							&self.Path.display().to_string(),
+
 							Word::Fail,
+
 							&format!(
 								"Restore FAILED: {Cause}. {} is now \
 								 inconsistent.",

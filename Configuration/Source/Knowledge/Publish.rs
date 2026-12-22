@@ -22,6 +22,7 @@
 use std::path::Path;
 
 use Tabular::Table;
+
 use Identity::Digest;
 
 use crate::{
@@ -52,6 +53,7 @@ pub fn Fn(
 
 	Round:u64,
 ) -> Result<Record::Artefact::Type, String> {
+
 	let Published = Store::Publish::Fn(Store, Element, Kind, At, Variant)?;
 
 	Ok(Record::Artefact::Type {

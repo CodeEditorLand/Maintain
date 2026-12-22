@@ -36,6 +36,7 @@ use crate::{Plan, Receipt};
 /// The three ways a receipt can differ from a plan.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Delta {
+
 	/// Selected, but nothing was observed for it.
 	pub Missing:Vec<String>,
 
@@ -47,10 +48,13 @@ pub struct Delta {
 }
 
 impl Delta {
+
 	/// True when the receipt satisfies the plan.
 	pub fn Empty(&self) -> bool {
 		self.Missing.is_empty()
+
 			&& self.Extra.is_empty()
+
 			&& self.Changed.is_empty()
 	}
 }
@@ -58,6 +62,7 @@ impl Delta {
 /// Why a reconciliation could not be performed.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Fault {
+
 	/// The plan could not be checked or read.
 	Plan(String),
 
@@ -69,6 +74,7 @@ pub enum Fault {
 }
 
 impl fmt::Display for Fault {
+
 	fn fmt(&self, Form:&mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
 			Fault::Plan(Why) => write!(Form, "plan unusable: {Why}"),
@@ -88,6 +94,7 @@ impl fmt::Display for Fault {
 /// when the receipt cannot be shown, and `Fault::Variant` when the variants
 /// differ.
 pub fn Fn(PlanPath:&Path, ReceiptPath:&Path) -> Result<Delta, Fault> {
+
 	let Plan =
 		Plan::Check(PlanPath).map_err(|Each| Fault::Plan(format!("{Each}")))?;
 
@@ -97,6 +104,7 @@ pub fn Fn(PlanPath:&Path, ReceiptPath:&Path) -> Result<Delta, Fault> {
 	if Plan.Variant != Receipt.Variant {
 		return Err(Fault::Variant(format!(
 			"plan is `{}`, receipt is `{}`",
+
 			Plan.Variant, Receipt.Variant
 		)));
 	}

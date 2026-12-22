@@ -62,12 +62,14 @@ pub mod Workspace {
 /// Returns `Err` when `ConfigPath` does not exist, cannot be read, or its
 /// contents are not valid JSON5.
 pub fn Fn(ConfigPath:&Path) -> Result<crate::Configuration::Struct, String> {
+
 	match ConfigPath.exists() {
 		true => {},
 
 		false => {
 			return Err(format!(
 				"Configuration file not found: {}",
+
 				ConfigPath.display()
 			));
 		},
@@ -82,12 +84,104 @@ pub fn Fn(ConfigPath:&Path) -> Result<crate::Configuration::Struct, String> {
 	})
 }
 
-/// Empty placeholder; asserts nothing.
+/// The loader reads JSON5 with comments and refuses a missing or malformed
+/// file; `Workspace::Fn` resolves the `.vscode` path from a workspace root.
 #[cfg(test)]
 mod Tests {
 	use super::*;
 
-	/// Placeholder case: has no assertion.
+	/// Write one fixture file below a process-scoped temporary directory.
+	fn Fixture(Name:&str, Text:&str) -> std::path::PathBuf {
+		let Dir = std::env::temp_dir().join(format!(
+			"land-config-load-{Name}-{}",
+
+			std::process::id()
+		));
+
+		let _ = std::fs::remove_dir_all(&Dir);
+
+		std::fs::create_dir_all(&Dir).expect("create fixture directory");
+
+		let Path = Dir.join("land-config.json");
+
+		std::fs::write(&Path, Text).expect("write fixture config");
+
+		Path
+	}
+
+	/// A valid JSON5 file with a comment loads into the typed root.
 	#[test]
-	fn test_load_config() {}
+	fn test_load_config() {
+		let Path = Fixture(
+			"valid",
+
+			"// Land configuration\n{ \"version\": \"1\", \"profiles\": {}, }\n",
+		);
+
+		let Loaded = Fn(&Path).expect("loads valid JSON5 with comments");
+
+		assert_eq!(Loaded.Version, "1");
+
+		assert!(Loaded.Profiles.is_empty());
+
+		let _ = std::fs::remove_dir_all(Path.parent().expect("parent"));
+	}
+
+	/// A missing file is refused by name.
+	#[test]
+	fn test_load_config_refuses_missing_file() {
+		let Path = std::env::temp_dir().join(format!(
+			"land-config-missing-{}.json",
+
+			std::process::id()
+		));
+
+		let _ = std::fs::remove_file(&Path);
+
+		let Error = Fn(&Path).expect_err("a missing file is refused");
+
+		assert!(Error.contains("not found"), "{Error}");
+	}
+
+	/// Malformed JSON5 is refused with the parse context.
+	#[test]
+	fn test_load_config_refuses_malformed_json5() {
+		let Path = Fixture("malformed", "{ \"version\": ");
+
+		let Error = Fn(&Path).expect_err("malformed JSON5 is refused");
+
+		assert!(Error.contains("Failed to parse config"), "{Error}");
+
+		let _ = std::fs::remove_dir_all(Path.parent().expect("parent"));
+	}
+
+	/// `Workspace::Fn` reads `.vscode/land-config.json` below the root.
+	#[test]
+	fn test_load_config_workspace() {
+		let Dir = std::env::temp_dir().join(format!(
+			"land-config-workspace-{}",
+
+			std::process::id()
+		));
+
+		let _ = std::fs::remove_dir_all(&Dir);
+
+		let Vscode = Dir.join(".vscode");
+
+		std::fs::create_dir_all(&Vscode).expect("create .vscode");
+
+		std::fs::write(
+			Vscode.join("land-config.json"),
+
+			"{ \"version\": \"2\", \"profiles\": {} }\n",
+		)
+		.expect("write workspace config");
+
+		let Loaded = Workspace::Fn(Dir.to_str().expect("utf-8 fixture path"))
+			.expect("loads workspace config");
+
+		assert_eq!(Loaded.Version, "2");
+
+		let _ = std::fs::remove_dir_all(&Dir);
+	}
 }

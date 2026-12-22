@@ -26,8 +26,10 @@ use crate::Runtime::Walk::Entry::Struct as Entry;
 
 /// Every file under `Root`, never entering a build or vendor directory.
 pub fn Fn(Root:&Path) -> Vec<PathBuf> {
+
 	let mut Paths = crate::Runtime::Walk::Fn(
 		Root,
+
 		|Entry:&Entry| {
 			match Entry.Name.to_str() {
 				Some(Name) => Keep(Name),
@@ -35,6 +37,7 @@ pub fn Fn(Root:&Path) -> Vec<PathBuf> {
 				None => true,
 			}
 		},
+
 		|Entry:&Entry| Entry.File,
 	)
 	.Paths;
@@ -46,6 +49,8 @@ pub fn Fn(Root:&Path) -> Vec<PathBuf> {
 
 /// Whether the walk may enter one directory name.
 fn Keep(Name:&str) -> bool {
+
 	!crate::Runtime::Walk::Skip::Build(Name)
+
 		&& !crate::Runtime::Walk::Skip::Generated(Name)
 }

@@ -27,15 +27,21 @@
 use std::path::Path;
 
 use crate::Runtime::Error::{Enum, Result::Type};
+
 use super::Verb;
 
 /// Every generator pass, in the order the build runs them.
 pub const Operations:&[(&str, Verb::Enum)] = &[
 	("Product", Verb::Enum::Product),
+
 	("Identity", Verb::Enum::Identity),
+
 	("Sync", Verb::Enum::Sync),
+
 	("Contract", Verb::Enum::Contract),
+
 	("Tier", Verb::Enum::Tier),
+
 	("SwallowRules", Verb::Enum::SwallowRules),
 ];
 
@@ -45,6 +51,7 @@ pub const Operations:&[(&str, Verb::Enum)] = &[
 ///
 /// Returns `Enum::Refused` naming the operation when one generator fails.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Vec<&'static str>> {
+
 	let mut Changed:Vec<&'static str> = Vec::new();
 
 	for (Name, Operation) in Operations {

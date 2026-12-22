@@ -13,6 +13,7 @@ use crate::Runtime::Error::Result::Type;
 
 /// Parse a graph file, validate it and print its digest.
 pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
+
 	let Parsed = match Path {
 		Some(Path) => {
 			let Text = super::Read_File(&Path)?;
@@ -24,6 +25,7 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 
 			M!(Guard(
 				Parsed.Check_Digest(),
+
 				crate::Runtime::Error::Enum::Refused(
 					"graph digest does not match its text".to_string()
 				)
@@ -33,6 +35,7 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 
 			crate::Runtime::Report::Line(
 				Evidential::Word::Done,
+
 				&[&Path.display().to_string(), &Parsed.Digest],
 			);
 
@@ -45,6 +48,7 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 
 			crate::Runtime::Report::Line(
 				Evidential::Word::Done,
+
 				&["Maintain", &Out.Digest],
 			);
 
@@ -54,11 +58,16 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 
 	crate::Runtime::Report::Line(
 		Evidential::Word::Kind,
+
 		&[
 			"Graph",
+
 			&Parsed.Nodes.len().to_string(),
+
 			&Parsed.Connections.len().to_string(),
+
 			&Parsed.Roots().len().to_string(),
+
 			&Parsed.Leaves().len().to_string(),
 		],
 	);
@@ -66,14 +75,19 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 	for Each in &Parsed.Nodes {
 		let Degree = format!(
 			"{}/{}/{}/{}",
+
 			Parsed.Out(Each).len(),
+
 			Parsed.In(Each).len(),
+
 			Parsed.Neighbors(Each).len(),
+
 			Parsed.Closure(Each).len()
 		);
 
 		crate::Runtime::Report::Line(
 			Evidential::Word::Note,
+
 			&[&format!("{Each:?}"), &Degree],
 		);
 	}

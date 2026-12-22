@@ -63,6 +63,7 @@ const TrackModel_Header_Text:&str = include_str!("TrackModel.md");
 pub(super) fn EmitEditorModel(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
+
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 
 	Directives.Watch(&Knowledge.to_string_lossy());
@@ -133,9 +134,12 @@ pub(super) fn EmitEditorModel(
 pub(super) fn VerifyProtocolAuthority(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
+
 	Constructive::Emit::Verify_Protocol_Authority(
 		Directives,
+
 		std::path::Path::new("Proto/Vine.proto"),
+
 		std::path::Path::new("../Vine/Proto/Vine.proto"),
 	)
 	.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
@@ -151,6 +155,7 @@ pub(super) fn VerifyProtocolAuthority(
 pub(super) fn EmitTrackModel(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
+
 	Directives
 		.Watch("Configuration/Source/Track/Effect/CreateEffectForRequest.rs");
 
@@ -191,6 +196,7 @@ pub(super) fn EmitTrackModel(
 /// Returns an error naming the waiting artefacts when a claim is not ready;
 /// an absent store skips the check.
 pub(super) fn VerifyClaims() -> Result<(), Box<dyn std::error::Error>> {
+
 	if !crate::Build::Fact::Legacy() {
 		println!("cargo:warning=store legacy disabled; claim check skipped");
 
@@ -213,6 +219,7 @@ pub(super) fn VerifyClaims() -> Result<(), Box<dyn std::error::Error>> {
 pub(super) fn VerifyChannelMirror(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
+
 	Directives.Watch("../Common/Configuration/Source/IPC/Channel.rs");
 
 	Directives.Watch("../Wind/Source/IPC/ChannelRouteMap.ts");
@@ -226,13 +233,16 @@ pub(super) fn VerifyChannelMirror(
 
 	if crate::Codegen::Table::Differs(
 		&Artefact.Path,
+
 		Artefact.Text.as_bytes(),
+
 		"Maintain Codegen Sync",
 	)
 	.map_err(|Each| -> Box<dyn std::error::Error> { Each.to_string().into() })?
 	{
 		return Err(format!(
 			"{}: drifted from Common's Route table; run `Maintain Codegen Sync`",
+
 			Artefact.Path.display()
 		)
 		.into());

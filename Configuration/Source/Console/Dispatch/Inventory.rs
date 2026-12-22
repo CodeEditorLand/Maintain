@@ -21,6 +21,7 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
+
 	let Commands = M!(crate::Build::Fact::Read(&Path, "commands", Store::Command::Read) |> Default).len();
 
 	let Services = M!(crate::Build::Fact::Read(&Path, "services", Store::Service::Read) |> Default).len();
@@ -59,11 +60,17 @@ pub(crate) fn Fn(
 		"  authored  routes {} ({} routed, {} stub)  capabilities {} \
 		 ({} compiled)  features {} ({} typed)",
 		Routes.len(),
+
 		Routed,
+
 		Stub,
+
 		Capabilities.len(),
+
 		Compiled,
+
 		Features.len(),
+
 		Typed
 	);
 
@@ -75,7 +82,9 @@ pub(crate) fn Fn(
 		} else {
 			0.0
 		}),
+
 		Capabilities.len(),
+
 		Services
 	);
 

@@ -52,8 +52,10 @@ const Aliases:&[(&str, &str)] = &[("TerminalProcessID", "TerminalProcessId")];
 /// Returns `Enum::Manifest` when the source cannot be read or parsed, the table
 /// is empty, or the rendered TypeScript does not parse.
 pub fn Fn(LandRoot:&Path) -> Type<super::Artefact> {
+
 	super::Mirror::Fn::Fn(
 		LandRoot,
+
 		super::Mirror::Request {
 			Aliases,
 
@@ -79,6 +81,7 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Artefact> {
 /// Returns `Enum::Manifest` when the source cannot be read or parsed or the
 /// table is empty.
 pub fn Raw(LandRoot:&Path) -> Type<Vec<Event::Struct>> {
+
 	super::Mirror::Rows::Fn(LandRoot, Source, Macro, "Sky event")
 }
 
@@ -89,6 +92,7 @@ pub fn Raw(LandRoot:&Path) -> Type<Vec<Event::Struct>> {
 /// Returns `Enum::Manifest` when the source cannot be read or parsed or the
 /// table is empty.
 pub fn Spelled(LandRoot:&Path) -> Type<Vec<Event::Struct>> {
+
 	let Events = super::Mirror::Rows::Fn(LandRoot, Source, Macro, "Sky event")?;
 
 	Ok(Events

@@ -28,6 +28,7 @@ use crate::Run::Fallback::DefaultLiveReloadPort::Const as DefaultLiveReloadPort;
 /// The run settings of one profile.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Whether hot reload is enabled.
 	#[serde(rename = "hot_reload", default = "True")]
 	pub HotReload:bool,

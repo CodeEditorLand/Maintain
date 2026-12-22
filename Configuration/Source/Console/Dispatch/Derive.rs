@@ -21,11 +21,14 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
+
 	let Rows = Store::Feature::Derive(&Path)?;
 
 	println!(
 		"derive features -> {} row(s) written from {} derived",
+
 		Store::Feature::Write(&Path, &Rows)?,
+
 		Rows.len()
 	);
 

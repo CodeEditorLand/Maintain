@@ -21,6 +21,7 @@ use std::path::PathBuf;
 /// One artefact a generator wrote, or would write.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// The file the generator wrote, or would write.
 	pub Path:PathBuf,
 

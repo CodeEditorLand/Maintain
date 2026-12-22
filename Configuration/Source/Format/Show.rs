@@ -35,10 +35,15 @@ use crate::Format::{Kind, Report, Target};
 /// The order the per-pass counts print in.
 const Order:[Kind::Enum; 6] = [
 	Kind::Enum::Dos2Unix,
+
 	Kind::Enum::Shell,
+
 	Kind::Enum::Markdown,
+
 	Kind::Enum::Prettier,
+
 	Kind::Enum::Python,
+
 	Kind::Enum::Rust,
 ];
 
@@ -48,6 +53,7 @@ const Order:[Kind::Enum; 6] = [
 /// run passes `true`, and so does a run that is about to report a failure; a
 /// clean run passes `false` and omits the per-file rows.
 pub fn Fn(Report:&Report::Struct, Detailed:bool) {
+
 	for Each in Order {
 		println!("kind\t{}\t{}", Name(&Each), Tally(&Report.Targets, Each));
 	}
@@ -74,11 +80,13 @@ pub fn Fn(Report:&Report::Struct, Detailed:bool) {
 
 			println!(
 				"changed\t{}",
+
 				Report.Outcomes.iter().filter(|Each| Each.Changed).count()
 			);
 
 			println!(
 				"skipped\t{}",
+
 				Report.Outcomes.iter().filter(|Each| Each.Skipped).count()
 			);
 		},
@@ -87,11 +95,13 @@ pub fn Fn(Report:&Report::Struct, Detailed:bool) {
 
 /// How many targets one pass has.
 fn Tally(Targets:&[Target::Struct], Pass:Kind::Enum) -> usize {
+
 	Targets.iter().filter(|Each| Each.Kind == Pass).count()
 }
 
 /// The word a line prints for one pass: the word `--Only` accepts.
 fn Name(Pass:&Kind::Enum) -> String {
+
 	match Pass.to_possible_value() {
 		Some(Each) => Each.get_name().to_string(),
 

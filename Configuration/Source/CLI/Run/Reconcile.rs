@@ -13,6 +13,7 @@ use crate::Runtime::Error::Result::Type;
 
 /// Compare a plan with a receipt; the difference is the next requirement.
 pub fn Fn(Plan:Option<String>, Receipt:Option<String>) -> Type<()> {
+
 	let Plan = Plan.ok_or_else(|| {
 		crate::Runtime::Error::Enum::Refused(String::from(
 			"Reconcile needs --Plan <plan.json>",
@@ -27,6 +28,7 @@ pub fn Fn(Plan:Option<String>, Receipt:Option<String>) -> Type<()> {
 
 	let Delta = crate::Reconcile::Fn(
 		std::path::Path::new(&Plan),
+
 		std::path::Path::new(&Receipt),
 	)
 	.map_err(|Each| {
@@ -41,8 +43,11 @@ pub fn Fn(Plan:Option<String>, Receipt:Option<String>) -> Type<()> {
 
 	println!(
 		"missing {} \\ extra {} \\ changed {}",
+
 		Delta.Missing.len(),
+
 		Delta.Extra.len(),
+
 		Delta.Changed.len()
 	);
 

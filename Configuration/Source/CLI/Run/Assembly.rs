@@ -13,6 +13,7 @@ use crate::Runtime::Error::Result::Type;
 
 /// Parse an assembly file and print its digest.
 pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
+
 	match Path {
 		Some(Path) => {
 			let Text = super::Read_File(&Path)?;
@@ -28,15 +29,20 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 
 			crate::Runtime::Report::Line(
 				Evidential::Word::Done,
+
 				&[&Path.display().to_string(), &Parsed.Digest()],
 			);
 
 			crate::Runtime::Report::Line(
 				Evidential::Word::Note,
+
 				&[
 					"Declaration",
+
 					&Parsed.Materials.len().to_string(),
+
 					&Parsed.Requires.len().to_string(),
+
 					&Parsed.Provides.len().to_string(),
 				],
 			);
@@ -57,22 +63,32 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 
 			crate::Runtime::Report::Line(
 				Evidential::Word::Kind,
+
 				&[
 					"Assembly",
+
 					&Declaration.Name,
+
 					&crate::Assembly::Addresses().len().to_string(),
+
 					&Graph.Nodes.len().to_string(),
+
 					&Graph.Connections.len().to_string(),
+
 					&Graph.Closure(&Root).len().to_string(),
 				],
 			);
 
 			crate::Runtime::Report::Line(
 				Evidential::Word::Note,
+
 				&[
 					"Declaration",
+
 					&Declaration.Materials.len().to_string(),
+
 					&Declaration.Requires.len().to_string(),
+
 					&Declaration.Provides.len().to_string(),
 				],
 			);

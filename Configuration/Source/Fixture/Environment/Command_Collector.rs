@@ -11,6 +11,7 @@
 //!   declarations and `id`/`ID` properties; other command shapes are ignored.
 
 use bbtree::unsync::BBTreeMap;
+
 use oxc_ast::ast::{
 	Argument,
 	BindingPattern,
@@ -22,10 +23,12 @@ use oxc_ast::ast::{
 	PropertyKey,
 	VariableDeclarator,
 };
+
 use oxc_ast_visit::{Visit, walk};
 
 /// Collects command ids and their lines from one parsed module.
 pub struct Command_Collector<'a> {
+
 	pub Text:&'a str,
 
 	pub Rows:Vec<(String, Option<u32>)>,
@@ -34,6 +37,7 @@ pub struct Command_Collector<'a> {
 }
 
 impl<'a> Command_Collector<'a> {
+
 	/// Whether a callee is `registerCommand` (bare or member).
 	fn Is_Register(&self, Callee:&Expression<'a>) -> bool {
 		match Callee {
@@ -55,6 +59,7 @@ impl<'a> Command_Collector<'a> {
 		let At = (Start as usize).min(self.Text.len());
 
 		let Line = self.Text[..At].bytes().filter(|Each| *Each == b'\n').count()
+
 			as u32
 			+ 1;
 
@@ -63,6 +68,7 @@ impl<'a> Command_Collector<'a> {
 }
 
 impl<'a> Visit<'a> for Command_Collector<'a> {
+
 	fn visit_variable_declarator(&mut self, It:&VariableDeclarator<'a>) {
 		if let BindingPattern::BindingIdentifier(Ident) = &It.id {
 			if let Some(Init) = &It.init {
@@ -90,7 +96,9 @@ impl<'a> Visit<'a> for Command_Collector<'a> {
 					let Name = Ident.name.as_str();
 
 					if (Name.contains("COMMAND_ID") || Name.ends_with("_ID"))
+
 						&& self.Looks(&Text)
+
 					{
 						self.Push(&Text, It.span.start);
 					}
@@ -166,7 +174,9 @@ impl<'a> Visit<'a> for Command_Collector<'a> {
 					if let Argument::StringLiteral(One) = Each {
 						if let Some(Text) = One.value.as_str() {
 							if self.Looks(Text)
+
 								|| Text.starts_with('_')
+
 								|| Text == "setContext"
 							{
 								self.Push(Text, It.span.start);

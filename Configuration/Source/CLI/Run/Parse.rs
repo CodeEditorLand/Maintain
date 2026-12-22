@@ -13,6 +13,7 @@ use crate::Runtime::Error::Result::Type;
 
 /// Summarise one source file: its declarations and imports.
 pub fn Fn(At:Option<String>) -> Type<()> {
+
 	let At = At.ok_or_else(|| {
 		crate::Runtime::Error::Enum::Refused(String::from(
 			"Parse needs --At <file>",
@@ -25,9 +26,13 @@ pub fn Fn(At:Option<String>) -> Type<()> {
 
 	println!(
 		"{} \\ {} byte(s) \\ {} item(s) \\ {} import(s)",
+
 		Summary.Language,
+
 		Summary.Bytes,
+
 		Summary.Items.len(),
+
 		Summary.Imports.len()
 	);
 
@@ -52,11 +57,17 @@ pub fn Fn(At:Option<String>) -> Type<()> {
 					for Each in &Checked.Diagnostics {
 						println!(
 							"  {}({},{}): {} {}: {}",
+
 							Each.Path,
+
 							Each.Line,
+
 							Each.Column,
+
 							Each.Severity,
+
 							Each.Code,
+
 							Each.Message
 						);
 					}

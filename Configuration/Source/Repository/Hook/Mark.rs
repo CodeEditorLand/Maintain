@@ -17,6 +17,7 @@ use std::path::Path;
 
 /// Mark every regular file in `Folder` executable and return how many changed.
 pub fn Fn(Folder:&Path) -> usize {
+
 	#[cfg(unix)]
 	{
 		use std::os::unix::fs::PermissionsExt;

@@ -54,11 +54,14 @@ pub fn Route_Of(Shell:&str) -> &'static str { super::Route::Route_Of(Shell) }
 /// Canonicalise a Wind route id (`R1`..`R43`) or preset name; `None` when it is
 /// neither.
 pub fn Canonical_Route(Name:&str) -> Option<String> {
+
 	let Trimmed = Name.trim();
 
 	if let Some(Digits) = Trimmed.to_ascii_lowercase().strip_prefix('r') {
 		if !Digits.is_empty()
+
 			&& Digits.chars().all(|Each| Each.is_ascii_digit())
+
 		{
 			let Number:u32 = Digits.parse().ok()?;
 
@@ -85,6 +88,7 @@ pub fn Canonical_Route(Name:&str) -> Option<String> {
 /// Returns `Enum::Refused` when the value is neither empty, a Wind route id
 /// (`R1`..`R43`), a Wind preset, nor one of the ten shell names.
 pub fn Route_Env(Name:&str) -> Type<Vec<(&'static str, String)>> {
+
 	let Trimmed = Name.trim();
 
 	if Trimmed.is_empty() {
@@ -98,13 +102,16 @@ pub fn Route_Env(Name:&str) -> Type<Vec<(&'static str, String)>> {
 	if let Some(Shell) = Find_Shell(Trimmed) {
 		return Ok(vec![
 			("LandRoute", Route_Of(Shell).to_string()),
+
 			("Variant", Shell.to_string()),
 		]);
 	}
 
 	Err(Enum::Refused(format!(
 		"Unknown Variant '{Trimmed}'. Known variants: {}; routes: R1-R43; presets: {}",
+
 		Shells().join(", "),
+
 		Presets.join(", "),
 	)))
 }
@@ -118,6 +125,7 @@ const Flavors:&[&str] = &["RustOnly", "NodeFirst", "Full", "Bundled"];
 /// One resolved variant, ready for the build to consume.
 #[derive(Debug, Clone)]
 pub struct Resolution {
+
 	/// The canonical shell name.
 	pub Variant:String,
 
@@ -156,6 +164,7 @@ pub fn Resolve(
 
 	Profile:Option<&str>,
 ) -> Type<Resolution> {
+
 	let Requested = Variant.map(str::trim).filter(|Each| !Each.is_empty());
 
 	let NamedShell = Requested.and_then(Find_Shell);
@@ -172,6 +181,7 @@ pub fn Resolve(
 			if !Looks_Like_Flavor(Name) {
 				return Err(Enum::Refused(format!(
 					"Unknown Variant '{Name}'. Known variants: {}",
+
 					Shells().join(", ")
 				)));
 			}
@@ -192,7 +202,9 @@ pub fn Resolve(
 	// A bundled shell always carries the Bundled overlay, even when an explicit
 	// flavor list was supplied.
 	if Shell.starts_with("Bundled/")
+
 		&& !Selected.iter().any(|Each| Each == "Bundled")
+
 	{
 		Selected.push("Bundled".to_string());
 	}
@@ -201,6 +213,7 @@ pub fn Resolve(
 
 	let Base = crate::Codegen::Product::Environment::WithProduction(
 		LandRoot,
+
 		Profile.is_some_and(|Name| {
 			let Lower = Name.to_ascii_lowercase();
 
@@ -231,10 +244,15 @@ pub fn Resolve(
 
 	let Digest = Digest_Of(
 		&Shell,
+
 		&Shell_Page,
+
 		&Workbench,
+
 		&Selected,
+
 		&Environment,
+
 		&Tiers,
 	);
 
@@ -251,6 +269,7 @@ pub fn Resolve(
 
 /// Print the resolved variant, its entry points, tier table and flavor digest.
 pub fn Print(Resolution:&Resolution) {
+
 	println!("\nResolved Variant: {}", Resolution.Variant);
 
 	println!("Shell: {}", Resolution.Shell);
@@ -259,6 +278,7 @@ pub fn Print(Resolution:&Resolution) {
 
 	println!(
 		"Flavor: {}",
+
 		(match Resolution.Flavor.is_empty() {
 			true => "Default".to_string(),
 
@@ -277,6 +297,7 @@ pub fn Print(Resolution:&Resolution) {
 
 /// The default build profile for a shell variant.
 pub fn Default_Profile(Shell:&str) -> String {
+
 	match Shell {
 		"Browser" | "BrowserProxy" | "Node" => "debug".to_string(),
 
@@ -288,6 +309,7 @@ pub fn Default_Profile(Shell:&str) -> String {
 
 /// Find a shell name case-insensitively.
 fn Find_Shell(Name:&str) -> Option<&'static str> {
+
 	Shells()
 		.iter()
 		.map(String::as_str)
@@ -296,6 +318,7 @@ fn Find_Shell(Name:&str) -> Option<&'static str> {
 
 /// Whether a requested value names a known flavor overlay.
 fn Looks_Like_Flavor(Name:&str) -> bool {
+
 	Name.split(['+', ',']).map(str::trim).filter(|Each| !Each.is_empty()).all(
 		|Each| Flavors.iter().any(|Known| Known.eq_ignore_ascii_case(Each)),
 	)
@@ -303,6 +326,7 @@ fn Looks_Like_Flavor(Name:&str) -> bool {
 
 /// Parse a `+` or `,` separated flavor expression into canonical names.
 fn Parse_Flavor(Spec:&str) -> Type<Vec<String>> {
+
 	let mut Out:Vec<String> = Vec::new();
 
 	for Raw in Spec.split(['+', ',']) {
@@ -319,6 +343,7 @@ fn Parse_Flavor(Spec:&str) -> Type<Vec<String>> {
 			.ok_or_else(|| {
 				Enum::Refused(format!(
 					"Unknown Flavor '{Name}'. Known flavors: {}",
+
 					Flavors.join(", ")
 				))
 			})?;
@@ -333,6 +358,7 @@ fn Parse_Flavor(Spec:&str) -> Type<Vec<String>> {
 
 /// The flavor overlays a shell variant selects when none are named.
 fn Default_Flavor(Shell:&str) -> Vec<String> {
+
 	match Shell {
 		"Node" => vec!["NodeFirst".to_string()],
 
@@ -351,6 +377,7 @@ fn Default_Flavor(Shell:&str) -> Vec<String> {
 
 /// Reject mutually exclusive flavor overlays.
 fn Validate_Flavor(Selected:&[String]) -> Type<()> {
+
 	let Chosen:Vec<&str> = Exclusive
 		.iter()
 		.copied()
@@ -360,6 +387,7 @@ fn Validate_Flavor(Selected:&[String]) -> Type<()> {
 	if Chosen.len() > 1 {
 		return Err(Enum::Refused(format!(
 			"Conflicting flavor overlays: {} are mutually exclusive",
+
 			Chosen.join(" + ")
 		)));
 	}
@@ -375,11 +403,13 @@ fn Apply_Overlay(
 
 	Environment:&mut BBTreeMap<String, String>,
 ) -> Type<()> {
+
 	let At = LandRoot.join(format!(".env.Land.{Name}"));
 
 	let Text = std::fs::read_to_string(&At).map_err(|Cause| {
 		Enum::Refused(format!(
 			"Flavor overlay {Name} is unreadable at {}: {Cause}",
+
 			At.display()
 		))
 	})?;
@@ -396,7 +426,9 @@ fn Apply_Overlay(
 		let (Key, Value) = Trimmed.split_once('=').ok_or_else(|| {
 			Enum::Refused(format!(
 				"{}:{}: expected key=value",
+
 				At.display(),
+
 				Index + 1
 			))
 		})?;
@@ -411,9 +443,11 @@ fn Apply_Overlay(
 
 /// Strip one pair of matching quotes from an env value.
 fn Unquote(Value:&str) -> String {
+
 	if Value.len() >= 2
 		&& ((Value.starts_with('"') && Value.ends_with('"'))
 			|| (Value.starts_with('\'') && Value.ends_with('\'')))
+
 	{
 		Value[1..Value.len() - 1].to_string()
 	} else {
@@ -424,14 +458,22 @@ fn Unquote(Value:&str) -> String {
 /// Apply the shell's workbench flags, pack selection, `Variant` and
 /// `LandRoute`.
 pub fn Apply_Shell(Shell:&str, Environment:&mut BBTreeMap<String, String>) {
+
 	for Key in [
 		"Browser",
+
 		"BrowserProxy",
+
 		"Electron",
+
 		"Mountain",
+
 		"Wind",
+
 		"Pack",
+
 		"Boot",
+
 		"LandRoute",
 	] {
 		Environment.remove(Key);
@@ -491,6 +533,7 @@ pub fn Apply_Shell(Shell:&str, Environment:&mut BBTreeMap<String, String>) {
 
 	Environment.insert(
 		"Boot".to_string(),
+
 		match Boot {
 			true => "true".to_string(),
 
@@ -501,6 +544,7 @@ pub fn Apply_Shell(Shell:&str, Environment:&mut BBTreeMap<String, String>) {
 
 /// The workbench entry a shell variant compiles.
 fn Workbench_Entry(Shell:&str) -> String {
+
 	(match Shell {
 		"Browser" => "Element/Sky/Source/Workbench/Browser.astro",
 
@@ -541,6 +585,7 @@ fn Workbench_Entry(Shell:&str) -> String {
 
 /// The shell page a shell variant emits.
 fn Shell_Page(Shell:&str) -> String {
+
 	(match Shell {
 		"Browser" => "Element/Sky/Source/Shell/Browser.astro",
 
@@ -585,12 +630,14 @@ fn Digest_Of(
 
 	Tiers:&BBTreeMap<String, String>,
 ) -> String {
+
 	let mut Canonical = String::new();
 
 	Canonical.push_str(&format!("Variant={Shell}\n"));
 
 	Canonical.push_str(&format!(
 		"LandRoute={}\n",
+
 		Environment.get("LandRoute").map(String::as_str).unwrap_or("")
 	));
 
@@ -603,6 +650,7 @@ fn Digest_Of(
 	for Key in ["Pack", "Boot", "ProductFlavor"] {
 		Canonical.push_str(&format!(
 			"{Key}={}\n",
+
 			Environment.get(Key).map(String::as_str).unwrap_or("")
 		));
 	}

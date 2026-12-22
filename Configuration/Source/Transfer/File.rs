@@ -19,6 +19,7 @@ use std::path::PathBuf;
 /// One file a transfer would carry.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// The file in the source tree.
 	pub Path:PathBuf,
 

@@ -42,12 +42,18 @@ pub fn Fn(
 ) -> Result<
 	(
 		Vec<Alias::Struct>,
+
 		Vec<Predicate::Struct>,
+
 		Vec<Tier::Struct>,
+
 		Vec<Swallow::Struct>,
 	),
+
 	Vec<String>,
+
 > {
+
 	let Source = M!(Take_Ok(syn::parse_file(Text), Each, Each, {
 		return Err(vec![format!("{Path}: {Each}")]);
 	}));
@@ -81,14 +87,18 @@ pub fn Fn(
 
 	Ok((
 		Aliases(AliasExpr, Path)?,
+
 		Predicates(PredicateExpr, Path)?,
+
 		Tiers(TierExpr, Path)?,
+
 		Swallows(SwallowExpr, Path)?,
 	))
 }
 
 /// The initialiser of one named constant in the module's items.
 fn Const<'a>(Items:&'a [syn::Item], Name:&str) -> Option<&'a syn::Expr> {
+
 	Items.iter().find_map(|Item| {
 		match Item {
 			syn::Item::Const(Value) if Value.ident == Name => {
@@ -106,6 +116,7 @@ fn Aliases(
 
 	Path:&str,
 ) -> Result<Vec<Alias::Struct>, Vec<String>> {
+
 	let Array = crate::Derive::Table::Array::Fn(Expression, Path)?;
 
 	let mut Out:Vec<Alias::Struct> = Vec::new();
@@ -159,6 +170,7 @@ fn Predicates(
 
 	Path:&str,
 ) -> Result<Vec<Predicate::Struct>, Vec<String>> {
+
 	let Array = crate::Derive::Table::Array::Fn(Expression, Path)?;
 
 	let mut Out:Vec<Predicate::Struct> = Vec::new();
@@ -184,6 +196,7 @@ fn Tiers(
 
 	Path:&str,
 ) -> Result<Vec<Tier::Struct>, Vec<String>> {
+
 	let Array = crate::Derive::Table::Array::Fn(Expression, Path)?;
 
 	let mut Out:Vec<Tier::Struct> = Vec::new();
@@ -237,6 +250,7 @@ fn Swallows(
 
 	Path:&str,
 ) -> Result<Vec<Swallow::Struct>, Vec<String>> {
+
 	let Array = crate::Derive::Table::Array::Fn(Expression, Path)?;
 
 	let mut Out:Vec<Swallow::Struct> = Vec::new();

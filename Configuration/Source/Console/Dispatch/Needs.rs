@@ -19,6 +19,7 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
+
 	let Rows = M!(Store::Need::Read(&Path) |> Default);
 
 	println!("{} need(s)", Rows.len());
@@ -26,6 +27,7 @@ pub(crate) fn Fn(
 	for Each in &Rows {
 		println!(
 			"  {:<14} use={} reason={} gate={}",
+
 			Each.Tool, Each.Use, Each.Reason, Each.Gate
 		);
 	}

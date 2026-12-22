@@ -48,6 +48,7 @@ pub fn Fn(
 
 	DryRun:bool,
 ) -> Type<String> {
+
 	let mut Out = String::new();
 
 	match Operation {
@@ -56,7 +57,9 @@ pub fn Fn(
 		Verb::Enum::Hooks => {
 			Line::Fn(
 				&mut Out,
+
 				Target,
+
 				&crate::Repository::Hook::Fn(Target, DryRun)?,
 			)
 		},
@@ -64,7 +67,9 @@ pub fn Fn(
 		Verb::Enum::Sync => {
 			Line::Fn(
 				&mut Out,
+
 				Target,
+
 				&crate::Repository::Sync::Fn(Target, DryRun)?,
 			)
 		},
@@ -72,7 +77,9 @@ pub fn Fn(
 		Verb::Enum::Absorb => {
 			Line::Fn(
 				&mut Out,
+
 				Target,
+
 				&crate::Repository::Absorb::Fn(Target, DryRun)?,
 			)
 		},
@@ -80,7 +87,9 @@ pub fn Fn(
 		Verb::Enum::Garbage => {
 			Line::Fn(
 				&mut Out,
+
 				Target,
+
 				&crate::Repository::Garbage::Fn(Target, DryRun)?,
 			)
 		},
@@ -88,7 +97,9 @@ pub fn Fn(
 		Verb::Enum::CommitGraph => {
 			Line::Fn(
 				&mut Out,
+
 				Target,
+
 				&crate::Repository::CommitGraph::Fn(Target, DryRun)?,
 			)
 		},
@@ -96,7 +107,9 @@ pub fn Fn(
 		Verb::Enum::PruneRemote => {
 			Line::Fn(
 				&mut Out,
+
 				Target,
+
 				&crate::Repository::PruneRemote::Fn(Target, DryRun)?,
 			)
 		},
@@ -104,7 +117,9 @@ pub fn Fn(
 		Verb::Enum::Transport => {
 			Line::Fn(
 				&mut Out,
+
 				Target,
+
 				&crate::Repository::Transport::Fn(Target, DryRun)?,
 			)
 		},
@@ -112,7 +127,9 @@ pub fn Fn(
 		Verb::Enum::Origin => {
 			Line::Fn(
 				&mut Out,
+
 				Target,
+
 				&crate::Repository::Origin::Fn(Target, DryRun)?,
 			)
 		},

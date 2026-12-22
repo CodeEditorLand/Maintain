@@ -19,6 +19,7 @@
 //! case and is not renamed.
 
 use clap::Parser;
+
 use Evidential::Word;
 
 use crate::{
@@ -28,6 +29,7 @@ use crate::{
 
 /// Parse the environment-driven arguments and run one build.
 pub fn Fn() {
+
 	// Parse command-line arguments and environment variables.
 	let Argument = Struct::parse();
 
@@ -36,6 +38,7 @@ pub fn Fn() {
 		Ok(_) => {
 			Report::Line(
 				Word::Done,
+
 				&["Build process completed successfully."],
 			);
 		},

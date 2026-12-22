@@ -43,6 +43,7 @@ pub fn Fn(
 
 	Environment:&[(&str, &str)],
 ) -> Type<i32> {
+
 	let Resolved = crate::Runtime::Command::Resolve::Fn(Program);
 
 	let Explicit = Environment

@@ -50,6 +50,7 @@ const Template:&str =
 /// Returns `Enum::Manifest` when the source cannot be read or parsed, or when
 /// the rendered TypeScript does not parse.
 pub fn Fn(LandRoot:&Path) -> Type<super::Artefact> {
+
 	let At = LandRoot.join(Source);
 
 	let Text = super::Read::Fn(&At)?;
@@ -64,6 +65,7 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Artefact> {
 
 /// Render the channel stub mirror (rows + sentinel-hydrating loader).
 fn Render(Rows:&[Row::Struct]) -> Type<String> {
+
 	let mut Sorted:Vec<&Row::Struct> = Rows.iter().collect();
 
 	Sorted.sort_by(|Left, Right| Left.Channel.cmp(&Right.Channel));
@@ -74,8 +76,10 @@ fn Render(Rows:&[Row::Struct]) -> Type<String> {
 			Hosted::TS::InlineObject::Fn(&[
 				Hosted::TS::Property::Fn(
 					"Channel",
+
 					&Hosted::TS::Quote::Fn(&Each.Channel),
 				),
+
 				Hosted::TS::Property::Fn("Methods", &Each.Methods),
 			])
 		})
@@ -85,6 +89,7 @@ fn Render(Rows:&[Row::Struct]) -> Type<String> {
 
 	let Rendered = Hosted::Template::Apply::Fn(
 		Template,
+
 		&[("__SOURCE__", Source), ("__ROWS__", &Rows_Text)],
 	);
 

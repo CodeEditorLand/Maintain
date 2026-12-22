@@ -21,6 +21,7 @@ use serde::Deserialize;
 /// The Linux signing settings.
 #[derive(Debug, Deserialize, Clone)]
 pub struct Struct {
+
 	/// The GPG key that signs the package.
 	#[serde(rename = "gpg_key")]
 	pub GPGKey:Option<String>,

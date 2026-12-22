@@ -30,6 +30,7 @@ use serde::{Deserialize, Serialize};
 #[schemars(rename = "Cargo")]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
+
 	/// Whether a pass may move across an incompatible version bound.
 	#[serde(default)]
 	pub Incompatible:bool,

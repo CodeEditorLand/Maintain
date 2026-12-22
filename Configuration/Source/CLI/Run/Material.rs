@@ -13,6 +13,7 @@ use crate::Runtime::Error::Result::Type;
 
 /// Parse a material file, check it and print its address.
 pub fn Fn(Path:std::path::PathBuf) -> Type<()> {
+
 	let Text = super::Read_File(&Path)?;
 
 	let Parsed = Composite::Material::Parse(&Text).ok_or_else(|| {
@@ -27,6 +28,7 @@ pub fn Fn(Path:std::path::PathBuf) -> Type<()> {
 
 	crate::Runtime::Report::Line(
 		Evidential::Word::Done,
+
 		&[&Path.display().to_string(), &Address],
 	);
 

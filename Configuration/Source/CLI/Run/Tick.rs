@@ -13,6 +13,7 @@ use crate::Runtime::{Error::Result::Type, Root};
 
 /// Run the automaton until the state stops moving.
 pub fn Fn(Facts:Option<String>, Store:Option<String>) -> Type<()> {
+
 	let LandRoot = Root::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
@@ -21,6 +22,7 @@ pub fn Fn(Facts:Option<String>, Store:Option<String>) -> Type<()> {
 
 	let Outcome = crate::Knowledge::Round::Fn(
 		std::path::Path::new(&Store),
+
 		Facts.as_ref().map(|Each| std::path::Path::new(Each)),
 	)
 	.map_err(crate::Runtime::Error::Enum::Knowledge)?;
@@ -44,6 +46,7 @@ pub fn Fn(Facts:Option<String>, Store:Option<String>) -> Type<()> {
 	// An unsettled or oscillating automaton is a failure, not a report.
 	M!(Guard(
 		Outcome.Converged,
+
 		crate::Runtime::Error::Enum::Refused(format!(
 			"the loop did not settle: {Outcome}"
 		))

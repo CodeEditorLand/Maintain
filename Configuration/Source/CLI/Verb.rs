@@ -29,6 +29,7 @@ use clap::Subcommand;
 /// The maintenance verbs, one command seam at a time.
 #[derive(Subcommand, Debug, Clone)]
 pub enum Enum {
+
 	/// Print the resolved policy: mode, scope roots and chain length.
 	#[command(name = "Policy")]
 	Policy,

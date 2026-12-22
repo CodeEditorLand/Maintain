@@ -20,6 +20,7 @@ use serde::{Deserialize, Serialize};
 /// How one package is installed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
 pub enum Enum {
+
 	/// A global npm package, installed with `pnpm add -g`.
 	#[serde(rename = "npm-global", alias = "NPMGlobal")]
 	NPMGlobal,

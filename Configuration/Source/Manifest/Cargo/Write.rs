@@ -29,6 +29,7 @@ use crate::{
 ///
 /// Returns `Enum::Manifest` carrying the path when writing the file fails.
 pub fn Fn(File:&File::Struct, Original:&str) -> Type<bool> {
+
 	let Next = crate::Manifest::Cargo::Text::Fn(File);
 
 	if Next == Original {

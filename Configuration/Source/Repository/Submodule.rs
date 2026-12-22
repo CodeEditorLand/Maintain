@@ -27,6 +27,7 @@ use std::path::PathBuf;
 /// One submodule a repository declares.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	/// The section name the declaration uses.
 	pub Name:String,
 

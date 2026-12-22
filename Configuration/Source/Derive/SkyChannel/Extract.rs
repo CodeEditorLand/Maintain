@@ -65,6 +65,7 @@
 use bbtree::unsync::BBTreeMap;
 
 use crate::Derive::Channel::Project::Event;
+
 use super::Project::{Channel, Emit, Listen};
 
 /// Read every `sky://` emit call site in one Rust module.
@@ -79,6 +80,7 @@ pub fn Rust(
 
 	Events:&[Event::Struct],
 ) -> Result<Vec<Emit::Struct>, Vec<String>> {
+
 	let Source = M!(Take_Ok(syn::parse_file(Text), Each, Each, {
 		return Err(vec![format!("{Path}: {Each}")]);
 	}));
@@ -100,6 +102,7 @@ pub fn Rust(
 
 /// The one selection pass over a parsed Rust module.
 struct RustCollector<'a> {
+
 	/// The repository-relative file the call sites were read from.
 	File:String,
 
@@ -117,6 +120,7 @@ struct RustCollector<'a> {
 /// A channel target an expression resolves to.
 #[derive(Clone)]
 enum Target {
+
 	/// One concrete `sky://` wire.
 	Wire(String),
 
@@ -125,6 +129,7 @@ enum Target {
 }
 
 impl Target {
+
 	/// Whether the target can name a `sky://` channel.
 	fn Sky(&self) -> bool {
 		match self {
@@ -138,6 +143,7 @@ impl Target {
 }
 
 impl<'ast, 'a> syn::visit::Visit<'ast> for RustCollector<'a> {
+
 	/// Record a free or path call whose callee is an emitter.
 	fn visit_expr_call(&mut self, Node:&'ast syn::ExprCall) {
 		let Name = match &*Node.func {
@@ -236,6 +242,7 @@ fn MacroTokens(
 
 	Found:&mut Vec<Emit::Struct>,
 ) {
+
 	for Tree in Tokens.clone() {
 		let Group = match Tree {
 			proc_macro2::TokenTree::Group(Value) => Value,
@@ -263,7 +270,9 @@ fn Visit_Group(
 
 	Found:&mut Vec<Emit::Struct>,
 ) -> bool {
+
 	if let Ok(Block) = syn::parse2::<syn::Block>(quote::quote! { { #Stream } })
+
 	{
 		let mut Collector = RustCollector {
 			File:File.to_string(),
@@ -284,6 +293,7 @@ fn Visit_Group(
 
 	if let Ok(Expression) =
 		syn::parse2::<syn::Expr>(quote::quote! { match __Land { #Stream } })
+
 	{
 		let mut Collector = RustCollector {
 			File:File.to_string(),
@@ -306,6 +316,7 @@ fn Visit_Group(
 }
 
 impl RustCollector<'_> {
+
 	/// Record one call for every concrete `sky://` wire its argument at
 	/// `Index` resolves to.
 	fn Record(
@@ -319,6 +330,7 @@ impl RustCollector<'_> {
 			.iter()
 			.nth(Index)
 			.and_then(|Each| self.Resolve(Each))
+
 		{
 			Some(Value) => Value,
 
@@ -349,6 +361,7 @@ impl RustCollector<'_> {
 					.Events
 					.iter()
 					.filter(|Each| Each.Wire.starts_with(Prefix))
+
 				{
 					if !Wires.contains(&Each.Wire) {
 						Wires.push(Each.Wire.clone());
@@ -457,6 +470,7 @@ impl RustCollector<'_> {
 /// Whether one callee expression is `SendNotification::Fn` or
 /// `RelayToSky::Fn`, whose second argument is the channel.
 fn Notify(Callee:&syn::Expr) -> bool {
+
 	let Path = match Callee {
 		syn::Expr::Path(Value) => &Value.path,
 
@@ -472,6 +486,7 @@ fn Notify(Callee:&syn::Expr) -> bool {
 
 /// Whether one callee identifier is an emitter call.
 fn Emitter(Name:&str) -> bool {
+
 	Name.starts_with("Emit") || Name == "emit" || Name == "emit_str"
 }
 
@@ -487,6 +502,7 @@ pub fn TypeScript(
 
 	Events:&[Event::Struct],
 ) -> Result<Vec<Listen::Struct>, Vec<String>> {
+
 	use crate::Derive::Editor::Parse;
 
 	Parse::Fn(Text, Path, TypeScriptExtractor { Events, File:Path })
@@ -494,6 +510,7 @@ pub fn TypeScript(
 
 /// The one selection pass over a parsed TypeScript module.
 struct TypeScriptExtractor<'a> {
+
 	/// The event table that resolves a `SkyEvent.<Variant>` reference.
 	Events:&'a [Event::Struct],
 
@@ -504,6 +521,7 @@ struct TypeScriptExtractor<'a> {
 impl crate::Derive::Editor::Parse::Visit<Vec<Listen::Struct>>
 	for TypeScriptExtractor<'_>
 {
+
 	fn Fn(
 		&self,
 
@@ -525,6 +543,7 @@ impl crate::Derive::Editor::Parse::Visit<Vec<Listen::Struct>>
 
 /// The OXC visitor that collects listener uses.
 struct TypeScriptCollector<'a> {
+
 	/// The event table that resolves a `SkyEvent.<Variant>` reference.
 	Events:&'a [Event::Struct],
 
@@ -536,6 +555,7 @@ struct TypeScriptCollector<'a> {
 }
 
 impl<'a> oxc_ast_visit::Visit<'a> for TypeScriptCollector<'a> {
+
 	/// Record a `listen`/`Register` call with a `sky://` string literal.
 	fn visit_call_expression(
 		&mut self,
@@ -571,6 +591,7 @@ impl<'a> oxc_ast_visit::Visit<'a> for TypeScriptCollector<'a> {
 					.Events
 					.iter()
 					.find(|Each| Each.Variant == Node.property.name.as_str())
+
 				{
 					self.Found.push(Listen::Struct {
 						File:self.File.to_string(),
@@ -587,6 +608,7 @@ impl<'a> oxc_ast_visit::Visit<'a> for TypeScriptCollector<'a> {
 
 /// The identifier a call's callee names, when it names one.
 fn CallName(Callee:&oxc_ast::ast::Expression<'_>) -> Option<String> {
+
 	match Callee {
 		oxc_ast::ast::Expression::Identifier(Value) => {
 			Some(Value.name.as_str().to_string())
@@ -602,6 +624,7 @@ fn CallName(Callee:&oxc_ast::ast::Expression<'_>) -> Option<String> {
 
 /// The first argument as a string, when it is a string literal.
 fn FirstArgument(Arguments:&[oxc_ast::ast::Argument<'_>]) -> Option<String> {
+
 	match Arguments.first() {
 		Some(oxc_ast::ast::Argument::StringLiteral(Value)) => {
 			Value.value.as_str().map(|Each| Each.to_string())
@@ -617,6 +640,7 @@ pub fn Join(
 
 	Listens:&[Listen::Struct],
 ) -> Vec<Channel::Struct> {
+
 	let mut Found:BBTreeMap<String, Channel::Struct> = BBTreeMap::new();
 
 	for Each in Emits {

@@ -24,8 +24,11 @@
 //! `Kind` helper maps a file extension to the source type for `Fn`.
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::Program;
+
 use oxc_parser::{Parser, ParserReturn};
+
 use oxc_span::SourceType;
 
 /// The one operation a caller may perform while the arena is alive.
@@ -34,6 +37,7 @@ use oxc_span::SourceType;
 /// that a closure with an inferred signature is not asked to prove a
 /// higher-ranked lifetime it cannot name.
 pub trait Visit<Out> {
+
 	/// Read the program and return owned data.
 	///
 	/// # Errors
@@ -55,6 +59,7 @@ pub fn Fn<Out, Visitor:Visit<Out>>(
 
 	Visitor:Visitor,
 ) -> Result<Out, Vec<String>> {
+
 	let Allocator = Allocator::default();
 
 	let Return:ParserReturn =
@@ -76,10 +81,12 @@ pub fn Fn<Out, Visitor:Visit<Out>>(
 
 /// The source type the file's extension names.
 fn Kind(FilePath:&str) -> SourceType {
+
 	match std::path::Path::new(FilePath)
 		.extension()
 		.and_then(|Each| Each.to_str())
 		.unwrap_or("")
+
 	{
 		"ts" | "mts" => SourceType::ts(),
 

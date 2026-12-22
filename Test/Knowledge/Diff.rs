@@ -63,11 +63,13 @@ fn ReadsSelectableBackends() {
 			"getAdvancedExternal",
 			"getAdvancedWasm"
 		],
+
 		"the factory names four selectable realizations, in source order"
 	);
 
 	assert!(
 		Records.iter().all(|Each| Each.Expression == "Arrow"),
+
 		"every member is a thunk, so selection is deferred to the caller"
 	);
 
@@ -76,6 +78,7 @@ fn ReadsSelectableBackends() {
 
 	assert_eq!(
 		Receipt.Candidate, 4,
+
 		"coverage is counted at the member level: four members exist"
 	);
 
@@ -83,6 +86,7 @@ fn ReadsSelectableBackends() {
 
 	assert_eq!(
 		Receipt.Unsupported, 0,
+
 		"a member-level count with every member read leaves no gap"
 	);
 }

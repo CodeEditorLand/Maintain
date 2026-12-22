@@ -22,6 +22,7 @@ use clap::ValueEnum;
 /// Which ecosystem owns one manifest.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum Enum {
+
 	/// A `Cargo.toml`, whose entries live in dependency sections.
 	#[value(name = "Cargo")]
 	Cargo,

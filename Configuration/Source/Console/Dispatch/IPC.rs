@@ -19,6 +19,7 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
+
 	let Channels = M!(crate::Build::Fact::Read(&Path, "channels", Store::Channel::Read) |> Default);
 
 	let Proxies = M!(crate::Build::Fact::Read(&Path, "proxies", Store::Proxy::Read) |> Default);
@@ -31,16 +32,22 @@ pub(crate) fn Fn(
 
 	println!(
 		"ipc: channels {} proxies {} services {} routes {} ({} routed)",
+
 		Channels.len(),
+
 		Proxies.len(),
+
 		Services.len(),
+
 		Routes.len(),
+
 		Routed
 	);
 
 	for Each in Proxies.iter().take(12) {
 		println!(
 			"  proxy {:<32} interface={} side={}",
+
 			Each.ID, Each.Interface, Each.Side
 		);
 	}

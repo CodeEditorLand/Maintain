@@ -28,12 +28,14 @@
 use std::{fs, path::Path};
 
 use bbtree::unsync::BBTreeMap;
+
 use serde::Serialize;
 
 use crate::{
 	Codegen::Emit,
 	Runtime::Error::{Enum, Result::Type},
 };
+
 use super::Environment;
 
 /// The provenance producer stamped on the merged product document.
@@ -46,6 +48,7 @@ const Producer:&str = "Maintain Codegen Product";
 /// Returns `Enum::Refused` when the environment cannot be resolved and
 /// `Enum::Manifest` or `Enum::IO` when rendering or writing fails.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
+
 	let Values = Environment::Fn(LandRoot)?;
 
 	let At = LandRoot.join("Element/Sky/Public/product.json");
@@ -54,8 +57,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
 
 	let mut Data = M!(Take_Ok_Or(
 		serde_json::from_str::<serde_json::Value>(&Current),
+
 		Data,
+
 		_,
+
 		serde_json::json!({})
 	));
 
@@ -87,11 +93,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
 
 	Object.insert(
 		"applicationName".into(),
+
 		serde_json::json!(Pick(&Values, "ProductApplicationName", "fiddee")),
 	);
 
 	Object.insert(
 		"dataFolderName".into(),
+
 		serde_json::json!(Pick(&Values, "ProductDataFolderName", ".fiddee")),
 	);
 
@@ -101,48 +109,61 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
 	// names cannot drift into two authorities.
 	Object.insert(
 		"sharedDataFolderName".into(),
+
 		serde_json::json!(Pick(
 			&Values,
+
 			"ProductSharedDataFolderName",
+
 			Pick(&Values, "ProductDataFolderName", ".fiddee")
 		)),
 	);
 
 	Object.insert(
 		"urlProtocol".into(),
+
 		serde_json::json!(Pick(&Values, "ProductUrlProtocol", "fiddee")),
 	);
 
 	Object.insert(
 		"serverApplicationName".into(),
+
 		serde_json::json!(Pick(
 			&Values,
+
 			"ProductServerApplicationName",
+
 			"fiddee-server"
 		)),
 	);
 
 	Object.insert(
 		"embedderIdentifier".into(),
+
 		serde_json::json!(Pick(
 			&Values,
+
 			"ProductEmbedderIdentifier",
+
 			"fiddee-desktop"
 		)),
 	);
 
 	Object.insert(
 		"version".into(),
+
 		serde_json::json!(Pick(&Values, "ProductVersion", "1.118.0")),
 	);
 
 	Object.insert(
 		"commit".into(),
+
 		serde_json::json!(Pick(&Values, "ProductCommit", "dev")),
 	);
 
 	Object.insert(
 		"quality".into(),
+
 		serde_json::json!(Pick(&Values, "ProductQuality", "development")),
 	);
 
@@ -165,7 +186,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
 
 	println!(
 		"product\t{}\t{}",
+
 		At.display(),
+
 		match Changed {
 			true => "changed",
 			false => "unchanged",
@@ -183,6 +206,7 @@ fn Pick<'a>(
 
 	Fallback:&'a str,
 ) -> &'a str {
+
 	match Environment.get(Key) {
 		Some(Value) if !Value.is_empty() => Value.as_str(),
 
@@ -192,6 +216,7 @@ fn Pick<'a>(
 
 /// Serialise a document with tab indentation and one trailing newline.
 fn Render(Data:&serde_json::Value) -> Type<String> {
+
 	let mut Text = Tabular::JSON::Tabbed(Data).map_err(Enum::Manifest)?;
 
 	Text.push('\n');

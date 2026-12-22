@@ -13,6 +13,7 @@ use crate::Runtime::{Error::Result::Type, Root};
 
 /// Record an `Ignore` decision for a mined motif and claim it.
 pub fn Fn(Motif:String, Why:String, Store:Option<String>) -> Type<()> {
+
 	let LandRoot = Root::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {

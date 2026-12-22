@@ -44,6 +44,7 @@ fn Locked(Cause:&str) -> bool { Tabular::Open::Locked(Cause) }
 /// Retry a store operation that fails only because another process holds the
 /// store lock, with bounded exponential backoff.
 fn Retry<T>(Op:impl Fn() -> Result<T, String>) -> Result<T, String> {
+
 	Tabular::Open::Retry(Op)
 }
 
@@ -55,6 +56,7 @@ fn Retry<T>(Op:impl Fn() -> Result<T, String>) -> Result<T, String> {
 /// cannot run or exits non-zero, publishing fails, or the producer edge cannot
 /// be recorded.
 pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
+
 	// Sky consumes the Route record, not a raw variant name: `Route_Env` maps
 	// `--Variant` to `LandRoute` (and the canonical `Variant` for a shell
 	// name), refusing unknown values naming the known shells/routes/presets
@@ -110,9 +112,13 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 						let Refreshed = Retry(|| {
 							Store::Publish::Fn(
 								Store,
+
 								"Rest",
+
 								"Tree",
+
 								&One.At,
+
 								&One.Variant,
 							)
 							.map(|_| ())
@@ -127,8 +133,10 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 
 					M!(Guard(
 						Readiness.Ready,
+
 						format!(
 							"Rest/Tree is not closed: {}",
+
 							Readiness.Waiting.join(", ")
 						)
 					));
@@ -143,6 +151,7 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 				false => {
 					println!(
 						"note: pages store absent ({}); Rest/Tree readiness not checked",
+
 						Store.display()
 					);
 
@@ -168,6 +177,7 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 	if !Rest.is_dir() {
 		return Err(format!(
 			"Rest tree incomplete at {}: run Rest server before building Sky",
+
 			Rest.display()
 		));
 	}
@@ -201,7 +211,9 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 
 	let SelfBinary = M!(Take_Some_Or(
 		std::env::current_exe().ok().map(|Each| M!(Each |> Lossy)),
+
 		Each,
+
 		String::new()
 	));
 
@@ -260,8 +272,11 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 
 	let Code = crate::Runtime::Command::Stream::Fn(
 		"pnpm",
+
 		&["exec", "astro", "build", "--outDir", OutDir.as_str()],
+
 		&Sky,
+
 		&Environment,
 	)
 	.map_err(|Cause| format!("Sky build could not run: {Cause}"))?;
@@ -297,6 +312,7 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 	if crate::Build::Export::Absent(Store) {
 		println!(
 			"pages	store absent ({}); Sky/Pages not published",
+
 			Store.display()
 		);
 
@@ -319,14 +335,19 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 		false => {
 			Store::ProducedBy::Record(
 				Store,
+
 				"Element/Sky/Target",
+
 				"Sky build",
+
 				match cfg!(debug_assertions) {
 					true => "debug",
 
 					false => "release",
 				},
+
 				std::path::Path::new(&SelfBinary),
+
 				&Lock_Digest,
 			)
 			.map_err(|Cause| {
@@ -339,6 +360,7 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 
 	Ok(format!(
 		"pages	{} {} {} {}",
+
 		Published.Element, Published.Kind, Published.At, Published.Digest
 	))
 }

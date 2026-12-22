@@ -27,6 +27,7 @@ use bbtree::unsync::BBTreeMap;
 /// Returns an error string when a JSON line cannot be parsed, when a session
 /// appears on both sides, or when a chain check fails.
 pub fn Fn(Dir:&Path) -> Result<String, String> {
+
 	let Train = M!(std::fs::read_to_string(Dir.join("Train.jsonl")) |> Default);
 
 	let Eval = M!(std::fs::read_to_string(Dir.join("Eval.jsonl")) |> Default);
@@ -78,7 +79,9 @@ pub fn Fn(Dir:&Path) -> Result<String, String> {
 
 					(
 						Session,
+
 						Seqs,
+
 						Contiguous && Turns.iter().all(|(_, Has)| *Has),
 					)
 				})
@@ -106,6 +109,7 @@ pub fn Fn(Dir:&Path) -> Result<String, String> {
 
 	M!(Guard(
 		Chain,
+
 		String::from(
 			"an eval session's turns are not a contiguous chain with digests"
 		)
@@ -115,6 +119,7 @@ pub fn Fn(Dir:&Path) -> Result<String, String> {
 
 	Ok(format!(
 		"eval\tsessions={} turns={Turns} chain=ok digest={Digest}",
+
 		Eval_Sessions.len()
 	))
 }
