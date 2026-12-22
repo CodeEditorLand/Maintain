@@ -4,7 +4,7 @@
 //!
 //! - `Fn(<LandRoot>, <DryRun>) -> Type<()>`: resolves the environment through
 //!   `Codegen::Product::Environment`, prints the `Tier`, `Product` and
-//!   `Network` sections, `CargoFeatures` and `CocoonEsbuildDefine`, then runs
+//!   `Network` sections, `CargoFeatures` and `CocoonTierDefine`, then runs
 //!   `Product::Merge::Fn`.
 //! - `MUST` read the `.env.Land*` files through `Codegen::Product`, never
 //!   through a second parser (mechanism: `Fn` calls
@@ -59,7 +59,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		crate::Codegen::Tier::Features(&Environment)
 	);
 
-	println!("environment\tCocoonEsbuildDefine\t{}", Define(&Environment)?);
+	println!("environment\tCocoonTierDefine\t{}", Define(&Environment)?);
 
 	Product::Merge::Fn(LandRoot, DryRun)?;
 

@@ -31,7 +31,7 @@
 use clap::Parser;
 
 use crate::Build::{
-	Environment::Cocoon::Const as CocoonEsbuildDefineEnvironmentVariable,
+	Environment::Cocoon::Const as CocoonTierDefineEnvironmentVariable,
 	Fallback::{
 		Const as DirectoryDefault,
 		Name::Const as NameDefault,
@@ -147,8 +147,8 @@ pub struct Struct {
 	pub CargoFeatures:Option<String>,
 
 	/// The Cocoon esbuild defines the tier selection produced.
-	#[arg(long = "CocoonEsbuildDefine", env = CocoonEsbuildDefineEnvironmentVariable)]
-	pub CocoonEsbuildDefine:Option<String>,
+	#[arg(long = "CocoonTierDefine", env = CocoonTierDefineEnvironmentVariable)]
+	pub CocoonTierDefine:Option<String>,
 
 	/// The dependency source, as `org/repo`, `true`, or free text.
 	#[arg(long = "Dependency", env = DependencyEnvironmentVariable)]

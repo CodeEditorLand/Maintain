@@ -45,7 +45,7 @@ use crate::{
 		Argument::Struct,
 		Edit,
 		Environment,
-		Environment::Cocoon::Const as CocoonEsbuildDefineEnvironmentVariable,
+		Environment::Cocoon::Const as CocoonTierDefineEnvironmentVariable,
 		Error::Enum,
 		Guard::Struct as Guard,
 		Manifest,
@@ -128,7 +128,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 	}
 
 	match Argument
-		.CocoonEsbuildDefine
+		.CocoonTierDefine
 		.as_deref()
 		.filter(|Value| !Value.is_empty())
 	{
@@ -607,12 +607,12 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 	};
 
 	match Argument
-		.CocoonEsbuildDefine
+		.CocoonTierDefine
 		.as_deref()
 		.filter(|Value| !Value.is_empty())
 	{
 		Some(Defines) => {
-			ShellCommand.env(CocoonEsbuildDefineEnvironmentVariable, Defines);
+			ShellCommand.env(CocoonTierDefineEnvironmentVariable, Defines);
 		},
 
 		None => {},

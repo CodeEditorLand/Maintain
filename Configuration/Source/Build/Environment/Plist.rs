@@ -5,7 +5,7 @@
 //! - `Fn() -> BBTreeMap<String, String>`: reads the first existing of
 //!   `.env.Land` and `.env.Land.Sample`, skips blank and `#` lines and drops
 //!   the keys in `Common::Environment::Keys::PlistSkip` (`CargoFeatures`,
-//!   `CocoonEsbuildDefine`, `NODE_ENV`), then supplements `Trace`, `Record`,
+//!   `CocoonTierDefine`, `NODE_ENV`), then supplements `Trace`, `Record`,
 //!   `Inspect` and `Disable` from the process environment when absent.
 //! - `MUST` the first file that exists be the only file read.
 //! - `MUST` a key already supplied by the file keep the file's value.

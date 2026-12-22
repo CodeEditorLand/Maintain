@@ -1,0 +1,49 @@
+//! # Console::Dispatch::IPC: IPC surface: channels, proxies, services, routes
+//!
+//! ## Contract
+//!
+//! - `Fn(<Path>, <Words>, <Watched>) -> Result<(), String>`: the `ipc` Console
+//!   command: IPC surface: channels, proxies, services, routes.
+//!
+//! ## Limits
+//!
+//! - Owns one Console command arm; the dispatcher is `Console::Dispatch::Fn`.
+
+use std::path::Path;
+
+/// IPC surface: channels, proxies, services, routes.
+pub(crate) fn Fn(
+	Path:&Path,
+
+	Words:&[&str],
+
+	Watched:&mut usize,
+) -> Result<(), String> {
+	let Channels = M!(crate::Build::Fact::Read(&Path, "channels", Store::Channel::Read) |> Default);
+
+	let Proxies = M!(crate::Build::Fact::Read(&Path, "proxies", Store::Proxy::Read) |> Default);
+
+	let Services = M!(crate::Build::Fact::Read(&Path, "services", Store::Service::Read) |> Default);
+
+	let Routes = M!(Store::Route::Read(&Path) |> Default);
+
+	let Routed = Routes.iter().filter(|Each| Each.State == "Routed").count();
+
+	println!(
+		"ipc: channels {} proxies {} services {} routes {} ({} routed)",
+		Channels.len(),
+		Proxies.len(),
+		Services.len(),
+		Routes.len(),
+		Routed
+	);
+
+	for Each in Proxies.iter().take(12) {
+		println!(
+			"  proxy {:<32} interface={} side={}",
+			Each.ID, Each.Interface, Each.Side
+		);
+	}
+
+	Ok(())
+}

@@ -1,0 +1,35 @@
+//! # Console::Dispatch::Walk: meaning walk over Schema (type -> members/extends -> types)
+//!
+//! ## Contract
+//!
+//! - `Fn(<Path>, <Words>, <Watched>) -> Result<(), String>`: the `walk` Console
+//!   command: meaning walk over Schema (type -> members/extends -> types).
+//!
+//! ## Limits
+//!
+//! - Owns one Console command arm; the dispatcher is `Console::Dispatch::Fn`.
+
+use std::path::Path;
+
+/// Meaning walk over Schema (type -> members/extends -> types).
+pub(crate) fn Fn(
+	Path:&Path,
+
+	Words:&[&str],
+
+	Watched:&mut usize,
+) -> Result<(), String> {
+	if Words.len() < 2 {
+		println!("usage: walk <Name>");
+
+		return Ok(());
+	}
+
+	crate::Code::Eval(
+		&Path,
+		&format!("walk {}", Words[1..].join(" ")),
+		Watched,
+	)?;
+
+	Ok(())
+}
