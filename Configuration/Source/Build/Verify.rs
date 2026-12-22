@@ -213,7 +213,7 @@ pub fn Fn(
 
 	let AllowNoop = Allow_Noop(LandRoot)?;
 
-	let Body = Manifest {
+	let Body = Body {
 		Producer,
 
 		Profile,
@@ -233,8 +233,6 @@ pub fn Fn(
 		Sidecars,
 
 		Ipc:Ipc { AllowNoop:&AllowNoop },
-
-		Digest:String::new(),
 	};
 
 	let Raw = Tabular::JSON::Tabbed(&Body)
@@ -242,11 +240,7 @@ pub fn Fn(
 
 	let Digest = Projective::File::Digest_Of(&Raw);
 
-	let Final = Manifest {
-		Digest:Digest.clone(),
-
-		..Body
-	};
+	let Final = Manifest { Body, Digest };
 
 	let Text = Tabular::JSON::Tabbed(&Final)
 		.map_err(|Cause| Enum::Manifest(Cause))?;
