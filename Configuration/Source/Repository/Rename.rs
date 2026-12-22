@@ -73,7 +73,7 @@ pub mod Wanted {
 			.collect();
 
 		// Case-insensitive, global replacement of `vscode` with `Land`.
-		Hosted::Text::Replace_Case_Insensitive(&Joined, "vscode", "Land")
+		Hosted::Text::ReplaceCaseInsensitive::Fn(&Joined, "vscode", "Land")
 	}
 }
 
