@@ -61,4 +61,3 @@ panic = "abort"
 [profile.dev.package."*"]
 opt-level = 0
 incremental = false
-

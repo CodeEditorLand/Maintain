@@ -1,0 +1,71 @@
+//! # CLI::Run::Claim: Declare what an Element needs before it can run.
+//!
+//! ## Contract
+//!
+//! - `Fn(<Element>, <From>, <Kind>, <Variant>, <All>, <Store>) -> Type<()>`:
+//!   the `Claim` verb: Declare what an Element needs before it can run.
+//!
+//! ## Limits
+//!
+//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Fn`.
+
+use crate::Runtime::{Error::Result::Type, Root};
+
+/// Declare what an Element needs before it can run.
+pub fn Fn(
+	Element:Option<String>,
+
+	From:Option<String>,
+
+	Kind:String,
+
+	Variant:String,
+
+	All:bool,
+
+	Store:Option<String>,
+) -> Type<()> {
+	let LandRoot = Root::Fn()?;
+
+	let Store = Store.unwrap_or_else(|| {
+		LandRoot.join("Target").join("Knowledge.redb").display().to_string()
+	});
+
+	if All {
+		let Count =
+			crate::Knowledge::Claim::Declare_All(std::path::Path::new(&Store))
+				.map_err(crate::Runtime::Error::Enum::Knowledge)?;
+
+		println!("claims	{Count} declared");
+
+		return Ok(());
+	}
+
+	let Element = Element.ok_or_else(|| {
+		crate::Runtime::Error::Enum::Refused(String::from(
+			"Claim needs --Element <name>",
+		))
+	})?;
+
+	let From = From.ok_or_else(|| {
+		crate::Runtime::Error::Enum::Refused(String::from(
+			"Claim needs --From <producer>",
+		))
+	})?;
+
+	let Claim = crate::Knowledge::Claim::Declare(
+		std::path::Path::new(&Store),
+		&Element,
+		&From,
+		&Kind,
+		&Variant,
+	)
+	.map_err(crate::Runtime::Error::Enum::Knowledge)?;
+
+	println!(
+		"claimed {} needs {} from {}",
+		Claim.Element, Claim.Kind, Claim.From
+	);
+
+	Ok(())
+}

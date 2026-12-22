@@ -1,0 +1,31 @@
+//! # CLI::Run::Ignore: Record an `Ignore` decision for a mined motif and claim it.
+//!
+//! ## Contract
+//!
+//! - `Fn(<Motif>, <Why>, <Store>) -> Type<()>`: the `Ignore` verb: Record an
+//!   `Ignore` decision for a mined motif and claim it.
+//!
+//! ## Limits
+//!
+//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Fn`.
+
+use crate::Runtime::{Error::Result::Type, Root};
+
+/// Record an `Ignore` decision for a mined motif and claim it.
+pub fn Fn(Motif:String, Why:String, Store:Option<String>) -> Type<()> {
+	let LandRoot = Root::Fn()?;
+
+	let Store = Store.unwrap_or_else(|| {
+		LandRoot.join("Target").join("Knowledge.redb").display().to_string()
+	});
+
+	match crate::Mine::Ignore::Fn(std::path::Path::new(&Store), &Motif, &Why) {
+		Ok(Text) => {
+			println!("{Text}");
+
+			Ok(())
+		},
+
+		Err(Why) => Err(crate::Runtime::Error::Enum::Knowledge(Why)),
+	}
+}

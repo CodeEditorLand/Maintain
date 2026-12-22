@@ -1,0 +1,32 @@
+//! # CLI::Run::Triage: Triage every unclaimed mined motif: record an `Ignore` decision for each and claim it.
+//!
+//! ## Contract
+//!
+//! - `Fn(<Why>, <Store>) -> Type<()>`: the `Triage` verb: Triage every
+//!   unclaimed mined motif: record an `Ignore` decision for each and claim it.
+//!
+//! ## Limits
+//!
+//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Fn`.
+
+use crate::Runtime::{Error::Result::Type, Root};
+
+/// Triage every unclaimed mined motif: record an `Ignore` decision for each and
+/// claim it.
+pub fn Fn(Why:String, Store:Option<String>) -> Type<()> {
+	let LandRoot = Root::Fn()?;
+
+	let Store = Store.unwrap_or_else(|| {
+		LandRoot.join("Target").join("Knowledge.redb").display().to_string()
+	});
+
+	match crate::Mine::Triage::Fn(std::path::Path::new(&Store), &Why) {
+		Ok(Text) => {
+			println!("{Text}");
+
+			Ok(())
+		},
+
+		Err(Why) => Err(crate::Runtime::Error::Enum::Knowledge(Why)),
+	}
+}

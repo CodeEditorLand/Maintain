@@ -1,0 +1,32 @@
+//! # CLI::Run::Pages: Build Sky and publish its Pages artefact: ask, poll, build, publish.
+//!
+//! ## Contract
+//!
+//! - `Fn(<Variant>, <Store>) -> Type<()>`: the `Pages` verb: Build Sky and
+//!   publish its Pages artefact: ask, poll, build, publish.
+//!
+//! ## Limits
+//!
+//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Fn`.
+
+use crate::Runtime::{Error::Result::Type, Root};
+
+/// Build Sky and publish its Pages artefact: ask, poll, build, publish.
+pub fn Fn(Variant:String, Store:Option<String>) -> Type<()> {
+	let LandRoot = Root::Fn()?;
+
+	let Store = Store.unwrap_or_else(|| {
+		LandRoot.join("Target").join("Knowledge.redb").display().to_string()
+	});
+
+	let Summary = crate::Knowledge::Pages::Fn(
+		&LandRoot,
+		std::path::Path::new(&Store),
+		&Variant,
+	)
+	.map_err(crate::Runtime::Error::Enum::Knowledge)?;
+
+	println!("{Summary}");
+
+	Ok(())
+}

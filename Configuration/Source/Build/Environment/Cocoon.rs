@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Const: &str = "CocoonTierDefine"`: the name of the variable carrying
-//!   the JSON blob of `__LandTier_<Capability>__` replacement tokens.
+//! - `Const: &str = "CocoonTierDefine"`: the name of the variable carrying the
+//!   JSON blob of `__LandTier_<Capability>__` replacement tokens.
 //! - `MUST` the literal keep its shipped spelling; the argument parser and the
 //!   child forwarding share it.
 //!

@@ -127,10 +127,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 		None => {},
 	}
 
-	match Argument
-		.CocoonTierDefine
-		.as_deref()
-		.filter(|Value| !Value.is_empty())
+	match Argument.CocoonTierDefine.as_deref().filter(|Value| !Value.is_empty())
 	{
 		Some(Defines) => {
 			Report::Detail(
@@ -606,10 +603,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 		Command
 	};
 
-	match Argument
-		.CocoonTierDefine
-		.as_deref()
-		.filter(|Value| !Value.is_empty())
+	match Argument.CocoonTierDefine.as_deref().filter(|Value| !Value.is_empty())
 	{
 		Some(Defines) => {
 			ShellCommand.env(CocoonTierDefineEnvironmentVariable, Defines);

@@ -86,7 +86,9 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 
 					let Need = Store::Poll::Need {
 						From:"Rest",
+
 						Kind:"Tree",
+
 						Variant:"",
 					};
 

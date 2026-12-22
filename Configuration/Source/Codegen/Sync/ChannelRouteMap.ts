@@ -6,4 +6,8 @@ export const RoutePredicatePrefixes: readonly string[] = __PREFIXES__;
 
 export const ChannelRouteTier: Readonly<Record<string, string>> = __TIER__;
 
-export const ChannelRouteSwallow: readonly (readonly [string, string, string])[] = __SWALLOW__;
+export const ChannelRouteSwallow: readonly (readonly [
+	string,
+	string,
+	string,
+])[] = __SWALLOW__;
