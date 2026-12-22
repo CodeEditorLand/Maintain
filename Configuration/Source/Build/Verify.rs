@@ -68,9 +68,9 @@ struct Ipc<'a> {
 	AllowNoop:&'a [String],
 }
 
-/// The verification manifest document.
+/// The verification manifest body (everything the digest covers).
 #[derive(Debug, Serialize)]
-struct Manifest<'a> {
+struct Body<'a> {
 	/// The generator that wrote this file.
 	Producer:&'static str,
 
@@ -100,8 +100,16 @@ struct Manifest<'a> {
 
 	/// IPC expectations.
 	Ipc:Ipc<'a>,
+}
 
-	/// The digest of the document body (without this field).
+/// The verification manifest document.
+#[derive(Debug, Serialize)]
+struct Manifest<'a> {
+	/// The manifest body.
+	#[serde(flatten)]
+	Body:Body<'a>,
+
+	/// The digest of the serialised body.
 	Digest:String,
 }
 
