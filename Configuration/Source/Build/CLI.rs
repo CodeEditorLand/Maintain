@@ -373,6 +373,18 @@ fn Build(
 	// system is the only producer, so no mirror is hand-edited or hand-synced.
 	if !DryRun {
 		crate::Build::Derive::Fn(&LandRoot)?;
+
+		// The verification manifest is the stored expectation the Water harness
+		// compares against; derive it from the Route row, product identity,
+		// host resolution and discard vocabulary before the build consumes them.
+		if let Some(Row) = &Route {
+			crate::Build::Verify::Fn(
+				&LandRoot,
+				&Resolved,
+				Row,
+				&EnvironmentVariables,
+			)?;
+		}
 	}
 
 	// Resolve the constraints the profile asks for when it declares features.

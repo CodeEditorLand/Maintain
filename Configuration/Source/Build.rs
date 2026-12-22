@@ -4,8 +4,8 @@
 //!
 //! - Declares the modules of one build transaction: `Argument`, `CLI`,
 //!   `Derive`, `Edit`, `Environment`, `Error`, `Export`, `Infer`, `Procedure`,
-//!   `Substitute`, `Fallback`, `Guard`, `Manifest`, `Process`, `Run`, `Target`
-//!   and `Text`.
+//!   `Substitute`, `Fallback`, `Guard`, `Manifest`, `Process`, `Run`, `Target`,
+//!   `Text`, `Variant` and `Verify`.
 //! - `MUST` this module declare only those children; each child owns its
 //!   definitions and invariants.
 //!
@@ -61,5 +61,8 @@ pub mod Target;
 pub mod Text;
 
 pub mod Variant;
+
+/// The verification manifest the harness compares against.
+pub mod Verify;
 
 pub mod Mountain;
