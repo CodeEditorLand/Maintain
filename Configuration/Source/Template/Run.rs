@@ -112,7 +112,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 		},
 
 		(false, true) => {
-			Hosted::File::Write_Changed(&Target, &Text)
+			Hosted::File::WriteChanged::Fn(&Target, &Text)
 				.map_err(|Each| Enum::IO(std::io::Error::other(Each)))?;
 
 			Report::Detail(Word::Write, &[&Path_Text]);

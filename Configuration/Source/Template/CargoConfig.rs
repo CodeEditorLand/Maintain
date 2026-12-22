@@ -172,7 +172,7 @@ pub fn Write(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 	let ElementRoot = LandRoot.join("Element");
 
-	for Entry in Hosted::Walk::Entries(&ElementRoot) {
+	for Entry in Hosted::Walk::Entries::Fn(&ElementRoot) {
 		let Name = Entry.file_name().and_then(|Each| Each.to_str());
 
 		if !Entry.is_dir() || Name.unwrap_or("").starts_with('.') {
@@ -219,7 +219,7 @@ pub fn Write(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 			continue;
 		}
 
-		Hosted::File::Write_Changed(&Target, &Text)
+		Hosted::File::WriteChanged::Fn(&Target, &Text)
 			.map_err(|Each| format!("{}: {Each}", Target.display()))?;
 	}
 

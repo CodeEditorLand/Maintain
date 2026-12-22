@@ -225,7 +225,7 @@ pub fn Write(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 	let mut Changed = false;
 
-	for Entry in Hosted::Walk::Entries(&LandRoot.join("Element")) {
+	for Entry in Hosted::Walk::Entries::Fn(&LandRoot.join("Element")) {
 		let Some(Name) = Entry.file_name().and_then(|Each| Each.to_str())
 		else {
 			continue;
@@ -257,7 +257,7 @@ pub fn Write(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 			continue;
 		}
 
-		Hosted::File::Write_Changed(&Target, &Text)
+		Hosted::File::WriteChanged::Fn(&Target, &Text)
 			.map_err(|Each| format!("{}: {Each}", Target.display()))?;
 	}
 
