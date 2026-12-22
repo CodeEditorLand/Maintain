@@ -1360,10 +1360,11 @@ pub(crate) fn Execute(
 	})?;
 
 	// The Worker bakes `__INCREMENT__` into the service worker's cache names.
-	// Tauri's `beforeBuildCommand` runs turbo's `prepublishOnly` without an
-	// `Increment`, so derive it from the Rest tree the build serves; without
-	// it every rebuild reused `DEVELOPMENT-Unversioned` and CacheStorage kept
-	// serving the previous build's modules. A caller-supplied value wins.
+	// Pass the Rest tree digest as the raw `Increment` when the caller did not
+	// supply one; the canonical shape (prefix and fallback) is owned by
+	// `Element/Wind/Source/Configuration/Increment.js`. Leaving it unset on a
+	// failed digest lets the consumers use that helper's fallback instead of
+	// pinning every rebuild to `Unversioned`.
 	if EnvironmentVariables
 		.get("Increment")
 		.map(|Value| Value.trim().is_empty())
@@ -1371,14 +1372,11 @@ pub(crate) fn Execute(
 	{
 		let Rest = SeamCwd.join("Element/Rest/Target/Microsoft/VSCode/out");
 
-		let Increment = Store::Publish::Digest(&Rest).unwrap_or_else(|_| {
-			std::time::SystemTime::now()
-				.duration_since(std::time::UNIX_EPOCH)
-				.map(|Each| Each.as_secs().to_string())
-				.unwrap_or_else(|_| String::from("Unversioned"))
-		});
-
-		EnvironmentVariables.insert(String::from("Increment"), Increment);
+		if let Ok(Digest) = Store::Publish::Digest(&Rest) {
+			if !Digest.trim().is_empty() {
+				EnvironmentVariables.insert(String::from("Increment"), Digest);
+			}
+		}
 	}
 
 	// The Tauri `beforeBuildCommand` runs turbo's `prepublishOnly` for Sky

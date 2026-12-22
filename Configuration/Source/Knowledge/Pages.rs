@@ -68,13 +68,16 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 		})?;
 
 	// The caller's `Increment` wins when set (Rest Watch passes the Rest-tree
-	// digest); otherwise derive it from the published Rest/Tree digest.
+	// digest); otherwise derive the raw digest from the published Rest/Tree.
+	// The canonical `__INCREMENT__` shape (prefix and fallback) is resolved by
+	// Wind's `Configuration/Increment.js`; when no raw digest is available we
+	// pass no `Increment` and let that helper choose the fallback.
 	//
 	// R17: with `Knowledge.redb` absent there is no Rest/Tree publication to
 	// read or poll; the Sky build still runs and the publish step below is an
 	// explicit no-op with a note.
-	let Increment = match std::env::var("Increment") {
-		Ok(Value) if !Value.trim().is_empty() => Value.trim().to_string(),
+	let Increment:Option<String> = match std::env::var("Increment") {
+		Ok(Value) if !Value.trim().is_empty() => Some(Value.trim().to_string()),
 
 		_ => {
 			match !crate::Build::Export::Absent(Store) {
@@ -129,7 +132,11 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 						)
 					));
 
-					One.Digest
+					match One.Digest.trim() {
+						"" => None,
+
+						Digest => Some(Digest.to_string()),
+					}
 				},
 
 				false => {
@@ -138,7 +145,7 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 						Store.display()
 					);
 
-					String::from("store-absent")
+					None
 				},
 			}
 		},
@@ -199,8 +206,11 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 
 	let mut Environment:Vec<(&str, &str)> = vec![
 		("NODE_OPTIONS", "--max-old-space-size=16384"),
-		("Increment", Increment.as_str()),
 	];
+
+	if let Some(Increment) = &Increment {
+		Environment.push(("Increment", Increment.as_str()));
+	}
 
 	for (Key, Value) in &RouteEnv {
 		Environment.push((Key, Value.as_str()));

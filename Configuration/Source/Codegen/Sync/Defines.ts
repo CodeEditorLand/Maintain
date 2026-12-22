@@ -1,5 +1,7 @@
 // TS mirror of `Build::Define::Table` in __SOURCE__ (single source of truth; add entries there, never here).
 
+import { ResolveIncrement } from "./Increment.js";
+
 export type DefineKind = "Dev" | "Build" | "Env";
 
 export const DefineTable: ReadonlyArray<{
@@ -11,9 +13,6 @@ export const DefineTable: ReadonlyArray<{
 
 	Kind: DefineKind;
 }> = [__ROWS__];
-
-/** One development build stamp per process, used when no Increment is supplied. */
-const DevelopmentStamp = Date.now().toString(36);
 
 /** Resolve the define vocabulary to Rest/Rolldown/Vite `define` values. */
 export function ResolveDefines(
@@ -29,13 +28,7 @@ export function ResolveDefines(
 				Value !== "production" || Env["TAURI_ENV_DEBUG"] === "true",
 			);
 		} else if (Row.Kind === "Build") {
-			const Increment =
-				Env["Increment"] ??
-				(Value === "production" ? "Unversioned" : DevelopmentStamp);
-
-			Out[Row.Define] = JSON.stringify(
-				`${Value === "production" ? "PRODUCTION" : "DEVELOPMENT"}-${Increment}`,
-			);
+			Out[Row.Define] = JSON.stringify(ResolveIncrement(Env));
 		} else {
 			Out[Row.Define] = JSON.stringify(Value ?? Row.Default);
 		}
