@@ -106,7 +106,7 @@ fn Write(At:&Path, Text:&str, DryRun:bool) -> Type<()> {
 		true => Ok(()),
 
 		false => {
-			Hosted::File::Write_Changed(At, Text)
+			Hosted::File::WriteChanged::Fn(At, Text)
 				.map(|_| ())
 				.map_err(|Why| Enum::IO(std::io::Error::other(Why)))
 		},
