@@ -46,10 +46,15 @@
 //!   ignored and the printed resolution is fixed.
 //! - Does not own the build-key vocabulary; `Common::Environment::Keys` owns
 //!   it.
+//! - Does not select `tauri.conf.prod.json`: the tracked `tauri.conf.json` is
+//!   the base config for every build and the per-host `--config` override
+//!   (`TauriConfigOverride`) is the effective release and dev shape.
 //!
 //! Implementation detail: `Dispatch`, `Build`, `VariantBuild`, `Relevant`,
-//! `Web`, `Server`, `Prepare`, `Compile_Cocoon`, `TauriConfigOverride` and
-//! `Rest_Producer` are the private steps `Fn` and `Execute` use; `List`,
+//! `Web`, `Server`, `Prepare`, `Compile_Cocoon` and `Rest_Producer` are the
+//! private steps `Fn` and `Execute` use; `TauriConfigOverride` is `pub(crate)`
+//! and is shared with `Run::CLI::Execute` and `Run::Process::Orchestrate`;
+//! `List`,
 //! `Show`, `Validate`, `Resolve`, `Header`, `Print`, `Alias`, `Command`,
 //! `Dual`, `Overrides` and `Print_Workbench` live in
 //! `Configuration::Profile::CLI`; `Execute` is `pub(crate)` and is also called
@@ -1425,7 +1430,8 @@ pub(crate) fn Execute(
 
 	// Tauri reads `tauri.conf.json` before `Build.rs` rewrites it. Pass the
 	// effective tier-dependent shape on the command line so the bundler and
-	// the build script cannot disagree about the asset layout.
+	// the build script cannot disagree about the asset layout. `Run::CLI`
+	// passes the same override to `pnpm tauri dev`.
 	match IsTauri {
 		true => {
 			// R24: a failed override resolution must refuse the build, never
@@ -1769,13 +1775,20 @@ fn Stage_Sidecar(
 /// places the node server tree and embeds no frontend (its `FrontendDist` is
 /// the server URL).
 ///
+/// The override is the single effective host shape for both `Maintain Build`
+/// and `Maintain Run` (`Run::CLI::Execute` and `Run::Process::Orchestrate`
+/// call this with the same route environment). `tauri.conf.prod.json` is not
+/// selected: the tracked
+/// `tauri.conf.json` remains the base config and this override supplies the
+/// release/dev `frontendDist` and resource map.
+///
 /// # Errors
 ///
 /// Returns a refusal message when the working directory, the product
 /// environment, or the `Host`/`Host_Entry` store reads fail, or when the
-/// selected host row is absent. The caller refuses the build instead of
-/// silently dropping `--config`.
-fn TauriConfigOverride(
+/// selected host row is absent. The caller refuses the build or run instead
+/// of silently dropping `--config`.
+pub(crate) fn TauriConfigOverride(
 	Environment:&HashMap<String, String>,
 ) -> Result<String, String> {
 	let Cwd = std::env::current_dir().map_err(|Cause| {

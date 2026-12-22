@@ -7,7 +7,16 @@
 //!   `Argument.Profile`; refuse when neither is given.
 //! - `MUST` resolve the environment once through `Dual`, then apply explicit
 //!   flag overrides through `Overrides`.
+//! - `MUST` merge the Route record's env pairs after `Overrides`, so the route
+//!   keys (`LandRoute`, `LandPreset`, `Variant`, `Pack`, `Boot`, `Product`)
+//!   are authoritative exactly as they are for `Build`.
+//! - `MUST` accept the union of the shell and build key vocabularies when
+//!   `MergeEnvironment` is true, so the dev child receives every variable
+//!   `Build` would receive.
 //! - `MUST` stop before the child process when `DryRun` is true.
+//! - `MUST` pass `--config <override>` to `pnpm tauri dev`, built by
+//!   `Build::CLI::TauriConfigOverride`, so the dev child resolves the same
+//!   per-host `frontendDist` and resource map as `Build`.
 //! - Refuses a missing or unreadable configuration file when
 //!   `Configuration::Load::Fn` fails (mechanism: `Result` mapped to
 //!   `Enum::Refused`).
@@ -156,13 +165,26 @@ fn Run(
 	);
 
 	// Apply the explicit flag overrides.
-	let EnvironmentVariables = crate::Configuration::Profile::CLI::Overrides(
-		EnvironmentVariables,
-		&Argument.Workbench,
-		&Argument.NodeVersion,
-		&Argument.Environment,
-		&Argument.Dependency,
-	);
+	let mut EnvironmentVariables =
+		crate::Configuration::Profile::CLI::Overrides(
+			EnvironmentVariables,
+			&Argument.Workbench,
+			&Argument.NodeVersion,
+			&Argument.Environment,
+			&Argument.Dependency,
+		);
+
+	// The Route record is authoritative for the route keys, as in `Build`:
+	// `TauriConfigOverride` selects the host from `LandPreset`/`Variant`/
+	// `Product`/`TierSchemeAssets`, so the dev child must receive the same
+	// route environment the build does.
+	let LandRoot = crate::Runtime::Root::Fn()?;
+
+	if let Some(Row) = crate::Build::Route::For_Profile(&LandRoot, &Resolved)? {
+		for (Key, Value) in crate::Build::Route::Env_Pairs(&Row) {
+			EnvironmentVariables.insert(Key.to_string(), Value);
+		}
+	}
 
 	// Print the resolved configuration.
 	if Argument.Verbose || DryRun {
@@ -186,11 +208,12 @@ fn Run(
 
 /// Whether a variable belongs to the run system.
 fn Relevant(Key:&str) -> bool {
-	const Run_Keys:&[&str] = &["Name", "Prefix"];
-
 	crate::Configuration::Profile::CLI::Relevant(
 		Key,
-		&[crate::Run::Environment::Resolve::ShellVariables, Run_Keys],
+		&[
+			crate::Run::Environment::Resolve::ShellVariables,
+			Common::Environment::Keys::Build,
+		],
 	)
 }
 
@@ -218,6 +241,19 @@ fn Execute(
 		RunCommand.split_whitespace().map(|Item| Item.to_string()).collect();
 
 	CommandArgs.extend(RunArgs.iter().cloned());
+
+	// Tauri reads `tauri.conf.json` before the build script runs. Pass the
+	// same per-host `--config` override `Build` passes, so a dev route that
+	// falls back to the localhost plugin (no `devUrl`) resolves the embedded
+	// `frontendDist` and resource map instead of an empty asset map.
+	if IsDebug {
+		let Override = crate::Build::CLI::TauriConfigOverride(EnvironmentVariables)
+			.map_err(Enum::Refused)?;
+
+		CommandArgs.push("--config".to_string());
+
+		CommandArgs.push(Override);
+	}
 
 	println!("Executing: {}", CommandArgs.join(" "));
 

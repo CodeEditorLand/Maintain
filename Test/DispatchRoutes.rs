@@ -7,6 +7,9 @@
 //!   (the same macro-token descent as `Derive::SkyChannel::Extract`), and
 //!   records every `Store::Vocabulary::IPC::<Name>` path reference plus every
 //!   string literal match-arm pattern in source order.
+//! - `MUST` read the `Rows` literal arms of a `Compositional::Trigger!` table
+//!   (for example `cocoon:notify`) even though they are not `syn::ExprMatch`
+//!   nodes in the file's own syntax tree.
 //! - `MUST` resolve every referenced `Store::Vocabulary::IPC` constant through
 //!   `Substrate/Store/Source/Vocabulary.rs` to a wire string, and every wire
 //!   MUST appear in `Common::IPC::Channel`'s `DefineChannels!` table or in a
@@ -390,6 +393,19 @@ fn Dispatch_Routes_Resolve() {
 	let DispatchWires:BTreeSet<String> =
 		ConstWires.union(&Literals).cloned().collect();
 
+	// The main routing table lives inside `Compositional::Trigger!`; its
+	// `Rows` arms are not `syn::ExprMatch` nodes in the file's syntax tree,
+	// so the token-group descent is what sees these literal wires.
+	assert!(
+		Literals.contains("cocoon:notify"),
+		"the Trigger! Rows literal arm `cocoon:notify` was not extracted"
+	);
+
+	assert!(
+		Literals.contains("cocoon:request"),
+		"the Trigger! Rows literal arm `cocoon:request` was not extracted"
+	);
+
 	let DispatchOnly:Vec<String> =
 		DispatchWires.difference(&Registry).cloned().collect();
 
@@ -463,4 +479,42 @@ fn Dispatch_Routes_Resolve() {
 		 HandlerRegistry.json: {Dangling:?}",
 		Dangling.len()
 	);
+}
+
+/// Asserts a `Compositional::Trigger!` `Rows` group is read from its token
+/// stream even though the file has no `syn::ExprMatch` for its arms.
+#[test]
+fn Macro_Rows_Are_Read_Structurally() {
+	let Text = r#"
+		fn Route() {
+			Compositional::Trigger! {
+				Match: command.as_str(),
+				Rows: {
+					"cocoon:notify" => Notify(),
+					"cocoon:request" => Request(),
+					"prefix:guard" if command.starts_with("ignored:") => Other(),
+				},
+			};
+		}
+	"#;
+
+	let File = syn::parse_file(Text).expect("the fixture must parse");
+
+	let mut Visitor = Collector { Out:Extracted::default() };
+
+	Visitor.visit_file(&File);
+
+	let Extracted = Visitor.Out;
+
+	assert_eq!(Extracted.Macros, 1);
+
+	let Literals:BTreeSet<String> =
+		Extracted.Literals.iter().cloned().collect();
+
+	assert!(Literals.contains("cocoon:notify"));
+
+	assert!(Literals.contains("cocoon:request"));
+
+	// Only the arm pattern is a wire; the guard's string is not an arm.
+	assert!(!Literals.contains("ignored:"));
 }
