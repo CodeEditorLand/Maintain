@@ -50,7 +50,7 @@ pub fn Fn(LandRoot:&Path, Directory:&Path) -> Type<()> {
 		},
 	}
 
-	Hosted::File::Write_Changed(&File, &Wanted)
+	Hosted::File::WriteChanged::Fn(&File, &Wanted)
 		.map(|_| ())
 		.map_err(|Why| Enum::IO(std::io::Error::other(Why)))
 }
