@@ -1271,6 +1271,8 @@ pub(crate) fn Execute(
 
 	BuildArgs:&[String],
 ) -> Type<()> {
+	let mut EnvironmentVariables = EnvironmentVariables.clone();
+
 	// The command this profile kind runs.
 	let BuildCommand =
 		crate::Configuration::Profile::CLI::Command(Name, Config);
@@ -1326,7 +1328,7 @@ pub(crate) fn Execute(
 			// R24: a failed override resolution must refuse the build, never
 			// silently omit `--config` and let the bundler read a stale
 			// `tauri.conf.json` while the build script rewrites it.
-			let Override = TauriConfigOverride(EnvironmentVariables)
+			let Override = TauriConfigOverride(&EnvironmentVariables)
 				.map_err(|Cause| Enum::Refused(Cause))?;
 
 			MaintainArgs.push("--config".to_string());
@@ -1357,10 +1359,32 @@ pub(crate) fn Execute(
 		Enum::Refused(format!("No working directory: {}", Cause))
 	})?;
 
+	// The Worker bakes `__INCREMENT__` into the service worker's cache names.
+	// Tauri's `beforeBuildCommand` runs turbo's `prepublishOnly` without an
+	// `Increment`, so derive it from the Rest tree the build serves; without
+	// it every rebuild reused `DEVELOPMENT-Unversioned` and CacheStorage kept
+	// serving the previous build's modules. A caller-supplied value wins.
+	if EnvironmentVariables
+		.get("Increment")
+		.map(|Value| Value.trim().is_empty())
+		.unwrap_or(true)
+	{
+		let Rest = SeamCwd.join("Element/Rest/Target/Microsoft/VSCode/out");
+
+		let Increment = Store::Publish::Digest(&Rest).unwrap_or_else(|_| {
+			std::time::SystemTime::now()
+				.duration_since(std::time::UNIX_EPOCH)
+				.map(|Each| Each.as_secs().to_string())
+				.unwrap_or_else(|_| String::from("Unversioned"))
+		});
+
+		EnvironmentVariables.insert(String::from("Increment"), Increment);
+	}
+
 	// The Tauri `beforeBuildCommand` runs turbo's `prepublishOnly` for Sky
 	// only; Cocoon is not a Sky dependency, so its bootstrap bundle must be
 	// produced here before Tauri packages the `Cocoon/` resources.
-	Compile_Cocoon(&SeamCwd, EnvironmentVariables, !IsDebug)?;
+	Compile_Cocoon(&SeamCwd, &EnvironmentVariables, !IsDebug)?;
 
 	// The path to the Maintain binary: absolute, profile-ordered.
 	let MaintainBinary =
@@ -1447,7 +1471,7 @@ pub(crate) fn Execute(
 			},
 		)?;
 
-		Stage_Sidecar(&SeamCwd, EnvironmentVariables)?;
+		Stage_Sidecar(&SeamCwd, &EnvironmentVariables)?;
 	}
 
 	let Code = Stream::Fn(
