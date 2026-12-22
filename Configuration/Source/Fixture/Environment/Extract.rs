@@ -1,0 +1,36 @@
+//! # Maintain::Fixture::Environment::Extract: collect command fact rows from one module's text
+//!
+//! ## Contract
+//!
+//! - `Fn(<Text>) -> Vec<(String, Option<u32>)>`: parses one module's TypeScript
+//!   with OXC and returns the sorted command fact rows.
+//!
+//! ## Limits
+//!
+//! - Extracts command ids and their 1-based lines only; other facts are ignored.
+
+use bbtree::unsync::BBTreeMap;
+use oxc_allocator::Allocator;
+use oxc_ast_visit::Visit;
+use oxc_span::SourceType;
+
+use super::Command_Collector::Command_Collector;
+
+/// Collect command fact rows from one module's text with OXC.
+pub fn Fn(Text:&str) -> Vec<(String, Option<u32>)> {
+	let Allocator = Allocator::default();
+
+	let Parsed =
+		oxc_parser::Parser::new(&Allocator, Text, SourceType::ts()).parse();
+
+	let mut Collector =
+		Command_Collector { Text, Rows:Vec::new(), Consts:BBTreeMap::new() };
+
+	Collector.visit_program(&Parsed.program);
+
+	let mut Rows = Collector.Rows;
+
+	Rows.sort();
+
+	Rows
+}
