@@ -9,8 +9,9 @@
 //!   representative route, plus the canonical `Variant` for a shell name;
 //!   unknown values refused naming the known shells/routes/presets), runs `pnpm
 //!   exec astro build` in `Element/Sky` into a per-builder staging tree
-//!   (`Target.next.<pid>`) with `NODE_OPTIONS`, `Increment`, the Route env and
-//!   optional `MaintainBinary`, swaps the staging tree into `Target` on
+//!   (`Target.next.<pid>`) with `NODE_OPTIONS`, `Increment`, the provider's
+//!   `__INCREMENT__`, the Route env and optional `MaintainBinary`, swaps the
+//!   staging tree into `Target` on
 //!   success, publishes `Sky/Pages`, records the producer edge, and returns a
 //!   `pages ...` summary.
 //! - `MUST` refuse an absent `Rest/Tree` artefact (mechanism: `Result` from
@@ -69,9 +70,9 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 
 	// The caller's `Increment` wins when set (Rest Watch passes the Rest-tree
 	// digest); otherwise derive the raw digest from the published Rest/Tree.
-	// The canonical `__INCREMENT__` shape (prefix and fallback) is resolved by
-	// Wind's `Configuration/Increment.js`; when no raw digest is available we
-	// pass no `Increment` and let that helper choose the fallback.
+	// `Common::Build::Increment` owns the canonical prefix and fallback; when
+	// no raw digest is available we pass no `Increment` and let the provider
+	// choose the fallback.
 	//
 	// R17: with `Knowledge.redb` absent there is no Rest/Tree publication to
 	// read or poll; the Sky build still runs and the publish step below is an
@@ -211,6 +212,21 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 	if let Some(Increment) = &Increment {
 		Environment.push(("Increment", Increment.as_str()));
 	}
+
+	// The Astro config consumes the already-resolved `__INCREMENT__` value;
+	// the shape decision stays in the Rust provider.
+	let Final = {
+		let mut Env:std::collections::HashMap<String, String> =
+			std::env::vars().collect();
+
+		if let Some(Increment) = &Increment {
+			Env.insert("Increment".to_string(), Increment.clone());
+		}
+
+		Common::Build::Increment::Resolve(&Env)
+	};
+
+	Environment.push(("__INCREMENT__", Final.as_str()));
 
 	for (Key, Value) in &RouteEnv {
 		Environment.push((Key, Value.as_str()));

@@ -1,7 +1,5 @@
 // TS mirror of `Build::Define::Table` in __SOURCE__ (single source of truth; add entries there, never here).
 
-import { ResolveIncrement } from "./Increment.js";
-
 export type DefineKind = "Dev" | "Build" | "Env";
 
 export const DefineTable: ReadonlyArray<{
@@ -28,7 +26,7 @@ export function ResolveDefines(
 				Value !== "production" || Env["TAURI_ENV_DEBUG"] === "true",
 			);
 		} else if (Row.Kind === "Build") {
-			Out[Row.Define] = JSON.stringify(ResolveIncrement(Env));
+			Out[Row.Define] = JSON.stringify(Env["__INCREMENT__"] ?? "Unversioned");
 		} else {
 			Out[Row.Define] = JSON.stringify(Value ?? Row.Default);
 		}

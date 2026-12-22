@@ -1362,9 +1362,9 @@ pub(crate) fn Execute(
 	// The Worker bakes `__INCREMENT__` into the service worker's cache names.
 	// Pass the Rest tree digest as the raw `Increment` when the caller did not
 	// supply one; the canonical shape (prefix and fallback) is owned by
-	// `Element/Wind/Source/Configuration/Increment.js`. Leaving it unset on a
-	// failed digest lets the consumers use that helper's fallback instead of
-	// pinning every rebuild to `Unversioned`.
+	// `Common::Build::Increment`, which Rest Compile and Maintain Pages
+	// consume. Leaving it unset on a failed digest lets that provider choose
+	// the fallback instead of pinning every rebuild to `Unversioned`.
 	if EnvironmentVariables
 		.get("Increment")
 		.map(|Value| Value.trim().is_empty())
@@ -1378,6 +1378,25 @@ pub(crate) fn Execute(
 			}
 		}
 	}
+
+	// Resolve the canonical `__INCREMENT__` once for the whole build
+	// environment: the raw digest travels as `Increment` and the provider's
+	// final value travels as `__INCREMENT__` to every child (turbo, Sky,
+	// Cocoon, Tauri).
+	let Increment = {
+		let mut Env:std::collections::HashMap<String, String> =
+			std::env::vars().collect();
+
+		Env.extend(
+			EnvironmentVariables
+				.iter()
+				.map(|(Key, Value)| (Key.clone(), Value.clone())),
+		);
+
+		Common::Build::Increment::Resolve(&Env)
+	};
+
+	EnvironmentVariables.insert(String::from("__INCREMENT__"), Increment);
 
 	// The Tauri `beforeBuildCommand` runs turbo's `prepublishOnly` for Sky
 	// only; Cocoon is not a Sky dependency, so its bootstrap bundle must be
