@@ -241,7 +241,9 @@ so a verb cannot be added to the parser and forgotten.
     `Build` and `Run` read the profile from `.vscode/land-config.json` and the
     configuration CLI. The configuration covers profiles, workbench, node
     version, environment, dependency, TOML/JSON/plist editing, the Rhai engine
-    and target detection. `Build` resolves, lists, shows and validates profiles.
+    and target detection. `Build` resolves, lists, shows and validates profiles;
+    the canonical route record defines 37 build profiles mapped onto 18
+    Mountain presets (35 Vine profiles plus `oxc-bundle` and `swc-bundle`).
 
 - **AST Inliner.**
 
