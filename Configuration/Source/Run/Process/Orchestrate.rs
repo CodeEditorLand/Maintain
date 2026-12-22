@@ -14,6 +14,10 @@
 //! - `MUST` use `Argument.Command` when non-empty, else `pnpm tauri dev` when
 //!   `RunConfig::IsDebug()` is true and `pnpm dev` otherwise (mechanism: the
 //!   `match` in `Determine`).
+//! - `MUST` merge the Route record's env pairs before the command runs, and
+//!   append `--config <override>` from `Build::CLI::TauriConfigOverride` when
+//!   the command is `pnpm tauri dev`, so the dev child resolves the same
+//!   per-host `frontendDist` and resource map as `Build`.
 //! - `MUST` give the child the resolved map plus `MAINTAIN_RUN_MODE=true`,
 //!   inherit stdin, stdout and stderr, and return `Err(Enum::ProcessStart)` on
 //!   a failed spawn or `Err(Enum::ProcessExit(Code))` on a non-zero exit
@@ -27,8 +31,9 @@
 //! - Does not merge the environment itself; `Run::Environment::Resolve` owns
 //!   the four layers.
 //!
-//! Implementation detail: `Header`, `Determine` and `Execute` are the private
-//! steps `Fn` performs, and `Watcher` is a private placeholder no entry calls.
+//! Implementation detail: `Header`, `Determine`, `Tauri_Dev` and `Execute` are
+//! the private steps `Fn` performs, and `Watcher` is a private placeholder no
+//! entry calls.
 
 use std::{collections::HashMap, process::Stdio};
 
@@ -51,10 +56,11 @@ use crate::{
 /// # Errors
 ///
 /// Returns `Enum::InvalidConfig` when environment validation reports any
-/// problem, `Enum::ProcessStart` when the command is empty or cannot be
+/// problem or when the Route record or the Tauri config override cannot be
+/// resolved, `Enum::ProcessStart` when the command is empty or cannot be
 /// spawned, and `Enum::ProcessExit` when the child exits non-zero.
 pub fn Fn(Argument:&Argument) -> Type<()> {
-	let EnvironmentVariables = Resolve::Fn(
+	let mut EnvironmentVariables = Resolve::Fn(
 		&Profile {
 			Description:None,
 			Environment:None,
@@ -82,6 +88,22 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 		},
 	}
 
+	// The Route record is authoritative for the route keys, as in `Build`:
+	// `TauriConfigOverride` selects the host from `LandPreset`/`Variant`/
+	// `Product`/`TierSchemeAssets`, so the dev child must receive the same
+	// route environment the build does.
+	let LandRoot = crate::Runtime::Root::Fn()
+		.map_err(|Cause| Enum::InvalidConfig(format!("route: {Cause}")))?;
+
+	let Route = crate::Build::Route::For_Profile(&LandRoot, &Argument.Profile)
+		.map_err(|Cause| Enum::InvalidConfig(format!("route: {Cause}")))?;
+
+	if let Some(Row) = Route {
+		for (Key, Value) in crate::Build::Route::Env_Pairs(&Row) {
+			EnvironmentVariables.insert(Key.to_string(), Value);
+		}
+	}
+
 	let Config = RunConfig::New(Argument, EnvironmentVariables.clone());
 
 	Header(&Config);
@@ -103,7 +125,21 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 		false => {},
 	}
 
-	let Command = Determine(&Config);
+	let mut Command = Determine(&Config);
+
+	// Tauri reads `tauri.conf.json` before the build script runs. Pass the
+	// same per-host `--config` override `Build` passes, so a dev route that
+	// falls back to the localhost plugin (no `devUrl`) resolves the embedded
+	// `frontendDist` and resource map instead of an empty asset map.
+	if Tauri_Dev(&Command) {
+		let Override =
+			crate::Build::CLI::TauriConfigOverride(&EnvironmentVariables)
+				.map_err(Enum::InvalidConfig)?;
+
+		Command.push("--config".to_string());
+
+		Command.push(Override);
+	}
 
 	Execute(&Command, &EnvironmentVariables)
 }
@@ -164,6 +200,13 @@ fn Determine(Config:&RunConfig) -> Vec<String> {
 			}
 		},
 	}
+}
+
+/// Whether the resolved command starts Tauri's development runner.
+fn Tauri_Dev(Command:&[String]) -> bool {
+	Command.first().map(String::as_str) == Some("pnpm")
+		&& Command.get(1).map(String::as_str) == Some("tauri")
+		&& Command.get(2).map(String::as_str) == Some("dev")
 }
 
 /// Start the command with the resolved environment and report its exit.
