@@ -17,8 +17,8 @@
 //! - Does not convert a lone `\r`; only the `\r\n` pair is replaced.
 //! - Spawns no program and does not depend on one being installed.
 //!
-//! Implementation detail: `Span`, `Skipped`, `Binary` and `Normalise` are the
-//! rule's own, used only by `Fn`.
+//! Implementation detail: `Span`, `Skipped` and `Binary` are the rule's own;
+//! the text normaliser is `Style::LineEnding::Normalise`.
 
 use std::fs;
 
@@ -36,6 +36,7 @@ const Span:usize = 8000;
 ///
 /// Returns `Err` when the file cannot be read or written.
 pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
+
 	let Bytes = fs::read(&Target.Path)?;
 
 	if Binary(&Bytes) {
@@ -44,12 +45,15 @@ pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
 
 	let Text = M!(Take_Ok_Or(
 		std::str::from_utf8(&Bytes),
+
 		Text,
+
 		_,
+
 		return Ok(Outcome::Struct::Skipped(Target))
 	));
 
-	let Normalised = Normalise(Text);
+	let Normalised = Style::LineEnding::Normalise(Text);
 
 	if Normalised == Text {
 		return Ok(Outcome::Struct::Unchanged(Target));
@@ -62,22 +66,8 @@ pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
 
 /// Whether the bytes are a file this pass will not read as text.
 fn Binary(Bytes:&[u8]) -> bool {
+
 	let Head = &Bytes[..Bytes.len().min(Span)];
 
 	Head.contains(&0)
-}
-
-/// The text with its lines and its last line ended by `\n`.
-fn Normalise(Text:&str) -> String {
-	let Converted = Text.replace("\r\n", "\n");
-
-	if Converted.is_empty() || Converted.ends_with('\n') {
-		return Converted;
-	}
-
-	let mut Done = Converted;
-
-	Done.push('\n');
-
-	Done
 }

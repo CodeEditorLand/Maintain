@@ -1528,6 +1528,26 @@ fn Stage_Sidecar(
 		std::env::consts::EXE_SUFFIX
 	));
 
+	// `tauri-build` removes the destination sidecar with `unwrap()` before
+	// copying the staged one. Clear any stale workspace-target copy here so a
+	// rebuild (or a briefly locked previous artifact) reports a clear error
+	// instead of panicking inside the build script.
+	for Tier in ["debug", "release"] {
+		let Stale = Root
+			.join("Target")
+			.join(Tier)
+			.join(format!("node{}", std::env::consts::EXE_SUFFIX));
+
+		if Stale.is_file() {
+			std::fs::remove_file(&Stale).map_err(|Cause| {
+				Enum::Refused(format!(
+					"cannot remove stale bundled sidecar {}: {Cause}",
+					Stale.display()
+				))
+			})?;
+		}
+	}
+
 	std::fs::copy(&Source, &Destination).map_err(|Cause| {
 		Enum::Refused(format!(
 			"cannot stage Node sidecar {} to {}: {Cause}",
