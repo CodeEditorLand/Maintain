@@ -65,10 +65,16 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 			}
 		})?;
 
+	// The caller's `Increment` wins when set (Rest Watch passes the Rest-tree
+	// digest); otherwise derive it from the published Rest/Tree digest.
+	//
 	// R17: with `Knowledge.redb` absent there is no Rest/Tree publication to
 	// read or poll; the Sky build still runs and the publish step below is an
 	// explicit no-op with a note.
-	let Increment = match !crate::Build::Export::Absent(Store) {
+	let Increment = match std::env::var("Increment") {
+		Ok(Value) if !Value.trim().is_empty() => Value.trim().to_string(),
+
+		_ => match !crate::Build::Export::Absent(Store) {
 		true => {
 			let One = Retry(|| {
 				crate::Knowledge::Ask::One(Store, "Rest", "Tree")
@@ -123,6 +129,7 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 			);
 
 			String::from("store-absent")
+		},
 		},
 	};
 
