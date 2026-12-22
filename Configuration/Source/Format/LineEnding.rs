@@ -39,48 +39,25 @@ pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
 	let Bytes = fs::read(&Target.Path)?;
 
 	if Binary(&Bytes) {
-		return Ok(Skipped(Target));
+		return Ok(Outcome::Struct::Skipped(Target));
 	}
 
 	let Text = M!(Take_Ok_Or(
 		std::str::from_utf8(&Bytes),
 		Text,
 		_,
-		return Ok(Skipped(Target))
+		return Ok(Outcome::Struct::Skipped(Target))
 	));
 
 	let Normalised = Normalise(Text);
 
 	if Normalised == Text {
-		return Ok(Outcome::Struct {
-			Changed:false,
-			Kind:Target.Kind,
-			Path:Target.Path.clone(),
-			Skipped:false,
-		});
+		return Ok(Outcome::Struct::Unchanged(Target));
 	}
 
 	fs::write(&Target.Path, Normalised.as_bytes())?;
 
-	Ok(Outcome::Struct {
-		Changed:true,
-		Kind:Target.Kind,
-		Path:Target.Path.clone(),
-		Skipped:false,
-	})
-}
-
-/// The outcome of a file this pass will not rewrite.
-fn Skipped(Target:&Target::Struct) -> Outcome::Struct {
-	Outcome::Struct {
-		Changed:false,
-
-		Kind:Target.Kind,
-
-		Path:Target.Path.clone(),
-
-		Skipped:true,
-	}
+	Ok(Outcome::Struct::Changed(Target))
 }
 
 /// Whether the bytes are a file this pass will not read as text.

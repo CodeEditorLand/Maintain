@@ -38,31 +38,18 @@ pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
 	let Text = match std::str::from_utf8(&Bytes) {
 		Ok(Text) => Text,
 
-		Err(_) => return Ok(Done(Target, false, true)),
+		Err(_) => return Ok(Outcome::Struct::Skipped(Target)),
 	};
 
 	let Normalised = Hosted::Markdown::Format::Fn(Text);
 
 	if Normalised == Text {
-		return Ok(Done(Target, false, false));
+		return Ok(Outcome::Struct::Unchanged(Target));
 	}
 
-	Hosted::File::Write_Changed(&Target.Path, &Normalised).map_err(|Why| {
+	Hosted::File::WriteChanged::Fn(&Target.Path, &Normalised).map_err(|Why| {
 		crate::Runtime::Error::Enum::IO(std::io::Error::other(Why))
 	})?;
 
-	Ok(Done(Target, true, false))
-}
-
-/// The outcome of one file.
-fn Done(Target:&Target::Struct, Changed:bool, Skipped:bool) -> Outcome::Struct {
-	Outcome::Struct {
-		Changed,
-
-		Kind:Target.Kind,
-
-		Path:Target.Path.clone(),
-
-		Skipped,
-	}
+	Ok(Outcome::Struct::Changed(Target))
 }

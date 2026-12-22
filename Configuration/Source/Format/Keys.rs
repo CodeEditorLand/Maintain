@@ -100,7 +100,7 @@ fn Apply(
 	match Keep(&Target.Path) {
 		true => {},
 
-		false => return Ok(Skipped(Target)),
+		false => return Ok(Outcome::Struct::Skipped(Target)),
 	}
 
 	let Bytes = fs::read(&Target.Path)?;
@@ -108,18 +108,18 @@ fn Apply(
 	let Text = match std::str::from_utf8(&Bytes) {
 		Ok(Each) => Each,
 
-		Err(_) => return Ok(Skipped(Target)),
+		Err(_) => return Ok(Outcome::Struct::Skipped(Target)),
 	};
 
 	let Done = Transform(Text, &Target.Path);
 
 	match Done == Text {
-		true => Ok(Unchanged(Target)),
+		true => Ok(Outcome::Struct::Unchanged(Target)),
 
 		false => {
 			fs::write(&Target.Path, Done.as_bytes())?;
 
-			Ok(Changed(Target))
+			Ok(Outcome::Struct::Changed(Target))
 		},
 	}
 }
@@ -574,7 +574,7 @@ fn Rewrite_Range(
 		Cursor = Last;
 	}
 
-	Hosted::Text::Splice(Range, &Edits).unwrap_or_else(|_| Range.to_string())
+	Hosted::Text::Splice::Fn(Range, &Edits).unwrap_or_else(|_| Range.to_string())
 }
 
 /// Rewrite one container: recursively rewrite each entry, then reorder the
@@ -658,45 +658,6 @@ fn Keep(At:&Path) -> bool {
 			_ => true,
 		}
 	})
-}
-
-/// The outcome of a pass that rewrote the file.
-fn Changed(Target:&Target::Struct) -> Outcome::Struct {
-	Outcome::Struct {
-		Changed:true,
-
-		Kind:Target.Kind,
-
-		Path:Target.Path.clone(),
-
-		Skipped:false,
-	}
-}
-
-/// The outcome of a pass that found nothing to change.
-fn Unchanged(Target:&Target::Struct) -> Outcome::Struct {
-	Outcome::Struct {
-		Changed:false,
-
-		Kind:Target.Kind,
-
-		Path:Target.Path.clone(),
-
-		Skipped:false,
-	}
-}
-
-/// The outcome of a pass that left a file alone.
-fn Skipped(Target:&Target::Struct) -> Outcome::Struct {
-	Outcome::Struct {
-		Changed:false,
-
-		Kind:Target.Kind,
-
-		Path:Target.Path.clone(),
-
-		Skipped:true,
-	}
 }
 
 /// The source type a path's extension names, or `None` for a non-script.

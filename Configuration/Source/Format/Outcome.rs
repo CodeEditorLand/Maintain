@@ -4,6 +4,9 @@
 //!
 //! - `Struct`: one file, the pass that read it, whether it rewrote the file,
 //!   and whether it skipped it.
+//! - `Struct::Changed(Target)`, `Struct::Unchanged(Target)` and
+//!   `Struct::Skipped(Target)`: the three outcomes of one pass over one
+//!   target file, so no pass spells the record fields itself.
 //! - `MUST` record one outcome per file rather than fold it into a count
 //!   (mechanism: `Path` and `Kind` identify the file and pass).
 //! - Refuses a message, a duration and a count: the fields are `PathBuf`,
@@ -35,4 +38,45 @@ pub struct Struct {
 
 	/// Whether the pass left the file alone because it is not its text.
 	pub Skipped:bool,
+}
+
+impl Struct {
+	/// The record of a pass that rewrote the file.
+	pub fn Changed(Target:&crate::Format::Target::Struct) -> Self {
+		Self {
+			Changed:true,
+
+			Kind:Target.Kind,
+
+			Path:Target.Path.clone(),
+
+			Skipped:false,
+		}
+	}
+
+	/// The record of a pass that found nothing to change.
+	pub fn Unchanged(Target:&crate::Format::Target::Struct) -> Self {
+		Self {
+			Changed:false,
+
+			Kind:Target.Kind,
+
+			Path:Target.Path.clone(),
+
+			Skipped:false,
+		}
+	}
+
+	/// The record of a pass that left a file alone.
+	pub fn Skipped(Target:&crate::Format::Target::Struct) -> Self {
+		Self {
+			Changed:false,
+
+			Kind:Target.Kind,
+
+			Path:Target.Path.clone(),
+
+			Skipped:true,
+		}
+	}
 }
