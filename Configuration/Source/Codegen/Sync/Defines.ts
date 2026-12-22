@@ -16,19 +16,11 @@ export const DefineTable: ReadonlyArray<{
 export function ResolveDefines(
 	Env: Readonly<Record<string, string | undefined>>,
 ): Record<string, string> {
-	const Out: Record<string, string> = {};
+	const Raw = Env["__LAND_DEFINES__"];
 
-	for (const Row of DefineTable) {
-		const Value = Env[Row.Env];
-
-		if (Row.Kind === "Dev") {
-			Out[Row.Define] = JSON.stringify(Env[Row.Define] === "true");
-		} else if (Row.Kind === "Build") {
-			Out[Row.Define] = JSON.stringify(Env["__INCREMENT__"] ?? "Unversioned");
-		} else {
-			Out[Row.Define] = JSON.stringify(Value ?? Row.Default);
-		}
+	if (typeof Raw === "string" && Raw.length > 0) {
+		return JSON.parse(Raw) as Record<string, string>;
 	}
 
-	return Out;
+	return {};
 }

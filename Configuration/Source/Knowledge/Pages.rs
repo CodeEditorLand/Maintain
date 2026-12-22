@@ -215,7 +215,7 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 
 	// The Astro config consumes the already-resolved provider values; the
 	// derivations stay in the Rust provider.
-	let (Final, Dev, Track) = {
+	let (Final, Dev, Track, Defines) = {
 		let mut Env:std::collections::HashMap<String, String> =
 			std::env::vars().collect();
 
@@ -229,6 +229,8 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 			Common::Build::Dev::Resolve(&Env),
 
 			Common::Build::Dev::Track(&Env),
+
+			Common::Build::Define::Json(&Env),
 		)
 	};
 
@@ -245,6 +247,8 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 
 		false => "false",
 	}));
+
+	Environment.push(("__LAND_DEFINES__", Defines.as_str()));
 
 	for (Key, Value) in &RouteEnv {
 		Environment.push((Key, Value.as_str()));
