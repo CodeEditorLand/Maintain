@@ -8,11 +8,11 @@
 //!   Route record env (`LandRoute` for a Wind route id/preset or the shell's
 //!   representative route, plus the canonical `Variant` for a shell name;
 //!   unknown values refused naming the known shells/routes/presets), runs `pnpm
-//!   exec astro build` in `Element/Sky` into the `Target.next` staging tree
-//!   with `NODE_OPTIONS`, `Increment`, the Route env and optional
-//!   `MaintainBinary`, swaps the staging tree into `Target` on success,
-//!   publishes `Sky/Pages`, records the producer edge, and returns a `pages
-//!   ...` summary.
+//!   exec astro build` in `Element/Sky` into a per-builder staging tree
+//!   (`Target.next.<pid>`) with `NODE_OPTIONS`, `Increment`, the Route env and
+//!   optional `MaintainBinary`, swaps the staging tree into `Target` on
+//!   success, publishes `Sky/Pages`, records the producer edge, and returns a
+//!   `pages ...` summary.
 //! - `MUST` refuse an absent `Rest/Tree` artefact (mechanism: `Result` from
 //!   `Ask::One`) and a tree that is not closed (mechanism: `Result`/guard);
 //!   `MUST` refuse a missing `Element/Rest/Target/Microsoft/VSCode/out/vs`
@@ -28,10 +28,12 @@
 //! - Depends on `pnpm` and the Sky package; it does not build Sky itself.
 //! - If the current executable path cannot be resolved, `SelfBinary` is empty
 //!   and both `MaintainBinary` and the producer edge are omitted.
-//! - Builds into `Target.next` and swaps it into `Target` only after the build
-//!   exits 0: Astro empties its outDir before writing, so an in-place build
-//!   takes the served frontend offline for the whole build. A failed build
-//!   leaves the previous `Target` tree in place.
+//! - Builds into `Target.next.<pid>` and swaps it into `Target` only after the
+//!   build exits 0: Astro empties its outDir before writing, so an in-place
+//!   build takes the served frontend offline for the whole build. The pid in
+//!   the staging name keeps a live watch and a `Maintain Build` from colliding
+//!   when both run `Maintain Pages`. A failed build leaves the previous
+//!   `Target` tree in place.
 
 use std::path::Path;
 
@@ -74,62 +76,69 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 	let Increment = match std::env::var("Increment") {
 		Ok(Value) if !Value.trim().is_empty() => Value.trim().to_string(),
 
-		_ => match !crate::Build::Export::Absent(Store) {
-		true => {
-			let One = Retry(|| {
-				crate::Knowledge::Ask::One(Store, "Rest", "Tree")
-					.map_err(|Cause| Cause.to_string())
-			})?;
+		_ => {
+			match !crate::Build::Export::Absent(Store) {
+				true => {
+					let One = Retry(|| {
+						crate::Knowledge::Ask::One(Store, "Rest", "Tree")
+							.map_err(|Cause| Cause.to_string())
+					})?;
 
-			let Need =
-				Store::Poll::Need { From:"Rest", Kind:"Tree", Variant:"" };
+					let Need = Store::Poll::Need {
+						From:"Rest",
+						Kind:"Tree",
+						Variant:"",
+					};
 
-			let mut Readiness =
-				Retry(|| Store::Poll::Fn(Store, &[Need.clone()]))?;
-
-			// A nested `rest` prepublishOnly in the same turbo run recompiles
-			// the Rest tree after `Rest Server` published it, so the recorded
-			// digest can lag the bytes on disk. Refresh the publication record
-			// from the recorded address (recomputing the digest over the
-			// current tree) and re-poll before refusing; a tree that is
-			// genuinely absent or invalid still refuses.
-			if !Readiness.Ready && !One.At.is_empty() {
-				let Refreshed = Retry(|| {
-					Store::Publish::Fn(
-						Store,
-						"Rest",
-						"Tree",
-						&One.At,
-						&One.Variant,
-					)
-					.map(|_| ())
-				});
-
-				if Refreshed.is_ok() {
-					Readiness =
+					let mut Readiness =
 						Retry(|| Store::Poll::Fn(Store, &[Need.clone()]))?;
-				}
+
+					// A nested `rest` prepublishOnly in the same turbo run
+					// recompiles the Rest tree after `Rest Server` published
+					// it, so the recorded digest can lag the bytes on disk.
+					// Refresh the publication record from the recorded address
+					// (recomputing the digest over the current tree) and
+					// re-poll before refusing; a tree that is genuinely absent
+					// or invalid still refuses.
+					if !Readiness.Ready && !One.At.is_empty() {
+						let Refreshed = Retry(|| {
+							Store::Publish::Fn(
+								Store,
+								"Rest",
+								"Tree",
+								&One.At,
+								&One.Variant,
+							)
+							.map(|_| ())
+						});
+
+						if Refreshed.is_ok() {
+							Readiness = Retry(|| {
+								Store::Poll::Fn(Store, &[Need.clone()])
+							})?;
+						}
+					}
+
+					M!(Guard(
+						Readiness.Ready,
+						format!(
+							"Rest/Tree is not closed: {}",
+							Readiness.Waiting.join(", ")
+						)
+					));
+
+					One.Digest
+				},
+
+				false => {
+					println!(
+						"note: pages store absent ({}); Rest/Tree readiness not checked",
+						Store.display()
+					);
+
+					String::from("store-absent")
+				},
 			}
-
-			M!(Guard(
-				Readiness.Ready,
-				format!(
-					"Rest/Tree is not closed: {}",
-					Readiness.Waiting.join(", ")
-				)
-			));
-
-			One.Digest
-		},
-
-		false => {
-			println!(
-				"note: pages store absent ({}); Rest/Tree readiness not checked",
-				Store.display()
-			);
-
-			String::from("store-absent")
-		},
 		},
 	};
 
@@ -158,12 +167,21 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 	// Stage the build and swap it into `Target` on success: Astro empties its
 	// outDir before writing, so building in place takes the served frontend
 	// offline for the whole build (open windows and the live dev server get
-	// 404s for every `_astro` chunk until the build finishes).
+	// 404s for every `_astro` chunk until the build finishes). The staging
+	// name carries the builder pid: the live watch and a `Maintain Build` can
+	// both run `Maintain Pages` at once, and a shared staging path made the
+	// two Astro builds collide (`ENOTEMPTY` on `.prerender/`).
 	let Target = Sky.join("Target");
 
-	let Staging = Sky.join("Target.next");
+	let Builder = std::process::id();
 
-	let Previous = Sky.join("Target.previous");
+	let Staging_Name = format!("Target.next.{Builder}");
+
+	let Staging = Sky.join(&Staging_Name);
+
+	let Previous = Sky.join(format!("Target.previous.{Builder}"));
+
+	let OutDir = format!("./{Staging_Name}");
 
 	if Staging.is_dir() {
 		std::fs::remove_dir_all(&Staging).map_err(|Cause| {
@@ -192,7 +210,7 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 
 	let Code = crate::Runtime::Command::Stream::Fn(
 		"pnpm",
-		&["exec", "astro", "build", "--outDir", "./Target.next"],
+		&["exec", "astro", "build", "--outDir", OutDir.as_str()],
 		&Sky,
 		&Environment,
 	)
