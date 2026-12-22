@@ -60,7 +60,9 @@ pub fn Fn(Cards:&[(String, String)]) -> Result<String, String> {
 			Widths.push(0);
 		}
 
-		Lines.push(Hosted::Line::End(&Hosted::Markdown::Row::Fn(&Cells, &Widths)));
+		Lines.push(Hosted::Line::End(&Hosted::Markdown::Row::Fn(
+			&Cells, &Widths,
+		)));
 
 		if Index == 0 {
 			Lines.push(Separator.clone());

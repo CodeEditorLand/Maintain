@@ -12,10 +12,7 @@
 
 use std::path::Path;
 
-use super::Channel_Rows;
-use super::Fixture;
-use super::With_Scratch;
-use super::Write_Channel_Rows;
+use super::{Channel_Rows, Fixture, With_Scratch, Write_Channel_Rows};
 
 /// A tampered channel id changes the fixture text.
 pub fn Fn(StorePath:&Path, _SourceRoot:&Path) -> Result<(), String> {

@@ -47,9 +47,9 @@ pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
 		return Ok(Outcome::Struct::Unchanged(Target));
 	}
 
-	Hosted::File::WriteChanged::Fn(&Target.Path, &Normalised).map_err(|Why| {
-		crate::Runtime::Error::Enum::IO(std::io::Error::other(Why))
-	})?;
+	Hosted::File::WriteChanged::Fn(&Target.Path, &Normalised).map_err(
+		|Why| crate::Runtime::Error::Enum::IO(std::io::Error::other(Why)),
+	)?;
 
 	Ok(Outcome::Struct::Changed(Target))
 }

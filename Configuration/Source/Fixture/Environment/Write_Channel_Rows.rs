@@ -8,11 +8,7 @@
 use std::path::Path;
 
 /// Write the channel rows of a scratch store.
-pub fn Fn(
-	Scratch:&Path,
-
-	Rows:&[Store::Channel::Type],
-) -> Result<(), String> {
+pub fn Fn(Scratch:&Path, Rows:&[Store::Channel::Type]) -> Result<(), String> {
 	Store::Channel::Write(Scratch, Rows)
 		.map_err(|Each| format!("poisoned write: {Each}"))?;
 

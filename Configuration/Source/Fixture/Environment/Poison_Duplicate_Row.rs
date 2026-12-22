@@ -12,15 +12,10 @@
 
 use std::path::Path;
 
-use super::Channel_Rows;
-use super::With_Scratch;
+use super::{Channel_Rows, With_Scratch};
 
 /// A duplicate row key is refused by `Store::Channel::Write`.
-pub fn Fn(
-	StorePath:&Path,
-
-	_SourceRoot:&Path,
-) -> Result<(), String> {
+pub fn Fn(StorePath:&Path, _SourceRoot:&Path) -> Result<(), String> {
 	With_Scratch::Fn(StorePath, "duplicate-row", |Scratch| {
 		let mut Rows = Channel_Rows::Fn(Scratch)?;
 

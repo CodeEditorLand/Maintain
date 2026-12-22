@@ -5,20 +5,20 @@
 //! - `Maintain::Mine::Round::Fn(&Store, None, true) -> Result<String, String>`:
 //!   over a seeded store whose checks fail, returns `Err` naming the refusal
 //!   and the first diagnostic (`Rails_Current`) and writes no candidate.
-//! - `Maintain::Mine::Propose::Fn(&Store, &Mined, &Candidates, DryRun)`: proposes
-//!   `motif-registerFoo` once with subject `registerFoo`, status `Proposed` and
-//!   gate `Rest-facts`, writes nothing under `DryRun`, and returns empty when
-//!   the candidate already exists.
+//! - `Maintain::Mine::Propose::Fn(&Store, &Mined, &Candidates, DryRun)`:
+//!   proposes `motif-registerFoo` once with subject `registerFoo`, status
+//!   `Proposed` and gate `Rest-facts`, writes nothing under `DryRun`, and
+//!   returns empty when the candidate already exists.
 //! - `Maintain::Mine::Promote::Fn(&Store, &ID)`: refuses a candidate before
 //!   admission; after `Admit`, writes the claimed `FactKind` row (`Node`
 //!   `CallExpression`, `Arg` `0`) and claims the mined motif.
 //! - `Maintain::Mine::Ignore::Fn(&Store, &Motif, &Why)`: records an `Ignore`
 //!   decision with gate `review` and claims the motif; refuses an absent motif.
-//! - `Maintain::Mine::Triage::Fn(&Store, &Why)`: records and claims every unclaimed
-//!   motif, reporting `ignored=1` then `ignored=0` on a repeat.
-//! - `Maintain::Mine::Split::Fn(&Store, Units, &Dir)` / `Eval(&Dir)`: splits six
-//!   sessions identically into `Train.jsonl` and `Eval.jsonl` (each session on
-//!   one side), refuses `Units == 0`, and evaluates with `chain=ok`.
+//! - `Maintain::Mine::Triage::Fn(&Store, &Why)`: records and claims every
+//!   unclaimed motif, reporting `ignored=1` then `ignored=0` on a repeat.
+//! - `Maintain::Mine::Split::Fn(&Store, Units, &Dir)` / `Eval(&Dir)`: splits
+//!   six sessions identically into `Train.jsonl` and `Eval.jsonl` (each session
+//!   on one side), refuses `Units == 0`, and evaluates with `chain=ok`.
 //! - `MUST NOT` write under a dry run or repeat a proposed motif (mechanism:
 //!   `DryRun` branches and the candidate-id filter).
 //!
@@ -170,7 +170,8 @@ fn proposing_advances_and_is_idempotent() {
 	);
 
 	assert_eq!(
-		Maintain::Mine::Propose::Fn(&Store, &Mined, &[], false).expect("propose"),
+		Maintain::Mine::Propose::Fn(&Store, &Mined, &[], false)
+			.expect("propose"),
 		vec![String::from("motif-registerFoo")]
 	);
 
@@ -257,8 +258,9 @@ fn ignoring_a_motif_records_a_decision_and_claims_it() {
 
 	Seed(&Store);
 
-	let Text = Maintain::Mine::Ignore::Fn(&Store, "registerFoo", "not a fact kind")
-		.expect("ignore");
+	let Text =
+		Maintain::Mine::Ignore::Fn(&Store, "registerFoo", "not a fact kind")
+			.expect("ignore");
 
 	assert!(Text.contains("ignored	decision=Ignore-registerFoo"), "{Text}");
 
@@ -323,7 +325,8 @@ fn triage_ignores_every_unclaimed_motif() {
 
 	assert_eq!(Row.Why, "below declaration frontier");
 
-	let Again = Maintain::Mine::Triage::Fn(&Store, "again").expect("second triage");
+	let Again =
+		Maintain::Mine::Triage::Fn(&Store, "again").expect("second triage");
 
 	assert!(Again.contains("triage\tignored=0"), "{Again}");
 }

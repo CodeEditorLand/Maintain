@@ -14,11 +14,7 @@ use std::path::Path;
 use super::Cosmetic;
 
 /// Appended whitespace (cosmetic: facts must stay equal).
-pub fn Fn(
-	_StorePath:&Path,
-
-	SourceRoot:&Path,
-) -> Result<(), String> {
+pub fn Fn(_StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 	Cosmetic::Fn(SourceRoot, "append-whitespace", |Text| {
 		format!("{Text}\n   \n\t\n")
 	})

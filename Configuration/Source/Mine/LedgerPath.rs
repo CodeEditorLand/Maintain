@@ -9,10 +9,7 @@
 //!
 //! - Does not create the file or its parent; it only names the path.
 
-use std::{
-	path::Path,
-	path::PathBuf,
-};
+use std::path::{Path, PathBuf};
 
 /// The default ledger path a caller may pass (no path is hardcoded here).
 pub fn Fn(Base:&Path) -> PathBuf { Base.join("Ledger.jsonl") }

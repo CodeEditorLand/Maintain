@@ -14,11 +14,7 @@ use std::path::Path;
 use super::Cosmetic;
 
 /// Appended comment line (cosmetic: facts must stay equal).
-pub fn Fn(
-	_StorePath:&Path,
-
-	SourceRoot:&Path,
-) -> Result<(), String> {
+pub fn Fn(_StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 	Cosmetic::Fn(SourceRoot, "append-comment", |Text| {
 		format!("{Text}\n// cosmetic poison: comment only\n")
 	})

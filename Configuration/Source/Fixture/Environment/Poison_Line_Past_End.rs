@@ -8,18 +8,16 @@
 
 use std::path::Path;
 
-use super::Baseline;
-use super::Channel_Rows;
-use super::Resolves;
-use super::With_Scratch;
-use super::Write_Channel_Rows;
+use super::{
+	Baseline,
+	Channel_Rows,
+	Resolves,
+	With_Scratch,
+	Write_Channel_Rows,
+};
 
 /// A line past the end of the module fails provenance.
-pub fn Fn(
-	StorePath:&Path,
-
-	SourceRoot:&Path,
-) -> Result<(), String> {
+pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 	With_Scratch::Fn(StorePath, "line-past-end", |Scratch| {
 		let mut Rows = Channel_Rows::Fn(Scratch)?;
 

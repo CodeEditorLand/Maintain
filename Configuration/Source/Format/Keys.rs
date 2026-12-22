@@ -574,7 +574,8 @@ fn Rewrite_Range(
 		Cursor = Last;
 	}
 
-	Hosted::Text::Splice::Fn(Range, &Edits).unwrap_or_else(|_| Range.to_string())
+	Hosted::Text::Splice::Fn(Range, &Edits)
+		.unwrap_or_else(|_| Range.to_string())
 }
 
 /// Rewrite one container: recursively rewrite each entry, then reorder the

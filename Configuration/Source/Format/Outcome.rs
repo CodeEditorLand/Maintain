@@ -5,8 +5,8 @@
 //! - `Struct`: one file, the pass that read it, whether it rewrote the file,
 //!   and whether it skipped it.
 //! - `Struct::Changed(Target)`, `Struct::Unchanged(Target)` and
-//!   `Struct::Skipped(Target)`: the three outcomes of one pass over one
-//!   target file, so no pass spells the record fields itself.
+//!   `Struct::Skipped(Target)`: the three outcomes of one pass over one target
+//!   file, so no pass spells the record fields itself.
 //! - `MUST` record one outcome per file rather than fold it into a count
 //!   (mechanism: `Path` and `Kind` identify the file and pass).
 //! - Refuses a message, a duration and a count: the fields are `PathBuf`,

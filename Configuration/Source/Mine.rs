@@ -7,8 +7,8 @@
 //!   `LedgerPath` (`Fn`).
 //! - `Round::Fn(<Store>, <Ledger>, <DryRun>) -> Result<String, String>`: walk
 //!   the `Procedure/Assembly` hooks (`begin -> derive -> gate -> measure ->
-//!   apply -> settle -> retire`), run one step per hook, and return the
-//!   printed summary.
+//!   apply -> settle -> retire`), run one step per hook, and return the printed
+//!   summary.
 //! - `MUST NOT` write under `DryRun` (mechanism: the guards in `Round::Fn`).
 //! - `MUST` refuse a gate with error diagnostics before proposing (mechanism:
 //!   the `Refused` flag in `Round::Fn`).
@@ -20,8 +20,8 @@
 //! ## Limits
 //!
 //! - Does not hardcode a ledger path; the caller passes `Ledger` or `None`.
-//! - `Split::Fn` ignores a failure to create `Dir` and refuses only
-//!   `Units == 0`.
+//! - `Split::Fn` ignores a failure to create `Dir` and refuses only `Units ==
+//!   0`.
 //! - Does not skip the remaining hooks after a gate refusal; it prevents
 //!   `apply` and `settle` writes and the round returns `Err`.
 //!

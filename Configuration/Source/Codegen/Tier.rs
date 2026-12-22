@@ -408,8 +408,10 @@ fn Render(Element:&str) -> Type<String> {
 
 	let Aliases_Text = Aliases.join("\n\n");
 
-	let Tier_Text =
-		Hosted::TS::As::Fn(&Hosted::TS::Object_Spaced::Fn(&TierMembers), "const");
+	let Tier_Text = Hosted::TS::As::Fn(
+		&Hosted::TS::Object_Spaced::Fn(&TierMembers),
+		"const",
+	);
 
 	let Rendered = Hosted::Template::Apply::Fn(
 		Template,

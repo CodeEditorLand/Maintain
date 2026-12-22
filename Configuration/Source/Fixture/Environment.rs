@@ -6,8 +6,8 @@
 //!   `Write_Channel_Rows`, `Poison_Tamper_Row`, `Poison_Empty_Channel_ID`,
 //!   `Poison_Digest_Mismatch`, `Poison_Missing_Module`, `Poison_Line_Past_End`,
 //!   `Poison_Test_Path`, `Poison_Duplicate_Row`, `Poison_Truncated_Store`,
-//!   `Extract`, `Poison_Append_Comment`, `Poison_Append_Whitespace`,
-//!   `Cosmetic` (`Fn`) and `Command_Collector` (the OXC visitor struct).
+//!   `Extract`, `Poison_Append_Comment`, `Poison_Append_Whitespace`, `Cosmetic`
+//!   (`Fn`) and `Command_Collector` (the OXC visitor struct).
 //! - `Check(StorePath, SourceRoot) -> Result<(), String>`: runs every
 //!   environment check over the ingested store fixture - baseline determinism
 //!   and provenance, source digests, poison detection on a scratch copy, and

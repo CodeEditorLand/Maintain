@@ -2,13 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<SourceRoot>, <Label>, <Transform>) -> Result<(), String>`: extracts the
-//!   pinned module's command fact rows, applies `Transform` to its text, and
-//!   requires the extracted rows to stay equal.
+//! - `Fn(<SourceRoot>, <Label>, <Transform>) -> Result<(), String>`: extracts
+//!   the pinned module's command fact rows, applies `Transform` to its text,
+//!   and requires the extracted rows to stay equal.
 //!
 //! ## Limits
 //!
-//! - Reads only the pinned `windowActions.ts` module; does not re-run ingestion.
+//! - Reads only the pinned `windowActions.ts` module; does not re-run
+//!   ingestion.
 
 use std::path::Path;
 

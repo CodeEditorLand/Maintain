@@ -2,13 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<StorePath>, <Name>) -> Result<PathBuf, String>`: copies the store into a
-//!   per-poison scratch directory as `Knowledge.redb` and returns the copy path.
+//! - `Fn(<StorePath>, <Name>) -> Result<PathBuf, String>`: copies the store
+//!   into a per-poison scratch directory as `Knowledge.redb` and returns the
+//!   copy path.
 //!
 //! ## Limits
 //!
 //! - Does not remove the scratch directory; `With_Scratch` cleans it up.
-//! - Removes any pre-existing directory with the same process id, name and serial.
+//! - Removes any pre-existing directory with the same process id, name and
+//!   serial.
 
 use std::path::{Path, PathBuf};
 

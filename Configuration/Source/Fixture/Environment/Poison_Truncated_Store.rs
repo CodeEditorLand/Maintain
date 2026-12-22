@@ -13,16 +13,10 @@
 
 use std::path::Path;
 
-use super::Baseline;
-use super::Fixture;
-use super::With_Scratch;
+use super::{Baseline, Fixture, With_Scratch};
 
 /// A truncated store is detected when the environment cannot read it.
-pub fn Fn(
-	StorePath:&Path,
-
-	SourceRoot:&Path,
-) -> Result<(), String> {
+pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 	With_Scratch::Fn(StorePath, "truncated-store", |Scratch| {
 		let Before = Fixture(StorePath);
 

@@ -125,12 +125,13 @@ pub(super) fn Configure_Tauri(
 /// hosts embed `Target/frontend`, so the localhost plugin and the asset
 /// protocol read the same map. The directory is a private copy of the Astro
 /// output (`../Sky/Target` minus `Static`) plus the Rest tree's
-/// `Static/Application/{vs,extensions,extensions.manifest.json,node_modules.asar,product.json}`,
-/// `Static/{node_modules,node_modules.asar,extensions,extensions.manifest.json}`
-/// and the Worker runtime, copied as real files. Runs inside the Mountain
-/// build script before compile, so `Target/frontend` exists before Mountain
-/// compiles; a concurrent Sky rebuild (Astro wipes `../Sky/Target`) cannot
-/// remove the files `tauri-codegen` embeds during the compile.
+/// `Static/Application/{vs,extensions,extensions.manifest.json,node_modules.
+/// asar,product.json}`, `Static/{node_modules,node_modules.asar,extensions,
+/// extensions.manifest.json}` and the Worker runtime, copied as real files.
+/// Runs inside the Mountain build script before compile, so `Target/frontend`
+/// exists before Mountain compiles; a concurrent Sky rebuild (Astro wipes
+/// `../Sky/Target`) cannot remove the files `tauri-codegen` embeds during the
+/// compile.
 ///
 /// # Errors
 ///

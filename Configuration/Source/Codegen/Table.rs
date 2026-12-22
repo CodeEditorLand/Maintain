@@ -53,8 +53,10 @@ pub fn Render(Source:&str, Rows:&[(String, String)], Tail:&str) -> String {
 		})
 		.collect();
 
-	let Table_Text =
-		Hosted::TS::Const_Satisfies::Fn(&Hosted::TS::Object_Spaced::Fn(&Members), Tail);
+	let Table_Text = Hosted::TS::Const_Satisfies::Fn(
+		&Hosted::TS::Object_Spaced::Fn(&Members),
+		Tail,
+	);
 
 	let Rendered = Hosted::Template::Apply::Fn(
 		Template,

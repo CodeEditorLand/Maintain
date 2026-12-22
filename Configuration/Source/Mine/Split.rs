@@ -5,8 +5,8 @@
 //! - `Fn(<Store>, <Units>, <Dir>) -> Result<String, String>`: split sessions
 //!   deterministically into `Train.jsonl` and `Eval.jsonl` by the first digest
 //!   byte modulo `Units`.
-//! - `MUST` split by digest, never by hand (mechanism: the
-//!   `Digest_Of(&ID)[..2] % Units` check).
+//! - `MUST` split by digest, never by hand (mechanism: the `Digest_Of(&ID)[..2]
+//!   % Units` check).
 //! - Refuses `Units == 0` and a session export or write failure as `Err`
 //!   (mechanism: `Result`).
 //!

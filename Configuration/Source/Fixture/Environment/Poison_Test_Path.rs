@@ -12,10 +12,7 @@
 
 use std::path::Path;
 
-use super::Channel_Rows;
-use super::No_Test_Fixtures;
-use super::With_Scratch;
-use super::Write_Channel_Rows;
+use super::{Channel_Rows, No_Test_Fixtures, With_Scratch, Write_Channel_Rows};
 
 /// A row whose module is a test path is detected by `No_Test_Fixtures`.
 pub fn Fn(StorePath:&Path, _SourceRoot:&Path) -> Result<(), String> {

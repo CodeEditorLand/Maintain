@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<StorePath>, <SourceRoot>) -> Result<(), String>`: empties the first
-//!   channel row's id in a scratch copy and requires `Store::Channel::Write`
-//!   to refuse it.
+//!   channel row's id in a scratch copy and requires `Store::Channel::Write` to
+//!   refuse it.
 //!
 //! ## Limits
 //!
@@ -12,15 +12,10 @@
 
 use std::path::Path;
 
-use super::Channel_Rows;
-use super::With_Scratch;
+use super::{Channel_Rows, With_Scratch};
 
 /// An empty channel id is refused by `Store::Channel::Write`.
-pub fn Fn(
-	StorePath:&Path,
-
-	_SourceRoot:&Path,
-) -> Result<(), String> {
+pub fn Fn(StorePath:&Path, _SourceRoot:&Path) -> Result<(), String> {
 	With_Scratch::Fn(StorePath, "empty-channel-id", |Scratch| {
 		let mut Rows = Channel_Rows::Fn(Scratch)?;
 

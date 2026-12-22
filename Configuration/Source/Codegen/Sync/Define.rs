@@ -84,12 +84,18 @@ fn Render(Rows:&[Row::Struct]) -> Type<String> {
 					"Define",
 					&Hosted::TS::Quote::Fn(&Each.Define),
 				),
-				Hosted::TS::Property::Fn("Env", &Hosted::TS::Quote::Fn(&Each.Env)),
+				Hosted::TS::Property::Fn(
+					"Env",
+					&Hosted::TS::Quote::Fn(&Each.Env),
+				),
 				Hosted::TS::Property::Fn(
 					"Default",
 					&Hosted::TS::Quote::Fn(&Each.Default),
 				),
-				Hosted::TS::Property::Fn("Kind", &Hosted::TS::Quote::Fn(&Each.Kind)),
+				Hosted::TS::Property::Fn(
+					"Kind",
+					&Hosted::TS::Quote::Fn(&Each.Kind),
+				),
 			])
 		})
 		.collect();

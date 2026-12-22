@@ -27,12 +27,18 @@ use crate::Runtime::Error::Result::Type;
 ///
 /// Returns `Enum::Manifest` when the source cannot be read or parsed, the table
 /// is empty, or the rendered TypeScript does not parse.
-pub fn Fn(LandRoot:&Path, Request:super::Request<'_>) -> Type<super::super::Artefact> {
-	let Events = super::Rows::Fn(LandRoot, Request.Source, Request.Macro, Request.Kind)?;
+pub fn Fn(
+	LandRoot:&Path,
+	Request:super::Request<'_>,
+) -> Type<super::super::Artefact> {
+	let Events =
+		super::Rows::Fn(LandRoot, Request.Source, Request.Macro, Request.Kind)?;
 
 	let mut Pairs:Vec<(String, String)> = Events
 		.iter()
-		.map(|Each| (super::Name::Fn(&Each.Variant, Request.Aliases), Each.Wire.clone()))
+		.map(|Each| {
+			(super::Name::Fn(&Each.Variant, Request.Aliases), Each.Wire.clone())
+		})
 		.collect();
 
 	Pairs.sort_by(|Left, Right| {
@@ -41,7 +47,11 @@ pub fn Fn(LandRoot:&Path, Request:super::Request<'_>) -> Type<super::super::Arte
 
 	let Rendered = super::super::super::Table::Validate(
 		Request.Tag,
-		&super::super::super::Table::Render(Request.Source, &Pairs, Request.Tail),
+		&super::super::super::Table::Render(
+			Request.Source,
+			&Pairs,
+			Request.Tail,
+		),
 	)?;
 
 	Ok(super::super::Artefact {

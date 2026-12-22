@@ -7,7 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - Extracts command ids and their 1-based lines only; other facts are ignored.
+//! - Extracts command ids and their 1-based lines only; other facts are
+//!   ignored.
 
 use bbtree::unsync::BBTreeMap;
 use oxc_allocator::Allocator;

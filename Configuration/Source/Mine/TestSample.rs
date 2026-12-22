@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Sample>) -> bool`: true when the sample path is a test path
-//!   (`/test/` anywhere or a leading `test/`).
+//! - `Fn(<Sample>) -> bool`: true when the sample path is a test path (`/test/`
+//!   anywhere or a leading `test/`).
 //! - `MUST` match only the two test path shapes (mechanism: `contains`/
 //!   `starts_with`).
 //!

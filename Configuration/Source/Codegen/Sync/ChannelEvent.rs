@@ -189,8 +189,12 @@ pub struct Row {
 pub fn Rows(LandRoot:&Path, Emitted:&[ChannelRow::Struct]) -> Type<Vec<Row>> {
 	let Events = super::SkyEvent::Spelled(LandRoot)?;
 
-	let Channels =
-		super::Mirror::Rows::Fn(LandRoot, ChannelSource, ChannelMacro, "channel")?;
+	let Channels = super::Mirror::Rows::Fn(
+		LandRoot,
+		ChannelSource,
+		ChannelMacro,
+		"channel",
+	)?;
 
 	let At = LandRoot.join(ChannelSource);
 
@@ -309,10 +313,12 @@ fn Render(Rows:&[Row]) -> Type<String> {
 				.map(|Each| {
 					Hosted::TS::Property::Fn(
 						&Each.Event,
-						&Hosted::TS::InlineObject::Fn(&[Hosted::TS::Property::Fn(
-							"Channel",
-							&Hosted::TS::Quote::Fn(&Each.Wire),
-						)]),
+						&Hosted::TS::InlineObject::Fn(&[
+							Hosted::TS::Property::Fn(
+								"Channel",
+								&Hosted::TS::Quote::Fn(&Each.Wire),
+							),
+						]),
 					)
 				})
 				.collect();

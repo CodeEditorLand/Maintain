@@ -20,10 +20,7 @@ use std::path::Path;
 
 use crate::{
 	Derive::Channel::Project::Event,
-	Runtime::Error::{
-		Enum,
-		Result::Type,
-	},
+	Runtime::Error::{Enum, Result::Type},
 };
 
 /// Read one macro table and refuse an empty result naming the source.

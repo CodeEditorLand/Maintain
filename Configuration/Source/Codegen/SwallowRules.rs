@@ -52,8 +52,14 @@ pub fn Render(Providers:&[Store::Provider::Type]) -> String {
 		.into_iter()
 		.map(|(Pattern, Action, Redirect)| {
 			Hosted::TS::InlineObject::Fn(&[
-				Hosted::TS::Property::Fn("pattern", &Hosted::TS::Quote::Fn(&Pattern)),
-				Hosted::TS::Property::Fn("action", &Hosted::TS::Quote::Fn(&Action)),
+				Hosted::TS::Property::Fn(
+					"pattern",
+					&Hosted::TS::Quote::Fn(&Pattern),
+				),
+				Hosted::TS::Property::Fn(
+					"action",
+					&Hosted::TS::Quote::Fn(&Action),
+				),
 				Hosted::TS::Property::Fn(
 					"redirectTo",
 					&Hosted::TS::Quote::Fn(&Redirect),

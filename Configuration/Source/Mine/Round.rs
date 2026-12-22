@@ -19,10 +19,7 @@
 //!   `apply` and `settle` writes and the round returns `Err`.
 //! - Requires the machine to end in `Retired`.
 
-use std::{
-	io::Write as _,
-	path::Path,
-};
+use std::{io::Write as _, path::Path};
 
 /// One miner round. Returns the printed summary; `--DryRun` writes nothing.
 ///
@@ -169,7 +166,8 @@ pub fn Fn(
 				if Refused.is_some() {
 					Out.Line("apply\tskipped (gate refused)");
 				} else {
-					Proposed = super::Propose::Fn(Store, &Mined, &Candidates, DryRun)?;
+					Proposed =
+						super::Propose::Fn(Store, &Mined, &Candidates, DryRun)?;
 
 					Out.Line(&format!(
 						"apply\tproposed={} {}",
