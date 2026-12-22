@@ -49,14 +49,14 @@ pub fn Render(Source:&str, Rows:&[(String, String)], Tail:&str) -> String {
 	let Members:Vec<String> = Rows
 		.iter()
 		.map(|(Name, Value)| {
-			Hosted::TS::Property(Name, &Hosted::TS::Quote(Value))
+			Hosted::TS::Property::Fn(Name, &Hosted::TS::Quote::Fn(Value))
 		})
 		.collect();
 
 	let Table_Text =
-		Hosted::TS::Const_Satisfies(&Hosted::TS::Object_Spaced(&Members), Tail);
+		Hosted::TS::Const_Satisfies::Fn(&Hosted::TS::Object_Spaced::Fn(&Members), Tail);
 
-	let Rendered = Hosted::Template::Apply(
+	let Rendered = Hosted::Template::Apply::Fn(
 		Template,
 		&[("__SOURCE__", Source), ("__TABLE__", &Table_Text)],
 	);
@@ -125,6 +125,6 @@ pub fn Differs(At:&Path, Bytes:&[u8], Producer:&str) -> Type<bool> {
 pub fn Write(At:&Path, Content:&str, Producer:&str) -> Type<bool> {
 	let Final = super::Eliminated::Fn(At, Content, Producer)?;
 
-	Hosted::File::Write_Changed(At, &Final)
+	Hosted::File::WriteChanged::Fn(At, &Final)
 		.map_err(|Why| Enum::IO(std::io::Error::other(Why)))
 }

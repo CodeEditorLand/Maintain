@@ -228,11 +228,11 @@ fn Render(Identity:&Struct) -> Type<String> {
 	let mut Push = |Comment:&str, Name:&str, Value:&str| {
 		Blocks.push(format!(
 			"{}\n\n{}",
-			Hosted::TS::Doc(Comment),
-			Hosted::TS::Export(&Hosted::TS::Const(
+			Hosted::TS::Doc::Fn(Comment),
+			Hosted::TS::Export::Fn(&Hosted::TS::Const::Fn(
 				Name,
 				Some("string"),
-				&Hosted::TS::Quote(Value),
+				&Hosted::TS::Quote::Fn(Value),
 			)),
 		));
 	};
@@ -328,28 +328,28 @@ fn Render(Identity:&Struct) -> Type<String> {
 	if let Some(Gallery) = &Identity.ExtensionsGallery {
 		Blocks.push(format!(
 			"{}\n\n{}",
-			Hosted::TS::Doc("Extension gallery configuration"),
-			Hosted::TS::Export(&Hosted::TS::Const(
+			Hosted::TS::Doc::Fn("Extension gallery configuration"),
+			Hosted::TS::Export::Fn(&Hosted::TS::Const::Fn(
 				"ProductExtensionsGallery",
 				None,
-				&Hosted::TS::As(&Pretty(Gallery)?, "const"),
+				&Hosted::TS::As::Fn(&Pretty(Gallery)?, "const"),
 			)),
 		));
 	}
 
 	Blocks.push(format!(
 		"{}\n\n{}",
-		Hosted::TS::Doc("Complete product configuration object"),
-		Hosted::TS::Export(&Hosted::TS::Const(
+		Hosted::TS::Doc::Fn("Complete product configuration object"),
+		Hosted::TS::Export::Fn(&Hosted::TS::Const::Fn(
 			"ProductConfiguration",
 			None,
-			&Hosted::TS::As(&Pretty(&Identity.Configuration)?, "const"),
+			&Hosted::TS::As::Fn(&Pretty(&Identity.Configuration)?, "const"),
 		)),
 	));
 
 	let Constants_Text = Blocks.join("\n\n");
 
-	let Rendered = Hosted::Template::Apply(
+	let Rendered = Hosted::Template::Apply::Fn(
 		Template,
 		&[("__CONSTANTS__", &Constants_Text)],
 	);
@@ -375,6 +375,6 @@ fn Write(At:&Path, Content:&str) -> Type<bool> {
 
 /// Copy one file, and report whether it changed.
 fn Copy(From:&Path, To:&Path) -> Type<bool> {
-	Hosted::File::Write_Changed_Bytes(To, &fs::read(From)?)
+	Hosted::File::WriteChangedBytes::Fn(To, &fs::read(From)?)
 		.map_err(|Why| Enum::IO(std::io::Error::other(Why)))
 }

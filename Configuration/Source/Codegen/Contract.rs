@@ -262,7 +262,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 			])?;
 
 			for Each in &Places {
-				Hosted::File::Write_Changed(Each, &Projection)
+				Hosted::File::WriteChanged::Fn(Each, &Projection)
 					.map_err(|Why| Enum::IO(std::io::Error::other(Why)))?;
 			}
 

@@ -51,21 +51,21 @@ pub fn Render(Providers:&[Store::Provider::Type]) -> String {
 	let Rules:Vec<String> = Store::Provider::Swallow_Rules(Providers)
 		.into_iter()
 		.map(|(Pattern, Action, Redirect)| {
-			Hosted::TS::InlineObject(&[
-				Hosted::TS::Property("pattern", &Hosted::TS::Quote(&Pattern)),
-				Hosted::TS::Property("action", &Hosted::TS::Quote(&Action)),
-				Hosted::TS::Property(
+			Hosted::TS::InlineObject::Fn(&[
+				Hosted::TS::Property::Fn("pattern", &Hosted::TS::Quote::Fn(&Pattern)),
+				Hosted::TS::Property::Fn("action", &Hosted::TS::Quote::Fn(&Action)),
+				Hosted::TS::Property::Fn(
 					"redirectTo",
-					&Hosted::TS::Quote(&Redirect),
+					&Hosted::TS::Quote::Fn(&Redirect),
 				),
 			])
 		})
 		.collect();
 
-	let Rules_Text = Hosted::TS::Array(&Rules);
+	let Rules_Text = Hosted::TS::Array::Fn(&Rules);
 
 	let Rendered =
-		Hosted::Template::Apply(Template, &[("__RULES__", &Rules_Text)]);
+		Hosted::Template::Apply::Fn(Template, &[("__RULES__", &Rules_Text)]);
 
 	Rendered
 }

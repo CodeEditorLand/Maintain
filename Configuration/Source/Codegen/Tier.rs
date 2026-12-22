@@ -377,12 +377,12 @@ fn Render(Element:&str) -> Type<String> {
 			let Values:Vec<String> = Each
 				.Values
 				.iter()
-				.map(|Value| Hosted::TS::Quote(Value))
+				.map(|Value| Hosted::TS::Quote::Fn(Value))
 				.collect();
 
-			Hosted::TS::Export(&Hosted::TS::TypeAlias(
+			Hosted::TS::Export::Fn(&Hosted::TS::TypeAlias::Fn(
 				&format!("Tier{}Value", Each.Name),
-				&Hosted::TS::Union(&Values),
+				&Hosted::TS::Union::Fn(&Values),
 			))
 		})
 		.collect();
@@ -390,16 +390,16 @@ fn Render(Element:&str) -> Type<String> {
 	let TierMembers:Vec<String> = Capabilities
 		.iter()
 		.map(|Each| {
-			Hosted::TS::Property(
+			Hosted::TS::Property::Fn(
 				Each.Name,
-				&Hosted::TS::Invoke_Function(
-					&Hosted::TS::Generic(
+				&Hosted::TS::Invoke_Function::Fn(
+					&Hosted::TS::Generic::Fn(
 						"Pick",
 						&[format!("Tier{}Value", Each.Name)],
 					),
-					&Hosted::TS::Args(&[
-						Hosted::TS::Quote(Each.Name),
-						Hosted::TS::Quote(Each.Default),
+					&Hosted::TS::Args::Fn(&[
+						Hosted::TS::Quote::Fn(Each.Name),
+						Hosted::TS::Quote::Fn(Each.Default),
 					]),
 				),
 			)
@@ -409,9 +409,9 @@ fn Render(Element:&str) -> Type<String> {
 	let Aliases_Text = Aliases.join("\n\n");
 
 	let Tier_Text =
-		Hosted::TS::As(&Hosted::TS::Object_Spaced(&TierMembers), "const");
+		Hosted::TS::As::Fn(&Hosted::TS::Object_Spaced::Fn(&TierMembers), "const");
 
-	let Rendered = Hosted::Template::Apply(
+	let Rendered = Hosted::Template::Apply::Fn(
 		Template,
 		&[("__ALIASES__", &Aliases_Text), ("__TIER__", &Tier_Text)],
 	);
