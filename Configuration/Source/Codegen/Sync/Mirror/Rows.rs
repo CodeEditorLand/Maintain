@@ -1,0 +1,60 @@
+//! # Codegen::Sync::Mirror::Rows: read one macro table
+//!
+//! ## Contract
+//!
+//! - `Fn(<LandRoot>, <Source>, <Macro>, <Kind>) -> Type<Vec<Event::Struct>>`:
+//!   reads the macro table through `Derive::Channel::Extract::Fn` and refuses
+//!   an empty table naming the source.
+//! - Refuses an unreadable or unparsable source, or an empty table, as
+//!   `Enum::Manifest` (mechanism: `Result`).
+//! - `MUST` read the table through the syntax-aware extractor, never a regex
+//!   over the file text (mechanism: the one `Derive::Channel::Extract::Fn`
+//!   call).
+//!
+//! ## Limits
+//!
+//! - Handles only a `Variant => "wire",` macro table.
+//! - Does not validate wire uniqueness.
+
+use std::path::Path;
+
+use crate::{
+	Derive::Channel::Project::Event,
+	Runtime::Error::{
+		Enum,
+		Result::Type,
+	},
+};
+
+/// Read one macro table and refuse an empty result naming the source.
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` when the source cannot be read or parsed or the
+/// table is empty.
+pub fn Fn(
+	LandRoot:&Path,
+
+	Source:&str,
+
+	Macro:&str,
+
+	Kind:&str,
+) -> Type<Vec<Event::Struct>> {
+	let At = LandRoot.join(Source);
+
+	let Text = super::super::Read::Fn(&At)?;
+
+	let Events = crate::Derive::Channel::Extract::Fn(&Text, Source, Macro)
+		.map_err(|Each| Enum::Manifest(Each.join("; ")))?;
+
+	if Events.is_empty() {
+		return Err(Enum::Manifest(format!(
+			"{}: no {} rows found",
+			At.display(),
+			Kind
+		)));
+	}
+
+	Ok(Events)
+}
