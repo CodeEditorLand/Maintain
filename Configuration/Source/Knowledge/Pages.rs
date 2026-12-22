@@ -213,9 +213,9 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 		Environment.push(("Increment", Increment.as_str()));
 	}
 
-	// The Astro config consumes the already-resolved `__INCREMENT__` value;
-	// the shape decision stays in the Rust provider.
-	let Final = {
+	// The Astro config consumes the already-resolved provider values; the
+	// derivations stay in the Rust provider.
+	let (Final, Dev, Track) = {
 		let mut Env:std::collections::HashMap<String, String> =
 			std::env::vars().collect();
 
@@ -223,10 +223,28 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 			Env.insert("Increment".to_string(), Increment.clone());
 		}
 
-		Common::Build::Increment::Resolve(&Env)
+		(
+			Common::Build::Increment::Resolve(&Env),
+
+			Common::Build::Dev::Resolve(&Env),
+
+			Common::Build::Dev::Track(&Env),
+		)
 	};
 
 	Environment.push(("__INCREMENT__", Final.as_str()));
+
+	Environment.push(("__DEV__", match Dev {
+		true => "true",
+
+		false => "false",
+	}));
+
+	Environment.push(("__TRACK_DISPOSABLES__", match Track {
+		true => "true",
+
+		false => "false",
+	}));
 
 	for (Key, Value) in &RouteEnv {
 		Environment.push((Key, Value.as_str()));

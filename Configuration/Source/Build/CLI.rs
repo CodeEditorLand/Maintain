@@ -1379,11 +1379,11 @@ pub(crate) fn Execute(
 		}
 	}
 
-	// Resolve the canonical `__INCREMENT__` once for the whole build
-	// environment: the raw digest travels as `Increment` and the provider's
-	// final value travels as `__INCREMENT__` to every child (turbo, Sky,
-	// Cocoon, Tauri).
-	let Increment = {
+	// Resolve the provider-owned globals once for the whole build environment:
+	// the raw digest travels as `Increment`; the final `__INCREMENT__`,
+	// `__DEV__` and `__TRACK_DISPOSABLES__` values travel to every child
+	// (turbo, Sky, Cocoon, Tauri).
+	let (Increment, Dev, Track) = {
 		let mut Env:std::collections::HashMap<String, String> =
 			std::env::vars().collect();
 
@@ -1393,10 +1393,20 @@ pub(crate) fn Execute(
 				.map(|(Key, Value)| (Key.clone(), Value.clone())),
 		);
 
-		Common::Build::Increment::Resolve(&Env)
+		(
+			Common::Build::Increment::Resolve(&Env),
+
+			Common::Build::Dev::Resolve(&Env),
+
+			Common::Build::Dev::Track(&Env),
+		)
 	};
 
 	EnvironmentVariables.insert(String::from("__INCREMENT__"), Increment);
+
+	EnvironmentVariables.insert(String::from("__DEV__"), Dev.to_string());
+
+	EnvironmentVariables.insert(String::from("__TRACK_DISPOSABLES__"), Track.to_string());
 
 	// The Tauri `beforeBuildCommand` runs turbo's `prepublishOnly` for Sky
 	// only; Cocoon is not a Sky dependency, so its bootstrap bundle must be
