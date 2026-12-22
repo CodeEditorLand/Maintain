@@ -7,4 +7,4 @@
 //   - Cocoon's extension host init data
 //
 
-__CONSTANTS__
+__CONSTANTS__;

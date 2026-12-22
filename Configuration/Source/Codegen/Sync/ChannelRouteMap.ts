@@ -8,6 +8,8 @@ export const ChannelRouteTier: Readonly<Record<string, string>> = __TIER__;
 
 export const ChannelRouteSwallow: readonly (readonly [
 	string,
+
 	string,
+
 	string,
 ])[] = __SWALLOW__;

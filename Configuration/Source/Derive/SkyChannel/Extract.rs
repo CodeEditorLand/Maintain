@@ -11,8 +11,8 @@
 //!   `SkyEvent::Enum::<Variant>.AsStr()` path resolved through `Events`
 //!   (optionally wrapped in `.to_string()`/`.to_owned()`), a local `let`
 //!   binding to one of those, or a `format!` whose template starts with
-//!   `sky://` and whose literal prefix before the first `{` matches one or
-//!   more `Events` wires (each matching wire is recorded), in source order.
+//!   `sky://` and whose literal prefix before the first `{` matches one or more
+//!   `Events` wires (each matching wire is recorded), in source order.
 //! - `TypeScript(Text:&str, Path:&str, Events:&[Event::Struct]) ->
 //!   Result<Vec<Listen::Struct>, Vec<String>>`: parses one TypeScript module
 //!   and returns every `listen`/`Register` call with a `sky://` string literal
@@ -326,8 +326,7 @@ impl RustCollector<'_> {
 		};
 
 		for Wire in self.Expand(&Target) {
-			self.Found
-				.push(Emit::Struct { File:self.File.clone(), Name:Wire });
+			self.Found.push(Emit::Struct { File:self.File.clone(), Name:Wire });
 		}
 	}
 
@@ -432,7 +431,8 @@ impl RustCollector<'_> {
 			)
 			.ok()?;
 
-		let Template = Arguments.first().and_then(crate::Derive::Table::Str::Fn)?;
+		let Template =
+			Arguments.first().and_then(crate::Derive::Table::Str::Fn)?;
 
 		if !Template.starts_with("sky://") {
 			return None;

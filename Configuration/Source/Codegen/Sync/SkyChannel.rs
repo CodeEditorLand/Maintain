@@ -8,10 +8,10 @@
 //!   `SendUserInterfaceRequest` helper scan (`RequestEmits`), scan the Sky
 //!   TypeScript uses through `Derive::SkyChannel::Extract::TypeScript`, join
 //!   them with `Derive::SkyChannel::Extract::Join`, and render
-//!   `SkyChannels.ts`. `Extract::Rust` expands a `format!("sky://...")`
-//!   literal prefix (directly or through a local binding) to every table wire
-//!   that starts with it, and reads `SendNotification::Fn`/`RelayToSky::Fn`
-//!   channel arguments.
+//!   `SkyChannels.ts`. `Extract::Rust` expands a `format!("sky://...")` literal
+//!   prefix (directly or through a local binding) to every table wire that
+//!   starts with it, and reads `SendNotification::Fn`/`RelayToSky::Fn` channel
+//!   arguments.
 //! - `Warn(Found:&[Channel::Struct])`: print every channel with an emitter and
 //!   no listener, or a listener and no emitter, without dropping it.
 //! - `MUST` every channel name come from parsed syntax or the event table,
@@ -32,9 +32,9 @@
 //!   only when it is a literal, a `SkyEvent::Enum::<Variant>.AsStr()` path or a
 //!   local `let` binding to one of those; a parameter passed through another
 //!   wrapper is invisible.
-//! - A dynamically formatted channel is recorded against every `SkyEvent`
-//!   wire sharing its literal prefix, not the one suffix the runtime picks, so
-//!   a prefix can over-approximate the concrete channel.
+//! - A dynamically formatted channel is recorded against every `SkyEvent` wire
+//!   sharing its literal prefix, not the one suffix the runtime picks, so a
+//!   prefix can over-approximate the concrete channel.
 //! - Does not validate the TypeScript beyond `Codegen::Table::Validate`.
 //!
 //! Because: both sides of a channel are derived from their own syntax, so the
