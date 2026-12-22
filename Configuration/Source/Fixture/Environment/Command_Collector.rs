@@ -1,4 +1,4 @@
-//! # Maintain::Fixture::Environment::Command_Collector: collects command ids and their lines from one parsed module
+//! # LibraryMaintain::Fixture::Environment::Command_Collector: collects command ids and their lines from one parsed module
 //!
 //! ## Contract
 //!

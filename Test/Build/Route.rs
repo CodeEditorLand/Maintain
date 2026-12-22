@@ -1,4 +1,4 @@
-//! # Maintain::Test::Build::Route: profiles and overlays mapped onto the single Route record
+//! # LibraryMaintain::Test::Build::Route: profiles and overlays mapped onto the single Route record
 //!
 //! ## Contract
 //!
@@ -59,7 +59,7 @@
 
 use std::path::{Path, PathBuf};
 
-use Maintain::Build::Route::{
+use LibraryMaintain::Build::Route::{
 	All_Overlays,
 	All_Profiles,
 	Env_Pairs,

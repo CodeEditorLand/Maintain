@@ -1,4 +1,4 @@
-//! # Maintain::Assembly: the Maintain Element's Composite assembly
+//! # LibraryMaintain::Assembly: the Maintain Element's Composite assembly
 //!
 //! ## Contract
 //!

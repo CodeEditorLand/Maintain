@@ -33,6 +33,7 @@ targets = [
 workspace = true
 
 [lib]
+name = "LibraryMaintain"
 path = "Configuration/Source/Library.rs"
 
 [[bin]]

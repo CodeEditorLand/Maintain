@@ -1,4 +1,4 @@
-//! # Maintain::Fixture::Environment::Cosmetic: apply one cosmetic transform and compare extracted facts
+//! # LibraryMaintain::Fixture::Environment::Cosmetic: apply one cosmetic transform and compare extracted facts
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Maintain::Test::Identity::Derivation: the vectors another language must agree with
+//! # LibraryMaintain::Test::Identity::Derivation: the vectors another language must agree with
 //!
 //! ## Contract
 //!

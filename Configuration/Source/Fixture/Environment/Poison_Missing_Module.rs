@@ -1,4 +1,4 @@
-//! # Maintain::Fixture::Environment::Poison_Missing_Module: a missing module fails provenance
+//! # LibraryMaintain::Fixture::Environment::Poison_Missing_Module: a missing module fails provenance
 //!
 //! ## Contract
 //!

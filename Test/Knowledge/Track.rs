@@ -1,4 +1,4 @@
-//! # Maintain::Test::Knowledge::Track: the dispatcher read as data
+//! # LibraryMaintain::Test::Knowledge::Track: the dispatcher read as data
 //!
 //! ## Contract
 //!
@@ -39,7 +39,7 @@
 
 use std::path::PathBuf;
 
-use Maintain::Derive::Track::{Extract, Project::Predicate};
+use LibraryMaintain::Derive::Track::{Extract, Project::Predicate};
 
 /// Read the real dispatcher and assert what it states.
 #[test]

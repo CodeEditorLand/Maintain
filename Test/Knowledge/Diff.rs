@@ -1,4 +1,4 @@
-//! # Maintain::Test::Knowledge::Diff: the four backends upstream already selects between
+//! # LibraryMaintain::Test::Knowledge::Diff: the four backends upstream already selects between
 //!
 //! ## Contract
 //!
@@ -37,7 +37,7 @@
 
 use std::path::PathBuf;
 
-use Maintain::Derive::Diff::Extract;
+use LibraryMaintain::Derive::Diff::Extract;
 
 /// The factory exposes exactly these four selectors.
 #[test]

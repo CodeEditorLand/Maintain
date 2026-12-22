@@ -1,4 +1,4 @@
-//! # Maintain::Test::Knowledge::Channel: the wire name the emitter and the listener share
+//! # LibraryMaintain::Test::Knowledge::Channel: the wire name the emitter and the listener share
 //!
 //! ## Contract
 //!
@@ -42,7 +42,7 @@
 
 use std::path::PathBuf;
 
-use Maintain::Derive::Channel::Extract;
+use LibraryMaintain::Derive::Channel::Extract;
 
 /// Assert the event table yields the input-box wire name, call site and joined
 /// route.

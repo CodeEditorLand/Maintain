@@ -64,153 +64,198 @@ tree - and the tree itself is the schema."_
 
 ## Overview 📋
 
-**Maintain** is the single Rust entry point for **Land** maintenance: the
-dependency policy, the repositories, the manifests, the dependency update,
+**Maintain** is the single Rust entry point for **Land** maintenance. It owns
+the dependency policy, the repositories, the manifests, the dependency update,
 format, codegen, documentation, template, derivation, script, release,
 integration, inventory, test, transfer, debug, build, run, knowledge and
 eliminate passes.
 
-**Plane / Owner** - Maintain is the **Maintenance** plane, owner `Maintain`: it
-acts on product repositories, manifests and maintenance outputs, never reads
-`Research/Keys` or Water/Route ledgers, and carries no driver/Water dependency.
-`Maintain::Boundary::Check` (reported as the `MaintainBoundary` gate) enforces
-the boundary and `Test/Boundary.rs` pins it.
+Maintain keeps the **Land** monorepo healthy. It reads the policy, plans
+dependency updates, repairs repositories and formats the tree.
+
+It also renders the Element indexes, builds the documentation, plans releases
+and guards the shared models. Every Element and the editor build from the tree
+it keeps consistent.
+
+**Plane / Owner** - Maintain is the **Maintenance** plane, owner `Maintain`. It
+acts on product repositories, manifests and maintenance outputs. It never reads
+`Research/Keys` or Water/Route ledgers, and it carries no driver/Water
+dependency. `Maintain::Boundary::Check` (reported as the `MaintainBoundary`
+gate) enforces the boundary, and `Test/Boundary.rs` pins it.
 
 The source tree is **atomic**: one independent definition per file, addressed by
-`Configuration/Source/<Context>/<Operation>/<Relation...>/Subject.rs`, with the
-kind named by the export (`Fn`, `Struct`, `Enum`, `Const`, `Trait`, `Type`).
-`Configuration/Source/Library.rs` is a schema index - it declares its children
-and re-exports nothing - so a caller names the leaf (`Policy::Defaults::Fn`,
-`Census::Fn`) and the path grammar and the `//!` module docs are the
-architecture.
+`Configuration/Source/<Context>/<Operation>/<Relation...>/Subject.rs`. The kind
+is named by the export (`Fn`, `Struct`, `Enum`, `Const`, `Trait`, `Type`).
+`Configuration/Source/Library.rs` is a schema index: it declares its children
+and re-exports nothing, so a caller names the leaf (`Policy::Defaults::Fn`,
+`Census::Fn`). The path grammar and the `//!` module docs are the architecture.
 
-Every command, long flag and value-enum spelling is **PascalCase**, and one clap
-`Enum` (`CLI::Verb`) is matched exhaustively by one dispatcher (`CLI::Run::Fn`):
-a verb cannot be added to the parser and forgotten.
+Every command, long flag and value-enum spelling is **PascalCase**. One clap
+`Enum` (`CLI::Verb`) is matched exhaustively by one dispatcher (`CLI::Run::Fn`),
+so a verb cannot be added to the parser and forgotten.
 
 **Maintain is engineered to:**
 
-1. **Own the Policy** - Read the compiled policy once, list the manifests it
-   lets the pass see, and drive the update plan from it (`Policy`, `Update`).
-2. **Keep the Tree** - Inspect and repair the git repositories, format every
-   language pass, copy trees, and run the cargo test/check wrapper
-   (`Repository`, `Format`, `Transfer`, `Test`).
-3. **Generate and Render** - Run the code generators, render every Element's
-   exported template into its Markdown index, build or verify the rustdoc tree,
+1. **Own the Policy** - Read the compiled policy once and list the manifests it
+   lets the pass see. Drive the update plan from it (`Policy`, `Update`).
+2. **Keep the Tree** - Inspect and repair the git repositories and format every
+   language pass. Copy trees and run the cargo test/check wrapper (`Repository`,
+   `Format`, `Transfer`, `Test`).
+3. **Generate and Render** - Run the code generators and render every Element's
+   exported template into its Markdown index. Build or verify the rustdoc tree,
    and project upstream modules into the behavioural IR (`Codegen`, `Template`,
    `Documentation`, `Derive`).
 4. **Guard the Shared Models** - Run the re-runnable checks over the shared
-   models, parse and validate assembly, graph, manifest, cell, provider,
-   material, activation, receipt and invocation files, and count the tree
-   (`Gate`, `Assembly`, `Census`, `Catalogue`).
-5. **Read and Reconcile** - Fill the knowledge store from facts, freeze a plan,
-   record a receipt, compare plan against receipt, rank the services a fact
+   models and count the tree. Parse and validate assembly, graph, manifest,
+   cell, provider, material, activation, receipt and invocation files (`Gate`,
+   `Assembly`, `Census`, `Catalogue`).
+5. **Read and Reconcile** - Fill the knowledge store from facts, freeze a plan
+   and record a receipt. Compare plan against receipt, rank the services a fact
    declares and drive the live Console (`Knowledge`, `Plan`, `Receipt`,
    `Reconcile`, `Resolve`, `Console`, `Mine`).
 6. **Build and Run** - Run the configuration-driven build and development server
-   from profiles, inline single-use `let` bindings, and run the inference and
+   from profiles, and inline single-use `let` bindings. Run the inference and
    substitution procedures (`Build`, `Run`, `Eliminate`, `Infer`, `Substitute`).
 
 ---
 
 ## Key Features 💪🏻
 
-**One Verb Enum** - `Configuration/Source/CLI/Verb.rs` declares 62 verbs, each
-with its command spelling written out and every flag declared PascalCase, so a
-clap upgrade cannot rename the surface. `CLI::Run::Fn` matches the enum
-exhaustively and invents nothing.
+- **One Verb Enum.**
 
-**Atomic Source Tree** - Every definition lives in one file addressed
-`Configuration/Source/<Context>/<Operation>/<Relation...>/Subject.rs`; the
-export names the kind and the `//!` doc states the contract, what it refuses and
-why it exists. `Library.rs` holds only declarations.
+    `Configuration/Source/CLI/Verb.rs` declares every verb, each with its
+    command spelling written out. Every flag is declared PascalCase, so a clap
+    upgrade cannot rename the surface. `CLI::Run::Fn` matches the enum
+    exhaustively and invents nothing.
 
-**Policy and Update** - `Policy` prints the resolved policy (the compiled
-defaults); `Update` plans, applies or inspects the dependency update across
-ecosystems, with `--DryRun`, `--Mode` and `--Ecosystem`, and `Scopes` lists the
-manifests the policy lets the pass see.
+- **Atomic Source Tree.**
 
-**Repository Operations** - `Repository` dispatches one closed operation over
-the whole tree: `Status`, `Hooks`, `Init`, `Modules`, `License`, `Reset`,
-`Identity`, `Setting`, `Merge`, `Rebase`, `Pin`, `Default`, `Rename`, `Sync`,
-`Configure`, `Transport`, `Origin`, `Advance`, `Branch`, `Absorb`, `Garbage`,
-`CommitGraph`, `PruneRemote` and `Save`. `Rebase` brings every `Integration` up
-to its `Current` without writing `Current`.
+    Every definition lives in one file addressed
+    `Configuration/Source/<Context>/<Operation>/<Relation...>/Subject.rs`. The
+    export names the kind and the `//!` doc states the contract, what it refuses
+    and why it exists. `Library.rs` holds only declarations.
 
-**Format Passes** - `Format` runs the tree passes (`Kind`: `Shell`, `Rust`,
-`Prettier`, `Python`, `Markdown`) plus line-ending and Markdown-table handling,
-prints per-pass counts and changes nothing under `--DryRun`.
+- **Policy and Update.**
 
-**Codegen** - `Codegen` runs one generator over the tree (`Verb`: `Product`,
-`Identity`, `Sync`, `Contract`, `Reconcile`, `Tier`, `SwallowRules`), with
-`--DryRun` and `--Check`.
+    `Policy` prints the resolved policy and its compiled defaults. `Update`
+    plans, applies or inspects dependency updates across ecosystems, with
+    `--DryRun`, `--Mode` and `--Ecosystem`. `Scopes` lists the manifests the
+    policy lets the pass see.
 
-**Template Rendering** - `Template` renders every Element's exported template
-into its Markdown index through `Grammar::Template!`, and projects the shared
-`.npmrc` and `.cargo/config.toml` blocks across the root and Elements, with
-`--DryRun`, `--Check` and `--Out`. Template source lives in sibling assets
-(`Template/CargoConfig/{Head,Tail}.toml`, `Template/NPMrc/Source.npmrc`,
-`Template/Index/Heading.md`, `Template/TsconfigCheck/Source.json.template`); the
-Rust modules only parse, substitute variables, lay out and render.
+- **Repository Operations.**
 
-**Documentation Tree** - `Documentation` builds or verifies the rustdoc tree of
-every Element (`Render`, `Verify`), with `--Only` to restrict the scope.
+    `Repository` dispatches one closed operation over the whole tree. The
+    operations include `Status`, `Hooks`, `Init`, `Modules`, `License`, `Reset`,
+    `Identity`, `Setting`, `Merge`, `Rebase`, `Pin`, `Default`, `Rename`,
+    `Sync`, `Configure`, `Transport`, `Origin`, `Advance`, `Branch`, `Absorb`,
+    `Garbage`, `CommitGraph`, `PruneRemote` and `Save`. `Rebase` brings every
+    `Integration` up to its `Current` without writing `Current`.
 
-**Derivation** - `Derive` projects one upstream module into the behavioural IR a
-consumer reads, from a source, revision and dependency set, into an output tree.
+- **Format Passes.**
 
-**Scripts and Release** - `Script` runs one environment or release script over
-the tree (`Profile`, `Environment`, `Marker`, `Clean`, `Capture`, `Sign`) and
-lists, shows or validates them (`Action`: `List`, `Show`, `Validate`,
-`Workbenches`, `Features`). `Release` plans or writes a release: the version,
-its crates and its notes, from a `--From`/`--To` range.
+    `Format` runs the tree passes: `Shell`, `Rust`, `Prettier`, `Python` and
+    `Markdown`. It also handles line endings and Markdown tables. It prints
+    per-pass counts and changes nothing under `--DryRun`.
 
-**Knowledge Store** - `Knowledge` fills the store from a fact or shows what it
-holds; `Place`, `Pages`, `Workaround`, `Claim`, `Publish`, `Ask`, `Duplicates`,
-`Tick`, `Dispatch`, `Resolve`, `Plan`, `Receipt`, `Verify` and `Reconcile`
-declare placements, publish artefacts, poll what was published, report one
-digest claimed by two keys, run the automaton, dispatch producer builds, freeze
-a plan, record and compare receipts.
+- **Codegen.**
 
-**Mined Motifs** - `Explore`, `Review`, `Mine`, `Eval`, `Triage`, `Ignore`,
-`Promote` and `Corpus` run one loop round, print the review worklist, run one
-miner round over the assembly port, evaluate a held-out split, triage unclaimed
-motifs and export recorded Console sessions as redacted JSONL.
+    `Codegen` runs one generator over the tree: `Product`, `Identity`, `Sync`,
+    `Contract`, `Reconcile`, `Tier` or `SwallowRules`. It supports `--DryRun`
+    and `--Check`.
 
-**Live Console** - `Console` is a live Console over the Knowledge store: query
-facts, rails and machines, insert machines and advance reducers as you develop.
-`Code` is the typed code mode of the same Console and `Uses` seals the doors for
-tools the Console declares a need for.
+- **Template Rendering.**
 
-**Shared-Model Gates** - `Gate` runs the re-runnable checks over the shared
-models plus the shell decision checks (`ShellAllowlist`, `ShellShebang`,
-`ShellInvocation`) over the Element/Substrate tree and reports pass/fail;
-`Catalogue` prints every Division/Operation address in the `Composite`
-catalogue; `Assembly` and `Graph` parse, validate and digest an assembly or
-graph file (or Maintain's own when `--Path` is absent).
+    `Template` renders every Element's exported template into its Markdown index
+    through `Grammar::Template!`. It also projects the shared `.npmrc` and
+    `.cargo/config.toml` blocks across the root and Elements. It supports
+    `--DryRun`, `--Check` and `--Out`. Template source lives in sibling assets
+    (`Template/CargoConfig/{Head,Tail}.toml`, `Template/NPMrc/Source.npmrc`,
+    `Template/Index/Heading.md`, `Template/TsconfigCheck/Source.json.template`).
+    The Rust modules only parse, substitute variables, lay out and render.
 
-**Tree Census** - `Census` counts Rust files, lines, tests and panic-prone
-tokens, writes a report with `--Out` and reports per Element/Shared crate with
-`--By-Crate`.
+- **Documentation Tree.**
 
-**Type-Check and Parse** - `TypeCheck` type-checks a TypeScript file or project
-with the `tsrs` compiler library (`--Fast`, `--SkipLibCheck`); `Parse`
-summarises one source file's declarations and imports.
+    `Documentation` builds or verifies the rustdoc tree of every Element
+    (`Render`, `Verify`). `--Only` restricts the scope.
 
-**Configuration-Driven Build and Run** - `Build` and `Run` read the profile from
-`.vscode/land-config.json` and the configuration CLI: profiles, workbench, node
-version, environment, dependency, TOML/JSON/plist editing, the Rhai engine and
-target detection. `Build` resolves, lists, shows and validates profiles.
+- **Derivation.**
 
-**AST Inliner** - `Eliminate` inlines single-use Rust and TypeScript bindings.
-The text transform is the `Eliminate` library crate (`Eliminate::Source::Fn`),
-so an emitter can inline its own output before writing; Maintain adds the
-filesystem layer (`--Path`, `--Glob`, `--DryRun`, `--MaxSize`, `--Reformat`).
+    `Derive` projects one upstream module into the behavioural IR a consumer
+    reads. It takes a source, revision and dependency set, and writes an output
+    tree.
 
-**Procedures** - `Infer` runs the inference procedure (`Procedure/Infer`) or
-prints its plan; `Substitute` runs the substitution procedure
-(`Procedure/Substitute`) for one service; `Legacy` runs the environment-driven
-legacy build path.
+- **Scripts and Release.**
+
+    `Script` runs one environment or release script over the tree (`Profile`,
+    `Environment`, `Marker`, `Clean`, `Capture`, `Sign`). `Action` lists, shows
+    or validates them (`List`, `Show`, `Validate`, `Workbenches`, `Features`).
+    `Release` plans or writes a release: the version, its crates and its notes,
+    from a `--From`/`--To` range.
+
+- **Knowledge Store.**
+
+    `Knowledge` fills the store from a fact or shows what it holds. `Place`,
+    `Pages`, `Workaround`, `Claim`, `Publish` and `Ask` declare placements,
+    publish artefacts and poll what was published. `Duplicates`, `Tick`,
+    `Dispatch` and `Resolve` report duplicate digests, run the automaton,
+    dispatch producer builds and rank services. `Plan`, `Receipt`, `Verify` and
+    `Reconcile` freeze a plan, record and compare receipts.
+
+- **Mined Motifs.**
+
+    `Explore` and `Review` run one loop round and print the review worklist.
+    `Mine` runs one miner round over the assembly port, and `Eval` evaluates a
+    held-out split. `Triage` and `Ignore` triage unclaimed motifs and record
+    ignore decisions. `Promote` promotes admitted candidates, and `Corpus`
+    exports recorded Console sessions as redacted JSONL.
+
+- **Live Console.**
+
+    `Console` is a live Console over the Knowledge store: query facts, rails and
+    machines, insert machines and advance reducers as you develop. `Code` is the
+    typed code mode of the same Console. `Uses` seals the doors for tools the
+    Console declares a need for.
+
+- **Shared-Model Gates.**
+
+    `Gate` runs the re-runnable checks over the shared models plus the shell
+    decision checks (`ShellAllowlist`, `ShellShebang`, `ShellInvocation`) over
+    the Element/Substrate tree. It reports pass/fail. `Catalogue` prints every
+    Division/Operation address in the `Composite` catalogue. `Assembly` and
+    `Graph` parse, validate and digest an assembly or graph file, or Maintain's
+    own when `--Path` is absent.
+
+- **Tree Census.**
+
+    `Census` counts Rust files, lines, tests and panic-prone tokens. It writes a
+    report with `--Out` and reports per Element/Shared crate with `--By-Crate`.
+
+- **Type-Check and Parse.**
+
+    `TypeCheck` type-checks a TypeScript file or project with the `tsrs`
+    compiler library (`--Fast`, `--SkipLibCheck`). `Parse` summarises one source
+    file's declarations and imports.
+
+- **Configuration-Driven Build and Run.**
+
+    `Build` and `Run` read the profile from `.vscode/land-config.json` and the
+    configuration CLI. The configuration covers profiles, workbench, node
+    version, environment, dependency, TOML/JSON/plist editing, the Rhai engine
+    and target detection. `Build` resolves, lists, shows and validates profiles.
+
+- **AST Inliner.**
+
+    `Eliminate` inlines single-use Rust and TypeScript bindings. The text
+    transform is the `Eliminate` library crate (`Eliminate::Source::Fn`), so an
+    emitter can inline its own output before writing. Maintain adds the
+    filesystem layer (`--Path`, `--Glob`, `--DryRun`, `--MaxSize`,
+    `--Reformat`).
+
+- **Procedures.**
+
+    `Infer` runs the inference procedure (`Procedure/Infer`) or prints its plan.
+    `Substitute` runs the substitution procedure (`Procedure/Substitute`) for
+    one service. `Legacy` runs the environment-driven legacy build path.
 
 ---
 
@@ -238,7 +283,7 @@ graph LR
     classDef external fill:#ebebeb,stroke:#888,stroke-width:1px,stroke-dasharray:5 5,color:#333;
 
     subgraph SURFACE["Command Surface"]
-        Verb["CLI::Verb - 62 PascalCase verbs"]:::surface
+    Verb["CLI::Verb - 63 PascalCase verbs"]:::surface
         Root["CLI::Root - parse + dispatch"]:::surface
         Grammar["Grammar::Closed_Forms! / Template!"]:::surface
         Verb --> Root
@@ -306,7 +351,7 @@ graph LR
 | ------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Library Entry | `Configuration/Source/Library.rs`                         | The crate root: declares the bounded contexts and re-exports nothing.                                                                                                                                                      |
 | Binary Entry  | `Configuration/Source/Main.rs`                            | The `Maintain` binary: hands `std::env::args` to `CLI::Run::Fn`.                                                                                                                                                           |
-| CLI Verb      | `Configuration/Source/CLI/Verb.rs`                        | The one clap `Enum` with 62 verbs; every command and flag spelling is written out.                                                                                                                                         |
+| CLI Verb      | `Configuration/Source/CLI/Verb.rs`                        | The one clap `Enum`; every command and flag spelling is written out.                                                                                                                                                       |
 | CLI Root      | `Configuration/Source/CLI/Root.rs`                        | The parser, the PascalCase spelling rules and the exhaustive dispatch.                                                                                                                                                     |
 | CLI Version   | `Configuration/Source/CLI/Version.rs`                     | The version line the binary reports.                                                                                                                                                                                       |
 | Runtime       | `Configuration/Source/Runtime.rs`, `Runtime/`             | The `Error` enum, the one process seam (`Command`) and `Root/Resolve`.                                                                                                                                                     |
@@ -329,7 +374,7 @@ graph LR
 | Build         | `Configuration/Source/Build.rs`, `Build/`                 | The configuration-driven build: profiles, Tauri invocation, TOML/JSON/plist editing, the Rhai engine, target detection, infer and substitute.                                                                              |
 | Run           | `Configuration/Source/Run.rs`, `Run/`                     | The development run: the dev server, environment merge, profile resolution, process handling.                                                                                                                              |
 | Eliminate     | `Configuration/Source/CLI/Eliminate.rs`, `CLI/Eliminate/` | Maintain's filesystem layer for the inliner (walk, format, verb); the text transform is the `Eliminate` library crate (`Eliminate::Source::Fn`).                                                                           |
-| Knowledge     | `Configuration/Source/Knowledge.rs`, `Knowledge/`         | The knowledge store verbs: `Ask`, `Claim`, `Data` and the store round trip.                                                                                                                                                |
+| Knowledge     | `Configuration/Source/Knowledge.rs`, `Knowledge/`         | The knowledge store verbs: `Ask`, `Claim`, `Dispatch` and the store round trip.                                                                                                                                            |
 | Console       | `Configuration/Source/Console.rs`, `Code.rs`              | The live Console over the Knowledge store and its typed code mode.                                                                                                                                                         |
 | Mine          | `Configuration/Source/Mine.rs`                            | One miner round over the assembly port (begin, derive, gate, measure, apply, settle, retire).                                                                                                                              |
 | Oracle        | `Configuration/Source/Oracle.rs`                          | The declaration surface of upstream source, read from pinned text.                                                                                                                                                         |
@@ -384,7 +429,7 @@ Maintain/
 │       ├── Format/             # Shell, Rust, Prettier, Python, Markdown, line endings, tables
 │       ├── Identity/           # Canonical, Capture, Coverage, Digest, Evidence, Seal, Snapshot
 │       ├── Inventory/          # Fork, Manifest, Row
-│       ├── Knowledge/          # Ask, Claim, Data and the store round trip
+│       ├── Knowledge/          # Ask, Claim, Dispatch and the store round trip
 │       ├── Manifest/           # Factory expansion manifest
 │       ├── Policy/             # compiled policy and defaults
 │       ├── Query/              # Typed construction exchange
@@ -431,7 +476,6 @@ Maintain/
 │   └── Template.rs             # The template source rendered by Grammar::Template!
 ├── Test/                       # Assembly, Census, Gate, Oracle, Report, Static, Identity/, Knowledge/, Repository/, Documentation/, Format/ (Eliminate tests live in Substrate/Eliminate/Test/)
 ├── Documentation/              # GitHub/ (Architecture.md, DeepDive.md) and Rust/doc
-├── examples/                   # Empty
 ├── Cargo.toml
 └── README.md
 ```
@@ -451,16 +495,16 @@ builds and runs **Mountain** ⛰️ from profiles.
 
 ### Integration 🔗
 
-| Consumer         | How Maintain is Used                                                                                                                                                 |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Land** 🏞️      | `Land/package.json` scripts `Format` and `Update` call `Maintain Format` and `Maintain Update`, so `dum Format` / `pnpm run Format` use the same PascalCase surface. |
-| **Elements** 🧩  | Each Element's `Documentation`, `Template`, `Policy` and `Format` passes are driven from here; `Census` counts them.                                                 |
-| **Mountain** ⛰️  | `Build` and `Run` read the profile, resolve it, invoke the configuration-driven build and start the development server.                                              |
-| **Factory** 🏭   | `Manifest` reads and validates a Factory expansion manifest, its record count and digest.                                                                            |
-| **Store** 🗄️     | Maintain keeps the verbs; the table names live below every Element so an Element polls the same tables.                                                              |
-| **Console** 🖥️   | `Console` and `Code` query and advance the Knowledge store live as you develop.                                                                                      |
-| **Composite** 🧱 | `Catalogue` and `Assembly` validate the catalogue addresses and the Element assembly declarations.                                                                   |
-| **Intake** 📥    | The typed construction exchange an Element build uses to ask Maintain for construction records.                                                                      |
+| Consumer         | How Maintain is Used                                                                                                                                                     |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Land** 🏞️      | `Land/package.json` scripts `Format` and `Update` call `Maintain Format` and `Maintain Update`. `pnpm run Format` and `pnpm run Update` use the same PascalCase surface. |
+| **Elements** 🧩  | Each Element's `Documentation`, `Template`, `Policy` and `Format` passes are driven from here; `Census` counts them.                                                     |
+| **Mountain** ⛰️  | `Build` and `Run` read the profile, resolve it, invoke the configuration-driven build and start the development server.                                                  |
+| **Factory** 🏭   | `Manifest` reads and validates a Factory expansion manifest, its record count and digest.                                                                                |
+| **Store** 🗄️     | Maintain keeps the verbs; the table names live below every Element so an Element polls the same tables.                                                                  |
+| **Console** 🖥️   | `Console` and `Code` query and advance the Knowledge store live as you develop.                                                                                          |
+| **Composite** 🧱 | `Catalogue` and `Assembly` validate the catalogue addresses and the Element assembly declarations.                                                                       |
+| **Intake** 📥    | The typed construction exchange an Element build uses to ask Maintain for construction records.                                                                          |
 
 ### Naming Authority 🧭
 
@@ -585,8 +629,8 @@ cargo run -p Maintain -- Ask --Element Maintain --Kind Tree
 ```
 
 `Land/package.json` scripts `Format` and `Update` call `Maintain Format` and
-`Maintain Update`, so `dum Format` / `dum Update` (or `pnpm run Format` /
-`pnpm run Update`) use the same PascalCase surface.
+`Maintain Update`. `pnpm run Format` and `pnpm run Update` use the same
+PascalCase surface.
 
 ### As a Library 📦
 

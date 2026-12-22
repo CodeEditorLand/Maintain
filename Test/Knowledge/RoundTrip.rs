@@ -1,4 +1,4 @@
-//! # Maintain::Test::Knowledge::RoundTrip: a record survives close and reopen
+//! # LibraryMaintain::Test::Knowledge::RoundTrip: a record survives close and reopen
 //!
 //! ## Contract
 //!
@@ -43,7 +43,7 @@
 use std::path::PathBuf;
 
 use ::Identity::Profile;
-use Maintain::Knowledge::{Database, Identity, Reader, Record, Scope};
+use LibraryMaintain::Knowledge::{Database, Identity, Reader, Record, Scope};
 use Tabular::Table;
 
 /// Write, close, reopen, read.

@@ -1,4 +1,4 @@
-//! # Maintain::Test::Gate: gate outcome test
+//! # LibraryMaintain::Test::Gate: gate outcome test
 //!
 //! ## Contract
 //!
@@ -31,7 +31,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Maintain::Gate;
+use LibraryMaintain::Gate;
 
 /// Assert the gate reports a non-empty outcome list and every outcome passed.
 #[test]

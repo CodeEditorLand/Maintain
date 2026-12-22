@@ -1,4 +1,4 @@
-//! # Maintain::Fixture::Environment::Extract: collect command fact rows from one module's text
+//! # LibraryMaintain::Fixture::Environment::Extract: collect command fact rows from one module's text
 //!
 //! ## Contract
 //!

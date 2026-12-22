@@ -1,9 +1,9 @@
-//! # Maintain::Test::Assembly: Element assembly declaration test
+//! # LibraryMaintain::Test::Assembly: Element assembly declaration test
 //!
 //! ## Contract
 //!
 //! - `Compositional::Element_Assembly_Test!(Maintain, "Maintain")`: expand the
-//!   tests that `Maintain::Assembly::Graph` folds and validates, and that the
+//!   tests that `LibraryMaintain::Assembly::Graph` folds and validates, and that the
 //!   declaration passes `Check` with every material carrying an address.
 //! - Refuses a graph that fails to fold or a declaration with an unaddressed
 //!   material (mechanism: the macro-generated test panics on failure).

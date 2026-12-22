@@ -1,4 +1,4 @@
-//! # Maintain::Fixture::Environment::Scratch_Store: copy the store into a scratch directory
+//! # LibraryMaintain::Fixture::Environment::Scratch_Store: copy the store into a scratch directory
 //!
 //! ## Contract
 //!

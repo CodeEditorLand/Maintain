@@ -1,4 +1,4 @@
-//! # Maintain::Fixture::Environment::Poison_Append_Whitespace: appended whitespace leaves facts unchanged
+//! # LibraryMaintain::Fixture::Environment::Poison_Append_Whitespace: appended whitespace leaves facts unchanged
 //!
 //! ## Contract
 //!

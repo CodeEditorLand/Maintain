@@ -1,4 +1,4 @@
-//! # Maintain::Build: the build script as adapter
+//! # LibraryMaintain::Build: the build script as adapter
 //!
 //! ## Contract
 //!

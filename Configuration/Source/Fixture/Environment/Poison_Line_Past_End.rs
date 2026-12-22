@@ -1,4 +1,4 @@
-//! # Maintain::Fixture::Environment::Poison_Line_Past_End: a line past the module end fails provenance
+//! # LibraryMaintain::Fixture::Environment::Poison_Line_Past_End: a line past the module end fails provenance
 //!
 //! ## Contract
 //!

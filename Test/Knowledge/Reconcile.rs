@@ -1,4 +1,4 @@
-//! # Maintain::Test::Knowledge::Reconcile: a Plan and an Export that disagree
+//! # LibraryMaintain::Test::Knowledge::Reconcile: a Plan and an Export that disagree
 //!
 //! ## Contract
 //!
@@ -44,7 +44,7 @@
 
 use std::path::{Path, PathBuf};
 
-use Maintain::{
+use LibraryMaintain::{
 	Identity::{Digest, Profile},
 	Knowledge::{Database, Export, Reader, Reconcile, Record, Scope},
 };

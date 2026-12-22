@@ -64,6 +64,14 @@ use Registry::{
 };
 use Tauri::{Configure_Tauri, Ensure_Extensions_Manifest};
 
+/// Materialize `Element/Mountain/Target/frontend` before the Tauri CLI checks
+/// its `frontendDist`. The Tauri CLI validates the asset directory before
+/// Cargo runs Mountain's build script, so the build driver prepares the
+/// private frontend after Sky has built `Sky/Target`.
+pub(super) fn Prepare_Frontend(Root:&Path) -> Result<(), String> {
+	Tauri::Prepare_Frontend(Root).map_err(|Cause| Cause.to_string())
+}
+
 /// The source-tree directory the generated tables are written to.
 pub(super) const SourceGeneratedRoot:&str = "Configuration/Source/Generated";
 

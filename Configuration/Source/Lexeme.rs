@@ -1,4 +1,4 @@
-//! # Maintain::Lexeme: Maintain's local lexeme
+//! # LibraryMaintain::Lexeme: Maintain's local lexeme
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Maintain::Fixture::Environment::Poison_Truncated_Store: a truncated store is detected
+//! # LibraryMaintain::Fixture::Environment::Poison_Truncated_Store: a truncated store is detected
 //!
 //! ## Contract
 //!

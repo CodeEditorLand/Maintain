@@ -1,4 +1,4 @@
-//! # Maintain::Test::Format::Generated: a projection leaves the run because of what it says
+//! # LibraryMaintain::Test::Format::Generated: a projection leaves the run because of what it says
 //!
 //! ## Contract
 //!
@@ -51,7 +51,7 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use Maintain::Format::{Generated, Kind, Tree};
+use LibraryMaintain::Format::{Generated, Kind, Tree};
 
 /// The stamp `Model` writes, and the one `Codegen::RouteManifest` writes.
 const Model:&str =

@@ -1,4 +1,4 @@
-//! # Maintain::Uses: sealed doors for tools the Console declares a Need for
+//! # LibraryMaintain::Uses: sealed doors for tools the Console declares a Need for
 //!
 //! ## Contract
 //!

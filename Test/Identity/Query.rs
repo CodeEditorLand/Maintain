@@ -1,4 +1,4 @@
-//! # Maintain::Test::Identity::Query: memoised query agrees with the pure kernel
+//! # LibraryMaintain::Test::Identity::Query: memoised query agrees with the pure kernel
 //!
 //! ## Contract
 //!
@@ -40,7 +40,7 @@
 )]
 
 use salsa::Setter;
-use Maintain::{
+use LibraryMaintain::{
 	Identity::{Capture, Fingerprint},
 	Query::{Build, Input},
 };

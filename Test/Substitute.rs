@@ -1,4 +1,4 @@
-//! # Maintain::Test::Substitute: the substitution driver folds the plan and renders its artefacts
+//! # LibraryMaintain::Test::Substitute: the substitution driver folds the plan and renders its artefacts
 //!
 //! ## Contract
 //!
@@ -62,7 +62,7 @@
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-use Maintain::Build::Substitute;
+use LibraryMaintain::Build::Substitute;
 
 /// The planned steps for `Procedure/Substitute`, read from
 /// `Store::Port::Defaults`.

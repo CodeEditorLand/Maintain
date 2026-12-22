@@ -1,8 +1,8 @@
-//! # Maintain::Test::Repository::Rebase: the patch is replayed, the work tree is not switched
+//! # LibraryMaintain::Test::Repository::Rebase: the patch is replayed, the work tree is not switched
 //!
 //! ## Contract
 //!
-//! - `Maintain::Repository::Rebase::Fn(&At, true, false) -> Result<(), Error>`:
+//! - `LibraryMaintain::Repository::Rebase::Fn(&At, true, false) -> Result<(), Error>`:
 //!   over a scratch repository with `Current` ahead and one patch on
 //!   `Integration`, replays the patch onto `Current` as a new commit, keeps
 //!   `A.txt`, `B.txt` and `C.txt`, leaves `Current` and `HEAD` unchanged and
@@ -186,7 +186,7 @@ fn replays_the_patch_onto_the_moved_mirror() {
 
 	let Before = Tip(&Handle, "Current");
 
-	Maintain::Repository::Rebase::Fn(&At, true, false).expect("rebase");
+	LibraryMaintain::Repository::Rebase::Fn(&At, true, false).expect("rebase");
 
 	let After = Tip(&Handle, "Integration");
 
@@ -238,7 +238,7 @@ fn fast_forwards_a_branch_with_nothing_to_replay() {
 
 	Commit(&At, &Handle, "C.txt", "c\n", "mirror moved");
 
-	Maintain::Repository::Rebase::Fn(&At, true, false).expect("rebase");
+	LibraryMaintain::Repository::Rebase::Fn(&At, true, false).expect("rebase");
 
 	assert_eq!(
 		Tip(&Handle, "Integration"),
@@ -265,7 +265,7 @@ fn carries_the_work_tree_when_the_branch_is_standing() {
 
 	Branch(&Handle, "Integration");
 
-	Maintain::Repository::Rebase::Fn(&At, true, false).expect("rebase");
+	LibraryMaintain::Repository::Rebase::Fn(&At, true, false).expect("rebase");
 
 	assert_eq!(
 		Handle.head().expect("head").shorthand().expect("name"),
@@ -305,7 +305,7 @@ fn leaves_the_branch_alone_when_the_replay_conflicts() {
 
 	Commit(&At, &Handle, "A.txt", "theirs\n", "their change");
 
-	Maintain::Repository::Rebase::Fn(&At, true, false).expect("rebase");
+	LibraryMaintain::Repository::Rebase::Fn(&At, true, false).expect("rebase");
 
 	assert_eq!(
 		Tip(&Handle, "Integration"),

@@ -1,4 +1,4 @@
-//! # Maintain::Fixture::Environment::Channel_Rows: read the channel rows of a scratch store
+//! # LibraryMaintain::Fixture::Environment::Channel_Rows: read the channel rows of a scratch store
 //!
 //! ## Contract
 //!

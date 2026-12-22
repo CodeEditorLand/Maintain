@@ -1,4 +1,4 @@
-//! # Maintain::Test::DispatchRoutes: dispatch arms read structurally
+//! # LibraryMaintain::Test::DispatchRoutes: dispatch arms read structurally
 //!
 //! ## Contract
 //!

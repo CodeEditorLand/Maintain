@@ -1,4 +1,4 @@
-//! # Maintain::Fixture::Environment::Poison_Test_Path: a test-path row is detected
+//! # LibraryMaintain::Fixture::Environment::Poison_Test_Path: a test-path row is detected
 //!
 //! ## Contract
 //!

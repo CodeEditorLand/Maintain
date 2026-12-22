@@ -1,4 +1,4 @@
-//! # Maintain::Test::Knowledge::SampledExtractorContract: procedurally sampled extractor contract
+//! # LibraryMaintain::Test::Knowledge::SampledExtractorContract: procedurally sampled extractor contract
 //!
 //! ## Contract
 //!
@@ -44,7 +44,7 @@
 
 use std::path::PathBuf;
 
-use Maintain::Derive::{
+use LibraryMaintain::Derive::{
 	Command::Extract as CommandExtract,
 	Registration::Extract as RegistrationExtract,
 };

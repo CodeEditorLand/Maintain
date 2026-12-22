@@ -1,4 +1,4 @@
-//! # Maintain::Test::Identity::Contract: the types refuse what the vectors cannot show
+//! # LibraryMaintain::Test::Identity::Contract: the types refuse what the vectors cannot show
 //!
 //! ## Contract
 //!

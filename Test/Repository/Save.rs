@@ -1,8 +1,8 @@
-//! # Maintain::Test::Repository::Save: the staged bytes are what gets committed
+//! # LibraryMaintain::Test::Repository::Save: the staged bytes are what gets committed
 //!
 //! ## Contract
 //!
-//! - `Maintain::Repository::Save::Fn(&At, true, false) -> Result<(), Error>`:
+//! - `LibraryMaintain::Repository::Save::Fn(&At, true, false) -> Result<(), Error>`:
 //!   commits the index, not the work tree: with two staged files and an
 //!   unstaged edit to `Both.txt`, the committed blob carries the staged bytes
 //!   `"staged\n"`, and the author's index still has two entries.
@@ -100,7 +100,7 @@ fn commits_the_index_and_keeps_it() {
 	// The work tree now disagrees with the index: only the staged bytes count.
 	fs::write(At.join("Both.txt"), "unstaged edit\n").expect("write");
 
-	Maintain::Repository::Save::Fn(&At, true, false).expect("save");
+	LibraryMaintain::Repository::Save::Fn(&At, true, false).expect("save");
 
 	assert_eq!(
 		Handle
@@ -155,7 +155,7 @@ fn a_clean_repository_is_left_alone() {
 			.expect("commit");
 	}
 
-	Maintain::Repository::Save::Fn(&At, true, false).expect("save");
+	LibraryMaintain::Repository::Save::Fn(&At, true, false).expect("save");
 
 	assert_eq!(
 		Handle

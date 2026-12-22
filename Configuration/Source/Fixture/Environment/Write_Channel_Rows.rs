@@ -1,4 +1,4 @@
-//! # Maintain::Fixture::Environment::Write_Channel_Rows: write the channel rows of a scratch store
+//! # LibraryMaintain::Fixture::Environment::Write_Channel_Rows: write the channel rows of a scratch store
 //!
 //! ## Contract
 //!

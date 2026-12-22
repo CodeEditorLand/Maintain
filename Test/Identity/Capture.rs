@@ -1,4 +1,4 @@
-//! # Maintain::Test::Identity::Capture: the record the real tree produces
+//! # LibraryMaintain::Test::Identity::Capture: the record the real tree produces
 //!
 //! ## Contract
 //!
@@ -395,7 +395,7 @@ fn TheEvidenceIsReturned() {
 #[test]
 fn TheEmbeddedRecordIsTheSameIdentity() {
 	let Envelope:serde_json::Value =
-		serde_json::from_str(Maintain::CLI::Version::Record)
+		serde_json::from_str(LibraryMaintain::CLI::Version::Record)
 			.expect("the embedded record parses");
 
 	let Build = Envelope["Build"]
@@ -411,7 +411,7 @@ fn TheEmbeddedRecordIsTheSameIdentity() {
 	assert_eq!(Identity::Fingerprint::Fn(&Record).Text(), Build);
 
 	assert_eq!(
-		Maintain::CLI::Version::Identity,
+		LibraryMaintain::CLI::Version::Identity,
 		format!("{}+Build.{}", Record.Version, &Build[..12])
 	);
 }

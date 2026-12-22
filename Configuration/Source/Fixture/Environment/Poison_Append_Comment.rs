@@ -1,4 +1,4 @@
-//! # Maintain::Fixture::Environment::Poison_Append_Comment: an appended comment leaves facts unchanged
+//! # LibraryMaintain::Fixture::Environment::Poison_Append_Comment: an appended comment leaves facts unchanged
 //!
 //! ## Contract
 //!

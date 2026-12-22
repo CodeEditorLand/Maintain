@@ -1,4 +1,4 @@
-//! # Maintain::Fixture::Environment::Poison_Tamper_Row: a tampered channel id changes the fixture text
+//! # LibraryMaintain::Fixture::Environment::Poison_Tamper_Row: a tampered channel id changes the fixture text
 //!
 //! ## Contract
 //!

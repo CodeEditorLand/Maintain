@@ -1,4 +1,4 @@
-//! # Maintain::Test::Census: census counts over a fixture tree
+//! # LibraryMaintain::Test::Census: census counts over a fixture tree
 //!
 //! ## Contract
 //!
@@ -41,7 +41,7 @@
 
 use std::{fs, path::PathBuf};
 
-use Maintain::Census;
+use LibraryMaintain::Census;
 
 /// Create a scratch tree with two Rust files, an ignored `Target` file and a
 /// non-Rust file.

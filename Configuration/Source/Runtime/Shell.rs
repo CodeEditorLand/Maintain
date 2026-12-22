@@ -6,7 +6,8 @@
 //!   it is `sh`; on Windows it is `sh.exe` found on `PATH` or under the
 //!   standard Git for Windows locations (`%ProgramFiles%\Git\usr\bin`,
 //!   `%ProgramFiles%\Git\bin`, the x86 and per-user equivalents, and the
-//!   `usr/bin` beside any `git.exe` on `PATH`), falling back to `sh`.
+//!   install root's `usr/bin`/`bin` for any `git.exe` on `PATH`, including
+//!   portable Git layouts), falling back to `sh`.
 //! - `Directory() -> Option<PathBuf>`: the directory of an absolute resolved
 //!   shell, so a child can find `sh` by name; `None` when the shell is the
 //!   bare `sh` name.
@@ -126,7 +127,8 @@ fn Found() -> Option<PathBuf> {
 	}
 }
 
-/// The standard Git for Windows shell locations, in probe order.
+/// The standard Git for Windows shell locations, then the install roots
+/// implied by any `git.exe` on `PATH`, in probe order.
 #[cfg(windows)]
 fn Git_Locations() -> Vec<PathBuf> {
 	let mut Roots:Vec<PathBuf> = Vec::new();
@@ -155,21 +157,30 @@ fn Git_Locations() -> Vec<PathBuf> {
 		Out.push(Root.join("Git").join("bin").join("sh.exe"));
 	}
 
-	// A `git.exe` on `PATH` already names the install: its `sh.exe` is in the
-	// sibling `usr/bin` (from `cmd/` or `bin/`) or beside it.
+	// A `git.exe` on `PATH` already names the install. Standard Git puts it in
+	// `<root>/cmd` or `<root>/bin` (portable Git too), and some layouts under
+	// `<root>/mingw64/bin`, so climb from the directory holding `git.exe` to
+	// the install root and probe `<root>/usr/bin/sh.exe` and `<root>/bin/sh.exe`
+	// at each level.
 	if let Some(Base) = std::env::var_os("PATH") {
 		for Directory in std::env::split_paths(&Base) {
 			if !Directory.join("git.exe").is_file() {
 				continue;
 			}
 
-			if let Some(Parent) = Directory.parent() {
-				Out.push(Parent.join("usr").join("bin").join("sh.exe"));
+			let mut Root = Directory;
 
-				Out.push(Parent.join("bin").join("sh.exe"));
+			for _ in 0..4 {
+				Out.push(Root.join("usr").join("bin").join("sh.exe"));
+
+				Out.push(Root.join("bin").join("sh.exe"));
+
+				match Root.parent() {
+					Some(Parent) => Root = Parent.to_path_buf(),
+
+					None => break,
+				}
 			}
-
-			Out.push(Directory.join("usr").join("bin").join("sh.exe"));
 		}
 	}
 

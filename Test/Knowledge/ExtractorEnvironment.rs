@@ -1,4 +1,4 @@
-//! # Maintain::Test::Knowledge::ExtractorEnvironment: the Derive extractors read pinned source
+//! # LibraryMaintain::Test::Knowledge::ExtractorEnvironment: the Derive extractors read pinned source
 //!
 //! ## Contract
 //!
@@ -43,7 +43,7 @@
 
 use std::path::PathBuf;
 
-use Maintain::Derive::{
+use LibraryMaintain::Derive::{
 	Channel::Extract as ChannelExtract,
 	Command::Extract as CommandExtract,
 	Define::Extract as DefineExtract,
@@ -603,7 +603,7 @@ fn Channel_Pinned_OpenDocument_Calls() {
 
 	assert!(
 		ChannelExtract::Closure(
-			&Maintain::Codegen::Sync::SkyEvent::Raw(&LandRoot())
+			&LibraryMaintain::Codegen::Sync::SkyEvent::Raw(&LandRoot())
 				.expect("the event table reads"),
 			&Calls
 		)
@@ -749,7 +749,7 @@ fn Channel_Table_Pinned_ChannelRs() {
 fn SkyChannel_TypeScript_Pinned_InstallDebug() {
 	let Text = Land("Element/Sky/Source/Function/Sky/Bridge/InstallDebug.ts");
 
-	let Events = Maintain::Codegen::Sync::SkyEvent::Spelled(&LandRoot())
+	let Events = LibraryMaintain::Codegen::Sync::SkyEvent::Spelled(&LandRoot())
 		.expect("the event table reads");
 
 	let Found =
@@ -792,7 +792,7 @@ fn Command_Pinned_VSCodeTestData() {
 /// and map to the same 33 swallow rules the Wind shim consumes.
 #[test]
 fn Provider_Pinned_Swallow_Policy() {
-	let Rows = Maintain::Derive::Provider::Fn(&LandRoot())
+	let Rows = LibraryMaintain::Derive::Provider::Fn(&LandRoot())
 		.expect("the provider rows derive from Route::Swallow");
 
 	assert_eq!(Rows.len(), 33, "the swallow policy carries 33 provider rows");

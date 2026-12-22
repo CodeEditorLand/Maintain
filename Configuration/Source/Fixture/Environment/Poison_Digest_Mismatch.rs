@@ -1,4 +1,4 @@
-//! # Maintain::Fixture::Environment::Poison_Digest_Mismatch: a recorded digest mismatch is detected
+//! # LibraryMaintain::Fixture::Environment::Poison_Digest_Mismatch: a recorded digest mismatch is detected
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Maintain::Test::Knowledge::Extraction: one operation, read from the pinned source
+//! # LibraryMaintain::Test::Knowledge::Extraction: one operation, read from the pinned source
 //!
 //! ## Contract
 //!
@@ -38,7 +38,7 @@
 
 use std::path::PathBuf;
 
-use Maintain::{Codegen::Contract::TypeScript, Derive::IPC::Extract};
+use LibraryMaintain::{Codegen::Contract::TypeScript, Derive::IPC::Extract};
 
 /// Read the pinned client and assert the operation it declares.
 #[test]

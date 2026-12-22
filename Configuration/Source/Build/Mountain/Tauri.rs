@@ -102,7 +102,7 @@ pub(super) fn Configure_Tauri(
 	// R23/R24: make sure the embedded frontendDist carries the workbench tree
 	// before Mountain compiles, even when Sky's CopyVSCodeAssets did not run
 	// (clean Sky/Target or a build that skipped beforeBuildCommand).
-	Materialize_Static_Application()?;
+	Materialize_Static_Application_At(std::path::Path::new("."))?;
 
 	// R24 ordering: `tauri.conf.json` is watched by the build script, so
 	// rewriting identical bytes would bump its mtime on every build, re-run
@@ -137,15 +137,19 @@ pub(super) fn Configure_Tauri(
 ///
 /// Returns an error when the Rest tree is missing `out/vs` (run `Rest server`)
 /// or when a file cannot be copied.
-fn Materialize_Static_Application() -> Result<(), Box<dyn std::error::Error>> {
-	// Paths are relative to `Element/Mountain` (the build script cwd).
-	let Source = std::path::Path::new("../Sky/Target");
+fn Materialize_Static_Application_At(
+	Base:&std::path::Path,
+) -> Result<(), Box<dyn std::error::Error>> {
+	// `Base` is `Element/Mountain`: the build script passes `.` (its cwd), and
+	// the CLI passes the absolute directory before Tauri validates
+	// `frontendDist`. Paths are built from `Base` so both callers agree.
+	let Source = Base.join("../Sky/Target");
 
 	if !Source.is_dir() {
 		return Ok(());
 	}
 
-	let Rest = std::path::Path::new("../Rest/Target/Microsoft/VSCode");
+	let Rest = Base.join("../Rest/Target/Microsoft/VSCode");
 
 	let Vs = Rest.join("out/vs");
 
@@ -158,11 +162,11 @@ fn Materialize_Static_Application() -> Result<(), Box<dyn std::error::Error>> {
 		.into());
 	}
 
-	let Target = std::path::Path::new("Target/frontend");
+	let Target = Base.join("Target/frontend");
 
-	std::fs::create_dir_all(Target)?;
+	std::fs::create_dir_all(&Target)?;
 
-	for Entry in std::fs::read_dir(Source)? {
+	for Entry in std::fs::read_dir(&Source)? {
 		let Entry = Entry?;
 
 		// `Static` is assembled from the Rest tree below; the Astro output's
@@ -262,7 +266,7 @@ fn Materialize_Static_Application() -> Result<(), Box<dyn std::error::Error>> {
 	// `/Worker/CSS/Load.js`, `/Worker/Policy.js`, `/Worker/Register.js` and
 	// `/Telemetry/Bridge.js` from it (embedded via `frontendDist`, or served
 	// from Resources on the disk host).
-	let Worker = std::path::Path::new("../Worker/Target");
+	let Worker = Base.join("../Worker/Target");
 
 	let WorkerLinks:[(&std::path::Path, &str); 3] = [
 		(&Worker.join("Worker.js"), "Worker.js"),
@@ -289,6 +293,17 @@ fn Materialize_Static_Application() -> Result<(), Box<dyn std::error::Error>> {
 	}
 
 	Ok(())
+}
+
+/// Materialize `Element/Mountain/Target/frontend` before the Tauri CLI checks
+/// `frontendDist`. Tauri validates the asset directory before Cargo runs the
+/// Mountain build script, so the CLI must prepare the private frontend after
+/// Sky has built `Sky/Target` and before it starts `tauri build`. The build
+/// script refreshes the same directory during compilation.
+pub(super) fn Prepare_Frontend(
+	LandRoot:&std::path::Path,
+) -> Result<(), Box<dyn std::error::Error>> {
+	Materialize_Static_Application_At(&LandRoot.join("Element/Mountain"))
 }
 
 /// Copies `Source` to `Dest` as real files; never creates a symlink.

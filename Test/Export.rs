@@ -1,4 +1,4 @@
-//! # Maintain::Test::Export: tests for `Build::Export`
+//! # LibraryMaintain::Test::Export: tests for `Build::Export`
 //!
 //! ## Contract
 //!
@@ -43,7 +43,7 @@
 
 use std::{collections::HashMap, path::PathBuf};
 
-use Maintain::Build::Export;
+use LibraryMaintain::Build::Export;
 
 /// The planned steps for `Procedure/Export`.
 fn Planned() -> Vec<Store::Step::Type> {
@@ -61,7 +61,7 @@ fn Context() -> Export::Context {
 	Export::Context {
 		BuildArgs:Vec::new(),
 
-		Config:Maintain::Configuration::Struct {
+		Config:LibraryMaintain::Configuration::Struct {
 			Binary:None,
 
 			BuildCommands:None,

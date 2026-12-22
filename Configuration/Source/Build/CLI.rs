@@ -721,7 +721,7 @@ fn Size(Profile:&str, Environment:&HashMap<String, String>) {
 
 		let Bundle = Bundles
 			.iter()
-			.map(|Relative| Base.join(Relative))
+			.map(|Relative| Base.join(*Relative))
 			.find(|Each| Each.is_dir());
 
 		let Some(Bundle) = Bundle else {
@@ -1041,8 +1041,15 @@ fn Compile_Cocoon(
 	// The script and the package scripts it starts use `Rest` (through
 	// `RestBinary` or `../../Target/debug/Rest`); pass the host-suffixed
 	// resolved binary so Windows does not need a bare `Rest` on `PATH`.
-	let RestBinary =
-		Spatial::Path::Slash(&Constructive::Binary::Fn("Rest", Root, Release));
+	let RestBinary = match Environment.get("RestBinary") {
+		Some(Value) => Value.clone(),
+
+		None => {
+			Spatial::Path::Slash(&Constructive::Binary::Fn(
+				"Rest", Root, Release,
+			))
+		},
+	};
 
 	let Status = std::process::Command::new(crate::Runtime::Shell::Program())
 		.arg("Source/prepublishOnly.sh")
@@ -1086,8 +1093,15 @@ fn Compile_Wind(
 	// The script and the package scripts it starts use `Rest` (through
 	// `RestBinary` or `../../Target/debug/Rest`); pass the host-suffixed
 	// resolved binary so Windows does not need a bare `Rest` on `PATH`.
-	let RestBinary =
-		Spatial::Path::Slash(&Constructive::Binary::Fn("Rest", Root, Release));
+	let RestBinary = match Environment.get("RestBinary") {
+		Some(Value) => Value.clone(),
+
+		None => {
+			Spatial::Path::Slash(&Constructive::Binary::Fn(
+				"Rest", Root, Release,
+			))
+		},
+	};
 
 	let WindStatus = std::process::Command::new(crate::Runtime::Shell::Program())
 		.arg("Source/prepublishOnly.sh")
@@ -1354,7 +1368,7 @@ pub(crate) fn Execute(
 
 	// The store binary the Sky build polls and publishes with: the same
 	// profile-ordered rule, so the build and its store step cannot disagree.
-	let StoreBinary = Constructive::Binary::Fn("store", &SeamCwd, !IsDebug);
+	let StoreBinary = Constructive::Binary::Fn("Store", &SeamCwd, !IsDebug);
 
 	// The compiler the Element scripts run: absolute, profile-ordered, so no
 	// script hardcodes `../../Target/debug/Rest`.
@@ -1381,6 +1395,61 @@ pub(crate) fn Execute(
 
 	SeamEnvironment.push(("RestBinary", RestBinary.as_str()));
 
+	// The Tauri child (and the package scripts it starts) needs the resolved
+	// POSIX shell's directory on `PATH`; build it with the host separator.
+	let SeamPath = match crate::Runtime::Shell::Present() {
+		true => Some(crate::Runtime::Shell::Path(&[])),
+
+		false => None,
+	};
+
+	if let Some(Path) = &SeamPath {
+		if !EnvironmentVariables.contains_key("PATH") {
+			SeamEnvironment.push(("PATH", Path.as_str()));
+		}
+	}
+
+	// Tauri validates `frontendDist` (`Target/frontend`) before Cargo runs
+	// Mountain's build script, so the private frontend must exist before the
+	// Tauri CLI starts. Build the Sky pages first, then materialize the
+	// frontend from `Sky/Target` and the Rest tree. Tauri's own
+	// `beforeBuildCommand` rebuilds Sky/Target atomically, while this private
+	// copy remains available for validation and embedding.
+	if IsTauri {
+		println!("\nPreparing Sky pages and embedded frontend...");
+
+		let SkyArgs = [
+			"run",
+			"prepublishOnly",
+			"--filter=@codeeditorland/sky",
+			"--force",
+		];
+
+		let SkyCode = Stream::Fn(
+			"pnpm",
+			&SkyArgs,
+			&SeamCwd,
+			&SeamEnvironment,
+		)
+		.map_err(|Cause| {
+			Enum::Command(format!("Failed to build Sky pages: {Cause}"))
+		})?;
+
+		if SkyCode != 0 {
+			return Err(Enum::Command(format!(
+				"Sky pages build failed with exit code: {SkyCode}"
+			)));
+		}
+
+		crate::Build::Mountain::Prepare_Frontend(&SeamCwd).map_err(
+			|Cause| {
+				Enum::Refused(format!("frontend preparation: {Cause}"))
+			},
+		)?;
+
+		Stage_Sidecar(&SeamCwd, EnvironmentVariables)?;
+	}
+
 	let Code = Stream::Fn(
 		MaintainBinary.as_str(),
 		&SeamArgs,
@@ -1405,6 +1474,99 @@ pub(crate) fn Execute(
 			Err(Enum::Command(format!("Build failed with exit code: {}", Code)))
 		},
 	}
+}
+
+/// Stage the selected Node.js sidecar under `Element/Mountain/Binary` for
+/// Tauri's `bundle.externalBin` (`Binary/node`). The staged name carries the
+/// target triple and the host executable suffix, matching what Tauri's
+/// resource resolver probes before Cargo compiles Mountain.
+fn Stage_Sidecar(
+	Root:&std::path::Path,
+	Environment:&HashMap<String, String>,
+) -> Type<()> {
+	let Version = Environment
+		.get("NODE_VERSION")
+		.map(|Each| Each.trim())
+		.filter(|Each| !Each.is_empty())
+		.ok_or_else(|| {
+			Enum::Refused(
+				"NODE_VERSION is not set; cannot stage the Node sidecar"
+					.to_string(),
+			)
+		})?;
+
+	let Triple = crate::Build::Target::Detect::Fn().map_err(|Cause| {
+		Enum::Refused(format!("cannot detect target triple: {Cause}"))
+	})?;
+
+	let Source = Root
+		.join("Element/SideCar")
+		.join(&Triple)
+		.join("NODE")
+		.join(Version)
+		.join(if cfg!(windows) { "node.exe" } else { "bin/node" });
+
+	if !Source.is_file() {
+		return Err(Enum::Refused(format!(
+			"Node sidecar {Version} is not provisioned at {}; populate \
+			 Element/SideCar/{Triple}/NODE/{Version} before building",
+			Source.display()
+		)));
+	}
+
+	let Directory = Root.join("Element/Mountain/Binary");
+
+	std::fs::create_dir_all(&Directory).map_err(|Cause| {
+		Enum::Refused(format!(
+			"cannot create sidecar staging directory {}: {Cause}",
+			Directory.display()
+		))
+	})?;
+
+	let Destination = Directory.join(format!(
+		"node-{Triple}{}",
+		std::env::consts::EXE_SUFFIX
+	));
+
+	std::fs::copy(&Source, &Destination).map_err(|Cause| {
+		Enum::Refused(format!(
+			"cannot stage Node sidecar {} to {}: {Cause}",
+			Source.display(),
+			Destination.display()
+		))
+	})?;
+
+	#[cfg(not(target_os = "windows"))]
+	{
+		use std::os::unix::fs::PermissionsExt;
+
+		let mut Permission = std::fs::metadata(&Destination)
+			.map_err(|Cause| {
+				Enum::Refused(format!(
+					"cannot read staged sidecar {}: {Cause}",
+					Destination.display()
+				))
+			})?
+			.permissions();
+
+		Permission.set_mode(0o755);
+
+		std::fs::set_permissions(&Destination, Permission).map_err(
+			|Cause| {
+				Enum::Refused(format!(
+					"cannot mark staged sidecar executable {}: {Cause}",
+					Destination.display()
+				))
+			},
+		)?;
+	}
+
+	println!(
+		"Staged Node sidecar {Version} -> {}",
+		Destination.display()
+	);
+
+	Ok(())
 }
 
 /// The tier-dependent Tauri configuration shape, resolved before the CLI

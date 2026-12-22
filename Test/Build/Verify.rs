@@ -1,4 +1,4 @@
-//! # Maintain::Test::Build::Verify: the verification manifest is derived from the build's facts
+//! # LibraryMaintain::Test::Build::Verify: the verification manifest is derived from the build's facts
 //!
 //! ## Contract
 //!
@@ -36,7 +36,7 @@
 
 use std::{collections::HashMap, path::PathBuf};
 
-use Maintain::Build::{
+use LibraryMaintain::Build::{
 	Route::{Env_Pairs, For_Profile},
 	Verify,
 };

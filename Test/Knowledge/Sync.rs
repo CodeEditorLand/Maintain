@@ -1,4 +1,4 @@
-//! # Maintain::Test::Knowledge::Sync: the Sync facts read from pinned source
+//! # LibraryMaintain::Test::Knowledge::Sync: the Sync facts read from pinned source
 //!
 //! ## Contract
 //!
@@ -44,7 +44,7 @@
 
 use std::path::PathBuf;
 
-use Maintain::Derive::{
+use LibraryMaintain::Derive::{
 	Channel::{Extract, Extract::RouteTable},
 	Define,
 	Handler,
@@ -314,12 +314,12 @@ fn Sky_Macro_Emits() {
 #[test]
 fn Sky_Enum_Emits() {
 	let Events = vec![
-		Maintain::Derive::Channel::Project::Event::Struct {
+		LibraryMaintain::Derive::Channel::Project::Event::Struct {
 			Variant:"DocumentsOpen".to_string(),
 
 			Wire:"sky://documents/open".to_string(),
 		},
-		Maintain::Derive::Channel::Project::Event::Struct {
+		LibraryMaintain::Derive::Channel::Project::Event::Struct {
 			Variant:"TreeViewCreate".to_string(),
 
 			Wire:"sky://treeview/create".to_string(),
@@ -353,7 +353,7 @@ fn Sky_Enum_Emits() {
 
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
-	let Raw = Maintain::Codegen::Sync::SkyEvent::Raw(
+	let Raw = LibraryMaintain::Codegen::Sync::SkyEvent::Raw(
 		Root.parent().and_then(|Each| Each.parent()).expect("land root"),
 	)
 	.expect("the event table reads");
@@ -402,11 +402,11 @@ fn Channel_Event_Bridge() {
 	let LandRoot =
 		Root.parent().and_then(|Each| Each.parent()).expect("land root");
 
-	let Output = Maintain::Codegen::Sync::SkyChannel::Fn(LandRoot)
+	let Output = LibraryMaintain::Codegen::Sync::SkyChannel::Fn(LandRoot)
 		.expect("the sky channels render");
 
 	let Rows =
-		Maintain::Codegen::Sync::ChannelEvent::Rows(LandRoot, &Output.Channels)
+		LibraryMaintain::Codegen::Sync::ChannelEvent::Rows(LandRoot, &Output.Channels)
 			.expect("the channel-event rows derive");
 
 	let Row = |Channel:&str, Event:&str| {

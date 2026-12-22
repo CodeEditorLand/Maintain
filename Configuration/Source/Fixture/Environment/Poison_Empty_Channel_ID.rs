@@ -1,4 +1,4 @@
-//! # Maintain::Fixture::Environment::Poison_Empty_Channel_ID: an empty channel id is refused
+//! # LibraryMaintain::Fixture::Environment::Poison_Empty_Channel_ID: an empty channel id is refused
 //!
 //! ## Contract
 //!

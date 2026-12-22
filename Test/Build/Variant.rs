@@ -1,4 +1,4 @@
-//! # Maintain::Test::Build::Variant: the shell/route mapping consumed by Maintain Pages and Build
+//! # LibraryMaintain::Test::Build::Variant: the shell/route mapping consumed by Maintain Pages and Build
 //!
 //! ## Contract
 //!
@@ -45,7 +45,7 @@
 )]
 
 use bbtree::unsync::BBTreeMap;
-use Maintain::{
+use LibraryMaintain::{
 	Build::Variant::{
 		Apply_Shell,
 		Canonical_Route,

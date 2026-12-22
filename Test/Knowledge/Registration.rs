@@ -1,4 +1,4 @@
-//! # Maintain::Test::Knowledge::Registration: the container's seams, read from source
+//! # LibraryMaintain::Test::Knowledge::Registration: the container's seams, read from source
 //!
 //! ## Contract
 //!
@@ -40,7 +40,7 @@
 
 use std::path::PathBuf;
 
-use Maintain::Derive::Registration::Extract;
+use LibraryMaintain::Derive::Registration::Extract;
 
 /// One exact registration is read, and the module yields many.
 #[test]

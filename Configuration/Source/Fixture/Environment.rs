@@ -1,4 +1,4 @@
-//! # Maintain::Fixture::Environment: the store fixture's environment checks
+//! # LibraryMaintain::Fixture::Environment: the store fixture's environment checks
 //!
 //! ## Contract
 //!

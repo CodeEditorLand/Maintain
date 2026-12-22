@@ -1,4 +1,4 @@
-//! # Maintain::Test::Knowledge::Command: the menu group that was never a command
+//! # LibraryMaintain::Test::Knowledge::Command: the menu group that was never a command
 //!
 //! ## Contract
 //!
@@ -38,7 +38,7 @@
 
 use std::path::PathBuf;
 
-use Maintain::Derive::Command::Extract;
+use LibraryMaintain::Derive::Command::Extract;
 
 /// Read the pinned actions module and assert the two relationships.
 #[test]

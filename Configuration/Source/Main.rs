@@ -35,7 +35,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Maintain::CLI;
+use LibraryMaintain::CLI;
 
 /// The allocator every pass runs under.
 ///

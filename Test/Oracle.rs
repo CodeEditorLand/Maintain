@@ -1,4 +1,4 @@
-//! # Maintain::Test::Oracle: tests for `Rest::Oracle`
+//! # LibraryMaintain::Test::Oracle: tests for `Rest::Oracle`
 //!
 //! ## Contract
 //!
@@ -48,7 +48,7 @@
 
 use std::path::Path;
 
-use Maintain::Oracle;
+use LibraryMaintain::Oracle;
 
 /// A module carrying every declaration kind, one same-file base, two external
 /// heritage names, a proxy binding, two imports and two export forms.

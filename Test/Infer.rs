@@ -1,4 +1,4 @@
-//! # Maintain::Test::Infer: tests for `Build::Infer`
+//! # LibraryMaintain::Test::Infer: tests for `Build::Infer`
 //!
 //! ## Contract
 //!
@@ -43,7 +43,7 @@
 
 use std::path::PathBuf;
 
-use Maintain::Build::Infer;
+use LibraryMaintain::Build::Infer;
 
 /// The planned steps for `Procedure/Infer`.
 fn Planned() -> Vec<Store::Step::Type> {

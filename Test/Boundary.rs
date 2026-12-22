@@ -1,4 +1,4 @@
-//! # Maintain::Test::Boundary: the Maintain plane boundary test
+//! # LibraryMaintain::Test::Boundary: the Maintain plane boundary test
 //!
 //! ## Contract
 //!
@@ -44,7 +44,7 @@
 
 use std::path::{Path, PathBuf};
 
-use Maintain::Boundary;
+use LibraryMaintain::Boundary;
 
 /// The Land workspace root above this Maintain crate.
 fn Land_Root() -> PathBuf {

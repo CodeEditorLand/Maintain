@@ -1,4 +1,4 @@
-//! # Maintain::Fixture::Environment::With_Scratch: run one poison over a scratch copy
+//! # LibraryMaintain::Fixture::Environment::With_Scratch: run one poison over a scratch copy
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Maintain::Fixture::Environment::Poison_Duplicate_Row: a duplicate row key is refused
+//! # LibraryMaintain::Fixture::Environment::Poison_Duplicate_Row: a duplicate row key is refused
 //!
 //! ## Contract
 //!

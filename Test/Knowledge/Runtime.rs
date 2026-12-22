@@ -1,4 +1,4 @@
-//! # Maintain::Test::Knowledge::Runtime: the pinned runtime is not the acquired runtime
+//! # LibraryMaintain::Test::Knowledge::Runtime: the pinned runtime is not the acquired runtime
 //!
 //! ## Contract
 //!
@@ -36,7 +36,7 @@
 
 use std::path::PathBuf;
 
-use Maintain::Derive::Runtime::{Extract, Resolve};
+use LibraryMaintain::Derive::Runtime::{Extract, Resolve};
 
 /// The cache states a patch, and the pin is not it.
 #[test]

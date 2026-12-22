@@ -1,4 +1,4 @@
-//! # Maintain::Test::Report: dev telemetry capture drains back
+//! # LibraryMaintain::Test::Report: dev telemetry capture drains back
 //!
 //! ## Contract
 //!
@@ -32,7 +32,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Maintain::Runtime::Report;
+use LibraryMaintain::Runtime::Report;
 use Evidential::Word;
 
 /// Assert a captured `Note` record drains back with its word and one field
