@@ -58,12 +58,10 @@ pub fn Render(Source:&str, Rows:&[(String, String)], Tail:&str) -> String {
 		Tail,
 	);
 
-	let Rendered = Hosted::Template::Apply::Fn(
+	Hosted::Template::Apply::Fn(
 		Template,
 		&[("__SOURCE__", Source), ("__TABLE__", &Table_Text)],
-	);
-
-	Rendered
+	)
 }
 
 /// Parse emitted TypeScript with OXC and re-emit it through codegen, returning

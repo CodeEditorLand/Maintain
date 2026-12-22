@@ -4,14 +4,19 @@
 //!
 //! - `Fn(LandRoot:&Path) -> Type<Output>`: read the `DefineSkyEvents!` table
 //!   for the variant-to-wire map, scan the Mountain and Vine Rust call sites
-//!   through `Derive::SkyChannel::Extract::Rust` with that table, scan the Sky
+//!   through `Derive::SkyChannel::Extract::Rust` with that table plus the
+//!   `SendUserInterfaceRequest` helper scan (`RequestEmits`), scan the Sky
 //!   TypeScript uses through `Derive::SkyChannel::Extract::TypeScript`, join
 //!   them with `Derive::SkyChannel::Extract::Join`, and render
-//!   `SkyChannels.ts`.
+//!   `SkyChannels.ts`. `Extract::Rust` expands a `format!("sky://...")`
+//!   literal prefix (directly or through a local binding) to every table wire
+//!   that starts with it, and reads `SendNotification::Fn`/`RelayToSky::Fn`
+//!   channel arguments.
 //! - `Warn(Found:&[Channel::Struct])`: print every channel with an emitter and
 //!   no listener, or a listener and no emitter, without dropping it.
 //! - `MUST` every channel name come from parsed syntax or the event table,
-//!   never from a regex over the file text (mechanism: the two extract calls).
+//!   never from a regex over the file text (mechanism: the extract calls and
+//!   `RequestEmits`'s `syn` parse).
 //! - `MUST` render through the sibling `SkyChannels.ts` template compiled by
 //!   `Compile::Template!`, substituting `__NAMES__`, `__ROWS__` and `__COUNT__`
 //!   (mechanism: one `Hosted::Template::Apply` call).
@@ -23,6 +28,13 @@
 //!
 //! - Does not prove a call site runs in the selected entry; a syntactic use is
 //!   the evidence it records.
+//! - `RequestEmits` resolves the `SendUserInterfaceRequest` channel argument
+//!   only when it is a literal, a `SkyEvent::Enum::<Variant>.AsStr()` path or a
+//!   local `let` binding to one of those; a parameter passed through another
+//!   wrapper is invisible.
+//! - A dynamically formatted channel is recorded against every `SkyEvent`
+//!   wire sharing its literal prefix, not the one suffix the runtime picks, so
+//!   a prefix can over-approximate the concrete channel.
 //! - Does not validate the TypeScript beyond `Codegen::Table::Validate`.
 //!
 //! Because: both sides of a channel are derived from their own syntax, so the
@@ -30,8 +42,13 @@
 
 use std::path::{Path, PathBuf};
 
+use bbtree::unsync::BBTreeMap;
+
 use crate::{
-	Derive::SkyChannel::Project::{Channel, Emit, Listen},
+	Derive::{
+		Channel::Project::Event,
+		SkyChannel::Project::{Channel, Emit, Listen},
+	},
 	Runtime::Error::{Enum, Result::Type},
 };
 
@@ -98,12 +115,24 @@ pub fn Fn(LandRoot:&Path) -> Type<Output> {
 				return Ok(Vec::new());
 			}
 
-			crate::Derive::SkyChannel::Extract::Rust(
-				&super::Read::Fn(At)?,
-				&super::Relative::Fn(LandRoot, At),
-				&Raw,
+			let Text = super::Read::Fn(At)?;
+
+			let Relative = super::Relative::Fn(LandRoot, At);
+
+			let mut Emits = crate::Derive::SkyChannel::Extract::Rust(
+				&Text, &Relative, &Raw,
 			)
-			.map_err(|Each| Enum::Manifest(Each.join("; ")))
+			.map_err(|Each| Enum::Manifest(Each.join("; ")))?;
+
+			// `SendUserInterfaceRequest(Environment, EventName, Payload)` is
+			// Mountain's shared request/reply emitter; its channel argument is
+			// not named like an `Emit*` call, so record those sites here.
+			Emits.extend(
+				RequestEmits(&Text, &Relative, &Raw)
+					.map_err(|Each| Enum::Manifest(Each))?,
+			);
+
+			Ok(Emits)
 		},
 	)?;
 
@@ -140,6 +169,296 @@ pub fn Fn(LandRoot:&Path) -> Type<Output> {
 
 		Channels,
 	})
+}
+
+/// Read `SendUserInterfaceRequest` call sites in one Rust module whose second
+/// argument resolves to a `sky://` wire.
+///
+/// # Errors
+///
+/// Returns a `Path`-prefixed message when `Text` does not parse.
+fn RequestEmits(
+	Text:&str,
+
+	Path:&str,
+
+	Events:&[Event::Struct],
+) -> Result<Vec<Emit::Struct>, String> {
+	let Source =
+		syn::parse_file(Text).map_err(|Each| format!("{Path}: {Each}"))?;
+
+	let mut Collector = RequestCollector {
+		File:Path.to_string(),
+
+		Found:Vec::new(),
+
+		Events,
+
+		Scopes:Vec::new(),
+	};
+
+	syn::visit::Visit::visit_file(&mut Collector, &Source);
+
+	Ok(Collector.Found)
+}
+
+/// The one selection pass over a parsed Rust module for
+/// `SendUserInterfaceRequest` call sites.
+struct RequestCollector<'a> {
+	/// The repository-relative file the call sites were read from.
+	File:String,
+
+	/// The emit call sites found, in source order.
+	Found:Vec<Emit::Struct>,
+
+	/// The event table that resolves a `SkyEvent::Enum::<Variant>` argument.
+	Events:&'a [Event::Struct],
+
+	/// The local `let` bindings per open block that hold a resolved wire.
+	Scopes:Vec<BBTreeMap<String, String>>,
+}
+
+impl<'ast, 'a> syn::visit::Visit<'ast> for RequestCollector<'a> {
+	/// Record a `SendUserInterfaceRequest` call (channel is argument 1).
+	fn visit_expr_call(&mut self, Node:&'ast syn::ExprCall) {
+		if let syn::Expr::Path(Value) = &*Node.func {
+			if Value
+				.path
+				.segments
+				.last()
+				.map(|Each| {
+					Each.ident.to_string() == "SendUserInterfaceRequest"
+				})
+				.unwrap_or(false)
+			{
+				self.Record(&Node.args, 1);
+			}
+		}
+
+		syn::visit::visit_expr_call(self, Node);
+	}
+
+	/// Push a scope for a block, visit it, and drop its local bindings.
+	fn visit_block(&mut self, Node:&'ast syn::Block) {
+		self.Scopes.push(BBTreeMap::new());
+
+		syn::visit::visit_block(self, Node);
+
+		self.Scopes.pop();
+	}
+
+	/// Record a `let` binding whose initializer resolves to a `sky://` wire.
+	fn visit_local(&mut self, Node:&'ast syn::Local) {
+		if let (syn::Pat::Ident(Ident), Some(Init)) = (&Node.pat, &Node.init) {
+			if let Some(Wire) = self.Wire(&Init.expr) {
+				if Wire.starts_with("sky://") {
+					if let Some(Scope) = self.Scopes.last_mut() {
+						Scope.insert(Ident.ident.to_string(), Wire);
+					}
+				}
+			}
+		}
+
+		syn::visit::visit_local(self, Node);
+	}
+
+	/// Descend into an expression-position macro's token stream for Rust the
+	/// syntax tree cannot see (`effect!(run_time, { ... })`).
+	fn visit_expr_macro(&mut self, Node:&'ast syn::ExprMacro) {
+		RequestMacroTokens(
+			&Node.mac.tokens,
+			&self.File,
+			self.Events,
+			&mut self.Found,
+		);
+
+		syn::visit::visit_expr_macro(self, Node);
+	}
+
+	/// Descend into a statement-position macro's token stream.
+	fn visit_stmt_macro(&mut self, Node:&'ast syn::StmtMacro) {
+		RequestMacroTokens(
+			&Node.mac.tokens,
+			&self.File,
+			self.Events,
+			&mut self.Found,
+		);
+
+		syn::visit::visit_stmt_macro(self, Node);
+	}
+
+	/// Descend into an item-position macro's token stream.
+	fn visit_item_macro(&mut self, Node:&'ast syn::ItemMacro) {
+		RequestMacroTokens(
+			&Node.mac.tokens,
+			&self.File,
+			self.Events,
+			&mut self.Found,
+		);
+
+		syn::visit::visit_item_macro(self, Node);
+	}
+}
+
+/// Descend into the groups of a macro token stream for `RequestCollector`.
+fn RequestMacroTokens(
+	Tokens:&proc_macro2::TokenStream,
+
+	File:&str,
+
+	Events:&[Event::Struct],
+
+	Found:&mut Vec<Emit::Struct>,
+) {
+	for Tree in Tokens.clone() {
+		let Group = match Tree {
+			proc_macro2::TokenTree::Group(Value) => Value,
+
+			_ => continue,
+		};
+
+		let Stream = Group.stream();
+
+		if RequestVisitGroup(&Stream, File, Events, Found) {
+			continue;
+		}
+
+		RequestMacroTokens(&Stream, File, Events, Found);
+	}
+}
+
+/// Visit one macro group's tokens as a block or a match-arm list; whether it
+/// parsed.
+fn RequestVisitGroup(
+	Stream:&proc_macro2::TokenStream,
+
+	File:&str,
+
+	Events:&[Event::Struct],
+
+	Found:&mut Vec<Emit::Struct>,
+) -> bool {
+	if let Ok(Block) = syn::parse2::<syn::Block>(quote::quote! { { #Stream } })
+	{
+		let mut Collector = RequestCollector {
+			File:File.to_string(),
+
+			Found:std::mem::take(Found),
+
+			Events,
+
+			Scopes:Vec::new(),
+		};
+
+		syn::visit::Visit::visit_block(&mut Collector, &Block);
+
+		*Found = Collector.Found;
+
+		return true;
+	}
+
+	if let Ok(Expression) =
+		syn::parse2::<syn::Expr>(quote::quote! { match __Land { #Stream } })
+	{
+		let mut Collector = RequestCollector {
+			File:File.to_string(),
+
+			Found:std::mem::take(Found),
+
+			Events,
+
+			Scopes:Vec::new(),
+		};
+
+		syn::visit::Visit::visit_expr(&mut Collector, &Expression);
+
+		*Found = Collector.Found;
+
+		return true;
+	}
+
+	false
+}
+
+impl RequestCollector<'_> {
+	/// Record one call when its argument at `Index` resolves to a `sky://`
+	/// wire.
+	fn Record(
+		&mut self,
+
+		Arguments:&syn::punctuated::Punctuated<syn::Expr, syn::Token![,]>,
+
+		Index:usize,
+	) {
+		let Wire = match Arguments
+			.iter()
+			.nth(Index)
+			.and_then(|Each| self.Wire(Each))
+		{
+			Some(Value) => Value,
+
+			None => return,
+		};
+
+		if !Wire.starts_with("sky://") {
+			return;
+		}
+
+		self.Found.push(Emit::Struct { File:self.File.clone(), Name:Wire });
+	}
+
+	/// The `sky://` wire an expression resolves to, when it resolves.
+	fn Wire(&self, Expression:&syn::Expr) -> Option<String> {
+		match Expression {
+			syn::Expr::Lit(_) => crate::Derive::Table::Str::Fn(Expression),
+
+			syn::Expr::Paren(Value) => self.Wire(&Value.expr),
+
+			syn::Expr::Reference(Value) => self.Wire(&Value.expr),
+
+			syn::Expr::MethodCall(Value) => {
+				match Value.method.to_string().as_str() {
+					"AsStr" | "to_string" | "to_owned" => {
+						self.Wire(&Value.receiver)
+					},
+
+					_ => None,
+				}
+			},
+
+			syn::Expr::Path(Value) => {
+				let Segments:Vec<String> = Value
+					.path
+					.segments
+					.iter()
+					.map(|Each| Each.ident.to_string())
+					.collect();
+
+				if Segments.len() == 1 {
+					return self
+						.Scopes
+						.iter()
+						.rev()
+						.find_map(|Each| Each.get(&Segments[0]).cloned());
+				}
+
+				if Segments.len() >= 2 && Segments[Segments.len() - 2] == "Enum"
+				{
+					let Variant = &Segments[Segments.len() - 1];
+
+					return self
+						.Events
+						.iter()
+						.find(|Each| &Each.Variant == Variant)
+						.map(|Each| Each.Wire.clone());
+				}
+
+				None
+			},
+
+			_ => None,
+		}
+	}
 }
 
 /// Render the Sky channel mirror as TypeScript.

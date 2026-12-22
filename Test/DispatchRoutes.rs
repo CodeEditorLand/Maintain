@@ -89,17 +89,15 @@ impl<'ast> Visit<'ast> for Collector {
 	fn visit_macro(&mut self, Node:&'ast Macro) {
 		let Segments = &Node.path.segments;
 
-		let Named = Segments
+		if Segments
 			.last()
 			.map(|Each| Each.ident == "Trigger" || Each.ident == "Lookup")
-			.unwrap_or(false);
-
-		let Composed = Segments
-			.first()
-			.map(|Each| Each.ident == "Compositional")
-			.unwrap_or(false);
-
-		if Named && Composed {
+			.unwrap_or(false)
+			&& Segments
+				.first()
+				.map(|Each| Each.ident == "Compositional")
+				.unwrap_or(false)
+		{
 			self.Out.Macros += 1;
 
 			WalkTokens(&Node.tokens, &mut self.Out);
@@ -168,9 +166,10 @@ fn WalkTokens(Tokens:&proc_macro2::TokenStream, Out:&mut Extracted) {
 			// collected.
 			if let Expr::Match(Match) = &Expression {
 				for Arm in &Match.arms {
-					let Tokens = quote::ToTokens::to_token_stream(&Arm.pat);
-
-					LiteralTokens(&Tokens, &mut Out.Literals);
+					LiteralTokens(
+						&quote::ToTokens::to_token_stream(&Arm.pat),
+						&mut Out.Literals,
+					);
 				}
 			}
 

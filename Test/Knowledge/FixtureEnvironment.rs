@@ -136,15 +136,15 @@ fn Poison_Table() {
 
 	assert!(!Rows.is_empty(), "the poison table has rows");
 
-	let Semantic =
-		Rows.iter().filter(|(_, Kind, _)| Kind == "semantic").count();
+	assert!(
+		Rows.iter().filter(|(_, Kind, _)| Kind == "semantic").count() > 0,
+		"the table has semantic poisons"
+	);
 
-	let Cosmetic =
-		Rows.iter().filter(|(_, Kind, _)| Kind == "cosmetic").count();
-
-	assert!(Semantic > 0, "the table has semantic poisons");
-
-	assert!(Cosmetic > 0, "the table has cosmetic poisons");
+	assert!(
+		Rows.iter().filter(|(_, Kind, _)| Kind == "cosmetic").count() > 0,
+		"the table has cosmetic poisons"
+	);
 
 	for (Name, Kind, Passed) in &Rows {
 		assert!(

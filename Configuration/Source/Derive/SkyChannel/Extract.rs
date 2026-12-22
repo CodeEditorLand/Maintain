@@ -5,11 +5,14 @@
 //! - `Rust(Text:&str, Path:&str, Events:&[Event::Struct]) ->
 //!   Result<Vec<Emit::Struct>, Vec<String>>`: parses one Rust module and
 //!   returns every call whose callee is `Emit*`/`emit`/`emit_str` (channel is
-//!   the first argument) or `LogSkyEmit` (channel is the second argument),
+//!   the first argument), `LogSkyEmit` (channel is the second argument) or
+//!   `SendNotification::Fn`/`RelayToSky::Fn` (channel is the second argument),
 //!   whose channel resolves to a `sky://` wire: a string literal, a
 //!   `SkyEvent::Enum::<Variant>.AsStr()` path resolved through `Events`
-//!   (optionally wrapped in `.to_string()`/`.to_owned()`), or a local `let`
-//!   binding to one of those, in source order.
+//!   (optionally wrapped in `.to_string()`/`.to_owned()`), a local `let`
+//!   binding to one of those, or a `format!` whose template starts with
+//!   `sky://` and whose literal prefix before the first `{` matches one or
+//!   more `Events` wires (each matching wire is recorded), in source order.
 //! - `TypeScript(Text:&str, Path:&str, Events:&[Event::Struct]) ->
 //!   Result<Vec<Listen::Struct>, Vec<String>>`: parses one TypeScript module
 //!   and returns every `listen`/`Register` call with a `sky://` string literal
@@ -31,8 +34,13 @@
 //!   pointer that emits the channel is invisible.
 //! - `Rust` accepts a method call (`self.emit(...)`) and a free/path call
 //!   (`Host.EmitToRenderer(...)`), not a call whose argument is a named
-//!   constant, a `format!`, or a parameter passed into the function;
-//!   `LogSkyEmit` is the only wrapper whose channel argument is read.
+//!   constant or a parameter passed into the function; `LogSkyEmit`,
+//!   `SendNotification::Fn` and `RelayToSky::Fn` are the only wrappers whose
+//!   channel argument is read.
+//! - `Rust` reads only the literal text before the first `{` of a `format!`
+//!   template; it does not evaluate the arguments, so a suffix that picks one
+//!   concrete event records every `Events` wire sharing the prefix, and a
+//!   template whose prefix is exactly `sky://` is ignored.
 //! - `Rust` resolves `SkyEvent::Enum::<Variant>` only when `Events` carries the
 //!   variant; an unknown variant yields no emit row rather than a guess.
 //! - `Rust` tracks a local `let` binding only inside the block that declares
@@ -51,8 +59,8 @@
 //!
 //! Cohesive mechanism: the two visitors, `MacroTokens` and `Join` are one
 //! derivation of the channel set from its call sites; the private `Emitter`,
-//! `Wire`, `Visit_Group`, `CallName`, `FirstArgument` and `Event` helpers
-//! serve those passes alone.
+//! `Notify`, `Target`, `Resolve`, `Format`, `Visit_Group`, `CallName`,
+//! `FirstArgument` and `Event` helpers serve those passes alone.
 
 use bbtree::unsync::BBTreeMap;
 
@@ -101,8 +109,32 @@ struct RustCollector<'a> {
 	/// The event table that resolves a `SkyEvent::Enum::<Variant>` argument.
 	Events:&'a [Event::Struct],
 
-	/// The local `let` bindings per open block that hold a resolved wire.
-	Scopes:Vec<BBTreeMap<String, String>>,
+	/// The local `let` bindings per open block that hold a resolved wire or
+	/// a `format!` prefix.
+	Scopes:Vec<BBTreeMap<String, Target>>,
+}
+
+/// A channel target an expression resolves to.
+#[derive(Clone)]
+enum Target {
+	/// One concrete `sky://` wire.
+	Wire(String),
+
+	/// The literal prefix of a `format!` channel, completed at run time.
+	Prefix(String),
+}
+
+impl Target {
+	/// Whether the target can name a `sky://` channel.
+	fn Sky(&self) -> bool {
+		match self {
+			Target::Wire(Wire) => Wire.starts_with("sky://"),
+
+			Target::Prefix(Prefix) => {
+				Prefix.starts_with("sky://") && Prefix.len() > "sky://".len()
+			},
+		}
+	}
 }
 
 impl<'ast, 'a> syn::visit::Visit<'ast> for RustCollector<'a> {
@@ -118,6 +150,8 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for RustCollector<'a> {
 
 		if let Some(Name) = Name {
 			if Name == "LogSkyEmit" {
+				self.Record(&Node.args, 1);
+			} else if Name == "Fn" && Notify(&Node.func) {
 				self.Record(&Node.args, 1);
 			} else if Emitter(&Name) {
 				self.Record(&Node.args, 0);
@@ -145,11 +179,12 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for RustCollector<'a> {
 		self.Scopes.pop();
 	}
 
-	/// Record a `let` binding whose initializer resolves to a `sky://` wire.
+	/// Record a `let` binding whose initializer resolves to a `sky://` wire
+	/// or a `format!` prefix.
 	fn visit_local(&mut self, Node:&'ast syn::Local) {
 		if let (syn::Pat::Ident(Ident), Some(Init)) = (&Node.pat, &Node.init) {
-			if let Some(Wire) = self.Wire(&Init.expr) {
-				if Wire.starts_with("sky://") {
+			if let Some(Wire) = self.Resolve(&Init.expr) {
+				if Wire.Sky() {
 					if let Some(Scope) = self.Scopes.last_mut() {
 						Scope.insert(Ident.ident.to_string(), Wire);
 					}
@@ -271,8 +306,8 @@ fn Visit_Group(
 }
 
 impl RustCollector<'_> {
-	/// Record one call when its argument at `Index` resolves to a `sky://`
-	/// wire.
+	/// Record one call for every concrete `sky://` wire its argument at
+	/// `Index` resolves to.
 	fn Record(
 		&mut self,
 
@@ -280,41 +315,74 @@ impl RustCollector<'_> {
 
 		Index:usize,
 	) {
-		let Wire = match Arguments
+		let Target = match Arguments
 			.iter()
 			.nth(Index)
-			.and_then(|Each| self.Wire(Each))
+			.and_then(|Each| self.Resolve(Each))
 		{
 			Some(Value) => Value,
 
 			None => return,
 		};
 
-		if !Wire.starts_with("sky://") {
-			return;
+		for Wire in self.Expand(&Target) {
+			self.Found
+				.push(Emit::Struct { File:self.File.clone(), Name:Wire });
 		}
-
-		self.Found.push(Emit::Struct { File:self.File.clone(), Name:Wire });
 	}
 
-	/// The `sky://` wire an expression resolves to, when it resolves.
-	fn Wire(&self, Expression:&syn::Expr) -> Option<String> {
+	/// The concrete `sky://` wires a target names; a `format!` prefix expands
+	/// to every `Events` wire that starts with it.
+	fn Expand(&self, Target:&Target) -> Vec<String> {
+		match Target {
+			Target::Wire(Wire) => {
+				if Wire.starts_with("sky://") {
+					vec![Wire.clone()]
+				} else {
+					Vec::new()
+				}
+			},
+
+			Target::Prefix(Prefix) => {
+				let mut Wires:Vec<String> = Vec::new();
+
+				for Each in self
+					.Events
+					.iter()
+					.filter(|Each| Each.Wire.starts_with(Prefix))
+				{
+					if !Wires.contains(&Each.Wire) {
+						Wires.push(Each.Wire.clone());
+					}
+				}
+
+				Wires
+			},
+		}
+	}
+
+	/// The channel target an expression resolves to, when it resolves.
+	fn Resolve(&self, Expression:&syn::Expr) -> Option<Target> {
 		match Expression {
-			syn::Expr::Lit(_) => crate::Derive::Table::Str::Fn(Expression),
+			syn::Expr::Lit(_) => {
+				crate::Derive::Table::Str::Fn(Expression).map(Target::Wire)
+			},
 
-			syn::Expr::Paren(Value) => self.Wire(&Value.expr),
+			syn::Expr::Paren(Value) => self.Resolve(&Value.expr),
 
-			syn::Expr::Reference(Value) => self.Wire(&Value.expr),
+			syn::Expr::Reference(Value) => self.Resolve(&Value.expr),
 
 			syn::Expr::MethodCall(Value) => {
 				match Value.method.to_string().as_str() {
 					"AsStr" | "to_string" | "to_owned" => {
-						self.Wire(&Value.receiver)
+						self.Resolve(&Value.receiver)
 					},
 
 					_ => None,
 				}
 			},
+
+			syn::Expr::Macro(Value) => self.Format(Value),
 
 			syn::Expr::Path(Value) => {
 				let Segments:Vec<String> = Value
@@ -340,7 +408,7 @@ impl RustCollector<'_> {
 						.Events
 						.iter()
 						.find(|Each| &Each.Variant == Variant)
-						.map(|Each| Each.Wire.clone());
+						.map(|Each| Target::Wire(Each.Wire.clone()));
 				}
 
 				None
@@ -349,6 +417,57 @@ impl RustCollector<'_> {
 			_ => None,
 		}
 	}
+
+	/// The channel target a `format!` macro names: its literal text before the
+	/// first placeholder, or the whole literal when there is none.
+	fn Format(&self, Expression:&syn::ExprMacro) -> Option<Target> {
+		if Expression.mac.path.segments.last()?.ident.to_string() != "format" {
+			return None;
+		}
+
+		let Arguments = Expression
+			.mac
+			.parse_body_with(
+				syn::punctuated::Punctuated::<syn::Expr, syn::Token![,]>::parse_terminated,
+			)
+			.ok()?;
+
+		let Template = Arguments.first().and_then(crate::Derive::Table::Str::Fn)?;
+
+		if !Template.starts_with("sky://") {
+			return None;
+		}
+
+		match Template.find('{') {
+			Some(At) => {
+				let Prefix = &Template[..At];
+
+				if Prefix.len() <= "sky://".len() {
+					return None;
+				}
+
+				Some(Target::Prefix(Prefix.to_string()))
+			},
+
+			None => Some(Target::Wire(Template)),
+		}
+	}
+}
+
+/// Whether one callee expression is `SendNotification::Fn` or
+/// `RelayToSky::Fn`, whose second argument is the channel.
+fn Notify(Callee:&syn::Expr) -> bool {
+	let Path = match Callee {
+		syn::Expr::Path(Value) => &Value.path,
+
+		_ => return false,
+	};
+
+	Path.segments.iter().any(|Each| {
+		let Segment = Each.ident.to_string();
+
+		Segment == "SendNotification" || Segment == "RelayToSky"
+	})
 }
 
 /// Whether one callee identifier is an emitter call.

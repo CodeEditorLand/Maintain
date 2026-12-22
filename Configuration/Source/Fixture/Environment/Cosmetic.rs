@@ -37,9 +37,7 @@ pub fn Fn(
 		));
 	}
 
-	let Poisoned = Transform(&Text);
-
-	if Extract::Fn(&Poisoned) != Baseline {
+	if Extract::Fn(&Transform(&Text)) != Baseline {
 		return Err(format!(
 			"{Label}: a cosmetic poison changed the extracted fact rows"
 		));

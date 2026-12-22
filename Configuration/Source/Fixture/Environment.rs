@@ -163,9 +163,7 @@ pub fn Baseline(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 
 	let First = Fixture(StorePath);
 
-	let Second = Fixture(StorePath);
-
-	if First != Second {
+	if First != Fixture(StorePath) {
 		return Err(String::from("fixture render is not deterministic"));
 	}
 
@@ -221,12 +219,10 @@ pub fn Digests_Match(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 			continue;
 		};
 
-		let Bytes =
-			std::fs::read(SourceRoot.join(&Each.Module)).map_err(|Error| {
-				format!("channel {} module read: {Error}", Each.ID)
-			})?;
-
-		if Sha(&Bytes) != *Digest {
+		if Sha(&std::fs::read(SourceRoot.join(&Each.Module)).map_err(
+			|Error| format!("channel {} module read: {Error}", Each.ID),
+		)?) != *Digest
+		{
 			return Err(format!(
 				"channel {} source digest does not match the file",
 				Each.ID
@@ -274,9 +270,7 @@ pub fn Poison_Source_Byte(
 
 	let Real = Sha(&Bytes);
 
-	let Recorded = Row.SourceSha256.as_ref().expect("digest").clone();
-
-	if Real != Recorded {
+	if Real != Row.SourceSha256.as_ref().expect("digest").clone() {
 		return Err(format!(
 			"channel {} recorded digest does not match the source",
 			Row.ID

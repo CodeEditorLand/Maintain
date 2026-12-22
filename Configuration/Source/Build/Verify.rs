@@ -198,8 +198,6 @@ pub fn Fn(
 
 	Required.dedup();
 
-	let Min = Required.len();
-
 	let AllowNoop = Allow_Noop(LandRoot)?;
 
 	let Body = Body {
@@ -217,7 +215,7 @@ pub fn Fn(
 
 		DocumentMarker:&Product,
 
-		Resources:Resources { Min, Required:&Required },
+		Resources:Resources { Min:Required.len(), Required:&Required },
 
 		Sidecars,
 
@@ -227,9 +225,7 @@ pub fn Fn(
 	let Raw =
 		Tabular::JSON::Tabbed(&Body).map_err(|Cause| Enum::Manifest(Cause))?;
 
-	let Digest = Projective::File::Digest_Of(&Raw);
-
-	let Final = Manifest { Body, Digest };
+	let Final = Manifest { Body, Digest:Projective::File::Digest_Of(&Raw) };
 
 	let Text =
 		Tabular::JSON::Tabbed(&Final).map_err(|Cause| Enum::Manifest(Cause))?;

@@ -70,10 +70,7 @@ pub fn Render(Providers:&[Store::Provider::Type]) -> String {
 
 	let Rules_Text = Hosted::TS::Array::Fn(&Rules);
 
-	let Rendered =
-		Hosted::Template::Apply::Fn(Template, &[("__RULES__", &Rules_Text)]);
-
-	Rendered
+	Hosted::Template::Apply::Fn(Template, &[("__RULES__", &Rules_Text)])
 }
 
 /// Emit the Wind SwallowMap rule table from the store's provider rows.

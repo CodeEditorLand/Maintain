@@ -342,9 +342,9 @@ fn Build(
 	);
 
 	// The compiler every profile uses unless a later layer says otherwise.
-	// Rest compiles a project once per root (~6 s for the whole editor) where
-	// esbuild's loader is the slower path, so it is the default rather than an
-	// opt-in: a profile, a template or `--Env Compiler=...` still wins.
+	// Rest compiles a project once per root (~6 s for the whole editor), so it
+	// is the default rather than an opt-in: a profile, a template or
+	// `--Env Compiler=...` still wins.
 	EnvironmentVariables
 		.entry("Compiler".to_string())
 		.or_insert_with(|| "Rest".to_string());
@@ -958,9 +958,6 @@ fn Prepare(Environment:&HashMap<String, String>) -> Type<()> {
 /// build produces
 /// `Element/Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js` before Tauri
 /// packages the `Cocoon/` resources.
-///
-/// `Compiler` is left out of the child environment: the Cocoon script's
-/// default esbuild path is the one that produces the shipped bundle.
 fn Compile_Cocoon(
 	Root:&std::path::Path,
 
@@ -972,15 +969,15 @@ fn Compile_Cocoon(
 		.filter(|Each| !Each.trim().is_empty())
 		.unwrap_or_else(|| String::from("Sidecar"));
 
-	let Preset = crate::Build::Route::Preset_Row(Root, &Preset_Name)?
-		.ok_or_else(|| {
-			Enum::Refused(format!(
-				"cocoon: no route preset `{Preset_Name}` for the extension host"
-			))
-		})?;
-
 	if !matches!(
-		Preset.ExtensionHost.as_str(),
+		crate::Build::Route::Preset_Row(Root, &Preset_Name)?
+			.ok_or_else(|| {
+				Enum::Refused(format!(
+					"cocoon: no route preset `{Preset_Name}` for the extension host"
+				))
+			})?
+			.ExtensionHost
+			.as_str(),
 		"CocoonNode" | "CocoonInProcess"
 	) {
 		return Ok(());
@@ -1009,10 +1006,7 @@ fn Compile_Cocoon(
 		.arg("Source/prepublishOnly.sh")
 		.current_dir(&CocoonDirectory)
 		.envs(
-			Environment
-				.iter()
-				.filter(|(Key, _)| Key.as_str() != "Compiler")
-				.map(|(Key, Value)| (Key.clone(), Value.clone())),
+			Environment.iter().map(|(Key, Value)| (Key.clone(), Value.clone())),
 		)
 		.env("PATH", CocoonPath)
 		.status()

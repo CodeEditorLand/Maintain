@@ -224,16 +224,13 @@ pub(super) fn VerifyChannelMirror(
 	let Artefact = crate::Codegen::Sync::Route::Fn(&LandRoot)
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
-	let Drifted = crate::Codegen::Table::Differs(
+	if crate::Codegen::Table::Differs(
 		&Artefact.Path,
 		Artefact.Text.as_bytes(),
 		"Maintain Codegen Sync",
 	)
-	.map_err(|Each| -> Box<dyn std::error::Error> {
-		Each.to_string().into()
-	})?;
-
-	if Drifted {
+	.map_err(|Each| -> Box<dyn std::error::Error> { Each.to_string().into() })?
+	{
 		return Err(format!(
 			"{}: drifted from Common's Route table; run `Maintain Codegen Sync`",
 			Artefact.Path.display()

@@ -13,8 +13,7 @@
 //! - `MUST` fence `import`/`export { ... }` blocks and comment lines so neither
 //!   earns a blank line (mechanism: `Import`, `Comment`).
 //! - `MUST` skip a path under a `Runtime::Walk::Skip::Directory` directory, a
-//!   stem in `Compiled` or passing `Skip::GeneratedStem`, a `.js` beside a
-//!   same-named `.ts` in an `ESBuild` directory, and a file that is not UTF-8
+//!   stem passing `Skip::GeneratedStem`, and a file that is not UTF-8
 //!   (mechanism: `Owned`, `Keep`, `std::str::from_utf8`).
 //! - `MUST` write the file only when `Transform` changed the text (mechanism:
 //!   `Done == Text`).
@@ -25,7 +24,7 @@
 //!   Prettier extensions are not this rule's to insert.
 //! - Does not track a regex literal, so a brace inside one can move a depth.
 //!
-//! Implementation detail: `OpenBraceMaxDepth`, `Compiled`, `ESBuild`, `Mid`,
+//! Implementation detail: `OpenBraceMaxDepth`, `Mid`,
 //! `Read`, `Owned`, `Keep`, `Import`,
 //! `Comment`, `Changed`, `Unchanged` and `Skipped` are the module's own, used
 //! only by `Fn` and `Transform`.
@@ -49,12 +48,6 @@ use crate::{
 /// One covers `class`, `function`, `interface`, `enum` and `namespace`;
 /// the `if`, `for` and arrow bodies inside one are left alone.
 const OpenBraceMaxDepth:usize = 1;
-
-/// The file stems that name an `ESBuild` configuration or parallel copy.
-const Compiled:[&str; 1] = ["ESBuild"];
-
-/// The directory whose `.js` files mirror an authored `.ts` sibling.
-const ESBuild:&str = "ESBuild";
 
 /// Apply the blank-line rule to one file Prettier owns.
 ///
@@ -436,30 +429,11 @@ fn Keep(At:&Path) -> bool {
 		return false
 	));
 
-	if Compiled.contains(&Stem) {
-		return false;
-	}
-
 	if crate::Runtime::Walk::Skip::GeneratedStem(&Stem) {
 		return false;
 	}
 
-	!(match At.extension().and_then(|Each| Each.to_str()) {
-		Some("js") => {
-			(match At
-				.parent()
-				.and_then(|Each| Each.file_name())
-				.and_then(|Each| Each.to_str())
-			{
-				Some(Directory) => Directory,
-
-				None => return true,
-			}) == ESBuild
-				&& At.with_extension("ts").exists()
-		},
-
-		_ => false,
-	})
+	true
 }
 
 /// The `import`/`export` fence: a `{ ... }` block is one statement.

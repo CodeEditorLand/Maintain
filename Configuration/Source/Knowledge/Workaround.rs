@@ -217,10 +217,11 @@ pub fn Rows() -> Vec<Type> {
 			),
 
 			Evidence:String::from(
-				"Element/Worker/Source/prepublishOnly.sh:Rest has no --define",
+				"Element/Worker/Source/prepublishOnly.sh:Rest has no --define \
+				 (migration landed)",
 			),
 
-			Status:String::from("Open"),
+			Status:String::from("Retired"),
 
 			Derivation:String::from("maintain:workaround"),
 		},
@@ -246,9 +247,11 @@ pub fn Rows() -> Vec<Type> {
 
 			Witness:String::from("Wind/Test/Build::Rest_Default_Compiles"),
 
-			Evidence:String::from("Element/Wind/Source/prepublishOnly.sh"),
+			Evidence:String::from(
+				"Element/Wind/Source/prepublishOnly.sh (migration landed)",
+			),
 
-			Status:String::from("Open"),
+			Status:String::from("Retired"),
 
 			Derivation:String::from("maintain:workaround"),
 		},
@@ -274,9 +277,11 @@ pub fn Rows() -> Vec<Type> {
 
 			Witness:String::from("Common/Test/Build::Rest_Compiles"),
 
-			Evidence:String::from("Element/Common/package.json:prepublishOnly"),
+			Evidence:String::from(
+				"Element/Common/package.json:prepublishOnly (migration landed)",
+			),
 
-			Status:String::from("Open"),
+			Status:String::from("Retired"),
 
 			Derivation:String::from("maintain:workaround"),
 		},
@@ -569,12 +574,12 @@ pub fn Obligations() -> Vec<Obligation> {
 			Detail:String::from(
 				"add --define to Rest's compiler options and let \
 				 Compiler=Rest emit the same defines so the Worker esbuild \
-				 branch returns.",
+				 branch returns (migration landed).",
 			),
 
 			Gate:String::from("cargo test -p Rest --test Compile"),
 
-			Status:String::from("Open"),
+			Status:String::from("Closed"),
 		},
 		Obligation {
 			ID:String::from("Compiler::Per_Element_ESBuild"),
@@ -591,12 +596,12 @@ pub fn Obligations() -> Vec<Obligation> {
 				"compilation belongs to Rest (or one declared build target): \
 				 remove per-Element ESBuild configs, prepublishOnly esbuild \
 				 scripts and committed generated JS once Rest compiles each \
-				 tree.",
+				 tree (migration landed).",
 			),
 
 			Gate:String::from("cargo test -p Rest --test Compile"),
 
-			Status:String::from("Open"),
+			Status:String::from("Closed"),
 		},
 		Obligation {
 			ID:String::from("Grove::WASM_Invoke"),

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - Declares the two children of the bundle environment: `Cocoon`, the
-//!   esbuild-define variable name, and `Plist`, the `LSEnvironment` collector.
+//!   tier-define variable name, and `Plist`, the `LSEnvironment` collector.
 //! - `MUST` each variable name is stated once and the collector and the child
 //!   process share that spelling.
 //!

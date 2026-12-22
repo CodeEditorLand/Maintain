@@ -132,7 +132,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 		Some(Defines) => {
 			Report::Detail(
 				Word::Note,
-				&[&format!("Cocoon esbuild defines: {}", Defines)],
+				&[&format!("Cocoon tier defines: {}", Defines)],
 			);
 		},
 

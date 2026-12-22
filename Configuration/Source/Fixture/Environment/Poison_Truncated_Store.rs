@@ -24,23 +24,19 @@ pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 			.map_err(|Each| format!("store metadata: {Each}"))?
 			.len();
 
-		let File = std::fs::OpenOptions::new()
+		std::fs::OpenOptions::new()
 			.write(true)
 			.open(Scratch)
-			.map_err(|Each| format!("store open: {Each}"))?;
-
-		let Keep = std::cmp::min(Length / 2, 4096);
-
-		File.set_len(Keep).map_err(|Each| format!("store truncate: {Each}"))?;
+			.map_err(|Each| format!("store open: {Each}"))?
+			.set_len(std::cmp::min(Length / 2, 4096))
+			.map_err(|Each| format!("store truncate: {Each}"))?;
 
 		// Detection is either a failed baseline check or a fixture text that
 		// differs from the unpoisoned store: a truncated store may still open
 		// with its surviving rows intact, and that is still a detected change.
 		let Failed = Baseline(Scratch, SourceRoot).is_err();
 
-		let Changed = Fixture(Scratch) != Before;
-
-		if !Failed && !Changed {
+		if !Failed && !(Fixture(Scratch) != Before) {
 			return Err(String::from(
 				"a truncated store was not detected by the environment",
 			));

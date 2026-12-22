@@ -138,15 +138,11 @@ impl Wires {
 	/// Resolve one `::`-joined ARRT module path to its vocabulary or channel
 	/// wire, trying the whole path then its leaf segment.
 	fn Resolve(&self, Module:&str) -> Option<String> {
-		let Full = Normalise(Module);
-
-		if let Some(Wire) = self.Map.get(&Full) {
+		if let Some(Wire) = self.Map.get(&Normalise(Module)) {
 			return Some(Wire.clone());
 		}
 
-		let Leaf = Module.rsplit("::").next().unwrap_or(Module);
-
-		let LeafKey = Normalise(Leaf);
+		let LeafKey = Normalise(Module.rsplit("::").next().unwrap_or(Module));
 
 		// A short leaf (`Get`, `Set`) is too generic to stand alone.
 		if LeafKey.len() < 8 {

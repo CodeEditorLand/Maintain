@@ -133,8 +133,7 @@ pub struct Struct {
 	pub Electron:Option<String>,
 
 	/// The compiler variant. Rest is the default: it compiles a project once
-	/// per root in ~6 s, where esbuild's loader is the slower path for the
-	/// whole editor tree.
+	/// per root in ~6 s for the whole editor tree.
 	#[arg(
 		long = "Compiler",
 		env = CompilerEnvironmentVariable,
@@ -146,7 +145,7 @@ pub struct Struct {
 	#[arg(long = "CargoFeatures", env = CargoFeaturesEnvironmentVariable)]
 	pub CargoFeatures:Option<String>,
 
-	/// The Cocoon esbuild defines the tier selection produced.
+	/// The Cocoon tier defines the tier selection produced.
 	#[arg(long = "CocoonTierDefine", env = CocoonTierDefineEnvironmentVariable)]
 	pub CocoonTierDefine:Option<String>,
 

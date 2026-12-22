@@ -12,7 +12,7 @@ export const DefineTable: ReadonlyArray<{
 	Kind: DefineKind;
 }> = [__ROWS__];
 
-/** Resolve the define vocabulary to esbuild/Vite `define` values. */
+/** Resolve the define vocabulary to Rest/Rolldown/Vite `define` values. */
 export function ResolveDefines(
 	Env: Readonly<Record<string, string | undefined>>,
 ): Record<string, string> {

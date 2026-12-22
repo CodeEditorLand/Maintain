@@ -193,23 +193,18 @@ fn Handler_ArrT_Exports() {
 
 	assert_eq!(Found[1].FunctionName, "Route");
 
-	let Outside = Handler::Extract::Fn("pub async fn Fn() {}\n", "Fixture.rs")
-		.expect("the fixture parses");
-
-	assert!(Outside.is_empty(), "an ARRT export outside the tree is ignored");
-
-	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-
-	let Real = std::fs::read_to_string(
-		Root.join("../Mountain/Configuration/Source/IPC/WindServiceHandlers/Commands/Execute.rs"),
-	)
-	.expect("the pinned handler is readable");
-
-	let Rows =
-		Handler::Extract::Fn(&Real, Path).expect("the pinned handler parses");
+	assert!(
+		Handler::Extract::Fn("pub async fn Fn() {}\n", "Fixture.rs")
+			.expect("the fixture parses")
+			.is_empty(),
+		"an ARRT export outside the tree is ignored"
+	);
 
 	assert!(
-		Rows.iter().any(|Row| {
+		Handler::Extract::Fn(&std::fs::read_to_string(
+		PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../Mountain/Configuration/Source/IPC/WindServiceHandlers/Commands/Execute.rs"),
+	)
+	.expect("the pinned handler is readable"), Path).expect("the pinned handler parses").iter().any(|Row| {
 			Row.Module == "Commands::Execute"
 				&& Row.FunctionName == "Fn"
 				&& Row.WireName == "commands:execute"
@@ -240,14 +235,16 @@ fn Handler_Vocabulary_Wires() {
 	let Base = "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers";
 
 	let Wire = |Path:&str| -> String {
-		let Rows = Handler::Extract::Join(
+		Handler::Extract::Join(
 			"pub async fn Fn() {}\n",
 			&format!("{Base}/{Path}"),
 			&Wires,
 		)
-		.expect("the fixture parses");
-
-		Rows.first().expect("one row").WireName.clone()
+		.expect("the fixture parses")
+		.first()
+		.expect("one row")
+		.WireName
+		.clone()
 	};
 
 	assert_eq!(Wire("Terminal/TerminalCreate.rs"), "terminal:create");
@@ -356,11 +353,10 @@ fn Sky_Enum_Emits() {
 
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
-	let LandRoot =
-		Root.parent().and_then(|Each| Each.parent()).expect("land root");
-
-	let Raw = Maintain::Codegen::Sync::SkyEvent::Raw(LandRoot)
-		.expect("the event table reads");
+	let Raw = Maintain::Codegen::Sync::SkyEvent::Raw(
+		Root.parent().and_then(|Each| Each.parent()).expect("land root"),
+	)
+	.expect("the event table reads");
 
 	let Open = std::fs::read_to_string(Root.join(
 		"../Mountain/Configuration/Source/Environment/DocumentProvider/OpenDocument.rs",

@@ -1,4 +1,4 @@
-//! # Build::Environment::Cocoon: the esbuild-define variable
+//! # Build::Environment::Cocoon: the tier-define variable
 //!
 //! ## Contract
 //!
@@ -11,5 +11,5 @@
 //!
 //! - Does not parse or validate the value; it is only the variable name.
 
-/// The variable carrying the Cocoon esbuild defines.
+/// The variable carrying the Cocoon tier defines.
 pub const Const:&str = "CocoonTierDefine";

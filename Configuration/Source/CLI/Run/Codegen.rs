@@ -19,10 +19,9 @@ pub fn Fn(
 
 	Check:bool,
 ) -> Type<()> {
-	let Drift =
-		crate::Codegen::Run::Fn(&Root::Fn()?, Operation, DryRun || Check)?;
-
-	if Check && Drift {
+	if Check
+		&& crate::Codegen::Run::Fn(&Root::Fn()?, Operation, DryRun || Check)?
+	{
 		eprintln!("codegen: the tree is not what the generator would write");
 
 		std::process::exit(1);

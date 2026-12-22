@@ -161,13 +161,15 @@ fn Command_Pinned_WindowActions() {
 #[test]
 #[ignore = "Derive::Command::Extract Limits: registerCommandAndKeybindingRule is not classified"]
 fn Command_Keybinding_Registrars_Are_Not_Read() {
-	let Text = Pinned("vs/workbench/browser/actions/windowActions.ts");
-
-	let Found = CommandExtract::Fn(&Text, "windowActions.ts")
-		.expect("the module is extracted");
-
 	assert!(
-		Found.Registration.iter().any(|Each| {
+		CommandExtract::Fn(
+			&Pinned("vs/workbench/browser/actions/windowActions.ts"),
+			"windowActions.ts"
+		)
+		.expect("the module is extracted")
+		.Registration
+		.iter()
+		.any(|Each| {
 			Each.Command
 				== "workbench.action.quickOpenNavigateNextInRecentFilesPicker"
 		}),
@@ -290,19 +292,18 @@ fn Registration_Pinned_Services() {
 fn Registration_Telemetry_Bindings_Inside_If() {
 	let Server = Pinned("vs/server/node/serverServices.ts");
 
-	let Bindings = RegistrationExtract::Fn(&Server, "serverServices.ts")
-		.expect("the bindings are extracted");
-
 	assert!(
-		Bindings.iter().any(|Each| Each.Service == "IServerTelemetryService"),
+		RegistrationExtract::Fn(&Server, "serverServices.ts")
+			.expect("the bindings are extracted")
+			.iter()
+			.any(|Each| Each.Service == "IServerTelemetryService"),
 		"both IServerTelemetryService bindings are inside if/else and omitted"
 	);
 
-	let Receipt = RegistrationExtract::Receipt(&Server, "serverServices.ts")
-		.expect("the pass is counted");
-
 	assert_eq!(
-		Receipt.Candidate as usize,
+		RegistrationExtract::Receipt(&Server, "serverServices.ts")
+			.expect("the pass is counted")
+			.Candidate as usize,
 		Server.matches("services.set(").count(),
 		"every services.set call site is a candidate"
 	);
@@ -372,25 +373,29 @@ fn Track_Pinned_Dispatcher() {
 
 	assert_eq!(Domains[16].Name, "WindowUI");
 
-	let Keybinding = Domains
-		.iter()
-		.find(|Each| Each.Name == "Keybinding")
-		.expect("Keybinding is a domain");
-
 	// The Keybinding predicate resolves through
 	// `EffectClaims::Claims("Keybinding")` (generated claims table), not a
 	// literal `Exact("Keybinding.GetResolved")`; the operation arm is still
 	// read from the match.
 	assert!(
-		Keybinding.Operation.contains(&"Keybinding.GetResolved".to_string())
+		Domains
+			.iter()
+			.find(|Each| Each.Name == "Keybinding")
+			.expect("Keybinding is a domain")
+			.Operation
+			.contains(&"Keybinding.GetResolved".to_string())
 	);
 
-	let FileWatcher = Domains
-		.iter()
-		.find(|Each| Each.Name == "FileWatcher")
-		.expect("FileWatcher is a domain");
-
-	assert_eq!(FileWatcher.Operation.len(), 2, "two arms are implemented");
+	assert_eq!(
+		Domains
+			.iter()
+			.find(|Each| Each.Name == "FileWatcher")
+			.expect("FileWatcher is a domain")
+			.Operation
+			.len(),
+		2,
+		"two arms are implemented"
+	);
 
 	// `Matches` resolves through `EffectClaims::Claims("FileWatcher")`, so the
 	// extractor sees no literal claims for Watch/Unwatch/WatchStatus; the
@@ -422,13 +427,11 @@ fn Track_Pinned_Dispatcher() {
 		"a claims-table predicate is not a literal Exact"
 	);
 
-	let Grove = Domains
-		.iter()
-		.find(|Each| Each.Name == "Grove")
-		.expect("Grove is a domain");
-
 	assert!(
-		!Grove
+		!Domains
+			.iter()
+			.find(|Each| Each.Name == "Grove")
+			.expect("Grove is a domain")
 			.Predicate
 			.iter()
 			.any(|Each| matches!(Each, Predicate::Enum::Prefix(_))),
@@ -534,17 +537,18 @@ fn Handler_Pinned_TextfileRead() {
 
 	assert_eq!(Rows[0].WireName, "model:textfileRead");
 
-	let Vocabulary = Land("Substrate/Store/Source/Vocabulary.rs");
-
-	let Channel = Land("Element/Common/Configuration/Source/IPC/Channel.rs");
-
-	let Wires = HandlerExtract::Wires(&Vocabulary, &Channel);
-
-	let Joined = HandlerExtract::Join(&Text, Relative, &Wires)
-		.expect("the pinned handler parses with wires");
-
 	assert!(
-		Joined.iter().any(|Each| {
+		HandlerExtract::Join(
+			&Text,
+			Relative,
+			&HandlerExtract::Wires(
+				&Land("Substrate/Store/Source/Vocabulary.rs"),
+				&Land("Element/Common/Configuration/Source/IPC/Channel.rs")
+			)
+		)
+		.expect("the pinned handler parses with wires")
+		.iter()
+		.any(|Each| {
 			Each.Module == "Model::TextfileRead"
 				&& Each.FunctionName == "Fn"
 				&& Each.WireName == "textFile:read"
@@ -556,11 +560,10 @@ fn Handler_Pinned_TextfileRead() {
 	// `WindServiceHandlers/`.
 	let Outside = "Element/Mountain/Configuration/Source/Model/TextfileRead.rs";
 
-	let OutsideRows =
-		HandlerExtract::Fn(&Text, Outside).expect("the source parses");
-
 	assert!(
-		OutsideRows.is_empty(),
+		HandlerExtract::Fn(&Text, Outside)
+			.expect("the source parses")
+			.is_empty(),
 		"the same source outside the handler tree yields no ARRT row"
 	);
 }
@@ -569,9 +572,9 @@ fn Handler_Pinned_TextfileRead() {
 /// the tuple-returning helper and the test module are recorded as blind spots.
 #[test]
 fn Channel_Pinned_OpenDocument_Calls() {
-	let Relative = "Element/Mountain/Configuration/Source/Environment/DocumentProvider/OpenDocument.rs";
-
-	let Text = Land(Relative);
+	let Text = Land(
+		"Element/Mountain/Configuration/Source/Environment/DocumentProvider/OpenDocument.rs",
+	);
 
 	let Calls = ChannelExtract::Call(&Text, "OpenDocument.rs")
 		.expect("the pinned file parses");
@@ -598,13 +601,14 @@ fn Channel_Pinned_OpenDocument_Calls() {
 		"the tuple-returning helper's call is not walked"
 	);
 
-	let Events = Maintain::Codegen::Sync::SkyEvent::Raw(&LandRoot())
-		.expect("the event table reads");
-
-	let Routes = ChannelExtract::Closure(&Events, &Calls);
-
 	assert!(
-		Routes.iter().any(|Each| {
+		ChannelExtract::Closure(
+			&Maintain::Codegen::Sync::SkyEvent::Raw(&LandRoot())
+				.expect("the event table reads"),
+			&Calls
+		)
+		.iter()
+		.any(|Each| {
 			Each.Function == "OpenDocument"
 				&& Each.Variant == "DocumentsOpen"
 				&& Each.Wire == "sky://documents/open"
@@ -621,9 +625,9 @@ fn Channel_Pinned_OpenDocument_Calls() {
 #[test]
 #[ignore = "Derive::Channel::Extract Limits: tuple expressions and nested modules are not walked"]
 fn Channel_Tuple_And_Test_Module_Calls_Are_Not_Read() {
-	let Relative = "Element/Mountain/Configuration/Source/Environment/DocumentProvider/OpenDocument.rs";
-
-	let Text = Land(Relative);
+	let Text = Land(
+		"Element/Mountain/Configuration/Source/Environment/DocumentProvider/OpenDocument.rs",
+	);
 
 	let Calls = ChannelExtract::Call(&Text, "OpenDocument.rs")
 		.expect("the pinned file parses");
@@ -646,9 +650,7 @@ fn Channel_Tuple_And_Test_Module_Calls_Are_Not_Read() {
 /// The pinned Common define table yields its rows.
 #[test]
 fn Define_Pinned_DefineRs() {
-	let Relative = "Element/Common/Configuration/Source/Build/Define.rs";
-
-	let Text = Land(Relative);
+	let Text = Land("Element/Common/Configuration/Source/Build/Define.rs");
 
 	let Rows =
 		DefineExtract::Fn(&Text, "Define.rs").expect("the table is extracted");
@@ -668,9 +670,7 @@ fn Define_Pinned_DefineRs() {
 /// The pinned stub table is empty and accepted.
 #[test]
 fn Stub_Pinned_ChannelStub() {
-	let Relative = "Element/Common/Configuration/Source/IPC/ChannelStub.rs";
-
-	let Text = Land(Relative);
+	let Text = Land("Element/Common/Configuration/Source/IPC/ChannelStub.rs");
 
 	let Rows = StubExtract::Fn(&Text, "ChannelStub.rs")
 		.expect("the stub table parses");
@@ -702,9 +702,7 @@ fn Discard_Pinned_ProgressReport() {
 /// The pinned channel registry yields its wires and route metadata.
 #[test]
 fn Channel_Table_Pinned_ChannelRs() {
-	let Relative = "Element/Common/Configuration/Source/IPC/Channel.rs";
-
-	let Text = Land(Relative);
+	let Text = Land("Element/Common/Configuration/Source/IPC/Channel.rs");
 
 	let Events = ChannelExtract::Fn(&Text, "Channel.rs", "DefineChannels")
 		.expect("the table is extracted");
@@ -749,9 +747,7 @@ fn Channel_Table_Pinned_ChannelRs() {
 /// The pinned Sky bridge yields its SkyEvent listeners through the event table.
 #[test]
 fn SkyChannel_TypeScript_Pinned_InstallDebug() {
-	let Relative = "Element/Sky/Source/Function/Sky/Bridge/InstallDebug.ts";
-
-	let Text = Land(Relative);
+	let Text = Land("Element/Sky/Source/Function/Sky/Bridge/InstallDebug.ts");
 
 	let Events = Maintain::Codegen::Sync::SkyEvent::Spelled(&LandRoot())
 		.expect("the event table reads");
