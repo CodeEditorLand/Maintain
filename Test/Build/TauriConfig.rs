@@ -84,7 +84,7 @@ fn GeneratedTauriConfigMatchesTheFact() {
 
 		let Decl = format!(
 			"pub const {Name}:&str = {};",
-			Hosted::Rust::Quote(&Row.Value)
+			Hosted::Rust::Quote::Fn(&Row.Value)
 		);
 
 		assert!(
