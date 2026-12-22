@@ -1458,10 +1458,6 @@ pub(crate) fn Execute(
 		false => {},
 	}
 
-	let SeamCwd = std::env::current_dir().map_err(|Cause| {
-		Enum::Refused(format!("No working directory: {}", Cause))
-	})?;
-
 	// The Worker bakes `__INCREMENT__` into the service worker's cache names.
 	// Pass the Rest tree digest as the raw `Increment` when the caller did not
 	// supply one; the canonical shape (prefix and fallback) is owned by
@@ -1479,6 +1475,42 @@ pub(crate) fn Execute(
 			if !Digest.trim().is_empty() {
 				EnvironmentVariables.insert(String::from("Increment"), Digest);
 			}
+		}
+	}
+
+	// The Sky/Worker cache must also invalidate when the Rest bundle changes
+	// even if the compiled Rest tree digest did not: fold the request cache key
+	// and manifest digest into the raw `Increment` that `__INCREMENT__` derives
+	// from.
+	if let Some(Cache_Key) =
+		EnvironmentVariables.get("LandBundleCacheKey").cloned()
+	{
+		let Manifest_Digest = EnvironmentVariables
+			.get("LandBundleManifestDigest")
+			.cloned()
+			.unwrap_or_default();
+
+		let Bundle_Key = match Manifest_Digest.trim().is_empty() {
+			true => Cache_Key,
+
+			false => format!("{Cache_Key}|{Manifest_Digest}"),
+		};
+
+		if !Bundle_Key.trim().is_empty() {
+			let Current = EnvironmentVariables
+				.get("Increment")
+				.cloned()
+				.unwrap_or_default();
+
+			let Combined = match Current.trim().is_empty() {
+				true => Bundle_Key,
+
+				false => Projective::File::Digest_Of(&format!(
+					"{Current}|{Bundle_Key}"
+				)),
+			};
+
+			EnvironmentVariables.insert(String::from("Increment"), Combined);
 		}
 	}
 
@@ -1525,10 +1557,6 @@ pub(crate) fn Execute(
 	// The store binary the Sky build polls and publishes with: the same
 	// profile-ordered rule, so the build and its store step cannot disagree.
 	let StoreBinary = Constructive::Binary::Fn("Store", &SeamCwd, !IsDebug);
-
-	// The compiler the Element scripts run: absolute, profile-ordered, so no
-	// script hardcodes `../../Target/debug/Rest`.
-	let RestBinary = Constructive::Binary::Fn("Rest", &SeamCwd, !IsDebug);
 
 	let SeamArgs:Vec<&str> =
 		MaintainArgs.iter().map(|Item| Item.as_str()).collect();

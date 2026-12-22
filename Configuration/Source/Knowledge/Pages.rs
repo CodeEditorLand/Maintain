@@ -207,6 +207,26 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 	let mut Environment:Vec<(&str, &str)> =
 		vec![("NODE_OPTIONS", "--max-old-space-size=16384")];
 
+	// The Rest bundle handoff is explicit: Sky reads the manifest path and
+	// URL base from the environment rather than inferring them from Pack/Boot.
+	let Forwarded:Vec<(String, String)> = [
+		"LAND_REST_BUNDLE_MANIFEST",
+		"LAND_REST_BUNDLE_DIR",
+		"LAND_REST_BUNDLE_VARIANT",
+		"LAND_REST_BUNDLE_BASE",
+		"LAND_REST_BUNDLE_BUILD_ID",
+		"LAND_REST_BUNDLE_MODE",
+		"LandBundleCacheKey",
+		"LandBundleManifestDigest",
+	]
+	.iter()
+	.filter_map(|Key| {
+		std::env::var(*Key)
+			.ok()
+			.map(|Value| ((*Key).to_string(), Value))
+	})
+	.collect();
+
 	if let Some(Increment) = &Increment {
 		Environment.push(("Increment", Increment.as_str()));
 	}
@@ -253,6 +273,10 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 
 	for (Key, Value) in &RouteEnv {
 		Environment.push((Key, Value.as_str()));
+	}
+
+	for (Key, Value) in &Forwarded {
+		Environment.push((Key.as_str(), Value.as_str()));
 	}
 
 	if !SelfBinary.is_empty() {

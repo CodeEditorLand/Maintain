@@ -3,11 +3,15 @@
 //! ## Contract
 //!
 //! - `Fn(&Path, &[PathBuf]) -> Type<()>`: run `prettier --write --ignore-path
-//!   .prettierignore` in batches of `Batch` over `Paths` in `LandRoot`.
+//!   .prettierignore` over `Paths` in `LandRoot`, grouped into calls whose
+//!   combined path characters stay under `Budget`.
 //! - `MUST` pass `--ignore-path .prettierignore` on every call (mechanism:
 //!   fixed leading arguments in `Args`).
-//! - `MUST` send at most `Batch` paths per `prettier` call (mechanism:
-//!   `Paths.chunks(Batch)`).
+//! - `MUST` keep each call's command line under `Budget` characters
+//!   (mechanism: `Chunk` packs paths until the next would exceed `Budget`).
+//!   On Windows `prettier` resolves to a `.CMD` shim, so the line goes through
+//!   `cmd.exe`, whose limit is 8,191 characters - far below the 32,767 of
+//!   `CreateProcess` that a fixed file count would assume.
 //! - `MUST NOT` abort on a non-zero exit code: stderr is printed and the next
 //!   batch still runs (mechanism: `match Done.Code` with an empty `0` arm and a
 //!   printing `_` arm).
@@ -24,7 +28,8 @@
 //! Because: one program owns the configured extension set, so splitting by
 //! language would restate the same configuration file in several modules.
 //!
-//! Implementation detail: `Batch` is the chunk size, used only by `Fn`.
+//! Implementation detail: `Budget` is the per-call path-character budget, used
+//! only by `Chunk`.
 
 use std::{
 	path::{Path, PathBuf},
@@ -33,8 +38,39 @@ use std::{
 
 use crate::Runtime::{Command, Error::Result::Type, Pool};
 
-/// How many files one `prettier` call receives.
-const Batch:usize = 100;
+/// Maximum combined characters of file paths one `prettier` call receives.
+///
+/// Leaves headroom under the 8,191-character `cmd.exe` limit for the program
+/// path, flags and quoting.
+const Budget:usize = 7000;
+
+/// Split `Paths` into calls whose quoted path arguments fit `Budget`.
+fn Chunk(Paths:&[PathBuf]) -> Vec<Vec<PathBuf>> {
+	let mut Calls:Vec<Vec<PathBuf>> = Vec::new();
+	let mut Current:Vec<PathBuf> = Vec::new();
+	let mut Used:usize = 0;
+
+	for At in Paths.iter() {
+		// Quoted argument plus the separating space.
+		let Cost = At.display().to_string().len() + 3;
+
+		if !Current.is_empty() && Used + Cost > Budget {
+			Calls.push(std::mem::take(&mut Current));
+
+			Used = 0;
+		}
+
+		Used += Cost;
+
+		Current.push(At.clone());
+	}
+
+	if !Current.is_empty() {
+		Calls.push(Current);
+	}
+
+	Calls
+}
 
 /// Format every file Prettier owns in one tree.
 ///
@@ -47,8 +83,7 @@ pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
 
 	Pool::Async(
 		{
-			let Eliminated:Vec<Vec<PathBuf>> =
-				Paths.chunks(Batch).map(|Each| Each.to_vec()).collect();
+			let Eliminated:Vec<Vec<PathBuf>> = Chunk(Paths);
 
 			Eliminated
 		},
