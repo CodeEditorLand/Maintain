@@ -8,9 +8,11 @@
 //!   Route record env (`LandRoute` for a Wind route id/preset or the shell's
 //!   representative route, plus the canonical `Variant` for a shell name;
 //!   unknown values refused naming the known shells/routes/presets), runs `pnpm
-//!   exec astro build` in `Element/Sky` with `NODE_OPTIONS`, `Increment`, the
-//!   Route env and optional `MaintainBinary`, publishes `Sky/Pages`, records
-//!   the producer edge, and returns a `pages ...` summary.
+//!   exec astro build` in `Element/Sky` into the `Target.next` staging tree
+//!   with `NODE_OPTIONS`, `Increment`, the Route env and optional
+//!   `MaintainBinary`, swaps the staging tree into `Target` on success,
+//!   publishes `Sky/Pages`, records the producer edge, and returns a
+//!   `pages ...` summary.
 //! - `MUST` refuse an absent `Rest/Tree` artefact (mechanism: `Result` from
 //!   `Ask::One`) and a tree that is not closed (mechanism: `Result`/guard);
 //!   `MUST` refuse a missing `Element/Rest/Target/Microsoft/VSCode/out/vs`
@@ -26,7 +28,10 @@
 //! - Depends on `pnpm` and the Sky package; it does not build Sky itself.
 //! - If the current executable path cannot be resolved, `SelfBinary` is empty
 //!   and both `MaintainBinary` and the producer edge are omitted.
-//! - Does not clean the target directory before the build.
+//! - Builds into `Target.next` and swaps it into `Target` only after the build
+//!   exits 0: Astro empties its outDir before writing, so an in-place build
+//!   takes the served frontend offline for the whole build. A failed build
+//!   leaves the previous `Target` tree in place.
 
 use std::path::Path;
 
@@ -143,6 +148,22 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 
 	let Sky = LandRoot.join("Element").join("Sky");
 
+	// Stage the build and swap it into `Target` on success: Astro empties its
+	// outDir before writing, so building in place takes the served frontend
+	// offline for the whole build (open windows and the live dev server get
+	// 404s for every `_astro` chunk until the build finishes).
+	let Target = Sky.join("Target");
+
+	let Staging = Sky.join("Target.next");
+
+	let Previous = Sky.join("Target.previous");
+
+	if Staging.is_dir() {
+		std::fs::remove_dir_all(&Staging).map_err(|Cause| {
+			format!("Sky staging tree {}: {Cause}", Staging.display())
+		})?;
+	}
+
 	let SelfBinary = M!(Take_Some_Or(
 		std::env::current_exe().ok().map(|Each| M!(Each |> Lossy)),
 		Each,
@@ -164,15 +185,38 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 
 	let Code = crate::Runtime::Command::Stream::Fn(
 		"pnpm",
-		&["exec", "astro", "build"],
+		&["exec", "astro", "build", "--outDir", "./Target.next"],
 		&Sky,
 		&Environment,
 	)
 	.map_err(|Cause| format!("Sky build could not run: {Cause}"))?;
 
 	if Code != 0 {
+		let _ = std::fs::remove_dir_all(&Staging);
+
 		return Err(format!("Sky build exited {Code}"));
 	}
+
+	// Swap the staging tree into `Target`; the old tree stays reachable until
+	// the new one is in place.
+	if Previous.is_dir() {
+		let _ = std::fs::remove_dir_all(&Previous);
+	}
+
+	if Target.is_dir() {
+		std::fs::rename(&Target, &Previous)
+			.map_err(|Cause| format!("Sky target swap: {Cause}"))?;
+	}
+
+	if let Err(Cause) = std::fs::rename(&Staging, &Target) {
+		if Previous.is_dir() {
+			let _ = std::fs::rename(&Previous, &Target);
+		}
+
+		return Err(format!("Sky target swap: {Cause}"));
+	}
+
+	let _ = std::fs::remove_dir_all(&Previous);
 
 	// R17: no store, no publication to record.
 	if crate::Build::Export::Absent(Store) {
@@ -184,7 +228,7 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 		return Ok(String::from("pages	store absent; Sky/Pages not published"));
 	}
 
-	let At = Sky.join("Target");
+	let At = Target;
 
 	let At_Text = M!(At |> Lossy);
 

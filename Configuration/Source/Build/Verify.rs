@@ -248,18 +248,14 @@ pub fn Fn(
 	let At = LandRoot.join(Destination);
 
 	if let Some(Parent) = At.parent() {
-		fs::create_dir_all(Parent).map_err(|Cause| {
-			Enum::IO(format!("{}: {Cause}", Parent.display()))
-		})?;
+		fs::create_dir_all(Parent)?;
 	}
 
 	let Tmp = At.with_extension("json.tmp");
 
-	fs::write(&Tmp, Text.as_bytes())
-		.map_err(|Cause| Enum::IO(format!("{}: {Cause}", Tmp.display())))?;
+	fs::write(&Tmp, Text.as_bytes())?;
 
-	fs::rename(&Tmp, &At)
-		.map_err(|Cause| Enum::IO(format!("{}: {Cause}", At.display())))?;
+	fs::rename(&Tmp, &At)?;
 
 	Ok(())
 }
@@ -275,9 +271,7 @@ fn Allow_Noop(LandRoot:&Path) -> Type<Vec<String>> {
 			return Ok(Vec::new());
 		},
 
-		Err(Cause) => {
-			return Err(Enum::IO(format!("{}: {Cause}", At.display())));
-		},
+		Err(Cause) => return Err(Enum::IO(Cause)),
 	};
 
 	let Data:serde_json::Value = serde_json::from_str(&Text)
