@@ -713,11 +713,14 @@ fn Rest_Reducer(ID:&str) -> Result<String, String> {
 	let Root = crate::Runtime::Root::Fn()
 		.map_err(|Error| format!("Land root unresolved: {Error:?}"))?;
 
-	let Candidates = ["Target/debug/Rest", "Target/release/Rest"];
+	let Candidates = [
+		format!("Target/debug/Rest{}", std::env::consts::EXE_SUFFIX),
+		format!("Target/release/Rest{}", std::env::consts::EXE_SUFFIX),
+	];
 
 	let Binary = Candidates
 		.iter()
-		.map(|Relative| Root.join(Relative))
+		.map(|Relative| Root.join(Relative.as_str()))
 		.find(|Path| Path.is_file())
 		.ok_or_else(|| {
 			String::from("no Rest binary under Target/debug or Target/release")

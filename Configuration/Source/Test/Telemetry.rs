@@ -85,7 +85,12 @@ pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> Type<()> {
 		match Target.as_str() {
 			"mountain" | "Mountain" => {
 				for (Name, Relative) in Binaries {
-					let At = LandRoot.join(Relative);
+					// Windows binaries carry `.exe`; the table names the crate
+					// stem so the same row scans every host.
+					let At = LandRoot.join(format!(
+						"{Relative}{}",
+						std::env::consts::EXE_SUFFIX
+					));
 
 					match Probe(&At, DryRun)? {
 						Some(Hits) => {

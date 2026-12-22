@@ -703,7 +703,7 @@ fn Verify(
 		Cwd:LandRoot.to_path_buf(),
 		Ecosystem:Kind::Enum::NPM,
 		Label:format!("verify: {}", Resolved.Verify.Command),
-		Program:"/bin/sh".to_string(),
+		Program:crate::Runtime::Shell::Program(),
 	});
 }
 

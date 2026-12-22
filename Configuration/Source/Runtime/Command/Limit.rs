@@ -18,6 +18,9 @@
 //!   returned as `Code` (mechanism: `Result` and `Output::Struct`).
 //! - Refuses a shell: `Program` and `Args` are passed as a list (mechanism:
 //!   `std::process::Command::args`).
+//! - `MUST` resolve a bare `Program` with the host's executable suffixes and
+//!   give the child a `PATH` that includes the resolved POSIX shell's
+//!   directory (mechanism: `Resolve::Fn` and `Shell::Path`).
 //!
 //! ## Limits
 //!
@@ -43,14 +46,24 @@ use crate::Runtime::{
 /// Returns `Enum::Command` when the program cannot be started, when waiting
 /// for it fails, or when the deadline expires.
 pub fn Fn(Program:&str, Args:&[&str], Cwd:&Path, Seconds:u64) -> Type<Struct> {
-	let mut Child = std::process::Command::new(Program)
+	let Resolved = crate::Runtime::Command::Resolve::Fn(Program);
+
+	let mut Command = std::process::Command::new(&Resolved);
+
+	Command
 		.args(Args)
 		.current_dir(Cwd)
 		.stdin(Stdio::null())
 		.stdout(Stdio::piped())
-		.stderr(Stdio::piped())
+		.stderr(Stdio::piped());
+
+	if crate::Runtime::Shell::Present() {
+		Command.env("PATH", crate::Runtime::Shell::Path(&[]));
+	}
+
+	let mut Child = Command
 		.spawn()
-		.map_err(|Cause| Enum::Command(format!("{}: {}", Program, Cause)))?;
+		.map_err(|Cause| Enum::Command(format!("{}: {}", Resolved, Cause)))?;
 
 	let OutStream = Child.stdout.take();
 
@@ -61,7 +74,7 @@ pub fn Fn(Program:&str, Args:&[&str], Cwd:&Path, Seconds:u64) -> Type<Struct> {
 		std::thread::spawn(move || Drain(ErrStream)),
 	];
 
-	let Done = Wait(&mut Child, Program, Seconds);
+	let Done = Wait(&mut Child, &Resolved, Seconds);
 
 	let [Stdout, Stderr] = Reads.map(|Each| M!(Each.join() |> Default));
 

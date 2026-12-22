@@ -303,8 +303,9 @@ fn Build(Context:&Context) -> Result<Outcome, String> {
 }
 
 /// The `package` hook: digest the produced bundle - the server tree for the
-/// `web-browser` profile, the Mountain app bundle otherwise - and refuse an
-/// absent artefact by path.
+/// `web-browser` profile, the host's Mountain bundle (`.app` on macOS, the
+/// installer directory on Windows and Linux) otherwise - and refuse an absent
+/// artefact by path.
 fn Package(Context:&Context) -> Result<Outcome, String> {
 	let Release = Context
 		.Environment
@@ -321,22 +322,42 @@ fn Package(Context:&Context) -> Result<Outcome, String> {
 				false => "debug",
 			};
 
-			let Crate = Context.Root.join(format!(
-				"Element/Mountain/Target/{Tier}/bundle/macos/Mountain.app"
-			));
+			// The bundle artefact is host-specific: macOS writes a `.app`,
+			// Windows an NSIS/MSI installer directory and Linux a deb/rpm/
+			// appimage directory. A macOS-only path would refuse every
+			// package step on the other hosts.
+			let Bundles:&[&str] = match std::env::consts::OS {
+				"macos" => &["bundle/macos/Mountain.app"],
 
-			let Workspace = Context
-				.Root
-				.join(format!("Target/{Tier}/bundle/macos/Mountain.app"));
+				"windows" => &["bundle/nsis", "bundle/msi"],
+
+				_ => &["bundle/deb", "bundle/rpm", "bundle/appimage"],
+			};
 
 			// `Mountain` is a member of the Land Cargo workspace, so a
 			// workspace `tauri build` writes the bundle under `Land/Target`;
 			// a standalone crate build writes under `Element/Mountain/Target`.
 			// Accept whichever exists.
-			match Crate.exists() {
-				true => Crate,
+			let Candidates:Vec<PathBuf> = Bundles
+				.iter()
+				.flat_map(|Relative| {
+					[
+						Context.Root.join(format!(
+							"Element/Mountain/Target/{Tier}/{Relative}"
+						)),
 
-				false => Workspace,
+						Context.Root.join(format!("Target/{Tier}/{Relative}")),
+					]
+				})
+				.collect();
+
+			match Candidates.iter().find(|Each| Each.exists()) {
+				Some(Found) => Found.clone(),
+
+				None => Candidates
+					.first()
+					.cloned()
+					.unwrap_or_else(|| Context.Root.join("Target")),
 			}
 		},
 	};

@@ -473,7 +473,14 @@ fn Water_Emit_Check() -> Result<(), String> {
 
 	let WaterDir = LandRoot.join("Element/Water/Target");
 
-	let Program = Constructive::Binary::Fn("Water", &LandRoot, false);
+	// `Constructive::Binary::Fn` names `Target/debug/Water` without the host
+	// executable suffix, so on Windows it never finds `Water.exe`; resolve the
+	// suffixed candidate here and keep the old fallback only when absent.
+	let Program = match Water_Binary(&LandRoot) {
+		Some(Path) => Path.to_string_lossy().into_owned(),
+
+		None => Constructive::Binary::Fn("Water", &LandRoot, false),
+	};
 
 	let MountainText = Mountain.to_string_lossy().into_owned();
 
@@ -507,14 +514,23 @@ fn Water_Check() -> Result<(), String> {
 	let LandRoot =
 		crate::Runtime::Root::Fn().map_err(|Each| Each.to_string())?;
 
+	let Name = format!("Water{}", std::env::consts::EXE_SUFFIX);
+
 	let Candidates = [
-		LandRoot.join("Target").join("debug").join("Water"),
+		LandRoot.join("Target").join("debug").join(&Name),
+		LandRoot.join("Target").join("release").join(&Name),
 		LandRoot
 			.join("Element")
 			.join("Water")
 			.join("Target")
 			.join("debug")
-			.join("Water"),
+			.join(&Name),
+		LandRoot
+			.join("Element")
+			.join("Water")
+			.join("Target")
+			.join("release")
+			.join(&Name),
 	];
 
 	let Binary =
@@ -566,6 +582,30 @@ fn Water_Check() -> Result<(), String> {
 		if Tail(&Stderr).is_empty() { "" } else { " | stderr: " },
 		Tail(&Stderr)
 	))
+}
+
+/// The Water binary this host built, in debug-then-release order.
+fn Water_Binary(LandRoot:&std::path::Path) -> Option<std::path::PathBuf> {
+	let Name = format!("Water{}", std::env::consts::EXE_SUFFIX);
+
+	[
+		LandRoot.join("Target").join("debug").join(&Name),
+		LandRoot.join("Target").join("release").join(&Name),
+		LandRoot
+			.join("Element")
+			.join("Water")
+			.join("Target")
+			.join("debug")
+			.join(&Name),
+		LandRoot
+			.join("Element")
+			.join("Water")
+			.join("Target")
+			.join("release")
+			.join(&Name),
+	]
+	.into_iter()
+	.find(|Each| Each.is_file())
 }
 
 /// `Maintain Codegen --Check` for every generator (R19): the committed trees

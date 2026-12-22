@@ -705,21 +705,54 @@ fn Size(Profile:&str, Environment:&HashMap<String, String>) {
 		("rest/node_modules", Rest_Tree.join("node_modules")),
 	];
 
-	for Bundle in [
-		Root.join("Target/debug/bundle/macos/Mountain.app"),
-		Root.join("Target/release/bundle/macos/Mountain.app"),
-	] {
-		if !Bundle.is_dir() {
+	// The bundle layout follows the host Tauri builds for: a `.app` on macOS,
+	// an installer directory on Windows and Linux. A macOS-only path reports
+	// nothing on the other hosts.
+	let Bundles:&[&str] = match std::env::consts::OS {
+		"macos" => &["bundle/macos/Mountain.app"],
+
+		"windows" => &["bundle/nsis", "bundle/msi"],
+
+		_ => &["bundle/deb", "bundle/rpm", "bundle/appimage"],
+	};
+
+	for Tier in ["debug", "release"] {
+		let Base = Root.join("Target").join(Tier);
+
+		let Bundle = Bundles
+			.iter()
+			.map(|Relative| Base.join(Relative))
+			.find(|Each| Each.is_dir());
+
+		let Some(Bundle) = Bundle else {
 			continue;
-		}
+		};
 
 		Parts.push(("app", Bundle.clone()));
 
-		Parts.push(("app/shell", Bundle.join("Contents/MacOS/Mountain")));
+		match std::env::consts::OS {
+			"macos" => {
+				Parts.push(("app/shell", Bundle.join("Contents/MacOS/Mountain")));
 
-		Parts.push(("app/node", Bundle.join("Contents/MacOS/node")));
+				Parts.push(("app/node", Bundle.join("Contents/MacOS/node")));
 
-		Parts.push(("app/resources", Bundle.join("Contents/Resources")));
+				Parts.push(("app/resources", Bundle.join("Contents/Resources")));
+			},
+
+			"windows" => {
+				Parts.push((
+					"app/shell",
+					Base.join(format!(
+						"Mountain{}",
+						std::env::consts::EXE_SUFFIX
+					)),
+				));
+			},
+
+			_ => {
+				Parts.push(("app/shell", Base.join("Mountain")));
+			},
+		}
 
 		break;
 	}
@@ -879,7 +912,7 @@ fn Prepare(Environment:&HashMap<String, String>) -> Type<()> {
 	// Wind/Target can never be baked into Rest/Tree.
 	let Product = Environment.get("Product").cloned().unwrap_or_default();
 
-	Compile_Wind(&Root, Environment)?;
+	Compile_Wind(&Root, Environment, Release)?;
 
 	let WindIPCDigest = Wind_IPC_Digest(&Root);
 
@@ -962,6 +995,8 @@ fn Compile_Cocoon(
 	Root:&std::path::Path,
 
 	Environment:&HashMap<String, String>,
+
+	Release:bool,
 ) -> Type<()> {
 	let Preset_Name = Environment
 		.get("LandPreset")
@@ -994,20 +1029,28 @@ fn Compile_Cocoon(
 		)));
 	}
 
-	let CurrentPath = std::env::var("PATH").unwrap_or_default();
+	// Build the child `PATH` with the host separator (`std::env::join_paths`)
+	// and prepend the resolved POSIX shell's directory, so a plain
+	// cmd/PowerShell host without Git for Windows on `PATH` can still run the
+	// script and the package scripts it starts.
+	let CocoonPath = crate::Runtime::Shell::Path(&[
+		CocoonDirectory.join("node_modules").join(".bin"),
+		Root.join("node_modules").join(".bin"),
+	]);
 
-	let CocoonPath = format!(
-		"{}/node_modules/.bin:{}/node_modules/.bin:{CurrentPath}",
-		CocoonDirectory.display(),
-		Root.display()
-	);
+	// The script and the package scripts it starts use `Rest` (through
+	// `RestBinary` or `../../Target/debug/Rest`); pass the host-suffixed
+	// resolved binary so Windows does not need a bare `Rest` on `PATH`.
+	let RestBinary =
+		Spatial::Path::Slash(&Constructive::Binary::Fn("Rest", Root, Release));
 
-	let Status = std::process::Command::new("sh")
+	let Status = std::process::Command::new(crate::Runtime::Shell::Program())
 		.arg("Source/prepublishOnly.sh")
 		.current_dir(&CocoonDirectory)
 		.envs(
 			Environment.iter().map(|(Key, Value)| (Key.clone(), Value.clone())),
 		)
+		.env("RestBinary", RestBinary)
 		.env("PATH", CocoonPath)
 		.status()
 		.map_err(|Cause| {
@@ -1029,23 +1072,30 @@ fn Compile_Wind(
 	Root:&std::path::Path,
 
 	Environment:&HashMap<String, String>,
+
+	Release:bool,
 ) -> Type<()> {
 	let WindDirectory = Root.join("Element/Wind");
 
-	let WindPath = match std::env::var("PATH") {
-		Ok(Current) => {
-			format!("{}/node_modules/.bin:{Current}", WindDirectory.display())
-		},
+	// Same child `PATH` rule as Cocoon: host separator and the resolved shell
+	// directory, never a literal `:`.
+	let WindPath = crate::Runtime::Shell::Path(&[
+		WindDirectory.join("node_modules").join(".bin"),
+	]);
 
-		Err(_) => format!("{}/node_modules/.bin", WindDirectory.display()),
-	};
+	// The script and the package scripts it starts use `Rest` (through
+	// `RestBinary` or `../../Target/debug/Rest`); pass the host-suffixed
+	// resolved binary so Windows does not need a bare `Rest` on `PATH`.
+	let RestBinary =
+		Spatial::Path::Slash(&Constructive::Binary::Fn("Rest", Root, Release));
 
-	let WindStatus = std::process::Command::new("sh")
+	let WindStatus = std::process::Command::new(crate::Runtime::Shell::Program())
 		.arg("Source/prepublishOnly.sh")
 		.current_dir(&WindDirectory)
 		.envs(
 			Environment.iter().map(|(Key, Value)| (Key.clone(), Value.clone())),
 		)
+		.env("RestBinary", RestBinary)
 		.env("PATH", WindPath)
 		.status()
 		.map_err(|Cause| {
@@ -1075,10 +1125,17 @@ fn Rest_Rewrite_Digest(Root:&std::path::Path) -> String {
 		&mut Paths,
 	);
 
-	Paths.sort();
+	// Hash the repository-relative, slash-normalised path: an absolute path
+	// would make the marker differ per checkout root and per host separator.
+	let mut Entries:Vec<(String, std::path::PathBuf)> = Paths
+		.into_iter()
+		.map(|Path| (Spatial::Path::Relative_Or(Root, &Path), Path))
+		.collect();
 
-	for Path in Paths {
-		std::hash::Hash::hash(&Path.to_string_lossy().to_string(), &mut Hasher);
+	Entries.sort_by(|Left, Right| Left.0.cmp(&Right.0));
+
+	for (Relative, Path) in Entries {
+		std::hash::Hash::hash(&Relative, &mut Hasher);
 
 		if let Ok(Bytes) = std::fs::read(&Path) {
 			std::hash::Hash::hash(&Bytes, &mut Hasher);
@@ -1289,7 +1346,7 @@ pub(crate) fn Execute(
 	// The Tauri `beforeBuildCommand` runs turbo's `prepublishOnly` for Sky
 	// only; Cocoon is not a Sky dependency, so its bootstrap bundle must be
 	// produced here before Tauri packages the `Cocoon/` resources.
-	Compile_Cocoon(&SeamCwd, EnvironmentVariables)?;
+	Compile_Cocoon(&SeamCwd, EnvironmentVariables, !IsDebug)?;
 
 	// The path to the Maintain binary: absolute, profile-ordered.
 	let MaintainBinary =

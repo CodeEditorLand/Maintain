@@ -697,11 +697,9 @@ impl Source for Working {
 				},
 			}
 
-			Out.push(match Entry.path().strip_prefix(&self.Root) {
-				Ok(It) => It.display().to_string().replace('\\', "/"),
-
-				Err(_) => Entry.path().display().to_string(),
-			});
+			// Repository-relative and slash-normalised on every host, so the
+			// report's path keys match across Windows and Unix.
+			Out.push(Spatial::Path::Relative_Or(&self.Root, Entry.path()));
 		}
 
 		Out.sort();

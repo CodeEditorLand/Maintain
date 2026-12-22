@@ -18,6 +18,9 @@
 //!   `Enum::IO` (mechanism: `?` and `#[from] io::Error`).
 //! - Refuses a shell: arguments are a list (mechanism:
 //!   `std::process::Command::args`).
+//! - `MUST` resolve a bare `Program` with the host's executable suffixes and
+//!   give the child a `PATH` that includes the resolved POSIX shell's
+//!   directory (mechanism: `Resolve::Fn` and `Shell::Path`).
 //!
 //! ## Limits
 //!
@@ -39,14 +42,24 @@ use crate::Runtime::{
 /// Returns `Enum::Command` when the program cannot be started, and `Enum::IO`
 /// when writing to standard input or waiting for the child fails.
 pub fn Fn(Program:&str, Args:&[&str], Cwd:&Path, Input:&str) -> Type<Struct> {
-	let mut Child = std::process::Command::new(Program)
+	let Resolved = crate::Runtime::Command::Resolve::Fn(Program);
+
+	let mut Command = std::process::Command::new(&Resolved);
+
+	Command
 		.args(Args)
 		.current_dir(Cwd)
 		.stdin(Stdio::piped())
 		.stdout(Stdio::piped())
-		.stderr(Stdio::piped())
+		.stderr(Stdio::piped());
+
+	if crate::Runtime::Shell::Present() {
+		Command.env("PATH", crate::Runtime::Shell::Path(&[]));
+	}
+
+	let mut Child = Command
 		.spawn()
-		.map_err(|Cause| Enum::Command(format!("{}: {}", Program, Cause)))?;
+		.map_err(|Cause| Enum::Command(format!("{}: {}", Resolved, Cause)))?;
 
 	match Child.stdin.take() {
 		Some(mut Stdin) => {

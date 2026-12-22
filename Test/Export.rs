@@ -250,8 +250,18 @@ fn package_digests_the_bundle_or_refuses_its_absence() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 
+	// The package hook resolves the host's bundle layout (`.app` on macOS, an
+	// installer directory on Windows and Linux); the fixture follows it.
+	let Relative = match std::env::consts::OS {
+		"macos" => "bundle/macos/Mountain.app",
+
+		"windows" => "bundle/nsis",
+
+		_ => "bundle/deb",
+	};
+
 	let Bundle =
-		Root.join("Element/Mountain/Target/debug/bundle/macos/Mountain.app");
+		Root.join(format!("Element/Mountain/Target/debug/{Relative}"));
 
 	let mut Fixture = Context();
 

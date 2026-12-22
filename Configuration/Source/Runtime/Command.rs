@@ -4,8 +4,9 @@
 //!
 //! - `Schema index:` declares the process seam: `Has` (search-path lookup),
 //!   `Limit` (deadline-bounded capture), `Output` (captured result), `Pipe`
-//!   (standard-input capture), `Run` (captured run), `Stream` (console-owning
-//!   run) and `Version` (first version line).
+//!   (standard-input capture), `Resolve` (bare-name executable resolution),
+//!   `Run` (captured run), `Stream` (console-owning run) and `Version` (first
+//!   version line).
 //! - `MUST NOT` pass arguments through a shell: every child takes `Program` and
 //!   `Args:&[&str]` as a list (mechanism: `std::process::Command::args`).
 //! - `MUST NOT` treat a non-zero exit as an error: the captured entries return
@@ -27,6 +28,8 @@ pub mod Limit;
 pub mod Output;
 
 pub mod Pipe;
+
+pub mod Resolve;
 
 pub mod Run;
 

@@ -19,8 +19,9 @@
 //! - Does not retry a producer after a failed command; the first failure
 //!   returns.
 //! - Does not verify published artefacts beyond `Store::Poll` readiness.
-//! - A producer command runs through `sh -c`; shell interpretation is part of
-//!   the declared command.
+//! - A producer command runs through `sh -c` (the resolved POSIX shell, with
+//!   its directory on the child `PATH`); shell interpretation is part of the
+//!   declared command.
 //!
 //! Cohesive mechanism: `Outcome` is the result of `Fn`; `Producers` and
 //! `Command_For` are its declaration table and lookup.
@@ -134,17 +135,19 @@ pub fn Fn(Store:&Path, Cap:u32) -> Result<Outcome, String> {
 				)
 			})?;
 
-			let Status = std::process::Command::new("sh")
-				.arg("-c")
-				.arg(Command)
-				.current_dir(&Root)
-				.status()
-				.map_err(|Error| {
-					format!(
-						"dispatch: running `{Command}` for `{Producer}` \
-						 failed to start: {Error}"
-					)
-				})?;
+			let Status =
+				std::process::Command::new(crate::Runtime::Shell::Program())
+					.arg("-c")
+					.arg(Command)
+					.current_dir(&Root)
+					.env("PATH", crate::Runtime::Shell::Path(&[]))
+					.status()
+					.map_err(|Error| {
+						format!(
+							"dispatch: running `{Command}` for `{Producer}` \
+							 failed to start: {Error}"
+						)
+					})?;
 
 			if !Status.success() {
 				return Err(format!(

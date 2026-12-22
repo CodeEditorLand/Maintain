@@ -603,6 +603,13 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 		Command
 	};
 
+	// The package scripts this command starts invoke `sh`; carry the resolved
+	// POSIX shell's directory on `PATH` so a plain cmd/PowerShell host does not
+	// need Git for Windows prepended by hand.
+	if crate::Runtime::Shell::Present() {
+		ShellCommand.env("PATH", crate::Runtime::Shell::Path(&[]));
+	}
+
 	match Argument.CocoonTierDefine.as_deref().filter(|Value| !Value.is_empty())
 	{
 		Some(Defines) => {

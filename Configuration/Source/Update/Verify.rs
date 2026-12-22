@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(Resolved, LandRoot, DryRun) -> Type<()>`: run
-//!   `Resolved.Verify.Command` through `/bin/sh -c` from `LandRoot` with
-//!   `Resolved.Verify.Timeout`, print its stdout and stderr, and fail on a
-//!   non-zero exit.
+//!   `Resolved.Verify.Command` through the resolved POSIX shell's `-c` from
+//!   `LandRoot` with `Resolved.Verify.Timeout`, print its stdout and stderr,
+//!   and fail on a non-zero exit.
 //! - `MUST` print a note and return `Ok(())` when the command is empty
 //!   (mechanism: early return on `Resolved.Verify.Command.is_empty()`).
 //! - `MUST NOT` run the command under `DryRun` (mechanism: prints the command
@@ -51,8 +51,10 @@ pub fn Fn(
 		return Ok(());
 	}
 
+	let Shell = crate::Runtime::Shell::Program();
+
 	let Done = Command::Limit::Fn(
-		"/bin/sh",
+		&Shell,
 		&["-c", Resolved.Verify.Command.as_str()],
 		LandRoot,
 		Resolved.Verify.Timeout,

@@ -183,20 +183,28 @@ fn Execute(
 
 	Start::Fn(&Command.join(" "));
 
-	let Status = std::process::Command::new(Program)
+	// Resolve a bare name with the host's executable suffixes (Windows
+	// `pnpm.cmd`) and carry the resolved POSIX shell's directory on `PATH`, so
+	// the package scripts the dev command starts can find `sh`.
+	let Resolved = crate::Runtime::Command::Resolve::Fn(Program);
+
+	let mut Command = std::process::Command::new(&Resolved);
+
+	Command
 		.args(Args)
 		.stdin(Stdio::inherit())
 		.stdout(Stdio::inherit())
 		.stderr(Stdio::inherit())
 		.envs(EnvironmentVariables.iter())
-		.env("MAINTAIN_RUN_MODE", "true")
-		.status()
-		.map_err(|Cause| {
-			Enum::ProcessStart(format!(
-				"Failed to start {}: {}",
-				Program, Cause
-			))
-		})?;
+		.env("MAINTAIN_RUN_MODE", "true");
+
+	if crate::Runtime::Shell::Present() {
+		Command.env("PATH", crate::Runtime::Shell::Path(&[]));
+	}
+
+	let Status = Command.status().map_err(|Cause| {
+		Enum::ProcessStart(format!("Failed to start {}: {}", Resolved, Cause))
+	})?;
 
 	match Status.success() {
 		true => {

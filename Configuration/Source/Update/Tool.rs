@@ -170,7 +170,9 @@ fn Install(
 	let Line = Preset(&Package.Installers);
 
 	if !Line.is_empty() {
-		return Launch("/bin/sh", &["-c", Line], LandRoot, Program, DryRun);
+		let Shell = crate::Runtime::Shell::Program();
+
+		return Launch(&Shell, &["-c", Line], LandRoot, Program, DryRun);
 	}
 
 	match Package.Kind {

@@ -12,6 +12,10 @@
 //! - `MUST` leave stdout and stderr inherited so the child owns the console
 //!   (mechanism: `Stdio::inherit()`).
 //! - `MUST` pass `Environment` as explicit pairs (mechanism: `Command::envs`).
+//! - `MUST` resolve a bare `Program` with the host's executable suffixes and
+//!   give the child a `PATH` that includes the resolved POSIX shell's
+//!   directory, over any `PATH` pair in `Environment` (mechanism:
+//!   `Resolve::Fn`, `Shell::Path` and `Shell::Path_Value`).
 //!
 //! ## Limits
 //!
@@ -39,14 +43,41 @@ pub fn Fn(
 
 	Environment:&[(&str, &str)],
 ) -> Type<i32> {
-	let Status = std::process::Command::new(Program)
+	let Resolved = crate::Runtime::Command::Resolve::Fn(Program);
+
+	let Explicit = Environment
+		.iter()
+		.find(|Pair| Pair.0.eq_ignore_ascii_case("PATH"))
+		.map(|Pair| Pair.1);
+
+	let Path = match Explicit {
+		Some(Base) => Some(crate::Runtime::Shell::Path_Value(Base, &[])),
+
+		None => {
+			match crate::Runtime::Shell::Present() {
+				true => Some(crate::Runtime::Shell::Path(&[])),
+
+				false => None,
+			}
+		},
+	};
+
+	let mut Command = std::process::Command::new(&Resolved);
+
+	Command
 		.args(Args)
 		.current_dir(Cwd)
 		.envs(Environment.iter().copied())
 		.stdout(Stdio::inherit())
-		.stderr(Stdio::inherit())
+		.stderr(Stdio::inherit());
+
+	if let Some(Path) = &Path {
+		Command.env("PATH", Path);
+	}
+
+	let Status = Command
 		.status()
-		.map_err(|Cause| Enum::Command(format!("{}: {}", Program, Cause)))?;
+		.map_err(|Cause| Enum::Command(format!("{}: {}", Resolved, Cause)))?;
 
 	Ok(Status.code().unwrap_or(-1))
 }
