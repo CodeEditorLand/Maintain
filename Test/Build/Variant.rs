@@ -76,7 +76,6 @@ fn RouteTableMatchesSkyShellTable() {
 	for (Shell, Route) in Expected {
 		assert!(
 			Shells().iter().any(|Each| Each == Shell),
-
 			"shell {Shell} is declared in Shells"
 		);
 
@@ -86,7 +85,6 @@ fn RouteTableMatchesSkyShellTable() {
 
 #[test]
 fn CanonicalRouteAcceptsIDsAndPresets() {
-
 	assert_eq!(Canonical_Route("R30").as_deref(), Some("R30"));
 
 	assert_eq!(Canonical_Route("r5").as_deref(), Some("R5"));
@@ -110,22 +108,18 @@ fn CanonicalRouteAcceptsIDsAndPresets() {
 
 #[test]
 fn RouteEnvAcceptsRouteIDsAndPresets() {
-
 	assert_eq!(
 		Route_Env("R30").expect("R30 resolves"),
-
 		vec![("LandRoute", "R30".to_string())]
 	);
 
 	assert_eq!(
 		Route_Env("r5").expect("r5 resolves"),
-
 		vec![("LandRoute", "R5".to_string())]
 	);
 
 	assert_eq!(
 		Route_Env("sidecar").expect("sidecar resolves"),
-
 		vec![("LandRoute", "Sidecar".to_string())]
 	);
 
@@ -136,33 +130,26 @@ fn RouteEnvAcceptsRouteIDsAndPresets() {
 
 #[test]
 fn RouteEnvMapsShellsToLandRouteAndCanonicalVariant() {
-
 	assert_eq!(
 		Route_Env("mountain").expect("mountain resolves"),
-
 		vec![
 			("LandRoute", "R3".to_string()),
-
 			("Variant", "Mountain".to_string()),
 		]
 	);
 
 	assert_eq!(
 		Route_Env("Bundled/Workbench").expect("bundled resolves"),
-
 		vec![
 			("LandRoute", "R30".to_string()),
-
 			("Variant", "Bundled/Workbench".to_string()),
 		]
 	);
 
 	assert_eq!(
 		Route_Env("browser").expect("browser resolves"),
-
 		vec![
 			("LandRoute", "R1".to_string()),
-
 			("Variant", "Browser".to_string()),
 		]
 	);
@@ -170,24 +157,20 @@ fn RouteEnvMapsShellsToLandRouteAndCanonicalVariant() {
 
 #[test]
 fn RouteEnvRefusesUnknownNamingKnown() {
-
 	match Route_Env("Nope").expect_err("unknown is refused") {
 		Enum::Refused(Message) => {
 			assert!(
 				Message.contains("Unknown Variant 'Nope'"),
-
 				"names the refused value: {Message}"
 			);
 
 			assert!(
 				Message.contains("routes: R1-R43"),
-
 				"names the route range: {Message}"
 			);
 
 			assert!(
 				Message.contains("presets: Server"),
-
 				"names the presets: {Message}"
 			);
 		},
@@ -198,7 +181,6 @@ fn RouteEnvRefusesUnknownNamingKnown() {
 
 #[test]
 fn ApplyShellCarriesLandRoute() {
-
 	let mut Mountain = BBTreeMap::new();
 
 	Apply_Shell("Mountain", &mut Mountain);

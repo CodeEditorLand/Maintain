@@ -26,7 +26,6 @@ pub fn Fn(
 
 	Install:bool,
 ) -> Type<()> {
-
 	let LandRoot = Root::Fn()?;
 
 	let mut Resolved = crate::Policy::Defaults::Fn();

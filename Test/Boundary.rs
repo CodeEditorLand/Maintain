@@ -144,7 +144,6 @@ fn All_Twelve_Product_Elements_Share_Boundary_Coverage() {
 /// A forbidden token is a hit in code and ignored in a comment.
 #[test]
 fn Scan_Text_Refuses_Code_And_Skips_Comments() {
-
 	let Hits = Boundary::Scan_Text("// Keys.json\nlet Path = \"Keys.json\";\n");
 
 	assert_eq!(Hits.len(), 1);
@@ -155,17 +154,13 @@ fn Scan_Text_Refuses_Code_And_Skips_Comments() {
 /// Cargo dependency scan reports only forbidden crates.
 #[test]
 fn Deps_Of_Reports_Only_Forbidden_Dependencies() {
-
 	assert_eq!(
 		Boundary::Deps_Of(
 			"[package]\nname = \"Air\"\n\n[dependencies]\nCommon = { workspace = true }\nWater = { workspace = true }\n\n[build-dependencies]\nKeys = { workspace = true }\n\n[dev-dependencies]\nDriver = { workspace = true }\n"
 		),
-
 		vec![
 			"[dependencies]:Water".to_string(),
-
 			"[build-dependencies]:Keys".to_string(),
-
 			"[dev-dependencies]:Driver".to_string(),
 		]
 	);
@@ -174,7 +169,6 @@ fn Deps_Of_Reports_Only_Forbidden_Dependencies() {
 /// npm dependency scan reports only forbidden packages.
 #[test]
 fn Package_Deps_Of_Reports_Only_Forbidden_Packages() {
-
 	assert_eq!(
 		Boundary::Package_Deps_Of(
 			r#"{
@@ -194,14 +188,10 @@ fn Package_Deps_Of_Reports_Only_Forbidden_Packages() {
 		}
 	}"#
 		),
-
 		vec![
 			"dependencies:@codeeditorland/water".to_string(),
-
 			"devDependencies:@codeeditorland/researchkeys".to_string(),
-
 			"optionalDependencies:driver-tools".to_string(),
-
 			"peerDependencies:keys".to_string(),
 		]
 	);
@@ -211,7 +201,6 @@ fn Package_Deps_Of_Reports_Only_Forbidden_Packages() {
 /// and missing generated manifests.
 #[test]
 fn Element_Boundary_Refuses_All_New_Violations() {
-
 	let Root = Temp_Root("violations");
 
 	let Air = Write_Element(&Root, "Air");
@@ -228,7 +217,6 @@ fn Element_Boundary_Refuses_All_New_Violations() {
 
 	std::fs::write(
 		Air.join("package.json"),
-
 		r#"{
 			"dependencies": { "@codeeditorland/water": "0.0.1" },
 			"devDependencies": { "@codeeditorland/researchkeys": "0.0.1" }
@@ -238,7 +226,6 @@ fn Element_Boundary_Refuses_All_New_Violations() {
 
 	std::fs::write(
 		Air.join("Configuration/Source/Library.rs"),
-
 		"pub use Hosted::File;\n",
 	)
 	.expect("write Library.rs");
@@ -254,9 +241,7 @@ fn Element_Boundary_Refuses_All_New_Violations() {
 
 	assert!(
 		Summary.Forbidden_Files.iter().any(|Each| Each.ends_with("Keys.json")),
-
 		"{:?}",
-
 		Summary.Forbidden_Files
 	);
 
@@ -265,9 +250,7 @@ fn Element_Boundary_Refuses_All_New_Violations() {
 			.Forbidden_Deps
 			.iter()
 			.any(|Each| Each == "[dependencies]:Water"),
-
 		"{:?}",
-
 		Summary.Forbidden_Deps
 	);
 
@@ -276,9 +259,7 @@ fn Element_Boundary_Refuses_All_New_Violations() {
 			.Forbidden_Packages
 			.iter()
 			.any(|Each| Each == "dependencies:@codeeditorland/water"),
-
 		"{:?}",
-
 		Summary.Forbidden_Packages
 	);
 
@@ -287,9 +268,7 @@ fn Element_Boundary_Refuses_All_New_Violations() {
 			.Forbidden_Packages
 			.iter()
 			.any(|Each| Each == "devDependencies:@codeeditorland/researchkeys"),
-
 		"{:?}",
-
 		Summary.Forbidden_Packages
 	);
 
@@ -298,9 +277,7 @@ fn Element_Boundary_Refuses_All_New_Violations() {
 			.Facades
 			.iter()
 			.any(|Each| Each.contains("Library.rs:1: pub use Hosted::File;")),
-
 		"{:?}",
-
 		Summary.Facades
 	);
 
@@ -309,9 +286,7 @@ fn Element_Boundary_Refuses_All_New_Violations() {
 			.Manifests
 			.iter()
 			.any(|Each| Each.contains("missing .Water_Emit.json")),
-
 		"{:?}",
-
 		Summary.Manifests
 	);
 
@@ -328,7 +303,6 @@ fn Element_Boundary_Refuses_All_New_Violations() {
 /// files, and accepts an exact manifest.
 #[test]
 fn Manifest_Check_Requires_Listed_Generated_Files() {
-
 	let Root = Temp_Root("manifest");
 
 	let Wind = Write_Element(&Root, "Wind");
@@ -342,7 +316,6 @@ fn Manifest_Check_Requires_Listed_Generated_Files() {
 
 	std::fs::write(
 		Generated.join(".Water_Emit.json"),
-
 		"{\"files\":[\"Missing.rs\"]}\n",
 	)
 	.expect("write manifest");
@@ -355,9 +328,7 @@ fn Manifest_Check_Requires_Listed_Generated_Files() {
 		Summary.Manifests.iter().any(|Each| {
 			Each.contains("manifest lists missing file Missing.rs")
 		}),
-
 		"{:?}",
-
 		Summary.Manifests
 	);
 
@@ -366,9 +337,7 @@ fn Manifest_Check_Requires_Listed_Generated_Files() {
 			.Manifests
 			.iter()
 			.any(|Each| Each.contains("unlisted generated file Extra.rs")),
-
 		"{:?}",
-
 		Summary.Manifests
 	);
 
@@ -376,7 +345,6 @@ fn Manifest_Check_Requires_Listed_Generated_Files() {
 
 	std::fs::write(
 		Generated.join(".Water_Emit.json"),
-
 		"{\"files\":[\"Extra.rs\"]}\n",
 	)
 	.expect("write exact manifest");

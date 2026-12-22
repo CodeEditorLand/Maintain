@@ -42,7 +42,6 @@ const Producer:&str = "Maintain Substitute";
 
 /// What one substitution hook is handed.
 pub struct Context {
-
 	/// The service row key (`ID@Module`).
 	pub Service:String,
 
@@ -80,7 +79,6 @@ pub struct Context {
 /// The `resolve` hook: digest the service row with its boundary holes and
 /// consumer mix.
 fn Resolve(Context:&Context) -> Result<Outcome, String> {
-
 	let Total:usize = Context.Consumers.values().sum();
 
 	Ok(Outcome {
@@ -88,7 +86,6 @@ fn Resolve(Context:&Context) -> Result<Outcome, String> {
 
 		Digest:Projective::File::Digest_Of(&format!(
 			"resolve|{}|{}|{}|{}",
-
 			Context.Service, Context.Side, Context.Holes, Total
 		)),
 
@@ -100,7 +97,6 @@ fn Resolve(Context:&Context) -> Result<Outcome, String> {
 
 /// Map a lowered field type name to its Rust type.
 fn Rust_Type(Name:&str) -> String {
-
 	match Name {
 		"U32" => String::from("u32"),
 
@@ -119,7 +115,6 @@ fn Rust_Type(Name:&str) -> String {
 /// Make a member name usable as a Rust identifier: drop a leading `*`, keep
 /// ASCII alphanumerics and `_`, map anything else to `_`.
 fn Ident(Name:&str) -> String {
-
 	let Trimmed = Name.trim_start_matches('*');
 
 	let Clean:String = Trimmed
@@ -142,7 +137,6 @@ fn Ident(Name:&str) -> String {
 
 /// Write the contract text to `Target/Substitute/Contract.rs`.
 fn Write_Contract(Context:&Context, Text:&str) -> Result<(), String> {
-
 	let At = Context.Root.join("Target/Substitute/Contract.rs");
 
 	match At.parent() {
@@ -150,7 +144,6 @@ fn Write_Contract(Context:&Context, Text:&str) -> Result<(), String> {
 			std::fs::create_dir_all(Parent).map_err(|Cause| {
 				format!(
 					"contract refused: cannot create `{}`: {Cause}",
-
 					Parent.display()
 				)
 			})?;
@@ -167,25 +160,15 @@ fn Write_Contract(Context:&Context, Text:&str) -> Result<(), String> {
 /// Modifier words that the member extractor may record as a member's name.
 const Modifiers:&[&str] = &[
 	"async",
-
 	"static",
-
 	"get",
-
 	"set",
-
 	"public",
-
 	"private",
-
 	"protected",
-
 	"readonly",
-
 	"declare",
-
 	"abstract",
-
 	"override",
 ];
 
@@ -193,7 +176,6 @@ const Modifiers:&[&str] = &[
 /// (`async`, `get`, ...) as the name, the name is the next identifier in the
 /// signature.
 fn Member_Name(Member:&Store::Schema::Member) -> String {
-
 	let Name = Member.Name.trim();
 
 	if !Modifiers.contains(&Name) {
@@ -242,22 +224,17 @@ fn Member_Name(Member:&Store::Schema::Member) -> String {
 /// Whether a schema member belongs on the public service contract: private,
 /// protected and `declare` members and constructors are left out.
 fn Visible(Member:&Store::Schema::Member) -> bool {
-
 	let Signature = Member.Signature.trim_start();
 
 	if Signature.starts_with("private ")
-
 		|| Signature.starts_with("protected ")
-
 		|| Signature.starts_with("declare ")
-
 	{
 		return false;
 	}
 
 	!matches!(
 		Member.Name.as_str(),
-
 		"private" | "protected" | "declare" | "constructor"
 	)
 }
@@ -269,7 +246,6 @@ fn Visible(Member:&Store::Schema::Member) -> bool {
 /// rows, the `Editor` plan pilot (lowered types as Rust structs plus
 /// operation comments).
 fn Contract(Context:&Context) -> Result<Outcome, String> {
-
 	let Boundaries = M!(Store::Boundary::Read(&Context.Knowledge) |> Default);
 
 	let Schema_Ids:Vec<String> = M!(Boundaries
@@ -297,7 +273,6 @@ fn Contract(Context:&Context) -> Result<Outcome, String> {
 
 		Out.Line(&format!(
 			"// from boundary schemas: {} schema(s), {Members_Count} member(s)",
-
 			Own.len()
 		));
 
@@ -325,9 +300,7 @@ fn Contract(Context:&Context) -> Result<Outcome, String> {
 
 						Out.Line(&format!(
 							"	fn {}(&self); // {}",
-
 							Ident(&Name),
-
 							Member
 								.Signature
 								.chars()
@@ -345,9 +318,7 @@ fn Contract(Context:&Context) -> Result<Outcome, String> {
 
 						Out.Line(&format!(
 							"	// property {}: {}",
-
 							Name,
-
 							Member
 								.Signature
 								.chars()
@@ -431,14 +402,12 @@ fn Contract(Context:&Context) -> Result<Outcome, String> {
 			.and_then(|Each| Each.as_array())
 			.cloned()
 			|> Default)
-
 		{
 			let Field_Name =
 				Field.get("Name").and_then(|Each| Each.as_str()).unwrap_or("");
 
 			Out.Line(&format!(
 				"	pub {Field_Name}: {},",
-
 				Rust_Type(
 					Field
 						.get("Type")
@@ -455,7 +424,6 @@ fn Contract(Context:&Context) -> Result<Outcome, String> {
 			.and_then(|Each| Each.as_array())
 			.cloned()
 			|> Default)
-
 		{
 			let Operation_Name = Operation
 				.get("Name")
@@ -488,13 +456,11 @@ fn Contract(Context:&Context) -> Result<Outcome, String> {
 /// one `impl` per contract struct with a `todo!()` method per operation - and
 /// digest it.
 fn Lower(Context:&Context) -> Result<Outcome, String> {
-
 	let Contract = Context.Root.join("Target/Substitute/Contract.rs");
 
 	let Text = std::fs::read_to_string(&Contract).map_err(|Cause| {
 		format!(
 			"lower refused: contract file is absent: {}: {Cause}",
-
 			Contract.display()
 		)
 	})?;
@@ -549,9 +515,7 @@ fn Lower(Context:&Context) -> Result<Outcome, String> {
 						match Traits.last_mut() {
 							Some(Last) => {
 								if !Method.is_empty()
-
 									&& !Last.1.iter().any(|Each| Each == Method)
-
 								{
 									Last.1.push(Method.to_string());
 								}
@@ -648,7 +612,6 @@ fn Lower(Context:&Context) -> Result<Outcome, String> {
 			std::fs::create_dir_all(Parent).map_err(|Cause| {
 				format!(
 					"lower refused: cannot create `{}`: {Cause}",
-
 					Parent.display()
 				)
 			})?;
@@ -678,21 +641,16 @@ fn Lower(Context:&Context) -> Result<Outcome, String> {
 /// `Channel::Reach`; refuse when none does, else render the wiring note into
 /// `Target/Substitute/Wire.rs` and digest it.
 fn Wire(Context:&Context) -> Result<Outcome, String> {
-
 	let Channels = crate::Build::Fact::Read(
 		&Context.Knowledge,
-
 		"channels",
-
 		Store::Channel::Read,
 	)
 	.map_err(|Cause| format!("wire refused: channels unreadable: {Cause}"))?;
 
 	let Services = crate::Build::Fact::Read(
 		&Context.Knowledge,
-
 		"services",
-
 		Store::Service::Read,
 	)
 	.map_err(|Cause| format!("wire refused: services unreadable: {Cause}"))?;
@@ -735,9 +693,7 @@ fn Wire(Context:&Context) -> Result<Outcome, String> {
 
 			let Consumers = crate::Build::Fact::Read(
 				&Context.Knowledge,
-
 				"consumers",
-
 				Store::Consumer::Read,
 			)
 			.map_err(|Cause| {
@@ -758,7 +714,6 @@ fn Wire(Context:&Context) -> Result<Outcome, String> {
 
 				Text.Line(&format!(
 					"// wire for {} (in-process)",
-
 					Context.Service
 				));
 
@@ -776,7 +731,6 @@ fn Wire(Context:&Context) -> Result<Outcome, String> {
 			} else {
 				return Err(format!(
 					"wire refused: no channel reaches service `{}`",
-
 					Context.Service
 				));
 			}
@@ -790,7 +744,6 @@ fn Wire(Context:&Context) -> Result<Outcome, String> {
 			std::fs::create_dir_all(Parent).map_err(|Cause| {
 				format!(
 					"wire refused: cannot create `{}`: {Cause}",
-
 					Parent.display()
 				)
 			})?;
@@ -818,16 +771,13 @@ fn Wire(Context:&Context) -> Result<Outcome, String> {
 
 /// The `verify` hook: refresh the derived tables and run the store checks.
 fn Verify(Context:&Context) -> Result<Outcome, String> {
-
 	crate::Build::Procedure::Verify(&Context.Knowledge)
 }
 
 /// The `settle` hook: digest the settle over the service key.
 fn Settle(Context:&Context) -> Result<Outcome, String> {
-
 	Ok(crate::Build::Procedure::Settle_Outcome(
 		"Substitute::Settle",
-
 		&Context.Service,
 	))
 }
@@ -835,7 +785,6 @@ fn Settle(Context:&Context) -> Result<Outcome, String> {
 /// Resolve one substitution hook to its handler, or `None` when the hook is
 /// not one of the six non-retire hooks the runner wires.
 pub fn Handler_For(Hook:&str) -> Option<Handler<Context>> {
-
 	match Hook {
 		"resolve" => Some(Resolve as Handler<Context>),
 
@@ -862,7 +811,6 @@ pub fn Run(
 
 	Context:&Context,
 ) -> (Vec<Store::Step::Type>, Result<(), String>) {
-
 	crate::Build::Procedure::Run(Plan, Context, Handler_For, "substitute")
 }
 
@@ -882,7 +830,6 @@ pub fn CLI(
 
 	DryRun:bool,
 ) -> crate::Runtime::Error::Result::Type<()> {
-
 	let Root = crate::Runtime::Root::Fn()?;
 
 	let Knowledge = Root.join("Target/Knowledge.redb");
@@ -908,13 +855,9 @@ pub fn CLI(
 		for (Index, Step) in Plan.iter().enumerate() {
 			println!(
 				"substitute step {}/{} {} digest={}",
-
 				Index + 1,
-
 				Plan.len(),
-
 				Step.ID,
-
 				&Step.Digest[..12]
 			);
 		}
@@ -936,9 +879,7 @@ pub fn CLI(
 		Services
 			.into_iter()
 			.find(|Each| format!("{}@{}", Each.ID, Each.Module) == Service),
-
 		Row,
-
 		{
 			return Err(crate::Runtime::Error::Enum::Refused(format!(
 				"substitute {Service}: service is not declared in the store"
@@ -960,9 +901,7 @@ pub fn CLI(
 
 	let Consumers = crate::Build::Fact::Read(
 		&Knowledge,
-
 		"consumers",
-
 		Store::Consumer::Read,
 	)
 	.map_err(|Cause| {
@@ -1005,13 +944,9 @@ pub fn CLI(
 
 	crate::Build::Procedure::Finish(
 		&Knowledge,
-
 		&Steps,
-
 		Outcome,
-
 		Knowledge.is_file(),
-
 		&crate::Build::Procedure::Settle {
 			Name:"substitute",
 

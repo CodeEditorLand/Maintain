@@ -20,7 +20,6 @@
 //! stops a verb from inventing a fourth mode or comparing strings.
 
 use clap::ValueEnum;
-
 use serde::{Deserialize, Serialize};
 
 /// Which authority decides a version: the manifests, the committed tree or

@@ -13,7 +13,6 @@ use crate::Runtime::Error::Result::Type;
 
 /// Parse a provider file, check its qualification and print its operation.
 pub fn Fn(Path:std::path::PathBuf) -> Type<()> {
-
 	let Text = super::Read_File(&Path)?;
 
 	let Parsed = Composite::Provider::Parse(&Text).ok_or_else(|| {
@@ -26,7 +25,6 @@ pub fn Fn(Path:std::path::PathBuf) -> Type<()> {
 
 	crate::Runtime::Report::Line(
 		Evidential::Word::Done,
-
 		&[&Path.display().to_string(), &Parsed.Name, &Parsed.Operation],
 	);
 

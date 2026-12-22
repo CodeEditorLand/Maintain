@@ -19,7 +19,6 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	for Each in Store::Composition::Read(&Path)? {
 		println!("{:<16} {}", Each.ID, Each.Capabilities.join(", "));
 	}

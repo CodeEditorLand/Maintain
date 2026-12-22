@@ -19,8 +19,8 @@
 //! - Refuses a shell: arguments are a list (mechanism:
 //!   `std::process::Command::args`).
 //! - `MUST` resolve a bare `Program` with the host's executable suffixes and
-//!   give the child a `PATH` that includes the resolved POSIX shell's
-//!   directory (mechanism: `Resolve::Fn` and `Shell::Path`).
+//!   give the child a `PATH` that includes the resolved POSIX shell's directory
+//!   (mechanism: `Resolve::Fn` and `Shell::Path`).
 //!
 //! ## Limits
 //!
@@ -42,7 +42,6 @@ use crate::Runtime::{
 /// Returns `Enum::Command` when the program cannot be started, and `Enum::IO`
 /// when writing to standard input or waiting for the child fails.
 pub fn Fn(Program:&str, Args:&[&str], Cwd:&Path, Input:&str) -> Type<Struct> {
-
 	let Resolved = crate::Runtime::Command::Resolve::Fn(Program);
 
 	let mut Command = std::process::Command::new(&Resolved);

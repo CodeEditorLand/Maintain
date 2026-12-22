@@ -110,7 +110,6 @@ pub type Result<T> = std::result::Result<T, String>;
 
 /// The lowercase hex SHA-256 of these bytes.
 pub fn Hash(Bytes:&[u8]) -> String {
-
 	let mut Hasher = Sha256::new();
 
 	Hasher.update(Bytes);
@@ -124,7 +123,6 @@ pub fn Hash(Bytes:&[u8]) -> String {
 ///
 /// Returns `Err` when `Record` cannot be serialized to JSON.
 pub fn Seal<T:Serialize>(Record:&T) -> Result<String> {
-
 	match serde_json::to_vec(Record) {
 		Ok(It) => Ok(Hash(&It)),
 
@@ -136,7 +134,6 @@ pub fn Seal<T:Serialize>(Record:&T) -> Result<String> {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Context {
-
 	/// The Element package name.
 	pub Element:String,
 
@@ -154,7 +151,6 @@ pub struct Context {
 }
 
 impl Context {
-
 	/// The context Cargo is currently building in.
 	///
 	/// # Errors
@@ -186,7 +182,6 @@ impl Context {
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(tag = "Kind", deny_unknown_fields)]
 pub enum Request {
-
 	/// Ask Maintain for a construction declared in a `Require` document.
 	Query {
 		/// The build identity the request is scoped to.
@@ -231,7 +226,6 @@ pub enum Request {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Offer {
-
 	/// The protocol schema identity.
 	pub Schema:String,
 
@@ -255,7 +249,6 @@ pub struct Offer {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Observation {
-
 	/// The protocol schema identity.
 	pub Schema:String,
 
@@ -285,7 +278,6 @@ pub struct Observation {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ConsumerProjection {
-
 	/// The protocol schema identity.
 	pub Schema:String,
 
@@ -324,7 +316,6 @@ pub struct ConsumerProjection {
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(tag = "Kind", deny_unknown_fields)]
 pub enum Reply {
-
 	/// The offer derived for a query.
 	Offered {
 		/// The content address of the reply record.
@@ -358,7 +349,6 @@ pub enum Reply {
 
 /// A configured development-mode exchange client.
 pub struct Client {
-
 	/// The Maintain executable to spawn.
 	Tool:PathBuf,
 
@@ -376,7 +366,6 @@ pub struct Client {
 }
 
 impl Client {
-
 	/// Read the construction configuration from the environment.
 	///
 	/// `Ok(None)` means the caller explicitly chose `Frozen`: no exchange runs
@@ -427,7 +416,6 @@ impl Client {
 					"LAND_MAINTAIN must name a file and LAND_EDITOR a \
 					 directory: {} / {}",
 					Tool.display(),
-
 					Editor.display()
 				));
 			},
@@ -435,7 +423,6 @@ impl Client {
 
 		match Pin.len() == 40
 			&& Pin.bytes().all(|Byte| Byte.is_ascii_hexdigit())
-
 		{
 			true => {},
 
@@ -489,7 +476,6 @@ impl Client {
 			false => {
 				return Err(format!(
 					"exchange request is {} bytes",
-
 					Bytes.len()
 				));
 			},
@@ -507,16 +493,13 @@ impl Client {
 			.stdout(Stdio::piped())
 			.stderr(Stdio::inherit())
 			.spawn()
-
 		{
 			Ok(It) => It,
 
 			Err(Cause) => {
 				return Err(format!(
 					"cannot start {}: {}",
-
 					self.Tool.display(),
-
 					Cause
 				));
 			},
@@ -558,7 +541,6 @@ impl Client {
 			false => {
 				return Err(format!(
 					"Maintain refused the exchange: {}",
-
 					Output.status
 				));
 			},
@@ -570,7 +552,6 @@ impl Client {
 			false => {
 				return Err(format!(
 					"exchange reply is {} bytes",
-
 					Output.stdout.len()
 				));
 			},
@@ -598,9 +579,7 @@ impl Client {
 			Err(Cause) => {
 				return Err(format!(
 					"cannot read {}: {}",
-
 					Path.display(),
-
 					Cause
 				));
 			},
@@ -612,11 +591,8 @@ impl Client {
 			false => {
 				Err(format!(
 					"{} is {} bytes, above the {} byte budget",
-
 					Path.display(),
-
 					Text.len(),
-
 					RequireLimit
 				))
 			},
@@ -642,7 +618,6 @@ impl Client {
 			&& Identity
 				.bytes()
 				.all(|Byte| matches!(Byte, b'0'..=b'9' | b'a'..=b'f'))
-
 		{
 			true => {},
 
@@ -671,7 +646,6 @@ impl Client {
 /// Returns `Err` when the existing file cannot be read, the staged file
 /// cannot be created or written, or the rename fails.
 pub fn WriteIfChanged(Path:&Path, Bytes:&[u8]) -> Result<()> {
-
 	match fs::read(Path) {
 		Ok(Old) => {
 			match Old == Bytes {
@@ -700,9 +674,7 @@ pub fn WriteIfChanged(Path:&Path, Bytes:&[u8]) -> Result<()> {
 	let (Stage, mut File) = loop {
 		let Candidate = Path.with_extension(format!(
 			"stage-{}-{}",
-
 			std::process::id(),
-
 			Serial.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
 		));
 
@@ -710,7 +682,6 @@ pub fn WriteIfChanged(Path:&Path, Bytes:&[u8]) -> Result<()> {
 			.write(true)
 			.create_new(true)
 			.open(&Candidate)
-
 		{
 			Ok(It) => {
 				break (Candidate, It);
@@ -758,7 +729,6 @@ pub fn WriteIfChanged(Path:&Path, Bytes:&[u8]) -> Result<()> {
 /// Returns `Err` when a watch cannot be emitted, a path is a symlink, a path
 /// is not UTF-8, or a file or directory cannot be read.
 pub fn GeneratorSource(Root:&Path) -> Result<String> {
-
 	let mut Parts:Vec<(String, String)> = Vec::new();
 
 	for Each in ["Cargo.toml", "Configuration/Source"] {
@@ -776,7 +746,6 @@ pub fn GeneratorSource(Root:&Path) -> Result<String> {
 
 /// Collect every regular file under `Path` as (relative name, digest).
 fn Walk(Root:&Path, Path:&Path, Into:&mut Vec<(String, String)>) -> Result<()> {
-
 	let Metadata = match fs::symlink_metadata(Path) {
 		Ok(It) => It,
 
@@ -789,7 +758,6 @@ fn Walk(Root:&Path, Path:&Path, Into:&mut Vec<(String, String)>) -> Result<()> {
 		true => {
 			return Err(format!(
 				"{}: a generator source may not be a symlink",
-
 				Path.display()
 			));
 		},
@@ -810,7 +778,6 @@ fn Walk(Root:&Path, Path:&Path, Into:&mut Vec<(String, String)>) -> Result<()> {
 			for Each in Entries {
 				Walk(
 					Root,
-
 					&(match Each {
 						Ok(It) => It,
 
@@ -819,7 +786,6 @@ fn Walk(Root:&Path, Path:&Path, Into:&mut Vec<(String, String)>) -> Result<()> {
 						},
 					})
 					.path(),
-
 					Into,
 				)?;
 			}
@@ -840,7 +806,6 @@ fn Walk(Root:&Path, Path:&Path, Into:&mut Vec<(String, String)>) -> Result<()> {
 				None => {
 					return Err(format!(
 						"{}: a generator path is not UTF-8",
-
 						Path.display()
 					));
 				},
@@ -848,7 +813,6 @@ fn Walk(Root:&Path, Path:&Path, Into:&mut Vec<(String, String)>) -> Result<()> {
 
 			Into.push((
 				Name,
-
 				Hash(
 					&(match fs::read(Path) {
 						Ok(It) => It,
@@ -856,9 +820,7 @@ fn Walk(Root:&Path, Path:&Path, Into:&mut Vec<(String, String)>) -> Result<()> {
 						Err(Cause) => {
 							return Err(format!(
 								"{}: {}",
-
 								Path.display(),
-
 								Cause
 							));
 						},
@@ -873,7 +835,6 @@ fn Walk(Root:&Path, Path:&Path, Into:&mut Vec<(String, String)>) -> Result<()> {
 
 /// An environment variable, refused when absent.
 fn Read(Key:&str) -> Result<String> {
-
 	match env::var(Key) {
 		Ok(It) => Ok(It),
 
@@ -883,7 +844,6 @@ fn Read(Key:&str) -> Result<String> {
 
 /// An environment variable that must name an absolute path.
 fn Absolute(Key:&str) -> Result<PathBuf> {
-
 	let Path = PathBuf::from(match env::var(Key) {
 		Ok(It) => It,
 

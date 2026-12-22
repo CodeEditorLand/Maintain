@@ -14,7 +14,6 @@
 //! - Unknown ids are rejected by the store, not here.
 
 pub fn Fn() -> Store::Adapter::Type {
-
 	Store::Adapter::Type {
 		Apply:String::from("cargo test -p Maintain"),
 
@@ -30,11 +29,8 @@ pub fn Fn() -> Store::Adapter::Type {
 
 		Phases:vec![
 			String::from("derive"),
-
 			String::from("gate"),
-
 			String::from("measure"),
-
 			String::from("apply"),
 		],
 

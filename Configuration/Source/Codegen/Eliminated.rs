@@ -30,14 +30,10 @@ use crate::Runtime::Error::{Enum, Result::Type};
 ///
 /// Returns `Enum::Manifest` when the text does not parse.
 pub fn Fn(At:&Path, Text:&str, Producer:&str) -> Type<String> {
-
 	match Eliminate::Emit::Form_Checked(
 		At,
-
 		Text,
-
 		crate::TypeCheck::Counts,
-
 		Producer,
 	) {
 		Ok(Done) => Ok(Done),

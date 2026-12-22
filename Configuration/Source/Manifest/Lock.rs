@@ -39,7 +39,6 @@ const LockFile:&str = "Cargo.lock";
 /// Returns `Enum::Manifest` carrying the path when `Cargo.lock` exists but
 /// cannot be read.
 pub fn Fn(LandRoot:&Path) -> Type<BBTreeMap<String, String>> {
-
 	let At = LandRoot.join(LockFile);
 
 	if !At.is_file() {
@@ -95,7 +94,6 @@ pub fn Fn(LandRoot:&Path) -> Type<BBTreeMap<String, String>> {
 
 /// The quoted value of a `key = "..."` line.
 fn Field(Line:&str, Prefix:&str) -> Option<String> {
-
 	let Rest = Line.strip_prefix(Prefix)?;
 
 	let End = Rest.rfind('"')?;
@@ -105,7 +103,6 @@ fn Field(Line:&str, Prefix:&str) -> Option<String> {
 
 /// Whether `Left` names a higher release than `Right`.
 fn Newer(Left:&str, Right:&str) -> bool {
-
 	let A = Numbers(Left);
 
 	let B = Numbers(Right);
@@ -121,7 +118,6 @@ fn Newer(Left:&str, Right:&str) -> bool {
 
 /// The first three numeric parts of a version, absent ones as zero.
 fn Numbers(Version:&str) -> [u64; 3] {
-
 	let mut Out = [0u64; 3];
 
 	for (Index, Part) in Version.split(['.', '-', '+']).take(3).enumerate() {

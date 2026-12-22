@@ -24,9 +24,7 @@
 use std::{fs, path::Path};
 
 use bbtree::unsync::BBTreeMap;
-
 use plist::{Dictionary, Value, XmlWriteOptions};
-
 use Evidential::Word;
 
 use crate::{Build::Error::Enum, Runtime::Report};
@@ -42,7 +40,6 @@ pub fn Fn(
 
 	EnvironmentVariables:&BBTreeMap<String, String>,
 ) -> Result<bool, Enum> {
-
 	let Data = fs::read(File)?;
 
 	let mut Root:Value = plist::from_bytes(&Data)?;
@@ -50,7 +47,6 @@ pub fn Fn(
 	let Dict = Root.as_dictionary_mut().ok_or_else(|| {
 		Enum::IO(std::io::Error::new(
 			std::io::ErrorKind::InvalidData,
-
 			"Root plist is not a dictionary",
 		))
 	})?;
@@ -83,7 +79,6 @@ pub fn Fn(
 		true => {
 			Report::Detail(
 				Word::Changed,
-
 				&[&format!("Updated LSEnvironment in {}", File.display())],
 			);
 		},
@@ -98,7 +93,6 @@ pub fn Fn(
 fn BuildEnvironmentDict(
 	EnvironmentVariables:&BBTreeMap<String, String>,
 ) -> Dictionary {
-
 	let mut Dict = Dictionary::new();
 
 	for (Key, Item) in EnvironmentVariables {
@@ -110,7 +104,6 @@ fn BuildEnvironmentDict(
 
 /// Serialise the plist as XML and write it when the bytes differ.
 fn WritePlist(File:&Path, Root:&Value) -> Result<bool, Enum> {
-
 	// Tab indentation matches the hand-written template's style.
 	let Options = XmlWriteOptions::default().indent(b'\t', 1);
 

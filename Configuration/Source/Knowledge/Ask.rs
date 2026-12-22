@@ -32,7 +32,6 @@ use crate::Knowledge::Record;
 
 /// Re-shape one store row into the record the CLI prints, setting `Round` to 0.
 fn Row(Each:&Store::Publish::Published) -> Record::Artefact::Type {
-
 	Record::Artefact::Type {
 		At:Each.At.clone(),
 
@@ -61,18 +60,14 @@ pub fn Fn(
 
 	Element:Option<&str>,
 ) -> Result<Vec<Record::Artefact::Type>, String> {
-
 	let Database = Store::Query::Database::Store::default();
 
 	let Rows = Store::Ask::Fn(Store)?;
 
 	let Input = Store::Query::Table::Struct::new(
 		&Database,
-
 		Vec::new(),
-
 		Vec::new(),
-
 		Rows,
 	);
 
@@ -104,28 +99,21 @@ pub fn One(
 
 	Kind:&str,
 ) -> Result<Record::Artefact::Type, String> {
-
 	let Database = Store::Query::Database::Store::default();
 
 	let Rows = Store::Ask::Fn(Store)?;
 
 	let Input = Store::Query::Table::Struct::new(
 		&Database,
-
 		Vec::new(),
-
 		Vec::new(),
-
 		Rows,
 	);
 
 	Store::Query::Artefact::One(
 		&Database,
-
 		Input,
-
 		Element.to_owned(),
-
 		Kind.to_owned(),
 	)
 	.as_ref()

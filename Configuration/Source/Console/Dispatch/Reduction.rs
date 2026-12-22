@@ -19,7 +19,6 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	if Words.len() < 2 {
 		println!("usage: reduction <reducer>");
 
@@ -40,15 +39,10 @@ pub(crate) fn Fn(
 
 		println!(
 			"{} #{} digest={} touches={} [{}]",
-
 			Each.Reducer,
-
 			Each.Seq,
-
 			Short,
-
 			Each.Touches.len(),
-
 			Each.Touches.iter().take(4).cloned().collect::<Vec<_>>().join(", ")
 		);
 	}

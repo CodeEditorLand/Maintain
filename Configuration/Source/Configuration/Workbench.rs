@@ -26,7 +26,6 @@ pub mod Feature;
 /// The workbench settings of the configuration file.
 #[derive(Debug, Deserialize, Clone)]
 pub struct Struct {
-
 	/// The workbench type used when a profile names none.
 	#[serde(rename = "default")]
 	pub Default:Option<String>,

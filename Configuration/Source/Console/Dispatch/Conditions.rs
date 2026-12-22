@@ -19,7 +19,6 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	let Rows = Store::Condition::Read(&Path)?;
 
 	println!("{} condition(s)", Rows.len());
@@ -27,11 +26,8 @@ pub(crate) fn Fn(
 	for Each in Rows.iter().take(12) {
 		println!(
 			"  {:<18} {}:{}",
-
 			Each.Kind,
-
 			Each.Module,
-
 			Each.Line.unwrap_or(0)
 		);
 	}

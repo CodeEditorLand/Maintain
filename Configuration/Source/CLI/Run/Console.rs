@@ -15,7 +15,6 @@ use crate::Runtime::{Error::Result::Type, Root};
 /// Live Console over the Knowledge store: query facts, rails, machines; insert
 /// machines; advance reducers as you develop.
 pub fn Fn(Store:Option<String>, Publish:bool, Run:bool) -> Type<()> {
-
 	match (Publish, Run) {
 		(true, _) | (_, true) => {
 			let LandRoot = Root::Fn()?;

@@ -62,7 +62,6 @@ pub mod Phase {
 }
 
 use Evidential::{Nested, Refused, Text, Word};
-
 use Pulse::Entry;
 
 /// Capture one record into the development telemetry ring.
@@ -73,7 +72,6 @@ pub fn Drained() -> Vec<Entry> { Pulse::Drained() }
 
 /// Print one record.
 pub fn Line(Record:Word, Field:&[&str]) {
-
 	Capture(Record, Field);
 
 	println!("{}", Text(Record, Field));
@@ -81,7 +79,6 @@ pub fn Line(Record:Word, Field:&[&str]) {
 
 /// Print one indented record: a detail of the record above it.
 pub fn Detail(Record:Word, Field:&[&str]) {
-
 	Capture(Record, Field);
 
 	println!("{}", Nested(Record, Field));
@@ -89,7 +86,6 @@ pub fn Detail(Record:Word, Field:&[&str]) {
 
 /// Print a non-fatal failure on standard error.
 pub fn Warn(Subject:&str, Record:Word, Detail:&str) {
-
 	Capture(Record, &[Subject, Detail]);
 
 	eprintln!("{}", Refused(Subject, Record, Detail));

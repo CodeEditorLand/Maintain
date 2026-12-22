@@ -20,7 +20,6 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	if Words.len() < 2 {
 		println!("usage: corpus <session>");
 

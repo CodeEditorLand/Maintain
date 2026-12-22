@@ -38,7 +38,6 @@ use crate::{CLI::Verb::Enum, Runtime::Error::Result::Type};
 fn Read_File(
 	Path:&std::path::Path,
 ) -> Result<String, crate::Runtime::Error::Enum> {
-
 	std::fs::read_to_string(Path).map_err(crate::Runtime::Error::Enum::IO)
 }
 
@@ -54,7 +53,6 @@ fn Show_Record<Item>(
 
 	Digest:impl Fn(&Item) -> String,
 ) -> crate::Runtime::Error::Result::Type<()> {
-
 	let Text = Read_File(Path)?;
 
 	let Parsed = Parse(&Text).ok_or_else(|| {
@@ -67,7 +65,6 @@ fn Show_Record<Item>(
 
 	crate::Runtime::Report::Line(
 		Evidential::Word::Done,
-
 		&[&Path.display().to_string(), &Digest(&Parsed)],
 	);
 
@@ -84,7 +81,6 @@ fn Show_Record<Item>(
 /// Returns `Runtime::Error::Enum` from the selected context, a missing
 /// required flag, or a refused gate, replay or digest check.
 pub fn Fn(Verb:Option<Enum>) -> Type<()> {
-
 	match Verb {
 		Some(Enum::Explore { Store }) => Explore::Fn(Store),
 
@@ -258,17 +254,11 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		}) => {
 			Transfer::Fn(
 				Source,
-
 				Destination,
-
 				Repository,
-
 				SourceOrg,
-
 				DestinationOrg,
-
 				DryRun,
-
 				Apply,
 			)
 		},

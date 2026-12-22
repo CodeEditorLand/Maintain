@@ -20,7 +20,6 @@
 use std::{fs, path::Path};
 
 use crate::Runtime::Error::{Enum, Result::Type};
-
 use super::Struct;
 
 /// Read `product.json`, or refuse when it is not strict JSON.
@@ -30,7 +29,6 @@ use super::Struct;
 /// Returns `Enum::Manifest` naming the path when the file cannot be read or
 /// parsed.
 pub fn Fn(LandRoot:&Path) -> Type<Struct> {
-
 	let At = LandRoot.join("Element/Sky/Public/product.json");
 
 	let Text = fs::read_to_string(&At).map_err(|Cause| {

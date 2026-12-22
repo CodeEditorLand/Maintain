@@ -19,7 +19,6 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	let Active = Store::Selection::Active(&Path)?;
 
 	let Capabilities = Store::Capability::Read(&Path)?;
@@ -32,13 +31,9 @@ pub(crate) fn Fn(
 
 	let (Expected, _) = Store::Rail::Reduce(
 		&Capabilities,
-
 		&Compositions,
-
 		&Routes,
-
 		&Active.Composition,
-
 		&Rails,
 	)?;
 
@@ -68,30 +63,22 @@ pub(crate) fn Fn(
 		Some(Composition) => {
 			let (Fresh, _) = Store::Rail::Reduce(
 				&Capabilities,
-
 				&Compositions,
-
 				&Routes,
-
 				&Composition.ID,
-
 				&[],
 			)?;
 
 			let Expected_Manifest = Store::Manifest::Derive_From_Rails(
 				Composition,
-
 				&Fresh,
-
 				&Capabilities,
-
 				&Routes,
 			);
 
 			match Manifests
 				.iter()
 				.find(|Each| Each.Composition == Composition.ID)
-
 			{
 				Some(Found) if *Found == Expected_Manifest => {},
 

@@ -13,7 +13,6 @@ use crate::Runtime::Error::Result::Type;
 
 /// Print every Division/Operation address in the Composite catalogue.
 pub fn Fn() -> Type<()> {
-
 	Composite::Catalogue::Validate()
 		.map_err(crate::Runtime::Error::Enum::Refused)?;
 
@@ -21,14 +20,12 @@ pub fn Fn() -> Type<()> {
 
 	crate::Runtime::Report::Line(
 		Evidential::Word::Kind,
-
 		&["Catalogue", &Composite::Catalogue::Count().to_string()],
 	);
 
 	for Each in Composite::Catalogue::Division::All() {
 		crate::Runtime::Report::Line(
 			Evidential::Word::Note,
-
 			&[Each.Number(), Each.Name(), &Each.Operations().len().to_string()],
 		);
 	}

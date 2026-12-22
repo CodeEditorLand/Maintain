@@ -34,7 +34,6 @@ pub mod NPM;
 /// One manifest the policy lets the pass see.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// The absolute path of the manifest file.
 	pub Path:PathBuf,
 

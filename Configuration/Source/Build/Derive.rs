@@ -32,7 +32,6 @@ use crate::Runtime::Error::Result::Type;
 ///
 /// Returns the first generator's failure, naming the operation.
 pub fn Fn(LandRoot:&Path) -> Type<()> {
-
 	let Changed = crate::Codegen::All::Fn(LandRoot, false)?;
 
 	for Name in Changed {

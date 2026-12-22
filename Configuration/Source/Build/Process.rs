@@ -77,7 +77,6 @@ const NameDelimiter:&str = "_";
 /// (`bundle.externalBin[0]`) with `Binary/node` as the fallback when the fact
 /// is absent or unreadable.
 fn ExternalBinNode() -> String {
-
 	let Fallback = "Binary/node".to_string();
 
 	let Ok(Root) = crate::Runtime::Root::Fn() else {
@@ -92,7 +91,6 @@ fn ExternalBinNode() -> String {
 
 	let Ok(Rows) =
 		serde_json::from_str::<Vec<Common::TauriConfig::Row::Row>>(&Text)
-
 	else {
 		return Fallback;
 	};
@@ -115,7 +113,6 @@ fn ExternalBinNode() -> String {
 /// a non-zero build status, `Enum::Exists` for an existing backup, and an
 /// `Enum` conversion for IO, parse and edit failures.
 pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
-
 	Report::Line(Word::Note, &["Starting build orchestration..."]);
 
 	// Tier fan-out observability.
@@ -123,7 +120,6 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 		Some(Features) => {
 			Report::Detail(
 				Word::Note,
-
 				&[&format!("Cargo features: {}", Features)],
 			);
 		},
@@ -132,12 +128,10 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 	}
 
 	match Argument.CocoonTierDefine.as_deref().filter(|Value| !Value.is_empty())
-
 	{
 		Some(Defines) => {
 			Report::Detail(
 				Word::Note,
-
 				&[&format!("Cocoon tier defines: {}", Defines)],
 			);
 		},
@@ -200,7 +194,6 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 						false => {
 							NamePartsForProductName.push(format!(
 								"{}NodeEnvironment",
-
 								PascalEnvironment
 							));
 
@@ -228,7 +221,6 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 				false => {
 					let (PascalDepBase, IDDepWord) = match DependencyValue
 						.eq_ignore_ascii_case("true")
-
 					{
 						true => {
 							("Generic".to_string(), vec!["generic".to_string()])
@@ -240,12 +232,9 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 									(
 										format!(
 											"{}{}",
-
 											Pascal::Fn(Org),
-
 											Pascal::Fn(Repository)
 										),
-
 										{
 											let mut Collected =
 												TextWord::Fn(&Pascal::Fn(Org));
@@ -262,7 +251,6 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 								None => {
 									(
 										Pascal::Fn(DependencyValue),
-
 										TextWord::Fn(&Pascal::Fn(
 											DependencyValue,
 										)),
@@ -337,9 +325,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 	}
 
 	if Argument.Debug.as_ref().is_some_and(|Value| Value == "true")
-
 		|| Argument.Command.iter().any(|Item| Item.contains("--debug"))
-
 	{
 		NamePartsForProductName.push("Debug".to_string());
 
@@ -403,7 +389,6 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 
 	Report::Detail(
 		Word::Note,
-
 		&[&format!("Final generated product name: '{}'", FinalName)],
 	);
 
@@ -420,7 +405,6 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 
 	Report::Detail(
 		Word::Note,
-
 		&[&format!("Generated bundle identifier: '{}'", FinalID)],
 	);
 
@@ -444,7 +428,6 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 		Some(Version) => {
 			Report::Detail(
 				Word::Note,
-
 				&[&format!("Selected Node.js version: {}", Version)],
 			);
 
@@ -453,13 +436,11 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 			let Executable = if cfg!(target_os = "windows") {
 				PathBuf::from(format!(
 					"./Element/SideCar/{}/NODE/{}/node.exe",
-
 					Triple, Version
 				))
 			} else {
 				PathBuf::from(format!(
 					"./Element/SideCar/{}/NODE/{}/bin/node",
-
 					Triple, Version
 				))
 			};
@@ -478,12 +459,9 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 
 			Report::Detail(
 				Word::Note,
-
 				&[&format!(
 					"Staging sidecar from {} to {}",
-
 					Executable.display(),
-
 					PathExecutableDestination.display()
 				)],
 			);
@@ -510,7 +488,6 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 		None => {
 			Report::Detail(
 				Word::Note,
-
 				&["No Node.js flavour selected for bundling."],
 			);
 
@@ -521,13 +498,9 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 	// Update the Tauri configuration and bundle the sidecar.
 	Edit::JSON::Fn(
 		&ConfigPath,
-
 		&FinalName,
-
 		&FinalID,
-
 		&AppVersion,
-
 		SidecarPath.as_deref(),
 	)?;
 
@@ -546,13 +519,11 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 					false => {
 						let mut PlistGuard = Guard::New(
 							PlistPath.clone(),
-
 							"Info.plist".to_string(),
 						)?;
 
 						let _ = Edit::Plist::Fn(
 							&PlistPath,
-
 							&PlistEnvironmentVariables,
 						);
 
@@ -586,20 +557,17 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 				.CargoFeatures
 				.as_deref()
 				.filter(|Value| !Value.is_empty())
-
 			{
 				Some(Features) => {
 					match CommandArguments
 						.iter()
 						.any(|Item| Item == "--features" || Item == "-f")
-
 					{
 						true => {},
 
 						false => {
 							Report::Detail(
 								Word::Note,
-
 								&[&format!(
 									"Forwarding Cargo features to `tauri \
 									 build`: {}",
@@ -643,7 +611,6 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 	}
 
 	match Argument.CocoonTierDefine.as_deref().filter(|Value| !Value.is_empty())
-
 	{
 		Some(Defines) => {
 			ShellCommand.env(CocoonTierDefineEnvironmentVariable, Defines);
@@ -654,7 +621,6 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 
 	Report::Detail(
 		Word::Note,
-
 		&[&format!("Executing final build command: {:?}", ShellCommand)],
 	);
 
@@ -692,7 +658,6 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 
 			Report::Detail(
 				Word::Note,
-
 				&["Cleaned up temporary sidecar directory."],
 			);
 		},

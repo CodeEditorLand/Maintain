@@ -39,7 +39,6 @@ pub fn Fn(
 
 	DryRun:bool,
 ) -> Type<()> {
-
 	if Resolved.Verify.Command.is_empty() {
 		println!("\tnote\tno verify command in the policy");
 
@@ -56,11 +55,8 @@ pub fn Fn(
 
 	let Done = Command::Limit::Fn(
 		&Shell,
-
 		&["-c", Resolved.Verify.Command.as_str()],
-
 		LandRoot,
-
 		Resolved.Verify.Timeout,
 	)?;
 

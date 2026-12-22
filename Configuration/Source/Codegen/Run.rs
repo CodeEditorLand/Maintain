@@ -22,7 +22,6 @@
 use std::path::Path;
 
 use crate::Runtime::Error::Result::Type;
-
 use super::{
 	Contract,
 	Identity,
@@ -46,7 +45,6 @@ use super::{
 /// Returns the selected generator's error when it cannot read, render or
 /// write its artefact.
 pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
-
 	match Operation {
 		Verb::Enum::Product => {
 			Product::Merge::Fn(LandRoot, DryRun).map(|Each| Each.Changed)

@@ -512,10 +512,8 @@ fn ReplaceRemovesStaleRecords() {
 	Store
 		.Replace(
 			&[Table::Operation, Table::Metadata],
-
 			&[
 				(Table::Metadata, Table::MetadataKey, MetadataBytes.as_slice()),
-
 				(Table::Operation, "key:B", Bytes("B").as_slice()),
 			],
 		)
@@ -529,9 +527,7 @@ fn ReplaceRemovesStaleRecords() {
 			.Each(Table::Operation)
 			.expect("the table reads")
 			.len(),
-
 		1,
-
 		"the stale record is gone"
 	);
 

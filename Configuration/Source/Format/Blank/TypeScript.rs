@@ -38,7 +38,6 @@ use crate::{
 ///
 /// Returns `Err` when the file cannot be read or written.
 pub fn Fn(Target:&Target::Struct) -> Type<Option<Outcome::Struct>> {
-
 	if !Owned(&Target.Path) {
 		return Ok(None);
 	}
@@ -51,11 +50,8 @@ pub fn Fn(Target:&Target::Struct) -> Type<Option<Outcome::Struct>> {
 
 	let Text = M!(Take_Ok_Or(
 		std::str::from_utf8(&Bytes),
-
 		Text,
-
 		_,
-
 		return Ok(Some(Outcome::Struct::Skipped(Target)))
 	));
 
@@ -72,7 +68,6 @@ pub fn Fn(Target:&Target::Struct) -> Type<Option<Outcome::Struct>> {
 
 /// Whether the blank-line rule applies to `At`.
 fn Owned(At:&Path) -> bool {
-
 	match (At).extension().and_then(|Each| Each.to_str()) {
 		Some("ts") | Some("tsx") | Some("js") | Some("jsx") => true,
 
@@ -82,7 +77,6 @@ fn Owned(At:&Path) -> bool {
 
 /// Whether the pass may rewrite `At`.
 fn Keep(At:&Path) -> bool {
-
 	for Each in At.components() {
 		match Each {
 			Component::Normal(Name) => {
@@ -99,9 +93,7 @@ fn Keep(At:&Path) -> bool {
 
 	let Stem = M!(Take_Some_Or(
 		At.file_stem().and_then(|Each| Each.to_str()),
-
 		Stem,
-
 		return false
 	));
 

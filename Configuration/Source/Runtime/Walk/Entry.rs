@@ -23,7 +23,6 @@ use std::{
 
 /// One directory entry the walk reached.
 pub struct Struct {
-
 	/// The absolute path of the entry.
 	pub Path:PathBuf,
 
@@ -41,7 +40,6 @@ pub struct Struct {
 }
 
 impl Struct {
-
 	/// Build one entry from the facts a directory read already returned.
 	pub fn Fn(
 		Path:&Path,

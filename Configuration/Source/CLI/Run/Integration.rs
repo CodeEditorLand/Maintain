@@ -13,7 +13,6 @@ use crate::Runtime::{Error::Result::Type, Root};
 
 /// Print the branch state every integration decision reads.
 pub fn Fn(Apply:bool) -> Type<()> {
-
 	let LandRoot = Root::Fn()?;
 
 	crate::Integration::Fn(&LandRoot, Apply)

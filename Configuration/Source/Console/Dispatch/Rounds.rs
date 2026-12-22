@@ -19,7 +19,6 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	for Each in Store::Round::Read(&Path)? {
 		let Input:String = Each.Input.chars().take(12).collect();
 
@@ -27,7 +26,6 @@ pub(crate) fn Fn(
 
 		println!(
 			"round {} input={Input} state={State} settled={}",
-
 			Each.Round, Each.Settled
 		);
 	}

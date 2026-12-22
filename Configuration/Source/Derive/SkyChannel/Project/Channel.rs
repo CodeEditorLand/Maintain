@@ -17,7 +17,6 @@ use serde::{Deserialize, Serialize};
 /// One `sky://` channel and the sides that use it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// The `sky://` channel address.
 	pub Name:String,
 

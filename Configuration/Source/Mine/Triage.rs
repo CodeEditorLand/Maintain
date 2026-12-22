@@ -25,7 +25,6 @@ use std::path::Path;
 /// Returns an error string when reading or writing the decisions or mined
 /// rows, or running the reducer, fails.
 pub fn Fn(Store:&Path, Why:&str) -> Result<String, String> {
-
 	let mut Mined = Store::Mined::Read(Store)?;
 
 	let mut Decisions = M!(Store::Decision::Read(Store) |> Default);

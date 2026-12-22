@@ -33,7 +33,6 @@ use crate::{
 	Codegen::{Emit, Show, Table},
 	Runtime::Error::Result::Type,
 };
-
 use super::{
 	Artefact,
 	Channel,
@@ -58,7 +57,6 @@ const Producer:&str = "Maintain Codegen Sync";
 /// no rows where the source requires them, or a generated file cannot be
 /// rendered, validated or written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
-
 	let HandlerPlan = Handler::Fn(LandRoot)?;
 
 	let SkyChannelOutput = SkyChannel::Fn(LandRoot)?;
@@ -154,7 +152,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 /// Compare one rendered artefact against the bytes on disk.
 fn Changed(Plan:&Artefact) -> Type<Emit::Struct> {
-
 	Ok(Emit::Struct {
 		Changed:Table::Differs(&Plan.Path, Plan.Text.as_bytes(), Producer)?,
 
@@ -164,6 +161,5 @@ fn Changed(Plan:&Artefact) -> Type<Emit::Struct> {
 
 /// Write one rendered artefact.
 fn Write(Plan:&Artefact) -> Type<()> {
-
 	Table::Write(&Plan.Path, &Plan.Text, Producer).map(|_| ())
 }

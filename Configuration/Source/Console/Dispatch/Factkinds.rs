@@ -19,7 +19,6 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	let Rows = M!(Store::FactKind::Read(&Path) |> Default);
 
 	println!("{} fact kind(s)", Rows.len());
@@ -27,17 +26,11 @@ pub(crate) fn Fn(
 	for Each in Rows {
 		println!(
 			"{:<24} node={} callee={} arg={} fields={} claimed={}",
-
 			Each.ID,
-
 			Each.Node,
-
 			Each.Callee,
-
 			Each.Arg,
-
 			Each.Field.join(","),
-
 			Each.Claimed
 		);
 	}

@@ -13,7 +13,6 @@ use crate::Runtime::{Error::Result::Type, Root};
 
 /// Bring up, tear down or inspect the development container stacks.
 pub fn Fn(Operation:crate::Container::Verb::Enum) -> Type<()> {
-
 	let LandRoot = Root::Fn()?;
 
 	crate::Container::Run_Fn(&LandRoot, Operation)

@@ -29,14 +29,10 @@ use topcoat::{
 /// Returns `Err` when the current-thread runtime cannot be built or when the
 /// view fails to resolve.
 pub fn Fn<Content:View>(Content:Content) -> Result<String, String> {
-
 	let Runtime = M!(Take_Ok_Or(
 		tokio::runtime::Builder::new_current_thread().build(),
-
 		Each,
-
 		Cause,
-
 		return Err(format!("template view: {Cause}"))
 	));
 

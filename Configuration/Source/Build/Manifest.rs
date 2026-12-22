@@ -20,14 +20,12 @@ use serde::Deserialize;
 /// The `[package]` section of a `Cargo.toml`.
 #[derive(Deserialize, Debug)]
 pub struct Struct {
-
 	/// The metadata within the `package` section.
 	#[serde(rename = "package")]
 	Package:Meta,
 }
 
 impl Struct {
-
 	/// The version the manifest states.
 	pub fn Version(&self) -> &str { &self.Package.Version }
 }
@@ -35,7 +33,6 @@ impl Struct {
 /// The metadata within the `package` section.
 #[derive(Deserialize, Debug)]
 struct Meta {
-
 	/// The version string of the package.
 	#[serde(rename = "version")]
 	Version:String,

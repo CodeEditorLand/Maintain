@@ -34,11 +34,8 @@ const File:&str = "TauriConfig.rs";
 /// The selected dotted key and the Rust const name it is emitted as.
 const Selected:&[(&str, &str)] = &[
 	("identifier", "Identifier"),
-
 	("productName", "ProductName"),
-
 	("version", "Version"),
-
 	("bundle.externalBin[0]", "ExternalBinNode"),
 ];
 
@@ -51,7 +48,6 @@ const Selected:&[(&str, &str)] = &[
 pub(super) fn EmitTauriConfig(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	Directives.Watch(Facts);
 
 	if !Path::new(Facts).is_file() {
@@ -78,7 +74,6 @@ pub(super) fn EmitTauriConfig(
 /// naming a selected key that the fact does not carry or that is not a
 /// string.
 pub(super) fn Fn(At:&Path) -> Result<String, String> {
-
 	let Text = std::fs::read_to_string(At)
 		.map_err(|Each| format!("{}: {Each}", At.display()))?;
 
@@ -105,9 +100,7 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 		if Row.Kind != "string" {
 			return Err(format!(
 				"{}: {Key} is {} not string",
-
 				At.display(),
-
 				Row.Kind
 			));
 		}
@@ -118,7 +111,6 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 
 		Out.Line(&format!(
 			"pub const {Name}:&str = {};",
-
 			Hosted::Rust::Quote::Fn(&Row.Value)
 		));
 	}
@@ -134,7 +126,6 @@ fn Find<'a>(
 
 	At:&Path,
 ) -> Result<&'a Common::TauriConfig::Row::Row, String> {
-
 	Parsed.iter().find(|Each| Each.Key == Key).ok_or_else(|| {
 		format!("{}: {Key} is not in the Tauri config fact", At.display())
 	})

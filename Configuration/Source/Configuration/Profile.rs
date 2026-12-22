@@ -34,7 +34,6 @@ pub mod Get;
 /// One build or run profile.
 #[derive(Debug, Deserialize, Clone)]
 pub struct Struct {
-
 	/// The prose that describes the profile.
 	#[serde(rename = "description")]
 	pub Description:Option<String>,

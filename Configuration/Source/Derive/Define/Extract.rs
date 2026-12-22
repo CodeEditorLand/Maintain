@@ -31,7 +31,6 @@ use super::Project::Row;
 /// Returns `Err` when `Text` does not parse, the `Table` constant is absent or
 /// its initialiser is not a string tuple array.
 pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Row::Struct>, Vec<String>> {
-
 	let Source = M!(Take_Ok(syn::parse_file(Text), Each, Each, {
 		return Err(vec![format!("{Path}: {Each}")]);
 	}));
@@ -59,7 +58,6 @@ fn Rows(
 
 	Path:&str,
 ) -> Result<Vec<Row::Struct>, Vec<String>> {
-
 	let Array = crate::Derive::Table::Array::Fn(Expression, Path)?;
 
 	let mut Out:Vec<Row::Struct> = Vec::new();

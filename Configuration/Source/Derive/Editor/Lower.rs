@@ -61,7 +61,6 @@
 //! would scatter the refusal rules.
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use oxc_ast::ast;
 
 use super::Project::{
@@ -81,13 +80,11 @@ use super::Project::{
 /// whole projection.
 #[derive(Debug, Clone)]
 pub struct Refusal {
-
 	/// What could not be expressed, in the reader's terms.
 	pub Reason:String,
 }
 
 impl Refusal {
-
 	/// Name one refusal.
 	pub fn New(Reason:impl Into<String>) -> Self {
 		Self { Reason:Reason.into() }
@@ -95,7 +92,6 @@ impl Refusal {
 }
 
 impl std::fmt::Display for Refusal {
-
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		write!(Formatter, "{}", self.Reason)
 	}
@@ -107,7 +103,6 @@ impl std::fmt::Display for Refusal {
 /// after the statement that binds it and only inside its own block.
 #[derive(Clone)]
 pub struct Scope {
-
 	/// The operation's own parameters, by name.
 	pub Parameter:BBTreeMap<String, String>,
 
@@ -140,7 +135,6 @@ pub struct Scope {
 const Number:&str = "Number";
 
 impl Scope {
-
 	/// Whether one name may be read here.
 	fn Known(&self, Name:&str) -> bool {
 		self.Parameter.contains_key(Name) || self.Local.contains_key(Name)
@@ -287,7 +281,6 @@ impl Scope {
 /// arithmetic between `u32` and `i32` would be a Rust type error inside
 /// generated code rather than a refusal a reader can act on.
 fn Combine(Left:&str, Right:&str) -> Result<&'static str, Refusal> {
-
 	let Numeric = |Each:&str| matches!(Each, "U32" | "I32" | Number);
 
 	match (Numeric(Left), Numeric(Right)) {
@@ -334,7 +327,6 @@ pub fn Block(
 
 	Scope:&Scope,
 ) -> Result<Vec<Instruction>, Refusal> {
-
 	let mut Working = Scope.clone();
 
 	let mut Out = Vec::with_capacity(Nodes.len());
@@ -364,7 +356,6 @@ pub fn Block(
 
 /// Every name assigned anywhere in one block, including inside `if` arms.
 fn Assigned_(Nodes:&[Instruction], Into:&mut BBTreeSet<String>) {
-
 	for Each in Nodes {
 		match Each {
 			Instruction::Assign { Name, .. } => {
@@ -405,7 +396,6 @@ pub fn One(
 
 	Scope:&mut Scope,
 ) -> Result<Vec<Instruction>, Refusal> {
-
 	match Node {
 		ast::Statement::ReturnStatement(Return) => {
 			let Value = match &Return.argument {
@@ -466,7 +456,6 @@ pub fn One(
 											Some(Each) => {
 												Value_(
 													Each.to_expression(),
-
 													Scope,
 												)?
 											},
@@ -511,7 +500,6 @@ fn Bind(
 
 	Scope:&mut Scope,
 ) -> Result<Vec<Instruction>, Refusal> {
-
 	let mut Out = Vec::with_capacity(Declarations.len());
 
 	for Each in Declarations {
@@ -571,7 +559,6 @@ fn Bind(
 /// declaration is lowered here, not there; anything outside the primitives
 /// refuses, so the two tables cannot silently disagree about a carried type.
 fn Declared(Annotated:Option<&ast::TSTypeAnnotation<'_>>) -> Option<String> {
-
 	match &Annotated?.type_annotation {
 		ast::TSType::TSNumberKeyword(_) => Some("U32".to_string()),
 
@@ -593,7 +580,6 @@ fn Assign(
 
 	Scope:&Scope,
 ) -> Result<Vec<Instruction>, Refusal> {
-
 	let Assignment = match Value {
 		ast::Expression::AssignmentExpression(Assignment) => Assignment,
 
@@ -655,7 +641,6 @@ fn For_(
 
 	Scope:&Scope,
 ) -> Result<Vec<Instruction>, Refusal> {
-
 	let mut Working = Scope.clone();
 
 	let mut Out:Vec<Instruction> = Vec::new();
@@ -715,7 +700,6 @@ fn Update_(
 
 	Scope:&Scope,
 ) -> Result<Vec<Instruction>, Refusal> {
-
 	let Update = match Value {
 		ast::Expression::UpdateExpression(Update) => Update,
 
@@ -770,7 +754,6 @@ fn Conditional(
 
 	Scope:&Scope,
 ) -> Result<Instruction, Refusal> {
-
 	let Condition = Value_(&If.test, Scope)?;
 
 	let Then = match &If.consequent {
@@ -813,7 +796,6 @@ pub fn Value_(
 
 	Scope:&Scope,
 ) -> Result<Expression, Refusal> {
-
 	match Node {
 		ast::Expression::ParenthesizedExpression(Parenthesized) => {
 			Value_(&Parenthesized.expression, Scope)
@@ -926,7 +908,6 @@ pub fn Value_(
 							));
 							},
 						},
-
 						Each.type_annotation.as_deref().and_then(|Each| {
 							match &Each.type_annotation {
 								ast::TSType::TSNumberKeyword(_) => {
@@ -965,7 +946,6 @@ pub fn Value_(
 
 			Working.Parameter.insert(
 				Parameter.clone(),
-
 				Type.clone().unwrap_or_else(|| "Any".to_string()),
 			);
 
@@ -1027,7 +1007,6 @@ fn Construct(
 
 	Scope:&Scope,
 ) -> Result<Expression, Refusal> {
-
 	let Name = match &New.callee {
 		ast::Expression::Identifier(Identifier) => {
 			Identifier.name.as_str().to_string()
@@ -1058,7 +1037,6 @@ fn Construct(
 				 declares {} fields: the field order is the only mapping the \
 				 vocabulary can prove",
 				New.arguments.len(),
-
 				Field.len()
 			)));
 		},
@@ -1082,7 +1060,6 @@ fn Record(
 
 	Scope:&Scope,
 ) -> Result<Expression, Refusal> {
-
 	let mut Field = Vec::with_capacity(Object.properties.len());
 
 	for Each in &Object.properties {
@@ -1123,7 +1100,6 @@ fn Record(
 /// optional, and wraps a `U32` or `Number` value in `Int32Coerce` when the
 /// declared result is `I32`.
 fn Coerce(Value:Expression, Scope:&Scope) -> Expression {
-
 	// A value reaching an optional result is promoted exactly as an optional
 	// parameter promotes at the call: TypeScript lets `Range` flow into
 	// `Range | null`, Rust does not.
@@ -1160,7 +1136,6 @@ fn Template_(
 
 	Scope:&Scope,
 ) -> Result<Expression, Refusal> {
-
 	let mut Part:Vec<Expression> = Vec::new();
 
 	for (Index, Each) in Template.quasis.iter().enumerate() {
@@ -1188,9 +1163,7 @@ fn Template_(
 
 	let mut Out = M!(Take_Some_Or(
 		Into.next(),
-
 		First,
-
 		Expression::Text { Value:String::new() }
 	));
 
@@ -1211,7 +1184,6 @@ fn Unary_(
 
 	Scope:&Scope,
 ) -> Result<Expression, Refusal> {
-
 	match Unary.operator {
 		ast::UnaryOperator::LogicalNot => {
 			let Value = Value_(&Unary.argument, Scope)?;
@@ -1254,7 +1226,6 @@ fn Promote(
 
 	Scope:&Scope,
 ) -> Vec<Expression> {
-
 	let Expected = M!(Take_Some_Or(Expected, Expected, return Argument));
 
 	Argument
@@ -1289,7 +1260,6 @@ fn Binary_(
 
 	Scope:&Scope,
 ) -> Result<Expression, Refusal> {
-
 	match Binary.operator {
 		ast::BinaryOperator::BitwiseOR => {
 			match match &Binary.right {
@@ -1338,7 +1308,6 @@ fn Binary_(
 			// a string operand by design.
 			if Binary.operator == ast::BinaryOperator::Addition
 				&& (LeftType == "String" || RightType == "String")
-
 			{
 				return Ok(Expression::Concat {
 					Left:Box::new(Left),
@@ -1396,12 +1365,9 @@ fn Binary_(
 
 /// One integer literal, exactly as written.
 fn Integer(Value:f64) -> Result<i64, Refusal> {
-
 	let Exact = Value.is_finite()
-
 		&& Value.fract() == 0.0
 		&& Value >= (i64::MIN as f64)
-
 		&& Value <= (i64::MAX as f64);
 
 	match Exact {
@@ -1423,13 +1389,11 @@ fn Call_(
 
 	Scope:&Scope,
 ) -> Result<Expression, Refusal> {
-
 	let Member = match &Call.callee {
 		// A parameter holding a callback is invoked, not called: `getLength(f)`
 		// names a value, where `Type.operation(..)` names an operation and
 		// `this.operation(..)` names the receiver's.
 		ast::Expression::Identifier(Identifier)
-
 			if Scope.Parameter.contains_key(Identifier.name.as_str()) =>
 		{
 			let Callee = Value_(&Call.callee, Scope)?;
@@ -1465,9 +1429,7 @@ fn Call_(
 
 					let Argument = Promote(
 						Argument,
-
 						Scope.Signature.get(&Property),
-
 						Scope,
 					);
 
@@ -1514,7 +1476,6 @@ fn Method_(
 
 	Scope:&Scope,
 ) -> Result<Expression, Refusal> {
-
 	let Argument = Promote(Argument, Scope.Signature.get(Name), Scope);
 
 	match Scope.Operation.contains_key(Name) {
@@ -1536,7 +1497,6 @@ fn Method_(
 				"`this.{Name}(..)` passes {} arguments but the projection \
 				 declares {}: a partial default call is not representable",
 				Argument.len(),
-
 				Expected.len()
 			)));
 		},
@@ -1559,7 +1519,6 @@ fn Intrinsic_(
 
 	Scope:&Scope,
 ) -> Result<Expression, Refusal> {
-
 	let Intrinsic = match Method {
 		"max" => Intrinsic::Max,
 
@@ -1581,7 +1540,6 @@ fn Intrinsic_(
 		false => {
 			Err(Refusal::New(format!(
 				"`Math.max(..)` takes two arguments in this vocabulary, not {}",
-
 				Argument.len()
 			)))
 		},
@@ -1594,7 +1552,6 @@ fn Argument_(
 
 	Scope:&Scope,
 ) -> Result<Vec<Expression>, Refusal> {
-
 	let mut Argument = Vec::with_capacity(Call.arguments.len());
 
 	for Each in &Call.arguments {
@@ -1606,7 +1563,6 @@ fn Argument_(
 
 /// The comparison one binary operator names.
 fn Compare(Operator:ast::BinaryOperator) -> Result<Comparison, Refusal> {
-
 	match Operator {
 		ast::BinaryOperator::LessThan => Ok(Comparison::LessThan),
 
@@ -1637,7 +1593,6 @@ fn Compare(Operator:ast::BinaryOperator) -> Result<Comparison, Refusal> {
 
 /// The connective one logical operator names.
 fn Logic_(Operator:ast::LogicalOperator) -> Result<Logic, Refusal> {
-
 	match Operator {
 		ast::LogicalOperator::And => Ok(Logic::And),
 

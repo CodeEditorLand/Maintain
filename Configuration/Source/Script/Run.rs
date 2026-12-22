@@ -24,7 +24,6 @@
 use std::path::Path;
 
 use crate::Runtime::Error::Result::Type;
-
 use super::{Action, Capture, Clean, Environment, Marker, Profile, Sign, Verb};
 
 /// Run one script operation over the tree.
@@ -47,16 +46,12 @@ pub fn Fn(
 
 	DryRun:bool,
 ) -> Type<()> {
-
 	match Operation {
 		Verb::Enum::Profile => {
 			Profile::Fn(
 				LandRoot,
-
 				M!(Take_Some_Or(Chosen, Picked, Action::Enum::List)),
-
 				Name,
-
 				DryRun,
 			)
 		},

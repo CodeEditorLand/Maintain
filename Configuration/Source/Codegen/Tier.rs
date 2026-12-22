@@ -27,7 +27,6 @@
 use std::path::Path;
 
 use crate::Runtime::Error::{Enum, Result::Type};
-
 use super::Emit;
 
 /// The provenance producer stamped on every mirror this generator writes.
@@ -43,7 +42,6 @@ const Template:&str =
 /// One tier-gated capability: the property name, its allowed values and the
 /// default (which must be one of the values).
 struct Capability {
-
 	/// The capability name, as it appears in the generated `Tier` object.
 	Name:&'static str,
 
@@ -58,288 +56,224 @@ struct Capability {
 /// The declared capabilities, in the order both mirrors list them.
 const Capabilities:&[Capability] = &[
 	Capability {
-
 		Default:"gRPC",
 
 		Name:"RemoteProcedureCall",
 
 		Values:&["gRPC", "SharedMemory"],
 	},
-
 	Capability {
-
 		Default:"HandRolled",
 
 		Name:"HTTPProxy",
 
 		Values:&["HandRolled", "Hyper"],
 	},
-
 	Capability {
-
 		Default:"Standard",
 
 		Name:"Logger",
 
 		Values:&["Standard", "Ring"],
 	},
-
 	Capability {
-
 		Default:"Layer2",
 
 		Name:"FileSystem",
 
 		Values:&["Layer2", "Layer3", "Layer4"],
 	},
-
 	Capability {
-
 		Default:"Layer3",
 
 		Name:"FindFiles",
 
 		Values:&["Layer3", "Layer4"],
 	},
-
 	Capability {
-
 		Default:"JavaScript",
 
 		Name:"Glob",
 
 		Values:&["JavaScript", "Native"],
 	},
-
 	Capability {
-
 		Default:"Layer4",
 
 		Name:"FileWatcher",
 
 		Values:&["Stub", "Layer4"],
 	},
-
 	Capability {
-
 		Default:"Embedded",
 
 		Name:"SchemeAssets",
 
 		Values:&["Embedded", "FileSystem", "Hybrid"],
 	},
-
 	Capability {
-
 		Default:"Cache",
 
 		Name:"Configuration",
 
 		Values:&["Cache", "Eager"],
 	},
-
 	Capability {
-
 		Default:"Full",
 
 		Name:"Diagnostics",
 
 		Values:&["Full", "Delta"],
 	},
-
 	Capability {
-
 		Default:"Layer3",
 
 		Name:"Clipboard",
 
 		Values:&["Layer3", "Layer4", "Layer5"],
 	},
-
 	Capability {
-
 		Default:"Layer3",
 
 		Name:"OpenExternal",
 
 		Values:&["Layer3", "Layer4"],
 	},
-
 	Capability {
-
 		Default:"Full",
 
 		Name:"DocumentMirror",
 
 		Values:&["Full", "Lazy"],
 	},
-
 	Capability {
-
 		Default:"Parallel8",
 
 		Name:"ExtensionActivation",
 
 		Values:&["Sequential", "Parallel4", "Parallel8", "Parallel16"],
 	},
-
 	Capability {
-
 		Default:"Sequential",
 
 		Name:"ExtensionScan",
 
 		Values:&["Sequential", "Parallel"],
 	},
-
 	Capability {
-
 		Default:"Simple",
 
 		Name:"ModuleCache",
 
 		Values:&["Off", "Simple", "Shared"],
 	},
-
 	Capability {
-
 		Default:"Synchronous",
 
 		Name:"Telemetry",
 
 		Values:&["Synchronous", "Batched", "Off"],
 	},
-
 	Capability {
-
 		Default:"Mountain",
 
 		Name:"IPC",
 
 		Values:&["Mountain", "NodeDeferred", "Node"],
 	},
-
 	Capability {
-
 		Default:"Mountain",
 
 		Name:"Terminal",
 
 		Values:&["Mountain", "Node"],
 	},
-
 	Capability { Default:"Mountain", Name:"SCM", Values:&["Mountain", "Node"] },
-
 	Capability {
-
 		Default:"Mountain",
 
 		Name:"Debug",
 
 		Values:&["Mountain", "Node"],
 	},
-
 	Capability {
-
 		Default:"Mountain",
 
 		Name:"LanguageFeatures",
 
 		Values:&["Mountain", "Node"],
 	},
-
 	Capability {
-
 		Default:"Mountain",
 
 		Name:"Search",
 
 		Values:&["Mountain", "Node"],
 	},
-
 	Capability {
-
 		Default:"Mountain",
 
 		Name:"OutputChannel",
 
 		Values:&["Mountain", "Node"],
 	},
-
 	Capability {
-
 		Default:"Mountain",
 
 		Name:"NativeHost",
 
 		Values:&["Mountain", "Node"],
 	},
-
 	Capability {
-
 		Default:"Mountain",
 
 		Name:"TreeView",
 
 		Values:&["Mountain", "Node"],
 	},
-
 	Capability {
-
 		Default:"Mountain",
 
 		Name:"Storage",
 
 		Values:&["Mountain", "Node"],
 	},
-
 	Capability {
-
 		Default:"Mountain",
 
 		Name:"Model",
 
 		Values:&["Mountain", "Node"],
 	},
-
 	Capability {
-
 		Default:"Node",
 
 		Name:"Tasks",
 
 		Values:&["Mountain", "Node", "WebSocket"],
 	},
-
 	Capability {
-
 		Default:"Node",
 
 		Name:"Auth",
 
 		Values:&["Mountain", "Node", "WebSocket"],
 	},
-
 	Capability {
-
 		Default:"Mountain",
 
 		Name:"Encryption",
 
 		Values:&["Mountain", "Node"],
 	},
-
 	Capability {
-
 		Default:"Process",
 
 		Name:"ExtensionHost",
 
 		Values:&["Process", "Disabled"],
 	},
-
 	Capability {
-
 		Default:"Disabled",
 
 		Name:"WebSocket",
@@ -364,7 +298,6 @@ pub const CargoFeatures:&[(&str, &str, &str)] = &[];
 pub fn Features(
 	Environment:&bbtree::unsync::BBTreeMap<String, String>,
 ) -> String {
-
 	let mut Out:Vec<&str> = Vec::new();
 
 	for (Key, Value, Feature) in CargoFeatures {
@@ -384,7 +317,6 @@ pub fn Features(
 /// values or the mirror cannot be rendered, and `Enum::IO` when it cannot be
 /// read or written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
-
 	let mut Emits:Vec<Emit::Struct> = Vec::new();
 
 	for (Element, Relative) in Mirrors {
@@ -412,14 +344,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 /// Returns `Enum::Manifest` when a capability default is not one of its
 /// values.
 fn Render(Element:&str) -> Type<String> {
-
 	for Each in Capabilities {
 		M!(Guard(
 			Each.Values.contains(&Each.Default),
-
 			Enum::Manifest(format!(
 				"tier {} default `{}` is not one of its values",
-
 				Each.Name, Each.Default
 			))
 		));
@@ -438,7 +367,6 @@ fn Render(Element:&str) -> Type<String> {
 
 			Hosted::TS::Export::Fn(&Hosted::TS::TypeAlias::Fn(
 				&format!("Tier{}Value", Each.Name),
-
 				&Hosted::TS::Union::Fn(&Values),
 			))
 		})
@@ -449,17 +377,13 @@ fn Render(Element:&str) -> Type<String> {
 		.map(|Each| {
 			Hosted::TS::Property::Fn(
 				Each.Name,
-
 				&Hosted::TS::Invoke_Function::Fn(
 					&Hosted::TS::Generic::Fn(
 						"Pick",
-
 						&[format!("Tier{}Value", Each.Name)],
 					),
-
 					&Hosted::TS::Args::Fn(&[
 						Hosted::TS::Quote::Fn(Each.Name),
-
 						Hosted::TS::Quote::Fn(Each.Default),
 					]),
 				),
@@ -471,13 +395,11 @@ fn Render(Element:&str) -> Type<String> {
 
 	let Tier_Text = Hosted::TS::As::Fn(
 		&Hosted::TS::Object_Spaced::Fn(&TierMembers),
-
 		"const",
 	);
 
 	let Rendered = Hosted::Template::Apply::Fn(
 		Template,
-
 		&[("__ALIASES__", &Aliases_Text), ("__TIER__", &Tier_Text)],
 	);
 

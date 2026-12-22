@@ -19,7 +19,6 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	let Rows = M!(Store::Tool::Read(&Path) |> Default);
 
 	println!("{} tool(s)", Rows.len());
@@ -27,15 +26,10 @@ pub(crate) fn Fn(
 	for Each in Rows {
 		println!(
 			"{:<24} digest={} reads={} writes={} gate={}",
-
 			Each.ID,
-
 			Each.Digest,
-
 			Each.Reads.join(","),
-
 			Each.Writes.join(","),
-
 			Each.Gate
 		);
 	}

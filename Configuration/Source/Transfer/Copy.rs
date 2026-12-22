@@ -57,7 +57,6 @@ pub fn Fn(
 
 	Apply:bool,
 ) -> Type<()> {
-
 	if DryRun && Apply {
 		return Err(Enum::Refused(
 			"--dry-run and --apply contradict each other".to_string(),
@@ -66,10 +65,8 @@ pub fn Fn(
 
 	M!(Guard(
 		Source.is_dir(),
-
 		Enum::Refused(format!(
 			"source is not a directory: {}",
-
 			Source.display()
 		))
 	));
@@ -97,7 +94,6 @@ pub fn Fn(
 
 /// Read both trees and record which files differ.
 fn Build(Source:&Path, Destination:&Path) -> Type<Struct> {
-
 	let mut Request = Request::Fn(Source.to_path_buf());
 
 	// The transfer carries what the source tree shows of itself, so the walk
@@ -140,7 +136,6 @@ fn Build(Source:&Path, Destination:&Path) -> Type<Struct> {
 
 /// Whether two paths hold the same bytes, with an absent side counting no.
 fn Same(Left:&Path, Right:&Path) -> Type<bool> {
-
 	let Source = fs::read(Left).map_err(Enum::IO)?;
 
 	let Target = M!(Take_Ok(fs::read(Right), Each, Cause, {
@@ -156,7 +151,6 @@ fn Same(Left:&Path, Right:&Path) -> Type<bool> {
 
 /// Copy every file whose bytes differ, and report how many moved.
 fn Carry(Plan:&Struct) -> Type<usize> {
-
 	let Differing:Vec<usize> = (0..Plan.Files.len())
 		.filter(|Index| !Plan.Files[*Index].Same)
 		.collect();
@@ -184,7 +178,6 @@ fn Carry(Plan:&Struct) -> Type<usize> {
 
 /// How many files the destination does not already hold.
 fn Differing(Plan:&Struct) -> usize {
-
 	let mut Count = 0usize;
 
 	for Each in &Plan.Files {
@@ -200,25 +193,20 @@ fn Differing(Plan:&Struct) -> usize {
 
 /// Render one transfer plan as the lines the verb prints.
 fn Show(Plan:&Struct) {
-
 	println!(
 		"transfer\t{}\t{}",
-
 		Plan.Source.display(),
-
 		Plan.Destination.display()
 	);
 
 	for Each in &Plan.Files {
 		println!(
 			"  {}\t{}",
-
 			(match Each.Same {
 				true => "same",
 
 				false => "copy",
 			}),
-
 			Each.Relative.display()
 		);
 	}

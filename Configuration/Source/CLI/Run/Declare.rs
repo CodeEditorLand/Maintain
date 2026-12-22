@@ -13,7 +13,6 @@ use crate::Runtime::Error::Result::Type;
 
 /// Parse authored Error declarations and print their codes.
 pub fn Fn(Path:std::path::PathBuf, All:bool) -> Type<()> {
-
 	let Text = super::Read_File(&Path)?;
 
 	if All {
@@ -22,14 +21,12 @@ pub fn Fn(Path:std::path::PathBuf, All:bool) -> Type<()> {
 
 		crate::Runtime::Report::Line(
 			Evidential::Word::Kind,
-
 			&["Declarations", &Rows.len().to_string()],
 		);
 
 		for Each in &Rows {
 			crate::Runtime::Report::Line(
 				Evidential::Word::Note,
-
 				&[&Each.Kind, &Each.Name, &Each.Field.len().to_string()],
 			);
 		}
@@ -42,14 +39,12 @@ pub fn Fn(Path:std::path::PathBuf, All:bool) -> Type<()> {
 
 	crate::Runtime::Report::Line(
 		Evidential::Word::Kind,
-
 		&["Errors", &Errors.len().to_string()],
 	);
 
 	for Each in &Errors {
 		crate::Runtime::Report::Line(
 			Evidential::Word::Note,
-
 			&[&Each.Name, &Each.Code, &Each.Message],
 		);
 	}

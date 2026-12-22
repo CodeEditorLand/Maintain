@@ -26,7 +26,6 @@ pub fn Fn(
 
 	Transform:impl FnOnce(&str) -> String,
 ) -> Result<(), String> {
-
 	let Text = std::fs::read_to_string(SourceRoot.join(Pinned))
 		.map_err(|Each| format!("pinned module read: {Each}"))?;
 

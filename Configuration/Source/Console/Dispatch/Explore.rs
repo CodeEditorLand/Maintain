@@ -20,7 +20,6 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	for (Element, Need) in super::super::Claims(&Path) {
 		let Borrowed:Vec<Store::Poll::Need> = Need
 			.iter()
@@ -60,7 +59,6 @@ pub(crate) fn Fn(
 
 	println!(
 		"round {} input={Input} state={State} settled={}",
-
 		Row.Round, Row.Settled
 	);
 

@@ -41,7 +41,6 @@ const Batch:usize = 50;
 /// Returns `Err` when `shfmt` cannot be started or the pool fails; a non-zero
 /// exit code is printed, not returned.
 pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
-
 	let Root = LandRoot.to_path_buf();
 
 	Pool::Async(
@@ -51,7 +50,6 @@ pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
 
 			Eliminated
 		},
-
 		Arc::new(move |Each:&Vec<PathBuf>| -> Type<()> {
 			let mut Args:Vec<String> = vec!["-w".to_string()];
 

@@ -18,6 +18,5 @@ pub fn Fn<'a>(
 
 	Name:&str,
 ) -> Option<&'a crate::Configuration::Profile::Struct> {
-
 	Configuration.Profiles.get(Name)
 }

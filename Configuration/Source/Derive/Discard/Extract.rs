@@ -40,7 +40,6 @@ use super::Project::Record;
 ///
 /// Returns `Err` when `Text` does not parse.
 pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Record::Struct>, Vec<String>> {
-
 	let Source = M!(Take_Ok(syn::parse_file(Text), Each, Each, {
 		return Err(vec![format!("{Path}: {Each}")]);
 	}));
@@ -60,7 +59,6 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Record::Struct>, Vec<String>> {
 
 /// The one selection pass over the parsed file.
 struct Collector {
-
 	/// The repository-relative file the call sites were read from.
 	File:String,
 
@@ -69,7 +67,6 @@ struct Collector {
 }
 
 impl<'ast> syn::visit::Visit<'ast> for Collector {
-
 	/// Record one `Discard::Ack(Reason::New("..."))` call expression.
 	fn visit_expr_call(&mut self, Node:&'ast syn::ExprCall) {
 		if let Some(Reason) = Reason_Of(Node) {
@@ -103,7 +100,6 @@ impl<'ast> syn::visit::Visit<'ast> for Collector {
 
 /// The reason literal when one call is a `Discard::Ack(Reason::New("..."))`.
 fn Reason_Of(Node:&syn::ExprCall) -> Option<String> {
-
 	let Func = match &*Node.func {
 		syn::Expr::Path(Value) => &Value.path,
 
@@ -111,7 +107,6 @@ fn Reason_Of(Node:&syn::ExprCall) -> Option<String> {
 	};
 
 	if !(Path_Ends(Func, &["Discard", "Ack"]) || Path_Ends(Func, &["Ack"]))
-
 		|| Node.args.len() != 1
 	{
 		return None;
@@ -148,7 +143,6 @@ fn Reason_Of(Node:&syn::ExprCall) -> Option<String> {
 
 /// Whether one path ends with the given segment tail.
 fn Path_Ends(Path:&syn::Path, Tail:&[&str]) -> bool {
-
 	let Count = Path.segments.len();
 
 	if Count < Tail.len() {
@@ -170,7 +164,6 @@ fn Scan_Tokens(
 
 	Found:&mut Vec<Record::Struct>,
 ) {
-
 	let List:Vec<proc_macro2::TokenTree> = Tokens.clone().into_iter().collect();
 
 	let mut Index = 0;
@@ -178,12 +171,10 @@ fn Scan_Tokens(
 	while Index < List.len() {
 		match &List[Index] {
 			proc_macro2::TokenTree::Ident(Value)
-
 				if Value.to_string() == "Ack" =>
 			{
 				if let Some(proc_macro2::TokenTree::Group(Group)) =
 					List.get(Index + 1)
-
 				{
 					Scan_Ack(Group.stream(), File, Found);
 				}
@@ -208,7 +199,6 @@ fn Scan_Ack(
 
 	Found:&mut Vec<Record::Struct>,
 ) {
-
 	let List:Vec<proc_macro2::TokenTree> = Tokens.into_iter().collect();
 
 	let mut Index = 0;
@@ -218,7 +208,6 @@ fn Scan_Ack(
 			if Value.to_string() == "New" {
 				if let Some(proc_macro2::TokenTree::Group(Group)) =
 					List.get(Index + 1)
-
 				{
 					if let Some(Reason) = First_Literal(Group.stream()) {
 						Found.push(Record::Struct {
@@ -241,7 +230,6 @@ fn Scan_Ack(
 
 /// The first string literal in one token stream.
 fn First_Literal(Tokens:proc_macro2::TokenStream) -> Option<String> {
-
 	for Tree in Tokens {
 		if let proc_macro2::TokenTree::Literal(Value) = Tree {
 			if let Ok(Text) =

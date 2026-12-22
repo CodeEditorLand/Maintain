@@ -4,9 +4,11 @@
 //!
 //! - `Fn(Root:&Path) -> Result<Vec<Domain::Struct>, Vec<String>>`: read the
 //!   dispatcher at `Root` with `.rs` appended for the ordered
-//!   `Try!`/`TryDeclining!` sequence, then each `<Root>/<Name>.rs` for the
-//!   predicate its `Matches` states and the operations its `CreateEffect`
-//!   implements, returning one `Domain::Struct` per domain in dispatcher order.
+//!   `Try!`/`TryDeclining!` sequence, descending into the generated
+//!   `EffectClaims::Domain` branch so a conditionally reached domain keeps its
+//!   place, then each `<Root>/<Name>.rs` for the predicate its `Matches` states
+//!   and the operations its `CreateEffect` implements, returning one
+//!   `Domain::Struct` per domain in dispatcher order.
 //! - `Compare(Domains:&[Domain::Struct]) -> Vec<Selection::Struct>`: for each
 //!   domain, compare the exact methods its predicate claims with the operations
 //!   its handler implements and report `Unimplemented` and `Unclaimed`.
@@ -31,9 +33,10 @@
 //! parsing them gives the implemented set, the claimed set and the precedence
 //! exactly.
 //!
-//! Implementation detail: `Module`, `Accepts`, `Read`, `Order`, `Function`,
-//! `Find`, `Forms`, `ExprForms`, `Arms`, `Patterns`, `IsMethod`, `Literal` and
-//! `Text` are used by `Fn` and `Compare` alone.
+//! Implementation detail: `Module`, `Accepts`, `Read`, `Order`, `Collect`,
+//! `Collect_Else`, `Function`, `Find`, `Forms`, `ExprForms`, `Arms`,
+//! `Patterns`, `IsMethod`, `Literal` and `Text` are used by `Fn` and `Compare`
+//! alone.
 
 use std::path::Path;
 
@@ -50,7 +53,6 @@ use super::Project::{Domain, Predicate, Selection};
 /// lacks `Fn` or a `Try!` sequence, when a domain lacks `Matches` or
 /// `CreateEffect`, or when the pool reports an error.
 pub fn Fn(Root:&Path) -> Result<Vec<Domain::Struct>, Vec<String>> {
-
 	let Dispatcher = Root.with_extension("rs");
 
 	let Source = Read(&Dispatcher)?;
@@ -64,10 +66,8 @@ pub fn Fn(Root:&Path) -> Result<Vec<Domain::Struct>, Vec<String>> {
 
 	let Done = match crate::Runtime::Pool::Fn(
 		&Order,
-
 		|Name:&String| -> crate::Runtime::Error::Result::Type<
 			Result<Domain::Struct, Vec<String>>,
-
 		> { Ok(Module(&Base, Name)) },
 	) {
 		Ok(Done) => Done,
@@ -92,7 +92,6 @@ pub fn Fn(Root:&Path) -> Result<Vec<Domain::Struct>, Vec<String>> {
 
 /// Read one domain module and the two functions a domain must carry.
 fn Module(Base:&Path, Name:&str) -> Result<Domain::Struct, Vec<String>> {
-
 	let Module = Read(&Base.join(format!("{Name}.rs")))?;
 
 	let Predicate = match Function(&Module, "Matches") {
@@ -127,7 +126,6 @@ fn Module(Base:&Path, Name:&str) -> Result<Domain::Struct, Vec<String>> {
 
 /// The disagreement between what each domain claims and what it implements.
 pub fn Compare(Domains:&[Domain::Struct]) -> Vec<Selection::Struct> {
-
 	let mut Selections:Vec<Selection::Struct> = Vec::new();
 
 	for Domain in Domains {
@@ -177,7 +175,6 @@ pub fn Compare(Domains:&[Domain::Struct]) -> Vec<Selection::Struct> {
 
 /// Whether one predicate form accepts a method name.
 fn Accepts(Form:&Predicate::Enum, Method:&str) -> bool {
-
 	match Form {
 		Predicate::Enum::Exact(Text) => Text == Method,
 
@@ -191,26 +188,40 @@ fn Accepts(Form:&Predicate::Enum, Method:&str) -> bool {
 
 /// Read and parse one Rust file.
 fn Read(Path:&Path) -> Result<File, Vec<String>> {
-
 	Hosted::Code::Parse::Fn(Path)
 }
 
-/// The `Try!`/`TryDeclining!` sequence, in source order.
+/// The `Try!`/`TryDeclining!` sequence, in source order, including a domain
+/// reached inside the generated `if` branch.
 fn Order(Source:&File) -> Result<Vec<String>, Vec<String>> {
-
 	let Function = M!(Take_Some_Or(Function(Source, "Fn"), Each, {
 		return Err(vec!["the dispatcher has no `Fn` function".to_string()]);
 	}));
 
 	let mut Names:Vec<String> = Vec::new();
 
-	for Each in &Function.block.stmts {
+	Collect(&Function.block.stmts, &mut Names)?;
+
+	match Names.is_empty() {
+		true => Err(vec!["the dispatcher has no `Try!` sequence".to_string()]),
+
+		false => Ok(Names),
+	}
+}
+
+/// Collect the `Try!`/`TryDeclining!` names in one statement list, descending
+/// into the generated `if` branch that selects a domain through
+/// `EffectClaims::Domain`.
+fn Collect(
+	Statements:&[Stmt],
+
+	Names:&mut Vec<String>,
+) -> Result<(), Vec<String>> {
+	for Each in Statements {
 		match Each {
 			Stmt::Macro(Value) => {
 				match Value.mac.path.is_ident("Try")
-
 					|| Value.mac.path.is_ident("TryDeclining")
-
 				{
 					true => {
 						match Value.mac.parse_body::<syn::Ident>() {
@@ -228,20 +239,46 @@ fn Order(Source:&File) -> Result<Vec<String>, Vec<String>> {
 				}
 			},
 
+			Stmt::Expr(Expr::If(Value), _) => {
+				Collect(Value.then_branch.stmts.as_slice(), Names)?;
+
+				if let Some((_, Else)) = &Value.else_branch {
+					Collect_Else(Else, Names)?;
+				}
+			},
+
 			_ => {},
 		}
 	}
 
-	match Names.is_empty() {
-		true => Err(vec!["the dispatcher has no `Try!` sequence".to_string()]),
+	Ok(())
+}
 
-		false => Ok(Names),
+/// Collect from the `else` arm of a generated branch.
+fn Collect_Else(
+	Expression:&Expr,
+
+	Names:&mut Vec<String>,
+) -> Result<(), Vec<String>> {
+	match Expression {
+		Expr::If(Value) => {
+			Collect(Value.then_branch.stmts.as_slice(), Names)?;
+
+			if let Some((_, Else)) = &Value.else_branch {
+				Collect_Else(Else, Names)?;
+			}
+
+			Ok(())
+		},
+
+		Expr::Block(Value) => Collect(Value.block.stmts.as_slice(), Names),
+
+		_ => Ok(()),
 	}
 }
 
 /// One named function in a file.
 fn Function<'a>(Source:&'a File, Name:&str) -> Option<&'a syn::ItemFn> {
-
 	for Each in &Source.items {
 		match Each {
 			Item::Fn(Value) => {
@@ -261,7 +298,6 @@ fn Function<'a>(Source:&'a File, Name:&str) -> Option<&'a syn::ItemFn> {
 
 /// The outer `match MethodName` of one block.
 fn Find<'a>(Statements:&'a [Stmt]) -> Option<&'a syn::ExprMatch> {
-
 	for Each in Statements {
 		match Each {
 			Stmt::Expr(Expr::Match(Value), _) => {
@@ -281,7 +317,6 @@ fn Find<'a>(Statements:&'a [Stmt]) -> Option<&'a syn::ExprMatch> {
 
 /// The predicate forms one `Matches` body states.
 fn Forms(Statements:&[Stmt]) -> Vec<Predicate::Enum> {
-
 	match Find(Statements) {
 		Some(Value) => {
 			let mut Forms:Vec<Predicate::Enum> = Vec::new();
@@ -328,7 +363,6 @@ fn Forms(Statements:&[Stmt]) -> Vec<Predicate::Enum> {
 /// The predicate forms one expression states, when the predicate is not a
 /// match.
 fn ExprForms(Expression:&Expr) -> Vec<Predicate::Enum> {
-
 	match Expression {
 		Expr::Paren(Each) => ExprForms(&Each.expr),
 
@@ -345,7 +379,6 @@ fn ExprForms(Expression:&Expr) -> Vec<Predicate::Enum> {
 				syn::BinOp::Eq(_) => {
 					match (
 						IsMethod(&Each.left, "MethodName"),
-
 						Literal(&Each.right),
 					) {
 						(true, Some(Text)) => {
@@ -355,7 +388,6 @@ fn ExprForms(Expression:&Expr) -> Vec<Predicate::Enum> {
 						_ => {
 							match (
 								IsMethod(&Each.right, "MethodName"),
-
 								Literal(&Each.left),
 							) {
 								(true, Some(Text)) => {
@@ -404,7 +436,6 @@ fn ExprForms(Expression:&Expr) -> Vec<Predicate::Enum> {
 
 /// The operation literals one `CreateEffect` body implements.
 fn Arms(Statements:&[Stmt]) -> Vec<String> {
-
 	match Find(Statements) {
 		Some(Value) => {
 			let mut Operations:Vec<String> = Vec::new();
@@ -422,7 +453,6 @@ fn Arms(Statements:&[Stmt]) -> Vec<String> {
 
 /// The string literals one pattern names.
 fn Patterns(Pattern:&Pat) -> Vec<String> {
-
 	match Pattern {
 		Pat::Lit(Each) => {
 			match &Each.lit {
@@ -442,7 +472,6 @@ fn Patterns(Pattern:&Pat) -> Vec<String> {
 
 /// Whether an expression is the named binding.
 fn IsMethod(Expression:&Expr, Name:&str) -> bool {
-
 	match Expression {
 		Expr::Path(Each) => {
 			match Each.path.segments.last() {
@@ -458,7 +487,6 @@ fn IsMethod(Expression:&Expr, Name:&str) -> bool {
 
 /// The string literal an expression is, when it is one.
 fn Literal(Expression:&Expr) -> Option<String> {
-
 	match Expression {
 		Expr::Lit(Each) => {
 			match &Each.lit {
@@ -474,7 +502,6 @@ fn Literal(Expression:&Expr) -> Option<String> {
 
 /// The source text of one expression, for an unclassified form.
 fn Text(Expression:&Expr) -> String {
-
 	use quote::ToTokens;
 
 	Expression.to_token_stream().to_string()

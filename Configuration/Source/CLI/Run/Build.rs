@@ -13,6 +13,5 @@ use crate::Runtime::Error::Result::Type;
 
 /// Build Land from a named profile, or from the configuration CLI.
 pub fn Fn(Argument:crate::CLI::Build::Struct) -> Type<()> {
-
 	crate::Build::CLI::Fn(&Argument, Argument.Command.clone())
 }

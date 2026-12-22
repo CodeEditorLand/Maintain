@@ -29,7 +29,6 @@
 use oxc_ast::ast;
 
 use crate::Derive::Editor::Parse;
-
 use super::Project::{Contribution, Extraction, Registration};
 
 /// Read one module's registration facts.
@@ -39,7 +38,6 @@ use super::Project::{Contribution, Extraction, Registration};
 /// Returns `Err` when `Text` does not parse, as reported by
 /// `Editor::Parse::Fn`.
 pub fn Fn(Text:&str, Path:&str) -> Result<Extraction::Struct, Vec<String>> {
-
 	Parse::Fn(Text, Path, Extractor)
 }
 
@@ -47,7 +45,6 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Extraction::Struct, Vec<String>> {
 struct Extractor;
 
 impl Parse::Visit<Extraction::Struct> for Extractor {
-
 	fn Fn(
 		&self,
 
@@ -72,7 +69,6 @@ impl Parse::Visit<Extraction::Struct> for Extractor {
 						ast::Expression::StaticMemberExpression(Member) => {
 							(
 								M!(Ident(&Member.object) |> Default),
-
 								Member.property.name.as_str().to_string(),
 							)
 						},
@@ -105,7 +101,6 @@ impl Parse::Visit<Extraction::Struct> for Extractor {
 						("CommandsRegistry", "registerCommandAlias") => {
 							match (
 								Call.arguments.first().and_then(Text),
-
 								Call.arguments.get(1).and_then(Text),
 							) {
 								(Some(Command), Some(Target)) => {
@@ -210,7 +205,6 @@ impl Parse::Visit<Extraction::Struct> for Extractor {
 
 /// The identifier an expression is, when it is a bare one.
 fn Ident(Expression:&ast::Expression<'_>) -> Option<String> {
-
 	match Expression {
 		ast::Expression::Identifier(Value) => {
 			Some(Value.name.as_str().to_string())
@@ -222,7 +216,6 @@ fn Ident(Expression:&ast::Expression<'_>) -> Option<String> {
 
 /// The string literal an argument is, when it is one.
 fn Text<'a>(Argument:&'a ast::Argument<'a>) -> Option<&'a str> {
-
 	match Argument {
 		ast::Argument::StringLiteral(Value) => Value.value.as_str(),
 
@@ -232,7 +225,6 @@ fn Text<'a>(Argument:&'a ast::Argument<'a>) -> Option<&'a str> {
 
 /// The string literal an expression is, when it is one.
 fn Value<'a>(Expression:&'a ast::Expression<'a>) -> Option<&'a str> {
-
 	match Expression {
 		ast::Expression::StringLiteral(Value) => Value.value.as_str(),
 
@@ -246,7 +238,6 @@ fn Property<'a>(
 
 	Name:&str,
 ) -> Option<&'a ast::Expression<'a>> {
-
 	for Each in &Object.properties {
 		match Each {
 			ast::ObjectPropertyKind::ObjectProperty(Value) => {

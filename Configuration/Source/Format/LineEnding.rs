@@ -36,7 +36,6 @@ const Span:usize = 8000;
 ///
 /// Returns `Err` when the file cannot be read or written.
 pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
-
 	let Bytes = fs::read(&Target.Path)?;
 
 	if Binary(&Bytes) {
@@ -45,11 +44,8 @@ pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
 
 	let Text = M!(Take_Ok_Or(
 		std::str::from_utf8(&Bytes),
-
 		Text,
-
 		_,
-
 		return Ok(Outcome::Struct::Skipped(Target))
 	));
 
@@ -66,7 +62,6 @@ pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
 
 /// Whether the bytes are a file this pass will not read as text.
 fn Binary(Bytes:&[u8]) -> bool {
-
 	let Head = &Bytes[..Bytes.len().min(Span)];
 
 	Head.contains(&0)

@@ -55,7 +55,6 @@ use std::sync::{
 };
 
 use crossbeam_queue::ArrayQueue;
-
 use rayon::prelude::*;
 
 use crate::Runtime::Error::{Enum, Result::Type};
@@ -69,11 +68,8 @@ use crate::Runtime::Error::{Enum, Result::Type};
 pub fn Fn<Item, Out, Work>(Items:&[Item], Work:Work) -> Type<Vec<Out>>
 where
 	Item: Sync,
-
 	Out: Send,
-
 	Work: Fn(&Item) -> Type<Out> + Sync, {
-
 	let Done:Vec<Type<Out>> = match Rayon() {
 		Some(Pool) => {
 			Pool.install(|| Items.par_iter().map(|Each| Work(Each)).collect())
@@ -109,13 +105,9 @@ pub fn Each<Item, Out, Cause, Work>(
 ) -> Result<Vec<Out>, Cause>
 where
 	Item: Sync,
-
 	Out: Send,
-
 	Cause: Send,
-
 	Work: Fn(&Item) -> Result<Out, Cause> + Sync, {
-
 	let Done:Vec<Result<Out, Cause>> = match Rayon() {
 		Some(Pool) => {
 			Pool.install(|| Items.par_iter().map(|Each| Work(Each)).collect())
@@ -155,11 +147,8 @@ pub fn Async<Item, Out, Work>(
 ) -> Type<Vec<Out>>
 where
 	Item: Send + Sync + Clone + 'static,
-
 	Out: Send + 'static,
-
 	Work: Fn(&Item) -> Type<Out> + Send + Sync + 'static, {
-
 	Within(Items, Work, Limit())
 }
 
@@ -183,11 +172,8 @@ pub fn Within<Item, Out, Work>(
 ) -> Type<Vec<Out>>
 where
 	Item: Send + Sync + Clone + 'static,
-
 	Out: Send + 'static,
-
 	Work: Fn(&Item) -> Type<Out> + Send + Sync + 'static, {
-
 	if Items.is_empty() {
 		return Ok(Vec::new());
 	}
@@ -329,7 +315,6 @@ pub fn Workers() -> usize { Limit() }
 
 /// The worker limit read from `MAINTAIN_WORKERS`, else the machine.
 fn Limit() -> usize {
-
 	match std::env::var("MAINTAIN_WORKERS") {
 		Ok(Value) => {
 			match Value.trim().parse::<usize>() {
@@ -351,7 +336,6 @@ fn Limit() -> usize {
 
 /// How many cores the machine reports.
 fn Machine() -> usize {
-
 	match std::thread::available_parallelism() {
 		Ok(Count) => Count.get(),
 
@@ -370,7 +354,6 @@ const Stack:usize = 64 * 1024 * 1024;
 
 /// The rayon pool, sized once from `Limit`.
 fn Rayon() -> Option<&'static rayon::ThreadPool> {
-
 	static Threads:OnceLock<Option<rayon::ThreadPool>> = OnceLock::new();
 
 	Threads
@@ -386,7 +369,6 @@ fn Rayon() -> Option<&'static rayon::ThreadPool> {
 
 /// The tokio runtime, sized once from `Limit`.
 fn Runtime() -> Option<&'static tokio::runtime::Runtime> {
-
 	static Tokio:OnceLock<Option<tokio::runtime::Runtime>> = OnceLock::new();
 
 	Tokio

@@ -17,7 +17,6 @@ use std::collections::HashMap;
 
 /// Validate a resolved environment, returning every problem it found.
 pub fn Fn(Environment:&HashMap<String, String>) -> Vec<String> {
-
 	let mut Errors = Vec::new();
 
 	match Environment.contains_key("NODE_VERSION") {
@@ -49,7 +48,6 @@ pub fn Fn(Environment:&HashMap<String, String>) -> Vec<String> {
 		false => {
 			Errors.push(format!(
 				"At least one workbench must be enabled ({})",
-
 				Workbenches.join(", ")
 			));
 		},

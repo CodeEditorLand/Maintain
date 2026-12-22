@@ -58,7 +58,6 @@ pub mod Replay {
 	use std::path::{Path, PathBuf};
 
 	use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 	use Identity::Digest;
 
 	use crate::Verify::Fault;
@@ -124,7 +123,6 @@ pub mod Replay {
 
 		let Checked:Vec<Option<Divergence>> = crate::Runtime::Pool::Each(
 			&Ordered,
-
 			|Key:&String| -> Result<Option<Divergence>, Fault> {
 				let L = Left.get(Key);
 
@@ -254,7 +252,6 @@ pub mod Replay {
 /// What stopped a comparison from being a measurement.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Fault {
-
 	/// A root that does not exist, so there is nothing to compare.
 	Missing(String),
 
@@ -263,7 +260,6 @@ pub enum Fault {
 }
 
 impl fmt::Display for Fault {
-
 	fn fmt(&self, Form:&mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
 			Fault::Missing(At) => write!(Form, "tree absent: `{At}`"),
@@ -284,6 +280,5 @@ pub fn Fn(
 
 	B:&std::path::Path,
 ) -> Result<Replay::Report, Fault> {
-
 	Replay::Fn(A, B)
 }

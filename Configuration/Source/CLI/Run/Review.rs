@@ -13,7 +13,6 @@ use crate::Runtime::{Error::Result::Type, Root};
 
 /// Print the review worklist: proposed candidates and unclaimed mined motifs.
 pub fn Fn(Store:Option<String>) -> Type<()> {
-
 	let LandRoot = Root::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
@@ -29,16 +28,13 @@ pub fn Fn(Store:Option<String>) -> Type<()> {
 
 	println!(
 		"review: {} proposed, {} admitted candidate(s)",
-
 		Proposed.len(),
-
 		Candidates.iter().filter(|Each| Each.Status == "Admitted").count()
 	);
 
 	for Each in &Proposed {
 		println!(
 			"  {:<28} kind={:<8} score={} subject={} gate={}",
-
 			Each.ID, Each.Kind, Each.Score, Each.Subject, Each.Gate
 		);
 	}
@@ -54,7 +50,6 @@ pub fn Fn(Store:Option<String>) -> Type<()> {
 	for Each in &Open {
 		println!(
 			"  {:<32} count={} modules={} sample={}",
-
 			Each.Motif, Each.Count, Each.Modules, Each.Sample
 		);
 	}

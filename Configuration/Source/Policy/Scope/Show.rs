@@ -38,21 +38,16 @@ pub fn Fn(
 
 	Only:Option<Kind::Enum>,
 ) -> Type<()> {
-
 	let Found = crate::Update::Ecosystem::Fn(
 		&crate::Policy::Scope::Discover::Fn(LandRoot, Resolved)?,
-
 		Only,
 	);
 
 	for Each in &Found {
 		println!(
 			"{}\t{}\t{}",
-
 			Label(&Each.Kind),
-
 			Each.Scope,
-
 			Each.Path.display()
 		);
 	}
@@ -64,7 +59,6 @@ pub fn Fn(
 
 /// The word the table prints for one ecosystem.
 fn Label(Kind:&Kind::Enum) -> &'static str {
-
 	match Kind {
 		Kind::Enum::Cargo => "cargo",
 

@@ -34,21 +34,13 @@ const File:&str = "Constants.rs";
 /// The selected upstream symbol and the Rust const name it is emitted as.
 const Selected:&[(&str, &str)] = &[
 	("MANAGED_SETTINGS_MACOS_FILE_PATH", "ManagedSettingsMacOS"),
-
 	("MANAGED_SETTINGS_LINUX_FILE_PATH", "ManagedSettingsLinux"),
-
 	("MANAGED_SETTINGS_WINDOWS_DIR", "ManagedSettingsWindowsVendor"),
-
 	("FOLDER_CONFIG_FOLDER_NAME", "FolderConfigFolderName"),
-
 	("FOLDER_SETTINGS_NAME", "FolderSettingsName"),
-
 	("FOLDER_SETTINGS_PATH", "FolderSettingsPath"),
-
 	("EXTENSIONS_CONFIG", "ExtensionsConfig"),
-
 	("DISABLED_EXTENSIONS_STORAGE_PATH", "DisabledExtensionsStoragePath"),
-
 	("ENABLED_EXTENSIONS_STORAGE_PATH", "EnabledExtensionsStoragePath"),
 ];
 
@@ -61,7 +53,6 @@ const ManagedSettingsFileNameConst:&str = "ManagedSettingsFileName";
 /// One row of Rest's constants fact.
 #[derive(Debug, Clone, serde::Deserialize)]
 struct Row {
-
 	/// The upstream constant name.
 	Name:String,
 
@@ -84,7 +75,6 @@ struct Row {
 pub(super) fn EmitConstants(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	Directives.Watch(Facts);
 
 	if !Path::new(Facts).is_file() {
@@ -110,7 +100,6 @@ pub(super) fn EmitConstants(
 /// Returns a message naming the file when it cannot be read or parsed, or
 /// naming a selected symbol that the fact does not carry.
 pub(super) fn Fn(At:&Path) -> Result<String, String> {
-
 	let Text = std::fs::read_to_string(At)
 		.map_err(|Each| format!("{}: {Each}", At.display()))?;
 
@@ -138,13 +127,11 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 
 		Out.Line(&Hosted::Rust::Doc::Fn(&format!(
 			"`{Symbol}` from `{}` ({}).",
-
 			Row.Family, Row.Origin
 		)));
 
 		Out.Line(&format!(
 			"pub const {Name}:&str = {};",
-
 			Hosted::Rust::Quote::Fn(&Row.Value)
 		));
 	}
@@ -158,13 +145,11 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 
 	Out.Line(&Hosted::Rust::Doc::Fn(&format!(
 		"Basename of `{ManagedSettingsPathSymbol}` ({}).",
-
 		PathRow.Origin
 	)));
 
 	Out.Line(&format!(
 		"pub const {ManagedSettingsFileNameConst}:&str = {};",
-
 		Hosted::Rust::Quote::Fn(FileName)
 	));
 
@@ -179,7 +164,6 @@ fn Find<'a>(
 
 	At:&Path,
 ) -> Result<&'a Row, String> {
-
 	Parsed.iter().find(|Each| Each.Name == Symbol).ok_or_else(|| {
 		format!("{}: {Symbol} is not in the constants fact", At.display())
 	})

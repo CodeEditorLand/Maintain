@@ -13,16 +13,11 @@ use crate::Runtime::Error::Result::Type;
 
 /// Parse an invocation file, check it and print its digest.
 pub fn Fn(Path:std::path::PathBuf) -> Type<()> {
-
 	super::Show_Record(
 		&Path,
-
 		"invocation",
-
 		Operational::Activation::Invocation::Parse,
-
 		|Each| Each.Check(),
-
 		|Each| Each.Digest(),
 	)
 }

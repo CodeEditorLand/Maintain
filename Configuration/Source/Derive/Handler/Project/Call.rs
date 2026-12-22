@@ -24,7 +24,6 @@ use serde::{Deserialize, Serialize};
 /// One dispatch arm call to a handler export.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// The wire string the arm pattern or guard names.
 	pub Wire:String,
 

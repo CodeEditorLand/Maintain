@@ -25,7 +25,6 @@ use std::path::Path;
 /// Returns an error string when reading or writing decisions, claiming the
 /// motif, or running the reducer fails.
 pub fn Fn(Store:&Path, Motif:&str, Why:&str) -> Result<String, String> {
-
 	let mut Rows = M!(Store::Decision::Read(Store) |> Default);
 
 	let Row = super::IgnoreRow::Fn(Motif, Why);

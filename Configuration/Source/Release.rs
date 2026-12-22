@@ -26,7 +26,6 @@ pub mod Plan;
 /// One release: the version, the crates that carry it, the notes.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// The version every manifest will hold.
 	pub Version:String,
 

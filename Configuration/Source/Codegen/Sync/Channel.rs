@@ -47,10 +47,8 @@ const Aliases:&[(&str, &str)] =
 /// Returns `Enum::Manifest` when the source cannot be read or parsed, the table
 /// is empty, or the rendered TypeScript does not parse.
 pub fn Fn(LandRoot:&Path) -> Type<super::Artefact> {
-
 	super::Mirror::Fn::Fn(
 		LandRoot,
-
 		super::Mirror::Request {
 			Aliases,
 

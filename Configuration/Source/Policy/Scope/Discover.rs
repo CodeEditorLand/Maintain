@@ -48,9 +48,7 @@ use crate::{
 /// The names a manifest can have, and the ecosystem each one belongs to.
 const Names:[(&str, Kind::Enum); 3] = [
 	("Cargo.toml", Kind::Enum::Cargo),
-
 	("package.json", Kind::Enum::NPM),
-
 	("pyproject.toml", Kind::Enum::Python),
 ];
 
@@ -65,7 +63,6 @@ pub fn Fn(
 
 	Resolved:&crate::Policy::Struct,
 ) -> Type<Vec<Struct>> {
-
 	let Fences = Fences::Fn(Resolved);
 
 	let Roots = Cleaned(Resolved);
@@ -81,9 +78,7 @@ pub fn Fn(
 
 	let Walked = Crawl::Fn(
 		&Request,
-
 		|Each:&Entry| Fences.Enter(Each),
-
 		|Each:&Entry| Keep(Each, &Roots),
 	);
 
@@ -104,7 +99,6 @@ pub fn Fn(
 
 /// The policy's two fences, prepared once for the whole walk.
 struct Fences {
-
 	/// The directory names the policy keeps out of the pass, at any depth.
 	Excluded:Vec<String>,
 
@@ -116,7 +110,6 @@ struct Fences {
 }
 
 impl Fences {
-
 	/// The fences `Resolved` states.
 	fn Fn(Resolved:&crate::Policy::Struct) -> Self {
 		Self {
@@ -177,7 +170,6 @@ impl Fences {
 		self.Repos.iter().any(|Repository| {
 			At == *Repository
 				|| At.starts_with(&format!("{}/", Repository))
-
 				|| Repository.starts_with(&format!("{}/", At))
 		})
 	}
@@ -185,7 +177,6 @@ impl Fences {
 
 /// Whether one reached entry is a manifest the policy's roots admit.
 fn Keep(Each:&Entry, Roots:&[String]) -> bool {
-
 	match Each.File {
 		false => return false,
 
@@ -205,7 +196,6 @@ fn Keep(Each:&Entry, Roots:&[String]) -> bool {
 
 /// The manifest `At` declares, when its name and its directory make it one.
 fn Record(LandRoot:&Path, At:&Path) -> Option<Struct> {
-
 	let Rel = Below(At.strip_prefix(LandRoot).ok()?);
 
 	let Ecosystem = Classify(&Rel)?;
@@ -216,7 +206,6 @@ fn Record(LandRoot:&Path, At:&Path) -> Option<Struct> {
 	// its requirements, which is the rule the policy's Python scope states.
 	match Ecosystem == Kind::Enum::Python
 		&& !Directory.join("requirements.txt").is_file()
-
 	{
 		true => return None,
 
@@ -244,7 +233,6 @@ fn Record(LandRoot:&Path, At:&Path) -> Option<Struct> {
 
 /// A relative path with forward slashes, as the policy spells one.
 fn Below(Relative:&Path) -> String {
-
 	let mut Parts:Vec<String> = Vec::new();
 
 	for Each in Relative.components() {
@@ -262,7 +250,6 @@ fn Below(Relative:&Path) -> String {
 
 /// Whether one path component names the vendored tree.
 fn IsVendor(Part:Component<'_>) -> bool {
-
 	match Part {
 		Component::Normal(Word) => Word == "Dependency",
 
@@ -272,7 +259,6 @@ fn IsVendor(Part:Component<'_>) -> bool {
 
 /// The roots the policy names, cleaned for comparison.
 fn Cleaned(Resolved:&crate::Policy::Struct) -> Vec<String> {
-
 	let mut Out:Vec<String> = Vec::new();
 
 	for Root in Resolved.Scope.Roots.iter().chain(Resolved.Scope.Extra.iter()) {
@@ -287,7 +273,6 @@ fn Cleaned(Resolved:&crate::Policy::Struct) -> Vec<String> {
 /// `.` names the Land root itself, so it becomes the empty prefix every path
 /// is under; leaving it as a literal dot would match nothing.
 fn Clean(Root:&str) -> String {
-
 	if Root == "." {
 		return String::new();
 	}
@@ -299,7 +284,6 @@ fn Clean(Root:&str) -> String {
 
 /// Whether `Rel` sits under one of the policy's roots.
 fn UnderRoots(Rel:&str, Roots:&[String]) -> bool {
-
 	for Root in Roots {
 		if Root.is_empty() || Rel == Root {
 			return true;
@@ -315,7 +299,6 @@ fn UnderRoots(Rel:&str, Roots:&[String]) -> bool {
 
 /// Which ecosystem owns the manifest named by `Rel`.
 fn Classify(Rel:&str) -> Option<Kind::Enum> {
-
 	let Name = Rel.rsplit('/').next()?;
 
 	for (Candidate, Ecosystem) in Names {

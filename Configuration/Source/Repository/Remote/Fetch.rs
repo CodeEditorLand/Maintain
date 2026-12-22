@@ -35,7 +35,6 @@ pub fn Fn(
 
 	Tags:git2::AutotagOption,
 ) -> Result<(), String> {
-
 	let mut Found = Handle
 		.find_remote(Remote)
 		.map_err(|Cause| format!("remote {}: {}", Remote, Cause))?;
@@ -61,17 +60,13 @@ pub fn Fn(
 	if !Live {
 		if let Some(Target) =
 			crate::Repository::Remote::Head::Fn(Handle, Remote)
-
 		{
 			if let Some(Branch) = Target.strip_prefix("refs/heads/") {
 				Handle
 					.reference_symbolic(
 						&Link,
-
 						&format!("refs/remotes/{}/{}", Remote, Branch),
-
 						true,
-
 						"fetch: record remote HEAD",
 					)
 					.map_err(|Cause| format!("head {}: {}", Remote, Cause))?;

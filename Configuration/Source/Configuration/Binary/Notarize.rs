@@ -61,7 +61,6 @@ pub mod MacOS {
 /// The notarization settings of each platform.
 #[derive(Debug, Deserialize, Clone)]
 pub struct Struct {
-
 	/// The macOS notarization settings.
 	#[serde(rename = "macos")]
 	pub MacOS:Option<MacOS::Struct>,

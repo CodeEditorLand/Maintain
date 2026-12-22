@@ -81,13 +81,11 @@ pub mod Write_Channel_Rows;
 
 /// Whether a module path names a test fixture rather than product source.
 pub fn Is_Test(Module:&str) -> bool {
-
 	let Segments:Vec<&str> = Module.split('/').collect();
 
 	if Segments
 		.iter()
 		.any(|Each| matches!(*Each, "test" | "tests" | "__tests__"))
-
 	{
 		return true;
 	}
@@ -95,15 +93,12 @@ pub fn Is_Test(Module:&str) -> bool {
 	let Name = Segments.last().copied().unwrap_or("");
 
 	Name.ends_with(".test.ts")
-
 		|| Name.ends_with(".test.tsx")
-
 		|| Name.ends_with(".test.mts")
 }
 
 /// Whether a row's module exists under `Root` and a recorded line is in range.
 pub fn Resolves(Root:&Path, Module:&str, Line:Option<u32>) -> bool {
-
 	if Module.is_empty() {
 		return false;
 	}
@@ -121,7 +116,6 @@ pub fn Resolves(Root:&Path, Module:&str, Line:Option<u32>) -> bool {
 
 /// The SHA-256 hex of one byte slice.
 pub fn Sha(Bytes:&[u8]) -> String {
-
 	let mut Hasher = Sha256::new();
 
 	Hasher.update(Bytes);
@@ -135,13 +129,11 @@ pub fn Sha(Bytes:&[u8]) -> String {
 
 /// Render the fixture text from the store ingestion rows.
 pub fn Fixture(StorePath:&Path) -> String {
-
 	let mut Lines:Vec<String> = Vec::new();
 
 	for Each in Store::Channel::Read(StorePath).unwrap_or_default() {
 		Lines.push(format!(
 			"channel|{}|{}|{:?}|{:?}|{}",
-
 			Each.ID, Each.Module, Each.Line, Each.SourceSha256, Each.Side
 		));
 	}
@@ -149,17 +141,11 @@ pub fn Fixture(StorePath:&Path) -> String {
 	for Each in Store::Service::Read(StorePath).unwrap_or_default() {
 		Lines.push(format!(
 			"service|{}|{}|{}|{:?}|{:?}|{}",
-
 			Each.ID,
-
 			Each.Symbol,
-
 			Each.Module,
-
 			Each.Line,
-
 			Each.SourceSha256,
-
 			Each.Side
 		));
 	}
@@ -171,7 +157,6 @@ pub fn Fixture(StorePath:&Path) -> String {
 
 /// The fixture render is deterministic and its provenance resolves.
 pub fn Baseline(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
-
 	if !StorePath.exists() {
 		return Ok(());
 	}
@@ -197,7 +182,6 @@ pub fn Baseline(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 		if !Resolves(SourceRoot, &Each.Module, Each.Line) {
 			return Err(format!(
 				"channel {} provenance does not resolve: {}:{:?}",
-
 				Each.ID, Each.Module, Each.Line
 			));
 		}
@@ -214,7 +198,6 @@ pub fn Baseline(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 		if !Resolves(SourceRoot, &Each.Module, Each.Line) {
 			return Err(format!(
 				"service {} provenance does not resolve: {}:{:?}",
-
 				Each.ID, Each.Module, Each.Line
 			));
 		}
@@ -225,7 +208,6 @@ pub fn Baseline(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 
 /// Every recorded source digest equals the module file's SHA-256.
 pub fn Digests_Match(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
-
 	if !StorePath.exists() {
 		return Ok(());
 	}
@@ -243,7 +225,6 @@ pub fn Digests_Match(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 		{
 			return Err(format!(
 				"channel {} source digest does not match the file",
-
 				Each.ID
 			));
 		}
@@ -254,7 +235,6 @@ pub fn Digests_Match(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 
 /// A tampered store row changes the fixture, and an empty id is refused.
 pub fn Poison_Store_Row(StorePath:&Path) -> Result<(), String> {
-
 	if !StorePath.exists() {
 		return Ok(());
 	}
@@ -272,7 +252,6 @@ pub fn Poison_Source_Byte(
 
 	SourceRoot:&Path,
 ) -> Result<(), String> {
-
 	if !StorePath.exists() {
 		return Ok(());
 	}
@@ -294,7 +273,6 @@ pub fn Poison_Source_Byte(
 	if Real != Row.SourceSha256.as_ref().expect("digest").clone() {
 		return Err(format!(
 			"channel {} recorded digest does not match the source",
-
 			Row.ID
 		));
 	}
@@ -314,7 +292,6 @@ pub fn Poison_Source_Byte(
 
 /// No ingested row comes from a test fixture path.
 pub fn No_Test_Fixtures(StorePath:&Path) -> Result<(), String> {
-
 	if !StorePath.exists() {
 		return Ok(());
 	}
@@ -325,7 +302,6 @@ pub fn No_Test_Fixtures(StorePath:&Path) -> Result<(), String> {
 		if Is_Test(&Each.Module) {
 			return Err(format!(
 				"channel {} is from a test path: {}",
-
 				Each.ID, Each.Module
 			));
 		}
@@ -337,7 +313,6 @@ pub fn No_Test_Fixtures(StorePath:&Path) -> Result<(), String> {
 		if Is_Test(&Each.Module) {
 			return Err(format!(
 				"service {} is from a test path: {}",
-
 				Each.ID, Each.Module
 			));
 		}
@@ -349,7 +324,6 @@ pub fn No_Test_Fixtures(StorePath:&Path) -> Result<(), String> {
 /// One row of the poison table: a named poison, its direction, the expected
 /// outcome and the function that applies and verifies it.
 pub struct Poison {
-
 	/// Stable row name.
 	pub Name:&'static str,
 
@@ -367,7 +341,6 @@ pub struct Poison {
 /// The poison table: semantic poisons must be detected, cosmetic poisons must
 /// leave the extracted fact rows unchanged.
 pub fn Poisons() -> &'static [Poison] {
-
 	&[
 		Poison {
 			Name:"tamper-store-row",
@@ -378,7 +351,6 @@ pub fn Poisons() -> &'static [Poison] {
 
 			Apply:Poison_Tamper_Row::Fn,
 		},
-
 		Poison {
 			Name:"empty-channel-id",
 
@@ -388,7 +360,6 @@ pub fn Poisons() -> &'static [Poison] {
 
 			Apply:Poison_Empty_Channel_ID::Fn,
 		},
-
 		Poison {
 			Name:"digest-mismatch",
 
@@ -398,7 +369,6 @@ pub fn Poisons() -> &'static [Poison] {
 
 			Apply:Poison_Digest_Mismatch::Fn,
 		},
-
 		Poison {
 			Name:"missing-module",
 
@@ -408,7 +378,6 @@ pub fn Poisons() -> &'static [Poison] {
 
 			Apply:Poison_Missing_Module::Fn,
 		},
-
 		Poison {
 			Name:"line-past-end",
 
@@ -418,7 +387,6 @@ pub fn Poisons() -> &'static [Poison] {
 
 			Apply:Poison_Line_Past_End::Fn,
 		},
-
 		Poison {
 			Name:"test-path-row",
 
@@ -428,7 +396,6 @@ pub fn Poisons() -> &'static [Poison] {
 
 			Apply:Poison_Test_Path::Fn,
 		},
-
 		Poison {
 			Name:"duplicate-row",
 
@@ -438,7 +405,6 @@ pub fn Poisons() -> &'static [Poison] {
 
 			Apply:Poison_Duplicate_Row::Fn,
 		},
-
 		Poison {
 			Name:"truncated-store",
 
@@ -448,7 +414,6 @@ pub fn Poisons() -> &'static [Poison] {
 
 			Apply:Poison_Truncated_Store::Fn,
 		},
-
 		Poison {
 			Name:"append-comment",
 
@@ -458,7 +423,6 @@ pub fn Poisons() -> &'static [Poison] {
 
 			Apply:Poison_Append_Comment::Fn,
 		},
-
 		Poison {
 			Name:"append-whitespace",
 
@@ -477,7 +441,6 @@ pub fn Poison_Table(
 
 	SourceRoot:&Path,
 ) -> Vec<(String, String, bool)> {
-
 	if !StorePath.exists() {
 		return Vec::new();
 	}
@@ -497,7 +460,6 @@ pub fn Poison_Table(
 
 /// Run every environment check in order and return the first failure.
 pub fn Check(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
-
 	if !StorePath.exists() {
 		return Ok(());
 	}

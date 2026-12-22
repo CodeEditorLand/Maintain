@@ -51,7 +51,6 @@ const Discard:&str = "Element/Mountain/Configuration/Source/IPC/Generated/Discar
 /// Resource expectations for the crawled graph.
 #[derive(Debug, Serialize)]
 struct Resources<'a> {
-
 	/// Minimum number of crawled resource nodes.
 	Min:usize,
 
@@ -62,7 +61,6 @@ struct Resources<'a> {
 /// IPC expectations for the harness activity check.
 #[derive(Debug, Serialize)]
 struct Ipc<'a> {
-
 	/// DEV:IPC done names allowed to log `ok=false`.
 	AllowNoop:&'a [String],
 }
@@ -70,7 +68,6 @@ struct Ipc<'a> {
 /// The verification manifest body (everything the digest covers).
 #[derive(Debug, Serialize)]
 struct Body<'a> {
-
 	/// The generator that wrote this file.
 	Producer:&'static str,
 
@@ -105,7 +102,6 @@ struct Body<'a> {
 /// The verification manifest document.
 #[derive(Debug, Serialize)]
 struct Manifest<'a> {
-
 	/// The manifest body.
 	#[serde(flatten)]
 	Body:Body<'a>,
@@ -130,7 +126,6 @@ pub fn Fn(
 
 	Environment:&HashMap<String, String>,
 ) -> Type<()> {
-
 	let Preset = Row.Preset.as_str();
 
 	let Variant = Row.Variant.as_str();
@@ -160,7 +155,6 @@ pub fn Fn(
 
 	let _ = Merged.insert(
 		String::from("TierSchemeAssets"),
-
 		Environment
 			.get("TierSchemeAssets")
 			.cloned()
@@ -169,7 +163,6 @@ pub fn Fn(
 
 	let _ = Merged.insert(
 		String::from("Variant"),
-
 		Environment
 			.get("Variant")
 			.cloned()
@@ -178,13 +171,11 @@ pub fn Fn(
 
 	let _ = Merged.insert(
 		String::from("Product"),
-
 		Environment.get("Product").cloned().unwrap_or_else(|| Row.Rest.clone()),
 	);
 
 	let _ = Merged.insert(
 		String::from("LandPreset"),
-
 		Environment
 			.get("LandPreset")
 			.cloned()
@@ -256,7 +247,6 @@ pub fn Fn(
 
 /// The discard reasons the derived vocabulary names, sorted.
 fn Allow_Noop(LandRoot:&Path) -> Type<Vec<String>> {
-
 	let At = LandRoot.join(Discard);
 
 	let Text = match fs::read_to_string(&At) {

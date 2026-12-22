@@ -2,13 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Extract::Fn(<Root>)`: returns 27 domains in dispatcher order, with `Shim`
-//!   first, `FileSystem` second, `UserInterface` at index 15 and `WindowUI` at
-//!   index 16.
-//! - `MUST` record `Keybinding.GetResolved` as both predicate and operation for
-//!   `Keybinding`, and two operations for `FileWatcher`.
-//! - `Extract::Compare(<Domains>)`: reports `FileWatcher` with 3 unimplemented
-//!   operations (`Watch`, `Unwatch`, `WatchStatus`).
+//! - `Extract::Fn(<Root>)`: returns 29 domains in dispatcher order, with `Shim`
+//!   first, `FileSystem` second, `UserInterface` at index 15, `WindowUI` at
+//!   index 16, `Authentication` at index 27 and `MainThread` at index 28.
+//! - `MUST` record `Keybinding.GetResolved` as the operation of `Keybinding`
+//!   (its predicate is the generated claims table, classified `Other`), and
+//!   seven operations for `FileWatcher`.
+//! - `Extract::Compare(<Domains>)`: reports no literal `Unimplemented` claim
+//!   for `FileWatcher` (the claims table hides the predicate) and seven
+//!   `Unclaimed` operations.
 //!
 //! ## Limits
 //!
@@ -50,7 +52,7 @@ fn Dispatcher() {
 
 	let Domains = Extract::Fn(&Root).expect("the dispatcher is extracted");
 
-	assert_eq!(Domains.len(), 27, "the dispatcher tries 27 domains");
+	assert_eq!(Domains.len(), 29, "the dispatcher tries 29 domains");
 
 	assert_eq!(Domains[0].Name, "Shim");
 
@@ -60,14 +62,30 @@ fn Dispatcher() {
 
 	assert_eq!(Domains[16].Name, "WindowUI");
 
+	assert_eq!(Domains[27].Name, "Authentication");
+
+	assert_eq!(Domains[28].Name, "MainThread");
+
 	let Keybinding = Domains
 		.iter()
 		.find(|Each| Each.Name == "Keybinding")
 		.expect("Keybinding is a domain");
 
-	assert!(Keybinding.Predicate.contains(&Predicate::Enum::Exact(
-		"Keybinding.GetResolved".to_string()
-	)));
+	assert!(
+		!Keybinding
+			.Predicate
+			.iter()
+			.any(|Each| matches!(Each, Predicate::Enum::Exact(_))),
+		"the claims table is not a literal Exact predicate"
+	);
+
+	assert!(
+		Keybinding
+			.Predicate
+			.iter()
+			.any(|Each| matches!(Each, Predicate::Enum::Other(_))),
+		"the claims-table lookup is classified as Other"
+	);
 
 	assert!(
 		Keybinding.Operation.contains(&"Keybinding.GetResolved".to_string())
@@ -80,18 +98,25 @@ fn Dispatcher() {
 			.expect("FileWatcher is a domain")
 			.Operation
 			.len(),
-		2,
-		"two arms are implemented"
+		7,
+		"seven arms are implemented"
+	);
+
+	let FileWatcher = Extract::Compare(&Domains)
+		.into_iter()
+		.find(|Each| Each.Domain == "FileWatcher")
+		.expect("FileWatcher has a selection");
+
+	assert_eq!(
+		FileWatcher.Unimplemented.len(),
+		0,
+		"the claims table hides the predicate"
 	);
 
 	assert_eq!(
-		Extract::Compare(&Domains)
-			.iter()
-			.find(|Each| Each.Domain == "FileWatcher")
-			.expect("FileWatcher has a selection")
-			.Unimplemented
-			.len(),
-		3,
-		"Watch, Unwatch and WatchStatus are claimed but unimplemented"
+		FileWatcher.Unclaimed.len(),
+		7,
+		"every implemented FileWatcher operation is unclaimed through the \
+		 claims table"
 	);
 }

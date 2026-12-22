@@ -52,9 +52,7 @@ use crate::Runtime::Pool;
 pub fn Fn<F, V>(Root:&std::path::Path, Fence:F, Visit:V) -> Found::Struct
 where
 	F: Fn(&Entry::Struct) -> bool + Sync,
-
 	V: Fn(&Entry::Struct) -> bool + Sync, {
-
 	let Started = Instant::now();
 
 	let Injector:Injector<(PathBuf, PathBuf)> = Injector::new();
@@ -139,14 +137,12 @@ where
 struct Working<'A>(&'A AtomicUsize);
 
 impl Drop for Working<'_> {
-
 	fn drop(&mut self) { self.0.fetch_sub(1, Ordering::SeqCst); }
 }
 
 /// The shared state of one walk, borrowed by every worker thread.
 #[derive(Clone, Copy)]
 struct Shared<'A, F, V> {
-
 	Injector:&'A Injector<(PathBuf, PathBuf)>,
 
 	Stealers:&'A [Stealer<(PathBuf, PathBuf)>],
@@ -163,11 +159,8 @@ struct Shared<'A, F, V> {
 impl<F, V> Shared<'_, F, V>
 where
 	F: Fn(&Entry::Struct) -> bool + Sync,
-
 	V: Fn(&Entry::Struct) -> bool + Sync,
-
 {
-
 	/// Scans directories from the local deque until no work is left anywhere.
 	fn Scan(
 		&self,
@@ -183,11 +176,8 @@ where
 		loop {
 			let (Directory, Relative) = match Self::Next(
 				&Local,
-
 				self.Injector,
-
 				self.Stealers,
-
 				&mut Cursor,
 			) {
 				Some(Work) => Work,
@@ -209,11 +199,8 @@ where
 
 			let Entries = M!(Take_Ok_Or(
 				std::fs::read_dir(&Directory),
-
 				Entries,
-
 				_,
-
 				continue
 			));
 
@@ -231,13 +218,9 @@ where
 
 				let Entry = Entry::Struct::Fn(
 					&Path,
-
 					&Below,
-
 					&Name,
-
 					IsDirectory,
-
 					FileType.is_file(),
 				);
 

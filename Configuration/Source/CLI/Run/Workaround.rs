@@ -13,7 +13,6 @@ use crate::Runtime::{Error::Result::Type, Root};
 
 /// Declare the workaround rows Maintain authors into the store.
 pub fn Fn(Store:Option<String>) -> Type<()> {
-
 	let LandRoot = Root::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {

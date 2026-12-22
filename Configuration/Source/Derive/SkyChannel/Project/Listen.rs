@@ -18,7 +18,6 @@ use serde::{Deserialize, Serialize};
 /// One Sky listener use of a `sky://` channel.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// The `sky://` wire name the use resolves to.
 	pub Name:String,
 

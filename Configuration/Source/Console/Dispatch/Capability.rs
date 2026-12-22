@@ -20,7 +20,6 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	if Words.len() < 2 {
 		println!("usage: capability <id>");
 
@@ -54,19 +53,12 @@ pub(crate) fn Fn(
 		"{} provided_by={} compiled={} feature={} rail={} flag={} \
 		 subscribed={} tokens={}",
 		One.ID,
-
 		One.Provided_By,
-
 		One.Compiled,
-
 		One.Feature,
-
 		State,
-
 		Flag,
-
 		Subscribed,
-
 		One.Tokens.join(",")
 	);
 

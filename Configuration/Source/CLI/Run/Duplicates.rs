@@ -13,7 +13,6 @@ use crate::Runtime::{Error::Result::Type, Root};
 
 /// Report digests claimed by more than one key: two names for one thing.
 pub fn Fn(Store:Option<String>) -> Type<()> {
-
 	let LandRoot = Root::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {

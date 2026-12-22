@@ -24,7 +24,6 @@ use std::path::Path;
 /// R17: by default the build reads the generated trees only; the store stays
 /// read-only/legacy unless this is set.
 pub fn Legacy() -> bool {
-
 	std::env::var("LAND_STORE_LEGACY").is_ok_and(|Value| Value == "1")
 }
 
@@ -45,7 +44,6 @@ pub fn Read<T>(
 ) -> Result<Vec<T>, String>
 where
 	T: serde::de::DeserializeOwned, {
-
 	if Legacy() && Store.is_file() {
 		return From_Store(Store);
 	}

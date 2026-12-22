@@ -20,30 +20,23 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	let Filter = M!(Words.get(1).map(|Each| Each.to_lowercase()) |> Default);
 
 	let mut Count = 0usize;
 
 	for Each in Store::StateFamily::Read(&Path)? {
 		if Filter.is_empty()
-
 			|| format!("{} {}", Each.Name, Each.Module)
 				.to_lowercase()
 				.contains(&Filter)
-
 		{
 			Count += 1;
 
 			println!(
 				"{} {}:{} [{}]",
-
 				Each.Name,
-
 				Each.Module,
-
 				Each.Line,
-
 				Each.Members.join(",")
 			);
 		}

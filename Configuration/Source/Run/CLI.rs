@@ -44,7 +44,6 @@ use crate::{
 
 /// Run one configuration-driven development run, or one of its subcommands.
 pub fn Fn(Argument:&Struct, Subcommand:Option<Verb>) -> Type<()> {
-
 	let ConfigPath = Argument
 		.Config
 		.clone()
@@ -73,7 +72,6 @@ pub fn Fn(Argument:&Struct, Subcommand:Option<Verb>) -> Type<()> {
 	Err(Enum::Refused(
 		concat!(
 			"No command specified. Use --Profile <name> to run or ",
-
 			"--help for usage."
 		)
 		.to_string(),
@@ -88,7 +86,6 @@ fn Dispatch(
 
 	Config:&Configuration::Struct,
 ) -> Type<()> {
-
 	match Command {
 		Verb::Run { Profile, HotReload: _HotReload, DryRun } => {
 			Run(Argument, Profile, Config, *DryRun)
@@ -97,14 +94,10 @@ fn Dispatch(
 		Verb::ListProfiles { Verbose } => {
 			crate::Configuration::Profile::CLI::List(
 				"Land Run System - Available Profiles",
-
 				Config,
-
 				*Verbose,
 				" ",
-
 				" ",
-
 				false,
 			)
 		},
@@ -139,16 +132,13 @@ fn Run(
 
 	DryRun:bool,
 ) -> Type<()> {
-
 	// Resolve the profile name, following an alias when the file has one.
 	let Resolved = crate::Configuration::Profile::CLI::Alias(Name, Config);
 
 	let Entry = M!(Take_Some_Or(Config.Profiles.get(&Resolved), Found, {
 		return Err(Enum::Refused(format!(
 			"Profile '{}' not found. Available profiles: {}",
-
 			Resolved,
-
 			Config.Profiles.keys().cloned().collect::<Vec<_>>().join(", ")
 		)));
 	}));
@@ -159,26 +149,18 @@ fn Run(
 	// Resolve the environment with the dual-path merge.
 	let EnvironmentVariables = crate::Configuration::Profile::CLI::Dual(
 		Entry,
-
 		Config,
-
 		Argument.MergeEnvironment,
-
 		&Argument.EnvironmentOverride,
-
 		Relevant,
 	);
 
 	// Apply the explicit flag overrides.
 	let EnvironmentVariables = crate::Configuration::Profile::CLI::Overrides(
 		EnvironmentVariables,
-
 		&Argument.Workbench,
-
 		&Argument.NodeVersion,
-
 		&Argument.Environment,
-
 		&Argument.Dependency,
 	);
 
@@ -204,12 +186,10 @@ fn Run(
 
 /// Whether a variable belongs to the run system.
 fn Relevant(Key:&str) -> bool {
-
 	const Run_Keys:&[&str] = &["Name", "Prefix"];
 
 	crate::Configuration::Profile::CLI::Relevant(
 		Key,
-
 		&[crate::Run::Environment::Resolve::ShellVariables, Run_Keys],
 	)
 }
@@ -224,7 +204,6 @@ fn Execute(
 
 	RunArgs:&[String],
 ) -> Type<()> {
-
 	// Whether the profile kind is a debug run.
 	let IsDebug = Name.starts_with("debug");
 
@@ -277,17 +256,13 @@ fn Execute(
 
 	let Code = Stream::Fn(
 		ShellCommand.as_str(),
-
 		&SeamArgs,
-
 		&SeamCwd,
-
 		&SeamEnvironment,
 	)
 	.map_err(|Cause| {
 		Enum::Command(format!(
 			"Failed to execute run command ({}): {}",
-
 			ShellCommand, Cause
 		))
 	})?;

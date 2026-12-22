@@ -20,7 +20,6 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	let Active = Store::Selection::Active(&Path)?;
 
 	let Capabilities = Store::Capability::Read(&Path)?;
@@ -33,13 +32,9 @@ pub(crate) fn Fn(
 
 	let (Rails, Touches) = Store::Rail::Reduce(
 		&Capabilities,
-
 		&Compositions,
-
 		&Routes,
-
 		&Active.Composition,
-
 		&Existing,
 	)?;
 
@@ -65,11 +60,8 @@ pub(crate) fn Fn(
 
 	println!(
 		"{} rail(s), {} touch(es) for {}",
-
 		Rails.len(),
-
 		Touches.len(),
-
 		Active.Composition
 	);
 

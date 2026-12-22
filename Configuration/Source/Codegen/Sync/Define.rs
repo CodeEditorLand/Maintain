@@ -53,7 +53,6 @@ const Template:&str =
 /// Returns `Enum::Manifest` when the source cannot be read or parsed, the table
 /// is empty, or the rendered TypeScript does not parse.
 pub fn Fn(LandRoot:&Path) -> Type<super::Artefact> {
-
 	let At = LandRoot.join(Source);
 
 	let Text = super::Read::Fn(&At)?;
@@ -64,7 +63,6 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Artefact> {
 	if Rows.is_empty() {
 		return Err(Enum::Manifest(format!(
 			"{}: no define rows found",
-
 			At.display()
 		)));
 	}
@@ -74,7 +72,6 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Artefact> {
 
 /// Render the build-time define mirror (table + resolver) as TypeScript.
 fn Render(Rows:&[Row::Struct]) -> Type<String> {
-
 	let mut Sorted:Vec<&Row::Struct> = Rows.iter().collect();
 
 	Sorted.sort_by(|Left, Right| Left.Define.cmp(&Right.Define));
@@ -85,25 +82,18 @@ fn Render(Rows:&[Row::Struct]) -> Type<String> {
 			Hosted::TS::InlineObject::Fn(&[
 				Hosted::TS::Property::Fn(
 					"Define",
-
 					&Hosted::TS::Quote::Fn(&Each.Define),
 				),
-
 				Hosted::TS::Property::Fn(
 					"Env",
-
 					&Hosted::TS::Quote::Fn(&Each.Env),
 				),
-
 				Hosted::TS::Property::Fn(
 					"Default",
-
 					&Hosted::TS::Quote::Fn(&Each.Default),
 				),
-
 				Hosted::TS::Property::Fn(
 					"Kind",
-
 					&Hosted::TS::Quote::Fn(&Each.Kind),
 				),
 			])
@@ -114,7 +104,6 @@ fn Render(Rows:&[Row::Struct]) -> Type<String> {
 
 	let Rendered = Hosted::Template::Apply::Fn(
 		Template,
-
 		&[("__SOURCE__", Source), ("__ROWS__", &Rows_Text)],
 	);
 

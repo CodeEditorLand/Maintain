@@ -19,7 +19,6 @@ use std::{path::PathBuf, time::Duration};
 
 /// One finished walk.
 pub struct Struct {
-
 	/// The paths the visitor kept, sorted and de-duplicated.
 	pub Paths:Vec<PathBuf>,
 

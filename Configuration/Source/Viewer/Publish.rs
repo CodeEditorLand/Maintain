@@ -5,8 +5,8 @@
 //! - `Fn(LandRoot:&Path) -> Result<(), String>`: render the Dockerfile and
 //!   compose documents, write `Container/ConsoleViewer.Dockerfile`,
 //!   `Container/ConsoleViewer.Dockerfile.dockerignore`,
-//!   `Container/Console.yaml` and `Container/ConsoleCollector.yaml`, and
-//!   report each as `Write` or `Skipped`.
+//!   `Container/Console.yaml` and `Container/ConsoleCollector.yaml`, and report
+//!   each as `Write` or `Skipped`.
 //! - `Run(LandRoot:&Path) -> Result<(), String>`: project the files, build
 //!   `Tag`, remove any existing `Name` container, run the compose stack and
 //!   verify the container stays up.
@@ -39,7 +39,6 @@ use std::path::Path;
 use Evidential::Word;
 
 use crate::Runtime::{Command::Run, Project, Report};
-
 use super::Document;
 
 /// The directory the container's crate lives in, below the Land root.
@@ -67,7 +66,6 @@ const Collector:&str = include_str!("ConsoleCollector.yaml");
 
 /// The port the document exposes, read from its own `EXPOSE` line.
 fn Port() -> Result<String, String> {
-
 	for Line in Dockerfile.lines() {
 		match Line.trim().strip_prefix("EXPOSE ") {
 			Some(Value) => {
@@ -83,7 +81,6 @@ fn Port() -> Result<String, String> {
 
 /// Project the container's files into its crate directory.
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
-
 	let At = LandRoot.join(Directory);
 
 	match At.is_dir() {
@@ -103,10 +100,10 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 	// inside it.
 	let Dockerfile_Path = LandRoot.join("Container/ConsoleViewer.Dockerfile");
 
-	// A Dockerfile-specific ignore sits beside the Dockerfile and applies to the
-	// Land-root build context the compose stack names.
-	let Ignore_Path = LandRoot
-		.join("Container/ConsoleViewer.Dockerfile.dockerignore");
+	// A Dockerfile-specific ignore sits beside the Dockerfile and applies to
+	// the Land-root build context the compose stack names.
+	let Ignore_Path =
+		LandRoot.join("Container/ConsoleViewer.Dockerfile.dockerignore");
 
 	let Compose_Path = LandRoot.join("Container/Console.yaml");
 
@@ -115,8 +112,7 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 	let Dockerfile_Changed =
 		Project::Write(&Dockerfile_Path, &Dockerfile_Text)?;
 
-	let Ignore_Changed =
-		Project::Write(&Ignore_Path, Dockerignore)?;
+	let Ignore_Changed = Project::Write(&Ignore_Path, Dockerignore)?;
 
 	let Compose_Changed = Project::Write(&Compose_Path, &Compose_Text)?;
 
@@ -134,31 +130,26 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 
 	Report::Detail(
 		Record(Dockerfile_Changed),
-
 		&[&Dockerfile_Path.display().to_string()],
 	);
 
 	Report::Detail(
 		Record(Ignore_Changed),
-
 		&[&Ignore_Path.display().to_string()],
 	);
 
 	Report::Detail(
 		Record(Compose_Changed),
-
 		&[&Compose_Path.display().to_string()],
 	);
 
 	Report::Detail(
 		Record(Collector_Changed),
-
 		&[&Collector_Path.display().to_string()],
 	);
 
 	Report::Line(
 		Word::Note,
-
 		&["Maintain Console --Publish projected the files; Maintain Console \
 		   --Run builds and starts the image"],
 	);
@@ -168,7 +159,6 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 
 /// Build the image `Publish` projected and start it.
 pub fn Run(LandRoot:&Path) -> Result<(), String> {
-
 	let At = LandRoot.join(Directory);
 
 	let Port = Port()?;
@@ -202,7 +192,6 @@ pub fn Run(LandRoot:&Path) -> Result<(), String> {
 		Code => {
 			return Err(format!(
 				"docker build exited {Code}: {}",
-
 				Build.Stderr.trim()
 			));
 		},
@@ -219,13 +208,8 @@ pub fn Run(LandRoot:&Path) -> Result<(), String> {
 	// a bare `docker run` leaves the viewer on the default bridge where
 	// `Viewer` does not resolve. Down first removes the stack's containers so
 	// the up below recreates them on the shared network.
-	let _ = Run::Fn(
-		"docker",
-
-		&["compose", "-f", Compose_File, "down"],
-
-		LandRoot,
-	);
+	let _ =
+		Run::Fn("docker", &["compose", "-f", Compose_File, "down"], LandRoot);
 
 	let Start = M!(Run::Fn(
 		"docker",
@@ -242,7 +226,6 @@ pub fn Run(LandRoot:&Path) -> Result<(), String> {
 		Code => {
 			return Err(format!(
 				"docker compose exited {Code}: {}",
-
 				Start.Stderr.trim()
 			));
 		},
@@ -276,7 +259,6 @@ pub fn Run(LandRoot:&Path) -> Result<(), String> {
 
 			return Err(format!(
 				"container {} did not stay up: {}",
-
 				Name, Said
 			));
 		},
@@ -284,7 +266,6 @@ pub fn Run(LandRoot:&Path) -> Result<(), String> {
 
 	Report::Line(
 		Word::Done,
-
 		&[&format!("{} running", Name), &format!("http://127.0.0.1:{}", Port)],
 	);
 

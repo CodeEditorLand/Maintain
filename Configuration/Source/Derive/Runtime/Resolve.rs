@@ -22,7 +22,6 @@
 //! be asserted, printed and stored.
 
 use super::Project::{Entry, Resolution};
-
 use crate::Runtime::Error::{Enum, Result::Type};
 
 /// Check one exact requirement against one architecture.
@@ -38,14 +37,12 @@ pub fn Fn(
 
 	Arch:&str,
 ) -> Type<Resolution::Struct> {
-
 	let Requirement = Requirement.trim_start_matches('v').to_string();
 
 	let Major = match Requirement
 		.split('.')
 		.next()
 		.and_then(|Each| Each.parse::<u32>().ok())
-
 	{
 		Some(Each) => Each,
 

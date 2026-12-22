@@ -51,7 +51,6 @@ const Template:&str =
 /// The typed identity constants a product document yields.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// The short display name.
 	pub NameShort:String,
 
@@ -107,13 +106,9 @@ const Types:&str = "Element/Sky/Source/Function/Generated/ProductIdentity.ts";
 /// The five files every Element reads at run time.
 const Destination:[&str; 5] = [
 	"Element/Mountain/Target/release/product.json",
-
 	"Element/Mountain/Target/debug/product.json",
-
 	"Element/Sky/Target/product.json",
-
 	"Target/release/product.json",
-
 	"Target/debug/product.json",
 ];
 
@@ -124,7 +119,6 @@ const Destination:[&str; 5] = [
 /// Returns `Enum::IO` on a read or write failure and `Enum::Manifest` when
 /// `product.json` is not an object or a required field is missing.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
-
 	let Document = Product::Read::Fn(LandRoot)?;
 
 	let Resolved = Resolve(&Document.Data)?;
@@ -170,7 +164,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 /// Resolve the typed identity from one product document.
 fn Resolve(Data:&serde_json::Value) -> Type<Struct> {
-
 	let Object = M!(Take_Some_Or(Data.as_object(), Object, {
 		return Err(Enum::Manifest(
 			"product.json is not an object".to_string(),
@@ -203,14 +196,12 @@ fn Required(
 
 	Key:&str,
 ) -> Type<String> {
-
 	match Object.get(Key) {
 		Some(serde_json::Value::String(Value)) => Ok(Value.clone()),
 
 		_ => {
 			Err(Enum::Manifest(format!(
 				"product.json: `{}` is missing or not a string",
-
 				Key
 			)))
 		},
@@ -223,7 +214,6 @@ fn Optional(
 
 	Key:&str,
 ) -> Option<String> {
-
 	match Object.get(Key) {
 		Some(serde_json::Value::String(Value)) => Some(Value.clone()),
 
@@ -233,20 +223,15 @@ fn Optional(
 
 /// Render the typed constants from one resolved identity.
 fn Render(Identity:&Struct) -> Type<String> {
-
 	let mut Blocks:Vec<String> = Vec::new();
 
 	let mut Push = |Comment:&str, Name:&str, Value:&str| {
 		Blocks.push(format!(
 			"{}\n\n{}",
-
 			Hosted::TS::Doc::Fn(Comment),
-
 			Hosted::TS::Export::Fn(&Hosted::TS::Const::Fn(
 				Name,
-
 				Some("string"),
-
 				&Hosted::TS::Quote::Fn(Value),
 			)),
 		));
@@ -254,84 +239,64 @@ fn Render(Identity:&Struct) -> Type<String> {
 
 	Push(
 		"Short display name (e.g. \"FIDDEE\")",
-
 		"ProductNameShort",
-
 		&Identity.NameShort,
 	);
 
 	Push(
 		"Long display name (e.g. \"FIDDEE\")",
-
 		"ProductNameLong",
-
 		&Identity.NameLong,
 	);
 
 	Push(
 		"Filesystem-safe app name (e.g. \"fiddee\")",
-
 		"ProductApplicationName",
-
 		&Identity.ApplicationName,
 	);
 
 	Push(
 		"User data folder name (e.g. \".fiddee\")",
-
 		"ProductDataFolderName",
-
 		&Identity.DataFolderName,
 	);
 
 	Push(
 		"Semver version string (e.g. \"1.118.0\")",
-
 		"ProductVersion",
-
 		&Identity.Version,
 	);
 
 	Push(
 		"Build commit hash (e.g. \"dev\" or a SHA)",
-
 		"ProductCommit",
-
 		&Identity.Commit,
 	);
 
 	if let Some(Quality) = &Identity.Quality {
 		Push(
 			"Release quality (\"stable\" | \"insider\" | \"development\")",
-
 			"ProductQuality",
-
 			Quality,
 		);
 	}
 
 	Push(
 		"URL protocol scheme (e.g. \"fiddee\")",
-
 		"ProductUrlProtocol",
-
 		&Identity.URLProtocol,
 	);
 
 	Push(
 		"Server application name (e.g. \"fiddee-server\")",
-
 		"ProductServerApplicationName",
-
 		&Identity.ServerApplicationName,
 	);
 
 	if let Some(Embedder) = &Identity.EmbedderIdentifier {
 		Push(
 			"Embedder identifier (e.g. \"fiddee-desktop\")",
-
 			"ProductEmbedderIdentifier",
-
 			Embedder,
 		);
 	}
@@ -339,9 +304,7 @@ fn Render(Identity:&Struct) -> Type<String> {
 	if let Some(Bundle) = &Identity.DarwinBundleIdentifier {
 		Push(
 			"macOS bundle identifier (e.g. \"fiddee.editor\")",
-
 			"ProductDarwinBundleIdentifier",
-
 			Bundle,
 		);
 	}
@@ -357,9 +320,7 @@ fn Render(Identity:&Struct) -> Type<String> {
 	if let Some(Server) = &Identity.ServerDataFolderName {
 		Push(
 			"Server data folder name (e.g. \".land-server\")",
-
 			"ProductServerDataFolderName",
-
 			Server,
 		);
 	}
@@ -367,14 +328,10 @@ fn Render(Identity:&Struct) -> Type<String> {
 	if let Some(Gallery) = &Identity.ExtensionsGallery {
 		Blocks.push(format!(
 			"{}\n\n{}",
-
 			Hosted::TS::Doc::Fn("Extension gallery configuration"),
-
 			Hosted::TS::Export::Fn(&Hosted::TS::Const::Fn(
 				"ProductExtensionsGallery",
-
 				None,
-
 				&Hosted::TS::As::Fn(&Pretty(Gallery)?, "const"),
 			)),
 		));
@@ -382,14 +339,10 @@ fn Render(Identity:&Struct) -> Type<String> {
 
 	Blocks.push(format!(
 		"{}\n\n{}",
-
 		Hosted::TS::Doc::Fn("Complete product configuration object"),
-
 		Hosted::TS::Export::Fn(&Hosted::TS::Const::Fn(
 			"ProductConfiguration",
-
 			None,
-
 			&Hosted::TS::As::Fn(&Pretty(&Identity.Configuration)?, "const"),
 		)),
 	));
@@ -403,7 +356,6 @@ fn Render(Identity:&Struct) -> Type<String> {
 
 	let Rendered = Hosted::Template::Apply::Fn(
 		Template,
-
 		&[("__CONSTANTS__", Constants_Text)],
 	);
 
@@ -412,26 +364,22 @@ fn Render(Identity:&Struct) -> Type<String> {
 
 /// One JSON value in the crate's two-space form.
 fn Pretty(Value:&serde_json::Value) -> Type<String> {
-
 	serde_json::to_string_pretty(Value)
 		.map_err(|Cause| Enum::Manifest(Cause.to_string()))
 }
 
 /// Whether the bytes on disk differ from the bytes a run would write.
 fn Differs(At:&Path, Bytes:&[u8]) -> Type<bool> {
-
 	super::Table::Differs(At, Bytes, Producer)
 }
 
 /// Write one text file, and report whether it changed.
 fn Write(At:&Path, Content:&str) -> Type<bool> {
-
 	super::Table::Write(At, Content, Producer)
 }
 
 /// Copy one file, and report whether it changed.
 fn Copy(From:&Path, To:&Path) -> Type<bool> {
-
 	Hosted::File::WriteChangedBytes::Fn(To, &fs::read(From)?)
 		.map_err(|Why| Enum::IO(std::io::Error::other(Why)))
 }

@@ -30,7 +30,6 @@ pub fn Fn(
 
 	DryRun:bool,
 ) -> Result<Vec<String>, String> {
-
 	let mut Proposed = Vec::new();
 
 	for Each in super::Unclaimed::Fn(Mined)
@@ -41,30 +40,22 @@ pub fn Fn(
 			!Candidates.iter().any(|One| One.ID == ID)
 		})
 		.take(3)
-
 	{
 		let ID = format!("motif-{}", Each.Motif);
 
 		if !DryRun {
 			let Evidence = vec![format!(
 				"count={} modules={} sample={}",
-
 				Each.Count, Each.Modules, Each.Sample
 			)];
 
 			Store::Candidate::Propose(
 				Store,
-
 				&ID,
-
 				&Each.Motif,
-
 				"FactKind",
-
 				"mined",
-
 				&Evidence,
-
 				"Rest-facts",
 			)?;
 		}

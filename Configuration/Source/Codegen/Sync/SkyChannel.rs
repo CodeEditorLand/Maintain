@@ -73,7 +73,6 @@ const Template:&str =
 
 /// The rendered mirror and the channel rows the warning pass prints.
 pub struct Output {
-
 	/// The rendered `SkyChannels.ts` artefact.
 	pub Plan:super::Artefact,
 
@@ -88,7 +87,6 @@ pub struct Output {
 /// Returns `Enum::Manifest` when a source cannot be read or parsed, the event
 /// table is empty, or the rendered TypeScript does not parse.
 pub fn Fn(LandRoot:&Path) -> Type<Output> {
-
 	// The listener scan matches the TypeScript property the code writes, so
 	// resolve `SkyEvent.<Variant>` through the mirror's spelling; the Rust
 	// scan resolves `SkyEvent::Enum::<Variant>` through the raw variant names.
@@ -109,11 +107,9 @@ pub fn Fn(LandRoot:&Path) -> Type<Output> {
 	// order the sequential scan produced.
 	let MountainFound:Vec<Vec<Emit::Struct>> = crate::Runtime::Pool::Fn(
 		&MountainPaths,
-
 		|At:&PathBuf| -> Type<Vec<Emit::Struct>> {
 			if !matches!(
 				Eliminate::Language::Of(At),
-
 				Some(Eliminate::Language::Enum::Rust)
 			) {
 				return Ok(Vec::new());
@@ -144,7 +140,6 @@ pub fn Fn(LandRoot:&Path) -> Type<Output> {
 
 	let SkyFound:Vec<Vec<Listen::Struct>> = crate::Runtime::Pool::Fn(
 		&SkyPaths,
-
 		move |At:&PathBuf| -> Type<Vec<Listen::Struct>> {
 			match At.extension().and_then(|Each| Each.to_str()) {
 				Some("ts") | Some("tsx") => {},
@@ -154,9 +149,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Output> {
 
 			crate::Derive::SkyChannel::Extract::TypeScript(
 				&super::Read::Fn(At)?,
-
 				&super::Relative::Fn(LandRoot, At),
-
 				&Spelled,
 			)
 			.map_err(|Each| Enum::Manifest(Each.join("; ")))
@@ -191,7 +184,6 @@ fn RequestEmits(
 
 	Events:&[Event::Struct],
 ) -> Result<Vec<Emit::Struct>, String> {
-
 	let Source =
 		syn::parse_file(Text).map_err(|Each| format!("{Path}: {Each}"))?;
 
@@ -213,7 +205,6 @@ fn RequestEmits(
 /// The one selection pass over a parsed Rust module for
 /// `SendUserInterfaceRequest` call sites.
 struct RequestCollector<'a> {
-
 	/// The repository-relative file the call sites were read from.
 	File:String,
 
@@ -228,7 +219,6 @@ struct RequestCollector<'a> {
 }
 
 impl<'ast, 'a> syn::visit::Visit<'ast> for RequestCollector<'a> {
-
 	/// Record a `SendUserInterfaceRequest` call (channel is argument 1).
 	fn visit_expr_call(&mut self, Node:&'ast syn::ExprCall) {
 		if let syn::Expr::Path(Value) = &*Node.func {
@@ -240,7 +230,6 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for RequestCollector<'a> {
 					Each.ident.to_string() == "SendUserInterfaceRequest"
 				})
 				.unwrap_or(false)
-
 			{
 				self.Record(&Node.args, 1);
 			}
@@ -278,11 +267,8 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for RequestCollector<'a> {
 	fn visit_expr_macro(&mut self, Node:&'ast syn::ExprMacro) {
 		RequestMacroTokens(
 			&Node.mac.tokens,
-
 			&self.File,
-
 			self.Events,
-
 			&mut self.Found,
 		);
 
@@ -293,11 +279,8 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for RequestCollector<'a> {
 	fn visit_stmt_macro(&mut self, Node:&'ast syn::StmtMacro) {
 		RequestMacroTokens(
 			&Node.mac.tokens,
-
 			&self.File,
-
 			self.Events,
-
 			&mut self.Found,
 		);
 
@@ -308,11 +291,8 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for RequestCollector<'a> {
 	fn visit_item_macro(&mut self, Node:&'ast syn::ItemMacro) {
 		RequestMacroTokens(
 			&Node.mac.tokens,
-
 			&self.File,
-
 			self.Events,
-
 			&mut self.Found,
 		);
 
@@ -330,7 +310,6 @@ fn RequestMacroTokens(
 
 	Found:&mut Vec<Emit::Struct>,
 ) {
-
 	for Tree in Tokens.clone() {
 		let Group = match Tree {
 			proc_macro2::TokenTree::Group(Value) => Value,
@@ -359,9 +338,7 @@ fn RequestVisitGroup(
 
 	Found:&mut Vec<Emit::Struct>,
 ) -> bool {
-
 	if let Ok(Block) = syn::parse2::<syn::Block>(quote::quote! { { #Stream } })
-
 	{
 		let mut Collector = RequestCollector {
 			File:File.to_string(),
@@ -382,7 +359,6 @@ fn RequestVisitGroup(
 
 	if let Ok(Expression) =
 		syn::parse2::<syn::Expr>(quote::quote! { match __Land { #Stream } })
-
 	{
 		let mut Collector = RequestCollector {
 			File:File.to_string(),
@@ -405,7 +381,6 @@ fn RequestVisitGroup(
 }
 
 impl RequestCollector<'_> {
-
 	/// Record one call when its argument at `Index` resolves to a `sky://`
 	/// wire.
 	fn Record(
@@ -419,7 +394,6 @@ impl RequestCollector<'_> {
 			.iter()
 			.nth(Index)
 			.and_then(|Each| self.Wire(Each))
-
 		{
 			Some(Value) => Value,
 
@@ -489,7 +463,6 @@ impl RequestCollector<'_> {
 
 /// Render the Sky channel mirror as TypeScript.
 fn Render(Found:&[Channel::Struct]) -> Type<String> {
-
 	let Names_Text = match Found.is_empty() {
 		true => "string".to_string(),
 
@@ -510,12 +483,9 @@ fn Render(Found:&[Channel::Struct]) -> Type<String> {
 
 	let Rendered = Hosted::Template::Apply::Fn(
 		Template,
-
 		&[
 			("__NAMES__", &Names_Text),
-
 			("__ROWS__", &Rows_Text),
-
 			("__COUNT__", &Hosted::TS::Number::Fn(Found.len())),
 		],
 	);
@@ -525,7 +495,6 @@ fn Render(Found:&[Channel::Struct]) -> Type<String> {
 
 /// Print the channels one side uses without the other.
 pub fn Warn(Found:&[Channel::Struct]) {
-
 	let EmitterOnly:Vec<&Channel::Struct> = Found
 		.iter()
 		.filter(|Each| !Each.EmittedFrom.is_empty() && !Each.ListenedFromSky)
@@ -546,9 +515,7 @@ pub fn Warn(Found:&[Channel::Struct]) {
 		for Each in EmitterOnly {
 			println!(
 				"  - {} (emitted from {} site(s))",
-
 				Each.Name,
-
 				Each.EmittedFrom.len()
 			);
 		}
@@ -558,10 +525,8 @@ pub fn Warn(Found:&[Channel::Struct]) {
 		println!(
 			concat!(
 				"codegen\twarn\t{} sky:// channels have Sky listeners ",
-
 				"but no Mountain emitter:"
 			),
-
 			ListenerOnly.len()
 		);
 

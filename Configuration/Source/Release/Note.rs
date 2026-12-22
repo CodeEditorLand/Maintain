@@ -39,7 +39,6 @@ const Cap:usize = 100;
 /// Returns `Enum::Git` when the repository cannot be opened, a revision cannot
 /// be resolved, the revwalk fails, or a commit cannot be read.
 pub fn Fn(LandRoot:&Path, From:Option<&str>, To:&str) -> Type<Vec<String>> {
-
 	let Handle = git2::Repository::open(LandRoot).map_err(|Cause| {
 		Enum::Git(format!("open {}: {}", LandRoot.display(), Cause))
 	})?;
@@ -70,11 +69,8 @@ pub fn Fn(LandRoot:&Path, From:Option<&str>, To:&str) -> Type<Vec<String>> {
 	for Each in Walk {
 		let Oid = M!(Take_Ok(
 			Each,
-
 			Oid,
-
 			Cause,
-
 			return Err(Enum::Git(format!("walk: {}", Cause)))
 		));
 
@@ -90,9 +86,7 @@ pub fn Fn(LandRoot:&Path, From:Option<&str>, To:&str) -> Type<Vec<String>> {
 
 		Found.push(format!(
 			"{} {}",
-
 			Short(&Oid),
-
 			Commit.summary().ok().flatten().unwrap_or("(no summary)")
 		));
 	}
@@ -106,7 +100,6 @@ pub fn Fn(LandRoot:&Path, From:Option<&str>, To:&str) -> Type<Vec<String>> {
 
 /// The commit one revision names.
 fn Resolve(Handle:&git2::Repository, Rev:&str) -> Type<git2::Oid> {
-
 	let Object = Handle
 		.revparse_single(Rev)
 		.map_err(|Cause| Enum::Git(format!("{}: {}", Rev, Cause)))?;
@@ -120,7 +113,6 @@ fn Resolve(Handle:&git2::Repository, Rev:&str) -> Type<git2::Oid> {
 
 /// The first seven characters of one object id.
 fn Short(Oid:&git2::Oid) -> String {
-
 	let Text = Oid.to_string();
 
 	match Text.get(..7) {

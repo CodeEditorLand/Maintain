@@ -20,7 +20,6 @@ use clap::ValueEnum;
 /// The closed set of formatting passes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum Enum {
-
 	/// Format shell scripts with `shfmt`.
 	#[value(name = "Shell")]
 	Shell,

@@ -17,7 +17,6 @@ use serde::{Deserialize, Serialize};
 /// One channel-to-wire-prefix alias.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// The channel id the renderer names.
 	pub Channel:String,
 

@@ -21,7 +21,6 @@ pub fn Fn(
 
 	Target:Vec<String>,
 ) -> Type<()> {
-
 	let LandRoot = Root::Fn()?;
 
 	match Telemetry {

@@ -44,19 +44,12 @@ mod Tauri;
 mod TauriConfig;
 
 use Cfg::EmitCfgFlags;
-
 use Agent::EmitAgentDirectories;
-
 use Constants::EmitConstants;
-
 use TauriConfig::EmitTauriConfig;
-
 use Lifecycle::EmitLifecycle;
-
 use EffectClaims::EmitEffectClaims;
-
 use Environment::PrewarmEnvironment;
-
 use Model::{
 	EmitEditorModel,
 	EmitTrackModel,
@@ -64,13 +57,11 @@ use Model::{
 	VerifyClaims,
 	VerifyProtocolAuthority,
 };
-
 use Registry::{
 	EmitRouteRegistration,
 	SettleExpandedRegistries,
 	SettleRegistries,
 };
-
 use Tauri::{Configure_Tauri, Ensure_Extensions_Manifest};
 
 /// Materialize `Element/Mountain/Target/frontend` before the Tauri CLI checks
@@ -78,7 +69,6 @@ use Tauri::{Configure_Tauri, Ensure_Extensions_Manifest};
 /// Cargo runs Mountain's build script, so the build driver prepares the
 /// private frontend after Sky has built `Sky/Target`.
 pub(super) fn Prepare_Frontend(Root:&Path) -> Result<(), String> {
-
 	Tauri::Prepare_Frontend(Root).map_err(|Cause| Cause.to_string())
 }
 
@@ -98,7 +88,6 @@ fn Emit_Route_Features(
 
 	Environment:&bbtree::unsync::BBTreeMap<String, String>,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	let Preset_Name =
 		Environment.get("LandPreset").cloned().unwrap_or_default();
 
@@ -107,13 +96,9 @@ fn Emit_Route_Features(
 	if Preset_Name.is_empty() {
 		for Feature in [
 			"RouteServer",
-
 			"RouteWindow",
-
 			"RouteEmbedded",
-
 			"RouteIPC",
-
 			"RouteCocoon",
 		] {
 			Directives.Cfg_Value("feature", Feature);
@@ -147,14 +132,12 @@ fn Emit_Route_Features(
 	}
 
 	if matches!(Preset.Transport.as_str(), "TauriChannel" | "TauriIPC")
-
 		&& Preset.Workbench != "Sky"
 	{
 		Directives.Cfg_Value("feature", "RouteIPC");
 	}
 
 	if matches!(Preset.ExtensionHost.as_str(), "CocoonNode" | "CocoonInProcess")
-
 	{
 		Directives.Cfg_Value("feature", "RouteCocoon");
 	}
@@ -175,7 +158,6 @@ pub(super) fn Out(
 
 	Text:&str,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	Eliminate::Emit::Write(&Generated().join(File), Text, "Mountain Build")
 		.map(|_| ())
 		.map_err(|Each| -> Box<dyn std::error::Error> {
@@ -190,7 +172,6 @@ pub(super) fn Out(
 /// Returns the failing stage's message when any emitter, directive emission or
 /// manifest check fails.
 pub fn Fn(Root:&Path, IsDev:bool) -> Result<(), String> {
-
 	let Original = std::env::current_dir().map_err(|Each| Each.to_string())?;
 
 	let Absolute = match Root.is_absolute() {
@@ -212,11 +193,9 @@ pub fn Fn(Root:&Path, IsDev:bool) -> Result<(), String> {
 
 /// The pipeline body, run from the Mountain root.
 fn Run(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
-
 	if std::env::var("CARGO_FEATURE_WATER_GENERATED").is_ok() {
 		println!(
 			"cargo:rerun-if-changed={}",
-
 			std::env::current_dir()?
 				.join("Configuration")
 				.join("Generated")
@@ -267,9 +246,7 @@ fn Run(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
 
 	Compositional::Environment::Emit_Tiers(
 		&mut Directives,
-
 		&Environment,
-
 		&Compositional::Environment::Declared_Features(std::path::Path::new(
 			"Cargo.toml",
 		)),

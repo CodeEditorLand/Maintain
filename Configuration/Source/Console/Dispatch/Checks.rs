@@ -19,7 +19,6 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	let Rows = M!(Store::Check::Read(&Path) |> Default);
 
 	println!("{} check(s)", Rows.len());
@@ -27,7 +26,6 @@ pub(crate) fn Fn(
 	for Each in Rows {
 		println!(
 			"{:<28} {:<10} {:<36} {}",
-
 			Each.ID, Each.Severity, Each.Subject, Each.Message
 		);
 	}

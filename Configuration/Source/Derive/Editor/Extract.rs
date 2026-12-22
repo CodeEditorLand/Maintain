@@ -44,7 +44,6 @@
 //! entries, and splitting them would duplicate the type rules.
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use oxc_ast::ast;
 
 use super::{
@@ -72,7 +71,6 @@ use super::{
 
 /// What one extraction run is asked for.
 pub struct Request<'a> {
-
 	/// The exact source text that was read.
 	pub Text:&'a str,
 
@@ -101,12 +99,9 @@ pub struct Request<'a> {
 /// service is absent, and when an enum has a computed member name or a
 /// non-literal initialiser.
 pub fn Fn(Request:&Request<'_>) -> Result<Projection, Vec<String>> {
-
 	let Found = Parse::Fn(
 		Request.Text,
-
 		Request.Path,
-
 		Extractor { Known:Request.Known, Type:Request.Type },
 	)?;
 
@@ -137,7 +132,6 @@ pub fn Fn(Request:&Request<'_>) -> Result<Projection, Vec<String>> {
 
 /// One parameter, collected before its default is lowered.
 struct PendingParameter<'a> {
-
 	/// The parameter name, in upstream spelling.
 	Name:String,
 
@@ -150,7 +144,6 @@ struct PendingParameter<'a> {
 
 /// One member, collected before anything is lowered.
 struct Pending<'a> {
-
 	/// The member name, in upstream spelling.
 	Name:String,
 
@@ -179,7 +172,6 @@ struct Pending<'a> {
 
 /// What one walk of the program produced.
 struct Found {
-
 	/// The selected types.
 	Module:Module,
 
@@ -189,7 +181,6 @@ struct Found {
 
 /// The selection pass.
 struct Extractor<'a> {
-
 	/// The class to project.
 	Type:&'a str,
 
@@ -198,7 +189,6 @@ struct Extractor<'a> {
 }
 
 impl Parse::Visit<Found> for Extractor<'_> {
-
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Found, Vec<String>> {
 		let mut Class:Option<&ast::Class<'_>> = None;
 
@@ -261,9 +251,7 @@ impl Parse::Visit<Found> for Extractor<'_> {
 							for Each in &Declaration.declarations {
 								let Declared = M!(Take_Some_Or(
 									Decorator(Each),
-
 									Declared,
-
 									continue
 								));
 
@@ -363,7 +351,6 @@ impl Parse::Visit<Found> for Extractor<'_> {
 							Some(ast::Expression::StringLiteral(Text)) => {
 								(
 									0,
-
 									Some(
 										M!(Text.value.as_str() |> Map(|Each| Each.to_string()) |> Default),
 									),
@@ -420,7 +407,6 @@ impl Parse::Visit<Found> for Extractor<'_> {
 				None => {
 					return Err(vec![format!(
 						"no class or enum named `{}` in the selected module",
-
 						self.Type
 					)]);
 				},
@@ -517,11 +503,8 @@ impl Parse::Visit<Found> for Extractor<'_> {
 
 						Type:TypeName(
 							Property.type_annotation.as_deref(),
-
 							self.Type,
-
 							Site::Field,
-
 							self.Known,
 						),
 					});
@@ -550,7 +533,6 @@ impl Parse::Visit<Found> for Extractor<'_> {
 
 							for Each in &Method.value.params.items {
 								match Each.accessibility.is_some()
-
 									|| Each.readonly
 								{
 									true => {},
@@ -619,11 +601,8 @@ impl Parse::Visit<Found> for Extractor<'_> {
 
 							Type:TypeName(
 								Annotated,
-
 								self.Type,
-
 								Site::Parameter,
-
 								self.Known,
 							),
 						});
@@ -644,11 +623,8 @@ impl Parse::Visit<Found> for Extractor<'_> {
 
 						Return:TypeName(
 							Function.return_type.as_deref(),
-
 							self.Type,
-
 							Site::Return,
-
 							self.Known,
 						),
 
@@ -722,7 +698,6 @@ impl Parse::Visit<Found> for Extractor<'_> {
 		for Each in &Pending {
 			Signature.insert(
 				Each.Name.clone(),
-
 				Each.Parameter.iter().map(|One| One.Type.clone()).collect(),
 			);
 		}
@@ -743,7 +718,6 @@ impl Parse::Visit<Found> for Extractor<'_> {
 
 			let (Parameter, Body, Unsupported, Return) = Attempt(
 				Definition, &Realised, &Field, self.Known, &Signature,
-
 				self.Type,
 			);
 
@@ -755,7 +729,6 @@ impl Parse::Visit<Found> for Extractor<'_> {
 				Some(Reason) => {
 					Note.push(format!(
 						"`{}` refused: {Reason}",
-
 						Definition.Name
 					));
 				},
@@ -793,7 +766,6 @@ impl Parse::Visit<Found> for Extractor<'_> {
 
 			let (Parameter, Body, Unsupported, Return) = Attempt(
 				Definition, &Realised, &Field, self.Known, &Signature,
-
 				self.Type,
 			);
 
@@ -805,7 +777,6 @@ impl Parse::Visit<Found> for Extractor<'_> {
 				Some(Reason) => {
 					Note.push(format!(
 						"`{}` refused: {Reason}",
-
 						Definition.Name
 					));
 				},
@@ -848,13 +819,10 @@ impl Parse::Visit<Found> for Extractor<'_> {
 							.iter()
 							.filter(|Each| {
 								Each.Unsupported.is_none()
-
 									&& matches!(
 										Each.Kind,
-
 										OperationKind::Instance
 									)
-
 									&& !Operations
 										.iter()
 										.any(|One| One.Name == Each.Name)
@@ -941,7 +909,6 @@ fn Attempt(
 
 	Owner:&str,
 ) -> (Vec<Parameter>, Option<Vec<Instruction>>, Option<String>, String) {
-
 	let mut Known:BBTreeMap<String, BBTreeMap<String, String>> = KnownTypes
 		.iter()
 		.map(|Each| {
@@ -1067,13 +1034,10 @@ fn Attempt(
 	let Body = M!(Take_Some_Or(Definition.Body, Body, {
 		return (
 			Parameter,
-
 			None,
-
 			Some(
 				Refusal.unwrap_or_else(|| "operation has no body".to_string()),
 			),
-
 			Definition.Return.clone(),
 		);
 	}));
@@ -1101,7 +1065,6 @@ fn Attempt(
 
 					if !matches!(
 						Declared.as_str(),
-
 						"Any" | "Unknown" | "Unsupported"
 					) {
 						return (Parameter, Some(Instructions), None, Declared);
@@ -1123,16 +1086,13 @@ fn Attempt(
 								None => {
 									(
 										Parameter,
-
 										None,
-
 										Some(format!(
 											"the member declares no result \
 											 type and its returned expression \
 											 has no type this projection can \
 											 name"
 										)),
-
 										Declared,
 									)
 								},
@@ -1145,16 +1105,13 @@ fn Attempt(
 						_ => {
 							(
 								Parameter,
-
 								None,
-
 								Some(format!(
 									"the member declares no result type and \
 									 its body returns {} expressions: the \
 									 vocabulary will not invent a union",
 									Returned.len()
 								)),
-
 								Declared,
 							)
 						},
@@ -1164,11 +1121,8 @@ fn Attempt(
 				Err(Why) => {
 					(
 						Parameter,
-
 						None,
-
 						Some(Why.Reason),
-
 						Definition.Return.clone(),
 					)
 				},
@@ -1183,7 +1137,6 @@ fn Attempt(
 /// never sees the body, and a parameter that is never written must not be
 /// declared mutable - a warning the source does not earn.
 fn Mutated(Instructions:&[Instruction], Into:&mut BBTreeSet<String>) {
-
 	for Each in Instructions {
 		match Each {
 			Instruction::Assign { Name, .. } => {
@@ -1218,7 +1171,6 @@ fn Mutated(Instructions:&[Instruction], Into:&mut BBTreeSet<String>) {
 /// Used only to infer a result type the source did not state: one return states
 /// the type, and more than one is a union the vocabulary will not invent.
 fn Inferred(Instructions:&[Instruction], Into:&mut Vec<Expression>) {
-
 	for Each in Instructions {
 		match Each {
 			Instruction::Return { Value } => Into.push(Value.clone()),
@@ -1238,18 +1190,14 @@ fn Inferred(Instructions:&[Instruction], Into:&mut Vec<Expression>) {
 
 /// Whether one lowered expression reads the receiver.
 fn ContainsThis(Value:&Expression) -> bool {
-
 	match Value {
 		Expression::This => true,
 
 		Expression::Member { Target, .. } => ContainsThis(Target),
 
 		Expression::Arithmetic { Left, Right, .. }
-
 		| Expression::Compare { Left, Right, .. }
-
 		| Expression::Logic { Left, Right, .. }
-
 		| Expression::Concat { Left, Right } => {
 			ContainsThis(Left) || ContainsThis(Right)
 		},
@@ -1259,20 +1207,15 @@ fn ContainsThis(Value:&Expression) -> bool {
 		},
 
 		Expression::Local { .. }
-
 		| Expression::Boolean { .. }
-
 		| Expression::Number { .. }
-
 		| Expression::Null
 		| Expression::Text { .. } => false,
 
 		Expression::Int32Coerce { Value } => ContainsThis(Value),
 
 		Expression::Not { Value }
-
 		| Expression::IsNone { Value }
-
 		| Expression::Some { Value } => ContainsThis(Value),
 
 		Expression::Narrowed { Value, .. } => ContainsThis(Value),
@@ -1288,18 +1231,14 @@ fn ContainsThis(Value:&Expression) -> bool {
 		Expression::Lambda { Body, .. } => ContainsThis(Body),
 
 		Expression::Call { Argument, .. }
-
 		| Expression::Method { Argument, .. }
-
 		| Expression::Intrinsic { Argument, .. }
-
 		| Expression::Construct { Argument, .. } => Argument.iter().any(ContainsThis),
 	}
 }
 
 /// One named import from another module.
 pub struct Import {
-
 	/// The specifier as written, e.g. `./position`.
 	pub From:String,
 
@@ -1319,7 +1258,6 @@ pub struct Import {
 /// Returns `Err` when `Text` does not parse, as reported by
 /// `Editor::Parse::Fn`.
 pub fn Import(Text:&str, Path:&str) -> Result<Vec<Import>, Vec<String>> {
-
 	Parse::Fn(Text, Path, Imports)
 }
 
@@ -1327,7 +1265,6 @@ pub fn Import(Text:&str, Path:&str) -> Result<Vec<Import>, Vec<String>> {
 struct Imports;
 
 impl Parse::Visit<Vec<Import>> for Imports {
-
 	fn Fn(
 		&self,
 
@@ -1396,19 +1333,16 @@ impl Parse::Visit<Vec<Import>> for Imports {
 /// Returns `Err` when `Text` does not parse, as reported by
 /// `Editor::Parse::Fn`.
 pub fn Has(Text:&str, Path:&str, Type:&str) -> Result<bool, Vec<String>> {
-
 	Parse::Fn(Text, Path, Probe { Type })
 }
 
 /// The declaration probe.
 struct Probe<'a> {
-
 	/// The class name to look for.
 	Type:&'a str,
 }
 
 impl Parse::Visit<bool> for Probe<'_> {
-
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<bool, Vec<String>> {
 		for Each in &Program.body {
 			match &(match &(match Each {
@@ -1438,7 +1372,6 @@ impl Parse::Visit<bool> for Probe<'_> {
 
 /// One byte range, in the projection's own spelling.
 fn SpanOf(Each:oxc_span::Span) -> Span {
-
 	Span { End:Each.end, Start:Each.start }
 }
 
@@ -1453,7 +1386,6 @@ fn SpanOf(Each:oxc_span::Span) -> Span {
 /// Anything that is not that exact shape returns nothing rather than a partial
 /// service: a binding that merely mentions `createDecorator` is not one.
 fn Decorator(Each:&ast::VariableDeclarator<'_>) -> Option<Service> {
-
 	let Name = match &Each.id {
 		ast::BindingPattern::BindingIdentifier(Identifier) => {
 			Identifier.name.as_str().to_string()
@@ -1470,7 +1402,6 @@ fn Decorator(Each:&ast::VariableDeclarator<'_>) -> Option<Service> {
 
 	match &Call.callee {
 		ast::Expression::Identifier(Identifier)
-
 			if Identifier.name.as_str() == "createDecorator" => {},
 
 		_ => return None,
@@ -1478,7 +1409,6 @@ fn Decorator(Each:&ast::VariableDeclarator<'_>) -> Option<Service> {
 
 	let Contract =
 		match Call.type_arguments.as_ref().and_then(|Each| Each.params.first())
-
 		{
 			Some(ast::TSType::TSTypeReference(Reference)) => {
 				match &Reference.type_name {
@@ -1513,13 +1443,10 @@ fn Decorator(Each:&ast::VariableDeclarator<'_>) -> Option<Service> {
 /// one owned struct. The rule holds for a dependency's interface too: `Range`
 /// declares `IPosition` parameters without owning the type.
 fn Collapse(Name:&str, Selected:&str, Known:&[Type]) -> String {
-
 	let Bare = Name.strip_prefix('I').unwrap_or(Name);
 
 	match (Bare == Selected || Known.iter().any(|Each| Each.Name == Bare))
-
 		&& Bare.len() < Name.len()
-
 	{
 		true => Bare.to_string(),
 
@@ -1532,7 +1459,6 @@ fn Collapse(Name:&str, Selected:&str, Known:&[Type]) -> String {
 /// Any other union - two records, a string literal set, an intersection - is
 /// outside the vocabulary and refuses rather than becoming a guess.
 fn Union_(Union:&ast::TSUnionType<'_>, Selected:&str, Known:&[Type]) -> String {
-
 	let mut Inner:Option<&ast::TSType<'_>> = None;
 
 	let mut Absent = false;
@@ -1540,7 +1466,6 @@ fn Union_(Union:&ast::TSUnionType<'_>, Selected:&str, Known:&[Type]) -> String {
 	for Each in Union.types.iter() {
 		match Each {
 			ast::TSType::TSNullKeyword(_)
-
 			| ast::TSType::TSUndefinedKeyword(_) => Absent = true,
 
 			Other => {
@@ -1577,7 +1502,6 @@ fn Union_(Union:&ast::TSUnionType<'_>, Selected:&str, Known:&[Type]) -> String {
 /// Where a projected type sits, which is what decides its numeric domain.
 #[derive(Clone, Copy)]
 enum Site {
-
 	/// A stored field.
 	Field,
 
@@ -1598,7 +1522,6 @@ fn TypeName(
 
 	Known:&[Type],
 ) -> String {
-
 	let Annotated = M!(Take_Some_Or(Annotated, Each, return "Any".to_string()));
 
 	TypeOf(&Annotated.type_annotation, Selected, Site, Known)
@@ -1618,7 +1541,6 @@ fn TypeOf(
 
 	Known:&[Type],
 ) -> String {
-
 	match Annotated {
 		ast::TSType::TSNumberKeyword(_) => {
 			match Site {
@@ -1646,7 +1568,6 @@ fn TypeOf(
 		ast::TSType::TSArrayType(Array) => {
 			format!(
 				"Vec<{}>",
-
 				TypeOf(&Array.element_type, Selected, Site, Known)
 			)
 		},
@@ -1664,11 +1585,8 @@ fn TypeOf(
 				.map(|Each| {
 					TypeName(
 						Each.type_annotation.as_deref(),
-
 						Selected,
-
 						Site::Parameter,
-
 						Known,
 					)
 				})
@@ -1676,16 +1594,11 @@ fn TypeOf(
 
 			format!(
 				"Fn~{}~{}",
-
 				Argument.join(","),
-
 				TypeOf(
 					&Function.return_type.type_annotation,
-
 					Selected,
-
 					Site::Return,
-
 					Known,
 				)
 			)
@@ -1717,7 +1630,6 @@ fn TypeOf(
 
 /// Hex SHA-256 of the exact bytes that were parsed.
 fn Fingerprint(Text:&str) -> String {
-
 	use sha2::{Digest, Sha256};
 
 	Hosted::Hex::Fn(&Sha256::digest(Text.as_bytes()))

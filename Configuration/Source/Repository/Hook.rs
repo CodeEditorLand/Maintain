@@ -39,7 +39,6 @@ const Tracked:&str = ".githooks";
 /// Returns `Enum::Git` when the repository cannot be opened, its config
 /// cannot be read, or `core.hooksPath` cannot be set.
 pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
-
 	if Vendored::Fn(&Target.Path) {
 		return Ok("vendored tree, left alone".to_string());
 	}
@@ -66,11 +65,8 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 
 	Ok(format!(
 		"set {}={}, {} hooks marked executable",
-
 		Key,
-
 		Tracked,
-
 		Mark::Fn(&Folder)
 	))
 }

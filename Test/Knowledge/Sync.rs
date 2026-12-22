@@ -329,20 +329,13 @@ fn Sky_Enum_Emits() {
 	let Emits = SkyChannel::Extract::Rust(
 		concat!(
 			"fn f() {\n",
-
 			"	handle.emit(SkyEvent::Enum::DocumentsOpen.AsStr(), payload);\n",
-
 			"	LogSkyEmit(&handle, SkyEvent::Enum::DocumentsOpen.AsStr(), payload);\n",
-
 			"	let Event_Name = SkyEvent::Enum::TreeViewCreate.AsStr().to_string();\n",
-
 			"	handle.emit(Event_Name, payload);\n",
-
 			"}\n",
 		),
-
 		"Fixture.rs",
-
 		&Events,
 	)
 	.expect("the fixture parses");
@@ -351,12 +344,9 @@ fn Sky_Enum_Emits() {
 
 	assert_eq!(
 		Names,
-
 		vec![
 			"sky://documents/open",
-
 			"sky://documents/open",
-
 			"sky://treeview/create"
 		]
 	);
@@ -378,9 +368,7 @@ fn Sky_Enum_Emits() {
 
 	assert!(
 		Found.iter().any(|Each| Each.Name == "sky://documents/open"),
-
 		"the document open emit is read through the event table (got {} emits)",
-
 		Found.len()
 	);
 }
@@ -388,7 +376,6 @@ fn Sky_Enum_Emits() {
 /// The Rust emit reader finds a `sky://` call site in the pinned dispatch file.
 #[test]
 fn Sky_Emits() {
-
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
 	let Dispatch = std::fs::read_to_string(Root.join(
@@ -401,9 +388,7 @@ fn Sky_Emits() {
 
 	assert!(
 		Emits.iter().any(|Each| Each.Name == "sky://storage/changed"),
-
 		"the storage change emit is read from its call site (got {} emits)",
-
 		Emits.len()
 	);
 }
@@ -412,7 +397,6 @@ fn Sky_Emits() {
 /// validate against the channel registry and the Mountain emit set.
 #[test]
 fn Channel_Event_Bridge() {
-
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
 	let LandRoot =
@@ -421,9 +405,11 @@ fn Channel_Event_Bridge() {
 	let Output = LibraryMaintain::Codegen::Sync::SkyChannel::Fn(LandRoot)
 		.expect("the sky channels render");
 
-	let Rows =
-		LibraryMaintain::Codegen::Sync::ChannelEvent::Rows(LandRoot, &Output.Channels)
-			.expect("the channel-event rows derive");
+	let Rows = LibraryMaintain::Codegen::Sync::ChannelEvent::Rows(
+		LandRoot,
+		&Output.Channels,
+	)
+	.expect("the channel-event rows derive");
 
 	let Row = |Channel:&str, Event:&str| {
 		Rows.iter()
@@ -433,33 +419,25 @@ fn Channel_Event_Bridge() {
 
 	assert_eq!(
 		Row("configuration", "onDidChangeConfiguration").Wire,
-
 		"sky://configuration/changed",
-
 		"configuration event resolves through the SkyEvent table"
 	);
 
 	assert_eq!(
 		Row("localPty", "onProcessReady").Wire,
-
 		"sky://terminal/create",
-
 		"localPty ready row resolves to the terminal create wire"
 	);
 
 	assert_eq!(
 		Row("workspaces", "onDidChangeWorkspaceFolders").Wire,
-
 		"sky://workspaces/changed",
-
 		"workspaces event resolves through the SkyEvent table"
 	);
 
 	assert_eq!(
 		Row("localPty", "onProcessData").Variant,
-
 		"TerminalData",
-
 		"the authored variant binding is carried on the derived row"
 	);
 }

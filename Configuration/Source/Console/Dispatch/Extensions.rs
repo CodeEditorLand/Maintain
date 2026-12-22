@@ -19,17 +19,12 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	for Each in Store::ExtensionPoint::Read(&Path)? {
 		println!(
 			"{} owner={} module={}:{}",
-
 			Each.ID,
-
 			Each.Owner,
-
 			Each.Module,
-
 			Each.Line.unwrap_or(0)
 		);
 	}

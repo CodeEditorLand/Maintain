@@ -25,11 +25,9 @@
 use std::path::Path;
 
 use Tabular::Table;
-
 use Identity::Profile;
 
 use super::{Database, ReadOnly, Record, Scope};
-
 use crate::Runtime::Error::{Enum, Result::Type};
 
 /// Write one receipt into the Export database.
@@ -41,7 +39,6 @@ use crate::Runtime::Error::{Enum, Result::Type};
 /// Returns `Enum::Refused` when the receipt or metadata cannot be serialised,
 /// and propagates database open, read and write errors.
 pub fn Fn(LandRoot:&Path, Value:&Record::Receipt::Type) -> Type<bool> {
-
 	let Directory = LandRoot.join("Target/Knowledge/Export");
 
 	let Export = Directory.join("IPC.redb");
@@ -100,7 +97,6 @@ pub fn Fn(LandRoot:&Path, Value:&Record::Receipt::Type) -> Type<bool> {
 
 /// Write the metadata and the receipt into one database.
 fn Write(Export:&Path, Key:&str, Bytes:&[u8], MetadataBytes:&[u8]) -> Type<()> {
-
 	match Export.parent() {
 		Some(Directory) => {
 			std::fs::create_dir_all(Directory).map_err(Enum::IO)?;
@@ -111,7 +107,6 @@ fn Write(Export:&Path, Key:&str, Bytes:&[u8], MetadataBytes:&[u8]) -> Type<()> {
 
 	Database::Type::Fn(Export)?.Publish(&[
 		(Table::Metadata, Table::MetadataKey, MetadataBytes),
-
 		(Table::Receipt, Key, Bytes),
 	])?;
 

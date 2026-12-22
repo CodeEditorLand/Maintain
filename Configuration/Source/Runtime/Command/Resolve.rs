@@ -30,18 +30,13 @@ use std::path::{Path as Std_Path, PathBuf};
 
 /// The full path of `Program` when it is a bare name found on `PATH`.
 pub fn Path(Program:&str) -> Option<PathBuf> {
-
 	let Name = Std_Path::new(Program);
 
 	if Program.is_empty()
-
 		|| Name.is_absolute()
-
 		|| Name.components().count() > 1
 		|| Program.contains('/')
-
 		|| Program.contains('\\')
-
 	{
 		return None;
 	}
@@ -59,8 +54,8 @@ pub fn Path(Program:&str) -> Option<PathBuf> {
 			// Lower-case the suffix so the resolved path spells `.cmd`/`.bat`
 			// the way the std batch-file launcher recognises it, even when
 			// `PATHEXT` is upper-case; Windows lookups are case-insensitive.
-			let Candidate =
-				Directory.join(format!("{Program}{}", Suffix.to_ascii_lowercase()));
+			let Candidate = Directory
+				.join(format!("{Program}{}", Suffix.to_ascii_lowercase()));
 
 			if Candidate.is_file() {
 				return Some(Candidate);
@@ -73,7 +68,6 @@ pub fn Path(Program:&str) -> Option<PathBuf> {
 
 /// The resolved spelling a child should run, or `Program` unchanged.
 pub fn Fn(Program:&str) -> String {
-
 	match Path(Program) {
 		Some(Path) => Path.to_string_lossy().into_owned(),
 
@@ -83,7 +77,6 @@ pub fn Fn(Program:&str) -> String {
 
 /// The suffixes tried after a bare name, in lookup order.
 fn Suffixes(Program:&str) -> Vec<String> {
-
 	if Std_Path::new(Program).extension().is_some() {
 		return vec![String::new()];
 	}

@@ -30,7 +30,6 @@ use std::{fs, path::Path};
 /// The counts for one tree walk.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Report {
-
 	/// Number of `.rs` files read.
 	pub Files:usize,
 
@@ -78,7 +77,6 @@ pub struct Report {
 /// Returns `Err` when a group or crate directory cannot be read, or when the
 /// census of a crate fails.
 pub fn By_Crate(Root:&Path) -> Result<Vec<(String, Report)>, String> {
-
 	let mut Out:Vec<(String, Report)> = Vec::new();
 
 	for Group in ["Element", "Substrate"] {
@@ -103,7 +101,6 @@ pub fn By_Crate(Root:&Path) -> Result<Vec<(String, Report)>, String> {
 
 			Out.push((
 				format!("{Group}/{}", Entry.file_name().to_string_lossy()),
-
 				Fn(&Path)?,
 			));
 		}
@@ -121,10 +118,8 @@ pub fn By_Crate(Root:&Path) -> Result<Vec<(String, Report)>, String> {
 /// Returns `Err` when `Root` does not exist or a directory below it cannot
 /// be read.
 pub fn Fn(Root:&Path) -> Result<Report, String> {
-
 	M!(Guard(
 		Root.exists(),
-
 		format!("census root `{}` does not exist", Root.display())
 	));
 
@@ -137,7 +132,6 @@ pub fn Fn(Root:&Path) -> Result<Report, String> {
 
 /// Accumulate the counts for one directory tree into `Out`.
 fn Walk(Directory:&Path, Out:&mut Report) -> Result<(), String> {
-
 	let Entries = fs::read_dir(Directory).map_err(|Why| {
 		format!("cannot read `{}`: {Why}", Directory.display())
 	})?;
@@ -176,9 +170,7 @@ fn Walk(Directory:&Path, Out:&mut Report) -> Result<(), String> {
 		let Where = Spatial::Path::Slash(&Path.to_string_lossy());
 
 		if Where.ends_with("/Configuration/Build.rs")
-
 			|| Where.contains("/Configuration/Build/")
-
 		{
 			Out.Build_Script_Lines += Text.lines().count();
 		}

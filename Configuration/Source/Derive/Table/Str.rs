@@ -14,7 +14,6 @@
 
 /// The string a literal expression holds, when it is one.
 pub fn Fn(Expression:&syn::Expr) -> Option<String> {
-
 	match Expression {
 		syn::Expr::Lit(Value) => {
 			match &Value.lit {

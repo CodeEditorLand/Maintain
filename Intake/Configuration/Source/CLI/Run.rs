@@ -25,7 +25,6 @@ use crate::CLI::Verb::Enum;
 ///
 /// Returns the cause when the verb is absent or the answer fails.
 pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
-
 	match Verb {
 		Some(Enum::Known) => {
 			for Each in crate::Feature::Known() {
@@ -50,10 +49,8 @@ pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 
 			println!(
 				"{}",
-
 				crate::Feature::Manifest(
 					&Required,
-
 					&Path.display().to_string()
 				)?
 			);

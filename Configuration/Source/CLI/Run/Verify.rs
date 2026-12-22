@@ -13,7 +13,6 @@ use crate::Runtime::Error::Result::Type;
 
 /// Compare two trees byte for byte: the replay gate.
 pub fn Fn(A:Option<String>, B:Option<String>) -> Type<()> {
-
 	let A = A.ok_or_else(|| {
 		crate::Runtime::Error::Enum::Refused(String::from(
 			"Verify needs --A <tree>",
@@ -40,9 +39,7 @@ pub fn Fn(A:Option<String>, B:Option<String>) -> Type<()> {
 
 	println!(
 		"diverged: {} of {} file(s)",
-
 		Report.Divergences.len(),
-
 		Report.Compared
 	);
 
@@ -57,7 +54,6 @@ pub fn Fn(A:Option<String>, B:Option<String>) -> Type<()> {
 	// A gate that reports a divergence must fail, or it is a log line.
 	Err(crate::Runtime::Error::Enum::Refused(format!(
 		"replay diverged: {} file(s)",
-
 		Report.Divergences.len()
 	)))
 }

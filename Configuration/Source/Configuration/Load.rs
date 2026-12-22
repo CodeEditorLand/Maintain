@@ -62,14 +62,12 @@ pub mod Workspace {
 /// Returns `Err` when `ConfigPath` does not exist, cannot be read, or its
 /// contents are not valid JSON5.
 pub fn Fn(ConfigPath:&Path) -> Result<crate::Configuration::Struct, String> {
-
 	match ConfigPath.exists() {
 		true => {},
 
 		false => {
 			return Err(format!(
 				"Configuration file not found: {}",
-
 				ConfigPath.display()
 			));
 		},
@@ -92,11 +90,8 @@ mod Tests {
 
 	/// Write one fixture file below a process-scoped temporary directory.
 	fn Fixture(Name:&str, Text:&str) -> std::path::PathBuf {
-		let Dir = std::env::temp_dir().join(format!(
-			"land-config-load-{Name}-{}",
-
-			std::process::id()
-		));
+		let Dir = std::env::temp_dir()
+			.join(format!("land-config-load-{Name}-{}", std::process::id()));
 
 		let _ = std::fs::remove_dir_all(&Dir);
 
@@ -114,7 +109,6 @@ mod Tests {
 	fn test_load_config() {
 		let Path = Fixture(
 			"valid",
-
 			"// Land configuration\n{ \"version\": \"1\", \"profiles\": {}, }\n",
 		);
 
@@ -130,11 +124,8 @@ mod Tests {
 	/// A missing file is refused by name.
 	#[test]
 	fn test_load_config_refuses_missing_file() {
-		let Path = std::env::temp_dir().join(format!(
-			"land-config-missing-{}.json",
-
-			std::process::id()
-		));
+		let Path = std::env::temp_dir()
+			.join(format!("land-config-missing-{}.json", std::process::id()));
 
 		let _ = std::fs::remove_file(&Path);
 
@@ -158,11 +149,8 @@ mod Tests {
 	/// `Workspace::Fn` reads `.vscode/land-config.json` below the root.
 	#[test]
 	fn test_load_config_workspace() {
-		let Dir = std::env::temp_dir().join(format!(
-			"land-config-workspace-{}",
-
-			std::process::id()
-		));
+		let Dir = std::env::temp_dir()
+			.join(format!("land-config-workspace-{}", std::process::id()));
 
 		let _ = std::fs::remove_dir_all(&Dir);
 
@@ -172,7 +160,6 @@ mod Tests {
 
 		std::fs::write(
 			Vscode.join("land-config.json"),
-
 			"{ \"version\": \"2\", \"profiles\": {} }\n",
 		)
 		.expect("write workspace config");

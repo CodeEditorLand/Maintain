@@ -13,7 +13,6 @@ use crate::Runtime::{Error::Result::Type, Root};
 
 /// Build Sky and publish its Pages artefact: ask, poll, build, publish.
 pub fn Fn(Variant:String, Store:Option<String>) -> Type<()> {
-
 	let LandRoot = Root::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
@@ -22,9 +21,7 @@ pub fn Fn(Variant:String, Store:Option<String>) -> Type<()> {
 
 	let Summary = crate::Knowledge::Pages::Fn(
 		&LandRoot,
-
 		std::path::Path::new(&Store),
-
 		&Variant,
 	)
 	.map_err(crate::Runtime::Error::Enum::Knowledge)?;

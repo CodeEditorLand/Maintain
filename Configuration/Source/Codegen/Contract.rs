@@ -84,11 +84,8 @@ pub mod TypeScript {
 			 {Wire:?},\n	AwaitResult: {AwaitResult},\n	PropagateFailure: \
 			 true,\n}} as const;\n",
 			Identity = Record.Identity,
-
 			Channel = Channel,
-
 			Method = Method,
-
 			Wire = format!("{WirePrefix}:{Method}"),
 		))
 	}
@@ -124,7 +121,6 @@ pub mod TypeScript {
 use std::path::{Path, PathBuf};
 
 use Tabular::Table;
-
 use ::Identity::{Digest, Profile};
 
 use crate::{
@@ -156,7 +152,6 @@ const Consumers:[&str; 1] = ["Element/Wind/Source/Service/Generated"];
 /// Returns `Enum::IO` when the pinned client cannot be read or a write fails,
 /// and `Enum::Refused` when extraction, identity or serialisation fails.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
-
 	let File = LandRoot.join(Source);
 
 	let Text = std::fs::read_to_string(&File).map_err(Enum::IO)?;
@@ -237,13 +232,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 				"contract\tDryRun\t{}\t{}\t{} bytes\t{} projection \
 				 bytes\tchanged={}",
 				Record.Identity,
-
 				Key,
-
 				Bytes.len(),
-
 				Projection.len(),
-
 				Changed
 			);
 
@@ -267,7 +258,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 			// named tables first.
 			Database::Type::Fn(&Plan)?.Publish(&[
 				(Table::Metadata, Table::MetadataKey, MetadataBytes.as_slice()),
-
 				(Table::Operation, Key.as_str(), Bytes.as_slice()),
 			])?;
 
@@ -278,13 +268,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 			println!(
 				"contract	{}	{}	{} bytes	{} projection bytes",
-
 				Record.Identity,
-
 				Key,
-
 				Bytes.len(),
-
 				Projection.len()
 			);
 
@@ -298,7 +284,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 /// Every path the projection is written to: the evidence copy and the
 /// consumer copy.
 fn Places(LandRoot:&Path, Directory:&Path) -> Vec<PathBuf> {
-
 	let mut Places:Vec<PathBuf> = vec![Directory.join("IPCStat.ts")];
 
 	for Each in Consumers {
@@ -318,10 +303,8 @@ fn Evidence(
 
 	Status:&str,
 ) -> Type<()> {
-
 	Export::Fn(
 		LandRoot,
-
 		&Record::Receipt::Type {
 			Artifact:"Target/Knowledge/Plan/IPCStat.ts".to_string(),
 

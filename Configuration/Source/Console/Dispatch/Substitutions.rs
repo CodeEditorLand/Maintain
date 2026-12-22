@@ -21,16 +21,13 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	let Filter = Words.get(1).cloned();
 
 	for Each in Store::Substitution::Read(&Path)? {
 		match &Filter {
 			Some(Filter) => {
 				if !Each.Boundary.contains(&Filter[..])
-
 					&& !Each.ID.contains(&Filter[..])
-
 				{
 					continue;
 				}
@@ -43,15 +40,10 @@ pub(crate) fn Fn(
 			"{} boundary={} contract={} impl={} verification={} \
 			 retired={}",
 			Each.ID,
-
 			Each.Boundary,
-
 			Each.Contract,
-
 			Each.Impl,
-
 			Each.Verification,
-
 			Each.Retired
 		);
 	}

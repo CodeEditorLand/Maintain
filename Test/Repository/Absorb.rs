@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `LibraryMaintain::Repository::Absorb::Fn(<At>, false) -> Result<String, Error>`:
-//!   over a parent with one initialised submodule whose `.git` is a real
-//!   directory, reports `absorbed 1`, moves the store to `.git/modules/Sub`,
-//!   leaves a `gitdir:` pointer in `Sub/.git` and writes `core.worktree`, so
-//!   the reopened store resolves to the moved store with `Sub` as its work
-//!   tree.
+//! - `LibraryMaintain::Repository::Absorb::Fn(<At>, false) -> Result<String,
+//!   Error>`: over a parent with one initialised submodule whose `.git` is a
+//!   real directory, reports `absorbed 1`, moves the store to
+//!   `.git/modules/Sub`, leaves a `gitdir:` pointer in `Sub/.git` and writes
+//!   `core.worktree`, so the reopened store resolves to the moved store with
+//!   `Sub` as its work tree.
 //! - `MUST` report `absorbed 0` and `1 already` on a second run once `.git` is
 //!   a pointer file (mechanism: the report assertions).
 //! - Refuses a wrong relative pointer or a missing `core.worktree`: the
@@ -207,8 +207,8 @@ fn moves_the_store_and_leaves_a_working_pointer() {
 
 	let Target = LibraryMaintain::Repository::Open::Fn(&At).expect("open");
 
-	let Report =
-		LibraryMaintain::Repository::Absorb::Fn(&Target, false).expect("absorb");
+	let Report = LibraryMaintain::Repository::Absorb::Fn(&Target, false)
+		.expect("absorb");
 
 	assert!(Report.contains("absorbed 1"), "{}", Report);
 
@@ -232,8 +232,8 @@ fn moves_the_store_and_leaves_a_working_pointer() {
 		"the moved store knows its work tree"
 	);
 
-	let Again =
-		LibraryMaintain::Repository::Absorb::Fn(&Target, false).expect("absorb again");
+	let Again = LibraryMaintain::Repository::Absorb::Fn(&Target, false)
+		.expect("absorb again");
 
 	assert!(Again.contains("absorbed 0"), "{}", Again);
 

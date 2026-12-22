@@ -37,30 +37,20 @@ use crate::Runtime::{
 /// The forbidden names, and whether the match folds case.
 const Patterns:[(&str, bool); 6] = [
 	("posthog", true),
-
 	("phc_", false),
-
 	("i.posthog.com", false),
-
 	("/v1/traces", false),
-
 	("/capture/", false),
-
 	("land:", false),
 ];
 
 /// The binaries a release build emits, by name and path.
 const Binaries:[(&str, &str); 6] = [
 	("Mountain", "Element/Mountain/Target/release/Mountain"),
-
 	("Air", "Element/Air/Target/release/Air"),
-
 	("Rest", "Element/Rest/Target/release/Rest"),
-
 	("Grove", "Element/Grove/Target/release/Grove"),
-
 	("SideCar", "Element/SideCar/Target/release/SideCar"),
-
 	("Download", "Element/SideCar/Target/release/Download"),
 ];
 
@@ -71,7 +61,6 @@ const Binaries:[(&str, &str); 6] = [
 /// Returns `Enum::IO` when a chosen file cannot be read, and `Enum::Refused`
 /// when any scanned output contains a forbidden name.
 pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> Type<()> {
-
 	let Chosen:Vec<String> = match Targets.is_empty() {
 		true => {
 			["mountain", "cocoon", "sky", "worker"]
@@ -100,7 +89,6 @@ pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> Type<()> {
 					// stem so the same row scans every host.
 					let At = LandRoot.join(format!(
 						"{Relative}{}",
-
 						std::env::consts::EXE_SUFFIX
 					));
 
@@ -116,9 +104,7 @@ pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> Type<()> {
 
 									println!(
 										"  fail\t{}\t{} symbols",
-
 										Name,
-
 										Hits.len()
 									);
 
@@ -132,9 +118,7 @@ pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> Type<()> {
 						None => {
 							println!(
 								"  skip\t{}\tnot built\t{}",
-
 								Name,
-
 								At.display()
 							);
 						},
@@ -145,9 +129,7 @@ pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> Type<()> {
 			"sky" | "Sky" => {
 				let (Each, Fail) = Bundle(
 					"Sky",
-
 					&LandRoot.join("Element/Sky/Target/Static"),
-
 					DryRun,
 				)?;
 
@@ -159,9 +141,7 @@ pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> Type<()> {
 			"worker" | "Worker" => {
 				let (Each, Fail) = Bundle(
 					"Worker",
-
 					&LandRoot.join("Element/Worker/Target"),
-
 					DryRun,
 				)?;
 
@@ -182,7 +162,6 @@ pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> Type<()> {
 		_ => {
 			Err(Enum::Refused(format!(
 				"{} output(s) contain forbidden telemetry",
-
 				Failed
 			)))
 		},
@@ -191,7 +170,6 @@ pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> Type<()> {
 
 /// Scan one binary, or report that it was not built.
 fn Probe(At:&Path, DryRun:bool) -> Type<Option<Vec<String>>> {
-
 	if !At.is_file() {
 		return Ok(None);
 	}
@@ -209,7 +187,6 @@ fn Probe(At:&Path, DryRun:bool) -> Type<Option<Vec<String>>> {
 
 /// Scan every JavaScript file of one bundle, and report one result.
 fn Bundle(Name:&str, Directory:&Path, DryRun:bool) -> Type<(usize, usize)> {
-
 	if !Directory.is_dir() {
 		println!("  skip\t{}\tnot built\t{}", Name, Directory.display());
 
@@ -224,17 +201,14 @@ fn Bundle(Name:&str, Directory:&Path, DryRun:bool) -> Type<(usize, usize)> {
 
 	let Found = crate::Runtime::Walk::Fn(
 		Directory,
-
 		// The two trees are pruned at the directory rather than filtered by
 		// path after every entry has already been paid for.
 		|Entry:&Entry| {
 			Entry.Name != "node_modules" && Entry.Name != "Documentation"
 		},
-
 		|Entry:&Entry| {
 			Entry.File
 				&& (Entry.Path).extension().and_then(|Each| Each.to_str())
-
 					== Some("js")
 		},
 	);
@@ -288,7 +262,6 @@ fn Bundle(Name:&str, Directory:&Path, DryRun:bool) -> Type<(usize, usize)> {
 
 /// The forbidden names one byte sequence contains.
 fn Hits(Bytes:&[u8]) -> Vec<String> {
-
 	let Text = String::from_utf8_lossy(Bytes);
 
 	let Folded = Text.to_lowercase();
@@ -314,7 +287,6 @@ fn Hits(Bytes:&[u8]) -> Vec<String> {
 
 /// The first three lines of `At` that carry a forbidden name.
 fn Lines(At:&Path) -> Vec<String> {
-
 	let Text = match fs::read_to_string(At) {
 		Ok(Text) => Text,
 

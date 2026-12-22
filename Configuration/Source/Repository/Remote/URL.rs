@@ -13,6 +13,5 @@
 
 /// The URL a named remote carries, if readable.
 pub fn Fn(Handle:&git2::Repository, Name:&str) -> Option<String> {
-
 	Handle.find_remote(Name).ok()?.url().ok().map(str::to_string)
 }

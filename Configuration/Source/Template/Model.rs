@@ -18,7 +18,6 @@
 /// The values one Element's template is fed.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// The Element directory name, e.g. `Air`.
 	pub Element:String,
 

@@ -46,10 +46,8 @@ use crate::Runtime::{
 /// strip or sign step cannot touch the filesystem, and `Enum::Command` when
 /// `xattr` or `codesign` exits non-zero.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
-
 	M!(Guard(
 		cfg!(target_os = "macos"),
-
 		Enum::Refused("signing is a macOS-only operation".to_string())
 	));
 
@@ -61,10 +59,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 	M!(Guard(
 		Entitlements.is_file(),
-
 		Enum::Refused(format!(
 			"Entitlements.plist not found at {}",
-
 			Entitlements.display()
 		))
 	));
@@ -77,9 +73,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		Err(Cause) => {
 			return Err(Enum::Refused(format!(
 				"{} failed to parse: {}",
-
 				Entitlements.display(),
-
 				Cause
 			)));
 		},
@@ -142,7 +136,6 @@ fn Desktop(
 
 	DryRun:bool,
 ) -> Type<()> {
-
 	let At = PathBuf::from(M!(std::env::var("HOME") |> Default))
 		.join("Desktop")
 		.join(AppName);
@@ -178,14 +171,10 @@ fn Desktop(
 
 /// The `xattr -cr` step the shell ran before signing.
 fn Strip(LandRoot:&Path, App:&Path, DryRun:bool) -> Type<()> {
-
 	Run(
 		LandRoot,
-
 		"xattr",
-
 		&["-cr".to_string(), App.display().to_string()],
-
 		DryRun,
 	)
 }
@@ -200,28 +189,18 @@ fn Sign(
 
 	DryRun:bool,
 ) -> Type<()> {
-
 	Run(
 		LandRoot,
-
 		"codesign",
-
 		&[
 			"--force".to_string(),
-
 			"--deep".to_string(),
-
 			"--sign".to_string(),
-
 			"-".to_string(),
-
 			"--entitlements".to_string(),
-
 			Entitlements.display().to_string(),
-
 			App.display().to_string(),
 		],
-
 		DryRun,
 	)
 }
@@ -229,7 +208,6 @@ fn Sign(
 /// Find the first entry with an `app` extension directly inside one bundle
 /// directory.
 fn Find(Bundle:&Path) -> Type<Option<PathBuf>> {
-
 	let Entries = Compositional::Recover! {
 		Result: fs::read_dir(Bundle),
 
@@ -255,7 +233,6 @@ fn Find(Bundle:&Path) -> Type<Option<PathBuf>> {
 
 /// Copy one file, creating its parent directory.
 fn Copy(From:&Path, To:&Path, DryRun:bool) -> Type<()> {
-
 	println!("sign\tcopy\t{} -> {}", From.display(), To.display());
 
 	match DryRun {
@@ -277,7 +254,6 @@ fn Copy(From:&Path, To:&Path, DryRun:bool) -> Type<()> {
 
 /// Copy one tree, creating every parent directory.
 fn CopyTree(From:&Path, To:&Path, DryRun:bool) -> Type<()> {
-
 	println!("sign\tcopy\t{} -> {}", From.display(), To.display());
 
 	match DryRun {
@@ -289,7 +265,6 @@ fn CopyTree(From:&Path, To:&Path, DryRun:bool) -> Type<()> {
 
 /// Copy one path, recursing when it is a directory.
 fn CopyEach(From:&Path, To:&Path) -> Type<()> {
-
 	if fs::metadata(From).map_err(Enum::IO)?.is_dir() {
 		fs::create_dir_all(To)?;
 
@@ -307,7 +282,6 @@ fn CopyEach(From:&Path, To:&Path) -> Type<()> {
 
 /// Mark one copied binary executable.
 fn Executable(At:&Path, DryRun:bool) -> Type<()> {
-
 	println!("sign\texecutable\t{}", At.display());
 
 	if DryRun {
@@ -330,7 +304,6 @@ fn Executable(At:&Path, DryRun:bool) -> Type<()> {
 
 /// Run one program through the command seam, or print it in a dry run.
 fn Run(LandRoot:&Path, Program:&str, Args:&[String], DryRun:bool) -> Type<()> {
-
 	let Borrowed:Vec<&str> = Args.iter().map(|Each| Each.as_str()).collect();
 
 	println!("{}\t{}", Program, Borrowed.join(" "));
@@ -347,9 +320,7 @@ fn Run(LandRoot:&Path, Program:&str, Args:&[String], DryRun:bool) -> Type<()> {
 				_ => {
 					Err(Enum::Command(format!(
 						"{}: {}",
-
 						Program,
-
 						Done.Stderr.trim()
 					)))
 				},
@@ -360,7 +331,6 @@ fn Run(LandRoot:&Path, Program:&str, Args:&[String], DryRun:bool) -> Type<()> {
 
 /// One environment setting, or the shell's default.
 fn Setting(Key:&str, Fallback:&str) -> String {
-
 	match std::env::var(Key) {
 		Ok(Value) if !Value.is_empty() => Value,
 

@@ -21,13 +21,11 @@ static Scratch_Counter:std::sync::atomic::AtomicUsize =
 
 /// Copy the store into a scratch directory for one poison row.
 pub fn Fn(StorePath:&Path, Name:&str) -> Result<PathBuf, String> {
-
 	let Serial =
 		Scratch_Counter.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
 
 	let Dir = std::env::temp_dir().join(format!(
 		"maintain-fixture-poison-{}-{Name}-{Serial}",
-
 		std::process::id()
 	));
 

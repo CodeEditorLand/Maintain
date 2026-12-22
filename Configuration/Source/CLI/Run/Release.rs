@@ -24,20 +24,14 @@ pub fn Fn(
 
 	Apply:bool,
 ) -> Type<()> {
-
 	let LandRoot = Root::Fn()?;
 
 	crate::Release::Plan::Fn(
 		&LandRoot,
-
 		&Version,
-
 		From.as_deref(),
-
 		To.as_deref(),
-
 		DryRun,
-
 		Apply,
 	)
 }

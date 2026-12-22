@@ -44,7 +44,6 @@ const Query:&str = ".[] | select(.fork == true and .archived == false) | .name";
 /// Returns `Enum::Command` when `gh api` exits non-zero, and the command error
 /// when `gh` cannot be started.
 pub fn Fn(LandRoot:&Path, Org:&str, DryRun:bool) -> Type<()> {
-
 	if DryRun {
 		println!("  fork\t{}\tper_page\t{}", Org, PerPage);
 
@@ -58,15 +57,12 @@ pub fn Fn(LandRoot:&Path, Org:&str, DryRun:bool) -> Type<()> {
 	loop {
 		let Path = format!(
 			"orgs/{}/repos?type=forks&per_page={}&page={}",
-
 			Org, PerPage, Page
 		);
 
 		let Done = Command::Run::Fn(
 			"gh",
-
 			&["api", "--paginate=false", &Path, "--jq", Query],
-
 			LandRoot,
 		)?;
 
@@ -76,9 +72,7 @@ pub fn Fn(LandRoot:&Path, Org:&str, DryRun:bool) -> Type<()> {
 			Code => {
 				return Err(Enum::Command(format!(
 					"gh api exited {}: {}",
-
 					Code,
-
 					Done.Stderr.trim()
 				)));
 			},
@@ -113,7 +107,6 @@ pub fn Fn(LandRoot:&Path, Org:&str, DryRun:bool) -> Type<()> {
 
 /// Print the array the transfer scripts paste.
 fn Array(Org:&str, All:&[String]) {
-
 	println!("# ── {} forks ──", Org);
 
 	println!("REPOS_EXTRA=(");

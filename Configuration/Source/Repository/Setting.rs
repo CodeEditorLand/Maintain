@@ -74,21 +74,13 @@ pub mod API {
 	pub fn Fn(Path:&str, Each:&super::Call) -> Result<(), String> {
 		let mut Args:Vec<String> = vec![
 			"api".to_string(),
-
 			"--method".to_string(),
-
 			Each.Method.to_string(),
-
 			"-H".to_string(),
-
 			"Accept: application/vnd.github+json".to_string(),
-
 			"-H".to_string(),
-
 			super::Version.to_string(),
-
 			Path.to_string(),
-
 			"--silent".to_string(),
 		];
 
@@ -107,7 +99,6 @@ const Version:&str = "X-GitHub-Api-Version: 2022-11-28";
 
 /// One `gh api` call: method, path suffix, and the fields it sends.
 pub struct Call {
-
 	/// The HTTP method of the call.
 	Method:&'static str,
 
@@ -122,25 +113,18 @@ pub struct Call {
 /// The six calls one repository receives, in the order the shell issued them.
 const Calls:[Call; 6] = [
 	Call { Field:&[], Method:"DELETE", Path:"branches/Current/protection" },
-
 	Call { Field:&[], Method:"DELETE", Path:"branches/Previous/protection" },
-
 	Call {
-
 		Field:&[("access_level", "organization")],
 
 		Method:"PUT",
 
 		Path:"actions/permissions/access",
 	},
-
 	Call { Field:&[], Method:"PUT", Path:"" },
-
 	Call {
-
 		Field:&[
 			("default_workflow_permissions", "write"),
-
 			("can_approve_pull_request_reviews", "true"),
 		],
 
@@ -148,9 +132,7 @@ const Calls:[Call; 6] = [
 
 		Path:"actions/permissions/workflow",
 	},
-
 	Call {
-
 		Field:&[("enabled", "true"), ("allowed_actions", "all")],
 
 		Method:"PUT",
@@ -165,7 +147,6 @@ const Calls:[Call; 6] = [
 ///
 /// Returns an error when the repository scope cannot be resolved.
 pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
-
 	let Tree = crate::Repository::Scope::Fn(Root, Whole)?;
 
 	Report::Line(Word::Repository, &["setting", "github"]);
@@ -179,11 +160,8 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 	for Target in &Tree {
 		let Handle = M!(Take_Ok_Or(
 			crate::Repository::Handle::Fn(Target),
-
 			Found,
-
 			_,
-
 			continue
 		));
 
@@ -225,9 +203,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 					Report::Warn(
 						&Target.Path.display().to_string(),
-
 						Word::Repository,
-
 						&format!("{}: {}", Label, Cause),
 					);
 				},
@@ -237,18 +213,12 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 	Report::Detail(
 		Word::Done,
-
 		&[
 			&Done.to_string(),
-
 			crate::Runtime::Report::Phase::Fn(DryRun, "to call", "called"),
-
 			&Failed.to_string(),
-
 			"failed",
-
 			&Skipped.to_string(),
-
 			"skipped",
 		],
 	);

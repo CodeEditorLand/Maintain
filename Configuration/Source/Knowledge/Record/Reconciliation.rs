@@ -27,7 +27,6 @@ use serde::{Deserialize, Serialize};
 /// One Plan-versus-Export comparison.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Type {
-
 	/// The Plan that was read.
 	pub Plan:String,
 

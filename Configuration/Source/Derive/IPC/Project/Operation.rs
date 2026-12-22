@@ -31,7 +31,6 @@ use super::{
 /// One protocol operation.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Operation {
-
 	/// The record schema this value is written against.
 	pub Schema:String,
 

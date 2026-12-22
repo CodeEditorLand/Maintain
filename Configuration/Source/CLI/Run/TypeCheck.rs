@@ -13,31 +13,23 @@ use crate::Runtime::Error::Result::Type;
 
 /// Type-check a TypeScript file or project with the tsrs compiler.
 pub fn Fn(Path:std::path::PathBuf, Fast:bool, SkipLibCheck:bool) -> Type<()> {
-
 	let Checked = crate::TypeCheck::Fn(&Path, Fast, SkipLibCheck)
 		.map_err(crate::Runtime::Error::Enum::Refused)?;
 
 	for Each in &Checked.Diagnostics {
 		println!(
 			"{}({},{}): {} {}: {}",
-
 			Each.Path,
-
 			Each.Line,
-
 			Each.Column,
-
 			Each.Severity,
-
 			Each.Code,
-
 			Each.Message
 		);
 	}
 
 	println!(
 		"TypeCheck: {} error(s), {} warning(s) [tsrs]",
-
 		Checked.Errors, Checked.Warnings
 	);
 
@@ -47,7 +39,6 @@ pub fn Fn(Path:std::path::PathBuf, Fast:bool, SkipLibCheck:bool) -> Type<()> {
 		_ => {
 			Err(crate::Runtime::Error::Enum::Refused(format!(
 				"{} type error(s)",
-
 				Checked.Errors
 			)))
 		},

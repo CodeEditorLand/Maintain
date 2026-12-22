@@ -47,7 +47,6 @@ const Producer:&str = "Element/Maintain/Configuration/Source/Codegen/Sync.rs";
 /// The vocabulary document, in the order the Node script wrote it.
 #[derive(Debug, Serialize)]
 struct Catalog<'a> {
-
 	/// The generator that wrote this file, so a reader knows its source
 	/// without trusting a comment elsewhere.
 	Source:&'static str,
@@ -66,7 +65,6 @@ struct Catalog<'a> {
 /// Returns `Enum::Manifest` when a handler file cannot be read or parsed, or
 /// when the document cannot be serialised.
 pub fn Fn(LandRoot:&Path) -> Type<super::Artefact> {
-
 	let Directory = LandRoot.join(Source);
 
 	let Paths = super::Walk::Fn(&Directory);
@@ -75,11 +73,9 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Artefact> {
 	// the acknowledgement list is merged in walk order before the stable sort.
 	let PerFile:Vec<Vec<Record::Struct>> = crate::Runtime::Pool::Fn(
 		&Paths,
-
 		|At:&PathBuf| -> Type<Vec<Record::Struct>> {
 			if !matches!(
 				Eliminate::Language::Of(At),
-
 				Some(Eliminate::Language::Enum::Rust)
 			) {
 				return Ok(Vec::new());
@@ -87,7 +83,6 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Artefact> {
 
 			crate::Derive::Discard::Extract::Fn(
 				&super::Read::Fn(At)?,
-
 				&super::Relative::Fn(LandRoot, At),
 			)
 			.map_err(|Each| Enum::Manifest(Each.join("; ")))
@@ -108,7 +103,6 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Artefact> {
 
 /// Render the discard vocabulary as tab-indented JSON.
 fn Render(Found:&[Record::Struct]) -> Type<String> {
-
 	let Document =
 		Catalog { Reasons:Found, Source:Producer, Total:Found.len() };
 

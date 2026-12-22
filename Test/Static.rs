@@ -2,23 +2,25 @@
 //!
 //! ## Contract
 //!
-//! - `LibraryMaintain::Mine::Round::Fn(&Store, None, true) -> Result<String, String>`:
-//!   over a seeded store whose checks fail, returns `Err` naming the refusal
-//!   and the first diagnostic (`Rails_Current`) and writes no candidate.
+//! - `LibraryMaintain::Mine::Round::Fn(&Store, None, true) -> Result<String,
+//!   String>`: over a seeded store whose checks fail, returns `Err` naming the
+//!   refusal and the first diagnostic (`Rails_Current`) and writes no
+//!   candidate.
 //! - `LibraryMaintain::Mine::Propose::Fn(&Store, &Mined, &Candidates, DryRun)`:
 //!   proposes `motif-registerFoo` once with subject `registerFoo`, status
 //!   `Proposed` and gate `Rest-facts`, writes nothing under `DryRun`, and
 //!   returns empty when the candidate already exists.
-//! - `LibraryMaintain::Mine::Promote::Fn(&Store, &ID)`: refuses a candidate before
-//!   admission; after `Admit`, writes the claimed `FactKind` row (`Node`
+//! - `LibraryMaintain::Mine::Promote::Fn(&Store, &ID)`: refuses a candidate
+//!   before admission; after `Admit`, writes the claimed `FactKind` row (`Node`
 //!   `CallExpression`, `Arg` `0`) and claims the mined motif.
-//! - `LibraryMaintain::Mine::Ignore::Fn(&Store, &Motif, &Why)`: records an `Ignore`
-//!   decision with gate `review` and claims the motif; refuses an absent motif.
-//! - `LibraryMaintain::Mine::Triage::Fn(&Store, &Why)`: records and claims every
-//!   unclaimed motif, reporting `ignored=1` then `ignored=0` on a repeat.
-//! - `LibraryMaintain::Mine::Split::Fn(&Store, Units, &Dir)` / `Eval(&Dir)`: splits
-//!   six sessions identically into `Train.jsonl` and `Eval.jsonl` (each session
-//!   on one side), refuses `Units == 0`, and evaluates with `chain=ok`.
+//! - `LibraryMaintain::Mine::Ignore::Fn(&Store, &Motif, &Why)`: records an
+//!   `Ignore` decision with gate `review` and claims the motif; refuses an
+//!   absent motif.
+//! - `LibraryMaintain::Mine::Triage::Fn(&Store, &Why)`: records and claims
+//!   every unclaimed motif, reporting `ignored=1` then `ignored=0` on a repeat.
+//! - `LibraryMaintain::Mine::Split::Fn(&Store, Units, &Dir)` / `Eval(&Dir)`:
+//!   splits six sessions identically into `Train.jsonl` and `Eval.jsonl` (each
+//!   session on one side), refuses `Units == 0`, and evaluates with `chain=ok`.
 //! - `MUST NOT` write under a dry run or repeat a proposed motif (mechanism:
 //!   `DryRun` branches and the candidate-id filter).
 //!
@@ -219,7 +221,8 @@ fn promoting_needs_admission_and_writes_the_kind() {
 	Store::Candidate::Admit(&Store, &ID, "review", "in", "out")
 		.expect("admits");
 
-	let Text = LibraryMaintain::Mine::Promote::Fn(&Store, &ID).expect("promotes");
+	let Text =
+		LibraryMaintain::Mine::Promote::Fn(&Store, &ID).expect("promotes");
 
 	assert!(Text.contains("promoted	candidate=motif-registerFoo"), "{Text}");
 
@@ -258,9 +261,12 @@ fn ignoring_a_motif_records_a_decision_and_claims_it() {
 
 	Seed(&Store);
 
-	let Text =
-		LibraryMaintain::Mine::Ignore::Fn(&Store, "registerFoo", "not a fact kind")
-			.expect("ignore");
+	let Text = LibraryMaintain::Mine::Ignore::Fn(
+		&Store,
+		"registerFoo",
+		"not a fact kind",
+	)
+	.expect("ignore");
 
 	assert!(Text.contains("ignored	decision=Ignore-registerFoo"), "{Text}");
 
@@ -287,7 +293,8 @@ fn ignoring_a_motif_records_a_decision_and_claims_it() {
 	);
 
 	assert!(
-		LibraryMaintain::Mine::Ignore::Fn(&Store, "absentMotif", "why").is_err(),
+		LibraryMaintain::Mine::Ignore::Fn(&Store, "absentMotif", "why")
+			.is_err(),
 		"an absent motif is refused"
 	);
 }
@@ -302,8 +309,9 @@ fn triage_ignores_every_unclaimed_motif() {
 
 	Seed(&Store);
 
-	let Text = LibraryMaintain::Mine::Triage::Fn(&Store, "below declaration frontier")
-		.expect("triage");
+	let Text =
+		LibraryMaintain::Mine::Triage::Fn(&Store, "below declaration frontier")
+			.expect("triage");
 
 	assert!(Text.contains("triage\tignored=1"), "{Text}");
 
@@ -325,8 +333,8 @@ fn triage_ignores_every_unclaimed_motif() {
 
 	assert_eq!(Row.Why, "below declaration frontier");
 
-	let Again =
-		LibraryMaintain::Mine::Triage::Fn(&Store, "again").expect("second triage");
+	let Again = LibraryMaintain::Mine::Triage::Fn(&Store, "again")
+		.expect("second triage");
 
 	assert!(Again.contains("triage\tignored=0"), "{Again}");
 }
@@ -365,7 +373,8 @@ fn splitting_sessions_is_deterministic() {
 
 	let B = Fixture.Root.join("B");
 
-	let First = LibraryMaintain::Mine::Split::Fn(&Store, 2, &A).expect("split A");
+	let First =
+		LibraryMaintain::Mine::Split::Fn(&Store, 2, &A).expect("split A");
 
 	assert_eq!(
 		First.split(" out=").next(),
@@ -417,7 +426,8 @@ fn splitting_sessions_is_deterministic() {
 		"a zero split is refused"
 	);
 
-	let Evaluated = LibraryMaintain::Mine::Eval::Fn(&A).expect("evaluates the split");
+	let Evaluated =
+		LibraryMaintain::Mine::Eval::Fn(&A).expect("evaluates the split");
 
 	assert!(Evaluated.contains("eval	sessions="), "{Evaluated}");
 

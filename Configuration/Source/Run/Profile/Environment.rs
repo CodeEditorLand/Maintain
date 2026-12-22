@@ -25,7 +25,6 @@ use crate::Run::Profile::Entry::Struct as Profile;
 
 /// Build a profile from a name and an environment map.
 pub fn Fn(Name:&str, EnvironmentVariables:HashMap<String, String>) -> Profile {
-
 	Profile {
 		Description:Some("Environment-based profile".to_string()),
 

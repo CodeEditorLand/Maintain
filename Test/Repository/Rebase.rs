@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `LibraryMaintain::Repository::Rebase::Fn(&At, true, false) -> Result<(), Error>`:
-//!   over a scratch repository with `Current` ahead and one patch on
+//! - `LibraryMaintain::Repository::Rebase::Fn(&At, true, false) -> Result<(),
+//!   Error>`: over a scratch repository with `Current` ahead and one patch on
 //!   `Integration`, replays the patch onto `Current` as a new commit, keeps
 //!   `A.txt`, `B.txt` and `C.txt`, leaves `Current` and `HEAD` unchanged and
 //!   does not check the work tree out onto the patch.

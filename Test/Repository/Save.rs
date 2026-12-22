@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `LibraryMaintain::Repository::Save::Fn(&At, true, false) -> Result<(), Error>`:
-//!   commits the index, not the work tree: with two staged files and an
-//!   unstaged edit to `Both.txt`, the committed blob carries the staged bytes
-//!   `"staged\n"`, and the author's index still has two entries.
+//! - `LibraryMaintain::Repository::Save::Fn(&At, true, false) -> Result<(),
+//!   Error>`: commits the index, not the work tree: with two staged files and
+//!   an unstaged edit to `Both.txt`, the committed blob carries the staged
+//!   bytes `"staged\n"`, and the author's index still has two entries.
 //! - `MUST NOT` create a commit when nothing is staged (mechanism:
 //!   `parent_count` assertion on `HEAD`).
 //! - Refuses a commit built from work-tree bytes or a replaced index: the blob

@@ -47,9 +47,7 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
-
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::{
 	Argument,
 	BindingPattern,
@@ -76,15 +74,10 @@ use oxc_ast::ast::{
 	TSTypeName,
 	VariableDeclaration,
 };
-
 use oxc_parser::Parser;
-
 use oxc_span::{GetSpan, SourceType, Span};
-
 use serde::Serialize;
-
 use sha2::{Digest, Sha256};
-
 use walkdir::WalkDir;
 
 /// The report's schema name. Bumped when a consumer must change.
@@ -96,7 +89,6 @@ pub const Observed:&str = "ObservedSyntaxPlusSameFileHeritage";
 /// A declaration's position in a pinned source, and the digest of its bytes.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Evidence {
-
 	/// The source revision the bytes belong to.
 	pub Revision:String,
 
@@ -125,7 +117,6 @@ pub struct Evidence {
 /// One parameter of a declared callable.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Parameter {
-
 	/// The parameter name, or its source text for a non-identifier pattern.
 	pub Name:String,
 
@@ -145,7 +136,6 @@ pub struct Parameter {
 /// Where a member came from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub enum Coverage {
-
 	/// Declared on the type itself.
 	Declared,
 
@@ -156,7 +146,6 @@ pub enum Coverage {
 /// What kind of declaration a top-level statement is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub enum Kind {
-
 	/// An interface declaration.
 	Interface,
 
@@ -179,7 +168,6 @@ pub enum Kind {
 /// What kind of member a declaration carries.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub enum MemberKind {
-
 	/// A method or function signature.
 	Method,
 
@@ -196,7 +184,6 @@ pub enum MemberKind {
 /// One member of a declaration.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Member {
-
 	/// The member name.
 	pub Name:String,
 
@@ -225,7 +212,6 @@ pub struct Member {
 /// One top-level declaration.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Declaration {
-
 	/// What kind of declaration it is.
 	pub Kind:Kind,
 
@@ -248,7 +234,6 @@ pub struct Declaration {
 /// One `createProxyIdentifier<Shape>('Name')` binding.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Proxy {
-
 	/// The object binding the proxy, when it sits in an object literal.
 	pub Context:String,
 
@@ -268,7 +253,6 @@ pub struct Proxy {
 /// One imported module and the names taken from it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Import {
-
 	/// The module specifier string.
 	pub Specifier:String,
 
@@ -283,7 +267,6 @@ pub struct Import {
 /// Everything one module declares.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Report {
-
 	/// The report schema name.
 	pub Schema:String,
 
@@ -324,7 +307,6 @@ pub struct Report {
 /// A file a corpus scan did not report.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Skip {
-
 	/// The path the source named.
 	pub Path:String,
 
@@ -335,7 +317,6 @@ pub struct Skip {
 /// Every module a corpus scan reported, and every file it did not.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Corpus {
-
 	/// Where the bytes came from, as the source names itself.
 	pub Origin:String,
 
@@ -358,7 +339,6 @@ pub struct Corpus {
 }
 
 impl Corpus {
-
 	/// The number of declarations the scan observed.
 	pub fn Declarations(&self) -> usize {
 		self.Modules.iter().map(|Each| Each.Declarations.len()).sum()
@@ -372,7 +352,6 @@ impl Corpus {
 
 /// The text, its identity, and the offsets evidence is measured in.
 struct Sheet<'a> {
-
 	Text:&'a str,
 
 	Path:&'a str,
@@ -383,7 +362,6 @@ struct Sheet<'a> {
 }
 
 impl Sheet<'_> {
-
 	/// The evidence for one span of this sheet.
 	fn Record(&self, Span:Span) -> Evidence {
 		Evidence {
@@ -408,7 +386,6 @@ impl Sheet<'_> {
 
 /// A declaration node, however the statement wraps it.
 enum Node<'a, 'b> {
-
 	Interface(&'b TSInterfaceDeclaration<'a>),
 
 	Class(&'b Class<'a>),
@@ -425,7 +402,6 @@ enum Node<'a, 'b> {
 /// Returns an error for an unsupported extension, for any parse diagnostic, or
 /// for a top-level interface or class declared twice in the same file.
 pub fn Fn(Text:&str, Path:&str, Revision:&str) -> Result<Report, String> {
-
 	let Language = LanguageOf(Path)?;
 
 	let Allocator = Allocator::default();
@@ -465,7 +441,6 @@ pub fn Fn(Text:&str, Path:&str, Revision:&str) -> Result<Report, String> {
 					true => {
 						return Err(format!(
 							"{}: interface {} declared twice",
-
 							Path, Name
 						));
 					},
@@ -484,12 +459,10 @@ pub fn Fn(Text:&str, Path:&str, Revision:&str) -> Result<Report, String> {
 						match Classes
 							.iter()
 							.any(|(Existing, _)| *Existing == Name)
-
 						{
 							true => {
 								return Err(format!(
 									"{}: class {} declared twice",
-
 									Path, Name
 								));
 							},
@@ -647,7 +620,6 @@ pub fn Fn(Text:&str, Path:&str, Revision:&str) -> Result<Report, String> {
 /// cannot honestly claim a commit, and a source that reads a commit cannot see
 /// an uncommitted edit. `Fn` takes text and never asks where it came from.
 pub trait Source {
-
 	/// The revision every path and every byte in this source belongs to.
 	fn Revision(&self) -> &str;
 
@@ -680,7 +652,6 @@ pub trait Source {
 /// the pin to be a fact acquires the bytes from Git and supplies its own
 /// `Source`; this type exists so a developer scan can still be labelled.
 pub struct Working {
-
 	/// The working-tree root.
 	pub Root:PathBuf,
 
@@ -689,7 +660,6 @@ pub struct Working {
 }
 
 impl Source for Working {
-
 	fn Revision(&self) -> &str { &self.Label }
 
 	fn Origin(&self) -> String { self.Root.display().to_string() }
@@ -703,7 +673,6 @@ impl Source for Working {
 					match Each.file_name().to_str() {
 						Some(Name) => {
 							!crate::Runtime::Walk::Skip::Build(&Name)
-
 								&& !crate::Runtime::Walk::Skip::Cache(&Name)
 						},
 
@@ -754,7 +723,6 @@ impl Source for Working {
 /// construction, where reading whatever happens to be on disk would make the
 /// observation depend on state the pin does not name.
 pub struct Git {
-
 	Repository:git2::Repository,
 
 	Revision:String,
@@ -763,7 +731,6 @@ pub struct Git {
 }
 
 impl Git {
-
 	/// Open one commit. The revision must be a full commit ID present here.
 	///
 	/// # Errors
@@ -774,7 +741,6 @@ impl Git {
 	pub fn Open(Root:&Path, Revision:&str) -> Result<Self, String> {
 		match Revision.len() == 40
 			&& Revision.bytes().all(|Byte| Byte.is_ascii_hexdigit())
-
 		{
 			true => {},
 
@@ -795,7 +761,6 @@ impl Git {
 		let Commit = M!(Take_Ok(Repository.find_commit(Oid), It, Cause, {
 			return Err(format!(
 				"{}: the pin is not in this repository: {}",
-
 				Revision, Cause
 			));
 		}));
@@ -823,7 +788,6 @@ impl Git {
 }
 
 impl Source for Git {
-
 	fn Revision(&self) -> &str { &self.Revision }
 
 	fn Origin(&self) -> String {
@@ -853,11 +817,8 @@ impl Source for Git {
 
 		let Entry = M!(Take_Ok(
 			Tree.get_path(std::path::Path::new(Path)),
-
 			It,
-
 			Cause,
-
 			{
 				return Err(format!("{}: {}", Path, Cause));
 			}
@@ -869,7 +830,6 @@ impl Source for Git {
 			Other => {
 				return Err(format!(
 					"{}: mode {:o} is not an ordinary Git blob",
-
 					Path, Other
 				));
 			},
@@ -898,7 +858,6 @@ fn Collect(
 
 	Into:&mut Vec<String>,
 ) -> Result<(), String> {
-
 	for Each in Tree.iter() {
 		let Name = M!(Take_Ok(Each.name(), It, Cause, {
 			return Err(format!("a tree entry name is not UTF-8: {}", Cause));
@@ -923,13 +882,10 @@ fn Collect(
 
 				Collect(
 					Repository,
-
 					&M!(Take_Ok(Inner.into_tree(), It, _, {
 						return Err(format!("{}: not a tree", Path));
 					})),
-
 					&Path,
-
 					Into,
 				)?;
 			},
@@ -943,7 +899,6 @@ fn Collect(
 
 /// Read every module a source exposes.
 pub fn Tree(Source:&dyn Source) -> Corpus {
-
 	let mut Out = Corpus {
 		Demands:Vec::new(),
 
@@ -1088,7 +1043,6 @@ pub fn Tree(Source:&dyn Source) -> Corpus {
 
 /// The declaration a statement carries, whether exported or not.
 fn NodeOf<'a, 'b>(Each:&'b Statement<'a>) -> Option<Node<'a, 'b>> {
-
 	match Each {
 		Statement::TSInterfaceDeclaration(It) => Some(Node::Interface(It)),
 
@@ -1129,7 +1083,6 @@ fn NodeOf<'a, 'b>(Each:&'b Statement<'a>) -> Option<Node<'a, 'b>> {
 fn VariableOf<'a, 'b>(
 	Each:&'b Statement<'a>,
 ) -> Option<&'b VariableDeclaration<'a>> {
-
 	match Each {
 		Statement::VariableDeclaration(It) => Some(It),
 
@@ -1157,7 +1110,6 @@ fn Declarations(
 
 	Classes:&[(&str, &Class)],
 ) {
-
 	match It {
 		Node::Interface(It) => {
 			let Name = It.id.name.to_string();
@@ -1173,7 +1125,6 @@ fn Declarations(
 					_ => {
 						Report.Unresolved.push(format!(
 							"{}: heritage clause is qualified",
-
 							Name
 						));
 					},
@@ -1184,15 +1135,10 @@ fn Declarations(
 
 			InterfaceMembers(
 				Sheet,
-
 				It,
-
 				Interfaces,
-
 				&mut Members,
-
 				&mut Report.Unresolved,
-
 				0,
 			);
 
@@ -1230,7 +1176,6 @@ fn Declarations(
 						_ => {
 							Report.Unresolved.push(format!(
 								"{}: super class is not an identifier",
-
 								Name
 							));
 						},
@@ -1249,7 +1194,6 @@ fn Declarations(
 					_ => {
 						Report.Unresolved.push(format!(
 							"{}: implemented type is qualified",
-
 							Name
 						));
 					},
@@ -1260,15 +1204,10 @@ fn Declarations(
 
 			ClassMembers(
 				Sheet,
-
 				It,
-
 				Classes,
-
 				&mut Members,
-
 				&mut Report.Unresolved,
-
 				0,
 			);
 
@@ -1303,15 +1242,10 @@ fn Declarations(
 
 						InterfaceMembers(
 							Sheet,
-
 							Interface,
-
 							Interfaces,
-
 							&mut Members,
-
 							&mut Report.Unresolved,
-
 							0,
 						);
 
@@ -1323,7 +1257,6 @@ fn Declarations(
 					None => {
 						Report.Unresolved.push(format!(
 							"heritage {} not declared in this file",
-
 							Base
 						));
 					},
@@ -1383,7 +1316,6 @@ fn Declarations(
 
 /// Record every object-literal binding in a variable statement.
 fn Variables(Sheet:&Sheet, Report:&mut Report, Statement:&VariableDeclaration) {
-
 	for Each in &Statement.declarations {
 		let Name = match &Each.id {
 			BindingPattern::BindingIdentifier(It) => It.name.to_string(),
@@ -1471,7 +1403,6 @@ fn ProxyOf(
 
 	Context:&str,
 ) -> Option<Proxy> {
-
 	let Entry = match Property {
 		ObjectPropertyKind::ObjectProperty(It) => It,
 
@@ -1575,7 +1506,6 @@ fn InterfaceMembers(
 
 	Depth:u32,
 ) {
-
 	for Each in &Interface.body.body {
 		match Each {
 			TSSignature::TSMethodSignature(It) => {
@@ -1657,15 +1587,10 @@ fn InterfaceMembers(
 
 				InterfaceMembers(
 					Sheet,
-
 					It,
-
 					Declared,
-
 					Members,
-
 					Unresolved,
-
 					Depth + 1,
 				);
 
@@ -1677,7 +1602,6 @@ fn InterfaceMembers(
 			None => {
 				Unresolved.push(format!(
 					"heritage {} not declared in this file",
-
 					Base
 				));
 			},
@@ -1699,7 +1623,6 @@ fn ClassMembers(
 
 	Depth:u32,
 ) {
-
 	for Each in &Class.body.body {
 		match Each {
 			ClassElement::MethodDefinition(It) => {
@@ -1844,7 +1767,6 @@ fn ClassMembers(
 
 /// Collect an enum's members.
 fn EnumMembers(Sheet:&Sheet, Enum:&TSEnumDeclaration) -> Vec<Member> {
-
 	let mut Members:Vec<Member> = Vec::new();
 
 	for Each in &Enum.body.members {
@@ -1887,7 +1809,6 @@ fn EnumMembers(Sheet:&Sheet, Enum:&TSEnumDeclaration) -> Vec<Member> {
 
 /// One interface property signature as a member.
 fn Property(Sheet:&Sheet, Signature:&TSPropertySignature) -> Member {
-
 	let Name = match &Signature.key {
 		PropertyKey::StaticIdentifier(It) => It.name.to_string(),
 
@@ -1917,7 +1838,6 @@ fn Property(Sheet:&Sheet, Signature:&TSPropertySignature) -> Member {
 
 /// Every parameter of a callable, rest included.
 fn Parameters(Sheet:&Sheet, Params:&FormalParameters) -> Vec<Parameter> {
-
 	let mut Out:Vec<Parameter> = Vec::new();
 
 	for Each in &Params.items {
@@ -1964,7 +1884,6 @@ fn Parameters(Sheet:&Sheet, Params:&FormalParameters) -> Vec<Parameter> {
 
 /// One import declaration as a module edge.
 fn ImportOf(Statement:&ImportDeclaration) -> Import {
-
 	let mut Names:Vec<String> = Vec::new();
 
 	match &Statement.specifiers {
@@ -2010,7 +1929,6 @@ fn ImportOf(Statement:&ImportDeclaration) -> Import {
 
 /// The text of an export or import name.
 fn NameOfExport(Name:&ModuleExportName) -> String {
-
 	match Name {
 		ModuleExportName::IdentifierName(It) => It.name.to_string(),
 
@@ -2024,12 +1942,10 @@ fn NameOfExport(Name:&ModuleExportName) -> String {
 
 /// The source type a path's extension names, or a refusal.
 fn LanguageOf(FilePath:&str) -> Result<SourceType, String> {
-
 	match Path::new(FilePath)
 		.extension()
 		.and_then(|Each| Each.to_str())
 		.unwrap_or("")
-
 	{
 		"ts" | "mts" | "cts" => Ok(SourceType::ts()),
 
@@ -2045,12 +1961,10 @@ fn LanguageOf(FilePath:&str) -> Result<SourceType, String> {
 
 /// The language name a report carries.
 fn LanguageName(FilePath:&str) -> String {
-
 	match Path::new(FilePath)
 		.extension()
 		.and_then(|Each| Each.to_str())
 		.unwrap_or("")
-
 	{
 		"ts" | "mts" | "cts" | "tsx" => "typescript".to_string(),
 
@@ -2060,7 +1974,6 @@ fn LanguageName(FilePath:&str) -> String {
 
 /// A binding pattern's name, or its source text when it is not an identifier.
 fn PatternName(Text:&str, Pattern:&BindingPattern) -> String {
-
 	match Pattern {
 		BindingPattern::BindingIdentifier(It) => It.name.to_string(),
 
@@ -2070,13 +1983,11 @@ fn PatternName(Text:&str, Pattern:&BindingPattern) -> String {
 
 /// The exact bytes of a span, empty when the span is not on a boundary.
 fn Slice<'a>(Text:&'a str, Span:Span) -> &'a str {
-
 	M!(Take_Some_Or(Text.get(Span.start as usize..Span.end as usize), It, ""))
 }
 
 /// The one-based line a byte offset falls on.
 fn LineOf(Text:&str, At:u32) -> u32 {
-
 	let Index = (At as usize).min(Text.len());
 
 	let mut Line = 1u32;
@@ -2096,7 +2007,6 @@ fn LineOf(Text:&str, At:u32) -> u32 {
 
 /// The lowercase hex SHA-256 of these bytes.
 fn Hash(Bytes:&[u8]) -> String {
-
 	let mut Hasher = Sha256::new();
 
 	Hasher.update(Bytes);

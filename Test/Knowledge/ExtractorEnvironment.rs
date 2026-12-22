@@ -329,19 +329,16 @@ fn Diff_Pinned_LinesDiffComputers() {
 			"getAdvancedExternal",
 			"getAdvancedWasm"
 		],
-
 		"the factory names four selectable realizations, in source order"
 	);
 
 	assert!(
 		Records.iter().all(|Each| Each.Expression == "Arrow"),
-
 		"every member is a thunk, so selection is deferred to the caller"
 	);
 
 	assert!(
 		Text.contains("satisfies Record<string"),
-
 		"the pinned initializer is wrapped in satisfies, which the extractor unwraps"
 	);
 
@@ -360,14 +357,13 @@ fn Diff_Pinned_LinesDiffComputers() {
 /// `Other` form for an unclassified predicate.
 #[test]
 fn Track_Pinned_Dispatcher() {
-
 	let Root = Root().join(
 		"../Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest",
 	);
 
 	let Domains = TrackExtract::Fn(&Root).expect("the dispatcher is extracted");
 
-	assert_eq!(Domains.len(), 28, "the dispatcher tries 28 domains");
+	assert_eq!(Domains.len(), 29, "the dispatcher tries 29 domains");
 
 	assert_eq!(Domains[0].Name, "Shim");
 
@@ -376,6 +372,10 @@ fn Track_Pinned_Dispatcher() {
 	assert_eq!(Domains[15].Name, "UserInterface");
 
 	assert_eq!(Domains[16].Name, "WindowUI");
+
+	assert_eq!(Domains[27].Name, "Authentication");
+
+	assert_eq!(Domains[28].Name, "MainThread");
 
 	// The Keybinding predicate resolves through
 	// `EffectClaims::Claims("Keybinding")` (generated claims table), not a
@@ -397,16 +397,13 @@ fn Track_Pinned_Dispatcher() {
 			.expect("FileWatcher is a domain")
 			.Operation
 			.len(),
-
-		2,
-
-		"two arms are implemented"
+		7,
+		"seven arms are implemented"
 	);
 
 	// `Matches` resolves through `EffectClaims::Claims("FileWatcher")`, so the
-	// extractor sees no literal claims for Watch/Unwatch/WatchStatus; the
-	// documented limit (unimplemented arms) lives in FileWatcher.rs `//!
-	// Limits`.
+	// extractor sees no literal claims: every implemented arm is reported
+	// `Unclaimed` and none `Unimplemented`.
 	let Selection = TrackExtract::Compare(&Domains)
 		.into_iter()
 		.find(|Each| Each.Domain == "FileWatcher")
@@ -414,10 +411,15 @@ fn Track_Pinned_Dispatcher() {
 
 	assert_eq!(
 		Selection.Unimplemented.len(),
-
 		0,
-
 		"no literal claims are visible through the claims table"
+	);
+
+	assert_eq!(
+		Selection.Unclaimed.len(),
+		7,
+		"every implemented FileWatcher arm is unclaimed through the claims \
+		 table"
 	);
 
 	// `Matches` now resolves through `EffectClaims::Claims(...)` for every
@@ -432,7 +434,6 @@ fn Track_Pinned_Dispatcher() {
 		!Git.Predicate
 			.iter()
 			.any(|Each| matches!(Each, Predicate::Enum::Exact(_))),
-
 		"a claims-table predicate is not a literal Exact"
 	);
 
@@ -444,7 +445,6 @@ fn Track_Pinned_Dispatcher() {
 			.Predicate
 			.iter()
 			.any(|Each| matches!(Each, Predicate::Enum::Prefix(_))),
-
 		"a claims-table predicate is not a literal Prefix"
 	);
 
@@ -458,7 +458,6 @@ fn Track_Pinned_Dispatcher() {
 		Shim.Predicate
 			.iter()
 			.any(|Each| matches!(Each, Predicate::Enum::Other(_))),
-
 		"Gate::Enabled::Fn() is an unclassified predicate and becomes Other"
 	);
 
@@ -466,7 +465,6 @@ fn Track_Pinned_Dispatcher() {
 		Shim.Predicate
 			.iter()
 			.all(|Each| !matches!(Each, Predicate::Enum::Prefix(_))),
-
 		"an unclassified form is never guessed as a prefix"
 	);
 }
@@ -475,7 +473,6 @@ fn Track_Pinned_Dispatcher() {
 /// major, with the `v` prefix stripped.
 #[test]
 fn Runtime_Pinned_Cache() {
-
 	let Text = Land("Element/SideCar/Cache.json");
 
 	let Entries =
@@ -485,15 +482,12 @@ fn Runtime_Pinned_Cache() {
 
 	assert_eq!(
 		Entries.len(),
-
 		Text.matches("/NODE/").count(),
-
 		"every cache key is read; no documented skipped key exists in the pinned cache"
 	);
 
 	assert!(
 		Entries.iter().all(|Each| !Each.Version.starts_with('v')),
-
 		"the leading v is stripped from every version"
 	);
 
@@ -504,7 +498,6 @@ fn Runtime_Pinned_Cache() {
 			Left.Arch < Right.Arch
 				|| (Left.Arch == Right.Arch && Left.Major < Right.Major)
 		}),
-
 		"entries are sorted by architecture then major"
 	);
 
@@ -514,7 +507,6 @@ fn Runtime_Pinned_Cache() {
 				&& Each.Major == 24
 				&& Each.Version == "24.24.0"
 		}),
-
 		"the local architecture has a v24 entry"
 	);
 
@@ -524,7 +516,6 @@ fn Runtime_Pinned_Cache() {
 				&& Each.Major == 16
 				&& Each.Version == "16.20.2"
 		}),
-
 		"a different architecture is read from the same cache"
 	);
 
@@ -541,7 +532,6 @@ fn Runtime_Pinned_Cache() {
 /// row.
 #[test]
 fn Handler_Pinned_TextfileRead() {
-
 	let Relative = "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Model/TextfileRead.rs";
 
 	let Text = Land(Relative);
@@ -560,12 +550,9 @@ fn Handler_Pinned_TextfileRead() {
 	assert!(
 		HandlerExtract::Join(
 			&Text,
-
 			Relative,
-
 			&HandlerExtract::Wires(
 				&Land("Substrate/Store/Source/Vocabulary.rs"),
-
 				&Land("Element/Common/Configuration/Source/IPC/Channel.rs")
 			)
 		)
@@ -576,7 +563,6 @@ fn Handler_Pinned_TextfileRead() {
 				&& Each.FunctionName == "Fn"
 				&& Each.WireName == "textFile:read"
 		}),
-
 		"the vocabulary wire replaces the path-derived wire"
 	);
 
@@ -588,7 +574,6 @@ fn Handler_Pinned_TextfileRead() {
 		HandlerExtract::Fn(&Text, Outside)
 			.expect("the source parses")
 			.is_empty(),
-
 		"the same source outside the handler tree yields no ARRT row"
 	);
 }
@@ -597,7 +582,6 @@ fn Handler_Pinned_TextfileRead() {
 /// the tuple-returning helper and the test module are recorded as blind spots.
 #[test]
 fn Channel_Pinned_OpenDocument_Calls() {
-
 	let Text = Land(
 		"Element/Mountain/Configuration/Source/Environment/DocumentProvider/OpenDocument.rs",
 	);
@@ -609,15 +593,12 @@ fn Channel_Pinned_OpenDocument_Calls() {
 		Calls.iter().any(|Each| {
 			Each.Function == "OpenDocument" && Each.Variant == "DocumentsOpen"
 		}),
-
 		"the open emit inside OpenDocument is read"
 	);
 
 	assert_eq!(
 		Calls.len(),
-
 		1,
-
 		"only the top-level function's direct call site is read"
 	);
 
@@ -627,7 +608,6 @@ fn Channel_Pinned_OpenDocument_Calls() {
 	// omitted from `Calls`.
 	assert!(
 		!Calls.iter().any(|Each| Each.Function == "AlreadyOpenEvent"),
-
 		"the tuple-returning helper's call is not walked"
 	);
 
@@ -635,7 +615,6 @@ fn Channel_Pinned_OpenDocument_Calls() {
 		ChannelExtract::Closure(
 			&LibraryMaintain::Codegen::Sync::SkyEvent::Raw(&LandRoot())
 				.expect("the event table reads"),
-
 			&Calls
 		)
 		.iter()
@@ -644,7 +623,6 @@ fn Channel_Pinned_OpenDocument_Calls() {
 				&& Each.Variant == "DocumentsOpen"
 				&& Each.Wire == "sky://documents/open"
 		}),
-
 		"the variant joins to the wire the event table states"
 	);
 }
@@ -657,7 +635,6 @@ fn Channel_Pinned_OpenDocument_Calls() {
 #[test]
 #[ignore = "Derive::Channel::Extract Limits: tuple expressions and nested modules are not walked"]
 fn Channel_Tuple_And_Test_Module_Calls_Are_Not_Read() {
-
 	let Text = Land(
 		"Element/Mountain/Configuration/Source/Environment/DocumentProvider/OpenDocument.rs",
 	);
@@ -670,15 +647,12 @@ fn Channel_Tuple_And_Test_Module_Calls_Are_Not_Read() {
 			Each.Function == "AlreadyOpenEvent"
 				&& Each.Variant == "WindowShowTextDocument"
 		}),
-
 		"the tuple-returning helper's call would be read"
 	);
 
 	assert_eq!(
 		Text.matches("SkyEvent::Enum::").count(),
-
 		Calls.len(),
-
 		"every SkyEvent::Enum call in the file would be read"
 	);
 }
@@ -686,7 +660,6 @@ fn Channel_Tuple_And_Test_Module_Calls_Are_Not_Read() {
 /// The pinned Common define table yields its rows.
 #[test]
 fn Define_Pinned_DefineRs() {
-
 	let Text = Land("Element/Common/Configuration/Source/Build/Define.rs");
 
 	let Rows =
@@ -698,7 +671,6 @@ fn Define_Pinned_DefineRs() {
 				&& Each.Env == "NODE_ENV"
 				&& Each.Kind == "Dev"
 		}),
-
 		"the __DEV__ row is read"
 	);
 
@@ -708,7 +680,6 @@ fn Define_Pinned_DefineRs() {
 /// The pinned stub table is empty and accepted.
 #[test]
 fn Stub_Pinned_ChannelStub() {
-
 	let Text = Land("Element/Common/Configuration/Source/IPC/ChannelStub.rs");
 
 	let Rows = StubExtract::Fn(&Text, "ChannelStub.rs")
@@ -716,9 +687,7 @@ fn Stub_Pinned_ChannelStub() {
 
 	assert!(
 		Rows.is_empty(),
-
 		"the authored stub table is empty (got {})",
-
 		Rows.len()
 	);
 }
@@ -726,7 +695,6 @@ fn Stub_Pinned_ChannelStub() {
 /// The pinned discard ack yields its reason.
 #[test]
 fn Discard_Pinned_ProgressReport() {
-
 	let Relative = "Element/Mountain/Configuration/Source/IPC/\
 	                WindServiceHandlers/UI/ProgressReport.rs";
 
@@ -737,7 +705,6 @@ fn Discard_Pinned_ProgressReport() {
 
 	assert!(
 		Rows.iter().any(|Each| Each.Reason == "UI:ProgressReport"),
-
 		"the ack reason is read: {Rows:?}"
 	);
 }
@@ -745,7 +712,6 @@ fn Discard_Pinned_ProgressReport() {
 /// The pinned channel registry yields its wires and route metadata.
 #[test]
 fn Channel_Table_Pinned_ChannelRs() {
-
 	let Text = Land("Element/Common/Configuration/Source/IPC/Channel.rs");
 
 	let Events = ChannelExtract::Fn(&Text, "Channel.rs", "DefineChannels")
@@ -753,9 +719,7 @@ fn Channel_Table_Pinned_ChannelRs() {
 
 	assert!(
 		Events.len() > 300,
-
 		"the whole registry is read (got {})",
-
 		Events.len()
 	);
 
@@ -763,7 +727,6 @@ fn Channel_Table_Pinned_ChannelRs() {
 		Events.iter().any(|Each| {
 			Each.Variant == "CommandsExecute" && Each.Wire == "commands:execute"
 		}),
-
 		"the command channel is read"
 	);
 
@@ -775,13 +738,11 @@ fn Channel_Table_Pinned_ChannelRs() {
 		Aliases.iter().any(|Each| {
 			Each.Channel == "localFilesystem" && Each.Prefix == "file"
 		}),
-
 		"the filesystem alias is read"
 	);
 
 	assert!(
 		Predicates.iter().any(|Each| Each.Prefix == "extensionHostStarter"),
-
 		"the extension-host predicate is read"
 	);
 
@@ -789,7 +750,6 @@ fn Channel_Table_Pinned_ChannelRs() {
 		Tiers.iter().any(|Each| {
 			Each.Prefix == "file" && Each.Capability == "FileSystem"
 		}),
-
 		"the file tier capability is read"
 	);
 }
@@ -797,7 +757,6 @@ fn Channel_Table_Pinned_ChannelRs() {
 /// The pinned Sky bridge yields its SkyEvent listeners through the event table.
 #[test]
 fn SkyChannel_TypeScript_Pinned_InstallDebug() {
-
 	let Text = Land("Element/Sky/Source/Function/Sky/Bridge/InstallDebug.ts");
 
 	let Events = LibraryMaintain::Codegen::Sync::SkyEvent::Spelled(&LandRoot())
@@ -809,9 +768,7 @@ fn SkyChannel_TypeScript_Pinned_InstallDebug() {
 
 	assert!(
 		Found.iter().any(|Each| Each.Name == "sky://debug/consoleAppend"),
-
 		"the DebugConsoleAppend listener is read (got {} rows)",
-
 		Found.len()
 	);
 }
@@ -821,7 +778,6 @@ fn SkyChannel_TypeScript_Pinned_InstallDebug() {
 #[test]
 #[ignore = "Derive::Command::Extract Limits: calls inside function bodies (VS Code test() callbacks) are not read"]
 fn Command_Pinned_VSCodeTestData() {
-
 	let Text = Pinned("vs/platform/commands/test/common/commands.test.ts");
 
 	let Found = CommandExtract::Fn(&Text, "commands.test.ts")
@@ -837,7 +793,6 @@ fn Command_Pinned_VSCodeTestData() {
 	for Expected in ["foo", "test", "test2"] {
 		assert!(
 			Ids.contains(&Expected),
-
 			"VS Code test-data command `{Expected}` is read (got {Ids:?})"
 		);
 	}
@@ -847,7 +802,6 @@ fn Command_Pinned_VSCodeTestData() {
 /// and map to the same 33 swallow rules the Wind shim consumes.
 #[test]
 fn Provider_Pinned_Swallow_Policy() {
-
 	let Rows = LibraryMaintain::Derive::Provider::Fn(&LandRoot())
 		.expect("the provider rows derive from Route::Swallow");
 
@@ -856,9 +810,7 @@ fn Provider_Pinned_Swallow_Policy() {
 	for Each in &Rows {
 		assert!(
 			Store::Provider::Validate(std::path::Path::new(""), Each).is_ok(),
-
 			"derived provider `{}` validates",
-
 			Each.ID
 		);
 	}
@@ -876,25 +828,21 @@ fn Provider_Pinned_Swallow_Policy() {
 
 	assert_eq!(
 		Find("statusbar:set"),
-
 		Some((String::from("SWALLOW"), String::from("Wind")))
 	);
 
 	assert_eq!(
 		Find("telemetry:*"),
-
 		Some((String::from("DISCARD"), String::from("None")))
 	);
 
 	assert_eq!(
 		Find("MountainIPCInvoke"),
-
 		Some((String::from("SWALLOW"), String::from("Mountain")))
 	);
 
 	assert_eq!(
 		Find("scm:"),
-
 		Some((String::from("SWALLOW"), String::from("Cocoon")))
 	);
 }

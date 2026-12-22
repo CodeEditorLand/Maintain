@@ -32,7 +32,6 @@ pub fn Fn(
 
 	Request:super::Request<'_>,
 ) -> Type<super::super::Artefact> {
-
 	let Events =
 		super::Rows::Fn(LandRoot, Request.Source, Request.Macro, Request.Kind)?;
 
@@ -49,12 +48,9 @@ pub fn Fn(
 
 	let Rendered = super::super::super::Table::Validate(
 		Request.Tag,
-
 		&super::super::super::Table::Render(
 			Request.Source,
-
 			&Pairs,
-
 			Request.Tail,
 		),
 	)?;

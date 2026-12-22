@@ -34,12 +34,10 @@
 use oxc_ast::ast;
 
 use super::Project::{Realization, Receipt};
-
 use crate::Derive::Editor::Parse;
 
 /// What one pass produced.
 pub struct Found {
-
 	/// The realizations it understood.
 	pub Records:Vec<Realization::Struct>,
 
@@ -59,7 +57,6 @@ pub fn Fn(
 
 	Path:&str,
 ) -> Result<Vec<Realization::Struct>, Vec<String>> {
-
 	Parse::Fn(Text, Path, Extractor).map(|Each| Each.Records)
 }
 
@@ -74,7 +71,6 @@ pub fn Fn(
 /// Returns `Err` when `Text` does not parse, as reported by
 /// `Editor::Parse::Fn`.
 pub fn Receipt(Text:&str, Path:&str) -> Result<Receipt::Struct, Vec<String>> {
-
 	let Each = Parse::Fn(Text, Path, Extractor)?;
 
 	let Recognized = Each.Records.len() as u32;
@@ -92,7 +88,6 @@ pub fn Receipt(Text:&str, Path:&str) -> Result<Receipt::Struct, Vec<String>> {
 struct Extractor;
 
 impl Parse::Visit<Found> for Extractor {
-
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Found, Vec<String>> {
 		let mut Out = Found { Candidate:0, Records:Vec::new() };
 
@@ -106,7 +101,6 @@ impl Parse::Visit<Found> for Extractor {
 
 /// Walk one statement for the factory object.
 fn Statement(Value:&ast::Statement<'_>, Out:&mut Found) {
-
 	match Value {
 		ast::Statement::VariableDeclaration(Value) => Declarations(Value, Out),
 
@@ -129,15 +123,12 @@ fn Statement(Value:&ast::Statement<'_>, Out:&mut Found) {
 
 /// Walk the declarators of one variable declaration.
 fn Declarations(Value:&ast::VariableDeclaration<'_>, Out:&mut Found) {
-
 	for Declarator in &Value.declarations {
 		match &Declarator.id {
 			ast::BindingPattern::BindingIdentifier(Ident)
-
 				if Ident.name == "linesDiffComputers" =>
 			{
 				match Unwrap(M!(Take_Some_Or(&Declarator.init, Each, continue)))
-
 				{
 					ast::Expression::ObjectExpression(Object) => {
 						Members(&Object.properties, Out)
@@ -157,7 +148,6 @@ fn Declarations(Value:&ast::VariableDeclaration<'_>, Out:&mut Found) {
 /// `satisfies`, `as` and parentheses are transparent for finding the object
 /// literal; none of them changes which members the literal declares.
 fn Unwrap<'a>(Value:&'a ast::Expression<'a>) -> &'a ast::Expression<'a> {
-
 	match Value {
 		ast::Expression::TSSatisfiesExpression(Each) => {
 			Unwrap(&Each.expression)
@@ -175,7 +165,6 @@ fn Unwrap<'a>(Value:&'a ast::Expression<'a>) -> &'a ast::Expression<'a> {
 
 /// Record each member of the factory object.
 fn Members(Properties:&[ast::ObjectPropertyKind<'_>], Out:&mut Found) {
-
 	for Each in Properties {
 		let Property = match Each {
 			ast::ObjectPropertyKind::ObjectProperty(Value) => Value,
@@ -211,7 +200,6 @@ fn Members(Properties:&[ast::ObjectPropertyKind<'_>], Out:&mut Found) {
 
 /// The form of the producing expression.
 fn Form(Value:&ast::Expression<'_>) -> String {
-
 	match Value {
 		ast::Expression::ArrowFunctionExpression(_) => "Arrow".to_string(),
 

@@ -37,7 +37,6 @@ pub mod Rows;
 
 /// What one table mirror needs to render.
 pub struct Request<'a> {
-
 	/// The Rust file that declares the table.
 	pub Source:&'a str,
 

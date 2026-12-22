@@ -13,7 +13,6 @@ use crate::Runtime::Error::Result::Type;
 
 /// Print the records captured by the development telemetry ring.
 pub fn Fn() -> Type<()> {
-
 	for Each in Pulse::Drained() {
 		let Field:Vec<&str> = Each.Field.iter().map(String::as_str).collect();
 

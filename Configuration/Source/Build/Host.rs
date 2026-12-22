@@ -31,7 +31,6 @@ use crate::Runtime::Error::{Enum, Result::Type};
 /// One resolved host: which adapter, what `frontendDist`, which resources.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Resolution {
-
 	/// The host adapter id (`Tauri`, `Tauri-Embed`, `Tauri-Server`).
 	pub Host:String,
 
@@ -47,7 +46,6 @@ pub struct Resolution {
 /// The Tauri resource key of a repo-relative source address (relative to
 /// `Element/Mountain`, where `tauri.conf.json` lives).
 pub fn Resource_Key(From:&str) -> String {
-
 	match From.strip_prefix("Element/Mountain/") {
 		Some(Rest) => Rest.to_string(),
 
@@ -63,7 +61,6 @@ pub fn Resource_Key(From:&str) -> String {
 
 /// The workbench-route resource folder for a manifest's binary name.
 pub fn Workbench_Route(BinaryName:&str) -> String {
-
 	match BinaryName {
 		"Mountain" => String::from("MountainRoute"),
 
@@ -82,18 +79,15 @@ pub fn Resolve(
 
 	WorkbenchRoute:&str,
 ) -> Type<Resolution> {
-
 	// The `Embedded` and `Minimal` presets load the workbench from the Tauri
 	// asset protocol (`WebviewUrl::App("index.html")`), which needs the
 	// frontend embedded in the binary whatever the tier scheme says.
 	let Embedded_Preset = matches!(
 		Environment.get("LandPreset").map(String::as_str),
-
 		Some("Embedded") | Some("Minimal")
 	);
 
 	let Host = match Environment.get("Product").cloned().unwrap_or_default()
-
 		== "Server"
 	{
 		true => "Tauri-Server",
@@ -103,7 +97,6 @@ pub fn Resolve(
 				.get("TierSchemeAssets")
 				.cloned()
 				.unwrap_or_else(|| String::from("Embedded"))
-
 				== "FileSystem"
 				&& !Embedded_Preset
 			{
@@ -150,13 +143,10 @@ pub fn Resolve(
 
 		// A named variant places only its own Sky/Target entry.
 		if !Variant.is_empty()
-
 			&& matches!(
 				Entry.To.as_str(),
-
 				"Favicon" | "Isolation" | "Manifest.json"
 			)
-
 			&& Entry.To != Variant
 		{
 			continue;
@@ -191,7 +181,6 @@ pub fn Resolve(
 /// (`Server/Target/Microsoft/VSCode/serve.js`), taken from the `Tauri-Server`
 /// host entries.
 pub fn Server_Entry() -> String {
-
 	Store::Host::Entry::Defaults()
 		.into_iter()
 		.find(|Each| {
@@ -207,7 +196,6 @@ fn Needed(
 
 	Preset:&crate::Build::Route::Preset,
 ) -> bool {
-
 	let To = Entry.To.as_str();
 
 	if To.starts_with("Cocoon/") || Entry.From.as_str().contains("/Cocoon/") {
@@ -230,10 +218,8 @@ fn Needed(
 	}
 
 	if To.starts_with("Static/Application/")
-
 		|| To == "Static/extensions"
 		|| To.starts_with("Static/extensions/")
-
 	{
 		return Preset.Workbench != "Server" && Preset.Workbench != "None";
 	}

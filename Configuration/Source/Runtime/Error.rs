@@ -31,7 +31,6 @@ use thiserror::Error;
 /// Every way a maintenance verb can fail.
 #[derive(Debug, Error)]
 pub enum Enum {
-
 	/// The policy file is missing, unreadable or contradicts the schema.
 	#[error("policy: {0}")]
 	Policy(String),

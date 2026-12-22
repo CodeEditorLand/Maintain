@@ -21,7 +21,6 @@ use serde::Deserialize;
 /// The template values every profile starts from.
 #[derive(Debug, Deserialize, Clone)]
 pub struct Struct {
-
 	/// The environment variables every profile inherits.
 	#[serde(rename = "env")]
 	pub Environment:HashMap<String, String>,

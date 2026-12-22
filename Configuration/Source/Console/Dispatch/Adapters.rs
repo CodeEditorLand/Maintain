@@ -19,7 +19,6 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	let Rows = M!(Store::Adapter::Read(&Path) |> Default);
 
 	println!("{} adapter(s)", Rows.len());
@@ -27,7 +26,6 @@ pub(crate) fn Fn(
 	for Each in Rows {
 		println!(
 			"{:<24} element={:<8} root={} gate={}",
-
 			Each.ID, Each.Element, Each.Root, Each.Gate
 		);
 	}

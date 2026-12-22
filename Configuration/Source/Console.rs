@@ -104,11 +104,8 @@ pub mod Condense {
 
 			let Text = M!(Take_Ok_Or(
 				std::fs::read_to_string(&Key),
-
 				Each,
-
 				_,
-
 				continue
 			));
 
@@ -149,19 +146,12 @@ pub mod Condense {
 
 			Store::Change::Landed(
 				Store,
-
 				&Root,
-
 				&Relative,
-
 				Was,
-
 				Predicate,
-
 				"Projective::File::Gate",
-
 				"landed",
-
 				&At_Date,
 			)?;
 
@@ -197,7 +187,6 @@ pub mod Condense {
 
 				Snapshot_Dir(
 					&Root.join("Substrate").join("Store").join("Model"),
-
 					&mut Out,
 				);
 			},
@@ -227,7 +216,6 @@ pub mod Condense {
 				Ok(Text) => {
 					Out.insert(
 						At.canonicalize().unwrap_or_else(|_| At.clone()),
-
 						Projective::File::Digest_Of(&Text),
 					);
 				},
@@ -241,7 +229,6 @@ pub mod Condense {
 /// Resolve the store path: the explicit argument, or `Target/Knowledge.redb`
 /// under the Land root.
 fn Store_Path(Store:Option<String>) -> Result<PathBuf, String> {
-
 	match Store {
 		Some(Each) => Ok(PathBuf::from(Each)),
 
@@ -261,7 +248,6 @@ fn Store_Path(Store:Option<String>) -> Result<PathBuf, String> {
 /// Returns `Err` when the store path cannot be resolved or a dispatched
 /// command fails; the failed command ends the session.
 pub fn Fn(Store:Option<String>) -> Result<(), String> {
-
 	let Path = Store_Path(Store)?;
 
 	println!("Land Console - store {}", Path.display());
@@ -281,7 +267,6 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 
 	let Session = format!(
 		"session-{}",
-
 		std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
 			.map(|Each| Each.as_secs())
@@ -392,21 +377,13 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 
 		let _ = Store::Turn::Record(
 			&Path,
-
 			&Session,
-
 			"Model",
-
 			Words[0],
-
 			&Args,
-
 			&Before,
-
 			&After,
-
 			&[],
-
 			Verdict,
 		);
 
@@ -439,7 +416,6 @@ pub(crate) fn Dispatch(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	Dispatch::Fn(Path, Words, Watched)
 }
 
@@ -691,7 +667,6 @@ pub(crate) mod Commands {
 fn Claims(
 	Store:&std::path::Path,
 ) -> Vec<(String, Vec<(String, String, String)>)> {
-
 	let mut Out:Vec<(String, Vec<(String, String, String)>)> = Vec::new();
 
 	let Ok(Rows) = crate::Knowledge::Claim::All(Store) else {
@@ -705,7 +680,6 @@ fn Claims(
 			None => {
 				Out.push((
 					Each.Element,
-
 					vec![(Each.From, Each.Kind, Each.Variant)],
 				))
 			},
@@ -719,7 +693,6 @@ fn Claims(
 
 /// Print the `Commands` help table.
 fn Help() {
-
 	print!("{}", Commands::Help());
 }
 
@@ -727,7 +700,6 @@ fn Help() {
 /// handlers. Maintain does not depend on Rest, so the Console reaches a
 /// Rest-owned reducer by running the verb that owns the work.
 fn Rest_Reducer(ID:&str) -> Result<String, String> {
-
 	let Verb = match ID {
 		"Rest/Scan" => "facts",
 
@@ -743,7 +715,6 @@ fn Rest_Reducer(ID:&str) -> Result<String, String> {
 
 	let Candidates = [
 		format!("Target/debug/Rest{}", std::env::consts::EXE_SUFFIX),
-
 		format!("Target/release/Rest{}", std::env::consts::EXE_SUFFIX),
 	];
 
@@ -764,7 +735,6 @@ fn Rest_Reducer(ID:&str) -> Result<String, String> {
 		true => {
 			Ok(format!(
 				"derive {ID} -> Rest {Verb} ran ({} byte(s) of output)",
-
 				Output.stdout.len()
 			))
 		},
@@ -772,9 +742,7 @@ fn Rest_Reducer(ID:&str) -> Result<String, String> {
 		false => {
 			Err(format!(
 				"Rest {Verb} exited {}: {}",
-
 				Output.status,
-
 				String::from_utf8_lossy(&Output.stderr).trim()
 			))
 		},
@@ -783,7 +751,6 @@ fn Rest_Reducer(ID:&str) -> Result<String, String> {
 
 /// Print one `Family Count` pair per store family on one line.
 fn State(Path:&std::path::Path) -> Result<(), String> {
-
 	let mut Parts:Vec<String> = Vec::new();
 
 	for One in Store::Family::All() {
@@ -803,7 +770,6 @@ fn List_Commands(
 
 	Filter:Option<&str>,
 ) -> Result<(), String> {
-
 	let Rows = Store::Command::Read(Path)?;
 
 	let Filtered:Vec<_> = Rows
@@ -818,13 +784,9 @@ fn List_Commands(
 	for Each in Filtered.iter().take(24) {
 		println!(
 			"  {:<48} {:<8} {}:{}",
-
 			Each.ID,
-
 			Each.Side,
-
 			Each.Module,
-
 			Each.Line.unwrap_or(0)
 		);
 	}
@@ -838,7 +800,6 @@ fn List_Services(
 
 	Filter:Option<&str>,
 ) -> Result<(), String> {
-
 	let Rows = Store::Service::Read(Path)?;
 
 	let Filtered:Vec<_> = Rows
@@ -853,7 +814,6 @@ fn List_Services(
 	for Each in Filtered.iter().take(24) {
 		println!(
 			"  {:<40} {:<10} {:<8} {}",
-
 			Each.ID, Each.Symbol, Each.Side, Each.Module
 		);
 	}
@@ -864,7 +824,6 @@ fn List_Services(
 /// Handle `machine add <machine> <from> <event> <to> <guard>`, replacing a
 /// transition with the same key.
 fn Machine(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
-
 	if Words.get(1) != Some(&"add") {
 		println!("usage: machine add <machine> <from> <event> <to> <guard>");
 
@@ -897,15 +856,10 @@ fn Machine(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 
 	println!(
 		"machine added: {} --{}--> {} (guard {}) \\ {} transition(s)",
-
 		One.Machine,
-
 		One.Event,
-
 		One.To,
-
 		One.Guard,
-
 		Store::Machine::Write(Path, &Rows)?
 	);
 

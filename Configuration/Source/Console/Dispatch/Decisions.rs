@@ -20,16 +20,13 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	let Filter = Words.get(1).cloned();
 
 	for Each in Store::Decision::Read(&Path)? {
 		match &Filter {
 			Some(Filter) => {
 				if !Each.Subject.contains(&Filter[..])
-
 					&& !Each.ID.contains(&Filter[..])
-
 				{
 					continue;
 				}
@@ -40,7 +37,6 @@ pub(crate) fn Fn(
 
 		println!(
 			"{} kind={} subject={} gate={} why={}",
-
 			Each.ID, Each.Kind, Each.Subject, Each.Gate, Each.Why
 		);
 	}

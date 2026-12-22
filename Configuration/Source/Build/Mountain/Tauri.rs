@@ -38,7 +38,6 @@
 use std::fs::read_to_string;
 
 use serde::Serialize;
-
 use serde_json::Value;
 
 use super::*;
@@ -57,7 +56,6 @@ pub(super) fn Configure_Tauri(
 
 	IsDev:bool,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	if IsDev {
 		return Ok(());
 	}
@@ -78,11 +76,8 @@ pub(super) fn Configure_Tauri(
 
 	let mut Tauri:Value = M!(Take_Ok_Or(
 		json5::from_str(&Content),
-
 		Value,
-
 		_,
-
 		serde_json::from_str(&Content)?
 	));
 
@@ -114,7 +109,6 @@ pub(super) fn Configure_Tauri(
 	// the build script and force Cargo to recompile Mountain each time. Write
 	// only when the effective config actually changed.
 	if std::fs::read_to_string(File).ok().as_deref() != Some(Rendered.as_str())
-
 	{
 		std::fs::write(File, Rendered)?;
 	}
@@ -146,7 +140,6 @@ pub(super) fn Configure_Tauri(
 fn Materialize_Static_Application_At(
 	Base:&std::path::Path,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	// `Base` is `Element/Mountain`: the build script passes `.` (its cwd), and
 	// the CLI passes the absolute directory before Tauri validates
 	// `frontendDist`. Paths are built from `Base` so both callers agree.
@@ -202,13 +195,9 @@ fn Materialize_Static_Application_At(
 	for (Source, Name) in {
 		let Eliminated:[(&std::path::Path, &str); 5] = [
 			(&Vs, "vs"),
-
 			(&Extensions, "extensions"),
-
 			(&Manifest, "extensions.manifest.json"),
-
 			(&Asar, "node_modules.asar"),
-
 			(&Product, "product.json"),
 		];
 
@@ -247,14 +236,10 @@ fn Materialize_Static_Application_At(
 
 	let StaticLinks:[(&std::path::Path, &str); 4] = [
 		(&NodeModules, "Static/node_modules"),
-
 		(&NodeModules, "Static/node_modules.asar"),
-
 		(&Rest.join("extensions"), "Static/extensions"),
-
 		(
 			&Rest.join("extensions.manifest.json"),
-
 			"Static/extensions.manifest.json",
 		),
 	];
@@ -285,9 +270,7 @@ fn Materialize_Static_Application_At(
 
 	let WorkerLinks:[(&std::path::Path, &str); 3] = [
 		(&Worker.join("Worker.js"), "Worker.js"),
-
 		(&Worker.join("Worker"), "Worker"),
-
 		(&Worker.join("Telemetry"), "Telemetry"),
 	];
 
@@ -320,7 +303,6 @@ fn Materialize_Static_Application_At(
 pub(super) fn Prepare_Frontend(
 	LandRoot:&std::path::Path,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	Materialize_Static_Application_At(&LandRoot.join("Element/Mountain"))
 }
 
@@ -336,7 +318,6 @@ fn Copy_Or_Replace(
 
 	Dest:&std::path::Path,
 ) -> std::io::Result<()> {
-
 	let Metadata = std::fs::symlink_metadata(Source)?;
 
 	// A stale symlink at the destination is removed first: `create_dir_all`
@@ -369,10 +350,8 @@ fn Copy_Or_Replace(
 
 	if let (Ok(Src), Ok(Dst)) =
 		(std::fs::metadata(Source), std::fs::metadata(Dest))
-
 	{
 		if Src.len() == Dst.len() && Src.modified().ok() == Dst.modified().ok()
-
 		{
 			return Ok(());
 		}
@@ -395,16 +374,13 @@ fn Copy_Or_Replace(
 /// Panics when no Tauri `Host_Entry` places `extensions.manifest.json` or when
 /// the manifest file does not exist at its resolved path.
 pub(super) fn Ensure_Extensions_Manifest() {
-
 	let Entries = Store::Host::Entry::Defaults();
 
 	let Entry = M!(Let_Some(
 		Entries.iter().find(|Each| {
 			Each.Host == "Tauri" && Each.To == "extensions.manifest.json"
 		}),
-
 		Entry,
-
 		{
 			panic!(
 				"no Tauri Host_Entry places extensions.manifest.json in the \

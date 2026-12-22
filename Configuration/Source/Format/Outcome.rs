@@ -27,7 +27,6 @@ use std::path::PathBuf;
 /// The record of one pass over one file.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// The file the pass read.
 	pub Path:PathBuf,
 
@@ -42,7 +41,6 @@ pub struct Struct {
 }
 
 impl Struct {
-
 	/// The record of a pass that rewrote the file.
 	pub fn Changed(Target:&crate::Format::Target::Struct) -> Self {
 		Self {

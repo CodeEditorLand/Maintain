@@ -33,11 +33,9 @@
 //! entry alone.
 
 use oxc_ast::ast;
-
 use oxc_span::GetSpan;
 
 use crate::Derive::Editor::Parse;
-
 use super::Project::{
 	Cancellation::Cancellation,
 	Operation::Operation,
@@ -48,7 +46,6 @@ use super::Project::{
 
 /// What one extraction is asked for.
 pub struct Request<'a> {
-
 	/// The exact source text that was read.
 	pub Text:&'a str,
 
@@ -72,12 +69,9 @@ pub struct Request<'a> {
 /// Returns `Err` when `Text` does not parse, the selected constant, class or
 /// method is absent, or a parameter or return annotation is missing.
 pub fn Fn(Request:&Request<'_>) -> Result<Operation, Vec<String>> {
-
 	Parse::Fn(
 		Request.Text,
-
 		Request.Path,
-
 		Extractor {
 			Class:Request.Class,
 			Constant:Request.Constant,
@@ -89,7 +83,6 @@ pub fn Fn(Request:&Request<'_>) -> Result<Operation, Vec<String>> {
 
 /// The selection pass.
 struct Extractor<'a> {
-
 	/// The exact source text, for annotation slices.
 	Text:&'a str,
 
@@ -104,7 +97,6 @@ struct Extractor<'a> {
 }
 
 impl Parse::Visit<Operation> for Extractor<'_> {
-
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Operation, Vec<String>> {
 		let mut Channel:Option<String> = None;
 
@@ -157,7 +149,6 @@ impl Parse::Visit<Operation> for Extractor<'_> {
 		let Channel = M!(Take_Some_Or(Channel, Each, {
 			return Err(vec![format!(
 				"no string constant named `{}` in the selected module",
-
 				self.Constant
 			)]);
 		}));
@@ -165,7 +156,6 @@ impl Parse::Visit<Operation> for Extractor<'_> {
 		let Body = M!(Take_Some_Or(Body, Each, {
 			return Err(vec![format!(
 				"no class named `{}` in the selected module",
-
 				self.Class
 			)]);
 		}));
@@ -197,7 +187,6 @@ impl Parse::Visit<Operation> for Extractor<'_> {
 		let Method = M!(Take_Some_Or(Found, Each, {
 			return Err(vec![format!(
 				"no method named `{}` on class `{}`",
-
 				self.Method, self.Class
 			)]);
 		}));
@@ -256,7 +245,6 @@ impl Parse::Visit<Operation> for Extractor<'_> {
 			None => {
 				return Err(vec![format!(
 					"method `{}` has no return type annotation",
-
 					self.Method
 				)]);
 			},
@@ -292,7 +280,6 @@ fn Constant(
 
 	Name:&str,
 ) -> Result<Option<String>, Vec<String>> {
-
 	for Each in &Declaration.declarations {
 		match (match &Each.id {
 			ast::BindingPattern::BindingIdentifier(Identifier) => {
@@ -326,7 +313,6 @@ fn Constant(
 
 /// Whether a class binding is the selected class.
 fn Named(Identifier:&Option<ast::BindingIdentifier<'_>>, Name:&str) -> bool {
-
 	match Identifier {
 		Some(Each) => Each.name.as_str() == Name,
 
@@ -336,6 +322,5 @@ fn Named(Identifier:&Option<ast::BindingIdentifier<'_>>, Name:&str) -> bool {
 
 /// The source text one span covers.
 fn Slice(Text:&str, Span:oxc_span::Span) -> String {
-
 	Text[Span.start as usize..Span.end as usize].to_string()
 }

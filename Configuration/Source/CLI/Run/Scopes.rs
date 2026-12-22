@@ -13,7 +13,6 @@ use crate::Runtime::{Error::Result::Type, Root};
 
 /// List every manifest the policy lets the update pass see.
 pub fn Fn() -> Type<()> {
-
 	let LandRoot = Root::Fn()?;
 
 	let Resolved = crate::Policy::Defaults::Fn();

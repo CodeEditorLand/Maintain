@@ -19,14 +19,11 @@ pub fn Fn(
 
 	DryRun:bool,
 ) -> Type<()> {
-
 	let LandRoot = Root::Fn()?;
 
 	let Operation = M!(Take_Some_Or(
 		Operation,
-
 		Chosen,
-
 		crate::Documentation::Verb::Enum::Render
 	));
 

@@ -25,7 +25,6 @@ use crate::Runtime::Error::{Enum, Result::Type};
 ///
 /// Returns `Enum::Manifest` naming the path when it cannot be read.
 pub fn Fn(At:&Path) -> Type<String> {
-
 	fs::read_to_string(At)
 		.map_err(|Cause| Enum::Manifest(format!("{}: {}", At.display(), Cause)))
 }

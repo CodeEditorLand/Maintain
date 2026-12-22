@@ -11,9 +11,8 @@
 //!   exec astro build` in `Element/Sky` into a per-builder staging tree
 //!   (`Target.next.<pid>`) with `NODE_OPTIONS`, `Increment`, the provider's
 //!   `__INCREMENT__`, the Route env and optional `MaintainBinary`, swaps the
-//!   staging tree into `Target` on
-//!   success, publishes `Sky/Pages`, records the producer edge, and returns a
-//!   `pages ...` summary.
+//!   staging tree into `Target` on success, publishes `Sky/Pages`, records the
+//!   producer edge, and returns a `pages ...` summary.
 //! - `MUST` refuse an absent `Rest/Tree` artefact (mechanism: `Result` from
 //!   `Ask::One`) and a tree that is not closed (mechanism: `Result`/guard);
 //!   `MUST` refuse a missing `Element/Rest/Target/Microsoft/VSCode/out/vs`
@@ -44,7 +43,6 @@ fn Locked(Cause:&str) -> bool { Tabular::Open::Locked(Cause) }
 /// Retry a store operation that fails only because another process holds the
 /// store lock, with bounded exponential backoff.
 fn Retry<T>(Op:impl Fn() -> Result<T, String>) -> Result<T, String> {
-
 	Tabular::Open::Retry(Op)
 }
 
@@ -56,7 +54,6 @@ fn Retry<T>(Op:impl Fn() -> Result<T, String>) -> Result<T, String> {
 /// cannot run or exits non-zero, publishing fails, or the producer edge cannot
 /// be recorded.
 pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
-
 	// Sky consumes the Route record, not a raw variant name: `Route_Env` maps
 	// `--Variant` to `LandRoute` (and the canonical `Variant` for a shell
 	// name), refusing unknown values naming the known shells/routes/presets
@@ -112,13 +109,9 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 						let Refreshed = Retry(|| {
 							Store::Publish::Fn(
 								Store,
-
 								"Rest",
-
 								"Tree",
-
 								&One.At,
-
 								&One.Variant,
 							)
 							.map(|_| ())
@@ -133,10 +126,8 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 
 					M!(Guard(
 						Readiness.Ready,
-
 						format!(
 							"Rest/Tree is not closed: {}",
-
 							Readiness.Waiting.join(", ")
 						)
 					));
@@ -151,7 +142,6 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 				false => {
 					println!(
 						"note: pages store absent ({}); Rest/Tree readiness not checked",
-
 						Store.display()
 					);
 
@@ -177,7 +167,6 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 	if !Rest.is_dir() {
 		return Err(format!(
 			"Rest tree incomplete at {}: run Rest server before building Sky",
-
 			Rest.display()
 		));
 	}
@@ -211,15 +200,12 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 
 	let SelfBinary = M!(Take_Some_Or(
 		std::env::current_exe().ok().map(|Each| M!(Each |> Lossy)),
-
 		Each,
-
 		String::new()
 	));
 
-	let mut Environment:Vec<(&str, &str)> = vec![
-		("NODE_OPTIONS", "--max-old-space-size=16384"),
-	];
+	let mut Environment:Vec<(&str, &str)> =
+		vec![("NODE_OPTIONS", "--max-old-space-size=16384")];
 
 	if let Some(Increment) = &Increment {
 		Environment.push(("Increment", Increment.as_str()));
@@ -237,28 +223,31 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 
 		(
 			Common::Build::Increment::Resolve(&Env),
-
 			Common::Build::Dev::Resolve(&Env),
-
 			Common::Build::Dev::Track(&Env),
-
 			Common::Build::Define::Json(&Env),
 		)
 	};
 
 	Environment.push(("__INCREMENT__", Final.as_str()));
 
-	Environment.push(("__DEV__", match Dev {
-		true => "true",
+	Environment.push((
+		"__DEV__",
+		match Dev {
+			true => "true",
 
-		false => "false",
-	}));
+			false => "false",
+		},
+	));
 
-	Environment.push(("__TRACK_DISPOSABLES__", match Track {
-		true => "true",
+	Environment.push((
+		"__TRACK_DISPOSABLES__",
+		match Track {
+			true => "true",
 
-		false => "false",
-	}));
+			false => "false",
+		},
+	));
 
 	Environment.push(("__LAND_DEFINES__", Defines.as_str()));
 
@@ -272,11 +261,8 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 
 	let Code = crate::Runtime::Command::Stream::Fn(
 		"pnpm",
-
 		&["exec", "astro", "build", "--outDir", OutDir.as_str()],
-
 		&Sky,
-
 		&Environment,
 	)
 	.map_err(|Cause| format!("Sky build could not run: {Cause}"))?;
@@ -312,7 +298,6 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 	if crate::Build::Export::Absent(Store) {
 		println!(
 			"pages	store absent ({}); Sky/Pages not published",
-
 			Store.display()
 		);
 
@@ -335,19 +320,14 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 		false => {
 			Store::ProducedBy::Record(
 				Store,
-
 				"Element/Sky/Target",
-
 				"Sky build",
-
 				match cfg!(debug_assertions) {
 					true => "debug",
 
 					false => "release",
 				},
-
 				std::path::Path::new(&SelfBinary),
-
 				&Lock_Digest,
 			)
 			.map_err(|Cause| {
@@ -360,7 +340,6 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 
 	Ok(format!(
 		"pages	{} {} {} {}",
-
 		Published.Element, Published.Kind, Published.At, Published.Digest
 	))
 }

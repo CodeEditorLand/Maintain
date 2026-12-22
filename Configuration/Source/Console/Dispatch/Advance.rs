@@ -19,7 +19,6 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	if Words.len() < 4 {
 		println!("usage: advance <StateFamily> <state> <event>");
 
@@ -31,12 +30,10 @@ pub(crate) fn Fn(
 	match Rows
 		.into_iter()
 		.find(|Each| Each.From == Words[2] && Each.Event == Words[3])
-
 	{
 		Some(One) => {
 			println!(
 				"{} {} --{}--> {} guard={}",
-
 				Words[1], One.From, One.Event, One.To, One.Guard
 			)
 		},
@@ -44,7 +41,6 @@ pub(crate) fn Fn(
 		None => {
 			println!(
 				"advance: {} has no transition `{}` from `{}`",
-
 				Words[1], Words[3], Words[2]
 			)
 		},

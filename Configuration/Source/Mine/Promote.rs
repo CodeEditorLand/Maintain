@@ -25,7 +25,6 @@ use std::path::Path;
 /// Returns an error string when the candidate is absent, not a `FactKind`,
 /// not `Admitted`, or when writing or reducing fails.
 pub fn Fn(Store:&Path, ID:&str) -> Result<String, String> {
-
 	let Candidates = Store::Candidate::Read(Store)?;
 
 	let One =
@@ -40,7 +39,6 @@ pub fn Fn(Store:&Path, ID:&str) -> Result<String, String> {
 	if One.Status != "Admitted" {
 		return Err(format!(
 			"candidate `{ID}` is not admitted (status `{}`)",
-
 			One.Status
 		));
 	}
@@ -58,9 +56,7 @@ pub fn Fn(Store:&Path, ID:&str) -> Result<String, String> {
 
 		Field:vec![
 			String::from("Id"),
-
 			String::from("Module"),
-
 			String::from("Line"),
 		],
 

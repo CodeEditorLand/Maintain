@@ -16,7 +16,6 @@ use super::{Channel_Rows, With_Scratch};
 
 /// An empty channel id is refused by `Store::Channel::Write`.
 pub fn Fn(StorePath:&Path, _SourceRoot:&Path) -> Result<(), String> {
-
 	With_Scratch::Fn(StorePath, "empty-channel-id", |Scratch| {
 		let mut Rows = Channel_Rows::Fn(Scratch)?;
 

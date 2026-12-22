@@ -28,7 +28,6 @@ pub fn Fn(
 
 	Apply:bool,
 ) -> Type<()> {
-
 	let LandRoot = Root::Fn()?;
 
 	match Repository.is_empty() {
@@ -37,13 +36,9 @@ pub fn Fn(
 
 			crate::Transfer::Repository::Fn(
 				&LandRoot,
-
 				&SourceOrg,
-
 				&DestinationOrg,
-
 				&Repository,
-
 				DryRun || !Apply,
 			)
 		},
@@ -55,11 +50,8 @@ pub fn Fn(
 
 			crate::Transfer::Copy::Fn(
 				std::path::Path::new(&Source),
-
 				std::path::Path::new(&Destination),
-
 				DryRun,
-
 				Apply,
 			)
 		},

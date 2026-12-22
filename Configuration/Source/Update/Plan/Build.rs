@@ -76,7 +76,6 @@ pub fn Fn(
 
 	Intent:Intent::Enum,
 ) -> Type<Struct> {
-
 	let mut Out = Struct {
 		Actions:Vec::new(),
 
@@ -130,11 +129,8 @@ pub fn Fn(
 
 	Out.Summary = format!(
 		"{}: {} action(s), {} refusal(s)",
-
 		Resolved.Mode,
-
 		Out.Actions.len(),
-
 		Out.Refusals.len()
 	);
 
@@ -149,7 +145,6 @@ fn Refresh(
 
 	Out:&mut Struct,
 ) {
-
 	if !Ecosystem::Keep::Fn(Kind::Enum::Cargo, Ecosystem) {
 		return;
 	}
@@ -175,7 +170,6 @@ fn Rewrite(
 
 	Out:&mut Struct,
 ) {
-
 	if Ecosystem::Keep::Fn(Kind::Enum::Cargo, Ecosystem) {
 		for Target in Owners(Targets) {
 			Out.Actions.push(Upgrade(Resolved, Target));
@@ -215,7 +209,6 @@ fn Upgrade(
 
 	Target:&crate::Manifest::Struct,
 ) -> Action::Enum {
-
 	let mut Args:Vec<String> = vec!["upgrade".to_string()];
 
 	if Resolved.Cargo.Incompatible {
@@ -253,24 +246,15 @@ fn Ncu(
 
 	Target:&crate::Manifest::Struct,
 ) -> Action::Enum {
-
 	let mut Args:Vec<String> = vec![
 		"-u".to_string(),
-
 		"--packageFile".to_string(),
-
 		Target.Path.display().to_string(),
-
 		"--dep".to_string(),
-
 		Resolved.NPM.DepGroups.join(","),
-
 		"--concurrency".to_string(),
-
 		Resolved.NPM.Concurrency.to_string(),
-
 		"--target".to_string(),
-
 		Resolved.NPM.Target.clone(),
 	];
 
@@ -305,7 +289,6 @@ fn Writes(
 
 	Out:&mut Struct,
 ) {
-
 	let Rewrite = Resolved.Mode == Mode::Enum::Latest;
 
 	CargoSide(Resolved, Targets, Locked, Ecosystem, Rewrite, Out);
@@ -318,7 +301,6 @@ fn Writes(
 		Out.Notes.push(Note::Struct {
 			Text:concat!(
 				"mode defined: npm is untouched - ",
-
 				"`--mode latest` is the only path to a rewrite"
 			)
 			.to_string(),
@@ -346,7 +328,6 @@ fn CargoSide(
 
 	Out:&mut Struct,
 ) {
-
 	if !Ecosystem::Keep::Fn(Kind::Enum::Cargo, Ecosystem) {
 		return;
 	}
@@ -368,7 +349,6 @@ fn Install(
 
 	mut Out:Struct,
 ) -> Struct {
-
 	let Frozen = Resolved.Mode == Mode::Enum::Outdated;
 
 	if Ecosystem::Keep::Fn(Kind::Enum::NPM, Ecosystem) {
@@ -390,9 +370,7 @@ fn Install(
 	}
 
 	if Ecosystem::Keep::Fn(Kind::Enum::Cargo, Ecosystem)
-
 		&& !Of(Targets, Kind::Enum::Cargo).is_empty()
-
 	{
 		let Args = match Frozen {
 			true => vec!["fetch".to_string(), "--locked".to_string()],
@@ -432,7 +410,6 @@ fn Pinned(
 
 	mut Out:Struct,
 ) -> Type<Struct> {
-
 	if Resolved.Mode == Mode::Enum::Outdated {
 		return Err(Enum::Refused(
 			"pin: mode outdated writes nothing - the committed tree wins"
@@ -442,15 +419,10 @@ fn Pinned(
 
 	CargoSide(
 		Resolved,
-
 		Targets,
-
 		&Lock::Fn(LandRoot)?,
-
 		Ecosystem,
-
 		true,
-
 		&mut Out,
 	);
 
@@ -473,7 +445,6 @@ fn CargoWrites(
 
 	Out:&mut Struct,
 ) {
-
 	let File = M!(Take_Ok(Cargo::Fn(&Target.Path), File, _, {
 		Record(Resolved, Target, "*", false, Out);
 
@@ -492,9 +463,7 @@ fn CargoWrites(
 			if Resolved.Mode == Mode::Enum::Latest && !Target.Dependent {
 				let Restored = M!(Take_Some_Or(
 					Bare::Fn(Version),
-
 					Found,
-
 					Version.to_string()
 				));
 
@@ -505,7 +474,6 @@ fn CargoWrites(
 					From:Version.to_string(),
 					Label:format!(
 						"{} {} (restore rejected)",
-
 						Entry.Name, Version
 					),
 					Name:Entry.Name.clone(),
@@ -537,13 +505,11 @@ fn Pin(
 
 	Out:&mut Struct,
 ) {
-
 	if Resolved
 		.Registry
 		.Chain
 		.iter()
 		.any(|Each| Each.as_str() == Entry.Name.as_str())
-
 	{
 		Governed(Resolved, Target, Entry, Version, Rewrite, Out);
 
@@ -586,12 +552,9 @@ fn Governed(
 
 	Out:&mut Struct,
 ) {
-
 	let Latest = M!(Take_Some_Or(
 		Resolved.Registry.EffectiveLatest.get(&Entry.Name),
-
 		Found,
-
 		{
 			Out.Notes.push(Note::Struct {
 				Text:format!(
@@ -613,13 +576,11 @@ fn Governed(
 
 	let To = format!(
 		"{}{}",
-
 		(match Exact {
 			true => "=",
 
 			false => "",
 		}),
-
 		Latest
 	);
 
@@ -641,7 +602,6 @@ fn Governed(
 	Out.Notes.push(Note::Struct {
 		Text:format!(
 			"{} {} -> {} pending (update pin)",
-
 			Entry.Name, Version, To
 		),
 	});
@@ -655,7 +615,6 @@ fn NPMWrites(
 
 	Out:&mut Struct,
 ) {
-
 	let Package = match NPM::Fn(&Target.Path) {
 		Ok(Some(Package)) => Some(Package),
 
@@ -690,7 +649,6 @@ fn Python(
 
 	Out:&mut Struct,
 ) {
-
 	if !Ecosystem::Keep::Fn(Kind::Enum::Python, Ecosystem) {
 		return;
 	}
@@ -714,7 +672,6 @@ fn Python(
 	Out.Notes.push(Note::Struct {
 		Text:concat!(
 			"python: requirements.txt has no lockfile - ",
-
 			"report only (set Policy.python.manager)"
 		)
 		.to_string(),
@@ -731,10 +688,8 @@ fn Verify(
 
 	Out:&mut Struct,
 ) {
-
 	if Resolved.Mode != Mode::Enum::Latest
 		|| !Ecosystem::Keep::Fn(Kind::Enum::NPM, Ecosystem)
-
 	{
 		return;
 	}
@@ -754,7 +709,6 @@ fn Verify(
 
 /// Every Cargo manifest that owns a workspace, in discovery order.
 fn Owners(Targets:&[crate::Manifest::Struct]) -> Vec<&crate::Manifest::Struct> {
-
 	Of(Targets, Kind::Enum::Cargo)
 		.into_iter()
 		.filter(|Target| Workspace::Fn(&Target.Path))
@@ -767,7 +721,6 @@ fn Of(
 
 	Ecosystem:Kind::Enum,
 ) -> Vec<&crate::Manifest::Struct> {
-
 	Targets.iter().filter(|Target| Target.Kind == Ecosystem).collect()
 }
 
@@ -783,7 +736,6 @@ fn Record(
 
 	Out:&mut Struct,
 ) -> bool {
-
 	match Refuse::Fn(Resolved, Target, Name, Parsed) {
 		Some(Refusal) => {
 			Out.Refusals.push(Refusal);
@@ -797,10 +749,8 @@ fn Record(
 
 /// Whether a requirement is a range the manifest never finished.
 fn Need(Version:&str) -> bool {
-
 	!["=", "<", ">", "^", "~", "*"]
 		.iter()
 		.any(|Prefix| Version.starts_with(Prefix))
-
 		&& Version.split('.').count() < 3
 }

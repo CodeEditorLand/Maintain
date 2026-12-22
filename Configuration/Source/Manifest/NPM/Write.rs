@@ -35,7 +35,6 @@ use crate::{
 /// Returns `Enum::Manifest` when serialisation, UTF-8 conversion or writing
 /// the file fails.
 pub fn Fn(File:&File::Struct) -> Type<bool> {
-
 	let Next = Render(&File.Data)?;
 
 	if Next == File.Text {
@@ -51,7 +50,6 @@ pub fn Fn(File:&File::Struct) -> Type<bool> {
 
 /// Serialise a document with tab indentation and one trailing newline.
 fn Render(Data:&serde_json::Value) -> Type<String> {
-
 	let mut Text = Tabular::JSON::Tabbed(Data).map_err(Enum::Manifest)?;
 
 	Text.push('\n');

@@ -21,7 +21,6 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-
 	println!("code mode: enter `code` or use `: <command>`");
 
 	Ok(())

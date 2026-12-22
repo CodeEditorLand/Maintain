@@ -29,7 +29,6 @@ use crate::Run::{
 /// The resolved configuration of one development run.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// The profile name this run resolved.
 	#[serde(rename = "profile_name")]
 	pub ProfileName:String,
@@ -64,7 +63,6 @@ pub struct Struct {
 }
 
 impl Struct {
-
 	/// Build one configuration from the switches and a resolved environment.
 	pub fn New(
 		Argument:&Argument,
@@ -114,7 +112,6 @@ impl Struct {
 				.get(*Name)
 				.map(|Value| Value == "true")
 				.unwrap_or(false)
-
 			{
 				true => {
 					return Some((*Name).to_string());

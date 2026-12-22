@@ -24,7 +24,6 @@ use Store::{Obligation::Type as Obligation, Workaround::Type};
 
 /// The declared workaround rows.
 pub fn Rows() -> Vec<Type> {
-
 	vec![
 		Type {
 			ID:String::from("Rest/Extension.Shared_Alias"),
@@ -61,7 +60,6 @@ pub fn Rows() -> Vec<Type> {
 
 			Derivation:String::from("maintain:workaround"),
 		},
-
 		Type {
 			ID:String::from("Rest/Extensions.GitHub_Excluded"),
 
@@ -98,7 +96,6 @@ pub fn Rows() -> Vec<Type> {
 
 			Derivation:String::from("maintain:workaround"),
 		},
-
 		Type {
 			ID:String::from("Rest/Manifest.Location_And_Staging"),
 
@@ -133,7 +130,6 @@ pub fn Rows() -> Vec<Type> {
 
 			Derivation:String::from("maintain:workaround"),
 		},
-
 		Type {
 			ID:String::from("Rest/Enablement.Mirror"),
 
@@ -165,7 +161,6 @@ pub fn Rows() -> Vec<Type> {
 
 			Derivation:String::from("maintain:workaround"),
 		},
-
 		Type {
 			ID:String::from("Rest/Server.Builtin_Filter"),
 
@@ -197,7 +192,6 @@ pub fn Rows() -> Vec<Type> {
 
 			Derivation:String::from("maintain:workaround"),
 		},
-
 		Type {
 			ID:String::from("Worker/Build.Define_Escape"),
 
@@ -231,7 +225,6 @@ pub fn Rows() -> Vec<Type> {
 
 			Derivation:String::from("maintain:workaround"),
 		},
-
 		Type {
 			ID:String::from("Wind/Build.Esbuild_Default"),
 
@@ -262,7 +255,6 @@ pub fn Rows() -> Vec<Type> {
 
 			Derivation:String::from("maintain:workaround"),
 		},
-
 		Type {
 			ID:String::from("Common/Build.Esbuild_Compile"),
 
@@ -293,7 +285,6 @@ pub fn Rows() -> Vec<Type> {
 
 			Derivation:String::from("maintain:workaround"),
 		},
-
 		Type {
 			ID:String::from("Grove/Transport.WASM_Mock_Response"),
 
@@ -327,7 +318,6 @@ pub fn Rows() -> Vec<Type> {
 
 			Derivation:String::from("maintain:workaround"),
 		},
-
 		Type {
 			ID:String::from("Grove/Host.Dropped_Receiver"),
 
@@ -358,7 +348,6 @@ pub fn Rows() -> Vec<Type> {
 
 			Derivation:String::from("maintain:workaround"),
 		},
-
 		Type {
 			ID:String::from("Air/HealthCheck.Simulated_Auth"),
 
@@ -394,7 +383,6 @@ pub fn Rows() -> Vec<Type> {
 
 			Derivation:String::from("maintain:workaround"),
 		},
-
 		Type {
 			ID:String::from("Sky/Build.Inline_Transforms"),
 
@@ -426,7 +414,6 @@ pub fn Rows() -> Vec<Type> {
 
 			Derivation:String::from("maintain:workaround"),
 		},
-
 		Type {
 			ID:String::from("Mountain/Process.Bootstrap_Layout_Probe"),
 
@@ -468,7 +455,6 @@ pub fn Rows() -> Vec<Type> {
 
 /// The obligations the declared workaround causes name.
 pub fn Obligations() -> Vec<Obligation> {
-
 	vec![
 		Obligation {
 			ID:String::from("Extension::Shared_Alias"),
@@ -492,7 +478,6 @@ pub fn Obligations() -> Vec<Obligation> {
 
 			Status:String::from("Open"),
 		},
-
 		Obligation {
 			ID:String::from("Extension::Shared_Dependency_Conflict"),
 
@@ -515,7 +500,6 @@ pub fn Obligations() -> Vec<Obligation> {
 
 			Status:String::from("Open"),
 		},
-
 		Obligation {
 			ID:String::from("Extension::Location_Authority"),
 
@@ -536,7 +520,6 @@ pub fn Obligations() -> Vec<Obligation> {
 
 			Status:String::from("Open"),
 		},
-
 		Obligation {
 			ID:String::from("Extension::Enablement_Owner"),
 
@@ -558,7 +541,6 @@ pub fn Obligations() -> Vec<Obligation> {
 
 			Status:String::from("Open"),
 		},
-
 		Obligation {
 			ID:String::from("Walker::Specifier_Classification"),
 
@@ -579,7 +561,6 @@ pub fn Obligations() -> Vec<Obligation> {
 
 			Status:String::from("Open"),
 		},
-
 		Obligation {
 			ID:String::from("Compiler::Define"),
 
@@ -600,7 +581,6 @@ pub fn Obligations() -> Vec<Obligation> {
 
 			Status:String::from("Closed"),
 		},
-
 		Obligation {
 			ID:String::from("Compiler::Per_Element_ESBuild"),
 
@@ -623,7 +603,6 @@ pub fn Obligations() -> Vec<Obligation> {
 
 			Status:String::from("Closed"),
 		},
-
 		Obligation {
 			ID:String::from("Grove::WASM_Invoke"),
 
@@ -642,7 +621,6 @@ pub fn Obligations() -> Vec<Obligation> {
 
 			Status:String::from("Closed"),
 		},
-
 		Obligation {
 			ID:String::from("Grove::Host_Bridge"),
 
@@ -662,7 +640,6 @@ pub fn Obligations() -> Vec<Obligation> {
 
 			Status:String::from("Closed"),
 		},
-
 		Obligation {
 			ID:String::from("Air::Auth_Health_Probe"),
 
@@ -682,7 +659,6 @@ pub fn Obligations() -> Vec<Obligation> {
 
 			Status:String::from("Open"),
 		},
-
 		Obligation {
 			ID:String::from("Rest::Rewrite_Transforms"),
 
@@ -703,7 +679,6 @@ pub fn Obligations() -> Vec<Obligation> {
 
 			Status:String::from("Open"),
 		},
-
 		Obligation {
 			ID:String::from("Packaging::Layout_Authority"),
 
@@ -734,7 +709,6 @@ pub fn Obligations() -> Vec<Obligation> {
 /// Returns an error string when writing the obligations or the workaround
 /// rows fails.
 pub fn Fn(Store:&Path) -> Result<(usize, usize), String> {
-
 	let Rows = Rows();
 
 	let Causes = Obligations();
@@ -744,18 +718,12 @@ pub fn Fn(Store:&Path) -> Result<(usize, usize), String> {
 	Ok((
 		Store::Workaround::Write_With(
 			Store,
-
 			&Rows,
-
 			Rows.len(),
-
 			0,
-
 			"maintain:workaround",
-
 			"workarounds",
 		)?,
-
 		Obligation_Count,
 	))
 }

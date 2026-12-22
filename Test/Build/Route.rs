@@ -117,7 +117,6 @@ fn MapsEveryConfiguredProfileAndOverlay() {
 	] {
 		assert!(
 			Names.contains(&Expected),
-
 			"configured profile {Expected} is mapped onto a Route row"
 		);
 	}
@@ -145,7 +144,6 @@ fn MapsEveryConfiguredProfileAndOverlay() {
 
 				assert!(
 					Names.contains(&Name),
-
 					"config profile {Name} is in the Route record PROFILES"
 				);
 			}
@@ -171,7 +169,6 @@ fn MapsEveryConfiguredProfileAndOverlay() {
 
 		assert!(
 			OverlayNames.contains(&Overlay.as_str()),
-
 			"overlay {Overlay} is mapped by OVERLAYS"
 		);
 	}
@@ -179,120 +176,70 @@ fn MapsEveryConfiguredProfileAndOverlay() {
 
 #[test]
 fn MapsRepresentativeRouteProfiles() {
-
 	let Root = LandRoot();
 
 	for (Profile, Preset, Route, Variant, Pack, Boot, Rest) in [
 		("debug-server", "Server", "R2", "Mountain", "", false, "Server"),
-
 		("debug-sidecar", "Sidecar", "R3", "Mountain", "", false, "Static"),
-
 		("debug-static", "Static", "R4", "Mountain", "", false, "Static"),
-
 		(
 			"debug-ipc",
-
 			"IPC",
-
 			"R5",
-
 			"Bundled/Workbench",
-
 			"workbench",
-
 			true,
-
 			"IPC",
 		),
-
 		(
 			"debug-embedded",
-
 			"Embedded",
-
 			"R30",
-
 			"Bundled/Workbench",
-
 			"workbench",
-
 			true,
-
 			"Static",
 		),
-
 		(
 			"debug-minimal",
-
 			"Minimal",
-
 			"R31",
-
 			"Bundled/Workbench",
-
 			"workbench",
-
 			true,
-
 			"Static",
 		),
-
 		(
 			"debug-headless",
-
 			"Headless",
-
 			"R33",
-
 			"Node",
-
 			"",
-
 			false,
-
 			"ExtensionHost",
 		),
-
 		("debug-remote", "Remote", "R12", "Mountain", "", false, "Static"),
-
 		("debug-worker", "Worker", "R10", "Mountain", "", false, "Static"),
-
 		("debug-electron", "Electron", "R7", "Electron", "", false, "Desktop"),
-
 		(
 			"debug-browser-bundled",
-
 			"WorkerBrowser",
-
 			"R23",
-
 			"Bundled/Browser",
-
 			"browser",
-
 			true,
-
 			"Static",
 		),
-
 		(
 			"debug-bundled-all",
-
 			"Bundled",
-
 			"R14",
-
 			"Bundled/Workbench",
-
 			"electron browser sessions workbench",
-
 			true,
-
 			"Static",
 		),
-
 		("web-browser", "ServerBrowser", "R1", "Browser", "", false, "Server"),
-
 		("debug-mountain", "Sidecar", "R3", "Mountain", "", false, "Static"),
 	] {
 		let Row = For_Profile(&Root, Profile)
@@ -318,7 +265,6 @@ fn MapsRepresentativeRouteProfiles() {
 		{
 			assert!(
 				Pairs.iter().any(|(Name, _)| *Name == Key),
-
 				"{Profile} env carries {Key}"
 			);
 		}
@@ -329,7 +275,6 @@ fn MapsRepresentativeRouteProfiles() {
 
 #[test]
 fn MapsOverlaysToRowsOrTierOnly() {
-
 	let Root = LandRoot();
 
 	let Bundled = For_Overlay(&Root, "Bundled")
@@ -350,27 +295,16 @@ fn MapsOverlaysToRowsOrTierOnly() {
 
 	for TierOnly in [
 		"Diagnostics",
-
 		"Extensions",
-
 		"Full",
-
 		"Node",
-
 		"NodeFirst",
-
 		"PostHog",
-
 		"Production",
-
 		"Production.Node",
-
 		"Production.Shim",
-
 		"RustOnly",
-
 		"Shim",
-
 		"Telemetry",
 	] {
 		let Overlay = For_Overlay(&Root, TierOnly)
@@ -393,9 +327,7 @@ fn MapsOverlaysToRowsOrTierOnly() {
 
 	assert_eq!(
 		ProductionBundled.Row.expect("row").LandRoute,
-
 		"R14",
-
 		"Production.Bundled maps to the Bundled route"
 	);
 
@@ -404,14 +336,12 @@ fn MapsOverlaysToRowsOrTierOnly() {
 			.expect("Route record parses")
 			.expect("Production.Diagnostics is mapped")
 			.Preset,
-
 		None
 	);
 }
 
 #[test]
 fn ShellsAndRouteOfReadTheReflectedRouteShellFact() {
-
 	let Root = LandRoot();
 
 	let FactPath = Root.join("Element/Rest/Generated/Fact/routeShell.json");
@@ -422,7 +352,6 @@ fn ShellsAndRouteOfReadTheReflectedRouteShellFact() {
 
 	let Ok(Rows) =
 		serde_json::from_str::<Vec<Common::RouteShell::Row::Row>>(&Text)
-
 	else {
 		return;
 	};
@@ -445,7 +374,6 @@ fn ShellsAndRouteOfReadTheReflectedRouteShellFact() {
 
 	assert_eq!(
 		Reflected, Variants,
-
 		"Shells() equals the routeShell.json Variants"
 	);
 
