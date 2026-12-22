@@ -245,7 +245,7 @@ fn verify_handler_reports_zero_diagnostics_without_a_store() {
 
 	let Outcome = Handler(&Context()).expect("verify without a store");
 
-	assert_eq!(Outcome.Command, "Store::Check::Run");
+	assert_eq!(Outcome.Command, "Store::Check::Run::Fn");
 
 	assert_eq!(Outcome.Gate, "0 diagnostics");
 }

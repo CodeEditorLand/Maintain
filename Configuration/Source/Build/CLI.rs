@@ -376,7 +376,8 @@ fn Build(
 
 		// The verification manifest is the stored expectation the Water harness
 		// compares against; derive it from the Route row, product identity,
-		// host resolution and discard vocabulary before the build consumes them.
+		// host resolution and discard vocabulary before the build consumes
+		// them.
 		if let Some(Row) = &Route {
 			crate::Build::Verify::Fn(
 				&LandRoot,

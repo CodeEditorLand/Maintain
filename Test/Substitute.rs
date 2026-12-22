@@ -22,7 +22,7 @@
 //!   `Target/Substitute/Wire.rs` from reaching channels or an in-process node
 //!   service with node consumers and refuses when none reaches; `settle`
 //!   digests `settle|<Service>` with gate `Every_Settled_Step_Has_A_Receipt`;
-//!   `verify` reports `Store::Check::Run` and `0 diagnostics`.
+//!   `verify` reports `Store::Check::Run::Fn` and `0 diagnostics`.
 //! - `MUST NOT` accept a hand-written plan: every case drives the real
 //!   `Store::Procedure::Plan` and `Advance` (mechanism: `Planned` reads
 //!   `Store::Port::Defaults`).
@@ -198,15 +198,15 @@ fn settle_handler_digests_the_service_key() {
 	assert_eq!(Outcome.Gate, "Every_Settled_Step_Has_A_Receipt");
 }
 
-/// Assert the `verify` handler reports `Store::Check::Run` and `0 diagnostics`
-/// with no store file present.
+/// Assert the `verify` handler reports `Store::Check::Run::Fn` and `0
+/// diagnostics` with no store file present.
 #[test]
 fn verify_handler_reports_zero_diagnostics_without_a_store() {
 	let Handler = Substitute::Handler_For("verify").expect("verify handler");
 
 	let Outcome = Handler(&Context()).expect("verify without a store");
 
-	assert_eq!(Outcome.Command, "Store::Check::Run");
+	assert_eq!(Outcome.Command, "Store::Check::Run::Fn");
 
 	assert_eq!(Outcome.Gate, "0 diagnostics");
 }

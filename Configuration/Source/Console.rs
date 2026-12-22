@@ -2148,7 +2148,7 @@ pub(crate) fn Dispatch(
 		crate::Console::Commands::Form::Check => {
 			let Filter = Words.get(1).cloned();
 
-			let Diagnostics:Vec<_> = Store::Check::Run(&Path)?
+			let Diagnostics:Vec<_> = Store::Check::Run::Fn(&Path)?
 				.into_iter()
 				.filter(|Each| {
 					match Filter {
@@ -2189,7 +2189,7 @@ pub(crate) fn Dispatch(
 		crate::Console::Commands::Form::Gate => {
 			let Filter = Words.get(1).cloned();
 
-			let Diagnostics:Vec<_> = Store::Check::Run(&Path)?
+			let Diagnostics:Vec<_> = Store::Check::Run::Fn(&Path)?
 				.into_iter()
 				.filter(|Each| {
 					match Filter {

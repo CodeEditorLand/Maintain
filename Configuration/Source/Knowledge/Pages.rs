@@ -11,8 +11,8 @@
 //!   exec astro build` in `Element/Sky` into the `Target.next` staging tree
 //!   with `NODE_OPTIONS`, `Increment`, the Route env and optional
 //!   `MaintainBinary`, swaps the staging tree into `Target` on success,
-//!   publishes `Sky/Pages`, records the producer edge, and returns a
-//!   `pages ...` summary.
+//!   publishes `Sky/Pages`, records the producer edge, and returns a `pages
+//!   ...` summary.
 //! - `MUST` refuse an absent `Rest/Tree` artefact (mechanism: `Result` from
 //!   `Ask::One`) and a tree that is not closed (mechanism: `Result`/guard);
 //!   `MUST` refuse a missing `Element/Rest/Target/Microsoft/VSCode/out/vs`

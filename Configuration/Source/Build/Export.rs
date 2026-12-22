@@ -15,7 +15,7 @@
 //! - `Refresh_Derived(&Path) -> Result<(), String>`: refreshes `Cascade::Run`,
 //!   `Key::Collect` and the derived boundaries when the store exists.
 //! - `Refresh_Store(&Path) -> Result<(), String>`: refreshes derived tables and
-//!   runs `Store::Check::Run`; refuses on any diagnostic.
+//!   runs `Store::Check::Run::Fn`; refuses on any diagnostic.
 //! - `MUST` stop on the first refusal so later steps never claim to have run.
 //! - Refuses an unknown hook by name (mechanism: `match` returns `None`, then
 //!   `Run` returns `Err`).
@@ -444,7 +444,7 @@ pub(crate) fn Refresh_Store(Knowledge:&std::path::Path) -> Result<(), String> {
 	Refresh_Derived(Knowledge)?;
 
 	let Diagnostics = match !Absent(Knowledge) {
-		true => Store::Check::Run(Knowledge)?,
+		true => Store::Check::Run::Fn(Knowledge)?,
 
 		false => Vec::new(),
 	};

@@ -34,13 +34,12 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-};
+use std::{collections::HashMap, path::PathBuf};
 
-use Maintain::Build::Route::{Env_Pairs, For_Profile};
-use Maintain::Build::Verify;
+use Maintain::Build::{
+	Route::{Env_Pairs, For_Profile},
+	Verify,
+};
 
 fn LandRoot() -> PathBuf {
 	PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
@@ -72,8 +71,9 @@ fn WritesManifestFromRouteProductHostAndDiscard() {
 
 	Written.expect("the verification manifest is written");
 
-	let Text = std::fs::read_to_string(Root.join("Target/Verify/Manifest.json"))
-		.expect("Target/Verify/Manifest.json exists");
+	let Text =
+		std::fs::read_to_string(Root.join("Target/Verify/Manifest.json"))
+			.expect("Target/Verify/Manifest.json exists");
 
 	let Data:serde_json::Value =
 		serde_json::from_str(&Text).expect("the manifest is JSON");
@@ -84,10 +84,7 @@ fn WritesManifestFromRouteProductHostAndDiscard() {
 
 	assert_eq!(Data["Variant"], Row.Variant.as_str());
 
-	assert_eq!(
-		Data["RouteBanner"],
-		format!("Route={}", Row.Preset)
-	);
+	assert_eq!(Data["RouteBanner"], format!("Route={}", Row.Preset));
 
 	assert_eq!(Data["DocumentMarker"], "FIDDEE");
 
@@ -99,10 +96,7 @@ fn WritesManifestFromRouteProductHostAndDiscard() {
 	);
 
 	assert!(
-		Data["Ipc"]["AllowNoop"]
-			.as_array()
-			.map(|Rows| Rows.len())
-			.unwrap_or(0)
+		Data["Ipc"]["AllowNoop"].as_array().map(|Rows| Rows.len()).unwrap_or(0)
 			> 0,
 		"the discard vocabulary supplies allowNoop reasons"
 	);

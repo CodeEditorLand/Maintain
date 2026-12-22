@@ -3,15 +3,17 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot, Profile, Row, Environment) -> Type<()>`: write
-//!   `Target/Verify/Manifest.json` with the facts `Element/Water/Harness/Script/
-//!   App.mjs` compares (schema `Manifest.schema.json`): `Profile`, `Preset`,
-//!   `Variant`, `Product`, `RouteBanner`, `DocumentMarker`, `Resources`
-//!   (`Min`/`Required`), `Sidecars` and `Ipc.AllowNoop`.
+//!   `Target/Verify/Manifest.json` with the facts
+//!   `Element/Water/Harness/Script/ App.mjs` compares (schema
+//!   `Manifest.schema.json`): `Profile`, `Preset`, `Variant`, `Product`,
+//!   `RouteBanner`, `DocumentMarker`, `Resources` (`Min`/`Required`),
+//!   `Sidecars` and `Ipc.AllowNoop`.
 //! - `MUST` derive every field from its owning registry: the Route row
-//!   (`Build::Route`), the product identity (`Codegen::Product::Read`), the host
-//!   resolution (`Build::Host::Resolve`) and the discard vocabulary
-//!   (`IPC/Generated/DiscardVocabulary.json`, written by `Codegen::Sync::Discard`)
-//!   (mechanism: no literal field values in this module).
+//!   (`Build::Route`), the product identity (`Codegen::Product::Read`), the
+//!   host resolution (`Build::Host::Resolve`) and the discard vocabulary
+//!   (`IPC/Generated/DiscardVocabulary.json`, written by
+//!   `Codegen::Sync::Discard`) (mechanism: no literal field values in this
+//!   module).
 //! - `MUST` write atomically (tmp file + rename) and name the producer and the
 //!   digest of the body in the document (mechanism: `Producer` and `Digest`).
 //! - `MUST` create `Target/Verify` when absent (mechanism: `create_dir_all`).
@@ -28,11 +30,7 @@
 //! knows the route, product, host resolution and discard vocabulary, so the
 //! manifest is derived once and stored instead of re-declared in the script.
 
-use std::{
-	collections::HashMap,
-	fs,
-	path::Path,
-};
+use std::{collections::HashMap, fs, path::Path};
 
 use serde::Serialize;
 
@@ -48,8 +46,7 @@ const Destination:&str = "Target/Verify/Manifest.json";
 const Producer:&str = "Element/Maintain/Configuration/Source/Build/Verify.rs";
 
 /// The generated discard vocabulary, relative to the Land root.
-const Discard:&str =
-	"Element/Mountain/Configuration/Source/IPC/Generated/DiscardVocabulary.json";
+const Discard:&str = "Element/Mountain/Configuration/Source/IPC/Generated/DiscardVocabulary.json";
 
 /// Resource expectations for the crawled graph.
 #[derive(Debug, Serialize)]
@@ -146,14 +143,12 @@ pub fn Fn(
 
 	let PresetRow = crate::Build::Route::Preset_Row(LandRoot, Preset)?;
 
-	let Sidecars = match PresetRow
-		.as_ref()
-		.map(|Each| Each.ExtensionHost.as_str())
-	{
-		Some("CocoonNode") => "node",
+	let Sidecars =
+		match PresetRow.as_ref().map(|Each| Each.ExtensionHost.as_str()) {
+			Some("CocoonNode") => "node",
 
-		_ => "none",
-	};
+			_ => "none",
+		};
 
 	let mut Merged:bbtree::unsync::BBTreeMap<String, String> =
 		Default::default();
@@ -176,10 +171,7 @@ pub fn Fn(
 
 	let _ = Merged.insert(
 		String::from("Product"),
-		Environment
-			.get("Product")
-			.cloned()
-			.unwrap_or_else(|| Row.Rest.clone()),
+		Environment.get("Product").cloned().unwrap_or_else(|| Row.Rest.clone()),
 	);
 
 	let _ = Merged.insert(
@@ -199,11 +191,8 @@ pub fn Fn(
 
 	let Resolution = crate::Build::Host::Resolve(&Merged, &WorkbenchRoute)?;
 
-	let mut Required:Vec<String> = Resolution
-		.Resources
-		.into_iter()
-		.map(|(_, To)| To)
-		.collect();
+	let mut Required:Vec<String> =
+		Resolution.Resources.into_iter().map(|(_, To)| To).collect();
 
 	Required.sort();
 
@@ -235,15 +224,15 @@ pub fn Fn(
 		Ipc:Ipc { AllowNoop:&AllowNoop },
 	};
 
-	let Raw = Tabular::JSON::Tabbed(&Body)
-		.map_err(|Cause| Enum::Manifest(Cause))?;
+	let Raw =
+		Tabular::JSON::Tabbed(&Body).map_err(|Cause| Enum::Manifest(Cause))?;
 
 	let Digest = Projective::File::Digest_Of(&Raw);
 
 	let Final = Manifest { Body, Digest };
 
-	let Text = Tabular::JSON::Tabbed(&Final)
-		.map_err(|Cause| Enum::Manifest(Cause))?;
+	let Text =
+		Tabular::JSON::Tabbed(&Final).map_err(|Cause| Enum::Manifest(Cause))?;
 
 	let At = LandRoot.join(Destination);
 
@@ -274,8 +263,10 @@ fn Allow_Noop(LandRoot:&Path) -> Type<Vec<String>> {
 		Err(Cause) => return Err(Enum::IO(Cause)),
 	};
 
-	let Data:serde_json::Value = serde_json::from_str(&Text)
-		.map_err(|Cause| Enum::Manifest(format!("{}: {Cause}", At.display())))?;
+	let Data:serde_json::Value =
+		serde_json::from_str(&Text).map_err(|Cause| {
+			Enum::Manifest(format!("{}: {Cause}", At.display()))
+		})?;
 
 	let mut Reasons:Vec<String> = Data
 		.get("Reasons")

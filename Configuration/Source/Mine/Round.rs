@@ -111,7 +111,7 @@ pub fn Fn(
 			},
 
 			"gate" => {
-				let Diagnostics = Store::Check::Run(Store)?;
+				let Diagnostics = Store::Check::Run::Fn(Store)?;
 
 				let Errors = Diagnostics
 					.iter()

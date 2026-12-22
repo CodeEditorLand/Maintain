@@ -56,7 +56,7 @@ pub fn Verify(Knowledge:&Path) -> Result<Outcome, String> {
 	crate::Build::Export::Refresh_Store(Knowledge)?;
 
 	Ok(Outcome {
-		Command:String::from("Store::Check::Run"),
+		Command:String::from("Store::Check::Run::Fn"),
 
 		Digest:Projective::File::Digest_Of("checks=0"),
 
