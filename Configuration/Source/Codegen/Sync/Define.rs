@@ -79,24 +79,24 @@ fn Render(Rows:&[Row::Struct]) -> Type<String> {
 	let RowItems:Vec<String> = Sorted
 		.iter()
 		.map(|Each| {
-			Hosted::TS::InlineObject(&[
-				Hosted::TS::Property(
+			Hosted::TS::InlineObject::Fn(&[
+				Hosted::TS::Property::Fn(
 					"Define",
-					&Hosted::TS::Quote(&Each.Define),
+					&Hosted::TS::Quote::Fn(&Each.Define),
 				),
-				Hosted::TS::Property("Env", &Hosted::TS::Quote(&Each.Env)),
-				Hosted::TS::Property(
+				Hosted::TS::Property::Fn("Env", &Hosted::TS::Quote::Fn(&Each.Env)),
+				Hosted::TS::Property::Fn(
 					"Default",
-					&Hosted::TS::Quote(&Each.Default),
+					&Hosted::TS::Quote::Fn(&Each.Default),
 				),
-				Hosted::TS::Property("Kind", &Hosted::TS::Quote(&Each.Kind)),
+				Hosted::TS::Property::Fn("Kind", &Hosted::TS::Quote::Fn(&Each.Kind)),
 			])
 		})
 		.collect();
 
-	let Rows_Text = Hosted::Template::Items(&RowItems, "\t");
+	let Rows_Text = Hosted::Template::Items::Fn(&RowItems, "\t");
 
-	let Rendered = Hosted::Template::Apply(
+	let Rendered = Hosted::Template::Apply::Fn(
 		Template,
 		&[("__SOURCE__", Source), ("__ROWS__", &Rows_Text)],
 	);

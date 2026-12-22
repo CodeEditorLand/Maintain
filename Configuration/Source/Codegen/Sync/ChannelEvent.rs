@@ -11,7 +11,7 @@
 //!   `Element/Wind/Source/IPC/Generated/ChannelEvent.ts` from `Rows`.
 //! - `MUST` resolve every wire from the `DefineSkyEvents` table through
 //!   `Derive::Channel::Extract::Fn`, never from a literal or a regex over the
-//!   file text (mechanism: the `Mirror::Rows` call).
+//!   file text (mechanism: the `Mirror::Rows::Fn` call).
 //! - `MUST` refuse a binding whose SkyEvent variant, channel name or emitted
 //!   wire is unknown, naming the binding (mechanism: the three checks in
 //!   `Rows`).
@@ -190,7 +190,7 @@ pub fn Rows(LandRoot:&Path, Emitted:&[ChannelRow::Struct]) -> Type<Vec<Row>> {
 	let Events = super::SkyEvent::Spelled(LandRoot)?;
 
 	let Channels =
-		super::Mirror::Rows(LandRoot, ChannelSource, ChannelMacro, "channel")?;
+		super::Mirror::Rows::Fn(LandRoot, ChannelSource, ChannelMacro, "channel")?;
 
 	let At = LandRoot.join(ChannelSource);
 
@@ -271,26 +271,26 @@ pub fn Fn(
 fn Render(Rows:&[Row]) -> Type<String> {
 	let mut Out = Hosted::Text::Builder::New();
 
-	Out.Line(&Hosted::TS::Comment(
+	Out.Line(&Hosted::TS::Comment::Fn(
 		"Channel-event bridge rows derived from SkyEvent.rs (wires),",
 	));
 
-	Out.Line(&Hosted::TS::Comment(
+	Out.Line(&Hosted::TS::Comment::Fn(
 		"Channel.rs (channel registry + Route aliases/predicates) and Mountain",
 	));
 
-	Out.Line(&Hosted::TS::Comment(
+	Out.Line(&Hosted::TS::Comment::Fn(
 		"sky:// emit sites. Payload reshapers (Map) stay authored in ChannelEvent.ts.",
 	));
 
-	Out.Line(&Hosted::TS::Blank());
+	Out.Line(&Hosted::TS::Blank::Fn());
 
-	Out.Line(&Hosted::TS::Export(&Hosted::TS::TypeAlias(
+	Out.Line(&Hosted::TS::Export::Fn(&Hosted::TS::TypeAlias::Fn(
 		"ChannelEventBridgeRow",
 		"{\n\treadonly Channel: string;\n}",
 	)));
 
-	Out.Line(&Hosted::TS::Blank());
+	Out.Line(&Hosted::TS::Blank::Fn());
 
 	let mut Order:Vec<&str> = Vec::new();
 
@@ -307,29 +307,29 @@ fn Render(Rows:&[Row]) -> Type<String> {
 				.iter()
 				.filter(|Each| Each.Channel == *Channel)
 				.map(|Each| {
-					Hosted::TS::Property(
+					Hosted::TS::Property::Fn(
 						&Each.Event,
-						&Hosted::TS::InlineObject(&[Hosted::TS::Property(
+						&Hosted::TS::InlineObject::Fn(&[Hosted::TS::Property::Fn(
 							"Channel",
-							&Hosted::TS::Quote(&Each.Wire),
+							&Hosted::TS::Quote::Fn(&Each.Wire),
 						)]),
 					)
 				})
 				.collect();
 
-			Hosted::TS::Property(
+			Hosted::TS::Property::Fn(
 				Channel,
-				&Hosted::TS::Object_Spaced(&EventMembers),
+				&Hosted::TS::Object_Spaced::Fn(&EventMembers),
 			)
 		})
 		.collect();
 
-	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
+	Out.Line(&Hosted::TS::Export::Fn(&Hosted::TS::Const::Fn(
 		"ChannelEventRows",
 		Some(
 			"Readonly<Record<string, Readonly<Record<string, ChannelEventBridgeRow>>>>",
 		),
-		&Hosted::TS::Object_Spaced(&ChannelMembers),
+		&Hosted::TS::Object_Spaced::Fn(&ChannelMembers),
 	)));
 
 	let Rendered = Out.Finish();

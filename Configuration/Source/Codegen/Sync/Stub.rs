@@ -71,19 +71,19 @@ fn Render(Rows:&[Row::Struct]) -> Type<String> {
 	let RowItems:Vec<String> = Sorted
 		.iter()
 		.map(|Each| {
-			Hosted::TS::InlineObject(&[
-				Hosted::TS::Property(
+			Hosted::TS::InlineObject::Fn(&[
+				Hosted::TS::Property::Fn(
 					"Channel",
-					&Hosted::TS::Quote(&Each.Channel),
+					&Hosted::TS::Quote::Fn(&Each.Channel),
 				),
-				Hosted::TS::Property("Methods", &Each.Methods),
+				Hosted::TS::Property::Fn("Methods", &Each.Methods),
 			])
 		})
 		.collect();
 
-	let Rows_Text = Hosted::Template::Items(&RowItems, "\t");
+	let Rows_Text = Hosted::Template::Items::Fn(&RowItems, "\t");
 
-	let Rendered = Hosted::Template::Apply(
+	let Rendered = Hosted::Template::Apply::Fn(
 		Template,
 		&[("__SOURCE__", Source), ("__ROWS__", &Rows_Text)],
 	);

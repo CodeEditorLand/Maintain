@@ -2,23 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Request`: the strings one table mirror needs: `Source` (the Rust file),
-//!   `Destination` (the TypeScript mirror), `Macro` (the declaring macro),
-//!   `Aliases` (the Rust-to-TypeScript spelling pairs), `Kind` (the empty-table
-//!   label), `Tag` (the validator label) and `Tail` (the `satisfies` type).
-//! - `Rows(LandRoot, Source, Macro, Kind) -> Type<Vec<Event::Struct>>`: read
-//!   the macro table through `Derive::Channel::Extract::Fn` and refuse an empty
-//!   table naming the source.
-//! - `Fn(LandRoot, Request) -> Type<Artefact>`: read the rows, apply the
-//!   aliases, render through `Codegen::Table::Render` and validate with
-//!   `Codegen::Table::Validate`.
-//! - `Name(Variant:&str, Aliases:&[(&str, &str)]) -> String`: the TypeScript
-//!   property spelling of one Rust variant.
+//! - Owns `Request`: the strings one table mirror needs: `Source` (the Rust
+//!   file), `Destination` (the TypeScript mirror), `Macro` (the declaring
+//!   macro), `Aliases` (the Rust-to-TypeScript spelling pairs), `Kind` (the
+//!   empty-table label), `Tag` (the validator label) and `Tail` (the
+//!   `satisfies` type).
+//! - Declares the leaves: `Rows` (read one macro table), `Fn` (render one
+//!   macro table as a mirror) and `Name` (one variant's TS spelling).
 //! - `MUST` sort the pairs by wire name, then variant, so the mirror is
-//!   independent of declaration order (mechanism: `sort_by`).
+//!   independent of declaration order (mechanism: `Fn::Fn`).
 //! - `MUST` read the table through the syntax-aware extractor, never a regex
 //!   over the file text (mechanism: the one `Derive::Channel::Extract::Fn`
-//!   call).
+//!   call in `Rows::Fn`).
 //! - `MUST NOT` write; the caller owns the dry-run and write decision
 //!   (mechanism: returns an `Artefact`).
 //!
@@ -31,13 +26,14 @@
 //!
 //! Because: `Channel.ts` and `SkyEvent.ts` are the same projection over two
 //! tables, so the extract-render-validate path lives once.
+//!
+//! Schema index: `Mirror` declares its child modules and owns `Request`.
 
-use std::path::Path;
+pub mod Fn;
 
-use crate::{
-	Derive::Channel::Project::Event,
-	Runtime::Error::{Enum, Result::Type},
-};
+pub mod Name;
+
+pub mod Rows;
 
 /// What one table mirror needs to render.
 pub struct Request<'a> {
@@ -61,76 +57,4 @@ pub struct Request<'a> {
 
 	/// The `satisfies` type the mirror carries.
 	pub Tail:&'a str,
-}
-
-/// Read one macro table and refuse an empty result naming the source.
-///
-/// # Errors
-///
-/// Returns `Enum::Manifest` when the source cannot be read or parsed or the
-/// table is empty.
-pub fn Rows(
-	LandRoot:&Path,
-
-	Source:&str,
-
-	Macro:&str,
-
-	Kind:&str,
-) -> Type<Vec<Event::Struct>> {
-	let At = LandRoot.join(Source);
-
-	let Text = super::Read::Fn(&At)?;
-
-	let Events = crate::Derive::Channel::Extract::Fn(&Text, Source, Macro)
-		.map_err(|Each| Enum::Manifest(Each.join("; ")))?;
-
-	if Events.is_empty() {
-		return Err(Enum::Manifest(format!(
-			"{}: no {} rows found",
-			At.display(),
-			Kind
-		)));
-	}
-
-	Ok(Events)
-}
-
-/// Render one macro table as a TypeScript mirror.
-///
-/// # Errors
-///
-/// Returns `Enum::Manifest` when the source cannot be read or parsed, the table
-/// is empty, or the rendered TypeScript does not parse.
-pub fn Fn(LandRoot:&Path, Request:Request<'_>) -> Type<super::Artefact> {
-	let Events = Rows(LandRoot, Request.Source, Request.Macro, Request.Kind)?;
-
-	let mut Pairs:Vec<(String, String)> = Events
-		.iter()
-		.map(|Each| (Name(&Each.Variant, Request.Aliases), Each.Wire.clone()))
-		.collect();
-
-	Pairs.sort_by(|Left, Right| {
-		Left.1.cmp(&Right.1).then_with(|| Left.0.cmp(&Right.0))
-	});
-
-	let Rendered = super::super::Table::Validate(
-		Request.Tag,
-		&super::super::Table::Render(Request.Source, &Pairs, Request.Tail),
-	)?;
-
-	Ok(super::Artefact {
-		Path:LandRoot.join(Request.Destination),
-
-		Text:Rendered,
-	})
-}
-
-/// The TypeScript property spelling of one Rust variant.
-pub fn Name(Variant:&str, Aliases:&[(&str, &str)]) -> String {
-	Aliases
-		.iter()
-		.find(|(RustName, _)| *RustName == Variant)
-		.map(|(_, TSName)| (*TSName).to_string())
-		.unwrap_or_else(|| Variant.to_string())
 }

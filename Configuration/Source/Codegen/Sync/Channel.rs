@@ -7,9 +7,9 @@
 //!   `satisfies` type.
 //! - `MUST` derive the rows from `Derive::Channel::Extract::Fn` with the
 //!   `DefineChannels` macro, never from a regex over the file text (mechanism:
-//!   the one `Mirror::Fn` call).
+//!   the one `Mirror::Fn::Fn` call).
 //! - `MUST` refuse an empty table naming the source path (mechanism: the
-//!   `Mirror::Rows` check).
+//!   `Mirror::Rows::Fn` check).
 //! - `MUST NOT` write; the caller owns the dry-run and write decision
 //!   (mechanism: returns an `Artefact`).
 //!
@@ -47,7 +47,7 @@ const Aliases:&[(&str, &str)] =
 /// Returns `Enum::Manifest` when the source cannot be read or parsed, the table
 /// is empty, or the rendered TypeScript does not parse.
 pub fn Fn(LandRoot:&Path) -> Type<super::Artefact> {
-	super::Mirror::Fn(
+	super::Mirror::Fn::Fn(
 		LandRoot,
 		super::Mirror::Request {
 			Aliases,

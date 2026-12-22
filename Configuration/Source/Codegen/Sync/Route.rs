@@ -96,9 +96,9 @@ fn Render(
 	let AliasMembers:Vec<String> = SortedAliases
 		.iter()
 		.map(|Each| {
-			Hosted::TS::Property(
+			Hosted::TS::Property::Fn(
 				&Each.Channel,
-				&Hosted::TS::Quote(&Each.Prefix),
+				&Hosted::TS::Quote::Fn(&Each.Prefix),
 			)
 		})
 		.collect();
@@ -111,7 +111,7 @@ fn Render(
 
 	let PrefixItems:Vec<String> = SortedPredicates
 		.iter()
-		.map(|Each| Hosted::TS::Quote(&Each.Prefix))
+		.map(|Each| Hosted::TS::Quote::Fn(&Each.Prefix))
 		.collect();
 
 	let mut SortedTiers:Vec<&crate::Derive::Channel::Project::Tier::Struct> =
@@ -122,9 +122,9 @@ fn Render(
 	let TierMembers:Vec<String> = SortedTiers
 		.iter()
 		.map(|Each| {
-			Hosted::TS::Property(
+			Hosted::TS::Property::Fn(
 				&Each.Prefix,
-				&Hosted::TS::Quote(&Each.Capability),
+				&Hosted::TS::Quote::Fn(&Each.Capability),
 			)
 		})
 		.collect();
@@ -138,23 +138,23 @@ fn Render(
 	let SwallowItems:Vec<String> = SortedSwallows
 		.iter()
 		.map(|Each| {
-			Hosted::TS::InlineArray(&[
-				Hosted::TS::Quote(&Each.Channel),
-				Hosted::TS::Quote(&Each.Kind),
-				Hosted::TS::Quote(&Each.Owner),
+			Hosted::TS::InlineArray::Fn(&[
+				Hosted::TS::Quote::Fn(&Each.Channel),
+				Hosted::TS::Quote::Fn(&Each.Kind),
+				Hosted::TS::Quote::Fn(&Each.Owner),
 			])
 		})
 		.collect();
 
-	let Alias_Text = Hosted::TS::Object_Spaced(&AliasMembers);
+	let Alias_Text = Hosted::TS::Object_Spaced::Fn(&AliasMembers);
 
-	let Prefix_Text = Hosted::TS::Array_Spaced(&PrefixItems);
+	let Prefix_Text = Hosted::TS::Array_Spaced::Fn(&PrefixItems);
 
-	let Tier_Text = Hosted::TS::Object_Spaced(&TierMembers);
+	let Tier_Text = Hosted::TS::Object_Spaced::Fn(&TierMembers);
 
-	let Swallow_Text = Hosted::TS::Array_Spaced(&SwallowItems);
+	let Swallow_Text = Hosted::TS::Array_Spaced::Fn(&SwallowItems);
 
-	let Rendered = Hosted::Template::Apply(
+	let Rendered = Hosted::Template::Apply::Fn(
 		Template,
 		&[
 			("__SOURCE__", Source),

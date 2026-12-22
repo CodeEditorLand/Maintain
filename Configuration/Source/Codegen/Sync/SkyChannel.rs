@@ -150,24 +150,24 @@ fn Render(Found:&[Channel::Struct]) -> Type<String> {
 		false => {
 			let Values:Vec<String> = Found
 				.iter()
-				.map(|Each| Hosted::TS::Quote(&Each.Name))
+				.map(|Each| Hosted::TS::Quote::Fn(&Each.Name))
 				.collect();
 
-			Hosted::TS::Union_Lines(&Values)
+			Hosted::TS::Union_Lines::Fn(&Values)
 		},
 	};
 
 	let Text =
 		Tabular::JSON::Tabbed(Found).map_err(|Cause| Enum::Manifest(Cause))?;
 
-	let Rows_Text = Hosted::TS::As(&Text, "const");
+	let Rows_Text = Hosted::TS::As::Fn(&Text, "const");
 
-	let Rendered = Hosted::Template::Apply(
+	let Rendered = Hosted::Template::Apply::Fn(
 		Template,
 		&[
 			("__NAMES__", &Names_Text),
 			("__ROWS__", &Rows_Text),
-			("__COUNT__", &Hosted::TS::Number(Found.len())),
+			("__COUNT__", &Hosted::TS::Number::Fn(Found.len())),
 		],
 	);
 

@@ -13,9 +13,9 @@
 //!   `SkyEvent.<Variant>` reference in TypeScript source.
 //! - `MUST` derive the rows from `Derive::Channel::Extract::Fn` with the
 //!   `DefineSkyEvents` macro, never from a regex over the file text (mechanism:
-//!   the one `Mirror::Rows` call).
+//!   the one `Mirror::Rows::Fn` call).
 //! - `MUST` refuse an empty table naming the source path (mechanism: the
-//!   `Mirror::Rows` check).
+//!   `Mirror::Rows::Fn` check).
 //! - `MUST NOT` write; the caller owns the dry-run and write decision
 //!   (mechanism: returns an `Artefact`).
 //!
@@ -52,7 +52,7 @@ const Aliases:&[(&str, &str)] = &[("TerminalProcessID", "TerminalProcessId")];
 /// Returns `Enum::Manifest` when the source cannot be read or parsed, the table
 /// is empty, or the rendered TypeScript does not parse.
 pub fn Fn(LandRoot:&Path) -> Type<super::Artefact> {
-	super::Mirror::Fn(
+	super::Mirror::Fn::Fn(
 		LandRoot,
 		super::Mirror::Request {
 			Aliases,
@@ -79,7 +79,7 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Artefact> {
 /// Returns `Enum::Manifest` when the source cannot be read or parsed or the
 /// table is empty.
 pub fn Raw(LandRoot:&Path) -> Type<Vec<Event::Struct>> {
-	super::Mirror::Rows(LandRoot, Source, Macro, "Sky event")
+	super::Mirror::Rows::Fn(LandRoot, Source, Macro, "Sky event")
 }
 
 /// The event table with the TypeScript property spelling.
@@ -89,13 +89,13 @@ pub fn Raw(LandRoot:&Path) -> Type<Vec<Event::Struct>> {
 /// Returns `Enum::Manifest` when the source cannot be read or parsed or the
 /// table is empty.
 pub fn Spelled(LandRoot:&Path) -> Type<Vec<Event::Struct>> {
-	let Events = super::Mirror::Rows(LandRoot, Source, Macro, "Sky event")?;
+	let Events = super::Mirror::Rows::Fn(LandRoot, Source, Macro, "Sky event")?;
 
 	Ok(Events
 		.into_iter()
 		.map(|Each| {
 			Event::Struct {
-				Variant:super::Mirror::Name(&Each.Variant, Aliases),
+				Variant:super::Mirror::Name::Fn(&Each.Variant, Aliases),
 
 				Wire:Each.Wire,
 			}
