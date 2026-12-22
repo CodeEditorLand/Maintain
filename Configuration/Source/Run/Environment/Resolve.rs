@@ -10,8 +10,10 @@
 //!   profile, the profile beats the shell, and the shell beats the template
 //!   defaults.
 //! - `ShellVariables`: the shell variable names the build system owns, read
-//!   from `Common::Environment::Keys::Shell`; the workbench flags come from
-//!   `Workbench::Names`.
+//!   from `Common::Environment::Keys::Shell`; the build key vocabulary
+//!   (`Common::Environment::Keys::Build`) and the workbench flags
+//!   (`Workbench::Names`) are merged with it, so the standalone run receives
+//!   the same shell variables `Build` does.
 //!
 //! ## Limits
 //!
@@ -100,6 +102,7 @@ fn MergeShellEnvironment(Environment:&mut HashMap<String, String>) {
 	for Variable in ShellVariables
 		.iter()
 		.copied()
+		.chain(Common::Environment::Keys::Build.iter().copied())
 		.chain(super::Workbench::Names.iter().copied())
 	{
 		match std::env::var(Variable) {
