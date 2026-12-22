@@ -4,11 +4,13 @@
 //!
 //! - `Fn(Root:&Path) -> Vec<PathBuf>`: walk `Root` through the one crate walker
 //!   (`Runtime::Walk::Fn`), skipping build and generated directory names, and
-//!   return the file paths in walk order.
+//!   return the file paths in slash-normalised order.
 //! - `MUST` use `Runtime::Walk::Fn`, never a second walker (mechanism: single
 //!   call).
 //! - `MUST` keep `Runtime::Walk::Skip::Build` and
 //!   `Runtime::Walk::Skip::Generated` as the skip rule (mechanism: `Keep`).
+//! - `MUST` sort by slash-normalised path text so walk order does not depend on
+//!   the host separator (mechanism: `sort_by_key`).
 //!
 //! ## Limits
 //!
@@ -24,7 +26,7 @@ use crate::Runtime::Walk::Entry::Struct as Entry;
 
 /// Every file under `Root`, never entering a build or vendor directory.
 pub fn Fn(Root:&Path) -> Vec<PathBuf> {
-	crate::Runtime::Walk::Fn(
+	let mut Paths = crate::Runtime::Walk::Fn(
 		Root,
 		|Entry:&Entry| {
 			match Entry.Name.to_str() {
@@ -35,7 +37,11 @@ pub fn Fn(Root:&Path) -> Vec<PathBuf> {
 		},
 		|Entry:&Entry| Entry.File,
 	)
-	.Paths
+	.Paths;
+
+	Paths.sort_by_key(|At| Spatial::Path::Slash(&At.to_string_lossy()));
+
+	Paths
 }
 
 /// Whether the walk may enter one directory name.

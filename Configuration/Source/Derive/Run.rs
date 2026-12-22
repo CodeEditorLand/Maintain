@@ -11,8 +11,9 @@
 //! - `MUST` project declared and auto-discovered dependencies before the
 //!   primary type (mechanism: dependency loop before the primary
 //!   `Extract::Fn`).
-//! - `MUST` record a path relative to `LandRoot` when the source is inside it
-//!   (mechanism: `Record` `strip_prefix`).
+//! - `MUST` record a slash-normalised path relative to `LandRoot` when the
+//!   source is inside it, so generated plans match on every operating system
+//!   (mechanism: `Record` calls `Spatial::Path::Relative_Or`).
 //! - `MUST NOT` write during a dry run; the serialised plan is printed instead
 //!   (mechanism: `match DryRun`).
 //! - Refuses an unreadable source, a malformed `path:Type` dependency, a parse
@@ -397,11 +398,7 @@ fn Split(
 
 /// The repository-relative path a projection records.
 fn Record(LandRoot:&Path, Source:&Path) -> String {
-	match Source.strip_prefix(LandRoot) {
-		Ok(Relative) => Relative.display().to_string(),
-
-		Err(_) => Source.display().to_string(),
-	}
+	Spatial::Path::Relative_Or(LandRoot, Source)
 }
 
 /// The dependency types one projection actually needs, transitively.

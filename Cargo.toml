@@ -79,6 +79,7 @@ Lower = { workspace = true }
 Operational = { workspace = true }
 Projective = { workspace = true }
 Pulse = { workspace = true }
+Spatial = { workspace = true }
 # The store's schema. Maintain keeps the verbs; the table names live below every
 # Element so an Element can poll the same tables.
 Store = { workspace = true, features = ["Console", "Query"] }
