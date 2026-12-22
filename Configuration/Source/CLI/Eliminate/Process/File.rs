@@ -32,7 +32,6 @@ use std::{fs, path::Path};
 
 /// Map a library failure into the CLI's runtime error.
 fn Refused(Cause:Eliminate::Error::Enum) -> crate::Runtime::Error::Enum {
-
 	crate::Runtime::Error::Enum::Refused(Cause.to_string())
 }
 
@@ -52,10 +51,8 @@ pub(super) fn Fn(
 	Options:&crate::CLI::Eliminate::Struct,
 ) -> crate::Runtime::Error::Result::Type<(
 	crate::CLI::Eliminate::Stats::Struct,
-
 	Option<String>,
 )> {
-
 	let Rules = Eliminate::Options::Struct {
 		InlineComments:Options.InlineComments,
 
@@ -66,7 +63,6 @@ pub(super) fn Fn(
 
 	let (Transformed, Inlined) = match matches!(
 		Eliminate::Language::Of(FilePath),
-
 		Some(
 			Eliminate::Language::Enum::TS
 				| Eliminate::Language::Enum::TSX
@@ -77,11 +73,8 @@ pub(super) fn Fn(
 		true => {
 			Eliminate::TypeScript::Checked(
 				&Source,
-
 				&FilePath.display().to_string(),
-
 				&Rules,
-
 				crate::TypeCheck::Counts,
 			)
 			.map_err(Refused)?
@@ -114,9 +107,7 @@ pub(super) fn Fn(
 		true => {
 			M!(Take_Some_Or(
 				crate::CLI::Eliminate::Format::Fn(&Rewritten),
-
 				Formatted,
-
 				Rewritten
 			))
 		},
