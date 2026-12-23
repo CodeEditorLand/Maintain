@@ -7,7 +7,7 @@
 //!   reverse route, Track domain, Relay method, Sky event, Common channel, Rest
 //!   surface and Rest proxy from the committed tables and facts, merge the
 //!   override table over the generated surface table, mark the three RPC gaps
-//!   `Missing`, mark rows whose path is inside an active board task scope
+//!   `Missing`, mark rows whose path is inside an active change scope
 //!   `InFlight`, and return the ledger with states, transitions, invariants,
 //!   sources, module trees, counts, pins, candidates and the static
 //!   verification record.
@@ -44,9 +44,9 @@
 //!   handler and no dispatch coverage is `Missing`.
 //! - Dispatch coverage is a static text scan of `DispatchMatch.rs`; helper
 //!   routers reached from an arm are not followed.
-//! - The active board snapshot (`InFlight`) is caller-supplied; it is not read
-//!   from a repository file. Element-wide catch-all scopes are not used for the
-//!   row overlay.
+//! - The active snapshot (`InFlight`) is caller-supplied; it is not read from a
+//!   repository file. Element-wide catch-all scopes are not used for the row
+//!   overlay.
 //! - Rest schemas (105 MB) and the large events/services/channels facts are
 //!   counted, not row-enumerated.
 //!
@@ -283,17 +283,17 @@ pub struct Row {
 	/// The evidence rows.
 	pub Evidence:Vec<String>,
 
-	/// Whether an active board task is changing the owning path.
+	/// Whether an active change owns the path.
 	pub InFlight:bool,
 
-	/// The active board task id, empty when none.
+	/// The active change id, empty when none.
 	pub Task:String,
 }
 
-/// One active board task and the paths it is changing.
+/// One active change and the paths it owns.
 #[derive(Clone, Serialize, Deserialize)]
 pub struct Flight {
-	/// The shared-board task id.
+	/// The active change id.
 	pub Task:String,
 
 	/// The agent owning the task.
@@ -309,10 +309,10 @@ pub struct Flight {
 	pub Affects:Vec<String>,
 }
 
-/// One completed board task reflected by this ledger refresh.
+/// One completed change reflected by this ledger refresh.
 #[derive(Clone, Serialize)]
 pub struct Completed {
-	/// The shared-board task id.
+	/// The active change id.
 	pub Task:String,
 
 	/// What the completion changed in the ledger inputs.
@@ -421,16 +421,16 @@ pub struct Ledger {
 	/// The missing row ids.
 	pub Missing:Vec<String>,
 
-	/// The active board tasks.
+	/// The active changes.
 	pub InFlight:Vec<Flight>,
 
-	/// The procedural-derivation candidates.
+	/// The Maintain candidates.
 	pub Candidates:Vec<Candidate>,
 
 	/// The static verification record.
 	pub Verification:Verification,
 
-	/// The completed board tasks reflected by this refresh.
+	/// The completed changes reflected by this refresh.
 	pub Completed:Vec<Completed>,
 }
 
@@ -1147,7 +1147,7 @@ fn ManualTile(LandRoot:&Path, Surface:&str) -> Option<String> {
 }
 
 /// Mark every row whose path or manual-tile evidence is inside an active
-/// board task scope.
+/// change scope.
 fn Mark(Rows:&mut [Row], InFlight:&[Flight]) {
 	for Row in Rows {
 		for Each in InFlight {
@@ -3022,7 +3022,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Candidate:String::from("Grammar::ModuleTree!"),
 
-			Owner:String::from("procedural-derivation"),
+			Owner:String::from("Maintain"),
 
 			Status:format!(
 				"Applied (procedural ModuleTree derivation, SurfaceRows dedup); {} implemented, {} unique \
@@ -3051,7 +3051,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Candidate:String::from("Grammar::ModuleTree!"),
 
-			Owner:String::from("procedural-derivation"),
+			Owner:String::from("Maintain"),
 
 			Status:format!(
 				"Applied (procedural ModuleTree derivation, SurfaceRows dedup); {} implemented, {} missing",
@@ -3076,7 +3076,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Candidate:String::from("Grammar::ModuleTree!"),
 
-			Owner:String::from("procedural-derivation"),
+			Owner:String::from("Maintain"),
 
 			Status:format!(
 				"Applied (procedural ModuleTree derivation, SurfaceRows dedup); {} implemented, 0 missing",
@@ -3140,7 +3140,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 UnmappedProtocolMethods 3, ProtocolShapeAliases 1)",
 			),
 
-			Owner:String::from("relay-completeness"),
+			Owner:String::from("Cocoon"),
 
 			Status:String::from("Authored policy; partially derived"),
 		},
@@ -3314,7 +3314,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Candidate:String::from("tsrs render path"),
 
-			Owner:String::from("tsrc-reverse-maincontext"),
+			Owner:String::from("Cocoon"),
 
 			Status:String::from(
 				"Completed; splice replaced by tsrs pipeline; \
@@ -3398,7 +3398,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			Name:String::from("InFlight"),
 
 			Meaning:String::from(
-				"Overlay: an active shared-board task is changing the owning file; \
+				"Overlay: an active change owns the file; \
 				 derived state is retained.",
 			),
 		},
@@ -3543,19 +3543,19 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		Transition {
 			From:String::from("Any"),
 
-			Event:String::from("TaskTouch"),
+			Event:String::from("ChangeTouch"),
 
 			To:String::from("InFlight"),
 
 			Guard:String::from(
-				"An active board task scope contains the row path; derived state \
+				"An active change scope contains the row path; derived state \
 				 is retained.",
 			),
 		},
 		Transition {
 			From:String::from("InFlight"),
 
-			Event:String::from("TaskComplete"),
+			Event:String::from("ChangeComplete"),
 
 			To:String::from("Verified"),
 
@@ -4072,7 +4072,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 Channel coverage.",
 			),
 			format!(
-				"Cross-checked completed areas; no active board tasks; override \
+				"Cross-checked completed areas; no active changes; override \
 				 195 = {} Discard / {} Native / {} Relay / {} \
 				 Passthrough; TILES {}; VSCodeAPI files {}; ModuleTree 50/173, \
 				 1/171, 11/0.",
@@ -4303,7 +4303,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 3 and ProtocolShapeAliases 1.",
 			),
 			format!(
-				"InFlight: {} active board tasks; {} rows are InFlight ({} \
+				"InFlight: {} active changes; {} rows are InFlight ({} \
 				 SkyEvent / {} Channel / {} RelayMethod / {} Route); \
 				 Element-wide catch-all scopes are excluded from the row \
 				 overlay.",
@@ -4353,7 +4353,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		Basis:String::from(
 			"Derived from Rest facts, Water generated/override tables, Mountain \
 			 handler/claim tables, Cocoon reverse routes, Common channel/SkyEvent \
-			 tables and the shared board snapshot; static-only.",
+			 tables and the current source snapshot; static-only.",
 		),
 
 		Revision:String::from("working-tree"),

@@ -1,6 +1,6 @@
 {
 	"Schema": "Land.ImplementationState/1",
-	"Basis": "Derived from Rest facts, Water generated/override tables, Mountain handler/claim tables, Cocoon reverse routes, Common channel/SkyEvent tables and the shared board snapshot; static-only.",
+	"Basis": "Derived from Rest facts, Water generated/override tables, Mountain handler/claim tables, Cocoon reverse routes, Common channel/SkyEvent tables and the current source snapshot; static-only.",
 	"Revision": "working-tree",
 	"States": [
 		{
@@ -41,7 +41,7 @@
 		},
 		{
 			"Name": "InFlight",
-			"Meaning": "Overlay: an active shared-board task is changing the owning file; derived state is retained."
+			"Meaning": "Overlay: an active change owns the file; derived state is retained."
 		},
 		{
 			"Name": "Verified",
@@ -123,13 +123,13 @@
 		},
 		{
 			"From": "Any",
-			"Event": "TaskTouch",
+			"Event": "ChangeTouch",
 			"To": "InFlight",
-			"Guard": "An active board task scope contains the row path; derived state is retained."
+			"Guard": "An active change scope contains the row path; derived state is retained."
 		},
 		{
 			"From": "InFlight",
-			"Event": "TaskComplete",
+			"Event": "ChangeComplete",
 			"To": "Verified",
 			"Guard": "Owning task completes and static evidence paths/counts agree."
 		},
@@ -58811,7 +58811,7 @@
 				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs"
 			],
 			"Candidate": "Grammar::ModuleTree!",
-			"Owner": "procedural-derivation",
+			"Owner": "Maintain",
 			"Status": "Applied (procedural ModuleTree derivation, SurfaceRows dedup); 50 implemented, 173 unique missing (NATIVE duplicates excluded)"
 		},
 		{
@@ -58824,7 +58824,7 @@
 				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs"
 			],
 			"Candidate": "Grammar::ModuleTree!",
-			"Owner": "procedural-derivation",
+			"Owner": "Maintain",
 			"Status": "Applied (procedural ModuleTree derivation, SurfaceRows dedup); 1 implemented, 171 missing"
 		},
 		{
@@ -58834,7 +58834,7 @@
 			"Rows": 11,
 			"DerivedFrom": ["Element/Mountain/Configuration/Source/VSCode"],
 			"Candidate": "Grammar::ModuleTree!",
-			"Owner": "procedural-derivation",
+			"Owner": "Maintain",
 			"Status": "Applied (procedural ModuleTree derivation, SurfaceRows dedup); 11 implemented, 0 missing"
 		},
 		{
@@ -58863,7 +58863,7 @@
 				"Mountain/Vine sender scan"
 			],
 			"Candidate": "Derive::Reverse (partially derived; audit-only exports UnmappedProtocolMethods 3, ProtocolShapeAliases 1)",
-			"Owner": "relay-completeness",
+			"Owner": "Cocoon",
 			"Status": "Authored policy; partially derived"
 		},
 		{
@@ -58942,7 +58942,7 @@
 			"Rows": 688,
 			"DerivedFrom": ["Derive::Reverse rows"],
 			"Candidate": "tsrs render path",
-			"Owner": "tsrc-reverse-maincontext",
+			"Owner": "Cocoon",
 			"Status": "Completed; splice replaced by tsrs pipeline; ReverseRoutes 688 rows preserved"
 		}
 	],
@@ -58953,7 +58953,7 @@
 			"Re-read Common Channel.rs, SkyEvent.rs, SkyChannels.ts, HandlerRegistry.json, EffectClaims.rs, ReverseRoutes.ts, Relay.ts, ReversePolicy.ts and Tile.rs.",
 			"Re-read Rest facts surfaces.json, proxies.json, services.json, channels.json, events.json.",
 			"Re-read Mountain DispatchMatch.rs, Binary/IPC/InvokeCommand.rs and Substrate/Store/Source/Vocabulary.rs; parsed prefix guards, exact arm literals and Store::Vocabulary::IPC constants for Channel coverage.",
-			"Cross-checked completed areas; no active board tasks; override 195 = 108 Discard / 46 Native / 41 Relay / 0 Passthrough; TILES 51; VSCodeAPI files 50; ModuleTree 50/173, 1/171, 11/0.",
+			"Cross-checked completed areas; no active changes; override 195 = 108 Discard / 46 Native / 41 Relay / 0 Passthrough; TILES 51; VSCodeAPI files 50; ModuleTree 50/173, 1/171, 11/0.",
 			"Cross-checked Route counts: 176 valid rows of 1175 total, 961 invalid; 1080 combinations (120 valid / 960 invalid), 39 profiles, 13 overlays, 43 routes, 38 gate; 7 reverse artifacts.",
 			"Cross-checked Channel coverage: 572 wires = 173 handler-backed + 399 dispatch-covered (328 prefix / 19 exact / 51 constant / 1 entry); 0 unmatched.",
 			"Re-read Maintain/Model/Generation.json, Exchange/Configuration/Generated/Generation.json, Common and Mountain DTO manifests, Mountain/Configuration/Generated/Transport/Manifest.rs and the Vine/Cocoon/Wind route tables.",
@@ -58975,7 +58975,7 @@
 			"Committed-output regeneration follow-ups: Services.d.ts and MainContext.ts still carry the pre-OXC layout; rerun Maintain Codegen Services and Water Emit before comparing committed bytes (Maintain and Water READMEs; Codegen/Services.rs and Water/Emit/Source/Cocoon.rs Limits).",
 			"Relay MethodTable 67 entries; DispatchMatch parsed 82 prefix guards and 67 exact arm literals; 138 Store::Vocabulary::IPC references resolve to 138 wire constants.",
 			"ReversePolicy RouteFacts is generated and was not used as a derivation input; audit-only exports UnmappedProtocolMethods 3 and ProtocolShapeAliases 1.",
-			"InFlight: 0 active board tasks; 0 rows are InFlight (0 SkyEvent / 0 Channel / 0 RelayMethod / 0 Route); Element-wide catch-all scopes are excluded from the row overlay.",
+			"InFlight: 0 active changes; 0 rows are InFlight (0 SkyEvent / 0 Channel / 0 RelayMethod / 0 Route); Element-wide catch-all scopes are excluded from the row overlay.",
 			"Gaps: 3 RPC gaps remain Missing (ExtHostRPC/MainThreadInteractiveShape, MainThreadMeteredConnectionShape, MainThreadThemingShape); the ExtHostRPC tile is method-level (MainThreadCommandsShape/$executeCommand.rs) and does not map to a Water shape row, so 171 shape rows have no shape-level tile; Common.Channel, Common.SkyEvent, Relay.MethodTable, DispatchMatch, Tile.TILES and Water.Overrides remain authored candidates; DispatchMatch coverage is a static text scan and does not follow helper routers."
 		]
 	},
