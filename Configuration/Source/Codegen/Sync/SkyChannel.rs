@@ -6,8 +6,12 @@
 //!   for the variant-to-wire map, scan the Mountain and Vine Rust call sites
 //!   through `Derive::SkyChannel::Extract::Rust` with that table plus the
 //!   `SendUserInterfaceRequest` helper scan (`RequestEmits`), scan the Sky
-//!   TypeScript uses through `Derive::SkyChannel::Extract::TypeScript`, join
-//!   them with `Derive::SkyChannel::Extract::Join`, and render
+//!   TypeScript uses through `Derive::SkyChannel::Extract::TypeScript`, read
+//!   each Rust file's `...::<Module>::Fn` helper references through
+//!   `Derive::SkyChannel::Extract::Helpers` and resolve them against the
+//!   scanned files' module paths through `Derive::SkyChannel::Extract::Resolve`
+//!   so a live dispatcher caller is recorded in `EmittedFrom`, join them with
+//!   `Derive::SkyChannel::Extract::Join`, and render
 //!   `SkyChannels.ts`. `Extract::Rust` expands a `format!("sky://...")` literal
 //!   prefix (directly or through a local binding) to every table wire that
 //!   starts with it, resolves module-level `const` channels and `match`
@@ -17,7 +21,9 @@
 //!   when argument 0 does not resolve, and resolves a `LogSkyEmit` channel
 //!   bound by destructuring a tuple-returning helper in the same module (`let
 //!   (Channel, Payload) = AlreadyOpenEvent(uri)`); `Join` lists each emitting
-//!   file once per channel.
+//!   file once per channel. A `//! ## Legacy` module contributes no rows, and a
+//!   module-level `const EVENT` wire (a VSCodeAPI relay tile) contributes one
+//!   row for that file.
 //! - `Warn(Found:&[Channel::Struct])`: print every channel with an emitter and
 //!   no listener, or a listener and no emitter, without dropping it.
 //! - `MUST` every channel name come from parsed syntax or the event table,
@@ -48,6 +54,13 @@
 //! - A dynamically formatted channel is recorded against every `SkyEvent` wire
 //!   sharing its literal prefix, not the one suffix the runtime picks, so a
 //!   prefix can over-approximate the concrete channel.
+//! - A helper reference resolves only when at least two module path segments
+//!   suffix-match a scanned emitting file's path (after
+//!   `Configuration/Source/`, without `.rs`, with `::` separators), longest
+//!   suffix first; a reference through an alias, a shorter path, a module
+//!   outside the scanned tree or a module whose only emits are legacy is
+//!   invisible, while a function-pointer table entry or a path that never
+//!   executes still counts as a caller.
 //! - Does not validate the TypeScript beyond `Codegen::Table::Validate`.
 //!
 //! Because: both sides of a channel are derived from their own syntax, so the
@@ -119,14 +132,20 @@ pub fn Fn(LandRoot:&Path) -> Type<Output> {
 	// Each file is read and scanned on the pool; the per-file captures are
 	// merged below in walk order, so each channel's emitter list keeps the
 	// order the sequential scan produced.
-	let MountainFound:Vec<Vec<Emit::Struct>> = crate::Runtime::Pool::Fn(
+	let MountainFound:Vec<(
+		Vec<Emit::Struct>,
+		Vec<crate::Derive::SkyChannel::Extract::Helper>,
+	)> = crate::Runtime::Pool::Fn(
 		&MountainPaths,
-		|At:&PathBuf| -> Type<Vec<Emit::Struct>> {
+		|At:&PathBuf| -> Type<(
+			Vec<Emit::Struct>,
+			Vec<crate::Derive::SkyChannel::Extract::Helper>,
+		)> {
 			if !matches!(
 				Eliminate::Language::Of(At),
 				Some(Eliminate::Language::Enum::Rust)
 			) {
-				return Ok(Vec::new());
+				return Ok((Vec::new(), Vec::new()));
 			}
 
 			let Text = super::Read::Fn(At)?;
@@ -146,7 +165,11 @@ pub fn Fn(LandRoot:&Path) -> Type<Output> {
 					.map_err(|Each| Enum::Manifest(Each))?,
 			);
 
-			Ok(Emits)
+			let Helpers =
+				crate::Derive::SkyChannel::Extract::Helpers(&Text, &Relative)
+					.map_err(|Each| Enum::Manifest(Each.join("; ")))?;
+
+			Ok((Emits, Helpers))
 		},
 	)?;
 
@@ -170,7 +193,13 @@ pub fn Fn(LandRoot:&Path) -> Type<Output> {
 		},
 	)?;
 
-	let Emits:Vec<Emit::Struct> = MountainFound.into_iter().flatten().collect();
+	let Emits:Vec<Emit::Struct> =
+		MountainFound.iter().flat_map(|(Each, _)| Each.clone()).collect();
+
+	let Helpers:Vec<crate::Derive::SkyChannel::Extract::Helper> =
+		MountainFound.into_iter().flat_map(|(_, Each)| Each).collect();
+
+	let Emits = crate::Derive::SkyChannel::Extract::Resolve(&Emits, &Helpers);
 
 	let Listens:Vec<Listen::Struct> = SkyFound.into_iter().flatten().collect();
 
@@ -198,6 +227,10 @@ fn RequestEmits(
 
 	Events:&[Event::Struct],
 ) -> Result<Vec<Emit::Struct>, String> {
+	if crate::Derive::SkyChannel::Extract::Legacy(Text) {
+		return Ok(Vec::new());
+	}
+
 	let Source =
 		syn::parse_file(Text).map_err(|Each| format!("{Path}: {Each}"))?;
 

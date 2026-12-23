@@ -9,7 +9,7 @@
 //! - `Write(At, Text, Producer, DryRun, Store) -> Type<Struct>`: build the
 //!   `Write` effect for `Text` at `At` and apply it through `Apply`, so the
 //!   single Eliminate stage stamps provenance, gates `.ts` through
-//!   `Eliminate::Emit` (task-248), gates `.mts`/`.cts` through
+//!   `Eliminate::Emit`, gates `.mts`/`.cts` through
 //!   `Table::Validate_At` and `.tsx` through `TypeCheck::Gate`, and compares
 //!   bytes.
 //! - `MUST` carry only the path and the change answer (mechanism: two-field

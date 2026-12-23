@@ -627,7 +627,7 @@
 			"Producer": "Maintain Codegen DTO",
 			"Source": "Element/Maintain/Configuration/Source/Codegen/DTO.rs",
 			"Status": "Migrated",
-			"Model": "Derive::DTO::Project over Element/Common/Configuration/DTO.json and Element/Mountain/Configuration/DTO.json",
+			"Model": "Derive::DTO::Project projected to Syntactic::TypeScript::Model::{Type_Decl,Import_Decl} and quote! aliases over Element/Common/Configuration/DTO.json and Element/Mountain/Configuration/DTO.json",
 			"Inputs": [
 				"Element/Common/Configuration/DTO.json",
 				"Element/Common/Configuration/Source",
@@ -639,7 +639,7 @@
 				"Element/Mountain/Configuration/Generated/DTO"
 			],
 			"Renderer": "tsrs",
-			"Effect": "Emit the Sky TypeScript DTO declarations and Mountain Rust DTO aliases when their bytes differ",
+			"Effect": "Emit the Sky TypeScript DTO declarations from typed model rows and Mountain Rust DTO aliases when their bytes differ",
 			"Gate": "DTOParity"
 		}
 	],
@@ -669,9 +669,27 @@
 	],
 	"Overlaps": [],
 	"SpliceAllow": [
-		"Element/Maintain/Configuration/Source/Derive/Implementation.rs",
-		"Element/Water/Emit/Source/Summary.rs",
 		"Element/Exchange/Configuration/Source/Catalog.rs",
-		"Element/Maintain/Configuration/Source/Codegen/DTO.rs"
+		"Element/Exchange/Configuration/Source/Generation.rs",
+		"Element/Maintain/Configuration/Source/Build/Mountain/Agent.rs",
+		"Element/Maintain/Configuration/Source/Build/Mountain/Constants.rs",
+		"Element/Maintain/Configuration/Source/Build/Mountain/EffectClaims.rs",
+		"Element/Maintain/Configuration/Source/Build/Mountain/Lifecycle.rs",
+		"Element/Maintain/Configuration/Source/Build/Mountain/Model.rs",
+		"Element/Maintain/Configuration/Source/Build/Mountain/Tauri.rs",
+		"Element/Maintain/Configuration/Source/Build/Mountain/TauriConfig.rs",
+		"Element/Maintain/Configuration/Source/Codegen/Contract.rs",
+		"Element/Maintain/Configuration/Source/Codegen/Identity.rs",
+		"Element/Maintain/Configuration/Source/Codegen/Reverse.rs",
+		"Element/Maintain/Configuration/Source/Codegen/Services.rs",
+		"Element/Maintain/Configuration/Source/Codegen/SwallowRules.rs",
+		"Element/Maintain/Configuration/Source/Codegen/Tier.rs",
+		"Element/Maintain/Configuration/Source/Codegen/Transport.rs",
+		"Element/Maintain/Configuration/Source/Derive/Implementation.rs",
+		"Element/Water/Emit/Source/Cocoon.rs",
+		"Element/Water/Emit/Source/Emit.rs",
+		"Element/Water/Emit/Source/Summary.rs",
+		"Element/Water/Emit/Source/SurfaceTree.rs",
+		"Element/Water/Emit/Source/Vine.rs"
 	]
 }

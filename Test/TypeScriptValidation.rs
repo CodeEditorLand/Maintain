@@ -14,13 +14,18 @@
 //!   refuses a type error in emitted text and accepts valid emitted text.
 //! - `Artifact_Verify_Uses_Tsrs_Gate`: the Store `Artifact::Machine` Verify
 //!   state fails a TypeScript artifact through the same tsrs gate.
+//! - `Directory_Output_Ts_Files_Are_Gated`: `Gate::TypeScript_Validity_Check_At`
+//!   walks a directory output from the generation ledger and Gates each
+//!   `.ts`/`.d.ts` file at its real path; a valid DTO directory passes and an
+//!   invalid file is refused with its structured tsrs diagnostic.
 //! - `MUST` fail loudly on a wrong result; no silent skip (mechanism: `expect`
 //!   / `expect_err`).
 //!
 //! ## Limits
 //!
-//! - Fixtures are in-memory strings; the tests do not read or write generated
-//!   files.
+//! - Most fixtures are in-memory strings; the directory-output test writes a
+//!   scratch `Generation.json` and DTO `.d.ts` files under the temp directory
+//!   and removes them.
 //! - The valid and invalid fixtures cover a type mismatch (`TS2322`) and an
 //!   unknown-name error (`TS2304`); they do not enumerate every diagnostic.
 //!
@@ -254,4 +259,71 @@ fn Artifact_Verify_Uses_Tsrs_Gate() {
 		Error.contains("TS2322"),
 		"the artifact gate reports the tsrs diagnostic: {Error}"
 	);
+}
+
+#[test]
+fn Directory_Output_Ts_Files_Are_Gated() {
+	let Root = std::env::temp_dir().join(format!(
+		"land-tsrs-directory-{}",
+		std::process::id()
+	));
+
+	let _ = std::fs::remove_dir_all(&Root);
+
+	let Dto = Root.join("Element/Test/Generated/DTO");
+
+	std::fs::create_dir_all(&Dto).expect("DTO directory");
+
+	let Ledger_Dir = Root.join("Element/Maintain/Model");
+
+	std::fs::create_dir_all(&Ledger_Dir).expect("ledger directory");
+
+	let Ledger = serde_json::json!({
+		"Schema":"Land.Generation/1",
+		"Owners":[{"Name":"Test","Root":"Element/Test","Provides":[]}],
+		"Generators":[{
+			"ID":"Test.DTO",
+			"Owner":"Test",
+			"Producer":"Test",
+			"Source":"Element/Test/Source.rs",
+			"Status":"Registered",
+			"Model":"test DTO directory",
+			"Inputs":[],
+			"Outputs":["Element/Test/Generated/DTO"],
+			"Renderer":"tsrs",
+			"Effect":"test",
+			"Gate":"DTOParity"
+		}]
+	});
+
+	std::fs::write(
+		Ledger_Dir.join("Generation.json"),
+		serde_json::to_string(&Ledger).expect("serialise ledger"),
+	)
+	.expect("write ledger");
+
+	std::fs::write(
+		Dto.join("Good.d.ts"),
+		"export interface Row { readonly Value: string; }\n",
+	)
+	.expect("write valid DTO");
+
+	LibraryMaintain::Gate::TypeScript_Validity_Check_At(&Root)
+		.expect("a valid directory output passes");
+
+	std::fs::write(
+		Dto.join("Bad.ts"),
+		"export const Value: number = \"not a number\";\n",
+	)
+	.expect("write invalid DTO");
+
+	let Error = LibraryMaintain::Gate::TypeScript_Validity_Check_At(&Root)
+		.expect_err("an invalid directory output is refused");
+
+	assert!(
+		Error.contains("TS2322"),
+		"the directory output Gate reports the tsrs diagnostic: {Error}"
+	);
+
+	let _ = std::fs::remove_dir_all(&Root);
 }

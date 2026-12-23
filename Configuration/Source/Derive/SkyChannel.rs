@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares `Extract` (the Rust emit-call reader, the
-//!   TypeScript listener reader and the join) and `Project` (the records).
+//!   `...::<Module>::Fn` helper reader and resolver, the TypeScript listener
+//!   reader and the join) and `Project` (the records).
 //! - `MUST` every channel name come from a parsed call site or the
 //!   `DefineSkyEvents!` table, never from a regex over the file text
 //!   (mechanism: `syn` and OXC visitors in `Extract`).

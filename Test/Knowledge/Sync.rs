@@ -15,7 +15,10 @@
 //!   `match` expressions (one row per arm); `Join` folds both sides into one
 //!   row per channel with each emitting file listed once; it finds the
 //!   `sky://storage/changed` call site in the pinned `DispatchMatch.rs` and
-//!   `sky://documents/open` in `OpenDocument.rs`.
+//!   `sky://documents/open` in `OpenDocument.rs`; a `//! ## Legacy` module
+//!   contributes no rows, a module-level `EVENT` wire contributes one row, and
+//!   a `...::<Module>::Fn` helper reference attributes the helper's wire to
+//!   the caller file through `Helpers`/`Resolve`.
 //!
 //! ## Limits
 //!
@@ -497,6 +500,66 @@ fn Sky_Helper_And_Tuple_Emits() {
 	let Names:Vec<&str> = Emits.iter().map(|Each| Each.Name.as_str()).collect();
 
 	assert_eq!(Names, vec!["sky://fixture/helper", "sky://fixture/focus"]);
+}
+
+/// Legacy modules and helper callers: a `//! ## Legacy` module contributes no
+/// rows, a module-level `EVENT` wire contributes one, and a
+/// `...::<Module>::Fn` reference attributes the helper's wire to the caller.
+#[test]
+fn Sky_Legacy_Event_And_Helper_Provenance() {
+	let Legacy = SkyChannel::Extract::Rust(
+		concat!(
+			"//! ## Legacy\n",
+			"//! unreachable\n",
+			"fn f() { handle.emit(\"sky://fixture/legacy\", payload); }\n",
+		),
+		"Legacy.rs",
+		&[],
+	)
+	.expect("the legacy fixture parses");
+
+	assert!(
+		Legacy.is_empty(),
+		"a legacy module contributes no emits"
+	);
+
+	let Event = SkyChannel::Extract::Rust(
+		"pub const EVENT:&str = \"sky://fixture/event\";\n",
+		"VSCodeAPI/tile.rs",
+		&[],
+	)
+	.expect("the event fixture parses");
+
+	assert_eq!(Event.len(), 1);
+
+	assert_eq!(Event[0].Name, "sky://fixture/event");
+
+	let Emitter = SkyChannel::Extract::Rust(
+		"pub fn Fn() { handle.emit(\"sky://fixture/helper\", payload); }\n",
+		"Element/Mountain/Configuration/Source/RPC/Providers/DecorationsChanged.rs",
+		&[],
+	)
+	.expect("the emitter fixture parses");
+
+	let Helpers = SkyChannel::Extract::Helpers(
+		concat!(
+			"fn f() {\n",
+			"	effect!(run_time, { Providers::DecorationsChanged::Fn(); });\n",
+			"}\n",
+		),
+		"Element/Mountain/Configuration/Source/RPC/Dispatcher.rs",
+	)
+	.expect("the helper fixture parses");
+
+	let Resolved = SkyChannel::Extract::Resolve(&Emitter, &Helpers);
+
+	assert!(
+		Resolved.iter().any(|Each| {
+			Each.Name == "sky://fixture/helper"
+				&& Each.File.ends_with("Dispatcher.rs")
+		}),
+		"the helper caller is attributed the helper's wire"
+	);
 }
 
 /// The Rust emit reader finds a `sky://` call site in the pinned dispatch file.

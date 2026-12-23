@@ -5,8 +5,9 @@
 //! - `Render_Ts(<LandRoot>, <Family>) -> Type<String>`: render one Common DTO
 //!   family as a TypeScript declaration module through the TypeScript machine
 //!   (`Syntactic::TypeScript::Machine::Module_At`), which parses with OXC,
-//!   renders with `oxc_codegen` and type-checks through tsrs at the manifest's
-//!   Sky path.
+//!   applies the typed `Model::Type_Decl` and `Model::Import_Decl` rows to the
+//!   OXC AST, renders with `oxc_codegen` and type-checks through tsrs at the
+//!   manifest's Sky path.
 //! - `Render_Rust(<Project>, <Family>) -> Type<String>`: render the Mountain
 //!   DTO aliases of one family (`pub type` rows inside a module tree mirroring
 //!   the Mountain source paths) from `quote!` tokens through
@@ -15,22 +16,24 @@
 //!   through `Derive::DTO::Fn`, render every family's Sky and Mountain output,
 //!   and write each only when its bytes differ and `DryRun` is false; return
 //!   whether any output changed.
-//! - `MUST` read the DTO facts from `Derive::DTO`, never from a second DTO list
-//!   (mechanism: one `Project`).
-//! - `MUST` keep the Sky declaration in the TypeScript model; every interface
-//!   member and type alias is built from typed `Patch` rows (mechanism:
-//!   `Machine::Module_At`).
+//! - `MUST` read the DTO facts from `Derive::DTO`, never from a second DTO
+//!   list (mechanism: one `Project`).
+//! - `MUST` build every Sky declaration as typed model rows: `Type_Decl` with
+//!   typed `Type_Member` fields and `Type` leaves, plus typed `Import_Decl`
+//!   rows; the generator never prints TypeScript type, member or import text
+//!   (mechanism: `Machine::Module_At`).
 //! - `MUST NOT` write in a dry run (mechanism: `if !DryRun`).
 //! - Refuses a derivation, render, parse or write failure as `Enum::Manifest` /
 //!   `Enum::IO`.
 //!
 //! ## Limits
 //!
-//! - The Mountain aliases are declaration rows, not a runtime adapter: a `Mode:
-//!   "Adapt"` row still aliases the Common target and the call site owns the
-//!   adaptation.
-//! - Does not wire the generated Mountain tree into `Mountain`'s module list;
-//!   it is a generated alias ledger consumed by the migration.
+//! - The Mountain aliases are declaration rows, not a runtime adapter: a
+//!   `Mode: "Adapt"` row still aliases the Common target and the call site
+//!   owns the adaptation.
+//! - The generated Mountain alias tree is compiled from `Mountain`'s
+//!   `Generated_DTO` module tree; the aliases are still a declaration ledger
+//!   consumed by the migration, not a runtime adapter.
 //! - A serde-tagged data enum is declared as the union of its payload types;
 //!   the discriminant key stays with the Rust serde attribute.
 //!
@@ -40,6 +43,7 @@
 
 use std::{
 	collections::{BTreeMap, BTreeSet},
+	fmt::Write as _,
 	path::Path,
 };
 
@@ -47,7 +51,14 @@ use proc_macro2::{Ident, Span, TokenStream};
 use quote::quote;
 use Syntactic::TypeScript::{
 	Machine,
-	Model::{Kind, Module, Patch, Section, Value},
+	Model::{
+		Import_Decl,
+		Module,
+		Section,
+		Type as Type_Model,
+		Type_Decl,
+		Type_Member,
+	},
 };
 
 use crate::{
@@ -58,167 +69,121 @@ use crate::{
 /// The provenance producer stamped on the generated DTO files.
 const Producer:&str = "Maintain Codegen DTO";
 
-/// Render the TypeScript shape of one resolved type.
-fn Ts_Type(Shape:&Ts_Shape) -> String {
+/// Map one resolved DTO shape to the typed TypeScript model.
+fn Ts_Type(Shape:&Ts_Shape) -> Type_Model {
 	match Shape {
-		Ts_Shape::String => String::from("string"),
+		Ts_Shape::String => Type_Model::Named(String::from("string")),
 
-		Ts_Shape::Number => String::from("number"),
+		Ts_Shape::Number => Type_Model::Named(String::from("number")),
 
-		Ts_Shape::Bool => String::from("boolean"),
+		Ts_Shape::Bool => Type_Model::Named(String::from("boolean")),
 
-		Ts_Shape::Unknown => String::from("unknown"),
+		Ts_Shape::Unknown => Type_Model::Named(String::from("unknown")),
 
-		Ts_Shape::Null => String::from("null"),
+		Ts_Shape::Null => Type_Model::Named(String::from("null")),
 
 		Ts_Shape::Array(Inner) => {
-			let Text = Ts_Type(Inner);
-
-			if Text.contains(" | ") {
-				format!("({Text})[]")
-			} else {
-				format!("{Text}[]")
-			}
+			Type_Model::Array(Box::new(Ts_Type(Inner)))
 		},
 
 		Ts_Shape::Tuple(Items) => {
-			let Parts:Vec<String> = Items.iter().map(Ts_Type).collect();
-
-			format!("[{}]", Parts.join(", "))
+			Type_Model::Tuple(Items.iter().map(Ts_Type).collect())
 		},
 
-		Ts_Shape::Record(Inner) => {
-			format!("Record<string, {}>", Ts_Type(Inner))
-		},
+		Ts_Shape::Record(Inner) => Type_Model::Generic(
+			String::from("Record"),
+			vec![
+				Type_Model::Named(String::from("string")),
+				Ts_Type(Inner),
+			],
+		),
 
-		Ts_Shape::Named { Name, .. } => Name.clone(),
+		Ts_Shape::Named { Name, .. } => Type_Model::Named(Name.clone()),
 
 		Ts_Shape::Union(Items) => {
-			let Parts:Vec<String> = Items.iter().map(Ts_Type).collect();
-
-			Parts.join(" | ")
+			Type_Model::Union(Items.iter().map(Ts_Type).collect())
 		},
 
-		Ts_Shape::Nullable(Inner) => {
-			format!("{} | null", Ts_Type(Inner))
-		},
+		Ts_Shape::Nullable(Inner) => Type_Model::Union(vec![
+			Ts_Type(Inner),
+			Type_Model::Named(String::from("null")),
+		]),
 	}
 }
 
-/// The interface member text of one field.
-fn Member(Field:&crate::Derive::DTO::Field_Model) -> String {
-	let Question = match Field.Optional {
-		true => "?",
+/// Map one serialized field to a typed interface member.
+fn Member(Field:&crate::Derive::DTO::Field_Model) -> Type_Member {
+	let Shape = match Field.Nullable {
+		true => Type_Model::Union(vec![
+			Ts_Type(&Field.Type),
+			Type_Model::Named(String::from("null")),
+		]),
 
-		false => "",
+		false => Ts_Type(&Field.Type),
 	};
 
-	let mut Type_Text = Ts_Type(&Field.Type);
-
-	if Field.Nullable {
-		Type_Text.push_str(" | null");
+	Type_Member {
+		Name:Field.Wire_Name.clone(),
+		Type:Shape,
+		Optional:Field.Optional,
 	}
-
-	format!("{}{Question}: {Type_Text};", Field.Wire_Name)
 }
 
-/// The TypeScript declaration rows of one item.
-fn Ts_Patch(Item:&Item_Model) -> Patch {
+/// Map one derived DTO item to a typed declaration row.
+fn Ts_Decl(Item:&Item_Model) -> Type_Decl {
 	match Item.Kind {
-		Item_Kind::Struct => {
-			match &Item.Inner {
-				Some(Inner) => {
-					Patch {
-						Name:Item.Name.clone(),
+		Item_Kind::Struct => match &Item.Inner {
+			Some(Inner) => Type_Decl {
+				Name:Item.Name.clone(),
+				Export:true,
+				Members:Vec::new(),
+				Alias:Some(Ts_Type(Inner)),
+			},
 
-						Value:Value::Null,
-
-						Kind:Kind::TypeAlias,
-
-						Export:true,
-
-						Doc:None,
-
-						Type:Some(Ts_Type(Inner)),
-
-						Members:Vec::new(),
-					}
-				},
-
-				None => {
-					Patch {
-						Name:Item.Name.clone(),
-
-						Value:Value::Null,
-
-						Kind:Kind::Interface,
-
-						Export:true,
-
-						Doc:None,
-
-						Type:None,
-
-						Members:Item.Fields.iter().map(Member).collect(),
-					}
-				},
-			}
+			None => Type_Decl {
+				Name:Item.Name.clone(),
+				Export:true,
+				Members:Item.Fields.iter().map(Member).collect(),
+				Alias:None,
+			},
 		},
 
 		Item_Kind::Enum => {
 			let Data = Item.Variants.iter().any(|Each| Each.Payload.is_some());
 
 			if Data && Item.Tagged {
-				let Parts:Vec<String> = Item
+				let Items:Vec<Type_Model> = Item
 					.Variants
 					.iter()
-					.map(|Each| {
-						match &Each.Payload {
-							Some(Payload) => Ts_Type(Payload),
+					.map(|Each| match &Each.Payload {
+						Some(Payload) => Ts_Type(Payload),
 
-							None => {
-								format!("\"{}\"", Each.Wire_Name)
-							},
-						}
+						None => {
+							Type_Model::Literal(Each.Wire_Name.clone())
+						},
 					})
 					.collect();
 
-				Patch {
+				Type_Decl {
 					Name:Item.Name.clone(),
-
-					Value:Value::Null,
-
-					Kind:Kind::TypeAlias,
-
 					Export:true,
-
-					Doc:None,
-
-					Type:Some(Parts.join(" | ")),
-
 					Members:Vec::new(),
+					Alias:Some(Type_Model::Union(Items)),
 				}
 			} else {
-				let Members:Vec<Value> = Item
+				let Items:Vec<Type_Model> = Item
 					.Variants
 					.iter()
-					.map(|Each| Value::String(Each.Wire_Name.clone()))
+					.map(|Each| {
+						Type_Model::Literal(Each.Wire_Name.clone())
+					})
 					.collect();
 
-				Patch {
+				Type_Decl {
 					Name:Item.Name.clone(),
-
-					Value:Value::Union(Members),
-
-					Kind:Kind::TypeAlias,
-
 					Export:true,
-
-					Doc:None,
-
-					Type:None,
-
 					Members:Vec::new(),
+					Alias:Some(Type_Model::Union(Items)),
 				}
 			}
 		},
@@ -232,11 +197,11 @@ fn Ts_Patch(Item:&Item_Model) -> Patch {
 /// Returns `Enum::Manifest` when the TypeScript machine refuses the module or
 /// its tsrs gate.
 pub fn Render_Ts(LandRoot:&Path, Family:&Family_Model) -> Type<String> {
-	let mut Header = String::from(
+	let mut Sections:Vec<Section> = vec![Section::Text(String::from(
 		"// Common DTO declarations generated from \
 		 Element/Common/Configuration/DTO.json.\n// Do not edit by hand; run \
 		 `Maintain Codegen DTO`.\n",
-	);
+	))];
 
 	let mut Imports:BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
 
@@ -244,20 +209,16 @@ pub fn Render_Ts(LandRoot:&Path, Family:&Family_Model) -> Type<String> {
 		Imports.entry(Other.clone()).or_default().insert(Name.clone());
 	}
 
-	if !Imports.is_empty() {
-		for (Other, Names) in &Imports {
-			let Joined = Names.iter().cloned().collect::<Vec<_>>().join(", ");
-
-			Header.push_str(&format!(
-				"import type {{ {Joined} }} from \"./{Other}\";\n"
-			));
-		}
+	for (Other, Names) in Imports {
+		Sections.push(Section::Import(Import_Decl {
+			Names:Names.into_iter().collect(),
+			From:Other,
+			Type_Only:true,
+		}));
 	}
 
-	let mut Sections:Vec<Section> = vec![Section::Text(Header)];
-
 	for Item in &Family.Items {
-		Sections.push(Section::Declaration(Ts_Patch(Item)));
+		Sections.push(Section::Type(Ts_Decl(Item)));
 	}
 
 	let At = LandRoot.join(&Family.Outputs.Sky);
@@ -334,8 +295,14 @@ pub fn Render_Rust(Project:&Project, Family:&Family_Model) -> Type<String> {
 			continue;
 		}
 
-		let Target =
-			format!("Common::{}::DTO::{}", Parts[0], Parts[2..].join("::"));
+		let mut Target = String::from("Common::");
+
+		let _ = write!(
+			Target,
+			"{}::DTO::{}",
+			Parts[0],
+			Parts[2..].join("::")
+		);
 
 		let Path = Row
 			.Path
@@ -364,10 +331,18 @@ pub fn Render_Rust(Project:&Project, Family:&Family_Model) -> Type<String> {
 
 	let Tokens = quote! { #Const #Body };
 
-	let Rendered = Store::Emit::Render(Tokens)
-		.map_err(|Each| Enum::Manifest(format!("dto: {Each}")))?;
+	let Rendered = Store::Emit::Render(Tokens).map_err(|Each| {
+		let mut Message = String::from("dto: ");
 
-	let Header = format!(
+		let _ = write!(Message, "{Each}");
+
+		Enum::Manifest(Message)
+	})?;
+
+	let mut Header = String::new();
+
+	let _ = write!(
+		Header,
 		"//! # Generated::DTO::{Name}: Mountain DTO aliases over \
 		 `Common::{Name}::DTO`\n\
 		 //!\n\
@@ -383,15 +358,17 @@ pub fn Render_Rust(Project:&Project, Family:&Family_Model) -> Type<String> {
 		 //!\n\
 		 //! - A `Mode: \"Adapt\"` row aliases the Common target; the call site \
 		 owns the adaptation.\n\
-		 //! - The module tree mirrors the Mountain source paths and is not \
-		 wired into the crate root.\n\
+		 //! - The module tree mirrors the Mountain source paths and is included \
+		 from `Generated_DTO`.\n\
 		 //!\n\
 		 //! Because: the alias ledger is a projection of the classification \
 		 manifest over the Common DTO families.\n\n",
 		Name = Family.Name
 	);
 
-	Ok(format!("{Header}{Rendered}"))
+	let _ = write!(Header, "{Rendered}");
+
+	Ok(Header)
 }
 
 /// Emit the generated Sky DTO declarations and Mountain DTO aliases.
@@ -401,8 +378,13 @@ pub fn Render_Rust(Project:&Project, Family:&Family_Model) -> Type<String> {
 /// Returns `Enum::Manifest` when the DTO project cannot be derived or
 /// rendered, and `Enum::IO` when a target cannot be read or written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
-	let Project = crate::Derive::DTO::Fn(LandRoot)
-		.map_err(|Each| Enum::Manifest(format!("dto: {Each}")))?;
+	let Project = crate::Derive::DTO::Fn(LandRoot).map_err(|Each| {
+		let mut Message = String::from("dto: ");
+
+		let _ = write!(Message, "{Each}");
+
+		Enum::Manifest(Message)
+	})?;
 
 	let mut Changed = false;
 
@@ -443,3 +425,4 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	Ok(Changed)
 }
+*** End Patch

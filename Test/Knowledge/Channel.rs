@@ -11,11 +11,15 @@
 //!   enclosing function into one route.
 //! - `Alias_Parity`: the channel and Sky event generators read Common's `const
 //!   Aliases` through `Derive::Channel::Extract::Aliases` and apply the
-//!   declared TypeScript spelling; the source tables keep 572 and 186 rows.
+//!   declared TypeScript spelling; the source tables keep 572 and 184 rows.
 //! - `SkyChannels_Coverage`: every `DefineSkyEvents!` wire appears in
 //!   `SkyChannels.ts` or the explicit `NoLiveEmitter` allowlist, every
-//!   `EmittedFrom` path exists, `ListenedFromSky` agrees with a fresh Sky
-//!   listener scan, and the row and count pins stay 186.
+//!   row has at least one `EmittedFrom` path, every `EmittedFrom` path exists,
+//!   `ListenedFromSky` agrees with a fresh Sky listener scan, and the row and
+//!   count pins stay 184.
+//! - `Sky_Live_Caller_Provenance`: the four rows that previously named only
+//!   legacy helpers name their live dispatcher or tile callers, and the dead
+//!   task channels are absent.
 //! - `Handler_Unresolved_Refused`: `Derive::Handler::Extract::Join` refuses an
 //!   ARRT module with neither a vocabulary/channel match nor an override row;
 //!   `Handler_Registry_Resolves` keeps the registry's 287 rows resolving.
@@ -73,7 +77,7 @@ use LibraryMaintain::{
 
 /// SkyEvent wires allowed to have no live emitter in `SkyChannels.ts`.
 ///
-/// Empty today: all 186 wires are represented. Add a wire here only with the
+/// Empty today: all 184 wires are represented. Add a wire here only with the
 /// reason it has no live emitter.
 const NoLiveEmitter:&[&str] = &[];
 
@@ -202,7 +206,7 @@ fn Alias_Parity() {
 		Extract::Fn(&CommonSkyEvent, "SkyEvent.rs", "DefineSkyEvents")
 			.expect("the Sky event table is extracted");
 
-	assert_eq!(SkyEventRows.len(), 186, "the Sky event table pin changed");
+	assert_eq!(SkyEventRows.len(), 184, "the Sky event table pin changed");
 
 	let SkyEvent =
 		SkyEventMirror::Fn(&Land).expect("the Sky event mirror renders");
@@ -288,7 +292,7 @@ fn SkyChannels_Coverage() {
 	let Events = Extract::Fn(&Source, "SkyEvent.rs", "DefineSkyEvents")
 		.expect("the Sky event table is extracted");
 
-	assert_eq!(Events.len(), 186, "the Sky event table pin changed");
+	assert_eq!(Events.len(), 184, "the Sky event table pin changed");
 
 	let Mirror =
 		Land.join("Element/Sky/Source/Function/Generated/SkyChannels.ts");
@@ -298,15 +302,27 @@ fn SkyChannels_Coverage() {
 
 	let Rows = SkyChannelRows(&Text);
 
-	assert_eq!(Rows.len(), 186, "the SkyChannels row pin changed");
+	assert_eq!(Rows.len(), 184, "the SkyChannels row pin changed");
 
 	assert!(
-		Text.contains("export const SkyChannelCount = 186;"),
+		Text.contains("export const SkyChannelCount = 184;"),
 		"the SkyChannels count pin changed"
 	);
 
 	let Names:BTreeSet<&str> =
 		Rows.iter().map(|Each| Each.Name.as_str()).collect();
+
+	let Empty:Vec<&str> = Rows
+		.iter()
+		.filter(|Each| Each.EmittedFrom.is_empty())
+		.map(|Each| Each.Name.as_str())
+		.collect();
+
+	assert!(
+		Empty.is_empty(),
+		"{} SkyChannels rows have no emitter: {Empty:?}",
+		Empty.len()
+	);
 
 	let Missing:Vec<&str> = Events
 		.iter()
@@ -388,6 +404,62 @@ fn SkyChannels_Coverage() {
 		"{} scanned Sky listener wires have no SkyChannels row: {ListenerOnly:?}",
 		ListenerOnly.len()
 	);
+}
+
+/// The previously legacy-only rows name live callers; the dead task channels
+/// are absent from the catalog.
+#[test]
+fn Sky_Live_Caller_Provenance() {
+	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+
+	let Land = Root.join("../..");
+
+	let Mirror =
+		Land.join("Element/Sky/Source/Function/Generated/SkyChannels.ts");
+
+	let Text =
+		std::fs::read_to_string(&Mirror).expect("SkyChannels.ts is readable");
+
+	let Rows = SkyChannelRows(&Text);
+
+	let Expected:[(&str, &str); 4] = [
+		(
+			"sky://decorations/changed",
+			"RPC/CocoonService/GenericRequest/Dispatcher.rs",
+		),
+		(
+			"sky://editor/saveAll",
+			"VSCodeAPI/workspace/saveAll.rs",
+		),
+		(
+			"sky://output/hide",
+			"RPC/CocoonService/GenericNotification/Dispatcher.rs",
+		),
+		(
+			"sky://progress/update",
+			"Track/Effect/CreateEffectForRequest/MainThread.rs",
+		),
+	];
+
+	for (Wire, Caller) in Expected {
+		let Row = Rows
+			.iter()
+			.find(|Each| Each.Name.as_str() == Wire)
+			.unwrap_or_else(|| panic!("missing catalog row {Wire}"));
+
+		assert!(
+			Row.EmittedFrom.iter().any(|Path| Path.ends_with(Caller)),
+			"{Wire} provenance omits live caller {Caller}: {:?}",
+			Row.EmittedFrom
+		);
+	}
+
+	for Dead in ["sky://task/execute", "sky://task/terminate"] {
+		assert!(
+			!Rows.iter().any(|Each| Each.Name.as_str() == Dead),
+			"dead channel {Dead} is still in the catalog"
+		);
+	}
 }
 
 /// An ARRT module with neither a vocabulary/channel match nor an override row

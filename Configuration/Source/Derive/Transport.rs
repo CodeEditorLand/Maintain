@@ -7,7 +7,7 @@
 //!   readers instead of a parallel hand list:
 //!   - `Common::IPC::Channel::Enum::All()` (572 wires, their priority lane and
 //!     `Channel::Route`/`ChannelStub::Table` policy) and
-//!     `Common::IPC::SkyEvent::Enum::All()` (186 wires);
+//!     `Common::IPC::SkyEvent::Enum::All()` (184 wires);
 //!   - the Rest fact tree through `Build::Fact::Read` (`channels`, `proxies`,
 //!     `services`, `schemas`, `surfaces`, `events`, `commands`), with the
 //!     `channels` rows resolved against `ChannelServer::CHANNELS`, the
@@ -31,7 +31,7 @@
 //!   - `ChannelServer::Registry::CHANNELS` through `Extract::ChannelServer` (76
 //!     pairs).
 //! - `Entries`: one row per IPC channel (572), one per handler-only wire (114),
-//!   one per Sky event (186), one per reverse route (688) and one per Water RPC
+//!   one per Sky event (184), one per reverse route (688) and one per Water RPC
 //!   dispatch (565); an IPC row's `Handler` is the HandlerRegistry row for its
 //!   wire, or the `Unhandled` marker when none exists.
 //! - `Channels`: one `IPC/<prefix>` call channel per Common IPC prefix (98),

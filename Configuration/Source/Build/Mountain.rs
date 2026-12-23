@@ -85,6 +85,9 @@ pub(super) const SourceGeneratedRoot:&str =
 /// dimensions require, so a `Server` build does not compile the Cocoon/Vine
 /// or IPC branches. With no `LandPreset` (a plain `cargo build`/`cargo test`)
 /// all five are emitted, keeping the reference build whole.
+/// `VineGRPC`/`VineGRPCWeb` routes also emit `RouteCocoon` even when the
+/// extension host is `None`/`GroveWASM`/`WebWorker`: the renderer's gRPC client
+/// still needs the Vine server compiled.
 fn Emit_Route_Features(
 	Directives:&mut Build,
 
@@ -140,6 +143,7 @@ fn Emit_Route_Features(
 	}
 
 	if matches!(Preset.ExtensionHost.as_str(), "CocoonNode" | "CocoonInProcess")
+		|| matches!(Preset.Transport.as_str(), "VineGRPC" | "VineGRPCWeb")
 	{
 		Directives.Cfg_Value("feature", "RouteCocoon");
 	}

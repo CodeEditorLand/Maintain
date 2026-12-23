@@ -102,11 +102,12 @@ graph TB
   the policy's authored tables, Rest proxies/schemas and the sender scan; the
   generated `RouteFacts` section is an output, not an input. `Services` renders
   the Sky bridge `Services.d.ts` from `Element/Sky/Model/Services.json`.
-  `Transport` renders the Rust and TypeScript transport manifest tables (2125
+  `Transport` renders the Rust and TypeScript transport manifest tables (2123
   entries, 266 channels, 717 classified rows); `DTO` renders the 26 Common DTO
   families (207 names, 52 outputs; classification Mapped 22 / Pending 61 / Allow
   26 = 109 serde sites). `Element/Maintain/Model/Generation.json` is the
-  generator registry (31 generators, 88 outputs), projected by Exchange into
+  generator registry (31 generators, 88 outputs: 4 `Registered`, 1 `Migrated`,
+  26 `Legacy`), projected by Exchange into
   `Element/Exchange/Configuration/Generated/Generation.json`.
 - **Template and documentation** - `Template` renders each Element's template
   into its Markdown index; `Documentation` renders or verifies rustdoc trees;

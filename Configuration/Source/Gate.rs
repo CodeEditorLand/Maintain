@@ -27,10 +27,11 @@
 //!   through `Common::Surface::Path`), `GenerationCollisionCheck` (one producer
 //!   per output path/section, with the report-mode findings validated),
 //!   `GenerationSpliceCheck` (`format!`/`push_str`/`replace`/`find` splice
-//!   scan, allowlisted for legacy sources in report mode) and
+//!   scan, explicitly allowlisted per source in the generation ledger) and
 //!   `GenerationProvenanceCheck` (generated `.rs`/`.ts`/`.md` outputs carry the
-//!   producer banner) and `TypeScriptValidity` (every generated `.ts` output
-//!   type-checks through the shared tsrs gate at its real path). `DTOParity`
+//!   producer banner) and `TypeScriptValidity` (every generated `.ts` file,
+//!   including `.ts`/`.d.ts` below a directory output, type-checks through the
+//!   shared tsrs gate at its real path). `DTOParity`
 //!   (the Mountain DTO classification covers every serde site, every Mapped
 //!   target resolves with field parity, every Pending row names an owner and
 //!   missing shape, every Allow row names a reason, and the generated
@@ -1368,7 +1369,8 @@ fn Connective_Fold() -> Result<(), String> {
 }
 
 // ===========================================================================
-// Generation registry: one ledger row per emitter, report-mode checks.
+// Generation registry: one ledger row per emitter, report-mode findings and
+// overlaps, and an explicit per-source splice allowlist.
 // ===========================================================================
 
 /// One owner row in `Element/Maintain/Model/Generation.json`.
@@ -1457,7 +1459,8 @@ pub struct Generation_Ledger {
 	#[serde(default)]
 	pub Overlaps:Vec<String>,
 
-	/// Legacy sources whose splice calls are allowlisted in report mode.
+	/// Sources whose splice calls are allowlisted; every current splicing
+	/// source is listed explicitly and must name a registered generator source.
 	#[serde(default)]
 	pub SpliceAllow:Vec<String>,
 }
@@ -1504,8 +1507,8 @@ fn Generation_Collision_Check() -> Result<(), String> {
 	Generation_Collision_Check_At(&Generation_Root()?)
 }
 
-/// The generation splice check: manual code-text splicing is allowlisted for
-/// legacy sources in report mode and refused for every other source.
+/// The generation splice check: manual code-text splicing is allowlisted only
+/// for the sources the generation ledger names explicitly.
 fn Generation_Splice_Check() -> Result<(), String> {
 	Generation_Splice_Check_At(&Generation_Root()?)
 }
@@ -2138,13 +2141,23 @@ pub fn Generation_Collision_Check_At(LandRoot:&Path) -> Result<(), String> {
 }
 
 /// The generation splice check at an explicit root: manual code-text splicing
-/// (`format!`, `.push_str(`, `.replace(`, `.find(`) is allowlisted for legacy
-/// sources in report mode and refused for every other source.
+/// (`format!`, `.push_str(`, `.replace(`, `.find(`) is allowlisted only for
+/// sources named in the ledger's `SpliceAllow`, every allowlist entry must
+/// name a registered generator source, and every other source is refused.
 pub fn Generation_Splice_Check_At(LandRoot:&Path) -> Result<(), String> {
 	let Ledger = Generation_Read(LandRoot)?;
 
 	const Patterns:[&str; 4] =
 		["format!(", ".push_str(", ".replace(", ".find("];
+
+	for Allowed in &Ledger.SpliceAllow {
+		if !Ledger.Generators.iter().any(|Each| &Each.Source == Allowed) {
+			return Err(format!(
+				"generation splice allowlist entry `{Allowed}` names no \
+				 registered generator source"
+			));
+		}
+	}
 
 	for Row in &Ledger.Generators {
 		if Row.Status == "Retired" {
@@ -2167,13 +2180,13 @@ pub fn Generation_Splice_Check_At(LandRoot:&Path) -> Result<(), String> {
 			continue;
 		}
 
-		let Allowlisted = Row.Status == "Legacy"
-			|| Ledger.SpliceAllow.iter().any(|Each| Each == &Row.Source);
+		let Allowlisted =
+			Ledger.SpliceAllow.iter().any(|Each| Each == &Row.Source);
 
 		if !Allowlisted {
 			return Err(format!(
 				"generation source `{}` ({}) splices code text with {}; only \
-				 allowlisted legacy sources may splice",
+				 explicitly allowlisted sources may splice",
 				Row.Source,
 				Row.ID,
 				Mutated.join(", ")
@@ -2243,7 +2256,8 @@ pub fn Generation_Provenance_Check_At(LandRoot:&Path) -> Result<(), String> {
 }
 
 /// Validate every generated `.ts` output in the generation ledger through the
-/// shared tsrs gate at its real path.
+/// shared tsrs gate at its real path, including `.ts`/`.d.ts` files below a
+/// directory output.
 ///
 /// # Errors
 ///
@@ -2270,15 +2284,38 @@ pub fn TypeScript_Validity_Check_At(LandRoot:&Path) -> Result<(), String> {
 				continue;
 			}
 
-			if !Path.ends_with(".ts") {
-				continue;
-			}
-
-			if Path.starts_with("Target/") || Path.contains("/Target/") {
+			if Path.starts_with("Target/")
+				|| Path.contains("/Target/")
+				|| Path.contains('*')
+			{
 				continue;
 			}
 
 			let At = LandRoot.join(Path);
+
+			if At.is_dir() {
+				for File in Hosted::Walk::Files::Fn(&At, Some("ts")) {
+					let Relative = File.strip_prefix(LandRoot).unwrap_or(&File);
+
+					let Ok(Text) = std::fs::read_to_string(&File) else {
+						continue;
+					};
+
+					crate::TypeCheck::Gate(
+						&format!("Gate {}", Relative.display()),
+						&Text,
+						&File,
+					)?;
+
+					Checked += 1;
+				}
+
+				continue;
+			}
+
+			if !Path.ends_with(".ts") {
+				continue;
+			}
 
 			let Ok(Text) = std::fs::read_to_string(&At) else {
 				continue;
@@ -2292,7 +2329,8 @@ pub fn TypeScript_Validity_Check_At(LandRoot:&Path) -> Result<(), String> {
 
 	if Checked == 0 {
 		return Err(String::from(
-			"the generation ledger names no generated TypeScript output",
+			"the generation ledger names no generated TypeScript output or \
+			 directory `.ts` file",
 		));
 	}
 

@@ -22,6 +22,24 @@
 //!   wire is recorded), or a `format!` whose template starts with `sky://` and
 //!   whose literal prefix before the first `{` matches one or more `Events`
 //!   wires (each matching wire is recorded), in source order.
+//! - `Rust` ignores a module whose leading doc header carries
+//!   `//! ## Legacy` (an unreachable legacy handler is not provenance) and
+//!   records a module-level `const EVENT` whose initializer resolves to a
+//!   `sky://` wire as one emit row for that file.
+//! - `Legacy(Text:&str) -> bool` reports whether a module's leading doc header
+//!   carries `//! ## Legacy`; `Rust`, `Helpers` and the generator's
+//!   `SendUserInterfaceRequest` scan use it to exclude legacy modules.
+//! - `Helpers(Text:&str, Path:&str) -> Result<Vec<Helper>, Vec<String>>`:
+//!   parses one Rust module and returns every `...::<Module>::Fn` path
+//!   reference with at least two module segments (a call callee or a
+//!   function-pointer table entry), in source order; it descends into macro
+//!   token groups whose tokens parse as a block or match arms the same way
+//!   `Rust` does.
+//! - `Resolve(Emits:&[Emit::Struct], Helpers:&[Helper]) -> Vec<Emit::Struct>`:
+//!   adds one emit row per helper reference whose module path suffix (at least
+//!   two segments, longest suffix first) matches the module path of a scanned
+//!   file that emits a wire, so the live caller file is recorded in
+//!   `EmittedFrom`.
 //! - `TypeScript(Text:&str, Path:&str, Events:&[Event::Struct]) ->
 //!   Result<Vec<Listen::Struct>, Vec<String>>`: parses one TypeScript module
 //!   and returns every `listen`/`Register` call with a `sky://` string literal
@@ -81,6 +99,13 @@
 //!   variant; an unknown variant yields no listener row rather than a guess.
 //! - `TypeScript` does not follow aliases (`const E = SkyEvent`) or computed
 //!   member access (`SkyEvent[Name]`).
+//! - `Helpers` resolves a `::Fn` reference only against the scanned files'
+//!   module paths (the path after `Configuration/Source/`, without `.rs`, with
+//!   `::` separators); a reference with fewer than two module segments, to a
+//!   module outside the scanned tree or to a module with no emit is invisible.
+//!   `Resolve` treats every matching path reference as a possible call,
+//!   including a function-pointer table entry or a path that never executes;
+//!   it does not evaluate conditions or call graphs.
 //! - `Join` does not prove a listener is installed; a syntactic use is the
 //!   evidence it records.
 //!
@@ -89,12 +114,18 @@
 //! `Notify`, `Target`, `Resolve`, `Format`, `Visit_Group`, `CallName`,
 //! `FirstArgument` and `Event` helpers serve those passes alone.
 //! `Collect_Tuples` resolves the tuple-returning helper bindings
-//! `Resolve_Expression` reads.
+//! `Resolve_Expression` reads; `Helpers`, `HelperMacroTokens`, `Resolve`,
+//! `Module_Key` and `Common_Suffix` read and resolve live helper callers.
 
 use bbtree::unsync::BBTreeMap;
 
 use crate::Derive::Channel::Project::Event;
 use super::Project::{Channel, Emit, Listen};
+
+/// Whether one Rust module's leading doc header marks it legacy.
+pub fn Legacy(Text:&str) -> bool {
+	Text.lines().take(32).any(|Each| Each.trim() == "//! ## Legacy")
+}
 
 /// Read every `sky://` emit call site in one Rust module.
 ///
@@ -108,6 +139,12 @@ pub fn Rust(
 
 	Events:&[Event::Struct],
 ) -> Result<Vec<Emit::Struct>, Vec<String>> {
+	// Legacy unreachable handlers are retained as reference only; they are not
+	// live provenance for a channel.
+	if Legacy(Text) {
+		return Ok(Vec::new());
+	}
+
 	let Source = M!(Take_Ok(syn::parse_file(Text), Each, Each, {
 		return Err(vec![format!("{Path}: {Each}")]);
 	}));
@@ -129,6 +166,19 @@ pub fn Rust(
 
 		Scopes:Vec::new(),
 	};
+
+	// A VSCodeAPI tile names its relay event in a module-level `EVENT` const;
+	// that declaration is the live caller's provenance even though the actual
+	// emit happens in the relay layer.
+	if let Some(Target::Wire(Wire)) = Consts.get("EVENT") {
+		if Wire.starts_with("sky://") {
+			Collector.Found.push(Emit::Struct {
+				File:Path.to_string(),
+
+				Name:Wire.clone(),
+			});
+		}
+	}
 
 	syn::visit::Visit::visit_file(&mut Collector, &Source);
 
@@ -821,6 +871,247 @@ fn Emitter(Name:&str) -> bool {
 		|| Name == "emit"
 		|| Name == "emit_str"
 		|| Name == "emit_to"
+}
+
+/// One `...::<Module>::Fn` path reference that may name an emitting helper.
+pub struct Helper {
+	/// The repository-relative file the reference was read from.
+	pub File:String,
+
+	/// The path segments before the final `Fn`.
+	pub Path:Vec<String>,
+}
+
+/// Read every `...::<Module>::Fn` path reference in one Rust module.
+///
+/// # Errors
+///
+/// Returns `Err` when `Text` does not parse.
+pub fn Helpers(Text:&str, Path:&str) -> Result<Vec<Helper>, Vec<String>> {
+	if Legacy(Text) {
+		return Ok(Vec::new());
+	}
+
+	let Source = M!(Take_Ok(syn::parse_file(Text), Each, Each, {
+		return Err(vec![format!("{Path}: {Each}")]);
+	}));
+
+	struct HelperCollector<'a> {
+		/// The repository-relative file the references were read from.
+		File:&'a str,
+
+		/// The path references found, in source order.
+		Found:Vec<Helper>,
+	}
+
+	impl<'ast, 'a> syn::visit::Visit<'ast> for HelperCollector<'a> {
+		/// Remember one path whose last segment is `Fn` and whose prefix names
+		/// at least two module segments.
+		fn visit_expr_path(&mut self, Node:&'ast syn::ExprPath) {
+			let Segments:Vec<String> = Node
+				.path
+				.segments
+				.iter()
+				.map(|Each| Each.ident.to_string())
+				.collect();
+
+			if Segments.len() >= 3 && Segments[Segments.len() - 1] == "Fn" {
+				let Path = Segments[..Segments.len() - 1].to_vec();
+
+				if !self.Found.iter().any(|Each| {
+					Each.File == self.File && Each.Path == Path
+				}) {
+					self.Found.push(Helper {
+						File:self.File.to_string(),
+
+						Path,
+					});
+				}
+			}
+
+			syn::visit::visit_expr_path(self, Node);
+		}
+
+		/// Descend into an expression-position macro's token stream for Rust
+		/// the syntax tree cannot see (`effect!(run_time, { ... })`).
+		fn visit_expr_macro(&mut self, Node:&'ast syn::ExprMacro) {
+			HelperMacroTokens(&Node.mac.tokens, self.File, &mut self.Found);
+
+			syn::visit::visit_expr_macro(self, Node);
+		}
+
+		/// Descend into a statement-position macro's token stream.
+		fn visit_stmt_macro(&mut self, Node:&'ast syn::StmtMacro) {
+			HelperMacroTokens(&Node.mac.tokens, self.File, &mut self.Found);
+
+			syn::visit::visit_stmt_macro(self, Node);
+		}
+
+		/// Descend into an item-position macro's token stream.
+		fn visit_item_macro(&mut self, Node:&'ast syn::ItemMacro) {
+			HelperMacroTokens(&Node.mac.tokens, self.File, &mut self.Found);
+
+			syn::visit::visit_item_macro(self, Node);
+		}
+	}
+
+	/// Descend into the groups of a macro token stream, visiting any group
+	/// whose tokens parse as Rust statements or as a match-arm list.
+	fn HelperMacroTokens(
+		Tokens:&proc_macro2::TokenStream,
+
+		File:&str,
+
+		Found:&mut Vec<Helper>,
+	) {
+		for Tree in Tokens.clone() {
+			let Group = match Tree {
+				proc_macro2::TokenTree::Group(Value) => Value,
+
+				_ => continue,
+			};
+
+			let Stream = Group.stream();
+
+			if HelperVisitGroup(&Stream, File, Found) {
+				continue;
+			}
+
+			HelperMacroTokens(&Stream, File, Found);
+		}
+	}
+
+	/// Visit one macro group's tokens as a block or a match-arm list; whether
+	/// it parsed.
+	fn HelperVisitGroup(
+		Stream:&proc_macro2::TokenStream,
+
+		File:&str,
+
+		Found:&mut Vec<Helper>,
+	) -> bool {
+		if let Ok(Block) = syn::parse2::<syn::Block>(quote::quote! { { #Stream } })
+		{
+			let mut Collector =
+				HelperCollector { File, Found:std::mem::take(Found) };
+
+			syn::visit::Visit::visit_block(&mut Collector, &Block);
+
+			*Found = Collector.Found;
+
+			return true;
+		}
+
+		if let Ok(Expression) =
+			syn::parse2::<syn::Expr>(quote::quote! { match __Land { #Stream } })
+		{
+			let mut Collector =
+				HelperCollector { File, Found:std::mem::take(Found) };
+
+			syn::visit::Visit::visit_expr(&mut Collector, &Expression);
+
+			*Found = Collector.Found;
+
+			return true;
+		}
+
+		false
+	}
+
+	let mut Collector = HelperCollector { File:Path, Found:Vec::new() };
+
+	syn::visit::Visit::visit_file(&mut Collector, &Source);
+
+	Ok(Collector.Found)
+}
+
+/// Add one emit row per helper reference whose module path suffix matches an
+/// emitting file's module path.
+pub fn Resolve(Emits:&[Emit::Struct], Helpers:&[Helper]) -> Vec<Emit::Struct> {
+	let mut Files:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
+
+	for Each in Emits {
+		if let Some(Key) = Module_Key(&Each.File) {
+			let Entry = Files.entry(Key).or_default();
+
+			if !Entry.contains(&Each.Name) {
+				Entry.push(Each.Name.clone());
+			}
+		}
+	}
+
+	let mut Resolved:Vec<Emit::Struct> = Emits.to_vec();
+
+	for Each in Helpers {
+		let mut Best = 0usize;
+
+		let mut Matched:Vec<&String> = Vec::new();
+
+		for Key in Files.keys() {
+			let Common = Common_Suffix(Key, &Each.Path);
+
+			if Common < 2 {
+				continue;
+			}
+
+			if Common > Best {
+				Best = Common;
+
+				Matched.clear();
+
+				Matched.push(Key);
+			} else if Common == Best {
+				Matched.push(Key);
+			}
+		}
+
+		for Key in Matched {
+			if let Some(Wires) = Files.get(Key) {
+				for Wire in Wires {
+					Resolved.push(Emit::Struct {
+						File:Each.File.clone(),
+
+						Name:Wire.clone(),
+					});
+				}
+			}
+		}
+	}
+
+	Resolved
+}
+
+/// The module path a repository-relative source file names: the path after
+/// `Configuration/Source/`, without `.rs`, with `::` separators.
+fn Module_Key(File:&str) -> Option<String> {
+	let Normalized = File.replace('\\', "/");
+
+	let Relative = match Normalized.find("Configuration/Source/") {
+		Some(At) => &Normalized[At + "Configuration/Source/".len()..],
+
+		None => Normalized.as_str(),
+	};
+
+	let Stem = Relative.strip_suffix(".rs")?;
+
+	Some(Stem.replace('/', "::"))
+}
+
+/// The number of trailing path segments two module paths share.
+fn Common_Suffix(Key:&str, Path:&[String]) -> usize {
+	let Key_Segments:Vec<&str> = Key.split("::").collect();
+
+	let mut Common = 0usize;
+
+	while Common < Key_Segments.len()
+		&& Common < Path.len()
+		&& Key_Segments[Key_Segments.len() - 1 - Common]
+			== Path[Path.len() - 1 - Common].as_str()
+	{
+		Common += 1;
+	}
+
+	Common
 }
 
 /// Read every listener use in one TypeScript module.

@@ -12,6 +12,12 @@
 //! - `MappedAliasesAreEmitted`: every Mapped classification row appears as a
 //!   `pub type <Struct> = Common::<Family>::DTO::<Path>;` alias in its family's
 //!   Mountain output.
+//! - `NoHandBuiltTypeScriptText`: `Codegen/DTO.rs` contains no
+//!   `format!`/`.push_str`/`.replace`/`.find` splice patterns, uses typed
+//!   `Section::Type`/`Section::Import` declarations, and is absent from the
+//!   generation ledger's `SpliceAllow`.
+//! - `MountainAliasesAreCompiled`: `Mountain`'s `Library.rs` declares the
+//!   `Generated_DTO` tree with one `#[path]` module per family output.
 //! - `MUST` fail on a missing family, an unresolved manifest name or a stale
 //!   output (mechanism: assertions and `expect`).
 //!
@@ -182,5 +188,96 @@ fn GeneratorIsWiredIntoCodegen() {
 			.unwrap_or_else(|Cause| panic!("{File}: {Cause}"));
 
 		assert!(Text.contains(Needle), "{File} does not wire DTO");
+	}
+}
+
+/// The DTO generator builds typed TypeScript declarations, not text.
+#[test]
+fn NoHandBuiltTypeScriptText() {
+	let Root = RepoRoot();
+
+	let Source =
+		Root.join("Element/Maintain/Configuration/Source/Codegen/DTO.rs");
+
+	let Text = std::fs::read_to_string(&Source)
+		.unwrap_or_else(|Cause| panic!("{}: {Cause}", Source.display()));
+
+	for Pattern in ["format!(", ".push_str(", ".replace(", ".find("] {
+		assert!(
+			!Text.contains(Pattern),
+			"Codegen/DTO.rs still contains splice pattern `{Pattern}`"
+		);
+	}
+
+	for Needle in [
+		"Section::Type(",
+		"Section::Import(",
+		"Type_Decl",
+		"Type_Member",
+	] {
+		assert!(
+			Text.contains(Needle),
+			"Codegen/DTO.rs does not use typed `{Needle}`"
+		);
+	}
+
+	let Ledger = std::fs::read_to_string(
+		Root.join("Element/Maintain/Model/Generation.json"),
+	)
+	.expect("Generation.json");
+
+	let Value:serde_json::Value =
+		serde_json::from_str(&Ledger).expect("Generation.json parses");
+
+	let Allow = Value["SpliceAllow"]
+		.as_array()
+		.expect("SpliceAllow is an array");
+
+	assert!(
+		!Allow.iter().any(|Each| {
+			Each.as_str()
+				== Some(
+					"Element/Maintain/Configuration/Source/Codegen/DTO.rs",
+				)
+		}),
+		"Codegen/DTO.rs must not remain in SpliceAllow"
+	);
+}
+
+/// Every generated Mountain DTO family is declared from the crate root.
+#[test]
+fn MountainAliasesAreCompiled() {
+	let Root = RepoRoot();
+
+	let Library = std::fs::read_to_string(
+		Root.join("Element/Mountain/Configuration/Source/Library.rs"),
+	)
+	.expect("Mountain Library.rs");
+
+	assert!(
+		Library.contains("pub mod Generated_DTO"),
+		"Mountain Library.rs does not declare Generated_DTO"
+	);
+
+	let Manifest =
+		Derive::DTO::Read_Families(&Root).expect("Common DTO manifest");
+
+	for Family in &Manifest.Families {
+		let Declaration = format!(
+			"#[path = \"../../Generated/DTO/{}.rs\"]",
+			Family.Name
+		);
+
+		assert!(
+			Library.contains(&Declaration),
+			"Mountain Library.rs does not include {}",
+			Family.Name
+		);
+
+		assert!(
+			Root.join(&Family.Outputs.Mountain).is_file(),
+			"{} is missing",
+			Family.Outputs.Mountain
+		);
 	}
 }

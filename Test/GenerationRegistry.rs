@@ -22,8 +22,10 @@
 //! - `ProvenanceHeadersMatchProducer`: the provenance check passes, so every
 //!   generated `.rs`/`.ts`/`.md` output outside `Target/` carries its producer
 //!   banner.
-//! - `SpliceScanIsReportModeAllowlisted`: the splice check passes, so legacy
-//!   and allowlisted sources may splice while every other source may not.
+//! - `SpliceScanIsExplicitlyAllowlisted`: the splice check passes, so every
+//!   current source that splices is named in the ledger's `SpliceAllow` and
+//!   every other source is refused; an allowlist entry that names no
+//!   registered generator source is refused.
 //! - `GateWiresGenerationChecks`: `Gate::Fn` names all four generation checks.
 //! - `MUST NOT` accept a missing generator, a duplicate row or a stale row
 //!   (mechanism: `Gate::Generation_Registry_Check_At`).
@@ -255,11 +257,11 @@ fn ProvenanceHeadersMatchProducer() {
 		.expect("every generated output carries its producer banner");
 }
 
-/// The splice scan is allowlisted in report mode.
+/// The splice scan is explicitly allowlisted per source.
 #[test]
-fn SpliceScanIsReportModeAllowlisted() {
+fn SpliceScanIsExplicitlyAllowlisted() {
 	Gate::Generation_Splice_Check_At(&RepoRoot())
-		.expect("splice scan passes in report mode");
+		.expect("splice scan passes with the explicit allowlist");
 }
 
 /// `Gate::Fn` wires all four generation checks.

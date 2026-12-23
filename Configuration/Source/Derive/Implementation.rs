@@ -154,6 +154,36 @@ const InvokeCommand:&str =
 /// The generated Water route selection summary.
 const WaterSummary:&str = "Element/Water/Emit/Summary.json";
 
+/// The authored generation registry.
+const GenerationRegistry:&str = "Element/Maintain/Model/Generation.json";
+
+/// The derived Exchange generation catalog.
+const ExchangeGeneration:&str =
+	"Element/Exchange/Configuration/Generated/Generation.json";
+
+/// The authored Common DTO manifest.
+const CommonDTO:&str = "Element/Common/Configuration/DTO.json";
+
+/// The authored Mountain DTO classification manifest.
+const MountainDTO:&str = "Element/Mountain/Configuration/DTO.json";
+
+/// The generated Mountain transport manifest.
+const TransportManifest:&str =
+	"Element/Mountain/Configuration/Generated/Transport/Manifest.rs";
+
+/// The authored Vine route table.
+const VineRoute:&str = "Element/Vine/Configuration/Source/Route.rs";
+
+/// The authored Cocoon route policy table.
+const CocoonRoute:&str = "Element/Cocoon/Source/Configuration/Route.ts";
+
+/// The authored Wind route table.
+const WindRoute:&str = "Element/Wind/Source/Configuration/Route.ts";
+
+/// The authored Water route matrix transports.
+const RouteRecord:&str =
+	"Element/Water/Policy/Source/RouteRecord.rs";
+
 /// One state of the implementation-state machine.
 #[derive(Clone, Serialize)]
 pub struct StateRow {
@@ -959,6 +989,68 @@ fn VocabularyRefs(Text:&str) -> BTreeSet<String> {
 	}
 
 	Out
+}
+
+/// Read one repository-relative JSON value.
+fn JsonValue(LandRoot:&Path, Relative:&str) -> Result<serde_json::Value, String> {
+	let Text = Read(LandRoot, Relative)?;
+
+	serde_json::from_str(&Text)
+		.map_err(|Why| format!("implementation: {Relative}: {Why}"))
+}
+
+/// Read a `pub const <Name>:usize = <N>usize;` count.
+fn UsizeConst(Text:&str, Name:&str) -> usize {
+	let Marker = format!("pub const {Name}:usize = ");
+
+	let Some(At) = Text.find(&Marker) else {
+		return 0;
+	};
+
+	let Rest = &Text[At + Marker.len()..];
+
+	let Digits:String = Rest
+		.chars()
+		.take_while(|Each| Each.is_ascii_digit())
+		.collect();
+
+	Digits.parse().unwrap_or(0)
+}
+
+/// Read the declared length of `pub const <Name>:[...; N]`.
+fn DeclaredLen(Text:&str, Name:&str) -> usize {
+	let Marker = format!("pub const {Name}:");
+
+	let Some(At) = Text.find(&Marker) else {
+		return 0;
+	};
+
+	let Rest = &Text[At + Marker.len()..];
+
+	let Some(Open) = Rest.find('[') else {
+		return 0;
+	};
+
+	let Rest = &Rest[Open..];
+
+	let Some(Semi) = Rest.find(';') else {
+		return 0;
+	};
+
+	let Rest = &Rest[Semi + 1..];
+
+	let Digits:String = Rest
+		.chars()
+		.skip_while(|Each| Each.is_whitespace())
+		.take_while(|Each| Each.is_ascii_digit())
+		.collect();
+
+	Digits.parse().unwrap_or(0)
+}
+
+/// Count lines of a text that start with a prefix.
+fn CountLines(Text:&str, Prefix:&str) -> usize {
+	Text.lines().filter(|Line| Line.starts_with(Prefix)).count()
 }
 
 /// Every surface file under one directory, as `<Family>/<relative-stem>`.
@@ -1786,7 +1878,11 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	let TileText = Read(LandRoot, Tile)?;
 
-	let RouteRows = Table(&Read(LandRoot, Route)?, Route, "ROUTES")?.len();
+	let RouteText = Read(LandRoot, Route)?;
+
+	let RouteRows = Table(&RouteText, Route, "ROUTES")?.len();
+
+	let RoutePresets = DeclaredLen(&RouteText, "PRESETS");
 
 	let SummaryText = Read(LandRoot, WaterSummary)?;
 
@@ -1809,6 +1905,153 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		.and_then(|Each| Each.as_array())
 		.map(|Each| Each.len())
 		.unwrap_or(0);
+
+	let Generation = JsonValue(LandRoot, GenerationRegistry)?;
+
+	let GenerationGenerators = Generation
+		.get("Generators")
+		.and_then(|Each| Each.as_array());
+
+	let GenerationCount = |Status:&str| -> usize {
+		GenerationGenerators
+			.map(|Each| {
+				Each.iter()
+					.filter(|Row| {
+						Row.get("Status")
+							.and_then(|Each| Each.as_str())
+							== Some(Status)
+					})
+					.count()
+			})
+			.unwrap_or(0)
+	};
+
+	let GenerationTsrs = GenerationGenerators
+		.map(|Each| {
+			Each.iter()
+				.filter(|Row| {
+					Row.get("Renderer")
+						.and_then(|Each| Each.as_str())
+						== Some("tsrs")
+				})
+				.count()
+		})
+		.unwrap_or(0);
+
+	let GenerationRows = GenerationGenerators.map(|Each| Each.len()).unwrap_or(0);
+
+	let GenerationOwners = Generation
+		.get("Owners")
+		.and_then(|Each| Each.as_array())
+		.map(|Each| Each.len())
+		.unwrap_or(0);
+
+	let Exchange = JsonValue(LandRoot, ExchangeGeneration)?;
+
+	let ExchangeCount = |Key:&str| -> usize {
+		Exchange
+			.get("counts")
+			.and_then(|Each| Each.get(Key))
+			.and_then(|Each| Each.as_u64())
+			.map(|Each| Each as usize)
+			.unwrap_or(0)
+	};
+
+	let CommonDTOValue = JsonValue(LandRoot, CommonDTO)?;
+
+	let DTOFamilies = CommonDTOValue
+		.get("Families")
+		.and_then(|Each| Each.as_array());
+
+	let DTOFamilyCount = DTOFamilies.map(|Each| Each.len()).unwrap_or(0);
+
+	let DTONames:usize = DTOFamilies
+		.map(|Each| {
+			Each.iter()
+				.map(|Family| {
+					Family
+						.get("Structs")
+						.and_then(|Each| Each.as_array())
+						.map(|Each| Each.len())
+						.unwrap_or(0)
+				})
+				.sum()
+		})
+		.unwrap_or(0);
+
+	let DTOOutputs:usize = DTOFamilies
+		.map(|Each| {
+			Each.iter()
+				.map(|Family| {
+					Family
+						.get("Outputs")
+						.and_then(|Each| Each.as_object())
+						.map(|Each| Each.len())
+						.unwrap_or(0)
+				})
+				.sum()
+		})
+		.unwrap_or(0);
+
+	let MountainDTOValue = JsonValue(LandRoot, MountainDTO)?;
+
+	let DTOMapped = MountainDTOValue
+		.get("Mapped")
+		.and_then(|Each| Each.as_array())
+		.map(|Each| Each.len())
+		.unwrap_or(0);
+
+	let DTOPending = MountainDTOValue
+		.get("Pending")
+		.and_then(|Each| Each.as_array())
+		.map(|Each| Each.len())
+		.unwrap_or(0);
+
+	let DTOAllow = MountainDTOValue
+		.get("Allow")
+		.and_then(|Each| Each.as_array())
+		.map(|Each| Each.len())
+		.unwrap_or(0);
+
+	let DTOSites = DTOMapped + DTOPending + DTOAllow;
+
+	let TransportText = Read(LandRoot, TransportManifest)?;
+
+	let TransportEntries = UsizeConst(&TransportText, "ENTRY_COUNT");
+
+	let TransportChannels = UsizeConst(&TransportText, "CHANNEL_COUNT");
+
+	let TransportClassified = UsizeConst(&TransportText, "CLASSIFIED_COUNT");
+
+	let VineRouteText = Read(LandRoot, VineRoute)?;
+
+	let VineRoutes = Section(&VineRouteText, "pub const ROUTES")
+		.map(|Each| CountLines(Each, "\t(\""))
+		.unwrap_or(0);
+
+	let CocoonRouteText = Read(LandRoot, CocoonRoute)?;
+
+	let CocoonPolicies = Section(&CocoonRouteText, "export const RoutePolicies")
+		.map(|Each| CountLines(Each, "\t[\""))
+		.unwrap_or(0);
+
+	let WindRouteText = Read(LandRoot, WindRoute)?;
+
+	let WindPresets = Section(&WindRouteText, "export const RoutePresets")
+		.map(|Each| {
+			Each.lines()
+				.filter(|Line| {
+					Line.starts_with('\t')
+						&& !Line.starts_with("\t\t")
+						&& Line.trim_end().ends_with('{')
+				})
+				.count()
+		})
+		.unwrap_or(0);
+
+	let RouteRecordText = Read(LandRoot, RouteRecord)?;
+
+	let RouteTransports = DeclaredLen(&RouteRecordText, "TRANSPORTS");
 
 	let PolicyKeys = Section(&PolicyText, "export const RouteKeyGroups")
 		.map(|Each| {
@@ -1900,6 +2143,26 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 	}
 
 	let InFlightCount = Rows.iter().filter(|Each| Each.InFlight).count();
+
+	let InFlightSky = Rows
+		.iter()
+		.filter(|Each| Each.InFlight && Each.Kind == "Event")
+		.count();
+
+	let InFlightChannel = Rows
+		.iter()
+		.filter(|Each| Each.InFlight && Each.Kind == "Channel")
+		.count();
+
+	let InFlightRelay = Rows
+		.iter()
+		.filter(|Each| Each.InFlight && Each.Kind == "RelayMethod")
+		.count();
+
+	let InFlightRoute = Rows
+		.iter()
+		.filter(|Each| Each.InFlight && Each.Kind == "Route")
+		.count();
 
 	let OverrideNative = OverrideRows
 		.iter()
@@ -2165,6 +2428,86 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 	Pins.insert(String::from("Tile.VSCodeAPI.Files"), VSCodeApiFiles.len());
 
 	Pins.insert(String::from("Tile.ExtHostRPC.Files"), ExtHostFiles.len());
+
+	Pins.insert(String::from("Generation.Rows"), GenerationRows);
+
+	Pins.insert(String::from("Generation.Owners"), GenerationOwners);
+
+	Pins.insert(String::from("Generation.Registered"), GenerationCount("Registered"));
+
+	Pins.insert(String::from("Generation.Migrated"), GenerationCount("Migrated"));
+
+	Pins.insert(String::from("Generation.Legacy"), GenerationCount("Legacy"));
+
+	Pins.insert(String::from("Generation.Renderer.Tsrs"), GenerationTsrs);
+
+	Pins.insert(
+		String::from("Exchange.Generation.Generators"),
+		ExchangeCount("generators"),
+	);
+
+	Pins.insert(
+		String::from("Exchange.Generation.Outputs"),
+		ExchangeCount("outputs"),
+	);
+
+	Pins.insert(
+		String::from("Exchange.Generation.Owners"),
+		ExchangeCount("owners"),
+	);
+
+	Pins.insert(
+		String::from("Exchange.Generation.Registered"),
+		ExchangeCount("registered"),
+	);
+
+	Pins.insert(
+		String::from("Exchange.Generation.Migrated"),
+		ExchangeCount("migrated"),
+	);
+
+	Pins.insert(
+		String::from("Exchange.Generation.Legacy"),
+		ExchangeCount("legacy"),
+	);
+
+	Pins.insert(
+		String::from("Exchange.Generation.Dialects"),
+		ExchangeCount("dialects"),
+	);
+
+	Pins.insert(String::from("DTO.Families"), DTOFamilyCount);
+
+	Pins.insert(String::from("DTO.Names"), DTONames);
+
+	Pins.insert(String::from("DTO.Outputs"), DTOOutputs);
+
+	Pins.insert(String::from("DTO.Mapped"), DTOMapped);
+
+	Pins.insert(String::from("DTO.Pending"), DTOPending);
+
+	Pins.insert(String::from("DTO.Allow"), DTOAllow);
+
+	Pins.insert(String::from("DTO.Sites"), DTOSites);
+
+	Pins.insert(String::from("Transport.Manifest.Entries"), TransportEntries);
+
+	Pins.insert(String::from("Transport.Manifest.Channels"), TransportChannels);
+
+	Pins.insert(
+		String::from("Transport.Manifest.Classified"),
+		TransportClassified,
+	);
+
+	Pins.insert(String::from("Water.Route.Presets"), RoutePresets);
+
+	Pins.insert(String::from("Water.Route.VineCocoon"), VineRoutes);
+
+	Pins.insert(String::from("Water.Route.Cocoon"), CocoonPolicies);
+
+	Pins.insert(String::from("Water.Route.Wind"), WindPresets);
+
+	Pins.insert(String::from("Water.Route.Transports"), RouteTransports);
 
 	let Sources:Vec<Source> = vec![
 		Source {
@@ -2498,6 +2841,148 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 UnmappedProtocolMethods and ProtocolShapeAliases.",
 			),
 		},
+		Source {
+			ID:String::from("Maintain.Generation"),
+
+			Kind:String::from("AuthoredRegistry"),
+
+			Path:String::from(GenerationRegistry),
+
+			Rows:GenerationRows,
+
+			Role:format!(
+				"Authored generation registry; {} generators, {} owners, {} \
+				 tsrs renderers, {} Registered / {} Migrated / {} Legacy.",
+				GenerationRows,
+				GenerationOwners,
+				GenerationTsrs,
+				GenerationCount("Registered"),
+				GenerationCount("Migrated"),
+				GenerationCount("Legacy"),
+			),
+		},
+		Source {
+			ID:String::from("Exchange.Generation"),
+
+			Kind:String::from("GeneratedCatalog"),
+
+			Path:String::from(ExchangeGeneration),
+
+			Rows:ExchangeCount("generators"),
+
+			Role:format!(
+				"Derived Exchange generation catalog; {} generators, {} \
+				 outputs, {} owners, {} Registered / {} Migrated / {} Legacy.",
+				ExchangeCount("generators"),
+				ExchangeCount("outputs"),
+				ExchangeCount("owners"),
+				ExchangeCount("registered"),
+				ExchangeCount("migrated"),
+				ExchangeCount("legacy"),
+			),
+		},
+		Source {
+			ID:String::from("Common.DTO"),
+
+			Kind:String::from("AuthoredManifest"),
+
+			Path:String::from(CommonDTO),
+
+			Rows:DTOFamilyCount,
+
+			Role:format!(
+				"Authored Common DTO manifest; {} families, {} names, {} \
+				 outputs.",
+				DTOFamilyCount,
+				DTONames,
+				DTOOutputs,
+			),
+		},
+		Source {
+			ID:String::from("Mountain.DTO"),
+
+			Kind:String::from("AuthoredManifest"),
+
+			Path:String::from(MountainDTO),
+
+			Rows:DTOSites,
+
+			Role:format!(
+				"Authored Mountain DTO classification; {} Mapped / {} Pending \
+				 / {} Allow = {} sites.",
+				DTOMapped,
+				DTOPending,
+				DTOAllow,
+				DTOSites,
+			),
+		},
+		Source {
+			ID:String::from("Mountain.Transport.Manifest"),
+
+			Kind:String::from("GeneratedTable"),
+
+			Path:String::from(TransportManifest),
+
+			Rows:TransportEntries,
+
+			Role:format!(
+				"Generated transport manifest; {} entries, {} channels, {} \
+				 classified.",
+				TransportEntries,
+				TransportChannels,
+				TransportClassified,
+			),
+		},
+		Source {
+			ID:String::from("Water.VineRoute"),
+
+			Kind:String::from("AuthoredTable"),
+
+			Path:String::from(VineRoute),
+
+			Rows:VineRoutes,
+
+			Role:format!("Authored Vine route table; {} routes.", VineRoutes),
+		},
+		Source {
+			ID:String::from("Water.CocoonRoute"),
+
+			Kind:String::from("AuthoredTable"),
+
+			Path:String::from(CocoonRoute),
+
+			Rows:CocoonPolicies,
+
+			Role:format!(
+				"Authored Cocoon route policy table; {} rows.",
+				CocoonPolicies,
+			),
+		},
+		Source {
+			ID:String::from("Water.WindRoute"),
+
+			Kind:String::from("AuthoredTable"),
+
+			Path:String::from(WindRoute),
+
+			Rows:WindPresets,
+
+			Role:format!("Authored Wind route presets; {} presets.", WindPresets),
+		},
+		Source {
+			ID:String::from("Water.RouteRecord"),
+
+			Kind:String::from("AuthoredTable"),
+
+			Path:String::from(RouteRecord),
+
+			Rows:RouteTransports,
+
+			Role:format!(
+				"Authored Water route matrix; {} transports.",
+				RouteTransports,
+			),
+		},
 	];
 
 	let Candidates:Vec<Candidate> = vec![
@@ -2522,7 +3007,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			Owner:String::from("procedural-derivation"),
 
 			Status:format!(
-				"Applied (task-237, task-245 dedup); {} implemented, {} unique \
+				"Applied (procedural ModuleTree derivation, SurfaceRows dedup); {} implemented, {} unique \
 				 missing (NATIVE duplicates excluded)",
 				VSCodeApiFiles.len(),
 				GenVSCode.len().saturating_sub(VSCodeApiFiles.len()),
@@ -2551,7 +3036,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			Owner:String::from("procedural-derivation"),
 
 			Status:format!(
-				"Applied (task-237, task-245 dedup); {} implemented, {} missing",
+				"Applied (procedural ModuleTree derivation, SurfaceRows dedup); {} implemented, {} missing",
 				ExtHostFiles.len(),
 				GenExtHost.len().saturating_sub(ExtHostFiles.len()),
 			),
@@ -2576,7 +3061,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			Owner:String::from("procedural-derivation"),
 
 			Status:format!(
-				"Applied (task-237, task-245 dedup); {} implemented, 0 missing",
+				"Applied (procedural ModuleTree derivation, SurfaceRows dedup); {} implemented, 0 missing",
 				VSCodeFiles.len(),
 			),
 		},
@@ -2809,12 +3294,12 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			DerivedFrom:vec![String::from("Derive::Reverse rows")],
 
-			Candidate:String::from("tsrs render path (task-241)"),
+			Candidate:String::from("tsrs render path"),
 
 			Owner:String::from("tsrc-reverse-maincontext"),
 
 			Status:String::from(
-				"Completed (task-241); splice replaced by tsrs pipeline; \
+				"Completed; splice replaced by tsrs pipeline; \
 				 ReverseRoutes 688 rows preserved",
 			),
 		},
@@ -3216,7 +3701,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	let CompletedTasks:Vec<Completed> = vec![
 		Completed {
-			Task:String::from("task-228"),
+			Task:String::from("Relay/Reverse completeness"),
 
 			Note:String::from(
 				"Relay/Reverse completeness: ReverseRoutes 688/347/341/684; \
@@ -3224,7 +3709,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			),
 		},
 		Completed {
-			Task:String::from("task-229"),
+			Task:String::from("Debug/Tasks dispatch"),
 
 			Note:String::from(
 				"Debug/Tasks dispatch arms deduped; EffectClaims 659 and \
@@ -3232,7 +3717,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			),
 		},
 		Completed {
-			Task:String::from("task-230"),
+			Task:String::from("Chat/LM/Notebooks/Testing/Comments/Auth defaults"),
 
 			Note:String::from(
 				"Chat/LM/Notebooks/Testing/Comments/Auth defaults; MainThread \
@@ -3240,7 +3725,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			),
 		},
 		Completed {
-			Task:String::from("task-231"),
+			Task:String::from("SCM/Terminal/Search/FS/Watcher/Git"),
 
 			Note:String::from(
 				"SCM/Terminal/Search/FS/Watcher/Git dedup; DispatchMatch family \
@@ -3248,7 +3733,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			),
 		},
 		Completed {
-			Task:String::from("task-232"),
+			Task:String::from("WindowUI/Config/Keybinding/Webview/TreeView/UI/Commands"),
 
 			Note:String::from(
 				"WindowUI/Config/Keybinding/Webview/TreeView/UI/Commands \
@@ -3256,7 +3741,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			),
 		},
 		Completed {
-			Task:String::from("task-233"),
+			Task:String::from("VSCodeAPI Passthrough conversion"),
 
 			Note:String::from(
 				"VSCodeAPI Passthrough converted to Native/Relay; override 195 \
@@ -3264,14 +3749,14 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			),
 		},
 		Completed {
-			Task:String::from("task-236"),
+			Task:String::from("RendererService gRPC surface"),
 
 			Note:String::from(
 				"RendererService gRPC surface added; not a ledger row source.",
 			),
 		},
 		Completed {
-			Task:String::from("task-237"),
+			Task:String::from("ModuleTree procedural derivation"),
 
 			Note:String::from(
 				"Grammar::ModuleTree! procedural derivation; ModuleTree unique \
@@ -3279,14 +3764,14 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			),
 		},
 		Completed {
-			Task:String::from("task-238"),
+			Task:String::from("Initial implementation ledger"),
 
 			Note:String::from(
 				"Initial ImplementationState ledger and state machine.",
 			),
 		},
 		Completed {
-			Task:String::from("task-241"),
+			Task:String::from("ReverseRoutes/MainContext conversion"),
 
 			Note:String::from(
 				"ReverseRoutes/MainContext tsrs conversion; 688 rows, 89 \
@@ -3294,7 +3779,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			),
 		},
 		Completed {
-			Task:String::from("task-243"),
+			Task:String::from("isNewAppInstall Native tile"),
 
 			Note:String::from(
 				"VSCodeAPI/env/isNewAppInstall Native tile; TILES 51; override \
@@ -3302,7 +3787,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			),
 		},
 		Completed {
-			Task:String::from("task-244"),
+			Task:String::from("isNewAppInstall semantics alignment"),
 
 			Note:String::from(
 				"isNewAppInstall tile/InitData semantics aligned; \
@@ -3310,11 +3795,223 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			),
 		},
 		Completed {
-			Task:String::from("task-245"),
+			Task:String::from("ModuleTree SurfaceRows dedup"),
 
 			Note:String::from(
 				"Grammar::ModuleTree! SurfaceRows dedup; ModuleTree 50/173, \
 				 1/171, 11/0.",
+			),
+		},
+		Completed {
+			Task:String::from("Common Transport manifest model"),
+
+			Note:String::from(
+				"Common Transport manifest model and validation (Entry/Channel \
+				 types, Validate/Lookup).",
+			),
+		},
+		Completed {
+			Task:String::from("Mountain transport-neutral renderer seam"),
+
+			Note:String::from(
+				"Mountain transport-neutral RendererAdapter seam and emitter \
+				 port; Tauri behavior preserved.",
+			),
+		},
+		Completed {
+			Task:String::from("Sync table emitters"),
+
+			Note:String::from(
+				"Sync table emitters converted to tsrs/OXC; Channel 572 \
+				 preserved; SkyEvent/SkyChannels 186 at conversion time (184 \
+				 after dead-channel removal).",
+			),
+		},
+		Completed {
+			Task:String::from("Services/Contract/Identity/Tier/SwallowRules emitters"),
+
+			Note:String::from(
+				"Services/Contract/Identity/Tier/SwallowRules converted to \
+				 tsrs/OXC; Services.d.ts regeneration follow-up remains.",
+			),
+		},
+		Completed {
+			Task:String::from("Transport manifest generator"),
+
+			Note:String::from(
+				"Transport manifest generator; 2125 entries / 266 channels / \
+				 717 classified at generation time (2123 entries after \
+				 dead-channel removal); Verb::Transport and Generation.json \
+				 row.",
+			),
+		},
+		Completed {
+			Task:String::from("Coverage expansion sync/verify"),
+
+			Note:String::from(
+				"Coverage sync/verify; VSCodeAPI 223 = 74/41/108/0, TILES 51, \
+				 MainThread 565, pins unchanged.",
+			),
+		},
+		Completed {
+			Task:String::from("Coverage expansion gate"),
+
+			Note:String::from(
+				"Coverage expansion gate completed after coverage, VSCodeAPI, \
+				 isNewAppInstall and sync work.",
+			),
+		},
+		Completed {
+			Task:String::from("tsrs validation integration"),
+
+			Note:String::from(
+				"tsrs type-check gate wired into TS generation validation \
+				 (Machine/Table/Eliminate/Gate TypeScriptValidity).",
+			),
+		},
+		Completed {
+			Task:String::from("Water Emit tables/SurfaceTree conversion"),
+
+			Note:String::from(
+				"Water Emit tables/SurfaceTree converted to tsrs/OXC; \
+				 MainContext.ts regeneration follow-up remains.",
+			),
+		},
+		Completed {
+			Task:String::from("OXC/tsrs audit"),
+
+			Note:String::from(
+				"OXC/tsrs audit; hand-rolled TS parse/print sites inventoried \
+				 for follow-up tasks.",
+			),
+		},
+		Completed {
+			Task:String::from("gRPC client codec/bridge"),
+
+			Note:String::from(
+				"Shared gRPC Codec, MountainDispatch, GrpcChannelClient and Sky \
+				 RendererBridge; Tauri default preserved.",
+			),
+		},
+		Completed {
+			Task:String::from("VineGRPCWeb route variant"),
+
+			Note:String::from(
+				"VineGRPCWeb route variant; 23 presets, 39 profiles, 80 \
+				 Vine/Cocoon, 25 Wind, Route 176/1175/961/1080.",
+			),
+		},
+		Completed {
+			Task:String::from("Implementation ledger refresh"),
+
+			Note:String::from(
+				"Prior implementation ledger refresh; snapshot pins and \
+				 InFlight/Completed baseline.",
+			),
+		},
+		Completed {
+			Task:String::from("Generation Effect interpreter"),
+
+			Note:String::from(
+				"Store Generation Effect interpreter wired into Eliminate and \
+				 Maintain Codegen Emit/Eliminated.",
+			),
+		},
+		Completed {
+			Task:String::from("Exchange generation catalog"),
+
+			Note:String::from(
+				"Exchange Generation catalog; 31 generators / 88 outputs / 4 \
+				 owners / 4 Registered / 1 Migrated / 26 Legacy.",
+			),
+		},
+		Completed {
+			Task:String::from("OXC output reconciliation"),
+
+			Note:String::from(
+				"OXC AST/codegen rendering restored; committed Services.d.ts \
+				 and MainContext.ts regeneration follow-ups documented.",
+			),
+		},
+		Completed {
+			Task:String::from("Codegen DTO"),
+
+			Note:String::from(
+				"Codegen DTO; 26 families / 207 names / 52 outputs; 22 Mapped \
+				 / 61 Pending / 26 Allow = 109 sites.",
+			),
+		},
+		Completed {
+			Task:String::from("Water Core/Extension/Store TS conversion"),
+
+			Note:String::from(
+				"Water Core SurfaceTable, Water Extension Synthetic and Store \
+				 Swallow_Map_Text converted to tsrs/OXC.",
+			),
+		},
+		Completed {
+			Task:String::from("Rest Schema fixtures/structured params"),
+
+			Note:String::from(
+				"Rest Schema fixtures and structured Method params converted \
+				 to OXC/tsrs.",
+			),
+		},
+		Completed {
+			Task:String::from("Style/Blank OXC + parse boundary"),
+
+			Note:String::from(
+				"Style/Blank OXC lexer replacement and Syntactic parse boundary \
+				 unified.",
+			),
+		},
+		Completed {
+			Task:String::from("tsrs naming rework"),
+
+			Note:String::from(
+				"tsrs naming rework; zero legacy compiler-name occurrences \
+				 remain in Element, Substrate and Documentation.",
+			),
+		},
+		Completed {
+			Task:String::from("gRPC transport sync/verify"),
+
+			Note:String::from(
+				"gRPC sync/verify; Route 176/1175/961/1080/23/39/80/25 and \
+				 Transport 2125/266/717 at verification time; 2123/266/717 \
+				 after dead-channel removal.",
+			),
+		},
+		Completed {
+			Task:String::from("Coverage and residuals sync/verification"),
+
+			Note:String::from(
+				"Coverage and residuals sync/verify; deliverables re-checked, backlog \
+				 and docs/pins synced.",
+			),
+		},
+		Completed {
+			Task:String::from("SkyEvent/SkyChannels provenance and dead-channel removal"),
+
+			Note:String::from(
+				"SkyEvent/SkyChannels 184, Transport 2123/266/717, Channel 572; \
+				 dead-channel rows removed and provenance updated.",
+			),
+		},
+		Completed {
+			Task:String::from("Generation architecture sync/verification"),
+
+			Note:String::from(
+				"Generation architecture sync/verify: zero legacy compiler-name \
+				 occurrences; zero Hosted::TS/Template; zero direct Parser::new \
+				 in Element; Generation 31/88/4/1/26, SpliceAllow 22 explicit \
+				 sources; DTO typed rewrite Migrated/tsrs; \
+				 TypeScriptValidity directory walk; Exchange 31/88/4/1/26/5; \
+				 DTO 26/207/52/22/61/26/109; SkyEvent/SkyChannels 184; Transport \
+				 2123/266/717; Channel 572; Reverse 688/347/341/684; \
+				 HandlerRegistry 287; EffectClaims 659/645/388; TILES 51; \
+				 override 108/46/41; Route 176/1175/961; MainContext 89/565; \
+				 Total 3759.",
 			),
 		},
 	];
@@ -3346,8 +4043,8 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 Channel coverage.",
 			),
 			format!(
-				"Cross-checked board completions task-228..245 and active task \
-				 scopes; override 195 = {} Discard / {} Native / {} Relay / {} \
+				"Cross-checked completed areas; no active board tasks; override \
+				 195 = {} Discard / {} Native / {} Relay / {} \
 				 Passthrough; TILES {}; VSCodeAPI files {}; ModuleTree 50/173, \
 				 1/171, 11/0.",
 				OverrideDiscard,
@@ -3386,6 +4083,18 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				ChannelEntry,
 				ChannelUnmatched,
 			),
+			String::from(
+				"Re-read Maintain/Model/Generation.json, \
+				 Exchange/Configuration/Generated/Generation.json, Common and \
+				 Mountain DTO manifests, \
+				 Mountain/Configuration/Generated/Transport/Manifest.rs and the \
+				 Vine/Cocoon/Wind route tables.",
+			),
+			String::from(
+				"Confirmed zero legacy compiler-name occurrences remain in \
+				 Element, Substrate and Documentation; tsrs naming is used for \
+				 the renderer/gate pipeline.",
+			),
 		],
 
 		Findings:vec![
@@ -3393,7 +4102,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				"ModuleTree! SurfaceRows deduplicates by Surface: the 28 NATIVE \
 				 handler rows repeat SURFACES rows, so VSCodeAPI counts 223 \
 				 unique Water rows, 50 implemented and 173 missing; ExtHostRPC \
-				 1 / 171; VSCode 11 / 0. (task-245)",
+				 1 / 171; VSCode 11 / 0.",
 			),
 			format!(
 				"Finding 2 fixed: the three override Relay rows with manual \
@@ -3477,22 +4186,77 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			),
 			format!(
 				"Route counts: {} valid rows of {} total, {} invalid; {} \
-				 combinations ({} valid / {} invalid), {} profiles, {} \
-				 overlays, {} routes, {} gate; {} reverse artifacts. The \
-				 task-253 snapshot listed 150/1053/865/960/96/864/37/13/38; \
-				 task-252 (active, grpc-web-routes) added VineGRPCWeb route \
-				 rows, so the ledger pins the current source.",
+				 combinations ({} valid / {} invalid), {} presets, {} \
+				 profiles, {} overlays, {} routes, {} gate; {} Vine / {} Cocoon \
+				 routes, {} Wind presets, {} transports; {} reverse artifacts.",
 				RouteRows,
 				SummaryCount("total"),
 				SummaryCount("invalid"),
 				SummaryCount("combinations"),
 				SummaryCount("combinationsValid"),
 				SummaryCount("combinationsInvalid"),
+				RoutePresets,
 				SummaryCount("profiles"),
 				SummaryCount("overlays"),
 				SummaryCount("routes"),
 				SummaryCount("gate"),
+				VineRoutes,
+				CocoonPolicies,
+				WindPresets,
+				RouteTransports,
 				ReverseArtifacts,
+			),
+			format!(
+				"Generation registry: {} generators, {} owners, {} Registered / \
+				 {} Migrated / {} Legacy; {} rows use the tsrs renderer. \
+				 Maintain.Codegen.DTO is Migrated and \
+				 Maintain.Codegen.Transport is registered.",
+				GenerationRows,
+				GenerationOwners,
+				GenerationCount("Registered"),
+				GenerationCount("Migrated"),
+				GenerationCount("Legacy"),
+				GenerationTsrs,
+			),
+			format!(
+				"Exchange generation catalog: {} generators, {} outputs, {} \
+				 owners, {} Registered / {} Migrated / {} Legacy.",
+				ExchangeCount("generators"),
+				ExchangeCount("outputs"),
+				ExchangeCount("owners"),
+				ExchangeCount("registered"),
+				ExchangeCount("migrated"),
+				ExchangeCount("legacy"),
+			),
+			format!(
+				"DTO: {} families / {} names / {} outputs; {} Mapped / {} \
+				 Pending / {} Allow = {} sites.",
+				DTOFamilyCount,
+				DTONames,
+				DTOOutputs,
+				DTOMapped,
+				DTOPending,
+				DTOAllow,
+				DTOSites,
+			),
+			format!(
+				"Transport manifest: {} entries, {} channels, {} classified \
+				 source rows.",
+				TransportEntries,
+				TransportChannels,
+				TransportClassified,
+			),
+			String::from(
+				"tsrs naming: zero legacy compiler-name occurrences remain in \
+				 Element, Substrate and Documentation; the renderer/gate label \
+				 is tsrs.",
+			),
+			String::from(
+				"Committed-output regeneration follow-ups: Services.d.ts and \
+				 MainContext.ts still carry the pre-OXC layout; rerun Maintain \
+				 Codegen Services and Water Emit before comparing committed \
+				 bytes (Maintain and Water READMEs; Codegen/Services.rs and \
+				 Water/Emit/Source/Cocoon.rs Limits).",
 			),
 			format!(
 				"Relay MethodTable {} entries; DispatchMatch parsed {} prefix \
@@ -3510,13 +4274,16 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 3 and ProtocolShapeAliases 1.",
 			),
 			format!(
-				"InFlight: {} active board tasks; task-251 owns \
-				 Cocoon/Source/Protocol/Relay.ts, so {} RelayMethod rows are \
-				 InFlight; task-244 completed, so VSCodeAPI/env/isNewAppInstall \
-				 is no longer InFlight. Element-wide catch-all scopes (task-246) \
-				 are excluded from the row overlay.",
+				"InFlight: {} active board tasks; {} rows are InFlight ({} \
+				 SkyEvent / {} Channel / {} RelayMethod / {} Route); \
+				 Element-wide catch-all scopes are excluded from the row \
+				 overlay.",
 				InFlight.len(),
 				InFlightCount,
+				InFlightSky,
+				InFlightChannel,
+				InFlightRelay,
+				InFlightRoute,
 			),
 			format!(
 				"Gaps: {} RPC gaps remain Missing \
