@@ -33,7 +33,9 @@
 //! - `Elements(LandRoot) -> Result<Vec<ElementSummary>, String>`: audits every
 //!   Element for its README plane/owner declaration, forbidden references,
 //!   files, `Cargo.toml` dependencies, `package.json` dependencies, `pub use`
-//!   facades and `.Water_Emit.json` generated manifests.
+//!   facades and `.Water_Emit.json` generated manifests; Mountain's Water tree
+//!   is audited at `Configuration/Generated/Water`, while Vine and Cocoon keep
+//!   their own `Configuration/Generated`.
 //! - `Check_Elements(LandRoot) -> Result<String, String>`: hard cross-Element
 //!   gate over `Elements`.
 //! - `Check(LandRoot) -> Result<String, String>`: hard gate.
@@ -432,7 +434,7 @@ fn Allowed_File(Element:&str, Relative:&str) -> bool {
 	Element == "Maintain" && Relative == "Configuration/Source/Format/Keys.rs"
 }
 
-/// Audit one `Configuration/Generated` tree against its `.Water_Emit.json`.
+/// Audit one Element's generated tree against its `.Water_Emit.json`.
 fn Check_Manifest(Generated:&Path, Out:&mut Vec<String>) {
 	if !Generated.is_dir() {
 		return;
@@ -551,8 +553,22 @@ pub struct ElementSummary {
 	/// `pub use` facade lines found under the Element tree.
 	pub Facades:Vec<String>,
 
-	/// `.Water_Emit.json` manifest violations under `Configuration/Generated`.
+	/// `.Water_Emit.json` manifest violations under the Element's generated
+	/// tree (`Configuration/Generated/Water` for Mountain).
 	pub Manifests:Vec<String>,
+}
+
+/// The generated tree audited for one Element.
+///
+/// Mountain's Water-owned generated tree lives at
+/// `Configuration/Generated/Water`; Vine and Cocoon keep their own Water trees
+/// at `Configuration/Generated`.
+fn Generated_Root(Entry:&Path, Name:&str) -> PathBuf {
+	match Name {
+		"Mountain" => Entry.join("Configuration/Generated/Water"),
+
+		_ => Entry.join("Configuration/Generated"),
+	}
 }
 
 impl ElementSummary {
@@ -728,7 +744,7 @@ pub fn Elements(LandRoot:&Path) -> Result<Vec<ElementSummary>, String> {
 
 		let mut Manifests = Vec::new();
 
-		Check_Manifest(&Entry.join("Configuration/Generated"), &mut Manifests);
+		Check_Manifest(&Generated_Root(&Entry, Name), &mut Manifests);
 
 		Forbidden_Refs.sort();
 

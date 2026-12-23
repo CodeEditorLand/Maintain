@@ -4,10 +4,10 @@
 //!
 //! - `EmitEditorModel(<Directives>) -> Result<(), Box<dyn std::error::Error>>`:
 //!   reads the `Editor` plan from `Knowledge.redb`, validates and lowers it
-//!   through `Lower::Plan`, and writes `Generated/EditorModel.rs`.
+//!   through `Lower::Plan`, and writes `Generated/Rest/EditorModel.rs`.
 //! - `EmitTrackModel(<Directives>) -> Result<(), Box<dyn std::error::Error>>`:
 //!   derives the track registration table from the source tree and writes
-//!   `Generated/TrackModel.rs`.
+//!   `Generated/Rest/TrackModel.rs`.
 //! - `VerifyProtocolAuthority(<Directives>) -> Result<(), Box<dyn
 //!   std::error::Error>>`: compares `Proto/Vine.proto` against the Vine owner
 //!   copy when that checkout is present.
@@ -44,8 +44,8 @@ const TrackModel_Header_Text:&str = include_str!("TrackModel.md");
 // ===========================================================================
 // Editor model: the `Editor` plan is a record in `Knowledge.redb` (no JSON
 // file). This script validates it and emits the macro invocation into
-// `Generated/`, so `Source/Editor/Model.rs` is ordinary generated Rust and the
-// consumer never reads the plan by itself.
+// `Generated/Rest/`, so `Source/Editor/Model.rs` is ordinary generated Rust and
+// the consumer never reads the plan by itself.
 //
 // The schema check happens here rather than in the macro so a stale plan
 // fails with the file name and the version it declared, which is the
@@ -54,7 +54,7 @@ const TrackModel_Header_Text:&str = include_str!("TrackModel.md");
 // ===========================================================================
 
 /// Reads the `Editor` plan from `Knowledge.redb`, lowers it and writes
-/// `Generated/EditorModel.rs`.
+/// `Generated/Rest/EditorModel.rs`.
 ///
 /// # Errors
 ///
@@ -111,9 +111,9 @@ pub(super) fn EmitEditorModel(
 
 // ===========================================================================
 // Track model: `Lower::Track` reads the dispatcher and its domain modules and
-// emits the registration table and the derived evidence into `Generated/`. The
-// source stays the only authority - there is no frozen copy to go stale - and
-// the directory watch means a change to any domain module re-derives it.
+// emits the registration table and the derived evidence into `Generated/Rest/`.
+// The source stays the only authority - there is no frozen copy to go stale -
+// and the directory watch means a change to any domain module re-derives it.
 // ===========================================================================
 
 // ===========================================================================
@@ -142,7 +142,7 @@ pub(super) fn VerifyProtocolAuthority(
 }
 
 /// Derives the track registration table from the source tree and writes
-/// `Generated/TrackModel.rs`.
+/// `Generated/Rest/TrackModel.rs`.
 ///
 /// # Errors
 ///

@@ -5,8 +5,8 @@
 //! - `EmitConstants(&mut Build) -> Result<(), Box<dyn std::error::Error>>`:
 //!   read `../Rest/Generated/Fact/constants.json` (Rest's compile-time
 //!   reflection of `Fact::Constants`' pointer list) and write
-//!   `Configuration/Source/Generated/Constants.rs` with the named consts
-//!   Mountain reads.
+//!   `Configuration/Generated/Rest/Constants.rs` with the named consts Mountain
+//!   reads.
 //! - `Fn(At:&Path) -> Result<String, String>`: render that module text; every
 //!   const carries its upstream `<file>:<line>` origin as its doc comment.
 //! - `MUST` keep the upstream values out of this file: only the fact path and
@@ -66,7 +66,7 @@ struct Row {
 	Origin:String,
 }
 
-/// Emit `Generated/Constants.rs` from Rest's constants fact.
+/// Emit `Generated/Rest/Constants.rs` from Rest's constants fact.
 ///
 /// # Errors
 ///

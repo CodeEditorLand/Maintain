@@ -5,7 +5,7 @@
 //! - `EmitTauriConfig(&mut Build) -> Result<(), Box<dyn std::error::Error>>`:
 //!   read `../Rest/Generated/Fact/tauriConfig.json` (Rest's compile-time
 //!   reflection of `Element/Mountain/tauri.conf.json`) and write
-//!   `Configuration/Source/Generated/TauriConfig.rs` with the named consts
+//!   `Configuration/Generated/Rest/TauriConfig.rs` with the named consts
 //!   Mountain reads.
 //! - `Fn(At:&Path) -> Result<String, String>`: render that module text; every
 //!   const carries its upstream `<file>:<line>` origin as its doc comment.
@@ -39,7 +39,7 @@ const Selected:&[(&str, &str)] = &[
 	("bundle.externalBin[0]", "ExternalBinNode"),
 ];
 
-/// Emit `Generated/TauriConfig.rs` from Rest's Tauri config fact.
+/// Emit `Generated/Rest/TauriConfig.rs` from Rest's Tauri config fact.
 ///
 /// # Errors
 ///

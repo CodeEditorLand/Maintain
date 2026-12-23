@@ -4,7 +4,7 @@
 //!
 //! - `GeneratedAgentDirectoriesMatchTheFact`: every row of
 //!   `Element/Rest/Generated/Fact/promptLocations.json` appears in
-//!   `Element/Mountain/Configuration/Source/Generated/AgentDirectories.rs`
+//!   `Element/Mountain/Configuration/Generated/Rest/AgentDirectories.rs`
 //!   (home-relative `Path` and its `Origin`), and the two personal agent
 //!   directories are `Create:true`.
 //! - `MUST` skip with `NotEvaluated` when the fact is absent (a fresh checkout
@@ -47,7 +47,7 @@ fn GeneratedAgentDirectoriesMatchTheFact() {
 	let FactAt = Root.join("Element/Rest/Generated/Fact/promptLocations.json");
 
 	let GenAt = Root.join(
-		"Element/Mountain/Configuration/Source/Generated/AgentDirectories.rs",
+		"Element/Mountain/Configuration/Generated/Rest/AgentDirectories.rs",
 	);
 
 	let Text = match std::fs::read_to_string(&FactAt) {

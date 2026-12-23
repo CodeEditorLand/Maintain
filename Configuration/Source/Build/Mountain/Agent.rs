@@ -7,7 +7,7 @@
 //!   (Rest's compile-time reflection of `promptFileLocations.ts`) into the one
 //!   shared record `Common::Agent::Directory::Row`, join every row with
 //!   `Common::Agent::Directory` policy and extras, and write
-//!   `Configuration/Source/Generated/AgentDirectories.rs`.
+//!   `Configuration/Generated/Rest/AgentDirectories.rs`.
 //! - `Fn(At:&Path) -> Result<String, String>`: render that module text; every
 //!   row carries its `Origin` pointer into the upstream source.
 //! - `MUST` keep the upstream paths out of this file: only the fact path and
@@ -48,7 +48,7 @@ struct Row {
 	Origin:String,
 }
 
-/// Emit `Generated/AgentDirectories.rs` from Rest's prompt-location fact.
+/// Emit `Generated/Rest/AgentDirectories.rs` from Rest's prompt-location fact.
 ///
 /// # Errors
 ///

@@ -11,8 +11,8 @@
 //!   determinism, provenance, digests, poison table and test-fixture
 //!   exclusion), `WaterSelfcheck` (R19/R17: Water is the canonical inference
 //!   owner and its Selfcheck must pass) and `MountainSourceGeneratedCheck` (the
-//!   store-derived `Source/Generated` tree equals a fresh emit from the facts
-//!   tree plus compiled-in defaults, `Route` included).
+//!   store-derived `Configuration/Generated/Rest` tree equals a fresh emit from
+//!   the facts tree plus compiled-in defaults, `Route` included).
 //! - `Shell::Fn(<LandRoot>) -> Vec<Outcome>`: check the explicit shell
 //!   decisions (allowlisted `.sh` names, sh shebang, `sh` package invocations)
 //!   and return one named outcome per check.
@@ -156,7 +156,7 @@ pub fn Fn() -> Vec<Outcome> {
 	Out
 }
 
-/// Mountain's store-derived `Configuration/Source/Generated` mirrors (R22/R17):
+/// Mountain's store-derived `Configuration/Generated/Rest` mirrors (R22/R17):
 /// seed a temp store from `Element/Rest/Generated/Fact` (facts families) plus
 /// the compiled-in defaults (authored families, including `Route`), run the
 /// registry emits into a temp `Generated/` dir and compare the emitted files
@@ -358,7 +358,7 @@ fn Mountain_Source_Generated_Check() -> Result<(), String> {
 
 	Settled?;
 
-	let Real = LandRoot.join("Element/Mountain/Configuration/Source/Generated");
+	let Real = LandRoot.join("Element/Mountain/Configuration/Generated/Rest");
 
 	// The fact-derived mirrors match the facts-tree emit; these fifteen are
 	// store-authored or reducer-derived rows the facts tree does not supply
@@ -415,7 +415,7 @@ fn Mountain_Source_Generated_Check() -> Result<(), String> {
 
 		false => {
 			Err(format!(
-				"Mountain Source/Generated differs from the facts-tree emit ({}): {}",
+				"Mountain Configuration/Generated/Rest differs from the facts-tree emit ({}): {}",
 				Diff.len(),
 				Diff.join(", ")
 			))
@@ -463,8 +463,8 @@ fn Gate_Files(
 }
 
 /// Water's `Emit --Check` (R22): the committed
-/// `Mountain/Configuration/Generated` tree must be what Water's generator would
-/// write (emits to a temp tree and compares; ~410 files).
+/// `Mountain/Configuration/Generated/Water` tree must be what Water's generator
+/// would write (emits to a temp tree and compares; ~410 files).
 fn Water_Emit_Check() -> Result<(), String> {
 	let LandRoot =
 		crate::Runtime::Root::Fn().map_err(|Each| Each.to_string())?;

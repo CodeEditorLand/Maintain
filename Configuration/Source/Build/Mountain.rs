@@ -4,8 +4,8 @@
 //!
 //! - `Fn(Root:&Path, IsDev:bool) -> Result<(), String>`: run Mountain's ordered
 //!   build pipeline from `Root`, emit generated tables into
-//!   `Root/Configuration/Source/Generated`, and return the outcome.
-//! - `Generated() -> PathBuf`: `Configuration/Source/Generated` under the
+//!   `Root/Configuration/Generated/Rest`, and return the outcome.
+//! - `Generated() -> PathBuf`: `Configuration/Generated/Rest` under the
 //!   Mountain root.
 //! - `Out(<File>, <Text>)`: write one generated file through `Eliminate::Emit`
 //!   (provenance + write-if-changed).
@@ -72,8 +72,8 @@ pub(super) fn Prepare_Frontend(Root:&Path) -> Result<(), String> {
 	Tauri::Prepare_Frontend(Root).map_err(|Cause| Cause.to_string())
 }
 
-/// The source-tree directory the generated tables are written to.
-pub(super) const SourceGeneratedRoot:&str = "Configuration/Source/Generated";
+/// The Rest-derived directory the generated tables are written to.
+pub(super) const SourceGeneratedRoot:&str = "Configuration/Generated/Rest";
 
 /// Emit the `Route*` cfg features the resolved preset needs.
 ///
@@ -145,7 +145,7 @@ fn Emit_Route_Features(
 	Ok(())
 }
 
-/// The source-tree directory the generated tables are written to.
+/// The Rest-derived directory the generated tables are written to.
 pub(super) fn Generated() -> PathBuf { PathBuf::from(SourceGeneratedRoot) }
 
 /// Write one generated file into `Generated()` through the shared Emit stage.
@@ -199,6 +199,7 @@ fn Run(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
 			std::env::current_dir()?
 				.join("Configuration")
 				.join("Generated")
+				.join("Water")
 				.display()
 		);
 	}

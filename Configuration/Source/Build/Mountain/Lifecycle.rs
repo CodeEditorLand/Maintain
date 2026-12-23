@@ -5,7 +5,7 @@
 //! - `EmitLifecycle(&mut Build) -> Result<(), Box<dyn std::error::Error>>`:
 //!   read `../Rest/Generated/Fact/lifecyclePhase.json` (Rest's compile-time
 //!   reflection of VS Code's `LifecyclePhase` enum) and write
-//!   `Configuration/Source/Generated/Lifecycle.rs` with the named `u8` consts
+//!   `Configuration/Generated/Rest/Lifecycle.rs` with the named `u8` consts
 //!   Mountain reads.
 //! - `Fn(At:&Path) -> Result<String, String>`: render that module text; every
 //!   const carries its upstream `<file>:<line>` origin as its doc comment.
@@ -46,7 +46,7 @@ struct Row {
 	Origin:String,
 }
 
-/// Emit `Generated/Lifecycle.rs` from Rest's lifecyclePhase fact.
+/// Emit `Generated/Rest/Lifecycle.rs` from Rest's lifecyclePhase fact.
 ///
 /// # Errors
 ///

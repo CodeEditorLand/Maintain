@@ -5,7 +5,7 @@
 //! - `EmitEffectClaims(&mut Build) -> Result<(), Box<dyn std::error::Error>>`:
 //!   read `../Rest/Generated/Fact/effectClaims.json` (Rest's reflection of
 //!   every `CreateEffectForRequest` domain's `Matches` predicate) and write
-//!   `Configuration/Source/Generated/EffectClaims.rs`.
+//!   `Configuration/Generated/Rest/EffectClaims.rs`.
 //! - `Fn(At:&Path) -> Result<String, String>`: render that module: a `Rows`
 //!   table, `Claims(Domain)` for the exact methods a domain claims,
 //!   `Kinds(Domain)` for its `(method, kind)` pairs, `Matches(Domain, Method)`
@@ -48,7 +48,7 @@ struct Row {
 	Known:bool,
 }
 
-/// Emit `Generated/EffectClaims.rs` from Rest's effectClaims fact.
+/// Emit `Generated/Rest/EffectClaims.rs` from Rest's effectClaims fact.
 ///
 /// # Errors
 ///
