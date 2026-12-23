@@ -22,8 +22,8 @@
 //! - The scan reads `#[derive(...)]` attributes that name `Serialize` or
 //!   `Deserialize` directly (including `serde::Serialize`); it does not
 //!   evaluate macros or `cfg_attr`.
-//! - Compares source sites only: there is no `Codegen::DTO` output to check
-//!   yet.
+//! - Compares source sites only; `Codegen::DTO` output freshness is checked by
+//!   `Gate::DTO_Parity`.
 //!
 //! Because: the classification manifest is the migration ledger; a serde
 //! derive with no bucket would silently escape the DTO migration.
@@ -52,191 +52,16 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use regex::Regex;
-use serde::Deserialize;
-use walkdir::WalkDir;
-
-/// One DTO family in the Common family manifest.
-#[derive(Deserialize)]
-struct Family {
-	/// Family module name (`Workspace`, `LanguageFeature`, ...).
-	Name:String,
-
-	/// The family's DTO declaration file, repo-relative.
-	Source:String,
-
-	/// DTO data types relative to `Family::DTO`.
-	Structs:Vec<String>,
-
-	/// Planned generated outputs for Sky and Mountain.
-	Outputs:Outputs,
-}
-
-/// Planned generated outputs for one family.
-#[derive(Deserialize)]
-struct Outputs {
-	/// Sky TypeScript declaration path.
-	Sky:String,
-
-	/// Mountain Rust module path.
-	Mountain:String,
-}
-
-/// The Common family manifest.
-#[derive(Deserialize)]
-struct FamilyManifest {
-	/// Manifest schema version.
-	Schema:u32,
-
-	/// Declared DTO families.
-	Families:Vec<Family>,
-}
-
-/// One Mountain wire type already mapped to a Common DTO.
-#[derive(Deserialize)]
-struct Mapped {
-	/// Mountain source path, repo-relative.
-	Path:String,
-
-	/// The serde-derived Rust item name.
-	Struct:String,
-
-	/// The Common target (`Family::DTO::Struct`).
-	Common:String,
-
-	/// Migration mode (`Alias` or `Adapt`).
-	Mode:String,
-}
-
-/// One Mountain wire type still waiting for a Common DTO.
-#[derive(Deserialize)]
-struct Pending {
-	/// Mountain source path, repo-relative.
-	Path:String,
-
-	/// The serde-derived Rust item name.
-	Struct:String,
-
-	/// The Common DTO family the shape belongs to.
-	Family:String,
-
-	/// The missing Common shape.
-	Missing:String,
-
-	/// The Common owner that will add the shape.
-	Owner:String,
-}
-
-/// One Mountain-internal serde type that stays authored.
-#[derive(Deserialize)]
-struct Allow {
-	/// Mountain source path, repo-relative.
-	Path:String,
-
-	/// The serde-derived Rust item name.
-	Struct:String,
-
-	/// Why the type is not a wire DTO.
-	Reason:String,
-}
-
-/// The Mountain classification manifest.
-#[derive(Deserialize)]
-struct Classification {
-	/// Manifest schema version.
-	Schema:u32,
-
-	/// Wire types mapped to a Common DTO.
-	Mapped:Vec<Mapped>,
-
-	/// Wire types that still need a Common DTO.
-	Pending:Vec<Pending>,
-
-	/// Internal state/config serde types that stay authored.
-	Allow:Vec<Allow>,
-}
+use LibraryMaintain::Derive::DTO;
 
 /// The repository root, two levels above `Element/Maintain`.
 fn RepoRoot() -> PathBuf {
 	PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
-/// Read and parse one JSON manifest below the repository root.
-fn ReadJson<T:serde::de::DeserializeOwned>(Root:&Path, Relative:&str) -> T {
-	let At = Root.join(Relative);
-
-	let Text = std::fs::read_to_string(&At)
-		.unwrap_or_else(|Cause| panic!("{}: {Cause}", At.display()));
-
-	serde_json::from_str(&Text)
-		.unwrap_or_else(|Cause| panic!("{}: {Cause}", At.display()))
-}
-
 /// Read every `(Path, Struct)` serde derive site under Mountain's Source tree.
 fn MountainSites(Root:&Path) -> Vec<(String, String)> {
-	let SourceRoot = Root.join("Element/Mountain/Configuration/Source");
-
-	let Derive =
-		Regex::new(r"(?s)#\[derive\(([^)]*)\)\]").expect("derive regex");
-
-	let Serde =
-		Regex::new(r"\b(?:Serialize|Deserialize)\b").expect("serde regex");
-
-	let Skip = Regex::new(
-		r"(?s)\A(?:\s+|//[^\n]*|/\*.*?\*/|#\[(?:[^\[\]]|\[[^\]]*\])*\])*",
-	)
-	.expect("skip regex");
-
-	let Item =
-		Regex::new(r"(?s)\A(?:pub(?:\([^)]*\))?\s+)?(struct|enum)\s+(\w+)")
-			.expect("item regex");
-
-	let mut Sites = Vec::new();
-
-	for Entry in WalkDir::new(&SourceRoot) {
-		let Entry = Entry.unwrap_or_else(|Cause| panic!("walk: {Cause}"));
-
-		if !Entry.file_type().is_file() {
-			continue;
-		}
-
-		if Entry.path().extension().and_then(|Each| Each.to_str()) != Some("rs")
-		{
-			continue;
-		}
-
-		let Relative = Entry
-			.path()
-			.strip_prefix(Root)
-			.expect("source path under repository root")
-			.to_string_lossy()
-			.replace('\\', "/");
-
-		let Text = std::fs::read_to_string(Entry.path())
-			.unwrap_or_else(|Cause| panic!("{Relative}: {Cause}"));
-
-		for Captures in Derive.captures_iter(&Text) {
-			let Full = Captures.get(0).expect("derive match");
-
-			if !Serde.is_match(&Captures[1]) {
-				continue;
-			}
-
-			let Rest = &Text[Full.end()..];
-
-			let Skipped = Skip.find(Rest).expect("skip always matches");
-
-			let Tail = &Rest[Skipped.end()..];
-
-			let Found = Item.captures(Tail).unwrap_or_else(|| {
-				panic!("{Relative}: serde derive not followed by struct/enum")
-			});
-
-			Sites.push((Relative.clone(), Found[2].to_string()));
-		}
-	}
-
-	Sites
+	DTO::Mountain_Sites(Root)
 }
 
 /// The family manifest is structurally valid and every family source exists.
@@ -244,8 +69,7 @@ fn MountainSites(Root:&Path) -> Vec<(String, String)> {
 fn FamilyManifestIsWellFormed() {
 	let Root = RepoRoot();
 
-	let Manifest:FamilyManifest =
-		ReadJson(&Root, "Element/Common/Configuration/DTO.json");
+	let Manifest = DTO::Read_Families(&Root).expect("Common DTO manifest");
 
 	assert_eq!(Manifest.Schema, 1, "family manifest schema");
 
@@ -306,11 +130,9 @@ fn FamilyManifestIsWellFormed() {
 fn MappedCommonTargetsExist() {
 	let Root = RepoRoot();
 
-	let Families:FamilyManifest =
-		ReadJson(&Root, "Element/Common/Configuration/DTO.json");
+	let Families = DTO::Read_Families(&Root).expect("Common DTO manifest");
 
-	let Manifest:Classification =
-		ReadJson(&Root, "Element/Mountain/Configuration/DTO.json");
+	let Manifest = DTO::Read_Classification(&Root).expect("DTO classification");
 
 	assert_eq!(Manifest.Schema, 1, "classification manifest schema");
 
@@ -358,8 +180,7 @@ fn MappedCommonTargetsExist() {
 fn ClassificationManifestCoversEverySerdeSite() {
 	let Root = RepoRoot();
 
-	let Manifest:Classification =
-		ReadJson(&Root, "Element/Mountain/Configuration/DTO.json");
+	let Manifest = DTO::Read_Classification(&Root).expect("DTO classification");
 
 	assert_eq!(Manifest.Schema, 1, "classification manifest schema");
 

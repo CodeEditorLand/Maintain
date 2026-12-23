@@ -4,18 +4,18 @@
 //!
 //! - `Render(Rows:&[Route::Struct]) -> Type<String>`: compose the derived rows
 //!   as `Syntactic::TypeScript::Model::Value::Array` of `ReverseRouteRow`
-//!   objects and run the TSrc `Read -> Compose -> Validate -> Render -> Diff`
-//!   machine over the authored `Reverse.ts` skeleton, where OXC AST codegen
-//!   owns the row layout, replacing `ReverseRoutes` (`as const` typed rows),
-//!   `ReverseRowCount`, `ReverseRouteCount`, `ReverseNotificationCount` and
-//!   `ReverseRequestCount` from the same row list.
+//!   objects and run the TypeScript `Read -> Compose -> Validate -> Render ->
+//!   Diff` machine over the authored `Reverse.ts` skeleton, where OXC AST
+//!   codegen owns the row layout, replacing `ReverseRoutes` (`as const` typed
+//!   rows), `ReverseRowCount`, `ReverseRouteCount`, `ReverseNotificationCount`
+//!   and `ReverseRequestCount` from the same row list.
 //! - `RenderPolicy(Rows:&[Route::Struct], Current:&str) -> Type<String>`:
 //!   compose the derived rows as a `Syntactic::TypeScript::Model::Value::Array`
-//!   of `RouteFacts` objects and run the TSrc `Read -> Compose -> Validate ->
-//!   Render -> Diff` machine over the current `ReversePolicy.ts` text. OXC
-//!   parses the module, constructs the `RouteFacts` initialiser AST, renders it
-//!   through `oxc_codegen`, round-trips it and replaces only that initialiser
-//!   span, leaving the authored policy sections unchanged.
+//!   of `RouteFacts` objects and run the TypeScript `Read -> Compose ->
+//!   Validate -> Render -> Diff` machine over the current `ReversePolicy.ts`
+//!   text. OXC parses the module, constructs the `RouteFacts` initialiser AST,
+//!   renders it through `oxc_codegen`, round-trips it and replaces only that
+//!   initialiser span, leaving the authored policy sections unchanged.
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: derive the rows through
 //!   `Derive::Reverse::Fn`, render both outputs, validate the TypeScript
 //!   through `Codegen::Table::Validate`, and write
@@ -39,8 +39,9 @@
 //!   parity test proves the derived metadata still equals it.
 //! - Does not verify that every route key has sender evidence; `Source` records
 //!   `HandTable` when no witness is found.
-//! - The TSrc machine patches existing declaration initialisers; a skeleton
-//!   without one of the five declarations or its initialiser is refused.
+//! - The TypeScript machine patches existing declaration initialisers; a
+//!   skeleton without one of the five declarations or its initialiser is
+//!   refused.
 //! - Does not check the result of `create_dir_all`; the generated directory
 //!   already exists in the tree.
 //!
@@ -65,8 +66,8 @@ const Target:&str = "Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts";
 const PolicyTarget:&str =
 	"Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts";
 
-/// The authored `Reverse.ts` skeleton the TSrc machine patches; `include_str!`
-/// tracks it so cargo rebuilds when it changes.
+/// The authored `Reverse.ts` skeleton the TypeScript machine patches;
+/// `include_str!` tracks it so cargo rebuilds when it changes.
 const Skeleton:&str = include_str!("Reverse.ts");
 
 /// Render the generated reverse route manifest text.
@@ -128,7 +129,7 @@ pub fn Render(Rows:&[Route::Struct]) -> Type<String> {
 	super::Table::Validate("ReverseRoutes", &Rendered)
 }
 
-/// Render the `RouteFacts` section through the TSrc source machine.
+/// Render the `RouteFacts` section through the TypeScript source machine.
 ///
 /// # Errors
 ///

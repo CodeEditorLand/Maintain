@@ -7,8 +7,10 @@
 //!   "Land.Generation/1"`, declares unique owners whose root is
 //!   `Element/<Name>` and exists, and declares unique generator rows with a
 //!   known owner, an existing `Source`, non-empty `Inputs`, a known `Status`
-//!   and a known `Renderer`; the seeded Maintain Codegen, Build/Mountain, Water
-//!   Emit, Exchange and planned DTO rows are present.
+//!   and a known `Renderer`; the ledger holds 31 generators over 88 outputs (4
+//!   `Registered`, 1 `Migrated`, 26 `Legacy`), and the seeded Maintain Codegen,
+//!   Build/Mountain, Water Emit, Exchange and `Maintain.Codegen.DTO` rows are
+//!   present.
 //! - `DiscoveredGeneratorsAreRegisteredOnce`: the registry check passes, so
 //!   every generator discovered from `Codegen::All::Operations`, the
 //!   `Build::Mountain` pipeline, the Water Emit module list and the Exchange
@@ -122,6 +124,34 @@ fn LedgerDeclaresOwnersAndGenerators() {
 
 	assert!(!Ledger.Generators.is_empty(), "ledger declares generators");
 
+	assert_eq!(Ledger.Generators.len(), 31, "ledger declares 31 generators");
+
+	let Outputs:usize =
+		Ledger.Generators.iter().map(|Each| Each.Outputs.len()).sum();
+
+	assert_eq!(Outputs, 88, "ledger declares 88 outputs");
+
+	let Registered:usize = Ledger
+		.Generators
+		.iter()
+		.filter(|Each| Each.Status == "Registered")
+		.count();
+
+	assert_eq!(Registered, 4, "4 Registered generators");
+
+	let Migrated:usize = Ledger
+		.Generators
+		.iter()
+		.filter(|Each| Each.Status == "Migrated")
+		.count();
+
+	assert_eq!(Migrated, 1, "1 Migrated generator");
+
+	let Legacy:usize =
+		Ledger.Generators.iter().filter(|Each| Each.Status == "Legacy").count();
+
+	assert_eq!(Legacy, 26, "26 Legacy generators");
+
 	let mut IDs:BTreeSet<String> = BTreeSet::new();
 
 	for Row in &Ledger.Generators {
@@ -158,7 +188,7 @@ fn LedgerDeclaresOwnersAndGenerators() {
 		assert!(
 			matches!(
 				Row.Renderer.as_str(),
-				"TSrc" | "Template" | "Quote" | "Serde" | "Json" | "Raw"
+				"tsrs" | "Template" | "Quote" | "Serde" | "Json" | "Raw"
 			),
 			"{} has unknown renderer {}",
 			Row.ID,
@@ -176,6 +206,7 @@ fn LedgerDeclaresOwnersAndGenerators() {
 		"Maintain.Codegen.Tier",
 		"Maintain.Codegen.SwallowRules",
 		"Maintain.Codegen.Transport",
+		"Maintain.Codegen.DTO",
 		"Maintain.Build.Mountain.EffectClaims",
 		"Maintain.Build.Mountain.TrackModel",
 		"Maintain.Build.Mountain.Agent",
@@ -191,7 +222,6 @@ fn LedgerDeclaresOwnersAndGenerators() {
 		"Water.Emit.Summary",
 		"Exchange.Catalog",
 		"Exchange.Generation",
-		"Common.DTO",
 	] {
 		assert!(IDs.contains(ID), "ledger is missing generator {ID}");
 	}

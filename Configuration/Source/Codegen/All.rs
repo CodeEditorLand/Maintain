@@ -4,7 +4,7 @@
 //!
 //! - `Operations`: the ordered list of `(name, operation)` pairs every
 //!   generator pass runs: `Product`, `Identity`, `Sync`, `Contract`, `Tier`,
-//!   `SwallowRules`, `Reverse`, `Services` and `Transport`.
+//!   `SwallowRules`, `Reverse`, `Services`, `Transport` and `DTO`.
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<Vec<&'static str>>`: run each
 //!   operation in order, return the names that changed, and propagate the first
 //!   failure naming its operation.
@@ -40,6 +40,7 @@ pub const Operations:&[(&str, Verb::Enum)] = &[
 	("Reverse", Verb::Enum::Reverse),
 	("Services", Verb::Enum::Services),
 	("Transport", Verb::Enum::Transport),
+	("DTO", Verb::Enum::DTO),
 ];
 
 /// Run every generator and return the names that changed.

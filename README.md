@@ -160,13 +160,24 @@ so a verb cannot be added to the parser and forgotten.
 - **Codegen.**
 
     `Codegen` runs one generator over the tree: `Product`, `Identity`, `Sync`,
-    `Contract`, `Reconcile`, `Tier`, `SwallowRules`, `Reverse` or `Services`.
-    `Reverse` renders
+    `Contract`, `Reconcile`, `Tier`, `SwallowRules`, `Reverse`, `Services`,
+    `Transport` or `DTO`. Every TypeScript output is rendered by the OXC
+    TypeScript machine (parse, OXC codegen, round-trip, tsrs gate) from typed
+    `Syntactic::TypeScript::Model` values or OXC-parsed authored text, never by
+    a hand-written printer. `Reverse` renders
     `Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts` from the Reverse
     Phase 1a derivation (the policy's authored tables, Rest proxies/schemas and
     the sender scan; 688 rows: 347 notifications, 341 requests, 684 distinct
     keys). `Services` renders the Sky bridge `Services.d.ts` from
-    `Element/Sky/Model/Services.json`. It supports `--DryRun` and `--Check`.
+    `Element/Sky/Model/Services.json`. `Transport` renders the Rust and
+    TypeScript transport manifest tables (2125 entries, 266 channels, 717
+    classified rows). `DTO` renders the 26 Common DTO families (207 declared
+    names, 52 outputs: 26 Sky `.d.ts` and 26 Mountain `.rs`; classification
+    Mapped 22 / Pending 61 / Allow 26 = 109 Mountain serde derive sites). The
+    generator registry is `Element/Maintain/Model/Generation.json` (31
+    generators, 88 outputs); Exchange projects it into
+    `Element/Exchange/Configuration/Generated/Generation.json`. It supports
+    `--DryRun` and `--Check`.
 
 - **Template Rendering.**
 
@@ -263,7 +274,7 @@ so a verb cannot be added to the parser and forgotten.
     version, environment, dependency, TOML/JSON/plist editing, the Rhai engine
     and target detection. `Build` resolves, lists, shows and validates profiles;
     the canonical route record defines 39 build profiles mapped onto 23 Mountain
-    presets (37 Vine profiles plus `oxc-bundle` and `swc-bundle`).
+    presets (including `oxc-bundle` and `swc-bundle`).
 
 - **AST Inliner.**
 
@@ -382,7 +393,7 @@ graph LR
 | Repository    | `Configuration/Source/Repository.rs`, `Repository/`       | The git operations: status, hooks, init, modules, license, reset, identity, setting, merge, rebase, pin, default, rename, sync, configure, transport, origin, advance, branch, absorb, garbage, commit-graph, prune, save. |
 | Update        | `Configuration/Source/Update/`                            | The plan/apply/refuse decision and the tooling inventory (`Plan`, `Apply`, `Install`, `Pin`, `Verify`, `Tools`, `Scopes`).                                                                                                 |
 | Format        | `Configuration/Source/Format.rs`, `Format/`               | The format passes (`Shell`, `Rust`, `Prettier`, `Python`, `Markdown`), line endings, Markdown tables and the report.                                                                                                       |
-| Codegen       | `Configuration/Source/Codegen.rs`, `Codegen/`             | The generators (`Product`, `Identity`, `Sync`, `Contract`, `Reconcile`, `Tier`, `SwallowRules`, `Reverse`, `Services`) and the emitted table.                                                                              |
+| Codegen       | `Configuration/Source/Codegen.rs`, `Codegen/`             | The generators (`Product`, `Identity`, `Sync`, `Contract`, `Reconcile`, `Tier`, `SwallowRules`, `Reverse`, `Services`, `Transport`, `DTO`) and the emitted table.                                                          |
 | Documentation | `Configuration/Source/Documentation.rs`, `Documentation/` | The rustdoc trees: per-Element and aggregate render, the currency check and the policy.                                                                                                                                    |
 | Template      | `Configuration/Source/Template.rs`, `Template/`           | An Element's exported template rendered by Topcoat through `Grammar::Template!` into its Markdown index.                                                                                                                   |
 | Derive        | `Configuration/Source/Derive.rs`, `Derive/`               | Project one upstream module into the behavioural IR (`Channel`, `Command`, `Diff`, `Editor`, `Handler`, `IPC`, `Registration`, `Relay`, `Reverse`, `Runtime`, `SkyChannel`, `Track`).                                      |
@@ -444,7 +455,7 @@ Maintain/
 │       ├── Main.rs             # Binary entry
 │       ├── CLI/                # Verb.rs, Root.rs, Version.rs, Build.rs, Run/, Eliminate.rs + Eliminate/
 │       ├── Build/              # Profiles, Tauri invocation, TOML/JSON/plist, Rhai, targets
-│       ├── Codegen/            # Product, Identity, Sync, Contract, Reconcile, Tier, SwallowRules, Reverse, Services
+│       ├── Codegen/            # Product, Identity, Sync, Contract, Reconcile, Tier, SwallowRules, Reverse, Services, Transport, DTO
 │       ├── Configuration/      # .vscode/land-config.json model
 │       ├── Derive/             # Channel, Command, Diff, Editor, Handler, IPC, Registration, Relay, Reverse, Runtime, SkyChannel, Track
 │       ├── Documentation/      # rustdoc render, verify, policy, scope, tree
@@ -493,7 +504,7 @@ Maintain/
 │       ├── Library.rs
 │       ├── Feature.rs
 │       └── Bin/Feature.rs
-├── Model/                      # Generated Markdown: Changes.md, Features.md, Reductions.md
+├── Model/                      # Generation.json (generator registry), ImplementationState.json (derived ledger), Changes.md, Features.md, Reductions.md
 ├── Source/
 │   └── Template.rs             # The template source rendered by Grammar::Template!
 ├── Test/                       # Assembly, Census, Gate, Oracle, Report, Static, Identity/, Knowledge/, Repository/, Documentation/, Format/ (Eliminate tests live in Substrate/Eliminate/Test/)
@@ -620,6 +631,15 @@ RUST_LOG=debug cargo test
 >
 > Rerun `Maintain Codegen Sync` and the suites above before treating generated
 > tables or `Target/` as current.
+
+> [!NOTE] OXC output reconciliation follow-ups: the committed
+> `Element/Sky/Source/Function/Sky/Bridge/Services.d.ts`
+> (`Maintain Codegen Services`) and
+> `Element/Cocoon/Configuration/Generated/MainContext.ts` (`Water Emit`) still
+> carry the pre-OXC layout. Rerun those generators before comparing their
+> committed bytes with the renderer (see
+> `Configuration/Source/Codegen/Services.rs` and
+> `Element/Water/Emit/Source/Cocoon.rs` Limits).
 
 ### CLI 📟
 

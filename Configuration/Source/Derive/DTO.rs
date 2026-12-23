@@ -56,6 +56,7 @@ use syn::{
 	LitStr,
 	PathArguments,
 	Type,
+	parse::Parser as _,
 };
 use walkdir::WalkDir;
 
@@ -502,10 +503,8 @@ fn Parse_Serde(Attrs:&[Attribute]) -> Serde_Info {
 				},
 
 				"default" => {
-					if Meta.input.peek(syn::Token![=]) {
-						if let Ok(Value) = Meta.value() {
-							let _ = Value.parse::<LitStr>();
-						}
+					if let Ok(Value) = Meta.value() {
+						let _ = Value.parse::<LitStr>();
 					}
 				},
 
@@ -870,7 +869,7 @@ impl syn::parse::Parse for Wire_Pair {
 fn Macro_Wire_Variants(Tokens:proc_macro2::TokenStream) -> Vec<Raw_Variant> {
 	type List = syn::punctuated::Punctuated<Wire_Pair, syn::Token![,]>;
 
-	match syn::parse::Parser::parse2(List::parse_terminated, Tokens) {
+	match List::parse_terminated.parse2(Tokens) {
 		Ok(Pairs) => {
 			Pairs
 				.into_iter()
@@ -922,12 +921,7 @@ fn Parse_File(
 				let Module_Imports =
 					Imports.entry(Module.join("::")).or_default();
 
-				Flatten_Use_Tree(
-					&Use.tree,
-					&[],
-					Module,
-					Module_Imports,
-				);
+				Flatten_Use_Tree(&Use.tree, &[], Module, Module_Imports);
 			},
 
 			_ => {},
@@ -1039,7 +1033,7 @@ fn Parse_File(
 					let Payload = match &Variant.fields {
 						Fields::Unnamed(Unnamed) => {
 							Unnamed
-								.named
+								.unnamed
 								.first()
 								.map(|Each| Raw_Type_Of(&Each.ty))
 						},
@@ -1202,9 +1196,9 @@ fn Parse_File(
 
 									let Payload = match &Variant.fields {
 										Fields::Unnamed(Unnamed) => {
-											Unnamed.named.first().map(|Each| {
-												Raw_Type_Of(&Each.ty)
-											})
+											Unnamed.unnamed.first().map(
+												|Each| Raw_Type_Of(&Each.ty),
+											)
 										},
 
 										_ => None,
@@ -1345,7 +1339,13 @@ fn Resolve_Item(
 	Imports:&BTreeMap<String, Vec<String>>,
 
 	Segments:&[String],
+
+	Depth:usize,
 ) -> Option<(String, String)> {
+	if Depth > 16 {
+		return None;
+	}
+
 	if Segments.is_empty() {
 		return None;
 	}
@@ -1358,7 +1358,16 @@ fn Resolve_Item(
 
 		Full.extend(Segments[1..].iter().cloned());
 
-		return Resolve_Item(All, Family, Module, Imports, &Full);
+		if Full != Segments {
+			return Resolve_Item(
+				All,
+				Family,
+				Module,
+				Imports,
+				&Full,
+				Depth + 1,
+			);
+		}
 	}
 
 	if Segments[0] == "crate" {
@@ -1512,7 +1521,7 @@ fn Resolve_Type(
 
 				_ => {
 					if let Some((Target_Family, Key)) =
-						Resolve_Item(All, Family, Module, Imports, Segments)
+						Resolve_Item(All, Family, Module, Imports, Segments, 0)
 					{
 						let Name = All
 							.get(&(Target_Family.clone(), Key))
@@ -1671,12 +1680,15 @@ pub fn Fn(LandRoot:&Path) -> Result<Project, String> {
 				None => Item.Key.replace("::", "_"),
 			};
 
-			if let Some(Other) = Used.insert(Ts_Name.clone(), Item.Key.clone())
-			{
-				return Err(format!(
-					"family `{}` TS name `{Ts_Name}` collides between `{Other}` and `{}`",
-					Family.Name, Item.Key
-				));
+			if !Assigned.contains_key(&Index) {
+				if let Some(Other) =
+					Used.insert(Ts_Name.clone(), Item.Key.clone())
+				{
+					return Err(format!(
+						"family `{}` TS name `{Ts_Name}` collides between `{Other}` and `{}`",
+						Family.Name, Item.Key
+					));
+				}
 			}
 
 			Names.insert((Item.Family.clone(), Item.Key.clone()), Ts_Name);
@@ -1949,7 +1961,9 @@ pub fn Mountain_Item(
 
 	for Item in &Parsed.items {
 		match Item {
-			syn::Item::Struct(Struct_Item) if Struct_Item.ident == Struct => {
+			syn::Item::Struct(Struct_Item)
+				if Struct_Item.ident.to_string() == Struct =>
+			{
 				let Serde = Parse_Serde(&Struct_Item.attrs);
 
 				let mut Rust_Fields = Vec::new();
@@ -1993,7 +2007,9 @@ pub fn Mountain_Item(
 				});
 			},
 
-			syn::Item::Enum(Enum_Item) if Enum_Item.ident == Struct => {
+			syn::Item::Enum(Enum_Item)
+				if Enum_Item.ident.to_string() == Struct =>
+			{
 				let Serde = Parse_Serde(&Enum_Item.attrs);
 
 				let mut Rust_Variants = Vec::new();

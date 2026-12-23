@@ -2809,12 +2809,12 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			DerivedFrom:vec![String::from("Derive::Reverse rows")],
 
-			Candidate:String::from("TSrc render path (task-241)"),
+			Candidate:String::from("tsrs render path (task-241)"),
 
 			Owner:String::from("tsrc-reverse-maincontext"),
 
 			Status:String::from(
-				"Completed (task-241); splice replaced by TSrc pipeline; \
+				"Completed (task-241); splice replaced by tsrs pipeline; \
 				 ReverseRoutes 688 rows preserved",
 			),
 		},
@@ -3289,7 +3289,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			Task:String::from("task-241"),
 
 			Note:String::from(
-				"ReverseRoutes/MainContext TSrc conversion; 688 rows, 89 \
+				"ReverseRoutes/MainContext tsrs conversion; 688 rows, 89 \
 				 shapes/565 methods preserved.",
 			),
 		},

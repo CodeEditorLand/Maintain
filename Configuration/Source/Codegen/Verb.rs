@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the closed set of ten codegen operations: `Product`, `Identity`,
-//!   `Sync`, `Contract`, `Reconcile`, `Tier`, `SwallowRules`, `Reverse`,
-//!   `Services` and `Transport`.
+//! - `Enum`: the closed set of eleven codegen operations: `Product`,
+//!   `Identity`, `Sync`, `Contract`, `Reconcile`, `Tier`, `SwallowRules`,
+//!   `Reverse`, `Services`, `Transport` and `DTO`.
 //! - `MUST` each variant state its `#[value(name = "...")]` spelling
 //!   (mechanism: explicit attribute per variant).
 //! - Refuses a free-form operation name when clap parses the argument
@@ -68,4 +68,9 @@ pub enum Enum {
 	/// reverse, handler and effect-claim tables.
 	#[value(name = "Transport")]
 	Transport,
+
+	/// Emit the Sky DTO declarations and Mountain DTO aliases from the Common
+	/// DTO family manifest and the Mountain DTO classification.
+	#[value(name = "DTO")]
+	DTO,
 }

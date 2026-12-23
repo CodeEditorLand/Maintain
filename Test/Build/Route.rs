@@ -90,6 +90,12 @@ fn ParsesTheSingleRouteRecordTables() {
 			Preset.Name
 		);
 	}
+
+	assert_eq!(
+		Preset_Wind_Route("HeadlessWorker"),
+		"R34",
+		"HeadlessWorker maps to the R34 headless worker route"
+	);
 }
 
 #[test]

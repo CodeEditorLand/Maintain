@@ -37,19 +37,19 @@ driven by one exhaustive verb enum, not by shell scripts.
 
 ## Overview 📋
 
-| Component                                    | Description                                                                                    | Implementation                                            |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| `CLI`                                        | Verb dispatcher                                                                                | `clap`, one `Verb` enum                                   |
-| `Policy` / `Update`                          | Resolved policy and dependency updates                                                         | `Configuration/Source/Policy.rs`, `Update.rs`             |
-| `Repository`                                 | Closed git operations over the whole tree                                                      | `Configuration/Source/Repository.rs`                      |
-| `Format`                                     | Shell, Rust, Prettier, Python, Markdown passes                                                 | `Configuration/Source/Format.rs`                          |
-| `Transfer`                                   | Copy trees or move repositories                                                                | `Configuration/Source/Transfer.rs`                        |
-| `Test`                                       | Cargo test/check wrapper and built-output telemetry scan                                       | `Configuration/Source/Test.rs`                            |
-| `Codegen`                                    | Product, Identity, Sync, Contract, Reconcile, Tier, SwallowRules, Reverse, Services generators | `Configuration/Source/Codegen.rs`                         |
-| `Template` / `Documentation` / `Derive`      | Render templates, build/verify rustdoc, project behavioural IR                                 | `Configuration/Source/{Template,Documentation,Derive}.rs` |
-| `Build` / `Run`                              | Configuration-driven builds and development runs                                               | `Configuration/Source/Build.rs`, `Run.rs`                 |
-| `Knowledge`                                  | Knowledge store, plans, receipts, reconcile, console                                           | `Configuration/Source/Knowledge.rs`                       |
-| `Gate` / `Assembly` / `Census` / `Catalogue` | Shared-model gates and tree counts                                                             | `Configuration/Source/Gate.rs`, etc.                      |
+| Component                                    | Description                                                                                                    | Implementation                                            |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `CLI`                                        | Verb dispatcher                                                                                                | `clap`, one `Verb` enum                                   |
+| `Policy` / `Update`                          | Resolved policy and dependency updates                                                                         | `Configuration/Source/Policy.rs`, `Update.rs`             |
+| `Repository`                                 | Closed git operations over the whole tree                                                                      | `Configuration/Source/Repository.rs`                      |
+| `Format`                                     | Shell, Rust, Prettier, Python, Markdown passes                                                                 | `Configuration/Source/Format.rs`                          |
+| `Transfer`                                   | Copy trees or move repositories                                                                                | `Configuration/Source/Transfer.rs`                        |
+| `Test`                                       | Cargo test/check wrapper and built-output telemetry scan                                                       | `Configuration/Source/Test.rs`                            |
+| `Codegen`                                    | Product, Identity, Sync, Contract, Reconcile, Tier, SwallowRules, Reverse, Services, Transport, DTO generators | `Configuration/Source/Codegen.rs`                         |
+| `Template` / `Documentation` / `Derive`      | Render templates, build/verify rustdoc, project behavioural IR                                                 | `Configuration/Source/{Template,Documentation,Derive}.rs` |
+| `Build` / `Run`                              | Configuration-driven builds and development runs                                                               | `Configuration/Source/Build.rs`, `Run.rs`                 |
+| `Knowledge`                                  | Knowledge store, plans, receipts, reconcile, console                                                           | `Configuration/Source/Knowledge.rs`                       |
+| `Gate` / `Assembly` / `Census` / `Catalogue` | Shared-model gates and tree counts                                                                             | `Configuration/Source/Gate.rs`, etc.                      |
 
 ---
 
@@ -94,13 +94,20 @@ graph TB
 - **Format** - runs `Kind`: `Shell`, `Rust`, `Prettier`, `Python`, `Markdown`
   plus line-ending and Markdown-table handling; `--DryRun` reports counts.
 - **Codegen** - runs one generator (`Product`, `Identity`, `Sync`, `Contract`,
-  `Reconcile`, `Tier`, `SwallowRules`, `Reverse`, `Services`) with `--DryRun`
-  and `--Check`. `Reverse` renders the Cocoon `Generated/ReverseRoutes.ts` Phase
-  1a derived parity manifest (688 rows: 347 notifications, 341 requests, 684
-  distinct keys) from the policy's authored tables, Rest proxies/schemas and the
-  sender scan; the generated `RouteFacts` section is an output, not an input.
-  `Services` renders the Sky bridge `Services.d.ts` from
-  `Element/Sky/Model/Services.json`.
+  `Reconcile`, `Tier`, `SwallowRules`, `Reverse`, `Services`, `Transport`,
+  `DTO`) with `--DryRun` and `--Check`. TypeScript outputs are rendered by the
+  OXC TypeScript machine (parse, OXC codegen, round-trip, tsrs gate). `Reverse`
+  renders the Cocoon `Generated/ReverseRoutes.ts` Phase 1a derived parity
+  manifest (688 rows: 347 notifications, 341 requests, 684 distinct keys) from
+  the policy's authored tables, Rest proxies/schemas and the sender scan; the
+  generated `RouteFacts` section is an output, not an input. `Services` renders
+  the Sky bridge `Services.d.ts` from `Element/Sky/Model/Services.json`.
+  `Transport` renders the Rust and TypeScript transport manifest tables (2125
+  entries, 266 channels, 717 classified rows); `DTO` renders the 26 Common DTO
+  families (207 names, 52 outputs; classification Mapped 22 / Pending 61 / Allow
+  26 = 109 serde sites). `Element/Maintain/Model/Generation.json` is the
+  generator registry (31 generators, 88 outputs), projected by Exchange into
+  `Element/Exchange/Configuration/Generated/Generation.json`.
 - **Template and documentation** - `Template` renders each Element's template
   into its Markdown index; `Documentation` renders or verifies rustdoc trees;
   `Derive` projects an upstream module into behavioural IR.

@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read `product.json`,
-//!   render the one TypeScript identity module through the TSrc machine over
-//!   the authored `ProductIdentity.ts` head, copy the document to the five
+//!   render the one TypeScript identity module through the TypeScript machine
+//!   over the authored `ProductIdentity.ts` head, copy the document to the five
 //!   `Destination` paths, and return whether any output changed.
 //! - `MUST` read the one `product.json` through `Product::Read` (mechanism:
 //!   single reader call).
@@ -42,7 +42,7 @@ use crate::{
 /// writes.
 const Producer:&str = "Maintain Codegen Identity";
 
-/// The authored `ProductIdentity.ts` head the TSrc module starts with.
+/// The authored `ProductIdentity.ts` head the TypeScript module starts with.
 const Head:&str = include_str!("ProductIdentity.ts");
 
 /// The typed identity constants a product document yields.

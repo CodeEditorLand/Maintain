@@ -4,7 +4,7 @@
 //!
 //! - `Render(Providers:&[Store::Provider::Type]) -> Result<String, String>`:
 //!   patch the authored `SwallowRules.ts` skeleton's `Rules` array through the
-//!   TSrc machine with one typed inline object per
+//!   TypeScript machine with one typed inline object per
 //!   `Store::Provider::Swallow_Rules` row.
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read the provider rows
 //!   from `Target/Knowledge.redb` when the legacy store exists, otherwise
@@ -41,14 +41,14 @@ const Producer:&str = "Maintain Codegen SwallowRules";
 /// The generated SwallowMap rule table.
 const Target:&str = "Element/Wind/Source/Generated/SwallowRules.ts";
 
-/// The authored `SwallowRules.ts` skeleton the TSrc machine patches.
+/// The authored `SwallowRules.ts` skeleton the TypeScript machine patches.
 const Skeleton:&str = include_str!("SwallowRules.ts");
 
 /// Render the TypeScript module text from the provider rows.
 ///
 /// # Errors
 ///
-/// Returns the TSrc parse or round-trip refusal.
+/// Returns the TypeScript parse or round-trip refusal.
 pub fn Render(Providers:&[Store::Provider::Type]) -> Result<String, String> {
 	let Rules:Vec<Value> = Store::Provider::Swallow_Rules(Providers)
 		.into_iter()

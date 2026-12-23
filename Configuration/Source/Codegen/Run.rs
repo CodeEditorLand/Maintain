@@ -24,6 +24,7 @@ use std::path::Path;
 use crate::Runtime::Error::Result::Type;
 use super::{
 	Contract,
+	DTO,
 	Identity,
 	Product,
 	Reconcile,
@@ -70,5 +71,7 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
 		Verb::Enum::Services => Services::Fn(LandRoot, DryRun),
 
 		Verb::Enum::Transport => Transport::Fn(LandRoot, DryRun),
+
+		Verb::Enum::DTO => DTO::Fn(LandRoot, DryRun),
 	}
 }

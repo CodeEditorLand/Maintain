@@ -36,8 +36,8 @@
 //!   lifetime.
 //! - Does not print the compiler's output; it returns it in `Report::Output`.
 //!
-//! Because: Maintain's `TypeCheck` verb, `Eliminate`'s count guard and the TSrc
-//! generation gate all read one compiler session, one overlay and one
+//! Because: Maintain's `TypeCheck` verb, `Eliminate`'s count guard and the
+//! `tsrs` generation gate all read one compiler session, one overlay and one
 //! structured diagnostic sink.
 
 use std::path::Path;

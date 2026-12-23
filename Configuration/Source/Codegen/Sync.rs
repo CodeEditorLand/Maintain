@@ -9,7 +9,7 @@
 //! - `Artefact`: one rendered file before the write decision, its `Path` and
 //!   `Text`.
 //! - `MUST` every fact come from a `Derive` module and every TypeScript render
-//!   pass go through `Codegen::Table` or the TSrc
+//!   pass go through `Codegen::Table` or the TypeScript
 //!   `Syntactic::TypeScript::Machine`; this context renders and writes only
 //!   (mechanism: each child calls its `Derive` owner).
 //! - `MUST` the entry point stay `Run::Fn`; a new artefact is a new module plus

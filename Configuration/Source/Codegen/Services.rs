@@ -16,8 +16,8 @@
 //!   ID, module, line and `SourceSha256`; every non-empty `FactMember` exists
 //!   in its upstream schema; no interface or bag key repeats.
 //! - `Render(Manifest) -> Type<String>`: emit the exact `Services.d.ts` text
-//!   through the TSrc machine from the manifest's `Header`, `Doc`, `Members`,
-//!   `BagKeys` and parsed `Declare`; the shared
+//!   through the TypeScript machine from the manifest's `Header`, `Doc`,
+//!   `Members`, `BagKeys` and parsed `Declare`; the shared
 //!   `Codegen::Table::Validate`/`Differs`/`Write` stage stamps provenance and
 //!   inlines before the byte comparison.
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read the manifest and

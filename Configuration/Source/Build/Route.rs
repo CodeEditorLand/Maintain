@@ -20,7 +20,7 @@
 //!   (`Bundled` R14, `Electron` R7, `Embedded` R30, `Grove` R6, `GroveWeb` R18,
 //!   `Headless` R33, `IPC` R5, `Minimal` R31, `Remote` R12, `Server` R2,
 //!   `ServerBrowser` R1, `ServerNode` R33, `Sidecar` R3, `Sky` R25, `Static`
-//!   R4, `Worker` R10, `WorkerBrowser` R23; `HeadlessWorker` and unknown names
+//!   R4, `Worker` R10, `WorkerBrowser` R23, `HeadlessWorker` R34; unknown names
 //!   fall back to R3).
 //! - `Shells()`/`Route_Of(Shell)`: read the reflected `routeShell.json` fact
 //!   (`Element/Rest/Generated/Fact/routeShell.json`, rows of
@@ -637,6 +637,8 @@ pub fn Preset_Wind_Route(Preset:&str) -> &'static str {
 		"GroveWeb" => "R18",
 
 		"Headless" => "R33",
+
+		"HeadlessWorker" => "R34",
 
 		"IPC" => "R5",
 

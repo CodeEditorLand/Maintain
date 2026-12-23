@@ -58852,7 +58852,7 @@
 				"Element/Maintain/Test",
 				"Element/Maintain/Cargo.toml"
 			],
-			"Affects": ["TSrc.Validate", "Codegen.Table"]
+			"Affects": ["tsrs.Validate", "Codegen.Table"]
 		},
 		{
 			"Task": "task-249",
@@ -59079,9 +59079,9 @@
 			"Path": "Element/Maintain/Configuration/Source/Codegen/Reverse.rs",
 			"Rows": 688,
 			"DerivedFrom": ["Derive::Reverse rows"],
-			"Candidate": "TSrc render path (task-241)",
+			"Candidate": "tsrs render path (task-241)",
 			"Owner": "tsrc-reverse-maincontext",
-			"Status": "Completed (task-241); splice replaced by TSrc pipeline; ReverseRoutes 688 rows preserved"
+			"Status": "Completed (task-241); splice replaced by tsrs pipeline; ReverseRoutes 688 rows preserved"
 		}
 	],
 	"Verification": {
@@ -59148,7 +59148,7 @@
 		},
 		{
 			"Task": "task-241",
-			"Note": "ReverseRoutes/MainContext TSrc conversion; 688 rows, 89 shapes/565 methods preserved."
+			"Note": "ReverseRoutes/MainContext tsrs conversion; 688 rows, 89 shapes/565 methods preserved."
 		},
 		{
 			"Task": "task-243",

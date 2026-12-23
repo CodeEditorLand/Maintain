@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<LandRoot>, <Request>) -> Type<Artefact>`: read the rows, apply the
-//!   aliases, render the `default` table through `Codegen::Table::Render` (TSrc
-//!   `Model::Value` through the `Machine`) and validate with
+//!   aliases, render the `default` table through `Codegen::Table::Render`
+//!   (TypeScript `Model::Value` through the `Machine`) and validate with
 //!   `Codegen::Table::Validate`.
 //! - `MUST` sort the pairs by wire name, then variant, so the mirror is
 //!   independent of declaration order (mechanism: `sort_by`).

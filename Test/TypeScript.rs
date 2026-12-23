@@ -1,10 +1,10 @@
-//! # LibraryMaintain::Test::TypeScript: the TSrc machine and the generation effect
+//! # LibraryMaintain::Test::TypeScript: the TypeScript machine and the generation effect
 //!
 //! ## Contract
 //!
-//! - `Replaces_Only_The_Generated_Initialiser`: the TSrc machine replaces one
-//!   declaration initialiser through OXC and leaves the header and every other
-//!   declaration byte-identical.
+//! - `Replaces_Only_The_Generated_Initialiser`: the TypeScript machine replaces
+//!   one declaration initialiser through OXC and leaves the header and every
+//!   other declaration byte-identical.
 //! - `Refuses_A_Symbol_Collision`: a patch whose name is already an interface
 //!   is refused by `Model::Source::Check`.
 //! - `Refuses_A_Schema_Collision`: an array whose object elements disagree on
@@ -12,7 +12,8 @@
 //! - `Refuses_A_Transition_Out_Of_Order`: `Render` before `Validate` is
 //!   refused.
 //! - `Table_Render_Parse_Render_Is_Byte_Equal`: `Codegen::Table::Render`
-//!   renders through TSrc and re-rendering the produced text is byte-equal.
+//!   renders through the TypeScript machine and re-rendering the produced text
+//!   is byte-equal.
 //! - `AsConst_Satisfies_Model_Round_Trips`: an `as const satisfies` array
 //!   round-trips through OXC, including a `readonly T[]` type tail.
 //! - `Default_Export_Is_Patchable`: the `export default` declaration named
@@ -36,7 +37,7 @@
 //! - The effect test validates the pure value only; the interpreter is covered
 //!   by `Test/GenerationEffect.rs`.
 //!
-//! Because: the TSrc state machine and the Store generation rows are the
+//! Because: the TypeScript state machine and the Store generation rows are the
 //! generic layer every TypeScript emitter migrates onto.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -77,7 +78,7 @@ fn Replaces_Only_The_Generated_Initialiser() {
 		[("RouteFacts".to_string(), Value::Array(vec![Row("Key", "$a")]))];
 
 	let Output = Machine::Run(Source, &Patches)
-		.expect("the section renders through the TSrc machine");
+		.expect("the section renders through the TypeScript machine");
 
 	assert!(Output.contains("// header"), "the header survives");
 
@@ -189,7 +190,7 @@ fn Table_Render_Parse_Render_Is_Byte_Equal() {
 		&Rows,
 		"Readonly<Record<string, string>>",
 	)
-	.expect("the table renders through TSrc");
+	.expect("the table renders through the TypeScript machine");
 
 	assert!(
 		First.contains("export default {"),

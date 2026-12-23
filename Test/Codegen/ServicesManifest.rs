@@ -14,14 +14,15 @@
 //! - `Codegen_DryRun_Unchanged`: `Codegen::Services::Fn(root, true)` reports no
 //!   change, so the committed `Services.d.ts` equals the generator output.
 //! - `Render_Produces_Module`: `Codegen::Services::Render` produces the
-//!   service-bag interfaces and the global `declare var` through the TSrc OXC
-//!   codegen path. `Codegen_DryRun_Unchanged` is the check-time gate that
-//!   compares the committed `Services.d.ts` against that renderer output; the
-//!   OXC formatting reconciliation is a `Maintain Codegen Services`
+//!   service-bag interfaces and the global `declare var` through the OXC
+//!   TypeScript codegen path. `Codegen_DryRun_Unchanged` is the check-time gate
+//!   that compares the committed `Services.d.ts` against that renderer output;
+//!   the OXC formatting reconciliation is a `Maintain Codegen Services`
 //!   regeneration follow-up.
-//! - `TSrc_Module_Renders_Typed_Declarations`: the TSrc `Module`/`Declare`
-//!   renderer emits a typed type alias, documented interface and `declare var`
-//!   exactly, and `Machine::Run` round-trips an inline object/array row.
+//! - `TypeScript_Module_Renders_Typed_Declarations`: the TypeScript
+//!   `Module`/`Declare` renderer emits a typed type alias, documented interface
+//!   and `declare var` exactly, and `Machine::Run` round-trips an inline
+//!   object/array row.
 //! - `MUST` fail on any missing, extra, duplicate or unresolved row (mechanism:
 //!   equality assertions and `expect`).
 //!
@@ -168,7 +169,7 @@ fn Codegen_DryRun_Unchanged() {
 	);
 }
 
-/// The TSrc OXC renderer produces the service-bag declarations.
+/// The OXC TypeScript renderer produces the service-bag declarations.
 #[test]
 fn Render_Produces_Module() {
 	let (_Root, Manifest) = Load();
@@ -188,10 +189,10 @@ fn Render_Produces_Module() {
 	);
 }
 
-/// The TSrc module renderer emits every generated declaration class and the
-/// inline row layouts round-trip through the machine.
+/// The TypeScript module renderer emits every generated declaration class and
+/// the inline row layouts round-trip through the machine.
 #[test]
-fn TSrc_Module_Renders_Typed_Declarations() {
+fn TypeScript_Module_Renders_Typed_Declarations() {
 	use Syntactic::TypeScript::{
 		Machine,
 		Model::{Kind, Module, Patch, Section, Value},

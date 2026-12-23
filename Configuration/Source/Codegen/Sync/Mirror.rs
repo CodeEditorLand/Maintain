@@ -8,7 +8,7 @@
 //!   empty-table label), `Tag` (the validator label) and `Tail` (the
 //!   `satisfies` type).
 //! - Declares the leaves: `Rows` (read one macro table), `Fn` (render one macro
-//!   table as a mirror through TSrc `Codegen::Table::Render`) and `Name` (one
+//!   table as a mirror through `Codegen::Table::Render`) and `Name` (one
 //!   variant's TS spelling).
 //! - `MUST` sort the pairs by wire name, then variant, so the mirror is
 //!   independent of declaration order (mechanism: `Fn::Fn`).

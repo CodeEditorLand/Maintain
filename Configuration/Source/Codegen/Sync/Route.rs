@@ -10,7 +10,7 @@
 //!   tier rows by prefix and the swallow rows by channel, so the mirror is
 //!   independent of declaration order (mechanism: `sort_by`).
 //! - `MUST` render through the sibling `ChannelRouteMap.ts` skeleton and the
-//!   TSrc `Syntactic::TypeScript::Machine`: the alias and tier declarations are
+//!   `Syntactic::TypeScript::Machine`: the alias and tier declarations are
 //!   `Model::Value::Object_Spaced`, the predicate list and swallow rows are
 //!   `Model::Value::Array_Inline` of `InlineArray`, and all four are patched at
 //!   their OXC spans (mechanism: one `Machine::Run` call).

@@ -12,9 +12,9 @@
 //! - `MUST` resolve every wire from the `DefineSkyEvents` table through
 //!   `Derive::Channel::Extract::Fn`, never from a literal or a regex over the
 //!   file text (mechanism: the `Mirror::Rows::Fn` call).
-//! - `MUST` render through the sibling `ChannelEvent.ts` skeleton and the TSrc
-//!   `Syntactic::TypeScript::Machine`: the nested `ChannelEventRows` object is
-//!   composed as a `Model::Value::Object` and patched at its OXC span
+//! - `MUST` render through the sibling `ChannelEvent.ts` skeleton and the
+//!   TypeScript `Syntactic::TypeScript::Machine`: the nested `ChannelEventRows`
+//!   object is composed as a `Model::Value::Object` and patched at its OXC span
 //!   (mechanism: one `Machine::Run` call).
 //! - `MUST` refuse a binding whose SkyEvent variant, channel name or emitted
 //!   wire is unknown, naming the binding (mechanism: the three checks in

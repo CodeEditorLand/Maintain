@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: render the tier mirror
-//!   from the one `Capabilities` table through the TSrc machine over the
+//!   from the one `Capabilities` table through the TypeScript machine over the
 //!   authored `Tier.ts` skeleton, write it when its bytes differ and `DryRun`
 //!   is false, and return whether it changed.
 //! - `MUST` refuse a capability whose default is not one of its values before
@@ -34,7 +34,7 @@ use super::Emit;
 /// The provenance producer stamped on every mirror this generator writes.
 const Producer:&str = "Maintain Codegen Tier";
 
-/// The authored `Tier.ts` skeleton the TSrc machine splits into its head,
+/// The authored `Tier.ts` skeleton the TypeScript machine splits into its head,
 /// resolution code and tail.
 const Skeleton:&str = include_str!("Tier.ts");
 

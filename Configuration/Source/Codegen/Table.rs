@@ -4,12 +4,12 @@
 //!
 //! - `Render(Source:&str, Rows:&[(String, String)], Tail:&str) ->
 //!   Type<String>`: read the sibling `Table.ts` skeleton, compose the rows as a
-//!   TSrc `Model::Value::Object_Spaced` wrapped in `AsConst`/`Satisfies`, and
-//!   run the `Syntactic::TypeScript::Machine` `Read -> Compose -> Validate ->
-//!   Render -> Diff` pass over the `export default` declaration named
+//!   TypeScript `Model::Value::Object_Spaced` wrapped in `AsConst`/`Satisfies`,
+//!   and run the `Syntactic::TypeScript::Machine` `Read -> Compose -> Validate
+//!   -> Render -> Diff` pass over the `export default` declaration named
 //!   `default`.
 //! - `Validate(Label:&str, Text:&str) -> Type<String>`: read the emitted
-//!   TypeScript through the TSrc machine (OXC parse plus declaration
+//!   TypeScript through the TypeScript machine (OXC parse plus declaration
 //!   collisions), then type-check it through `TypeCheck::Gate` (the shared
 //!   in-process tsrs session with an in-memory overlay and `--noEmit`) and
 //!   return the original text unchanged when both pass.
@@ -29,8 +29,8 @@
 //! - Does not check `DryRun` or skip a write; the caller owns the dry-run
 //!   decision before calling `Write`.
 //! - Does not validate row names or values; it renders what it is given.
-//! - `Render` parses, round-trips and type-checks through the TSrc machine;
-//!   generators still call `Validate`/`Validate_At` before writing.
+//! - `Render` parses, round-trips and type-checks through the TypeScript
+//!   machine; generators still call `Validate`/`Validate_At` before writing.
 //!
 //! Because: `SkyEvent.ts`, `Channel.ts` and the Sky channel mirror share one
 //! shape, so one template keeps the banner, spacing and tail constraint in
@@ -54,7 +54,7 @@ const Template:&str =
 ///
 /// # Errors
 ///
-/// Returns `Enum::Manifest` when the TSrc machine refuses the skeleton, a
+/// Returns `Enum::Manifest` when the TypeScript machine refuses the skeleton, a
 /// collision, the rendered value or the type tail.
 pub fn Render(
 	Source:&str,
@@ -86,8 +86,8 @@ pub fn Render(
 		.map_err(|Each| Enum::Manifest(format!("Table: {Each}")))
 }
 
-/// Parse and type-check emitted TypeScript through the TSrc machine and return
-/// the original text unchanged when both pass.
+/// Parse and type-check emitted TypeScript through the TypeScript machine and
+/// return the original text unchanged when both pass.
 ///
 /// # Errors
 ///

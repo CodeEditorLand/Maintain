@@ -344,3 +344,11 @@ path = "Test/Codegen/TransportManifest.rs"
 [[test]]
 name = "GenerationEffect"
 path = "Test/GenerationEffect.rs"
+
+[[test]]
+name = "DTOGenerator"
+path = "Test/Codegen/DTOGenerator.rs"
+
+[[test]]
+name = "DTOParity"
+path = "Test/Codegen/DTOParity.rs"

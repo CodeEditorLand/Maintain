@@ -11,7 +11,7 @@
 //!   over the file text (mechanism: the one extract call).
 //! - `MUST` refuse an empty table naming the source path (mechanism: empty
 //!   check mapped to `Enum::Manifest`).
-//! - `MUST` render through the sibling `Defines.ts` skeleton and the TSrc
+//! - `MUST` render through the sibling `Defines.ts` skeleton and the TypeScript
 //!   `Syntactic::TypeScript::Machine`: the `DefineTable` rows are composed as a
 //!   `Model::Value::Array` of objects and patched at its OXC span (mechanism:
 //!   one `Machine::Run` call).

@@ -55,7 +55,7 @@
 				"Target/release/product.json",
 				"Target/debug/product.json"
 			],
-			"Renderer": "TSrc",
+			"Renderer": "tsrs",
 			"Effect": "Emit the typed identity module and fan product.json copies into the runtime targets",
 			"Gate": "CodegenCheck"
 		},
@@ -84,7 +84,7 @@
 				"Element/Mountain/Configuration/Source/IPC/Generated/DiscardVocabulary.json",
 				"Element/Wind/Source/IPC/ChannelStubMap.ts"
 			],
-			"Renderer": "TSrc",
+			"Renderer": "tsrs",
 			"Effect": "Render and write the nine IPC and registry mirrors when their bytes differ",
 			"Gate": "CodegenCheck"
 		},
@@ -103,7 +103,7 @@
 				"Target/Knowledge/Plan/IPCStat.ts",
 				"Element/Wind/Source/Service/Generated/IPCStat.ts"
 			],
-			"Renderer": "TSrc",
+			"Renderer": "tsrs",
 			"Effect": "Record the IPC operation plan and write its TypeScript projection and export receipt",
 			"Gate": "CodegenCheck"
 		},
@@ -116,7 +116,7 @@
 			"Model": "Codegen::Tier::Capability rows (name, allowed values, default)",
 			"Inputs": ["Element/Maintain/Configuration/Source/Codegen/Tier.ts"],
 			"Outputs": ["Element/Wind/Source/Utility/Tier.ts"],
-			"Renderer": "TSrc",
+			"Renderer": "tsrs",
 			"Effect": "Emit the Wind tier mirror from the capability table",
 			"Gate": "CodegenCheck"
 		},
@@ -132,7 +132,7 @@
 				"Common::Route::Swallow"
 			],
 			"Outputs": ["Element/Wind/Source/Generated/SwallowRules.ts"],
-			"Renderer": "TSrc",
+			"Renderer": "tsrs",
 			"Effect": "Emit the Wind SwallowMap rule table",
 			"Gate": "CodegenCheck"
 		},
@@ -151,7 +151,7 @@
 				"Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
 				"Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts#RouteFacts"
 			],
-			"Renderer": "TSrc",
+			"Renderer": "tsrs",
 			"Effect": "Render the reverse route manifest and splice the generated RouteFacts section into the authored policy",
 			"Gate": "CodegenCheck"
 		},
@@ -168,7 +168,7 @@
 				"Element/Rest/Generated/Fact/schemas.json"
 			],
 			"Outputs": ["Element/Sky/Source/Function/Sky/Bridge/Services.d.ts"],
-			"Renderer": "TSrc",
+			"Renderer": "tsrs",
 			"Effect": "Render the Sky bridge service-bag declarations from the manifest and facts",
 			"Gate": "CodegenCheck"
 		},
@@ -204,7 +204,7 @@
 				"Element/Mountain/Configuration/Generated/Transport/Manifest.rs",
 				"Element/Wind/Source/Transport/Generated/Manifest.ts"
 			],
-			"Renderer": "TSrc",
+			"Renderer": "tsrs",
 			"Effect": "Render the Rust and TypeScript transport manifest tables from the derived rows when their bytes differ",
 			"Gate": "CodegenCheck"
 		},
@@ -517,7 +517,7 @@
 				"Element/Cocoon/Configuration/Generated/MainContext.ts",
 				"Element/Cocoon/Configuration/Generated/.Water_Emit.json"
 			],
-			"Renderer": "Template",
+			"Renderer": "tsrs",
 			"Effect": "Write the Cocoon MainContext protocol table",
 			"Gate": "WaterEmitCheck"
 		},
@@ -557,7 +557,7 @@
 				"Element/Water/Target/Protocol.json"
 			],
 			"Outputs": ["Element/Wind/Configuration/Generated"],
-			"Renderer": "Template",
+			"Renderer": "tsrs",
 			"Effect": "Write per-Element typed surface tables when an Element is declared (Elements() is empty at HEAD)",
 			"Gate": "WaterEmitCheck"
 		},
@@ -622,23 +622,25 @@
 			"Gate": "ExchangeTest"
 		},
 		{
-			"ID": "Common.DTO",
-			"Owner": "Common",
-			"Producer": "Common DTO",
-			"Source": "Element/Common/Configuration/DTO.json",
-			"Status": "Registered",
-			"Model": "Common::DTO::Manifest plus the Mountain DTO classification manifest (planned generator)",
+			"ID": "Maintain.Codegen.DTO",
+			"Owner": "Maintain",
+			"Producer": "Maintain Codegen DTO",
+			"Source": "Element/Maintain/Configuration/Source/Codegen/DTO.rs",
+			"Status": "Migrated",
+			"Model": "Derive::DTO::Project over Element/Common/Configuration/DTO.json and Element/Mountain/Configuration/DTO.json",
 			"Inputs": [
 				"Element/Common/Configuration/DTO.json",
-				"Element/Mountain/Configuration/DTO.json"
+				"Element/Common/Configuration/Source",
+				"Element/Mountain/Configuration/DTO.json",
+				"Element/Mountain/Configuration/Source"
 			],
 			"Outputs": [
-				"Element/Common/Configuration/Generated/DTO.ts",
-				"Element/Mountain/Configuration/Generated/Rest/DTO.rs"
+				"Element/Sky/Source/Generated/DTO",
+				"Element/Mountain/Configuration/Generated/DTO"
 			],
-			"Renderer": "TSrc",
-			"Effect": "Planned: emit typed DTO declarations for Sky and Mountain from the Common family manifest",
-			"Gate": "Planned"
+			"Renderer": "tsrs",
+			"Effect": "Emit the Sky TypeScript DTO declarations and Mountain Rust DTO aliases when their bytes differ",
+			"Gate": "DTOParity"
 		}
 	],
 	"Findings": [
@@ -669,6 +671,7 @@
 	"SpliceAllow": [
 		"Element/Maintain/Configuration/Source/Derive/Implementation.rs",
 		"Element/Water/Emit/Source/Summary.rs",
-		"Element/Exchange/Configuration/Source/Catalog.rs"
+		"Element/Exchange/Configuration/Source/Catalog.rs",
+		"Element/Maintain/Configuration/Source/Codegen/DTO.rs"
 	]
 }

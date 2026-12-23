@@ -23,9 +23,9 @@
 //! - `MUST` every channel name come from parsed syntax or the event table,
 //!   never from a regex over the file text (mechanism: the extract calls and
 //!   `RequestEmits`'s `syn` parse).
-//! - `MUST` render through the sibling `SkyChannels.ts` skeleton and the TSrc
-//!   `Syntactic::TypeScript::Machine`: the `SkyChannels` rows are composed as a
-//!   `Model::Value::Array` wrapped in `AsConst`, the count as a
+//! - `MUST` render through the sibling `SkyChannels.ts` skeleton and the
+//!   TypeScript `Syntactic::TypeScript::Machine`: the `SkyChannels` rows are
+//!   composed as a `Model::Value::Array` wrapped in `AsConst`, the count as a
 //!   `Model::Value::Number`, and both are patched at their OXC spans
 //!   (mechanism: one `Machine::Run` call). `SkyChannelName` derives from the
 //!   rendered rows (`(typeof SkyChannels)[number]["Name"]`) instead of a second

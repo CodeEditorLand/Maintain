@@ -8,8 +8,8 @@
 //! - `MUST` sort the rows by `Channel` so the mirror is independent of
 //!   declaration order (mechanism: `sort_by`).
 //! - `MUST` render through the sibling `ChannelStubMap.ts` skeleton and the
-//!   TSrc `Syntactic::TypeScript::Machine`: the `StubRows` rows are composed as
-//!   a `Model::Value::Array` of objects and patched at its OXC span (mechanism:
+//!   `Syntactic::TypeScript::Machine`: the `StubRows` rows are composed as a
+//!   `Model::Value::Array` of objects and patched at its OXC span (mechanism:
 //!   one `Machine::Run` call).
 //! - `MUST` derive the rows from the syntax-aware extractor, never from a regex
 //!   over the file text (mechanism: the one extract call).
@@ -21,8 +21,8 @@
 //! ## Limits
 //!
 //! - Does not validate that a row's `Methods` text is a JSON object; it is
-//!   carried as a TSrc `Value::Raw` expression and the consumer hydrator owns
-//!   the sentinel semantics.
+//!   carried as a TypeScript `Value::Raw` expression and the consumer hydrator
+//!   owns the sentinel semantics.
 //! - Does not validate the TypeScript beyond `Codegen::Table::Validate`.
 //!
 //! Because: the stub table is one authored constant, so the build can render

@@ -27,7 +27,7 @@
 //!   (`Wire::AsStr`, `Plane::AsStr`, `PriorityName`) rather than a second enum
 //!   table (mechanism: direct type use).
 //! - `MUST NOT` print or splice TypeScript by hand: every generated value is a
-//!   typed `Model::Value` rendered by the TSrc machine (mechanism:
+//!   typed `Model::Value` rendered by the TypeScript machine (mechanism:
 //!   `Machine::Run`).
 //! - `MUST NOT` write in a dry run (mechanism: `if DryRun` early return).
 //! - Refuses a derivation, validation, rendering or write failure as
@@ -69,8 +69,8 @@ const TsTarget:&str = "Element/Wind/Source/Transport/Generated/Manifest.ts";
 const _Template_Source:&str = include_str!("Transport.ts");
 
 /// Compiled `Transport.ts` skeleton (Rest, build time): the authored types and
-/// the empty `ENTRIES`/`CHANNELS`/`CLASSIFIED` declarations the TSrc machine
-/// patches.
+/// the empty `ENTRIES`/`CHANNELS`/`CLASSIFIED` declarations the TypeScript
+/// machine patches.
 const Template:&str =
 	Compile::Template!("Configuration/Source/Codegen/Transport.ts");
 
@@ -569,7 +569,8 @@ pub fn RenderRust(Model:&Project::Model) -> String {
 	Out
 }
 
-/// Render the generated TypeScript manifest module through the TSrc machine.
+/// Render the generated TypeScript manifest module through the TypeScript
+/// machine.
 ///
 /// # Errors
 ///

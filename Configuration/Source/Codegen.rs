@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares the codegen children `All`, `Contract`,
+//! - `Schema index`: declares the codegen children `All`, `Contract`, `DTO`,
 //!   `Eliminated`, `Emit`, `Identity`, `SwallowRules`, `Product`, `Reconcile`,
 //!   `Run`, `Services`, `Show`, `Sync`, `Table`, `Tier`, `Transport`, `Reverse`
 //!   and `Verb`; owns no definition.
@@ -19,6 +19,8 @@
 pub mod All;
 
 pub mod Contract;
+
+pub mod DTO;
 
 pub mod Eliminated;
 
