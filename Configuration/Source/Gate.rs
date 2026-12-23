@@ -7,8 +7,10 @@
 //!   success sets `Detail` to `"ok"` and failure copies the error text.
 //! - `Fn() -> Vec<Outcome>`: run every shared-model gate and return one named
 //!   outcome per check; `CatalogueCount` requires 48 addresses. The final gates
-//!   are `CodegenCheck` (R19), `FixtureEnvironment` (the store fixture's
-//!   determinism, provenance, digests, poison table and test-fixture
+//!   are `CodegenCheck` (R19), `Services_Parity` (the authored Services
+//!   manifest and committed `Services.d.ts` agree, every fact row resolves and
+//!   every `FactMember` exists upstream), `FixtureEnvironment` (the store
+//!   fixture's determinism, provenance, digests, poison table and test-fixture
 //!   exclusion), `WaterSelfcheck` (R19/R17: Water is the canonical inference
 //!   owner and its Selfcheck must pass) and `MountainSourceGeneratedCheck` (the
 //!   store-derived `Configuration/Generated/Rest` tree equals a fresh emit from
@@ -19,6 +21,15 @@
 //!   `Build::Mountain::EffectClaims::Fn`, and `TrackModelCheck` compares the
 //!   committed `Configuration/Generated/Rest/TrackModel.rs` with a fresh
 //!   `Lower::Track::Emit::Fn` derivation carrying its `TrackModel.md` header.
+//!   The generation checks are `GenerationRegistryCheck` (every discovered
+//!   generator appears once in `Model/Generation.json` with an existing
+//!   `Source`, no stale rows, one producer per output and owner roots spelled
+//!   through `Common::Surface::Path`), `GenerationCollisionCheck` (one producer
+//!   per output path/section, with the report-mode findings validated),
+//!   `GenerationSpliceCheck` (`format!`/`push_str`/`replace`/`find` splice scan,
+//!   allowlisted for legacy sources in report mode) and
+//!   `GenerationProvenanceCheck` (generated `.rs`/`.ts`/`.md` outputs carry the
+//!   producer banner).
 //! - `MUST` fail a source-derived gate when the fact cannot be derived instead
 //!   of reusing committed bytes (mechanism: `Result`).
 //! - `Shell::Fn(<LandRoot>) -> Vec<Outcome>`: check the explicit shell
@@ -40,6 +51,11 @@
 //! instead of prose.
 
 use Compositional::Graph::Connective as Graph_Type;
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::{Path, PathBuf};
+
+use serde::Deserialize;
 
 use crate::Assembly;
 
@@ -150,6 +166,8 @@ pub fn Fn() -> Vec<Outcome> {
 
 	Out.push(Outcome::New("CodegenCheck", Codegen_Check()));
 
+	Out.push(Outcome::New("Services_Parity", Services_Parity()));
+
 	Out.push(Outcome::New("FixtureEnvironment", Fixture_Environment()));
 
 	Out.push(Outcome::New("WaterSelfcheck", Water_Check()));
@@ -167,6 +185,26 @@ pub fn Fn() -> Vec<Outcome> {
 	));
 
 	Out.push(Outcome::New("TrackModelCheck", Track_Model_Check()));
+
+	Out.push(Outcome::New(
+		"GenerationRegistryCheck",
+		Generation_Registry_Check(),
+	));
+
+	Out.push(Outcome::New(
+		"GenerationCollisionCheck",
+		Generation_Collision_Check(),
+	));
+
+	Out.push(Outcome::New(
+		"GenerationSpliceCheck",
+		Generation_Splice_Check(),
+	));
+
+	Out.push(Outcome::New(
+		"GenerationProvenanceCheck",
+		Generation_Provenance_Check(),
+	));
 
 	Out
 }
@@ -757,6 +795,129 @@ fn Codegen_Check() -> Result<(), String> {
 	}
 }
 
+/// The authored Services manifest and the committed `Services.d.ts` agree:
+/// every interface and `CelServicesProbe` bag key has exactly one manifest row
+/// and vice versa, every fact reference resolves by ID, module, line and
+/// `SourceSha256`, every `FactMember` exists in its upstream schema, and no
+/// interface or bag key repeats.
+pub fn Services_Parity() -> Result<(), String> {
+	let LandRoot =
+		crate::Runtime::Root::Fn().map_err(|Each| Each.to_string())?;
+
+	let Manifest = crate::Codegen::Services::Read(&LandRoot)
+		.map_err(|Each| Each.to_string())?;
+
+	let (Services, Schemas) = crate::Codegen::Services::Facts(&LandRoot)
+		.map_err(|Each| Each.to_string())?;
+
+	crate::Codegen::Services::Validate(&Manifest, &Services, &Schemas)?;
+
+	let Text = std::fs::read_to_string(LandRoot.join(&Manifest.Source))
+		.map_err(|Each| {
+			format!("services parity {}: {Each}", Manifest.Source)
+		})?;
+
+	let Declared = crate::Codegen::Services::Interfaces(&Text);
+
+	let Keys = crate::Codegen::Services::Bag_Keys(&Text);
+
+	let mut Manifest_Names:std::collections::BTreeMap<&str, usize> =
+		std::collections::BTreeMap::new();
+
+	for Row in &Manifest.Interfaces {
+		*Manifest_Names.entry(Row.Name.as_str()).or_default() += 1;
+	}
+
+	let mut File_Names:std::collections::BTreeMap<&str, usize> =
+		std::collections::BTreeMap::new();
+
+	for Name in &Declared {
+		*File_Names.entry(Name.as_str()).or_default() += 1;
+	}
+
+	for (Name, Count) in &Manifest_Names {
+		if *Count != 1 {
+			return Err(format!(
+				"manifest lists interface {Name} {Count} times"
+			));
+		}
+	}
+
+	for (Name, Count) in &File_Names {
+		if *Count != 1 {
+			return Err(format!(
+				"Services.d.ts declares interface {Name} {Count} times"
+			));
+		}
+
+		if Manifest_Names.get(*Name).copied() != Some(1) {
+			return Err(format!(
+				"Services.d.ts interface {Name} has no manifest row"
+			));
+		}
+	}
+
+	for (Name, _) in &Manifest_Names {
+		if !File_Names.contains_key(*Name) {
+			return Err(format!(
+				"manifest interface {Name} is absent from Services.d.ts"
+			));
+		}
+	}
+
+	let Bag = Manifest
+		.Interfaces
+		.iter()
+		.find(|Each| Each.Kind == "Bag")
+		.ok_or_else(|| String::from("manifest has no bag row"))?;
+
+	let mut Bag_Manifest:std::collections::BTreeMap<&str, usize> =
+		std::collections::BTreeMap::new();
+
+	for Key in &Bag.BagKeys {
+		*Bag_Manifest.entry(Key.Name.as_str()).or_default() += 1;
+	}
+
+	let mut Bag_File:std::collections::BTreeMap<&str, usize> =
+		std::collections::BTreeMap::new();
+
+	for Key in &Keys {
+		*Bag_File.entry(Key.as_str()).or_default() += 1;
+	}
+
+	for (Name, Count) in &Bag_Manifest {
+		if *Count != 1 {
+			return Err(format!(
+				"manifest lists bag key {Name} {Count} times"
+			));
+		}
+	}
+
+	for (Name, Count) in &Bag_File {
+		if *Count != 1 {
+			return Err(format!(
+				"Services.d.ts declares bag key {Name} {Count} times"
+			));
+		}
+
+		if Bag_Manifest.get(*Name).copied() != Some(1) {
+			return Err(format!(
+				"Services.d.ts bag key {Name} has no manifest row"
+			));
+		}
+	}
+
+	for (Name, _) in &Bag_Manifest {
+		if !Bag_File.contains_key(*Name) {
+			return Err(format!(
+				"manifest bag key {Name} is absent from Services.d.ts"
+			));
+		}
+	}
+
+	Ok(())
+}
+
 /// The store fixture's environment: determinism, provenance, digests, poison
 /// detection and the test-fixture exclusion.
 fn Fixture_Environment() -> Result<(), String> {
@@ -1197,4 +1358,823 @@ fn Connective_Fold() -> Result<(), String> {
 			Err(String::from("folded graph digest does not match its text"))
 		},
 	}
+}
+
+// ===========================================================================
+// Generation registry: one ledger row per emitter, report-mode checks.
+// ===========================================================================
+
+/// One owner row in `Element/Maintain/Model/Generation.json`.
+#[derive(Debug, Clone, Deserialize)]
+pub struct Generation_Owner {
+	/// Owner name (`Maintain`, `Water`, `Exchange`, `Common`).
+	pub Name:String,
+
+	/// Owner root relative to the Land root (`Element/<Name>`).
+	pub Root:String,
+
+	/// Capabilities the owner provides.
+	pub Provides:Vec<String>,
+}
+
+/// One generator row in `Element/Maintain/Model/Generation.json`.
+#[derive(Debug, Clone, Deserialize)]
+pub struct Generation_Row {
+	/// Stable generator id (`<Owner>.<Surface>.<Name>`).
+	pub ID:String,
+
+	/// Owning owner name.
+	pub Owner:String,
+
+	/// Provenance producer stamped on the generated output.
+	pub Producer:String,
+
+	/// Generator source relative to the Land root.
+	pub Source:String,
+
+	/// Migration status: `Registered`, `Migrated`, `Legacy` or `Retired`.
+	pub Status:String,
+
+	/// The typed model the generator consumes.
+	pub Model:String,
+
+	/// The generator inputs.
+	pub Inputs:Vec<String>,
+
+	/// The generated outputs: a path or a `path#Section` slice.
+	pub Outputs:Vec<String>,
+
+	/// Renderer kind: `TSrc`, `Template`, `Quote`, `Serde`, `Json` or `Raw`.
+	pub Renderer:String,
+
+	/// The generator's write effect.
+	pub Effect:String,
+
+	/// The gate that checks this generator's output.
+	pub Gate:String,
+}
+
+/// One report-mode overlap finding in the generation ledger.
+#[derive(Debug, Clone, Deserialize)]
+pub struct Generation_Finding {
+	/// Stable finding id.
+	pub ID:String,
+
+	/// Finding mode; only `Report` is accepted at this step.
+	pub Mode:String,
+
+	/// The finding detail.
+	pub Detail:String,
+
+	/// The generator ids that write the overlapping trees.
+	pub Writers:Vec<String>,
+}
+
+/// The generation ledger document.
+#[derive(Debug, Clone, Deserialize)]
+pub struct Generation_Ledger {
+	/// Ledger schema (`Land.Generation/1`).
+	pub Schema:String,
+
+	/// The owner rows.
+	pub Owners:Vec<Generation_Owner>,
+
+	/// The generator rows.
+	pub Generators:Vec<Generation_Row>,
+
+	/// Report-mode overlap findings.
+	#[serde(default)]
+	pub Findings:Vec<Generation_Finding>,
+
+	/// Output paths whose duplicate producer is allowlisted in report mode.
+	#[serde(default)]
+	pub Overlaps:Vec<String>,
+
+	/// Legacy sources whose splice calls are allowlisted in report mode.
+	#[serde(default)]
+	pub SpliceAllow:Vec<String>,
+}
+
+/// One discovered generator: the id, producer and source the tree declares.
+struct Generation_Discovered {
+	/// Stable generator id.
+	ID:String,
+
+	/// Provenance producer.
+	Producer:String,
+
+	/// Generator source relative to the Land root.
+	Source:String,
+}
+
+/// Read and parse the generation ledger below `LandRoot`.
+fn Generation_Read(LandRoot:&Path) -> Result<Generation_Ledger, String> {
+	let At = LandRoot.join("Element/Maintain/Model/Generation.json");
+
+	let Text = std::fs::read_to_string(&At)
+		.map_err(|Each| format!("generation ledger {}: {Each}", At.display()))?;
+
+	serde_json::from_str(&Text)
+		.map_err(|Each| format!("generation ledger {}: {Each}", At.display()))
+}
+
+/// Resolve the Land root for one generation check.
+fn Generation_Root() -> Result<PathBuf, String> {
+	crate::Runtime::Root::Fn().map_err(|Each| Each.to_string())
+}
+
+/// The generation registry check: every discovered generator appears once with
+/// an existing source, no stale row, one producer per output and owner roots
+/// spelled through `Common::Surface::Path`.
+fn Generation_Registry_Check() -> Result<(), String> {
+	Generation_Registry_Check_At(&Generation_Root()?)
+}
+
+/// The generation collision check: one producer per output path or section;
+/// report-mode findings are validated but do not fail the check.
+fn Generation_Collision_Check() -> Result<(), String> {
+	Generation_Collision_Check_At(&Generation_Root()?)
+}
+
+/// The generation splice check: manual code-text splicing is allowlisted for
+/// legacy sources in report mode and refused for every other source.
+fn Generation_Splice_Check() -> Result<(), String> {
+	Generation_Splice_Check_At(&Generation_Root()?)
+}
+
+/// The generation provenance check: generated `.rs`/`.ts`/`.md` outputs carry
+/// the producer banner.
+fn Generation_Provenance_Check() -> Result<(), String> {
+	Generation_Provenance_Check_At(&Generation_Root()?)
+}
+
+/// Whether `Path` spells its `Configuration/` subtree through the
+/// `Common::Surface::Path` roots.
+fn Generation_Path_Spelling_Ok(Path:&str) -> bool {
+	let Roots = [
+		Common::Surface::Path::SourceRoot,
+		Common::Surface::Path::GeneratedRoot,
+		Common::Surface::Path::WaterGeneratedRoot,
+		Common::Surface::Path::WaterOverrideRoot,
+		Common::Surface::Path::RestGeneratedRoot,
+	];
+
+	let Some(At) = Path.find("Configuration/") else {
+		return true;
+	};
+
+	let Tail = &Path[At..];
+
+	Roots.iter().any(|Root| {
+		Tail == *Root
+			|| Tail
+				.strip_prefix(*Root)
+				.map(|Rest| Rest.starts_with('/'))
+				.unwrap_or(false)
+	})
+}
+
+/// Discover every generator the tree declares:
+/// `Codegen::All::Operations`, the `Build::Mountain` pipeline, the Water Emit
+/// module list and the Exchange custom dialect scan.
+fn Generation_Discover(LandRoot:&Path) -> Result<Vec<Generation_Discovered>, String> {
+	let mut Out:Vec<Generation_Discovered> = Vec::new();
+
+	// Maintain Codegen: the one `All::Operations` list the build and gate run.
+	for &(Name, _Operation) in crate::Codegen::All::Operations {
+		let Producer = match Name {
+			"Contract" => String::from("Maintain"),
+
+			_ => format!("Maintain Codegen {Name}"),
+		};
+
+		Out.push(Generation_Discovered {
+			ID:format!("Maintain.Codegen.{Name}"),
+			Producer,
+			Source:format!(
+				"Element/Maintain/Configuration/Source/Codegen/{Name}.rs"
+			),
+		});
+	}
+
+	// Maintain Build/Mountain: the emitter calls in the ordered pipeline.
+	let Pipeline =
+		LandRoot.join("Element/Maintain/Configuration/Source/Build/Mountain.rs");
+
+	let Text = std::fs::read_to_string(&Pipeline).map_err(|Each| {
+		format!("build mountain pipeline {}: {Each}", Pipeline.display())
+	})?;
+
+	let mut Seen_Mountain:BTreeSet<String> = BTreeSet::new();
+
+	for Line in Text.lines() {
+		let Trimmed = Line.trim();
+
+		if Trimmed.starts_with("//") {
+			continue;
+		}
+
+		let Some(At) = Trimmed.find('(') else {
+			continue;
+		};
+
+		let Name = Trimmed[..At].trim();
+
+		let Matched = Name.starts_with("Emit")
+			|| Name.starts_with("Settle")
+			|| Name.starts_with("Prewarm")
+			|| Name == "Configure_Tauri";
+
+		if !Matched {
+			continue;
+		}
+
+		// Directive-only emitters (`Emit_Route_Features`, `Emit_Tiers`,
+		// `Emit_Profile`, `Emit_Telemetry`) have no output file and no row.
+		if Name.contains('_') && Name != "Configure_Tauri" {
+			continue;
+		}
+
+		if !Name
+			.chars()
+			.all(|Each| Each.is_ascii_alphanumeric() || Each == '_')
+		{
+			continue;
+		}
+
+		let (ID, Source, Producer) = match Name {
+			"PrewarmEnvironment" => (
+				"Maintain.Build.Mountain.Environment",
+				"Element/Maintain/Configuration/Source/Build/Mountain/Environment.rs",
+				"Mountain Build",
+			),
+
+			"EmitEditorModel" => (
+				"Maintain.Build.Mountain.EditorModel",
+				"Element/Maintain/Configuration/Source/Build/Mountain/Model.rs",
+				"Mountain Build",
+			),
+
+			"EmitTrackModel" => (
+				"Maintain.Build.Mountain.TrackModel",
+				"Element/Maintain/Configuration/Source/Build/Mountain/Model.rs",
+				"Mountain Build",
+			),
+
+			"EmitCfgFlags" => (
+				"Maintain.Build.Mountain.Cfg",
+				"Element/Maintain/Configuration/Source/Build/Mountain/Cfg.rs",
+				"Mountain Build",
+			),
+
+			"EmitAgentDirectories" => (
+				"Maintain.Build.Mountain.Agent",
+				"Element/Maintain/Configuration/Source/Build/Mountain/Agent.rs",
+				"Mountain Build",
+			),
+
+			"EmitConstants" => (
+				"Maintain.Build.Mountain.Constants",
+				"Element/Maintain/Configuration/Source/Build/Mountain/Constants.rs",
+				"Mountain Build",
+			),
+
+			"EmitTauriConfig" => (
+				"Maintain.Build.Mountain.TauriConfig",
+				"Element/Maintain/Configuration/Source/Build/Mountain/TauriConfig.rs",
+				"Mountain Build",
+			),
+
+			"EmitLifecycle" => (
+				"Maintain.Build.Mountain.Lifecycle",
+				"Element/Maintain/Configuration/Source/Build/Mountain/Lifecycle.rs",
+				"Mountain Build",
+			),
+
+			"EmitEffectClaims" => (
+				"Maintain.Build.Mountain.EffectClaims",
+				"Element/Maintain/Configuration/Source/Build/Mountain/EffectClaims.rs",
+				"Mountain Build",
+			),
+
+			"SettleExpandedRegistries" => (
+				"Maintain.Build.Mountain.ExpandedRegistries",
+				"Element/Maintain/Configuration/Source/Build/Mountain/Registry.rs",
+				"Model from Knowledge.redb",
+			),
+
+			"EmitRouteRegistration" => (
+				"Maintain.Build.Mountain.RouteRegistration",
+				"Element/Maintain/Configuration/Source/Build/Mountain/Registry.rs",
+				"Model from Knowledge.redb",
+			),
+
+			"SettleRegistries" => (
+				"Maintain.Build.Mountain.Registries",
+				"Element/Maintain/Configuration/Source/Build/Mountain/Registry.rs",
+				"Model from Knowledge.redb",
+			),
+
+			"Configure_Tauri" => (
+				"Maintain.Build.Mountain.Tauri",
+				"Element/Maintain/Configuration/Source/Build/Mountain/Tauri.rs",
+				"Mountain Build",
+			),
+
+			Other => {
+				return Err(format!(
+					"build mountain emitter `{Other}` is not in the generation \
+					 registry"
+				));
+			},
+		};
+
+		if !Seen_Mountain.insert(ID.to_string()) {
+			return Err(format!(
+				"build mountain emitter `{Name}` appears twice in the pipeline"
+			));
+		}
+
+		Out.push(Generation_Discovered {
+			ID:ID.to_string(),
+			Producer:Producer.to_string(),
+			Source:Source.to_string(),
+		});
+	}
+
+	// Water Emit: the module list the Emit crate root declares.
+	let Library = LandRoot.join("Element/Water/Emit/Source/Library.rs");
+
+	let Text = std::fs::read_to_string(&Library).map_err(|Each| {
+		format!("water emit library {}: {Each}", Library.display())
+	})?;
+
+	for Line in Text.lines() {
+		let Trimmed = Line.trim();
+
+		let Some(Rest) = Trimmed.strip_prefix("pub mod ") else {
+			continue;
+		};
+
+		let Some(Name) = Rest.strip_suffix(';') else {
+			continue;
+		};
+
+		let Name = Name.trim();
+
+		let Generator = matches!(
+			Name,
+			"Emit" | "Cocoon" | "Vine" | "SurfaceTree" | "Summary"
+		);
+
+		let Helper = matches!(
+			Name,
+			"Escape"
+				| "Gate" | "Readme" | "RPC" | "Route" | "Tables" | "Tree"
+				| "Wind" | "Write"
+		);
+
+		if Generator {
+			let Producer = match Name {
+				"Summary" => "Emit::Summary::Write",
+
+				_ => "Water",
+			};
+
+			Out.push(Generation_Discovered {
+				ID:format!("Water.Emit.{Name}"),
+				Producer:Producer.to_string(),
+				Source:format!("Element/Water/Emit/Source/{Name}.rs"),
+			});
+		} else if !Helper {
+			return Err(format!(
+				"water emit module `{Name}` is not classified in the generation \
+				 registry"
+			));
+		}
+	}
+
+	// Exchange: the catalog generator is discovered from the custom dialect
+	// declarations (`DIALECT` in each Element's `Export.rs`/`Export.ts`).
+	let mut Dialects = 0usize;
+
+	let Entries = std::fs::read_dir(LandRoot.join("Element")).map_err(|Each| {
+		format!("exchange dialect scan: {Each}")
+	})?;
+
+	for Entry in Entries.flatten() {
+		let Is_Dir = Entry.file_type().map(|Each| Each.is_dir()).unwrap_or(false);
+
+		if !Is_Dir {
+			continue;
+		}
+
+		for Relative in [
+			"Configuration/Source/Export.rs",
+			"Source/Export.ts",
+		] {
+			if let Ok(Source) = std::fs::read_to_string(Entry.path().join(Relative))
+			{
+				if Source.contains("DIALECT") {
+					Dialects += 1;
+				}
+			}
+		}
+	}
+
+	if Dialects > 0 {
+		Out.push(Generation_Discovered {
+			ID:String::from("Exchange.Catalog"),
+			Producer:String::from("Exchange::Catalog::Write"),
+			Source:String::from(
+				"Element/Exchange/Configuration/Source/Catalog.rs",
+			),
+		});
+	}
+
+	Ok(Out)
+}
+
+/// The generation registry check at an explicit root.
+pub fn Generation_Registry_Check_At(LandRoot:&Path) -> Result<(), String> {
+	let Ledger = Generation_Read(LandRoot)?;
+
+	if Ledger.Schema != "Land.Generation/1" {
+		return Err(format!(
+			"generation ledger schema `{}` is not `Land.Generation/1`",
+			Ledger.Schema
+		));
+	}
+
+	let mut Owners:BTreeMap<&str, &Generation_Owner> = BTreeMap::new();
+
+	for Owner in &Ledger.Owners {
+		if Owner.Name.is_empty() {
+			return Err(String::from("generation owner has an empty Name"));
+		}
+
+		if Owners.insert(Owner.Name.as_str(), Owner).is_some() {
+			return Err(format!(
+				"generation owner `{}` is declared twice",
+				Owner.Name
+			));
+		}
+
+		if Owner.Provides.is_empty() {
+			return Err(format!(
+				"generation owner `{}` provides nothing",
+				Owner.Name
+			));
+		}
+
+		let Expected = format!("Element/{}", Owner.Name);
+
+		if Owner.Root != Expected {
+			return Err(format!(
+				"generation owner `{}` root `{}` does not match `{Expected}`",
+				Owner.Name, Owner.Root
+			));
+		}
+
+		if !LandRoot.join(&Owner.Root).is_dir() {
+			return Err(format!(
+				"generation owner `{}` root `{}` is missing",
+				Owner.Name, Owner.Root
+			));
+		}
+
+		if !LandRoot
+			.join(&Owner.Root)
+			.join(Common::Surface::Path::SourceRoot)
+			.is_dir()
+		{
+			return Err(format!(
+				"generation owner `{}` root `{}` has no `{}` source tree",
+				Owner.Name,
+				Owner.Root,
+				Common::Surface::Path::SourceRoot
+			));
+		}
+	}
+
+	let mut IDs:BTreeSet<&str> = BTreeSet::new();
+
+	for Row in &Ledger.Generators {
+		for (Field, Value) in [
+			("ID", &Row.ID),
+			("Owner", &Row.Owner),
+			("Producer", &Row.Producer),
+			("Source", &Row.Source),
+			("Status", &Row.Status),
+			("Model", &Row.Model),
+			("Renderer", &Row.Renderer),
+			("Effect", &Row.Effect),
+			("Gate", &Row.Gate),
+		] {
+			if Value.is_empty() {
+				return Err(format!(
+					"generation row `{}` has an empty {Field}",
+					Row.ID
+				));
+			}
+		}
+
+		if !IDs.insert(Row.ID.as_str()) {
+			return Err(format!(
+				"generation row `{}` is declared twice",
+				Row.ID
+			));
+		}
+
+		if !matches!(
+			Row.Status.as_str(),
+			"Registered" | "Migrated" | "Legacy" | "Retired"
+		) {
+			return Err(format!(
+				"generation row `{}` has unknown Status `{}`",
+				Row.ID, Row.Status
+			));
+		}
+
+		if !matches!(
+			Row.Renderer.as_str(),
+			"TSrc" | "Template" | "Quote" | "Serde" | "Json" | "Raw"
+		) {
+			return Err(format!(
+				"generation row `{}` has unknown Renderer `{}`",
+				Row.ID, Row.Renderer
+			));
+		}
+
+		let Some(Owner) = Owners.get(Row.Owner.as_str()) else {
+			return Err(format!(
+				"generation row `{}` names unknown owner `{}`",
+				Row.ID, Row.Owner
+			));
+		};
+
+		if Row.Inputs.is_empty() {
+			return Err(format!(
+				"generation row `{}` has no Inputs",
+				Row.ID
+			));
+		}
+
+		if !LandRoot.join(&Row.Source).is_file() {
+			return Err(format!(
+				"generation row `{}` source `{}` is missing",
+				Row.ID, Row.Source
+			));
+		}
+
+		if !Row.Source.starts_with(&format!("{}/", Owner.Root)) {
+			return Err(format!(
+				"generation row `{}` source `{}` is outside owner root `{}`",
+				Row.ID, Row.Source, Owner.Root
+			));
+		}
+
+		for Output in &Row.Outputs {
+			let Path = Output.split('#').next().unwrap_or(Output.as_str());
+
+			if !Generation_Path_Spelling_Ok(Path) {
+				return Err(format!(
+					"generation row `{}` output `{Output}` does not use the \
+					 Surface::Path roots",
+					Row.ID
+				));
+			}
+		}
+	}
+
+	let Discovered = Generation_Discover(LandRoot)?;
+
+	let mut Discovered_IDs:BTreeSet<String> = BTreeSet::new();
+
+	for Each in &Discovered {
+		if !Discovered_IDs.insert(Each.ID.clone()) {
+			return Err(format!(
+				"generator `{}` is discovered twice",
+				Each.ID
+			));
+		}
+
+		let Rows:Vec<&Generation_Row> = Ledger
+			.Generators
+			.iter()
+			.filter(|Row| Row.ID == Each.ID)
+			.collect();
+
+		if Rows.len() != 1 {
+			return Err(format!(
+				"discovered generator `{}` has {} registry rows, expected 1",
+				Each.ID,
+				Rows.len()
+			));
+		}
+
+		let Row = Rows[0];
+
+		if Row.Status == "Retired" {
+			return Err(format!(
+				"discovered generator `{}` is marked Retired",
+				Each.ID
+			));
+		}
+
+		if Row.Source != Each.Source {
+			return Err(format!(
+				"generator `{}` source `{}` differs from discovery `{}`",
+				Each.ID, Row.Source, Each.Source
+			));
+		}
+
+		if Row.Producer != Each.Producer {
+			return Err(format!(
+				"generator `{}` producer `{}` differs from discovery `{}`",
+				Each.ID, Row.Producer, Each.Producer
+			));
+		}
+	}
+
+	for Row in &Ledger.Generators {
+		if Discovered_IDs.contains(&Row.ID) || Row.Status == "Retired" {
+			continue;
+		}
+
+		// A planned row is Registered and gated `Planned`; every other row
+		// must be discovered.
+		if Row.Status == "Registered" && Row.Gate == "Planned" {
+			continue;
+		}
+
+		return Err(format!(
+			"generation row `{}` is stale: no discovered generator",
+			Row.ID
+		));
+	}
+
+	Ok(())
+}
+
+/// The generation collision check at an explicit root: one producer per output
+/// path or section; report-mode findings are validated but do not fail.
+pub fn Generation_Collision_Check_At(LandRoot:&Path) -> Result<(), String> {
+	let Ledger = Generation_Read(LandRoot)?;
+
+	for Finding in &Ledger.Findings {
+		if Finding.ID.is_empty() || Finding.Detail.is_empty() {
+			return Err(format!(
+				"generation finding `{}` must have an ID and Detail",
+				Finding.ID
+			));
+		}
+
+		if Finding.Mode != "Report" {
+			return Err(format!(
+				"generation finding `{}` has mode `{}`, expected `Report`",
+				Finding.ID, Finding.Mode
+			));
+		}
+
+		for Writer in &Finding.Writers {
+			if !Ledger.Generators.iter().any(|Row| Row.ID == *Writer) {
+				return Err(format!(
+					"generation finding `{}` names unknown writer `{Writer}`",
+					Finding.ID
+				));
+			}
+		}
+	}
+
+	let mut Seen:BTreeMap<&str, &str> = BTreeMap::new();
+
+	for Row in &Ledger.Generators {
+		if Row.Status == "Retired" {
+			continue;
+		}
+
+		for Output in &Row.Outputs {
+			if let Some(Previous) = Seen.insert(Output.as_str(), Row.ID.as_str())
+			{
+				if !Ledger.Overlaps.iter().any(|Each| Each == Output) {
+					return Err(format!(
+						"generation output `{Output}` has two producers: \
+						 `{Previous}` and `{}`",
+						Row.ID
+					));
+				}
+			}
+		}
+	}
+
+	Ok(())
+}
+
+/// The generation splice check at an explicit root: manual code-text splicing
+/// (`format!`, `.push_str(`, `.replace(`, `.find(`) is allowlisted for legacy
+/// sources in report mode and refused for every other source.
+pub fn Generation_Splice_Check_At(LandRoot:&Path) -> Result<(), String> {
+	let Ledger = Generation_Read(LandRoot)?;
+
+	const Patterns:[&str; 4] =
+		["format!(", ".push_str(", ".replace(", ".find("];
+
+	for Row in &Ledger.Generators {
+		if Row.Status == "Retired" {
+			continue;
+		}
+
+		let At = LandRoot.join(&Row.Source);
+
+		let Ok(Text) = std::fs::read_to_string(&At) else {
+			continue;
+		};
+
+		let Mutated:Vec<&str> = Patterns
+			.iter()
+			.copied()
+			.filter(|Pattern| Text.contains(*Pattern))
+			.collect();
+
+		if Mutated.is_empty() {
+			continue;
+		}
+
+		let Allowlisted = Row.Status == "Legacy"
+			|| Ledger.SpliceAllow.iter().any(|Each| Each == &Row.Source);
+
+		if !Allowlisted {
+			return Err(format!(
+				"generation source `{}` ({}) splices code text with {}; only \
+				 allowlisted legacy sources may splice",
+				Row.Source,
+				Row.ID,
+				Mutated.join(", ")
+			));
+		}
+	}
+
+	Ok(())
+}
+
+/// The generation provenance check at an explicit root: every generated
+/// `.rs`/`.ts`/`.md` output outside `Target/` carries the producer banner;
+/// section-spliced authored files are skipped.
+pub fn Generation_Provenance_Check_At(LandRoot:&Path) -> Result<(), String> {
+	let Ledger = Generation_Read(LandRoot)?;
+
+	for Row in &Ledger.Generators {
+		if Row.Status == "Retired" {
+			continue;
+		}
+
+		for Output in &Row.Outputs {
+			let (Path, Section) = match Output.split_once('#') {
+				Some((Path, Section)) => (Path, Some(Section)),
+
+				None => (Output.as_str(), None),
+			};
+
+			if Section.is_some() {
+				continue;
+			}
+
+			if Path.starts_with("Target/") || Path.contains("/Target/") {
+				continue;
+			}
+
+			let Markdown = Path.ends_with(".md");
+
+			let Code = Path.ends_with(".rs") || Path.ends_with(".ts");
+
+			if !Markdown && !Code {
+				continue;
+			}
+
+			let Ok(Text) = std::fs::read_to_string(LandRoot.join(Path)) else {
+				continue;
+			};
+
+			let Banner = match Markdown {
+				true => Hosted::Provenance::Markdown(&Row.Producer),
+
+				false => Hosted::Provenance::Line(&Row.Producer),
+			};
+
+			if !Text
+				.lines()
+				.take(64)
+				.any(|Line| Line.trim() == Banner.as_str())
+			{
+				return Err(format!(
+					"generation output `{Path}` ({}) does not carry the `{}` \
+					 provenance header",
+					Row.ID, Row.Producer
+				));
+			}
+		}
+	}
+
+	Ok(())
 }

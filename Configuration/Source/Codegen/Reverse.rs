@@ -1,4 +1,4 @@
-//! # Codegen::Reverse: the generated reverse route manifest
+//! # Codegen::Reverse: the generated reverse route manifest and fact section
 //!
 //! ## Contract
 //!
@@ -7,11 +7,22 @@
 //!   `__ROWS__` (tab-indented JSON rows as `as const`), `__COUNT__` (distinct
 //!   keys), `__NOTIFICATIONS__` (notification rows), `__REQUESTS__` (request
 //!   rows) and `__ROW_COUNT__` (all table-entry rows).
+//! - `RenderPolicy(Rows:&[Route::Struct], Current:&str) -> Type<String>`:
+//!   compose the derived rows as a `Syntactic::TypeScript::Model::Value::Array`
+//!   of `RouteFacts` objects and run the TSrc `Read -> Compose -> Validate ->
+//!   Render -> Diff` machine over the current `ReversePolicy.ts` text. OXC
+//!   parses the module, constructs the `RouteFacts` initialiser AST, renders it
+//!   through `oxc_codegen`, round-trips it and replaces only that initialiser
+//!   span, leaving the authored policy sections unchanged.
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: derive the rows through
-//!   `Derive::Reverse::Fn`, render, validate the TypeScript through
-//!   `Codegen::Table::Validate`, and write
-//!   `Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts` only when its
-//!   bytes differ and `DryRun` is false.
+//!   `Derive::Reverse::Fn`, render both outputs, validate the TypeScript
+//!   through `Codegen::Table::Validate`, and write
+//!   `Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts` and the
+//!   `RouteFacts` section of
+//!   `Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts` only when
+//!   their bytes differ and `DryRun` is false.
+//! - `MUST` derive the facts, never read the committed `RouteFacts` as input
+//!   (mechanism: `Derive::Reverse::Fn` ignores the generated section).
 //! - `MUST` count distinct keys (`ReverseRouteCount`), notification rows,
 //!   request rows and all rows from the same row list (mechanism: one pass
 //!   over `Rows`).
@@ -21,15 +32,19 @@
 //!
 //! ## Limits
 //!
-//! - Does not switch the runtime dispatcher to the generated rows; Phase 0
-//!   keeps `Protocol/Reverse.ts` authoritative.
+//! - Does not switch the runtime dispatcher to the generated rows; Phase 1a
+//!   keeps `Protocol/Reverse.ts` authoritative for handler behaviour and the
+//!   parity test proves the derived metadata still equals it.
 //! - Does not verify that every route key has sender evidence; `Source`
 //!   records `HandTable` when no witness is found.
+//! - The TSrc machine patches an existing `RouteFacts` declaration initialiser;
+//!   a policy file without that declaration or its initialiser is refused.
 //! - Does not check the result of `create_dir_all`; the generated directory
 //!   already exists in the tree.
 //!
-//! Because: the manifest is a pure projection of `Derive::Reverse`, so the
-//! build and `Codegen --Check` compare the same bytes.
+//! Because: the manifest and the fact section are pure projections of
+//! `Derive::Reverse`, so the build and `Codegen --Check` compare the same
+//! bytes.
 
 use std::path::Path;
 
@@ -42,6 +57,10 @@ const Producer:&str = "Maintain Codegen Reverse";
 /// The generated reverse route manifest.
 const Target:&str =
 	"Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts";
+
+/// The authored policy table with the generated `RouteFacts` section.
+const PolicyTarget:&str =
+	"Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts";
 
 /// Tracks the TypeScript template so cargo rebuilds when it changes.
 const _Template_Source:&str = include_str!("Reverse.ts");
@@ -89,7 +108,39 @@ pub fn Render(Rows:&[Route::Struct]) -> Type<String> {
 	super::Table::Validate("ReverseRoutes", &Rendered)
 }
 
-/// Emit the generated reverse route manifest.
+/// Render the `RouteFacts` section through the TSrc source machine.
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` when the policy text does not parse, does not
+/// carry a `RouteFacts` declaration with an initialiser, or the rendered
+/// section does not round-trip.
+pub fn RenderPolicy(Rows:&[Route::Struct], Current:&str) -> Type<String> {
+	use Syntactic::TypeScript::Model::Value;
+
+	let Facts:Vec<Value> = Rows
+		.iter()
+		.map(|Each| {
+			Value::Object(vec![
+				("Key".to_string(), Value::String(Each.Key.clone())),
+
+				("Kind".to_string(), Value::String(Each.Kind.clone())),
+
+				("Shape".to_string(), Value::String(Each.Shape.clone())),
+
+				("Proxy".to_string(), Value::String(Each.Proxy.clone())),
+			])
+		})
+		.collect();
+
+	let Patches:[(String, Value); 1] =
+		[("RouteFacts".to_string(), Value::Array(Facts))];
+
+	Syntactic::TypeScript::Machine::Run(Current, &Patches)
+		.map_err(Enum::Manifest)
+}
+
+/// Emit the generated reverse route manifest and fact section.
 ///
 /// # Errors
 ///
@@ -102,17 +153,35 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let TargetPath = LandRoot.join(Target);
 
-	match super::Table::Differs(&TargetPath, Text.as_bytes(), Producer)? {
-		false => return Ok(false),
+	let RouteChanged =
+		super::Table::Differs(&TargetPath, Text.as_bytes(), Producer)?;
 
-		true => {},
-	}
+	let PolicyPath = LandRoot.join(PolicyTarget);
+
+	let Current = std::fs::read_to_string(&PolicyPath).map_err(|Why| {
+		Enum::Manifest(format!(
+			"reverse: cannot read `{}`: {Why}",
+			PolicyPath.display()
+		))
+	})?;
+
+	let PolicyText = RenderPolicy(&Rows, &Current)?;
+
+	let PolicyText = super::Table::Validate("ReversePolicy", &PolicyText)?;
+
+	let PolicyChanged = PolicyText != Current;
 
 	if DryRun {
-		return Ok(true);
+		return Ok(RouteChanged || PolicyChanged);
 	}
 
-	super::Table::Write(&TargetPath, &Text, Producer)?;
+	if RouteChanged {
+		super::Table::Write(&TargetPath, &Text, Producer)?;
+	}
 
-	Ok(true)
+	if PolicyChanged {
+		std::fs::write(&PolicyPath, &PolicyText).map_err(Enum::IO)?;
+	}
+
+	Ok(RouteChanged || PolicyChanged)
 }

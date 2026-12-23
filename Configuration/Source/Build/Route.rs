@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Reads the single Route record owned by
-//!   `Element/Mountain/Configuration/Source/Route.rs` (`PRESETS` 15, `PROFILES`
-//!   35, `OVERLAYS` 13) - nothing is copied or discarded here; a parse failure
+//!   `Element/Mountain/Configuration/Source/Route.rs` (`PRESETS` 18, `PROFILES`
+//!   37, `OVERLAYS` 13) - nothing is copied or discarded here; a parse failure
 //!   is `Enum::Refused` naming the file/table.
 //! - `For_Profile(LandRoot, Profile) -> Option<Route_Row>`: maps every profile
 //!   (existing and route profiles) through its preset to a Route/Variant row:
@@ -16,11 +16,12 @@
 //!   a tier-only row (`Preset: None`) - every overlay is preserved.
 //! - `Env_Pairs(&Route_Row)` returns the env the build receives: `LandRoute`,
 //!   `LandPreset`, `Variant`, `Pack`, `Boot`, `Product`.
-//! - `Preset_Wind_Route(Preset)` maps Mountain's 15 presets to Wind route ids
-//!   (`Bundled` R39, `Electron` R7, `Embedded` R30, `Headless` R33, `IPC` R5,
-//!   `Minimal` R31, `Remote` R12, `Server` R2, `ServerBrowser` R1, `ServerNode`
-//!   R33, `Sidecar` R3, `Sky` R25, `Static` R4, `Worker` R10, `WorkerBrowser`
-//!   R22).
+//! - `Preset_Wind_Route(Preset)` maps Mountain's 18 presets to Wind route ids
+//!   (`Bundled` R14, `Electron` R7, `Embedded` R30, `Grove` R6, `GroveWeb` R18,
+//!   `Headless` R33, `IPC` R5, `Minimal` R31, `Remote` R12, `Server` R2,
+//!   `ServerBrowser` R1, `ServerNode` R33, `Sidecar` R3, `Sky` R25, `Static` R4,
+//!   `Worker` R10, `WorkerBrowser` R23; `HeadlessWorker` and unknown names fall
+//!   back to R3).
 //! - `Shells()`/`Route_Of(Shell)`: read the reflected `routeShell.json` fact
 //!   (`Element/Rest/Generated/Fact/routeShell.json`, rows of
 //!   `Common::RouteShell::Row::Row` with `Origin`) at runtime, locating it from
@@ -130,11 +131,9 @@ pub struct Overlay_Row {
 pub const RECORD:&str = "Element/Mountain/Configuration/Source/Route.rs";
 
 /// Configured profiles (`Land/.vscode/land-config.json`) that Mountain's
-/// `PROFILES` table does not list yet: mapped here so none is discarded, to be
+/// `PROFILES` table does not list: mapped here so none is discarded, to be
 /// lifted into `Route.rs` by Mountain.
-pub const EXTRA_PROFILES:[(&str, &str); 11] = [
-	("oxc-bundle", "Bundled"),
-	("swc-bundle", "Bundled"),
+pub const EXTRA_PROFILES:[(&str, &str); 9] = [
 	("release-server", "Server"),
 	("release-sidecar", "Sidecar"),
 	("release-minimal", "Minimal"),

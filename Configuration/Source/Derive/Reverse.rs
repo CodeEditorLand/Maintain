@@ -1,43 +1,64 @@
-//! # Derive::Reverse: the reverse route rows for the Phase 0 parity manifest
+//! # Derive::Reverse: derive the reverse route rows from protocol facts and senders
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot:&Path) -> Type<Vec<Route::Struct>>`: read the committed
-//!   `Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts` table, validate
-//!   every `RouteFacts` row against `Element/Rest/Generated/Fact/proxies.json`
-//!   and the policy's dynamic selector unions, scan the Mountain Rust source
-//!   through `Sender::Fn` for sender evidence, and return one row per table
-//!   entry with `Key`, `Kind`, `Shape`, `Proxy`, `Family`, `HandlerId` and
-//!   `Source`, sorted by `Key` then `Kind`.
+//! - `Fn(LandRoot:&Path) -> Type<Vec<Route::Struct>>`: derive one row per
+//!   reverse route from four inputs:
+//!   - the authored policy in
+//!     `Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts`
+//!     (`RouteKeyGroups`, `RouteBindings`, `RouteKindOverrides`,
+//!     `LegacyAliasGroups`, `DynamicShapeTargets`, `DynamicProxyTargets`,
+//!     `IntentionalUnmappedSenders`);
+//!   - the Rest protocol facts `proxies.json` and `schemas.json` read through
+//!     `Build::Fact::Read` (`ExtHost*Shape` and `MainThread*Shape` methods);
+//!   - the Mountain/Vine sender scan in `Sender::Collect` (the keys Mountain
+//!     actually sends and their kinds);
+//!   - the literal witness scan in `Sender::Fn` for `Source`.
+//!   It returns `Key`, `Kind`, `Shape`, `Proxy`, `Family`, `HandlerId` and
+//!   `Source`, sorted by `Key` then `Kind`. The current table derives 688 rows
+//!   (347 notifications, 341 requests) over 684 distinct keys.
+//! - `MUST` keep `RouteFacts` out of the derivation input: the committed
+//!   `RouteFacts` export is a generated parity output, not a source.
+//! - `MUST` derive a target from the protocol index when the key is an
+//!   `ExtHost*` method name with one owner or an `ExtHost*$*` alias whose
+//!   prefix and method are declared; otherwise `RouteBindings` must name it
+//!   (mechanism: `TargetOf`).
+//! - `MUST` derive the kind from the sender scan when the scan witnesses one
+//!   kind, else from the ext-host method signature (`void` is a notification,
+//!   a promise is a request); otherwise `RouteKindOverrides` must name it
+//!   (mechanism: `KindsOf` / `Signature_Kinds`).
 //! - `MUST` reject a duplicate `(Key, Kind)` row, an unknown `Kind`, an empty
-//!   `Shape` or `Proxy`, a `Shape` that is not an `ExtHost*` proxy shape in the
-//!   Rest facts, and a dynamic selector union that disagrees with
-//!   `DynamicShapeTargets` / `DynamicProxyTargets` (mechanism: validation loop).
-//! - `MUST` keep `Source` derived: the first sorted Mountain sender file that
-//!   witnesses the key, else `Policy:LegacyAlias` for a legacy alias key, else
-//!   `HandTable` (mechanism: `Sender::Fn` map).
-//! - Refuses an unreadable policy or Rest fact file, a malformed table, or a
-//!   validation failure as `Enum::Manifest` naming the cause.
+//!   `Shape` or `Proxy`, an unknown `Shape`, a key both sender-derived and
+//!   allowlisted, a binding/kind/dynamic entry for an unknown key, and a
+//!   dynamic shape/proxy union that disagrees in length or presence
+//!   (mechanism: validation loop).
+//! - Refuses an unreadable policy or Rest fact table, an empty fact table, a
+//!   malformed policy, an ambiguous protocol target, a missing signature
+//!   without a kind override, or a validation failure as `Enum::Manifest`
+//!   naming the cause.
 //!
 //! ## Limits
 //!
-//! - Phase 0 only: `RouteFacts` is a committed snapshot of the live hand tables
-//!   in `Protocol/Reverse.ts`, not yet derived from the Rest protocol facts and
-//!   sender scan. The parity test in `Element/Cocoon/Test/Protocol` proves the
-//!   snapshot still equals the live tables; Phase 1 replaces it with derivation.
-//! - `Sender::Fn` is a Phase 0 witness scan: a file counts as a sender file when
-//!   it names a send helper, and a key counts as sent when its quoted literal
-//!   appears in that file. It does not resolve the exact call argument the way
-//!   `ReverseAudit.test.ts` does.
+//! - Keys with no Mountain/Vine sender witness are authored in
+//!   `RouteKeyGroups` with reasons (legacy aliases, wire aliases, canonical
+//!   method routes and legacy `ExtHost*$*` spellings). The sender scan resolves
+//!   `format!` and `Target::Enum::<Variant>` but is not a full Rust parser.
+//! - Targets whose wire name differs from the ext-host method are authored in
+//!   `RouteBindings` with reasons; kinds the signature or sender scan does not
+//!   determine are authored in `RouteKindOverrides` with reasons.
 //! - Does not execute a route handler or verify the generated TypeScript;
 //!   `Codegen::Reverse` validates the rendered text through OXC.
 //!
-//! Because: the hand tables stay authoritative in Phase 0 while the generator,
-//! the audit and the parity test share one committed policy/fact table.
+//! Because: the reverse registry must come from the protocol declarations and
+//! the senders Mountain actually has, while the hand table stays authoritative
+//! for handler behaviour and the parity test proves the derived metadata still
+//! equals it.
 
 pub mod Extract;
 
 pub mod Project;
+
+pub mod Protocol;
 
 pub mod Sender;
 
@@ -46,21 +67,27 @@ use std::path::Path;
 
 use crate::Runtime::Error::{Enum, Result::Type};
 
-use Project::Route;
+use Project::{Policy, Route};
 
-/// The committed policy and Phase 0 route facts table.
+/// The authored policy table and generated route-fact section.
 const PolicyPath:&str = "Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts";
 
-/// The Rest protocol proxy facts used to validate every `Shape`.
-const ProxiesPath:&str = "Element/Rest/Generated/Fact/proxies.json";
+/// The Rest protocol proxy facts read through `Build::Fact::Read`.
+const ProxiesName:&str = "proxies";
 
-/// Derive the reverse route rows for the Phase 0 parity manifest.
+/// The Rest protocol schema facts read through `Build::Fact::Read`.
+const SchemasName:&str = "schemas";
+
+/// The store path used to locate the Land root and the fact tree.
+const StorePath:&str = "Target/Knowledge.redb";
+
+/// Derive the reverse route rows from the protocol facts, senders and policy.
 ///
 /// # Errors
 ///
 /// Returns `Enum::Manifest` when the policy or Rest facts cannot be read or
-/// parsed, when a route fact fails validation, or when a dynamic selector
-/// union disagrees with the policy table.
+/// parsed, when a fact table is empty, when a route key has no derivable
+/// target or kind, or when a validation fails.
 pub fn Fn(LandRoot:&Path) -> Type<Vec<Route::Struct>> {
 	let PolicyFile = LandRoot.join(PolicyPath);
 
@@ -74,139 +101,180 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Route::Struct>> {
 	let Policy = Extract::Fn(&Text, PolicyPath)
 		.map_err(|Errors| Enum::Manifest(format!("reverse: {}", Errors.join("; "))))?;
 
-	let ProxiesFile = LandRoot.join(ProxiesPath);
+	let Knowledge = LandRoot.join(StorePath);
 
-	let ProxyText = std::fs::read_to_string(&ProxiesFile).map_err(|Why| {
-		Enum::Manifest(format!(
-			"reverse: cannot read `{}`: {Why}",
-			ProxiesFile.display()
-		))
-	})?;
+	let Proxies =
+		crate::Build::Fact::Read(&Knowledge, ProxiesName, Store::Proxy::Read)
+			.map_err(Enum::Manifest)?;
 
-	let Shapes = Extract::Shapes(&ProxyText, ProxiesPath)
+	if Proxies.is_empty() {
+		return Err(Enum::Manifest(format!(
+			"reverse: no `{ProxiesName}` rows in the Rest fact tree"
+		)));
+	}
+
+	let Schemas =
+		crate::Build::Fact::Read(&Knowledge, SchemasName, Store::Schema::Read)
+			.map_err(Enum::Manifest)?;
+
+	if Schemas.is_empty() {
+		return Err(Enum::Manifest(format!(
+			"reverse: no `{SchemasName}` rows in the Rest fact tree"
+		)));
+	}
+
+	let Facts = Protocol::Fn(&Proxies, &Schemas)
 		.map_err(|Errors| Enum::Manifest(format!("reverse: {}", Errors.join("; "))))?;
 
-	let Keys:Vec<String> =
-		Policy.RouteFacts.iter().map(|Each| Each.Key.clone()).collect();
-
-	let Senders = Sender::Fn(LandRoot, &Keys)
+	let Sender = Sender::Collect(LandRoot)
 		.map_err(|Why| Enum::Manifest(format!("reverse: {Why}")))?;
 
-	let Legacy:BTreeSet<String> = Policy.LegacyAlias.iter().cloned().collect();
+	let mut Keys:BTreeSet<String> = BTreeSet::new();
 
-	let mut Seen:BTreeSet<String> = BTreeSet::new();
+	for Key in Sender.Keys.keys() {
+		if Policy.IntentionalUnmapped.contains_key(Key) {
+			continue;
+		}
 
-	let mut Rows:Vec<Route::Struct> = Vec::with_capacity(Policy.RouteFacts.len());
+		Keys.insert(Key.clone());
+	}
 
-	for Fact in &Policy.RouteFacts {
-		if Fact.Kind != "Notification" && Fact.Kind != "Request" {
+	for Key in Policy.RouteKeys.keys() {
+		if !Keys.insert(Key.clone()) {
 			return Err(Enum::Manifest(format!(
-				"reverse: `{}` has unknown kind `{}`",
-				Fact.Key, Fact.Kind
+				"reverse: `{Key}` is both sender-derived and listed in RouteKeyGroups"
 			)));
 		}
+	}
 
-		if !Seen.insert(format!("{}|{}", Fact.Key, Fact.Kind)) {
+	for Key in Policy.RouteBindings.keys() {
+		if !Keys.contains(Key) {
 			return Err(Enum::Manifest(format!(
-				"reverse: duplicate row `{}` ({})",
-				Fact.Key, Fact.Kind
+				"reverse: RouteBindings names `{Key}` but no route key exists"
 			)));
 		}
+	}
 
-		if Fact.Shape.is_empty() || Fact.Proxy.is_empty() {
+	for Key in Policy.RouteKinds.keys() {
+		if !Keys.contains(Key) {
 			return Err(Enum::Manifest(format!(
-				"reverse: `{}` has an empty shape or proxy",
-				Fact.Key
+				"reverse: RouteKindOverrides names `{Key}` but no route key exists"
 			)));
 		}
-
-		for Shape in Fact.Shape.split('|') {
-			if !Shapes.contains(Shape) {
-				return Err(Enum::Manifest(format!(
-					"reverse: `{}` shape `{Shape}` is not an ExtHost proxy shape in {ProxiesPath}",
-					Fact.Key
-				)));
-			}
-		}
-
-		if Fact.Shape.contains('|') {
-			let Expected = Policy
-				.DynamicShape
-				.get(&Fact.Key)
-				.map(|Each| Each.join("|"));
-
-			if Expected.as_deref() != Some(Fact.Shape.as_str()) {
-				return Err(Enum::Manifest(format!(
-					"reverse: `{}` dynamic shape `{}` disagrees with DynamicShapeTargets",
-					Fact.Key, Fact.Shape
-				)));
-			}
-		}
-
-		if Fact.Proxy.contains('|') {
-			let Expected = Policy
-				.DynamicProxy
-				.get(&Fact.Key)
-				.map(|Each| Each.join("|"));
-
-			if Expected.as_deref() != Some(Fact.Proxy.as_str()) {
-				return Err(Enum::Manifest(format!(
-					"reverse: `{}` dynamic proxy `{}` disagrees with DynamicProxyTargets",
-					Fact.Key, Fact.Proxy
-				)));
-			}
-		}
-
-		let Family = FamilyOf(&Fact.Shape);
-
-		let HandlerId = format!("Reverse.ts#{}", Fact.Key);
-
-		let Source = match Senders.get(&Fact.Key) {
-			Some(Files) if !Files.is_empty() => {
-				format!("Mountain:{}", Files[0])
-			},
-
-			_ => match Legacy.contains(&Fact.Key) {
-				true => String::from("Policy:LegacyAlias"),
-
-				false => String::from("HandTable"),
-			},
-		};
-
-		Rows.push(Route::Struct {
-			Key:Fact.Key.clone(),
-
-			Kind:Fact.Kind.clone(),
-
-			Shape:Fact.Shape.clone(),
-
-			Proxy:Fact.Proxy.clone(),
-
-			Family,
-
-			HandlerId,
-
-			Source,
-		});
 	}
 
 	for Key in Policy.DynamicShape.keys() {
-		let Prefix = format!("{Key}|");
-
-		if !Seen.iter().any(|Each| Each.starts_with(Prefix.as_str())) {
+		if !Keys.contains(Key) {
 			return Err(Enum::Manifest(format!(
-				"reverse: DynamicShapeTargets names `{Key}` but no route fact exists"
+				"reverse: DynamicShapeTargets names `{Key}` but no route key exists"
 			)));
 		}
 	}
 
 	for Key in Policy.DynamicProxy.keys() {
-		let Prefix = format!("{Key}|");
-
-		if !Seen.iter().any(|Each| Each.starts_with(Prefix.as_str())) {
+		if !Keys.contains(Key) {
 			return Err(Enum::Manifest(format!(
-				"reverse: DynamicProxyTargets names `{Key}` but no route fact exists"
+				"reverse: DynamicProxyTargets names `{Key}` but no route key exists"
 			)));
+		}
+	}
+
+	let Legacy:BTreeSet<String> = Policy.LegacyAlias.iter().cloned().collect();
+
+	let KeyList:Vec<String> = Keys.iter().cloned().collect();
+
+	let Witness = Sender::Fn(LandRoot, &KeyList)
+		.map_err(|Why| Enum::Manifest(format!("reverse: {Why}")))?;
+
+	let mut Rows:Vec<Route::Struct> = Vec::new();
+
+	let mut Seen:BTreeSet<String> = BTreeSet::new();
+
+	for Key in &Keys {
+		let (Shape, Proxy, Authored) = TargetOf(Key, &Policy, &Facts)?;
+
+		if Shape.is_empty() || Proxy.is_empty() {
+			return Err(Enum::Manifest(format!(
+				"reverse: `{Key}` has an empty shape or proxy"
+			)));
+		}
+
+		let Shapes:Vec<&str> = Shape.split('|').collect();
+
+		let Proxies:Vec<&str> = Proxy.split('|').collect();
+
+		if Shapes.len() != Proxies.len() {
+			return Err(Enum::Manifest(format!(
+				"reverse: `{Key}` has {} shapes and {} proxies",
+				Shapes.len(),
+				Proxies.len()
+			)));
+		}
+
+		for One in &Shapes {
+			if !Facts.Shapes.contains(*One) {
+				return Err(Enum::Manifest(format!(
+					"reverse: `{Key}` shape `{One}` is not an ExtHost proxy shape in proxies.json"
+				)));
+			}
+		}
+
+		if !Authored {
+			for (One, Method) in Shapes.iter().zip(Proxies.iter()) {
+				let Declared = Facts
+					.Members
+					.get(*One)
+					.map(|Each| Each.contains_key(*Method))
+					.unwrap_or(false);
+
+				if !Declared {
+					return Err(Enum::Manifest(format!(
+						"reverse: `{Key}` method `{Method}` is not declared on `{One}`"
+					)));
+				}
+			}
+		}
+
+		let Kinds = KindsOf(Key, &Policy, &Sender, &Facts, &Shapes, &Proxies)?;
+
+		for Kind in Kinds {
+			if !Seen.insert(format!("{Key}|{Kind}")) {
+				return Err(Enum::Manifest(format!(
+					"reverse: duplicate row `{Key}` ({Kind})"
+				)));
+			}
+
+			let Family = FamilyOf(&Shape);
+
+			let HandlerId = format!("Reverse.ts#{Key}");
+
+			let Source = match Witness.get(Key) {
+				Some(Files) if !Files.is_empty() => {
+					format!("Mountain:{}", Files[0])
+				},
+
+				_ => match Legacy.contains(Key) {
+					true => String::from("Policy:LegacyAlias"),
+
+					false => String::from("HandTable"),
+				},
+			};
+
+			Rows.push(Route::Struct {
+				Key:Key.clone(),
+
+				Kind,
+
+				Shape:Shape.clone(),
+
+				Proxy:Proxy.clone(),
+
+				Family,
+
+				HandlerId,
+
+				Source,
+			});
 		}
 	}
 
@@ -215,6 +283,199 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Route::Struct>> {
 	});
 
 	Ok(Rows)
+}
+
+/// Resolve the target `(Shape, Proxy, Authored)` for one route key.
+///
+/// `Authored` is true when the target came from `DynamicShapeTargets`/
+/// `DynamicProxyTargets` or `RouteBindings`, so the method is not required to
+/// be declared on the shape interface.
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` when the key has no derivable or authored target,
+/// or when the protocol index is ambiguous.
+fn TargetOf(
+	Key:&str,
+
+	Policy:&Policy::Struct,
+
+	Facts:&Protocol::Struct,
+) -> Type<(String, String, bool)> {
+	if let (Some(Shapes), Some(Proxies)) = (
+		Policy.DynamicShape.get(Key),
+		Policy.DynamicProxy.get(Key),
+	) {
+		if Shapes.is_empty() || Proxies.is_empty() || Shapes.len() != Proxies.len()
+		{
+			return Err(Enum::Manifest(format!(
+				"reverse: `{Key}` dynamic shape/proxy targets are inconsistent"
+			)));
+		}
+
+		return Ok((Shapes.join("|"), Proxies.join("|"), true));
+	}
+
+	if Policy.DynamicShape.contains_key(Key)
+		|| Policy.DynamicProxy.contains_key(Key)
+	{
+		return Err(Enum::Manifest(format!(
+			"reverse: `{Key}` names only one of DynamicShapeTargets/DynamicProxyTargets"
+		)));
+	}
+
+	if let Some(Binding) = Policy.RouteBindings.get(Key) {
+		return Ok((Binding.Shape.clone(), Binding.Proxy.clone(), true));
+	}
+
+	if let Some(Owners) = Facts.Owners.get(Key) {
+		if Owners.len() == 1 {
+			return Ok((Owners[0].clone(), Key.to_string(), false));
+		}
+
+		return Err(Enum::Manifest(format!(
+			"reverse: `{Key}` matches methods on multiple ExtHost shapes ({}); add it to RouteBindings",
+			Owners.join(", ")
+		)));
+	}
+
+	if let Some((Prefix, Method)) = Split_Alias(Key) {
+		if let Some(Members) = Facts.Members.get(&Prefix) {
+			if Members.contains_key(&Method) {
+				return Ok((Prefix, Method, false));
+			}
+		}
+	}
+
+	if Facts.MainThread.contains(Key) {
+		return Err(Enum::Manifest(format!(
+			"reverse: `{Key}` names a MainThread*Shape method; reverse targets must be ExtHost* proxies"
+		)));
+	}
+
+	Err(Enum::Manifest(format!(
+		"reverse: cannot derive a target for `{Key}`; add it to RouteBindings"
+	)))
+}
+
+/// Split an `ExtHost*$*` legacy alias key into its prefix and `$` method.
+fn Split_Alias(Key:&str) -> Option<(String, String)> {
+	let Index = Key.find('$')?;
+
+	if Index == 0 {
+		return None;
+	}
+
+	let Prefix = &Key[..Index];
+
+	if !Prefix.starts_with("ExtHost") {
+		return None;
+	}
+
+	Some((Prefix.to_string(), Key[Index..].to_string()))
+}
+
+/// Resolve the route kinds for one key.
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` when no kind can be derived and no override exists,
+/// or when the kind is not `Notification`/`Request`.
+fn KindsOf(
+	Key:&str,
+
+	Policy:&Policy::Struct,
+
+	Sender:&Sender::Found,
+
+	Facts:&Protocol::Struct,
+
+	Shapes:&[&str],
+
+	Proxies:&[&str],
+) -> Type<Vec<String>> {
+	let Kinds:Vec<String> = match Policy.RouteKinds.get(Key) {
+		Some(Override) => Override.Kinds.clone(),
+
+		None => match Sender.Kinds.get(Key) {
+			Some(Kinds) if !Kinds.is_empty() => Kinds.iter().cloned().collect(),
+
+			_ => Signature_Kinds(Key, Facts, Shapes, Proxies)?,
+		},
+	};
+
+	if Kinds.is_empty() {
+		return Err(Enum::Manifest(format!(
+			"reverse: `{Key}` has no route kind; add it to RouteKindOverrides"
+		)));
+	}
+
+	for Kind in &Kinds {
+		if Kind != "Notification" && Kind != "Request" {
+			return Err(Enum::Manifest(format!(
+				"reverse: `{Key}` has unknown kind `{Kind}`"
+			)));
+		}
+	}
+
+	let mut Sorted = Kinds;
+
+	Sorted.sort();
+
+	Sorted.dedup();
+
+	Ok(Sorted)
+}
+
+/// Derive the kind from the ext-host method signature.
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` when a shape/method has no signature or the
+/// targets disagree on the kind.
+fn Signature_Kinds(
+	Key:&str,
+
+	Facts:&Protocol::Struct,
+
+	Shapes:&[&str],
+
+	Proxies:&[&str],
+) -> Type<Vec<String>> {
+	let mut Kinds:BTreeSet<String> = BTreeSet::new();
+
+	for (Shape, Proxy) in Shapes.iter().zip(Proxies.iter()) {
+		let Signature = Facts
+			.Members
+			.get(*Shape)
+			.and_then(|Each| Each.get(*Proxy));
+
+		let Signature = match Signature {
+			Some(Each) => Each,
+
+			None => {
+				return Err(Enum::Manifest(format!(
+					"reverse: `{Key}` has no signature for `{Shape}.{Proxy}`; add it to RouteKindOverrides"
+				)));
+			},
+		};
+
+		let Return = Signature.rsplit(':').next().unwrap_or("").trim();
+
+		if Return.starts_with("void") {
+			Kinds.insert(String::from("Notification"));
+		} else {
+			Kinds.insert(String::from("Request"));
+		}
+	}
+
+	if Kinds.len() > 1 {
+		return Err(Enum::Manifest(format!(
+			"reverse: `{Key}` targets mix notification and request signatures; add it to RouteKindOverrides"
+		)));
+	}
+
+	Ok(Kinds.into_iter().collect())
 }
 
 /// The family name for one shape union: the first `ExtHost*` target without

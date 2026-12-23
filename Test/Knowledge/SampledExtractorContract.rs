@@ -9,12 +9,13 @@
 //!   `registerSingleton`), sorted by relative path and sampled every `len /
 //!   5`-th file (deterministic).
 //! - Expected values stay independent of the extractor: a simple lexical reader
-//!   (first quoted literal after the callee) supplies the expected command ids;
-//!   oracle-free invariants hold - every recognized command id appears in the
-//!   sampled file text, `Receipt.Candidate == Recognized + Unsupported`, and
-//!   `Candidate <=` the simple call-site count.
-//! - Reports per-kind coverage (sites in corpus vs recognized vs unsupported)
-//!   and writes the manifest to `Target/ExtractorSample.json`.
+//!   (first quoted literal after the callee) supplies the expected command ids
+//!   and every recognized command id appears in the sampled file text.
+//! - Extractor invariants hold: `Receipt.Candidate == Recognized + Unsupported`,
+//!   `Recognized` equals the records `Fn` produced, and every recognized binding
+//!   is counted as a candidate.
+//! - Reports per-kind coverage (sites or candidates vs recognized vs
+//!   unsupported) and writes the manifest to `Target/ExtractorSample.json`.
 //! - Synthetic fixtures pin the exact rows and receipt counts each extractor
 //!   produces: string-literal commands and aliases are read in source order,
 //!   top-level and function-body bindings are recognized, and an `if`-block

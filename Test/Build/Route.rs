@@ -6,8 +6,9 @@
 //!   `Element/Mountain/Configuration/Source/Route.rs`: 18 `PRESETS`, 37
 //!   `PROFILES`, 13 `OVERLAYS`.
 //! - Every profile declared in `Land/.vscode/land-config.json` is mapped by
-//!   `PROFILES` (none discarded; `oxc-bundle`/`swc-bundle` come from
-//!   `EXTRA_PROFILES` until Mountain's `PROFILES` lists them); every
+//!   `PROFILES` (none discarded; `oxc-bundle`/`swc-bundle` are in Mountain's
+//!   `PROFILES`, and the remaining `EXTRA_PROFILES` names are mapped alongside
+//!   it); every
 //!   `.env.Land.*` overlay file in `Land` (excluding `.Sample`) is mapped by
 //!   `OVERLAYS` (none discarded).
 //! - `For_Profile` maps representative route profiles onto Route/Variant rows:

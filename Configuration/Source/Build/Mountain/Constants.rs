@@ -4,7 +4,8 @@
 //!
 //! - `EmitConstants(&mut Build) -> Result<(), Box<dyn std::error::Error>>`:
 //!   read `../Rest/Generated/Fact/constants.json` (Rest's compile-time
-//!   reflection of `Fact::Constants`' pointer list) and write
+//!   reflection of `Fact::Constants`' pointer list) into the shared
+//!   `Rest::Fact::Constants::Row::Struct` and write
 //!   `Configuration/Generated/Rest/Constants.rs` with the named consts Mountain
 //!   reads.
 //! - `Fn(At:&Path) -> Result<String, String>`: render that module text; every
@@ -50,22 +51,6 @@ const ManagedSettingsPathSymbol:&str = "MANAGED_SETTINGS_MACOS_FILE_PATH";
 /// The Rust const emitted from that basename.
 const ManagedSettingsFileNameConst:&str = "ManagedSettingsFileName";
 
-/// One row of Rest's constants fact.
-#[derive(Debug, Clone, serde::Deserialize)]
-struct Row {
-	/// The upstream constant name.
-	Name:String,
-
-	/// The resolved string value.
-	Value:String,
-
-	/// The pointer's file suffix the constant comes from.
-	Family:String,
-
-	/// The upstream `<file>:<line>` pointer.
-	Origin:String,
-}
-
 /// Emit `Generated/Rest/Constants.rs` from Rest's constants fact.
 ///
 /// # Errors
@@ -103,7 +88,8 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 	let Text = std::fs::read_to_string(At)
 		.map_err(|Each| format!("{}: {Each}", At.display()))?;
 
-	let mut Parsed:Vec<Row> = serde_json::from_str(&Text)
+	let mut Parsed:Vec<Rest::Fact::Constants::Row::Struct> =
+		serde_json::from_str(&Text)
 		.map_err(|Each| format!("{}: {Each}", At.display()))?;
 
 	// Rest merges per-file scans in walk order; sort so a duplicated symbol
@@ -158,12 +144,12 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 
 /// Find one selected symbol in the parsed fact rows.
 fn Find<'a>(
-	Parsed:&'a [Row],
+	Parsed:&'a [Rest::Fact::Constants::Row::Struct],
 
 	Symbol:&str,
 
 	At:&Path,
-) -> Result<&'a Row, String> {
+) -> Result<&'a Rest::Fact::Constants::Row::Struct, String> {
 	Parsed.iter().find(|Each| Each.Name == Symbol).ok_or_else(|| {
 		format!("{}: {Symbol} is not in the constants fact", At.display())
 	})

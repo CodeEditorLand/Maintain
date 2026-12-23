@@ -312,3 +312,23 @@ path = "Test/DispatchRoutes.rs"
 [[test]]
 name = "RelayTable"
 path = "Test/RelayTable.rs"
+
+[[test]]
+name = "DTOManifest"
+path = "Test/DTOManifest.rs"
+
+[[test]]
+name = "ServicesManifest"
+path = "Test/Codegen/ServicesManifest.rs"
+
+[[test]]
+name = "Reverse"
+path = "Test/Reverse.rs"
+
+[[test]]
+name = "TypeScript"
+path = "Test/TypeScript.rs"
+
+[[test]]
+name = "GenerationRegistry"
+path = "Test/GenerationRegistry.rs"

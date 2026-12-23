@@ -11,7 +11,8 @@
 //! - `Fn(At:&Path) -> Result<String, String>`: render that module text; every
 //!   row carries its `Origin` pointer into the upstream source.
 //! - `MUST` keep the upstream paths out of this file: only the fact path and
-//!   the policy selectors are literals (mechanism: the join over `FactRow`).
+//!   the policy selectors are literals (mechanism: the join over
+//!   `Common::Agent::Directory::Row`).
 //! - `MUST` keep the existing generated file and warn when the fact is absent
 //!   (mechanism: early return when `Facts` is not a file).
 //! - Refuses a fact file that cannot be read or parsed (mechanism: `Result`).
@@ -29,24 +30,6 @@ const Facts:&str = "../Rest/Generated/Fact/promptLocations.json";
 
 /// The generated file in `Generated()`.
 const File:&str = "AgentDirectories.rs";
-
-/// One row of the generated module.
-struct Row {
-	/// The home-relative path.
-	Path:String,
-
-	/// Whether Mountain ensures the directory exists at startup.
-	Create:bool,
-
-	/// The benign-`ENOENT` substring.
-	Benign:String,
-
-	/// The environment variable that switches the row off.
-	Toggle:String,
-
-	/// The upstream `<file>:<line>` pointer.
-	Origin:String,
-}
 
 /// Emit `Generated/Rest/AgentDirectories.rs` from Rest's prompt-location fact.
 ///
@@ -87,7 +70,7 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 	let Parsed:Vec<Common::Agent::Directory::Row> = serde_json::from_str(&Text)
 		.map_err(|Each| format!("{}: {Each}", At.display()))?;
 
-	let mut Rows:Vec<Row> = Vec::new();
+	let mut Rows:Vec<String> = Vec::new();
 
 	for Each in &Parsed {
 		let (Create, Toggle) =
@@ -95,31 +78,32 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 
 		let Path = Each.Path.strip_prefix("~/").unwrap_or(&Each.Path);
 
-		Rows.push(Row {
-			Benign:Path.to_string(),
-
-			Create,
-
-			Origin:Each.Origin.clone(),
-
-			Path:Path.to_string(),
-
-			Toggle:Toggle.to_string(),
-		});
+		Rows.push(Hosted::Rust::Value::Fn(
+			"Row",
+			&[
+				("Path", Hosted::Rust::Quote::Fn(Path)),
+				("Create", Create.to_string()),
+				("Benign", Hosted::Rust::Quote::Fn(Path)),
+				("Toggle", Hosted::Rust::Quote::Fn(Toggle)),
+				("Origin", Hosted::Rust::Quote::Fn(&Each.Origin)),
+			],
+		));
 	}
 
 	for Each in Common::Agent::Directory::Extras {
-		Rows.push(Row {
-			Benign:Each.Path.to_string(),
-
-			Create:false,
-
-			Origin:Common::Agent::Directory::Origin_Extras.to_string(),
-
-			Path:Each.Path.to_string(),
-
-			Toggle:Each.Toggle.to_string(),
-		});
+		Rows.push(Hosted::Rust::Value::Fn(
+			"Row",
+			&[
+				("Path", Hosted::Rust::Quote::Fn(Each.Path)),
+				("Create", false.to_string()),
+				("Benign", Hosted::Rust::Quote::Fn(Each.Path)),
+				("Toggle", Hosted::Rust::Quote::Fn(Each.Toggle)),
+				(
+					"Origin",
+					Hosted::Rust::Quote::Fn(Common::Agent::Directory::Origin_Extras),
+				),
+			],
+		));
 	}
 
 	let Fields:Vec<String> = vec![
@@ -166,25 +150,7 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 
 	Out.Line(&Hosted::Rust::Blank::Fn());
 
-	Out.Line(&Hosted::Rust::ConstTable::Fn("Rows", "Row", &{
-		let Eliminated:Vec<String> = Rows
-			.iter()
-			.map(|Each| {
-				Hosted::Rust::Value::Fn(
-					"Row",
-					&[
-						("Path", Hosted::Rust::Quote::Fn(&Each.Path)),
-						("Create", Each.Create.to_string()),
-						("Benign", Hosted::Rust::Quote::Fn(&Each.Benign)),
-						("Toggle", Hosted::Rust::Quote::Fn(&Each.Toggle)),
-						("Origin", Hosted::Rust::Quote::Fn(&Each.Origin)),
-					],
-				)
-			})
-			.collect();
-
-		Eliminated
-	}));
+	Out.Line(&Hosted::Rust::ConstTable::Fn("Rows", "Row", &Rows));
 
 	Out.Line(&Hosted::Rust::Blank::Fn());
 

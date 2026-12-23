@@ -28,6 +28,7 @@ use super::{
 	Product,
 	Reconcile,
 	Reverse,
+	Services,
 	SwallowRules,
 	Sync,
 	Tier,
@@ -64,5 +65,7 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
 		Verb::Enum::SwallowRules => SwallowRules::Fn(LandRoot, DryRun),
 
 		Verb::Enum::Reverse => Reverse::Fn(LandRoot, DryRun),
+
+		Verb::Enum::Services => Services::Fn(LandRoot, DryRun),
 	}
 }

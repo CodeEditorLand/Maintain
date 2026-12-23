@@ -1,67 +1,214 @@
-//! # Derive::Reverse::Extract: read the committed policy table and proxy facts
+//! # Derive::Reverse::Extract: read the authored policy table
 //!
 //! ## Contract
 //!
 //! - `Fn(Text:&str, Path:&str) -> Result<Policy::Struct, Vec<String>>`: read
-//!   each `export const <Name>: <type> = <JSON>;` value of
-//!   `ReversePolicy.ts` as JSON: `RouteFacts`, `LegacyAliasGroups` (flattened
-//!   to its `Methods`), `DynamicShapeTargets`, `DynamicProxyTargets` and
-//!   `DynamicSenderReasons` (its keys).
-//! - `Shapes(Text:&str, Path:&str) -> Result<BTreeSet<String>, Vec<String>>`:
-//!   read the Rest `proxies.json` array and return every `ExtHost*` proxy ID
-//!   plus every `ExtHost*` interface name with `Shape` removed, so the
-//!   hand-table spellings (`ExtHostChatAgents2`,
-//!   `ExtHostLanguageModelTools`) validate against the interface facts.
+//!   each `export const <Name>: <type> = <JSON>;` authored value of
+//!   `ReversePolicy.ts`: `RouteKeyGroups` (the keys with no sender witness and
+//!   their reasons), `RouteBindings` (authored `Shape`/`Proxy` targets and
+//!   reasons), `RouteKindOverrides` (authored route kinds and reasons),
+//!   `LegacyAliasGroups` (flattened to its `Methods`),
+//!   `DynamicShapeTargets`, `DynamicProxyTargets`,
+//!   `IntentionalUnmappedSenders` and `DynamicSenderReasons` (its keys).
 //! - `MUST` read only the named top-level `export const` values; the file's
 //!   TypeScript type annotations are skipped up to the `=` assignment.
-//! - Refuses a missing value, a malformed JSON body, a non-array
-//!   `proxies.json`, or a row without a string `ID`/`Interface` as
+//! - `MUST` refuse an empty reason, an empty key, an empty shape or proxy, an
+//!   empty kind list, an unknown kind, or a duplicate entry as
 //!   `Err(Vec<String>)` prefixed with `Path` (mechanism: `Result`).
+//! - `MUST NOT` read the generated `RouteFacts` export: it is a codegen output,
+//!   not a derivation input.
 //!
 //! ## Limits
 //!
 //! - The JSON scanner is bracket/quote aware but not a TypeScript parser; it
 //!   assumes each consumed value is a JSON array or object and that no
 //!   top-level type annotation contains ` = `.
-//! - Does not read the audit-only `WorkbenchOnly*` entries.
-//! - Does not validate route facts; `Derive::Reverse::Fn` owns validation.
+//! - Does not read the audit-only `WorkbenchOnly*` entries or
+//!   `TierChannelPrefixes`.
+//! - Does not validate route keys against the protocol facts; `Derive::Reverse`
+//!   owns that validation.
 //!
-//! Because: the policy table is authored as TypeScript for the audit and as
-//! JSON values for the generator, so one committed file serves both without a
-//! second parser dependency.
+//! Because: the authored policy is TypeScript for the audit and JSON values for
+//! the generator, so one committed file serves both without a second parser
+//! dependency.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 use serde::de::DeserializeOwned;
 
-use super::Project::{Policy, Route};
+use super::Project::Policy;
 
-/// Read the committed policy table.
+/// One `RouteKeyGroups` entry: a reason and the keys it allowlists.
+#[derive(serde::Deserialize)]
+struct KeyGroup {
+	Reason:String,
+	Keys:Vec<String>,
+}
+
+/// One `RouteBindings` route row.
+#[derive(serde::Deserialize)]
+struct BindingRow {
+	Key:String,
+	Shape:String,
+	Proxy:String,
+}
+
+/// One `RouteBindings` group: a reason and the authored targets it covers.
+#[derive(serde::Deserialize)]
+struct BindingGroup {
+	Reason:String,
+	Routes:Vec<BindingRow>,
+}
+
+/// One `RouteKindOverrides` route row.
+#[derive(serde::Deserialize)]
+struct KindRow {
+	Key:String,
+	Kinds:Vec<String>,
+}
+
+/// One `RouteKindOverrides` group: a reason and the authored kinds it covers.
+#[derive(serde::Deserialize)]
+struct KindGroup {
+	Reason:String,
+	Routes:Vec<KindRow>,
+}
+
+/// One `LegacyAliasGroups` entry.
+#[derive(serde::Deserialize)]
+struct LegacyGroup {
+	Methods:Vec<String>,
+	Reason:String,
+}
+
+/// Read the authored policy table.
 ///
 /// # Errors
 ///
-/// Returns `Err` when a named value is missing or is not valid JSON for its
-/// expected type.
+/// Returns `Err` when a named value is missing, is not valid JSON for its
+/// expected type, or contains an empty or duplicate entry.
 pub fn Fn(Text:&str, Path:&str) -> Result<Policy::Struct, Vec<String>> {
-	let RouteFacts:Vec<Route::Fact> = Parse(Text, "RouteFacts")
+	let mut RouteKeys:BTreeMap<String, String> = BTreeMap::new();
+
+	let KeyGroups:Vec<KeyGroup> = Parse(Text, "RouteKeyGroups")
 		.map_err(|Each| vec![format!("{Path}: {Each}")])?;
 
-	let Groups:Vec<serde_json::Value> = Parse(Text, "LegacyAliasGroups")
+	for Group in KeyGroups {
+		if Group.Reason.trim().is_empty() {
+			return Err(vec![format!(
+				"{Path}: RouteKeyGroups has an empty reason"
+			)]);
+		}
+
+		for Key in Group.Keys {
+			if Key.is_empty() {
+				return Err(vec![format!(
+					"{Path}: RouteKeyGroups has an empty key"
+				)]);
+			}
+
+			if RouteKeys.insert(Key.clone(), Group.Reason.clone()).is_some() {
+				return Err(vec![format!(
+					"{Path}: duplicate RouteKeyGroups key `{Key}`"
+				)]);
+			}
+		}
+	}
+
+	let mut RouteBindings:BTreeMap<String, Policy::Binding> = BTreeMap::new();
+
+	let BindingGroups:Vec<BindingGroup> = Parse(Text, "RouteBindings")
 		.map_err(|Each| vec![format!("{Path}: {Each}")])?;
+
+	for Group in BindingGroups {
+		if Group.Reason.trim().is_empty() {
+			return Err(vec![format!(
+				"{Path}: RouteBindings has an empty reason"
+			)]);
+		}
+
+		for Row in Group.Routes {
+			if Row.Key.is_empty() || Row.Shape.is_empty() || Row.Proxy.is_empty()
+			{
+				return Err(vec![format!(
+					"{Path}: RouteBindings has an empty key, shape or proxy"
+				)]);
+			}
+
+			let Entry = Policy::Binding {
+				Shape:Row.Shape,
+
+				Proxy:Row.Proxy,
+
+				Reason:Group.Reason.clone(),
+			};
+
+			if RouteBindings.insert(Row.Key.clone(), Entry).is_some() {
+				return Err(vec![format!(
+					"{Path}: duplicate RouteBindings key `{}`",
+					Row.Key
+				)]);
+			}
+		}
+	}
+
+	let mut RouteKinds:BTreeMap<String, Policy::Kind> = BTreeMap::new();
+
+	let KindGroups:Vec<KindGroup> = Parse(Text, "RouteKindOverrides")
+		.map_err(|Each| vec![format!("{Path}: {Each}")])?;
+
+	for Group in KindGroups {
+		if Group.Reason.trim().is_empty() {
+			return Err(vec![format!(
+				"{Path}: RouteKindOverrides has an empty reason"
+			)]);
+		}
+
+		for Row in Group.Routes {
+			if Row.Key.is_empty() || Row.Kinds.is_empty() {
+				return Err(vec![format!(
+					"{Path}: RouteKindOverrides has an empty key or kind list"
+				)]);
+			}
+
+			for Kind in &Row.Kinds {
+				if Kind != "Notification" && Kind != "Request" {
+					return Err(vec![format!(
+						"{Path}: RouteKindOverrides `{}` has unknown kind `{Kind}`",
+						Row.Key
+					)]);
+				}
+			}
+
+			let Entry = Policy::Kind {
+				Kinds:Row.Kinds,
+
+				Reason:Group.Reason.clone(),
+			};
+
+			if RouteKinds.insert(Row.Key.clone(), Entry).is_some() {
+				return Err(vec![format!(
+					"{Path}: duplicate RouteKindOverrides key `{}`",
+					Row.Key
+				)]);
+			}
+		}
+	}
 
 	let mut LegacyAlias:Vec<String> = Vec::new();
 
-	for Group in Groups {
-		let Methods = match Group.get("Methods").and_then(|Each| Each.as_array()) {
-			Some(Each) => Each,
+	let LegacyGroups:Vec<LegacyGroup> = Parse(Text, "LegacyAliasGroups")
+		.map_err(|Each| vec![format!("{Path}: {Each}")])?;
 
-			None => continue,
-		};
+	for Group in LegacyGroups {
+		if Group.Reason.trim().is_empty() {
+			return Err(vec![format!(
+				"{Path}: LegacyAliasGroups has an empty reason"
+			)]);
+		}
 
-		for Method in Methods {
-			if let Some(Value) = Method.as_str() {
-				LegacyAlias.push(Value.to_string());
-			}
+		for Method in Group.Methods {
+			LegacyAlias.push(Method);
 		}
 	}
 
@@ -80,8 +227,24 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Policy::Struct, Vec<String>> {
 	let DynamicSenders:Vec<String> =
 		DynamicSenderReasons.keys().cloned().collect();
 
+	let IntentionalUnmapped:BTreeMap<String, String> =
+		Parse(Text, "IntentionalUnmappedSenders")
+			.map_err(|Each| vec![format!("{Path}: {Each}")])?;
+
+	for (Key, Reason) in &IntentionalUnmapped {
+		if Key.is_empty() || Reason.trim().is_empty() {
+			return Err(vec![format!(
+				"{Path}: IntentionalUnmappedSenders has an empty key or reason"
+			)]);
+		}
+	}
+
 	Ok(Policy::Struct {
-		RouteFacts,
+		RouteKeys,
+
+		RouteBindings,
+
+		RouteKinds,
 
 		LegacyAlias,
 
@@ -89,49 +252,10 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Policy::Struct, Vec<String>> {
 
 		DynamicProxy,
 
+		IntentionalUnmapped,
+
 		DynamicSenders,
 	})
-}
-
-/// Read the `ExtHost*` proxy shape names from the Rest `proxies.json` array.
-///
-/// # Errors
-///
-/// Returns `Err` when the text is not a JSON array or a row is not an object.
-pub fn Shapes(Text:&str, Path:&str) -> Result<BTreeSet<String>, Vec<String>> {
-	let Value:serde_json::Value = serde_json::from_str(Text)
-		.map_err(|Each| vec![format!("{Path}: not JSON: {Each}")])?;
-
-	let Rows = match Value.as_array() {
-		Some(Each) => Each,
-
-		None => {
-			return Err(vec![format!("{Path}: not a JSON array")]);
-		},
-	};
-
-	let mut Out:BTreeSet<String> = BTreeSet::new();
-
-	for Row in Rows {
-		if !Row.is_object() {
-			return Err(vec![format!("{Path}: row is not an object")]);
-		}
-
-		if let Some(ID) = Row.get("ID").and_then(|Each| Each.as_str()) {
-			if ID.starts_with("ExtHost") {
-				Out.insert(ID.to_string());
-			}
-		}
-
-		if let Some(Interface) = Row.get("Interface").and_then(|Each| Each.as_str())
-		{
-			if Interface.starts_with("ExtHost") {
-				Out.insert(Interface.replace("Shape", ""));
-			}
-		}
-	}
-
-	Ok(Out)
 }
 
 /// Parse one named top-level JSON value out of the TypeScript policy table.

@@ -11,6 +11,9 @@
 //!   that form exists in the pinned source, the test asserts the rows that ARE
 //!   found and records the missed form in an ignored test whose comment names
 //!   the limit, so the blind spot stays visible instead of silently partial.
+//! - Synthetic fixtures pin the output rows and receipt counts each extractor
+//!   produces, including the documented omissions; real pinned sources assert
+//!   extracted rows and invariants rather than raw source counts.
 //!
 //! ## Limits
 //!

@@ -4,7 +4,8 @@
 //!
 //! - `EmitLifecycle(&mut Build) -> Result<(), Box<dyn std::error::Error>>`:
 //!   read `../Rest/Generated/Fact/lifecyclePhase.json` (Rest's compile-time
-//!   reflection of VS Code's `LifecyclePhase` enum) and write
+//!   reflection of VS Code's `LifecyclePhase` enum) into the shared
+//!   `Common::LifecyclePhase::Row::Row` and write
 //!   `Configuration/Generated/Rest/Lifecycle.rs` with the named `u8` consts
 //!   Mountain reads.
 //! - `Fn(At:&Path) -> Result<String, String>`: render that module text; every
@@ -32,19 +33,6 @@ const File:&str = "Lifecycle.rs";
 
 /// The selected upstream phase symbols, in declaration order.
 const Selected:&[&str] = &["Starting", "Ready", "Restored", "Eventually"];
-
-/// One row of Rest's lifecyclePhase fact.
-#[derive(Debug, Clone, serde::Deserialize)]
-struct Row {
-	/// The upstream enum member name.
-	Name:String,
-
-	/// The numeric phase value.
-	Value:u32,
-
-	/// The upstream `<file>:<line>` pointer.
-	Origin:String,
-}
 
 /// Emit `Generated/Rest/Lifecycle.rs` from Rest's lifecyclePhase fact.
 ///
@@ -84,7 +72,8 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 	let Text = std::fs::read_to_string(At)
 		.map_err(|Each| format!("{}: {Each}", At.display()))?;
 
-	let Parsed:Vec<Row> = serde_json::from_str(&Text)
+	let Parsed:Vec<Common::LifecyclePhase::Row::Row> =
+		serde_json::from_str(&Text)
 		.map_err(|Each| format!("{}: {Each}", At.display()))?;
 
 	let mut Out = Hosted::Text::Builder::New();
@@ -122,12 +111,12 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 
 /// Find one selected symbol in the parsed fact rows.
 fn Find<'a>(
-	Parsed:&'a [Row],
+	Parsed:&'a [Common::LifecyclePhase::Row::Row],
 
 	Symbol:&str,
 
 	At:&Path,
-) -> Result<&'a Row, String> {
+) -> Result<&'a Common::LifecyclePhase::Row::Row, String> {
 	Parsed.iter().find(|Each| Each.Name == Symbol).ok_or_else(|| {
 		format!("{}: {Symbol} is not in the lifecyclePhase fact", At.display())
 	})

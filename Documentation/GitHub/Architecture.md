@@ -45,7 +45,7 @@ driven by one exhaustive verb enum, not by shell scripts.
 | `Format`                                     | Shell, Rust, Prettier, Python, Markdown passes                              | `Configuration/Source/Format.rs`                          |
 | `Transfer`                                   | Copy trees or move repositories                                             | `Configuration/Source/Transfer.rs`                        |
 | `Test`                                       | Cargo test/check wrapper and built-output telemetry scan                    | `Configuration/Source/Test.rs`                            |
-| `Codegen`                                    | Product, Identity, Sync, Contract, Reconcile, Tier, SwallowRules, Reverse generators | `Configuration/Source/Codegen.rs`                         |
+| `Codegen`                                    | Product, Identity, Sync, Contract, Reconcile, Tier, SwallowRules, Reverse, Services generators | `Configuration/Source/Codegen.rs`                         |
 | `Template` / `Documentation` / `Derive`      | Render templates, build/verify rustdoc, project behavioural IR              | `Configuration/Source/{Template,Documentation,Derive}.rs` |
 | `Build` / `Run`                              | Configuration-driven builds and development runs                            | `Configuration/Source/Build.rs`, `Run.rs`                 |
 | `Knowledge`                                  | Knowledge store, plans, receipts, reconcile, console                        | `Configuration/Source/Knowledge.rs`                       |
@@ -94,10 +94,13 @@ graph TB
 - **Format** - runs `Kind`: `Shell`, `Rust`, `Prettier`, `Python`, `Markdown`
   plus line-ending and Markdown-table handling; `--DryRun` reports counts.
 - **Codegen** - runs one generator (`Product`, `Identity`, `Sync`, `Contract`,
-  `Reconcile`, `Tier`, `SwallowRules`, `Reverse`) with `--DryRun` and `--Check`.
-  `Reverse` renders the Cocoon `Generated/ReverseRoutes.ts` Phase 0 parity
-  manifest (688 rows: 347 notifications, 341 requests, 684 distinct keys) from
-  the committed `Generated/ReversePolicy.ts` table.
+  `Reconcile`, `Tier`, `SwallowRules`, `Reverse`, `Services`) with `--DryRun`
+  and `--Check`. `Reverse` renders the Cocoon `Generated/ReverseRoutes.ts`
+  Phase 1a derived parity manifest (688 rows: 347 notifications, 341 requests,
+  684 distinct keys) from the policy's authored tables, Rest proxies/schemas
+  and the sender scan; the generated `RouteFacts` section is an output, not an
+  input. `Services` renders the Sky bridge `Services.d.ts` from
+  `Element/Sky/Model/Services.json`.
 - **Template and documentation** - `Template` renders each Element's template
   into its Markdown index; `Documentation` renders or verifies rustdoc trees;
   `Derive` projects an upstream module into behavioural IR.

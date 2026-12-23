@@ -1,0 +1,634 @@
+{
+  "Schema": "Land.Generation/1",
+  "Owners": [
+    {
+      "Name": "Maintain",
+      "Root": "Element/Maintain",
+      "Provides": [
+        "Codegen",
+        "Build::Mountain"
+      ]
+    },
+    {
+      "Name": "Water",
+      "Root": "Element/Water",
+      "Provides": [
+        "Emit"
+      ]
+    },
+    {
+      "Name": "Exchange",
+      "Root": "Element/Exchange",
+      "Provides": [
+        "Catalog"
+      ]
+    },
+    {
+      "Name": "Common",
+      "Root": "Element/Common",
+      "Provides": [
+        "DTO"
+      ]
+    }
+  ],
+  "Generators": [
+    {
+      "ID": "Maintain.Codegen.Product",
+      "Owner": "Maintain",
+      "Producer": "Maintain Codegen Product",
+      "Source": "Element/Maintain/Configuration/Source/Codegen/Product.rs",
+      "Status": "Legacy",
+      "Model": "Product::Document at Element/Sky/Public/product.json plus the resolved Product* environment overlay",
+      "Inputs": [
+        "Element/Sky/Public/product.json",
+        "Product* environment variables"
+      ],
+      "Outputs": [
+        "Element/Sky/Public/product.json"
+      ],
+      "Renderer": "Json",
+      "Effect": "Merge the resolved Product* variables into product.json when the bytes differ",
+      "Gate": "CodegenCheck"
+    },
+    {
+      "ID": "Maintain.Codegen.Identity",
+      "Owner": "Maintain",
+      "Producer": "Maintain Codegen Identity",
+      "Source": "Element/Maintain/Configuration/Source/Codegen/Identity.rs",
+      "Status": "Legacy",
+      "Model": "Codegen::Identity::Struct projected from product.json",
+      "Inputs": [
+        "Element/Sky/Public/product.json"
+      ],
+      "Outputs": [
+        "Element/Sky/Source/Function/Generated/ProductIdentity.ts",
+        "Element/Mountain/Target/release/product.json",
+        "Element/Mountain/Target/debug/product.json",
+        "Element/Sky/Target/product.json",
+        "Target/release/product.json",
+        "Target/debug/product.json"
+      ],
+      "Renderer": "Template",
+      "Effect": "Emit the typed identity module and fan product.json copies into the runtime targets",
+      "Gate": "CodegenCheck"
+    },
+    {
+      "ID": "Maintain.Codegen.Sync",
+      "Owner": "Maintain",
+      "Producer": "Maintain Codegen Sync",
+      "Source": "Element/Maintain/Configuration/Source/Codegen/Sync.rs",
+      "Status": "Legacy",
+      "Model": "Common::IPC::{Channel,SkyEvent,Route} rows plus the Wind/Sky/Mountain handler and discard vocabularies",
+      "Inputs": [
+        "Element/Common/Configuration/Source/IPC/Channel.rs",
+        "Element/Common/Configuration/Source/IPC/SkyEvent.rs",
+        "Element/Common/Configuration/Source/Build/Define.rs",
+        "Element/Common/Configuration/Source/IPC/ChannelStub.rs",
+        "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers"
+      ],
+      "Outputs": [
+        "Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.json",
+        "Element/Sky/Source/Function/Generated/SkyChannels.ts",
+        "Element/Wind/Source/IPC/SkyEvent.ts",
+        "Element/Wind/Source/IPC/Channel.ts",
+        "Element/Wind/Source/IPC/Generated/ChannelEvent.ts",
+        "Element/Wind/Source/IPC/ChannelRouteMap.ts",
+        "Element/Wind/Source/Configuration/Defines.ts",
+        "Element/Mountain/Configuration/Source/IPC/Generated/DiscardVocabulary.json",
+        "Element/Wind/Source/IPC/ChannelStubMap.ts"
+      ],
+      "Renderer": "Template",
+      "Effect": "Render and write the nine IPC and registry mirrors when their bytes differ",
+      "Gate": "CodegenCheck"
+    },
+    {
+      "ID": "Maintain.Codegen.Contract",
+      "Owner": "Maintain",
+      "Producer": "Maintain",
+      "Source": "Element/Maintain/Configuration/Source/Codegen/Contract.rs",
+      "Status": "Legacy",
+      "Model": "Derive::IPC::Project::Operation::Operation for the pinned diskFileSystemProviderClient.stat operation",
+      "Inputs": [
+        "Dependency/Microsoft/Dependency/Editor/src/vs/platform/files/common/diskFileSystemProviderClient.ts"
+      ],
+      "Outputs": [
+        "Target/Knowledge/Plan/IPC.redb",
+        "Target/Knowledge/Plan/IPCStat.ts",
+        "Element/Wind/Source/Service/Generated/IPCStat.ts"
+      ],
+      "Renderer": "Raw",
+      "Effect": "Record the IPC operation plan and write its TypeScript projection and export receipt",
+      "Gate": "CodegenCheck"
+    },
+    {
+      "ID": "Maintain.Codegen.Tier",
+      "Owner": "Maintain",
+      "Producer": "Maintain Codegen Tier",
+      "Source": "Element/Maintain/Configuration/Source/Codegen/Tier.rs",
+      "Status": "Legacy",
+      "Model": "Codegen::Tier::Capability rows (name, allowed values, default)",
+      "Inputs": [
+        "Element/Maintain/Configuration/Source/Codegen/Tier.ts"
+      ],
+      "Outputs": [
+        "Element/Wind/Source/Utility/Tier.ts"
+      ],
+      "Renderer": "Template",
+      "Effect": "Emit the Wind tier mirror from the capability table",
+      "Gate": "CodegenCheck"
+    },
+    {
+      "ID": "Maintain.Codegen.SwallowRules",
+      "Owner": "Maintain",
+      "Producer": "Maintain Codegen SwallowRules",
+      "Source": "Element/Maintain/Configuration/Source/Codegen/SwallowRules.rs",
+      "Status": "Legacy",
+      "Model": "Store::Provider::Type rows or Derive::Provider rows over Common::Route::Swallow",
+      "Inputs": [
+        "Target/Knowledge.redb (when the legacy store is present)",
+        "Common::Route::Swallow"
+      ],
+      "Outputs": [
+        "Element/Wind/Source/Generated/SwallowRules.ts"
+      ],
+      "Renderer": "Template",
+      "Effect": "Emit the Wind SwallowMap rule table",
+      "Gate": "CodegenCheck"
+    },
+    {
+      "ID": "Maintain.Codegen.Reverse",
+      "Owner": "Maintain",
+      "Producer": "Maintain Codegen Reverse",
+      "Source": "Element/Maintain/Configuration/Source/Codegen/Reverse.rs",
+      "Status": "Legacy",
+      "Model": "Derive::Reverse::Project::Route rows",
+      "Inputs": [
+        "Derive::Reverse route rows",
+        "Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts (authored sections)"
+      ],
+      "Outputs": [
+        "Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
+        "Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts#RouteFacts"
+      ],
+      "Renderer": "Template",
+      "Effect": "Render the reverse route manifest and splice the generated RouteFacts section into the authored policy",
+      "Gate": "CodegenCheck"
+    },
+    {
+      "ID": "Maintain.Codegen.Services",
+      "Owner": "Maintain",
+      "Producer": "Maintain Codegen Services",
+      "Source": "Element/Maintain/Configuration/Source/Codegen/Services.rs",
+      "Status": "Legacy",
+      "Model": "Element/Sky/Model/Services.json manifest plus Rest service and schema facts",
+      "Inputs": [
+        "Element/Sky/Model/Services.json",
+        "Element/Rest/Generated/Fact/services.json",
+        "Element/Rest/Generated/Fact/schemas.json"
+      ],
+      "Outputs": [
+        "Element/Sky/Source/Function/Sky/Bridge/Services.d.ts"
+      ],
+      "Renderer": "Raw",
+      "Effect": "Render the Sky bridge service-bag declarations from the manifest and facts",
+      "Gate": "CodegenCheck"
+    },
+    {
+      "ID": "Maintain.Build.Mountain.Environment",
+      "Owner": "Maintain",
+      "Producer": "Mountain Build",
+      "Source": "Element/Maintain/Configuration/Source/Build/Mountain/Environment.rs",
+      "Status": "Legacy",
+      "Model": "Compositional::Environment::Prewarm rows over the resolved environment",
+      "Inputs": [
+        "Resolved .env.Land* environment",
+        "Discovered environment keys"
+      ],
+      "Outputs": [
+        "Element/Mountain/Configuration/Generated/Rest/Environment.rs"
+      ],
+      "Renderer": "Raw",
+      "Effect": "Write the prewarmed environment module and fold environment directives into the build record",
+      "Gate": "MountainSourceGeneratedCheck"
+    },
+    {
+      "ID": "Maintain.Build.Mountain.EditorModel",
+      "Owner": "Maintain",
+      "Producer": "Mountain Build",
+      "Source": "Element/Maintain/Configuration/Source/Build/Mountain/Model.rs",
+      "Status": "Legacy",
+      "Model": "Lower::Plan over the Editor plan record in Knowledge.redb",
+      "Inputs": [
+        "Target/Knowledge.redb (Editor plan)",
+        "Element/Maintain/Configuration/Source/Build/Mountain/EditorModel.md"
+      ],
+      "Outputs": [
+        "Element/Mountain/Configuration/Generated/Rest/EditorModel.rs"
+      ],
+      "Renderer": "Raw",
+      "Effect": "Lower the Editor plan and write EditorModel.rs",
+      "Gate": "MountainSourceGeneratedCheck"
+    },
+    {
+      "ID": "Maintain.Build.Mountain.TrackModel",
+      "Owner": "Maintain",
+      "Producer": "Mountain Build",
+      "Source": "Element/Maintain/Configuration/Source/Build/Mountain/Model.rs",
+      "Status": "Legacy",
+      "Model": "Lower::Track model derived from the Mountain source tree",
+      "Inputs": [
+        "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest",
+        "Element/Maintain/Configuration/Source/Build/Mountain/TrackModel.md"
+      ],
+      "Outputs": [
+        "Element/Mountain/Configuration/Generated/Rest/TrackModel.rs"
+      ],
+      "Renderer": "Raw",
+      "Effect": "Derive the track registration table and write TrackModel.rs",
+      "Gate": "TrackModelCheck"
+    },
+    {
+      "ID": "Maintain.Build.Mountain.Cfg",
+      "Owner": "Maintain",
+      "Producer": "Mountain Build",
+      "Source": "Element/Maintain/Configuration/Source/Build/Mountain/Cfg.rs",
+      "Status": "Legacy",
+      "Model": "Constructive::Emit::Emit_Cfg_Flags over the active rails in Knowledge.redb",
+      "Inputs": [
+        "Target/Knowledge.redb (rails and capabilities)"
+      ],
+      "Outputs": [],
+      "Renderer": "Raw",
+      "Effect": "Fold the cfg and check-cfg directives into the build record",
+      "Gate": "MountainSourceGeneratedCheck"
+    },
+    {
+      "ID": "Maintain.Build.Mountain.Agent",
+      "Owner": "Maintain",
+      "Producer": "Mountain Build",
+      "Source": "Element/Maintain/Configuration/Source/Build/Mountain/Agent.rs",
+      "Status": "Legacy",
+      "Model": "Common::Agent::Directory::Row joined with Common::Agent::Directory policy",
+      "Inputs": [
+        "Element/Rest/Generated/Fact/promptLocations.json"
+      ],
+      "Outputs": [
+        "Element/Mountain/Configuration/Generated/Rest/AgentDirectories.rs"
+      ],
+      "Renderer": "Raw",
+      "Effect": "Write the agent directory module",
+      "Gate": "MountainSourceGeneratedCheck"
+    },
+    {
+      "ID": "Maintain.Build.Mountain.Constants",
+      "Owner": "Maintain",
+      "Producer": "Mountain Build",
+      "Source": "Element/Maintain/Configuration/Source/Build/Mountain/Constants.rs",
+      "Status": "Legacy",
+      "Model": "Rest::Fact::Constants::Row projected to the selected Rust consts",
+      "Inputs": [
+        "Element/Rest/Generated/Fact/constants.json"
+      ],
+      "Outputs": [
+        "Element/Mountain/Configuration/Generated/Rest/Constants.rs"
+      ],
+      "Renderer": "Raw",
+      "Effect": "Write the selected upstream constants",
+      "Gate": "MountainSourceGeneratedCheck"
+    },
+    {
+      "ID": "Maintain.Build.Mountain.TauriConfig",
+      "Owner": "Maintain",
+      "Producer": "Mountain Build",
+      "Source": "Element/Maintain/Configuration/Source/Build/Mountain/TauriConfig.rs",
+      "Status": "Legacy",
+      "Model": "Common::TauriConfig::Row projected to the selected Rust consts",
+      "Inputs": [
+        "Element/Rest/Generated/Fact/tauriConfig.json"
+      ],
+      "Outputs": [
+        "Element/Mountain/Configuration/Generated/Rest/TauriConfig.rs"
+      ],
+      "Renderer": "Raw",
+      "Effect": "Write the Tauri configuration constants",
+      "Gate": "MountainSourceGeneratedCheck"
+    },
+    {
+      "ID": "Maintain.Build.Mountain.Lifecycle",
+      "Owner": "Maintain",
+      "Producer": "Mountain Build",
+      "Source": "Element/Maintain/Configuration/Source/Build/Mountain/Lifecycle.rs",
+      "Status": "Legacy",
+      "Model": "Common::LifecyclePhase::Row projected to u8 consts",
+      "Inputs": [
+        "Element/Rest/Generated/Fact/lifecyclePhase.json"
+      ],
+      "Outputs": [
+        "Element/Mountain/Configuration/Generated/Rest/Lifecycle.rs"
+      ],
+      "Renderer": "Raw",
+      "Effect": "Write the lifecycle phase constants",
+      "Gate": "MountainSourceGeneratedCheck"
+    },
+    {
+      "ID": "Maintain.Build.Mountain.EffectClaims",
+      "Owner": "Maintain",
+      "Producer": "Mountain Build",
+      "Source": "Element/Maintain/Configuration/Source/Build/Mountain/EffectClaims.rs",
+      "Status": "Legacy",
+      "Model": "Rest::Fact::EffectClaims::Row rows",
+      "Inputs": [
+        "Element/Rest/Generated/Fact/effectClaims.json"
+      ],
+      "Outputs": [
+        "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs"
+      ],
+      "Renderer": "Raw",
+      "Effect": "Write the effect claim table and domain predicates",
+      "Gate": "MountainEffectClaimsCheck"
+    },
+    {
+      "ID": "Maintain.Build.Mountain.ExpandedRegistries",
+      "Owner": "Maintain",
+      "Producer": "Model from Knowledge.redb",
+      "Source": "Element/Maintain/Configuration/Source/Build/Mountain/Registry.rs",
+      "Status": "Legacy",
+      "Model": "Constructive::Emit::Expanded_Registries (Command and Terminal tables)",
+      "Inputs": [
+        "Target/Knowledge.redb (commands and terminals)"
+      ],
+      "Outputs": [
+        "Element/Mountain/Configuration/Generated/Rest/Commands.rs",
+        "Element/Mountain/Configuration/Generated/Rest/Terminals.rs"
+      ],
+      "Renderer": "Raw",
+      "Effect": "Write the expanded-only registry tables",
+      "Gate": "MountainSourceGeneratedCheck"
+    },
+    {
+      "ID": "Maintain.Build.Mountain.RouteRegistration",
+      "Owner": "Maintain",
+      "Producer": "Model from Knowledge.redb",
+      "Source": "Element/Maintain/Configuration/Source/Build/Mountain/Registry.rs",
+      "Status": "Legacy",
+      "Model": "Store::Emit::Route_Registration_For over routes, capabilities and rails",
+      "Inputs": [
+        "Target/Knowledge.redb (routes, capabilities and rails)"
+      ],
+      "Outputs": [
+        "Element/Mountain/Configuration/Generated/Rest/Routes.rs"
+      ],
+      "Renderer": "Raw",
+      "Effect": "Write the route registration table",
+      "Gate": "MountainSourceGeneratedCheck"
+    },
+    {
+      "ID": "Maintain.Build.Mountain.Registries",
+      "Owner": "Maintain",
+      "Producer": "Model from Knowledge.redb",
+      "Source": "Element/Maintain/Configuration/Source/Build/Mountain/Registry.rs",
+      "Status": "Legacy",
+      "Model": "Constructive::Emit::Registries settled registry set",
+      "Inputs": [
+        "Target/Knowledge.redb (all registry families)"
+      ],
+      "Outputs": [
+        "Element/Mountain/Configuration/Generated/Rest/Events.rs",
+        "Element/Mountain/Configuration/Generated/Rest/Conditions.rs",
+        "Element/Mountain/Configuration/Generated/Rest/Mined.rs",
+        "Element/Mountain/Configuration/Generated/Rest/Consumers.rs",
+        "Element/Mountain/Configuration/Generated/Rest/Schemas.rs",
+        "Element/Mountain/Configuration/Generated/Rest/Services.rs",
+        "Element/Mountain/Configuration/Generated/Rest/Boundaries.rs",
+        "Element/Mountain/Configuration/Generated/Rest/Channels.rs",
+        "Element/Mountain/Configuration/Generated/Rest/Proxies.rs",
+        "Element/Mountain/Configuration/Generated/Rest/ExtensionPoints.rs",
+        "Element/Mountain/Configuration/Generated/Rest/StateFamilies.rs",
+        "Element/Mountain/Configuration/Generated/Rest/Menus.rs",
+        "Element/Mountain/Configuration/Generated/Rest/Hosts.rs",
+        "Element/Mountain/Configuration/Generated/Rest/HostEntries.rs",
+        "Element/Mountain/Configuration/Generated/Rest/Capabilities.rs",
+        "Element/Mountain/Configuration/Generated/Rest/Extensions.rs",
+        "Element/Mountain/Configuration/Generated/Rest/Keybindings.rs",
+        "Element/Mountain/Configuration/Generated/Rest/Requirement.rs",
+        "Element/Mountain/Configuration/Generated/Rest/Hooks.rs",
+        "Element/Mountain/Configuration/Generated/Rest/Compositions.rs",
+        "Element/Mountain/Configuration/Generated/Rest/Selections.rs",
+        "Element/Mountain/Configuration/Generated/Rest/Rails.rs",
+        "Element/Mountain/Configuration/Generated/Rest/Subscriptions.rs",
+        "Element/Mountain/Configuration/Generated/Rest/Connections.rs",
+        "Element/Mountain/Configuration/Generated/Rest/Freezes.rs",
+        "Element/Mountain/Configuration/Generated/Rest/Locks.rs",
+        "Element/Mountain/Configuration/Generated/Rest/Views.rs",
+        "Element/Mountain/Configuration/Generated/Rest/Concepts.rs",
+        "Element/Mountain/Configuration/Generated/Rest/Columns.rs",
+        "Element/Mountain/Configuration/Generated/Rest/Filters.rs",
+        "Element/Mountain/Configuration/Generated/Rest/Listeners.rs",
+        "Element/Mountain/Configuration/Generated/Rest/Indexes.rs",
+        "Element/Mountain/Configuration/Generated/Rest/Settlement.rs"
+      ],
+      "Renderer": "Raw",
+      "Effect": "Fold, expand and fold the registry set until it settles, then write the settled tables and receipt",
+      "Gate": "MountainSourceGeneratedCheck"
+    },
+    {
+      "ID": "Maintain.Build.Mountain.Tauri",
+      "Owner": "Maintain",
+      "Producer": "Mountain Build",
+      "Source": "Element/Maintain/Configuration/Source/Build/Mountain/Tauri.rs",
+      "Status": "Legacy",
+      "Model": "Element/Mountain/tauri.conf.json plus the Sky static application tree",
+      "Inputs": [
+        "Element/Mountain/tauri.conf.json",
+        "Element/Mountain/tauri.conf.json5",
+        "Element/Mountain/Cargo.toml",
+        "Element/Sky/Target/Static"
+      ],
+      "Outputs": [
+        "Element/Mountain/tauri.conf.json",
+        "Element/Sky/Target/Static/Application"
+      ],
+      "Renderer": "Json",
+      "Effect": "Mutate the Tauri configuration for the active tier scheme and materialize the static application tree",
+      "Gate": "MountainSourceGeneratedCheck"
+    },
+    {
+      "ID": "Water.Emit.Emit",
+      "Owner": "Water",
+      "Producer": "Water",
+      "Source": "Element/Water/Emit/Source/Emit.rs",
+      "Status": "Legacy",
+      "Model": "Water Core::Surface::Table, Flow::RouteState, Map rows and Dictionary",
+      "Inputs": [
+        "Element/Water/Target/Map/Mountain.json",
+        "Element/Water/Target/Dictionary.json",
+        "Element/Water/Target/RouteState.json",
+        "Element/Water/Target/Shortcuts.json",
+        "Element/Water/Target/Protocol.json"
+      ],
+      "Outputs": [
+        "Element/Mountain/Configuration/Generated/Water",
+        "Element/Mountain/Configuration/Override/Water"
+      ],
+      "Renderer": "Quote",
+      "Effect": "Write the Mountain generated and override surface trees after the product boundary gate",
+      "Gate": "WaterEmitCheck"
+    },
+    {
+      "ID": "Water.Emit.Cocoon",
+      "Owner": "Water",
+      "Producer": "Water",
+      "Source": "Element/Water/Emit/Source/Cocoon.rs",
+      "Status": "Legacy",
+      "Model": "Water Protocol.json, Policy.json, Harness/Events.json and RouteState rows",
+      "Inputs": [
+        "Element/Water/Target/Protocol.json",
+        "Element/Water/Target/Policy.json",
+        "Element/Water/Target/Harness/Events.json",
+        "Element/Water/Target/RouteState.json"
+      ],
+      "Outputs": [
+        "Element/Cocoon/Configuration/Generated/MainContext.ts",
+        "Element/Cocoon/Configuration/Generated/.Water_Emit.json"
+      ],
+      "Renderer": "Template",
+      "Effect": "Write the Cocoon MainContext protocol table",
+      "Gate": "WaterEmitCheck"
+    },
+    {
+      "ID": "Water.Emit.Vine",
+      "Owner": "Water",
+      "Producer": "Water",
+      "Source": "Element/Water/Emit/Source/Vine.rs",
+      "Status": "Legacy",
+      "Model": "Water RPC rows plus the extHost.protocol.ts shape methods",
+      "Inputs": [
+        "Element/Water/Target/Protocol.json",
+        "Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.protocol.ts"
+      ],
+      "Outputs": [
+        "Element/Vine/Configuration/Generated/RPC.rs",
+        "Element/Vine/Configuration/Generated/Module.rs",
+        "Element/Vine/Configuration/Generated/Water.proto",
+        "Element/Vine/Configuration/Generated/.Water_Emit.json"
+      ],
+      "Renderer": "Quote",
+      "Effect": "Write the Vine gRPC proto and handler tree",
+      "Gate": "WaterEmitCheck"
+    },
+    {
+      "ID": "Water.Emit.SurfaceTree",
+      "Owner": "Water",
+      "Producer": "Water",
+      "Source": "Element/Water/Emit/Source/SurfaceTree.rs",
+      "Status": "Legacy",
+      "Model": "Water Core::Surface::Table and Tables (Policy, Shortcuts, UI and Protocol rows)",
+      "Inputs": [
+        "Element/Water/Target/SurfaceTable.json",
+        "Element/Water/Target/Policy.json",
+        "Element/Water/Target/Shortcuts.json",
+        "Element/Water/Target/UI.json",
+        "Element/Water/Target/Protocol.json"
+      ],
+      "Outputs": [
+        "Element/Wind/Configuration/Generated"
+      ],
+      "Renderer": "Template",
+      "Effect": "Write per-Element typed surface tables when an Element is declared (Elements() is empty at HEAD)",
+      "Gate": "WaterEmitCheck"
+    },
+    {
+      "ID": "Water.Emit.Summary",
+      "Owner": "Water",
+      "Producer": "Emit::Summary::Write",
+      "Source": "Element/Water/Emit/Source/Summary.rs",
+      "Status": "Registered",
+      "Model": "Emit::Route::Selection plus the reverse artifact list derived by Emit::Summary::Reverse_Artifacts from Reverse.json (owned by Reverse::Reverse::Artifacts_Of) or the Reverse/Mountain/Generated stubs",
+      "Inputs": [
+        "Element/Water/Target/RouteState.json",
+        "Element/Water/Reverse.json",
+        "Element/Water/Reverse/Mountain/Generated",
+        "Element/Water/Emit/Summary.json (canonical snapshot)"
+      ],
+      "Outputs": [
+        "Element/Water/Target/Summary.json"
+      ],
+      "Renderer": "Serde",
+      "Effect": "Write the Water route summary manifest beside the resolved RouteState ledger (Water/ or Water/Target/); a Water ledger, not counted in .Water_Emit.json",
+      "Gate": "WaterEmitCheck"
+    },
+    {
+      "ID": "Exchange.Catalog",
+      "Owner": "Exchange",
+      "Producer": "Exchange::Catalog::Write",
+      "Source": "Element/Exchange/Configuration/Source/Catalog.rs",
+      "Status": "Registered",
+      "Model": "Exchange::Catalog::Summary typed serde rows (Counts, Element_Row, Capability_Row, Custom_Row) reusing Declare::Material/Declare::Payload owner rows",
+      "Inputs": [
+        "Element/*/Configuration/Source/Export.rs",
+        "Element/*/Source/Export.ts",
+        "Element/*/Configuration/Source/Assembly.rs"
+      ],
+      "Outputs": [
+        "Element/Exchange/Configuration/Generated/Catalog.json"
+      ],
+      "Renderer": "Serde",
+      "Effect": "Scan assemblies, custom dialects, projected exports and resolved requirements and write Catalog.json through Hosted::File::Write::Fn",
+      "Gate": "ExchangeTest"
+    },
+    {
+      "ID": "Common.DTO",
+      "Owner": "Common",
+      "Producer": "Common DTO",
+      "Source": "Element/Common/Configuration/DTO.json",
+      "Status": "Registered",
+      "Model": "Common::DTO::Manifest plus the Mountain DTO classification manifest (planned generator)",
+      "Inputs": [
+        "Element/Common/Configuration/DTO.json",
+        "Element/Mountain/Configuration/DTO.json"
+      ],
+      "Outputs": [
+        "Element/Common/Configuration/Generated/DTO.ts",
+        "Element/Mountain/Configuration/Generated/Rest/DTO.rs"
+      ],
+      "Renderer": "TSrc",
+      "Effect": "Planned: emit typed DTO declarations for Sky and Mountain from the Common family manifest",
+      "Gate": "Planned"
+    }
+  ],
+  "Findings": [
+    {
+      "ID": "Generation.Findings.MaintainWaterTrees",
+      "Mode": "Report",
+      "Detail": "Maintain Codegen and Build/Mountain write generated files under Element/*/Source/**/Generated and Element/Mountain/Configuration/Generated/Rest; Water Emit writes Element/Mountain/Configuration/Generated/Water and Element/Mountain/Configuration/Override/Water. The roots are disjoint at HEAD; the shared Element generated-tree boundary stays a report-mode finding until owner-named trees land.",
+      "Writers": [
+        "Maintain.Codegen.Sync",
+        "Water.Emit.Emit"
+      ]
+    },
+    {
+      "ID": "Generation.Findings.CocoonGeneratedRoots",
+      "Mode": "Report",
+      "Detail": "Cocoon receives Maintain Codegen Reverse output under Element/Cocoon/Source/Protocol/Generated and Water Emit Cocoon output under Element/Cocoon/Configuration/Generated. Both are generated Cocoon TypeScript under distinct roots.",
+      "Writers": [
+        "Maintain.Codegen.Reverse",
+        "Water.Emit.Cocoon"
+      ]
+    },
+    {
+      "ID": "Generation.Findings.MountainGeneratedRoots",
+      "Mode": "Report",
+      "Detail": "Mountain receives Rest tables from Maintain Build/Mountain under Configuration/Generated/Rest, IPC tables from Maintain Codegen Sync under Configuration/Source/IPC/Generated, and Water surface tables under Configuration/Generated/Water. The three generated trees are disjoint at HEAD.",
+      "Writers": [
+        "Maintain.Build.Mountain.Registries",
+        "Maintain.Codegen.Sync",
+        "Water.Emit.Emit"
+      ]
+    }
+  ],
+  "Overlaps": [],
+  "SpliceAllow": [
+    "Element/Water/Emit/Source/Summary.rs",
+    "Element/Exchange/Configuration/Source/Catalog.rs"
+  ]
+}

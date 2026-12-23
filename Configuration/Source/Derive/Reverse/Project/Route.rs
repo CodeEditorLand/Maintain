@@ -1,9 +1,10 @@
-//! # Derive::Reverse::Project::Route: one reverse route row and one fact
+//! # Derive::Reverse::Project::Route: one reverse route row and one derived fact
 //!
 //! ## Contract
 //!
-//! - `Fact`: the committed Phase 0 parity fact (`Key`, `Kind`, `Shape`,
-//!   `Proxy`) read from `ReversePolicy.ts`.
+//! - `Fact`: the derived parity fact (`Key`, `Kind`, `Shape`, `Proxy`) that
+//!   `Codegen::Reverse` renders back into the generated `RouteFacts` section of
+//!   `ReversePolicy.ts`.
 //! - `Struct`: the emitted route row adding `Family`, `HandlerId` and `Source`
 //!   to the fact fields.
 //! - `MUST` keep the field names PascalCase because the generator serialises
@@ -13,14 +14,15 @@
 //! ## Limits
 //!
 //! - Does not validate itself; `Derive::Reverse::Fn` owns validation.
-//! - Does not carry the route `Run` handler; Phase 0 only emits metadata.
+//! - Does not carry the route `Run` handler; the registry only emits metadata
+//!   while `Protocol/Reverse.ts` keeps the handler behaviour.
 //!
 //! Because: the parity test compares the emitted metadata with the live hand
 //! tables, so the fact and the row must name the same four fields.
 
 use serde::{Deserialize, Serialize};
 
-/// One committed Phase 0 route fact.
+/// One derived reverse route fact.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Fact {
 	/// The Mountain/Sky wire key.

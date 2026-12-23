@@ -4,7 +4,8 @@
 //!
 //! - `EmitEffectClaims(&mut Build) -> Result<(), Box<dyn std::error::Error>>`:
 //!   read `../Rest/Generated/Fact/effectClaims.json` (Rest's reflection of
-//!   every `CreateEffectForRequest` domain's `Matches` predicate) and write
+//!   every `CreateEffectForRequest` domain's `Matches` predicate) into the
+//!   shared `Rest::Fact::EffectClaims::Row::Struct` and write
 //!   `Configuration/Generated/Rest/EffectClaims.rs`.
 //! - `Require_Fact(At:&Path) -> Result<(), String>`: refuse a missing fact file,
 //!   naming it, so a build never silently reuses a stale generated module.
@@ -34,22 +35,6 @@ const Facts:&str = "../Rest/Generated/Fact/effectClaims.json";
 
 /// The generated file in `Generated()`.
 const File:&str = "EffectClaims.rs";
-
-/// One row of Rest's effectClaims fact.
-#[derive(Debug, Clone, serde::Deserialize)]
-struct Row {
-	/// The domain module name.
-	Domain:String,
-
-	/// The claimed method or prefix.
-	Method:String,
-
-	/// `Exact`, `Prefix`, `Suffix` or `Gate`.
-	Kind:String,
-
-	/// Whether an exact method is an IPC channel wire.
-	Known:bool,
-}
 
 /// Emit `Generated/Rest/EffectClaims.rs` from Rest's effectClaims fact.
 ///
@@ -97,7 +82,8 @@ pub fn Fn(At:&Path) -> Result<String, String> {
 	let Text = std::fs::read_to_string(At)
 		.map_err(|Each| format!("{}: {Each}", At.display()))?;
 
-	let Parsed:Vec<Row> = serde_json::from_str(&Text)
+	let Parsed:Vec<Rest::Fact::EffectClaims::Row::Struct> =
+		serde_json::from_str(&Text)
 		.map_err(|Each| format!("{}: {Each}", At.display()))?;
 
 	let mut Exact:BTreeMap<&str, Vec<&str>> = BTreeMap::new();

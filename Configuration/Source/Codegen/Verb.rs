@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the closed set of eight codegen operations: `Product`, `Identity`,
-//!   `Sync`, `Contract`, `Reconcile`, `Tier`, `SwallowRules` and `Reverse`.
+//! - `Enum`: the closed set of nine codegen operations: `Product`, `Identity`,
+//!   `Sync`, `Contract`, `Reconcile`, `Tier`, `SwallowRules`, `Reverse` and
+//!   `Services`.
 //! - `MUST` each variant state its `#[value(name = "...")]` spelling
 //!   (mechanism: explicit attribute per variant).
 //! - Refuses a free-form operation name when clap parses the argument
@@ -56,4 +57,9 @@ pub enum Enum {
 	/// Emit the Cocoon reverse route manifest from the committed policy/facts.
 	#[value(name = "Reverse")]
 	Reverse,
+
+	/// Emit the Sky bridge service-bag declarations from the authored manifest
+	/// and the Rest fact rows.
+	#[value(name = "Services")]
+	Services,
 }

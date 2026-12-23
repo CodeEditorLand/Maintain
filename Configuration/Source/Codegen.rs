@@ -1,11 +1,11 @@
-//! # Codegen: the four generators over the Land tree
+//! # Codegen: the generators over the Land tree
 //!
 //! ## Contract
 //!
 //! - `Schema index`: declares the codegen children `All`, `Contract`,
 //!   `Eliminated`, `Emit`, `Identity`, `SwallowRules`, `Product`, `Reconcile`,
-//!   `Run`, `Show`, `Sync`, `Table`, `Tier`, `Reverse` and `Verb`; owns no
-//!   definition.
+//!   `Run`, `Services`, `Show`, `Sync`, `Table`, `Tier`, `Reverse` and `Verb`;
+//!   owns no definition.
 //!
 //! ## Limits
 //!
@@ -35,6 +35,8 @@ pub mod Reconcile;
 pub mod Reverse;
 
 pub mod Run;
+
+pub mod Services;
 
 pub mod Show;
 
