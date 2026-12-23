@@ -4,7 +4,8 @@
 //!
 //! - `Fn(Root:&Path, IsDev:bool) -> Result<(), String>`: run Mountain's ordered
 //!   build pipeline from `Root`, emit generated tables into
-//!   `Root/Configuration/Generated/Rest`, and return the outcome.
+//!   `Root/Configuration/Generated/Rest`
+//!   (`Common::Surface::Path::RestGeneratedRoot`), and return the outcome.
 //! - `Generated() -> PathBuf`: `Configuration/Generated/Rest` under the
 //!   Mountain root.
 //! - `Out(<File>, <Text>)`: write one generated file through `Eliminate::Emit`
@@ -73,7 +74,8 @@ pub(super) fn Prepare_Frontend(Root:&Path) -> Result<(), String> {
 }
 
 /// The Rest-derived directory the generated tables are written to.
-pub(super) const SourceGeneratedRoot:&str = "Configuration/Generated/Rest";
+pub(super) const SourceGeneratedRoot:&str =
+	Common::Surface::Path::RestGeneratedRoot;
 
 /// Emit the `Route*` cfg features the resolved preset needs.
 ///
