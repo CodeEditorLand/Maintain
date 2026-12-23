@@ -161,12 +161,12 @@ so a verb cannot be added to the parser and forgotten.
 
     `Codegen` runs one generator over the tree: `Product`, `Identity`, `Sync`,
     `Contract`, `Reconcile`, `Tier`, `SwallowRules`, `Reverse` or `Services`.
-    `Reverse` renders `Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts`
-    from the Reverse Phase 1a derivation (the policy's authored tables, Rest
-    proxies/schemas and the sender scan; 688 rows: 347 notifications, 341
-    requests, 684 distinct keys). `Services` renders the Sky bridge
-    `Services.d.ts` from `Element/Sky/Model/Services.json`. It supports
-    `--DryRun` and `--Check`.
+    `Reverse` renders
+    `Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts` from the Reverse
+    Phase 1a derivation (the policy's authored tables, Rest proxies/schemas and
+    the sender scan; 688 rows: 347 notifications, 341 requests, 684 distinct
+    keys). `Services` renders the Sky bridge `Services.d.ts` from
+    `Element/Sky/Model/Services.json`. It supports `--DryRun` and `--Check`.
 
 - **Template Rendering.**
 
@@ -262,8 +262,8 @@ so a verb cannot be added to the parser and forgotten.
     configuration CLI. The configuration covers profiles, workbench, node
     version, environment, dependency, TOML/JSON/plist editing, the Rhai engine
     and target detection. `Build` resolves, lists, shows and validates profiles;
-    the canonical route record defines 37 build profiles mapped onto 18 Mountain
-    presets (35 Vine profiles plus `oxc-bundle` and `swc-bundle`).
+    the canonical route record defines 39 build profiles mapped onto 23 Mountain
+    presets (37 Vine profiles plus `oxc-bundle` and `swc-bundle`).
 
 - **AST Inliner.**
 
@@ -382,7 +382,7 @@ graph LR
 | Repository    | `Configuration/Source/Repository.rs`, `Repository/`       | The git operations: status, hooks, init, modules, license, reset, identity, setting, merge, rebase, pin, default, rename, sync, configure, transport, origin, advance, branch, absorb, garbage, commit-graph, prune, save. |
 | Update        | `Configuration/Source/Update/`                            | The plan/apply/refuse decision and the tooling inventory (`Plan`, `Apply`, `Install`, `Pin`, `Verify`, `Tools`, `Scopes`).                                                                                                 |
 | Format        | `Configuration/Source/Format.rs`, `Format/`               | The format passes (`Shell`, `Rust`, `Prettier`, `Python`, `Markdown`), line endings, Markdown tables and the report.                                                                                                       |
-| Codegen       | `Configuration/Source/Codegen.rs`, `Codegen/`             | The generators (`Product`, `Identity`, `Sync`, `Contract`, `Reconcile`, `Tier`, `SwallowRules`, `Reverse`, `Services`) and the emitted table.                                                                                |
+| Codegen       | `Configuration/Source/Codegen.rs`, `Codegen/`             | The generators (`Product`, `Identity`, `Sync`, `Contract`, `Reconcile`, `Tier`, `SwallowRules`, `Reverse`, `Services`) and the emitted table.                                                                              |
 | Documentation | `Configuration/Source/Documentation.rs`, `Documentation/` | The rustdoc trees: per-Element and aggregate render, the currency check and the policy.                                                                                                                                    |
 | Template      | `Configuration/Source/Template.rs`, `Template/`           | An Element's exported template rendered by Topcoat through `Grammar::Template!` into its Markdown index.                                                                                                                   |
 | Derive        | `Configuration/Source/Derive.rs`, `Derive/`               | Project one upstream module into the behavioural IR (`Channel`, `Command`, `Diff`, `Editor`, `Handler`, `IPC`, `Registration`, `Relay`, `Reverse`, `Runtime`, `SkyChannel`, `Track`).                                      |

@@ -7,9 +7,9 @@
 //!   `ReversePolicy.ts`: `RouteKeyGroups` (the keys with no sender witness and
 //!   their reasons), `RouteBindings` (authored `Shape`/`Proxy` targets and
 //!   reasons), `RouteKindOverrides` (authored route kinds and reasons),
-//!   `LegacyAliasGroups` (flattened to its `Methods`),
-//!   `DynamicShapeTargets`, `DynamicProxyTargets`,
-//!   `IntentionalUnmappedSenders` and `DynamicSenderReasons` (its keys).
+//!   `LegacyAliasGroups` (flattened to its `Methods`), `DynamicShapeTargets`,
+//!   `DynamicProxyTargets`, `IntentionalUnmappedSenders` and
+//!   `DynamicSenderReasons` (its keys).
 //! - `MUST` read only the named top-level `export const` values; the file's
 //!   TypeScript type annotations are skipped up to the `=` assignment.
 //! - `MUST` refuse an empty reason, an empty key, an empty shape or proxy, an
@@ -23,8 +23,10 @@
 //! - The JSON scanner is bracket/quote aware but not a TypeScript parser; it
 //!   assumes each consumed value is a JSON array or object and that no
 //!   top-level type annotation contains ` = `.
-//! - Does not read the audit-only `WorkbenchOnly*` entries or
-//!   `TierChannelPrefixes`.
+//! - Does not read the audit-only `WorkbenchOnly*` entries,
+//!   `TierChannelPrefixes`, `ProtocolShapeAliases` or
+//!   `UnmappedProtocolMethods`; the protocol-facts audit in
+//!   `Cocoon/Test/Protocol/ReverseAudit.test.ts` owns them.
 //! - Does not validate route keys against the protocol facts; `Derive::Reverse`
 //!   owns that validation.
 //!
@@ -42,6 +44,7 @@ use super::Project::Policy;
 #[derive(serde::Deserialize)]
 struct KeyGroup {
 	Reason:String,
+
 	Keys:Vec<String>,
 }
 
@@ -49,7 +52,9 @@ struct KeyGroup {
 #[derive(serde::Deserialize)]
 struct BindingRow {
 	Key:String,
+
 	Shape:String,
+
 	Proxy:String,
 }
 
@@ -57,6 +62,7 @@ struct BindingRow {
 #[derive(serde::Deserialize)]
 struct BindingGroup {
 	Reason:String,
+
 	Routes:Vec<BindingRow>,
 }
 
@@ -64,6 +70,7 @@ struct BindingGroup {
 #[derive(serde::Deserialize)]
 struct KindRow {
 	Key:String,
+
 	Kinds:Vec<String>,
 }
 
@@ -71,6 +78,7 @@ struct KindRow {
 #[derive(serde::Deserialize)]
 struct KindGroup {
 	Reason:String,
+
 	Routes:Vec<KindRow>,
 }
 
@@ -78,6 +86,7 @@ struct KindGroup {
 #[derive(serde::Deserialize)]
 struct LegacyGroup {
 	Methods:Vec<String>,
+
 	Reason:String,
 }
 
@@ -128,7 +137,9 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Policy::Struct, Vec<String>> {
 		}
 
 		for Row in Group.Routes {
-			if Row.Key.is_empty() || Row.Shape.is_empty() || Row.Proxy.is_empty()
+			if Row.Key.is_empty()
+				|| Row.Shape.is_empty()
+				|| Row.Proxy.is_empty()
 			{
 				return Err(vec![format!(
 					"{Path}: RouteBindings has an empty key, shape or proxy"
@@ -180,11 +191,8 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Policy::Struct, Vec<String>> {
 				}
 			}
 
-			let Entry = Policy::Kind {
-				Kinds:Row.Kinds,
-
-				Reason:Group.Reason.clone(),
-			};
+			let Entry =
+				Policy::Kind { Kinds:Row.Kinds, Reason:Group.Reason.clone() };
 
 			if RouteKinds.insert(Row.Key.clone(), Entry).is_some() {
 				return Err(vec![format!(
@@ -263,7 +271,8 @@ fn Parse<T:DeserializeOwned>(Text:&str, Name:&str) -> Result<T, String> {
 	let Body = Json(Text, Name)
 		.ok_or_else(|| format!("no `export const {Name}` JSON value"))?;
 
-	serde_json::from_str(Body).map_err(|Each| format!("`{Name}` is not JSON: {Each}"))
+	serde_json::from_str(Body)
+		.map_err(|Each| format!("`{Name}` is not JSON: {Each}"))
 }
 
 /// Locate one named top-level `export const <Name>` JSON array/object body.

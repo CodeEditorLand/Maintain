@@ -332,3 +332,15 @@ path = "Test/TypeScript.rs"
 [[test]]
 name = "GenerationRegistry"
 path = "Test/GenerationRegistry.rs"
+
+[[test]]
+name = "TypeScriptValidation"
+path = "Test/TypeScriptValidation.rs"
+
+[[test]]
+name = "Transport"
+path = "Test/Codegen/TransportManifest.rs"
+
+[[test]]
+name = "GenerationEffect"
+path = "Test/GenerationEffect.rs"

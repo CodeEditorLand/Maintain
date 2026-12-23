@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<LandRoot>, <Request>) -> Type<Artefact>`: read the rows, apply the
-//!   aliases, render through `Codegen::Table::Render` and validate with
+//!   aliases, render the `default` table through `Codegen::Table::Render` (TSrc
+//!   `Model::Value` through the `Machine`) and validate with
 //!   `Codegen::Table::Validate`.
 //! - `MUST` sort the pairs by wire name, then variant, so the mirror is
 //!   independent of declaration order (mechanism: `sort_by`).
@@ -46,14 +47,13 @@ pub fn Fn(
 		Left.1.cmp(&Right.1).then_with(|| Left.0.cmp(&Right.0))
 	});
 
-	let Rendered = super::super::super::Table::Validate(
-		Request.Tag,
-		&super::super::super::Table::Render(
-			Request.Source,
-			&Pairs,
-			Request.Tail,
-		),
+	let Table = super::super::super::Table::Render(
+		Request.Source,
+		&Pairs,
+		Request.Tail,
 	)?;
+
+	let Rendered = super::super::super::Table::Validate(Request.Tag, &Table)?;
 
 	Ok(super::super::Artefact {
 		Path:LandRoot.join(Request.Destination),

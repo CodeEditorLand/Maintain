@@ -23,9 +23,13 @@
 //! - `MUST` every channel name come from parsed syntax or the event table,
 //!   never from a regex over the file text (mechanism: the extract calls and
 //!   `RequestEmits`'s `syn` parse).
-//! - `MUST` render through the sibling `SkyChannels.ts` template compiled by
-//!   `Compile::Template!`, substituting `__NAMES__`, `__ROWS__` and `__COUNT__`
-//!   (mechanism: one `Hosted::Template::Apply` call).
+//! - `MUST` render through the sibling `SkyChannels.ts` skeleton and the TSrc
+//!   `Syntactic::TypeScript::Machine`: the `SkyChannels` rows are composed as a
+//!   `Model::Value::Array` wrapped in `AsConst`, the count as a
+//!   `Model::Value::Number`, and both are patched at their OXC spans
+//!   (mechanism: one `Machine::Run` call). `SkyChannelName` derives from the
+//!   rendered rows (`(typeof SkyChannels)[number]["Name"]`) instead of a second
+//!   generated union.
 //! - `MUST` fail on an unreadable file (mechanism: `Read::Fn`).
 //! - `MUST NOT` write; the caller owns the dry-run and write decision
 //!   (mechanism: returns an `Artefact`).
@@ -52,6 +56,7 @@
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
+use Syntactic::TypeScript::{Machine, Model::Value};
 
 use crate::{
 	Derive::{
@@ -472,32 +477,38 @@ impl RequestCollector<'_> {
 
 /// Render the Sky channel mirror as TypeScript.
 fn Render(Found:&[Channel::Struct]) -> Type<String> {
-	let Names_Text = match Found.is_empty() {
-		true => "string".to_string(),
+	let Rows:Vec<Value> = Found
+		.iter()
+		.map(|Each| {
+			Value::Object(vec![
+				("Name".to_string(), Value::String(Each.Name.clone())),
+				(
+					"EmittedFrom".to_string(),
+					Value::Array(
+						Each.EmittedFrom
+							.iter()
+							.map(|Path| Value::String(Path.clone()))
+							.collect(),
+					),
+				),
+				(
+					"ListenedFromSky".to_string(),
+					Value::Bool(Each.ListenedFromSky),
+				),
+			])
+		})
+		.collect();
 
-		false => {
-			let Values:Vec<String> = Found
-				.iter()
-				.map(|Each| Hosted::TS::Quote::Fn(&Each.Name))
-				.collect();
+	let Patches:[(String, Value); 2] = [
+		(
+			"SkyChannels".to_string(),
+			Value::AsConst(Box::new(Value::Array(Rows))),
+		),
+		("SkyChannelCount".to_string(), Value::Number(Found.len() as f64)),
+	];
 
-			Hosted::TS::Union_Lines::Fn(&Values)
-		},
-	};
-
-	let Text =
-		Tabular::JSON::Tabbed(Found).map_err(|Cause| Enum::Manifest(Cause))?;
-
-	let Rows_Text = Hosted::TS::As::Fn(&Text, "const");
-
-	let Rendered = Hosted::Template::Apply::Fn(
-		Template,
-		&[
-			("__NAMES__", &Names_Text),
-			("__ROWS__", &Rows_Text),
-			("__COUNT__", &Hosted::TS::Number::Fn(Found.len())),
-		],
-	);
+	let Rendered = Machine::Run(Template, &Patches)
+		.map_err(|Each| Enum::Manifest(format!("SkyChannels: {Each}")))?;
 
 	super::super::Table::Validate("SkyChannels", &Rendered)
 }

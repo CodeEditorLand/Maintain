@@ -7,9 +7,10 @@
 //!   plus the sentinel hydrator) and return its path and text.
 //! - `MUST` sort the rows by `Channel` so the mirror is independent of
 //!   declaration order (mechanism: `sort_by`).
-//! - `MUST` render through the sibling `ChannelStubMap.ts` template compiled by
-//!   `Compile::Template!`, substituting `__SOURCE__` and `__ROWS__` (mechanism:
-//!   one `Hosted::Template::Apply` call).
+//! - `MUST` render through the sibling `ChannelStubMap.ts` skeleton and the
+//!   TSrc `Syntactic::TypeScript::Machine`: the `StubRows` rows are composed as
+//!   a `Model::Value::Array` of objects and patched at its OXC span (mechanism:
+//!   one `Machine::Run` call).
 //! - `MUST` derive the rows from the syntax-aware extractor, never from a regex
 //!   over the file text (mechanism: the one extract call).
 //! - `MUST` accept an empty table: every channel served by a Mountain handler
@@ -19,8 +20,9 @@
 //!
 //! ## Limits
 //!
-//! - Does not validate that a row's `Methods` text is a JSON object; the
-//!   consumer hydrator owns that.
+//! - Does not validate that a row's `Methods` text is a JSON object; it is
+//!   carried as a TSrc `Value::Raw` expression and the consumer hydrator owns
+//!   the sentinel semantics.
 //! - Does not validate the TypeScript beyond `Codegen::Table::Validate`.
 //!
 //! Because: the stub table is one authored constant, so the build can render
@@ -28,7 +30,12 @@
 
 use std::path::Path;
 
-use crate::{Derive::Stub::Project::Row, Runtime::Error::Result::Type};
+use Syntactic::TypeScript::{Machine, Model::Value};
+
+use crate::{
+	Derive::Stub::Project::Row,
+	Runtime::Error::{Enum, Result::Type},
+};
 
 /// The single source of truth for the channel stub table.
 const Source:&str = "Element/Common/Configuration/Source/IPC/ChannelStub.rs";
@@ -68,25 +75,23 @@ fn Render(Rows:&[Row::Struct]) -> Type<String> {
 
 	Sorted.sort_by(|Left, Right| Left.Channel.cmp(&Right.Channel));
 
-	let RowItems:Vec<String> = Sorted
+	let RowItems:Vec<Value> = Sorted
 		.iter()
 		.map(|Each| {
-			Hosted::TS::InlineObject::Fn(&[
-				Hosted::TS::Property::Fn(
-					"Channel",
-					&Hosted::TS::Quote::Fn(&Each.Channel),
-				),
-				Hosted::TS::Property::Fn("Methods", &Each.Methods),
+			Value::InlineObject(vec![
+				("Channel".to_string(), Value::String(Each.Channel.clone())),
+				("Methods".to_string(), Value::Raw(Each.Methods.clone())),
 			])
 		})
 		.collect();
 
-	let Rows_Text = Hosted::Template::Items::Fn(&RowItems, "\t");
+	let Patches:[(String, Value); 1] =
+		[("StubRows".to_string(), Value::Array_Inline(RowItems))];
 
-	let Rendered = Hosted::Template::Apply::Fn(
-		Template,
-		&[("__SOURCE__", Source), ("__ROWS__", &Rows_Text)],
-	);
+	let Skeleton = Template.replace("__SOURCE__", Source);
+
+	let Rendered = Machine::Run(&Skeleton, &Patches)
+		.map_err(|Each| Enum::Manifest(format!("ChannelStubMap: {Each}")))?;
 
 	super::super::Table::Validate("ChannelStubMap", &Rendered)
 }

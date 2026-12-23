@@ -9,10 +9,11 @@
 //! - `MUST` sort the alias rows by channel, the predicate rows by prefix, the
 //!   tier rows by prefix and the swallow rows by channel, so the mirror is
 //!   independent of declaration order (mechanism: `sort_by`).
-//! - `MUST` render through the sibling `ChannelRouteMap.ts` template compiled
-//!   by `Compile::Template!`, substituting `__SOURCE__`, `__ALIAS__`,
-//!   `__PREFIXES__`, `__TIER__` and `__SWALLOW__` (mechanism: one
-//!   `Hosted::Template::Apply` call).
+//! - `MUST` render through the sibling `ChannelRouteMap.ts` skeleton and the
+//!   TSrc `Syntactic::TypeScript::Machine`: the alias and tier declarations are
+//!   `Model::Value::Object_Spaced`, the predicate list and swallow rows are
+//!   `Model::Value::Array_Inline` of `InlineArray`, and all four are patched at
+//!   their OXC spans (mechanism: one `Machine::Run` call).
 //! - `MUST` derive the rows from the syntax-aware extractor, never from a regex
 //!   over the file text (mechanism: the one extract call).
 //! - `MUST` refuse empty alias, predicate, tier or swallow sets naming the
@@ -30,6 +31,8 @@
 //! render the mirror without a human running a generator.
 
 use std::path::Path;
+
+use Syntactic::TypeScript::{Machine, Model::Value};
 
 use crate::Runtime::Error::{Enum, Result::Type};
 
@@ -93,14 +96,9 @@ fn Render(
 
 	SortedAliases.sort_by(|Left, Right| Left.Channel.cmp(&Right.Channel));
 
-	let AliasMembers:Vec<String> = SortedAliases
+	let AliasMembers:Vec<(String, Value)> = SortedAliases
 		.iter()
-		.map(|Each| {
-			Hosted::TS::Property::Fn(
-				&Each.Channel,
-				&Hosted::TS::Quote::Fn(&Each.Prefix),
-			)
-		})
+		.map(|Each| (Each.Channel.clone(), Value::String(Each.Prefix.clone())))
 		.collect();
 
 	let mut SortedPredicates:Vec<
@@ -109,9 +107,9 @@ fn Render(
 
 	SortedPredicates.sort_by(|Left, Right| Left.Prefix.cmp(&Right.Prefix));
 
-	let PrefixItems:Vec<String> = SortedPredicates
+	let PrefixItems:Vec<Value> = SortedPredicates
 		.iter()
-		.map(|Each| Hosted::TS::Quote::Fn(&Each.Prefix))
+		.map(|Each| Value::String(Each.Prefix.clone()))
 		.collect();
 
 	let mut SortedTiers:Vec<&crate::Derive::Channel::Project::Tier::Struct> =
@@ -119,13 +117,10 @@ fn Render(
 
 	SortedTiers.sort_by(|Left, Right| Left.Prefix.cmp(&Right.Prefix));
 
-	let TierMembers:Vec<String> = SortedTiers
+	let TierMembers:Vec<(String, Value)> = SortedTiers
 		.iter()
 		.map(|Each| {
-			Hosted::TS::Property::Fn(
-				&Each.Prefix,
-				&Hosted::TS::Quote::Fn(&Each.Capability),
-			)
+			(Each.Prefix.clone(), Value::String(Each.Capability.clone()))
 		})
 		.collect();
 
@@ -135,35 +130,31 @@ fn Render(
 
 	SortedSwallows.sort_by(|Left, Right| Left.Channel.cmp(&Right.Channel));
 
-	let SwallowItems:Vec<String> = SortedSwallows
+	let SwallowItems:Vec<Value> = SortedSwallows
 		.iter()
 		.map(|Each| {
-			Hosted::TS::InlineArray::Fn(&[
-				Hosted::TS::Quote::Fn(&Each.Channel),
-				Hosted::TS::Quote::Fn(&Each.Kind),
-				Hosted::TS::Quote::Fn(&Each.Owner),
+			Value::InlineArray(vec![
+				Value::String(Each.Channel.clone()),
+				Value::String(Each.Kind.clone()),
+				Value::String(Each.Owner.clone()),
 			])
 		})
 		.collect();
 
-	let Alias_Text = Hosted::TS::Object_Spaced::Fn(&AliasMembers);
+	let Patches:Vec<(String, Value)> = vec![
+		("ChannelRouteAlias".to_string(), Value::Object_Spaced(AliasMembers)),
+		(
+			"RoutePredicatePrefixes".to_string(),
+			Value::Array_Inline(PrefixItems),
+		),
+		("ChannelRouteTier".to_string(), Value::Object_Spaced(TierMembers)),
+		("ChannelRouteSwallow".to_string(), Value::Array_Inline(SwallowItems)),
+	];
 
-	let Prefix_Text = Hosted::TS::Array_Spaced::Fn(&PrefixItems);
+	let Skeleton = Template.replace("__SOURCE__", Source);
 
-	let Tier_Text = Hosted::TS::Object_Spaced::Fn(&TierMembers);
-
-	let Swallow_Text = Hosted::TS::Array_Spaced::Fn(&SwallowItems);
-
-	let Rendered = Hosted::Template::Apply::Fn(
-		Template,
-		&[
-			("__SOURCE__", Source),
-			("__ALIAS__", &Alias_Text),
-			("__PREFIXES__", &Prefix_Text),
-			("__TIER__", &Tier_Text),
-			("__SWALLOW__", &Swallow_Text),
-		],
-	);
+	let Rendered = Machine::Run(&Skeleton, &Patches)
+		.map_err(|Each| Enum::Manifest(format!("ChannelRouteMap: {Each}")))?;
 
 	super::super::Table::Validate("ChannelRouteMap", &Rendered)
 }

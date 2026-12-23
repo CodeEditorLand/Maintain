@@ -301,9 +301,7 @@ fn Registration_Telemetry_Bindings_Inside_If() {
 		.expect("the bindings are extracted");
 
 	assert!(
-		Bindings
-			.iter()
-			.any(|Each| Each.Service == "IServerTelemetryService"),
+		Bindings.iter().any(|Each| Each.Service == "IServerTelemetryService"),
 		"the if-block binding would be read once if/else blocks are walked"
 	);
 
@@ -312,10 +310,7 @@ fn Registration_Telemetry_Bindings_Inside_If() {
 	let Receipt = RegistrationExtract::Receipt(Text, "Fixture.ts")
 		.expect("the pass is counted");
 
-	assert_eq!(
-		Receipt.Candidate, 2,
-		"every services.set call is a candidate"
-	);
+	assert_eq!(Receipt.Candidate, 2, "every services.set call is a candidate");
 
 	assert_eq!(Receipt.Recognized, 2);
 
@@ -368,9 +363,7 @@ fn Registration_Synthetic_If_Block_Is_Omitted() {
 	);
 
 	assert!(
-		!Bindings
-			.iter()
-			.any(|Each| Each.Service == "IServerTelemetryService"),
+		!Bindings.iter().any(|Each| Each.Service == "IServerTelemetryService"),
 		"the if-block binding is omitted"
 	);
 
@@ -636,8 +629,8 @@ fn Runtime_Synthetic_Cache_Rows() {
 		"aarch64-apple-darwin/NODE/20":24
 	}}"#;
 
-	let Entries =
-		RuntimeExtract::Fn(Text, "Fixture.json").expect("the fixture is parsed");
+	let Entries = RuntimeExtract::Fn(Text, "Fixture.json")
+		.expect("the fixture is parsed");
 
 	assert_eq!(
 		Entries.len(),
@@ -794,10 +787,9 @@ fn Channel_Tuple_And_Test_Module_Calls_Are_Not_Read() {
 		ChannelExtract::Call(Text, "Fixture.rs").expect("the fixture parses");
 
 	assert!(
-		Calls
-			.iter()
-			.any(|Each| Each.Function == "Open"
-				&& Each.Variant == "DocumentsOpen"),
+		Calls.iter().any(|Each| {
+			Each.Function == "Open" && Each.Variant == "DocumentsOpen"
+		}),
 		"the direct call is read"
 	);
 
@@ -811,10 +803,9 @@ fn Channel_Tuple_And_Test_Module_Calls_Are_Not_Read() {
 	);
 
 	assert!(
-		Calls
-			.iter()
-			.any(|Each| Each.Function == "Run"
-				&& Each.Variant == "WindowShowTextDocument"),
+		Calls.iter().any(|Each| {
+			Each.Function == "Run" && Each.Variant == "WindowShowTextDocument"
+		}),
 		"the nested test module's call would be read once modules are walked"
 	);
 }
@@ -1031,10 +1022,8 @@ fn Provider_Pinned_Swallow_Policy() {
 /// validates, and each maps to the swallow rule the Wind shim consumes.
 #[test]
 fn Provider_Synthetic_Swallow_Rows() {
-	let Root = std::env::temp_dir().join(format!(
-		"maintain-provider-swallow-{}",
-		std::process::id()
-	));
+	let Root = std::env::temp_dir()
+		.join(format!("maintain-provider-swallow-{}", std::process::id()));
 
 	let _ = std::fs::remove_dir_all(&Root);
 

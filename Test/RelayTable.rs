@@ -12,8 +12,19 @@
 //!   generated MainContext does not declare yet (`$showInputBox`, `$show`,
 //!   `$resize`, `$showTextDocument`, `$saveAs`); the unresolved list is
 //!   printed, never hidden.
-//! - `MUST` assert `Resolved + Unresolved == 67`, at least 62 keys resolve,
-//!   and the generated table is non-vacuous (89 shapes, 565 methods).
+//! - The five unresolved keys are verified legacy/upstream-only spellings:
+//!   Rest's `proxies.json`/`schemas.json` (`extHost.protocol.ts`) do not
+//!   declare `MainThreadOutputServiceShape.$show`,
+//!   `MainThreadQuickOpenShape.$showInputBox`,
+//!   `MainThreadTerminalServiceShape.$resize`,
+//!   `MainThreadTextEditorsShape.$showTextDocument` or
+//!   `MainThreadWorkspaceShape.$saveAs`, and the compiled Rest ext-host
+//!   protocol has no such methods, so they cannot resolve against the generated
+//!   `MainContext`; their wire values still resolve against Mountain's
+//!   route/claim vocabulary, so the table keeps them as forward mappings
+//!   instead of deleting them.
+//! - `MUST` assert `Resolved + Unresolved == 67`, at least 62 keys resolve, and
+//!   the generated table is non-vacuous (89 shapes, 565 methods).
 //! - `Fallback_Matches_RelayMethod`: for every table entry, `Fallback` returns
 //!   the mapped wire with and without the `ExtHostRPC/` prefix; the `$scm:`,
 //!   `<Shape>.<name>` and stripped fallbacks match the cases
@@ -30,8 +41,10 @@
 //! - Does not read Rest's `Target/Protocol.json` or Water's `Target`; the
 //!   generated `MainContext.ts` is the only protocol fact read.
 //! - Does not validate `MethodTable` keys against Rest facts beyond the
-//!   generated table, so the five hand-authored keys are reported rather than
-//!   proven absent from every upstream protocol.
+//!   generated table at test time, so the five hand-authored keys are still
+//!   reported rather than proven absent here; they were checked statically
+//!   against Rest's `proxies.json`/`schemas.json` and the compiled ext-host
+//!   protocol when the table was audited.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -52,22 +65,24 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use std::collections::{BTreeMap, BTreeSet};
-
-use std::path::{Path, PathBuf};
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};
 
 use LibraryMaintain::Derive::Relay;
 
 /// The hand-authored keys the generated MainContext does not declare.
+///
+/// All five are absent from Rest's `proxies.json`/`schemas.json` and from the
+/// compiled ext-host protocol (see the module contract); they stay listed
+/// because their wire mappings are valid Mountain routes, not because the
+/// generated table is expected to grow them.
 const KnownUnresolved:&[&str] = &[
 	"MainThreadQuickOpenShape/$showInputBox",
-
 	"MainThreadOutputServiceShape/$show",
-
 	"MainThreadTerminalServiceShape/$resize",
-
 	"MainThreadTextEditorsShape/$showTextDocument",
-
 	"MainThreadWorkspaceShape/$saveAs",
 ];
 
@@ -79,9 +94,7 @@ fn Read(Path:&Path) -> String {
 }
 
 /// The repository root of the Maintain package.
-fn Root() -> PathBuf {
-	PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-}
+fn Root() -> PathBuf { PathBuf::from(env!("CARGO_MANIFEST_DIR")) }
 
 #[test]
 fn Method_Table_Resolves() {
@@ -89,9 +102,8 @@ fn Method_Table_Resolves() {
 
 	let RelayText = Read(&Base.join("../Cocoon/Source/Protocol/Relay.ts"));
 
-	let ContextText = Read(
-		&Base.join("../Cocoon/Configuration/Generated/MainContext.ts"),
-	);
+	let ContextText =
+		Read(&Base.join("../Cocoon/Configuration/Generated/MainContext.ts"));
 
 	let ChannelText =
 		Read(&Base.join("../Common/Configuration/Source/IPC/Channel.rs"));
@@ -104,11 +116,8 @@ fn Method_Table_Resolves() {
 		"../Mountain/Configuration/Source/RPC/CocoonService/GenericRequest/Dispatcher.rs",
 	));
 
-	let Table = Relay::Table::Fn(
-		&RelayText,
-		"Cocoon/Source/Protocol/Relay.ts",
-	)
-	.expect("Relay.ts MethodTable extracts");
+	let Table = Relay::Table::Fn(&RelayText, "Cocoon/Source/Protocol/Relay.ts")
+		.expect("Relay.ts MethodTable extracts");
 
 	let Context = Relay::MainContext::Fn(
 		&ContextText,
@@ -130,6 +139,7 @@ fn Method_Table_Resolves() {
 
 	let Routes = Relay::Routes::Fn(
 		&RoutesText,
+
 		"Mountain/Configuration/Source/RPC/CocoonService/GenericRequest/Dispatcher.rs",
 	)
 	.expect("Dispatcher.rs routes extract");
@@ -175,8 +185,7 @@ fn Method_Table_Resolves() {
 	);
 
 	assert_eq!(
-		Context.Methods,
-		565,
+		Context.Methods, 565,
 		"expected 565 MainContext method rows, read {}",
 		Context.Methods
 	);
@@ -186,10 +195,7 @@ fn Method_Table_Resolves() {
 		"no DefineChannels! wires read from Channel.rs"
 	);
 
-	assert!(
-		!Vocabulary.Claims.is_empty(),
-		"no EffectClaims::Rows claims read"
-	);
+	assert!(!Vocabulary.Claims.is_empty(), "no EffectClaims::Rows claims read");
 
 	assert!(
 		!Vocabulary.Routes.is_empty(),
@@ -211,19 +217,17 @@ fn Method_Table_Resolves() {
 	);
 
 	assert!(
-		Report.Resolved
+		Report
+			.Resolved
 			.iter()
 			.any(|Each| Each.as_str() == "MainThreadFileSystemShape/$readFile"),
 		"MainThreadFileSystemShape/$readFile did not resolve"
 	);
 
 	assert!(
-		Report.Resolved
-			.iter()
-			.any(|Each| {
-				Each.as_str()
-					== "MainThreadTreeViewsShape/$resolveDropFileData"
-			}),
+		Report.Resolved.iter().any(|Each| {
+			Each.as_str() == "MainThreadTreeViewsShape/$resolveDropFileData"
+		}),
 		"MainThreadTreeViewsShape/$resolveDropFileData did not resolve"
 	);
 
@@ -303,16 +307,12 @@ fn Method_Table_Resolves() {
 fn Fallback_Matches_RelayMethod() {
 	let RelayText = Read(&Root().join("../Cocoon/Source/Protocol/Relay.ts"));
 
-	let Table = Relay::Table::Fn(
-		&RelayText,
-		"Cocoon/Source/Protocol/Relay.ts",
-	)
-	.expect("Relay.ts MethodTable extracts");
+	let Table = Relay::Table::Fn(&RelayText, "Cocoon/Source/Protocol/Relay.ts")
+		.expect("Relay.ts MethodTable extracts");
 
 	// Every mapped entry returns its wire with both surface spellings.
 	for Each in &Table.Entry {
-		let WithPrefix =
-			format!("ExtHostRPC/{}", Each.Shape);
+		let WithPrefix = format!("ExtHostRPC/{}", Each.Shape);
 
 		assert_eq!(
 			Relay::Fallback(&Table, &WithPrefix, &Each.Method),
@@ -337,150 +337,98 @@ fn Fallback_Matches_RelayMethod() {
 			"$showOpenDialog",
 			"UserInterface.ShowOpenDialog",
 		),
-
 		(
 			"ExtHostRPC/MainThreadDiaglogsShape",
 			"$showSaveDialog",
 			"UserInterface.ShowSaveDialog",
 		),
-
 		(
 			"ExtHostRPC/MainThreadQuickOpenShape",
 			"$showInputBox",
 			"UserInterface.ShowInputBox",
 		),
-
 		(
 			"ExtHostRPC/MainThreadCommandsShape",
 			"$executeCommand",
 			"executeCommand",
 		),
-
-		(
-			"ExtHostRPC/MainThreadWorkspaceShape",
-			"$saveAll",
-			"saveAll",
-		),
-
+		("ExtHostRPC/MainThreadWorkspaceShape", "$saveAll", "saveAll"),
 		(
 			"ExtHostRPC/MainThreadMessageServiceShape",
 			"$showMessage",
 			"showMessage",
 		),
-
 		(
 			"ExtHostRPC/MainThreadTextEditorsShape",
 			"$tryShowTextDocument",
 			"showTextDocument",
 		),
-
 		(
 			"ExtHostRPC/MainThreadWorkspaceShape",
 			"$startFileSearch",
 			"findFiles",
 		),
-
 		(
 			"ExtHostRPC/MainThreadWorkspaceShape",
 			"$startTextSearch",
 			"findTextInFiles",
 		),
-
 		(
 			"ExtHostRPC/MainThreadSCMShape",
 			"$registerSourceControl",
 			"$scm:registerSourceControl",
 		),
-
 		(
 			"ExtHostRPC/MainThreadQuickDiffShape",
 			"$registerQuickDiffProvider",
 			"$scm:registerQuickDiffProvider",
 		),
-
 		(
 			"ExtHostRPC/MainThreadTerminalServiceShape",
 			"$createTerminal",
 			"$terminal:create",
 		),
-
-		(
-			"ExtHostRPC/MainThreadTerminalServiceShape",
-			"$show",
-			"Terminal.Show",
-		),
-
+		("ExtHostRPC/MainThreadTerminalServiceShape", "$show", "Terminal.Show"),
 		(
 			"ExtHostRPC/MainThreadTreeViewsShape",
 			"$registerTreeViewDataProvider",
 			"$tree:register",
 		),
-
-		(
-			"ExtHostRPC/MainThreadTreeViewsShape",
-			"$reveal",
-			"tree.reveal",
-		),
-
+		("ExtHostRPC/MainThreadTreeViewsShape", "$reveal", "tree.reveal"),
 		(
 			"ExtHostRPC/MainThreadWebviewsShape",
 			"$postMessage",
 			"webview.postMessage",
 		),
-
 		(
 			"ExtHostRPC/MainThreadWebviewViewsShape",
 			"$registerWebviewViewProvider",
 			"webview.registerView",
 		),
-
-		(
-			"ExtHostRPC/MainThreadStatusBarShape",
-			"$setEntry",
-			"$statusBar:set",
-		),
-
+		("ExtHostRPC/MainThreadStatusBarShape", "$setEntry", "$statusBar:set"),
 		(
 			"ExtHostRPC/MainThreadOutputServiceShape",
 			"$register",
 			"output.create",
 		),
-
-		(
-			"ExtHostRPC/MainThreadFileSystemShape",
-			"$readFile",
-			"fs.readFile",
-		),
-
-		(
-			"ExtHostRPC/MainThreadWorkspaceShape",
-			"$save",
-			"Workspace.Save",
-		),
-
+		("ExtHostRPC/MainThreadFileSystemShape", "$readFile", "fs.readFile"),
+		("ExtHostRPC/MainThreadWorkspaceShape", "$save", "Workspace.Save"),
 		(
 			"ExtHostRPC/MainThreadConfigurationShape",
 			"$updateConfigurationOption",
 			"Configuration.Update",
 		),
-
 		(
 			"ExtHostRPC/MainThreadQuickOpenShape",
 			"$show",
 			"MainThreadQuickOpenShape.show",
 		),
-
 		(
 			"ExtHostRPC/MainThreadDiagnosticsShape",
 			"$clear",
 			"MainThreadDiagnosticsShape.clear",
 		),
-
-		(
-			"ExtHostRPC/MainThreadWindowShape",
-			"plain",
-			"plain",
-		),
+		("ExtHostRPC/MainThreadWindowShape", "plain", "plain"),
 	];
 
 	for (Surface, Method, Expected) in Cases {
@@ -554,11 +502,8 @@ fn Unknown_Key_Is_Reported() {
 		Ambiguous:BTreeSet::new(),
 	};
 
-	let Context = Relay::MainContext::Struct {
-		Methods:0,
-
-		Shapes:BTreeMap::new(),
-	};
+	let Context =
+		Relay::MainContext::Struct { Methods:0, Shapes:BTreeMap::new() };
 
 	let mut Routes:BTreeSet<String> = BTreeSet::new();
 
@@ -585,8 +530,5 @@ fn Unknown_Key_Is_Reported() {
 
 	assert_eq!(Report.Evidence.len(), 1);
 
-	assert_eq!(
-		Report.Evidence[0].1,
-		"Route:fs.readFile".to_string()
-	);
+	assert_eq!(Report.Evidence[0].1, "Route:fs.readFile".to_string());
 }

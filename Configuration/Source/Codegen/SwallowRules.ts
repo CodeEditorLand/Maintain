@@ -8,4 +8,4 @@ export interface SwallowRule {
 	redirectTo: string;
 }
 
-export const Rules = __RULES__;
+export const Rules = [];

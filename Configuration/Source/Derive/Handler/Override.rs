@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Table`: the `(Module, Wire)` pairs for ARRT handler modules whose wire
-//!   is not resolved uniquely from `Store::Vocabulary::IPC` or
+//! - `Table`: the `(Module, Wire)` pairs for ARRT handler modules whose wire is
+//!   not resolved uniquely from `Store::Vocabulary::IPC` or
 //!   `Common::IPC::Channel`; every row is an explicit decision, never inferred.
 //! - `Fn(Module:&str) -> Option<&'static str>`: the pinned wire for one
 //!   `::`-joined module path, or `None` when the table does not name it.
@@ -31,7 +31,10 @@ pub const Table:&[(&str, &str)] = &[
 	("Encryption::Key", "encryption:key"),
 	("Extension::ExtensionGetManifest", "extension:getManifest"),
 	("Extension::ExtensionInstall", "extension:install"),
-	("Extension::NotifyCocoonDeltaExtensions", "extension:notifyCocoonDeltaExtensions"),
+	(
+		"Extension::NotifyCocoonDeltaExtensions",
+		"extension:notifyCocoonDeltaExtensions",
+	),
 	("Extension::ExtensionUninstall", "extension:uninstall"),
 	("Extension::UserExtensionDirectory", "extension:userExtensionDirectory"),
 	("Extension::VSIXPathFromArgs", "extension:vSIXPathFromArgs"),
@@ -39,20 +42,44 @@ pub const Table:&[(&str, &str)] = &[
 	("ExtensionHost::StarterCreate", "extensionHost:starterCreate"),
 	("ExtensionTipsService", "extensionTipsService"),
 	("ExternalTerminal", "externalTerminal"),
-	("FileSystem::Native::FileCloneNative", "fileSystem:native:fileCloneNative"),
+	(
+		"FileSystem::Native::FileCloneNative",
+		"fileSystem:native:fileCloneNative",
+	),
 	("FileSystem::Native::FileCloseFd", "fileSystem:native:fileCloseFd"),
-	("FileSystem::Native::FileDeleteNative", "fileSystem:native:fileDeleteNative"),
-	("FileSystem::Native::FileExistsNative", "fileSystem:native:fileExistsNative"),
-	("FileSystem::Native::FileMkdirNative", "fileSystem:native:fileMkdirNative"),
+	(
+		"FileSystem::Native::FileDeleteNative",
+		"fileSystem:native:fileDeleteNative",
+	),
+	(
+		"FileSystem::Native::FileExistsNative",
+		"fileSystem:native:fileExistsNative",
+	),
+	(
+		"FileSystem::Native::FileMkdirNative",
+		"fileSystem:native:fileMkdirNative",
+	),
 	("FileSystem::Native::FileOpenFd", "fileSystem:native:fileOpenFd"),
 	("FileSystem::Native::FileReadFd", "fileSystem:native:fileReadFd"),
 	("FileSystem::Native::FileReadNative", "fileSystem:native:fileReadNative"),
-	("FileSystem::Native::FileReaddirNative", "fileSystem:native:fileReaddirNative"),
-	("FileSystem::Native::FileRenameAtomic", "fileSystem:native:fileRenameAtomic"),
-	("FileSystem::Native::FileRenameNative", "fileSystem:native:fileRenameNative"),
+	(
+		"FileSystem::Native::FileReaddirNative",
+		"fileSystem:native:fileReaddirNative",
+	),
+	(
+		"FileSystem::Native::FileRenameAtomic",
+		"fileSystem:native:fileRenameAtomic",
+	),
+	(
+		"FileSystem::Native::FileRenameNative",
+		"fileSystem:native:fileRenameNative",
+	),
 	("FileSystem::Native::FileStatNative", "fileSystem:native:fileStatNative"),
 	("FileSystem::Native::FileWriteFd", "fileSystem:native:fileWriteFd"),
-	("FileSystem::Native::FileWriteNative", "fileSystem:native:fileWriteNative"),
+	(
+		"FileSystem::Native::FileWriteNative",
+		"fileSystem:native:fileWriteNative",
+	),
 	("Git::HandleCancel", "git:handleCancel"),
 	("Git::HandleCheckout", "git:handleCheckout"),
 	("Git::HandleClone", "git:handleClone"),
@@ -79,7 +106,10 @@ pub const Table:&[(&str, &str)] = &[
 	("ManagedSettings::FileGetManaged", "managedSettings:fileGetManaged"),
 	("ManagedSettings::FileGetRaw", "managedSettings:fileGetRaw"),
 	("ManagedSettings::NativeGetManaged", "managedSettings:nativeGetManaged"),
-	("ManagedSettings::NativeUpdatePolicyDefinitions", "managedSettings:nativeUpdatePolicyDefinitions"),
+	(
+		"ManagedSettings::NativeUpdatePolicyDefinitions",
+		"managedSettings:nativeUpdatePolicyDefinitions",
+	),
 	("NativeHost::ClipboardHas", "nativeHost:clipboardHas"),
 	("NativeHost::ClipboardPNG", "nativeHost:clipboardPNG"),
 	("NativeHost::ClipboardReadBuffer", "nativeHost:clipboardReadBuffer"),

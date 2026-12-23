@@ -2,19 +2,21 @@
 //!
 //! ## Contract
 //!
-//! - `LedgerDeclaresOwnersAndGenerators`: `Element/Maintain/Model/Generation.json`
-//!   parses with `Schema == "Land.Generation/1"`, declares unique owners whose
-//!   root is `Element/<Name>` and exists, and declares unique generator rows
-//!   with a known owner, an existing `Source`, non-empty `Inputs`, a known
-//!   `Status` and a known `Renderer`; the seeded Maintain Codegen, Build/Mountain,
-//!   Water Emit, Exchange and planned DTO rows are present.
+//! - `LedgerDeclaresOwnersAndGenerators`:
+//!   `Element/Maintain/Model/Generation.json` parses with `Schema ==
+//!   "Land.Generation/1"`, declares unique owners whose root is
+//!   `Element/<Name>` and exists, and declares unique generator rows with a
+//!   known owner, an existing `Source`, non-empty `Inputs`, a known `Status`
+//!   and a known `Renderer`; the seeded Maintain Codegen, Build/Mountain, Water
+//!   Emit, Exchange and planned DTO rows are present.
 //! - `DiscoveredGeneratorsAreRegisteredOnce`: the registry check passes, so
 //!   every generator discovered from `Codegen::All::Operations`, the
 //!   `Build::Mountain` pipeline, the Water Emit module list and the Exchange
 //!   custom dialect scan appears exactly once with a matching source and
 //!   producer, and no row is stale.
-//! - `OutputPathsHaveOneProducer`: the collision check passes, so no output path
-//!   or `path#Section` has two producers; the report-mode findings are valid.
+//! - `OutputPathsHaveOneProducer`: the collision check passes, so no output
+//!   path or `path#Section` has two producers; the report-mode findings are
+//!   valid.
 //! - `ProvenanceHeadersMatchProducer`: the provenance check passes, so every
 //!   generated `.rs`/`.ts`/`.md` output outside `Target/` carries its producer
 //!   banner.
@@ -61,7 +63,9 @@ use std::{
 use LibraryMaintain::Gate;
 
 /// The repository root, two levels above `Element/Maintain`.
-fn RepoRoot() -> PathBuf { PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..") }
+fn RepoRoot() -> PathBuf {
+	PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
+}
 
 /// Read and parse the generation ledger below `Root`.
 fn Ledger(Root:&Path) -> Gate::Generation_Ledger {
@@ -123,11 +127,7 @@ fn LedgerDeclaresOwnersAndGenerators() {
 	for Row in &Ledger.Generators {
 		assert!(!Row.ID.is_empty(), "generator ID is non-empty");
 
-		assert!(
-			IDs.insert(Row.ID.clone()),
-			"duplicate generator: {}",
-			Row.ID
-		);
+		assert!(IDs.insert(Row.ID.clone()), "duplicate generator: {}", Row.ID);
 
 		assert!(
 			Owners.contains(&Row.Owner),
@@ -175,6 +175,7 @@ fn LedgerDeclaresOwnersAndGenerators() {
 		"Maintain.Codegen.Identity",
 		"Maintain.Codegen.Tier",
 		"Maintain.Codegen.SwallowRules",
+		"Maintain.Codegen.Transport",
 		"Maintain.Build.Mountain.EffectClaims",
 		"Maintain.Build.Mountain.TrackModel",
 		"Maintain.Build.Mountain.Agent",
@@ -182,12 +183,14 @@ fn LedgerDeclaresOwnersAndGenerators() {
 		"Maintain.Build.Mountain.Lifecycle",
 		"Maintain.Build.Mountain.TauriConfig",
 		"Maintain.Build.Mountain.EditorModel",
+		"Maintain.Derive.Implementation",
 		"Water.Emit.Emit",
 		"Water.Emit.Cocoon",
 		"Water.Emit.Vine",
 		"Water.Emit.SurfaceTree",
 		"Water.Emit.Summary",
 		"Exchange.Catalog",
+		"Exchange.Generation",
 		"Common.DTO",
 	] {
 		assert!(IDs.contains(ID), "ledger is missing generator {ID}");

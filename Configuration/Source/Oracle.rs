@@ -74,7 +74,6 @@ use oxc_ast::ast::{
 	TSTypeName,
 	VariableDeclaration,
 };
-use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType, Span};
 use serde::Serialize;
 use sha2::{Digest, Sha256};
@@ -406,7 +405,7 @@ pub fn Fn(Text:&str, Path:&str, Revision:&str) -> Result<Report, String> {
 
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(&Allocator, Text, Language).parse();
+	let Parsed = Syntactic::TypeScript::Parse::Fn(&Allocator, Text, Language);
 
 	match Parsed.diagnostics.is_empty() {
 		true => {},
@@ -1942,31 +1941,14 @@ fn NameOfExport(Name:&ModuleExportName) -> String {
 
 /// The source type a path's extension names, or a refusal.
 fn LanguageOf(FilePath:&str) -> Result<SourceType, String> {
-	match Path::new(FilePath)
-		.extension()
-		.and_then(|Each| Each.to_str())
-		.unwrap_or("")
-	{
-		"ts" | "mts" | "cts" => Ok(SourceType::ts()),
-
-		"tsx" => Ok(SourceType::tsx()),
-
-		"js" | "mjs" | "cjs" => Ok(SourceType::unambiguous()),
-
-		"jsx" => Ok(SourceType::jsx()),
-
-		_ => Err(format!("{}: unsupported extension", FilePath)),
-	}
+	Syntactic::TypeScript::SourceType::Fn(Path::new(FilePath))
+		.ok_or_else(|| format!("{}: unsupported extension", FilePath))
 }
 
 /// The language name a report carries.
 fn LanguageName(FilePath:&str) -> String {
-	match Path::new(FilePath)
-		.extension()
-		.and_then(|Each| Each.to_str())
-		.unwrap_or("")
-	{
-		"ts" | "mts" | "cts" | "tsx" => "typescript".to_string(),
+	match Syntactic::TypeScript::SourceType::Fn(Path::new(FilePath)) {
+		Some(Kind) if Kind.is_typescript() => "typescript".to_string(),
 
 		_ => "javascript".to_string(),
 	}

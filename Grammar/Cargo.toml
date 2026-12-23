@@ -2,7 +2,7 @@
 
 [package]
 authors.workspace = true
-description = "Grammar 🔣 - Maintain's own proc macros: the closed Console command grammar and Element template registry."
+description = "Grammar 🔣 - Maintain's own proc macros: the closed Console command grammar, Element template registry and derived module trees."
 edition.workspace = true
 license.workspace = true
 name = "Grammar"

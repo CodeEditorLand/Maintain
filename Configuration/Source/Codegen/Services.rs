@@ -15,14 +15,18 @@
 //!   interface/bag row names one unique row; every fact reference resolves by
 //!   ID, module, line and `SourceSha256`; every non-empty `FactMember` exists
 //!   in its upstream schema; no interface or bag key repeats.
-//! - `Render(Manifest) -> String`: emit the exact `Services.d.ts` text from the
-//!   manifest's `Header`, `Doc`, `Members` and `BagKeys`; the shared
+//! - `Render(Manifest) -> Type<String>`: emit the exact `Services.d.ts` text
+//!   through the TSrc machine from the manifest's `Header`, `Doc`, `Members`,
+//!   `BagKeys` and parsed `Declare`; the shared
 //!   `Codegen::Table::Validate`/`Differs`/`Write` stage stamps provenance and
 //!   inlines before the byte comparison.
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read the manifest and
 //!   facts, validate, render, validate the TypeScript, write
 //!   `Element/Sky/Source/Function/Sky/Bridge/Services.d.ts` only when its bytes
 //!   differ and `DryRun` is false, and return whether it changed.
+//! - `MUST` read the committed declarations through the shared
+//!   `Syntactic::TypeScript::Parse` boundary and `Machine::Read`, never a local
+//!   `oxc_parser::Parser::new` (mechanism: `Interfaces`, `Bag_Keys`).
 //! - `MUST` refuse a manifest row whose fact does not resolve to the committed
 //!   fact tree (mechanism: `Resolve` over `Build::Fact::Read` rows).
 //! - `MUST NOT` write in a dry run (mechanism: `if DryRun` early return).
@@ -34,17 +38,29 @@
 //! - Does not extract new fact rows from upstream; the authored manifest names
 //!   the rows Rest already generated.
 //! - Does not verify the rendered declarations type-check against the upstream
-//!   interfaces; `FactMember` records the member name and `Gate::Services_Parity`
-//!   checks it exists in the schema row.
+//!   interfaces; `FactMember` records the member name and
+//!   `Gate::Services_Parity` checks it exists in the schema row.
 //! - Does not check the result of `create_dir_all`; the generated directory
 //!   already exists in the tree.
+//! - The committed `Services.d.ts` predates the OXC `Module` codegen format:
+//!   `Codegen_DryRun_Unchanged` compares it with the renderer at check time,
+//!   and a `Maintain Codegen Services` run is the regeneration follow-up
+//!   (interface members collapse to one line, object type literals expand to
+//!   one member per line, blank lines and trailing commas drop).
 //!
 //! Because: the service bag is a projection of the authored manifest plus the
 //! Rest fact tree, so the generator, the parity gate and `Codegen --Check`
 //! compare the same rows.
 
-use std::collections::BTreeMap;
-use std::path::Path;
+use std::{collections::BTreeMap, path::Path};
+
+use oxc_ast::ast::{
+	Declaration as OxcDeclaration,
+	PropertyKey,
+	Statement,
+	TSSignature,
+};
+use Syntactic::TypeScript::Model::{Kind, Module, Patch, Section, Value};
 
 use crate::Runtime::Error::{Enum, Result::Type};
 
@@ -55,8 +71,7 @@ const Producer:&str = "Maintain Codegen Services";
 const Manifest_Path:&str = "Element/Sky/Model/Services.json";
 
 /// The generated declarations.
-const Target:&str =
-	"Element/Sky/Source/Function/Sky/Bridge/Services.d.ts";
+const Target:&str = "Element/Sky/Source/Function/Sky/Bridge/Services.d.ts";
 
 /// One reference to a Rest fact row.
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
@@ -214,9 +229,7 @@ fn Resolve(
 		"services" => {
 			let Row = Services
 				.iter()
-				.find(|Each| {
-					Each.ID == Fact.ID && Each.Symbol == Fact.Symbol
-				})
+				.find(|Each| Each.ID == Fact.ID && Each.Symbol == Fact.Symbol)
 				.ok_or_else(|| {
 					match Services.iter().find(|Each| Each.ID == Fact.ID) {
 						Some(Other) => {
@@ -272,9 +285,7 @@ fn Resolve(
 			)
 		},
 
-		Other => {
-			Err(format!("unknown fact table `{Other}` for {}", Fact.ID))
-		},
+		Other => Err(format!("unknown fact table `{Other}` for {}", Fact.ID)),
 	}
 }
 
@@ -330,10 +341,9 @@ fn Schema_For<'Each>(
 		return Err(format!("fact {} is not a schema row", Fact.ID));
 	}
 
-	Schemas
-		.iter()
-		.find(|Each| Each.ID == Fact.ID)
-		.ok_or_else(|| format!("schema {} is absent from the fact tree", Fact.ID))
+	Schemas.iter().find(|Each| Each.ID == Fact.ID).ok_or_else(|| {
+		format!("schema {} is absent from the fact tree", Fact.ID)
+	})
 }
 
 /// Require `Name` to be one of `Schema`'s recorded member names.
@@ -388,9 +398,8 @@ pub fn Validate(
 				Bags += 1;
 
 				if let Some(Fact) = &Row.Fact {
-					Resolve(Fact, Services, Schemas).map_err(|Why| {
-						format!("bag {}: {Why}", Row.Name)
-					})?;
+					Resolve(Fact, Services, Schemas)
+						.map_err(|Why| format!("bag {}: {Why}", Row.Name))?;
 				}
 
 				if Row.BagKeys.is_empty() {
@@ -534,108 +543,137 @@ pub fn Validate(
 }
 
 /// Render the exact `Services.d.ts` text from the manifest.
-pub fn Render(Manifest:&Manifest) -> String {
-	let mut Blocks:Vec<String> = Vec::new();
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` when the authored `Declare` does not parse or the
+/// rendered module does not parse.
+pub fn Render(Manifest:&Manifest) -> Type<String> {
+	let mut Head = Manifest.Header.clone();
+
+	Head.push_str("\n\n");
+
+	let mut Sections:Vec<Section> = vec![Section::Text(Head)];
 
 	for Row in &Manifest.Interfaces {
-		let Parts:Vec<&str> = Row
+		let Members:Vec<String> = Row
 			.Members
 			.iter()
-			.map(|Each| Each.TS.as_str())
-			.chain(Row.BagKeys.iter().map(|Each| Each.TS.as_str()))
+			.map(|Each| Each.TS.clone())
+			.chain(Row.BagKeys.iter().map(|Each| Each.TS.clone()))
 			.collect();
 
-		let mut Block = String::new();
+		let Doc = match Row.Doc.is_empty() {
+			true => None,
 
-		if !Row.Doc.is_empty() {
-			Block.push_str(&Row.Doc);
+			false => Some(Row.Doc.clone()),
+		};
 
-			Block.push('\n');
-		}
-
-		Block.push_str("interface ");
-		Block.push_str(&Row.Name);
-		Block.push_str(" {\n");
-		Block.push_str(&Parts.join("\n\n"));
-		Block.push_str("\n}");
-
-		Blocks.push(Block);
+		Sections.push(Section::Declaration(Patch {
+			Name:Row.Name.clone(),
+			Value:Value::Raw(String::new()),
+			Kind:Kind::Interface,
+			Export:false,
+			Doc,
+			Type:None,
+			Members,
+		}));
 
 		if Row.Name == Manifest.DeclareAfter {
-			Blocks.push(Manifest.Declare.clone());
+			Sections.push(Section::Declaration(
+				Syntactic::TypeScript::Machine::Declare(&Manifest.Declare)
+					.map_err(Enum::Manifest)?,
+			));
 		}
 	}
 
-	format!("{}\n\n{}\n", Manifest.Header, Blocks.join("\n\n"))
+	Sections.push(Section::Text("\n".to_string()));
+
+	Syntactic::TypeScript::Machine::Module(&Module { Sections })
+		.map_err(Enum::Manifest)
 }
 
 /// The interface names declared in a `Services.d.ts` text.
 pub fn Interfaces(Text:&str) -> Vec<String> {
-	let mut Out = Vec::new();
+	match Syntactic::TypeScript::Machine::Read(Text) {
+		Ok(Machine) => {
+			Machine
+				.Model
+				.Declarations
+				.iter()
+				.filter(|Each| Each.Kind == Kind::Interface)
+				.map(|Each| Each.Name.clone())
+				.collect()
+		},
 
-	for Line in Text.lines() {
-		if let Some(Rest) = Line.strip_prefix("interface ") {
-			if let Some(Name) = Rest.strip_suffix(" {") {
-				if !Name.is_empty()
-					&& Name
-						.chars()
-						.all(|Each| Each.is_ascii_alphanumeric() || Each == '_' || Each == '$')
-				{
-					Out.push(Name.to_string());
-				}
-			}
-		}
+		Err(_) => Vec::new(),
 	}
-
-	Out
 }
 
 /// The top-level key names of the `CelServicesProbe` bag in a `Services.d.ts`
 /// text.
 pub fn Bag_Keys(Text:&str) -> Vec<String> {
+	let Allocator = oxc_allocator::Allocator::default();
+
+	let Parsed =
+		Syntactic::TypeScript::Parse::File(&Allocator, Text, "Services.d.ts");
+
+	if !Parsed.diagnostics.is_empty() {
+		return Vec::new();
+	}
+
 	let mut Out = Vec::new();
 
-	let mut Inside = false;
+	for Each in &Parsed.program.body {
+		let Decl = match Each {
+			Statement::TSInterfaceDeclaration(Decl) => Some(&**Decl),
 
-	for Line in Text.lines() {
-		if Line.starts_with("interface CelServicesProbe {") {
-			Inside = true;
+			Statement::ExportDeclaration(One) => {
+				match &One.declaration {
+					OxcDeclaration::TSInterfaceDeclaration(Decl) => {
+						Some(&**Decl)
+					},
 
-			continue;
-		}
+					_ => None,
+				}
+			},
 
-		if !Inside {
-			continue;
-		}
+			_ => None,
+		};
 
-		if Line == "}" {
-			break;
-		}
-
-		let Some(Rest) = Line.strip_prefix('\t') else {
+		let Some(Decl) = Decl else {
 			continue;
 		};
 
-		if Rest.starts_with('\t') {
+		if Decl.id.name.as_str() != "CelServicesProbe" {
 			continue;
 		}
 
-		let Head = Rest.split(':').next().unwrap_or("");
+		for Signature in &Decl.body.body {
+			let Key = match Signature {
+				TSSignature::TSPropertySignature(Signature) => &Signature.key,
 
-		let Head = Head.trim_end_matches('?');
+				TSSignature::TSMethodSignature(Signature) => &Signature.key,
 
-		if Head.is_empty()
-			|| Head.starts_with('[')
-			|| Head.starts_with('/')
-			|| Head.starts_with('*')
-			|| !Head
-				.chars()
-				.all(|Each| Each.is_ascii_alphanumeric() || Each == '_' || Each == '$')
-		{
-			continue;
+				_ => continue,
+			};
+
+			let Name = match Key {
+				PropertyKey::StaticIdentifier(ID) => ID.name.to_string(),
+
+				PropertyKey::StaticStringLiteral(Text) => {
+					Text.value.as_str().unwrap_or_default().to_string()
+				},
+
+				_ => continue,
+			};
+
+			if !Name.is_empty() {
+				Out.push(Name);
+			}
 		}
 
-		Out.push(Head.to_string());
+		break;
 	}
 
 	Out
@@ -656,7 +694,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	Validate(&Manifest, &Services, &Schemas).map_err(Enum::Manifest)?;
 
-	let Text = super::Table::Validate("Services", &Render(&Manifest))?;
+	let Rendered = Render(&Manifest)?;
+
+	let Text = super::Table::Validate("Services", &Rendered)?;
 
 	let TargetPath = LandRoot.join(Target);
 

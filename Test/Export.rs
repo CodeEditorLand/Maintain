@@ -629,7 +629,6 @@ impl Drop for Environment {
 #[test]
 fn distribution_script_verbs_are_declared() {
 	use clap::ValueEnum;
-
 	use LibraryMaintain::Script::{Updater, Verb::Enum as Verb};
 
 	for (Name, Variant) in [
@@ -638,10 +637,7 @@ fn distribution_script_verbs_are_declared() {
 		("Updater", Verb::Updater),
 	] {
 		assert_eq!(
-			Variant
-				.to_possible_value()
-				.expect("a declared name")
-				.get_name(),
+			Variant.to_possible_value().expect("a declared name").get_name(),
 			Name,
 			"the {Name} script verb is declared"
 		);
@@ -662,6 +658,7 @@ fn distribution_script_verbs_are_declared() {
 
 	std::fs::write(
 		Root.join(".vscode/land-config.json"),
+
 		r#"{"version":"1","binary":{"updater":{"enabled":true,"pubkey":"RWQAAQIDBAUGBw=="}},"profiles":{}}"#,
 	)
 	.expect("writes the configuration");
@@ -689,11 +686,8 @@ fn distribution_script_verbs_are_declared() {
 
 	std::fs::write(&Artefact, b"artifact").expect("writes the artefact");
 
-	std::fs::write(
-		format!("{}.sig", Artefact.display()),
-		"RWQAAQIDBAUGBw==",
-	)
-	.expect("writes the signature");
+	std::fs::write(format!("{}.sig", Artefact.display()), "RWQAAQIDBAUGBw==")
+		.expect("writes the signature");
 
 	let _Base = Environment::Set(
 		"LAND_UPDATER_BASE_URL",
@@ -736,9 +730,7 @@ fn distribution_script_verbs_are_declared() {
 
 	assert_eq!(
 		Entry.get("url").and_then(|Each| Each.as_str()),
-		Some(
-			format!("https://updates.example.test/releases/{Name}").as_str()
-		),
+		Some(format!("https://updates.example.test/releases/{Name}").as_str()),
 		"the manifest URL comes from LAND_UPDATER_BASE_URL"
 	);
 
@@ -752,7 +744,9 @@ fn distribution_script_verbs_are_declared() {
 		.expect("removes the signature");
 
 	let Cause = match Updater::Fn(&Root, false) {
-		Ok(_) => panic!("an unsigned artefact without a signing key is refused"),
+		Ok(_) => {
+			panic!("an unsigned artefact without a signing key is refused")
+		},
 
 		Err(Cause) => Cause.to_string(),
 	};

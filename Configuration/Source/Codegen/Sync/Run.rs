@@ -3,26 +3,28 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: render every artefact
-//!   from its derived facts, compare the bytes on disk, write them unless
-//!   `DryRun`, print one line per artefact and the channel warnings, and return
-//!   whether any artefact changed.
+//!   from its derived facts, hand each one to `Codegen::Emit::Write` (which
+//!   compares and writes unless `DryRun`), print one line per artefact and the
+//!   channel warnings, and return whether any artefact changed.
 //! - `MUST` render every artefact before the first write, so a failure in one
 //!   generator leaves the tree untouched (mechanism: all `Plan` calls precede
-//!   `Table::Write`).
+//!   `Emit::Write`).
 //! - `MUST` keep the printed class order `sync-handlers`, `sync-channels`,
 //!   `sync-sky-events`, `sync-channel-mirror`, `sync-channel-event`,
 //!   `sync-channel-route`, `sync-defines`, `sync-channel-stub`,
 //!   `sync-discard-vocabulary` (mechanism: the `Show::Fn` order).
 //! - `MUST` print the channel warnings after the artefact lines (mechanism:
 //!   `SkyChannel::Warn` after the `Show::Fn` calls).
-//! - `MUST NOT` write when `DryRun` is true (mechanism: `match DryRun`).
+//! - `MUST NOT` write when `DryRun` is true (mechanism: `Emit::Write` receives
+//!   `DryRun` and compares without writing).
 //!
 //! ## Limits
 //!
 //! - Does not choose or validate a destination path; each artefact child owns
 //!   the path it returns.
-//! - Does not verify the generated TypeScript compiles; each renderer calls
-//!   `Table::Validate` on its own text.
+//! - Does not verify the generated TypeScript compiles itself; each renderer
+//!   calls `Table::Validate` on its own text and `Emit::Write` runs the shared
+//!   Eliminate write stage.
 //!
 //! Because: one orchestrator owns the dry-run and write decision and the
 //! producer stamp, so every artefact is compared and written the same way.
@@ -30,11 +32,10 @@
 use std::path::Path;
 
 use crate::{
-	Codegen::{Emit, Show, Table},
+	Codegen::{Emit, Show},
 	Runtime::Error::Result::Type,
 };
 use super::{
-	Artefact,
 	Channel,
 	ChannelEvent,
 	Define,
@@ -76,47 +77,67 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let StubPlan = Stub::Fn(LandRoot)?;
 
-	let HandlerEmit = Changed(&HandlerPlan)?;
+	let HandlerEmit = Emit::Write(
+		&HandlerPlan.Path,
+		&HandlerPlan.Text,
+		Producer,
+		DryRun,
+		None,
+	)?;
 
-	let SkyChannelEmit = Changed(&SkyChannelOutput.Plan)?;
+	let SkyChannelEmit = Emit::Write(
+		&SkyChannelOutput.Plan.Path,
+		&SkyChannelOutput.Plan.Text,
+		Producer,
+		DryRun,
+		None,
+	)?;
 
-	let SkyEventEmit = Changed(&SkyEventPlan)?;
+	let SkyEventEmit = Emit::Write(
+		&SkyEventPlan.Path,
+		&SkyEventPlan.Text,
+		Producer,
+		DryRun,
+		None,
+	)?;
 
-	let ChannelEmit = Changed(&ChannelPlan)?;
+	let ChannelEmit = Emit::Write(
+		&ChannelPlan.Path,
+		&ChannelPlan.Text,
+		Producer,
+		DryRun,
+		None,
+	)?;
 
-	let ChannelEventEmit = Changed(&ChannelEventPlan)?;
+	let ChannelEventEmit = Emit::Write(
+		&ChannelEventPlan.Path,
+		&ChannelEventPlan.Text,
+		Producer,
+		DryRun,
+		None,
+	)?;
 
-	let RouteEmit = Changed(&RoutePlan)?;
+	let RouteEmit =
+		Emit::Write(&RoutePlan.Path, &RoutePlan.Text, Producer, DryRun, None)?;
 
-	let DefineEmit = Changed(&DefinePlan)?;
+	let DefineEmit = Emit::Write(
+		&DefinePlan.Path,
+		&DefinePlan.Text,
+		Producer,
+		DryRun,
+		None,
+	)?;
 
-	let DiscardEmit = Changed(&DiscardPlan)?;
+	let DiscardEmit = Emit::Write(
+		&DiscardPlan.Path,
+		&DiscardPlan.Text,
+		Producer,
+		DryRun,
+		None,
+	)?;
 
-	let StubEmit = Changed(&StubPlan)?;
-
-	match DryRun {
-		true => {},
-
-		false => {
-			Write(&HandlerPlan)?;
-
-			Write(&SkyChannelOutput.Plan)?;
-
-			Write(&SkyEventPlan)?;
-
-			Write(&ChannelPlan)?;
-
-			Write(&ChannelEventPlan)?;
-
-			Write(&RoutePlan)?;
-
-			Write(&DefinePlan)?;
-
-			Write(&DiscardPlan)?;
-
-			Write(&StubPlan)?;
-		},
-	}
+	let StubEmit =
+		Emit::Write(&StubPlan.Path, &StubPlan.Text, Producer, DryRun, None)?;
 
 	let HandlerChanged = Show::Fn("sync-handlers", &[HandlerEmit]);
 
@@ -148,18 +169,4 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		|| DefineChanged
 		|| StubChanged
 		|| DiscardChanged)
-}
-
-/// Compare one rendered artefact against the bytes on disk.
-fn Changed(Plan:&Artefact) -> Type<Emit::Struct> {
-	Ok(Emit::Struct {
-		Changed:Table::Differs(&Plan.Path, Plan.Text.as_bytes(), Producer)?,
-
-		Path:Plan.Path.clone(),
-	})
-}
-
-/// Write one rendered artefact.
-fn Write(Plan:&Artefact) -> Type<()> {
-	Table::Write(&Plan.Path, &Plan.Text, Producer).map(|_| ())
 }

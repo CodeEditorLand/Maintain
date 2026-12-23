@@ -9,8 +9,8 @@
 //!   `InputBoxShow` emitted in `ShowInputBox`.
 //! - `Extract::Closure(<Events>, <Calls>)`: joins variant, wire name and
 //!   enclosing function into one route.
-//! - `Alias_Parity`: the channel and Sky event generators read Common's
-//!   `const Aliases` through `Derive::Channel::Extract::Aliases` and apply the
+//! - `Alias_Parity`: the channel and Sky event generators read Common's `const
+//!   Aliases` through `Derive::Channel::Extract::Aliases` and apply the
 //!   declared TypeScript spelling; the source tables keep 572 and 186 rows.
 //! - `SkyChannels_Coverage`: every `DefineSkyEvents!` wire appears in
 //!   `SkyChannels.ts` or the explicit `NoLiveEmitter` allowlist, every
@@ -30,8 +30,8 @@
 //! - `Alias_Parity` pins the Common alias pairs by their declared spellings; it
 //!   does not compare the checked-in Wind mirror bytes.
 //! - `SkyChannels_Coverage` scans with the same `Derive::SkyChannel::Extract`
-//!   visitor the generator uses; it is independent of the generator module,
-//!   not of the syntax reader.
+//!   visitor the generator uses; it is independent of the generator module, not
+//!   of the syntax reader.
 //!
 //! Because: neither side writes the wire literal, so the join is derived from
 //! the shared event table.
@@ -160,8 +160,9 @@ fn Alias_Parity() {
 		"the channel alias ledger is the one Common declares"
 	);
 
-	let ChannelRows = Extract::Fn(&CommonChannel, "Channel.rs", "DefineChannels")
-		.expect("the channel table is extracted");
+	let ChannelRows =
+		Extract::Fn(&CommonChannel, "Channel.rs", "DefineChannels")
+			.expect("the channel table is extracted");
 
 	assert_eq!(ChannelRows.len(), 572, "the channel table pin changed");
 
@@ -238,11 +239,8 @@ fn SkyChannelRows(Text:&str) -> Vec<SkyChannelRow> {
 	let Start =
 		Text.find("export const SkyChannels").expect("the rows declaration");
 
-	let Open = Text[Start..]
-		.find("= [")
-		.expect("the rows array opener")
-		+ Start
-		+ 2;
+	let Open =
+		Text[Start..].find("= [").expect("the rows array opener") + Start + 2;
 
 	let End = Text.rfind("] as const;").expect("the rows array terminator");
 
@@ -253,24 +251,23 @@ fn SkyChannelRows(Text:&str) -> Vec<SkyChannelRow> {
 		.as_array()
 		.expect("the generated rows are an array")
 		.iter()
-		.map(|Each| SkyChannelRow {
-			Name:Each["Name"]
-				.as_str()
-				.expect("the row Name")
-				.to_string(),
+		.map(|Each| {
+			SkyChannelRow {
+				Name:Each["Name"].as_str().expect("the row Name").to_string(),
 
-			EmittedFrom:Each["EmittedFrom"]
-				.as_array()
-				.expect("the row EmittedFrom")
-				.iter()
-				.map(|Path| {
-					Path.as_str().expect("the emitter path").to_string()
-				})
-				.collect(),
+				EmittedFrom:Each["EmittedFrom"]
+					.as_array()
+					.expect("the row EmittedFrom")
+					.iter()
+					.map(|Path| {
+						Path.as_str().expect("the emitter path").to_string()
+					})
+					.collect(),
 
-			ListenedFromSky:Each["ListenedFromSky"]
-				.as_bool()
-				.expect("the row ListenedFromSky"),
+				ListenedFromSky:Each["ListenedFromSky"]
+					.as_bool()
+					.expect("the row ListenedFromSky"),
+			}
 		})
 		.collect()
 }
@@ -283,11 +280,10 @@ fn SkyChannels_Coverage() {
 
 	let Land = Root.join("../..");
 
-	let Common =
-		Root.join("../Common/Configuration/Source/IPC/SkyEvent.rs");
+	let Common = Root.join("../Common/Configuration/Source/IPC/SkyEvent.rs");
 
-	let Source =
-		std::fs::read_to_string(&Common).expect("the Sky event source is readable");
+	let Source = std::fs::read_to_string(&Common)
+		.expect("the Sky event source is readable");
 
 	let Events = Extract::Fn(&Source, "SkyEvent.rs", "DefineSkyEvents")
 		.expect("the Sky event table is extracted");
@@ -315,9 +311,7 @@ fn SkyChannels_Coverage() {
 	let Missing:Vec<&str> = Events
 		.iter()
 		.map(|Each| Each.Wire.as_str())
-		.filter(|Wire| {
-			!Names.contains(Wire) && !NoLiveEmitter.contains(Wire)
-		})
+		.filter(|Wire| !Names.contains(Wire) && !NoLiveEmitter.contains(Wire))
 		.collect();
 
 	assert!(
@@ -343,8 +337,8 @@ fn SkyChannels_Coverage() {
 		MissingPaths.len()
 	);
 
-	let Spelled =
-		SkyEventMirror::Spelled(&Land).expect("the spelled event table resolves");
+	let Spelled = SkyEventMirror::Spelled(&Land)
+		.expect("the spelled event table resolves");
 
 	let Paths = Walk::Fn(&Land.join("Element/Sky/Source"));
 
@@ -386,10 +380,8 @@ fn SkyChannels_Coverage() {
 		Mismatched.len()
 	);
 
-	let ListenerOnly:Vec<&String> = Listened
-		.iter()
-		.filter(|Wire| !Names.contains(Wire.as_str()))
-		.collect();
+	let ListenerOnly:Vec<&String> =
+		Listened.iter().filter(|Wire| !Names.contains(Wire.as_str())).collect();
 
 	assert!(
 		ListenerOnly.is_empty(),
@@ -462,8 +454,7 @@ fn Handler_Registry_Resolves() {
 		"the handler registry Total pin changed"
 	);
 
-	let Rows =
-		Value["Handlers"].as_array().expect("the handler registry rows");
+	let Rows = Value["Handlers"].as_array().expect("the handler registry rows");
 
 	assert_eq!(Rows.len(), 287, "the handler registry row pin changed");
 
@@ -480,20 +471,18 @@ fn Handler_Registry_Resolves() {
 
 		let Path = format!("{Base}/{}.rs", Module.replace("::", "/"));
 
-		match HandlerExtract::Join(
-			"pub async fn Fn() {}\n",
-			&Path,
-			&Wires,
-		) {
+		match HandlerExtract::Join("pub async fn Fn() {}\n", &Path, &Wires) {
 			Ok(Found)
 				if Found.first().map(|Each| Each.WireName.as_str())
 					== Row["WireName"].as_str() => {},
 
-			Ok(Found) => Unresolved.push(format!(
-				"{Module}: got {:?}, expected {:?}",
-				Found.first().map(|Each| Each.WireName.as_str()),
-				Row["WireName"].as_str()
-			)),
+			Ok(Found) => {
+				Unresolved.push(format!(
+					"{Module}: got {:?}, expected {:?}",
+					Found.first().map(|Each| Each.WireName.as_str()),
+					Row["WireName"].as_str()
+				))
+			},
 
 			Err(Errors) => {
 				Unresolved.push(format!("{Module}: {}", Errors.join("; ")))

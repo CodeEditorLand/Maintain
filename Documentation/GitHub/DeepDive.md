@@ -42,23 +42,23 @@ Maintain's definitions are atomic: one file per subject under
 
 ## Key Modules
 
-| Path                                           | Description                                      |
-| :--------------------------------------------- | :----------------------------------------------- |
-| `Configuration/Source/CLI/Verb.rs`             | One verb enum with explicit command spellings    |
-| `Configuration/Source/CLI/Run.rs`              | Exhaustive verb dispatch                         |
-| `Configuration/Source/Policy.rs`               | Resolved policy                                  |
-| `Configuration/Source/Update.rs`               | Dependency update planning/applying              |
-| `Configuration/Source/Repository.rs`           | Closed git operation set                         |
-| `Configuration/Source/Format.rs`               | Tree format passes                               |
-| `Configuration/Source/Transfer.rs`             | Tree copy and repository moves                   |
-| `Configuration/Source/Test.rs`                 | Cargo test/check wrapper and telemetry scan      |
-| `Configuration/Source/Codegen.rs`              | Generator dispatch (including `Reverse` and `Services`) |
-| `Configuration/Source/Template.rs`             | Template rendering                               |
-| `Configuration/Source/Documentation.rs`        | Rustdoc render/verify                            |
-| `Configuration/Source/Derive.rs`               | Behavioural IR derivation                        |
-| `Configuration/Source/Script.rs`, `Release.rs` | Environment/release scripts and version planning |
-| `Configuration/Source/Knowledge.rs`            | Knowledge store and reconcile verbs              |
-| `Configuration/Source/Build.rs`, `Run.rs`      | Configuration-driven build and dev run           |
+| Path                                           | Description                                                                             |
+| :--------------------------------------------- | :-------------------------------------------------------------------------------------- |
+| `Configuration/Source/CLI/Verb.rs`             | One verb enum with explicit command spellings                                           |
+| `Configuration/Source/CLI/Run.rs`              | Exhaustive verb dispatch                                                                |
+| `Configuration/Source/Policy.rs`               | Resolved policy                                                                         |
+| `Configuration/Source/Update.rs`               | Dependency update planning/applying                                                     |
+| `Configuration/Source/Repository.rs`           | Closed git operation set                                                                |
+| `Configuration/Source/Format.rs`               | Tree format passes                                                                      |
+| `Configuration/Source/Transfer.rs`             | Tree copy and repository moves                                                          |
+| `Configuration/Source/Test.rs`                 | Cargo test/check wrapper and telemetry scan                                             |
+| `Configuration/Source/Codegen.rs`              | Generator dispatch (including `Reverse` and `Services`)                                 |
+| `Configuration/Source/Template.rs`             | Template rendering                                                                      |
+| `Configuration/Source/Documentation.rs`        | Rustdoc render/verify                                                                   |
+| `Configuration/Source/Derive.rs`               | Behavioural IR derivation                                                               |
+| `Configuration/Source/Script.rs`, `Release.rs` | Environment/release scripts and version planning                                        |
+| `Configuration/Source/Knowledge.rs`            | Knowledge store and reconcile verbs                                                     |
+| `Configuration/Source/Build.rs`, `Run.rs`      | Configuration-driven build and dev run                                                  |
 | `Configuration/Source/Gate.rs`                 | Shared-model gates, including the committed `EffectClaims` and `TrackModel` byte checks |
 
 ---

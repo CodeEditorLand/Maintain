@@ -10,9 +10,9 @@
 //! - `Infer::Handler_For(<Hook>)`: resolves every
 //!   `Store::Procedure::Infer_Handlers` hook and returns `None` for `retire`
 //!   and unknown hooks.
-//! - Every declared infer hook dispatches through `Handler_For` and the
-//!   runner: a one-step plan for each hook is marked `Ran` or `Refused`, never
-//!   refused as an unknown hook.
+//! - Every declared infer hook dispatches through `Handler_For` and the runner:
+//!   a one-step plan for each hook is marked `Ran` or `Refused`, never refused
+//!   as an unknown hook.
 //! - `MUST` refuse an absent upstream root, an absent store, and an absent
 //!   source module, naming the cause.
 //!

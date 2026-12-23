@@ -7,8 +7,9 @@
 //!   every `CreateEffectForRequest` domain's `Matches` predicate) into the
 //!   shared `Rest::Fact::EffectClaims::Row::Struct` and write
 //!   `Configuration/Generated/Rest/EffectClaims.rs`.
-//! - `Require_Fact(At:&Path) -> Result<(), String>`: refuse a missing fact file,
-//!   naming it, so a build never silently reuses a stale generated module.
+//! - `Require_Fact(At:&Path) -> Result<(), String>`: refuse a missing fact
+//!   file, naming it, so a build never silently reuses a stale generated
+//!   module.
 //! - `Fn(At:&Path) -> Result<String, String>`: render that module: a `Rows`
 //!   table, `Claims(Domain)` for the exact methods a domain claims,
 //!   `Kinds(Domain)` for its `(method, kind)` pairs, `Matches(Domain, Method)`
@@ -66,10 +67,12 @@ pub fn Require_Fact(At:&Path) -> Result<(), String> {
 	match At.is_file() {
 		true => Ok(()),
 
-		false => Err(format!(
-			"effect claim facts absent ({}); cannot derive {File}",
-			At.display()
-		)),
+		false => {
+			Err(format!(
+				"effect claim facts absent ({}); cannot derive {File}",
+				At.display()
+			))
+		},
 	}
 }
 
@@ -84,7 +87,7 @@ pub fn Fn(At:&Path) -> Result<String, String> {
 
 	let Parsed:Vec<Rest::Fact::EffectClaims::Row::Struct> =
 		serde_json::from_str(&Text)
-		.map_err(|Each| format!("{}: {Each}", At.display()))?;
+			.map_err(|Each| format!("{}: {Each}", At.display()))?;
 
 	let mut Exact:BTreeMap<&str, Vec<&str>> = BTreeMap::new();
 

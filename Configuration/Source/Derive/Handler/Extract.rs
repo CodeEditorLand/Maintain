@@ -22,8 +22,8 @@
 //!
 //! - ARRT exports are recognised only when `Path` is under
 //!   `WindServiceHandlers/`; a file outside that tree yields no ARRT row.
-//! - `Fn` path-derives an ARRT wire for fixtures; `Join` resolves it through
-//!   a `Wires` table built from `Store::Vocabulary::IPC` and
+//! - `Fn` path-derives an ARRT wire for fixtures; `Join` resolves it through a
+//!   `Wires` table built from `Store::Vocabulary::IPC` and
 //!   `Common::IPC::Channel` by alphanumeric lower-case name (so
 //!   `LocalPTYCreateProcess` matches `Local_Pty_Create_Process`), then through
 //!   the explicit `Derive::Handler::Override` table, and refuses a module with

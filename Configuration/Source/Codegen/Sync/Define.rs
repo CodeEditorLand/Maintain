@@ -11,9 +11,10 @@
 //!   over the file text (mechanism: the one extract call).
 //! - `MUST` refuse an empty table naming the source path (mechanism: empty
 //!   check mapped to `Enum::Manifest`).
-//! - `MUST` render through the sibling `Defines.ts` template compiled by
-//!   `Compile::Template!`, substituting `__SOURCE__` and `__ROWS__` (mechanism:
-//!   one `Hosted::Template::Apply` call).
+//! - `MUST` render through the sibling `Defines.ts` skeleton and the TSrc
+//!   `Syntactic::TypeScript::Machine`: the `DefineTable` rows are composed as a
+//!   `Model::Value::Array` of objects and patched at its OXC span (mechanism:
+//!   one `Machine::Run` call).
 //! - `MUST NOT` write; the caller owns the dry-run and write decision
 //!   (mechanism: returns an `Artefact`).
 //!
@@ -27,6 +28,8 @@
 //! render the mirror without a human running a generator.
 
 use std::path::Path;
+
+use Syntactic::TypeScript::{Machine, Model::Value};
 
 use crate::{
 	Derive::Define::Project::Row,
@@ -76,36 +79,25 @@ fn Render(Rows:&[Row::Struct]) -> Type<String> {
 
 	Sorted.sort_by(|Left, Right| Left.Define.cmp(&Right.Define));
 
-	let RowItems:Vec<String> = Sorted
+	let RowItems:Vec<Value> = Sorted
 		.iter()
 		.map(|Each| {
-			Hosted::TS::InlineObject::Fn(&[
-				Hosted::TS::Property::Fn(
-					"Define",
-					&Hosted::TS::Quote::Fn(&Each.Define),
-				),
-				Hosted::TS::Property::Fn(
-					"Env",
-					&Hosted::TS::Quote::Fn(&Each.Env),
-				),
-				Hosted::TS::Property::Fn(
-					"Default",
-					&Hosted::TS::Quote::Fn(&Each.Default),
-				),
-				Hosted::TS::Property::Fn(
-					"Kind",
-					&Hosted::TS::Quote::Fn(&Each.Kind),
-				),
+			Value::InlineObject(vec![
+				("Define".to_string(), Value::String(Each.Define.clone())),
+				("Env".to_string(), Value::String(Each.Env.clone())),
+				("Default".to_string(), Value::String(Each.Default.clone())),
+				("Kind".to_string(), Value::String(Each.Kind.clone())),
 			])
 		})
 		.collect();
 
-	let Rows_Text = Hosted::Template::Items::Fn(&RowItems, "\t");
+	let Patches:[(String, Value); 1] =
+		[("DefineTable".to_string(), Value::Array_Inline(RowItems))];
 
-	let Rendered = Hosted::Template::Apply::Fn(
-		Template,
-		&[("__SOURCE__", Source), ("__ROWS__", &Rows_Text)],
-	);
+	let Skeleton = Template.replace("__SOURCE__", Source);
+
+	let Rendered = Machine::Run(&Skeleton, &Patches)
+		.map_err(|Each| Enum::Manifest(format!("Defines: {Each}")))?;
 
 	super::super::Table::Validate("Defines", &Rendered)
 }

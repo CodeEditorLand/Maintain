@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Render(Rows:&[Route::Struct]) -> Type<String>`: render the sibling
-//!   `Reverse.ts` template through `Compile::Template!`, substituting
-//!   `__ROWS__` (tab-indented JSON rows as `as const`), `__COUNT__` (distinct
-//!   keys), `__NOTIFICATIONS__` (notification rows), `__REQUESTS__` (request
-//!   rows) and `__ROW_COUNT__` (all table-entry rows).
+//! - `Render(Rows:&[Route::Struct]) -> Type<String>`: compose the derived rows
+//!   as `Syntactic::TypeScript::Model::Value::Array` of `ReverseRouteRow`
+//!   objects and run the TSrc `Read -> Compose -> Validate -> Render -> Diff`
+//!   machine over the authored `Reverse.ts` skeleton, where OXC AST codegen
+//!   owns the row layout, replacing `ReverseRoutes` (`as const` typed rows),
+//!   `ReverseRowCount`, `ReverseRouteCount`, `ReverseNotificationCount` and
+//!   `ReverseRequestCount` from the same row list.
 //! - `RenderPolicy(Rows:&[Route::Struct], Current:&str) -> Type<String>`:
 //!   compose the derived rows as a `Syntactic::TypeScript::Model::Value::Array`
 //!   of `RouteFacts` objects and run the TSrc `Read -> Compose -> Validate ->
@@ -24,8 +26,8 @@
 //! - `MUST` derive the facts, never read the committed `RouteFacts` as input
 //!   (mechanism: `Derive::Reverse::Fn` ignores the generated section).
 //! - `MUST` count distinct keys (`ReverseRouteCount`), notification rows,
-//!   request rows and all rows from the same row list (mechanism: one pass
-//!   over `Rows`).
+//!   request rows and all rows from the same row list (mechanism: one pass over
+//!   `Rows`).
 //! - `MUST NOT` write in a dry run (mechanism: `if DryRun` early return).
 //! - Refuses a derivation, rendering, validation or write failure as
 //!   `Enum::Manifest` / `Enum::IO`.
@@ -35,10 +37,10 @@
 //! - Does not switch the runtime dispatcher to the generated rows; Phase 1a
 //!   keeps `Protocol/Reverse.ts` authoritative for handler behaviour and the
 //!   parity test proves the derived metadata still equals it.
-//! - Does not verify that every route key has sender evidence; `Source`
-//!   records `HandTable` when no witness is found.
-//! - The TSrc machine patches an existing `RouteFacts` declaration initialiser;
-//!   a policy file without that declaration or its initialiser is refused.
+//! - Does not verify that every route key has sender evidence; `Source` records
+//!   `HandTable` when no witness is found.
+//! - The TSrc machine patches existing declaration initialisers; a skeleton
+//!   without one of the five declarations or its initialiser is refused.
 //! - Does not check the result of `create_dir_all`; the generated directory
 //!   already exists in the tree.
 //!
@@ -48,62 +50,80 @@
 
 use std::path::Path;
 
-use crate::Derive::Reverse::Project::Route;
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::{
+	Derive::Reverse::Project::Route,
+	Runtime::Error::{Enum, Result::Type},
+};
 
 /// The provenance producer stamped on the generated manifest.
 const Producer:&str = "Maintain Codegen Reverse";
 
 /// The generated reverse route manifest.
-const Target:&str =
-	"Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts";
+const Target:&str = "Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts";
 
 /// The authored policy table with the generated `RouteFacts` section.
 const PolicyTarget:&str =
 	"Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts";
 
-/// Tracks the TypeScript template so cargo rebuilds when it changes.
-const _Template_Source:&str = include_str!("Reverse.ts");
-
-/// Compiled `Reverse.ts` template (Rest, build time).
-const Template:&str = Compile::Template!("Configuration/Source/Codegen/Reverse.ts");
+/// The authored `Reverse.ts` skeleton the TSrc machine patches; `include_str!`
+/// tracks it so cargo rebuilds when it changes.
+const Skeleton:&str = include_str!("Reverse.ts");
 
 /// Render the generated reverse route manifest text.
 ///
 /// # Errors
 ///
-/// Returns `Enum::Manifest` when the rows cannot be serialised or the rendered
-/// TypeScript does not parse.
+/// Returns `Enum::Manifest` when the skeleton does not parse, a patch collides,
+/// a declaration has no initialiser or the rendered TypeScript does not parse.
 pub fn Render(Rows:&[Route::Struct]) -> Type<String> {
-	let Notification = Rows
-		.iter()
-		.filter(|Each| Each.Kind == "Notification")
-		.count();
+	use Syntactic::TypeScript::Model::Value;
+
+	let Notification =
+		Rows.iter().filter(|Each| Each.Kind == "Notification").count();
 
 	let Request = Rows.iter().filter(|Each| Each.Kind == "Request").count();
 
-	let mut Keys:Vec<&str> = Rows.iter().map(|Each| Each.Key.as_str()).collect();
+	let mut Keys:Vec<&str> =
+		Rows.iter().map(|Each| Each.Key.as_str()).collect();
 
 	Keys.sort_unstable();
 
 	Keys.dedup();
 
-	let Text =
-		Tabular::JSON::Tabbed(Rows).map_err(|Cause| Enum::Manifest(Cause))?;
+	let Facts:Vec<Value> = Rows
+		.iter()
+		.map(|Each| {
+			Value::Object(vec![
+				("Key".to_string(), Value::String(Each.Key.clone())),
+				("Kind".to_string(), Value::String(Each.Kind.clone())),
+				("Shape".to_string(), Value::String(Each.Shape.clone())),
+				("Proxy".to_string(), Value::String(Each.Proxy.clone())),
+				("Family".to_string(), Value::String(Each.Family.clone())),
+				(
+					"HandlerId".to_string(),
+					Value::String(Each.HandlerId.clone()),
+				),
+				("Source".to_string(), Value::String(Each.Source.clone())),
+			])
+		})
+		.collect();
 
-	let Rows_Text = Hosted::TS::As::Fn(&Text, "const");
+	let Patches:[(String, Value); 5] = [
+		(
+			"ReverseRoutes".to_string(),
+			Value::AsConst(Box::new(Value::Array(Facts))),
+		),
+		("ReverseRowCount".to_string(), Value::Number(Rows.len() as f64)),
+		("ReverseRouteCount".to_string(), Value::Number(Keys.len() as f64)),
+		(
+			"ReverseNotificationCount".to_string(),
+			Value::Number(Notification as f64),
+		),
+		("ReverseRequestCount".to_string(), Value::Number(Request as f64)),
+	];
 
-	let Rendered = Hosted::Template::Apply::Fn(
-		Template,
-
-		&[
-			("__ROWS__", &Rows_Text),
-			("__COUNT__", &Hosted::TS::Number::Fn(Keys.len())),
-			("__NOTIFICATIONS__", &Hosted::TS::Number::Fn(Notification)),
-			("__REQUESTS__", &Hosted::TS::Number::Fn(Request)),
-			("__ROW_COUNT__", &Hosted::TS::Number::Fn(Rows.len())),
-		],
-	);
+	let Rendered = Syntactic::TypeScript::Machine::Run(Skeleton, &Patches)
+		.map_err(Enum::Manifest)?;
 
 	super::Table::Validate("ReverseRoutes", &Rendered)
 }
@@ -123,11 +143,8 @@ pub fn RenderPolicy(Rows:&[Route::Struct], Current:&str) -> Type<String> {
 		.map(|Each| {
 			Value::Object(vec![
 				("Key".to_string(), Value::String(Each.Key.clone())),
-
 				("Kind".to_string(), Value::String(Each.Kind.clone())),
-
 				("Shape".to_string(), Value::String(Each.Shape.clone())),
-
 				("Proxy".to_string(), Value::String(Each.Proxy.clone())),
 			])
 		})

@@ -1,14 +1,16 @@
 // Mirror of every `Mountain.emit("sky://...")` call site, plus
 // whether Sky has a listener installed for it.
 
-export type SkyChannelName = __NAMES__;
+export type SkyChannelName = (typeof SkyChannels)[number]["Name"];
 
-export const SkyChannels: ReadonlyArray<{
-	Name: SkyChannelName;
+export const SkyChannels = [
+	{
+		"EmittedFrom": [""],
 
-	EmittedFrom: ReadonlyArray<string>;
+		"ListenedFromSky": false,
 
-	ListenedFromSky: boolean;
-}> = __ROWS__;
+		"Name": "",
+	},
+] as const;
 
-export const SkyChannelCount = __COUNT__;
+export const SkyChannelCount = 0;

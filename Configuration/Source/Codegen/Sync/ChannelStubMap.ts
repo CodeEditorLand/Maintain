@@ -2,7 +2,7 @@
 
 export type StubRow = { Channel: string; Methods: Record<string, unknown> };
 
-export const StubRows: ReadonlyArray<StubRow> = [__ROWS__];
+export const StubRows: ReadonlyArray<StubRow> = [];
 
 /** Turn `{"__Stub":"Undefined"}` / `{"__Stub":"Resolved","Value":...}` back
  * into `undefined` and a settled Promise. */

@@ -3,14 +3,13 @@
 //! ## Contract
 //!
 //! - `Tables` parses the Route record owned by
-//!   `Element/Mountain/Configuration/Source/Route.rs`: 18 `PRESETS`, 37
+//!   `Element/Mountain/Configuration/Source/Route.rs`: 23 `PRESETS`, 39
 //!   `PROFILES`, 13 `OVERLAYS`.
 //! - Every profile declared in `Land/.vscode/land-config.json` is mapped by
 //!   `PROFILES` (none discarded; `oxc-bundle`/`swc-bundle` are in Mountain's
 //!   `PROFILES`, and the remaining `EXTRA_PROFILES` names are mapped alongside
-//!   it); every
-//!   `.env.Land.*` overlay file in `Land` (excluding `.Sample`) is mapped by
-//!   `OVERLAYS` (none discarded).
+//!   it); every `.env.Land.*` overlay file in `Land` (excluding `.Sample`) is
+//!   mapped by `OVERLAYS` (none discarded).
 //! - `For_Profile` maps representative route profiles onto Route/Variant rows:
 //!   debug-server -> Server/R2/Mountain/Server; debug-sidecar ->
 //!   Sidecar/R3/Mountain/Static; debug-static -> Static/R4/Mountain/Static;
@@ -80,8 +79,8 @@ fn LandRoot() -> PathBuf {
 fn ParsesTheSingleRouteRecordTables() {
 	let Tables = Tables(&LandRoot()).expect("the Route record parses");
 
-	assert_eq!(Tables.Presets.len(), 18, "18 presets");
-	assert_eq!(Tables.Profiles.len(), 37, "37 profiles (Mountain Route.rs)");
+	assert_eq!(Tables.Presets.len(), 23, "23 presets");
+	assert_eq!(Tables.Profiles.len(), 39, "39 profiles (Mountain Route.rs)");
 	assert_eq!(Tables.Overlays.len(), 13, "13 overlays");
 
 	for Preset in &Tables.Presets {

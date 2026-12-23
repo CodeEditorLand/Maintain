@@ -4,31 +4,34 @@
 //!
 //! - `Collect(LandRoot:&Path) -> Type<Found>`: walk
 //!   `Element/Mountain/Configuration/Source` for `.rs` files in sorted order,
-//!   strip comments, resolve every reverse send call (`SendNotificationToSideCar`,
-//!   `SendRequestToSideCar`, Vine `SendNotification::Fn` / `SendRequest::Fn`,
-//!   `ProxyCocoon`, `SendCocoonNotification`, `SendDocumentMetadata`,
+//!   strip comments, resolve every reverse send call
+//!   (`SendNotificationToSideCar`, `SendRequestToSideCar`, Vine
+//!   `SendNotification::Fn` / `SendRequest::Fn`, `ProxyCocoon`,
+//!   `SendCocoonNotification`, `SendDocumentMetadata`,
 //!   `SendTerminalProviderRequest`, `Forward::Request_Method`,
 //!   `Hierarchy::Request`, `FallbackMethod`, `DispatchSideCarRequest`, the
 //!   language-feature `$provide*`/`$prepare*` literals, the `fs.*` literals and
 //!   the `$treeView:*` literals) and return every key with its sender files and
 //!   sender kinds.
-//! - `Fn(LandRoot:&Path, Keys:&[String]) -> Type<BTreeMap<String, Vec<String>>>`:
-//!   the literal witness scan for `Source`: keep the files that name a send
-//!   helper and record each requested key whose quoted literal appears there.
+//! - `Fn(LandRoot:&Path, Keys:&[String]) -> Type<BTreeMap<String,
+//!   Vec<String>>>`: the literal witness scan for `Source`: keep the files that
+//!   name a send helper and record each requested key whose quoted literal
+//!   appears there.
 //! - `MUST` return the file list per key sorted and slash-normalised relative
 //!   to the Mountain source tree (mechanism: `sort` and `Relative`).
 //! - `MUST` resolve `format!` templates and `Target::Enum::<Variant>` prefixes
 //!   so `ProxyCocoon(Target::Enum::ExtHostX, "$method", ...)` yields
-//!   `ExtHostX$method` and `SendNotificationToSideCar(..., format!("ExtHostX${}", Suffix), ...)`
-//!   yields the expanded key (mechanism: `Resolve_Format`/`Resolve_Prefix`).
+//!   `ExtHostX$method` and `SendNotificationToSideCar(...,
+//!   format!("ExtHostX${}", Suffix), ...)` yields the expanded key (mechanism:
+//!   `Resolve_Format`/`Resolve_Prefix`).
 //! - Refuses an unreadable `.rs` file as `Enum::IO` (mechanism: `Result`).
 //!
 //! ## Limits
 //!
 //! - The Rust scan is a comment-stripping, balanced-parenthesis extractor, not
 //!   a Rust parser. A method produced through an expression the resolver does
-//!   not understand is ignored; its key must be authored in
-//!   `RouteKeyGroups` or its target in `RouteBindings`.
+//!   not understand is ignored; its key must be authored in `RouteKeyGroups` or
+//!   its target in `RouteBindings`.
 //! - Does not resolve inherited interface methods or trait defaults; the
 //!   protocol index records only the declared members.
 //! - Does not scan `Element/Vine`: Vine client helpers used by Mountain live
@@ -37,8 +40,10 @@
 //! Because: the derived route keys must come from what Mountain actually
 //! sends, while the literal witness scan keeps the emitted `Source` stable.
 
-use std::collections::{BTreeMap, BTreeSet};
-use std::path::{Path, PathBuf};
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};
 
 use regex::Regex;
 
@@ -140,9 +145,7 @@ impl Patterns {
 
 			Literal:Build(r#"^"([^"]*)"$"#)?,
 
-			Suffix:Build(
-				r"\.(to_string|to_owned|clone|into)\(\)\s*$",
-			)?,
+			Suffix:Build(r"\.(to_string|to_owned|clone|into)\(\)\s*$")?,
 
 			Invoke:Build(
 				r#""(\$(?:provide|prepare|resolveRenameLocation)[A-Za-z0-9]+)""#,
@@ -206,7 +209,12 @@ pub fn Collect(LandRoot:&Path) -> Type<Found> {
 				);
 
 				if let (Some(Prefix), (true, Suffix)) = (Prefix, Suffix) {
-					Add(&mut Out, &format!("{Prefix}${Suffix}"), &Relative, None);
+					Add(
+						&mut Out,
+						&format!("{Prefix}${Suffix}"),
+						&Relative,
+						None,
+					);
 				}
 
 				continue;
@@ -223,10 +231,12 @@ pub fn Collect(LandRoot:&Path) -> Type<Found> {
 				let Kind = match Call.Name.contains("Notification") {
 					true => Some("Notification"),
 
-					false => match Call.Name.contains("Request") {
-						true => Some("Request"),
+					false => {
+						match Call.Name.contains("Request") {
+							true => Some("Request"),
 
-						false => None,
+							false => None,
+						}
 					},
 				};
 
@@ -429,7 +439,8 @@ fn Strip_Comments(Text:&str) -> String {
 
 			if Char == '\\' {
 				if Cursor + Length < Text.len() {
-					let Escaped = Text[Cursor + Length..].chars().next().unwrap();
+					let Escaped =
+						Text[Cursor + Length..].chars().next().unwrap();
 
 					Out.push(Escaped);
 
@@ -521,8 +532,7 @@ fn Find_Calls(Text:&str, Pattern:&Regex) -> Vec<Call> {
 					Cursor += Length;
 
 					if Cursor < Text.len() {
-						let Escaped =
-							Text[Cursor..].chars().next().unwrap();
+						let Escaped = Text[Cursor..].chars().next().unwrap();
 
 						Cursor += Escaped.len_utf8();
 					}
@@ -746,8 +756,9 @@ fn Resolve_Direct(
 	if let Some(Each) = Patterns.Literal.captures(&Value) {
 		return (
 			true,
-
-			Each.get(1).map(|Match| Match.as_str().to_string()).unwrap_or_default(),
+			Each.get(1)
+				.map(|Match| Match.as_str().to_string())
+				.unwrap_or_default(),
 		);
 	}
 
@@ -809,17 +820,16 @@ fn Walk(Dir:&Path, Out:&mut Vec<PathBuf>) {
 		Err(_) => return,
 	};
 
-	let mut Paths:Vec<PathBuf> = Entries
-		.filter_map(|Each| Each.ok())
-		.map(|Each| Each.path())
-		.collect();
+	let mut Paths:Vec<PathBuf> =
+		Entries.filter_map(|Each| Each.ok()).map(|Each| Each.path()).collect();
 
 	Paths.sort();
 
 	for Path in Paths {
 		if Path.is_dir() {
 			Walk(&Path, Out);
-		} else if Path.extension().and_then(|Each| Each.to_str()) == Some("rs") {
+		} else if Path.extension().and_then(|Each| Each.to_str()) == Some("rs")
+		{
 			Out.push(Path);
 		}
 	}
@@ -828,11 +838,12 @@ fn Walk(Dir:&Path, Out:&mut Vec<PathBuf>) {
 /// The slash-normalised path relative to `Root`.
 fn Relative(Root:&Path, File:&Path) -> String {
 	match File.strip_prefix(Root) {
-		Ok(Each) => Each
-			.components()
-			.map(|One| One.as_os_str().to_string_lossy().to_string())
-			.collect::<Vec<_>>()
-			.join("/"),
+		Ok(Each) => {
+			Each.components()
+				.map(|One| One.as_os_str().to_string_lossy().to_string())
+				.collect::<Vec<_>>()
+				.join("/")
+		},
 
 		Err(_) => File.to_string_lossy().replace('\\', "/"),
 	}

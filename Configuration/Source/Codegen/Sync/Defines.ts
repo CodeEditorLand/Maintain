@@ -10,7 +10,7 @@ export const DefineTable: ReadonlyArray<{
 	Default: string;
 
 	Kind: DefineKind;
-}> = [__ROWS__];
+}> = [];
 
 /** Resolve the define vocabulary to Rest/Rolldown/Vite `define` values. */
 export function ResolveDefines(

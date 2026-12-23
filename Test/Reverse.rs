@@ -46,19 +46,16 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use std::collections::BTreeSet;
+use std::{
+	collections::BTreeSet,
+	path::{Path, PathBuf},
+};
 
-use std::path::{Path, PathBuf};
-
-use LibraryMaintain::Codegen::Reverse as ReverseCodegen;
-
-use LibraryMaintain::Derive::Reverse;
+use LibraryMaintain::{Codegen::Reverse as ReverseCodegen, Derive::Reverse};
 
 /// The repository root (the Maintain package is `Element/Maintain`).
 fn Root() -> PathBuf {
-	PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-		.join("..")
-		.join("..")
+	PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("..")
 }
 
 /// Read one file, failing loudly when it is absent.
@@ -74,10 +71,8 @@ const PolicyPath:&str =
 
 /// Assert the pinned counts and row invariants.
 fn Check(Rows:&[Reverse::Project::Route::Struct]) {
-	let Notifications = Rows
-		.iter()
-		.filter(|Each| Each.Kind == "Notification")
-		.count();
+	let Notifications =
+		Rows.iter().filter(|Each| Each.Kind == "Notification").count();
 
 	let Requests = Rows.iter().filter(|Each| Each.Kind == "Request").count();
 

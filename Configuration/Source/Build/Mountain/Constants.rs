@@ -90,7 +90,7 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 
 	let mut Parsed:Vec<Rest::Fact::Constants::Row::Struct> =
 		serde_json::from_str(&Text)
-		.map_err(|Each| format!("{}: {Each}", At.display()))?;
+			.map_err(|Each| format!("{}: {Each}", At.display()))?;
 
 	// Rest merges per-file scans in walk order; sort so a duplicated symbol
 	// (e.g. FOLDER_SETTINGS_PATH in configuration.ts and preferences.ts)

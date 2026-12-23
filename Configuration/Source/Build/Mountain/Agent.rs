@@ -100,7 +100,9 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 				("Toggle", Hosted::Rust::Quote::Fn(Each.Toggle)),
 				(
 					"Origin",
-					Hosted::Rust::Quote::Fn(Common::Agent::Directory::Origin_Extras),
+					Hosted::Rust::Quote::Fn(
+						Common::Agent::Directory::Origin_Extras,
+					),
 				),
 			],
 		));

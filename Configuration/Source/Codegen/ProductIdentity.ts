@@ -6,5 +6,3 @@
 //   - Output plugins that need to reference product identity
 //   - Cocoon's extension host init data
 //
-
-__CONSTANTS__;

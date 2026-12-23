@@ -12,10 +12,10 @@
 //!   without `/` is refused with `Err` (mechanism: `split_once`).
 //! - Refuses a `MethodTable` property whose key or value is not a string
 //!   literal, a missing `MethodTable` declaration, and a `ScmSurfaces` or
-//!   `AmbiguousNames` declaration that is not `new Set(["..."])`
-//!   (mechanism: `Result` and `match`).
-//! - `Fallback(Table, Surface, Method) -> String`: mirrors `RelayMethod`:
-//!   table hit, then `$scm:` + stripped method for `ScmSurfaces`, then
+//!   `AmbiguousNames` declaration that is not `new Set(["..."])` (mechanism:
+//!   `Result` and `match`).
+//! - `Fallback(Table, Surface, Method) -> String`: mirrors `RelayMethod`: table
+//!   hit, then `$scm:` + stripped method for `ScmSurfaces`, then
 //!   `<Shape>.<stripped>` for `AmbiguousNames`, else the stripped method.
 //! - `MainContext::Fn(Text, Path) -> Result<MainContext::Struct, Vec<String>>`:
 //!   reads `Generated/MainContext.ts` `MAIN_CONTEXT_ROWS` shape names and
@@ -26,8 +26,8 @@
 //!   `Routes` static literal keys.
 //! - `Vocabulary::Struct::Resolve(Wire) -> Option<String>`: a wire resolves
 //!   when it equals a `DefineChannels!` wire, equals an `Exact` claim, starts
-//!   with a `Prefix` claim, ends with a `Suffix` claim, or equals a literal
-//!   key of Mountain's `Routes` static; the returned string is the matching
+//!   with a `Prefix` claim, ends with a `Suffix` claim, or equals a literal key
+//!   of Mountain's `Routes` static; the returned string is the matching
 //!   evidence (`Channel:<wire>`, `Claim:<Domain>:<Pattern>:<Kind>`,
 //!   `Route:<wire>`).
 //! - `Validate(Table, Context, Vocabulary) -> Report::Struct`: resolves every
@@ -53,8 +53,15 @@
 //!   `Kinds`, `Matches` and `Domain` helpers are not evaluated.
 //! - `Routes` reads only string literals of the `Routes` static; a
 //!   `Store::Vocabulary::IPC::<Name>` path key is not resolved to its wire.
-//! - Does not validate a key against Rest's protocol facts beyond the
-//!   generated `MainContext` table; an absent key is reported, never inferred.
+//! - Does not validate a key against Rest's protocol facts beyond the generated
+//!   `MainContext` table; an absent key is reported, never inferred. The five
+//!   legacy keys `MainThreadOutputServiceShape/$show`,
+//!   `MainThreadQuickOpenShape/$showInputBox`,
+//!   `MainThreadTerminalServiceShape/$resize`,
+//!   `MainThreadTextEditorsShape/$showTextDocument` and
+//!   `MainThreadWorkspaceShape/$saveAs` are absent from Rest's
+//!   `proxies.json`/`schemas.json`, so they are reported unresolved while their
+//!   wire values still resolve against Mountain's vocabulary.
 //!
 //! Cohesive mechanism: `Table`, `MainContext`, `Channel`, `Claims`, `Routes`,
 //! `Vocabulary` and `Validate` are one derivation and its gate; `Fallback` is
@@ -107,7 +114,6 @@ pub mod Table {
 	use oxc_ast::ast;
 
 	use crate::Derive::Editor::Parse;
-
 	use super::{Entry, Unwrap};
 
 	/// The extracted table and fallback sets.
@@ -141,11 +147,7 @@ pub mod Table {
 	}
 
 	impl Parse::Visit<Struct> for Extractor<'_> {
-		fn Fn(
-			&self,
-
-			Program:&ast::Program<'_>,
-		) -> Result<Struct, Vec<String>> {
+		fn Fn(&self, Program:&ast::Program<'_>) -> Result<Struct, Vec<String>> {
 			let mut Entry:Vec<Entry::Struct> = Vec::new();
 
 			let mut ScmSurfaces:BTreeSet<String> = BTreeSet::new();
@@ -156,15 +158,13 @@ pub mod Table {
 
 			for Statement in &Program.body {
 				let Declaration = match Statement {
-					ast::Statement::VariableDeclaration(Value) => {
-						Some(Value)
-					},
+					ast::Statement::VariableDeclaration(Value) => Some(Value),
 
 					ast::Statement::ExportDeclaration(Export) => {
 						match &Export.declaration {
-							ast::Declaration::VariableDeclaration(
-								Value,
-							) => Some(Value),
+							ast::Declaration::VariableDeclaration(Value) => {
+								Some(Value)
+							},
 
 							_ => None,
 						}
@@ -179,15 +179,10 @@ pub mod Table {
 
 				ReadDeclaration(
 					Declaration,
-
 					self.Path,
-
 					&mut Entry,
-
 					&mut ScmSurfaces,
-
 					&mut Ambiguous,
-
 					&mut Found,
 				)?;
 			}
@@ -312,15 +307,11 @@ pub mod Table {
 				)]);
 			};
 
-			Entry.push(Entry::Struct {
-				Key,
+			let Shape = Shape.to_string();
 
-				Method:Method.to_string(),
+			let Method = Method.to_string();
 
-				Shape:Shape.to_string(),
-
-				Wire,
-			});
+			Entry.push(Entry::Struct { Key, Method, Shape, Wire });
 		}
 
 		Ok(())
@@ -352,8 +343,7 @@ pub mod Table {
 			)]);
 		}
 
-		let Some(ast::Argument::ArrayExpression(Array)) =
-			New.arguments.first()
+		let Some(ast::Argument::ArrayExpression(Array)) = New.arguments.first()
 		else {
 			return Err(vec![format!(
 				"{Path}: `{Name}` has no array literal argument"
@@ -384,7 +374,6 @@ pub mod MainContext {
 	use oxc_ast::ast;
 
 	use crate::Derive::Editor::Parse;
-
 	use super::Unwrap;
 
 	/// The generated MainContext method index.
@@ -415,26 +404,20 @@ pub mod MainContext {
 	}
 
 	impl Parse::Visit<Struct> for Extractor<'_> {
-		fn Fn(
-			&self,
-
-			Program:&ast::Program<'_>,
-		) -> Result<Struct, Vec<String>> {
+		fn Fn(&self, Program:&ast::Program<'_>) -> Result<Struct, Vec<String>> {
 			let mut MethodRows:Option<&ast::ArrayExpression<'_>> = None;
 
 			let mut ShapeRows:Option<&ast::ArrayExpression<'_>> = None;
 
 			for Statement in &Program.body {
 				let Declaration = match Statement {
-					ast::Statement::VariableDeclaration(Value) => {
-						Some(Value)
-					},
+					ast::Statement::VariableDeclaration(Value) => Some(Value),
 
 					ast::Statement::ExportDeclaration(Export) => {
 						match &Export.declaration {
-							ast::Declaration::VariableDeclaration(
-								Value,
-							) => Some(Value),
+							ast::Declaration::VariableDeclaration(Value) => {
+								Some(Value)
+							},
 
 							_ => None,
 						}
@@ -449,9 +432,9 @@ pub mod MainContext {
 
 				for Declarator in &Declaration.declarations {
 					let Name = match &Declarator.id {
-						ast::BindingPattern::BindingIdentifier(
-							Identifier,
-						) => Identifier.name.as_str(),
+						ast::BindingPattern::BindingIdentifier(Identifier) => {
+							Identifier.name.as_str()
+						},
 
 						_ => continue,
 					};
@@ -459,9 +442,8 @@ pub mod MainContext {
 					if Name != "MAIN_CONTEXT_METHODS" {
 						if Name == "MAIN_CONTEXT_ROWS" {
 							if let Some(Init) = &Declarator.init {
-								if let ast::Expression::ArrayExpression(
-									Array,
-								) = Unwrap(Init)
+								if let ast::Expression::ArrayExpression(Array) =
+									Unwrap(Init)
 								{
 									ShapeRows = Some(Array);
 								}
@@ -472,9 +454,8 @@ pub mod MainContext {
 					}
 
 					if let Some(Init) = &Declarator.init {
-						if let ast::Expression::ArrayExpression(
-							Array,
-						) = Unwrap(Init)
+						if let ast::Expression::ArrayExpression(Array) =
+							Unwrap(Init)
 						{
 							MethodRows = Some(Array);
 						}
@@ -496,8 +477,7 @@ pub mod MainContext {
 				)]);
 			};
 
-			let mut Shapes:BTreeMap<String, BTreeSet<String>> =
-				BTreeMap::new();
+			let mut Shapes:BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
 
 			for Element in &ShapeRows.elements {
 				let ast::ArrayExpressionElement::ObjectExpression(Object) =
@@ -642,11 +622,10 @@ pub mod Channel {
 					continue;
 				};
 
-				if let Ok(syn::Lit::Str(Text)) = syn::parse2::<syn::Lit>(
-					proc_macro2::TokenStream::from(
+				if let Ok(syn::Lit::Str(Text)) =
+					syn::parse2::<syn::Lit>(proc_macro2::TokenStream::from(
 						proc_macro2::TokenTree::Literal(Value),
-					),
-				) {
+					)) {
 					Wires.insert(Text.value());
 				}
 			}
@@ -654,9 +633,7 @@ pub mod Channel {
 			return Ok(Wires);
 		}
 
-		Err(vec![format!(
-			"{Path}: no `DefineChannels!` invocation"
-		)])
+		Err(vec![format!("{Path}: no `DefineChannels!` invocation")])
 	}
 }
 
@@ -670,10 +647,7 @@ pub mod Claims {
 	///
 	/// Returns `Err` when `Text` does not parse, the `Rows` const is missing,
 	/// or a row is not a three-string tuple.
-	pub fn Fn(
-		Text:&str,
-		Path:&str,
-	) -> Result<Vec<Claim::Struct>, Vec<String>> {
+	pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Claim::Struct>, Vec<String>> {
 		let File = syn::parse_file(Text)
 			.map_err(|Cause| vec![format!("{Path}: {Cause}")])?;
 
@@ -720,18 +694,18 @@ pub mod Claims {
 				let Parts:Vec<String> = Tuple
 					.elems
 					.iter()
-					.map(|Part| match Part {
-						syn::Expr::Lit(Literal) => {
-							match &Literal.lit {
-								syn::Lit::Str(Text) => {
-									Some(Text.value())
-								},
+					.map(|Part| {
+						match Part {
+							syn::Expr::Lit(Literal) => {
+								match &Literal.lit {
+									syn::Lit::Str(Text) => Some(Text.value()),
 
-								_ => None,
-							}
-						},
+									_ => None,
+								}
+							},
 
-						_ => None,
+							_ => None,
+						}
 					})
 					.collect::<Option<Vec<String>>>()
 					.ok_or_else(|| {
@@ -850,13 +824,9 @@ pub mod Vocabulary {
 				let Matched = match Each.Kind.as_str() {
 					"Exact" => Wire == Each.Pattern.as_str(),
 
-					"Prefix" => {
-						Wire.starts_with(Each.Pattern.as_str())
-					},
+					"Prefix" => Wire.starts_with(Each.Pattern.as_str()),
 
-					"Suffix" => {
-						Wire.ends_with(Each.Pattern.as_str())
-					},
+					"Suffix" => Wire.ends_with(Each.Pattern.as_str()),
 
 					_ => false,
 				};
@@ -888,7 +858,8 @@ pub mod Report {
 		/// Table keys absent from `MainContext`, in declaration order.
 		pub Unresolved:Vec<String>,
 
-		/// `(Key, Wire)` rows whose wire resolves against no vocabulary source.
+		/// `(Key, Wire)` rows whose wire resolves against no vocabulary
+		/// source.
 		pub Dangling:Vec<(String, String)>,
 
 		/// `(Key, Evidence)` rows whose wire resolved.
@@ -897,13 +868,7 @@ pub mod Report {
 }
 
 /// Mirror `RelayMethod`'s fallback for one surface and method.
-pub fn Fallback(
-	Table:&Table::Struct,
-
-	Surface:&str,
-
-	Method:&str,
-) -> String {
+pub fn Fallback(Table:&Table::Struct, Surface:&str, Method:&str) -> String {
 	let Shape = match Surface.strip_prefix("ExtHostRPC/") {
 		Some(Rest) => Rest,
 

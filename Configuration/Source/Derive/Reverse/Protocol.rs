@@ -20,10 +20,10 @@
 //!
 //! - Reads declarations only; it does not resolve call sites, overloads or
 //!   inherited members. A method declared only on an extended interface is
-//!   absent, which is why the authored `RouteBindings` and
-//!   `RouteKindOverrides` tables exist.
-//! - Does not parse TypeScript; the Rest fact rows already carry the
-//!   interface member names and signature text.
+//!   absent, which is why the authored `RouteBindings` and `RouteKindOverrides`
+//!   tables exist.
+//! - Does not parse TypeScript; the Rest fact rows already carry the interface
+//!   member names and signature text.
 //!
 //! Because: the reverse targets must come from the protocol declarations rather
 //! than from the hand tables the generator replaces.
@@ -127,9 +127,5 @@ pub fn Fn(
 		Owners.dedup();
 	}
 
-	if Errors.is_empty() {
-		Ok(Out)
-	} else {
-		Err(Errors)
-	}
+	if Errors.is_empty() { Ok(Out) } else { Err(Errors) }
 }

@@ -3,8 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot:&Path) -> Type<Artefact>`: render the `DefineSkyEvents!`
-//!   table through `Codegen::Sync::Mirror` with the Sky event destination,
-//!   aliases and `satisfies` type.
+//!   table through `Codegen::Sync::Mirror` (TSrc `Codegen::Table::Render`: the
+//!   rows are a `Model::Value::Object_Spaced` patched into the `default` table
+//!   at its OXC span) with the Sky event destination, aliases and `satisfies`
+//!   type.
 //! - `MUST` read the alias pairs from the Common source's `const Aliases`
 //!   through `Derive::Channel::Extract::Aliases`, never from a local copy
 //!   (mechanism: the one `Extract::Aliases` call in `CommonAliases`).

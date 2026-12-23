@@ -12,6 +12,10 @@
 //! - `MUST` resolve every wire from the `DefineSkyEvents` table through
 //!   `Derive::Channel::Extract::Fn`, never from a literal or a regex over the
 //!   file text (mechanism: the `Mirror::Rows::Fn` call).
+//! - `MUST` render through the sibling `ChannelEvent.ts` skeleton and the TSrc
+//!   `Syntactic::TypeScript::Machine`: the nested `ChannelEventRows` object is
+//!   composed as a `Model::Value::Object` and patched at its OXC span
+//!   (mechanism: one `Machine::Run` call).
 //! - `MUST` refuse a binding whose SkyEvent variant, channel name or emitted
 //!   wire is unknown, naming the binding (mechanism: the three checks in
 //!   `Rows`).
@@ -32,6 +36,8 @@
 //! silently leaving a dead subscription in Wind.
 
 use std::path::Path;
+
+use Syntactic::TypeScript::{Machine, Model::Value};
 
 use crate::{
 	Derive::{
@@ -56,6 +62,13 @@ const SkyEventMacro:&str = "DefineSkyEvents";
 
 /// The generated TypeScript mirror of the channel-event bridge rows.
 const Destination:&str = "Element/Wind/Source/IPC/Generated/ChannelEvent.ts";
+
+/// Tracks the TypeScript template so cargo rebuilds when it changes.
+const _Template_Source:&str = include_str!("ChannelEvent.ts");
+
+/// Compiled `ChannelEvent.ts` skeleton (Rest, build time).
+const Template:&str =
+	Compile::Template!("Configuration/Source/Codegen/Sync/ChannelEvent.ts");
 
 /// One authored channel-event binding; the wire is resolved from `SkyEvent.rs`.
 struct Binding {
@@ -273,29 +286,6 @@ pub fn Fn(
 
 /// Render the derived rows as TypeScript.
 fn Render(Rows:&[Row]) -> Type<String> {
-	let mut Out = Hosted::Text::Builder::New();
-
-	Out.Line(&Hosted::TS::Comment::Fn(
-		"Channel-event bridge rows derived from SkyEvent.rs (wires),",
-	));
-
-	Out.Line(&Hosted::TS::Comment::Fn(
-		"Channel.rs (channel registry + Route aliases/predicates) and Mountain",
-	));
-
-	Out.Line(&Hosted::TS::Comment::Fn(
-		"sky:// emit sites. Payload reshapers (Map) stay authored in ChannelEvent.ts.",
-	));
-
-	Out.Line(&Hosted::TS::Blank::Fn());
-
-	Out.Line(&Hosted::TS::Export::Fn(&Hosted::TS::TypeAlias::Fn(
-		"ChannelEventBridgeRow",
-		"{\n\treadonly Channel: string;\n}",
-	)));
-
-	Out.Line(&Hosted::TS::Blank::Fn());
-
 	let mut Order:Vec<&str> = Vec::new();
 
 	for Each in Rows {
@@ -304,41 +294,32 @@ fn Render(Rows:&[Row]) -> Type<String> {
 		}
 	}
 
-	let ChannelMembers:Vec<String> = Order
+	let ChannelMembers:Vec<(String, Value)> = Order
 		.iter()
 		.map(|Channel| {
-			let EventMembers:Vec<String> = Rows
+			let EventMembers:Vec<(String, Value)> = Rows
 				.iter()
 				.filter(|Each| Each.Channel == *Channel)
 				.map(|Each| {
-					Hosted::TS::Property::Fn(
-						&Each.Event,
-						&Hosted::TS::InlineObject::Fn(&[
-							Hosted::TS::Property::Fn(
-								"Channel",
-								&Hosted::TS::Quote::Fn(&Each.Wire),
-							),
-						]),
+					(
+						Each.Event.clone(),
+						Value::Object(vec![(
+							"Channel".to_string(),
+							Value::String(Each.Wire.clone()),
+						)]),
 					)
 				})
 				.collect();
 
-			Hosted::TS::Property::Fn(
-				Channel,
-				&Hosted::TS::Object_Spaced::Fn(&EventMembers),
-			)
+			((*Channel).to_string(), Value::Object(EventMembers))
 		})
 		.collect();
 
-	Out.Line(&Hosted::TS::Export::Fn(&Hosted::TS::Const::Fn(
-		"ChannelEventRows",
-		Some(
-			"Readonly<Record<string, Readonly<Record<string, ChannelEventBridgeRow>>>>",
-		),
-		&Hosted::TS::Object_Spaced::Fn(&ChannelMembers),
-	)));
+	let Patches:[(String, Value); 1] =
+		[("ChannelEventRows".to_string(), Value::Object(ChannelMembers))];
 
-	let Rendered = Out.Finish();
+	let Rendered = Machine::Run(Template, &Patches)
+		.map_err(|Each| Enum::Manifest(format!("ChannelEvent: {Each}")))?;
 
 	super::super::Table::Validate("ChannelEvent", &Rendered)
 }

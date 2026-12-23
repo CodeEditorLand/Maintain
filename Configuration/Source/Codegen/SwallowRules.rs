@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Render(Providers:&[Store::Provider::Type]) -> String`: render the
-//!   TypeScript module with the `SwallowRule` interface and the `Rules` text
-//!   from `Store::Provider::Swallow_Map_Text` through the sibling
-//!   `SwallowRules.ts` template compiled by `Compile::Template!`.
+//! - `Render(Providers:&[Store::Provider::Type]) -> Result<String, String>`:
+//!   patch the authored `SwallowRules.ts` skeleton's `Rules` array through the
+//!   TSrc machine with one typed inline object per
+//!   `Store::Provider::Swallow_Rules` row.
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read the provider rows
 //!   from `Target/Knowledge.redb` when the legacy store exists, otherwise
 //!   derive them through `Derive::Provider::Fn` from `Common::Route::Swallow`,
@@ -31,6 +31,8 @@
 
 use std::path::Path;
 
+use Syntactic::TypeScript::Model::Value;
+
 use crate::Runtime::Error::{Enum, Result::Type};
 
 /// The provenance producer stamped on the SwallowRules mirror.
@@ -39,38 +41,30 @@ const Producer:&str = "Maintain Codegen SwallowRules";
 /// The generated SwallowMap rule table.
 const Target:&str = "Element/Wind/Source/Generated/SwallowRules.ts";
 
-/// Tracks the TypeScript template so cargo rebuilds when it changes.
-const _Template_Source:&str = include_str!("SwallowRules.ts");
-
-/// Compiled `SwallowRules.ts` template (Rest, build time).
-const Template:&str =
-	Compile::Template!("Configuration/Source/Codegen/SwallowRules.ts");
+/// The authored `SwallowRules.ts` skeleton the TSrc machine patches.
+const Skeleton:&str = include_str!("SwallowRules.ts");
 
 /// Render the TypeScript module text from the provider rows.
-pub fn Render(Providers:&[Store::Provider::Type]) -> String {
-	let Rules:Vec<String> = Store::Provider::Swallow_Rules(Providers)
+///
+/// # Errors
+///
+/// Returns the TSrc parse or round-trip refusal.
+pub fn Render(Providers:&[Store::Provider::Type]) -> Result<String, String> {
+	let Rules:Vec<Value> = Store::Provider::Swallow_Rules(Providers)
 		.into_iter()
 		.map(|(Pattern, Action, Redirect)| {
-			Hosted::TS::InlineObject::Fn(&[
-				Hosted::TS::Property::Fn(
-					"pattern",
-					&Hosted::TS::Quote::Fn(&Pattern),
-				),
-				Hosted::TS::Property::Fn(
-					"action",
-					&Hosted::TS::Quote::Fn(&Action),
-				),
-				Hosted::TS::Property::Fn(
-					"redirectTo",
-					&Hosted::TS::Quote::Fn(&Redirect),
-				),
+			Value::InlineObject(vec![
+				("pattern".to_string(), Value::String(Pattern)),
+				("action".to_string(), Value::String(Action)),
+				("redirectTo".to_string(), Value::String(Redirect)),
 			])
 		})
 		.collect();
 
-	let Rules_Text = Hosted::TS::Array::Fn(&Rules);
+	let Patches:[(String, Value); 1] =
+		[("Rules".to_string(), Value::Array_Inline(Rules))];
 
-	Hosted::Template::Apply::Fn(Template, &[("__RULES__", &Rules_Text)])
+	Syntactic::TypeScript::Machine::Run(Skeleton, &Patches)
 }
 
 /// Emit the Wind SwallowMap rule table from the store's provider rows.
@@ -105,7 +99,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 			.map_err(|Why| Enum::Manifest(format!("swallow rules: {Why}")))?;
 	}
 
-	let Text = super::Table::Validate("SwallowRules", &Render(&Providers))?;
+	let Rendered = Render(&Providers).map_err(Enum::Manifest)?;
+
+	let Text = super::Table::Validate("SwallowRules", &Rendered)?;
 
 	let TargetPath = LandRoot.join(Target);
 

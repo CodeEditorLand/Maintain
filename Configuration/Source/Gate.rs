@@ -26,10 +26,11 @@
 //!   `Source`, no stale rows, one producer per output and owner roots spelled
 //!   through `Common::Surface::Path`), `GenerationCollisionCheck` (one producer
 //!   per output path/section, with the report-mode findings validated),
-//!   `GenerationSpliceCheck` (`format!`/`push_str`/`replace`/`find` splice scan,
-//!   allowlisted for legacy sources in report mode) and
+//!   `GenerationSpliceCheck` (`format!`/`push_str`/`replace`/`find` splice
+//!   scan, allowlisted for legacy sources in report mode) and
 //!   `GenerationProvenanceCheck` (generated `.rs`/`.ts`/`.md` outputs carry the
-//!   producer banner).
+//!   producer banner) and `TypeScriptValidity` (every generated `.ts` output
+//!   type-checks through the shared tsrs gate at its real path).
 //! - `MUST` fail a source-derived gate when the fact cannot be derived instead
 //!   of reusing committed bytes (mechanism: `Result`).
 //! - `Shell::Fn(<LandRoot>) -> Vec<Outcome>`: check the explicit shell
@@ -50,11 +51,12 @@
 //! Because: a spike is closed by a re-runnable gate that prints a receipt
 //! instead of prose.
 
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};
+
 use Compositional::Graph::Connective as Graph_Type;
-
-use std::collections::{BTreeMap, BTreeSet};
-use std::path::{Path, PathBuf};
-
 use serde::Deserialize;
 
 use crate::Assembly;
@@ -196,15 +198,14 @@ pub fn Fn() -> Vec<Outcome> {
 		Generation_Collision_Check(),
 	));
 
-	Out.push(Outcome::New(
-		"GenerationSpliceCheck",
-		Generation_Splice_Check(),
-	));
+	Out.push(Outcome::New("GenerationSpliceCheck", Generation_Splice_Check()));
 
 	Out.push(Outcome::New(
 		"GenerationProvenanceCheck",
 		Generation_Provenance_Check(),
 	));
+
+	Out.push(Outcome::New("TypeScriptValidity", TypeScript_Validity_Check()));
 
 	Out
 }
@@ -492,27 +493,25 @@ pub fn Mountain_Effect_Claims_Check() -> Result<(), String> {
 
 	let Id = Sequence.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
 
-	let Temp = LandRoot.join("Target").join(format!(
-		"MountainEffectClaimsCheck-{}-{Id}",
-		std::process::id()
-	));
+	let Temp = LandRoot
+		.join("Target")
+		.join(format!("MountainEffectClaimsCheck-{}-{Id}", std::process::id()));
 
 	let _ = std::fs::remove_dir_all(&Temp);
 
 	let Outcome = (|| -> Result<(), String> {
 		let FactDir = Temp.join("Fact");
 
-		std::fs::create_dir_all(&FactDir).map_err(|Cause| {
-			format!("effect claims gate temp dir: {Cause}")
-		})?;
+		std::fs::create_dir_all(&FactDir)
+			.map_err(|Cause| format!("effect claims gate temp dir: {Cause}"))?;
 
 		let Domains = LandRoot.join(
 			"Element/Mountain/Configuration/Source/Track/Effect/\
 			 CreateEffectForRequest",
 		);
 
-		let Channel = LandRoot
-			.join("Element/Common/Configuration/Source/IPC/Channel.rs");
+		let Channel =
+			LandRoot.join("Element/Common/Configuration/Source/IPC/Channel.rs");
 
 		let Rows = Rest::Fact::EffectClaims::Fn(&Domains, &Channel)
 			.map_err(|Each| format!("effect claims fact: {Each}"))?;
@@ -539,13 +538,15 @@ pub fn Mountain_Effect_Claims_Check() -> Result<(), String> {
 		match Actual.as_slice() == Fresh.as_bytes() {
 			true => Ok(()),
 
-			false => Err(format!(
-				"Mountain Configuration/Generated/Rest/EffectClaims.rs differs \
+			false => {
+				Err(format!(
+					"Mountain Configuration/Generated/Rest/EffectClaims.rs differs \
 				 from the fresh effectClaims reflection ({} committed bytes, {} \
 				 fresh bytes); run `Maintain Build Mountain`",
-				Actual.len(),
-				Fresh.len()
-			)),
+					Actual.len(),
+					Fresh.len()
+				))
+			},
 		}
 	})();
 
@@ -579,13 +580,15 @@ pub fn Track_Model_Check() -> Result<(), String> {
 	match Actual.as_slice() == Fresh.as_bytes() {
 		true => Ok(()),
 
-		false => Err(format!(
-			"Mountain Configuration/Generated/Rest/TrackModel.rs differs from \
+		false => {
+			Err(format!(
+				"Mountain Configuration/Generated/Rest/TrackModel.rs differs from \
 			 the fresh Track derivation ({} committed bytes, {} fresh bytes); \
 			 run `Maintain Build Mountain`",
-			Actual.len(),
-			Fresh.len()
-		)),
+				Actual.len(),
+				Fresh.len()
+			))
+		},
 	}
 }
 
@@ -887,9 +890,7 @@ pub fn Services_Parity() -> Result<(), String> {
 
 	for (Name, Count) in &Bag_Manifest {
 		if *Count != 1 {
-			return Err(format!(
-				"manifest lists bag key {Name} {Count} times"
-			));
+			return Err(format!("manifest lists bag key {Name} {Count} times"));
 		}
 	}
 
@@ -1471,8 +1472,9 @@ struct Generation_Discovered {
 fn Generation_Read(LandRoot:&Path) -> Result<Generation_Ledger, String> {
 	let At = LandRoot.join("Element/Maintain/Model/Generation.json");
 
-	let Text = std::fs::read_to_string(&At)
-		.map_err(|Each| format!("generation ledger {}: {Each}", At.display()))?;
+	let Text = std::fs::read_to_string(&At).map_err(|Each| {
+		format!("generation ledger {}: {Each}", At.display())
+	})?;
 
 	serde_json::from_str(&Text)
 		.map_err(|Each| format!("generation ledger {}: {Each}", At.display()))
@@ -1508,6 +1510,13 @@ fn Generation_Provenance_Check() -> Result<(), String> {
 	Generation_Provenance_Check_At(&Generation_Root()?)
 }
 
+/// The generated TypeScript validity check: every generated `.ts` output in
+/// the generation ledger type-checks through the shared tsrs gate at its real
+/// path.
+fn TypeScript_Validity_Check() -> Result<(), String> {
+	TypeScript_Validity_Check_At(&Generation_Root()?)
+}
+
 /// Whether `Path` spells its `Configuration/` subtree through the
 /// `Common::Surface::Path` roots.
 fn Generation_Path_Spelling_Ok(Path:&str) -> bool {
@@ -1537,7 +1546,9 @@ fn Generation_Path_Spelling_Ok(Path:&str) -> bool {
 /// Discover every generator the tree declares:
 /// `Codegen::All::Operations`, the `Build::Mountain` pipeline, the Water Emit
 /// module list and the Exchange custom dialect scan.
-fn Generation_Discover(LandRoot:&Path) -> Result<Vec<Generation_Discovered>, String> {
+fn Generation_Discover(
+	LandRoot:&Path,
+) -> Result<Vec<Generation_Discovered>, String> {
 	let mut Out:Vec<Generation_Discovered> = Vec::new();
 
 	// Maintain Codegen: the one `All::Operations` list the build and gate run.
@@ -1557,9 +1568,23 @@ fn Generation_Discover(LandRoot:&Path) -> Result<Vec<Generation_Discovered>, Str
 		});
 	}
 
+	// Maintain Derive: the static implementation-state snapshot emitter.
+	let Implementation = LandRoot
+		.join("Element/Maintain/Configuration/Source/Derive/Implementation.rs");
+
+	if Implementation.is_file() {
+		Out.push(Generation_Discovered {
+			ID:String::from("Maintain.Derive.Implementation"),
+			Producer:String::from("Maintain Derive"),
+			Source:String::from(
+				"Element/Maintain/Configuration/Source/Derive/Implementation.rs",
+			),
+		});
+	}
+
 	// Maintain Build/Mountain: the emitter calls in the ordered pipeline.
-	let Pipeline =
-		LandRoot.join("Element/Maintain/Configuration/Source/Build/Mountain.rs");
+	let Pipeline = LandRoot
+		.join("Element/Maintain/Configuration/Source/Build/Mountain.rs");
 
 	let Text = std::fs::read_to_string(&Pipeline).map_err(|Each| {
 		format!("build mountain pipeline {}: {Each}", Pipeline.display())
@@ -1595,91 +1620,115 @@ fn Generation_Discover(LandRoot:&Path) -> Result<Vec<Generation_Discovered>, Str
 			continue;
 		}
 
-		if !Name
-			.chars()
-			.all(|Each| Each.is_ascii_alphanumeric() || Each == '_')
+		if !Name.chars().all(|Each| Each.is_ascii_alphanumeric() || Each == '_')
 		{
 			continue;
 		}
 
 		let (ID, Source, Producer) = match Name {
-			"PrewarmEnvironment" => (
-				"Maintain.Build.Mountain.Environment",
-				"Element/Maintain/Configuration/Source/Build/Mountain/Environment.rs",
-				"Mountain Build",
-			),
+			"PrewarmEnvironment" => {
+				(
+					"Maintain.Build.Mountain.Environment",
+					"Element/Maintain/Configuration/Source/Build/Mountain/Environment.rs",
+					"Mountain Build",
+				)
+			},
 
-			"EmitEditorModel" => (
-				"Maintain.Build.Mountain.EditorModel",
-				"Element/Maintain/Configuration/Source/Build/Mountain/Model.rs",
-				"Mountain Build",
-			),
+			"EmitEditorModel" => {
+				(
+					"Maintain.Build.Mountain.EditorModel",
+					"Element/Maintain/Configuration/Source/Build/Mountain/Model.rs",
+					"Mountain Build",
+				)
+			},
 
-			"EmitTrackModel" => (
-				"Maintain.Build.Mountain.TrackModel",
-				"Element/Maintain/Configuration/Source/Build/Mountain/Model.rs",
-				"Mountain Build",
-			),
+			"EmitTrackModel" => {
+				(
+					"Maintain.Build.Mountain.TrackModel",
+					"Element/Maintain/Configuration/Source/Build/Mountain/Model.rs",
+					"Mountain Build",
+				)
+			},
 
-			"EmitCfgFlags" => (
-				"Maintain.Build.Mountain.Cfg",
-				"Element/Maintain/Configuration/Source/Build/Mountain/Cfg.rs",
-				"Mountain Build",
-			),
+			"EmitCfgFlags" => {
+				(
+					"Maintain.Build.Mountain.Cfg",
+					"Element/Maintain/Configuration/Source/Build/Mountain/Cfg.rs",
+					"Mountain Build",
+				)
+			},
 
-			"EmitAgentDirectories" => (
-				"Maintain.Build.Mountain.Agent",
-				"Element/Maintain/Configuration/Source/Build/Mountain/Agent.rs",
-				"Mountain Build",
-			),
+			"EmitAgentDirectories" => {
+				(
+					"Maintain.Build.Mountain.Agent",
+					"Element/Maintain/Configuration/Source/Build/Mountain/Agent.rs",
+					"Mountain Build",
+				)
+			},
 
-			"EmitConstants" => (
-				"Maintain.Build.Mountain.Constants",
-				"Element/Maintain/Configuration/Source/Build/Mountain/Constants.rs",
-				"Mountain Build",
-			),
+			"EmitConstants" => {
+				(
+					"Maintain.Build.Mountain.Constants",
+					"Element/Maintain/Configuration/Source/Build/Mountain/Constants.rs",
+					"Mountain Build",
+				)
+			},
 
-			"EmitTauriConfig" => (
-				"Maintain.Build.Mountain.TauriConfig",
-				"Element/Maintain/Configuration/Source/Build/Mountain/TauriConfig.rs",
-				"Mountain Build",
-			),
+			"EmitTauriConfig" => {
+				(
+					"Maintain.Build.Mountain.TauriConfig",
+					"Element/Maintain/Configuration/Source/Build/Mountain/TauriConfig.rs",
+					"Mountain Build",
+				)
+			},
 
-			"EmitLifecycle" => (
-				"Maintain.Build.Mountain.Lifecycle",
-				"Element/Maintain/Configuration/Source/Build/Mountain/Lifecycle.rs",
-				"Mountain Build",
-			),
+			"EmitLifecycle" => {
+				(
+					"Maintain.Build.Mountain.Lifecycle",
+					"Element/Maintain/Configuration/Source/Build/Mountain/Lifecycle.rs",
+					"Mountain Build",
+				)
+			},
 
-			"EmitEffectClaims" => (
-				"Maintain.Build.Mountain.EffectClaims",
-				"Element/Maintain/Configuration/Source/Build/Mountain/EffectClaims.rs",
-				"Mountain Build",
-			),
+			"EmitEffectClaims" => {
+				(
+					"Maintain.Build.Mountain.EffectClaims",
+					"Element/Maintain/Configuration/Source/Build/Mountain/EffectClaims.rs",
+					"Mountain Build",
+				)
+			},
 
-			"SettleExpandedRegistries" => (
-				"Maintain.Build.Mountain.ExpandedRegistries",
-				"Element/Maintain/Configuration/Source/Build/Mountain/Registry.rs",
-				"Model from Knowledge.redb",
-			),
+			"SettleExpandedRegistries" => {
+				(
+					"Maintain.Build.Mountain.ExpandedRegistries",
+					"Element/Maintain/Configuration/Source/Build/Mountain/Registry.rs",
+					"Model from Knowledge.redb",
+				)
+			},
 
-			"EmitRouteRegistration" => (
-				"Maintain.Build.Mountain.RouteRegistration",
-				"Element/Maintain/Configuration/Source/Build/Mountain/Registry.rs",
-				"Model from Knowledge.redb",
-			),
+			"EmitRouteRegistration" => {
+				(
+					"Maintain.Build.Mountain.RouteRegistration",
+					"Element/Maintain/Configuration/Source/Build/Mountain/Registry.rs",
+					"Model from Knowledge.redb",
+				)
+			},
 
-			"SettleRegistries" => (
-				"Maintain.Build.Mountain.Registries",
-				"Element/Maintain/Configuration/Source/Build/Mountain/Registry.rs",
-				"Model from Knowledge.redb",
-			),
+			"SettleRegistries" => {
+				(
+					"Maintain.Build.Mountain.Registries",
+					"Element/Maintain/Configuration/Source/Build/Mountain/Registry.rs",
+					"Model from Knowledge.redb",
+				)
+			},
 
-			"Configure_Tauri" => (
-				"Maintain.Build.Mountain.Tauri",
-				"Element/Maintain/Configuration/Source/Build/Mountain/Tauri.rs",
-				"Mountain Build",
-			),
+			"Configure_Tauri" => {
+				(
+					"Maintain.Build.Mountain.Tauri",
+					"Element/Maintain/Configuration/Source/Build/Mountain/Tauri.rs",
+					"Mountain Build",
+				)
+			},
 
 			Other => {
 				return Err(format!(
@@ -1730,8 +1779,14 @@ fn Generation_Discover(LandRoot:&Path) -> Result<Vec<Generation_Discovered>, Str
 		let Helper = matches!(
 			Name,
 			"Escape"
-				| "Gate" | "Readme" | "RPC" | "Route" | "Tables" | "Tree"
-				| "Wind" | "Write"
+				| "Gate"
+				| "Readme"
+				| "RPC"
+				| "Route"
+				| "Tables"
+				| "Tree"
+				| "Wind"
+				| "Write"
 		);
 
 		if Generator {
@@ -1758,22 +1813,20 @@ fn Generation_Discover(LandRoot:&Path) -> Result<Vec<Generation_Discovered>, Str
 	// declarations (`DIALECT` in each Element's `Export.rs`/`Export.ts`).
 	let mut Dialects = 0usize;
 
-	let Entries = std::fs::read_dir(LandRoot.join("Element")).map_err(|Each| {
-		format!("exchange dialect scan: {Each}")
-	})?;
+	let Entries = std::fs::read_dir(LandRoot.join("Element"))
+		.map_err(|Each| format!("exchange dialect scan: {Each}"))?;
 
 	for Entry in Entries.flatten() {
-		let Is_Dir = Entry.file_type().map(|Each| Each.is_dir()).unwrap_or(false);
+		let Is_Dir =
+			Entry.file_type().map(|Each| Each.is_dir()).unwrap_or(false);
 
 		if !Is_Dir {
 			continue;
 		}
 
-		for Relative in [
-			"Configuration/Source/Export.rs",
-			"Source/Export.ts",
-		] {
-			if let Ok(Source) = std::fs::read_to_string(Entry.path().join(Relative))
+		for Relative in ["Configuration/Source/Export.rs", "Source/Export.ts"] {
+			if let Ok(Source) =
+				std::fs::read_to_string(Entry.path().join(Relative))
 			{
 				if Source.contains("DIALECT") {
 					Dialects += 1;
@@ -1788,6 +1841,21 @@ fn Generation_Discover(LandRoot:&Path) -> Result<Vec<Generation_Discovered>, Str
 			Producer:String::from("Exchange::Catalog::Write"),
 			Source:String::from(
 				"Element/Exchange/Configuration/Source/Catalog.rs",
+			),
+		});
+	}
+
+	// Exchange also projects the Maintain generation registry into its own
+	// derived catalog; the generator exists when its source does.
+	if LandRoot
+		.join("Element/Exchange/Configuration/Source/Generation.rs")
+		.is_file()
+	{
+		Out.push(Generation_Discovered {
+			ID:String::from("Exchange.Generation"),
+			Producer:String::from("Exchange::Generation::Write"),
+			Source:String::from(
+				"Element/Exchange/Configuration/Source/Generation.rs",
 			),
 		});
 	}
@@ -1914,10 +1982,7 @@ pub fn Generation_Registry_Check_At(LandRoot:&Path) -> Result<(), String> {
 		};
 
 		if Row.Inputs.is_empty() {
-			return Err(format!(
-				"generation row `{}` has no Inputs",
-				Row.ID
-			));
+			return Err(format!("generation row `{}` has no Inputs", Row.ID));
 		}
 
 		if !LandRoot.join(&Row.Source).is_file() {
@@ -1953,17 +2018,11 @@ pub fn Generation_Registry_Check_At(LandRoot:&Path) -> Result<(), String> {
 
 	for Each in &Discovered {
 		if !Discovered_IDs.insert(Each.ID.clone()) {
-			return Err(format!(
-				"generator `{}` is discovered twice",
-				Each.ID
-			));
+			return Err(format!("generator `{}` is discovered twice", Each.ID));
 		}
 
-		let Rows:Vec<&Generation_Row> = Ledger
-			.Generators
-			.iter()
-			.filter(|Row| Row.ID == Each.ID)
-			.collect();
+		let Rows:Vec<&Generation_Row> =
+			Ledger.Generators.iter().filter(|Row| Row.ID == Each.ID).collect();
 
 		if Rows.len() != 1 {
 			return Err(format!(
@@ -2055,7 +2114,8 @@ pub fn Generation_Collision_Check_At(LandRoot:&Path) -> Result<(), String> {
 		}
 
 		for Output in &Row.Outputs {
-			if let Some(Previous) = Seen.insert(Output.as_str(), Row.ID.as_str())
+			if let Some(Previous) =
+				Seen.insert(Output.as_str(), Row.ID.as_str())
 			{
 				if !Ledger.Overlaps.iter().any(|Each| Each == Output) {
 					return Err(format!(
@@ -2162,10 +2222,7 @@ pub fn Generation_Provenance_Check_At(LandRoot:&Path) -> Result<(), String> {
 				false => Hosted::Provenance::Line(&Row.Producer),
 			};
 
-			if !Text
-				.lines()
-				.take(64)
-				.any(|Line| Line.trim() == Banner.as_str())
+			if !Text.lines().take(64).any(|Line| Line.trim() == Banner.as_str())
 			{
 				return Err(format!(
 					"generation output `{Path}` ({}) does not carry the `{}` \
@@ -2174,6 +2231,63 @@ pub fn Generation_Provenance_Check_At(LandRoot:&Path) -> Result<(), String> {
 				));
 			}
 		}
+	}
+
+	Ok(())
+}
+
+/// Validate every generated `.ts` output in the generation ledger through the
+/// shared tsrs gate at its real path.
+///
+/// # Errors
+///
+/// Returns the first tsrs refusal, naming the generated output, or an error
+/// when the ledger names no TypeScript output at all.
+pub fn TypeScript_Validity_Check_At(LandRoot:&Path) -> Result<(), String> {
+	let Ledger = Generation_Read(LandRoot)?;
+
+	let mut Checked = 0usize;
+
+	for Row in &Ledger.Generators {
+		if Row.Status == "Retired" {
+			continue;
+		}
+
+		for Output in &Row.Outputs {
+			let (Path, Section) = match Output.split_once('#') {
+				Some((Path, Section)) => (Path, Some(Section)),
+
+				None => (Output.as_str(), None),
+			};
+
+			if Section.is_some() {
+				continue;
+			}
+
+			if !Path.ends_with(".ts") {
+				continue;
+			}
+
+			if Path.starts_with("Target/") || Path.contains("/Target/") {
+				continue;
+			}
+
+			let At = LandRoot.join(Path);
+
+			let Ok(Text) = std::fs::read_to_string(&At) else {
+				continue;
+			};
+
+			crate::TypeCheck::Gate(&format!("Gate {Path}"), &Text, &At)?;
+
+			Checked += 1;
+		}
+	}
+
+	if Checked == 0 {
+		return Err(String::from(
+			"the generation ledger names no generated TypeScript output",
+		));
 	}
 
 	Ok(())

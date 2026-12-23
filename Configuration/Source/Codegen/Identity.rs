@@ -3,10 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read `product.json`,
-//!   render the one TypeScript identity module through the sibling
-//!   `ProductIdentity.ts` template compiled by `Compile::Template!`, copy the
-//!   document to the five `Destination` paths, and return whether any output
-//!   changed.
+//!   render the one TypeScript identity module through the TSrc machine over
+//!   the authored `ProductIdentity.ts` head, copy the document to the five
+//!   `Destination` paths, and return whether any output changed.
 //! - `MUST` read the one `product.json` through `Product::Read` (mechanism:
 //!   single reader call).
 //! - `MUST` write only when the bytes on disk differ from the produced bytes
@@ -32,6 +31,8 @@
 
 use std::{fs, path::Path};
 
+use Syntactic::TypeScript::Model::{Kind, Module, Patch, Section, Value};
+
 use crate::{
 	Codegen::{Emit, Product, Show},
 	Runtime::Error::{Enum, Result::Type},
@@ -41,12 +42,8 @@ use crate::{
 /// writes.
 const Producer:&str = "Maintain Codegen Identity";
 
-/// Tracks the TypeScript template so cargo rebuilds when it changes.
-const _Template_Source:&str = include_str!("ProductIdentity.ts");
-
-/// Compiled `ProductIdentity.ts` template (Rest, build time).
-const Template:&str =
-	Compile::Template!("Configuration/Source/Codegen/ProductIdentity.ts");
+/// The authored `ProductIdentity.ts` head the TSrc module starts with.
+const Head:&str = include_str!("ProductIdentity.ts");
 
 /// The typed identity constants a product document yields.
 #[derive(Debug, Clone)]
@@ -223,143 +220,161 @@ fn Optional(
 
 /// Render the typed constants from one resolved identity.
 fn Render(Identity:&Struct) -> Type<String> {
-	let mut Blocks:Vec<String> = Vec::new();
+	let mut Sections:Vec<Section> = vec![Section::Text(Head.to_string())];
 
-	let mut Push = |Comment:&str, Name:&str, Value:&str| {
-		Blocks.push(format!(
-			"{}\n\n{}",
-			Hosted::TS::Doc::Fn(Comment),
-			Hosted::TS::Export::Fn(&Hosted::TS::Const::Fn(
-				Name,
-				Some("string"),
-				&Hosted::TS::Quote::Fn(Value),
-			)),
-		));
-	};
-
-	Push(
+	Sections.push(Constant(
 		"Short display name (e.g. \"FIDDEE\")",
 		"ProductNameShort",
-		&Identity.NameShort,
-	);
+		Some("string"),
+		Value::String(Identity.NameShort.clone()),
+	));
 
-	Push(
+	Sections.push(Constant(
 		"Long display name (e.g. \"FIDDEE\")",
 		"ProductNameLong",
-		&Identity.NameLong,
-	);
+		Some("string"),
+		Value::String(Identity.NameLong.clone()),
+	));
 
-	Push(
+	Sections.push(Constant(
 		"Filesystem-safe app name (e.g. \"fiddee\")",
 		"ProductApplicationName",
-		&Identity.ApplicationName,
-	);
+		Some("string"),
+		Value::String(Identity.ApplicationName.clone()),
+	));
 
-	Push(
+	Sections.push(Constant(
 		"User data folder name (e.g. \".fiddee\")",
 		"ProductDataFolderName",
-		&Identity.DataFolderName,
-	);
+		Some("string"),
+		Value::String(Identity.DataFolderName.clone()),
+	));
 
-	Push(
+	Sections.push(Constant(
 		"Semver version string (e.g. \"1.118.0\")",
 		"ProductVersion",
-		&Identity.Version,
-	);
+		Some("string"),
+		Value::String(Identity.Version.clone()),
+	));
 
-	Push(
+	Sections.push(Constant(
 		"Build commit hash (e.g. \"dev\" or a SHA)",
 		"ProductCommit",
-		&Identity.Commit,
-	);
+		Some("string"),
+		Value::String(Identity.Commit.clone()),
+	));
 
 	if let Some(Quality) = &Identity.Quality {
-		Push(
+		Sections.push(Constant(
 			"Release quality (\"stable\" | \"insider\" | \"development\")",
 			"ProductQuality",
-			Quality,
-		);
+			Some("string"),
+			Value::String(Quality.clone()),
+		));
 	}
 
-	Push(
+	Sections.push(Constant(
 		"URL protocol scheme (e.g. \"fiddee\")",
 		"ProductUrlProtocol",
-		&Identity.URLProtocol,
-	);
+		Some("string"),
+		Value::String(Identity.URLProtocol.clone()),
+	));
 
-	Push(
+	Sections.push(Constant(
 		"Server application name (e.g. \"fiddee-server\")",
 		"ProductServerApplicationName",
-		&Identity.ServerApplicationName,
-	);
+		Some("string"),
+		Value::String(Identity.ServerApplicationName.clone()),
+	));
 
 	if let Some(Embedder) = &Identity.EmbedderIdentifier {
-		Push(
+		Sections.push(Constant(
 			"Embedder identifier (e.g. \"fiddee-desktop\")",
 			"ProductEmbedderIdentifier",
-			Embedder,
-		);
+			Some("string"),
+			Value::String(Embedder.clone()),
+		));
 	}
 
 	if let Some(Bundle) = &Identity.DarwinBundleIdentifier {
-		Push(
+		Sections.push(Constant(
 			"macOS bundle identifier (e.g. \"fiddee.editor\")",
 			"ProductDarwinBundleIdentifier",
-			Bundle,
-		);
-	}
-
-	if let Some(License) = &Identity.LicenseURL {
-		Push("License URL", "ProductLicenseUrl", License);
-	}
-
-	if let Some(Report) = &Identity.ReportIssueURL {
-		Push("Issue reporting URL", "ProductReportIssueUrl", Report);
-	}
-
-	if let Some(Server) = &Identity.ServerDataFolderName {
-		Push(
-			"Server data folder name (e.g. \".land-server\")",
-			"ProductServerDataFolderName",
-			Server,
-		);
-	}
-
-	if let Some(Gallery) = &Identity.ExtensionsGallery {
-		Blocks.push(format!(
-			"{}\n\n{}",
-			Hosted::TS::Doc::Fn("Extension gallery configuration"),
-			Hosted::TS::Export::Fn(&Hosted::TS::Const::Fn(
-				"ProductExtensionsGallery",
-				None,
-				&Hosted::TS::As::Fn(&Pretty(Gallery)?, "const"),
-			)),
+			Some("string"),
+			Value::String(Bundle.clone()),
 		));
 	}
 
-	Blocks.push(format!(
-		"{}\n\n{}",
-		Hosted::TS::Doc::Fn("Complete product configuration object"),
-		Hosted::TS::Export::Fn(&Hosted::TS::Const::Fn(
-			"ProductConfiguration",
+	if let Some(License) = &Identity.LicenseURL {
+		Sections.push(Constant(
+			"License URL",
+			"ProductLicenseUrl",
+			Some("string"),
+			Value::String(License.clone()),
+		));
+	}
+
+	if let Some(Report) = &Identity.ReportIssueURL {
+		Sections.push(Constant(
+			"Issue reporting URL",
+			"ProductReportIssueUrl",
+			Some("string"),
+			Value::String(Report.clone()),
+		));
+	}
+
+	if let Some(Server) = &Identity.ServerDataFolderName {
+		Sections.push(Constant(
+			"Server data folder name (e.g. \".land-server\")",
+			"ProductServerDataFolderName",
+			Some("string"),
+			Value::String(Server.clone()),
+		));
+	}
+
+	if let Some(Gallery) = &Identity.ExtensionsGallery {
+		Sections.push(Constant(
+			"Extension gallery configuration",
+			"ProductExtensionsGallery",
 			None,
-			&Hosted::TS::As::Fn(&Pretty(&Identity.Configuration)?, "const"),
-		)),
+			Value::AsConst(Box::new(Value::Raw(Pretty(Gallery)?))),
+		));
+	}
+
+	Sections.push(Constant(
+		"Complete product configuration object",
+		"ProductConfiguration",
+		None,
+		Value::AsConst(Box::new(Value::Raw(Pretty(&Identity.Configuration)?))),
 	));
 
-	// Every block already ends with `;` (`Hosted::TS::Const::Fn`); the
-	// template supplies the terminator for the placeholder (`__CONSTANTS__;`),
-	// so trim the last block's `;` to keep one terminator, not `;;`.
-	let Constants_Text = Blocks.join("\n\n");
+	Sections.push(Section::Text("\n".to_string()));
 
-	let Constants_Text = Constants_Text.trim_end_matches(';');
-
-	let Rendered = Hosted::Template::Apply::Fn(
-		Template,
-		&[("__CONSTANTS__", Constants_Text)],
-	);
+	let Rendered = Syntactic::TypeScript::Machine::Module(&Module { Sections })
+		.map_err(Enum::Manifest)?;
 
 	super::Table::Validate("Identity", &Rendered)
+}
+
+/// One documented `export const` declaration section.
+fn Constant(
+	Comment:&str,
+
+	Name:&str,
+
+	Type:Option<&str>,
+
+	Value:Value,
+) -> Section {
+	Section::Declaration(Patch {
+		Name:Name.to_string(),
+		Value,
+		Kind:Kind::Const,
+		Export:true,
+		Doc:Some(format!("/** {Comment} */")),
+		Type:Type.map(|Each| Each.to_string()),
+		Members:Vec::new(),
+	})
 }
 
 /// One JSON value in the crate's two-space form.

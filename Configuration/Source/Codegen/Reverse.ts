@@ -5,20 +5,26 @@
 
 export interface ReverseRouteRow {
 	readonly Key: string;
+
 	readonly Kind: "Notification" | "Request";
+
 	readonly Shape: string;
+
 	readonly Proxy: string;
+
 	readonly Family: string;
+
 	readonly HandlerId: string;
+
 	readonly Source: string;
 }
 
-export const ReverseRoutes: readonly ReverseRouteRow[] = __ROWS__;
+export const ReverseRoutes: readonly ReverseRouteRow[] = [];
 
-export const ReverseRowCount = __ROW_COUNT__;
+export const ReverseRowCount = 0;
 
-export const ReverseRouteCount = __COUNT__;
+export const ReverseRouteCount = 0;
 
-export const ReverseNotificationCount = __NOTIFICATIONS__;
+export const ReverseNotificationCount = 0;
 
-export const ReverseRequestCount = __REQUESTS__;
+export const ReverseRequestCount = 0;

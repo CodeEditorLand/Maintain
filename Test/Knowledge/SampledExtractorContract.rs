@@ -11,9 +11,9 @@
 //! - Expected values stay independent of the extractor: a simple lexical reader
 //!   (first quoted literal after the callee) supplies the expected command ids
 //!   and every recognized command id appears in the sampled file text.
-//! - Extractor invariants hold: `Receipt.Candidate == Recognized + Unsupported`,
-//!   `Recognized` equals the records `Fn` produced, and every recognized binding
-//!   is counted as a candidate.
+//! - Extractor invariants hold: `Receipt.Candidate == Recognized +
+//!   Unsupported`, `Recognized` equals the records `Fn` produced, and every
+//!   recognized binding is counted as a candidate.
 //! - Reports per-kind coverage (sites or candidates vs recognized vs
 //!   unsupported) and writes the manifest to `Target/ExtractorSample.json`.
 //! - Synthetic fixtures pin the exact rows and receipt counts each extractor
@@ -305,11 +305,8 @@ fn Command_Synthetic_Registration_Rows() {
 	let Found =
 		CommandExtract::Fn(Text, "Fixture.ts").expect("the fixture parses");
 
-	let Ids:Vec<&str> = Found
-		.Registration
-		.iter()
-		.map(|Each| Each.Command.as_str())
-		.collect();
+	let Ids:Vec<&str> =
+		Found.Registration.iter().map(|Each| Each.Command.as_str()).collect();
 
 	assert_eq!(
 		Ids,
@@ -342,10 +339,7 @@ fn Command_Synthetic_Registration_Rows() {
 	);
 
 	assert!(
-		!Found
-			.Registration
-			.iter()
-			.any(|Each| Each.Command == "fixture.nested"),
+		!Found.Registration.iter().any(|Each| Each.Command == "fixture.nested"),
 		"a call inside a function body is not read"
 	);
 }
@@ -471,9 +465,7 @@ fn Registration_Synthetic_Receipt_Rows() {
 	);
 
 	assert!(
-		!Records
-			.iter()
-			.any(|Each| Each.Service == "IServerTelemetryService"),
+		!Records.iter().any(|Each| Each.Service == "IServerTelemetryService"),
 		"the if-block binding is omitted"
 	);
 

@@ -74,7 +74,7 @@ pub(super) fn Fn(At:&Path) -> Result<String, String> {
 
 	let Parsed:Vec<Common::LifecyclePhase::Row::Row> =
 		serde_json::from_str(&Text)
-		.map_err(|Each| format!("{}: {Each}", At.display()))?;
+			.map_err(|Each| format!("{}: {Each}", At.display()))?;
 
 	let mut Out = Hosted::Text::Builder::New();
 

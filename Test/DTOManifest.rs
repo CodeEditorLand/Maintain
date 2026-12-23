@@ -10,9 +10,9 @@
 //!   `Family::DTO::Struct` shape, names a declared family, and the family
 //!   declares that struct.
 //! - `ClassificationManifestCoversEverySerdeSite`: every serde derive site
-//!   under `Element/Mountain/Configuration/Source/**/*.rs` appears exactly
-//!   once across `Mapped`, `Pending` and `Allow`; no manifest entry is stale
-//!   or duplicated; `Pending` entries carry non-empty `Missing` and `Owner`;
+//!   under `Element/Mountain/Configuration/Source/**/*.rs` appears exactly once
+//!   across `Mapped`, `Pending` and `Allow`; no manifest entry is stale or
+//!   duplicated; `Pending` entries carry non-empty `Missing` and `Owner`;
 //!   `Allow` entries carry a non-empty `Reason`.
 //! - `MUST NOT` accept a missing site, a duplicate site or a stale manifest
 //!   entry (mechanism: `(Path, Struct)` set comparison against the scan).
@@ -157,7 +157,9 @@ struct Classification {
 }
 
 /// The repository root, two levels above `Element/Maintain`.
-fn RepoRoot() -> PathBuf { PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..") }
+fn RepoRoot() -> PathBuf {
+	PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
+}
 
 /// Read and parse one JSON manifest below the repository root.
 fn ReadJson<T:serde::de::DeserializeOwned>(Root:&Path, Relative:&str) -> T {
@@ -174,19 +176,20 @@ fn ReadJson<T:serde::de::DeserializeOwned>(Root:&Path, Relative:&str) -> T {
 fn MountainSites(Root:&Path) -> Vec<(String, String)> {
 	let SourceRoot = Root.join("Element/Mountain/Configuration/Source");
 
-	let Derive = Regex::new(r"(?s)#\[derive\(([^)]*)\)\]").expect("derive regex");
+	let Derive =
+		Regex::new(r"(?s)#\[derive\(([^)]*)\)\]").expect("derive regex");
 
-	let Serde = Regex::new(r"\b(?:Serialize|Deserialize)\b").expect("serde regex");
+	let Serde =
+		Regex::new(r"\b(?:Serialize|Deserialize)\b").expect("serde regex");
 
 	let Skip = Regex::new(
 		r"(?s)\A(?:\s+|//[^\n]*|/\*.*?\*/|#\[(?:[^\[\]]|\[[^\]]*\])*\])*",
 	)
 	.expect("skip regex");
 
-	let Item = Regex::new(
-		r"(?s)\A(?:pub(?:\([^)]*\))?\s+)?(struct|enum)\s+(\w+)",
-	)
-	.expect("item regex");
+	let Item =
+		Regex::new(r"(?s)\A(?:pub(?:\([^)]*\))?\s+)?(struct|enum)\s+(\w+)")
+			.expect("item regex");
 
 	let mut Sites = Vec::new();
 
@@ -197,7 +200,8 @@ fn MountainSites(Root:&Path) -> Vec<(String, String)> {
 			continue;
 		}
 
-		if Entry.path().extension().and_then(|Each| Each.to_str()) != Some("rs") {
+		if Entry.path().extension().and_then(|Each| Each.to_str()) != Some("rs")
+		{
 			continue;
 		}
 
@@ -256,11 +260,7 @@ fn FamilyManifestIsWellFormed() {
 			Family.Name
 		);
 
-		assert!(
-			!Family.Source.is_empty(),
-			"{} has a source",
-			Family.Name
-		);
+		assert!(!Family.Source.is_empty(), "{} has a source", Family.Name);
 
 		assert!(
 			Root.join(&Family.Source).is_file(),
@@ -269,11 +269,7 @@ fn FamilyManifestIsWellFormed() {
 			Family.Source
 		);
 
-		assert!(
-			!Family.Structs.is_empty(),
-			"{} declares structs",
-			Family.Name
-		);
+		assert!(!Family.Structs.is_empty(), "{} declares structs", Family.Name);
 
 		let mut Structs = BTreeSet::new();
 

@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the closed set of nine codegen operations: `Product`, `Identity`,
-//!   `Sync`, `Contract`, `Reconcile`, `Tier`, `SwallowRules`, `Reverse` and
-//!   `Services`.
+//! - `Enum`: the closed set of ten codegen operations: `Product`, `Identity`,
+//!   `Sync`, `Contract`, `Reconcile`, `Tier`, `SwallowRules`, `Reverse`,
+//!   `Services` and `Transport`.
 //! - `MUST` each variant state its `#[value(name = "...")]` spelling
 //!   (mechanism: explicit attribute per variant).
 //! - Refuses a free-form operation name when clap parses the argument
@@ -62,4 +62,10 @@ pub enum Enum {
 	/// and the Rest fact rows.
 	#[value(name = "Services")]
 	Services,
+
+	/// Emit the Rust and TypeScript transport manifest tables from the Rest
+	/// facts, Common IPC/SkyEvent registries, Water/Vine tables and Maintain
+	/// reverse, handler and effect-claim tables.
+	#[value(name = "Transport")]
+	Transport,
 }

@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Gate::Fn() -> Vec<...>`: returns a non-empty list of gate outcomes, each
-//!   with a `Passed` flag, `Name` and `Detail`; `MountainEffectClaimsCheck`
-//!   and `TrackModelCheck` are named outcomes.
+//!   with a `Passed` flag, `Name` and `Detail`; `MountainEffectClaimsCheck`,
+//!   `TrackModelCheck` and `TypeScriptValidity` are named outcomes.
 //! - `Mountain_Effect_Claims_Check` / `Track_Model_Check`: the committed
 //!   `EffectClaims.rs` and `TrackModel.rs` match a fresh derivation.
 //! - `Require_Fact(<missing>)`: refuses an absent effectClaims fact instead of
@@ -49,7 +49,9 @@ fn Gate_Checks_All_Pass() {
 		assert!(Each.Passed, "gate {} failed: {}", Each.Name, Each.Detail);
 	}
 
-	for Name in ["MountainEffectClaimsCheck", "TrackModelCheck"] {
+	for Name in
+		["MountainEffectClaimsCheck", "TrackModelCheck", "TypeScriptValidity"]
+	{
 		assert!(
 			Outcomes.iter().any(|Each| Each.Name == Name),
 			"gate {Name} is not wired into Gate::Fn"

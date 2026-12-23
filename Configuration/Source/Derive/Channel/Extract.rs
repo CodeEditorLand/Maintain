@@ -7,8 +7,8 @@
 //!   top-level `Macro` invocation, in source order.
 //! - `Aliases(Text, Path) -> Result<Vec<(String, String)>, Vec<String>>`:
 //!   returns every `("Rust", "TypeScript")` pair of the `const Aliases`
-//!   declaration in the source, whether that declaration is a module item or
-//!   a local item inside a test function.
+//!   declaration in the source, whether that declaration is a module item or a
+//!   local item inside a test function.
 //! - `Relay(Text, Path, Events) -> Result<Vec<Relay::Struct>, Vec<String>>`:
 //!   reads every top-level array-of-arrays pair whose first element is a string
 //!   literal or a `SkyEvent.<Variant>` member resolved through `Events`, and

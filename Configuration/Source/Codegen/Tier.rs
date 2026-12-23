@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: render the tier mirror
-//!   from the one `Capabilities` table through the sibling `Tier.ts` template
-//!   compiled by `Compile::Template!`, write it when its bytes differ and
-//!   `DryRun` is false, and return whether it changed.
+//!   from the one `Capabilities` table through the TSrc machine over the
+//!   authored `Tier.ts` skeleton, write it when its bytes differ and `DryRun`
+//!   is false, and return whether it changed.
 //! - `MUST` refuse a capability whose default is not one of its values before
 //!   rendering (mechanism: `Guard` mapped to `Enum::Manifest`).
 //! - `MUST NOT` write when `DryRun` is true (mechanism: `if !DryRun` guard).
@@ -26,18 +26,23 @@
 
 use std::path::Path;
 
+use Syntactic::TypeScript::Model::{Kind, Module, Patch, Section, Value};
+
 use crate::Runtime::Error::{Enum, Result::Type};
 use super::Emit;
 
 /// The provenance producer stamped on every mirror this generator writes.
 const Producer:&str = "Maintain Codegen Tier";
 
-/// Tracks the TypeScript template so cargo rebuilds when it changes.
-const _Template_Source:&str = include_str!("Tier.ts");
+/// The authored `Tier.ts` skeleton the TSrc machine splits into its head,
+/// resolution code and tail.
+const Skeleton:&str = include_str!("Tier.ts");
 
-/// Compiled `Tier.ts` template (Rest, build time).
-const Template:&str =
-	Compile::Template!("Configuration/Source/Codegen/Tier.ts");
+/// The marker that starts the authored resolution code.
+const Resolution_Marker:&str = "// Resolution:";
+
+/// The sentinel declaration the generated `Tier` const replaces.
+const Tier_Sentinel:&str = "const Tier = {} as const;";
 
 /// One tier-gated capability: the property name, its allowed values and the
 /// default (which must be one of the values).
@@ -356,52 +361,82 @@ fn Render(Element:&str) -> Type<String> {
 
 	let _ = Element;
 
-	let Aliases:Vec<String> = Capabilities
+	let (Head, Rest) =
+		Skeleton.split_once(Resolution_Marker).ok_or_else(|| {
+			Enum::Manifest("tier skeleton has no resolution marker".to_string())
+		})?;
+
+	let (Middle, Tail) = Rest.split_once(Tier_Sentinel).ok_or_else(|| {
+		Enum::Manifest("tier skeleton has no Tier declaration".to_string())
+	})?;
+
+	let mut Sections:Vec<Section> = Vec::new();
+
+	Sections.push(Section::Text(Head.to_string()));
+
+	for Each in Capabilities {
+		let Values:Vec<Value> = Each
+			.Values
+			.iter()
+			.map(|Value| Value::String(Value.to_string()))
+			.collect();
+
+		Sections.push(Section::Declaration(Patch {
+			Name:format!("Tier{}Value", Each.Name),
+			Value:Value::Union(Values),
+			Kind:Kind::TypeAlias,
+			Export:true,
+			Doc:None,
+			Type:None,
+			Members:Vec::new(),
+		}));
+	}
+
+	let mut Between = String::new();
+
+	Between.push(';');
+
+	Between.push_str("\n\n");
+
+	Between.push_str(Resolution_Marker);
+
+	Between.push_str(Middle);
+
+	Sections.push(Section::Text(Between));
+
+	let Members:Vec<(String, Value)> = Capabilities
 		.iter()
 		.map(|Each| {
-			let Values:Vec<String> = Each
-				.Values
-				.iter()
-				.map(|Value| Hosted::TS::Quote::Fn(Value))
-				.collect();
+			let Args = vec![
+				Value::String(Each.Name.to_string()),
+				Value::String(Each.Default.to_string()),
+			];
 
-			Hosted::TS::Export::Fn(&Hosted::TS::TypeAlias::Fn(
-				&format!("Tier{}Value", Each.Name),
-				&Hosted::TS::Union::Fn(&Values),
-			))
-		})
-		.collect();
-
-	let TierMembers:Vec<String> = Capabilities
-		.iter()
-		.map(|Each| {
-			Hosted::TS::Property::Fn(
-				Each.Name,
-				&Hosted::TS::Invoke_Function::Fn(
-					&Hosted::TS::Generic::Fn(
-						"Pick",
-						&[format!("Tier{}Value", Each.Name)],
-					),
-					&Hosted::TS::Args::Fn(&[
-						Hosted::TS::Quote::Fn(Each.Name),
-						Hosted::TS::Quote::Fn(Each.Default),
-					]),
-				),
+			(
+				Each.Name.to_string(),
+				Value::Call {
+					Name:"Pick".to_string(),
+					Generic:vec![format!("Tier{}Value", Each.Name)],
+					Args,
+				},
 			)
 		})
 		.collect();
 
-	let Aliases_Text = Aliases.join("\n\n");
+	Sections.push(Section::Declaration(Patch {
+		Name:"Tier".to_string(),
+		Value:Value::AsConst(Box::new(Value::Object_Spaced(Members))),
+		Kind:Kind::Const,
+		Export:false,
+		Doc:None,
+		Type:None,
+		Members:Vec::new(),
+	}));
 
-	let Tier_Text = Hosted::TS::As::Fn(
-		&Hosted::TS::Object_Spaced::Fn(&TierMembers),
-		"const",
-	);
+	Sections.push(Section::Text(Tail.to_string()));
 
-	let Rendered = Hosted::Template::Apply::Fn(
-		Template,
-		&[("__ALIASES__", &Aliases_Text), ("__TIER__", &Tier_Text)],
-	);
+	let Rendered = Syntactic::TypeScript::Machine::Module(&Module { Sections })
+		.map_err(Enum::Manifest)?;
 
 	super::Table::Validate("Tier", &Rendered)
 }

@@ -37,9 +37,9 @@ pub mod TypeScript {
 	//! ## Contract
 	//!
 	//! - `Fn(Record:&Operation) -> Result<String, Vec<String>>`: render the
-	//!   generated TypeScript module for one extracted operation, with the
-	//!   channel name, channel-to-route mapping and operation facts as `as
-	//!   const` values.
+	//!   generated TypeScript module for one extracted operation through the
+	//!   TSrc machine, with the channel name, channel-to-route mapping and
+	//!   operation facts as typed `as const` declarations.
 	//! - `MUST` declare the wire prefix once, in `WirePrefix` (Land policy, not
 	//!   an upstream fact).
 	//! - Refuses an identity that is not `VSCode.<channel>.<method>`
@@ -55,6 +55,8 @@ pub mod TypeScript {
 	//! that drift.
 	//!
 	//! Implementation detail: `WirePrefix` and `Parts` are used by `Fn` alone.
+
+	use Syntactic::TypeScript::Model::{Kind, Module, Patch, Section, Value};
 
 	use crate::Derive::IPC::Project::Operation::Operation;
 
@@ -75,19 +77,64 @@ pub mod TypeScript {
 
 		let AwaitResult = Record.Outcome.Asynchronous;
 
-		Ok(format!(
-			"// Source: {Identity}\n\nexport const LocalFileSystemChannel = {Channel:?} \
-			 as const;\n\nexport const LocalFileSystemRoute = \
-			 {{\n	[LocalFileSystemChannel]: {WirePrefix:?},\n}} as \
-			 const;\n\nexport const FileStat = {{\n	Channel: \
-			 LocalFileSystemChannel,\n	Command: {Method:?},\n	Wire: \
-			 {Wire:?},\n	AwaitResult: {AwaitResult},\n	PropagateFailure: \
-			 true,\n}} as const;\n",
-			Identity = Record.Identity,
-			Channel = Channel,
-			Method = Method,
-			Wire = format!("{WirePrefix}:{Method}"),
-		))
+		let Wire = format!("{WirePrefix}:{Method}");
+
+		let mut Head = String::new();
+
+		Head.push_str("// Source: ");
+
+		Head.push_str(&Record.Identity);
+
+		Head.push_str("\n\n");
+
+		let Sections = vec![
+			Section::Text(Head),
+			Section::Declaration(Patch {
+				Name:"LocalFileSystemChannel".to_string(),
+				Value:Value::AsConst(Box::new(Value::String(
+					Channel.to_string(),
+				))),
+				Kind:Kind::Const,
+				Export:true,
+				Doc:None,
+				Type:None,
+				Members:Vec::new(),
+			}),
+			Section::Declaration(Patch {
+				Name:"LocalFileSystemRoute".to_string(),
+				Value:Value::AsConst(Box::new(Value::Object_Compact(vec![(
+					"[LocalFileSystemChannel]".to_string(),
+					Value::String(WirePrefix.to_string()),
+				)]))),
+				Kind:Kind::Const,
+				Export:true,
+				Doc:None,
+				Type:None,
+				Members:Vec::new(),
+			}),
+			Section::Declaration(Patch {
+				Name:"FileStat".to_string(),
+				Value:Value::AsConst(Box::new(Value::Object_Compact(vec![
+					(
+						"Channel".to_string(),
+						Value::Reference("LocalFileSystemChannel".to_string()),
+					),
+					("Command".to_string(), Value::String(Method.to_string())),
+					("Wire".to_string(), Value::String(Wire)),
+					("AwaitResult".to_string(), Value::Bool(AwaitResult)),
+					("PropagateFailure".to_string(), Value::Bool(true)),
+				]))),
+				Kind:Kind::Const,
+				Export:true,
+				Doc:None,
+				Type:None,
+				Members:Vec::new(),
+			}),
+			Section::Text("\n".to_string()),
+		];
+
+		Syntactic::TypeScript::Machine::Module(&Module { Sections })
+			.map_err(|Each| vec![Each])
 	}
 
 	/// The channel and method an operation identity names.
@@ -196,8 +243,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Places = Places(LandRoot, &Directory);
 
-	let Projection = match Places.first() {
-		Some(First) => super::Eliminated::Fn(First, &Projection, Producer)?,
+	let Final:Vec<String> = Places
+		.iter()
+		.map(|Each| super::Eliminated::Fn(Each, &Projection, Producer))
+		.collect::<Result<Vec<String>, Enum>>()?;
+
+	let Projection = match Final.first() {
+		Some(First) => First.clone(),
 
 		None => Projection,
 	};
@@ -214,9 +266,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 				Some(Each) => Each != MetadataBytes,
 
 				None => true,
-			}) || Places.iter().any(|Each| {
+			}) || Places.iter().zip(Final.iter()).any(|(Each, Expected)| {
 				match std::fs::read_to_string(Each) {
-					Ok(Text) => Text != Projection,
+					Ok(Text) => Text != *Expected,
 
 					Err(_) => true,
 				}
@@ -261,8 +313,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 				(Table::Operation, Key.as_str(), Bytes.as_slice()),
 			])?;
 
-			for Each in &Places {
-				Hosted::File::WriteChanged::Fn(Each, &Projection)
+			for (Each, Text) in Places.iter().zip(Final.iter()) {
+				Hosted::File::WriteChanged::Fn(Each, Text)
 					.map_err(|Why| Enum::IO(std::io::Error::other(Why)))?;
 			}
 

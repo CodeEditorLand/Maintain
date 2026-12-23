@@ -2,8 +2,6 @@
 
 // Allowed values per capability.
 
-__ALIASES__;
-
 // Resolution: injected tiers first, then the environment, then the default.
 const EnvMeta = ((import.meta as unknown as { env?: Record<string, string> })
 	.env ?? {}) as Record<string, string | undefined>;
@@ -27,7 +25,7 @@ const Pick = <T extends string>(Capability: string, Fallback: T): T => {
 	return Fallback;
 };
 
-const Tier = __TIER__;
+const Tier = {} as const;
 
 try {
 	console.info("[LandFix:Tier] Wind tier set resolved:", Tier);

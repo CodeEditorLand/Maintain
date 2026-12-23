@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Policy` (the authored policy record) and
-//!   `Route` (one emitted route row and one derived fact row).
+//! - `Schema index`: declares `Policy` (the authored policy record) and `Route`
+//!   (one emitted route row and one derived fact row).
 //!
 //! ## Limits
 //!
