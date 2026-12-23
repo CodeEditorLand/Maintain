@@ -6,6 +6,8 @@
 //!   read `../Rest/Generated/Fact/effectClaims.json` (Rest's reflection of
 //!   every `CreateEffectForRequest` domain's `Matches` predicate) and write
 //!   `Configuration/Generated/Rest/EffectClaims.rs`.
+//! - `Require_Fact(At:&Path) -> Result<(), String>`: refuse a missing fact file,
+//!   naming it, so a build never silently reuses a stale generated module.
 //! - `Fn(At:&Path) -> Result<String, String>`: render that module: a `Rows`
 //!   table, `Claims(Domain)` for the exact methods a domain claims,
 //!   `Kinds(Domain)` for its `(method, kind)` pairs, `Matches(Domain, Method)`
@@ -13,8 +15,9 @@
 //!   dispatcher's pre-check and `Domain` for the first matching domain.
 //! - `MUST` keep every wire name out of this file: only the fact path and the
 //!   row rendering are literals (mechanism: join over `Row`).
-//! - `MUST` keep the existing generated file and warn when the fact is absent
-//!   (mechanism: early return when `Facts` is not a file).
+//! - `MUST` refuse a missing fact instead of reusing a stale generated file
+//!   (mechanism: `Require_Fact` returns `Err`, and `EmitEffectClaims`
+//!   propagates it).
 //! - Refuses a fact file that cannot be read or parsed (mechanism: `Result`).
 //!
 //! ## Limits
@@ -52,22 +55,15 @@ struct Row {
 ///
 /// # Errors
 ///
-/// Returns an error when the fact cannot be read or parsed or the generated
-/// file cannot be written.
+/// Returns an error when the fact is absent, cannot be read or parsed, or the
+/// generated file cannot be written.
 pub(super) fn EmitEffectClaims(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
 	Directives.Watch(Facts);
 
-	if !Path::new(Facts).is_file() {
-		println!(
-			"cargo:warning=effect claim facts absent ({}); reusing \
-			 existing {File}",
-			Facts
-		);
-
-		return Ok(());
-	}
+	Require_Fact(Path::new(Facts))
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
 	let Text = Fn(Path::new(Facts))
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
@@ -75,12 +71,29 @@ pub(super) fn EmitEffectClaims(
 	Out(File, &Text)
 }
 
+/// Refuse a missing effectClaims fact instead of reusing a stale generated
+/// module.
+///
+/// # Errors
+///
+/// Returns a message naming the absent fact when `At` is not a file.
+pub fn Require_Fact(At:&Path) -> Result<(), String> {
+	match At.is_file() {
+		true => Ok(()),
+
+		false => Err(format!(
+			"effect claim facts absent ({}); cannot derive {File}",
+			At.display()
+		)),
+	}
+}
+
 /// Render the generated module from the fact file.
 ///
 /// # Errors
 ///
 /// Returns a message naming the file when it cannot be read or parsed.
-pub(super) fn Fn(At:&Path) -> Result<String, String> {
+pub fn Fn(At:&Path) -> Result<String, String> {
 	let Text = std::fs::read_to_string(At)
 		.map_err(|Each| format!("{}: {Each}", At.display()))?;
 

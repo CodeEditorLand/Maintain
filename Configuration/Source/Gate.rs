@@ -13,6 +13,14 @@
 //!   owner and its Selfcheck must pass) and `MountainSourceGeneratedCheck` (the
 //!   store-derived `Configuration/Generated/Rest` tree equals a fresh emit from
 //!   the facts tree plus compiled-in defaults, `Route` included).
+//!   `MountainEffectClaimsCheck` compares the committed
+//!   `Configuration/Generated/Rest/EffectClaims.rs` with a fresh
+//!   `Rest::Fact::EffectClaims::Fn` reflection rendered through
+//!   `Build::Mountain::EffectClaims::Fn`, and `TrackModelCheck` compares the
+//!   committed `Configuration/Generated/Rest/TrackModel.rs` with a fresh
+//!   `Lower::Track::Emit::Fn` derivation carrying its `TrackModel.md` header.
+//! - `MUST` fail a source-derived gate when the fact cannot be derived instead
+//!   of reusing committed bytes (mechanism: `Result`).
 //! - `Shell::Fn(<LandRoot>) -> Vec<Outcome>`: check the explicit shell
 //!   decisions (allowlisted `.sh` names, sh shebang, `sh` package invocations)
 //!   and return one named outcome per check.
@@ -152,6 +160,13 @@ pub fn Fn() -> Vec<Outcome> {
 		"MountainSourceGeneratedCheck",
 		Mountain_Source_Generated_Check(),
 	));
+
+	Out.push(Outcome::New(
+		"MountainEffectClaimsCheck",
+		Mountain_Effect_Claims_Check(),
+	));
+
+	Out.push(Outcome::New("TrackModelCheck", Track_Model_Check()));
 
 	Out
 }
@@ -420,6 +435,119 @@ fn Mountain_Source_Generated_Check() -> Result<(), String> {
 				Diff.join(", ")
 			))
 		},
+	}
+}
+
+/// The committed `Configuration/Generated/Rest/EffectClaims.rs` equals a fresh
+/// reflection of the effect claim domains: run `Rest::Fact::EffectClaims::Fn`
+/// over the `CreateEffectForRequest` domains and `Channel.rs`, write the fact
+/// into a temp dir, render it through `Build::Mountain::EffectClaims::Fn`, run
+/// the shared `Eliminate::Emit` form stage and byte-compare the result with
+/// the committed file. An absent or underivable fact fails the check instead
+/// of falling back to the committed generated module.
+pub fn Mountain_Effect_Claims_Check() -> Result<(), String> {
+	static Sequence:std::sync::atomic::AtomicU64 =
+		std::sync::atomic::AtomicU64::new(0);
+
+	let LandRoot =
+		crate::Runtime::Root::Fn().map_err(|Each| Each.to_string())?;
+
+	let Id = Sequence.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+
+	let Temp = LandRoot.join("Target").join(format!(
+		"MountainEffectClaimsCheck-{}-{Id}",
+		std::process::id()
+	));
+
+	let _ = std::fs::remove_dir_all(&Temp);
+
+	let Outcome = (|| -> Result<(), String> {
+		let FactDir = Temp.join("Fact");
+
+		std::fs::create_dir_all(&FactDir).map_err(|Cause| {
+			format!("effect claims gate temp dir: {Cause}")
+		})?;
+
+		let Domains = LandRoot.join(
+			"Element/Mountain/Configuration/Source/Track/Effect/\
+			 CreateEffectForRequest",
+		);
+
+		let Channel = LandRoot
+			.join("Element/Common/Configuration/Source/IPC/Channel.rs");
+
+		let Rows = Rest::Fact::EffectClaims::Fn(&Domains, &Channel)
+			.map_err(|Each| format!("effect claims fact: {Each}"))?;
+
+		Rest::Fact::EffectClaims::Write::Fn(&FactDir, &Rows)
+			.map_err(|Each| format!("effect claims fact write: {Each}"))?;
+
+		let Fact = FactDir.join("effectClaims.json");
+
+		let Text = crate::Build::Mountain::EffectClaims::Fn(&Fact)
+			.map_err(|Each| format!("effect claims render: {Each}"))?;
+
+		let Committed = LandRoot.join(
+			"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
+		);
+
+		let Fresh = Eliminate::Emit::Form(&Committed, &Text, "Mountain Build")
+			.map_err(|Each| format!("effect claims form: {Each}"))?;
+
+		let Actual = std::fs::read(&Committed).map_err(|Each| {
+			format!("effect claims committed {}: {Each}", Committed.display())
+		})?;
+
+		match Actual.as_slice() == Fresh.as_bytes() {
+			true => Ok(()),
+
+			false => Err(format!(
+				"Mountain Configuration/Generated/Rest/EffectClaims.rs differs \
+				 from the fresh effectClaims reflection ({} committed bytes, {} \
+				 fresh bytes); run `Maintain Build Mountain`",
+				Actual.len(),
+				Fresh.len()
+			)),
+		}
+	})();
+
+	let _ = std::fs::remove_dir_all(&Temp);
+
+	Outcome
+}
+
+/// The committed `Configuration/Generated/Rest/TrackModel.rs` equals a fresh
+/// `Lower::Track::Emit::Fn` derivation rendered with the documented
+/// `TrackModel.md` header and the shared `Eliminate::Emit` form stage.
+pub fn Track_Model_Check() -> Result<(), String> {
+	let LandRoot =
+		crate::Runtime::Root::Fn().map_err(|Each| Each.to_string())?;
+
+	let MountainRoot = LandRoot.join("Element/Mountain");
+
+	let Text = crate::Build::Mountain::Model::Track_Model_Text(&MountainRoot)
+		.map_err(|Each| format!("track model derive: {Each}"))?;
+
+	let Committed = LandRoot
+		.join("Element/Mountain/Configuration/Generated/Rest/TrackModel.rs");
+
+	let Fresh = Eliminate::Emit::Form(&Committed, &Text, "Mountain Build")
+		.map_err(|Each| format!("track model form: {Each}"))?;
+
+	let Actual = std::fs::read(&Committed).map_err(|Each| {
+		format!("track model committed {}: {Each}", Committed.display())
+	})?;
+
+	match Actual.as_slice() == Fresh.as_bytes() {
+		true => Ok(()),
+
+		false => Err(format!(
+			"Mountain Configuration/Generated/Rest/TrackModel.rs differs from \
+			 the fresh Track derivation ({} committed bytes, {} fresh bytes); \
+			 run `Maintain Build Mountain`",
+			Actual.len(),
+			Fresh.len()
+		)),
 	}
 }
 

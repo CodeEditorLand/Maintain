@@ -52,14 +52,14 @@ Maintain's definitions are atomic: one file per subject under
 | `Configuration/Source/Format.rs`               | Tree format passes                               |
 | `Configuration/Source/Transfer.rs`             | Tree copy and repository moves                   |
 | `Configuration/Source/Test.rs`                 | Cargo test/check wrapper and telemetry scan      |
-| `Configuration/Source/Codegen.rs`              | Generator dispatch                               |
+| `Configuration/Source/Codegen.rs`              | Generator dispatch (including `Reverse`)         |
 | `Configuration/Source/Template.rs`             | Template rendering                               |
 | `Configuration/Source/Documentation.rs`        | Rustdoc render/verify                            |
 | `Configuration/Source/Derive.rs`               | Behavioural IR derivation                        |
 | `Configuration/Source/Script.rs`, `Release.rs` | Environment/release scripts and version planning |
 | `Configuration/Source/Knowledge.rs`            | Knowledge store and reconcile verbs              |
 | `Configuration/Source/Build.rs`, `Run.rs`      | Configuration-driven build and dev run           |
-| `Configuration/Source/Gate.rs`                 | Shared-model gates                               |
+| `Configuration/Source/Gate.rs`                 | Shared-model gates, including the committed `EffectClaims` and `TrackModel` byte checks |
 
 ---
 

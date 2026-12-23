@@ -5,6 +5,10 @@
 //! - `Fn(Text, Path, Macro) -> Result<Vec<Event::Struct>, Vec<String>>`: parses
 //!   the Rust source and returns the `Variant => "wire"` pairs of the first
 //!   top-level `Macro` invocation, in source order.
+//! - `Aliases(Text, Path) -> Result<Vec<(String, String)>, Vec<String>>`:
+//!   returns every `("Rust", "TypeScript")` pair of the `const Aliases`
+//!   declaration in the source, whether that declaration is a module item or
+//!   a local item inside a test function.
 //! - `Relay(Text, Path, Events) -> Result<Vec<Relay::Struct>, Vec<String>>`:
 //!   reads every top-level array-of-arrays pair whose first element is a string
 //!   literal or a `SkyEvent.<Variant>` member resolved through `Events`, and
@@ -27,6 +31,8 @@
 //!
 //! - Does not expand the macro; it parses the invocation tokens.
 //! - Reads only the first top-level item whose macro path is `Macro`.
+//! - `Aliases` reads only a `const Aliases` whose initializer is a literal
+//!   array of string pairs; a computed alias table yields no rows.
 //! - `Relay` reads only top-level variable declarations whose initialiser is an
 //!   array; it does not verify that the call's argument is a DOM event, and it
 //!   leaves out a pair whose channel is neither a string literal nor a known
@@ -35,9 +41,9 @@
 //!   not into closures or nested functions.
 //!
 //! Cohesive mechanism: `Fn`, `Relay`, `Closure` and `Call` are the stages of
-//! one channel derivation; the private `Table`, `RelayExtractor`, `Collect`,
-//! `Channel`, `Walk`, `Visit` and `Variant` helpers serve only the stage
-//! beside them.
+//! one channel derivation; the private `Table`, `AliasPairs`, `RelayExtractor`,
+//! `Collect`, `Channel`, `Walk`, `Visit` and `Variant` helpers serve only the
+//! stage beside them.
 
 use syn::parse::{Parse, ParseStream};
 
@@ -127,6 +133,87 @@ impl Parse for Table {
 		}
 
 		Ok(Table { Pair })
+	}
+}
+
+/// Read the `const Aliases` pair table declared in one Rust module.
+///
+/// A `const Aliases:&[(&str, &str)] = &[("Rust", "TypeScript"), ...]` may be a
+/// module item (as in `Channel.rs`'s test module) or a local item inside a
+/// function (as in `SkyEvent.rs`'s parity test); both are read.
+///
+/// # Errors
+///
+/// Returns `Err` when `Text` does not parse or no `Aliases` table exists.
+pub fn Aliases(
+	Text:&str,
+
+	Path:&str,
+) -> Result<Vec<(String, String)>, Vec<String>> {
+	let Source = M!(Take_Ok(syn::parse_file(Text), Each, Each, {
+		return Err(vec![format!("{Path}: {Each}")]);
+	}));
+
+	struct Collector {
+		/// The pairs of the last `Aliases` declaration seen.
+		Found:Vec<(String, String)>,
+	}
+
+	impl<'ast> syn::visit::Visit<'ast> for Collector {
+		/// Read one `const Aliases` initializer when it is a pair table.
+		fn visit_item_const(&mut self, Node:&'ast syn::ItemConst) {
+			if Node.ident == "Aliases" {
+				if let Some(Pairs) = AliasPairs(&Node.expr) {
+					self.Found = Pairs;
+				}
+			}
+
+			syn::visit::visit_item_const(self, Node);
+		}
+	}
+
+	let mut Collector = Collector { Found:Vec::new() };
+
+	syn::visit::Visit::visit_file(&mut Collector, &Source);
+
+	if Collector.Found.is_empty() {
+		return Err(vec![format!("{Path}: no `Aliases` table")]);
+	}
+
+	Ok(Collector.Found)
+}
+
+/// The string pairs of a `&[("Rust", "TypeScript"), ...]` initializer.
+fn AliasPairs(Expression:&syn::Expr) -> Option<Vec<(String, String)>> {
+	match Expression {
+		syn::Expr::Reference(Value) => AliasPairs(&Value.expr),
+
+		syn::Expr::Array(Value) => {
+			let mut Pairs:Vec<(String, String)> = Vec::new();
+
+			for Each in &Value.elems {
+				let syn::Expr::Tuple(Tuple) = Each else {
+					return None;
+				};
+
+				if Tuple.elems.len() != 2 {
+					return None;
+				}
+
+				let mut Elements = Tuple.elems.iter();
+
+				let Rust = crate::Derive::Table::Str::Fn(Elements.next()?)?;
+
+				let TypeScript =
+					crate::Derive::Table::Str::Fn(Elements.next()?)?;
+
+				Pairs.push((Rust, TypeScript));
+			}
+
+			Some(Pairs)
+		},
+
+		_ => None,
 	}
 }
 

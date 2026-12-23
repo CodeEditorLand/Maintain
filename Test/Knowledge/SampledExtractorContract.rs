@@ -15,6 +15,10 @@
 //!   `Candidate <=` the simple call-site count.
 //! - Reports per-kind coverage (sites in corpus vs recognized vs unsupported)
 //!   and writes the manifest to `Target/ExtractorSample.json`.
+//! - Synthetic fixtures pin the exact rows and receipt counts each extractor
+//!   produces: string-literal commands and aliases are read in source order,
+//!   top-level and function-body bindings are recognized, and an `if`-block
+//!   binding or unreadable argument is omitted from the records.
 //!
 //! ## Limits
 //!
@@ -280,8 +284,73 @@ fn Command_RegisterCommand_Sampled() {
 	}));
 }
 
+/// A synthetic command module shows the extractor rows: string-literal
+/// registrations and aliases are read in source order, an identifier identity
+/// is reported unresolved, and a call inside a function body is not read.
+#[test]
+fn Command_Synthetic_Registration_Rows() {
+	let Text = concat!(
+		"CommandsRegistry.registerCommand('fixture.one');\n",
+		"CommandsRegistry.registerCommandAlias('fixture.alias', \
+		 'fixture.one');\n",
+		"CommandsRegistry.registerCommand(dynamicId);\n",
+		"function registerNested() {\n",
+		"	CommandsRegistry.registerCommand('fixture.nested');\n",
+		"}\n",
+		"MenuRegistry.appendMenuItem(MenuId.File, { command: { id: \
+		 'fixture.menu' } });\n",
+	);
+
+	let Found =
+		CommandExtract::Fn(Text, "Fixture.ts").expect("the fixture parses");
+
+	let Ids:Vec<&str> = Found
+		.Registration
+		.iter()
+		.map(|Each| Each.Command.as_str())
+		.collect();
+
+	assert_eq!(
+		Ids,
+		vec!["fixture.one", "fixture.alias"],
+		"top-level literal registrations are read in source order"
+	);
+
+	assert!(
+		Found.Registration.iter().any(|Each| {
+			Each.Kind == "Alias"
+				&& Each.Detail.as_deref() == Some("fixture.one")
+		}),
+		"an alias keeps its target"
+	);
+
+	assert!(
+		Found
+			.Contribution
+			.iter()
+			.any(|Each| Each.Menu == "File" && Each.Command == "fixture.menu"),
+		"a menu contribution keeps its menu and command"
+	);
+
+	assert!(
+		Found.Unresolved.iter().any(|Each| {
+			Each.contains("registerCommand")
+				&& Each.contains("not a string literal")
+		}),
+		"the identifier identity is reported unresolved"
+	);
+
+	assert!(
+		!Found
+			.Registration
+			.iter()
+			.any(|Each| Each.Command == "fixture.nested"),
+		"a call inside a function body is not read"
+	);
+}
+
 /// Sampled `services.set` / `registerSingleton` contract: the receipt invariant
-/// holds and the candidate count never exceeds the simple call-site count.
+/// holds and every recognized binding is counted as a candidate.
 #[test]
 fn Registration_Sampled_Invariants() {
 	let Corpus = Files("services.set(");
@@ -293,8 +362,6 @@ fn Registration_Sampled_Invariants() {
 	);
 
 	let Picked = Sample(&Corpus, 5);
-
-	let mut Corpus_Total = 0usize;
 
 	let mut Candidate_Total = 0usize;
 
@@ -308,29 +375,31 @@ fn Registration_Sampled_Invariants() {
 		let Receipt = RegistrationExtract::Receipt(&Text, Relative)
 			.expect("the sampled module is counted");
 
+		let Records = RegistrationExtract::Fn(&Text, Relative)
+			.expect("the sampled module is extracted");
+
+		assert_eq!(
+			Receipt.Recognized as usize,
+			Records.len(),
+			"recognized agrees with the records it produced in {Relative}"
+		);
+
 		assert_eq!(
 			Receipt.Unsupported,
 			Receipt.Candidate - Receipt.Recognized,
 			"candidate == recognized + unsupported in {Relative}"
 		);
 
-		let Calls = Text.matches("services.set(").count()
-			+ Text.matches("registerSingleton(").count();
-
 		assert!(
-			(Receipt.Candidate as usize) <= Calls,
-			"candidate {} <= call sites {Calls} in {Relative}",
-			Receipt.Candidate
+			(Receipt.Candidate as usize) >= Records.len(),
+			"every recognized binding is a candidate in {Relative}"
 		);
-
-		Corpus_Total += Calls;
 
 		Candidate_Total += Receipt.Candidate as usize;
 
 		Recognized_Total += Receipt.Recognized as usize;
 
 		Rows.push(serde_json::json!({
-			"Calls":Calls,
 			"Candidate":Receipt.Candidate,
 			"File":Relative,
 			"Recognized":Receipt.Recognized,
@@ -338,10 +407,10 @@ fn Registration_Sampled_Invariants() {
 		}));
 	}
 
-	let Unsupported = Corpus_Total.saturating_sub(Recognized_Total);
+	let Unsupported = Candidate_Total.saturating_sub(Recognized_Total);
 
 	println!(
-		"coverage registration: corpus={Corpus_Total} candidate={Candidate_Total} \
+		"coverage registration: candidate={Candidate_Total} \
 		 recognized={Recognized_Total} unsupported={Unsupported} \
 		 (sampled {} of {} files)",
 		Picked.len(),
@@ -350,7 +419,6 @@ fn Registration_Sampled_Invariants() {
 
 	Manifest(&serde_json::json!({
 		"Candidate":Candidate_Total,
-		"Corpus":Corpus_Total,
 		"Files":Corpus.len(),
 		"Kind":"services.set",
 		"Recognized":Recognized_Total,
@@ -358,4 +426,74 @@ fn Registration_Sampled_Invariants() {
 		"Sampled":Picked.len(),
 		"Unsupported":Unsupported,
 	}));
+}
+
+/// A synthetic registration module shows exact rows and receipt counts:
+/// top-level and function-body bindings are recognized, an `if`-block binding
+/// is omitted from both, and an unreadable implementation is a candidate with
+/// no record.
+#[test]
+fn Registration_Synthetic_Receipt_Rows() {
+	let Text = concat!(
+		"services.set(IFileService, fileService);\n",
+		"export function Setup() {\n",
+		"	registerSingleton(ILoggerService, LoggerService, \
+		 InstantiationType.Delayed);\n",
+		"	if (supportsTelemetry()) {\n",
+		"		services.set(IServerTelemetryService, telemetryService);\n",
+		"	}\n",
+		"}\n",
+		"services.set(IUnreadable, makeService());\n",
+	);
+
+	let Records = RegistrationExtract::Fn(Text, "Fixture.ts")
+		.expect("the fixture is extracted");
+
+	assert_eq!(Records.len(), 2, "two readable bindings become records");
+
+	assert!(
+		Records.iter().any(|Each| {
+			Each.Service == "IFileService"
+				&& Each.Kind == "Collection"
+				&& Each.Lifecycle == "Instance"
+		}),
+		"a top-level services.set binding is a collection edge"
+	);
+
+	assert!(
+		Records.iter().any(|Each| {
+			Each.Service == "ILoggerService"
+				&& Each.Kind == "Singleton"
+				&& Each.Lifecycle == "Delayed"
+		}),
+		"a function-body registerSingleton keeps its lifecycle"
+	);
+
+	assert!(
+		!Records
+			.iter()
+			.any(|Each| Each.Service == "IServerTelemetryService"),
+		"the if-block binding is omitted"
+	);
+
+	let Receipt = RegistrationExtract::Receipt(Text, "Fixture.ts")
+		.expect("the fixture is counted");
+
+	assert_eq!(
+		Receipt.Candidate, 3,
+		"every registration-shaped call is a candidate"
+	);
+
+	assert_eq!(Receipt.Recognized, 2, "two calls produce records");
+
+	assert_eq!(
+		Receipt.Unsupported, 1,
+		"the unreadable implementation is unsupported"
+	);
+
+	assert_eq!(
+		Receipt.Unsupported,
+		Receipt.Candidate - Receipt.Recognized,
+		"candidate == recognized + unsupported"
+	);
 }

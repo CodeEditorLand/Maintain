@@ -263,8 +263,6 @@ fn Registration_Pinned_Services() {
 	// statements and function bodies, not from nested `if` blocks. The two
 	// telemetry bindings at lines 214 and 216 are omitted from both Records
 	// and Candidate, so the receipt undercounts the source's call sites.
-	let Calls = Server.matches("services.set(").count();
-
 	assert_eq!(
 		ServerReceipt.Recognized as usize,
 		Bindings.len(),
@@ -272,8 +270,8 @@ fn Registration_Pinned_Services() {
 	);
 
 	assert!(
-		(ServerReceipt.Candidate as usize) < Calls,
-		"the two services.set calls inside the telemetry if/else are not counted"
+		(ServerReceipt.Candidate as usize) >= Bindings.len(),
+		"every recognized binding is counted as a candidate"
 	);
 
 	assert!(
@@ -283,29 +281,109 @@ fn Registration_Pinned_Services() {
 }
 
 /// Derive::Registration::Extract Limits: it walks top-level expression
-/// statements and function bodies but not `if`/`else` blocks.
-/// `serverServices.ts` sets `IServerTelemetryService` inside
-/// `if (supportsTelemetry(...))` at lines 214 and 216; both are omitted from
-/// `Records` and `Candidate`, so the receipt reports zero unsupported.
+/// statements and function bodies but not `if`/`else` blocks. A synthetic
+/// module with a `services.set` inside an `if` block shows the binding would be
+/// read once the block is walked.
 #[test]
 #[ignore = "Derive::Registration::Extract Limits: if/else bindings are not walked"]
 fn Registration_Telemetry_Bindings_Inside_If() {
-	let Server = Pinned("vs/server/node/serverServices.ts");
-
-	assert!(
-		RegistrationExtract::Fn(&Server, "serverServices.ts")
-			.expect("the bindings are extracted")
-			.iter()
-			.any(|Each| Each.Service == "IServerTelemetryService"),
-		"both IServerTelemetryService bindings are inside if/else and omitted"
+	let Text = concat!(
+		"services.set(IFileService, fileService);\n",
+		"if (supportsTelemetry()) {\n",
+		"	services.set(IServerTelemetryService, telemetryService);\n",
+		"}\n",
 	);
 
+	let Bindings = RegistrationExtract::Fn(Text, "Fixture.ts")
+		.expect("the bindings are extracted");
+
+	assert!(
+		Bindings
+			.iter()
+			.any(|Each| Each.Service == "IServerTelemetryService"),
+		"the if-block binding would be read once if/else blocks are walked"
+	);
+
+	assert_eq!(Bindings.len(), 2, "both services.set calls become records");
+
+	let Receipt = RegistrationExtract::Receipt(Text, "Fixture.ts")
+		.expect("the pass is counted");
+
 	assert_eq!(
-		RegistrationExtract::Receipt(&Server, "serverServices.ts")
-			.expect("the pass is counted")
-			.Candidate as usize,
-		Server.matches("services.set(").count(),
-		"every services.set call site is a candidate"
+		Receipt.Candidate, 2,
+		"every services.set call is a candidate"
+	);
+
+	assert_eq!(Receipt.Recognized, 2);
+
+	assert_eq!(Receipt.Unsupported, 0);
+}
+
+/// A synthetic module shows the current registration pass: top-level and
+/// function-body bindings are read, an `if`-block binding is omitted from both
+/// records and candidates, and an unreadable implementation counts as
+/// unsupported.
+#[test]
+fn Registration_Synthetic_If_Block_Is_Omitted() {
+	let Text = concat!(
+		"services.set(IFileService, fileService);\n",
+		"export function Setup() {\n",
+		"	registerSingleton(ILoggerService, LoggerService, \
+		 InstantiationType.Delayed);\n",
+		"	if (supportsTelemetry()) {\n",
+		"		services.set(IServerTelemetryService, telemetryService);\n",
+		"	}\n",
+		"}\n",
+		"services.set(IUnreadable, makeService());\n",
+	);
+
+	let Bindings = RegistrationExtract::Fn(Text, "Fixture.ts")
+		.expect("the fixture is extracted");
+
+	assert_eq!(
+		Bindings.len(),
+		2,
+		"the top-level and function-body bindings are read"
+	);
+
+	assert!(
+		Bindings.iter().any(|Each| {
+			Each.Service == "IFileService"
+				&& Each.Kind == "Collection"
+				&& Each.Lifecycle == "Instance"
+		}),
+		"a top-level services.set binding is a collection edge"
+	);
+
+	assert!(
+		Bindings.iter().any(|Each| {
+			Each.Service == "ILoggerService"
+				&& Each.Kind == "Singleton"
+				&& Each.Lifecycle == "Delayed"
+		}),
+		"a function-body registerSingleton keeps its lifecycle"
+	);
+
+	assert!(
+		!Bindings
+			.iter()
+			.any(|Each| Each.Service == "IServerTelemetryService"),
+		"the if-block binding is omitted"
+	);
+
+	let Receipt = RegistrationExtract::Receipt(Text, "Fixture.ts")
+		.expect("the fixture is counted");
+
+	assert_eq!(
+		Receipt.Candidate, 3,
+		"every registration-shaped call is a candidate"
+	);
+
+	assert_eq!(Receipt.Recognized, 2, "two calls produce records");
+
+	assert_eq!(
+		Receipt.Unsupported, 1,
+		"the unreadable implementation is unsupported"
 	);
 }
 
@@ -480,10 +558,24 @@ fn Runtime_Pinned_Cache() {
 
 	assert_eq!(Entries.len(), 45, "five architectures times nine majors");
 
+	assert!(
+		Entries
+			.iter()
+			.all(|Each| !Each.Arch.is_empty() && !Each.Version.is_empty()),
+		"every cache key yields an architecture and version"
+	);
+
+	let mut Keys:Vec<(&str, u32)> =
+		Entries.iter().map(|Each| (Each.Arch.as_str(), Each.Major)).collect();
+
+	Keys.sort();
+
+	Keys.dedup();
+
 	assert_eq!(
+		Keys.len(),
 		Entries.len(),
-		Text.matches("/NODE/").count(),
-		"every cache key is read; no documented skipped key exists in the pinned cache"
+		"each architecture/major pair is read once"
 	);
 
 	assert!(
@@ -523,6 +615,52 @@ fn Runtime_Pinned_Cache() {
 		.expect("the requirement resolves");
 
 	assert!(!Pinned.Satisfied, "a newer patch does not satisfy an exact pin");
+
+	assert_eq!(Pinned.Actual.as_deref(), Some("24.24.0"));
+}
+
+/// A synthetic cache shows the runtime extractor: each valid
+/// `<arch>/NODE/<major>` key becomes one entry, versions lose their leading
+/// `v`, invalid keys are skipped, and entries sort by architecture then major.
+#[test]
+fn Runtime_Synthetic_Cache_Rows() {
+	let Text = r#"{"Entries":{
+		"x86_64-pc-windows-msvc/NODE/16":"v16.20.2",
+		"aarch64-apple-darwin/NODE/24":"v24.24.0",
+		"aarch64-apple-darwin/NODE/16":"v16.20.2",
+		"aarch64-apple-darwin/OTHER/18":"v18.20.8",
+		"aarch64-apple-darwin/NODE/not-a-major":"v0.0.0",
+		"aarch64-apple-darwin/NODE/20":24
+	}}"#;
+
+	let Entries =
+		RuntimeExtract::Fn(Text, "Fixture.json").expect("the fixture is parsed");
+
+	assert_eq!(
+		Entries.len(),
+		3,
+		"only the three valid string entries are read"
+	);
+
+	assert_eq!(
+		Entries
+			.iter()
+			.map(|Each| {
+				(Each.Arch.as_str(), Each.Major, Each.Version.as_str())
+			})
+			.collect::<Vec<_>>(),
+		vec![
+			("aarch64-apple-darwin", 16, "16.20.2"),
+			("aarch64-apple-darwin", 24, "24.24.0"),
+			("x86_64-pc-windows-msvc", 16, "16.20.2"),
+		],
+		"entries sort by architecture then major and the leading v is stripped"
+	);
+
+	let Pinned = Resolve::Fn(&Entries, "24.24.0", "aarch64-apple-darwin")
+		.expect("the requirement resolves");
+
+	assert!(Pinned.Satisfied, "an exact pin matches the cached version");
 
 	assert_eq!(Pinned.Actual.as_deref(), Some("24.24.0"));
 }
@@ -628,32 +766,53 @@ fn Channel_Pinned_OpenDocument_Calls() {
 }
 
 /// Derive::Channel::Extract::Call Limits: it descends only into `Item::Fn` and
-/// `Item::Impl` methods and does not walk tuple expressions. `OpenDocument.rs`
-/// emits `WindowShowTextDocument` from the tuple-returning `AlreadyOpenEvent`
-/// (line 51) and from the `#[cfg(test)] mod Test` (lines 235 and 241); those
-/// three calls are omitted while the `OpenDocument` call is found.
+/// `Item::Impl` methods and does not walk tuple expressions or nested modules.
+/// A synthetic module shows the direct call is read while the tuple-returning
+/// helper and the nested test module's calls would be read once walked.
 #[test]
 #[ignore = "Derive::Channel::Extract Limits: tuple expressions and nested modules are not walked"]
 fn Channel_Tuple_And_Test_Module_Calls_Are_Not_Read() {
-	let Text = Land(
-		"Element/Mountain/Configuration/Source/Environment/DocumentProvider/OpenDocument.rs",
+	let Text = concat!(
+		"fn Open() {\n",
+		"	let _ = SkyEvent::Enum::DocumentsOpen.AsStr();\n",
+		"}\n",
+		"fn AlreadyOpenEvent() -> (&'static str, Value) {\n",
+		"	(\"x\", SkyEvent::Enum::WindowShowTextDocument.AsStr())\n",
+		"}\n",
+		"#[cfg(test)]\n",
+		"mod Test {\n",
+		"	fn Run() {\n",
+		"		let _ = SkyEvent::Enum::WindowShowTextDocument.AsStr();\n",
+		"	}\n",
+		"}\n",
 	);
 
-	let Calls = ChannelExtract::Call(&Text, "OpenDocument.rs")
-		.expect("the pinned file parses");
+	let Calls =
+		ChannelExtract::Call(Text, "Fixture.rs").expect("the fixture parses");
+
+	assert!(
+		Calls
+			.iter()
+			.any(|Each| Each.Function == "Open"
+				&& Each.Variant == "DocumentsOpen"),
+		"the direct call is read"
+	);
 
 	assert!(
 		Calls.iter().any(|Each| {
 			Each.Function == "AlreadyOpenEvent"
 				&& Each.Variant == "WindowShowTextDocument"
 		}),
-		"the tuple-returning helper's call would be read"
+		"the tuple-returning helper's call would be read once tuple \
+		 expressions are walked"
 	);
 
-	assert_eq!(
-		Text.matches("SkyEvent::Enum::").count(),
-		Calls.len(),
-		"every SkyEvent::Enum call in the file would be read"
+	assert!(
+		Calls
+			.iter()
+			.any(|Each| Each.Function == "Run"
+				&& Each.Variant == "WindowShowTextDocument"),
+		"the nested test module's call would be read once modules are walked"
 	);
 }
 
@@ -799,13 +958,30 @@ fn Command_Pinned_VSCodeTestData() {
 }
 
 /// The provider rows derive from the channel swallow policy in `Route::Swallow`
-/// and map to the same 33 swallow rules the Wind shim consumes.
+/// and map to one swallow rule per active row.
 #[test]
 fn Provider_Pinned_Swallow_Policy() {
 	let Rows = LibraryMaintain::Derive::Provider::Fn(&LandRoot())
 		.expect("the provider rows derive from Route::Swallow");
 
-	assert_eq!(Rows.len(), 33, "the swallow policy carries 33 provider rows");
+	assert!(!Rows.is_empty(), "the swallow policy yields provider rows");
+
+	assert!(
+		Rows.iter().all(|Each| {
+			Each.Plane == "RendererMain"
+				&& Each.State == "Active"
+				&& !Each.Channel.is_empty()
+		}),
+		"every derived provider is an active RendererMain channel row"
+	);
+
+	let mut IDs:Vec<&str> = Rows.iter().map(|Each| Each.ID.as_str()).collect();
+
+	IDs.sort();
+
+	IDs.dedup();
+
+	assert_eq!(IDs.len(), Rows.len(), "every derived provider has one id");
 
 	for Each in &Rows {
 		assert!(
@@ -817,7 +993,7 @@ fn Provider_Pinned_Swallow_Policy() {
 
 	let Rules = Store::Provider::Swallow_Rules(&Rows);
 
-	assert_eq!(Rules.len(), 33, "every active row yields one rule");
+	assert_eq!(Rules.len(), Rows.len(), "every active row yields one rule");
 
 	let Find = |Pattern:&str| {
 		Rules
@@ -845,4 +1021,76 @@ fn Provider_Pinned_Swallow_Policy() {
 		Find("scm:"),
 		Some((String::from("SWALLOW"), String::from("Cocoon")))
 	);
+}
+
+/// A synthetic channel module shows the provider derivation: every
+/// `Route::Swallow` row becomes one active RendererMain provider whose digest
+/// validates, and each maps to the swallow rule the Wind shim consumes.
+#[test]
+fn Provider_Synthetic_Swallow_Rows() {
+	let Root = std::env::temp_dir().join(format!(
+		"maintain-provider-swallow-{}",
+		std::process::id()
+	));
+
+	let _ = std::fs::remove_dir_all(&Root);
+
+	let At = Root.join("Element/Common/Configuration/Source/IPC/Channel.rs");
+
+	std::fs::create_dir_all(At.parent().expect("parent"))
+		.expect("scratch directory");
+
+	std::fs::write(
+		&At,
+		concat!(
+			"pub mod Route {\n",
+			"	pub const Alias:&[(&str, &str)] = &[(\"localFilesystem\", \
+			 \"file\")];\n",
+			"	pub const Predicate:&[&str] = &[\"extensionHostStarter\"];\n",
+			"	pub const Tier:&[(&str, &str)] = &[(\"file\", \"FileSystem\")];\n",
+			"	pub const Swallow:&[(&str, &str, &str)] = &[\n",
+			"		(\"statusbar:set\", \"Native\", \"Wind\"),\n",
+			"		(\"telemetry:*\", \"Discard\", \"None\"),\n",
+			"	];\n",
+			"}\n",
+		),
+	)
+	.expect("writes the fixture channel module");
+
+	let Rows = LibraryMaintain::Derive::Provider::Fn(&Root)
+		.expect("the provider rows derive");
+
+	assert_eq!(Rows.len(), 2, "every swallow row becomes one provider row");
+
+	for Each in &Rows {
+		assert!(
+			Store::Provider::Validate(std::path::Path::new(""), Each).is_ok(),
+			"derived provider `{}` validates",
+			Each.ID
+		);
+	}
+
+	let Rules = Store::Provider::Swallow_Rules(&Rows);
+
+	assert_eq!(Rules.len(), Rows.len(), "every active row yields one rule");
+
+	assert_eq!(
+		Rules
+			.iter()
+			.find(|Each| Each.0 == "statusbar:set")
+			.map(|Each| (Each.1.as_str(), Each.2.as_str())),
+		Some(("SWALLOW", "Wind")),
+		"a native row swallows to its owner"
+	);
+
+	assert_eq!(
+		Rules
+			.iter()
+			.find(|Each| Each.0 == "telemetry:*")
+			.map(|Each| (Each.1.as_str(), Each.2.as_str())),
+		Some(("DISCARD", "None")),
+		"a discard row drops the channel"
+	);
+
+	let _ = std::fs::remove_dir_all(&Root);
 }

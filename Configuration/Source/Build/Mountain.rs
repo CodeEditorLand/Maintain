@@ -32,11 +32,11 @@ mod Constants;
 
 mod Lifecycle;
 
-mod EffectClaims;
+pub mod EffectClaims;
 
 mod Environment;
 
-mod Model;
+pub mod Model;
 
 mod Registry;
 

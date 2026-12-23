@@ -160,8 +160,10 @@ so a verb cannot be added to the parser and forgotten.
 - **Codegen.**
 
     `Codegen` runs one generator over the tree: `Product`, `Identity`, `Sync`,
-    `Contract`, `Reconcile`, `Tier` or `SwallowRules`. It supports `--DryRun`
-    and `--Check`.
+    `Contract`, `Reconcile`, `Tier`, `SwallowRules` or `Reverse`. `Reverse`
+    renders `Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts` from the
+    committed `ReversePolicy.ts` Phase 0 table (688 rows: 347 notifications,
+    341 requests, 684 distinct keys). It supports `--DryRun` and `--Check`.
 
 - **Template Rendering.**
 
@@ -230,7 +232,12 @@ so a verb cannot be added to the parser and forgotten.
 
     `Gate` runs the re-runnable checks over the shared models plus the shell
     decision checks (`ShellAllowlist`, `ShellShebang`, `ShellInvocation`) over
-    the Element/Substrate tree. It reports pass/fail. `Catalogue` prints every
+    the Element/Substrate tree. `MountainEffectClaimsCheck` byte-compares the
+    committed `Generated/Rest/EffectClaims.rs` with a fresh
+    `Rest::Fact::EffectClaims::Fn` reflection rendered through
+    `Build::Mountain::EffectClaims::Fn`, and `TrackModelCheck` compares the
+    committed `Generated/Rest/TrackModel.rs` with a fresh `Lower::Track`
+    derivation. It reports pass/fail. `Catalogue` prints every
     Division/Operation address in the `Composite` catalogue. `Assembly` and
     `Graph` parse, validate and digest an assembly or graph file, or Maintain's
     own when `--Path` is absent.
@@ -372,10 +379,10 @@ graph LR
 | Repository    | `Configuration/Source/Repository.rs`, `Repository/`       | The git operations: status, hooks, init, modules, license, reset, identity, setting, merge, rebase, pin, default, rename, sync, configure, transport, origin, advance, branch, absorb, garbage, commit-graph, prune, save. |
 | Update        | `Configuration/Source/Update/`                            | The plan/apply/refuse decision and the tooling inventory (`Plan`, `Apply`, `Install`, `Pin`, `Verify`, `Tools`, `Scopes`).                                                                                                 |
 | Format        | `Configuration/Source/Format.rs`, `Format/`               | The format passes (`Shell`, `Rust`, `Prettier`, `Python`, `Markdown`), line endings, Markdown tables and the report.                                                                                                       |
-| Codegen       | `Configuration/Source/Codegen.rs`, `Codegen/`             | The generators (`Product`, `Identity`, `Sync`, `Contract`, `Reconcile`, `Tier`, `SwallowRules`) and the emitted table.                                                                                                     |
+| Codegen       | `Configuration/Source/Codegen.rs`, `Codegen/`             | The generators (`Product`, `Identity`, `Sync`, `Contract`, `Reconcile`, `Tier`, `SwallowRules`, `Reverse`) and the emitted table.                                                                                           |
 | Documentation | `Configuration/Source/Documentation.rs`, `Documentation/` | The rustdoc trees: per-Element and aggregate render, the currency check and the policy.                                                                                                                                    |
 | Template      | `Configuration/Source/Template.rs`, `Template/`           | An Element's exported template rendered by Topcoat through `Grammar::Template!` into its Markdown index.                                                                                                                   |
-| Derive        | `Configuration/Source/Derive.rs`, `Derive/`               | Project one upstream module into the behavioural IR (`Channel`, `Command`, `Diff`, `Editor`, `IPC`, `Registration`, `Runtime`, `Track`).                                                                                   |
+| Derive        | `Configuration/Source/Derive.rs`, `Derive/`               | Project one upstream module into the behavioural IR (`Channel`, `Command`, `Diff`, `Editor`, `Handler`, `IPC`, `Registration`, `Relay`, `Reverse`, `Runtime`, `SkyChannel`, `Track`).                                      |
 | Script        | `Configuration/Source/Script.rs`, `Script/`               | The environment and release scripts (`Profile`, `Environment`, `Marker`, `Clean`, `Capture`, `Sign`, `Notarize`, `Updater`) and their `Action` surface.                                                                    |
 | Release       | `Configuration/Source/Release.rs`, `Release/`             | The version, the members and the notes, from a `--From`/`--To` range.                                                                                                                                                      |
 | Integration   | `Configuration/Source/Integration.rs`                     | The branch-state plan every integration decision reads.                                                                                                                                                                    |
@@ -434,9 +441,9 @@ Maintain/
 │       ├── Main.rs             # Binary entry
 │       ├── CLI/                # Verb.rs, Root.rs, Version.rs, Build.rs, Run/, Eliminate.rs + Eliminate/
 │       ├── Build/              # Profiles, Tauri invocation, TOML/JSON/plist, Rhai, targets
-│       ├── Codegen/            # Product, Identity, Sync, Contract, Reconcile, Tier, SwallowRules
+│       ├── Codegen/            # Product, Identity, Sync, Contract, Reconcile, Tier, SwallowRules, Reverse
 │       ├── Configuration/      # .vscode/land-config.json model
-│       ├── Derive/             # Channel, Command, Diff, Editor, IPC, Registration, Runtime, Track
+│       ├── Derive/             # Channel, Command, Diff, Editor, Handler, IPC, Registration, Relay, Reverse, Runtime, SkyChannel, Track
 │       ├── Documentation/      # rustdoc render, verify, policy, scope, tree
 │       ├── Format/             # Shell, Rust, Prettier, Python, Markdown, line endings, tables
 │       ├── Identity/           # Canonical, Capture, Coverage, Digest, Evidence, Seal, Snapshot
@@ -575,6 +582,11 @@ cargo test -p Maintain --test Absorb
 cargo test -p Maintain --test Derivation
 cargo test -p Maintain --test Knowledge
 cargo test -p Maintain --test Documentation
+cargo test -p Maintain --test RelayTable
+
+# RelayTable validates Cocoon Relay's 67-entry MethodTable against the
+# generated MainContext (89 shapes / 565 methods) and the Mountain wire
+# vocabulary (62 resolve, 5 known unresolved keys)
 
 # Run with logging
 RUST_LOG=debug cargo test

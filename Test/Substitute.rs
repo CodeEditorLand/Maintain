@@ -10,9 +10,10 @@
 //!   gate `service declared`, refuses `contract` when no store exists, and
 //!   leaves later steps `Pending`.
 //! - `Substitute::Handler_For(&str) -> Option<Handler>`: resolves each hook in
-//!   `Store::Procedure::Substitute_Handlers` to a handler arm in
-//!   `Configuration/Source/Build/Substitute.rs`, and returns `None` for
-//!   `retire` and an unknown hook.
+//!   `Store::Procedure::Substitute_Handlers` to its handler, and returns `None`
+//!   for `retire` and an unknown hook. A one-step plan for each hook reaches
+//!   that handler through the runner and is marked `Ran` or `Refused`, never
+//!   refused as an unknown hook.
 //! - `contract` renders `Target/Substitute/Contract.rs` from the boundary
 //!   schemas (a `pub trait` per schema, private members omitted, overloads
 //!   deduplicated, modifier names resolved) or, with no schema rows, from the
@@ -37,8 +38,8 @@
 //! - Scratch directories live under the system temporary directory and are
 //!   removed at the end of each test.
 //!
-//! Test harness: `Planned` and `Context` build the port plan and fixture
-//! context shared by the eleven test cases.
+//! Test harness: `Planned`, `Context` and `DispatchContext` build the port
+//! plan and fixture contexts shared by the test cases.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -112,6 +113,27 @@ fn Context() -> Substitute::Context {
 
 		Symbol:String::from("ITerminalService"),
 	}
+}
+
+/// A context whose handlers fail safely without touching the tree: the store
+/// is absent, the contract file is absent and the Rest binary is absent.
+fn DispatchContext() -> (Substitute::Context, PathBuf) {
+	let Root = std::env::temp_dir()
+		.join(format!("maintain-substitute-dispatch-{}", std::process::id()));
+
+	let _ = std::fs::remove_dir_all(&Root);
+
+	std::fs::create_dir_all(&Root).expect("scratch directory");
+
+	let mut Fixture = Context();
+
+	Fixture.Knowledge = Root.join("Knowledge.redb");
+
+	Fixture.Rest = Root.join("Rest-absent").display().to_string();
+
+	Fixture.Root = Root.clone();
+
+	(Fixture, Root)
 }
 
 /// Assert the plan derives one `Pending` step per non-retire substitute hook
@@ -211,21 +233,45 @@ fn verify_handler_reports_zero_diagnostics_without_a_store() {
 	assert_eq!(Outcome.Gate, "0 diagnostics");
 }
 
-/// Assert every substitute hook has a handler arm in the runner source and
-/// `Handler_For` resolves it, while `retire` and unknown hooks return `None`.
+/// Assert every substitute hook resolves to a handler and a one-step plan
+/// reaches that handler through the runner, while `retire` and unknown hooks
+/// return `None`.
 #[test]
 fn every_substitute_hook_has_a_handler_arm() {
-	let Source = include_str!("../Configuration/Source/Build/Substitute.rs");
+	let Plan = Planned();
+
+	let (Fixture, Root) = DispatchContext();
 
 	for Hook in Store::Procedure::Substitute_Handlers {
 		assert!(
-			Source.contains(&format!("\"{Hook}\"")),
-			"the substitute runner has a handler arm for `{Hook}`"
-		);
-
-		assert!(
 			Substitute::Handler_For(Hook).is_some(),
 			"Handler_For resolves `{Hook}`"
+		);
+
+		let Step = Plan
+			.iter()
+			.find(|Each| Each.ID.rsplit('/').next() == Some(Hook))
+			.unwrap_or_else(|| panic!("the plan has a step for `{Hook}`"))
+			.clone();
+
+		let (Steps, Outcome) = Substitute::Run(&[Step], &Fixture);
+
+		if let Err(Cause) = &Outcome {
+			assert!(
+				!Cause.contains(&format!("unknown substitute hook: {Hook}")),
+				"the runner dispatches `{Hook}` to its handler, got: {Cause}"
+			);
+		}
+
+		let Folded = Steps
+			.iter()
+			.find(|Each| Each.ID.ends_with(&format!("/{Hook}")))
+			.expect("the dispatched step survives");
+
+		assert!(
+			Folded.Outcome == "Ran" || Folded.Outcome == "Refused",
+			"the runner marks `{Hook}` Ran or Refused, got: {}",
+			Folded.Outcome
 		);
 	}
 
@@ -238,6 +284,8 @@ fn every_substitute_hook_has_a_handler_arm() {
 		Substitute::Handler_For("bogus").is_none(),
 		"an unknown hook has no handler"
 	);
+
+	let _ = std::fs::remove_dir_all(&Root);
 }
 
 /// Assert `contract` renders the `Editor` plan pilot as structs and operation

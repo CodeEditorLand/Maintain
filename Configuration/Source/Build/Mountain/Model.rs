@@ -8,6 +8,9 @@
 //! - `EmitTrackModel(<Directives>) -> Result<(), Box<dyn std::error::Error>>`:
 //!   derives the track registration table from the source tree and writes
 //!   `Generated/Rest/TrackModel.rs`.
+//! - `Track_Model_Text(<MountainRoot>) -> Result<String, String>`: renders the
+//!   same `TrackModel.md` header and lowered model that `EmitTrackModel`
+//!   writes, for the Gate's committed-file byte comparison.
 //! - `VerifyProtocolAuthority(<Directives>) -> Result<(), Box<dyn
 //!   std::error::Error>>`: compares `Proto/Vine.proto` against the Vine owner
 //!   copy when that checkout is present.
@@ -171,11 +174,30 @@ pub(super) fn EmitTrackModel(
 
 	// Rewrite only when the bytes change: touching the file forces every
 	// consumer to rebuild for a model that is identical.
-	let Header = Store::Emit::Header_Asset(TrackModel_Header_Text);
-
-	Out("TrackModel.rs", &format!("{Header}{}\n", Model.Text))?;
+	Out("TrackModel.rs", &Track_Model_Render(&Model))?;
 
 	Ok(())
+}
+
+/// Render the generated `TrackModel.rs` text for one lowered model: the
+/// documented `TrackModel.md` header followed by the lowered model and a final
+/// newline.
+fn Track_Model_Render(Model:&Lower::Track::Emit::Struct) -> String {
+	let Header = Store::Emit::Header_Asset(TrackModel_Header_Text);
+
+	format!("{Header}{}\n", Model.Text)
+}
+
+/// Render the generated `TrackModel.rs` text from one Mountain root.
+///
+/// # Errors
+///
+/// Returns the derivation message when `Lower::Track::Emit::Fn` refuses the
+/// source tree.
+pub(crate) fn Track_Model_Text(Root:&Path) -> Result<String, String> {
+	let Model = Lower::Track::Emit::Fn(Root)?;
+
+	Ok(Track_Model_Render(&Model))
 }
 
 // ===========================================================================

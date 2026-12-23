@@ -7,22 +7,27 @@
 //!   source order: a legacy `pub async fn handle_*` item with the wire name
 //!   `Project::Wire` derives, and a Mountain ARRT `pub [async] fn Fn` / `pub
 //!   [async] fn Route` export under `WindServiceHandlers` with its `::`-joined
-//!   module path in `Module` and the path-derived wire name.
+//!   module path in `Module` and the resolved, pinned or path-derived wire
+//!   name.
 //! - `MUST` recognise the symbol by its syntax (`syn::ItemFn`, `pub`
 //!   visibility, name), never by regex (mechanism: `syn` visitor).
 //! - `MUST` keep the declaration order of the file (mechanism: `Vec`).
 //! - Refuses a source that does not parse with `Err(Vec<String>)` prefixed with
 //!   `Path` (mechanism: `Result`).
+//! - `MUST` refuse an ARRT export whose module has no unique vocabulary/channel
+//!   match and no `Derive::Handler::Override` row (mechanism: the `Unresolved`
+//!   collector and `Join`'s `Result`).
 //!
 //! ## Limits
 //!
 //! - ARRT exports are recognised only when `Path` is under
 //!   `WindServiceHandlers/`; a file outside that tree yields no ARRT row.
-//! - The ARRT wire name is path-derived by default; `Join` resolves it through
+//! - `Fn` path-derives an ARRT wire for fixtures; `Join` resolves it through
 //!   a `Wires` table built from `Store::Vocabulary::IPC` and
 //!   `Common::IPC::Channel` by alphanumeric lower-case name (so
-//!   `LocalPTYCreateProcess` matches `Local_Pty_Create_Process`), and keeps the
-//!   path-derived wire when no unique match exists.
+//!   `LocalPTYCreateProcess` matches `Local_Pty_Create_Process`), then through
+//!   the explicit `Derive::Handler::Override` table, and refuses a module with
+//!   neither rather than inventing a path-derived wire.
 //! - Does not descend into trait default bodies or closures; only item
 //!   functions (including those nested in modules and `impl` blocks).
 //!
@@ -31,7 +36,10 @@
 
 use std::collections::{HashMap, HashSet};
 
-use super::Project::{Handler, Wire};
+use super::{
+	Override,
+	Project::{Handler, Wire},
+};
 
 /// The directory segment that marks Mountain's ARRT handler tree.
 const Tree:&str = "WindServiceHandlers/";
@@ -58,8 +66,8 @@ pub struct Wires {
 /// The vocabulary source is read as Rust and only the `pub const` string
 /// literals under `mod IPC` are taken; the channel source is read through
 /// `Derive::Channel::Extract` so the `Variant => "wire"` table keeps one
-/// owner. An unparseable source yields an empty table rather than an error,
-/// so the registry falls back to the path-derived wires.
+/// owner. An unparseable source yields an empty table rather than an error;
+/// `Join` then refuses an ARRT module that `Override` does not pin.
 pub fn Wires(Vocabulary:&str, Channel:&str) -> Wires {
 	let mut Map:HashMap<String, String> = HashMap::new();
 
@@ -164,12 +172,13 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Handler::Struct>, Vec<String>> {
 }
 
 /// Read every handler symbol in one Rust module, resolving ARRT wires
-/// through a vocabulary/channel table when one matches and keeping the
-/// path-derived wire otherwise.
+/// through a vocabulary/channel table or the explicit override table, and
+/// refusing a module with neither.
 ///
 /// # Errors
 ///
-/// Returns `Err` when `Text` does not parse.
+/// Returns `Err` when `Text` does not parse or an ARRT export names a module
+/// with no unique vocabulary/channel match and no override row.
 pub fn Join(
 	Text:&str,
 
@@ -194,10 +203,38 @@ fn Read(
 
 	let Module = ModuleOf(Path);
 
-	let mut Collector =
-		Collector { File:Path.to_string(), Module, Wires, Found:Vec::new() };
+	let mut Collector = Collector {
+		File:Path.to_string(),
+
+		Module,
+
+		Wires,
+
+		Found:Vec::new(),
+
+		Unresolved:Vec::new(),
+	};
 
 	syn::visit::Visit::visit_file(&mut Collector, &Source);
+
+	if !Collector.Unresolved.is_empty() {
+		let mut Unresolved = Collector.Unresolved;
+
+		Unresolved.sort();
+
+		Unresolved.dedup();
+
+		return Err(Unresolved
+			.into_iter()
+			.map(|Module| {
+				format!(
+					"{Path}: unresolved ARRT wire for module `{Module}` (no \
+					 unique vocabulary/channel match and no \
+					 Derive::Handler::Override row)"
+				)
+			})
+			.collect());
+	}
 
 	Ok(Collector.Found)
 }
@@ -270,6 +307,9 @@ struct Collector<'a> {
 
 	/// The symbols found, in source order.
 	Found:Vec<Handler::Struct>,
+
+	/// The ARRT module paths with neither a unique wire nor an override row.
+	Unresolved:Vec<String>,
 }
 
 impl<'ast> syn::visit::Visit<'ast> for Collector<'_> {
@@ -290,10 +330,24 @@ impl<'ast> syn::visit::Visit<'ast> for Collector<'_> {
 				});
 			} else if let Some(Module) = self.Module.as_deref() {
 				if Exports.contains(&Name.as_str()) {
-					let WireName = self
-						.Wires
-						.and_then(|Table| Table.Resolve(Module))
-						.unwrap_or_else(|| WireOf(Module));
+					let WireName = match self.Wires {
+						None => WireOf(Module),
+
+						Some(Table) => {
+							match Override::Fn(Module)
+								.map(|Each| Each.to_string())
+								.or_else(|| Table.Resolve(Module))
+							{
+								Some(Wire) => Wire,
+
+								None => {
+									self.Unresolved.push(Module.to_string());
+
+									return;
+								},
+							}
+						},
+					};
 
 					self.Found.push(Handler::Struct {
 						FunctionName:Name.clone(),

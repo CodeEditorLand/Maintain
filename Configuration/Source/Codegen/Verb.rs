@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the closed set of seven codegen operations: `Product`, `Identity`,
-//!   `Sync`, `Contract`, `Reconcile`, `Tier` and `SwallowRules`.
+//! - `Enum`: the closed set of eight codegen operations: `Product`, `Identity`,
+//!   `Sync`, `Contract`, `Reconcile`, `Tier`, `SwallowRules` and `Reverse`.
 //! - `MUST` each variant state its `#[value(name = "...")]` spelling
 //!   (mechanism: explicit attribute per variant).
 //! - Refuses a free-form operation name when clap parses the argument
@@ -52,4 +52,8 @@ pub enum Enum {
 	/// Emit the Wind SwallowMap rule table from the Provider rows.
 	#[value(name = "SwallowRules")]
 	SwallowRules,
+
+	/// Emit the Cocoon reverse route manifest from the committed policy/facts.
+	#[value(name = "Reverse")]
+	Reverse,
 }

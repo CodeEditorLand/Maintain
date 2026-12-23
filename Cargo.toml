@@ -80,6 +80,9 @@ Lower = { workspace = true }
 Operational = { workspace = true }
 Projective = { workspace = true }
 Pulse = { workspace = true }
+# The Rest Element's library: the effectClaims fact reflection the Mountain
+# EffectClaims gate re-runs from the domain sources and Channel.rs.
+Rest = { workspace = true }
 Spatial = { workspace = true }
 # The store's schema. Maintain keeps the verbs; the table names live below every
 # Element so an Element can poll the same tables.
@@ -305,3 +308,7 @@ path = "Test/Knowledge/SampledExtractorContract.rs"
 [[test]]
 name = "DispatchRoutes"
 path = "Test/DispatchRoutes.rs"
+
+[[test]]
+name = "RelayTable"
+path = "Test/RelayTable.rs"

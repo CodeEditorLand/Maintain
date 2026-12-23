@@ -15,10 +15,15 @@
 //!   signing, notarization or updater setting asks for, and refuses naming the
 //!   configured setting when the host cannot perform the check or the fixture
 //!   bundle carries no verifiable artefact.
-//! - `distribution_script_verbs_are_declared`: `Script/Verb.rs` declares the
-//!   `Sign`, `Notarize` and `Updater` verbs, and `Script/Updater.rs` signs
-//!   updater artefacts and writes `bundle/updater/latest.json` from
-//!   `LAND_UPDATER_BASE_URL`.
+//! - Every declared export hook dispatches through `Handler_For` and the
+//!   runner: a one-step plan for each `Store::Procedure::Export_Handlers` hook
+//!   is marked `Ran` or `Refused`, never refused as an unknown hook; `retire`
+//!   and an unknown hook have no handler.
+//! - `distribution_script_verbs_are_declared`: `Script::Verb::Enum` exposes the
+//!   `Sign`, `Notarize` and `Updater` names as `clap::ValueEnum` data, and
+//!   `Script::Updater::Fn` signs updater artefacts, refuses an unsigned
+//!   artefact without a signing key, and writes `bundle/updater/latest.json`
+//!   from `LAND_UPDATER_BASE_URL`.
 //!
 //! ## Limits
 //!
@@ -27,8 +32,8 @@
 //! - Uses a temporary fixture root and does not exercise a real bundle build.
 //! - Nothing at this level: an assertion failure fails the test.
 //!
-//! Test harness: the test functions share the `Planned` and `Context`
-//! fixtures.
+//! Test harness: the test functions share the `Planned`, `Context` and
+//! `DispatchContext` fixtures.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -494,21 +499,69 @@ fn settle_handler_digests_the_profile() {
 	assert_eq!(Outcome.Gate, "Every_Settled_Step_Has_A_Receipt");
 }
 
-/// Assert every declared export hook has a source arm and a `Handler_For`
-/// entry.
+/// A context whose handlers either finish without side effects or fail before
+/// touching the tree: the web dispersion skips the Tauri build and the absent
+/// store short-circuits the junction checks.
+fn DispatchContext() -> (Export::Context, PathBuf) {
+	let Root = std::env::temp_dir()
+		.join(format!("maintain-export-dispatch-{}", std::process::id()));
+
+	let _ = std::fs::remove_dir_all(&Root);
+
+	std::fs::create_dir_all(&Root).expect("scratch directory");
+
+	let mut Fixture = Context();
+
+	Fixture.Knowledge = Root.join("Knowledge.redb");
+
+	Fixture.Profile = String::from("web-browser");
+
+	Fixture.Rest = Root.join("Rest-absent").display().to_string();
+
+	Fixture.Root = Root.clone();
+
+	(Fixture, Root)
+}
+
+/// Assert every declared export hook resolves to a handler and a one-step
+/// plan reaches that handler through the runner, while `retire` and an
+/// unknown hook have none.
 #[test]
 fn every_export_hook_has_a_handler_arm() {
-	let Source = include_str!("../Configuration/Source/Build/Export.rs");
+	let Plan = Planned();
+
+	let (Fixture, Root) = DispatchContext();
 
 	for Hook in Store::Procedure::Export_Handlers {
 		assert!(
-			Source.contains(&format!("\"{Hook}\"")),
-			"the export runner has a handler arm for `{Hook}`"
-		);
-
-		assert!(
 			Export::Handler_For(Hook).is_some(),
 			"Handler_For resolves `{Hook}`"
+		);
+
+		let Step = Plan
+			.iter()
+			.find(|Each| Each.ID.rsplit('/').next() == Some(Hook))
+			.unwrap_or_else(|| panic!("the plan has a step for `{Hook}`"))
+			.clone();
+
+		let (Steps, Outcome) = Export::Run(&[Step], &Fixture);
+
+		if let Err(Cause) = &Outcome {
+			assert!(
+				!Cause.contains(&format!("unknown export hook: {Hook}")),
+				"the runner dispatches `{Hook}` to its handler, got: {Cause}"
+			);
+		}
+
+		let Folded = Steps
+			.iter()
+			.find(|Each| Each.ID.ends_with(&format!("/{Hook}")))
+			.expect("the dispatched step survives");
+
+		assert!(
+			Folded.Outcome == "Ran" || Folded.Outcome == "Refused",
+			"the runner marks `{Hook}` Ran or Refused, got: {}",
+			Folded.Outcome
 		);
 	}
 
@@ -516,29 +569,198 @@ fn every_export_hook_has_a_handler_arm() {
 		Export::Handler_For("retire").is_none(),
 		"retire is terminal and has no handler"
 	);
+
+	assert!(
+		Export::Handler_For("bogus").is_none(),
+		"an unknown hook has no handler"
+	);
+
+	let _ = std::fs::remove_dir_all(&Root);
 }
 
-/// Assert the distribution script verbs are declared and the updater writes
-/// the manifest from the configured base URL.
+/// Restores one process environment variable when dropped.
+struct Environment {
+	Key:String,
+
+	Previous:Option<std::ffi::OsString>,
+}
+
+impl Environment {
+	/// Set `Key` to `Value` and remember what to restore.
+	fn Set(Key:&str, Value:&str) -> Self {
+		let Previous = std::env::var_os(Key);
+
+		unsafe {
+			std::env::set_var(Key, Value);
+		}
+
+		Self { Key:Key.to_string(), Previous }
+	}
+
+	/// Unset `Key` and remember what to restore.
+	fn Unset(Key:&str) -> Self {
+		let Previous = std::env::var_os(Key);
+
+		unsafe {
+			std::env::remove_var(Key);
+		}
+
+		Self { Key:Key.to_string(), Previous }
+	}
+}
+
+impl Drop for Environment {
+	fn drop(&mut self) {
+		match &self.Previous {
+			Some(Value) => unsafe {
+				std::env::set_var(&self.Key, Value);
+			},
+
+			None => unsafe {
+				std::env::remove_var(&self.Key);
+			},
+		}
+	}
+}
+
+/// Assert the distribution verbs are declared `ValueEnum` names and the
+/// updater writes the manifest from the configured base URL, refusing an
+/// unsigned artefact when no signing key is set.
 #[test]
 fn distribution_script_verbs_are_declared() {
-	let Verb = include_str!("../Configuration/Source/Script/Verb.rs");
+	use clap::ValueEnum;
 
-	for Name in ["Sign", "Notarize", "Updater"] {
-		assert!(
-			Verb.contains(&format!("name = \"{Name}\"")),
+	use LibraryMaintain::Script::{Updater, Verb::Enum as Verb};
+
+	for (Name, Variant) in [
+		("Sign", Verb::Sign),
+		("Notarize", Verb::Notarize),
+		("Updater", Verb::Updater),
+	] {
+		assert_eq!(
+			Variant
+				.to_possible_value()
+				.expect("a declared name")
+				.get_name(),
+			Name,
 			"the {Name} script verb is declared"
+		);
+
+		assert!(
+			Verb::from_str(Name, false).expect("the declared name parses")
+				== Variant,
+			"the {Name} script verb parses from its declared name"
 		);
 	}
 
-	let Updater = include_str!("../Configuration/Source/Script/Updater.rs");
+	let Root = std::env::temp_dir()
+		.join(format!("maintain-export-updater-{}", std::process::id()));
 
-	for Token in [
-		"latest.json",
-		"LAND_UPDATER_BASE_URL",
-		"TAURI_SIGNING_PRIVATE_KEY",
-		"bundle",
-	] {
-		assert!(Updater.contains(Token), "the updater script covers {Token}");
+	let _ = std::fs::remove_dir_all(&Root);
+
+	std::fs::create_dir_all(Root.join(".vscode")).expect("config directory");
+
+	std::fs::write(
+		Root.join(".vscode/land-config.json"),
+		r#"{"version":"1","binary":{"updater":{"enabled":true,"pubkey":"RWQAAQIDBAUGBw=="}},"profiles":{}}"#,
+	)
+	.expect("writes the configuration");
+
+	std::fs::write(
+		Root.join("Element/Mountain/tauri.conf.json"),
+		r#"{"version":"9.9.9"}"#,
+	)
+	.expect("writes the tauri configuration");
+
+	let (Relative, Name) = match std::env::consts::OS {
+		"macos" => ("bundle/macos/Mountain.app.tar.gz", "Mountain.app.tar.gz"),
+
+		"windows" => ("bundle/nsis/Mountain.exe", "Mountain.exe"),
+
+		_ => ("bundle/deb/mountain.deb", "mountain.deb"),
+	};
+
+	let Artefact =
+		Root.join(format!("Element/Mountain/Target/debug/{Relative}"));
+
+	if let Some(Parent) = Artefact.parent() {
+		std::fs::create_dir_all(Parent).expect("artefact directory");
 	}
+
+	std::fs::write(&Artefact, b"artifact").expect("writes the artefact");
+
+	std::fs::write(
+		format!("{}.sig", Artefact.display()),
+		"RWQAAQIDBAUGBw==",
+	)
+	.expect("writes the signature");
+
+	let _Base = Environment::Set(
+		"LAND_UPDATER_BASE_URL",
+		"https://updates.example.test/releases/",
+	);
+
+	let _Publish = Environment::Unset("LAND_UPDATER_PUBLISH_DIR");
+
+	let _Level = Environment::Unset("BundleLevel");
+
+	let _Private = Environment::Unset("TAURI_SIGNING_PRIVATE_KEY");
+
+	let _PrivatePath = Environment::Unset("TAURI_SIGNING_PRIVATE_KEY_PATH");
+
+	let Result = Updater::Fn(&Root, false);
+
+	assert!(Result.is_ok(), "the updater writes the manifest: {Result:?}");
+
+	let ManifestPath =
+		Root.join("Element/Mountain/Target/debug/bundle/updater/latest.json");
+
+	let Manifest:serde_json::Value = serde_json::from_str(
+		&std::fs::read_to_string(&ManifestPath).expect("writes latest.json"),
+	)
+	.expect("the manifest is JSON");
+
+	assert_eq!(
+		Manifest.get("version").and_then(|Each| Each.as_str()),
+		Some("9.9.9")
+	);
+
+	let Platforms = Manifest
+		.get("platforms")
+		.and_then(|Each| Each.as_object())
+		.expect("the manifest carries platforms");
+
+	assert_eq!(Platforms.len(), 1, "one entry per host updater target");
+
+	let Entry = Platforms.values().next().expect("the host entry");
+
+	assert_eq!(
+		Entry.get("url").and_then(|Each| Each.as_str()),
+		Some(
+			format!("https://updates.example.test/releases/{Name}").as_str()
+		),
+		"the manifest URL comes from LAND_UPDATER_BASE_URL"
+	);
+
+	assert_eq!(
+		Entry.get("signature").and_then(|Each| Each.as_str()),
+		Some("RWQAAQIDBAUGBw=="),
+		"the verified signature enters the manifest"
+	);
+
+	std::fs::remove_file(format!("{}.sig", Artefact.display()))
+		.expect("removes the signature");
+
+	let Cause = match Updater::Fn(&Root, false) {
+		Ok(_) => panic!("an unsigned artefact without a signing key is refused"),
+
+		Err(Cause) => Cause.to_string(),
+	};
+
+	assert!(
+		Cause.contains("TAURI_SIGNING_PRIVATE_KEY"),
+		"the refusal names the signing key variables, got: {Cause}"
+	);
+
+	let _ = std::fs::remove_dir_all(&Root);
 }

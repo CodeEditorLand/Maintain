@@ -4,7 +4,8 @@
 //!
 //! - `Schema index`: declares the codegen children `All`, `Contract`,
 //!   `Eliminated`, `Emit`, `Identity`, `SwallowRules`, `Product`, `Reconcile`,
-//!   `Run`, `Show`, `Sync`, `Table`, `Tier` and `Verb`; owns no definition.
+//!   `Run`, `Show`, `Sync`, `Table`, `Tier`, `Reverse` and `Verb`; owns no
+//!   definition.
 //!
 //! ## Limits
 //!
@@ -30,6 +31,8 @@ pub mod SwallowRules;
 pub mod Product;
 
 pub mod Reconcile;
+
+pub mod Reverse;
 
 pub mod Run;
 

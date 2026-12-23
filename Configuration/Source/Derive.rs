@@ -4,8 +4,8 @@
 //!
 //! - `Schema index`: declares the projection context `Channel`, `Command`,
 //!   `Define`, `Discard`, `Editor`, `Diff`, `Handler`, `IPC`, `Provider`,
-//!   `Registration`, `Run`, `Runtime`, `SkyChannel`, `Stub`, `Table` and
-//!   `Track`.
+//!   `Registration`, `Relay`, `Reverse`, `Run`, `Runtime`, `SkyChannel`,
+//!   `Stub`, `Table` and `Track`.
 //! - `MUST` every projection hand over owned facts that outlive the parse;
 //!   `Editor::Parse` owns the OXC arena for one call.
 //!
@@ -37,6 +37,10 @@ pub mod IPC;
 pub mod Provider;
 
 pub mod Registration;
+
+pub mod Relay;
+
+pub mod Reverse;
 
 pub mod Run;
 

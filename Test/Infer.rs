@@ -10,6 +10,9 @@
 //! - `Infer::Handler_For(<Hook>)`: resolves every
 //!   `Store::Procedure::Infer_Handlers` hook and returns `None` for `retire`
 //!   and unknown hooks.
+//! - Every declared infer hook dispatches through `Handler_For` and the
+//!   runner: a one-step plan for each hook is marked `Ran` or `Refused`, never
+//!   refused as an unknown hook.
 //! - `MUST` refuse an absent upstream root, an absent store, and an absent
 //!   source module, naming the cause.
 //!
@@ -19,8 +22,8 @@
 //!   not run a real upstream scan or build a store from real input.
 //! - Nothing at this level: an assertion failure fails the test.
 //!
-//! Test harness: the test functions share the `Planned` and `Context`
-//! fixtures.
+//! Test harness: the test functions share the `Planned`, `Context` and
+//! `DispatchContext` fixtures.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -71,6 +74,31 @@ fn Context() -> Infer::Context {
 
 		Root:PathBuf::from("../.."),
 	}
+}
+
+/// A context whose handlers fail safely without touching the tree: the root
+/// has no upstream checkout, the store is absent and the Rest binary is absent.
+fn DispatchContext() -> (Infer::Context, PathBuf) {
+	let Root = std::env::temp_dir()
+		.join(format!("maintain-infer-dispatch-{}", std::process::id()));
+
+	let _ = std::fs::remove_dir_all(&Root);
+
+	std::fs::create_dir_all(&Root).expect("scratch directory");
+
+	let Fixture = Infer::Context {
+		Environment:Vec::new(),
+
+		Knowledge:Root.join("Knowledge.redb"),
+
+		Profile:String::from("Infer"),
+
+		Rest:Root.join("Rest-absent").display().to_string(),
+
+		Root:Root.clone(),
+	};
+
+	(Fixture, Root)
 }
 
 /// Assert the plan holds one pending digest step per non-retire infer hook
@@ -305,21 +333,45 @@ fn lower_refuses_an_absent_store_and_an_absent_source() {
 	let _ = std::fs::remove_dir_all(&Root);
 }
 
-/// Assert every declared infer hook has a source arm and a `Handler_For`
-/// entry, while `retire` and an unknown hook have none.
+/// Assert every declared infer hook resolves to a handler and a one-step plan
+/// reaches that handler through the runner, while `retire` and an unknown
+/// hook have none.
 #[test]
 fn every_infer_hook_has_a_handler_arm() {
-	let Source = include_str!("../Configuration/Source/Build/Infer.rs");
+	let Plan = Planned();
+
+	let (Fixture, Root) = DispatchContext();
 
 	for Hook in Store::Procedure::Infer_Handlers {
 		assert!(
-			Source.contains(&format!("\"{Hook}\"")),
-			"the infer runner has a handler arm for `{Hook}`"
-		);
-
-		assert!(
 			Infer::Handler_For(Hook).is_some(),
 			"Handler_For resolves `{Hook}`"
+		);
+
+		let Step = Plan
+			.iter()
+			.find(|Each| Each.ID.rsplit('/').next() == Some(Hook))
+			.unwrap_or_else(|| panic!("the plan has a step for `{Hook}`"))
+			.clone();
+
+		let (Steps, Outcome) = Infer::Run(&[Step], &Fixture);
+
+		if let Err(Cause) = &Outcome {
+			assert!(
+				!Cause.contains(&format!("unknown infer hook: {Hook}")),
+				"the runner dispatches `{Hook}` to its handler, got: {Cause}"
+			);
+		}
+
+		let Folded = Steps
+			.iter()
+			.find(|Each| Each.ID.ends_with(&format!("/{Hook}")))
+			.expect("the dispatched step survives");
+
+		assert!(
+			Folded.Outcome == "Ran" || Folded.Outcome == "Refused",
+			"the runner marks `{Hook}` Ran or Refused, got: {}",
+			Folded.Outcome
 		);
 	}
 
@@ -332,4 +384,6 @@ fn every_infer_hook_has_a_handler_arm() {
 		Infer::Handler_For("bogus").is_none(),
 		"an unknown hook has no handler"
 	);
+
+	let _ = std::fs::remove_dir_all(&Root);
 }
