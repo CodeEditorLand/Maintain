@@ -25,8 +25,8 @@
 //!   build returns; the guards restore them. The macOS `Info.plist` guard is
 //!   disarmed so its edit persists.
 //! - Removes the staged `Binary/` and `bin/` sidecar directories under the
-//!   project directory after the command finishes or fails; an absent
-//!   directory is ignored.
+//!   project directory after the command finishes or fails; an absent directory
+//!   is ignored.
 //!
 //! Implementation detail: `CargoFile`, `JSONFile`, `JSONFiveFile`,
 //! `PlistFile`, `IDDelimiter` and `NameDelimiter` are the file names and

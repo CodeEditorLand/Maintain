@@ -321,10 +321,8 @@ fn PackageRefusal(
 ) -> String {
 	let mut Fixture = Context();
 
-	Fixture.Root = std::env::temp_dir().join(format!(
-		"maintain-export-distribution-{}",
-		std::process::id()
-	));
+	Fixture.Root = std::env::temp_dir()
+		.join(format!("maintain-export-distribution-{}", std::process::id()));
 
 	Fixture.Config.Binary = Some(Binary);
 
@@ -341,18 +339,20 @@ fn PackageRefusal(
 /// the fixture bundle when the artefact cannot be verified, naming the setting.
 #[test]
 fn package_verifies_configured_distribution_settings() {
-	let Empty = || LibraryMaintain::Configuration::Binary::Struct {
-		IdentifierTemplate:None,
+	let Empty = || {
+		LibraryMaintain::Configuration::Binary::Struct {
+			IdentifierTemplate:None,
 
-		NameTemplate:None,
+			NameTemplate:None,
 
-		Notarize:None,
+			Notarize:None,
 
-		Sign:None,
+			Sign:None,
 
-		Updater:None,
+			Updater:None,
 
-		VersionFormat:None,
+			VersionFormat:None,
+		}
 	};
 
 	let MacOS = LibraryMaintain::Configuration::Binary::Struct {
@@ -451,23 +451,27 @@ fn package_verifies_configured_distribution_settings() {
 		..Empty()
 	};
 
-	assert!(PackageRefusal(Notarize).contains("binary.notarize.macos is configured"));
+	assert!(
+		PackageRefusal(Notarize)
+			.contains("binary.notarize.macos is configured")
+	);
 
 	let Updater = LibraryMaintain::Configuration::Binary::Struct {
-		Updater:Some(
-			LibraryMaintain::Configuration::Binary::Updater::Struct {
-				Enabled:Some(true),
+		Updater:Some(LibraryMaintain::Configuration::Binary::Updater::Struct {
+			Enabled:Some(true),
 
-				Endpoints:None,
+			Endpoints:None,
 
-				Pubkey:Some(String::from("public-key")),
-			},
-		),
+			Pubkey:Some(String::from("public-key")),
+		}),
 
 		..Empty()
 	};
 
-	assert!(PackageRefusal(Updater).contains("binary.updater is enabled with a pubkey"));
+	assert!(
+		PackageRefusal(Updater)
+			.contains("binary.updater is enabled with a pubkey")
+	);
 }
 
 /// Assert `settle` reports the profile digest, command and gate.
@@ -535,9 +539,6 @@ fn distribution_script_verbs_are_declared() {
 		"TAURI_SIGNING_PRIVATE_KEY",
 		"bundle",
 	] {
-		assert!(
-			Updater.contains(Token),
-			"the updater script covers {Token}"
-		);
+		assert!(Updater.contains(Token), "the updater script covers {Token}");
 	}
 }

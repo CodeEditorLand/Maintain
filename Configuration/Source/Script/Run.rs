@@ -25,7 +25,15 @@ use std::path::Path;
 
 use crate::Runtime::Error::Result::Type;
 use super::{
-	Action, Capture, Clean, Environment, Marker, Notarize, Profile, Sign, Updater,
+	Action,
+	Capture,
+	Clean,
+	Environment,
+	Marker,
+	Notarize,
+	Profile,
+	Sign,
+	Updater,
 	Verb,
 };
 

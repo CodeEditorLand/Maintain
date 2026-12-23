@@ -337,11 +337,7 @@ fn Sky_Const_And_Match_Emits() {
 
 	assert_eq!(
 		Names,
-		vec![
-			"sky://fixture/const",
-			"sky://fixture/a",
-			"sky://fixture/b"
-		]
+		vec!["sky://fixture/const", "sky://fixture/a", "sky://fixture/b"]
 	);
 }
 
@@ -386,21 +382,23 @@ fn Sky_Emit_To() {
 	let Emits = SkyChannel::Extract::Rust(
 		concat!(
 			"fn f() {\n",
+
 			"	let _ = handle.emit_to(\"main\", \"sky://fixture/emit-to\", payload);\n",
+
 			"	let _ = Emitter::emit_to(&handle, \"main\", \"sky://fixture/ufcs\", payload);\n",
+
 			"}\n",
 		),
+
 		"Fixture.rs",
+
 		&[],
 	)
 	.expect("the fixture parses");
 
 	let Names:Vec<&str> = Emits.iter().map(|Each| Each.Name.as_str()).collect();
 
-	assert_eq!(
-		Names,
-		vec!["sky://fixture/emit-to", "sky://fixture/ufcs"]
-	);
+	assert_eq!(Names, vec!["sky://fixture/emit-to", "sky://fixture/ufcs"]);
 }
 
 /// The Rust emit reader resolves `SkyEvent::Enum::<Variant>.AsStr()` through

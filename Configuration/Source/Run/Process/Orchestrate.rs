@@ -3,12 +3,12 @@
 //! ## Contract
 //!
 //! - `Fn(Argument:&Argument) -> Type<()>`: resolve the environment from the
-//!   profile and shell with `Argument.Environment` overrides, default `Compiler`
-//!   to `Rest`, merge the Route record's env pairs and the shared featureless
-//!   defaults, resolve `Build::Decision` and publish its `LandBundle*` pairs,
-//!   validate the environment, print the header and switch lines, stop on
-//!   `DryRun`, publish the `Increment`/define globals, then start the chosen
-//!   command with the resolved environment.
+//!   profile and shell with `Argument.Environment` overrides, default
+//!   `Compiler` to `Rest`, merge the Route record's env pairs and the shared
+//!   featureless defaults, resolve `Build::Decision` and publish its
+//!   `LandBundle*` pairs, validate the environment, print the header and switch
+//!   lines, stop on `DryRun`, publish the `Increment`/define globals, then
+//!   start the chosen command with the resolved environment.
 //! - `MUST` warn on every validation message and return
 //!   `Err(Enum::InvalidConfig)` before any child starts when validation reports
 //!   any problem (mechanism: `match ValidationErrors.is_empty()`).
@@ -133,7 +133,9 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 		Route.as_ref(),
 		&EnvironmentVariables,
 	)
-	.map_err(|Cause| Enum::InvalidConfig(format!("bundle decision: {Cause}")))?;
+	.map_err(|Cause| {
+		Enum::InvalidConfig(format!("bundle decision: {Cause}"))
+	})?;
 
 	for (Key, Value) in crate::Build::Decision::Env_Pairs(&Decision) {
 		EnvironmentVariables.insert(Key.to_string(), Value);
@@ -165,7 +167,10 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 	// Publish the same provider-owned Increment and define globals `Build`
 	// gives its children, so the dev command and the Sky/Cocoon it starts
 	// resolve the same cache keys and defines.
-	crate::Build::CLI::Publish_Environment(&LandRoot, &mut EnvironmentVariables);
+	crate::Build::CLI::Publish_Environment(
+		&LandRoot,
+		&mut EnvironmentVariables,
+	);
 
 	// Tauri reads `tauri.conf.json` before the build script runs. Pass the
 	// same per-host `--config` override `Build` passes, so a dev route that

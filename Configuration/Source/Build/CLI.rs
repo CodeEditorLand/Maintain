@@ -832,7 +832,9 @@ fn Relevant(Key:&str) -> bool {
 /// authoritative and no default is supplied.
 pub(crate) fn Featureless_Defaults(
 	Profile:&str,
+
 	HasFeatures:bool,
+
 	Environment:&mut HashMap<String, String>,
 ) {
 	if HasFeatures {
@@ -851,7 +853,6 @@ pub(crate) fn Featureless_Defaults(
 	let Defaults:[(&str, &str); 5] = [
 		(
 			"NODE_ENV",
-
 			match Production {
 				true => "production",
 
@@ -863,7 +864,6 @@ pub(crate) fn Featureless_Defaults(
 		("Clean", "true"),
 		(
 			"Compile",
-
 			match Production {
 				true => "true",
 
@@ -873,9 +873,7 @@ pub(crate) fn Featureless_Defaults(
 	];
 
 	for (Key, Value) in Defaults {
-		Environment
-			.entry(Key.to_string())
-			.or_insert_with(|| Value.to_string());
+		Environment.entry(Key.to_string()).or_insert_with(|| Value.to_string());
 	}
 }
 
@@ -886,6 +884,7 @@ pub(crate) fn Featureless_Defaults(
 /// `Maintain Run`.
 pub(crate) fn Publish_Environment(
 	Cwd:&std::path::Path,
+
 	Environment:&mut HashMap<String, String>,
 ) {
 	// The Worker bakes `__INCREMENT__` into the service worker's cache names.
@@ -931,9 +930,11 @@ pub(crate) fn Publish_Environment(
 			let Combined = match Current.trim().is_empty() {
 				true => Bundle_Key,
 
-				false => Projective::File::Digest_Of(&format!(
-					"{Current}|{Bundle_Key}"
-				)),
+				false => {
+					Projective::File::Digest_Of(&format!(
+						"{Current}|{Bundle_Key}"
+					))
+				},
 			};
 
 			Environment.insert(String::from("Increment"), Combined);
@@ -949,9 +950,7 @@ pub(crate) fn Publish_Environment(
 			std::env::vars().collect();
 
 		Env.extend(
-			Environment
-				.iter()
-				.map(|(Key, Value)| (Key.clone(), Value.clone())),
+			Environment.iter().map(|(Key, Value)| (Key.clone(), Value.clone())),
 		);
 
 		(
@@ -966,7 +965,8 @@ pub(crate) fn Publish_Environment(
 
 	Environment.insert(String::from("__DEV__"), Dev.to_string());
 
-	Environment.insert(String::from("__TRACK_DISPOSABLES__"), Track.to_string());
+	Environment
+		.insert(String::from("__TRACK_DISPOSABLES__"), Track.to_string());
 
 	Environment.insert(String::from("__LAND_DEFINES__"), Defines);
 }
@@ -977,10 +977,13 @@ pub(crate) fn Publish_Environment(
 /// steps with its full child environment.
 pub(crate) fn Prepare_Embedded_Frontend(
 	LandRoot:&std::path::Path,
+
 	Environment:&HashMap<String, String>,
+
 	IsDebug:bool,
 ) -> Type<()> {
-	let MaintainBinary = Constructive::Binary::Fn("Maintain", LandRoot, !IsDebug);
+	let MaintainBinary =
+		Constructive::Binary::Fn("Maintain", LandRoot, !IsDebug);
 
 	let StoreBinary = Constructive::Binary::Fn("Store", LandRoot, !IsDebug);
 
@@ -1001,16 +1004,13 @@ pub(crate) fn Prepare_Embedded_Frontend(
 
 	println!("\nPreparing Sky pages and embedded frontend...");
 
-	let SkyArgs = [
-		"run",
-		"prepublishOnly",
-		"--filter=@codeeditorland/sky",
-		"--force",
-	];
+	let SkyArgs =
+		["run", "prepublishOnly", "--filter=@codeeditorland/sky", "--force"];
 
-	let SkyCode = Stream::Fn("pnpm", &SkyArgs, LandRoot, &Pairs).map_err(|Cause| {
-		Enum::Command(format!("Failed to build Sky pages: {Cause}"))
-	})?;
+	let SkyCode =
+		Stream::Fn("pnpm", &SkyArgs, LandRoot, &Pairs).map_err(|Cause| {
+			Enum::Command(format!("Failed to build Sky pages: {Cause}"))
+		})?;
 
 	if SkyCode != 0 {
 		return Err(Enum::Command(format!(
@@ -1018,8 +1018,9 @@ pub(crate) fn Prepare_Embedded_Frontend(
 		)));
 	}
 
-	crate::Build::Mountain::Prepare_Frontend(LandRoot)
-		.map_err(|Cause| Enum::Refused(format!("frontend preparation: {Cause}")))
+	crate::Build::Mountain::Prepare_Frontend(LandRoot).map_err(|Cause| {
+		Enum::Refused(format!("frontend preparation: {Cause}"))
+	})
 }
 
 /// Whether a profile builds the node server product instead of the Tauri app.

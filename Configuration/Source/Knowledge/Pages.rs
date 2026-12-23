@@ -221,9 +221,7 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 	]
 	.iter()
 	.filter_map(|Key| {
-		std::env::var(*Key)
-			.ok()
-			.map(|Value| ((*Key).to_string(), Value))
+		std::env::var(*Key).ok().map(|Value| ((*Key).to_string(), Value))
 	})
 	.collect();
 

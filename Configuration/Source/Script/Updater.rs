@@ -2,25 +2,26 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<LandRoot>, <DryRun>) -> Type<()>`: reads `Configuration::Binary::Updater`
-//!   from `<LandRoot>/.vscode/land-config.json`, requires `enabled: true` and a
+//! - `Fn(<LandRoot>, <DryRun>) -> Type<()>`: reads
+//!   `Configuration::Binary::Updater` from
+//!   `<LandRoot>/.vscode/land-config.json`, requires `enabled: true` and a
 //!   non-empty `pubkey`, reads the product version from
 //!   `Element/Mountain/tauri.conf.json`, finds the host's updater artefacts
 //!   under `bundle/{macos,nsis,msi,appimage,deb,rpm}`, signs each artefact
 //!   without a `.sig` through `pnpm tauri signer sign --app-version <version>`,
 //!   reads and verifies each `<artefact>.sig` (see the verification bullet),
-//!   and writes
-//!   `bundle/updater/latest.json` with `version`, `notes`, `pub_date` and one
-//!   `platforms.<target>` entry (`url`, `signature`) per host target.
+//!   and writes `bundle/updater/latest.json` with `version`, `notes`,
+//!   `pub_date` and one `platforms.<target>` entry (`url`, `signature`) per
+//!   host target.
 //! - `MUST` refuse an absent or disabled `binary.updater`, an empty `pubkey`
 //!   and an unset `LAND_UPDATER_BASE_URL` naming the setting (mechanism:
 //!   `Enum::Refused`).
 //! - `MUST` refuse an artefact without a `.sig` when neither
 //!   `TAURI_SIGNING_PRIVATE_KEY` nor `TAURI_SIGNING_PRIVATE_KEY_PATH` is set
 //!   (mechanism: `Enum::Refused` naming the variables).
-//! - `MUST` refuse an empty `.sig` file, a missing `Element/Mountain/tauri.conf.json`
-//!   version and a bundle root with no updater artefact (mechanism:
-//!   `Enum::Refused`).
+//! - `MUST` refuse an empty `.sig` file, a missing
+//!   `Element/Mountain/tauri.conf.json` version and a bundle root with no
+//!   updater artefact (mechanism: `Enum::Refused`).
 //! - `MUST` verify every signature before it enters the manifest or the publish
 //!   directory: the `.sig` text must base64-decode to a minisign signature box
 //!   whose key id and algorithm match the configured `pubkey` (mechanism:
@@ -34,17 +35,18 @@
 //!   same target is skipped with a printed note (mechanism: `Entries` is keyed
 //!   by the target string).
 //! - `MUST` derive the manifest URL from `LAND_UPDATER_BASE_URL` and the
-//!   artefact file name (mechanism: `format!("{}/{}", Base.trim_end_matches('/'),
-//!   Name)`).
+//!   artefact file name (mechanism: `format!("{}/{}",
+//!   Base.trim_end_matches('/'), Name)`).
 //! - When `LAND_UPDATER_PUBLISH_DIR` is set, `MUST` copy the manifest, every
 //!   artefact and every `.sig` into that directory; when it is unset, the
 //!   script prints that publication was skipped and leaves the manifest in the
 //!   bundle (mechanism: the `LAND_UPDATER_PUBLISH_DIR` branch).
 //! - `MUST NOT` upload to a remote backend: remote publication is the release
-//!   pipeline's step, and the printed note names it (mechanism: no network
-//!   call exists in this module).
+//!   pipeline's step, and the printed note names it (mechanism: no network call
+//!   exists in this module).
 //! - `MUST NOT` write the manifest or copy a publication file when `<DryRun>`
-//!   is true (mechanism: the `DryRun` checks around `fs::write` and `fs::copy`).
+//!   is true (mechanism: the `DryRun` checks around `fs::write` and
+//!   `fs::copy`).
 //! - `MUST` route `pnpm tauri signer sign` through `Runtime::Command`
 //!   (mechanism: `Run` calls `Command::Run::Fn`).
 //!
@@ -52,11 +54,12 @@
 //!
 //! - Does not generate a key pair: `pnpm tauri signer generate` owns that, and
 //!   `pubkey` is a declared setting the script only checks for presence.
-//! - Does not verify the updater signatures cryptographically: `Verify_Signature`
-//!   checks that the `.sig` decodes to a minisign signature box and that its
-//!   key id matches `pubkey`, but it does not perform the Ed25519 verification
-//!   of the artefact bytes (no Ed25519 verifier is a Maintain dependency).
-//!   Tauri verifies the signature at install time with `pubkey`.
+//! - Does not verify the updater signatures cryptographically:
+//!   `Verify_Signature` checks that the `.sig` decodes to a minisign signature
+//!   box and that its key id matches `pubkey`, but it does not perform the
+//!   Ed25519 verification of the artefact bytes (no Ed25519 verifier is a
+//!   Maintain dependency). Tauri verifies the signature at install time with
+//!   `pubkey`.
 //! - Does not verify a pre-existing `.sig` in a dry run: a missing signature is
 //!   printed as `DRY-RUN` and the verification is skipped.
 //! - Does not publish to a remote endpoint: `binary.updater.endpoints` names
@@ -137,11 +140,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 			))
 		})?;
 
-	let Version = Version(
-		&LandRoot
-			.join("Element/Mountain")
-			.join("tauri.conf.json"),
-	)?;
+	let Version =
+		Version(&LandRoot.join("Element/Mountain").join("tauri.conf.json"))?;
 
 	let Bundle = Bundle_Root(LandRoot, &Level)?;
 
@@ -171,7 +171,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	let mut Entries = serde_json::Map::new();
 
 	for Artefact in &Artefacts {
-		let SignaturePath = PathBuf::from(format!("{}.sig", Artefact.display()));
+		let SignaturePath =
+			PathBuf::from(format!("{}.sig", Artefact.display()));
 
 		if !SignaturePath.is_file() {
 			if !Key {
@@ -251,11 +252,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	let Notes = std::env::var("LAND_UPDATER_NOTES").unwrap_or_default();
 
 	let Manifest = serde_json::json!({
-		"version": Version,
 		"notes": Notes,
+		"platforms": serde_json::Value::Object(Entries),
 		"pub_date": chrono::Utc::now()
 			.to_rfc3339_opts(chrono::SecondsFormat::Secs, true),
-		"platforms": serde_json::Value::Object(Entries),
+		"version": Version,
 	});
 
 	let ManifestPath = Bundle.join("updater").join("latest.json");
@@ -267,11 +268,12 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 			fs::create_dir_all(Parent)?;
 		}
 
-		let Text = serde_json::to_string_pretty(&Manifest).map_err(|Cause| {
-			Enum::Refused(format!(
-				"updater manifest could not be serialized: {Cause}"
-			))
-		})?;
+		let Text =
+			serde_json::to_string_pretty(&Manifest).map_err(|Cause| {
+				Enum::Refused(format!(
+					"updater manifest could not be serialized: {Cause}"
+				))
+			})?;
 
 		fs::write(&ManifestPath, format!("{Text}\n"))?;
 	}
@@ -292,16 +294,15 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 					let SignaturePath =
 						PathBuf::from(format!("{}.sig", Artefact.display()));
 
-					let Signature = fs::read_to_string(&SignaturePath).map_err(
-						|Cause| {
+					let Signature = fs::read_to_string(&SignaturePath)
+						.map_err(|Cause| {
 							Enum::Refused(format!(
 								"{} has no readable .sig before publication \
 								 ({}): {Cause}",
 								Artefact.display(),
 								SignaturePath.display()
 							))
-						},
-					)?;
+						})?;
 
 					let Signature = Signature.trim();
 
@@ -358,12 +359,13 @@ fn Version(Path:&Path) -> Type<String> {
 		))
 	})?;
 
-	let Value:serde_json::Value = serde_json::from_str(&Text).map_err(|Cause| {
-		Enum::Refused(format!(
-			"tauri configuration is not JSON at {}: {Cause}",
-			Path.display()
-		))
-	})?;
+	let Value:serde_json::Value =
+		serde_json::from_str(&Text).map_err(|Cause| {
+			Enum::Refused(format!(
+				"tauri configuration is not JSON at {}: {Cause}",
+				Path.display()
+			))
+		})?;
 
 	Value
 		.get("version")
@@ -416,7 +418,9 @@ fn Artefacts(Bundle:&Path) -> Type<Vec<PathBuf>> {
 		let Entries = match fs::read_dir(&Directory) {
 			Ok(Entries) => Entries,
 
-			Err(Cause) if Cause.kind() == std::io::ErrorKind::NotFound => continue,
+			Err(Cause) if Cause.kind() == std::io::ErrorKind::NotFound => {
+				continue;
+			},
 
 			Err(Cause) => return Err(Enum::IO(Cause)),
 		};
@@ -444,9 +448,11 @@ fn Artefacts(Bundle:&Path) -> Type<Vec<PathBuf>> {
 			let Wanted = match Subdirectory {
 				"macos" => Name.ends_with(".app.tar.gz"),
 
-				_ => Extensions
-					.iter()
-					.any(|Each| Each.eq_ignore_ascii_case(&Extension)),
+				_ => {
+					Extensions
+						.iter()
+						.any(|Each| Each.eq_ignore_ascii_case(&Extension))
+				},
 			};
 
 			if Wanted {
@@ -527,18 +533,13 @@ fn Run(LandRoot:&Path, Program:&str, Args:&[String], DryRun:bool) -> Type<()> {
 
 /// The trimmed value when the optional string is present and non-empty.
 fn NonEmpty(Value:&Option<String>) -> Option<&str> {
-	Value
-		.as_deref()
-		.map(|Each| Each.trim())
-		.filter(|Each| !Each.is_empty())
+	Value.as_deref().map(|Each| Each.trim()).filter(|Each| !Each.is_empty())
 }
 
 /// Decode standard base64 (whitespace ignored); `None` for malformed input.
 fn Decode_Base64(Text:&str) -> Option<Vec<u8>> {
-	let Cleaned:Vec<u8> = Text
-		.bytes()
-		.filter(|Each| !Each.is_ascii_whitespace())
-		.collect();
+	let Cleaned:Vec<u8> =
+		Text.bytes().filter(|Each| !Each.is_ascii_whitespace()).collect();
 
 	if Cleaned.is_empty() || Cleaned.len() % 4 != 0 {
 		return None;
@@ -577,17 +578,9 @@ fn Decode_Base64(Text:&str) -> Option<Vec<u8>> {
 
 		let Second = Digit(Chunk[1])?;
 
-		let Third = if Chunk[2] == b'=' {
-			0
-		} else {
-			Digit(Chunk[2])?
-		};
+		let Third = if Chunk[2] == b'=' { 0 } else { Digit(Chunk[2])? };
 
-		let Fourth = if Chunk[3] == b'=' {
-			0
-		} else {
-			Digit(Chunk[3])?
-		};
+		let Fourth = if Chunk[3] == b'=' { 0 } else { Digit(Chunk[3])? };
 
 		Out.push((First << 2) | (Second >> 4));
 
@@ -663,12 +656,13 @@ fn Verify_Signature(Artefact:&Path, Signature:&str, Pubkey:&str) -> Type<()> {
 		))
 	})?;
 
-	let (_, SignatureId) = Minisign_Key_Id(&SignatureBytes).ok_or_else(|| {
-		Enum::Refused(format!(
-			"{} has a .sig that is not a minisign signature box",
-			Artefact.display()
-		))
-	})?;
+	let (_, SignatureId) =
+		Minisign_Key_Id(&SignatureBytes).ok_or_else(|| {
+			Enum::Refused(format!(
+				"{} has a .sig that is not a minisign signature box",
+				Artefact.display()
+			))
+		})?;
 
 	if SignatureId != PublicKeyId {
 		return Err(Enum::Refused(format!(

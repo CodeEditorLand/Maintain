@@ -191,17 +191,16 @@ so a verb cannot be added to the parser and forgotten.
     `Sign`, `Notarize` and `Updater` are the distribution verbs (host signing,
     macOS notarization/staple and updater signing plus `latest.json`); `Action`
     lists, shows or validates them (`List`, `Show`, `Validate`, `Workbenches`,
-    `Features`).
-    The host release order, updater environment variables and the explicit
-    cryptographic limits (the script verifies each `.sig` is a minisign box
-    whose key id matches `pubkey` before manifest/publish, but does not perform
-    the Ed25519 verification; Tauri verifies at install time) are documented in
-    `Documentation/GitHub/Building.md` under "Release workflow". Windows
-    signing accepts a certificate file (`certificate`) or a certificate-store
-    thumbprint (`thumbprint`); macOS notarization accepts Apple-ID or App
-    Store Connect API-key (`key_path`/`key_id`/`issuer`) credentials.
-    `Release` plans or writes a release: the version, its crates and its notes,
-    from a `--From`/`--To` range.
+    `Features`). The host release order, updater environment variables and the
+    explicit cryptographic limits (the script verifies each `.sig` is a minisign
+    box whose key id matches `pubkey` before manifest/publish, but does not
+    perform the Ed25519 verification; Tauri verifies at install time) are
+    documented in `Documentation/GitHub/Building.md` under "Release workflow".
+    Windows signing accepts a certificate file (`certificate`) or a
+    certificate-store thumbprint (`thumbprint`); macOS notarization accepts
+    Apple-ID or App Store Connect API-key (`key_path`/`key_id`/`issuer`)
+    credentials. `Release` plans or writes a release: the version, its crates
+    and its notes, from a `--From`/`--To` range.
 
 - **Knowledge Store.**
 
@@ -253,8 +252,8 @@ so a verb cannot be added to the parser and forgotten.
     configuration CLI. The configuration covers profiles, workbench, node
     version, environment, dependency, TOML/JSON/plist editing, the Rhai engine
     and target detection. `Build` resolves, lists, shows and validates profiles;
-    the canonical route record defines 37 build profiles mapped onto 18
-    Mountain presets (35 Vine profiles plus `oxc-bundle` and `swc-bundle`).
+    the canonical route record defines 37 build profiles mapped onto 18 Mountain
+    presets (35 Vine profiles plus `oxc-bundle` and `swc-bundle`).
 
 - **AST Inliner.**
 
@@ -354,7 +353,7 @@ graph LR
 | Element build → Maintain 💪🏻 (`Intake`) | Typed request/reply/record exchange | Construction queries from an Element build                       |
 | Maintain 💪🏻 → `Mountain` ⛰️            | Profile-driven build and run        | Configuration-driven build, run and Tauri invocation             |
 | Maintain 💪🏻 → rustdoc tree             | `Documentation` render and verify   | Per-Element and aggregate documentation currency                 |
-| `Grammar` 🧬 → Maintain 💪🏻              | Proc macros at compile time         | Closed Console command grammar and the Element template registry |
+| `Grammar` 🧬 → Maintain 💪🏻             | Proc macros at compile time         | Closed Console command grammar and the Element template registry |
 
 ---
 
@@ -377,7 +376,7 @@ graph LR
 | Documentation | `Configuration/Source/Documentation.rs`, `Documentation/` | The rustdoc trees: per-Element and aggregate render, the currency check and the policy.                                                                                                                                    |
 | Template      | `Configuration/Source/Template.rs`, `Template/`           | An Element's exported template rendered by Topcoat through `Grammar::Template!` into its Markdown index.                                                                                                                   |
 | Derive        | `Configuration/Source/Derive.rs`, `Derive/`               | Project one upstream module into the behavioural IR (`Channel`, `Command`, `Diff`, `Editor`, `IPC`, `Registration`, `Runtime`, `Track`).                                                                                   |
-| Script        | `Configuration/Source/Script.rs`, `Script/`               | The environment and release scripts (`Profile`, `Environment`, `Marker`, `Clean`, `Capture`, `Sign`, `Notarize`, `Updater`) and their `Action` surface.                                                                   |
+| Script        | `Configuration/Source/Script.rs`, `Script/`               | The environment and release scripts (`Profile`, `Environment`, `Marker`, `Clean`, `Capture`, `Sign`, `Notarize`, `Updater`) and their `Action` surface.                                                                    |
 | Release       | `Configuration/Source/Release.rs`, `Release/`             | The version, the members and the notes, from a `--From`/`--To` range.                                                                                                                                                      |
 | Integration   | `Configuration/Source/Integration.rs`                     | The branch-state plan every integration decision reads.                                                                                                                                                                    |
 | Inventory     | `Configuration/Source/Inventory.rs`, `Inventory/`         | The manifest inventory: `Fork`, `Manifest`, `Row`.                                                                                                                                                                         |
@@ -508,14 +507,14 @@ builds and runs **Mountain** ⛰️ from profiles.
 
 ### Integration 🔗
 
-| Consumer        | How Maintain is Used                                                                                                                                                     |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Land** 🏞️     | `Land/package.json` scripts `Format` and `Update` call `Maintain Format` and `Maintain Update`. `pnpm run Format` and `pnpm run Update` use the same PascalCase surface. |
+| Consumer         | How Maintain is Used                                                                                                                                                     |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Land** 🏞️      | `Land/package.json` scripts `Format` and `Update` call `Maintain Format` and `Maintain Update`. `pnpm run Format` and `pnpm run Update` use the same PascalCase surface. |
 | **Elements** 🧩  | Each Element's `Documentation`, `Template`, `Policy` and `Format` passes are driven from here; `Census` counts them.                                                     |
-| **Mountain** ⛰️ | `Build` and `Run` read the profile, resolve it, invoke the configuration-driven build and start the development server.                                                  |
+| **Mountain** ⛰️  | `Build` and `Run` read the profile, resolve it, invoke the configuration-driven build and start the development server.                                                  |
 | **Factory** 🏭   | `Manifest` reads and validates a Factory expansion manifest, its record count and digest.                                                                                |
-| **Store** 🗄️    | Maintain keeps the verbs; the table names live below every Element so an Element polls the same tables.                                                                  |
-| **Console** 🖥️  | `Console` and `Code` query and advance the Knowledge store live as you develop.                                                                                          |
+| **Store** 🗄️     | Maintain keeps the verbs; the table names live below every Element so an Element polls the same tables.                                                                  |
+| **Console** 🖥️   | `Console` and `Code` query and advance the Knowledge store live as you develop.                                                                                          |
 | **Composite** 🧱 | `Catalogue` and `Assembly` validate the catalogue addresses and the Element assembly declarations.                                                                       |
 | **Intake** 📥    | The typed construction exchange an Element build uses to ask Maintain for construction records.                                                                          |
 
@@ -581,37 +580,31 @@ cargo test -p Maintain --test Documentation
 RUST_LOG=debug cargo test
 ```
 
-> [!NOTE]
-> Wave 12 verification debt: the wave-12 edits were static source edits only
-> (editor inset paint and `IWebviewService` exposure in Rest/Sky, the
-> quick-input `sky://quickpick/hide` / `sky://input-box/hide` channels and the
-> hand-edited `SkyChannels.ts` count, the per-method ReverseAudit allowlist,
-> the webview serializer-options limit note, and the Cocoon browser DOM worker
-> limit note). `Maintain Codegen Sync` was not rerun, no `Target/` artefact
-> was rebuilt, and no `Maintain` cargo test or build was executed; rerun the
-> sync and the suites above before treating generated tables or `Target/` as
-> current.
-> Wave 13 verification debt: the wave-13 edits (save target, tab/group close,
-> workspace-symbol registry, comments snapshot replay, notebook event
-> forwarding, tree icon pair, search pagination, keybinding per-entry
-> recovery, sync validation, DAP observer routing, webview serializer options,
-> localization placeholders, dialog refusal, Air Ed25519 verification and the
-> `SkyChannels.ts` catalog now holding 186 wires) were static source edits only; `Maintain
-> Codegen Sync` was not rerun, no `Target/` artefact was rebuilt and no
-> `Maintain` cargo test or build was executed.
-> Wave 14 verification debt: the wave-14 edits (external `env.openExternal`
-> routing, `showTextDocument` round-trip, numeric message-action handles,
-> debug breakpoint removal, the TreeView/task/inline-completion/SCM/test P2
-> bridge fixes and the doc rows) were static source edits only; `Maintain
-> Codegen Sync` was not rerun, no `Target/` artefact was rebuilt and no
-> `Maintain` cargo test or build was executed.
-> Wave 15 verification debt: the wave-15 distribution/security edits (Windows
-> certificate-store `thumbprint` signing, App Store Connect API-key
-> notarization, updater `.sig` minisign key-id verification before manifest
-> and publish, and the matching `Build::Export` checks) were static source
-> edits only; `Maintain Codegen Sync` was not rerun, no `Target/` artefact was
-> rebuilt, and no `Maintain` cargo test or build exercised the new
-> `signtool /sha1`, `notarytool --key` or updater verification paths.
+> [!NOTE] Verification debt: generated tables and `Target/` are current only
+> after `Maintain Codegen Sync` and the suites above are rerun. The following
+> source areas are static edits and have not been exercised by a build,
+> typecheck or test:
+>
+> - Editor inset paint and `IWebviewService` exposure in Rest/Sky; quick-input
+>   `sky://quickpick/hide` / `sky://input-box/hide` channels and the hand-edited
+>   `SkyChannels.ts` count; per-method `ReverseAudit` allowlist; webview
+>   serializer-options limit note; Cocoon browser DOM worker limit note.
+> - Save target, tab/group close, workspace-symbol registry, comments snapshot
+>   replay, notebook event forwarding, tree icon pair, search pagination,
+>   keybinding per-entry recovery, sync validation, DAP observer routing,
+>   webview serializer options, localization placeholders, dialog refusal, Air
+>   Ed25519 verification and the `SkyChannels.ts` catalog (186 wires).
+> - External `env.openExternal` routing, `showTextDocument` round-trip, numeric
+>   message-action handles, debug breakpoint removal, the
+>   TreeView/task/inline-completion/SCM/test bridge fixes and the doc rows.
+> - Windows certificate-store `thumbprint` signing, App Store Connect API-key
+>   notarization, updater `.sig` minisign key-id verification before manifest
+>   and publish, and the matching `Build::Export` checks; no `Maintain` cargo
+>   test or build has exercised the `signtool /sha1`, `notarytool --key` or
+>   updater verification paths.
+>
+> Rerun `Maintain Codegen Sync` and the suites above before treating generated
+> tables or `Target/` as current.
 
 ### CLI 📟
 
@@ -726,14 +719,14 @@ for Outcome in Gate::Fn() {
 
 Maintain is designed to be compatible with:
 
-| Target          | Integration                                                                                                       |
-| --------------- | ----------------------------------------------------------------------------------------------------------------- |
-| **Land** 🏞️     | `package.json` scripts `Format` and `Update` call the same PascalCase surface.                                    |
+| Target           | Integration                                                                                                       |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------- |
+| **Land** 🏞️      | `package.json` scripts `Format` and `Update` call the same PascalCase surface.                                    |
 | **Elements** 🧩  | `Documentation`, `Template`, `Policy`, `Format` and `Census` enter each Element through the same address grammar. |
-| **Mountain** ⛰️ | `Build` and `Run` resolve the profile, invoke the configuration-driven build and start the development server.    |
+| **Mountain** ⛰️  | `Build` and `Run` resolve the profile, invoke the configuration-driven build and start the development server.    |
 | **Factory** 🏭   | `Manifest` reads and validates a Factory expansion manifest, its record count and digest.                         |
-| **Store** 🗄️    | The table names live below every Element so an Element polls the same tables Maintain keeps the verbs for.        |
-| **Console** 🖥️  | `Console` and `Code` query and advance the Knowledge store live.                                                  |
+| **Store** 🗄️     | The table names live below every Element so an Element polls the same tables Maintain keeps the verbs for.        |
+| **Console** 🖥️   | `Console` and `Code` query and advance the Knowledge store live.                                                  |
 | **Composite** 🧱 | `Catalogue` and `Assembly` validate the catalogue addresses and the Element assembly declarations.                |
 | **Intake** 📥    | The typed construction exchange between an Element build and Maintain.                                            |
 

@@ -98,6 +98,7 @@ clap = { workspace = true }
 colored = { workspace = true }
 crossbeam-deque = { workspace = true }
 crossbeam-queue = { workspace = true }
+dunce = { workspace = true }
 git2 = { workspace = true }
 globset = { workspace = true }
 hex = { workspace = true }

@@ -13,9 +13,9 @@
 //!   value, and the Ed25519 verification happens in Tauri at install time.
 //!   `Script::Updater` requires `enabled: true` and a non-empty `pubkey`,
 //!   checks each `.sig` is a minisign signature box whose key id matches that
-//!   `pubkey` before signing artefacts and writing/publishing the manifest,
-//!   and `Build::Export` checks the manifest structure when `enabled` is true
-//!   with a pubkey.
+//!   `pubkey` before signing artefacts and writing/publishing the manifest, and
+//!   `Build::Export` checks the manifest structure when `enabled` is true with
+//!   a pubkey.
 //! - Does not supply a default: an absent field deserialises to `None`.
 
 use serde::Deserialize;

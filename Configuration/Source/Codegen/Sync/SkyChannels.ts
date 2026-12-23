@@ -4,7 +4,6 @@
 export type SkyChannelName = __NAMES__;
 
 export const SkyChannels: ReadonlyArray<{
-
 	Name: SkyChannelName;
 
 	EmittedFrom: ReadonlyArray<string>;

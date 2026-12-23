@@ -10,8 +10,8 @@
 //! ## Limits
 //!
 //! - Does not carry a passphrase: only the name of the environment variable
-//!   that holds it is declared; `Script::Sign` resolves it and refuses when
-//!   the variable is unset.
+//!   that holds it is declared; `Script::Sign` resolves it and refuses when the
+//!   variable is unset.
 //! - Does not supply a default key: an absent field deserialises to `None`.
 //!
 //! Because: the passphrase must come from the environment, so naming the

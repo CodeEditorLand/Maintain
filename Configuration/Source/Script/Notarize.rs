@@ -5,22 +5,22 @@
 //! - `Fn(<LandRoot>, <DryRun>) -> Type<()>`: on macOS, reads
 //!   `Configuration::Binary::Notarize::MacOS` from
 //!   `<LandRoot>/.vscode/land-config.json`, zips the `.app` in `bundle/macos`
-//!   with `ditto`, submits the zip with
-//!   `xcrun notarytool submit <zip> ... --wait --output-format json` with
-//!   either Apple-ID credentials (`--apple-id <id> --password <secret>
-//!   --team-id <team>`) or an App Store Connect API key (`--key <key_path>
-//!   --key-id <key_id> --issuer <issuer>`), refuses unless the JSON status is
-//!   `Accepted`, then staples with `xcrun stapler staple`, validates with
-//!   `xcrun stapler validate` and assesses with `spctl --assess`.
-//! - `MUST` refuse a host that is not macOS (mechanism: the
-//!   `cfg!(target_os = "macos")` guard in `Fn`).
+//!   with `ditto`, submits the zip with `xcrun notarytool submit <zip> ...
+//!   --wait --output-format json` with either Apple-ID credentials (`--apple-id
+//!   <id> --password <secret> --team-id <team>`) or an App Store Connect API
+//!   key (`--key <key_path> --key-id <key_id> --issuer <issuer>`), refuses
+//!   unless the JSON status is `Accepted`, then staples with `xcrun stapler
+//!   staple`, validates with `xcrun stapler validate` and assesses with `spctl
+//!   --assess`.
+//! - `MUST` refuse a host that is not macOS (mechanism: the `cfg!(target_os =
+//!   "macos")` guard in `Fn`).
 //! - `MUST` refuse an absent `binary.notarize.macos` block, a missing
 //!   `apple_id`, `team_id` or `password_env` when no API-key field is set, a
-//!   `password_env` whose environment variable is unset or empty, and a
-//!   missing `key_path`, `key_id` or `issuer` (or a `key_path` that does not
-//!   exist) when any API-key field is set (mechanism: `Enum::Refused` naming
-//!   the setting). The API-key flow uses `--key`, `--key-id` and `--issuer`
-//!   instead of the Apple-ID flags.
+//!   `password_env` whose environment variable is unset or empty, and a missing
+//!   `key_path`, `key_id` or `issuer` (or a `key_path` that does not exist)
+//!   when any API-key field is set (mechanism: `Enum::Refused` naming the
+//!   setting). The API-key flow uses `--key`, `--key-id` and `--issuer` instead
+//!   of the Apple-ID flags.
 //! - `MUST NOT` store the password: the configuration names the environment
 //!   variable and the value is read at run time (mechanism: the field is the
 //!   variable name and `Fn` reads it with `std::env::var`).
@@ -34,8 +34,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not sign: the bundle must already carry the signature
-//!   `Script::Sign` produced; notarization rejects an unsigned bundle.
+//! - Does not sign: the bundle must already carry the signature `Script::Sign`
+//!   produced; notarization rejects an unsigned bundle.
 //! - Does not wait for a submission that `notarytool` left pending: `--wait`
 //!   makes `notarytool` block, and a status other than `Accepted` refuses.
 //! - Does not read the notarization log automatically: the refusal names the
@@ -43,8 +43,8 @@
 //! - Does not load an absent or unparsable configuration: it refuses because
 //!   the notarization credentials are unknown.
 //! - Does not read the API key contents: `key_path` names the `.p8` file and
-//!   `notarytool` reads it; the path is resolved against the Mountain
-//!   directory when relative and refused when absent.
+//!   `notarytool` reads it; the path is resolved against the Mountain directory
+//!   when relative and refused when absent.
 //! - Does not mix the two authentication flows: when any of `key_path`,
 //!   `key_id` or `issuer` is set, all three are required and the Apple-ID
 //!   settings are ignored; the API key id and issuer are not secrets and are
@@ -114,7 +114,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	// The API-key flow uses all three fields together; the Apple-ID flow uses
 	// the Apple ID, team id and password variable. A partial API-key block is
 	// refused rather than silently falling back to Apple-ID authentication.
-	let (Credentials, Secrets): (Vec<String>, Vec<String>) = if ApiKey {
+	let (Credentials, Secrets):(Vec<String>, Vec<String>) = if ApiKey {
 		let KeyPath = KeyPath.ok_or_else(|| {
 			Enum::Refused(String::from(
 				"binary.notarize.macos.key_path is not set; API-key \
@@ -172,13 +172,15 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 			))
 		})?;
 
-		let PasswordEnvironmentVariable =
-			NonEmpty(&Settings.PasswordEnvironmentVariable).ok_or_else(|| {
-				Enum::Refused(String::from(
-					"binary.notarize.macos.password_env is not set; name the \
+		let PasswordEnvironmentVariable = NonEmpty(
+			&Settings.PasswordEnvironmentVariable,
+		)
+		.ok_or_else(|| {
+			Enum::Refused(String::from(
+				"binary.notarize.macos.password_env is not set; name the \
 					 environment variable that carries the Apple ID password",
-				))
-			})?;
+			))
+		})?;
 
 		let Password = std::env::var(PasswordEnvironmentVariable)
 			.ok()
@@ -212,10 +214,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		return Ok(());
 	}));
 
-	let Stem = App
-		.file_stem()
-		.and_then(|Each| Each.to_str())
-		.unwrap_or("App");
+	let Stem = App.file_stem().and_then(|Each| Each.to_str()).unwrap_or("App");
 
 	let Zip = Bundle.join(format!("{Stem}.zip"));
 
@@ -248,13 +247,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 	SubmitArgs.push("json".to_string());
 
-	let Submit = Run(
-		LandRoot,
-		"xcrun",
-		&SubmitArgs,
-		&Secrets,
-		DryRun,
-	)?;
+	let Submit = Run(LandRoot, "xcrun", &SubmitArgs, &Secrets, DryRun)?;
 
 	if !DryRun {
 		let Value:serde_json::Value =
@@ -265,16 +258,12 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 				))
 			})?;
 
-		let Status = Value
-			.get("status")
-			.and_then(|Each| Each.as_str())
-			.unwrap_or("");
+		let Status =
+			Value.get("status").and_then(|Each| Each.as_str()).unwrap_or("");
 
 		if Status != "Accepted" {
-			let Id = Value
-				.get("id")
-				.and_then(|Each| Each.as_str())
-				.unwrap_or("?");
+			let Id =
+				Value.get("id").and_then(|Each| Each.as_str()).unwrap_or("?");
 
 			let Message = Value
 				.get("message")
@@ -287,10 +276,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 			)));
 		}
 
-		let Id = Value
-			.get("id")
-			.and_then(|Each| Each.as_str())
-			.unwrap_or("?");
+		let Id = Value.get("id").and_then(|Each| Each.as_str()).unwrap_or("?");
 
 		println!("notarize\taccepted\t{Id}");
 	}
@@ -410,13 +396,7 @@ fn Run(
 
 	match DryRun {
 		true => {
-			Ok(Output {
-				Code:0,
-
-				Stdout:String::new(),
-
-				Stderr:String::new(),
-			})
+			Ok(Output { Code:0, Stdout:String::new(), Stderr:String::new() })
 		},
 
 		false => {
@@ -439,10 +419,7 @@ fn Run(
 
 /// The trimmed value when the optional string is present and non-empty.
 fn NonEmpty(Value:&Option<String>) -> Option<&str> {
-	Value
-		.as_deref()
-		.map(|Each| Each.trim())
-		.filter(|Each| !Each.is_empty())
+	Value.as_deref().map(|Each| Each.trim()).filter(|Each| !Each.is_empty())
 }
 
 /// One environment setting, or the shell's default.

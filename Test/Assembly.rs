@@ -34,4 +34,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+use LibraryMaintain as Maintain;
+
 Compositional::Element_Assembly_Test!(Maintain, "Maintain");

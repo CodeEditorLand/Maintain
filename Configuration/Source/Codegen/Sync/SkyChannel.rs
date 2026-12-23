@@ -15,9 +15,9 @@
 //!   `SendNotification::Fn`/`RelayToSky::Fn` channel arguments, reads an
 //!   `Emit*` helper's argument-1 channel (`EmitSky(handle, channel, payload)`)
 //!   when argument 0 does not resolve, and resolves a `LogSkyEmit` channel
-//!   bound by destructuring a tuple-returning helper in the same module
-//!   (`let (Channel, Payload) = AlreadyOpenEvent(uri)`); `Join` lists each
-//!   emitting file once per channel.
+//!   bound by destructuring a tuple-returning helper in the same module (`let
+//!   (Channel, Payload) = AlreadyOpenEvent(uri)`); `Join` lists each emitting
+//!   file once per channel.
 //! - `Warn(Found:&[Channel::Struct])`: print every channel with an emitter and
 //!   no listener, or a listener and no emitter, without dropping it.
 //! - `MUST` every channel name come from parsed syntax or the event table,

@@ -7,18 +7,17 @@
 //!   `<LandRoot>/.vscode/land-config.json` when the file loads.
 //! - macOS: checks `Entitlements.plist`, finds the `.app` in `bundle/macos`,
 //!   copies the optional Air binary, strips extended attributes, re-signs with
-//!   `codesign` and verifies the produced signature with
-//!   `codesign --verify --deep --strict --verbose=2`; a failed verification
-//!   refuses. `identity` selects the signing identity (default `-`),
-//!   `entitlements` overrides the entitlements path (relative paths resolve
-//!   below the Mountain directory), `hardened_runtime: true` adds
-//!   `--options runtime` to `codesign` and `gatekeeper_assess: true` runs
-//!   `spctl --assess` after signing. When `CopyToDesktop` is set it then copies
-//!   the bundle to `~/Desktop`.
+//!   `codesign` and verifies the produced signature with `codesign --verify
+//!   --deep --strict --verbose=2`; a failed verification refuses. `identity`
+//!   selects the signing identity (default `-`), `entitlements` overrides the
+//!   entitlements path (relative paths resolve below the Mountain directory),
+//!   `hardened_runtime: true` adds `--options runtime` to `codesign` and
+//!   `gatekeeper_assess: true` runs `spctl --assess` after signing. When
+//!   `CopyToDesktop` is set it then copies the bundle to `~/Desktop`.
 //! - Windows: signs every `.exe`/`.msi` installer in `bundle/nsis` and
 //!   `bundle/msi` with `signtool sign /fd SHA256`, selecting the signing
-//!   certificate from the file named by `binary.sign.windows.certificate`
-//!   (`/f <certificate>`) or from the Windows certificate store by the SHA-1
+//!   certificate from the file named by `binary.sign.windows.certificate` (`/f
+//!   <certificate>`) or from the Windows certificate store by the SHA-1
 //!   `binary.sign.windows.thumbprint` (`/sha1 <thumbprint>`); when both are set
 //!   both flags are passed, adds `/tr <timestamp_server> /td SHA256` when a
 //!   timestamp server is configured, adds `/p <password>` from
@@ -26,16 +25,15 @@
 //!   and the variable is set, then verifies each installer with `signtool
 //!   verify /pa`.
 //! - Linux: detach-signs every `.deb`/`.rpm`/`.AppImage` in `bundle/deb`,
-//!   `bundle/rpm` and `bundle/appimage` with
-//!   `gpg --batch --yes --armor --detach-sign --local-user <gpg_key>` into
-//!   `<package>.asc`, adds `--pinentry-mode loopback --passphrase <secret>`
-//!   when `gpg_passphrase_env` names a set variable, then verifies each
-//!   signature with `gpg --verify`.
+//!   `bundle/rpm` and `bundle/appimage` with `gpg --batch --yes --armor
+//!   --detach-sign --local-user <gpg_key>` into `<package>.asc`, adds
+//!   `--pinentry-mode loopback --passphrase <secret>` when `gpg_passphrase_env`
+//!   names a set variable, then verifies each signature with `gpg --verify`.
 //! - `MUST` refuse a host without a signing flow (mechanism: the `match` on
 //!   `std::env::consts::OS` returns `Enum::Refused`).
 //! - `MUST` refuse a Windows host without either
-//!   `binary.sign.windows.certificate` or `binary.sign.windows.thumbprint` and a
-//!   Linux host without `binary.sign.linux.gpg_key` (mechanism:
+//!   `binary.sign.windows.certificate` or `binary.sign.windows.thumbprint` and
+//!   a Linux host without `binary.sign.linux.gpg_key` (mechanism:
 //!   `Enum::Refused`).
 //! - `MUST` refuse a configured `timestamp_server` outside a non-empty
 //!   `tsa_can_only_access_urls` list and a configured `gpg_passphrase_env`
@@ -103,7 +101,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 	// The Land configuration's `binary.sign` blocks are read when the file is
 	// present; an absent or unparsable file keeps the legacy built-in defaults
-	// on macOS and is refused on Windows and Linux because no material is known.
+	// on macOS and is refused on Windows and Linux because no material is
+	// known.
 	let Config = crate::Configuration::Load::Fn(
 		&LandRoot.join(".vscode").join("land-config.json"),
 	)
@@ -166,13 +165,11 @@ fn MacOS(
 		.filter(|Each| !Each.trim().is_empty())
 		.unwrap_or("-");
 
-	let HardenedRuntime = SignSettings
-		.and_then(|Each| Each.HardenedRuntime)
-		.unwrap_or(false);
+	let HardenedRuntime =
+		SignSettings.and_then(|Each| Each.HardenedRuntime).unwrap_or(false);
 
-	let GatekeeperAssess = SignSettings
-		.and_then(|Each| Each.GatekeeperAssess)
-		.unwrap_or(false);
+	let GatekeeperAssess =
+		SignSettings.and_then(|Each| Each.GatekeeperAssess).unwrap_or(false);
 
 	M!(Guard(
 		Entitlements.is_file(),
@@ -342,11 +339,8 @@ fn Windows(
 	for Installer in &Installers {
 		println!("sign\tsigntool\t{}", Installer.display());
 
-		let mut Arguments:Vec<String> = vec![
-			"sign".to_string(),
-			"/fd".to_string(),
-			"SHA256".to_string(),
-		];
+		let mut Arguments:Vec<String> =
+			vec!["sign".to_string(), "/fd".to_string(), "SHA256".to_string()];
 
 		if let Some(Certificate) = &Certificate {
 			Arguments.push("/f".to_string());
@@ -431,9 +425,8 @@ fn Linux(
 		.filter(|Each| !Each.trim().is_empty())
 	{
 		Some(Name) => {
-			let Value = std::env::var(Name)
-				.ok()
-				.filter(|Each| !Each.is_empty());
+			let Value =
+				std::env::var(Name).ok().filter(|Each| !Each.is_empty());
 
 			Some(Value.ok_or_else(|| {
 				Enum::Refused(format!(
@@ -449,11 +442,7 @@ fn Linux(
 	let Bundle = Mountain.join("Target").join(Level).join("bundle");
 
 	let Packages = Find_Files(
-		&[
-			Bundle.join("deb"),
-			Bundle.join("rpm"),
-			Bundle.join("appimage"),
-		],
+		&[Bundle.join("deb"), Bundle.join("rpm"), Bundle.join("appimage")],
 		&["deb", "rpm", "appimage"],
 	)?;
 
@@ -553,8 +542,7 @@ fn Desktop(
 
 	Strip(LandRoot, &At, DryRun)?;
 
-	match Sign(LandRoot, Entitlements, &At, Identity, HardenedRuntime, DryRun)
-	{
+	match Sign(LandRoot, Entitlements, &At, Identity, HardenedRuntime, DryRun) {
 		Ok(()) => {},
 
 		Err(_) => {
@@ -606,12 +594,7 @@ fn Sign(
 
 	Arguments.push(App.display().to_string());
 
-	Run(
-		LandRoot,
-		"codesign",
-		&Arguments,
-		DryRun,
-	)
+	Run(LandRoot, "codesign", &Arguments, DryRun)
 }
 
 /// The `spctl --assess` step a configured `gatekeeper_assess: true` asks for.
@@ -690,7 +673,9 @@ fn Find_Files(
 		let Entries = match fs::read_dir(Directory) {
 			Ok(Entries) => Entries,
 
-			Err(Cause) if Cause.kind() == std::io::ErrorKind::NotFound => continue,
+			Err(Cause) if Cause.kind() == std::io::ErrorKind::NotFound => {
+				continue;
+			},
 
 			Err(Cause) => return Err(Enum::IO(Cause)),
 		};

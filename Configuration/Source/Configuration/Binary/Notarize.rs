@@ -28,8 +28,8 @@ pub mod MacOS {
 	//! ## Contract
 	//!
 	//! - `Struct`: the Apple ID, the environment variable carrying its
-	//!   password, and the team identifier for Apple-ID authentication, plus the
-	//!   App Store Connect API key path, key id and issuer for API-key
+	//!   password, and the team identifier for Apple-ID authentication, plus
+	//!   the App Store Connect API key path, key id and issuer for API-key
 	//!   authentication, each optional.
 	//! - `MUST` pin the serde keys `apple_id`, `password_env`, `team_id`,
 	//!   `key_path`, `key_id` and `issuer` (mechanism: `#[serde(rename)]`).

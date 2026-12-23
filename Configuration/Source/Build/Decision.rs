@@ -11,8 +11,8 @@
 //!   resolve to `mode=bundled`; debug profiles without a bundled Route resolve
 //!   to `mode=modules`. A Tauri route resolves to `variant=electron`, a browser
 //!   route to `variant=browser`, sessions profiles to `variant=sessions`, and
-//!   workbench profiles to `variant=workbench`; the entry is always the
-//!   logical `workbench`.
+//!   workbench profiles to `variant=workbench`; the entry is always the logical
+//!   `workbench`.
 //! - `MUST` accept `LandBundleMode` (`bundled` or `modules`) and
 //!   `LandBundleVariant` (`electron`, `browser`, `workbench` or `sessions`) as
 //!   explicit overrides and refuse any other value (mechanism: `Normalize_*`).
@@ -95,14 +95,11 @@ pub fn Resolve(
 
 	Environment:&HashMap<String, String>,
 ) -> Type<Struct> {
-
 	let Lower = Profile.to_ascii_lowercase();
 
-	let Row_Preset =
-		Row.map(|Each| Each.Preset.clone()).unwrap_or_default();
+	let Row_Preset = Row.map(|Each| Each.Preset.clone()).unwrap_or_default();
 
-	let Row_Variant =
-		Row.map(|Each| Each.Variant.clone()).unwrap_or_default();
+	let Row_Variant = Row.map(|Each| Each.Variant.clone()).unwrap_or_default();
 
 	let Row_LandRoute =
 		Row.map(|Each| Each.LandRoute.clone()).unwrap_or_default();
@@ -115,10 +112,7 @@ pub fn Resolve(
 		false => Row_Preset.clone(),
 	};
 
-	let NodeEnv = Environment
-		.get("NODE_ENV")
-		.map(String::as_str)
-		.unwrap_or("");
+	let NodeEnv = Environment.get("NODE_ENV").map(String::as_str).unwrap_or("");
 
 	let Production =
 		Lower.starts_with("production") || Lower.starts_with("release");
@@ -138,23 +132,21 @@ pub fn Resolve(
 		|| Row_Preset == "Electron"
 		|| Lower.contains("electron");
 
-	let Tauri_Route = matches!(
-		Row_Preset.as_str(),
-		"Bundled"
-			| "Embedded"
-			| "IPC"
-			| "Minimal"
-			| "Remote"
-			| "Server"
-			| "Sidecar"
-			| "Sky"
-			| "Static"
-			| "Worker"
-			| "Grove"
-	) || matches!(
-		Row_Variant.as_str(),
-		"Mountain" | "Bundled/Workbench"
-	);
+	let Tauri_Route =
+		matches!(
+			Row_Preset.as_str(),
+			"Bundled"
+				| "Embedded"
+				| "IPC"
+				| "Minimal"
+				| "Remote"
+				| "Server"
+				| "Sidecar"
+				| "Sky"
+				| "Static"
+				| "Worker"
+				| "Grove"
+		) || matches!(Row_Variant.as_str(), "Mountain" | "Bundled/Workbench");
 
 	let Default_Mode = match Production
 		|| Lower.contains("bundled")
@@ -258,41 +250,29 @@ pub fn Resolve(
 
 /// The `LandBundle*` environment pairs for a resolved plan row.
 pub fn Env_Pairs(Plan:&Struct) -> Vec<(&'static str, String)> {
-
 	vec![
 		("LandBundleMode", Plan.Mode.clone()),
-
 		("LandBundleVariant", Plan.Variant.clone()),
-
 		("LandBundleEntry", Plan.Entry.clone()),
-
 		("LandBundleBase", Plan.Base.clone()),
-
 		("LandBundleBuildId", Plan.BuildId.clone()),
-
 		("LandBundleProfile", Plan.Profile.clone()),
-
 		("LandBundleRoute", Plan.Route.clone()),
-
 		(
 			"LandBundleRelease",
-
 			match Plan.Release {
 				true => "true".to_string(),
 
 				false => "false".to_string(),
 			},
 		),
-
 		("LandBundleShims", Plan.Shims.join(" ")),
-
 		("LandBundleOverlays", Plan.Overlays.join(" ")),
 	]
 }
 
 /// One-line plan summary for build output.
 pub fn Summary(Plan:&Struct) -> String {
-
 	format!(
 		"profile={} route={} mode={} variant={} entry={} base={} buildId={} release={}",
 		Plan.Profile,
@@ -308,21 +288,21 @@ pub fn Summary(Plan:&Struct) -> String {
 
 /// Validate and normalise an explicit `LandBundleMode` override.
 fn Normalize_Mode(Value:&str) -> Type<String> {
-
 	match Value.to_ascii_lowercase().as_str() {
 		"bundled" => Ok(String::from("bundled")),
 
 		"modules" => Ok(String::from("modules")),
 
-		Other => Err(Enum::Refused(format!(
-			"LandBundleMode `{Other}` is not `bundled` or `modules`"
-		))),
+		Other => {
+			Err(Enum::Refused(format!(
+				"LandBundleMode `{Other}` is not `bundled` or `modules`"
+			)))
+		},
 	}
 }
 
 /// Validate and normalise an explicit `LandBundleVariant` override.
 fn Normalize_Variant(Value:&str) -> Type<String> {
-
 	match Value.to_ascii_lowercase().as_str() {
 		"electron" => Ok(String::from("electron")),
 
@@ -332,16 +312,17 @@ fn Normalize_Variant(Value:&str) -> Type<String> {
 
 		"sessions" => Ok(String::from("sessions")),
 
-		Other => Err(Enum::Refused(format!(
-			"LandBundleVariant `{Other}` is not `electron`, `browser`, \
+		Other => {
+			Err(Enum::Refused(format!(
+				"LandBundleVariant `{Other}` is not `electron`, `browser`, \
 			 `workbench` or `sessions`"
-		))),
+			)))
+		},
 	}
 }
 
 /// The Rest shims and Sky overlays for one variant, in application order.
 fn Variant_Plan(Variant:&str) -> (Vec<String>, Vec<String>) {
-
 	let Shims:&[&str] = match Variant {
 		"electron" => &["rest-payload", "electron-ipc"],
 
@@ -349,22 +330,23 @@ fn Variant_Plan(Variant:&str) -> (Vec<String>, Vec<String>) {
 	};
 
 	let Overlays:&[&str] = match Variant {
-		"electron" => &[
-			"nls",
-			"telemetry",
-			"phase-advance",
-			"wind-preload",
-			"electron-bootstrap",
-			"skybridge",
-			"workers",
-		],
+		"electron" => {
+			&[
+				"nls",
+				"telemetry",
+				"phase-advance",
+				"wind-preload",
+				"electron-bootstrap",
+				"skybridge",
+				"workers",
+			]
+		},
 
 		_ => &["nls", "telemetry", "workers"],
 	};
 
 	(
 		Shims.iter().map(|Each| (*Each).to_string()).collect(),
-
 		Overlays.iter().map(|Each| (*Each).to_string()).collect(),
 	)
 }

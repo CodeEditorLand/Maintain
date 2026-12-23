@@ -3,7 +3,6 @@
 export type DefineKind = "Dev" | "Build" | "Env";
 
 export const DefineTable: ReadonlyArray<{
-
 	Define: string;
 
 	Env: string;
@@ -17,7 +16,6 @@ export const DefineTable: ReadonlyArray<{
 export function ResolveDefines(
 	Env: Readonly<Record<string, string | undefined>>,
 ): Record<string, string> {
-
 	const Raw = Env["__LAND_DEFINES__"];
 
 	if (typeof Raw === "string" && Raw.length > 0) {

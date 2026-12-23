@@ -7,11 +7,11 @@
 //!   combined path characters stay under `Budget`.
 //! - `MUST` pass `--ignore-path .prettierignore` on every call (mechanism:
 //!   fixed leading arguments in `Args`).
-//! - `MUST` keep each call's command line under `Budget` characters
-//!   (mechanism: `Chunk` packs paths until the next would exceed `Budget`).
-//!   On Windows `prettier` resolves to a `.CMD` shim, so the line goes through
-//!   `cmd.exe`, whose limit is 8,191 characters - far below the 32,767 of
-//!   `CreateProcess` that a fixed file count would assume.
+//! - `MUST` keep each call's command line under `Budget` characters (mechanism:
+//!   `Chunk` packs paths until the next would exceed `Budget`). On Windows
+//!   `prettier` resolves to a `.CMD` shim, so the line goes through `cmd.exe`,
+//!   whose limit is 8,191 characters - far below the 32,767 of `CreateProcess`
+//!   that a fixed file count would assume.
 //! - `MUST NOT` abort on a non-zero exit code: stderr is printed and the next
 //!   batch still runs (mechanism: `match Done.Code` with an empty `0` arm and a
 //!   printing `_` arm).
@@ -47,7 +47,9 @@ const Budget:usize = 7000;
 /// Split `Paths` into calls whose quoted path arguments fit `Budget`.
 fn Chunk(Paths:&[PathBuf]) -> Vec<Vec<PathBuf>> {
 	let mut Calls:Vec<Vec<PathBuf>> = Vec::new();
+
 	let mut Current:Vec<PathBuf> = Vec::new();
+
 	let mut Used:usize = 0;
 
 	for At in Paths.iter() {

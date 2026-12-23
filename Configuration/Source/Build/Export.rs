@@ -21,8 +21,8 @@
 //!   `Run` returns `Err`).
 //! - Refuses an absent bundle or server tree on `package` (mechanism:
 //!   `M!(Guard(...))` returns `Err`).
-//! - Refuses a `package` artefact that is not a non-empty directory
-//!   (mechanism: `metadata`/`read_dir` before the digest).
+//! - Refuses a `package` artefact that is not a non-empty directory (mechanism:
+//!   `metadata`/`read_dir` before the digest).
 //! - Verifies the pre-existing distribution artefacts a configured
 //!   `Configuration::Binary::{Sign,Notarize,Updater}` asks for on `package` and
 //!   `verify`: the platform signature (`codesign --verify`, `signtool verify`
@@ -50,8 +50,8 @@
 //! - Does not own the plan, pure transitions or receipts; `Store::Procedure`
 //!   owns them.
 //! - Does not sign, notarize or publish an update: signing is `Script::Sign`,
-//!   notarization is `Script::Notarize` and the updater manifest/signatures
-//!   are `Script::Updater`; this hook only verifies what those scripts (or the
+//!   notarization is `Script::Notarize` and the updater manifest/signatures are
+//!   `Script::Updater`; this hook only verifies what those scripts (or the
 //!   release pipeline) already produced.
 //! - Verifies only the host's own platform: a macOS signature or ticket is
 //!   verified with `codesign`/`xcrun` on macOS, a Windows installer with
@@ -350,10 +350,7 @@ fn Package(Context:&Context) -> Result<Outcome, String> {
 	})?;
 
 	if !Metadata.is_dir() {
-		return Err(format!(
-			"bundle is not a directory: {}",
-			Path.display()
-		));
+		return Err(format!("bundle is not a directory: {}", Path.display()));
 	}
 
 	let Entries = std::fs::read_dir(&Path).map_err(|Cause| {
@@ -379,9 +376,7 @@ fn Package(Context:&Context) -> Result<Outcome, String> {
 
 /// Whether an optional string carries a value after trimming whitespace.
 fn NonEmpty(Value:&Option<String>) -> bool {
-	Value
-		.as_deref()
-		.is_some_and(|Each| !Each.trim().is_empty())
+	Value.as_deref().is_some_and(|Each| !Each.trim().is_empty())
 }
 
 /// Whether the configuration asks for any distribution behaviour.
@@ -391,19 +386,11 @@ fn Distribution_Configured(Context:&Context) -> bool {
 	};
 
 	let Sign = Binary.Sign.as_ref().is_some_and(|Each| {
-		Each.MacOS
-			.as_ref()
-			.is_some_and(|Each| NonEmpty(&Each.Identity))
-			|| Each
-				.Windows
-				.as_ref()
-				.is_some_and(|Each| {
-					NonEmpty(&Each.Certificate) || NonEmpty(&Each.Thumbprint)
-				})
-			|| Each
-				.Linux
-				.as_ref()
-				.is_some_and(|Each| NonEmpty(&Each.GPGKey))
+		Each.MacOS.as_ref().is_some_and(|Each| NonEmpty(&Each.Identity))
+			|| Each.Windows.as_ref().is_some_and(|Each| {
+				NonEmpty(&Each.Certificate) || NonEmpty(&Each.Thumbprint)
+			})
+			|| Each.Linux.as_ref().is_some_and(|Each| NonEmpty(&Each.GPGKey))
 	});
 
 	let Notarize = Binary
@@ -418,10 +405,9 @@ fn Distribution_Configured(Context:&Context) -> bool {
 				|| NonEmpty(&Each.Issuer)
 		});
 
-	let Updater = Binary
-		.Updater
-		.as_ref()
-		.is_some_and(|Each| Each.Enabled == Some(true) && NonEmpty(&Each.Pubkey));
+	let Updater = Binary.Updater.as_ref().is_some_and(|Each| {
+		Each.Enabled == Some(true) && NonEmpty(&Each.Pubkey)
+	});
 
 	Sign || Notarize || Updater
 }
@@ -519,13 +505,11 @@ fn Find_Files(Path:&std::path::Path, Extensions:&[&str]) -> Vec<PathBuf> {
 	let mut Files:Vec<PathBuf> = Vec::new();
 
 	let Matches = |At:&std::path::Path| {
-		At.extension()
-			.and_then(|Each| Each.to_str())
-			.is_some_and(|Each| {
-				Extensions
-					.iter()
-					.any(|Extension| Extension.eq_ignore_ascii_case(Each))
-			})
+		At.extension().and_then(|Each| Each.to_str()).is_some_and(|Each| {
+			Extensions
+				.iter()
+				.any(|Extension| Extension.eq_ignore_ascii_case(Each))
+		})
 	};
 
 	if Path.is_file() {
@@ -551,12 +535,17 @@ fn Find_Files(Path:&std::path::Path, Extensions:&[&str]) -> Vec<PathBuf> {
 /// setting that asked for the check.
 fn Verify_Command(
 	Context:&Context,
+
 	Setting:&str,
+
 	Program:&str,
+
 	Args:&[&str],
 ) -> Result<(), String> {
 	let Done = crate::Runtime::Command::Run::Fn(Program, Args, &Context.Root)
-		.map_err(|Cause| format!("{Setting} but {Program} could not run: {Cause}"))?;
+		.map_err(|Cause| {
+		format!("{Setting} but {Program} could not run: {Cause}")
+	})?;
 
 	if Done.Code != 0 {
 		return Err(format!(
@@ -576,9 +565,7 @@ fn Updater_Manifest(Context:&Context) -> Option<PathBuf> {
 	let Level = Tier(Context);
 
 	let Candidates = [
-		Context
-			.Root
-			.join(format!("Element/Mountain/Target/{Level}/bundle")),
+		Context.Root.join(format!("Element/Mountain/Target/{Level}/bundle")),
 		Context.Root.join(format!("Target/{Level}/bundle")),
 	];
 
@@ -603,6 +590,7 @@ fn Updater_Manifest(Context:&Context) -> Option<PathBuf> {
 /// and updater pubkey) are treated as "not configured".
 fn Verify_Distribution(
 	Context:&Context,
+
 	Path:&std::path::Path,
 ) -> Result<(), String> {
 	let Some(Binary) = &Context.Config.Binary else {
@@ -799,8 +787,8 @@ fn Verify_Distribution(
 				)
 			})?;
 
-			let Value:serde_json::Value = serde_json::from_str(&Text)
-				.map_err(|Cause| {
+			let Value:serde_json::Value =
+				serde_json::from_str(&Text).map_err(|Cause| {
 					format!(
 						"binary.updater manifest is not valid JSON at {}: {Cause}",
 						Manifest.display()

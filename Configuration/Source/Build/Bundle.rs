@@ -9,8 +9,7 @@
 //!   request, runs `Rest WorkbenchBundle --Request <path> --Out
 //!   Element/Rest/Target/Bundle/<buildId>/<variant>`, validates the emitted
 //!   manifest's schema, base, files, sha256 hashes, entry and runtime root,
-//!   inserts
-//!   `LAND_REST_BUNDLE_MANIFEST`, `LAND_REST_BUNDLE_DIR`,
+//!   inserts `LAND_REST_BUNDLE_MANIFEST`, `LAND_REST_BUNDLE_DIR`,
 //!   `LAND_REST_BUNDLE_VARIANT`, `LAND_REST_BUNDLE_BASE`,
 //!   `LAND_REST_BUNDLE_BUILD_ID` and the cache/manifest digests into
 //!   `Environment`, and returns the handoff.
@@ -18,8 +17,8 @@
 //!   non-zero Rest exit, an unknown manifest schema, a missing or mismatched
 //!   file/hash, and a missing or unlisted entry (mechanism: `Result` and the
 //!   validation helpers).
-//! - `MUST` require, in bundled mode, a manifest `base` equal to the plan
-//!   base and a safe `runtime.vscodeFileRoot` under that base (mechanism:
+//! - `MUST` require, in bundled mode, a manifest `base` equal to the plan base
+//!   and a safe `runtime.vscodeFileRoot` under that base (mechanism:
 //!   `Validate_Manifest` and `Safe_Url_Path`).
 //! - `MUST` pass the same request and output paths to Rest that the request
 //!   names (mechanism: `Request_Path`, `Out_Dir`).
@@ -169,7 +168,6 @@ pub fn Ensure(
 
 	Release:bool,
 ) -> Type<Handoff> {
-
 	if Plan.Mode != "bundled" {
 		return Err(Enum::Refused(format!(
 			"Bundle::Ensure requires mode=bundled; profile {} resolved mode={}",
@@ -180,10 +178,8 @@ pub fn Ensure(
 	let Request_Rel =
 		format!("Element/Rest/Target/Bundle/request-{}.json", Plan.BuildId);
 
-	let Out_Rel = format!(
-		"Element/Rest/Target/Bundle/{}/{}",
-		Plan.BuildId, Plan.Variant
-	);
+	let Out_Rel =
+		format!("Element/Rest/Target/Bundle/{}/{}", Plan.BuildId, Plan.Variant);
 
 	let Request_Path = LandRoot.join(&Request_Rel);
 
@@ -225,11 +221,9 @@ pub fn Ensure(
 
 	Request.Cache_Key = Cache_Key(&Request);
 
-	let Text = serde_json::to_string_pretty(&Request)
-		.map_err(|Cause| {
-			Enum::Refused(format!("bundle request serialise: {Cause}"))
-		})?
-		+ "\n";
+	let Text = serde_json::to_string_pretty(&Request).map_err(|Cause| {
+		Enum::Refused(format!("bundle request serialise: {Cause}"))
+	})? + "\n";
 
 	Hosted::File::WriteChanged::Fn(&Request_Path, &Text).map_err(|Cause| {
 		Enum::Refused(format!(
@@ -257,12 +251,13 @@ pub fn Ensure(
 		Out_Rel.as_str(),
 	];
 
-	let Code = crate::Runtime::Command::Stream::Fn(
-		&Program, &Args, LandRoot, &Pairs,
-	)
-	.map_err(|Cause| {
-		Enum::Refused(format!("Rest WorkbenchBundle could not run: {Cause}"))
-	})?;
+	let Code =
+		crate::Runtime::Command::Stream::Fn(&Program, &Args, LandRoot, &Pairs)
+			.map_err(|Cause| {
+				Enum::Refused(format!(
+					"Rest WorkbenchBundle could not run: {Cause}"
+				))
+			})?;
 
 	if Code != 0 {
 		return Err(Enum::Refused(format!(
@@ -273,8 +268,7 @@ pub fn Ensure(
 
 	let Manifest_Path = Out_Dir.join("manifest.json");
 
-	let Manifest_Digest =
-		Validate_Manifest(&Out_Dir, &Manifest_Path, Plan)?;
+	let Manifest_Digest = Validate_Manifest(&Out_Dir, &Manifest_Path, Plan)?;
 
 	let Manifest_Text = Manifest_Path.to_string_lossy().into_owned();
 
@@ -282,42 +276,29 @@ pub fn Ensure(
 
 	let Request_Text = Request_Path.to_string_lossy().into_owned();
 
-	Environment.insert(
-		String::from("LAND_REST_BUNDLE_MANIFEST"),
-		Manifest_Text,
-	);
+	Environment
+		.insert(String::from("LAND_REST_BUNDLE_MANIFEST"), Manifest_Text);
 
 	Environment.insert(String::from("LAND_REST_BUNDLE_DIR"), Dir_Text);
 
-	Environment.insert(
-		String::from("LAND_REST_BUNDLE_VARIANT"),
-		Plan.Variant.clone(),
-	);
+	Environment
+		.insert(String::from("LAND_REST_BUNDLE_VARIANT"), Plan.Variant.clone());
 
-	Environment.insert(
-		String::from("LAND_REST_BUNDLE_BASE"),
-		Plan.Base.clone(),
-	);
+	Environment
+		.insert(String::from("LAND_REST_BUNDLE_BASE"), Plan.Base.clone());
 
 	Environment.insert(
 		String::from("LAND_REST_BUNDLE_BUILD_ID"),
 		Plan.BuildId.clone(),
 	);
 
-	Environment.insert(
-		String::from("LAND_REST_BUNDLE_REQUEST"),
-		Request_Text,
-	);
+	Environment.insert(String::from("LAND_REST_BUNDLE_REQUEST"), Request_Text);
 
-	Environment.insert(
-		String::from("LAND_REST_BUNDLE_MODE"),
-		Plan.Mode.clone(),
-	);
+	Environment
+		.insert(String::from("LAND_REST_BUNDLE_MODE"), Plan.Mode.clone());
 
-	Environment.insert(
-		String::from("LandBundleCacheKey"),
-		Request.Cache_Key.clone(),
-	);
+	Environment
+		.insert(String::from("LandBundleCacheKey"), Request.Cache_Key.clone());
 
 	Environment.insert(
 		String::from("LandBundleManifestDigest"),
@@ -347,7 +328,6 @@ pub fn Ensure(
 
 /// Digest the compiled Rest inputs: `out`, extensions, product and manifest.
 fn Source_Digest(LandRoot:&Path) -> Type<String> {
-
 	let Rest = LandRoot.join("Element/Rest/Target/Microsoft/VSCode");
 
 	let Out = Rest.join("out");
@@ -360,8 +340,8 @@ fn Source_Digest(LandRoot:&Path) -> Type<String> {
 		)));
 	}
 
-	let mut Parts:Vec<String> = vec![Store::Publish::Digest(&Out)
-		.map_err(|Cause| {
+	let mut Parts:Vec<String> =
+		vec![Store::Publish::Digest(&Out).map_err(|Cause| {
 			Enum::Refused(format!("Rest out digest: {Cause}"))
 		})?];
 
@@ -390,7 +370,6 @@ fn Source_Digest(LandRoot:&Path) -> Type<String> {
 
 /// Digest the request fields plus `sourceDigest`.
 fn Cache_Key(Request:&Request) -> String {
-
 	let mut Parts:Vec<String> = vec![
 		Request.Schema.clone(),
 		Request.Build_Id.clone(),
@@ -425,7 +404,6 @@ fn Validate_Manifest(
 
 	Plan:&Decision::Struct,
 ) -> Type<String> {
-
 	let Text = std::fs::read_to_string(Manifest_Path).map_err(|Cause| {
 		Enum::Refused(format!(
 			"bundle manifest {}: {Cause}",
@@ -441,10 +419,8 @@ fn Validate_Manifest(
 			))
 		})?;
 
-	let Schema = Value
-		.get("schema")
-		.and_then(serde_json::Value::as_str)
-		.unwrap_or("");
+	let Schema =
+		Value.get("schema").and_then(serde_json::Value::as_str).unwrap_or("");
 
 	if Schema != MANIFEST_SCHEMA {
 		return Err(Enum::Refused(format!(
@@ -457,8 +433,7 @@ fn Validate_Manifest(
 		("variant", Plan.Variant.as_str()),
 		("mode", Plan.Mode.as_str()),
 	] {
-		if let Some(Found) =
-			Value.get(Key).and_then(serde_json::Value::as_str)
+		if let Some(Found) = Value.get(Key).and_then(serde_json::Value::as_str)
 		{
 			if Found != Expected {
 				return Err(Enum::Refused(format!(
@@ -596,10 +571,7 @@ fn Validate_Manifest(
 		let Root = if RootRaw.starts_with('/') {
 			RootRaw.to_string()
 		} else {
-			format!(
-				"{Base}{}",
-				RootRaw.strip_prefix("./").unwrap_or(RootRaw)
-			)
+			format!("{Base}{}", RootRaw.strip_prefix("./").unwrap_or(RootRaw))
 		};
 
 		if !Safe_Url_Path(&Root) {
@@ -622,7 +594,6 @@ fn Validate_Manifest(
 
 /// Whether `Relative` is a safe path below the bundle directory.
 fn Safe_Relative(Relative:&str) -> bool {
-
 	if Relative.is_empty()
 		|| Relative.starts_with('/')
 		|| Relative.starts_with('\\')
@@ -636,8 +607,7 @@ fn Safe_Relative(Relative:&str) -> bool {
 		return false;
 	}
 
-	Path.components()
-		.all(|Each| matches!(Each, Component::Normal(_)))
+	Path.components().all(|Each| matches!(Each, Component::Normal(_)))
 }
 
 /// Whether `Value` is a safe absolute URL path with no `.`/`..` segments.
@@ -649,7 +619,5 @@ fn Safe_Url_Path(Value:&str) -> bool {
 	Value.bytes().all(|Each| {
 		Each.is_ascii_alphanumeric()
 			|| matches!(Each, b'.' | b'_' | b'~' | b'-' | b'/')
-	}) && Value
-		.split('/')
-		.all(|Segment| Segment != "." && Segment != "..")
+	}) && Value.split('/').all(|Segment| Segment != "." && Segment != "..")
 }

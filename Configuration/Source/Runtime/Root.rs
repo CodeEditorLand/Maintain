@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn() -> Type<PathBuf>`: starts at `MAINTAIN_ROOT`, or the working
-//!   directory when that is unset, canonicalizes it, and walks up to the first
-//!   directory that holds `Marker`.
+//!   directory when that is unset, canonicalizes it without a Windows verbatim
+//!   prefix (`\\?\`), and walks up to the first directory that holds `Marker`.
 //! - `MUST` return the first directory holding `Marker`, never its parent.
 //! - `MUST NOT` read `CARGO_MANIFEST_DIR`: the answer depends on where the
 //!   binary is started, not on this crate's depth in the tree.
@@ -54,7 +54,7 @@ pub fn Fn() -> Type<PathBuf> {
 			Enum::Refused("no starting directory is known".to_string())
 		})?;
 
-	let mut Candidate = Start.canonicalize().map_err(Enum::IO)?;
+	let mut Candidate = dunce::canonicalize(&Start).map_err(Enum::IO)?;
 
 	loop {
 		if Candidate.join(Marker).is_file() {

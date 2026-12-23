@@ -8,18 +8,19 @@
 //!   a certificate in the Windows certificate store (`signtool /sha1`). One of
 //!   the two is required by `Script::Sign`.
 //! - `MUST` pin the serde keys to the shipped spellings `certificate`,
-//!   `thumbprint`, `timestamp_server` and `tsa_can_only_access_urls` (mechanism:
-//!   `#[serde(rename = "...")]`).
+//!   `thumbprint`, `timestamp_server` and `tsa_can_only_access_urls`
+//!   (mechanism: `#[serde(rename = "...")]`).
 //!
 //! ## Limits
 //!
 //! - Does not carry a password: `Certificate` is a path, not a secret;
 //!   `Script::Sign` reads an optional password from
-//!   `LAND_WINDOWS_CERTIFICATE_PASSWORD` and masks it in printed output.
-//!   A `Thumbprint` selects a certificate already installed in the store, so no
+//!   `LAND_WINDOWS_CERTIFICATE_PASSWORD` and masks it in printed output. A
+//!   `Thumbprint` selects a certificate already installed in the store, so no
 //!   password is passed for that flow.
 //! - Does not validate the thumbprint syntax itself: `Script::Sign` passes it
-//!   verbatim to `signtool /sha1` and `signtool` refuses an unknown certificate.
+//!   verbatim to `signtool /sha1` and `signtool` refuses an unknown
+//!   certificate.
 //! - Does not enforce the timestamp authority's host list itself: the field
 //!   bounds what may be reached only when a reader applies it, and
 //!   `Script::Sign` refuses a `timestamp_server` outside a non-empty list.

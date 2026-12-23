@@ -8,12 +8,12 @@
 //! - `MUST` resolve the environment once through `Dual`, then apply explicit
 //!   flag overrides through `Overrides`.
 //! - `MUST` merge the Route record's env pairs after `Overrides`, so the route
-//!   keys (`LandRoute`, `LandPreset`, `Variant`, `Pack`, `Boot`, `Product`)
-//!   are authoritative exactly as they are for `Build`.
+//!   keys (`LandRoute`, `LandPreset`, `Variant`, `Pack`, `Boot`, `Product`) are
+//!   authoritative exactly as they are for `Build`.
 //! - `MUST` default `Compiler` to `Rest`, apply the shared featureless-profile
-//!   defaults (`NODE_ENV`, `NODE_VERSION`, `Bundle`, `Clean`, `Compile`), resolve
-//!   `Build::Decision` and publish its `LandBundle*` pairs, and publish the
-//!   `Increment`/`__INCREMENT__`/`__DEV__`/`__TRACK_DISPOSABLES__`/
+//!   defaults (`NODE_ENV`, `NODE_VERSION`, `Bundle`, `Clean`, `Compile`),
+//!   resolve `Build::Decision` and publish its `LandBundle*` pairs, and publish
+//!   the `Increment`/`__INCREMENT__`/`__DEV__`/`__TRACK_DISPOSABLES__`/
 //!   `__LAND_DEFINES__` environment exactly as `Build` does (mechanism: the
 //!   shared `Build::CLI` helpers).
 //! - `MUST` accept the union of the shell and build key vocabularies when
@@ -281,7 +281,10 @@ fn Execute(
 	// resolve the same cache keys and defines.
 	let mut EnvironmentVariables = EnvironmentVariables.clone();
 
-	crate::Build::CLI::Publish_Environment(&LandRoot, &mut EnvironmentVariables);
+	crate::Build::CLI::Publish_Environment(
+		&LandRoot,
+		&mut EnvironmentVariables,
+	);
 
 	// The command a development run starts.
 	let RunCommand = match IsDebug {
@@ -310,8 +313,9 @@ fn Execute(
 			IsDebug,
 		)?;
 
-		let Override = crate::Build::CLI::TauriConfigOverride(&EnvironmentVariables)
-			.map_err(Enum::Refused)?;
+		let Override =
+			crate::Build::CLI::TauriConfigOverride(&EnvironmentVariables)
+				.map_err(Enum::Refused)?;
 
 		CommandArgs.push("--config".to_string());
 

@@ -8,22 +8,20 @@
 //!   the first argument), `emit_to` (the target is the first argument and the
 //!   channel is the second argument), `LogSkyEmit` (channel is the second
 //!   argument) or `SendNotification::Fn`/`RelayToSky::Fn` (channel is the
-//!   second argument), an `Emit*` helper whose first argument does not
-//!   resolve to a wire and whose second argument does (the `EmitSky(handle,
-//!   channel, payload)` shape), or a `LogSkyEmit` whose channel is a
-//!   tuple-destructured binding (`let (Channel, Payload) = Helper(...)` where
-//!   `Helper` is a function in the same module returning a tuple whose first
-//!   element resolves),
-//!   whose channel resolves to a `sky://` wire: a string literal, a
+//!   second argument), an `Emit*` helper whose first argument does not resolve
+//!   to a wire and whose second argument does (the `EmitSky(handle, channel,
+//!   payload)` shape), or a `LogSkyEmit` whose channel is a tuple-destructured
+//!   binding (`let (Channel, Payload) = Helper(...)` where `Helper` is a
+//!   function in the same module returning a tuple whose first element
+//!   resolves), whose channel resolves to a `sky://` wire: a string literal, a
 //!   `SkyEvent::Enum::<Variant>.AsStr()` path resolved through `Events`
 //!   (optionally wrapped in `.to_string()`/`.to_owned()`), a local `let`
 //!   binding or a module-level `const` to one of those, a local function's
 //!   tuple first element (or the first element of a tuple expression), a
-//!   `match` expression
-//!   whose every arm resolves to a `sky://` wire (each arm's wire is recorded),
-//!   or a `format!` whose template starts with `sky://` and whose literal
-//!   prefix before the first `{` matches one or more `Events` wires (each
-//!   matching wire is recorded), in source order.
+//!   `match` expression whose every arm resolves to a `sky://` wire (each arm's
+//!   wire is recorded), or a `format!` whose template starts with `sky://` and
+//!   whose literal prefix before the first `{` matches one or more `Events`
+//!   wires (each matching wire is recorded), in source order.
 //! - `TypeScript(Text:&str, Path:&str, Events:&[Event::Struct]) ->
 //!   Result<Vec<Listen::Struct>, Vec<String>>`: parses one TypeScript module
 //!   and returns every `listen`/`Register` call with a `sky://` string literal
@@ -46,11 +44,11 @@
 //!   pointer that emits the channel is invisible.
 //! - `Rust` accepts a method call (`self.emit(...)`, `handle.emit_to(...)`) and
 //!   a free/path call (`Host.EmitToRenderer(...)`), not a call whose argument
-//!   is a parameter passed into the function; `emit_to` is read with its
-//!   target at index 0 and its channel at index 1 (a UFCS
-//!   `Emitter::emit_to(&handle, target, channel, payload)` call has its
-//!   channel at index 2), and `LogSkyEmit`, `SendNotification::Fn` and
-//!   `RelayToSky::Fn` are the other wrappers whose channel argument is read.
+//!   is a parameter passed into the function; `emit_to` is read with its target
+//!   at index 0 and its channel at index 1 (a UFCS `Emitter::emit_to(&handle,
+//!   target, channel, payload)` call has its channel at index 2), and
+//!   `LogSkyEmit`, `SendNotification::Fn` and `RelayToSky::Fn` are the other
+//!   wrappers whose channel argument is read.
 //! - `Rust` reads only the literal text before the first `{` of a `format!`
 //!   template; it does not evaluate the arguments, so a suffix that picks one
 //!   concrete event records every `Events` wire sharing the prefix, and a
@@ -62,19 +60,18 @@
 //!   channel sits at a later index, or whose arguments are reordered, is
 //!   invisible.
 //! - `Rust` resolves a tuple-returning helper only when it is defined in the
-//!   same module, returns a tuple as the block's last expression, and its
-//!   first element is one of the forms above; a helper in another module or
-//!   one that returns a named struct or binds the tuple before returning is
-//!   invisible.
+//!   same module, returns a tuple as the block's last expression, and its first
+//!   element is one of the forms above; a helper in another module or one that
+//!   returns a named struct or binds the tuple before returning is invisible.
 //! - `Rust` tracks a local `let` binding only inside the block that declares
 //!   it, and does not follow a rebinding or a mutation. A `const` is resolved
 //!   by its initializer across the whole file, but only when that initializer
-//!   itself resolves to a literal, an event-table variant, a `format!`
-//!   template or another resolvable `const`; a `const` built by a call or a
-//!   macro other than `format!` is invisible. A `match` expression is
-//!   resolved only when every arm's body resolves to a `sky://` target; an
-//!   arm with a guard, a block or a non-`sky://` body is skipped, so a match
-//!   mixing sky and non-sky arms records only the sky arms.
+//!   itself resolves to a literal, an event-table variant, a `format!` template
+//!   or another resolvable `const`; a `const` built by a call or a macro other
+//!   than `format!` is invisible. A `match` expression is resolved only when
+//!   every arm's body resolves to a `sky://` target; an arm with a guard, a
+//!   block or a non-`sky://` body is skipped, so a match mixing sky and non-sky
+//!   arms records only the sky arms.
 //! - `Rust` descends into macro token groups whose tokens parse as a block or
 //!   as match arms (`Compositional::Trigger!`, `Compositional::Lookup!`,
 //!   `effect!`); a group whose DSL tokens parse as neither is descended token
@@ -90,8 +87,9 @@
 //! Cohesive mechanism: the two visitors, `MacroTokens` and `Join` are one
 //! derivation of the channel set from its call sites; the private `Emitter`,
 //! `Notify`, `Target`, `Resolve`, `Format`, `Visit_Group`, `CallName`,
-//! `FirstArgument` and `Event` helpers serve those passes alone. `Collect_Tuples`
-//! resolves the tuple-returning helper bindings `Resolve_Expression` reads.
+//! `FirstArgument` and `Event` helpers serve those passes alone.
+//! `Collect_Tuples` resolves the tuple-returning helper bindings
+//! `Resolve_Expression` reads.
 
 use bbtree::unsync::BBTreeMap;
 
@@ -228,15 +226,9 @@ fn Collect_Consts(
 				continue;
 			}
 
-			if let Some(Target) =
-				Resolve_Expression(
-					Expression,
-					&NoScopes,
-					&Consts,
-					&NoTuples,
-					Events,
-				)
-			{
+			if let Some(Target) = Resolve_Expression(
+				Expression, &NoScopes, &Consts, &NoTuples, Events,
+			) {
 				if Target.Sky() {
 					Consts.insert(Name.clone(), Target);
 
@@ -378,12 +370,14 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for RustCollector<'a> {
 				// A tuple binding (`let (Channel, Payload) = Helper(...)`)
 				// names the channel first; the initializer resolves to the
 				// helper's returned first element.
-				syn::Pat::Tuple(Tuple) => match Tuple.elems.first() {
-					Some(syn::Pat::Ident(Ident)) => {
-						Some(Ident.ident.to_string())
-					},
+				syn::Pat::Tuple(Tuple) => {
+					match Tuple.elems.first() {
+						Some(syn::Pat::Ident(Ident)) => {
+							Some(Ident.ident.to_string())
+						},
 
-					_ => None,
+						_ => None,
+					}
 				},
 
 				_ => None,
@@ -658,13 +652,15 @@ fn Resolve_Expression(
 
 		syn::Expr::MethodCall(Value) => {
 			match Value.method.to_string().as_str() {
-				"AsStr" | "to_string" | "to_owned" => Resolve_Expression(
-					&Value.receiver,
-					Scopes,
-					Consts,
-					Tuples,
-					Events,
-				),
+				"AsStr" | "to_string" | "to_owned" => {
+					Resolve_Expression(
+						&Value.receiver,
+						Scopes,
+						Consts,
+						Tuples,
+						Events,
+					)
+				},
 
 				_ => None,
 			}
@@ -672,16 +668,15 @@ fn Resolve_Expression(
 
 		syn::Expr::Macro(Value) => Format_Expression(Value),
 
-		syn::Expr::Tuple(Value) => Value
-			.elems
-			.first()
-			.and_then(|Each| Resolve_Expression(Each, Scopes, Consts, Tuples, Events)),
+		syn::Expr::Tuple(Value) => {
+			Value.elems.first().and_then(|Each| {
+				Resolve_Expression(Each, Scopes, Consts, Tuples, Events)
+			})
+		},
 
 		syn::Expr::Call(Value) => {
 			let Name = match &*Value.func {
-				syn::Expr::Path(Path)
-					if Path.path.segments.len() == 1 =>
-				{
+				syn::Expr::Path(Path) if Path.path.segments.len() == 1 => {
 					Some(Path.path.segments[0].ident.to_string())
 				},
 
@@ -727,13 +722,14 @@ fn Resolve_Expression(
 					continue;
 				}
 
-				let Some(Target) =
-					Resolve_Expression(&Arm.body, Scopes, Consts, Tuples, Events)
-				else {
+				let Some(Target) = Resolve_Expression(
+					&Arm.body, Scopes, Consts, Tuples, Events,
+				) else {
 					continue;
 				};
 
-				if Target.Sky() && !Targets.iter().any(|Each| Same(Each, &Target))
+				if Target.Sky()
+					&& !Targets.iter().any(|Each| Same(Each, &Target))
 				{
 					Targets.push(Target);
 				}
@@ -770,9 +766,7 @@ fn Same(Left:&Target, Right:&Target) -> bool {
 
 /// The channel target a `format!` macro names: its literal text before the
 /// first placeholder, or the whole literal when there is none.
-fn Format_Expression(
-	Expression:&syn::ExprMacro,
-) -> Option<Target> {
+fn Format_Expression(Expression:&syn::ExprMacro) -> Option<Target> {
 	if Expression.mac.path.segments.last()?.ident.to_string() != "format" {
 		return None;
 	}
@@ -974,17 +968,15 @@ pub fn Join(
 	let mut Found:BBTreeMap<String, Channel::Struct> = BBTreeMap::new();
 
 	for Each in Emits {
-		let Row = Found
-			.entry(Each.Name.clone())
-			.or_insert_with(|| {
-				Channel::Struct {
-					EmittedFrom:Vec::new(),
+		let Row = Found.entry(Each.Name.clone()).or_insert_with(|| {
+			Channel::Struct {
+				EmittedFrom:Vec::new(),
 
-					ListenedFromSky:false,
+				ListenedFromSky:false,
 
-					Name:Each.Name.clone(),
-				}
-			});
+				Name:Each.Name.clone(),
+			}
+		});
 
 		if !Row.EmittedFrom.contains(&Each.File) {
 			Row.EmittedFrom.push(Each.File.clone());
