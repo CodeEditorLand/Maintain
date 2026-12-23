@@ -9,7 +9,8 @@
 //!   `SendNotification::Fn` / `SendRequest::Fn`, `ProxyCocoon`,
 //!   `SendCocoonNotification`, `SendDocumentMetadata`,
 //!   `SendTerminalProviderRequest`, `Forward::Request_Method`,
-//!   `Hierarchy::Request`, `FallbackMethod`, `DispatchSideCarRequest`, the
+//!   `Forward::Request_Method_With_Handle`, `Hierarchy::Request`,
+//!   `Resolve::Fn`, `FallbackMethod`, `DispatchSideCarRequest`, the
 //!   language-feature `$provide*`/`$prepare*` literals, the `fs.*` literals and
 //!   the `$treeView:*` literals) and return every key with its sender files and
 //!   sender kinds.
@@ -34,6 +35,10 @@
 //!   its target in `RouteBindings`.
 //! - Does not resolve inherited interface methods or trait defaults; the
 //!   protocol index records only the declared members.
+//! - Does not scan `InvokeProviderMethod::Fn` directly: its method argument is
+//!   passed dynamically by `Forward::Request_Method*` and `Resolve::Fn`, whose
+//!   literal callers are scanned instead (plus the `InvokeProvider.rs`
+//!   `$provide*`/`$prepare*` literal table).
 //! - Does not scan `Element/Vine`: Vine client helpers used by Mountain live
 //!   under Mountain's `Vine/` subtree and are covered by the walk.
 //!
@@ -66,7 +71,9 @@ const Markers:&[&str] = &[
 	"SendDocumentMetadata",
 	"SendTerminalProviderRequest",
 	"Forward::Request_Method",
+	"Forward::Request_Method_With_Handle",
 	"Hierarchy::Request",
+	"Resolve::Fn",
 	"FallbackMethod",
 	"DispatchSideCarRequest",
 ];
@@ -99,6 +106,8 @@ struct Patterns {
 
 	Language:Regex,
 
+	Resolve:Regex,
+
 	Format:Regex,
 
 	Prefix:Regex,
@@ -124,7 +133,7 @@ impl Patterns {
 
 		Ok(Self {
 			Prefilter:Build(
-				r#"(?:SendNotification|SendRequest|ProxyCocoon|SendCocoonNotification|SendDocumentMetadata|Request_Method|Hierarchy::Request|DispatchSideCarRequest|FallbackMethod|"fs\.|"\$treeView:)"#,
+				r#"(?:SendNotification|SendRequest|ProxyCocoon|SendCocoonNotification|SendDocumentMetadata|Request_Method|Hierarchy::Request|Resolve::Fn|DispatchSideCarRequest|FallbackMethod|"fs\.|"\$treeView:)"#,
 			)?,
 
 			Send:Build(
@@ -136,7 +145,11 @@ impl Patterns {
 			)?,
 
 			Language:Build(
-				r"(?:Forward::Request_Method|Hierarchy::Request)\s*\(",
+				r"(?:Forward::Request_Method_With_Handle|Forward::Request_Method|Hierarchy::Request)\s*\(",
+			)?,
+
+			Resolve:Build(
+				r"Resolve::Fn\s*\(",
 			)?,
 
 			Format:Build(r"format!")?,
@@ -276,6 +289,23 @@ pub fn Collect(LandRoot:&Path) -> Type<Found> {
 
 			let Resolved = Resolve_Method_Expr(
 				&Call.Args[3],
+				&Text,
+				Call.Index,
+				&Patterns,
+			);
+
+			if let (true, Method) = Resolved {
+				Add(&mut Out, &Method, &Relative, Some("Request"));
+			}
+		}
+
+		for Call in Find_Calls(&Text, &Patterns.Resolve) {
+			if Call.Args.len() < 3 {
+				continue;
+			}
+
+			let Resolved = Resolve_Method_Expr(
+				&Call.Args[2],
 				&Text,
 				Call.Index,
 				&Patterns,
