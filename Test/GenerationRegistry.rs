@@ -24,8 +24,8 @@
 //!   banner.
 //! - `SpliceScanIsExplicitlyAllowlisted`: the splice check passes, so every
 //!   current source that splices is named in the ledger's `SpliceAllow` and
-//!   every other source is refused; an allowlist entry that names no
-//!   registered generator source is refused.
+//!   every other source is refused; an allowlist entry that names no registered
+//!   generator source is refused.
 //! - `GateWiresGenerationChecks`: `Gate::Fn` names all four generation checks.
 //! - `MUST NOT` accept a missing generator, a duplicate row or a stale row
 //!   (mechanism: `Gate::Generation_Registry_Check_At`).

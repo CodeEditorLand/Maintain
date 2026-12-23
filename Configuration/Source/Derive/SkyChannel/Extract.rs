@@ -14,19 +14,20 @@
 //!   binding (`let (Channel, Payload) = Helper(...)` where `Helper` is a
 //!   function in the same module returning a tuple whose first element
 //!   resolves, or an `Option`/`Result` of that tuple through `Some`/`Ok`,
-//!   `match`, block or `?`), whose channel resolves to a `sky://` wire: a string literal, a
-//!   `SkyEvent::Enum::<Variant>.AsStr()` path resolved through `Events`
-//!   (optionally wrapped in `.to_string()`/`.to_owned()`), a local `let`
-//!   binding or a module-level `const` to one of those, a local function's
-//!   tuple first element (or the first element of a tuple expression), a
-//!   `match` expression whose every arm resolves to a `sky://` wire (each arm's
-//!   wire is recorded), or a `format!` whose template starts with `sky://` and
-//!   whose literal prefix before the first `{` matches one or more `Events`
-//!   wires (each matching wire is recorded), in source order.
-//! - `Rust` ignores a module whose leading doc header carries
-//!   `//! ## Legacy` (an unreachable legacy handler is not provenance) and
-//!   records a module-level `const EVENT` whose initializer resolves to a
-//!   `sky://` wire as one emit row for that file.
+//!   `match`, block or `?`), whose channel resolves to a `sky://` wire: a
+//!   string literal, a `SkyEvent::Enum::<Variant>.AsStr()` path resolved
+//!   through `Events` (optionally wrapped in `.to_string()`/`.to_owned()`), a
+//!   local `let` binding or a module-level `const` to one of those, a local
+//!   function's tuple first element (or the first element of a tuple
+//!   expression), a `match` expression whose every arm resolves to a `sky://`
+//!   wire (each arm's wire is recorded), or a `format!` whose template starts
+//!   with `sky://` and whose literal prefix before the first `{` matches one or
+//!   more `Events` wires (each matching wire is recorded, narrowed to the
+//!   suffix literals named in the module when any match), in source order.
+//! - `Rust` ignores a module whose leading doc header carries `//! ## Legacy`
+//!   (an unreachable legacy handler is not provenance) and records a
+//!   module-level `const EVENT` whose initializer resolves to a `sky://` wire
+//!   as one emit row for that file.
 //! - `Rust` narrows a `format!` channel prefix to the suffix literals named in
 //!   the same module (doc comments included) when at least one names an
 //!   `Events` wire suffix, and otherwise falls back to every `Events` wire
@@ -113,8 +114,8 @@
 //!   `::` separators); a reference with fewer than two module segments, to a
 //!   module outside the scanned tree or to a module with no emit is invisible.
 //!   `Resolve` treats every matching path reference as a possible call,
-//!   including a function-pointer table entry or a path that never executes;
-//!   it does not evaluate conditions or call graphs.
+//!   including a function-pointer table entry or a path that never executes; it
+//!   does not evaluate conditions or call graphs.
 //! - `Join` does not prove a listener is installed; a syntactic use is the
 //!   evidence it records.
 //!
@@ -213,8 +214,8 @@ struct RustCollector<'a> {
 	/// `format!` prefix or a union of them.
 	Consts:&'a BBTreeMap<String, Target>,
 
-	/// The module-level function bindings whose returned tuple's first element
-	/// resolves to a wire (`AlreadyOpenEvent` and its kind).
+	/// The module-level function bindings whose last expression resolves to a
+	/// wire (`AlreadyOpenEvent`, `Webview::Event_Of` and their kind).
 	Tuples:&'a BBTreeMap<String, Target>,
 
 	/// The suffix literals named in this module, used to narrow a dynamic
@@ -339,8 +340,7 @@ fn Collect_Tuples(
 			if let Some(syn::Stmt::Expr(Expression, _)) =
 				Node.block.stmts.last()
 			{
-				self.Raw
-					.push((Node.sig.ident.to_string(), Expression.clone()));
+				self.Raw.push((Node.sig.ident.to_string(), Expression.clone()));
 			}
 
 			syn::visit::visit_item_fn(self, Node);
@@ -672,7 +672,7 @@ impl RustCollector<'_> {
 						&& !self
 							.Suffixes
 							.iter()
-							.any(|Candidate| Candidate == Suffix)
+							.any(|Candidate| Candidate.as_str() == Suffix)
 					{
 						continue;
 					}
@@ -738,15 +738,19 @@ fn Resolve_Expression(
 			Resolve_Expression(&Value.expr, Scopes, Consts, Tuples, Events)
 		},
 
-		syn::Expr::Block(Value) => Value.block.stmts.last().and_then(|Each| {
-			match Each {
-				syn::Stmt::Expr(Expression, _) => {
-					Resolve_Expression(Expression, Scopes, Consts, Tuples, Events)
-				},
+		syn::Expr::Block(Value) => {
+			Value.block.stmts.last().and_then(|Each| {
+				match Each {
+					syn::Stmt::Expr(Expression, _) => {
+						Resolve_Expression(
+							Expression, Scopes, Consts, Tuples, Events,
+						)
+					},
 
-				_ => None,
-			}
-		}),
+					_ => None,
+				}
+			})
+		},
 
 		syn::Expr::Try(Value) => {
 			Resolve_Expression(&Value.expr, Scopes, Consts, Tuples, Events)
@@ -786,9 +790,11 @@ fn Resolve_Expression(
 			};
 
 			match Name.as_deref() {
-				Some("Some") | Some("Ok") => Value.args.first().and_then(|Each| {
-					Resolve_Expression(Each, Scopes, Consts, Tuples, Events)
-				}),
+				Some("Some") | Some("Ok") => {
+					Value.args.first().and_then(|Each| {
+						Resolve_Expression(Each, Scopes, Consts, Tuples, Events)
+					})
+				},
 
 				Some(Each) => Tuples.get(Each).cloned(),
 
@@ -916,11 +922,7 @@ fn Format_Expression(Expression:&syn::ExprMacro) -> Option<Target> {
 /// general; when the module names the suffixes it accepts (a match allowlist,
 /// a doc contract or an explicit wire literal), expanding the prefix only to
 /// those suffixes keeps an unreachable wire out of the emitter's provenance.
-fn Collect_Suffixes(
-	Source:&syn::File,
-
-	Events:&[Event::Struct],
-) -> Vec<String> {
+fn Collect_Suffixes(Source:&syn::File, Events:&[Event::Struct]) -> Vec<String> {
 	struct LiteralCollector {
 		/// Every string literal in the module, in source order.
 		Raw:Vec<String>,
@@ -951,7 +953,7 @@ fn Collect_Suffixes(
 				Each.Wire
 					.strip_prefix("sky://")
 					.and_then(|Rest| Rest.split_once('/'))
-					.map(|(_, Tail)| Tail == Candidate)
+					.map(|(_, Tail)| Tail == Candidate.as_str())
 					.unwrap_or(false)
 			});
 
@@ -1007,7 +1009,7 @@ fn Add_Suffix_Token(Token:&str, Out:&mut Vec<String>) {
 		return;
 	}
 
-	if !Out.iter().any(|Each| Each == Raw) {
+	if !Out.iter().any(|Each| Each.as_str() == Raw) {
 		Out.push(Raw.to_string());
 	}
 
@@ -1015,7 +1017,7 @@ fn Add_Suffix_Token(Token:&str, Out:&mut Vec<String>) {
 
 	if !Kebab.is_empty()
 		&& Kebab != Raw
-		&& !Out.iter().any(|Each| Each == &Kebab)
+		&& !Out.iter().any(|Each| Each.as_str() == Kebab)
 	{
 		Out.push(Kebab);
 	}
@@ -1032,10 +1034,13 @@ fn Kebab(Text:&str) -> String {
 			let Previous_Upper =
 				Index > 0 && Chars[Index - 1].is_ascii_uppercase();
 
-			let Next_Lower =
-				Chars.get(Index + 1).is_some_and(|Next| Next.is_ascii_lowercase());
+			let Next_Lower = Chars
+				.get(Index + 1)
+				.is_some_and(|Next| Next.is_ascii_lowercase());
 
-			if Index > 0 && (!Previous_Upper || Next_Lower) && !Out.ends_with('-')
+			if Index > 0
+				&& (!Previous_Upper || Next_Lower)
+				&& !Out.ends_with('-')
 			{
 				Out.push('-');
 			}
@@ -1118,9 +1123,11 @@ pub fn Helpers(Text:&str, Path:&str) -> Result<Vec<Helper>, Vec<String>> {
 			if Segments.len() >= 3 && Segments[Segments.len() - 1] == "Fn" {
 				let Path = Segments[..Segments.len() - 1].to_vec();
 
-				if !self.Found.iter().any(|Each| {
-					Each.File == self.File && Each.Path == Path
-				}) {
+				if !self
+					.Found
+					.iter()
+					.any(|Each| Each.File == self.File && Each.Path == Path)
+				{
 					self.Found.push(Helper {
 						File:self.File.to_string(),
 
@@ -1190,7 +1197,8 @@ pub fn Helpers(Text:&str, Path:&str) -> Result<Vec<Helper>, Vec<String>> {
 
 		Found:&mut Vec<Helper>,
 	) -> bool {
-		if let Ok(Block) = syn::parse2::<syn::Block>(quote::quote! { { #Stream } })
+		if let Ok(Block) =
+			syn::parse2::<syn::Block>(quote::quote! { { #Stream } })
 		{
 			let mut Collector =
 				HelperCollector { File, Found:std::mem::take(Found) };

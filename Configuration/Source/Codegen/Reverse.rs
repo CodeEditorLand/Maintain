@@ -46,9 +46,9 @@
 //! - Does not check the result of `create_dir_all`; the generated directory
 //!   already exists in the tree.
 //! - `ReversePolicy.ts` is authored except for the generated `RouteFacts`
-//!   section, so that one section is compared and written directly; the
-//!   shared write stage would stamp a second provenance banner and reformat
-//!   the authored sections.
+//!   section, so that one section is compared and written directly; the shared
+//!   write stage would stamp a second provenance banner and reformat the
+//!   authored sections.
 //!
 //! Because: the manifest and the fact section are pure projections of
 //! `Derive::Reverse`, so the build and `Codegen --Check` compare the same

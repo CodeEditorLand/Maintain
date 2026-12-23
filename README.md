@@ -170,15 +170,14 @@ so a verb cannot be added to the parser and forgotten.
     the sender scan; 688 rows: 347 notifications, 341 requests, 684 distinct
     keys). `Services` renders the Sky bridge `Services.d.ts` from
     `Element/Sky/Model/Services.json`. `Transport` renders the Rust and
-    TypeScript transport manifest tables (2123 entries, 266 channels, 717
+    TypeScript transport manifest tables (2121 entries, 266 channels, 717
     classified rows). `DTO` renders the 26 Common DTO families (207 declared
     names, 52 outputs: 26 Sky `.d.ts` and 26 Mountain `.rs`; classification
     Mapped 22 / Pending 61 / Allow 26 = 109 Mountain serde derive sites). The
     generator registry is `Element/Maintain/Model/Generation.json` (31
     generators, 87 outputs: 4 `Registered`, 1 `Migrated`, 26 `Legacy`); Exchange
-    projects it into
-    `Element/Exchange/Configuration/Generated/Generation.json`. It supports
-    `--DryRun` and `--Check`.
+    projects it into `Element/Exchange/Configuration/Generated/Generation.json`.
+    It supports `--DryRun` and `--Check`.
 
 - **Template Rendering.**
 
@@ -620,7 +619,7 @@ RUST_LOG=debug cargo test
 >   replay, notebook event forwarding, tree icon pair, search pagination,
 >   keybinding per-entry recovery, sync validation, DAP observer routing,
 >   webview serializer options, localization placeholders, dialog refusal, Air
->   Ed25519 verification and the `SkyChannels.ts` catalog (184 wires).
+>   Ed25519 verification and the `SkyChannels.ts` catalog (182 wires).
 > - External `env.openExternal` routing, `showTextDocument` round-trip, numeric
 >   message-action handles, debug breakpoint removal, the
 >   TreeView/task/inline-completion/SCM/test bridge fixes and the doc rows.

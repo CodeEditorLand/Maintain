@@ -115,8 +115,9 @@ const Destination:[&str; 5] = [
 ///
 /// # Errors
 ///
-/// Returns `Enum::IO` on a read failure, and `Enum::Manifest` when `product.json`
-/// is not an object, a required field is missing or a write is refused.
+/// Returns `Enum::IO` on a read failure, and `Enum::Manifest` when
+/// `product.json` is not an object, a required field is missing or a write is
+/// refused.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let Document = Product::Read::Fn(LandRoot)?;
 

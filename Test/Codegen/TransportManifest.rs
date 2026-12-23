@@ -2,14 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Manifest_Rows_Validate`: `Derive::Transport::Fn` derives 2123 entries and
+//! - `Manifest_Rows_Validate`: `Derive::Transport::Fn` derives 2121 entries and
 //!   266 channels, every row validates through
 //!   `Common::Transport::Manifest::Validate::Manifest`, the catalog builds, and
 //!   no entry id, channel id or classification triple repeats.
 //! - `Common_Ipc_Channels_Covered`: every one of the 572
 //!   `Common::IPC::Channel::Enum::All()` wires has an `IPC/<wire>` entry with
 //!   the channel's priority and an `IPC/<prefix>` channel declaring its method.
-//! - `Sky_Events_Covered`: every one of the 184
+//! - `Sky_Events_Covered`: every one of the 182
 //!   `Common::IPC::SkyEvent::Enum::All()` wires has a `SkyEvent/<wire>` Event
 //!   entry naming its variant.
 //! - `Reverse_Routes_Covered`: every one of the 688 generated reverse rows (347
@@ -146,7 +146,7 @@ fn Manifest_Rows_Validate() {
 	Validate::Manifest(&Model.Entries, &Model.Channels)
 		.expect("derived manifest validates");
 
-	assert_eq!(Model.Entries.len(), 2123, "manifest entries");
+	assert_eq!(Model.Entries.len(), 2121, "manifest entries");
 
 	assert_eq!(Model.Channels.len(), 266, "manifest channels");
 
@@ -156,7 +156,7 @@ fn Manifest_Rows_Validate() {
 		Lookup::Catalog::New(Model.Entries.clone(), Model.Channels.clone())
 			.expect("catalog builds");
 
-	assert_eq!(Catalog.Entries.len(), 2123, "catalog entries");
+	assert_eq!(Catalog.Entries.len(), 2121, "catalog entries");
 
 	assert_eq!(Catalog.Channels.len(), 266, "catalog channels");
 
@@ -184,7 +184,7 @@ fn Manifest_Rows_Validate() {
 
 	assert_eq!(Kinds.get("ChannelEvent"), Some(&347), "ChannelEvent entries");
 
-	assert_eq!(Kinds.get("Event"), Some(&184), "Event entries");
+	assert_eq!(Kinds.get("Event"), Some(&182), "Event entries");
 
 	assert_eq!(Kinds.get("Request"), Some(&114), "Request entries");
 
@@ -307,7 +307,7 @@ fn Sky_Events_Covered() {
 		assert_eq!(Entry.Handler.Function, Variant.Name(), "{Wire} variant");
 	}
 
-	assert_eq!(Events.len(), 184, "184 Sky events covered");
+	assert_eq!(Events.len(), 182, "182 Sky events covered");
 }
 
 /// Every reverse route row is an entry and a method/event of the reverse
@@ -804,7 +804,7 @@ fn Generated_Files_Carry_Manifest() {
 	assert!(Ts.starts_with(Banner), "TS manifest carries the banner");
 
 	assert!(
-		Rust.contains("pub const ENTRY_COUNT:usize = 2123usize;"),
+		Rust.contains("pub const ENTRY_COUNT:usize = 2121usize;"),
 		"Rust entry count"
 	);
 
@@ -824,7 +824,7 @@ fn Generated_Files_Carry_Manifest() {
 
 	assert!(Rust.contains("pub fn Catalog()"), "Rust Catalog");
 
-	assert!(Ts.contains("export const ENTRY_COUNT = 2123;"), "TS entry count");
+	assert!(Ts.contains("export const ENTRY_COUNT = 2121;"), "TS entry count");
 
 	assert!(
 		Ts.contains("export const CHANNEL_COUNT = 266;"),

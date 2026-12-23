@@ -39,8 +39,8 @@ const Selected:&[&str] = &["Starting", "Ready", "Restored", "Eventually"];
 ///
 /// # Errors
 ///
-/// Returns an error when the fact cannot be read or parsed or the generated
-/// file cannot be written.
+/// Returns an error when the fact is absent, cannot be read or parsed, or the
+/// generated file cannot be written.
 pub(super) fn EmitLifecycle(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {

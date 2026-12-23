@@ -209,12 +209,9 @@ fn NoHandBuiltTypeScriptText() {
 		);
 	}
 
-	for Needle in [
-		"Section::Type(",
-		"Section::Import(",
-		"Type_Decl",
-		"Type_Member",
-	] {
+	for Needle in
+		["Section::Type(", "Section::Import(", "Type_Decl", "Type_Member"]
+	{
 		assert!(
 			Text.contains(Needle),
 			"Codegen/DTO.rs does not use typed `{Needle}`"
@@ -229,16 +226,13 @@ fn NoHandBuiltTypeScriptText() {
 	let Value:serde_json::Value =
 		serde_json::from_str(&Ledger).expect("Generation.json parses");
 
-	let Allow = Value["SpliceAllow"]
-		.as_array()
-		.expect("SpliceAllow is an array");
+	let Allow =
+		Value["SpliceAllow"].as_array().expect("SpliceAllow is an array");
 
 	assert!(
 		!Allow.iter().any(|Each| {
 			Each.as_str()
-				== Some(
-					"Element/Maintain/Configuration/Source/Codegen/DTO.rs",
-				)
+				== Some("Element/Maintain/Configuration/Source/Codegen/DTO.rs")
 		}),
 		"Codegen/DTO.rs must not remain in SpliceAllow"
 	);
@@ -263,10 +257,8 @@ fn MountainAliasesAreCompiled() {
 		Derive::DTO::Read_Families(&Root).expect("Common DTO manifest");
 
 	for Family in &Manifest.Families {
-		let Declaration = format!(
-			"#[path = \"../../Generated/DTO/{}.rs\"]",
-			Family.Name
-		);
+		let Declaration =
+			format!("#[path = \"../../Generated/DTO/{}.rs\"]", Family.Name);
 
 		assert!(
 			Library.contains(&Declaration),

@@ -17,8 +17,8 @@
 //!   `sky://storage/changed` call site in the pinned `DispatchMatch.rs` and
 //!   `sky://documents/open` in `OpenDocument.rs`; a `//! ## Legacy` module
 //!   contributes no rows, a module-level `EVENT` wire contributes one row, and
-//!   a `...::<Module>::Fn` helper reference attributes the helper's wire to
-//!   the caller file through `Helpers`/`Resolve`.
+//!   a `...::<Module>::Fn` helper reference attributes the helper's wire to the
+//!   caller file through `Helpers`/`Resolve`.
 //!
 //! ## Limits
 //!
@@ -518,10 +518,7 @@ fn Sky_Legacy_Event_And_Helper_Provenance() {
 	)
 	.expect("the legacy fixture parses");
 
-	assert!(
-		Legacy.is_empty(),
-		"a legacy module contributes no emits"
-	);
+	assert!(Legacy.is_empty(), "a legacy module contributes no emits");
 
 	let Event = SkyChannel::Extract::Rust(
 		"pub const EVENT:&str = \"sky://fixture/event\";\n",
@@ -628,10 +625,7 @@ fn Sky_Option_Helper_And_Suffix_Narrowing() {
 	let Names:Vec<&str> =
 		Narrowed.iter().map(|Each| Each.Name.as_str()).collect();
 
-	assert_eq!(
-		Names,
-		vec!["sky://webview/setTitle", "sky://webview/set-html"]
-	);
+	assert_eq!(Names, vec!["sky://webview/setTitle", "sky://webview/set-html"]);
 }
 
 /// The Rust emit reader finds a `sky://` call site in the pinned dispatch file.

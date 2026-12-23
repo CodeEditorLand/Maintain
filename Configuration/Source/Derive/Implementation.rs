@@ -181,8 +181,7 @@ const CocoonRoute:&str = "Element/Cocoon/Source/Configuration/Route.ts";
 const WindRoute:&str = "Element/Wind/Source/Configuration/Route.ts";
 
 /// The authored Water route matrix transports.
-const RouteRecord:&str =
-	"Element/Water/Policy/Source/RouteRecord.rs";
+const RouteRecord:&str = "Element/Water/Policy/Source/RouteRecord.rs";
 
 /// One state of the implementation-state machine.
 #[derive(Clone, Serialize)]
@@ -992,7 +991,10 @@ fn VocabularyRefs(Text:&str) -> BTreeSet<String> {
 }
 
 /// Read one repository-relative JSON value.
-fn JsonValue(LandRoot:&Path, Relative:&str) -> Result<serde_json::Value, String> {
+fn JsonValue(
+	LandRoot:&Path,
+	Relative:&str,
+) -> Result<serde_json::Value, String> {
 	let Text = Read(LandRoot, Relative)?;
 
 	serde_json::from_str(&Text)
@@ -1009,10 +1011,8 @@ fn UsizeConst(Text:&str, Name:&str) -> usize {
 
 	let Rest = &Text[At + Marker.len()..];
 
-	let Digits:String = Rest
-		.chars()
-		.take_while(|Each| Each.is_ascii_digit())
-		.collect();
+	let Digits:String =
+		Rest.chars().take_while(|Each| Each.is_ascii_digit()).collect();
 
 	Digits.parse().unwrap_or(0)
 }
@@ -1908,17 +1908,15 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	let Generation = JsonValue(LandRoot, GenerationRegistry)?;
 
-	let GenerationGenerators = Generation
-		.get("Generators")
-		.and_then(|Each| Each.as_array());
+	let GenerationGenerators =
+		Generation.get("Generators").and_then(|Each| Each.as_array());
 
 	let GenerationCount = |Status:&str| -> usize {
 		GenerationGenerators
 			.map(|Each| {
 				Each.iter()
 					.filter(|Row| {
-						Row.get("Status")
-							.and_then(|Each| Each.as_str())
+						Row.get("Status").and_then(|Each| Each.as_str())
 							== Some(Status)
 					})
 					.count()
@@ -1930,15 +1928,15 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		.map(|Each| {
 			Each.iter()
 				.filter(|Row| {
-					Row.get("Renderer")
-						.and_then(|Each| Each.as_str())
+					Row.get("Renderer").and_then(|Each| Each.as_str())
 						== Some("tsrs")
 				})
 				.count()
 		})
 		.unwrap_or(0);
 
-	let GenerationRows = GenerationGenerators.map(|Each| Each.len()).unwrap_or(0);
+	let GenerationRows =
+		GenerationGenerators.map(|Each| Each.len()).unwrap_or(0);
 
 	let GenerationOutputs:usize = GenerationGenerators
 		.map(|Each| {
@@ -1972,9 +1970,8 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	let CommonDTOValue = JsonValue(LandRoot, CommonDTO)?;
 
-	let DTOFamilies = CommonDTOValue
-		.get("Families")
-		.and_then(|Each| Each.as_array());
+	let DTOFamilies =
+		CommonDTOValue.get("Families").and_then(|Each| Each.as_array());
 
 	let DTOFamilyCount = DTOFamilies.map(|Each| Each.len()).unwrap_or(0);
 
@@ -2044,9 +2041,10 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	let CocoonRouteText = Read(LandRoot, CocoonRoute)?;
 
-	let CocoonPolicies = Section(&CocoonRouteText, "export const RoutePolicies")
-		.map(|Each| CountLines(Each, "\t[\""))
-		.unwrap_or(0);
+	let CocoonPolicies =
+		Section(&CocoonRouteText, "export const RoutePolicies")
+			.map(|Each| CountLines(Each, "\t[\""))
+			.unwrap_or(0);
 
 	let WindRouteText = Read(LandRoot, WindRoute)?;
 
@@ -2448,9 +2446,15 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	Pins.insert(String::from("Generation.Owners"), GenerationOwners);
 
-	Pins.insert(String::from("Generation.Registered"), GenerationCount("Registered"));
+	Pins.insert(
+		String::from("Generation.Registered"),
+		GenerationCount("Registered"),
+	);
 
-	Pins.insert(String::from("Generation.Migrated"), GenerationCount("Migrated"));
+	Pins.insert(
+		String::from("Generation.Migrated"),
+		GenerationCount("Migrated"),
+	);
 
 	Pins.insert(String::from("Generation.Legacy"), GenerationCount("Legacy"));
 
@@ -2910,9 +2914,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			Role:format!(
 				"Authored Common DTO manifest; {} families, {} names, {} \
 				 outputs.",
-				DTOFamilyCount,
-				DTONames,
-				DTOOutputs,
+				DTOFamilyCount, DTONames, DTOOutputs,
 			),
 		},
 		Source {
@@ -2927,10 +2929,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			Role:format!(
 				"Authored Mountain DTO classification; {} Mapped / {} Pending \
 				 / {} Allow = {} sites.",
-				DTOMapped,
-				DTOPending,
-				DTOAllow,
-				DTOSites,
+				DTOMapped, DTOPending, DTOAllow, DTOSites,
 			),
 		},
 		Source {
@@ -2945,9 +2944,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			Role:format!(
 				"Generated transport manifest; {} entries, {} channels, {} \
 				 classified.",
-				TransportEntries,
-				TransportChannels,
-				TransportClassified,
+				TransportEntries, TransportChannels, TransportClassified,
 			),
 		},
 		Source {
@@ -2984,7 +2981,10 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Rows:WindPresets,
 
-			Role:format!("Authored Wind route presets; {} presets.", WindPresets),
+			Role:format!(
+				"Authored Wind route presets; {} presets.",
+				WindPresets
+			),
 		},
 		Source {
 			ID:String::from("Water.RouteRecord"),
@@ -3734,7 +3734,9 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			),
 		},
 		Completed {
-			Task:String::from("Chat/LM/Notebooks/Testing/Comments/Auth defaults"),
+			Task:String::from(
+				"Chat/LM/Notebooks/Testing/Comments/Auth defaults",
+			),
 
 			Note:String::from(
 				"Chat/LM/Notebooks/Testing/Comments/Auth defaults; MainThread \
@@ -3750,7 +3752,9 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			),
 		},
 		Completed {
-			Task:String::from("WindowUI/Config/Keybinding/Webview/TreeView/UI/Commands"),
+			Task:String::from(
+				"WindowUI/Config/Keybinding/Webview/TreeView/UI/Commands",
+			),
 
 			Note:String::from(
 				"WindowUI/Config/Keybinding/Webview/TreeView/UI/Commands \
@@ -3841,11 +3845,14 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			Note:String::from(
 				"Sync table emitters converted to tsrs/OXC; Channel 572 \
 				 preserved; SkyEvent/SkyChannels 186 at conversion time (184 \
-				 after dead-channel removal).",
+				 after first dead-channel removal; 182 after terminal \
+				 removal).",
 			),
 		},
 		Completed {
-			Task:String::from("Services/Contract/Identity/Tier/SwallowRules emitters"),
+			Task:String::from(
+				"Services/Contract/Identity/Tier/SwallowRules emitters",
+			),
 
 			Note:String::from(
 				"Services/Contract/Identity/Tier/SwallowRules converted to \
@@ -3857,9 +3864,9 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Note:String::from(
 				"Transport manifest generator; 2125 entries / 266 channels / \
-				 717 classified at generation time (2123 entries after \
-				 dead-channel removal); Verb::Transport and Generation.json \
-				 row.",
+				 717 classified at generation time (2123 after first \
+				 dead-channel removal; 2121 after terminal removal); \
+				 Verb::Transport and Generation.json row.",
 			),
 		},
 		Completed {
@@ -3996,7 +4003,8 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			Note:String::from(
 				"gRPC sync/verify; Route 176/1175/961/1080/23/39/80/25 and \
 				 Transport 2125/266/717 at verification time; 2123/266/717 \
-				 after dead-channel removal.",
+				 after first dead-channel removal; 2121/266/717 after terminal \
+				 removal.",
 			),
 		},
 		Completed {
@@ -4008,11 +4016,14 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			),
 		},
 		Completed {
-			Task:String::from("SkyEvent/SkyChannels provenance and dead-channel removal"),
+			Task:String::from(
+				"SkyEvent/SkyChannels provenance and dead-channel removal",
+			),
 
 			Note:String::from(
-				"SkyEvent/SkyChannels 184, Transport 2123/266/717, Channel 572; \
-				 dead-channel rows removed and provenance updated.",
+				"SkyEvent/SkyChannels 184, Transport 2123/266/717, Channel 572 \
+				 at that time (later 182/2121 after terminal dead-channel \
+				 removal); dead-channel rows removed and provenance updated.",
 			),
 		},
 		Completed {
@@ -4021,14 +4032,14 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			Note:String::from(
 				"Generation architecture sync/verify: zero legacy compiler-name \
 				 occurrences; zero Hosted::TS/Template; zero direct Parser::new \
-				 in Element; Generation 31/88/4/1/26, SpliceAllow 22 explicit \
+				 in Element; Generation 31/87/4/1/26, SpliceAllow 22 explicit \
 				 sources; DTO typed rewrite Migrated/tsrs; \
-				 TypeScriptValidity directory walk; Exchange 31/88/4/1/26/5; \
-				 DTO 26/207/52/22/61/26/109; SkyEvent/SkyChannels 184; Transport \
-				 2123/266/717; Channel 572; Reverse 688/347/341/684; \
+				 TypeScriptValidity directory walk; Exchange 31/87/4/1/26/5; \
+				 DTO 26/207/52/22/61/26/109; SkyEvent/SkyChannels 182; Transport \
+				 2121/266/717; Channel 572; Reverse 688/347/341/684; \
 				 HandlerRegistry 287; EffectClaims 659/645/388; TILES 51; \
 				 override 108/46/41; Route 176/1175/961; MainContext 89/565; \
-				 Total 3759.",
+				 Total 3757.",
 			),
 		},
 	];
@@ -4261,9 +4272,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			format!(
 				"Transport manifest: {} entries, {} channels, {} classified \
 				 source rows.",
-				TransportEntries,
-				TransportChannels,
-				TransportClassified,
+				TransportEntries, TransportChannels, TransportClassified,
 			),
 			String::from(
 				"tsrs naming: zero legacy compiler-name occurrences remain in \

@@ -9,9 +9,9 @@
 //! - `Emit_Write_Builds_And_Applies_Write_Effect`: `Codegen::Emit::Write`
 //!   builds the `Write` effect, reports the changed answer and honors a dry
 //!   run.
-//! - `Codegen_Generators_Share_One_Write_Stage`: every Codegen generator
-//!   source writes and compares through `Codegen::Emit::Write`/`Emit::Apply`;
-//!   the generator tree contains no `Table::Differs`, `Table::Write`,
+//! - `Codegen_Generators_Share_One_Write_Stage`: every Codegen generator source
+//!   writes and compares through `Codegen::Emit::Write`/`Emit::Apply`; the
+//!   generator tree contains no `Table::Differs`, `Table::Write`,
 //!   `Hosted::File::WriteChanged` or `WriteChangedBytes` call, and
 //!   `std::fs::write` appears only in `Reverse.rs` for the authored
 //!   `ReversePolicy.ts` section.

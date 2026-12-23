@@ -16,8 +16,8 @@
 //!   through `Derive::DTO::Fn`, render every family's Sky and Mountain output,
 //!   and write each through `Codegen::Emit::Write` only when its bytes differ
 //!   and `DryRun` is false; return whether any output changed.
-//! - `MUST` read the DTO facts from `Derive::DTO`, never from a second DTO
-//!   list (mechanism: one `Project`).
+//! - `MUST` read the DTO facts from `Derive::DTO`, never from a second DTO list
+//!   (mechanism: one `Project`).
 //! - `MUST` build every Sky declaration as typed model rows: `Type_Decl` with
 //!   typed `Type_Member` fields and `Type` leaves, plus typed `Import_Decl`
 //!   rows; the generator never prints TypeScript type, member or import text
@@ -28,9 +28,9 @@
 //!
 //! ## Limits
 //!
-//! - The Mountain aliases are declaration rows, not a runtime adapter: a
-//!   `Mode: "Adapt"` row still aliases the Common target and the call site
-//!   owns the adaptation.
+//! - The Mountain aliases are declaration rows, not a runtime adapter: a `Mode:
+//!   "Adapt"` row still aliases the Common target and the call site owns the
+//!   adaptation.
 //! - The generated Mountain alias tree is compiled from `Mountain`'s
 //!   `Generated_DTO` module tree; the aliases are still a declaration ledger
 //!   consumed by the migration, not a runtime adapter.
@@ -82,21 +82,18 @@ fn Ts_Type(Shape:&Ts_Shape) -> Type_Model {
 
 		Ts_Shape::Null => Type_Model::Named(String::from("null")),
 
-		Ts_Shape::Array(Inner) => {
-			Type_Model::Array(Box::new(Ts_Type(Inner)))
-		},
+		Ts_Shape::Array(Inner) => Type_Model::Array(Box::new(Ts_Type(Inner))),
 
 		Ts_Shape::Tuple(Items) => {
 			Type_Model::Tuple(Items.iter().map(Ts_Type).collect())
 		},
 
-		Ts_Shape::Record(Inner) => Type_Model::Generic(
-			String::from("Record"),
-			vec![
-				Type_Model::Named(String::from("string")),
-				Ts_Type(Inner),
-			],
-		),
+		Ts_Shape::Record(Inner) => {
+			Type_Model::Generic(
+				String::from("Record"),
+				vec![Type_Model::Named(String::from("string")), Ts_Type(Inner)],
+			)
+		},
 
 		Ts_Shape::Named { Name, .. } => Type_Model::Named(Name.clone()),
 
@@ -104,27 +101,33 @@ fn Ts_Type(Shape:&Ts_Shape) -> Type_Model {
 			Type_Model::Union(Items.iter().map(Ts_Type).collect())
 		},
 
-		Ts_Shape::Nullable(Inner) => Type_Model::Union(vec![
-			Ts_Type(Inner),
-			Type_Model::Named(String::from("null")),
-		]),
+		Ts_Shape::Nullable(Inner) => {
+			Type_Model::Union(vec![
+				Ts_Type(Inner),
+				Type_Model::Named(String::from("null")),
+			])
+		},
 	}
 }
 
 /// Map one serialized field to a typed interface member.
 fn Member(Field:&crate::Derive::DTO::Field_Model) -> Type_Member {
 	let Shape = match Field.Nullable {
-		true => Type_Model::Union(vec![
-			Ts_Type(&Field.Type),
-			Type_Model::Named(String::from("null")),
-		]),
+		true => {
+			Type_Model::Union(vec![
+				Ts_Type(&Field.Type),
+				Type_Model::Named(String::from("null")),
+			])
+		},
 
 		false => Ts_Type(&Field.Type),
 	};
 
 	Type_Member {
 		Name:Field.Wire_Name.clone(),
+
 		Type:Shape,
+
 		Optional:Field.Optional,
 	}
 }
@@ -132,20 +135,32 @@ fn Member(Field:&crate::Derive::DTO::Field_Model) -> Type_Member {
 /// Map one derived DTO item to a typed declaration row.
 fn Ts_Decl(Item:&Item_Model) -> Type_Decl {
 	match Item.Kind {
-		Item_Kind::Struct => match &Item.Inner {
-			Some(Inner) => Type_Decl {
-				Name:Item.Name.clone(),
-				Export:true,
-				Members:Vec::new(),
-				Alias:Some(Ts_Type(Inner)),
-			},
+		Item_Kind::Struct => {
+			match &Item.Inner {
+				Some(Inner) => {
+					Type_Decl {
+						Name:Item.Name.clone(),
 
-			None => Type_Decl {
-				Name:Item.Name.clone(),
-				Export:true,
-				Members:Item.Fields.iter().map(Member).collect(),
-				Alias:None,
-			},
+						Export:true,
+
+						Members:Vec::new(),
+
+						Alias:Some(Ts_Type(Inner)),
+					}
+				},
+
+				None => {
+					Type_Decl {
+						Name:Item.Name.clone(),
+
+						Export:true,
+
+						Members:Item.Fields.iter().map(Member).collect(),
+
+						Alias:None,
+					}
+				},
+			}
 		},
 
 		Item_Kind::Enum => {
@@ -155,34 +170,38 @@ fn Ts_Decl(Item:&Item_Model) -> Type_Decl {
 				let Items:Vec<Type_Model> = Item
 					.Variants
 					.iter()
-					.map(|Each| match &Each.Payload {
-						Some(Payload) => Ts_Type(Payload),
+					.map(|Each| {
+						match &Each.Payload {
+							Some(Payload) => Ts_Type(Payload),
 
-						None => {
-							Type_Model::Literal(Each.Wire_Name.clone())
-						},
+							None => Type_Model::Literal(Each.Wire_Name.clone()),
+						}
 					})
 					.collect();
 
 				Type_Decl {
 					Name:Item.Name.clone(),
+
 					Export:true,
+
 					Members:Vec::new(),
+
 					Alias:Some(Type_Model::Union(Items)),
 				}
 			} else {
 				let Items:Vec<Type_Model> = Item
 					.Variants
 					.iter()
-					.map(|Each| {
-						Type_Model::Literal(Each.Wire_Name.clone())
-					})
+					.map(|Each| Type_Model::Literal(Each.Wire_Name.clone()))
 					.collect();
 
 				Type_Decl {
 					Name:Item.Name.clone(),
+
 					Export:true,
+
 					Members:Vec::new(),
+
 					Alias:Some(Type_Model::Union(Items)),
 				}
 			}
@@ -297,12 +316,7 @@ pub fn Render_Rust(Project:&Project, Family:&Family_Model) -> Type<String> {
 
 		let mut Target = String::from("Common::");
 
-		let _ = write!(
-			Target,
-			"{}::DTO::{}",
-			Parts[0],
-			Parts[2..].join("::")
-		);
+		let _ = write!(Target, "{}::DTO::{}", Parts[0], Parts[2..].join("::"));
 
 		let Path = Row
 			.Path
@@ -404,8 +418,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 		let Rust_Path = LandRoot.join(&Family.Outputs.Mountain);
 
-		let TsEmit =
-			super::Emit::Write(&Ts_Path, &Ts, Producer, DryRun, None)?;
+		let TsEmit = super::Emit::Write(&Ts_Path, &Ts, Producer, DryRun, None)?;
 
 		let RustEmit =
 			super::Emit::Write(&Rust_Path, &Rust, Producer, DryRun, None)?;

@@ -266,11 +266,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 			}) || Places.iter().try_fold(false, |Any, Each| {
 				Ok::<bool, Enum>(
 					Any || super::Emit::Write(
-						Each,
-						&Rendered,
-						Producer,
-						true,
-						None,
+						Each, &Rendered, Producer, true, None,
 					)?
 					.Changed,
 				)

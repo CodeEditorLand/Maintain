@@ -14,10 +14,11 @@
 //!   refuses a type error in emitted text and accepts valid emitted text.
 //! - `Artifact_Verify_Uses_Tsrs_Gate`: the Store `Artifact::Machine` Verify
 //!   state fails a TypeScript artifact through the same tsrs gate.
-//! - `Directory_Output_Ts_Files_Are_Gated`: `Gate::TypeScript_Validity_Check_At`
-//!   walks a directory output from the generation ledger and Gates each
-//!   `.ts`/`.d.ts` file at its real path; a valid DTO directory passes and an
-//!   invalid file is refused with its structured tsrs diagnostic.
+//! - `Directory_Output_Ts_Files_Are_Gated`:
+//!   `Gate::TypeScript_Validity_Check_At` walks a directory output from the
+//!   generation ledger and Gates each `.ts`/`.d.ts` file at its real path; a
+//!   valid DTO directory passes and an invalid file is refused with its
+//!   structured tsrs diagnostic.
 //! - `MUST` fail loudly on a wrong result; no silent skip (mechanism: `expect`
 //!   / `expect_err`).
 //!
@@ -263,10 +264,8 @@ fn Artifact_Verify_Uses_Tsrs_Gate() {
 
 #[test]
 fn Directory_Output_Ts_Files_Are_Gated() {
-	let Root = std::env::temp_dir().join(format!(
-		"land-tsrs-directory-{}",
-		std::process::id()
-	));
+	let Root = std::env::temp_dir()
+		.join(format!("land-tsrs-directory-{}", std::process::id()));
 
 	let _ = std::fs::remove_dir_all(&Root);
 
@@ -279,21 +278,21 @@ fn Directory_Output_Ts_Files_Are_Gated() {
 	std::fs::create_dir_all(&Ledger_Dir).expect("ledger directory");
 
 	let Ledger = serde_json::json!({
-		"Schema":"Land.Generation/1",
-		"Owners":[{"Name":"Test","Root":"Element/Test","Provides":[]}],
 		"Generators":[{
+			"Effect":"test",
+			"Gate":"DTOParity",
 			"ID":"Test.DTO",
+			"Inputs":[],
+			"Model":"test DTO directory",
+			"Outputs":["Element/Test/Generated/DTO"],
 			"Owner":"Test",
 			"Producer":"Test",
-			"Source":"Element/Test/Source.rs",
-			"Status":"Registered",
-			"Model":"test DTO directory",
-			"Inputs":[],
-			"Outputs":["Element/Test/Generated/DTO"],
 			"Renderer":"tsrs",
-			"Effect":"test",
-			"Gate":"DTOParity"
-		}]
+			"Source":"Element/Test/Source.rs",
+			"Status":"Registered"
+		}],
+		"Owners":[{"Name":"Test","Provides":[],"Root":"Element/Test"}],
+		"Schema":"Land.Generation/1"
 	});
 
 	std::fs::write(

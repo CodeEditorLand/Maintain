@@ -18,9 +18,9 @@
 //! - `Render(Manifest) -> Type<String>`: emit the exact `Services.d.ts` text
 //!   through the TypeScript machine from the manifest's `Header`, `Doc`,
 //!   `Members`, `BagKeys` and parsed `Declare`; the shared
-//!   `Codegen::Table::Validate` gate validates the TypeScript and
-//!   `Codegen::Emit::Write` stamps provenance, inlines and compares before
-//!   writing.
+//!   `Codegen::Table::Validate` gate validates the TypeScript, and `Fn` hands
+//!   the text to `Codegen::Emit::Write`, which stamps provenance, inlines and
+//!   compares before writing.
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read the manifest and
 //!   facts, validate, render, validate the TypeScript, write
 //!   `Element/Sky/Source/Function/Sky/Bridge/Services.d.ts` through

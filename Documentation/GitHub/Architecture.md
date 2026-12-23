@@ -102,7 +102,7 @@ graph TB
   the policy's authored tables, Rest proxies/schemas and the sender scan; the
   generated `RouteFacts` section is an output, not an input. `Services` renders
   the Sky bridge `Services.d.ts` from `Element/Sky/Model/Services.json`.
-  `Transport` renders the Rust and TypeScript transport manifest tables (2123
+  `Transport` renders the Rust and TypeScript transport manifest tables (2121
   entries, 266 channels, 717 classified rows); `DTO` renders the 26 Common DTO
   families (207 names, 52 outputs; classification Mapped 22 / Pending 61 / Allow
   26 = 109 serde sites). `Element/Maintain/Model/Generation.json` is the

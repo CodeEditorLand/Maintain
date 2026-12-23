@@ -31,11 +31,11 @@
 //!   `GenerationProvenanceCheck` (generated `.rs`/`.ts`/`.md` outputs carry the
 //!   producer banner) and `TypeScriptValidity` (every generated `.ts` file,
 //!   including `.ts`/`.d.ts` below a directory output, type-checks through the
-//!   shared tsrs gate at its real path). `DTOParity`
-//!   (the Mountain DTO classification covers every serde site, every Mapped
-//!   target resolves with field parity, every Pending row names an owner and
-//!   missing shape, every Allow row names a reason, and the generated
-//!   Sky/Mountain DTO outputs are fresh).
+//!   shared tsrs gate at its real path). `DTOParity` (the Mountain DTO
+//!   classification covers every serde site, every Mapped target resolves with
+//!   field parity, every Pending row names an owner and missing shape, every
+//!   Allow row names a reason, and the generated Sky/Mountain DTO outputs are
+//!   fresh).
 //! - `MUST` fail a source-derived gate when the fact cannot be derived instead
 //!   of reusing committed bytes (mechanism: `Result`).
 //! - `Shell::Fn(<LandRoot>) -> Vec<Outcome>`: check the explicit shell
@@ -1460,7 +1460,8 @@ pub struct Generation_Ledger {
 	pub Overlaps:Vec<String>,
 
 	/// Sources whose splice calls are allowlisted; every current splicing
-	/// source is listed explicitly and must name a registered generator source.
+	/// source is listed explicitly and must name a registered generator
+	/// source.
 	#[serde(default)]
 	pub SpliceAllow:Vec<String>,
 }

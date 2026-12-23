@@ -47,7 +47,7 @@ pub const ClaimUnreferenced:&str = "ClaimWithoutTransportRow";
 pub const ChannelCount:usize = 572;
 
 /// The Common Sky event wire count the manifest covers.
-pub const SkyEventCount:usize = 184;
+pub const SkyEventCount:usize = 182;
 
 /// The reverse route row count the manifest covers.
 pub const ReverseRowCount:usize = 688;

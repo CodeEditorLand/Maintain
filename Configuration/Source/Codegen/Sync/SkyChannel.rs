@@ -11,11 +11,12 @@
 //!   `Derive::SkyChannel::Extract::Helpers` and resolve them against the
 //!   scanned files' module paths through `Derive::SkyChannel::Extract::Resolve`
 //!   so a live dispatcher caller is recorded in `EmittedFrom`, join them with
-//!   `Derive::SkyChannel::Extract::Join`, and render
-//!   `SkyChannels.ts`. `Extract::Rust` expands a `format!("sky://...")` literal
-//!   prefix (directly or through a local binding) to every table wire that
-//!   starts with it, resolves module-level `const` channels and `match`
-//!   expressions whose arms name `sky://` wires, reads
+//!   `Derive::SkyChannel::Extract::Join`, and render `SkyChannels.ts`.
+//!   `Extract::Rust` narrows a `format!("sky://...")` literal prefix (directly
+//!   or through a local binding) to the suffix literals named in the module
+//!   when any match a table wire, otherwise to every table wire that starts
+//!   with it, resolves module-level `const` channels and `match` expressions
+//!   whose arms name `sky://` wires, reads
 //!   `SendNotification::Fn`/`RelayToSky::Fn` channel arguments, reads an
 //!   `Emit*` helper's argument-1 channel (`EmitSky(handle, channel, payload)`)
 //!   when argument 0 does not resolve, and resolves a `LogSkyEmit` channel
@@ -51,9 +52,12 @@
 //! - A tuple-returning helper is resolved only when it is defined in the same
 //!   module and its tuple is the block's last expression; a helper imported
 //!   from another module or returning a named struct is invisible.
-//! - A dynamically formatted channel is recorded against every `SkyEvent` wire
-//!   sharing its literal prefix, not the one suffix the runtime picks, so a
-//!   prefix can over-approximate the concrete channel.
+//! - A dynamically formatted channel is narrowed to the suffix literals named
+//!   in the module (doc comments included) when any match a `SkyEvent` wire; a
+//!   module with no matching suffix literal falls back to every `SkyEvent` wire
+//!   sharing the literal prefix. A suffix supplied only by a caller is not
+//!   recovered, so the prefix can over- or under-approximate the concrete
+//!   channel.
 //! - A helper reference resolves only when at least two module path segments
 //!   suffix-match a scanned emitting file's path (after
 //!   `Configuration/Source/`, without `.rs`, with `::` separators), longest

@@ -11,15 +11,18 @@
 //!   enclosing function into one route.
 //! - `Alias_Parity`: the channel and Sky event generators read Common's `const
 //!   Aliases` through `Derive::Channel::Extract::Aliases` and apply the
-//!   declared TypeScript spelling; the source tables keep 572 and 184 rows.
+//!   declared TypeScript spelling; the source tables keep 572 and 182 rows.
 //! - `SkyChannels_Coverage`: every `DefineSkyEvents!` wire appears in
-//!   `SkyChannels.ts` or the explicit `NoLiveEmitter` allowlist, every
-//!   row has at least one `EmittedFrom` path, every `EmittedFrom` path exists,
+//!   `SkyChannels.ts` or the explicit `NoLiveEmitter` allowlist, every row has
+//!   at least one `EmittedFrom` path, every `EmittedFrom` path exists,
 //!   `ListenedFromSky` agrees with a fresh Sky listener scan, and the row and
-//!   count pins stay 184.
+//!   count pins stay 182.
 //! - `Sky_Live_Caller_Provenance`: the four rows that previously named only
 //!   legacy helpers name their live dispatcher or tile callers, and the dead
-//!   task channels are absent.
+//!   task channels are absent; the webview find-in-frame rows name their
+//!   `IPC/WindServiceHandlers/Webview.rs` emitter and none of the dynamic
+//!   webview lifecycle files, and the dead terminal closed/opened channels are
+//!   absent.
 //! - `Handler_Unresolved_Refused`: `Derive::Handler::Extract::Join` refuses an
 //!   ARRT module with neither a vocabulary/channel match nor an override row;
 //!   `Handler_Registry_Resolves` keeps the registry's 287 rows resolving.
@@ -77,7 +80,7 @@ use LibraryMaintain::{
 
 /// SkyEvent wires allowed to have no live emitter in `SkyChannels.ts`.
 ///
-/// Empty today: all 184 wires are represented. Add a wire here only with the
+/// Empty today: all 182 wires are represented. Add a wire here only with the
 /// reason it has no live emitter.
 const NoLiveEmitter:&[&str] = &[];
 
@@ -206,7 +209,7 @@ fn Alias_Parity() {
 		Extract::Fn(&CommonSkyEvent, "SkyEvent.rs", "DefineSkyEvents")
 			.expect("the Sky event table is extracted");
 
-	assert_eq!(SkyEventRows.len(), 184, "the Sky event table pin changed");
+	assert_eq!(SkyEventRows.len(), 182, "the Sky event table pin changed");
 
 	let SkyEvent =
 		SkyEventMirror::Fn(&Land).expect("the Sky event mirror renders");
@@ -292,7 +295,7 @@ fn SkyChannels_Coverage() {
 	let Events = Extract::Fn(&Source, "SkyEvent.rs", "DefineSkyEvents")
 		.expect("the Sky event table is extracted");
 
-	assert_eq!(Events.len(), 184, "the Sky event table pin changed");
+	assert_eq!(Events.len(), 182, "the Sky event table pin changed");
 
 	let Mirror =
 		Land.join("Element/Sky/Source/Function/Generated/SkyChannels.ts");
@@ -302,10 +305,10 @@ fn SkyChannels_Coverage() {
 
 	let Rows = SkyChannelRows(&Text);
 
-	assert_eq!(Rows.len(), 184, "the SkyChannels row pin changed");
+	assert_eq!(Rows.len(), 182, "the SkyChannels row pin changed");
 
 	assert!(
-		Text.contains("export const SkyChannelCount = 184;"),
+		Text.contains("export const SkyChannelCount = 182;"),
 		"the SkyChannels count pin changed"
 	);
 
@@ -427,10 +430,7 @@ fn Sky_Live_Caller_Provenance() {
 			"sky://decorations/changed",
 			"RPC/CocoonService/GenericRequest/Dispatcher.rs",
 		),
-		(
-			"sky://editor/saveAll",
-			"VSCodeAPI/workspace/saveAll.rs",
-		),
+		("sky://editor/saveAll", "VSCodeAPI/workspace/saveAll.rs"),
 		(
 			"sky://output/hide",
 			"RPC/CocoonService/GenericNotification/Dispatcher.rs",
@@ -454,7 +454,41 @@ fn Sky_Live_Caller_Provenance() {
 		);
 	}
 
-	for Dead in ["sky://task/execute", "sky://task/terminate"] {
+	for Wire in ["sky://webview/findInFrame", "sky://webview/stopFindInFrame"] {
+		let Row = Rows
+			.iter()
+			.find(|Each| Each.Name.as_str() == Wire)
+			.unwrap_or_else(|| panic!("missing catalog row {Wire}"));
+
+		assert!(
+			Row.EmittedFrom.iter().any(|Path| {
+				Path.ends_with("IPC/WindServiceHandlers/Webview.rs")
+			}),
+			"{Wire} provenance omits the live Webview.rs emitter: {:?}",
+			Row.EmittedFrom
+		);
+
+		for NonEmitter in [
+			"SkyEmit/WebviewLifecycle.rs",
+			"Track/Effect/CreateEffectForRequest/Webview.rs",
+			"Server/Notification/WebviewLifecycle.rs",
+			"GenericNotification/Dispatcher.rs",
+			"MountainVinegRPCService.rs",
+		] {
+			assert!(
+				!Row.EmittedFrom.iter().any(|Path| Path.ends_with(NonEmitter)),
+				"{Wire} provenance still names non-emitter {NonEmitter}: {:?}",
+				Row.EmittedFrom
+			);
+		}
+	}
+
+	for Dead in [
+		"sky://task/execute",
+		"sky://task/terminate",
+		"sky://terminal/closed",
+		"sky://terminal/opened",
+	] {
 		assert!(
 			!Rows.iter().any(|Each| Each.Name.as_str() == Dead),
 			"dead channel {Dead} is still in the catalog"

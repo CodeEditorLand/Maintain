@@ -36,8 +36,8 @@ const File:&str = "AgentDirectories.rs";
 ///
 /// # Errors
 ///
-/// Returns an error when the fact cannot be read or parsed or the generated
-/// file cannot be written.
+/// Returns an error when the fact is absent, cannot be read or parsed, or the
+/// generated file cannot be written.
 pub(super) fn EmitAgentDirectories(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
