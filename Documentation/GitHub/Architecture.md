@@ -123,6 +123,7 @@ graph TB
 | **Air**                          | Build target  | `cargo build`           | Compiles the daemon                                        |
 | **Echo**                         | Build target  | `cargo build`           | Compiles the scheduler                                     |
 | **Rest**                         | Build target  | `cargo build`           | Builds the Rest compiler binary                            |
+| **Exchange**                     | Build target  | `cargo build`           | Builds the Element-agnostic export registry                |
 | **SideCar**                      | Build target  | `cargo build`           | Builds the Node sidecar helper                             |
 | **Wind / Sky / Cocoon / Worker** | Build trigger | `pnpm` / Maintain verbs | Frontend and host packages built through Maintain profiles |
 

@@ -17,8 +17,8 @@
 //! - `Mountain_Manifest_Is_Audited_Under_Owner_Named_Tree`: Mountain's
 //!   `.Water_Emit.json` is read from `Configuration/Generated/Water`; a stray
 //!   manifest in the bare `Configuration/Generated` root is not Mountain's.
-//! - The 12 product Elements without an Element-local `Test/Boundary.*` are
-//!   pinned by the shared `Boundary::Elements` audit.
+//! - The 13 Elements listed below are pinned by the shared `Boundary::Elements`
+//!   audit.
 //! - `Verification_Debt_Notes_Are_Recorded` reads the Water, Wind and Maintain
 //!   READMEs and requires each to keep its `Verification debt:` note.
 //!
@@ -120,22 +120,21 @@ fn All_Elements_Declare_Boundary() {
 
 	let Detail = Boundary::Check_Elements(&Root).expect("elements boundary");
 
-	assert!(Detail.contains("16 Elements audited"), "{Detail}");
+	assert!(Detail.contains("17 Elements audited"), "{Detail}");
 }
 
-/// The twelve product Elements without local boundary tests are covered by
-/// the shared Element audit.
+/// The thirteen listed Elements are covered by the shared Element audit.
 #[test]
-fn All_Twelve_Product_Elements_Share_Boundary_Coverage() {
+fn Listed_Elements_Share_Boundary_Coverage() {
 	let Root = Land_Root();
 
 	let Summaries = Boundary::Elements(&Root).expect("elements audit");
 
-	assert_eq!(Summaries.len(), 16, "all Elements audited");
+	assert_eq!(Summaries.len(), 17, "all Elements audited");
 
 	for Name in [
-		"Air", "Cache", "Common", "Echo", "Grove", "Mist", "Rest", "SideCar",
-		"Sky", "Vine", "Wind", "Worker",
+		"Air", "Cache", "Common", "Echo", "Exchange", "Grove", "Mist", "Rest",
+		"SideCar", "Sky", "Vine", "Wind", "Worker",
 	] {
 		let Each = Summaries
 			.iter()

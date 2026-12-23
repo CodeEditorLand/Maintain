@@ -91,14 +91,15 @@ each Element's `prepublishOnly.sh`, which invokes Maintain verbs.
 
 ## Integration Points
 
-| Connecting Element               | Direction     | Mechanism      | Description              |
-| :------------------------------- | :------------ | :------------- | :----------------------- |
-| **Mountain**                     | Build target  | `cargo build`  | Native host              |
-| **Air**                          | Build target  | `cargo build`  | Background daemon        |
-| **Echo**                         | Build target  | `cargo build`  | Task scheduler           |
-| **Rest**                         | Build target  | `cargo build`  | Compiler binary          |
-| **SideCar**                      | Build target  | `cargo build`  | Node sidecar helper      |
-| **Wind / Sky / Cocoon / Worker** | Build trigger | Maintain verbs | Frontend and host builds |
+| Connecting Element               | Direction     | Mechanism      | Description                      |
+| :------------------------------- | :------------ | :------------- | :------------------------------- |
+| **Mountain**                     | Build target  | `cargo build`  | Native host                      |
+| **Air**                          | Build target  | `cargo build`  | Background daemon                |
+| **Echo**                         | Build target  | `cargo build`  | Task scheduler                   |
+| **Rest**                         | Build target  | `cargo build`  | Compiler binary                  |
+| **Exchange**                     | Build target  | `cargo build`  | Element-agnostic export registry |
+| **SideCar**                      | Build target  | `cargo build`  | Node sidecar helper              |
+| **Wind / Sky / Cocoon / Worker** | Build trigger | Maintain verbs | Frontend and host builds         |
 
 ---
 
