@@ -723,7 +723,7 @@ fn Resolve_Expression(
 			let mut Targets:Vec<Target> = Vec::new();
 
 			for Arm in &Value.arms {
-				if Arm.guard.is_some() {
+				if matches!(&Arm.pat, syn::Pat::Guard(_)) {
 					continue;
 				}
 

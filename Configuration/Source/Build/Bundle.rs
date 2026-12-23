@@ -178,11 +178,11 @@ pub fn Ensure(
 	}
 
 	let Request_Rel =
-		format!("Element/Rest/Target/Bundle/request-{}.json", Plan.Build_Id);
+		format!("Element/Rest/Target/Bundle/request-{}.json", Plan.BuildId);
 
 	let Out_Rel = format!(
 		"Element/Rest/Target/Bundle/{}/{}",
-		Plan.Build_Id, Plan.Variant
+		Plan.BuildId, Plan.Variant
 	);
 
 	let Request_Path = LandRoot.join(&Request_Rel);
@@ -194,7 +194,7 @@ pub fn Ensure(
 	let mut Request = Request {
 		Base_Url:Plan.Base.clone(),
 
-		Build_Id:Plan.Build_Id.clone(),
+		Build_Id:Plan.BuildId.clone(),
 
 		Cache_Key:String::new(),
 
@@ -267,7 +267,7 @@ pub fn Ensure(
 	if Code != 0 {
 		return Err(Enum::Refused(format!(
 			"Rest WorkbenchBundle exited {Code} for buildId {}",
-			Plan.Build_Id
+			Plan.BuildId
 		)));
 	}
 
@@ -301,7 +301,7 @@ pub fn Ensure(
 
 	Environment.insert(
 		String::from("LAND_REST_BUNDLE_BUILD_ID"),
-		Plan.Build_Id.clone(),
+		Plan.BuildId.clone(),
 	);
 
 	Environment.insert(
@@ -327,7 +327,7 @@ pub fn Ensure(
 	Ok(Handoff {
 		Base:Plan.Base.clone(),
 
-		Build_Id:Plan.Build_Id.clone(),
+		Build_Id:Plan.BuildId.clone(),
 
 		Cache_Key:Request.Cache_Key,
 
@@ -453,7 +453,7 @@ fn Validate_Manifest(
 	}
 
 	for (Key, Expected) in [
-		("buildId", Plan.Build_Id.as_str()),
+		("buildId", Plan.BuildId.as_str()),
 		("variant", Plan.Variant.as_str()),
 		("mode", Plan.Mode.as_str()),
 	] {

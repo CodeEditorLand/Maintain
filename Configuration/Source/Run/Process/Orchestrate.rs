@@ -132,7 +132,8 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 		&Argument.Profile,
 		Route.as_ref(),
 		&EnvironmentVariables,
-	)?;
+	)
+	.map_err(|Cause| Enum::InvalidConfig(format!("bundle decision: {Cause}")))?;
 
 	for (Key, Value) in crate::Build::Decision::Env_Pairs(&Decision) {
 		EnvironmentVariables.insert(Key.to_string(), Value);
@@ -179,7 +180,10 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 			&LandRoot,
 			&EnvironmentVariables,
 			true,
-		)?;
+		)
+		.map_err(|Cause| {
+			Enum::InvalidConfig(format!("prepare embedded frontend: {Cause}"))
+		})?;
 
 		let Override =
 			crate::Build::CLI::TauriConfigOverride(&EnvironmentVariables)
