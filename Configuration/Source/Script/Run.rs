@@ -24,7 +24,10 @@
 use std::path::Path;
 
 use crate::Runtime::Error::Result::Type;
-use super::{Action, Capture, Clean, Environment, Marker, Profile, Sign, Verb};
+use super::{
+	Action, Capture, Clean, Environment, Marker, Notarize, Profile, Sign, Updater,
+	Verb,
+};
 
 /// Run one script operation over the tree.
 ///
@@ -65,5 +68,9 @@ pub fn Fn(
 		Verb::Enum::Capture => Capture::Fn(LandRoot, Event, Property, DryRun),
 
 		Verb::Enum::Sign => Sign::Fn(LandRoot, DryRun),
+
+		Verb::Enum::Notarize => Notarize::Fn(LandRoot, DryRun),
+
+		Verb::Enum::Updater => Updater::Fn(LandRoot, DryRun),
 	}
 }

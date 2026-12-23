@@ -3,8 +3,11 @@
 //! ## Contract
 //!
 //! - `Fn(Argument:&Argument) -> Type<()>`: resolve the environment from the
-//!   profile and shell with `Argument.Environment` overrides, validate it,
-//!   print the header and switch lines, stop on `DryRun`, then start the chosen
+//!   profile and shell with `Argument.Environment` overrides, default `Compiler`
+//!   to `Rest`, merge the Route record's env pairs and the shared featureless
+//!   defaults, resolve `Build::Decision` and publish its `LandBundle*` pairs,
+//!   validate the environment, print the header and switch lines, stop on
+//!   `DryRun`, publish the `Increment`/define globals, then start the chosen
 //!   command with the resolved environment.
 //! - `MUST` warn on every validation message and return
 //!   `Err(Enum::InvalidConfig)` before any child starts when validation reports
@@ -18,6 +21,10 @@
 //!   append `--config <override>` from `Build::CLI::TauriConfigOverride` when
 //!   the command is `pnpm tauri dev`, so the dev child resolves the same
 //!   per-host `frontendDist` and resource map as `Build`.
+//! - `MUST` build the Sky pages and materialize the embedded frontend
+//!   (`Build::CLI::Prepare_Embedded_Frontend`) before `pnpm tauri dev`, and
+//!   publish the same `Increment`/define globals
+//!   (`Build::CLI::Publish_Environment`) as `Build`.
 //! - `MUST` give the child the resolved map plus `MAINTAIN_RUN_MODE=true`,
 //!   inherit stdin, stdout and stderr, and return `Err(Enum::ProcessStart)` on
 //!   a failed spawn or `Err(Enum::ProcessExit(Code))` on a non-zero exit
@@ -72,6 +79,37 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 		&Argument.Environment,
 	)?;
 
+	// The compiler every profile uses unless a later layer says otherwise, as
+	// in `Build`: a profile, a template or `--Env Compiler=...` still wins.
+	EnvironmentVariables
+		.entry("Compiler".to_string())
+		.or_insert_with(|| "Rest".to_string());
+
+	// The Route record is authoritative for the route keys, as in `Build`:
+	// `TauriConfigOverride` selects the host from `LandPreset`/`Variant`/
+	// `Product`/`TierSchemeAssets`, so the dev child must receive the same
+	// route environment the build does.
+	let LandRoot = crate::Runtime::Root::Fn()
+		.map_err(|Cause| Enum::InvalidConfig(format!("route: {Cause}")))?;
+
+	let Route = crate::Build::Route::For_Profile(&LandRoot, &Argument.Profile)
+		.map_err(|Cause| Enum::InvalidConfig(format!("route: {Cause}")))?;
+
+	if let Some(Row) = &Route {
+		for (Key, Value) in crate::Build::Route::Env_Pairs(Row) {
+			EnvironmentVariables.insert(Key.to_string(), Value);
+		}
+	}
+
+	// The standalone run has no profile feature set, so give it the same
+	// featureless defaults `Build` supplies without overriding a shell value
+	// or `--Env` override.
+	crate::Build::CLI::Featureless_Defaults(
+		&Argument.Profile,
+		false,
+		&mut EnvironmentVariables,
+	);
+
 	let ValidationErrors = Validate::Fn(&EnvironmentVariables);
 
 	match ValidationErrors.is_empty() {
@@ -88,20 +126,16 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 		},
 	}
 
-	// The Route record is authoritative for the route keys, as in `Build`:
-	// `TauriConfigOverride` selects the host from `LandPreset`/`Variant`/
-	// `Product`/`TierSchemeAssets`, so the dev child must receive the same
-	// route environment the build does.
-	let LandRoot = crate::Runtime::Root::Fn()
-		.map_err(|Cause| Enum::InvalidConfig(format!("route: {Cause}")))?;
+	// Resolve the one Rest–Sky plan row and publish its LandBundle* pairs for
+	// the dev child and Sky, as `Build` does.
+	let Decision = crate::Build::Decision::Resolve(
+		&Argument.Profile,
+		Route.as_ref(),
+		&EnvironmentVariables,
+	)?;
 
-	let Route = crate::Build::Route::For_Profile(&LandRoot, &Argument.Profile)
-		.map_err(|Cause| Enum::InvalidConfig(format!("route: {Cause}")))?;
-
-	if let Some(Row) = Route {
-		for (Key, Value) in crate::Build::Route::Env_Pairs(&Row) {
-			EnvironmentVariables.insert(Key.to_string(), Value);
-		}
+	for (Key, Value) in crate::Build::Decision::Env_Pairs(&Decision) {
+		EnvironmentVariables.insert(Key.to_string(), Value);
 	}
 
 	let Config = RunConfig::New(Argument, EnvironmentVariables.clone());
@@ -127,11 +161,26 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 
 	let mut Command = Determine(&Config);
 
+	// Publish the same provider-owned Increment and define globals `Build`
+	// gives its children, so the dev command and the Sky/Cocoon it starts
+	// resolve the same cache keys and defines.
+	crate::Build::CLI::Publish_Environment(&LandRoot, &mut EnvironmentVariables);
+
 	// Tauri reads `tauri.conf.json` before the build script runs. Pass the
 	// same per-host `--config` override `Build` passes, so a dev route that
 	// falls back to the localhost plugin (no `devUrl`) resolves the embedded
 	// `frontendDist` and resource map instead of an empty asset map.
 	if Tauri_Dev(&Command) {
+		// Tauri validates `frontendDist` (`Target/frontend`) before Cargo runs
+		// Mountain's build script, which skips configuration in dev mode; build
+		// the Sky pages and materialize the embedded frontend first, exactly as
+		// the build path does.
+		crate::Build::CLI::Prepare_Embedded_Frontend(
+			&LandRoot,
+			&EnvironmentVariables,
+			true,
+		)?;
+
 		let Override =
 			crate::Build::CLI::TauriConfigOverride(&EnvironmentVariables)
 				.map_err(Enum::InvalidConfig)?;

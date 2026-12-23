@@ -16,6 +16,8 @@
 //!   facade and manifest checks refuse violations.
 //! - The 12 product Elements without an Element-local `Test/Boundary.*` are
 //!   pinned by the shared `Boundary::Elements` audit.
+//! - `Wave12_Debt_Notes_Are_Recorded` reads the Water, Wind and Maintain
+//!   READMEs and requires each to keep its `Wave 12 verification debt` note.
 //!
 //! ## Limits
 //!
@@ -354,4 +356,24 @@ fn Manifest_Check_Requires_Listed_Generated_Files() {
 	assert!(Clean[0].Passed(), "{}", Clean[0].Detail());
 
 	let _ = std::fs::remove_dir_all(&Root);
+}
+
+/// The Water, Wind and Maintain READMEs record the wave-12 verification debt.
+#[test]
+fn Wave12_Debt_Notes_Are_Recorded() {
+	let Root = Land_Root();
+
+	for Relative in [
+		"Element/Water/README.md",
+		"Element/Wind/README.md",
+		"Element/Maintain/README.md",
+	] {
+		let Text = std::fs::read_to_string(Root.join(Relative))
+			.unwrap_or_else(|Error| panic!("read {Relative}: {Error}"));
+
+		assert!(
+			Text.contains("Wave 12 verification debt"),
+			"{Relative} must record the wave-12 verification debt"
+		);
+	}
 }

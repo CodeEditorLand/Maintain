@@ -10,10 +10,20 @@
 //! - `MUST` merge the Route record's env pairs after `Overrides`, so the route
 //!   keys (`LandRoute`, `LandPreset`, `Variant`, `Pack`, `Boot`, `Product`)
 //!   are authoritative exactly as they are for `Build`.
+//! - `MUST` default `Compiler` to `Rest`, apply the shared featureless-profile
+//!   defaults (`NODE_ENV`, `NODE_VERSION`, `Bundle`, `Clean`, `Compile`), resolve
+//!   `Build::Decision` and publish its `LandBundle*` pairs, and publish the
+//!   `Increment`/`__INCREMENT__`/`__DEV__`/`__TRACK_DISPOSABLES__`/
+//!   `__LAND_DEFINES__` environment exactly as `Build` does (mechanism: the
+//!   shared `Build::CLI` helpers).
 //! - `MUST` accept the union of the shell and build key vocabularies when
 //!   `MergeEnvironment` is true, so the dev child receives every variable
 //!   `Build` would receive.
 //! - `MUST` stop before the child process when `DryRun` is true.
+//! - `MUST` build the Sky pages and materialize the embedded frontend
+//!   (`Build::CLI::Prepare_Embedded_Frontend`) before `pnpm tauri dev`, so
+//!   Tauri's `frontendDist` validation sees the same `Target/frontend` the
+//!   build path prepares.
 //! - `MUST` pass `--config <override>` to `pnpm tauri dev`, built by
 //!   `Build::CLI::TauriConfigOverride`, so the dev child resolves the same
 //!   per-host `frontendDist` and resource map as `Build`.
@@ -156,13 +166,19 @@ fn Run(
 	crate::Configuration::Profile::CLI::Header("Run", &Resolved, Entry);
 
 	// Resolve the environment with the dual-path merge.
-	let EnvironmentVariables = crate::Configuration::Profile::CLI::Dual(
+	let mut EnvironmentVariables = crate::Configuration::Profile::CLI::Dual(
 		Entry,
 		Config,
 		Argument.MergeEnvironment,
 		&Argument.EnvironmentOverride,
 		Relevant,
 	);
+
+	// The compiler every profile uses unless a later layer says otherwise, as
+	// in `Build`: a profile, a template or `--Env Compiler=...` still wins.
+	EnvironmentVariables
+		.entry("Compiler".to_string())
+		.or_insert_with(|| "Rest".to_string());
 
 	// Apply the explicit flag overrides.
 	let mut EnvironmentVariables =
@@ -180,10 +196,34 @@ fn Run(
 	// route environment the build does.
 	let LandRoot = crate::Runtime::Root::Fn()?;
 
-	if let Some(Row) = crate::Build::Route::For_Profile(&LandRoot, &Resolved)? {
-		for (Key, Value) in crate::Build::Route::Env_Pairs(&Row) {
+	let Route = crate::Build::Route::For_Profile(&LandRoot, &Resolved)?;
+
+	if let Some(Row) = &Route {
+		for (Key, Value) in crate::Build::Route::Env_Pairs(Row) {
 			EnvironmentVariables.insert(Key.to_string(), Value);
 		}
+	}
+
+	// Route-only profiles (and configured profiles without a feature set) have
+	// no profile environment of their own. Give them the same build defaults
+	// `Build` supplies, without overriding a profile, template or CLI value.
+	crate::Build::CLI::Featureless_Defaults(
+		&Resolved,
+		Entry.Features.is_some(),
+		&mut EnvironmentVariables,
+	);
+
+	// Resolve the one Rest–Sky plan row after the Route environment is merged,
+	// then publish its LandBundle* pairs for the dev child and Sky, as `Build`
+	// does.
+	let Decision = crate::Build::Decision::Resolve(
+		&Resolved,
+		Route.as_ref(),
+		&EnvironmentVariables,
+	)?;
+
+	for (Key, Value) in crate::Build::Decision::Env_Pairs(&Decision) {
+		EnvironmentVariables.insert(Key.to_string(), Value);
 	}
 
 	// Print the resolved configuration.
@@ -230,6 +270,19 @@ fn Execute(
 	// Whether the profile kind is a debug run.
 	let IsDebug = Name.starts_with("debug");
 
+	let SeamCwd = std::env::current_dir().map_err(|Cause| {
+		Enum::Refused(format!("No working directory: {}", Cause))
+	})?;
+
+	let LandRoot = crate::Runtime::Root::Fn()?;
+
+	// Publish the same provider-owned Increment and define globals `Build`
+	// gives its children, so the dev command and the Sky/Cocoon it starts
+	// resolve the same cache keys and defines.
+	let mut EnvironmentVariables = EnvironmentVariables.clone();
+
+	crate::Build::CLI::Publish_Environment(&LandRoot, &mut EnvironmentVariables);
+
 	// The command a development run starts.
 	let RunCommand = match IsDebug {
 		true => "pnpm tauri dev",
@@ -247,7 +300,17 @@ fn Execute(
 	// falls back to the localhost plugin (no `devUrl`) resolves the embedded
 	// `frontendDist` and resource map instead of an empty asset map.
 	if IsDebug {
-		let Override = crate::Build::CLI::TauriConfigOverride(EnvironmentVariables)
+		// Tauri validates `frontendDist` (`Target/frontend`) before Cargo runs
+		// Mountain's build script, which skips configuration in dev mode; build
+		// the Sky pages and materialize the embedded frontend first, exactly as
+		// the build path does.
+		crate::Build::CLI::Prepare_Embedded_Frontend(
+			&LandRoot,
+			&EnvironmentVariables,
+			IsDebug,
+		)?;
+
+		let Override = crate::Build::CLI::TauriConfigOverride(&EnvironmentVariables)
 			.map_err(Enum::Refused)?;
 
 		CommandArgs.push("--config".to_string());
@@ -285,10 +348,6 @@ fn Execute(
 
 	// Mark that the environment was merged.
 	SeamEnvironment.push(("MAINTAIN_RUN_MODE", "true"));
-
-	let SeamCwd = std::env::current_dir().map_err(|Cause| {
-		Enum::Refused(format!("No working directory: {}", Cause))
-	})?;
 
 	let Code = Stream::Fn(
 		ShellCommand.as_str(),

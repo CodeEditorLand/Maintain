@@ -7,7 +7,7 @@
 //!   derives the product name and bundle identifier from the flavours, renames
 //!   the manifest, reads the version, stages the Node.js sidecar, edits the
 //!   Tauri configuration, injects `LSEnvironment` on macOS, runs the command,
-//!   cleans the temporary sidecar directory and restores the guarded files.
+//!   cleans the temporary sidecar directories and restores the guarded files.
 //! - `MUST` each edited file has exactly one guard and is restored on drop.
 //! - `MUST` the first failure propagate and leave the guards to restore.
 //! - `MUST` forward `CargoFeatures` to a `pnpm tauri build` command only when
@@ -24,8 +24,9 @@
 //! - Does not keep the `Cargo.toml` and Tauri configuration edits after the
 //!   build returns; the guards restore them. The macOS `Info.plist` guard is
 //!   disarmed so its edit persists.
-//! - Does not remove the staged `Binary/` sidecar directory; only `bin/` is
-//!   removed on failure and after success.
+//! - Removes the staged `Binary/` and `bin/` sidecar directories under the
+//!   project directory after the command finishes or fails; an absent
+//!   directory is ignored.
 //!
 //! Implementation detail: `CargoFile`, `JSONFile`, `JSONFiveFile`,
 //! `PlistFile`, `IDDelimiter` and `NameDelimiter` are the file names and
@@ -645,11 +646,24 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 				false => {},
 			}
 
+			// The staged `Binary/` sidecar directory is temporary too; the
+			// failed build must not leave it behind for the next run to pick
+			// up as if it were current.
+			let StagedSidecarDir = ProjectDir.join("Binary");
+
+			match StagedSidecarDir.exists() {
+				true => {
+					let _ = fs::remove_dir_all(&StagedSidecarDir);
+				},
+
+				false => {},
+			}
+
 			return Err(Enum::Shell(Status));
 		},
 	}
 
-	// Final cleanup of the temporary sidecar directory.
+	// Final cleanup of the temporary sidecar directories.
 	let TemporarySidecarDir = ProjectDir.join("bin");
 
 	match TemporarySidecarDir.exists() {
@@ -659,6 +673,21 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 			Report::Detail(
 				Word::Note,
 				&["Cleaned up temporary sidecar directory."],
+			);
+		},
+
+		false => {},
+	}
+
+	let StagedSidecarDir = ProjectDir.join("Binary");
+
+	match StagedSidecarDir.exists() {
+		true => {
+			fs::remove_dir_all(&StagedSidecarDir)?;
+
+			Report::Detail(
+				Word::Note,
+				&["Cleaned up staged Binary/ sidecar directory."],
 			);
 		},
 

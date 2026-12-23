@@ -78,9 +78,11 @@ Maintain's definitions are atomic: one file per subject under
 ## Scripts and Release
 
 `Script` runs one environment or release script over the tree (`Profile`,
-`Environment`, `Marker`, `Clean`, `Capture`, `Sign`) and can list, show, or
-validate them. `Release` plans or writes the version, its crates, and its notes
-from a `--From`/`--To` range.
+`Environment`, `Marker`, `Clean`, `Capture`, `Sign`, `Notarize`, `Updater`) and
+can list, show, or validate them. `Sign`, `Notarize` and `Updater` are the
+distribution verbs (host signing, macOS notarization/staple and updater signing
+plus `latest.json`). `Release` plans or writes the version, its crates, and its
+notes from a `--From`/`--To` range.
 
 Maintain ships no `.sh` scripts. The only shell scripts in the workspace are
 each Element's `prepublishOnly.sh`, which invokes Maintain verbs.

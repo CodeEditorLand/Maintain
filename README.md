@@ -187,8 +187,19 @@ so a verb cannot be added to the parser and forgotten.
 - **Scripts and Release.**
 
     `Script` runs one environment or release script over the tree (`Profile`,
-    `Environment`, `Marker`, `Clean`, `Capture`, `Sign`). `Action` lists, shows
-    or validates them (`List`, `Show`, `Validate`, `Workbenches`, `Features`).
+    `Environment`, `Marker`, `Clean`, `Capture`, `Sign`, `Notarize`, `Updater`).
+    `Sign`, `Notarize` and `Updater` are the distribution verbs (host signing,
+    macOS notarization/staple and updater signing plus `latest.json`); `Action`
+    lists, shows or validates them (`List`, `Show`, `Validate`, `Workbenches`,
+    `Features`).
+    The host release order, updater environment variables and the explicit
+    cryptographic limits (the script verifies each `.sig` is a minisign box
+    whose key id matches `pubkey` before manifest/publish, but does not perform
+    the Ed25519 verification; Tauri verifies at install time) are documented in
+    `Documentation/GitHub/Building.md` under "Release workflow". Windows
+    signing accepts a certificate file (`certificate`) or a certificate-store
+    thumbprint (`thumbprint`); macOS notarization accepts Apple-ID or App
+    Store Connect API-key (`key_path`/`key_id`/`issuer`) credentials.
     `Release` plans or writes a release: the version, its crates and its notes,
     from a `--From`/`--To` range.
 
@@ -366,7 +377,7 @@ graph LR
 | Documentation | `Configuration/Source/Documentation.rs`, `Documentation/` | The rustdoc trees: per-Element and aggregate render, the currency check and the policy.                                                                                                                                    |
 | Template      | `Configuration/Source/Template.rs`, `Template/`           | An Element's exported template rendered by Topcoat through `Grammar::Template!` into its Markdown index.                                                                                                                   |
 | Derive        | `Configuration/Source/Derive.rs`, `Derive/`               | Project one upstream module into the behavioural IR (`Channel`, `Command`, `Diff`, `Editor`, `IPC`, `Registration`, `Runtime`, `Track`).                                                                                   |
-| Script        | `Configuration/Source/Script.rs`, `Script/`               | The environment and release scripts (`Profile`, `Environment`, `Marker`, `Clean`, `Capture`, `Sign`) and their `Action` surface.                                                                                           |
+| Script        | `Configuration/Source/Script.rs`, `Script/`               | The environment and release scripts (`Profile`, `Environment`, `Marker`, `Clean`, `Capture`, `Sign`, `Notarize`, `Updater`) and their `Action` surface.                                                                   |
 | Release       | `Configuration/Source/Release.rs`, `Release/`             | The version, the members and the notes, from a `--From`/`--To` range.                                                                                                                                                      |
 | Integration   | `Configuration/Source/Integration.rs`                     | The branch-state plan every integration decision reads.                                                                                                                                                                    |
 | Inventory     | `Configuration/Source/Inventory.rs`, `Inventory/`         | The manifest inventory: `Fork`, `Manifest`, `Row`.                                                                                                                                                                         |
@@ -439,7 +450,7 @@ Maintain/
 │       ├── Repository/         # Git operations (Status ... Save)
 │       ├── Run/                # Development server, environment merge, profiles
 │       ├── Runtime/            # Error, Command, Root/Resolve
-│       ├── Script/             # Profile, Environment, Marker, Clean, Capture, Sign
+│       ├── Script/             # Profile, Environment, Marker, Clean, Capture, Sign, Notarize, Updater
 │       ├── Template/           # Registry, model rendering (Grammar::Template!)
 │       ├── Test/               # Cargo test/check wrapper
 │       ├── Transfer/           # Tree copy and repository move
@@ -569,6 +580,38 @@ cargo test -p Maintain --test Documentation
 # Run with logging
 RUST_LOG=debug cargo test
 ```
+
+> [!NOTE]
+> Wave 12 verification debt: the wave-12 edits were static source edits only
+> (editor inset paint and `IWebviewService` exposure in Rest/Sky, the
+> quick-input `sky://quickpick/hide` / `sky://input-box/hide` channels and the
+> hand-edited `SkyChannels.ts` count, the per-method ReverseAudit allowlist,
+> the webview serializer-options limit note, and the Cocoon browser DOM worker
+> limit note). `Maintain Codegen Sync` was not rerun, no `Target/` artefact
+> was rebuilt, and no `Maintain` cargo test or build was executed; rerun the
+> sync and the suites above before treating generated tables or `Target/` as
+> current.
+> Wave 13 verification debt: the wave-13 edits (save target, tab/group close,
+> workspace-symbol registry, comments snapshot replay, notebook event
+> forwarding, tree icon pair, search pagination, keybinding per-entry
+> recovery, sync validation, DAP observer routing, webview serializer options,
+> localization placeholders, dialog refusal, Air Ed25519 verification and the
+> `SkyChannels.ts` catalog now holding 186 wires) were static source edits only; `Maintain
+> Codegen Sync` was not rerun, no `Target/` artefact was rebuilt and no
+> `Maintain` cargo test or build was executed.
+> Wave 14 verification debt: the wave-14 edits (external `env.openExternal`
+> routing, `showTextDocument` round-trip, numeric message-action handles,
+> debug breakpoint removal, the TreeView/task/inline-completion/SCM/test P2
+> bridge fixes and the doc rows) were static source edits only; `Maintain
+> Codegen Sync` was not rerun, no `Target/` artefact was rebuilt and no
+> `Maintain` cargo test or build was executed.
+> Wave 15 verification debt: the wave-15 distribution/security edits (Windows
+> certificate-store `thumbprint` signing, App Store Connect API-key
+> notarization, updater `.sig` minisign key-id verification before manifest
+> and publish, and the matching `Build::Export` checks) were static source
+> edits only; `Maintain Codegen Sync` was not rerun, no `Target/` artefact was
+> rebuilt, and no `Maintain` cargo test or build exercised the new
+> `signtool /sha1`, `notarytool --key` or updater verification paths.
 
 ### CLI 📟
 

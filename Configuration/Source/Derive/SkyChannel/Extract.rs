@@ -5,14 +5,25 @@
 //! - `Rust(Text:&str, Path:&str, Events:&[Event::Struct]) ->
 //!   Result<Vec<Emit::Struct>, Vec<String>>`: parses one Rust module and
 //!   returns every call whose callee is `Emit*`/`emit`/`emit_str` (channel is
-//!   the first argument), `LogSkyEmit` (channel is the second argument) or
-//!   `SendNotification::Fn`/`RelayToSky::Fn` (channel is the second argument),
+//!   the first argument), `emit_to` (the target is the first argument and the
+//!   channel is the second argument), `LogSkyEmit` (channel is the second
+//!   argument) or `SendNotification::Fn`/`RelayToSky::Fn` (channel is the
+//!   second argument), an `Emit*` helper whose first argument does not
+//!   resolve to a wire and whose second argument does (the `EmitSky(handle,
+//!   channel, payload)` shape), or a `LogSkyEmit` whose channel is a
+//!   tuple-destructured binding (`let (Channel, Payload) = Helper(...)` where
+//!   `Helper` is a function in the same module returning a tuple whose first
+//!   element resolves),
 //!   whose channel resolves to a `sky://` wire: a string literal, a
 //!   `SkyEvent::Enum::<Variant>.AsStr()` path resolved through `Events`
 //!   (optionally wrapped in `.to_string()`/`.to_owned()`), a local `let`
-//!   binding to one of those, or a `format!` whose template starts with
-//!   `sky://` and whose literal prefix before the first `{` matches one or more
-//!   `Events` wires (each matching wire is recorded), in source order.
+//!   binding or a module-level `const` to one of those, a local function's
+//!   tuple first element (or the first element of a tuple expression), a
+//!   `match` expression
+//!   whose every arm resolves to a `sky://` wire (each arm's wire is recorded),
+//!   or a `format!` whose template starts with `sky://` and whose literal
+//!   prefix before the first `{` matches one or more `Events` wires (each
+//!   matching wire is recorded), in source order.
 //! - `TypeScript(Text:&str, Path:&str, Events:&[Event::Struct]) ->
 //!   Result<Vec<Listen::Struct>, Vec<String>>`: parses one TypeScript module
 //!   and returns every `listen`/`Register` call with a `sky://` string literal
@@ -20,7 +31,8 @@
 //!   source order.
 //! - `Join(Emits:&[Emit::Struct], Listens:&[Listen::Struct]) ->
 //!   Vec<Channel::Struct>`: folds both sides into one row per channel, in
-//!   wire-name order (`BBTreeMap`), keeping the emitter files in input order.
+//!   wire-name order (`BBTreeMap`), keeping the emitter files in input order
+//!   and listing each emitting file once.
 //! - `MUST` match the callee by its identifier, never by a substring of the
 //!   file text (mechanism: `syn` and OXC visitors).
 //! - `MUST` ignore comments and string contents that are not call arguments
@@ -32,19 +44,37 @@
 //!
 //! - `Rust` recognises a callee path by its last segment; a macro or a function
 //!   pointer that emits the channel is invisible.
-//! - `Rust` accepts a method call (`self.emit(...)`) and a free/path call
-//!   (`Host.EmitToRenderer(...)`), not a call whose argument is a named
-//!   constant or a parameter passed into the function; `LogSkyEmit`,
-//!   `SendNotification::Fn` and `RelayToSky::Fn` are the only wrappers whose
-//!   channel argument is read.
+//! - `Rust` accepts a method call (`self.emit(...)`, `handle.emit_to(...)`) and
+//!   a free/path call (`Host.EmitToRenderer(...)`), not a call whose argument
+//!   is a parameter passed into the function; `emit_to` is read with its
+//!   target at index 0 and its channel at index 1 (a UFCS
+//!   `Emitter::emit_to(&handle, target, channel, payload)` call has its
+//!   channel at index 2), and `LogSkyEmit`, `SendNotification::Fn` and
+//!   `RelayToSky::Fn` are the other wrappers whose channel argument is read.
 //! - `Rust` reads only the literal text before the first `{` of a `format!`
 //!   template; it does not evaluate the arguments, so a suffix that picks one
 //!   concrete event records every `Events` wire sharing the prefix, and a
 //!   template whose prefix is exactly `sky://` is ignored.
 //! - `Rust` resolves `SkyEvent::Enum::<Variant>` only when `Events` carries the
 //!   variant; an unknown variant yields no emit row rather than a guess.
+//! - `Rust` resolves an `Emit*` helper's channel at argument index 1 only when
+//!   argument index 0 does not resolve to a `sky://` wire; a helper whose
+//!   channel sits at a later index, or whose arguments are reordered, is
+//!   invisible.
+//! - `Rust` resolves a tuple-returning helper only when it is defined in the
+//!   same module, returns a tuple as the block's last expression, and its
+//!   first element is one of the forms above; a helper in another module or
+//!   one that returns a named struct or binds the tuple before returning is
+//!   invisible.
 //! - `Rust` tracks a local `let` binding only inside the block that declares
-//!   it, and does not follow a rebinding or a mutation.
+//!   it, and does not follow a rebinding or a mutation. A `const` is resolved
+//!   by its initializer across the whole file, but only when that initializer
+//!   itself resolves to a literal, an event-table variant, a `format!`
+//!   template or another resolvable `const`; a `const` built by a call or a
+//!   macro other than `format!` is invisible. A `match` expression is
+//!   resolved only when every arm's body resolves to a `sky://` target; an
+//!   arm with a guard, a block or a non-`sky://` body is skipped, so a match
+//!   mixing sky and non-sky arms records only the sky arms.
 //! - `Rust` descends into macro token groups whose tokens parse as a block or
 //!   as match arms (`Compositional::Trigger!`, `Compositional::Lookup!`,
 //!   `effect!`); a group whose DSL tokens parse as neither is descended token
@@ -60,7 +90,8 @@
 //! Cohesive mechanism: the two visitors, `MacroTokens` and `Join` are one
 //! derivation of the channel set from its call sites; the private `Emitter`,
 //! `Notify`, `Target`, `Resolve`, `Format`, `Visit_Group`, `CallName`,
-//! `FirstArgument` and `Event` helpers serve those passes alone.
+//! `FirstArgument` and `Event` helpers serve those passes alone. `Collect_Tuples`
+//! resolves the tuple-returning helper bindings `Resolve_Expression` reads.
 
 use bbtree::unsync::BBTreeMap;
 
@@ -83,12 +114,20 @@ pub fn Rust(
 		return Err(vec![format!("{Path}: {Each}")]);
 	}));
 
+	let Consts = Collect_Consts(&Source, Events);
+
+	let Tuples = Collect_Tuples(&Source, Events, &Consts);
+
 	let mut Collector = RustCollector {
 		File:Path.to_string(),
 
 		Found:Vec::new(),
 
 		Events,
+
+		Consts:&Consts,
+
+		Tuples:&Tuples,
 
 		Scopes:Vec::new(),
 	};
@@ -109,6 +148,14 @@ struct RustCollector<'a> {
 	/// The event table that resolves a `SkyEvent::Enum::<Variant>` argument.
 	Events:&'a [Event::Struct],
 
+	/// The module-level `const` bindings that hold a resolved wire, a
+	/// `format!` prefix or a union of them.
+	Consts:&'a BBTreeMap<String, Target>,
+
+	/// The module-level function bindings whose returned tuple's first element
+	/// resolves to a wire (`AlreadyOpenEvent` and its kind).
+	Tuples:&'a BBTreeMap<String, Target>,
+
 	/// The local `let` bindings per open block that hold a resolved wire or
 	/// a `format!` prefix.
 	Scopes:Vec<BBTreeMap<String, Target>>,
@@ -122,6 +169,9 @@ enum Target {
 
 	/// The literal prefix of a `format!` channel, completed at run time.
 	Prefix(String),
+
+	/// Every concrete target a `match` expression's arms resolve to.
+	Many(Vec<Target>),
 }
 
 impl Target {
@@ -133,8 +183,133 @@ impl Target {
 			Target::Prefix(Prefix) => {
 				Prefix.starts_with("sky://") && Prefix.len() > "sky://".len()
 			},
+
+			Target::Many(Each) => Each.iter().any(Target::Sky),
 		}
 	}
+}
+
+/// The module-level `const` bindings in one parsed file that resolve to a
+/// `sky://` target, resolved to a fixed point so one `const` may name another.
+fn Collect_Consts(
+	Source:&syn::File,
+
+	Events:&[Event::Struct],
+) -> BBTreeMap<String, Target> {
+	struct RawCollector {
+		/// Every `const` name and initializer, in source order.
+		Raw:Vec<(String, syn::Expr)>,
+	}
+
+	impl<'ast> syn::visit::Visit<'ast> for RawCollector {
+		/// Remember one `const` item's name and initializer.
+		fn visit_item_const(&mut self, Node:&'ast syn::ItemConst) {
+			self.Raw.push((Node.ident.to_string(), (*Node.expr).clone()));
+
+			syn::visit::visit_item_const(self, Node);
+		}
+	}
+
+	let mut Raw = RawCollector { Raw:Vec::new() };
+
+	syn::visit::Visit::visit_file(&mut Raw, Source);
+
+	let mut Consts:BBTreeMap<String, Target> = BBTreeMap::new();
+
+	let NoScopes:Vec<BBTreeMap<String, Target>> = Vec::new();
+
+	let NoTuples:BBTreeMap<String, Target> = BBTreeMap::new();
+
+	for _ in 0..Raw.Raw.len() {
+		let mut Progress = false;
+
+		for (Name, Expression) in &Raw.Raw {
+			if Consts.contains_key(Name) {
+				continue;
+			}
+
+			if let Some(Target) =
+				Resolve_Expression(
+					Expression,
+					&NoScopes,
+					&Consts,
+					&NoTuples,
+					Events,
+				)
+			{
+				if Target.Sky() {
+					Consts.insert(Name.clone(), Target);
+
+					Progress = true;
+				}
+			}
+		}
+
+		if !Progress {
+			break;
+		}
+	}
+
+	Consts
+}
+
+/// The module-level functions in one parsed file whose body returns a tuple
+/// whose first element resolves to a `sky://` target, mapped to that target.
+///
+/// A tuple-returning helper (`fn AlreadyOpenEvent(uri) -> (&str, Value)`)
+/// names the channel in its returned tuple, so a call to it resolves to the
+/// first element; a `let (Channel, Payload) = Helper(...)` binding then
+/// carries that target into `LogSkyEmit`.
+fn Collect_Tuples(
+	Source:&syn::File,
+
+	Events:&[Event::Struct],
+
+	Consts:&BBTreeMap<String, Target>,
+) -> BBTreeMap<String, Target> {
+	struct RawCollector {
+		/// Every function name and its returned tuple's first element, in
+		/// source order.
+		Raw:Vec<(String, syn::Expr)>,
+	}
+
+	impl<'ast> syn::visit::Visit<'ast> for RawCollector {
+		/// Remember one function's name and the first element of the tuple its
+		/// block ends with.
+		fn visit_item_fn(&mut self, Node:&'ast syn::ItemFn) {
+			if let Some(syn::Stmt::Expr(syn::Expr::Tuple(Tuple), _)) =
+				Node.block.stmts.last()
+			{
+				if let Some(First) = Tuple.elems.first() {
+					self.Raw.push((Node.sig.ident.to_string(), First.clone()));
+				}
+			}
+
+			syn::visit::visit_item_fn(self, Node);
+		}
+	}
+
+	let mut Raw = RawCollector { Raw:Vec::new() };
+
+	syn::visit::Visit::visit_file(&mut Raw, Source);
+
+	let mut Tuples:BBTreeMap<String, Target> = BBTreeMap::new();
+
+	let NoScopes:Vec<BBTreeMap<String, Target>> = Vec::new();
+
+	let NoTuples:BBTreeMap<String, Target> = BBTreeMap::new();
+
+	for (Name, Expression) in &Raw.Raw {
+		if let Some(Target) =
+			Resolve_Expression(Expression, &NoScopes, Consts, &NoTuples, Events)
+		{
+			if Target.Sky() {
+				Tuples.insert(Name.clone(), Target);
+			}
+		}
+	}
+
+	Tuples
 }
 
 impl<'ast, 'a> syn::visit::Visit<'ast> for RustCollector<'a> {
@@ -153,8 +328,18 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for RustCollector<'a> {
 				self.Record(&Node.args, 1);
 			} else if Name == "Fn" && Notify(&Node.func) {
 				self.Record(&Node.args, 1);
+			} else if Name == "emit_to" {
+				self.Record(&Node.args, 2);
 			} else if Emitter(&Name) {
+				let Before = self.Found.len();
+
 				self.Record(&Node.args, 0);
+
+				if self.Found.len() == Before {
+					// An `Emit*` helper taking the handle first and the
+					// channel second (`EmitSky(handle, channel, payload)`).
+					self.Record(&Node.args, 1);
+				}
 			}
 		}
 
@@ -163,7 +348,11 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for RustCollector<'a> {
 
 	/// Record a method call whose method is an emitter.
 	fn visit_expr_method_call(&mut self, Node:&'ast syn::ExprMethodCall) {
-		if Emitter(&Node.method.to_string()) {
+		let Name = Node.method.to_string();
+
+		if Name == "emit_to" {
+			self.Record(&Node.args, 1);
+		} else if Emitter(&Name) {
 			self.Record(&Node.args, 0);
 		}
 
@@ -182,11 +371,30 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for RustCollector<'a> {
 	/// Record a `let` binding whose initializer resolves to a `sky://` wire
 	/// or a `format!` prefix.
 	fn visit_local(&mut self, Node:&'ast syn::Local) {
-		if let (syn::Pat::Ident(Ident), Some(Init)) = (&Node.pat, &Node.init) {
-			if let Some(Wire) = self.Resolve(&Init.expr) {
-				if Wire.Sky() {
-					if let Some(Scope) = self.Scopes.last_mut() {
-						Scope.insert(Ident.ident.to_string(), Wire);
+		if let Some(Init) = &Node.init {
+			let Name = match &Node.pat {
+				syn::Pat::Ident(Ident) => Some(Ident.ident.to_string()),
+
+				// A tuple binding (`let (Channel, Payload) = Helper(...)`)
+				// names the channel first; the initializer resolves to the
+				// helper's returned first element.
+				syn::Pat::Tuple(Tuple) => match Tuple.elems.first() {
+					Some(syn::Pat::Ident(Ident)) => {
+						Some(Ident.ident.to_string())
+					},
+
+					_ => None,
+				},
+
+				_ => None,
+			};
+
+			if let Some(Name) = Name {
+				if let Some(Wire) = self.Resolve(&Init.expr) {
+					if Wire.Sky() {
+						if let Some(Scope) = self.Scopes.last_mut() {
+							Scope.insert(Name, Wire);
+						}
 					}
 				}
 			}
@@ -198,21 +406,42 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for RustCollector<'a> {
 	/// Descend into an expression-position macro's token stream for Rust the
 	/// syntax tree cannot see (macro DSLs such as `Compositional::Trigger!`).
 	fn visit_expr_macro(&mut self, Node:&'ast syn::ExprMacro) {
-		MacroTokens(&Node.mac.tokens, &self.File, self.Events, &mut self.Found);
+		MacroTokens(
+			&Node.mac.tokens,
+			&self.File,
+			self.Events,
+			self.Consts,
+			self.Tuples,
+			&mut self.Found,
+		);
 
 		syn::visit::visit_expr_macro(self, Node);
 	}
 
 	/// Descend into a statement-position macro's token stream.
 	fn visit_stmt_macro(&mut self, Node:&'ast syn::StmtMacro) {
-		MacroTokens(&Node.mac.tokens, &self.File, self.Events, &mut self.Found);
+		MacroTokens(
+			&Node.mac.tokens,
+			&self.File,
+			self.Events,
+			self.Consts,
+			self.Tuples,
+			&mut self.Found,
+		);
 
 		syn::visit::visit_stmt_macro(self, Node);
 	}
 
 	/// Descend into an item-position macro's token stream.
 	fn visit_item_macro(&mut self, Node:&'ast syn::ItemMacro) {
-		MacroTokens(&Node.mac.tokens, &self.File, self.Events, &mut self.Found);
+		MacroTokens(
+			&Node.mac.tokens,
+			&self.File,
+			self.Events,
+			self.Consts,
+			self.Tuples,
+			&mut self.Found,
+		);
 
 		syn::visit::visit_item_macro(self, Node);
 	}
@@ -234,6 +463,10 @@ fn MacroTokens(
 
 	Events:&[Event::Struct],
 
+	Consts:&BBTreeMap<String, Target>,
+
+	Tuples:&BBTreeMap<String, Target>,
+
 	Found:&mut Vec<Emit::Struct>,
 ) {
 	for Tree in Tokens.clone() {
@@ -245,11 +478,11 @@ fn MacroTokens(
 
 		let Stream = Group.stream();
 
-		if Visit_Group(&Stream, File, Events, Found) {
+		if Visit_Group(&Stream, File, Events, Consts, Tuples, Found) {
 			continue;
 		}
 
-		MacroTokens(&Stream, File, Events, Found);
+		MacroTokens(&Stream, File, Events, Consts, Tuples, Found);
 	}
 }
 
@@ -261,6 +494,10 @@ fn Visit_Group(
 
 	Events:&[Event::Struct],
 
+	Consts:&BBTreeMap<String, Target>,
+
+	Tuples:&BBTreeMap<String, Target>,
+
 	Found:&mut Vec<Emit::Struct>,
 ) -> bool {
 	if let Ok(Block) = syn::parse2::<syn::Block>(quote::quote! { { #Stream } })
@@ -271,6 +508,10 @@ fn Visit_Group(
 			Found:std::mem::take(Found),
 
 			Events,
+
+			Consts,
+
+			Tuples,
 
 			Scopes:Vec::new(),
 		};
@@ -291,6 +532,10 @@ fn Visit_Group(
 			Found:std::mem::take(Found),
 
 			Events,
+
+			Consts,
+
+			Tuples,
 
 			Scopes:Vec::new(),
 		};
@@ -357,100 +602,206 @@ impl RustCollector<'_> {
 
 				Wires
 			},
+
+			Target::Many(Each) => {
+				let mut Wires:Vec<String> = Vec::new();
+
+				for Each in Each {
+					for Wire in self.Expand(Each) {
+						if !Wires.contains(&Wire) {
+							Wires.push(Wire);
+						}
+					}
+				}
+
+				Wires
+			},
 		}
 	}
 
 	/// The channel target an expression resolves to, when it resolves.
 	fn Resolve(&self, Expression:&syn::Expr) -> Option<Target> {
-		match Expression {
-			syn::Expr::Lit(_) => {
-				crate::Derive::Table::Str::Fn(Expression).map(Target::Wire)
-			},
+		Resolve_Expression(
+			Expression,
+			&self.Scopes,
+			self.Consts,
+			self.Tuples,
+			self.Events,
+		)
+	}
+}
 
-			syn::Expr::Paren(Value) => self.Resolve(&Value.expr),
+/// The channel target an expression resolves to, when it resolves.
+fn Resolve_Expression(
+	Expression:&syn::Expr,
 
-			syn::Expr::Reference(Value) => self.Resolve(&Value.expr),
+	Scopes:&[BBTreeMap<String, Target>],
 
-			syn::Expr::MethodCall(Value) => {
-				match Value.method.to_string().as_str() {
-					"AsStr" | "to_string" | "to_owned" => {
-						self.Resolve(&Value.receiver)
-					},
+	Consts:&BBTreeMap<String, Target>,
 
-					_ => None,
-				}
-			},
+	Tuples:&BBTreeMap<String, Target>,
 
-			syn::Expr::Macro(Value) => self.Format(Value),
+	Events:&[Event::Struct],
+) -> Option<Target> {
+	match Expression {
+		syn::Expr::Lit(_) => {
+			crate::Derive::Table::Str::Fn(Expression).map(Target::Wire)
+		},
 
-			syn::Expr::Path(Value) => {
-				let Segments:Vec<String> = Value
-					.path
-					.segments
-					.iter()
-					.map(|Each| Each.ident.to_string())
-					.collect();
+		syn::Expr::Paren(Value) => {
+			Resolve_Expression(&Value.expr, Scopes, Consts, Tuples, Events)
+		},
 
-				if Segments.len() == 1 {
-					return self
-						.Scopes
-						.iter()
-						.rev()
-						.find_map(|Each| Each.get(&Segments[0]).cloned());
-				}
+		syn::Expr::Reference(Value) => {
+			Resolve_Expression(&Value.expr, Scopes, Consts, Tuples, Events)
+		},
 
-				if Segments.len() >= 2 && Segments[Segments.len() - 2] == "Enum"
+		syn::Expr::MethodCall(Value) => {
+			match Value.method.to_string().as_str() {
+				"AsStr" | "to_string" | "to_owned" => Resolve_Expression(
+					&Value.receiver,
+					Scopes,
+					Consts,
+					Tuples,
+					Events,
+				),
+
+				_ => None,
+			}
+		},
+
+		syn::Expr::Macro(Value) => Format_Expression(Value),
+
+		syn::Expr::Tuple(Value) => Value
+			.elems
+			.first()
+			.and_then(|Each| Resolve_Expression(Each, Scopes, Consts, Tuples, Events)),
+
+		syn::Expr::Call(Value) => {
+			let Name = match &*Value.func {
+				syn::Expr::Path(Path)
+					if Path.path.segments.len() == 1 =>
 				{
-					let Variant = &Segments[Segments.len() - 1];
+					Some(Path.path.segments[0].ident.to_string())
+				},
 
-					return self
-						.Events
-						.iter()
-						.find(|Each| &Each.Variant == Variant)
-						.map(|Each| Target::Wire(Each.Wire.clone()));
+				_ => None,
+			};
+
+			Name.and_then(|Each| Tuples.get(&Each).cloned())
+		},
+
+		syn::Expr::Path(Value) => {
+			let Segments:Vec<String> = Value
+				.path
+				.segments
+				.iter()
+				.map(|Each| Each.ident.to_string())
+				.collect();
+
+			if Segments.len() == 1 {
+				return Scopes
+					.iter()
+					.rev()
+					.find_map(|Each| Each.get(&Segments[0]).cloned())
+					.or_else(|| Consts.get(&Segments[0]).cloned());
+			}
+
+			if Segments.len() >= 2 && Segments[Segments.len() - 2] == "Enum" {
+				let Variant = &Segments[Segments.len() - 1];
+
+				return Events
+					.iter()
+					.find(|Each| &Each.Variant == Variant)
+					.map(|Each| Target::Wire(Each.Wire.clone()));
+			}
+
+			None
+		},
+
+		syn::Expr::Match(Value) => {
+			let mut Targets:Vec<Target> = Vec::new();
+
+			for Arm in &Value.arms {
+				if Arm.guard.is_some() {
+					continue;
 				}
 
-				None
-			},
+				let Some(Target) =
+					Resolve_Expression(&Arm.body, Scopes, Consts, Tuples, Events)
+				else {
+					continue;
+				};
 
-			_ => None,
-		}
+				if Target.Sky() && !Targets.iter().any(|Each| Same(Each, &Target))
+				{
+					Targets.push(Target);
+				}
+			}
+
+			match Targets.len() {
+				0 => None,
+
+				1 => Targets.into_iter().next(),
+
+				_ => Some(Target::Many(Targets)),
+			}
+		},
+
+		_ => None,
+	}
+}
+
+/// Whether two targets name the same wire, prefix or arm set.
+fn Same(Left:&Target, Right:&Target) -> bool {
+	match (Left, Right) {
+		(Target::Wire(Left), Target::Wire(Right)) => Left == Right,
+
+		(Target::Prefix(Left), Target::Prefix(Right)) => Left == Right,
+
+		(Target::Many(Left), Target::Many(Right)) => {
+			Left.len() == Right.len()
+				&& Left.iter().zip(Right).all(|(Left, Right)| Same(Left, Right))
+		},
+
+		_ => false,
+	}
+}
+
+/// The channel target a `format!` macro names: its literal text before the
+/// first placeholder, or the whole literal when there is none.
+fn Format_Expression(
+	Expression:&syn::ExprMacro,
+) -> Option<Target> {
+	if Expression.mac.path.segments.last()?.ident.to_string() != "format" {
+		return None;
 	}
 
-	/// The channel target a `format!` macro names: its literal text before the
-	/// first placeholder, or the whole literal when there is none.
-	fn Format(&self, Expression:&syn::ExprMacro) -> Option<Target> {
-		if Expression.mac.path.segments.last()?.ident.to_string() != "format" {
-			return None;
-		}
+	let Arguments = Expression
+		.mac
+		.parse_body_with(
+			syn::punctuated::Punctuated::<syn::Expr, syn::Token![,]>::parse_terminated,
+		)
+		.ok()?;
 
-		let Arguments = Expression
-			.mac
-			.parse_body_with(
-				syn::punctuated::Punctuated::<syn::Expr, syn::Token![,]>::parse_terminated,
-			)
-			.ok()?;
+	let Template = Arguments.first().and_then(crate::Derive::Table::Str::Fn)?;
 
-		let Template =
-			Arguments.first().and_then(crate::Derive::Table::Str::Fn)?;
+	if !Template.starts_with("sky://") {
+		return None;
+	}
 
-		if !Template.starts_with("sky://") {
-			return None;
-		}
+	match Template.find('{') {
+		Some(At) => {
+			let Prefix = &Template[..At];
 
-		match Template.find('{') {
-			Some(At) => {
-				let Prefix = &Template[..At];
+			if Prefix.len() <= "sky://".len() {
+				return None;
+			}
 
-				if Prefix.len() <= "sky://".len() {
-					return None;
-				}
+			Some(Target::Prefix(Prefix.to_string()))
+		},
 
-				Some(Target::Prefix(Prefix.to_string()))
-			},
-
-			None => Some(Target::Wire(Template)),
-		}
+		None => Some(Target::Wire(Template)),
 	}
 }
 
@@ -472,7 +823,10 @@ fn Notify(Callee:&syn::Expr) -> bool {
 
 /// Whether one callee identifier is an emitter call.
 fn Emitter(Name:&str) -> bool {
-	Name.starts_with("Emit") || Name == "emit" || Name == "emit_str"
+	Name.starts_with("Emit")
+		|| Name == "emit"
+		|| Name == "emit_str"
+		|| Name == "emit_to"
 }
 
 /// Read every listener use in one TypeScript module.
@@ -620,7 +974,7 @@ pub fn Join(
 	let mut Found:BBTreeMap<String, Channel::Struct> = BBTreeMap::new();
 
 	for Each in Emits {
-		Found
+		let Row = Found
 			.entry(Each.Name.clone())
 			.or_insert_with(|| {
 				Channel::Struct {
@@ -630,9 +984,11 @@ pub fn Join(
 
 					Name:Each.Name.clone(),
 				}
-			})
-			.EmittedFrom
-			.push(Each.File.clone());
+			});
+
+		if !Row.EmittedFrom.contains(&Each.File) {
+			Row.EmittedFrom.push(Each.File.clone());
+		}
 	}
 
 	for Each in Listens {

@@ -99,9 +99,9 @@ graph TB
   into its Markdown index; `Documentation` renders or verifies rustdoc trees;
   `Derive` projects an upstream module into behavioural IR.
 - **Script and release** - `Script` runs one environment or release script
-  (`Profile`, `Environment`, `Marker`, `Clean`, `Capture`, `Sign`) and lists,
-  shows, or validates them; `Release` plans or writes a version and its notes
-  from a `--From`/`--To` range.
+  (`Profile`, `Environment`, `Marker`, `Clean`, `Capture`, `Sign`, `Notarize`,
+  `Updater`) and lists, shows, or validates them; `Release` plans or writes a
+  version and its notes from a `--From`/`--To` range.
 - **Knowledge** - `Knowledge` fills the store from facts; `Place`, `Pages`,
   `Workaround`, `Claim`, `Publish`, `Ask`, `Duplicates`, `Tick`, `Dispatch`,
   `Resolve`, `Plan`, `Receipt`, `Verify`, and `Reconcile` manage placements,

@@ -10,8 +10,11 @@
 //!
 //! ## Limits
 //!
-//! - Does not derive the product name or sign, notarize or update anything; it
-//!   declares the settings.
+//! - Does not itself derive the product name or sign, notarize or update
+//!   anything; it declares the settings. `Script::{Sign,Notarize,Updater}`
+//!   consume the platform blocks to produce the artefacts, and
+//!   `Build::Export` verifies a pre-existing signature, notarization ticket or
+//!   updater manifest when a `Sign`, `Notarize` or `Updater` block is non-empty.
 //! - Does not load the configuration; `Configuration::Load` owns the reader.
 //!
 //! Because: the product name is derived from the profile, and the derivation

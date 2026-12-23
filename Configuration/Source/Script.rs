@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Schema index:` declares the script context: the two closed sets (`Verb`,
-//!   `Action`), the dispatcher (`Run`) and the six script modules (`Profile`,
-//!   `Environment`, `Marker`, `Clean`, `Capture`, `Sign`).
+//!   `Action`), the dispatcher (`Run`) and the eight script modules (`Profile`,
+//!   `Environment`, `Marker`, `Clean`, `Capture`, `Sign`, `Notarize`,
+//!   `Updater`).
 //! - `MUST` keep the parser's closed sets and the dispatcher's arms the same:
 //!   `Verb::Enum` and `Action::Enum` have no catch-all variant.
 //! - `MUST` pass `--DryRun` to every script arm, so each module decides with it
@@ -26,10 +27,14 @@ pub mod Environment;
 
 pub mod Marker;
 
+pub mod Notarize;
+
 pub mod Profile;
 
 pub mod Run;
 
 pub mod Sign;
+
+pub mod Updater;
 
 pub mod Verb;

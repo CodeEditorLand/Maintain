@@ -10,8 +10,14 @@
 //!   them with `Derive::SkyChannel::Extract::Join`, and render
 //!   `SkyChannels.ts`. `Extract::Rust` expands a `format!("sky://...")` literal
 //!   prefix (directly or through a local binding) to every table wire that
-//!   starts with it, and reads `SendNotification::Fn`/`RelayToSky::Fn` channel
-//!   arguments.
+//!   starts with it, resolves module-level `const` channels and `match`
+//!   expressions whose arms name `sky://` wires, reads
+//!   `SendNotification::Fn`/`RelayToSky::Fn` channel arguments, reads an
+//!   `Emit*` helper's argument-1 channel (`EmitSky(handle, channel, payload)`)
+//!   when argument 0 does not resolve, and resolves a `LogSkyEmit` channel
+//!   bound by destructuring a tuple-returning helper in the same module
+//!   (`let (Channel, Payload) = AlreadyOpenEvent(uri)`); `Join` lists each
+//!   emitting file once per channel.
 //! - `Warn(Found:&[Channel::Struct])`: print every channel with an emitter and
 //!   no listener, or a listener and no emitter, without dropping it.
 //! - `MUST` every channel name come from parsed syntax or the event table,
@@ -32,6 +38,9 @@
 //!   only when it is a literal, a `SkyEvent::Enum::<Variant>.AsStr()` path or a
 //!   local `let` binding to one of those; a parameter passed through another
 //!   wrapper is invisible.
+//! - A tuple-returning helper is resolved only when it is defined in the same
+//!   module and its tuple is the block's last expression; a helper imported
+//!   from another module or returning a named struct is invisible.
 //! - A dynamically formatted channel is recorded against every `SkyEvent` wire
 //!   sharing its literal prefix, not the one suffix the runtime picks, so a
 //!   prefix can over-approximate the concrete channel.

@@ -5,13 +5,14 @@
 //! - `Struct`: the macOS signing settings: `Identity`, `Entitlements`,
 //!   `HardenedRuntime` and `GatekeeperAssess`, all optional.
 //! - `MUST` pin the serde keys to the shipped spellings `identity`,
-//!   `entitlements`, `hardenedRuntime` and `gatekeeper_assess` (mechanism:
-//!   `#[serde(rename = "...")]`).
+//!   `entitlements`, `hardened_runtime` and `gatekeeper_assess` (mechanism:
+//!   `#[serde(rename = "...")]`); the camel spelling `hardenedRuntime` is
+//!   accepted as an alias because the Tauri configuration uses it.
 //!
 //! ## Limits
 //!
 //! - Does not carry a secret: the identity is a name and the signing material
-//!   stays in the keychain.
+//!   stays in the keychain; `Script::Sign` consumes the block on macOS.
 //! - Does not supply a default: an absent switch deserialises to `None`.
 
 use serde::Deserialize;
@@ -28,7 +29,7 @@ pub struct Struct {
 	pub Entitlements:Option<String>,
 
 	/// Whether the build enables the hardened runtime.
-	#[serde(rename = "hardenedRuntime")]
+	#[serde(rename = "hardened_runtime", alias = "hardenedRuntime")]
 	pub HardenedRuntime:Option<bool>,
 
 	/// Whether the build asks Gatekeeper to assess the product.

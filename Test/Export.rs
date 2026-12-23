@@ -11,6 +11,14 @@
 //!   `Store::Procedure::Export_Handlers` hook and returns `None` for `retire`.
 //! - `MUST` digest a present bundle or refuse its absence naming the path, and
 //!   digest the profile for `settle`.
+//! - `package` verifies the pre-existing distribution artefact a non-empty
+//!   signing, notarization or updater setting asks for, and refuses naming the
+//!   configured setting when the host cannot perform the check or the fixture
+//!   bundle carries no verifiable artefact.
+//! - `distribution_script_verbs_are_declared`: `Script/Verb.rs` declares the
+//!   `Sign`, `Notarize` and `Updater` verbs, and `Script/Updater.rs` signs
+//!   updater artefacts and writes `bundle/updater/latest.json` from
+//!   `LAND_UPDATER_BASE_URL`.
 //!
 //! ## Limits
 //!
@@ -306,6 +314,162 @@ fn package_digests_the_bundle_or_refuses_its_absence() {
 	let _ = std::fs::remove_dir_all(&Root);
 }
 
+/// Runs the `package` handler with one distribution configuration and returns
+/// the refusal the verification produces.
+fn PackageRefusal(
+	Binary:LibraryMaintain::Configuration::Binary::Struct,
+) -> String {
+	let mut Fixture = Context();
+
+	Fixture.Root = std::env::temp_dir().join(format!(
+		"maintain-export-distribution-{}",
+		std::process::id()
+	));
+
+	Fixture.Config.Binary = Some(Binary);
+
+	let Handler = Export::Handler_For("package").expect("package handler");
+
+	match Handler(&Fixture) {
+		Ok(_) => panic!("the distribution setting must be refused"),
+
+		Err(Cause) => Cause,
+	}
+}
+
+/// Assert `package` verifies each configured distribution setting and refuses
+/// the fixture bundle when the artefact cannot be verified, naming the setting.
+#[test]
+fn package_verifies_configured_distribution_settings() {
+	let Empty = || LibraryMaintain::Configuration::Binary::Struct {
+		IdentifierTemplate:None,
+
+		NameTemplate:None,
+
+		Notarize:None,
+
+		Sign:None,
+
+		Updater:None,
+
+		VersionFormat:None,
+	};
+
+	let MacOS = LibraryMaintain::Configuration::Binary::Struct {
+		Sign:Some(LibraryMaintain::Configuration::Binary::Sign::Struct {
+			Linux:None,
+
+			MacOS:Some(
+				LibraryMaintain::Configuration::Binary::Sign::MacOS::Struct {
+					Entitlements:None,
+
+					GatekeeperAssess:None,
+
+					HardenedRuntime:None,
+
+					Identity:Some(String::from("Developer ID Application")),
+				},
+			),
+
+			Windows:None,
+		}),
+
+		..Empty()
+	};
+
+	assert!(
+		PackageRefusal(MacOS).contains("binary.sign.macos.identity is set")
+	);
+
+	let Windows = LibraryMaintain::Configuration::Binary::Struct {
+		Sign:Some(LibraryMaintain::Configuration::Binary::Sign::Struct {
+			Linux:None,
+
+			MacOS:None,
+
+			Windows:Some(
+				LibraryMaintain::Configuration::Binary::Sign::Windows::Struct {
+					Certificate:Some(String::from("certificate.pfx")),
+
+					TsaCanOnlyAccessURLs:None,
+
+					Thumbprint:None,
+
+					TimestampServer:None,
+				},
+			),
+		}),
+
+		..Empty()
+	};
+
+	assert!(
+		PackageRefusal(Windows).contains("binary.sign.windows is configured")
+	);
+
+	let Linux = LibraryMaintain::Configuration::Binary::Struct {
+		Sign:Some(LibraryMaintain::Configuration::Binary::Sign::Struct {
+			Linux:Some(
+				LibraryMaintain::Configuration::Binary::Sign::Linux::Struct {
+					GPGKey:Some(String::from("key-id")),
+
+					GPGPassphraseEnvironmentVariable:None,
+				},
+			),
+
+			MacOS:None,
+
+			Windows:None,
+		}),
+
+		..Empty()
+	};
+
+	assert!(PackageRefusal(Linux).contains("binary.sign.linux.gpg_key is set"));
+
+	let Notarize = LibraryMaintain::Configuration::Binary::Struct {
+		Notarize:Some(
+			LibraryMaintain::Configuration::Binary::Notarize::Struct {
+				MacOS:Some(
+					LibraryMaintain::Configuration::Binary::Notarize::MacOS::Struct {
+						AppleID:Some(String::from("dev@example.com")),
+
+						Issuer:None,
+
+						KeyID:None,
+
+						KeyPath:None,
+
+						PasswordEnvironmentVariable:None,
+
+						TeamID:None,
+					},
+				),
+			},
+		),
+
+		..Empty()
+	};
+
+	assert!(PackageRefusal(Notarize).contains("binary.notarize.macos is configured"));
+
+	let Updater = LibraryMaintain::Configuration::Binary::Struct {
+		Updater:Some(
+			LibraryMaintain::Configuration::Binary::Updater::Struct {
+				Enabled:Some(true),
+
+				Endpoints:None,
+
+				Pubkey:Some(String::from("public-key")),
+			},
+		),
+
+		..Empty()
+	};
+
+	assert!(PackageRefusal(Updater).contains("binary.updater is enabled with a pubkey"));
+}
+
 /// Assert `settle` reports the profile digest, command and gate.
 #[test]
 fn settle_handler_digests_the_profile() {
@@ -348,4 +512,32 @@ fn every_export_hook_has_a_handler_arm() {
 		Export::Handler_For("retire").is_none(),
 		"retire is terminal and has no handler"
 	);
+}
+
+/// Assert the distribution script verbs are declared and the updater writes
+/// the manifest from the configured base URL.
+#[test]
+fn distribution_script_verbs_are_declared() {
+	let Verb = include_str!("../Configuration/Source/Script/Verb.rs");
+
+	for Name in ["Sign", "Notarize", "Updater"] {
+		assert!(
+			Verb.contains(&format!("name = \"{Name}\"")),
+			"the {Name} script verb is declared"
+		);
+	}
+
+	let Updater = include_str!("../Configuration/Source/Script/Updater.rs");
+
+	for Token in [
+		"latest.json",
+		"LAND_UPDATER_BASE_URL",
+		"TAURI_SIGNING_PRIVATE_KEY",
+		"bundle",
+	] {
+		assert!(
+			Updater.contains(Token),
+			"the updater script covers {Token}"
+		);
+	}
 }

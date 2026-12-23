@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the six script operations the `Script` command dispatches:
-//!   profile, environment, marker, clean, capture and sign.
+//! - `Enum`: the eight script operations the `Script` command dispatches:
+//!   profile, environment, marker, clean, capture, sign, notarize and updater.
 //! - `MUST` declare a PascalCase `#[value(name)]` on every variant, so the
 //!   command surface is PascalCase like the rest of `Maintain`.
 //! - Refuses a free-form name: clap parses only the declared `ValueEnum`
@@ -46,4 +46,12 @@ pub enum Enum {
 	/// Sign the Tauri bundle with the Mountain entitlements.
 	#[value(name = "Sign")]
 	Sign,
+
+	/// Notarize and staple the built macOS bundle.
+	#[value(name = "Notarize")]
+	Notarize,
+
+	/// Sign the updater artefacts and write the update manifest.
+	#[value(name = "Updater")]
+	Updater,
 }

@@ -8,7 +8,8 @@
 //!   computes the compiled Rest source digest and request cache key, writes the
 //!   request, runs `Rest WorkbenchBundle --Request <path> --Out
 //!   Element/Rest/Target/Bundle/<buildId>/<variant>`, validates the emitted
-//!   manifest's schema, files, sha256 hashes and entry, inserts
+//!   manifest's schema, base, files, sha256 hashes, entry and runtime root,
+//!   inserts
 //!   `LAND_REST_BUNDLE_MANIFEST`, `LAND_REST_BUNDLE_DIR`,
 //!   `LAND_REST_BUNDLE_VARIANT`, `LAND_REST_BUNDLE_BASE`,
 //!   `LAND_REST_BUNDLE_BUILD_ID` and the cache/manifest digests into
@@ -17,6 +18,9 @@
 //!   non-zero Rest exit, an unknown manifest schema, a missing or mismatched
 //!   file/hash, and a missing or unlisted entry (mechanism: `Result` and the
 //!   validation helpers).
+//! - `MUST` require, in bundled mode, a manifest `base` equal to the plan
+//!   base and a safe `runtime.vscodeFileRoot` under that base (mechanism:
+//!   `Validate_Manifest` and `Safe_Url_Path`).
 //! - `MUST` pass the same request and output paths to Rest that the request
 //!   names (mechanism: `Request_Path`, `Out_Dir`).
 //!
@@ -556,17 +560,60 @@ fn Validate_Manifest(
 	}
 
 	if Plan.Mode == "bundled" {
-		if let Some(Root) = Value
+		let Base = Value
+			.get("base")
+			.and_then(serde_json::Value::as_str)
+			.filter(|Each| !Each.is_empty())
+			.ok_or_else(|| {
+				Enum::Refused(String::from("bundle manifest has no base"))
+			})?;
+
+		if !Safe_Url_Path(Base) || !Base.ends_with('/') {
+			return Err(Enum::Refused(format!(
+				"bundle manifest base `{Base}` is not an absolute URL path \
+				 ending in `/`"
+			)));
+		}
+
+		if Base != Plan.Base.as_str() {
+			return Err(Enum::Refused(format!(
+				"bundle manifest base `{Base}` does not match plan `{}`",
+				Plan.Base
+			)));
+		}
+
+		let RootRaw = Value
 			.get("runtime")
 			.and_then(|Each| Each.get("vscodeFileRoot"))
 			.and_then(serde_json::Value::as_str)
-		{
-			if Root.contains("/Static/Application/") {
-				return Err(Enum::Refused(format!(
-					"bundle manifest runtime.vscodeFileRoot `{Root}` points \
-					 at the unbundled /Static/Application/ tree"
-				)));
-			}
+			.filter(|Each| !Each.is_empty())
+			.ok_or_else(|| {
+				Enum::Refused(String::from(
+					"bundle manifest has no runtime.vscodeFileRoot",
+				))
+			})?;
+
+		let Root = if RootRaw.starts_with('/') {
+			RootRaw.to_string()
+		} else {
+			format!(
+				"{Base}{}",
+				RootRaw.strip_prefix("./").unwrap_or(RootRaw)
+			)
+		};
+
+		if !Safe_Url_Path(&Root) {
+			return Err(Enum::Refused(format!(
+				"bundle manifest runtime.vscodeFileRoot `{Root}` is not a \
+				 safe URL path"
+			)));
+		}
+
+		if !Root.starts_with(Base) {
+			return Err(Enum::Refused(format!(
+				"bundle manifest runtime.vscodeFileRoot `{Root}` must be \
+				 under base `{Base}` in bundled mode"
+			)));
 		}
 	}
 
@@ -591,4 +638,18 @@ fn Safe_Relative(Relative:&str) -> bool {
 
 	Path.components()
 		.all(|Each| matches!(Each, Component::Normal(_)))
+}
+
+/// Whether `Value` is a safe absolute URL path with no `.`/`..` segments.
+fn Safe_Url_Path(Value:&str) -> bool {
+	if !Value.starts_with('/') {
+		return false;
+	}
+
+	Value.bytes().all(|Each| {
+		Each.is_ascii_alphanumeric()
+			|| matches!(Each, b'.' | b'_' | b'~' | b'-' | b'/')
+	}) && Value
+		.split('/')
+		.all(|Segment| Segment != "." && Segment != "..")
 }

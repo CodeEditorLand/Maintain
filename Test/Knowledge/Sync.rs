@@ -9,8 +9,11 @@
 //! - `Handler`: a synthetic `pub async fn handle_*` fixture yields one record
 //!   with its derived wire name; private and non-async spellings are ignored.
 //! - `SkyChannel`: the Rust emit reader resolves string literals,
-//!   `SkyEvent::Enum::<Variant>.AsStr()` through the event table, `LogSkyEmit`
-//!   channel arguments and local `let` bindings; it finds the
+//!   `SkyEvent::Enum::<Variant>.AsStr()` through the event table, `emit_to`
+//!   channel arguments (the second argument after the target), `LogSkyEmit`
+//!   channel arguments, local `let` bindings, module `const` bindings and
+//!   `match` expressions (one row per arm); `Join` folds both sides into one
+//!   row per channel with each emitting file listed once; it finds the
 //!   `sky://storage/changed` call site in the pinned `DispatchMatch.rs` and
 //!   `sky://documents/open` in `OpenDocument.rs`.
 //!
@@ -309,6 +312,97 @@ fn Sky_Macro_Emits() {
 	);
 }
 
+/// The Rust emit reader resolves module `const` chains and `match` arms.
+#[test]
+fn Sky_Const_And_Match_Emits() {
+	let Emits = SkyChannel::Extract::Rust(
+		concat!(
+			"const WIRE: &str = \"sky://fixture/const\";\n",
+			"const ALIAS: &str = WIRE;\n",
+			"fn f(Kind: u8) {\n",
+			"	let _ = handle.emit(ALIAS, payload);\n",
+			"	let Name = match Kind {\n",
+			"		0 => \"sky://fixture/a\",\n",
+			"		_ => \"sky://fixture/b\",\n",
+			"	};\n",
+			"	let _ = handle.emit(Name, payload);\n",
+			"}\n",
+		),
+		"Fixture.rs",
+		&[],
+	)
+	.expect("the fixture parses");
+
+	let Names:Vec<&str> = Emits.iter().map(|Each| Each.Name.as_str()).collect();
+
+	assert_eq!(
+		Names,
+		vec![
+			"sky://fixture/const",
+			"sky://fixture/a",
+			"sky://fixture/b"
+		]
+	);
+}
+
+/// `Join` folds duplicate call sites from one file into a single emitter entry.
+#[test]
+fn Sky_Join_Dedupes_Emitter_Files() {
+	let Emits = vec![
+		SkyChannel::Project::Emit::Struct {
+			Name:"sky://fixture/dedupe".to_string(),
+
+			File:"A.rs".to_string(),
+		},
+		SkyChannel::Project::Emit::Struct {
+			Name:"sky://fixture/dedupe".to_string(),
+
+			File:"A.rs".to_string(),
+		},
+		SkyChannel::Project::Emit::Struct {
+			Name:"sky://fixture/dedupe".to_string(),
+
+			File:"B.rs".to_string(),
+		},
+	];
+
+	let Rows = SkyChannel::Extract::Join(&Emits, &[]);
+
+	assert_eq!(Rows.len(), 1);
+
+	assert_eq!(Rows[0].Name, "sky://fixture/dedupe");
+
+	assert_eq!(
+		Rows[0].EmittedFrom,
+		vec!["A.rs".to_string(), "B.rs".to_string()]
+	);
+
+	assert!(!Rows[0].ListenedFromSky);
+}
+
+/// The Rust emit reader resolves `emit_to`'s channel, not its target.
+#[test]
+fn Sky_Emit_To() {
+	let Emits = SkyChannel::Extract::Rust(
+		concat!(
+			"fn f() {\n",
+			"	let _ = handle.emit_to(\"main\", \"sky://fixture/emit-to\", payload);\n",
+			"	let _ = Emitter::emit_to(&handle, \"main\", \"sky://fixture/ufcs\", payload);\n",
+			"}\n",
+		),
+		"Fixture.rs",
+		&[],
+	)
+	.expect("the fixture parses");
+
+	let Names:Vec<&str> = Emits.iter().map(|Each| Each.Name.as_str()).collect();
+
+	assert_eq!(
+		Names,
+		vec!["sky://fixture/emit-to", "sky://fixture/ufcs"]
+	);
+}
+
 /// The Rust emit reader resolves `SkyEvent::Enum::<Variant>.AsStr()` through
 /// the event table, the `LogSkyEmit` channel argument and a local `let`.
 #[test]
@@ -371,6 +465,40 @@ fn Sky_Enum_Emits() {
 		"the document open emit is read through the event table (got {} emits)",
 		Found.len()
 	);
+
+	assert!(
+		Found.iter().any(|Each| Each.Name == "sky://window/showTextDocument"),
+		"the tuple-destructured LogSkyEmit channel is read through the helper's returned tuple (got {} emits)",
+		Found.len()
+	);
+}
+
+/// The Rust emit reader resolves an `Emit*` helper whose channel is argument 1
+/// and a `LogSkyEmit` channel bound by destructuring a tuple-returning helper.
+#[test]
+fn Sky_Helper_And_Tuple_Emits() {
+	let Emits = SkyChannel::Extract::Rust(
+		concat!(
+			"fn EmitSky(handle:&Handle, Channel:&str, Payload:Value) {\n",
+			"	let _ = handle.emit(Channel, Payload);\n",
+			"}\n",
+			"fn AlreadyOpenEvent(uri:&str) -> (&'static str, Value) {\n",
+			"	(\"sky://fixture/focus\", payload(uri))\n",
+			"}\n",
+			"fn f() {\n",
+			"	EmitSky(handle, \"sky://fixture/helper\", payload);\n",
+			"	let (Channel, Payload) = AlreadyOpenEvent(\"x\");\n",
+			"	LogSkyEmit(handle, Channel, Payload);\n",
+			"}\n",
+		),
+		"Fixture.rs",
+		&[],
+	)
+	.expect("the fixture parses");
+
+	let Names:Vec<&str> = Emits.iter().map(|Each| Each.Name.as_str()).collect();
+
+	assert_eq!(Names, vec!["sky://fixture/helper", "sky://fixture/focus"]);
 }
 
 /// The Rust emit reader finds a `sky://` call site in the pinned dispatch file.

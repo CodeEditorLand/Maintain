@@ -52,8 +52,10 @@
 //!
 //! Implementation detail: `Dispatch`, `Build`, `VariantBuild`, `Relevant`,
 //! `Web`, `Server`, `Prepare`, `Compile_Cocoon` and `Rest_Producer` are the
-//! private steps `Fn` and `Execute` use; `TauriConfigOverride` is `pub(crate)`
-//! and is shared with `Run::CLI::Execute` and `Run::Process::Orchestrate`;
+//! private steps `Fn` and `Execute` use; `TauriConfigOverride`,
+//! `Featureless_Defaults`, `Publish_Environment` and
+//! `Prepare_Embedded_Frontend` are `pub(crate)` and shared with `Run::CLI`
+//! and `Run::Process::Orchestrate`;
 //! `List`,
 //! `Show`, `Validate`, `Resolve`, `Header`, `Print`, `Alias`, `Command`,
 //! `Dual`, `Overrides` and `Print_Workbench` live in
@@ -373,49 +375,14 @@ fn Build(
 	}
 
 	// Route-only profiles (and configured profiles without a feature set) have
-	// no profile environment of their own. Give them the build defaults the
-	// other profiles declare in `.vscode/land-config.json`, without overriding
-	// anything a profile, template or CLI override already supplied.
-	if Entry.Features.is_none() {
-		let Lower = Resolved.to_ascii_lowercase();
-
-		let Production = Lower.starts_with("production")
-			|| Lower.starts_with("release")
-			|| EnvironmentVariables
-				.get("NODE_ENV")
-				.map(|Value| Value == "production")
-				.unwrap_or(false);
-
-		let Defaults:[(&str, &str); 5] = [
-			(
-				"NODE_ENV",
-
-				match Production {
-					true => "production",
-
-					false => "development",
-				},
-			),
-			("NODE_VERSION", "22"),
-			("Bundle", "true"),
-			("Clean", "true"),
-			(
-				"Compile",
-
-				match Production {
-					true => "true",
-
-					false => "false",
-				},
-			),
-		];
-
-		for (Key, Value) in Defaults {
-			EnvironmentVariables
-				.entry(Key.to_string())
-				.or_insert_with(|| Value.to_string());
-		}
-	}
+	// no profile environment of their own. Give them the shared build defaults
+	// without overriding anything a profile, template or CLI override already
+	// supplied.
+	Featureless_Defaults(
+		&Resolved,
+		Entry.Features.is_some(),
+		&mut EnvironmentVariables,
+	);
 
 	// Resolve the one Rest–Sky plan row after the Route environment is merged,
 	// then publish its LandBundle* pairs for the bundle step and Sky.
@@ -857,6 +824,202 @@ fn Relevant(Key:&str) -> bool {
 		Key,
 		&[Common::Environment::Keys::Build],
 	)
+}
+
+/// Apply the default build environment for a profile without a feature set
+/// (a route-only profile or the standalone run). `HasFeatures` is true when
+/// the profile declares its own feature map, in which case its environment is
+/// authoritative and no default is supplied.
+pub(crate) fn Featureless_Defaults(
+	Profile:&str,
+	HasFeatures:bool,
+	Environment:&mut HashMap<String, String>,
+) {
+	if HasFeatures {
+		return;
+	}
+
+	let Lower = Profile.to_ascii_lowercase();
+
+	let Production = Lower.starts_with("production")
+		|| Lower.starts_with("release")
+		|| Environment
+			.get("NODE_ENV")
+			.map(|Value| Value == "production")
+			.unwrap_or(false);
+
+	let Defaults:[(&str, &str); 5] = [
+		(
+			"NODE_ENV",
+
+			match Production {
+				true => "production",
+
+				false => "development",
+			},
+		),
+		("NODE_VERSION", "22"),
+		("Bundle", "true"),
+		("Clean", "true"),
+		(
+			"Compile",
+
+			match Production {
+				true => "true",
+
+				false => "false",
+			},
+		),
+	];
+
+	for (Key, Value) in Defaults {
+		Environment
+			.entry(Key.to_string())
+			.or_insert_with(|| Value.to_string());
+	}
+}
+
+/// Fold the Rest tree digest and the Rest-bundle request cache key into the
+/// raw `Increment`, then publish the provider-owned `__INCREMENT__`, `__DEV__`,
+/// `__TRACK_DISPOSABLES__` and `__LAND_DEFINES__` globals for every child
+/// process (turbo, Sky, Cocoon, Tauri). Shared by `Maintain Build` and
+/// `Maintain Run`.
+pub(crate) fn Publish_Environment(
+	Cwd:&std::path::Path,
+	Environment:&mut HashMap<String, String>,
+) {
+	// The Worker bakes `__INCREMENT__` into the service worker's cache names.
+	// Pass the Rest tree digest as the raw `Increment` when the caller did not
+	// supply one; the canonical shape (prefix and fallback) is owned by
+	// `Common::Build::Increment`, which Rest Compile and Maintain Pages
+	// consume. Leaving it unset on a failed digest lets that provider choose
+	// the fallback instead of pinning every rebuild to `Unversioned`.
+	if Environment
+		.get("Increment")
+		.map(|Value| Value.trim().is_empty())
+		.unwrap_or(true)
+	{
+		let Rest = Cwd.join("Element/Rest/Target/Microsoft/VSCode/out");
+
+		if let Ok(Digest) = Store::Publish::Digest(&Rest) {
+			if !Digest.trim().is_empty() {
+				Environment.insert(String::from("Increment"), Digest);
+			}
+		}
+	}
+
+	// The Sky/Worker cache must also invalidate when the Rest bundle changes
+	// even if the compiled Rest tree digest did not: fold the request cache key
+	// and manifest digest into the raw `Increment` that `__INCREMENT__` derives
+	// from.
+	if let Some(Cache_Key) = Environment.get("LandBundleCacheKey").cloned() {
+		let Manifest_Digest = Environment
+			.get("LandBundleManifestDigest")
+			.cloned()
+			.unwrap_or_default();
+
+		let Bundle_Key = match Manifest_Digest.trim().is_empty() {
+			true => Cache_Key,
+
+			false => format!("{Cache_Key}|{Manifest_Digest}"),
+		};
+
+		if !Bundle_Key.trim().is_empty() {
+			let Current =
+				Environment.get("Increment").cloned().unwrap_or_default();
+
+			let Combined = match Current.trim().is_empty() {
+				true => Bundle_Key,
+
+				false => Projective::File::Digest_Of(&format!(
+					"{Current}|{Bundle_Key}"
+				)),
+			};
+
+			Environment.insert(String::from("Increment"), Combined);
+		}
+	}
+
+	// Resolve the provider-owned globals once for the whole build environment:
+	// the raw digest travels as `Increment`; the final `__INCREMENT__`,
+	// `__DEV__` and `__TRACK_DISPOSABLES__` values travel to every child
+	// (turbo, Sky, Cocoon, Tauri).
+	let (Increment, Dev, Track, Defines) = {
+		let mut Env:std::collections::HashMap<String, String> =
+			std::env::vars().collect();
+
+		Env.extend(
+			Environment
+				.iter()
+				.map(|(Key, Value)| (Key.clone(), Value.clone())),
+		);
+
+		(
+			Common::Build::Increment::Resolve(&Env),
+			Common::Build::Dev::Resolve(&Env),
+			Common::Build::Dev::Track(&Env),
+			Common::Build::Define::Json(&Env),
+		)
+	};
+
+	Environment.insert(String::from("__INCREMENT__"), Increment);
+
+	Environment.insert(String::from("__DEV__"), Dev.to_string());
+
+	Environment.insert(String::from("__TRACK_DISPOSABLES__"), Track.to_string());
+
+	Environment.insert(String::from("__LAND_DEFINES__"), Defines);
+}
+
+/// Build the Sky pages and materialize the embedded frontend before Tauri
+/// validates `frontendDist` (`Target/frontend`). `Maintain Run`'s Tauri dev
+/// path calls this before `pnpm tauri dev`; `Maintain Build` performs the same
+/// steps with its full child environment.
+pub(crate) fn Prepare_Embedded_Frontend(
+	LandRoot:&std::path::Path,
+	Environment:&HashMap<String, String>,
+	IsDebug:bool,
+) -> Type<()> {
+	let MaintainBinary = Constructive::Binary::Fn("Maintain", LandRoot, !IsDebug);
+
+	let StoreBinary = Constructive::Binary::Fn("Store", LandRoot, !IsDebug);
+
+	let RestBinary = Constructive::Binary::Fn("Rest", LandRoot, !IsDebug);
+
+	let mut Pairs:Vec<(&str, &str)> = Environment
+		.iter()
+		.map(|(Key, Value)| (Key.as_str(), Value.as_str()))
+		.collect();
+
+	Pairs.push(("MaintainBinary", MaintainBinary.as_str()));
+
+	Pairs.push(("StoreBinary", StoreBinary.as_str()));
+
+	Pairs.push(("RestBinary", RestBinary.as_str()));
+
+	Pairs.push(("MAINTAIN_CLI_MERGED", "true"));
+
+	println!("\nPreparing Sky pages and embedded frontend...");
+
+	let SkyArgs = [
+		"run",
+		"prepublishOnly",
+		"--filter=@codeeditorland/sky",
+		"--force",
+	];
+
+	let SkyCode = Stream::Fn("pnpm", &SkyArgs, LandRoot, &Pairs).map_err(|Cause| {
+		Enum::Command(format!("Failed to build Sky pages: {Cause}"))
+	})?;
+
+	if SkyCode != 0 {
+		return Err(Enum::Command(format!(
+			"Sky pages build failed with exit code: {SkyCode}"
+		)));
+	}
+
+	crate::Build::Mountain::Prepare_Frontend(LandRoot)
+		.map_err(|Cause| Enum::Refused(format!("frontend preparation: {Cause}")))
 }
 
 /// Whether a profile builds the node server product instead of the Tauri app.
@@ -1464,92 +1627,7 @@ pub(crate) fn Execute(
 		false => {},
 	}
 
-	// The Worker bakes `__INCREMENT__` into the service worker's cache names.
-	// Pass the Rest tree digest as the raw `Increment` when the caller did not
-	// supply one; the canonical shape (prefix and fallback) is owned by
-	// `Common::Build::Increment`, which Rest Compile and Maintain Pages
-	// consume. Leaving it unset on a failed digest lets that provider choose
-	// the fallback instead of pinning every rebuild to `Unversioned`.
-	if EnvironmentVariables
-		.get("Increment")
-		.map(|Value| Value.trim().is_empty())
-		.unwrap_or(true)
-	{
-		let Rest = SeamCwd.join("Element/Rest/Target/Microsoft/VSCode/out");
-
-		if let Ok(Digest) = Store::Publish::Digest(&Rest) {
-			if !Digest.trim().is_empty() {
-				EnvironmentVariables.insert(String::from("Increment"), Digest);
-			}
-		}
-	}
-
-	// The Sky/Worker cache must also invalidate when the Rest bundle changes
-	// even if the compiled Rest tree digest did not: fold the request cache key
-	// and manifest digest into the raw `Increment` that `__INCREMENT__` derives
-	// from.
-	if let Some(Cache_Key) =
-		EnvironmentVariables.get("LandBundleCacheKey").cloned()
-	{
-		let Manifest_Digest = EnvironmentVariables
-			.get("LandBundleManifestDigest")
-			.cloned()
-			.unwrap_or_default();
-
-		let Bundle_Key = match Manifest_Digest.trim().is_empty() {
-			true => Cache_Key,
-
-			false => format!("{Cache_Key}|{Manifest_Digest}"),
-		};
-
-		if !Bundle_Key.trim().is_empty() {
-			let Current = EnvironmentVariables
-				.get("Increment")
-				.cloned()
-				.unwrap_or_default();
-
-			let Combined = match Current.trim().is_empty() {
-				true => Bundle_Key,
-
-				false => Projective::File::Digest_Of(&format!(
-					"{Current}|{Bundle_Key}"
-				)),
-			};
-
-			EnvironmentVariables.insert(String::from("Increment"), Combined);
-		}
-	}
-
-	// Resolve the provider-owned globals once for the whole build environment:
-	// the raw digest travels as `Increment`; the final `__INCREMENT__`,
-	// `__DEV__` and `__TRACK_DISPOSABLES__` values travel to every child
-	// (turbo, Sky, Cocoon, Tauri).
-	let (Increment, Dev, Track, Defines) = {
-		let mut Env:std::collections::HashMap<String, String> =
-			std::env::vars().collect();
-
-		Env.extend(
-			EnvironmentVariables
-				.iter()
-				.map(|(Key, Value)| (Key.clone(), Value.clone())),
-		);
-
-		(
-			Common::Build::Increment::Resolve(&Env),
-			Common::Build::Dev::Resolve(&Env),
-			Common::Build::Dev::Track(&Env),
-			Common::Build::Define::Json(&Env),
-		)
-	};
-
-	EnvironmentVariables.insert(String::from("__INCREMENT__"), Increment);
-
-	EnvironmentVariables.insert(String::from("__DEV__"), Dev.to_string());
-
-	EnvironmentVariables
-		.insert(String::from("__TRACK_DISPOSABLES__"), Track.to_string());
-
-	EnvironmentVariables.insert(String::from("__LAND_DEFINES__"), Defines);
+	Publish_Environment(&SeamCwd, &mut EnvironmentVariables);
 
 	// The Tauri `beforeBuildCommand` runs turbo's `prepublishOnly` for Sky
 	// only; Cocoon is not a Sky dependency, so its bootstrap bundle must be
