@@ -10,6 +10,9 @@
 //!   Mountain root.
 //! - `Out(<File>, <Text>)`: write one generated file through `Eliminate::Emit`
 //!   (provenance + write-if-changed).
+//! - `Require_Fact(<At>, <What>, <File>) -> Result<(), String>`: refuse a
+//!   missing required fact file, naming it and the generated file it would
+//!   derive (shared by every Rest-fact emitter).
 //! - `MUST` restore the process working directory after running (mechanism:
 //!   saved cwd + restore on every exit path).
 //!
@@ -169,6 +172,31 @@ pub(super) fn Out(
 		.map_err(|Each| -> Box<dyn std::error::Error> {
 			Each.to_string().into()
 		})
+}
+
+/// Refuse a missing required fact instead of reusing a stale generated file.
+///
+/// # Errors
+///
+/// Returns a message naming the absent fact and the generated file it would
+/// derive when `At` is not a file.
+pub(super) fn Require_Fact(
+	At:&Path,
+
+	What:&str,
+
+	File:&str,
+) -> Result<(), String> {
+	match At.is_file() {
+		true => Ok(()),
+
+		false => {
+			Err(format!(
+				"{What} facts absent ({}); cannot derive {File}",
+				At.display()
+			))
+		},
+	}
 }
 
 /// Run Mountain's ordered build pipeline from `Root`.

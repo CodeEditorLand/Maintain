@@ -19,8 +19,8 @@
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: derive the model through
 //!   `Derive::Transport::Fn`, validate it with
 //!   `Common::Transport::Manifest::Validate::Manifest`, render and validate
-//!   both files, and write each only when its bytes differ and `DryRun` is
-//!   false; return whether either file changed.
+//!   both files, and write each through `Codegen::Emit::Write` only when its
+//!   bytes differ and `DryRun` is false; return whether either file changed.
 //! - `MUST` derive the rows, never read the committed manifest as input
 //!   (mechanism: `Derive::Transport::Fn` reads only the source tables).
 //! - `MUST` reuse the `Common::Transport::Manifest::Entry` types and spellings
@@ -29,9 +29,10 @@
 //! - `MUST NOT` print or splice TypeScript by hand: every generated value is a
 //!   typed `Model::Value` rendered by the TypeScript machine (mechanism:
 //!   `Machine::Run`).
-//! - `MUST NOT` write in a dry run (mechanism: `if DryRun` early return).
+//! - `MUST NOT` write in a dry run (mechanism: `Emit::Write` receives `DryRun`
+//!   and compares without writing).
 //! - Refuses a derivation, validation, rendering or write failure as
-//!   `Enum::Manifest` / `Enum::IO`.
+//!   `Enum::Manifest`.
 //!
 //! ## Limits
 //!
@@ -616,7 +617,7 @@ pub fn RenderTs(Model:&Project::Model) -> Type<String> {
 /// # Errors
 ///
 /// Returns `Enum::Manifest` when the rows cannot be derived, validated or
-/// rendered, and `Enum::IO` when a target cannot be read or written.
+/// rendered, or when a target cannot be compared or written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let Model = crate::Derive::Transport::Fn(LandRoot)?;
 
@@ -640,22 +641,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let TsPath = LandRoot.join(TsTarget);
 
-	let RustChanged =
-		super::Table::Differs(&RustPath, Rust.as_bytes(), Producer)?;
+	let RustEmit =
+		super::Emit::Write(&RustPath, &Rust, Producer, DryRun, None)?;
 
-	let TsChanged = super::Table::Differs(&TsPath, Ts.as_bytes(), Producer)?;
+	let TsEmit = super::Emit::Write(&TsPath, &Ts, Producer, DryRun, None)?;
 
-	if DryRun {
-		return Ok(RustChanged || TsChanged);
-	}
-
-	if RustChanged {
-		super::Table::Write(&RustPath, &Rust, Producer)?;
-	}
-
-	if TsChanged {
-		super::Table::Write(&TsPath, &Ts, Producer)?;
-	}
-
-	Ok(RustChanged || TsChanged)
+	Ok(RustEmit.Changed || TsEmit.Changed)
 }

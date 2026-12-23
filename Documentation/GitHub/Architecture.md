@@ -106,7 +106,7 @@ graph TB
   entries, 266 channels, 717 classified rows); `DTO` renders the 26 Common DTO
   families (207 names, 52 outputs; classification Mapped 22 / Pending 61 / Allow
   26 = 109 serde sites). `Element/Maintain/Model/Generation.json` is the
-  generator registry (31 generators, 88 outputs: 4 `Registered`, 1 `Migrated`,
+  generator registry (31 generators, 87 outputs: 4 `Registered`, 1 `Migrated`,
   26 `Legacy`), projected by Exchange into
   `Element/Exchange/Configuration/Generated/Generation.json`.
 - **Template and documentation** - `Template` renders each Element's template

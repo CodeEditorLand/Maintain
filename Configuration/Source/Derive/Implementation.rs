@@ -1940,6 +1940,19 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	let GenerationRows = GenerationGenerators.map(|Each| Each.len()).unwrap_or(0);
 
+	let GenerationOutputs:usize = GenerationGenerators
+		.map(|Each| {
+			Each.iter()
+				.map(|Row| {
+					Row.get("Outputs")
+						.and_then(|Each| Each.as_array())
+						.map(|Each| Each.len())
+						.unwrap_or(0)
+				})
+				.sum()
+		})
+		.unwrap_or(0);
+
 	let GenerationOwners = Generation
 		.get("Owners")
 		.and_then(|Each| Each.as_array())
@@ -2431,6 +2444,8 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	Pins.insert(String::from("Generation.Rows"), GenerationRows);
 
+	Pins.insert(String::from("Generation.Outputs"), GenerationOutputs);
+
 	Pins.insert(String::from("Generation.Owners"), GenerationOwners);
 
 	Pins.insert(String::from("Generation.Registered"), GenerationCount("Registered"));
@@ -2851,9 +2866,11 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			Rows:GenerationRows,
 
 			Role:format!(
-				"Authored generation registry; {} generators, {} owners, {} \
-				 tsrs renderers, {} Registered / {} Migrated / {} Legacy.",
+				"Authored generation registry; {} generators, {} outputs, {} \
+				 owners, {} tsrs renderers, {} Registered / {} Migrated / {} \
+				 Legacy.",
 				GenerationRows,
+				GenerationOutputs,
 				GenerationOwners,
 				GenerationTsrs,
 				GenerationCount("Registered"),
@@ -4207,11 +4224,13 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				ReverseArtifacts,
 			),
 			format!(
-				"Generation registry: {} generators, {} owners, {} Registered / \
-				 {} Migrated / {} Legacy; {} rows use the tsrs renderer. \
+				"Generation registry: {} generators, {} outputs, {} owners, {} \
+				 Registered / {} Migrated / {} Legacy; {} rows use the tsrs \
+				 renderer. \
 				 Maintain.Codegen.DTO is Migrated and \
 				 Maintain.Codegen.Transport is registered.",
 				GenerationRows,
+				GenerationOutputs,
 				GenerationOwners,
 				GenerationCount("Registered"),
 				GenerationCount("Migrated"),

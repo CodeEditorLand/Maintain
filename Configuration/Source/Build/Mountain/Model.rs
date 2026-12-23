@@ -24,13 +24,23 @@
 //! - `MUST` watch `Knowledge.redb`, `Proto/Vine.proto`,
 //!   `Configuration/Source/Track/Effect/CreateEffectForRequest.rs` and its
 //!   directory, and every file the track derivation reads.
-//! - Refuses a missing `Editor` plan, a plan that fails `Lower::Plan`, and a
-//!   drifted protocol copy (mechanism: `Result`).
+//! - `MUST` reuse the committed `Generated/Rest/EditorModel.rs` with a note
+//!   when the optional legacy store (`LAND_STORE_LEGACY=1`) is disabled or the
+//!   store/`Editor` plan is absent (mechanism: early return after printing the
+//!   note); `EmitEditorModel` does not fail a plain build without a store.
+//! - Refuses a plan that fails `Lower::Plan`, and a drifted protocol copy
+//!   (mechanism: `Result`).
 //!
 //! ## Limits
 //!
 //! - `VerifyProtocolAuthority` warns and skips when the sibling Vine checkout
 //!   is absent.
+//! - `EmitEditorModel` and `VerifyClaims` read the optional legacy
+//!   `Knowledge.redb` store (`LAND_STORE_LEGACY=1`); when the legacy store path
+//!   is disabled or the store/plan is absent they reuse the checked-in
+//!   `EditorModel.rs` / skip the claim check and print a note. This is
+//!   deliberate R17 optional-store reuse, not a stale Rest-fact fallback: a
+//!   plain build reads the checked-in generated tree, not the store.
 //! - `VerifyClaims` returns `Ok(())` when `Knowledge.redb` is absent, so an
 //!   unpublished Sky/Pages tree is not caught without a store.
 
@@ -61,8 +71,9 @@ const TrackModel_Header_Text:&str = include_str!("TrackModel.md");
 ///
 /// # Errors
 ///
-/// Returns an error when the store cannot be read, the `Editor` plan is
-/// absent, `Lower::Plan` rejects the plan, or the output cannot be written.
+/// Returns an error when `Lower::Plan` rejects the plan or the output cannot
+/// be written; an absent legacy store or `Editor` plan reuses the committed
+/// module with a note.
 pub(super) fn EmitEditorModel(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
@@ -246,13 +257,17 @@ pub(super) fn VerifyChannelMirror(
 	let Artefact = crate::Codegen::Sync::Route::Fn(&LandRoot)
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
-	if crate::Codegen::Table::Differs(
+	let Drifted = crate::Codegen::Emit::Write(
 		&Artefact.Path,
-		Artefact.Text.as_bytes(),
+		&Artefact.Text,
 		"Maintain Codegen Sync",
+		true,
+		None,
 	)
 	.map_err(|Each| -> Box<dyn std::error::Error> { Each.to_string().into() })?
-	{
+	.Changed;
+
+	if Drifted {
 		return Err(format!(
 			"{}: drifted from Common's Route table; run `Maintain Codegen Sync`",
 			Artefact.Path.display()

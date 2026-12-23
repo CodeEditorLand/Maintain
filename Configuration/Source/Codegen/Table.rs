@@ -16,18 +16,13 @@
 //! - `Validate_At(Label:&str, At:&Path, Text:&str) -> Type<String>`: the
 //!   path-aware form; type-checks the text as if it were written at `At` so
 //!   relative imports resolve against the real target directory.
-//! - `Differs(At:&Path, Bytes:&[u8]) -> Type<bool>`: report whether the inlined
-//!   bytes on disk differ, treating a missing file as empty.
-//! - `Write(At:&Path, Content:&str, Producer:&str) -> Type<bool>`: inline the
-//!   content, write through `Hosted::File::Write_Changed` and report whether it
-//!   changed.
-//! - Refuses invalid TypeScript as `Enum::Manifest` and a disk read error other
-//!   than `NotFound` as `Enum::IO` (mechanism: `Result`).
+//! - Refuses invalid TypeScript as `Enum::Manifest` (mechanism: `Result`).
 //!
 //! ## Limits
 //!
-//! - Does not check `DryRun` or skip a write; the caller owns the dry-run
-//!   decision before calling `Write`.
+//! - Does not write or compare files; `Codegen::Emit::Write` and the generation
+//!   effect interpreter's `Eliminate` write stage own the write and byte
+//!   comparison.
 //! - Does not validate row names or values; it renders what it is given.
 //! - `Render` parses, round-trips and type-checks through the TypeScript
 //!   machine; generators still call `Validate`/`Validate_At` before writing.
@@ -36,10 +31,7 @@
 //! shape, so one template keeps the banner, spacing and tail constraint in
 //! one place.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
 
 use crate::Runtime::Error::{Enum, Result::Type};
 
@@ -127,37 +119,4 @@ pub fn Validate_At(Label:&str, At:&Path, Text:&str) -> Type<String> {
 	crate::TypeCheck::Gate(Label, Text, At).map_err(Enum::Manifest)?;
 
 	Ok(Text.to_string())
-}
-
-/// Whether the bytes on disk differ from the bytes a run would write.
-///
-/// # Errors
-///
-/// Returns `Enum::IO` when the path exists but cannot be read.
-pub fn Differs(At:&Path, Bytes:&[u8], Producer:&str) -> Type<bool> {
-	let Existing = M!(Take_Ok(fs::read(At), Existing, Cause, {
-		match Cause.kind() {
-			std::io::ErrorKind::NotFound => Vec::new(),
-
-			_ => return Err(Enum::IO(Cause)),
-		}
-	}));
-
-	let Text = String::from_utf8_lossy(Bytes);
-
-	let Final = super::Eliminated::Fn(At, &Text, Producer)?;
-
-	Ok(Existing != Final.as_bytes())
-}
-
-/// Write one text file, and report whether it changed.
-///
-/// # Errors
-///
-/// Returns `Enum::IO` when the file cannot be written.
-pub fn Write(At:&Path, Content:&str, Producer:&str) -> Type<bool> {
-	let Final = super::Eliminated::Fn(At, Content, Producer)?;
-
-	Hosted::File::WriteChanged::Fn(At, &Final)
-		.map_err(|Why| Enum::IO(std::io::Error::other(Why)))
 }

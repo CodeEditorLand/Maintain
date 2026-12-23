@@ -13,8 +13,9 @@
 //! - `MUST` keep the upstream values out of this file: only the fact path and
 //!   the symbol-to-const selectors are literals (mechanism: the join over
 //!   `Row`).
-//! - `MUST` keep the existing generated file and warn when the fact is absent
-//!   (mechanism: early return when `Facts` is not a file).
+//! - `MUST` refuse a missing fact instead of reusing a stale generated file
+//!   (mechanism: `Require_Fact` returns `Err` and `EmitConstants` propagates
+//!   it).
 //! - Refuses a fact file that cannot be read or parsed or a selected symbol
 //!   that is absent (mechanism: `Result`).
 //!
@@ -62,15 +63,8 @@ pub(super) fn EmitConstants(
 ) -> Result<(), Box<dyn std::error::Error>> {
 	Directives.Watch(Facts);
 
-	if !Path::new(Facts).is_file() {
-		println!(
-			"cargo:warning=constants facts absent ({}); reusing \
-			 existing {File}",
-			Facts
-		);
-
-		return Ok(());
-	}
+	Require_Fact(Path::new(Facts), "constants", File)
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
 	let Text = Fn(Path::new(Facts))
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;

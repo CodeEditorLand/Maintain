@@ -20,9 +20,12 @@
 //!
 //! ## Limits
 //!
-//! - R17: an absent `Knowledge.redb` keeps the existing `Generated` tables
-//!   (checked-in generated trees) and prints a note rather than emitting empty
-//!   tables that break the Mountain build.
+//! - The legacy `Knowledge.redb` store is optional by design (R17): registry
+//!   emission runs only when `Build::Fact::Legacy()` is enabled
+//!   (`LAND_STORE_LEGACY=1`) and the store exists. Otherwise the checked-in
+//!   `Generated` tables are kept and a note is printed. This is deliberate
+//!   optional-store reuse, not a stale-fact fallback: the checked-in generated
+//!   trees are the default source of truth for a plain build.
 //!
 //! Because: one place names the store path and `Generated`, so adding a table
 //! in `Constructive::Emit` is one line and this script does not change.

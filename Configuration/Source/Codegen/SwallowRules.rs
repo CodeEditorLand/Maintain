@@ -9,18 +9,19 @@
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read the provider rows
 //!   from `Target/Knowledge.redb` when the legacy store exists, otherwise
 //!   derive them through `Derive::Provider::Fn` from `Common::Route::Swallow`,
-//!   validate each, render, and write `Target` only when the text differs and
-//!   `DryRun` is false.
+//!   validate each, render, and write `Target` through `Codegen::Emit::Write`
+//!   only when the text differs and `DryRun` is false.
 //! - `MUST` validate every provider before writing (mechanism: loop over
 //!   `Providers` with `?`).
-//! - `MUST NOT` write in a dry run (mechanism: `if DryRun` early return).
+//! - `MUST NOT` write in a dry run (mechanism: `Emit::Write` receives `DryRun`
+//!   and compares without writing).
 //! - Refuses an unreadable store, an invalid provider or a write failure as
 //!   `Enum::Manifest` (mechanism: `Result`).
 //!
 //! ## Limits
 //!
-//! - Treats an unreadable existing target as absent (mechanism: `Default` after
-//!   `read_to_string`), so it reports a change and rewrites.
+//! - Refuses an unreadable existing target through the write stage; a missing
+//!   target compares as changed.
 //! - Does not check the result of `create_dir_all` on the parent directory.
 //! - Does not verify the generated TypeScript compiles.
 //!
@@ -105,17 +106,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let TargetPath = LandRoot.join(Target);
 
-	match super::Table::Differs(&TargetPath, Text.as_bytes(), Producer)? {
-		false => return Ok(false),
+	let Emitted =
+		super::Emit::Write(&TargetPath, &Text, Producer, DryRun, None)?;
 
-		true => {},
-	}
-
-	if DryRun {
-		return Ok(true);
-	}
-
-	super::Table::Write(&TargetPath, &Text, Producer)?;
-
-	Ok(true)
+	Ok(Emitted.Changed)
 }

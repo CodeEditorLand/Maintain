@@ -9,29 +9,31 @@
 //! - `MUST` read the one `product.json` through `Product::Read` (mechanism:
 //!   single reader call).
 //! - `MUST` write only when the bytes on disk differ from the produced bytes
-//!   (mechanism: `Differs` / `Write_Changed`).
+//!   (mechanism: `Codegen::Emit::Write` / `Codegen::Emit::Apply` byte
+//!   comparison).
 //! - Refuses a missing or non-string required field among the eight
 //!   (`applicationName`, `commit`, `dataFolderName`, `nameLong`, `nameShort`,
 //!   `serverApplicationName`, `urlProtocol`, `version`) (mechanism:
 //!   `Enum::Manifest` from `Required`).
-//! - Refuses a write in `DryRun`: the flag prints the comparison and returns
-//!   before the write arm (mechanism: `match DryRun`).
+//! - `MUST NOT` write in `DryRun`: both `Codegen::Emit::Write` and
+//!   `Codegen::Emit::Apply` receive the flag and compare without writing
+//!   (mechanism: the flag is forwarded to the generation effect interpreter).
 //!
 //! ## Limits
 //!
 //! - Does not validate optional fields: a non-string optional value is treated
 //!   as absent by `Optional`.
 //! - Does not verify the generated TypeScript compiles.
-//! - Does not create a missing destination directory beyond what
-//!   `Hosted::File::Write_Changed*` does.
+//! - Does not create a missing destination directory beyond what the
+//!   `Eliminate` write stage does.
 //!
 //! Implementation detail: `Types`, `Destination`, `Resolve`, `Required`,
-//! `Optional`, `Render`, `Constant`, `Pretty`, `Differs`, `Write` and `Copy`
-//! are used by `Fn` alone.
+//! `Optional`, `Render`, `Constant` and `Pretty` are used by `Fn` alone.
 
 use std::{fs, path::Path};
 
 use Syntactic::TypeScript::Model::{Kind, Module, Patch, Section, Value};
+use Store::Generation::Effect;
 
 use crate::{
 	Codegen::{Emit, Product, Show},
@@ -113,8 +115,8 @@ const Destination:[&str; 5] = [
 ///
 /// # Errors
 ///
-/// Returns `Enum::IO` on a read or write failure and `Enum::Manifest` when
-/// `product.json` is not an object or a required field is missing.
+/// Returns `Enum::IO` on a read failure, and `Enum::Manifest` when `product.json`
+/// is not an object, a required field is missing or a write is refused.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let Document = Product::Read::Fn(LandRoot)?;
 
@@ -126,33 +128,24 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Bytes = fs::read(&Document.Path)?;
 
-	let TypesEmit = Emit::Struct {
-		Changed:Differs(&At, Content.as_bytes())?,
-
-		Path:At.clone(),
-	};
+	let TypesEmit = Emit::Write(&At, &Content, Producer, DryRun, None)?;
 
 	let mut Copies:Vec<Emit::Struct> = Vec::new();
 
 	for Each in Destination {
 		let To = LandRoot.join(Each);
 
-		Copies.push(Emit::Struct {
-			Changed:Differs(&To, &Bytes)?,
-			Path:To.clone(),
-		});
-	}
+		let Effect = Effect::Enum::Write {
+			Path:To.display().to_string(),
 
-	match DryRun {
-		true => {},
+			Bytes:Bytes.clone(),
 
-		false => {
-			Write(&At, &Content)?;
+			Producer:Producer.to_string(),
+		};
 
-			for Each in &Copies {
-				Copy(&Document.Path, &Each.Path)?;
-			}
-		},
+		let Outcome = Emit::Apply(&Effect, DryRun, None)?;
+
+		Copies.push(Emit::Struct { Changed:Outcome.Changed, Path:To });
 	}
 
 	Ok(Show::Fn("identity-types", &[TypesEmit])
@@ -381,20 +374,4 @@ fn Constant(
 fn Pretty(Value:&serde_json::Value) -> Type<String> {
 	serde_json::to_string_pretty(Value)
 		.map_err(|Cause| Enum::Manifest(Cause.to_string()))
-}
-
-/// Whether the bytes on disk differ from the bytes a run would write.
-fn Differs(At:&Path, Bytes:&[u8]) -> Type<bool> {
-	super::Table::Differs(At, Bytes, Producer)
-}
-
-/// Write one text file, and report whether it changed.
-fn Write(At:&Path, Content:&str) -> Type<bool> {
-	super::Table::Write(At, Content, Producer)
-}
-
-/// Copy one file, and report whether it changed.
-fn Copy(From:&Path, To:&Path) -> Type<bool> {
-	Hosted::File::WriteChangedBytes::Fn(To, &fs::read(From)?)
-		.map_err(|Why| Enum::IO(std::io::Error::other(Why)))
 }

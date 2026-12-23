@@ -4,9 +4,10 @@
 //!
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct>`: read
 //!   `product.json`, overlay the resolved `Product*` variables onto its parsed
-//!   object, render tab-indented JSON and write it only when the text differs.
+//!   object, render tab-indented JSON and hand it to `Codegen::Emit::Write`,
+//!   which compares and writes unless `DryRun`.
 //! - `MUST` write only when the merged text differs and `DryRun` is false
-//!   (mechanism: `Changed` comparison and `match DryRun`).
+//!   (mechanism: `Emit::Write` byte comparison and `DryRun` flag).
 //! - `MUST` preserve every key the existing document holds when its text parses
 //!   as a JSON object (mechanism: mutation of the parsed `Data`).
 //! - Refuses an environment resolution or JSON serialisation failure
@@ -44,7 +45,7 @@ const Producer:&str = "Maintain Codegen Product";
 /// # Errors
 ///
 /// Returns `Enum::Refused` when the environment cannot be resolved and
-/// `Enum::Manifest` or `Enum::IO` when rendering or writing fails.
+/// `Enum::Manifest` when rendering or writing fails.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
 	let Values = Environment::Fn(LandRoot)?;
 
@@ -148,31 +149,18 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct> {
 
 	let Next = Render(&Data)?;
 
-	let Next = crate::Codegen::Eliminated::Fn(&At, &Next, Producer)?;
-
-	let Changed = Next != Current;
-
-	match DryRun {
-		true => {},
-
-		false => {
-			if Changed {
-				Hosted::File::WriteChanged::Fn(&At, &Next)
-					.map_err(|Why| Enum::IO(std::io::Error::other(Why)))?;
-			}
-		},
-	}
+	let Emitted = Emit::Write(&At, &Next, Producer, DryRun, None)?;
 
 	println!(
 		"product\t{}\t{}",
 		At.display(),
-		match Changed {
+		match Emitted.Changed {
 			true => "changed",
 			false => "unchanged",
 		}
 	);
 
-	Ok(Emit::Struct { Changed, Path:At })
+	Ok(Emitted)
 }
 
 /// One value from the resolved environment, or the fallback.

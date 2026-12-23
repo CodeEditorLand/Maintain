@@ -13,8 +13,9 @@
 //! - `MUST` keep the upstream paths out of this file: only the fact path and
 //!   the policy selectors are literals (mechanism: the join over
 //!   `Common::Agent::Directory::Row`).
-//! - `MUST` keep the existing generated file and warn when the fact is absent
-//!   (mechanism: early return when `Facts` is not a file).
+//! - `MUST` refuse a missing fact instead of reusing a stale generated file
+//!   (mechanism: `Require_Fact` returns `Err` and `EmitAgentDirectories`
+//!   propagates it).
 //! - Refuses a fact file that cannot be read or parsed (mechanism: `Result`).
 //!
 //! ## Limits
@@ -42,15 +43,8 @@ pub(super) fn EmitAgentDirectories(
 ) -> Result<(), Box<dyn std::error::Error>> {
 	Directives.Watch(Facts);
 
-	if !Path::new(Facts).is_file() {
-		println!(
-			"cargo:warning=prompt-location facts absent ({}); reusing \
-			 existing {File}",
-			Facts
-		);
-
-		return Ok(());
-	}
+	Require_Fact(Path::new(Facts), "prompt-location", File)
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
 	let Text = Fn(Path::new(Facts))
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;

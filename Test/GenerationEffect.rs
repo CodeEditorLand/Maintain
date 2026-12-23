@@ -9,6 +9,12 @@
 //! - `Emit_Write_Builds_And_Applies_Write_Effect`: `Codegen::Emit::Write`
 //!   builds the `Write` effect, reports the changed answer and honors a dry
 //!   run.
+//! - `Codegen_Generators_Share_One_Write_Stage`: every Codegen generator
+//!   source writes and compares through `Codegen::Emit::Write`/`Emit::Apply`;
+//!   the generator tree contains no `Table::Differs`, `Table::Write`,
+//!   `Hosted::File::WriteChanged` or `WriteChangedBytes` call, and
+//!   `std::fs::write` appears only in `Reverse.rs` for the authored
+//!   `ReversePolicy.ts` section.
 //! - `Write_Effect_Dry_Run_Compares_Without_Writing`: a dry-run `Write` reports
 //!   whether the bytes differ without creating the file.
 //! - `Write_Effect_Compares_Bytes_Exactly`: a passthrough extension writes and
@@ -36,6 +42,8 @@
 //!   the test ends.
 //! - The tests cover the Maintain stage; the Store interpreter's stage trait is
 //!   the seam, so a second stage is not exercised here.
+//! - The write-stage scan reads generator sources as text; it does not compile
+//!   or evaluate them.
 //!
 //! Because: every generator effect executes through one interpreter, so a dry
 //! run, a real run and a receipt are proven on the same path the CLI uses.
@@ -485,4 +493,90 @@ fn Artifact_Machine_Commit_Applies_Write_Then_Record() {
 	let Rows = Receipt::Read(&Store).expect("receipts");
 
 	assert_eq!(Rows.len(), 1);
+}
+
+/// Every Codegen generator routes writes and comparisons through one stage.
+#[test]
+fn Codegen_Generators_Share_One_Write_Stage() {
+	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+		.join("Configuration/Source/Codegen");
+
+	let Generators = [
+		"Contract.rs",
+		"DTO.rs",
+		"Identity.rs",
+		"Product/Merge.rs",
+		"Reverse.rs",
+		"Services.rs",
+		"SwallowRules.rs",
+		"Sync/Run.rs",
+		"Tier.rs",
+		"Transport.rs",
+	];
+
+	for Name in Generators {
+		let At = Root.join(Name);
+
+		let Text = std::fs::read_to_string(&At)
+			.unwrap_or_else(|Cause| panic!("{}: {Cause}", At.display()));
+
+		assert!(
+			Text.contains("Emit::Write") || Text.contains("Emit::Apply"),
+			"{Name} does not write through Codegen::Emit"
+		);
+	}
+
+	for Entry in walkdir::WalkDir::new(&Root) {
+		let Entry = Entry.expect("walk Codegen sources");
+
+		if !Entry.file_type().is_file() {
+			continue;
+		}
+
+		let At = Entry.path();
+
+		if At.extension().and_then(|Each| Each.to_str()) != Some("rs") {
+			continue;
+		}
+
+		let Name = At
+			.strip_prefix(&Root)
+			.expect("Codegen path")
+			.to_string_lossy()
+			.replace('\\', "/");
+
+		// The interpreter and its stage are the one write path; every other
+		// generator must call them instead of touching files itself.
+		if Name == "Emit.rs" || Name == "Eliminated.rs" {
+			continue;
+		}
+
+		let Text = std::fs::read_to_string(At)
+			.unwrap_or_else(|Cause| panic!("{Name}: {Cause}"));
+
+		for Forbidden in [
+			"Table::Differs",
+			"Table::Write",
+			"Hosted::File::WriteChanged",
+			"WriteChangedBytes",
+		] {
+			assert!(
+				!Text.contains(Forbidden),
+				"{Name} still calls {Forbidden}; use Codegen::Emit"
+			);
+		}
+
+		if Name == "Reverse.rs" {
+			assert_eq!(
+				Text.matches("std::fs::write").count(),
+				1,
+				"Reverse writes only the authored ReversePolicy section directly"
+			);
+		} else {
+			assert!(
+				!Text.contains("std::fs::write"),
+				"{Name} writes a file outside the Codegen::Emit stage"
+			);
+		}
+	}
 }

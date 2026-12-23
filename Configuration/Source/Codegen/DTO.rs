@@ -14,17 +14,17 @@
 //!   `Store::Emit::Render`.
 //! - `Fn(<LandRoot>, <DryRun>) -> Type<bool>`: derive the Common DTO project
 //!   through `Derive::DTO::Fn`, render every family's Sky and Mountain output,
-//!   and write each only when its bytes differ and `DryRun` is false; return
-//!   whether any output changed.
+//!   and write each through `Codegen::Emit::Write` only when its bytes differ
+//!   and `DryRun` is false; return whether any output changed.
 //! - `MUST` read the DTO facts from `Derive::DTO`, never from a second DTO
 //!   list (mechanism: one `Project`).
 //! - `MUST` build every Sky declaration as typed model rows: `Type_Decl` with
 //!   typed `Type_Member` fields and `Type` leaves, plus typed `Import_Decl`
 //!   rows; the generator never prints TypeScript type, member or import text
 //!   (mechanism: `Machine::Module_At`).
-//! - `MUST NOT` write in a dry run (mechanism: `if !DryRun`).
-//! - Refuses a derivation, render, parse or write failure as `Enum::Manifest` /
-//!   `Enum::IO`.
+//! - `MUST NOT` write in a dry run (mechanism: `Emit::Write` receives `DryRun`
+//!   and compares without writing).
+//! - Refuses a derivation, render, parse or write failure as `Enum::Manifest`.
 //!
 //! ## Limits
 //!
@@ -376,7 +376,7 @@ pub fn Render_Rust(Project:&Project, Family:&Family_Model) -> Type<String> {
 /// # Errors
 ///
 /// Returns `Enum::Manifest` when the DTO project cannot be derived or
-/// rendered, and `Enum::IO` when a target cannot be read or written.
+/// rendered, or when a target cannot be compared or written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let Project = crate::Derive::DTO::Fn(LandRoot).map_err(|Each| {
 		let mut Message = String::from("dto: ");
@@ -400,29 +400,18 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 		let Ts_Path = LandRoot.join(&Family.Outputs.Sky);
 
-		let Ts_Changed =
-			super::Table::Differs(&Ts_Path, Ts.as_bytes(), Producer)?;
-
 		let Rust = Render_Rust(&Project, Family)?;
 
 		let Rust_Path = LandRoot.join(&Family.Outputs.Mountain);
 
-		let Rust_Changed =
-			super::Table::Differs(&Rust_Path, Rust.as_bytes(), Producer)?;
+		let TsEmit =
+			super::Emit::Write(&Ts_Path, &Ts, Producer, DryRun, None)?;
 
-		if !DryRun {
-			if Ts_Changed {
-				super::Table::Write(&Ts_Path, &Ts, Producer)?;
-			}
+		let RustEmit =
+			super::Emit::Write(&Rust_Path, &Rust, Producer, DryRun, None)?;
 
-			if Rust_Changed {
-				super::Table::Write(&Rust_Path, &Rust, Producer)?;
-			}
-		}
-
-		Changed |= Ts_Changed || Rust_Changed;
+		Changed |= TsEmit.Changed || RustEmit.Changed;
 	}
 
 	Ok(Changed)
 }
-*** End Patch

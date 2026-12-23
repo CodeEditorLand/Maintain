@@ -175,7 +175,7 @@ so a verb cannot be added to the parser and forgotten.
     names, 52 outputs: 26 Sky `.d.ts` and 26 Mountain `.rs`; classification
     Mapped 22 / Pending 61 / Allow 26 = 109 Mountain serde derive sites). The
     generator registry is `Element/Maintain/Model/Generation.json` (31
-    generators, 88 outputs: 4 `Registered`, 1 `Migrated`, 26 `Legacy`); Exchange
+    generators, 87 outputs: 4 `Registered`, 1 `Migrated`, 26 `Legacy`); Exchange
     projects it into
     `Element/Exchange/Configuration/Generated/Generation.json`. It supports
     `--DryRun` and `--Check`.

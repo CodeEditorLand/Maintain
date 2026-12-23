@@ -4,7 +4,8 @@
 //!
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: extract one pinned
 //!   upstream operation, write its record and metadata into the Plan database,
-//!   write the TypeScript projection, and return whether anything changed.
+//!   write the TypeScript projection through `Codegen::Emit::Write`, and return
+//!   whether anything changed.
 //! - `MUST` read the pinned client from `Source`, never search for it.
 //! - `MUST` return `false` without rewriting the Plan or projections when the
 //!   stored record, metadata and projections already match (mechanism:
@@ -22,8 +23,8 @@
 //!   `Database::Replace`.
 //! - Does not rewrite unchanged files, but still records an Export receipt for
 //!   the run.
-//! - Does not verify the generated TypeScript compiles; it writes the
-//!   projection bytes.
+//! - Does not verify the generated TypeScript beyond the shared write stage's
+//!   tsrs gate.
 //!
 //! Because: this is the round trip the architecture exists to make routine:
 //! source, derivation, identity, storage, projection.
@@ -196,8 +197,9 @@ const Consumers:[&str; 1] = ["Element/Wind/Source/Service/Generated"];
 ///
 /// # Errors
 ///
-/// Returns `Enum::IO` when the pinned client cannot be read or a write fails,
-/// and `Enum::Refused` when extraction, identity or serialisation fails.
+/// Returns `Enum::IO` when the pinned client cannot be read, `Enum::Manifest`
+/// when a projection write fails, and `Enum::Refused` when extraction,
+/// identity or serialisation fails.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let File = LandRoot.join(Source);
 
@@ -234,7 +236,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let MetadataBytes = serde_json::to_vec(&Metadata)
 		.map_err(|Each| Enum::Refused(format!("metadata record: {Each}")))?;
 
-	let Projection = TypeScript::Fn(&Record)
+	let Rendered = TypeScript::Fn(&Record)
 		.map_err(|Each| Enum::Refused(Each.join("; ")))?;
 
 	let Directory = LandRoot.join("Target/Knowledge/Plan");
@@ -243,15 +245,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Places = Places(LandRoot, &Directory);
 
-	let Final:Vec<String> = Places
-		.iter()
-		.map(|Each| super::Eliminated::Fn(Each, &Projection, Producer))
-		.collect::<Result<Vec<String>, Enum>>()?;
+	let Projection = match Places.first() {
+		Some(First) => super::Eliminated::Fn(First, &Rendered, Producer)?,
 
-	let Projection = match Final.first() {
-		Some(First) => First.clone(),
-
-		None => Projection,
+		None => Rendered.clone(),
 	};
 
 	let Changed = match Plan.exists() {
@@ -266,13 +263,18 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 				Some(Each) => Each != MetadataBytes,
 
 				None => true,
-			}) || Places.iter().zip(Final.iter()).any(|(Each, Expected)| {
-				match std::fs::read_to_string(Each) {
-					Ok(Text) => Text != *Expected,
-
-					Err(_) => true,
-				}
-			})
+			}) || Places.iter().try_fold(false, |Any, Each| {
+				Ok::<bool, Enum>(
+					Any || super::Emit::Write(
+						Each,
+						&Rendered,
+						Producer,
+						true,
+						None,
+					)?
+					.Changed,
+				)
+			})?
 		},
 
 		false => true,
@@ -313,9 +315,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 				(Table::Operation, Key.as_str(), Bytes.as_slice()),
 			])?;
 
-			for (Each, Text) in Places.iter().zip(Final.iter()) {
-				Hosted::File::WriteChanged::Fn(Each, Text)
-					.map_err(|Why| Enum::IO(std::io::Error::other(Why)))?;
+			for Each in &Places {
+				super::Emit::Write(Each, &Rendered, Producer, false, None)?;
 			}
 
 			println!(

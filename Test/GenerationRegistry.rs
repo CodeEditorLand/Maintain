@@ -7,7 +7,7 @@
 //!   "Land.Generation/1"`, declares unique owners whose root is
 //!   `Element/<Name>` and exists, and declares unique generator rows with a
 //!   known owner, an existing `Source`, non-empty `Inputs`, a known `Status`
-//!   and a known `Renderer`; the ledger holds 31 generators over 88 outputs (4
+//!   and a known `Renderer`; the ledger holds 31 generators over 87 outputs (4
 //!   `Registered`, 1 `Migrated`, 26 `Legacy`), and the seeded Maintain Codegen,
 //!   Build/Mountain, Water Emit, Exchange and `Maintain.Codegen.DTO` rows are
 //!   present.
@@ -131,7 +131,7 @@ fn LedgerDeclaresOwnersAndGenerators() {
 	let Outputs:usize =
 		Ledger.Generators.iter().map(|Each| Each.Outputs.len()).sum();
 
-	assert_eq!(Outputs, 88, "ledger declares 88 outputs");
+	assert_eq!(Outputs, 87, "ledger declares 87 outputs");
 
 	let Registered:usize = Ledger
 		.Generators

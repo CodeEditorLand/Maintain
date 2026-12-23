@@ -18,20 +18,23 @@
 //! - `Render(Manifest) -> Type<String>`: emit the exact `Services.d.ts` text
 //!   through the TypeScript machine from the manifest's `Header`, `Doc`,
 //!   `Members`, `BagKeys` and parsed `Declare`; the shared
-//!   `Codegen::Table::Validate`/`Differs`/`Write` stage stamps provenance and
-//!   inlines before the byte comparison.
+//!   `Codegen::Table::Validate` gate validates the TypeScript and
+//!   `Codegen::Emit::Write` stamps provenance, inlines and compares before
+//!   writing.
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read the manifest and
 //!   facts, validate, render, validate the TypeScript, write
-//!   `Element/Sky/Source/Function/Sky/Bridge/Services.d.ts` only when its bytes
-//!   differ and `DryRun` is false, and return whether it changed.
+//!   `Element/Sky/Source/Function/Sky/Bridge/Services.d.ts` through
+//!   `Codegen::Emit::Write` only when its bytes differ and `DryRun` is false,
+//!   and return whether it changed.
 //! - `MUST` read the committed declarations through the shared
 //!   `Syntactic::TypeScript::Parse` boundary and `Machine::Read`, never a local
 //!   `oxc_parser::Parser::new` (mechanism: `Interfaces`, `Bag_Keys`).
 //! - `MUST` refuse a manifest row whose fact does not resolve to the committed
 //!   fact tree (mechanism: `Resolve` over `Build::Fact::Read` rows).
-//! - `MUST NOT` write in a dry run (mechanism: `if DryRun` early return).
+//! - `MUST NOT` write in a dry run (mechanism: `Emit::Write` receives `DryRun`
+//!   and compares without writing).
 //! - Refuses an unreadable manifest, an unresolved fact, an absent fact member
-//!   or a write failure as `Enum::Manifest` / `Enum::IO`.
+//!   or a write failure as `Enum::Manifest`.
 //!
 //! ## Limits
 //!
@@ -685,8 +688,8 @@ pub fn Bag_Keys(Text:&str) -> Vec<String> {
 /// # Errors
 ///
 /// Returns `Enum::Manifest` when the manifest or facts cannot be read, the
-/// manifest does not validate, or the generated TypeScript does not parse; and
-/// `Enum::IO` when the target cannot be read or written.
+/// manifest does not validate, the generated TypeScript does not parse, or the
+/// target cannot be compared or written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let Manifest = Read(LandRoot)?;
 
@@ -700,17 +703,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let TargetPath = LandRoot.join(Target);
 
-	match super::Table::Differs(&TargetPath, Text.as_bytes(), Producer)? {
-		false => return Ok(false),
+	let Emitted =
+		super::Emit::Write(&TargetPath, &Text, Producer, DryRun, None)?;
 
-		true => {},
-	}
-
-	if DryRun {
-		return Ok(true);
-	}
-
-	super::Table::Write(&TargetPath, &Text, Producer)?;
-
-	Ok(true)
+	Ok(Emitted.Changed)
 }

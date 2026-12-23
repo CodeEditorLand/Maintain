@@ -9,7 +9,7 @@
 //!   `Configuration/Generated/Rest/EffectClaims.rs`.
 //! - `Require_Fact(At:&Path) -> Result<(), String>`: refuse a missing fact
 //!   file, naming it, so a build never silently reuses a stale generated
-//!   module.
+//!   module; delegates to the shared `Build::Mountain::Require_Fact`.
 //! - `Fn(At:&Path) -> Result<String, String>`: render that module: a `Rows`
 //!   table, `Claims(Domain)` for the exact methods a domain claims,
 //!   `Kinds(Domain)` for its `(method, kind)` pairs, `Matches(Domain, Method)`
@@ -64,16 +64,7 @@ pub(super) fn EmitEffectClaims(
 ///
 /// Returns a message naming the absent fact when `At` is not a file.
 pub fn Require_Fact(At:&Path) -> Result<(), String> {
-	match At.is_file() {
-		true => Ok(()),
-
-		false => {
-			Err(format!(
-				"effect claim facts absent ({}); cannot derive {File}",
-				At.display()
-			))
-		},
-	}
+	super::Require_Fact(At, "effect claim", File)
 }
 
 /// Render the generated module from the fact file.

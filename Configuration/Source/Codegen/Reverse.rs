@@ -18,9 +18,9 @@
 //!   initialiser span, leaving the authored policy sections unchanged.
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: derive the rows through
 //!   `Derive::Reverse::Fn`, render both outputs, validate the TypeScript
-//!   through `Codegen::Table::Validate`, and write
-//!   `Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts` and the
-//!   `RouteFacts` section of
+//!   through `Codegen::Table::Validate`, write
+//!   `Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts` through
+//!   `Codegen::Emit::Write`, and write the `RouteFacts` section of
 //!   `Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts` only when
 //!   their bytes differ and `DryRun` is false.
 //! - `MUST` derive the facts, never read the committed `RouteFacts` as input
@@ -28,7 +28,8 @@
 //! - `MUST` count distinct keys (`ReverseRouteCount`), notification rows,
 //!   request rows and all rows from the same row list (mechanism: one pass over
 //!   `Rows`).
-//! - `MUST NOT` write in a dry run (mechanism: `if DryRun` early return).
+//! - `MUST NOT` write in a dry run (mechanism: `Emit::Write` receives `DryRun`
+//!   and the policy write follows the `if DryRun` early return).
 //! - Refuses a derivation, rendering, validation or write failure as
 //!   `Enum::Manifest` / `Enum::IO`.
 //!
@@ -44,6 +45,10 @@
 //!   refused.
 //! - Does not check the result of `create_dir_all`; the generated directory
 //!   already exists in the tree.
+//! - `ReversePolicy.ts` is authored except for the generated `RouteFacts`
+//!   section, so that one section is compared and written directly; the
+//!   shared write stage would stamp a second provenance banner and reformat
+//!   the authored sections.
 //!
 //! Because: the manifest and the fact section are pure projections of
 //! `Derive::Reverse`, so the build and `Codegen --Check` compare the same
@@ -163,16 +168,14 @@ pub fn RenderPolicy(Rows:&[Route::Struct], Current:&str) -> Type<String> {
 /// # Errors
 ///
 /// Returns `Enum::Manifest` when the rows cannot be derived, rendered or
-/// validated, and `Enum::IO` when the target cannot be read or written.
+/// validated, or the route cannot be written, and `Enum::IO` when the authored
+/// policy cannot be written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let Rows = crate::Derive::Reverse::Fn(LandRoot)?;
 
 	let Text = Render(&Rows)?;
 
 	let TargetPath = LandRoot.join(Target);
-
-	let RouteChanged =
-		super::Table::Differs(&TargetPath, Text.as_bytes(), Producer)?;
 
 	let PolicyPath = LandRoot.join(PolicyTarget);
 
@@ -189,12 +192,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let PolicyChanged = PolicyText != Current;
 
+	let RouteEmit =
+		super::Emit::Write(&TargetPath, &Text, Producer, DryRun, None)?;
+
+	let RouteChanged = RouteEmit.Changed;
+
 	if DryRun {
 		return Ok(RouteChanged || PolicyChanged);
-	}
-
-	if RouteChanged {
-		super::Table::Write(&TargetPath, &Text, Producer)?;
 	}
 
 	if PolicyChanged {

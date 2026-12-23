@@ -4,11 +4,12 @@
 //!
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: render the tier mirror
 //!   from the one `Capabilities` table through the TypeScript machine over the
-//!   authored `Tier.ts` skeleton, write it when its bytes differ and `DryRun`
-//!   is false, and return whether it changed.
+//!   authored `Tier.ts` skeleton, write it through `Codegen::Emit::Write` when
+//!   its bytes differ and `DryRun` is false, and return whether it changed.
 //! - `MUST` refuse a capability whose default is not one of its values before
 //!   rendering (mechanism: `Guard` mapped to `Enum::Manifest`).
-//! - `MUST NOT` write when `DryRun` is true (mechanism: `if !DryRun` guard).
+//! - `MUST NOT` write when `DryRun` is true (mechanism: `Emit::Write` receives
+//!   `DryRun` and compares without writing).
 //! - Refuses a write or comparison failure (mechanism: `Result`).
 //!
 //! ## Limits
@@ -319,8 +320,8 @@ pub fn Features(
 /// # Errors
 ///
 /// Returns `Enum::Manifest` when a capability default is not one of its
-/// values or the mirror cannot be rendered, and `Enum::IO` when it cannot be
-/// read or written.
+/// values, the mirror cannot be rendered, or the mirror cannot be compared or
+/// written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let mut Emits:Vec<Emit::Struct> = Vec::new();
 
@@ -329,13 +330,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 		let At = LandRoot.join(Relative);
 
-		let Changed = super::Table::Differs(&At, Text.as_bytes(), Producer)?;
-
-		if !DryRun {
-			super::Table::Write(&At, &Text, Producer)?;
-		}
-
-		Emits.push(Emit::Struct { Changed, Path:At });
+		Emits.push(Emit::Write(&At, &Text, Producer, DryRun, None)?);
 	}
 
 	Ok(crate::Codegen::Show::Fn("tier", &Emits))

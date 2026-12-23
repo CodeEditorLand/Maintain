@@ -42,7 +42,7 @@ use crate::{
 ///
 /// Returns `Enum::Refused` when the environment cannot be resolved,
 /// `Enum::Manifest` when the `define` blob or the product merge cannot be
-/// serialised, and `Enum::IO` when the product merge cannot write.
+/// serialised or written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	let Environment = Product::Environment::Fn(LandRoot)?;
 

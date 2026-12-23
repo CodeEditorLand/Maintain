@@ -556,9 +556,9 @@
 				"Element/Water/Target/UI.json",
 				"Element/Water/Target/Protocol.json"
 			],
-			"Outputs": ["Element/Wind/Configuration/Generated"],
+			"Outputs": [],
 			"Renderer": "tsrs",
-			"Effect": "Write per-Element typed surface tables when an Element is declared (Elements() is empty at HEAD)",
+			"Effect": "Write per-Element typed surface tables through Write_Element when an Element is declared; Elements() is empty at HEAD, so no outputs are registered",
 			"Gate": "WaterEmitCheck"
 		},
 		{
