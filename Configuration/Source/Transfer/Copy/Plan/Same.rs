@@ -1,0 +1,32 @@
+//! # Transfer::Copy::Plan::Same: Whether two paths hold the same bytes, with an absent side counting no.
+
+use std::{fs, io, path::Path};
+
+use prun::Crawl::{
+	self,
+	Entry::Struct as Entry,
+	Request::{Respect, Struct as Request},
+};
+
+use crate::{
+	Runtime::{
+		Error::{Enum, Result::Type},
+		Pool,
+	},
+	Transfer::{File, Struct},
+};
+
+/// Whether two paths hold the same bytes, with an absent side counting no.
+pub(crate) fn Fn(Left:&Path, Right:&Path) -> Type<bool> {
+	let Source = fs::read(Left).map_err(Enum::IO)?;
+
+	let Target = M!(Take_Ok(fs::read(Right), Each, Cause, {
+		match Cause.kind() {
+			io::ErrorKind::NotFound => return Ok(false),
+
+			_ => return Err(Enum::IO(Cause)),
+		}
+	}));
+
+	Ok(Source == Target)
+}

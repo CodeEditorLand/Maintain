@@ -1,0 +1,32 @@
+//! # Transfer::Copy::Plan::Differing: How many files the destination does not already hold.
+
+use std::{fs, io, path::Path};
+
+use prun::Crawl::{
+	self,
+	Entry::Struct as Entry,
+	Request::{Respect, Struct as Request},
+};
+
+use crate::{
+	Runtime::{
+		Error::{Enum, Result::Type},
+		Pool,
+	},
+	Transfer::{File, Struct},
+};
+
+/// How many files the destination does not already hold.
+pub(crate) fn Fn(Plan:&Struct) -> usize {
+	let mut Count = 0usize;
+
+	for Each in &Plan.Files {
+		match Each.Same {
+			true => {},
+
+			false => Count += 1,
+		}
+	}
+
+	Count
+}
