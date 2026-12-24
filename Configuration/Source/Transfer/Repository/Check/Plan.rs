@@ -1,0 +1,22 @@
+//! # Transfer::Repository::Check::Plan: Print the call a dry run would make.
+
+use std::path::Path;
+
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{
+	Command,
+	Error::{Enum, Result::Type},
+	Report,
+};
+
+/// Print the call a dry run would make.
+pub(crate) fn Fn(Source:&str, DestinationOrg:&str) {
+	Report::Detail(
+		Word::Plan,
+		&[&format!(
+			"gh api --method POST repos/{}/transfer -f new_owner={}",
+			Source, DestinationOrg
+		)],
+	);
+}
