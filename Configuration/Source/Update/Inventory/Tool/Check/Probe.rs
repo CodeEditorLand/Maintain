@@ -1,0 +1,50 @@
+//! # Update::Inventory::Tool::Check::Probe: One entry's presence, version and installer, asked of the seam.
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::{
+	Runtime::{
+		Command,
+		Error::{Enum, Result::Type},
+		Pool,
+	},
+	Update::Inventory::Require::{Kind, Package, Status, Struct},
+};
+
+/// One entry's presence, version and installer, asked of the seam.
+pub(crate) fn Fn(
+	Name:&str,
+
+	Args:&[String],
+
+	Why:&str,
+
+	Installers:&BBTreeMap<String, String>,
+) -> Status::Struct {
+	let Program = crate::Update::Inventory::Tool::Check::Head::Fn(Args);
+
+	let Rest:Vec<&str> =
+		Args.iter().skip(1).map(|Each| Each.as_str()).collect();
+
+	let Present = Command::Has::Fn(Program);
+
+	let Version = match Present {
+		true => Command::Version::Fn(Program, &Rest),
+
+		false => String::new(),
+	};
+
+	Status::Struct {
+		Install:Preset(Installers).to_string(),
+
+		Name:Name.to_string(),
+
+		Present,
+
+		Version,
+
+		Why:Why.to_string(),
+	}
+}
