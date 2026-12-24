@@ -2,53 +2,22 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Root:&Path, Matcher:&GlobSet) -> Vec<PathBuf>`: return `Root` itself
-//!   when it is a file, otherwise walk `Root` and keep every regular file whose
-//!   path relative to the root matches `Matcher`.
+//! - `Schema index`: declares `Fn` (the file walk) and `Keep` (the directory
+//!   fence predicate).
 //! - `MUST` prune build outputs and vendored trees before entering them
-//!   (mechanism: `Runtime::Walk::Skip::Keep` as the `Runtime::Walk` fence);
+//!   (mechanism: `Runtime::Walk::Skip::Keep::Fn` as the `Runtime::Walk` fence);
 //!   generated trees are walked because their emitters ran the Eliminate stage.
-//! - `MUST NOT` follow symlinks or return a directory (mechanism:
-//!   `Runtime::Walk` reads `DirEntry::file_type` and `Entry.File` filters).
 //!
 //! ## Limits
 //!
-//! - A single-file `Root` is returned without testing it against `Matcher`.
-//! - A non-UTF-8 directory name is entered rather than pruned.
-//! - Does not order the result; `Runtime::Walk` returns a sorted, de-duplicated
-//!   list.
+//! - Nothing at this level: declaration-only router; `Fn` owns the walk and
+//!   `Keep` owns the directory decision.
 //!
 //! Because: the relative path is what the glob is written against, and the
 //! walk hands every entry one; a linked tree could be walked twice or cycle.
+//!
+//! Schema index: `Collect` declares the file selection.
 
-use std::path::{Path, PathBuf};
+pub mod Fn;
 
-use globset::GlobSet;
-
-use crate::Runtime::Walk::Entry::Struct as Entry;
-
-/// Every file under `Root` that the matcher selects; a `Root` that is already
-/// a file is returned as-is.
-pub(super) fn Fn(Root:&Path, Matcher:&GlobSet) -> Vec<PathBuf> {
-	match Root.is_file() {
-		true => return vec![Root.to_path_buf()],
-
-		false => {},
-	}
-
-	crate::Runtime::Walk::Fn(
-		Root,
-		|Entry:&Entry| {
-			match Entry.Name.to_str() {
-				Some(Name) => Keep(Name),
-
-				None => true,
-			}
-		},
-		|Entry:&Entry| Entry.File && Matcher.is_match(&Entry.Relative),
-	)
-	.Paths
-}
-
-/// Whether the walk may enter one directory name.
-fn Keep(Name:&str) -> bool { crate::Runtime::Walk::Skip::Keep(Name) }
+pub mod Keep;

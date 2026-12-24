@@ -4,15 +4,15 @@
 //!
 //! - `Fn(Root:&Path, Pattern:&str, Options:&Options::Struct) ->
 //!   Result::Type<Stats::Struct>`: compile the matcher, collect the selected
-//!   files, run `File::Fn` on each over `Runtime::Pool::Each`, print the
+//!   files, run `File::Fn::Fn` on each over `Runtime::Pool::Ordered::Each::Fn`, print the
 //!   per-file `--Verbose` lines and dry-run previews in discovery order, and
 //!   return the summed totals.
 //! - `MUST` process every collected path and count it once (mechanism: `zip` of
 //!   `Files` with the pool results).
 //! - `MUST` report the first failure in discovery order (mechanism:
-//!   `Pool::Each`).
+//!   `Pool::Ordered::Each::Fn`).
 //! - `MUST NOT` let a worker print; this module owns the output order
-//!   (mechanism: `File::Fn` prints nothing).
+//!   (mechanism: `File::Fn::Fn` prints nothing).
 //! - Refuses an invalid pattern and any per-file failure (mechanism: `Result`).
 //!
 //! ## Limits
@@ -27,7 +27,7 @@
 
 use std::path::Path;
 
-use Evidential::Word;
+use Evidential::Record::Word::Enum::Enum;
 
 use crate::Runtime::Report;
 
@@ -46,17 +46,17 @@ pub fn Fn(
 ) -> crate::Runtime::Error::Result::Type<crate::CLI::Eliminate::Stats::Struct> {
 	let Matcher = super::Glob::Fn(Pattern)?;
 
-	let Files = super::Collect::Fn(Root, &Matcher);
+	let Files = super::Collect::Fn::Fn(Root, &Matcher);
 
 	let Done =
-		crate::Runtime::Pool::Each(&Files, |FilePath:&std::path::PathBuf| {
-			super::File::Fn(FilePath, Options)
+		crate::Runtime::Pool::Ordered::Each::Fn(&Files, |FilePath:&std::path::PathBuf| {
+			super::File::Fn::Fn(FilePath, Options)
 		})?;
 
 	let mut Totals = crate::CLI::Eliminate::Stats::Struct::default();
 
 	for (FilePath, Each) in Files.iter().zip(Done) {
-		// `Pool::Each` already unwrapped the per-file results: it returns the
+		// `Pool::Ordered::Each::Fn` already unwrapped the per-file results: it returns the
 		// first failure in discovery order and the values otherwise.
 		let (One, Preview) = Each;
 
@@ -65,7 +65,7 @@ pub fn Fn(
 				let Count =
 					format!("{} binding(s) inlined", One.BindingsInlined);
 
-				Report::Detail(
+				Report::Detail::Fn(
 					Word::Changed,
 					&[&FilePath.display().to_string(), &Count],
 				);
