@@ -20,7 +20,7 @@
 //! Because: a manifest states what a crate allows, while the lock states what
 //! the solver chose.
 //!
-//! Implementation detail: `LockFile`, `Field`, `Newer` and `Numbers` are used
+//! Implementation detail: `LockFile::Const`, `Field::Fn`, `Newer::Fn` and `Numbers::Fn` are used
 //! by `Fn` alone.
 
 use std::{fs, path::Path};
@@ -29,8 +29,13 @@ use bbtree::unsync::BBTreeMap;
 
 use crate::Runtime::Error::{Enum, Result::Type};
 
-/// The file the resolved versions live in, relative to the Land root.
-const LockFile:&str = "Cargo.lock";
+mod LockFile;
+
+mod Field;
+
+mod Newer;
+
+mod Numbers;
 
 /// The highest version each package name resolved to.
 ///
@@ -39,7 +44,7 @@ const LockFile:&str = "Cargo.lock";
 /// Returns `Enum::Manifest` carrying the path when `Cargo.lock` exists but
 /// cannot be read.
 pub fn Fn(LandRoot:&Path) -> Type<BBTreeMap<String, String>> {
-	let At = LandRoot.join(LockFile);
+	let At = LandRoot.join(crate::Manifest::Lock::LockFile::Const);
 
 	if !At.is_file() {
 		return Ok(BBTreeMap::new());
@@ -56,7 +61,7 @@ pub fn Fn(LandRoot:&Path) -> Type<BBTreeMap<String, String>> {
 	for Line in Text.lines() {
 		let Trimmed = Line.trim();
 
-		match Field(Trimmed, "name = \"") {
+		match crate::Manifest::Lock::Field::Fn(Trimmed, "name = \"") {
 			Some(Found) => {
 				Name = Found;
 
@@ -66,14 +71,14 @@ pub fn Fn(LandRoot:&Path) -> Type<BBTreeMap<String, String>> {
 			None => {},
 		}
 
-		match Field(Trimmed, "version = \"") {
+		match crate::Manifest::Lock::Field::Fn(Trimmed, "version = \"") {
 			Some(Found) => {
 				if Name.is_empty() {
 					continue;
 				}
 
 				let Better = match Out.get(&Name) {
-					Some(Previous) => Newer(&Found, Previous),
+					Some(Previous) => crate::Manifest::Lock::Newer::Fn(&Found, Previous),
 
 					None => true,
 				};
@@ -90,39 +95,4 @@ pub fn Fn(LandRoot:&Path) -> Type<BBTreeMap<String, String>> {
 	}
 
 	Ok(Out)
-}
-
-/// The quoted value of a `key = "..."` line.
-fn Field(Line:&str, Prefix:&str) -> Option<String> {
-	let Rest = Line.strip_prefix(Prefix)?;
-
-	let End = Rest.rfind('"')?;
-
-	Some(Rest[..End].to_string())
-}
-
-/// Whether `Left` names a higher release than `Right`.
-fn Newer(Left:&str, Right:&str) -> bool {
-	let A = Numbers(Left);
-
-	let B = Numbers(Right);
-
-	for Index in 0..3 {
-		if A[Index] != B[Index] {
-			return A[Index] > B[Index];
-		}
-	}
-
-	false
-}
-
-/// The first three numeric parts of a version, absent ones as zero.
-fn Numbers(Version:&str) -> [u64; 3] {
-	let mut Out = [0u64; 3];
-
-	for (Index, Part) in Version.split(['.', '-', '+']).take(3).enumerate() {
-		Out[Index] = Part.parse::<u64>().unwrap_or(0);
-	}
-
-	Out
 }

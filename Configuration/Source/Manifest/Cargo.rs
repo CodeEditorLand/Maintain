@@ -12,7 +12,7 @@
 //! - `MUST NOT` parse TOML as a whole, reorder or reformat the file.
 //! - `MUST NOT` read a line inside an open inline table as a declaration.
 //! - Refuses a line whose value names no version: skipped, not guessed
-//!   (mechanism: `Value` `Option` match).
+//!   (mechanism: `Scan::Value::Fn` `Option` match).
 //!
 //! ## Limits
 //!
@@ -24,8 +24,8 @@
 //! Because: a hand-kept manifest's comments, key order and multi-line tables
 //! must survive a version bump.
 //!
-//! Implementation detail: `Sections`, `Quote`, `Header`, `Dependency`,
-//! `Braces`, `Split`, `Key`, `Value`, `Quoted` and `Inline` are used by `Fn`
+//! Implementation detail: `Scan::Sections::Const`, `Scan::Quote::Const`, `Scan::Header::Fn`, `Scan::Dependency::Fn`,
+//! `Scan::Braces::Fn`, `Scan::Split::Fn`, `Scan::Key::Fn`, `Scan::Value::Fn`, `Scan::Quoted::Fn` and `Scan::Inline::Fn` are used by `Fn`
 //! alone.
 
 use std::{fs, path::Path};
@@ -42,19 +42,7 @@ pub mod Text;
 
 pub mod Write;
 
-/// The section headers whose entries are dependency declarations.
-const Sections:[&str; 5] = [
-	"workspace.dependencies",
-	"dependencies",
-	"dev-dependencies",
-	"build-dependencies",
-	"patch.crates-io",
-];
-
-/// The double quote a TOML string value is wrapped in.
-///
-/// Named once here because four scanners below have to recognise it.
-const Quote:char = '\u{22}';
+pub mod Scan;
 
 /// Read one `Cargo.toml` into its lines and the entries they declare.
 ///
@@ -79,12 +67,12 @@ pub fn Fn(At:&Path) -> Type<File::Struct> {
 		let Trimmed = Line.trim();
 
 		if Open > 0 {
-			Open = (Open + Braces(Trimmed)).max(0);
+			Open = (Open + crate::Manifest::Cargo::Scan::Braces::Fn(Trimmed)).max(0);
 
 			continue;
 		}
 
-		match Header(Trimmed) {
+		match crate::Manifest::Cargo::Scan::Header::Fn(Trimmed) {
 			Some(Name) => {
 				Section = Name;
 
@@ -94,15 +82,15 @@ pub fn Fn(At:&Path) -> Type<File::Struct> {
 			None => {},
 		}
 
-		if !Dependency(&Section) || Trimmed.starts_with('#') {
+		if !crate::Manifest::Cargo::Scan::Dependency::Fn(&Section) || Trimmed.starts_with('#') {
 			continue;
 		}
 
-		let Some((Name, Rest)) = Split(Trimmed) else {
+		let Some((Name, Rest)) = crate::Manifest::Cargo::Scan::Split::Fn(Trimmed) else {
 			continue;
 		};
 
-		match Value(Rest) {
+		match crate::Manifest::Cargo::Scan::Value::Fn(Rest) {
 			Some((Version, Exact)) => {
 				Entries.push(Entry::Struct {
 					Exact,
@@ -116,142 +104,8 @@ pub fn Fn(At:&Path) -> Type<File::Struct> {
 			None => {},
 		}
 
-		Open = Braces(Rest).max(0);
+		Open = crate::Manifest::Cargo::Scan::Braces::Fn(Rest).max(0);
 	}
 
 	Ok(File::Struct { Entries, Lines, Path:At.to_path_buf() })
-}
-
-/// The section name a `[header]` line declares.
-fn Header(Line:&str) -> Option<String> {
-	let Inner = Line.strip_prefix('[')?.strip_suffix(']')?;
-
-	if Inner.is_empty() || Inner.contains('[') || Inner.contains(']') {
-		return None;
-	}
-
-	Some(Inner.trim().to_string())
-}
-
-/// Whether entries under `Section` are dependency declarations.
-fn Dependency(Section:&str) -> bool {
-	Sections.contains(&Section)
-		|| Section.starts_with("target.")
-		|| Section.ends_with(".dependencies")
-		|| Section.ends_with(".dev-dependencies")
-		|| Section.ends_with(".build-dependencies")
-}
-
-/// The inline tables a line opens and does not close.
-///
-/// Braces inside a quoted string do not count, and neither does an escaped
-/// quote, so a feature name carrying either cannot be mistaken for the end
-/// of the table that declares it.
-fn Braces(Line:&str) -> i32 {
-	let mut Depth = 0i32;
-
-	let mut Quoted = false;
-
-	let mut Escaped = false;
-
-	for Each in Line.chars() {
-		if Escaped {
-			Escaped = false;
-
-			continue;
-		}
-
-		match Each {
-			'\\' => {
-				if Quoted {
-					Escaped = true;
-				}
-			},
-
-			Quote => Quoted = !Quoted,
-
-			'{' => {
-				if !Quoted {
-					Depth += 1;
-				}
-			},
-
-			'}' if !Quoted => {
-				Depth -= 1;
-			},
-
-			_ => {},
-		}
-	}
-
-	Depth
-}
-
-/// Split a `key = value` line at its first `=`.
-fn Split(Line:&str) -> Option<(&str, &str)> {
-	let At = Line.find('=')?;
-
-	let Name = Line[..At].trim_end();
-
-	let Rest = Line[At + 1..].trim_start();
-
-	match Key(Name) {
-		true => Some((Name, Rest)),
-
-		false => None,
-	}
-}
-
-/// Whether `Name` is a dependency key rather than prose or a header.
-fn Key(Name:&str) -> bool {
-	!Name.is_empty()
-		&& Name.chars().all(|Each| {
-			Each.is_ascii_alphanumeric()
-				|| Each == '_'
-				|| Each == '.'
-				|| Each == '-'
-		})
-}
-
-/// The version a declaration's value names, and whether it is pinned.
-fn Value(Rest:&str) -> Option<(String, bool)> {
-	let Version = match Rest.chars().next() {
-		Some(Quote) => Quoted(Rest),
-
-		Some('{') => Inline(Rest),
-
-		_ => None,
-	};
-
-	let Version = M!(Let_Some(Version, Version, {
-		return None;
-	}));
-
-	let Exact = Version.starts_with('=');
-
-	Some((Version, Exact))
-}
-
-/// The version a bare string value holds.
-fn Quoted(Rest:&str) -> Option<String> {
-	let Body = Rest.strip_prefix(Quote)?;
-
-	let End = Body.find(Quote)?;
-
-	Some(Body[..End].to_string())
-}
-
-/// The version an inline table names, if it names one.
-fn Inline(Rest:&str) -> Option<String> {
-	let At = Rest.find("version")?;
-
-	let Tail = Rest[At + "version".len()..].trim_start();
-
-	let Tail = Tail.strip_prefix('=')?.trim_start();
-
-	let Tail = Tail.strip_prefix(Quote)?;
-
-	let End = Tail.find(Quote)?;
-
-	Some(Tail[..End].to_string())
 }
