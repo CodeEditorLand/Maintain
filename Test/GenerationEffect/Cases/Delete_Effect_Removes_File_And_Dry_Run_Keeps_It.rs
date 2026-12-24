@@ -1,0 +1,35 @@
+//! # Test::GenerationEffect::Cases::Delete_Effect_Removes_File_And_Dry_Run_Keeps_It: A dry-run `Delete` reports whether the file exists and keeps it; a real `Delete` removes it and a second delete reports `Changed:false`.
+
+use LibraryMaintain::Codegen::Engine::Emit;
+use Store::Build::Generation::Effect;
+
+use crate::Support::Scratch::Struct as Scratch;
+
+#[test]
+fn Fn() {
+	let Scratch = Scratch::New("delete");
+
+	let At = Scratch.At("Out.txt");
+
+	std::fs::write(&At, "x").expect("seed");
+
+	let Effect = Effect::Enum::Delete { Path:At.display().to_string() };
+
+	let Dry = Emit::Apply::Fn(&Effect, true, None).expect("dry delete");
+
+	assert_eq!(Dry.Effect, "Delete");
+
+	assert!(Dry.Changed, "the file exists");
+
+	assert!(At.exists(), "a dry run must not delete the file");
+
+	let Real = Emit::Apply::Fn(&Effect, false, None).expect("delete");
+
+	assert!(Real.Changed);
+
+	assert!(!At.exists(), "the real delete removes the file");
+
+	let Again = Emit::Apply::Fn(&Effect, false, None).expect("delete again");
+
+	assert!(!Again.Changed, "a missing file reports unchanged");
+}
