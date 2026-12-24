@@ -1,0 +1,45 @@
+//! # Derive::Editor::Parse::Fn: Parse one source text and hand the program to `Visitor`.
+//!
+//! ## Contract
+//!
+//! - `Fn`: Parse one source text and hand the program to `Visitor`.
+//!
+//! ## Limits
+//!
+//! - One leaf of `Derive::Editor::Parse`; the parent module owns the shared contract.
+
+use oxc_allocator::Allocator;
+
+use oxc_parser::ParserReturn;
+
+use crate::Derive::Editor::Parse::Visit::Trait as Visit;
+
+/// Parse one source text and hand the program to `Visitor`.
+///
+/// # Errors
+///
+/// Returns `Err` with the parser diagnostics when `Text` does not parse.
+pub fn Fn<Out, Visitor:Visit<Out>>(
+	Text:&str,
+
+	FilePath:&str,
+
+	Visitor:Visitor,
+) -> Result<Out, Vec<String>> {
+	let Allocator = Allocator::default();
+
+	let Return:ParserReturn =
+		Syntactic::TypeScript::Parse::File(&Allocator, Text, FilePath);
+
+	let Errors:Vec<String> = Syntactic::TypeScript::Parse::Diagnostics(&Return);
+
+	match Errors.is_empty() {
+		true => {},
+
+		false => {
+			return Err(Errors);
+		},
+	}
+
+	Visitor.Fn(&Return.program)
+}
