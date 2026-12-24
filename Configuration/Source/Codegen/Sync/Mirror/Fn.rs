@@ -52,7 +52,13 @@ pub fn Fn(
 		&Pairs,
 		Request.Tail,
 	)
-	.map_err(|Each| Enum::Manifest(format!("{}: {Each}", Request.Tag)))?;
+	.map_err(|Each| match Each {
+		Enum::Manifest(Cause) => {
+			Enum::Manifest(format!("{}: {Cause}", Request.Tag))
+		},
+
+		Other => Enum::Manifest(format!("{}: {Other}", Request.Tag)),
+	})?;
 
 	let Rendered =
 		crate::Codegen::Engine::Table::Validate::Fn(Request.Tag, &Table)?;
