@@ -7,15 +7,15 @@
 //!   untracked but not ignored - sorted by path.
 //! - `MUST` return only files named `Cargo.toml`, `package.json` or
 //!   `pyproject.toml` under a cleaned policy root, with a Python manifest only
-//!   when `requirements.txt` sits in the same directory (mechanism: `Keep`,
-//!   `Classify`, `Record`).
+//!   when `requirements.txt` sits in the same directory (mechanism: `Keep::Fn`,
+//!   `Classify::Fn`, `Record::Fn`).
 //! - `MUST NOT` enter a directory named in `Scope::Exclude` or the vendored
 //!   `Dependency` tree unless `Dangerous.Dependents` is set and the path
 //!   matches `Dangerous.Repos` (mechanism: `match` in `Fences::Enter`).
 //! - `MUST` honour the tree's own ignore files (mechanism: `Respect::Ignore` on
 //!   the walk request).
 //! - Refuses a `git` index read plus a worktree status pass per repository:
-//!   discovery is one pruned walk (mechanism: `Crawl::Fn` with `Enter`/`Keep`).
+//!   discovery is one pruned walk (mechanism: `Crawl::Fn` with `Enter`/`Keep::Fn`).
 //!
 //! ## Limits
 //!
@@ -28,8 +28,8 @@
 //! Because: the ignore files already answer what is ignored, without opening
 //! every ignored directory.
 //!
-//! Implementation detail: `Names`, `Fences`, `Enter`, `Keep`, `Record`,
-//! `Below`, `IsVendor`, `Cleaned`, `Clean`, `UnderRoots` and `Classify` are
+//! Implementation detail: `Names::Const`, `Fences::Struct`, `Enter`, `Keep::Fn`, `Record::Fn`,
+//! `Below::Fn`, `IsVendor::Fn`, `Cleaned::Fn`, `Clean::Fn`, `UnderRoots::Fn` and `Classify::Fn` are
 //! used by `Fn` alone.
 
 use std::path::{Component, Path};
@@ -45,27 +45,22 @@ use crate::{
 	Runtime::Error::Result::Type,
 };
 
-/// The names a manifest can have, and the ecosystem each one belongs to.
-const Names:[(&str, Kind::Enum); 3] = [
-	("Cargo.toml", Kind::Enum::Cargo),
-	("package.json", Kind::Enum::NPM),
-	("pyproject.toml", Kind::Enum::Python),
-];
+mod Support;
 
 /// Every manifest the policy lets the pass see, sorted by path.
 ///
 /// # Errors
 ///
-/// Returns an error only if the pool fails to map the walk results; `Record`
+/// Returns an error only if the pool fails to map the walk results; `Record::Fn`
 /// returns `None` for a path it cannot classify.
 pub fn Fn(
 	LandRoot:&Path,
 
 	Resolved:&crate::Policy::Struct,
 ) -> Type<Vec<Struct>> {
-	let Fences = Fences::Fn(Resolved);
+	let Fences = crate::Policy::Scope::Discover::Support::Walk::Fences::Struct::Fn(Resolved);
 
-	let Roots = Cleaned(Resolved);
+	let Roots = crate::Policy::Scope::Discover::Support::Path::Cleaned::Fn(Resolved);
 
 	let mut Request = Request::Fn(LandRoot.to_path_buf());
 
@@ -79,12 +74,12 @@ pub fn Fn(
 	let Walked = Crawl::Fn(
 		&Request,
 		|Each:&Entry| Fences.Enter(Each),
-		|Each:&Entry| Keep(Each, &Roots),
+		|Each:&Entry| crate::Policy::Scope::Discover::Support::Walk::Keep::Fn(Each, &Roots),
 	);
 
 	let mut Found:Vec<Struct> =
-		crate::Runtime::Pool::Fn(&Walked.Paths, |At:&std::path::PathBuf| {
-			Ok::<Option<Struct>, crate::Runtime::Error::Enum>(Record(
+		crate::Runtime::Pool::Ordered::Fn::Fn(&Walked.Paths, |At:&std::path::PathBuf| {
+			Ok::<Option<Struct>, crate::Runtime::Error::Enum>(crate::Policy::Scope::Discover::Support::Walk::Record::Fn(
 				LandRoot, At,
 			))
 		})?
@@ -95,217 +90,4 @@ pub fn Fn(
 	Found.sort_by(|Left, Right| Left.Path.cmp(&Right.Path));
 
 	Ok(Found)
-}
-
-/// The policy's two fences, prepared once for the whole walk.
-struct Fences {
-	/// The directory names the policy keeps out of the pass, at any depth.
-	Excluded:Vec<String>,
-
-	/// Whether a write may reach into the vendored tree at all.
-	Dangerous:bool,
-
-	/// The vendored roots a write may reach, when it may.
-	Repos:Vec<String>,
-}
-
-impl Fences {
-	/// The fences `Resolved` states.
-	fn Fn(Resolved:&crate::Policy::Struct) -> Self {
-		Self {
-			Dangerous:Resolved.Dangerous.Dependents,
-
-			Excluded:Resolved.Scope.Exclude.clone(),
-
-			Repos:Resolved.Dangerous.Repos.clone(),
-		}
-	}
-
-	/// Whether the walk may enter one directory.
-	///
-	/// A refused directory is never opened, so this is the only place a
-	/// pruned subtree costs anything.
-	fn Enter(&self, Each:&Entry) -> bool {
-		let Name = Each.Name.to_string_lossy();
-
-		match self.Excluded.iter().any(|Each| Each.as_str() == Name.as_ref()) {
-			false => {},
-
-			// Only the vendored tree itself is re-opened by `dangerous`, and
-			// only so the roots below it can be reached. Every other excluded
-			// name stays excluded, at any depth, in either policy.
-			true => {
-				match self.Dangerous && Name.as_ref() == "Dependency" {
-					true => {},
-
-					false => return false,
-				}
-			},
-		}
-
-		match Each.Relative.components().any(|Part| IsVendor(Part)) {
-			false => return true,
-
-			true => {},
-		}
-
-		// The fork below `Dependency/` is not ours to walk: with the fence
-		// down it is refused outright, and with it up only the roots the
-		// policy names are opened.
-		match self.Dangerous {
-			false => return false,
-
-			true => {},
-		}
-
-		match Each.Relative.components().next().map(IsVendor) {
-			Some(true) => {},
-
-			// A vendored tree below the root is not one the policy names.
-			_ => return false,
-		}
-
-		let At = Below(Each.Relative);
-
-		self.Repos.iter().any(|Repository| {
-			At == *Repository
-				|| At.starts_with(&format!("{}/", Repository))
-				|| Repository.starts_with(&format!("{}/", At))
-		})
-	}
-}
-
-/// Whether one reached entry is a manifest the policy's roots admit.
-fn Keep(Each:&Entry, Roots:&[String]) -> bool {
-	match Each.File {
-		false => return false,
-
-		true => {},
-	}
-
-	let Name = Each.Name.to_string_lossy();
-
-	match Names.iter().any(|(Candidate, _)| *Candidate == Name.as_ref()) {
-		false => return false,
-
-		true => {},
-	}
-
-	UnderRoots(&Below(Each.Relative), Roots)
-}
-
-/// The manifest `At` declares, when its name and its directory make it one.
-fn Record(LandRoot:&Path, At:&Path) -> Option<Struct> {
-	let Rel = Below(At.strip_prefix(LandRoot).ok()?);
-
-	let Ecosystem = Classify(&Rel)?;
-
-	let Directory = At.parent()?.to_path_buf();
-
-	// A Python manifest is one only when the directory it sits in declares
-	// its requirements, which is the rule the policy's Python scope states.
-	match Ecosystem == Kind::Enum::Python
-		&& !Directory.join("requirements.txt").is_file()
-	{
-		true => return None,
-
-		false => {},
-	}
-
-	let Scope = match Rel.rfind('/') {
-		Some(At) => Rel[..At].to_string(),
-
-		None => ".".to_string(),
-	};
-
-	Some(Struct {
-		Dependent:Rel.starts_with("Dependency/"),
-
-		Directory,
-
-		Kind:Ecosystem,
-
-		Path:At.to_path_buf(),
-
-		Scope,
-	})
-}
-
-/// A relative path with forward slashes, as the policy spells one.
-fn Below(Relative:&Path) -> String {
-	let mut Parts:Vec<String> = Vec::new();
-
-	for Each in Relative.components() {
-		match Each {
-			Component::Normal(Name) => {
-				Parts.push(Name.to_string_lossy().into_owned())
-			},
-
-			_ => {},
-		}
-	}
-
-	Parts.join("/")
-}
-
-/// Whether one path component names the vendored tree.
-fn IsVendor(Part:Component<'_>) -> bool {
-	match Part {
-		Component::Normal(Word) => Word == "Dependency",
-
-		_ => false,
-	}
-}
-
-/// The roots the policy names, cleaned for comparison.
-fn Cleaned(Resolved:&crate::Policy::Struct) -> Vec<String> {
-	let mut Out:Vec<String> = Vec::new();
-
-	for Root in Resolved.Scope.Roots.iter().chain(Resolved.Scope.Extra.iter()) {
-		Out.push(Clean(Root));
-	}
-
-	Out
-}
-
-/// A policy root with its `./` prefix and trailing slashes removed.
-///
-/// `.` names the Land root itself, so it becomes the empty prefix every path
-/// is under; leaving it as a literal dot would match nothing.
-fn Clean(Root:&str) -> String {
-	if Root == "." {
-		return String::new();
-	}
-
-	M!(Take_Some_Or(Root.strip_prefix("./"), Rest, Root))
-		.trim_end_matches('/')
-		.to_string()
-}
-
-/// Whether `Rel` sits under one of the policy's roots.
-fn UnderRoots(Rel:&str, Roots:&[String]) -> bool {
-	for Root in Roots {
-		if Root.is_empty() || Rel == Root {
-			return true;
-		}
-
-		if Rel.starts_with(&format!("{}/", Root)) {
-			return true;
-		}
-	}
-
-	false
-}
-
-/// Which ecosystem owns the manifest named by `Rel`.
-fn Classify(Rel:&str) -> Option<Kind::Enum> {
-	let Name = Rel.rsplit('/').next()?;
-
-	for (Candidate, Ecosystem) in Names {
-		if Candidate == Name {
-			return Some(Ecosystem);
-		}
-	}
-
-	None
 }

@@ -16,12 +16,14 @@
 //! - Does not filter the count separately from the printed rows.
 //! - Does not judge or annotate the manifests; the table reports only.
 //!
-//! Implementation detail: `Label` names the ecosystem word the table prints
+//! Implementation detail: `Label::Fn` names the ecosystem word the table prints
 //! and is used by `Fn` alone.
 
 use std::path::Path;
 
 use crate::{Manifest::Kind, Runtime::Error::Result::Type};
+
+mod Label;
 
 /// Print the manifest table one ecosystem covers, and its total.
 ///
@@ -38,7 +40,7 @@ pub fn Fn(
 
 	Only:Option<Kind::Enum>,
 ) -> Type<()> {
-	let Found = crate::Update::Ecosystem::Fn(
+	let Found = crate::Update::Contract::Ecosystem::Fn(
 		&crate::Policy::Scope::Discover::Fn(LandRoot, Resolved)?,
 		Only,
 	);
@@ -46,7 +48,7 @@ pub fn Fn(
 	for Each in &Found {
 		println!(
 			"{}\t{}\t{}",
-			Label(&Each.Kind),
+			crate::Policy::Scope::Show::Label::Fn(&Each.Kind),
 			Each.Scope,
 			Each.Path.display()
 		);
@@ -55,15 +57,4 @@ pub fn Fn(
 	println!("total\t{}", Found.len());
 
 	Ok(())
-}
-
-/// The word the table prints for one ecosystem.
-fn Label(Kind:&Kind::Enum) -> &'static str {
-	match Kind {
-		Kind::Enum::Cargo => "cargo",
-
-		Kind::Enum::NPM => "npm",
-
-		Kind::Enum::Python => "python",
-	}
 }
