@@ -22,15 +22,13 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::{
-	Cancellation::Cancellation,
-	Outcome::Outcome,
-	Parameter::Parameter,
-};
+use crate::Derive::IPC::Project::Cancellation::Struct as Cancellation;
+use crate::Derive::IPC::Project::Outcome::Struct as Outcome;
+use crate::Derive::IPC::Project::Parameter::Struct as Parameter;
 
 /// One protocol operation.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Operation {
+pub struct Struct {
 	/// The record schema this value is written against.
 	pub Schema:String,
 
@@ -55,6 +53,6 @@ pub struct Operation {
 	pub Effect:Option<String>,
 }
 
-impl Identity::Canonical::sealed::Sealed for Operation {}
+pub mod ImplCanonicalSealed;
 
-impl Identity::Canonical::Value for Operation {}
+pub mod ImplCanonicalValue;

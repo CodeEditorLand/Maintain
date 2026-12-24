@@ -17,7 +17,7 @@ use serde::{Deserialize, Serialize};
 
 /// Whether one call site carries a cancellation token.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Cancellation {
+pub struct Struct {
 	/// Whether a parameter's type names a cancellation token.
 	pub ExplicitToken:bool,
 }
