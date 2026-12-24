@@ -1,0 +1,72 @@
+//! # Codegen::Sync::Registry::Channel::Fn: render the channel registry mirror
+//!
+//! ## Contract
+//!
+//! - `Fn(LandRoot:&Path) -> Type<Artefact::Struct>`: render the `DefineChannels!`
+//!   table through `Codegen::Sync::Mirror` (`Codegen::Engine::Table::Render`:
+//!   the rows are a `Model::Value::Enum::Object_Spaced` patched into the
+//!   `default` table at its OXC span) with the channel destination, aliases and
+//!   `satisfies` type.
+//! - `MUST` read the alias pairs from the Common source's `const Aliases`
+//!   through `Derive::Channel::Extract::Aliases::Fn`, never from a local copy
+//!   (mechanism: the one `Extract::Aliases::Fn` call).
+//! - `MUST` derive the rows from `Derive::Channel::Extract::Fn::Fn` with the
+//!   `DefineChannels` macro, never from a regex over the file text (mechanism:
+//!   the one `Mirror::Fn::Fn` call).
+//! - `MUST` refuse an empty table naming the source path (mechanism: the
+//!   `Mirror::Rows::Fn` check).
+//! - `MUST NOT` write; the caller owns the dry-run and write decision
+//!   (mechanism: returns an `Artefact`).
+//!
+//! ## Limits
+//!
+//! - Does not verify the Common `RustAndTypeScriptTablesAgree` test's mirror;
+//!   the test remains the cross-check.
+//! - Does not validate the TypeScript beyond `Codegen::Engine::Table::Validate`.
+
+use std::path::Path;
+
+use crate::Runtime::Error::{Enum, Result::Type};
+
+/// Render the channel registry mirror.
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` when the source cannot be read or parsed, the table
+/// is empty, the alias table is missing, or the rendered TypeScript does not
+/// parse.
+pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
+	let Text = super::super::super::Read::Fn(
+		&LandRoot.join(super::Constants::Source::Const),
+	)?;
+
+	let Pairs = crate::Derive::Channel::Extract::Aliases::Fn(
+		&Text,
+		super::Constants::Source::Const,
+	)
+	.map_err(|Each| Enum::Manifest(Each.join("; ")))?;
+
+	let Aliases:Vec<(&str, &str)> = Pairs
+		.iter()
+		.map(|(Rust, TypeScript)| (Rust.as_str(), TypeScript.as_str()))
+		.collect();
+
+	super::super::super::Mirror::Fn::Fn(
+		LandRoot,
+		super::super::super::Mirror::Request::Struct {
+			Aliases:&Aliases,
+
+			Destination:super::Constants::Destination::Const,
+
+			Kind:"channel",
+
+			Macro:super::Constants::Macro::Const,
+
+			Source:super::Constants::Source::Const,
+
+			Tag:"Channel",
+
+			Tail:"Readonly<Record<string, string>>",
+		},
+	)
+}
