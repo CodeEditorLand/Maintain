@@ -1,0 +1,29 @@
+//! # Test::Knowledge::Reconcile::Match::Disagreeing: A disagreeing pair reports both directions.
+
+use std::path::{Path, PathBuf};
+
+use LibraryMaintain::{
+	Identity::{Digest, Profile},
+	Knowledge::{Database, Export, Reader, Reconcile, Record, Scope},
+};
+use Tabular::Table;
+
+/// A disagreeing pair reports both directions.
+#[test]
+fn Fn() {
+	let Each = crate::Support::Root::Fn("disagreeing");
+
+	let _ = std::fs::remove_dir_all(&Each);
+
+	crate::Support::Plan::Fn(&Each, &["A", "B"]);
+
+	crate::Support::Receipt::Fn(&Each, &["C"]);
+
+	let Report = Reconcile::Fn(&Each).expect("the pair reconciles");
+
+	assert_eq!(Report.Missing, vec!["A".to_string(), "B".to_string()]);
+
+	assert_eq!(Report.Stale, vec!["C".to_string()]);
+
+	let _ = std::fs::remove_dir_all(&Each);
+}
