@@ -1,0 +1,76 @@
+//! # Codegen::Engine::Verb: the closed set of code-generation operations
+//!
+//! ## Contract
+//!
+//! - `Enum`: the closed set of eleven codegen operations: `Product`,
+//!   `Identity`, `Sync`, `Contract`, `Reconcile`, `Tier`, `SwallowRules`,
+//!   `Reverse`, `Services`, `Transport` and `DTO`.
+//! - `MUST` each variant state its `#[value(name = "...")]` spelling
+//!   (mechanism: explicit attribute per variant).
+//! - Refuses a free-form operation name when clap parses the argument
+//!   (mechanism: `ValueEnum` over these variants).
+//!
+//! ## Limits
+//!
+//! - Names the operation only, never its behaviour; `Codegen::Engine::Run::Fn`
+//!   dispatches and each generator owns its work.
+//! - Does not define the flag set; `CLI::Verb::Enum` carries `DryRun` and
+//!   `Check`.
+//!
+//! Because: one enum lets `Codegen::Engine::Run::Fn` match exhaustively, so a new
+//! generator cannot be parsed and silently ignored.
+
+use clap::ValueEnum;
+
+/// One code-generation operation the `Codegen` verb dispatches.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub enum Enum {
+	/// Merge the `Product*` variables into `product.json`.
+	#[value(name = "Product")]
+	Product,
+
+	/// Emit the typed identity and fan the product document out.
+	#[value(name = "Identity")]
+	Identity,
+
+	/// Emit the handler registry and the IPC channel, route, define and stub
+	/// mirrors.
+	#[value(name = "Sync")]
+	Sync,
+
+	/// Extract one upstream operation and write its Plan.
+	#[value(name = "Contract")]
+	Contract,
+
+	/// Compare the Plan against the Export that claims it.
+	#[value(name = "Reconcile")]
+	Reconcile,
+
+	/// Emit the Wind tier mirror from the capability table.
+	#[value(name = "Tier")]
+	Tier,
+
+	/// Emit the Wind SwallowMap rule table from the Provider rows.
+	#[value(name = "SwallowRules")]
+	SwallowRules,
+
+	/// Emit the Cocoon reverse route manifest from the committed policy/facts.
+	#[value(name = "Reverse")]
+	Reverse,
+
+	/// Emit the Sky bridge service-bag declarations from the authored manifest
+	/// and the Rest fact rows.
+	#[value(name = "Services")]
+	Services,
+
+	/// Emit the Rust and TypeScript transport manifest tables from the Rest
+	/// facts, Common IPC/SkyEvent registries, Water/Vine tables and Maintain
+	/// reverse, handler and effect-claim tables.
+	#[value(name = "Transport")]
+	Transport,
+
+	/// Emit the Sky DTO declarations and Mountain DTO aliases from the Common
+	/// DTO family manifest and the Mountain DTO classification.
+	#[value(name = "DTO")]
+	DTO,
+}
