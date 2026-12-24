@@ -1,0 +1,21 @@
+//! # Test::Repository::Absorb::Support::Scratch: A fresh scratch directory for one test.
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+/// A fresh scratch directory for one test.
+pub(crate) fn Fn(Name:&str) -> PathBuf {
+	let At = std::env::temp_dir().join(format!(
+		"maintain-{}-{}",
+		Name,
+		std::process::id()
+	));
+
+	let _ = fs::remove_dir_all(&At);
+
+	fs::create_dir_all(&At).expect("scratch");
+
+	At
+}
