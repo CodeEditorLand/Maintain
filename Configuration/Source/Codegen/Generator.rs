@@ -1,0 +1,25 @@
+//! # Codegen::Generator: the generators that emit product and protocol outputs
+//!
+//! ## Contract
+//!
+//! - `Schema index`: declares the generator children `DTO`, `Identity`,
+//!   `Reverse`, `Services` and `SwallowRules`; owns no definition.
+//!
+//! ## Limits
+//!
+//! - Nothing at this level: declaration file; each child owns its own contract.
+//!
+//! Because: these generators project authored or derived facts into consumer
+//! trees, and each one owns its own write decision.
+//!
+//! Schema index: `Generator` declares the product and protocol generators.
+
+pub mod DTO;
+
+pub mod Identity;
+
+pub mod Reverse;
+
+pub mod Services;
+
+pub mod SwallowRules;

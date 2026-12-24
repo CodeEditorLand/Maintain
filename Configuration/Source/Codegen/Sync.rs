@@ -2,14 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares the artefact children `Channel`, `ChannelEvent`,
-//!   `Define`, `Discard`, `Handler`, `Route`, `SkyChannel`, `SkyEvent` and
-//!   `Stub`, the shared helpers `Mirror`, `Read`, `Relative` and `Walk`, and
-//!   the one entry point `Run`; owns no generator itself.
+//! - `Schema index`: declares the artefact categories `Registry` (channel,
+//!   event and route mirrors) and `Vocabulary` (define, handler and discard
+//!   mirrors), the shared helpers `Mirror`, `Read`, `Relative` and `Walk`, the
+//!   `Artefact` shape and the one entry point `Run`; owns no generator itself.
 //! - `Artefact`: one rendered file before the write decision, its `Path` and
 //!   `Text`.
 //! - `MUST` every fact come from a `Derive` module and every TypeScript render
-//!   pass go through `Codegen::Table` or the TypeScript
+//!   pass go through `Codegen::Engine::Table` or the TypeScript
 //!   `Syntactic::TypeScript::Machine`; this context renders and writes only
 //!   (mechanism: each child calls its `Derive` owner).
 //! - `MUST` the entry point stay `Run::Fn`; a new artefact is a new module plus
@@ -27,44 +27,21 @@
 //! typed facts until the per-artefact verbs and consumer-local destinations
 //! land.
 //!
-//! Schema index: `Sync` declares the artefact modules and their entry point.
+//! Schema index: `Sync` declares the artefact categories and their entry
+//! point.
 
-pub mod Channel;
-
-pub mod ChannelEvent;
-
-pub mod Define;
-
-pub mod Discard;
-
-pub mod Handler;
+pub mod Artefact;
 
 pub mod Mirror;
 
 pub mod Read;
 
-pub mod Relative;
+pub mod Registry;
 
-pub mod Route;
+pub mod Relative;
 
 pub mod Run;
 
-pub mod SkyChannel;
-
-pub mod SkyEvent;
-
-pub mod Stub;
+pub mod Vocabulary;
 
 pub mod Walk;
-
-use std::path::PathBuf;
-
-/// One rendered artefact before the write decision.
-#[derive(Debug, Clone)]
-pub struct Artefact {
-	/// The destination the generator would write.
-	pub Path:PathBuf,
-
-	/// The rendered text, before inlining and provenance stamping.
-	pub Text:String,
-}
