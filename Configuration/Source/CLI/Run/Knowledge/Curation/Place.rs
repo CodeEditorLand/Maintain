@@ -1,0 +1,28 @@
+//! # CLI::Run::Knowledge::Curation::Place: Apply the declared build placements whose regime is active.
+//!
+//! ## Contract
+//!
+//! - `Fn(<Store>) -> Type<()>`: the `Place` verb: Apply the declared build
+//!   placements whose regime is active.
+//!
+//! ## Limits
+//!
+//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
+
+use crate::Runtime::{Error::Result::Type, Root};
+
+/// Apply the declared build placements whose regime is active.
+pub fn Fn(Store:Option<String>) -> Type<()> {
+	let LandRoot = Root::Fn::Fn()?;
+
+	let Store = Store.unwrap_or_else(|| {
+		LandRoot.join("Target").join("Knowledge.redb").display().to_string()
+	});
+
+	let Count = crate::Knowledge::Placement::Fn(std::path::Path::new(&Store))
+		.map_err(crate::Runtime::Error::Enum::Knowledge)?;
+
+	println!("placements	{Count} applied");
+
+	Ok(())
+}
