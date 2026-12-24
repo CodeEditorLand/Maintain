@@ -15,7 +15,8 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::{Contribution, Registration};
+use crate::Derive::Command::Project::Contribution;
+use crate::Derive::Command::Project::Registration;
 
 /// One module's registration facts.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
