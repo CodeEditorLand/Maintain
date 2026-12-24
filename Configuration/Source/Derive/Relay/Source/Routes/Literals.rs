@@ -1,0 +1,16 @@
+//! # Derive::Relay::Source::Routes::Literals: Collect every string literal of one expression.
+//!
+//! ## Contract
+//!
+//! - `Struct`: Collect every string literal of one expression.
+//!
+//! ## Limits
+//!
+//! - One leaf of `Derive::Relay::Source::Routes`; the parent module owns the shared contract.
+
+use std::collections::BTreeSet;
+
+/// Collect every string literal of one expression.
+pub(crate) struct Struct(BTreeSet<String>);
+
+pub mod ImplVisit;
