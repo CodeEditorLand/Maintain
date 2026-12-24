@@ -1,0 +1,23 @@
+//! # Test::Knowledge::Reconcile::Support::WriteArtifact: Write the artifact and return the digest of its bytes.
+
+use std::path::{Path, PathBuf};
+
+use LibraryMaintain::{
+	Identity::{Digest, Profile},
+	Knowledge::{Database, Export, Reader, Reconcile, Record, Scope},
+};
+use Tabular::Table;
+
+/// Write the artifact and return the digest of its bytes.
+pub(crate) fn Fn(Root:&Path) -> String {
+	let Path = Root.join(crate::Config::Artifact::Const);
+
+	std::fs::create_dir_all(
+		Path.parent().expect("the artifact has a directory"),
+	)
+	.expect("the artifact directory is created");
+
+	std::fs::write(&Path, crate::Config::Body::Const).expect("the artifact is written");
+
+	Digest::Type::Fn(crate::Config::Body::Const).Text().to_string()
+}

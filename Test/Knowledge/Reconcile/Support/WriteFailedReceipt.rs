@@ -1,0 +1,34 @@
+//! # Test::Knowledge::Reconcile::Support::WriteFailedReceipt: Write a receipt whose status is not a success status.
+
+use std::path::{Path, PathBuf};
+
+use LibraryMaintain::{
+	Identity::{Digest, Profile},
+	Knowledge::{Database, Export, Reader, Reconcile, Record, Scope},
+};
+use Tabular::Table;
+
+/// Write a receipt whose status is not a success status.
+pub(crate) fn Fn(Root:&Path, Identity:&str) {
+	let Value = Record::Receipt::Type {
+		Artifact:"Target/Knowledge/Plan/IPCStat.ts".to_string(),
+
+		Attempt:"attempt".to_string(),
+
+		Bytes:0,
+
+		Element:"Test".to_string(),
+
+		Evidence:"Test".to_string(),
+
+		Operation:Identity.to_string(),
+
+		Projection:Projection(Root),
+
+		Schema:Record::ReceiptSchema::Const.to_string(),
+
+		Status:"Failed".to_string(),
+	};
+
+	Export::Fn::Fn(Root, &Value).expect("the receipt is written");
+}
