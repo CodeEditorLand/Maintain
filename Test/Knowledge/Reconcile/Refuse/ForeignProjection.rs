@@ -1,0 +1,33 @@
+//! # Test::Knowledge::Reconcile::Refuse::ForeignProjection: A receipt from another projection never satisfies this Plan.
+
+use std::path::{Path, PathBuf};
+
+use LibraryMaintain::{
+	Identity::{Digest, Profile},
+	Knowledge::{Database, Export, Reader, Reconcile, Record, Scope},
+};
+use Tabular::Table;
+
+/// A receipt from another projection never satisfies this Plan.
+#[test]
+fn Fn() {
+	let Each = crate::Support::Root::Fn("foreign");
+
+	let _ = std::fs::remove_dir_all(&Each);
+
+	crate::Support::Plan::Fn(&Each, &["A"]);
+
+	crate::Support::WriteForeignReceipt::Fn(&Each, "A");
+
+	let Report = Reconcile::Fn(&Each).expect("the pair reconciles");
+
+	assert_eq!(Report.Foreign, vec!["A".to_string()]);
+
+	assert_eq!(
+		Report.Missing,
+		vec!["A".to_string()],
+		"a foreign receipt leaves the operation unsatisfied"
+	);
+
+	let _ = std::fs::remove_dir_all(&Each);
+}

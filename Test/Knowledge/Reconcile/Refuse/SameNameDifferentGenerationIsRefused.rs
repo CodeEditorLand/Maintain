@@ -1,0 +1,44 @@
+//! # Test::Knowledge::Reconcile::Refuse::SameNameDifferentGenerationIsRefused: A receipt from one generation of `IPC` cannot satisfy the next.
+
+use std::path::{Path, PathBuf};
+
+use LibraryMaintain::{
+	Identity::{Digest, Profile},
+	Knowledge::{Database, Export, Reader, Reconcile, Record, Scope},
+};
+use Tabular::Table;
+
+/// A receipt from one generation of `IPC` cannot satisfy the next.
+#[test]
+fn Fn() {
+	let Each = crate::Support::Root::Fn("generation");
+
+	let _ = std::fs::remove_dir_all(&Each);
+
+	crate::Support::Plan::Fn(&Each, &["A"]);
+
+	crate::Support::Receipt::Fn(&Each, &["A"]);
+
+	assert!(
+		Reconcile::Fn(&Each).expect("the pair reconciles").Missing.is_empty(),
+		"the first generation is satisfied"
+	);
+
+	// The selection changes; the file keeps its name.
+	crate::Support::Plan::Fn(&Each, &["B"]);
+
+	let Second = Reconcile::Fn(&Each).expect("the pair reconciles");
+
+	assert_eq!(
+		Second.Foreign,
+		vec!["A".to_string()],
+		"the receipt names another generation"
+	);
+
+	assert!(
+		Second.Missing.contains(&"B".to_string()),
+		"the new generation has no receipt"
+	);
+
+	let _ = std::fs::remove_dir_all(&Each);
+}
