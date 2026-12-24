@@ -1,0 +1,32 @@
+//! # CLI::Run::Knowledge::Loop::Explore: Run one loop round: compute the input digest and state hash, append a Round row.
+//!
+//! ## Contract
+//!
+//! - `Fn(<Store>) -> Type<()>`: the `Explore` verb: Run one loop round: compute
+//!   the input digest and state hash, append a Round row.
+//!
+//! ## Limits
+//!
+//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
+
+use crate::Runtime::{Error::Result::Type, Root};
+
+/// Run one loop round: compute the input digest and state hash, append a Round
+/// row.
+pub fn Fn(Store:Option<String>) -> Type<()> {
+	let LandRoot = Root::Fn::Fn()?;
+
+	let Store = Store.unwrap_or_else(|| {
+		LandRoot.join("Target").join("Knowledge.redb").display().to_string()
+	});
+
+	let Row = Store::Flow::Round::Advance::Fn(std::path::Path::new(&Store))
+		.map_err(crate::Runtime::Error::Enum::Knowledge)?;
+
+	println!(
+		"round {} input={} state={} settled={}",
+		Row.Round, Row.Input, Row.State, Row.Settled
+	);
+
+	Ok(())
+}
