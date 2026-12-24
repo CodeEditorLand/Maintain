@@ -1,0 +1,17 @@
+//! # Update::Planning::Refuse::Rule::Unreadable: The reason a manifest cannot be planned against at all.
+
+use crate::{
+	Manifest::{Kind, Struct},
+	Update::Planning::Plan::Model::Refusal,
+};
+
+/// The reason a manifest cannot be planned against at all.
+pub(crate) fn Fn(Kind:&Kind::Enum) -> &'static str {
+	match Kind {
+		Kind::Enum::Cargo => "not readable as a Cargo manifest",
+
+		Kind::Enum::NPM => "not parseable as JSON - ncu skipped",
+
+		Kind::Enum::Python => "not readable as a Python manifest",
+	}
+}
