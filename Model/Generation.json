@@ -4,7 +4,7 @@
 		{
 			"Name": "Maintain",
 			"Root": "Element/Maintain",
-			"Provides": ["Codegen", "Build::Mountain"]
+			"Provides": ["Codegen", "Build::Transaction::Mountain"]
 		},
 		{
 			"Name": "Water",
@@ -43,7 +43,7 @@
 			"ID": "Maintain.Codegen.Identity",
 			"Owner": "Maintain",
 			"Producer": "Maintain Codegen Identity",
-			"Source": "Element/Maintain/Configuration/Source/Codegen/Identity.rs",
+			"Source": "Element/Maintain/Configuration/Source/Codegen/Generator/Identity/Fn.rs",
 			"Status": "Legacy",
 			"Model": "Codegen::Identity::Struct projected from product.json",
 			"Inputs": ["Element/Sky/Public/product.json"],
@@ -67,10 +67,10 @@
 			"Status": "Legacy",
 			"Model": "Common::IPC::{Channel,SkyEvent,Route} rows plus the Wind/Sky/Mountain handler and discard vocabularies",
 			"Inputs": [
-				"Element/Common/Configuration/Source/IPC/Channel.rs",
-				"Element/Common/Configuration/Source/IPC/SkyEvent.rs",
-				"Element/Common/Configuration/Source/Build/Define.rs",
-				"Element/Common/Configuration/Source/IPC/ChannelStub.rs",
+				"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
+				"Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
+				"Element/Common/Configuration/Source/Runtime/Build/Define.rs",
+				"Element/Common/Configuration/Source/Workbench/IPC/ChannelStub.rs",
 				"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers"
 			],
 			"Outputs": [
@@ -92,7 +92,7 @@
 			"ID": "Maintain.Codegen.Contract",
 			"Owner": "Maintain",
 			"Producer": "Maintain",
-			"Source": "Element/Maintain/Configuration/Source/Codegen/Contract.rs",
+			"Source": "Element/Maintain/Configuration/Source/Codegen/Engine/Contract.rs",
 			"Status": "Legacy",
 			"Model": "Derive::IPC::Project::Operation::Operation for the pinned diskFileSystemProviderClient.stat operation",
 			"Inputs": [
@@ -111,9 +111,9 @@
 			"ID": "Maintain.Codegen.Tier",
 			"Owner": "Maintain",
 			"Producer": "Maintain Codegen Tier",
-			"Source": "Element/Maintain/Configuration/Source/Codegen/Tier.rs",
+			"Source": "Element/Maintain/Configuration/Source/Codegen/Output/Tier.rs",
 			"Status": "Legacy",
-			"Model": "Codegen::Tier::Capability rows (name, allowed values, default)",
+			"Model": "Codegen::Output::Tier::Capability rows (name, allowed values, default)",
 			"Inputs": ["Element/Maintain/Configuration/Source/Codegen/Tier.ts"],
 			"Outputs": ["Element/Wind/Source/Utility/Tier.ts"],
 			"Renderer": "tsrs",
@@ -124,7 +124,7 @@
 			"ID": "Maintain.Codegen.SwallowRules",
 			"Owner": "Maintain",
 			"Producer": "Maintain Codegen SwallowRules",
-			"Source": "Element/Maintain/Configuration/Source/Codegen/SwallowRules.rs",
+			"Source": "Element/Maintain/Configuration/Source/Codegen/Generator/SwallowRules/Fn.rs",
 			"Status": "Legacy",
 			"Model": "Store::Provider::Type rows or Derive::Provider rows over Common::Route::Swallow",
 			"Inputs": [
@@ -140,7 +140,7 @@
 			"ID": "Maintain.Codegen.Reverse",
 			"Owner": "Maintain",
 			"Producer": "Maintain Codegen Reverse",
-			"Source": "Element/Maintain/Configuration/Source/Codegen/Reverse.rs",
+			"Source": "Element/Maintain/Configuration/Source/Codegen/Generator/Reverse/Fn.rs",
 			"Status": "Legacy",
 			"Model": "Derive::Reverse::Project::Route rows",
 			"Inputs": [
@@ -159,7 +159,7 @@
 			"ID": "Maintain.Codegen.Services",
 			"Owner": "Maintain",
 			"Producer": "Maintain Codegen Services",
-			"Source": "Element/Maintain/Configuration/Source/Codegen/Services.rs",
+			"Source": "Element/Maintain/Configuration/Source/Codegen/Generator/Services/Run.rs",
 			"Status": "Legacy",
 			"Model": "Element/Sky/Model/Services.json manifest plus Rest service and schema facts",
 			"Inputs": [
@@ -176,7 +176,7 @@
 			"ID": "Maintain.Codegen.Transport",
 			"Owner": "Maintain",
 			"Producer": "Maintain Codegen Transport",
-			"Source": "Element/Maintain/Configuration/Source/Codegen/Transport.rs",
+			"Source": "Element/Maintain/Configuration/Source/Codegen/Output/Transport.rs",
 			"Status": "Legacy",
 			"Model": "Common::Transport::Manifest::Entry rows derived by Derive::Transport from the Rest facts, Common IPC/SkyEvent registries, Water RPC/Route/MainContext tables, Vine RPC/proto, Maintain ReverseRoutes, HandlerRegistry, EffectClaims and ChannelServer CHANNELS",
 			"Inputs": [
@@ -187,9 +187,9 @@
 				"Element/Rest/Generated/Fact/surfaces.json",
 				"Element/Rest/Generated/Fact/events.json",
 				"Element/Rest/Generated/Fact/commands.json",
-				"Element/Common/Configuration/Source/IPC/Channel.rs",
-				"Element/Common/Configuration/Source/IPC/SkyEvent.rs",
-				"Element/Common/Configuration/Source/IPC/ChannelStub.rs",
+				"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
+				"Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
+				"Element/Common/Configuration/Source/Workbench/IPC/ChannelStub.rs",
 				"Element/Mountain/Configuration/Generated/Water/RPC.rs",
 				"Element/Mountain/Configuration/Generated/Water/Route.rs",
 				"Element/Cocoon/Configuration/Generated/MainContext.ts",
@@ -212,7 +212,7 @@
 			"ID": "Maintain.Build.Mountain.Environment",
 			"Owner": "Maintain",
 			"Producer": "Mountain Build",
-			"Source": "Element/Maintain/Configuration/Source/Build/Mountain/Environment.rs",
+			"Source": "Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Config/Environment.rs",
 			"Status": "Legacy",
 			"Model": "Compositional::Environment::Prewarm rows over the resolved environment",
 			"Inputs": [
@@ -230,12 +230,12 @@
 			"ID": "Maintain.Build.Mountain.EditorModel",
 			"Owner": "Maintain",
 			"Producer": "Mountain Build",
-			"Source": "Element/Maintain/Configuration/Source/Build/Mountain/Model.rs",
+			"Source": "Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Model.rs",
 			"Status": "Legacy",
-			"Model": "Lower::Plan over the Editor plan record in Knowledge.redb",
+			"Model": "Lower::Lowering::Entry::Plan::Fn over the Editor plan record in Knowledge.redb",
 			"Inputs": [
 				"Target/Knowledge.redb (Editor plan)",
-				"Element/Maintain/Configuration/Source/Build/Mountain/EditorModel.md"
+				"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Model/Header/EditorModel.md"
 			],
 			"Outputs": [
 				"Element/Mountain/Configuration/Generated/Rest/EditorModel.rs"
@@ -248,12 +248,12 @@
 			"ID": "Maintain.Build.Mountain.TrackModel",
 			"Owner": "Maintain",
 			"Producer": "Mountain Build",
-			"Source": "Element/Maintain/Configuration/Source/Build/Mountain/Model.rs",
+			"Source": "Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Model.rs",
 			"Status": "Legacy",
 			"Model": "Lower::Track model derived from the Mountain source tree",
 			"Inputs": [
 				"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest",
-				"Element/Maintain/Configuration/Source/Build/Mountain/TrackModel.md"
+				"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Model/Header/TrackModel.md"
 			],
 			"Outputs": [
 				"Element/Mountain/Configuration/Generated/Rest/TrackModel.rs"
@@ -266,7 +266,7 @@
 			"ID": "Maintain.Build.Mountain.Cfg",
 			"Owner": "Maintain",
 			"Producer": "Mountain Build",
-			"Source": "Element/Maintain/Configuration/Source/Build/Mountain/Cfg.rs",
+			"Source": "Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Config/Cfg.rs",
 			"Status": "Legacy",
 			"Model": "Constructive::Emit::Emit_Cfg_Flags over the active rails in Knowledge.redb",
 			"Inputs": ["Target/Knowledge.redb (rails and capabilities)"],
@@ -279,7 +279,7 @@
 			"ID": "Maintain.Build.Mountain.Agent",
 			"Owner": "Maintain",
 			"Producer": "Mountain Build",
-			"Source": "Element/Maintain/Configuration/Source/Build/Mountain/Agent.rs",
+			"Source": "Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/Agent/Fn.rs",
 			"Status": "Legacy",
 			"Model": "Common::Agent::Directory::Row joined with Common::Agent::Directory policy",
 			"Inputs": ["Element/Rest/Generated/Fact/promptLocations.json"],
@@ -294,7 +294,7 @@
 			"ID": "Maintain.Build.Mountain.Constants",
 			"Owner": "Maintain",
 			"Producer": "Mountain Build",
-			"Source": "Element/Maintain/Configuration/Source/Build/Mountain/Constants.rs",
+			"Source": "Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/Constants/Fn.rs",
 			"Status": "Legacy",
 			"Model": "Rest::Fact::Constants::Row projected to the selected Rust consts",
 			"Inputs": ["Element/Rest/Generated/Fact/constants.json"],
@@ -309,7 +309,7 @@
 			"ID": "Maintain.Build.Mountain.TauriConfig",
 			"Owner": "Maintain",
 			"Producer": "Mountain Build",
-			"Source": "Element/Maintain/Configuration/Source/Build/Mountain/TauriConfig.rs",
+			"Source": "Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/TauriConfig/Fn.rs",
 			"Status": "Legacy",
 			"Model": "Common::TauriConfig::Row projected to the selected Rust consts",
 			"Inputs": ["Element/Rest/Generated/Fact/tauriConfig.json"],
@@ -324,7 +324,7 @@
 			"ID": "Maintain.Build.Mountain.Lifecycle",
 			"Owner": "Maintain",
 			"Producer": "Mountain Build",
-			"Source": "Element/Maintain/Configuration/Source/Build/Mountain/Lifecycle.rs",
+			"Source": "Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/Lifecycle/Fn.rs",
 			"Status": "Legacy",
 			"Model": "Common::LifecyclePhase::Row projected to u8 consts",
 			"Inputs": ["Element/Rest/Generated/Fact/lifecyclePhase.json"],
@@ -339,7 +339,7 @@
 			"ID": "Maintain.Build.Mountain.EffectClaims",
 			"Owner": "Maintain",
 			"Producer": "Mountain Build",
-			"Source": "Element/Maintain/Configuration/Source/Build/Mountain/EffectClaims.rs",
+			"Source": "Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/EffectClaims/Fn.rs",
 			"Status": "Legacy",
 			"Model": "Rest::Fact::EffectClaims::Row rows",
 			"Inputs": ["Element/Rest/Generated/Fact/effectClaims.json"],
@@ -354,7 +354,7 @@
 			"ID": "Maintain.Build.Mountain.ExpandedRegistries",
 			"Owner": "Maintain",
 			"Producer": "Model from Knowledge.redb",
-			"Source": "Element/Maintain/Configuration/Source/Build/Mountain/Registry.rs",
+			"Source": "Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Registry.rs",
 			"Status": "Legacy",
 			"Model": "Constructive::Emit::Expanded_Registries (Command and Terminal tables)",
 			"Inputs": ["Target/Knowledge.redb (commands and terminals)"],
@@ -370,7 +370,7 @@
 			"ID": "Maintain.Build.Mountain.RouteRegistration",
 			"Owner": "Maintain",
 			"Producer": "Model from Knowledge.redb",
-			"Source": "Element/Maintain/Configuration/Source/Build/Mountain/Registry.rs",
+			"Source": "Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Registry.rs",
 			"Status": "Legacy",
 			"Model": "Store::Emit::Route_Registration_For over routes, capabilities and rails",
 			"Inputs": [
@@ -387,7 +387,7 @@
 			"ID": "Maintain.Build.Mountain.Registries",
 			"Owner": "Maintain",
 			"Producer": "Model from Knowledge.redb",
-			"Source": "Element/Maintain/Configuration/Source/Build/Mountain/Registry.rs",
+			"Source": "Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Registry.rs",
 			"Status": "Legacy",
 			"Model": "Constructive::Emit::Registries settled registry set",
 			"Inputs": ["Target/Knowledge.redb (all registry families)"],
@@ -434,12 +434,12 @@
 			"ID": "Maintain.Build.Mountain.Tauri",
 			"Owner": "Maintain",
 			"Producer": "Mountain Build",
-			"Source": "Element/Maintain/Configuration/Source/Build/Mountain/Tauri.rs",
+			"Source": "Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Tauri/Configure_Tauri.rs",
 			"Status": "Legacy",
 			"Model": "Element/Mountain/tauri.conf.json plus the Sky static application tree",
 			"Inputs": [
 				"Element/Mountain/tauri.conf.json",
-				"Element/Mountain/tauri.conf.json5",
+				"Element/Mountain/tauri.conf.json",
 				"Element/Mountain/Cargo.toml",
 				"Element/Sky/Target/Static"
 			],
@@ -469,8 +469,8 @@
 				"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
 				"Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
 				"Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-				"Element/Common/Configuration/Source/IPC/Channel.rs",
-				"Element/Common/Configuration/Source/IPC/SkyEvent.rs",
+				"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
+				"Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
 				"Element/Sky/Source/Function/Generated/SkyChannels.ts"
 			],
 			"Outputs": ["Element/Maintain/Model/ImplementationState.json"],
@@ -482,7 +482,7 @@
 			"ID": "Water.Emit.Emit",
 			"Owner": "Water",
 			"Producer": "Water",
-			"Source": "Element/Water/Emit/Source/Emit.rs",
+			"Source": "Element/Water/Emit/Source/Stage/Emit.rs",
 			"Status": "Legacy",
 			"Model": "Water Core::Surface::Table, Flow::RouteState, Map rows and Dictionary",
 			"Inputs": [
@@ -504,7 +504,7 @@
 			"ID": "Water.Emit.Cocoon",
 			"Owner": "Water",
 			"Producer": "Water",
-			"Source": "Element/Water/Emit/Source/Cocoon.rs",
+			"Source": "Element/Water/Emit/Source/Protocol/Cocoon.rs",
 			"Status": "Legacy",
 			"Model": "Water Protocol.json, Policy.json, Harness/Events.json and RouteState rows",
 			"Inputs": [
@@ -525,7 +525,7 @@
 			"ID": "Water.Emit.Vine",
 			"Owner": "Water",
 			"Producer": "Water",
-			"Source": "Element/Water/Emit/Source/Vine.rs",
+			"Source": "Element/Water/Emit/Source/Protocol/Vine.rs",
 			"Status": "Legacy",
 			"Model": "Water RPC rows plus the extHost.protocol.ts shape methods",
 			"Inputs": [
@@ -546,7 +546,7 @@
 			"ID": "Water.Emit.SurfaceTree",
 			"Owner": "Water",
 			"Producer": "Water",
-			"Source": "Element/Water/Emit/Source/SurfaceTree.rs",
+			"Source": "Element/Water/Emit/Source/Surface/SurfaceTree.rs",
 			"Status": "Legacy",
 			"Model": "Water Core::Surface::Table and Tables (Policy, Shortcuts, UI and Protocol rows)",
 			"Inputs": [
@@ -564,8 +564,8 @@
 		{
 			"ID": "Water.Emit.Summary",
 			"Owner": "Water",
-			"Producer": "Emit::Summary::Write",
-			"Source": "Element/Water/Emit/Source/Summary.rs",
+			"Producer": "Emit::Summary::Write::Fn",
+			"Source": "Element/Water/Emit/Source/Document/Summary.rs",
 			"Status": "Registered",
 			"Model": "Emit::Route::Selection plus the reverse artifact list derived by Emit::Summary::Reverse_Artifacts from Reverse.json (owned by Reverse::Reverse::Artifacts_Of) or the Reverse/Mountain/Generated stubs",
 			"Inputs": [
@@ -625,7 +625,7 @@
 			"ID": "Maintain.Codegen.DTO",
 			"Owner": "Maintain",
 			"Producer": "Maintain Codegen DTO",
-			"Source": "Element/Maintain/Configuration/Source/Codegen/DTO.rs",
+			"Source": "Element/Maintain/Configuration/Source/Codegen/Generator/DTO/Fn.rs",
 			"Status": "Migrated",
 			"Model": "Derive::DTO::Project projected to Syntactic::TypeScript::Model::{Type_Decl,Import_Decl} and quote! aliases over Element/Common/Configuration/DTO.json and Element/Mountain/Configuration/DTO.json",
 			"Inputs": [
@@ -671,25 +671,25 @@
 	"SpliceAllow": [
 		"Element/Exchange/Configuration/Source/Catalog.rs",
 		"Element/Exchange/Configuration/Source/Generation.rs",
-		"Element/Maintain/Configuration/Source/Build/Mountain/Agent.rs",
-		"Element/Maintain/Configuration/Source/Build/Mountain/Constants.rs",
-		"Element/Maintain/Configuration/Source/Build/Mountain/EffectClaims.rs",
-		"Element/Maintain/Configuration/Source/Build/Mountain/Lifecycle.rs",
-		"Element/Maintain/Configuration/Source/Build/Mountain/Model.rs",
-		"Element/Maintain/Configuration/Source/Build/Mountain/Tauri.rs",
-		"Element/Maintain/Configuration/Source/Build/Mountain/TauriConfig.rs",
-		"Element/Maintain/Configuration/Source/Codegen/Contract.rs",
-		"Element/Maintain/Configuration/Source/Codegen/Identity.rs",
-		"Element/Maintain/Configuration/Source/Codegen/Reverse.rs",
-		"Element/Maintain/Configuration/Source/Codegen/Services.rs",
-		"Element/Maintain/Configuration/Source/Codegen/SwallowRules.rs",
-		"Element/Maintain/Configuration/Source/Codegen/Tier.rs",
-		"Element/Maintain/Configuration/Source/Codegen/Transport.rs",
+		"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/Agent/Fn.rs",
+		"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/Constants/Fn.rs",
+		"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/EffectClaims/Fn.rs",
+		"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/Lifecycle/Fn.rs",
+		"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Model.rs",
+		"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Tauri/Configure_Tauri.rs",
+		"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/TauriConfig/Fn.rs",
+		"Element/Maintain/Configuration/Source/Codegen/Engine/Contract.rs",
+		"Element/Maintain/Configuration/Source/Codegen/Generator/Identity/Fn.rs",
+		"Element/Maintain/Configuration/Source/Codegen/Generator/Reverse/Fn.rs",
+		"Element/Maintain/Configuration/Source/Codegen/Generator/Services/Run.rs",
+		"Element/Maintain/Configuration/Source/Codegen/Generator/SwallowRules/Fn.rs",
+		"Element/Maintain/Configuration/Source/Codegen/Output/Tier.rs",
+		"Element/Maintain/Configuration/Source/Codegen/Output/Transport.rs",
 		"Element/Maintain/Configuration/Source/Derive/Implementation.rs",
-		"Element/Water/Emit/Source/Cocoon.rs",
-		"Element/Water/Emit/Source/Emit.rs",
-		"Element/Water/Emit/Source/Summary.rs",
-		"Element/Water/Emit/Source/SurfaceTree.rs",
-		"Element/Water/Emit/Source/Vine.rs"
+		"Element/Water/Emit/Source/Protocol/Cocoon.rs",
+		"Element/Water/Emit/Source/Stage/Emit.rs",
+		"Element/Water/Emit/Source/Document/Summary.rs",
+		"Element/Water/Emit/Source/Surface/SurfaceTree.rs",
+		"Element/Water/Emit/Source/Protocol/Vine.rs"
 	]
 }
