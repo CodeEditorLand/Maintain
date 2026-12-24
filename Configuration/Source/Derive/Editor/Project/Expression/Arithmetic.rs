@@ -1,0 +1,30 @@
+//! # Derive::Editor::Project::Expression::Arithmetic: An arithmetic operation the consumer has a lowering for.
+//!
+//! ## Contract
+//!
+//! - `Enum`: An arithmetic operation the consumer has a lowering for.
+//!
+//! ## Limits
+//!
+//! - One leaf of `Derive::Editor::Project::Expression`; the parent module owns the shared contract.
+
+use serde::{Deserialize, Serialize};
+
+/// An arithmetic operation the consumer has a lowering for.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Enum {
+	/// `a + b` over signed or literal operands.
+	Add,
+
+	/// `a - b` over signed or literal operands.
+	Subtract,
+
+	/// `a * b` over either numeric domain.
+	Multiply,
+
+	/// `a + b` over unsigned operands, saturating at the domain edge.
+	SaturatingAdd,
+
+	/// `a - b` over unsigned operands, saturating at zero.
+	SaturatingSubtract,
+}
