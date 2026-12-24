@@ -23,5 +23,4 @@ pub mod Extraction;
 
 pub mod Registration;
 
-/// The record schema these values are written against.
-pub const Schema:&str = "Land.Command.Registration/0";
+pub mod Schema;
