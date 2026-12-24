@@ -1,0 +1,17 @@
+//! # Repository::Upkeep::Mirror::Rebase::Rewrite::Empty: The tree with no entries, for a commit that has no parent.
+
+use std::path::Path;
+
+use Evidential::Record::Word::Enum::Enum as Word;
+
+use crate::Runtime::{Error::Result::Type, Report};
+
+/// The tree with no entries, for a commit that has no parent.
+pub(crate) fn Fn(Handle:&git2::Repository) -> Result<git2::Tree<'_>, String> {
+	let Written = M!(Handle
+		.treebuilder(None)
+		.and_then(|Builder| Builder.write())
+		|> Context("empty tree"))?;
+
+	M!(Handle.find_tree(Written) |> Context("empty tree"))
+}
