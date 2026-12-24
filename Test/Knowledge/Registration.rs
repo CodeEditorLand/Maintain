@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Extract::Fn(<Text>, "extHost.common.services.ts")`: yields at least 30
+//! - `Extract::Fn::Fn(<Text>, "extHost.common.services.ts")`: yields at least 30
 //!   `Singleton` records, including
 //!   `IExtHostCommands`/`ExtHostCommands`/`Eager` and
 //!   `ILoggerService`/`Delayed`.
-//! - `Extract::Receipt(<Text>, "extHost.common.services.ts")`: reports
+//! - `Extract::Receipt::Fn(<Text>, "extHost.common.services.ts")`: reports
 //!   `Recognized >= 30`, `Candidate == Recognized`, and `Unsupported == 0`.
-//! - `Extract::Fn(<Text>, "serverServices.ts")`: yields
+//! - `Extract::Fn::Fn(<Text>, "serverServices.ts")`: yields
 //!   `IFileService`/`fileService`/`Collection` and only `Collection` bindings.
 //!
 //! ## Limits
@@ -52,7 +52,7 @@ fn ReadsUpstreamRegistrations() {
 
 	let Text = std::fs::read_to_string(&Path).expect("the module is readable");
 
-	let Records = Extract::Fn(&Text, "extHost.common.services.ts")
+	let Records = Extract::Fn::Fn(&Text, "extHost.common.services.ts")
 		.expect("the registrations are extracted");
 
 	assert!(
@@ -73,7 +73,7 @@ fn ReadsUpstreamRegistrations() {
 
 	assert!(Records.len() >= 30, "the module registers many services, not one");
 
-	let Receipt = Extract::Receipt(&Text, "extHost.common.services.ts")
+	let Receipt = Extract::Receipt::Fn(&Text, "extHost.common.services.ts")
 		.expect("the pass is counted");
 
 	assert!(
@@ -104,7 +104,7 @@ fn ReadsUpstreamRegistrations() {
 	let Text = std::fs::read_to_string(&Server)
 		.expect("the server module is readable");
 
-	let Bindings = Extract::Fn(&Text, "serverServices.ts")
+	let Bindings = Extract::Fn::Fn(&Text, "serverServices.ts")
 		.expect("the bindings are extracted");
 
 	assert!(

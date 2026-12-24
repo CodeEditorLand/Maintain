@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Extract::Fn(<Text>, "linesDiffComputers.ts")`: returns `getLegacy`,
+//! - `Extract::Derive::Fn::Fn(<Text>, "linesDiffComputers.ts")`: returns `getLegacy`,
 //!   `getDefault`, `getAdvancedExternal`, `getAdvancedWasm` in source order,
 //!   each with expression `Arrow`.
-//! - `Extract::Receipt(<Text>, "linesDiffComputers.ts")`: counts 4 candidates,
+//! - `Extract::Derive::Receipt::Fn(<Text>, "linesDiffComputers.ts")`: counts 4 candidates,
 //!   4 recognized and 0 unsupported.
 //!
 //! ## Limits
@@ -49,7 +49,7 @@ fn ReadsSelectableBackends() {
 
 	let Text = std::fs::read_to_string(&Path).expect("the factory is readable");
 
-	let Records = Extract::Fn(&Text, "linesDiffComputers.ts")
+	let Records = Extract::Derive::Fn::Fn(&Text, "linesDiffComputers.ts")
 		.expect("the factory is extracted");
 
 	let Names:Vec<&str> =
@@ -71,7 +71,7 @@ fn ReadsSelectableBackends() {
 		"every member is a thunk, so selection is deferred to the caller"
 	);
 
-	let Receipt = Extract::Receipt(&Text, "linesDiffComputers.ts")
+	let Receipt = Extract::Derive::Receipt::Fn(&Text, "linesDiffComputers.ts")
 		.expect("the pass is counted");
 
 	assert_eq!(

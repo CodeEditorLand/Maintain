@@ -46,110 +46,14 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use std::path::PathBuf;
+#[path = "FixtureEnvironment/Baseline.rs"]
+pub mod Baseline;
 
-use LibraryMaintain::Fixture::Environment;
+#[path = "FixtureEnvironment/Fixture.rs"]
+pub mod Fixture;
 
-/// The store the fixture is generated from.
-fn Store() -> PathBuf {
-	PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-		.join("../../Target/Knowledge.redb")
-}
+#[path = "FixtureEnvironment/Poison.rs"]
+pub mod Poison;
 
-/// The pinned Editor source root the modules are relative to.
-fn Source() -> PathBuf {
-	PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-		.join("../../Dependency/Microsoft/Dependency/Editor/src")
-}
-
-/// The fixture render is deterministic and its provenance resolves.
-#[test]
-fn Baseline() {
-	if !Store().exists() {
-		println!("NotEvaluated: store missing");
-
-		return;
-	}
-
-	Environment::Baseline(&Store(), &Source()).expect("baseline");
-}
-
-/// Every recorded source digest equals the module file's SHA-256.
-#[test]
-fn Digests_Match() {
-	if !Store().exists() {
-		println!("NotEvaluated: store missing");
-
-		return;
-	}
-
-	Environment::Digests_Match(&Store(), &Source()).expect("digests");
-}
-
-/// A tampered store row changes the fixture, and an empty id is refused.
-#[test]
-fn Poison_Store_Row() {
-	if !Store().exists() {
-		println!("NotEvaluated: store missing");
-
-		return;
-	}
-
-	Environment::Poison_Store_Row(&Store()).expect("store poison");
-}
-
-/// One appended source byte changes the digest the environment compares.
-#[test]
-fn Poison_Source_Byte() {
-	if !Store().exists() {
-		println!("NotEvaluated: store missing");
-
-		return;
-	}
-
-	Environment::Poison_Source_Byte(&Store(), &Source())
-		.expect("source poison");
-}
-
-/// No ingested row comes from a test fixture path.
-#[test]
-fn No_Test_Fixtures() {
-	if !Store().exists() {
-		println!("NotEvaluated: store missing");
-
-		return;
-	}
-
-	Environment::No_Test_Fixtures(&Store()).expect("no test fixtures");
-}
-
-/// Every poison row meets its expected outcome in its direction.
-#[test]
-fn Poison_Table() {
-	if !Store().exists() {
-		println!("NotEvaluated: store missing");
-
-		return;
-	}
-
-	let Rows = Environment::Poison_Table(&Store(), &Source());
-
-	assert!(!Rows.is_empty(), "the poison table has rows");
-
-	assert!(
-		Rows.iter().filter(|(_, Kind, _)| Kind == "semantic").count() > 0,
-		"the table has semantic poisons"
-	);
-
-	assert!(
-		Rows.iter().filter(|(_, Kind, _)| Kind == "cosmetic").count() > 0,
-		"the table has cosmetic poisons"
-	);
-
-	for (Name, Kind, Passed) in &Rows {
-		assert!(
-			*Passed,
-			"{Kind} poison `{Name}` did not meet its expected outcome"
-		);
-	}
-}
+#[path = "FixtureEnvironment/Support.rs"]
+pub mod Support;

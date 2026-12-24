@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Extract::Fn(<Text>, "windowActions.ts")`: reads
+//! - `Extract::Fn::Fn(<Text>, "windowActions.ts")`: reads
 //!   `workbench.action.toggleConfirmBeforeClose` as a `Command` registration
 //!   and a `MenubarFileMenu` contribution with group `z_ConfirmClose`.
 //! - `MUST` keep group and command apart: no contribution's command equals
@@ -51,7 +51,7 @@ fn Registration() {
 	let Text =
 		std::fs::read_to_string(&Root).expect("the pinned module is readable");
 
-	let Found = Extract::Fn(&Text, "windowActions.ts")
+	let Found = Extract::Fn::Fn(&Text, "windowActions.ts")
 		.expect("the module is extracted");
 
 	let Command = "workbench.action.toggleConfirmBeforeClose";

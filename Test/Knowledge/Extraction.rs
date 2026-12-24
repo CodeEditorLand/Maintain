@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Extract::Fn(<Request>)`: for `DiskFileSystemProviderClient::stat` returns
+//! - `Extract::Fn::Fn(<Request>)`: for `DiskFileSystemProviderClient::stat` returns
 //!   identity `VSCode.localFilesystem.stat`, invocation `RequestResponse`, one
 //!   `URI` parameter, an asynchronous `IStat` outcome, and no explicit
 //!   cancellation token.
-//! - `TypeScript::Fn(<Record>)`: renders a projection containing `export const
+//! - `TypeScript::Fn::Fn(<Record>)`: renders a projection containing `export const
 //!   FileStat`, `"localFilesystem"` and `"stat"`.
 //!
 //! ## Limits
@@ -38,7 +38,7 @@
 
 use std::path::PathBuf;
 
-use LibraryMaintain::{Codegen::Contract::TypeScript, Derive::IPC::Extract};
+use LibraryMaintain::{Codegen::Engine::Contract::TypeScript, Derive::IPC::Extract};
 
 /// Read the pinned client and assert the operation it declares.
 #[test]
@@ -53,7 +53,7 @@ fn Stat() {
 	let Text =
 		std::fs::read_to_string(&Path).expect("the pinned client is readable");
 
-	let Record = Extract::Fn(&Extract::Request {
+	let Record = Extract::Fn::Fn(&Extract::Request::Struct {
 		Class:"DiskFileSystemProviderClient",
 
 		Constant:"LOCAL_FILE_SYSTEM_CHANNEL_NAME",
@@ -80,7 +80,7 @@ fn Stat() {
 
 	assert!(!Record.Cancellation.ExplicitToken);
 
-	let Projection = TypeScript::Fn(&Record).expect("the projection renders");
+	let Projection = TypeScript::Fn::Fn(&Record).expect("the projection renders");
 
 	assert!(Projection.contains("export const FileStat"));
 

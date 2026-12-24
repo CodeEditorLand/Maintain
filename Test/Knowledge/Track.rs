@@ -50,7 +50,7 @@ fn Dispatcher() {
 		"../Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest",
 	);
 
-	let Domains = Extract::Fn(&Root).expect("the dispatcher is extracted");
+	let Domains = Extract::Fn::Fn(&Root).expect("the dispatcher is extracted");
 
 	assert_eq!(Domains.len(), 29, "the dispatcher tries 29 domains");
 
@@ -102,7 +102,7 @@ fn Dispatcher() {
 		"seven arms are implemented"
 	);
 
-	let FileWatcher = Extract::Compare(&Domains)
+	let FileWatcher = Extract::Compare::Fn(&Domains)
 		.into_iter()
 		.find(|Each| Each.Domain == "FileWatcher")
 		.expect("FileWatcher has a selection");
