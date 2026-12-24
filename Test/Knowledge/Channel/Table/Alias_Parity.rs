@@ -28,8 +28,19 @@ fn Fn() {
 	)
 	.expect("the channel source is readable");
 
-	let ChannelAliases = Extract::Aliases::Fn(&CommonChannel, "Channel.rs")
-		.expect("the channel aliases are extracted");
+	let CommonChannelAliases = std::fs::read_to_string(
+		Root.join(
+			"../Common/Configuration/Source/Workbench/IPC/Channel/Test/Support/Aliases.rs",
+		),
+	)
+	.expect("the channel alias table is readable");
+
+	let ChannelAliases = Extract::Aliases::Fn(
+		&CommonChannelAliases,
+		"Channel/Test/Support/Aliases.rs",
+		"Const",
+	)
+	.expect("the channel aliases are extracted");
 
 	assert!(
 		ChannelAliases.contains(&(
@@ -66,8 +77,9 @@ fn Fn() {
 	)
 	.expect("the Sky event source is readable");
 
-	let SkyEventAliases = Extract::Aliases::Fn(&CommonSkyEvent, "SkyEvent.rs")
-		.expect("the Sky event aliases are extracted");
+	let SkyEventAliases =
+		Extract::Aliases::Fn(&CommonSkyEvent, "SkyEvent.rs", "Aliases")
+			.expect("the Sky event aliases are extracted");
 
 	assert!(
 		SkyEventAliases.contains(&(

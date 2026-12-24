@@ -7,8 +7,8 @@
 //!   the rows are a `Model::Value::Enum::Object_Spaced` patched into the
 //!   `default` table at its OXC span) with the channel destination, aliases and
 //!   `satisfies` type.
-//! - `MUST` read the alias pairs from the Common source's `const Aliases`
-//!   through `Derive::Channel::Extract::Aliases::Fn`, never from a local copy
+//! - `MUST` read the alias pairs from the declared alias table through
+//!   `Derive::Channel::Extract::Aliases::Fn`, never from a local copy
 //!   (mechanism: the one `Extract::Aliases::Fn` call).
 //! - `MUST` derive the rows from `Derive::Channel::Extract::Fn::Fn` with the
 //!   `DefineChannels` macro, never from a regex over the file text (mechanism:
@@ -36,13 +36,14 @@ use crate::Runtime::Error::{Enum, Result::Type};
 /// is empty, the alias table is missing, or the rendered TypeScript does not
 /// parse.
 pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
-	let Text = super::super::super::Read::Fn(
-		&LandRoot.join(super::Constants::Source::Const),
+	let AliasesText = super::super::super::Read::Fn(
+		&LandRoot.join(super::Constants::Aliases::Const),
 	)?;
 
 	let Pairs = crate::Derive::Channel::Extract::Aliases::Fn(
-		&Text,
-		super::Constants::Source::Const,
+		&AliasesText,
+		super::Constants::Aliases::Const,
+		"Const",
 	)
 	.map_err(|Each| Enum::Manifest(Each.join("; ")))?;
 
