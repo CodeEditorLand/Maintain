@@ -29,15 +29,18 @@ pub fn Fn(
 		return Err(vec![format!("{Path}: {Each}")]);
 	}));
 
-	struct Collector {
-		/// The pairs of the last `Aliases` declaration seen.
+	struct Collector<'a> {
+		/// The table name to read.
+		Name:&'a str,
+
+		/// The pairs of the last matching declaration seen.
 		Found:Vec<(String, String)>,
 	}
 
-	impl<'ast> syn::visit::Visit<'ast> for Collector {
+	impl<'ast, 'a> syn::visit::Visit<'ast> for Collector<'a> {
 		/// Read one named const initializer when it is a pair table.
 		fn visit_item_const(&mut self, Node:&'ast syn::ItemConst) {
-			if Node.ident == Name {
+			if Node.ident == self.Name {
 				if let Some(Pairs) =
 					crate::Derive::Channel::Extract::AliasPairs::Fn(&Node.expr)
 				{
@@ -49,7 +52,7 @@ pub fn Fn(
 		}
 	}
 
-	let mut Collector = Collector { Found:Vec::new() };
+	let mut Collector = Collector { Name, Found:Vec::new() };
 
 	syn::visit::Visit::visit_file(&mut Collector, &Source);
 
