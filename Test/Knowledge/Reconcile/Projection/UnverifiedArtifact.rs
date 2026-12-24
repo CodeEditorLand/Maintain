@@ -1,0 +1,31 @@
+//! # Test::Knowledge::Reconcile::Projection::UnverifiedArtifact: A receipt whose artifact is absent is unverified, not accepted.
+
+use std::path::{Path, PathBuf};
+
+use LibraryMaintain::{
+	Identity::{Digest, Profile},
+	Knowledge::{Database, Export, Reader, Reconcile, Record, Scope},
+};
+use Tabular::Table;
+
+/// A receipt whose artifact is absent is unverified, not accepted.
+#[test]
+fn Fn() {
+	let Each = crate::Support::Root::Fn("unverified");
+
+	let _ = std::fs::remove_dir_all(&Each);
+
+	crate::Support::Plan::Fn(&Each, &["A"]);
+
+	crate::Support::Receipt::Fn(&Each, &["A"]);
+
+	std::fs::remove_file(Each.join(crate::Config::Artifact::Const)).expect("the artifact is removed");
+
+	let Report = Reconcile::Fn(&Each).expect("the pair reconciles");
+
+	assert_eq!(Report.Unverified, vec!["A".to_string()]);
+
+	assert_eq!(Report.Missing, vec!["A".to_string()]);
+
+	let _ = std::fs::remove_dir_all(&Each);
+}
