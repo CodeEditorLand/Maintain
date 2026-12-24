@@ -1,0 +1,46 @@
+//! # Derive::Reverse::Project::Policy::Struct: the generator-facing view of the authored policy table.
+//!
+//! ## Contract
+//!
+//! - `Struct`: the generator-facing view of the authored policy table.
+//!
+//! ## Limits
+//!
+//! - One leaf of `Derive::Reverse::Project::Policy`; the parent module owns the
+//!   shared contract.
+
+use std::collections::BTreeMap;
+
+use crate::Derive::Reverse::Project::Policy::{Binding, Kind};
+
+/// The generator-facing view of the authored policy table.
+#[derive(Debug, Clone, Default)]
+pub struct Struct {
+	/// Authored route keys with no Mountain/Vine sender witness, keyed by key
+	/// and valued by reason.
+	pub RouteKeys:BTreeMap<String, String>,
+
+	/// Authored `Shape`/`Proxy` targets for keys whose target is not derivable
+	/// from the protocol method name.
+	pub RouteBindings:BTreeMap<String, Binding::Struct>,
+
+	/// Authored route kind overrides for keys whose kind is not derivable from
+	/// the signature or sender scan.
+	pub RouteKinds:BTreeMap<String, Kind::Struct>,
+
+	/// Every legacy-alias key (flattened from `LegacyAliasGroups`).
+	pub LegacyAlias:Vec<String>,
+
+	/// Dynamic shape targets keyed by route key.
+	pub DynamicShape:BTreeMap<String, Vec<String>>,
+
+	/// Dynamic proxy targets keyed by route key.
+	pub DynamicProxy:BTreeMap<String, Vec<String>>,
+
+	/// Keys intentionally not mapped to a reverse route
+	/// (`IntentionalUnmappedSenders`), keyed by key and valued by reason.
+	pub IntentionalUnmapped:BTreeMap<String, String>,
+
+	/// Dynamic sender file keys from `DynamicSenderReasons`.
+	pub DynamicSenders:Vec<String>,
+}
