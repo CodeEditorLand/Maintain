@@ -1,0 +1,13 @@
+//! # Derive::DTO::Wire: the DTO wire name derivation
+//!
+//! ## Contract
+//!
+//! - `Schema index`: declares `Fields`, `Name`.
+//!
+//! ## Limits
+//!
+//! - Nothing at this level: declaration file; each child owns its own contract.
+
+pub mod Fields;
+
+pub mod Name;
