@@ -1,0 +1,9 @@
+//! # Codegen::Sync::Registry::SkyEvent::Constants::Source: the Sky event registry source path
+//!
+//! ## Contract
+//!
+//! - `Const`: the single source of truth for the Sky event registry.
+
+/// The single source of truth for the Sky event registry.
+pub const Const:&str =
+	crate::Derive::Implementation::Path::Common::SkyEvent::Const;
