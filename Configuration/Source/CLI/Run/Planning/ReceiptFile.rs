@@ -1,0 +1,23 @@
+//! # CLI::Run::Planning::ReceiptFile: Parse an activation receipt file, check it and print its digest.
+//!
+//! ## Contract
+//!
+//! - `Fn(<Path>) -> Type<()>`: the `ReceiptFile` verb: Parse an activation
+//!   receipt file, check it and print its digest.
+//!
+//! ## Limits
+//!
+//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is `CLI::Run::Contract::Dispatch::Fn`.
+
+use crate::Runtime::Error::Result::Type;
+
+/// Parse an activation receipt file, check it and print its digest.
+pub fn Fn(Path:std::path::PathBuf) -> Type<()> {
+	crate::CLI::Run::Contract::ShowRecord::Fn(
+		&Path,
+		"receipt",
+		Operational::Activation::Receipt::Parse::Parse,
+		|Each| Each.Check(),
+		|Each| Each.Digest(),
+	)
+}
