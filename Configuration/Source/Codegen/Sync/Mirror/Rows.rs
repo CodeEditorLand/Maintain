@@ -3,12 +3,12 @@
 //! ## Contract
 //!
 //! - `Fn(<LandRoot>, <Source>, <Macro>, <Kind>) -> Type<Vec<Event::Struct>>`:
-//!   reads the macro table through `Derive::Channel::Extract::Fn` and refuses
+//!   reads the macro table through `Derive::Channel::Extract::Fn::Fn` and refuses
 //!   an empty table naming the source.
 //! - Refuses an unreadable or unparsable source, or an empty table, as
 //!   `Enum::Manifest` (mechanism: `Result`).
 //! - `MUST` read the table through the syntax-aware extractor, never a regex
-//!   over the file text (mechanism: the one `Derive::Channel::Extract::Fn`
+//!   over the file text (mechanism: the one `Derive::Channel::Extract::Fn::Fn`
 //!   call).
 //!
 //! ## Limits
@@ -42,7 +42,7 @@ pub fn Fn(
 
 	let Text = super::super::Read::Fn(&At)?;
 
-	let Events = crate::Derive::Channel::Extract::Fn(&Text, Source, Macro)
+	let Events = crate::Derive::Channel::Extract::Fn::Fn(&Text, Source, Macro)
 		.map_err(|Each| Enum::Manifest(Each.join("; ")))?;
 
 	if Events.is_empty() {

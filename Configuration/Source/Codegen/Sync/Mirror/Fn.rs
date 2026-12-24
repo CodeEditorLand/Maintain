@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<LandRoot>, <Request>) -> Type<Artefact>`: read the rows, apply the
-//!   aliases, render the `default` table through `Codegen::Table::Render`
-//!   (TypeScript `Model::Value` through the `Machine`) and validate with
-//!   `Codegen::Table::Validate`.
+//! - `Fn(<LandRoot>, Request::Struct) -> Type<Artefact::Struct>`: read the rows, apply the
+//!   aliases, render the `default` table through `Codegen::Engine::Table::Render`
+//!   (TypeScript `Model::Value::Enum` through the `Machine`) and validate with
+//!   `Codegen::Engine::Table::Validate`.
 //! - `MUST` sort the pairs by wire name, then variant, so the mirror is
 //!   independent of declaration order (mechanism: `sort_by`).
 //! - `MUST NOT` write; the caller owns the dry-run and write decision
@@ -31,8 +31,8 @@ use crate::Runtime::Error::Result::Type;
 pub fn Fn(
 	LandRoot:&Path,
 
-	Request:super::Request<'_>,
-) -> Type<super::super::Artefact> {
+	Request:super::Request::Struct<'_>,
+) -> Type<super::super::Artefact::Struct> {
 	let Events =
 		super::Rows::Fn(LandRoot, Request.Source, Request.Macro, Request.Kind)?;
 
@@ -47,15 +47,16 @@ pub fn Fn(
 		Left.1.cmp(&Right.1).then_with(|| Left.0.cmp(&Right.0))
 	});
 
-	let Table = super::super::super::Table::Render(
+	let Table = crate::Codegen::Engine::Table::Render::Fn(
 		Request.Source,
 		&Pairs,
 		Request.Tail,
 	)?;
 
-	let Rendered = super::super::super::Table::Validate(Request.Tag, &Table)?;
+	let Rendered =
+		crate::Codegen::Engine::Table::Validate::Fn(Request.Tag, &Table)?;
 
-	Ok(super::super::Artefact {
+	Ok(super::super::Artefact::Struct {
 		Path:LandRoot.join(Request.Destination),
 
 		Text:Rendered,
