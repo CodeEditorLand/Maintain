@@ -1,0 +1,490 @@
+//! # Build::Driver::CLI::Resolve::Build: Build one profile.
+
+use std::{collections::HashMap, path::PathBuf};
+use colored::Colorize;
+use crate::{
+	CLI::Build::{Argument::Struct, Verb::Enum as Verb},
+	Configuration,
+	Configuration::Profile::Struct as Profile,
+	Runtime::{
+		Command::Stream,
+		Error::{Enum, Result::Type},
+	},
+};
+
+use self::Fn as Build;
+use crate::Build::Driver::CLI::Resolve::VariantBuild::Fn as VariantBuild;
+use crate::Build::Driver::CLI::Resolve::Dispatch::Fn as Dispatch;
+use crate::Build::Driver::CLI::Size::Size::Fn as Size;
+use crate::Build::Driver::CLI::Size::Dir_Bytes::Fn as Dir_Bytes;
+use crate::Build::Driver::CLI::Environment::Relevant::Fn as Relevant;
+use crate::Build::Driver::CLI::Environment::Featureless_Defaults::Fn as Featureless_Defaults;
+use crate::Build::Driver::CLI::Environment::Publish_Environment::Fn as Publish_Environment;
+use crate::Build::Driver::CLI::Environment::Prepare_Embedded_Frontend::Fn as Prepare_Embedded_Frontend;
+use crate::Build::Driver::CLI::Environment::Web::Fn as Web;
+use crate::Build::Driver::CLI::Stage::Server::Fn as Server;
+use crate::Build::Driver::CLI::Stage::Prepare::Fn as Prepare;
+use crate::Build::Driver::CLI::Compile::Compile_Cocoon::Fn as Compile_Cocoon;
+use crate::Build::Driver::CLI::Compile::Compile_Wind::Fn as Compile_Wind;
+use crate::Build::Driver::CLI::Compile::Rest_Rewrite_Digest::Fn as Rest_Rewrite_Digest;
+use crate::Build::Driver::CLI::Compile::Collect_Rewrite_Sources::Fn as Collect_Rewrite_Sources;
+use crate::Build::Driver::CLI::Compile::Wind_IPC_Digest::Fn as Wind_IPC_Digest;
+use crate::Build::Driver::CLI::Producer::Rest_Producer::Struct as Rest_Producer;
+use crate::Build::Driver::CLI::Stage::Execute::Fn as Execute;
+use crate::Build::Driver::CLI::Stage::Stage_Sidecar::Fn as Stage_Sidecar;
+use crate::Build::Driver::CLI::Stage::TauriConfigOverride::Fn as TauriConfigOverride;
+use crate::Build::Driver::CLI::Resolve::Route_Profiles::Fn as Route_Profiles;
+use crate::Build::Driver::CLI::Resolve::Route_Show::Fn as Route_Show;
+
+/// Build one profile.
+pub(crate) fn Fn(
+	Argument:&Struct,
+
+	Name:&str,
+
+	Config:&Configuration::Struct,
+
+	DryRun:bool,
+) -> Type<()> {
+	// Resolve the profile name, following an alias when the file has one.
+	let Resolved = crate::Configuration::Profile::CLI::Merge::Alias::Fn(Name, Config);
+
+	// Map the profile onto the single Route record
+	// (`Element/Mountain/.../Route.rs`): every configured profile and every
+	// route profile resolves to a Route/Variant row
+	// (LandRoute/Variant/Pack/Boot/Product). A route profile not declared in
+	// `land-config.json` is synthesised from its row.
+	let LandRoot = crate::Runtime::Root::Fn::Fn()?;
+
+	let Route = crate::Build::Resolution::Route::Profile::For_Profile::Fn(&LandRoot, &Resolved)?;
+
+	let Entry:Profile = match (Config.Profiles.get(&Resolved).cloned(), &Route)
+	{
+		(Some(Found), _) => Found,
+
+		(None, Some(Row)) => {
+			let mut Environment:HashMap<String, String> = HashMap::new();
+
+			for (Key, Value) in crate::Build::Resolution::Route::Output::Env_Pairs::Fn(Row) {
+				Environment.insert(Key.to_string(), Value);
+			}
+
+			Profile {
+				Description:Some(format!(
+					"Route profile for preset {} (single Route record)",
+					Row.Preset
+				)),
+
+				Workbench:Some(Row.Variant.clone()),
+
+				Environment:Some(Environment),
+
+				Features:None,
+			}
+		},
+
+		(None, None) => {
+			return Err(Enum::Refused(format!(
+				"Profile '{}' not found. Available profiles: {}; route profiles: {}",
+				Resolved,
+				Config.Profiles.keys().cloned().collect::<Vec<_>>().join(", "),
+				match crate::Build::Resolution::Route::Profile::All_Profiles::Fn(&LandRoot) {
+					Ok(Rows) =>
+						Rows.iter()
+							.map(|Each| Each.Profile.clone())
+							.collect::<Vec<_>>()
+							.join(", "),
+
+					Err(_) => String::new(),
+				}
+			)));
+		},
+	};
+
+	// Print the build header and the Route row.
+	crate::Configuration::Profile::CLI::Present::Header::Fn("Build", &Resolved, &Entry);
+
+	if let Some(Row) = &Route {
+		println!("Route: {}", crate::Build::Resolution::Route::Output::Summary::Fn(Row));
+	}
+
+	// Resolve the environment with the dual-path merge.
+	let mut EnvironmentVariables = crate::Configuration::Profile::CLI::Merge::Dual::Fn(
+		&Entry,
+		Config,
+		Argument.MergeEnvironment,
+		&Argument.EnvironmentOverride,
+		Relevant,
+	);
+
+	// The compiler every profile uses unless a later layer says otherwise.
+	// Rest compiles a project once per root (~6 s for the whole editor), so it
+	// is the default rather than an opt-in: a profile, a template or
+	// `--Env Compiler=...` still wins.
+	EnvironmentVariables
+		.entry("Compiler".to_string())
+		.or_insert_with(|| "Rest".to_string());
+
+	// Apply the explicit flag overrides.
+	let mut EnvironmentVariables =
+		crate::Configuration::Profile::CLI::Merge::Overrides::Fn(
+			EnvironmentVariables,
+			&Argument.Workbench,
+			&Argument.NodeVersion,
+			&Argument.Environment,
+			&Argument.Dependency,
+		);
+
+	// The Route record is authoritative for the route keys; profile env keeps
+	// its own keys (Bundle/Clean/Compile/tiers).
+	if let Some(Row) = &Route {
+		for (Key, Value) in crate::Build::Resolution::Route::Output::Env_Pairs::Fn(Row) {
+			EnvironmentVariables.insert(Key.to_string(), Value);
+		}
+	}
+
+	// Route-only profiles (and configured profiles without a feature set) have
+	// no profile environment of their own. Give them the shared build defaults
+	// without overriding anything a profile, template or CLI override already
+	// supplied.
+	Featureless_Defaults(
+		&Resolved,
+		Entry.Features.is_some(),
+		&mut EnvironmentVariables,
+	);
+
+	// Resolve the one Rest–Sky plan row after the Route environment is merged,
+	// then publish its LandBundle* pairs for the bundle step and Sky.
+	let Decision = crate::Build::Contract::Decision::Resolve::Fn(
+		&Resolved,
+		Route.as_ref(),
+		&EnvironmentVariables,
+	)?;
+
+	for (Key, Value) in crate::Build::Contract::Decision::Env_Pairs::Fn(&Decision) {
+		EnvironmentVariables.insert(Key.to_string(), Value);
+	}
+
+	println!("Decision: {}", crate::Build::Contract::Decision::Summary::Fn(&Decision));
+
+	// Derive every generated mirror from its source registry before the build
+	// consumes it (channel registry, channel routes, defines, IPC handlers,
+	// stubs, Sky events, product identity, tier and swallow rules): the build
+	// system is the only producer, so no mirror is hand-edited or hand-synced.
+	if !DryRun {
+		crate::Build::Driver::Derive::Fn(&LandRoot)?;
+
+		// The verification manifest is the stored expectation the Water harness
+		// compares against; derive it from the Route row, product identity,
+		// host resolution and discard vocabulary before the build consumes
+		// them.
+		if let Some(Row) = &Route {
+			crate::Build::Driver::Verify::Fn(
+				&LandRoot,
+				&Resolved,
+				Row,
+				&EnvironmentVariables,
+			)?;
+		}
+	}
+
+	// Resolve the constraints the profile asks for when it declares features.
+	// The workbench names the host and the flags decide the constraints; a
+	// profile without features has no host, so no desired row is resolved.
+	let Workbench = M!(Entry.Workbench.clone() |> Default);
+
+	let mut Pairs:Vec<(String, bool)> = M!(Entry
+		.Features
+		.as_ref()
+		.map(|Each| {
+			Each.iter().map(|(Key, Value)| (Key.clone(), *Value)).collect()
+		})
+		|> Default);
+
+	Pairs.sort_by(|Left, Right| Left.0.cmp(&Right.0));
+
+	let Wanted = match &Entry.Features {
+		Some(_) => {
+			match Store::Contract::Constraint::From::Fn(&Workbench, &Pairs) {
+				Ok(Row) => Some(Row),
+
+				// Known Store gap (Electron has no destination yet): keep the
+				// profile and its Route row, report the gap, and let the build
+				// take the legacy path instead of refusing the whole profile.
+				Err(Cause) if Cause.contains("has no destination yet") => {
+					println!(
+						"constraint gap: {Cause} (Route row still resolved)"
+					);
+
+					None
+				},
+
+				Err(Cause) => {
+					return Err(Enum::Refused(format!(
+						"profile {Resolved}: {Cause}"
+					)));
+				},
+			}
+		},
+
+		None => None,
+	};
+
+	// A dry run prints the constraints and the selection they derive, and
+	// never writes the store.
+	match (DryRun, &Wanted) {
+		(true, Some(Row)) => {
+			let Required:Vec<&str> =
+				Row.Required.iter().map(|Each| Each.as_str()).collect();
+
+			let Forbidden:Vec<&str> =
+				Row.Forbidden.iter().map(|Each| Each.as_str()).collect();
+
+			println!(
+				"constraint Host={} Required=[{}] Forbidden=[{}]",
+				Row.Host,
+				Required.join(", "),
+				Forbidden.join(", ")
+			);
+
+			match Store::Contract::Selection::Derive::Fn(
+				&Row,
+				&Store::Contract::Composition::Defaults(),
+				&Store::Contract::Capability::Defaults(),
+			) {
+				Ok(Selection) => {
+					println!("selection {}", Selection.Composition);
+
+					match Store::Workflow::Port::Defaults()
+						.into_iter()
+						.find(|Each| Each.ID == "Procedure/Export")
+					{
+						Some(ExportPort) => {
+							let Input = Projective::File::Digest_Of::Fn(&format!(
+								"{}|{}|{}",
+								Row.Host,
+								Row.Required.join(","),
+								Selection.Composition
+							));
+
+							match Store::Workflow::Procedure::Plan::Fn(
+								&ExportPort,
+								&Resolved,
+								&Input,
+							) {
+								Ok(Steps) => {
+									println!(
+										"export plan {}",
+										Store::Workflow::Procedure::Plan_Digest::Fn(&Steps)
+									);
+
+									for (Index, Step) in
+										Steps.iter().enumerate()
+									{
+										println!(
+											"export step {}/{} {} digest={}",
+											Index + 1,
+											Steps.len(),
+											Step.ID,
+											&Step.Digest[..12]
+										);
+									}
+								},
+
+								Err(Cause) => {
+									println!("export plan refused: {Cause}");
+								},
+							}
+						},
+
+						None => {
+							println!(
+								"export plan refused: port `Procedure/Export` \
+								 is not declared"
+							);
+						},
+					}
+				},
+
+				Err(Cause) => {
+					println!("selection refused: {Cause}");
+				},
+			}
+		},
+
+		_ => {},
+	}
+
+	// A real run writes the constraint row and derives the selection when the
+	// store exists; an absent store is left for the later steps to handle.
+	match (DryRun, &Wanted) {
+		(false, Some(Row)) => {
+			let Root = std::env::current_dir().map_err(|Cause| {
+				Enum::Command(format!("current directory: {Cause}"))
+			})?;
+
+			let Knowledge = Root.join("Target/Knowledge.redb");
+
+			if !crate::Build::Driver::Export::Store::Absent::Fn(&Knowledge) {
+				Store::Contract::Constraint::Write(&Knowledge, &[Row.clone()]).map_err(
+					|Cause| {
+						Enum::Refused(format!(
+							"constraint for profile {Resolved}: {Cause}"
+						))
+					},
+				)?;
+
+				Store::Flow::Reducer::Run::Fn(&Knowledge, "Selection::Derive").map_err(
+					|Cause| {
+						Enum::Refused(format!(
+							"selection for profile {Resolved}: {Cause}"
+						))
+					},
+				)?;
+			}
+		},
+
+		_ => {},
+	}
+
+	// Print the resolved configuration.
+	if Argument.Verbose || DryRun {
+		crate::Configuration::Profile::CLI::Present::Print::Fn(&EnvironmentVariables, "  ");
+	}
+
+	// A dry run stops here.
+	match DryRun {
+		true => {
+			println!("\nDry run complete. No changes made.");
+
+			return Ok(());
+		},
+
+		false => {},
+	}
+
+	// A profile with features runs the export procedure through the runner:
+	// the plan's hooks execute in order, each step records its outcome, and
+	// a fully ran plan settles with one receipt.
+	match &Wanted {
+		Some(Row) => {
+			let Root = std::env::current_dir().map_err(|Cause| {
+				Enum::Command(format!("current directory: {Cause}"))
+			})?;
+
+			let Knowledge = Root.join("Target/Knowledge.redb");
+
+			let Selection = Store::Contract::Selection::Derive::Fn(
+				Row,
+				&Store::Contract::Composition::Defaults(),
+				&Store::Contract::Capability::Defaults(),
+			)
+			.map_err(|Cause| {
+				Enum::Refused(format!(
+					"selection for profile {Resolved}: {Cause}"
+				))
+			})?;
+
+			let ExportPort = Store::Workflow::Port::Defaults()
+				.into_iter()
+				.find(|Each| Each.ID == "Procedure/Export")
+				.ok_or_else(|| {
+					Enum::Refused(format!(
+						"export plan refused: port `Procedure/Export` is not \
+						 declared"
+					))
+				})?;
+
+			let Input = Projective::File::Digest_Of::Fn(&format!(
+				"{}|{}|{}",
+				Row.Host,
+				Row.Required.join(","),
+				Selection.Composition
+			));
+
+			let Plan = Store::Workflow::Procedure::Plan::Fn(&ExportPort, &Resolved, &Input)
+				.map_err(|Cause| {
+				Enum::Refused(format!("export {Resolved}: {Cause}"))
+			})?;
+
+			let Release = EnvironmentVariables
+				.get("NODE_ENV")
+				.is_some_and(|Each| Each == "production");
+
+			let Context = crate::Build::Driver::Export::Contract::Context::Struct {
+				BuildArgs:Argument.BuildArgs.clone(),
+
+				Config:Config.clone(),
+
+				Constraint:Row.clone(),
+
+				Environment:EnvironmentVariables.clone(),
+
+				Knowledge:Knowledge.clone(),
+
+				Profile:Resolved.clone(),
+
+				Rest:Constructive::Requirement::Binary::Fn("Rest", &Root, Release),
+
+				Root:Root.clone(),
+
+				Selection:Selection.clone(),
+			};
+
+			let (Steps, Outcome) = crate::Build::Driver::Export::Pipeline::Run::Fn(&Plan, &Context);
+
+			crate::Build::Driver::Procedure::Finish::Fn(
+				&Knowledge,
+				&Steps,
+				Outcome,
+				!crate::Build::Driver::Export::Store::Absent::Fn(&Knowledge),
+				&crate::Build::Driver::Procedure::Settle::Struct {
+					Name:"export",
+
+					Procedure:"Procedure/Export",
+
+					Receipt_Prefix:&Resolved,
+
+					Subject:&Resolved,
+
+					Scope:&format!("profile {Resolved}"),
+				},
+			)?;
+
+			return Ok(());
+		},
+
+		// A profile without features has no constraint, so no export plan:
+		// the legacy path prepares the tree and runs the build.
+		None => {},
+	}
+
+	// A profile whose route has a non-Tauri shell (Browser, Node) builds the
+	// server tree instead of the Tauri app: the product already exists as
+	// `Rest server`, so this branch selects it and does not implement it.
+	let Server_Shell = Route.as_ref().is_some_and(|Row| {
+		matches!(
+			Row.Preset.as_str(),
+			"ServerBrowser"
+				| "ServerNode"
+				| "WorkerBrowser"
+				| "GroveWeb"
+				| "Headless"
+				| "HeadlessWorker"
+		)
+	});
+
+	if Web(&Resolved, &Entry) || Server_Shell {
+		return Server(&Resolved, &EnvironmentVariables);
+	}
+
+	// Prepare what the build consumes before it consumes it.
+	Prepare(&EnvironmentVariables)?;
+
+	// Execute the build.
+	Execute(&Resolved, Config, &EnvironmentVariables, &Argument.BuildArgs)?;
+
+	Size(&Resolved, &EnvironmentVariables);
+
+	Ok(())
+}
