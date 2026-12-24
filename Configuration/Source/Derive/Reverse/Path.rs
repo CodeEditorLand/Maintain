@@ -1,0 +1,26 @@
+//! # Derive::Reverse::Path: the authored inputs and fact locations the reverse derivation reads.
+//!
+//! ## Contract
+//!
+//! - `PolicyPath`: the authored policy table and generated route-fact section.
+//! - `ProxiesName`: the Rest protocol proxy facts read through
+//!   `Build::Contract::Fact::Read::Fn`.
+//! - `SchemasName`: the Rest protocol schema facts read through
+//!   `Build::Contract::Fact::Read::Fn`.
+//! - `StorePath`: the store path used to locate the Land root and the fact
+//!   tree.
+//!
+//! ## Limits
+//!
+//! - Holds locations only; `Derive::Reverse::Fn::Fn` owns the derivation.
+//!
+//! Because: the policy and fact locations are one authored statement shared by
+//! the derivation and its audit.
+
+pub mod PolicyPath;
+
+pub mod ProxiesName;
+
+pub mod SchemasName;
+
+pub mod StorePath;
