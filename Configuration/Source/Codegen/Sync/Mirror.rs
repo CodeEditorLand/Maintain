@@ -2,18 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - Owns `Request`: the strings one table mirror needs: `Source` (the Rust
+//! - `Request::Struct`: the strings one table mirror needs: `Source` (the Rust
 //!   file), `Destination` (the TypeScript mirror), `Macro` (the declaring
 //!   macro), `Aliases` (the Rust-to-TypeScript spelling pairs), `Kind` (the
 //!   empty-table label), `Tag` (the validator label) and `Tail` (the
 //!   `satisfies` type).
 //! - Declares the leaves: `Rows` (read one macro table), `Fn` (render one macro
-//!   table as a mirror through `Codegen::Table::Render`) and `Name` (one
+//!   table as a mirror through `Codegen::Engine::Table::Render::Fn`) and `Name` (one
 //!   variant's TS spelling).
 //! - `MUST` sort the pairs by wire name, then variant, so the mirror is
 //!   independent of declaration order (mechanism: `Fn::Fn`).
 //! - `MUST` read the table through the syntax-aware extractor, never a regex
-//!   over the file text (mechanism: the one `Derive::Channel::Extract::Fn` call
+//!   over the file text (mechanism: the one `Derive::Channel::Extract::Fn::Fn` call
 //!   in `Rows::Fn`).
 //! - `MUST NOT` write; the caller owns the dry-run and write decision
 //!   (mechanism: returns an `Artefact`).
@@ -28,34 +28,13 @@
 //! Because: `Channel.ts` and `SkyEvent.ts` are the same projection over two
 //! tables, so the extract-render-validate path lives once.
 //!
-//! Schema index: `Mirror` declares its child modules and owns `Request`.
+//! Schema index: `Mirror` declares its children and owns no definition of its
+//! own.
 
 pub mod Fn;
 
 pub mod Name;
 
+pub mod Request;
+
 pub mod Rows;
-
-/// What one table mirror needs to render.
-pub struct Request<'a> {
-	/// The Rust file that declares the table.
-	pub Source:&'a str,
-
-	/// The TypeScript file the mirror is written to.
-	pub Destination:&'a str,
-
-	/// The macro that declares the variant-to-wire table.
-	pub Macro:&'a str,
-
-	/// The Rust-to-TypeScript spelling pairs.
-	pub Aliases:&'a [(&'a str, &'a str)],
-
-	/// The empty-table label (`channel`, `Sky event`).
-	pub Kind:&'a str,
-
-	/// The validator label (`Channel`, `SkyEvent`).
-	pub Tag:&'a str,
-
-	/// The `satisfies` type the mirror carries.
-	pub Tail:&'a str,
-}
