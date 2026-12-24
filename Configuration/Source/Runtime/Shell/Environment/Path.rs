@@ -1,0 +1,14 @@
+//! # Runtime::Shell::Environment::Path: the PATH for a child that may run a `.sh` script
+
+use std::path::PathBuf;
+
+/// The `PATH` for a child that may run a `.sh` script.
+pub fn Fn(Prefixes:&[PathBuf]) -> String {
+	let Base = std::env::var_os("PATH").unwrap_or_default();
+
+	let Text = Base.to_string_lossy().into_owned();
+
+	let Parts = super::Augment::Fn(std::env::split_paths(&Base).collect(), Prefixes);
+
+	super::Join::Fn(&Parts, &Text)
+}
