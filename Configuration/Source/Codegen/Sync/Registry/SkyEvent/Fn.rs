@@ -1,0 +1,65 @@
+//! # Codegen::Sync::Registry::SkyEvent::Fn: render the Sky event registry mirror
+//!
+//! ## Contract
+//!
+//! - `Fn(LandRoot:&Path) -> Type<Artefact::Struct>`: render the
+//!   `DefineSkyEvents!` table through `Codegen::Sync::Mirror`
+//!   (`Codegen::Engine::Table::Render`: the rows are a
+//!   `Model::Value::Enum::Object_Spaced` patched into the `default` table at
+//!   its OXC span) with the Sky event destination, aliases and `satisfies`
+//!   type.
+//! - `MUST` read the alias pairs from the Common source's `const Aliases`
+//!   through `Derive::Channel::Extract::Aliases::Fn`, never from a local copy
+//!   (mechanism: the one `Extract::Aliases::Fn` call in `CommonAliases::Fn`).
+//! - `MUST` derive the rows from `Derive::Channel::Extract::Fn::Fn` with the
+//!   `DefineSkyEvents` macro, never from a regex over the file text (mechanism:
+//!   the one `Mirror::Rows::Fn` call).
+//! - `MUST` refuse an empty table naming the source path (mechanism: the
+//!   `Mirror::Rows::Fn` check).
+//! - `MUST NOT` write; the caller owns the dry-run and write decision
+//!   (mechanism: returns an `Artefact`).
+//!
+//! ## Limits
+//!
+//! - Does not verify the Common `RustAndTypeScriptTablesAgree` test's mirror;
+//!   the test remains the cross-check.
+//! - Does not validate the TypeScript beyond `Codegen::Engine::Table::Validate`.
+
+use std::path::Path;
+
+use crate::Runtime::Error::Result::Type;
+
+/// Render the Sky event registry mirror.
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` when the source cannot be read or parsed, the table
+/// is empty, the alias table is missing, or the rendered TypeScript does not
+/// parse.
+pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
+	let Pairs = super::CommonAliases::Fn(LandRoot)?;
+
+	let Aliases:Vec<(&str, &str)> = Pairs
+		.iter()
+		.map(|(Rust, TypeScript)| (Rust.as_str(), TypeScript.as_str()))
+		.collect();
+
+	super::super::super::Mirror::Fn::Fn(
+		LandRoot,
+		super::super::super::Mirror::Request::Struct {
+			Aliases:&Aliases,
+
+			Destination:super::Constants::Destination::Const,
+
+			Kind:"Sky event",
+
+			Macro:super::Constants::Macro::Const,
+
+			Source:super::Constants::Source::Const,
+
+			Tag:"SkyEvent",
+
+			Tail:"Readonly<Record<string, `sky://${string}`>>",
+		},
+	)
+}
