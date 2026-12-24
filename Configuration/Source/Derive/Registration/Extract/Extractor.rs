@@ -1,0 +1,15 @@
+//! # Derive::Registration::Extract::Extractor: The registration selection pass.
+//!
+//! ## Contract
+//!
+//! - `Struct`: the registration selection pass.
+//!
+//! ## Limits
+//!
+//! - One leaf of `Derive::Registration::Extract`; the parent module owns the
+//!   shared contract.
+
+/// The registration selection pass.
+pub(crate) struct Struct;
+
+pub mod ImplVisit;
