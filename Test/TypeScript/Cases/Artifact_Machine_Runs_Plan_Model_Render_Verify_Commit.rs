@@ -1,0 +1,34 @@
+//! # Test::TypeScript::Cases::Artifact_Machine_Runs_Plan_Model_Render_Verify_Commit: The generic artifact machine drives a kind through the lifecycle and returns a write effect.
+
+use crate::Support::Echo::Struct as Echo;
+
+#[test]
+fn Fn() {
+	use Store::Build::Generation::{Artifact, Effect};
+
+	let mut Each = Artifact::Machine::New::Fn(Echo, "");
+
+	Each.Plan(&"Out.ts".to_string()).expect("plan");
+
+	Each.Model().expect("model");
+
+	Each.Render().expect("render");
+
+	Each.Verify().expect("verify");
+
+	assert!(Each.Changed, "the rendered text differs from the current");
+
+	let Intent = Each.Commit(false).expect("commit");
+
+	match Intent {
+		Effect::Enum::Write { Path, .. } => {
+			assert_eq!(Path, "Out.ts");
+		},
+
+		_ => panic!("a changed non-dry run commits a Write effect"),
+	}
+
+	Each.Verify_Write().expect("verified");
+
+	assert_eq!(Each.State, "Verified");
+}
