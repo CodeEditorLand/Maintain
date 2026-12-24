@@ -17,6 +17,8 @@ use Identity::{
 	Struct,
 };
 
+use crate::Support::Environment::Fn as Environment;
+
 /// Assert the returned evidence matches the record's revision and
 /// configuration digests and the inventory's lockfile.
 #[test]

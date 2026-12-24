@@ -25,7 +25,7 @@ fn Fn() {
 	let Text = crate::Support::Land::Fn(Relative);
 
 	let Rows =
-		DiscardExtract::Fn(&Text, Relative).expect("the pinned file parses");
+		DiscardExtract::Fn::Fn(&Text, Relative).expect("the pinned file parses");
 
 	assert!(
 		Rows.iter().any(|Each| Each.Reason == "UI:ProgressReport"),

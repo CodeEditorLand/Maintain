@@ -8,8 +8,11 @@
 //!
 //! - Nothing at this level: declaration file; each child owns its own contract.
 
+#[path = "Refuse/BareNameReceiptIsLegacy.rs"]
 pub mod BareNameReceiptIsLegacy;
 
+#[path = "Refuse/ForeignProjection.rs"]
 pub mod ForeignProjection;
 
+#[path = "Refuse/SameNameDifferentGenerationIsRefused.rs"]
 pub mod SameNameDifferentGenerationIsRefused;

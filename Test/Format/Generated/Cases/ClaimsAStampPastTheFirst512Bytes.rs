@@ -5,7 +5,10 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use LibraryMaintain::Format::{Generated, Kind, Tree};
+use LibraryMaintain::Format::{
+	Context::{Generated, Tree},
+	Kind,
+};
 
 /// A long documented header pushes both stamps past the first 512 bytes.
 #[test]

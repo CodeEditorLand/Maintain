@@ -26,7 +26,7 @@ fn Fn() {
 	// The label is a claim about the working tree, not a verified pin: `Tree`
 	// observes whatever the source hands it. A Git-backed source is what turns
 	// the revision into a fact.
-	let Corpus = Oracle::Tree(&Oracle::Working {
+	let Corpus = Oracle::Scan::Tree::Fn(&Oracle::Origin::Working::Struct {
 		Label:"ae1b7c7c0623bca7060a32be5702ef7a99716391".to_string(),
 
 		Root:Root.clone(),

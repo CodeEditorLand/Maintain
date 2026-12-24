@@ -2,11 +2,9 @@
 
 use std::path::{Path, PathBuf};
 
-use LibraryMaintain::{
-	Identity::{Digest, Profile},
-	Knowledge::{Database, Export, Reader, Reconcile, Record, Scope},
-};
-use Tabular::Table;
+use Identity::{Digest, Profile};
+use LibraryMaintain::Knowledge::{Database, Export, Reader, Reconcile, Record, Scope};
+use Tabular::Storage::Table;
 
 /// A receipt whose artifact is absent is unverified, not accepted.
 #[test]
@@ -21,7 +19,7 @@ fn Fn() {
 
 	std::fs::remove_file(Each.join(crate::Config::Artifact::Const)).expect("the artifact is removed");
 
-	let Report = Reconcile::Fn(&Each).expect("the pair reconciles");
+	let Report = Reconcile::Fn::Fn(&Each).expect("the pair reconciles");
 
 	assert_eq!(Report.Unverified, vec!["A".to_string()]);
 

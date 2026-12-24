@@ -5,7 +5,10 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use LibraryMaintain::Format::{Generated, Kind, Tree};
+use LibraryMaintain::Format::{
+	Context::{Generated, Tree},
+	Kind,
+};
 
 /// The fixture tree, written under the system temporary directory.
 pub(crate) fn Fn(Name:&str) -> PathBuf {
@@ -17,7 +20,11 @@ pub(crate) fn Fn(Name:&str) -> PathBuf {
 
 	let _ = fs::remove_dir_all(&Root);
 
-	crate::Support::Write::Fn(&Root, "Model/Changes.md", &format!("{crate::Config::Model::Const}\n\n# Land\n"));
+	crate::Support::Write::Fn(
+		&Root,
+		"Model/Changes.md",
+		&format!("{}\n\n# Land\n", crate::Config::Model::Const),
+	);
 
 	crate::Support::Write::Fn(
 		&Root,
@@ -28,7 +35,7 @@ pub(crate) fn Fn(Name:&str) -> PathBuf {
 	crate::Support::Write::Fn(
 		&Root,
 		"Codegen/Routes.rs",
-		&format!("{crate::Config::Routes::Const}\n\npub fn Fn() {{}}\n"),
+		&format!("{}\n\npub fn Fn() {{}}\n", crate::Config::Routes::Const),
 	);
 
 	crate::Support::Write::Fn(&Root, "Module.rs", "pub fn Fn() {}\n");
@@ -47,13 +54,21 @@ pub(crate) fn Fn(Name:&str) -> PathBuf {
 	crate::Support::Write::Fn(
 		&Root,
 		"Surface/Views.rs",
-		&format!("{Header}{crate::Config::Surface::Const}\n\npub fn Fn() {{}}\n"),
+		&format!(
+			"{}{}\n\npub fn Fn() {{}}\n",
+			Header,
+			crate::Config::Surface::Const
+		),
 	);
 
 	crate::Support::Write::Fn(
 		&Root,
 		"Emit/Module.md",
-		&format!("{Header}```rust\npub fn Fn() {{}}\n```\n{crate::Config::Water::Const}\n"),
+		&format!(
+			"{}```rust\npub fn Fn() {{}}\n```\n{}\n",
+			Header,
+			crate::Config::Water::Const
+		),
 	);
 
 	Root

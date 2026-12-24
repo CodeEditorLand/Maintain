@@ -4,7 +4,7 @@ use std::path::PathBuf;
 
 use ::Identity::Profile;
 use LibraryMaintain::Knowledge::{Database, Identity, Reader, Record, Scope};
-use Tabular::Table;
+use Tabular::Storage::Table;
 
 /// Write, close, reopen, read.
 #[test]
@@ -35,7 +35,7 @@ fn Fn() {
 	);
 
 	Store
-		.Write(Table::Metadata, Table::MetadataKey, &Bytes)
+		.Write(Table::Foundation::Identity::Metadata::Const, Table::Foundation::Identity::MetadataKey::Const, &Bytes)
 		.expect("the record is written");
 
 	drop(Store);
@@ -44,7 +44,7 @@ fn Fn() {
 
 	assert_eq!(
 		Store
-			.Read(Table::Metadata, Table::MetadataKey)
+			.Read(Table::Foundation::Identity::Metadata::Const, Table::Foundation::Identity::MetadataKey::Const)
 			.expect("the record is read")
 			.expect("the record is present"),
 		Bytes
@@ -55,7 +55,7 @@ fn Fn() {
 	drop(Store);
 
 	assert_eq!(
-		Reader::Fn(&Root, Scope::Enum::Map)
+		Reader::Fn::Fn(&Root, Scope::Enum::Map)
 			.expect("the database is a Map")
 			.Metadata()
 			.Derivation,

@@ -17,6 +17,8 @@ use Identity::{
 	Struct,
 };
 
+use crate::Support::Environment::Fn as Environment;
+
 /// Assert a required name the inventory omits is refused with a reason
 /// naming it.
 #[test]

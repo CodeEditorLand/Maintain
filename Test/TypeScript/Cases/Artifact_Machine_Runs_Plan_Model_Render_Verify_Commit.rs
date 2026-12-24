@@ -6,7 +6,7 @@ use crate::Support::Echo::Struct as Echo;
 fn Fn() {
 	use Store::Build::Generation::{Artifact, Effect};
 
-	let mut Each = Artifact::Machine::New::Fn(Echo, "");
+	let mut Each = Artifact::Machine::Struct::New(Echo, "");
 
 	Each.Plan(&"Out.ts".to_string()).expect("plan");
 

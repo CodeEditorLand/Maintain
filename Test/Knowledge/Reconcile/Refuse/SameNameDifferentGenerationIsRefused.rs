@@ -2,11 +2,9 @@
 
 use std::path::{Path, PathBuf};
 
-use LibraryMaintain::{
-	Identity::{Digest, Profile},
-	Knowledge::{Database, Export, Reader, Reconcile, Record, Scope},
-};
-use Tabular::Table;
+use Identity::{Digest, Profile};
+use LibraryMaintain::Knowledge::{Database, Export, Reader, Reconcile, Record, Scope};
+use Tabular::Storage::Table;
 
 /// A receipt from one generation of `IPC` cannot satisfy the next.
 #[test]
@@ -20,14 +18,14 @@ fn Fn() {
 	crate::Support::Receipt::Fn(&Each, &["A"]);
 
 	assert!(
-		Reconcile::Fn(&Each).expect("the pair reconciles").Missing.is_empty(),
+		Reconcile::Fn::Fn(&Each).expect("the pair reconciles").Missing.is_empty(),
 		"the first generation is satisfied"
 	);
 
 	// The selection changes; the file keeps its name.
 	crate::Support::Plan::Fn(&Each, &["B"]);
 
-	let Second = Reconcile::Fn(&Each).expect("the pair reconciles");
+	let Second = Reconcile::Fn::Fn(&Each).expect("the pair reconciles");
 
 	assert_eq!(
 		Second.Foreign,

@@ -12,7 +12,7 @@ fn Fn() {
 
 	let Fixture = Infer::Contract::Context::Struct {
 		Rest:String::from("/usr/bin/false"),
-		..Context()
+		..crate::Support::Context::Fn()
 	};
 
 	let (Steps, Outcome) = Infer::Pipeline::Run::Fn(&Plan, &Fixture);

@@ -27,12 +27,12 @@ fn Fn() {
 	)
 	.expect("the channel table is readable");
 
-	let Wires = Handler::Extract::Wires(&Vocabulary, &Channel);
+	let Wires = Handler::Extract::Record::WireTable::Fn(&Vocabulary, &Channel);
 
 	let Base = "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers";
 
 	let Wire = |Path:&str| -> String {
-		Handler::Extract::Join(
+		Handler::Extract::Read::Join::Fn(
 			"pub async fn Fn() {}\n",
 			&format!("{Base}/{Path}"),
 			&Wires,

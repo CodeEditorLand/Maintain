@@ -2,11 +2,10 @@
 
 use std::{
 	fs,
-	os::unix::fs::PermissionsExt,
 	path::{Path, PathBuf},
 };
 
-use Maintain::Documentation::{Header, Scope, Tree, Verify};
+use LibraryMaintain::Documentation::{Header, Scope, Tree, Verify};
 
 /// A fresh scratch directory with a tree's `doc/` in place.
 pub(crate) fn Fn(Name:&str) -> PathBuf {

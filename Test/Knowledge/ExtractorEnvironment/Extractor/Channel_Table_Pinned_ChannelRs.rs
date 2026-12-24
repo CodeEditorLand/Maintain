@@ -38,7 +38,7 @@ fn Fn() {
 	);
 
 	let (Aliases, Predicates, Tiers, _) =
-	ChannelExtract::RouteTable::Fn::Fn(&Text, "Channel.rs")
+	ChannelExtract::RouteTable::Fn::Fn(&crate::Support::LandRoot::Fn(), &Text, "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs")
 			.expect("the route metadata is extracted");
 
 	assert!(

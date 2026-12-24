@@ -39,11 +39,11 @@ use Evidential::Record::Word::Enum::Enum as Word;
 /// intact.
 #[test]
 fn Report_Capture_Drains() {
-	let _ = Report::Drained();
+	let _ = Report::Drained::Fn();
 
-	Report::Capture(Word::Note, &["one"]);
+	Report::Capture::Fn(Word::Note, &["one"]);
 
-	let Drained = Report::Drained();
+	let Drained = Report::Drained::Fn();
 
 	assert_eq!(Drained.len(), 1);
 

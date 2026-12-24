@@ -444,32 +444,92 @@ pub(crate) fn Fn(
 
 					let _ = Next_Dir;
 				} else {
-					let Candidate_File = Dir.join(format!("{Name}.rs"));
+					let Path_Attribute = Mod.attrs.iter().find_map(|Attr| {
+						if !Attr.path().is_ident("path") {
+							return None;
+						}
 
-					let Candidate_Mod = Dir.join(&Name).join("mod.rs");
+						match &Attr.meta {
+							syn::Meta::NameValue(Value) => match &Value.value {
+								syn::Expr::Lit(Expr) => match &Expr.lit {
+									Lit::Str(Text) => Some(Text.value()),
 
-					let Next_Dir = Dir.join(&Name);
+									_ => None,
+								},
 
-					if Candidate_File.is_file() {
-						Fn(
-							Family,
-							&Candidate_File,
-							&Next_Dir,
-							&Next,
-							Items,
-							Imports,
-							Depth + 1,
-						);
-					} else if Candidate_Mod.is_file() {
-						Fn(
-							Family,
-							&Candidate_Mod,
-							&Next_Dir,
-							&Next,
-							Items,
-							Imports,
-							Depth + 1,
-						);
+								_ => None,
+							},
+
+							_ => None,
+						}
+					});
+
+					if let Some(Path_Attribute) = Path_Attribute {
+						let Candidate_File = File
+							.parent()
+							.unwrap_or_else(|| Path::new(""))
+							.join(Path_Attribute);
+
+						let Next_Dir = {
+							let Parent = Candidate_File
+								.parent()
+								.unwrap_or_else(|| Path::new(""));
+
+							if Candidate_File
+								.file_name()
+								.and_then(|Each| Each.to_str())
+								== Some("mod.rs")
+							{
+								Parent.to_path_buf()
+							} else {
+								match Candidate_File.file_stem() {
+									Some(Stem) => Parent.join(Stem),
+
+									None => Parent.to_path_buf(),
+								}
+							}
+						};
+
+						if Candidate_File.is_file() {
+							Fn(
+								Family,
+								&Candidate_File,
+								&Next_Dir,
+								&Next,
+								Items,
+								Imports,
+								Depth + 1,
+							);
+						}
+					} else {
+						let Candidate_File = Dir.join(format!("{Name}.rs"));
+
+						let Candidate_Mod =
+							Dir.join(&Name).join("mod.rs");
+
+						let Next_Dir = Dir.join(&Name);
+
+						if Candidate_File.is_file() {
+							Fn(
+								Family,
+								&Candidate_File,
+								&Next_Dir,
+								&Next,
+								Items,
+								Imports,
+								Depth + 1,
+							);
+						} else if Candidate_Mod.is_file() {
+							Fn(
+								Family,
+								&Candidate_Mod,
+								&Next_Dir,
+								&Next,
+								Items,
+								Imports,
+								Depth + 1,
+							);
+						}
 					}
 				}
 			},

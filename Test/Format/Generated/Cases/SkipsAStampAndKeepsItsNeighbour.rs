@@ -5,7 +5,10 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use LibraryMaintain::Format::{Generated, Kind, Tree};
+use LibraryMaintain::Format::{
+	Context::{Generated, Tree},
+	Kind,
+};
 
 /// Assert the walk keeps the hand-written files and drops both stamped
 /// projections, comparing target paths as a set.

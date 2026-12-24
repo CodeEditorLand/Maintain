@@ -22,7 +22,7 @@ fn Fn() {
 
 		let Step = Plan
 			.iter()
-			.find(|Each| Each.ID.rsplit('/').next() == Some(Hook))
+			.find(|Each| Each.ID.rsplit('/').next() == Some(*Hook))
 			.unwrap_or_else(|| panic!("the plan has a step for `{Hook}`"))
 			.clone();
 

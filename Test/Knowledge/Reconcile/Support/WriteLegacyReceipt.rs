@@ -2,11 +2,12 @@
 
 use std::path::{Path, PathBuf};
 
-use LibraryMaintain::{
-	Identity::{Digest, Profile},
-	Knowledge::{Database, Export, Reader, Reconcile, Record, Scope},
-};
-use Tabular::Table;
+use Identity::{Digest, Profile};
+use LibraryMaintain::Knowledge::{Database, Export, Reader, Reconcile, Record, Scope};
+use Tabular::Storage::Table;
+
+use crate::Config::{Artifact::Const as Artifact, Body::Const as Body};
+use crate::Support::WriteArtifact::Fn as WriteArtifact;
 
 /// Write a v1 receipt: the family name without a generation.
 pub(crate) fn Fn(Root:&Path, Identity:&str) {

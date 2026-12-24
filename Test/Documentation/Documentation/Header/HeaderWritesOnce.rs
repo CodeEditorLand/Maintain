@@ -2,11 +2,10 @@
 
 use std::{
 	fs,
-	os::unix::fs::PermissionsExt,
 	path::{Path, PathBuf},
 };
 
-use Maintain::Documentation::{Header, Scope, Tree, Verify};
+use LibraryMaintain::Documentation::{Header, Scope, Tree, Verify};
 
 #[test]
 fn Fn() {

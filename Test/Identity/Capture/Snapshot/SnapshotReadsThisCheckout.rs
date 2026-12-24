@@ -20,7 +20,7 @@ use Identity::{
 /// Assert the snapshot of this package is read without error.
 #[test]
 fn Fn() {
-	match Snapshot::Fn(&crate::Support::InventoryOf::Fn()) {
+	match Snapshot::Read::Fn(&crate::Support::InventoryOf::Fn()) {
 		Ok(_) => {},
 
 		Err(Each) => panic!("the snapshot refused: {Each:?}"),

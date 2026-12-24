@@ -12,7 +12,7 @@ use LibraryMaintain::Derive::DTO;
 fn Fn() {
 	let Root = crate::Support::RepoRoot::Fn();
 
-	let Manifest = DTO::Read_Classification(&Root).expect("DTO classification");
+	let Manifest = DTO::Derive::Read::Read_Classification::Fn(&Root).expect("DTO classification");
 
 	assert_eq!(Manifest.Schema, 1, "classification manifest schema");
 

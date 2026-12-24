@@ -8,6 +8,8 @@
 //!
 //! - Nothing at this level: declaration file; each child owns its own contract.
 
+#[path = "Cases/RoundTrip.rs"]
 pub mod RoundTrip;
 
+#[path = "Cases/reader_refuses_a_database_without_metadata.rs"]
 pub mod reader_refuses_a_database_without_metadata;

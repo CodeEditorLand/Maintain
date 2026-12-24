@@ -22,7 +22,7 @@ use LibraryMaintain::Derive::{
 fn Fn() {
 	let Text = crate::Support::Pinned::Fn("vs/editor/common/diff/linesDiffComputers.ts");
 
-	let Records = DiffExtract::Fn(&Text, "linesDiffComputers.ts")
+	let Records = DiffExtract::Derive::Fn::Fn(&Text, "linesDiffComputers.ts")
 		.expect("the factory is extracted");
 
 	let Names:Vec<&str> =
@@ -49,7 +49,7 @@ fn Fn() {
 		"the pinned initializer is wrapped in satisfies, which the extractor unwraps"
 	);
 
-	let Receipt = DiffExtract::Receipt(&Text, "linesDiffComputers.ts")
+	let Receipt = DiffExtract::Derive::Receipt::Fn(&Text, "linesDiffComputers.ts")
 		.expect("the pass is counted");
 
 	assert_eq!(Receipt.Candidate, 4);

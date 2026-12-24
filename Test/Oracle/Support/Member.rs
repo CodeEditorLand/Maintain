@@ -6,10 +6,10 @@ use LibraryMaintain::Oracle;
 
 /// Find the member named `Name`, panicking when absent.
 pub(crate) fn Fn<'a>(
-	Declaration:&'a Oracle::Declaration,
+	Declaration:&'a Oracle::Record::Declaration::Struct,
 
 	Name:&str,
-) -> &'a Oracle::Member {
+) -> &'a Oracle::Record::Member::Struct {
 	match Declaration.Members.iter().find(|Each| Each.Name == Name) {
 		Some(It) => It,
 

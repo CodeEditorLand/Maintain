@@ -13,5 +13,5 @@ fn Fn() {
 		return;
 	}
 
-	Environment::No_Test_Fixtures(&crate::Support::Store::Fn()).expect("no test fixtures");
+	Environment::Verify::No_Test_Fixtures::Fn(&crate::Support::Store::Fn()).expect("no test fixtures");
 }

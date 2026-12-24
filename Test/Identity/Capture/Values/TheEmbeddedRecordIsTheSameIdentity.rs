@@ -22,7 +22,7 @@ use Identity::{
 #[test]
 fn Fn() {
 	let Envelope:serde_json::Value =
-		serde_json::from_str(LibraryMaintain::CLI::Version::Record)
+		serde_json::from_str(LibraryMaintain::CLI::Version::Record::Const)
 			.expect("the embedded record parses");
 
 	let Build = Envelope["Build"]
@@ -38,7 +38,7 @@ fn Fn() {
 	assert_eq!(Identity::Fingerprint::Fn(&Record).Text(), Build);
 
 	assert_eq!(
-		LibraryMaintain::CLI::Version::Identity,
+		LibraryMaintain::CLI::Version::Identity::Const,
 		format!("{}+Build.{}", Record.Version, &Build[..12])
 	);
 }

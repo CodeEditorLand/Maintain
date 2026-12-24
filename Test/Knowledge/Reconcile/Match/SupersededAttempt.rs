@@ -2,11 +2,9 @@
 
 use std::path::{Path, PathBuf};
 
-use LibraryMaintain::{
-	Identity::{Digest, Profile},
-	Knowledge::{Database, Export, Reader, Reconcile, Record, Scope},
-};
-use Tabular::Table;
+use Identity::{Digest, Profile};
+use LibraryMaintain::Knowledge::{Database, Export, Reader, Reconcile, Record, Scope};
+use Tabular::Storage::Table;
 
 /// A failed attempt followed by a success is history, not a defect.
 #[test]
@@ -21,7 +19,7 @@ fn Fn() {
 
 	crate::Support::Receipt::Fn(&Each, &["A"]);
 
-	let Report = Reconcile::Fn(&Each).expect("the pair reconciles");
+	let Report = Reconcile::Fn::Fn(&Each).expect("the pair reconciles");
 
 	assert!(
 		Report.Missing.is_empty(),

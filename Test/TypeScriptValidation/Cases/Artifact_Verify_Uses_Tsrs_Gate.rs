@@ -8,7 +8,7 @@ fn Fn() {
 
 	let At = "Element/Generated/ArtifactCheck.ts".to_string();
 
-	let mut Valid = Artifact::Machine::New::Fn(Checked, "");
+	let mut Valid = Artifact::Machine::Struct::New(Checked, "");
 
 	Valid
 		.Plan(&(At.clone(), "export const Value: number = 1;\n".to_string()))
@@ -20,7 +20,7 @@ fn Fn() {
 
 	Valid.Verify().expect("well-typed artifact verifies");
 
-	let mut Invalid = Artifact::Machine::New::Fn(Checked, "");
+	let mut Invalid = Artifact::Machine::Struct::New(Checked, "");
 
 	Invalid
 		.Plan(&(

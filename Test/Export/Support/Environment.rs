@@ -7,8 +7,11 @@ pub(crate) struct Struct {
 	Previous:Option<std::ffi::OsString>,
 }
 
+#[path = "Environment/ImplDrop.rs"]
 pub mod ImplDrop;
 
+#[path = "Environment/Set.rs"]
 pub mod Set;
 
+#[path = "Environment/Unset.rs"]
 pub mod Unset;

@@ -2,11 +2,9 @@
 
 use std::path::{Path, PathBuf};
 
-use LibraryMaintain::{
-	Identity::{Digest, Profile},
-	Knowledge::{Database, Export, Reader, Reconcile, Record, Scope},
-};
-use Tabular::Table;
+use Identity::{Digest, Profile};
+use LibraryMaintain::Knowledge::{Database, Export, Reader, Reconcile, Record, Scope};
+use Tabular::Storage::Table;
 
 /// A complete publication removes the records the previous one selected.
 #[test]
@@ -38,20 +36,20 @@ fn Fn() {
 
 	Store
 		.Replace(
-			&[Table::Operation, Table::Metadata],
+			&[Table::Structure::Record::Operation::Const, Table::Foundation::Identity::Metadata::Const],
 			&[
-				(Table::Metadata, Table::MetadataKey, MetadataBytes.as_slice()),
-				(Table::Operation, "key:A", crate::Support::Bytes::Fn("A").as_slice()),
+				(Table::Foundation::Identity::Metadata::Const, Table::Foundation::Identity::MetadataKey::Const, MetadataBytes.as_slice()),
+				(Table::Structure::Record::Operation::Const, "key:A", crate::Support::Bytes::Fn("A").as_slice()),
 			],
 		)
 		.expect("the first plan is published");
 
 	Store
 		.Replace(
-			&[Table::Operation, Table::Metadata],
+			&[Table::Structure::Record::Operation::Const, Table::Foundation::Identity::Metadata::Const],
 			&[
-				(Table::Metadata, Table::MetadataKey, MetadataBytes.as_slice()),
-				(Table::Operation, "key:B", crate::Support::Bytes::Fn("B").as_slice()),
+				(Table::Foundation::Identity::Metadata::Const, Table::Foundation::Identity::MetadataKey::Const, MetadataBytes.as_slice()),
+				(Table::Structure::Record::Operation::Const, "key:B", crate::Support::Bytes::Fn("B").as_slice()),
 			],
 		)
 		.expect("the second plan is published");
@@ -59,9 +57,9 @@ fn Fn() {
 	drop(Store);
 
 	assert_eq!(
-		Reader::Fn(&Path, Scope::Enum::Plan)
+		Reader::Fn::Fn(&Path, Scope::Enum::Plan)
 			.expect("the plan reads")
-			.Each(Table::Operation)
+			.Each(Table::Structure::Record::Operation::Const)
 			.expect("the table reads")
 			.len(),
 		1,

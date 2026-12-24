@@ -19,5 +19,5 @@ use Identity::{
 
 /// The inventory of this package.
 pub(crate) fn Fn() -> Inventory::Struct {
-	Inventory::Fn(&crate::Support::Package::Fn()).expect("the inventory reads this package")
+	Inventory::Read::Fn(&crate::Support::Package::Fn()).expect("the inventory reads this package")
 }

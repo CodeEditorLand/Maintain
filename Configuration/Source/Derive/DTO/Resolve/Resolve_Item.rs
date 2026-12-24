@@ -37,6 +37,29 @@ pub(crate) fn Fn(
 		return None;
 	}
 
+	if Segments[0] == "self" {
+		let mut Full = Module.to_vec();
+
+		Full.extend(Segments[1..].iter().cloned());
+
+		return Fn(All, Family, Module, Imports, &Full, Depth + 1);
+	}
+
+	if Segments[0] == "super" {
+		let mut Up = 0usize;
+
+		while Up < Segments.len() && Segments[Up] == "super" {
+			Up += 1;
+		}
+
+		let mut Full =
+			Module[..Module.len().saturating_sub(Up)].to_vec();
+
+		Full.extend(Segments[Up..].iter().cloned());
+
+		return Fn(All, Family, Module, Imports, &Full, Depth + 1);
+	}
+
 	let Join = |Parts:&[String]| Parts.join("::");
 
 	// A `use` alias substitutes its normalized path.
@@ -120,6 +143,23 @@ pub(crate) fn Fn(
 
 		if All.contains_key(&(Family.clone(), Key.clone())) {
 			return Some((Family.clone(), Key));
+		}
+
+		// The source may name a re-exported module path rather than the
+		// physical category path (for example `LanguageFeature::DTO::Range`
+		// for the item declared at `LanguageFeature::DTO::Span::Range`).
+		let Matches:Vec<(String, String)> = All
+			.keys()
+			.filter(|(Each_Family, Each_Key)| {
+				Each_Family == Family
+					&& (Each_Key == &Key
+						|| Each_Key.ends_with(&format!("::{Key}")))
+			})
+			.cloned()
+			.collect();
+
+		if Matches.len() == 1 {
+			return Some(Matches[0].clone());
 		}
 	}
 

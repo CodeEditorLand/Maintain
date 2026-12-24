@@ -30,10 +30,10 @@ fn Fn() {
 	for (Path, Relative) in &Picked {
 		let Text = std::fs::read_to_string(Path).expect("read");
 
-		let Receipt = RegistrationExtract::Receipt(&Text, Relative)
+		let Receipt = RegistrationExtract::Receipt::Fn(&Text, Relative)
 			.expect("the sampled module is counted");
 
-		let Records = RegistrationExtract::Fn(&Text, Relative)
+		let Records = RegistrationExtract::Fn::Fn(&Text, Relative)
 			.expect("the sampled module is extracted");
 
 		assert_eq!(

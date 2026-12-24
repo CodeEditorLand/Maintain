@@ -21,7 +21,7 @@ use LibraryMaintain::Derive::{
 fn Fn() {
 	let Text = crate::Support::Land::Fn("Element/Common/Configuration/Source/Workbench/IPC/ChannelStub.rs");
 
-	let Rows = StubExtract::Fn(&Text, "ChannelStub.rs")
+	let Rows = StubExtract::Fn::Fn(&Text, "ChannelStub.rs")
 		.expect("the stub table parses");
 
 	assert!(

@@ -8,10 +8,14 @@ pub(crate) struct Struct {
 	Root:PathBuf,
 }
 
+#[path = "Scratch/At.rs"]
 pub mod At;
 
+#[path = "Scratch/ImplDrop.rs"]
 pub mod ImplDrop;
 
+#[path = "Scratch/New.rs"]
 pub mod New;
 
+#[path = "Scratch/Store.rs"]
 pub mod Store;

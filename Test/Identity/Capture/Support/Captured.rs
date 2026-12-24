@@ -17,6 +17,8 @@ use Identity::{
 	Struct,
 };
 
+use crate::Support::Environment::Fn as Environment;
+
 /// The record this checkout produces.
 pub(crate) fn Fn() -> Struct {
 	Capture::Fn(&crate::Support::InventoryOf::Fn(), Environment)

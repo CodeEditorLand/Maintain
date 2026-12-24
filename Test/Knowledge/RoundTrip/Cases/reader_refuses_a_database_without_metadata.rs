@@ -4,7 +4,7 @@ use std::path::PathBuf;
 
 use ::Identity::Profile;
 use LibraryMaintain::Knowledge::{Database, Identity, Reader, Record, Scope};
-use Tabular::Table;
+use Tabular::Storage::Table;
 
 /// A database that cannot state its schema or scope is not a Plan.
 #[test]
@@ -16,7 +16,7 @@ fn Fn() {
 
 	let _ = Database::Type::Fn(&Root).expect("the database is created");
 
-	match Reader::Fn(&Root, Scope::Enum::Plan) {
+	match Reader::Fn::Fn(&Root, Scope::Enum::Plan) {
 		Ok(_) => panic!("a database without metadata is not a Plan"),
 
 		Err(_) => {},

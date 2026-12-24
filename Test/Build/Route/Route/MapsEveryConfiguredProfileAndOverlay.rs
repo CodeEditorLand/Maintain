@@ -71,3 +71,9 @@ fn Fn() {
 			}
 		}
 	}
+
+	assert_eq!(
+		ConfigProfiles, 9,
+		"every configured profile appears in the Route record PROFILES"
+	);
+}

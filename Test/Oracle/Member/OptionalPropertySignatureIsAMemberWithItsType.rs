@@ -11,7 +11,7 @@ fn Fn() {
 
 	let Optional = crate::Support::Member::Fn(crate::Support::Named::Fn(&Report, "HoverShape"), "optional");
 
-	assert_eq!(Optional.Kind, Oracle::MemberKind::Property);
+	assert_eq!(Optional.Kind, Oracle::Record::MemberKind::Enum::Property);
 
 	assert_eq!(Optional.Optional, true);
 

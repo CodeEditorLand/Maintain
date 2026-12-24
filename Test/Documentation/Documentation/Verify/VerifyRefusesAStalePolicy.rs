@@ -2,11 +2,10 @@
 
 use std::{
 	fs,
-	os::unix::fs::PermissionsExt,
 	path::{Path, PathBuf},
 };
 
-use Maintain::Documentation::{Header, Scope, Tree, Verify};
+use LibraryMaintain::Documentation::{Header, Scope, Tree, Verify};
 
 #[test]
 fn Fn() {
@@ -20,7 +19,7 @@ fn Fn() {
 		Scope::Struct { Name:"scratch".to_string(), Directory:At.clone() };
 
 	let Active =
-		Maintain::Runtime::Command::Version::Fn("rustdoc", &["--version"]);
+		LibraryMaintain::Runtime::Command::Version::Fn("rustdoc", &["--version"]);
 
 	let Active = Active.trim_start_matches("rustdoc ").trim().to_string();
 

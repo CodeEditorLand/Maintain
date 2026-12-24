@@ -8,6 +8,8 @@
 //!
 //! - Nothing at this level: declaration file; each child owns its own contract.
 
+#[path = "Module/ExportsRecordNamedAndDefaultForms.rs"]
 pub mod ExportsRecordNamedAndDefaultForms;
 
+#[path = "Module/ImportsRecordSpecifierNamesAndTypeOnly.rs"]
 pub mod ImportsRecordSpecifierNamesAndTypeOnly;

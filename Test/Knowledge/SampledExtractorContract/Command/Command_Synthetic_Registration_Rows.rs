@@ -25,7 +25,7 @@ fn Fn() {
 	);
 
 	let Found =
-		CommandExtract::Fn(Text, "Fixture.ts").expect("the fixture parses");
+		CommandExtract::Fn::Fn(Text, "Fixture.ts").expect("the fixture parses");
 
 	let Ids:Vec<&str> =
 		Found.Registration.iter().map(|Each| Each.Command.as_str()).collect();

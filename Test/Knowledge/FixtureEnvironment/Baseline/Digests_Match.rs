@@ -13,5 +13,5 @@ fn Fn() {
 		return;
 	}
 
-	Environment::Digests_Match(&crate::Support::Store::Fn(), &crate::Support::Source::Fn()).expect("digests");
+	Environment::Verify::Digests_Match::Fn(&crate::Support::Store::Fn(), &crate::Support::Source::Fn()).expect("digests");
 }

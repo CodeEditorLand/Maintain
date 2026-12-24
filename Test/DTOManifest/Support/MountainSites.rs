@@ -9,5 +9,5 @@ use LibraryMaintain::Derive::DTO;
 
 /// Read every `(Path, Struct)` serde derive site under Mountain's Source tree.
 pub(crate) fn Fn(Root:&Path) -> Vec<(String, String)> {
-	DTO::Mountain_Sites(Root)
+	DTO::Derive::Surface::Mountain_Sites::Fn(Root)
 }

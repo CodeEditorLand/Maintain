@@ -34,7 +34,7 @@ fn Fn() {
 		"services.set(IUnreadable, makeService());\n",
 	);
 
-	let Bindings = RegistrationExtract::Fn(Text, "Fixture.ts")
+	let Bindings = RegistrationExtract::Fn::Fn(Text, "Fixture.ts")
 		.expect("the fixture is extracted");
 
 	assert_eq!(
@@ -66,7 +66,7 @@ fn Fn() {
 		"the if-block binding is omitted"
 	);
 
-	let Receipt = RegistrationExtract::Receipt(Text, "Fixture.ts")
+	let Receipt = RegistrationExtract::Receipt::Fn(Text, "Fixture.ts")
 		.expect("the fixture is counted");
 
 	assert_eq!(

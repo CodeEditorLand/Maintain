@@ -17,6 +17,8 @@ use Identity::{
 	Struct,
 };
 
+use crate::Support::Environment::Fn as Environment;
+
 /// Assert a missing lockfile degrades dependency coverage and creating it
 /// moves the identity.
 #[test]
@@ -31,7 +33,7 @@ fn Fn() {
 
 	let Lock = Package.join("Cargo.lock");
 
-	let Absent = Inventory::Fn(&Package)
+	let Absent = Inventory::Read::Fn(&Package)
 		.expect("a package with no lockfile is declared");
 
 	assert!(Absent.Lock.is_none());
@@ -51,7 +53,7 @@ fn Fn() {
 	std::fs::write(&Lock, "version = 4\n").expect("the lockfile is writable");
 
 	let Present =
-		Inventory::Fn(&Package).expect("the inventory reads the package again");
+		Inventory::Read::Fn(&Package).expect("the inventory reads the package again");
 
 	assert!(Present.Lock.is_some());
 

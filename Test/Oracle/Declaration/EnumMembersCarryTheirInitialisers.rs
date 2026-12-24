@@ -15,7 +15,7 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Member::Fn(Enumeration, "Unknown").Kind,
-		Oracle::MemberKind::EnumMember
+		Oracle::Record::MemberKind::Enum::EnumMember
 	);
 
 	assert_eq!(crate::Support::Member::Fn(Enumeration, "Unknown").Type.as_deref(), Some("0"));

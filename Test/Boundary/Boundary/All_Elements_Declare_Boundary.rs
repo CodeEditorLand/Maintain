@@ -9,7 +9,7 @@ use LibraryMaintain::Boundary;
 fn Fn() {
 	let Root = crate::Support::Land_Root::Fn();
 
-	let Detail = Boundary::Check::Fn::Check_Elements::Fn(&Root).expect("elements boundary");
+	let Detail = Boundary::Check::Check_Elements::Fn(&Root).expect("elements boundary");
 
 	assert!(Detail.contains("17 Elements audited"), "{Detail}");
 }

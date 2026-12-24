@@ -60,7 +60,7 @@ fn GeneratedAgentDirectoriesMatchTheFact() {
 		},
 	};
 
-	let Rows:Vec<Common::Agent::Directory::Row> =
+	let Rows:Vec<Common::Agent::Directory::Type::Row::Struct> =
 		serde_json::from_str(&Text).expect("the fact parses");
 
 	assert!(!Rows.is_empty(), "the fact carries rows");

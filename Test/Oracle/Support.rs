@@ -8,8 +8,11 @@
 //!
 //! - Nothing at this level: declaration file; each child owns its own contract.
 
+#[path = "Support/Member.rs"]
 pub mod Member;
 
+#[path = "Support/Named.rs"]
 pub mod Named;
 
+#[path = "Support/Read.rs"]
 pub mod Read;

@@ -23,7 +23,7 @@ use LibraryMaintain::Derive::{
 fn Fn() {
 	let Text = crate::Support::Pinned::Fn("vs/platform/commands/test/common/commands.test.ts");
 
-	let Found = CommandExtract::Fn(&Text, "commands.test.ts")
+	let Found = CommandExtract::Fn::Fn(&Text, "commands.test.ts")
 		.expect("the pinned test module is extracted");
 
 	let Ids:Vec<&str> = Found

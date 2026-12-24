@@ -17,6 +17,8 @@ use Identity::{
 	Struct,
 };
 
+use crate::Support::Environment::Fn as Environment;
+
 /// Assert a Cargo-set value is not watched as an environment directive, the
 /// external variables are watched, and changing it moves the key.
 #[test]

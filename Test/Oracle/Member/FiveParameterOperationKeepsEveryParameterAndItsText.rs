@@ -12,7 +12,7 @@ fn Fn() {
 
 	let Hover = crate::Support::Member::Fn(crate::Support::Named::Fn(&Report, "HoverShape"), "$provideHover");
 
-	assert_eq!(Hover.Kind, Oracle::MemberKind::Method);
+	assert_eq!(Hover.Kind, Oracle::Record::MemberKind::Enum::Method);
 
 	assert_eq!(Hover.Parameters.len(), 5);
 

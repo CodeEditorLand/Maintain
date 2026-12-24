@@ -8,6 +8,8 @@
 //!
 //! - Nothing at this level: declaration file; each child owns its own contract.
 
+#[path = "Evidence/ByteOffsetsAreUtf8NotUtf16.rs"]
 pub mod ByteOffsetsAreUtf8NotUtf16;
 
+#[path = "Evidence/EvidenceSpanSlicesTheDeclaredBytes.rs"]
 pub mod EvidenceSpanSlicesTheDeclaredBytes;

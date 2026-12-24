@@ -5,7 +5,10 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use LibraryMaintain::Format::{Generated, Kind, Tree};
+use LibraryMaintain::Format::{
+	Context::{Generated, Tree},
+	Kind,
+};
 
 /// The stamp `Model` writes.
 pub(crate) const Const:&str =

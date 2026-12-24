@@ -23,7 +23,7 @@ use LibraryMaintain::Derive::{
 fn Fn() {
 	let Text = crate::Support::Pinned::Fn("vs/workbench/api/common/extHost.common.services.ts");
 
-	let Records = RegistrationExtract::Fn(&Text, "extHost.common.services.ts")
+	let Records = RegistrationExtract::Fn::Fn(&Text, "extHost.common.services.ts")
 		.expect("the registrations are extracted");
 
 	assert!(
@@ -45,7 +45,7 @@ fn Fn() {
 	assert!(Records.len() >= 30, "the module registers many services, not one");
 
 	let Receipt =
-		RegistrationExtract::Receipt(&Text, "extHost.common.services.ts")
+		RegistrationExtract::Receipt::Fn(&Text, "extHost.common.services.ts")
 			.expect("the pass is counted");
 
 	assert!(Receipt.Recognized >= 30);
@@ -55,7 +55,7 @@ fn Fn() {
 
 	let Server = crate::Support::Pinned::Fn("vs/server/node/serverServices.ts");
 
-	let Bindings = RegistrationExtract::Fn(&Server, "serverServices.ts")
+	let Bindings = RegistrationExtract::Fn::Fn(&Server, "serverServices.ts")
 		.expect("the bindings are extracted");
 
 	assert!(
@@ -80,7 +80,7 @@ fn Fn() {
 	assert!(Bindings.iter().all(|Each| Each.Kind == "Collection"));
 
 	let ServerReceipt =
-		RegistrationExtract::Receipt(&Server, "serverServices.ts")
+		RegistrationExtract::Receipt::Fn(&Server, "serverServices.ts")
 			.expect("the pass is counted");
 
 	assert_eq!(

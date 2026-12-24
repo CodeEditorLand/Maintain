@@ -5,4 +5,5 @@ pub(crate) struct Struct {
 	pub(crate) Out:crate::Support::Extracted::Struct,
 }
 
+#[path = "Collector/ImplVisit.rs"]
 pub mod ImplVisit;

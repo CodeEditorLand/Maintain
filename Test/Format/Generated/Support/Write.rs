@@ -5,7 +5,10 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use LibraryMaintain::Format::{Generated, Kind, Tree};
+use LibraryMaintain::Format::{
+	Context::{Generated, Tree},
+	Kind,
+};
 
 /// Write one fixture file, creating the directories it sits in.
 pub(crate) fn Fn(Root:&Path, At:&str, Text:&str) {

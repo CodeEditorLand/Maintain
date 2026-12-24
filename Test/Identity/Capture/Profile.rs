@@ -8,6 +8,8 @@
 //!
 //! - Nothing at this level: declaration file; each child owns its own contract.
 
+#[path = "Profile/AConfigurationTheCallerCannotStateIsRefused.rs"]
 pub mod AConfigurationTheCallerCannotStateIsRefused;
 
+#[path = "Profile/TheProfileMovesTheConfiguration.rs"]
 pub mod TheProfileMovesTheConfiguration;

@@ -20,7 +20,7 @@ fn Fn() {
 	)
 	.expect("the channel table is readable");
 
-	let Events = Extract::Fn(&Channel, "Channel.rs", "DefineChannels")
+	let Events = Extract::Fn::Fn(&Channel, "Channel.rs", "DefineChannels")
 		.expect("the channel table is extracted");
 
 	assert!(
@@ -36,7 +36,7 @@ fn Fn() {
 	);
 
 	let (Aliases, Predicates, Tiers, Swallows) =
-		RouteTable::Fn(&Channel, "Channel.rs")
+		RouteTable::Fn::Fn(&Root.join("../.."), &Channel, "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs")
 			.expect("the route metadata is extracted");
 
 	assert!(
@@ -68,7 +68,7 @@ fn Fn() {
 	);
 
 	assert!(
-		Define::Extract::Fn(
+		Define::Extract::Fn::Fn(
 			&std::fs::read_to_string(
 		Root.join("../Common/Configuration/Source/Runtime/Build/Define.rs"),
 			)
@@ -87,7 +87,7 @@ fn Fn() {
 	);
 
 	assert!(
-		Stub::Extract::Fn(
+		Stub::Extract::Fn::Fn(
 			&std::fs::read_to_string(
 		Root.join("../Common/Configuration/Source/Workbench/IPC/ChannelStub.rs"),
 			)

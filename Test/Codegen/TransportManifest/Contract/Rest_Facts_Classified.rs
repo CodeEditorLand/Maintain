@@ -82,8 +82,10 @@ fn Fn() {
 	)
 	.expect("proxy facts");
 
+	let Reverse = crate::Support::Reverse::Fn();
+
 	let Reverse_Shapes:BTreeSet<&str> =
-		crate::Support::Reverse::Fn().iter().map(|Each| Each.Shape.as_str()).collect();
+		Reverse.iter().map(|Each| Each.Shape.as_str()).collect();
 
 	let mut Proxy_Covered = 0usize;
 

@@ -2,11 +2,11 @@
 
 use std::path::{Path, PathBuf};
 
-use LibraryMaintain::{
-	Identity::{Digest, Profile},
-	Knowledge::{Database, Export, Reader, Reconcile, Record, Scope},
-};
-use Tabular::Table;
+use Identity::{Digest, Profile};
+use LibraryMaintain::Knowledge::{Database, Export, Reader, Reconcile, Record, Scope};
+use Tabular::Storage::Table;
+
+use crate::Support::Projection::Fn as Projection;
 
 /// Write a receipt whose status is not a success status.
 pub(crate) fn Fn(Root:&Path, Identity:&str) {

@@ -24,15 +24,15 @@ fn Fn() {
 		},
 	}
 
-	let Holder = match Oracle::Git::Open(&Root, Pin) {
+	let Holder = match Oracle::Origin::Git::Struct::Open(&Root, Pin) {
 		Ok(It) => It,
 
 		Err(Cause) => panic!("{}", Cause),
 	};
 
-	assert_eq!(Oracle::Source::Revision(&Holder), Pin);
+	assert_eq!(Oracle::Origin::Source::Trait::Revision(&Holder), Pin);
 
-	let Paths = Oracle::Source::Paths(&Holder).expect("paths");
+	let Paths = Oracle::Origin::Source::Trait::Paths(&Holder).expect("paths");
 
 	assert!(Paths.len() > 1000, "the pin exposes {} blobs", Paths.len());
 
@@ -40,7 +40,7 @@ fn Fn() {
 	assert!(Paths.windows(2).all(|Pair| Pair[0] <= Pair[1]));
 
 	assert!(
-		Oracle::Source::Read(
+		Oracle::Origin::Source::Trait::Read(
 			&Holder,
 			"src/vs/workbench/api/common/extHost.protocol.ts",
 		)
@@ -49,5 +49,5 @@ fn Fn() {
 	);
 
 	// A path outside the commit is a refusal, never an empty read.
-	assert!(Oracle::Source::Read(&Holder, "src/does/not/exist.ts").is_err());
+	assert!(Oracle::Origin::Source::Trait::Read(&Holder, "src/does/not/exist.ts").is_err());
 }

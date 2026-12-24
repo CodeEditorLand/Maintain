@@ -19,7 +19,7 @@ fn Fn() {
 
 	let Target = At.display().to_string();
 
-	let mut Each = Artifact::Machine::New::Fn(Echo, "");
+	let mut Each = Artifact::Machine::Struct::New(Echo, "");
 
 	Each.Plan(&Target).expect("plan");
 
@@ -40,7 +40,7 @@ fn Fn() {
 
 	let Current = std::fs::read_to_string(&At).expect("read");
 
-	let mut Again = Artifact::Machine::New::Fn(Echo, &Current);
+	let mut Again = Artifact::Machine::Struct::New(Echo, &Current);
 
 	Again.Plan(&Target).expect("plan");
 

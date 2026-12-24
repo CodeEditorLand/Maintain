@@ -14,16 +14,16 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Member::Fn(Client, "constructor").Kind,
-		Oracle::MemberKind::Constructor
+		Oracle::Record::MemberKind::Enum::Constructor
 	);
 
-	assert_eq!(crate::Support::Member::Fn(Client, "create").Kind, Oracle::MemberKind::Method);
+	assert_eq!(crate::Support::Member::Fn(Client, "create").Kind, Oracle::Record::MemberKind::Enum::Method);
 
 	assert_eq!(crate::Support::Member::Fn(Client, "create").Static, true);
 
 	assert_eq!(crate::Support::Member::Fn(Client, "create").Type.as_deref(), Some("Client"));
 
-	assert_eq!(crate::Support::Member::Fn(Client, "channel").Kind, Oracle::MemberKind::Property);
+	assert_eq!(crate::Support::Member::Fn(Client, "channel").Kind, Oracle::Record::MemberKind::Enum::Property);
 
 	assert_eq!(crate::Support::Member::Fn(Client, "channel").Static, false);
 

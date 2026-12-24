@@ -18,11 +18,11 @@ use LibraryMaintain::{
 /// One generated `SkyChannels.ts` row.
 pub(crate) struct Struct {
 	/// The `sky://` channel wire.
-	Name:String,
+	pub(crate) Name:String,
 
 	/// The Mountain or Vine files the channel is emitted from.
-	EmittedFrom:Vec<String>,
+	pub(crate) EmittedFrom:Vec<String>,
 
 	/// Whether Sky listens for the channel.
-	ListenedFromSky:bool,
+	pub(crate) ListenedFromSky:bool,
 }

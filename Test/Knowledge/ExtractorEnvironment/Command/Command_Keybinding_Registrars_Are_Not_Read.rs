@@ -26,7 +26,7 @@ use LibraryMaintain::Derive::{
 #[ignore = "Derive::Command::Extract Limits: registerCommandAndKeybindingRule is not classified"]
 fn Fn() {
 	assert!(
-		CommandExtract::Fn(
+		CommandExtract::Fn::Fn(
 			&crate::Support::Pinned::Fn("vs/workbench/browser/actions/windowActions.ts"),
 			"windowActions.ts"
 		)

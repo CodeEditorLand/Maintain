@@ -22,7 +22,7 @@ use LibraryMaintain::Derive::{
 fn Fn() {
 	let Text = crate::Support::Pinned::Fn("vs/workbench/browser/actions/windowActions.ts");
 
-	let Found = CommandExtract::Fn(&Text, "windowActions.ts")
+	let Found = CommandExtract::Fn::Fn(&Text, "windowActions.ts")
 		.expect("the module is extracted");
 
 	let Command = "workbench.action.toggleConfirmBeforeClose";

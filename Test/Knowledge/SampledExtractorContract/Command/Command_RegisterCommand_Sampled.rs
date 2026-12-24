@@ -32,7 +32,7 @@ fn Fn() {
 
 		let Oracle = crate::Support::Literal_After::Fn(&Text, "registerCommand");
 
-		let Found = CommandExtract::Fn(&Text, Relative)
+		let Found = CommandExtract::Fn::Fn(&Text, Relative)
 			.expect("the sampled module is extracted");
 
 		let Ids:Vec<&str> = Found

@@ -2,11 +2,9 @@
 
 use std::path::{Path, PathBuf};
 
-use LibraryMaintain::{
-	Identity::{Digest, Profile},
-	Knowledge::{Database, Export, Reader, Reconcile, Record, Scope},
-};
-use Tabular::Table;
+use Identity::{Digest, Profile};
+use LibraryMaintain::Knowledge::{Database, Export, Reader, Reconcile, Record, Scope};
+use Tabular::Storage::Table;
 
 /// A receipt whose artifact was rewritten no longer qualifies the operation.
 #[test]
@@ -22,7 +20,7 @@ fn Fn() {
 	std::fs::write(Each.join(crate::Config::Artifact::Const), "rewritten by another run")
 		.expect("the artifact is rewritten");
 
-	let Report = Reconcile::Fn(&Each).expect("the pair reconciles");
+	let Report = Reconcile::Fn::Fn(&Each).expect("the pair reconciles");
 
 	assert_eq!(Report.Drifted, vec!["A".to_string()]);
 

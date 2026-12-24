@@ -8,8 +8,11 @@ pub(crate) struct Struct {
 	pub(crate) Root:PathBuf,
 }
 
+#[path = "Fixture/ImplDrop.rs"]
 pub mod ImplDrop;
 
+#[path = "Fixture/New.rs"]
 pub mod New;
 
+#[path = "Fixture/Store.rs"]
 pub mod Store;

@@ -25,7 +25,7 @@ fn Fn() {
 		"../Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest",
 	);
 
-	let Domains = TrackExtract::Fn(&Root).expect("the dispatcher is extracted");
+	let Domains = TrackExtract::Fn::Fn(&Root).expect("the dispatcher is extracted");
 
 	assert_eq!(Domains.len(), 29, "the dispatcher tries 29 domains");
 
@@ -68,7 +68,7 @@ fn Fn() {
 	// `Matches` resolves through `EffectClaims::Claims("FileWatcher")`, so the
 	// extractor sees no literal claims: every implemented arm is reported
 	// `Unclaimed` and none `Unimplemented`.
-	let Selection = TrackExtract::Compare(&Domains)
+	let Selection = TrackExtract::Compare::Fn(&Domains)
 		.into_iter()
 		.find(|Each| Each.Domain == "FileWatcher")
 		.expect("FileWatcher has a selection");

@@ -17,6 +17,8 @@ use Identity::{
 	Struct,
 };
 
+use crate::Support::Environment::Fn as Environment;
+
 /// Assert the inventory declares the lockfile, `Source` directory,
 /// references, directives and a revision digest the capture reads.
 #[test]

@@ -30,7 +30,7 @@ fn Fn() {
 		"}\n",
 	);
 
-	let Bindings = RegistrationExtract::Fn(Text, "Fixture.ts")
+	let Bindings = RegistrationExtract::Fn::Fn(Text, "Fixture.ts")
 		.expect("the bindings are extracted");
 
 	assert!(
@@ -40,7 +40,7 @@ fn Fn() {
 
 	assert_eq!(Bindings.len(), 2, "both services.set calls become records");
 
-	let Receipt = RegistrationExtract::Receipt(Text, "Fixture.ts")
+	let Receipt = RegistrationExtract::Receipt::Fn(Text, "Fixture.ts")
 		.expect("the pass is counted");
 
 	assert_eq!(Receipt.Candidate, 2, "every services.set call is a candidate");
