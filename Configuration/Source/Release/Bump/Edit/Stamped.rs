@@ -1,0 +1,35 @@
+//! # Release::Bump::Edit::Stamped: Replace the version a member declares, or none when it declares none.
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use toml_edit::{DocumentMut, Item, Table, Value, value};
+
+use crate::{
+	Release::Member::Struct,
+	Runtime::{
+		Error::{Enum, Result::Type},
+		Pool,
+	},
+};
+
+/// Replace the version a member declares, or none when it declares none.
+pub(crate) fn Fn(Document:&mut DocumentMut, Target:&str) -> Option<String> {
+	let Package = match Document.as_table_mut().get_mut("package") {
+		Some(Item::Table(Each)) => Each,
+
+		_ => return None,
+	};
+
+	let Current = match Package.get(crate::Release::Bump::Config::Version::Const) {
+		Some(Item::Value(Value::String(Each))) => Each.value().to_string(),
+
+		_ => return None,
+	};
+
+	Package.insert(crate::Release::Bump::Config::Version::Const, value(Target));
+
+	Some(Current)
+}
