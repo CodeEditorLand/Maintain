@@ -25,9 +25,9 @@ use std::path::Path;
 /// Returns an error string when reading or writing the decisions or mined
 /// rows, or running the reducer, fails.
 pub fn Fn(Store:&Path, Why:&str) -> Result<String, String> {
-	let mut Mined = Store::Mined::Read(Store)?;
+	let mut Mined = Store::Knowledge::Mined::Read(Store)?;
 
-	let mut Decisions = M!(Store::Decision::Read(Store) |> Default);
+	let mut Decisions = M!(Store::Workflow::Decision::Read(Store) |> Default);
 
 	let mut Count = 0usize;
 
@@ -49,11 +49,11 @@ pub fn Fn(Store:&Path, Why:&str) -> Result<String, String> {
 		Count += 1;
 	}
 
-	Store::Decision::Write(Store, &Decisions)?;
+	Store::Workflow::Decision::Write(Store, &Decisions)?;
 
-	Store::Mined::Write(Store, &Mined)?;
+	Store::Knowledge::Mined::Write(Store, &Mined)?;
 
-	let Keys = Store::Reducer::Run(Store, "Key::Collect")?;
+	let Keys = Store::Flow::Reducer::Run::Fn(Store, "Key::Collect")?;
 
 	Ok(format!("triage\tignored={Count} {Keys}"))
 }

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Mined>) -> Vec<&Store::Mined::Type>`: unclaimed motifs in review
+//! - `Fn(<Mined>) -> Vec<&Store::Knowledge::Mined::Type>`: unclaimed motifs in review
 //!   order: rank, production before test, frequency, modules, name.
 //! - `MUST` keep only unclaimed rows (mechanism: the `!Each.Claimed` filter).
 //! - `MUST` sort by rank, test sample, descending count, descending modules,
@@ -14,8 +14,8 @@
 
 /// The unclaimed mined motifs in review order: declaration-shaped first, then
 /// production samples before test samples, then by frequency, modules, name.
-pub fn Fn(Mined:&[Store::Mined::Type]) -> Vec<&Store::Mined::Type> {
-	let mut Open:Vec<&Store::Mined::Type> =
+pub fn Fn(Mined:&[Store::Knowledge::Mined::Type]) -> Vec<&Store::Knowledge::Mined::Type> {
+	let mut Open:Vec<&Store::Knowledge::Mined::Type> =
 		Mined.iter().filter(|Each| !Each.Claimed).collect();
 
 	Open.sort_by_cached_key(|Each| {

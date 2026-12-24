@@ -31,29 +31,29 @@ pub fn Fn(Store:&Path, Units:u32, Dir:&Path) -> Result<String, String> {
 		return Err(String::from("split needs a positive unit count"));
 	}
 
-	let Sessions:Vec<String> = M!(Store::Session::Read(Store) |> Default)
+	let Sessions:Vec<String> = M!(Store::Knowledge::Session::Read(Store) |> Default)
 		.into_iter()
 		.map(|Each| Each.ID)
 		.collect();
 
 	let _ = Hosted::File::Ensure::Fn(Dir);
 
-	let mut Train = Hosted::Text::Builder::New();
+	let mut Train = Hosted::Text::Builder::Struct::New();
 
-	let mut Eval = Hosted::Text::Builder::New();
+	let mut Eval = Hosted::Text::Builder::Struct::New();
 
 	let mut Train_Count = 0usize;
 
 	let mut Eval_Count = 0usize;
 
 	for ID in Sessions {
-		let Text = M!(Store::Turn::Export(Store, &ID) |> Default);
+		let Text = M!(Store::Knowledge::Turn::Export::Fn(Store, &ID) |> Default);
 
 		if Text.is_empty() {
 			continue;
 		}
 
-		if u32::from_str_radix(&Projective::File::Digest_Of(&ID)[..2], 16)
+		if u32::from_str_radix(&Projective::File::Digest_Of::Fn(&ID)[..2], 16)
 			.unwrap_or(0)
 			% Units
 			== 0
@@ -84,7 +84,7 @@ pub fn Fn(Store:&Path, Units:u32, Dir:&Path) -> Result<String, String> {
 
 	Hosted::File::Write::Fn(&Dir.join("Eval.jsonl"), &Eval)?;
 
-	let Split_Digest = Projective::File::Digest_Of(&format!(
+	let Split_Digest = Projective::File::Digest_Of::Fn(&format!(
 		"{Train_Count}:{Eval_Count}:{}:{}",
 		Train.len(),
 		Eval.len()

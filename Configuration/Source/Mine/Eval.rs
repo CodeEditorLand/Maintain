@@ -111,7 +111,7 @@ pub fn Fn(Dir:&Path) -> Result<String, String> {
 		)
 	));
 
-	let Digest = Projective::File::Digest_Of(&format!("{Train}{Eval}"));
+	let Digest = Projective::File::Digest_Of::Fn(&format!("{Train}{Eval}"));
 
 	Ok(format!(
 		"eval\tsessions={} turns={Turns} chain=ok digest={Digest}",

@@ -24,9 +24,9 @@ use std::path::Path;
 pub fn Fn(
 	Store:&Path,
 
-	Mined:&[Store::Mined::Type],
+	Mined:&[Store::Knowledge::Mined::Type],
 
-	Candidates:&[Store::Candidate::Type],
+	Candidates:&[Store::Knowledge::Candidate::Type],
 
 	DryRun:bool,
 ) -> Result<Vec<String>, String> {
@@ -49,7 +49,7 @@ pub fn Fn(
 				Each.Count, Each.Modules, Each.Sample
 			)];
 
-			Store::Candidate::Propose(
+			Store::Knowledge::Candidate::Propose::Fn(
 				Store,
 				&ID,
 				&Each.Motif,

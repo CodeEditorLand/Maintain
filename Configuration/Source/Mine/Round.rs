@@ -35,12 +35,12 @@ pub fn Fn(
 
 	DryRun:bool,
 ) -> Result<String, String> {
-	let Port = Store::Port::Defaults()
+	let Port = Store::Workflow::Port::Defaults()
 		.into_iter()
 		.find(|Each| Each.ID == "Procedure/Assembly")
 		.ok_or_else(|| String::from("the assembly port is not declared"))?;
 
-	let Machine = Store::Port::Lifecycle(&Port);
+	let Machine = Store::Workflow::Port::Lifecycle::Fn(&Port);
 
 	if Machine.is_empty() {
 		return Err(String::from("the assembly port derives no machine"));
@@ -53,17 +53,17 @@ pub fn Fn(
 			.map(|Each| Each.To.clone())
 	};
 
-	let Input = M!(Store::Replay::Fn(Store).map(|One| One.Digest) |> Default);
+	let Input = M!(Store::Foundation::Replay::Fn(Store).map(|One| One.Digest) |> Default);
 
-	let Mined = M!(Store::Mined::Read(Store) |> Default);
+	let Mined = M!(Store::Knowledge::Mined::Read(Store) |> Default);
 
-	let Candidates = M!(Store::Candidate::Read(Store) |> Default);
+	let Candidates = M!(Store::Knowledge::Candidate::Read(Store) |> Default);
 
 	let Unclaimed = super::Unclaimed::Fn(&Mined);
 
 	let mut State = String::from("Idle");
 
-	let mut Out = Hosted::Text::Builder::New();
+	let mut Out = Hosted::Text::Builder::Struct::New();
 
 	let mut Proposed:Vec<String> = Vec::new();
 
@@ -105,13 +105,13 @@ pub fn Fn(
 						 {}",
 						Mined.len() - Unclaimed.len(),
 						Unclaimed.len(),
-						Store::Reducer::Run(Store, "Key::Collect")?
+						Store::Flow::Reducer::Run::Fn(Store, "Key::Collect")?
 					));
 				}
 			},
 
 			"gate" => {
-				let Diagnostics = Store::Check::Run::Fn(Store)?;
+				let Diagnostics = Store::Build::Check::Run::Fn(Store)?;
 
 				let Errors = Diagnostics
 					.iter()
@@ -185,7 +185,7 @@ pub fn Fn(
 				if DryRun || Refused.is_some() {
 					Out.Line("settle\tdry run, nothing written");
 				} else {
-					let Output = M!(Store::Replay::Fn(Store).map(|One| One.Digest) |> Default);
+					let Output = M!(Store::Foundation::Replay::Fn(Store).map(|One| One.Digest) |> Default);
 
 					let Now = std::time::SystemTime::now()
 						.duration_since(std::time::UNIX_EPOCH)
@@ -194,7 +194,7 @@ pub fn Fn(
 
 					let Session = format!("mine-{Now}");
 
-					Store::Session::Ensure(
+					Store::Knowledge::Session::Ensure::Fn(
 						Store,
 						&Session,
 						&Now.to_string(),
@@ -202,7 +202,7 @@ pub fn Fn(
 						"Active",
 					)?;
 
-					Store::Turn::Record(
+					Store::Knowledge::Turn::Record::Fn(
 						Store,
 						&Session,
 						"Model",
@@ -241,7 +241,7 @@ pub fn Fn(
 								})?;
 
 							File.write_all(
-								Hosted::Line::End(&Line.to_string()).as_bytes(),
+								Hosted::Line::End::Fn(&Line.to_string()).as_bytes(),
 							)
 							.map_err(|Why| {
 								format!("ledger {}: {Why}", At.display())
@@ -256,7 +256,7 @@ pub fn Fn(
 						Ledger
 							.map(|Each| Each.display().to_string())
 							.unwrap_or_else(|| String::from("-")),
-						Store::Reducer::Run(Store, "Key::Collect")?
+						Store::Flow::Reducer::Run::Fn(Store, "Key::Collect")?
 					));
 				}
 			},

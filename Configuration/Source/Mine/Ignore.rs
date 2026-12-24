@@ -25,7 +25,7 @@ use std::path::Path;
 /// Returns an error string when reading or writing decisions, claiming the
 /// motif, or running the reducer fails.
 pub fn Fn(Store:&Path, Motif:&str, Why:&str) -> Result<String, String> {
-	let mut Rows = M!(Store::Decision::Read(Store) |> Default);
+	let mut Rows = M!(Store::Workflow::Decision::Read(Store) |> Default);
 
 	let Row = super::IgnoreRow::Fn(Motif, Why);
 
@@ -37,11 +37,11 @@ pub fn Fn(Store:&Path, Motif:&str, Why:&str) -> Result<String, String> {
 		None => Rows.push(Row),
 	}
 
-	Store::Decision::Write(Store, &Rows)?;
+	Store::Workflow::Decision::Write(Store, &Rows)?;
 
-	Store::Mined::Claim(Store, Motif)?;
+	Store::Knowledge::Mined::Claim(Store, Motif)?;
 
-	let Keys = Store::Reducer::Run(Store, "Key::Collect")?;
+	let Keys = Store::Flow::Reducer::Run::Fn(Store, "Key::Collect")?;
 
 	Ok(format!("ignored\tdecision={ID} motif={Motif} {Keys}"))
 }

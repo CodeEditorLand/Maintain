@@ -25,7 +25,7 @@ use std::path::Path;
 /// Returns an error string when the candidate is absent, not a `FactKind`,
 /// not `Admitted`, or when writing or reducing fails.
 pub fn Fn(Store:&Path, ID:&str) -> Result<String, String> {
-	let Candidates = Store::Candidate::Read(Store)?;
+	let Candidates = Store::Knowledge::Candidate::Read(Store)?;
 
 	let One =
 		M!(Let_Some(Candidates.iter().find(|Each| Each.ID == ID), One, {
@@ -45,7 +45,7 @@ pub fn Fn(Store:&Path, ID:&str) -> Result<String, String> {
 
 	let Motif = One.Subject.clone();
 
-	let Row = Store::FactKind::Type {
+	let Row = Store::Knowledge::FactKind::Type {
 		Arg:String::from("0"),
 
 		Callee:Motif.clone(),
@@ -73,7 +73,7 @@ pub fn Fn(Store:&Path, ID:&str) -> Result<String, String> {
 		Value:String::from("Literal"),
 	};
 
-	let mut Rows = M!(Store::FactKind::Read(Store) |> Default);
+	let mut Rows = M!(Store::Knowledge::FactKind::Read(Store) |> Default);
 
 	match Rows.iter().position(|Each| Each.ID == Row.ID) {
 		Some(Index) => Rows[Index] = Row,
@@ -81,11 +81,11 @@ pub fn Fn(Store:&Path, ID:&str) -> Result<String, String> {
 		None => Rows.push(Row),
 	}
 
-	Store::FactKind::Write(Store, &Rows)?;
+	Store::Knowledge::FactKind::Write(Store, &Rows)?;
 
-	Store::Mined::Claim(Store, &Motif)?;
+	Store::Knowledge::Mined::Claim(Store, &Motif)?;
 
-	let Keys = Store::Reducer::Run(Store, "Key::Collect")?;
+	let Keys = Store::Flow::Reducer::Run::Fn(Store, "Key::Collect")?;
 
 	Ok(format!("promoted\tcandidate={ID} factkind={Motif} claimed=true {Keys}"))
 }
