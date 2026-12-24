@@ -7,12 +7,13 @@
 //! - `MUST` keep the form distinct: a prefix claim and an exact claim are not
 //!   interchangeable (mechanism: separate variants).
 //! - `MUST` record an unclassified condition as `Other` with its expression
-//!   text, never widen it into a prefix (mechanism: `Extract::ExprForms`).
+//!   text, never widen it into a prefix (mechanism:
+//!   `Extract::Form::ExprForms::Fn`).
 //!
 //! ## Limits
 //!
-//! - Does not evaluate a predicate against a method name; `Extract::Accepts`
-//!   does that.
+//! - Does not evaluate a predicate against a method name;
+//!   `Extract::Compare::Accepts::Fn` does that.
 //! - Does not classify a condition beyond exact, prefix, suffix or other.
 //!
 //! Because: `Window.` claims every method that starts with it, so the form

@@ -6,7 +6,7 @@
 //!   operations, `Unimplemented` claims with no handler arm, and `Unclaimed`
 //!   handlers no predicate form reaches.
 //! - `MUST` keep `Unclaimed` computed against every predicate form, not just
-//!   the exact claims (mechanism: `Extract::Accepts`).
+//!   the exact claims (mechanism: `Extract::Compare::Accepts::Fn`).
 //!
 //! ## Limits
 //!
