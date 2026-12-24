@@ -1,0 +1,26 @@
+//! # Build::Transaction::Mountain::Config::Cfg: Emits cfg flags from the store into `Directives`.
+
+use std::path::{Path, PathBuf};
+
+use Compositional::Build::Build::Struct as Build;
+
+use crate::Build::Transaction::Mountain::Pipeline::Out::Fn as Out;
+use crate::Build::Transaction::Mountain::Pipeline::Require_Fact::Fn as Require_Fact;
+use crate::Build::Transaction::Mountain::Pipeline::Generated::Fn as Generated;
+use crate::Build::Transaction::Mountain::Pipeline::SourceGeneratedRoot::Const as SourceGeneratedRoot;
+
+/// Emits cfg flags from the store into `Directives`.
+///
+/// # Errors
+///
+/// Returns an error when the store cannot be read or a cfg directive cannot
+/// be parsed.
+pub(crate) fn Fn(
+	Directives:&mut Build,
+) -> Result<(), Box<dyn std::error::Error>> {
+	Constructive::Emit::Cfg::Emit_Cfg_Flags::Fn(
+		Directives,
+		std::path::Path::new("../../Target/Knowledge.redb"),
+	)
+	.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
+}
