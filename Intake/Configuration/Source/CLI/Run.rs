@@ -27,7 +27,7 @@ use crate::CLI::Verb::Enum;
 pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 	match Verb {
 		Some(Enum::Known) => {
-			for Each in crate::Feature::Known() {
+			for Each in crate::Feature::Contract::Known::Fn() {
 				println!("{}", Each);
 			}
 
@@ -38,7 +38,7 @@ pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 			let Required:Vec<&str> =
 				Mechanism.iter().map(|Each| Each.as_str()).collect();
 
-			println!("{}", crate::Feature::Line(&Required)?);
+			println!("{}", crate::Feature::Contract::Line::Fn(&Required)?);
 
 			Ok(())
 		},
@@ -49,7 +49,7 @@ pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 
 			println!(
 				"{}",
-				crate::Feature::Manifest(
+				crate::Feature::Contract::Manifest::Fn(
 					&Required,
 					&Path.display().to_string()
 				)?
