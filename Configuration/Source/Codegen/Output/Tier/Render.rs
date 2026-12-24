@@ -1,0 +1,123 @@
+//! # Codegen::Output::Tier::Render: render the tier mirror text
+//!
+//! ## Contract
+//!
+//! - `Fn(Element:&str) -> Type<String>`: render the tier mirror text from the
+//!   one capability table through the TypeScript machine over the authored
+//!   `Tier.ts` skeleton.
+//! - `MUST` refuse a capability whose default is not one of its values before
+//!   rendering (mechanism: `Guard` mapped to `Enum::Manifest`).
+//! - Refuses a missing resolution marker or `Tier` declaration as
+//!   `Enum::Manifest`.
+//!
+//! ## Limits
+//!
+//! - Does not check `Element`; the parameter is currently unused.
+//! - Does not write or compare the mirror; `Fn::Fn` owns that decision.
+
+use Syntactic::TypeScript::Model::{Kind, Module, Patch, Section, Value};
+
+use crate::Runtime::Error::{Enum, Result::Type};
+
+/// Render the tier mirror text; `Element` is accepted for the mirror list but
+/// currently unused.
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` when a capability default is not one of its
+/// values.
+pub fn Fn(Element:&str) -> Type<String> {
+	for Each in super::Table::Capabilities::Const {
+		M!(Guard(
+			Each.Values.contains(&Each.Default),
+			Enum::Manifest(format!(
+				"tier {} default `{}` is not one of its values",
+				Each.Name, Each.Default
+			))
+		));
+	}
+
+	let _ = Element;
+
+	let (Head, Rest) = super::Constants::Skeleton::Const
+		.split_once(super::Constants::ResolutionMarker::Const)
+		.ok_or_else(|| {
+			Enum::Manifest("tier skeleton has no resolution marker".to_string())
+		})?;
+
+	let (Middle, Tail) = Rest
+		.split_once(super::Constants::TierSentinel::Const)
+		.ok_or_else(|| {
+			Enum::Manifest("tier skeleton has no Tier declaration".to_string())
+		})?;
+
+	let mut Sections:Vec<Section> = Vec::new();
+
+	Sections.push(Section::Text(Head.to_string()));
+
+	for Each in super::Table::Capabilities::Const {
+		let Values:Vec<Value> = Each
+			.Values
+			.iter()
+			.map(|Value| Value::String(Value.to_string()))
+			.collect();
+
+		Sections.push(Section::Declaration(Patch {
+			Name:format!("Tier{}Value", Each.Name),
+			Value:Value::Union(Values),
+			Kind:Kind::TypeAlias,
+			Export:true,
+			Doc:None,
+			Type:None,
+			Members:Vec::new(),
+		}));
+	}
+
+	let mut Between = String::new();
+
+	Between.push(';');
+
+	Between.push_str("\n\n");
+
+	Between.push_str(super::Constants::ResolutionMarker::Const);
+
+	Between.push_str(Middle);
+
+	Sections.push(Section::Text(Between));
+
+	let Members:Vec<(String, Value)> = super::Table::Capabilities::Const
+		.iter()
+		.map(|Each| {
+			let Args = vec![
+				Value::String(Each.Name.to_string()),
+				Value::String(Each.Default.to_string()),
+			];
+
+			(
+				Each.Name.to_string(),
+				Value::Call {
+					Name:"Pick".to_string(),
+					Generic:vec![format!("Tier{}Value", Each.Name)],
+					Args,
+				},
+			)
+		})
+		.collect();
+
+	Sections.push(Section::Declaration(Patch {
+		Name:"Tier".to_string(),
+		Value:Value::AsConst(Box::new(Value::Object_Spaced(Members))),
+		Kind:Kind::Const,
+		Export:false,
+		Doc:None,
+		Type:None,
+		Members:Vec::new(),
+	}));
+
+	Sections.push(Section::Text(Tail.to_string()));
+
+	let Rendered = Syntactic::TypeScript::Machine::Entry::Module::Fn(&Module { Sections })
+		.map_err(Enum::Manifest)?;
+
+	crate::Codegen::Engine::Table::Validate::Fn("Tier", &Rendered)
+}
