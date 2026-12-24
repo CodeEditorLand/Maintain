@@ -80,7 +80,7 @@ it keeps consistent.
 **Plane / Owner** - Maintain is the **Maintenance** plane, owner `Maintain`. It
 acts on product repositories, manifests and maintenance outputs. It never reads
 `Research/Keys` or Water/Route ledgers, and it carries no driver/Water
-dependency. `Maintain::Boundary::Check` (reported as the `MaintainBoundary`
+dependency. `Maintain::Boundary::Check::Fn` (reported as the `MaintainBoundary`
 gate) enforces the boundary, and `Test/Boundary.rs` pins it.
 
 The source tree is **atomic**: one independent definition per file, addressed by
@@ -248,8 +248,8 @@ so a verb cannot be added to the parser and forgotten.
     decision checks (`ShellAllowlist`, `ShellShebang`, `ShellInvocation`) over
     the Element/Substrate tree. `MountainEffectClaimsCheck` byte-compares the
     committed `Generated/Rest/EffectClaims.rs` with a fresh
-    `Rest::Fact::EffectClaims::Fn` reflection rendered through
-    `Build::Mountain::EffectClaims::Fn`, and `TrackModelCheck` compares the
+    `Rest::Fact::Upstream::EffectClaims::Fn::Fn` reflection rendered through
+    `Build::Transaction::Mountain::Fact::EffectClaims::Fn`, and `TrackModelCheck` compares the
     committed `Generated/Rest/TrackModel.rs` with a fresh `Lower::Track`
     derivation. It reports pass/fail. `Catalogue` prints every
     Division/Operation address in the `Composite` catalogue. `Assembly` and
@@ -279,7 +279,7 @@ so a verb cannot be added to the parser and forgotten.
 - **AST Inliner.**
 
     `Eliminate` inlines single-use Rust and TypeScript bindings. The text
-    transform is the `Eliminate` library crate (`Eliminate::Source::Fn`), so an
+    transform is the `Eliminate` library crate (`Eliminate::Stage::Source::Fn`), so an
     emitter can inline its own output before writing. Maintain adds the
     filesystem layer (`--Path`, `--Glob`, `--DryRun`, `--MaxSize`,
     `--Reformat`).
@@ -406,7 +406,7 @@ graph LR
 | Debug         | `Configuration/Source/Debug.rs`                           | The diagnostic dump of the resolved policy, the repositories and the manifests.                                                                                                                                            |
 | Build         | `Configuration/Source/Build.rs`, `Build/`                 | The configuration-driven build: profiles, Tauri invocation, TOML/JSON/plist editing, the Rhai engine, target detection, infer and substitute.                                                                              |
 | Run           | `Configuration/Source/Run.rs`, `Run/`                     | The development run: the dev server, environment merge, profile resolution, process handling.                                                                                                                              |
-| Eliminate     | `Configuration/Source/CLI/Eliminate.rs`, `CLI/Eliminate/` | Maintain's filesystem layer for the inliner (walk, format, verb); the text transform is the `Eliminate` library crate (`Eliminate::Source::Fn`).                                                                           |
+| Eliminate     | `Configuration/Source/CLI/Eliminate.rs`, `CLI/Eliminate/` | Maintain's filesystem layer for the inliner (walk, format, verb); the text transform is the `Eliminate` library crate (`Eliminate::Stage::Source::Fn`).                                                                           |
 | Knowledge     | `Configuration/Source/Knowledge.rs`, `Knowledge/`         | The knowledge store verbs: `Ask`, `Claim`, `Dispatch` and the store round trip.                                                                                                                                            |
 | Console       | `Configuration/Source/Console.rs`, `Code.rs`              | The live Console over the Knowledge store and its typed code mode.                                                                                                                                                         |
 | Mine          | `Configuration/Source/Mine.rs`                            | One miner round over the assembly port (begin, derive, gate, measure, apply, settle, retire).                                                                                                                              |
@@ -625,7 +625,7 @@ RUST_LOG=debug cargo test
 >   TreeView/task/inline-completion/SCM/test bridge fixes and the doc rows.
 > - Windows certificate-store `thumbprint` signing, App Store Connect API-key
 >   notarization, updater `.sig` minisign key-id verification before manifest
->   and publish, and the matching `Build::Export` checks; no `Maintain` cargo
+>   and publish, and the matching `Build::Driver::Export` checks; no `Maintain` cargo
 >   test or build has exercised the `signtool /sha1`, `notarytool --key` or
 >   updater verification paths.
 >
@@ -639,7 +639,7 @@ RUST_LOG=debug cargo test
 > carry the pre-OXC layout. Rerun those generators before comparing their
 > committed bytes with the renderer (see
 > `Configuration/Source/Codegen/Services.rs` and
-> `Element/Water/Emit/Source/Cocoon.rs` Limits).
+> `Element/Water/Emit/Source/Protocol/Cocoon.rs` Limits).
 
 ### CLI 📟
 
