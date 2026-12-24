@@ -1,0 +1,103 @@
+//! # Codegen::Sync::Registry::ChannelEvent::Bindings: the authored semantic channel-event bindings
+//!
+//! ## Contract
+//!
+//! - `Const`: the authored semantic bindings (channel → event method → Sky
+//!   event variant).
+
+use super::Binding::Struct as Binding;
+
+/// The authored semantic bindings (channel → event method → Sky event variant).
+pub const Const:&[Binding] = &[
+	Binding {
+		Channel:"configuration",
+
+		Event:"onDidChangeConfiguration",
+
+		Variant:"ConfigurationChanged",
+	},
+	Binding {
+		Channel:"extensions",
+
+		Event:"onDidInstallExtension",
+
+		Variant:"ExtensionsInstalled",
+	},
+	Binding {
+		Channel:"extensions",
+
+		Event:"onDidUninstallExtension",
+
+		Variant:"ExtensionsUninstalled",
+	},
+	Binding {
+		Channel:"lifecycle",
+
+		Event:"onDidChangePhase",
+
+		Variant:"LifecyclePhaseChanged",
+	},
+	Binding {
+		Channel:"lifecycle",
+
+		Event:"onWillShutdown",
+
+		Variant:"LifecycleWillShutdown",
+	},
+	Binding {
+		Channel:"localFilesystem",
+
+		Event:"fileChange",
+
+		Variant:"VFSFileChange",
+	},
+	Binding {
+		Channel:"localPty",
+
+		Event:"onProcessData",
+
+		Variant:"TerminalData",
+	},
+	Binding {
+		Channel:"localPty",
+
+		Event:"onProcessExit",
+
+		Variant:"TerminalExit",
+	},
+	Binding {
+		Channel:"localPty",
+
+		Event:"onProcessReady",
+
+		Variant:"TerminalCreate",
+	},
+	Binding {
+		Channel:"terminal",
+
+		Event:"onTerminalCreate",
+
+		Variant:"TerminalCreate",
+	},
+	Binding {
+		Channel:"terminal",
+
+		Event:"onTerminalData",
+
+		Variant:"TerminalData",
+	},
+	Binding {
+		Channel:"terminal",
+
+		Event:"onTerminalExit",
+
+		Variant:"TerminalExit",
+	},
+	Binding {
+		Channel:"workspaces",
+
+		Event:"onDidChangeWorkspaceFolders",
+
+		Variant:"WorkSpacesChanged",
+	},
+];
