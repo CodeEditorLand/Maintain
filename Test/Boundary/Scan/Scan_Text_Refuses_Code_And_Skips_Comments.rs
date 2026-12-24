@@ -1,0 +1,15 @@
+//! # Test::Boundary::Scan::Scan_Text_Refuses_Code_And_Skips_Comments: A forbidden token is a hit in code and ignored in a comment.
+
+use std::path::{Path, PathBuf};
+
+use LibraryMaintain::Boundary;
+
+/// A forbidden token is a hit in code and ignored in a comment.
+#[test]
+fn Fn() {
+	let Hits = Boundary::Scan::Scan_Text::Fn("// Keys.json\nlet Path = \"Keys.json\";\n");
+
+	assert_eq!(Hits.len(), 1);
+
+	assert_eq!(Hits[0].0, 2);
+}
