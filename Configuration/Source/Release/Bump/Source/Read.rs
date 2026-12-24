@@ -1,0 +1,22 @@
+//! # Release::Bump::Source::Read: Read one manifest as text.
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use toml_edit::{DocumentMut, Item, Table, Value, value};
+
+use crate::{
+	Release::Member::Struct,
+	Runtime::{
+		Error::{Enum, Result::Type},
+		Pool,
+	},
+};
+
+/// Read one manifest as text.
+pub(crate) fn Fn(At:&Path) -> Type<String> {
+	fs::read_to_string(At)
+		.map_err(|Cause| Enum::Manifest(format!("{}: {}", At.display(), Cause)))
+}
