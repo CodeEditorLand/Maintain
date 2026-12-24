@@ -1,0 +1,82 @@
+//! # Build::Contract::Error: every way a build fails
+//!
+//! ## Contract
+//!
+//! - `Enum`: closed `thiserror` enum of build failures: disk I/O, TOML edit and
+//!   parse, JSON and JSON5 parse, missing directory, failed command, absent
+//!   command, absent configuration file, existing backup, UTF-8 conversion,
+//!   plist parse, missing environment variable and unsupported target.
+//! - `MUST` each variant name the layer that failed and keep its source error
+//!   where one exists.
+//! - Converts each underlying library error once through `#[from]` (mechanism:
+//!   `thiserror` derive).
+//!
+//! ## Limits
+//!
+//! - Does not classify, retry or recover failures; the orchestration and guard
+//!   decide handling.
+//! - Does not carry the step that failed beyond the variant's payload.
+
+use std::{io, path::PathBuf};
+
+use thiserror::Error;
+
+/// Every way a build transaction can fail.
+#[derive(Error, Debug)]
+pub enum Enum {
+	/// An operating-system error.
+	#[error("IO: {0}")]
+	IO(#[from] io::Error),
+
+	/// A TOML document could not be edited.
+	#[error("TOML Editing: {0}")]
+	Edit(#[from] toml_edit::TomlError),
+
+	/// A TOML file could not be deserialised.
+	#[error("TOML Parsing: {0}")]
+	Parse(#[from] toml::de::Error),
+
+	/// A JSON file could not be parsed or written.
+	#[error("JSON: {0}")]
+	JSON(#[from] serde_json::Error),
+
+	/// A JSON5 file could not be parsed.
+	#[error("JSON5: {0}")]
+	JSONFive(#[from] json5::Error),
+
+	/// A required directory is absent.
+	#[error("Missing Directory: {0}")]
+	Missing(PathBuf),
+
+	/// The build command exited non-zero.
+	#[error("Command Failed: {0}")]
+	Shell(std::process::ExitStatus),
+
+	/// No build command was given.
+	#[error("No Command Provided")]
+	NoCommand,
+
+	/// Neither Tauri configuration file is present.
+	#[error("Tauri Configuration File Not Found")]
+	Config,
+
+	/// A backup file already occupies the guard's path.
+	#[error("Backup File Exists: {0}")]
+	Exists(PathBuf),
+
+	/// A byte sequence was not valid UTF-8.
+	#[error("UTF-8 Conversion: {0}")]
+	Utf(#[from] std::string::FromUtf8Error),
+
+	/// A plist could not be parsed or written.
+	#[error("Plist: {0}")]
+	Plist(#[from] plist::Error),
+
+	/// A required environment variable is absent.
+	#[error("Environment Variable Missing: {0}")]
+	Environment(String),
+
+	/// The target triple cannot be determined for this platform.
+	#[error("Unsupported Target: {0}")]
+	Target(String),
+}
