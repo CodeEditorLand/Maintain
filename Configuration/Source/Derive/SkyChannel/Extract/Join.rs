@@ -1,0 +1,56 @@
+//! # Derive::SkyChannel::Extract::Join: Fold the emitter and listener rows into one row per channel.
+//!
+//! ## Contract
+//!
+//! - `Fn`: fold the emitter and listener rows into one row per channel.
+//!
+//! ## Limits
+//!
+//! - One leaf of `Derive::SkyChannel::Extract`; the parent module owns the
+//!   shared contract.
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::Derive::SkyChannel::Project::{Channel, Emit, Listen};
+
+/// Fold the emitter and listener rows into one row per channel.
+pub fn Fn(
+	Emits:&[Emit::Struct],
+
+	Listens:&[Listen::Struct],
+) -> Vec<Channel::Struct> {
+	let mut Found:BBTreeMap<String, Channel::Struct> = BBTreeMap::new();
+
+	for Each in Emits {
+		let Row = Found.entry(Each.Name.clone()).or_insert_with(|| {
+			Channel::Struct {
+				EmittedFrom:Vec::new(),
+
+				ListenedFromSky:false,
+
+				Name:Each.Name.clone(),
+			}
+		});
+
+		if !Row.EmittedFrom.contains(&Each.File) {
+			Row.EmittedFrom.push(Each.File.clone());
+		}
+	}
+
+	for Each in Listens {
+		Found
+			.entry(Each.Name.clone())
+			.or_insert_with(|| {
+				Channel::Struct {
+					EmittedFrom:Vec::new(),
+
+					ListenedFromSky:false,
+
+					Name:Each.Name.clone(),
+				}
+			})
+			.ListenedFromSky = true;
+	}
+
+	Found.into_values().collect()
+}
