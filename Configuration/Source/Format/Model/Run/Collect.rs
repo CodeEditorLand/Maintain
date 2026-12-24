@@ -1,0 +1,34 @@
+//! # Format::Model::Run::Collect: The paths of one pass, in walk order.
+//!
+//! ## Contract
+//!
+//! - `Fn`: The paths of one pass, in walk order.
+//!
+//! ## Limits
+//!
+//! - One leaf of `Format::Model::Run`; the parent module owns the shared contract.
+
+use std::path::{Path, PathBuf};
+
+use crate::{
+	Format::{
+		Context::{Kind, Target, Tree},
+		Model::{Outcome, Report, Show},
+		Program::{Python, Rust, Shell, TypeScript},
+		Rule::{Blank, Keys, LineEnding, Markdown},
+	},
+	Runtime::{Error::Result::Type, Pool},
+};
+
+/// The paths of one pass, in walk order.
+pub fn Fn(Targets:&[Target::Struct], Pass:Kind::Enum) -> Vec<PathBuf> {
+	let mut Out:Vec<PathBuf> = Vec::new();
+
+	for Each in Targets {
+		if Each.Kind == Pass {
+			Out.push(Each.Path.clone());
+		}
+	}
+
+	Out
+}
