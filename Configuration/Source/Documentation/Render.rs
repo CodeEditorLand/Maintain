@@ -36,12 +36,12 @@
 //!   is removed before the build, so a renamed or deleted crate cannot leave a
 //!   page set behind that nothing regenerates.
 //!
-//! Implementation detail: `Build`, `Outcome`, `Split`, `Shown` and `Clean` are
+//! Implementation detail: `Build::Fn`, `Outcome::Struct`, `Split::Fn`, `Shown::Fn` and `Clean::Fn` are
 //! the five steps of that one pass.
 
 use std::{path::Path, sync::Arc};
 
-use ::Evidential::Word;
+use ::Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::{
 	Documentation::{Header, Scope, Tree},
@@ -53,15 +53,19 @@ use crate::{
 	},
 };
 
-/// How many trees one render builds at once.
-///
-/// Each `cargo doc` is a full dependency build in its own target directory and
-/// starts several compiler processes of its own, so the bound is the machine's
-/// cores divided by that fan-out rather than the core count itself.
-const Within:usize = 4;
+mod Within;
 
-/// The workspace tree, which is every other tree's union and so runs alone.
-const Aggregate:&str = "aggregate";
+mod Aggregate;
+
+mod Outcome;
+
+mod Split;
+
+mod Build;
+
+mod Shown;
+
+mod Clean;
 
 /// Build every covered tree, or print the plan.
 pub fn Fn(LandRoot:&Path, Targets:&[Scope::Struct], DryRun:bool) -> Type<()> {
@@ -87,23 +91,23 @@ pub fn Fn(LandRoot:&Path, Targets:&[Scope::Struct], DryRun:bool) -> Type<()> {
 		false => {},
 	}
 
-	let (Elements, Alone) = Split(Targets);
+	let (Elements, Alone) = crate::Documentation::Render::Split::Fn(Targets);
 
 	let Root = LandRoot.to_path_buf();
 
-	let mut Done = Pool::Within(
+	let mut Done = Pool::Blocking::Within::Fn(
 		Elements,
-		Arc::new(move |Target:&Scope::Struct| Build(&Root, Target)),
-		Within,
+		Arc::new(move |Target:&Scope::Struct| crate::Documentation::Render::Build::Fn(&Root, Target)),
+		crate::Documentation::Render::Within::Const,
 	)?;
 
 	match Alone {
 		Some(Target) => {
 			let Root = LandRoot.to_path_buf();
 
-			let mut Last = Pool::Within(
+			let mut Last = Pool::Blocking::Within::Fn(
 				vec![Target],
-				Arc::new(move |Target:&Scope::Struct| Build(&Root, Target)),
+				Arc::new(move |Target:&Scope::Struct| crate::Documentation::Render::Build::Fn(&Root, Target)),
 				1,
 			)?;
 
@@ -113,7 +117,7 @@ pub fn Fn(LandRoot:&Path, Targets:&[Scope::Struct], DryRun:bool) -> Type<()> {
 		None => {},
 	}
 
-	let (Rendered, Failed) = Shown(&Done);
+	let (Rendered, Failed) = crate::Documentation::Render::Shown::Fn(&Done);
 
 	let RenderedText = Rendered.to_string();
 
@@ -123,107 +127,6 @@ pub fn Fn(LandRoot:&Path, Targets:&[Scope::Struct], DryRun:bool) -> Type<()> {
 		Word::Done,
 		&[&RenderedText, "rendered", &FailedText, "failed"],
 	);
-
-	Ok(())
-}
-
-/// One tree's finished build: its name, its exit code and its own output.
-struct Outcome {
-	Name:String,
-
-	Code:i32,
-
-	Stdout:String,
-
-	Stderr:String,
-}
-
-/// The Element trees, and the workspace tree when the pass covers it.
-fn Split(
-	Targets:&[Scope::Struct],
-) -> (Vec<Scope::Struct>, Option<Scope::Struct>) {
-	let mut Elements:Vec<Scope::Struct> = Vec::new();
-
-	let mut Alone:Option<Scope::Struct> = None;
-
-	for Each in Targets {
-		match Each.Name.as_str() {
-			Aggregate => Alone = Some(Each.clone()),
-
-			_ => Elements.push(Each.clone()),
-		}
-	}
-
-	(Elements, Alone)
-}
-
-/// One tree: its output directory removed, then one build.
-fn Build(LandRoot:&Path, Target:&Scope::Struct) -> Type<Outcome> {
-	Clean(&Target.Directory)?;
-
-	let Args:[&str; 4] = ["doc", "--no-deps", "--target-dir", Tree::Path];
-
-	let Done = Run::Fn("cargo", &Args, &Target.Directory)?;
-
-	match Done.Code {
-		0 => Header::Fn(LandRoot, &Target.Directory)?,
-
-		_ => {},
-	}
-
-	Ok(Outcome {
-		Name:Target.Name.clone(),
-
-		Code:Done.Code,
-
-		Stdout:Done.Stdout,
-
-		Stderr:Done.Stderr,
-	})
-}
-
-/// Print one block per tree, in plan order, and count what each was.
-fn Shown(Done:&[Outcome]) -> (usize, usize) {
-	let mut Rendered = 0usize;
-
-	let mut Failed = 0usize;
-
-	for Each in Done {
-		for Line in Each.Stdout.lines().chain(Each.Stderr.lines()) {
-			println!("\t{}", Line);
-		}
-
-		match Each.Code {
-			0 => {
-				Report::Detail(Word::Write, &[&Each.Name, "rendered"]);
-
-				Rendered += 1;
-			},
-
-			Code => {
-				Report::Warn(
-					&Each.Name,
-					Word::Fail,
-					&format!("cargo doc exited {}", Code),
-				);
-
-				Failed += 1;
-			},
-		}
-	}
-
-	(Rendered, Failed)
-}
-
-/// Remove one tree's output directory, so the build starts from nothing.
-fn Clean(Directory:&Path) -> Type<()> {
-	let Doc = Directory.join(Tree::Path).join("doc");
-
-	match Doc.is_dir() {
-		true => std::fs::remove_dir_all(&Doc)?,
-
-		false => {},
-	}
 
 	Ok(())
 }

@@ -22,14 +22,13 @@
 //! - A recursive walk: this is one directory listing, and the aggregate is one
 //!   path.
 //!
-//! Implementation detail: `Covers` is used by `Fn` alone.
+//! Implementation detail: `Covers::Fn` is used by `Resolve::Fn` alone.
 
 use std::path::{Path, PathBuf};
 
-use crate::{
-	Documentation::Tree,
-	Runtime::Error::{Enum, Result::Type},
-};
+pub mod Resolve;
+
+mod Covers;
 
 /// One rustdoc tree a pass covers.
 #[derive(Debug, Clone)]
@@ -39,87 +38,4 @@ pub struct Struct {
 
 	/// The directory cargo runs in.
 	pub Directory:PathBuf,
-}
-
-/// Every tree a pass covers: the Elements in name order, then the aggregate.
-///
-/// `Only` restricts the set by name; an empty list means every tree, and a name
-/// that matches nothing is refused rather than silently dropped.
-pub fn Fn(LandRoot:&Path, Only:&[String]) -> Type<Vec<Struct>> {
-	let ElementRoot = LandRoot.join("Element");
-
-	let mut Names:Vec<String> = Vec::new();
-
-	for Entry in std::fs::read_dir(&ElementRoot)? {
-		let Entry = Entry?;
-
-		let Directory = Entry.path();
-
-		match Directory.is_dir() {
-			true => {},
-
-			false => continue,
-		}
-
-		match Entry.file_name().to_str() {
-			Some(Name) => Names.push(Name.to_string()),
-
-			None => {},
-		}
-	}
-
-	Names.sort();
-
-	let mut Targets:Vec<Struct> = Vec::new();
-
-	for Name in Names {
-		let Directory = ElementRoot.join(&Name);
-
-		match Covers(&Directory) {
-			true => Targets.push(Struct { Name, Directory }),
-
-			false => {},
-		}
-	}
-
-	match LandRoot.join(Tree::Path).is_dir() {
-		true => {
-			Targets.push(Struct {
-				Name:"aggregate".to_string(),
-
-				Directory:LandRoot.to_path_buf(),
-			})
-		},
-
-		false => {},
-	}
-
-	match Only.is_empty() {
-		true => Ok(Targets),
-
-		false => {
-			let mut Chosen:Vec<Struct> = Vec::new();
-
-			for Name in Only {
-				match Targets.iter().find(|Each| &Each.Name == Name) {
-					Some(Target) => Chosen.push(Target.clone()),
-
-					None => {
-						return Err(Enum::Refused(format!(
-							"documentation: no tree named {}",
-							Name
-						)));
-					},
-				}
-			}
-
-			Ok(Chosen)
-		},
-	}
-}
-
-/// Whether one directory carries both paths a render needs.
-fn Covers(Directory:&Path) -> bool {
-	Directory.join("Cargo.toml").is_file()
-		&& Directory.join(Tree::Path).is_dir()
 }

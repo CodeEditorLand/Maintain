@@ -24,30 +24,27 @@
 //!   one is a refusal rather than a silently empty header.
 //! - An unreadable file: a permissions or encoding failure is reported, not
 //!   answered with the compiled copy, so the two can never disagree in silence.
-//! - A second spelling: `Source` is the only path.
+//! - A second spelling: `Source::Const` is the only path.
 
 use std::path::Path;
 
-/// The policy file, relative to the Land root.
-const Source:&str =
-	"Element/Maintain/Configuration/Source/Documentation/_headers";
+mod Source;
 
-/// The policy compiled into the binary, used when the file is absent.
-const Embedded:&str = include_str!("_headers");
+mod Embedded;
 
 /// The policy in force: the file on disk, or the copy compiled in.
 pub fn Fn(LandRoot:&Path) -> Result<String, String> {
-	let File = LandRoot.join(Source);
+	let File = LandRoot.join(crate::Documentation::Policy::Source::Const);
 
 	match std::fs::read_to_string(&File) {
-		Ok(Text) if Text.trim().is_empty() => Err(format!("{}: empty", Source)),
+		Ok(Text) if Text.trim().is_empty() => Err(format!("{}: empty", crate::Documentation::Policy::Source::Const)),
 
 		Ok(Text) => Ok(Text),
 
 		Err(Cause) if Cause.kind() == std::io::ErrorKind::NotFound => {
-			Ok(Embedded.to_string())
+			Ok(crate::Documentation::Policy::Embedded::Const.to_string())
 		},
 
-		Err(Cause) => Err(format!("{}: {}", Source, Cause)),
+		Err(Cause) => Err(format!("{}: {}", crate::Documentation::Policy::Source::Const, Cause)),
 	}
 }

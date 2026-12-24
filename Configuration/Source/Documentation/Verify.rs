@@ -29,11 +29,11 @@
 //!   policy, fails the run, so the verb is a gate rather than a report nobody
 //!   reads.
 //!
-//! Implementation detail: `Check` is used by `Fn` alone.
+//! Implementation detail: `Check::Fn` is used by `Fn` alone.
 
 use std::path::Path;
 
-use ::Evidential::Word;
+use ::Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::{
 	Documentation::{Policy, Scope, Tree},
@@ -42,6 +42,8 @@ use crate::{
 		Report,
 	},
 };
+
+mod Check;
 
 /// Report, per tree, whether it was built by the active rustdoc.
 pub fn Fn(LandRoot:&Path, Targets:&[Scope::Struct]) -> Type<()> {
@@ -78,8 +80,8 @@ pub fn Fn(LandRoot:&Path, Targets:&[Scope::Struct]) -> Type<()> {
 	// Every tree is one file read and one comparison, and no tree depends on
 	// another, so the checks run on the pool and are reported in plan order.
 	let Checked =
-		crate::Runtime::Pool::Fn(Targets, |Target:&Scope::Struct| {
-			Ok::<Result<(), String>, crate::Runtime::Error::Enum>(Check(
+		crate::Runtime::Pool::Ordered::Fn::Fn(Targets, |Target:&Scope::Struct| {
+			Ok::<Result<(), String>, crate::Runtime::Error::Enum>(crate::Documentation::Verify::Check::Fn(
 				Target, &Active, &Wanted,
 			))
 		})?;
@@ -115,36 +117,5 @@ pub fn Fn(LandRoot:&Path, Targets:&[Scope::Struct]) -> Type<()> {
 				Count
 			)))
 		},
-	}
-}
-
-/// One tree: current renderer, and the policy in force.
-fn Check(
-	Target:&Scope::Struct,
-	Active:&str,
-	Wanted:&str,
-) -> Result<(), String> {
-	let Doc = Target.Directory.join(Tree::Path).join("doc");
-
-	let Index = Doc.join("index.html");
-
-	let Page = match std::fs::read_to_string(&Index) {
-		Ok(Page) => Page,
-
-		Err(Cause) => return Err(format!("index.html: {}", Cause)),
-	};
-
-	match Page.contains(Active) {
-		true => {},
-
-		false => return Err("built by another rustdoc".to_string()),
-	}
-
-	match std::fs::read_to_string(Doc.join("_headers")) {
-		Ok(Written) if Written == Wanted => Ok(()),
-
-		Ok(_) => Err("_headers: not the current policy".to_string()),
-
-		Err(Cause) => Err(format!("_headers: {}", Cause)),
 	}
 }

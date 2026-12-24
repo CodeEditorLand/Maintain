@@ -33,7 +33,7 @@ pub fn Fn(
 	Only:&[String],
 	DryRun:bool,
 ) -> Type<()> {
-	let Targets = Scope::Fn(LandRoot, Only)?;
+	let Targets = Scope::Resolve::Fn(LandRoot, Only)?;
 
 	match Operation {
 		Verb::Enum::Render => Render::Fn(LandRoot, &Targets, DryRun),
