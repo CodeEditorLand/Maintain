@@ -22,11 +22,12 @@ use syn::{
 
 /// One parsed wire pair of the `DefineTargets!` macro.
 pub(crate) struct Struct {
-	Variant:syn::Ident,
+	pub(crate) Variant:syn::Ident,
 
 	Arrow:syn::Token![=>],
 
-	Wire:LitStr,
+	pub(crate) Wire:LitStr,
 }
 
+#[path = "Wire_Pair/ImplParse.rs"]
 pub mod ImplParse;

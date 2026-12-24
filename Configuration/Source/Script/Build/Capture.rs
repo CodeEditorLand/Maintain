@@ -66,7 +66,7 @@ pub fn Fn(
 		_ => return Err(Enum::Refused("capture needs --event".to_string())),
 	};
 
-	let Environment = Product::Environment::Fn(LandRoot)?;
+	let Environment = Product::Environment::Fn::Fn(LandRoot)?;
 
 	if !crate::Script::Build::Capture::Support::Allowed::Fn(&Environment) {
 		println!("capture\tskipped\tCapture is off");

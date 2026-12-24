@@ -12,6 +12,7 @@
 //! - Does not validate that `Methods` is a JSON object; the consumer's hydrator
 //!   owns that.
 
+#[path = "Project/Row.rs"]
 pub mod Row;
 
 /// The record schema these values are written against.

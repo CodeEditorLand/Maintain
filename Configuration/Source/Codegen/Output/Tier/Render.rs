@@ -15,7 +15,11 @@
 //! - Does not check `Element`; the parameter is currently unused.
 //! - Does not write or compare the mirror; `Fn::Fn` owns that decision.
 
-use Syntactic::TypeScript::Model::{Kind, Module, Patch, Section, Value};
+use Syntactic::TypeScript::Model::{
+	Declare::{Kind::Enum as Kind, Patch::Struct as Patch},
+	Module::{Section::Enum as Section, Struct as Module},
+	Value::Enum as Value,
+};
 
 use crate::Runtime::Error::{Enum, Result::Type};
 

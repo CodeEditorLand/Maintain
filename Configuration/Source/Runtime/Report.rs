@@ -33,6 +33,12 @@
 //!
 //! Schema index: `Report` declares the record vocabulary leaves and `Phase`.
 
+pub use Detail::Fn as Detail;
+
+pub use Line::Fn as Line;
+
+pub use Warn::Fn as Warn;
+
 pub mod Capture;
 
 pub mod Detail;

@@ -19,17 +19,17 @@ use crate::Runtime::{
 /// written.
 pub(crate) struct Struct {
 	/// The `.gitmodules` path.
-	File:PathBuf,
+	pub(crate) File:PathBuf,
 
 	/// Paths of sections added by `Reconcile`.
-	Found:Vec<String>,
+	pub(crate) Found:Vec<String>,
 
 	/// Warnings produced by `Reconcile`.
-	Warnings:Vec<String>,
+	pub(crate) Warnings:Vec<String>,
 
 	/// The canonical rendering.
-	Rendered:String,
+	pub(crate) Rendered:String,
 
 	/// The file's original content.
-	Held:String,
+	pub(crate) Held:String,
 }

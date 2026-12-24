@@ -21,10 +21,13 @@
 //!
 //! Schema index: this file declares its children and owns `Type`.
 
+#[path = "Clock/ImplCanonicalSealed.rs"]
 pub mod ImplCanonicalSealed;
 
+#[path = "Clock/ImplCanonicalValue.rs"]
 pub mod ImplCanonicalValue;
 
+#[path = "Clock/Schema.rs"]
 pub mod Schema;
 
 use serde::{Deserialize, Serialize};

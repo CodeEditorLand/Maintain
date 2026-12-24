@@ -26,7 +26,7 @@ use crate::{
 pub(crate) fn Fn(
 	WatchDirs:&[String],
 
-	_Callback:impl crate::Run::Lifecycle::Process::Orchestrate::Fn() + Send + 'static,
+	_Callback:impl Fn() + Send + 'static,
 ) -> Type<()> {
 	Report::Detail(
 		Word::Note,

@@ -65,7 +65,9 @@ pub fn Check(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 
 	crate::Fixture::Environment::Verify::No_Test_Fixtures::Fn(StorePath)?;
 
-	for (Name, Kind, Passed) in Poison_Table(StorePath, SourceRoot) {
+	for (Name, Kind, Passed) in
+		crate::Fixture::Environment::Poison::Table::Poison_Table::Fn(StorePath, SourceRoot)
+	{
 		if !Passed {
 			return Err(format!(
 				"{Kind} poison `{Name}` did not meet its expected outcome"

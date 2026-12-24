@@ -15,6 +15,8 @@
 //!
 //! Schema index: `Diff` declares its child modules.
 
+#[path = "Diff/Extract.rs"]
 pub mod Extract;
 
+#[path = "Diff/Project.rs"]
 pub mod Project;

@@ -127,10 +127,14 @@
 //! `Resolve_Expression` reads; `Helpers`, `HelperMacroTokens`, `Resolve`,
 //! `Module_Key` and `Common_Suffix` read and resolve live helper callers.
 
+#[path = "Extract/Emit.rs"]
 pub mod Emit;
 
+#[path = "Extract/Helper.rs"]
 pub mod Helper;
 
+#[path = "Extract/Join.rs"]
 pub mod Join;
 
+#[path = "Extract/Listen.rs"]
 pub mod Listen;

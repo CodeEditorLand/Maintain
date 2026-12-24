@@ -43,10 +43,14 @@
 //! `Inferred`, `ContainsThis` and `Fingerprint` helpers serve only those
 //! entries, and splitting them would duplicate the type rules.
 
+#[path = "Extract/Contract.rs"]
 pub mod Contract;
 
+#[path = "Extract/Import.rs"]
 pub mod Import;
 
+#[path = "Extract/Projection.rs"]
 pub mod Projection;
 
+#[path = "Extract/Type.rs"]
 pub mod Type;

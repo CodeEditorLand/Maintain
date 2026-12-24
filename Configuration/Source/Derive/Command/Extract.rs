@@ -26,14 +26,20 @@
 //! Implementation detail: `Extractor`, `Ident`, `Text`, `Value` and
 //! `Property` are used by `Fn` alone.
 
+#[path = "Extract/Extractor.rs"]
 pub mod Extractor;
 
+#[path = "Extract/Fn.rs"]
 pub mod Fn;
 
+#[path = "Extract/Ident.rs"]
 pub mod Ident;
 
+#[path = "Extract/Property.rs"]
 pub mod Property;
 
+#[path = "Extract/Text.rs"]
 pub mod Text;
 
+#[path = "Extract/Value.rs"]
 pub mod Value;

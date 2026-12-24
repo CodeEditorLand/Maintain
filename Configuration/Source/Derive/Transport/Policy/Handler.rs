@@ -15,10 +15,14 @@
 //! Because: every handler module spelling is authored once and shared by the
 //! derivation.
 
+#[path = "Handler/ReverseModule.rs"]
 pub mod ReverseModule;
 
+#[path = "Handler/SkyEventModule.rs"]
 pub mod SkyEventModule;
 
+#[path = "Handler/Unhandled.rs"]
 pub mod Unhandled;
 
+#[path = "Handler/WaterModule.rs"]
 pub mod WaterModule;

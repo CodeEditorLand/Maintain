@@ -47,7 +47,7 @@ pub fn Fn(
 			match !crate::Build::Driver::Export::Store::Absent::Fn(Store) {
 				true => {
 					let One = super::Retry::Fn(|| {
-						crate::Knowledge::Ask::One::Fn(Store, "Rest", "Tree")
+						crate::Knowledge::Ask::One::One(Store, "Rest", "Tree")
 							.map_err(|Cause| Cause.to_string())
 					})?;
 

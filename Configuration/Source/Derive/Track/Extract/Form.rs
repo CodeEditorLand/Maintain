@@ -19,16 +19,23 @@
 //! Because: the claimed predicate forms and the implemented operation arms are
 //! two projections of the same structural read.
 
+#[path = "Form/Arms.rs"]
 pub mod Arms;
 
+#[path = "Form/ExprForms.rs"]
 pub mod ExprForms;
 
+#[path = "Form/Forms.rs"]
 pub mod Forms;
 
+#[path = "Form/IsMethod.rs"]
 pub mod IsMethod;
 
+#[path = "Form/Literal.rs"]
 pub mod Literal;
 
+#[path = "Form/Patterns.rs"]
 pub mod Patterns;
 
+#[path = "Form/Text.rs"]
 pub mod Text;

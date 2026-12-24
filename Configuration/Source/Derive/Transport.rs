@@ -81,12 +81,17 @@
 //! `Gate::Check::Surface::Codegen_Check::Fn` and the Maintain coverage tests
 //! compare the same rows.
 
+#[path = "Transport/Extract.rs"]
 pub mod Extract;
 
+#[path = "Transport/Fn.rs"]
 pub mod Fn;
 
+#[path = "Transport/Path.rs"]
 pub mod Path;
 
+#[path = "Transport/Policy.rs"]
 pub mod Policy;
 
+#[path = "Transport/Project.rs"]
 pub mod Project;

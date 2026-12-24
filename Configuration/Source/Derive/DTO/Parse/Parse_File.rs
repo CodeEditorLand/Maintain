@@ -27,7 +27,7 @@ use syn::{
 
 use crate::Derive::DTO::Manifest::Family::Struct as Family;
 
-use crate::Derive::DTO::Model::Item_Kind;
+use crate::Derive::DTO::Model::Item_Kind::Enum as Item_Kind;
 
 use crate::Derive::DTO::Parse::Parse_Serde::Fn as Parse_Serde;
 

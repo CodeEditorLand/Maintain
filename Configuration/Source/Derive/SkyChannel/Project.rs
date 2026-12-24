@@ -12,10 +12,13 @@
 //! - Does not decide whether a channel is healthy; a missing listener is a
 //!   warning the consumer prints.
 
+#[path = "Project/Channel.rs"]
 pub mod Channel;
 
+#[path = "Project/Emit.rs"]
 pub mod Emit;
 
+#[path = "Project/Listen.rs"]
 pub mod Listen;
 
 /// The record schema these values are written against.

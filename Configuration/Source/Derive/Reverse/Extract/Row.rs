@@ -20,14 +20,20 @@
 //! Because: the authored file groups rows under one reason, and the reader
 //! flattens those groups while preserving each row's reason.
 
+#[path = "Row/BindingGroup.rs"]
 pub mod BindingGroup;
 
+#[path = "Row/BindingRow.rs"]
 pub mod BindingRow;
 
+#[path = "Row/KeyGroup.rs"]
 pub mod KeyGroup;
 
+#[path = "Row/KindGroup.rs"]
 pub mod KindGroup;
 
+#[path = "Row/KindRow.rs"]
 pub mod KindRow;
 
+#[path = "Row/LegacyGroup.rs"]
 pub mod LegacyGroup;

@@ -50,7 +50,7 @@ pub fn Declare(
 
 		Kind:Kind.to_string(),
 
-		Schema:Store::Workflow::Claim::SCHEMA.to_string(),
+		Schema:Store::Workflow::Claim::SCHEMA::Const.to_string(),
 
 		Variant:Variant.to_string(),
 	};

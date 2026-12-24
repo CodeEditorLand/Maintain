@@ -18,10 +18,13 @@
 //!
 //! Schema index: `Project` declares the record's parts.
 
+#[path = "Project/Domain.rs"]
 pub mod Domain;
 
+#[path = "Project/Predicate.rs"]
 pub mod Predicate;
 
+#[path = "Project/Selection.rs"]
 pub mod Selection;
 
 /// The record schema these values are written against.

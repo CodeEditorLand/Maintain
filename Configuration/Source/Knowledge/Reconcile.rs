@@ -32,14 +32,20 @@
 //!
 //! Schema index: `Reconcile` declares its six leaves.
 
+#[path = "Reconcile/Field.rs"]
 pub mod Field;
 
+#[path = "Reconcile/Fn.rs"]
 pub mod Fn;
 
+#[path = "Reconcile/Generation.rs"]
 pub mod Generation;
 
+#[path = "Reconcile/Projection.rs"]
 pub mod Projection;
 
+#[path = "Reconcile/Verdict.rs"]
 pub mod Verdict;
 
+#[path = "Reconcile/Verify.rs"]
 pub mod Verify;

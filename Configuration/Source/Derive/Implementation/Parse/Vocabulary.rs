@@ -13,7 +13,6 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use crate::Derive::Implementation::Derive::Fn::Fn;
 
 /// Read `pub const <Name>: &str = "<value>"` rows into a name -> value map.
 pub(crate) fn Fn(Text:&str) -> BTreeMap<String, String> {

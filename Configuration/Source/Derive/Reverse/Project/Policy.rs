@@ -23,8 +23,11 @@
 //! audit, while the derived facts are rendered back into its generated
 //! `RouteFacts` section.
 
+#[path = "Policy/Binding.rs"]
 pub mod Binding;
 
+#[path = "Policy/Kind.rs"]
 pub mod Kind;
 
+#[path = "Policy/Struct.rs"]
 pub mod Struct;

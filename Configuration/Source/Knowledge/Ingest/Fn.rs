@@ -5,7 +5,7 @@ use std::path::Path;
 use redb::TableDefinition;
 use Tabular::Storage::Table::{
 	Contract::Service::Service::Const as Service,
-	Foundation::Identity::Metadata::Const as Metadata,
+	Foundation::Identity::Metadata::Const as MetadataTable,
 };
 
 use crate::{
@@ -108,13 +108,13 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 	}
 
 	Borrowed.push((
-		Metadata,
+		MetadataTable,
 		MetadataKey.as_str(),
 		MetadataBytes.as_slice(),
 	));
 
 	// Replace, not append: a service that left the fact must leave the store.
-	M!(Database.Replace(&[Service, Metadata], &Borrowed) |> Text)?;
+	M!(Database.Replace(&[Service, MetadataTable], &Borrowed) |> Text)?;
 
 	Ok(Records.len())
 }

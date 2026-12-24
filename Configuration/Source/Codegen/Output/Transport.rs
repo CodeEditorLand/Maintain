@@ -10,7 +10,7 @@
 //!   `Common::Transport::Manifest::Entry` types, and `Catalog()`.
 //! - `TypeScript::RenderTs::Fn(Model) -> Type<String>`: compose the TypeScript
 //!   manifest `Element/Wind/Source/Transport/Generated/Manifest.ts` as typed
-//!   `Syntactic::TypeScript::Model::Value` objects/arrays and patch the
+//!   `Syntactic::TypeScript::Model::Value::Enum` objects/arrays and patch the
 //!   authored `Transport.ts` skeleton's `ENTRY_COUNT`, `CHANNEL_COUNT`,
 //!   `CLASSIFIED_COUNT`, `ENTRIES`, `CHANNELS` and `CLASSIFIED` declarations
 //!   through `Syntactic::TypeScript::Machine::Entry::Run::Fn` (OXC AST build,

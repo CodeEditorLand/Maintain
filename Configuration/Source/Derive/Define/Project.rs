@@ -11,6 +11,8 @@
 //! - Does not read or parse the table; `Extract` owns the parse.
 //! - Does not interpret `Kind`; the closed union lives in the consumer mirror.
 
+#[path = "Project/Row.rs"]
 pub mod Row;
 
+#[path = "Project/Schema.rs"]
 pub mod Schema;

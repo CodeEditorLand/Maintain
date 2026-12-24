@@ -8,7 +8,7 @@
 use crate::Derive::Transport::Project;
 
 /// Render one classified row as a Rust const element line.
-pub fn Fn(Row:&Project::Classified) -> String {
+pub fn Fn(Row:&Project::Classified::Struct) -> String {
 	format!(
 		"\tClassified {{ Source:{}, ID:{}, Reason:{} }},",
 		super::Quote::Fn(&Row.Source),

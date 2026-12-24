@@ -37,7 +37,8 @@ pub(crate) fn Fn(
 	};
 
 	Status::Struct {
-		Install:Preset(Installers).to_string(),
+		Install:crate::Update::Inventory::Tool::Install::Preset::Fn(Installers)
+			.to_string(),
 
 		Name:Name.to_string(),
 

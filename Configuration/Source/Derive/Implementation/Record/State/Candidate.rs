@@ -34,7 +34,7 @@ pub struct Struct {
 	pub DerivedFrom:Vec<String>,
 
 	/// The derivation mechanism.
-	pub Struct:String,
+	pub Candidate:String,
 
 	/// The owning agent or Element.
 	pub Owner:String,

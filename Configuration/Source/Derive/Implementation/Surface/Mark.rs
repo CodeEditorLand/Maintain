@@ -17,7 +17,6 @@ use crate::Derive::Implementation::Record::State::Row::Struct as Row;
 
 use crate::Derive::Implementation::Record::State::Flight::Struct as Flight;
 
-use crate::Derive::Implementation::Derive::Fn::Fn;
 
 /// Mark every row whose path or manual-tile evidence is inside an active
 /// change scope.

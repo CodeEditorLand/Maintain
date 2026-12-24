@@ -15,6 +15,8 @@
 //!
 //! Schema index: `Channel` declares the extraction and its record.
 
+#[path = "Channel/Extract.rs"]
 pub mod Extract;
 
+#[path = "Channel/Project.rs"]
 pub mod Project;

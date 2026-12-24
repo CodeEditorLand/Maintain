@@ -17,7 +17,7 @@
 //! - Does not read the default from `Run::Values::Fallback::Port::DefaultLiveReloadPort`; the
 //!   literal `3001` is repeated here.
 
-use crate::Run::Setup::Profile::{
+use crate::Run::Setup::Profile::Model::{
 	Config::Struct as RunProfileConfig,
 	Entry::Struct as Profile,
 };

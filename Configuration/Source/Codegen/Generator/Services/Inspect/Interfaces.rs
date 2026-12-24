@@ -12,11 +12,11 @@
 //!
 //! - Returns an empty list when the text does not parse.
 
-use Syntactic::TypeScript::Model::Kind;
+use Syntactic::TypeScript::Model::Declare::Kind::Enum as Kind;
 
 /// The interface names declared in a `Services.d.ts` text.
 pub fn Fn(Text:&str) -> Vec<String> {
-	match Syntactic::TypeScript::Machine::Read(Text) {
+	match Syntactic::TypeScript::Machine::Entry::Read::Fn(Text) {
 		Ok(Machine) => {
 			Machine
 				.Model

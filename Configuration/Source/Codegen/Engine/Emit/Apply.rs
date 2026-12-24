@@ -30,7 +30,7 @@ pub fn Fn(
 	DryRun:bool,
 
 	Store:Option<&Path>,
-) -> Type<Effect::Apply::Outcome> {
+) -> Type<Effect::Apply::Outcome::Struct> {
 	Effect::Apply::Fn(
 		Effect,
 		DryRun,

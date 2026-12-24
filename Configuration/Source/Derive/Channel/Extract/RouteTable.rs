@@ -27,14 +27,20 @@
 //! Cohesive mechanism: `Fn`, `Const`, `Aliases`, `Predicates`, `Tiers` and
 //! `Swallows` are one extraction pass over the `Route` module.
 
+#[path = "RouteTable/Aliases.rs"]
 pub mod Aliases;
 
+#[path = "RouteTable/Const.rs"]
 pub mod Const;
 
+#[path = "RouteTable/Fn.rs"]
 pub mod Fn;
 
+#[path = "RouteTable/Predicates.rs"]
 pub mod Predicates;
 
+#[path = "RouteTable/Swallows.rs"]
 pub mod Swallows;
 
+#[path = "RouteTable/Tiers.rs"]
 pub mod Tiers;

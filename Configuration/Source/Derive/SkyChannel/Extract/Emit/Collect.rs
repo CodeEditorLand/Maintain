@@ -17,6 +17,8 @@
 //! Because: the const and tuple bindings feed the same expression resolver as
 //! the call arguments.
 
+#[path = "Collect/Collect_Consts.rs"]
 pub mod Collect_Consts;
 
+#[path = "Collect/Collect_Tuples.rs"]
 pub mod Collect_Tuples;

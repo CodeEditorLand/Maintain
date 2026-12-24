@@ -12,15 +12,17 @@ use std::path::Path;
 
 /// Every `.sh` must start with the sh shebang.
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
+	let Shebang = crate::Gate::Shell::Shebang::Const;
+
 	let mut Offending = Vec::new();
 
-	for Script in Scripts(LandRoot) {
+	for Script in crate::Gate::Shell::Scripts::Fn(LandRoot) {
 		let Text = std::fs::read_to_string(&Script)
 			.map_err(|Cause| format!("{}: {Cause}", Script.display()))?;
 
 		let First = Text.lines().next().unwrap_or("");
 
-		if First != crate::Gate::Shell::Shebang::Const {
+		if First != Shebang {
 			Offending.push(format!("{}: `{First}`", Script.display()));
 		}
 	}

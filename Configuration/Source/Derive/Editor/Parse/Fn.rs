@@ -29,9 +29,9 @@ pub fn Fn<Out, Visitor:Visit<Out>>(
 	let Allocator = Allocator::default();
 
 	let Return:ParserReturn =
-		Syntactic::TypeScript::Parse::File(&Allocator, Text, FilePath);
+		Syntactic::TypeScript::Parse::File::Fn(&Allocator, Text, FilePath);
 
-	let Errors:Vec<String> = Syntactic::TypeScript::Parse::Diagnostics(&Return);
+	let Errors:Vec<String> = Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
 
 	match Errors.is_empty() {
 		true => {},

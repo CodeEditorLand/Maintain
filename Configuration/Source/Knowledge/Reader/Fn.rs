@@ -61,14 +61,15 @@ pub fn Fn(
 			)));
 		}));
 
-	match Metadata.Schema == Schema {
+	match Metadata.Schema == Schema::Const {
 		true => {},
 
 		false => {
 			return Err(Enum::Knowledge(format!(
-				"{}: schema `{}` is not `{Schema}`",
+				"{}: schema `{}` is not `{}`",
 				Path.display(),
-				Metadata.Schema
+				Metadata.Schema,
+				Schema::Const
 			)));
 		},
 	}

@@ -17,8 +17,11 @@
 //!
 //! Schema index: `IPC` declares the extraction and its record.
 
+#[path = "IPC/Extract.rs"]
 pub mod Extract;
 
+#[path = "IPC/Identity.rs"]
 pub mod Identity;
 
+#[path = "IPC/Project.rs"]
 pub mod Project;

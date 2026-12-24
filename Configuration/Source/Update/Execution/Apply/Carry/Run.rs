@@ -5,7 +5,7 @@ use std::path::Path;
 use crate::{
 	Manifest::{Cargo, Kind, NPM},
 	Runtime::{Command::Output, Error::Result::Type},
-	Update::Planning::Plan::{Action, Outcome, Struct},
+	Update::Planning::Plan::{Model::Action, Run::Outcome, Struct},
 };
 
 /// Run one command and record what it did, or that it stopped the run.

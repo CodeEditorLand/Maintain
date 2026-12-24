@@ -38,8 +38,11 @@
 //! Cohesive mechanism: `Fn` and the private `Collector` visitor are one
 //! selection pass over the parsed file.
 
+#[path = "Extract/Contract.rs"]
 pub mod Contract;
 
+#[path = "Extract/Read.rs"]
 pub mod Read;
 
+#[path = "Extract/Record.rs"]
 pub mod Record;

@@ -62,4 +62,5 @@ pub fn Fn(Domains:&[Domain::Struct]) -> Vec<Selection::Struct> {
 	Selections
 }
 
+#[path = "Compare/Accepts.rs"]
 pub mod Accepts;

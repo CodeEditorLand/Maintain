@@ -11,6 +11,7 @@
 use std::collections::BTreeSet;
 
 /// Collect every string literal of one expression.
-pub(crate) struct Struct(BTreeSet<String>);
+pub(crate) struct Struct(pub(crate) BTreeSet<String>);
 
+#[path = "Literals/ImplVisit.rs"]
 pub mod ImplVisit;

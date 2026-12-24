@@ -19,6 +19,8 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+#[path = "Duplicate/Fn.rs"]
 pub mod Fn;
 
+#[path = "Duplicate/Group.rs"]
 pub mod Group;

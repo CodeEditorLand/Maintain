@@ -17,8 +17,10 @@
 //!
 //! Schema index: `Discard` declares the extraction and its record.
 
+#[path = "Discard/Extract.rs"]
 pub mod Extract;
 
+#[path = "Discard/Project.rs"]
 pub mod Project;
 
 /// The record schema these values are written against.

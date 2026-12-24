@@ -7,7 +7,7 @@ pub(crate) fn Fn(Environment:&mut HashMap<String, String>) {
 	for Variable in super::ShellVariables::Const
 		.iter()
 		.copied()
-		.chain(Common::Environment::Keys::Build.iter().copied())
+		.chain(Common::Environment::Keys::Build::Const.iter().copied())
 		.chain(super::super::Workbench::Names::Const.iter().copied())
 	{
 		match std::env::var(Variable) {

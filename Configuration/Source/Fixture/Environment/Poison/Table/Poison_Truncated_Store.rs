@@ -20,7 +20,7 @@ use crate::Fixture::Environment::Scratch::With_Scratch;
 /// A truncated store is detected when the environment cannot read it.
 pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 	With_Scratch::Fn(StorePath, "truncated-store", |Scratch| {
-		let Before = Fixture(StorePath);
+		let Before = Fixture::Fn(StorePath);
 
 		let Length = std::fs::metadata(Scratch)
 			.map_err(|Each| format!("store metadata: {Each}"))?
@@ -36,9 +36,9 @@ pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 		// Detection is either a failed baseline check or a fixture text that
 		// differs from the unpoisoned store: a truncated store may still open
 		// with its surviving rows intact, and that is still a detected change.
-		let Failed = Baseline(Scratch, SourceRoot).is_err();
+		let Failed = Baseline::Fn(Scratch, SourceRoot).is_err();
 
-		if !Failed && !(Fixture(Scratch) != Before) {
+		if !Failed && !(Fixture::Fn(Scratch) != Before) {
 			return Err(String::from(
 				"a truncated store was not detected by the environment",
 			));

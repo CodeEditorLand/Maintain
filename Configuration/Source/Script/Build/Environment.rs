@@ -46,7 +46,7 @@ pub mod Render;
 /// `Enum::Manifest` when the `define` blob or the product merge cannot be
 /// serialised or written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
-	let Environment = Product::Environment::Fn(LandRoot)?;
+	let Environment = Product::Environment::Fn::Fn(LandRoot)?;
 
 	println!("environment\tproduction\t{}", Product::Production::Fn());
 
@@ -63,7 +63,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 	println!("environment\tCocoonTierDefine\t{}", crate::Script::Build::Environment::Render::Define::Fn(&Environment)?);
 
-	Product::Merge::Fn(LandRoot, DryRun)?;
+	Product::Merge::Fn::Fn(LandRoot, DryRun)?;
 
 	Ok(())
 }

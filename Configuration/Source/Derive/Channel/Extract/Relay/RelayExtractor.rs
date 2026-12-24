@@ -17,4 +17,5 @@ pub(crate) struct Struct<'a> {
 	pub(crate) Events:&'a [Event::Struct],
 }
 
+#[path = "RelayExtractor/ImplVisit.rs"]
 pub mod ImplVisit;

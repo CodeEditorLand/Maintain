@@ -26,7 +26,7 @@ pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 
 		Write_Channel_Rows::Fn(Scratch, &Rows)?;
 
-		match Baseline(Scratch, SourceRoot) {
+		match Baseline::Fn(Scratch, SourceRoot) {
 			Ok(()) => {
 				Err(String::from(
 					"a missing module was not detected by provenance",

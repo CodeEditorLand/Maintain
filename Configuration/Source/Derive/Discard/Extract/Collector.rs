@@ -13,10 +13,11 @@ use crate::Derive::Discard::Project::Record;
 /// The one selection pass over the parsed file.
 pub(crate) struct Struct {
 	/// The repository-relative file the call sites were read from.
-	File:String,
+	pub(crate) File:String,
 
 	/// The acknowledgements found, in source order.
-	Found:Vec<crate::Derive::Discard::Project::Record::Struct>,
+	pub(crate) Found:Vec<crate::Derive::Discard::Project::Record::Struct>,
 }
 
+#[path = "Collector/ImplVisit.rs"]
 pub mod ImplVisit;

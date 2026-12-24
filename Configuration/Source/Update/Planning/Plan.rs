@@ -23,6 +23,8 @@
 
 use crate::Policy::Mode;
 
+use crate::Update::Planning::Plan::Model::{Action, Note, Refusal};
+
 pub mod Model;
 
 pub mod Run;

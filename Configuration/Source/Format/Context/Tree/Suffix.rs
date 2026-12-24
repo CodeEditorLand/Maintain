@@ -15,3 +15,8 @@
 /// are generated output. `tauri-codegen-assets` is a whole directory name,
 /// so it is listed as a one-segment suffix.
 pub const Const:[&[&str]; 4] = [
+	&["Documentation", "Rust", "doc"],
+	&["Documentation", "Rust", "debug"],
+	&["Documentation", "Rust", "release"],
+	&["tauri-codegen-assets"],
+];

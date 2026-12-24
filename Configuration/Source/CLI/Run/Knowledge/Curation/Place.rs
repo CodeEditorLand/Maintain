@@ -19,7 +19,7 @@ pub fn Fn(Store:Option<String>) -> Type<()> {
 		LandRoot.join("Target").join("Knowledge.redb").display().to_string()
 	});
 
-	let Count = crate::Knowledge::Placement::Fn(std::path::Path::new(&Store))
+	let Count = crate::Knowledge::Placement::Fn::Fn(std::path::Path::new(&Store))
 		.map_err(crate::Runtime::Error::Enum::Knowledge)?;
 
 	println!("placements	{Count} applied");

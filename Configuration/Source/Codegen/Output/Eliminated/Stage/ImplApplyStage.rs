@@ -14,7 +14,7 @@
 
 use std::path::Path;
 
-impl Store::Build::Generation::Effect::Apply::Stage for super::Contract::Struct {
+impl Store::Build::Generation::Effect::Apply::Stage::Trait for super::Contract::Struct {
 	fn Write(
 		&self,
 

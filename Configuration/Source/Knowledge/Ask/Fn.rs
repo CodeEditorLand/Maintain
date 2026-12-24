@@ -43,7 +43,7 @@ pub fn Fn(
 	);
 
 	let mut Out:Vec<Record::Artefact::Type> =
-		Store::Inventory::Query::Artefact::All(&Database, Input)
+		Store::Inventory::Query::Artefact::All::Fn(&Database, Input)
 			.iter()
 			.map(Row::Fn)
 			.collect();

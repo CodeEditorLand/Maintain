@@ -19,8 +19,11 @@
 //!
 //! Schema index: `Runtime` declares its child modules.
 
+#[path = "Runtime/Extract.rs"]
 pub mod Extract;
 
+#[path = "Runtime/Project.rs"]
 pub mod Project;
 
+#[path = "Runtime/Resolve.rs"]
 pub mod Resolve;

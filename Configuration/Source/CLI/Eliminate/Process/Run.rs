@@ -27,7 +27,7 @@
 
 use std::path::Path;
 
-use Evidential::Record::Word::Enum::Enum;
+use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::Runtime::Report;
 

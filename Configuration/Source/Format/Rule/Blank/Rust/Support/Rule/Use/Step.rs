@@ -11,7 +11,7 @@
 use crate::Format::Rule::Blank::State;
 
 /// Track whether `Line` is inside a `use` block.
-pub fn Fn(State:&mut State, Line:&str) {
+pub fn Fn(State:&mut State::Struct, Line:&str) {
 	if crate::Format::Rule::Blank::Rust::Support::Rule::Use::Open::Fn(Line) {
 		State.InImport = true;
 	}

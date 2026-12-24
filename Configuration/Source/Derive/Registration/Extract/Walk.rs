@@ -14,8 +14,11 @@
 //! Because: the statement, body and expression walk is one traversal shared by
 //! the registration extraction and its receipt count.
 
+#[path = "Walk/Body.rs"]
 pub mod Body;
 
+#[path = "Walk/Expression.rs"]
 pub mod Expression;
 
+#[path = "Walk/Statement.rs"]
 pub mod Statement;

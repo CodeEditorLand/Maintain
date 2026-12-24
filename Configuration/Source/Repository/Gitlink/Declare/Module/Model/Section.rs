@@ -18,11 +18,11 @@ use crate::Runtime::{
 /// One `[submodule "..."]` section, its own comments and the keys it carries.
 pub(crate) struct Struct {
 	/// The submodule name from the section header.
-	Name:String,
+	pub(crate) Name:String,
 
 	/// Comment lines attached to this section.
-	Comments:Vec<String>,
+	pub(crate) Comments:Vec<String>,
 
 	/// The `key = value` pairs in file order.
-	Keys:Vec<(String, String)>,
+	pub(crate) Keys:Vec<(String, String)>,
 }

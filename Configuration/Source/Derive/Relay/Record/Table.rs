@@ -25,12 +25,17 @@ pub struct Struct {
 	pub Ambiguous:BTreeSet<String>,
 }
 
+#[path = "Table/Extractor.rs"]
 pub mod Extractor;
 
+#[path = "Table/Fn.rs"]
 pub mod Fn;
 
+#[path = "Table/ReadDeclaration.rs"]
 pub mod ReadDeclaration;
 
+#[path = "Table/ReadSet.rs"]
 pub mod ReadSet;
 
+#[path = "Table/ReadTable.rs"]
 pub mod ReadTable;

@@ -35,13 +35,13 @@ use crate::Build::Driver::CLI::Resolve::Route_Show::Fn as Route_Show;
 /// asked for (`Prepare()` forwards the resolved environment).
 pub(crate) struct Struct {
 	/// The resolved `Rest` binary to run as `Rest server`.
-	Program:String,
+	pub(crate) Program:String,
 
 	/// The `Element/Rest` directory the server runs in.
-	Directory:PathBuf,
+	pub(crate) Directory:PathBuf,
 
 	/// The profile environment pairs passed to the server process.
-	Environment:Vec<(String, String)>,
+	pub(crate) Environment:Vec<(String, String)>,
 }
 
 pub mod ImplProducer;

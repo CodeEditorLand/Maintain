@@ -10,6 +10,8 @@
 
 use ::Evidential::Record::Word::Enum::Enum as Word;
 
+use crate::Runtime::Report;
+
 /// Print one block per tree, in plan order, and count what each was.
 pub fn Fn(Done:&[crate::Documentation::Render::Outcome::Struct]) -> (usize, usize) {
 	let mut Rendered = 0usize;

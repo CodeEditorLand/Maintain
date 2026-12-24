@@ -22,8 +22,11 @@
 //!
 //! Schema index: `Workaround` declares its three leaves.
 
+#[path = "Workaround/Fn.rs"]
 pub mod Fn;
 
+#[path = "Workaround/Obligations.rs"]
 pub mod Obligations;
 
+#[path = "Workaround/Rows.rs"]
 pub mod Rows;

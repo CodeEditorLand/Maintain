@@ -34,27 +34,27 @@ use crate::Derive::Editor::Extract::Projection::PendingParameter::Struct as Pend
 /// One member, collected before anything is lowered.
 pub(crate) struct Struct<'a> {
 	/// The member name, in upstream spelling.
-	Name:String,
+	pub(crate) Name:String,
 
 	/// Where the member sits in its source.
-	Span:Span,
+	pub(crate) Span:Span,
 
 	/// Whether it is reached through the type or an instance.
-	Kind:OperationKind,
+	pub(crate) Kind:OperationKind,
 
 	/// Its parameters.
-	Parameter:Vec<PendingParameter<'a>>,
+	pub(crate) Parameter:Vec<PendingParameter<'a>>,
 
 	/// Its projected return type.
-	Return:String,
+	pub(crate) Return:String,
 
 	/// Its type parameters, in source order.
 	///
 	/// The source states them and states no bounds, so the consumer emits them
 	/// and invents nothing. A parameter named here is a name the consumer may
 	/// spell as a Rust generic.
-	TypeParameter:Vec<String>,
+	pub(crate) TypeParameter:Vec<String>,
 
 	/// Its body, still borrowed from the arena.
-	Body:Option<&'a ast::FunctionBody<'a>>,
+	pub(crate) Body:Option<&'a ast::FunctionBody<'a>>,
 }

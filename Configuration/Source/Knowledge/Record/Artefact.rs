@@ -21,12 +21,16 @@
 //!
 //! Schema index: this file declares its children and owns `Type`.
 
+#[path = "Artefact/ImplCanonicalSealed.rs"]
 pub mod ImplCanonicalSealed;
 
+#[path = "Artefact/ImplCanonicalValue.rs"]
 pub mod ImplCanonicalValue;
 
+#[path = "Artefact/Key.rs"]
 pub mod Key;
 
+#[path = "Artefact/Schema.rs"]
 pub mod Schema;
 
 use serde::{Deserialize, Serialize};

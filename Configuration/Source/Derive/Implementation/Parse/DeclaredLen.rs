@@ -8,7 +8,6 @@
 //!
 //! - One leaf of `Derive::Implementation::Parse`; the parent module owns the shared contract.
 
-use crate::Derive::Implementation::Derive::Fn::Fn;
 
 /// Read the declared length of `pub const <Name>:[...; N]`.
 pub(crate) fn Fn(Text:&str, Name:&str) -> usize {

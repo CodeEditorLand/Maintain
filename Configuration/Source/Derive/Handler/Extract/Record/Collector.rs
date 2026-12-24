@@ -17,19 +17,20 @@ use crate::Derive::Handler::Extract::Record::Wires::Struct as Wires;
 /// The one selection pass over the parsed file.
 pub(crate) struct Struct<'a> {
 	/// The repository-relative file the symbols were read from.
-	File:String,
+	pub(crate) File:String,
 
 	/// The `::`-joined ARRT module path, when the file is under the tree.
-	Module:Option<String>,
+	pub(crate) Module:Option<String>,
 
 	/// The vocabulary/channel wires to resolve an ARRT module against.
-	Wires:Option<&'a Wires>,
+	pub(crate) Wires:Option<&'a Wires>,
 
 	/// The symbols found, in source order.
-	Found:Vec<Handler::Struct>,
+	pub(crate) Found:Vec<Handler::Struct>,
 
 	/// The ARRT module paths with neither a unique wire nor an override row.
-	Unresolved:Vec<String>,
+	pub(crate) Unresolved:Vec<String>,
 }
 
+#[path = "Collector/ImplVisit.rs"]
 pub mod ImplVisit;

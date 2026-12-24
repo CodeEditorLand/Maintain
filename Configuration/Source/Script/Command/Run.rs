@@ -24,18 +24,11 @@
 use std::path::Path;
 
 use crate::Runtime::Error::Result::Type;
-use super::{
-	Action,
-	Capture,
-	Clean,
-	Environment,
-	Marker,
-	Notarize,
-	Profile,
-	Sign,
-	Updater,
-	Verb,
-};
+use crate::Script::Build::{Capture, Clean, Environment, Marker};
+use crate::Script::Contract::{Action, Verb};
+use crate::Script::Release::{Notarize, Sign, Updater};
+
+use super::Profile;
 
 /// Run one script operation over the tree.
 ///

@@ -20,12 +20,17 @@
 //! Because: the validation loop and the helpers share one decision about which
 //! target, kind and family a route key has.
 
+#[path = "Validate/FamilyOf.rs"]
 pub mod FamilyOf;
 
+#[path = "Validate/KindsOf.rs"]
 pub mod KindsOf;
 
+#[path = "Validate/Signature_Kinds.rs"]
 pub mod Signature_Kinds;
 
+#[path = "Validate/Split_Alias.rs"]
 pub mod Split_Alias;
 
+#[path = "Validate/TargetOf.rs"]
 pub mod TargetOf;

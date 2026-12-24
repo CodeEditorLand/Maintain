@@ -15,7 +15,6 @@ use std::{
 
 use crate::Derive::Implementation::Read::Read::Fn as Read;
 
-use crate::Derive::Implementation::Derive::Fn::Fn;
 
 /// Read one repository-relative JSON value.
 pub(crate) fn Fn(

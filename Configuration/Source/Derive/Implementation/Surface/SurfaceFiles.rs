@@ -15,7 +15,6 @@ use std::{
 
 use crate::Derive::Implementation::Surface::Walk::Fn as Walk;
 
-use crate::Derive::Implementation::Derive::Fn::Fn;
 
 /// Every surface file under one directory, as `<Family>/<relative-stem>`.
 pub(crate) fn Fn(

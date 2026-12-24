@@ -26,6 +26,8 @@ pub struct Struct {
 	pub Build:String,
 }
 
+#[path = "GeneratorIdentity/Current.rs"]
 pub mod Current;
 
+#[path = "GeneratorIdentity/ImplDefault.rs"]
 pub mod ImplDefault;

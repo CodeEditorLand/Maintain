@@ -14,8 +14,11 @@
 //!
 //! Because: the claim resolver and the index builder share one spelling rule.
 
+#[path = "Name/Add.rs"]
 pub mod Add;
 
+#[path = "Name/LastSegment.rs"]
 pub mod LastSegment;
 
+#[path = "Name/Normalise.rs"]
 pub mod Normalise;

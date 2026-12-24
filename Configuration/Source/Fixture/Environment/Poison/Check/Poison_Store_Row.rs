@@ -10,6 +10,9 @@
 
 use std::path::Path;
 
+use crate::Fixture::Environment::Poison::Detect::Poison_Empty_Channel_ID;
+use crate::Fixture::Environment::Poison::Detect::Poison_Tamper_Row;
+
 /// A tampered store row changes the fixture, and an empty id is refused.
 pub fn Fn(StorePath:&Path) -> Result<(), String> {
 	if !StorePath.exists() {

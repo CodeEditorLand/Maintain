@@ -18,12 +18,17 @@
 //! Because: the listener side is one OXC visitor over the same event table the
 //! Rust emit scan uses.
 
+#[path = "Listen/CallName.rs"]
 pub mod CallName;
 
+#[path = "Listen/FirstArgument.rs"]
 pub mod FirstArgument;
 
+#[path = "Listen/TypeScript.rs"]
 pub mod TypeScript;
 
+#[path = "Listen/TypeScriptCollector.rs"]
 pub mod TypeScriptCollector;
 
+#[path = "Listen/TypeScriptExtractor.rs"]
 pub mod TypeScriptExtractor;

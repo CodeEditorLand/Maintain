@@ -21,12 +21,16 @@
 //!
 //! Schema index: this file declares its children and owns `Type`.
 
+#[path = "Reader/Each.rs"]
 pub mod Each;
 
+#[path = "Reader/Fn.rs"]
 pub mod Fn;
 
+#[path = "Reader/Metadata.rs"]
 pub mod Metadata;
 
+#[path = "Reader/Read.rs"]
 pub mod Read;
 
 /// One opened database, with the metadata that names it.

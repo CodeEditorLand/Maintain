@@ -14,6 +14,8 @@
 //! Because: the free-call and method-call visitors share one emitter
 //! classification.
 
+#[path = "Call/Emitter.rs"]
 pub mod Emitter;
 
+#[path = "Call/Notify.rs"]
 pub mod Notify;

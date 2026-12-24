@@ -3,7 +3,6 @@
 use std::{collections::HashMap, fs, path::Path};
 use serde::Serialize;
 use crate::{
-	Build::Resolution::Route::Table::Route_Row::Struct,
 	Runtime::Error::{Enum, Result::Type},
 };
 
@@ -21,32 +20,32 @@ use crate::Build::Driver::Verify::Allow_Noop::Fn as Allow_Noop;
 #[derive(Debug, Serialize)]
 pub(crate) struct Struct<'a> {
 	/// The generator that wrote this file.
-	Producer:&'static str,
+	pub(super) Producer:&'static str,
 
 	/// The resolved profile name.
-	Profile:&'a str,
+	pub(super) Profile:&'a str,
 
 	/// The Route preset the profile resolved to.
-	Preset:&'a str,
+	pub(super) Preset:&'a str,
 
 	/// The shell variant of the Route row.
-	Variant:&'a str,
+	pub(super) Variant:&'a str,
 
 	/// The product identity (`nameShort`).
-	Product:&'a str,
+	pub(super) Product:&'a str,
 
 	/// The route banner the app log must carry.
-	RouteBanner:String,
+	pub(super) RouteBanner:String,
 
 	/// The token expected in the document title or app log.
-	DocumentMarker:&'a str,
+	pub(super) DocumentMarker:&'a str,
 
 	/// Resource expectations.
-	Resources:Resources<'a>,
+	pub(super) Resources:Resources<'a>,
 
 	/// The expected sidecar mode (`none` or `node`).
-	Sidecars:&'static str,
+	pub(super) Sidecars:&'static str,
 
 	/// IPC expectations.
-	Ipc:Ipc<'a>,
+	pub(super) Ipc:Ipc<'a>,
 }

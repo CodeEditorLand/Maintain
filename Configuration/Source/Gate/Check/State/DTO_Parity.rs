@@ -36,7 +36,7 @@ pub fn Fn() -> Result<(), String> {
 	let LandRoot =
 		crate::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
-	let Project = crate::Derive::DTO::Fn(&LandRoot)?;
+	let Project = crate::Derive::DTO::Derive::Surface::Fn::Fn(&LandRoot)?;
 
 	let Manifest = &Project.Classification;
 
@@ -262,3 +262,7 @@ pub fn Fn() -> Result<(), String> {
 			"generated DTO outputs differ from Codegen::Generator::DTO; run `Maintain \
 			 Codegen DTO`",
 		));
+	}
+
+	Ok(())
+}

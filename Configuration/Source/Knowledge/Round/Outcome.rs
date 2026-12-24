@@ -14,6 +14,7 @@
 //! Schema index: `Outcome` declares its struct and its `Display`
 //! implementation.
 
+#[path = "Outcome/ImplDisplay.rs"]
 pub mod ImplDisplay;
 
 /// How one run ended.

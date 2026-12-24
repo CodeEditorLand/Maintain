@@ -10,11 +10,11 @@ use crate::Runtime::Error::Enum;
 /// Holds the lock file open (and therefore locked) until the build finishes.
 pub struct Struct {
 	/// The lock file path that this guard owns.
-	Path:PathBuf,
+	pub(super) Path:PathBuf,
 
 	/// The open file whose advisory lock is held; closing it releases the
 	/// lock.
-	_File:File,
+	pub(super) _File:File,
 }
 
 pub mod Drop;

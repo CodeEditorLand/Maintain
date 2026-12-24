@@ -19,7 +19,7 @@ pub fn Fn(Variant:String, Store:Option<String>) -> Type<()> {
 		LandRoot.join("Target").join("Knowledge.redb").display().to_string()
 	});
 
-	let Summary = crate::Knowledge::Pages::Fn(
+	let Summary = crate::Knowledge::Pages::Fn::Fn(
 		&LandRoot,
 		std::path::Path::new(&Store),
 		&Variant,

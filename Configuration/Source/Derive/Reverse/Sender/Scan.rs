@@ -23,18 +23,26 @@
 //! Because: the walk and text scans are one shared mechanism for both the
 //! sender key scan and the literal witness scan.
 
+#[path = "Scan/Find_Calls.rs"]
 pub mod Find_Calls;
 
+#[path = "Scan/Markers.rs"]
 pub mod Markers;
 
+#[path = "Scan/Mountain.rs"]
 pub mod Mountain;
 
+#[path = "Scan/Preceding_Assignment.rs"]
 pub mod Preceding_Assignment;
 
+#[path = "Scan/Preceding_Chars.rs"]
 pub mod Preceding_Chars;
 
+#[path = "Scan/Relative.rs"]
 pub mod Relative;
 
+#[path = "Scan/Strip_Comments.rs"]
 pub mod Strip_Comments;
 
+#[path = "Scan/Walk.rs"]
 pub mod Walk;

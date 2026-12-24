@@ -24,6 +24,8 @@
 //! so the store's provider rows are a projection of that table instead of a
 //! second hand-kept list.
 
+#[path = "Provider/Fn.rs"]
 pub mod Fn;
 
+#[path = "Provider/Source.rs"]
 pub mod Source;

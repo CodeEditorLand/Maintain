@@ -19,6 +19,8 @@
 //!
 //! Schema index: `Command` declares the extraction and its records.
 
+#[path = "Command/Extract.rs"]
 pub mod Extract;
 
+#[path = "Command/Project.rs"]
 pub mod Project;

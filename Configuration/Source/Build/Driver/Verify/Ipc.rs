@@ -3,7 +3,6 @@
 use std::{collections::HashMap, fs, path::Path};
 use serde::Serialize;
 use crate::{
-	Build::Resolution::Route::Table::Route_Row::Struct,
 	Runtime::Error::{Enum, Result::Type},
 };
 
@@ -21,5 +20,5 @@ use crate::Build::Driver::Verify::Allow_Noop::Fn as Allow_Noop;
 #[derive(Debug, Serialize)]
 pub(crate) struct Struct<'a> {
 	/// DEV:IPC done names allowed to log `ok=false`.
-	AllowNoop:&'a [String],
+	pub(super) AllowNoop:&'a [String],
 }

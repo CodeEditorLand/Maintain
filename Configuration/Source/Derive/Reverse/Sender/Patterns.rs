@@ -38,4 +38,5 @@ pub(crate) struct Struct {
 	pub(crate) TreeView:Regex,
 }
 
+#[path = "Patterns/Fn.rs"]
 pub mod Fn;

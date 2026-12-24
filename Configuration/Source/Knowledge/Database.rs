@@ -27,16 +27,22 @@
 //!
 //! Schema index: this file declares its children and owns `Type`.
 
+#[path = "Database/Fn.rs"]
 pub mod Fn;
 
+#[path = "Database/Open.rs"]
 pub mod Open;
 
+#[path = "Database/Publish.rs"]
 pub mod Publish;
 
+#[path = "Database/Read.rs"]
 pub mod Read;
 
+#[path = "Database/Replace.rs"]
 pub mod Replace;
 
+#[path = "Database/Write.rs"]
 pub mod Write;
 
 /// One open knowledge database.

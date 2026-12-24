@@ -15,10 +15,14 @@
 //! - One leaf module of `Codegen::Sync::Registry::SkyChannel`; the parent
 //!   module owns the shared contract.
 
+#[path = "RequestCollector/ImplVisit.rs"]
 pub mod ImplVisit;
 
+#[path = "RequestCollector/Record.rs"]
 pub mod Record;
 
+#[path = "RequestCollector/Struct.rs"]
 pub mod Struct;
 
+#[path = "RequestCollector/Wire.rs"]
 pub mod Wire;

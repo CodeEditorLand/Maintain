@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 use bbtree::unsync::BBTreeMap;
 
 /// Digest every Markdown file in one Model directory.
-fn Fn(Model:&Path, Out:&mut BBTreeMap<PathBuf, String>) {
+pub(in crate::Console) fn Fn(Model:&Path, Out:&mut BBTreeMap<PathBuf, String>) {
 	let Ok(Entries) = std::fs::read_dir(Model) else {
 		return;
 	};

@@ -25,7 +25,7 @@ pub fn Fn(Text:&str) -> Vec<String> {
 	let Allocator = oxc_allocator::Allocator::default();
 
 	let Parsed =
-		Syntactic::TypeScript::Parse::File(&Allocator, Text, "Services.d.ts");
+		Syntactic::TypeScript::Parse::File::Fn(&Allocator, Text, "Services.d.ts");
 
 	if !Parsed.diagnostics.is_empty() {
 		return Vec::new();

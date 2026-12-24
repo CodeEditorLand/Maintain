@@ -31,10 +31,14 @@
 //!   multi-line rpc name is not supported (the generated proto never emits
 //!   one).
 
+#[path = "Extract/Entry.rs"]
 pub mod Entry;
 
+#[path = "Extract/Path.rs"]
 pub mod Path;
 
+#[path = "Extract/Record.rs"]
 pub mod Record;
 
+#[path = "Extract/Source.rs"]
 pub mod Source;

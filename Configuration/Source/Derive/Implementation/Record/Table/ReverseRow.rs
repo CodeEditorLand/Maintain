@@ -16,20 +16,20 @@ use crate::Derive::Implementation::Record::Document::Source::Struct as Source;
 #[derive(Deserialize)]
 pub(crate) struct Struct {
 	/// The route key.
-	Key:String,
+	pub(crate) Key:String,
 
 	/// The route kind.
-	Kind:String,
+	pub(crate) Kind:String,
 
 	/// The ext-host shape.
-	Shape:String,
+	pub(crate) Shape:String,
 
 	/// The proxy method.
-	Proxy:String,
+	pub(crate) Proxy:String,
 
 	/// The handler id.
-	HandlerId:String,
+	pub(crate) HandlerId:String,
 
 	/// The evidence source.
-	Source:String,
+	pub(crate) Source:String,
 }

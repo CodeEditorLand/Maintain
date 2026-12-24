@@ -16,5 +16,5 @@ use crate::Derive::Implementation::Record::Table::HandlerEntry::Struct as Handle
 #[derive(Deserialize)]
 pub(crate) struct Struct {
 	/// The handler rows.
-	Handlers:Vec<HandlerEntry>,
+	pub(crate) Handlers:Vec<HandlerEntry>,
 }

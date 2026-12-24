@@ -36,7 +36,7 @@ pub fn Fn(
 		};
 
 		if File_Type.is_dir() {
-			Gate_Files(Root, &At, Each)?;
+			crate::Gate::Check::Surface::Gate_Files::Fn(Root, &At, Each)?;
 
 			continue;
 		}

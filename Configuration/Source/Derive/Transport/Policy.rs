@@ -25,8 +25,11 @@
 //!   coverage expectations; the Maintain tests compare them against the derived
 //!   tables and the source tables.
 
+#[path = "Policy/Claim.rs"]
 pub mod Claim;
 
+#[path = "Policy/Handler.rs"]
 pub mod Handler;
 
+#[path = "Policy/Pin.rs"]
 pub mod Pin;

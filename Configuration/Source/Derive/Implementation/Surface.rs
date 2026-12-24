@@ -8,10 +8,14 @@
 //!
 //! - Nothing at this level: declaration file; each child owns its own contract.
 
+#[path = "Surface/ManualTile.rs"]
 pub mod ManualTile;
 
+#[path = "Surface/Mark.rs"]
 pub mod Mark;
 
+#[path = "Surface/SurfaceFiles.rs"]
 pub mod SurfaceFiles;
 
+#[path = "Surface/Walk.rs"]
 pub mod Walk;

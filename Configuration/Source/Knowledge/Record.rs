@@ -21,16 +21,23 @@
 //!
 //! Schema index: `Record` declares the families and its two schema constants.
 
+#[path = "Record/Artefact.rs"]
 pub mod Artefact;
 
+#[path = "Record/Clock.rs"]
 pub mod Clock;
 
+#[path = "Record/Metadata.rs"]
 pub mod Metadata;
 
+#[path = "Record/Receipt.rs"]
 pub mod Receipt;
 
+#[path = "Record/ReceiptSchema.rs"]
 pub mod ReceiptSchema;
 
+#[path = "Record/Reconciliation.rs"]
 pub mod Reconciliation;
 
+#[path = "Record/Schema.rs"]
 pub mod Schema;

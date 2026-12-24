@@ -20,7 +20,8 @@ use std::collections::{HashMap, HashSet};
 #[derive(Debug, Default)]
 pub struct Struct {
 	/// Normalised name to exact wire string.
-	Map:HashMap<String, String>,
+	pub(crate) Map:HashMap<String, String>,
 }
 
+#[path = "Wires/Resolve.rs"]
 pub mod Resolve;

@@ -45,18 +45,26 @@
 //! `Collect`, `Channel`, `Walk`, `Visit` and `Variant` helpers serve only the
 //! stage beside them.
 
+#[path = "Extract/AliasPairs.rs"]
 pub mod AliasPairs;
 
+#[path = "Extract/Aliases.rs"]
 pub mod Aliases;
 
+#[path = "Extract/Call.rs"]
 pub mod Call;
 
+#[path = "Extract/Closure.rs"]
 pub mod Closure;
 
+#[path = "Extract/Fn.rs"]
 pub mod Fn;
 
+#[path = "Extract/Relay.rs"]
 pub mod Relay;
 
+#[path = "Extract/RouteTable.rs"]
 pub mod RouteTable;
 
+#[path = "Extract/Table.rs"]
 pub mod Table;

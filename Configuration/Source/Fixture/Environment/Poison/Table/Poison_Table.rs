@@ -10,6 +10,8 @@
 
 use std::path::Path;
 
+use crate::Fixture::Environment::Scratch::With_Scratch;
+
 /// Run every poison row over a scratch copy and report `(Name, Kind, Passed)`.
 pub fn Fn(
 	StorePath:&Path,

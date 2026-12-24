@@ -31,21 +31,21 @@ use crate::Derive::DTO::Raw::Raw_Variant::Struct as Raw_Variant;
 /// One parsed item before type resolution.
 #[derive(Debug, Clone)]
 pub(crate) struct Struct {
-	Family:String,
+	pub(crate) Family:String,
 
-	Key:String,
+	pub(crate) Key:String,
 
-	Module:Vec<String>,
+	pub(crate) Module:Vec<String>,
 
-	Name:String,
+	pub(crate) Name:String,
 
-	Kind:Item_Kind,
+	pub(crate) Kind:Item_Kind,
 
-	Fields:Vec<Raw_Field>,
+	pub(crate) Fields:Vec<Raw_Field>,
 
-	Variants:Vec<Raw_Variant>,
+	pub(crate) Variants:Vec<Raw_Variant>,
 
-	Transparent:bool,
+	pub(crate) Transparent:bool,
 
-	Tagged:bool,
+	pub(crate) Tagged:bool,
 }

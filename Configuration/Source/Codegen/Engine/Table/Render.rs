@@ -34,7 +34,10 @@ pub fn Fn(
 ) -> Type<String> {
 	use Syntactic::TypeScript::{
 		Machine,
-		Model::{Type as Type_Tail, Value},
+		Model::{
+			Type::Enum as Type_Tail,
+			Value::Enum as Value,
+		},
 	};
 
 	let Members:Vec<(String, Value)> = Rows
@@ -52,6 +55,6 @@ pub fn Fn(
 
 	let Patches:[(String, Value); 1] = [("default".to_string(), Table)];
 
-	Machine::Run(&Skeleton, &Patches)
+	Machine::Entry::Run::Fn(&Skeleton, &Patches)
 		.map_err(|Each| Enum::Manifest(format!("Table: {Each}")))
 }

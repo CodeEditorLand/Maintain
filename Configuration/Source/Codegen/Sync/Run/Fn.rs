@@ -43,24 +43,24 @@ use super::super::Vocabulary::{Define, Discard, Handler};
 /// no rows where the source requires them, or a generated file cannot be
 /// rendered, validated or written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
-	let HandlerPlan = Handler::Fn(LandRoot)?;
+	let HandlerPlan = Handler::Fn::Fn(LandRoot)?;
 
-	let SkyChannelOutput = SkyChannel::Fn(LandRoot)?;
+	let SkyChannelOutput = SkyChannel::Fn::Fn(LandRoot)?;
 
-	let SkyEventPlan = SkyEvent::Fn(LandRoot)?;
+	let SkyEventPlan = SkyEvent::Fn::Fn(LandRoot)?;
 
-	let ChannelPlan = Channel::Fn(LandRoot)?;
+	let ChannelPlan = Channel::Fn::Fn(LandRoot)?;
 
 	let ChannelEventPlan =
-		ChannelEvent::Fn(LandRoot, &SkyChannelOutput.Channels)?;
+		ChannelEvent::Fn::Fn(LandRoot, &SkyChannelOutput.Channels)?;
 
-	let RoutePlan = Route::Fn(LandRoot)?;
+	let RoutePlan = Route::Fn::Fn(LandRoot)?;
 
-	let DefinePlan = Define::Fn(LandRoot)?;
+	let DefinePlan = Define::Fn::Fn(LandRoot)?;
 
-	let DiscardPlan = Discard::Fn(LandRoot)?;
+	let DiscardPlan = Discard::Fn::Fn(LandRoot)?;
 
-	let StubPlan = Stub::Fn(LandRoot)?;
+	let StubPlan = Stub::Fn::Fn(LandRoot)?;
 
 	let HandlerEmit = Emit::Write::Fn(
 		&HandlerPlan.Path,
@@ -153,7 +153,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let DiscardChanged = Show::Fn("sync-discard-vocabulary", &[DiscardEmit]);
 
-	SkyChannel::Warn(&SkyChannelOutput.Channels);
+	SkyChannel::Warn::Fn(&SkyChannelOutput.Channels);
 
 	Ok(HandlerChanged
 		|| ChannelChanged

@@ -12,10 +12,13 @@ use std::path::{Path, PathBuf};
 
 use crate::{
 	Format::{
-		Context::{Kind, Target, Tree},
-		Model::{Outcome, Report, Show},
+		Context::Tree,
+		Kind,
+		Model::{Report, Show},
+		Outcome,
 		Program::{Python, Rust, Shell, TypeScript},
 		Rule::{Blank, Keys, LineEnding, Markdown},
+		Target,
 	},
 	Runtime::{Error::Result::Type, Pool},
 };
@@ -52,7 +55,7 @@ pub fn Fn(Targets:&[Target::Struct]) -> Type<Vec<Outcome::Struct>> {
 					Kind::Enum::Markdown => Ok(Some(Markdown::Fn(Each)?)),
 
 					Kind::Enum::Rust => {
-						let Sorted = Keys::Rust(Each)?;
+						let Sorted = Keys::Rust::Fn(Each)?;
 
 						Ok(Some(crate::Format::Model::Run::Merge::Fn(Sorted, Blank::Rust::Fn(Each)?)))
 					},
@@ -62,7 +65,7 @@ pub fn Fn(Targets:&[Target::Struct]) -> Type<Vec<Outcome::Struct>> {
 
 						match Keys::Is_Script(&Each.Path) {
 							true => {
-								let Sorted = Keys::TypeScript(Each)?;
+								let Sorted = Keys::TypeScript::Fn(Each)?;
 
 								Ok(Some(match Blanked {
 									Some(Blanked) => crate::Format::Model::Run::Merge::Fn(Sorted, Blanked),

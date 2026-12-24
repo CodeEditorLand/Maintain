@@ -9,7 +9,7 @@
 //! - One leaf of `Format::Rule::Blank::Rust::Module`; the parent module owns the shared contract.
 
 /// `Line` without its leading visibility qualifier, or `Line` itself.
-fn Fn(Line:&str) -> &str {
+pub fn Fn(Line:&str) -> &str {
 	let Rest = M!(Let_Some(Line.strip_prefix("pub"), Rest, {
 		return Line;
 	}));

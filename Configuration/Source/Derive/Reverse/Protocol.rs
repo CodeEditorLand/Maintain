@@ -28,6 +28,8 @@
 //! Because: the reverse targets must come from the protocol declarations rather
 //! than from the hand tables the generator replaces.
 
+#[path = "Protocol/Fn.rs"]
 pub mod Fn;
 
+#[path = "Protocol/Struct.rs"]
 pub mod Struct;

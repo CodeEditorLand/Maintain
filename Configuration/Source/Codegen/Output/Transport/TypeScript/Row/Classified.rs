@@ -9,9 +9,9 @@ use crate::Derive::Transport::Project;
 
 /// The typed object of one classified row.
 pub fn Fn(
-	Row:&Project::Classified,
-) -> Syntactic::TypeScript::Model::Value {
-	use Syntactic::TypeScript::Model::Value;
+	Row:&Project::Classified::Struct,
+) -> Syntactic::TypeScript::Model::Value::Enum {
+	use Syntactic::TypeScript::Model::Value::Enum as Value;
 
 	Value::Object(vec![
 		(String::from("Source"), Value::String(Row.Source.clone())),

@@ -20,6 +20,8 @@
 //! Because: the parity test compares the emitted metadata with the live hand
 //! tables, so the fact and the row must name the same four fields.
 
+#[path = "Route/Fact.rs"]
 pub mod Fact;
 
+#[path = "Route/Struct.rs"]
 pub mod Struct;

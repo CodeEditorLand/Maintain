@@ -20,7 +20,7 @@ pub fn Fn(Cap:u32, Store:Option<String>) -> Type<()> {
 	});
 
 	let Outcome =
-		crate::Knowledge::Dispatch::Fn(std::path::Path::new(&Store), Cap)
+		crate::Knowledge::Dispatch::Fn::Fn(std::path::Path::new(&Store), Cap)
 			.map_err(crate::Runtime::Error::Enum::Knowledge)?;
 
 	println!(

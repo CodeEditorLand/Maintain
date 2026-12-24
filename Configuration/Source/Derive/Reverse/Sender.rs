@@ -45,16 +45,23 @@
 //! Because: the derived route keys must come from what Mountain actually
 //! sends, while the literal witness scan keeps the emitted `Source` stable.
 
+#[path = "Sender/Call.rs"]
 pub mod Call;
 
+#[path = "Sender/Collect.rs"]
 pub mod Collect;
 
+#[path = "Sender/Fn.rs"]
 pub mod Fn;
 
+#[path = "Sender/Found.rs"]
 pub mod Found;
 
+#[path = "Sender/Patterns.rs"]
 pub mod Patterns;
 
+#[path = "Sender/Resolve.rs"]
 pub mod Resolve;
 
+#[path = "Sender/Scan.rs"]
 pub mod Scan;

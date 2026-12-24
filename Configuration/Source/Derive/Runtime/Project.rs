@@ -19,8 +19,10 @@
 //!
 //! Schema index: `Project` declares the runtime records.
 
+#[path = "Project/Entry.rs"]
 pub mod Entry;
 
+#[path = "Project/Resolution.rs"]
 pub mod Resolution;
 
 /// The record schema these values are written against.

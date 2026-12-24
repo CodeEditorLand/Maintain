@@ -14,11 +14,6 @@ use prun::Crawl::{
 	Request::{Respect, Struct as Request},
 };
 
-use crate::{
-	Manifest::{Kind, Struct},
-	Runtime::Error::Result::Type,
-};
-
 use super::Struct;
 
 impl Struct {

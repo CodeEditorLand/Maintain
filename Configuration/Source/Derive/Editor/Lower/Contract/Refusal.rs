@@ -19,6 +19,8 @@ pub struct Struct {
 	pub Reason:String,
 }
 
+#[path = "Refusal/ImplDisplay.rs"]
 pub mod ImplDisplay;
 
+#[path = "Refusal/New.rs"]
 pub mod New;

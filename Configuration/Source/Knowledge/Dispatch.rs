@@ -30,10 +30,14 @@
 //!
 //! Schema index: `Dispatch` declares its four leaves.
 
+#[path = "Dispatch/Command_For.rs"]
 pub mod Command_For;
 
+#[path = "Dispatch/Fn.rs"]
 pub mod Fn;
 
+#[path = "Dispatch/Outcome.rs"]
 pub mod Outcome;
 
+#[path = "Dispatch/Producers.rs"]
 pub mod Producers;

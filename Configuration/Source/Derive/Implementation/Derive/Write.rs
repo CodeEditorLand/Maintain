@@ -19,7 +19,6 @@ use crate::Derive::Implementation::Record::State::Flight::Struct as Flight;
 
 use crate::Derive::Implementation::Record::Document::Ledger::Struct as Ledger;
 
-use crate::Derive::Implementation::Derive::Fn::Fn;
 
 /// Derive and write the implementation-state ledger.
 ///

@@ -8,8 +8,11 @@
 //!
 //! - Nothing at this level: declaration file; each child owns its own contract.
 
+#[path = "Document/Ledger.rs"]
 pub mod Ledger;
 
+#[path = "Document/ModuleTree.rs"]
 pub mod ModuleTree;
 
+#[path = "Document/Source.rs"]
 pub mod Source;

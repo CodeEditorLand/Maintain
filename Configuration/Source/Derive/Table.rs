@@ -15,8 +15,11 @@
 //!
 //! Schema index: `Table` declares the shared constant-table readers.
 
+#[path = "Table/Array.rs"]
 pub mod Array;
 
+#[path = "Table/Row.rs"]
 pub mod Row;
 
+#[path = "Table/Str.rs"]
 pub mod Str;

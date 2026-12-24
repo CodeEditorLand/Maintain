@@ -22,16 +22,23 @@
 //! Because: the emit scan resolves every call site through one target model and
 //! one expression resolver.
 
+#[path = "Emit/Call.rs"]
 pub mod Call;
 
+#[path = "Emit/Collect.rs"]
 pub mod Collect;
 
+#[path = "Emit/Legacy.rs"]
 pub mod Legacy;
 
+#[path = "Emit/Resolve.rs"]
 pub mod Resolve;
 
+#[path = "Emit/Rust.rs"]
 pub mod Rust;
 
+#[path = "Emit/Suffix.rs"]
 pub mod Suffix;
 
+#[path = "Emit/Target.rs"]
 pub mod Target;

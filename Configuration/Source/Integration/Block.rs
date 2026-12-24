@@ -12,7 +12,6 @@
 use std::fmt::Write as _;
 
 use crate::{
-	Repository::Read::State::Status::Fn,
 	Runtime::Error::{Enum, Result::Type},
 };
 
@@ -42,7 +41,7 @@ pub(in crate::Integration) fn Fn(
 		super::Shown::Fn(Upstream.as_deref()),
 		Ahead,
 		Behind,
-		Status::Fn(Target)?.len()
+		crate::Repository::Read::State::Status::Fn(Target)?.len()
 	);
 
 	Ok(Out)

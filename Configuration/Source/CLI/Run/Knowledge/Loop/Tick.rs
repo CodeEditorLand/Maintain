@@ -19,7 +19,7 @@ pub fn Fn(Facts:Option<String>, Store:Option<String>) -> Type<()> {
 		LandRoot.join("Target").join("Knowledge.redb").display().to_string()
 	});
 
-	let Outcome = crate::Knowledge::Round::Fn(
+	let Outcome = crate::Knowledge::Round::Fn::Fn(
 		std::path::Path::new(&Store),
 		Facts.as_ref().map(|Each| std::path::Path::new(Each)),
 	)

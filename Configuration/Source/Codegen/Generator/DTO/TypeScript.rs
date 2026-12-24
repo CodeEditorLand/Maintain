@@ -10,7 +10,7 @@
 //!
 //! Schema index: `TypeScript` declares the DTO model mapping helpers.
 
-mod Decl;
+pub mod Decl;
 
 mod Member;
 

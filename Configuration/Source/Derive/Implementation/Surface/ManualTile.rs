@@ -13,7 +13,6 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use crate::Derive::Implementation::Derive::Fn::Fn;
 
 /// The manual tile file for one surface, when it exists.
 pub(crate) fn Fn(LandRoot:&Path, Surface:&str) -> Option<String> {

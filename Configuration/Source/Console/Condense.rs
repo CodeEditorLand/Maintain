@@ -22,6 +22,8 @@ mod Snapshot;
 
 mod Snapshot_Dir;
 
+use std::path::{Path, PathBuf};
+
 /// Regenerate `Element`'s projections, record the changed ones.
 ///
 /// # Errors

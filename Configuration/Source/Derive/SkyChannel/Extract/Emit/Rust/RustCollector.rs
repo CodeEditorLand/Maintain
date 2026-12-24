@@ -43,10 +43,14 @@ pub(crate) struct Struct<'a> {
 	pub(crate) Scopes:Vec<BBTreeMap<String, Target>>,
 }
 
+#[path = "RustCollector/Expand.rs"]
 pub mod Expand;
 
+#[path = "RustCollector/ImplVisit.rs"]
 pub mod ImplVisit;
 
+#[path = "RustCollector/Record.rs"]
 pub mod Record;
 
+#[path = "RustCollector/Resolve.rs"]
 pub mod Resolve;

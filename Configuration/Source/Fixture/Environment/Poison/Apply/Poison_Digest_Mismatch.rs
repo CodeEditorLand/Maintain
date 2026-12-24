@@ -36,7 +36,7 @@ pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 
 		Write_Channel_Rows::Fn(Scratch, &Rows)?;
 
-		match Digests_Match(Scratch, SourceRoot) {
+		match Digests_Match::Fn(Scratch, SourceRoot) {
 			Ok(()) => {
 				Err(String::from("a recorded digest mismatch was not detected"))
 			},

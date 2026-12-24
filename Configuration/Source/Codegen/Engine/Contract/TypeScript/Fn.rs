@@ -16,9 +16,13 @@
 //! - Does not verify the generated module type-checks.
 //! - Does not write the file; `Fn::Fn` owns placement.
 
-use Syntactic::TypeScript::Model::{Kind, Module, Patch, Section, Value};
+use Syntactic::TypeScript::Model::{
+	Declare::{Kind::Enum as Kind, Patch::Struct as Patch},
+	Module::{Section::Enum as Section, Struct as Module},
+	Value::Enum as Value,
+};
 
-use crate::Derive::IPC::Project::Operation::Struct;
+use crate::Derive::IPC::Project::Operation::Struct as Operation;
 
 /// Render the generated module for one operation.
 ///

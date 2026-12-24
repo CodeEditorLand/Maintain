@@ -27,7 +27,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<Store::Inventory::Provider::Type>, Strin
 		.map_err(|Why| format!("{}: {Why}", At.display()))?;
 
 	let (_, _, _, Swallows) =
-		RouteTable::Fn::Fn(&Text, Source).map_err(|Each| Each.join("; "))?;
+		RouteTable::Fn::Fn(LandRoot, &Text, Source).map_err(|Each| Each.join("; "))?;
 
 	let mut Out:Vec<Store::Inventory::Provider::Type> = Vec::with_capacity(Swallows.len());
 

@@ -11,7 +11,7 @@
 
 use crate::Runtime::Error::{Enum, Result::Type};
 
-use super::super::super::Typed::Struct;
+use super::super::Typed::Struct;
 
 /// Resolve the typed identity from one product document.
 pub fn Fn(Data:&serde_json::Value) -> Type<Struct> {

@@ -39,18 +39,26 @@
 //! their fields, and one derivation feeds the Sky declarations, the Mountain
 //! aliases and the parity gate.
 
+#[path = "DTO/Contract.rs"]
 pub mod Contract;
 
+#[path = "DTO/Derive.rs"]
 pub mod Derive;
 
+#[path = "DTO/Manifest.rs"]
 pub mod Manifest;
 
+#[path = "DTO/Model.rs"]
 pub mod Model;
 
+#[path = "DTO/Parse.rs"]
 pub mod Parse;
 
+#[path = "DTO/Raw.rs"]
 pub mod Raw;
 
+#[path = "DTO/Resolve.rs"]
 pub mod Resolve;
 
+#[path = "DTO/Wire.rs"]
 pub mod Wire;

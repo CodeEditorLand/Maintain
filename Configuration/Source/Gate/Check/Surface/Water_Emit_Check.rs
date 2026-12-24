@@ -30,7 +30,7 @@ pub fn Fn() -> Result<(), String> {
 	let Program = match crate::Gate::Check::Surface::Water_Binary::Fn(&LandRoot) {
 		Some(Path) => Path.to_string_lossy().into_owned(),
 
-		None => Constructive::Binary::Fn("Water", &LandRoot, false),
+		None => Constructive::Requirement::Binary::Fn("Water", &LandRoot, false),
 	};
 
 	let MountainText = Mountain.to_string_lossy().into_owned();

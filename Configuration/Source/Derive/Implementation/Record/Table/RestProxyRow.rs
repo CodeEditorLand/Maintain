@@ -14,17 +14,17 @@ use serde::{Deserialize, Serialize};
 #[derive(Deserialize)]
 pub(crate) struct Struct {
 	/// The proxy id.
-	ID:String,
+	pub(crate) ID:String,
 
 	/// The interface name.
-	Interface:String,
+	pub(crate) Interface:String,
 
 	/// The declaring module.
-	Module:String,
+	pub(crate) Module:String,
 
 	/// The side.
-	Side:String,
+	pub(crate) Side:String,
 
 	/// The derivation.
-	Derivation:String,
+	pub(crate) Derivation:String,
 }

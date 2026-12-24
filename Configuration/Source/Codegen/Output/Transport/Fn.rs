@@ -33,7 +33,7 @@ use crate::Runtime::Error::{Enum, Result::Type};
 /// Returns `Enum::Manifest` when the rows cannot be derived, validated or
 /// rendered, or when a target cannot be compared or written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
-	let Model = crate::Derive::Transport::Fn(LandRoot)?;
+	let Model = crate::Derive::Transport::Fn::Fn(LandRoot)?;
 
 	Common::Transport::Manifest::Validate::Manifest(
 		&Model.Entries,

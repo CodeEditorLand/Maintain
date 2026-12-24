@@ -62,7 +62,7 @@ pub(crate) fn Fn(Value:&Expression) -> bool {
 		crate::Derive::Editor::Project::Expression::Expression::Enum::Length { Target } => Fn(Target),
 
 		crate::Derive::Editor::Project::Expression::Expression::Enum::Invoke { Callee, Argument } => {
-			Fn(Callee) || Argument.iter().any(ContainsThis)
+			Fn(Callee) || Argument.iter().any(Fn)
 		},
 
 		// A closure captures its receiver lexically, so a body that reads
@@ -72,6 +72,6 @@ pub(crate) fn Fn(Value:&Expression) -> bool {
 		crate::Derive::Editor::Project::Expression::Expression::Enum::Call { Argument, .. }
 		| crate::Derive::Editor::Project::Expression::Expression::Enum::Method { Argument, .. }
 		| crate::Derive::Editor::Project::Expression::Expression::Enum::Intrinsic { Argument, .. }
-		| crate::Derive::Editor::Project::Expression::Expression::Enum::Construct { Argument, .. } => Argument.iter().any(ContainsThis),
+		| crate::Derive::Editor::Project::Expression::Expression::Enum::Construct { Argument, .. } => Argument.iter().any(Fn),
 	}
 }

@@ -20,12 +20,17 @@
 //!
 //! Schema index: `Project` declares the record's parts.
 
+#[path = "Project/Cancellation.rs"]
 pub mod Cancellation;
 
+#[path = "Project/Operation.rs"]
 pub mod Operation;
 
+#[path = "Project/Outcome.rs"]
 pub mod Outcome;
 
+#[path = "Project/Parameter.rs"]
 pub mod Parameter;
 
+#[path = "Project/Schema.rs"]
 pub mod Schema;

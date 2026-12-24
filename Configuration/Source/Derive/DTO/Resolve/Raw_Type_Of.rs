@@ -25,7 +25,7 @@ use syn::{
 	parse::Parser as _,
 };
 
-use crate::Derive::DTO::Raw::Raw_Type;
+use crate::Derive::DTO::Raw::Raw_Type::Enum as Raw_Type;
 
 /// Reduce one `syn::Type` to a `Raw_Type`.
 pub(crate) fn Fn(Type:&Type) -> Raw_Type {
@@ -60,7 +60,7 @@ pub(crate) fn Fn(Type:&Type) -> Raw_Type {
 		},
 
 		Type::Tuple(Tuple) => {
-			Raw_Type::Tuple(Tuple.elems.iter().map(Raw_Type_Of).collect())
+			Raw_Type::Tuple(Tuple.elems.iter().map(Fn).collect())
 		},
 
 		Type::Slice(Slice) => {

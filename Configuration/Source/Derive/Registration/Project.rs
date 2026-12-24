@@ -20,8 +20,10 @@
 //!
 //! Schema index: `Project` declares the registration records.
 
+#[path = "Project/Service.rs"]
 pub mod Service;
 
+#[path = "Project/Receipt.rs"]
 pub mod Receipt;
 
 /// The record schema these values are written against.

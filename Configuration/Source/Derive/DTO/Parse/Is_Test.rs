@@ -25,6 +25,8 @@ use syn::{
 	parse::Parser as _,
 };
 
+use quote::ToTokens;
+
 /// Whether an item carries `#[cfg(test)]`.
 pub(crate) fn Fn(Attrs:&[Attribute]) -> bool {
 	Attrs.iter().any(|Attr| {

@@ -23,6 +23,8 @@
 //!
 //! Schema index: `Track` declares the extraction and its records.
 
+#[path = "Track/Extract.rs"]
 pub mod Extract;
 
+#[path = "Track/Project.rs"]
 pub mod Project;

@@ -5,7 +5,7 @@ use std::{collections::HashMap, path::PathBuf};
 use colored::Colorize;
 
 use crate::{
-	CLI::Run::{Argument::Struct, Verb::Enum as Verb},
+	CLI::Run::Contract::{Argument::Struct, Verb::Enum as Verb},
 	Configuration,
 	Configuration::Profile::Struct as Profile,
 	Runtime::{
@@ -20,7 +20,7 @@ pub(crate) fn Fn(Key:&str) -> bool {
 		Key,
 		&[
 			crate::Run::Values::Environment::Merge::Resolve::ShellVariables::Const,
-			Common::Environment::Keys::Build,
+			Common::Environment::Keys::Build::Const,
 		],
 	)
 }

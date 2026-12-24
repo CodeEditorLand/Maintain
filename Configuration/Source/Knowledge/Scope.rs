@@ -19,6 +19,7 @@
 //!
 //! Schema index: this file declares its children and owns `Enum`.
 
+#[path = "Scope/Text.rs"]
 pub mod Text;
 
 /// One ownership scope of a knowledge database.

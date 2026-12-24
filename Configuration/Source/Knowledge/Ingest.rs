@@ -27,8 +27,11 @@
 //!
 //! Schema index: `Ingest` declares its three leaves.
 
+#[path = "Ingest/Fn.rs"]
 pub mod Fn;
 
+#[path = "Ingest/Scope.rs"]
 pub mod Scope;
 
+#[path = "Ingest/Show.rs"]
 pub mod Show;

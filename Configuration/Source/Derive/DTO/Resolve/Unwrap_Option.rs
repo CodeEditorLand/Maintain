@@ -13,7 +13,7 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use crate::Derive::DTO::Raw::Raw_Type;
+use crate::Derive::DTO::Raw::Raw_Type::Enum as Raw_Type;
 
 /// Unwrap `Option<T>` and report its optional/nullable treatment.
 pub(crate) fn Fn(Raw:Raw_Type, Skip_If:Option<&str>) -> (Raw_Type, bool, bool) {

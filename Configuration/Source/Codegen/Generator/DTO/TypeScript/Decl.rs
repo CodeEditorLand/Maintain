@@ -10,8 +10,8 @@ use crate::Derive::DTO::Model::{
 	Item_Model::Struct as Item_Model,
 };
 use Syntactic::TypeScript::Model::{
-	Type as Type_Model,
-	Type_Decl,
+	Declare::Type_Decl::Struct as Type_Decl,
+	Type::Enum as Type_Model,
 };
 
 /// Map one derived DTO item to a typed declaration row.

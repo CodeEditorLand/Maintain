@@ -30,8 +30,8 @@ use crate::Derive::Editor::Project::Model::Variant::Struct as Variant;
 /// What one walk of the program produced.
 pub(crate) struct Struct {
 	/// The selected types.
-	Module:Module,
+	pub(crate) Module:Module,
 
 	/// What the walk could and could not do.
-	Diagnostic:Diagnostic,
+	pub(crate) Diagnostic:Diagnostic,
 }

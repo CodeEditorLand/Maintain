@@ -8,14 +8,20 @@
 //!
 //! - Nothing at this level: declaration file; each child owns its own contract.
 
+#[path = "Rest/RestChannels.rs"]
 pub mod RestChannels;
 
+#[path = "Rest/RestEvents.rs"]
 pub mod RestEvents;
 
+#[path = "Rest/RestProxies.rs"]
 pub mod RestProxies;
 
+#[path = "Rest/RestSchemas.rs"]
 pub mod RestSchemas;
 
+#[path = "Rest/RestServices.rs"]
 pub mod RestServices;
 
+#[path = "Rest/RestSurfaces.rs"]
 pub mod RestSurfaces;

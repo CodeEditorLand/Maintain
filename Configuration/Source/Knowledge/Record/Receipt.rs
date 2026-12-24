@@ -20,8 +20,10 @@
 //!
 //! Schema index: this file declares its children and owns `Type`.
 
+#[path = "Receipt/ImplCanonicalSealed.rs"]
 pub mod ImplCanonicalSealed;
 
+#[path = "Receipt/ImplCanonicalValue.rs"]
 pub mod ImplCanonicalValue;
 
 use serde::{Deserialize, Serialize};

@@ -13,7 +13,6 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use crate::Derive::Implementation::Derive::Fn::Fn;
 
 /// Read the string literals of one macro invocation, optionally filtered by
 /// prefix.

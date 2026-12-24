@@ -20,9 +20,9 @@ pub fn Fn(Store:Option<String>, Publish:bool, Run:bool) -> Type<()> {
 			let LandRoot = Root::Fn::Fn()?;
 
 			match Run {
-				true => crate::Viewer::Publish::Run(&LandRoot),
+				true => crate::Viewer::Publish::Run::Fn(&LandRoot),
 
-				false => crate::Viewer::Publish::Fn(&LandRoot),
+				false => crate::Viewer::Publish::Fn::Fn(&LandRoot),
 			}
 			.map_err(crate::Runtime::Error::Enum::Refused)
 		},

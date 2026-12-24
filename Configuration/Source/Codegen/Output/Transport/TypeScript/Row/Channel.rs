@@ -7,8 +7,8 @@
 use Common::Transport::Manifest::Entry::Channel;
 
 /// The typed object of one channel row.
-pub fn Fn(Row:&Channel) -> Syntactic::TypeScript::Model::Value {
-	use Syntactic::TypeScript::Model::Value;
+pub fn Fn(Row:&Channel) -> Syntactic::TypeScript::Model::Value::Enum {
+	use Syntactic::TypeScript::Model::Value::Enum as Value;
 
 	let mut Members:Vec<(String, Value)> = vec![
 		(String::from("ID"), Value::String(Row.ID.AsStr().to_string())),

@@ -60,7 +60,8 @@ pub fn Fn(
 		return Some(Refusal::Struct {
 			File:Target.Path.clone(),
 			Name:Name.to_string(),
-			Reason:Unreadable(&Target.Kind).to_string(),
+			Reason:crate::Update::Planning::Refuse::Rule::Unreadable::Fn(&Target.Kind)
+				.to_string(),
 		});
 	}
 

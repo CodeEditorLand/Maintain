@@ -22,7 +22,7 @@ pub fn Declare_All(Store:&Path) -> Result<usize, String> {
 	let mut Count = 0usize;
 
 	for &(Element, From, Kind, Variant) in Declared::Const {
-		super::Declare::Fn(Store, Element, From, Kind, Variant)?;
+		super::Declare::Declare(Store, Element, From, Kind, Variant)?;
 
 		Count += 1;
 	}

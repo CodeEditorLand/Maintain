@@ -54,16 +54,23 @@
 //! already generate; duplicating those lists in a monitor would create a
 //! second source of truth that drifts on the next generation.
 
+#[path = "Implementation/Derive.rs"]
 pub mod Derive;
 
+#[path = "Implementation/Parse.rs"]
 pub mod Parse;
 
+#[path = "Implementation/Path.rs"]
 pub mod Path;
 
+#[path = "Implementation/Read.rs"]
 pub mod Read;
 
+#[path = "Implementation/Record.rs"]
 pub mod Record;
 
+#[path = "Implementation/Surface.rs"]
 pub mod Surface;
 
+#[path = "Implementation/Table.rs"]
 pub mod Table;

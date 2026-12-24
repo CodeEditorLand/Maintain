@@ -18,16 +18,23 @@
 //! Because: the extraction and the transport derivation share one row shape per
 //! source table instead of restating the field names.
 
+#[path = "Record/Handler.rs"]
 pub mod Handler;
 
+#[path = "Record/Registry.rs"]
 pub mod Registry;
 
+#[path = "Record/Reverse.rs"]
 pub mod Reverse;
 
+#[path = "Record/ReverseExtractor.rs"]
 pub mod ReverseExtractor;
 
+#[path = "Record/RouteRow.rs"]
 pub mod RouteRow;
 
+#[path = "Record/RpcRow.rs"]
 pub mod RpcRow;
 
+#[path = "Record/WaterRpc.rs"]
 pub mod WaterRpc;

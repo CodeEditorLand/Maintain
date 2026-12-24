@@ -19,14 +19,20 @@
 //! Because: the coverage pins are one authored statement shared by the
 //! derivation and its tests.
 
+#[path = "Pin/ChannelCount.rs"]
 pub mod ChannelCount;
 
+#[path = "Pin/ChannelServerCount.rs"]
 pub mod ChannelServerCount;
 
+#[path = "Pin/EffectClaimCount.rs"]
 pub mod EffectClaimCount;
 
+#[path = "Pin/HandlerCount.rs"]
 pub mod HandlerCount;
 
+#[path = "Pin/ReverseRowCount.rs"]
 pub mod ReverseRowCount;
 
+#[path = "Pin/SkyEventCount.rs"]
 pub mod SkyEventCount;

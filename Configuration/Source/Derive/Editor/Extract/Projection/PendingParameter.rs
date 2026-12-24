@@ -32,11 +32,11 @@ use crate::Derive::Editor::Project::Model::Variant::Struct as Variant;
 /// One parameter, collected before its default is lowered.
 pub(crate) struct Struct<'a> {
 	/// The parameter name, in upstream spelling.
-	Name:String,
+	pub(crate) Name:String,
 
 	/// Its projected type.
-	Type:String,
+	pub(crate) Type:String,
 
 	/// Its default, still borrowed from the arena.
-	Default:Option<&'a ast::Expression<'a>>,
+	pub(crate) Default:Option<&'a ast::Expression<'a>>,
 }

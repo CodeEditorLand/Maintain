@@ -17,8 +17,10 @@
 //!
 //! Schema index: this file declares its children and owns `Type`.
 
+#[path = "Metadata/ImplCanonicalSealed.rs"]
 pub mod ImplCanonicalSealed;
 
+#[path = "Metadata/ImplCanonicalValue.rs"]
 pub mod ImplCanonicalValue;
 
 use serde::{Deserialize, Serialize};

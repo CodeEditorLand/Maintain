@@ -15,7 +15,11 @@
 //!
 //! - Does not write; `Run::Fn` owns the write and dry-run decision.
 
-use Syntactic::TypeScript::Model::{Kind, Module, Patch, Section, Value};
+use Syntactic::TypeScript::Model::{
+	Declare::{Kind::Enum as Kind, Patch::Struct as Patch},
+	Module::{Section::Enum as Section, Struct as Module},
+	Value::Enum as Value,
+};
 
 use crate::Runtime::Error::{Enum, Result::Type};
 

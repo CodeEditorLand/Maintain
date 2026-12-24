@@ -8,6 +8,8 @@
 //!
 //! - Nothing at this level: declaration file; each child owns its own contract.
 
+#[path = "Wire/Fields.rs"]
 pub mod Fields;
 
+#[path = "Wire/Name.rs"]
 pub mod Name;

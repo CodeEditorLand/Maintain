@@ -34,7 +34,7 @@ use crate::{
 		Contract::Verb,
 		Execution::{Apply, Show},
 		Inventory::{Tool, Verify},
-		Planning::{Plan, Plan::Model::Intent},
+		Planning::Plan::Model::Intent,
 	},
 };
 

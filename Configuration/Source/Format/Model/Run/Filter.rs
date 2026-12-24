@@ -10,10 +10,13 @@
 
 use crate::{
 	Format::{
-		Context::{Kind, Target, Tree},
-		Model::{Outcome, Report, Show},
+		Context::Tree,
+		Kind,
+		Model::{Report, Show},
+		Outcome,
 		Program::{Python, Rust, Shell, TypeScript},
 		Rule::{Blank, Keys, LineEnding, Markdown},
+		Target,
 	},
 	Runtime::{Error::Result::Type, Pool},
 };

@@ -13,6 +13,38 @@ use std::{
 	path::{Path, PathBuf},
 };
 
+use Store::{
+	Build::{Check, Freeze, Lock},
+	Contract::{
+		Capability,
+		Channel,
+		Command,
+		Composition,
+		Condition,
+		Constraint,
+		Proxy,
+		Route,
+		Schema,
+		Selection,
+		Service,
+	},
+	Flow::{Connection, Hook, Rail, Reducer},
+	Interface::{Boundary, Extension, ExtensionPoint, Host},
+	Inventory::{Keybinding, Menu},
+	Knowledge::{Concept, Mined},
+	Lifecycle::{Event, StateFamily, Terminal},
+	Projection::{
+		Column,
+		Consumer,
+		Filter,
+		Index,
+		Listener,
+		Requirement,
+		Subscription,
+		View,
+	},
+};
+
 /// Mountain's store-derived `Configuration/Generated/Rest` mirrors (R22/R17):
 /// seed a temp store from `Element/Rest/Generated/Fact` (facts families) plus
 /// the compiled-in defaults (authored families, including `Route`), run the
@@ -48,7 +80,7 @@ pub fn Fn() -> Result<(), String> {
 		($Family:ident, $Name:expr) => {{
 			let Path = Facts.join(format!("{}.json", $Name));
 
-			let Rows:Vec<Store::$Family::Type> =
+			let Rows:Vec<$Family::Type> =
 				match std::fs::read_to_string(&Path) {
 					Ok(Text) => {
 						serde_json::from_str(&Text).map_err(|Cause| {
@@ -59,14 +91,14 @@ pub fn Fn() -> Result<(), String> {
 					Err(_) => Vec::new(),
 				};
 
-			Store::$Family::Write(&TempStore, &Rows)
+			$Family::Write(&TempStore, &Rows)
 				.map_err(|Cause| format!("seed {}: {Cause}", $Name))?;
 		}};
 	}
 
 	macro_rules! Default_Seed {
 		($Family:ident) => {{
-			Store::$Family::Write(&TempStore, &Store::$Family::Defaults())
+			$Family::Write(&TempStore, &$Family::Defaults())
 				.map_err(|Cause| {
 					format!("seed default {}: {Cause}", stringify!($Family))
 				})?;
@@ -190,14 +222,14 @@ pub fn Fn() -> Result<(), String> {
 		std::env::set_var("OUT_DIR", &OutDir);
 	}
 
-	let Settled = Constructive::Emit::Settle_Expanded_Registries(
+	let Settled = Constructive::Emit::Settle::Settle_Expanded_Registries::Fn(
 		&mut Directives,
 		&TempStore,
 		Some(&TempDir),
 	)
 	.map_err(|Cause| format!("expanded registries: {Cause}"))
 	.and_then(|_| {
-		Constructive::Emit::Settle_Registries(
+		Constructive::Emit::Settle::Settle_Registries::Fn(
 			&mut Directives,
 			&TempStore,
 			Some(&TempDir),

@@ -16,7 +16,7 @@ pub fn Fn(Path:std::path::PathBuf) -> Type<()> {
 	crate::CLI::Run::Contract::ShowRecord::Fn(
 		&Path,
 		"activation",
-		Operational::Activation::Activation::Parse::Parse,
+		Operational::Activation::Activation::Struct::Parse,
 		|Each| Each.Check(),
 		|Each| Each.Digest(),
 	)

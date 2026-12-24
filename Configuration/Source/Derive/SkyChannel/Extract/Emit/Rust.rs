@@ -13,7 +13,7 @@ use crate::Derive::Channel::Project::Event;
 use crate::Derive::SkyChannel::Extract::Emit::Collect::Collect_Consts::Fn as Collect_Consts;
 use crate::Derive::SkyChannel::Extract::Emit::Collect::Collect_Tuples::Fn as Collect_Tuples;
 use crate::Derive::SkyChannel::Extract::Emit::Legacy::Fn as Legacy;
-use crate::Derive::SkyChannel::Extract::Emit::Rust::RustCollector::Struct as RustCollector;
+use crate::Derive::SkyChannel::Extract::Emit::Rust::RustCollector::Struct as RustCollector_Row;
 use crate::Derive::SkyChannel::Extract::Emit::Suffix::Collect_Suffixes::Fn as Collect_Suffixes;
 use crate::Derive::SkyChannel::Extract::Emit::Target::Enum;
 use crate::Derive::SkyChannel::Project::Emit;
@@ -46,7 +46,7 @@ pub fn Fn(
 
 	let Suffixes = Collect_Suffixes(&Source, Events);
 
-	let mut Collector = RustCollector {
+	let mut Collector = RustCollector_Row {
 		File:Path.to_string(),
 
 		Found:Vec::new(),
@@ -80,8 +80,11 @@ pub fn Fn(
 	Ok(Collector.Found)
 }
 
+#[path = "Rust/MacroTokens.rs"]
 pub mod MacroTokens;
 
+#[path = "Rust/RustCollector.rs"]
 pub mod RustCollector;
 
+#[path = "Rust/Visit_Group.rs"]
 pub mod Visit_Group;

@@ -29,7 +29,7 @@ use crate::Derive::DTO::Manifest::Family::Struct as Family;
 
 use crate::Derive::DTO::Model::Ts_Shape::Enum as Ts_Shape;
 
-use crate::Derive::DTO::Raw::Raw_Type;
+use crate::Derive::DTO::Raw::Raw_Type::Enum as Raw_Type;
 
 use crate::Derive::DTO::Resolve::Resolve_Item::Fn as Resolve_Item;
 

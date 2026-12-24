@@ -20,6 +20,8 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+#[path = "Identity/Fn.rs"]
 pub mod Fn;
 
+#[path = "Identity/Receipt.rs"]
 pub mod Receipt;

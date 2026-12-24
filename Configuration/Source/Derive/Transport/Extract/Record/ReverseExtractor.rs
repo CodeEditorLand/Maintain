@@ -12,4 +12,5 @@
 /// The reverse route selection pass.
 pub(crate) struct Struct;
 
+#[path = "ReverseExtractor/ImplVisit.rs"]
 pub mod ImplVisit;

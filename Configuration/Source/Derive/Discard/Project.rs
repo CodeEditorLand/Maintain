@@ -12,6 +12,8 @@
 //! - Does not prove an acknowledgement's reason is semantically true; the row
 //!   records the literal text at the call site only.
 
+#[path = "Project/Record.rs"]
 pub mod Record;
 
+#[path = "Project/Schema.rs"]
 pub mod Schema;

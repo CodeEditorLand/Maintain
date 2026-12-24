@@ -58,8 +58,11 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Call::Struct>, Vec<String>> {
 	Ok(Calls)
 }
 
+#[path = "Call/Variant.rs"]
 pub mod Variant;
 
+#[path = "Call/Visit.rs"]
 pub mod Visit;
 
+#[path = "Call/Walk.rs"]
 pub mod Walk;

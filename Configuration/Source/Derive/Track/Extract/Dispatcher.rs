@@ -19,14 +19,20 @@
 //! Because: the dispatcher's order and its outer match are one structural read
 //! shared by `Fn` and `Compare`.
 
+#[path = "Dispatcher/Collect.rs"]
 pub mod Collect;
 
+#[path = "Dispatcher/Collect_Else.rs"]
 pub mod Collect_Else;
 
+#[path = "Dispatcher/Find.rs"]
 pub mod Find;
 
+#[path = "Dispatcher/Function.rs"]
 pub mod Function;
 
+#[path = "Dispatcher/Order.rs"]
 pub mod Order;
 
+#[path = "Dispatcher/Read.rs"]
 pub mod Read;

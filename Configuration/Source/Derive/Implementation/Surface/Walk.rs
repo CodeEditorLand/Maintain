@@ -13,7 +13,6 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use crate::Derive::Implementation::Derive::Fn::Fn;
 
 /// Walk one directory tree collecting `.rs` surface files.
 pub(crate) fn Fn(

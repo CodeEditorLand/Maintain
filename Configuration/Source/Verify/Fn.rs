@@ -26,5 +26,5 @@ pub fn Fn(
 
 	B:&Path,
 ) -> Result<Replay::Report::Struct, Fault::Enum> {
-	Replay::Fn(A, B)
+	Replay::Fn::Fn(A, B)
 }

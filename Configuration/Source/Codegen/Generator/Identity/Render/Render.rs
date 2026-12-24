@@ -12,7 +12,10 @@
 //!
 //! - Does not write or compare the module; `Fn::Fn` owns the write decision.
 
-use Syntactic::TypeScript::Model::{Module, Section, Value};
+use Syntactic::TypeScript::Model::{
+	Module::{Section::Enum as Section, Struct as Module},
+	Value::Enum as Value,
+};
 
 use crate::Runtime::Error::{Enum, Result::Type};
 

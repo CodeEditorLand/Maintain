@@ -25,15 +25,15 @@ use crate::Derive::DTO::Raw::Raw_Type::Enum as Raw_Type;
 /// One parsed field before type resolution.
 #[derive(Debug, Clone)]
 pub(crate) struct Struct {
-	Name:String,
+	pub(crate) Name:String,
 
-	Wire_Name:String,
+	pub(crate) Wire_Name:String,
 
-	Optional:bool,
+	pub(crate) Optional:bool,
 
-	Nullable:bool,
+	pub(crate) Nullable:bool,
 
-	Flatten:bool,
+	pub(crate) Flatten:bool,
 
-	Type:Raw_Type,
+	pub(crate) Type:Raw_Type,
 }

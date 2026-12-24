@@ -13,7 +13,6 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use crate::Derive::Implementation::Derive::Fn::Fn;
 
 /// Every `Store::Foundation::Vocabulary::IPC::<Name>` reference in a source text.
 pub(crate) fn Fn(Text:&str) -> BTreeSet<String> {

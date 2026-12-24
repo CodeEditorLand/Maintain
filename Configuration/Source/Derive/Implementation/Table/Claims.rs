@@ -13,7 +13,6 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use crate::Derive::Implementation::Derive::Fn::Fn;
 
 /// Read the `Rows` const of `EffectClaims.rs` into `(Domain, Pattern, Kind)`.
 pub(crate) fn Fn(

@@ -21,10 +21,13 @@
 //!
 //! Schema index: this file declares its children and owns `Type`.
 
+#[path = "ReadOnly/Each.rs"]
 pub mod Each;
 
+#[path = "ReadOnly/Open.rs"]
 pub mod Open;
 
+#[path = "ReadOnly/Read.rs"]
 pub mod Read;
 
 /// One open knowledge database, without the right to write.

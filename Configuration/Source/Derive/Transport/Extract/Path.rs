@@ -18,16 +18,23 @@
 //! Because: the generated tables are one authored inventory shared by the
 //! extraction and its parity checks.
 
+#[path = "Path/ChannelServer.rs"]
 pub mod ChannelServer;
 
+#[path = "Path/HandlerRegistry.rs"]
 pub mod HandlerRegistry;
 
+#[path = "Path/Reverse.rs"]
 pub mod Reverse;
 
+#[path = "Path/VineProto.rs"]
 pub mod VineProto;
 
+#[path = "Path/VineRpc.rs"]
 pub mod VineRpc;
 
+#[path = "Path/WaterRoute.rs"]
 pub mod WaterRoute;
 
+#[path = "Path/WaterRpc.rs"]
 pub mod WaterRpc;

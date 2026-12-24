@@ -13,7 +13,6 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use crate::Derive::Implementation::Derive::Fn::Fn;
 
 /// Every `starts_with("...")` prefix literal in a source text.
 pub(crate) fn Fn(Text:&str) -> BTreeSet<String> {

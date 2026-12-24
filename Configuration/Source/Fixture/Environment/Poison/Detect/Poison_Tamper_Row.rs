@@ -20,7 +20,7 @@ use crate::Fixture::Environment::Scratch::Write_Channel_Rows;
 /// A tampered channel id changes the fixture text.
 pub fn Fn(StorePath:&Path, _SourceRoot:&Path) -> Result<(), String> {
 	With_Scratch::Fn(StorePath, "tamper-store-row", |Scratch| {
-		let Before = Fixture(StorePath);
+		let Before = Fixture::Fn(StorePath);
 
 		let mut Rows = Channel_Rows::Fn(Scratch)?;
 
@@ -32,7 +32,7 @@ pub fn Fn(StorePath:&Path, _SourceRoot:&Path) -> Result<(), String> {
 
 		Write_Channel_Rows::Fn(Scratch, &Rows)?;
 
-		if Fixture(Scratch) == Before {
+		if Fixture::Fn(Scratch) == Before {
 			return Err(String::from(
 				"a tampered store row left the fixture text unchanged",
 			));

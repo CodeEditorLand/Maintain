@@ -12,3 +12,10 @@ use crate::Format::{Kind, Model::Report, Target};
 
 /// The order the per-pass counts print in.
 pub const Const:[Kind::Enum; 6] = [
+	Kind::Enum::Dos2Unix,
+	Kind::Enum::Shell,
+	Kind::Enum::Markdown,
+	Kind::Enum::Prettier,
+	Kind::Enum::Python,
+	Kind::Enum::Rust,
+];

@@ -4,7 +4,7 @@
 //!
 //! - `Fn(Model:&Project::Model) -> Type<String>`: compose the TypeScript
 //!   manifest `Element/Wind/Source/Transport/Generated/Manifest.ts` as typed
-//!   `Syntactic::TypeScript::Model::Value` objects/arrays and patch the
+//!   `Syntactic::TypeScript::Model::Value::Enum` objects/arrays and patch the
 //!   authored `Transport.ts` skeleton's `ENTRY_COUNT`, `CHANNEL_COUNT`,
 //!   `CLASSIFIED_COUNT`, `ENTRIES`, `CHANNELS` and `CLASSIFIED` declarations
 //!   through `Syntactic::TypeScript::Machine::Entry::Run::Fn` (OXC AST build,
@@ -30,8 +30,8 @@ use crate::Runtime::Error::{Enum, Result::Type};
 /// Returns `Enum::Manifest` when the skeleton does not parse, a patch
 /// collides, a declaration has no initialiser, the rendered TypeScript does
 /// not round-trip or the type-check gate refuses it.
-pub fn Fn(Model:&Project::Model) -> Type<String> {
-	use Syntactic::TypeScript::Model::Value;
+pub fn Fn(Model:&Project::Model::Struct) -> Type<String> {
+	use Syntactic::TypeScript::Model::Value::Enum as Value;
 
 	let Entries:Vec<Value> =
 		Model.Entries.iter().map(super::Row::Entry::Fn).collect();

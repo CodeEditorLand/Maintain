@@ -36,7 +36,7 @@ use Common::{
 };
 
 use crate::Derive::Transport::Extract;
-use crate::Derive::Transport::Path;
+use crate::Derive::Transport::Path as Transport_Path;
 use crate::Derive::Transport::Policy;
 use crate::Derive::Transport::Project;
 use crate::Derive::Transport::Project::Classified::Struct as ClassifiedRow;
@@ -50,7 +50,7 @@ use crate::Runtime::Error::{Enum, Result::Type};
 /// inconsistent, when the Vine proto/RPC parity fails, or when the derived
 /// manifest does not validate.
 pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
-	let Knowledge = LandRoot.join(Path::StorePath::Const);
+	let Knowledge = LandRoot.join(Transport_Path::StorePath::Const);
 
 	let RestChannels =
 		crate::Build::Contract::Fact::Read::Fn(&Knowledge, "channels", Store::Contract::Channel::Read)
@@ -91,33 +91,33 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 	let ChannelServer = Extract::Entry::ChannelServer::Fn(LandRoot)?;
 
 	let MainContextText = std::fs::read_to_string(
-		LandRoot.join(Path::MainContextPath::Const),
+		LandRoot.join(Transport_Path::MainContextPath::Const),
 	)
 	.map_err(|Why| {
 		Enum::Manifest(format!(
 			"transport: cannot read `{}`: {Why}",
-			Path::MainContextPath::Const
+			Transport_Path::MainContextPath::Const
 		))
 	})?;
 
 	let MainContext = crate::Derive::Relay::Source::MainContext::Fn::Fn(
 		&MainContextText,
-		Path::MainContextPath::Const,
+		Transport_Path::MainContextPath::Const,
 	)
 	.map_err(|Errors| {
 		Enum::Manifest(format!("transport: {}", Errors.join("; ")))
 	})?;
 
-	let ClaimText = std::fs::read_to_string(LandRoot.join(Path::EffectClaimsPath::Const))
+	let ClaimText = std::fs::read_to_string(LandRoot.join(Transport_Path::EffectClaimsPath::Const))
 		.map_err(|Why| {
 			Enum::Manifest(format!(
 				"transport: cannot read `{}`: {Why}",
-				Path::EffectClaimsPath::Const
+				Transport_Path::EffectClaimsPath::Const
 			))
 		})?;
 
 	let ClaimRows =
-		crate::Derive::Relay::Source::Claims::Fn(&ClaimText, Path::EffectClaimsPath::Const)
+		crate::Derive::Relay::Source::Claims::Fn(&ClaimText, Transport_Path::EffectClaimsPath::Const)
 			.map_err(|Errors| {
 				Enum::Manifest(format!("transport: {}", Errors.join("; ")))
 			})?;
@@ -665,7 +665,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 		});
 	}
 
-	for &(Channel, _) in Common::IPC::ChannelStub::Table {
+	for &(Channel, _) in Common::IPC::ChannelStub::Table::Const {
 		Classified.push(ClassifiedRow {
 			Source:String::from("ChannelStub"),
 

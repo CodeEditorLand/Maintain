@@ -24,6 +24,8 @@
 //! owns, so the fallback is made explicit and a new handler without a row
 //! fails generation instead of inventing a name.
 
+#[path = "Override/Fn.rs"]
 pub mod Fn;
 
+#[path = "Override/Table.rs"]
 pub mod Table;

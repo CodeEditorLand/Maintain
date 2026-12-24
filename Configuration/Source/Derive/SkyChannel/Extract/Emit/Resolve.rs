@@ -15,8 +15,11 @@
 //! Because: consts, tuple helpers, local bindings and call arguments all
 //! resolve through one expression reader.
 
+#[path = "Resolve/Format_Expression.rs"]
 pub mod Format_Expression;
 
+#[path = "Resolve/Resolve_Expression.rs"]
 pub mod Resolve_Expression;
 
+#[path = "Resolve/Same.rs"]
 pub mod Same;

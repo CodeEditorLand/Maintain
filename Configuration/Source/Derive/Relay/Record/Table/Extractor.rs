@@ -8,12 +8,11 @@
 //!
 //! - One leaf of `Derive::Relay::Record::Table`; the parent module owns the shared contract.
 
-use crate::Derive::Relay::Record::Table::Struct;
-
 /// The selection pass.
 pub(crate) struct Struct<'a> {
 	/// The repository-relative path, for refusal messages.
-	Path:&'a str,
+	pub(crate) Path:&'a str,
 }
 
+#[path = "Extractor/ImplVisit.rs"]
 pub mod ImplVisit;

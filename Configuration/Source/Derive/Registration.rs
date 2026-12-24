@@ -17,6 +17,8 @@
 //!
 //! Schema index: `Registration` declares its child modules.
 
+#[path = "Registration/Extract.rs"]
 pub mod Extract;
 
+#[path = "Registration/Project.rs"]
 pub mod Project;

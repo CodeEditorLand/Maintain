@@ -7,5 +7,5 @@ use serde::Deserialize;
 pub(super) struct Struct {
 	/// The version string of the package.
 	#[serde(rename = "version")]
-	Version:String,
+	pub(super) Version:String,
 }

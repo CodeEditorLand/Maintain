@@ -39,8 +39,11 @@
 //!
 //! Schema index: `Pages` declares its three leaves.
 
+#[path = "Pages/Fn.rs"]
 pub mod Fn;
 
+#[path = "Pages/Locked.rs"]
 pub mod Locked;
 
+#[path = "Pages/Retry.rs"]
 pub mod Retry;

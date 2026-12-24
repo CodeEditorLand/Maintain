@@ -150,3 +150,60 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 				 }}"
 			));
 		}
+
+		Out.Line("}");
+
+		Out.Line("");
+	}
+
+	for (Name, Methods) in &Traits {
+		Out.Line(&format!("pub struct {Name}Provider;"));
+
+		Out.Line("");
+
+		Out.Line(&format!("impl {Name} for {Name}Provider {{"));
+
+		for Method in Methods {
+			Out.Line(&format!(
+				"	fn {Method}(&self) {{ todo!(\"{Name}::{Method}\") }}"
+			));
+		}
+
+		Out.Line("}");
+
+		Out.Line("");
+	}
+
+	let Out = Out.Finish();
+
+	let At = Context.Root.join("Target/Substitute/Provider.rs");
+
+	match At.parent() {
+		Some(Parent) => {
+			std::fs::create_dir_all(Parent).map_err(|Cause| {
+				format!(
+					"lower refused: cannot create `{}`: {Cause}",
+					Parent.display()
+				)
+			})?;
+		},
+
+		None => {},
+	}
+
+	std::fs::write(&At, &Out).map_err(|Cause| {
+		format!("lower refused: cannot write `{}`: {Cause}", At.display())
+	})?;
+
+	let Digest = Projective::File::Digest_Of::Fn(&Out);
+
+	Ok(Outcome {
+		Command:String::from("Lower::Provider"),
+
+		Digest,
+
+		Gate:String::from("contract present"),
+
+		Receipt:String::new(),
+	})
+}

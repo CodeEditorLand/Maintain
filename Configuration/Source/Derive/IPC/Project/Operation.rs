@@ -53,6 +53,8 @@ pub struct Struct {
 	pub Effect:Option<String>,
 }
 
+#[path = "Operation/ImplCanonicalSealed.rs"]
 pub mod ImplCanonicalSealed;
 
+#[path = "Operation/ImplCanonicalValue.rs"]
 pub mod ImplCanonicalValue;

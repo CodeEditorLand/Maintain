@@ -21,16 +21,23 @@
 //! Because: the sender scan resolves keys from literals, `format!` templates and
 //! vocabulary constants through one set of expression helpers.
 
+#[path = "Resolve/Add.rs"]
 pub mod Add;
 
+#[path = "Resolve/Is_Identifier.rs"]
 pub mod Is_Identifier;
 
+#[path = "Resolve/Normalize.rs"]
 pub mod Normalize;
 
+#[path = "Resolve/Resolve_Direct.rs"]
 pub mod Resolve_Direct;
 
+#[path = "Resolve/Resolve_Format.rs"]
 pub mod Resolve_Format;
 
+#[path = "Resolve/Resolve_Method_Expr.rs"]
 pub mod Resolve_Method_Expr;
 
+#[path = "Resolve/Resolve_Prefix.rs"]
 pub mod Resolve_Prefix;

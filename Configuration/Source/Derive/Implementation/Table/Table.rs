@@ -15,7 +15,6 @@ use std::{
 
 use crate::Derive::Implementation::Record::State::Row::Struct as Row;
 
-use crate::Derive::Implementation::Derive::Fn::Fn;
 
 /// Read a `const <Name>: &[Struct]` table into named string cells.
 pub(crate) fn Fn(

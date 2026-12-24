@@ -46,7 +46,7 @@ pub(crate) fn Fn(
 			},
 
 			Stmt::Expr(Expr::If(Value), _) => {
-				Collect(Value.then_branch.stmts.as_slice(), Names)?;
+				Fn(Value.then_branch.stmts.as_slice(), Names)?;
 
 				if let Some((_, Else)) = &Value.else_branch {
 					Collect_Else(Else, Names)?;

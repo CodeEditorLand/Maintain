@@ -14,10 +14,14 @@
 //!   the name from the `handle_*` spelling alone, while `Call` carries the
 //!   dispatch arm target `Extract::Join` matches against the exports.
 
+#[path = "Project/Call.rs"]
 pub mod Call;
 
+#[path = "Project/Handler.rs"]
 pub mod Handler;
 
+#[path = "Project/Wire.rs"]
 pub mod Wire;
 
+#[path = "Project/Schema.rs"]
 pub mod Schema;

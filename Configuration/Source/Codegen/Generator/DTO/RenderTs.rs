@@ -25,7 +25,13 @@ use std::{
 
 use Syntactic::TypeScript::{
 	Machine,
-	Model::{Import_Decl, Module, Section},
+	Model::{
+		Declare::Import_Decl::Struct as Import_Decl,
+		Module::{
+			Section::Enum as Section,
+			Struct as Module,
+		},
+	},
 };
 
 use crate::Derive::DTO::Model::Family_Model::Struct as Family_Model;
@@ -64,5 +70,5 @@ pub fn Fn(LandRoot:&Path, Family:&Family_Model) -> Type<String> {
 
 	let At = LandRoot.join(&Family.Outputs.Sky);
 
-	Machine::Module_At(&Module { Sections }, &At).map_err(Enum::Manifest)
+	Machine::Entry::Module_At::Fn(&Module { Sections }, &At).map_err(Enum::Manifest)
 }

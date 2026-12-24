@@ -24,5 +24,9 @@ use crate::Build::Transaction::Mountain::Pipeline::Run::Fn as Run;
 ///
 /// Returns a message naming the absent fact when `At` is not a file.
 pub fn Fn(At:&Path) -> Result<(), String> {
-	super::Require_Fact(At, "effect claim", File)
+	crate::Build::Transaction::Mountain::Pipeline::Require_Fact::Fn(
+		At,
+		"effect claim",
+		File,
+	)
 }

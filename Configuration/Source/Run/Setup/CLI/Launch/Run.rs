@@ -5,7 +5,7 @@ use std::{collections::HashMap, path::PathBuf};
 use colored::Colorize;
 
 use crate::{
-	CLI::Run::{Argument::Struct, Verb::Enum as Verb},
+	CLI::Run::Contract::{Argument::Struct, Verb::Enum as Verb},
 	Configuration,
 	Configuration::Profile::Struct as Profile,
 	Runtime::{
@@ -44,7 +44,7 @@ pub(crate) fn Fn(
 		Config,
 		Argument.MergeEnvironment,
 		&Argument.EnvironmentOverride,
-		Relevant,
+		crate::Run::Setup::CLI::Resolve::Relevant::Fn,
 	);
 
 	// The compiler every profile uses unless a later layer says otherwise, as

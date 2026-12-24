@@ -30,8 +30,11 @@
 //! Because: the producer must be runnable on its own, twice, with identical
 //! results, and against a mutated fixture as easily as upstream.
 
+#[path = "Run/Analyse.rs"]
 pub mod Analyse;
 
+#[path = "Run/Entry.rs"]
 pub mod Entry;
 
+#[path = "Run/Fingerprint.rs"]
 pub mod Fingerprint;

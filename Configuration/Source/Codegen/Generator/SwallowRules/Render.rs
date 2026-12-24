@@ -21,7 +21,7 @@
 pub fn Fn(
 	Providers:&[Store::Inventory::Provider::Type],
 ) -> Result<String, String> {
-	let Rules:Vec<Syntactic::TypeScript::Model::Value> =
+	let Rules:Vec<Syntactic::TypeScript::Model::Value::Enum> =
 		Store::Inventory::Provider::Swallow_Rules::Fn(Providers)
 			.into_iter()
 			.map(|(Pattern, Action, Redirect)| {
@@ -33,7 +33,7 @@ pub fn Fn(
 			})
 			.collect();
 
-	let Patches:[(String, Syntactic::TypeScript::Model::Value); 1] = [(
+	let Patches:[(String, Syntactic::TypeScript::Model::Value::Enum); 1] = [(
 		"Rules".to_string(),
 		Syntactic::TypeScript::Model::Value::Enum::Array_Inline(Rules),
 	)];

@@ -10,8 +10,8 @@
 //!
 //! Schema index: `Alias` declares the Mountain alias tree helpers.
 
-mod Insert;
+pub mod Insert;
 
-mod Node;
+pub mod Node;
 
-mod Tokens;
+pub mod Tokens;

@@ -11,4 +11,5 @@
 /// The selection pass.
 pub(crate) struct Struct;
 
+#[path = "Extractor/ImplVisit.rs"]
 pub mod ImplVisit;

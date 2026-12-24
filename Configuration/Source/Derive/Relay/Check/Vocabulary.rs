@@ -25,6 +25,8 @@ pub struct Struct {
 	pub Routes:BTreeSet<String>,
 }
 
+#[path = "Vocabulary/Fn.rs"]
 pub mod Fn;
 
+#[path = "Vocabulary/Resolve.rs"]
 pub mod Resolve;

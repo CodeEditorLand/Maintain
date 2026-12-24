@@ -14,8 +14,8 @@ use serde::{Deserialize, Serialize};
 #[derive(Deserialize)]
 pub(crate) struct Struct {
 	/// The channel name.
-	Name:String,
+	pub(crate) Name:String,
 
 	/// Whether Sky installs a listener.
-	ListenedFromSky:bool,
+	pub(crate) ListenedFromSky:bool,
 }

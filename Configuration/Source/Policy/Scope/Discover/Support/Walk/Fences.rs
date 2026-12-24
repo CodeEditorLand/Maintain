@@ -14,11 +14,6 @@ use prun::Crawl::{
 	Request::{Respect, Struct as Request},
 };
 
-use crate::{
-	Manifest::{Kind, Struct},
-	Runtime::Error::Result::Type,
-};
-
 pub mod Fn;
 
 pub mod Enter;

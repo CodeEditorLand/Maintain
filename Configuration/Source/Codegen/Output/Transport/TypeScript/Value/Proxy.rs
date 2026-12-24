@@ -7,8 +7,8 @@
 /// The typed object of one proxy reference.
 pub fn Fn(
 	Row:&Common::Transport::Manifest::Entry::ProxyRef,
-) -> Syntactic::TypeScript::Model::Value {
-	use Syntactic::TypeScript::Model::Value;
+) -> Syntactic::TypeScript::Model::Value::Enum {
+	use Syntactic::TypeScript::Model::Value::Enum as Value;
 
 	Value::Object(vec![
 		(String::from("ID"), Value::String(Row.ID.clone())),

@@ -7,8 +7,8 @@
 use Common::Transport::Manifest::Entry::Entry;
 
 /// The typed object of one shape reference.
-pub fn Fn(Row:&Entry) -> Syntactic::TypeScript::Model::Value {
-	use Syntactic::TypeScript::Model::Value;
+pub fn Fn(Row:&Entry) -> Syntactic::TypeScript::Model::Value::Enum {
+	use Syntactic::TypeScript::Model::Value::Enum as Value;
 
 	Value::Object(vec![
 		(String::from("Name"), Value::String(Row.Shape.Name.clone())),

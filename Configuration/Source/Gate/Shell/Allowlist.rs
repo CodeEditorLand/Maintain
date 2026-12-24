@@ -14,7 +14,7 @@ use std::path::Path;
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 	let mut Offending = Vec::new();
 
-	for Script in Scripts(LandRoot) {
+	for Script in crate::Gate::Shell::Scripts::Fn(LandRoot) {
 		if !crate::Gate::Shell::Allowed::Const.contains(
 			&Script.file_name().and_then(|Each| Each.to_str()).unwrap_or(""),
 		) {

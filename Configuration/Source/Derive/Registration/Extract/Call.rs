@@ -16,10 +16,14 @@
 //! Because: the registration extraction and its receipt count share one reader
 //! of registration call shapes.
 
+#[path = "Call/Callee.rs"]
 pub mod Callee;
 
+#[path = "Call/Member.rs"]
 pub mod Member;
 
+#[path = "Call/Name.rs"]
 pub mod Name;
 
+#[path = "Call/Record.rs"]
 pub mod Record;

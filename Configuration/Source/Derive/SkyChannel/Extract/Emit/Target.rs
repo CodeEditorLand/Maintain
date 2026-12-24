@@ -22,4 +22,5 @@ pub(crate) enum Enum {
 	Many(Vec<Enum>),
 }
 
+#[path = "Target/Sky.rs"]
 pub mod Sky;

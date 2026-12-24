@@ -2,7 +2,7 @@
 
 use crate::{
 	Manifest::Kind,
-	Update::Planning::Plan::{Action, Struct},
+	Update::Planning::Plan::{Model::Action, Struct},
 };
 
 /// The word a plan prints for one ecosystem.

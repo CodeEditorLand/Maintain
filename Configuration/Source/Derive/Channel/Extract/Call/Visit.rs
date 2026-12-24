@@ -39,18 +39,18 @@ pub(crate) fn Fn(
 				_ => {},
 			}
 
-			Visit(&Value.receiver, Function, Calls);
+			Fn(&Value.receiver, Function, Calls);
 
 			for Arg in &Value.args {
-				Visit(Arg, Function, Calls);
+				Fn(Arg, Function, Calls);
 			}
 		},
 
 		syn::Expr::Call(Value) => {
-			Visit(&Value.func, Function, Calls);
+			Fn(&Value.func, Function, Calls);
 
 			for Arg in &Value.args {
-				Visit(Arg, Function, Calls);
+				Fn(Arg, Function, Calls);
 			}
 		},
 
@@ -58,43 +58,43 @@ pub(crate) fn Fn(
 
 		// `.await`, `?`, casts and control flow all wrap the expression that
 		// carries the call; without these arms the walk stops at the wrapper.
-		syn::Expr::Await(Value) => Visit(&Value.base, Function, Calls),
+		syn::Expr::Await(Value) => Fn(&Value.base, Function, Calls),
 
-		syn::Expr::Try(Value) => Visit(&Value.expr, Function, Calls),
+		syn::Expr::Try(Value) => Fn(&Value.expr, Function, Calls),
 
-		syn::Expr::Cast(Value) => Visit(&Value.expr, Function, Calls),
+		syn::Expr::Cast(Value) => Fn(&Value.expr, Function, Calls),
 
 		syn::Expr::Assign(Value) => {
-			Visit(&Value.left, Function, Calls);
+			Fn(&Value.left, Function, Calls);
 
-			Visit(&Value.right, Function, Calls);
+			Fn(&Value.right, Function, Calls);
 		},
 
 		syn::Expr::If(Value) => {
-			Visit(&Value.cond, Function, Calls);
+			Fn(&Value.cond, Function, Calls);
 
 			Walk(&Value.then_branch, Function, Calls);
 
 			match &Value.else_branch {
-				Some((_, Each)) => Visit(Each, Function, Calls),
+				Some((_, Each)) => Fn(Each, Function, Calls),
 
 				None => {},
 			}
 		},
 
 		syn::Expr::Match(Value) => {
-			Visit(&Value.expr, Function, Calls);
+			Fn(&Value.expr, Function, Calls);
 
 			for Arm in &Value.arms {
-				Visit(&Arm.body, Function, Calls);
+				Fn(&Arm.body, Function, Calls);
 			}
 		},
 
-		syn::Expr::Paren(Value) => Visit(&Value.expr, Function, Calls),
+		syn::Expr::Paren(Value) => Fn(&Value.expr, Function, Calls),
 
-		syn::Expr::Reference(Value) => Visit(&Value.expr, Function, Calls),
+		syn::Expr::Reference(Value) => Fn(&Value.expr, Function, Calls),
 
-		syn::Expr::Unary(Value) => Visit(&Value.expr, Function, Calls),
+		syn::Expr::Unary(Value) => Fn(&Value.expr, Function, Calls),
 
 		_ => {},
 	}

@@ -7,8 +7,8 @@
 use Common::Transport::Manifest::Entry::{Entry, PriorityName};
 
 /// The typed object of one entry row.
-pub fn Fn(Row:&Entry) -> Syntactic::TypeScript::Model::Value {
-	use Syntactic::TypeScript::Model::Value;
+pub fn Fn(Row:&Entry) -> Syntactic::TypeScript::Model::Value::Enum {
+	use Syntactic::TypeScript::Model::Value::Enum as Value;
 
 	let mut Members:Vec<(String, Value)> = vec![
 		(String::from("ID"), Value::String(Row.ID.clone())),

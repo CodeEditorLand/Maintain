@@ -22,6 +22,8 @@
 //! Cohesive mechanism: `Fn`, `Rows` and `Str` are one extraction pass over the
 //! constant initialiser.
 
+#[path = "Extract/Fn.rs"]
 pub mod Fn;
 
+#[path = "Extract/Rows.rs"]
 pub mod Rows;

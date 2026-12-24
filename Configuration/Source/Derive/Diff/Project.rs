@@ -15,8 +15,11 @@
 //!
 //! Schema index: `Project` declares the records.
 
+#[path = "Project/Realization.rs"]
 pub mod Realization;
 
+#[path = "Project/Receipt.rs"]
 pub mod Receipt;
 
+#[path = "Project/Schema.rs"]
 pub mod Schema;

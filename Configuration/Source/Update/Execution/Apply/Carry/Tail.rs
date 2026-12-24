@@ -5,7 +5,7 @@ use std::path::Path;
 use crate::{
 	Manifest::{Cargo, Kind, NPM},
 	Runtime::{Command::Output, Error::Result::Type},
-	Update::Planning::Plan::{Action, Outcome, Struct},
+	Update::Planning::Plan::{Model::Action, Run::Outcome, Struct},
 };
 
 /// Print the last lines a failing program wrote.

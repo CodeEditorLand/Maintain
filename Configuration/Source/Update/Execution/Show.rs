@@ -22,7 +22,7 @@
 
 use crate::{
 	Manifest::Kind,
-	Update::Planning::Plan::{Action, Struct},
+	Update::Planning::Plan::{Model::Action, Struct},
 };
 
 pub mod Plan;

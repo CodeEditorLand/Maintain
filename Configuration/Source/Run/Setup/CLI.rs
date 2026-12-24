@@ -52,7 +52,7 @@ use std::{collections::HashMap, path::PathBuf};
 use colored::Colorize;
 
 use crate::{
-	CLI::Run::{Argument::Struct, Verb::Enum as Verb},
+	CLI::Run::Contract::{Argument::Struct, Verb::Enum as Verb},
 	Configuration,
 	Configuration::Profile::Struct as Profile,
 	Runtime::{

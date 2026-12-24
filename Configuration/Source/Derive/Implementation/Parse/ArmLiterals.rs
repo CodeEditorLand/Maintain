@@ -13,7 +13,6 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use crate::Derive::Implementation::Derive::Fn::Fn;
 
 /// Every quoted string literal directly followed by `=>` or `|`.
 pub(crate) fn Fn(Text:&str) -> BTreeSet<String> {

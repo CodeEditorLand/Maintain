@@ -11,4 +11,5 @@
 /// The import scan.
 pub(crate) struct Struct;
 
+#[path = "Imports/ImplVisit.rs"]
 pub mod ImplVisit;

@@ -11,7 +11,8 @@
 /// The declaration probe.
 pub(crate) struct Struct<'a> {
 	/// The class name to look for.
-	Type:&'a str,
+	pub(crate) Type:&'a str,
 }
 
+#[path = "Probe/ImplVisit.rs"]
 pub mod ImplVisit;

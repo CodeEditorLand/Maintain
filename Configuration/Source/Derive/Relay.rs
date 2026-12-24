@@ -67,8 +67,11 @@
 //! `Vocabulary` and `Validate` are one derivation and its gate; `Fallback` is
 //! the pure mirror of the TypeScript fallback the table feeds.
 
+#[path = "Relay/Check.rs"]
 pub mod Check;
 
+#[path = "Relay/Record.rs"]
 pub mod Record;
 
+#[path = "Relay/Source.rs"]
 pub mod Source;

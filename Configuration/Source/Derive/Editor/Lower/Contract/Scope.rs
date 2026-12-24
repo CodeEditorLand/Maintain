@@ -44,8 +44,11 @@ pub struct Struct {
 	pub Return:String,
 }
 
+#[path = "Scope/Known.rs"]
 pub mod Known;
 
+#[path = "Scope/Name.rs"]
 pub mod Name;
 
+#[path = "Scope/TypeOf.rs"]
 pub mod TypeOf;

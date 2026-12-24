@@ -31,14 +31,20 @@
 //! private `Extractor`, `Statement`, `Body`, `Expression`, `Member`, `Record`,
 //! `Callee` and `Name` helpers serve that pass alone.
 
+#[path = "Extract/Call.rs"]
 pub mod Call;
 
+#[path = "Extract/Extractor.rs"]
 pub mod Extractor;
 
+#[path = "Extract/Fn.rs"]
 pub mod Fn;
 
+#[path = "Extract/Found.rs"]
 pub mod Found;
 
+#[path = "Extract/Receipt.rs"]
 pub mod Receipt;
 
+#[path = "Extract/Walk.rs"]
 pub mod Walk;

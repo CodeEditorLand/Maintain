@@ -34,5 +34,6 @@ use crate::Build::Transaction::Mountain::Tauri;
 /// Cargo runs Mountain's build script, so the build driver prepares the
 /// private frontend after Sky has built `Sky/Target`.
 pub(crate) fn Fn(Root:&Path) -> Result<(), String> {
-	Tauri::Prepare_Frontend(Root).map_err(|Cause| Cause.to_string())
+	crate::Build::Transaction::Mountain::Tauri::Prepare_Frontend::Fn(Root)
+		.map_err(|Cause| Cause.to_string())
 }

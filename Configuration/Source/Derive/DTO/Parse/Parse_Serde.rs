@@ -25,7 +25,7 @@ use syn::{
 	parse::Parser as _,
 };
 
-use crate::Derive::DTO::Raw::Serde_Info;
+use crate::Derive::DTO::Raw::Serde_Info::Struct as Serde_Info;
 
 /// Parse the serde attributes of one attribute list.
 pub(crate) fn Fn(Attrs:&[Attribute]) -> Serde_Info {

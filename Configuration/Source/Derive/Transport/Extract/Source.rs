@@ -15,10 +15,14 @@
 //! Because: the generated Rust tables share one reader for their string cells
 //! and pairs.
 
+#[path = "Source/Cell.rs"]
 pub mod Cell;
 
+#[path = "Source/Pairs.rs"]
 pub mod Pairs;
 
+#[path = "Source/Read.rs"]
 pub mod Read;
 
+#[path = "Source/Table.rs"]
 pub mod Table;

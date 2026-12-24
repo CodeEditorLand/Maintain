@@ -91,3 +91,7 @@ mod Tests {
 		                serde_json::json!({\n\t\t\"compilerOptions\": \
 		                {\n\t\t\t\"noEmit\": true,\n\t\t\t\"rootDir\": \
 		                EditorAbs.join(\"src\").to_string_lossy(),\n\t\t\t\"\
+typeRoots\": [\"./node_modules/@types\", \"./node_modules\"],\n\t\t\t\"types\": Types\n\t\t},\n\t\t\"exclude\": [\"**/test/**\", \"**/*.test.ts\"],\n\t\t\"extends\": EditorAbs.join(\"src\").join(\"tsconfig.json\").to_string_lossy()\n\t});\n}\n"
+		);
+	}
+}

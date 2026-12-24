@@ -13,8 +13,11 @@
 //! Because: the fact tree and generated cross-check tables are one authored
 //! statement shared by the derivation and its audit.
 
+#[path = "Path/EffectClaimsPath.rs"]
 pub mod EffectClaimsPath;
 
+#[path = "Path/MainContextPath.rs"]
 pub mod MainContextPath;
 
+#[path = "Path/StorePath.rs"]
 pub mod StorePath;

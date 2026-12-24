@@ -35,15 +35,18 @@ use crate::{
 	Configuration::Parse::KeyValue,
 	Run::Values::Fallback::{
 		Const as DirectoryDefault,
-		DebugEnvironmentVariable::Const as DebugEnvironmentVariable,
-		HotReloadEnvironmentVariable::Const as HotReloadEnvironmentVariable,
-		ProfileDefault::Const as ProfileDefault,
-		WatchEnvironmentVariable::Const as WatchEnvironmentVariable,
+		Switch::{
+			DebugEnvironmentVariable::Const as DebugEnvironmentVariable,
+			HotReloadEnvironmentVariable::Const as HotReloadEnvironmentVariable,
+			ProfileDefault::Const as ProfileDefault,
+			WatchEnvironmentVariable::Const as WatchEnvironmentVariable,
+		},
 	},
 };
 
 pub mod Variable;
 
+#[derive(Parser, Debug, Clone)]
 pub struct Struct {
 	/// The working directory the development server starts in.
 	#[arg(long = "Directory", env = crate::Run::Setup::Argument::Variable::DirEnvironmentVariable::Const, default_value = DirectoryDefault)]

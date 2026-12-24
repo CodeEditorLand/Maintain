@@ -8,6 +8,8 @@
 //!
 //! - Nothing at this level: declaration file; each child owns its own contract.
 
+#[path = "Derive/Fn.rs"]
 pub mod Fn;
 
+#[path = "Derive/Write.rs"]
 pub mod Write;

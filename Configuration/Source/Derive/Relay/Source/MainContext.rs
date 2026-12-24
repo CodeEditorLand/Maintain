@@ -21,8 +21,11 @@ pub struct Struct {
 	pub Methods:usize,
 }
 
+#[path = "MainContext/Extractor.rs"]
 pub mod Extractor;
 
+#[path = "MainContext/Fn.rs"]
 pub mod Fn;
 
+#[path = "MainContext/ObjectString.rs"]
 pub mod ObjectString;

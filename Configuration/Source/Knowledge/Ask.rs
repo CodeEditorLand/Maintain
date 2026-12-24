@@ -26,8 +26,11 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+#[path = "Ask/Fn.rs"]
 pub mod Fn;
 
+#[path = "Ask/One.rs"]
 pub mod One;
 
+#[path = "Ask/Row.rs"]
 pub mod Row;

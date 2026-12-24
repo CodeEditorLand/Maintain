@@ -33,7 +33,7 @@ use crate::Runtime::Error::{Enum, Result::Type};
 /// Returns `Enum::Manifest` when the skeleton does not parse, a patch collides,
 /// a declaration has no initialiser or the rendered TypeScript does not parse.
 pub fn Fn(Rows:&[Route]) -> Type<String> {
-	use Syntactic::TypeScript::Model::Value;
+	use Syntactic::TypeScript::Model::Value::Enum as Value;
 
 	let Notification =
 		Rows.iter().filter(|Each| Each.Kind == "Notification").count();

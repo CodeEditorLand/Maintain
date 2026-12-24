@@ -22,7 +22,7 @@
 use crate::Derive::Transport::Project;
 
 /// Render the generated Rust manifest module.
-pub fn Fn(Model:&Project::Model) -> String {
+pub fn Fn(Model:&Project::Model::Struct) -> String {
 	let mut Out =
 		String::from(super::super::Constants::Header::Const);
 

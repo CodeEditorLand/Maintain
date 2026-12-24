@@ -15,6 +15,8 @@
 //!
 //! Schema index: `Define` declares the extraction and its record.
 
+#[path = "Define/Extract.rs"]
 pub mod Extract;
 
+#[path = "Define/Project.rs"]
 pub mod Project;

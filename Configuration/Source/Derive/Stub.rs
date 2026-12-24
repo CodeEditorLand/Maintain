@@ -15,6 +15,8 @@
 //!
 //! Schema index: `Stub` declares the extraction and its record.
 
+#[path = "Stub/Extract.rs"]
 pub mod Extract;
 
+#[path = "Stub/Project.rs"]
 pub mod Project;

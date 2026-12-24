@@ -14,6 +14,8 @@
 //! Because: the classification reasons are one authored statement shared by the
 //! derivation and its tests.
 
+#[path = "Claim/ClaimPattern.rs"]
 pub mod ClaimPattern;
 
+#[path = "Claim/ClaimUnreferenced.rs"]
 pub mod ClaimUnreferenced;

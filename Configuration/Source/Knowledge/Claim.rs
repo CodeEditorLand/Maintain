@@ -27,12 +27,17 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+#[path = "Claim/All.rs"]
 pub mod All;
 
+#[path = "Claim/Declare.rs"]
 pub mod Declare;
 
+#[path = "Claim/Declare_All.rs"]
 pub mod Declare_All;
 
+#[path = "Claim/Declared.rs"]
 pub mod Declared;
 
+#[path = "Claim/Ready.rs"]
 pub mod Ready;

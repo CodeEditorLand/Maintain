@@ -21,7 +21,7 @@ pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 
 		let Some(Row) = Rows
 			.iter_mut()
-			.find(|Each| Resolves(SourceRoot, &Each.Module, None))
+			.find(|Each| Resolves::Fn(SourceRoot, &Each.Module, None))
 		else {
 			return Err(String::from("no channel row resolves to a module"));
 		};
@@ -30,7 +30,7 @@ pub fn Fn(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
 
 		Write_Channel_Rows::Fn(Scratch, &Rows)?;
 
-		match Baseline(Scratch, SourceRoot) {
+		match Baseline::Fn(Scratch, SourceRoot) {
 			Ok(()) => {
 				Err(String::from(
 					"a line past the end of the file was not detected by provenance",

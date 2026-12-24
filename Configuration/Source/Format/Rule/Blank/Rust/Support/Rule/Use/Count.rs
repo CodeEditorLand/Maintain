@@ -9,6 +9,6 @@
 //! - One leaf of `Format::Rule::Blank::Rust::Use`; the parent module owns the shared contract.
 
 /// How many times `Character` occurs in `Line`.
-fn Fn(Line:&str, Character:char) -> i64 {
+pub fn Fn(Line:&str, Character:char) -> i64 {
 	Line.matches(Character).count() as i64
 }

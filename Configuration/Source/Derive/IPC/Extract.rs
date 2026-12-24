@@ -32,14 +32,20 @@
 //! private `Extractor`, `Constant`, `Named` and `Slice` helpers serve that
 //! entry alone.
 
+#[path = "Extract/Constant.rs"]
 pub mod Constant;
 
+#[path = "Extract/Extractor.rs"]
 pub mod Extractor;
 
+#[path = "Extract/Fn.rs"]
 pub mod Fn;
 
+#[path = "Extract/Named.rs"]
 pub mod Named;
 
+#[path = "Extract/Request.rs"]
 pub mod Request;
 
+#[path = "Extract/Slice.rs"]
 pub mod Slice;

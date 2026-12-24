@@ -18,8 +18,8 @@ use crate::Runtime::{
 /// One `.gitmodules` file: its comments and its sections.
 pub(crate) struct Struct {
 	/// Comment lines before the first section.
-	Prelude:Vec<String>,
+	pub(crate) Prelude:Vec<String>,
 
 	/// Sections in file order.
-	Sections:Vec<super::Section::Struct>,
+	pub(crate) Sections:Vec<super::Section::Struct>,
 }

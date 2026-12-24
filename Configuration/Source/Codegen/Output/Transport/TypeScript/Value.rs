@@ -11,12 +11,12 @@
 //!
 //! Schema index: `Value` declares the Transport TypeScript value helpers.
 
-mod Cancellation;
+pub mod Cancellation;
 
-mod Handler;
+pub mod Handler;
 
-mod Names;
+pub mod Names;
 
-mod Proxy;
+pub mod Proxy;
 
-mod Shape;
+pub mod Shape;

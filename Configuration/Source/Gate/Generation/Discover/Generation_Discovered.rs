@@ -11,11 +11,11 @@
 /// One discovered generator: the id, producer and source the tree declares.
 pub struct Struct {
 	/// Stable generator id.
-	pub(super) ID:String,
+	pub ID:String,
 
 	/// Provenance producer.
-	pub(super) Producer:String,
+	pub Producer:String,
 
 	/// Generator source relative to the Land root.
-	pub(super) Source:String,
+	pub Source:String,
 }

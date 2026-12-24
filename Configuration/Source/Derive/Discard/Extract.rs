@@ -32,16 +32,23 @@
 //! Cohesive mechanism: `Fn`, the `Collector` visitor and the token scanner are
 //! one selection pass over the parsed file and its macro token streams.
 
+#[path = "Extract/Collector.rs"]
 pub mod Collector;
 
+#[path = "Extract/First_Literal.rs"]
 pub mod First_Literal;
 
+#[path = "Extract/Fn.rs"]
 pub mod Fn;
 
+#[path = "Extract/Path_Ends.rs"]
 pub mod Path_Ends;
 
+#[path = "Extract/Reason_Of.rs"]
 pub mod Reason_Of;
 
+#[path = "Extract/Scan_Ack.rs"]
 pub mod Scan_Ack;
 
+#[path = "Extract/Scan_Tokens.rs"]
 pub mod Scan_Tokens;

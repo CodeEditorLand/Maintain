@@ -3,7 +3,6 @@
 use std::{collections::HashMap, fs, path::Path};
 use serde::Serialize;
 use crate::{
-	Build::Resolution::Route::Table::Route_Row::Struct,
 	Runtime::Error::{Enum, Result::Type},
 };
 
@@ -22,8 +21,8 @@ use crate::Build::Driver::Verify::Allow_Noop::Fn as Allow_Noop;
 pub(crate) struct Struct<'a> {
 	/// The manifest body.
 	#[serde(flatten)]
-	Body:Body<'a>,
+	pub(super) Body:Body<'a>,
 
 	/// The digest of the serialised body.
-	Digest:String,
+	pub(super) Digest:String,
 }

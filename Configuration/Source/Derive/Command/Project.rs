@@ -17,10 +17,14 @@
 //!
 //! Schema index: `Project` declares the records.
 
+#[path = "Project/Contribution.rs"]
 pub mod Contribution;
 
+#[path = "Project/Extraction.rs"]
 pub mod Extraction;
 
+#[path = "Project/Registration.rs"]
 pub mod Registration;
 
+#[path = "Project/Schema.rs"]
 pub mod Schema;

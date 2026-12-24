@@ -15,4 +15,5 @@ pub(crate) struct Struct {
 	pub(crate) Pair:Vec<(String, String)>,
 }
 
+#[path = "Table/ImplParse.rs"]
 pub mod ImplParse;

@@ -8,6 +8,8 @@
 //!
 //! - One leaf of `Configuration::Profile::CLI::Inspect`; the parent module owns the shared contract.
 
+use colored::Colorize;
+
 use crate::{
 	Configuration,
 	Configuration::Profile::Struct as Profile,

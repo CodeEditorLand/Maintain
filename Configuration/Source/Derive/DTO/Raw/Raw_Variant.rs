@@ -13,9 +13,9 @@ use crate::Derive::DTO::Raw::Raw_Type::Enum as Raw_Type;
 /// One parsed variant before type resolution.
 #[derive(Debug, Clone)]
 pub(crate) struct Struct {
-	Name:String,
+	pub(crate) Name:String,
 
-	Wire_Name:String,
+	pub(crate) Wire_Name:String,
 
-	Payload:Option<Raw_Type>,
+	pub(crate) Payload:Option<Raw_Type>,
 }

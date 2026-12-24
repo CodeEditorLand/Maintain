@@ -19,8 +19,8 @@ pub fn Fn(
 	Events:&[Event::Struct],
 
 	Calls:&[Call::Struct],
-) -> Vec<Route::Struct::Struct> {
-	let mut Routes:Vec<Route::Struct::Struct> = Vec::new();
+) -> Vec<Route::Struct> {
+	let mut Routes:Vec<Route::Struct> = Vec::new();
 
 	for Each in Calls {
 		let Wire =
@@ -30,7 +30,7 @@ pub fn Fn(
 				None => continue,
 			};
 
-		Routes.push(Route::Struct::Struct {
+		Routes.push(Route::Struct {
 			Function:Each.Function.clone(),
 
 			Variant:Each.Variant.clone(),

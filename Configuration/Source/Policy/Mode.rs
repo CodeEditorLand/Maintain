@@ -19,8 +19,22 @@
 //! Because: every update answers this question first, and a closed enum
 //! stops a verb from inventing a fourth mode or comparing strings.
 
+use clap::ValueEnum;
+use serde::{Deserialize, Serialize};
+
 pub mod Display;
 
+#[derive(
+	Debug,
+	Clone,
+	Copy,
+	PartialEq,
+	Eq,
+	Deserialize,
+	Serialize,
+	schemars::JsonSchema,
+	ValueEnum,
+)]
 #[schemars(rename = "Mode")]
 #[serde(rename_all = "lowercase")]
 pub enum Enum {

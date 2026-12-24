@@ -8,6 +8,8 @@
 //!
 //! - One leaf of `Format::Model::Show`; the parent module owns the shared contract.
 
+use clap::ValueEnum;
+
 use crate::Format::{Kind, Model::Report, Target};
 
 /// The word a line prints for one pass: the word `--Only` accepts.

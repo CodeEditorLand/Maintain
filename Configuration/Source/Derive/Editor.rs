@@ -21,10 +21,14 @@
 //!
 //! Schema index: `Editor` declares the editor projection context.
 
+#[path = "Editor/Extract.rs"]
 pub mod Extract;
 
+#[path = "Editor/Lower.rs"]
 pub mod Lower;
 
+#[path = "Editor/Parse.rs"]
 pub mod Parse;
 
+#[path = "Editor/Project.rs"]
 pub mod Project;

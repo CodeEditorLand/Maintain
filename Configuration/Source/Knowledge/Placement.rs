@@ -34,14 +34,20 @@
 //!
 //! Schema index: `Placement` declares its six leaves.
 
+#[path = "Placement/Active.rs"]
 pub mod Active;
 
+#[path = "Placement/Apply.rs"]
 pub mod Apply;
 
+#[path = "Placement/Fallback.rs"]
 pub mod Fallback;
 
+#[path = "Placement/Fn.rs"]
 pub mod Fn;
 
+#[path = "Placement/Locked.rs"]
 pub mod Locked;
 
+#[path = "Placement/Snapshot.rs"]
 pub mod Snapshot;

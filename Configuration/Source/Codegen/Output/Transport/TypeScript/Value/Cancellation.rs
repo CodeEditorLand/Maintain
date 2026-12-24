@@ -5,8 +5,8 @@
 //! - `Fn() -> Value`: the typed object of one cancellation policy.
 
 /// The typed object of one cancellation policy.
-pub fn Fn() -> Syntactic::TypeScript::Model::Value {
-	use Syntactic::TypeScript::Model::Value;
+pub fn Fn() -> Syntactic::TypeScript::Model::Value::Enum {
+	use Syntactic::TypeScript::Model::Value::Enum as Value;
 
 	Value::Object(vec![
 		(String::from("Supported"), Value::Bool(false)),

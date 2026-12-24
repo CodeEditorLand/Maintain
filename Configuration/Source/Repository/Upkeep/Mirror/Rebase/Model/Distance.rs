@@ -9,14 +9,14 @@ use crate::Runtime::{Error::Result::Type, Report};
 /// How far one repository's two branches sit apart, and the commits they name.
 pub(crate) struct Struct {
 	/// Commits `Patch` carries that `Mirror` does not.
-	Ahead:usize,
+	pub(crate) Ahead:usize,
 
 	/// Commits `Mirror` carries that `Patch` does not.
-	Behind:usize,
+	pub(crate) Behind:usize,
 
 	/// The commit `Patch` names.
-	From:git2::Oid,
+	pub(crate) From:git2::Oid,
 
 	/// The commit `Mirror` names.
-	Onto:git2::Oid,
+	pub(crate) Onto:git2::Oid,
 }

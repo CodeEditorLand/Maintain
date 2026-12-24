@@ -33,17 +33,17 @@
 use std::{collections::HashMap, fs, path::Path};
 use serde::Serialize;
 use crate::{
-	Build::Resolution::Route::Table::Route_Row::Struct,
+	Build::Resolution::Route::Table::Route_Row::Struct as Route_Row,
 	Runtime::Error::{Enum, Result::Type},
 };
 
 use crate::Build::Driver::Verify::Destination::Const as Destination;
 use crate::Build::Driver::Verify::Producer::Const as Producer;
 use crate::Build::Driver::Verify::Discard::Const as Discard;
-use crate::Build::Driver::Verify::Resources::Struct as Resources;
-use crate::Build::Driver::Verify::Ipc::Struct as Ipc;
-use crate::Build::Driver::Verify::Body::Struct as Body;
-use crate::Build::Driver::Verify::Manifest::Struct as Manifest;
+use crate::Build::Driver::Verify::Resources::Struct as Resources_Row;
+use crate::Build::Driver::Verify::Ipc::Struct as Ipc_Row;
+use crate::Build::Driver::Verify::Body::Struct as Body_Row;
+use crate::Build::Driver::Verify::Manifest::Struct as Manifest_Row;
 use crate::Build::Driver::Verify::Allow_Noop::Fn as Allow_Noop;
 
 /// Write the verification manifest for one build.
@@ -136,7 +136,7 @@ pub fn Fn(
 
 	let AllowNoop = Allow_Noop(LandRoot)?;
 
-	let Body = Body {
+	let Body = Body_Row {
 		Producer,
 
 		Profile,
@@ -151,17 +151,17 @@ pub fn Fn(
 
 		DocumentMarker:&Product,
 
-		Resources:Resources { Min:Required.len(), Required:&Required },
+		Resources:Resources_Row { Min:Required.len(), Required:&Required },
 
 		Sidecars,
 
-		Ipc:Ipc { AllowNoop:&AllowNoop },
+		Ipc:Ipc_Row { AllowNoop:&AllowNoop },
 	};
 
 	let Raw =
 		Tabular::Record::JSON::Encode::Tabbed::Fn(&Body).map_err(|Cause| Enum::Manifest(Cause))?;
 
-	let Final = Manifest { Body, Digest:Projective::File::Digest_Of::Fn(&Raw) };
+	let Final = Manifest_Row { Body, Digest:Projective::File::Digest_Of::Fn(&Raw) };
 
 	let Text =
 		Tabular::Record::JSON::Encode::Tabbed::Fn(&Final).map_err(|Cause| Enum::Manifest(Cause))?;

@@ -30,10 +30,11 @@ use crate::Derive::Editor::Project::Model::Variant::Struct as Variant;
 /// The selection pass.
 pub(crate) struct Struct<'a> {
 	/// The class to project.
-	Type:&'a str,
+	pub(crate) Type:&'a str,
 
 	/// The types another module already contributed.
-	Known:&'a [Type],
+	pub(crate) Known:&'a [Type],
 }
 
+#[path = "Extractor/ImplVisit.rs"]
 pub mod ImplVisit;

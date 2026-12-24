@@ -82,3 +82,6 @@ pub fn Fn() -> Result<(), String> {
 	})();
 
 	let _ = std::fs::remove_dir_all(&Temp);
+
+	Outcome
+}

@@ -60,12 +60,17 @@
 //! and `Scope`'s private methods serve that vocabulary and splitting them
 //! would scatter the refusal rules.
 
+#[path = "Lower/Binding.rs"]
 pub mod Binding;
 
+#[path = "Lower/Contract.rs"]
 pub mod Contract;
 
+#[path = "Lower/Expression.rs"]
 pub mod Expression;
 
+#[path = "Lower/Operator.rs"]
 pub mod Operator;
 
+#[path = "Lower/Statement.rs"]
 pub mod Statement;

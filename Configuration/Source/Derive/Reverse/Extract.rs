@@ -34,10 +34,14 @@
 //! the generator, so one committed file serves both without a second parser
 //! dependency.
 
+#[path = "Extract/Fn.rs"]
 pub mod Fn;
 
+#[path = "Extract/Json.rs"]
 pub mod Json;
 
+#[path = "Extract/Parse.rs"]
 pub mod Parse;
 
+#[path = "Extract/Row.rs"]
 pub mod Row;

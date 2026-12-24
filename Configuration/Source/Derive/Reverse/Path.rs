@@ -17,10 +17,14 @@
 //! Because: the policy and fact locations are one authored statement shared by
 //! the derivation and its audit.
 
+#[path = "Path/PolicyPath.rs"]
 pub mod PolicyPath;
 
+#[path = "Path/ProxiesName.rs"]
 pub mod ProxiesName;
 
+#[path = "Path/SchemasName.rs"]
 pub mod SchemasName;
 
+#[path = "Path/StorePath.rs"]
 pub mod StorePath;

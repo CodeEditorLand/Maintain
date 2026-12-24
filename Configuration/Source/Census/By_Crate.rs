@@ -45,7 +45,7 @@ pub fn Fn(Root:&Path) -> Result<Vec<(String, Struct)>, String> {
 
 			Out.push((
 				format!("{Group}/{}", Entry.file_name().to_string_lossy()),
-				super::Fn(&Path)?,
+				super::Fn::Fn(&Path)?,
 			));
 		}
 	}

@@ -32,16 +32,23 @@
 //!
 //! Schema index: `Round` declares its seven leaves.
 
+#[path = "Round/Cap.rs"]
 pub mod Cap;
 
+#[path = "Round/Clock.rs"]
 pub mod Clock;
 
+#[path = "Round/Fn.rs"]
 pub mod Fn;
 
+#[path = "Round/Input.rs"]
 pub mod Input;
 
+#[path = "Round/Outcome.rs"]
 pub mod Outcome;
 
+#[path = "Round/Recorded.rs"]
 pub mod Recorded;
 
+#[path = "Round/State.rs"]
 pub mod State;

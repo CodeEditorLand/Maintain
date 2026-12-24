@@ -14,14 +14,14 @@ use serde::{Deserialize, Serialize};
 #[derive(Deserialize)]
 pub(crate) struct Struct {
 	/// The handler function name.
-	FunctionName:String,
+	pub(crate) FunctionName:String,
 
 	/// The wire name.
-	WireName:String,
+	pub(crate) WireName:String,
 
 	/// The handler file.
-	File:String,
+	pub(crate) File:String,
 
 	/// The handler module.
-	Module:String,
+	pub(crate) Module:String,
 }

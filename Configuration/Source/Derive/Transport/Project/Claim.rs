@@ -19,10 +19,14 @@
 //! Because: the effect claim table and the manifest resolve names through one
 //! normalised index instead of comparing raw spellings.
 
+#[path = "Claim/ClaimFor.rs"]
 pub mod ClaimFor;
 
+#[path = "Claim/ClaimMatches.rs"]
 pub mod ClaimMatches;
 
+#[path = "Claim/ClaimNames.rs"]
 pub mod ClaimNames;
 
+#[path = "Claim/Matches.rs"]
 pub mod Matches;

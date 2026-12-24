@@ -26,6 +26,8 @@
 //! the shared `Syntactic::TypeScript::Parse` entry for both the source type and
 //! the parse.
 
+#[path = "Parse/Fn.rs"]
 pub mod Fn;
 
+#[path = "Parse/Visit.rs"]
 pub mod Visit;

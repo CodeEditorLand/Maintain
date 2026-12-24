@@ -25,7 +25,7 @@ use syn::{
 	parse::Parser as _,
 };
 
-use crate::Derive::DTO::Model::Item_Kind;
+use crate::Derive::DTO::Model::Item_Kind::Enum as Item_Kind;
 
 use crate::Derive::DTO::Model::Mountain_Item::Struct as Mountain_Item;
 

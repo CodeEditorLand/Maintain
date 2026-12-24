@@ -30,7 +30,7 @@ pub fn Fn(StorePath:&Path, _SourceRoot:&Path) -> Result<(), String> {
 
 		Write_Channel_Rows::Fn(Scratch, &Rows)?;
 
-		match No_Test_Fixtures(Scratch) {
+		match No_Test_Fixtures::Fn(Scratch) {
 			Ok(()) => Err(String::from("a test path row was not detected")),
 
 			Err(_) => Ok(()),

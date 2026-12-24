@@ -49,6 +49,7 @@ pub fn Fn(LandRoot:&Path, Emitted:&[ChannelRow::Struct]) -> Type<Vec<Row>> {
 
 	let (Aliases, Predicates, ..) =
 		crate::Derive::Channel::Extract::RouteTable::Fn::Fn(
+			LandRoot,
 			&Text,
 			ChannelSource::Const,
 		)

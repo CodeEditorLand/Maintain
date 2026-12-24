@@ -34,6 +34,7 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 
 	let (Aliases, Predicates, Tiers, Swallows) =
 		crate::Derive::Channel::Extract::RouteTable::Fn::Fn(
+			LandRoot,
 			&Text,
 			super::Constants::Source::Const,
 		)

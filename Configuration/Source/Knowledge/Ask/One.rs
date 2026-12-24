@@ -43,7 +43,7 @@ pub fn One(
 		Rows,
 	);
 
-	Store::Inventory::Query::Artefact::One(
+	Store::Inventory::Query::Artefact::One::Fn(
 		&Database,
 		Input,
 		Element.to_owned(),

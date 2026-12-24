@@ -42,7 +42,7 @@ pub(crate) fn Fn(
 
 	// `ncu` writes the versions it resolves, so the only decision left
 	// here is which packages the policy refuses to let it move.
-	for Entry in NPM::Entry::Fn(&Package) {
+	for Entry in NPM::Entry::List::Fn(&Package) {
 		crate::Update::Planning::Plan::Run::Build::Util::Record::Fn(Resolved, Target, &Entry.Name, true, Out);
 	}
 }

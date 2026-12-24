@@ -40,12 +40,17 @@
 //! `Patterns`, `IsMethod`, `Literal` and `Text` are used by `Fn` and `Compare`
 //! alone.
 
+#[path = "Extract/Compare.rs"]
 pub mod Compare;
 
+#[path = "Extract/Dispatcher.rs"]
 pub mod Dispatcher;
 
+#[path = "Extract/Fn.rs"]
 pub mod Fn;
 
+#[path = "Extract/Form.rs"]
 pub mod Form;
 
+#[path = "Extract/Module.rs"]
 pub mod Module;

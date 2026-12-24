@@ -10,6 +10,8 @@
 
 use oxc_ast::ast;
 
+use oxc_span::GetSpan;
+
 use crate::Derive::Editor::Parse;
 
 use crate::Derive::IPC::Project::Cancellation::Struct as Cancellation;

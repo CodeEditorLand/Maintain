@@ -14,7 +14,7 @@ use std::path::Path;
 use ::Identity::Digest;
 
 use crate::{
-	Derive::IPC::Project::Operation::Struct,
+	Derive::IPC::Project::Operation::Struct as Operation,
 	Knowledge::{Export, Record},
 	Runtime::Error::Result::Type,
 };

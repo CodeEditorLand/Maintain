@@ -15,8 +15,11 @@
 //!
 //! Schema index: `Handler` declares the extraction and its record.
 
+#[path = "Handler/Extract.rs"]
 pub mod Extract;
 
+#[path = "Handler/Override.rs"]
 pub mod Override;
 
+#[path = "Handler/Project.rs"]
 pub mod Project;

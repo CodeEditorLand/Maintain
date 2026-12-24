@@ -20,11 +20,11 @@ use crate::Derive::DTO::Raw::Raw_Item::Struct as Raw_Item;
 /// One parsed family before type resolution.
 #[derive(Debug, Clone)]
 pub(crate) struct Struct {
-	Name:String,
+	pub(crate) Name:String,
 
-	Outputs:Outputs,
+	pub(crate) Outputs:Outputs,
 
-	Items:Vec<Raw_Item>,
+	pub(crate) Items:Vec<Raw_Item>,
 
-	Imports:BTreeMap<String, BTreeMap<String, Vec<String>>>,
+	pub(crate) Imports:BTreeMap<String, BTreeMap<String, Vec<String>>>,
 }

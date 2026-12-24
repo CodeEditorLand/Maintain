@@ -11,19 +11,19 @@
 /// The serde attributes of one item, field or variant.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct Struct {
-	Rename:Option<String>,
+	pub(crate) Rename:Option<String>,
 
-	Rename_All:Option<String>,
+	pub(crate) Rename_All:Option<String>,
 
-	Skip:bool,
+	pub(crate) Skip:bool,
 
-	Skip_Serializing:bool,
+	pub(crate) Skip_Serializing:bool,
 
-	Skip_Serializing_If:Option<String>,
+	pub(crate) Skip_Serializing_If:Option<String>,
 
-	Flatten:bool,
+	pub(crate) Flatten:bool,
 
-	Transparent:bool,
+	pub(crate) Transparent:bool,
 
-	Tagged:bool,
+	pub(crate) Tagged:bool,
 }

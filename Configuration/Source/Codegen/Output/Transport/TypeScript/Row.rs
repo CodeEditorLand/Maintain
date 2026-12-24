@@ -11,8 +11,8 @@
 //!
 //! Schema index: `Row` declares the Transport TypeScript row helpers.
 
-mod Channel;
+pub mod Channel;
 
-mod Classified;
+pub mod Classified;
 
-mod Entry;
+pub mod Entry;

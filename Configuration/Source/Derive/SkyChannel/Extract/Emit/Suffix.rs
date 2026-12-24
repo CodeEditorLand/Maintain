@@ -18,10 +18,14 @@
 //! Because: a dynamic `format!` prefix expands only to the wires the module
 //! itself names as suffixes.
 
+#[path = "Suffix/Add_Suffix_Token.rs"]
 pub mod Add_Suffix_Token;
 
+#[path = "Suffix/Collect_Suffixes.rs"]
 pub mod Collect_Suffixes;
 
+#[path = "Suffix/Kebab.rs"]
 pub mod Kebab;
 
+#[path = "Suffix/Suffix_Candidates.rs"]
 pub mod Suffix_Candidates;

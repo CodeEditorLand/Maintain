@@ -21,12 +21,17 @@
 //! Because: a live caller reaches an emitting module through a helper
 //! reference, so the provenance join is one module-path suffix match.
 
+#[path = "Helper/Common_Suffix.rs"]
 pub mod Common_Suffix;
 
+#[path = "Helper/Helper.rs"]
 pub mod Helper;
 
+#[path = "Helper/Helpers.rs"]
 pub mod Helpers;
 
+#[path = "Helper/Module_Key.rs"]
 pub mod Module_Key;
 
+#[path = "Helper/Resolve.rs"]
 pub mod Resolve;

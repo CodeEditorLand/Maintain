@@ -14,17 +14,17 @@ use serde::{Deserialize, Serialize};
 #[derive(Deserialize)]
 pub(crate) struct Struct {
 	/// The surface id.
-	ID:String,
+	pub(crate) ID:String,
 
 	/// The plane.
-	Plane:String,
+	pub(crate) Plane:String,
 
 	/// The mechanism.
-	Mechanism:String,
+	pub(crate) Mechanism:String,
 
 	/// The fact status.
-	Status:String,
+	pub(crate) Status:String,
 
 	/// The derivation.
-	Derivation:String,
+	pub(crate) Derivation:String,
 }

@@ -8,7 +8,6 @@
 //!
 //! - One leaf of `Derive::Implementation::Read`; the parent module owns the shared contract.
 
-use crate::Derive::Implementation::Derive::Fn::Fn;
 
 /// Read every double-quoted string between `Start` and `End`.
 pub(crate) fn Fn(Text:&str, Start:&str, End:&str) -> Vec<String> {

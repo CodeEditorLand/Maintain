@@ -32,8 +32,11 @@
 //! `Expression` and the enums) form one serialized schema; splitting them
 //! would scatter the wire shape.
 
+#[path = "Project/Contract.rs"]
 pub mod Contract;
 
+#[path = "Project/Expression.rs"]
 pub mod Expression;
 
+#[path = "Project/Model.rs"]
 pub mod Model;

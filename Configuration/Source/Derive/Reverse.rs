@@ -54,16 +54,23 @@
 //! for handler behaviour and the parity test proves the derived metadata still
 //! equals it.
 
+#[path = "Reverse/Extract.rs"]
 pub mod Extract;
 
+#[path = "Reverse/Fn.rs"]
 pub mod Fn;
 
+#[path = "Reverse/Path.rs"]
 pub mod Path;
 
+#[path = "Reverse/Project.rs"]
 pub mod Project;
 
+#[path = "Reverse/Protocol.rs"]
 pub mod Protocol;
 
+#[path = "Reverse/Sender.rs"]
 pub mod Sender;
 
+#[path = "Reverse/Validate.rs"]
 pub mod Validate;

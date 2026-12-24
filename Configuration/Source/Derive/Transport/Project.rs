@@ -27,10 +27,14 @@
 //! - `ClaimMatches` folds case, a leading `$` and the last segment only; it
 //!   does not evaluate a claim's own predicate.
 
+#[path = "Project/Claim.rs"]
 pub mod Claim;
 
+#[path = "Project/Classified.rs"]
 pub mod Classified;
 
+#[path = "Project/Model.rs"]
 pub mod Model;
 
+#[path = "Project/Name.rs"]
 pub mod Name;

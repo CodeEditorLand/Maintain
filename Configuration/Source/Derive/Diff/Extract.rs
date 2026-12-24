@@ -31,8 +31,11 @@
 //! private `Extractor`, `Statement`, `Declarations`, `Unwrap`, `Members` and
 //! `Form` helpers serve that pass alone.
 
+#[path = "Extract/Contract.rs"]
 pub mod Contract;
 
+#[path = "Extract/Derive.rs"]
 pub mod Derive;
 
+#[path = "Extract/Read.rs"]
 pub mod Read;

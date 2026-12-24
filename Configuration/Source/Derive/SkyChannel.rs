@@ -16,6 +16,8 @@
 //!
 //! Schema index: `SkyChannel` declares the extraction and its records.
 
+#[path = "SkyChannel/Extract.rs"]
 pub mod Extract;
 
+#[path = "SkyChannel/Project.rs"]
 pub mod Project;

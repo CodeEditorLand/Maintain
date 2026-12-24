@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 use bbtree::unsync::BBTreeMap;
 
 /// Digest every `Model/*.md` file that can exist before the run.
-fn Fn(
+pub(in crate::Console) fn Fn(
 	Dir:&Path,
 
 	Element:&str,

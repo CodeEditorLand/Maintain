@@ -24,4 +24,5 @@ pub(crate) struct Struct<'a> {
 	pub(crate) Found:Vec<Listen::Struct>,
 }
 
+#[path = "TypeScriptCollector/ImplVisit.rs"]
 pub mod ImplVisit;

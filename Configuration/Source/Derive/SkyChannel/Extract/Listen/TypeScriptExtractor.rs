@@ -20,4 +20,5 @@ pub(crate) struct Struct<'a> {
 	pub(crate) File:&'a str,
 }
 
+#[path = "TypeScriptExtractor/ImplVisit.rs"]
 pub mod ImplVisit;

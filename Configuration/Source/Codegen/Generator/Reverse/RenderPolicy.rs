@@ -29,7 +29,7 @@ use crate::Runtime::Error::{Enum, Result::Type};
 /// carry a `RouteFacts` declaration with an initialiser, or the rendered
 /// section does not round-trip.
 pub fn Fn(Rows:&[Route], Current:&str) -> Type<String> {
-	use Syntactic::TypeScript::Model::Value;
+	use Syntactic::TypeScript::Model::Value::Enum as Value;
 
 	let Facts:Vec<Value> = Rows
 		.iter()
