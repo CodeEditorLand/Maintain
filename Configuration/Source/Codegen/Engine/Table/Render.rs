@@ -1,0 +1,57 @@
+//! # Codegen::Engine::Table::Render: render a TypeScript object table
+//!
+//! ## Contract
+//!
+//! - `Fn(Source:&str, Rows:&[(String, String)], Tail:&str) -> Type<String>`:
+//!   read the sibling `Table.ts` skeleton, compose the rows as a TypeScript
+//!   `Model::Value::Object_Spaced` wrapped in `AsConst`/`Satisfies`, and run
+//!   the `Syntactic::TypeScript::Machine` `Read -> Compose -> Validate ->
+//!   Render -> Diff` pass over the `export default` declaration named
+//!   `default`.
+//! - Refuses an invalid skeleton, collision, rendered value or type tail as
+//!   `Enum::Manifest`.
+//!
+//! ## Limits
+//!
+//! - Does not validate row names or values; it renders what it is given.
+//! - Does not write or compare files; `Codegen::Engine::Emit::Write` owns the
+//!   write and byte comparison.
+
+use crate::Runtime::Error::{Enum, Result::Type};
+
+/// Render a TypeScript object table mirroring a Rust registry.
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` when the TypeScript machine refuses the skeleton, a
+/// collision, the rendered value or the type tail.
+pub fn Fn(
+	Source:&str,
+
+	Rows:&[(String, String)],
+
+	Tail:&str,
+) -> Type<String> {
+	use Syntactic::TypeScript::{
+		Machine,
+		Model::{Type as Type_Tail, Value},
+	};
+
+	let Members:Vec<(String, Value)> = Rows
+		.iter()
+		.map(|(Name, Value)| (Name.clone(), Value::String(Value.clone())))
+		.collect();
+
+	let Table = Value::Satisfies(
+		Box::new(Value::AsConst(Box::new(Value::Object_Spaced(Members)))),
+		Type_Tail::Named(Tail.to_string()),
+	);
+
+	let Skeleton =
+		super::Constants::Template::Const.replace("__SOURCE__", Source);
+
+	let Patches:[(String, Value); 1] = [("default".to_string(), Table)];
+
+	Machine::Run(&Skeleton, &Patches)
+		.map_err(|Each| Enum::Manifest(format!("Table: {Each}")))
+}
