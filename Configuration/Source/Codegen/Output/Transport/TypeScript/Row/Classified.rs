@@ -1,0 +1,21 @@
+//! # Codegen::Output::Transport::TypeScript::Row::Classified: the typed object of one classified row
+//!
+//! ## Contract
+//!
+//! - `Fn(Row:&Project::Classified) -> Value`: the typed object of one
+//!   classified row.
+
+use crate::Derive::Transport::Project;
+
+/// The typed object of one classified row.
+pub fn Fn(
+	Row:&Project::Classified,
+) -> Syntactic::TypeScript::Model::Value {
+	use Syntactic::TypeScript::Model::Value;
+
+	Value::Object(vec![
+		(String::from("Source"), Value::String(Row.Source.clone())),
+		(String::from("ID"), Value::String(Row.ID.clone())),
+		(String::from("Reason"), Value::String(Row.Reason.clone())),
+	])
+}
