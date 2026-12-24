@@ -1,47 +1,16 @@
-//! # LibraryMaintain::Fixture::Environment::Cosmetic: apply one cosmetic transform and compare extracted facts
+//! # Fixture::Environment::Cosmetic: cosmetic fact extraction
 //!
 //! ## Contract
 //!
-//! - `Fn(<SourceRoot>, <Label>, <Transform>) -> Result<(), String>`: extracts
-//!   the pinned module's command fact rows, applies `Transform` to its text,
-//!   and requires the extracted rows to stay equal.
+//! - Category router: declares the cosmetic fact extraction leaves.
 //!
 //! ## Limits
 //!
-//! - Reads only the pinned `windowActions.ts` module; does not re-run
-//!   ingestion.
+//! - Declaration file; the leaves own the behavior.
 
-use std::path::Path;
+pub mod Command_Collector;
 
-use super::Extract;
+pub mod Cosmetic;
 
-/// The pinned module the cosmetic poison rows extract from.
-const Pinned:&str = "vs/workbench/browser/actions/windowActions.ts";
+pub mod Extract;
 
-/// Apply one cosmetic transform and require the extracted fact rows to match.
-pub fn Fn(
-	SourceRoot:&Path,
-
-	Label:&str,
-
-	Transform:impl FnOnce(&str) -> String,
-) -> Result<(), String> {
-	let Text = std::fs::read_to_string(SourceRoot.join(Pinned))
-		.map_err(|Each| format!("pinned module read: {Each}"))?;
-
-	let Baseline = Extract::Fn(&Text);
-
-	if Baseline.is_empty() {
-		return Err(format!(
-			"{Label}: the pinned module extracts no fact rows"
-		));
-	}
-
-	if Extract::Fn(&Transform(&Text)) != Baseline {
-		return Err(format!(
-			"{Label}: a cosmetic poison changed the extracted fact rows"
-		));
-	}
-
-	Ok(())
-}
