@@ -1,0 +1,39 @@
+//! # Update::Inventory::Require: the tooling the update pass cannot work without
+//!
+//! ## Contract
+//!
+//! - `Struct`: the whole tooling inventory of Land: `Binaries` and `Packages`.
+//! - `MUST` deserialize with `camelCase` keys and default each list to empty
+//!   when absent (mechanism: `serde` attributes).
+//! - Refuses a guessed version: a pinned package states its `Version` in the
+//!   data (mechanism: `Package::Struct::Version`).
+//!
+//! ## Limits
+//!
+//! - Owns only the inventory shape; `Binary`, `Kind`, `Package` and `Status`
+//!   own the entries and their probes.
+//! - Does not probe, install or read a file; those live under `Runtime` and the
+//!   caller.
+
+use serde::{Deserialize, Serialize};
+
+pub mod Binary;
+
+pub mod Kind;
+
+pub mod Package;
+
+pub mod Status;
+
+/// The whole tooling inventory of Land.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Struct {
+	/// Every program the update pass needs before it starts.
+	#[serde(default)]
+	pub Binaries:Vec<Binary::Struct>,
+
+	/// Every package the availability layer needs, at its pinned version.
+	#[serde(default)]
+	pub Packages:Vec<Package::Struct>,
+}
