@@ -5,9 +5,9 @@
 //! - `Struct`: the kept `Paths`, the count of reached entries `Scanned` and the
 //!   walk's `Elapsed` time.
 //! - `MUST` count every entry the walk reached in `Scanned`, including the ones
-//!   the visitor refused (mechanism: `Walk::Fn` increments the counter for
+//!   the visitor refused (mechanism: `Walk::Fn::Fn` increments the counter for
 //!   every entry).
-//! - `MUST` hold `Paths` sorted and de-duplicated (mechanism: `Walk::Fn` sorts
+//! - `MUST` hold `Paths` sorted and de-duplicated (mechanism: `Walk::Fn::Fn` sorts
 //!   and dedups before it builds the value).
 //!
 //! ## Limits

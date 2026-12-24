@@ -15,6 +15,10 @@
 //!   answer, so a symbolic link is neither.
 //! - Does not validate that `Path`, `Relative` and `Name` describe the same
 //!   entry.
+//!
+//! Schema index: this file declares its child and owns `Struct`.
+
+pub mod Fn;
 
 use std::{
 	ffi::OsString,
@@ -37,31 +41,4 @@ pub struct Struct {
 
 	/// Whether the entry is a regular file.
 	pub File:bool,
-}
-
-impl Struct {
-	/// Build one entry from the facts a directory read already returned.
-	pub fn Fn(
-		Path:&Path,
-
-		Relative:&Path,
-
-		Name:&OsString,
-
-		Directory:bool,
-
-		File:bool,
-	) -> Self {
-		Self {
-			Directory,
-
-			File,
-
-			Name:Name.clone(),
-
-			Path:Path.to_path_buf(),
-
-			Relative:Relative.to_path_buf(),
-		}
-	}
 }

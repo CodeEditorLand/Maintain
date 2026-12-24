@@ -1,0 +1,104 @@
+//! # Runtime::Walk::Fn::Fn: crawl a root with a fence and a visitor
+
+use std::{
+	path::PathBuf,
+	sync::atomic::{AtomicUsize, Ordering},
+	time::Instant,
+};
+
+use crossbeam_deque::{Injector, Steal, Stealer, Worker};
+
+use super::{Entry, Found, Shared};
+
+/// Crawl `Root`, asking `Fence` which directory may be entered and `Visit`
+/// which entry belongs in the answer.
+///
+/// The answer is sorted and de-duplicated. `Fence` is consulted only for a
+/// directory, and `Visit` for every entry that was reached.
+///
+/// # Panics
+///
+/// Resumes a worker thread's panic in the caller.
+pub fn Fn<F, V>(Root:&std::path::Path, Fence:F, Visit:V) -> Found::Struct
+where
+	F: Fn(&Entry::Struct) -> bool + Sync,
+	V: Fn(&Entry::Struct) -> bool + Sync, {
+	let Started = Instant::now();
+
+	let Injector:Injector<(PathBuf, PathBuf)> = Injector::new();
+
+	Injector.push((Root.to_path_buf(), PathBuf::new()));
+
+	let Pending = AtomicUsize::new(1);
+
+	let Scanned = AtomicUsize::new(0);
+
+	let Count = crate::Runtime::Pool::Capacity::Workers::Fn().max(1);
+
+	let mut Deques:Vec<Worker<(PathBuf, PathBuf)>> = Vec::with_capacity(Count);
+
+	let mut Stealers:Vec<Stealer<(PathBuf, PathBuf)>> =
+		Vec::with_capacity(Count);
+
+	for _ in 0..Count {
+		let Local = Worker::new_fifo();
+
+		Stealers.push(Local.stealer());
+
+		Deques.push(Local);
+	}
+
+	let Shared = Shared::Struct {
+		Fence:&Fence,
+
+		Injector:&Injector,
+
+		Pending:&Pending,
+
+		Scanned:&Scanned,
+
+		Stealers:&Stealers,
+
+		Visit:&Visit,
+	};
+
+	let Collected:Vec<Vec<PathBuf>> = std::thread::scope(|Scope| {
+		let mut Handles = Vec::with_capacity(Count);
+
+		for (Identifier, Local) in Deques.into_iter().enumerate() {
+			let View = &Shared;
+
+			Handles.push(Scope.spawn(move || View.Scan(Identifier, Local)));
+		}
+
+		let mut Out:Vec<Vec<PathBuf>> = Vec::with_capacity(Count);
+
+		for Handle in Handles {
+			match Handle.join() {
+				Ok(Paths) => Out.push(Paths),
+
+				Err(Cause) => std::panic::resume_unwind(Cause),
+			}
+		}
+
+		Out
+	});
+
+	let mut Paths:Vec<PathBuf> = Vec::new();
+
+	for Each in Collected {
+		Paths.extend(Each);
+	}
+
+	Paths.sort();
+
+	Paths.dedup();
+
+	Found::Struct {
+		Elapsed:Started.elapsed(),
+
+		Paths,
+
+		Scanned:Scanned.load(Ordering::Relaxed),
+	}
+}
