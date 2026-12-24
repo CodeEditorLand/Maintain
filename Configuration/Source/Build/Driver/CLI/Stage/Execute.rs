@@ -107,10 +107,15 @@ pub(crate) fn Fn(
 	// passes the same override to `pnpm tauri dev`.
 	match IsTauri {
 		true => {
+			let Icons = crate::Build::Driver::CLI::Stage::Icon::Fn(
+				&SeamCwd,
+				&EnvironmentVariables,
+			)?;
+
 			// R24: a failed override resolution must refuse the build, never
 			// silently omit `--config` and let the bundler read a stale
 			// `tauri.conf.json` while the build script rewrites it.
-			let Override = TauriConfigOverride(&EnvironmentVariables)
+			let Override = TauriConfigOverride(&EnvironmentVariables, Icons.as_ref())
 				.map_err(|Cause| Enum::Refused(Cause))?;
 
 			MaintainArgs.push("--config".to_string());

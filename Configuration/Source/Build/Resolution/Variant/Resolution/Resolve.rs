@@ -76,6 +76,16 @@ pub fn Fn(
 
 	Apply_Shell(&Shell, &mut Environment);
 
+	// One icon variant per resolved build identity. The build driver, the
+	// Tauri override and `Maintain Icon` all read this key instead of deriving
+	// their own answer from the raw shell name.
+	let _ = Environment.insert(
+		String::from("IconVariant"),
+		crate::Icon::Variant::Enum::Of_Flavors(&Selected)
+			.Key()
+			.to_string(),
+	);
+
 	let Tiers:BBTreeMap<String, String> = Environment
 		.iter()
 		.filter(|(Key, _)| Key.starts_with("Tier"))

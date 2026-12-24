@@ -76,6 +76,8 @@ pub mod Fixture;
 
 pub mod Format;
 
+pub mod Icon;
+
 pub mod Integration;
 
 pub mod Inventory;

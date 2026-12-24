@@ -28,16 +28,17 @@
 /// collides, a declaration has no initialiser, the rendered TypeScript does
 /// not round-trip or the type-check gate refuses it.
 pub fn Fn(Model:&Project::Model::Struct) -> Type<String> {
-	let Entries:Vec<Value> =
-		Model.Entries.iter().map(super::Row::Entry::Fn).collect();
-
 	let Channels:Vec<Value> =
 		Model.Channels.iter().map(super::Row::Channel::Fn).collect();
 
 	let Classified:Vec<Value> =
 		Model.Classified.iter().map(super::Row::Classified::Fn).collect();
 
-	let Patches:Vec<(String, Value)> = vec![
+	const CHUNK_COUNT:usize = 8;
+
+	let ChunkSize = Model.Entries.len().div_ceil(CHUNK_COUNT).max(1);
+
+	let mut Patches:Vec<(String, Value)> = vec![
 		(
 			String::from("ENTRY_COUNT"),
 			Value::Number(Model.Entries.len() as f64),
@@ -50,10 +51,21 @@ pub fn Fn(Model:&Project::Model::Struct) -> Type<String> {
 			String::from("CLASSIFIED_COUNT"),
 			Value::Number(Model.Classified.len() as f64),
 		),
-		(String::from("ENTRIES"), Value::Array(Entries)),
 		(String::from("CHANNELS"), Value::Array(Channels)),
 		(String::from("CLASSIFIED"), Value::Array(Classified)),
 	];
+
+	for Index in 0..CHUNK_COUNT {
+		let Rows:Vec<Value> = Model
+			.Entries
+			.iter()
+			.skip(Index * ChunkSize)
+			.take(ChunkSize)
+			.map(super::Row::Entry::Fn)
+			.collect();
+
+		Patches.push((format!("ENTRIES_{Index}"), Value::Array(Rows)));
+	}
 
 	let Rendered = Syntactic::TypeScript::Machine::Entry::Run::Fn(
 		super::super::Constants::Template::Const,

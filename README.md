@@ -666,6 +666,13 @@ cargo run -p Maintain -- Codegen Product --Check
 # render every Element's exported template into its Markdown index
 cargo run -p Maintain -- Template --Check
 
+# render the one app-icon SVG for a build variant
+cargo run -p Maintain -- Icon --Variant RustOnly
+cargo run -p Maintain -- Icon --Variant NodeFirst --Output Element/Mountain/Target/Icon/nodefirst
+
+# verify the checked-in baseline icons against the SVG source
+cargo run -p Maintain -- Icon --Check
+
 # build or verify the rustdoc tree of every Element
 cargo run -p Maintain -- Documentation Verify --Only Maintain
 

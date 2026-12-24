@@ -105,6 +105,9 @@ dunce = { workspace = true }
 git2 = { workspace = true }
 globset = { workspace = true }
 hex = { workspace = true }
+icns = { workspace = true }
+ico = { workspace = true }
+image = { workspace = true }
 json5 = { workspace = true }
 mimalloc = { workspace = true }
 oxc_allocator = { workspace = true }
@@ -121,6 +124,8 @@ quote = { workspace = true }
 rayon = { workspace = true }
 redb = { workspace = true }
 regex = { workspace = true }
+resvg = { workspace = true }
+roxmltree = { workspace = true }
 salsa = { workspace = true, optional = true }
 schemars = { workspace = true }
 serde = { workspace = true }
@@ -219,6 +224,10 @@ path = "Test/Format/Generated.rs"
 [[test]]
 name = "Infer"
 path = "Test/Infer.rs"
+
+[[test]]
+name = "Icon"
+path = "Test/Icon.rs"
 
 [[test]]
 name = "Knowledge"

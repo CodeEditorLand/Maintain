@@ -6,6 +6,9 @@
 /// the resource map. The `Server` product selects `Tauri-Server`, which
 /// places the node server tree and embeds no frontend (its `FrontendDist` is
 /// the server URL).
+/// When the caller supplies a generated icon set, the same override carries
+/// its ordered `bundle.icon` list and `app.trayIcon.iconPath`; Tauri's JSON
+/// Patch merge preserves the base tray fields.
 ///
 /// The override is the single effective host shape for both `Maintain Build`
 /// and `Maintain Run` (`Run::Setup::CLI::Launch::Execute::Fn` and `Run::Lifecycle::Process::Orchestrate`
@@ -22,6 +25,7 @@
 /// of silently dropping `--config`.
 pub(crate) fn Fn(
 	Environment:&HashMap<String, String>,
+	Icons:Option<&crate::Icon::Set::Struct>,
 ) -> Result<String, String> {
 	let Cwd = std::env::current_dir().map_err(|Cause| {
 		format!("TauriConfigOverride: no working directory: {Cause}")
@@ -98,12 +102,75 @@ pub(crate) fn Fn(
 		Resources.insert(Key, serde_json::Value::String(To));
 	}
 
-	let Config = serde_json::json!({
+	let mut Config = serde_json::json!({
 		"build": { "frontendDist": Resolution.FrontendDist },
 		"bundle": { "resources": serde_json::Value::Object(Resources) },
 	});
 
+	Apply_Icons(&mut Config, Icons);
+
 	Ok(Config.to_string())
+}
+
+fn Apply_Icons(
+	Config:&mut serde_json::Value,
+	Icons:Option<&crate::Icon::Set::Struct>,
+) {
+	if let Some(Icons) = Icons {
+		Config["bundle"]["icon"] = serde_json::json!(Icons.Bundle);
+
+		Config["app"]["trayIcon"] = serde_json::json!({
+			"iconPath": Icons.Tray,
+		});
+	}
+}
+
+#[cfg(test)]
+mod tests {
+	use std::path::PathBuf;
+
+	use super::Apply_Icons;
+
+	use crate::Icon::{
+		Set::Struct as IconSet,
+		Variant::Enum as IconVariant,
+	};
+
+	#[test]
+	fn icon_override_carries_bundle_and_tray_paths() {
+		let mut Config = serde_json::json!({
+			"build": {},
+			"bundle": { "resources": {} },
+		});
+
+		let Icons = IconSet {
+			Variant:IconVariant::RustOnly,
+
+			Directory:PathBuf::new(),
+
+			Files:Vec::new(),
+
+			Bundle:vec![String::from(
+				"Target/Icon/rustonly/32x32.png",
+			)],
+
+			Tray:String::from("Target/Icon/rustonly/icon.png"),
+		};
+
+		Apply_Icons(&mut Config, Some(&Icons));
+
+		assert_eq!(
+			Config["bundle"]["icon"][0],
+			"Target/Icon/rustonly/32x32.png"
+		);
+
+		assert_eq!(
+			Config["app"]["trayIcon"]["iconPath"],
+			"Target/Icon/rustonly/icon.png"
+		);
+
+		assert!(Config["bundle"]["resources"].is_object());
+	}
 }
 
 use std::{collections::HashMap, path::PathBuf};

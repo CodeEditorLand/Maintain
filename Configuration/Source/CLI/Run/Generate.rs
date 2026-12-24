@@ -20,6 +20,8 @@ pub mod Eliminate;
 
 pub mod Format;
 
+pub mod Icon;
+
 pub mod Substitute;
 
 pub mod Template;

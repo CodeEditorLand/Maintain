@@ -214,6 +214,35 @@ pub enum Enum {
 		DryRun:bool,
 	},
 
+	/// Generate the app icon set for one build variant from the one SVG source.
+	#[command(name = "Icon")]
+	Icon {
+		/// The shell or flavour to resolve, e.g. `Mountain` or `RustOnly`.
+		#[arg(long = "Variant", alias = "variant")]
+		Variant:Option<String>,
+
+		/// Flavour overlays (`RustOnly`, `NodeFirst`, `Full`, `Bundled`),
+		/// joined by `+`.
+		#[arg(long = "Flavor", alias = "flavor")]
+		Flavor:Option<String>,
+
+		/// The profile used while resolving the variant.
+		#[arg(long = "Profile", alias = "profile")]
+		Profile:Option<String>,
+
+		/// Write the generated set here instead of the default location.
+		#[arg(long = "Output", alias = "output")]
+		Output:Option<std::path::PathBuf>,
+
+		/// Print the planned files and change nothing.
+		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
+		DryRun:bool,
+
+		/// Fail when the target files are not what the source renders.
+		#[arg(long = "Check", alias = "check")]
+		Check:bool,
+	},
+
 	/// Run one code generator over the tree.
 	#[command(name = "Codegen")]
 	Codegen {

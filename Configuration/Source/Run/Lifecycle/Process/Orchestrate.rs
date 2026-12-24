@@ -179,7 +179,7 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 		})?;
 
 		let Override =
-			crate::Build::Driver::CLI::Stage::TauriConfigOverride::Fn(&EnvironmentVariables)
+			crate::Build::Driver::CLI::Stage::TauriConfigOverride::Fn(&EnvironmentVariables, None)
 				.map_err(Enum::InvalidConfig)?;
 
 		Command.push("--config".to_string());
