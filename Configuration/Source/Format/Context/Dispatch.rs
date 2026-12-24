@@ -1,0 +1,43 @@
+//! # Format::Context::Dispatch: which pass owns one file, from its extension
+//!
+//! ## Contract
+//!
+//! - `Fn(At:&Path) -> Option<Kind::Enum>`: the pass that owns the file's
+//!   extension, matched case-insensitively, or `None` when no row claims it.
+//! - `MUST` map each extension to exactly one `Kind::Enum` through the `Owned::Const`
+//!   table (mechanism: one `(extension, pass)` row per extension).
+//! - `MUST NOT` open the file; the decision reads the extension only
+//!   (mechanism: `Path::extension`).
+//!
+//! ## Limits
+//!
+//! - Does not decide whether the file is text, generated or excluded; those are
+//!   `Generated`, `Tree` and each pass's own fence.
+//! - Has no row for `Dos2Unix`; `Tree` adds the line-ending rule to every
+//!   target beside whichever formatter owns it.
+//! - Does not fall back to a default pass for an unclaimed extension.
+//!
+//! Implementation detail: `Owned::Const` is the table, used only by `Fn`.
+
+use std::path::Path;
+
+use crate::Format::Kind;
+
+mod Owned;
+
+/// The pass that owns `At`, or none when no formatter claims it.
+pub fn Fn(At:&Path) -> Option<Kind::Enum> {
+	let Extension = {
+		let Extension = At.extension()?;
+
+		Extension.to_str()?.to_ascii_lowercase()
+	};
+
+	for (Name, Pass) in crate::Format::Context::Dispatch::Owned::Const {
+		if Name == Extension {
+			return Some(Pass);
+		}
+	}
+
+	None
+}
